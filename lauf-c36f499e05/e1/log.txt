@@ -1,0 +1,1915 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 190
+Bäume: 222072  ms: 5681
+Welt gebaut in 12765 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8431' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8432' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8433' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8434' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8435' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8430' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8485' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8486' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8487' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8488' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8489' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8484' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MP main.gd:6520 0.0
+MP main.gd:10391 0.0
+MP main.gd:6520 0.0
+MP main.gd:14191 0.0
+MP main.gd:6520 24.0
+MP main.gd:6520 24.0
+MP main.gd:6520 24.0
+MP main.gd:18069 24.0
+MP main.gd:6520 114.0
+MP main.gd:6520 114.0
+money after sell=114.0
+MP main.gd:6520 114.0
+MP main.gd:6520 114.0
+MP main.gd:6520 114.0
+MP main.gd:3477 114.0
+MP main.gd:6520 594.0
+MP main.gd:18069 594.0
+MP main.gd:6520 684.0
+MP main.gd:6520 684.0
+MP main.gd:10450 684.0
+MP main.gd:6520 896.5
+MP main.gd:10464 896.5
+MP main.gd:6520 999760.0
+MP main.gd:6520 999760.0
+MP main.gd:10498 999760.0
+MP main.gd:10507 1000000000000.0
+MP main.gd:6520 1000000000000000.0
+MP main.gd:6520 999999641181969
+MP main.gd:6520 999999282363938
+MP main.gd:6520 999998923545907
+MP main.gd:6520 999998564727876
+MP holz2.gd:323 999998564727876
+MP main.gd:6520 999998564727915
+MP holz2.gd:946 999998564727915
+MP main.gd:6520 999998564728025
+MP main.gd:6520 999998564728025
+MP foerder.gd:414 999998564728025
+MP foerder.gd:414 999998564728044
+MP foerder.gd:414 999998564728063
+MP main.gd:6520 999998564728079
+MP main.gd:10593 999998564728079
+MP main.gd:10594 1000.0
+MP main.gd:6520 10.0
+MP main.gd:6520 10.0
+MP main.gd:10604 10.0
+MP main.gd:6520 999998467.52526
+MP main.gd:15352 999998467.52526
+MP main.gd:15352 999998517.52526
+MP main.gd:6520 999998967.52526
+MP main.gd:15352 999998967.52526
+MP main.gd:15352 1000003467.52526
+MP main.gd:15352 1000048467.52526
+MP main.gd:15352 1000098467.52526
+MP main.gd:15352 1000148467.52526
+MP main.gd:15352 1000248467.52526
+MP main.gd:15352 1000373467.52526
+MP main.gd:10627 1000498467.52526
+MP main.gd:6520 900448621.52526
+MP main.gd:6520 900448621.52526
+MP main.gd:6520 900448621.52526
+MP main.gd:16979 900448621.52526
+MP main.gd:6520 900448849.961873
+MP main.gd:6520 900448849.961873
+MP main.gd:6520 900448849.961873
+MP main.gd:10663 900448849.961873
+MP main.gd:6520 1.0
+MP main.gd:6520 1.0
+MP main.gd:6520 1.0
+MP main.gd:6520 1.0
+MP main.gd:6520 1.0
+MP main.gd:10683 1.0
+MP main.gd:18069 1.0
+MP main.gd:6520 20.3614255171778
+MP main.gd:10695 20.3614255171778
+MP main.gd:6520 1.0
+MP main.gd:6520 1.0
+MP main.gd:18069 1.0
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP posten.gd:496 187.902682811331
+MP posten.gd:499 0.0
+MP main.gd:6520 1006320.07108794
+MP main.gd:6520 1004271.89990204
+MP posten.gd:442 1004271.89990204
+MP main.gd:6520 1004703.05678204
+MP posten.gd:529 1004703.05678204
+MP main.gd:6520 187.902682811331
+MP karawane.gd:463 187.902682811331
+MP karawane.gd:466 0.0
+MP main.gd:6520 2887.47125796555
+MP main.gd:6520 2887.47125796555
+MP main.gd:6520 1443.73562898277
+MP karawane.gd:410 1443.73562898277
+MP main.gd:6520 2018.61146898277
+MP karawane.gd:493 2018.61146898277
+MP spaetzonen.gd:474 187.902682811331
+MP main.gd:6520 187.902683785697
+MP spaet_klaus.gd:346 187.902683785697
+MP spaetzonen.gd:474 187.902682811331
+MP main.gd:6520 187.902687013449
+MP spaet_banane.gd:305 187.902687013449
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902684570795
+MP herz.gd:261 187.902684570795
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902750770103
+MP herz.gd:261 187.902750770103
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.905307698557
+MP herz.gd:261 187.905307698557
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 188.004068295302
+MP herz.gd:261 188.004068295302
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 191.818666805104
+MP herz.gd:261 191.818666805104
+MP spaetzonen.gd:474 187.902682811331
+MP main.gd:6520 187.902691537854
+MP main.gd:6520 187.902691537854
+MP spaet_schiff.gd:412 187.902691537854
+SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
+MP spaet_saege.gd:180 187.902682811331
+MP main.gd:6520 313.656772811331
+MP spaet_saege.gd:180 313.656772811331
+MP main.gd:6520 403.481122811331
+MP spaet_saege.gd:280 403.481122811331
+SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
+MP spaet_ereignis.gd:167 313.656772811331
+MP main.gd:6520 315.228172403436
+MP spaet_ereignis.gd:167 315.228172403436
+MP main.gd:6520 316.79957199554
+MP spaet_ereignis.gd:167 316.79957199554
+MP main.gd:6520 321.828050690274
+MP spaetzonen.gd:474 321.828050690274
+MP main.gd:6520 322.142330608694
+MP main.gd:6520 322.142330608694
+MP spaet_ereignis.gd:167 322.142330608694
+MP main.gd:6520 325.405650603505
+MP spaet_ereignis.gd:167 325.405650603505
+MP main.gd:6520 328.668970598315
+MP spaet_ereignis.gd:167 328.668970598315
+MP main.gd:6520 339.111594581708
+MP spaetzonen.gd:474 339.111594581708
+MP main.gd:6520 339.76425858067
+KAEFERRITT 269 m in 30 s
+MP spaet_ereignis.gd:167 339.76425858067
+MP main.gd:6520 346.541183712913
+MP spaet_ereignis.gd:167 346.541183712913
+MP main.gd:6520 353.318108845157
+MP spaet_ereignis.gd:167 353.318108845157
+MP main.gd:6520 375.004269268335
+MP main.gd:6520 375.004269268335
+MP spaet_ereignis.gd:167 375.004269268335
+MP main.gd:6520 389.077885806422
+MP spaet_ereignis.gd:167 389.077885806422
+MP main.gd:6520 403.151502344509
+MP spaet_ereignis.gd:167 403.151502344509
+MP main.gd:6520 448.187075266386
+MP spaetzonen.gd:474 448.187075266386
+MP main.gd:6520 451.001798574004
+MP spaet_ereignis.gd:167 451.001798574004
+MP main.gd:6520 480.228428438741
+MP spaet_ereignis.gd:167 480.228428438741
+MP main.gd:6520 509.455058303478
+MP spaet_ereignis.gd:167 509.455058303478
+MP main.gd:6520 602.980273870636
+MP spaet_mega.gd:457 602.980273870636
+MP main.gd:6520 659.095403210932
+MP main.gd:6520 659.095403210932
+MP spaet_mega.gd:457 659.095403210932
+MP main.gd:6520 715.210532551227
+MP spaet_mega.gd:457 715.210532551227
+MP main.gd:6520 771.325661891522
+MP spaet_mega.gd:457 771.325661891522
+MP main.gd:6520 827.440791231817
+MP spaet_mega.gd:457 827.440791231817
+MP main.gd:6520 883.555920572112
+WARNING: Adding 'LegL' as child to '@Node3D@20166' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@20167' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@20168' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@20169' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@20170' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@20165' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 2.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MP main.gd:6520 883.555920572112
+MP main.gd:6520 883.555920572112
+MP main.gd:6520 883.555920572112
+MP main.gd:6520 883.555920572112
+MP main.gd:3411 883.555920572112
+MP main.gd:6520 5846209.52886799
+MP spaet_mega.gd:457 5846209.52886799
+MP main.gd:6520 5846265.64399733
+MP spaet_mega.gd:457 5846265.64399733
+MP main.gd:6520 5846321.75912667
+MP spaet_mega.gd:457 5846321.75912667
+MP main.gd:6520 5846377.87425601
+MP spaet_mega.gd:457 5846377.87425601
+MP main.gd:6520 5846433.98938535
+MP spaet_mega.gd:457 5846433.98938535
+MP main.gd:6520 5846490.10451469
+MP main.gd:6520 5846490.10451469
+MP main.gd:3411 5846490.10451469
+MP main.gd:6520 11691816.0774621
+MP spaet_mega.gd:457 11691816.0774621
+MP main.gd:6520 11691872.1925914
+MP spaet_mega.gd:457 11691872.1925914
+MP main.gd:6520 11691928.3077208
+MP spaet_mega.gd:457 11691928.3077208
+MP main.gd:6520 11691984.4228501
+MP spaet_mega.gd:457 11691984.4228501
+MP main.gd:6520 11692040.5379795
+MP spaet_mega.gd:457 11692040.5379795
+MP main.gd:6520 11692096.6531088
+MP main.gd:6520 11692096.6531088
+MP main.gd:3411 11692096.6531088
+MP main.gd:6520 17537422.6260562
+MEGAZEIT allein 34.7 Minuten { "1 tor": 2.7, "1 wurzel": 2.7, "1 lift": 1.0, "2 keil": 2.9, "2 bernstein": 2.4, "2 lift": 1.0, "3 balken": 2.3, "3 tier": 1.5, "3 lift": 1.0, "4 baum": 2.7, "4 stufe": 2.3, "4 lift": 1.0, "5 ast": 2.5, "5 lift": 0.5, "5 schau": 1.3, "6 wahl": 0.8, "7 kerbe": 2.7, "7 saege": 1.4, "7 spalt": 2.2 }
+MEGAZEIT zu viert 44 % davon
+MP spaet_mega.gd:1683 17537422.6260562
+MP opaspur.gd:98 602.980273870636
+MP main.gd:6520 602.980274457124
+MP opaspur.gd:98 602.980274457124
+MP main.gd:6520 602.980297110048
+MP opaspur.gd:98 602.980297110048
+MP main.gd:6520 602.981172072457
+MP opaspur.gd:98 602.981172072457
+MP main.gd:6520 603.01496723378
+MP opaspur.gd:98 603.01496723378
+MP main.gd:6520 604.320295231704
+MP opaspur.gd:125 604.320295231704
+MP affennest.gd:339 602.980273870636
+MP main.gd:6520 626.361577762426
+MP affennest.gd:339 626.361577762426
+MP main.gd:6520 640.3903600975
+MP affennest.gd:433 640.3903600975
+MP schleife.gd:170 602.980273870636
+MP main.gd:6520 632.206903735373
+MP schleife.gd:231 632.206903735373
+MP spaetzonen.gd:474 602.980273870636
+MP main.gd:6520 602.980278574961
+MP spaetzonen.gd:474 602.980278574961
+MP main.gd:6520 602.980655917221
+MP spaetzonen.gd:596 602.980655917221
+SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z25 frei 5.0 Fehler: []
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP insel.gd:119 187.902682811331
+MP main.gd:6520 935.513414056656
+MP main.gd:6520 935.513414056656
+MP insel.gd:119 935.513414056656
+MP main.gd:6520 1247.01788540887
+MP insel.gd:119 1247.01788540887
+MP main.gd:6520 1265.70815369001
+MP insel.gd:119 1265.70815369001
+MP main.gd:6520 1284.39842197114
+MP insel.gd:119 1284.39842197114
+MP main.gd:6520 1303.08869025227
+MP insel.gd:119 1303.08869025227
+MP main.gd:6520 1321.77895853341
+MP insel.gd:119 1321.77895853341
+MP main.gd:6520 1340.46922681454
+MP insel.gd:119 1340.46922681454
+MP main.gd:6520 1651.97369816676
+MP main.gd:6520 1651.97369816676
+MP insel.gd:119 1651.97369816676
+MP main.gd:6520 1963.47816951898
+MP insel.gd:119 1963.47816951898
+MP main.gd:6520 2274.9826408712
+MP insel.gd:119 2274.9826408712
+MP main.gd:6520 2524.18621795297
+MP main.gd:6520 2524.18621795297
+MP insel.gd:119 2524.18621795297
+MP main.gd:6520 2773.38979503475
+MP main.gd:6520 2773.38979503475
+MP insel.gd:119 2773.38979503475
+MP main.gd:6520 3022.59337211652
+MP main.gd:6520 3022.59337211652
+MP insel.gd:119 3022.59337211652
+MP main.gd:6520 3334.09784346874
+MP spaetzonen.gd:474 3334.09784346874
+MP main.gd:6520 1986984992.83515
+MP insel.gd:119 1986984992.83515
+MP main.gd:6520 1986985179.73783
+MP main.gd:6520 1986985179.73783
+MP main.gd:6520 1986985179.73783
+MP insel.gd:119 1986985179.73783
+MP main.gd:6520 1986985366.64051
+MP main.gd:6520 1986985366.64051
+MP insel.gd:119 1986985366.64051
+MP main.gd:6520 1986985553.5432
+MP main.gd:6520 1986985553.5432
+MP insel.gd:119 1986985553.5432
+MP main.gd:6520 1986985865.04767
+MP insel.gd:119 1986985865.04767
+MP main.gd:6520 1986986051.95035
+MP main.gd:6520 1986986051.95035
+MP insel.gd:119 1986986051.95035
+MP main.gd:6520 1986986238.85303
+MP main.gd:6520 1986986238.85303
+MP insel.gd:119 1986986238.85303
+MP main.gd:6520 1986986425.75572
+MP main.gd:6520 1986986425.75572
+MP insel.gd:119 1986986425.75572
+MP main.gd:6520 1986986612.6584
+MP main.gd:6520 1986986612.6584
+MP insel.gd:119 1986986612.6584
+MP main.gd:6520 1986986799.56108
+MP main.gd:6520 1986986799.56108
+MP main.gd:6520 1986986799.56108
+MP main.gd:6520 1986986799.56108
+MP insel.gd:119 1986986799.56108
+MP main.gd:6520 1986987111.06555
+MP insel.gd:119 1986987111.06555
+MP main.gd:6520 1986988606.28702
+MP main.gd:6520 1986988606.28702
+MP main.gd:6520 1986988606.28702
+MP main.gd:6520 1986988606.28702
+MP ecken.gd:267 1986988606.28702
+MP ecken.gd:267 1986988615.63954
+MP main.gd:6520 1986988624.99206
+MP ecken.gd:267 1986988624.99206
+MP ecken.gd:267 1986988634.34458
+MP ecken.gd:267 1986988643.6971
+MP ecken.gd:267 1986988653.04962
+MP ecken.gd:267 1986988662.40215
+MP ecken.gd:267 1986988671.75467
+MP ecken.gd:267 1986988681.10719
+MP ecken.gd:267 1986988690.45971
+MP ecken.gd:267 1986988699.81223
+MP ecken.gd:267 1986988709.16475
+MP ecken.gd:267 1986988718.51728
+MP ecken.gd:267 1986988727.8698
+MP ecken.gd:267 1986988737.22232
+MP ecken.gd:267 1986988746.57484
+MP ecken.gd:267 1986988755.92736
+MP ecken.gd:267 1986988765.27988
+MP ecken.gd:267 1986988774.63241
+MP ecken.gd:267 1986988783.98493
+MP ecken.gd:267 1986988793.33745
+MP ecken.gd:267 1986988802.68997
+MP ecken.gd:267 1986988812.04249
+MP ecken.gd:267 1986988821.39501
+MP ecken.gd:267 1986988830.74754
+MP ecken.gd:267 1986988840.10006
+MP ecken.gd:267 1986988849.45258
+JAHR Stellen: 357, im Camp 54
+MP insel.gd:836 1986988858.8051
+INSEL Fehler: []
+MP ausguck.gd:305 187.902682811331
+MP main.gd:6520 187.902683785697
+MP riesen.gd:151 187.902683785697
+MP main.gd:6520 187.902690109018
+MP waldzonen.gd:763 187.902690109018
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222072 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7873, 8: 26120, 12: 59744, 16: 100505, 20: 146730, 24: 198806 }
+MP ecken.gd:267 187.902682811331
+MP museum.gd:144 197.255204368047
+MP ecken.gd:647 214.791182286889
+ECKEN 50 Plätze, engster -0.1 m Luft, Fehler: []
+MP bahn.gd:638 187.902682811331
+MP main.gd:6520 195.088630811331
+MP bahn.gd:952 195.088630811331
+MP waldneu.gd:139 187.902682811331
+MP waldneu.gd:139 194.917073978868
+MP waldneu.gd:139 211.283986703121
+MP zettelbaum.gd:233 225.312769038195
+MP zettelbaum.gd:233 235.312769038195
+MP zettelbaum.gd:233 235.312769038195
+MP waldneu.gd:139 235.312769038195
+MP zettelbaum.gd:233 245.8343557895
+MP waldneu.gd:139 245.8343557895
+MP waldneu.gd:139 256.355942540805
+MP waldneu.gd:139 277.399116043416
+MP main.gd:6520 284.413507210953
+MP waldneu.gd:139 284.413507210953
+MP main.gd:6520 291.42789837849
+MP waldneu.gd:139 291.42789837849
+MP main.gd:6520 298.442289546027
+MP waldneu.gd:139 298.442289546027
+MP main.gd:6520 305.456680713564
+MP waldneu.gd:139 305.456680713564
+MP main.gd:6520 312.4710718811
+MP waldneu.gd:139 312.4710718811
+MP main.gd:6520 319.485463048637
+MP waldneu.gd:139 319.485463048637
+MP main.gd:6520 326.499854216174
+MP waldneu.gd:139 326.499854216174
+MP main.gd:6520 333.514245383711
+MP waldneu.gd:139 333.514245383711
+MP main.gd:6520 340.528636551248
+MP waldneu.gd:139 340.528636551248
+MP main.gd:6520 347.543027718785
+MP waldneu.gd:139 347.543027718785
+MP main.gd:6520 354.557418886322
+MP waldneu.gd:139 354.557418886322
+MP main.gd:6520 361.571810053858
+MP waldneu.gd:139 361.571810053858
+MP main.gd:6520 368.586201221395
+MP waldneu.gd:139 368.586201221395
+MP main.gd:6520 375.600592388932
+MP waldneu.gd:139 375.600592388932
+MP main.gd:6520 382.614983556469
+MP waldneu.gd:139 382.614983556469
+MP main.gd:6520 389.629374724006
+MP waldneu.gd:139 389.629374724006
+MP main.gd:6520 396.643765891543
+MP waldneu.gd:139 396.643765891543
+MP main.gd:6520 403.65815705908
+MP waldneu.gd:139 403.65815705908
+MP main.gd:6520 410.672548226617
+MP waldneu.gd:139 410.672548226617
+MP main.gd:6520 417.686939394153
+MP waldneu.gd:139 417.686939394153
+MP main.gd:6520 424.70133056169
+MP waldneu.gd:139 424.70133056169
+MP main.gd:6520 431.715721729227
+MP waldneu.gd:139 431.715721729227
+MP main.gd:6520 438.730112896764
+MP waldneu.gd:139 438.730112896764
+MP main.gd:6520 445.744504064301
+MP waldneu.gd:139 445.744504064301
+MP main.gd:6520 452.758895231838
+MP waldneu.gd:139 452.758895231838
+MP main.gd:6520 459.773286399375
+MP waldneu.gd:139 459.773286399375
+MP main.gd:6520 466.787677566912
+MP waldneu.gd:139 466.787677566912
+MP main.gd:6520 473.802068734448
+MP waldneu.gd:139 473.802068734448
+MP main.gd:6520 480.816459901985
+MP waldneu.gd:139 480.816459901985
+MP main.gd:6520 487.830851069522
+MP waldneu.gd:139 487.830851069522
+MP main.gd:6520 494.845242237059
+MP waldneu.gd:139 494.845242237059
+MP main.gd:6520 501.859633404596
+MP waldneu.gd:139 501.859633404596
+MP main.gd:6520 508.874024572133
+MP waldneu.gd:139 508.874024572133
+MP main.gd:6520 515.88841573967
+MP waldneu.gd:139 515.88841573967
+MP main.gd:6520 522.902806907207
+MP waldneu.gd:139 522.902806907207
+MP main.gd:6520 529.917198074744
+MP waldneu.gd:226 529.917198074744
+WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
+MP verborgen.gd:195 187.902682811331
+MP main.gd:6520 195.647253018202
+MP verborgen.gd:195 195.647253018202
+MP main.gd:6520 203.391823225073
+MP verborgen.gd:195 203.391823225073
+MP main.gd:6520 205.973346627364
+MP verborgen.gd:195 205.973346627364
+MP main.gd:6520 213.717916834235
+MP verborgen.gd:195 213.717916834235
+MP main.gd:6520 216.299440236525
+MP verborgen.gd:195 216.299440236525
+MP main.gd:6520 218.880963638816
+MP verborgen.gd:195 218.880963638816
+MP main.gd:6520 221.462487041106
+MP verborgen.gd:195 221.462487041106
+MP main.gd:6520 229.207057247977
+MP verborgen.gd:195 229.207057247977
+MP main.gd:6520 231.788580650268
+MP himmel.gd:580 231.788580650268
+HIMMEL Fehler: []
+MP verborgen.gd:195 187.902682811331
+MP main.gd:6520 194.917073978868
+MP verborgen.gd:195 194.917073978868
+MP main.gd:6520 201.931465146405
+MP verborgen.gd:195 201.931465146405
+MP main.gd:6520 208.945856313942
+MP verborgen.gd:195 208.945856313942
+MP main.gd:6520 215.960247481479
+MP verborgen.gd:195 215.960247481479
+MP main.gd:6520 233.496225400321
+MP verborgen.gd:195 233.496225400321
+MP main.gd:6520 240.510616567858
+MP verborgen.gd:195 240.510616567858
+MP main.gd:6520 247.525007735395
+MP verborgen.gd:195 247.525007735395
+MP main.gd:6520 254.539398902932
+MP verborgen.gd:195 254.539398902932
+MP main.gd:6520 261.553790070469
+MP verborgen.gd:195 261.553790070469
+MP main.gd:6520 308.316397854048
+MP verborgen.gd:195 308.316397854048
+MP main.gd:6520 314.161723826995
+MP verborgen.gd:195 314.161723826995
+MP main.gd:6520 343.388353691732
+MP main.gd:6520 343.388353691732
+MP verborgen.gd:195 343.388353691732
+MP main.gd:6520 348.06461447009
+MP verborgen.gd:195 348.06461447009
+MP main.gd:6520 365.600592388933
+MP verborgen.gd:195 365.600592388933
+MP main.gd:6520 412.363200172512
+MP verborgen.gd:195 412.363200172512
+MP main.gd:6520 429.899178091354
+MP verborgen.gd:195 429.899178091354
+MP main.gd:6520 441.589830037249
+MP verborgen.gd:195 441.589830037249
+MP main.gd:6520 459.125807956091
+MP verborgen.gd:195 459.125807956091
+MP main.gd:6520 475.492720680344
+MP verborgen.gd:195 475.492720680344
+MP main.gd:6520 545.636632355713
+MP verborgen.gd:195 545.636632355713
+MP main.gd:6520 563.172610274555
+MP verborgen.gd:459 563.172610274555
+VERBORGEN 0: z3 frei 11.0, 1: z4 frei 15.8, 2: z5 frei 10.0, 3: z6 frei 15.0, 4: z2 frei 3.4, 5: z7 frei 5.8, 6: z9 frei 12.2, 7: z9 frei 8.7, 8: z10 frei 5.9, 9: z2 frei 1.6, 10: z4 frei 6.6, 11: z6 frei 5.4 Fehler: []
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902682811331
+MP megawelt.gd:73 187.902682811331
+MP main.gd:6520 187.902682811331
+MP grossmomente.gd:487 187.902682811331
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+MP grossmomente.gd:487 203.391823225073
+MP grossmomente.gd:487 218.880963638816
+MP grossmomente.gd:487 234.370104052558
+MP main.gd:6520 249.8592444663
+MP grossmomente.gd:487 249.8592444663
+MP grossmomente.gd:487 265.348384880042
+MP grossmomente.gd:487 280.837525293784
+MP grossmomente.gd:487 296.326665707527
+MP grossmomente.gd:487 311.815806121269
+MP grossmomente.gd:920 327.304946535011
+ZONEN127 orte { "fehler": 0, 25: 84, "kristall": 168, 23: 79, 22: 80, 21: 66, "nebel": 68, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 5, 4: 2, 2: 1, 3: 2, 5: 3 } ms 6409
+KLANG erzeugt in 536 ms
+KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
+KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
+KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
+KLANG hk_holz_1_0    0.30 s  spitze 0.48  rms -22.1 dB
+KLANG hk_holz_1_1    0.30 s  spitze 0.62  rms -20.2 dB
+KLANG hk_holz_1_2    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_2_0    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_2_1    0.30 s  spitze 0.62  rms -22.1 dB
+KLANG hk_holz_2_2    0.30 s  spitze 0.62  rms -23.1 dB
+KLANG hk_holz_3_0    0.30 s  spitze 0.61  rms -21.0 dB
+KLANG hk_holz_3_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_3_2    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_4_0    0.30 s  spitze 0.62  rms -22.2 dB
+KLANG hk_holz_4_1    0.30 s  spitze 0.62  rms -22.6 dB
+KLANG hk_holz_4_2    0.30 s  spitze 0.62  rms -22.0 dB
+KLANG hk_holz_5_0    0.30 s  spitze 0.62  rms -24.8 dB
+KLANG hk_holz_5_1    0.30 s  spitze 0.62  rms -24.4 dB
+KLANG hk_holz_5_2    0.30 s  spitze 0.62  rms -24.7 dB
+KLANG hk_holz_6_0    0.30 s  spitze 0.62  rms -24.5 dB
+KLANG hk_holz_6_1    0.30 s  spitze 0.62  rms -25.6 dB
+KLANG hk_holz_6_2    0.30 s  spitze 0.62  rms -26.0 dB
+KLANG hk_holz_7_0    0.30 s  spitze 0.62  rms -20.5 dB
+KLANG hk_holz_7_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_7_2    0.30 s  spitze 0.62  rms -19.9 dB
+KLANG hk_holz_8_0    0.30 s  spitze 0.62  rms -21.6 dB
+KLANG hk_holz_8_1    0.30 s  spitze 0.52  rms -22.4 dB
+KLANG hk_holz_8_2    0.30 s  spitze 0.62  rms -22.5 dB
+KLANG hk_holz_9_0    0.30 s  spitze 0.62  rms -18.5 dB
+KLANG hk_holz_9_1    0.30 s  spitze 0.52  rms -20.0 dB
+KLANG hk_holz_9_2    0.30 s  spitze 0.62  rms -18.8 dB
+KLANG hk_holz_10_0   0.30 s  spitze 0.62  rms -20.3 dB
+KLANG hk_holz_10_1   0.30 s  spitze 0.58  rms -20.4 dB
+KLANG hk_holz_10_2   0.30 s  spitze 0.60  rms -20.1 dB
+KLANG hk_holz_11_0   0.30 s  spitze 0.62  rms -23.6 dB
+KLANG hk_holz_11_1   0.30 s  spitze 0.62  rms -23.0 dB
+KLANG hk_holz_11_2   0.30 s  spitze 0.62  rms -23.8 dB
+KLANG hk_axt_0       0.34 s  spitze 0.35  rms -30.0 dB
+KLANG hk_axt_1       0.34 s  spitze 0.42  rms -33.1 dB
+KLANG hk_axt_2       0.34 s  spitze 0.42  rms -27.1 dB
+KLANG hk_axt_3       0.34 s  spitze 0.38  rms -28.6 dB
+KLANG hk_axt_4       0.34 s  spitze 0.42  rms -25.6 dB
+KLANG hk_axt_5       0.34 s  spitze 0.42  rms -27.0 dB
+KLANG hk_axt_6       0.34 s  spitze 0.42  rms -27.5 dB
+KLANG hk_axt_7       0.34 s  spitze 0.42  rms -25.4 dB
+KLANG hk_kern        0.42 s  spitze 0.60  rms -23.9 dB
+KLANG hk_krach_0     0.60 s  spitze 0.62  rms -20.1 dB
+KLANG hk_aechz_0     0.95 s  spitze 0.42  rms -21.3 dB
+KLANG hk_krach_1     0.60 s  spitze 0.62  rms -19.6 dB
+KLANG hk_aechz_1     0.95 s  spitze 0.42  rms -20.5 dB
+KLANG hk_sturz       1.10 s  spitze 0.30  rms -27.4 dB
+KLANG hk_rumms_0     0.55 s  spitze 0.50  rms -25.5 dB
+KLANG hk_rumms_1     0.95 s  spitze 0.70  rms -21.7 dB
+KLANG hk_rumms_2     1.50 s  spitze 0.85  rms -21.6 dB
+KLANG hk_auf         0.20 s  spitze 0.36  rms -25.1 dB
+KLANG hk_punkt       0.45 s  spitze 0.34  rms -22.8 dB
+KLANG st_hng         0.75 s  spitze 0.50  rms -17.6 dB
+KLANG st_hmpf        0.42 s  spitze 0.50  rms -17.5 dB
+KLANG st_ohh         2.10 s  spitze 0.50  rms -17.7 dB
+KLANG st_gaehn       2.10 s  spitze 0.50  rms -18.4 dB
+KLANG st_kicher      0.75 s  spitze 0.50  rms -20.2 dB
+KLANG st_wusch       0.40 s  spitze 0.45  rms -19.5 dB
+KLANG st_patsch      0.25 s  spitze 0.55  rms -25.1 dB
+KLANG hk_saege       1.00 s  spitze 0.42  rms -16.6 dB
+KLANG chop           0.34 s  spitze 0.60  rms -25.1 dB
+KLANG crit           0.42 s  spitze 0.66  rms -22.1 dB
+KLANG creak          0.95 s  spitze 0.42  rms -21.3 dB
+KLANG bett_blaetter  6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
+KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
+KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
+MP main.gd:6520 187.902682811331
+HACKSPASS dicke 451 reißen im Schnitt 0.30 junge mit, Funde 2212 von 222072 Bäumen
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:6520 187.902682811331
+MP main.gd:18069 187.902682811331
+MP main.gd:6520 374.805365622662
+MP main.gd:6520 374.805365622662
+MP main.gd:6520 374.805365622662
+MP main.gd:18069 374.805365622662
+MP main.gd:6520 561.708048433994
+MP main.gd:6520 561.708048433994
+MP main.gd:6520 561.708048433994
+MP main.gd:6520 561.708048433994
+MP main.gd:6520 561.708048433994
+MP main.gd:18069 561.708048433994
+MP main.gd:6520 748.610731245325
+MP affen.gd:822 748.610731245325
+MP affen.gd:825 0.0
+MP main.gd:6520 998800.0
+MP affen.gd:864 998800.0
+MP main.gd:6520 748.610731245325
+MP main.gd:6520 748.610731245325
+MP zunft.gd:99 748.610731245325
+MP main.gd:6520 1060.11520259754
+MP main.gd:6520 1060.11520259754
+MP main.gd:6520 1060.11520259754
+MP main.gd:6520 1060.11520259754
+MP main.gd:6520 1060.11520259754
+MP main.gd:6520 1060.11520259754
+MP zunft.gd:99 1060.11520259754
+MP main.gd:6520 1683.12414530198
+MP handwerk.gd:635 1683.12414530198
+HANDWERK selftest done
+ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"money":inf,"t":"x,nane"}
+   at: push_error (core/variant/variant_utility.cpp:1098)
+ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
+   at: _parse (core/io/config_file.cpp:303)
+WARNING: Adding 'LegL' as child to '@Node3D@37531' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37532' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37533' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37534' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37535' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37530' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@37581' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37582' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37583' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37584' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37585' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37580' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MP main.gd:6520 1060.11520259754
+MP main.gd:18069 1060.11520259754
+MP main.gd:6520 1247.01788540887
+MP main.gd:6520 1247.01788540887
+MP leben.gd:544 1247.01788540887
+MP main.gd:6520 1994.6286166542
+MP netzwelt.gd:882 1994.6286166542
+MP main.gd:6520 1247.01788540887
+MP stammkunden.gd:159 1247.01788540887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+WARNING: Adding 'LegL' as child to '@Node3D@37632' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37633' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37634' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37635' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37636' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37631' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP laster.gd:431 1305.53203340887
+MP main.gd:6520 1371.36044990887
+MP main.gd:11775 1371.36044990887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP beute.gd:814 1305.53203340887
+MP main.gd:6520 999999999658.437
+MP main.gd:6520 999999999658.437
+MP main.gd:6520 999999999658.437
+MP beute.gd:826 999999999658.437
+BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
+MP main.gd:10799 1305.53203340887
+MP main.gd:6520 999999896.5
+MP amboss.gd:742 999999896.5
+MP main.gd:6520 999999906.85
+SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
+MP main.gd:10808 999999906.85
+MP main.gd:6520 1305.53203340887
+MP kisten6.gd:461 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP ritz6.gd:288 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP hacke6.gd:446 1305.53203340887
+MP main.gd:6520 999999999295.456
+MP hacke6.gd:454 999999999295.456
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+SELFTEST welt6 geprüft (6 Teile)
+INDUSTRIE selbsttest ok
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+WERKBANK2 selbsttest ok
+MP totems.gd:440 1305.53203340887
+MP main.gd:6520 1000000000.0
+MP main.gd:6520 999999932.832783
+MP main.gd:6520 999999753.720204
+MP main.gd:6520 999999753.720204
+MP totems.gd:464 999999753.720204
+MP spiel.gd:543 1305.53203340887
+MP main.gd:6520 10000.0
+MP spiel.gd:420 9800.0
+MP main.gd:6520 10800.0
+MP main.gd:6520 10584.0
+MP main.gd:6520 10373.0
+MP spiel.gd:572 10373.0
+MP main.gd:6520 1305.53203340887
+MP main.gd:6520 1305.53203340887
+MP forst.gd:610 1305.53203340887
+MP forst.gd:642 311.504471352219
+MP main.gd:6520 1305.53203340887
+MP museum.gd:215 1305.53203340887
+MP museum.gd:144 26225.8897415864
+MP museum.gd:144 26412.7924243977
+MP museum.gd:621 26599.695107209
+WARNING: Adding 'LegL' as child to '@Node3D@39486' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@39487' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@39488' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@39489' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@39490' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@39485' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MP taverne.gd:182 1305.53203340887
+MP main.gd:6520 1430.13382194976
+MP taverne.gd:182 1430.13382194976
+MP main.gd:6520 1579.65596819883
+MP taverne.gd:444 1579.65596819883
+MP taverne.gd:457 1196.17716999252
+MP taverne.gd:182 1305.53203340887
+MP main.gd:6520 1455.05417965794
+MP kapistall.gd:291 1455.05417965794
+MP kapistall.gd:295 0.0
+MP main.gd:6520 12210.975277007
+MP taverne.gd:182 12210.975277007
+MP main.gd:6520 12360.497423256
+MP kapistall.gd:308 12360.497423256
+MP blaetter.gd:68 1455.05417965794
+MP blaetter.gd:240 2571.00062682225
+MORGENROT 259 von 222072 Bäumen an Tag 3, in 24 Zonen
+MP main.gd:6520 1455.05417965794
+MP main.gd:6520 1455.05417965794
+WIESEN 4927 Büschel in 24 Blöcken, 18.2 ms je Block, Vorarbeit höchstens 2.5 ms
+ZONENLEUTE Platzsuche 0 ms je Zone
+MP zonenleute.gd:158 1455.05417965794
+MP main.gd:6520 1455.05418022277
+MP zonenleute.gd:158 1455.05418022277
+MP main.gd:6520 1455.05418139574
+MP zonenleute.gd:158 1455.05418139574
+MP main.gd:6520 1455.05418383166
+MP zonenleute.gd:158 1455.05418383166
+MP main.gd:6520 1455.05418889031
+MP zonenleute.gd:158 1455.05418889031
+MP main.gd:6520 1455.05419939561
+MP zonenleute.gd:158 1455.05419939561
+MP main.gd:6520 1455.05422121192
+MP zonenleute.gd:158 1455.05422121192
+MP main.gd:6520 1455.05426651776
+MP zonenleute.gd:158 1455.05426651776
+MP main.gd:6520 1455.05436060426
+MP zonenleute.gd:158 1455.05436060426
+MP main.gd:6520 1455.05455599335
+MP zonenleute.gd:158 1455.05455599335
+MP main.gd:6520 1455.05496175719
+MP zonenleute.gd:158 1455.05496175719
+MP main.gd:6520 1455.05580440552
+MP zonenleute.gd:158 1455.05580440552
+MP main.gd:6520 1455.05755433033
+MP zonenleute.gd:158 1455.05755433033
+MP main.gd:6520 1455.06118839303
+MP zonenleute.gd:158 1455.06118839303
+MP main.gd:6520 1455.06873523823
+MP zonenleute.gd:158 1455.06873523823
+MP main.gd:6520 1455.08440774507
+MP zonenleute.gd:158 1455.08440774507
+MP main.gd:6520 1455.11695478477
+MP zonenleute.gd:158 1455.11695478477
+MP main.gd:6520 1455.18454510742
+MP zonenleute.gd:158 1455.18454510742
+MP main.gd:6520 1455.32490969225
+MP zonenleute.gd:158 1455.32490969225
+MP main.gd:6520 1455.61640433088
+MP zonenleute.gd:158 1455.61640433088
+MP main.gd:6520 1456.22175021961
+MP zonenleute.gd:158 1456.22175021961
+MP main.gd:6520 1457.47886989329
+MP zonenleute.gd:158 1457.47886989329
+MP main.gd:6520 1460.08952588914
+MP zonenleute.gd:158 1460.08952588914
+MP main.gd:6520 1465.51106599493
+MP zonenleute.gd:158 1465.51106599493
+MP main.gd:6520 1476.7699592254
+MP zonenleute.gd:158 1476.7699592254
+MP main.gd:6520 1500.15126311719
+MP zonenleute.gd:616 1500.15126311719
+MP brunnen.gd:322 1455.05417965794
+MP brunnen.gd:340 1146.33645457616
+MP duell.gd:185 1455.05417965794
+MP main.gd:6520 1492.43471622021
+MP main.gd:6520 1492.43471622021
+MP duell.gd:628 1492.43471622021
+MP flohmarkt.gd:401 1455.05417965794
+MP main.gd:6520 12410.3381386724
+MP flohmarkt.gd:424 12410.3381386724
+MP musikanten.gd:558 1455.05417965794
+MP main.gd:6520 124.601788540887
+MP musikanten.gd:563 112.141609686799
+MUSIKANTEN 25 von 25 Plätzen gefunden
+MP messen.gd:157 1455.05417965794
+MP messen.gd:157 1479.97453736612
+MP messen.gd:157 1504.89489507429
+MP messen.gd:157 1529.81525278247
+MP messen.gd:157 1554.73561049065
+MP main.gd:6520 1571.813776769
+MESSEN Platz nach 2 Bäumen
+MP messen.gd:558 1571.813776769
+MP gitarre.gd:612 1455.05417965794
+MP gitarre.gd:624 766.237369911458
+MP main.gd:6520 0.0
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+MP gitarre.gd:660 0.0
+MP tiefe.gd:257 1455.05417965794
+MP main.gd:6520 1604.576325907
+MP tiefe.gd:257 1604.576325907
+MP main.gd:6520 1754.09847215607
+MP tiefe.gd:257 1754.09847215607
+MP main.gd:6520 1903.62061840513
+MP tiefe.gd:257 1903.62061840513
+MP main.gd:6520 2053.1427646542
+MP tiefe.gd:257 2053.1427646542
+MP main.gd:6520 2551.54991881775
+MP tiefe.gd:257 2551.54991881775
+MP main.gd:6520 2701.07206506681
+MP tiefe.gd:257 2701.07206506681
+MP main.gd:6520 2850.59421131588
+MP tiefe.gd:257 2850.59421131588
+MP main.gd:6520 3000.11635756494
+MP tiefe.gd:257 3000.11635756494
+MP main.gd:6520 3149.63850381401
+MP tiefe.gd:257 3149.63850381401
+MP main.gd:6520 3648.04565797756
+MP tiefe.gd:257 3648.04565797756
+MP main.gd:6520 3797.56780422662
+MP tiefe.gd:257 3797.56780422662
+MP main.gd:6520 3947.08995047569
+MP tiefe.gd:257 3947.08995047569
+MP main.gd:6520 4096.61209672475
+MP tiefe.gd:257 4096.61209672475
+MP main.gd:6520 4246.13424297382
+MP tiefe.gd:257 4246.13424297382
+MP main.gd:6520 4744.54139713737
+MP tiefe.gd:257 4744.54139713737
+MP main.gd:6520 4894.06354338643
+MP tiefe.gd:257 4894.06354338643
+MP main.gd:6520 5043.5856896355
+MP tiefe.gd:257 5043.5856896355
+MP main.gd:6520 5193.10783588457
+MP tiefe.gd:257 5193.10783588457
+MP main.gd:6520 5342.62998213363
+MP tiefe.gd:257 5342.62998213363
+MP main.gd:6520 5841.03713629718
+MP tiefe.gd:257 5841.03713629718
+MP main.gd:6520 5990.55928254625
+MP tiefe.gd:257 5990.55928254625
+MP main.gd:6520 6140.08142879531
+MP tiefe.gd:257 6140.08142879531
+MP main.gd:6520 6289.60357504438
+MP tiefe.gd:257 6289.60357504438
+MP main.gd:6520 6439.12572129344
+MP tiefe.gd:257 6439.12572129344
+MP main.gd:6520 6937.53287545699
+MP tiefe.gd:257 6937.53287545699
+MP main.gd:6520 7087.05502170606
+MP tiefe.gd:257 7087.05502170606
+MP main.gd:6520 7236.57716795512
+MP tiefe.gd:257 7236.57716795512
+MP main.gd:6520 7386.09931420419
+MP tiefe.gd:257 7386.09931420419
+MP main.gd:6520 7535.62146045325
+MP tiefe.gd:257 7535.62146045325
+MP main.gd:6520 8034.0286146168
+MP museum.gd:144 8034.0286146168
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP campleute.gd:383 8220.93129742813
+MP main.gd:6520 8370.4534436772
+MP campleute.gd:740 8370.4534436772
+MP camptiere.gd:548 8220.93129742813
+MP main.gd:6520 8407.83398023946
+MP camptiere.gd:659 8407.83398023946
+MP affendorf.gd:559 8220.93129742813
+MP main.gd:6520 8279.45047416835
+MP affendorf.gd:559 8279.45047416835
+MP main.gd:6520 8396.48882764879
+MP affendorf.gd:559 8396.48882764879
+MP main.gd:6520 8572.04635786945
+U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
+MP affendorf.gd:836 8572.04635786945
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP tierbuch.gd:181 8220.93129742813
+MP tierbuch.gd:286 8283.23219169858
+WARNING: Adding 'LegL' as child to '@Node3D@45672' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@45673' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@45674' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@45675' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@45676' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@45671' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MP quatsch.gd:935 8220.93129742813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MP main.gd:6520 8292.93129742813
+MP quatsch.gd:1154 8292.93129742813
+MP helferherz.gd:484 8220.93129742813
+MP helferherz.gd:487 0.0
+MP main.gd:6520 999999999999626
+MP main.gd:6520 999999999999377.0
+MP main.gd:6520 999999999999377.0
+MP helferherz.gd:505 999999999999377.0
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP team.gd:950 8220.93129742813
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP team.gd:1208 8295.69237055267
+MP karaoke.gd:299 8220.93129742813
+MP main.gd:6520 8267.03395918826
+MP karaoke.gd:794 8267.03395918826
+MP main.gd:6520 8220.93129742813
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.4, alle zehn 28 von 200
+MP bowling.gd:217 8220.93129742813
+MP main.gd:6520 8267.65696813097
+MP bowling.gd:628 8267.65696813097
+MP teamtag.gd:182 8220.93129742813
+MP main.gd:6520 8295.69237055267
+MP teamtag.gd:486 8295.69237055267
+MP main.gd:6520 8220.93129742813
+MP auftrag.gd:201 8220.93129742813
+MP main.gd:6520 8295.69237055267
+MP auftrag.gd:483 8295.69237055267
+TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
+MP tauziehen.gd:178 8220.93129742813
+MP main.gd:6520 8258.3118339904
+MP tauziehen.gd:508 8258.3118339904
+MP fotowett.gd:181 8220.93129742813
+MP main.gd:6520 8295.69237055267
+MP main.gd:6520 8295.69237055267
+MP fotowett.gd:374 8295.69237055267
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [6, 2]
+MP kuerbisball.gd:305 8220.93129742813
+MP main.gd:6520 8258.3118339904
+MP kuerbisball.gd:692 8258.3118339904
+RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
+MP main.gd:6520 8220.93129742813
+MP rodeln.gd:359 8220.93129742813
+MP rodeln.gd:759 8258.3118339904
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 8.16666666666667, "nichts": -9.33333333333333 }
+MP schneeball.gd:281 8220.93129742813
+MP main.gd:6520 8270.77201284449
+MP schneeball.gd:671 8270.77201284449
+EINFALL Platz WitzBaum (-130.2442, 0.0, 300.2108) Bäume 8
+EINFALL Platz SpiegelTeich (56.86507, 0.0, 449.982) Bäume 0
+EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
+DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
+WARNING: Adding 'LegL' as child to '@Node3D@47819' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@47820' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@47821' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@47822' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@47823' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@47818' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP konzert.gd:631 8220.93129742813
+MP main.gd:6520 8220.93129742813
+BANDTOUR Zone 5: Pfad [4, 183.243362426758, 10.9526977539062], Lager von der Bühne aus (-11.71065, 0.0, -0.958702), 90 s
+BANDTOUR Zone 10: Pfad [3, 573.630859375, 8.86310482025146], Lager von der Bühne aus (-9.616913, 0.0, 0.903381), 90 s
+BANDTOUR Zone 15: Pfad [6, 735.945861816406, 8.20572566986084], Lager von der Bühne aus (-8.973206, 0.0, 0.730225), 90 s
+BANDTOUR Zone 20: Pfad [6, 1249.86962890625, 5.6991138458252], Lager von der Bühne aus (-6.28772, 0.0, 1.537842), 90 s
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+BANDTOUR Zone 5: 13 Bäume machen Platz
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+BANDTOUR Zone 20: 1 Bäume machen Platz
+MP lustig.gd:248 8220.93129742813
+MP lustig.gd:251 7777.0
+MP lustig.gd:76 7778.0
+MP main.gd:6520 7852.76107312453
+MP lustig.gd:258 7852.76107312453
+MP kapitel.gd:217 8220.93129742813
+MP main.gd:6520 8381.34636731511
+MP main.gd:6520 8381.34636731511
+MP main.gd:6520 8381.34636731511
+MP kapitel.gd:728 8381.34636731511
+MP kapitel.gd:733 0.0
+MP kapitel.gd:240 999999999999999879147136483328.0
+MP main.gd:6520 999999999999999879147136483328.0
+MP kapitel.gd:757 999999999999999879147136483328.0
+MP rueckkehr.gd:104 8220.93129742813
+MP main.gd:6520 8358.34882916883
+MP rueckkehr.gd:325 8358.34882916883
+MP ui_werte.gd:73 8220.93129742813
+MP main.gd:6520 8428.60094499628
+MP main.gd:6520 8428.60094499628
+MP gepaeck.gd:592 8428.60094499628
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP wuensche.gd:181 8220.93129742813
+MP wuensche.gd:187 39605.0
+MP wuensche.gd:191 39599.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 45105.0
+MP wuensche.gd:191 45099.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 47505.0
+MP wuensche.gd:191 47499.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 53805.0
+MP wuensche.gd:191 53799.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 62805.0
+MP wuensche.gd:191 62799.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 72005.0
+MP wuensche.gd:191 71999.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 80305.0
+MP wuensche.gd:191 80299.0
+MP main.gd:6520 5.0
+MP wuensche.gd:181 5.0
+MP wuensche.gd:187 88005.0
+MP wuensche.gd:191 87999.0
+MP main.gd:6520 5.0
+WUENSCHE ["ziel1 39.6 K", "ziel2 45.1 K", "tier_tukan 47.5 K", "tier_krokodil 53.8 K", "tier_affe 62.8 K", "tier_schildkroete 72.0 K", "seifenblasen 80.3 K", "klopsine 88.0 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K"]
+MP wuensche.gd:200 5.0
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP bienen.gd:288 8220.93129742813
+MP main.gd:6520 1.0
+MP bienen.gd:318 1.0
+MP main.gd:6520 8220.93129742813
+MP laden.gd:374 8220.93129742813
+MP laden.gd:144 0.0
+MP main.gd:6520 87.0
+MP laden.gd:404 87.0
+MP rivale.gd:268 8220.93129742813
+MP main.gd:6520 0.0
+MP rivale.gd:116 0.0
+MP main.gd:6520 37.3805365622662
+MP main.gd:6520 37.3805365622662
+MP rivale.gd:116 37.3805365622662
+MP main.gd:6520 87.2212519786212
+MP main.gd:6520 87.2212519786212
+MP rivale.gd:116 87.2212519786212
+MP main.gd:6520 149.522146249065
+MP main.gd:6520 149.522146249065
+MP rivale.gd:116 149.522146249065
+MP main.gd:6520 224.283219373597
+MP main.gd:6520 224.283219373597
+MP rivale.gd:116 224.283219373597
+MP main.gd:6520 311.504471352219
+MP rivale.gd:303 311.504471352219
+MP kasduell.gd:719 8220.93129742813
+MP main.gd:6520 100.0
+MP main.gd:6520 100.0
+MP kasduell.gd:307 100.0
+MP main.gd:6520 149.840715416355
+MP main.gd:6520 149.840715416355
+MP main.gd:6520 149.840715416355
+MP kasduell.gd:307 149.840715416355
+MP main.gd:6520 199.68143083271
+MP kasduell.gd:763 199.68143083271
+MP zirkus.gd:430 8220.93129742813
+MP zirkus.gd:93 0.0
+MP wettkampf.gd:444 42.3646081039017
+MP wettkampf.gd:121 0.0
+MP main.gd:6520 99.68143083271
+MP festwiese.gd:223 99.68143083271
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP funktionen.gd:858 8220.93129742813
+MP feste.gd:652 0.0
+MP main.gd:6520 8.47572266077375
+MP feste.gd:652 8.47572266077375
+MP feste.gd:652 16.9514453215475
+MP funktionen.gd:872 25.4271679823213
+MP main.gd:6520 8220.93129742813
+U125 SELBSTTEST 101 Module, Fehler: []
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP wettbewerb.gd:225 8220.93129742813
+MP main.gd:6520 8925.47494588673
+MP wettbewerb.gd:225 8925.47494588673
+MP main.gd:6520 9277.74677011602
+MP wettbewerb.gd:225 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP main.gd:6520 9277.74677011602
+MP wettbewerb.gd:529 9277.74677011602
+MP main.gd:6520 8220.93129742813
+MP main.gd:6520 8220.93129742813
+MP main.gd:7215 8220.93129742813
+MP main.gd:6520 8239.21696867813
+MP main.gd:7215 8239.21696867813
+MP main.gd:6520 8257.32709748413
+MP main.gd:6520 8257.32709748413
+MP kreise.gd:349 8257.32709748413
+MP raten.gd:159 8220.93129742813
+MP raten.gd:168 0.0
+MP raten.gd:172 1000000000000000019884624838656.0
+TIPPS passend in Zone 1, 3, 8, 25: [118, 192, 244, 285]
+MP main.gd:6520 7.0
+MP rueckgabe.gd:69 7.0
+MP main.gd:6520 7.0
+MP main.gd:6520 7.0
+MP main.gd:6520 7.0
+MP main.gd:6520 7.0
+MP main.gd:6520 0.0
+MP rueckgabe.gd:69 0.0
+MP rueckgabe.gd:69 80.0
+ZIELKARTE 176 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
+MP baustellen.gd:1337 8220.93129742813
+MP baustellen.gd:1341 59.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP baustellen.gd:1367 0.0
+MP trupp.gd:258 8220.93129742813
+MP sammler.gd:153 8220.93129742813
+MP sammler.gd:153 8248.85850442813
+MP sammler.gd:153 8276.78571142813
+MP sammler.gd:230 8304.71291842813
+MP faehig.gd:954 8220.93129742813
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP faehig.gd:954 1000000000000000019884624838656.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP faehig.gd:954 1000000000000000019884624838656.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP faehig.gd:954 1000000000000000019884624838656.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP faehig.gd:954 1000000000000000019884624838656.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP faehig.gd:954 1000000000000000019884624838656.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:954 0.0
+MP main.gd:6520 0.0
+MP faehig.gd:958 0.0
+MP kapitel.gd:217 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:18069 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP kisten6.gd:164 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP main.gd:6520 1000000000000000019884624838656.0
+MP faehig.gd:1023 1000000000000000019884624838656.0
+MP faehig.gd:653 0.0
+MP main.gd:6520 10.0
+MP main.gd:6520 10.0
+MP faehig.gd:1046 10.0
+FAEHIG selbsttest []
+MP upgfenster.gd:821 8220.93129742813
+MP main.gd:6520 999999999999930.0
+MP upgfenster.gd:821 999999999999930.0
+MP upgfenster.gd:837 0.0
+MP main.gd:6520 8220.93129742813
+U107 fenster+fabrik+minikarte geprueft, gemalt=366
+MP main.gd:10943 8220.93129742813
+MP main.gd:6520 10000.0
+MP main.gd:6520 10000.0
+MP main.gd:10949 10000.0
+MP main.gd:6520 996000.0
+MP main.gd:6520 994000.0
+MP main.gd:6520 978000.0
+MP main.gd:6520 970000.0
+MP main.gd:6520 967000.0
+MP main.gd:6520 960000.0
+MP main.gd:6520 945000.0
+MP main.gd:9165 945000.0
+MP main.gd:9165 945014.4195579
+MP main.gd:9165 945028.8391158
+MP main.gd:9165 945043.2586737
+MP main.gd:9165 945057.6782316
+MP main.gd:9165 945072.0977895
+MP main.gd:9165 945086.5173474
+MP main.gd:9165 945100.9369053
+MP main.gd:9165 945115.3564632
+MP main.gd:9165 945129.7760211
+MP main.gd:9165 945144.195579001
+MP main.gd:9165 945158.615136901
+MP main.gd:9165 945173.034694801
+MP main.gd:9165 945187.454252701
+MP main.gd:9165 945201.873810601
+MP main.gd:9165 945216.293368501
+MP main.gd:9165 945230.712926401
+MP main.gd:9165 945245.132484301
+MP main.gd:9165 945259.552042201
+MP main.gd:9165 945273.971600101
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +288.391158001032 { "Bretter": 20, "Geld": 288.391158 }
+MP main.gd:6520 945288.391158001
+MP main.gd:9165 945288.391158001
+MP main.gd:9337 945298.10359542
+MP main.gd:6520 945394.23398142
+MP main.gd:10987 945394.23398142
+MP main.gd:6520 0.0
+MP main.gd:9165 945394.23398142
+MP main.gd:9165 945403.946418839
+MP main.gd:6520 945413.658856258
+MP main.gd:9165 945413.658856258
+MP main.gd:9165 945423.371293677
+MP main.gd:9165 945433.083731096
+MP main.gd:9165 945442.796168516
+MP main.gd:9165 945452.508605935
+MP main.gd:9165 945462.221043354
+MP main.gd:9165 945471.933480773
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:6520 945481.645918192
+MP main.gd:9484 945481.645918192
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:6520 0.0
+MP main.gd:20835 0.0
+MP main.gd:6520 120.0
+MP main.gd:6520 120.0
+MP main.gd:6520 120.0
+MP main.gd:6520 120.0
+MP main.gd:6520 120.0
+MP main.gd:14260 120.0
+MP main.gd:6520 180.0
+MP main.gd:6520 180.0
+MP main.gd:18069 180.0
+MP main.gd:6520 270.0
+MP main.gd:6520 270.0
+MP main.gd:11130 270.0
+MP main.gd:6520 998400.0
+MP main.gd:15331 998400.0
+MP main.gd:15352 998520.0
+MP main.gd:15352 998570.0
+MP main.gd:15352 999020.0
+MP main.gd:15113 1003520.0
+MP main.gd:20781 1003521.8
+MP main.gd:20835 1003601.0
+MP main.gd:6520 1003961.0
+MP main.gd:6520 1003961.0
+MP kapitel.gd:240 1003961.0
+MP main.gd:6520 1004013.93697306
+MP main.gd:6520 1004013.93697306
+MP main.gd:18069 1004013.93697306
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:6520 1004055.16223258
+MP main.gd:16214 1004055.16223258
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP helfer2.gd:63 1004055.31426562
+MP main.gd:6520 1016755.31426562
+MP main.gd:11279 1016755.31426562
+MP helfermarkt.gd:172 0.0
+MP main.gd:6520 26500.0
+MP main.gd:11284 26500.0
+MP schleichen.gd:220 1004055.31426562
+MP main.gd:6520 1004060.31426562
+MP main.gd:6520 1004060.31426562
+MP schleichen.gd:1281 1004060.31426562
+MP kreativ.gd:161 1004055.31426562
+MP kreativ.gd:165 1016400.31426562
+MP main.gd:6520 999999995402.576
+PROBE ENDE Zone 2
+PROBE ENDE Zone 2
+MP main.gd:6520 999999995402.576
+MP holztafel.gd:1220 1004055.31426562
+DBG AN
+MP main.gd:6520 0.0
+MP main.gd:7215 0.0
+MP main.gd:6520 190.367801482112
+MP main.gd:6520 190.367801482112
+MP main.gd:15352 190.367801482112
+MP main.gd:6520 45190.3678014821
+MP main.gd:6520 45190.3678014821
+MP main.gd:6520 45190.3678014821
+DBG AUS
+MP main.gd:6520 45190.3678014821
+MP sammler.gd:153 45190.3678014821
+MP main.gd:6520 45249.7188595946
+MP main.gd:6520 45249.7188595946
+MP main.gd:6520 45249.7188595946
+MP main.gd:6520 45249.7188595946
+MP main.gd:6520 45249.7188595946
+MP holztafel.gd:1276 45249.7188595946
+MP main.gd:6520 1004055.31426562
+MP main.gd:6520 1004055.31426562
+MP berufe.gd:327 1004055.31426562
+MP main.gd:6520 1005414.62691763
+MP main.gd:6520 1005414.62691763
+MP main.gd:6520 1005414.62691763
+MP main.gd:6520 1005414.62691763
+MP berufe.gd:790 1005414.62691763
+MP main.gd:11345 1004055.31426562
+MP main.gd:6520 99000.0
+MP halle.gd:861 99000.0
+MP main.gd:6520 100425.0
+MP main.gd:6520 99421.0
+MP main.gd:6520 99421.0
+MP begegnung.gd:229 99421.0
+MP main.gd:6520 99448.4835063481
+MP halle.gd:1181 99448.4835063481
+MP main.gd:6520 90000.0
+MP main.gd:6520 89100.0
+MP halle.gd:861 89100.0
+MP main.gd:6520 90021.9868050785
+MP main.gd:6520 89121.9868050785
+MP halle.gd:861 89121.9868050785
+MP main.gd:6520 90021.9868050785
+MP harmlos_pruef.gd:148 90021.9868050785
+MP halle.gd:861 0.0
+MP main.gd:6520 10.9934025392557
+MP harmlos_pruef.gd:172 10.9934025392557
+MP halle.gd:861 0.0
+MP main.gd:6520 4.12252595222088
+MP harmlos_pruef.gd:184 4.12252595222088
+MP main.gd:6520 0.0
+MP harmlos_pruef.gd:203 0.0
+MP main.gd:11382 90021.9868050785
+MP main.gd:6520 1000000.0
+MP main.gd:6520 1000000.0
+MP main.gd:6520 999952.56316
+MP main.gd:6520 999952.56316
+MP werkstatt.gd:411 999952.56316
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP main.gd:6520 1000117.46419809
+MP geschichten.gd:277 1000117.46419809
+MP main.gd:6520 1000282.36523618
+MP geschichten.gd:277 1000282.36523618
+MP main.gd:6520 1000642.36523618
+MP geschichten.gd:277 1000642.36523618
+MP main.gd:6520 1001002.36523618
+MP geschichten.gd:277 1001002.36523618
+MP main.gd:6520 1001362.36523618
+MP geschichten.gd:277 1001362.36523618
+MP main.gd:6520 1001722.36523618
+MP geschichten.gd:277 1001722.36523618
+MP main.gd:6520 1002082.36523618
+MP geschichten.gd:277 1002082.36523618
+MP main.gd:6520 1002442.36523618
+MP geschichten.gd:277 1002442.36523618
+MP main.gd:6520 1002802.36523618
+MP geschichten.gd:557 1002802.36523618
+MP geschichten.gd:334 1000282.36523618
+MP main.gd:6520 1000337.33224887
+MP geschichten.gd:355 1000337.33224887
+MP main.gd:6520 1000612.16731236
+MP geschichten.gd:389 1000612.16731236
+MP main.gd:6520 1000694.6178314
+MP minen2.gd:544 1000694.6178314
+MP main.gd:6520 1000797.68098021
+MP feste.gd:652 1000797.68098021
+MP main.gd:6520 1000807.30020743
+MP main.gd:11570 1000807.30020743
+MP main.gd:6520 1000738.59144156
+MP main.gd:6520 1000711.10793521
+MP handy.gd:100 1000711.10793521
+MP main.gd:6520 1000837.53206441
+MP main.gd:6520 1000837.53206441
+MP main.gd:6520 1000837.53206441
+MP waechter.gd:213 1000837.53206441
+MP main.gd:6520 1001002.4331025
+MP main.gd:6520 1001002.4331025
+MP waechter.gd:457 1001002.4331025
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP main.gd:6520 1001414.68569772
+MP waechter.gd:457 1001414.68569772
+MP main.gd:6520 1001826.93829294
+MP main.gd:6520 1001826.93829294
+NEBELTAL selbsttest ok, Stufen 5 Äxte 10
+MP main.gd:11623 1001826.93829294
+MP dorf.gd:390 1001821.44159167
+MP ui_werte.gd:52 1001903.89211072
+MP main.gd:6520 1002068.79314881
+MP ui_werte.gd:73 1002068.79314881
+MP main.gd:6520 1009094.49348827
+MP lustig.gd:76 1009094.49348827
+MP main.gd:6520 1009110.98359208
+MP main.gd:6520 1009110.98359208
+MP main.gd:6520 1009110.98359208
+SELFTEST FAIL ["holztafel [\"kurier 45190.37 von 292.87\"]"] id=1 players=1 money=1.01 Mio tool=0 trees=222072 alive=220123 drops=208 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 36 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 57 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=298
