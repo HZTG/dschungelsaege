@@ -2168,8 +2168,11 @@ func zone_kosten(z: int) -> float:
 	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
+var runde_hart := 1.0
+
+
 func zone_hp(z: int) -> float:
-	return zone_hp_roh(z) * tool_norm(z)
+	return zone_hp_roh(z) * tool_norm(z) * (runde_hart if season >= 2 else 1.0)
 
 
 ## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)

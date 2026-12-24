@@ -12,7 +12,7 @@ extends Node
 ## er kauft auch Waffen, Fähigkeiten und Transport, fällt am Ende den Mega-Baum und druckt "SIMBOT NEU" (was ist neu?) und
 ## je Zone die längste Strecke ohne etwas Neues ("SIMBOT LEER"). Der volle Weg läuft damit auf GitHub in einem Lauf.
 ## --simrunden=N: nach dem Mega-Baum beginnt er die nächste Runde und spielt weiter, bis Runde N eine Stunde alt ist. "SIMBOT RUNDE"
-## zeigt je Runde, was vom Spielstand wieder von vorn anfängt, "SIMBOT STAND" ist der Spielstand am Ende der Runde (gzip, base64).
+## zeigt je Runde, was vom Spielstand wieder von vorn anfängt, "SIMBOT STAND" ist der Spielstand am Ende der Runde und der Messung (gzip, base64).
 ## --simstand=res://datei.json fängt mit einem solchen Spielstand an.
 
 var main: Node
@@ -61,6 +61,8 @@ func _ready() -> void:
 			stunden = float(a.substr(9))
 		elif a.begins_with("--simrunden="):
 			runden = int(a.substr(12))
+		elif a.begins_with("--simhart="):
+			main.runde_hart = float(a.substr(10))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
 
@@ -137,9 +139,7 @@ func neu(was: String) -> void:
 ## Der Mega-Baum ist geschafft: Bilanz, dann über den Ur-Altar in die nächste Runde
 func _neue_runde() -> void:
 	_bilanz()
-	var text: String = main.SPEICHER.als_text(main.spielstand())
-	var roh := text.to_utf8_buffer()
-	print("SIMBOT STAND %d %d %s" % [main.season, roh.size(), Marshalls.raw_to_base64(roh.compress(FileAccess.COMPRESSION_GZIP))])
+	_stand()
 	var vor: Dictionary = main.prog.duplicate(true)
 	main.req_prestige()
 	var anders: Array = vor.keys().filter(func(k): return not main.prog.has(k) or main.prog[k] != vor[k])
@@ -169,6 +169,11 @@ func _neue_runde() -> void:
 	reihe = reihe.filter(func(k): return not k.begins_with("Ecke") and not k in herz)
 
 
+func _stand() -> void:
+	var roh: PackedByteArray = main.SPEICHER.als_text(main.spielstand()).to_utf8_buffer()
+	print("SIMBOT STAND %d %d %s" % [main.season, roh.size(), Marshalls.raw_to_base64(roh.compress(FileAccess.COMPRESSION_GZIP))])
+
+
 ## Eine Zeile je Zone und was in dieser Runde da war
 func _bilanz() -> void:
 	for z in leer:
@@ -176,7 +181,7 @@ func _bilanz() -> void:
 	print("SIMBOT RUNDE %d WEG %s Mega-Baum %s nach %.1f Std" % [main.season, ", ".join(zonen_t.keys().map(func(z): return "z%d %.1f" % [z, zonen_t[z] - ab / 3600.0])), "gefallen" if main.won else "steht", (uhr - ab) / 3600.0])
 	var d: Node = main.draussen
 	var orte: Array = preload("res://runde_orte.gd").plan(main.season)
-	print("SIMBOT RUNDE %d INHALT Kapitel %d, Wächter %s, Szenen %s, Leute fertig %d, Ereignisse %s, Jahr %s, Orte %s, fehlen %s, Insel %s" % [main.season, main.funktionen.kapitel.fertig(),
+	print("SIMBOT RUNDE %d INHALT Kapitel %s, Wächter %s, Szenen %s, Leute fertig %d, Ereignisse %s, Jahr %s, Orte %s, fehlen %s, Insel %s" % [main.season, main.prog.kap.get("r", main.prog.kap.n) if main.prog.has("kap") else 0,
 		main.prog.get("waechter"), d.neu.teile.zwischen.fertige().size(), range(1, 26).filter(func(z): return main.funktionen.zonenleute.fertig(z)).size(), main.prog.get("spaet", {}).get("er"), d.insel.runde.wuchs.jahr(),
 		orte.map(func(o): return "%s z%d" % [o[0], o[1]]), orte.filter(func(o): return not d.ecken.dinge.any(func(n): return n.art == o[0] and n.zone() == int(o[1]))).map(func(o): return o[0]), main.prog.get("insel", {}).get("teil", 0)])
 
@@ -257,6 +262,8 @@ func _ende() -> void:
 	if not main.won:
 		neu("Ende der Messung")
 	_bilanz()
+	if runden > 1:
+		_stand()
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
