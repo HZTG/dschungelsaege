@@ -1,5 +1,5 @@
 extends RefCounted
-## vv-mitte: das Logbuch im Schiff im Baum (spaet_schiff.gd). Käpt'n Krummholz hat beim Ausziehen alle Seiten mitgenommen und schickt sie zurück,
+## vv-mitte: das Logbuch im Schiff im Baum (spaet_schiff.gd). Käpt'n Schiefmast hat beim Ausziehen alle Seiten mitgenommen und schickt sie zurück,
 ## jeden Camp-Tag eine per Flaschenpost. So erfahrt ihr nach und nach, wie ein Schiff in einen Baum kommt. Stand: prog.spaet.log [gelesene Seiten, Tag]
 
 const EINBAND := Color(0.62, 0.16, 0.13)
@@ -17,7 +17,7 @@ const SEITEN := [
 	["Tag 24", "sz_6", "Heute früh war das Wasser weg. Alles! Wir stehen mitten im Baum. Die Affen klatschen. Sie sagen, so gut hat noch nie einer eingeparkt."],
 	["Tag 26", "item_feuerwerk", "Ich wollte mit der Kanone um Hilfe rufen. Leider schlief ein Affe darin. Er ist weich gelandet, hat gewunken und will gleich noch einmal."],
 	["Tag 30", "opa", "Ein Mann mit einer großen Axt stand unten. Ich bat ihn, diesen Baum bitte nicht zu fällen. Er lachte und baute uns eine Treppe. Alle nennen ihn Opa."],
-	["Letzter Tag", "kram_flaschenpost", "Die Affen ziehen ins Dorf, ich baue mir ein Floß. Die Morsche Marie gehört jetzt euch. Bitte gießt den Baum und lasst die Glocke läuten, dann höre ich euch. Euer Käpt'n Krummholz"],
+	["Letzter Tag", "kram_flaschenpost", "Die Affen ziehen ins Dorf, ich baue mir ein Floß. Die Morsche Marie gehört jetzt euch. Bitte gießt den Baum und lasst die Glocke läuten, dann höre ich euch. Euer Käpt'n Schiefmast"],
 ]
 
 
@@ -50,7 +50,7 @@ static func malen(s: Control, i: int, main: Node) -> void:
 	elif i == 1:
 		b.text(s, "Wer das hier findet", Rect2(40, 90, 520, 50), 38, EINBAND, true)
 		b.text(s, "Beim Ausziehen habe ich aus Versehen alle Seiten mitgenommen. Ich schicke sie euch zurück, jeden Tag eine. Mehr passt nicht in die Flasche.", Rect2(60, 190, 480, 330), 31)
-		b.text(s, "Käpt'n Krummholz", Rect2(60, 560, 480, 40), 31, EINBAND, true)
+		b.text(s, "Käpt'n Schiefmast", Rect2(60, 560, 480, 40), 31, EINBAND, true)
 	elif i - VORN < n:
 		var e: Array = SEITEN[i - VORN]
 		b.text(s, e[0], Rect2(40, 60, 520, 50), 40, EINBAND, true)

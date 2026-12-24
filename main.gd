@@ -2047,6 +2047,7 @@ const LAGER_PLAN := {
 	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
 	"Flohmarkt": "markt", "Wunschbrunnen": "natur", "WetterWette": "natur", "DuellPlatz": "holz", "MessTafel": "holz",
 	"Badehaus": "handel", "Harzkueche": "holz", "Papiermuehle": "holz", "Zeitung": "handel", "Ruhmeshalle": "markt", "WunderGarten": "handel", "Wetterstation": "natur", "Leuchtturm": "handel",
+	"KapiWippe": "markt", "Karussell": "natur", "Klausi": "markt", "RiesenElefant": "holz",
 }
 
 

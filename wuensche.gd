@@ -10,10 +10,19 @@ const NAH := 90.0
 const REICH := 6.5
 ## id: [Name, ab Zone, Preis (Teil vom Zonen-Preis), wo, wozu, Bild]
 const LISTE := {
-	"ziel1": ["Blütenkissen", 7, 0.1, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
-	"ziel2": ["Planschfass", 8, 0.1, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
+	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
+	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
 }
-const ORT := {"schiff": "Schiff im Baum"}
+const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
+
+## Wo das Brett im Camp steht: [Platz neben dem Ding (lokal), Drehung]
+const CAMP := {"karussell": [Vector3(5.0, 0, -5.4), 0.0], "elefant": [Vector3(2.9, 0, -3.6), 0.0], "wippe": [Vector3(-5.2, 0, -4.4), 0.0]}
 
 var main: Node
 var fk: Node
@@ -36,7 +45,7 @@ func preis(id: String) -> float:
 
 ## Steht das große Stück schon, zu dem die Wünsche gehören?
 func steht(wo: String) -> bool:
-	return main.draussen.spaet.entdeckt(6) if wo == "schiff" else main.baustellen.steht(wo)
+	return main.draussen.spaet.entdeckt(6) if wo == "schiff" else main.baustellen.steht(wo) and fk.get(wo).node != null
 
 
 ## der nächste Wunsch an diesem Ort, "" = gerade keiner
@@ -51,6 +60,8 @@ func naechster(wo: String) -> String:
 
 ## Hier steht das Brett, vorne ist -Z
 func ort(wo: String) -> Transform3D:
+	if CAMP.has(wo):
+		return fk.get(wo).node.global_transform * Transform3D(Basis(Vector3.UP, CAMP[wo][1]), CAMP[wo][0])
 	return main.draussen.spaet.dinge[6].xf() * Transform3D(Basis(), Vector3(-6.4, 0, -8.6))
 
 
@@ -73,7 +84,7 @@ func _process(delta: float) -> void:
 		if da and not bretter.has(wo):
 			_brett(wo, id)
 		if da and bretter[wo].has("preis"):
-			bretter[wo].preis.modulate = Color(0.12, 0.42, 0.1) if main.money >= preis(id) else Color(0.55, 0.25, 0.1)
+			bretter[wo].preis.modulate = Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
 
 
 func _brett(wo: String, id: String) -> void:
@@ -91,9 +102,9 @@ func _brett(wo: String, id: String) -> void:
 	mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 120.0
 	n.add_child(mi)
-	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28)
-	main.baustellen._schrift(n, e[4], Vector3(0, 1.4, -0.115), 1.5, 0.17, Color(0.35, 0.22, 0.1))
-	bretter[wo]["preis"] = main.baustellen._schrift(n, main.fmt(preis(id)) + " " + tr("Geld"), Vector3(0, 1.08, -0.115), 1.5, 0.28, Color(0.12, 0.42, 0.1))
+	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
+	main.baustellen._schrift(n, e[4], Vector3(0, 1.4, -0.115), 1.5, 0.19, Color(1.0, 0.95, 0.8))
+	bretter[wo]["preis"] = main.baustellen._schrift(n, main.fmt(preis(id)) + " " + tr("Geld"), Vector3(0, 1.08, -0.115), 1.5, 0.28)
 
 
 # ---------------------------------------------------------------- Kaufen

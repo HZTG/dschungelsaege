@@ -59,6 +59,7 @@ var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereig
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
 var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Schild am ersten Stumpf)
 var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
+var gaeste_dinge := {}        # vv-mitte: Nummer ab -10 abwärts -> mitfahrt.gd (Sachen im Camp, auf denen man sitzt)
 var schilder := {}            # Zone -> Node3D
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
@@ -480,14 +481,18 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 
 # ---------------------------------------------------------------- Mitfahren (player.gd fragt fahrt_pos)
 
+func _wer(z: int) -> Node:
+	return gaeste_dinge[z] if gaeste_dinge.has(z) else get(EIGENE[z]) if EIGENE.has(z) else dinge.get(z)
+
+
 func losfahren(z: int, sek: float) -> void:
 	fahrt_z = z
-	var p: Vector3 = dinge[z].fahrt(0.0)
+	var p: Vector3 = _wer(z).fahrt(0.0)
 	main._ride_start("spaet", p, p, sek, 0.0)
 
 
 func fahrt_pos(t: float) -> Vector3:
-	return dinge[fahrt_z].fahrt(t) if dinge.has(fahrt_z) else main.local_player.global_position
+	return _wer(fahrt_z).fahrt(t) if _wer(fahrt_z) else main.local_player.global_position
 
 
 ## Alle, aus main.new_season: die späten Zonen sind wieder zu und rechnen nicht weiter. Wer auf Käfer oder Wal sitzt, hinge sonst dort fest
@@ -503,8 +508,8 @@ func neue_runde() -> void:
 func fahrt_ende() -> void:
 	var z := fahrt_z
 	fahrt_z = 0
-	if dinge.has(z):
-		dinge[z].fahrt_ende()
+	if _wer(z):
+		_wer(z).fahrt_ende()
 
 
 ## Beine nach vorn: sitzt im Boot oder auf dem Wal
@@ -517,7 +522,7 @@ func sitzen(p: Node3D) -> void:
 
 func target(_pos: Vector3) -> Array:
 	if fahrt_z != 0:
-		var f: Array = dinge[fahrt_z].fahrt_target() if dinge.has(fahrt_z) else []
+		var f: Array = _wer(fahrt_z).fahrt_target() if _wer(fahrt_z) else []
 		return [] if f.is_empty() else ["c3", self, fahrt_z] + f
 	for z in dinge:
 		if dinge[z].node:
@@ -532,11 +537,11 @@ func target(_pos: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	return (get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
+	return _wer(t[2]).prompt(t.slice(3))
 
 
 func use(t: Array) -> void:
-	(get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
+	_wer(t[2]).use(t.slice(3))
 
 
 # ---------------------------------------------------------------- Prüfen
