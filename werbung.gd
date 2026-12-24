@@ -518,7 +518,7 @@ func _vier() -> void:
 	kam.fov = 62.0
 	var ri := Vector3(0.84, 0, 0.54)   # er kippt nach rechts vorn, quer durchs Bild
 	var lauf := func(i: int, s: float) -> Vector3:
-		var p: Vector3 = tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.3, -1.0, 0.7, -0.2][i]
+		var p: Vector3 = tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.6, -1.4, 0.9, -0.4][i]
 		p.y = main._ground_y(p, 0.0)
 		return p
 	takt = func(s: float) -> void:
@@ -526,13 +526,14 @@ func _vier() -> void:
 		if s > 0.3 and main.t_state[b] == 0:
 			main.fell_tree(b, ri)
 		for i in 3:
-			_freund(i, lauf.call(i, s), lauf.call(i, s) + Vector3(0.5, 0, 0.9))
+			_freund(i, lauf.call(i, s), tp + Vector3(h * 0.5, 0, h * 0.44 + 6.0))
 		lp.position = lauf.call(3, s) + Vector3(0, 0.05, 0)
 		lp.velocity = ri * 4.6
-		lp.yaw = PI + 0.5
+		lp.yaw = PI + 0.15
 		for p in [lp, _figur(0), _figur(1), _figur(2)]:   # Arme hoch: Hilfe!
 			p.arm_l.rotation = Vector3(0, 0, -2.5 + sin(s * 21.0) * 0.2)
 			p.arm_r.rotation = Vector3(0, 0, 2.6 + cos(s * 19.0) * 0.2)
+			p.tool_pivot.visible = false   # sonst hält jeder die Axt vors Gesicht
 		_nah_frei(4.5)
 	takt.call(0.0)
 	weg = func(_s: float) -> Array:
