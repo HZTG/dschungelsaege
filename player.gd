@@ -297,7 +297,7 @@ func _ready() -> void:
 	name_label = schild.text
 
 	if is_local():
-		player_name = main.my_name
+		player_name = main.SPRACHE.person(main.my_name)
 		_apply_skin(main.my_skin)
 		pivot = Node3D.new()
 		pivot.position.y = 2.0
@@ -1503,7 +1503,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	chopping = chop
 	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
-		player_name = main.SPEICHER.spieler_name(pname)
+		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
 		main.einladen.merken(player_name, main.einladen.ziel)
 		main.einladen.ziel = ""

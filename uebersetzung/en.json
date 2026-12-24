@@ -11856,5 +11856,14 @@
 "HOLZ-AUKTION": "WOOD AUCTION",
 "AFFEN-STAND": "MONKEY STAND",
 "BERTAS BROT": "BERTA'S BREAD",
-"Anmalen": "Paint"
+"Anmalen": "Paint",
+"Umgebung (Wald, Wetter, Wasser)": "Ambience (forest, weather, water)",
+"%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s can't get in: already version %d, you still have version %d. Quit the game and Steam will load the update.",
+"%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s already has version %d. Quit the game and Steam will load the update.",
+"Für Streamer: Codes und Namen verdecken": "For streamers: hide codes and names",
+"Fehler melden": "Report a bug",
+"Der Bericht ist kopiert. Füg ihn in eine Nachricht an den ein, der das Spiel baut, am besten mit einem Bildschirmfoto. Von allein wird nichts verschickt.": "The report is copied. Paste it into a message to whoever makes the game, ideally with a screenshot. Nothing is sent on its own.",
+"Der Text ist kopiert, das Bild liegt daneben im Ordner. Schick beides dem, der das Spiel baut. Von allein wird nichts verschickt.": "The text is copied and the picture is in the folder. Send both to whoever makes the game. Nothing is sent on its own.",
+"Was ist neu?": "What's new?",
+"Alles klar": "Got it"
 }
