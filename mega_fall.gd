@@ -44,7 +44,7 @@ func los(s: Dictionary) -> void:
 		lp.ride_t = -1.0
 		g.sp.fahrt_z = 0
 		lp.velocity = Vector3.ZERO
-		lp.global_position = g.welt(M.P(322.0, 40.0, 0.3))
+		lp.global_position = g.welt(M.P(314.0 + 4.0 * main.players_node.get_children().filter(func(p): return p.peer_id < lp.peer_id).size(), 40.0, 0.3))  # nebeneinander, nicht ineinander
 	if main.funktionen:
 		main.funktionen.team.quatsch.freude(lp.global_position)
 	if main.film.kann():
@@ -177,7 +177,7 @@ func selbsttest() -> Array:
 	var f := []
 	if neigung(0.0) > 0.1 or absf(neigung(BUMS) - 90.0) > 0.1 or neigung(3.0) > 3.0:
 		f.append("mega fall neigung")
-	if not _im_weg(M.P(M.LIEG_W, 100.0)) or _im_weg(M.P(322.0, 40.0)):
+	if not _im_weg(M.P(M.LIEG_W, 100.0)) or range(5).any(func(k): return _im_weg(M.P(314.0 + 4.0 * k, 40.0))):
 		f.append("mega fall platz")
 	var w: Vector3 = main.draussen.insel.WERFT
 	var l: Vector3 = g.hier(w)

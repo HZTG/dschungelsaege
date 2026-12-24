@@ -288,6 +288,9 @@ func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
 		return
+	if main.PLATTFORM.steam():
+		_stand("%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update." % [wer, v], false)
+		return
 	_stand("%s hat schon Version %d. Ich hole sie für dich." % [wer, v], true)
 	_marke_schreiben(ziel, v)
 	await main._check_update(false)
@@ -337,7 +340,9 @@ func gast_da(id: int, name: String) -> void:
 			main._on_peer_disconnected(alt)
 			get_tree().create_timer(1.0).timeout.connect(func():
 				if multiplayer.multiplayer_peer and alt in multiplayer.get_peers():
-					multiplayer.multiplayer_peer.disconnect_peer(alt))   # nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
+					# sofort, ohne auf Antwort zu warten: bis eine tote Leitung abläuft, meldete Godot sonst bei jedem Senden einen Fehler.
+					# Nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
+					multiplayer.multiplayer_peer.get_peer(alt).peer_disconnect_now())
 	var w: Dictionary = weg.get(l.wer + name, {})
 	if not w.is_empty():
 		weg.erase(l.wer + name)
@@ -698,6 +703,25 @@ func selbsttest() -> Array:
 		f.append("Netzwelt: zu große Welt angenommen")
 	if not KOPIE.kopf_ok(main.prog.get("welt")):
 		f.append("Netzwelt: Welt ohne Nummer")
+	# Getrennt wird sofort, auch wenn die andere Seite nicht mehr antwortet
+	var hier := ENetMultiplayerPeer.new()
+	var dort := ENetMultiplayerPeer.new()
+	var ab := [0, 0]
+	hier.peer_connected.connect(func(id): ab[0] = id)
+	hier.peer_disconnected.connect(func(id): ab[1] = id)
+	if hier.create_server(main.PORT + 900, 2) == OK and dort.create_client("127.0.0.1", main.PORT + 900) == OK:
+		for i in 200:
+			if ab[0] == 0:
+				hier.poll()
+				dort.poll()
+				OS.delay_msec(5)
+		if ab[0] != 0:
+			hier.get_peer(ab[0]).peer_disconnect_now()
+			hier.poll()
+			if ab[1] != ab[0]:
+				f.append("Netzwelt: tote Leitung bleibt")
+	hier.close()
+	dort.close()
 	# Holz im Rucksack und in der Karre übersteht Beenden und Laden, genau einmal
 	var ich: String = main._pname(1)
 	var war := [main.carry_list.get(1, []).duplicate(true), main.holz2.karre_liste.get(1, []).duplicate(true), main.buffs.get(1, {}).duplicate(), main.prog.get("mitnahme")]
