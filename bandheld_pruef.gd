@@ -12,6 +12,12 @@ func selbsttest() -> Array:
 		dazu.append([lieder()[i], _noten(i)])
 	f.append_array(BN.selbsttest(INSTR.keys(), false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
+	zupf_lied = [-1, 0, 0]
+	var z1 := zupf_wahl(1000)
+	var z2 := zupf_wahl(9000)
+	if z1[1] != -1200 or z2 != [z1[0], 6800] or zupf_wahl(int(zupf_lied[2]))[1] != -1200:
+		f.append("bandheld: Fritz zupft nicht für alle dasselbe %s %s" % [z1, z2])
+	zupf_lied = [-1, 0, 0]
 	var lp = main.local_player
 	var ich: int = main._my_id()
 	if lp == null or main.band_pause() or fremd():

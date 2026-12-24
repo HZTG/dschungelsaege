@@ -439,6 +439,8 @@ func start_flight() -> void:
 		main.open_overlay.call_deferred("ende")
 		return
 	await get_tree().create_timer(4.0 if main.draussen.spaet.dinge[25].friedlich() else 17.0).timeout  # erst sieht man ihn fallen (oder die Lichter angehen)
+	if not main.won:  # die anderen haben schon die neue Runde angefangen
+		return
 	var s := _mega()
 	var mp: Vector3 = main.mega_pos() if s.is_empty() else main._flat(s.pos)
 	flug_cam = Camera3D.new()
@@ -535,7 +537,8 @@ func _end_flight() -> void:
 		flug_cam.queue_free()
 	if main.local_player and main.local_player.cam:
 		main.local_player.cam.make_current()
-	main.open_overlay("ende")
+	if main.won:
+		main.open_overlay("ende")
 
 
 # ---------------------------------------------------------------- Denkmal [E]
