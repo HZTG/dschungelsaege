@@ -61,8 +61,10 @@ func _ready() -> void:
 			stunden = float(a.substr(9))
 		elif a.begins_with("--simrunden="):
 			runden = int(a.substr(12))
-		elif a.begins_with("--simhart="):
-			main.runde_hart = float(a.substr(10))
+		elif a.begins_with("--simxp="):
+			main.runde_xp = float(a.substr(8))
+		elif a.begins_with("--simpreis="):
+			main.runde_preis = float(a.substr(11))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
 

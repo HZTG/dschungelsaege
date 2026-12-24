@@ -1151,7 +1151,7 @@ func tool_price() -> float:
 	var p := 0.0
 	for l in range(tool_level, tool_ziel(tool_level)):
 		p += 90.0 * stufe_teuer(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
-	return p * TOOL_AUFSCHLAG * geld_s()
+	return p * TOOL_AUFSCHLAG * geld_s() * rp()
 
 
 func bag_cap_at(lvl: int) -> int:
@@ -1163,7 +1163,7 @@ func bag_cap(peer := 0) -> int:
 
 
 func bag_price() -> float:
-	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s()
+	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s() * rp()
 
 
 func mill_mult() -> float:
@@ -1184,7 +1184,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s()
+	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s() * rp()
 
 
 func money_mult() -> float:
@@ -2168,11 +2168,8 @@ func zone_kosten(z: int) -> float:
 	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
-var runde_hart := 1.0
-
-
 func zone_hp(z: int) -> float:
-	return zone_hp_roh(z) * tool_norm(z) * (runde_hart if season >= 2 else 1.0)
+	return zone_hp_roh(z) * tool_norm(z)
 
 
 ## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)
@@ -9465,6 +9462,7 @@ func req_prestige() -> void:
 	magnet_level = mini(tal("magnet"), 10)
 	weapon_level = 0
 	won = false
+	prog.erase("rxp")
 	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
@@ -11551,7 +11549,8 @@ func _selftest() -> void:
 				w6f.append("runde-ende")
 			handy.runden.erase(1)
 		var wz72: int = unlocked_zone  # Update 72: Waechter + Expedition
-		prog.erase("waechter")
+		prog.erase("rxp")
+	prog.erase("waechter")
 		waechter.spawn_acc = 0.0
 		await get_tree().create_timer(0.5).timeout
 		var wid72: int = waechter._waechter_id()
@@ -15137,7 +15136,7 @@ func upg_price(k: String) -> float:
 	if stationen:  # Update 151: nie billiger als ein Zehntel vom Zonen-Preis der Stations-Stufe, die dafür nötig ist
 		var st := clampi(maxi(floori(u(k) * float(stationen.MAX_STUFE) / int(d[4])) + 1, stationen.noetig(k)), 1, stationen.MAX_STUFE)
 		boden = zone_preis_fest(stationen.ST_ZONE[st]) * UPG_BODEN
-	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s(), boden) * (1.0 - 0.02 * u("rabatt"))
+	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s() * rp(), boden) * (1.0 - 0.02 * u("rabatt"))
 
 
 ## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
@@ -15230,13 +15229,28 @@ func lvl_fuer_zone(z: int) -> int:
 	return 1 if z <= 1 else 2 * (z - 1)
 
 
+var runde_xp := 0.0
+var runde_preis := 1.0
+
+
+func rp() -> float:
+	return runde_preis if season >= 2 else 1.0
+
+
 func lvl_fehlt(z: int) -> int:
+	if season >= 2 and runde_xp > 0.0 and z > 1:
+		var n := 0.0
+		for l in lvl_fuer_zone(z) - 1:
+			n += xp_need(l)
+		if float(prog.get("rxp", 0.0)) < n * runde_xp:
+			return 1
 	return maxi(0, lvl_fuer_zone(z) - (int(prog.get("lvl", 0)) + 1))
 
 
 ## Host: Holzfaeller-Level (Team). Jedes Level +1 Werte-Punkt für jeden, alle 5 Level eine Axt für jeden.
 func _add_xp(amount: float) -> bool:
 	prog.xp = float(prog.get("xp", 0.0)) + amount
+	prog["rxp"] = float(prog.get("rxp", 0.0)) + amount
 	var lv := int(prog.get("lvl", 0))
 	var up := false
 	while float(prog.xp) >= xp_need(lv) and lv < MAX_LVL - 1:
