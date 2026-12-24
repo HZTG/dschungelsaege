@@ -331,7 +331,9 @@ func play(t: String, data: PackedInt32Array, is_auto := false, ab := 0) -> void:
 	daten = data
 	lied = {}
 	var viel := data.size() > VIEL and DisplayServer.get_name() != "headless"  # ohne Bild (Selbsttest, Server) gleich rechnen
-	start_ms = Time.get_ticks_msec() + (1200 if viel else 300) - ab
+	start_ms = Time.get_ticks_msec() + ((1200 if viel else 300) if ab == 0 else -ab)  # mittendrin: im selben Takt wie die anderen
+	if main.funktionen and ab == 0 and not is_auto:
+		main.funktionen.bandheld.neues_lied()
 	if ab == 0 and main.funktionen and not main.funktionen.bandheld.wer.is_empty():  # Update 184: an der Notenbahn sieht man die ersten Noten kommen
 		start_ms += main.funktionen.bandheld.VORLAUF
 	playing = data.size() >= 9
