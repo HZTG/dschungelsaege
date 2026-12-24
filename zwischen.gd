@@ -456,6 +456,10 @@ func _bauen() -> void:
 			for i in 2:
 				tl["s%d" % i] = m("einfall168", "Schnecke", _platz(i), 2.2, -PI / 2)
 				main.funktionen.schild(tl["s%d" % i], str(i + 1), Vector3(0, 0.72, 0), 60, Color(0.9, 0.2, 0.15) if i == 0 else Color(0.15, 0.35, 0.85)).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				tl["f%d" % i] = {"n": tl["s%d" % i]}
+				if not headless:  # die Schnecke ist 2,2 mal so groß, ihr Satz nicht
+					tl["f%d" % i]["blase"] = main.funktionen.blase(tl["s%d" % i], 1.15)
+					tl["f%d" % i].blase.scale = Vector3.ONE / 2.2
 			for x in [-1.9, 1.9]:
 				main.funktionen.kiste(node, Vector3(0.09, 0.03, 2.4), Vector3(x, 0.015, 0), Color(0.95, 0.92, 0.85))
 		"kitz":
@@ -547,7 +551,7 @@ func _tat(i: int, gut: bool) -> void:
 		"rennen":
 			spiel_t = 0.0
 			ton("trillerpfeife", o, -4.0)
-			sagt("Endlich! Ich bin so schnell, mir wird schwindelig!", 3.4, 0.9, {"n": tl["s%d" % i]})
+			sagt("Endlich! Ich bin so schnell, mir wird schwindelig!", 3.4, 1.15, tl["f%d" % i])
 		"klang":
 			if i == 4:
 				_vorspielen()
@@ -616,7 +620,7 @@ func _ende() -> void:
 			sagt("Morgen suchst du wieder. Wir üben bis dahin.", 5.0, 1.7, tl.a0)
 		"rennen":
 			var g: int = akt.x[0]
-			sagt("Gewonnen! Danke für deinen Tipp. Jetzt brauche ich eine Woche Urlaub." if int(akt.x[1]) == g else "Gewonnen! Auf mich hat ja keiner getippt.", 5.0, 0.9, {"n": tl["s%d" % g]})
+			sagt("Gewonnen! Danke für deinen Tipp. Jetzt brauche ich eine Woche Urlaub." if int(akt.x[1]) == g else "Gewonnen! Auf mich hat ja keiner getippt.", 5.0, 1.15, tl["f%d" % g])
 		"kitz":
 			tl.liegt.position = tl.wer.position
 			tl.liegt.rotation = tl.wer.rotation
@@ -951,6 +955,7 @@ func bilder() -> Array:
 
 func _bild(k: String, ende: bool) -> void:
 	fk = main.funktionen.waldzufall
+	set_process(true)
 	var z: int = SZ[k][0]
 	if akt.is_empty() or akt.id != k:
 		_weg_host()
@@ -989,8 +994,11 @@ func _bild(k: String, ende: bool) -> void:
 			break
 	main._pose(von, o, -0.08)
 	await get_tree().create_timer(2.2).timeout
-	uhr = GUT0 + 0.1  # zeit: im Bild ist gerade der richtige Moment
+	uhr = GUT0 + 0.5  # zeit: im Bild ist gerade der richtige Moment
 	if ende:
 		_fertig("Bild")
 		main._pose(von, o, -0.05)
 		await get_tree().create_timer(1.0).timeout
+	elif art() == "zeit":
+		await get_tree().process_frame
+		set_process(false)  # der Moment bleibt für das Foto stehen
