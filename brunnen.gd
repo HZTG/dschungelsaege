@@ -44,7 +44,12 @@ func offen() -> bool:
 
 
 func preis(peer: int) -> float:
-	return 0.0 if fk.heute_n(peer, "brunnen") == 0 else fk.preis(PREIS)
+	return 0.0 if fk.heute_n(peer, "brunnen") == 0 or main.halle.gratis() else fk.preis(PREIS)
+
+
+## ohne Einsatz (halle.gratis): ein Wunsch am Tag, der kostet nichts
+func wuerfe() -> int:
+	return 1 if main.halle.gratis() else WURF_MAX
 
 
 ## Ergebnis [Gegenstand, Anzahl, Art] für drei Bilder
@@ -60,7 +65,7 @@ func gewinn(w: Array) -> Array:
 ## Host: ein Wurf. w nur für den Selbsttest vorgegeben
 func wurf(s: int, w := []) -> Array:
 	var p := preis(s)
-	if not fk.heute_frei(s, "brunnen", WURF_MAX):
+	if not fk.heute_frei(s, "brunnen", wuerfe()):
 		main._tell(s, "Der Brunnen ist müde. Nach der Nacht im Camp hört er wieder auf deine Wünsche.")
 		return []
 	if main.money < p:
@@ -110,6 +115,8 @@ func wurf_fx(peer: int, w: PackedByteArray, item: String, n: int, art: String, s
 		txt = "DREIMAL %s! %d × %s für %s." % [BILD_NAME[w[0]].to_upper(), n, main.sache(item, n), main._pname(peer)]
 	elif art == "zwei":
 		txt = "Zwei gleiche: 1 × %s aus dem Eimer." % main.ITEMS[item].name
+	if main.PLATTFORM.harmlos() and item != "":
+		txt = "Der Eimer bringt %d × %s für %s." % [n, main.sache(item, n), main._pname(peer)]
 	var start := []
 	var ziel := []
 	for i in 3:
@@ -118,7 +125,8 @@ func wurf_fx(peer: int, w: PackedByteArray, item: String, n: int, art: String, s
 		ziel.append(z + TAU * (5.0 + i * 2.0))
 	lauf = {"t": -0.7, "start": start, "ziel": ziel, "fest": [false, false, false], "peer": peer, "txt": txt, "item": item, "art": art, "eimer": false}
 	dreht = true
-	_muenze(peer)
+	if not main.PLATTFORM.harmlos():
+		_muenze(peer)
 	main.overlay_auffrischen()
 
 
@@ -153,6 +161,7 @@ func bauen() -> void:
 	for i in 3:
 		var w: MeshInstance3D = fk.teil(node, GLB, "Walze", Vector3(-0.58 + i * 0.58, WALZE_H, 0))
 		w.rotation.x = winkel([0, 4, 5][i])
+		w.visible = not main.PLATTFORM.harmlos()   # dort dreht nur die Kurbel, und der Eimer kommt hoch
 		walzen.append(w)
 	kurbel = fk.teil(node, GLB, "BrunnenKurbel", Vector3(1.2, WALZE_H, 0))
 	eimer = fk.teil(node, GLB, "Eimer", Vector3(0, 0.3, 0))
@@ -281,12 +290,15 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: int = main._my_id()
 	main.overlay_title.text = "WUNSCHBRUNNEN"
-	var rest: int = maxi(0, WURF_MAX - fk.heute_n(me, "brunnen"))
+	var rest: int = maxi(0, wuerfe() - fk.heute_n(me, "brunnen"))
 	var p := preis(me)
 	var kn := []
 	if rest > 0:
 		kn = [["Es dreht sich ..." if dreht else "Münze werfen", not dreht, func(): req_wurf.rpc_id(1)] + ([p] if p > 0.0 else [])]
 	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Nach der Nacht im Camp darfst du wieder werfen.", kn, "card_max" if letzte != "" else "card", -1, true)
+	if main.PLATTFORM.harmlos():
+		g.hinweis(body, "Sag dem Brunnen einmal am Tag deinen Wunsch. Der Eimer bringt Früchte, Samen oder etwas ganz anderes.")
+		return
 	g.leiste(body, "Dreimal das gleiche Bild")
 	var ra: GridContainer = g.raster(body)
 	for i in BILDER.size():
@@ -300,6 +312,8 @@ func fill() -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	var harm: bool = main.halle.harm
+	main.halle.harm = false   # hier gelten die Regeln mit Einsatz
 	var alt_b = main.prog.get("brunnen")
 	var alt_l = main.prog.get("tag_limit")
 	var geld: float = main.money
@@ -329,6 +343,7 @@ func selbsttest() -> Array:
 			main.prog.erase(z[0])
 		else:
 			main.prog[z[0]] = z[1]
+	main.halle.harm = harm
 	return f
 
 

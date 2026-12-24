@@ -73,7 +73,6 @@ func mond_fx() -> void:
 	licht.position = Vector3(0, 0, -3.0)
 	blase = fk.blase(node, 2.9)
 	blase.font_size = 40
-	blase.width = 620
 	t = 0.0
 	gesagt = -1
 	main.play_sfx("ei_mond", null, -4.0, 0.8)
