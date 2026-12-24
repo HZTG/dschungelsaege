@@ -56,9 +56,9 @@ func ansagen() -> void:
 
 # ================================================================ Wo etwas steht: alle rechnen dasselbe aus
 
+## Auf der Wiese, höchstens drei Schritte neben einer Straße, und nie vor einer Tür oder Tafel
 func _camp_frei(p: Vector3) -> bool:
-	var lp: RefCounted = main.lplan
-	return lp.flaeche(p, "", 1.0) == "" and not main.LP.auf_strasse(p, 0.45) and not lp.deko_nah(p, 0.9) and not main.LP.davor(p) and not main.LP.vor_freiem(p) and main.LP.flaeche_frei(p) < 0
+	return main.LP.auf_strasse(p, 3.4) and main.lplan.gruen(p) and not main.lplan.deko_nah(p, 0.9) and not main.LP.davor(p)
 
 
 func _wald_frei(p: Vector3, z: int) -> bool:
@@ -67,13 +67,14 @@ func _wald_frei(p: Vector3, z: int) -> bool:
 
 func stellen() -> Array:
 	var aus := []
-	for dir in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
-		var quer := Vector3(-dir.z, 0, dir.x)
-		for i in 8:
-			for s in [1.0, -1.0]:
-				var p: Vector3 = main.LP.MITTE + dir * (main.LP.PLATZ_R + 3.0 + (i + (0.5 if s < 0.0 else 0.0)) * ABSTAND_CAMP) + quer * s * (main.LP.STR_B * 0.5 + 1.0)
-				if _camp_frei(p):
+	var halb := int(main.ZR[0] / ABSTAND_CAMP)
+	for i in range(-halb, halb + 1):
+		for j in range(-halb, halb + 1):
+			for v in 4:  # im Kästchen die erste freie Stelle
+				var p: Vector3 = main.LP.MITTE + Vector3(i + 0.25 * (v % 2 * 2 - 1) * (1 + (i + j) % 2), 0, j + 0.25 * (v / 2 * 2 - 1)) * ABSTAND_CAMP
+				if p.distance_to(main.LP.MITTE) < main.ZR[0] - 3.0 and _camp_frei(p):
 					aus.append([p])
+					break
 	for k in main.TRAILS:
 		var r: float = main.ZR[0] + 16.0 + k * 3.0
 		var n := 0
