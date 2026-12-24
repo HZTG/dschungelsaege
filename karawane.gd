@@ -81,6 +81,8 @@ func waren() -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 122000 + tage()
 	var pool: Array = WAREN.keys()
+	if main.halle.gastgeber_ohne():
+		pool.erase("kiste")
 	var out := []
 	while out.size() < 3:
 		var w: String = pool[rng.randi() % pool.size()]

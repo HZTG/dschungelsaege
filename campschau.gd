@@ -87,7 +87,7 @@ static func posen(main: Node, teil: String) -> void:
 		sp.append(["bandit_vorn", func():
 			vor.call(am + Vector3(0, 1.75, -1.7), am + Vector3(0, 1.4, 0))])
 		sp.append(["bandit_dreht", func():
-			h.slot_spin(1, [2, 2, 2], 1, 3000.0, "3x Melone! x12", true)
+			h.slot_spin(1, [96, 97, 98, 1] if h.harm else [2, 2, 2], 1, 3000.0, "DING! Volltreffer!" if h.harm else "3x Melone! x12", true)
 			h.spins[1].t = 0.18
 			vor.call(am + Vector3(0.3, 1.7, -1.5), am + Vector3(-0.1, 1.35, 0))])
 		sp.append(["bandit_gewinn", func():
@@ -107,7 +107,7 @@ static func posen(main: Node, teil: String) -> void:
 		sp.append(["karte_ruhe", func():
 			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
 		sp.append(["karte_spiel", func():
-			h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig! 2 in Folge\nGewinn  650"})
+			h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig!\n2 in Folge" if h.harm else "Richtig! 2 in Folge\nGewinn  650"})
 			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
 		sp.append(["konzert", func():
 			main.day_time = 0.5
