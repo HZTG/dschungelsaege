@@ -30,6 +30,7 @@ var megawelt: Node             # megawelt186
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In Zone 3 steht Klapper-Klaus zwischen den Farnen. Spielt ihr sein Lied auf den Rippen, dann tanzt er.",
 	"Tipp: Im Bananenschiff in Zone 5 geben alle zusammen Schwung. Drückt genau dann, wenn ihr ganz unten seid.",
 	"Tipp: Der Riese am Horizont ist der Mega-Baum. Mit jedem Kapitel seht ihr ihn besser, und nachts glimmt sein Harz.",
 	"Tipp: In den Zonen 2, 7, 12, 17 und 22 kommt eine Riesenwurzel aus der Erde. In jeder steckt ein Herzsplitter.",
