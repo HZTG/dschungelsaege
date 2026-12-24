@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 181  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 183  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -854,7 +854,8 @@ func _setup_input() -> void:
 	_add_keys("holztafel", [KEY_Y])  # Ort der Taste: auf deutschen Tastaturen steht dort Z
 	_add_keys("werte", [KEY_O])  # Update 112: eigene Werte direkt (Adrian: neue Tasten für Werte usw.)
 	_add_keys("aufgaben", [KEY_L])  # Update 112: Aufgaben direkt (L war vorher nur ein Hinweis auf die Rangtafel)
-	_add_keys("namen", [KEY_ALT])  # Update 106: Namen der Helfer zeigen (halten); N ist Affen-Werkzeug-Wechsel
+	_add_keys("namen", [KEY_ALT])  # Update 106: Namen der Helfer zeigen (halten)
+	_add_keys("affensache", [KEY_N])  # affen.gd: Waffe, Topf, Spritze, Köder
 	for i in 9:  # hotbar.gd
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -7647,7 +7648,7 @@ func _monkey_step(i: int, dt: float) -> void:
 						_stat(m.victim, "hutklau", 1)  # Update 162: Lade-Bild und Rückblick
 						funktionen.affenbande.hut_geklaut(i, m.victim)  # Update 163: Langfinger Lothar behält den Hut
 					# Update 40: ...und setzt sich manchmal deine Muetze auf
-					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
+					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schieß ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schieß ihn!") % v.player_name)
 					monkey_fx.rpc(i, "kicher")
 					m.hold = true
 					m.state = "flee"
@@ -9647,9 +9648,11 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
+const UEBER := preload("res://ueberspiel.gd")
+const PLATTFORM := preload("res://plattform.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -9762,9 +9765,10 @@ func _apply_settings() -> void:
 	var vp := get_viewport()
 	var ps := _pixel_size()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = (1.0 / ps) if ps > 1 else (0.75 if q == 0 else 1.0)
+	var scharf := clampf(float(cfg.schaerfe), 50.0, 100.0) / 100.0  # selbst gewählte Auflösung der 3D-Welt, Schrift bleibt scharf
+	vp.scaling_3d_scale = (1.0 / ps) if ps > 1 else (0.75 if q == 0 else 1.0) * scharf
 	if mobile and ps == 1:  # Handys haben mehr Bildpunkte, als man sieht: weniger rechnen, die Anzeige bleibt scharf
-		vp.scaling_3d_scale = [0.5, 0.65, 0.8, 1.0][q]
+		vp.scaling_3d_scale = [0.5, 0.65, 0.8, 1.0][q] * scharf
 	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	if pixel_rect:
@@ -9975,7 +9979,9 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"], ["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
+	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
+	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -9983,7 +9989,7 @@ var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur
 func _event_name(ev: InputEvent) -> String:
 	if ev is InputEventKey:
 		var n := OS.get_keycode_string(ev.physical_keycode if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode))  # wie es auf der Taste steht (Y und Z)
-		return {"Ctrl": "Strg", "AsciiCircum": "^", "QuoteLeft": "^", "Ssharp": "ß", "Minus": "-"}.get(n, n)
+		return {"Ctrl": "Strg", "AsciiCircum": "^", "Ssharp": "ß", "Minus": "-", "Space": "Leertaste", "QuoteLeft": "`" if cfg.sprache == 1 else "^"}.get(n, n)
 	if ev is InputEventMouseButton:
 		return {MOUSE_BUTTON_LEFT: "Linksklick", MOUSE_BUTTON_RIGHT: "Rechtsklick", MOUSE_BUTTON_MIDDLE: "Mausrad-Klick"}.get(ev.button_index, "Maus %d" % ev.button_index)
 	return "?"
@@ -10022,6 +10028,42 @@ func _apply_bindings() -> void:
 	_add_pad_events()  # Controller-Knoepfe nicht durch die Tastatur-Belegung verlieren
 	if faehig:
 		faehig.tasten()
+	if not mobile:
+		SPRACHE.tasten_setzen(_andere_tasten(), int(cfg.sprache))
+
+
+## So heißen die Tasten in den Texten ("Drück [T]")
+const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
+	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
+	"Strg": "schleichen", "Leertaste": "jump"}
+
+
+## Welche davon hier anders heißen: selbst umbelegt oder eine andere Tastatur (auf der englischen liegt die Holztafel auf Y)
+func _andere_tasten() -> Dictionary:
+	var aus := {}
+	for t in TASTEN_TEXT:
+		var a: String = TASTEN_TEXT[t]
+		var n: String = _bind_text(a).split(" / ")[0]
+		if n != t and (cfg.keys.has(a) or DisplayServer.get_name() != "headless"):
+			aus[t] = n
+	return aus
+
+
+func _tasten_test() -> Array:
+	if mobile:  # am Handy gibt es keine Tasten zum Umbelegen
+		return []
+	var f := []
+	var alt: Dictionary = cfg.keys
+	cfg.keys = {"interact": "k:%d" % KEY_T, "team": "k:%d" % KEY_E}  # vertauscht
+	_apply_bindings()
+	if (SPRACHE.tasten_text("[E] Holz und [T]") != "[T] Holz und [E]" or SPRACHE.tasten_text("[T] Holz und [E]") != "[T] Holz und [E]"):
+		f.append("t-text" + SPRACHE.tasten_text("[E] Holz und [T]"))
+	_tasten_zurueck()
+	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
+		f.append("t-zurck" + _bind_text("inventory"))
+	cfg.keys = alt
+	_apply_bindings()
+	return f
 
 
 func _tasten_code(action: String) -> Array:
@@ -10077,7 +10119,7 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
-	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
+	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten", "Über"]
 	var vorn := int(in_game and pause != null)
 	einst_tab = maxi(einst_tab, -vorn)
 	if vorn:
@@ -10103,6 +10145,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
 				cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
 				_set_cfg("quality", i))
+			_settings_slider(g, "Auflösung der Welt", "schaerfe", 50, 100, 5, " %")
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
@@ -10122,7 +10165,6 @@ func _fill_settings() -> void:
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
-			_settings_check(g, "Kamera wackelt beim Hacken", "shake")
 			_settings_check(g, "Kurze Filme beim Bauen", "filme")
 			if mobile:
 				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
@@ -10147,6 +10189,9 @@ func _fill_settings() -> void:
 				guistil.absatz(g, "\n".join(touch.HILFE.map(func(h): return "[b]%s[/b]: %s" % [tr(h[0]), tr(h[1])])))
 			else:
 				_tasten_liste(g)
+		6:
+			g.get_parent().queue_free()  # die Seite legt ihre Blätter selbst an
+			UEBER.fuellen(self, overlay_body)
 	if not vorn:
 		_menue_knoepfe()
 
@@ -10687,6 +10732,9 @@ func _selftest() -> void:
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.ruckel.selbsttest())
 		fails.append_array(einladen.selbsttest())
+		fails.append_array(UEBER.selbsttest())
+		fails.append_array(PLATTFORM.selbsttest(self))
+		fails.append_array(_tasten_test())
 		fails.append_array(trupp.selbsttest())
 		fails.append_array(sammler.selbsttest())
 		if mobile:
@@ -12142,9 +12190,9 @@ func _shot() -> void:
 			stats = {str(local_player.player_name): {"holz": 3800, "geld": 2.4e6, "baeume": 412, "gross": 38.0}, "Lena": {"holz": 4100, "geld": 1.9e6, "baeume": 380, "gross": 52.5},
 				"Tom": {"holz": 900, "geld": 2.1e5, "baeume": 90, "gross": 14.0}, "Freund": {"holz": 120, "geld": 9800.0, "baeume": 12, "gross": 7.0}}
 			prog.rek = {"combo": [37, "Lena"], "domino": [5, "Tom"], "verkauf": [12800.0, "Lena"]}
-			prog.erf = ["baum1", "baum100", "baum1k", "boss1", "zone3", "zone6", "mio", "blatt", "buch10", "team", "kapi", "basis3"]
+			prog.erf = ["baum1", "baum100", "baum1k", "boss1", "zone3", "zone6", "mio", "blatt", "buch10", "team", "kapi", "basis3", "mega"]
 			rangtafel.auffrischen()
-			_pose(rt.global_transform * (rangtafel.TAFEL + Vector3(0, 0.5, -6.5)), rt.global_transform * (rangtafel.TAFEL + Vector3(0, 2.0, 0)), 0.0)])
+			_pose(rt.global_transform * (rangtafel.REGAL + Vector3(0, 0.9, -4.5)), rt.global_transform * (rangtafel.REGAL + Vector3(-0.6, 2.2, 0)), 0.0)])
 		shot_posen.append(["pokale", func(): _pose(rt.global_transform * (rangtafel.REGAL + Vector3(0, 0.6, -2.6)), rt.global_transform * (rangtafel.REGAL + Vector3(0, 1.1, 0)), -0.1)])
 		shot_posen.append(["tafel_regal", func(): _pose(rt.global_transform * Vector3(-0.5, 0.5, -11.0), rt.global_transform * Vector3(-0.5, 1.8, 0), 0.0)])
 		shot_posen.append(["laster", func():
@@ -14146,7 +14194,7 @@ const EVENTS := {
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.", "secs": 120.0},
 	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.", "secs": 110.0},
 	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
-	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
+	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall sprießen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
 var event_left := 0.0
@@ -14245,7 +14293,7 @@ func lightning(pos: Vector3) -> void:
 	m.albedo_color = Color(0.85, 0.9, 1.0)
 	m.emission_enabled = true
 	m.emission = Color(0.7, 0.8, 1.0)
-	m.emission_energy_multiplier = 6.0
+	m.emission_energy_multiplier = 1.0 if cfg.sanft else 6.0
 	bolt.material_override = m
 	bolt.position = pos + Vector3(0, 20, 0)
 	add_child(bolt)
@@ -14303,7 +14351,7 @@ func _event_visuals() -> void:
 		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(0.25, 0.27, 0.32), 0.85)
 	if event_flash > 0.0:
 		event_flash = maxf(0.0, event_flash - licht_dt * 4.0)
-		env_res.ambient_light_energy += event_flash * 3.0
+		env_res.ambient_light_energy += event_flash * (0.4 if cfg.sanft else 3.0)
 
 
 var _glm: StandardMaterial3D
@@ -17127,6 +17175,7 @@ func _geheim_roll(recipe: String) -> void:
 	if roll_ui:
 		return
 	roll_ui = load("res://roll.gd").new()
+	roll_ui.sanft = cfg.sanft
 	ui_root.add_child(roll_ui)
 	roll_ui.start(recipe, font_bold, func(n): play_sfx(n, null, -6.0, randf_range(0.9, 1.2)))
 	roll_ui.add_3d(self)  # v34: Ego-Ansicht mit echten Haenden
@@ -17348,7 +17397,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	get_tree().create_timer(ring.lifetime + 0.5).timeout.connect(ring.queue_free)
 	var li := OmniLight3D.new()
 	li.light_color = c
-	li.light_energy = 12.0 * size
+	li.light_energy = (2.0 if cfg.sanft else 12.0) * size
 	li.omni_range = 90.0 * size
 	add_child(li)
 	li.global_position = pos
@@ -17421,8 +17470,8 @@ func _rausch_tick(delta: float) -> void:
 		ui_root.move_child(rausch_rect, 0)  # unter der ganzen UI, ueber der 3D-Welt
 	rausch_rect.visible = in_game
 	var m: ShaderMaterial = rausch_rect.material
-	m.set_shader_parameter("wobble", lv.joint)
-	m.set_shader_parameter("hue", lv.joint)
+	m.set_shader_parameter("wobble", lv.joint * (0.2 if cfg.sanft else 1.0))
+	m.set_shader_parameter("hue", lv.joint * (0.2 if cfg.sanft else 1.0))
 	m.set_shader_parameter("sepia", lv.zigarre)
 	m.set_shader_parameter("monocle", lv.zigarre)
 	m.set_shader_parameter("haze", lv.zig)
@@ -17727,6 +17776,7 @@ const ERFOLGE := [
 	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
 	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
+	["mega", "Der Allergrößte", "Den Mega-Baum geschafft."],
 ]
 var erf_acc := 0.0
 var compass: Control
@@ -17736,12 +17786,15 @@ var tb_tab := 0
 
 ## Host: alle 3 s schauen, ob ein neuer Erfolg geschafft ist. Jeder bringt einmal Geld.
 func _erf_tick(delta: float) -> void:
-	if not in_game or not multiplayer.is_server():
+	if not in_game:
 		return
 	erf_acc += delta
 	if erf_acc < 3.0:
 		return
 	erf_acc = 0.0
+	PLATTFORM.abgleichen(prog.get("erf", []) + prog.get("lustig", []))
+	if not multiplayer.is_server():
+		return
 	var tb := 0
 	var bo := 0
 	for n in stats:
@@ -17755,7 +17808,7 @@ func _erf_tick(delta: float) -> void:
 		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= ERFOLG_REICH,
 		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
 		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= hmarkt.MAX_PLAETZE, "basis3": base_level >= 3,
-		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
+		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1, "mega": won}
 	var done: Array = prog.get("erf", [])
 	for e in ERFOLGE:
 		if e[0] in done or not ok.get(e[0], false):
