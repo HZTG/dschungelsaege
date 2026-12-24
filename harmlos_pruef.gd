@@ -190,6 +190,7 @@ static func posen(m: Node) -> void:
 		m._close_roll()
 		m.open_overlay("")
 		var h = m.halle
-		m._pose(h.wpos(Vector3(h.SLOT_X[1] + 0.9, 0.1, h.SLOT_Z - 2.6)), h.wpos(Vector3(h.SLOT_X[1], 1.4, h.SLOT_Z)), 0.0)
+		m.day_time = 0.5
+		m._pose(h.wpos(Vector3(h.SLOT_X[1] + 0.5, 0.1, h.SLOT_Z - 3.4)), h.wpos(Vector3(h.SLOT_X[1], 1.4, h.SLOT_Z)), 0.0)
 		h.req_slot(1, -101 if h.harm else 0)
 		await m.get_tree().create_timer(0.7).timeout])

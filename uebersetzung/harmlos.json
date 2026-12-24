@@ -835,6 +835,22 @@
 "[E] Auf diese Schnecke tippen",
 "[E] Cheer for this snail"
 ],
+"Hoch oder Tief": [
+"Papageien-Zahlen",
+"Parrot Numbers"
+],
+"Es dreht sich ...": [
+"Es blubbert ...",
+"It bubbles ..."
+],
+"Nach der Nacht im Camp darfst du wieder werfen.": [
+"Nach der Nacht im Camp darfst du dir wieder etwas wünschen.",
+"You may make another wish after the night in camp."
+],
+"Noch %d Würfe heute.": [
+"Wünsche heute: noch %d.",
+"Wishes left today: %d."
+],
 "Hebel": [
 "Hammer",
 "Hammer"

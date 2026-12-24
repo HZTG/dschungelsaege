@@ -200,7 +200,14 @@ func _tisch_bauen() -> void:
 	tisch.add_child(sb)
 	if headless:
 		return
-	_mi("WuerfelTisch", tisch)
+	var platte: MeshInstance3D = _mi("WuerfelTisch", tisch)
+	if main.PLATTFORM.harmlos():  # helle Holzplatte statt grünem Filz
+		for i in platte.mesh.get_surface_count():
+			var m := platte.mesh.surface_get_material(i) as StandardMaterial3D
+			if m and m.resource_name == "Filz":
+				var hell: StandardMaterial3D = m.duplicate()
+				hell.albedo_color = Color(0.93, 0.78, 0.5)
+				platte.set_surface_override_material(i, hell)
 	for hp in [Vector3(0, 0, -1.25), Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)]:
 		_mi("Hocker", tisch, hp)
 	willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs else {}

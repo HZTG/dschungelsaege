@@ -636,7 +636,7 @@ func _tische_zeigen() -> void:
 		p.visible = an
 	for c in geld.get_children():
 		c.free()
-	if an:
+	if an and not harm:
 		var n := clampi(3 + int(float(hl_local.mult) * 4.0), 3, 36)
 		for i in n:
 			var m := _mi("HallenMuenze", Vector3([0.0, 0.17, -0.17][i % 3], 0.014 + 0.028 * (i / 3), 0.0), geld)
@@ -929,7 +929,7 @@ func slot_spin(k: int, res: Array, peer: int, win: float, msg: String, gut: bool
 	if headless:
 		return
 	var txt := msg if win <= 0.0 else "%s\n+%s" % [msg, main.fmt(win)]
-	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut, "von": walz_pos[k].duplicate()}
+	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut, "von": [] if harm else walz_pos[k].duplicate()}
 	schild_bis[k] = 0.0
 	if harm:
 		if res.size() < 4:
