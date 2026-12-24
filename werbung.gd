@@ -6,6 +6,7 @@ extends Node
 
 const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 5.5,
 	"bahn": 5.5, "erwacht": 9.0, "konzert": 6.0, "dorf": 6.0,   # Update 177
+	"vier": 4.0, "camp": 4.0, "saegewerk": 4.0, "riesenbaum": 4.0, "lava": 4.0, "kristall": 4.0, "rodel": 4.0,   # Standbilder für die Steam-Seite
 	"probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
 
 const SCHILD := preload("res://namensschild.gd")
@@ -19,6 +20,7 @@ var takt: Callable   # Sekunde
 
 
 func lauf(szene: String) -> void:
+	process_priority = 900   # nach den Figuren, sonst nehmen sie die Arme gleich wieder herunter
 	main.get_viewport().disable_3d = true
 	Engine.max_fps = 0
 	kam = Camera3D.new()
@@ -52,6 +54,16 @@ func lauf(szene: String) -> void:
 		await get_tree().process_frame
 	print("WERBUNG AB BILD ", Engine.get_frames_drawn())
 	t = 0.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--standbild="):  # Bilder für die Steam-Seite: snap_SZENE_SEKUNDE.png statt Film
+			for s in a.get_slice("=", 1).split(","):
+				while t < float(s):
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				main.get_viewport().get_texture().get_image().save_png("user://snap_%s_%s.png" % [szene, s])
+				print("STANDBILD ", szene, " ", s)
+			get_tree().quit()
+			return
 	while t < float(SEK[szene]):
 		await get_tree().process_frame
 	print("WERBUNG BIS BILD ", Engine.get_frames_drawn())
@@ -76,8 +88,11 @@ func _process(delta: float) -> void:
 		main.env_res.fog_density = 0.0012   # klare Luft fürs Bild
 	_ohne_schrift()
 	if not kontrolle:   # dicht vor der Kamera sind sie nur helle Flecken
-		for n in [main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
+		for n in [main.rain, main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
 			if n:
+				n.visible = false
+		for n in main.find_children("*", "CPUParticles3D", true, false):
+			if n.global_position.distance_to(kam.global_position) < 5.0:
 				n.visible = false
 		if main.funktionen.wegvogel.vogel:
 			main.funktionen.wegvogel.vogel.visible = false
@@ -90,12 +105,30 @@ func _ohne_schrift() -> void:
 	for l in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		l.visible = false
 	main.ui_root.visible = false
+	for h in main.interact.huellen:   # goldener Umriss
+		h[0].visible = false
+		h[2].visible = false
 	for l in main.find_children("*", "Label3D", true, false):
 		if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
 			l.visible = false
 	for n in main.players_node.find_children("*", "Node3D", true, false):
 		if n.get_script() == SCHILD:
 			n.visible = false
+
+
+## Das Unterholz steht sonst vor der Kamera
+func _ohne_kraut() -> void:
+	for k in main.plant_vis:
+		for mi in main.plant_vis[k]:
+			mi.visible = false
+
+
+## Pfosten, Schilder und Laternen dicht vor der Kamera
+func _nah_frei(r: float) -> void:
+	for m in main.find_children("*", "MeshInstance3D", true, false):
+		var k: AABB = m.global_transform * m.get_aabb()
+		if k.get_longest_axis_size() < 7.0 and k.grow(r).has_point(kam.global_position) and not main.players_node.is_ancestor_of(m):
+			m.visible = false
 
 
 ## Bäume weg, die der Kamera im Bild stehen
@@ -108,14 +141,19 @@ func _freund(i: int, wo: Vector3, zu: Vector3) -> Node3D:
 	var p: Node3D = main._spawn_player(71 + i)
 	if neu:
 		p.player_name = ["Mara", "Jonas", "Ole"][i]
-		p._apply_skin(1 + i * 2)
+		p._apply_skin([9, 2, 3][i])
 		p.position = wo
+		p.collision_layer = 0   # sonst findet _ground_y ihn selbst und er steigt in die Luft
 		for l in p.find_children("*", "Label3D", true, false):
 			l.visible = false
 	p.target_pos = wo
 	p.yaw = main._yaw_to(wo, zu)
 	p.target_yaw = p.yaw
 	return p
+
+
+func _figur(i: int) -> Node3D:
+	return main.players_node.get_node(str(71 + i))
 
 
 func _baum(z: int) -> int:
@@ -370,6 +408,7 @@ func _bahn() -> void:
 	main.build_all_near(trasse.lage(s0 + 40.0, b.n).origin)
 	_frei(range(6, 60, 2).map(func(i): return trasse.lage(s0 + i, b.n) * Vector3(-2.6, 0, 0)), 3.4)
 	takt = func(s: float) -> void:
+		main.env_res.volumetric_fog_enabled = false
 		b.s = s0 + 9.0 * s
 		b.v = 9.0
 		b.dampf = 1.0
@@ -434,10 +473,13 @@ func _konzert() -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.6)
+		if main.has_node("BuehnenAnker"):   # der Mitmachen-Lichtkreis steht genau in der Blickachse
+			main.get_node("BuehnenAnker").visible = false
 		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
 			if n.global_position.distance_to(f) > 2.5:
 				n.visible = false
-	weg = func(s: float) -> Array: return [f + Vector3(-10.6 + s * 0.5, 3.4 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
+	weg = func(s: float) -> Array: return [f + Vector3(-9.6 + s * 0.5, 3.6 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
 
 
 ## Versunkenes Dorf: das Wasser sinkt, und unten steht ein ganzes Dorf mit Licht in den Fenstern
@@ -466,6 +508,196 @@ func _dorf() -> void:
 	weg = func(s: float) -> Array:
 		var u := smoothstep(1.0, 6.5, s)
 		return [o.welt(o.P(328, lerpf(14.6, 8.5, u), lerpf(6.4, 3.0, u))), o.welt(Vector3(0, lerpf(2.4, 1.6, u), 1.0))]
+
+
+# ---------------------------------------------------------------- Standbilder für die Steam-Seite (--standbild=...)
+
+## Vier Freunde rennen um ihr Leben, hinter ihnen kippt der Baum in die Kamera
+func _vier() -> void:
+	var b: int = _hacken(24.0)
+	var tp: Vector3 = main.tree_pos(b)
+	var h: float = main.tree_h(b)
+	var lp = main.local_player
+	lp.collision_layer = 0
+	kam.fov = 62.0
+	var ri := Vector3(0.84, 0, 0.54)   # er kippt nach rechts vorn, quer durchs Bild
+	var lauf := func(i: int, s: float) -> Vector3:
+		var p: Vector3 = tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.6, -1.4, 0.9, -0.4][i]
+		p.y = main._ground_y(p, 0.0)
+		return p
+	takt = func(s: float) -> void:
+		lp.stuck = false
+		main.env_res.volumetric_fog_enabled = false
+		if s > 0.3 and main.t_state[b] == 0:
+			main.fell_tree(b, ri)
+		for i in 3:
+			_freund(i, lauf.call(i, s), tp + Vector3(h * 0.5, 0, h * 0.44 + 6.0))
+		lp.position = lauf.call(3, s) + Vector3(0, 0.05, 0)
+		lp.velocity = ri * 4.6
+		lp.yaw = PI + 0.15
+		for p in [lp, _figur(0), _figur(1), _figur(2)]:   # Arme hoch: Hilfe!
+			p.arm_l.rotation = Vector3(0, 0, -2.5 + sin(s * 21.0) * 0.2)
+			p.arm_r.rotation = Vector3(0, 0, 2.6 + cos(s * 19.0) * 0.2)
+			p.tool_pivot.visible = false   # sonst hält jeder die Axt vors Gesicht
+		_nah_frei(4.5)
+	takt.call(0.0)
+	weg = func(_s: float) -> Array:
+		return [tp + Vector3(h * 0.38, 2.0, h * 0.44 + 5.6), tp + Vector3(h * 0.41, 3.3, 0.0)]
+
+
+## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
+func _camp() -> void:
+	main.unlocked_zone = 12
+	var c: Vector3 = main._flat(main.CENTER)
+	var o := func(x: float, z: float) -> Vector3:
+		var p := c + Vector3(z, 0, x)
+		p.y = main._ground_y(p, 0.0)
+		return p
+	main.local_player.collision_layer = 0
+	main.carry[71] = 3
+	main.carry[73] = 2
+	takt = func(s: float) -> void:
+		main.day_time = 0.745
+		main.env_res.volumetric_fog_enabled = false
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.6)
+		for i in 3:
+			_freund(i, o.call([-1.6, 1.3, 2.9][i], 21.6 + [0.0, -0.4, 1.4][i]), o.call([-1.2, 0.8, 1.8][i], 12.0))
+		main.local_player.position = o.call(-0.2, 22.8) + Vector3(0, 0.05, 0)
+		main.local_player.velocity = Vector3(-1, 0, 0) * 3.0
+		main.local_player.yaw = main._yaw_to(o.call(0.0, 23.0), o.call(0.0, 12.0))
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [[o.call(-1.0, 15.4) + Vector3(0, 1.5, 0), o.call(0.4, 24.0) + Vector3(0, 2.2, 0)],
+		[o.call(0.6, 30.5) + Vector3(0, 2.2, 0), o.call(-0.6, 16.0) + Vector3(0, 2.2, 0)]][mini(int(_s), 1)]
+
+
+## Sägewerk: voller Betrieb, vier Freunde schleppen Holz an
+func _saegewerk() -> void:
+	main.unlocked_zone = 8
+	main.day_time = 0.40
+	main.mill_level = 24
+	main.local_player.collision_layer = 0
+	kam.fov = 50.0
+	for i in 4:
+		main.carry[[71, 72, 73, 1][i]] = [4, 0, 5, 0][i]
+	var o := func(x: float, z: float) -> Vector3:
+		var p: Vector3 = main.st_ort("muehle", Vector3(x, 0, z))
+		p.y = main._ground_y(p, 0.0)
+		return p
+	takt = func(s: float) -> void:
+		main.day_time = 0.40
+		main.env_res.volumetric_fog_enabled = false
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.35)
+		main.saw_busy = 2.0
+		for i in 3:
+			var x: float = [2.6, 0.6, -1.2][i]
+			_freund(i, o.call(x, [-7.0, -5.6, -6.8][i]), o.call(6.4, -13.0))
+		main.local_player.position = o.call(4.4, -5.9) + Vector3(0, 0.05, 0)
+		main.local_player.yaw = main._yaw_to(o.call(4.4, -5.9), o.call(6.8, -13.0))
+		main.local_player.arm_l.rotation = Vector3(2.7, 0, 0.3)
+		_figur(1).arm_r.rotation = Vector3(2.7, 0, -0.3)
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(6.7, -13.0) + Vector3(0, 1.7, 0), o.call(-0.2, -2.0) + Vector3(0, 3.6, 0)]
+
+
+## Vier winzige Freunde vor dem Mega-Baum, Blick steil nach oben
+func _riesenbaum() -> void:
+	var d: Node = main.draussen.spaet.dinge[25]
+	main.unlocked_zone = 25
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+	main.local_player.position = d.welt(Vector3(2.0, 0.4, -50.0))
+	main.zonen.sofort(d.welt(Vector3(0, 0, -50)))
+	main.build_all_near(d.welt(Vector3(0, 0, -50)))
+	await warte(3.0)
+	d._stell(0, 0, [], "", 1)
+	kam.fov = 78.0
+	main.local_player.collision_layer = 0
+	var wo := 4.6   # Winkel um den Stamm
+	var o := func(x: float, z: float) -> Vector3:
+		var p: Vector3 = d.welt(Basis(Vector3.UP, wo) * Vector3(x, 0, z))
+		p.y = main._ground_y(p, 0.0)
+		return p
+	_frei([o.call(0.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -48.0)], 11.0)
+	takt = func(_s: float) -> void:
+		main.day_time = 0.42
+		_ohne_kraut()
+		for i in 3:
+			_freund(i, o.call([0.2, 4.1, 5.6][i], [-55.6, -55.2, -56.4][i]), o.call(0, 0))
+		main.local_player.position = o.call(2.0, -56.2) + Vector3(0, 0.05, 0)
+		main.local_player.yaw = main._yaw_to(o.call(2.0, -56.2), o.call(0, 0))
+		_figur(1).arm_r.rotation = Vector3(2.7, 0, -0.3)
+		main.local_player.arm_r.rotation = Vector3(2.6, 0, 0)
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(2.2, -61.4) + Vector3(0, 0.8, 0), d.welt(Vector3(0, 30.0, 0))]
+
+
+func _lava() -> void: await _spaete(16)
+
+
+func _kristall() -> void: await _spaete(18)
+
+
+## Späte Zone: vier Freunde mit Holz auf dem Heimweg
+func _spaete(z: int) -> void:
+	main.unlocked_zone = 25
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+	var b: Array = main.zonen.bild_pose(z, "weg")
+	var v: Vector3 = main._flat(b[1] - b[0]).normalized()
+	var q := v.cross(Vector3.UP)
+	var o := func(x: float, w: float) -> Vector3:
+		var p: Vector3 = main._flat(b[0]) + v * w + q * x
+		p.y = main._ground_y(p, 0.0)
+		return p
+	main.local_player.collision_layer = 0
+	main.local_player.position = b[0]
+	main.sync_team([0.0, 15, 20, 0, 25, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+	main.zonen.sofort(b[0])
+	_frei(range(0, 8).map(func(i): return o.call(0.0, i)), 2.6)
+	for i in 4:
+		main.carry[[71, 72, 73, 1][i]] = [3, 0, 4, 0][i]
+	takt = func(s: float) -> void:
+		main.day_time = 0.45
+		main.zonen.zone_jetzt = z
+		main.zonen.w = 0.0
+		main.zonen.licht_ziel(10.0)
+		main.welt2.deep = smoothstep(16.0, 23.0, float(z))
+		for i in 3:
+			_freund(i, o.call([-1.7, 1.6, 3.1][i], [5.6, 5.4, 7.2][i]), o.call([-1.7, 1.6, 3.1][i], 0.0))
+		main.local_player.position = o.call(-0.1, 6.6) + Vector3(0, 0.05, 0)
+		main.local_player.velocity = -v * 3.0
+		main.local_player.yaw = atan2(v.x, v.z)
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(-0.8, -0.4) + Vector3(0, 1.5, 0), o.call(0.5, 8.0) + Vector3(0, 2.5, 0)]
+
+
+## Vier Schlitten und drei Pinguine auf der Rodelbahn
+func _rodel() -> void:
+	var i: Node = main.draussen.insel
+	var r: Node = main.funktionen.rodeln
+	main.prog["inseln"] = true
+	main.unlocked_zone = main.MAX_ZONE
+	await i.ort._pose(r.BERG + Vector3(0, 0.5, 30), r.BERG, 0.0, 0.42)
+	main.local_player.toggle_view()
+	main.local_player.model.visible = true
+	await warte(2.0)
+	for k in 3:
+		_freund(k, i.ort.M + r.lage(6.0).origin, i.ort.M + r.lage(9.0).origin)
+	r.stand("fahrt", [1, 71, 72, 73], [])
+	var s0: float = r.lang() * 0.3
+	takt = func(s: float) -> void:
+		main.day_time = 0.36
+		main.env_res.tonemap_exposure = 0.84   # Schnee blendet sonst
+		var a := s0 + s * 6.0
+		r.uhr = (a + 2.4 - 3.0) / 9.2
+		r.s_ = a
+		r.v = 6.0
+		r.quer = 0.0
+		for k in 3:
+			var x: Transform3D = r.lage(a + [-1.6, 1.2, -3.8][k], [1.6, -1.9, 0.75][k])
+			_freund(k, i.ort.M + x.origin + r.SITZ, i.ort.M + (x * Vector3(0, 0, -3)))
+	takt.call(0.0)
+	weg = func(s: float) -> Array:
+		var a := s0 + s * 6.0
+		return [i.ort.M + r.lage(a + 8.4) * Vector3(-0.9, 1.1, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.5, 0)]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
