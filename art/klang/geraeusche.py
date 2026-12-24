@@ -1103,6 +1103,16 @@ def _(i):       # Riese schnarcht: Gaumen flattert, dann pfeift er aus
     return dazu(s, rauschen(1.0, 300, 2200) * bogen(n, [(0, 0), (0.25, 0.5), (1, 0)]), 1.5, 0.5)
 
 
+@klang("gast_schnarch", 2, -26)
+def _(i):       # Gast schnarcht im Bett: erst schnurrt der Gaumen, dann pfeift es leise durch die Zähne
+    s = leer(2.5)
+    dazu(s, stimme(1.1, [(0, 88), (0.6, 112 + 10 * i), (1, 92)], [(0, 380, 1100, 2300), (0.6, 560, 1400, 2500), (1, 400, 1100, 2300)], [(0, 0), (0.4, 0.6), (0.85, 1), (1, 0)], rauh=0.8, hauch=0.35, ober=26, neigung=0.9))
+    t = zeit(0.85)
+    f = 760 + 130 * i - 170 * t / 0.85 + 14 * np.sin(2 * np.pi * 6 * t)
+    dazu(s, np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.16 * bogen(len(t), [(0, 0), (0.25, 1), (0.7, 0.6), (1, 0)]), 1.35)
+    return dazu(s, rauschen(0.9, 500, 2600) * bogen(int(0.9 * SR), [(0, 0), (0.25, 0.35), (1, 0)]), 1.33, 0.4)
+
+
 @klang("sz_stern", 3, -22)
 def _(i):       # Sterne: Glas, das man anstreicht, darüber ein paar Tropfen Licht
     s = leer(3.0)

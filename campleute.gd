@@ -206,11 +206,11 @@ func gast_nr() -> int:
 
 
 func _gast(delta: float, lp: Vector3) -> void:
-	var da: bool = abend() and lp.distance_to(gast_n.global_position) < 90.0
+	var da: bool = abend() and not fk.gasthuette.unterwegs() and lp.distance_to(gast_n.global_position) < 90.0
 	if not gast.is_empty() and (not da or gast.i != gast_nr()):
 		(gast.n as Node3D).queue_free()
 		gast = {}
-		if lp.distance_to(gast_n.global_position) < 40.0:
+		if lp.distance_to(gast_n.global_position) < 40.0 and not fk.gasthuette.unterwegs():  # sonst ist er aufgestanden
 			main.chips(gast_n.global_position + Vector3(0, 0.7, 0), Color(0.75, 0.7, 0.6), 12)
 	if not da:
 		return
