@@ -1,0 +1,148 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 191
+Bäume: 221968  ms: 3039
+Welt gebaut in 7907 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8393' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8394' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8395' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8396' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8397' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8392' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8447' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8448' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8449' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8450' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8451' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8446' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+TUTLAUF     4 s  Schritt 1/28    Awake at last! I am Lumi. Drag on the left to walk.
+TUTMELDUNG     4 s   | Neu im Sammelbuch: Coconut  (0 warten)
+TUTLAUF     5 s  Schritt 2/28    Great! Drag far out of the circle to run.
+TUTLAUF     6 s  Schritt 3/28    Swipe on the right side of the screen to look around.
+TUTLAUF     6 s  Schritt 4/28    Tap [From above] at the top. [Normal] switches back.
+TUTLAUF     7 s  Schritt 5/28    Now chop down the tree: hold the axe button on the right.
+TUTLAUF    20 s  Schritt 6/28    See, you can do it! Walk over the logs to carry them.
+TUTLAUF    22 s  Schritt 7/28    Now the fat one! Go on, it does not bite.
+TUTLAUF    45 s  Schritt 8/28    Uh-oh, here comes Grandpa. Stand up straight and smile!
+TUTLAUF    50 s  Schritt 9/28    Backpack full? Off to the green circle at the sawhorse!
+TUTMELDUNG    51 s   | Lumberjack96 hat 2 Holz verkauft: +21 Geld  (0 warten)
+TUTLAUF    53 s  Schritt 10/28  schmiede  You have enough money! Press [Use] at the building sign to get: Smithy.
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Smithy bauen lassen für 60
+TUTLAUF   Baumeister fängt an: schmiede
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Smithy: noch 19 s)
+TUTLAUF   Mithämmern: 18.6 -> 4.5 s
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Smithy: noch 3 s)
+TUTMELDUNG    61 s   | Fertig gebaut: Smithy!  (0 warten)
+TUTFENSTER    61 s  schmiede
+TUTLAUF    64 s  Schritt 10/28    Sharpen your axe at the anvil with [Use]. Not your finger!
+TUTFENSTER    65 s  zu
+TUTMELDUNG    65 s   | Geschliffen!  Schaden 6.3 → 7  (0 warten)
+TUTLAUF   Knopf angetippt: VERBESSERN  Axt-Stufe 1
+TUTLAUF    65 s  Schritt 11/28    You can do the rest alone. I hope. I will be watching!
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF    67 s  Schritt 12/28  lager  Next we build: Wood Store. Chop and sell wood until you have 120 money.
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Wood Store bauen lassen für 120
+TUTLAUF   Baumeister fängt an: lager
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Wood Store: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Wood Store: noch 3 s)
+TUTMELDUNG    75 s   | Fertig gebaut: Wood Store!  (0 warten)
+TUTLAUF    79 s  Schritt 12/28    Wood storage! Walk into the blue circle and the wood stacks itself.
+TUTMELDUNG    88 s   | Lumberjack96 hat 1 Holz ins Holzlager gelegt (1 / 40).  (0 warten)
+TUTLAUF    90 s  Schritt 13/28    Sore back? There is a wheelbarrow in the wood store. Push it with [Use]!
+TUTLAUF   [Benutzen]: ["h2", "schieben"] [E] Schubkarre schieben
+TUTLAUF    91 s  Schritt 14/28    You found something new! Look in your backpack with [More > Backpack].
+TUTFENSTER    92 s  inventar
+TUTFENSTER    93 s  zu
+TUTLAUF    94 s  Schritt 15/28  holzhof  Something comes here later: Lumber Yard. Keep chopping until zone 2!
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Lumber Yard bauen lassen für 460
+TUTLAUF   Baumeister fängt an: holzhof
+TUTMELDUNG    97 s   | Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Lumber Yard: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Lumber Yard: noch 3 s)
+TUTMELDUNG   102 s   | Fertig gebaut: Lumber Yard!  (0 warten)
+TUTMELDUNG   105 s   | Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.  (0 warten)
+TUTLAUF   106 s  Schritt 16/28    This lever: sell or store. Take your pick.
+TUTLAUF   109 s  Schritt 17/28    Deliver in many ways and you get the variety bonus!
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   110 s  Schritt 18/28    This is your own tree. Do not chop it! Press [Use] for upgrades.
+TUTFENSTER   110 s  upgbaum
+TUTFENSTER   121 s  zu
+TUTLAUF   121 s  Schritt 19/28    Every upgrade makes crystals grow here. Fancy, right?
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   122 s  Schritt 20/28  erfinder  Next we build: Builder's Hut. Chop and sell wood until you have 360 money.
+TUTMELDUNG   122 s   | Neu im Sammelbuch: Melon  (1 warten)
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Builder's Hut bauen lassen für 360
+TUTLAUF   Baumeister fängt an: erfinder
+TUTMELDUNG   125 s   | 1.00 K Geld verdient!  Bonus +50  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Builder's Hut: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Builder's Hut: noch 3 s)
+TUTMELDUNG   131 s   | Fertig gebaut: Builder's Hut!  (0 warten)
+TUTMELDUNG   133 s   | Steht noch nicht, erst bauen lassen  (0 warten)
+TUTLAUF   135 s  Schritt 21/28  werkstatt  Next we build: Workshop. Chop and sell wood until you have 440 money.
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Workshop bauen lassen für 440
+TUTLAUF   Baumeister fängt an: werkstatt
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Workshop: noch 70 s)
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Workshop: noch 3 s)
+TUTMELDUNG   143 s   | Fertig gebaut: Workshop!  (0 warten)
+TUTFENSTER   144 s  werkbank
+TUTLAUF   146 s  Schritt 22/28    A jewel! In the Smithy you can turn it into runes for your axe.
+TUTFENSTER   146 s  zu
+TUTLAUF   149 s  Schritt 23/28  huette  Next we build: Helper Market. Chop and sell wood until you have 1.38 K money.
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Helper Market bauen lassen für 1.38 K
+TUTLAUF   Baumeister fängt an: huette
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helper Market: noch 83 s)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helper Market: noch 3 s)
+TUTMELDUNG   158 s   | Fertig gebaut: Helper Market!  (0 warten)
+TUTFENSTER   158 s  huette
+TUTLAUF   160 s  Schritt 23/28    Applicants are waiting at the bench. [Use] hires one.
+TUTFENSTER   160 s  zu
+TUTLAUF   163 s  Schritt 24/28    Put the helper down anywhere. That is where they will work.
+TUTMELDUNG   163 s   | Schnitzerin Lotte wartet am Holzhof-Tor und will Bambus-Stämme (Zone 1).  (0 warten)
+TUTLAUF   165 s  Schritt 25/28    Press [More > Build] to build conveyor belts. Then the wood moves by itself!
+TUTMELDUNG   166 s   | BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.  (0 warten)
+TUTLAUF   167 s  Schritt 26/28  altar  Something comes here later: Elder Altar. Keep chopping until zone 16!
+TUTMELDUNG   169 s   | KAPITEL 1 GESCHAFFT: Die erste Axt! +0.01 Geld  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Elder Altar bauen lassen für 22.4 K
+TUTLAUF   Baumeister fängt an: altar
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Elder Altar: noch 179 s)
+TUTMELDUNG   171 s   | ERFOLG: Weiter rein!  +15  (2 warten)
+TUTMELDUNG   174 s   | KAPITEL 3 GESCHAFFT: Der wandernde Baum! +19 Geld  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Elder Altar: noch 3 s)
+TUTFENSTER   176 s  altar
+TUTMELDUNG   177 s   | ERFOLG: Wo noch keiner war!  +15  (2 warten)
+TUTLAUF   179 s  Schritt 26/28    The Talent Tree! For every golden saw blade you learn something here.
+TUTFENSTER   179 s  zu
+TUTMELDUNG   180 s   | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft  (1 warten)
+TUTLAUF   182 s  Schritt 27/28    The Mega Tree stands far in the north. Grandpa dreams about it at night.
+TUTMELDUNG   182 s   | Fertig gebaut: Elder Altar!  (0 warten)
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   183 s  Schritt 28/28    Forgetful? All tips are in the book at the campfire.
+TUTMELDUNG   185 s   | Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.  (1 warten)
+TUTFENSTER   186 s  tippbuch
+TUTLAUF OK in 186 s
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 22 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=205
