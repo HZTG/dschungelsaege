@@ -19,6 +19,11 @@ PAPER = mat("Paper", (0.97, 0.96, 0.92)); FILT = mat("Filter", (0.95, 0.65, 0.3)
 CIG = mat("Cigar", (0.42, 0.26, 0.13)); BAND = mat("Band", (0.85, 0.15, 0.15)); GOLD = mat("Gold", (1.0, 0.78, 0.2), 0.9, 0.3)
 GLASS = mat("Jar", (0.7, 0.85, 0.8)); LID = mat("Lid", (0.2, 0.2, 0.22), 0.6, 0.4)
 
+# HARMLOS=1 python art/geheim.py: die Fassung für Steam (Naschküche mit warmem Licht), Pflanzen und Kaugummi stehen in harmlos.py
+HARMLOS = bool(os.environ.get("HARMLOS"))
+if HARMLOS:
+    PURP = mat("WarmGlow", (1.0, 0.82, 0.45), emit=(1.0, 0.7, 0.3)); PINK = mat("WarmLampe", (1.0, 0.92, 0.7), emit=(1.0, 0.8, 0.45)); TARP = mat("Tarp2", (0.95, 0.5, 0.62))
+
 def rot(o, r):
     o.rotation_euler = r
     return o
@@ -57,11 +62,19 @@ h += [box((1.3, 0.08, 0.7), (0.3, 2.78, 2.85), SIGN, 0.02, rot=(0, 0.08, 0)), bo
       box((1.1, 0.05, 0.12), (0.3, 2.83, 2.85), RED, rot=(0, -0.5, 0)), cyl(0.18, 1.8, (2.6, -1.8, 4.2), RUST, 8),
       cyl(0.5, 1.1, (3.9, 2.0, 0.85), RUST, 10), cyl(0.52, 0.08, (3.9, 2.0, 1.15), BLACK, 10),
       cyl(0.03, 3.0, (-3.7, 2.5, 1.8), BLACK, 4, rot=(0.0, 0.25, 0.0))]
+if HARMLOS:  # statt des Verbots-Schilds eine Tafel mit drei Kaugummi-Kugeln
+    for o in h[-7:-4]:
+        bpy.data.objects.remove(o)
+    h = h[:-7] + h[-4:]
+    h += [box((1.5, 0.08, 0.7), (0.3, 2.78, 2.85), SIGN, 0.04)] + [ico(0.2, (0.3 + (k - 1) * 0.45, 2.84, 2.85), mat("Kugel%d" % k, c), 2) for k, c in enumerate(((1.0, 0.45, 0.65), (0.4, 0.85, 0.65), (0.45, 0.65, 1.0)))]
 # Innen: Pflanzentisch mit 3 lila Lampen (sichtbar durch die Tuer)
 h += [box((5.6, 1.4, 0.12), (0.4, -1.6, 0.95), WD, 0.02)]
 for x in (-1.4, 0.4, 2.2):
     h += [cyl(0.02, 1.4, (x, -1.6, 2.6), BLACK, 4), box((1.2, 0.5, 0.1), (x, -1.6, 1.95), BLACK, 0.02), box((1.1, 0.42, 0.04), (x, -1.6, 1.88), PINK)]
 huette = join(h, "Huette")
+if HARMLOS:
+    exec(open(os.path.join(D, "harmlos.py")).read())
+    sys.exit()
 
 # ---------------------------------------------------------------- Topf
 topf = join([cyl(0.38, 0.55, (0, 0, 0.28), POT, 10, r2=0.3), cyl(0.41, 0.1, (0, 0, 0.55), POT, 10), cyl(0.35, 0.04, (0, 0, 0.52), SOIL, 10)], "Topf")

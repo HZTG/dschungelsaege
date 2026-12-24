@@ -899,6 +899,14 @@ func licht(day: float) -> void:
 			(nebel_vol.material as FogMaterial).density = 0.05 * dicht
 
 
+## Update 188: vor dem Alten Baum lichtet sich der Nebel, damit man sein Gesicht gut sieht. 1 = voller Nebel
+func _lichtung() -> float:
+	if zone_jetzt != 17 or main.draussen == null:
+		return 1.0
+	var b: Node3D = main.draussen.spaet.dinge[17].node
+	return lerpf(0.1, 1.0, smoothstep(16.0, 42.0, b.global_position.distance_to(main.local_player.global_position))) if b else 1.0
+
+
 ## weicher Übergang zum Licht der Zone, in der man steht (Camp und Höhlen: normales Licht)
 func licht_ziel(dt: float) -> void:
 	var lp: Node3D = main.local_player
@@ -911,7 +919,7 @@ func licht_ziel(dt: float) -> void:
 		return
 	var k := minf(1.0, dt * 0.35) if w > 0.3 else 1.0
 	s_fog = s_fog.lerp(li[0], k)
-	s_extra = lerpf(s_extra, li[1], k)
+	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
 	s_hell = lerpf(s_hell, li[3], k)
 	s_sun = s_sun.lerp(li[4], k)

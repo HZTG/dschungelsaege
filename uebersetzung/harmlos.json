@@ -1,0 +1,934 @@
+{
+"Der Ableger da vorn wird mal genauso groß. Wetten?": [
+"Der Ableger da vorn wird mal genauso groß. Ganz sicher!",
+"The sprout over there will be just as big one day. For sure!"
+],
+"  JACKPOT!": [
+"  VOLLTREFFER!",
+"  BULLSEYE!"
+],
+"%d x %s gedreht!": [
+"%d x %s geknetet!",
+"%d x %s kneaded!"
+],
+"%s hat einen neuen Topf in die geheime Hütte gestellt (%d / %d).": [
+"%s hat einen neuen Topf in die geheime Naschküche gestellt (%d / %d).",
+"%s put a new pot in the secret candy kitchen (%d / %d)."
+],
+"%s! Leider falsch, Einsatz weg.": [
+"%s! Leider falsch.",
+"%s! Sadly wrong."
+],
+"1 Gras + 1 Tabak": [
+"1 Zuckerbeere + 1 Minzblatt",
+"1 Sugar Berry + 1 Mint Leaf"
+],
+"1 Tabak": [
+"1 Minzblatt",
+"1 Mint Leaf"
+],
+"1. Was setzt du?": [
+"1. Was legst du dazu?",
+"1. What do you add?"
+],
+"3 Tabak": [
+"3 Minzblätter",
+"3 Mint Leaves"
+],
+"Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück.": [
+"Ab Zone 3. Rate, wie das Wetter morgen wird. Richtig geraten: 1 Banane.",
+"From zone 3. Guess tomorrow's weather. Guess right: 1 banana."
+],
+"Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5.": [
+"Ab Zone 8. Einmal am Tag hört der Brunnen deinen Wunsch und schickt den Eimer hoch.",
+"From zone 8. Once a day the well hears your wish and sends up the bucket."
+],
+"Affen-Hütchen": [
+"Affen-Nuss",
+"Monkey Nut"
+],
+"Alles ist so... lila": [
+"Alles schmeckt so... bunt",
+"Everything tastes so... colorful"
+],
+"Anlecken": [
+"Kneten",
+"Knead"
+],
+"Automat": [
+"Spiel",
+"Game"
+],
+"Automat %d. Drei gleiche gewinnen, zwei gleiche geben etwas zurück. Drei Juwelen = JACKPOT!": [
+"Spiel %d. Drei gleiche bringen am meisten.",
+"Game %d. Three alike bring the most."
+],
+"Bauchbinde": [
+"Schleife",
+"Ribbon"
+],
+"Blubb. Der Brunnen sagt: \"Danke für die Münze!\"": [
+"Blubb. Der Brunnen sagt: \"Danke für den Wunsch!\"",
+"Blub. The well says: \"Thanks for the wish!\""
+],
+"CHILL": [
+"LECKER",
+"YUMMY"
+],
+"Dabei: %d Tabak, %d Gras": [
+"Dabei: %d Minze, %d Zuckerbeeren",
+"With you: %d mint, %d sugar berries"
+],
+"Dafür fehlt dir die Frucht. Ohne Einsatz geht es auch!": [
+"Dafür fehlt dir die Frucht. Raten geht auch so!",
+"You don't have the fruit for that. You can guess without it!"
+],
+"Danke für die Münze! Morgen wieder.": [
+"Danke für den Wunsch! Morgen wieder.",
+"Thanks for the wish! Again tomorrow."
+],
+"Darauf tippen": [
+"Das glaube ich",
+"That's my guess"
+],
+"Das kannst du gewinnen": [
+"Das kann der Eimer bringen",
+"What the bucket can bring"
+],
+"Deckblatt wickeln": [
+"Einwickeln",
+"Wrap up"
+],
+"Deine Karte. Höher oder tiefer?": [
+"Deine Zahl. Höher oder tiefer?",
+"Your number. Higher or lower?"
+],
+"Den Filter mit der Maus ans linke Ende vom Paper ziehen.": [
+"Mit der Maus nach links und rechts ziehen.",
+"Drag left and right with the mouse."
+],
+"Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und im Nordosten vom Camp, im Spaß-Viertel, wartet die Glücks-Halle mit Automaten!": [
+"Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und im Nordosten vom Camp, im Spaß-Viertel, wartet die Spiele-Halle mit dem Kokos-Klopfer!",
+"People here are chatty: helpers, monkeys, Fritz and the cats talk to you now and then.  When [E] is in the speech bubble, join in: high five, gifts, rock paper scissors!  And northeast of camp, in the Fun quarter, the Game Hall waits with the Coconut Pounder!"
+],
+"Die Walzen drehen sich ...": [
+"Der Eimer kommt hoch ...",
+"The bucket is coming up ..."
+],
+"Drehen": [
+"Kneten",
+"Knead"
+],
+"Drehschale": [
+"Knetschüssel",
+"Mixing bowl"
+],
+"Drehtisch": [
+"Knet-Tisch",
+"Kneading Table"
+],
+"Drei Würfel, höchste Summe gewinnt. Ein Pasch schlägt alles!": [
+"Drei Würfel, höchste Summe gewinnt. Drei gleiche schlagen alles!",
+"Three dice, highest total wins. Three alike beat everything!"
+],
+"Drei gleiche Bilder = großer Gewinn.": [
+"Mit etwas Glück ist der Eimer ganz voll.",
+"With a little luck the bucket is full to the brim."
+],
+"Drei gleiche Bilder gewinnen!": [
+"Hau zu, wenn die Nuss oben ist!",
+"Strike when the nut is at the top!"
+],
+"Einsatz wählen": [
+"Spiel wählen",
+"Choose a game"
+],
+"Einsatz:": [
+"Gratis",
+"Free"
+],
+"Ernte: %d x %s. Ab an den Drehtisch!": [
+"Ernte: %d x %s. Ab an den Knet-Tisch!",
+"Harvest: %d x %s. Off to the kneading table!"
+],
+"FRESSFLASH! Essen wirkt doppelt so lange": [
+"RIESENHUNGER! Essen wirkt doppelt so lange",
+"BIG APPETITE! Food lasts twice as long"
+],
+"Feuerzeug": [
+"Minze",
+"Mint"
+],
+"Filter": [
+"Papier",
+"Paper"
+],
+"Filter drehen": [
+"Einwickeln",
+"Wrap up"
+],
+"Filter einlegen": [
+"Einwickeln",
+"Wrap up"
+],
+"GEHEIME HUETTE      Team-Geld: ": [
+"GEHEIME NASCHKÜCHE      Team-Geld: ",
+"SECRET CANDY KITCHEN      Team money: "
+],
+"GEHEIME HÜTTE": [
+"GEHEIME NASCHKÜCHE",
+"SECRET CANDY KITCHEN"
+],
+"GLÜCKS-HALLE": [
+"SPIELE-HALLE",
+"GAME HALL"
+],
+"GLÜCKSRAD\n[E] drehen": [
+"TAGESRAD\n[E] drehen",
+"WHEEL OF THE DAY\n[E] spin"
+],
+"Gewinne:  ": [
+"Das gibt es:  ",
+"You can get:  "
+],
+"Gleichstand. Einsatz zurück.": [
+"Gleichstand.",
+"A tie."
+],
+"Glücks-Halle": [
+"Spiele-Halle",
+"Game Hall"
+],
+"Glücksrad": [
+"Tagesrad",
+"Wheel of the Day"
+],
+"Glücksrad (%s): %s": [
+"Tagesrad (%s): %s",
+"Wheel of the Day (%s): %s"
+],
+"Glücksrad: ab Zone 2": [
+"Tagesrad: ab Zone 2",
+"Wheel of the Day: from zone 2"
+],
+"Glücksspiel: Setz nur, was du übrig hast!": [
+"Hier spielt ihr nur zum Spaß.",
+"Here you play just for fun."
+],
+"Glücksspiel: im Schnitt gewinnt die Halle. Spiel nur mit Geld, das übrig ist!": [
+"Alles hier ist umsonst.",
+"Everything here is free."
+],
+"Gras": [
+"Zuckerbeere",
+"Sugar Berry"
+],
+"Gras-Knospen": [
+"Zuckerbeeren",
+"Sugar Berries"
+],
+"Gut gedreht = mehr Stück: 2 Sterne +1, 3 Sterne +2. Rauchen geht auch im Rucksack (Tab).": [
+"Gut geknetet = mehr Stück: 2 Sterne +1, 3 Sterne +2. Kauen geht auch im Rucksack (Tab).",
+"Kneaded well = more pieces: 2 stars +1, 3 stars +2. Chewing also works from the backpack (Tab)."
+],
+"Gut gedreht gibt mehr: 2 Sterne +1 Stück, 3 Sterne +2.": [
+"Gut geknetet gibt mehr: 2 Sterne +1 Stück, 3 Sterne +2.",
+"Kneaded well gives more: 2 stars +1 piece, 3 stars +2."
+],
+"HOLZ-BANDIT": [
+"KOKOS-KLOPFER",
+"COCONUT POUNDER"
+],
+"HOLZRAUSCH": [
+"HOLZFIEBER",
+"WOOD FEVER"
+],
+"Holz-Bandit": [
+"Kokos-Klopfer",
+"Coconut Pounder"
+],
+"Holz-Bandit  ·  Affen-Hütchen  ·  Hoch oder Tief": [
+"Kokos-Klopfer  ·  Affen-Nuss  ·  Papageien-Zahlen",
+"Coconut Pounder  ·  Monkey Nut  ·  Parrot Numbers"
+],
+"Im Glücksspiel bin ich unschlagbar. Uh uh!": [
+"Im Raten bin ich unschlagbar. Uh uh!",
+"I'm unbeatable at guessing. Ooh ooh!"
+],
+"In der Glücks-Halle soll einer den Jackpot geknackt haben!": [
+"In der Spiele-Halle soll einer die Glocke zum Läuten gebracht haben!",
+"Someone supposedly made the bell ring in the Game Hall!"
+],
+"Ist die nächste Karte höher oder tiefer?": [
+"Ist die nächste Zahl höher oder tiefer?",
+"Is the next number higher or lower?"
+],
+"Ist die nächste Karte höher oder tiefer? Jeder Treffer erhöht den Gewinn. Aufhören, bevor es schiefgeht!": [
+"Ist die nächste Zahl höher oder tiefer? Verlieren kannst du nichts.",
+"Is the next number higher or lower? You can't lose anything."
+],
+"JACKPOT": [
+"VOLLTREFFER",
+"BULLSEYE"
+],
+"JACKPOT\n%s + 100x Einsatz": [
+"KOKOS-KLOPFER\nMittlerer Preis: %s",
+"COCONUT POUNDER\nPrize: %s"
+],
+"JACKPOT\nx20": [
+"Schatz-\ntruhe",
+"Treasure\nchest"
+],
+"JACKPOT x20!!! +%s": [
+"SCHATZTRUHE!!! +%s",
+"TREASURE CHEST!!! +%s"
+],
+"JACKPOT!!!": [
+"VOLLTREFFER!!!",
+"BULLSEYE!!!"
+],
+"JACKPOT!!! %s knackt am Holz-Bandit %s!": [
+"DING! %s bringt die Glocke zum Läuten: %s!",
+"DING! %s makes the bell ring: %s!"
+],
+"JOINT BAUEN": [
+"KAUGUMMI KNETEN",
+"KNEAD GUM"
+],
+"Joint": [
+"Regenbogen-Kaugummi",
+"Rainbow Gum"
+],
+"Joint-Glück": [
+"Regenbogen-Glück",
+"Rainbow Luck"
+],
+"KARTE ZIEHEN (%s)": [
+"ZAHL AUFDECKEN (%s)",
+"REVEAL NUMBER (%s)"
+],
+"Karte ziehen": [
+"Zahl aufdecken",
+"Reveal a number"
+],
+"Karte: %s     Gewinn jetzt: %s (x%.2f)": [
+"Zahl: %s     Gewonnen: %s (x%.2f)",
+"Number: %s     Won: %s (x%.2f)"
+],
+"Kasse gemacht: +%s": [
+"Geschafft: +%s",
+"Done: +%s"
+],
+"Kasse machen": [
+"Aufhören",
+"Stop here"
+],
+"Klick 3x auf den Blätterstapel links.": [
+"Klick 3x auf die Schüssel.",
+"Click the bowl 3 times."
+],
+"Klick auf das Papes-Heftchen.": [
+"Klick auf das Papier.",
+"Click the wrapping paper."
+],
+"Krass... Bäume haben ja auch Gefühle": [
+"Hui... Bäume haben ja auch Gefühle",
+"Oh... trees have feelings too"
+],
+"Krumm, aber rauchbar": [
+"Krumm, aber lecker",
+"Crooked, but tasty"
+],
+"Maus gedrückt halten und gleichmäßig über das Paper streichen.": [
+"Maus gedrückt halten und den Teig glatt streichen.",
+"Hold the mouse and smooth the dough."
+],
+"Maus gedrückt halten und in der Drehschale im Kreis drehen.": [
+"Maus gedrückt halten und in der Schüssel im Kreis rühren.",
+"Hold the mouse and stir in a circle in the bowl."
+],
+"Maus gedrückt halten und um die Pappe kreisen, bis sie aufgerollt ist.": [
+"Maus gedrückt halten und im Kreis rühren, bis alles aufgerollt ist.",
+"Hold the mouse and stir in a circle until it's all wound up."
+],
+"Maus gedrückt halten und um die Zigarre kreisen.": [
+"Maus gedrückt halten und im Kreis einwickeln.",
+"Hold the mouse and wrap in a circle."
+],
+"Meistens gewinnt die Halle.": [
+"Beim Üben wird man immer besser.",
+"Practice makes you better."
+],
+"MÜNZE WERFEN (%s)": [
+"WÜNSCHEN (%s)",
+"MAKE A WISH (%s)"
+],
+"Münze werfen": [
+"Wünschen",
+"Make a wish"
+],
+"Neu auswürfeln: %d Splitter": [
+"Neu schmieden: %d Splitter",
+"Forge again: %d shards"
+],
+"Nicht genug Team-Geld für den Einsatz (%s).": [
+"Nicht genug Team-Geld (%s).",
+"Not enough team money (%s)."
+],
+"Nicht genug Team-Geld für diesen Einsatz.": [
+"Nicht genug Team-Geld.",
+"Not enough team money."
+],
+"Niete": [
+"Leer",
+"Empty"
+],
+"Niete beim Gratis-Dreh. Morgen gibt es den nächsten!": [
+"Diesmal war das Feld leer. Morgen darfst du wieder drehen!",
+"This time the field was empty. You can spin again tomorrow!"
+],
+"Niete!": [
+"Zu früh gehauen!",
+"Hit too early!"
+],
+"Niete! Das Rad hat %s gefressen.": [
+"Diesmal war das Feld leer (%s).",
+"This time the field was empty (%s)."
+],
+"PAPES": [
+"PAPIER",
+"PAPER"
+],
+"Papes": [
+"Papier",
+"Paper"
+],
+"Papes nehmen": [
+"Papier nehmen",
+"Take paper"
+],
+"Pflanzen wachsen auch, wenn keiner da ist. Ernte landet im Rucksack, dann am Drehtisch selbst drehen.": [
+"Pflanzen wachsen auch, wenn keiner da ist. Die Ernte landet im Rucksack, dann knetest du am Knet-Tisch Kaugummi.",
+"Plants grow even when nobody's there. The harvest lands in your backpack, then you make gum at the kneading table."
+],
+"Pssst. Pflanzen in Töpfe setzen, giessen, ernten. Dann am Drehtisch selbst drehen und rauchen für lange Boosts.": [
+"Pssst. Pflanzen in Töpfe setzen, gießen, ernten. Dann am Knet-Tisch Kaugummi kneten und kauen. Das wirkt lange!",
+"Psst. Put plants in pots, water them, harvest. Then make gum at the kneading table and chew it. It lasts a long time!"
+],
+"Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.": [
+"Psst... im Teak-Tal steht eine kleine Hütte mit warmem Licht. Es riecht nach Minze und Zucker.",
+"Psst... in Teak Valley stands a little hut with warm light. It smells of mint and sugar."
+],
+"Rauchen\n(%d da)": [
+"Kauen\n(%d da)",
+"Chew\n(%d here)"
+],
+"Rauchen  (%d)": [
+"Kauen  (%d)",
+"Chew  (%d)"
+],
+"Richtig mit Einsatz: 3 Früchte und %s. Ohne Einsatz: 1 Banane. Preise: noch %d heute.\nDeine Serie: %d   Beste Serie: %s": [
+"Richtig mit Frucht: 3 Früchte und %s. Nur geraten: 1 Banane. Preise: noch %d heute.\nDeine Serie: %d   Beste Serie: %s",
+"Right with a fruit: 3 fruits and %s. Just guessed: 1 banana. Prizes: %d left today.\nYour streak: %d   Best streak: %s"
+],
+"Riesige Schwachstellen + Fressflash (6 min)": [
+"Riesige Schwachstellen, Essen wirkt doppelt (6 min)",
+"Huge weak spots, food lasts twice as long (6 min)"
+],
+"Sauber gedreht!": [
+"Sauber geknetet!",
+"Neatly kneaded!"
+],
+"Schwachstellen riesig (viel mehr KRITISCH), Fressflash: Essen wirkt doppelt. 6 Minuten": [
+"Schwachstellen riesig (viel mehr KRITISCH), Essen wirkt doppelt. 6 Minuten",
+"Huge weak spots (way more CRITICAL), food lasts twice as long. 6 minutes"
+],
+"Tabak": [
+"Minze",
+"Mint"
+],
+"Tabakblätter": [
+"Minzblätter",
+"Mint Leaves"
+],
+"Team-Geld: %s     Jackpot: %s + 100x Einsatz": [
+"Team-Geld: %s     Bester Preis: %s",
+"Team money: %s     Best prize: %s"
+],
+"Tipp: Am Wunschbrunnen (ab Zone 8) ist der erste Wurf am Tag frei. Drei gleiche Walzen bringen einen kleinen Schatz.": [
+"Tipp: Am Wunschbrunnen (ab Zone 8) darfst du dir jeden Tag etwas wünschen. Der Eimer bringt dir einen kleinen Schatz.",
+"Tip: At the Wishing Well (from zone 8) you may make a wish every day. The bucket brings you a small treasure."
+],
+"Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.": [
+"Tipp: An der Wetter-Tafel (ab Zone 3) rätst du das Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
+"Tip: At the Weather Board (from zone 3) you guess tomorrow's weather. The barometer and the frog on the ladder give hints."
+],
+"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!": [
+"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je voller dein Rucksack, desto mehr bieten sie!",
+"Tip: At the wood auction the monkey, parrot, sloth and toucan bid. The fuller your backpack, the more they offer!"
+],
+"Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!": [
+"Tipp: Das Tagesrad dreht jeder Spieler einmal am Tag. Und in der Spiele-Halle würfelt Willi mit dir!",
+"Tip: Every player spins the Wheel of the Day once a day. And in the Game Hall Willi rolls dice with you!"
+],
+"WETTER-WETTE": [
+"WETTER-TIPP",
+"WEATHER GUESS"
+],
+"Wetter-Wette": [
+"Wetter-Tipp",
+"Weather Guess"
+],
+"Wetter-Wette: ": [
+"Wetter-Tipp: ",
+"Weather guess: "
+],
+"Wetter-Wette: Du hast %s getippt, es gibt %s. Platsch!": [
+"Wetter-Tipp: Du hast %s getippt, es gibt %s. Platsch!",
+"Weather guess: you guessed %s, it's %s. Splash!"
+],
+"Wetter-Wette: ab Zone %d": [
+"Wetter-Tipp: ab Zone %d",
+"Weather guess: from zone %d"
+],
+"Wirf eine Münze hinein und schau auf die drei Walzen im Brunnen.": [
+"Sag dem Brunnen deinen Wunsch und schau auf den Eimer.",
+"Tell the well your wish and watch the bucket."
+],
+"Wächst unter Lila-Licht...": [
+"Wächst im warmen Licht...",
+"Growing in the warm light..."
+],
+"ZIGARETTE DREHEN": [
+"MINZ-KAUGUMMI KNETEN",
+"KNEAD MINT GUM"
+],
+"ZIGARRE ROLLEN": [
+"RIESEN-KAUGUMMI KNETEN",
+"KNEAD GIANT GUM"
+],
+"Zerbröseln": [
+"Rühren",
+"Stir"
+],
+"Zigarette": [
+"Minz-Kaugummi",
+"Mint Gum"
+],
+"Zigaretten-Kraft": [
+"Minz-Kraft",
+"Mint Power"
+],
+"Zigarre": [
+"Riesen-Kaugummi",
+"Giant Gum"
+],
+"Zigarren-Boss": [
+"Blasen-Boss",
+"Bubble Boss"
+],
+"[E] Affen-Hütchenspiel": [
+"[E] Affen-Nuss",
+"[E] Monkey Nut"
+],
+"[E] Geheime Hütte: Pflanzen und Drehtisch": [
+"[E] Geheime Naschküche: Pflanzen und Knet-Tisch",
+"[E] Secret candy kitchen: plants and kneading table"
+],
+"[E] Glücksrad drehen (kostet %s)": [
+"[E] Tagesrad drehen (kostet %s)",
+"[E] Spin the Wheel of the Day (costs %s)"
+],
+"[E] Glücksrad drehen: heute GRATIS!": [
+"[E] Tagesrad drehen: heute einmal!",
+"[E] Spin the Wheel of the Day: once today!"
+],
+"[E] Holz-Bandit spielen": [
+"[E] Kokos-Klopfer spielen",
+"[E] Play Coconut Pounder"
+],
+"[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5)": [
+"[E] Holzfäller-Würfel gegen Willi (%s)",
+"[E] Lumberjack dice against Willi (%s)"
+],
+"[E] Holzfäller-Würfel gegen Willi: heute GRATIS!": [
+"[E] Holzfäller-Würfel gegen Willi",
+"[E] Lumberjack dice against Willi"
+],
+"[E] Rucksack-Holz versteigern (Glückssache: x0.3 bis x5)": [
+"[E] Rucksack-Holz versteigern",
+"[E] Auction backpack wood"
+],
+"[E] Wetter-Wette (dein Tipp: %s)": [
+"[E] Wetter-Tipp (du sagst: %s)",
+"[E] Weather guess (you say: %s)"
+],
+"[E] Wetter-Wette: wie wird es morgen?": [
+"[E] Wetter-Tipp: wie wird es morgen?",
+"[E] Weather guess: what will tomorrow be like?"
+],
+"[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt.": [
+"[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Knet-Tisch und Kessel nehmen von hier, was dir fehlt.",
+"[b]Material Shelf[/b] (belongs to the whole team)\nAnvil, Dwarf Smithy, kneading table and cauldron take what you're missing from here."
+],
+"[center]Der Affe mischt drei Schalen. Richtig geraten: [b]%s-mal[/b] dein Einsatz.[/center]": [
+"[center]Der Affe mischt drei Schalen (%s). Schau genau hin![/center]",
+"[center]The monkey shuffles three shells (%s). Watch closely![/center]"
+],
+"[center]Gewinn jetzt: [color=#2f7a1f][b]%s Geld[/b][/color][/center]": [
+"[center]Bis jetzt: [color=#2f7a1f][b]%s Geld[/b][/color][/center]",
+"[center]So far: [color=#2f7a1f][b]%s money[/b][/color][/center]"
+],
+"[center]Jeder Treffer macht den Gewinn größer. Falsch geraten: alles weg![/center]": [
+"[center]Jeder Treffer zählt. Verlieren kannst du nichts.[/center]",
+"[center]Every right guess counts. You can't lose anything.[/center]"
+],
+"Holz versteigern, mit Glück": [
+"Holz an die Tiere versteigern",
+"Auction wood to the animals"
+],
+"Tipp aufs Wetter von morgen": [
+"Das Wetter von morgen raten",
+"Guess tomorrow's weather"
+],
+"Automaten und Hüte": [
+"Kokos-Klopfer und Nüsse",
+"Coconut Pounder and nuts"
+],
+"Drehen und gewinnen": [
+"Jeden Tag einmal drehen",
+"One spin every day"
+],
+"Eine Münze, ein Wunsch": [
+"Jeden Tag ein Wunsch",
+"One wish every day"
+],
+"Nochmal klicken: ein Zug. Gedrückt halten: ein dicker Zug.": [
+"Nochmal klicken: eine Blase. Gedrückt halten: eine dicke Blase.",
+"Click again: one bubble. Hold it: a big bubble."
+],
+"*hust hust*": [
+"PLOPP! Mitten in den Bart.",
+"POP! Right in the beard."
+],
+"*hust* ... alles gut!": [
+"PLOPP! Alles gut.",
+"POP! All good."
+],
+"*hust* Mein Bart qualmt!": [
+"PLOPP! Mein Bart ist jetzt rosa.",
+"POP! My beard is pink now."
+],
+"Tipp: Zünd dir eine an und klick für jeden Zug. Gedrückt halten macht eine dicke Wolke, die Zigarre kann sogar Ringe!": [
+"Tipp: Steck dir einen Kaugummi in den Mund und klick für jede Blase. Gedrückt halten macht eine dicke Blase, der Riesen-Kaugummi macht die größten!",
+"Tip: Pop some gum into your mouth and click for every bubble. Holding makes a big bubble, and giant gum makes the biggest ones!"
+],
+"Rauchen": [
+"Kauen",
+"Chew"
+],
+"Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke.": [
+"Einen Kaugummi unten in der Leiste wählen. Der erste Klick steckt ihn in den Mund, jeder weitere macht eine Blase. Gedrückt halten macht eine dicke Blase.",
+"Pick some gum in the bar at the bottom. The first click puts it in your mouth, every further click blows a bubble. Holding makes a big bubble."
+],
+"Schau den Affen oder die Chips an": [
+"Schau den Affen an",
+"Look at the monkey"
+],
+"Schau die Karten oder die Chips an": [
+"Schau die Zahlen an",
+"Look at the numbers"
+],
+"Eingestellt: Einsatz klein: %s": [
+"Klein: %s",
+"Small: %s"
+],
+"Eingestellt: Einsatz mittel: %s": [
+"Mittel: %s",
+"Medium: %s"
+],
+"Eingestellt: Einsatz groß: %s": [
+"Groß: %s",
+"Big: %s"
+],
+"[E] Einsatz klein: %s": [
+"[E] Klein: %s",
+"[E] Small: %s"
+],
+"[E] Einsatz mittel: %s": [
+"[E] Mittel: %s",
+"[E] Medium: %s"
+],
+"[E] Einsatz groß: %s": [
+"[E] Groß: %s",
+"[E] Big: %s"
+],
+"Zu wenig Geld für den Einsatz: %s": [
+"Zu wenig Geld: %s",
+"Not enough money: %s"
+],
+"[E] Karte ziehen: %s": [
+"[E] Zahl aufdecken: %s",
+"[E] Reveal a number: %s"
+],
+"[E] Die nächste Karte ist höher": [
+"[E] Die nächste Zahl ist höher",
+"[E] The next number is higher"
+],
+"Höher als A geht nicht": [
+"Höher als 14 geht nicht",
+"Nothing is higher than 14"
+],
+"[E] Die nächste Karte ist tiefer": [
+"[E] Die nächste Zahl ist tiefer",
+"[E] The next number is lower"
+],
+"Einsatz  %s": [
+"Spiel  %s",
+"Game  %s"
+],
+"GEWINNE": [
+"PREISE",
+"PRIZES"
+],
+"Wo ist die Nuss?\nEinsatz  %s": [
+"Wo ist die Nuss?\n%s",
+"Where is the nut?\n%s"
+],
+"Höher oder tiefer?\nEinsatz  %s": [
+"Höher oder tiefer?\n%s",
+"Higher or lower?\n%s"
+],
+"Kasse gemacht!\n+%s": [
+"Geschafft!\n+%s",
+"Done!\n+%s"
+],
+"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.": [
+"Tipp: In der Spiele-Halle steht der Kokos-Klopfer. Wer genau oben zuschlägt, bringt die Glocke zum Läuten!",
+"Tip: The Coconut Pounder is in the Game Hall. Strike right at the top and the bell rings!"
+],
+"Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E].": [
+"Schau den Kokos-Klopfer an und hau mit [E] zu, wenn die Nuss ganz oben ist.",
+"Look at the Coconut Pounder and strike with [E] when the nut is at the very top."
+],
+"JACKPOT!!!\n+%s": [
+"VOLLTREFFER!!!\n+%s",
+"BULLSEYE!!!\n+%s"
+],
+"Geheime Hütte": [
+"Geheime Naschküche",
+"Secret candy kitchen"
+],
+"Schnapszahl": [
+"Lauter Gleiche",
+"All the same"
+],
+"Bitte nicht rauchen": [
+"Bitte nicht schütteln",
+"Please do not shake"
+],
+"Braust du im Hexenkessel der geheimen Hütte.": [
+"Braust du im Hexenkessel der geheimen Naschküche.",
+"You brew it in the cauldron of the secret candy kitchen."
+],
+"Wächst im Garten der geheimen Hütte.": [
+"Wächst im Garten der geheimen Naschküche.",
+"Grows in the garden of the secret candy kitchen."
+],
+"Drehst du in der geheimen Hütte.": [
+"Knetest du in der geheimen Naschküche.",
+"You knead it in the secret candy kitchen."
+],
+"%s ist gestern %d Meter gelaufen. Die Stiefel qualmen.": [
+"%s ist gestern %d Meter gelaufen. Die Stiefel glühen.",
+"%s walked %d meters yesterday. The boots are glowing."
+],
+"Bierkrug mit Schaum": [
+"Krug mit Schaum",
+"Mug with foam"
+],
+"Pfeife ziehen": [
+"Pusten",
+"Blowing"
+],
+"Husten": [
+"Räuspern",
+"Clearing the throat"
+],
+"[E] Einsatz": [
+"[E] Stufe",
+"[E] Level"
+],
+"Eingestellt: Einsatz": [
+"Eingestellt: Stufe",
+"Set: level"
+],
+"%s tippt %s.": [
+"%s tippt %s.",
+"%s guesses %s."
+],
+"Zigaretten": [
+"Minz-Kaugummis",
+"Mint Gums"
+],
+"Joints": [
+"Regenbogen-Kaugummis",
+"Rainbow Gums"
+],
+"Zigarren": [
+"Riesen-Kaugummis",
+"Giant Gums"
+],
+"Tabakblatt": [
+"Minzblatt",
+"Mint Leaf"
+],
+"Gras-Knospe": [
+"Zuckerbeere",
+"Sugar Berry"
+],
+"Ich wette, ihr schafft keine %d dicken Bäume.": [
+"Ihr schafft bestimmt keine %d dicken Bäume.",
+"You surely cannot manage %d thick trees."
+],
+"Ahoi! Das hält bestimmt auch bei Sturm. %s auf die Hand!": [
+"Ahoi! Das hält bestimmt auch bei Sturm. %s auf die Hand!",
+"Ahoy! That will even hold in a storm. %s, cash in hand!"
+],
+"Meinst du, die Leute mögen eine Flöte? Fritz lacht mich bestimmt aus.": [
+"Meinst du, die Leute mögen eine Flöte? Fritz lacht mich bestimmt aus.",
+"Do you think people like a flute? Fritz will surely laugh at me."
+],
+"Ich habe auf euch gewettet. Psst.": [
+"Ich habe auf euch getippt. Psst.",
+"I am rooting for you. Shh."
+],
+"Am Schreibtisch kann man bestimmt prima schlafen.": [
+"Am Schreibtisch kann man bestimmt prima schlafen.",
+"You can surely sleep really well at that desk."
+],
+"Der Affe hat heute nichts mehr zu verschenken. Deinen Einsatz bekommst du zurück.": [
+"Der Affe hat heute nichts mehr zu verschenken.",
+"The monkey has nothing left to give away today."
+],
+"Danke für die Münze! Nach der Nacht im Camp wieder.": [
+"Danke für den Wunsch! Nach der Nacht im Camp wieder.",
+"Thanks for the wish! Again after the night in camp."
+],
+"Niete beim Gratis-Dreh. Um Mitternacht (echte Uhr) gibt es den nächsten!": [
+"Diesmal war das Feld leer. Um Mitternacht (echte Uhr) darfst du wieder drehen!",
+"This time the field was empty. You can spin again at midnight (real clock)!"
+],
+"[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)": [
+"[E] Holzfäller-Würfel gegen Willi: %s",
+"[E] Lumberjack dice against Willi: %s"
+],
+"Rauchen: In der geheimen Hütte kann man Zigaretten, Zigarren und einen Joint drehen und rauchen.": [
+"Kaugummi: In der geheimen Naschküche kann man Kaugummi kneten, kauen und große Blasen machen.",
+"Gum: in the secret candy kitchen you can knead gum, chew it and blow big bubbles."
+],
+"Glücksspiel mit Spielgeld: In der Glücks-Halle stehen Automaten. Echtes Geld kann man nicht einsetzen und nicht gewinnen.": [
+"Spiele zum Spaß: In der Spiele-Halle ist alles umsonst. Geld kann man dort nicht einsetzen und nicht verlieren.",
+"Games for fun: everything in the Game Hall is free. You cannot spend or lose any money there."
+],
+"[E] Auf diese Schnecke tippen": [
+"[E] Auf diese Schnecke tippen",
+"[E] Cheer for this snail"
+],
+"Hoch oder Tief": [
+"Papageien-Zahlen",
+"Parrot Numbers"
+],
+"Es dreht sich ...": [
+"Es blubbert ...",
+"It bubbles ..."
+],
+"Nach der Nacht im Camp darfst du wieder werfen.": [
+"Nach der Nacht im Camp darfst du dir wieder etwas wünschen.",
+"You may make another wish after the night in camp."
+],
+"Noch %d Würfe heute.": [
+"Wünsche heute: noch %d.",
+"Wishes left today: %d."
+],
+"Hebel": [
+"Hammer",
+"Hammer"
+],
+"Geld nehmen": [
+"Aufhören",
+"Stop"
+],
+"  PASCH!": [
+"  DREI GLEICHE!",
+"  THREE ALIKE!"
+],
+"*hust*": [
+"*räusper*",
+"*ahem*"
+],
+"Gratis-Runde gewonnen: %s!": [
+"Gegen Willi gewonnen: %s!",
+"Won against Willi: %s!"
+],
+"Gratis-Runde: Willi gewinnt. Zum Trost eine Banane.": [
+"Willi gewinnt. Zum Trost eine Banane.",
+"Willi wins. Here is a banana as a consolation."
+],
+"Kratzt ein bisschen.": [
+"PLOPP! Klebt.",
+"POP! Sticky."
+],
+"*paff*": [
+"*schmatz*",
+"*smack*"
+],
+"*pfff*": [
+"*blubb*",
+"*blub*"
+],
+"Ein Holzbaron gönnt sich.": [
+"Ein Holzbaron gönnt sich Kaugummi.",
+"A wood baron treats himself to gum."
+],
+"Wunder-Kiste: Überraschung!": [
+"Markt-Kiste",
+"Market crate"
+],
+"Wunder-Kisten": [
+"Markt-Kisten",
+"Market Crates"
+],
+"Wunder-Kiste: %s Geld!": [
+"Markt-Kiste: %s Geld!",
+"Market crate: %s money!"
+],
+"Wunder-Kiste: 1 x %s!": [
+"Markt-Kiste: 1 x %s!",
+"Market crate: 1 x %s!"
+],
+"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten.": [
+"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Markt-Kisten.",
+"Psst... every second night is the lantern night market at the fairground. Ronny's cousins sell tea, stardust and market crates."
+],
+"Was wenn die Affen uns beobachten?": [
+"Ob die Affen auch Kaugummi mögen?",
+"Do monkeys like gum too?"
+],
+"Dreimal das gleiche Bild": [
+"Ein ganz voller Eimer",
+"A bucket full to the brim"
+],
+"Zwei gleiche Bilder: 1 Stück davon. Kein gleiches: der Frosch lacht.": [
+"Manchmal ist nur der Frosch im Eimer.",
+"Sometimes only the frog is in the bucket."
+],
+"Der erste Wurf ist frei!": [
+"Heute hast du noch einen Wunsch!",
+"You still have a wish today!"
+],
+": heute ein Wurf frei!": [
+": heute ein Wunsch frei!",
+": one wish left today!"
+]
+}
