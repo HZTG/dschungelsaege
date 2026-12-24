@@ -609,7 +609,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 		g.absatz(v, "Findest du sie noch einmal, wird sie besser.")
 	var up := umschmieden_preis(a)
 	if not a.has("e") and int(a.m) < OPA_M:
-		g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
+		g.knopf(v, ("Neu schmieden: %d Splitter" if main.PLATTFORM.harmlos() else "Neu auswürfeln: %d Splitter") % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
 	if int(a.m) < OPA_M:
 		g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
 	for b in v.get_children():

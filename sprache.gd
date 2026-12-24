@@ -6,6 +6,8 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
+const HARMLOS := "res://uebersetzung/harmlos.json"   # nur Steam: {deutscher Text aus dem Code: [neues Deutsch, neues Englisch]}
+const PLATTFORM := preload("res://plattform.gd")
 const TRENNER := ["[E] ", " – ", "▼ ", "▲ ", "★ ", "✓ ", "○ ", "• ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
@@ -14,6 +16,7 @@ static var finger := false   # Handy: "[E]" und "Linksklick" heißen wie die Kn�
 static var nur_finger := false
 static var offen_zeigen := "--englisch" in OS.get_cmdline_user_args()  # Kontrolle: was noch fehlt
 
+var deutsch := false # dieses Wörterbuch bleibt deutsch (Handy, umbelegte Tasten, Austausch für Steam)
 var voll := {}      # ganzer Text -> Englisch
 var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegEx, englische Teile, längstes festes Stück]]
 var merken := {}
@@ -33,7 +36,7 @@ static func setzen(i: int) -> void:
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
 	englisch_an = i == 1
-	if i == 1 or finger or streamer or not tasten.is_empty():
+	if i == 1 or finger or streamer or not tasten.is_empty() or PLATTFORM.harmlos():
 		nur_finger = i != 1
 		TranslationServer.set_locale("en" if nur_finger else "de")
 		an = new()
@@ -190,6 +193,9 @@ const KNOPF := [
 	["Linksklick(?=: Lied aussuchen)", "[Benutzen]", "then left[- ]click: pick a song|(?i)left[- ]click (?:picks|to pick) a song", "then [Use]: pick a song"],
 	["(Dm, Em\\.) Linksklick hört auf", "$1 [Benutzen] hört auf", "(Dm, Em\\.) Left[- ]click stops", "$1 [Use] stops"],
 	["Der erste Klick zündet an, jeder weitere ist ein Zug", "[Benutzen] zündet an, jedes weitere Mal ist ein Zug", "The first click lights it, every further click is a puff", "[Use] lights it, every further press is a puff"],
+	["Der erste Klick steckt ihn in den Mund, jeder weitere macht eine Blase", "[Benutzen] steckt ihn in den Mund, jedes weitere Mal macht eine Blase", "The first click puts it in your mouth, every further click blows a bubble", "[Use] puts it in your mouth, every further press blows a bubble"],
+	["Nochmal klicken: eine Blase", "Noch mal [Benutzen]: eine Blase", "Click again: one bubble", "[Use] again: one bubble"],
+	["klick für jede Blase", "drück für jede Blase [Benutzen]", "click for every bubble", "press [Use] for every bubble"],
 	["Nochmal klicken: ein Zug", "Noch mal [Benutzen]: ein Zug", "Click again: one puff", "[Use] again: one puff"],
 	["klick für jeden Zug", "drück für jeden Zug [Benutzen]", "click for every puff", "press [Use] for every puff"],
 	["\\[P\\] nimmt die Kamera hoch\\.\\n\\[1\\] wechselt", "[Mehr > Kamera] nimmt die Kamera hoch.\n[Modus] wechselt", "\\[P\\] raises the camera\\.\\n\\[1\\] switches", "[More > Camera] raises the camera.\n[Mode] switches"],
@@ -324,10 +330,13 @@ static func fuer_finger(s: String, englisch: bool) -> String:
 
 
 func _init() -> void:
-	if nur_finger:
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
-	if d is Dictionary:
+	deutsch = nur_finger
+	var d: Dictionary = {} if deutsch else JSON.parse_string(FileAccess.get_file_as_string(DATEI))
+	if PLATTFORM.harmlos():
+		var h: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HARMLOS))
+		for k in h:
+			d[k] = h[k][0 if deutsch else 1]
+	if not d.is_empty():
 		lernen(d)
 
 
@@ -405,9 +414,9 @@ static func _fest(s: String) -> String:
 
 func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	var roh := String(src)
-	var s := roh if nur_finger else englisch(roh)
+	var s := roh if deutsch and voll.is_empty() else englisch(roh)
 	if finger:
-		s = fuer_finger(s, not nur_finger)
+		s = fuer_finger(s, not deutsch)
 	elif not tasten.is_empty():
 		s = tasten_text(s)
 	s = verdecken(s)
@@ -464,10 +473,10 @@ func _suchen(s: String, tiefe: int) -> String:
 				var aus: String = m[1][0]
 				for i in range(1, m[1].size()):
 					var w := t.get_string(i)
-					if w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
+					if not deutsch and w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
-				return _einzahl(aus)
+				return aus if deutsch else _einzahl(aus)
 	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
 		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:
@@ -497,7 +506,7 @@ func _suchen(s: String, tiefe: int) -> String:
 		if voll.has(s.left(i)):
 			return voll[s.left(i)] + " " + englisch(s.substr(i + 1), tiefe + 1)
 		i = s.rfind(" ", i - 1)
-	if offen_zeigen:
+	if offen_zeigen and not deutsch:
 		print("OFFEN ", s.c_escape())
 	return s
 

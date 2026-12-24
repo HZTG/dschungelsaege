@@ -158,6 +158,14 @@ func _lumi_kurz() -> void:
 			return
 
 
+## Trennt sofort, auch wenn die andere Seite nicht mehr antwortet. Nie peer_disconnect_now(): Godot 4.4 löscht so einen Peer im nächsten
+## poll() mitten im Durchgehen seiner Liste, und im fertigen Spiel (Release) stürzt der Gastgeber dabei ab. Im Editor merkt man nichts.
+static func leitung_kappen(netz: ENetMultiplayerPeer, id: int) -> void:
+	netz.get_peer(id).set_timeout(0, 1000, 2000)   # keine Antwort: nach 2 s ist auch der Platz frei
+	netz.disconnect_peer(id, true)
+	netz.peer_disconnected.emit(id)   # mit Gewalt meldet Godot das nicht selbst
+
+
 ## multiplayer.server_disconnected
 func getrennt() -> void:
 	if tschuess_von != "" or Engine.has_meta("netz_version"):
@@ -308,7 +316,8 @@ func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	wieder = {}
 	var wer := name if name != "" else "Dein Freund"
 	if (v < main.VERSION and probe) or (v > main.VERSION and main.probe.hier):  # Update 167: die Probe lädt keine Updates
-		_stand(("Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es." % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
+		_stand((("Du spielst die Probe mit Version %d. %s hat schon Version %d. Beende das Spiel, dann lädt Steam die neue Probe." if main.PLATTFORM.steam()
+				else "Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es.") % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
 		return
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
@@ -385,7 +394,7 @@ func gast_da(id: int, name: String) -> void:
 				if multiplayer.multiplayer_peer and alt in multiplayer.get_peers():
 					# sofort, ohne auf Antwort zu warten: bis eine tote Leitung abläuft, meldete Godot sonst bei jedem Senden einen Fehler.
 					# Nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
-					multiplayer.multiplayer_peer.get_peer(alt).peer_disconnect_now())
+					leitung_kappen(multiplayer.multiplayer_peer, alt))
 	var w: Dictionary = weg.get(l.wer + name, {})
 	if not w.is_empty():
 		weg.erase(l.wer + name)
@@ -895,10 +904,21 @@ func selbsttest() -> Array:
 				dort.poll()
 				OS.delay_msec(5)
 		if ab[0] != 0:
-			hier.get_peer(ab[0]).peer_disconnect_now()
+			leitung_kappen(hier, ab[0])
 			hier.poll()
 			if ab[1] != ab[0]:
 				f.append("Netzwelt: tote Leitung bleibt")
+			var alt_id: int = ab[0]   # dort antwortet nicht mehr, der Nächste kommt trotzdem herein
+			var neu := ENetMultiplayerPeer.new()
+			neu.create_client("127.0.0.1", main.PORT + 900)
+			for i in 200:
+				if ab[0] == alt_id:
+					hier.poll()
+					neu.poll()
+					OS.delay_msec(5)
+			if ab[0] == alt_id:
+				f.append("Netzwelt: nach einer toten Leitung kommt niemand mehr herein")
+			neu.close()
 	hier.close()
 	dort.close()
 	# Holz im Rucksack und in der Karre übersteht Beenden und Laden, genau einmal

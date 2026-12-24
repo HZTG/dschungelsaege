@@ -4,6 +4,8 @@ extends Node
 ## und eine Online-Bibliothek (lieder/index.json im GitHub-Repo), die mit 1 Klick geladen wird.
 
 const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
+const LIB_STEAM := "res://lieder/"   # auf Steam liegt die Bibliothek im Paket (addons/steam_paket), dort wird nichts aus dem Netz geholt
+const PLATTFORM := preload("res://plattform.gd")
 const DIR := "user://lieder/"
 const RATE := 32000
 const SATZ := preload("res://bandsatz.gd")
@@ -539,6 +541,12 @@ signal lib_changed
 func fetch_library() -> void:
 	if lib_state == "laedt":
 		return
+	if PLATTFORM.steam():
+		var da = JSON.parse_string(FileAccess.get_file_as_string(LIB_STEAM + "index.json"))
+		lib = da if da is Array else []
+		lib_state = "ok" if da is Array else "fehler"
+		lib_changed.emit.call_deferred()
+		return
 	lib_state = "laedt"
 	var h := HTTPRequest.new()
 	add_child(h)
@@ -564,6 +572,13 @@ func has_file(f: String) -> bool:
 func download(entry: Dictionary) -> void:
 	var f: String = str(entry.get("f", "")).get_file()
 	if f == "" or not (f.ends_with(".mid")):
+		return
+	if PLATTFORM.steam():
+		var ziel := FileAccess.open(DIR + f, FileAccess.WRITE)
+		if ziel:
+			ziel.store_buffer(FileAccess.get_file_as_bytes(LIB_STEAM + f))
+			ziel.close()
+		lib_changed.emit.call_deferred()
 		return
 	var h := HTTPRequest.new()
 	add_child(h)

@@ -24,6 +24,8 @@ def fertig(objs, name, dirs=None):
 
 # ================================================================ Taverne "Zum Dicken Stamm": krummes Fachwerkhaus mit Riesen-Bierkrug als Eckturm
 BIER = mat("BierLicht", (1.0, 0.62, 0.08), emit=(0.45, 0.2, 0.0)); BIERH = mat("BierLichtHell", (1.0, 0.76, 0.22), emit=(0.5, 0.28, 0.02)); SCHAUM = mat("PutzSchaum", (1.0, 0.98, 0.92)); KRUG = mat("PutzKrug", (1.0, 0.86, 0.5))
+HARMLOS = bool(os.environ.get("HARMLOS"))  # HARMLOS=1 ICONS=1 python art/spassviertel.py: nur das Taverne-Bild für Steam mit Himbeer-Limo (im Spiel färbt plattform.stoff())
+if HARMLOS: BIER = mat("LimoLicht", (0.95, 0.16, 0.3), emit=(0.3, 0.04, 0.08)); BIERH = mat("LimoLichtHell", (1.0, 0.36, 0.46), emit=(0.3, 0.08, 0.12)); SCHAUM = mat("PutzLimo", (1.0, 0.5, 0.58))
 MOOSD = mat("RoofMoos", (0.4, 0.72, 0.3)); MOOSH = mat("RoofMoosHell", (0.62, 0.86, 0.36))
 t = [kasten([(0, 0), (0, 0.3), (0.1, 0.42)], 7.7, 5.9, STEIND, n=20, eck=12), kasten([(0, 0.4), (0.12, 2.85)], 7.0, 5.0, STEIN, n=20, eck=14)]
 import random
@@ -351,11 +353,12 @@ for x, z in ((-2.5, 4.35), (1.9, 4.45)):  # Noten
     t += [ico(0.17, (x, 0, z), TUERK, 1, (1.2, 0.6, 0.9)), rohr([(x + 0.16, 0, z), (x + 0.16, 0, z + 0.7), (x + 0.42, 0, z + 0.5)], 0.045, TUERK, 5)]
 fertig(t, "BandBogen")
 
-export(os.path.join(D, "..", "models", "spassviertel.glb"), teile)
+if not HARMLOS: export(os.path.join(D, "..", "models", "spassviertel.glb"), teile)
 print("Summe", sum(dreiecke(o) for o in teile))
 if os.environ.get("ICONS"):  # Karten-Bilder der Gebäude
     n = {o.name: o for o in teile}; I = os.path.join(D, "..", "icons")
     for o in teile: o.hide_render = False
     n["Taverne"].location = (0, -4, 0); n["TavRiesenkrug"].location = (3.0, 1.05, 0)
-    render_icon(os.path.join(I, "pc_taverne.png"), [n["Taverne"], n["TavRiesenkrug"]], 128, cam_dir=(0.8, 1.7, 0.5))
+    render_icon(os.path.join(I, "harmlos" if HARMLOS else "", "pc_taverne.png"), [n["Taverne"], n["TavRiesenkrug"]], 128, cam_dir=(0.8, 1.7, 0.5))
+    if HARMLOS: sys.exit()
     render_icon(os.path.join(I, "st_trophaeen.png"), [n["Trophaeen"]], 128, cam_dir=(0.6, 1.7, 0.5))
