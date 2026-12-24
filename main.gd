@@ -786,6 +786,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_OUT] and not mobile:
+		hintergrund = what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		AudioServer.set_bus_mute(0, float(cfg.vol) <= 0.1 or hintergrund and bool(cfg.stumm_hg))
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
 		if startmenu and startmenu.seite != "":
 			startmenu.zeig("")
@@ -9645,7 +9648,8 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -9726,7 +9730,7 @@ func _save_settings() -> void:
 
 func _apply_settings() -> void:
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
-	AudioServer.set_bus_mute(0, v <= 0.001)
+	AudioServer.set_bus_mute(0, v <= 0.001 or hintergrund and bool(cfg.stumm_hg))
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
 	var mu: float = clampf(float(cfg.musik), 0.0, 100.0) / 100.0  # eigener Regler: alles, was spielt und singt, läuft über diese zwei Busse
 	const JUKE := preload("res://jukebox.gd")
@@ -10116,6 +10120,8 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
 			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
+			if not mobile:
+				_settings_check(g, "Stumm, wenn ein anderes Fenster vorne ist", "stumm_hg")
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
