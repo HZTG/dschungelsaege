@@ -316,7 +316,8 @@ func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	wieder = {}
 	var wer := name if name != "" else "Dein Freund"
 	if (v < main.VERSION and probe) or (v > main.VERSION and main.probe.hier):  # Update 167: die Probe lädt keine Updates
-		_stand(("Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es." % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
+		_stand((("Du spielst die Probe mit Version %d. %s hat schon Version %d. Beende das Spiel, dann lädt Steam die neue Probe." if main.PLATTFORM.steam()
+				else "Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es.") % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
 		return
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
