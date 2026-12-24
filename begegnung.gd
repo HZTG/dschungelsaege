@@ -48,25 +48,25 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Wer ist in der Naehe?
 
-func _candidates(pp: Vector3) -> Array:
+func _candidates(pp: Vector3, weit := RANGE) -> Array:
 	var out := []
 	var hw: Array = main.prog.get("hw", [])
 	for i in main.worker_vis.size():
 		var w: Dictionary = main.worker_vis[i]
-		if is_instance_valid(w.node) and w.node.global_position.distance_to(pp) < RANGE:
+		if is_instance_valid(w.node) and w.node.global_position.distance_to(pp) < weit:
 			var n: String = String(hw[i].n) if i < hw.size() and hw[i] is Dictionary and hw[i].has("n") else main.helfer_name(i * 5 + int(w.kind))
 			out.append({"node": w.node, "kind": "helfer", "name": n, "h": 3.2})
 	for m in main.monkeys:
-		if is_instance_valid(m.node) and m.node.visible and m.node.global_position.distance_to(pp) < RANGE and not bool(m.get("hold", false)) and not main.schleichen.griffe.has(m.node.get_meta("monkey_index")):
+		if is_instance_valid(m.node) and m.node.visible and m.node.global_position.distance_to(pp) < weit and not bool(m.get("hold", false)) and not main.schleichen.griffe.has(m.node.get_meta("monkey_index")):
 			out.append({"node": m.node, "kind": "affe", "name": "Affe", "h": 2.4})
-	if main.sloth and is_instance_valid(main.sloth) and main.sloth.global_position.distance_to(pp) < RANGE:
+	if main.sloth and is_instance_valid(main.sloth) and main.sloth.global_position.distance_to(pp) < weit:
 		out.append({"node": main.sloth, "kind": "fritz", "name": "Fritz", "h": 3.0})
 	for bm in [["tukan", "Tiki", 2.7], ["frosch", "Quaki", 2.7], ["rosi", "Rosi", 3.3]]:  # die Band am Lagerfeuer
 		var bn = main.band.get(bm[0])
-		if bn is Node3D and is_instance_valid(bn) and bn.global_position.distance_to(pp) < RANGE:
+		if bn is Node3D and is_instance_valid(bn) and bn.global_position.distance_to(pp) < weit:
 			out.append({"node": bn, "kind": "band", "name": bm[1], "h": bm[2]})
 	for c in main.cats:
-		if is_instance_valid(c.node) and c.node.global_position.distance_to(pp) < RANGE:
+		if is_instance_valid(c.node) and c.node.global_position.distance_to(pp) < weit:
 			out.append({"node": c.node, "kind": "katze", "name": String(c.name), "h": 1.4})
 	return out
 
@@ -225,6 +225,8 @@ func req_begegnung(typ: String, npc: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_wo(s, func(p: Vector3) -> bool: return not _candidates(p, RANGE + main.netzwelt.SPIEL).is_empty()):
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(cd.get(s, -999.0)) < HOST_CD or main._player(s) == null:
 		return
