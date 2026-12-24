@@ -387,6 +387,10 @@ func selbsttest() -> Array:
 			f.append("megawelt Sätze %d" % k)
 	if herzen() != range(5):
 		f.append("megawelt Herzen %s" % [herzen()])
+	for st in [0.0, 2.5, 5.0]:  # ab AB genau so groß wie der echte Baum, sonst steckt beim Übergang ein kleinerer im Stamm
+		for ab in [115.0, 140.0, 165.0, 299.9, 300.1]:
+			if absf(d.wald.ferne.hoehe(ab, st) * ab / d.wald.ferne.H - 1.0) > 0.01:
+				f.append("megawelt Übergang %s m: %.2f" % [ab, d.wald.ferne.hoehe(ab, st) * ab / d.wald.ferne.H])
 	neue_runde()
 	if not herzen().is_empty() or not daten().a.is_empty() or int(daten().r) != 0 or blatt_liste() != [0]:
 		f.append("megawelt neue Runde %s" % daten())

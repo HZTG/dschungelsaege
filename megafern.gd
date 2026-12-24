@@ -28,9 +28,11 @@ var schwarm: MultiMeshInstance3D
 
 ## So hoch steht er im Bild (Höhe durch Abstand). Ab AB stimmt es genau mit dem echten überein
 func hoehe(ab: float, st := -1.0) -> float:
+	if ab < AB:
+		return H / ab  # hier steht er in echter Größe auf dem echten
 	if st < 0.0:
 		st = maxf(stufe, 0.0)
-	return H / AB * pow(AB / maxf(ab, AB), lerpf(0.2, 0.02, clampf(st / 5.0, 0.0, 1.0)))
+	return H / AB * pow(AB / ab, lerpf(0.2, 0.02, clampf(st / 5.0, 0.0, 1.0)))
 
 
 ## Netz mit dem Fern-Stoff, auch für Opas Film, damit überall derselbe Baum steht
