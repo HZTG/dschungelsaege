@@ -25,6 +25,7 @@ const EGO_MUND := Vector3(0.0, -0.15, -0.25)
 const EGO_RUHE := Vector3(0.24, -0.25, -0.52)
 
 var main: Node
+var gum: RefCounted         # kaugummi.gd: auf Steam (plattform.harmlos) zeigt das hier Kaugummi, alles andere bleibt gleich
 var headless := DisplayServer.get_name() == "headless"
 var srv := {}               # Host: peer -> {k, n, an: Zug seit (s, -1 = keiner), los, frei, ende}
 var bilder := {}            # peer -> Zustand und Knoten, siehe _neu()
@@ -37,6 +38,12 @@ var ego: Dictionary = {}
 var halt_t := -1.0          # nur Kontrollbilder: Zeit im Ablauf festhalten
 
 
+func _ready() -> void:
+	if main.PLATTFORM.harmlos():
+		gum = preload("res://kaugummi.gd").new()
+		gum.setup(main)
+
+
 # ---------------------------------------------------------------- Eigener Spieler
 
 ## Welche Sorte bei jemandem brennt ("" = keine)
@@ -46,7 +53,7 @@ func brennt(peer: int) -> String:
 
 ## Zeichnet dieses Modul das Ding in der Hand? (sonst hotbar.gd)
 func zeigt(peer: int, k: String) -> bool:
-	return SORTE.has(k) and brennt(peer) in ["", k]
+	return gum == null and SORTE.has(k) and brennt(peer) in ["", k]
 
 
 ## Wie viel noch übrig ist, 0..1
@@ -200,6 +207,9 @@ func _bild(peer: int) -> Dictionary:
 	bilder[peer] = d
 	if headless:
 		return d
+	if gum:
+		d.gum = gum.bauen(p)
+		return d
 	d.fig = _stange(p.model)
 	d.feuer = _feuerzeug(p.model)
 	var halter := Node3D.new()  # alles, was in der Welt bleibt, wenn die Figur weitergeht
@@ -304,7 +314,7 @@ func _flackern(fl: Node3D, t: float) -> void:
 
 func _sorte(d: Dictionary, k: String) -> void:
 	d.k = k
-	if headless:
+	if headless or gum:
 		return
 	for e in d.wolken:
 		e.color = SORTE[k].farbe
@@ -411,6 +421,9 @@ func _tick(d: Dictionary, gewaehlt: String, delta: float) -> void:
 		d.hust_t -= delta
 	if headless:
 		return
+	if gum:
+		gum.tick(d, delta)
+		return
 	var sichtbar: bool = d.an or in_hand
 	_figur(d, w, heiss, in_hand, sichtbar)
 	var in_ego: bool = main.haende._ego() != null and p == main.local_player and in_hand and main.haende.foto_hoch <= 0.0 and main.overlay_kind == "" and not main.build_mode and not main.schleichen.haelt(d.peer)
@@ -430,7 +443,7 @@ func _puste(d: Dictionary, t: float) -> void:
 		_wolke(d, 0.35 + 0.65 * d.kraft)
 	if t >= 0.62 and d.schon == 1:
 		d.schon = 2
-		if d.asche > 0.55 and not headless:  # Asche abschnippen
+		if d.asche > 0.55 and not headless and gum == null:  # Asche abschnippen
 			d.asche = 0.0
 			d.krumen.global_position = d.spitze
 			d.krumen.restart()
@@ -449,6 +462,9 @@ func _husten(d: Dictionary) -> void:
 	d.hust_t = 0.75
 	if headless:
 		return
+	if gum:
+		gum.im_bart(d)
+		return
 	_ton(d.p, "husten", 0.0, randf_range(0.85, 1.1))
 	_wolke(d, 0.3)
 	main.float_text(d.p.global_position + Vector3(0, 2.6, 0), ["*hust hust*", "*hust* ... alles gut!", "Kratzt ein bisschen.", "*hust* Mein Bart qualmt!"].pick_random(), Color(0.92, 0.92, 0.92), 56)
@@ -457,6 +473,10 @@ func _husten(d: Dictionary) -> void:
 
 
 func _ton(p: Node3D, name: String, laut: float, hoehe: float) -> void:
+	if gum:
+		name = gum.ton(name)
+		if name == "":
+			return
 	main.play_sfx(name, null if p == main.local_player else p.global_position + Vector3(0, 1.5, 0), laut, hoehe)
 
 
@@ -471,6 +491,9 @@ func _weg(d: Dictionary) -> void:
 ## Ausatmen: je Sorte anders, menge 0..1
 func _wolke(d: Dictionary, menge: float) -> void:
 	if headless:
+		return
+	if gum:
+		gum.los(d)
 		return
 	var c: Dictionary = SORTE[d.k]
 	var e: CPUParticles3D = d.wolken[d.wolke_i]
@@ -514,7 +537,7 @@ func _ringe(d: Dictionary, delta: float) -> void:
 
 ## Der Rest fliegt im Bogen weg
 func _stummel(d: Dictionary) -> void:
-	if headless:
+	if headless or gum:
 		return
 	_stange_setzen(d.stummel, d.k, _laenge(d.k, SORTE[d.k].n), 0.7, 0.2)
 	d.stummel.n.position = d.spitze

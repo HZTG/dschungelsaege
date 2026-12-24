@@ -53,6 +53,7 @@ var gitarre: Node           # Update 149: eigene Gitarre der Spieler
 var campmusik: Node         # Update 159: Instrumente, eigene Lieder, Tänzer, Frosch-Chor
 var campfest: Node          # Update 159: Feste nach großen Schritten
 var campleute: Node         # Update 159: Opas Abend, Gast am Feuer, feiner Herr, Klatsch-Brett, Briefe
+var sprechblasen: Node      # was Figuren sagen (sprechblasen.gd)
 var camptiere: Node         # Update 159: Wach-Gans, Tapir, Schildkröte
 var campjahr: Node          # Update 159: Jahreszeiten, Opas Garten, Lieblings-Stuhl
 var affendorf: Node         # Update 163: Affen-Dorf, Theater, Affen im Wald, Waschbär, Tierbuch
@@ -162,6 +163,9 @@ func _ready() -> void:
 		add_child(n)
 		set(d[0], n)
 		module.append(n)
+	sprechblasen = SPRECHBLASEN.new()
+	sprechblasen.main = main
+	add_child(sprechblasen)
 
 
 func bauen() -> void:
@@ -470,26 +474,13 @@ func schild(parent: Node3D, text: String, pos: Vector3, size: int, col: Color, r
 	return l
 
 
+const SPRECHBLASEN := preload("res://sprechblasen.gd")
 const SPRECH_EBENE := 19  # eigene Bild-Ebene: beim Mitspielen in der Band blendet die Kamera alle Sprechblasen aus (bandheld.gd)
 
 
-## Sprechblase (nur kurz sichtbar, wenn jemand etwas sagt)
+## Sprechblase (nur kurz sichtbar, wenn jemand etwas sagt). Gezeichnet wird sie in sprechblasen.gd, das Label hält nur Text und Ort
 func blase(parent: Node3D, h: float) -> Label3D:
-	var b := Label3D.new()
-	b.font = main.font_bold
-	b.font_size = 28
-	b.pixel_size = 0.006
-	b.outline_size = 16
-	b.modulate = Color(0.25, 0.14, 0.05)
-	b.outline_modulate = Color(1, 0.97, 0.88)
-	b.layers = 1 << (SPRECH_EBENE - 1)
-	b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	b.width = 480
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.position = Vector3(0, h, 0)
-	b.visible = false
-	parent.add_child(b)
-	return b
+	return SPRECHBLASEN.neu(parent, h)
 
 
 ## Schaut der eigene Spieler auf diesen Weltpunkt (nah genug, Blick drauf)?
@@ -797,6 +788,7 @@ func selbsttest() -> Array:
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
+	f.append_array(sprechblasen.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
 		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):

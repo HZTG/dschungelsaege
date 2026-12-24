@@ -15,6 +15,31 @@ static func steam() -> bool:
 	return OS.has_feature("steam") or "--steam" in OS.get_cmdline_user_args()
 
 
+## DIE EINE Stelle, die entscheidet, was dieser Spieler sieht (Adrian, 24.12.2026: "Nur für Steam austauschen"):
+## auf Steam Kaugummi statt Rauchzeug und Geschicklichkeit statt Automaten. Die Fassung der Freunde bleibt, wie sie ist.
+## Texte tauscht sprache.gd (uebersetzung/harmlos.json), Modelle main.glb_mesh, Bilder main.icon_tex. Ob es Einsätze gibt: halle.gratis().
+static var harmlos_an := steam()
+
+static func harmlos() -> bool:
+	return harmlos_an
+
+
+## Ersatz-Modelle (art/harmlos.py): gleicher Name, gleiche Größe, andere Datei
+const ERSATZ := {
+	"res://models/geheim.glb": ["Huette", "Tabak1", "Tabak2", "Tabak3", "Gras1", "Gras2", "Gras3"],
+	"res://models/halle.glb": ["Halle", "Spieltisch", "Spielkarte", "KartenStapel", "GewinnTafel"],
+	"res://models/items.glb": ["tabak", "gras", "zigarette", "joint", "zigarre", "tabakpflanze", "graspflanze"],
+}
+
+static func modell(pfad: String, name: String) -> String:
+	return "res://models/harmlos_" + pfad.get_file() if harmlos_an and name in ERSATZ.get(pfad, []) else pfad
+
+
+static func bild(name: String) -> String:
+	var neu := "res://icons/harmlos/%s.png" % name
+	return neu if harmlos_an and ResourceLoader.exists(neu) else "res://icons/%s.png" % name
+
+
 ## baum100 -> ERF_BAUM100
 static func api_name(id: String) -> String:
 	return "ERF_" + id.to_upper()
