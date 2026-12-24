@@ -22,7 +22,7 @@ const FUND_AB := 0.35            # Tageszeit, zu der Gerda losfliegt
 const FUND_FLUG := 11.0          # Sekunden hin, genauso lang zurück
 const FUND_STEHT := 9.0          # so lange steht sie vor der Hütte
 const FUND_ALLE := 2             # alle so viele Tage
-const FUND_POS := Vector3(-2.9, 0, -3.4)  # auf dem Weg zur Haustür
+const FUND_POS := Vector3(-2.9, 0, -2.8)  # auf dem Weg zur Haustür
 ## Item: [Modell-Datei, Modell, Größe]
 const FUNDE := {"stiefel": ["kunden", "M_boot", 0.35], "messer": ["holz2", "Messer", 1.4], "kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "samen": ["berufe", "Setzling", 0.5]}
 
@@ -678,7 +678,7 @@ func posen() -> void:
 		ma._pose(gans_p + tor[2] * 3.0 + tor[1] * 1.2, gans_p + Vector3(0, 0.7, 0), -0.18)
 		honk(MELDUNG[0])
 		await get_tree().create_timer(0.3).timeout])
-	for sek in [FUND_FLUG * 0.72, FUND_FLUG + 2.0]:
+	for sek in [FUND_FLUG * 0.86, FUND_FLUG + 2.0]:
 		ma.shot_posen.append(["t_gansfund%d" % int(sek), func():
 			var ich: String = ma._pname(ma._my_id())
 			ma.prog["gansfund"] = {"tag": fk.campleute.tag(), "nm": ich, "was": "stiefel", "da": true}
@@ -688,7 +688,7 @@ func posen() -> void:
 				return
 			var zu: Vector3 = (ma.haus._welt(ma.haus.index_von(ich), Vector3(FUND_POS.x, 0, 0)) - o).normalized()
 			ma.day_time = FUND_AB + sek / TAG_S
-			ma._pose(o - zu * 3.4 + zu.cross(Vector3.UP) * 1.6, o + Vector3(0, 0.5, 0), -0.15)
+			ma._pose(o + zu * 1.6 + zu.cross(Vector3.UP) * 2.2, o - zu * 0.6 + Vector3(0, 0.5 if sek > FUND_FLUG else 2.5, 0), -0.2 if sek > FUND_FLUG else 0.25)
 			await get_tree().create_timer(0.6).timeout
 			ma.day_time = FUND_AB + sek / TAG_S
 			await get_tree().create_timer(0.3).timeout])

@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 183  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 184  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -9,10 +9,22 @@ func _ready() -> void:
 	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
 	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.
 	var probe := OS.has_feature("probe") or OS.get_cmdline_user_args().has("--probe")
+	probe = probe or OS.has_feature("steam") or OS.get_cmdline_user_args().has("--steam")  # Steam lädt Updates selbst (wie plattform.steam)
 	if not probe:
 		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
+	# Zweimal hintereinander kam das Spiel mit diesem Update nicht bis ins Menü (main._ready löscht den Zähler):
+	# dann ohne. Das Menü holt sich danach das nächste, sonst ginge das Spiel nie wieder auf.
+	var zaehler := "user://update_start.txt"
+	var mal := int(FileAccess.get_file_as_string(zaehler)) if FileAccess.file_exists(zaehler) else 0
+	if not probe and mal >= 2 and FileAccess.file_exists(pck):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zaehler))
 	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
+		var f := FileAccess.open(zaehler, FileAccess.WRITE)
+		if f:
+			f.store_string(str(mal + 1))
+			f.close()
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
 	await _vollbild()

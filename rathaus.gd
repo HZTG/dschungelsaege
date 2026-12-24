@@ -253,7 +253,7 @@ func _takt(_delta: float) -> void:
 			figuren_[a].n.visible = an
 			if figuren_[a].has("podest"):
 				figuren_[a].podest.visible = an
-		name_l.text = tr("Bürgermeister: %s") % kname(bm) if bm != "" else tr("RATHAUS")
+		name_l.text = tr("Bürgermeister: %s") % main.SPRACHE.verdecken(kname(bm)) if bm != "" else tr("RATHAUS")
 	geschenk.visible = bm != "" and fk.heute_frei(main._my_id(), "rathaus", 1)
 
 

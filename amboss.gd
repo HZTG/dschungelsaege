@@ -720,7 +720,7 @@ func fx(von: int, was: String) -> void:
 ## Host: bezahlen und eine Stufe höher (über main.req_buy, damit alle Regeln gleich bleiben), Takt gibt Geld zurück
 @rpc("any_peer", "call_local", "reliable")
 func req_fertig(k: String, w: float) -> void:
-	if not multiplayer.is_server() or (k != "tool" and k != "weapon"):
+	if not multiplayer.is_server() or not is_finite(w) or (k != "tool" and k != "weapon"):
 		return
 	var sender: int = main._sender()
 	var p = main._player(sender)
