@@ -14,6 +14,7 @@ const LUFT := Vector2(14, 8)  # Rand ums Geschriebene
 const ZIPFEL := 16.0
 const FERN := 11.0            # ab hier kleinere Schrift
 const TAKT := 0.1
+const HART := INF
 
 var main: Node
 var flaeche: Control
@@ -140,7 +141,7 @@ func _meter(cam: Camera3D, p: Vector3) -> float:
 	return flaeche.size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5) * maxf(0.3, -(cam.global_transform.affine_inverse() * p).z))
 
 
-## [Kasten, wie schlimm es ist, ihn zu verdecken]
+## [Kasten, wie schlimm es ist, ihn zu verdecken]. HART = nie: unter der Anzeige läse man die Blase nicht
 func _verboten(cam: Camera3D) -> Array:
 	var aus := []
 	for l in schilder:
@@ -151,17 +152,17 @@ func _verboten(cam: Camera3D) -> Array:
 		if quer < 0.25:
 			continue
 		var gr: Vector3 = l.get_aabb().size * l.global_basis.get_scale() * _meter(cam, l.global_position)
-		aus.append([Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0), 12.0])
+		aus.append([Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0), 40.0])
 	if main.ui_root.visible:
-		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel]
+		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar]
 		if main.hud2:
-			teile.append_array([main.hud2.pill, main.hud2.quests])
+			teile.append_array([main.hud2.pill, main.hud2.quests.kasten])
 		for t in teile:
 			if t and t.is_visible_in_tree():
-				aus.append([t.get_global_rect().grow(6.0), 40.0])
+				aus.append([t.get_global_rect().grow(6.0), HART])
 		if main.mobile:
 			for k in main.touch.knoepfe:
-				aus.append([Rect2(k.p - Vector2.ONE * (k.r + 8.0), Vector2.ONE * (k.r + 8.0) * 2.0), 20.0])
+				aus.append([Rect2(main.touch.position + k.p - Vector2.ONE * (k.r + 8.0), Vector2.ONE * (k.r + 8.0) * 2.0), HART])
 	return aus
 
 
@@ -191,7 +192,7 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			continue
 		e.s = e.s.clamp(bild.position, bild.end)
 		var m := _meter(cam, b.global_position)
-		verboten.append([Rect2(e.s + Vector2(-0.28, 0.05) * m, Vector2(0.56, 0.6) * m), 8.0])  # das Gesicht
+		verboten.append([Rect2(e.s + Vector2(-0.28, 0.05) * m, Vector2(0.56, 0.6) * m), 16.0])  # das Gesicht
 		liste.append(e)
 	legen(liste, verboten, bild)
 	for e in liste:
@@ -212,14 +213,15 @@ static func legen(liste: Array, verboten: Array, bild: Rect2) -> void:
 		var kasten := Rect2()
 		var platz: int = e.i
 		var orte := [Vector2(-g.x * 0.5, -hoch), Vector2(-g.x * 0.15, -hoch), Vector2(-g.x * 0.85, -hoch), Vector2(36, -g.y * 0.6), Vector2(-g.x - 36, -g.y * 0.6),
-			Vector2(-g.x * 0.5, -hoch - g.y), Vector2(20, -hoch - g.y), Vector2(-g.x - 20, -hoch - g.y), Vector2(-g.x * 0.5, -hoch - g.y * 2.2), Vector2(70, g.y * 0.6), Vector2(-g.x - 70, g.y * 0.6)]
+			Vector2(-g.x * 0.5, -hoch - g.y), Vector2(20, -hoch - g.y), Vector2(-g.x - 20, -hoch - g.y), Vector2(-g.x * 0.5, -hoch - g.y * 2.2), Vector2(70, g.y * 0.6), Vector2(-g.x - 70, g.y * 0.6),
+			Vector2(110, -g.y * 0.6), Vector2(-g.x - 110, -g.y * 0.6), Vector2(90, -hoch), Vector2(-g.x - 90, -hoch), Vector2(-g.x * 0.5, g.y * 1.2)]
 		for i in orte.size():
 			var r := Rect2((e.s + orte[i]).clamp(bild.position, (bild.end - g).max(bild.position)), g)
-			if fest.any(func(f): return f.intersects(r.grow(5.0))):
+			if fest.any(func(f): return f.intersects(r.grow(5.0))) or verboten.any(func(v): return v[1] == HART and v[0].intersects(r)):
 				continue
 			var p: float = i * 0.5 - (1.2 if i == e.i else 0.0) + r.position.distance_to(e.s + orte[i]) * 0.01
 			for v in verboten:
-				p += v[1] * minf(1.0, 0.15 + 2.0 * r.intersection(v[0]).get_area() / maxf(1.0, minf(v[0].get_area(), r.get_area()))) if r.intersects(v[0]) else 0.0
+				p += v[1] * minf(1.0, 0.15 + 2.0 * r.intersection(v[0]).get_area() / maxf(1.0, minf(v[0].get_area(), r.get_area()))) if v[1] != HART and r.intersects(v[0]) else 0.0
 			if p < best:
 				best = p
 				kasten = r
@@ -314,6 +316,9 @@ func selbsttest() -> Array:
 	legen(eine, [[schild, 12.0]], bild)
 	if eine[0].r.intersects(schild):
 		f.append("sprechblase vor dem Schild %s" % eine[0].r)
+	legen(eine, [[bild, HART]], bild)
+	if eine[0].r.has_area():
+		f.append("sprechblase unter der Anzeige")
 	return f
 
 
@@ -354,7 +359,7 @@ func _bild(p: Array) -> void:
 		var f: Dictionary = preload("res://figuren.gd").bauen(main, main, "affe" if i % 2 else "holz", wo, atan2(vorn.x, vorn.z), i)
 		f.n.add_to_group("blasenprobe")
 		var l := neu(f.n, 2.75 if i % 2 == 0 else 2.0)
-		l.text = PROBE[i]
+		l.text = PROBE[i] if p[0] != "nah" else "Kennst du noch %s? Letzte Runde %d Bäume! Die Bäume kennen %s auch noch." % [main._pname(1), 402, main._pname(1)]
 		l.visible = true
 	await get_tree().create_timer(1.5).timeout
 	if p[0] == "voll":
