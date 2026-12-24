@@ -397,6 +397,11 @@ func tafel_rufe(b: Node) -> void:
 	b.add_child(z)
 	for was in RUFE:
 		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 23)
+	if main.mobile:  # fingergroß passen nicht alle nebeneinander
+		z = HBoxContainer.new()
+		z.add_theme_constant_override("separation", 6)
+		z.alignment = BoxContainer.ALIGNMENT_CENTER
+		b.add_child(z)
 	var n := ruf_zahl(fk.ich())
 	for d in [["−", -1], ["%d" % n, 0], ["+", 1]]:
 		if d[1] == 0:

@@ -20,7 +20,7 @@ const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner."
 const FIETE_LINES := ["Moin! Das Meer gibt, das Meer nimmt. Meistens gibt es.", "Fisch vom Teich? Gib her, ich zahl doppelt!",
 	"Ich hab mal einen Goldfisch so groß wie ein Floß gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
 const BRUNI_WANT := ["kupfer", "eisen", "gluterz", "kristall"]
-const FIETE_WANT := ["fisch", "kugelfisch", "fisch", "goldfisch"]
+const FIETE_WANT := ["fisch", "goldfisch"]
 
 var lore_k := 0
 var lore_gems: Array = []  # je Etage: Array von MeshInstance3D
@@ -500,11 +500,11 @@ func _wunsch(npc: String) -> Array:
 	var d := _day()
 	if npc == "bruni":
 		return [BRUNI_WANT[d % BRUNI_WANT.size()], 6]
-	return [FIETE_WANT[d % FIETE_WANT.size()], 3 if FIETE_WANT[d % FIETE_WANT.size()] == "fisch" else 1]
+	return [FIETE_WANT[d % FIETE_WANT.size()], 3]
 
 
 func _tausch_items(npc: String) -> Array:
-	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "kugelfisch", "goldfisch"]
+	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "goldfisch"]
 
 
 func preis(item: String, npc: String) -> float:
@@ -526,7 +526,7 @@ func fill(npc: String) -> void:
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
 	g.leiste(body, "Wunsch des Tages")
-	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.sache(str(w[0]), int(w[1]))], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
 		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 

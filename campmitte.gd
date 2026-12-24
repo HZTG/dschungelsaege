@@ -41,10 +41,17 @@ const BILD := {
 	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
 	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
 	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "RiesenElefant": "wd_elefant",
+	"BilderWand": "helfer0", "ZettelBrett": "f_brief", "TeamBrett": "ht_tafel", "Kreidetafel": "u_zeit", "Aufgaben": "auftrag", "TippsPult": "f_buch", "Kartentisch": "ht_karte", "RitzTafel": "f_schnitzen", "VorherHeute": "ht_foto",
+	"Schaukasten": "fund_laterne", "Lesepult": "item_seite", "Erinnerungstruhe": "ein_truhe", "Post": "f_brief", "SuchPfahl": "fund_kompass", "Farbtoepfe": "f_wappen", "Radio": "radio", "Ente": "item_ente", "RundenChor": "mu_floete",
+	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum",
 }
-const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
+const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
+const WOZU := {"BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
+	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
+	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummi-Enten habt ihr?",
+	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum",
+	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
 	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
@@ -54,6 +61,7 @@ var baum_mi: MeshInstance3D
 var baum_cs: CollisionShape3D
 var baum_schild: Label3D
 var baum_stand := ""
+var gruppen := {}           # Modell -> Knoten: Namensschild und Wimpel einer Tafel-Gruppe
 var orte := {}              # Name im Plan -> Knoten (Such-Pfahl, Farbtöpfe, Vorher und heute)
 var fenster_art := ""
 var viertel := 0
@@ -95,6 +103,22 @@ func bauen() -> void:
 	fk.schild(v, "VORHER", Vector3(0.57, 1.9, -0.07), 26, Color(0.25, 0.14, 0.05))
 	fk.schild(v, "HEUTE", Vector3(-0.57, 1.9, -0.07), 26, Color(0.25, 0.14, 0.05))
 	fk.kollision(v, [[Vector3(2.4, 2.0, 0.4), Vector3(0, 1.0, 0)]])
+	for k in LP.GRUPPEN:
+		var e: Array = LP.GRUPPEN[k]
+		var g := Node3D.new()
+		g.name = k
+		main.add_child(g)
+		g.position = LP.MITTE
+		var gm: Node = fk.teil(g, "tafeln", k, Vector3.ZERO)
+		if gm:
+			gm.set_meta("darf_rein", true)  # campcheck.gd nimmt die Gruppe als ein Stück, die Pfosten prüft der Selbsttest
+		fk.kollision(g, LP.gruppen_pfosten(k).map(func(p): return [Vector3(0.24, 3.0, 0.24), p - LP.MITTE + Vector3(0, 1.5, 0)]))
+		var s := Node3D.new()  # vorn am Schild, mit Blick zum Feuer
+		s.position = Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(e[1])) * float(e[3]) + Vector3(0, e[2], 0)
+		s.rotation.y = deg_to_rad(90.0 - float(e[1]))
+		g.add_child(s)
+		fk.schild(s, str(e[0]).to_upper(), Vector3(0, 0, -0.215), 58, Color(0.25, 0.14, 0.05))
+		gruppen[k] = g
 	if not headless:
 		_kamera_bauen()
 		_bild(v, load(VORHER) if ResourceLoader.exists(VORHER) else null, 0.57)
@@ -231,6 +255,8 @@ func liste(v: String) -> Array:
 		var e: Array = LP.PLAN[k]
 		if e[6] != v or main.baustellen.zu(k) or fk.noch_zu(k) > 0 or not main.has_node(NodePath(k)) and not _station(k):
 			continue
+		if v == "mitte" and not main.get_node(NodePath(k)).visible:
+			continue
 		var wozu: String = HALLEN.BUCHT[k][1] if HALLEN.BUCHT.has(k) else str(WOZU.get(k, ""))
 		if wozu == "" and main.baustellen.name_zu.has(k):
 			wozu = BAUSTELLEN.BAU[main.baustellen.name_zu[k]][4]
@@ -345,6 +371,10 @@ func _streichen() -> void:
 # ---------------------------------------------------------------- Takt
 
 func _sichtbar() -> void:
+	for k in gruppen:  # das Schild kommt, sobald etwas aus der Gruppe dasteht, das nicht von Anfang an da war
+		gruppen[k].visible = k == "TafelAufgaben" or (not main.baustellen.zu("TeamBrett") if k != "TafelPost" else main.baustellen.alle or main.unlocked_zone >= int(AB.SuchPfahl))
+		for cs in gruppen[k].find_children("*", "CollisionShape3D", true, false):
+			cs.disabled = not gruppen[k].visible
 	for k in orte:
 		var an: bool = main.baustellen.alle or main.unlocked_zone >= int(AB[k])
 		var n: Node3D = orte[k]
@@ -440,7 +470,7 @@ func _fenster_suchen() -> void:
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "WO IST WAS?"
 	g.hinweis(body, "Such dir einen Ort aus. Gelbe Pfeile am Boden zeigen dir den Weg.")
-	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer"}.get(v, str(v).capitalize())), viertel, func(i: int):
+	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer", "mitte": "Lagerfeuer"}.get(v, str(v).capitalize())), viertel, func(i: int):
 		viertel = i
 		main._fill_overlay())
 	var ra: GridContainer = g.raster(body)
@@ -548,8 +578,31 @@ func selbsttest() -> Array:
 				if absf(d.x) < float(e[3]) * 0.5 + 0.21 and absf(d.y) < float(e[4]) * 0.5 + 0.21:
 					f.append("torpfosten %s steckt in %s" % [v[0], k])
 	for k in LP.PLAN:
-		if str(LP.PLAN[k][6]) != "mitte" and not ResourceLoader.exists(main.PLATTFORM.bild(str(BILD.get(k.rstrip("0123"), "")))):
+		if not ResourceLoader.exists(main.PLATTFORM.bild(str(BILD.get(k.rstrip("0123"), "")))):
 			f.append("suche: kein Bild fuer %s" % k)
+		if str(LP.PLAN[k][6]) == "mitte" and not BILD.has(k):
+			f.append("suche: %s fehlt in BILD" % k)
+	var tafeln := []
+	for g in LP.GRUPPEN.values():
+		tafeln += g[4]
+		if g[4].any(func(k): return str(LP.PLAN[k][6]) != "mitte" or LP.gruppe(k) != g[0]):
+			f.append("tafel-gruppe %s" % g[0])
+	for p in LP.gruppen_pfosten():
+		for k in LP.PLAN:
+			if LP._drin(LP.PLAN[k], p, 0.05):
+				f.append("tafel-pfosten steckt in %s" % k)
+	if main.campschmuck.stellen.filter(func(s): return s[0] == "Mast").size() < 6:
+		f.append("fahnen: eine Fahne findet keinen Platz")
+	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(60, 0, 240), Vector3(-60, 0, 240)]:  # Kunden laufen durch keine Tafel
+		var weg: Array = LP.strassenweg(w)
+		for i in weg.size() - 1:
+			for t in 21:
+				var p: Vector3 = weg[i].lerp(weg[i + 1], t / 20.0)
+				for k in tafeln + ["Radio", "Ente", "Ableger", "Klausi"]:
+					if LP._drin(LP.PLAN[k], p, 0.1):
+						f.append("kundenweg durch %s bei %s" % [k, p])
+	if liste("mitte").size() < 6 or liste("mitte").any(func(o): return o[2] == ""):
+		f.append("suche lagerfeuer %s" % str(liste("mitte")))
 	if liste("handwerk").size() < 8:
 		f.append("suche handwerk %d" % liste("handwerk").size())
 	return f

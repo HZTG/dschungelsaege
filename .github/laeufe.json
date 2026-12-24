@@ -1,1 +1,1 @@
-[{"name": "w", "bild": true, "minuten": 20, "args": "--host --shot --lowq --mobile --fensterbild=welt_,inventar0,look0,schnitzen --formen --formfoto"}, {"name": "pc", "bild": false, "minuten": 20, "args": "--host --shot --lowq --fensterbild=welt_ --formen"}, {"name": "selfa", "bild": false, "minuten": 12, "args": "--host --port=7000 --selftest --mobile"}]
+[{"name":"w","bild":true,"minuten":20,"args":"--host --shot --lowq --mobile --fensterbild=tafel_ --formen=16zu9,loch --formfoto"}]

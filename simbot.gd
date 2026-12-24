@@ -26,6 +26,7 @@ var ziel := -1
 var ziel_pos := Vector3.ZERO
 var schlaege := 0
 var schlaege_liste: Array = []
+var hackzeit := 0.0       # Sekunden am Baum in dieser Stunde
 var listen := {}      # Zone -> Array der Baum-Indizes, nah an der Mitte zuerst
 var zeiger := {}
 var lager_noetig := 0
@@ -70,6 +71,8 @@ func _ready() -> void:
 			runden = int(a.substr(12))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
+		elif a.begins_with("--domino="):
+			main.opa_domino = float(a.substr(9))
 
 
 func _process(delta: float) -> void:
@@ -133,14 +136,15 @@ func _process(delta: float) -> void:
 				_waechter()
 
 
-## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Brett im Wald bezahlt man, sobald es geht, der Weg zählt mit 30 s.
+## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Holzbrett bezahlt man, sobald es geht, der Weg zählt mit 30 s.
 func _brett_kauf() -> void:
 	if zustand == "waechter":  # der Kampf zählt nicht als Warten
 		nichts_t = uhr
+		spar_t = minf(uhr, spar_t + 60.0)
 		return
 	var w: Node = main.funktionen.wuensche
 	for id in w.offen():
-		if w.im_wald(id) and main.money >= w.preis(id):
+		if main.money >= w.preis(id):
 			w.kaufen(id, "Bot")
 			neu("Wunsch %s %d" % [id, w.teile(id)])
 			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
@@ -192,6 +196,8 @@ func _neue_runde() -> void:
 	neu_t = uhr
 	neu_was = "Runde %d" % main.season
 	leer = {}
+	spar_leer = {}
+	nichts = {}
 	zonen_t = {}
 	zone_alt = main.unlocked_zone
 	listen = {}
@@ -212,6 +218,8 @@ func _stand() -> void:
 
 ## Eine Zeile je Zone und was in dieser Runde da war
 func _bilanz() -> void:
+	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: ", spar_leer)
+	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
 	for z in leer:
 		print("SIMBOT LEER Zone %d: %.0f min zwischen %s und %s" % [z, leer[z][0], leer[z][1], leer[z][2]])
 	print("SIMBOT RUNDE %d WEG %s Mega-Baum %s nach %.1f Std" % [main.season, ", ".join(zonen_t.keys().map(func(z): return "z%d %.1f" % [z, zonen_t[z] - ab / 3600.0])), "gefallen" if main.won else "steht", (uhr - ab) / 3600.0])
@@ -303,8 +311,6 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
-	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit: ", spar_leer)
-	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
 	for z in kauf_leer:
 		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
 	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
@@ -415,6 +421,7 @@ func _hacken() -> void:
 		zustand = "sammeln"
 		return
 	warte += main.tool_cd()
+	hackzeit += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop(ziel, randf() < (1.0 if main.funktionen.opaaxt.spuert(main._pname(1)) else KRIT))  # Update 163: Opas Herz-Axt trifft immer weich
 	schlaege += 1
@@ -641,6 +648,8 @@ func _bericht() -> void:
 	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
+	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	hackzeit = 0.0
 	schlaege_liste.clear()
 	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])
 	mess = [0.0, 0.0, 0.0, 0.0, 0.0]

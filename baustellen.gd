@@ -60,10 +60,10 @@ const BAU := {
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
-	"wippe": ["Kapi-Wippe", 7, 4.0, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
-	"karussell": ["Tier-Karussell", 8, 4.0, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
-	"klausi": ["Klausi", 9, 3.0, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
-	"elefant": ["Riesen-Elefant", 10, 2.6, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
+	"wippe": ["Kapi-Wippe", 7, 2.5, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
+	"karussell": ["Tier-Karussell", 8, 2.2, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
+	"klausi": ["Klausi", 9, 1.8, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
+	"elefant": ["Riesen-Elefant", 10, 1.4, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
 	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 }

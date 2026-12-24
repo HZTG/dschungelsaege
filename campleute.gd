@@ -4,7 +4,7 @@ extends Node
 ## - Jeden Abend sitzt ein anderer Gast auf dem Stamm am Feuer. [E] plaudern, einmal am Abend hat er eine Kleinigkeit dabei.
 ## - Jeden dritten Tag spaziert der feine Herr von Zapfenstein aus der Stadt ins Camp und stolpert über alles. [E] hilft ihm hoch.
 ##   Sein Weg hängt nur an der Tageszeit, darum sehen ihn alle Rechner an derselben Stelle.
-## - Klatsch-Brett am Platz: was ihr gestern getrieben habt. Der Host schreibt es am Morgen.
+## - Zettel-Brett am Platz, das einzige Brett im Camp (Update 194): oben eure Zettel (team.gd), unten der Klatsch von gestern. Den schreibt der Host am Morgen.
 ## - Post: Leute, denen ihr geholfen habt, schreiben Briefe (dorf.req_brief fragt brief()).
 ## - Habt ihr mit der Band ein ganzes Lied gut gespielt, summen die Leute im Camp es am nächsten Tag vor sich hin.
 ## Daten: main.prog.summen {Tag als Text: Titel} (gespielt an dem Tag), main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
@@ -38,7 +38,7 @@ const SUMM_WEIT := 16.0
 
 var main: Node
 var fk: Node
-var node: Node3D = null      # Klatsch-Brett
+var node: Node3D = null      # Zettel-Brett
 var headless := DisplayServer.get_name() == "headless"
 var zettel: Array = []
 var zettel_key := ""
@@ -82,10 +82,12 @@ func abend() -> bool:
 
 func bauen() -> void:
 	node = Node3D.new()
-	node.name = "KlatschBrett"
+	node.name = "ZettelBrett"
 	main.add_child(node)
 	main.lager_platz(node, PLATZ)
 	fk.teil(node, GLB, "KlatschBrett", Vector3.ZERO)
+	fk.teil(node, "tafeln", "BrettTitel", Vector3(0, 2.17, -0.13))
+	fk.schild(node, "ZETTEL-BRETT", Vector3(0, 2.17, -0.175), 30, Color(0.25, 0.14, 0.05))
 	fk.kollision(node, [[Vector3(2.2, 2.3, 0.25), Vector3(0, 1.15, 0)]])
 	for i in 6:
 		var x: float = [-0.62, 0.0, 0.62][i % 3]
@@ -385,7 +387,7 @@ func herr_helfen(s: int) -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- Klatsch-Brett
+# ---------------------------------------------------------------- Klatsch
 
 ## Morgens schreibt der Host auf, was gestern los war
 func _host_tag() -> void:
@@ -409,7 +411,7 @@ func _host_tag() -> void:
 
 # ---------------------------------------------------------------- Ohrwurm: das Lied der Band vom Tag davor
 
-## Host: dieses Lied wurde heute ganz und gut gespielt. prog wird gleich danach von bandheld.gd verschickt oder am Morgen mit dem Klatsch-Brett
+## Host: dieses Lied wurde heute ganz und gut gespielt. prog wird gleich danach von bandheld.gd verschickt oder am Morgen mit dem Klatsch
 func ohrwurm_neu(titel: String) -> void:
 	var d := {str(tag()): titel}
 	if ohrwurm() != "":
@@ -555,7 +557,14 @@ func zeilen() -> Array:
 
 
 func _zettel() -> void:
-	var z := zeilen()
+	var z := []  # oben drei Zettel (offene zuerst), unten drei Zeilen Klatsch
+	var l: Array = fk.team.zettel()
+	for t in (l.filter(func(q): return not q.da) + l.filter(func(q): return q.da)).slice(0, 3):
+		z.append(("✓ " if t.da else "") + fk.team.zettel_text(t) + ("" if str(t.key) == "" else "\n%d / %d" % [fk.team.stand_von(t), int(t.soll)]))
+	if z.is_empty():
+		z = ["", "Noch kein Zettel. Häng einen auf!"]
+	z.resize(3)
+	z = z.map(func(t): return t if t else "") + zeilen().slice(0, 3)
 	var key := str(z)
 	if key == zettel_key:
 		return
@@ -634,7 +643,7 @@ func prompt(t: Array) -> String:
 			return "[E] Dem feinen Herrn aufhelfen" if t[1] else "[E] Guten Tag sagen"
 		"gast":
 			return "[E] Mit %s plaudern" % GAESTE[gast.i][1] if not gast.is_empty() else ""
-	return "[E] Klatsch von gestern lesen"
+	return "[E] Zettel-Brett: Zettel und Klatsch"
 
 
 func use(t: Array) -> void:
@@ -655,8 +664,7 @@ func use(t: Array) -> void:
 			main.play_sfx("pop", gast_n.global_position, -8.0, 0.8)
 			req_gast.rpc_id(1)
 		_:
-			fenster = "brett"
-			fk.oeffnen(self, node.global_position)
+			fk.team.zeig("zettel", node.global_position)
 
 
 func fill() -> void:
@@ -673,7 +681,7 @@ func fill() -> void:
 			for b in alt:
 				g.kachel(body, "f_brief", g.GOLD, str(b[0]), g.roh(str(b[1])), [], "card_off", -1, true)
 		return
-	main.overlay_title.text = "KLATSCH-BRETT"
+	main.overlay_title.text = "ZETTEL-BRETT"
 	fk.team.brett_reiter(1)
 	g.hinweis(body, "Das erzählt man sich im Camp über gestern.")
 	var ra: GridContainer = g.raster(body)
