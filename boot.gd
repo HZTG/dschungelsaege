@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 182  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 183  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -9,6 +9,7 @@ func _ready() -> void:
 	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
 	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.
 	var probe := OS.has_feature("probe") or OS.get_cmdline_user_args().has("--probe")
+	probe = probe or OS.has_feature("steam") or OS.get_cmdline_user_args().has("--steam")  # Steam lädt Updates selbst (wie plattform.steam)
 	if not probe:
 		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
