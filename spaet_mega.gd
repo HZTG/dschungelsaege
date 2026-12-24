@@ -978,6 +978,26 @@ func _tafel(datei: String, mesh: String, o: Vector3, gross: float, mitte_y: floa
 	return l
 
 
+## Verdeckt ein Namensschild (Mitte o, halbe Größe halb) von auge aus eine der drei Tafeln? Dann geht es so lange aus (namensschild.gd)
+func vor_tafel(auge: Vector3, o: Vector3, halb: Vector3) -> bool:
+	if node == null or gebaut or not is_instance_valid(wahl_n) or not wahl_n.is_visible_in_tree():
+		return false
+	var a := hier(auge)
+	var b := hier(o)
+	for l in [wahl_l[0][1], wahl_l[1][1], wahl_warten]:
+		var t: Node3D = l[0].get_parent()
+		if not t.visible or absf(b.z - a.z) < 0.1:
+			continue
+		var m: Vector3 = t.position + Vector3(0, 1.49 * t.scale.y, 0)
+		var k := (m.z - a.z) / (b.z - a.z)
+		if k <= 1.0:  # das Schild ist dahinter
+			continue
+		var d := a.lerp(b, k) - m
+		if absf(d.x) < 1.15 * t.scale.x + halb.x * k and absf(d.y) < 0.5 * t.scale.y + halb.y * k:
+			return true
+	return false
+
+
 func _tafel_text(l: Array, text: String, gross: int) -> void:
 	for s in l:
 		s.text = text
