@@ -6722,7 +6722,7 @@ func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
 ## Domino: der fallende Baum reisst schwaechere Baeume auf seiner Fall-Linie mit um
 ## Opas Axt schlägt seltener, dafür wuchtiger (beute.langsam, spät bis sechsmal). Die Wucht zählte beim Umreißen voll mit: fast jeder Baum
 ## riss andere um, und das Spiel dauerte 19 statt 25 Stunden. 0 = zählt voll, 1 = wie jede andere Axt (27 Stunden). --domino= im Prüf-Spieler.
-var opa_domino := 0.5
+var opa_domino := 0.75
 
 
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
