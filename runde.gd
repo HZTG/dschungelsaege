@@ -544,9 +544,9 @@ func _selbsttest_wald() -> Array:
 		if (r == 1) != p.is_empty() or r > 1 and (p == bisher or p.size() < 6 or Orte.gross(r).any(func(a): return Orte.gross(r).count(a) > 1)):
 			f.append("runde plan %d" % r)
 		bisher = p
-		for saat in [1, 160, 999]:
+		for saat in range(1, 60) + [160, 999]:
 			var a: PackedStringArray = e.mischen(saat, r)
-			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1):
+			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1 or a.find(q[0]) / e.JE_ZONE != q[1] - 1):
 				f.append("runde mischen %d %d" % [r, saat])
 	if Orte.gross(2) + Orte.gross(3) + Orte.gross(4) != Orte.GROSS:
 		f.append("runde: in drei Runden kommt nicht alles dran")

@@ -538,6 +538,13 @@ func _tafel_tick(delta: float) -> void:
 	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
 	if main.mobile:
 		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
+	if not main.mobile and main.hud2.quests:  # große Anzeige oder 4:3: schmaler, sonst liegt sie auf der Ziel-Karte
+		var breit := clampf(main.ui_root.size.x - 2.0 * (main.hud2.quests.breite() * main.hud2.lesbar() + 34.0), 360.0, 620.0)
+		if tafel.custom_minimum_size.x != breit:
+			tafel.custom_minimum_size.x = breit
+			tafel_text.custom_minimum_size.x = breit - 112.0
+			tafel.offset_left = -breit * 0.5
+			tafel.offset_right = breit * 0.5
 	tafel.offset_top = oben
 	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
 	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0

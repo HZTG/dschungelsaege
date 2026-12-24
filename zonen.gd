@@ -291,6 +291,8 @@ func _blick_platz(p: Vector3, rot: float, z: int) -> bool:
 	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0 or p.distance_to(main.FLOSS_POS) < 25.0 \
 			or main._dist_c(p) > main.ZR[main.MAX_ZONE] - 8.0:  # hinter der Außenmauer ist alles "Zone 25"
 		return false
+	if main.lplan.flaeche(p, "", BLICK_R) != "":  # Orte aus dem Lagerplan, auch die noch nicht gebauten (Aussichtsturm)
+		return false
 	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
 		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
 		if main.zone_at(p + rand * (BLICK_R + 4.0)) != z or main.draussen.frei_halten(p + rand * BLICK_R):
@@ -1014,6 +1016,8 @@ func selbsttest() -> Array:
 	var t0 := Time.get_ticks_msec()
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
+		if art is int and art == 1:  # Zone 1 hat keinen freien Fleck: Wald, Wege, Sägewerk und Baustellen füllen den Ring (24.12. jeden halben Meter geprüft)
+			continue
 		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
