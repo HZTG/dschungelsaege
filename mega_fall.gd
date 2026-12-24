@@ -74,7 +74,7 @@ func _kamera(z: float) -> Array:
 
 func _film_takt(z: float) -> void:
 	main.env_res.fog_density = 0.0009  # klare Luft fürs Bild, welt2 holt den Dunst zurück
-	main.film.sagen(tr("Er knarrt.") if z < 3.2 else (tr("Er kippt!") if z < KIPP else ("" if z < BUMS else tr("BAUM FÄLLT!"))))
+	main.film.sagen(tr("Er knarrt.") if z < 3.2 else (tr("Er kippt!") if z < KIPP else (tr("BAUM FÄLLT!") if z < BUMS else "")))
 
 
 ## Neigung in Grad zur Zeit z
