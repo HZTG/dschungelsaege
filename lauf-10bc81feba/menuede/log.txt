@@ -1,0 +1,722 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 189
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 222078  ms: 3665
+Welt gebaut in 9080 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9742' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9743' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9744' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9745' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9746' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9741' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Fehlerbericht liegt bereit, 6 Zeilen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM menue_start | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_start | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_start | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_start | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORMFERTIG menue_start 4
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM menue_welten | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_welten | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welten | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welten | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_welten | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welten | AUS DEM BILD "Hier ist noch Platz für eine neue Welt." | gross breitgross
+FORM menue_welten | AUS DEM BILD "Welt auf ein anderes Gerät mitnehmen" | gross breitgross
+FORM menue_welten | HALB VERDECKT "Hier ist noch Platz für eine neue Welt." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_welten | HALB VERDECKT "Spielen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | breitgross
+FORMFERTIG menue_welten 9
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM menue_freunde | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_freunde | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_freunde | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_freunde | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_freunde | HALB VERDECKT "Willst du einladen? Starte deine Welt, dein " von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_freunde | HALB VERDECKT "Klappt es nicht? Macht beide diesen Schalter" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | gross
+FORM menue_freunde | ÜBEREINANDER "Willst du einladen? Starte deine Welt, dein " und "Dein Holzfäller" | gross
+FORM menue_freunde | HALB VERDECKT "Klappt es nicht? Macht beide diesen Schalter" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_freunde | ÜBEREINANDER "Klappt es nicht? Macht beide diesen Schalter" und "Dein Holzfäller" | deckgross
+FORMFERTIG menue_freunde 9
+FORM menue_tasten | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_tasten | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_tasten | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_tasten | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_tasten | HALB VERDECKT "Waffe gegen Affen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_tasten | HALB VERDECKT "benutzen, kaufen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_tasten | HALB VERDECKT "Stamm werfen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_tasten | HALB VERDECKT "Ego-Sicht" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_tasten | HALB VERDECKT "Holztafel" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_tasten | HALB VERDECKT "deinen Code kopieren" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_tasten | HALB VERDECKT "Menü und Einstellungen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross breitgross
+FORM menue_tasten | ÜBEREINANDER "Stamm werfen" und "Dein Holzfäller" | gross
+FORM menue_tasten | HALB VERDECKT "deinen Code kopieren" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_tasten | ÜBEREINANDER "deinen Code kopieren" und "◀" | deckgross
+FORM menue_tasten | HALB VERDECKT "Affen-Sachen wechseln" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | breitgross
+FORMFERTIG menue_tasten 15
+FORM menue_welt | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_welt | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welt | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welt | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_welt | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welt | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9737 | gross
+FORM menue_welt | HALB VERDECKT "Dahin zurück" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welt | AUS DEM BILD "24.12. um 04:17 Uhr" | gross breitgross
+FORM menue_welt | AUS DEM BILD "Zone 5, Bananen-Hain  ·  3 Std 26 Min gespie" | gross breitgross
+FORM menue_welt | AUS DEM BILD "Dahin zurück" | gross breitgross
+FORM menue_welt | AUS DEM BILD "Alle Welten" | gross deckgross breitgross
+FORM menue_welt | AUS DEM BILD "Neu anfangen" | gross deckgross breitgross
+FORM menue_welt | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "◀" | gross
+FORM menue_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "Rotes Karohemd" | gross
+FORM menue_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "▶" | gross
+FORM menue_welt | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross breitgross
+FORM menue_welt | HALB VERDECKT "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_welt | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "◀" | deckgross
+FORM menue_welt | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "Rotes Karohemd" | deckgross
+FORMFERTIG menue_welt 20
+FORM menue_name | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_name | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_name | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_name | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORMFERTIG menue_name 4
+FORM menue_umzug | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_umzug | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_umzug | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_umzug | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_umzug | HALB VERDECKT "2.  Geh auf dem anderen Gerät zu Mit Freunde" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_umzug | HALB VERDECKT "3.  Warte eine Minute. Die Welt wird von all" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_umzug | HALB VERDECKT "Oder als Datei, zum Beispiel per USB-Kabel o" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9737 | gross
+FORM menue_umzug | HALB VERDECKT "1.  Speichere hier deine Welt als Datei." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | gross
+FORM menue_umzug | AUS DEM BILD "Affenfels speichern" | gross breitgross
+FORM menue_umzug | AUS DEM BILD "Welt 2 speichern" | gross breitgross
+FORM menue_umzug | AUS DEM BILD "Datei öffnen" | gross breitgross
+FORM menue_umzug | AUS DEM BILD "Alle Welten" | gross deckgross breitgross
+FORM menue_umzug | ÜBEREINANDER "3.  Warte eine Minute. Die Welt wird von all" und "Dein Holzfäller" | gross
+FORM menue_umzug | ÜBEREINANDER "Oder als Datei, zum Beispiel per USB-Kabel o" und "◀" | gross
+FORM menue_umzug | ÜBEREINANDER "Oder als Datei, zum Beispiel per USB-Kabel o" und "Rotes Karohemd" | gross
+FORM menue_umzug | ÜBEREINANDER "Oder als Datei, zum Beispiel per USB-Kabel o" und "▶" | gross
+FORM menue_umzug | HALB VERDECKT "Oder als Datei, zum Beispiel per USB-Kabel o" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_umzug | HALB VERDECKT "1.  Speichere hier deine Welt als Datei." von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_umzug | HALB VERDECKT "2.  Bring die Datei auf das andere Gerät." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_umzug | HALB VERDECKT "3.  Drück dort auf Datei öffnen." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_umzug | HALB VERDECKT "Affenfels speichern" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_umzug | HALB VERDECKT "Welt 2 speichern" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_umzug | HALB VERDECKT "Datei öffnen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_umzug | ÜBEREINANDER "Oder als Datei, zum Beispiel per USB-Kabel o" und "Dein Holzfäller" | deckgross
+FORM menue_umzug | ÜBEREINANDER "2.  Bring die Datei auf das andere Gerät." und "◀" | deckgross
+FORM menue_umzug | ÜBEREINANDER "3.  Drück dort auf Datei öffnen." und "◀" | deckgross
+FORM menue_umzug | ÜBEREINANDER "2.  Bring die Datei auf das andere Gerät." und "Rotes Karohemd" | deckgross
+FORMFERTIG menue_umzug 27
+FORM menue_bericht | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_bericht | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_bericht | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_bericht | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_bericht | HALB VERDECKT "Tree's a Crowd, Fehlerbericht / Version ?, L" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | gross
+FORM menue_bericht | AUS DEM BILD "Bericht kopieren" | gross breitgross
+FORM menue_bericht | AUS DEM BILD "Weiter ohne Bericht" | gross breitgross
+FORM menue_bericht | ÜBEREINANDER "Tree's a Crowd, Fehlerbericht / Version ?, L" und "Dein Holzfäller" | gross deckgross
+FORM menue_bericht | ÜBEREINANDER "Tree's a Crowd, Fehlerbericht / Version ?, L" und "◀" | gross
+FORM menue_bericht | HALB VERDECKT "Tree's a Crowd, Fehlerbericht / Version ?, L" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORMFERTIG menue_bericht 10
+FORM menue_update | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_update | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_update | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_update | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_update | HALB VERDECKT "Jetzt laden" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_update | HALB VERDECKT "Updates immer gleich laden" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORMFERTIG menue_update 6
+FORM menue_neu | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_neu | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_neu | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_neu | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_neu | HALB VERDECKT "•  Zone 5: Schaukelt zusammen im Bananenschi" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_neu | HALB VERDECKT "•  Zone 6: Ein Schiff hängt im Baum, und sei" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_neu | ÜBEREINANDER "•  Zone 5: Schaukelt zusammen im Bananenschi" und "Dein Holzfäller" | gross
+FORM menue_neu | ÜBEREINANDER "•  Zone 6: Ein Schiff hängt im Baum, und sei" und "Dein Holzfäller" | gross deckgross
+FORMFERTIG menue_neu 8
+FORM menue_welt_sicher | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_welt_sicher | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_welt_sicher | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welt_sicher | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9737 | gross
+FORM menue_welt_sicher | HALB VERDECKT "Dahin zurück" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welt_sicher | AUS DEM BILD "24.12. um 04:17 Uhr" | gross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Zone 5, Bananen-Hain  ·  3 Std 26 Min gespie" | gross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Wirklich zurück?" | gross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Drück noch einmal. Dein jetziger Stand bleib" | gross deckgross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Alle Welten" | gross deckgross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Neu anfangen" | gross deckgross breitgross
+FORM menue_welt_sicher | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_welt_sicher | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "◀" | gross
+FORM menue_welt_sicher | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "Rotes Karohemd" | gross
+FORM menue_welt_sicher | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "▶" | gross
+FORM menue_welt_sicher | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross breitgross
+FORM menue_welt_sicher | HALB VERDECKT "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_welt_sicher | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "◀" | deckgross
+FORM menue_welt_sicher | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "Rotes Karohemd" | deckgross
+FORMFERTIG menue_welt_sicher 21
+FORM menue_freunde_drei | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_freunde_drei | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_freunde_drei | HALB VERDECKT "● spielt gerade (2 Spieler)" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_freunde_drei | HALB VERDECKT "● spielt gerade (1 Spieler)" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_freunde_drei | AUS DEM BILD "Holzfäller42" | gross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Beitreten" | gross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "x" | gross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Willst du einladen? Starte deine Welt, dein " | gross deckgross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Klappt es nicht? Macht beide diesen Schalter" | gross deckgross breitgross
+FORM menue_freunde_drei | AUS DEM BILD "Über das Internet: aus" | gross deckgross breitgross
+FORM menue_freunde_drei | HALB VERDECKT "Beitreten" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_freunde_drei | HALB VERDECKT "x" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_freunde_drei | ÜBEREINANDER "● spielt gerade (2 Spieler)" und "Dein Holzfäller" | deckgross
+FORMFERTIG menue_freunde_drei 15
+FORM menue_freunde_netz | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_freunde_netz | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_freunde_netz | HALB VERDECKT "● spielt gerade (2 Spieler)" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_freunde_netz | AUS DEM BILD "Dein Code" | gross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "HHL-FXH" | gross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Kopieren" | gross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Starte deine Welt und schick deinem Freund d" | gross deckgross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Zum Ausprobieren: Ihr müsst es beide anhaben" | gross deckgross breitgross
+FORM menue_freunde_netz | AUS DEM BILD "Über das Internet: an" | gross deckgross breitgross
+FORM menue_freunde_netz | HALB VERDECKT "HHL-FXH" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_freunde_netz | ÜBEREINANDER "● spielt gerade (2 Spieler)" und "Dein Holzfäller" | deckgross
+FORMFERTIG menue_freunde_netz 13
+FORM menue_freunde_laeuft | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_freunde_laeuft | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_freunde_laeuft | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_freunde_laeuft | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORMFERTIG menue_freunde_laeuft 4
+FORM menue_freunde_fehler | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_freunde_fehler | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_freunde_fehler | HALB VERDECKT "Tipp den Code von deinem Freund ein:" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_freunde_fehler | HALB VERDECKT "● spielt gerade (2 Spieler)" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_freunde_fehler | HALB VERDECKT "Beitreten" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross deckgross
+FORM menue_freunde_fehler | AUS DEM BILD "Tom" | gross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Beitreten" | gross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "x" | gross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Dein Code" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "HHL-FXH" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Kopieren" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Starte deine Welt und schick deinem Freund d" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Zum Ausprobieren: Ihr müsst es beide anhaben" | gross deckgross breitgross
+FORM menue_freunde_fehler | AUS DEM BILD "Über das Internet: an" | gross deckgross breitgross
+FORM menue_freunde_fehler | HALB VERDECKT "Einfügen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORM menue_freunde_fehler | HALB VERDECKT "● spielt gerade (2 Spieler)" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_freunde_fehler | HALB VERDECKT "x" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross
+FORMFERTIG menue_freunde_fehler 19
+FORM menue_welten_kopien | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_welten_kopien | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_welten_kopien | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_welten_kopien | AUS DEM BILD "Hier ist noch Platz für eine neue Welt." | gross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Welten mit Freunden" | gross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Affenfels" | gross deckgross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Zone 2  ·  24.12. um 05:42 Uhr" | gross deckgross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Welche behalten?" | gross deckgross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_welten_kopien | AUS DEM BILD "Welt auf ein anderes Gerät mitnehmen" | gross deckgross breitgross
+FORM menue_welten_kopien | HALB VERDECKT "Hier ist noch Platz für eine neue Welt." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_welten_kopien | HALB VERDECKT "Spielen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | breitgross
+FORMFERTIG menue_welten_kopien 14
+FORM menue_welten_frage | HALB VERDECKT "Deine Welten" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 1280x720 1366x768 1920x1080 3840x2160
+FORM menue_welten_frage | HALB VERDECKT "Affenfels" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 1280x720 2560x1080
+FORM menue_welten_frage | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | 1280x720 1280x800 1366x768 1920x1080 1920x1200 2560x1080 3440x1440 1024x768 1600x1200 3840x2160 klein breitgross
+FORM menue_welten_frage | HALB VERDECKT "Zone 6, Teak-Tal" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 2560x1080 3440x1440 1024x768
+FORM menue_welten_frage | HALB VERDECKT "3 Std 51 Min gespielt" von oxContainer@10809/@HBoxContainer@10812/@PanelContainer@10813 | 2560x1080 3440x1440
+FORM menue_welten_frage | HALB VERDECKT "Zone 1, Bambus-Lichtung" von oxContainer@10809/@HBoxContainer@10812/@PanelContainer@10813 | 2560x1080 3440x1440
+FORM menue_welten_frage | HALB VERDECKT "15 Min gespielt" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 2560x1080 3440x1440
+FORM menue_welten_frage | ÜBEREINANDER "Zone 1, Bambus-Lichtung" und "3 Std 20 Min gespielt" | 2560x1080 3440x1440
+FORM menue_welten_frage | HALB VERDECKT "Mehr" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 1024x768 klein
+FORM menue_welten_frage | HALB VERDECKT "Spielen" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 1024x768 klein
+FORM menue_welten_frage | HALB VERDECKT "Welt auf ein anderes Gerät mitnehmen" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | 1024x768
+FORM menue_welten_frage | HALB VERDECKT "Zone 1, Bambus-Lichtung" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | klein
+FORM menue_welten_frage | HALB VERDECKT "Welche behalten?" von oxContainer@10809/@HBoxContainer@10812/@PanelContainer@10813 | klein
+FORM menue_welten_frage | HALB VERDECKT "Welt auf ein anderes Gerät mitnehmen" von 812/@PanelContainer@10813/@VBoxContainer@10814/@Button@10820 | klein
+FORM menue_welten_frage | ÜBEREINANDER "Welche behalten?" und "3 Std 20 Min gespielt" | klein
+FORM menue_welten_frage | HALB VERDECKT "TREE'S A CROWD" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | gross deckgross breitgross
+FORM menue_welten_frage | HALB VERDECKT "Weiterspielen" von oxContainer@10809/@HBoxContainer@10812/@PanelContainer@10813 | gross deckgross
+FORM menue_welten_frage | HALB VERDECKT "Affenfels  ·  Zone 6, Teak-Tal" von oxContainer@10809/@HBoxContainer@10812/@PanelContainer@10813 | gross deckgross
+FORM menue_welten_frage | HALB VERDECKT "Mit Freunden spielen" von 807/@PanelContainer@10808/@VBoxContainer@10809/@Button@10829 | gross deckgross
+FORM menue_welten_frage | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Hier ist noch Platz für eine neue Welt." | gross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Welten mit Freunden" | gross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Affenfels" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Zone 2  ·  24.12. um 05:42 Uhr" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Welche behalten?" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_welten_frage | AUS DEM BILD "Welt auf ein anderes Gerät mitnehmen" | gross deckgross breitgross
+FORM menue_welten_frage | ÜBEREINANDER "TREE'S A CROWD" und "Diese Welt gibt es zweimal" | gross breitgross
+FORM menue_welten_frage | ÜBEREINANDER "Weiterspielen" und "Zuletzt gespielt" | gross deckgross
+FORM menue_welten_frage | ÜBEREINANDER "Weiterspielen" und "24.12. um 05:42 Uhr" | gross
+FORM menue_welten_frage | ÜBEREINANDER "Affenfels  ·  Zone 6, Teak-Tal" und "Zone 2, 5.20 K Geld" | gross
+FORM menue_welten_frage | HALB VERDECKT "Steuerung" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | deckgross
+FORM menue_welten_frage | HALB VERDECKT "Hier ist noch Platz für eine neue Welt." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_welten_frage | ÜBEREINANDER "Weiterspielen" und "Fassung von Lena" | deckgross
+FORM menue_welten_frage | ÜBEREINANDER "Affenfels  ·  Zone 6, Teak-Tal" und "3 Std 20 Min gespielt" | deckgross
+FORM menue_welten_frage | HALB VERDECKT "Two's company, tree's a crowd, four's a fore" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | breitgross
+FORM menue_welten_frage | HALB VERDECKT "Weiterspielen" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | breitgross
+FORM menue_welten_frage | HALB VERDECKT "Affenfels  ·  Zone 6, Teak-Tal" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | breitgross
+FORM menue_welten_frage | HALB VERDECKT "Mit Freunden spielen" von @9605/WeltFrage/@CenterContainer@10807/@PanelContainer@10808 | breitgross
+FORM menue_welten_frage | HALB VERDECKT "Dein Holzfäller" von 812/@PanelContainer@10821/@VBoxContainer@10822/@Button@10828 | breitgross
+FORMFERTIG menue_welten_frage 42
+FORM menue_welten_wieder | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_welten_wieder | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_welten_wieder | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_welten_wieder | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORMFERTIG menue_welten_wieder 4
+FORM menue_klein | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_klein | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_klein | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_klein | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_klein | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_klein | AUS DEM BILD "Hier ist noch Platz für eine neue Welt." | gross breitgross
+FORM menue_klein | AUS DEM BILD "Welten mit Freunden" | gross breitgross
+FORM menue_klein | AUS DEM BILD "Affenfels" | gross deckgross breitgross
+FORM menue_klein | AUS DEM BILD "Zone 2  ·  24.12. um 05:42 Uhr" | gross deckgross breitgross
+FORM menue_klein | AUS DEM BILD "Welche behalten?" | gross deckgross breitgross
+FORM menue_klein | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_klein | AUS DEM BILD "Welt auf ein anderes Gerät mitnehmen" | gross deckgross breitgross
+FORM menue_klein | HALB VERDECKT "Hier ist noch Platz für eine neue Welt." von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_klein | HALB VERDECKT "Spielen" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | breitgross
+FORMFERTIG menue_klein 14
+FORM menue_klein_welt | ÜBEREINANDER "TREE'S A CROWD" und "Two's company, tree's a crowd, four's a fore" | alle
+FORM menue_klein_welt | AUS DEM BILD "Einstellungen" | gross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Update laden" | gross deckgross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Beenden" | gross deckgross breitgross
+FORM menue_klein_welt | HALB VERDECKT "3 Std 51 Min gespielt" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_klein_welt | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9737 | gross
+FORM menue_klein_welt | HALB VERDECKT "Dahin zurück" von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | gross
+FORM menue_klein_welt | AUS DEM BILD "24.12. um 04:17 Uhr" | gross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Zone 5, Bananen-Hain  ·  3 Std 26 Min gespie" | gross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Dahin zurück" | gross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Alle Welten" | gross deckgross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Neu anfangen" | gross deckgross breitgross
+FORM menue_klein_welt | AUS DEM BILD "Spielen" | gross deckgross breitgross
+FORM menue_klein_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "◀" | gross
+FORM menue_klein_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "Rotes Karohemd" | gross
+FORM menue_klein_welt | ÜBEREINANDER "Etwas ist schiefgelaufen? Hier kannst du zu " und "▶" | gross
+FORM menue_klein_welt | HALB VERDECKT "Etwas ist schiefgelaufen? Hier kannst du zu " von sLayer@9556/@Control@9557/@Control@9605/@PanelContainer@9723 | deckgross breitgross
+FORM menue_klein_welt | HALB VERDECKT "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" von er@9723/@VBoxContainer@9724/@HBoxContainer@9734/@Button@9735 | deckgross
+FORM menue_klein_welt | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "◀" | deckgross
+FORM menue_klein_welt | ÜBEREINANDER "Zone 5, Bananen-Hain  ·  3 Std 38 Min gespie" und "Rotes Karohemd" | deckgross
+FORMFERTIG menue_klein_welt 20
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 8 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 140: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 142: leaked 10924 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 143: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 175: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 199: leaked 1404 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+ERROR: 56 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 21 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=1444
