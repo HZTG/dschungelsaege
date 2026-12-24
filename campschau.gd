@@ -52,6 +52,7 @@ static func posen(main: Node, teil: String) -> void:
 				["sw", Vector3(-1.5, 1.7, 2.5), Vector3(-8.5, 1.4, 8.5)], ["nw", Vector3(-1.5, 1.7, -2.5), Vector3(-8.5, 1.4, -8.5)], ["no", Vector3(3.2, 4.6, -4.2), Vector3(8.8, 1.2, -9.2)], ["so", Vector3(3.2, 4.6, 4.2), Vector3(8.8, 1.2, 9.2)]]:
 			sp.append(["tafeln_" + str(v[0]), func():
 				main.day_time = 0.5
+				main.funktionen.wetterwette.daten()["heute"] = "sonne"
 				luft.call(c + (v[1] as Vector3), c + (v[2] as Vector3))
 				main.local_player.position = c + Vector3(3.4, 0.5, 1.2)])
 		return
