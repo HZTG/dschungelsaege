@@ -5003,7 +5003,7 @@ func open_overlay(kind: String) -> void:
 		# Update 87 (Testlauf): die Kamera dreht sich zur Station, sie steht dann links neben dem Fenster-Blatt
 		var sp: Vector3 = station_pos[kind]
 		if _flat(sp).distance_to(_flat(local_player.global_position)) < 25.0:
-			var ziel := _yaw_to(local_player.global_position, sp) - 0.42
+			var ziel := _yaw_to(local_player.global_position, sp) - (0.75 if breitbild() else 0.42)
 			var y0: float = local_player.yaw
 			var tw2 := create_tween()
 			tw2.tween_method(func(x: float): local_player.yaw = x, y0, y0 + wrapf(ziel - y0, -PI, PI), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -5106,6 +5106,12 @@ func _fit_overlay() -> void:
 	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
 		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
+	# Breitbild: ganz rechts außen müsste man den Kopf drehen, dort steht das Fenster in der Mitte
+	(overlay.get_parent().get_parent() as Control).offset_right = -(ui_root.size.x - overlay.get_combined_minimum_size().x * g) * 0.5 if breitbild() else -18.0
+
+
+func breitbild() -> bool:
+	return ui_root.size.x > ui_root.size.y * 1.95
 
 
 ## Einstellung "Fenster-Größe": nur die Menü-Fenster, unabhängig von der Schrift im HUD
@@ -5593,8 +5599,10 @@ func _update_hud(delta: float) -> void:
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
-		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 12.0
-		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
+		if not mobile:
+			_kompass_groesse()
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
+		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
@@ -6309,6 +6317,7 @@ func _on_connected() -> void:
 func _start_game() -> void:
 	my_name = SPEICHER.spieler_name(name_edit.text)
 	in_game = true
+	_ui_groesse()
 	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
 	if lan_in:
@@ -9891,11 +9900,7 @@ func _apply_settings() -> void:
 		overlay.scale = Vector2.ONE * guistil.groesse()
 		if overlay_kind != "":
 			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
-	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
-		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-		compass.offset_left = -310.0 * ks
-		compass.offset_right = 310.0 * ks
-		compass.offset_bottom = 10.0 + 30.0 * ks
+	_kompass_groesse()
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
 
@@ -9912,9 +9917,11 @@ func _wieder_da() -> void:
 	Engine.max_fps = int(cfg.fps)
 
 
+const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -13979,8 +13986,16 @@ func _shot() -> void:
 		if ap.begins_with("--posen="):
 			var nur_p := Array(ap.get_slice("=", 1).split(","))
 			shot_posen = shot_posen.filter(func(po): return nur_p.any(func(x): return str(po[0]).begins_with(x)))
+	var formen: RefCounted = load("res://formen.gd").new(self) if Array(args).any(func(x): return x.begins_with("--formen")) else null
+	if formen and "--formhud" in args and local_player:
+		formen.hud_posen()
+	if formen:
+		formen.teilen()
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
+		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
+			await formen.pruefe(po[0])
+			continue
 		await get_tree().create_timer(1.2).timeout
 		var im := get_viewport().get_texture().get_image()
 		if im:
@@ -18017,14 +18032,24 @@ func _erf_tick(delta: float) -> void:
 func _build_compass() -> void:
 	compass = Control.new()
 	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-	compass.offset_left = -310.0 * ks
-	compass.offset_right = 310.0 * ks
 	compass.offset_top = 10
-	compass.offset_bottom = 10.0 + 30.0 * ks
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	compass.draw.connect(_draw_compass)
 	ui_root.add_child(compass)
+	ui_root.resized.connect(_kompass_groesse)
+	_kompass_groesse()
+
+
+## Adrian 18:21: größer und einstellbar. Links bleibt Platz fürs Geld, rechts für die Uhr
+func _kompass_groesse() -> void:
+	if compass == null:
+		return
+	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
+	var geld: float = maxf(340.0, stats_panel.get_rect().position.x + stats_panel.size.x * stats_panel.scale.x + 18.0) if stats_panel else 340.0
+	var halb := 310.0 * ks if mobile else minf(310.0 * ks, maxf(150.0, ui_root.size.x * 0.5 - geld))
+	compass.offset_left = -halb
+	compass.offset_right = halb
+	compass.offset_bottom = 10.0 + 30.0 * ks
 
 
 func _compass_x(ang: float, yaw: float, w: float) -> float:

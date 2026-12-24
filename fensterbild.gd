@@ -218,7 +218,7 @@ static func liste(m: Node) -> Array:
 		l.append([w, auf.call(w)])
 	for k in ["wunder"]:
 		l.append(["ort_" + k, func(): fk.get(k).auf()])
-	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"]):  # die haben kein eigenes Fenster
+	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"] and fk.get(x) != null and fk.get(x).has_method("fill")):  # die haben kein eigenes Fenster
 		l.append(["fk_" + k, func():
 			if k == "musikanten":
 				fk.musikanten.fenster_z = 3
