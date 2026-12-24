@@ -453,7 +453,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.4).timeout])
 	main.shot_posen.append(["nest_weg", func(): await hin.call("nest", Vector3(2.0, 0, -9.0), Vector3(0, 0.8, 0))])
 	main.shot_posen.append(["nest_opa", func():
-		await hin.call("opa", Vector3(1.6, 0, -4.4), Vector3(0, 0.9, 0))
+		await hin.call("opa", Vector3(-0.6, 0, -3.4), Vector3(0, 0.9, 0))
 		fx_("opa", true, 0)
 		await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["nest_opa_weg", func(): await hin.call("opa", Vector3(-2.0, 0, -9.0), Vector3(0, 0.9, 0))])
