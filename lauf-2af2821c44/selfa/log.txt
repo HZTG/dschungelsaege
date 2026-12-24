@@ -1,0 +1,469 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 187
+Bäume: 222078  ms: 6114
+Welt gebaut in 12205 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8406' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8407' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8408' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8409' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8410' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8405' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8460' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8461' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8462' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8463' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8464' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8459' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+money after sell=114.0
+SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
+SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
+KAEFERRITT 269 m in 30 s
+WARNING: Adding 'LegL' as child to '@Node3D@19170' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@19171' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@19172' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@19173' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@19174' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@19169' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 2.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MEGAZEIT allein 34.6 Minuten { "1 tor": 2.8, "1 wurzel": 2.8, "1 lift": 1.0, "2 keil": 2.7, "2 bernstein": 2.3, "2 lift": 1.0, "3 balken": 2.3, "3 tier": 1.5, "3 lift": 1.0, "4 baum": 2.5, "4 stufe": 2.3, "4 lift": 1.0, "5 ast": 2.5, "5 lift": 0.5, "5 schau": 1.3, "6 wahl": 0.8, "7 kerbe": 2.7, "7 saege": 1.4, "7 spalt": 2.2 }
+MEGAZEIT zu viert 44 % davon
+SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z25 frei 5.0 Fehler: []
+JAHR Stellen: 362, im Camp 59
+INSEL Fehler: []
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222078 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7873, 8: 26126, 12: 59750, 16: 100511, 20: 146736, 24: 198812 }
+ECKEN 50 Plätze, engster -0.1 m Luft, Fehler: []
+WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
+HIMMEL Fehler: []
+VERBORGEN 0: z3 frei 11.0, 1: z4 frei 15.8, 2: z5 frei 10.0, 3: z6 frei 15.0, 4: z2 frei 3.4, 5: z7 frei 5.8, 6: z9 frei 12.2, 7: z9 frei 8.7, 8: z10 frei 5.9, 9: z2 frei 1.6, 10: z4 frei 6.6, 11: z6 frei 5.4 Fehler: []
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+ZONEN127 orte { "fehler": 0, 25: 84, "kristall": 168, 23: 79, 22: 80, 21: 66, "nebel": 68, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 6, 4: 2, 2: 1, 3: 2, 1: 1, 5: 3 } ms 6479
+KLANG erzeugt in 627 ms
+KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
+KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
+KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
+KLANG hk_holz_1_0    0.30 s  spitze 0.48  rms -22.1 dB
+KLANG hk_holz_1_1    0.30 s  spitze 0.62  rms -20.2 dB
+KLANG hk_holz_1_2    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_2_0    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_2_1    0.30 s  spitze 0.62  rms -22.1 dB
+KLANG hk_holz_2_2    0.30 s  spitze 0.62  rms -23.1 dB
+KLANG hk_holz_3_0    0.30 s  spitze 0.61  rms -21.0 dB
+KLANG hk_holz_3_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_3_2    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_4_0    0.30 s  spitze 0.62  rms -22.2 dB
+KLANG hk_holz_4_1    0.30 s  spitze 0.62  rms -22.6 dB
+KLANG hk_holz_4_2    0.30 s  spitze 0.62  rms -22.0 dB
+KLANG hk_holz_5_0    0.30 s  spitze 0.62  rms -24.8 dB
+KLANG hk_holz_5_1    0.30 s  spitze 0.62  rms -24.4 dB
+KLANG hk_holz_5_2    0.30 s  spitze 0.62  rms -24.7 dB
+KLANG hk_holz_6_0    0.30 s  spitze 0.62  rms -24.5 dB
+KLANG hk_holz_6_1    0.30 s  spitze 0.62  rms -25.6 dB
+KLANG hk_holz_6_2    0.30 s  spitze 0.62  rms -26.0 dB
+KLANG hk_holz_7_0    0.30 s  spitze 0.62  rms -20.5 dB
+KLANG hk_holz_7_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_7_2    0.30 s  spitze 0.62  rms -19.9 dB
+KLANG hk_holz_8_0    0.30 s  spitze 0.62  rms -21.6 dB
+KLANG hk_holz_8_1    0.30 s  spitze 0.52  rms -22.4 dB
+KLANG hk_holz_8_2    0.30 s  spitze 0.62  rms -22.5 dB
+KLANG hk_holz_9_0    0.30 s  spitze 0.62  rms -18.5 dB
+KLANG hk_holz_9_1    0.30 s  spitze 0.52  rms -20.0 dB
+KLANG hk_holz_9_2    0.30 s  spitze 0.62  rms -18.8 dB
+KLANG hk_holz_10_0   0.30 s  spitze 0.62  rms -20.3 dB
+KLANG hk_holz_10_1   0.30 s  spitze 0.58  rms -20.4 dB
+KLANG hk_holz_10_2   0.30 s  spitze 0.60  rms -20.1 dB
+KLANG hk_holz_11_0   0.30 s  spitze 0.62  rms -23.6 dB
+KLANG hk_holz_11_1   0.30 s  spitze 0.62  rms -23.0 dB
+KLANG hk_holz_11_2   0.30 s  spitze 0.62  rms -23.8 dB
+KLANG hk_axt_0       0.34 s  spitze 0.35  rms -30.0 dB
+KLANG hk_axt_1       0.34 s  spitze 0.42  rms -33.1 dB
+KLANG hk_axt_2       0.34 s  spitze 0.42  rms -27.1 dB
+KLANG hk_axt_3       0.34 s  spitze 0.38  rms -28.6 dB
+KLANG hk_axt_4       0.34 s  spitze 0.42  rms -25.6 dB
+KLANG hk_axt_5       0.34 s  spitze 0.42  rms -27.0 dB
+KLANG hk_axt_6       0.34 s  spitze 0.42  rms -27.5 dB
+KLANG hk_axt_7       0.34 s  spitze 0.42  rms -25.4 dB
+KLANG hk_kern        0.42 s  spitze 0.60  rms -23.9 dB
+KLANG hk_krach_0     0.60 s  spitze 0.62  rms -20.1 dB
+KLANG hk_aechz_0     0.95 s  spitze 0.42  rms -21.3 dB
+KLANG hk_krach_1     0.60 s  spitze 0.62  rms -19.6 dB
+KLANG hk_aechz_1     0.95 s  spitze 0.42  rms -20.5 dB
+KLANG hk_sturz       1.10 s  spitze 0.30  rms -27.4 dB
+KLANG hk_rumms_0     0.55 s  spitze 0.50  rms -25.5 dB
+KLANG hk_rumms_1     0.95 s  spitze 0.70  rms -21.7 dB
+KLANG hk_rumms_2     1.50 s  spitze 0.85  rms -21.6 dB
+KLANG hk_auf         0.20 s  spitze 0.36  rms -25.1 dB
+KLANG hk_punkt       0.45 s  spitze 0.34  rms -22.8 dB
+KLANG st_hng         0.75 s  spitze 0.50  rms -17.6 dB
+KLANG st_hmpf        0.42 s  spitze 0.50  rms -17.5 dB
+KLANG st_ohh         2.10 s  spitze 0.50  rms -17.7 dB
+KLANG st_gaehn       2.10 s  spitze 0.50  rms -18.4 dB
+KLANG st_kicher      0.75 s  spitze 0.50  rms -20.2 dB
+KLANG st_wusch       0.40 s  spitze 0.45  rms -19.5 dB
+KLANG st_patsch      0.25 s  spitze 0.55  rms -25.1 dB
+KLANG hk_saege       1.00 s  spitze 0.42  rms -16.6 dB
+KLANG chop           0.34 s  spitze 0.60  rms -25.1 dB
+KLANG crit           0.42 s  spitze 0.66  rms -22.1 dB
+KLANG creak          0.95 s  spitze 0.42  rms -21.3 dB
+KLANG bett_blaetter  6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
+KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
+KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
+HACKSPASS dicke 451 reißen im Schnitt 0.30 junge mit, Funde 2175 von 222078 Bäumen
+HANDWERK selftest done
+ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"money":inf,"t":"x,nane"}
+   at: push_error (core/variant/variant_utility.cpp:1098)
+ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
+   at: _parse (core/io/config_file.cpp:303)
+WARNING: Adding 'LegL' as child to '@Node3D@35473' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@35474' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@35475' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@35476' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@35477' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@35472' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@35532' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@35533' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@35534' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@35535' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@35536' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@35531' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@35592' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@35593' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@35594' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@35595' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@35596' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@35591' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
+SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
+SELFTEST welt6 geprüft (6 Teile)
+INDUSTRIE selbsttest ok
+WERKBANK2 selbsttest ok
+WARNING: Adding 'LegL' as child to '@Node3D@37887' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37888' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37889' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37890' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37891' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37886' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MORGENROT 259 von 222078 Bäumen an Tag 3, in 24 Zonen
+WIESEN 4927 Büschel in 24 Blöcken, 19.6 ms je Block, Vorarbeit höchstens 2.6 ms
+ZONENLEUTE Platzsuche 0 ms je Zone
+MUSIKANTEN 25 von 25 Plätzen gefunden
+MESSEN Platz nach 2 Bäumen
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
+WARNING: Adding 'LegL' as child to '@Node3D@44066' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@44067' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@44068' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@44069' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@44070' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@44065' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.9, alle zehn 38 von 200
+TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [1, 7]
+RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 8.66666666666667, "nichts": -6.66666666666667 }
+EINFALL Platz WitzBaum (-130.2442, 0.0, 300.2108) Bäume 8
+EINFALL Platz SpiegelTeich (56.86507, 0.0, 449.982) Bäume 0
+EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
+DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
+WARNING: Adding 'LegL' as child to '@Node3D@46210' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@46211' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@46212' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@46213' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@46214' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@46209' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+BANDTOUR Zone 5: Pfad [4, 183.243362426758, 10.9526977539062], Lager von der Bühne aus (-11.71065, 0.0, -0.958702), 90 s
+BANDTOUR Zone 10: Pfad [3, 573.630859375, 8.86310482025146], Lager von der Bühne aus (-9.616913, 0.0, 0.903381), 90 s
+BANDTOUR Zone 15: Pfad [6, 735.945861816406, 8.20572566986084], Lager von der Bühne aus (-8.973206, 0.0, 0.730225), 90 s
+BANDTOUR Zone 20: Pfad [6, 1249.86962890625, 5.6991138458252], Lager von der Bühne aus (-6.28772, 0.0, 1.537842), 90 s
+BANDTOUR Zone 5: 13 Bäume machen Platz
+BANDTOUR Zone 20: 1 Bäume machen Platz
+U125 SELBSTTEST 96 Module, Fehler: []
+TIPPS passend in Zone 1, 3, 8, 25: [121, 195, 247, 286]
+ZIELKARTE 180 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
+FAEHIG selbsttest []
+U107 fenster+fabrik+minikarte geprueft, gemalt=0
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +288.391158001032 { "Bretter": 20, "Geld": 288.391158 }
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+PROBE ENDE Zone 5
+PROBE ENDE Zone 5
+NEBELTAL selbsttest ok, Stufen 5 Äxte 10
+SELFTEST OK [] id=1 players=1 money=1.01 Mio tool=0 trees=222078 alive=220128 drops=211 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 36 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 55 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=279
