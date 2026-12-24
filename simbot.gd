@@ -70,9 +70,7 @@ func _process(delta: float) -> void:
 			Engine.max_physics_steps_per_frame = 16
 			Engine.max_fps = 0
 			main.hud2.set_process(false)  # Anzeige braucht hier niemand
-			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
-		spar_t = uhr
-		geld_alt = main.money
+			geld_alt = main.money
 			zone_alt = main.unlocked_zone
 			letzter_ort = main._flat(main.station_pos.muehle)
 			print("SIMBOT start geld=%s zone=%d" % [main.fmt(main.money), main.unlocked_zone])
@@ -393,6 +391,8 @@ func _kaufen() -> void:
 		(o[1] as Callable).call()
 		if main.money >= vor:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+		spar_t = uhr
 		geld_alt = main.money
 
 
