@@ -9493,6 +9493,7 @@ func req_prestige() -> void:
 	funktionen.kapitel.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
+	_ensure_auftraege()
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -10973,7 +10974,10 @@ func _selftest() -> void:
 			fails.append("meinbaum %s" % str(sm))
 		won = true
 		overlay_kind = "ende"
+		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
 		req_prestige()
+		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
+			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
 		if overlay_kind == "ende":
 			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
@@ -20614,7 +20618,7 @@ func _build_auftraege() -> void:
 func _ensure_auftraege() -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
-	var auf: Array = prog.get("auf", [])
+	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	while auf.size() < 3:
 		auf.append(_new_auftrag())
 	prog.auf = auf

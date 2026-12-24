@@ -411,13 +411,18 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Host: Schmiede
 
+## Holzwert der Axt-Zone. In einer neuen Runde liegt sie weit vor der offenen Zone, mit dem Geld von heute wären das Milliarden
+func _axt_geld(z: int) -> float:
+	return main.zone_value(z) / main.geld_s() * main.geld_s(maxi(z, main.unlocked_zone))
+
+
 func verbessern_preis(a: Dictionary) -> Array:
 	var st := int(a.st)
-	return [main.zone_value(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
+	return [_axt_geld(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
 
 
 func umschmieden_preis(a: Dictionary) -> Array:
-	return [main.zone_value(int(a.z)) * 25.0, 3 + int(a.s) * 2]
+	return [_axt_geld(int(a.z)) * 25.0, 3 + int(a.s) * 2]
 
 
 func _bezahlen(peer: int, p: Array) -> bool:
