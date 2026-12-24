@@ -2819,10 +2819,12 @@ preload_reimporting_scene: end
 	reimport: step 0: Fredoka-Bold.ttf
 	reimport: step 1: Fredoka-Medium.ttf
 	reimport: step 2: Fredoka-Bold.ttf
+	reimport: step 3: Fredoka-Medium.ttf
 	reimport: step 4: klatsch_0.ogg
 	reimport: step 5: klatsch_1.ogg
 	reimport: step 6: klatsch_2.ogg
 	reimport: step 7: klingel_0.ogg
+	reimport: step 8: klingel_1.ogg
 	reimport: step 9: klopf_0.ogg
 	reimport: step 10: klopf_1.ogg
 	reimport: step 11: klopf_2.ogg
@@ -2832,6 +2834,10 @@ preload_reimporting_scene: end
 	reimport: step 15: knack_2.ogg
 	reimport: step 16: knack_3.ogg
 	reimport: step 17: kontrabass2_0.ogg
+	reimport: step 18: kontrabass_0.ogg
+	reimport: step 19: kuckuck_0.ogg
+	reimport: step 21: kueken_1.ogg
+	reimport: step 22: kueken_2.ogg
 	reimport: step 23: l_bach_0.ogg
 	reimport: step 24: l_bienen_0.ogg
 	reimport: step 25: l_fall_0.ogg
@@ -2841,17 +2847,22 @@ preload_reimporting_scene: end
 	reimport: step 29: l_regen_0.ogg
 	reimport: step 30: l_werk_0.ogg
 	reimport: step 31: huiii_0.ogg
-	reimport: step 32: huiii_1.ogg
-	reimport: step 33: huiii_2.ogg
 	reimport: step 34: hupe_0.ogg
-	reimport: step 35: husten_0.ogg
+	reimport: step 36: husten_1.ogg
+	reimport: step 37: kamera_0.ogg
+	reimport: step 39: kapi_1.ogg
+	reimport: step 40: kapi_2.ogg
+	reimport: step 41: kasse_0.ogg
 	reimport: step 42: kette_0.ogg
 	reimport: step 43: kette_1.ogg
 	reimport: step 44: kette_2.ogg
+	reimport: step 45: kicher_0.ogg
 	reimport: step 46: kicher_1.ogg
+	reimport: step 47: kicher_2.ogg
+	reimport: step 48: kicher_3.ogg
 	reimport: step 49: kicher_4.ogg
 	reimport: step 50: kiste_0.ogg
-	reimport: step 51: kiste_1.ogg
+	reimport: step 52: kiste_2.ogg
 	reimport: step 53: klack_0.ogg
 	reimport: step 54: klack_1.ogg
 	reimport: step 55: klack_2.ogg
@@ -2859,13 +2870,12 @@ preload_reimporting_scene: end
 	reimport: step 57: klack_4.ogg
 	reimport: step 58: prost_1.ogg
 	reimport: step 59: prost_2.ogg
+	reimport: step 60: pusten_0.ogg
 	reimport: step 61: pusten_1.ogg
 	reimport: step 62: quak_0.ogg
 	reimport: step 63: quak_1.ogg
 	reimport: step 64: quak_2.ogg
 	reimport: step 65: quak_3.ogg
-	reimport: step 66: quiek_0.ogg
-	reimport: step 67: quiek_1.ogg
 	reimport: step 68: quiek_2.ogg
 	reimport: step 69: quiek_3.ogg
 	reimport: step 70: rakete_0.ogg
@@ -2873,20 +2883,15 @@ preload_reimporting_scene: end
 	reimport: step 72: raschel_0.ogg
 	reimport: step 73: raschel_1.ogg
 	reimport: step 74: raschel_2.ogg
-	reimport: step 75: raschel_3.ogg
 	reimport: step 76: raschel_4.ogg
 	reimport: step 77: rassel_0.ogg
-	reimport: step 78: rassel_1.ogg
-	reimport: step 79: ratter_0.ogg
-	reimport: step 80: ratter_1.ogg
-	reimport: step 81: ratter_2.ogg
-	reimport: step 82: ratter_3.ogg
 	reimport: step 83: ritsch_0.ogg
 	reimport: step 84: ritsch_1.ogg
-	reimport: step 85: marimba_0.ogg
 	reimport: step 86: papier_0.ogg
+	reimport: step 87: papier_1.ogg
 	reimport: step 88: papier_2.ogg
 	reimport: step 89: papier_3.ogg
+	reimport: step 90: perfekt_0.ogg
 	reimport: step 91: perfekt_1.ogg
 	reimport: step 92: perfekt_2.ogg
 	reimport: step 93: pfiff_0.ogg
@@ -2900,28 +2905,27 @@ preload_reimporting_scene: end
 	reimport: step 101: pling_1.ogg
 	reimport: step 103: pluck_0.ogg
 	reimport: step 104: plumps_0.ogg
-	reimport: step 105: plumps_1.ogg
-	reimport: step 106: plumps_2.ogg
 	reimport: step 107: pop_0.ogg
+	reimport: step 108: pop_1.ogg
 	reimport: step 109: pop_2.ogg
 	reimport: step 110: pop_3.ogg
 	reimport: step 111: prost_0.ogg
-	reimport: step 112: biss_2.ogg
 	reimport: step 113: biss_3.ogg
 	reimport: step 114: blubber_0.ogg
 	reimport: step 115: blubber_1.ogg
 	reimport: step 116: blubber_2.ogg
 	reimport: step 117: boing_0.ogg
+	reimport: step 118: boing_1.ogg
 	reimport: step 119: boing_2.ogg
 	reimport: step 120: bongo_0.ogg
 	reimport: step 121: bumm_0.ogg
 	reimport: step 122: bumm_1.ogg
 	reimport: step 123: bumm_2.ogg
+	reimport: step 124: buy_0.ogg
 	reimport: step 125: buy_1.ogg
-	reimport: step 127: bw_saege_1.ogg
+	reimport: step 126: bw_saege_0.ogg
 	reimport: step 128: bw_saege_2.ogg
 	reimport: step 129: coin_0.ogg
-	reimport: step 130: coin_1.ogg
 	reimport: step 131: coin_2.ogg
 	reimport: step 132: coin_3.ogg
 	reimport: step 133: coin_4.ogg
@@ -2933,10 +2937,18 @@ preload_reimporting_scene: end
 	reimport: step 139: angel_0.ogg
 	reimport: step 140: angel_1.ogg
 	reimport: step 141: applaus_0.ogg
+	reimport: step 142: ausruf_0.ogg
 	reimport: step 143: ausruf_1.ogg
+	reimport: step 144: bahn_pfiff_0.ogg
 	reimport: step 145: bahn_puff_0.ogg
 	reimport: step 146: bahn_puff_1.ogg
+	reimport: step 147: bahn_puff_2.ogg
 	reimport: step 148: bahn_puff_3.ogg
+	reimport: step 149: bahn_zisch_0.ogg
+	reimport: step 150: balg_0.ogg
+	reimport: step 151: balg_1.ogg
+	reimport: step 152: balg_2.ogg
+	reimport: step 153: becken_0.ogg
 	reimport: step 154: bell_0.ogg
 	reimport: step 155: biber_0.ogg
 	reimport: step 156: biber_1.ogg
@@ -2957,24 +2969,18 @@ preload_reimporting_scene: end
 	reimport: step 171: funkeln_1.ogg
 	reimport: step 172: gast_schnarch_0.ogg
 	reimport: step 173: gast_schnarch_1.ogg
-	reimport: step 174: geldregen_0.ogg
-	reimport: step 175: geldregen_1.ogg
-	reimport: step 176: glocke_0.ogg
-	reimport: step 177: grunz_0.ogg
-	reimport: step 178: grunz_1.ogg
-	reimport: step 179: grunz_2.ogg
-	reimport: step 180: grunz_3.ogg
-	reimport: step 181: hammer_0.ogg
 	reimport: step 182: hammer_1.ogg
 	reimport: step 183: hammer_2.ogg
 	reimport: step 184: hammer_3.ogg
+	reimport: step 185: herz_0.ogg
 	reimport: step 186: herz_1.ogg
 	reimport: step 187: holzblock_0.ogg
-	reimport: step 189: huhn_1.ogg
+	reimport: step 188: huhn_0.ogg
 	reimport: step 190: huhn_2.ogg
 	reimport: step 191: huhu_0.ogg
 	reimport: step 192: huhu_1.ogg
 	reimport: step 193: dampf_0.ogg
+	reimport: step 194: dampf_1.ogg
 	reimport: step 195: donner_0.ogg
 	reimport: step 196: donner_1.ogg
 	reimport: step 197: donner_2.ogg
@@ -2991,7 +2997,6 @@ preload_reimporting_scene: end
 	reimport: step 208: erz_0.ogg
 	reimport: step 209: erz_1.ogg
 	reimport: step 210: erz_2.ogg
-	reimport: step 211: fall_0.ogg
 	reimport: step 212: fall_1.ogg
 	reimport: step 213: fall_2.ogg
 	reimport: step 214: fanfare_0.ogg
@@ -3003,13 +3008,15 @@ preload_reimporting_scene: end
 	reimport: step 220: feuerwerk_2.ogg
 	reimport: step 221: tuer_2.ogg
 	reimport: step 222: warnung_0.ogg
+	reimport: step 223: wuerfel_0.ogg
 	reimport: step 224: wuerfel_1.ogg
 	reimport: step 225: wuerfel_2.ogg
 	reimport: step 226: wusch_0.ogg
 	reimport: step 227: wusch_1.ogg
 	reimport: step 228: wusch_2.ogg
-	reimport: step 229: wusch_3.ogg
+	reimport: step 230: ziehen_0.ogg
 	reimport: step 231: zisch_0.ogg
+	reimport: step 232: zisch_1.ogg
 	reimport: step 233: zisch_2.ogg
 	reimport: step 234: z_grille_0.ogg
 	reimport: step 235: z_grille_1.ogg
@@ -3057,9 +3064,13 @@ preload_reimporting_scene: end
 	reimport: step 277: amboss_0.ogg
 	reimport: step 278: z_laub_0.ogg
 	reimport: step 279: z_laub_1.ogg
+	reimport: step 280: z_laub_2.ogg
 	reimport: step 281: z_summ_0.ogg
 	reimport: step 282: z_tropf_0.ogg
 	reimport: step 283: z_tropf_1.ogg
+	reimport: step 284: z_tropf_2.ogg
+	reimport: step 285: z_tropf_3.ogg
+	reimport: step 286: z_wind_0.ogg
 	reimport: step 287: z_wind_1.ogg
 	reimport: step 288: z01.ogg
 	reimport: step 289: z02.ogg
@@ -3067,43 +3078,67 @@ preload_reimporting_scene: end
 	reimport: step 291: z04.ogg
 	reimport: step 292: z05.ogg
 	reimport: step 293: z06.ogg
+	reimport: step 294: z07.ogg
 	reimport: step 295: z08.ogg
 	reimport: step 296: z09.ogg
+	reimport: step 297: schnatter_0.ogg
 	reimport: step 298: schnatter_1.ogg
 	reimport: step 299: schnatter_2.ogg
 	reimport: step 300: schnatter_3.ogg
 	reimport: step 301: schnee_0.ogg
+	reimport: step 302: schnee_1.ogg
 	reimport: step 303: schnee_2.ogg
 	reimport: step 304: schnee_3.ogg
+	reimport: step 305: schnurr_0.ogg
 	reimport: step 306: schwung_0.ogg
 	reimport: step 307: schwung_1.ogg
 	reimport: step 308: schwung_2.ogg
 	reimport: step 309: slap_0.ogg
 	reimport: step 310: slap_1.ogg
+	reimport: step 312: specht_1.ogg
 	reimport: step 313: specht_2.ogg
+	reimport: step 315: spritz_0.ogg
 	reimport: step 316: ritsch_2.ogg
 	reimport: step 317: ritsch_3.ogg
 	reimport: step 318: rumpel_0.ogg
 	reimport: step 319: rumpel_1.ogg
+	reimport: step 320: rumpel_2.ogg
 	reimport: step 321: saege_heult_0.ogg
 	reimport: step 322: saege_stotter_0.ogg
 	reimport: step 323: saege_stotter_1.ogg
 	reimport: step 324: saege_zug_0.ogg
 	reimport: step 325: saege_zug_1.ogg
+	reimport: step 326: schelle_0.ogg
 	reimport: step 327: scheppern_0.ogg
 	reimport: step 328: scheppern_1.ogg
+	reimport: step 329: scheppern_2.ogg
 	reimport: step 330: schere_0.ogg
 	reimport: step 331: schere_1.ogg
+	reimport: step 332: schere_2.ogg
+	reimport: step 333: schluck_0.ogg
+	reimport: step 334: schluck_1.ogg
+	reimport: step 335: step_holz_3.ogg
 	reimport: step 336: step_holz_4.ogg
 	reimport: step 337: step_sand_0.ogg
+	reimport: step 338: step_sand_1.ogg
 	reimport: step 339: step_sand_2.ogg
 	reimport: step 340: step_sand_3.ogg
 	reimport: step 341: step_schnee_0.ogg
 	reimport: step 342: step_schnee_1.ogg
 	reimport: step 343: step_schnee_2.ogg
+	reimport: step 344: step_schnee_3.ogg
+	reimport: step 345: step_schnee_4.ogg
 	reimport: step 346: step_stein_0.ogg
+	reimport: step 347: step_stein_1.ogg
 	reimport: step 348: step_stein_2.ogg
+	reimport: step 349: step_stein_3.ogg
+	reimport: step 350: stoff_0.ogg
 	reimport: step 351: stoff_1.ogg
+	reimport: step 352: stoff_2.ogg
+	reimport: step 353: summ_0.ogg
+	reimport: step 354: spritz_1.ogg
+	reimport: step 355: spritz_2.ogg
+	reimport: step 356: spritz_3.ogg
 	reimport: step 357: stein_0.ogg
 	reimport: step 358: stein_1.ogg
 	reimport: step 359: stein_2.ogg
@@ -3117,7 +3152,6 @@ preload_reimporting_scene: end
 	reimport: step 367: step_gras_4.ogg
 	reimport: step 368: step_gras_3.ogg
 	reimport: step 369: step_gras_2.ogg
-	reimport: step 370: step_gras_1.ogg
 	reimport: step 371: step_gras_0.ogg
 	reimport: step 372: Fredoka-Bold.ttf
 	reimport: step 373: Fredoka-Medium.ttf
@@ -3156,7 +3190,6 @@ preload_reimporting_scene: end
 	reimport: step 406: husten_1.ogg
 	reimport: step 407: kamera_0.ogg
 	reimport: step 408: kapi_0.ogg
-	reimport: step 409: kapi_1.ogg
 	reimport: step 410: kapi_2.ogg
 	reimport: step 411: kasse_0.ogg
 	reimport: step 412: kette_0.ogg
@@ -3171,12 +3204,12 @@ preload_reimporting_scene: end
 	reimport: step 421: kiste_1.ogg
 	reimport: step 422: kiste_2.ogg
 	reimport: step 423: klack_0.ogg
+	reimport: step 424: klack_1.ogg
 	reimport: step 425: klack_2.ogg
 	reimport: step 426: klack_3.ogg
 	reimport: step 427: klack_4.ogg
 	reimport: step 428: prost_1.ogg
 	reimport: step 429: prost_2.ogg
-	reimport: step 430: pusten_0.ogg
 	reimport: step 431: pusten_1.ogg
 	reimport: step 432: quak_0.ogg
 	reimport: step 433: quak_1.ogg
@@ -3206,9 +3239,11 @@ preload_reimporting_scene: end
 	reimport: step 457: papier_1.ogg
 	reimport: step 458: papier_2.ogg
 	reimport: step 459: papier_3.ogg
+	reimport: step 460: perfekt_0.ogg
 	reimport: step 461: perfekt_1.ogg
 	reimport: step 462: perfekt_2.ogg
 	reimport: step 463: pfiff_0.ogg
+	reimport: step 464: pfiff_1.ogg
 	reimport: step 465: ping_0.ogg
 	reimport: step 466: platsch_0.ogg
 	reimport: step 467: platsch_1.ogg
@@ -3216,10 +3251,12 @@ preload_reimporting_scene: end
 	reimport: step 469: platsch_3.ogg
 	reimport: step 470: pling_0.ogg
 	reimport: step 471: pling_1.ogg
+	reimport: step 472: pling_2.ogg
 	reimport: step 473: pluck_0.ogg
 	reimport: step 474: plumps_0.ogg
 	reimport: step 475: plumps_1.ogg
 	reimport: step 476: plumps_2.ogg
+	reimport: step 477: pop_0.ogg
 	reimport: step 478: pop_1.ogg
 	reimport: step 479: pop_2.ogg
 	reimport: step 480: pop_3.ogg
@@ -3303,11 +3340,13 @@ preload_reimporting_scene: end
 	reimport: step 558: huhn_0.ogg
 	reimport: step 559: huhn_1.ogg
 	reimport: step 560: huhn_2.ogg
+	reimport: step 561: huhu_0.ogg
 	reimport: step 562: huhu_1.ogg
 	reimport: step 563: dampf_0.ogg
 	reimport: step 564: dampf_1.ogg
 	reimport: step 565: donner_0.ogg
 	reimport: step 566: donner_1.ogg
+	reimport: step 567: donner_2.ogg
 	reimport: step 568: ei_mond_0.ogg
 	reimport: step 569: ei_wehwah_0.ogg
 	reimport: step 570: ente_0.ogg
@@ -3349,6 +3388,7 @@ preload_reimporting_scene: end
 	reimport: step 606: z_grille_2.ogg
 	reimport: step 607: z_grollen_0.ogg
 	reimport: step 608: z_grollen_1.ogg
+	reimport: step 609: z_kling_0.ogg
 	reimport: step 610: sz_horn_0.ogg
 	reimport: step 611: sz_schnarch_0.ogg
 	reimport: step 612: sz_schnarch_1.ogg
@@ -3429,8 +3469,10 @@ preload_reimporting_scene: end
 	reimport: step 687: ritsch_3.ogg
 	reimport: step 688: rumpel_0.ogg
 	reimport: step 689: rumpel_1.ogg
+	reimport: step 690: rumpel_2.ogg
 	reimport: step 691: saege_heult_0.ogg
 	reimport: step 692: saege_stotter_0.ogg
+	reimport: step 693: saege_stotter_1.ogg
 	reimport: step 694: saege_zug_0.ogg
 	reimport: step 695: saege_zug_1.ogg
 	reimport: step 696: schelle_0.ogg
@@ -3443,36 +3485,26 @@ preload_reimporting_scene: end
 	reimport: step 705: step_holz_3.ogg
 	reimport: step 706: step_holz_4.ogg
 	reimport: step 707: step_sand_0.ogg
-	reimport: step 708: step_sand_1.ogg
 	reimport: step 709: step_sand_2.ogg
 	reimport: step 710: step_sand_3.ogg
-	reimport: step 711: step_schnee_0.ogg
 	reimport: step 712: step_schnee_1.ogg
 	reimport: step 713: step_schnee_2.ogg
-	reimport: step 714: step_schnee_3.ogg
 	reimport: step 715: step_schnee_4.ogg
 	reimport: step 716: step_stein_0.ogg
-	reimport: step 717: step_stein_1.ogg
 	reimport: step 718: step_stein_2.ogg
 	reimport: step 719: step_stein_3.ogg
-	reimport: step 720: stoff_0.ogg
 	reimport: step 721: stoff_1.ogg
 	reimport: step 722: stoff_2.ogg
-	reimport: step 723: summ_0.ogg
 	reimport: step 724: spritz_1.ogg
 	reimport: step 725: spritz_2.ogg
-	reimport: step 726: spritz_3.ogg
 	reimport: step 727: stein_0.ogg
 	reimport: step 728: stein_1.ogg
-	reimport: step 729: stein_2.ogg
 	reimport: step 730: stein_3.ogg
 	reimport: step 731: step_erde_0.ogg
-	reimport: step 732: step_erde_1.ogg
 	reimport: step 733: step_erde_2.ogg
 	reimport: step 734: step_holz_2.ogg
 	reimport: step 736: step_holz_0.ogg
 	reimport: step 737: step_gras_4.ogg
-	reimport: step 738: step_gras_3.ogg
 	reimport: step 739: step_gras_2.ogg
 	reimport: step 740: step_gras_1.ogg
 	reimport: step 741: step_gras_0.ogg
@@ -3531,8 +3563,10 @@ preload_reimporting_scene: end
 	reimport: step 794: ww_regenbogen.png
 	reimport: step 795: ww_riese.png
 	reimport: step 796: ww_stuhl.png
+	reimport: step 797: ww_sumo.png
 	reimport: step 798: ww_trommel.png
 	reimport: step 799: wz_spitzhacke.png
+	reimport: step 800: wz_steinbaum.png
 	reimport: step 801: wz_zms.png
 	reimport: step 802: w_feuer.png
 	reimport: step 803: w_pinguin.png
@@ -3540,29 +3574,29 @@ preload_reimporting_scene: end
 	reimport: step 805: w_tanne.png
 	reimport: step 806: w_truhe.png
 	reimport: step 807: x_altar.png
+	reimport: step 808: x_lichtung.png
 	reimport: step 809: card.png
 	reimport: step 810: btn_press.png
+	reimport: step 811: btn_off.png
 	reimport: step 812: btn_hover.png
 	reimport: step 813: btn_green.png
 	reimport: step 814: btn.png
-	reimport: step 815: blatt.png
 	reimport: step 816: bar.png
 	reimport: step 817: banner_green.png
 	reimport: step 818: banner_gold.png
 	reimport: step 819: banner.png
 	reimport: step 820: bag.png
-	reimport: step 821: stroh.png
 	reimport: step 822: stein.png
 	reimport: step 823: schindeln.png
 	reimport: step 824: rinde_gold.png
 	reimport: step 825: rinde_boss.png
 	reimport: step 826: icon.png
-	reimport: step 827: titel.jpg
 	reimport: step 828: tab_on.png
 	reimport: step 829: tab.png
 	reimport: step 830: shield.png
 	reimport: step 831: ranke.png
 	reimport: step 832: panel.png
+	reimport: step 833: hud.png
 	reimport: step 834: gluehwurm.png
 	reimport: step 835: fill_wood.png
 	reimport: step 836: fill_green.png
@@ -3584,20 +3618,16 @@ preload_reimporting_scene: end
 	reimport: step 852: laube.png
 	reimport: step 853: laub.png
 	reimport: step 854: kristall.png
-	reimport: step 855: halme.png
 	reimport: step 856: flamme.png
 	reimport: step 857: fell.png
-	reimport: step 858: camp_vorher.png
 	reimport: step 859: blatt.png
 	reimport: step 860: rinden.png
 	reimport: step 861: rinde.png
 	reimport: step 862: puff.png
 	reimport: step 863: planken.png
 	reimport: step 864: opafoto_5.jpg
-	reimport: step 865: opafoto_4.jpg
 	reimport: step 866: opafoto_3.jpg
 	reimport: step 867: opafoto_2.jpg
-	reimport: step 868: opafoto_1.jpg
 	reimport: step 869: opafoto_0.jpg
 	reimport: step 870: mix_stroh.png
 	reimport: step 871: mix_stoff.png
@@ -3606,8 +3636,10 @@ preload_reimporting_scene: end
 	reimport: step 874: mix_planken.png
 	reimport: step 875: mix_papier.png
 	reimport: step 876: mix_metall.png
+	reimport: step 877: fund_gebiss.png
 	reimport: step 878: fund_helm.png
 	reimport: step 879: fund_kompass.png
+	reimport: step 880: fund_kuckuck.png
 	reimport: step 881: fund_laterne.png
 	reimport: step 882: fund_loeffel.png
 	reimport: step 883: fund_muecke.png
@@ -3631,29 +3663,27 @@ preload_reimporting_scene: end
 	reimport: step 901: helfer0.png
 	reimport: step 902: helfer1.png
 	reimport: step 903: helfer2.png
+	reimport: step 904: helfer3.png
 	reimport: step 905: helfer4.png
 	reimport: step 906: helfer5.png
+	reimport: step 907: helfer6.png
 	reimport: step 908: ein_ofen.png
 	reimport: step 909: ein_pferd.png
-	reimport: step 911: ein_schrank.png
+	reimport: step 910: ein_schaukelstuhl.png
 	reimport: step 912: ein_schreibtisch.png
-	reimport: step 914: ein_sofa.png
+	reimport: step 913: ein_sessel.png
 	reimport: step 915: ein_spiegel.png
-	reimport: step 917: ein_stuhl.png
+	reimport: step 916: ein_standuhr.png
 	reimport: step 918: ein_teppich.png
-	reimport: step 920: ein_trophaeen.png
+	reimport: step 919: ein_tisch.png
 	reimport: step 921: ein_truhe.png
 	reimport: step 922: ein_wanduhr.png
-	reimport: step 923: ein_zaehl.png
 	reimport: step 924: ein_zuber.png
 	reimport: step 925: ent.png
-	reimport: step 926: fab_m0.png
 	reimport: step 927: fab_m1.png
 	reimport: step 928: fab_m2.png
-	reimport: step 929: fab_m3.png
 	reimport: step 930: fab_m4.png
 	reimport: step 931: fab_trichter.png
-	reimport: step 932: faultier.png
 	reimport: step 933: fee.png
 	reimport: step 934: fiete.png
 	reimport: step 935: floesserhaken.png
@@ -3668,28 +3698,32 @@ preload_reimporting_scene: end
 	reimport: step 944: item_fisch.png
 	reimport: step 945: item_fossil.png
 	reimport: step 946: item_gitarre.png
+	reimport: step 947: item_glaterne.png
 	reimport: step 948: item_glueck.png
 	reimport: step 949: item_gluterz.png
+	reimport: step 950: item_gold.png
 	reimport: step 951: item_goldfisch.png
 	reimport: step 952: item_goldpilz.png
 	reimport: step 953: item_gras.png
 	reimport: step 954: item_graspflanze.png
 	reimport: step 955: item_grillfisch.png
+	reimport: step 956: item_haengematte.png
 	reimport: step 957: item_harz.png
 	reimport: step 958: item_hocker.png
+	reimport: step 959: item_holzkiste.png
 	reimport: step 960: item_honig.png
 	reimport: step 961: item_joint.png
 	reimport: step 963: item_karte.png
 	reimport: step 964: item_keil.png
 	reimport: step 966: item_kiste.png
 	reimport: step 967: item_klompen.png
+	reimport: step 968: item_knubbel.png
 	reimport: step 969: item_kohle.png
 	reimport: step 970: item_kokos.png
 	reimport: step 972: helm.png
 	reimport: step 973: hi_blume0.png
 	reimport: step 975: hi_blume2.png
 	reimport: step 976: hi_blume3.png
-	reimport: step 977: hi_blume4.png
 	reimport: step 978: hi_stein.png
 	reimport: step 979: ht_foto.png
 	reimport: step 981: ht_karte.png
@@ -3700,7 +3734,6 @@ preload_reimporting_scene: end
 	reimport: step 986: hut_0.png
 	reimport: step 987: hut_1.png
 	reimport: step 988: hut_2.png
-	reimport: step 989: hut_3.png
 	reimport: step 990: hut_4.png
 	reimport: step 991: hut_5.png
 	reimport: step 992: hut_6.png
@@ -3709,6 +3742,7 @@ preload_reimporting_scene: end
 	reimport: step 995: hut_9.png
 	reimport: step 996: hut_10.png
 	reimport: step 997: insel.png
+	reimport: step 998: item_banane.png
 	reimport: step 999: item_bernstein.png
 	reimport: step 1000: item_boot.png
 	reimport: step 1001: item_edelholz.png
@@ -3717,6 +3751,7 @@ preload_reimporting_scene: end
 	reimport: step 1004: au_huette3.png
 	reimport: step 1005: au_huette4.png
 	reimport: step 1006: au_huette5.png
+	reimport: step 1007: au_magnet.png
 	reimport: step 1008: au_muehle2.png
 	reimport: step 1009: feuerwerk.glb
 import: begin: Import Scene steps: 104
