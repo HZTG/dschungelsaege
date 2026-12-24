@@ -4,6 +4,7 @@ extends Node
 
 const M := preload("res://mega_masse.gd")
 const KIPP := 7.4            # ab hier fällt er richtig
+const SCHNITT := 9.6         # Kamera springt nach hinten, sonst fällt er vorne aus dem Bild
 const BUMS := 10.2           # hier schlägt er auf
 const ENDE := 14.5
 const LANG := 175.0
@@ -64,8 +65,8 @@ func _kamera(z: float) -> Array:
 	if z < 3.2:
 		var k := z / 3.2
 		return [g.welt(M.P(lerpf(30.0, 22.0, k), 34.0, lerpf(3.0, 5.0, k))), g.welt(M.P(M.LIEG_W, 8.0, lerpf(6.0, 34.0, k * k)))]
-	if z > BUMS + 0.5:  # von hinten über den Stumpf: so sieht man den ganzen Stamm liegen
-		var k3 := (z - BUMS - 0.5) / (ENDE - BUMS)
+	if z > SCHNITT:  # von hinten über den Stumpf: so sieht man ihn aufschlagen und liegen
+		var k3 := (z - SCHNITT) / (ENDE - BUMS)
 		return [g.welt(M.P(255.0, lerpf(30.0, 46.0, k3), lerpf(50.0, 66.0, k3))), g.welt(M.P(M.LIEG_W, 75.0))]
 	var k2 := smoothstep(3.2, ENDE - 1.0, z)
 	var weit := M.P(M.LIEG_W, 62.0)
@@ -74,7 +75,7 @@ func _kamera(z: float) -> Array:
 
 func _film_takt(z: float) -> void:
 	main.env_res.fog_density = 0.0009  # klare Luft fürs Bild, welt2 holt den Dunst zurück
-	main.film.sagen(tr("Er knarrt.") if z < 3.2 else (tr("Er kippt!") if z < KIPP else ("" if z < BUMS else tr("BAUM FÄLLT!"))))
+	main.film.sagen(tr("Er knarrt.") if z < 3.2 else (tr("Er kippt!") if z < KIPP else (tr("BAUM FÄLLT!") if z < BUMS else "")))
 
 
 ## Neigung in Grad zur Zeit z

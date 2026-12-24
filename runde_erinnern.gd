@@ -332,7 +332,7 @@ class Kenner extends Grund:
 		var f := frage()
 		for i in 3:
 			tafel[i].text = f[1][i]
-			tafel[i].font_size = 44 if str(f[1][i]).length() < 14 else 32
+			tafel[i].font_size = clampi(620 / maxi(1, str(f[1][i]).length()), 32, 88)
 		ton("ausruf", welt(Vector3(0, 3, -2)), -4.0, 0.6)
 		sagen(f[0], Vector3(0, 5.2, -3.0), 60.0)
 
