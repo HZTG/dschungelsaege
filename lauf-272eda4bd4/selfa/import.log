@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 424
+update_scripts_classes: begin: Registering global classes... steps: 423
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -432,7 +432,6 @@ update_scripts_classes: begin: Registering global classes... steps: 424
 	update_scripts_classes: step 420: 
 	update_scripts_classes: step 421: 
 	update_scripts_classes: step 422: 
-	update_scripts_classes: step 423: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 1183
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -1619,7 +1618,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1183
 	_update_scan_actions: step 1181: titel.jpg
 	_update_scan_actions: step 1182: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 424
+update_script_paths_documentation: begin: Updating scripts documentation steps: 423
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
 	update_script_paths_documentation: step 2: noten.gd
@@ -1722,6 +1721,10 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 99: freunde.gd
 	update_script_paths_documentation: step 100: froschbad.gd
 	update_script_paths_documentation: step 101: fundwerk.gd
+SCRIPT ERROR: Parse Error: Expected indented block after "for" block.
+          at: GDScript::reload (res://funktionen.gd:771)
+ERROR: Failed to load script "res://funktionen.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 102: funktionen.gd
 	update_script_paths_documentation: step 103: gaensehaut.gd
 	update_script_paths_documentation: step 104: garten.gd
@@ -1821,6 +1824,10 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 198: looks.gd
 	update_script_paths_documentation: step 199: luecken.gd
 	update_script_paths_documentation: step 200: lustig.gd
+SCRIPT ERROR: Parse Error: Could not resolve script "res://funktionen.gd".
+          at: GDScript::reload (res://main.gd:1756)
+ERROR: Failed to load script "res://main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 201: main.gd
 	update_script_paths_documentation: step 202: megafern.gd
 	update_script_paths_documentation: step 203: megagesicht.gd
@@ -1842,208 +1849,207 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 219: mitspieler.gd
 	update_script_paths_documentation: step 220: mixfarben.gd
 	update_script_paths_documentation: step 221: modell_import.gd
-	update_script_paths_documentation: step 222: moebel_zweit.gd
-	update_script_paths_documentation: step 223: momente.gd
-	update_script_paths_documentation: step 224: mond.gd
-	update_script_paths_documentation: step 225: morgenrot.gd
-	update_script_paths_documentation: step 226: museum.gd
-	update_script_paths_documentation: step 227: musikanten.gd
-	update_script_paths_documentation: step 228: nachtleben.gd
-	update_script_paths_documentation: step 229: namensschild.gd
-	update_script_paths_documentation: step 230: natur.gd
-	update_script_paths_documentation: step 231: netze.gd
-	update_script_paths_documentation: step 232: netzwelt.gd
-	update_script_paths_documentation: step 233: neuort.gd
-	update_script_paths_documentation: step 234: notizbuch.gd
-	update_script_paths_documentation: step 235: opaaxt.gd
-	update_script_paths_documentation: step 236: opafotos.gd
-	update_script_paths_documentation: step 237: opaknips.gd
-	update_script_paths_documentation: step 238: opaspur.gd
-	update_script_paths_documentation: step 239: ort7.gd
-	update_script_paths_documentation: step 240: orte6.gd
-	update_script_paths_documentation: step 241: pakete.gd
-	update_script_paths_documentation: step 242: papier.gd
-	update_script_paths_documentation: step 243: pause.gd
-	update_script_paths_documentation: step 244: pech.gd
-	update_script_paths_documentation: step 245: plattform.gd
-	update_script_paths_documentation: step 246: player.gd
-	update_script_paths_documentation: step 247: polaroid.gd
-	update_script_paths_documentation: step 248: posten.gd
-	update_script_paths_documentation: step 249: probe.gd
-	update_script_paths_documentation: step 250: quatsch.gd
-	update_script_paths_documentation: step 251: rangtafel.gd
-	update_script_paths_documentation: step 252: raten.gd
-	update_script_paths_documentation: step 253: rathaus.gd
-	update_script_paths_documentation: step 254: rauch.gd
-	update_script_paths_documentation: step 255: rauchen.gd
-	update_script_paths_documentation: step 256: regal.gd
-	update_script_paths_documentation: step 257: riesen.gd
-	update_script_paths_documentation: step 258: riesenkunst.gd
-	update_script_paths_documentation: step 259: riesenrad.gd
-	update_script_paths_documentation: step 260: ritz6.gd
-	update_script_paths_documentation: step 261: rivale.gd
-	update_script_paths_documentation: step 262: rodeln.gd
-	update_script_paths_documentation: step 263: roll3d.gd
-	update_script_paths_documentation: step 264: roll.gd
-	update_script_paths_documentation: step 265: ruckel.gd
-	update_script_paths_documentation: step 266: rucksack3d.gd
-	update_script_paths_documentation: step 267: rueckblick.gd
-	update_script_paths_documentation: step 268: rueckgabe.gd
-	update_script_paths_documentation: step 269: rueckkehr.gd
-	update_script_paths_documentation: step 270: rueckspulen.gd
-	update_script_paths_documentation: step 271: ruhebank.gd
-	update_script_paths_documentation: step 272: ruhm.gd
-	update_script_paths_documentation: step 273: runde.gd
-	update_script_paths_documentation: step 274: runde_basis.gd
-	update_script_paths_documentation: step 275: runde_chor.gd
-	update_script_paths_documentation: step 276: runde_erinnern.gd
-	update_script_paths_documentation: step 277: runde_gedaechtnis.gd
-	update_script_paths_documentation: step 278: runde_gross.gd
-	update_script_paths_documentation: step 279: runde_jahr.gd
-	update_script_paths_documentation: step 280: runde_orte.gd
-	update_script_paths_documentation: step 281: runde_story.gd
-	update_script_paths_documentation: step 282: runde_tempo.gd
-	update_script_paths_documentation: step 283: runde_zweit.gd
-	update_script_paths_documentation: step 284: sachen.gd
-	update_script_paths_documentation: step 285: saegebau.gd
-	update_script_paths_documentation: step 286: sammler.gd
-	update_script_paths_documentation: step 287: schaukelstuhl.gd
-	update_script_paths_documentation: step 288: schilder.gd
-	update_script_paths_documentation: step 289: schildinsel.gd
-	update_script_paths_documentation: step 290: schleichen.gd
-	update_script_paths_documentation: step 291: schleife.gd
-	update_script_paths_documentation: step 292: schneeball.gd
-	update_script_paths_documentation: step 293: schrift.gd
-	update_script_paths_documentation: step 294: schwein.gd
-	update_script_paths_documentation: step 295: seefische.gd
-	update_script_paths_documentation: step 296: simbot.gd
-	update_script_paths_documentation: step 297: skulpturen.gd
-	update_script_paths_documentation: step 298: spaetzonen.gd
-	update_script_paths_documentation: step 299: spaet_banane.gd
-	update_script_paths_documentation: step 300: spaet_baum.gd
-	update_script_paths_documentation: step 301: spaet_blume.gd
-	update_script_paths_documentation: step 302: spaet_ding.gd
-	update_script_paths_documentation: step 303: spaet_ereignis.gd
-	update_script_paths_documentation: step 304: spaet_fenster.gd
-	update_script_paths_documentation: step 305: spaet_geysir.gd
-	update_script_paths_documentation: step 306: spaet_grotte.gd
-	update_script_paths_documentation: step 307: spaet_inseln.gd
-	update_script_paths_documentation: step 308: spaet_kaefer.gd
-	update_script_paths_documentation: step 309: spaet_klaus.gd
-	update_script_paths_documentation: step 310: spaet_kuckuck.gd
-	update_script_paths_documentation: step 311: spaet_mega.gd
-	update_script_paths_documentation: step 312: spaet_mondtheater.gd
-	update_script_paths_documentation: step 313: spaet_orgel.gd
-	update_script_paths_documentation: step 314: spaet_riese.gd
-	update_script_paths_documentation: step 315: spaet_rutsche.gd
-	update_script_paths_documentation: step 316: spaet_saege.gd
-	update_script_paths_documentation: step 317: spaet_schiff.gd
-	update_script_paths_documentation: step 318: spaet_schmiede.gd
-	update_script_paths_documentation: step 319: spaet_trude.gd
-	update_script_paths_documentation: step 320: spaet_wal.gd
-	update_script_paths_documentation: step 321: spassort.gd
-	update_script_paths_documentation: step 322: speicher.gd
-	update_script_paths_documentation: step 323: spiegelteich.gd
-	update_script_paths_documentation: step 324: spiel6.gd
-	update_script_paths_documentation: step 325: spiel.gd
-	update_script_paths_documentation: step 326: sprache.gd
-	update_script_paths_documentation: step 327: sprechblasen.gd
-	update_script_paths_documentation: step 328: stammkunden.gd
-	update_script_paths_documentation: step 329: startmenu.gd
-	update_script_paths_documentation: step 330: stationen.gd
-	update_script_paths_documentation: step 331: sternhimmel.gd
-	update_script_paths_documentation: step 332: sternrakete.gd
-	update_script_paths_documentation: step 333: sternwarte.gd
-	update_script_paths_documentation: step 334: stoerer.gd
-	update_script_paths_documentation: step 335: sturbaum.gd
-	update_script_paths_documentation: step 336: sumo.gd
-	update_script_paths_documentation: step 337: tagesding.gd
-	update_script_paths_documentation: step 338: talentbaum.gd
-	update_script_paths_documentation: step 339: tauziehen.gd
-	update_script_paths_documentation: step 340: taverne.gd
-	update_script_paths_documentation: step 341: team.gd
-	update_script_paths_documentation: step 342: teamtag.gd
-	update_script_paths_documentation: step 343: tempel.gd
-	update_script_paths_documentation: step 344: tiefe.gd
-	update_script_paths_documentation: step 345: tierbuch.gd
-	update_script_paths_documentation: step 346: tiere.gd
-	update_script_paths_documentation: step 347: tierfigur.gd
-	update_script_paths_documentation: step 348: tierfutter.gd
-	update_script_paths_documentation: step 349: tierhof.gd
-	update_script_paths_documentation: step 350: tierlehre.gd
-	update_script_paths_documentation: step 351: tipps.gd
-	update_script_paths_documentation: step 352: totems.gd
-	update_script_paths_documentation: step 353: touch.gd
-	update_script_paths_documentation: step 354: trampolin.gd
-	update_script_paths_documentation: step 355: trupp.gd
-	update_script_paths_documentation: step 356: tutlauf.gd
-	update_script_paths_documentation: step 357: tutorial.gd
-	update_script_paths_documentation: step 358: ueberspiel.gd
-	update_script_paths_documentation: step 359: ui_seele.gd
-	update_script_paths_documentation: step 360: ui_werte.gd
-	update_script_paths_documentation: step 361: umzug.gd
-	update_script_paths_documentation: step 362: unterholz.gd
-	update_script_paths_documentation: step 363: updatepruef.gd
-	update_script_paths_documentation: step 364: upgfenster.gd
-	update_script_paths_documentation: step 365: verborgen.gd
-	update_script_paths_documentation: step 366: verb_ding.gd
-	update_script_paths_documentation: step 367: verb_dorf.gd
-	update_script_paths_documentation: step 368: verb_karte.gd
-	update_script_paths_documentation: step 369: verb_labyrinth.gd
-	update_script_paths_documentation: step 370: verb_tuer.gd
-	update_script_paths_documentation: step 371: verb_wurzel.gd
-	update_script_paths_documentation: step 372: vermittlung.gd
-	update_script_paths_documentation: step 373: viertel.gd
-	update_script_paths_documentation: step 374: waechter.gd
-	update_script_paths_documentation: step 375: waldding.gd
-	update_script_paths_documentation: step 376: waldneu.gd
-	update_script_paths_documentation: step 377: waldradio.gd
-	update_script_paths_documentation: step 378: waldtanz.gd
-	update_script_paths_documentation: step 379: waldwunsch.gd
-	update_script_paths_documentation: step 380: waldzonen.gd
-	update_script_paths_documentation: step 381: waldzufall.gd
-	update_script_paths_documentation: step 382: waschbaer.gd
-	update_script_paths_documentation: step 383: wegvogel.gd
-	update_script_paths_documentation: step 384: wegweiser.gd
-	update_script_paths_documentation: step 385: welt2.gd
-	update_script_paths_documentation: step 386: welt3.gd
-	update_script_paths_documentation: step 387: welt6.gd
-	update_script_paths_documentation: step 388: welten.gd
-	update_script_paths_documentation: step 389: weltkopie.gd
-	update_script_paths_documentation: step 390: weltschau.gd
-	update_script_paths_documentation: step 391: weltwahl.gd
-	update_script_paths_documentation: step 392: werbung.gd
-	update_script_paths_documentation: step 393: werkbank2.gd
-	update_script_paths_documentation: step 394: werkstatt.gd
-	update_script_paths_documentation: step 395: werkzeuge2.gd
-	update_script_paths_documentation: step 396: wettbewerb.gd
-	update_script_paths_documentation: step 397: wetterhaus.gd
-	update_script_paths_documentation: step 398: wetterwette.gd
-	update_script_paths_documentation: step 399: wettkampf.gd
-	update_script_paths_documentation: step 400: wiesen.gd
-	update_script_paths_documentation: step 401: wildschau.gd
-	update_script_paths_documentation: step 402: wippe.gd
-	update_script_paths_documentation: step 403: wirt.gd
-	update_script_paths_documentation: step 404: witzbaum.gd
-	update_script_paths_documentation: step 405: wrack.gd
-	update_script_paths_documentation: step 406: wuensche.gd
-	update_script_paths_documentation: step 407: wunder.gd
-	update_script_paths_documentation: step 408: wunsch_zweit.gd
-	update_script_paths_documentation: step 409: wurf.gd
-	update_script_paths_documentation: step 410: zeitkapsel.gd
-	update_script_paths_documentation: step 411: zeitung.gd
-	update_script_paths_documentation: step 412: zettelbaum.gd
-	update_script_paths_documentation: step 413: zielkarte.gd
-	update_script_paths_documentation: step 414: zielmodul.gd
-	update_script_paths_documentation: step 415: zirkus.gd
-	update_script_paths_documentation: step 416: zonen.gd
-	update_script_paths_documentation: step 417: zonenleute.gd
-	update_script_paths_documentation: step 418: zonentexte.gd
-	update_script_paths_documentation: step 419: zonentor.gd
-	update_script_paths_documentation: step 420: zucht.gd
-	update_script_paths_documentation: step 421: zunft.gd
-	update_script_paths_documentation: step 422: zwischen2.gd
-	update_script_paths_documentation: step 423: zwischen.gd
+	update_script_paths_documentation: step 222: momente.gd
+	update_script_paths_documentation: step 223: mond.gd
+	update_script_paths_documentation: step 224: morgenrot.gd
+	update_script_paths_documentation: step 225: museum.gd
+	update_script_paths_documentation: step 226: musikanten.gd
+	update_script_paths_documentation: step 227: nachtleben.gd
+	update_script_paths_documentation: step 228: namensschild.gd
+	update_script_paths_documentation: step 229: natur.gd
+	update_script_paths_documentation: step 230: netze.gd
+	update_script_paths_documentation: step 231: netzwelt.gd
+	update_script_paths_documentation: step 232: neuort.gd
+	update_script_paths_documentation: step 233: notizbuch.gd
+	update_script_paths_documentation: step 234: opaaxt.gd
+	update_script_paths_documentation: step 235: opafotos.gd
+	update_script_paths_documentation: step 236: opaknips.gd
+	update_script_paths_documentation: step 237: opaspur.gd
+	update_script_paths_documentation: step 238: ort7.gd
+	update_script_paths_documentation: step 239: orte6.gd
+	update_script_paths_documentation: step 240: pakete.gd
+	update_script_paths_documentation: step 241: papier.gd
+	update_script_paths_documentation: step 242: pause.gd
+	update_script_paths_documentation: step 243: pech.gd
+	update_script_paths_documentation: step 244: plattform.gd
+	update_script_paths_documentation: step 245: player.gd
+	update_script_paths_documentation: step 246: polaroid.gd
+	update_script_paths_documentation: step 247: posten.gd
+	update_script_paths_documentation: step 248: probe.gd
+	update_script_paths_documentation: step 249: quatsch.gd
+	update_script_paths_documentation: step 250: rangtafel.gd
+	update_script_paths_documentation: step 251: raten.gd
+	update_script_paths_documentation: step 252: rathaus.gd
+	update_script_paths_documentation: step 253: rauch.gd
+	update_script_paths_documentation: step 254: rauchen.gd
+	update_script_paths_documentation: step 255: regal.gd
+	update_script_paths_documentation: step 256: riesen.gd
+	update_script_paths_documentation: step 257: riesenkunst.gd
+	update_script_paths_documentation: step 258: riesenrad.gd
+	update_script_paths_documentation: step 259: ritz6.gd
+	update_script_paths_documentation: step 260: rivale.gd
+	update_script_paths_documentation: step 261: rodeln.gd
+	update_script_paths_documentation: step 262: roll3d.gd
+	update_script_paths_documentation: step 263: roll.gd
+	update_script_paths_documentation: step 264: ruckel.gd
+	update_script_paths_documentation: step 265: rucksack3d.gd
+	update_script_paths_documentation: step 266: rueckblick.gd
+	update_script_paths_documentation: step 267: rueckgabe.gd
+	update_script_paths_documentation: step 268: rueckkehr.gd
+	update_script_paths_documentation: step 269: rueckspulen.gd
+	update_script_paths_documentation: step 270: ruhebank.gd
+	update_script_paths_documentation: step 271: ruhm.gd
+	update_script_paths_documentation: step 272: runde.gd
+	update_script_paths_documentation: step 273: runde_basis.gd
+	update_script_paths_documentation: step 274: runde_chor.gd
+	update_script_paths_documentation: step 275: runde_erinnern.gd
+	update_script_paths_documentation: step 276: runde_gedaechtnis.gd
+	update_script_paths_documentation: step 277: runde_gross.gd
+	update_script_paths_documentation: step 278: runde_jahr.gd
+	update_script_paths_documentation: step 279: runde_orte.gd
+	update_script_paths_documentation: step 280: runde_story.gd
+	update_script_paths_documentation: step 281: runde_tempo.gd
+	update_script_paths_documentation: step 282: runde_zweit.gd
+	update_script_paths_documentation: step 283: sachen.gd
+	update_script_paths_documentation: step 284: saegebau.gd
+	update_script_paths_documentation: step 285: sammler.gd
+	update_script_paths_documentation: step 286: schaukelstuhl.gd
+	update_script_paths_documentation: step 287: schilder.gd
+	update_script_paths_documentation: step 288: schildinsel.gd
+	update_script_paths_documentation: step 289: schleichen.gd
+	update_script_paths_documentation: step 290: schleife.gd
+	update_script_paths_documentation: step 291: schneeball.gd
+	update_script_paths_documentation: step 292: schrift.gd
+	update_script_paths_documentation: step 293: schwein.gd
+	update_script_paths_documentation: step 294: seefische.gd
+	update_script_paths_documentation: step 295: simbot.gd
+	update_script_paths_documentation: step 296: skulpturen.gd
+	update_script_paths_documentation: step 297: spaetzonen.gd
+	update_script_paths_documentation: step 298: spaet_banane.gd
+	update_script_paths_documentation: step 299: spaet_baum.gd
+	update_script_paths_documentation: step 300: spaet_blume.gd
+	update_script_paths_documentation: step 301: spaet_ding.gd
+	update_script_paths_documentation: step 302: spaet_ereignis.gd
+	update_script_paths_documentation: step 303: spaet_fenster.gd
+	update_script_paths_documentation: step 304: spaet_geysir.gd
+	update_script_paths_documentation: step 305: spaet_grotte.gd
+	update_script_paths_documentation: step 306: spaet_inseln.gd
+	update_script_paths_documentation: step 307: spaet_kaefer.gd
+	update_script_paths_documentation: step 308: spaet_klaus.gd
+	update_script_paths_documentation: step 309: spaet_kuckuck.gd
+	update_script_paths_documentation: step 310: spaet_mega.gd
+	update_script_paths_documentation: step 311: spaet_mondtheater.gd
+	update_script_paths_documentation: step 312: spaet_orgel.gd
+	update_script_paths_documentation: step 313: spaet_riese.gd
+	update_script_paths_documentation: step 314: spaet_rutsche.gd
+	update_script_paths_documentation: step 315: spaet_saege.gd
+	update_script_paths_documentation: step 316: spaet_schiff.gd
+	update_script_paths_documentation: step 317: spaet_schmiede.gd
+	update_script_paths_documentation: step 318: spaet_trude.gd
+	update_script_paths_documentation: step 319: spaet_wal.gd
+	update_script_paths_documentation: step 320: spassort.gd
+	update_script_paths_documentation: step 321: speicher.gd
+	update_script_paths_documentation: step 322: spiegelteich.gd
+	update_script_paths_documentation: step 323: spiel6.gd
+	update_script_paths_documentation: step 324: spiel.gd
+	update_script_paths_documentation: step 325: sprache.gd
+	update_script_paths_documentation: step 326: sprechblasen.gd
+	update_script_paths_documentation: step 327: stammkunden.gd
+	update_script_paths_documentation: step 328: startmenu.gd
+	update_script_paths_documentation: step 329: stationen.gd
+	update_script_paths_documentation: step 330: sternhimmel.gd
+	update_script_paths_documentation: step 331: sternrakete.gd
+	update_script_paths_documentation: step 332: sternwarte.gd
+	update_script_paths_documentation: step 333: stoerer.gd
+	update_script_paths_documentation: step 334: sturbaum.gd
+	update_script_paths_documentation: step 335: sumo.gd
+	update_script_paths_documentation: step 336: tagesding.gd
+	update_script_paths_documentation: step 337: talentbaum.gd
+	update_script_paths_documentation: step 338: tauziehen.gd
+	update_script_paths_documentation: step 339: taverne.gd
+	update_script_paths_documentation: step 340: team.gd
+	update_script_paths_documentation: step 341: teamtag.gd
+	update_script_paths_documentation: step 342: tempel.gd
+	update_script_paths_documentation: step 343: tiefe.gd
+	update_script_paths_documentation: step 344: tierbuch.gd
+	update_script_paths_documentation: step 345: tiere.gd
+	update_script_paths_documentation: step 346: tierfigur.gd
+	update_script_paths_documentation: step 347: tierfutter.gd
+	update_script_paths_documentation: step 348: tierhof.gd
+	update_script_paths_documentation: step 349: tierlehre.gd
+	update_script_paths_documentation: step 350: tipps.gd
+	update_script_paths_documentation: step 351: totems.gd
+	update_script_paths_documentation: step 352: touch.gd
+	update_script_paths_documentation: step 353: trampolin.gd
+	update_script_paths_documentation: step 354: trupp.gd
+	update_script_paths_documentation: step 355: tutlauf.gd
+	update_script_paths_documentation: step 356: tutorial.gd
+	update_script_paths_documentation: step 357: ueberspiel.gd
+	update_script_paths_documentation: step 358: ui_seele.gd
+	update_script_paths_documentation: step 359: ui_werte.gd
+	update_script_paths_documentation: step 360: umzug.gd
+	update_script_paths_documentation: step 361: unterholz.gd
+	update_script_paths_documentation: step 362: updatepruef.gd
+	update_script_paths_documentation: step 363: upgfenster.gd
+	update_script_paths_documentation: step 364: verborgen.gd
+	update_script_paths_documentation: step 365: verb_ding.gd
+	update_script_paths_documentation: step 366: verb_dorf.gd
+	update_script_paths_documentation: step 367: verb_karte.gd
+	update_script_paths_documentation: step 368: verb_labyrinth.gd
+	update_script_paths_documentation: step 369: verb_tuer.gd
+	update_script_paths_documentation: step 370: verb_wurzel.gd
+	update_script_paths_documentation: step 371: vermittlung.gd
+	update_script_paths_documentation: step 372: viertel.gd
+	update_script_paths_documentation: step 373: waechter.gd
+	update_script_paths_documentation: step 374: waldding.gd
+	update_script_paths_documentation: step 375: waldneu.gd
+	update_script_paths_documentation: step 376: waldradio.gd
+	update_script_paths_documentation: step 377: waldtanz.gd
+	update_script_paths_documentation: step 378: waldwunsch.gd
+	update_script_paths_documentation: step 379: waldzonen.gd
+	update_script_paths_documentation: step 380: waldzufall.gd
+	update_script_paths_documentation: step 381: waschbaer.gd
+	update_script_paths_documentation: step 382: wegvogel.gd
+	update_script_paths_documentation: step 383: wegweiser.gd
+	update_script_paths_documentation: step 384: welt2.gd
+	update_script_paths_documentation: step 385: welt3.gd
+	update_script_paths_documentation: step 386: welt6.gd
+	update_script_paths_documentation: step 387: welten.gd
+	update_script_paths_documentation: step 388: weltkopie.gd
+	update_script_paths_documentation: step 389: weltschau.gd
+	update_script_paths_documentation: step 390: weltwahl.gd
+	update_script_paths_documentation: step 391: werbung.gd
+	update_script_paths_documentation: step 392: werkbank2.gd
+	update_script_paths_documentation: step 393: werkstatt.gd
+	update_script_paths_documentation: step 394: werkzeuge2.gd
+	update_script_paths_documentation: step 395: wettbewerb.gd
+	update_script_paths_documentation: step 396: wetterhaus.gd
+	update_script_paths_documentation: step 397: wetterwette.gd
+	update_script_paths_documentation: step 398: wettkampf.gd
+	update_script_paths_documentation: step 399: wiesen.gd
+	update_script_paths_documentation: step 400: wildschau.gd
+	update_script_paths_documentation: step 401: wippe.gd
+	update_script_paths_documentation: step 402: wirt.gd
+	update_script_paths_documentation: step 403: witzbaum.gd
+	update_script_paths_documentation: step 404: wrack.gd
+	update_script_paths_documentation: step 405: wuensche.gd
+	update_script_paths_documentation: step 406: wunder.gd
+	update_script_paths_documentation: step 407: wunsch_zweit.gd
+	update_script_paths_documentation: step 408: wurf.gd
+	update_script_paths_documentation: step 409: zeitkapsel.gd
+	update_script_paths_documentation: step 410: zeitung.gd
+	update_script_paths_documentation: step 411: zettelbaum.gd
+	update_script_paths_documentation: step 412: zielkarte.gd
+	update_script_paths_documentation: step 413: zielmodul.gd
+	update_script_paths_documentation: step 414: zirkus.gd
+	update_script_paths_documentation: step 415: zonen.gd
+	update_script_paths_documentation: step 416: zonenleute.gd
+	update_script_paths_documentation: step 417: zonentexte.gd
+	update_script_paths_documentation: step 418: zonentor.gd
+	update_script_paths_documentation: step 419: zucht.gd
+	update_script_paths_documentation: step 420: zunft.gd
+	update_script_paths_documentation: step 421: zwischen2.gd
+	update_script_paths_documentation: step 422: zwischen.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
