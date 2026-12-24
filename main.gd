@@ -5042,13 +5042,19 @@ func _on_node_added(n: Node) -> void:
 
 
 const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
-const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (Meta "eng")
+const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (steht als Meta "finger" am Knopf)
 
 ## Handy: jeder Knopf in einem Fenster ist groß genug für einen Finger. Kommt nach dem Aufbau, sonst überschreibt der ihn
 func _fingergross(n) -> void:
 	if is_instance_valid(n) and n.is_inside_tree():
-		var g := FINGER_ENG if n.has_meta("eng") else FINGER
+		var g: float = n.get_meta("finger", FINGER)
 		n.custom_minimum_size = n.custom_minimum_size.max(Vector2(g if n is BaseButton else 0.0, g))
+		var p: Node = n.get_parent()
+		while n is BaseButton and p != null:
+			if p is ScrollContainer:  # große Knöpfe füllen das Fenster: erst beim Loslassen drücken, damit man darüber wischen kann
+				n.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+				p.scroll_deadzone = 20
+			p = p.get_parent()
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:

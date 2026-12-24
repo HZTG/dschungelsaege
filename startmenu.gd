@@ -17,6 +17,9 @@ var seite := ""
 var tafel: PanelContainer
 var figur: PanelContainer
 var tafel_titel: Label
+var tafel_rolle: ScrollContainer   # nur am Handy
+var schild: PanelContainer
+var ver: Label
 var seiten := {}        # Name -> Control
 var knoepfe := {}       # Name -> Button
 var weiter: Button
@@ -43,16 +46,16 @@ var bericht_text := ""
 func bauen(bg: Control) -> void:
 	var m = main
 	var stil: Theme = m.guistil.stil_theme()
-	var hoch: int = 128 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
+	var hoch: int = 110 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
 	# Holzschild mit dem Namen
-	var schild := PanelContainer.new()
+	schild = PanelContainer.new()
 	schild.add_theme_stylebox_override("panel", m.guistil.brett())
-	schild.position = Vector2(56, 16 if m.mobile else 44)
+	schild.position = Vector2(56, 12 if m.mobile else 44)
 	bg.add_child(schild)
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", -6)
 	schild.add_child(sv)
-	var titel: Label = m._lbl(sv, 48 if m.mobile else 76, Color(1, 0.82, 0.26))
+	var titel: Label = m._lbl(sv, 42 if m.mobile else 76, Color(1, 0.82, 0.26))
 	titel.text = "TREE'S A CROWD"
 	titel.add_theme_constant_override("outline_size", 16)
 	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
@@ -67,12 +70,12 @@ func bauen(bg: Control) -> void:
 	spalte.theme = stil
 	spalte.position = Vector2(56, hoch)
 	spalte.custom_minimum_size = Vector2(400, 0)
-	spalte.add_theme_constant_override("separation", 9 if m.mobile else 14)
+	spalte.add_theme_constant_override("separation", 6 if m.mobile else 14)
 	bg.add_child(spalte)
-	weiter = _knopf(spalte, "Weiterspielen", 34, 92, func(): m._host(true))
+	weiter = _knopf(spalte, "Weiterspielen", 34, 84 if m.mobile else 92, func(): m._host(true))
 	weiter_text = m._lbl(spalte, 18, LEISE)
 	weiter_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var kn: int = 73 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
+	var kn: int = 80 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
 	for k in [["welten", "Welten"], ["freunde", "Mit Freunden spielen"], ["tasten", "Steuerung"]]:
 		knoepfe[k[0]] = _knopf(spalte, k[1], 25, kn, func(): zeig("" if seite == k[0] else k[0]))
 	_knopf(spalte, "Einstellungen", 25, kn, func():
@@ -94,7 +97,7 @@ func bauen(bg: Control) -> void:
 	m.menu_status.offset_bottom = -64
 	m.menu_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	m.menu_status.text = Engine.get_meta("menu_msg", "")
-	var ver: Label = m._lbl(bg, 16, LEISE)
+	ver = m._lbl(bg, 16, LEISE)
 	ver.text = "Version %d" % m.VERSION
 	if m.probe.hier:
 		ver.text = "Probe bis Zone %d  ·  Version %d" % [m.probe.ENDE, m.VERSION]
@@ -106,7 +109,7 @@ func bauen(bg: Control) -> void:
 	tafel = PanelContainer.new()
 	tafel.theme = stil
 	tafel.add_theme_stylebox_override("panel", m.guistil.brett())
-	tafel.position = Vector2(496, hoch)
+	tafel.position = Vector2(496, 12 if m.mobile else hoch)
 	tafel.custom_minimum_size = Vector2(660, 0)
 	tafel.visible = false
 	bg.add_child(tafel)
@@ -114,10 +117,19 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
+	var platz: Control = tv
+	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
+		tafel_rolle = ScrollContainer.new()
+		tafel_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		tv.add_child(tafel_rolle)
+		platz = VBoxContainer.new()
+		platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tafel_rolle.add_child(platz)
+		m.ui_root.resized.connect(_passen)
 	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update", "neu", "gemuet"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 10)
-		tv.add_child(v)
+		platz.add_child(v)
 		seiten[s] = v
 	_welten()
 	_freunde(seiten.freunde)
@@ -136,7 +148,7 @@ func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> But
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, hoch)
-	b.set_meta("eng", true)
+	b.set_meta("finger", main.FINGER_ENG)
 	b.add_theme_font_size_override("font_size", gr)
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -147,9 +159,12 @@ func zeig(s: String) -> void:
 	seite = s
 	sicher = -1
 	tafel.visible = s != ""
-	figur.visible = not (main.mobile and tafel.visible)
+	for c in [figur, schild, ver]:
+		c.visible = not (main.mobile and tafel.visible)
 	for k in seiten:
 		seiten[k].visible = k == s
+	if tafel_rolle:
+		tafel_rolle.scroll_vertical = 0
 	if s == "":
 		return
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
@@ -180,6 +195,8 @@ func zeig(s: String) -> void:
 ## Umbrechende Texte kennen ihre Höhe erst einen Moment später
 func _passen() -> void:
 	await get_tree().process_frame
+	if tafel_rolle:
+		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - 128.0)
 	tafel.reset_size()
 
 
@@ -296,8 +313,6 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 func _welten() -> void:
 	var v: VBoxContainer = seiten.welten
 	_leer(v)
-	if main.mobile:
-		v = WAHL.rollbar(v)
 	for i in 3:
 		var da := SPEICHER.gibt_es(main._slot_path(i))
 		var r := _karte(v, "card" if da else "card_off")
@@ -316,8 +331,6 @@ func _welten() -> void:
 		_knopf(r, "Spielen", 22, 58, func(): _los(i, true)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	WAHL.zeilen(main, v)
 	_knopf(v, "Welt auf ein anderes Gerät mitnehmen", 18, 50, func(): zeig("umzug")).theme_type_variation = "GhostButton"
-	if main.mobile:
-		v.get_parent().custom_minimum_size.y = minf(v.get_combined_minimum_size().y, 330.0)
 
 
 ## Eine Welt: umbenennen, zu einem früheren Stand zurück, neu anfangen
@@ -344,7 +357,10 @@ func _welt_seite() -> void:
 		_satz(v, "Etwas ist schiefgelaufen? Hier kannst du zu einem früheren Stand zurück:", 18)
 	var rolle := ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rolle.custom_minimum_size.y = minf(150.0 if main.mobile else 330.0, alte.size() * 82.0)
+	if main.mobile:  # dort rollt die ganze Tafel
+		rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:
+		rolle.custom_minimum_size.y = minf(330.0, alte.size() * 82.0)
 	rolle.visible = not alte.is_empty()
 	v.add_child(rolle)
 	var liste := VBoxContainer.new()
@@ -530,12 +546,12 @@ func _gemuet_seite() -> void:
 			if main.mobile:
 				werte.erase("hud")
 			var an: bool = werte.keys().all(func(k): return main.cfg[k] == werte[k])
-			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 42 if main.mobile else 52, func(): _gemuet_wahl(werte))
+			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 52, func(): _gemuet_wahl(werte))
 			b.theme_type_variation = "AnKnopf" if an else "AusKnopf"
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
 	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
-	_knopf(v, "Passt so", 26, 52 if main.mobile else 60, func(): zeig(""))
+	_knopf(v, "Passt so", 26, 60, func(): zeig(""))
 
 
 func _gemuet_wahl(werte: Dictionary) -> void:
@@ -753,7 +769,10 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
 	freunde_rolle.visible = not alle.is_empty()
-	freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, (90.0 if main.einladen.netz else 150.0) if main.mobile else 360.0)
+	if main.mobile:
+		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:
+		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0)
 	_eigener_code()
 	_passen()
 

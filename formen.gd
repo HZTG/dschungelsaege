@@ -76,7 +76,7 @@ func messen() -> Array:
 	texte.sort_custom(reihe)
 	decken.sort_custom(reihe)
 	var aus := {}
-	var bild := Rect2(Vector2.ZERO, main.ui_root.size)
+	var bild: Rect2 = main.ui_root.get_global_rect()
 	var da := []
 	for t in texte:
 		var weg := false

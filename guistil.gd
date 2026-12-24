@@ -583,7 +583,7 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.toggle_mode = true
 		b.button_pressed = i == offen
 		b.custom_minimum_size = Vector2(0, 46)
-		b.set_meta("eng", true)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -603,7 +603,7 @@ func fuss(ebene: CanvasLayer) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	p.add_child(box)
-	box.child_entered_tree.connect(func(n: Node): n.set_meta("eng", true))
+	box.child_entered_tree.connect(func(n: Node): n.set_meta("finger", main.FINGER_ENG))
 	p.resized.connect(func():  # viele Knöpfe auf schmalem Bild: lieber kleiner als abgeschnitten
 		p.pivot_offset = Vector2(p.size.x * 0.5, p.size.y)
 		p.scale = Vector2.ONE * minf(1.0, (main.ui_root.size.x - 16.0) / p.size.x))
