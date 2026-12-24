@@ -422,6 +422,7 @@ func wahl(body: Node) -> void:
 	if frei:
 		g.leiste(body, "Sonderregeln für die nächste Runde")
 		g.hinweis(body, "Die neue Runde geht schneller: Holz bringt das Anderthalbfache. Jede Regel bringt am Ende %d goldene Sägeblätter extra." % BONUS)
+		g.hinweis(body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % main.RUNDE.preis(main.season + 1))
 		var r: GridContainer = g.raster(body)
 		for k in REGELN:
 			var drin: bool = k in d().plan
@@ -550,6 +551,7 @@ func _selbsttest_wald() -> Array:
 				f.append("runde mischen %d %d" % [r, saat])
 	if Orte.gross(2) + Orte.gross(3) + Orte.gross(4) != Orte.GROSS:
 		f.append("runde: in drei Runden kommt nicht alles dran")
+	f.append_array(_tempo_test())
 	main.season = 1
 	main.prog["eck"] = {"s": 160}
 	e.daten().m.append([1.0, 2.0, "herz", "Test"])
@@ -696,3 +698,49 @@ func posen(sp: Array) -> void:
 		d().an = ["gross"]
 		main.local_player.global_position = main._at_q(1.2, 120.0) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(2.5).timeout])
+
+
+## runde_tempo.gd: Runde 1 bleibt, wie sie war, und jede spätere Runde verlangt mehr als die davor
+func _tempo_test() -> Array:
+	var f := []
+	var vor := [main.season, main.tool_level, main.bag_level, main.mill_level, main.prog.get("lvl", 0), main.prog.get("rxp"), main.unlocked_zone]
+	main.tool_level = 0
+	main.bag_level = 3
+	main.mill_level = 3
+	main.unlocked_zone = 1
+	main.prog["lvl"] = 6
+	main.prog["rxp"] = 0.0
+	var preise := func(): return [main.tool_price(), main.bag_price(), main.mill_price()]
+	main.season = 1
+	var eins: Array = preise.call()
+	var soll := 0.0
+	for l in main.tool_ziel(0):
+		soll += 90.0 * pow(1.62, l)
+	if absf(eins[0] - soll * main.TOOL_AUFSCHLAG) > 0.1 or absf(eins[1] - 70.0 * pow(1.55, 3)) > 0.1 or absf(eins[2] - 140.0 * pow(1.6, 3)) > 0.1:
+		f.append("runde 1 preise %s" % [eins])
+	if range(2, 26).any(func(z): return main.lvl_fehlt(z) != maxi(0, 2 * (z - 1) - 7)):
+		f.append("runde 1 hecken")
+	var xp := 0.0
+	for r in range(2, 9):
+		main.season = r
+		main.prog["rxp"] = 0.0
+		var p: Array = preise.call()
+		if main.weg_level() != 1 or main.lvl_fehlt(2) != 1 or main.runden_xp(48) <= xp or range(3).any(func(i): return absf(p[i] / eins[i] - 20.0 * (r - 1)) > 0.01):
+			f.append("runde %d tempo %s" % [r, p])
+		xp = main.runden_xp(48)
+		main.prog["rxp"] = xp - 1.0
+		if main.lvl_fehlt(25) != 1 or main.runden_fehlt(25) != 1:
+			f.append("runde %d fehlt" % r)
+		main.prog["rxp"] = xp
+		if main.lvl_fehlt(25) != 0:
+			f.append("runde %d hecke 25" % r)
+	main.season = vor[0]
+	main.tool_level = vor[1]
+	main.bag_level = vor[2]
+	main.mill_level = vor[3]
+	main.prog["lvl"] = vor[4]
+	main.prog["rxp"] = vor[5]
+	if vor[5] == null:
+		main.prog.erase("rxp")
+	main.unlocked_zone = vor[6]
+	return f

@@ -1147,11 +1147,14 @@ func stufe_teuer(f: float, l: int) -> float:
 	return pow(f, mini(l, 36)) * pow(1.36, maxi(0, l - 36))
 
 
+const RUNDE := preload("res://runde_tempo.gd")
+
+
 func tool_price() -> float:
 	var p := 0.0
 	for l in range(tool_level, tool_ziel(tool_level)):
 		p += 90.0 * stufe_teuer(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
-	return p * TOOL_AUFSCHLAG * geld_s()
+	return p * TOOL_AUFSCHLAG * geld_s() * RUNDE.preis(season)
 
 
 func bag_cap_at(lvl: int) -> int:
@@ -1163,7 +1166,7 @@ func bag_cap(peer := 0) -> int:
 
 
 func bag_price() -> float:
-	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s()
+	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s() * RUNDE.preis(season)
 
 
 func mill_mult() -> float:
@@ -1184,7 +1187,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s()
+	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s() * RUNDE.preis(season)
 
 
 func money_mult() -> float:
@@ -5630,7 +5633,7 @@ func _update_goal() -> void:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
-			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else ("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
+			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else (("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if season < 2 else "ZIEL: Zone %d ab Runden-Level %d (ihr seid bei %d)" % [nz, lvl_fuer_zone(nz), weg_level()]) if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
 			goal_bar.value = 100.0 if not waechter.blockiert(nz) else 0.0
 		else:
 			goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
@@ -5787,6 +5790,8 @@ func _interact_prompt() -> String:
 			return spiel.rad_prompt() if spiel else "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())  # C7: Gratis-Dreh
 		"weg":
 			var wz := unlocked_zone + 1
+			if lvl_fehlt(wz) > 0 and season >= 2:
+				return runden_satz(wz)
 			if lvl_fehlt(wz) > 0:  # Update 115
 				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
@@ -7265,7 +7270,7 @@ func req_buy(kind: String) -> void:
 			if unlocked_zone >= MAX_ZONE:
 				return
 			if lvl_fehlt(unlocked_zone + 1) > 0:  # Update 115
-				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)])
+				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
 				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
@@ -7930,6 +7935,8 @@ func load_game() -> void:
 				prog[k] = data.prog[k]
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
+	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
+		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if old_map:
 		_migrate_zones_49()
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -9484,6 +9491,7 @@ func req_prestige() -> void:
 	magnet_level = mini(tal("magnet"), 10)
 	weapon_level = 0
 	won = false
+	prog["rxp"] = 0.0
 	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
@@ -9523,6 +9531,7 @@ func req_prestige() -> void:
 		set_special_hp.rpc(0, MEGA_HP)
 	sync_fab.rpc(_fab_data())
 	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
+	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % RUNDE.preis(season))
 	save_game()
 
 
@@ -15176,7 +15185,7 @@ func upg_price(k: String) -> float:
 	if stationen:  # Update 151: nie billiger als ein Zehntel vom Zonen-Preis der Stations-Stufe, die dafür nötig ist
 		var st := clampi(maxi(floori(u(k) * float(stationen.MAX_STUFE) / int(d[4])) + 1, stationen.noetig(k)), 1, stationen.MAX_STUFE)
 		boden = zone_preis_fest(stationen.ST_ZONE[st]) * UPG_BODEN
-	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s(), boden) * (1.0 - 0.02 * u("rabatt"))
+	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s() * RUNDE.preis(season), boden) * (1.0 - 0.02 * u("rabatt"))
 
 
 ## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
@@ -15270,12 +15279,45 @@ func lvl_fuer_zone(z: int) -> int:
 
 
 func lvl_fehlt(z: int) -> int:
-	return maxi(0, lvl_fuer_zone(z) - (int(prog.get("lvl", 0)) + 1))
+	return maxi(0, lvl_fuer_zone(z) - weg_level())
+
+
+## Das Level, das die Hecken öffnet: in Runde 1 das Holzfäller-Level, danach das Runden-Level aus prog.rxp (runde_tempo.gd)
+func weg_level() -> int:
+	if season < 2:
+		return int(prog.get("lvl", 0)) + 1
+	var l := 1
+	while l < MAX_LVL and float(prog.get("rxp", 0.0)) >= runden_xp(l + 1):
+		l += 1
+	return l
+
+
+var _runden_xp := []  # Level -> Erfahrung bis dahin, einmal ausgerechnet
+func runden_xp(l: int) -> float:
+	if _runden_xp.is_empty():
+		_runden_xp = [0.0, 0.0]
+		for i in MAX_LVL:
+			_runden_xp.append(_runden_xp[-1] + xp_need(i))
+	return _runden_xp[l] * RUNDE.erfahrung(season)
+
+
+## Was der Hecke zu Zone z in einer späteren Runde noch fehlt
+func runden_satz(z: int) -> String:
+	return "Zone %d braucht Runden-Level %d, ihr seid bei %d. Fällt Bäume, es fehlen noch %d Erfahrung." % [z, lvl_fuer_zone(z), weg_level(), runden_fehlt(z)]
+
+
+func runden_fehlt(z: int) -> int:
+	return maxi(1, ceili(runden_xp(lvl_fuer_zone(z)) - float(prog.get("rxp", 0.0))))
 
 
 ## Host: Holzfaeller-Level (Team). Jedes Level +1 Werte-Punkt für jeden, alle 5 Level eine Axt für jeden.
 func _add_xp(amount: float) -> bool:
 	prog.xp = float(prog.get("xp", 0.0)) + amount
+	if season >= 2:
+		var zu := lvl_fehlt(unlocked_zone + 1) > 0
+		prog["rxp"] = float(prog.get("rxp", 0.0)) + amount
+		if zu and lvl_fehlt(unlocked_zone + 1) == 0 and unlocked_zone < probe.grenze():
+			_send_team(0, "Runden-Level %d! Für die Hecke zu Zone %d reicht das jetzt." % [weg_level(), unlocked_zone + 1])
 	var lv := int(prog.get("lvl", 0))
 	var up := false
 	while float(prog.xp) >= xp_need(lv) and lv < MAX_LVL - 1:
@@ -15291,7 +15333,7 @@ func _add_xp(amount: float) -> bool:
 			beute.level_kiste(lv + 1)
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
-		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if season < 2 and nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
 		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0

@@ -227,7 +227,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
-		txt += "  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." % main.lvl_fuer_zone(nz)
+		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
 	else:
 		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
 	main.funktionen.kapitel.riese_faellt(s.pos, nz)  # Update 162
