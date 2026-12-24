@@ -704,6 +704,7 @@ var join_token := 0
 
 func _ready() -> void:
 	print("Dschungelsäge Version ", VERSION)
+	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	SPRACHE.finger = mobile
 	if mobile:
@@ -6465,7 +6466,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name)
+				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Anzeige." % l.name)
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -9645,7 +9646,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -9911,7 +9912,7 @@ func _look_wahl(parent: Node) -> void:
 
 
 func _tasten_liste(parent: Node) -> void:
-	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab.")
+	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab. Ist die Taste schon vergeben, tauschen die beiden.")
 	var kg := GridContainer.new()
 	kg.columns = 4
 	kg.add_theme_constant_override("h_separation", 14)
@@ -9927,6 +9928,10 @@ func _tasten_liste(parent: Node) -> void:
 			_fill_overlay())
 		b.theme_type_variation = "SmallButton"
 		b.custom_minimum_size = Vector2(170, 40)
+	_btn(parent, "Alle Tasten wie am Anfang", not cfg.keys.is_empty(), func():
+		_tasten_zurueck()
+		_save_settings()
+		_fill_overlay())
 
 
 func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
@@ -9969,7 +9974,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"], ["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -10018,6 +10023,29 @@ func _apply_bindings() -> void:
 		faehig.tasten()
 
 
+func _tasten_code(action: String) -> Array:
+	return InputMap.action_get_events(action).filter(func(e): return e is InputEventKey or e is InputEventMouseButton) \
+			.map(func(e): return "k:%d" % e.physical_keycode if e is InputEventKey else "m:%d" % e.button_index)
+
+
+## Neue Taste für eine Sache. Lag dort schon etwas anderes, tauschen die beiden ihren Platz
+func _taste_setzen(action: String, code: String) -> void:
+	var alt := _tasten_code(action)
+	for p in BIND_NAMES:
+		if p[0] != action and not alt.is_empty() and code in _tasten_code(p[0]):
+			cfg.keys[p[0]] = alt[0]
+	cfg.keys[action] = code
+	_apply_bindings()
+
+
+func _tasten_zurueck() -> void:
+	cfg.keys = {}
+	for p in BIND_NAMES:
+		InputMap.erase_action(p[0])
+	_setup_input()
+	_apply_bindings()
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		maus_ms = Time.get_ticks_msec()
@@ -10041,8 +10069,7 @@ func _input(event: InputEvent) -> void:
 	var action := rebinding
 	rebinding = ""
 	if code != "":
-		cfg.keys[action] = code
-		_apply_bindings()
+		_taste_setzen(action, code)
 		_save_settings()
 	open_overlay("einstellungen")
 

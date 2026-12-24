@@ -492,7 +492,7 @@ func req_feier(k: String) -> void:
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
+			main._tell(s, "Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)

@@ -419,6 +419,7 @@ func _anfangen() -> void:
 	if cam == null:
 		cam = Camera3D.new()
 		cam.fov = 60.0
+		cam.set_cull_mask_value(fk.SPRECH_EBENE, false)
 		add_child(cam)
 		ebene = CanvasLayer.new()
 		ebene.layer = 3

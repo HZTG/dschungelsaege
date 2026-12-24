@@ -14,6 +14,8 @@ const DAUER := 20.0
 const BRUMM := 2.0          # so lange nach dem Fällen stapft Opa los (erst muss der Baum liegen)
 const GABE := 5.2           # Sekunden, bis die Axt den Besitzer wechselt
 const OPA_WEG := 11.0       # Opa ist wieder im Wald verschwunden
+const AFFE_AB := 60.0       # Sekunden nach Lumis ersten Schritten: der erste Affe schleicht sich an
+const AFFE_WEIT := 13.0
 const ZELT_ORT := Vector3(-7.4, 0, -6.0)      # vom Lagerfeuer aus, hinter Opas Baumstamm
 const MEISTER_ORT := Vector3(-4.9, 0, -7.0)
 const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [6.0, "Guck nicht so."]]
@@ -35,6 +37,7 @@ var werte := {}             # Zeile -> Label
 var opa := {}
 var opa_frei := 0           # Host: ab dann (ms) hat Opa Zeit für den nächsten Spieler
 var gang := {}              # Opa bringt die Axt: {t, peer, von, y, film}
+var affe_t := AFFE_AB
 var riese: Node3D
 var lager: Node3D
 var meister := {}
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 1.0
 		_lager()
+		_erster_affe()
 		if phase == "figur":  # die Büsche laden manchmal erst nach und nach
 			_busch_weg(main.local_player.global_position, 3.2)
 		if phase == "" and (neu or _gast_neu()):
@@ -94,6 +98,29 @@ func req_da() -> void:
 	if not pn in _da():
 		main.prog.anfang.da.append(pn)
 		main.sync_prog.rpc(main.prog)
+
+
+## Neue Welt: Sonst hängt es vom Zufall ab, ob man in der ersten Stunde überhaupt einen Affen trifft. Der erste kommt von hinten,
+## klaut ein Holz und kichert (alles Weitere macht main._monkey_step). Klappt es nicht, versucht er es nach einer Minute wieder.
+func _erster_affe() -> void:
+	var a: Dictionary = main.prog.get("anfang", {})
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
+		return
+	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
+		a["affe"] = true
+		return
+	affe_t -= 1.0
+	var lp = main.local_player
+	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 \
+			or main.funktionen.affenbande.mag_ruhe(main._my_id()):
+		return
+	affe_t = AFFE_AB
+	var frei: Array = main.monkeys.filter(func(m): return m.zone == 1 and m.state == "wander")
+	if frei.is_empty():
+		return
+	var m: Dictionary = frei[0]
+	m.pos = main._flat(lp.global_position + Basis(Vector3.UP, lp.yaw) * Vector3(0, 0, AFFE_WEIT))
+	m.merge({"state": "chase", "victim": main._my_id(), "fern": false}, true)
 
 
 func _beginnen() -> void:
@@ -765,6 +792,7 @@ func selbsttest() -> Array:
 		q.free()
 		lp.global_position = p
 		baum = alt
+	f.append_array(_affe_test())
 	for z in 5:
 		if _auswahl(z).size() < 2 or _jetzt(z) >= _auswahl(z).size():
 			f.append("anfang: Auswahl %d" % z)
@@ -776,6 +804,48 @@ func selbsttest() -> Array:
 	main.beute.req_zerlegen(int(o.id))
 	if main.beute.finde(pn, int(o.id)).is_empty():
 		f.append("anfang: Opas Axt zerlegt")
+	return f
+
+
+## Der erste Affe kommt genau einmal, und nur wenn man Holz trägt
+func _affe_test() -> Array:
+	var lp = main.local_player
+	var me: int = main._my_id()
+	var alt := [main.prog.get("anfang"), main.unlocked_zone, int(main.cfg.tut), lp.global_position, main.day_time, main.monkeys.map(func(m): return [m.state, m.pos, m.hold, m.victim]), main.carry.get(me, 0)]
+	main.prog["anfang"] = {"da": [], "offen": true}
+	main.unlocked_zone = 1
+	main.tutor.setze(999)
+	main.day_time = 0.4
+	lp.global_position = main._polar(1, 1.0, 0.5)
+	for m in main.monkeys:
+		m.merge({"state": "wander", "hold": false}, true)
+	var jagt := func() -> int: return main.monkeys.filter(func(m): return m.state == "chase").size()
+	affe_t = 0.0
+	main.carry[me] = 0
+	_erster_affe()
+	var ohne: int = jagt.call()
+	main.carry[me] = 3
+	_erster_affe()
+	var mit: int = jagt.call()
+	main.monkeys[0].hold = true
+	_erster_affe()
+	main.monkeys[0].merge({"hold": false, "state": "wander"}, true)
+	affe_t = 0.0
+	_erster_affe()
+	var f := [] if [ohne, mit, jagt.call()] == [0, 1, 0] else ["anfang: erster Affe %s" % [[ohne, mit, jagt.call()]]]
+	if alt[0] == null:
+		main.prog.erase("anfang")
+	else:
+		main.prog["anfang"] = alt[0]
+	main.unlocked_zone = alt[1]
+	main.cfg.tut = alt[2]
+	lp.global_position = alt[3]
+	main.day_time = alt[4]
+	for i in main.monkeys.size():
+		var a: Array = alt[5][i]
+		main.monkeys[i].merge({"state": a[0], "pos": a[1], "hold": a[2], "victim": a[3]}, true)
+	main.carry[me] = alt[6]
+	affe_t = AFFE_AB
 	return f
 
 
