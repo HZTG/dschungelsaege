@@ -129,6 +129,8 @@ func _gehen(n: Node, ebene: int, z: int, a: float, clip: Rect2) -> void:
 			_knopf_mm(n, clip)
 		var t: Transform2D = n.get_global_transform_with_canvas()
 		var r := t * Rect2(Vector2.ZERO, n.size)
+		if (n is ColorRect or n is TextureRect) and r.is_equal_approx(main.ui_root.get_global_rect()) and not r.is_equal_approx(main.get_viewport().get_visible_rect()):
+			klein["DECKT NICHT BIS ZUM BILDRAND %s" % str(main.get_path_to(n)).right(50)] = 1  # Abdunklung: main.randlos
 		_control(n, t, r, [ebene, z, nr], a * n.self_modulate.a, clip)
 		if n.clip_contents or n is ScrollContainer:
 			clip = clip.intersection(r)
