@@ -505,7 +505,7 @@ const GEMUET := [
 	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
 
 
-## Gleich nach dem Start (main._ready). In der Probe nicht, dort liegt das Neue oft hinter dem letzten Tor. Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
+## Gleich nach dem Start (main._ready). Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
 func gemuetlich() -> void:
 	if main.cfg.gemuet or seite != "" or not OS.get_cmdline_user_args().is_empty():
 		return
