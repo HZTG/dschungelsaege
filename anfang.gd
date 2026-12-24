@@ -18,7 +18,7 @@ const AFFE_AB := 60.0       # Sekunden nach Lumis ersten Schritten: der erste Af
 const AFFE_WEIT := 13.0
 const ZELT_ORT := Vector3(-7.4, 0, -6.0)      # vom Lagerfeuer aus, hinter Opas Baumstamm
 const MEISTER_ORT := Vector3(-4.9, 0, -7.0)
-const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [6.0, "Guck nicht so."]]
+const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [5.7, "Guck nicht so."], [6.6, "Hmpf. Verwackelt."]]
 const FILM_TEXT := [[0.6, "Opa: Die Axt und ich, wir haben alles gefällt."], [6.2, "Opa: Alles. Nur den da hinten nicht."],
 	[11.0, "Opa: Tja. Jetzt bist du dran."], [15.5, "Opa: Fang klein an. Und jammer nicht."]]
 
@@ -647,6 +647,12 @@ func _opa_tick(delta: float) -> void:
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
 		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+	if t > 6.5 and pl == main.local_player and not gang.get("bild", false):
+		gang["bild"] = true
+		var k := preload("res://opaknips.gd").new()
+		k.main = main
+		add_child(k)
+		k.los((opa.kopf as Node3D).global_position + zu.normalized() * -0.45 + Vector3(0, 0.1, 0), pl.global_position + Vector3(0, 1.2, 0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
@@ -903,6 +909,13 @@ func posen(sp: Array) -> void:
 			set_process(false)
 			main.film.set_process(false)
 			await get_tree().process_frame])
+	sp.append(["anfang_foto", func():
+		main.film.set_process(true)
+		main.film.beenden()
+		await warte.call(1.0)
+		main.funktionen.fotos.album_oeffnen()
+		main.funktionen.natur.buch.blaettern(1)
+		await warte.call(2.0)])
 	sp.append(["anfang_axt", func():
 		set_process(true)
 		main.film.set_process(true)

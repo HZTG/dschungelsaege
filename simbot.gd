@@ -33,6 +33,8 @@ var lager_dran := false
 var sonst_std := 0.0
 var spruenge := {}  # Betrag (gerundet) -> wie oft: zeigt, welche Quelle das meiste bringt
 var zone_alt := 1
+var spar_naechste := 600.0
+var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
 var letzter_ort := Vector3.ZERO
@@ -80,6 +82,12 @@ func _process(delta: float) -> void:
 		zonen_t[zone_alt] = uhr / 3600.0
 		neu("Zone %d" % zone_alt)
 		print("SIMBOT ZONE %d nach %.2f Std (lvl %d, werkzeug %d %s, rucksack %d)" % [zone_alt, uhr / 3600.0, int(main.prog.get("lvl", 0)), main.tool_level, main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1)])
+	_reihen()
+	if uhr >= spar_naechste:  # reicht das Geld zu lang oder zu kurz?
+		spar_naechste += 600.0
+		var preise: Array = _optionen().map(func(o): return float(o[0]))
+		preise.sort()
+		print("SIMBOT GELD %.2f Std Zone %d: %s da, %d Wünsche, der billigste %s, Level fehlt %d" % [uhr / 3600.0, main.unlocked_zone, main.fmt(main.money), preise.size(), main.fmt(preise[0]) if preise.size() > 0 else "keiner", main.lvl_fehlt(main.unlocked_zone + 1)])
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0
@@ -110,6 +118,36 @@ func neu(was: String) -> void:
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
+
+
+## Was von allein dazukommt (spassort, neuort, waldneu), und was ein Mensch in der Zone findet, wenn 8 Minuten nichts Neues war
+func _reihen() -> void:
+	if uhr > 1500.0 and main.tutor and not main.tutor.fertig():  # Lumis Schritte klickt der Prüf-Spieler nicht, sonst käme die Reihe nie
+		main.cfg["tut"] = main.tutor.FERTIG
+	var da: Array = main.prog.get("spass169", {}).get("da", []).duplicate()
+	for i in int(main.prog.get("r170", {}).get("n", 0)):
+		da.append(preload("res://neuort.gd").REIHE[i][0])
+	da.append_array(main.draussen.neu.AB.keys().filter(main.draussen.neu.frei))
+	for k in da:
+		if not k in reihe:
+			reihe.append(k)
+			neu("Reihe " + k)
+	if uhr - neu_t < 480.0:
+		return
+	var z: int = main.unlocked_zone
+	var funde := []
+	for k in main.draussen.spaet.DINGE:
+		if main.draussen.spaet.zn(k) == z and not k in main.draussen.spaet.EREIGNISSE:
+			funde.append(main.draussen.spaet.DINGE[k][1])
+	for o in main.draussen.verborgen.ORTE:
+		if o[2] == z and o[0] != "tuer":
+			funde.append(o[4])
+	funde.append_array(["Ecke %d a" % z, "Ecke %d b" % z, "Leute %d" % z, "Musikant %d" % z])
+	for k in funde:
+		if not k in reihe:
+			reihe.append(k)
+			neu("Fund " + k)
+			return
 
 
 ## Wächst etwas über Stunden? Knoten, Objekte, Speicher und jede Liste, die seit der ersten Stunde größer wurde
