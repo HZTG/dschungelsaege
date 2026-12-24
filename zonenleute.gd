@@ -615,7 +615,7 @@ func innen_check() -> Array:
 
 func posen() -> void:
 	var ma = main
-	for z in [1, 5, 9, 12, 19, 22]:
+	for z in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 19, 22]:
 		ma.shot_posen.append(["leute%d" % z, func():
 			ma.open_overlay("")
 			ma.unlocked_zone = 25
