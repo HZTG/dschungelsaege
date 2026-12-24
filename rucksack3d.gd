@@ -169,7 +169,7 @@ func _ui_bauen() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	box.position.y -= 92  # über der Leiste (hotbar.gd)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	layer.add_child(box)
+	main.im_rand(layer).add_child(box)
 	hinweis = Label.new()
 	hinweis.add_theme_font_size_override("font_size", 22)
 	hinweis.add_theme_constant_override("outline_size", 8)

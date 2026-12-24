@@ -191,7 +191,8 @@ func req_dazu(s_: int) -> void:
 	if phase == "":
 		warte = WARTE_S if main.players_node.get_child_count() > 1 else 0.0
 		if warte > 0.0:
-			main._send_team(0, "%s will mit dem Kürbis Fußball spielen! Der Platz ist im Norden vom Camp." % main._pname(s))
+			main._send_team(0, "%s will mit dem Kürbis Fußball spielen! Folge dem bunten Vogel!" % main._pname(s))
+			fk.wegvogel.zu_ort.rpc("kuerbisball")
 	stand.rpc("warte", l + [[s, s_]], [0, 0], -1)
 
 

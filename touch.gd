@@ -327,7 +327,7 @@ func _mehr() -> Array:
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Ansicht", "t_krit", {"act": "view"}], ["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
 		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
-		["Notizbuch" if m.funktionen.notizbuch.offen() else "Tagebuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
+		["Notizbuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
 	k.append(["Was ist das?", "eck_unbekannt", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
@@ -1069,6 +1069,33 @@ func selbsttest() -> Array:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s hängt nach Anruf" % a)
 	main.rand_setzen(Vector2.ZERO, Vector2.ZERO)
+	await warte.call(0.2)
+	# Fenster: Knöpfe sind groß genug, und wer über einen wischt, drückt ihn nicht
+	main.open_overlay("einstellungen")
+	var gedrueckt := [0]
+	var kn: Button = main._btn(main.overlay_body, "Test", true, func(): gedrueckt[0] += 1)
+	main.overlay_body.move_child(kn, 0)
+	await warte.call(0.5)
+	var mal: float = fenster.content_scale_factor
+	if kn.size.y < main.FINGER - 1.0:
+		f.append("touch: Knopf im Fenster nur %.0f hoch" % kn.size.y)
+	for weg in [0.0, -60.0]:
+		var wo: Vector2 = kn.get_global_rect().get_center()
+		for an in [true, false]:
+			var e := InputEventScreenTouch.new()
+			e.position = (wo + Vector2(0, 0.0 if an else weg)) * mal
+			e.pressed = an
+			Input.parse_input_event(e)
+			await warte.call(0.1)
+			if an and weg != 0.0:
+				var z := InputEventScreenDrag.new()
+				z.position = (wo + Vector2(0, weg)) * mal
+				z.relative = Vector2(0, weg) * mal
+				Input.parse_input_event(z)
+				await warte.call(0.1)
+		if gedrueckt[0] != 1:
+			f.append("touch: Knopf im Fenster %d mal gedrückt (Wischen %.0f)" % [gedrueckt[0], weg])
+	main.open_overlay("")
 	await warte.call(0.2)
 	# Ansicht von oben und zurück
 	for an in [true, false]:

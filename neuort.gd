@@ -4,13 +4,13 @@ extends "res://ort7.gd"
 
 const REIHE := [
 	["tierhof", 4, "Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?"],
-	["bienen", 5, "Im Westen vom Camp blüht jetzt eine Bienenwiese. Bruno wartet dort auf dich."],
+	["bienen", 5, "Beim Camp blüht jetzt eine Bienenwiese. Bruno wartet dort auf dich."],
 	["zucht", 6, "Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues."],
 	["riesenkunst", 7, "In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!"],
-	["laden", 8, "Der kleine Laden im Westen hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!"],
-	["rivale", 8, "An der Nordstraße steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt."],
-	["festwiese", 9, "Auf der Wiese an der Südstraße wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
-	["biber", 9, "Im Süden vom Camp nagen drei Biber an einem viel zu kleinen Stock. Sie könnten Holz gebrauchen."],
+	["laden", 8, "Der kleine Laden im Camp hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!"],
+	["rivale", 8, "Im Camp steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt."],
+	["festwiese", 9, "Auf der Wiese beim Camp wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
+	["biber", 9, "Beim Camp nagen drei Biber an einem viel zu kleinen Stock. Sie könnten Holz gebrauchen."],
 	["rathaus", 11, "Ein dicker alter Baum im Camp ist hohl. Daraus wird jetzt das Rathaus, und ihr dürft wählen."],
 ]
 const PAUSE_S := 1200.0
@@ -50,6 +50,7 @@ func _reihum(delta: float) -> void:
 	d.n = n + 1
 	d.t = 0.0
 	main._send_team(0, REIHE[n][2])
+	fk.wegvogel.zu_ort.rpc(REIHE[n][0])
 	main.sync_prog.rpc(main.prog)
 
 

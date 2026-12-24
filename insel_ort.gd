@@ -31,7 +31,7 @@ const ZIELE := [
 	["feuer", 1, "Bau eine Feuerstelle", "Du brauchst 8 Scheite von den Bäumen hier."],
 	["tanz", 1, "Tanz vor den Pinguinen", "Sie machen alles nach, was du tust."],
 	["licht", 3, "Bring drei Riesentannen zum Leuchten", "Hack dagegen, dann gehen die Lichter an."],
-	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß im Osten ins Wasser."],
+	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß ins Wasser."],
 	["feuer", 3, "Lass alle drei Feuer brennen", "Jedes Feuer macht euch stärker."],
 	["funde", 8, "Hol alle 8 Fundstücke", "Eine bessere Luftpumpe hilft dir beim Tauchen."],
 ]
@@ -41,7 +41,7 @@ const FIETE_SAGT := [
 	"Holz hast du. Jetzt mach mal ein Feuer an. An warmen Händen klebt die Axt nicht fest.",
 	"Siehst du die Pinguine? Die machen alles nach. Tanz ihnen doch mal was vor!",
 	"In den Riesentannen hängen alte Lichter. Opa und ich haben sie aufgehängt. Hau mal kräftig dagegen!",
-	"Im Osten liegt mein altes Schiff. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
+	"Beim Floß liegt mein altes Schiff unter Wasser. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
 	"Drei Feuer, dann ist es hier so gemütlich wie bei Opa am Lagerfeuer.",
 	"Da unten liegt noch mehr. Auch Opas Taschenuhr. Die sucht er seit vierzig Jahren!",
 	"Alles gefunden! Pip kommt mit euch nach Hause. Er passt jetzt auf euer Schiff auf. Grüß mir den alten Brummbär!",
