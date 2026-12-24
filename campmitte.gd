@@ -40,7 +40,7 @@ const BILD := {
 	"Tauziehen": "zk_seil", "KuerbisPlatz": "vb_murmel", "DuellPlatz": "wz_zms", "RuheBank": "ein_bank", "WetterWette": "wetter_sonne", "Wunschbrunnen": "au_huette3", "Ruhmeshalle": "st_trophaeen",
 	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
 	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
-	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "WaechterTier": "eck_tiere", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum",
+	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "WaechterTier": "eck_tiere", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "RiesenElefant": "wd_elefant",
 }
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind

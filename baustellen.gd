@@ -60,9 +60,15 @@ const BAU := {
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
+	"wippe": ["Kapi-Wippe", 7, 4.0, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
+	"karussell": ["Tier-Karussell", 8, 4.0, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
+	"klausi": ["Klausi", 9, 3.0, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
+	"elefant": ["Riesen-Elefant", 10, 3.5, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
 	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 }
+## vv-mitte: nur zum Spaß, für viel Geld. raten.gd und die Ziel-Karte stellen sie hinter alles Nützliche
+const SPASS := ["wippe", "karussell", "klausi", "elefant"]
 const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle", "hafen": "hafen"}  # Kreis (kreise.gd) -> Platz
 ## Ziel im Tutorial -> Baustelle
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
@@ -411,7 +417,9 @@ func dran() -> Array:
 	if lumi in frei:
 		frei.erase(lumi)
 		frei.push_front(lumi)
-	return frei.slice(0, maxi(0, TAFELN - offen().size()))
+	var spass := frei.filter(func(k): return k in SPASS)  # vv-mitte: eine Tafel extra, damit das Nützliche nie warten muss
+	var ernst := offen().keys().filter(func(k): return not k in SPASS).size()
+	return frei.filter(func(k): return not k in SPASS).slice(0, maxi(0, TAFELN - ernst)) + spass.slice(0, 1 if offen().size() == ernst else 0)
 
 
 ## Update 178: In Zone 4 wartet man lange auf das Level. Darum kommt mit jedem Stück Erfahrung ein weiterer Bauplatz.
