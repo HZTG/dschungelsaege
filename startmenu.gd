@@ -114,7 +114,7 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
-	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update"]:
+	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update", "neu"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 10)
 		tv.add_child(v)
@@ -152,7 +152,7 @@ func zeig(s: String) -> void:
 	if s == "":
 		return
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
-		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da"}[s]
+		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da", "neu": "Was ist neu?"}[s]
 	if s == "welten":
 		_welten()
 	if s == "welt":
@@ -456,6 +456,44 @@ func bericht() -> void:
 		kop.text = "Kopiert!")
 	_knopf(r, "Weiter ohne Bericht", 20, 60, func(): zeig("")).theme_type_variation = "GhostButton"
 	zeig("bericht")
+
+
+## Drei kurze Zeilen nach einem Update, nur ein Mal. NEU_DATEI wird je Update neu gefüllt: version = VERSION des Updates,
+## de und en je drei Zeilen ohne Tasten. Bleibt die Datei, wie sie war, kommt nichts.
+const NEU_DATEI := "res://uebersetzung/neu.json"
+
+
+static func neu_lesen() -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(NEU_DATEI))
+	if not d is Dictionary or not d.get("version") is float or not ["de", "en"].all(func(s): return d.get(s) is Array and not d[s].is_empty()):
+		return {}
+	return d
+
+
+static func neu_test() -> Array:
+	var d := neu_lesen()
+	return [] if not d.is_empty() and ["de", "en"].all(func(s): return d[s].size() == 3 and d[s].all(func(z): return z is String and z.length() <= 90)) else ["neu.json: version, de und en mit je drei Zeilen bis 90 Zeichen"]
+
+
+## Gleich nach dem Start (main._ready). Fehlerbericht und Freunde-Seite gehen vor, dann kommt es beim nächsten Mal
+func neues() -> void:
+	var d := neu_lesen()
+	if d.is_empty() or int(d.version) > main.VERSION or int(d.version) <= int(main.cfg.neu_gesehen) or seite != "" or not OS.get_cmdline_user_args().is_empty():
+		return
+	main.cfg.neu_gesehen = int(d.version)
+	main._save_settings()
+	if range(3).any(func(i): return SPEICHER.gibt_es(main._slot_path(i))):  # wer neu anfängt, kennt das Alte nicht
+		_neu_seite(d)
+		zeig("neu")
+
+
+func _neu_seite(d: Dictionary) -> void:
+	var v: VBoxContainer = seiten.neu
+	_leer(v)
+	for z in d["en" if int(main.cfg.sprache) == 1 else "de"]:
+		var l := _satz(v, "•  " + str(z), 22)
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_knopf(v, "Alles klar", 24, 60, func(): zeig(""))
 
 
 ## Handy: Godot weiß nicht, ob WLAN da ist. Also einmal fragen, mit Größe; die Antwort gilt für alle Updates danach.
@@ -785,6 +823,7 @@ func posen() -> void:
 		_weiter_neu()
 	Engine.set_meta("absturz", main.absturz._bericht("user://gibtsnicht.cfg"))
 	bericht()
+	_neu_seite(neu_lesen())
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()
