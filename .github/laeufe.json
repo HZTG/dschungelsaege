@@ -1,1 +1,1 @@
-[{"name":"sima","bild":false,"minuten":120,"args":"--host --port=7000 --simbot=9"},{"name":"simb","bild":false,"minuten":120,"args":"--host --port=7000 --simbot=9"}]
+[{"name":"leute","bild":true,"minuten":16,"args":"--host --shot --natur=leute --deutsch"},{"name":"tore","bild":true,"minuten":16,"args":"--host --shot --wald=tore --deutsch"},{"name":"zd","bild":true,"minuten":18,"args":"--host --shot --zonenbilder=2,3,4,5,6,7,8,9,10,11,12 --mobile --deutsch"}]

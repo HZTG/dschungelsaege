@@ -34,7 +34,7 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 
 var node: Node3D
@@ -463,7 +463,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	while l.size() > PLAETZE:
 		raus.append(int(l.pop_front().id))
 	while al.size() > ALBUM_MAX:
-		raus.append(int(al.pop_front().id))
+		raus.append(int(al.pop_at(1 if str(al[0].motiv) == "opa" else 0).id))  # Opas Bild bleibt für immer vorne
 	for r in raus:
 		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
@@ -752,6 +752,12 @@ func selbsttest() -> Array:
 		req_foto(b, "selfie")
 	if album().size() != ALBUM_MAX or FileAccess.file_exists("%s/%d.jpg" % [ORDNER, erste]):
 		f.append("fotos album voll %d" % album().size())
+	album()[0]["motiv"] = "opa"  # Opas Bild bleibt, das zweite macht Platz
+	letzte.clear()
+	OS.delay_msec(2)
+	req_foto(b, "selfie")
+	if album().size() != ALBUM_MAX or str(album()[0].motiv) != "opa":
+		f.append("fotos opas bild ist weg")
 	for e in album():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, int(e.id)]))
 	letzte.clear()

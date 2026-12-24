@@ -80,6 +80,11 @@ func fahrt_ende() -> void:
 	pass
 
 
+## [E] während der Fahrt, [] = nichts zu tun
+func fahrt_target() -> Array:
+	return []
+
+
 func selbsttest() -> Array:
 	return []
 
@@ -190,15 +195,15 @@ func band(a: PackedVector3Array, b: PackedVector3Array) -> CollisionShape3D:
 
 
 ## Wendeltreppe: gleiche Zahlen wie wendel() in art/spaetzonen.py
-func wendel(r0: float, r1: float, h: float, w0: float, dreh: float, plus := 0.2) -> void:
+func wendel(r0: float, r1: float, h: float, w0: float, dreh: float, plus := 0.2, m := Vector3.ZERO) -> void:
 	var a := PackedVector3Array()
 	var b := PackedVector3Array()
 	var n := int(absf(dreh) / 8.0)
 	for i in n + 1:
 		var t := float(i) / n
 		var y := minf(h, h * t + (plus if i > 0 else 0.0))
-		a.append(P(w0 + dreh * t, r0, y))
-		b.append(P(w0 + dreh * t, r1, y))
+		a.append(m + P(w0 + dreh * t, r0, y))
+		b.append(m + P(w0 + dreh * t, r1, y))
 	band(a, b)
 
 
