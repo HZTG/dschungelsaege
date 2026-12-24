@@ -84,7 +84,7 @@ static func selbsttest(main: Node) -> Array:
 	var f := []
 	var orte := {"basteln": main.CRAFTS, "werkbank": main.werkbank2.STUECKE, "herkunft": main.funktionen.gepaeck.WOHER, "regal": main.regal.SORTEN + main.regal.FUND,
 		"karawane": main.draussen.karawane.WAREN, "tausch": main.minen2._tausch_items("fiete") + main.minen2._tausch_items("bruni") + main.minen2.FIETE_WANT + main.minen2.BRUNI_WANT,
-		"flohmarkt": main.funktionen.flohmarkt.NUTZ, "markt": main.dorf.KISTE, "fest": main.feste.ANGEBOTE.map(func(a): return a[0]), "teich": main.FISH_TABLE.map(func(a): return a[0]),
+		"flohmarkt": main.funktionen.flohmarkt.NUTZ, "markt": main.dorf.KISTE, "fest": main.feste.ANGEBOTE.map(func(a): return a[0]).filter(func(k): return k != "show"), "teich": main.FISH_TABLE.map(func(a): return a[0]),
 		"museum": main.funktionen.museum.SAMMLUNGEN.fossil.stuecke + main.funktionen.museum.SAMMLUNGEN.fund.stuecke, "mehrzahl": main.ITEMS_VIELE,
 		"sturer Baum": [main.stur.NASE], "neu": ALT.values(), "museums-funde": MUSEUM}
 	for a in main.aexte.SAMMEL:

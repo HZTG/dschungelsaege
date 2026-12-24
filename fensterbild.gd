@@ -85,6 +85,7 @@ static func stand(m: Node) -> void:
 	m.talents = {"axt": 4, "start": 1}
 	var ich: String = m._pname(1)
 	m.stats = {ich: {"holz": 4210, "baeume": 812, "gross": 21.4, "boss": 14, "geld": 3.1e6}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0, "boss": 9, "geld": 2.2e6}}
+	m.prog["regal"] = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "eiskristall": 2, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
 	m.inv[1] = {"banane": 6, "kokos": 4, "melone": 3, "harz": 9, "juwel": 4, "pilz": 5, "fisch": 2, "grillfisch": 1, "tabak": 3, "gras": 2, "kohle": 3, "eisen": 6, "kupfer": 4, "gold": 1, "splitter": 14, "tisch": 1, "stuhl": 2, "edelholz": 1, "fossil": 1, "relikt": 1, "obsidian": 2}
 	var p: Dictionary = m.prog
 	p.merge({"upg": {"schaerfe": 5, "tempo": 2, "kritkraft": 1, "taschen": 4, "preis": 7, "laufen": 3}, "st_lvl": {"schmiede": 3, "rucksack": 2, "muehle": 2},
