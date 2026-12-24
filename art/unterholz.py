@@ -181,5 +181,38 @@ for i in range(4):
         b = j / 5 * TAU; s = k + w(b, 0.12, 0.045); q = w(b + 1.57, 0.03)
         z.tri(k, k + w(b, 0.04, 0.02) - q, s, (0.8, 0.8, 1.0, G)); z.tri(k, s, k + w(b, 0.04, 0.02) + q, (1.0, 1.0, 1.0, G))
 fertig(z, "Sternblume")
+# ---- Tuempelchen: Pfütze mit Seerosen (nur Mangrovensumpf)
+z = Netz()
+def rand(r, h, a0=0.0): return [w(a0 + k / 11 * TAU, r * (1 + 0.13 * math.sin(k * 2.3) + 0.07 * math.cos(k * 4.1)), h) for k in range(11)]
+z.loft([rand(1.0, 0.012), rand(0.93, 0.035)], lin(0.36, 0.3, 0.2), False)
+z.loft([rand(0.93, 0.035), rand(0.55, 0.036)], lin(0.4, 0.64, 0.62), False); z.loft([rand(0.55, 0.036), rand(0.1, 0.037)], lin(0.5, 0.74, 0.71))
+for (x, y, r, a) in [(0.38, 0.12, 0.25, 0.4), (-0.1, 0.46, 0.2, 2.0), (-0.42, -0.08, 0.27, 3.4), (0.12, -0.5, 0.18, 5.0), (0.02, 0.02, 0.2, 1.2)]:
+    m = Vector((x, y, 0.05))
+    for k in range(7):
+        b = a + 0.3 + k / 7 * (TAU - 0.6); b2 = a + 0.3 + (k + 1) / 7 * (TAU - 0.6)
+        z.tri(m, m + w(b, r, 0.012), m + w(b2, r, 0.012), lin(*[c * (0.86 + 0.14 * (k % 2)) for c in (0.4, 0.62, 0.3)]))
+for (x, y, s) in [(0.02, 0.02, 1.0), (-0.36, 0.0, 0.7)]:
+    m = Vector((x, y, 0.07))
+    for (n, r, h, br, v) in [(8, 0.2, 0.08, 0.055, 0.8), (6, 0.13, 0.15, 0.045, 1.0)]:
+        for k in range(n):
+            a = k / n * TAU; q = w(a + 1.57, br * s); g = m + w(a, r * 0.6 * s, h * 0.45 * s)
+            z.tri(m, g - q, g + q, t(v * 0.85)); z.tri(g - q, m + w(a, r * s, h * s), g + q, t(v))
+    z.klump(m + Vector((0, 0, 0.05 * s)), 0.04 * s, lin(1.0, 0.82, 0.3), 0.9, 0.05)
+fertig(z, "Tuempelchen")
+# ---- Kringel: Ranken, die sich oben einrollen, mit Trichterblüten (nur Lianen-Dickicht)
+z = Netz()
+for i in range(3):
+    a = i * 2.2; h = (1.75, 1.35, 1.0)[i]; p = w(a, 0.1); mx = 0.27 - 0.04 * i
+    pfad = [p + w(a, 0.05 + 0.1 * (k / 5) ** 2, h * k / 5) for k in range(5)]
+    c = pfad[-1] + w(a, mx, 0.12)     # Mitte der Schnecke
+    for k in range(13):
+        b = math.pi - k / 12 * TAU * 1.45; r = mx * (1 - k / 12 * 0.78); pfad.append(c + w(a, math.cos(b) * r, math.sin(b) * r))
+    z.rohr(pfad, [0.055 - 0.035 * k / 17 for k in range(18)], 5, lambda m: t(0.62 + 0.3 * min(1, m.z / 1.9), 0.04))
+    for k in (1, 2, 3, 4):
+        z.blatt(pfad[k], w(a + 1.7 * k, 1, 0.35), 0.34, 0.15, t(0.8 + 0.05 * k, 0.05), 0.25, 0.8, 1)
+    for k in (3, 6):
+        m = pfad[k]; d = w(a + 1.3 * k + 0.6, 1, -0.25).normalized()
+        z.loft([z.ring(m, 0.02, 6, achse=d), z.ring(m + d * 0.15, 0.04, 6, achse=d), z.ring(m + d * 0.23, 0.105, 6, achse=d)], lambda q: lin(1.0, 0.42, 0.16) if random.random() < 0.6 else lin(1.0, 0.56, 0.2), False)
+fertig(z, "Kringel")
 raus(os.path.join(D, "..", "models", "unterholz.glb"), out)
 print("OK")
