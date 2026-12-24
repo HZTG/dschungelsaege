@@ -225,7 +225,10 @@ def still():
 
 
 def feuer():
-    D("winter", ["Feuer"], (-0.75, 0.3, 0), gr=0.95, farbe=(1.0, 0.36, 0.03))
+    for gr, z, f in ((0.95, 0, (1.0, 0.36, 0.05)), (0.62, 0.02, (1.0, 0.75, 0.1))):
+        e = D("winter", "Feuer", (-0.75, 0.3 + (0.95 - gr) * 1.2, z), gr=gr)
+        e.children[0].data.materials.clear()
+        e.children[0].data.materials.append(neu("Flamme", "mix_papier", lin(f)))
     stamm((-0.75, 0.4, 0.1), (90, 0, 60), 1.1, 0.13)
     stamm((-0.75, 0.4, 0.1), (90, 0, -60), 1.1, 0.13)
     tanz((0.6, 0, 0))
@@ -248,9 +251,9 @@ def gitarre():
 
 
 def bauch():
-    mann("blau", (0.9, -0.2, 0.22), -58, r=(0, -120, 0), l=(0, 120, 0), kopf=(45, 0, 0), bl=(-35, 0, 0), br=(-60, 0, 0), kippen=(-84, 0))
-    for x, z in ((0.75, 1.2), (0.0, 1.45), (-0.75, 1.2)):
-        D("mondtheater", "Stern", (x, 0.6, z), gr=0.36)
+    mann("blau", (0.62, 0.2, 0.22), -48, r=(0, -120, 0), l=(0, 120, 0), kopf=(45, 0, 0), bl=(-35, 0, 0), br=(-60, 0, 0), kippen=(-84, 0))
+    for x, z in ((1.0, 0.95), (0.45, 1.2), (-0.1, 0.95)):
+        D("mondtheater", "Stern", (x, 0.6, z), gr=0.3)
 
 
 def platt():
@@ -400,7 +403,7 @@ def knall():
 def rausch():
     for n, x, y in (("trank_flink", 1.05, 0.2), ("trank_kraft", 0.35, 0), ("trank_glueck", -0.4, 0.05)):
         D("items", n, (x, y, 0), gr=1.25)
-    D("items", "goldpilz", (-1.1, 0.35, 0), gr=0.9)
+    D("items", "banane", (-1.15, 0.4, 0), gr=0.95)
 
 
 def hut1():
@@ -477,6 +480,15 @@ LISTE = dict(baum1=baum1, baum100=lambda: rollen(2, 0.4, 1.3), baum1k=baum1k, ba
 assert len(LISTE) == 59
 
 
+def symbol():
+    """Symbol des Spiels: nur der Kopf, das liest man auch winzig"""
+    e = mann("rot", (0, 0, 0), 14, kopf=(0, -6, 0))
+    for n, o in TEILE[e.name].items():
+        o.hide_render = n != "Head"
+
+
+
+
 def lampe(ort, kraft, farbe, winkel):
     l = bpy.data.lights.new("Sonne", "SUN")
     l.energy, l.color, l.angle = kraft, farbe, math.radians(winkel)
@@ -514,7 +526,7 @@ w = bpy.data.worlds.new("Licht")
 sc.world, w.use_nodes = w, True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.88, 1.0, 1)
 w.node_tree.nodes["Background"].inputs[1].default_value = 0.65
-for name, bau in LISTE.items():
+for name, bau in (LISTE | {"symbol": symbol}).items():
     if NUR and name not in NUR:
         continue
     for o in list(bpy.data.objects):
