@@ -225,6 +225,7 @@ func weg_fx(wie: String, satz: String, it: String) -> void:
 func _ort() -> void:
 	fk.teil(node, LGLB, "LadenHaus", Vector3.ZERO)
 	fk.teil(node, LGLB, "LadenMarkise", Vector3.ZERO)
+	schild("KLEINER LADEN", Vector3(0, 3.0, -0.885), 62)
 	for i in 3:
 		fk.teil(node, LGLB, "LadenTeller", TELLER[i], 0.0, 0.9)
 		var pr: Node3D = fk.teil(node, LGLB, "LadenPreis", TELLER[i] + Vector3(0, 0, -0.38))

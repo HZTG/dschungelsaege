@@ -25,7 +25,23 @@ const DICKE := {"Abl1": 0.16, "Abl2": 0.22, "Abl3": 0.45, "Abl4": 0.75}
 const TEILE := {"fahnen": "Fahnen und Wimpel", "tore": "Holztore", "steine": "Steine am Weg"}
 const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 0.2)], ["Orange", Color(0.98, 0.56, 0.16)], ["Gelb", Color(1.0, 0.82, 0.2)], ["Grün", Color(0.36, 0.74, 0.3)],
 	["Türkis", Color(0.2, 0.75, 0.7)], ["Blau", Color(0.24, 0.5, 0.92)], ["Lila", Color(0.62, 0.38, 0.88)], ["Weiß", Color(0.95, 0.93, 0.88)]]
-const VIERTEL_BILD := {"handwerk": "hammer", "handel": "item_gold", "wohnen": "st_huette", "spass": "automat", "helfer": "helfer0", "abenteuer": "st_portal"}
+## Jeder Ort hat sein eigenes Bild im Wegweiser (Häuser und eigene Bäume teilen sich eins, die Nummer am Namen fällt weg)
+const BILD := {
+	"schmiede": "st_schmiede", "WerkzeugWand": "wk_hammer", "werkbank": "st_werkbank", "SaegeBank": "tool3", "truhe": "st_holzlager", "RohstoffRegal": "item_harz", "ErzBank": "wz_spitzhacke",
+	"AxtStaender": "tool0", "schreinerei": "st_schreinerei", "muehle": "st_muehle", "Windrad": "wahl_0_0", "garage": "au_garage2", "erfinder": "st_erfinder", "Koehlerplatz": "item_kohle",
+	"Kohlenmeiler": "w_feuer", "HolzTurm": "au_muehle3", "Uebungsstamm": "ab_riese", "KarrenStand": "au_muehle2", "MessTafel": "f_messen", "Papiermuehle": "item_seite", "Harzkueche": "au_huette4",
+	"huette": "st_huette", "HelferWerkplatz": "helfer0", "Baumschule": "u_setzling", "BerufsTafel": "ht_lehrer", "ZunftTafel": "f_wappen", "Holzhof": "ht_preise", "rucksack": "f_rucksack",
+	"auktion": "st_auktion", "Karawane": "haendler", "Brot": "hut_3", "HolzKurs": "item_edelholz", "AffenStand": "af_spritze", "Laster": "au_garage4", "hafen": "x_schiff",
+	"Waschbach": "eck_wasserfall", "Badehaus": "ein_zuber", "Bandwagen": "mu_banjo", "Zeitung": "f_buch", "WunderGarten": "wu_19", "Leuchtturm": "fund_laterne", "Flohmarkt": "affe",
+	"Bienenwiese": "item_honig", "KleinerLaden": "item_stuhl", "Zuchtgarten": "pc_beet", "Grundstueck": "fab_m3", "MeinBaum": "rh_baum", "Gaertnerei": "ein_farn", "KapiStall": "st_kapi",
+	"Kleiderschrank": "st_schrank", "Tierhaus": "st_tierhaus", "GeschenkeBaum": "st_gbaum", "NaturEcke": "st_gleiter", "FreundeHuetten": "vb_dorf", "GastHuette": "eck_zapf1", "Tierweide": "rh_huhn",
+	"TierKarre": "item_holzkiste", "rad": "item_glueck", "Rangtafel": "f_stern", "trophaeen": "f_pokal", "SkulpturenPark": "f_schnitzen", "WochenWettbewerb": "u_ziel", "teich": "st_teich",
+	"Halle": "st_halle", "Taverne": "pc_taverne", "FotoWand": "ht_foto", "Museum": "item_fossil", "GeheimKasten": "f_karten", "Bowling": "eck_kegel", "Klangwerkstatt": "mu_trommel",
+	"Tauziehen": "zk_seil", "KuerbisPlatz": "vb_murmel", "DuellPlatz": "wz_zms", "RuheBank": "ein_bank", "WetterWette": "wetter_sonne", "Wunschbrunnen": "au_huette3", "Ruhmeshalle": "st_trophaeen",
+	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
+	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
+	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "WaechterTier": "eck_tiere", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum",
+}
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
 const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
@@ -434,8 +450,7 @@ func _fenster_suchen() -> void:
 		g.hinweis(body, "Hier steht noch nichts. Bau erst etwas auf!")
 	for o in l:
 		var k: String = o[0]
-		var bild := "st_" + k if main.icon_tex("st_" + k) else str(VIERTEL_BILD[v])
-		g.kachel(ra, bild, LP.VIERTEL[v][1], o[1], o[2], [["Zeig mir den Weg", true, func():
+		g.kachel(ra, str(BILD.get(k.rstrip("0123"), "hammer")), LP.VIERTEL[v][1], o[1], o[2], [["Zeig mir den Weg", true, func():
 			main.open_overlay("")
 			suchen(k)]])
 
@@ -532,6 +547,9 @@ func selbsttest() -> Array:
 				var d: Vector2 = (fuss + dir.orthogonal() * sx - Vector2(e[0], e[1])).rotated(deg_to_rad(float(e[2])))
 				if absf(d.x) < float(e[3]) * 0.5 + 0.21 and absf(d.y) < float(e[4]) * 0.5 + 0.21:
 					f.append("torpfosten %s steckt in %s" % [v[0], k])
+	for k in LP.PLAN:
+		if str(LP.PLAN[k][6]) != "mitte" and not ResourceLoader.exists("res://icons/%s.png" % BILD.get(k.rstrip("0123"), "")):
+			f.append("suche: kein Bild fuer %s" % k)
 	if liste("handwerk").size() < 8:
 		f.append("suche handwerk %d" % liste("handwerk").size())
 	return f
