@@ -10,6 +10,8 @@ const DAUER := 240.0
 
 var ziel := Vector3.INF
 var t := 0.0
+var naechstes := Vector3.INF
+var modul := ""             # Ort aus zu_ort(), der hier vielleicht noch gebaut wird
 var vogel: Node3D
 var fluegel: Array = []
 var saeule: CPUParticles3D
@@ -31,6 +33,32 @@ func zeig(ort: Vector3) -> void:
 	vogel.global_position = main.local_player.global_position + Vector3(0, HOCH, 0)
 	saeule.global_position = ort + Vector3(0, 0.5, 0)
 	saeule.emitting = true
+
+
+## Wie zeig(), aber erst, wenn er sein jetziges Ziel erreicht hat
+func danach(ort: Vector3) -> void:
+	naechstes = ort
+	modul = ""
+
+
+## Host: Gerade kam die Meldung zu diesem Ort (Name in funktionen.gd), der Vogel fliegt bei allen hin
+@rpc("authority", "call_local", "reliable")
+func zu_ort(nm: String) -> void:
+	modul = nm
+	naechstes = Vector3.INF
+
+
+func _warteschlange() -> void:
+	if modul != "":
+		var m: Node = fk.get(modul)
+		var nest: Vector3 = m.nest_ort() if modul == "tierhof" else Vector3.INF
+		if nest != Vector3.INF:
+			danach(nest)
+		elif m.node and m.node.visible:
+			danach(m.node.global_position)
+	if naechstes != Vector3.INF:
+		zeig(naechstes)
+		naechstes = Vector3.INF
 
 
 func aus() -> void:
@@ -58,6 +86,8 @@ func _vogel_bauen() -> void:
 
 
 func _process(delta: float) -> void:
+	if ziel == Vector3.INF and main.in_game:
+		_warteschlange()
 	if ziel == Vector3.INF or headless:
 		return
 	t += delta
@@ -91,6 +121,15 @@ func selbsttest() -> Array:
 	aus()
 	if ziel != Vector3.INF:
 		f.append("wegvogel: hört nicht auf")
+	var hof: Node = fk.kuerbisball
+	zu_ort("kuerbisball")
+	var sicht: bool = hof.node.visible
+	hof.node.visible = true
+	_warteschlange()
+	hof.node.visible = sicht
+	if modul != "" or main._flat(ziel).distance_to(main._flat(hof.node.global_position)) > 0.1:
+		f.append("wegvogel: fliegt nicht zum neuen Ort")
+	aus()
 	ziel = alt[0]
 	t = alt[1]
 	return f

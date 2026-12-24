@@ -559,7 +559,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0) -> Button:
 	var reicht: bool = preis < 0.0 or main.money >= preis
 	var b: Button = main._btn(parent, text if preis < 0.0 else "%s  %s" % [text, main.fmt(preis)], aktiv and reicht, cb)
-	b.custom_minimum_size = Vector2(130, 60 if main.mobile else 48)
+	b.custom_minimum_size = Vector2(130, 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if preis >= 0.0:
 		b.icon = MUENZE
@@ -582,7 +582,8 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
-		b.custom_minimum_size = Vector2(0, 62 if main.mobile else 46)
+		b.custom_minimum_size = Vector2(0, 46)
+		b.set_meta("eng", true)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -598,10 +599,11 @@ func fuss(ebene: CanvasLayer) -> HBoxContainer:
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.position.y -= 14
-	ebene.add_child(p)
+	main.im_rand(ebene).add_child(p)
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	p.add_child(box)
+	box.child_entered_tree.connect(func(n: Node): n.set_meta("eng", true))
 	p.resized.connect(func():  # viele Knöpfe auf schmalem Bild: lieber kleiner als abgeschnitten
 		p.pivot_offset = Vector2(p.size.x * 0.5, p.size.y)
 		p.scale = Vector2.ONE * minf(1.0, (main.ui_root.size.x - 16.0) / p.size.x))

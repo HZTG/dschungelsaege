@@ -16,13 +16,6 @@ func _init_name(nm: String) -> void:
 			_init_ort(i)
 
 
-func richtung() -> String:
-	if wild == 0 or not _finden():
-		return ""
-	var f: Array = main.prog.fk_platz[str(node.name)]
-	return main.tr(fk.campleute._richtung(Vector3(f[0], 0, f[1])))
-
-
 func ort_da() -> bool:
 	if wild == 0:
 		return super()

@@ -136,6 +136,7 @@ func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> But
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, hoch)
+	b.set_meta("eng", true)
 	b.add_theme_font_size_override("font_size", gr)
 	b.pressed.connect(cb)
 	parent.add_child(b)
