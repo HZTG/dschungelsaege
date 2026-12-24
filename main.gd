@@ -12133,6 +12133,8 @@ func _shot() -> void:
 		rauchen.posen()
 	if "--u149affe" in args and local_player:  # Kontrollbilder Schleichen und Affen ärgern
 		schleichen.posen()
+	if "--sprechblasen" in args and local_player and funktionen:
+		funktionen.sprechblasen.posen()
 	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte
 		haus.posen()
 		forst.posen()

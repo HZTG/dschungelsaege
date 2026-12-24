@@ -59,16 +59,7 @@ func _ready() -> void:
 	if headless:
 		return
 	for i in 4:
-		var l := Label3D.new()
-		l.font = main.font_bold
-		l.font_size = 40
-		l.outline_size = 14
-		l.pixel_size = 0.006
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.modulate = Color(1, 0.95, 0.8)
-		l.outline_modulate = Color(0.2, 0.1, 0.04)
-		l.visible = false
-		main.add_child(l)
+		var l: Label3D = preload("res://sprechblasen.gd").neu(main, 0.0)
 		blasen.append([l, 0, null])
 		var s := Node3D.new()
 		s.visible = false

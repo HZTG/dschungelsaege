@@ -73,6 +73,8 @@ func pruefen(von: Vector3, alle := false) -> void:
 		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
 			l.font = main.font_bold
 		if l == null or not l.is_inside_tree() or not _meins(l):
+			if l and l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+				l.add_to_group("schrift_fest")  # Sprechblasen weichen auch ihr aus
 			continue
 		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > 3000):
 			rest.append(w)
