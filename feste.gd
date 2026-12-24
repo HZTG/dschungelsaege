@@ -8,6 +8,7 @@ var headless := false
 const GLB := "res://models/feste.glb"  # art/feste.py
 const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
+const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
 const FIG_MAX := 12
@@ -192,16 +193,17 @@ func _host_tick(delta: float) -> void:
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
 		main._send_team(0, "Händler Mo zieht weiter. Bis zum nächsten Mal!")
-	elif hd.is_empty():
+	elif hd.is_empty() and main.unlocked_zone >= 2:  # Update 178: Mo und die Glocke kommen erst, wenn man etwas davon hat
 		h_acc -= delta
 		if h_acc <= 0.0 and main.players_node.get_child_count() > 0:
 			h_acc = randf_range(720.0, 1200.0)
 			_haendler_kommt()
-	bell_acc -= delta
+	if main.unlocked_zone >= 3:
+		bell_acc -= delta
 	if bell_acc <= 0.0 and main.players_node.get_child_count() > 0:
 		bell_acc = randf_range(420.0, 660.0)
 		var z := randi_range(1, maxi(1, main.unlocked_zone))
-		main.market[z] = minf(2.0, maxf(float(main.market[z]), 1.0) * 1.6)
+		main.market[z] = minf(main.MARKT_MAX, maxf(float(main.market[z]), 1.0) * 1.6)
 		main.sync_market.rpc(main.market, main.market_hist)
 		boersen_glocke.rpc(str(main.ZONES[z].wood), float(main.market[z]))
 	if feiertag() == "silvester" and main.is_night():
@@ -231,7 +233,10 @@ func haendler_pos() -> Vector3:
 
 
 func preis(i: int) -> float:
-	return float(ANGEBOTE[i][2]) * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var o: Array = ANGEBOTE[i]
+	if o[0] == "show":
+		return main.funktionen.preis(float(o[2]))
+	return main.kauf_preis(str(o[0]), int(o[1]), float(o[2]))
 
 
 func _haendler_vis(t: float) -> void:
@@ -456,11 +461,13 @@ func req_feier(k: String) -> void:
 	if not multiplayer.is_server() or k != feiertag() or k == "":
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, feier_pos(), 4.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("feier_tag", {})
-	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var day: int = main.echter_tag()
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Heute hast du schon was bekommen. Morgen wieder!")
+		main._tell(s, "Heute hast du schon was bekommen. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[who] = day
 	main.prog["feier_tag"] = tage
@@ -487,7 +494,7 @@ func req_feier(k: String) -> void:
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
+			main._tell(s, "Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)
@@ -606,7 +613,7 @@ func _wurf() -> void:
 	tw.tween_property(ax, "global_position", hit, 0.35)
 	tw.parallel().tween_property(ax, "rotation:x", -TAU * 2.0 - 1.2, 0.35)
 	tw.tween_callback(func():
-		main.play_sfx("klack", hit, 0.0, 0.8 if pts > 0 else 1.4)
+		main.play_sfx("plumps", hit, -2.0, 0.8 if pts > 0 else 1.4)
 		main.notify_local(("TREFFER! +%d" % pts) if pts > 0 else "Daneben!")
 		if pts >= 50:
 			main.chips(hit, Color(1, 0.85, 0.3), 30))
@@ -633,11 +640,17 @@ func req_wurf(score: int) -> void:
 	if not multiplayer.is_server() or score < 0 or score > WURF_N * 50:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, wurf_pos(), 2.0):
+		return
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
-	var g: float = score * 0.6 * main.zone_value(main.unlocked_zone) * main.mill_mult()
-	main.money += g
-	var txt := "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
+	main.funktionen.kasduell.axt(s, score)  # Update 179
+	var txt := "Axtwerfen: %d Punkte!" % score
+	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
+		main.funktionen.heute_plus(s, "axtwurf")
+		var g: float = main.funktionen.preis(1.0 + score / 40.0)
+		main.money += g
+		txt = "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
 	var best := 0
 	for k in hs:
 		best = maxi(best, int(hs[k]))

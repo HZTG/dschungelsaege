@@ -44,9 +44,9 @@ func _init() -> void:
 
 # ---------------------------------------------------------------- Regeln
 
-## So viele Bäume der Zone braucht das Wunder (etwa die halbe Zeit, die man dort bleibt)
+## So viele Bäume der Zone braucht das Wunder (etwa ein Drittel der Zeit, die man dort bleibt, die letzten drei Zonen sind kurz)
 static func noetig(z: int) -> int:
-	return 800 + 60 * (z - VON)
+	return 300 if z < 23 else 150
 
 
 func baeume(z: int) -> int:
@@ -59,6 +59,14 @@ func wach(z: int) -> bool:
 
 func anzahl() -> int:
 	return main.prog.get("wunder", {}).get("w", {}).size()
+
+
+## Ziel-Karte: ein Wunder ist so weit und wartet nur noch aufs Wecken
+func bereit() -> int:
+	for z in WUNDER:
+		if z <= int(main.unlocked_zone) and not wach(z) and baeume(z) >= noetig(z):
+			return z
+	return 0
 
 
 func alle() -> bool:
@@ -117,7 +125,7 @@ func req_frucht() -> void:
 	fk.heute_plus(s, "wunder")
 	main._give(s, "gold", 1)
 	main.sync_prog.rpc(main.prog)
-	main._tell(s, "Du pflückst eine Goldene Frucht vom Laternenbaum. Morgen wächst eine neue!")
+	main._tell(s, "Du pflückst eine Goldene Frucht vom Laternenbaum. Nach der Nacht im Camp wächst eine neue!")
 
 
 # ---------------------------------------------------------------- In der Zone: Landmarke, Glühwürmchen, Wecken
@@ -142,9 +150,8 @@ func bereit_fx(z: int) -> void:
 	var o := _naechste(z)
 	var wo := "Such den besonderen Ort in Zone %d" % z
 	if o:
-		var d: Vector3 = main._flat(o.global_position) - main._flat(main.local_player.global_position)
-		var ri: int = posmod(roundi(atan2(d.z, d.x) / (TAU / 8.0)), 8)
-		wo = "%d m %s von dir" % [int(d.length()), fk.zonenleute.HIMMEL[ri]]
+		fk.wegvogel.zeig(o.global_position)
+		wo = tr("Folge dem bunten Vogel")
 	main.show_banner("DAS WUNDER ERWACHT GLEICH!", "%s: %s. Weck es mit [E]!" % [WUNDER[z][0], wo])
 	main.play_sfx("klingel", null, 0.0, 0.8)
 
@@ -433,7 +440,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var probe := func():
 		main.day_time = 0.4
-		main.prog["wunder"] = {"n": {"20": 700}, "w": {"14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "22": 1, "23": 1}}
+		main.prog["wunder"] = {"n": {"20": 200}, "w": {"14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "22": 1, "23": 1}}
 		sig = "-"
 	if not fk.orte_alle:  # wie im Spiel: Zone 14 geht auf, der Garten wächst aus dem Boden
 		main.shot_posen.append(["wunder_frei", func():
@@ -457,7 +464,7 @@ func _bild_land(z: int, fx: bool) -> void:
 	if b.is_empty():
 		print("WUNDERBILD keine Stelle ", z)
 		return
-	main.prog["wunder"] = {"n": {"15": 400, "18": noetig(18), "24": noetig(24), "25": noetig(25)}, "w": {"24": 1}}
+	main.prog["wunder"] = {"n": {"15": 180, "18": noetig(18), "24": noetig(24), "25": noetig(25)}, "w": {"24": 1}}
 	await main.zonen._bild(b)
 	main.ui_root.visible = true
 	land_acc = 0.0

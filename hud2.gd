@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		_code_zeile()
 		_ziel_tick()
 		_ruhig_tick(0.4)
-	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
+	var malen: bool = Engine.get_process_frames() % (4 if main.mobile else 3) == 0  # nicht jedes Bild neu malen
 	if logs and malen:
 		logs.queue_redraw()
 	if buffs and malen:
@@ -87,15 +87,37 @@ func _process(delta: float) -> void:
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
-		leiste.visible = not main.build_mode
+		leiste.visible = not main.build_mode and main.overlay_kind != "tippbuch"  # dort liegen die Lesezeichen
 		if not main.mobile:  # dort durchsichtig, siehe _bau()
 			leiste.modulate.a = move_toward(leiste.modulate.a, leiste_a, delta * 1.5)
-			if leiste.modulate.a > 0.0:
+			if leiste.modulate.a > 0.0 and malen:
 				leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:
 		_pill_tick()
+	if not main.mobile:  # dort touch._anzeigen
+		_fenster_frei()
+
+
+## Was ein offenes Fenster (oder die Meldung darüber) anschneidet, verschwindet so lange ganz. Der Rest der Anzeige bleibt da.
+func _fenster_frei() -> void:
+	var m = main
+	var w: Array[Rect2] = []
+	if m.overlay_kind == "tippbuch":  # Bücher liegen in der Hand, mitten im Bild
+		w.append(Rect2(Vector2.ZERO, m.ui_root.size))
+	if m.overlay.is_visible_in_tree():
+		w.append(m.overlay.get_global_rect())
+	if m.upgf and m.upgf.art != "" and m.upgf.panel:
+		w.append(m.upgf.panel.get_global_rect())
+	if not w.is_empty() and m.meld.karte and m.meld.karte.visible:
+		w.append(m.meld.karte.get_global_rect())
+	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
+		var r := c.get_global_rect()
+		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
+	for c: Control in [leiste, m.komfort.save_lbl]:  # modulate gehört hier schon dem Ausblenden
+		if c:
+			c.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(c.get_global_rect())) else 1.0
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -237,7 +259,7 @@ func _bau() -> void:
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = t0 < CODE_S and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
@@ -362,8 +384,12 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
-	if neu == "" and not a.is_empty() and not m.mobile:
-		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+	var satz: String = tr(neu) + "!" if neu != "" else ""
+	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
+		satz = tr("[Alt] halten: was ist das?")
+		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+	# so breit ist das Feld, sonst läuft der Satz hinaus
+	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else 0.0
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
@@ -430,9 +456,12 @@ func ruhe() -> bool:
 
 
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
+var unter := []              # was unter der Maus liegt
+
+
 func _erklaeren() -> void:
 	if main.mobile:
-		if main.touch and (main.touch.erklaert or (karte and karte.visible)):
+		if main.touch and (main.touch.erklaert or main.touch.lang or (karte and karte.visible)):
 			_karte_zeigen(_unter_maus() if main.touch.erklaer_ort != Vector2.INF else [], main.touch.erklaer_ort)
 		return
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
@@ -443,7 +472,11 @@ func _erklaeren() -> void:
 		maus_frei = false
 		if main.overlay_kind == "":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_karte_zeigen(_unter_maus() if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else [], main.ui_root.get_global_mouse_position())
+	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		unter = []
+	elif Engine.get_process_frames() % 6 == 0:  # die Suche unter der Maus ist teuer, die Karte selbst folgt in jedem Bild
+		unter = _unter_maus()
+	_karte_zeigen(unter, main.ui_root.get_global_mouse_position())
 
 
 func _karte_zeigen(was: Array, wo: Vector2) -> void:
@@ -581,6 +614,8 @@ func _pill_tick() -> void:
 	pill.visible = true
 	m.prompt_label.visible = false
 	pill_taste.visible = p.begins_with("[E]")
+	if not m.mobile:
+		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
@@ -600,13 +635,22 @@ func _pill_tick() -> void:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
-		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
+		var hoch := karte.position.y - pill.size.y - 10.0  # nicht hinter die Info-Karte
+		if m.meld and hoch < m.meld.unten() + 8.0 and m.meld.unten() > 0.0:  # darüber liegt eine Meldung: links neben die Karte
+			ort.x = karte.position.x - pill.size.x * 0.5 - 10.0
+		else:
+			ort.y = hoch + pill.size.y * 0.5
+	var ziele := Rect2(quests.kasten.global_position - root.global_position, quests.kasten.size * quests.scale)
+	if quests.visible and ziele.intersects(Rect2(ort - pill.size * 0.5, pill.size)):
+		ort.x = ziele.position.x - pill.size.x * 0.5 - 10.0
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
+		ort = Vector2(mitte.x, bild.y * 0.765)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
@@ -678,6 +722,9 @@ func _in_halle(l: Node) -> bool:
 	return l.get_meta("halle")
 
 
+var namen_alle: Array = []
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -703,12 +750,13 @@ func _blick_namen(delta: float) -> void:
 			kand.append([(1.0 - dot) * 40.0 + d * 0.15, lb])
 		kand.sort_custom(func(a, b): return a[0] < b[0])
 		namen_an.clear()
+		namen_alle = get_tree().get_nodes_in_group("wname").filter(func(l): return l is Label3D and (l.visibility_range_end <= 0.0 or l.global_position.distance_to(cp) < l.visibility_range_end + 5.0))
 		for i in mini(3, kand.size()):
 			namen_an[kand[i][1]] = true
 	var k := clampf(delta * 8.0, 0.0, 1.0)
-	for l in get_tree().get_nodes_in_group("wname"):
-		var lb := l as Label3D
-		if lb:
+	for l in namen_alle:  # weiter weg zeichnet Godot sie ohnehin nicht
+		if is_instance_valid(l):
+			var lb: Label3D = l
 			if lb.modulate.a == 0.0 and lb.outline_modulate.a == 0.0 and not namen_an.has(lb):
 				continue  # Update 129: unsichtbar und bleibt es, nichts zu tun (spart die meiste Zeit)
 			# eigener Alpha-Wert, weil andere Skripte die Farbe (samt Alpha) neu setzen; hud2 laeuft zuletzt

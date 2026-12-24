@@ -93,15 +93,15 @@ func frei_halten(p: Vector3) -> bool:
 	return false
 
 
-func _frei(p: Vector3, z: int) -> bool:
+func _frei(p: Vector3, z: int, r := 1.9) -> bool:
 	var o: Dictionary = main.funktionen.zonenleute.ort(z)  # nicht direkt neben der Geschichten-Figur der Zone und ihren Fundstellen
 	if p.distance_to(main._flat(o.p)) < 14.0 or o.d.any(func(d): return p.distance_to(main._flat(d)) < 4.0) or p.distance_to(main._flat(o.z)) < 4.0:
 		return false
-	return main.zone_at(p) == z and main.zonen.frei(p, 1.9, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
+	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
 
 
 ## Freier Fleck neben einem Trampelpfad: nah genug, dass man ihn beim Vorbeilaufen hört und sieht
-func suche(z: int, meshes: Array) -> Array:
+func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
 	var probe := Node3D.new()
 	main.add_child(probe)
 	var out := []
@@ -115,14 +115,14 @@ func suche(z: int, meshes: Array) -> Array:
 				r = main._eucl_c(main._at_q(a, q))
 				a = main.trail_angle(k, r)
 			var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0]:
+			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0] + ([12.0, -12.0, 14.0, -14.0, 16.0, -16.0] if breit > 1.9 else []):  # im dichten Wald (Zone 9) steht das Haus weiter weg
 				var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
-				if not _frei(p, z):
+				if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
 					continue
 				var zu: Vector3 = main._flat(weg) - p
 				probe.position = p
 				probe.rotation.y = atan2(-zu.x, -zu.z)
-				if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, PLATZ).is_empty():
+				if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, platz_).is_empty():
 					continue
 				out = [snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf(probe.rotation.y, 0.001)]
 				break
@@ -205,8 +205,7 @@ func _bauen(z: int) -> void:
 	ton.unit_size = 7.0
 	ton.max_distance = HOER + 8.0
 	ton.position = Vector3(0, 1.2, -0.4)
-	if AudioServer.get_bus_index("Band") >= 0:
-		ton.bus = "Band"
+	ton.bus = main.juke.band_bus()
 	n.add_child(ton)
 	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
 	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
@@ -261,7 +260,7 @@ func _ton(z: int, ab: float, delta: float) -> void:
 	var still: bool = ab > HOER + 6.0 or fk.gitarre.spielt_nah((da[z].n as Node3D).position, 40.0)  # Update 149: hört zu, wenn ein Spieler Gitarre spielt
 	if ton.playing:
 		d["blende"] = move_toward(float(d.get("blende", 0.0)), 0.0 if still else 1.0, delta * 1.2)  # kommt und geht weich
-		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
+		ton.volume_db = linear_to_db(maxf(0.0001, float(d.blende))) - 1.0
 		if still:
 			if float(d.blende) <= 0.0:
 				ton.stop()
@@ -442,7 +441,7 @@ func lied_fx(z: int) -> void:
 		return
 	da[z].nick = 1.4
 	main.confetti_at((da[z].n as Node3D).position + Vector3(0, 2.2, 0))
-	main.play_sfx("klatsch", (da[z].n as Node3D).position, -4.0)
+	main.play_sfx("applaus", (da[z].n as Node3D).position, -4.0)
 	main.overlay_auffrischen()
 
 
@@ -519,7 +518,7 @@ func fill() -> void:
 			_spielen(z, 0.0)]]
 	if frei:
 		kn.append(["Münze geben", true, func(): req_muenze.rpc_id(1, z), fk.preis(MUENZE)])
-	g.kachel(body, "f_sprechen", main.guistil.GOLD, L[4], "Spielt: \"%s\"\n%s" % [L[5], "Eine Münze, und du läufst 3 Minuten schneller." if frei else "Danke für die Münze! Morgen wieder."], kn, "card_max", -1, true)
+	g.kachel(body, "f_sprechen", main.guistil.GOLD, L[4], "Spielt: \"%s\"\n%s" % [L[5], "Eine Münze, und du läufst 3 Minuten schneller." if frei else "Danke für die Münze! Nach der Nacht im Camp wieder."], kn, "card_max", -1, true)
 	g.leiste(body, "Diese Lieder kennst du")
 	var ra: GridContainer = g.raster(body)
 	for i in range(1, 26):

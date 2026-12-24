@@ -12,6 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/spiel.glb"   # art/c7.py
 const FELDER := ["x20", "Niete", "x2", "Obst", "Niete", "x3", "Gold", "Niete"]   # Feld k: Mitte bei k * 45 Grad
 const FELD_TEXT := {"x20": "JACKPOT\nx20", "Niete": "Niete", "x2": "x2", "x3": "x3", "Obst": "Obst-\nkorb", "Gold": "Gold-\nfrucht"}
+const FELD_HARMLOS := {"x20": "Schatz-\ntruhe", "Niete": "Leer", "x2": "Beutel", "x3": "Großer\nBeutel"}   # Steam: ohne Einsatz gibt es nichts zu verdoppeln
 const RAD_ZEIT := 3.0
 const STIFTE := 16
 const BIETER := ["Affe", "Papagei", "Faultier", "Tukan"]
@@ -87,6 +88,10 @@ func _schrift(text: String, parent: Node3D, p: Vector3, size: int, c: Color) -> 
 	return l
 
 
+func feld_text(k: int) -> String:
+	return FELD_HARMLOS.get(FELDER[k], FELD_TEXT[FELDER[k]]) if main.PLATTFORM.harmlos() else FELD_TEXT[FELDER[k]]
+
+
 func _rad_bauen() -> void:
 	var st: Node3D = main.station_nodes.get("rad")
 	if st == null:
@@ -107,7 +112,7 @@ func _rad_bauen() -> void:
 		piv.rotation.z = -k * TAU / FELDER.size()
 		scheibe.add_child(piv)
 		var c := Color(1, 1, 1) if FELDER[k] != "Niete" else Color(0.9, 0.9, 0.85)
-		_schrift(FELD_TEXT[FELDER[k]], piv, Vector3(0, 0.85, -0.075), 34 if FELDER[k] != "x2" and FELDER[k] != "x3" else 60, c)
+		_schrift(feld_text(k), piv, Vector3(0, 0.85, -0.075), 34 if feld_text(k).length() > 2 else 60, c)
 	zeiger = Node3D.new()
 	zeiger.position = Vector3(0, 5.04, -0.98)
 	st.add_child(zeiger)
@@ -173,8 +178,9 @@ func _auktion_bauen() -> void:
 	hm.rotation.x = PI
 	_mi("HammerBlock", st, Vector3(-0.45, 1.22, -0.55))
 	tafel = _schrift("", st, Vector3(0, 2.55, -1.15), 56, Color(1, 0.9, 0.4))
-	ruf = _schrift("", st, Vector3(0, 3.6, -0.6), 44, Color(1, 1, 1))
-	ruf.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	ruf = preload("res://sprechblasen.gd").neu(st, 2.9)
+	ruf.position.z = -0.6
+	ruf.visible = true
 
 
 func _tisch_bauen() -> void:
@@ -195,7 +201,14 @@ func _tisch_bauen() -> void:
 	tisch.add_child(sb)
 	if headless:
 		return
-	_mi("WuerfelTisch", tisch)
+	var platte: MeshInstance3D = _mi("WuerfelTisch", tisch)
+	if main.PLATTFORM.harmlos():  # helle Holzplatte statt grünem Filz
+		for i in platte.mesh.get_surface_count():
+			var m := platte.mesh.surface_get_material(i) as StandardMaterial3D
+			if m and m.resource_name == "Filz":
+				var hell: StandardMaterial3D = m.duplicate()
+				hell.albedo_color = Color(0.93, 0.78, 0.5)
+				platte.set_surface_override_material(i, hell)
 	for hp in [Vector3(0, 0, -1.25), Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)]:
 		_mi("Hocker", tisch, hp)
 	willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs else {}
@@ -227,6 +240,8 @@ func rad_feld(r: float) -> int:
 func rad_prompt() -> String:
 	if gratis(multiplayer.get_unique_id(), "rad"):
 		return "[E] Glücksrad drehen: heute GRATIS!"
+	if main.halle.gratis():
+		return "Morgen dreht sich das Rad wieder für dich"
 	return "[E] Glücksrad drehen (kostet %s)" % main.fmt(main.spin_cost())
 
 
@@ -252,12 +267,12 @@ func _rad_fertig(k: int) -> void:
 	if headless:
 		return
 	var p: Vector3 = scheibe.global_position + Vector3(0, 1.0, 0)
-	main.float_text(p + Vector3(0, 1.2, 0), FELD_TEXT[FELDER[k]].replace("\n", " ") + "!", Color(1, 0.9, 0.3), 90)
+	main.float_text(p + Vector3(0, 1.2, 0), feld_text(k).replace("-\n", "").replace("\n", " ") + "!", Color(1, 0.9, 0.3), 90)
 	if FELDER[k] == "Niete":
 		main.play_sfx("pop", p, -2.0, 0.6)
 		return
 	main.confetti_at(p + Vector3(0, 0.5, 0))
-	main.play_sfx("coin", p, 2.0, 1.0)
+	main.play_sfx("geldregen", p, 6.0, 1.0)
 	if FELDER[k] == "x20":
 		for i in 4:
 			get_tree().create_timer(0.25 * (i + 1)).timeout.connect(func(): main.confetti_at(p + Vector3(randf_range(-2, 2), randf_range(0, 2), 0)))
@@ -271,7 +286,7 @@ func _rad_tick(delta: float) -> void:
 		stift_alt = s
 		zeiger_aus = 0.55
 		if main.local_player and main.local_player.global_position.distance_to(scheibe.global_position) < 30.0:
-			main.play_sfx("klack", scheibe.global_position + Vector3(0, 1.3, 0), -8.0, 2.4)
+			main.play_sfx("ratter", scheibe.global_position + Vector3(0, 1.3, 0), -8.0, 0.9)
 	zeiger_aus = move_toward(zeiger_aus, 0.0, delta * 4.0)
 	zeiger.rotation.z = -zeiger_aus
 
@@ -377,8 +392,9 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 	if abstand and jetzt < wuerfel_frei_ab:
 		return []
 	var frei := gratis(s, "wuerfel")
+	var ehre: bool = not frei and main.halle.gratis()   # ohne Einsatz: nach der ersten Runde geht es um die Ehre
 	var e := einsatz()
-	if not frei and main.money < e:
+	if not frei and not ehre and main.money < e:
 		main._tell(s, "Nicht genug Team-Geld für den Einsatz (%s)." % main.fmt(e))
 		return []
 	wuerfel_frei_ab = jetzt + 3.0
@@ -395,15 +411,16 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 		else:
 			main._give(s, "banane", 1)
 			txt = "Gratis-Runde: Willi gewinnt. Zum Trost eine Banane."
+	elif ehre:
+		txt = "%s gewinnt gegen Willi!" % main._pname(s) if a > b else "Willi gewinnt. Noch eine Runde?"
 	else:
 		main.money -= e
 		if a > b:
 			var g := e * (5.0 if a >= 100 else 2.0)
 			main.money += g
 			txt = "%s gewinnt %s!%s" % [main._pname(s), main.fmt(g), "  PASCH!" if a >= 100 else ""]
-		elif a == b:
-			main.money += e
-			txt = "Gleichstand. Einsatz zurück."
+		elif a == b:  # sonst gewinnt man auf Dauer immer (1,08 je Einsatz)
+			txt = "Gleichstand! Der geht an Willi: %s." % main.fmt(e)
 		else:
 			txt = "Willi gewinnt %s. Nochmal?" % main.fmt(e)
 	main._send_team(0, "")
@@ -440,7 +457,7 @@ func wuerfel_fx(peer: int, w: PackedByteArray, txt: String, gewonnen: bool) -> v
 		tw.tween_method(func(t: float):
 			d.position = start.lerp(ende, t) + Vector3(0, sin(t * PI) * 0.5 + absf(sin(t * PI * 3.0)) * 0.12 * (1.0 - t), 0)
 			d.basis = Basis.from_euler(Vector3(t * 13.0, t * 9.0, t * 7.0)).slerp(basis, smoothstep(0.6, 1.0, t)), 0.0, 1.0, 0.9)
-		tw.tween_callback(func(): main.play_sfx("klack", d.global_position, -6.0, randf_range(1.6, 2.0)))
+		tw.tween_callback(func(): main.play_sfx("wuerfel", d.global_position, -8.0, 1.2))
 	if becher:  # Willi schüttelt den Becher
 		var bt := becher.create_tween()
 		for i in 5:
@@ -478,10 +495,14 @@ func target(p: Vector3) -> Array:
 func prompt(_t: Array) -> String:
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!"
-	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5)" % main.fmt(einsatz())
+	if main.halle.gratis():
+		return "Morgen würfelt Willi wieder mit dir" if main.halle.nur_einmal() else "[E] Holzfäller-Würfel gegen Willi, um die Ehre"
+	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)" % main.fmt(einsatz())
 
 
-func use(_t: Array) -> void:
+func use(t: Array) -> void:
+	if not prompt(t).begins_with("[E]"):
+		return
 	req_wuerfeln.rpc_id(1)
 
 
@@ -498,6 +519,8 @@ func _process(delta: float) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	var harm: bool = main.halle.harm
+	main.halle.harm = false   # hier gelten die Regeln mit Einsatz
 	var alt_g = main.prog.get("gratis")
 	var alt_geld: float = main.money
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
@@ -527,8 +550,9 @@ func selbsttest() -> Array:
 	if absf(main.money - (10000.0 + e * 4.0)) > 0.01:
 		f.append("spiel wuerfel pasch %.0f" % main.money)
 	var m0: float = main.money
+	e = einsatz()
 	runde(1, false, [1, 2, 3, 3, 2, 1])
-	if absf(main.money - m0) > 0.01:
+	if absf(main.money - (m0 - e)) > 0.01:
 		f.append("spiel wuerfel gleich")
 	m0 = main.money
 	e = einsatz()
@@ -547,6 +571,7 @@ func selbsttest() -> Array:
 		main.prog["gratis"] = alt_g
 	main.money = alt_geld
 	main.inv[1] = alt_inv
+	main.halle.harm = harm
 	return f
 
 

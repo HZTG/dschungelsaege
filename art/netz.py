@@ -47,14 +47,14 @@ class Netz:
             out.append(Vector(m) + (q @ p if q else p))
         return out
 
-    def rohr(self, pfad, radien, n, col, deckel=True):
+    def rohr(self, pfad, radien, n, col, deckel=True, boden=False):
         """Röhre entlang eines Pfads"""
         pfad = [Vector(p) for p in pfad]
         ringe = []
         for i, p in enumerate(pfad):
             d = pfad[min(i + 1, len(pfad) - 1)] - pfad[max(i - 1, 0)]
             ringe.append(self.ring(p, radien[i], n, 0.0, d))
-        self.loft(ringe, col, deckel)
+        self.loft(ringe, col, deckel, boden)
 
     def klump(self, m, r, col, platt=0.85, zack=0.14, sub=1):
         """kantiger Klumpen (20 Dreiecke): Blätterbüschel, Fels"""

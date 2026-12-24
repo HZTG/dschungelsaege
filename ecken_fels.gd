@@ -17,6 +17,7 @@ class Wasserfall extends "res://ecke.gd":
 		var w := teil("FallWasser")
 		w.material_override = main.water_mat(0.02).duplicate()
 		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.eigenklang.dauer("l_fall", w, Vector3(0, 1.0, -4.0), -6.0)
 		teil("Wanne", WANNE)
 		rohr(1.0, 0.9, WANNE)
 		teil("FallLicht")
@@ -34,13 +35,13 @@ class Wasserfall extends "res://ecke.gd":
 		var drin := _drin(l) and l.y < 4.0
 		if drin != drin_alt:
 			drin_alt = drin
-			ton("zisch", welt(Vector3(0, 1.5, -4.6)), 0.0, 1.2)
+			ton("dampf", welt(Vector3(0, 1.5, -4.6)), 4.0, 1.2)
 			for i in 3:
 				funken(Vector3(-1.0 + i, 1.5, -4.6), Color(0.7, 0.9, 1.0), 14)
 			if drin:
 				will("rein")
 		if fmod(uhr, 1.7) < delta and l.length() < 25.0:
-			ton("zisch", welt(Vector3(0, 1.0, -5.0)), -14.0, 0.45)
+			ton("dampf", welt(Vector3(0, 1.0, -5.0)), -10.0, 0.45)
 		auf = move_toward(auf, 1.0 if drin else 0.35, delta * 2.0)
 		frosch.position.y = WANNE.y + 0.1 + 0.75 * auf + 0.03 * sin(uhr * 2.0)
 		frosch.rotation.y = lerp_angle(frosch.rotation.y, atan2(-(l.x - WANNE.x), -(l.z - WANNE.z)), minf(1.0, delta * 4.0))
@@ -59,7 +60,7 @@ class Wasserfall extends "res://ecke.gd":
 
 	func fx(_was: String, d: Array) -> void:
 		sagen(WORTE[(int(d[0]) - 1) % WORTE.size()], WANNE + Vector3(0, 2.2, 0))
-		ton("quak", welt(WANNE), 0.0, 1.1 if int(d[0]) != 3 else 1.5)
+		ton("ente", welt(WANNE), -7.0, 1.1 if int(d[0]) != 3 else 1.5)
 		funken(WANNE + Vector3(0, 1.0, 0), Color(0.95, 1.0, 1.0), 12)
 
 	func target() -> Array:
@@ -144,6 +145,7 @@ class Bruecke extends "res://ecke.gd":
 		fest("Schlucht")
 		var b := teil("SchluchtBach")
 		b.material_override = main.water_mat(0.02).duplicate()
+		main.eigenklang.dauer("l_bach", b, Vector3.ZERO, -3.0)
 		band(PackedVector3Array([Vector3(-5.2, 0.0, -7.5), Vector3(-5.2, 3.03, -4.1), Vector3(-5.2, 3.03, -3.6)]), PackedVector3Array([Vector3(-3.6, 0.0, -7.5), Vector3(-3.6, 3.03, -4.1), Vector3(-3.6, 3.03, -3.6)]))
 		stamm = gelenk(FUSS)
 		teil("Kippstamm", Vector3.ZERO, 0.0, stamm)
@@ -162,7 +164,7 @@ class Bruecke extends "res://ecke.gd":
 		if x() > 0:
 			kipp = minf(1.0, kipp + delta * (0.25 + kipp * 2.2))
 		if alt < 1.0 and kipp >= 1.0:
-			ton("fall", welt(Vector3(2, 3, 0)), 2.0, 0.8)
+			ton("bumm", welt(Vector3(2, 3, 0)), -5.0, 0.8)
 			main._shake_near(welt(Vector3(2, 3, 0)), 0.35, 20.0)
 			for i in 5:
 				funken(Vector3(-2.0 + i, 3.2, 0), Color(0.6, 0.5, 0.38), 16)
@@ -189,7 +191,7 @@ class Bruecke extends "res://ecke.gd":
 	func fx(was: String, _d: Array) -> void:
 		if was == "druck":
 			wackel = 1.0
-			ton("creak", welt(FUSS), 2.0, 0.7)
+			ton("kette", welt(FUSS), 2.0, 0.7)
 			funken(FUSS + Vector3(0, 0.2, 0), Color(0.5, 0.35, 0.22), 14)
 		else:
 			sagen("Auf der Bank ist eingeritzt: Hier saß ich auch. Dein Opa.", Vector3(5.2, 4.9, 0), 5.0)
@@ -351,7 +353,7 @@ class Kegelhang extends "res://ecke.gd":
 				ton("holzblock", welt(e[1]), 0.0, randf_range(0.9, 1.3))
 		for i in 3:
 			if fmod(t, 0.3) < _delta and t > 0.3 + i * 1.9 and t < 2.6 + i * 1.9:
-				ton("klopf", welt(st[i].position), -4.0, 0.5)
+				ton("stein", welt(st[i].position), -11.0, 0.7)
 				funken(st[i].position - Vector3(0, R, 0), Color(0.45, 0.62, 0.3), 6)
 		if t < DAUER:
 			_stellen()

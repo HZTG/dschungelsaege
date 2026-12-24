@@ -89,6 +89,7 @@ func orte(p: Vector3) -> Array:
 		for z in po.knoten:
 			if po.stufe(z) >= 1:
 				out.append(_vor("posten%d" % z, (po.knoten[z].node as Node3D).global_transform * Transform3D(Basis(), po.KISTE), 0.6, "geld", "VERKAUFEN", 0.35, hat_holz, _verkaufen))
+	out.append_array(main.funktionen.bretter.kreise())
 	return out.filter(func(k): return not main.baustellen.kreis_zu(k.id))
 
 
@@ -256,7 +257,8 @@ func _teil(n: Node3D, mesh: Mesh, m: Material, pos: Vector3) -> void:
 ## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis
 func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	var ziel := Vector3.INF
-	if draussen and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
+	var wahl: bool = main.funktionen and main.funktionen.campmitte and not main.funktionen.campmitte.wunsch.is_empty()  # selbst gewählt geht vor
+	if draussen and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
 		for k in liste:
 			if k.art == "geld" and k.id != "hafen" and (k.pos as Vector3).distance_to(p) < ziel.distance_to(p):
 				ziel = k.pos
@@ -287,14 +289,18 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 func _pfeile_bauen() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for s in [-1.0, 1.0]:  # ein Winkel aus zwei schrägen Balken, Spitze nach -Z
-		var ecken := [Vector3(0, 0, -0.55), Vector3(s * 0.62, 0, 0.12), Vector3(s * 0.62, 0, 0.5), Vector3(0, 0, -0.17)]
-		for i in [0, 1, 2, 0, 2, 3]:
-			st.add_vertex(ecken[i])
+	for lage in [[Color(0.22, 0.1, 0.02), 0.16, 0.0], [Color.WHITE, 0.0, 0.02]]:  # Update 176: brauner Rand, sonst sieht man es auf hellem Stein kaum
+		var r: float = lage[1]
+		st.set_color(lage[0])
+		for s in [-1.0, 1.0]:  # ein Winkel aus zwei schrägen Balken, Spitze nach -Z
+			var ecken := [Vector3(0, lage[2], -0.55 - r * 1.4), Vector3(s * (0.62 + r), lage[2], 0.12 - r * 0.4), Vector3(s * (0.62 + r), lage[2], 0.5 + r * 1.2), Vector3(0, lage[2], -0.17 + r)]
+			for i in [0, 1, 2, 0, 2, 3]:
+				st.add_vertex(ecken[i])
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = Color(0.6, 1.0, 0.45)
+	m.vertex_color_use_as_albedo = true
 	pf_mat = m
 	st.set_material(m)
 	pfeile = MultiMeshInstance3D.new()

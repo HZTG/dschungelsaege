@@ -83,7 +83,7 @@ func clear_spots() -> Array:
 
 
 func _day() -> int:
-	return int(Time.get_unix_time_from_system() / 86400.0)
+	return main.echter_tag()
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -269,7 +269,7 @@ func lore_start(k: int) -> void:
 		g.visible = true
 	main._ride_start("lore", lore_pos(0.0), lore_pos(0.5), LORE_DUR, 0.0)
 	main.notify_local("Festhalten! Sammel die leuchtenden Steine ein!")
-	main.play_sfx("klack", null, -2.0, 0.6)
+	main.play_sfx("kette", null, -2.0, 0.8)
 
 
 ## main.ride_done
@@ -286,6 +286,8 @@ func req_lore(k: int, got: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size() or got < 0 or got > GEMS:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, main.cave_center(k), LORE_R + 4.0):
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(srv_cd.get(s, 0.0)):
 		return
@@ -337,7 +339,7 @@ func _bambus(pp: Vector3, draussen: bool) -> void:
 			continue
 		n.rotation.z = sin(t * 0.8 + k.x) * 0.015 * main.wind_now
 		if main._flat(pp).distance_to(main._flat(n.global_position)) < 7.0 and main.local_player.velocity.length() > 2.0 and randf() < 0.03:
-			main.play_sfx("klack", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, randf_range(1.6, 2.2))
+			main.play_sfx("holzblock", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, 1.4)
 
 
 func _bau_bambus(p: Vector3) -> Node3D:
@@ -445,11 +447,13 @@ func req_truhe(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, grotte(k) + Vector3(0, 0, -6.5), 2.6):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("grotte_tag", {})
 	var key := "%s/%d" % [who, k]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Die Truhe ist leer. Morgen glitzert es wieder!")
+		main._tell(s, "Die Truhe ist leer. Um Mitternacht (echte Uhr) glitzert es wieder!")
 		return
 	tage[key] = _day()
 	main.prog["grotte_tag"] = tage
@@ -467,11 +471,13 @@ func req_spalt(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= SPALT_ZONES.size() or SPALT_ZONES[i] > main.unlocked_zone:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, spalt_pos(i), 3.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("spalt_tag", {})
 	var key := "%s/%d" % [who, i]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Hier hast du heute schon alles gefunden. Morgen wieder!")
+		main._tell(s, "Hier hast du heute schon alles gefunden. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[key] = _day()
 	main.prog["spalt_tag"] = tage
@@ -520,7 +526,7 @@ func fill(npc: String) -> void:
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
 	g.leiste(body, "Wunsch des Tages")
-	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Morgen gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
 		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 

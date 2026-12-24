@@ -103,7 +103,7 @@ func bitte(p: int, was: String, _i: int) -> void:
 	if was == "stern" and main.is_night() and bei(p, welt(platz(5, 1.0) + Vector3(0, 1.0, 0)), 6.0):
 		sp.fx.rpc(z, "stern", [])
 		if not sp.lohn(p, z, 25.0, "kristall", 1, 1, "Der Stern läutet nur für dich!"):
-			main._tell(p, "Der Stern läutet leise. Morgen Nacht schenkt er dir wieder etwas.")
+			main._tell(p, "Der Stern läutet leise. In der nächsten Nacht im Camp schenkt er dir wieder etwas.")
 
 
 func fx(_was: String, _d: Array) -> void:

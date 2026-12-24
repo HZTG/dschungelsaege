@@ -14,9 +14,11 @@ const DAUER := 20.0
 const BRUMM := 2.0          # so lange nach dem Fällen stapft Opa los (erst muss der Baum liegen)
 const GABE := 5.2           # Sekunden, bis die Axt den Besitzer wechselt
 const OPA_WEG := 11.0       # Opa ist wieder im Wald verschwunden
+const AFFE_AB := 60.0       # Sekunden nach Lumis ersten Schritten: der erste Affe schleicht sich an
+const AFFE_WEIT := 13.0
 const ZELT_ORT := Vector3(-7.4, 0, -6.0)      # vom Lagerfeuer aus, hinter Opas Baumstamm
 const MEISTER_ORT := Vector3(-4.9, 0, -7.0)
-const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [6.0, "Guck nicht so."]]
+const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [5.7, "Guck nicht so."], [6.6, "Hmpf. Verwackelt."]]
 const FILM_TEXT := [[0.6, "Opa: Die Axt und ich, wir haben alles gefällt."], [6.2, "Opa: Alles. Nur den da hinten nicht."],
 	[11.0, "Opa: Tja. Jetzt bist du dran."], [15.5, "Opa: Fang klein an. Und jammer nicht."]]
 
@@ -35,6 +37,7 @@ var werte := {}             # Zeile -> Label
 var opa := {}
 var opa_frei := 0           # Host: ab dann (ms) hat Opa Zeit für den nächsten Spieler
 var gang := {}              # Opa bringt die Axt: {t, peer, von, y, film}
+var affe_t := AFFE_AB
 var riese: Node3D
 var lager: Node3D
 var meister := {}
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 1.0
 		_lager()
+		_erster_affe()
 		if phase == "figur":  # die Büsche laden manchmal erst nach und nach
 			_busch_weg(main.local_player.global_position, 3.2)
 		if phase == "" and (neu or _gast_neu()):
@@ -94,6 +98,31 @@ func req_da() -> void:
 	if not pn in _da():
 		main.prog.anfang.da.append(pn)
 		main.sync_prog.rpc(main.prog)
+
+
+## Neue Welt: Sonst hängt es vom Zufall ab, ob man in der ersten Stunde überhaupt einen Affen trifft. Der erste kommt von hinten,
+## klaut ein Holz und kichert (alles Weitere macht main._monkey_step). Klappt es nicht, versucht er es nach einer Minute wieder.
+func _erster_affe() -> void:
+	var a: Dictionary = main.prog.get("anfang", {})
+	var nest: Node = main.draussen.spaet.nest
+	var zweiter: bool = a.get("affe", false) and nest.sucht()  # Zone 1, Minute 16: der Dieb, der zu seinem Nest läuft
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
+		return
+	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
+		a["affe"] = true
+		return
+	affe_t -= 1.0
+	var lp = main.local_player
+	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 or zweiter and not nest.erreichbar(lp.global_position) \
+			or main.funktionen.affenbande.mag_ruhe(main._my_id()):
+		return
+	affe_t = AFFE_AB * (3.0 if zweiter else 1.0)
+	var frei: Array = main.monkeys.filter(func(m): return m.zone == 1 and m.state == "wander")
+	if frei.is_empty():
+		return
+	var m: Dictionary = frei[0]
+	m.pos = main._flat(lp.global_position + Basis(Vector3.UP, lp.yaw) * Vector3(0, 0, AFFE_WEIT))
+	m.merge({"state": "chase", "victim": main._my_id(), "fern": false}, true)
 
 
 func _beginnen() -> void:
@@ -247,7 +276,7 @@ func _waehle(z: int, i: int) -> void:
 func _wuerfeln() -> void:
 	for z in 5:
 		_waehle(z, randi() % _auswahl(z).size())
-	main.play_sfx("klack", null, -6.0, 1.2)
+	main.play_sfx("wuerfel", null, -8.0, 1.0)
 
 
 ## Zwei kommen in derselben Sekunde und suchen sich denselben Baum aus: der mit der größeren Nummer sucht neu.
@@ -339,7 +368,7 @@ func _brett_groesse() -> void:
 	brett.size = m
 	var s := minf(g.y / 720.0, (g.y - 24.0) / m.y)
 	brett.scale = Vector2.ONE * s
-	brett.position = Vector2(g.x - m.x * s - g.x * 0.05, (g.y - m.y * s) * 0.5)
+	brett.position = Vector2(g.x - m.x * s - g.x * 0.05 + main.ui_root.offset_right, (g.y - m.y * s) * 0.5)
 
 
 ## Esc oder Eingabe: so nehmen, wie es ist
@@ -406,28 +435,26 @@ func _film() -> void:
 func _film_aus() -> void:
 	phase = ""
 	riese.queue_free()
+	main.draussen.wald.ferne.film = false
 	_busch_weg(main.local_player.global_position, 3.2)
 	_opa_weg()
 	main.tutor.shown = -1
 
 
-## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, doppelt so groß und näher
+## Der Mega-Baum steht 1,4 Kilometer weg: hier steht für den Film derselbe Baum wie später am Horizont, nur näher
 func _mega_bild() -> Node3D:
-	var n := Node3D.new()
+	var n: MeshInstance3D = main.draussen.wald.ferne.bild()
 	main.add_child(n)
-	for t in main.specials[0].pivot.get_children():
-		if t is MeshInstance3D:
-			var k := MeshInstance3D.new()
-			k.mesh = t.mesh
-			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			n.add_child(k)
-			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
-			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y > 30.0 else Color(0.42, 0.36, 0.3)
-			fern.disable_fog = true
-			k.material_override = fern
-			k.transform = t.transform
-	n.scale = Vector3.ONE * 2.2
-	n.position.y = -6.0
+	var m: ShaderMaterial = n.material_override
+	m.set_shader_parameter("luft", main.env_res.fog_light_color)
+	m.set_shader_parameter("tag", main.licht_hell)
+	m.set_shader_parameter("dunst", 0.12)
+	m.set_shader_parameter("wolken", 0.0)
+	m.set_shader_parameter("fuss", 0.75)
+	n.scale = Vector3.ONE * 0.72
+	n.position.y = -4.0
+	n.rotation.y = main.specials[0].node.global_rotation.y
+	main.draussen.wald.ferne.film = true
 	return n
 
 
@@ -511,7 +538,7 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	_opa_da(von, 0.0)
 	if not ich:
 		return
-	main.play_sfx("creak", von, -2.0, 0.7)
+	main.play_sfx("tuer", von, -8.0, 1.0)
 	var zu: Vector3 = main._flat(von - pl.global_position).normalized()
 	var mitte: Vector3 = pl.global_position + zu * 0.8 + Vector3(0, 1.15, 0)
 	var ort := _seite(mitte, zu)
@@ -620,6 +647,12 @@ func _opa_tick(delta: float) -> void:
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
 		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+	if t > 6.5 and pl == main.local_player and not gang.get("bild", false):
+		gang["bild"] = true
+		var k := preload("res://opaknips.gd").new()
+		k.main = main
+		add_child(k)
+		k.los((opa.kopf as Node3D).global_position + zu.normalized() * -0.45 + Vector3(0, 0.1, 0), pl.global_position + Vector3(0, 1.2, 0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
@@ -769,6 +802,7 @@ func selbsttest() -> Array:
 		q.free()
 		lp.global_position = p
 		baum = alt
+	f.append_array(_affe_test())
 	for z in 5:
 		if _auswahl(z).size() < 2 or _jetzt(z) >= _auswahl(z).size():
 			f.append("anfang: Auswahl %d" % z)
@@ -780,6 +814,48 @@ func selbsttest() -> Array:
 	main.beute.req_zerlegen(int(o.id))
 	if main.beute.finde(pn, int(o.id)).is_empty():
 		f.append("anfang: Opas Axt zerlegt")
+	return f
+
+
+## Der erste Affe kommt genau einmal, und nur wenn man Holz trägt
+func _affe_test() -> Array:
+	var lp = main.local_player
+	var me: int = main._my_id()
+	var alt := [main.prog.get("anfang"), main.unlocked_zone, int(main.cfg.tut), lp.global_position, main.day_time, main.monkeys.map(func(m): return [m.state, m.pos, m.hold, m.victim]), main.carry.get(me, 0)]
+	main.prog["anfang"] = {"da": [], "offen": true}
+	main.unlocked_zone = 1
+	main.tutor.setze(999)
+	main.day_time = 0.4
+	lp.global_position = main._polar(1, 1.0, 0.5)
+	for m in main.monkeys:
+		m.merge({"state": "wander", "hold": false}, true)
+	var jagt := func() -> int: return main.monkeys.filter(func(m): return m.state == "chase").size()
+	affe_t = 0.0
+	main.carry[me] = 0
+	_erster_affe()
+	var ohne: int = jagt.call()
+	main.carry[me] = 3
+	_erster_affe()
+	var mit: int = jagt.call()
+	main.monkeys[0].hold = true
+	_erster_affe()
+	main.monkeys[0].merge({"hold": false, "state": "wander"}, true)
+	affe_t = 0.0
+	_erster_affe()
+	var f := [] if [ohne, mit, jagt.call()] == [0, 1, 0] else ["anfang: erster Affe %s" % [[ohne, mit, jagt.call()]]]
+	if alt[0] == null:
+		main.prog.erase("anfang")
+	else:
+		main.prog["anfang"] = alt[0]
+	main.unlocked_zone = alt[1]
+	main.cfg.tut = alt[2]
+	lp.global_position = alt[3]
+	main.day_time = alt[4]
+	for i in main.monkeys.size():
+		var a: Array = alt[5][i]
+		main.monkeys[i].merge({"state": a[0], "pos": a[1], "hold": a[2], "victim": a[3]}, true)
+	main.carry[me] = alt[6]
+	affe_t = AFFE_AB
 	return f
 
 
@@ -833,6 +909,13 @@ func posen(sp: Array) -> void:
 			set_process(false)
 			main.film.set_process(false)
 			await get_tree().process_frame])
+	sp.append(["anfang_foto", func():
+		main.film.set_process(true)
+		main.film.beenden()
+		await warte.call(1.0)
+		main.funktionen.fotos.album_oeffnen()
+		main.funktionen.natur.buch.blaettern(1)
+		await warte.call(2.0)])
 	sp.append(["anfang_axt", func():
 		set_process(true)
 		main.film.set_process(true)

@@ -1,6 +1,7 @@
 extends Node
 ## Update 169 "Spaß zusammen": Grundlage für karaoke.gd, bowling.gd, teamtag.gd, auftrag.gd und tauziehen.gd (alle hängen an funktionen.gd).
-## - Die fünf Sachen kommen nacheinander, nie zwei auf einmal: REIHE = [Modul, ab Zone, Satz zum ersten Mal]. Der Host zählt in prog.spass169 {n, t}.
+## - Alle Sachen kommen nacheinander, nie zwei auf einmal: REIHE = [Modul, ab Zone, Satz zum ersten Mal]. Die mit der kleinsten Zone zuerst.
+##   Der Host merkt sich in prog.spass169 {da: [Module], t}, was schon da ist. Neue Zeilen darf man überall einfügen.
 ## - Läuft gerade ein Spiel mit einer Taste (taste() != ""), gehen [E], Linksklick und der große Handy-Knopf nur dorthin (interact.gd, touch.gd, player.gd).
 
 const FIG := preload("res://figuren.gd")
@@ -9,12 +10,31 @@ const GLB := "spass169"
 const REIHE := [
 	["karaoke", 3, "Am Lagerfeuer steht jetzt ein Mikrofon. Sing mit der Band, die Frösche geben Noten!"],
 	["bowling", 4, "Im Viertel Spaß & Feierabend gibt es jetzt eine Bowlingbahn mit Fässern."],
-	["teamtag", 5, "An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
+	["teamtag", 5, "Im Camp stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
+	["fotowett", 8, "An einem Tor vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
+	["flagge", 9, "Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen."],
+	["kuerbisball", 10, "Beim Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
+	# Update 168 Einfälle (einfallort.gd)
+	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
+	["witzbaum", 3, "Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze. Folge dem bunten Vogel!"],
+	["notizbuch", 3, "Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin."],
+	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
+	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge dem bunten Vogel!"],
+	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
+	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
+]
+## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
+const BAND := [
+	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
+	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
+	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
+	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
+const PAUSE_ANDERE := 420.0     # so viel Abstand zur anderen Reihe (neuort.gd)
 static var alle: bool = Array(OS.get_cmdline_user_args()).any(func(a): return a in ["--u109check", "--orte7", "--interakt"] or a.begins_with("--spass="))
 
 var main: Node
@@ -32,35 +52,50 @@ func _init_ort(i: int) -> void:
 
 
 func offen() -> bool:
-	return alle or int(main.prog.get("spass169", {}).get("n", 0)) > nr
+	return alle or REIHE[nr][0] in main.prog.get("spass169", {}).get("da", [])
+
+
+## Kann es überhaupt schon kommen? (zum Beispiel: steht der Turm?)
+func bereit() -> bool:
+	return true
 
 
 ## Jeden Frame: true, wenn der Ort steht. Er bleibt unter dem Boden, bis er dran ist
 func ort_da() -> bool:
 	if node == null or not main.in_game or main.prog.is_empty():
 		return false
-	if nr == 0 and multiplayer.is_server():
+	if self == fk.karaoke and multiplayer.is_server():  # Update 178: nur einer zählt (die Band-Module haben auch nr 0)
 		_reihum(get_process_delta_time())
 	if node.visible:
 		return true
 	if offen():
 		fk.setzen(self, 3.0)
-		if node.visible and main.baustellen:
-			main.baustellen._wiese()  # jetzt liegt hier auch Kies
 	return node.visible
 
 
 func _reihum(delta: float) -> void:
-	var d: Dictionary = main.prog.get_or_add("spass169", {"n": 0, "t": 0.0})
-	var n := int(d.n)
-	if n >= REIHE.size():
+	var d: Dictionary = main.prog.get_or_add("spass169", {"da": [], "t": 0.0})
+	var da: Array = d.get_or_add("da", [])
+	d.t = float(d.get("t", 0.0)) + delta
+	if float(main.prog.get("r170", {}).get("t", INF)) < PAUSE_ANDERE:  # gerade kam etwas aus neuort.gd
 		return
-	d.t = float(d.t) + delta
-	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
+	if float(d.t) < (PAUSE_ERST if da.is_empty() and main.unlocked_zone >= 6 else PAUSE_S):
 		return
-	d.n = n + 1
+	var wahl: Array = []
+	for r in REIHE + BAND:
+		if not r[0] in da and main.unlocked_zone >= int(r[1]) and (wahl.is_empty() or int(r[1]) < int(wahl[1])) and fk.get(r[0]).bereit():
+			wahl = r
+	if wahl.is_empty():
+		return
+	da.append(wahl[0])
 	d.t = 0.0
-	main._send_team(0, REIHE[n][2])
+	main._send_team(0, wahl[2])
+	fk.wegvogel.zu_ort.rpc(wahl[0])
+	main.sync_prog.rpc(main.prog)
+
+
+func band_offen(i: int) -> bool:
+	return alle or BAND[i][0] in main.prog.get("spass169", {}).get("da", [])
 
 
 # ---------------------------------------------------------------- Eine Taste für alles

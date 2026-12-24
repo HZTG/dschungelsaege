@@ -48,7 +48,7 @@ func wert(art: String) -> int:
 ## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
 	var z: int = main.unlocked_zone
-	var hin: int = mini(z + (3 if z < 3 else 2), main.MAX_ZONE)
+	var hin: int = mini(z + (3 if z < 3 else 2), main.probe.grenze())  # in der Probe nie ein Ziel hinter dem letzten Tor
 	var lv := int(main.prog.get("lvl", 0))
 	var b := 0.0
 	for i in 3:
@@ -79,7 +79,7 @@ func ziel_text(z: Array) -> String:
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
 func kurz() -> String:
 	var l := ziele()
-	if l.is_empty():
+	if l.is_empty() or main.unlocked_zone < 2:  # in den ersten Minuten hilft "Öffnet Zone 4" niemandem
 		return ""
 	var n := l.filter(func(z): return geschafft(z)).size()
 	if n == l.size():
@@ -120,7 +120,7 @@ func _host() -> void:
 func heute_fertig() -> void:
 	if headless:
 		return
-	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Morgen gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
+	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
 	if main.local_player:
 		main._firework_launch(main.local_player.global_position + Vector3(2, 1, 2))
 
@@ -216,19 +216,22 @@ func heute_kachel(ob: Control) -> void:
 
 # ---------------------------------------------------------------- 100 Prozent
 
+const NUR_ZU_ZWEIT := ["rempler", "schenker"]  # aus lustig.LISTE
+
 ## Die einzige Zählung für 100 Prozent (Buch [J], Ur-Altar, verrückter Modus in runde.gd): fürs ganze Team, beim Host und beim Gast gleich.
 ## [Bild, Name, geschafft, alle, wo es das gibt]
 func alles() -> Array:
 	var p: Dictionary = main.prog
 	var m = main
 	var mega: bool = not p.get("denkmal", []).is_empty()  # einmal geschafft gilt auch in der neuen Runde
+	var mit: bool = "team" in p.get("erf", [])  # war je ein Mitspieler da? Wer immer allein spielt, soll 100 % auch schaffen
 	var insel_n: int = m.draussen.insel.ort.ZIELE.size()
 	return [["t_zone", "Zonen", m.MAX_ZONE if mega else int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
-		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz oben im Norden."],
+		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz am Ende vom Waldweg."],
 		["w_pinguin", "Winterinsel", mini(int(m.draussen.insel.st("ziel")), insel_n), insel_n, "Baut nach dem Mega-Baum ein Schiff und fahrt hin."],
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
-		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
-		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
+		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size() - int(not mit), "Sie stehen als Pokale im Regal bei der Rangliste."],
+		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.filter(func(e): return mit or not e[0] in NUR_ZU_ZWEIT or fk.lustig.hat(e[0])).size(), "Macht lauter unvernünftige Sachen."],
 		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
 		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
@@ -296,10 +299,13 @@ func selbsttest() -> Array:
 	main.stats = {"Testhilde": {"baeume": 40}}
 	main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
 	var l := ziele()
-	if l.size() != 3 or l.any(func(z): return geschafft(z)) or kurz() == "":
+	if l.size() != (3 if main.probe.grenze() > 6 else 2) or l.any(func(z): return geschafft(z)) or kurz() == "":
 		f.append("heute %s" % [l])
-	main.unlocked_zone = int(l[0][1])
-	main.stats.Testhilde.baeume = int(l[1][1])
+	for z in l:
+		if z[0] == "zone":
+			main.unlocked_zone = int(z[1])
+		elif z[0] == "baum":
+			main.stats.Testhilde.baeume = int(z[1])
 	main.prog["erf"] = main.prog.get("erf", []) + ["x1", "x2"]
 	if not ziele().all(func(z): return geschafft(z)):
 		f.append("heute nicht geschafft %s" % [ziele()])
@@ -315,6 +321,19 @@ func selbsttest() -> Array:
 	var pz := prozent()
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
+	var war := [main.prog.get("erf", []), main.prog.get("lustig", [])]
+	var voll := func(name: String) -> bool:
+		var e: Array = alles().filter(func(x): return x[1] == name)[0]
+		return int(e[2]) == int(e[3])
+	main.prog["erf"] = main.ERFOLGE.map(func(e): return e[0]).filter(func(x): return x != "team")
+	main.prog["lustig"] = fk.lustig.LISTE.map(func(e): return e[0]).filter(func(x): return not x in NUR_ZU_ZWEIT)
+	if not voll.call("Erfolge") or not voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: allein nicht zu schaffen")
+	main.prog.erf.append("team")
+	if not voll.call("Erfolge") or voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: mit Mitspieler zählen die Medaillen zu zweit nicht")
+	main.prog["erf"] = war[0]
+	main.prog["lustig"] = war[1]
 	main.prog["heute"] = alt[0]
 	main.prog["da"] = alt[1]
 	main.unlocked_zone = alt[2]

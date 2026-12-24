@@ -170,7 +170,7 @@ func _find(src: String) -> int:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_schmied(id: int, score: float) -> void:
-	if not multiplayer.is_server() or id < 0 or id >= SAMMEL.size() or SAMMEL[id].src != "schmied":
+	if not multiplayer.is_server() or not is_finite(score) or id < 0 or id >= SAMMEL.size() or SAMMEL[id].src != "schmied":
 		return
 	var s: int = main._sender()
 	var inv: Dictionary = main.inv.get(s, {})
@@ -258,7 +258,7 @@ func _fill_wall(n: Node3D) -> void:
 func fill() -> void:
 	main.overlay_title.text = "ÄXTE  %d / %d" % [owned().size(), SAMMEL.size()]
 	var body: VBoxContainer = main.overlay_body
-	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Meine Äxte"], tab, func(i: int):
+	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Beute-Äxte"], tab, func(i: int):
 		forge_id = -1
 		if i == 2:  # Update 115: Beute-Äxte haben ihr eigenes Fenster
 			main.open_overlay("beute")
@@ -357,7 +357,7 @@ func strike() -> void:
 	var x := forge_needle.position.x + 5.0
 	var score := clampf(1.0 - absf(x - 310.0) / (_zone_w() / 2.0 + 60.0), 0.0, 1.0)
 	forge_hits.append(score)
-	main.play_sfx("klack", null, 2.0, 0.6 + score * 0.5)
+	main.play_sfx("holzblock", null, 2.0, 0.6 + score * 0.5)
 	if main.local_player:
 		main.chips(main.local_player.global_position + Vector3(0, 1.2, 0), Color(1, 0.7, 0.2), 8)
 	if forge_hits.size() >= FORGE_HITS:

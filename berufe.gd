@@ -18,7 +18,7 @@ const NEU := {"Baumschule": "res://models/helferhof.glb", "Meiler": "res://model
 const INFO := {
 	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
 	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
-	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Sägt Bretter und stapelt sie."},
+	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Er füllt den Bretterstapel am Sägebock. Daraus baut ihr auf den Bauplätzen Bänke, Laternen und mehr."},
 	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
 	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
 	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},

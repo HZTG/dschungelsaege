@@ -56,7 +56,7 @@ func _t() -> float:
 
 
 func phase() -> String:
-	if not besuchstag():
+	if not besuchstag() or main.baustellen.zu("Karawane"):  # Update 178: erst mit dem Karawanen-Markt, vorher ging [E] dort nicht
 		return ""
 	var t := _t()
 	if t < KOMMT or t >= WEG:
@@ -81,6 +81,8 @@ func waren() -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 122000 + tage()
 	var pool: Array = WAREN.keys()
+	if main.halle.gastgeber_ohne():
+		pool.erase("kiste")
 	var out := []
 	while out.size() < 3:
 		var w: String = pool[rng.randi() % pool.size()]
@@ -90,7 +92,7 @@ func waren() -> Array:
 
 
 func preis(w: String) -> float:
-	return maxf(float(main.ITEMS[w].sell) * 3.0, main.zone_value(main.unlocked_zone) * float(WAREN[w]))
+	return maxf(main.kauf_preis(w, 1, 0.0), main.zone_value(main.unlocked_zone) * float(WAREN[w]))
 
 
 ## Welche Holzsorte die Karawane heute doppelt bezahlt (eine Zone, die ihr schon habt)
@@ -102,6 +104,8 @@ func wunsch_zone() -> int:
 
 
 func gekauft(w: String) -> int:
+	if w == "kiste" and main.halle.nur_einmal():  # Steam-Gast bei einem Freund: keine Kiste mit Zufalls-Inhalt, sie ist für ihn ausverkauft
+		return VORRAT
 	var k: Dictionary = main.prog.get("karawane", {})
 	if int(k.get("tag", -1)) != tage():
 		return 0
@@ -434,7 +438,7 @@ func ankauf_fx(von: Vector3, n: int, geld: float) -> void:
 		tw.tween_method(func(t: float): l.global_position = a.lerp(mitte, t).lerp(mitte.lerp(ziel, t), t), 0.0, 1.0, 0.7)
 		tw.tween_callback(func():
 			l.queue_free()
-			main.play_sfx("klack", ziel, -6.0, 1.1))
+			main.play_sfx("kiste", ziel, -10.0, 1.2))
 	main.float_text(ziel + Vector3(0, 1.6, 0), "+" + main.fmt(geld), Color(1.0, 0.85, 0.3), 70)
 
 

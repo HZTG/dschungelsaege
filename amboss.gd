@@ -157,10 +157,6 @@ func bauen() -> void:
 	licht.omni_range = 2.2
 	licht.light_energy = 0.0
 	szene.add_child(licht)
-	if not main.sfx.has("amboss"):
-		main.sfx["amboss"] = main._wav(_klang_amboss(22050), 22050)
-		main.sfx["dampf"] = main._wav(_klang_rauschen(22050, 1.5, 2.2, 0.85), 22050)
-		main.sfx["balg"] = main._wav(_klang_rauschen(22050, 0.45, 7.0, 0.2), 22050)
 
 
 func _partikel(c: Color, r: float, n: int, life: float, grav: Vector3, v0: float, v1: float) -> CPUParticles3D:
@@ -216,32 +212,6 @@ func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> void:
 	mi.material_override = m
 	mi.position = pos
 	p.add_child(mi)
-
-
-func _klang_amboss(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.9))
-	var fr := [620.0, 1480.0, 2310.0, 3520.0]
-	for i in s.size():
-		var t := float(i) / rate
-		var v := randf_range(-1.0, 1.0) * exp(-t * 120.0) * 0.6
-		for k in fr.size():
-			v += sin(TAU * fr[k] * t) * exp(-t * (5.0 + 3.0 * k)) * (0.42 / (k + 1))
-		s[i] = v * 0.8
-	return s
-
-
-func _klang_rauschen(rate: int, len: float, abkling: float, anlauf: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * len))
-	var alt := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var n := randf_range(-1.0, 1.0)
-		var hp := n - alt  # hell zischen
-		alt = n
-		s[i] = hp * 0.35 * minf(1.0, t / maxf(0.01, anlauf * 0.1)) * exp(-t * abkling / len)
-	return s
 
 
 # ================================================================ Preise, Sperren, Hinschauen
@@ -687,7 +657,7 @@ func _fx_lokal(was: String, q := 1.0) -> void:
 			funken.position = P_STEIN + Vector3(0, STEIN_R, 0)
 			funken.amount = 12
 			funken.restart()
-			main.play_sfx("klack", gt * P_STEIN, -12.0, randf_range(1.9, 2.3))
+			main.play_sfx("stein", gt * P_STEIN, -17.0, randf_range(1.9, 2.3))
 			stein_dreh = 0.4
 
 
@@ -750,7 +720,7 @@ func fx(von: int, was: String) -> void:
 ## Host: bezahlen und eine Stufe höher (über main.req_buy, damit alle Regeln gleich bleiben), Takt gibt Geld zurück
 @rpc("any_peer", "call_local", "reliable")
 func req_fertig(k: String, w: float) -> void:
-	if not multiplayer.is_server() or (k != "tool" and k != "weapon"):
+	if not multiplayer.is_server() or not is_finite(w) or (k != "tool" and k != "weapon"):
 		return
 	var sender: int = main._sender()
 	var p = main._player(sender)

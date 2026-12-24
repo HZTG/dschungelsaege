@@ -1,0 +1,395 @@
+extends Node
+## Update 178: alle Tipps an einem Ort. Seit Update 84 war das Feld dafür unsichtbar, 122 Tipps sah nie jemand.
+## Beim Laden steht einer da, im Spiel kommt höchstens alle sechs Minuten einer als kleine Meldung, wenn sonst nichts los ist.
+## Gezeigt wird nur, was schon geht: Schlüssel = Zone (Zahl) oder Gebäude aus baustellen.BAU (erst wenn es steht).
+
+const PAUSE := 360.0
+const RUHE := 12.0          # so lange muss vorher alles still sein
+const TIPPS := {
+	1: [
+		"Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
+		"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!",
+		"Tipp: Willst du ein Foto machen? Drück [P], dann holst du die alte Kamera raus.",
+		"Tipp: Unten in der Leiste liegen Axt, Waffe und Sachen. Zahl drücken oder Mausrad drehen, dann Linksklick.",
+		"Tipp: Im Rucksack auf eine Sache zeigen und eine Zahl von 3 bis 9 drücken: schon liegt sie in der Leiste.",
+		"Tipp: Jede Axt wird erst veredelt, danach schmiedest du eine ganz neue. Der Schaden springt jedes Mal deutlich hoch.",
+		"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
+		"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
+		"Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.",
+		"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum, ganz nah jedes Gebäude im Camp mit Namen. Kompass und Maßstab zeigen dir Richtung und Entfernung.",
+		"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
+		"Tipp: Opas allererster Stumpf steht in Zone 1 neben einem Waldweg. Da steckt noch etwas drin!",
+		"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
+		"Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!",
+		"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
+		"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
+		"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
+		"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
+		"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+		"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
+		"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
+		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
+		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
+		"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
+		"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
+		"Tipp: Vom Lagerfeuer gehen vier Straßen ab, die Ringgasse verbindet sie. Es gibt vier Viertel: Handwerk, Handel, Wohnen und Spaß. Vor jedem Gebäude steht ein Holzschild.",
+		"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
+		"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
+		"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
+		"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
+		"Tipp: In jeder Zone steht ein Musikant neben einem Trampelpfad. Hör kurz zu, dann steht sein Lied im Liederbuch. Findest du alle 25?",
+		"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
+		"Tipp: Schon ab dem 1. Stockwerk kletterst du mit [E] auf den Aussichtsturm. Oben siehst du die Fahnen der Zonen, die ihr schon kennt.",
+		"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
+		"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
+		"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
+		"Tipp: Unter Einstellungen, Klang kannst du jeden Klang einzeln anhören und leiser stellen oder ganz ausschalten.",
+		"Tipp: Hör auf deine Schritte. Im Camp klingt Erde, auf dem Steg Holz und in der Höhle Stein.",
+		"Tipp: Fritz und seine Band spielen zehn eigene Lieder. Das erste kennst du schon aus dem Startmenü.",
+		"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
+		"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
+		"Tipp: Jeder Spieler hat im Camp seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen.",
+		"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
+		"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
+		"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
+		"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
+		"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
+		"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
+		"Tipp: Geschenke ([T] Team) landen verpackt unterm Geschenke-Baum. Dort gibt es auch jeden Tag ein Tages-Geschenk für dich!",
+		"Tipp: Freund platt oder festgesteckt? Stell dich hin und drück [E]: rausziehen! Sonst kannst du ihn sanft schubsen.",
+		"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.",
+		"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
+		"Tipp: Abends am Lagerfeuer hinsetzen ([E] zwischen den Sitzstämmen). Stockbrot rösten, Feierabend machen: am nächsten Tag gibt es mehr Geld fürs Team.",
+		"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
+		"Tipp: Opas Axt wächst mit dir. Frag Opa am Lagerfeuer, was er für die nächste Stufe braucht.",
+		"Tipp: Es gibt nur acht besondere Äxte, und jede kann etwas anderes. Findest du eine noch einmal, wird sie besser.",
+		"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
+		"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
+		"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+		"Tipp: Vor der Bühne leuchtet ein Platz. Stell dich drauf, such dir ein Instrument aus und spiel mit der Band!",
+	],
+	"erfinder": [
+		"Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
+		"Tipp: Jede Station wächst mit ihren Sternen: neue Anbauten, höhere Dächer und am Ende ein Turm. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
+	],
+	"lager": [
+		"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
+		"Tipp: Vorn im Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
+	],
+	"muehle": [
+		"Tipp: Die Sägemühle wächst mit ihrer Stufe: größeres Sägeblatt, große Schutzhaube und ein zweites Wasserrad.",
+		"Tipp: Der Wackel-Turm bei der Werkstatt: Jeder Stamm darauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?",
+	],
+	"schmiede": [
+		"Tipp: Am Axt-Ständer bei der Werkstatt nimmst du eine Axt in die Hand, verbesserst sie im Takt, schmiedest sie um oder zerlegst sie zu Axt-Splittern.",
+		"Tipp: Beile sind schnell, Spalter langsam und wuchtig. Eine Axt aus einer höheren Zone macht deine Bäume viel weicher.",
+		"Tipp: Am Amboss machst du die Axt besser: erst Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
+		"Tipp: In der Schmiede gibt es die Axt-Sammlung: 20 Äxte zum Schmieden und Finden. Jede Axt an der Wand gibt dem Team +1 % Schaden!",
+		"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Bossbäume lassen manchmal seltene Äxte fallen.",
+		"Tipp: Am Übungsstamm bei der Schmiede hackt dein Werkzeug gegen das nächste. So siehst du vor dem Kauf, was es bringt.",
+	],
+	"werkstatt": [
+		"Tipp: An der Werkbank bastelst du Schnitzmesser, Holzschuhe, Kiepe und Hocker. Schau sie an und drück [E].",
+		"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
+		"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
+	],
+	2: [
+		"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!",
+		"Tipp: Liegt nach dem Fällen ein Stamm mit roten Bändern da? [E] am Ende hakt das Maßband ein, am anderen Ende liest du ab. Die Rekorde hängen im Camp.",
+		"Tipp: An deinem Upgrade-Baum siehst du alles auf einen Blick: Leuchtfrucht = gekauft, offene Blüte = kaufbar, grüne Knospe = noch zu.",
+		"Tipp: Am Affen-Stand im Viertel Handel gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
+		"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
+		"Tipp: Rollt ein Ferkel deinen Stamm davon oder pickt ein Tukan Späne vom Rucksack? Lärm-Topf, Spritze oder Bananen-Köder vom Affen-Stand helfen!",
+		"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
+		"Tipp: Ritz deinen Namen zu dem eines Freundes dazu: Herz-Ritzung, bis x3,5 Holzgeld und Herz-Kraft beim Fällen. Die Ritz-Tafel am Feuer sammelt alle Erinnerungsbäume.",
+		"Tipp: Bei einer Böe fallen Bäume 30 % schneller und das Windrad an der Sägemühle gibt +25 % beim Verkaufen. Die Wetterfahne zeigt es an.",
+		"Tipp: Bank, Zaun, Ausguck, Brücke, Treppe ([B]) werden zuerst eine Baustelle. Bring Stämme im Rucksack hin und bau sie mit [E] ein.",
+		"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
+		"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
+		"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!",
+		"Tipp: Die Laternen am Waldweg zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
+		"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Sägemühle. Die Stämme fahren von selbst hin.",
+		"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
+		"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Sägemühle.",
+		"Tipp: Endet ein Band an der Lagerhalle oder einem Regal, landen die Stämme im Holzlager. Eine Lagerhalle fasst 120 Stämme mehr.",
+		"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
+		"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
+		"Tipp: Auf dem Festplatz (südöstlich vom Camp, am Rundweg) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
+		"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
+		"Tipp: In jeder neuen Zone werden alle Preise und Holzwerte kleiner. Euer gespartes Geld ist dort also mehr wert.",
+		"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten.",
+	],
+	"altar": [
+		"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+		"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt aus einer neuen Runde ist dort ein Punkt.",
+	],
+	"badehaus": [
+		"Tipp: Ab Zone 2 steht ein Badehaus im Camp. Bäume fällen macht schmutzig, duschen macht flink: +10 % Lauf-Tempo.",
+	],
+	"fotowand": [
+		"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand.",
+	],
+	"holzhof": [
+		"Tipp: Im Holzhof kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm), gibt es bis +30 % Vielfalt-Bonus.",
+		"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
+		"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
+		"Tipp: Stammkunden wie Mara, Bruno und Lotte warten am Holzhof-Tor auf eine bestimmte Holzsorte. Bring sie hin und drück [E]: doppelter Preis und ein neues Kapitel ihrer Geschichte.",
+	],
+	"huette": [
+		"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
+		"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
+		"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
+		"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
+		"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
+		"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
+		"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
+	],
+	"schrank": [
+		"Tipp: Im Wohnviertel steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
+	],
+	3: [
+		"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
+		"Tipp: In den Einstellungen unter Anzeige gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
+		"Tipp: Im Wald stehen Totem-Plätze. Schau den Stamm an und schnitz mit [E] ein Totem: Wachstum, Glück oder Affen-Abwehr wirkt im leuchtenden Ring.",
+		"Tipp: Totems brauchen Opfergaben! Schau die Schale an und leg mit [E] Bananen, Kokos, Melonen oder Goldfrüchte hinein.",
+		"Tipp: Mit der Spitzhacke knackst du Erzfelsen im Wald. Das gibt Hacken-Stufen und Erz. An der Erz-Bank wird die Spitzhacke besser.",
+		"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
+		"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
+		"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
+		"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
+		"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
+	],
+	"gaertnerei": [
+		"Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.",
+		"Tipp: Im Baumhaus bei der Gärtnerei gibt es ein Fernrohr und eine Hängematte. Ausruhen gibt +10 % Schaden für 12 Minuten.",
+	],
+	"markthalle": [
+		"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!",
+		"Tipp: Die Holz-Kurs-Tafel bei der Markthalle zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
+		"Tipp: Bäckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] drücken.",
+		"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!",
+	],
+	"taverne": [
+		"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
+		"Tipp: Die Gäste in der Taverne haben kleine Dorf-Aufträge. Erledigt gibt es Geld und Ruf, und mit Ruf halten die Getränke länger.",
+	],
+	"tierhaus": [
+		"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
+		"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
+		"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
+		"Tipp: Dein Begleiter zeigt seine Laune: froh wedelt er und hüpft (+2 % Geld), traurig trottet er mit hängendem Kopf hinterher. Streicheln und Füttern hilft.",
+	],
+	"wette": [
+		"Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
+	],
+	"wetter": [
+		"Tipp: Die Wetterstation (ab Zone 3) zeigt den nächsten Regen und das nächste Ereignis. Kurz vorher läutet die Glocke.",
+	],
+	4: [
+		"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
+		"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+		"Tipp: In der Fabrik zeigt jede Maschine eine Ampel: grün läuft, gelb wartet, rot = Stau. Schau die Maschine an und bau sie mit [E] direkt dort aus.",
+		"Tipp: Staut sich Ware auf einem Fabrik-Band, ist das Lager dahinter voll. Bau die nächste Maschine aus, dann läuft es wieder.",
+		"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
+		"Tipp: Drück [K]: Du hebst die Axt vor die Augen und kannst die Runen in andere Fassungen ziehen.",
+		"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
+	],
+	"duell": [
+		"Tipp: Am Duell-Platz (ab Zone 4) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
+	],
+	"halle": [
+		"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.",
+		"Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!",
+	],
+	"schule": [
+		"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
+		"Tipp: Pflanzer machen aus Samen Edel-Setzlinge, Träger bringen das Edelholz zum Holzhof. 4 Karten-Schnipsel ergeben am Logbuch eine Schatzkarte.",
+	],
+	"trophaeen": [
+		"Tipp: Im Camp hängt die Rangliste. Im Trophäen-Haus steht für jeden Erfolg ein Pokal.",
+	],
+	5: [
+		"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
+		"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
+	],
+	"koehler": [
+		"Tipp: Auf dem Köhlerplatz schichtest du Holz im Meiler auf, deckst es mit Erde ab und wartest. Bläulicher Rauch heißt: Die Holzkohle ist fertig!",
+		"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
+		"Tipp: 3 Holzkohle in die Glut-Esse: 10 Minuten gehärtete Klingen, +15 % Schaden fürs ganze Team.",
+	],
+	"papier": [
+		"Tipp: Die Papiermühle (ab Zone 5) macht aus Stämmen Papier. Kartograf Kuno zeichnet damit verborgene Orte auf deine Weltkarte [M].",
+	],
+	6: [
+		"Tipp: Ist der Affen-König beleidigt, schickt er seine Bande. Sie tanzt um dich herum und jongliert dein Holz. Tribut bringen oder mit dem Lärm-Topf verscheuchen!",
+		"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
+		"Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.",
+		"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
+	],
+	"expedition": [
+		"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
+	],
+	"flohmarkt": [
+		"Tipp: Der Affen-Flohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.",
+	],
+	"museum": [
+		"Tipp: Im Museum stellt der Kurator eure Fundstücke aus (Fossilien, Bernstein, Gummi-Ente ...). Jede volle Sammlung gibt +5 % Geld fürs Team.",
+		"Tipp: Im Museum stehen dunkle Schatten auf Baumstümpfen. Diese Sachen liegen noch irgendwo im Wald.",
+	],
+	"wettbewerb": [
+		"Tipp: Am Wettbewerbs-Brett steht die Aufgabe der Woche. Montags ist Siegerehrung am Podest, Pokale kommen ins Regal. Allein spielst du gegen deine Bestmarke.",
+		"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
+	],
+	"zeitung": [
+		"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
+	],
+	7: [
+		"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
+		"Tipp: In jeder Kammer in der Tiefe liegt eine verlorene Zwergensache. Sie kommen alle ins Regal bei Bruni.",
+		"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
+		"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
+	],
+	"harz": [
+		"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",
+	],
+	8: [
+		"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",
+		"Tipp: Pfleg deine Kettensäge mit [E]: Kette schärfen, Öl und Sprit rein. Dann sägt sie bis zu 10 % schneller. Stumpf wird sie nie.",
+	],
+	"brunnen": [
+		"Tipp: Am Wunschbrunnen (ab Zone 8) ist der erste Wurf am Tag frei. Drei gleiche Walzen bringen einen kleinen Schatz.",
+	],
+	"leuchtturm": [
+		"Tipp: Der Leuchtturm (ab Zone 9) brennt mit Harz. Bist du nachts draußen, zeigt sein Strahl auf dich: ihm entlang geht es heim.",
+	],
+	"skulptur": [
+		"Tipp: Im Skulpturen-Park schnitzt du aus Stämmen Figuren. Linksklick Kettensäge geht schnell, Rechtsklick Messer macht die Figur schöner.",
+	],
+	"ruhm": [
+		"Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.",
+	],
+	13: [
+		"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
+		"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
+	],
+	"sternwarte": [
+		"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen.",
+	],
+	14: [
+		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
+	],
+	20: [
+		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid.",
+		"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
+		"Tipp: Im Mega-Baum baut ihr auf jeder Etage einen Halt für den Korb-Aufzug. Wer abspringt, segelt sanft nach unten und fährt wieder hoch.",
+		"Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.",
+		"Tipp: Gefundene Herzsplitter passen in das Wurzeltor am Mega-Baum. Jeder Splitter öffnet sofort eine Wurzel.",
+		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+	],
+	"waschbach": [
+		"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
+	],
+	"platz": [
+		"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Schaukasten am Camp.",
+		"Tipp: Am Feuer stehen Lesepult (Tagebuch), Kartentisch (wo ist wer) und Team-Brett. Einfach hinschauen.",
+	],
+}
+## Tipps aus anderen Modulen stehen dort ohne Zone. Steht eine im Satz ("ab Zone 9"), gilt die, sonst dieses hier
+const WORT_ZONE := [["Winterinsel|Werft|Rodeln|Schneeball", 99], ["Mega-Baum|letzten Zonen", 20], ["Riesen-Axt", 22], ["Holzfäller-Wut", 16], ["Fähigkeit|Erdstampfer", 12],
+	["Waldbahn|im Zug", 9], ["Affen-König|Affen|Trudi", 4], ["Schatzkarte|Wächter|Außenposten|Dorf|Inseln", 3], ["Sternwarte", 13], ["Obsidian|Vulkan", 10], ["Zigarre|Zünd", 5]]
+
+var main: Node
+var still := 0.0
+var warte := PAUSE
+var zone_re := RegEx.create_from_string("Zonen? (\\d+)")
+
+
+## Was hier und heute stimmt: offene Zonen, stehende Gebäude, Handy oder PC
+func passend() -> Array:
+	var m = main
+	var out: Array = load("res://touch.gd").TIPPS.duplicate() if m.mobile else []  # beim Laden gibt es m.touch noch nicht
+	for k in TIPPS:
+		if (m.unlocked_zone >= k) if k is int else (m.unlocked_zone >= int(m.baustellen.BAU[k][1]) and m.baustellen.steht(k)):
+			out.append_array(TIPPS[k])
+	var andere: Array = m.funktionen.affendorf.TIPPS + m.funktionen.spass_tipps() + preload("res://team.gd").TIPPS + m.grossmomente.TIPPS
+	if m.draussen:
+		for x in [m.draussen, m.draussen.verborgen, m.draussen.himmel, m.draussen.ecken, m.draussen.neu]:
+			andere += x.TIPPS
+		if m.season >= 2:  # Update 181
+			andere += preload("res://runde_orte.gd").TIPPS
+	out.append_array(andere.filter(func(t): return m.unlocked_zone >= ab_zone(t)))
+	if m.mobile:
+		out = out.filter(func(t): return not "kleine Karte unten rechts" in t)
+	if m.PLATTFORM.steam():
+		out = out.filter(func(t): return not "Kommt ein Update" in t)
+	return out.map(func(t): return (t % m.leben.enten_found().size()) if "(%d gefunden)" in t else t)
+
+
+func ab_zone(t: String) -> int:
+	var z := 1
+	var r := zone_re.search(t)
+	if r:
+		z = int(r.get_string(1))
+	for w in WORT_ZONE:
+		if RegEx.create_from_string(w[0]).search(t):
+			z = maxi(z, int(w[1])) if not (w[1] == 99 and main.won) else z
+	return z
+
+
+## Der nächste, reihum über alle, jeder Rechner merkt sich seine Stelle (cfg.tipp_nr)
+func naechster() -> String:
+	var l := passend()
+	var nr := int(main.cfg.get("tipp_nr", randi() % 1000)) + 7  # 7 Schritte weiter: nicht dreimal hintereinander dasselbe Thema
+	main.cfg["tipp_nr"] = nr
+	return l[nr % l.size()]
+
+
+## Das Ladebild ist nur zwei Sekunden da: dort nur kurze Sätze
+func fuers_laden() -> String:
+	for i in 20:
+		var t := naechster()
+		if t.length() < 130:
+			return t
+	return naechster()
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.local_player == null:
+		return
+	warte -= delta
+	var m = main
+	var frei: bool = m.meld.frei() and m.meld.schlange.is_empty() and m.overlay_kind == "" and not m.build_mode and not m.film.an and m.unlocked_zone >= 2 and (m.tutor == null or m.tutor.fertig()) \
+			and m.world_event == "" and not m.grossmomente.belegt()
+	still = still + delta if frei else 0.0
+	if warte > 0.0 or still < RUHE:
+		return
+	warte = PAUSE
+	still = 0.0
+	m.notify_local(naechster())
+
+
+# ---------------------------------------------------------------- Prüfen (--selftest)
+
+func selbsttest() -> Array:
+	var f := []
+	var m = main
+	var uz: int = m.unlocked_zone
+	for k in TIPPS:
+		if k is String and not m.baustellen.BAU.has(k):
+			f.append("tipps: kein Gebäude %s" % k)
+	var n := []
+	for z in [1, 3, 8, 25]:
+		m.unlocked_zone = z
+		var l := passend()
+		n.append(l.size())
+		for t in l:
+			var r := RegEx.create_from_string("(?i)ab Zone (\\d+)").search(t)
+			if r and int(r.get_string(1)) > z:
+				f.append("tipps: Zone %d zeigt \"%s\"" % [z, t.left(60)])
+			if t.contains("%d") or not (t.begins_with("Tipp: ") or t.begins_with("Psst... ")):
+				f.append("tipps: Satz \"%s\"" % t.left(60))
+	if n[0] < 25 or n[0] >= n[1] or n[1] >= n[2] or n[2] >= n[3]:
+		f.append("tipps: Anzahl %s" % [n])
+	m.unlocked_zone = uz
+	print("TIPPS passend in Zone 1, 3, 8, 25: %s" % [n])
+	return f

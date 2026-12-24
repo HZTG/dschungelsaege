@@ -1,6 +1,6 @@
 extends Node
 ## Update 159: jeder, der je mitgespielt hat, bekommt seinen Platz im Camp.
-## - Bilder-Wand am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
+## - Wand "Unsere Gesichter" am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
 ## - Freunde-Hütten an der Südwest-Gasse: der erste Besuch eines Freundes baut ihm eine kleine Hütte. Ist er da, brennt die Laterne und
 ##   die Tür steht offen. [E] klopft an und sagt, wann er zuletzt da war.
 ## Daten: main.prog.leute {Name: {sk: Aussehen, bis: Tag, nr: Reihenfolge}}. Der Gastgeber schreibt, sync_prog verteilt.
@@ -88,7 +88,7 @@ func _host() -> void:
 @rpc("authority", "call_local", "reliable")
 func willkommen(wer: String) -> void:
 	neu_da[wer] = true
-	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt an der Bilder-Wand am Lagerfeuer." % wer)
+	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter." % wer)
 
 
 # ---------------------------------------------------------------- Bauen
@@ -98,7 +98,7 @@ func bauen() -> void:
 	wand.name = "BilderWand"
 	main.add_child(wand)
 	fk.teil(wand, "funde", "LeuteWand", Vector3.ZERO)
-	_schrift(wand, "UNSERE LEUTE", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
+	_schrift(wand, "UNSERE GESICHTER", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
 	fk.kollision(wand, [[Vector3(5.0, 3.8, 0.4), Vector3(0, 1.9, 0.25)]])
 	for i in BILDER:
 		var n := Node3D.new()
@@ -225,10 +225,10 @@ func _auffrischen() -> void:
 			if b.bueste:
 				b.bueste.queue_free()
 			b.bueste = _bueste(b.n, sk)
-			b.name.text = wer
 			b.name.pixel_size = 0.0045 * minf(1.0, 11.0 / maxf(1.0, wer.length()))
 			if neu_da.has(wer) and not headless:
 				_plopp(b.n)
+		b.name.text = main.SPRACHE.verdecken(wer)
 		b.zeile.text = "%s Bäume" % main.fmt(float(st.get(wer, {}).get("baeume", 0)))
 		b.wimpel.visible = da.has(wer)
 	var fr := freunde()
@@ -237,6 +237,7 @@ func _auffrischen() -> void:
 		var wer: String = fr[i] if i < fr.size() else ""
 		var zuhause := da.has(wer)
 		h.licht.visible = zuhause
+		h.schild.text = main.SPRACHE.verdecken(wer)
 		h.tuer.rotation.y = PI + (0.95 if zuhause else 0.0)
 		if h.wer == wer and (wer == "" or h.sk == int(leute()[wer].sk)):
 			continue
@@ -247,7 +248,6 @@ func _auffrischen() -> void:
 		if wer == "":
 			continue
 		h.sk = int(leute()[wer].sk)
-		h.schild.text = wer
 		h.schild.pixel_size = 0.0045 * minf(1.0, 10.0 / maxf(1.0, wer.length()))
 		h.tuer.set_surface_override_material(0, fk.mat((main.SKINS[clampi(h.sk, 0, main.SKINS.size() - 1)].a as Color).lerp(HOLZ, 0.15)))
 		if neu_da.has(wer) and not headless:

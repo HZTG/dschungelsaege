@@ -65,8 +65,25 @@ func setzen(ein: bool) -> void:
 
 ## main bekommt in der Pause keine Eingaben: Tasten belegen und Fenster zu geht deshalb hier durch
 func _input(event: InputEvent) -> void:
+	if main.rebinding == "" and vollbild_taste(event):  # hier, weil es auch im Hauptmenü und in der Pause gehen muss
+		get_viewport().set_input_as_handled()
+		main._set_cfg("vollbild", not bool(main.cfg.vollbild))
+		if main.overlay_kind == FENSTER:
+			main._fill_overlay()
+		return
 	if an and main.rebinding != "":
 		main._input(event)
+
+
+## F11 (umbelegbar) oder Alt+Enter
+func vollbild_taste(event: InputEvent) -> bool:
+	if main.mobile or not event is InputEventKey or not event.pressed or event.echo:
+		return false
+	if event.alt_pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		return true
+	if event.unicode > 0 and get_viewport().gui_get_focus_owner() is LineEdit:  # auf einen Buchstaben gelegt und er tippt gerade
+		return false
+	return event.is_action_pressed("vollbild")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -88,6 +105,14 @@ func fenster(body: Node) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main._btn(oben, "Ich stecke fest", true, feststecken)
+	var hin: Label = main.guistil._label(g, "Der Bericht ist kopiert. Füg ihn in eine Nachricht an den ein, der das Spiel baut, am besten mit einem Bildschirmfoto. Von allein wird nichts verschickt." if main.mobile
+			else "Der Text ist kopiert, das Bild liegt daneben im Ordner. Schick beides dem, der das Spiel baut. Von allein wird nichts verschickt.", 17, main.guistil.INK)
+	hin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hin.visible = false
+	main._btn(oben, "Fehler melden", true, func():
+		await main.absturz.melden()
+		if is_instance_valid(hin):
+			hin.visible = true)
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()
@@ -96,6 +121,7 @@ func fenster(body: Node) -> void:
 	main.guistil._label(r, "Dein Camp heißt", 18, main.guistil.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var e := LineEdit.new()
 	e.text = main.welten.welt_name()
+	e.secret = main.SPRACHE.verdecken(e.text) != e.text
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
@@ -128,6 +154,9 @@ func feststecken() -> void:
 	if main.laster and me in [main.laster.fahrer, main.laster.beifahrer]:
 		main.laster.req_aussteigen.rpc_id(1)
 		await get_tree().create_timer(0.4).timeout  # erst sagt der Gastgeber, dass der Sitz frei ist
+	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
+		main.draussen.bahn.req_aus.rpc_id(1)
+		await get_tree().create_timer(0.4).timeout
 	var ort := weg_bei(lp.global_position)
 	lp.ride_t = -1.0
 	main.ride_kind = ""
@@ -238,6 +267,18 @@ func selbsttest() -> Array:
 		if main._dist_c(w) > main.ZR[main.unlocked_zone] or w.y > 1.5 or w.y < 0.0 or (w != main.SPAWN and not (main._on_trail(w, 3.0) or LP.auf_strasse(w, 0.5))):
 			f.append("feststecken %s → %s" % [p, w])
 	lp.global_position = ort
+	# Vollbild: F11 und Alt+Enter ja, Enter allein und gehaltene Tasten nein
+	for w in [[KEY_F11, false, false, true], [KEY_ENTER, true, false, true], [KEY_ENTER, false, false, false], [KEY_F11, false, true, false]]:
+		var t := InputEventKey.new()
+		t.keycode = w[0]
+		t.physical_keycode = w[0]
+		t.alt_pressed = w[1]
+		t.echo = w[2]
+		t.pressed = true
+		if vollbild_taste(t) != (w[3] and not main.mobile):
+			f.append("vollbild %s" % [w])
+	if not main.BIND_NAMES.any(func(b): return b[0] == "vollbild"):
+		f.append("vollbild: fehlt in BIND_NAMES")
 	return f
 
 
@@ -261,6 +302,9 @@ func posen() -> void:
 			main.einst_tab = -1
 			main.open_overlay(FENSTER)
 			for i in 40:
+				await get_tree().process_frame
+			(main.overlay_body.find_children("*", "Button", true, false).filter(func(x): return x.text == "Fehler melden")[0] as Button).pressed.emit()
+			for i in 6:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			main.get_viewport().get_texture().get_image().save_png("user://snap_pause_%d.png" % gr.y)

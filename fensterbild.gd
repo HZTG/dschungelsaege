@@ -14,10 +14,18 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			m.guistil.setze_look(int(m.cfg.look))
 		elif a == "--fbklein":
 			gr = Vector2i(1280, 720)
+		elif a.begins_with("--fbgr="):
+			var t := a.get_slice("=", 1).split("x")
+			gr = Vector2i(int(t[0]), int(t[1]))
 	if not "--englisch" in args:
 		m.cfg.sprache = 0  # die Test-Rechner sind englisch
 		m.SPRACHE.setzen(0)
 	stand(m)
+	for a in args:
+		if a.begins_with("--platzbild="):  # jede Station aus der Nähe, zum Beispiel --platzbild=0-28
+			var t := a.get_slice("=", 1).split("-")
+			_plaetze(m, gr, m.LP.PLAN.keys().slice(int(t[0]), int(t[1])))
+			return
 	for f in liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
@@ -29,11 +37,31 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			await m.get_tree().create_timer(0.35).timeout
 			stand(m)
 			await (f[1] as Callable).call()
+			m.meld.oft = {}
+			m.meld.sofort("Imker Bruno wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
 			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
+
+
+static func _plaetze(m: Node, gr: Vector2i, namen: Array) -> void:
+	var L = m.LP
+	m.funktionen.orte_alle = true
+	m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	for k in namen:
+		var e: Array = L.PLAN[k]
+		m.shot_posen.append(["p_" + str(k), func():
+			m.get_window().size = gr
+			m.get_viewport().disable_3d = false
+			m.day_time = 0.5
+			m.open_overlay("")
+			var o: Vector3 = L.ort(k)
+			var b := Basis(Vector3.UP, L.dreh(k))
+			m._pose(o + b * Vector3(0, 0.5, -float(e[4]) * 0.5 - 2.4), o + Vector3(0, 1.5, 0), -0.04)
+			await m.get_tree().create_timer(1.0).timeout
+			print("PLATZ ", k, " schild=", e[5], " ziel=", m.interact.ziel, " text=", m.aim_label.text if m.aim_label.visible else "")])
 
 
 ## Spielstand Mitte: Zone 8, etwas Geld, von allem etwas dabei
@@ -102,8 +130,14 @@ static func liste(m: Node) -> Array:
 	var l := []
 	for i in 4:
 		l.append(["inventar%d" % i, auf.call("inventar", func(): m.inv_tab = i)])
-	for i in 6:
+	for i in 7:
 		l.append(["einstellungen%d" % i, auf.call("einstellungen", func(): m.einst_tab = i)])
+	l.append(["einstellungen_lizenz", func():
+		m.einst_tab = 6
+		m.UEBER.offen = true
+		await _vor(m, "einstellungen")
+		await m.get_tree().create_timer(0.5).timeout
+		m.overlay_scroll.scroll_vertical = 9999])
 	for i in 3:
 		l.append(["upgbaum%d" % i, auf.call("upgbaum", func(): m.upgf.tab = i)])
 	for k in ["altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke"]:
@@ -184,7 +218,7 @@ static func liste(m: Node) -> Array:
 		l.append([w, auf.call(w)])
 	for k in ["wunder"]:
 		l.append(["ort_" + k, func(): fk.get(k).auf()])
-	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"]):  # die haben kein eigenes Fenster
+	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"] and fk.get(x) != null and fk.get(x).has_method("fill")):  # die haben kein eigenes Fenster
 		l.append(["fk_" + k, func():
 			if k == "musikanten":
 				fk.musikanten.fenster_z = 3
@@ -209,21 +243,26 @@ static func liste(m: Node) -> Array:
 			if i % 2 == 1:
 				m.tutor.blaettern(1)
 				await m.get_tree().create_timer(0.9).timeout, true])
+	for i in 5:
+		l.append(["buch_notiz%d" % i, func(): m.funktionen.notizbuch.auf(i), true])
 	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node
 			m._pose(n.global_transform * Vector3(0, 0.5, -4.5), n.global_position + Vector3(0, 1.6, 0), 0.0)
-			for i in 200:  # die Karte hält nur ein Bild
-				_halten(m, w[1], i), true])
+			_halten(m, w[1]), true])
 	return l
 
 
-## Infokarte in der Welt, wie beim Anschauen
-static func _halten(m: Node, wer: Node, i: int) -> void:
-	await m.get_tree().create_timer(i * 0.02).timeout
-	if m.overlay_kind == "":
+## Infokarte in der Welt, wie beim Anschauen. Sie hält nur ein Bild, also in jedem neu, bis das nächste Kontrollbild drankommt
+static var halten_nr := 0
+static func _halten(m: Node, wer: Node) -> void:
+	halten_nr += 1
+	var nr := halten_nr
+	while nr == halten_nr and m.overlay_kind == "":
 		wer._karte()
-		m.stationen._karte_zeigen()
+		m.stationen.karte_zuletzt = Time.get_ticks_msec()  # die Test-Rechner sind so langsam, dass das Hinschauen sonst jedes Bild neu anfängt
+		m.stationen.karte_seit = 0
+		await m.get_tree().process_frame
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster
@@ -233,6 +272,9 @@ static func pruefen(m: Node, name: String) -> void:
 		print("FBILD ", name, " große Karte")
 		return
 	var r := wurzel.get_global_rect()
+	var karte: Control = m.meld.karte
+	if karte and karte.visible and (karte.get_global_rect().grow(-2.0).intersects(r) or not Rect2(Vector2.ZERO, m.ui_root.size).encloses(karte.get_global_rect())):
+		print("FBILD ", name, " Meldung liegt über dem Fenster oder ragt hinaus ", karte.get_global_rect(), r)
 	var schirm: Vector2 = m.ui_root.size
 	var f := []
 	if r.position.x < -1 or r.position.y < -1 or r.end.x > schirm.x + 1 or r.end.y > schirm.y + 1:

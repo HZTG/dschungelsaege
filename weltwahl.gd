@@ -40,7 +40,7 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 		t.add_theme_constant_override("separation", -2)
 		r.add_child(t)
 		var wo: int = _orte(main).find(e.pfad)
-		var nl: Label = main.guistil._label(t, e.w.name if e.w.name != "" else "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % e.w.gruender, 20, main.guistil.INK, true)
+		var nl: Label = main.guistil._label(t, main.SPRACHE.verdecken(e.w.name) if e.w.name != "" else "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % main.SPRACHE.person(e.w.gruender), 20, main.guistil.INK, true)
 		nl.clip_text = true
 		if e.w.name != "":
 			nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -59,9 +59,8 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 static func nach_unten(main: Node) -> void:
 	await main.get_tree().process_frame
 	await main.get_tree().process_frame
-	for c in main.startmenu.seiten.welten.get_children():
-		if c is ScrollContainer and main.mobile:
-			c.scroll_vertical = 9999
+	if main.mobile:
+		main.startmenu.tafel_rolle.scroll_vertical = 9999
 
 
 static func spielen(main: Node, pfad: String) -> void:
@@ -93,8 +92,11 @@ static func fragen(main: Node, e: Dictionary) -> void:
 	var dunkel := ColorRect.new()
 	dunkel.name = "WeltFrage"
 	dunkel.color = Color(0.04, 0.03, 0.02, 0.72)
-	dunkel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	main.randlos(dunkel)
 	bg.add_child(dunkel)
+	var tafel: Control = main.startmenu.tafel  # sonst schaut rings um die Frage halbe Schrift hervor
+	tafel.modulate.a = 0.0
+	dunkel.tree_exited.connect(func(): if is_instance_valid(tafel): tafel.modulate.a = 1.0)
 	var mitte := CenterContainer.new()
 	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dunkel.add_child(mitte)

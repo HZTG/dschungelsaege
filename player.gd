@@ -6,8 +6,14 @@ const WALK := 6.5
 const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
+const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
+var hub_t := 0.0
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
-const RIDE_Y := 0.72         # so viel hoeher sitzt man auf Kapi
+const TIERFIGUR := preload("res://tierfigur.gd")
+const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
+const RITT_Y := {"kapi": 0.72, "strauss": 1.0, "troedel": 0.5}   # so viel höher sitzt man
+const RUTSCH_SEK := 1.5      # Schildkröte: so lange rutscht sie im Panzer
+const RUTSCH_PAUSE := 3.0
 const GLIDE_FALL := 2.2      # m/s Sinken mit Gleiter
 const GLIDE_SPEED := 14.0
 const HOOK_RANGE := 40.0
@@ -47,6 +53,9 @@ var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschw
 var _vm_pitch := 0.0
 var _vm_sway := Vector2.ZERO
 var _vm_t := 0.0
+var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
+var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
+const VM_WARTEN := 2.0
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -87,6 +96,8 @@ var head: Node3D
 var idle_t := 0.0             # v31: so lange steht die Figur schon still
 var idle_kind := ""
 var idle_next := 6.0
+const NICKT := 4.0             # so lange kommt nichts von einem Mitspieler, dann nickt seine Figur ein
+var stille := -1.0             # Mitspieler: Sekunden seit seiner letzten Nachricht, -1 = es kam noch keine
 var air_t := 0.0
 var air_jump := true          # Update 51: Doppelsprung
 var cheer_t := 0.0
@@ -119,7 +130,10 @@ var ride_b := Vector3.ZERO
 var ride_dur := 1.0
 var ride_sag := 0.0
 var gliding := false
-var kapi: Node3D
+var kapi: Node3D              # das Tier, auf dem man sitzt (tierfigur.gd)
+var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
+var rutsch_t := 0.0
+var rutsch_cd := 0.0
 var glider: Node3D
 var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
@@ -277,15 +291,15 @@ func _ready() -> void:
 		spike.material_override = gold
 		spike.position = Vector3(cos(TAU * i / 5.0) * 0.2, 0.15, sin(TAU * i / 5.0) * 0.2)
 		crown.add_child(spike)
-	name_label = Label3D.new()
-	name_label.position.y = 2.65
-	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name_label.font_size = 40
-	name_label.outline_size = 8
-	add_child(name_label)
+	var schild: Node3D = preload("res://namensschild.gd").new()  # w_8: Holzschild in der Farbe des Spielers
+	schild.main = main
+	schild.peer_id = peer_id
+	schild.position.y = 2.85
+	add_child(schild)
+	name_label = schild.text
 
 	if is_local():
-		player_name = main.my_name
+		player_name = main.SPRACHE.person(main.my_name)
 		_apply_skin(main.my_skin)
 		pivot = Node3D.new()
 		pivot.position.y = 2.0
@@ -303,7 +317,7 @@ func _ready() -> void:
 		spring.add_child(cam)
 		if main.mobile:
 			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
-		name_label.visible = false
+		schild.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
@@ -437,7 +451,7 @@ func toggle_view() -> void:
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
-	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
+	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
 
@@ -609,8 +623,12 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0))
 	else:
+		if stille >= 0.0:
+			stille += minf(delta, 0.1)  # steht nur das eigene Spiel kurz, schläft keiner ein
+			if schlaeft():
+				chopping = false
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
@@ -618,6 +636,11 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 	if cam:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
+
+
+## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
+func schlaeft() -> bool:
+	return stille > NICKT
 
 
 func _update_visuals(delta: float) -> void:
@@ -631,7 +654,6 @@ func _update_visuals(delta: float) -> void:
 			eng = true
 			break
 	var ttl: String = "" if eng else main.title_of(player_name)
-	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
 	name_label.text = "Level %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
@@ -685,11 +707,13 @@ func _update_visuals(delta: float) -> void:
 		shown_weapon = wl
 		for i in weapons.size():
 			weapons[i].visible = i == wl
-	var ride_y := RIDE_Y if riding else 0.0
+	var ride_y := ritt_y()
 	_transport_visuals()
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -777,7 +801,14 @@ func _update_visuals(delta: float) -> void:
 	if riding:  # sitzen: Beine nach vorn
 		leg_l.rotation.x = -1.25
 		leg_r.rotation.x = -1.25
-		kapi.position.y = model.position.y - RIDE_Y
+		if kapi:
+			kapi.position.y = (model.position.y - ride_y) * 0.4
+			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
+			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
+				kapi.kopf.rotation.x = -0.95
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+		leg_l.rotation.x = -1.25
+		leg_r.rotation.x = -1.25
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -803,6 +834,7 @@ func _update_visuals(delta: float) -> void:
 	if main.funktionen:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
+		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
 	if gr < 1.0:
@@ -811,7 +843,18 @@ func _update_visuals(delta: float) -> void:
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
 # Update 89: Ego-Hand weich animieren (Ausholen, Schlag, Zurueckfedern, Nachschwingen beim Umschauen)
+## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
+## Rein fürs Auge, der Schlag selbst rechnet woanders
+func _werkzeug_tief(delta: float, tut_was: bool) -> float:
+	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
+	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
+	return smoothstep(0.0, 1.0, _vm_tief)
+
+
 func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> void:
+	var tief_alt := smoothstep(0.0, 1.0, _vm_tief)
+	var tief := _werkzeug_tief(delta, chopping or stuck or hammer_t > 0.0 or absf(hub) > 0.03)
 	_vm_t += delta
 	var yaw: float = cam.global_rotation.y
 	var pitch: float = cam.global_rotation.x
@@ -848,19 +891,22 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
 		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
-		model.position.y = (RIDE_Y if riding else 0.0) + absf(sin(cheer_t * 10.0)) * 0.3
+		model.position.y = ritt_y() + absf(sin(cheer_t * 10.0)) * 0.3
 		return
-	if busy:
+	if schlaeft():
+		busy = false
+		idle_kind = "sitzen"
+	elif busy:
 		idle_t = 0.0
 		idle_kind = ""
 		idle_next = randf_range(5.0, 8.0)
@@ -876,7 +922,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gaehn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
@@ -916,6 +962,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
 			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
 			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
+			if schlaeft():  # der Kopf sinkt auf die Brust
+				hx = -0.6
 	if idle_kind != "sitzen":
 		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
 		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
@@ -949,7 +997,11 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
-	if main.funktionen and main.funktionen.team.haelt(self, delta) \
+	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
+		return
+	if main.funktionen and main.funktionen.bandtour.faehrt_mich(self, delta):  # Update 172: hinten auf dem Bandwagen
+		return
+	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self) or main.funktionen.hausbesuch.haelt(self)) \
 			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
 	if main.kreativ.flug and ride_t < 0.0:
@@ -980,7 +1032,11 @@ func _local_move(delta: float) -> void:
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
 	if riding:
-		speed *= main.KAPI_SPEED[main.kapi_lvl()]
+		speed *= reit_tempo()
+		if rutsch_t > 0.0 and dir.length() < 0.2:
+			dir = Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	rutsch_t = maxf(0.0, rutsch_t - delta) if riding else 0.0
+	rutsch_cd -= delta
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
 	if main.tiere:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
@@ -993,6 +1049,8 @@ func _local_move(delta: float) -> void:
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
 	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
+	if main.draussen and is_local():
+		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -1007,7 +1065,10 @@ func _local_move(delta: float) -> void:
 	elif is_on_floor():
 		air_jump = true
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
+			if riding and reittier == "troedel":
+				_rutschen()
+			else:
+				velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25))
 	else:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
@@ -1025,7 +1086,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
-	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
+	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
 	var vorher := global_position
@@ -1033,11 +1094,32 @@ func _local_move(delta: float) -> void:
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
+	_nicht_hochheben(delta)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
+
+
+## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.
+## Wer so gehoben wird, schneller als jeder Sprung, fällt kurz durch den Freund hindurch.
+func _nicht_hochheben(delta: float) -> void:
+	hub_t = hub_t + delta if get_platform_velocity().y > JUMP + 1.5 else maxf(0.0, hub_t - delta)
+	if hub_t < HUB_S:
+		return
+	hub_t = 0.0
+	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING  # der Schwung vom Freund soll nicht mitgehen
+	get_tree().create_timer(0.5).timeout.connect(func():
+		if is_instance_valid(self):
+			platform_on_leave = PLATFORM_ON_LEAVE_ADD_VELOCITY)
+	for p in main.players_node.get_children():
+		if p != self and p.global_position.distance_to(global_position) < 6.0:
+			velocity.y = minf(velocity.y, 0.0)
+			add_collision_exception_with(p)
+			get_tree().create_timer(4.0).timeout.connect(func():
+				if is_instance_valid(p) and is_instance_valid(self):
+					remove_collision_exception_with(p))
 
 
 func _playing() -> bool:
@@ -1086,7 +1168,11 @@ func _gedrueckt(a: String) -> bool:
 
 ## Ist die Axt gerade zum Hacken da? Sonst gehört Linksklick einem Spiel oder einer Sache in der Hand
 func _axt_frei() -> bool:
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return false
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
+		return false
+	if main.funktionen and (main.funktionen.einrichten.hand != "" or not main.funktionen.hausbesuch.mein.is_empty()):  # Update 182: Möbel in der Hand oder auf dem Sofa
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 		return false
@@ -1134,7 +1220,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1165,6 +1251,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
 		key = "i%d" % c.get_meta("insel_id")
 		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
+	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
+		key = "h%d" % c.get_meta("herz_id")
+		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1175,7 +1264,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schießen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)
@@ -1259,6 +1348,8 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("i"):
 			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("h"):
+			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
@@ -1418,15 +1509,20 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 		return  # niemand darf fremde Figuren bewegen
 	if not p.is_finite() or not is_finite(y):
 		return
+	if schlaeft():
+		idle_kind = ""
+	stille = 0.0
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
 	schleicht = fx & 4 != 0
+	reittier = REITTIERE[mini(fx >> 3 & 3, REITTIERE.size() - 1)]
+	rutsch_t = 1.0 if fx & 32 != 0 else 0.0
 	target_pos = p
 	target_yaw = y
 	chopping = chop
 	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
-		player_name = main.SPEICHER.spieler_name(pname)
+		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
 		main.einladen.merken(player_name, main.einladen.ziel)
 		main.einladen.ziel = ""
@@ -1436,10 +1532,6 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 # ---------------------------------------------------------------- v23: Reittier, Gleiter, Enterhaken
 
 func _build_transport() -> void:
-	kapi = MeshInstance3D.new()
-	kapi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")  # art/transport.py
-	kapi.visible = false
-	add_child(kapi)
 	glider = MeshInstance3D.new()
 	glider.mesh = main.glb_mesh("res://models/transport.glb", "Gleiter")
 	glider.position = Vector3(0, 2.55, 0)
@@ -1448,22 +1540,68 @@ func _build_transport() -> void:
 
 
 func _transport_visuals() -> void:
-	kapi.visible = riding
-	kapi.rotation.y = yaw
+	if riding and (kapi == null or kapi.art != reittier):  # erst beim Aufsteigen bauen
+		if kapi:
+			kapi.queue_free()
+		kapi = TIERFIGUR.neu(main, reittier, self)
+	if kapi:
+		kapi.visible = riding
+		kapi.rotation.y = yaw
 	glider.visible = gliding
+
+
+func ritt_y() -> float:
+	return RITT_Y[reittier] if riding else 0.0
+
+
+## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)
+func reit_tempo() -> float:
+	match reittier:
+		"strauss":
+			return maxf(1.75, main.KAPI_SPEED[main.kapi_lvl()] * 1.05)
+		"troedel":
+			return 0.45 + 2.6 * minf(1.0, rutsch_t / RUTSCH_SEK * 1.6)
+	return main.KAPI_SPEED[main.kapi_lvl()]
+
+
+## Welche Reittiere man gerade nehmen darf
+func meine_reittiere() -> Array:
+	return REITTIERE.filter(func(a): return main.kapi_lvl() > 0 if a == "kapi" else main.funktionen.tierhof.gross(a))
 
 
 func toggle_ride() -> void:
 	if auge_k < 1.0:
 		return  # Update 165: als Affe oder winzig reitet man nicht
-	if main.kapi_lvl() <= 0:
+	if riding:
+		riding = false
+		pivot.position.y = 1.65 if first_person else 2.0
+		main.play_sfx("pop", null, -4.0, 0.9)
+		return
+	var da := meine_reittiere()
+	if da.is_empty():
 		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapi-Stall im Camp (ab Zone 2).")
 		return
-	riding = not riding
-	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
-	main.play_sfx("pop", null, -4.0, 0.6 if riding else 0.9)
-	if riding:
-		main.float_text(global_position + Vector3(0, 2.8, 0), "Hue, Kapi!", Color(1, 0.85, 0.4), 70)
+	aufsitzen(reittier if reittier in da else da[0])
+
+
+func aufsitzen(was: String) -> void:
+	if auge_k < 1.0 or not was in meine_reittiere():
+		return
+	reittier = was
+	riding = true
+	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	main.play_sfx("pop", null, -4.0, 0.6)
+	main.float_text(global_position + Vector3(0, 2.8, 0), {"kapi": "Hue, Kapi!", "strauss": "Festhalten!", "troedel": "Nur keine Eile."}[was], Color(1, 0.85, 0.4), 70)
+
+
+## Leertaste auf der Schildkröte: Kopf einziehen und im Panzer losrutschen
+func _rutschen() -> void:
+	if rutsch_cd > 0.0:
+		return
+	rutsch_t = RUTSCH_SEK
+	rutsch_cd = RUTSCH_SEK + RUTSCH_PAUSE
+	main.play_sfx("huiii", null, -6.0, 1.1)
+	main.chips(global_position, Color(0.7, 0.55, 0.35), 14)
 
 
 func fire_hook() -> void:

@@ -1,41 +1,22 @@
 """Erzeugt die Online-Lieder-Bibliothek fuer Fritz: lieder/*.mid + lieder/index.json.
 
-Nur gemeinfreie Melodien (Volkslieder, Klassik). Format wie jukebox.gd SONGS:
-"NoteOktave-Dauer", Dauer in Vierteln, R = Pause.
-Aufruf: python3 art/lieder.py
+Update 187: nur noch eigene Melodien. Die 25 Lieder der Musikanten (art/musikanten.py) und Fritz' Shanty.
+Die grossen Lieder der Band stehen fest im Spiel (art/klang/lieder.py). Aufruf: python3 art/lieder.py (braucht numpy)
 """
+import glob
 import json
 import os
+import re
 import struct
+import sys
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "lieder")
+HIER = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HIER, "..", "lieder")
+sys.path.insert(0, HIER)
+import musikanten
 
-SONGS = [
-    ("Haenschen klein", "Volkslied", 140, "G4 E4 E4-2 F4 D4 D4-2 C4 D4 E4 F4 G4 G4 G4-2 G4 E4 E4-2 F4 D4 D4-2 C4 E4 G4 G4 C4-4"),
-    ("Kuckuck, Kuckuck", "Volkslied", 120, "G4-2 E4-2 G4-2 E4-2 D4 C4 D4 C4 E4-2 C4-2 G4-2 E4-2 G4-2 E4-2 D4 E4 F4 D4 C4-4"),
-    ("Twinkle Twinkle", "Volkslied", 120, "C4 C4 G4 G4 A4 A4 G4-2 F4 F4 E4 E4 D4 D4 C4-2 G4 G4 F4 F4 E4 E4 D4-2 G4 G4 F4 F4 E4 E4 D4-2 C4 C4 G4 G4 A4 A4 G4-2 F4 F4 E4 E4 D4 D4 C4-2"),
-    ("Oh Susanna", "Volkslied", 160, "C4-0.5 D4-0.5 E4 G4 G4-1.5 A4-0.5 G4 E4 C4-1.5 D4-0.5 E4 E4 D4 C4 D4-3 C4-0.5 D4-0.5 E4 G4 G4-1.5 A4-0.5 G4 E4 C4-1.5 D4-0.5 E4 E4 D4 D4 C4-3"),
-    ("Yankee Doodle", "Volkslied", 170, "C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4-2 B3-2 C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4-2 C4-2"),
-    ("Row Your Boat", "Volkslied", 120, "C4-1.5 C4-1.5 C4 D4-0.5 E4-1.5 E4 D4-0.5 E4 F4-0.5 G4-3 C5-0.5 C5-0.5 C5-0.5 G4-0.5 G4-0.5 G4-0.5 E4-0.5 E4-0.5 E4-0.5 C4-0.5 C4-0.5 C4-0.5 G4 F4-0.5 E4 D4-0.5 C4-3"),
-    ("Greensleeves", "Volkslied (England)", 110, "A4 C5-2 D5 E5-1.5 F5-0.5 E5 D5-2 B4 G4-1.5 A4-0.5 B4 C5-2 A4 A4-1.5 G#4-0.5 A4 B4-2 G#4 E4-2 A4 C5-2 D5 E5-1.5 F5-0.5 E5 D5-2 B4 G4-1.5 A4-0.5 B4 C5-1.5 B4-0.5 A4 G#4-1.5 F#4-0.5 G#4 A4-3"),
-    ("Scarborough Fair", "Volkslied (England)", 100, "D4-2 D4 A4-2 A4 E4-1.5 F4-0.5 E4 D4-3 R-2 A4 C5-2 D5 C5-2 A4 B4 G4 A4-3 R-3 D5-2 D5 D5-2 C5 A4-2 A4 G4 E4-2 G4-2 A4 G4 E4 F4 D4 C4 D4-3"),
-    ("La Cucaracha", "Volkslied (Mexiko)", 180, "C4-0.5 C4-0.5 C4-0.5 F4-1.5 A4 C4-0.5 C4-0.5 C4-0.5 F4-1.5 A4-2 R F4 F4 E4 E4 D4 D4 C4-3 C4-0.5 C4-0.5 C4-0.5 E4-1.5 G4 C4-0.5 C4-0.5 C4-0.5 E4-1.5 G4-2 R C5 D5 C5 A#4 A4 G4 F4-3"),
-    ("Amazing Grace", "Volkslied", 90, "D4 G4-2 B4-0.5 G4-0.5 B4-2 A4 G4-2 E4 D4-2 D4 G4-2 B4-0.5 G4-0.5 B4-2 A4 D5-4 B4 D5-1.5 B4-0.5 D5-0.5 B4-0.5 G4-2 D4 E4-1.5 G4-0.5 G4-0.5 E4-0.5 D4-2 D4 G4-2 B4-0.5 G4-0.5 B4-2 A4 G4-4"),
-    ("Jingle Bells", "Volkslied", 180, "E4 E4 E4-2 E4 E4 E4-2 E4 G4 C4-1.5 D4-0.5 E4-4 F4 F4 F4-1.5 F4-0.5 F4 E4 E4 E4-0.5 E4-0.5 E4 D4 D4 E4 D4-2 G4-2 E4 E4 E4-2 E4 E4 E4-2 E4 G4 C4-1.5 D4-0.5 E4-4 F4 F4 F4 F4 F4 E4 E4 E4-0.5 E4-0.5 G4 G4 F4 D4 C4-4"),
-    ("Fuer Elise (Anfang)", "Beethoven", 130, "E5-0.5 D#5-0.5 E5-0.5 D#5-0.5 E5-0.5 B4-0.5 D5-0.5 C5-0.5 A4-1.5 C4-0.5 E4-0.5 A4-0.5 B4-1.5 E4-0.5 G#4-0.5 B4-0.5 C5-1.5 E4-0.5 E5-0.5 D#5-0.5 E5-0.5 D#5-0.5 E5-0.5 B4-0.5 D5-0.5 C5-0.5 A4-1.5 C4-0.5 E4-0.5 A4-0.5 B4-1.5 E4-0.5 C5-0.5 B4-0.5 A4-3"),
-    ("In der Halle des Bergkoenigs", "Grieg", 150, "A3-0.5 B3-0.5 C4-0.5 D4-0.5 E4-0.5 C4-0.5 E4 D#4-0.5 B3-0.5 D#4 D4-0.5 A#3-0.5 D4 A3-0.5 B3-0.5 C4-0.5 D4-0.5 E4-0.5 C4-0.5 E4-0.5 A4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 G4-2 A3-0.5 B3-0.5 C4-0.5 D4-0.5 E4-0.5 C4-0.5 E4 D#4-0.5 B3-0.5 D#4 D4-0.5 A#3-0.5 D4 A3-0.5 B3-0.5 C4-0.5 D4-0.5 E4-0.5 C4-0.5 E4-0.5 A4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 G4-2"),
-    ("Morgenstimmung", "Grieg", 100, "G4 E4 D4 C4 D4 E4 G4 E4 D4 C4 D4-0.5 E4-0.5 D4-0.5 E4-0.5 G4 E4 G4 A4 E4 A4 G4 E4 D4 C4-3"),
-    ("Can-Can", "Offenbach", 180, "C4-2 D4-0.5 F4-0.5 E4-0.5 D4-0.5 G4 G4 G4-0.5 A4-0.5 E4-0.5 F4-0.5 D4 D4 D4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 C5-0.5 B4-0.5 A4-0.5 G4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-2 D4-0.5 F4-0.5 E4-0.5 D4-0.5 G4 G4 G4-0.5 A4-0.5 E4-0.5 F4-0.5 D4 D4 D4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 G4-0.5 D4-0.5 E4-0.5 C4-2"),
-    ("Schwanensee", "Tschaikowsky", 90, "E4-4 A3 B3 C4 D4 E4-1.5 C4-0.5 E4-1.5 C4-0.5 E4-1.5 A3-0.5 C4 A3 F3 C4 A3-4 R E4-4 A3 B3 C4 D4 E4-1.5 C4-0.5 E4-1.5 C4-0.5 E4-1.5 A3-0.5 C4 A3 F3 C4 A3-4"),
-    ("Wiegenlied", "Brahms", 90, "E4-0.5 E4-0.5 G4-2 E4-0.5 E4-0.5 G4-2 E4-0.5 G4-0.5 C5 B4-1.5 A4-0.5 A4 G4 D4-0.5 E4-0.5 F4 D4 D4-0.5 E4-0.5 F4-2 D4-0.5 F4-0.5 B4-0.5 A4-0.5 G4 B4 C5-3"),
-    ("Kleine Nachtmusik", "Mozart", 140, "G4 R-0.5 D4-0.5 G4 R-0.5 D4-0.5 G4-0.5 D4-0.5 G4-0.5 B4-0.5 D5-2 C5 R-0.5 A4-0.5 C5 R-0.5 A4-0.5 C5-0.5 A4-0.5 F#4-0.5 A4-0.5 D4-2 G4-2 G4-1.5 B4-0.5 A4-0.5 G4-0.5 G4-0.5 F#4-0.5 F#4-2 A4-1.5 C5-0.5 F#4-0.5 A4-0.5 G4-2"),
-    ("Morgen kommt der Weihnachtsmann", "Volkslied", 120, "C4 C4 G4 G4 A4 A4 G4-2 F4 F4 E4 E4 D4 D4 C4-2 G4 G4 F4 F4 E4 E4 D4-2 G4 G4 F4 F4 E4 E4 D4-2"),
-    ("Holzfaeller-Shanty (Fritz)", "Fritz' eigenes Lied", 140, "D4 D4 A4-2 G4 F4 E4 D4-2 C4 D4 E4 F4 A4-2 G4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 G4 F4 E4 D4-4 A4 A4 C5-2 A4 G4 F4-2 G4 G4 A#4-2 G4 F4 E4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 E4 C4 D4-4"),
-]
+SHANTY = ("Holzfaeller-Shanty (Fritz)", "Fritz' eigenes Lied", 140, "D4 D4 A4-2 G4 F4 E4 D4-2 C4 D4 E4 F4 A4-2 G4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 G4 F4 E4 D4-4 A4 A4 C5-2 A4 G4 F4-2 G4 G4 A#4-2 G4 F4 E4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 E4 C4 D4-4")
 
-# Takt [Zähler, Nenner, Auftakt in Vierteln], sonst 4/4 ohne Auftakt: die Band in Fritz' Lager richtet sich danach
-TAKT = {"Oh Susanna": (4, 4, 1), "Row Your Boat": (6, 8, 0), "Greensleeves": (3, 4, 1), "Scarborough Fair": (3, 4, 0), "La Cucaracha": (4, 4, 1.5),
-        "Amazing Grace": (3, 4, 1), "Fuer Elise (Anfang)": (3, 4, 1), "Morgenstimmung": (3, 4, 0), "Wiegenlied": (3, 4, 1)}
 
 NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 TPQ = 480
@@ -101,17 +82,31 @@ def fname(title):
     return "_".join(p for p in keep.split("_") if p) + ".mid"
 
 
+def zone(nr):
+    """Melodie eines Musikanten, zweimal hintereinander: [(note|None, beats)]"""
+    inst, bpm, grund, leiter, takt, akk, a1, a2, b = musikanten.LIEDER[nr]
+    return bpm, takt, [musikanten.ton(q, grund, leiter) for q in " ".join([a1, a2, b, a2] * 2).split() if q != "|"]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    for f in glob.glob(os.path.join(OUT, "*.mid")):
+        os.remove(f)
     open(os.path.join(OUT, ".gdignore"), "w").close()  # Godot soll die Dateien nicht importieren
+    leute = re.findall(r'\t(\d+): \["\w+", "\w+", \d+, "\w*", "([^"]+)", "([^"]+)"', open(os.path.join(HIER, "..", "musikanten.gd"), encoding="utf-8").read())
+    assert len(leute) == len(musikanten.LIEDER)
     index = []
-    for title, kind, bpm, txt in SONGS:
-        notes = parse(txt)
-        assert len(notes) >= 3, title
-        f = fname(title)
+
+    def dazu(title, kind, bpm, notes, takt):
+        f = fname(title.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss").replace("Ü", "Ue"))
         with open(os.path.join(OUT, f), "wb") as fh:
-            fh.write(to_midi(notes, bpm, TAKT.get(title, (4, 4, 0))))
+            fh.write(to_midi(notes, bpm, takt))
         index.append({"t": title, "f": f, "k": kind})
+
+    dazu("Holzfäller-Shanty (Fritz)", SHANTY[1], SHANTY[2], parse(SHANTY[3]), (4, 4, 0))
+    for nr, name, titel in leute:
+        bpm, takt, notes = zone(int(nr))
+        dazu(titel, name, bpm, notes, (takt, 4, 0))
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, indent=1)
     print(len(index), "Lieder ->", os.path.abspath(OUT))

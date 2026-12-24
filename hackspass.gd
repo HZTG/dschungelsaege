@@ -159,7 +159,7 @@ func riese(id: int, vorher: float, jetzt: float) -> void:
 		2:  # Laub regnet
 			for k in 3:
 				main.hg.laub(oben + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), Color(0.4, 0.62, 0.28), r * 2.0)
-	if s.type != "ent" and is_instance_valid(s.pivot):  # und er neigt sich jedes Mal ein Stück
+	if not s.type in ["ent", "mega"] and is_instance_valid(s.pivot):  # und er neigt sich jedes Mal ein Stück
 		s.pivot.create_tween().tween_property(s.pivot, "rotation:x", deg_to_rad(0.45) * (n + 1), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 

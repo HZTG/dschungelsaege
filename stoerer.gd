@@ -28,14 +28,6 @@ var send_acc := 0.0
 var aus := false                 # Selbsttest/Kontrollbilder: kein Zufalls-Spawn
 
 
-func bauen() -> void:
-	if headless:
-		return
-	var rate := 22050
-	main.sfx["quiek"] = main._wav(main._synth_tones(rate, [1500.0, 1900.0, 1650.0, 2100.0], 0.05, 0.12), rate)
-	main.sfx["grunz"] = main._wav(main._synth_knock(rate, [110.0, 165.0, 240.0], 0.25, 0.9), rate)
-
-
 # ---------------------------------------------------------------- Host
 
 func _process(delta: float) -> void:
@@ -87,10 +79,15 @@ func _ruhe(p: Vector3) -> bool:
 	return main._flat(p).distance_to(main._flat(main.CENTER)) < CAMP_RUHE or (main.totems and main.totems.abwehr(p))
 
 
+## Dieser Spieler will gerade nicht geärgert werden (im Camp, am Totem oder im ruhigen Modus)
+func _ruhe_fuer(p: Node3D) -> bool:
+	return _ruhe(p.global_position) or main.funktionen.affenbande.mag_ruhe(p.peer_id)
+
+
 func _spawn_zufall() -> void:
 	if _gruppen() >= max_anzahl() or main.players_node == null:
 		return
-	var pls: Array = main.players_node.get_children().filter(func(p): return not _ruhe(p.global_position))
+	var pls: Array = main.players_node.get_children().filter(func(p): return not _ruhe_fuer(p))
 	if pls.is_empty():
 		return
 	var p = pls.pick_random()
@@ -183,7 +180,7 @@ func _schritt(e: Dictionary, dt: float, koeder: Array) -> void:
 				e.von = k.pos
 				e.t = 0.0
 				break
-	if (e.st == HIN or e.st == AKTION) and (_ruhe(e.pos) or (p != null and main.totems and main.totems.abwehr(p.global_position))):
+	if (e.st == HIN or e.st == AKTION) and (_ruhe(e.pos) or (p != null and (main.funktionen.affenbande.mag_ruhe(p.peer_id) or main.totems and main.totems.abwehr(p.global_position)))):
 		schreck(e, e.pos + Vector3(1, 0, 0), "schreck")
 	match e.st:
 		HIN:

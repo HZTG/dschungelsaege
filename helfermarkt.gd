@@ -212,7 +212,7 @@ func req_hire(i: int) -> void:
 		traeger_sync.rpc(k, s)
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s gehört jetzt zur Crew!%s%s" % [c.n, " Gold-Bewerber: schon Level 3!" if bool(c.get("gold", false)) else "",
-		" Er sitzt auf deiner Schulter: Trag ihn in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
+		" Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
 	main.buy_fx.rpc("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
 
 
@@ -290,9 +290,9 @@ func _bank_platz() -> void:
 	main.prog.bank_platz = [bank.global_position.x, bank.global_position.z, bank.rotation.y]
 
 
-## Zwischen Startplatz und Feuer: neue Spieler laufen geradeaus los und blieben an der Bank hängen
+## Zwischen Startplatz und Feuer: neue Spieler laufen geradeaus los und blieben an der Bank hängen. Westlich vom Feuer stehen die Notenbahnen (Update 184)
 func _im_startweg(q: Vector3) -> bool:
-	return absf(q.x - main.SPAWN.x) < 3.4 and q.z > main.FIRE_POS.z
+	return absf(q.x - main.SPAWN.x) < 3.4 and q.z > main.FIRE_POS.z or q.x < main.FIRE_POS.x - 1.0 and absf(q.z - main.FIRE_POS.z) < 5.6
 
 
 ## Platz i vor der Bank (lokal). Sie stehen: die Figuren haben keine Knie, sitzend steckten die Beine im Holz.

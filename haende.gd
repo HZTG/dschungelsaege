@@ -51,23 +51,6 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	return mi
 
 
-func _ready() -> void:
-	if main and not main.sfx.has("biss"):  # look.gd spielt "biss" schon lange, den Klang gab es aber nie
-		main.sfx["biss"] = main._wav(_crunch(22050), 22050)
-
-
-func _crunch(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.16))
-	var lp := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var n := randf_range(-1.0, 1.0) * (1.0 if randf() < 0.3 else 0.25)
-		lp = lerpf(lp, n, 0.45)
-		s[i] = lp * exp(-t * 26.0) * 0.9
-	return s
-
-
 func _bauen(cam: Camera3D) -> void:
 	rig = Node3D.new()
 	rig.name = "HaendeRig"

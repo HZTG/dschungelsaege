@@ -163,14 +163,16 @@ func _merken(a: Array) -> void:
 	main.sync_prog.rpc(main.prog)
 
 
-## Host: bis zu fünf getragene Stämme werden Bretter und gleich verkauft
+## Host: getragene Stämme werden Bretter und gleich verkauft. Einmal am Tag der ganze Rucksack, danach fünf auf einmal
 func _saegen(p: int) -> void:
 	var l: Array = main.carry_list.get(p, [])
 	if l.is_empty():
 		main._tell(p, "Du trägst kein Holz. Die Säge summt und wartet.")
 		return
 	var wert := 0.0
-	var n := mini(STAEMME, l.size())
+	var n := l.size() if main.funktionen.heute_frei(p, "saege", 1) else mini(STAEMME, l.size())
+	main.funktionen.heute_plus(p, "saege")
+	main.sync_prog.rpc(main.prog)
 	for x in l.slice(0, n):
 		wert += float(x[1]) * main.market_f(int(x[0]))
 	main._set_carry_list(p, l.slice(n))
@@ -191,7 +193,7 @@ func fx(was: String, d: Array) -> void:
 			if not headless:
 				main.chips(funde()[d[0]] + Vector3(0, 0.6, 0), Color(0.9, 0.5, 0.2), 24)
 		"rein":
-			ton("klack", welt(SITZ[d[0]]), 4.0, 0.7)
+			ton("kette", welt(SITZ[d[0]]), 4.0, 1.0)
 			ton("bumm", welt(SITZ[d[0]]), -6.0, 1.4)
 		"laeuft":
 			ton("creak", welt(Vector3(0, 6, 0)), 5.0, 0.6)
@@ -228,6 +230,8 @@ func prompt(t: Array) -> String:
 		"hebel":
 			return "[E] Den Hebel umlegen"
 		"saegen":
+			if main.funktionen.heute_frei(main._my_id(), "saege", 1):
+				return "[E] Den ganzen Rucksack zu Brettern sägen (+25 % Preis, einmal am Tag)"
 			return "[E] Fünf Stämme zu Brettern sägen (+25 % Preis)"
 		"rein":
 			for i in 3:
@@ -236,13 +240,17 @@ func prompt(t: Array) -> String:
 	var w := []
 	for i in 3:
 		if int(st()[i]) == 0:
-			var v: Vector3 = main._flat(funde()[i] - main.local_player.global_position)
-			w.append("%s (%d m %s)" % [tr(TEILE[i][1]), int(v.length()), tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])])
-	return tr("Hier fehlt etwas: %s") % ", ".join(w)
+			w.append(tr(TEILE[i][1]))
+	return tr("[E] Hier fehlt etwas: %s. Der Vogel weiß, wo.") % ", ".join(w)
 
 
 func use(t: Array) -> void:
-	if t[0] != "fehlt":
+	if t[0] == "fehlt":
+		for i in 3:
+			if int(st()[i]) == 0:
+				main.funktionen.wegvogel.zeig(funde()[i])
+				return
+	else:
 		sp.req.rpc_id(1, z, t[0], t[1] if t.size() > 1 else 0)
 
 
@@ -256,7 +264,15 @@ func selbsttest() -> Array:
 	var alt: Array = main.carry_list.get(1, []).duplicate(true)
 	var geld: float = main.money
 	main._set_carry_list(1, [[14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0]])
+	var limit: Dictionary = main.prog.get("tag_limit", {})
+	main.prog.erase("tag_limit")
 	_saegen(1)
+	if not main.carry_list[1].is_empty():
+		f.append("spaet säge: erster Gang nimmt nicht den ganzen Rucksack")
+	main._set_carry_list(1, [[14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0], [14, 10.0]])
+	geld = main.money
+	_saegen(1)
+	main.prog["tag_limit"] = limit
 	var soll: float = 50.0 * main.market_f(14) * PREIS * main.sell_mult(1)
 	if main.carry_list[1].size() != 2 or absf(main.money - geld - soll) > soll * 0.001 + 0.01:
 		f.append("spaet säge verkauf %d %.2f/%.2f" % [main.carry_list[1].size(), main.money - geld, soll])

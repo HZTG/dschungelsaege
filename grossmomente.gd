@@ -1,5 +1,6 @@
 extends Node
 ## Update 165 "Große Momente": seltene Ereignisse in der Welt, höchstens eins alle 40 bis 60 Minuten Spielzeit, das erste nach etwa einer Stunde.
+## tausch: grossmoment_tausch.gd (Update 171)
 ## umzug, regen, baum: grossmoment_wald.gd · affe, winzig, holz: grossmoment_zauber.gd · axt, stille: grossmoment_himmel.gd (Grundklasse grossmoment.gd)
 ## Der Host plant und entscheidet, alle Rechner bauen dasselbe aus akt (Art, Ort, Mischung) und sp.t. Wer dazukommt, bekommt akt und t (an_neuen).
 ## Nie bei Boss, Szene, Einführung oder einem anderen Ereignis, nie zweimal dasselbe hintereinander.
@@ -20,7 +21,8 @@ const ARTEN := {
 	"winzig": {"name": "Winzig klein", "text": "Ein Wunderpilz ist gewachsen. Beiß hinein!", "dauer": 240.0, "r": 5.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(0.75, 0.55, 1.0)},
 	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
 	"axt": {"name": "Die Riesen-Axt", "text": "Etwas Riesiges fällt vom Himmel!", "dauer": 200.0, "r": 7.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.8, 0.4)},
-	"stille": {"name": "Stille Nacht", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)}}
+	"stille": {"name": "Die stille Stunde", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)},
+	"tausch": {"name": "Vertauschter Tag", "text": "Heute ist alles andersrum! Die Affen verkaufen Holz, und die Bäume haben Äxte.", "dauer": 230.0, "r": 6.6, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.6, 0.75)}}
 const GROSS := {"winzig": 0.2, "affe": 1.0}
 const AUGE := {"winzig": 0.2, "affe": 0.68}
 const TEMPO := {"winzig": 0.34, "affe": 1.35}
@@ -34,6 +36,7 @@ const TIPPS := [
 const Wald := preload("res://grossmoment_wald.gd")
 const Zauber := preload("res://grossmoment_zauber.gd")
 const Himmel := preload("res://grossmoment_himmel.gd")
+const Vertauscht := preload("res://grossmoment_tausch.gd")
 const Figuren := preload("res://figuren.gd")
 
 var main: Node
@@ -416,7 +419,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _neu(k: String) -> Node:
-	var n: Node = {"umzug": Wald.Umzug, "regen": Wald.Regen, "baum": Wald.Baum, "affe": Zauber.Affe, "winzig": Zauber.Winzig, "holz": Zauber.Holz, "axt": Himmel.Axt, "stille": Himmel.Stille}[k].new()
+	var n: Node = {"umzug": Wald.Umzug, "regen": Wald.Regen, "baum": Wald.Baum, "affe": Zauber.Affe, "winzig": Zauber.Winzig, "holz": Zauber.Holz, "axt": Himmel.Axt, "stille": Himmel.Stille, "tausch": Vertauscht.Tausch}[k].new()
 	n.main = main
 	n.sp = self
 	n.art = k
@@ -841,7 +844,7 @@ func selbsttest() -> Array:
 		f.append("grossmomente erstes %.0f" % m.t)
 	# Plan: nie zweimal hintereinander, erst alle einmal
 	var folge := []
-	for i in 24:
+	for i in ARTEN.size() * 3:
 		var k := waehlen()
 		if k == "" or (not folge.is_empty() and folge.back() == k):
 			f.append("grossmomente doppelt %d %s" % [i, k])
@@ -982,6 +985,13 @@ func posen(nur: PackedStringArray) -> void:
 			akt.st = [20, 1]
 			ding._faellen(1)
 			return [o.call(Vector3(3.0, 0, -11.5)), o.call(Vector3(0, 3.6, 0))]],
+		["tausch_a", 20.0, func(): return [o.call(Vector3(0.6, 0, -7.4)), o.call(Vector3(0, 1.4, 0))]],
+		["tausch_b", 40.0, func(): return [o.call(Vector3(-2.6, 0, -2.4)), o.call(Vector3(-3.3, 1.4, 1.6))]],
+		["tausch_c", 60.0, func(): return [o.call(Vector3(2.0, 0, -2.4)), o.call(Vector3(3.3, 1.3, 1.6))]],
+		["tausch_d", 80.0, func():
+			for b2 in ding.baeume:
+				b2.pause = 0.0
+			return [o.call(Vector3(0, 0, -5.4)), o.call(Vector3(0, 1.2, -1.0))]],
 		["stille_a", 34.0, func(): return [auf(6.0), auf(22.0) + Vector3(0, 2.6, 0)]],
 		["stille_b", 60.0, func():
 			akt.st = [(1 << 14) - 1, 14]

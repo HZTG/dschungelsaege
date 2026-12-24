@@ -149,7 +149,7 @@ class Tiere extends "res://ecke.gd":
 		if da and v > 3.0 and v < 60.0 and not schleicht:
 			if angst <= 0.0 and l.length() < 8.0:
 				ton("raschel", welt(Vector3(0, 0.5, 2)), 0.0, 1.3)
-				ton("kicher", welt(Vector3(0, 0.5, 2)), -8.0, 2.4)
+				ton("fledermaus", welt(Vector3(0, 0.5, 2)), -4.0, 1.0)
 			angst = 3.5
 			ruhe = 0.0
 		else:
@@ -403,7 +403,7 @@ class Seerosen extends "res://ecke.gd":
 					jetzt = i
 		if jetzt >= 0 and jetzt != auf_i:
 			blatt[jetzt][2] = -1.6
-			ton("ping", welt(blatt[jetzt][0].position), -2.0, 0.8 * TOENE[jetzt])
+			ton("spieluhr", welt(blatt[jetzt][0].position), -2.0, 0.8 * TOENE[jetzt])
 			kette[jetzt] = true
 			nass = false
 			if jetzt == BLATT.size() and kette.size() >= BLATT.size():
@@ -412,7 +412,7 @@ class Seerosen extends "res://ecke.gd":
 		auf_i = jetzt
 		if jetzt < 0 and l.y < 0.2 and Vector2(l.x, l.z).length() < 5.9 and not nass:
 			nass = true
-			ton("zisch", welt(l), -2.0, 1.4)
+			ton("dampf", welt(l), 2.0, 1.3)
 			funken(l + Vector3(0, 0.3, 0), Color(0.6, 0.85, 1.0), 16)
 			if not kette.is_empty():
 				sagen("Quak! Nasse Füße gelten nicht. Noch einmal!", frosch.position + Vector3(0, 1.4, 0))

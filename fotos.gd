@@ -34,7 +34,7 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 
 var node: Node3D
@@ -116,7 +116,7 @@ func _hoch(an: bool) -> void:
 		_look_setzen(look)
 		sucher.visible = true
 		_pose_melden(KAMERA_POSE)
-		main.play_sfx("klack", null, -8.0, 1.8)
+		main.play_sfx("ticktack", null, -4.0, 1.0)
 	else:
 		_modus_setzen(0)
 		_pose_melden(0)
@@ -224,7 +224,7 @@ func pose_anwenden(pl: Node3D) -> void:
 	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
 	pl.leg_l.rotation.x = w[5]
 	pl.leg_r.rotation.x = w[5]
-	pl.model.position.y = (pl.RIDE_Y if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+	pl.model.position.y = (pl.ritt_y() if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
 
 
 func _look_setzen(l: int) -> void:
@@ -363,7 +363,7 @@ func _ausloesen() -> void:
 	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
-		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
+		("Großes Bild: " + pfad.get_file()) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
 		knipst = true
 		await get_tree().create_timer(1.0).timeout  # Blitz, Ruck und Kurbel sehen, dann die Kamera runter
@@ -376,7 +376,7 @@ func blitz(pos: Vector3) -> void:
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(pos) > 60.0:
 		return
 	var l := OmniLight3D.new()
-	l.light_energy = 6.0
+	l.light_energy = 1.0 if main.cfg.sanft else 6.0
 	l.omni_range = 9.0
 	l.light_color = Color(1, 1, 0.95)
 	main.add_child(l)
@@ -384,7 +384,7 @@ func blitz(pos: Vector3) -> void:
 	var tw := l.create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.25)
 	tw.tween_callback(l.queue_free)
-	main.play_sfx("klack", pos, -3.0, 2.2)
+	main.play_sfx("kamera", pos, -3.0, 1.0)
 
 
 ## Was ist gerade im Sucher? Freund > Kapi > Begleiter > Affe > Baum
@@ -458,14 +458,14 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	var al: Array = fw.get("album", l.duplicate(true))  # alter Spielstand: die Wand-Fotos kleben schon im Album
 	var pl: Node3D = main._player(s)
 	l.append({"id": id, "von": main._pname(s), "motiv": m})
-	al.append({"id": id, "von": main._pname(s), "motiv": m, "z": main.zone_at(pl.global_position) if pl and main._dist_c(pl.global_position) > main.ZR[0] else 0})
+	al.append({"id": id, "von": main._pname(s), "motiv": m, "t": snappedf(main.day_time, 0.01), "z": main.zone_at(pl.global_position) if pl and main._dist_c(pl.global_position) > main.ZR[0] else 0})
 	var raus := []
 	while l.size() > PLAETZE:
 		raus.append(int(l.pop_front().id))
 	while al.size() > ALBUM_MAX:
-		raus.append(int(al.pop_front().id))
+		raus.append(int(al.pop_at(1 if str(al[0].motiv) == "opa" else 0).id))  # Opas Bild bleibt für immer vorne
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
@@ -473,6 +473,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	if m == "gruppe":
 		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
+	fk.fotowett.neu(s, al.back())  # Update 168
 	main.sync_prog.rpc(main.prog)
 	if m != "":
 		fk.ereignis(s, "foto_" + m)
@@ -503,7 +504,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:
@@ -528,7 +529,7 @@ func _album_seite(s: Control, i: int) -> void:
 	if i == 0:
 		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
 		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
-		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 400, 500, 200), 26)
+		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 360, 500, 250), 26)
 		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.5, 0.38, 0.22))
 		return
 	if al.is_empty():
@@ -751,6 +752,12 @@ func selbsttest() -> Array:
 		req_foto(b, "selfie")
 	if album().size() != ALBUM_MAX or FileAccess.file_exists("%s/%d.jpg" % [ORDNER, erste]):
 		f.append("fotos album voll %d" % album().size())
+	album()[0]["motiv"] = "opa"  # Opas Bild bleibt, das zweite macht Platz
+	letzte.clear()
+	OS.delay_msec(2)
+	req_foto(b, "selfie")
+	if album().size() != ALBUM_MAX or str(album()[0].motiv) != "opa":
+		f.append("fotos opas bild ist weg")
 	for e in album():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, int(e.id)]))
 	letzte.clear()

@@ -44,7 +44,7 @@ func umschalten() -> void:
 	seite = 0
 	main.open_overlay("rucksack3d")
 	_bauen()
-	main.play_sfx("pop", null, -6.0, 0.9)
+	main.play_sfx("stoff", null, -2.0, 1.0)
 
 
 func _bauen() -> void:
@@ -169,7 +169,7 @@ func _ui_bauen() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	box.position.y -= 92  # über der Leiste (hotbar.gd)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	layer.add_child(box)
+	main.im_rand(layer).add_child(box)
 	hinweis = Label.new()
 	hinweis.add_theme_font_size_override("font_size", 22)
 	hinweis.add_theme_constant_override("outline_size", 8)
@@ -186,7 +186,7 @@ func _ui_bauen() -> void:
 			main.inv_tab = tab
 			main.open_overlay("inventar"))
 		b.custom_minimum_size = Vector2(150, 46)
-	var ba: Button = main._btn(leiste, "Meine Äxte", true, func(): main.open_overlay("beute"))  # Update 115
+	var ba: Button = main._btn(leiste, "Beute-Äxte", true, func(): main.open_overlay("beute"))  # Update 115
 	ba.custom_minimum_size = Vector2(150, 46)
 	_fuellen()
 

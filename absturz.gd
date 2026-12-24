@@ -5,6 +5,7 @@ extends Node
 
 const MARKE := "user://laeuft.cfg"
 const PROTOKOLLE := "user://logs"
+const ORDNER := "user://fehlerberichte"
 const ZEILEN := 30
 const TAKT := 20.0
 
@@ -51,31 +52,54 @@ func _marke_weg() -> void:
 
 
 ## Was gerade los war: nur Zahlen und feste Wörter
-func _merken() -> void:
+func _merken(pfad := MARKE) -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("lauf", "version", main.VERSION)
 	cf.set_value("lauf", "minuten", int(Time.get_ticks_msec() / 60000.0))
-	var wo := "Hauptmenü"
+	var wo := tr("Hauptmenü")
 	if main.in_game and multiplayer.has_multiplayer_peer():
-		wo = "%s, %d Spieler, Zone %d, Fenster %s" % ["eigene Welt" if multiplayer.is_server() else "zu Besuch", main.players_node.get_child_count(), main.unlocked_zone, main.overlay_kind if main.overlay_kind != "" else "keins"]
+		wo = tr("%s, %d Spieler, Zone %d, Fenster %s") % [tr("eigene Welt") if multiplayer.is_server() else tr("zu Besuch"), main.players_node.get_child_count(), main.unlocked_zone, main.overlay_kind if main.overlay_kind != "" else tr("keins")]
 	cf.set_value("lauf", "wo", wo)
-	cf.set_value("lauf", "bild", "Grafik %d, %d Bilder pro Sekunde" % [int(main.cfg.quality), int(Engine.get_frames_per_second())])
-	cf.save(MARKE)
+	cf.set_value("lauf", "bild", tr("Grafik %d, %d Bilder pro Sekunde") % [int(main.cfg.quality), int(Engine.get_frames_per_second())])
+	cf.save(pfad)
 
 
-func _bericht(marke: String) -> String:
+## Knopf "Fehler melden" in der Pause: Bild und Text in ORDNER, der Text dazu in die Zwischenablage. Verschickt wird nichts.
+func melden() -> String:
+	var stand := "user://melden.cfg"
+	_merken(stand)
+	var text := _bericht(stand, _protokoll("godot.log"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(stand))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ORDNER))
+	var pfad := ORDNER + "/" + Time.get_datetime_string_from_system().replace(":", "-")
+	if DisplayServer.get_name() != "headless":
+		main.overlay_layer.visible = false  # aufs Bild soll das Spiel, nicht das Pause-Fenster
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png(pfad + ".png")
+		main.overlay_layer.visible = true
+		DisplayServer.clipboard_set(text)
+	var f := FileAccess.open(pfad + ".txt", FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+	if not main.mobile and OS.get_cmdline_user_args().is_empty():
+		OS.shell_open(ProjectSettings.globalize_path(ORDNER))
+	return pfad
+
+
+func _bericht(marke: String, protokoll := _letztes_protokoll()) -> String:
 	var cf := ConfigFile.new()
 	cf.load(marke)
-	var geheim := [str(main.cfg.name), OS.get_environment("USERNAME"), OS.get_environment("USER"), OS.get_environment("COMPUTERNAME")]
+	var geheim: Array = [str(main.cfg.name), OS.get_environment("USERNAME"), OS.get_environment("USER"), OS.get_environment("COMPUTERNAME")] + main.stats.keys()
 	if main.einladen:
 		geheim.append(str(main.einladen.code))
 		for f in main.einladen.gemerkt:
 			geheim.append_array([str(f.name), str(f.code)])
-	var t := "Dschungelsäge Fehlerbericht\nVersion %s, %s %s\nGrafikkarte: %s\nProzessor: %s, %d Kerne\nGespielt: %s Minuten, %s\n%s\n" % [
+	var t := tr("Tree's a Crowd, Fehlerbericht\nVersion %s, %s %s\nGrafikkarte: %s\nProzessor: %s, %d Kerne\nGespielt: %s Minuten, %s\n%s\n") % [
 		cf.get_value("lauf", "version", "?"), OS.get_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), OS.get_processor_name(), OS.get_processor_count(),
 		cf.get_value("lauf", "minuten", "?"), cf.get_value("lauf", "wo", "?"), cf.get_value("lauf", "bild", "?")]
-	var z := fehlerzeilen(_letztes_protokoll())
-	return sauber(t + ("Letzte Fehler:\n" + "\n".join(z) if not z.is_empty() else "Keine Fehler im Protokoll."), geheim)
+	var z := fehlerzeilen(protokoll)
+	return sauber(t + (tr("Letzte Fehler:") + "\n" + "\n".join(z) if not z.is_empty() else tr("Keine Fehler im Protokoll.")), geheim)
 
 
 ## godot.log gehört schon zu diesem Start, das vorige trägt die Zeit im Namen
@@ -84,9 +108,11 @@ func _letztes_protokoll() -> String:
 		return ""
 	var da := Array(DirAccess.get_files_at(PROTOKOLLE)).filter(func(d: String): return d.ends_with(".log") and d != "godot.log")
 	da.sort()
-	if da.is_empty():
-		return ""
-	var f := FileAccess.open(PROTOKOLLE + "/" + str(da.back()), FileAccess.READ)
+	return "" if da.is_empty() else _protokoll(str(da.back()))
+
+
+func _protokoll(datei: String) -> String:
+	var f := FileAccess.open(PROTOKOLLE + "/" + datei, FileAccess.READ)
 	if f == null:
 		return ""
 	f.seek(maxi(0, f.get_length() - 200000))
@@ -135,4 +161,9 @@ func selbsttest() -> Array:
 	if not _bericht(probe).contains("Version 158"):
 		f.append("bericht-version")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(probe))
+	var pfad: String = await melden()
+	if not FileAccess.get_file_as_string(pfad + ".txt").contains("Version %d" % main.VERSION) or FileAccess.file_exists(pfad + ".png") == (DisplayServer.get_name() == "headless"):
+		f.append("fehler-melden")
+	for e in [".txt", ".png"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pfad + e))
 	return f

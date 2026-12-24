@@ -72,6 +72,8 @@ func _now() -> float:
 
 
 func anzahl() -> int:
+	if main.season >= 2:  # Steine und Expeditions-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
+		return main.MAX_ZONE - AB_ZONE + 1
 	return maxi(0, mini(int(main.prog.get("waechter", main.unlocked_zone)), main.MAX_ZONE) - AB_ZONE + 1)
 
 
@@ -225,7 +227,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
-		txt += "  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." % main.lvl_fuer_zone(nz)
+		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
 	else:
 		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
 	main.funktionen.kapitel.riese_faellt(s.pos, nz)  # Update 162
@@ -318,10 +320,10 @@ func req_start() -> void:
 	if not multiplayer.is_server() or exp_ende > 0.0 or anzahl() < EXP_NOETIG:
 		return
 	var s: int = main._sender()
-	var tag := int(_now() / 86400.0)
+	var tag: int = main.echter_tag()
 	var heute: int = int(main.prog.get("exp_heute", 0)) if int(main.prog.get("exp_tag", -1)) == tag else 0
 	if heute >= 3:
-		main._tell(s, "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Morgen wieder!")
+		main._tell(s, "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	main.prog["exp_heute"] = heute + 1
 	main.prog["exp_tag"] = tag
@@ -347,7 +349,7 @@ func _stufe_spawn() -> void:
 		main.next_special += 1
 		var rmx: float = main.zone_hp(z) * 30.0 * _spieler_faktor()
 		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
-		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller." % stufe)
+		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
 	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe) * _spieler_faktor()
 	var belegt: Array = []
@@ -440,7 +442,7 @@ func exp_stand(ende: float, auf: bool) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_truhe() -> void:
-	if not multiplayer.is_server() or not truhe_auf or exp_ende <= 0.0:
+	if not multiplayer.is_server() or not await main.netzwelt.war_bei(main._sender(), EXP_POS, 3.0) or not truhe_auf or exp_ende <= 0.0:
 		return
 	_exp_schluss(true)
 

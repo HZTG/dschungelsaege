@@ -387,10 +387,18 @@ func _zustand(pos: Vector3) -> Array:
 		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
 		if not mo.is_empty():
 			return mo
+	if main.funktionen and main.funktionen.einrichten.hand != "":  # Update 182
+		return ["fk", main.funktionen.einrichten.name, "hand"]
+	if main.funktionen and not main.funktionen.hausbesuch.mein.is_empty():
+		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
 		return ["laster", "aus"]
+	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
+		return ["c3", main.draussen.bahn, "aus"]
+	if main.draussen and main.draussen.spaet.fahrt_z <= -10:  # vv-mitte: Karussell, Wippe, Elefant
+		return main.draussen.spaet.target(pos)
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
 		var b: Array = main.berufe.target(pos) if main.berufe else []
 		return b if not b.is_empty() else main.hmarkt.trage_target(pos)
@@ -679,7 +687,7 @@ func gesperrt() -> bool:
 	if geht or text == "":
 		return false
 	main.notify_local(text)
-	main.play_sfx("klack", null, -10.0, 0.7)
+	main.play_sfx("kette", null, -10.0, 1.2)
 	return true
 
 
@@ -802,7 +810,7 @@ func _huelle(m: ShaderMaterial) -> MeshInstance3D:
 
 func _netz(v: MeshInstance3D) -> Mesh:
 	var g := v.global_basis.get_scale()
-	var dick := HUELLE / maxf(0.05, (g.x + g.y + g.z) / 3.0)
+	var dick := HUELLE / maxf(0.05, absf(g.x + g.y + g.z) / 3.0)   # gespiegelte Teile haben negatives Maß
 	var key := [v.mesh, snappedf(dick, 0.005)]
 	if not netze.has(key):
 		if netze.size() > 60:

@@ -73,7 +73,7 @@ func req_giessen(who: String) -> void:
 	var s: int = main._sender()
 	var d: Dictionary = alle()[who]
 	if str(d.giess) == fk.heute():
-		main._tell(s, "Die Erde ist noch feucht. Morgen darf wieder gegossen werden.")
+		main._tell(s, "Die Erde ist noch feucht. Ab Mitternacht (echte Uhr) darf wieder gegossen werden.")
 		return
 	d.giess = fk.heute()
 	d.tage = int(d.tage) + 1
@@ -143,7 +143,7 @@ func fx(who: String, was: String) -> void:
 				main.chips(p, ARTEN[int(alle()[who].art)][1], 10)
 				main.play_sfx("klack", p, -6.0, 1.7)
 			_:
-				main.play_sfx("creak" if was == "bieg" else "pop", p, -9.0, 1.7)
+				main.play_sfx("creak" if was == "bieg" else "knack", p, -9.0, 1.7)
 		var k: Node3D = o.n
 		k.scale = Vector3(1.05, 0.94, 1.05)
 		k.create_tween().tween_property(k, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

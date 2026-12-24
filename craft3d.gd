@@ -40,7 +40,13 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	add_child(vp)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.09, 0.055, 0.035)
+	var rand := ColorRect.new()  # dieselbe Farbe bis zum Bildrand, auch neben dem Kamera-Loch
+	rand.color = Color(0.09, 0.055, 0.035)
+	rand.show_behind_parent = true
+	rand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rand)
+	main.randlos(rand)
+	env.background_color = rand.color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.45, 0.38)
 	env.ambient_light_energy = 0.7
@@ -220,7 +226,7 @@ func _pose(tt: float) -> void:
 		if lift < 0.1 and spark_acc <= 0.0:
 			spark_acc = 0.3
 			_spark(item.position + Vector3(0.05, -0.05, -0.6))
-			main.play_sfx("klack", null, -4.0, 1.8)
+			main.play_sfx("hammer", null, -9.0, 1.3)
 		return
 	# rechte Hand mit Hammer: Hammer dreht im Handgelenk, holt aus und schlaegt dreimal auf den Kopf
 	_hammer(tt, lift)
@@ -247,9 +253,9 @@ func _hammer(tt: float, lift: float) -> void:
 	while hit_done < HITS.size() and tt >= HITS[hit_done]:
 		hit_done += 1
 		_spark(strike)
-		main.play_sfx("klack", null, 2.0, 0.55 + hit_done * 0.08)
+		main.play_sfx("hammer", null, -3.0, 0.55 + hit_done * 0.08)
 		if style != "schnitzen":
-			main.play_sfx("crit", null, -6.0, 1.6)
+			main.play_sfx("amboss", null, -12.0, 1.2)
 
 
 ## Werkbank: das Stueck steht aufrecht und waechst mit jedem Schlag, am Ende hebt die linke Hand es hoch und dreht es

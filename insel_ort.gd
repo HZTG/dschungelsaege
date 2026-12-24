@@ -10,6 +10,7 @@ const LANDUNG := Vector3(0, 0.12, -1847)
 const SICHT := 210.0
 const TIEF := -8.0                       # Meeresboden (main._build_inseln)
 const FEUER := [Vector3(4.5, 0, 21), Vector3(-23, 0, -7), Vector3(21, 0, -13)]
+const Schnee := preload("res://insel_schnee.gd")
 const FEUER_KOST := 8
 const RIESEN := [Vector3(-1, 0, -29), Vector3(-32, 0, 9), Vector3(32, 0, 7)]
 const RIESEN_HIEBE := 12
@@ -30,7 +31,7 @@ const ZIELE := [
 	["feuer", 1, "Bau eine Feuerstelle", "Du brauchst 8 Scheite von den Bäumen hier."],
 	["tanz", 1, "Tanz vor den Pinguinen", "Sie machen alles nach, was du tust."],
 	["licht", 3, "Bring drei Riesentannen zum Leuchten", "Hack dagegen, dann gehen die Lichter an."],
-	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß im Osten ins Wasser."],
+	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß ins Wasser."],
 	["feuer", 3, "Lass alle drei Feuer brennen", "Jedes Feuer macht euch stärker."],
 	["funde", 8, "Hol alle 8 Fundstücke", "Eine bessere Luftpumpe hilft dir beim Tauchen."],
 ]
@@ -40,7 +41,7 @@ const FIETE_SAGT := [
 	"Holz hast du. Jetzt mach mal ein Feuer an. An warmen Händen klebt die Axt nicht fest.",
 	"Siehst du die Pinguine? Die machen alles nach. Tanz ihnen doch mal was vor!",
 	"In den Riesentannen hängen alte Lichter. Opa und ich haben sie aufgehängt. Hau mal kräftig dagegen!",
-	"Im Osten liegt mein altes Schiff. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
+	"Beim Floß liegt mein altes Schiff unter Wasser. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
 	"Drei Feuer, dann ist es hier so gemütlich wie bei Opa am Lagerfeuer.",
 	"Da unten liegt noch mehr. Auch Opas Taschenuhr. Die sucht er seit vierzig Jahren!",
 	"Alles gefunden! Pip kommt mit euch nach Hause. Er passt jetzt auf euer Schiff auf. Grüß mir den alten Brummbär!",
@@ -76,19 +77,30 @@ var tanz_t := 0.0
 var bild_t := 0.0
 
 
+var tag: Node                     # hauke_tag.gd: jeden Camp-Tag eine Aufgabe, wenn die acht Ziele geschafft sind (Update 180)
+var land: Node3D                  # Hügel, kleine Hütten, Schatten und Spuren (insel_schnee.gd)
+
+
 func _ready() -> void:
 	_baeume_setzen()
+	tag = preload("res://hauke_tag.gd").new()
+	tag.name = "HaukeTag"
+	tag.main = main
+	tag.insel = insel
+	tag.ort = self
+	add_child(tag)
 
 
 ## Plätze sind auf jedem Rechner gleich
 func _baeume_setzen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1660
-	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]]
+	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]] + Schnee.frei()
 	for p in FEUER:
 		frei.append([p, 4.6])
 	for p in RIESEN:
 		frei.append([p, 8.2])
+	frei.append_array(preload("res://rodeln.gd").frei() + preload("res://schneeball.gd").frei() + preload("res://hauke_tag.gd").frei())  # Update 168, 180
 	var versuche := 0
 	while baeume.size() < BAUM_N and versuche < 3000:
 		versuche += 1
@@ -143,6 +155,7 @@ func strom(p: Vector3) -> void:
 
 
 func weg() -> void:
+	tag.weg()
 	if node:
 		node.queue_free()
 		node = null
@@ -166,20 +179,21 @@ func errichten() -> void:
 	node.position = M
 	insel.rohr(R, 4.0, Vector3(0, -4, 0), node)
 	insel.kiste(Vector3(2.6, 0.3, 13.0), Vector3(0, -0.05, 51.0), node)
+	land = Schnee.new()
+	land.ort = self
+	land.main = main
+	node.add_child(land)
+	land.errichten()
 	if headless:
 		return
 	var t: Callable = insel.teil
 	var boden: MeshInstance3D = t.call("Wehe1", node)
 	boden.mesh = _boden_mesh()
 	boden.scale = Vector3(R, 1, R)
-	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.96, 1.08)).duplicate()
-	schnee.albedo_texture = load("res://textures/mix_haut.png")   # feines Korn, die grobe Kachel flimmerte auf Weiß
-	schnee.uv1_triplanar = true
-	schnee.uv1_world_triplanar = true
 	for i in boden.mesh.get_surface_count():
 		var m := boden.mesh.surface_get_material(i)
 		if m and m.resource_name in ["InselTop", "Sand"]:
-			boden.set_surface_override_material(i, schnee)
+			boden.set_surface_override_material(i, land.stoff_fuer_boden)
 	_scheibe(TEICH, 6.6, Color(0.62, 0.85, 0.97), 0.03, 0.12)
 	for k in 9:   # getrampelter Pfad vom Steg zur Mitte
 		_scheibe(Vector3(sin(k * 1.7) * 0.7, 0, 42.0 - k * 4.2), 1.5 + 0.3 * (k % 2), Color(0.72, 0.8, 0.92), 0.015 + 0.002 * (k % 3), 0.9)
@@ -217,7 +231,7 @@ func errichten() -> void:
 	rng.seed = 5
 	for k in 22:
 		var a := k * TAU / 22.0 + rng.randf_range(-0.08, 0.08)
-		if absf(wrapf(a - PI / 2.0, -PI, PI)) < 0.22 or absf(wrapf(a, -PI, PI)) < 0.2:   # Steg und Tauchplatz bleiben frei
+		if absf(wrapf(a - PI / 2.0, -PI, PI)) < 0.22 or absf(wrapf(a, -PI, PI)) < 0.2 or absf(wrapf(a + PI / 2.0, -PI, PI)) < 0.46:   # Steg, Tauchplatz und Rodelberg bleiben frei
 			continue
 		var w: MeshInstance3D = t.call(["Wehe1", "Wehe2", "SchneeStein"][k % 3], node, Vector3(cos(a), 0, sin(a)) * (R - rng.randf_range(2.6, 4.2)), rng.randf() * TAU, rng.randf_range(0.7, 1.15) * (1.4 if k % 3 == 2 else 1.0))
 		w.visibility_range_end = 180.0
@@ -238,6 +252,7 @@ func errichten() -> void:
 	flocken.emission_box_extents = Vector3(24, 3, 24)
 	flocken.preprocess = 6.0
 	insel.wrack.errichten(node)
+	tag.bauen(node)
 	zeigen()
 
 
@@ -323,6 +338,7 @@ func _feuer_bauen(i: int) -> void:
 		insel.kiste(Vector3(1.8, 0.5, 0.5), Vector3(cos(a), 0, sin(a)) * 2.5 + Vector3(0, 0.25, 0), n, -a + PI / 2.0)
 	feuer.append({"n": n, "holz": t.call("FeuerHolz", n), "flamme": t.call("Feuer", n, Vector3.ZERO, 0.0, 1.0, false), "licht": _licht(Vector3(0, 1.4, 0), Color(1.0, 0.6, 0.25), 11.0, 3.0, n),
 		"rauch": insel.d.spaet.dinge.values()[0].staub(Vector3(0, 1.4, 0), Color(1.0, 0.7, 0.3), 10, 1.4, Vector3(0, 2.2, 0), 0.25, 0.07, 0.0, n)})
+	main.eigenklang.dauer("l_feuer", feuer.back().flamme, Vector3(0, 0.6, 0), -5.0)
 
 
 ## Für die Überfahrt: so sieht die Insel von weitem aus
@@ -543,6 +559,12 @@ func _fiete_bild() -> void:
 	fiete[2].rotation.x = lerpf(fiete[2].rotation.x, (2.7 + sin(uhr * 8.0) * 0.35) if nah and zu.length() > 4.0 else 0.0, 0.1)
 
 
+## Ein neues Stück der Schneeburg springt auf
+func huepf_auf(n: Node3D) -> void:
+	n.scale = Vector3(1.0, 0.05, 1.0)
+	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
 ## Anzeige passend zum Stand (zweimal je Sekunde, nur wenn gebaut)
 func zeigen() -> void:
 	if node == null or headless:
@@ -568,7 +590,7 @@ func zeigen() -> void:
 		if fu.any(func(x): return int(x) == i) and regal.get_node_or_null(nm) == null:
 			insel.teil("Fund%d" % i, regal, Vector3(-1.4 + (i % 4) * 0.93, 0.62 if i < 4 else 1.42, 0), 0.0, 0.85, false).name = nm
 	var z := int(st("ziel"))
-	schild.text = tr("Ziel %d von %d" % [z + 1, ZIELE.size()]) + "\n" + tr(ZIELE[z][2]) + _stand_text(z) if z < ZIELE.size() else tr("Alles geschafft!") + "\n" + tr("Danke für alles. Euer Fiete")
+	schild.text = tr("Ziel %d von %d" % [z + 1, ZIELE.size()]) + "\n" + tr(ZIELE[z][2]) + _stand_text(z) if z < ZIELE.size() else tr("Alles geschafft!") + "\n" + tr("Danke für alles. Euer Hauke")
 	for i in b_node.size():
 		if baeume[i].art < 2:
 			b_node[i].n.visible = steht[i]
@@ -630,6 +652,7 @@ func req_hack(i: int, _crit: bool) -> void:
 		da.baum = int(da.baum) + 1
 		da.scheit = mini(99, int(da.scheit) + 2)
 		insel.geld(1.5)
+		tag.baum()
 	baum_faellt.rpc(i, main._flat(M + b.p - p.global_position).normalized())
 	_ziel_pruefen()
 	insel.sync()
@@ -809,7 +832,7 @@ func req(was: String, i: int) -> void:
 func feuer_fx(i: int) -> void:
 	if headless or node == null:
 		return
-	main.play_sfx("zisch", M + FEUER[i], 2.0, 0.8)
+	main.play_sfx("feuerzeug", M + FEUER[i], 6.0, 0.9)
 	main.chips(M + FEUER[i] + Vector3(0, 0.8, 0), Color(1, 0.6, 0.2), 20)
 	zeigen()
 
@@ -821,6 +844,8 @@ func ziel() -> Array:
 		return []
 	var d: Node = insel.d
 	var w: Array = insel.wrack.ziel()
+	if w.is_empty():
+		w = tag.ziel()
 	if not w.is_empty():
 		return w
 	if d.schaut(M + FIETE + Vector3(0, 1.3, 0), 3.6, 0.8):
@@ -835,6 +860,8 @@ func ziel() -> Array:
 
 func satz(t: Array) -> String:
 	match str(t[2]):
+		"hw":
+			return tag.satz(t)
 		"fiete":
 			return "[E] Mit Hauke Frost reden"
 		"feuer":
@@ -846,6 +873,8 @@ func satz(t: Array) -> String:
 
 func nutzen(t: Array) -> void:
 	match str(t[2]):
+		"hw":
+			tag.nutzen(t)
 		"fiete":
 			if int(st("hallo")) == 0:
 				req.rpc_id(1, "hallo", 0)
@@ -864,6 +893,8 @@ func fenster(body: Node) -> void:
 	var z := int(st("ziel"))
 	main.overlay_title.text = "HAUKE FROST"
 	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Hauke, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
+	if tag.offen():
+		tag.fenster(body)
 	g.leiste(body, "Das könnt ihr hier machen")
 	for i in ZIELE.size():
 		g.kachel(body, "f_stern" if i < z else ["w_pinguin", "w_tanne", "w_feuer", "w_pinguin", "w_tanne", "w_truhe", "w_feuer", "w_truhe"][i], g.GOLD if i <= z else Color(0.6, 0.6, 0.6), ("✓ " if i < z else "") + tr(ZIELE[i][2]), (tr(ZIELE[i][3]) + _stand_text(i)) if i == z else "", [], "card_max" if i == z else ("card" if i < z else "card_off"))
@@ -873,7 +904,7 @@ func fenster(body: Node) -> void:
 func zielkarte() -> Dictionary:
 	var z := int(st("ziel"))
 	if z >= ZIELE.size():
-		return {"icon": "w_pinguin", "titel": "Die Insel ist geschafft", "text": "Fahrt nach Hause oder bleibt noch bei den Pinguinen.", "pos": LANDUNG, "ort": "Schiff"}
+		return tag.zielkarte()
 	var e: Array = ZIELE[z]
 	var wo := Vector3.INF
 	var name := ""
@@ -908,6 +939,8 @@ func selbsttest() -> Array:
 	var f := []
 	if baeume.size() != BAUM_N + 3:
 		f.append("winterinsel bäume %d" % baeume.size())
+	if land:
+		f.append_array(land.selbsttest())
 	for i in baeume.size():
 		for j in i:
 			if baeume[i].p.distance_to(baeume[j].p) < 5.0:
@@ -938,6 +971,7 @@ func selbsttest() -> Array:
 	for i in 5:
 		weg_bis[i] = 0
 		baum_neu(i)
+	f.append_array(tag.selbsttest())
 	return f
 
 
@@ -955,6 +989,7 @@ func _pose(p: Vector3, z: Vector3, neig: float, tag := 0.5) -> void:
 
 
 func posen(sp: Array) -> void:
+	tag.posen(sp)
 	sp.append(["winter_steg", _pose.bind(Vector3(0.5, 0.3, 52), Vector3(0, 0, 10), 0.03)])
 	sp.append(["winter_fiete", func():
 		insel.daten().funde = [0, 1, 2, 5, 7]

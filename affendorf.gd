@@ -626,7 +626,7 @@ func holz_fx(peer: int, n: int) -> void:
 	tw.tween_callback(h.queue_free)
 	figur.balduin.freude = 1.2
 	sagen("balduin", ["Holz! Gutes Holz!", "Das kommt nach unten. Oder oben.", "Hält! Glaube ich.", "Noch ein bisschen schiefer ..."][n % 4], 3.0)
-	main.play_sfx("klack", zu, 0.0, 0.9)
+	main.play_sfx("holzblock", zu, 0.0, 0.9)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -657,7 +657,7 @@ func req_tausch() -> void:
 	if not _nah(s, w(BEUTE), 6.0):
 		return
 	if not fk.heute_frei(s, "affentausch", TAUSCH_TAG):
-		main._tell(s, "Trudi: \"Für heute ist der Haufen sortiert. Komm morgen wieder!\"")
+		main._tell(s, "Trudi: \"Für heute ist der Haufen sortiert. Komm morgen früh im Camp wieder!\"")
 		return
 	if int(main.inv.get(s, {}).get("banane", 0)) < 1:
 		main._tell(s, "Trudi tauscht nur gegen eine Banane.")

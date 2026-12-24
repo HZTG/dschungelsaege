@@ -147,7 +147,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			gezogen = _naechste(event.position, true)
 			if gezogen >= 0:
-				main.play_sfx("klack", null, -8.0, 1.5)
+				main.play_sfx("stein", null, -13.0, 1.5)
 		elif gezogen >= 0:
 			var von := gezogen
 			gezogen = -1

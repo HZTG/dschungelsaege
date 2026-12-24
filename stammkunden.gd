@@ -96,6 +96,8 @@ func _process(delta: float) -> void:
 
 
 func _host_tick() -> void:
+	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
+		return
 	var d := sk()
 	var jetzt := Time.get_unix_time_from_system()
 	if str(d.get("da", "")) == "":
@@ -227,18 +229,7 @@ func _neu(id: String) -> void:
 	var lb: Label3D = main._label("", Vector3(0, 2.0, 0), n, 40)
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
-	var bub := Label3D.new()
-	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bub.font = main.font_bold
-	bub.font_size = 42
-	bub.outline_size = 10
-	bub.modulate = Color(1, 0.97, 0.88)
-	bub.outline_modulate = Color(0.2, 0.1, 0.04)
-	bub.position = Vector3(0, 2.5, 0)
-	bub.width = 520
-	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bub.visible = false
-	n.add_child(bub)
+	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.5)
 	var f := {"n": n, "mesh": m, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
 	if acc < 0.0 or Time.get_ticks_msec() < 15000:  # beim Spielstart wartet er schon
 		n.position = weg[-1]

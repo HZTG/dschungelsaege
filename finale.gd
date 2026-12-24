@@ -119,6 +119,7 @@ func _build_lanterns() -> void:
 		n.mesh = m
 		n.position = lantern_pos(z)
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
+		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
 		var li := OmniLight3D.new()
 		li.position = Vector3(-0.58, 1.85, 0)
@@ -183,25 +184,25 @@ func _host_attack(delta: float) -> void:
 		return
 	atk_acc = 0.0
 	atk_n += 1
-	var womit: String = main.draussen.spaet.dinge[25].angriff(atk_n)  # Update 165: jede Stufe wehrt sich anders
-	if womit in ["", "wind"]:
-		if womit == "wind":
-			mega_attack.rpc("wind", [])
+	var womit: String = main.draussen.spaet.dinge[25].wehr.womit(atk_n)  # Update 185: jede Etage wehrt sich anders
+	if womit == "":
 		return
-	if womit == "welle":
-		mega_attack.rpc("welle", [])
+	if not womit in ["nuss", "harz"]:
+		mega_attack.rpc(womit, [])
 		return
 	var spots := []
 	for p in main.players_node.get_children():
-		var fp: Vector3 = main._flat(p.global_position)
-		if fp.distance_to(main._flat(s.pos)) < float(s.r) + 25.0:
-			spots.append(fp + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
-	for k in 5:
-		spots.append(main._around(s.pos, float(s.r) + randf_range(3.0, 16.0)))
+		var fp: Vector3 = p.global_position
+		if main._flat(fp).distance_to(main._flat(s.pos)) < float(s.r) + 42.0:
+			for k in 3:
+				spots.append(fp + Vector3(randf_range(-2, 2) * (k + 1), 0, randf_range(-2, 2) * (k + 1)))
+	if womit == "harz":
+		mega_attack.rpc("harz", spots)
+		return
 	mega_attack.rpc("nuss", spots)
 	get_tree().create_timer(NUSS_WARN + 0.6).timeout.connect(func():
 		for k in spots.size():
-			if k % 2 == 0:
+			if k % 2 == 0 and spots[k].y < 4.0:
 				main._server_spawn_drop(spots[k], "kokos", 0))  # Mega-Nuesse lassen Kokosnuesse da
 
 
@@ -212,10 +213,11 @@ func mega_attack(kind: String, spots: Array) -> void:
 	var s := _mega()
 	if s.is_empty():
 		return
-	if kind == "wind":
-		main.draussen.spaet.dinge[25].boe()
+	if not kind in ["welle", "nuss"]:
+		main.draussen.spaet.dinge[25].wehr.los(kind, spots)
 	elif kind == "welle":
-		main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
+		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 60.0:
+			main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
 		main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 4.0, 0.4)
 		main._shake_near(s.pos, 0.6, 60.0)
 		_start_welle(s)
@@ -243,11 +245,12 @@ func _start_welle(s: Dictionary) -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material_override = m
 	ring.set_meta("eigen", true)
-	ring.position = main._flat(s.pos) + Vector3(0, 0.35, 0)
+	var wo: Array = main.draussen.spaet.dinge[25].wehr.welle_ort()  # Update 185: [Radius am Anfang, Höhe der Etage]
+	ring.position = main._flat(s.pos) + Vector3(0, 0.35 + wo[1], 0)
 	add_child(ring)
 	if is_instance_valid(welle.get("node")):
 		welle.node.queue_free()
-	welle = {"t": 0.0, "r0": float(s.r), "node": ring, "hit": false, "c": main._flat(s.pos)}
+	welle = {"t": 0.0, "r0": float(wo[0]), "y": float(wo[1]), "node": ring, "hit": false, "c": main._flat(s.pos)}
 
 
 func _welle_tick(delta: float) -> void:
@@ -260,9 +263,9 @@ func _welle_tick(delta: float) -> void:
 	welle.node.material_override.albedo_color.a = 0.75 * (1.0 - k)
 	if int(welle.t * 20.0) % 3 == 0:
 		var a := randf() * TAU
-		main.chips(welle.c + Vector3(cos(a) * r, 0.3, sin(a) * r), Color(0.45, 0.3, 0.2), 3)
+		main.chips(welle.c + Vector3(cos(a) * r, 0.3 + welle.y, sin(a) * r), Color(0.45, 0.3, 0.2), 3)
 	var lp: Node3D = main.local_player
-	if not welle.hit and lp and lp.is_on_floor() and lp.global_position.y < 8.0:  # oben auf der Plattform nicht
+	if not welle.hit and lp and lp.is_on_floor() and absf(lp.global_position.y - welle.y) < 4.0:  # nur auf dieser Etage
 		var off: Vector3 = main._flat(lp.global_position) - welle.c
 		if absf(off.length() - r) < 1.3:
 			welle.hit = true
@@ -313,7 +316,7 @@ func _drop_nuss(p: Vector3) -> void:
 
 func _nuss_land(p: Vector3) -> void:
 	main.chips(p + Vector3(0, 0.5, 0), Color(0.5, 0.3, 0.14), 14)
-	main.play_sfx("fall", p, -4.0, 1.6)
+	main.play_sfx("bumm", p, -11.0, 1.2)
 	var lp: Node3D = main.local_player
 	if lp and main._flat(lp.global_position).distance_to(main._flat(p)) < 1.7 and lp.global_position.y < p.y + 2.0:
 		lp.squash()
@@ -371,7 +374,7 @@ func leiste(rest: float, was: String, teil: float) -> void:
 	var lp: Node3D = main.local_player
 	if headless or s.is_empty() or lp == null or bar == null:
 		return
-	if main._flat(lp.global_position).distance_to(main._flat(s.pos)) > float(s.r) + 14.0:
+	if main._flat(lp.global_position).distance_to(main._flat(s.pos)) > float(s.r) + 42.0:
 		return
 	bar_t = 5.0
 	bar.value = 1.0 - teil
@@ -435,7 +438,9 @@ func start_flight() -> void:
 	if headless or main.local_player == null:
 		main.open_overlay.call_deferred("ende")
 		return
-	await get_tree().create_timer(3.6).timeout  # erst sieht man ihn fallen (oder das Baumhaus leuchten)
+	await get_tree().create_timer(4.0 if main.draussen.spaet.dinge[25].friedlich() else 17.0).timeout  # erst sieht man ihn fallen (oder die Lichter angehen)
+	if not main.won:  # die anderen haben schon die neue Runde angefangen
+		return
 	var s := _mega()
 	var mp: Vector3 = main.mega_pos() if s.is_empty() else main._flat(s.pos)
 	flug_cam = Camera3D.new()
@@ -444,14 +449,15 @@ func start_flight() -> void:
 	add_child(flug_cam)
 	flug_cam.make_current()
 	flug_t = 0.0
+	main.eigenklang.abspann()
 	main.ui_root.visible = false  # nur Bild und Abspann
 	_build_credits()
 	flug_tw = create_tween()
 	flug_tw.tween_method(func(t: float):
 		var a := 0.6 + t * TAU * 0.85
-		var rad := lerpf(62.0, 120.0, t)
-		flug_cam.global_position = mp + Vector3(cos(a) * rad, lerpf(12.0, 75.0, t), sin(a) * rad)
-		flug_cam.look_at(mp + Vector3(0, lerpf(10.0, 4.0, t), 0)), 0.0, 1.0, FLUG_S).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+		var rad := lerpf(75.0, 185.0, t)
+		flug_cam.global_position = mp + Vector3(cos(a) * rad, lerpf(18.0, 120.0, t), sin(a) * rad)
+		flug_cam.look_at(mp + Vector3(0, lerpf(40.0, 70.0, t) if not s.is_empty() else 6.0, 0)), 0.0, 1.0, FLUG_S).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	flug_tw.tween_callback(_end_flight)
 
 
@@ -531,7 +537,8 @@ func _end_flight() -> void:
 		flug_cam.queue_free()
 	if main.local_player and main.local_player.cam:
 		main.local_player.cam.make_current()
-	main.open_overlay("ende")
+	if main.won:
+		main.open_overlay("ende")
 
 
 # ---------------------------------------------------------------- Denkmal [E]
@@ -546,7 +553,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var d: Array = main.prog.get("denkmal", [])
 	if d.is_empty():
-		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht zum Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
+		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht den Waldweg bis zum Mega-Baum, dann steht euer Name hier.", [], "card_off")
 		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]

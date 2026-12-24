@@ -11,7 +11,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/holzhof.glb"
 const PLATZ := AABB(Vector3(-4.4, 0.1, -3.6), Vector3(8.8, 3.6, 7.0))
-const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten"}
+const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten", "bahn": "Waldbahn"}
 const VIELFALT_ZEIT := 300.0
 const VIELFALT_PRO := 0.05
 const STAPEL_MAX := 10
@@ -121,7 +121,7 @@ func ankunft_fx(von: Vector3, n: int, geld: float, rein: int) -> void:
 			l.queue_free()
 			if rein <= 0:
 				stapel = mini(STAPEL_MAX, stapel + 1)
-				main.play_sfx("klack", ziel, -8.0, 0.8 + randf() * 0.3))
+				main.play_sfx("kiste", ziel, -12.0, 0.8 + randf() * 0.3))
 	if rein > 0:
 		main.float_text(node.global_position + Vector3(0, 3.8, 0), "+%d ins Lager" % rein, Color(0.5, 0.75, 1.0), 70)
 

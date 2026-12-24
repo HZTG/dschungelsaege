@@ -265,11 +265,11 @@ func aktion_fx(i: int, b: int, art: String) -> void:
 		return
 	match art:
 		"fass":
-			main.play_sfx("pop", _welt(i, FASS), -4.0, 0.7)
+			main.play_sfx("fass", _welt(i, FASS), -2.0, 1.2)
 		"pflanzen":
 			var wo := _welt(i, FORST + BEETE[b])
 			main.chips(wo + Vector3(0, 0.3, 0), Color(0.36, 0.24, 0.14), 12)
-			main.play_sfx("klack", wo, -6.0, 0.7)
+			main.play_sfx("erde", wo, -8.0, 1.1)
 		"giessen":
 			_giess_anim(i, b)
 		"zaun":
@@ -305,7 +305,7 @@ func _giess_anim(i: int, b: int) -> void:
 	tw.tween_property(k, "rotation:z", -0.7, 0.35)
 	tw.tween_callback(func():
 		tr.emitting = true
-		main.play_sfx("pop", wo, -8.0, 1.4))
+		main.play_sfx("spritz", wo, -4.0, 1.2))
 	tw.tween_interval(1.4)
 	tw.tween_callback(func(): tr.emitting = false)
 	tw.tween_property(k, "rotation:z", 0.0, 0.3)
@@ -681,7 +681,7 @@ func check_innen() -> void:
 	for k in range(1, 4):
 		hb = hb.merge(main.haus.haus_mesh("HausBlock", k).get_aabb())
 	teile.append(["haus", AABB(main.haus.HAUS_POS + hb.position, hb.size)])
-	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS)])
+	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS, 1.0, PI / 2)])
 	teile.append(["schild", AABB(main.haus.SCHILD_POS + main.haus.haus_mesh("HausSchild", 0).get_aabb().position, main.haus.haus_mesh("HausSchild", 0).get_aabb().size)])
 	teile.append(["fass", mb.call("ForstFass", FASS)])
 	teile.append(["kanne", mb.call("ForstKanne", KANNE)])

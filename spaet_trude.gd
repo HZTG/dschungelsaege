@@ -225,7 +225,7 @@ func fx(was: String, d: Array) -> void:
 			ton("klopf", p, 3.0, 0.7)
 			if d[0] >= 3:
 				ton("rumpel", p, 4.0, 0.8)
-				ton("quak", p, 3.0, 0.45)
+				ton("tapir", p, -4.0, 0.6)
 				if not headless:
 					for i in 6:
 						main.chips(p + Vector3(randf_range(-2, 2), randf_range(-1, 1), randf_range(-2, 2)), Color(0.35, 0.6, 0.2), 30)

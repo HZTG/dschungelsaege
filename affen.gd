@@ -88,7 +88,7 @@ func req_kauf(tool: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
-	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool):
+	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool) or not ziel.is_finite():
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
@@ -307,7 +307,7 @@ func _wurf_korb(von: Vector3, ziel: Vector3) -> void:
 		k.global_position = von.lerp(mitte, t).lerp(mitte.lerp(ziel, t), t)
 		k.rotation.y = t * TAU, 0.0, 1.0, 0.55)
 	tw.tween_callback(func():
-		main.play_sfx("klack", ziel, -4.0, 0.7)
+		main.play_sfx("plumps", ziel, -6.0, 1.2)
 		main.chips(ziel, Color(1, 0.85, 0.2), 6)
 		k.queue_free())
 
@@ -471,16 +471,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var schild := Label3D.new()
-	schild.font = main.font_bold
-	schild.text = "AFFEN-ABWEHR"
-	schild.font_size = 36
-	schild.pixel_size = 0.0045
-	schild.modulate = Color(0.35, 0.16, 0.06)
-	schild.outline_size = 0
-	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
-	schild.rotation.y = PI
-	node.add_child(schild)
 	for t in REIHE:
 		var a := Node3D.new()
 		a.position = AUSLAGE[t]
@@ -496,10 +486,6 @@ func bauen() -> void:
 		auslage[t] = a
 	if main.kurs:
 		verkaeufer = main.kurs.ausrufer_bauen(node, Vector3(0.2, 0, 0.95), 0.0)
-	if not headless:
-		var rate := 22050
-		main.sfx["scheppern"] = main._wav(main._synth_knock(rate, [620.0, 1330.0, 2210.0, 3170.0], 0.4, 0.7), rate)
-		main.sfx["spritz"] = main._wav(main._synth_step(rate, 0.45, 0.2, 0.55), rate)
 	_platz()
 
 
@@ -546,7 +532,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N and main.in_game and main.overlay_kind == "" and main.local_player:
+	if event.is_action_pressed("affensache") and main.in_game and main.overlay_kind == "" and main.local_player:
 		wechseln()
 
 
@@ -557,7 +543,7 @@ func wechseln() -> void:
 		if hat(t):
 			liste.append(t)
 	if liste.size() == 1:
-		main.notify_local("Noch keine Affen-Sachen. Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Spritze und Köder.")
+		main.notify_local("Noch keine Affen-Sachen. Am Affen-Stand im Viertel Handel gibt es Lärm-Topf, Spritze und Köder.")
 		return
 	hand = liste[(liste.find(hand) + 1) % liste.size()]
 	waehle.rpc(hand)

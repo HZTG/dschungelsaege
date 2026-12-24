@@ -37,9 +37,10 @@ const PLAN := {
 	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
 	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
 	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
 	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Logbuch", "mitte"],
+	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
 	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
 	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
 	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
@@ -49,7 +50,12 @@ const PLAN := {
 	"GeheimKasten": [4.7, 256.1, 90.0, 1.4, 1.4, "Geheime Aufträge", "spass"],
 	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
+	"Klangwerkstatt": [5.3, 245.35, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
+	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
+	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
+	"BlattLaube": [-17.0, 220.0, -90.0, 5.2, 5.2, "Blatt-Laube", "abenteuer"],  # megawelt186: Riesenblätter vom Mega-Baum
+	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
 	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
@@ -124,6 +130,7 @@ const PLAN := {
 	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
 	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
 	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
+	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhe-Bank", "spass"],  # Update 168
 	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
 	"Wunschbrunnen": [-6.9, 247.6, -90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
 	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
@@ -139,14 +146,31 @@ const PLAN := {
 	# Update 159: neue Orte
 	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
 	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
-	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
-	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
+	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gäste-Hütte", "wohnen"],
 	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
-	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
+	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
 	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
 	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
+	# Update 170
+	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
+	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
+	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
+	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
+	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],
+	"Festwiese": [-20.5, 321.8, -90.0, 14.0, 16.0, "Festwiese", "spass"],
+	"KasiTafel": [-8.55, 244.1, 0.0, 4.4, 2.6, "Kasimirs Tafel", "spass"],  # Update 179
+	"Rivale": [10.4, 214.6, 90.0, 3.0, 3.0, "Kasimir von Span", "spass"],
+	"Biber": [31.0, 322.5, 90.0, 13.0, 16.0, "Bibersee", "spass"],
+	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fisch-Regal", "spass"],
+	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
+	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
+	# vv-mitte: große Wünsche nur zum Spaß
+	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
+	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
+	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
+	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
@@ -155,18 +179,24 @@ const HALLEN := {
 	"Lagerhalle": [36.2, 278.2, 0.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
 	"Markthalle": [-46.6, 278.4, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
 }
+## Update 179: feste Bauplätze für Sachen aus Brettern (bretter.gd): [x, z, Drehung, Breite, Tiefe]. Kein Gebäude, darum nicht in PLAN.
+const BAU := {
+	"BauHochsitz": [21.5, 221.8, -90.0, 3.0, 5.0],
+	"BauGasseNord": [60.0, 234.5, 180.0, 3.2, 1.9],
+	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
+	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
+	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
+	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
+}
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-8.2, 331.2, -90.0, 7.0, 6.4],
-	[-57.7, 292.9, 180.0, 6.0, 5.0],
+	[-36.0, 216.0, -90.0, 6.0, 5.0],
 	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
-	"schmiede": [25.0, 274.2, 0.0],
-	"muehle": [4.6, 296.4, 180.0],
 	"garage": [20.9, 303.8, 0.0],
-	"Gaertnerei": [-37.5, 265.7, 180.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
 	"schreinerei": [52.4, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
@@ -174,7 +204,7 @@ const SCHILDER := {
 	"Karawane": [-25.2, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
-	"Waschbach": [-54.0, 296.4, 180.0],
+	"Waschbach": [-52.4, 296.4, 180.0],
 	"Kleiderschrank": [-47.3, 265.7, 180.0],
 	"Tierhaus": [-43.6, 265.7, 180.0],
 	"GeschenkeBaum": [-3.9, 250.3, -90.0],
@@ -209,6 +239,22 @@ static func ort(name: String) -> Vector3:
 	return Vector3(PLAN[name][0], 0, PLAN[name][1])
 
 
+## "Viertel HANDWERK, in der Halle WERKSTATT." Für das Tipps-Buch: kein Ort mehr von Hand getippt, der nach einem Umbau nicht stimmt
+static func wo(name: String) -> String:
+	var e: Array = PLAN[name]
+	if e[6] == "mitte":
+		return TranslationServer.translate("Auf dem Platz am Lagerfeuer.")
+	var viertel: String = TranslationServer.translate(VIERTEL[e[6]][0])
+	for h in HALLEN:
+		if _drin(HALLEN[h], ort(name), 0.0):
+			return TranslationServer.translate("Viertel %s, in der Halle %s.") % [viertel, TranslationServer.translate(HALLEN[h][5])]
+	var nah := ""
+	for n in PLAN:  # der nächste große Nachbar im selben Viertel
+		if n != name and PLAN[n][6] == e[6] and PLAN[n][3] * PLAN[n][4] >= FREI_AB and (nah == "" or ort(n).distance_to(ort(name)) < ort(nah).distance_to(ort(name))):
+			nah = n
+	return TranslationServer.translate("Viertel %s, gleich neben: %s.") % [viertel, TranslationServer.translate(PLAN[nah][5])]
+
+
 static func dreh(name: String) -> float:
 	return deg_to_rad(float(PLAN[name][2]))
 
@@ -240,6 +286,8 @@ func hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
 		if ANHANG.has(nm) and not am_platz(ANHANG[nm]):
 			return false
 		e = PLAN[nm]
+	elif BAU.has(nm):
+		e = BAU[nm]
 	elif neu_ok:
 		var i := _bauplatz(nm, platz)
 		if i >= 0:
@@ -299,6 +347,9 @@ func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
 		for k in HALLEN:
 			if _drin(HALLEN[k], p, rand):
 				return k
+	for k in BAU:
+		if k != ausser and _drin(BAU[k], p, rand):
+			return k
 	return ""
 
 
@@ -343,8 +394,7 @@ static func kreis_nah(p: Vector3, r: float) -> bool:
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
 static func davor(p: Vector3) -> bool:
-	for k in PLAN:
-		var e: Array = PLAN[k]
+	for e in PLAN.values() + BAU.values():
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
@@ -476,7 +526,7 @@ static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
 	for k in plan:
 		var e: Array = plan[k]
-		if e[6] == "mitte" or k in ohne:
+		if e[6] == "mitte" or k in ohne or k == "GastHuette":  # steht auf der Wiese, ohne festgetretene Erde
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
@@ -583,12 +633,7 @@ func umbau(data: Dictionary) -> bool:
 	data.erase("stations")
 	for k in ["fk_platz", "bf_platz", "h2_platz", "ritz"]:  # ritz: Baum-Nummern, der Wald ist neu gewachsen
 		p.erase(k)
-	var tr = p.get("trampel")  # ausgetretene Felder, die jetzt im Camp liegen
-	if typeof(tr) == TYPE_DICTIONARY:
-		for k in tr.keys():
-			var xz: PackedStringArray = str(k).split(",")
-			if xz.size() == 2 and Vector2(float(xz[0]) * 5.0 - MITTE.x, float(xz[1]) * 5.0 - MITTE.z).length() < TOR_R + 4.0:
-				tr.erase(k)
+	p.erase("trampel")  # die braunen Flecken sind weg (Update 179)
 	return true
 
 
@@ -644,8 +689,8 @@ func selbsttest() -> Array:
 	for e in FREI:
 		if flaeche(Vector3(e[0], 0, e[1])) != "" or auf_strasse(Vector3(e[0], 0, e[1])):
 			f.append("bauplatz belegt %s" % str(e))
-	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}, "trampel": {"0,54": 3, "100,100": 2}}}
-	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz") or alt.prog.trampel.size() != 1:
+	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}}}
+	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz"):
 		f.append("umbau %s" % str(alt))
 	if umbau({"stations": {}, "prog": {"lager_v": float(VERSION)}}) or umbau({}):
 		f.append("umbau neu")

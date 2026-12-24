@@ -1,5 +1,5 @@
 extends Node
-## Handy-Messung (--mobile --host --shot --lowq --handymess): Zeichen-Aufrufe, Knoten, Skript-Zeit und Speicher an festen Orten,
+## Messung (--host --shot --lowq --handymess, am Handy mit --mobile, am PC ohne): Zeichen-Aufrufe, Knoten, Skript-Zeit und Speicher an festen Orten,
 ## damit man zwei Versionen vergleichen kann. "MESS" = Zahlen, "MESSBILD" = wer im Bild am meisten zeichnet, "MESSSKRIPT" = wer am meisten rechnet.
 
 const TAKTE := 12
@@ -22,6 +22,12 @@ func messen() -> void:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
+	var dr = main.get("draussen")
+	if dr and dr.get("insel"):
+		main.prog["inseln"] = true
+		dr.insel.daten().teil = 5
+		var m: Vector3 = preload("res://insel_ort.gd").M
+		await _ort("winterinsel", m + Vector3(5, 0.3, 30), m + Vector3(-2, 0, -20))
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
 
 
@@ -35,14 +41,17 @@ func _warte(s: float) -> void:
 
 
 func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
+	for a in OS.get_cmdline_user_args():  # --messort=camp_mitte,zone25: nur diese Orte
+		if a.begins_with("--messort=") and not wo in a.substr(10).split(","):
+			return
 	main.day_time = 0.45
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
 	main.zonen.sofort(p)
-	for q in [1, 0]:
+	for q in ([1, 0] if main.mobile else [2]):
 		main.cfg.quality = q
 		main._apply_settings()
-		await _warte(20.0 if q == 1 else 2.0)
+		await _warte(20.0 if q > 0 else 2.0)
 		main._pose(p, hin, 0.0)
 		var ms := 0.0
 		var zeichnen := 0
@@ -84,7 +93,54 @@ func _wer_zeichnet(wo: String) -> void:
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
+	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
+
+
+## Was zeichnet einzeln, und warum steckt es in keinem Netz?
+func _warum(wo: String, cam: Camera3D) -> void:
+	var name_zu := {}
+	for d in main._glb_cache:
+		for k in main._glb_cache[d]:
+			if main._glb_cache[d][k] is Mesh:
+				name_zu[main._glb_cache[d][k]] = "%s:%s" % [str(d).get_file().get_basename(), k]
+	var je := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree() or not cam.is_position_in_frustum(g.global_transform * g.get_aabb().get_center()):
+			continue
+		var weit := cam.global_position.distance_to(g.global_position)
+		if g.visibility_range_end > 0.0 and weit > g.visibility_range_end:
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if (t and not t.lose) or int(main.netze.flach_von.get(g.get_instance_id(), 0)) < 0:
+			continue
+		var n := 1
+		var k := ""
+		if g is Label3D:
+			if g.text == "":
+				continue
+			k = "%s \"%s\" %.0fm von %.0f hoch=%.2f" % ["Schild" if g.billboard == 0 else "Name", g.text.left(14).replace("\n", "/"), weit, g.visibility_range_end, g.font_size * g.pixel_size * g.global_basis.get_scale().y]
+			n = 2 if g.outline_size > 0 else 1
+		elif g is MeshInstance3D and g.mesh:
+			n = g.mesh.get_surface_count()
+			var grund := "lose" if t else ("neu" if not g.has_meta("perf") else "")
+			if grund == "" and not main.netze._fest(g):
+				grund = "nicht fest"
+				for s in n:
+					var m: Material = g.get_active_material(s)
+					if main.netze.art(m) == "":
+						grund = "Stoff %s %s" % [m.get_class().left(8) if m else "-", "durchsichtig" if m is StandardMaterial3D and m.transparency else (m.resource_name if m else "")]
+			k = "%s [%s] %.0fm" % [name_zu.get(g.mesh, "%s/%s" % [str(main.get_path_to(g)).get_slice("/", 0), g.mesh.get_class()]), grund if grund != "" else "allein", weit]
+		elif g is MultiMeshInstance3D and g.multimesh and g.multimesh.mesh:
+			n = 1 if main.netze.vielfach_zu.has(g.get_instance_id()) else g.multimesh.mesh.get_surface_count()
+			k = "Viele %s" % name_zu.get(g.multimesh.mesh, str(main.get_path_to(g)).left(40))
+		else:
+			k = g.get_class() + " " + str(main.get_path_to(g)).left(40)
+		je[k] = int(je.get(k, 0)) + n
+	var ks := je.keys()
+	ks.sort_custom(func(a, b): return je[a] > je[b])
+	for k in ks:
+		print("MESSWARUM ", wo, " ", je[k], " ", k)
 
 
 func _wer_rechnet(wo: String) -> void:
@@ -97,10 +153,26 @@ func _wer_rechnet(wo: String) -> void:
 			n._process(0.016)
 		var k: String = (n.get_script() as Script).resource_path.get_file()
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 10
+	for n: Node in [main] + main.find_children("*", "", true, false):  # was 60-mal (Handy) oder 120-mal (PC) je Sekunde läuft
+		if n.get_script() == null or not n.is_physics_processing() or not n.has_method("_physics_process") or n == main.local_player:
+			continue
+		var t := Time.get_ticks_usec()
+		for i in 10:
+			n._physics_process(0.008)
+		var k: String = "P:" + (n.get_script() as Script).resource_path.get_file()
+		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 10
+	var teile := {}
+	for fn in ["_blick_namen", "_geld_tick", "_code_zeile", "_ziel_tick", "_ruhig_tick", "_erklaeren", "_ring_tick", "_pill_tick", "_logs_draw", "_buffs_draw", "_uhr_draw", "_leiste_draw", "_ring_draw"]:
+		if main.hud2.has_method(fn) and not fn.ends_with("_draw"):
+			var t := Time.get_ticks_usec()
+			for i in 20:
+				main.hud2.callv(fn, [0.016] if fn in ["_blick_namen", "_ruhig_tick"] else [])
+			teile[fn] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 20))
 	var summe := 0
 	for k in je:
 		summe += je[k]
-	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 14))
+	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 30))
 
 
 func _oben(je: Dictionary, n: int) -> String:

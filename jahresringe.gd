@@ -1,8 +1,9 @@
 extends "res://waldding.gd"
-## Update 168 "Jahresringe lesen": auf jedem dritten größeren Stumpf sieht man in den Ringen, was der Baum erlebt hat (shaders/rinde.gdshader).
+## Update 168 "Jahresringe lesen": auf etwa jedem zwanzigsten größeren Stumpf (Adrian 23.12.: "zu viele") sieht man in den Ringen, was der Baum erlebt hat (shaders/rinde.gdshader).
 ## [E] zeigt die Scheibe groß, mit einem Satz je Zeichen. Was ein Baum erlebt hat, hängt nur von seiner Nummer ab: alle sehen dasselbe.
 ## Stand: prog.wn.ringe {"k": {Zeichen: 1}}. Jede neue Geschichte bringt einmal eine kleine Belohnung.
 
+const SELTEN := 20           # nur jeder so vielte Stumpf hat eine Geschichte
 const LOHN := 3.0
 const LOHN_ALLE := 25.0
 ## Zeichen: [Name, Satz, wie weit außen (0 bis 1)]. Nummer = Zeichen im Shader
@@ -25,10 +26,10 @@ var war := false
 ## [erstes Zeichen, zweites Zeichen] oder []
 static func geschichte(i: int, groesse: int) -> Array:
 	var h := absi((i * 2654435 + 97) % 1000003)
-	if groesse < 1 or h % 3 != 0:
+	if groesse < 1 or h % SELTEN != 0:
 		return []
-	var a := 1 + (h / 3) % 9
-	var b := 1 + (h / 27) % 9
+	var a := 1 + (h / SELTEN) % 9
+	var b := 1 + (h / (SELTEN * 9)) % 9
 	return [a, b if b != a else (a % 9) + 1]
 
 
@@ -208,7 +209,7 @@ func selbsttest() -> Array:
 			f.append("ringe doppelt %d" % i)
 		if i0 < 0 and not zeichen(i).is_empty():
 			i0 = i
-	if arten.size() != KUNDE.size() - 1 or lesbar < 700 or lesbar > 1300 or i0 < 0:
+	if arten.size() != KUNDE.size() - 1 or lesbar < 90 or lesbar > 230 or i0 < 0:
 		f.append("ringe verteilt %d %d" % [arten.size(), lesbar])
 		return f
 	var st: int = main.t_state[i0]

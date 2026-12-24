@@ -14,7 +14,6 @@ const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
 const WOHER := {"banane": "von Bananenstauden im Wald", "melone": "aus dem Wald", "harz": "tropft beim Hacken aus Bäumen", "fisch": "aus dem Teich im Camp", "kohle": "aus der Köhlerei", "pilz": "wachsen im Wald", "kristall": "aus der Mine"}
-const HIMMEL := ["östlich", "südöstlich", "südlich", "südwestlich", "westlich", "nordwestlich", "nördlich", "nordöstlich"]
 
 var node: Node3D = null      # kein Ort im Camp
 var _orte := {}              # Zone -> {p, ry, d: [Dinge], z: Fahne}
@@ -64,24 +63,39 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
+## Steht hier ein Baum, auch wenn er gerade gefällt ist? Er wächst nach, und bei allen muss derselbe Ort herauskommen
+func _stamm(p: Vector3, r: float) -> bool:
+	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in main.chunk_trees.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main.tree_r(i):
+					return true
+	return false
+
+
 func ort(z: int) -> Dictionary:
 	if _orte.has(z):
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32]:
-		for dk in main.TRAILS:
-			var k: int = (z * 3 + dk) % main.TRAILS
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, q)
-			a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
-			var pt: Vector3 = main._at_q(a, q)
-			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [5.0, -5.0, 6.5, -6.5]:
-				if not da and _frei(pt + quer * ab, 1.3, z):
-					da = true
-					o.p = pt + quer * ab
-					o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
+	for sicht in [1.1, 0.5, 0.15, 0.0] if z > 2 else [1.1, 0.75, 0.5, 0.3, 0.15, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
+		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32] + ([0.55, 0.65, 0.45, 0.35, 0.74, 0.28, 0.82, 0.24, 0.86, 0.2] if sicht > 0.0 else []):
+			for dk in main.TRAILS:
+				if da:
+					break
+				var k: int = (z * 3 + dk) % main.TRAILS
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var a: float = main.trail_angle(k, q)
+				a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
+				var pt: Vector3 = main._at_q(a, q)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for ab in [5.0, -5.0, 6.5, -6.5] + ([4.2, -4.2, 3.5, -3.5] if sicht > 0.0 else []):
+					var p: Vector3 = pt + quer * ab
+					if not da and (sicht == 0.0 or not ([0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28]).any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 0.9 if sicht < 1.0 and z <= 2 else 1.3, z):
+						da = true
+						o.p = p
+						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
 	var rng := RandomNumberGenerator.new()
 	rng.seed = z * 77 + 5
 	for v in 400:
@@ -109,13 +123,8 @@ func frei_halten(p: Vector3) -> bool:
 	return z < LEUTE.size() and main._flat(p).distance_to(ort(z).p) < 1.6
 
 
-func _weg_text(ziel: Vector3) -> String:
-	var v: Vector3 = main._flat(ziel - main.local_player.global_position)
-	return "%d m %s" % [int(v.length()), HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)]]
-
-
-## Wo geht es weiter? (Text für Fenster und Meldung)
-func _naechstes(z: int) -> String:
+## Wo geht es weiter? Der Vogel fliegt voraus
+func _zeig_naechstes(z: int) -> void:
 	var o := ort(z)
 	var best := Vector3.INF
 	if _art(z) == "orte":
@@ -124,7 +133,8 @@ func _naechstes(z: int) -> String:
 				best = o.d[i]
 	elif _art(z) == "rennen":
 		best = o.z
-	return "" if best == Vector3.INF else _weg_text(best)
+	if best != Vector3.INF:
+		fk.wegvogel.zeig(best)
 
 
 # ---------------------------------------------------------------- Host
@@ -223,13 +233,14 @@ func req_ding(z: int, i: int) -> void:
 func ding_fx(p: Vector3) -> void:
 	if not headless:
 		main.chips(p + Vector3(0, 0.6, 0), Color(1, 0.9, 0.5), 12)
-		main.play_sfx("pop", p, -2.0, 1.2)
+		main.play_sfx("stoff", p, 2.0, 1.2)
 
 
 @rpc("authority", "reliable")
 func lauf_los(z: int, sek: float) -> void:
 	lauf_ende = Time.get_ticks_msec() + int(sek * 1000.0)
-	main.notify_local("Los! Zur roten Fahne: %s. Du hast %d Sekunden." % [_weg_text(ort(z).z), int(sek)])
+	fk.wegvogel.zeig(ort(z).z)
+	main.notify_local("Los, zur roten Fahne! Folge dem bunten Vogel. Du hast %d Sekunden." % int(sek))
 
 
 ## Host: Baum gefällt (dicker Baum für jemanden?)
@@ -315,7 +326,8 @@ func _nahe_zonen() -> void:
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[hier] = true
-			main.notify_local("%s wartet hier am Trampelpfad auf dich: %s." % [LEUTE[hier].n, _weg_text(ort(hier).p)])
+			fk.wegvogel.zeig(ort(hier).p)
+			main.notify_local("%s wartet hier auf dich. Folge dem bunten Vogel!" % LEUTE[hier].n)
 
 
 func _figur(z: int) -> void:
@@ -490,9 +502,10 @@ func _tun(c: Control, z: int) -> void:
 			var ok := zeit_ok(w)
 			main._btn(c, "Da bin ich!" if ok else ("Es ist noch hell" if w.wann == "nacht" else "Erst bei Sonnenaufgang"), ok, func(): req_reden.rpc_id(1, z, -1))
 		"orte":
-			hin.call("Erledigt: %d von %d.  Das nächste liegt %s." % [int(daten(z)[1]), int(w.n), _naechstes(z)])
+			_zeig_naechstes(z)
+			hin.call("Erledigt: %d von %d.  Draußen zeigt dir ein bunter Vogel das nächste." % [int(daten(z)[1]), int(w.n)])
 		"rennen":
-			hin.call("Die rote Fahne steht %s." % _naechstes(z))
+			hin.call("Ein bunter Vogel fliegt voraus bis zur roten Fahne.")
 			main._btn(c, "Auf die Plätze, los!", true, func():
 				req_reden.rpc_id(1, z, -1)
 				main.open_overlay(""))
@@ -617,8 +630,9 @@ func innen_check() -> Array:
 
 func posen() -> void:
 	var ma = main
-	for z in [1, 5, 9, 12, 19, 22]:
+	for z in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 19, 22]:
 		ma.shot_posen.append(["leute%d" % z, func():
+			ma.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 			ma.open_overlay("")
 			ma.unlocked_zone = 25
 			ma.day_time = 0.45

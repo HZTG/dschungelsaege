@@ -576,7 +576,7 @@ func _bretter(lg: MeshInstance3D) -> void:
 		stapel_t = 0.0
 		_stapel_zeigen()
 		if not headless:
-			main.play_sfx("klack", paket.global_position, -6.0, 0.8)
+			main.play_sfx("kiste", paket.global_position, -10.0, 0.8)
 		paket.queue_free())
 
 

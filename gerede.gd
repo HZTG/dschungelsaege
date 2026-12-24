@@ -4,7 +4,7 @@ extends "res://zielmodul.gd"
 ## Es gibt nur eine Sprechblase und eine Stimme für alle. Jeder Rechner macht das für sich, nichts geht übers Netz.
 
 const REICH := 8.5
-const NAH := 3.6
+
 const PAUSE := Vector2(24.0, 42.0)
 const MURMELN := ["Hmm hmm hmmm ...", "Grmbl. Wo ist denn mein Hammer?", "Links, rechts, links ... oder war es andersrum?", "Heute riecht es nach Harz.", "Pfff. Montag.", "La la laaa ...", "Eins, zwei, viele.", "Ich brauche eine Pause von der Pause."]
 
@@ -23,7 +23,6 @@ func bauen() -> void:
 	add_child(halter)
 	blase = fk.blase(halter, 0.0)
 	blase.font_size = 30
-	blase.no_depth_test = false
 	stimme = AudioStreamPlayer3D.new()
 	stimme.unit_size = 5.0
 	stimme.max_distance = 24.0
@@ -70,10 +69,7 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	rest = sek
 	sprecher = wer
 	blase.text = text
-	var nah: bool = main.local_player != null and main.local_player.global_position.distance_to(wer.global_position) < NAH
-	blase.no_depth_test = nah  # ganz dicht davor läge der Satz sonst oben hinter Kompass und Meldungen: kleiner und vor den Hut
-	blase.scale = Vector3.ONE * (0.6 if nah else 1.0)
-	blase.global_position = wer.global_position + Vector3(0, hoch - (0.6 if nah else 0.0), 0)
+	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
 	blase.visible = true
 	stimme.global_position = blase.global_position
 	stimme.pitch_scale = [0.75, 0.9, 1.1, 1.35, 1.6][absi(hash(str(wer.name))) % 5] * randf_range(0.95, 1.05)
@@ -89,7 +85,6 @@ func _process(delta: float) -> void:
 			rest = 0.0
 		rest -= delta
 		blase.modulate.a = clampf(rest * 2.0, 0.0, 1.0)
-		blase.outline_modulate.a = blase.modulate.a
 		if rest <= 0.0:
 			blase.visible = false
 			stimme.stop()
@@ -99,7 +94,7 @@ func _process(delta: float) -> void:
 		return
 	warte = 3.0
 	var lp = main.local_player
-	if lp == null or main.overlay_kind != "" or main.film.an or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
+	if lp == null or main.overlay_kind != "" or main.film.an or fk.bandheld.spiele or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
 		return
 	var wer := naechster(lp.global_position)
 	if wer == null:
@@ -194,6 +189,8 @@ func saetze() -> Array:
 				out.append(tr("Hast du das gehört? \"%s\"! Ich lach mich schief.") % tr(e[1]))
 	if main.unlocked_zone >= 3:
 		out.append(tr("Die waren schon in Zone %d. Ich traue mich nicht mal bis zur Hecke." % main.unlocked_zone))
+	out.append_array(main.draussen.megawelt.saetze())
+	out.append_array(preload("res://runde_gedaechtnis.gd").saetze(main).map(func(t): return tr(t)))
 	if main.is_night():
 		out.append(tr("So spät noch wach? Hut ab."))
 	return out

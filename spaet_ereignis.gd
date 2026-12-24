@@ -46,6 +46,42 @@ func kapitel_fx(_k: int) -> void:
 	pass
 
 
+# ---------------------------------------------------------------- Update 180: wiederkommen. Ist alles geschafft, kann man hier weiter etwas tun
+
+## wie target(): [] oder ["w_...", Zahl]
+func wieder() -> Array:
+	return []
+
+
+func wieder_satz(_t: Array) -> String:
+	return ""
+
+
+func wieder_tun(t: Array) -> void:
+	sp.req.rpc_id(1, z, t[0], int(t[1]) if t.size() > 1 else 0)
+
+
+## Host
+func wieder_bitte(_p: int, _was: String, _i: int) -> void:
+	pass
+
+
+func wieder_fx(_was: String, _d: Array) -> void:
+	pass
+
+
+## Inhalt vom Holzfenster (spaet_fenster.gd)
+func fenster(_body: Node) -> void:
+	pass
+
+
+## Host: alle, die nah genug dabei sind, bekommen einmal am Camp-Tag eine Kleinigkeit
+func gabe(r: float, item: String, satz: String) -> void:
+	for p in main.players_node.get_children():
+		if main._flat(p.global_position).distance_to(mitte()) < r:
+			sp.lohn(p.peer_id, z, 5.0, item, 1, 1, satz)
+
+
 # ---------------------------------------------------------------- Stand
 
 func zn() -> int:
@@ -105,7 +141,10 @@ func baum() -> void:
 		main.sync_prog.rpc(main.prog)
 
 
-func bitte(p: int, was: String, _i: int) -> void:
+func bitte(p: int, was: String, i: int) -> void:
+	if fertig() and was.begins_with("w_"):
+		wieder_bitte(p, was, i)
+		return
 	if was != "tun" or not bereit() or not bei(p, welt(punkt()), REICH + 3.0):
 		return
 	var jetzt := Time.get_ticks_msec()
@@ -153,9 +192,9 @@ func bot() -> float:
 func fx(was: String, d: Array) -> void:
 	match was:
 		"bereit":
-			if not headless and main.local_player:
-				var v: Vector3 = main._flat(mitte() - main.local_player.global_position)
-				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), "%s  (%d m %s)" % [tr(kapitel()[int(d[0])][2]), int(v.length()), sp.himmel(v)])
+			if main.local_player:  # auch ohne Bild, damit der Selbsttest hier durchkommt
+				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), tr(kapitel()[int(d[0])][2]))
+				main.funktionen.wegvogel.zeig(mitte())
 				main.play_sfx("klingel", null, 0.0, 0.8)
 		"griff":
 			n_tun = int(d[0])
@@ -172,17 +211,21 @@ func fx(was: String, d: Array) -> void:
 			if node:
 				kapitel_fx(int(d[0]))
 				zeigen()
+		_:
+			wieder_fx(was, d)
 
 
 func target() -> Array:
 	if fertig():
-		return []
+		return wieder()
 	if bereit():
 		return ["tun"] if schaut(welt(punkt()), REICH, 0.6) else []
 	return ["warten"] if main._flat(main.local_player.global_position).distance_to(mitte()) < float(sp.DINGE[z][2]) and schaut(welt(punkt()), REICH + 1.5, 0.75) else []
 
 
 func prompt(t: Array) -> String:
+	if str(t[0]).begins_with("w_"):
+		return wieder_satz(t)
 	if t[0] == "warten":
 		return tr(warten()) % fehlt()
 	var k: Array = kapitel()[kap()]
@@ -192,6 +235,8 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	if t[0] == "tun":
 		sp.req.rpc_id(1, z, "tun", 0)
+	elif str(t[0]).begins_with("w_"):
+		wieder_tun(t)
 
 
 ## Ziel-Karte (zielkarte.gd): {} oder was hier gerade zu tun ist
@@ -244,6 +289,9 @@ func selbsttest() -> Array:
 		baum()
 		if not bereit() or fehlt() != 0 or ziel().is_empty():
 			f.append("ereignis %d bereit %d" % [z, k])
+		if main.funktionen.wegvogel.ziel != mitte():
+			f.append("ereignis %d: niemand zeigt den Weg" % z)
+		main.funktionen.wegvogel.aus()
 		var alt: Vector3 = main.local_player.global_position
 		main.local_player.global_position = welt(punkt())
 		for i in int(kapitel()[k][0]):

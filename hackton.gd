@@ -12,7 +12,6 @@ var main: Node
 func _ready() -> void:
 	_bus()
 	aufgabe = WorkerThreadPool.add_task(_klaenge_rechnen)
-	main.sfx["kasse"] = main._wav(preload("res://klang.gd").chime(22050, [392.0, 523.3, 659.3, 784.0, 1046.5], 0.055, 0.7, 0.42), 22050)
 	for i in 2:
 		bett_pl.append(_leise())
 		pad_pl.append(_leise())
@@ -138,13 +137,13 @@ func _saegen(delta: float) -> void:
 			pl.position.y = 1.1
 			p.add_child(pl)
 			saege_pl[id] = pl
-		var laeuft: bool = an and p.chopping and float(main.cfg.sfx) > 0.0
+		var laeuft: bool = an and p.chopping and float(main.cfg.sfx) > 0.0 and main.KLANGLISTE.db(main, "hk_saege") > main.KLANGLISTE.STUMM
 		if laeuft and not pl.playing:
 			pl.play(randf())
 		if not pl.playing:
 			continue
 		var last: bool = p.im_holz()
-		var laut := (-11.0 if last else -15.0) + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0))
+		var laut: float = (-11.0 if last else -15.0) + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + main.KLANGLISTE.db(main, "hk_saege")
 		pl.volume_db = move_toward(pl.volume_db, laut if laeuft else -50.0, delta * (260.0 if laeuft else 130.0))
 		var dreh: float = (0.9 if last else 1.2) + 0.05 * (main.tool_tier() - 7) + sin(Time.get_ticks_msec() * 0.011 + id % 7) * 0.02
 		pl.pitch_scale = lerpf(pl.pitch_scale, dreh if laeuft else 0.6, minf(1.0, delta * 7.0))
@@ -180,7 +179,7 @@ func _leise() -> AudioStreamPlayer:
 func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol: float) -> void:
 	if bett_pl.is_empty():
 		return
-	var laut := float(main.cfg.sfx) / 100.0
+	var laut: float = main.klang_regler("bett_")
 	var art: String = "wind" if in_hoehle else ("nacht" if main.is_night() and z != 16 else ("blaetter" if z == 0 else BETT[clampi(z, 0, BETT.size() - 1)]))
 	if art != bett_art and betten.has(art):
 		bett_art = art
@@ -210,7 +209,7 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		for pl in bett_pl + pad_pl:
 			pl.volume_db = minf(pl.volume_db, -46.0)
 		return
-	_blende(bett_pl, bett_an, 0.075 * laut * (0.6 if leiser < 1.0 else 1.0), delta)
+	_blende(bett_pl, bett_an, 0.075 * laut * (0.6 if leiser < 1.0 else 1.0) * db_to_linear(main.KLANGLISTE.db(main, "bett_" + bett_art)), delta)
 	_blende(pad_pl, pad_an, teppich_vol * leiser, delta)
 
 

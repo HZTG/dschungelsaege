@@ -5,6 +5,8 @@ extends Node
 ## Jede Fläche eines Teils hat eine Zeile in einer kleinen Daten-Textur: Lage, Farbe, Kachel, Leuchten, an/aus. Verstecken
 ## (Baustelle, Film, Ausbau), Umfärben und Loslassen ändert nur diese Zeile, das Netz selbst bleibt.
 ## Bewegt oder verändert sich ein Teil, zeichnet es wieder selbst, bis es zur Ruhe kommt.
+## Update 177: Was selbst zeichnet (Tiere, Leute, Rotoren, Häuser mit Wasser), bekommt sein Modell mit möglichst einer Fläche statt
+## einer je Farbe (Flach). Auch das nur im RenderingServer, mi.mesh bleibt.
 
 const FELD := 24.0
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
@@ -16,6 +18,9 @@ const PRO_BILD_NAH := 12
 const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
+const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
+const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
+const PRO_BILD_FLACH := 10
 const SPALTEN := 7         # Bildpunkte je Zeile der Daten-Textur
 const KACHELN := ["grund", "haut", "haar", "holz_glatt", "rinde", "dach", "stroh", "planken", "stein", "blatt", "fell", "leder", "metall", "stoff", "erde", "papier"]
 
@@ -32,6 +37,12 @@ class Teil:
 	var nah := false
 	var ruhe := 0.0
 	var gezappelt := 0
+
+## Ein Teil, das selbst zeichnet, aber mit dem zusammengefassten Modell
+class Flach:
+	var mi: MeshInstance3D
+	var mesh: Mesh
+	var stoffe: Array
 
 class Netz:
 	var inst: RID
@@ -54,7 +65,10 @@ var geaendert: Array[Teil] = []
 var neu := {}                # Netze, deren Daten-Textur aufzufrischen ist
 var schicht_zu := {}         # Kachel-Textur -> Ebene
 var kachel_tex: Texture2DArray
-var flach_zu := {}           # Modell -> Netz mit einer Fläche (MultiMesh)
+var flach_zu := {}           # [Modell, Materialien] -> Netz mit möglichst einer Fläche, null = lohnt nicht
+var flache: Array[Flach] = []
+var flach_von := {}          # Knoten-Nummer -> wie oft schon zurückgenommen, solange flach: -1
+var flach_nr := 0
 var vielfach_zu := {}        # MultiMeshInstance3D-Nummer -> Modell, das schon flach ist
 var shader_zu := {}          # Material-Art -> Shader
 var pruef_nr := 0
@@ -70,6 +84,12 @@ var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_nam
 func _process(delta: float) -> void:
 	if not teile.is_empty():
 		_pruefen()
+	for i in mini(PRO_BILD_FLACH, flache.size()):
+		flach_nr = (flach_nr + 1) % flache.size()
+		if not _flach_stimmt(flache[flach_nr]):
+			_flach_weg(flach_nr)
+			if flache.is_empty():
+				break
 	if aus or baut or main == null or not main.in_game or main.perf_laeuft:
 		return
 	pause -= delta
@@ -110,19 +130,29 @@ func _runde() -> void:
 				c.set_meta("fest", true)
 		st.append_array(x.get_children())
 		var id: int = x.get_instance_id()
-		if not x is MeshInstance3D or not x.has_meta("perf") or teil_zu.has(id):
+		if not x is MeshInstance3D or not x.has_meta("perf"):
+			continue
+		if teil_zu.has(id):
+			if teil_zu[id].lose:
+				_flach_machen(x)
 			continue
 		if not _fest(x):
 			kandidaten.erase(id)
+			_flach_machen(x)
 			continue
 		var k = kandidaten.get(id)
 		if k == null or k[0] != x.global_transform or k[1] != x.mesh:
+			if k:  # bewegt sich
+				_flach_machen(x)
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
 		elif jetzt - k[2] >= RUHE:
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
 	for g in gruppen:
-		await verschmelzen(gruppen[g], true)
+		if await verschmelzen(gruppen[g], true) == null:
+			for x in gruppen[g]:  # steht allein
+				if is_instance_valid(x):
+					_flach_machen(x)
 	baut = false
 
 
@@ -358,28 +388,94 @@ func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
 ## Hecken und andere MultiMeshes aus vielen Materialien: dasselbe Modell mit einer Fläche (auch nur im RenderingServer)
 func _vielfach(mmi: MultiMeshInstance3D) -> void:
 	var mesh: Mesh = mmi.multimesh.mesh if mmi.multimesh else null
-	if mesh == null or mmi.material_override != null or mesh.get_surface_count() < 3 or vielfach_zu.get(mmi.get_instance_id()) == mesh:
+	if mesh == null or mmi.material_override != null or mesh.get_surface_count() < FLACH_AB or vielfach_zu.get(mmi.get_instance_id()) == mesh:
 		return
-	if not flach_zu.has(mesh):
-		flach_zu[mesh] = null
-		for s in mesh.get_surface_count():
-			if art(mesh.surface_get_material(s)) == "":
-				return
-		var netz := Netz.new()
-		netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
-		var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
-		t.netz = netz
-		var flaechen := {}
-		for s in mesh.get_surface_count():
-			_flaeche(netz, flaechen, mesh, s, art(mesh.surface_get_material(s)), Transform3D(), s)
-			_nutzen(t, [s, mesh.surface_get_material(s)])
-			_zeile(t, [s, mesh.surface_get_material(s)])
-		for a in flaechen:
-			_netz_flaeche(netz, a, flaechen[a])
-		flach_zu[mesh] = netz
-	if flach_zu[mesh]:
+	var netz := _flach(mesh, range(mesh.get_surface_count()).map(func(s): return mesh.surface_get_material(s)))
+	if netz:
 		vielfach_zu[mmi.get_instance_id()] = mesh
-		RenderingServer.multimesh_set_mesh(mmi.multimesh.get_rid(), flach_zu[mesh].mesh.get_rid())
+		RenderingServer.multimesh_set_mesh(mmi.multimesh.get_rid(), netz.mesh.get_rid())
+
+
+## Das Modell mit möglichst einer Fläche. Was nicht hineinpasst (Wasser, Glas), hängt mit seinem eigenen Material hinten dran.
+func _flach(mesh: Mesh, mats: Array) -> Netz:
+	var key := [mesh, mats]
+	if flach_zu.has(key) or flach_zu.size() >= FLACH_MAX:
+		return flach_zu.get(key)
+	flach_zu[key] = null
+	var netz := Netz.new()
+	netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
+	var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
+	t.netz = netz
+	var flaechen := {}
+	var extra := []
+	for s in mats.size():
+		if mesh is ArrayMesh and mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			return null
+		if art(mats[s]) == "":
+			extra.append(s)
+			continue
+		_flaeche(netz, flaechen, mesh, s, art(mats[s]), Transform3D(), s)
+		t.zeilen.append([s, mats[s]])
+	if flaechen.size() + extra.size() > mats.size() - 2:
+		return null
+	for z in t.zeilen:
+		_nutzen(t, z)
+		_zeile(t, z)
+	for a in flaechen:
+		_netz_flaeche(netz, a, flaechen[a])
+	for s in extra:
+		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(s))
+		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, mats[s])
+	flach_zu[key] = netz
+	return netz
+
+
+func _flach_machen(mi: MeshInstance3D) -> void:
+	var id := mi.get_instance_id()
+	var mesh := mi.mesh as ArrayMesh
+	if mesh == null or mesh.get_surface_count() < FLACH_AB or int(flach_von.get(id, 0)) < 0 or int(flach_von.get(id, 0)) > ZAPPEL or mi.has_meta("eigen"):
+		return
+	if mi.skin != null or mesh.get_blend_shape_count() > 0 or mi.material_override != null or not _unberuehrt(mi) or not mi.is_visible_in_tree() \
+			or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+		return
+	var f := Flach.new()
+	f.mi = mi
+	f.mesh = mesh
+	f.stoffe = range(mesh.get_surface_count()).map(func(s): return mi.get_active_material(s))
+	var netz := _flach(mesh, f.stoffe)
+	if netz == null:
+		flach_von[id] = ZAPPEL + 1
+		return
+	for s in mesh.get_surface_count():  # sonst färbt die Farbe von Fläche 0 das ganze Modell
+		if mi.get_surface_override_material(s):
+			RenderingServer.instance_set_surface_override_material(mi.get_instance(), s, RID())
+	RenderingServer.instance_set_base(mi.get_instance(), netz.mesh.get_rid())
+	flach_von[id] = -1 - int(flach_von.get(id, 0))
+	flache.append(f)
+
+
+func _flach_stimmt(f: Flach) -> bool:
+	if not is_instance_valid(f.mi) or f.mi.mesh != f.mesh or f.mi.material_override != null or not _unberuehrt(f.mi):
+		return false
+	for s in f.stoffe.size():
+		if f.mi.get_active_material(s) != f.stoffe[s]:
+			return false
+	return true
+
+
+## Zurück zum echten Modell, die nächste Runde fasst es mit den neuen Farben wieder zusammen
+func _flach_weg(nr: int) -> void:
+	var f := flache[nr]
+	flache[nr] = flache[-1]
+	flache.pop_back()
+	if not is_instance_valid(f.mi):
+		return
+	var id := f.mi.get_instance_id()
+	flach_von[id] = -int(flach_von[id])
+	RenderingServer.instance_set_base(f.mi.get_instance(), f.mi.mesh.get_rid() if f.mi.mesh else RID())
+	for s in f.mi.get_surface_override_material_count():
+		var m := f.mi.get_surface_override_material(s)
+		RenderingServer.instance_set_surface_override_material(f.mi.get_instance(), s, m.get_rid() if m else RID())
 
 
 func _nutzen(t: Teil, z: Array) -> void:
@@ -515,6 +611,12 @@ func _stoff_pruefen(m: StandardMaterial3D) -> void:
 	s.kraft = m.emission_energy_multiplier
 	s.folge += 1
 	var weg: bool = art(m) == "" or s.folge > 30  # flackert in jedem Bild: dann lieber selbst zeichnen
+	if weg:  # Modelle mit diesem Stoff zeichnen wieder in echt
+		for i in range(flache.size() - 1, -1, -1):
+			if m in flache[i].stoffe:
+				var id: int = flache[i].mi.get_instance_id() if is_instance_valid(flache[i].mi) else 0
+				_flach_weg(i)
+				flach_von[id] = ZAPPEL + 1
 	for u in s.nutzer:
 		if weg and is_instance_valid(u[0].mi) and not u[0].lose:
 			u[0].gezappelt = ZAPPEL
@@ -581,8 +683,40 @@ func selbsttest() -> Array:
 	if n in netze or teile.any(func(x): return x.netz == n):
 		f.append("abraeumen")
 	_pruefen(true)
+	f.append_array(_flach_test())
 	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
 	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":
 		f.append("art")
+	return f
+
+
+## Ein Modell aus 4 Farben und Glas: zeichnet mit 2 Flächen, der Knoten merkt nichts, anderer Stoff nimmt es zurück
+func _flach_test() -> Array:
+	var f := []
+	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5)).duplicate()
+	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var me := ArrayMesh.new()
+	for i in 5:
+		me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+		me.surface_set_material(i, glas if i == 4 else main._mat(Color(0.2 * i, 0.5, 0.1)))
+	var mi := MeshInstance3D.new()
+	mi.mesh = me
+	main.add_child(mi)
+	var vor := flache.size()
+	_flach_machen(mi)
+	_flach_machen(mi)
+	if flache.size() != vor + 1:
+		f.append("flach nicht zusammengefasst")
+	else:
+		var netz: Netz = flach_zu[[me, flache[-1].stoffe]]
+		if netz.mesh.get_surface_count() != 2 or netz.mesh.surface_get_material(1) != glas or mi.mesh != me or not _flach_stimmt(flache[-1]):
+			f.append("flach Flächen")
+		mi.set_surface_override_material(0, glas)
+		if _flach_stimmt(flache[-1]):
+			f.append("flach merkt anderen Stoff nicht")
+		_flach_weg(flache.size() - 1)
+		if flache.size() != vor or int(flach_von[mi.get_instance_id()]) != 1:
+			f.append("flach zurück")
+	mi.free()
 	return f

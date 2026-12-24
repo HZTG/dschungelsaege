@@ -1,0 +1,433 @@
+extends Node
+## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
+## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in drei bis fünf Teilen: Nach jedem Teil hämmern die
+## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Stand: prog.wubau {teil: {id: n}, t: Rest in s}
+## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
+## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
+
+const LP := preload("res://lagerplan.gd")
+const GLB := "res://models/schiffsding.glb"
+const NAH := 90.0
+const REICH := 6.5
+## id: [Name, ab Zone, Preis (Teil vom Zonen-Preis), wo, wozu, Bild]
+const LISTE := {
+	"ziel1": ["Blütenkissen", 7, 1.8, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
+	"ziel2": ["Planschfass", 8, 1.5, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"ziel3": ["Riesen-Trommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"tier_tukan": ["Holz-Tukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
+	"tier_krokodil": ["Holz-Krokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_affe": ["Holz-Affe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"regenbogen": ["Regenbogen", 12, 0.65, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
+	"klopsine": ["Klopsine", 12, 0.65, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"krabbe": ["Krabbe Berta", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Bertas Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"blechdrache": ["Blechdrache Funki", 16, 0.14, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
+	"drachen_baby": ["Drachen-Kind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.12, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesen-Katze", 18, 0.1, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.1, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.1, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.09, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.075, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapi-Sumo", 21, 0.07, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.06, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blüten-Kanonen", 22, 0.05, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"riesenrad": ["Goldenes Riesenrad", 22, 0.07, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
+	"rad_lichter": ["Bunte Lampen", 22, 0.05, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
+	"rad_musik": ["Leierkasten mit Affe", 23, 0.045, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
+	"sternrakete": ["Rakete Sternschnuppe", 23, 0.065, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 24, 0.05, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.05, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"holzriese": ["Holzriese Hugo", 25, 0.065, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
+	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
+	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
+}
+const BAUZEIT := 720.0
+const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
+const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
+
+## Wo das Brett im Camp steht: [Platz neben dem Ding (lokal), Drehung]
+const CAMP := {"karussell": [Vector3(5.0, 0, -5.4), 0.0], "elefant": [Vector3(2.9, 0, -3.6), 0.0], "wippe": [Vector3(-5.2, 0, -4.4), 0.0]}
+
+var main: Node
+var fk: Node
+var headless := DisplayServer.get_name() == "headless"
+var bretter := {}            # wo -> {n, id, name, wozu, preis}
+var takt := 0.0
+var hieb := 0.0
+
+
+func bauen() -> void:
+	pass
+
+
+func hat(id: String) -> bool:
+	return main.prog.get("wuensche", {}).has(id)
+
+
+## Was man jetzt bezahlt: ein Teil vom ganzen Ding
+func preis(id: String) -> float:
+	return maxf(100.0, snappedf(main.zone_preis_fest(LISTE[id][1]) * float(LISTE[id][2]) / alle_teile(id), 100.0))
+
+
+## Steht das große Stück schon, zu dem die Wünsche gehören?
+func steht(wo: String) -> bool:
+	if WALD.has(wo):
+		return main.draussen.spaet.wald_orte().has(wo)
+	return main.draussen.spaet.entdeckt(6) if wo == "schiff" else main.baustellen.steht(wo) and fk.get(wo).node != null
+
+
+## der nächste Wunsch an diesem Ort, "" = gerade keiner
+func naechster(wo: String) -> String:
+	if not steht(wo):
+		return ""
+	for id in LISTE:
+		if LISTE[id][3] == wo and not hat(id):
+			return id if _dran(id) else ""
+	return ""
+
+
+func _dran(id: String) -> bool:
+	return main.unlocked_zone >= int(LISTE[id][1])
+
+
+## In so viele Teile ist das Ding geteilt: Je länger man in der Zone bleibt, desto mehr. So reichen die Wünsche bis zur nächsten Zone.
+func alle_teile(id: String) -> int:
+	var z := int(LISTE[id][1])
+	return 3 if z < 15 or z > 21 else 4 if z < 20 else 5
+
+
+## So viele Teile sind schon bezahlt
+func teile(id: String) -> int:
+	return int(main.prog.get("wubau", {}).get("teil", {}).get(id, 0))
+
+
+## Minuten, bis die Bau-Kapis das nächste Teil annehmen, 0 = jetzt
+func bau_min() -> int:
+	return ceili(float(main.prog.get("wubau", {}).get("t", 0.0)) / 60.0)
+
+
+## Hier steht das Brett, vorne ist -Z
+func ort(wo: String) -> Transform3D:
+	if WALD.has(wo):
+		var r: float = WALD[wo][1]
+		return fk.get(wo).xf() * Transform3D(Basis(), Vector3(-r * 0.42, 0, 0.6 - r))
+	if CAMP.has(wo):
+		return fk.get(wo).node.global_transform * Transform3D(Basis(Vector3.UP, CAMP[wo][1]), CAMP[wo][0])
+	return main.draussen.spaet.dinge[6].xf() * Transform3D(Basis(), Vector3(-6.4, 0, -8.6))
+
+
+func orte() -> Array:
+	return ORT.keys() + WALD.keys()
+
+
+## So heißt der Ort auf Karte und Holztafel
+func ortsname(wo: String) -> String:
+	return "Zone %d, neben dem Waldweg" % WALD[wo][0] if WALD.has(wo) else ORT[wo]
+
+
+## Für die Weltkarte: [Ort, Name, Bild, gekauft]
+func karte() -> Array:
+	return WALD.keys().filter(func(wo): return int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo)).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
+
+
+## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)
+func offen() -> Array:
+	return [] if bau_min() > 0 else orte().map(naechster).filter(func(id): return id != "")
+
+
+func _process(delta: float) -> void:
+	takt -= delta
+	if main and main.in_game and bau_min() > 0:
+		_bauen(delta)
+	if takt > 0.0 or main == null or not main.in_game or main.local_player == null or main.draussen == null:
+		return
+	takt = 0.5
+	for wo in orte():
+		var id := naechster(wo)
+		var da: bool = id != "" and main._flat(main.local_player.global_position).distance_to(main._flat(ort(wo).origin)) < NAH
+		if bretter.has(wo) and (not da or bretter[wo].id != id or bretter[wo].teile != teile(id)):
+			bretter[wo].n.queue_free()
+			bretter.erase(wo)
+		if da and not bretter.has(wo):
+			_brett(wo, id)
+		if da and bretter[wo].has("preis"):
+			var warten := bau_min()
+			bretter[wo].preis.modulate = Color(1.0, 0.95, 0.8) if warten > 0 else Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
+			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.36)
+			if bretter[wo].has("kapi"):
+				bretter[wo].kapi.visible = warten > 0
+
+
+func _preis_text(id: String, warten: int) -> String:
+	if warten > 0:
+		return tr("Fertig in %d Min") % warten if teile(id) > 0 else tr("Weiter in %d Min") % warten
+	return tr("Teil %d von %d\n%s") % [teile(id) + 1, alle_teile(id), main.fmt(preis(id)) + " " + tr("Geld")]
+
+
+## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
+func _bauen(delta: float) -> void:
+	var w: Dictionary = main.prog.wubau
+	w["t"] = maxf(0.0, float(w.t) - delta)
+	if float(w.t) <= 0.0 and multiplayer.is_server():
+		main.sync_prog.rpc(main.prog)
+		for id in offen():
+			if teile(id) > 0:
+				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(LISTE[id][0]), teile(id) + 1, alle_teile(id)])
+	hieb += delta
+	for wo in bretter:
+		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
+			continue
+		var k: Node3D = bretter[wo].kapi
+		var x := fmod(hieb, 0.9) / 0.9
+		var hoch := sin(x * PI)
+		k.position.y = 0.1 * hoch
+		(k.get_node("Hammer") as Node3D).rotation.x = lerpf(-1.5, 0.5, hoch)
+		if x < delta / 0.9 and k.is_visible_in_tree():
+			main.play_sfx("hammer", k.global_position, -12.0, randf_range(0.85, 1.1))
+
+
+func _brett(wo: String, id: String) -> void:
+	var n := Node3D.new()
+	n.name = "Wunsch_" + wo
+	main.add_child(n)
+	n.global_transform = ort(wo)
+	bretter[wo] = {"n": n, "id": id, "teile": teile(id)}
+	var e: Array = LISTE[id]
+	main.baustellen._klotz(n, Vector3(1.9, 2.2, 0.35), Vector3(0, 1.1, 0))
+	if WALD.has(wo) and id == wo:
+		_plane(wo, n)
+	if headless:
+		return
+	if teile(id) > 0:
+		_baustelle(wo, n, id == wo)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(GLB, "Wunschbrett")
+	mi.material_override = main.zonen.blick_stoff
+	mi.visibility_range_end = 120.0
+	n.add_child(mi)
+	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
+	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
+	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min()), Vector3(0, 1.06, -0.115), 1.5, 0.36)
+
+
+## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
+static func _zwei_zeilen(t: String) -> String:
+	var mitte := t.find(" ", int(t.length() * 0.42))
+	return t if mitte < 0 else t.substr(0, mitte) + "\n" + t.substr(mitte + 1)
+
+
+## Noch nicht gekauft: eine blaue Plane liegt darüber, je größer das Ding, desto größer die Plane
+func _plane(wo: String, n: Node3D) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh("res://models/waldwunsch.glb", "Plane")
+	mi.material_override = main.zonen.blick_stoff
+	n.add_child(mi)
+	var gr: float = WALD[wo][1] / 5.6
+	mi.global_transform = fk.get(wo).xf().scaled_local(Vector3.ONE * gr)
+	var k := CylinderShape3D.new()
+	k.radius = 2.4 * gr
+	k.height = 2.6 * gr
+	var b: StaticBody3D = fk.kollision(n, [[Vector3.ONE, Vector3(0, 1.3 * gr, 0)]])
+	b.global_transform = fk.get(wo).xf()
+	(b.get_child(0) as CollisionShape3D).shape = k
+
+
+## Ein Teil ist bezahlt: Holz liegt bereit, ein Bau-Kapi mit Helm hämmert, und neben der Plane wächst ein Gerüst
+func _baustelle(wo: String, n: Node3D, gross: bool) -> void:
+	if WALD.has(wo):  # im Camp ist neben dem Brett kein Platz dafür
+		_stueck(n, "res://models/baustelle.glb", "Baumaterial").position = Vector3(3.4, -0.1, 0)
+	var k := Node3D.new()
+	k.position = Vector3(1.75, 0, 0)
+	k.scale = Vector3.ONE * 0.36
+	n.add_child(k)
+	_stueck(k, "res://models/waldwunsch.glb", "SumoKapi")
+	var helm := _stueck(k, "res://models/baustelle.glb", "Bauhelm")
+	helm.position = Vector3(0, 4.25, -0.45)
+	helm.scale = Vector3.ONE * 3.0
+	var h := _stueck(k, "res://models/baustelle.glb", "Hammer")
+	h.name = "Hammer"
+	h.position = Vector3(1.5, 2.1, -1.7)
+	h.scale = Vector3.ONE * 3.4
+	bretter[wo]["kapi"] = k
+	for i in mini(teile(wo), 3) if gross else 0:
+		var g := _stueck(n, "res://models/baustelle.glb", "Geruest")
+		var gr: float = WALD[wo][1] / 5.6
+		g.global_transform = fk.get(wo).xf() * Transform3D(Basis(Vector3.UP, [0.0, PI, -PI / 2][i])) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(3.1 * gr + 0.4, 0, 0))
+
+
+func _stueck(eltern: Node3D, glb: String, mesh: String) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(glb, mesh)
+	if "waldwunsch" in glb:
+		mi.material_override = main.zonen.blick_stoff
+	mi.visibility_range_end = 120.0
+	eltern.add_child(mi)
+	return mi
+
+
+# ---------------------------------------------------------------- Kaufen
+
+@rpc("any_peer", "call_local", "reliable")
+func req_kaufen(id: String) -> void:
+	if not multiplayer.is_server() or not LISTE.has(id) or naechster(LISTE[id][3]) != id:
+		return
+	var s: int = main._sender()
+	var p = main._player(s)
+	if p == null or main._flat(p.global_position).distance_to(main._flat(ort(LISTE[id][3]).origin)) > REICH:
+		return
+	if bau_min() > 0:
+		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
+		return
+	if main.money < preis(id):
+		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(preis(id)))
+		return
+	kaufen(id, main._pname(s))
+
+
+## Host: bezahlen und hinstellen
+func kaufen(id: String, wer: String) -> void:
+	main.money -= preis(id)
+	var w: Dictionary = main.prog.get_or_add("wubau", {})
+	w["t"] = BAUZEIT
+	var n := teile(id) + 1
+	w.get_or_add("teil", {})[id] = n
+	if n < alle_teile(id):
+		main.sync_prog.rpc(main.prog)
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(LISTE[id][0])])
+		los.rpc(id)
+		return
+	w.teil.erase(id)
+	main.prog.get_or_add("wuensche", {})[id] = true
+	main.sync_prog.rpc(main.prog)
+	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(LISTE[id][0])])
+	da.rpc(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func los(id: String) -> void:
+	takt = 0.0
+	if headless:
+		return
+	var o := ort(LISTE[id][3]).origin
+	main.play_sfx("kasse", o)
+	main.confetti_at(o + Vector3(0, 2.4, 0))
+
+
+@rpc("authority", "call_local", "reliable")
+func da(id: String) -> void:
+	main.prog.get_or_add("wuensche", {})[id] = true
+	takt = 0.0
+	if headless:
+		return
+	var o := ort(LISTE[id][3]).origin
+	main.play_sfx("kasse", o)
+	main.play_sfx("fanfare", o, -6.0)
+	main.confetti_at(o + Vector3(0, 2.4, 0))
+
+
+func target(_p: Vector3) -> Array:
+	var da_: Array = bretter.keys()
+	var i: int = main.interact.bester(da_.map(func(wo): return [ort(wo) * Vector3(0, 1.3, 0), 3.4, 0.7]), self)
+	return [] if i < 0 else [bretter[da_[i]].id]
+
+
+func prompt(t: Array) -> String:
+	if bau_min() > 0:
+		return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
+	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
+
+
+func use(t: Array) -> void:
+	req_kaufen.rpc_id(1, t[0])
+
+
+# ---------------------------------------------------------------- Prüfen
+
+func selbsttest() -> Array:
+	var f := []
+	var lp = main.local_player
+	var merk := [lp.global_position, main.money, main.prog.get("wuensche"), main.unlocked_zone, main.prog.get("spaet", {}).duplicate(true), main.prog.get("wubau")]
+	main.prog.erase("wubau")
+	main.prog.erase("wuensche")
+	main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
+	for id in LISTE:
+		if main.icon_tex(LISTE[id][5]) == null or not LISTE[id][3] in orte():
+			f.append("wunsch %s Bild oder Ort" % id)
+	main.unlocked_zone = 6
+	if not offen().is_empty():
+		f.append("wunsch zu früh %s" % [offen()])
+	main.unlocked_zone = main.MAX_ZONE
+	for id in LISTE:
+		var wo: String = LISTE[id][3]
+		if naechster(wo) != id:
+			f.append("wunsch %s ist nicht dran" % id)
+			continue
+		main.money = preis(id) + 5.0
+		lp.global_position = ort(wo).origin + Vector3(0, 0, 60)
+		req_kaufen(id)
+		if hat(id):
+			f.append("wunsch %s von weitem" % id)
+		lp.global_position = ort(wo) * Vector3(0, 0.1, -1.5)
+		main.money = preis(id) - 1.0
+		req_kaufen(id)
+		if hat(id):
+			f.append("wunsch %s ohne Geld" % id)
+		for n in alle_teile(id) - 1:
+			main.money = preis(id) + 5.0
+			req_kaufen(id)
+			main.money += preis(id)
+			req_kaufen(id)  # die Bau-Kapis arbeiten noch
+			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().is_empty() or bau_min() != 12:
+				f.append("wunsch %s Teil %d" % [id, n + 1])
+			_bauen(BAUZEIT)
+			if bau_min() > 0 or not id in offen():
+				f.append("wunsch %s baut nicht weiter" % id)
+		main.money = preis(id) + 5.0
+		req_kaufen(id)
+		main.prog.get("wubau", {})["t"] = 0.0
+		req_kaufen(id)
+		if not hat(id) or absf(main.money - 5.0) > 0.01:
+			f.append("wunsch %s kauft falsch, übrig %.1f" % [id, main.money])
+	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 26).map(func(q): return main.fmt(main.zone_preis_fest(q))))
+	if not offen().is_empty():
+		f.append("wunsch bleibt offen %s" % [offen()])
+	lp.global_position = merk[0]
+	main.money = merk[1]
+	main.prog.erase("wuensche")
+	if merk[2] != null:
+		main.prog["wuensche"] = merk[2]
+	main.unlocked_zone = merk[3]
+	main.prog["spaet"] = merk[4]
+	main.prog.erase("wubau")
+	if merk[5] != null:
+		main.prog["wubau"] = merk[5]
+	return f
+
+
+func innen_check() -> Array:
+	return []
+
+
+## Kontrollbilder: am Brett im Camp hämmert der Bau-Kapi
+func posen() -> void:
+	for wo in ORT:
+		main.shot_posen.append(["brett_" + wo, func():
+			main.unlocked_zone = main.MAX_ZONE
+			main.day_time = 0.42
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+			main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
+			main.prog["wuensche"] = {}
+			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "t": 480.0}
+			for i in 2:
+				main._pose(ort(wo) * Vector3(1.0, 0.2, -4.5), ort(wo) * Vector3(1.0, 1.2, 0), 0.05)
+				main.zonen.sofort(ort(wo).origin)
+				await get_tree().create_timer(1.5).timeout
+			if bretter.has(wo):
+				for t in main.stationen._treffer(bretter[wo].n, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(1.1, 0.2, -0.7), Vector3(1.4, 1.6, 1.3))):
+					print("BRETTCHECK %s %s" % [wo, t.get_path()])])

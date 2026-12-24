@@ -1,0 +1,357 @@
+extends RefCounted
+## Update 184 Mitspielen: macht aus der Stimme eines Musikers (bandsatz.gd) eine Notenbahn mit vier Saiten und zählt, was getroffen wird.
+## bahn():  [[ms, Saite, Haltezeit ms (0 = kurz), golden, zweite Saite oder -1, Ton, Tonlänge, Pause der Band], ...] nach Zeit sortiert. Auf jedem Rechner gleich.
+## Lauf:    ein Spieler auf seiner Bahn. Rechnet nur, zeigt nichts (bandbahn.gd) und spielt nichts (bandheld.gd), deshalb leicht zu prüfen.
+
+const SATZ := preload("res://bandsatz.gd")
+const ABSTAND := [640, 430, 290, 200]   # so weit liegen zwei Noten je Stufe mindestens auseinander (ms)
+const STUFEN := 4
+const ZUGLEICH := 60        # so nah beieinander ist ein Anschlag
+const HALTEN_AB := 620      # so lange Töne hält man
+const HALTEN_MIN := 420
+const LUECKE := 5000        # hat die Stimme länger Pause, spielt man die Melodie mit
+const DOPPEL_FREI := 380    # vor und nach einer Doppelnote
+const GOLD_ALLE := 28       # je 28 Noten sind sechs golden
+const GOLD_AB := 14
+const GOLD_N := 6
+
+
+## Die meisten Lieder sind nur 15 Sekunden lang. Spielt jemand mit, kommen so viele Strophen, dass es rund eine Minute dauert
+const LANG := 60000
+static func laenger(data: PackedInt32Array) -> PackedInt32Array:
+	var ende := 0
+	var ton_ende := 0
+	for i in data.size() / 3:
+		var bis := data[i * 3 + 1] + data[i * 3 + 2]
+		if data[i * 3] & SATZ.META:
+			ende = maxi(ende, bis)
+		else:
+			ton_ende = maxi(ton_ende, data[i * 3 + 1])
+	if ende <= ton_ende:
+		ende = ton_ende + 600
+	if ende < 2000 or ende >= LANG * 0.75:
+		return data
+	var out := PackedInt32Array()
+	for k in ceili(float(LANG) / ende):
+		for i in data.size() / 3:
+			out.append_array([data[i * 3], data[i * 3 + 1] + k * ende, data[i * 3 + 2]])
+	return out
+
+
+static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
+	if lied.is_empty():
+		return []
+	var roh := _anschlaege(lied, wer)
+	roh = _pausen_fuellen(roh, lied)
+	var wahl := _ausduennen(roh, lied.schlag, ABSTAND[clampi(stufe, 0, STUFEN - 1)])
+	var saiten := _saiten(wahl, wer)
+	var out := []
+	for i in wahl.size():
+		var a: Dictionary = wahl[i]
+		var vor: int = a.t - wahl[i - 1].t if i > 0 else 99999
+		var nach: int = wahl[i + 1].t - a.t if i + 1 < wahl.size() else 99999
+		var halt := mini(a.d - 80, nach - 260) if a.d >= HALTEN_AB and wer != SATZ.BONGO else 0
+		var zwei := -1
+		if stufe > 0 and a.gewicht >= (3.0 if stufe < 3 else 2.0) and vor >= DOPPEL_FREI and nach >= DOPPEL_FREI and (stufe > 1 or i % 2 == 0):
+			zwei = (saiten[i] + 2) % 4
+			halt = 0
+		out.append([a.t, saiten[i], halt if halt >= HALTEN_MIN else 0, false, zwei, a.n, a.d, a.get("frei", false)])
+	out = out.filter(func(e): return e[0] >= ab)
+	for i in out.size():
+		out[i][3] = i % GOLD_ALLE >= GOLD_AB and i % GOLD_ALLE < GOLD_AB + GOLD_N
+	return out
+
+
+## Töne eines Musikers, gleichzeitige zusammengefasst: {t, n (oberster Ton), d}
+static func _anschlaege(lied: Dictionary, wer: int) -> Array:
+	var out := []
+	var ev: PackedInt32Array = lied.ev
+	for i in ev.size() / SATZ.FELD:
+		if ev[i * SATZ.FELD + 1] != wer:
+			continue
+		var t := ev[i * SATZ.FELD]
+		var n := ev[i * SATZ.FELD + 2]
+		var d := ev[i * SATZ.FELD + 3]
+		if not out.is_empty() and t - out[-1].t < ZUGLEICH:
+			out[-1].n = maxi(out[-1].n, n)
+			out[-1].d = maxi(out[-1].d, d)
+		else:
+			out.append({"t": t, "n": n, "d": d, "auf": ev[i * SATZ.FELD + 4] & SATZ.AUF != 0})
+	return out
+
+
+static func _pausen_fuellen(l: Array, lied: Dictionary) -> Array:
+	var mel: PackedInt32Array = lied.mel
+	var out := []
+	var k := 0
+	var alt := 0
+	for i in l.size() + 1:
+		var t: int = l[i].t if i < l.size() else int(lied.ende)
+		if t - alt > LUECKE:
+			while k < mel.size() and mel[k] < t - 400:
+				if mel[k] > alt + 400 and (out.is_empty() or mel[k] - out[-1].t >= ZUGLEICH):
+					var d := mini(mel[k + 2] - mel[k], 1600) if k + 2 < mel.size() else 400
+					out.append({"t": mel[k], "n": mel[k + 1], "d": d, "auf": false, "frei": true})
+				k += 2
+		if i < l.size():
+			out.append(l[i])
+			alt = maxi(alt, t + l[i].d)
+			while k < mel.size() and mel[k] <= t:
+				k += 2
+	return out
+
+
+## Was auf einem Schlag liegt, bleibt zuerst übrig
+static func _ausduennen(l: Array, sch: PackedInt32Array, gap: int) -> Array:
+	for a in l:
+		var i: int = SATZ.schlag_nr(sch, a.t + 40)
+		var ort: float = float(a.t - sch[i * 4]) / maxf(1.0, sch[i * 4 + 1]) if sch.size() > 0 else 0.0
+		var g := 0.0
+		if absf(ort) < 0.12:
+			g = 3.0 if sch.size() > 0 and sch[i * 4 + 2] == 1 else 2.0
+		elif absf(ort - 0.5) < 0.12:
+			g = 1.0
+		a["gewicht"] = g
+	var reihe := range(l.size())
+	reihe.sort_custom(func(x, y): return l[x].gewicht > l[y].gewicht if l[x].gewicht != l[y].gewicht else x < y)
+	var zeiten := PackedInt32Array()
+	for x in reihe:
+		var t: int = l[x].t
+		var p := zeiten.bsearch(t)
+		if (p > 0 and t - zeiten[p - 1] < gap) or (p < zeiten.size() and zeiten[p] - t < gap):
+			continue
+		zeiten.insert(p, t)
+	var out := []
+	for a in l:
+		var p := zeiten.bsearch(a.t)
+		if p < zeiten.size() and zeiten[p] == a.t and (out.is_empty() or out[-1].t != a.t):
+			out.append(a)
+	return out
+
+
+## Hohe Töne rechts, tiefe links, gemessen an den Nachbarn. Geht die Melodie hoch, geht auch die Bahn nach rechts
+static func _saiten(l: Array, wer: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in l.size():
+		var s := 0
+		if wer == SATZ.BONGO and l[i].n in [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH, SATZ.SLAP, SATZ.BLOCK]:
+			s = {SATZ.CONGA: 0, SATZ.TIEF: 1, SATZ.MITTE: 2, SATZ.HOCH: 3, SATZ.SLAP: 2, SATZ.BLOCK: 3}[l[i].n]
+		else:
+			var hoehen := []
+			for k in range(maxi(0, i - 7), mini(l.size(), i + 8)):
+				if not l[k].n in hoehen:
+					hoehen.append(l[k].n)
+			hoehen.sort()
+			s = int(4.0 * hoehen.find(l[i].n) / hoehen.size()) if hoehen.size() > 1 else 1 + int(l[i].t / 4000) % 2
+			if l[i].auf:
+				s = (s + 1) % 4
+			if i > 0 and s == out[i - 1] and l[i].n != l[i - 1].n:
+				s += 1 if l[i].n > l[i - 1].n else -1
+				if s < 0 or s > 3:
+					s = 1 if s < 0 else 2
+		if i > 0 and s == out[i - 1] and l[i].t - l[i - 1].t < 230:
+			s = s + 1 if s < 3 else 2
+		out.append(s)
+	return out
+
+
+class Lauf:
+	const FENSTER := 140.0
+	const PERFEKT := 55.0
+	const DOPPEL := 110.0       # so weit dürfen die zwei Finger einer Doppelnote auseinander sein
+	const GOLD_VOLL := 12
+	const HARZ_MS := 10000.0
+	var noten: Array = []
+	var st := PackedByteArray()  # je Note: 0 offen, 1 getroffen, 2 vorbei
+	var i0 := 0                  # erste Note, die noch offen sein kann
+	var halb := {}               # Doppelnote -> [Saite, ms]
+	var haelt := {}              # Saite -> Note
+	var punkte := 0.0
+	var serie := 0
+	var beste := 0
+	var treffer := 0
+	var perfekt := 0
+	var daneben := 0
+	var gold := 0
+	var harz_bis := -1.0
+	var voll := true             # die eigene Stimme ist zu hören
+	var t_alt := 0.0
+
+	func _init(n: Array) -> void:
+		noten = n
+		st.resize(n.size())
+
+	func mal() -> int:
+		return clampi(1 + serie / 10, 1, 4)
+
+	func harz(t: float) -> bool:
+		return t < harz_bis
+
+	func harz_voll(t: float) -> bool:
+		return gold >= GOLD_VOLL and not harz(t)
+
+	func fuellung(t: float) -> float:
+		return clampf((harz_bis - t) / HARZ_MS, 0.0, 1.0) if harz(t) else minf(1.0, gold / float(GOLD_VOLL))
+
+	func zuenden(t: float) -> bool:
+		if not harz_voll(t):
+			return false
+		gold = 0
+		harz_bis = t + HARZ_MS
+		return true
+
+	## Taste gedrückt: [was, Note]. was: "perfekt", "gut", "halb" (die zweite Saite fehlt noch), "leer"
+	func druck(s: int, t: float) -> Array:
+		var best := -1
+		var bd := FENSTER + 0.01
+		for i in range(i0, noten.size()):
+			if noten[i][0] - t > FENSTER:
+				break
+			if st[i] == 0 and (noten[i][1] == s or noten[i][4] == s) and not (halb.has(i) and halb[i][0] == s) and absf(noten[i][0] - t) < bd:
+				bd = absf(noten[i][0] - t)
+				best = i
+		if best < 0:
+			serie = 0
+			return ["leer", -1]
+		if noten[best][4] >= 0 and not (halb.has(best) and t - halb[best][1] <= DOPPEL):
+			halb[best] = [s, t]
+			return ["halb", best]
+		halb.erase(best)
+		st[best] = 1
+		treffer += 1
+		serie += 1
+		beste = maxi(beste, serie)
+		voll = true
+		if noten[best][3] and not harz(t):
+			gold += 1
+		if bd <= PERFEKT:
+			perfekt += 1
+		punkte += (75.0 if bd <= PERFEKT else 50.0) * (2.0 if noten[best][4] >= 0 else 1.0) * mal() * (2.0 if harz(t) else 1.0)
+		if noten[best][2] > 0:
+			haelt[s] = best
+		return ["perfekt" if bd <= PERFEKT else "gut", best]
+
+	func los(s: int) -> void:
+		haelt.erase(s)
+
+	## Zeit läuft weiter, gibt die gerade verpassten Noten zurück
+	func lauf(t: float) -> Array:
+		var weg := []
+		for s in haelt.keys():
+			var e: Array = noten[haelt[s]]
+			var bis := minf(t, e[0] + e[2])
+			punkte += maxf(0.0, bis - maxf(t_alt, e[0])) * 0.05 * mal() * (2.0 if harz(t) else 1.0)
+			if t >= e[0] + e[2]:
+				haelt.erase(s)
+		t_alt = t
+		while i0 < noten.size() and (st[i0] != 0 or t - noten[i0][0] > FENSTER):
+			if st[i0] == 0:
+				verpasst(i0)
+				weg.append(i0)
+			i0 += 1
+		return weg
+
+	## Bahn eines anderen Spielers: was er trifft, sagt er selbst (bandheld.gd tat), hier läuft nur die Zeit
+	func fern(t: float) -> void:
+		for s in haelt.keys():
+			if t >= noten[haelt[s]][0] + noten[haelt[s]][2]:
+				haelt.erase(s)
+		while i0 < noten.size() and t - noten[i0][0] > 1500.0:
+			i0 += 1
+
+	func verpasst(i: int) -> void:
+		st[i] = 2
+		halb.erase(i)
+		daneben += 1
+		serie = 0
+		voll = false
+
+	func quote() -> float:
+		return float(treffer) / maxf(1.0, noten.size())
+
+	func sterne() -> int:
+		return sterne_fuer(quote())
+
+	static func sterne_fuer(q: float) -> int:
+		return 5 if q >= 0.93 else (4 if q >= 0.82 else (3 if q >= 0.66 else (2 if q >= 0.45 else 1)))
+
+
+# ---------------------------------------------------------------- Prüfen
+
+static func pruefe_bahn(name_: String, b: Array, stufe: int) -> Array:
+	var f := []
+	for i in b.size():
+		var e: Array = b[i]
+		if e[1] < 0 or e[1] > 3 or e[4] > 3 or e[4] == e[1]:
+			f.append("bandheld %s Saite %s" % [name_, e])
+		if i > 0 and e[0] - b[i - 1][0] < ABSTAND[stufe]:
+			f.append("bandheld %s zu eng bei %d" % [name_, e[0]])
+		if i > 0 and b[i - 1][2] > 0 and b[i - 1][0] + b[i - 1][2] > e[0] - 200:
+			f.append("bandheld %s hält in die nächste Note bei %d" % [name_, e[0]])
+		if f.size() > 3:
+			break
+	return f
+
+
+## Ein Lied durchspielen. art: "alles" trifft (mit Zittern), "nichts" drückt nie, "wild" hämmert auf alles
+static func spieler(b: Array, art: String) -> Lauf:
+	var l := Lauf.new(b.duplicate(true))
+	if b.is_empty():
+		return l
+	var t := 0.0
+	var i := 0
+	while t < b[-1][0] + b[-1][2] + 500.0:
+		if art == "alles":
+			while i < b.size() and b[i][0] <= t:
+				for s in haelt_weg(l):
+					l.los(s)
+				l.druck(b[i][1], t)
+				if b[i][4] >= 0:
+					l.druck(b[i][4], t + 5.0)
+				i += 1
+			if l.harz_voll(t):
+				l.zuenden(t)
+		elif art == "wild":
+			l.druck(int(t / 90.0) % 4, t)
+		l.lauf(t)
+		t += 16.0 if art != "wild" else 90.0
+	return l
+
+
+static func haelt_weg(l: Lauf) -> Array:
+	return l.haelt.keys()
+
+
+## Alle Lieder, alle Stimmen, alle Stufen. dazu: [[Name, Noten]], mehr: auch die Dateien der Bibliothek
+static func selbsttest(stimmen: Array, mehr := false, dazu := []) -> Array:
+	var f := []
+	var J = load("res://jukebox.gd")
+	var lieder := dazu.duplicate()
+	for s in J.SONGS:
+		lieder.append([str(s.t), J.text_notes(s.n, s.bpm)])
+	for d in DirAccess.get_files_at("res://lieder") if mehr else PackedStringArray():
+		if d.ends_with(".mid"):
+			lieder.append([d, SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/" + d))])
+	for x in lieder:
+		var lied: Dictionary = SATZ.satz(SATZ.auspacken(SATZ.packen(laenger(x[1]))))
+		for w in stimmen:
+			var alt := 0
+			var zahlen := []
+			for stufe in STUFEN:
+				var b := bahn(lied, w, stufe)
+				var name_ := "%s Stimme %d Stufe %d" % [x[0], w, stufe]
+				f.append_array(pruefe_bahn(name_, b, stufe))
+				zahlen.append(b.size())
+				if b.size() < 8 or b.size() < alt:
+					f.append("bandheld %s nur %d Noten (vorher %d)" % [name_, b.size(), alt])
+				alt = b.size()
+				if stufe in [0, 3] and not b.is_empty():
+					var gut := spieler(b, "alles")
+					var nix := spieler(b, "nichts")
+					if gut.sterne() != 5 or gut.treffer != b.size() or gut.punkte <= 0.0:
+						f.append("bandheld %s: alles getroffen gibt %d Sterne, %d von %d" % [name_, gut.sterne(), gut.treffer, b.size()])
+					if nix.treffer != 0 or nix.sterne() != 1 or nix.daneben != b.size() or nix.voll:
+						f.append("bandheld %s: nichts gedrückt %d" % [name_, nix.treffer])
+			if mehr:
+				print("BAHN %-38s Stimme %d Noten je Stufe %s, %d s" % [x[0], w, zahlen, int(lied.ende) / 1000])
+	return f

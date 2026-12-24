@@ -34,6 +34,11 @@ var gehalten := {}          # Knöpfe, die an bleiben (Schleichen, Lupe, Namen)
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
+const LANG_MS := 500           # w_15: so lange still halten, dann wird das Ding unter dem Finger erklärt
+const LANG_BLEIBT_MS := 2500   # so lange bleibt das Kärtchen nach dem Loslassen stehen
+const LANG_WACKELN := 14.0     # weiter gewischt = umschauen
+var lang := false
+var lang_bis := 0
 var letzte_lage := ""
 var maus_weg := false       # die nachgemachte Maus gehört zu einem unserer Finger
 var joy := Vector2.ZERO
@@ -60,6 +65,8 @@ func lage() -> String:
 		return "bauen"
 	if m.funktionen and m.funktionen.fotos.oben:
 		return "foto"
+	if m.funktionen and m.funktionen.bandheld.spiele:
+		return "band"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -79,6 +86,14 @@ func _liste(wo: String) -> Array:
 			return _bauen()
 		"foto":
 			return _foto()
+		"band":  # Update 184: vier große bunte Felder, für jeden Daumen zwei
+			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})]
+			for i in 4:
+				var ecke := "lu" if i < 2 else "ru"
+				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
+			if main.funktionen.bandheld.harz_da():
+				l.append(_k("harz", "ru", Vector2(-92, -346), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+			return l
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-180, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-180, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
@@ -183,8 +198,11 @@ func _sonder() -> Array:
 		return [_k("erklaer_aus", "ru", Vector2(-108, -118), 52, "Fertig", "kn_fertig", {"tu": _erklaeren_aus}), ruhe, {"weg": ["axt", "benutzen", "springen", "schleichen"]}]
 	if m.fish_state != "":
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
-	if m.dorf and m.dorf.modus != "":
-		return [{"statt": "axt", "text": "Spielen", "bild": "item_gitarre", "maus": MOUSE_BUTTON_LEFT}, ruhe, {"weg": ["benutzen"]}]
+	if m.funktionen and m.funktionen.einrichten.hand != "":  # Update 182: Möbel hinstellen
+		var ein: Node = m.funktionen.einrichten
+		return [{"statt": "axt", "text": "Hinstellen", "bild": "kn_fertig", "tu": ein.hinstellen}, {"statt": "benutzen", "text": "Umdrehen", "bild": "kn_drehen", "tu": ein.drehen}, {"statt": "springen", "text": "Zurück", "bild": "kn_weg", "tu": ein.loslassen}, {"weg": ["schleichen"]}, ruhe]
+	if m.funktionen and not m.funktionen.hausbesuch.mein.is_empty():
+		return [{"statt": "benutzen", "text": "Winken"}, {"statt": "springen", "text": "Aufstehen"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.wz2 and m.wz2.saegt >= 0:
 		return [{"statt": "axt", "text": "Sägen", "bild": "wz_zms", "maus": MOUSE_BUTTON_LEFT}, {"statt": "benutzen", "text": "Loslassen", "tu": m.wz2.stop}, ruhe]
 	if m.bauwerk and m.bauwerk.park.schnitzt:
@@ -202,6 +220,9 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
+	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
+		var heizt: bool = m.draussen.bahn.platz_von(ich) < 3
+		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Pfeife"}, {"statt": "axt", "text": "Kohle", "bild": "", "act": "chop"} if heizt else {"weg": ["axt"]}, {"weg": ["schleichen"]}, ruhe]
 	if gehalten.has("m_Lupe") or gehalten.has("m_Namen"):
 		var aus := func(id: String): return {"tu": func():
 			_druck(gehalten[id], false)
@@ -249,12 +270,26 @@ func _sonder() -> Array:
 func _erklaeren_an() -> void:
 	erklaert = true
 	erklaer_ort = Vector2.INF
-	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist.")
+	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist. Ohne Knopf geht es auch: Halte den Finger lange drauf.")
 
 
 func _erklaeren_aus() -> void:
 	erklaert = false
+	lang = false
 	erklaer_ort = Vector2.INF
+
+
+## Finger liegt lange still auf der Welt: erklären, was darunter ist
+func _lang_pruefen(ms: int) -> void:
+	if erklaert:
+		return
+	for f in finger.values():
+		if f.has("seit") and f.weg < LANG_WACKELN and ms - f.seit >= LANG_MS:
+			lang = true
+			erklaer_ort = f.ort
+			lang_bis = ms + LANG_BLEIBT_MS
+	if lang and ms > lang_bis:
+		_erklaeren_aus()
 
 
 ## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen. Hebel und Mischen stehen rechts
@@ -282,17 +317,21 @@ func _schreibfeld() -> String:
 	return "" if c == null or DisplayServer.virtual_keyboard_get_height() <= 0 else (c.text if c.text != "" else c.placeholder_text) + "|"
 
 
+func lp_reittiere() -> Array:
+	return main.local_player.meine_reittiere() if main.local_player else []
+
+
 ## Alles, was man seltener braucht, als große Kacheln auf einem Brett in der Mitte
 func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Ansicht", "t_krit", {"act": "view"}], ["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
-		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "f_sprechen", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
-		["Tagebuch", "f_buch", {"act": "tagebuch"}], ["Juwelen", "item_juwel", {"act": "juwelen"}]]
-	k.append(["Was ist das?", "f_buch", {"tu": _erklaeren_an}])
+		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
+		["Notizbuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
+	k.append(["Was ist das?", "eck_unbekannt", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
-	if m.has_gear("kapi"):
+	if not lp_reittiere().is_empty():
 		k.append(["Reiten", "st_kapi", {"act": "mount"}])
 	if m.affen and m.affen.REIHE.any(func(t): return m.affen.hat(t)):
 		k.append(["Affen-Sache", "af_topf", {"taste": KEY_N}])
@@ -385,6 +424,11 @@ func _halle_sicht() -> void:
 		lp.toggle_view()
 
 
+## Vor einem Automaten oder Tisch: dort hängen Schilder, die nichts verdecken darf (meldungen.gd, tutorial.gd)
+func am_tisch() -> bool:
+	return halle_ich and not main.halle.target(main.local_player.global_position).is_empty()
+
+
 func _process(delta: float) -> void:
 	if main == null:
 		return
@@ -396,6 +440,7 @@ func _process(delta: float) -> void:
 	visible = neu != ""
 	if not visible:
 		return
+	_lang_pruefen(Time.get_ticks_msec())
 	acc -= delta
 	if acc <= 0.0:  # genügt achtmal pro Sekunde
 		acc = 0.12
@@ -494,6 +539,8 @@ func eingabe(e: InputEvent) -> bool:
 			_joy_setzen((joy_ort - joy_mitte) / JOY_R)
 		elif f.art == "blick" or f.b.has("blick"):
 			_blick(e.relative)
+			if f.has("weg"):
+				f.weg += e.relative.length()
 			if erklaert:
 				erklaer_ort = e.position
 		return true
@@ -502,6 +549,8 @@ func eingabe(e: InputEvent) -> bool:
 
 func _an(i: int, p: Vector2) -> bool:
 	_aus(i)
+	if lang:
+		_erklaeren_aus()
 	var b := _knopf_bei(p)
 	if not b.is_empty():
 		finger[i] = {"art": "knopf", "b": b}
@@ -558,7 +607,7 @@ func _aus(i: int) -> bool:
 ## Was kein Knopf und keine Anzeige wollte, dreht den Blick
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed and visible and _darf_laufen() and not finger.has(e.index):
-		finger[e.index] = {"art": "blick"}
+		finger[e.index] = {"art": "blick", "seit": Time.get_ticks_msec(), "weg": 0.0, "ort": e.position}
 
 
 func _druck(b: Dictionary, an: bool) -> void:
@@ -622,7 +671,7 @@ func _malen() -> void:
 	if main == null or not visible:
 		return
 	if mehr:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.02, 0.55))
+		draw_rect(get_global_transform().affine_inverse() * get_viewport_rect(), Color(0.02, 0.04, 0.02, 0.55))
 		draw_style_box(main.guistil.brett(), _mehr_brett(knoepfe.size() - 1))
 	elif _darf_laufen():
 		var tippt := finger.values().any(func(f): return f.art == "joy")
@@ -637,6 +686,8 @@ func _malen() -> void:
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
 		else:
 			draw_circle(b.p, b.r, HOLZ)
+			if b.has("farbe"):
+				draw_circle(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62))
 			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else RAND, 5.0 if an else 3.0, true)
 		_inhalt(b)
 	var schreibt := _schreibfeld()
@@ -914,6 +965,19 @@ func selbsttest() -> Array:
 	if erklaer_ort == Vector2.INF or _finde("erklaer_aus") == Vector2.INF or _finde("axt") != Vector2.INF:
 		f.append("touch: Erklären nimmt den Finger nicht")
 	_erklaeren_aus()
+	# w_15: lange drücken erklärt, wischen nicht
+	finger[5] = {"art": "blick", "seit": 0, "weg": 99.0, "ort": Vector2(300, 200)}
+	_lang_pruefen(LANG_MS)
+	if lang:
+		f.append("touch: Wischen erklärt etwas")
+	finger[5].weg = 0.0
+	_lang_pruefen(LANG_MS)
+	if not lang or erklaer_ort != Vector2(300, 200):
+		f.append("touch: langes Drücken erklärt nichts")
+	finger.erase(5)
+	_lang_pruefen(LANG_MS + LANG_BLEIBT_MS + 1)
+	if lang or erklaer_ort != Vector2.INF:
+		f.append("touch: Kärtchen vom langen Drücken bleibt hängen")
 	var musik: Node = main.funktionen.campmusik
 	var ich0: int = musik.ich
 	musik.ich = 0
@@ -942,7 +1006,7 @@ func selbsttest() -> Array:
 		f.append("touch: Joystick bleibt hängen")
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])
@@ -997,6 +1061,9 @@ func selbsttest() -> Array:
 	await warte.call(0.2)
 	if position.x < 1.0 or not Input.is_action_pressed("chop"):
 		f.append("touch: Axt mit Rand nicht getroffen (%.0f)" % position.x)
+	for c: Control in get_tree().get_nodes_in_group("randlos"):
+		if not c.get_global_rect().is_equal_approx(get_viewport_rect()):
+			f.append("touch: %s deckt mit Rand nur %s" % [c.get_path(), c.get_global_rect()])
 	_tipp(1, position + size * Vector2(0.12, 0.75), true)
 	_wisch(1, position + size * Vector2(0.12, 0.75), Vector2(0, -JOY_R * 1.5))
 	notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -1005,6 +1072,35 @@ func selbsttest() -> Array:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s hängt nach Anruf" % a)
 	main.rand_setzen(Vector2.ZERO, Vector2.ZERO)
+	await warte.call(0.2)
+	# Fenster: Knöpfe sind groß genug, und wer über einen wischt, drückt ihn nicht
+	main.open_overlay("einstellungen")
+	var gedrueckt := [0]
+	var kn: Button = main._btn(main.overlay_body, "Test", true, func(): gedrueckt[0] += 1)
+	main.overlay_body.move_child(kn, 0)
+	await warte.call(0.5)
+	var mal: float = fenster.content_scale_factor
+	if kn.size.y < main.FINGER - 1.0:
+		f.append("touch: Knopf im Fenster nur %.0f hoch" % kn.size.y)
+	for weg in [0.0, -80.0]:
+		var wo: Vector2 = kn.get_global_rect().get_center()
+		for an in [true, false]:
+			var e := InputEventScreenTouch.new()
+			e.position = (wo + Vector2(0, 0.0 if an else weg)) * mal
+			e.pressed = an
+			Input.parse_input_event(e)
+			await warte.call(0.1)
+			if an and weg != 0.0:
+				var z := InputEventScreenDrag.new()
+				z.position = (wo + Vector2(0, weg)) * mal
+				z.relative = Vector2(0, weg) * mal
+				Input.parse_input_event(z)
+				await warte.call(0.1)
+		if gedrueckt[0] != 1:
+			f.append("touch: Knopf im Fenster %d mal gedrückt (Wischen %.0f, Finger bei %s, Knopf %s, Bildschirm zum Tippen %s)" % [gedrueckt[0], weg, wo, kn.get_global_rect(), DisplayServer.is_touchscreen_available()])
+	if main.overlay_scroll.scroll_vertical < 5:
+		f.append("touch: Wischen über einen Knopf rollt das Fenster nicht")
+	main.open_overlay("")
 	await warte.call(0.2)
 	# Ansicht von oben und zurück
 	for an in [true, false]:
@@ -1081,6 +1177,18 @@ func _spiele_test() -> Array:
 	m.hotbar.wahl = 0
 	m.unlocked_zone = 6
 	m.money = 1000000.0
+	# Notenbahn der Band: vier große Felder und das volle Harz-Glas
+	var bh: Node = m.funktionen.bandheld
+	var harz: RefCounted = bh.BN.Lauf.new([[90000, 0, 0, false, -1, 60, 100, false]])
+	harz.gold = harz.GOLD_VOLL
+	bh.bahnen[m._my_id()] = {"l": harz}
+	bh.spiele = true
+	var band: Array = _liste(lage())
+	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
+		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
+	f.append_array(_frei_test("band"))
+	bh.spiele = false
+	bh.bahnen.erase(m._my_id())
 	# Glücks-Halle, in beiden Ansichten
 	var h = m.halle
 	for oben in [false, true]:
@@ -1093,7 +1201,9 @@ func _spiele_test() -> Array:
 		zu.call(Vector3(h.SLOT_X[1], 0, h.SLOT_Z - 1.2))
 		await warte.call(0.5)
 		var au := int(m.interact.ziel[2]) if m.interact.ziel.size() > 2 else 1
-		if not await _tippe("halle3") or h.lvl[au] != 2:
+		if h.harm:
+			await _tippe("halle0")   # Kokos-Klopfer: der erste Druck holt aus, der zweite schlägt zu
+		elif not await _tippe("halle3") or h.lvl[au] != 2:
 			f.append("touch halle: Einsatz groß geht nicht (Ziel %s, steht %s)" % [str(m.interact.ziel), str(h.hall.to_local(lp.global_position))])
 		f.append_array(_frei_test("automat"))
 		if not await _tippe("halle0") or not h.busy.has(au):

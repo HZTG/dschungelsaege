@@ -100,42 +100,15 @@ func bauen() -> void:
 			node.add_child(l)
 			stamm_nodes.append(l)
 		motor = AudioStreamPlayer3D.new()
-		motor.stream = _motor_wav()
+		motor.stream = main.sfx["l_motor"]
 		motor.unit_size = 6.0
 		motor.max_distance = 90.0
 		motor.position = Vector3(0, 1.5, -3.2)
 		node.add_child(motor)
-		hupe = _hupe_wav()
 	_platz()
 	ziel_pos = node.position
 	ziel_ry = node.rotation.y
 	_stapel()
-
-
-func _motor_wav() -> AudioStreamWAV:
-	var rate := 22050
-	var s := PackedFloat32Array()
-	s.resize(rate / 2)  # 0.5 s, 28 Brumm- und 14 Tuck-Perioden: läuft nahtlos im Kreis
-	for i in s.size():
-		var t := float(i) / rate
-		var brumm := sin(TAU * 56.0 * t) * 0.5 + sin(TAU * 112.0 * t) * 0.25 + sin(TAU * 168.0 * t) * 0.12
-		var tuck := 0.55 + 0.45 * pow(absf(sin(PI * 28.0 * t)), 4.0)
-		s[i] = (brumm * tuck + randf_range(-0.06, 0.06)) * 0.55
-	var w: AudioStreamWAV = main._wav(s, rate)
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = s.size()
-	return w
-
-
-func _hupe_wav() -> AudioStreamWAV:
-	var rate := 22050
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.55))
-	for i in s.size():
-		var t := float(i) / rate
-		var env := minf(1.0, t * 40.0) * minf(1.0, (0.55 - t) * 20.0)
-		s[i] = (signf(sin(TAU * 349.0 * t)) * 0.3 + signf(sin(TAU * 440.0 * t)) * 0.3) * env * 0.6
-	return main._wav(s, rate)
 
 
 ## Parkplatz neben dem Holzhof (nichts darf ineinander stecken). Nur solange noch keiner gefahren ist.
@@ -270,7 +243,7 @@ func _fahren(p, delta: float) -> void:
 	neu.y = 0.0
 	if absf(speed) > 0.05 and (_stoesst(neu) or main._dist_c(neu) > float(main.ZR[main.unlocked_zone]) - 4.0):
 		if absf(speed) > 4.0:
-			main.play_sfx("klack", node.position + Vector3(0, 1, 0), -2.0, 0.6)
+			main.play_sfx("kiste", node.position + Vector3(0, 1, 0), -6.0, 0.8)
 			p.shake(0.3)
 		speed = -speed * 0.25
 	else:
@@ -312,7 +285,7 @@ func _stoesst(neu: Vector3) -> bool:
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func pos_sync(p: Vector3, ry: float) -> void:
 	var s := multiplayer.get_remote_sender_id()
-	if s != fahrer and s != 1:
+	if s != fahrer and s != 1 or not p.is_finite() or not is_finite(ry):
 		return  # nur der Fahrer (oder der Host für Neue) bewegt den Laster
 	ziel_pos = Vector3(p.x, 0.0, p.z)
 	ziel_ry = ry
@@ -325,7 +298,7 @@ func hupe_fx() -> void:
 	if headless or node == null or s != fahrer:
 		return
 	var a := AudioStreamPlayer3D.new()
-	a.stream = hupe
+	a.stream = main.sfx["hupe"]
 	a.unit_size = 10.0
 	a.position = Vector3(0, 1.6, -3.9)
 	a.volume_db = linear_to_db(maxf(0.01, float(main.cfg.sfx) / 100.0))
@@ -489,7 +462,7 @@ func besetzt(f: int, b: int) -> void:
 		speed = 0.0
 		ziel_pos = node.position
 		ziel_ry = node.rotation.y
-		main.play_sfx("klack", node.position + Vector3(0, 1.5, 0), -4.0, 0.8)
+		main.play_sfx("kiste", node.position + Vector3(0, 1.5, 0), -8.0, 0.8)
 		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "WASD fahren, Leertaste hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
@@ -509,7 +482,7 @@ func ladung_fx(n: int, dazu: int) -> void:
 	_stapel()
 	var p: Vector3 = node.global_transform * Vector3(0, 2.2, 1.5)
 	if dazu > 0:
-		main.play_sfx("klack", p, -3.0, 0.9)
+		main.play_sfx("kiste", p, -7.0, 0.9)
 		main.chips(p, Color(0.6, 0.4, 0.22), 8)
 		if _nah(main.local_player):
 			main.float_text(p + Vector3(0, 1.2, 0), "+%d auf dem Laster (%d / %d)" % [dazu, n, KAP], Color(0.95, 0.75, 0.4), 60)

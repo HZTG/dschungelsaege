@@ -58,9 +58,9 @@ const MOLL := [0, 3, 5, 7, 10]
 const MYST := [0, 2, 3, 7, 8]
 const HELL := [0, 2, 4, 6, 9]
 const LIED := {
-	1: [392.0, DUR, 104, "marimba", "0-2-4-2-3-2-0---0-2-4-5-4-2-0---"], 2: [293.7, DUR, 84, "floete", "4---3-2-0---2---3---4-3-2---0---"],
+	1: [392.0, DUR, 104, "marimba", "0-2-4-2-3-2-0---0-2-4-5-4-2-0---"], 2: [293.7, DUR, 84, "floete", "4---3-4-5---3---2---4-3-1---0---"],
 	3: [349.2, MOLL, 92, "marimba", "0-1-2---2-1-0---3-2-1-2-0-------"], 4: [329.6, DUR, 100, "zupf", "0-0-2-4-3---2-0-5-4-2-3-0-------"],
-	5: [440.0, DUR, 116, "marimba", "4-4-2-4-5-4-2-0-3-3-2-3-0-0-0---"], 6: [261.6, DUR, 80, "zupf", "0---2-3-4---3---2-0-2---0-------"],
+	5: [440.0, DUR, 116, "marimba", "4-4-2-4-5-4-2-0-3-3-2-3-0-0-0---"], 6: [261.6, DUR, 80, "zupf", "0---2-1-3---4---2-0-1---0-------"],
 	7: [277.2, MYST, 66, "floete", "0-----2-----1---0-----3-----2---"], 8: [370.0, HELL, 88, "zupf", "4-3-4-5---4-2-0---2-3-2-0-------"],
 	9: [220.0, MOLL, 76, "zupf", "0---0-2-3---2---4-3-2-1-0-------"], 10: [246.9, MOLL, 70, "marimba", "0-----1-0---2-----1-3---2---0---"],
 	11: [311.1, MYST, 96, "marimba", "0-2-0-3-0-2-1---0-2-0-4-3-2-0---"], 12: [207.7, MOLL, 64, "floete", "0---3---4---3-2-1-----2---0-----"],
@@ -84,6 +84,7 @@ var headless := DisplayServer.get_name() == "headless"
 var tor: Node
 var ausguck: Node
 var riesen: Node
+var luecken: Node            # w_11: Gucklöcher zum Mega-Baum
 # Wetter
 var wetter: CPUParticles3D
 var wetter_z := -1
@@ -105,8 +106,7 @@ var strahl_i := 0
 var triebe: MultiMeshInstance3D
 var trieb_ab := {}                   # Stumpf -> Sekunde, seit der er hier gesehen wird
 # Mega-Baum
-var fern: Node3D
-var fern_mat: Array = []
+var ferne: Node                      # megafern.gd: der Umriss am Horizont
 var sturm := 0.0                     # 0..1 nah am Mega-Baum
 var blitz := 0.0
 var blitz_t := 6.0
@@ -119,7 +119,7 @@ var stand := {}                      # peer -> {"n", "p", "t", "g", "gab"}
 
 
 func _ready() -> void:
-	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"]]:
+	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"], ["luecken", "luecken"], ["ferne", "megafern"]]:
 		var n: Node = load("res://%s.gd" % t[1]).new()
 		n.name = t[0].capitalize()
 		n.main = main
@@ -245,6 +245,7 @@ func bauen() -> void:
 	_strahlen_bauen()
 	_triebe_bauen()
 	lied_pl = AudioStreamPlayer.new()
+	lied_pl.bus = preload("res://jukebox.gd").band_bus()
 	add_child(lied_pl)
 
 
@@ -454,31 +455,9 @@ func _triebe_setzen(pp: Vector3, z: int) -> void:
 
 # ---------------------------------------------------------------- Der Mega-Baum in der Ferne, Sturm um ihn herum
 
-func _fern_bauen() -> void:
-	fern = Node3D.new()
-	main.add_child(fern)
-	fern_mat = []
-	for t in [["res://models/spezial.glb", "MegaStamm", Color(0.42, 0.25, 0.42)], ["res://models/spezial.glb", "MegaKrone", Color(0.52, 0.3, 0.74)], [GLB, "MegaWolken", Color(0.5, 0.5, 0.6)]]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(t[0], t[1])
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/megafern.gdshader")
-		m.set_shader_parameter("farbe", t[2])
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.extra_cull_margin = 100.0
-		fern.add_child(mi)
-		fern_mat.append(m)
-
-
-const FERN_AB := 150.0       # näher dran sieht man den echten
-const FERN_WEIT := 330.0
-const FERN_H := 68.0         # echte Höhe
-
-
-## So hoch steht er im Bild (Höhe durch Abstand): am Camp deutlich über den Bäumen, wächst mit jedem Schritt
+## So hoch steht er im Bild (megafern.gd), auch für die Gucklöcher und das Fernrohr
 func fern_hoehe(ab: float) -> float:
-	return 0.6 * pow(FERN_AB / maxf(ab, FERN_AB), 0.32)  # etwas größer als echt, sonst verschwindet er hinter den Kronen
+	return ferne.hoehe(ab)
 
 
 func _fern_bewegen(delta: float, pp: Vector3) -> void:
@@ -488,36 +467,10 @@ func _fern_bewegen(delta: float, pp: Vector3) -> void:
 	var da: bool = not s.is_empty() and float(s.hp) > 0.0 and is_instance_valid(s.node) and main.cave_of(pp) < 0
 	sturm = move_toward(sturm, (1.0 - smoothstep(170.0, 430.0, ab)) * main.draussen.spaet.dinge[25].sturm_k() if da else 0.0, delta * 0.3)  # Update 165
 	blitz = maxf(0.0, blitz - delta * 2.4)
-	if not da:
-		if fern:
-			fern.visible = false
-		return
-	if fern == null:
-		_fern_bauen()
-		for mi in s.pivot.find_children("*", "MeshInstance3D", true, false):  # der echte übernimmt erst nah dran
-			mi.visibility_range_end = FERN_AB + 8.0
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var weg: Vector3 = main._flat(mp - cam.global_position)
-	var d_: float = weg.length()
-	fern.visible = d_ > FERN_AB
-	if sturm > 0.05:
+	# megawelt186: nach dem Sieg fehlt der Umriss, wenn er gefällt ist, sonst blüht er
+	ferne.lauf(delta, main.cave_of(pp) < 0 and not s.is_empty() and is_instance_valid(s.node) and main.draussen.megawelt.baum_ist() != "faellen")
+	if da and sturm > 0.05:
 		_gewitter(delta, mp)
-	if not fern.visible:
-		return
-	var stell := minf(d_, FERN_WEIT)
-	fern.global_position = main._flat(cam.global_position) + weg.normalized() * stell
-	fern.scale = Vector3.ONE * (fern_hoehe(d_) * stell / FERN_H)
-	if takt_i % 3 == 0:
-		var luft: Color = main.env_res.fog_light_color
-		for m in fern_mat:
-			m.set_shader_parameter("luft", luft)
-			m.set_shader_parameter("tag", main.licht_hell)
-			m.set_shader_parameter("dunst", lerpf(0.12, 0.5, smoothstep(300.0, 1450.0, d_)))
-	fern_mat[1].set_shader_parameter("blitz", blitz * 0.5)
-	fern_mat[2].set_shader_parameter("blitz", blitz)
-	fern.get_child(2).rotation.y = zeit * 0.01
 
 
 ## Wetterleuchten oben in den Wolken. Nichts schlägt ein.
@@ -572,7 +525,7 @@ func _exit_tree() -> void:
 
 
 func lied_spielen(z: int) -> void:
-	if headless or not LIED.has(z) or float(main.cfg.sfx) <= 0.0:
+	if headless or not LIED.has(z) or float(main.cfg.musik) <= 0.0:
 		return
 	if not lieder.has(z):
 		lied_will = z
@@ -583,7 +536,7 @@ func lied_spielen(z: int) -> void:
 	lied_will = 0
 	lied_t[z] = Time.get_ticks_msec() / 1000.0
 	lied_pl.stream = lieder[z]
-	lied_pl.volume_db = -13.0 + linear_to_db(float(main.cfg.sfx) / 100.0)
+	lied_pl.volume_db = -13.0
 	lied_pl.play()
 
 
@@ -816,6 +769,7 @@ func selbsttest() -> Array:
 	for z in RAST:
 		if main.draussen.posten.stufe(z) < 1:
 			f.append("wald rastlager %d" % z)
+	f.append_array(luecken.selbsttest())
 	print("WALDZONEN Fehler: ", f, " Riesen: ", riesen.baum)
 	return f
 

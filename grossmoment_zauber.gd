@@ -301,7 +301,7 @@ class Holz extends "res://grossmoment.gd":
 			wachsen(b, 1.25, 0.8, 2.0)
 			b.visibility_range_end = 160.0
 			blumen.append(b)
-		stoffe = [main.leaf_shader, main.bark_shader, main.zonen.blick_stoff, main.unterholz.stoff, main.boden_mat]
+		stoffe = [main.leaf_shader, main.bark_shader, main.unterholz.stoff, main.boden_mat] + main.zonen.blick_stoffe
 		stoff = StandardMaterial3D.new()
 		stoff.albedo_texture = load("res://textures/mix_holz_glatt.png")
 		stoff.albedo_color = Color(0.86, 0.6, 0.36)

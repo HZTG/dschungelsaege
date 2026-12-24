@@ -85,7 +85,7 @@ func grenze(k: String) -> int:
 
 func preis(k: String) -> float:
 	var lv := mini(stufe(k) + 1, MAX_STUFE)
-	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.75 + 0.25 * lv)
+	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.5 if lv == 1 else 0.75 + 0.25 * lv)  # Lernen kostet die Hälfte, sonst spart man eine ganze Zone lang darauf
 
 
 func ladezeit(k: String, lv := 0) -> float:
@@ -347,7 +347,7 @@ func fx(peer: int, k: String, lv: int, pts: PackedVector3Array) -> void:
 	var pp: Vector3 = p.global_position
 	match k:
 		"ab_wirbel":
-			main.play_sfx("crit", pp, 2.0, 0.7)
+			main.play_sfx("bumm", pp, -5.0, 1.2)
 			kreis(pp + Vector3(0, 1.0, 0), Color(0.75, 0.95, 1.0), reich(k, lv) + 0.5)
 			main.chips(pp + Vector3(0, 1, 0), Color(0.8, 1, 1), 24)
 			main._shake_near(pp, 0.3, 6.0)
@@ -524,7 +524,7 @@ func _wut(p: Node3D, dauer: float) -> void:
 	if p.is_local():
 		main.my_buffs["wut"] = Time.get_ticks_msec() + int(dauer * 1000.0)  # Kreis oben links wie bei den anderen Effekten
 	main.play_sfx("warnung", p.global_position, -4.0, 1.4)
-	main.play_sfx("zisch", p.global_position, 0.0, 1.2)
+	main.play_sfx("dampf", p.global_position, 4.0, 1.0)
 	main.float_text(p.global_position + Vector3(0, 2.8, 0), "WUUUT!", ORANGE, 100)
 	kreis(main._flat(p.global_position) + Vector3(0, 0.15, 0), ORANGE, 2.5)
 	if glut == null:
@@ -561,7 +561,7 @@ func _wut(p: Node3D, dauer: float) -> void:
 	for n in weg:
 		if is_instance_valid(n):
 			n.queue_free()
-	main.play_sfx("zisch", p.global_position, -4.0, 0.7)
+	main.play_sfx("dampf", p.global_position, 0.0, 0.8)
 
 
 func _dampf(an: Node3D, ort: Vector3, hin: Vector3, gr: float, dauer: float) -> CPUParticles3D:
@@ -595,7 +595,7 @@ func _riese(von: Vector3, ort: Vector3, dick: float) -> void:
 		ax.transform = Transform3D(ruhe.rotated(achse, (1.0 - k) * -4.2), platz + Vector3(0, (1.0 - k) * 26.0, 0) + her * (1.0 - k) * 5.0)
 	bild.call(0.0)
 	kreis(ort + Vector3(0, 0.12, 0), GOLD, dick + 2.5, FALLZEIT)  # Schatten-Ring: hier kommt sie runter
-	main.play_sfx("wusch", ort, 4.0, 0.5)
+	main.play_sfx("schwung", ort, 1.0, 0.8)
 	var tw := ax.create_tween()
 	tw.tween_method(bild, 0.0, 1.0, FALLZEIT)
 	tw.tween_callback(func():
@@ -763,7 +763,7 @@ func _wind_bild(p: Node3D) -> void:
 	if an != wind.emitting:
 		wind.emitting = an
 		if an:
-			main.play_sfx("wusch", null, -14.0, 1.5)
+			main.play_sfx("schwung", null, -17.0, 1.5)
 
 
 ## Boost "Zielauge": vier goldene Pfeile drehen sich um den Kombo-Punkt (player._place_weak)
@@ -793,7 +793,7 @@ func atem_fx() -> void:
 	if headless or p == null:
 		return
 	main.float_text(p.global_position + _vorne(p) * 1.6 + Vector3(0, 2.0, 0), "Puh, Combo gerettet!", Color(0.65, 0.9, 1.0), 60)
-	main.play_sfx("zisch", null, -12.0, 1.6)
+	main.play_sfx("pusten", null, -8.0, 0.9)
 	wolke("DampfWolke", p.global_position + _vorne(p) * 1.2 + Vector3(0, 1.3, 0), 5, 0.2, 1.5, Color.WHITE, 0.6)
 
 

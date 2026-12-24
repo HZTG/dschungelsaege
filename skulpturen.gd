@@ -102,7 +102,7 @@ func starten(s: int, motiv: String, abstand := true) -> bool:
 ## Zwischenstand vom Schnitzer (für die anderen und zum Weitermachen)
 @rpc("any_peer", "call_local", "unreliable")
 func req_stand(p: float, fein: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(p) or not is_finite(fein):
 		return
 	var b: Dictionary = pd().bock
 	if int(b.get("peer", 0)) != main._sender():
@@ -166,7 +166,7 @@ func req_start(motiv: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_fertig(fein: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(fein):
 		var s: int = main._sender()
 		if fertig(s, fein) < 0:
 			var b: Dictionary = pd().bock
@@ -200,8 +200,8 @@ func fertig_fx(slot: int) -> void:
 	tw.tween_callback(func():
 		var wp: Vector3 = node.global_transform * (ziel + Vector3(0, 2.0, 0))
 		main.confetti_at(wp)
-		main.play_sfx("klack", wp, 0.0, 0.9)
-		main.play_sfx("coin", wp, -2.0, 1.3))
+		main.play_sfx("plumps", wp, -2.0, 0.9)
+		main.play_sfx("geldregen", wp, 2.0, 1.0))
 
 
 # ---------------------------------------------------------------- Welt
@@ -272,17 +272,7 @@ func bauen() -> void:
 		n.visible = false
 		node.add_child(n)
 		var km := _mi("Besucher", Vector3.ZERO, n)
-		var bl := Label3D.new()
-		bl.font = main.font_bold
-		bl.font_size = 26
-		bl.pixel_size = 0.006
-		bl.outline_size = 14
-		bl.modulate = Color(0.25, 0.14, 0.05)
-		bl.outline_modulate = Color(1, 0.97, 0.88)
-		bl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		bl.position = Vector3(0, 2.4, 0)
-		bl.visible = false
-		n.add_child(bl)
+		var bl: Label3D = preload("res://sprechblasen.gd").neu(n, 2.4)
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 

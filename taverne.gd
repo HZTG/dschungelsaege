@@ -30,7 +30,7 @@ const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3,
 const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleiter-Tier"}
 const AUFTRAG_ARTEN := ["bring", "bring", "foto", "spende", "kapi", "ernte"]
 const RUF_JE := 5
-const MELODIE := [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 4, 2, 0]
+const MELODIE := [0, 0, 7, 5, 4, 0, -3, 0, 5, 5, 9, 7, 4, 2, -5, 0]
 
 var node: Node3D
 var innen: Node3D
@@ -132,8 +132,9 @@ func trinken_fx(s: int, i: int) -> void:
 		tw.tween_method(func(t: float): krug.global_position = von.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.5)
 		tw.tween_callback(func():
 			krug.queue_free()
+			main.play_sfx("schluck", ziel, -2.0)
 			main.float_text(ziel + Vector3(0, 0.6, 0), "Prost!", Color(1, 0.85, 0.4), 60))
-	main.play_sfx("klack", von, -4.0, 1.3)
+	main.play_sfx("prost", von, -6.0, 1.0)
 	_sagen(wirt, ["Zum Wohl!", "Lass es dir schmecken!", "Geht aufs Haus! ...Nein, Spaß."][randi() % 3])
 
 
@@ -206,6 +207,19 @@ func bauen() -> void:
 	node.add_child(haus)
 	fk.teil(haus, GLB, "Taverne", Vector3(0, 0, 4.0))
 	fk.teil(haus, GLB, "TavRiesenkrug", RIESENKRUG)
+	if main.PLATTFORM.harmlos():  # Himbeer-Limo mit Strohhalm
+		var halm := MeshInstance3D.new()
+		var rohr := CylinderMesh.new()
+		rohr.top_radius = 0.13
+		rohr.bottom_radius = 0.13
+		rohr.height = 2.6
+		rohr.radial_segments = 8
+		rohr.material = StandardMaterial3D.new()
+		rohr.material.albedo_color = Color(1.0, 0.95, 0.85)
+		halm.mesh = rohr
+		halm.position = RIESENKRUG + Vector3(0.35, 5.1, 0.2)
+		halm.rotation.z = -0.28
+		haus.add_child(halm)
 	fk.teil(node, GLB, "TavBoden", Vector3(0, 0, -4.65))  # Dielen vom Biergarten
 	innen = Node3D.new()  # alles, was auf den Dielen steht
 	innen.position.y = 0.06
@@ -398,7 +412,7 @@ func _karte(z: Array) -> void:
 		if a.is_empty():
 			s += "Hat gerade keinen Wunsch."
 		elif bool(a.fertig):
-			s += "Erledigt! Morgen gibt es einen neuen Wunsch."
+			s += "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen Wunsch."
 		else:
 			s += "%s\nLohn: [b]%s[/b] und +1 Ruf" % [auftrag_text(a), main.fmt(lohn(a))]
 		wp = (gaeste[int(z[1])].n as Node3D).global_position + Vector3(0, 2.4, 0)

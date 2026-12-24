@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		main.prog["spielzeit"] = float(main.prog.get("spielzeit", 0.0)) + acc
 	acc = 0.0
-	if main.font_bold and gezeigt != str(main.prog.get("weltname", NAME_OHNE)):
+	if main.font_bold and gezeigt != str([main.prog.get("weltname", NAME_OHNE), main.cfg.streamer]):
 		_schreiben()
 
 
@@ -98,15 +98,15 @@ static func dauer(s: int) -> String:
 # ---------------------------------------------------------------- Schild am Camp-Eingang
 
 func _schreiben() -> void:
-	gezeigt = str(main.prog.get("weltname", NAME_OHNE))
+	gezeigt = str([main.prog.get("weltname", NAME_OHNE), main.cfg.streamer])
 	if DisplayServer.get_name() == "headless":
 		return
 	if tafeln.is_empty():
 		_bauen()
-	var n := welt_name()
+	var n := welt_name() if welt_name() != NAME_OHNE else tr(NAME_OHNE)
 	var breit: float = main.font_bold.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
 	for l in tafeln:
-		l.text = n
+		l.text = main.SPRACHE.verdecken(n)
 		l.pixel_size = minf(TAFEL.x - 0.9, breit * 0.0105) / maxf(breit, 1.0)
 
 

@@ -4,8 +4,8 @@ extends Node
 
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
-const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
-	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+const TASTEN := [["", "laufen"], ["sprint", "rennen"], ["jump", "springen"], ["chop", "hacken"], ["shoot", "Waffe gegen Affen"], ["interact", "benutzen, kaufen"],
+	["stamm", "Stamm werfen"], ["inventory", "Rucksack"], ["weltkarte", "Karte"], ["build", "bauen"], ["view", "Ego-Sicht"], ["photo", "Fotos"], ["holztafel", "Holztafel"], ["affensache", "Affen-Sachen wechseln"], ["copy_ip", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 const SPEICHER := preload("res://speicher.gd")
 const WELTEN := preload("res://welten.gd")
@@ -17,6 +17,9 @@ var seite := ""
 var tafel: PanelContainer
 var figur: PanelContainer
 var tafel_titel: Label
+var tafel_rolle: ScrollContainer   # nur am Handy
+var schild: PanelContainer
+var ver: Label
 var seiten := {}        # Name -> Control
 var knoepfe := {}       # Name -> Button
 var weiter: Button
@@ -43,16 +46,16 @@ var bericht_text := ""
 func bauen(bg: Control) -> void:
 	var m = main
 	var stil: Theme = m.guistil.stil_theme()
-	var hoch: int = 128 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
+	var hoch: int = 110 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
 	# Holzschild mit dem Namen
-	var schild := PanelContainer.new()
+	schild = PanelContainer.new()
 	schild.add_theme_stylebox_override("panel", m.guistil.brett())
-	schild.position = Vector2(56, 16 if m.mobile else 44)
+	schild.position = Vector2(56, 12 if m.mobile else 44)
 	bg.add_child(schild)
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", -6)
 	schild.add_child(sv)
-	var titel: Label = m._lbl(sv, 48 if m.mobile else 76, Color(1, 0.82, 0.26))
+	var titel: Label = m._lbl(sv, 42 if m.mobile else 76, Color(1, 0.82, 0.26))
 	titel.text = "TREE'S A CROWD"
 	titel.add_theme_constant_override("outline_size", 16)
 	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
@@ -67,12 +70,12 @@ func bauen(bg: Control) -> void:
 	spalte.theme = stil
 	spalte.position = Vector2(56, hoch)
 	spalte.custom_minimum_size = Vector2(400, 0)
-	spalte.add_theme_constant_override("separation", 9 if m.mobile else 14)
+	spalte.add_theme_constant_override("separation", 6 if m.mobile else 14)
 	bg.add_child(spalte)
-	weiter = _knopf(spalte, "Weiterspielen", 34, 92, func(): m._host(true))
+	weiter = _knopf(spalte, "Weiterspielen", 34, 84 if m.mobile else 92, func(): m._host(true))
 	weiter_text = m._lbl(spalte, 18, LEISE)
 	weiter_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var kn: int = 73 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
+	var kn: int = 80 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
 	for k in [["welten", "Welten"], ["freunde", "Mit Freunden spielen"], ["tasten", "Steuerung"]]:
 		knoepfe[k[0]] = _knopf(spalte, k[1], 25, kn, func(): zeig("" if seite == k[0] else k[0]))
 	_knopf(spalte, "Einstellungen", 25, kn, func():
@@ -94,7 +97,7 @@ func bauen(bg: Control) -> void:
 	m.menu_status.offset_bottom = -64
 	m.menu_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	m.menu_status.text = Engine.get_meta("menu_msg", "")
-	var ver: Label = m._lbl(bg, 16, LEISE)
+	ver = m._lbl(bg, 16, LEISE)
 	ver.text = "Version %d" % m.VERSION
 	if m.probe.hier:
 		ver.text = "Probe bis Zone %d  ·  Version %d" % [m.probe.ENDE, m.VERSION]
@@ -106,7 +109,7 @@ func bauen(bg: Control) -> void:
 	tafel = PanelContainer.new()
 	tafel.theme = stil
 	tafel.add_theme_stylebox_override("panel", m.guistil.brett())
-	tafel.position = Vector2(496, hoch)
+	tafel.position = Vector2(496, 12 if m.mobile else hoch)
 	tafel.custom_minimum_size = Vector2(660, 0)
 	tafel.visible = false
 	bg.add_child(tafel)
@@ -114,10 +117,19 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
-	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update"]:
+	var platz: Control = tv
+	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
+		tafel_rolle = ScrollContainer.new()
+		tafel_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		tv.add_child(tafel_rolle)
+		platz = VBoxContainer.new()
+		platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tafel_rolle.add_child(platz)
+		m.ui_root.resized.connect(_passen)
+	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update", "neu", "gemuet"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 10)
-		tv.add_child(v)
+		platz.add_child(v)
 		seiten[s] = v
 	_welten()
 	_freunde(seiten.freunde)
@@ -136,6 +148,7 @@ func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> But
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, hoch)
+	b.set_meta("finger", main.FINGER_ENG)
 	b.add_theme_font_size_override("font_size", gr)
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -146,19 +159,25 @@ func zeig(s: String) -> void:
 	seite = s
 	sicher = -1
 	tafel.visible = s != ""
-	figur.visible = not (main.mobile and tafel.visible)
+	for c in [figur, schild, ver]:
+		c.visible = not (main.mobile and tafel.visible)
 	for k in seiten:
 		seiten[k].visible = k == s
+	if tafel_rolle:
+		tafel_rolle.scroll_vertical = 0
 	if s == "":
 		return
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
-		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da"}[s]
+		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da", "neu": "Was ist neu?", "gemuet": "Mach es dir gemütlich"}[s]
 	if s == "welten":
 		_welten()
 	if s == "welt":
 		_welt_seite()
 	if s == "name":
 		_name_seite()
+	if s == "tasten":  # vielleicht gerade umbelegt
+		_leer(seiten.tasten)
+		_tasten(seiten.tasten)
 	if s == "umzug":  # Update 166
 		_leer(seiten.umzug)
 		preload("res://umzug.gd").seite(main, seiten.umzug)
@@ -176,6 +195,8 @@ func zeig(s: String) -> void:
 ## Umbrechende Texte kennen ihre Höhe erst einen Moment später
 func _passen() -> void:
 	await get_tree().process_frame
+	if tafel_rolle:
+		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - 128.0)
 	tafel.reset_size()
 
 
@@ -200,7 +221,7 @@ func _weiter_neu() -> void:
 	weiter_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED if da else Node.AUTO_TRANSLATE_MODE_ALWAYS
 	if da:
 		var d := _kurz(i)
-		weiter_text.text = _welt_name(i, d) + "  ·  " + tr(_wo(d))
+		weiter_text.text = main.SPRACHE.verdecken(_welt_name(i, d)) + "  ·  " + tr(_wo(d))
 	for c in weiter.pressed.get_connections():
 		weiter.pressed.disconnect(c.callable)
 	weiter.pressed.connect(func(): _los(i, true) if da else _neu(i))
@@ -280,7 +301,7 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.alignment = BoxContainer.ALIGNMENT_CENTER
 	parent.add_child(n)
-	var nl: Label = main.guistil._label(n, name_text, 24, main.guistil.INK, true)
+	var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(name_text), 24, main.guistil.INK, true)
 	nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	nl.clip_text = true
 	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -292,8 +313,6 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 func _welten() -> void:
 	var v: VBoxContainer = seiten.welten
 	_leer(v)
-	if main.mobile:
-		v = WAHL.rollbar(v)
 	for i in 3:
 		var da := SPEICHER.gibt_es(main._slot_path(i))
 		var r := _karte(v, "card" if da else "card_off")
@@ -312,8 +331,6 @@ func _welten() -> void:
 		_knopf(r, "Spielen", 22, 58, func(): _los(i, true)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	WAHL.zeilen(main, v)
 	_knopf(v, "Welt auf ein anderes Gerät mitnehmen", 18, 50, func(): zeig("umzug")).theme_type_variation = "GhostButton"
-	if main.mobile:
-		v.get_parent().custom_minimum_size.y = minf(v.get_combined_minimum_size().y, 330.0)
 
 
 ## Eine Welt: umbenennen, zu einem früheren Stand zurück, neu anfangen
@@ -340,7 +357,10 @@ func _welt_seite() -> void:
 		_satz(v, "Etwas ist schiefgelaufen? Hier kannst du zu einem früheren Stand zurück:", 18)
 	var rolle := ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rolle.custom_minimum_size.y = minf(150.0 if main.mobile else 330.0, alte.size() * 82.0)
+	if main.mobile:  # dort rollt die ganze Tafel
+		rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:
+		rolle.custom_minimum_size.y = minf(330.0, alte.size() * 82.0)
 	rolle.visible = not alte.is_empty()
 	v.add_child(rolle)
 	var liste := VBoxContainer.new()
@@ -455,6 +475,103 @@ func bericht() -> void:
 	zeig("bericht")
 
 
+## Drei kurze Zeilen nach einem Update, nur ein Mal. NEU_DATEI wird je Update neu gefüllt: version = VERSION des Updates,
+## de und en je drei Zeilen ohne Tasten. Bleibt die Datei, wie sie war, kommt nichts.
+const NEU_DATEI := "res://uebersetzung/neu.json"
+
+
+static func neu_lesen() -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(NEU_DATEI))
+	if not d is Dictionary or not d.get("version") is float or not ["de", "en"].all(func(s): return d.get(s) is Array and not d[s].is_empty()):
+		return {}
+	return d
+
+
+static func neu_test() -> Array:
+	var d := neu_lesen()
+	return [] if not d.is_empty() and ["de", "en"].all(func(s): return d[s].size() == 3 and d[s].all(func(z): return z is String and z.length() <= 90)) else ["neu.json: version, de und en mit je drei Zeilen bis 90 Zeichen"]
+
+
+## Gleich nach dem Start (main._ready). In der Probe nicht, dort liegt das Neue oft hinter dem letzten Tor. Fehlerbericht und Freunde-Seite gehen vor, dann kommt es beim nächsten Mal
+func neues() -> void:
+	var d := neu_lesen()
+	if main.probe.hier or d.is_empty() or int(d.version) > main.VERSION or int(d.version) <= int(main.cfg.neu_gesehen) or seite != "" or not OS.get_cmdline_user_args().is_empty():
+		return
+	main.cfg.neu_gesehen = int(d.version)
+	main._save_settings()
+	if range(3).any(func(i): return SPEICHER.gibt_es(main._slot_path(i))):  # wer neu anfängt, kennt das Alte nicht
+		_neu_seite(d)
+		zeig("neu")
+
+
+func _neu_seite(d: Dictionary) -> void:
+	var v: VBoxContainer = seiten.neu
+	_leer(v)
+	for z in d["en" if int(main.cfg.sprache) == 1 else "de"]:
+		var l := _satz(v, "•  " + str(z), 22)
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_knopf(v, "Alles klar", 24, 60, func(): zeig(""))
+
+
+## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
+## [Frage, [[Antwort, {Einstellung: Wert}], ...]]   Die erste Antwort ist der Zustand am Anfang
+## "hud" vergrößert auch das Startmenü: ab 1.2 liegt dort die Holzfäller-Tafel über dieser Seite, am Handy ist gar kein Platz mehr
+const GEMUET := [
+	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.1}], ["Riesig", {"menu": 1.4, "hud": 1.15}]]],
+	["Darf das Bild wackeln und blitzen?", [["Ja, gern", {"shake": true, "sanft": false}], ["Lieber ruhig", {"shake": false, "sanft": true}]]],
+	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
+
+
+## Gleich nach dem Start (main._ready). Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
+func gemuetlich() -> void:
+	if main.cfg.gemuet or seite != "" or not OS.get_cmdline_user_args().is_empty():
+		return
+	main.cfg.gemuet = true
+	main._save_settings()
+	if not range(3).any(func(i): return SPEICHER.gibt_es(main._slot_path(i))):
+		_gemuet_seite()
+		zeig("gemuet")
+
+
+func _gemuet_seite() -> void:
+	var v: VBoxContainer = seiten.gemuet
+	_leer(v)
+	for frage in GEMUET:
+		_satz(v, frage[0], 22)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 10)
+		v.add_child(r)
+		for a in frage[1]:
+			var werte: Dictionary = a[1].duplicate()
+			if main.mobile:
+				werte.erase("hud")
+			var an: bool = werte.keys().all(func(k): return main.cfg[k] == werte[k])
+			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 52, func(): _gemuet_wahl(werte))
+			b.theme_type_variation = "AnKnopf" if an else "AusKnopf"
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
+	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
+	_knopf(v, "Passt so", 26, 60, func(): zeig(""))
+
+
+func _gemuet_wahl(werte: Dictionary) -> void:
+	main.cfg.merge(werte, true)
+	main._apply_settings()
+	main._save_settings()
+	_gemuet_seite.call_deferred()   # der gedrückte Knopf darf nicht mitten im Druck verschwinden
+	_passen.call_deferred()
+
+
+static func gemuet_test(cfg: Dictionary) -> Array:
+	var f := []
+	for frage in GEMUET:
+		for a in frage[1]:
+			for k in a[1]:
+				if not cfg.has(k) or typeof(cfg[k]) != typeof(a[1][k]):
+					f.append("Erste Fragen: Einstellung %s passt nicht" % k)
+	return f
+
+
 ## Handy: Godot weiß nicht, ob WLAN da ist. Also einmal fragen, mit Größe; die Antwort gilt für alle Updates danach.
 func update_frage() -> void:
 	var gr := await _update_groesse()
@@ -537,6 +654,7 @@ func _freunde(v: VBoxContainer) -> void:
 	m.ip_edit = LineEdit.new()
 	m.ip_edit.placeholder_text = "z. B. KQ3-7XBA"
 	m.ip_edit.text = Engine.get_meta("freundcode", "")
+	m.ip_edit.secret = m.cfg.streamer
 	m.ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.ip_edit.custom_minimum_size = Vector2(0, 64)
 	m.ip_edit.add_theme_font_size_override("font_size", 28)
@@ -564,7 +682,7 @@ func _freunde(v: VBoxContainer) -> void:
 	eigen_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var kop := _knopf(eigen, "Kopieren", 22, 58, func(): pass)
 	kop.pressed.connect(func():
-		DisplayServer.clipboard_set(eigen_code.text)
+		DisplayServer.clipboard_set(m.einladen.mein_code())
 		kop.text = "Kopiert!"
 		await get_tree().create_timer(1.5).timeout
 		kop.text = "Kopieren")
@@ -639,7 +757,7 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.alignment = BoxContainer.ALIGNMENT_CENTER
 		r.add_child(n)
-		var nl: Label = main.guistil._label(n, str(f.name), 22, main.guistil.INK, true)
+		var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(main.SPRACHE.person(str(f.name))), 22, main.guistil.INK, true)
 		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		nl.clip_text = true
 		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -651,7 +769,10 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
 	freunde_rolle.visible = not alle.is_empty()
-	freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, (90.0 if main.einladen.netz else 150.0) if main.mobile else 360.0)
+	if main.mobile:
+		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:
+		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0)
 	_eigener_code()
 	_passen()
 
@@ -661,12 +782,20 @@ func _eigener_code() -> void:
 	var platz: bool = not (main.mobile and stand_karte.visible)  # Handy: Meldung und Einladen passen nicht zusammen aufs Bild
 	eigen.visible = platz and code != ""
 	eigen_hilfe.visible = platz
-	eigen_code.text = code
+	eigen_code.text = main.SPRACHE.verdecken(code)
 	var an: bool = main.einladen.netz != null
 	netz_zeile.visible = platz
 	netz_knopf.text = "Über das Internet: an" if an else "Über das Internet: aus"
 	netz_hilfe.text = "Zum Ausprobieren: Ihr müsst es beide anhaben. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse." if an else "Klappt es nicht? Macht beide diesen Schalter an."
 	eigen_hilfe.text = ("Starte deine Welt und schick deinem Freund den Code." if main.einladen.netz else "Schick ihn deinen Freunden.") if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
+
+
+## Name der Taste, wie sie gerade belegt ist und auf dieser Tastatur heißt ("" = die vier Lauftasten, zum Beispiel WASD)
+func _taste(akt: String) -> String:
+	if akt == "":
+		var vier := ["move_forward", "move_left", "move_back", "move_right"].map(_taste)
+		return ("" if vier.all(func(x): return x.length() == 1) else " ").join(vier)
+	return main._bind_text(akt).split(" / ")[0] if InputMap.has_action(akt) else akt
 
 
 func _tasten(v: VBoxContainer) -> void:
@@ -690,7 +819,7 @@ func _tasten(v: VBoxContainer) -> void:
 		kappe.add_theme_stylebox_override("panel", sb)
 		kappe.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		g.add_child(kappe)
-		main.guistil._label(kappe, t[0] if t[0] != "Z" else main._bind_text("holztafel"), 17, main.guistil.INK, true)
+		main.guistil._label(kappe, t[0] if main.mobile else _taste(t[0]), 17, main.guistil.INK, true)
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)
@@ -720,10 +849,11 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m.name_edit = LineEdit.new()
 	m.name_edit.placeholder_text = "Dein Name"
 	if str(m.cfg.name).strip_edges() == "":  # einmal würfeln und behalten: am Namen hängen Haus, Äxte und Rucksack
-		m.cfg.name = "Holzfäller%d" % (randi() % 100)
+		m.cfg.name = ("Lumberjack%d" if int(m.cfg.sprache) == 1 else "Holzfäller%d") % (randi() % 100)
 		m._save_settings()
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
+	m.name_edit.secret = m.cfg.streamer
 	m.name_edit.custom_minimum_size = Vector2(380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
 	v.add_child(m.name_edit)
@@ -772,6 +902,11 @@ func posen() -> void:
 		_weiter_neu()
 	Engine.set_meta("absturz", main.absturz._bericht("user://gibtsnicht.cfg"))
 	bericht()
+	_neu_seite(neu_lesen())
+	_gemuet_seite()
+	main.shot_posen.append(["gemuet_riesig", func():
+		seiten.gemuet.get_child(1).get_child(2).pressed.emit()
+		zeig("gemuet")])
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()

@@ -38,6 +38,10 @@ const Baum := preload("res://ecken_baum.gd")
 const Fels := preload("res://ecken_fels.gd")
 const Wesen := preload("res://ecken_wesen.gd")
 const Spur := preload("res://ecken_spur.gd")
+const Orte := preload("res://runde_orte.gd")     # Update 181: ab Runde 2 stehen hier auch andere Dinge
+const Gross := preload("res://runde_gross.gd")
+const Erinnern := preload("res://runde_erinnern.gd")
+const Story := preload("res://runde_story.gd")
 
 var main: Node
 var d: Node                   # draussen.gd
@@ -47,6 +51,7 @@ var brief: Array = ["", ""]   # offener Brief [Titel, Text]
 var _plaetze: Array = []      # [{p, ry, weg, k, seite, z}]
 var _felder := {}
 var _saat := -1
+var _runde := 1
 var takt := 0.0
 var stand_t := 0.0
 var harz := {}                # Baum -> Node3D (oder null ohne Bild)
@@ -139,7 +144,7 @@ func kreise() -> Array:
 # ---------------------------------------------------------------- Mischen
 
 ## Welche Art steht auf welchem Platz? Hängt nur von der Mischung ab, alle rechnen dasselbe aus.
-func mischen(saat: int) -> PackedStringArray:
+func mischen(saat: int, runde := 1) -> PackedStringArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = saat
 	var normal: Array = ARTEN.keys().filter(func(a): return not a in SELTEN)
@@ -163,21 +168,31 @@ func mischen(saat: int) -> PackedStringArray:
 	aus[rng.randi_range(4, 11) * JE_ZONE + 1] = "unbekannt"           # Zone 5 bis 12: die Spuren laufen vier Zonen
 	aus[rng.randi_range(1, 3) * JE_ZONE] = "regenbogen"               # Zone 2 bis 4
 	aus[rng.randi_range(20, 24) * JE_ZONE] = "regenbogen"             # Zone 21 bis 25
-	return aus
+	return Orte.legen(aus, runde, JE_ZONE, SELTEN)
+
+
+## Alte Art oder ein Ding der Runde
+func name_von(art: String) -> String:
+	return ARTEN.get(art, Orte.NAMEN.get(art, ""))
 
 
 func _klasse(art: String) -> Object:
+	if Orte.ist_kette(art):
+		return Story
 	return {"tuer": Baum.Tuer, "gesicht": Baum.Gesicht, "hohl": Baum.Hohl, "gold": Baum.Gold, "papagei": Baum.Papagei,
 		"wasserfall": Fels.Wasserfall, "echo": Fels.Echo, "bruecke": Fels.Bruecke, "huegel": Fels.Huegel, "kegel": Fels.Kegelhang,
 		"ameisen": Wesen.Ameisen, "tiere": Wesen.Tiere, "wanderer": Wesen.Wanderer, "seerosen": Wesen.Seerosen,
-		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen}[art]
+		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen,
+		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss,
+		"altlager": Erinnern.Altlager, "museum": Erinnern.Museum, "kenner": Erinnern.Kenner}[art]
 
 
 func aufstellen(saat: int) -> void:
 	_abraeumen()
 	_saat = saat
+	_runde = main.season
 	var zahl := {}
-	var arten := mischen(saat)
+	var arten := mischen(saat, _runde)
 	for i in arten.size():
 		var n: Node = _klasse(arten[i]).new()
 		n.name = "Ecke%d" % i
@@ -253,18 +268,19 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 	var mu: Node = main.funktionen.museum if main.funktionen else null
 	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
 		mu.fund("eck_" + art, s, ort(i).p)
+	d.insel.runde.gefunden(art)
 	main.sync_prog.rpc(main.prog)
 	entdeckt_fx.rpc(art, main._pname(s), main.fmt(m), zahl_gefunden(), nach)
 
 
 @rpc("authority", "call_local", "reliable")
 func entdeckt_fx(art: String, wer: String, geld: String, n: int, nach: float) -> void:
-	if headless or not ARTEN.has(art):
+	if headless or name_von(art) == "":
 		return
 	await get_tree().create_timer(nach).timeout
 	if not main.in_game:
 		return
-	main.meld.gross("ENTDECKT: " + tr(ARTEN[art]).to_upper(), "%s hat den Ort gefunden. +%s Geld" % [wer, geld], "%d von %d geheimen Orten gefunden" % [n, plaetze().size()], main.meld.GOLD, "eck_" + art, "")
+	main.meld.gross("ENTDECKT: " + tr(name_von(art)).to_upper(), "%s hat den Ort gefunden. +%s Geld" % [wer, geld], "%d von %d geheimen Orten gefunden" % [n, plaetze().size()], main.meld.GOLD, "eck_" + art, "")
 	main.play_fanfare()
 
 
@@ -281,7 +297,7 @@ func _process(delta: float) -> void:
 			daten()["s"] = randi() % 1000000000
 			main.sync_prog.rpc(main.prog)
 		var saat := int(main.prog.get("eck", {}).get("s", -1))
-		if saat >= 0 and saat != _saat:
+		if saat >= 0 and (saat != _saat or main.season != _runde):
 			aufstellen(saat)
 		if host:
 			_nah_sehen()
@@ -302,7 +318,14 @@ func _process(delta: float) -> void:
 				if n.wach:
 					var s: Array = n.stand()
 					if not s.is_empty():
-						stand_rpc.rpc(n.z, s)
+						stand_rpc.rpc(n.z, n.art, s)
+
+
+## Bewegte Böden (Riesenrad)
+func _physics_process(delta: float) -> void:
+	for n in dinge:
+		if n.node:
+			n.physik(delta)
 
 
 func _nah_sehen() -> void:
@@ -413,13 +436,13 @@ func req(i: int, was: String, n: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func fx(i: int, was: String, dat: Array) -> void:
-	if i >= 0 and i < dinge.size() and (dinge[i].node != null or dinge[i].art in ["wanderer", "kegel", "ameisen"]):
+	if i >= 0 and i < dinge.size() and (dinge[i].node != null or dinge[i].art in ["wanderer", "kegel", "ameisen"] or Orte.NAMEN.has(dinge[i].art)):
 		dinge[i].fx(was, dat)
 
 
 @rpc("authority", "unreliable_ordered")
-func stand_rpc(i: int, s: Array) -> void:
-	if i >= 0 and i < dinge.size():
+func stand_rpc(i: int, art: String, s: Array) -> void:
+	if i >= 0 and i < dinge.size() and dinge[i].art == art:  # in den ersten Sekunden einer Runde steht hier noch das Alte
 		dinge[i].setze(s)
 
 
@@ -518,7 +541,7 @@ func karte() -> Array:
 	for n in dinge:
 		var s := stand_von(n.z)
 		if s > 0:
-			a.append([ort(n.z).p, ARTEN[n.art], n.art, s == 2])
+			a.append([ort(n.z).p, name_von(n.art), n.art, s == 2])
 	return a
 
 

@@ -24,6 +24,7 @@ const WOHER := {
 	"kokos": [FRUCHT, ""], "melone": [FRUCHT, ""], "banane": [FRUCHT, ""], "gold": ["Fällt ganz selten aus einer Baumkrone.", ""],
 	"juwel": ["Steckt in Tempeln und in großen Wächtern.", "", "Damit machst du deine Axt stärker."],
 	"fisch": [ANGELN, "teich", "Grill ihn am Lagerfeuer."], "kugelfisch": [ANGELN, "teich"], "goldfisch": [ANGELN, "teich"], "stiefel": [ANGELN, "teich"], "ente": [ANGELN, "teich", "Der Kurator im Museum möchte eine."],
+	"honig": ["Machen deine Bienen auf der Bienenwiese.", "Bienenwiese", "Je mehr Blumen blühen, desto mehr Honig gibt es."],
 	"grillfisch": ["Grill einen Barsch am Lagerfeuer.", "feuer"],
 	"stuhl": [SCHREINER, "schreinerei"], "tisch": [SCHREINER, "schreinerei"], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
 	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei"], "fass": [SCHREINER, "schreinerei"], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei"],
@@ -70,7 +71,7 @@ func sperren(k: String, an: bool) -> void:
 	d[k] = an
 	main.cfg["sperre"] = d
 	main._save_settings()
-	main.play_sfx("klack", null, -8.0, 1.2 if an else 0.9)
+	main.play_sfx("kiste", null, -12.0, 1.4)
 	_neu()
 
 

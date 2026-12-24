@@ -36,6 +36,11 @@ var sockel_n := 0
 # ---- Gnom Gustav
 var gnom: Node3D
 var gnom_t := 90.0
+var gnom_da := {}                  # Host: Spieler -> wann sein Gnom auftauchte, solange er noch zählt
+var gnom_zuletzt := {}
+const GNOM_S := 30.0               # so lange bleibt er
+const GNOM_ALT := 50000            # ms: so lange gilt er beim Host, mit Luft für schlechte Leitungen
+const GNOM_PAUSE := 140000         # ms: öfter kommt keiner (_gnom_tick: frühestens nach 150 s)
 var gnom_left := 0.0
 var gnom_flee := false
 var gnom_hop := 0.0
@@ -54,7 +59,6 @@ var party_confetti: CPUParticles3D
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
-	_make_sounds()
 	sockel = preload("res://entensockel.gd").new()
 	sockel.main = main
 	add_child(sockel)
@@ -65,29 +69,6 @@ func _ready() -> void:
 	_make_leaves()
 	_make_enten()
 	_make_schwert()
-
-
-func _make_sounds() -> void:
-	var rate := 22050
-	var s := PackedFloat32Array()  # Boing: Ton gleitet hoch
-	s.resize(int(rate * 0.45))
-	var ph := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		ph += TAU * (150.0 + 520.0 * (1.0 - exp(-t * 9.0)) + 25.0 * sin(t * 70.0)) / rate
-		s[i] = sin(ph) * exp(-t * 6.0) * 0.6
-	main.sfx["boing"] = main._wav(s, rate)
-	var q := PackedFloat32Array()  # Quak: zwei naselnde Toene
-	q.resize(int(rate * 0.32))
-	ph = 0.0
-	for i in q.size():
-		var t := float(i) / rate
-		var f := 520.0 - 180.0 * t if t < 0.14 else 470.0 - 120.0 * (t - 0.14)
-		ph += TAU * f / rate
-		var env := sin(PI * clampf(t / 0.14, 0.0, 1.0)) if t < 0.14 else sin(PI * clampf((t - 0.15) / 0.17, 0.0, 1.0))
-		q[i] = (signf(sin(ph)) * 0.25 + sin(ph * 2.0) * 0.3 + sin(ph * 3.0) * 0.15) * env * 0.7
-	main.sfx["quak"] = main._wav(q, rate)
-	main.sfx["zisch"] = main._wav(main._synth_tones(rate, [1568.0, 2093.0, 2637.0, 3136.0], 0.05, 0.4), rate)
 
 
 func _me() -> Node3D:
@@ -416,10 +397,10 @@ func _enten_tick(delta: float, pp: Vector3) -> void:
 		var d := pp.distance_to(n.position)
 		if d < 22.0 and ente_quak <= 0.0:  # leises Quaken verraet sie
 			ente_quak = randf_range(5.0, 9.0)
-			main.play_sfx("quak", n.position, -10.0, randf_range(0.9, 1.2))
+			main.play_sfx("ente", n.position, -17.0, randf_range(0.9, 1.2))
 		if d < 1.8:
 			enten_local[i] = true
-			main.play_sfx("quak", null, 0.0, 1.0)
+			main.play_sfx("ente", null, -7.0, 1.0)
 			req_ente.rpc_id(1, i)
 
 
@@ -427,7 +408,9 @@ func _enten_tick(delta: float, pp: Vector3) -> void:
 func req_ente(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= ENTEN_N:
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, ente_pos(i), 1.8):
+		return
 	var have: Array = main.prog.get("enten", []).duplicate()
 	if have.has(i):
 		return
@@ -487,10 +470,14 @@ func _gnom_tick(delta: float, pl: Node3D) -> void:
 		gnom_t = randf_range(150.0, 300.0)
 		var fwd: Vector3 = Basis(Vector3.UP, pl.yaw) * Vector3(0, 0, -1)
 		var p := pp + fwd * 16.0 + fwd.cross(Vector3.UP) * randf_range(-6.0, 6.0)
+		if main.draussen and main.draussen.spaet.frei_halten(p, 1.0):
+			gnom_t = 5.0  # nicht mitten in einem Ort (z. B. in der Hecke), gleich noch einmal
+			return
 		gnom = _make_gnom()
 		gnom.position = Vector3(p.x, 0.0, p.z)
 		add_child(gnom)
-		gnom_left = 30.0
+		req_gnom_da.rpc_id(1)
+		gnom_left = GNOM_S
 		gnom_flee = false
 		main.play_sfx("kicher", gnom.position, 0.0, 1.5)
 		main.notify_local("Was war das? Ein kleiner Gnom kichert im Gebüsch... Fang ihn!")
@@ -529,11 +516,28 @@ func _gnom_gone() -> void:
 	gnom = null
 
 
+## Jeder hat seinen eigenen Gnom. Der Host merkt sich, dass gerade einer da ist, sonst könnte ein Gast ohne Gnom kassieren.
+@rpc("any_peer", "call_local", "reliable")
+func req_gnom_da() -> void:
+	if not multiplayer.is_server() or main.unlocked_zone < 2:
+		return
+	var s: int = main._sender()
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - int(gnom_zuletzt.get(s, -GNOM_PAUSE)) >= GNOM_PAUSE:
+		gnom_zuletzt[s] = jetzt
+		gnom_da[s] = jetzt
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_gnom(pos: Vector3) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not pos.is_finite():
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if Time.get_ticks_msec() - int(gnom_da.get(s, -GNOM_ALT)) >= GNOM_ALT:
+		return
+	gnom_da[s] = -GNOM_ALT  # vor dem Warten: jeder Gnom zählt nur einmal
+	if not await main.netzwelt.war_bei(s, pos, 1.6):
+		return
 	main.prog["gnom"] = int(main.prog.get("gnom", 0)) + 1
 	main._server_spawn_drop(Vector3(pos.x, 0, pos.z), "juwel", 0)
 	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0
@@ -610,9 +614,11 @@ func use(_t: Array) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_schwert() -> void:
-	if not multiplayer.is_server() or bool(main.prog.get("excal", false)):
+	if not multiplayer.is_server():
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, schwert_pos(), 3.5) or bool(main.prog.get("excal", false)):
+		return
 	var n := int(main.prog.get("schwert_n", 0)) + 1
 	main.prog["schwert_n"] = n
 	if n < SCHWERT_TRIES:
@@ -693,7 +699,7 @@ func party(secs: float, who: String, txt := "") -> void:
 		return
 	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
 	main.play_fanfare()
-	main.play_sfx("zisch", null, 0.0, 1.0)
+	main.play_sfx("rakete", null, 4.0, 1.0)
 	if not party_lights.is_empty():
 		return
 	for i in 4:

@@ -1,12 +1,12 @@
 extends Node
 ## Update 168 "Neues im Wald": verteilt sechs kleine Entdeckungen, damit draussen.gd nur einen Haken braucht.
-## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd (Grundklasse waldding.gd)
+## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd, zwischen.gd (Grundklasse waldding.gd)
 ## Damit niemand überrollt wird, zählt der Host die Spielzeit nach der Einführung (prog.wn.t) und gibt eins nach dem anderen frei (AB).
 ## Stand: prog.wn {"t": Sekunden, je Teil ein eigener Schlüssel}
 
-const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2]}  # [Minuten Spielzeit, freie Zone]
+const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2], "zwischen": [0, 13], "bad": [0, 15]}  # [Minuten Spielzeit, freie Zone]
 ## Einmal gesucht (platz), dann festgeschrieben: sonst stünde alles woanders, sobald ein anderes Update Bäume wegnimmt, und Opas Fotos passten nicht mehr.
-const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-72.38, 0, 163.54)}
+const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-70.78, 0, 164.74)}
 const ALT_ZONE := 4                 # wer schon so weit ist, hat die ersten Minuten längst hinter sich
 const TIPPS := [
 	"Tipp: Manche Stümpfe erzählen eine Geschichte. Schau auf die Jahresringe und drück [E].",
@@ -26,7 +26,7 @@ var _plaetze := {}
 
 
 func _ready() -> void:
-	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"]]:
+	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"], ["zwischen", "res://zwischen2.gd"], ["bad", "res://froschbad.gd"]]:
 		if not ResourceLoader.exists(e[1]):
 			continue
 		var t: Node = load(e[1]).new()
@@ -94,7 +94,7 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 			best.frei = minf(best.frei, main._flat(best.p).distance_to(main._flat(m[0])) - float(m[1]) - r)
 	for i in 0 if FEST.has(z) else 4000:
 		var p: Vector3 = main._at_q(rng.randf() * TAU, lerpf(main.ZR[z - 1] + r + 4.0, main.ZR[z] - r - 4.0, rng.randf()))
-		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p):
+		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p) or d.bahn.frei_halten(p, r):
 			continue
 		var luft := INF
 		for m in meiden:
@@ -155,6 +155,7 @@ func geheimnisse() -> Array:
 			a.append(main.lichtung_pos(z))
 	for id in teile:
 		a.append_array(teile[id].spuerbar())
+	a.append_array(d.verborgen.geheimnisse())
 	return a
 
 

@@ -99,7 +99,7 @@ func setzen() -> void:
 		fw.append(LP.VIERTEL[LP.PLAN[k][6]][1])
 		if not headless:
 			var zu: int = main.funktionen.noch_zu(k) if main.funktionen else 0  # Bauplatz noch leer: sagen, ab wann
-			_text(k, str(LP.PLAN[k][5]) + ("\nab Zone %d" % zu if zu > 0 else ""), t, Vector3(0, BY + BH * 0.5, 0), 0.072, B - 0.16, 30.0, 0.18 if zu > 0 else 0.27)
+			_text(k, str(LP.PLAN[k][5]) + ("\nab Zone %d" % zu if zu > int(main.unlocked_zone) else "\nkommt bald" if zu > 0 else ""), t, Vector3(0, BY + BH * 0.5, 0), 0.072, B - 0.16, 30.0, 0.18 if zu > 0 else 0.27)
 	_kollision(xk)
 	if headless:
 		return

@@ -186,7 +186,7 @@ func _process(delta: float) -> void:
 		for c in chimes:
 			if is_instance_valid(c) and lp and c.global_position.distance_to(lp.global_position) < 18.0:
 				for j in 3:
-					get_tree().create_timer(0.12 * j + randf() * 0.05).timeout.connect(func(): main.play_sfx("ping", c.global_position + Vector3(0, 2, 0), -16.0, [1.0, 1.25, 1.5, 0.75][randi() % 4]))
+					get_tree().create_timer(0.12 * j + randf() * 0.05).timeout.connect(func(): main.play_sfx("z_kling", c.global_position + Vector3(0, 2, 0), -13.0, [1.0, 1.25, 1.5, 0.75][randi() % 4]))
 				break
 	for z in puz_nodes:
 		var rr: Array = puz_nodes[z].raeder
@@ -301,7 +301,7 @@ func rest_fx(peer: int, kind: String) -> void:
 		return
 	main.chips(p.global_position + Vector3(0, 1.6, 0), Color(0.8, 0.9, 1.0), 10)
 	if peer == multiplayer.get_unique_id():
-		main.play_sfx("schnurr", null, -8.0, 1.3)
+		main.play_sfx("sz_schnarch", null, -4.0, 1.6)
 		main.notify_local("Zzz... ausgeruht! +%d %% Schaden für %d Minuten." % [int(round((REST[kind][1] - 1.0) * 100.0)), int(REST[kind][0] / 60.0)])
 
 
@@ -375,7 +375,7 @@ func fill() -> void:
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		main._btn(v, "Rad %d drehen" % (k + 1), true, func():
 			_turn(puz_state[z], k)
-			main.play_sfx("klack", null, -6.0, 0.8 + 0.15 * k)
+			main.play_sfx("hammer", null, -11.0, 0.8 + 0.15 * k)
 			if _solved(puz_state[z]):
 				req_puzzle.rpc_id(1, z, puz_state[z])
 				main.open_overlay("")
@@ -399,12 +399,14 @@ func reward(z: int) -> float:
 func req_puzzle(z: int, st: Array) -> void:
 	if not multiplayer.is_server() or not z in PUZ_ZONES or st.size() != 3 or not _solved(st):
 		return
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, puz_pos(z), 4.0):
+		return
 	var done: Array = main.prog.get("puzzle", [])
 	if z in done:
 		return
 	done.append(z)
 	main.prog["puzzle"] = done
-	var s: int = main._sender()
 	var geld := reward(z)
 	main.money += geld
 	main._give(s, "juwel", 1)

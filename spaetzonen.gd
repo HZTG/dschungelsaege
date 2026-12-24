@@ -1,17 +1,38 @@
 extends Node
 ## Update 149 "In späteren Zonen soll mehr sein" (Adrian, 22.12.): sechs große Entdeckungen (Update 165: dazu fünf große Ereignisse), jede in ihrer Zone neben einem Waldweg.
+##    3 Klapper-Klaus        spaet_klaus.gd    die Rippen eines Saurier-Gerippes sind ein Xylofon: Lied des Tages spielen, dann tanzt er (vv-mitte)
+##    5 Bananenschiff        spaet_banane.gd   eine Schiffschaukel für acht, wer im Takt Schwung gibt, holt den Bananenregen (vv-mitte)
+##    6 Schiff im Baum       spaet_schiff.gd   Wendeltreppe an Deck, Steuerrad, Glocke, und die Kanone schießt euch über die Kronen (vv-mitte)
 ##    8 Wilde Stammrutsche   spaet_rutsche.gd  Wendeltreppe um einen Riesenstumpf, im Boot eine Holzrinne hinunter
 ##   11 Schildkröte Trude    spaet_trude.gd    ein Mooshügel wacht auf und trägt euch auf dem Rücken über die Waldwege
+##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
 ##   14 Ahorn-Sägewerk       spaet_saege.gd    drei Teile im Laub suchen, einsetzen, das alte Sägewerk läuft wieder
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
+##   12 Große Kuckucksuhr    spaet_kuckuck.gd  zusammen am Seil ziehen: der Kuckuck kommt heraus, die Scheibe mit den Holzfällern dreht sich (zonen183)
+##   16 Geysir-Floß          spaet_geysir.gd   den Ofen heizen, bis die Druckuhr rot ist: eine Wassersäule hebt das Floß über die Kronen (zonen183)
+##   19 Mondtheater          spaet_mondtheater.gd  der eigene Schatten spielt mit: Baum fällen, Sterne pflücken, Mond schieben (zonen183)
+##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
 ## Plätze hängen nur von der Karte ab (alle sehen dasselbe). Dort wachsen von Anfang an keine Bäume (draussen.frei_halten).
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
+	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Mega-Baum gehört?"],
+	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
+	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
+	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
+	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
+	6: ["spaet_schiff", "Schiff im Baum", 12.0, "WER PARKT\nDENN SO?", "Lumi: Da hängt ein Schiff in den Bäumen! Wer hat denn da falsch eingeparkt?"],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
+	16: ["spaet_geysir", "Geysir-Floß", 12.0, "ACHTUNG!\nES FAUCHT", "Lumi: Autsch, ist das heiß hier! Da vorne schnauft der Boden, und ein Floß liegt darauf."],
+	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
+	19: ["spaet_mondtheater", "Mondtheater", 12.5, "HEUTE ABEND\nIHR SELBST!", "Lumi: Hinter der Leinwand laufen riesige Schatten herum. Lass uns nachsehen, wer das ist!"],
+	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
 	17: ["spaet_baum", "Flüster-Baum", 9.5, "BITTE\nANKLOPFEN", "Lumi: Alles ist grau hier. Aber ein Baum flüstert. Ich höre ihn ganz leise!"],
 	20: ["spaet_wal", "Holzwal", 12.5, "SCHAU MAL\nNACH OBEN", "Lumi: Da oben im Nebel schwimmt etwas. Etwas sehr, sehr Großes!"],
@@ -20,9 +41,13 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
-	25: ["spaet_mega", "Lager am Mega-Baum", 18.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
+	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
+const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
+const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
+const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
+const WALDWUNSCH := preload("res://waldwunsch.gd").PLAETZE
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
 const ENTDECKT := 15.0        # x Holzwert der Zone
@@ -33,8 +58,13 @@ var headless := DisplayServer.get_name() == "headless"
 var dinge := {}               # Zone -> spaet_ding
 var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereignissen)
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
+var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Schild am ersten Stumpf)
+var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
+var gaeste_dinge := {}        # vv-mitte: Nummer ab -10 abwärts -> mitfahrt.gd (Sachen im Camp, auf denen man sitzt)
 var schilder := {}            # Zone -> Node3D
+var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
+var _wald := {}
 var _felder := {}             # 8-m-Feld -> [[Mitte, Radius]...]
 var takt := 0.0
 var stand_t := 0.0
@@ -54,7 +84,7 @@ func _ready() -> void:
 		n.z = z
 		add_child(n)
 		dinge[z] = n
-	for k in [["fund", "fundwerk"], ["opa", "opaspur"]]:
+	for k in [["fund", "fundwerk"], ["opa", "opaspur"], ["nest", "affennest"], ["schleife", "schleife"]]:
 		var n: Node = load("res://%s.gd" % k[1]).new()
 		n.name = k[1].capitalize()
 		n.main = main
@@ -86,21 +116,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func himmel(v: Vector3) -> String:
-	return tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])
-
-
-func bauen() -> void:
-	if headless:
-		return
-	var kl = preload("res://klang.gd")
-	var zo: Node = main.zonen
-	main.sfx["sz_horn"] = main._wav(zo._ton(22050, 2.6, func(t): return (sin(TAU * 98.0 * t) + 0.6 * sin(TAU * 196.0 * t + 0.4 * sin(t * 28.0)) + 0.35 * sin(TAU * 294.0 * t)) * minf(1.0, t * 7.0) * minf(1.0, (2.6 - t) * 2.0) * 0.34), 22050)
-	main.sfx["sz_wal"] = main._wav(zo._ton(22050, 3.4, func(t): return sin(TAU * (150.0 * t + 34.0 * sin(t * 1.9) + 6.0 * sin(t * 7.0))) * sin(PI * t / 3.4) * 0.4), 22050)
-	main.sfx["sz_schnarch"] = main._wav(zo._ton(22050, 1.9, func(t): return (fposmod(t * 58.0, 1.0) * 2.0 - 1.0) * (0.6 + 0.4 * sin(TAU * 23.0 * t)) * pow(sin(PI * minf(1.0, t / 1.4)), 2.0) * 0.2), 22050)
-	main.sfx["sz_stern"] = main._wav(kl.chime(22050, [784.0, 988.0, 1175.0, 1568.0], 0.09, 1.8, 0.28), 22050)
-
-
 # ---------------------------------------------------------------- Plätze
 
 ## {p: Mitte, ry: Drehung (vorne zum Weg), weg: Punkt auf dem Waldweg, k: Weg, seite, frei: Abstand zum Nächsten}
@@ -112,7 +127,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -129,12 +144,22 @@ func _meiden(z: int) -> Array:
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(13.0, 0, 34.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
-		if z > 100:
+		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
+			for k in DINGE:
+				if k < 200 and not k in NEU and absi(zn(k) - zn(z)) <= 1:
+					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
+			for zz in [zn(z), zn(z) + 1]:
+				if d.wald.tor.ART.has(zz):
+					for t in main.TRAILS:
+						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
+		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
+	var schiene := z > 200 or z in NEU
+	var gleis := 3.0 if z > 300 else 1.0
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -149,17 +174,19 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for seite in [1.0, -1.0]:
 					var p: Vector3 = weg + quer * seite * (r + ABSTAND)
+					var frei := 25.0
+					for m in meiden:
+						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+					if not best.is_empty() and frei <= float(best.frei):
+						continue  # vor der teuren Prüfung: besser wird er nicht mehr
 					var ok := true
 					for i in 12:
 						var rp := p + Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0)) * r
 						if main.zone_at(rp + (rp - p).normalized() * rand_) != z or main._on_trail(rp, 2.6):
 							ok = false
 							break
-					if not ok:
+					if not ok or schiene and d.bahn.frei_halten(p, r + gleis):
 						continue
-					var frei := 25.0
-					for m in meiden:
-						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
 						best = {"p": p, "ry": atan2(-zu.x, -zu.z), "weg": weg, "k": k, "seite": seite, "frei": frei}
@@ -173,7 +200,7 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + (4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [16, 19, 20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
 		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg
@@ -181,8 +208,43 @@ func _felder_bauen() -> void:
 				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
 			_feld_dazu(c)
-	for c in d.wald.kreise() + opa.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
+	for c in d.wald.kreise() + opa.kreise() + nest.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
 		_feld_dazu(c)
+	for p in dinge[6].ziel_orte():  # vv-mitte: die Ziele der Kanone, sie weichen allem anderen aus
+		_feld_dazu([p, dinge[6].ZIEL_R])
+	var wo := wald_orte()
+	for k in wo:
+		_feld_dazu([wo[k].p, float(WALDWUNSCH[k][1]) + 1.5])
+		for i in 5:
+			_feld_dazu([wo[k].weg.lerp(wo[k].p, 0.12 + 0.11 * i), 2.6])
+
+
+## vv-kauf: die großen Spaß-Wünsche ab Zone 15 (waldwunsch.gd), Name -> {p, ry, weg, frei ...}. Sie weichen allem aus, was es schon gab
+func wald_orte() -> Dictionary:
+	if _wald.is_empty():
+		eigen_frei_halten(Vector3.ZERO)  # erst stehen alle anderen Plätze fest, das ruft einmal hierher zurück
+	if not _wald.is_empty():
+		return _wald
+	var w := {}
+	var fest: Array = d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise()
+	for k in WALDWUNSCH:
+		var zone: int = WALDWUNSCH[k][0]
+		var meiden: Array = _meiden(zone) + fest
+		for i in DINGE:
+			if absi(zn(i) - zone) <= 1:
+				meiden.append([ort(i).p, float(DINGE[i][2]) + 5.0])
+				meiden.append([ort(i).weg, 4.0])
+		for y in [zone, zone + 1]:
+			if d.wald.tor.ART.has(y):
+				for t in main.TRAILS:
+					meiden.append([d.wald.tor.ort(y, t).origin, 10.0])
+		for o in w.values():
+			meiden.append([o.p, 20.0])
+		var o := _suche(300 + zone, float(WALDWUNSCH[k][1]), meiden)
+		if not o.is_empty():
+			w[k] = o
+	_wald = w
+	return _wald
 
 
 func _feld_dazu(c: Array) -> void:
@@ -195,9 +257,9 @@ func _feld_dazu(c: Array) -> void:
 			_felder[key].append(c)
 
 
-## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
+## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r)
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r)
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
@@ -216,12 +278,12 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + d.ecken.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R]) + wald_orte().keys().map(func(k): return [wald_orte()[k].p, float(WALDWUNSCH[k][1]) + 0.5])
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
 func weg_davon(p: Vector3, r: float) -> Vector3:
-	for k in kreise():
+	for k in kreise() + d.bahn.nahe(p, r):
 		var weg: Vector3 = main._flat(p - k[0])
 		if weg.length() < k[1] + r:
 			return k[0] + (weg.normalized() if weg.length() > 0.1 else Vector3.RIGHT) * (k[1] + r + 1.5)
@@ -277,8 +339,10 @@ func _physics_process(delta: float) -> void:
 func _entdecken() -> void:
 	for p in main.players_node.get_children():
 		var z: int = main.zone_at(p.global_position)
-		if DINGE.has(z + 100) and (entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0):
-			z += 100
+		for k in [z + 200, z + 100]:  # was näher liegt
+			if DINGE.has(k) and main._flat(p.global_position).distance_to(ort(k).p) <= float(DINGE[k][2]) + 5.0:
+				z = k
+				break
 		if not DINGE.has(z) or zn(z) > int(main.unlocked_zone) or entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0 or main.cave_of(p.global_position) >= 0:
 			continue
 		var s: Dictionary = dinge[z].daten()
@@ -332,6 +396,25 @@ func abreissen(z: int) -> void:
 		schilder.erase(z)
 
 
+## Spiegelbild (links wird rechts). Mit scale.x = -1 schaut das Licht von innen auf das Holz und es wird fahl
+static func _spiegeln(m: Mesh) -> ArrayMesh:
+	var neu := ArrayMesh.new()
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var v: PackedVector3Array = a[k]
+			for j in v.size():
+				v[j].x = -v[j].x
+			a[k] = v
+		a[Mesh.ARRAY_TANGENT] = null
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		ix.reverse()
+		a[Mesh.ARRAY_INDEX] = ix
+		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		neu.surface_set_material(i, m.surface_get_material(i))
+	return neu
+
+
 ## Krummes Holz-Schild am Weg: der Pfeil zeigt zum Platz, lesbar aus beiden Richtungen
 func _schild(z: int) -> void:
 	var o := ort(z)
@@ -343,13 +426,17 @@ func _schild(z: int) -> void:
 	main.add_child(n)
 	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
 	n.rotation.y = atan2(-vor.x, -vor.z)
-	var mi: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
-	if (n.global_basis.x).dot(zu) < 0.0:
-		mi.scale.x = -1.0
+	# zwei Bretter an einem Pfosten, sonst steht er mitten in der Schrift auf der Rückseite. Beide Pfeile zeigen zum Platz, eins davon ist das Spiegelbild
+	var vorn: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
+	var hinten: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, PI, n)
+	if spiegel == null:
+		spiegel = _spiegeln(vorn.mesh)
+	(vorn if n.global_basis.x.dot(zu) < 0.0 else hinten).mesh = spiegel
 	for s in [0, 1]:
-		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else -0.06), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
+		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else 0.225), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
 		l.line_spacing = -8.0
 		l.double_sided = false
+		l.set_meta("schrift_frei", true)  # dunkel auf hellem Holz: kein Papier davor, der Pfeil soll zu sehen sein
 	var k := CylinderShape3D.new()
 	k.radius = 0.16
 	k.height = 2.4
@@ -367,11 +454,13 @@ func _hinweis() -> void:
 	zone_alt = z
 	if gesagt.has(z) and DINGE.has(z + 100) and zone_t > 60.0:
 		z += 100
+	if DINGE.has(zn(z) + 200) and int(main.unlocked_zone) >= HERZ_AB and zone_t > 25.0 and (not DINGE.has(z) or entdeckt(z)):  # megawelt186: erst wenn hier sonst nichts Neues wartet
+		z = zn(z) + 200
 	if zone_t < 7.0 or not DINGE.has(z) or gesagt.has(z) or entdeckt(z) or zn(z) > int(main.unlocked_zone):
 		return
 	gesagt[z] = true
-	var v: Vector3 = main._flat(ort(z).p - pp)
-	main.notify_local("%s  (%d m %s)" % [tr(DINGE[z][4]), int(v.length()), tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])])
+	main.funktionen.wegvogel.zeig(ort(z).p)
+	main.notify_local(tr(DINGE[z][4]) + " " + tr("Folge dem bunten Vogel!"))
 	main.play_sfx("funkeln", null, -4.0)
 
 
@@ -415,6 +504,8 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	if not fk.heute_frei(s, key, am_tag):
 		return false
 	fk.heute_plus(s, key)
+	if item != "" and float(main.ITEMS[item].sell) > 500.0 and randf() > 0.15:  # jeden Camp-Tag eine Gabe: das Kostbare bleibt selten
+		item = "harz"
 	var m: float = geld * main.zone_value(zn(z)) * main.mill_mult()
 	main.money += m
 	if item != "":
@@ -426,22 +517,35 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 
 # ---------------------------------------------------------------- Mitfahren (player.gd fragt fahrt_pos)
 
+func _wer(z: int) -> Node:
+	return gaeste_dinge[z] if gaeste_dinge.has(z) else get(EIGENE[z]) if EIGENE.has(z) else dinge.get(z)
+
+
 func losfahren(z: int, sek: float) -> void:
 	fahrt_z = z
-	var p: Vector3 = dinge[z].fahrt(0.0)
+	var p: Vector3 = _wer(z).fahrt(0.0)
 	main._ride_start("spaet", p, p, sek, 0.0)
 
 
 func fahrt_pos(t: float) -> Vector3:
-	return dinge[fahrt_z].fahrt(t) if dinge.has(fahrt_z) else main.local_player.global_position
+	return _wer(fahrt_z).fahrt(t) if _wer(fahrt_z) else main.local_player.global_position
+
+
+## Alle, aus main.new_season: die späten Zonen sind wieder zu und rechnen nicht weiter. Wer auf Käfer oder Wal sitzt, hinge sonst dort fest
+func neue_runde() -> void:
+	if fahrt_z != 0:
+		fahrt_z = 0
+		main.local_player.ride_t = -1.0
+	dinge[22].wieder_fx("w_ende", [{}])
+	dinge[20].fx("zust", ["heim", dinge[20].bahn])
 
 
 ## main.ride_done
 func fahrt_ende() -> void:
 	var z := fahrt_z
 	fahrt_z = 0
-	if dinge.has(z):
-		dinge[z].fahrt_ende()
+	if _wer(z):
+		_wer(z).fahrt_ende()
 
 
 ## Beine nach vorn: sitzt im Boot oder auf dem Wal
@@ -454,22 +558,26 @@ func sitzen(p: Node3D) -> void:
 
 func target(_pos: Vector3) -> Array:
 	if fahrt_z != 0:
-		return []
+		var f: Array = _wer(fahrt_z).fahrt_target() if _wer(fahrt_z) else []
+		return [] if f.is_empty() else ["c3", self, fahrt_z] + f
 	for z in dinge:
 		if dinge[z].node:
 			var t: Array = dinge[z].target()
 			if not t.is_empty():
 				return ["c3", self, z] + t
-	var o: Array = opa.target()
-	return [] if o.is_empty() else ["c3", self, -1] + o
+	for k in EIGENE:
+		var o: Array = get(EIGENE[k]).target()
+		if not o.is_empty():
+			return ["c3", self, k] + o
+	return []
 
 
 func prompt(t: Array) -> String:
-	return (opa if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
+	return _wer(t[2]).prompt(t.slice(3))
 
 
 func use(t: Array) -> void:
-	(opa if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
+	_wer(t[2]).use(t.slice(3))
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -512,6 +620,8 @@ func selbsttest() -> Array:
 		abreissen(z)
 	f.append_array(fund.selbsttest())
 	f.append_array(opa.selbsttest())
+	f.append_array(nest.selbsttest())
+	f.append_array(schleife.selbsttest())
 	var a := lohn(1, 8, 1.0, "harz", 1, 99, "Test")
 	main.prog.erase("tag_limit")
 	if not a or not lohn(1, 14, 1.0, "", 0, 1, "Test") or lohn(1, 14, 1.0, "", 0, 1, "Test"):
@@ -535,10 +645,24 @@ func posen() -> void:
 		if a.begins_with("--letzte"):
 			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 			# nur die neuen: --letzte oder --letzte=25
-			for z in EREIGNISSE:
+			for z in (DINGE.keys() if "=" in a else EREIGNISSE):
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
 						main.shot_posen.append(["letzte_%d%s" % [z, b[0]], _bild.bind(z, b)])
+			main.shot_posen.append(["letzte_schild_hinten", func():
+				main.unlocked_zone = 25
+				if not schilder.has(21):
+					errichten(21)
+				var s: Node3D = schilder[21]
+				main.day_time = 0.45
+				main._pose(s.global_transform * Vector3(0.6, 0, 3.2), s.global_position, 0.0)])
+			main.shot_posen.append(["letzte_wunder", main.funktionen.wunder._bild_land.bind(18, false)])
+			main.shot_posen.append(["letzte_ruf", func():
+				main.won = true  # die große Sieg-Schrift darf hier nicht mehr stehen
+				main.meld.set_process(true)
+				main.ui_root.visible = true
+				dinge[21].fx("bereit", [0])
+				await get_tree().create_timer(1.2).timeout])
 			return
 	for z in DINGE:
 		i += 1
@@ -586,7 +710,12 @@ func _bild(z: int, b: Array) -> void:
 		l.visible = main.is_night()
 	if b[0] == "":
 		_check(z)
-	print("SPAETBILD z%d%s zeichnen=%d" % [z, b[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var alle := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	n.node.visible = false
+	for k in 2:
+		await get_tree().process_frame
+	print("SPAETBILD z%d%s zeichnen=%d davon eigen=%d" % [z, b[0], alle, alle - RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	n.node.visible = true
 
 
 ## Bilder-Lauf: steckt etwas Fremdes im Platz?
@@ -597,13 +726,13 @@ func _check(z: int) -> void:
 
 
 ## Kommt man die Treppe wirklich hoch? Strahlen von oben auf den Weg, größter Sprung in m
-func treppe(z: int, r: float, h: float, w0: float, dreh: float) -> void:
+func treppe(z: int, r: float, h: float, w0: float, dreh: float, m := Vector3.ZERO) -> void:
 	await get_tree().physics_frame
 	var alt := 0.0
 	var spr := 0.0
 	for i in 60:
 		var t := (i + 0.5) / 60.0
-		var p: Vector3 = dinge[z].welt(dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
+		var p: Vector3 = dinge[z].welt(m + dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
 		var q := PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 4.0, 0), 1)
 		q.hit_from_inside = false
 		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)

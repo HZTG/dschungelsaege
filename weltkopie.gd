@@ -18,11 +18,14 @@ const WER := "user://netz_wer.txt"
 ## [x] = beliebig viele wie x, [x, y] = genau diese zwei, {"*": x} = alle Werte wie x. Was fehlt, ist in Ordnung.
 const KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 const FORM := {
-	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3},
+	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
+	"spaet": {"kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
-	"eigene_lieder": [{"t": "", "by": "", "i": 9, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
-	"spass169": {"n": 5, "t": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "tauziehen": {"w": 0, "l": 0},
+	"eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
+	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},
+	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "kasi": {"w": 0, "l": 0, "hut": "", "tag": 0, "zul": [""], "st": {"*": 0}}, "tauziehen": {"w": 0, "l": 0},
+	"bandheld": {"*": [["", 5, 0, 6]]}, "klangholz": [25], "bandtour": {"tag": "", "heute": [20], "n": {"*": 0}}, "konzert": {"s": {"*": [5, ""]}, "hin": 5}, "bandsuche": {"da": [2], "aus": [2], "o": {"*": [0, 0, 0]}},
 	"teamtag": {"team": {"*": 1}, "z": [[0], [0]], "n": [0, 0], "schief": [0, 0], "deko": [0, 0], "siege": [0, 0]},
 	"auftrag": {"ph": "", "l": [["", 0, [0]]], "rat": {"*": {"*": 0}}, "ende": [["", 0, 0, 0]]},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},

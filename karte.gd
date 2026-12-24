@@ -488,7 +488,7 @@ func _marken_leiste() -> void:
 
 ## Fragezeichen für Orte, die jemand gesehen hat, kleine Zeichnungen für gefundene, dazu die eigenen Zeichen
 func _geheimnisse() -> void:
-	for k in main.draussen.ecken.karte():
+	for k in main.draussen.ecken.karte() + main.draussen.verborgen.karte():
 		var q := _s(k[0])
 		if not Rect2(Vector2.ZERO, blatt.size).has_point(q):
 			continue
@@ -500,9 +500,16 @@ func _geheimnisse() -> void:
 		var g: float = 22.0 if zoom < 3.0 else (34.0 if zoom < 7.0 else 52.0)
 		blatt.draw_circle(q, g * 0.58, Color(TINTE, 0.8))
 		blatt.draw_circle(q, g * 0.53, Color(0.97, 0.92, 0.76))
-		blatt.draw_texture_rect(main.icon_tex("eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
+		blatt.draw_texture_rect(main.icon_tex(k[2] if str(k[2]).begins_with("vb_") else "eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
+	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
+		if w.get("wild") and w.node and w.node.visible:
+			var q := _s(w.node.position)
+			blatt.draw_circle(q, 9.0, TINTE)
+			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))
+			if zoom >= 3.0:
+				_schild(w.titel, q + Vector2(0, -13), 13, TINTE)
 	for k in main.draussen.ecken.marken():
 		if MARKE_FARBE.has(k[2]):
 			_zeichen(k[2], _s(Vector3(k[0], 0, k[1])), MARKE_FARBE[k[2]], 1.4)
@@ -529,6 +536,27 @@ func _massstab(q: Vector2, sc: float) -> void:
 	_text("%d m" % int(m), q + Vector2(w * 0.5, -6), 14, TINTE)
 
 
+## Das schärfere Bild rund um dich läuft am Rand weich aus, sonst liegt ein Viereck auf der Karte
+func _weich_malen(tex: Texture2D, r: Rect2) -> void:
+	const N := 64
+	const INNEN := 0.72
+	var m := r.get_center()
+	var h := r.size.x * 0.5
+	for ring in [[0.0, INNEN, 1.0, 1.0], [INNEN, 1.0, 1.0, 0.0]]:
+		for i in N:
+			var a := Vector2.from_angle(TAU * i / N)
+			var b := Vector2.from_angle(TAU * (i + 1) / N)
+			var p := [a * ring[1], b * ring[1]]
+			var c := [Color(1, 1, 1, ring[3]), Color(1, 1, 1, ring[3])]
+			if ring[0] == 0.0:
+				p.append(Vector2.ZERO)
+				c.append(Color.WHITE)
+			else:
+				p.append_array([b * ring[0], a * ring[0]])
+				c.append_array([Color.WHITE, Color.WHITE])
+			blatt.draw_polygon(PackedVector2Array(p.map(func(v): return m + v * h)), PackedColorArray(c), PackedVector2Array(p.map(func(v): return v * 0.5 + Vector2(0.5, 0.5))), tex)
+
+
 func _malen() -> void:
 	var m = main
 	var sz := blatt.size
@@ -542,9 +570,10 @@ func _malen() -> void:
 			continue
 		var ecke: Vector2 = blatt.size * 0.5 + (b.mitte - Vector2.ONE * float(b.rad) - fokus) * sc
 		var r := Rect2(ecke, Vector2.ONE * 2.0 * float(b.rad) * sc)
-		blatt.draw_texture_rect(b.vp.get_texture(), r, false)
-		if b.art == "nah" and zoom < 6.0:
-			blatt.draw_rect(r, Color(TINTE, 0.25), false, 1.0)
+		if b.art == "nah":
+			_weich_malen(b.vp.get_texture(), r)
+		else:
+			blatt.draw_texture_rect(b.vp.get_texture(), r, false)
 	if bilder.is_empty():  # ohne Bild (headless): nur die Zonen-Ringe
 		for i in range(m.MAX_ZONE, 0, -1):
 			var poly := PackedVector2Array()
@@ -582,6 +611,8 @@ func _malen() -> void:
 			_zeichen("laster", lq, Color(0.85, 0.3, 0.15))
 			if zoom >= 5.0:
 				_schild("Laster", lq + Vector2(0, -10), 12, TINTE)
+	if m.draussen:  # Update 172: Waldbahn
+		m.draussen.bahn.auf_karte(blatt, _s)
 	# Spezialbaeume
 	for id in m.specials:
 		var s: Dictionary = m.specials[id]
@@ -612,8 +643,20 @@ func _malen() -> void:
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
 			_text("?", q + Vector2(0, 5), 14, TINTE)
+	for k in m.funktionen.wuensche.karte():  # vv-kauf: die großen Spaß-Wünsche im Wald, blass heißt noch nicht gekauft
+		var q := _s(k[0])
+		var g: float = 28.0 if zoom < 3.0 else 42.0
+		blatt.draw_circle(q, g * 0.56, TINTE)
+		blatt.draw_circle(q, g * 0.5, Color(0.97, 0.92, 0.76) if k[3] else Color(0.62, 0.74, 0.84))
+		blatt.draw_texture_rect(m.icon_tex(k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false, Color(1, 1, 1, 1.0 if k[3] else 0.45))
+		if zoom >= 2.0:
+			_schild(k[1], q + Vector2(0, -g * 0.5 - 4), 14, TINTE)
 	_geheimnisse()
-	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
+	var mg := clampf(44.0 + 5.0 * m.funktionen.kapitel.fertig() + zoom * 3.0, 44.0, 90.0)  # megawelt186: derselbe Baum wie am Horizont
+	var mq := _s(m.mega_pos())
+	if mq.y > 0.0:
+		mq.y = maxf(mq.y, 64.0 + mg * 0.85)  # nicht unter der Kopfzeile
+	blatt.draw_texture_rect(m.icon_tex("mw_baum"), Rect2(mq - Vector2(mg * 0.5, mg * 0.85), Vector2(mg, mg)), false, {"da": Color.WHITE, "stehen": Color(1, 0.85, 0.95), "faellen": Color(1, 1, 1, 0.35)}[m.draussen.megawelt.baum_ist()])
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
 		for k in m.station_pos:
@@ -654,8 +697,8 @@ func _malen() -> void:
 			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
 			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
 	# Kopf und Hilfe
-	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
-	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
+	var links: float = m.ui_root.offset_left + (120.0 if m.mobile else 14.0)  # Platz für Kamera-Loch und Zurück-Knopf
+	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0 + m.ui_root.offset_right, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + "   ·   %d von %d geheimen Orten" % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
 		blatt.draw_rect(Rect2(Vector2(sz.x * 0.5 - 420.0, sz.y - 48), Vector2(840, 32)), Color(0.36, 0.24, 0.12, 0.92))

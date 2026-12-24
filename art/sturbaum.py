@@ -102,13 +102,13 @@ hu = [(0.15 * math.cos(a), 0.09 + 0.05 * math.sin(a), 0.17 * math.sin(a)) for a 
 out.append(join([glied(hu, [0.03] + [0.042] * (len(hu) - 2) + [0.03], EISEN, 5)] + [kugel((p[0], p[1] + 0.04, p[2]), 0.015, SCHW) for p in hu[1:-1:2]] + [box((0.03, 0.09, 0.03), (0, 0.06, 0.17), ROST)], "FundHufeisen"))
 out.append(join(riss(0.17) + [knolle((0, 0.05, 0.0), 0.15, 0.14, 0.17, BERN, 7, 4), knolle((0.03, 0.07, -0.19), 0.06, 0.07, 0.1, BERND, 6, 4), box((0.05, 0.02, 0.03), (0.0, 0.18, 0.03), SCHW, 0.008, rot=(0, 0.5, 0))], "FundBernstein"))
 # ---- weiche Stelle: aufgeplatzte Rinde (helles Holz, Risse, Harzrand). Radius etwa 0.2, schaut nach +Y (look_at dreht -Z = +Y hin)
-stern = [(x * 0.8, z * 1.05) for (x, z) in [(0.01, 0.33), (0.05, 0.24), (0.1, 0.25), (0.115, 0.13), (0.16, 0.08), (0.12, 0.0), (0.15, -0.1), (0.09, -0.15), (0.085, -0.25), (0.03, -0.21),
-         (-0.02, -0.32), (-0.055, -0.2), (-0.11, -0.19), (-0.1, -0.08), (-0.16, -0.02), (-0.115, 0.07), (-0.13, 0.18), (-0.06, 0.19), (-0.045, 0.27)]]  # Riss längs der Faser
+stern = [(x * 1.3, z * 0.72) for (x, z) in [(0.01, 0.33), (0.05, 0.24), (0.1, 0.25), (0.115, 0.13), (0.16, 0.08), (0.12, 0.0), (0.15, -0.1), (0.09, -0.15), (0.085, -0.25), (0.03, -0.21),
+         (-0.02, -0.32), (-0.055, -0.2), (-0.11, -0.19), (-0.1, -0.08), (-0.16, -0.02), (-0.115, 0.07), (-0.13, 0.18), (-0.06, 0.19), (-0.045, 0.27)]]  # Update 179: fast rund, vorher sah es in die Länge gezogen aus (Adrian)
 out.append(join([prism([(x * 1.14, z * 1.08) for (x, z) in stern], 0.02, (0, 0.0, 0), HARZ, plane='XZ')], "WeichRand"))
 w = [prism(stern, 0.03, (0, 0.008, 0), WHOLZ, plane='XZ')]
-for (x, z, h, b) in [(-0.045, 0.03, 0.2, 0.016), (0.012, -0.04, 0.34, 0.024), (0.055, 0.05, 0.16, 0.014)]:  # dunkle Faser-Risse
+for (x, z, h, b) in [(-0.075, 0.02, 0.15, 0.02), (0.015, -0.02, 0.25, 0.028), (0.085, 0.035, 0.12, 0.018)]:  # dunkle Faser-Risse
     w.append(prism([(x, z + h / 2), (x + b / 2, z + h * 0.15), (x + b * 0.35, z - h * 0.2), (x - b * 0.1, z - h / 2), (x - b / 2, z - h * 0.1), (x - b * 0.3, z + h * 0.2)], 0.034, (0, 0.014, 0), LEDERD, plane='XZ'))
-for (x, z, h) in [(-0.085, -0.06, 0.12), (0.045, 0.13, 0.13), (0.1, -0.06, 0.1)]:  # aufstehende Splitter
+for (x, z, h) in [(-0.13, -0.04, 0.09), (0.06, 0.09, 0.1), (0.14, -0.04, 0.08)]:  # aufstehende Splitter
     w.append(prism([(x, z + h / 2), (x + 0.018, z - h / 2), (x - 0.018, z - h / 2)], 0.034, (0, 0.014, 0), WSPLIT, plane='XZ'))
 out.append(join(w, "Weich"))
 export(os.path.join(D, "..", "models", "sturbaum.glb"))

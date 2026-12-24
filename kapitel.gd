@@ -187,6 +187,11 @@ func _host(_d: float) -> void:
 		k["n"] = rechnen()
 		k["wahl"] = {}
 		main.sync_prog.rpc(main.prog)
+	elif main.season >= 2:
+		if not k.has("r"):  # Spielstand aus der Zeit davor
+			k["r"] = rechnen()
+		elif rechnen() > int(k.r):
+			_nochmal(int(k.r))
 	elif rechnen() > int(k.n):
 		_schaffen(int(k.n))
 	for w in stimmen.keys():  # wer geht, hält die anderen nicht auf
@@ -213,11 +218,35 @@ func _schaffen(k: int) -> void:
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
 	fk.momente.merken("Kapitel %d geschafft" % (k + 1), 9.0)
+	get_tree().create_timer(16.0).timeout.connect(func():
+		if k < main.look.KAPITEL.size():  # Update 168: Erinnerungs-Stück für die Kleidung (look.gd)
+			main._send_team(0, "Das bleibt für immer dran: %s, dein Stück aus Kapitel %d. Ablegen kannst du es am Kleiderschrank." % [main.look.KAPITEL[k], k + 1]))
 	get_tree().create_timer(8.0).timeout.connect(func():
 		if fk.get("campfest"):
 			fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true)
 		else:
 			main.feste.show.rpc(8))
+
+
+## Host, main.req_prestige: der Pfahl und alles, was man entschieden hat, bleibt. Gefeiert wird trotzdem wieder nach jedem Kapitel
+func neue_runde() -> void:
+	daten("kap").merge({"n": 5, "r": 0}, true)
+
+
+## Host: Kapitel k in einer späteren Runde. Es schaltet nichts mehr frei, aber es gibt wieder Geld und ein Fest
+func _nochmal(k: int) -> void:
+	main.prog.kap["r"] = k + 1
+	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	main.money += g
+	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
+	nochmal_fx.rpc(k)
+	get_tree().create_timer(8.0).timeout.connect(func(): fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true))
+
+
+@rpc("authority", "call_local", "reliable")
+func nochmal_fx(k: int) -> void:
+	if not headless and k >= 0 and k < NAMEN.size():
+		main.meld.gross("KAPITEL %d GESCHAFFT!" % (k + 1), NAMEN[k], "Schon wieder! Ihr kennt den Weg inzwischen besser als die Affen.", Color(1, 0.84, 0.35), "f_buch", "fanfare")
 
 
 ## waechter.on_fell: der Riese am Ende eines Kapitels fällt, alle in der Nähe sehen es groß
@@ -261,7 +290,7 @@ func laeuten() -> void:
 	glocke_t = 9.0
 	if not headless and node:
 		for i in 5:
-			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("ping", node.global_position + Vector3(0, 3, 0), 2.0, 0.42))
+			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("glocke", node.global_position + Vector3(0, 3, 0), 2.0, 0.6))
 
 
 ## Stimme abgeben. Gebaut wird erst, wenn alle, die da sind, dasselbe wollen.
@@ -360,6 +389,8 @@ func req_gast() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, node.to_global(GAST_ORT) if node else Vector3.ZERO, 7.0):
+		return
 	if ruhm() < 1 or not _gast_da():
 		return
 	var g: Array = GAESTE[_gast_nr()]
@@ -614,7 +645,7 @@ func inhalt(ob: Control) -> void:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
-		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht zum Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
+		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht den Waldweg bis zum Mega-Baum." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
 		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)
@@ -706,6 +737,21 @@ func selbsttest() -> Array:
 	main.won = true
 	if rechnen() != 5:
 		f.append("kapitel 5")
+	var saison: int = main.season
+	main.season = 2
+	neue_runde()
+	main.won = false
+	main.unlocked_zone = 1
+	main.prog.erase("waechter")
+	_host(1.0)
+	if fertig() != 5 or rechnen() != 0 or gewaehlt(3) != 0 or not main.waechter.blockiert(3):
+		f.append("neue runde %s" % [main.prog.kap])
+	main.unlocked_zone = 5
+	main.prog["waechter"] = 6
+	_host(1.0)
+	if fertig() != 5 or int(main.prog.kap.r) != 1:
+		f.append("neue runde kapitel 1 %s" % [main.prog.kap])
+	main.season = saison
 	main.won = won
 	main.unlocked_zone = uz
 	main.money = geld
