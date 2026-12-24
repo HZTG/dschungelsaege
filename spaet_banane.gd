@@ -186,7 +186,7 @@ func fx(was: String, d: Array) -> void:
 				ton("klingel", welt(ACHSE), 0.0, 0.8)
 			gaeste[int(d[0])] = int(d[1])
 			ton("pop", welt(Vector3(0, 2, 0)), -4.0, 0.8)
-			if d[0] == main._my_id() and node:
+			if d[0] == main._my_id():
 				main.local_player.yaw = xf().basis.get_euler().y + (-PI / 2.0 if BAENKE[int(d[1]) / 2] < 0.0 else PI / 2.0)
 				sp.losfahren(z, DAUER - t)
 		"schwung":
@@ -249,7 +249,7 @@ func fahrt_target() -> Array:
 func prompt(p: Array) -> String:
 	if p[0] == "rein":
 		return "[E] Ins Bananenschiff steigen"
-	return "[E] Schwung geben, wenn ihr ganz unten seid"
+	return "[E] Ganz unten Schwung geben"
 
 
 func use(p: Array) -> void:
