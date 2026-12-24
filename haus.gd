@@ -537,6 +537,42 @@ func _platz() -> void:
 
 
 ## Treffer ohne Bäume: Baum-Körper gibt es nur nahe beim Spieler (Host und Client sollen gleich wählen), Bäume werden gerodet
+## Wer im Spiel ist, bei dem brennt abends Licht. Sonst sind die Fenster dunkel
+func licht_an(nm: String) -> bool:
+	return nm != "" and (main.day_time > 0.72 or main.day_time < 0.27) and main.players_node.get_children().any(func(p): return str(p.player_name) == nm)
+
+
+func _fenster(g: Dictionary) -> void:
+	var hm: MeshInstance3D = g.haus.get_node_or_null("Haus")
+	if hm == null or hm.mesh == null:
+		return
+	var hell := licht_an(g.name)
+	if hm.has_meta("hell") and hm.get_meta("hell") == hell:
+		return
+	hm.set_meta("hell", hell)
+	for i in hm.mesh.get_surface_count():
+		var alt: Material = hm.mesh.surface_get_material(i)
+		if alt and alt.resource_name == "Window":
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(1.0, 0.8, 0.42) if hell else Color(0.2, 0.27, 0.33)
+			m.emission_enabled = hell
+			m.emission = Color(1.0, 0.62, 0.2)
+			m.emission_energy_multiplier = 2.2
+			hm.set_surface_override_material(i, m)
+			if hell and not hm.has_node("Schein"):
+				var l := OmniLight3D.new()  # warmer Schein auf dem Rasen rund ums Haus
+				l.name = "Schein"
+				l.position = Vector3(0, 1.5, 0)
+				l.light_color = Color(1.0, 0.72, 0.38)
+				l.light_energy = 1.6
+				l.omni_range = 6.5
+				l.distance_fade_enabled = true
+				l.distance_fade_begin = 45.0
+				hm.add_child(l)
+	if hm.has_node("Schein"):
+		(hm.get_node("Schein") as Node3D).visible = hell
+
+
 func _harte_treffer(n: Node3D, alle: Array) -> int:
 	var k := 0
 	for z in main.stationen._treffer(n, alle, PLATZ):
@@ -575,6 +611,9 @@ func _process(delta: float) -> void:
 		if s != sig:
 			sig = s
 			auffrischen()
+		if not headless:
+			for g in grund:
+				_fenster(g)
 	if headless or platziert == 0:
 		return
 	_schauen()
