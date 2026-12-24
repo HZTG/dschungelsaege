@@ -44,6 +44,8 @@ const MAX_SCALE := 150.0
 var neu_t := 0.0          # wann zuletzt etwas Neues kam
 var neu_was := "Start"
 var kauf_t := 0.0
+var spar_t := 0.0
+var spar_leer := {}       # Zone -> Minuten ohne irgendeinen Kauf, auch ohne Schleifen
 var kauf_leer := {}       # Zone -> [Minuten ohne Kauf, danach]
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
@@ -68,7 +70,9 @@ func _process(delta: float) -> void:
 			Engine.max_physics_steps_per_frame = 16
 			Engine.max_fps = 0
 			main.hud2.set_process(false)  # Anzeige braucht hier niemand
-			geld_alt = main.money
+			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+		spar_t = uhr
+		geld_alt = main.money
 			zone_alt = main.unlocked_zone
 			letzter_ort = main._flat(main.station_pos.muehle)
 			print("SIMBOT start geld=%s zone=%d" % [main.fmt(main.money), main.unlocked_zone])
@@ -207,6 +211,7 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit: ", spar_leer)
 	for z in kauf_leer:
 		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
 	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
