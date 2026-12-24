@@ -1,9 +1,4 @@
-[{"name":"ueber","args":"--host --port=7000 --shot --u109check --wait=1"},
-{"name":"einst","bild":true,"minuten":20,"args":"--host --shot --lowq --deutsch --fenster=1600x900 --fensterbild=einstellungen --wait=8"},
-{"name":"menue","bild":true,"minuten":20,"args":"--shot --lowq --menuebild --wait=8"},
+[{"name":"self","args":"--host --port=7000 --selftest"},{"name":"mob","args":"--host --port=7000 --selftest --mobile"},{"name":"steam","args":"--host --port=7000 --selftest --steam --streamer"},
+{"name":"ueber","args":"--host --port=7000 --shot --u109check --wait=1"},
 {"name":"menuest","bild":true,"minuten":20,"args":"--shot --lowq --menuebild --streamer --deutsch --wait=8"},
-{"name":"menuehandy","bild":true,"minuten":20,"args":"--shot --lowq --menuebild --mobile --englisch --wait=8"},
-{"name":"handy","bild":true,"minuten":20,"args":"--host --mobile --shot --lowq --fbgr=1200x540 --fensterbild=einstellungen --wait=8"},
-{"name":"regal","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --deutsch --u112 --fenster=1600x900 --wait=8"},
-{"name":"regalen","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --englisch --u112 --fenster=1600x900 --wait=8"},
-{"name":"pause","bild":true,"minuten":20,"args":"--host --shot --lowq --deutsch --steam --streamer --pausebild --wait=8"}]
+{"name":"regal","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --deutsch --streamer --u112 --fenster=1600x900 --wait=8"}]

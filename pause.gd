@@ -104,6 +104,7 @@ func fenster(body: Node) -> void:
 	main.guistil._label(r, "Dein Camp heißt", 18, main.guistil.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var e := LineEdit.new()
 	e.text = main.welten.welt_name()
+	e.secret = main.SPRACHE.verdecken(e.text) != e.text
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
