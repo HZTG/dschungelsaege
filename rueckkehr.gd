@@ -48,7 +48,7 @@ func wert(art: String) -> int:
 ## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
 	var z: int = main.unlocked_zone
-	var hin: int = mini(z + (3 if z < 3 else 2), main.MAX_ZONE)
+	var hin: int = mini(z + (3 if z < 3 else 2), main.probe.grenze())  # in der Probe nie ein Ziel hinter dem letzten Tor
 	var lv := int(main.prog.get("lvl", 0))
 	var b := 0.0
 	for i in 3:
@@ -120,7 +120,7 @@ func _host() -> void:
 func heute_fertig() -> void:
 	if headless:
 		return
-	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
+	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
 	if main.local_player:
 		main._firework_launch(main.local_player.global_position + Vector3(2, 1, 2))
 
@@ -296,10 +296,13 @@ func selbsttest() -> Array:
 	main.stats = {"Testhilde": {"baeume": 40}}
 	main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
 	var l := ziele()
-	if l.size() != 3 or l.any(func(z): return geschafft(z)) or kurz() == "":
+	if l.size() != (3 if main.probe.grenze() > 6 else 2) or l.any(func(z): return geschafft(z)) or kurz() == "":
 		f.append("heute %s" % [l])
-	main.unlocked_zone = int(l[0][1])
-	main.stats.Testhilde.baeume = int(l[1][1])
+	for z in l:
+		if z[0] == "zone":
+			main.unlocked_zone = int(z[1])
+		elif z[0] == "baum":
+			main.stats.Testhilde.baeume = int(z[1])
 	main.prog["erf"] = main.prog.get("erf", []) + ["x1", "x2"]
 	if not ziele().all(func(z): return geschafft(z)):
 		f.append("heute nicht geschafft %s" % [ziele()])

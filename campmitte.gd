@@ -548,7 +548,7 @@ func selbsttest() -> Array:
 				if absf(d.x) < float(e[3]) * 0.5 + 0.21 and absf(d.y) < float(e[4]) * 0.5 + 0.21:
 					f.append("torpfosten %s steckt in %s" % [v[0], k])
 	for k in LP.PLAN:
-		if str(LP.PLAN[k][6]) != "mitte" and not ResourceLoader.exists("res://icons/%s.png" % BILD.get(k.rstrip("0123"), "")):
+		if str(LP.PLAN[k][6]) != "mitte" and not ResourceLoader.exists(main.PLATTFORM.bild(str(BILD.get(k.rstrip("0123"), "")))):
 			f.append("suche: kein Bild fuer %s" % k)
 	if liste("handwerk").size() < 8:
 		f.append("suche handwerk %d" % liste("handwerk").size())

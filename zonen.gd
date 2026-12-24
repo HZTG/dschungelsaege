@@ -291,6 +291,8 @@ func _blick_platz(p: Vector3, rot: float, z: int) -> bool:
 	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0 or p.distance_to(main.FLOSS_POS) < 25.0 \
 			or main._dist_c(p) > main.ZR[main.MAX_ZONE] - 8.0:  # hinter der Außenmauer ist alles "Zone 25"
 		return false
+	if main.lplan.flaeche(p, "", BLICK_R) != "":  # Orte aus dem Lagerplan, auch die noch nicht gebauten (Aussichtsturm)
+		return false
 	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
 		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
 		if main.zone_at(p + rand * (BLICK_R + 4.0)) != z or main.draussen.frei_halten(p + rand * BLICK_R):
@@ -897,6 +899,14 @@ func licht(day: float) -> void:
 			(nebel_vol.material as FogMaterial).density = 0.05 * dicht
 
 
+## Update 188: vor dem Alten Baum lichtet sich der Nebel, damit man sein Gesicht gut sieht. 1 = voller Nebel
+func _lichtung() -> float:
+	if zone_jetzt != 17 or main.draussen == null:
+		return 1.0
+	var b: Node3D = main.draussen.spaet.dinge[17].node
+	return lerpf(0.1, 1.0, smoothstep(16.0, 42.0, b.global_position.distance_to(main.local_player.global_position))) if b else 1.0
+
+
 ## weicher Übergang zum Licht der Zone, in der man steht (Camp und Höhlen: normales Licht)
 func licht_ziel(dt: float) -> void:
 	var lp: Node3D = main.local_player
@@ -909,7 +919,7 @@ func licht_ziel(dt: float) -> void:
 		return
 	var k := minf(1.0, dt * 0.35) if w > 0.3 else 1.0
 	s_fog = s_fog.lerp(li[0], k)
-	s_extra = lerpf(s_extra, li[1], k)
+	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
 	s_hell = lerpf(s_hell, li[3], k)
 	s_sun = s_sun.lerp(li[4], k)
@@ -1006,6 +1016,8 @@ func selbsttest() -> Array:
 	var t0 := Time.get_ticks_msec()
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
+		if art is int and art == 1:  # Zone 1 hat keinen freien Fleck: Wald, Wege, Sägewerk und Baustellen füllen den Ring (24.12. jeden halben Meter geprüft)
+			continue
 		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
