@@ -1,5 +1,6 @@
 extends Node
 ## Update 149 "In späteren Zonen soll mehr sein" (Adrian, 22.12.): sechs große Entdeckungen (Update 165: dazu fünf große Ereignisse), jede in ihrer Zone neben einem Waldweg.
+##    5 Bananenschiff        spaet_banane.gd   eine Schiffschaukel für acht, wer im Takt Schwung gibt, holt den Bananenregen (vv-mitte)
 ##    8 Wilde Stammrutsche   spaet_rutsche.gd  Wendeltreppe um einen Riesenstumpf, im Boot eine Holzrinne hinunter
 ##   11 Schildkröte Trude    spaet_trude.gd    ein Mooshügel wacht auf und trägt euch auf dem Rücken über die Waldwege
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
@@ -15,6 +16,7 @@ extends Node
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
 	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
 	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
 	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
@@ -37,6 +39,7 @@ const DINGE := {
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
+const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
@@ -140,7 +143,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 		meiden = _meiden(zn(z))
 		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
 			for k in DINGE:
-				if k < 200 and absi(zn(k) - zn(z)) <= 1:
+				if k < 200 and not k in NEU and absi(zn(k) - zn(z)) <= 1:
 					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
 			for zz in [zn(z), zn(z) + 1]:
 				if d.wald.tor.ART.has(zz):
@@ -148,7 +151,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
 		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
-	var schiene := z > 200
+	var schiene := z > 200 or z in NEU
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -676,13 +679,13 @@ func _check(z: int) -> void:
 
 
 ## Kommt man die Treppe wirklich hoch? Strahlen von oben auf den Weg, größter Sprung in m
-func treppe(z: int, r: float, h: float, w0: float, dreh: float) -> void:
+func treppe(z: int, r: float, h: float, w0: float, dreh: float, m := Vector3.ZERO) -> void:
 	await get_tree().physics_frame
 	var alt := 0.0
 	var spr := 0.0
 	for i in 60:
 		var t := (i + 0.5) / 60.0
-		var p: Vector3 = dinge[z].welt(dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
+		var p: Vector3 = dinge[z].welt(m + dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
 		var q := PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 4.0, 0), 1)
 		q.hit_from_inside = false
 		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
