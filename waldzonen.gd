@@ -53,11 +53,12 @@ const WETTER := {
 }
 
 ## Lied je Zone: [Grundton Hz, Tonleiter, Schläge je Minute, Klang, Melodie (Stufen der Tonleiter, "-" = Pause)]
-const DUR := [0, 2, 4, 7, 9]
-const MOLL := [0, 3, 5, 7, 10]
-const MYST := [0, 2, 3, 7, 8]
-const HELL := [0, 2, 4, 6, 9]
-const LIED := {
+## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var DUR := [0, 2, 4, 7, 9]
+static var MOLL := [0, 3, 5, 7, 10]
+static var MYST := [0, 2, 3, 7, 8]
+static var HELL := [0, 2, 4, 6, 9]
+static var LIED := {
 	1: [392.0, DUR, 104, "marimba", "0-2-4-2-3-2-0---0-2-4-5-4-2-0---"], 2: [293.7, DUR, 84, "floete", "4---3-4-5---3---2---4-3-1---0---"],
 	3: [349.2, MOLL, 92, "marimba", "0-1-2---2-1-0---3-2-1-2-0-------"], 4: [329.6, DUR, 100, "zupf", "0-0-2-4-3---2-0-5-4-2-3-0-------"],
 	5: [440.0, DUR, 116, "marimba", "4-4-2-4-5-4-2-0-3-3-2-3-0-0-0---"], 6: [261.6, DUR, 80, "zupf", "0---2-1-3---4---2-0-1---0-------"],

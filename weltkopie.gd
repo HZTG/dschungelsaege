@@ -16,8 +16,9 @@ const MAX_ZONE := 25
 const WER := "user://netz_wer.txt"
 ## So müssen die Angaben aussehen, mit denen das Spiel gleich beim Laden rechnet (_passt). Eine Zahl über 0 ist die Obergrenze,
 ## [x] = beliebig viele wie x, [x, y] = genau diese zwei, {"*": x} = alle Werte wie x. Was fehlt, ist in Ordnung.
-const KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
-const FORM := {
+## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
+static var FORM := {
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
 	"spaet": {"kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},

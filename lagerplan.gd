@@ -486,7 +486,8 @@ const MASKE_N := 336
 const RAMPE := 1.6
 const TUERWEG_B := 1.1     # halbe Breite des Trampelwegs von der Haustür zur Straße
 const TUERWEG_MAX := 11.0
-const BELAG := {"handwerk": 0.9, "helfer": 0.5, "handel": 0.5, "wohnen": 0.1, "spass": 0.1, "abenteuer": 0.1}  # 0.9 Sägespäne, 0.5 Kies, 0.1 Erde
+## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var BELAG := {"handwerk": 0.9, "helfer": 0.5, "handel": 0.5, "wohnen": 0.1, "spass": 0.1, "abenteuer": 0.1}  # 0.9 Sägespäne, 0.5 Kies, 0.1 Erde
 
 
 ## Abstand zur nächsten Straßenkante in Metern, innen negativ
