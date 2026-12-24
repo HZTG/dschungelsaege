@@ -68,19 +68,23 @@ func ort(z: int) -> Dictionary:
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32]:
-		for dk in main.TRAILS:
-			var k: int = (z * 3 + dk) % main.TRAILS
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, q)
-			a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
-			var pt: Vector3 = main._at_q(a, q)
-			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [5.0, -5.0, 6.5, -6.5]:
-				if not da and _frei(pt + quer * ab, 1.3, z):
-					da = true
-					o.p = pt + quer * ab
-					o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
+	for sicht in [true, false]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht
+		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32]:
+			for dk in main.TRAILS:
+				if da:
+					break
+				var k: int = (z * 3 + dk) % main.TRAILS
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var a: float = main.trail_angle(k, q)
+				a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
+				var pt: Vector3 = main._at_q(a, q)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for ab in [5.0, -5.0, 6.5, -6.5]:
+					var p: Vector3 = pt + quer * ab
+					if not da and (not sicht or not (main._tree_near(pt + quer * ab * 0.8, 0.5) or main._tree_near(pt + quer * ab * 0.55, 0.5) or main._tree_near(pt + quer * ab * 0.3, 0.5))) and _frei(p, 1.3, z):
+						da = true
+						o.p = p
+						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
 	var rng := RandomNumberGenerator.new()
 	rng.seed = z * 77 + 5
 	for v in 400:
