@@ -1,0 +1,101 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 181
+Bäume: 222357  ms: 4073
+Welt gebaut in 9002 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8405' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8406' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8407' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8408' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8409' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8404' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8459' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8460' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8461' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8462' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8463' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8458' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.01 Std Zone 1: Bau schmiede (nach 1 min)
+SIMBOT NEU 0.01 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT NEU 0.05 Std Zone 1: Bau lager (nach 2 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 1 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT NEU 0.11 Std Zone 1: Bau rucksack (nach 3 min)
+SIMBOT NEU 0.13 Std Zone 1: Bau muehle (nach 1 min)
+SIMBOT NEU 0.13 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT NEU 0.17 Std Zone 1: Bau erfinder (nach 3 min)
+SIMBOT NEU 0.20 Std Zone 1: Upgrade Schneller Schwung (nach 2 min)
+SIMBOT NEU 0.23 Std Zone 1: Bau werkstatt (nach 2 min)
+SIMBOT NEU 0.28 Std Zone 1: Upgrade Lernfähig (nach 3 min)
+SIMBOT NEU 0.49 Std Zone 2: Zone 2 (nach 12 min)
+SIMBOT ZONE 2 nach 0.49 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.54 Std Zone 2: Bau holzhof (nach 3 min)
+SIMBOT NEU 0.54 Std Zone 2: Stahlaxt (nach 0 min)
+SIMBOT NEU 0.57 Std Zone 2: Ausbau werkbank 1 (nach 2 min)
+SIMBOT NEU 0.57 Std Zone 2: Upgrade Sprungfedern (nach 0 min)
+SIMBOT NEU 0.61 Std Zone 2: Upgrade Doppel-Stamm (nach 2 min)
+SIMBOT NEU 0.67 Std Zone 2: Bau platz (nach 4 min)
+SIMBOT NEU 0.72 Std Zone 2: Ausbau muehle 1 (nach 3 min)
+SIMBOT NEU 0.76 Std Zone 2: Upgrade Lange Wirkung (nach 2 min)
+SIMBOT NEU 0.76 Std Zone 2: Bau huette (nach 0 min)
+SIMBOT NEU 0.79 Std Zone 2: Ausbau huette 1 (nach 2 min)
+SIMBOT NEU 0.79 Std Zone 2: Upgrade Wucht-Treffer (nach 0 min)
+SIMBOT NEU 0.83 Std Zone 2: Upgrade Rückenwind (nach 2 min)
+SIMBOT NEU 0.86 Std Zone 2: Ausbau rucksack 1 (nach 2 min)
+SIMBOT NEU 0.86 Std Zone 2: Bau schrank (nach 0 min)
+SIMBOT NEU 0.94 Std Zone 2: Bau fotowand (nach 4 min)
+SIMBOT NEU 0.94 Std Zone 2: Upgrade Gute Laune (nach 0 min)
+SIMBOT axt=Selten z2 +3
+SIMBOT h=1 zone=2 lvl=2 geld=1.17 K werkzeug=5 Stahlaxt rucksack=29 muehle=6 helfer=3 baeume=406 schlaege/baum=4.8 verkauf/min=588 sonst/min=394
+SIMBOT VERDIENT h=1 gesamt=26702 preis1=38.93
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=46 verkauf/min=588 sonst/min=394 anteil=4.7% ["faeller L2", "faeller L2", "faeller L2"]
+MESS alt 1.337 neu 1.347 max alt 1.75 neu 1.76
+SIMBOT SONST h=1 5x 2.00 K, 1x 2.50 K, 3x 700, 1x 1.50 K, 6x 200, 2x 450
+SIMBOT NEU 1.00 Std Zone 2: Ausbau schmiede 1 (nach 4 min)
+SIMBOT NEU 1.00 Std Zone 2: Upgrade Nachtzuschlag (nach 0 min)
+SIMBOT NEU 1.08 Std Zone 2: Bau badehaus (nach 5 min)
+SIMBOT NEU 1.13 Std Zone 2: Upgrade Super-Magnet (nach 3 min)
+SIMBOT NEU 1.13 Std Zone 2: Upgrade Domino-Kraft (nach 0 min)
+SIMBOT NEU 1.21 Std Zone 2: Wächter (nach 5 min)
+SIMBOT 1.21 Std: Wächter vor Zone 3 gefällt
+SIMBOT NEU 1.25 Std Zone 3: Zone 3 (nach 3 min)
+SIMBOT ZONE 3 nach 1.25 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 29)
+SIMBOT NEU 1.30 Std Zone 3: Bau teich (nach 3 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Glücks-Bündel (nach 0 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Trupp-Geduld (nach 0 min)
+SIMBOT NEU 1.30 Std Zone 3: Ende der Messung (nach 0 min)
+SIMBOT LEER Zone 1: 12 min zwischen Upgrade Lernfähig und Zone 2
+SIMBOT LEER Zone 2: 5 min zwischen Upgrade Domino-Kraft und Wächter
+SIMBOT LEER Zone 3: 3 min zwischen Zone 3 und Bau teich
+SIMBOT WUNDER 0 von 12 wach, Bäume {  }
+SIMBOT MELDUNGEN je 10 min: [14, 11, 9, 9, 13, 9, 18, 15]
+SIMBOT WEG z2 0.5, z3 1.3 
+SIMBOT ERFOLGE 3 von 18, offen: baum1k, baum10k, boss1, zone3, zone6, zone10, mio, mrd, blatt, licht5, seiten, helfer20, basis3, team, kapi
+SIMBOT ende nach 1.3 Std (11495 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 23 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=152
