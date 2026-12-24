@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 187
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 222169  ms: 6088
-Welt gebaut in 13791 ms
+Bäume: 222169  ms: 3038
+Welt gebaut in 7659 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9718' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9719' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -583,112 +583,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP wn_zwischen_taler
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_taler_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP wn_zwischen_stern
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP wn_zwischen_stern_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_mond
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_mond_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_schlaf
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP wn_zwischen_schlaf_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP wn_zwischen_prisma
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_prisma_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_spross
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_spross_ende
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_wicht
-SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-          at: _bild (res://zwischen.gd:964)
-SNAP wn_zwischen_wicht_ende
+SNAP wn_bad_frosch
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 5 shaders of type SceneShaderGLES3 were never freed
@@ -712,7 +607,7 @@ ERROR: Texture with GL ID of 143: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 175: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 200: leaked 1404 bytes.
+ERROR: Texture with GL ID of 201: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 181: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -726,4 +621,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=165
+FERTIG code=0 sekunden=81
