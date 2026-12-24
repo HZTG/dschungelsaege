@@ -133,7 +133,7 @@ func _freund(i: int, wo: Vector3, zu: Vector3) -> Node3D:
 	var p: Node3D = main._spawn_player(71 + i)
 	if neu:
 		p.player_name = ["Mara", "Jonas", "Ole"][i]
-		p._apply_skin(1 + i * 2)
+		p._apply_skin([9, 2, 3][i])
 		p.position = wo
 		p.collision_layer = 0   # sonst findet _ground_y ihn selbst und er steigt in die Luft
 		for l in p.find_children("*", "Label3D", true, false):
@@ -508,26 +508,26 @@ func _vier() -> void:
 	var lp = main.local_player
 	lp.collision_layer = 0
 	kam.fov = 62.0
-	var ab := h + 1.5
+	var ri := Vector3(0.84, 0, 0.54)   # er kippt nach rechts vorn, quer durchs Bild
 	var lauf := func(i: int, s: float) -> Vector3:
-		var p := tp + Vector3([-1.9, 2.1, -3.6, 0.4][i], 0, ab - [6.2, 5.2, 7.4, 8.4][i] + s * 1.6)
+		var p := tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.3, -1.0, 0.7, -0.2][i]
 		p.y = main._ground_y(p, 0.0)
 		return p
 	takt = func(s: float) -> void:
 		lp.stuck = false
 		if s > 0.3 and main.t_state[b] == 0:
-			main.fell_tree(b, Vector3(0.06, 0, 1).normalized())
+			main.fell_tree(b, ri)
 		for i in 3:
-			_freund(i, lauf.call(i, s), lauf.call(i, s + 1.0))
+			_freund(i, lauf.call(i, s), lauf.call(i, s) + Vector3(0.5, 0, 0.9))
 		lp.position = lauf.call(3, s) + Vector3(0, 0.05, 0)
-		lp.velocity = Vector3(0, 0, 4.6)
-		lp.yaw = PI
+		lp.velocity = ri * 4.6
+		lp.yaw = PI + 0.5
 		for p in [lp, _figur(0), _figur(1), _figur(2)]:   # Arme hoch: Hilfe!
-			p.arm_l.rotation = Vector3(2.8 + sin(s * 21.0) * 0.25, 0, 0.25)
-			p.arm_r.rotation = Vector3(2.9 + cos(s * 19.0) * 0.25, 0, -0.25)
+			p.arm_l.rotation = Vector3(0, 0, -2.5 + sin(s * 21.0) * 0.2)
+			p.arm_r.rotation = Vector3(0, 0, 2.6 + cos(s * 19.0) * 0.2)
 	takt.call(0.0)
-	weg = func(s: float) -> Array:
-		return [tp + Vector3(2.4, 1.4, ab + 1.1 + s * 1.1), tp + Vector3(-0.7, 3.0, ab - 8.0)]
+	weg = func(_s: float) -> Array:
+		return [tp + Vector3(h * 0.56, 1.5, h * 0.44 + 7.2), tp + Vector3(h * 0.42, 3.4, 0.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
