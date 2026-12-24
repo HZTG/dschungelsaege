@@ -79,7 +79,7 @@ fertig(n, "KarussellRund")
 n = neu(7)                                                                    # fester Boden mit Stufe rundherum
 n.loft([n.ring((0, 0, 0), 4.95, 28), n.ring((0, 0, .12), 4.9, 28), n.ring((0, 0, .12), 4.35, 28)], bunt(lin('a9a493'), lin('98937f')), False)
 fertig(n, "KarussellBoden")
-def stab(n): n.rohr([(0, -.05, -.9), (0, -.05, 2.75)], [.05, .05], 7, GOLD); brett(n, (0, -.05, .05), X, Y, (.95, .12, .08), EISEN)
+def stab(n): n.rohr([(0, .3, -.9), (0, .3, 2.75)], [.045, .045], 7, GOLD); brett(n, (0, .3, .05), X, Y, (.95, .12, .08), EISEN)
 def sattel(n, z, c): n.klump((0, -.18, z), .32, bunt(c), .35, .06); n.rohr([(0, -.45, z), (0, -.52, z + .28)], [.22, .16], 7, c)
 # Tiere: Ursprung = Boden unter dem Sattel, Sattel etwa 1.1 hoch, schauen nach +Y
 n = neu(10); alt = len(n.v); kapi(n)

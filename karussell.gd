@@ -73,7 +73,7 @@ func _tiere_stellen() -> void:
 
 
 func sitz(i: int) -> Vector3:
-	return tier_ort(i, winkel, spiel_weg * 2.6) + Basis(Vector3.UP, tier_dreh(i, winkel)) * Vector3(0, SATTEL[i] - 0.42, 0.18)
+	return tier_ort(i, winkel, spiel_weg * 2.6) + Basis(Vector3.UP, tier_dreh(i, winkel)) * Vector3(0, SATTEL[i] - 0.42, 0.26)
 
 
 func sitz_dreh(i: int) -> Basis:

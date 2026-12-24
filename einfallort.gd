@@ -70,22 +70,25 @@ func suche(z: int, r: float) -> Dictionary:
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
 			meiden.append([Vector3(f[0], 0, f[1]), 14.0])
 	var best := {}
-	for dk in main.TRAILS:
-		var k: int = (z * 2 + nr + dk) % main.TRAILS
-		for f in [0.42, 0.55, 0.32, 0.66]:
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-			var weg: Vector3 = main._at_q(a, q)
-			var quer := Vector3(-sin(a), 0, cos(a))
-			for seite in [1.0, -1.0]:
-				var p: Vector3 = weg + quer * seite * (r + 3.4)
-				if not _platz_frei(p, r, z, meiden):
-					continue
-				var n := 0
-				for i in main._trees_near(p, r + 2.0):
-					n += 1
-				if best.is_empty() or n < int(best.baeume):
-					best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
+	for reihe in [[0.42, 0.55, 0.32, 0.66], [0.48, 0.6, 0.26, 0.74]]:  # vv-mitte: die zweite Reihe nur, wenn die erste nichts findet
+		if not best.is_empty():
+			break
+		for dk in main.TRAILS:
+			var k: int = (z * 2 + nr + dk) % main.TRAILS
+			for f in reihe:
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
+				var weg: Vector3 = main._at_q(a, q)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for seite in [1.0, -1.0]:
+					var p: Vector3 = weg + quer * seite * (r + 3.4)
+					if not _platz_frei(p, r, z, meiden):
+						continue
+					var n := 0
+					for i in main._trees_near(p, r + 2.0):
+						n += 1
+					if best.is_empty() or n < int(best.baeume):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
 	return best
 
 

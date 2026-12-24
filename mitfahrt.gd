@@ -238,3 +238,14 @@ func _sitz_test(nm: String) -> Array:
 			f.append("%s Platz %d schief" % [nm, i])
 	lp.global_position = o
 	return f
+
+
+## Kontrollbilder: vorher überall absteigen
+func pose(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable()) -> void:
+	super(nm, von, auf_, neig, func():
+		if sp().fahrt_z != 0:
+			sp()._wer(sp().fahrt_z).gaeste = {}
+			sp().fahrt_z = 0
+			main.local_player.ride_t = -1.0
+		if tun.is_valid():
+			tun.call())
