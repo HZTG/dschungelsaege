@@ -1623,25 +1623,6 @@ _update_scan_actions: begin: Scanning actions... steps: 1189
 	_update_scan_actions: step 1187: titel.jpg
 	_update_scan_actions: step 1188: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 2
-	reimport: step 0: Preparing files to reimport...
-	reimport: step 1: Preparing files to reimport...
-	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
-	reimport: step 0: st_rad.png
-	reimport: step 1: harmlos_stand.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 2: Finalizing Asset Import...
-reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 422
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
@@ -2066,9 +2047,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 420: zwischen2.gd
 	update_script_paths_documentation: step 421: zwischen.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 2
-	reimport: step 0: Executing post-reimport operations...
-reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
