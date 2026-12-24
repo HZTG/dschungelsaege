@@ -465,6 +465,7 @@ func _anfangen() -> void:
 	lp.velocity = Vector3.ZERO
 	lp.yaw = xf.basis.get_euler().y
 	lp.pitch = 0.0
+	main.cfg["mitspiel_hinweis"] = 3  # wer schon mitspielt, dem muss Lumi den Platz nicht mehr zeigen (dorf.gd)
 	if cam == null:
 		cam = Camera3D.new()
 		cam.fov = 60.0

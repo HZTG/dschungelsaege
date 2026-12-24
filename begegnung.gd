@@ -136,7 +136,7 @@ func _start(pl: Node3D) -> void:
 		"lied":
 			text = "Soll ich dir was spielen?\n[E] Lied wünschen"
 	var l := Label3D.new()
-	l.text = "%s:\n%s" % [cur.name, text]
+	l.text = "%s:\n%s" % [tr(cur.name), text]
 	l.font_size = 52
 	l.outline_size = 14
 	l.modulate = Color(1, 0.97, 0.85)
@@ -213,7 +213,7 @@ func use(_t: Array) -> void:
 func _say(text: String, secs: float) -> void:
 	if cur.is_empty() or not is_instance_valid(cur.get("lbl")):
 		return
-	cur.lbl.text = "%s:\n%s" % [cur.name, text]
+	cur.lbl.text = "%s:\n%s" % [tr(cur.name), text]
 	cur.t = secs
 	var l: Label3D = cur.lbl
 	l.scale = Vector3.ONE * 1.25

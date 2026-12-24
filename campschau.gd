@@ -1,5 +1,6 @@
 extends RefCounted
 ## Kontrollbilder Camp (--campschau=TEIL): jedes Gebäude schräg von vorn, Straßen, Platz, Abend und Nacht.
+## "laut": zehn Spielminuten Spaziergang im Camp, druckt jede Sprechblase und jede Meldung (Zeile LAUT).
 ## Teile: ein Viertel aus lagerplan.gd (handwerk, helfer, handel, wohnen, spass, abenteuer), "wege", "nacht", "figuren", "spass2" (Spaß-Viertel innen, hinten und aus der Nähe).
 ## Mit --campzahl: Meshes, Materialien, Lichter und Zeichen-Aufrufe zählen.
 
@@ -35,6 +36,9 @@ static func posen(main: Node, teil: String) -> void:
 			for x in [-55.0, -30.0, 9.0, 30.0]:
 				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
 					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
+		return
+	if teil == "laut":
+		sp.append(["laut", func(): await _laut(main)])
 		return
 	if teil == "wild":  # Update 149: Sternwarte bei Nacht und im Fenster, Tempel, alle Bau-Stufen vom Aussichtsturm
 		preload("res://wildschau.gd").posen(main, luft)
@@ -212,3 +216,45 @@ static func zahl(main: Node) -> void:
 		if o is GeometryInstance3D and o.material_override:
 			mats[o.material_override] = true
 	print("CAMPZAHL ", n, " verschiedene Meshes ", meshes.size(), " Materialien ", mats.size(), " Zeichen-Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+
+
+## Wie viel wird im Camp geredet? Runde für Runde um den Platz und die Straßen hinauf, jede neue Blase und Meldung eine Zeile
+static func _laut(main: Node) -> void:
+	const DAUER := 600.0
+	load("res://fensterbild.gd").stand(main)
+	main.cfg.tut = 999
+	main.open_overlay("")
+	var c: Vector3 = main._flat(main.CENTER)
+	var alt := {}
+	var zahl := {}
+	var meld := ""
+	var t := 0.0
+	Engine.time_scale = 5.0
+	while t < DAUER:
+		t += main.get_process_delta_time()
+		var w := t * 4.0 / 11.0  # 4 m je Sekunde auf dem Platz, alle zwei Minuten eine Straße hinauf
+		var r := 11.0 + maxf(0.0, sin(t * TAU / 120.0)) * 30.0
+		main.local_player.position = c + Vector3(cos(w) * r, 0.5, sin(w) * r)
+		main.local_player.yaw = -w
+		var m: String = main.meld.jetzt.get("titel", "") + " " + main.meld.jetzt.get("text", "")
+		if m != meld and m != " ":
+			print("LAUT %.0f MELDUNG %s" % [t, m])
+		meld = m
+		var redet := 0
+		for b in main.find_children("*", "Label3D", true, false):
+			if b.layers != 1 << (main.funktionen.SPRECH_EBENE - 1):
+				continue
+			var da: bool = b.is_visible_in_tree() and b.text != "" and b.global_position.distance_to(main.local_player.global_position) < 25.0
+			redet += int(da)
+			if da and alt.get(b, "") != b.text:
+				zahl[b.text] = int(zahl.get(b.text, 0)) + 1
+				print("LAUT %.0f %s: %s" % [t, main.get_path_to(b.get_parent()), str(b.text).replace("\n", " / ")])
+			alt[b] = b.text if da else ""
+		if redet > 2:
+			print("LAUT %.0f GLEICHZEITIG %d" % [t, redet])
+		await main.get_tree().create_timer(1.0).timeout
+		t += 1.0
+	Engine.time_scale = 1.0
+	for k in zahl:
+		if zahl[k] > 2:
+			print("LAUT OFT %dx %s" % [zahl[k], k])

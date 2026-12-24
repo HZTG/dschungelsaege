@@ -92,6 +92,7 @@ func errichten(feiern := true) -> void:
 	saison = int(main.season)
 	main.lager_platz(node, PLATZ)
 	main.schilder.setzen()  # "ab Zone" weg
+	main.baustellen.wiese_neu = true
 	if war_zu and feiern and not headless and main.baustellen.zu(str(name)):  # Update 149: erst ist es ein Bauplatz
 		main.show_banner("NEUER BAUPLATZ: " + titel.to_upper(), "Der Baumeister kann es jetzt bauen.")
 	elif war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
