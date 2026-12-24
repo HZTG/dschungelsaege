@@ -43,19 +43,25 @@ func bauen() -> void:
 	for i in SORTEN.size():
 		var k: String = SORTEN[i]
 		var a := Node3D.new()
-		a.position = Vector3(-1.17 + (i % 4) * 0.78, 1.73 - (i / 4) * 0.7, -0.05) if i < 8 else Vector3(-1.25 + (i - 8) * 0.62, 0.33, -0.05)  # unten fünf
+		a.position = Vector3(-1.17 + (i % 4) * 0.78, 1.73 - (i / 4) * 0.7, -0.05)
+		var eng := k in ["tabak", "gras"]  # teilen sich ein Fach
+		if i > 8:
+			a.position = Vector3(-1.17 + (i - 9) * 0.78, 0.33, -0.05)
+		if eng:
+			a.position.x = -1.36 if k == "tabak" else -0.98
+			a.scale = Vector3.ONE * 0.55
 		node.add_child(a)
 		var l := Label3D.new()
 		l.font = main.font_bold
 		l.font_size = 22
-		l.pixel_size = 0.004
+		l.pixel_size = 0.004 if not eng else 0.0058
 		l.outline_size = 6
 		l.modulate = Color(1, 0.95, 0.85)
 		l.position = Vector3(0, 0.05, -0.36)
 		l.rotation.y = PI
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
-	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.61, 0.62, -0.42), 20, Color(1, 0.86, 0.5))
+	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.39, 0.88, -0.42), 20, Color(1, 0.86, 0.5))
 	_fund_ecke()
 	_platz()
 
