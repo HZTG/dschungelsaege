@@ -1,1 +1,1 @@
-[{"name":"bild","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --spass=gasthuette --wait=20"},{"name":"ueber","bild":false,"minuten":20,"args":"--host --port=7000 --shot --u109check --wait=1"}]
+[{"name":"bild","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --spass=gasthuette --wait=20"},{"name":"selfa","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --mobile"},{"name":"probe","bild":false,"minuten":20,"args":"--host --port=7000 --probe --selftest"}]

@@ -70,7 +70,10 @@ func _ort() -> void:
 	muetze = fk.teil(node, G, "GastMuetze", Vector3(0, 2.364, 0))
 	tuer = fk.teil(node, G, "GastTuer", Vector3(-0.504, 0, -1.752))
 	licht = fk.teil(node, G, "GastLicht", Vector3.ZERO)
-	gruss = fk.teil(node, G, "GastGruss", STUFE)
+	gruss = Node3D.new()  # eigener Knoten: der Umriss beim Ansehen liegt nur um das Säckchen
+	gruss.position = STUFE
+	node.add_child(gruss)
+	fk.teil(gruss, G, "GastGruss", Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for z in AUSBAU:
 		extra[z] = fk.teil(node, G, AUSBAU[z], Vector3.ZERO)
 		extra[z].visible = false
@@ -78,7 +81,6 @@ func _ort() -> void:
 		zs.append(fk.teil(node, G, "GastZ", OFENROHR))
 		zs[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	licht.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gruss.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lampe = OmniLight3D.new()
 	lampe.light_color = Color(1, 0.76, 0.45)
 	lampe.omni_range = 6.0
@@ -221,8 +223,8 @@ func _takt(delta: float) -> void:
 		var z: Node3D = zs[i]
 		z.visible = ruhig
 		if ruhig:
-			z.position = OFENROHR + Vector3(sin(k * 5.0 + i) * 0.22 - 0.3 * k, k * 2.0, 0.0)
-			z.scale = Vector3.ONE * (0.35 + 1.15 * k) * smoothstep(1.0, 0.85, k)
+			z.position = OFENROHR + Vector3(sin(k * 5.0 + i) * 0.22 - 0.5 * k, k * 2.6, 0.0)
+			z.scale = Vector3.ONE * (0.5 + 1.7 * k) * smoothstep(1.0, 0.85, k)
 			var hin_zu: Vector3 = main.local_player.global_position - z.global_position
 			z.global_rotation = Vector3(0, atan2(-hin_zu.x, -hin_zu.z), sin(k * 6.0) * 0.18)
 	var nr := int(t() / SCHNARCH_S)
@@ -395,11 +397,11 @@ func posen() -> void:
 	pose("gast_feuer", Vector3(6.0, 1.2, -12.0), Vector3(0, 1.5, 0), 0.0, um.bind(LOS + 6.0 / 720.0))
 	main.shot_posen[-1][1] = func():
 		um.call(LOS + 5.0 / 720.0)
-		main._pose(Vector3(5.0, 1.2, 281.0), Vector3(-0.5, 1.0, 274.0))
+		main._pose(Vector3(5.0, 1.2, 281.0), Vector3(-0.5, 1.0, 274.0), 0.0)
 	pose("gast_weg", Vector3(5.0, 0.6, -9.0), Vector3(-1, 1.4, -3.4), 0.0, um.bind(bett - 5.5 / 720.0))
 	pose("gast_nacht", Vector3(2.8, 0.8, -8.6), Vector3(0, 2.6, 0), 0.0, um.bind(0.97))
 	pose("gast_klopft", Vector3(0.7, 0.4, -5.6), Vector3(0, 1.3, -1.4), 0.0, func():
-		um.call(0.97)
+		um.call(0.97, 2)  # Koch Kuno, der Größte
 		klopf_fx(5))
 	pose("gast_streckt", Vector3(2.4, 0.5, -7.6), Vector3(0, 1.3, -2.8), 0.0, um.bind(RAUS + 2.4 / 720.0))
 	pose("gast_gruss", Vector3(1.0, 0.3, -5.0), Vector3(0.2, 0.7, -2.0), -0.15, um.bind(0.4))

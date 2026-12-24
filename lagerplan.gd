@@ -526,7 +526,7 @@ static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
 	for k in plan:
 		var e: Array = plan[k]
-		if e[6] == "mitte" or k in ohne:
+		if e[6] == "mitte" or k in ohne or k == "GastHuette":  # steht auf der Wiese, ohne festgetretene Erde
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
