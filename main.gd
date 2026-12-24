@@ -4791,7 +4791,7 @@ func _build_ui() -> void:
 	dg.fill_to = Vector2(1, 0)
 	dim.texture = dg
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	randlos(dim)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_layer.add_child(dim)
 	var orow := HBoxContainer.new()
@@ -4889,7 +4889,7 @@ func _build_ui() -> void:
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	randlos(shade)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
 	einladen = preload("res://einladen.gd").new()
@@ -17762,7 +17762,7 @@ func _rausch_tick(delta: float) -> void:
 		return
 	if rausch_rect == null and not PLATTFORM.harmlos():  # Kaugummi macht nichts mit dem Bild
 		rausch_rect = ColorRect.new()
-		rausch_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		randlos(rausch_rect)
 		rausch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://shaders/rausch.gdshader")
@@ -18498,6 +18498,20 @@ func rand_setzen(lo: Vector2, ru: Vector2) -> void:
 		c.offset_top = lo.y / f
 		c.offset_right = -ru.x / f
 		c.offset_bottom = -ru.y / f
+	for c: Control in get_tree().get_nodes_in_group("randlos"):
+		_bis_zum_rand(c)
+
+
+## Abdunklungen und Blenden in ui_root (oder in einer Fläche, die ihn ganz füllt): decken auch den Streifen neben dem Kamera-Loch zu
+func randlos(c: Control) -> void:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.add_to_group("randlos")
+	_bis_zum_rand(c)
+
+
+func _bis_zum_rand(c: Control) -> void:
+	for s in ["left", "top", "right", "bottom"]:
+		c.set("offset_" + s, -ui_root.get("offset_" + s))
 
 
 ## Fläche auf einer eigenen Ebene, die wie die Anzeige vom Kamera-Loch wegrückt (rand_setzen). Alles mit Knöpfen oder Schrift gehört dort hinein
@@ -21407,7 +21421,7 @@ func _fade(mid: Callable) -> void:
 		fade_rect = ColorRect.new()
 		fade_rect.color = Color(0, 0, 0, 0)
 		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		randlos(fade_rect)
 		ui_root.add_child(fade_rect)
 	var tw := create_tween()
 	tw.tween_property(fade_rect, "color:a", 1.0, 0.35)

@@ -92,7 +92,7 @@ static func fragen(main: Node, e: Dictionary) -> void:
 	var dunkel := ColorRect.new()
 	dunkel.name = "WeltFrage"
 	dunkel.color = Color(0.04, 0.03, 0.02, 0.72)
-	dunkel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	main.randlos(dunkel)
 	bg.add_child(dunkel)
 	var tafel: Control = main.startmenu.tafel  # sonst schaut rings um die Frage halbe Schrift hervor
 	tafel.modulate.a = 0.0

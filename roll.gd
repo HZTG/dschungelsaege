@@ -312,7 +312,7 @@ func _draw() -> void:
 	if three_d:
 		_draw_ui(c)
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.02, 0.08, 0.86))
+	draw_rect(get_global_transform().affine_inverse() * get_viewport_rect(), Color(0.05, 0.02, 0.08, 0.86))
 	var tb := Rect2(c - Vector2(520, 300), Vector2(1040, 640))
 	for i in 16:  # Brett aus Planken
 		var y := tb.position.y + i * 40.0
@@ -346,7 +346,7 @@ func _draw() -> void:
 	if finished:
 		_draw_result(c)
 	if flash > 0.0 and not sanft:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
+		draw_rect(get_global_transform().affine_inverse() * get_viewport_rect(), Color(1, 0.9, 1.0, flash * 0.35))
 
 
 func _draw_ui(c: Vector2) -> void:  # nur Texte und Anzeigen ueber der 3D-Ansicht
@@ -361,7 +361,7 @@ func _draw_ui(c: Vector2) -> void:  # nur Texte und Anzeigen ueber der 3D-Ansich
 	if finished:
 		_draw_result(c + Vector2(0, -40))
 	if flash > 0.0 and not sanft:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
+		draw_rect(get_global_transform().affine_inverse() * get_viewport_rect(), Color(1, 0.9, 1.0, flash * 0.35))
 
 
 func _herb() -> Color:
