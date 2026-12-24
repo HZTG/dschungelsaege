@@ -12130,7 +12130,7 @@ func _shot() -> void:
 			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
 			await get_tree().create_timer(0.5).timeout
 			var rn: Node3D = regal.node
-			_pose(rn.global_transform * Vector3(0, 0.5, -3.2), rn.global_transform * Vector3(0, 1.2, 0), -0.05)])
+			_pose(rn.global_transform * Vector3(0, 0.5, -2.6), rn.global_transform * Vector3(0, 1.2, 0), -0.3)])
 		shot_posen.append(["rucksack", func():
 			my_inv = {"kokos": 3, "melone": 1, "banane": 4, "keil": 2, "juwel": 2, "harz": 7, "fisch": 2, "stuhl": 1, "kupfer": 5, "gold": 1}
 			_pose(local_player.position, local_player.position + Vector3(0, 1.5, -5), 0.0)

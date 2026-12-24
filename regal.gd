@@ -59,6 +59,9 @@ func bauen() -> void:
 		l.modulate = Color(1, 0.95, 0.85)
 		l.position = Vector3(0, 0.05, -0.36)
 		l.rotation.y = PI
+		if eng:  # beide Namen in die Mitte vom Fach, übereinander
+			l.position.x = 0.345 if k == "tabak" else -0.345
+			l.position.y = 0.05 if k == "tabak" else 0.6
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
 	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.39, 0.88, -0.42), 20, Color(1, 0.86, 0.5))
