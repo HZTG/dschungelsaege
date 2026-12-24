@@ -36,6 +36,7 @@ func schale(i: int) -> Vector3:
 
 
 func bauen() -> void:
+	glut_n = {}  # die alten hingen am abgebauten Platz
 	mteil("W4Turm")
 	mteil("W4Oben", Vector3(0, OBEN, 0))
 	rohr(2.25, OBEN - 0.2, Vector3.ZERO)
@@ -93,10 +94,11 @@ func lauf(delta: float) -> void:
 		return
 	for p in licht_rest.keys():
 		licht_rest[p] = float(licht_rest[p]) - delta
-		if float(licht_rest[p]) > 0.0 and main._player(p) != null and bei(p, mitte(), 40.0):
+		if float(licht_rest[p]) > 0.0 and main._player(p) != null and bei(p, mitte(), 40.0) and not offen():
 			continue
 		licht_rest.erase(p)
-		main._tell(p, "Dein Licht ist ausgegangen. Hol dir unten am Brunnen ein neues.")
+		if not offen():
+			main._tell(p, "Dein Licht ist ausgegangen. Hol dir unten am Brunnen ein neues.")
 		_melden()
 
 
@@ -160,6 +162,11 @@ func prompt(t: Array) -> String:
 
 func probe() -> Array:
 	var f := []
+	glut_n[77] = node
+	sp.abreissen(z)
+	sp.errichten(z)
+	if not glut_n.is_empty():
+		f.append("turm: Licht vom abgebauten Platz")
 	for i in STUFEN:  # jede Stufe ist mit einem Sprung zu schaffen (Sprunghöhe 0.94 m), und oben stößt man sich nicht
 		var a := stufe(i)
 		var b := stufe(i + 1) if i < STUFEN - 1 else Vector3(a.x, OBEN, a.z).normalized() * 3.3 * Vector3(1, 0, 1) + Vector3(0, OBEN, 0)
