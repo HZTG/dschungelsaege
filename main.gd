@@ -4,7 +4,6 @@ extends Node3D
 
 const Rauch := preload("res://rauch.gd")
 const VERSION := 193  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
-const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -12,6 +11,7 @@ const SAVE_PATH := "user://spielstand.json"
 const SACHEN := preload("res://sachen.gd")  # Update 194: alte Kennungen umrechnen, Museums-Funde
 const SPEICHER := preload("res://speicher.gd")  # Update 158
 const UPDATEPRUEF := preload("res://updatepruef.gd")
+const ABLAGE := preload("res://ablage.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
@@ -8057,29 +8057,14 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 func _check_update(sofort := true) -> void:
 	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
 		return
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.timeout = 8.0
-	http.process_mode = Node.PROCESS_MODE_ALWAYS  # "Update suchen" geht auch in der Pause
-	var api := OS.get_environment("DS_UPDATE_API") if OS.has_environment("DS_UPDATE_API") else UPDATE_API  # nur zum Testen
-	if http.request(api + "?t=%d" % Time.get_unix_time_from_system()) != OK:
-		http.queue_free()
-		return
-	var res: Array = await http.request_completed
-	http.queue_free()
-	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		return  # offline oder kein Update-Server: einfach weiterspielen
-	var data = JSON.parse_string(res[3].get_string_from_utf8())
-	if typeof(data) != TYPE_DICTIONARY:
-		return
-	var latest := int(data.get("version", 0))
-	var url := str(data.get("pck", ""))
-	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
+	var da: Dictionary = await ABLAGE.suchen(self)
+	var latest: int = da.get("version", 0)
+	if latest <= VERSION:  # auch 0: offline oder kein Update-Server, einfach weiterspielen
 		return
 	var neu := latest > update_neu
 	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
-	update_url = url
+	update_url = da.pck
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
 		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
@@ -10835,6 +10820,10 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(await absturz.selbsttest())
 		fails.append_array(UPDATEPRUEF.selbsttest())
+		fails.append_array(await ABLAGE.selbsttest(self))
+		juke.fetch_library()
+		if juke.lib.size() < 20 or juke.lib.any(func(e): return not FileAccess.file_exists(juke.LIB + e.f)):
+			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
@@ -16724,8 +16713,6 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 	fritz_tab = mini(fritz_tab, 2 + mehr.size())
 	guistil.reiter(overlay_body, ["Fritz' Lieder", "Deine Lieder", "Bibliothek"] + mehr, fritz_tab, func(i: int):
 		fritz_tab = i
-		if i == 2 and juke.lib_state in ["", "fehler"]:
-			juke.fetch_library()
 		_fill_overlay())
 	match fritz_tab:
 		0:
@@ -16754,25 +16741,20 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 					var fn: String = f
 					_song_card(rg, fn.get_basename().replace("_", " "), "Alle hören mit", "Abspielen", func(): radio_send(fn))
 		2:
-			if juke.lib_state == "laedt" or juke.lib_state == "":
-				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek wird geladen ...", "", [])
-				if juke.lib_state == "":
-					juke.fetch_library()
-			elif juke.lib_state == "fehler":
-				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek nicht erreichbar", "Hast du Internet?", [["Nochmal", true, func(): juke.fetch_library()]], "card_off", -1, true)
-			else:
-				guistil.hinweis(overlay_body, "Einmal laden, dann steht das Lied für immer bei \"Deine Lieder\".")
-				var grid: GridContainer = guistil.raster(overlay_body)
-				for e in juke.lib:
-					var ent: Dictionary = e
-					var sub: String = str(ent.get("k", ""))
-					if juke.has_file(str(ent.get("f", ""))):
-						var fp: String = juke.DIR + str(ent.f).get_file()
-						_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))
-					else:
-						_song_card(grid, str(ent.t), sub, "Laden", func():
-							juke.download(ent)
-							notify_local("Lade: " + str(ent.t)))
+			if juke.lib.is_empty():
+				juke.fetch_library()
+			guistil.hinweis(overlay_body, "Einmal laden, dann steht das Lied für immer bei \"Deine Lieder\".")
+			var grid: GridContainer = guistil.raster(overlay_body)
+			for e in juke.lib:
+				var ent: Dictionary = e
+				var sub: String = str(ent.get("k", ""))
+				if juke.has_file(str(ent.get("f", ""))):
+					var fp: String = juke.DIR + str(ent.f).get_file()
+					_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))
+				else:
+					_song_card(grid, str(ent.t), sub, "Laden", func():
+						juke.download(ent)
+						notify_local("Lade: " + str(ent.t)))
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:

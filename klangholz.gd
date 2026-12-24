@@ -13,7 +13,8 @@ const HOLZ := [30, 220]        # Preis für das erste und das letzte Holz
 const NAME := ["Flöte aus %s", "Klavier aus %s", "Harfe aus %s", "Klangstäbe aus %s", "Horn aus %s"]
 const TEIL := ["", "KlangKlavier", "KlangHarfe", "KlangStaebe", "KlangHorn"]
 const BILD := ["mu_floete", "mu_akkordeon", "mu_geige", "mu_trommel", "mu_trichter"]
-const FORM := [3, 2, 0, 4, 3, 2, 0, 2, 1, 4, 2, 1, 0, 3, 4, 4, 3, 3, 2, 0, 1, 4, 3, 2, 1]   # je Zone: 0 Flöte, 1 Klavier, 2 Harfe, 3 Klangstäbe, 4 Horn
+## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var FORM := [3, 2, 0, 4, 3, 2, 0, 2, 1, 4, 2, 1, 0, 3, 4, 4, 3, 3, 2, 0, 1, 4, 3, 2, 1]   # je Zone: 0 Flöte, 1 Klavier, 2 Harfe, 3 Klangstäbe, 4 Horn
 const WIE := ["Klingt hohl und fröhlich.", "Riecht nach Harz und klingt nach Wald.", "Leise, wie Wind im Farn.", "Ein bisschen quietschig, aber lieb.", "Weich und rund, fast zum Essen.",
 	"Warm wie ein Nachmittag am Fluss.", "Klingt, als käme sie aus dem Nebel.", "Zart. Bienen hören zu.", "Voll und dunkel, wie im Konzertsaal.", "Blubbert ein wenig.",
 	"Schwingt lange nach.", "Tief, klar und sehr vornehm.", "Hell und schnell.", "Knackig wie Herbstlaub.", "Klingt nach Abend am Wasser.",
