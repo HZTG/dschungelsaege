@@ -644,6 +644,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = zone
 	main.money = geld
 	main.inv = inv
+	print("ECKORT ", ort(0), ort(1), ort(2), ort(3), d.spaet.nest.ort_("nest"), d.spaet.nest.ort_("opa"))
 	print("ECKEN %d Plätze, engster %.1f m Luft, Fehler: %s" % [plaetze().size(), eng, f])
 	return f
 

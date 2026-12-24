@@ -38,7 +38,7 @@ func ort_(was: String) -> Dictionary:
 
 
 func kreise() -> Array:
-	return ["nest", "opa"].map(func(w): return [ort_(w).p, R + 0.6])
+	return []
 
 
 func punkt_(was: String, lokal: Vector3) -> Vector3:
