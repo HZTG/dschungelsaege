@@ -1667,6 +1667,7 @@ func _wehrt(st: int, d: Array, e: String, was: String, von: Vector3, nach: Vecto
 
 
 func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
+	main.local_player.cam.make_current()  # nach einem Bild aus der Luft
 	fall.set_process(true)
 	fall.t = -1.0
 	fall._weg()
