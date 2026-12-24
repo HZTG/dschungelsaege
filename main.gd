@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 189  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 190  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -192,8 +192,8 @@ const ZONE_GROUND := [
 	[Color(0.34, 0.5, 0.42), Color(0.58, 0.62, 0.6), 0.24],     # Nebelwald: graues Moos
 	[Color(0.3, 0.55, 0.26), Color(0.8, 0.46, 0.68), 0.12],     # Orchideen-Hang: rosa Blueten
 	[Color(0.44, 0.42, 0.2), Color(0.52, 0.26, 0.17), 0.34],    # Mahagoni-Schlucht: rote Erde
-	[Color(0.26, 0.38, 0.22), Color(0.22, 0.25, 0.2), 0.38],    # Mangrovensumpf: Schlamm
-	[Color(0.17, 0.43, 0.16), Color(0.12, 0.3, 0.12), 0.36],    # Lianen-Dickicht: dunkel
+	[Color(0.44, 0.4, 0.24), Color(0.26, 0.25, 0.2), 0.42],    # Mangrovensumpf: Schlamm
+	[Color(0.12, 0.42, 0.24), Color(0.08, 0.28, 0.18), 0.36],    # Lianen-Dickicht: dunkel
 	[Color(0.4, 0.48, 0.35), Color(0.54, 0.54, 0.51), 0.3],     # Ebenholz-Hoehen: Fels
 	[Color(0.38, 0.58, 0.26), Color(0.6, 0.58, 0.5), 0.26],     # Bambus-Schlucht: heller Stein
 	[Color(0.58, 0.44, 0.18), Color(0.82, 0.38, 0.14), 0.4],    # Herbst-Ahornwald: Laub
@@ -234,8 +234,8 @@ const ZONES := [
 	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62)},
 	{"name": "Orchideen-Hang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75)},
 	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2)},
-	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28)},
-	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22)},
+	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.52, 0.46, 0.34), "leaf": Color(0.5, 0.58, 0.24)},
+	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.28, 0.38, 0.22), "leaf": Color(0.1, 0.56, 0.34)},
 	{"name": "Ebenholz-Höhen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
 	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3)},  # Update 127 (war Wasserfall-Klippen)
 	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12)},
@@ -1147,11 +1147,14 @@ func stufe_teuer(f: float, l: int) -> float:
 	return pow(f, mini(l, 36)) * pow(1.36, maxi(0, l - 36))
 
 
+const RUNDE := preload("res://runde_tempo.gd")
+
+
 func tool_price() -> float:
 	var p := 0.0
 	for l in range(tool_level, tool_ziel(tool_level)):
 		p += 90.0 * stufe_teuer(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
-	return p * TOOL_AUFSCHLAG * geld_s()
+	return p * TOOL_AUFSCHLAG * geld_s() * RUNDE.preis(season)
 
 
 func bag_cap_at(lvl: int) -> int:
@@ -1163,7 +1166,7 @@ func bag_cap(peer := 0) -> int:
 
 
 func bag_price() -> float:
-	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s()
+	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s() * RUNDE.preis(season)
 
 
 func mill_mult() -> float:
@@ -1184,7 +1187,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s()
+	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s() * RUNDE.preis(season)
 
 
 func money_mult() -> float:
@@ -2052,6 +2055,7 @@ const LAGER_PLAN := {
 	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
 	"Flohmarkt": "markt", "Wunschbrunnen": "natur", "WetterWette": "natur", "DuellPlatz": "holz", "MessTafel": "holz",
 	"Badehaus": "handel", "Harzkueche": "holz", "Papiermuehle": "holz", "Zeitung": "handel", "Ruhmeshalle": "markt", "WunderGarten": "handel", "Wetterstation": "natur", "Leuchtturm": "handel",
+	"KapiWippe": "markt", "Karussell": "natur", "Klausi": "markt", "RiesenElefant": "holz",
 }
 
 
@@ -5003,7 +5007,7 @@ func open_overlay(kind: String) -> void:
 		# Update 87 (Testlauf): die Kamera dreht sich zur Station, sie steht dann links neben dem Fenster-Blatt
 		var sp: Vector3 = station_pos[kind]
 		if _flat(sp).distance_to(_flat(local_player.global_position)) < 25.0:
-			var ziel := _yaw_to(local_player.global_position, sp) - 0.42
+			var ziel := _yaw_to(local_player.global_position, sp) - (0.75 if breitbild() else 0.42)
 			var y0: float = local_player.yaw
 			var tw2 := create_tween()
 			tw2.tween_method(func(x: float): local_player.yaw = x, y0, y0 + wrapf(ziel - y0, -PI, PI), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -5106,6 +5110,12 @@ func _fit_overlay() -> void:
 	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
 		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
+	# Breitbild: ganz rechts außen müsste man den Kopf drehen, dort steht das Fenster in der Mitte
+	(overlay.get_parent().get_parent() as Control).offset_right = -(ui_root.size.x - overlay.get_combined_minimum_size().x * g) * 0.5 if breitbild() else -18.0
+
+
+func breitbild() -> bool:
+	return ui_root.size.x > ui_root.size.y * 1.95
 
 
 ## Einstellung "Fenster-Größe": nur die Menü-Fenster, unabhängig von der Schrift im HUD
@@ -5132,6 +5142,7 @@ func _fill_ende() -> void:
 	if not fe.is_empty():
 		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
 	draussen.insel.runde.wahl(overlay_body)  # Update 166
+	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
 		req_prestige.rpc_id(1)
 		open_overlay("")], ["Noch bleiben", true, func(): open_overlay("")]], "card_max", -1, true)
@@ -5593,8 +5604,10 @@ func _update_hud(delta: float) -> void:
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
-		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 12.0
-		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
+		if not mobile:
+			_kompass_groesse()
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
+		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
@@ -5622,7 +5635,7 @@ func _update_goal() -> void:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
-			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else ("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
+			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else (("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if season < 2 else "ZIEL: Zone %d ab Runden-Level %d (ihr seid bei %d)" % [nz, lvl_fuer_zone(nz), weg_level()]) if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
 			goal_bar.value = 100.0 if not waechter.blockiert(nz) else 0.0
 		else:
 			goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
@@ -5779,6 +5792,8 @@ func _interact_prompt() -> String:
 			return spiel.rad_prompt() if spiel else "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())  # C7: Gratis-Dreh
 		"weg":
 			var wz := unlocked_zone + 1
+			if lvl_fehlt(wz) > 0 and season >= 2:
+				return runden_satz(wz)
 			if lvl_fehlt(wz) > 0:  # Update 115
 				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
@@ -6309,6 +6324,7 @@ func _on_connected() -> void:
 func _start_game() -> void:
 	my_name = SPEICHER.spieler_name(name_edit.text)
 	in_game = true
+	_ui_groesse()
 	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
 	if lan_in:
@@ -7256,7 +7272,7 @@ func req_buy(kind: String) -> void:
 			if unlocked_zone >= MAX_ZONE:
 				return
 			if lvl_fehlt(unlocked_zone + 1) > 0:  # Update 115
-				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)])
+				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
 				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
@@ -7919,6 +7935,10 @@ func load_game() -> void:
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
+	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
+		prog["waechter"] = unlocked_zone
+	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
+		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if old_map:
 		_migrate_zones_49()
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -9473,6 +9493,8 @@ func req_prestige() -> void:
 	magnet_level = mini(tal("magnet"), 10)
 	weapon_level = 0
 	won = false
+	prog["rxp"] = 0.0
+	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
 	helpers = [0, 0, 0, 0, 0, 0, 0, 0]
@@ -9500,8 +9522,10 @@ func req_prestige() -> void:
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	draussen.megawelt.neue_runde()
+	funktionen.kapitel.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
+	_ensure_auftraege()
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -9509,6 +9533,7 @@ func req_prestige() -> void:
 		set_special_hp.rpc(0, MEGA_HP)
 	sync_fab.rpc(_fab_data())
 	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
+	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % RUNDE.preis(season))
 	save_game()
 
 
@@ -9702,6 +9727,7 @@ func _fill_altar() -> void:
 	_lbl(pv, 22, INK).text = "Ihr bekommt jetzt %d neue Blätter" % now
 	guistil.balken(pv, season_earned - prev_at, next_at - prev_at, "", Color(1, 0.75, 0.2))
 	guistil.absatz(pv, "Nächstes Blatt bei [b]%s[/b] verdientem Geld (jetzt %s). Mega-Baum geschafft: +25 Blätter." % [fmt(next_at), fmt(season_earned)])
+	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	var two: GridContainer = guistil.raster(overlay_body)
 	guistil.kachel(two, "st_truhe", Color(0.55, 0.8, 0.4), "Das bleibt", "Camp, Truhe, Trophäen, Talente, Blätter", [])
 	guistil.kachel(two, "tool0", Color(0.9, 0.5, 0.35), "Das fängt neu an", "Geld, Werkzeug, Zonen, Helfer, Maschinen", [], "card_off")
@@ -9886,11 +9912,7 @@ func _apply_settings() -> void:
 		overlay.scale = Vector2.ONE * guistil.groesse()
 		if overlay_kind != "":
 			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
-	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
-		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-		compass.offset_left = -310.0 * ks
-		compass.offset_right = 310.0 * ks
-		compass.offset_bottom = 10.0 + 30.0 * ks
+	_kompass_groesse()
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
 
@@ -9907,9 +9929,11 @@ func _wieder_da() -> void:
 	Engine.max_fps = int(cfg.fps)
 
 
+const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -10987,7 +11011,10 @@ func _selftest() -> void:
 			fails.append("meinbaum %s" % str(sm))
 		won = true
 		overlay_kind = "ende"
+		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
 		req_prestige()
+		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
+			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
 		if overlay_kind == "ende":
 			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
@@ -13971,8 +13998,16 @@ func _shot() -> void:
 		if ap.begins_with("--posen="):
 			var nur_p := Array(ap.get_slice("=", 1).split(","))
 			shot_posen = shot_posen.filter(func(po): return nur_p.any(func(x): return str(po[0]).begins_with(x)))
+	var formen: RefCounted = load("res://formen.gd").new(self) if Array(args).any(func(x): return x.begins_with("--formen")) else null
+	if formen and "--formhud" in args and local_player:
+		formen.hud_posen()
+	if formen:
+		formen.teilen()
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
+		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
+			await formen.pruefe(po[0])
+			continue
 		await get_tree().create_timer(1.2).timeout
 		var im := get_viewport().get_texture().get_image()
 		if im:
@@ -15153,7 +15188,7 @@ func upg_price(k: String) -> float:
 	if stationen:  # Update 151: nie billiger als ein Zehntel vom Zonen-Preis der Stations-Stufe, die dafür nötig ist
 		var st := clampi(maxi(floori(u(k) * float(stationen.MAX_STUFE) / int(d[4])) + 1, stationen.noetig(k)), 1, stationen.MAX_STUFE)
 		boden = zone_preis_fest(stationen.ST_ZONE[st]) * UPG_BODEN
-	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s(), boden) * (1.0 - 0.02 * u("rabatt"))
+	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s() * RUNDE.preis(season), boden) * (1.0 - 0.02 * u("rabatt"))
 
 
 ## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
@@ -15247,12 +15282,45 @@ func lvl_fuer_zone(z: int) -> int:
 
 
 func lvl_fehlt(z: int) -> int:
-	return maxi(0, lvl_fuer_zone(z) - (int(prog.get("lvl", 0)) + 1))
+	return maxi(0, lvl_fuer_zone(z) - weg_level())
+
+
+## Das Level, das die Hecken öffnet: in Runde 1 das Holzfäller-Level, danach das Runden-Level aus prog.rxp (runde_tempo.gd)
+func weg_level() -> int:
+	if season < 2:
+		return int(prog.get("lvl", 0)) + 1
+	var l := 1
+	while l < MAX_LVL and float(prog.get("rxp", 0.0)) >= runden_xp(l + 1):
+		l += 1
+	return l
+
+
+var _runden_xp := []  # Level -> Erfahrung bis dahin, einmal ausgerechnet
+func runden_xp(l: int) -> float:
+	if _runden_xp.is_empty():
+		_runden_xp = [0.0, 0.0]
+		for i in MAX_LVL:
+			_runden_xp.append(_runden_xp[-1] + xp_need(i))
+	return _runden_xp[l] * RUNDE.erfahrung(season)
+
+
+## Was der Hecke zu Zone z in einer späteren Runde noch fehlt
+func runden_satz(z: int) -> String:
+	return "Zone %d braucht Runden-Level %d, ihr seid bei %d. Fällt Bäume, es fehlen noch %d Erfahrung." % [z, lvl_fuer_zone(z), weg_level(), runden_fehlt(z)]
+
+
+func runden_fehlt(z: int) -> int:
+	return maxi(1, ceili(runden_xp(lvl_fuer_zone(z)) - float(prog.get("rxp", 0.0))))
 
 
 ## Host: Holzfaeller-Level (Team). Jedes Level +1 Werte-Punkt für jeden, alle 5 Level eine Axt für jeden.
 func _add_xp(amount: float) -> bool:
 	prog.xp = float(prog.get("xp", 0.0)) + amount
+	if season >= 2:
+		var zu := lvl_fehlt(unlocked_zone + 1) > 0
+		prog["rxp"] = float(prog.get("rxp", 0.0)) + amount
+		if zu and lvl_fehlt(unlocked_zone + 1) == 0 and unlocked_zone < probe.grenze():
+			_send_team(0, "Runden-Level %d! Für die Hecke zu Zone %d reicht das jetzt." % [weg_level(), unlocked_zone + 1])
 	var lv := int(prog.get("lvl", 0))
 	var up := false
 	while float(prog.xp) >= xp_need(lv) and lv < MAX_LVL - 1:
@@ -15268,7 +15336,7 @@ func _add_xp(amount: float) -> bool:
 			beute.level_kiste(lv + 1)
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
-		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if season < 2 and nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
 		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
@@ -18009,14 +18077,24 @@ func _erf_tick(delta: float) -> void:
 func _build_compass() -> void:
 	compass = Control.new()
 	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-	compass.offset_left = -310.0 * ks
-	compass.offset_right = 310.0 * ks
 	compass.offset_top = 10
-	compass.offset_bottom = 10.0 + 30.0 * ks
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	compass.draw.connect(_draw_compass)
 	ui_root.add_child(compass)
+	ui_root.resized.connect(_kompass_groesse)
+	_kompass_groesse()
+
+
+## Adrian 18:21: größer und einstellbar. Links bleibt Platz fürs Geld, rechts für die Uhr
+func _kompass_groesse() -> void:
+	if compass == null:
+		return
+	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
+	var geld: float = maxf(340.0, stats_panel.get_rect().position.x + stats_panel.size.x * stats_panel.scale.x + 18.0) if stats_panel else 340.0
+	var halb := 310.0 * ks if mobile else minf(310.0 * ks, maxf(150.0, ui_root.size.x * 0.5 - geld))
+	compass.offset_left = -halb
+	compass.offset_right = halb
+	compass.offset_bottom = 10.0 + 30.0 * ks
 
 
 func _compass_x(ang: float, yaw: float, w: float) -> float:
@@ -20634,7 +20712,7 @@ func _build_auftraege() -> void:
 func _ensure_auftraege() -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
-	var auf: Array = prog.get("auf", [])
+	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	while auf.size() < 3:
 		auf.append(_new_auftrag())
 	prog.auf = auf

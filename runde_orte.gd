@@ -23,6 +23,8 @@ const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKo
 const TIPPS := [
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
 	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
+	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
+	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",
 ]
 
 
@@ -68,8 +70,10 @@ static func ist_kette(art: String) -> bool:
 static func legen(arten: PackedStringArray, runde: int, je_zone: int, selten: Array) -> PackedStringArray:
 	var aus := arten.duplicate()
 	for e in plan(runde):
-		for i in range((int(e[1]) - 1) * je_zone, aus.size()):
-			if not aus[i] in selten and not NAMEN.has(aus[i]):
-				aus[i] = e[0]
-				break
+		var ab: int = (int(e[1]) - 1) * je_zone
+		var frei := range(ab, aus.size()).filter(func(i): return not aus[i] in selten and not NAMEN.has(aus[i]))
+		if frei[0] >= ab + je_zone:  # beide Plätze sind selten: das Gold zieht um, Chor und Opa nennen ja diese Zone
+			aus[frei[0]] = aus[ab]
+			frei[0] = ab
+		aus[frei[0]] = e[0]
 	return aus

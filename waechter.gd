@@ -72,6 +72,8 @@ func _now() -> float:
 
 
 func anzahl() -> int:
+	if main.season >= 2:  # Steine und Expeditions-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
+		return main.MAX_ZONE - AB_ZONE + 1
 	return maxi(0, mini(int(main.prog.get("waechter", main.unlocked_zone)), main.MAX_ZONE) - AB_ZONE + 1)
 
 
@@ -225,7 +227,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
-		txt += "  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." % main.lvl_fuer_zone(nz)
+		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
 	else:
 		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
 	main.funktionen.kapitel.riese_faellt(s.pos, nz)  # Update 162

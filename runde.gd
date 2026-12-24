@@ -544,12 +544,13 @@ func _selbsttest_wald() -> Array:
 		if (r == 1) != p.is_empty() or r > 1 and (p == bisher or p.size() < 6 or Orte.gross(r).any(func(a): return Orte.gross(r).count(a) > 1)):
 			f.append("runde plan %d" % r)
 		bisher = p
-		for saat in [1, 160, 999]:
+		for saat in range(1, 60) + [160, 999]:
 			var a: PackedStringArray = e.mischen(saat, r)
-			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1):
+			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1 or a.find(q[0]) / e.JE_ZONE != q[1] - 1):
 				f.append("runde mischen %d %d" % [r, saat])
 	if Orte.gross(2) + Orte.gross(3) + Orte.gross(4) != Orte.GROSS:
 		f.append("runde: in drei Runden kommt nicht alles dran")
+	f.append_array(_tempo_test())
 	main.season = 1
 	main.prog["eck"] = {"s": 160}
 	e.daten().m.append([1.0, 2.0, "herz", "Test"])
@@ -683,6 +684,29 @@ func posen(sp: Array) -> void:
 		main.upgf.mehr = true            # die Regeln stehen auf dem großen Blatt
 		main.open_overlay("altar")
 		await get_tree().create_timer(0.8).timeout])
+	sp.append(["runde2_banner", func():
+		main.open_overlay("")
+		main.won = false
+		main.season = 2
+		main.unlocked_zone = 6
+		main.day_time = 0.45
+		main.prog["waechter"] = 7
+		main.prog["rxp"] = main.runden_xp(8)
+		main._pose(main.SPAWN, main._flat(main.CENTER), 0.0)
+		main.prog["kap"] = {"n": 5, "r": 1, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0}}
+		main.meld.schlange.clear()
+		main.funktionen.kapitel.nochmal_fx(0)
+		for i in 60:  # was gerade steht, darf erst ausreden
+			await get_tree().create_timer(0.5).timeout
+			if str(main.meld.jetzt.get("titel", "")).begins_with("KAPITEL"):
+				break
+		await get_tree().create_timer(0.7).timeout])
+	sp.append(["runde2_hecke", func():
+		main._rebuild_zone_stuff(6)
+		var m: Vector3 = main._at_q(-PI / 2, main.ZR[6])
+		main._pose(main._at_q(-PI / 2, main.ZR[6] - 5.0) + Vector3(0, 0.5, 0), m, 0.1)
+		main.zonen.sofort(m)
+		await get_tree().create_timer(9.0).timeout])
 	sp.append(["winter_wild", func():
 		main.open_overlay("")
 		main.day_time = 0.5
@@ -696,3 +720,49 @@ func posen(sp: Array) -> void:
 		d().an = ["gross"]
 		main.local_player.global_position = main._at_q(1.2, 120.0) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(2.5).timeout])
+
+
+## runde_tempo.gd: Runde 1 bleibt, wie sie war, und jede spätere Runde verlangt mehr als die davor
+func _tempo_test() -> Array:
+	var f := []
+	var vor := [main.season, main.tool_level, main.bag_level, main.mill_level, main.prog.get("lvl", 0), main.prog.get("rxp"), main.unlocked_zone]
+	main.tool_level = 0
+	main.bag_level = 3
+	main.mill_level = 3
+	main.unlocked_zone = 1
+	main.prog["lvl"] = 6
+	main.prog["rxp"] = 0.0
+	var preise := func(): return [main.tool_price(), main.bag_price(), main.mill_price()]
+	main.season = 1
+	var eins: Array = preise.call()
+	var soll := 0.0
+	for l in main.tool_ziel(0):
+		soll += 90.0 * pow(1.62, l)
+	if absf(eins[0] - soll * main.TOOL_AUFSCHLAG) > 0.1 or absf(eins[1] - 70.0 * pow(1.55, 3)) > 0.1 or absf(eins[2] - 140.0 * pow(1.6, 3)) > 0.1:
+		f.append("runde 1 preise %s" % [eins])
+	if range(2, 26).any(func(z): return main.lvl_fehlt(z) != maxi(0, 2 * (z - 1) - 7)):
+		f.append("runde 1 hecken")
+	var xp := 0.0
+	for r in range(2, 9):
+		main.season = r
+		main.prog["rxp"] = 0.0
+		var p: Array = preise.call()
+		if main.weg_level() != 1 or main.lvl_fehlt(2) != 1 or main.runden_xp(48) <= xp or range(3).any(func(i): return absf(p[i] / eins[i] - 20.0 * (r - 1)) > 0.01):
+			f.append("runde %d tempo %s" % [r, p])
+		xp = main.runden_xp(48)
+		main.prog["rxp"] = xp - 1.0
+		if main.lvl_fehlt(25) != 1 or main.runden_fehlt(25) != 1:
+			f.append("runde %d fehlt" % r)
+		main.prog["rxp"] = xp
+		if main.lvl_fehlt(25) != 0:
+			f.append("runde %d hecke 25" % r)
+	main.season = vor[0]
+	main.tool_level = vor[1]
+	main.bag_level = vor[2]
+	main.mill_level = vor[3]
+	main.prog["lvl"] = vor[4]
+	main.prog["rxp"] = vor[5]
+	if vor[5] == null:
+		main.prog.erase("rxp")
+	main.unlocked_zone = vor[6]
+	return f

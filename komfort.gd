@@ -297,6 +297,8 @@ func gespeichert() -> void:
 		save_lbl.offset_top = -100
 		save_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		main.ui_root.add_child(save_lbl)
+	var mk: Control = main.minikarte.karte if main.minikarte else null
+	save_lbl.offset_top = mk.offset_top - 34.0 if mk and mk.visible else -100.0  # über der Minikarte
 	save_lbl.text = "Gespeichert ✓"
 	save_lbl.modulate.a = 1.0
 	var tw := save_lbl.create_tween()
