@@ -43,10 +43,9 @@ func auf(teil: int) -> void:
 	if _buch().aktiv:
 		if not main.mobile:
 			_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
-		_ziel_karte(false)
 
 
-## Die Ziel-Karte oben rechts läge sonst über der rechten Seite. Dasselbe Ziel steht im Buch
+## Die Ziel-Karte oben rechts läge sonst über der rechten Seite, auch bei Fotos, Blättern und Lumis Tipps-Buch
 func _ziel_karte(da: bool) -> void:
 	if main.hud2 and main.hud2.quests:
 		main.hud2.quests.visible = da
@@ -57,8 +56,9 @@ func _process(_delta: float) -> void:
 	if SPRACHE.notizbuch != offen():
 		SPRACHE.notizbuch = offen()
 		SPRACHE.knopf_merken.clear()
-	if weg_da and not _buch().aktiv:
-		_ziel_karte(true)
+	var liest: bool = _buch().aktiv or main.tutor.aktiv
+	if weg_da != liest:
+		_ziel_karte(not liest)
 
 
 func _gross() -> void:

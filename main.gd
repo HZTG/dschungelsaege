@@ -10,6 +10,7 @@ var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
 const SPEICHER := preload("res://speicher.gd")  # Update 158
+const UPDATEPRUEF := preload("res://updatepruef.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
@@ -704,6 +705,7 @@ var join_token := 0
 
 func _ready() -> void:
 	print("Dschungelsäge Version ", VERSION)
+	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	SPRACHE.finger = mobile
 	if mobile:
@@ -739,12 +741,18 @@ func _ready() -> void:
 	startmenu.bericht()
 	_load_settings()
 	get_window().size_changed.connect(_ui_groesse)
+	if not mobile:
+		get_window().min_size = BILDSCHIRM.KLEINSTES
+		get_window().focus_exited.connect(_minimiert)
+		get_window().focus_entered.connect(_wieder_da)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): if not netzwelt.fehlgeschlagen(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
 	multiplayer.server_disconnected.connect(netzwelt.getrennt)
 	get_tree().auto_accept_quit = false
+	if FileAccess.file_exists("user://update_start.txt"):  # das Menü steht: das Update ist in Ordnung (boot.gd zählt)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_start.txt"))
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
@@ -2271,7 +2279,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		for tp in _truck_spots(z):
 			if p.distance_to(tp) < 9.0:
 				return true
-	if z == MAX_ZONE and p.distance_to(mega_pos()) < 17.0:
+	if z == MAX_ZONE and p.distance_to(mega_pos()) < 34.0:
 		return true
 	return false
 
@@ -3094,7 +3102,7 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(3.4, 28.0)
 		"knoten":
 			return Vector2(0.7, 3.2)
-	return Vector2(5.0, 55.0)
+	return Vector2(16.0, 170.0)  # Update 185: der Mega-Baum (mega_masse.gd)
 
 
 func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
@@ -3187,12 +3195,16 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			var gl := OmniLight3D.new()
 			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
-			gl.omni_range = h * 0.6
+			gl.omni_range = minf(h * 0.6, 60.0)
 			gl.position = Vector3(0, h * 0.9, 0)
 			pivot.add_child(gl)
 	var face := Node3D.new()
 	face.position = Vector3(0, minf(h * 0.4, 9.0), -r * 0.92)
 	pivot.add_child(face)
+	var body_r := r
+	if type == "mega":  # Update 185: das Gesicht sitzt über dem Tor
+		face.position = Vector3(0, 19.0, -12.4)
+		r = 7.0
 	if type != "gold" and type != "ent":
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
@@ -3208,6 +3220,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			leben_g.main = self
 			leben_g.r = r
 			face.add_child(leben_g)
+	r = body_r
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
@@ -3228,20 +3241,20 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	lbl.visibility_range_end = 80.0
 	lbl.modulate.a = 0.85
 	n.add_child(lbl)
-	if true:  # Lichtstrahl, damit man ihn von weitem findet (Update 39: auch der Mega-Baum)
+	if type == "mega":  # Update 185: 170 m hoch, den findet man auch ohne Lichtstrahl
+		preload("res://mega_bau.gd").kleid(self, pivot)
+		lbl.position = Vector3(0, 30.0, -18.0)
+	else:  # Lichtstrahl, damit man ihn von weitem findet
 		var beam := MeshInstance3D.new()
 		beam.mesh = _cyl(0.6, 0.6, 260.0, 10)
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35))))
+		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35)))
 		bm.albedo_color.a *= 0.4  # Update 73: nur ein feiner Strahl, nah am Baum unsichtbar
 		bm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		bm.distance_fade_min_distance = 25.0
 		bm.distance_fade_max_distance = 90.0
-		if type == "mega":
-			beam.scale = Vector3(4, 2, 4)
-			beam.position.y = 260.0
 		beam.material_override = bm
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.position.y = 130.0 + (h + 2.0 if type == "ent" else 0.0)  # Update 40: nicht mitten durch den Ent
@@ -3303,8 +3316,9 @@ func set_special_hp(id: int, hp: float) -> void:
 		var tw := create_tween()
 		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
 		tw.tween_property(s.face, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC)
+		if s.type == "mega":  # Update 185: der wackelt nicht, da sind Leute drin
+			return
 		var tw2 := create_tween()
-		var b: Basis = s.pivot.basis
 		tw2.tween_property(s.pivot, "rotation:z", 0.02, 0.05)
 		tw2.tween_property(s.pivot, "rotation:z", 0.0, 0.2)
 
@@ -3315,6 +3329,9 @@ func fell_special(id: int, dir: Vector3) -> void:
 		return
 	var s: Dictionary = specials[id]
 	specials.erase(id)
+	if s.type == "mega":
+		draussen.spaet.dinge[25].fall.los(s)  # Update 185
+		return
 	if s.type == "boss" and multiplayer.is_server():
 		trophies.append(s.boss)
 		_update_trophies()
@@ -3353,7 +3370,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var p := _player(sender)
 	if p == null or s.hp <= 0.0 or (s.type == "mega" and unlocked_zone < MAX_ZONE):
 		return
-	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + 5.0:
+	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + (5.0 if s.type != "mega" else 42.0):  # Update 185: auch auf dem Riesenast
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
@@ -4855,9 +4872,10 @@ func _build_ui() -> void:
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
 	_build_menu_scene()
-	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
-		Engine.set_meta("update_checked", true)
-		_check_update.call_deferred()
+	if OS.get_cmdline_user_args().is_empty():
+		if not Engine.has_meta("update_checked"):
+			Engine.set_meta("update_checked", true)
+			_check_update.call_deferred()
 		var ut := Timer.new()  # Update 88: im Spiel alle 5 Minuten nach neuen Versionen schauen
 		ut.wait_time = 300.0
 		ut.autostart = true
@@ -5070,8 +5088,8 @@ func menu_s() -> float:
 @rpc("authority", "call_local", "reliable")
 func show_ende(who: String) -> void:
 	ende_who = who
-	eigenklang.abspann()
-	play_fanfare()
+	if draussen.spaet.dinge[25].friedlich():  # sonst kommt die große Melodie, wenn er aufschlägt (mega_fall.gd)
+		play_fanfare()
 	finale.start_flight()  # Update 61: Endflug mit Abspann, danach die Ende-Seite
 
 
@@ -6414,7 +6432,7 @@ func req_hello(v: int, pname: String) -> void:
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
-				multiplayer.multiplayer_peer.disconnect_peer(id))
+				multiplayer.multiplayer_peer.get_peer(id).peer_disconnect_now())
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
@@ -6456,7 +6474,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name)
+				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Anzeige." % l.name)
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -7754,7 +7772,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
-	if from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
+	if not from.is_finite() or not to.is_finite() or from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
 		return
 	if affen:
 		affen.wurf_fx(weapon)  # Update 110: Wurf mit Schwung (Arm, Ego-Sicht)
@@ -7917,6 +7935,7 @@ func _restore_inv(peer: int, pname: String) -> void:
 var update_neu := 0      # Update 88: bekannte neueste Version (0 = keine bekannt)
 var update_url := ""
 var update_laeuft := false
+var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 
 
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
@@ -7945,8 +7964,12 @@ func _check_update(sofort := true) -> void:
 	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
 		return
 	var neu := latest > update_neu
+	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = url
+	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
+			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
+		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -7968,58 +7991,80 @@ func _upd_status(t: String) -> void:
 func _do_update() -> void:
 	if update_laeuft or update_neu <= VERSION or update_url == "":
 		return
+	var gewollt := in_game  # Knopf im Esc-Menü; im Hauptmenü lädt es von selbst
 	update_laeuft = true
 	var latest := update_neu
 	if in_game and multiplayer.is_server():
 		save_game()
-	_upd_status("Lade Update %d..." % latest)
-	var dl := HTTPRequest.new()
-	add_child(dl)
-	dl.download_file = "user://update.tmp"
-	dl.timeout = 900.0 if mobile else 120.0
-	if dl.request(update_url) != OK:
-		dl.queue_free()
-		update_laeuft = false
-		return
-	var res: Array = await dl.request_completed
-	dl.queue_free()
-	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		_upd_status("Update konnte nicht geladen werden. Du spielst Version %d." % VERSION)
+	if update_liegt != latest and not await _update_holen(latest):
 		update_laeuft = false
 		return
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
-	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
-		_store_text("user://update_pending.txt", str(latest))
-		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+	for i in 2:
+		if (in_game or oeffnet) and (mobile or not gewollt):  # er spielt inzwischen: nicht rauswerfen, boot.gd setzt es beim nächsten Start ein
 			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			update_laeuft = false
 			return
+		if i == 0 and not OS.has_feature("mobile"):
+			_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
+			await get_tree().create_timer(1.5).timeout
+	if OS.has_feature("mobile"):  # kann sich nicht selbst neu starten
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
 		if not in_game:
 			get_tree().quit()
 		return
+	if not await netzwelt.geht() and in_game and multiplayer.is_server():
+		save_game()  # was während des Ladens gespielt wurde
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
 	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
 		_store_text("user://update_version.txt", str(latest))
-		_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-		await get_tree().create_timer(1.5).timeout
+		DirAccess.remove_absolute(dir + "update_pending.txt")
 		OS.create_process(OS.get_executable_path(), [])
-		get_tree().quit()
-		return
-	# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
-	# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
-	_store_text("user://update_pending.txt", str(latest))
-	if OS.get_name() != "Windows":
-		_upd_status("Update auf Version %d geladen. Bitte das Spiel neu starten." % latest)
-		return
-	var w := dir.replace("/", "\\")
-	var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
-		w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
-	_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-	await get_tree().create_timer(1.5).timeout
-	OS.create_process("cmd.exe", ["/c", cmd])
+	elif OS.get_name() == "Windows":
+		# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
+		# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
+		var w := dir.replace("/", "\\")
+		var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
+			w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
+		OS.create_process("cmd.exe", ["/c", cmd])
 	get_tree().quit()
+
+
+## Lädt nach user://update.tmp und prüft jede Datei darin. true = liegt fertig da, der Zettel für boot.gd auch
+func _update_holen(latest: int) -> bool:
+	if FileAccess.file_exists("user://update_pending.txt"):  # sonst setzt boot.gd nach einem Abbruch die halbe Datei ein
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_pending.txt"))
+	_upd_status("Lade Update %d..." % latest)
+	var dl := HTTPRequest.new()
+	add_child(dl)
+	dl.download_file = "user://update.tmp"
+	dl.timeout = 1800.0  # auch langsames Internet kommt an; hängt es, bricht die Schleife ab
+	var fertig := []
+	dl.request_completed.connect(func(erg: int, code: int, _k, _b): fertig.append_array([erg, code]))
+	if dl.request(update_url + "?v=%d" % latest) != OK:  # die Nummer verhindert, dass ein Zwischenspeicher die alte Datei schickt
+		fertig = [HTTPRequest.RESULT_CANT_CONNECT, 0]
+	var bytes := 0
+	var still := 0.0
+	while fertig.is_empty() and still < 30.0:
+		await get_tree().create_timer(0.5).timeout
+		var n := dl.get_downloaded_bytes()
+		still = 0.0 if n > bytes else still + 0.5
+		bytes = n
+		if dl.get_body_size() > 0 and is_instance_valid(menu_status) and menu_status.is_visible_in_tree():
+			menu_status.text = "Lade Update %d... %d %%" % [latest, bytes * 100 / dl.get_body_size()]
+	dl.queue_free()
+	if fertig.is_empty() or fertig[0] != HTTPRequest.RESULT_SUCCESS or fertig[1] != 200 or not UPDATEPRUEF.pck_ok("user://update.tmp"):
+		if fertig.size() == 2 and fertig[0] == HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR:
+			_upd_status("Das Update passt nicht mehr auf dein Gerät. Mach etwas Platz frei und starte das Spiel noch einmal.")
+		else:
+			_upd_status("Das Update kam nicht ganz an. Du spielst erst einmal mit Version %d weiter." % VERSION)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update.tmp"))
+		return false
+	_store_text("user://update_pending.txt", str(latest))
+	update_liegt = latest
+	return true
 
 
 func _store_text(path: String, text: String) -> void:
@@ -8310,7 +8355,7 @@ func _tree_near(p: Vector3, r: float) -> bool:
 
 
 func can_place(type: int, p: Vector3) -> String:
-	if type < 0 or type >= PIECES.size():
+	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
 		return "Braucht Camp-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
@@ -8333,7 +8378,7 @@ func can_place(type: int, p: Vector3) -> String:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_place(type: int, pos: Vector3, rot: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(rot):
 		return
 	var sender := _sender()
 	var why := can_place(type, pos)
@@ -9635,7 +9680,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -9648,7 +9693,7 @@ func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9}, true)
-	if cf.load(SETTINGS_PATH) == OK:
+	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
@@ -9711,7 +9756,7 @@ func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
 		cf.set_value("einstellungen", k, cfg[k])
-	cf.save(SETTINGS_PATH)
+	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
 func _apply_settings() -> void:
@@ -9779,6 +9824,17 @@ func _apply_settings() -> void:
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
+## In der Taskleiste rechnet das Spiel weiter (Freunde spielen vielleicht), aber nicht mit 120 Bildern, die keiner sieht
+func _minimiert() -> void:
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		Engine.max_fps = 30
+
+
+func _wieder_da() -> void:
+	Engine.max_fps = int(cfg.fps)
+
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
@@ -9901,7 +9957,7 @@ func _look_wahl(parent: Node) -> void:
 
 
 func _tasten_liste(parent: Node) -> void:
-	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab.")
+	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab. Ist die Taste schon vergeben, tauschen die beiden.")
 	var kg := GridContainer.new()
 	kg.columns = 4
 	kg.add_theme_constant_override("h_separation", 14)
@@ -9917,6 +9973,10 @@ func _tasten_liste(parent: Node) -> void:
 			_fill_overlay())
 		b.theme_type_variation = "SmallButton"
 		b.custom_minimum_size = Vector2(170, 40)
+	_btn(parent, "Alle Tasten wie am Anfang", not cfg.keys.is_empty(), func():
+		_tasten_zurueck()
+		_save_settings()
+		_fill_overlay())
 
 
 func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
@@ -9959,7 +10019,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"], ["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -10008,6 +10068,29 @@ func _apply_bindings() -> void:
 		faehig.tasten()
 
 
+func _tasten_code(action: String) -> Array:
+	return InputMap.action_get_events(action).filter(func(e): return e is InputEventKey or e is InputEventMouseButton) \
+			.map(func(e): return "k:%d" % e.physical_keycode if e is InputEventKey else "m:%d" % e.button_index)
+
+
+## Neue Taste für eine Sache. Lag dort schon etwas anderes, tauschen die beiden ihren Platz
+func _taste_setzen(action: String, code: String) -> void:
+	var alt := _tasten_code(action)
+	for p in BIND_NAMES:
+		if p[0] != action and not alt.is_empty() and code in _tasten_code(p[0]):
+			cfg.keys[p[0]] = alt[0]
+	cfg.keys[action] = code
+	_apply_bindings()
+
+
+func _tasten_zurueck() -> void:
+	cfg.keys = {}
+	for p in BIND_NAMES:
+		InputMap.erase_action(p[0])
+	_setup_input()
+	_apply_bindings()
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		maus_ms = Time.get_ticks_msec()
@@ -10031,8 +10114,7 @@ func _input(event: InputEvent) -> void:
 	var action := rebinding
 	rebinding = ""
 	if code != "":
-		cfg.keys[action] = code
-		_apply_bindings()
+		_taste_setzen(action, code)
 		_save_settings()
 	open_overlay("einstellungen")
 
@@ -10541,6 +10623,8 @@ func _selftest() -> void:
 		fails.append_array(WIRT.selbsttest())
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
+		fails.append_array(UPDATEPRUEF.selbsttest())
+		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
@@ -11456,6 +11540,32 @@ var shot_posen: Array = []  # [name, Callable]: --snap-Posen, werden nach --wait
 
 ## Kontrollbild-Pose: Spieler in Ego-Sicht an p, Blick auf z
 ## Update 106: Selbsttest Holzlaster (aufladen, einsteigen, abladen im Holzhof), Ranglisten-Tafel, Pokal-Regal, Radio
+## Unsinn von außen und Fenster-Grenzen dürfen nichts kaputt machen
+func _selftest_robust() -> Array:
+	var f := []
+	var krumm := Vector3(NAN, 0, 0)
+	if can_place(0, krumm) == "" or foerder.band_pruefen(krumm, SPAWN) == "":
+		f.append("robust: Bauen ohne Ort")
+	var vorher := JSON.stringify(spielstand())
+	var hw0 := str(prog.get("hw", []))
+	req_place(0, SPAWN, NAN)
+	foerder.req_band(krumm, SPAWN)
+	holz2.req_kick(0, krumm)
+	leben.req_gnom(krumm)
+	req_hw_post(0, krumm)
+	show_shot(krumm, krumm, 0)
+	funktionen.festwiese.wett.zug_fx(99, true)
+	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
+		f.append("robust: krumme Zahl im Spielstand")
+	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
+		f.append("robust: Fenster beliebig klein")
+	Engine.max_fps = 7
+	_wieder_da()
+	if Engine.max_fps != int(cfg.fps):
+		f.append("robust: Bildrate nach dem Minimieren")
+	return f
+
+
 func _selftest112(fails: Array) -> void:
 	var f := []
 	var lp: Node3D = _player(1)
@@ -12821,11 +12931,11 @@ func _shot() -> void:
 		_spawn_random_special("juwel", SPAWN + Vector3(2, -0.5, -40))
 	if "--mega" in args and local_player:
 		sync_team([5e4, 12, 8, 6, 15, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
-		local_player.position = mega_pos() + Vector3(0, 1, 48)
+		local_player.position = mega_pos() + Vector3(0, 1, 75)
 		local_player.yaw = 0.0
 		local_player.pitch = 0.42
 		for i in t_pos.size():  # Sicht freiraeumen
-			if tree_pos(i).distance_to(mega_pos()) < 60.0:
+			if tree_pos(i).distance_to(mega_pos()) < 85.0:
 				t_state[i] = 2
 	if "--schrein" in args and local_player:
 		sync_team([2.5e5, 12, 8, 6, 3, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
@@ -13502,7 +13612,7 @@ func _shot() -> void:
 				local_player.yaw = PI * 0.6
 				local_player.pitch = -0.2
 			elif a == "--u43mega":
-				local_player.position = mega_pos() + Vector3(10, 0.5, 18)
+				local_player.position = mega_pos() + Vector3(20, 0.5, 40)
 				build_all_near(local_player.position)
 				local_player.yaw = atan2(-(-10.0), -(-18.0)) * 1.0
 				local_player.pitch = 0.4
@@ -13638,7 +13748,7 @@ func _shot() -> void:
 			await get_tree().create_timer(1.5).timeout
 		if a.begins_with("--u61") and local_player and specials.has(0):  # Update 61: Kontrollbilder Finale
 			var s0: Dictionary = specials[0]
-			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 9.0)
+			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 18.0)
 			local_player.pitch = 0.1
 			await get_tree().create_timer(0.6).timeout
 			match a:
@@ -13650,7 +13760,7 @@ func _shot() -> void:
 					finale.mega_attack("welle", [])
 					await get_tree().create_timer(0.5).timeout
 				"--u61bar":
-					finale.leiste(0.43, "Alte Wurzel", 0.6)
+					finale.leiste(0.43, "Wurzelstrang", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
 					finale.on_win(ende_who)
@@ -14236,7 +14346,7 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
+	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0 and not (draussen and draussen.spaet.dinge[25].drinnen())  # unter Tage und im Mega-Baum regnet es nicht
 	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
@@ -17064,7 +17174,7 @@ func req_pot(i: int, action: String, what: String) -> void:
 ## Host: fertig gedrehte Ware. Qualitaet aus dem Minispiel gibt Extra-Stueck (wie die Sterne im Spiel).
 @rpc("any_peer", "call_local", "reliable")
 func req_roll(recipe: String, q: float) -> void:
-	if not multiplayer.is_server() or not RAUCH.has(recipe):
+	if not multiplayer.is_server() or not is_finite(q) or not RAUCH.has(recipe):
 		return
 	var sender := _sender()
 	var need: Dictionary = RAUCH[recipe].need
@@ -20949,6 +21059,7 @@ func _clear_floss() -> void:
 		return
 	if draussen:
 		draussen.insel.roden()  # Update 166: Werft
+		draussen.spaet.dinge[25].fall.roden()  # Update 185: hier liegt der Mega-Baum
 	var ids := _clear_ids(FLOSS_POS, 7.0)
 	for i in ids:
 		t_state[i] = 2
@@ -22039,7 +22150,7 @@ func req_hw_post(k: int, pos: Vector3) -> void:
 		hw[k].erase("beruf")
 		_send_team(0, "%s hat keine Arbeit mehr." % hw[k].n)
 		return
-	if cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
+	if not pos.is_finite() or cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
 		_tell(s, "Hier geht kein Posten hin. Stell dich in eine offene Zone in den Wald.")
 		return
 	hw[k].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]

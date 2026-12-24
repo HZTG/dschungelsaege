@@ -285,7 +285,7 @@ func _stoesst(neu: Vector3) -> bool:
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func pos_sync(p: Vector3, ry: float) -> void:
 	var s := multiplayer.get_remote_sender_id()
-	if s != fahrer and s != 1:
+	if s != fahrer and s != 1 or not p.is_finite() or not is_finite(ry):
 		return  # nur der Fahrer (oder der Host für Neue) bewegt den Laster
 	ziel_pos = Vector3(p.x, 0.0, p.z)
 	ziel_ry = ry

@@ -183,7 +183,7 @@ func sieger_fx(n: String, platz: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func zug_fx(d: int, gut: bool) -> void:
-	if wer[d] != main._sender() or f.headless or node == null:
+	if d < 0 or d >= wer.size() or wer[d] != main._sender() or f.headless or node == null:
 		return
 	if d == 0:
 		zug_n += 1
