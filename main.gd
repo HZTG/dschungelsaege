@@ -771,6 +771,10 @@ func _ready() -> void:
 			var rz: Node = load("res://runde_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--moebelzwei":  # Möbel zu zweit aufstellen
+			var mz: Node = load("res://moebel_zweit.gd").new()
+			mz.main = self
+			add_child(mz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
