@@ -5039,6 +5039,8 @@ func _on_node_added(n: Node) -> void:
 		schrift.neu(n)
 	if mobile and (n is BaseButton or n is LineEdit or n is Slider):
 		_fingergross.call_deferred(n)
+	if mobile and (n is BaseButton or n is LineEdit or n is PanelContainer or n is Panel):
+		_wischbar.call_deferred(n)
 
 
 const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
@@ -5049,12 +5051,26 @@ func _fingergross(n) -> void:
 	if is_instance_valid(n) and n.is_inside_tree():
 		var g: float = n.get_meta("finger", FINGER)
 		n.custom_minimum_size = n.custom_minimum_size.max(Vector2(g if n is BaseButton else 0.0, g))
-		var p: Node = n.get_parent()
-		while n is BaseButton and p != null:
-			if p is ScrollContainer:  # große Knöpfe füllen das Fenster: erst beim Loslassen drücken, damit man darüber wischen kann
-				n.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
-				p.scroll_deadzone = 20
-			p = p.get_parent()
+
+
+## Handy: große Knöpfe und Karten füllen das Fenster. Wer darüber wischt, rollt die Liste und drückt nichts.
+## Dafür reicht jede Fläche den Wisch bis zur Liste durch, und der Knopf drückt erst beim Loslassen
+func _wischbar(n) -> void:
+	if not is_instance_valid(n) or not n.is_inside_tree():
+		return
+	var weg: Array = []
+	var p: Node = n
+	while p is Control and not (p is ScrollContainer and p.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED):
+		weg.append(p)
+		p = p.get_parent()
+	if not p is ScrollContainer:
+		return
+	p.scroll_deadzone = 20
+	if n is BaseButton:
+		n.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	for c in weg:
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
