@@ -225,7 +225,7 @@ func req_begegnung(typ: String, npc: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
-	if not await main.netzwelt.war_wo(s, func(p: Vector3) -> bool: return not _candidates(p, RANGE + main.netzwelt.SPIEL).is_empty()):
+	if not await main.netzwelt.war_wo(s, func(p: Vector3) -> bool: return not _candidates(p, RANGE + 2.0 * main.netzwelt.SPIEL).is_empty()):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(cd.get(s, -999.0)) < HOST_CD or main._player(s) == null:
