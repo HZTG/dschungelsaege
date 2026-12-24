@@ -16,9 +16,15 @@ func sag(t: String) -> void:
 func bild() -> String:
 	return "s=%d p=%d art=%s d=%s tiere=%s traegt=%s special=%s node=%s gebaut=%s won=%s" % [g.s(), g.ph(), g.art(), g.mf().get("d"), g.tier_st, g.traegt.keys(), main.specials.has(0), g.node != null, g.gebaut, main.won]
 
+var halt_ := Vector3.INF
+
 func stell(p: Vector3) -> void:
-	main.local_player.velocity = Vector3.ZERO
-	main.local_player.global_position = g.welt(p)
+	halt_ = p
+
+func _physics_process(_d: float) -> void:
+	if halt_ != Vector3.INF:  # ohne Bild gibt es keine Böden
+		main.local_player.velocity = Vector3.ZERO
+		main.local_player.global_position = g.welt(halt_)
 
 func lauf() -> void:
 	while not main.in_game or main.local_player == null or main.draussen == null or main.prog.is_empty():
@@ -56,9 +62,9 @@ func als_host() -> void:
 	g.stufe_setzen(7)
 	g.aufgabe_setzen(2)
 	stell(g.P(200, 40, 1))
-	await w(30.0)
+	await w(75.0)
 	sag("am Ende " + bild())
-	await w(30.0)
+	await w(20.0)
 	sag("fertig")
 	OS.kill(pid)
 	get_tree().quit()
