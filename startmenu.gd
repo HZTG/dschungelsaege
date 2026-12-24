@@ -114,7 +114,7 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
-	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update", "neu"]:
+	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update", "neu", "gemuet"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 10)
 		tv.add_child(v)
@@ -152,7 +152,7 @@ func zeig(s: String) -> void:
 	if s == "":
 		return
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
-		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da", "neu": "Was ist neu?"}[s]
+		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da", "neu": "Was ist neu?", "gemuet": "Mach es dir gemütlich"}[s]
 	if s == "welten":
 		_welten()
 	if s == "welt":
@@ -496,6 +496,65 @@ func _neu_seite(d: Dictionary) -> void:
 	_knopf(v, "Alles klar", 24, 60, func(): zeig(""))
 
 
+## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
+## [Frage, [[Antwort, {Einstellung: Wert}], ...]]   Die erste Antwort ist der Zustand am Anfang
+## "hud" vergrößert auch das Startmenü: ab 1.2 liegt dort die Holzfäller-Tafel über dieser Seite, am Handy ist gar kein Platz mehr
+const GEMUET := [
+	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.1}], ["Riesig", {"menu": 1.4, "hud": 1.15}]]],
+	["Darf das Bild wackeln und blitzen?", [["Ja, gern", {"shake": true, "sanft": false}], ["Lieber ruhig", {"shake": false, "sanft": true}]]],
+	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
+
+
+## Gleich nach dem Start (main._ready). Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
+func gemuetlich() -> void:
+	if main.cfg.gemuet or seite != "" or not OS.get_cmdline_user_args().is_empty():
+		return
+	main.cfg.gemuet = true
+	main._save_settings()
+	if not range(3).any(func(i): return SPEICHER.gibt_es(main._slot_path(i))):
+		_gemuet_seite()
+		zeig("gemuet")
+
+
+func _gemuet_seite() -> void:
+	var v: VBoxContainer = seiten.gemuet
+	_leer(v)
+	for frage in GEMUET:
+		_satz(v, frage[0], 22)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 10)
+		v.add_child(r)
+		for a in frage[1]:
+			var werte: Dictionary = a[1].duplicate()
+			if main.mobile:
+				werte.erase("hud")
+			var an: bool = werte.keys().all(func(k): return main.cfg[k] == werte[k])
+			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 42 if main.mobile else 52, func(): _gemuet_wahl(werte))
+			b.theme_type_variation = "AnKnopf" if an else "AusKnopf"
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
+	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
+	_knopf(v, "Passt so", 26, 52 if main.mobile else 60, func(): zeig(""))
+
+
+func _gemuet_wahl(werte: Dictionary) -> void:
+	main.cfg.merge(werte, true)
+	main._apply_settings()
+	main._save_settings()
+	_gemuet_seite.call_deferred()   # der gedrückte Knopf darf nicht mitten im Druck verschwinden
+	_passen.call_deferred()
+
+
+static func gemuet_test(cfg: Dictionary) -> Array:
+	var f := []
+	for frage in GEMUET:
+		for a in frage[1]:
+			for k in a[1]:
+				if not cfg.has(k) or typeof(cfg[k]) != typeof(a[1][k]):
+					f.append("Erste Fragen: Einstellung %s passt nicht" % k)
+	return f
+
+
 ## Handy: Godot weiß nicht, ob WLAN da ist. Also einmal fragen, mit Größe; die Antwort gilt für alle Updates danach.
 func update_frage() -> void:
 	var gr := await _update_groesse()
@@ -824,6 +883,10 @@ func posen() -> void:
 	Engine.set_meta("absturz", main.absturz._bericht("user://gibtsnicht.cfg"))
 	bericht()
 	_neu_seite(neu_lesen())
+	_gemuet_seite()
+	main.shot_posen.append(["gemuet_riesig", func():
+		seiten.gemuet.get_child(1).get_child(2).pressed.emit()
+		zeig("gemuet")])
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()
