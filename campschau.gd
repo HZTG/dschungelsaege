@@ -242,7 +242,7 @@ static func _laut(main: Node) -> void:
 		meld = m
 		var redet := 0
 		for b in main.find_children("*", "Label3D", true, false):
-			if b.layers != 1 << (main.funktionen.SPRECH_EBENE - 1):
+			if not b.is_in_group("sprechblase"):
 				continue
 			var da: bool = b.is_visible_in_tree() and b.text != "" and b.global_position.distance_to(main.local_player.global_position) < 25.0
 			redet += int(da)
