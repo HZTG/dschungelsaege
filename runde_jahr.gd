@@ -15,8 +15,8 @@ const ZWERG_SAGT := ["Ich bin gar nicht da.", "Weitergehen. Hier gibt es nichts 
 const SICHT := 75.0
 const REICH := 1.7
 const JE := 3                  # so viele stehen zusammen
-const ABSTAND_WALD := 27.0
-const ABSTAND_CAMP := 6.5
+const ABSTAND_WALD := 24.0
+const ABSTAND_CAMP := 5.0
 const Chor := preload("res://runde_chor.gd")
 
 var main: Node
@@ -56,9 +56,9 @@ func ansagen() -> void:
 
 # ================================================================ Wo etwas steht: alle rechnen dasselbe aus
 
-## Auf der Wiese, höchstens drei Schritte neben einer Straße, und nie vor einer Tür oder Tafel
+## Auf der Wiese, nicht weit von einer Straße, und nie vor einer Tür oder Tafel
 func _camp_frei(p: Vector3) -> bool:
-	return main.LP.auf_strasse(p, 3.4) and main.lplan.gruen(p) and not main.lplan.deko_nah(p, 0.9) and not main.LP.davor(p)
+	return main.LP.auf_strasse(p, 7.0) and main.lplan.gruen(p) and not main.lplan.deko_nah(p, 0.6) and not main.LP.davor(p)
 
 
 func _wald_frei(p: Vector3, z: int) -> bool:
@@ -79,20 +79,27 @@ func stellen() -> Array:
 		var r: float = main.ZR[0] + 16.0 + k * 3.0
 		var n := 0
 		while r < main.ZR[main.MAX_ZONE] - 12.0:
-			var a: Vector3 = main.zonen._weg_punkt(k, r)
-			var laengs: Vector3 = (main.zonen._weg_punkt(k, r + 1.0) - a).normalized()
-			var quer := Vector3(-laengs.z, 0, laengs.x) * (1.0 if (n + k) % 2 == 0 else -1.0)
-			var z: int = main.zone_at(a)
-			var g := []
-			for i in JE:
-				var p: Vector3 = main._flat(a + laengs * (i - 1) * 1.9 + quer * (3.4 + 0.5 * (i % 2)))
-				if _wald_frei(p, z):
-					g.append(p)
-			if not g.is_empty():
-				aus.append(g)
+			for v in 8:  # links oder rechts, sonst ein Stück weiter
+				var g := _reihe(k, r + (v / 2) * 4.0, 1.0 if (n + k + v) % 2 == 0 else -1.0)
+				if g.size() == JE or v == 7 and not g.is_empty():
+					aus.append(g)
+					break
 			r += ABSTAND_WALD
 			n += 1
 	return aus
+
+
+## Drei Stück nebeneinander am Weg k, so viele davon Platz haben
+func _reihe(k: int, r: float, seite: float) -> Array:
+	var a: Vector3 = main.zonen._weg_punkt(k, r)
+	var laengs: Vector3 = (main.zonen._weg_punkt(k, r + 1.0) - a).normalized()
+	var quer := Vector3(-laengs.z, 0, laengs.x) * seite
+	var g := []
+	for i in JE:
+		var p: Vector3 = main._flat(a + laengs * (i - 1) * 1.9 + quer * (3.2 + 0.4 * (i % 2)))
+		if _wald_frei(p, main.zone_at(p)):
+			g.append(p)
+	return g
 
 
 # ================================================================ Bauen und abbauen
@@ -307,11 +314,17 @@ func _bild(k: String, wald: bool) -> void:
 	main.world_event = ""
 	main.draussen.klima.force = "trocken"
 	runde.d().merge({"jahr": k, "jahr_nr": 2, "nr": 2}, true)
-	var a: Vector3 = main.LP.MITTE + Vector3(0, 0.2, 17)
-	var b: Vector3 = main.LP.MITTE + Vector3(-1.5, 0, 40)
-	if wald:
-		a = main.zonen._weg_punkt(1, main.ZR[1] + 4.0) + Vector3(0, 0.2, 0)
-		b = main.zonen._weg_punkt(1, main.ZR[1] + 24.0)
+	_nachsehen()
+	var innen := func(g): return g[0].distance_to(main.LP.MITTE) < main.ZR[0]
+	var ziele: Array = gruppen.filter(func(g): return not innen.call(g) and g.size() == JE and main.zone_at(g[0]) == 2) if wald else gruppen.filter(innen)
+	var b: Vector3 = ziele[ARTEN.keys().find(k) * 3 % ziele.size()][0]
+	var a := b
+	for w in 16:  # vom Weg aus gesehen
+		a = b + Vector3(sin(w * TAU / 16.0), 0, cos(w * TAU / 16.0)) * 6.5
+		if (main._on_trail(a, 1.0) if wald else main.LP.auf_strasse(a, -0.5)):
+			break
+	b.y = 1.0
+	a.y = 0.2
 	main._pose(a, b, -0.02)
 	main.zonen.sofort(a)
 	await get_tree().create_timer(1.5).timeout

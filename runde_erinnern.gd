@@ -2,14 +2,14 @@ extends RefCounted
 ## Neue Runde: drei Orte, die sich an die Runde davor erinnern. Es gibt sie erst ab Runde 2, jede Runde in anderen Zonen (runde_orte.gd).
 ## Was sie wissen, steht in runde_gedaechtnis.gd. Modelle: art/runde2.py. Einmal je Camp-Tag gibt es an jedem eine Kleinigkeit.
 
-const GLB := "res://models/runde2.glb"
+const MODELLE := "res://models/runde2.glb"
 const G := preload("res://runde_gedaechtnis.gd")
 const FIGUREN := preload("res://figuren.gd")
 
 
 class Grund extends "res://runde_basis.gd":
 	func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
-		var mi := modell(GLB, mesh, pos, ry, eltern)
+		var mi := modell(MODELLE, mesh, pos, ry, eltern)
 		mi.material_override = main.zonen.blick_stoff
 		return mi
 

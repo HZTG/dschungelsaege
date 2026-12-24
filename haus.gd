@@ -560,9 +560,9 @@ func _fenster(g: Dictionary) -> void:
 			m.emission_energy_multiplier = 2.2
 			hm.set_surface_override_material(i, m)
 			if hell and not hm.has_node("Schein"):
-				var l := OmniLight3D.new()  # warmer Schein auf dem Rasen rund ums Haus
+				var l := OmniLight3D.new()  # warmer Schein vor der Haustür, die Fenster sind an den Seiten
 				l.name = "Schein"
-				l.position = Vector3(0, 1.5, 0)
+				l.position = Vector3(0, 1.9, -2.9)
 				l.light_color = Color(1.0, 0.72, 0.38)
 				l.light_energy = 1.6
 				l.omni_range = 6.5
@@ -915,8 +915,8 @@ func posen() -> void:
 		ma.prog["haus"] = {nm: {"st": 3, "holz": 44.0, "m": {"bett": 1}}, "Freund": {"st": 3, "holz": 50.0, "m": {"bett": 1}}}
 		ma.day_time = 0.86
 		await get_tree().create_timer(2.0).timeout
-		_vorne(0, 9.0, 2.6)])
-	ma.shot_posen.append(["haus_nacht2", func(): _vorne(1, 9.0, 2.6)])
+		_schraeg(0)])
+	ma.shot_posen.append(["haus_nacht2", func(): _schraeg(1)])
 	ma.shot_posen.append(["haus_innen", func():
 		ma.day_time = 0.45
 		var g: Node3D = grund[1].node
@@ -924,6 +924,11 @@ func posen() -> void:
 	ma.shot_posen.append(["haus_grund", func():
 		var g: Node3D = grund[0].node
 		ma._pose(g.global_transform * Vector3(0.5, 6.0, -12.0), g.global_transform * Vector3(0.5, 0.5, 0.5), -0.35)])
+
+
+func _schraeg(i: int) -> void:
+	var g: Node3D = grund[i].node
+	main._pose(g.global_transform * (HAUS_POS + Vector3(-6.0, 0.3, -6.0)), g.global_transform * (HAUS_POS + Vector3(0, 1.5, 0)), -0.02)
 
 
 func _vorne(i: int, abst: float, hoehe: float) -> void:
