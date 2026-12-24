@@ -176,6 +176,8 @@ func fehlt(zielname: String) -> String:
 func tut_satz(k: String) -> String:
 	if offen().has(k):
 		return "Der Baumeister baut: %s. Hämmer mit [E] mit, dann geht es schneller!" % tr(titel(k))
+	if int(BAU[k][1]) > main.probe.grenze():
+		return "Das gibt es im ganzen Spiel: %s." % tr(titel(k))
 	if main.unlocked_zone < int(BAU[k][1]):
 		return "Hier kommt später etwas hin: %s. Hack weiter bis Zone %d!" % [tr(titel(k)), BAU[k][1]]
 	if main.money < preis(k):

@@ -33,6 +33,19 @@ const BEI_PAUSE := 180.0
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSEN-GLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
+## Update 188: auf See und auf der Winterinsel ist das Camp weit weg. Was dort passiert, wartet, bis man zurück ist.
+const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
+	"DIE WALDBAHN FÄHRT!", "FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "DIE BIBER HABEN GEBAUT", "DAS CAMP HAT GEWÄHLT", "REGENZEIT", "TROCKENZEIT", "EIN NEUER FREUND"]
+## das ist bald vorbei: später sagt es nur noch, wer schnell zurück ist
+const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holz-Kurs:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
+	"dem Affen das Holz", "Deine Helfer kommen", "Die Affen", " fällt jetzt Bäume in Zone", "untoten Zwerg", "Tauziehen", "Holz verkauft", "Das Ereignis ist vorbei", "Karawane kommt", "Die Wetterglocke", " läutet die Essensglocke", "BÖRSEN-GLOCKE!", "glüht ein Baum im Morgenrot", "Da leuchtet eine Spur", "Affe klaut Holz am Lager", "DAS WUNDER ERWACHT GLEICH!",
+	"HOLZRAUSCH", "GOLDREGEN", "GEWITTER", "METEORIT", "ERDBEBEN", "VULKANAUSBRUCH", "NEBELTAG", "SONNENFINSTERNIS", "AFFEN-PARTY", "DSCHUNGELREGEN"]
+const FERN_EIGEN := ["WINTERINSEL", "Schiff", "Pinguin", "Hauke", "Riesentanne", "Das Feuer brennt", "Pip"]  # das gehört zur Reise
+const KURZ_S := 60.0
+
+var post: Array = []       # [{art, a, zeit, kurz}] wartet aufs Heimkommen
+var heim := 0.0            # so lange ist man schon zurück
+
 var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
 var jetzt := {}            # was gerade zu sehen ist
@@ -148,7 +161,50 @@ func sofort(t: String) -> void:
 	_naechste()
 
 
+func _fern() -> bool:
+	return main != null and main.draussen != null and main.draussen.insel != null and main.draussen.insel.winterlich()
+
+
+## Kommt das aus dem Camp, während man auf See ist? Dann wartet es hier (true). team = Nachricht an alle, die wartet auch ohne Stichwort,
+## außer es geht um jemanden, der mit auf der Reise ist.
+func aufheben(t: String, a: Array, team := false) -> bool:
+	if not _fern():
+		return false
+	var hat := func(s: String) -> bool: return s in t or tr(s) in t
+	var kurz := CAMP_KURZ.any(hat)
+	if not kurz and not CAMP.any(hat):
+		if not team or FERN_EIGEN.any(hat):
+			return false
+		for p in main.players_node.get_children():
+			if p.player_name in t and (p == main.local_player or main.draussen.insel.ort.hier(p.global_position)):
+				return false
+	var key := ziffern.sub(t, "#", true)
+	post = post.filter(func(d): return d.key != key)
+	post.append({"art": a.size(), "a": a, "zeit": zeit, "kurz": kurz, "key": key})
+	for art in [1, 6]:  # von jeder Sorte nur so viele, wie danach gezeigt werden
+		var l := post.filter(func(d): return d.art == art)
+		if l.size() > (MAX_KLEIN if art == 1 else MAX_GROSS):
+			post.erase(l[0])
+	return true
+
+
+func _post(delta: float) -> void:
+	heim = 0.0 if _fern() else heim + delta
+	if heim < 3.0:
+		return
+	var alle := post
+	post = []
+	for d in alle:
+		if not d.kurz or zeit - float(d.zeit) < KURZ_S:
+			if d.art == 1:
+				main.notify_local(d.a[0])
+			else:
+				gross.callv(d.a)
+
+
 func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
+	if aufheben(t, [t, unter, z, farbe, icon, ton]):
+		return
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
 
@@ -217,7 +273,9 @@ func _process(delta: float) -> void:
 			karte.visible = false
 		return
 	zeit += delta
-	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "":
+	if not post.is_empty():
+		_post(delta)
+	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
 		var b := _beiwerk()
 		if b != "":
 			_klein(b)
@@ -479,7 +537,43 @@ func selbsttest() -> Array:
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 				f.append("meldungen: %s fängt Klicks ab" % c.name)
 		karte.visible = false
+	f.append_array(_see_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
+	return f
+
+
+## auf See: das Camp wartet, die Reise und Antworten nicht. Zurück: das Bleibende kommt, das Vorbeie nicht
+func _see_probe() -> Array:
+	var f := []
+	var insel = main.draussen.insel if main.draussen else null
+	if insel == null:
+		return f
+	var alt := [insel.fahrt, post, oft, zeit, schlange, main.messages.duplicate()]
+	insel.fahrt = {"t": 0.0, "dauer": 9.0, "hin": true}
+	post = []
+	oft = {}
+	schlange = []
+	main.notify_local("Ein Wunsch vom Zettelbaum ist erfüllt. Hol dir dort deinen Dank ab.")
+	main.notify_local("Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!")
+	gross("REGENZEIT", "")
+	if not aufheben("Mia hat das Foto-Haus auf Stufe 2 ausgebaut!", ["Mia hat das Foto-Haus auf Stufe 2 ausgebaut!"], true) or not schlange.is_empty() or post.size() != 4:
+		f.append("meldungen: Camp redet auf See %d %d" % [schlange.size(), post.size()])
+	if aufheben("Der Hebel klemmt.", ["Der Hebel klemmt."]) or aufheben("Die Lichter gehen an! Eine Riesentanne leuchtet wieder.", [""], true) or aufheben(main.local_player.player_name + " hat etwas gefunden", [""], true):
+		f.append("meldungen: die Reise selbst ist stumm")
+	insel.fahrt = {}
+	zeit += KURZ_S + 1.0
+	if not _fern():
+		_post(0.0)
+		if post.is_empty() == false and heim < 3.0:
+			_post(3.1)
+		if not post.is_empty() or schlange.size() != 3:
+			f.append("meldungen: nach der Reise falsch %s" % [schlange])
+	insel.fahrt = alt[0]
+	post = alt[1]
+	oft = alt[2]
+	zeit = alt[3]
+	schlange = alt[4]
+	main.messages.assign(alt[5])
 	return f
