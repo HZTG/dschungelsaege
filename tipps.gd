@@ -89,7 +89,6 @@ const TIPPS := {
 		"Tipp: Am Übungsstamm bei der Schmiede hackt dein Werkzeug gegen das nächste. So siehst du vor dem Kauf, was es bringt.",
 	],
 	"werkstatt": [
-		"Tipp: An der Werkbank bastelst du Schnitzmesser, Holzschuhe, Kiepe und Hocker. Schau sie an und drück [E].",
 		"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 		"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 	],
