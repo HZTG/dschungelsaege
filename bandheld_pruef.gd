@@ -32,6 +32,15 @@ func selbsttest() -> Array:
 	gast.global_position = lp.global_position
 	if platz_geben(77, SATZ.FRITZ, 0, -1, false) or not platz_geben(77, SATZ.TIKI, 0, -1, false) or wer[77][1] == wer[ich][1]:
 		f.append("bandheld: zweiter Spieler %s" % str(wer))
+	if wer[77][3] != 0:  # stieg noch vor dem ersten Ton ein: spielt ganz mit
+		f.append("bandheld: Einstieg im Vorlauf ab %d" % wer[77][3])
+	wer[77][3] = 9000
+	main.juke.play("Prüfung", main.juke.daten, false, 5000)  # dazugekommen: gleicher Takt wie die anderen
+	if absi(main.juke.jetzt() - 5000) > 60 or wer[77][3] != 9000:
+		f.append("bandheld: mitten im Lied bei %d, ab %d" % [main.juke.jetzt(), wer[77][3]])
+	main.juke.play(lieder()[2], main.juke.daten)
+	if wer[77][3] != 0:
+		f.append("bandheld: neues Lied ab %d" % wer[77][3])
 	bahnen[77] = {"l": BN.Lauf.new(BN.bahn(main.juke.lied, SATZ.TIKI, 1))}
 	if stimme(SATZ.TIKI) != 1 or stimme(SATZ.RONNY) != 0:
 		f.append("bandheld: Stimme %d %d" % [stimme(SATZ.TIKI), stimme(SATZ.RONNY)])
