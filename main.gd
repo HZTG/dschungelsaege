@@ -3767,7 +3767,7 @@ func _coins_fly(n: int) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0)) / get_window().content_scale_factor
+	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0))
 	var to := hud_coin.global_position + hud_coin.size * 0.5
 	for i in n:
 		var c := TextureRect.new()
