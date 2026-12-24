@@ -372,6 +372,7 @@ func auffrischen() -> void:
 			hm.mesh = haus_mesh(MESH[st], i)
 			haus.add_child(hm)
 			hm.name = "Haus"
+			g.hm = hm
 			_waende(g.body, st)
 			if g.get("plopp", "") == "haus":
 				hm.scale = Vector3(1.0, 0.05, 1.0)
@@ -543,9 +544,9 @@ func licht_an(nm: String) -> bool:
 
 
 func _fenster(g: Dictionary) -> void:
-	var hm: MeshInstance3D = g.haus.get_node_or_null("Haus")
-	if hm == null or hm.mesh == null:
+	if not is_instance_valid(g.get("hm")):
 		return
+	var hm: MeshInstance3D = g.hm
 	var hell := licht_an(g.name)
 	if hm.has_meta("hell") and hm.get_meta("hell") == hell:
 		return

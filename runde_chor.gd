@@ -296,6 +296,7 @@ func _bild(art: String, r: int, los: bool) -> void:
 		main.prog["eck"] = {"s": 160}
 		e.daten()
 		runde.d().nr = r
+		runde.d().erinn = {"nr": 1, "w": "Ada", "h": 14.0, "b": 812, "tag": 0, "l": [["Ada", 402, 0, 0, 0, 0, 0], ["Bo", 251, 0, 0, 0, 0, 0], ["Kim", 159, 0, 0, 0, 0, 0]]}
 		e.aufstellen(160)
 	var n: Node = e.dinge.filter(func(q): return q.art == art)[0]
 	var b: Array = O_BLICK.get(art, [Vector3(1.6, 0, -6.4), Vector3(0, 1.3, 0), -0.02])

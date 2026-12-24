@@ -58,7 +58,7 @@ func ansagen() -> void:
 
 ## Auf der Wiese, nicht weit von einer Straße, und nie vor einer Tür oder Tafel
 func _camp_frei(p: Vector3) -> bool:
-	return main.LP.auf_strasse(p, 7.0) and main.lplan.gruen(p) and not main.lplan.deko_nah(p, 0.6) and not main.LP.davor(p)
+	return main.LP.auf_strasse(p, 7.0) and main.lplan.gruen(p) and not main.lplan.deko_nah(p, 0.6) and not [Vector3.ZERO, Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)].any(func(v): return main.LP.davor(p + v))
 
 
 func _wald_frei(p: Vector3, z: int) -> bool:

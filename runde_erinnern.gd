@@ -169,7 +169,7 @@ class Museum extends Grund:
 	func bauen() -> void:
 		teil("MuseumHaus")
 		kiste(Vector3(5.2, 3.2, 0.3), Vector3(0, 1.6, 1.9))
-		schrift("AFFEN-MUSEUM", Vector3(0, 4.2, -0.04), 84)
+		schrift("AFFEN-MUSEUM", Vector3(0, 4.2, -0.04), 66)
 		ding = []
 		var a := auswahl()
 		for i in 4:
@@ -181,7 +181,7 @@ class Museum extends Grund:
 			mi.scale = Vector3.ONE * (0.62 / maxf(0.1, box.size.y) if box.size.y > box.size.x else 0.72 / maxf(0.1, box.size.x))
 			mi.position.y -= box.position.y * mi.scale.y
 			ding.append(mi)
-			schrift(st[1], SOCKEL[i] + Vector3(0, -0.45, -0.505), 40)
+			schrift(st[1], SOCKEL[i] + Vector3(0, -0.45, -0.505), clampi(330 / tr(st[1]).length(), 22, 44))
 		affe = FIGUREN.bauen(main, node, "affe", Vector3(0, 0, -0.9), 0.0, 0, "Hut_spaeher")
 		affe.n.scale = Vector3.ONE * 1.35
 
@@ -204,7 +204,7 @@ class Museum extends Grund:
 			_red(START, 5.0)
 
 	func _red(t: String, sek: float) -> void:
-		sagen(t, Vector3(ziel * 0.7, 3.1, -1.6), sek)
+		sagen(t, Vector3(ziel * 0.7, 2.65, -1.6), sek)
 		arm = sek * 0.7
 
 	func bitte(s: int, was: String, i: int) -> void:
