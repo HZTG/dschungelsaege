@@ -286,7 +286,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	if node == null:
 		errichten(false)
-	pose("elefant", Vector3(-5.5, 0.5, -11.0), Vector3(0, 3.0, 0), 0.12)
+	pose("elefant", Vector3(6.5, 0.5, -9.0), Vector3(0, 3.0, 0), 0.12)
 	pose("elefant_leiter", Vector3(8.5, 0.5, -5.5), Vector3(0, 2.8, 0), 0.12)
 	main.shot_posen.append(["elefant_drin", func():
 		gaeste = {main._my_id(): 0}
@@ -299,7 +299,7 @@ func posen() -> void:
 		ziel_weich = ziel
 		await get_tree().create_timer(0.5).timeout
 		req("spritz", 0)])
-	pose("elefant_strahl", Vector3(-10.0, 0.5, -9.0), Vector3(-1.0, 3.0, -3.0), 0.12, func():
+	pose("elefant_strahl", Vector3(10.0, 0.5, -6.5), Vector3(0.0, 3.0, -4.0), 0.12, func():
 		main.local_player.ride_t = -1.0
 		sp().fahrt_z = 0
 		gaeste = {}

@@ -272,17 +272,7 @@ func bauen() -> void:
 		n.visible = false
 		node.add_child(n)
 		var km := _mi("Besucher", Vector3.ZERO, n)
-		var bl := Label3D.new()
-		bl.font = main.font_bold
-		bl.font_size = 26
-		bl.pixel_size = 0.006
-		bl.outline_size = 14
-		bl.modulate = Color(0.25, 0.14, 0.05)
-		bl.outline_modulate = Color(1, 0.97, 0.88)
-		bl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		bl.position = Vector3(0, 2.4, 0)
-		bl.visible = false
-		n.add_child(bl)
+		var bl: Label3D = preload("res://sprechblasen.gd").neu(n, 2.4)
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 

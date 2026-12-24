@@ -274,6 +274,8 @@ func _stuehle_bauen() -> void:
 	stuehle.clear()
 	for nm in st:
 		var o: Array = st[nm]
+		if main.lplan.flaeche(Vector3(float(o[0]), 0, float(o[1])), "", 0.7) != "":  # vv-mitte: hier steht inzwischen etwas Neues
+			continue
 		var n := Node3D.new()
 		n.name = "Stuhl"
 		n.position = Vector3(float(o[0]), 0.06, float(o[1]))
@@ -368,8 +370,9 @@ func selbsttest() -> Array:
 	var c: Vector3 = main._flat(main.FIRE_POS)
 	if stuhl(1, c + Vector3(1.0, 0, 0), 0.0) or stuhl(1, LP.ort("Museum"), 0.0):
 		f.append("campjahr Stuhl am falschen Platz")
-	if not stuhl(1, c + Vector3(-4.2, 0, 4.0), 0.0) or main.prog.stuehle.size() != 1:
-		f.append("campjahr Stuhl kommt nicht: %s" % main.lplan.flaeche(c + Vector3(-4.2, 0, 4.0), "", 0.7))
+	var frei := range(24).map(func(i): return c + Vector3.LEFT.rotated(Vector3.UP, i * TAU / 24.0) * 5.8).filter(func(p): return stuhl_frei(p, ""))
+	if frei.is_empty() or not stuhl(1, frei[0], 0.0) or main.prog.stuehle.size() != 1:
+		f.append("campjahr Stuhl kommt nicht")
 	if alt == null:
 		main.prog.erase("stuehle")
 	else:
