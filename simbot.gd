@@ -144,6 +144,13 @@ func _neue_runde() -> void:
 	main.req_prestige()
 	var anders: Array = vor.keys().filter(func(k): return not main.prog.has(k) or main.prog[k] != vor[k])
 	print("SIMBOT RUNDE %d beginnt: %s Geld, %d Blätter, Zone %d, Level %d. Neu angefangen: %s" % [main.season, main.fmt(main.money), main.blades, main.unlocked_zone, int(main.prog.get("lvl", 0)) + 1, anders])
+	while true:  # die goldenen Sägeblätter ausgeben, immer das Billigste
+		var kauf: Array = main.TALENTS.keys().filter(func(k): return main.talent_open(k) and main.tal(k) < int(main.TALENTS[k].max) and main.talent_cost(k) <= main.talent_points())
+		if kauf.is_empty():
+			break
+		kauf.sort_custom(func(a, b): return main.talent_cost(a) < main.talent_cost(b))
+		main.req_talent(kauf[0])
+	print("SIMBOT RUNDE %d Baum der Fähigkeiten: %s" % [main.season, main.talents])
 	print("SIMBOT RUNDE %d behält: %s" % [main.season, vor.keys().filter(func(k): return not k in anders and str(vor[k]).length() > 2)])
 	ab = uhr
 	neu_t = uhr
@@ -158,7 +165,8 @@ func _neue_runde() -> void:
 	geld_alt = main.money
 	zustand = "suchen"
 	letzter_ort = main._flat(main.station_pos.muehle)
-	reihe = reihe.filter(func(k): return not k.begins_with("Ecke"))
+	var herz: Array = main.draussen.megawelt.KEYS.map(func(k): return main.draussen.spaet.DINGE[k][1])
+	reihe = reihe.filter(func(k): return not k.begins_with("Ecke") and not k in herz)
 
 
 ## Eine Zeile je Zone und was in dieser Runde da war
