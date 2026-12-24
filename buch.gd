@@ -156,9 +156,10 @@ func _leiste(marken: Array) -> void:
 	for m in marken:
 		kn.append([str(m[0]), m[1] if m[1] is Callable else func(): blaettern(int(m[1]) / 2 - spread)])
 	kn.append(["Weiter  >", func(): blaettern(1)])
-	kn.append(["Schließen  [E]", func(): main.open_overlay("")])
+	if not main.mobile:  # am Handy schließt der Zurück-Knopf oben links, der Platz hier ist knapp
+		kn.append(["Schließen  [E]", func(): main.open_overlay("")])
 	for k in kn:
-		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(110, 46)
+		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(96 if main.mobile else 110, 46)
 
 
 func blaettern(d: int) -> void:

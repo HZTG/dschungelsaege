@@ -601,9 +601,16 @@ func fuss(ebene: CanvasLayer) -> HBoxContainer:
 	p.position.y -= 14
 	main.im_rand(ebene).add_child(p)
 	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 5 if main.mobile else 8)
 	p.add_child(box)
-	box.child_entered_tree.connect(func(n: Node): n.set_meta("finger", main.FINGER_ENG))
+	box.child_entered_tree.connect(func(n: Node):
+		n.set_meta("finger", main.FINGER_ENG)
+		if main.mobile and n is Button:  # schmaler Rand: sonst schrumpft die volle Leiste unter Fingergröße
+			for s in ["normal", "hover", "pressed", "disabled"]:
+				var sb: StyleBox = n.get_theme_stylebox(s).duplicate()
+				sb.content_margin_left = 7
+				sb.content_margin_right = 7
+				n.add_theme_stylebox_override(s, sb))
 	p.resized.connect(func():  # viele Knöpfe auf schmalem Bild: lieber kleiner als abgeschnitten
 		p.pivot_offset = Vector2(p.size.x * 0.5, p.size.y)
 		p.scale = Vector2.ONE * minf(1.0, (main.ui_root.size.x - 16.0) / p.size.x))
