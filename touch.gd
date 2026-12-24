@@ -1094,7 +1094,7 @@ func selbsttest() -> Array:
 				Input.parse_input_event(z)
 				await warte.call(0.1)
 		if gedrueckt[0] != 1:
-			f.append("touch: Knopf im Fenster %d mal gedrückt (Wischen %.0f)" % [gedrueckt[0], weg])
+			f.append("touch: Knopf im Fenster %d mal gedrückt (Wischen %.0f, Finger bei %s, Knopf %s, Bildschirm zum Tippen %s)" % [gedrueckt[0], weg, wo, kn.get_global_rect(), DisplayServer.is_touchscreen_available()])
 	main.open_overlay("")
 	await warte.call(0.2)
 	# Ansicht von oben und zurück
