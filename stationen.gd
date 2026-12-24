@@ -734,7 +734,7 @@ func _karte_zeigen() -> void:
 		frei_ab = zk.end.y + 8.0
 	var platz_ := Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5)
 	if platz_.y < frei_ab and frei_ab + gr.y > bild.y * 0.62:  # am Handy ist rechts kein Platz mehr: links daneben
-		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - gr.x - 12.0, 90.0)
+		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - gr.x - 12.0, maxf(90.0, main.meld.unten() + 8.0))  # unter einer Meldung, nicht dahinter
 		frei_ab = 60.0
 	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
 
