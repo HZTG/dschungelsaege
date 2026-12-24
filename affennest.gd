@@ -8,6 +8,7 @@ const AB := 960.0            # Sekunden Spielzeit: vorher gibt es noch genug and
 const SCHILD_AB := 600.0
 const WEIT := 130.0          # so weit rennt ein Dieb höchstens
 const R := 2.6
+const MIT := 60.0            # so nah am Nest zählt man als Mitjäger
 const SICHT_ := 90.0
 const GEHEIM := [Vector3(-28.5, 0, 352.9), Vector3(78.3, 0, 222.5), Vector3(16.0, 0, 174.6)]  # die beiden geheimen Orte der Zone 1 (ecken.gd) und ihre Figur (zonenleute.gd): die fragen uns, darum stehen sie hier fest
 const OPA_SAGT := ["Sie wackelt nicht mal.", "Opa hat drei Tage gehackt. Mit einem Löffel!", "Fast! Nein. Doch nicht.", "Der Stumpf hält sie fest. Er ist wohl nachtragend."]
@@ -319,15 +320,22 @@ func bitte_(was: String) -> void:
 		neu = true
 		main._server_spawn_drop(main._flat(punkt_("nest", Vector3(1.2, 0, -2.4))), "holz", float(st().get("w", 10.0)), int(st().get("z", 0)))
 		main.prog["nest"] = {"n": 0, "f": main._pname(s)}
-		main._give(s, "banane", 3)
-		_lohn(20.0, "%s hat das Affennest gefunden! Zum Dank gibt es drei Bananen. +%s Geld", s)
+		for p in main.players_node.get_children():  # wer mitgejagt hat, bekommt auch welche
+			if p.peer_id == s or main._flat(p.global_position).distance_to(ort_("nest").p) < MIT:
+				main._give(p.peer_id, "banane", 3)
+		_lohn(20.0, "%s hat das Affennest gefunden! Zum Dank gibt es drei Bananen für jeden, der dabei ist. +%s Geld", s)
 	elif st().f != "":
-		sp.lohn(s, 201, 1.0, "banane", 1, 1, "Das Affenkind hat eine Banane für dich aufgehoben.")
+		sp.lohn(s, 201, _heute_wert(), "banane", 1, 1, "Das Affenkind hat eine Banane für dich aufgehoben.")
 	fx_.rpc(was, neu, randi())
 
 
+## Was ein Stamm der offenen Zone gegen einen aus Zone 1 wert ist: spät im Spiel stand sonst "+<0.01 Geld" da
+func _heute_wert() -> float:
+	return main.zone_value(maxi(1, main.unlocked_zone)) / main.zone_value(1)
+
+
 func _lohn(mal: float, satz: String, s: int) -> void:
-	var g: float = mal * main.zone_value(1) * main.mill_mult()
+	var g: float = mal * _heute_wert() * main.zone_value(1) * main.mill_mult()
 	main.money += g
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, satz % [main._pname(s), main.fmt(g)])
@@ -401,7 +409,7 @@ func selbsttest() -> Array:
 	var g: float = main.money
 	bitte_("opa")
 	bitte_("opa")
-	if not main.prog.has("opastumpf") or not is_equal_approx(main.money - g, 12.0 * main.zone_value(1) * main.mill_mult()):
+	if not main.prog.has("opastumpf") or not is_equal_approx(main.money - g, 12.0 * main.zone_value(maxi(1, main.unlocked_zone)) * main.mill_mult()):
 		f.append("opas stumpf lohn %s" % (main.money - g))
 	var b: int = main.t_zone.find(1)
 	var war: int = main.t_state[b]
