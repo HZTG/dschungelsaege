@@ -1,0 +1,1603 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 190
+Bäume: 222072  ms: 2931
+Welt gebaut in 7034 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8431' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8432' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8433' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8434' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8435' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8430' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8485' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8486' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8487' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8488' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8489' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8484' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _send_team 0  geld=0.0
+DBG _send_team 0  geld=0.0
+DBG _send_team 0 Neu im Sammelbuch: Coconut geld=24.0
+DBG _send_team 0 TAGES-BONUS Tag 1 (Serie: 1 Tage)! +24 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr! geld=24.0
+DBG _send_team 0  geld=24.0
+DBG _send_team 0 ERFOLG: Erster Baum!  +90 geld=114.0
+DBG _send_team 0  geld=114.0
+money after sell=114.0
+DBG _send_team 0  geld=114.0
+DBG _tell 1 Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell! geld=114.0
+DBG _send_team 0 Neue Trophäe im Camp: Bananen-Riese! (+5% Geld für immer) geld=114.0
+DBG _send_team 0  geld=114.0
+DBG _send_team 0 Bananen-Riese ist gefallen! Letzter Schlag: Lumberjack33. Team-Bonus +480 Geld und ganz viel Holz! geld=594.0
+DBG _send_team 0 ERFOLG: Riesentöter!  +90 geld=684.0
+DBG _send_team 0  geld=684.0
+DBG _send_team 0 Lumberjack33 hat Schleifen für die Axt gekauft! geld=896.5
+DBG _send_team 0 Testa gehört jetzt zur Crew! Gold-Bewerber: schon Level 3! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume. geld=999760.0
+DBG _tell 1 Die Crew ist voll (2 Plätze). Bau den Helfer-Markt in der Baumeister-Hütte aus oder entlass jemanden. geld=999760.0
+DBG _send_team 0 Testa verabschiedet sich und winkt. Tschüss! geld=999760.0
+DBG _tell 1 Das gibt es erst ab Zone 3. geld=1000000000000.0
+DBG _tell 1 Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter! geld=1000000000000000.0
+DBG _send_team 0 Neu im Sammelbuch: Iron Ore, Copper Ore, Amber geld=1000000000000000.0
+DBG _send_team 0 Lumberjack33 hat den Motor in die Kettensäge eingebaut! (1 / 4) geld=999999641181969
+DBG _send_team 0 Lumberjack33 hat den Schwert in die Kettensäge eingebaut! (2 / 4) geld=999999282363938
+DBG _send_team 0 Lumberjack33 hat den Kette in die Kettensäge eingebaut! (3 / 4) geld=999998923545907
+DBG _send_team 0 Lumberjack33 hat den Harz-Sprit in die Kettensäge eingebaut! (4 / 4) geld=999998564727876
+DBG _send_team 0 Lumberjack33 hat den Wackel-Turm (2 Stämme, x1.10) verkauft: +37 geld=999998564727914
+DBG _tell 1 Riesenstamm aufgeladen! Vorsicht in den Kurven. geld=999998564727914
+DBG _send_team 0 Lumberjack33 hat die Schubkarre ausgekippt: +106 geld=999998564728020
+DBG _send_team 0  geld=999998564728020
+DBG _send_team 0  geld=999998564728071
+DBG _send_team 0 Lumberjack33 hat den Weg in Zone 2 (Kiefernhain) gekauft! geld=10.0
+DBG _send_team 0 Neu im Sammelbuch: Lucky Card geld=10.0
+DBG _send_team 0 Lumberjack33 hat Schmiede auf Stufe 2 ausgebaut! geld=999998467.52526
+DBG _send_team 0 Neu im Sammelbuch: Melon geld=999998467.52526
+DBG _tell 1 Melone: Doppelt so stark hacken (60 s) geld=999998467.52526
+DBG _send_team 0 Neu im Sammelbuch: Golden Fruit geld=999998967.52526
+DBG _send_team 0  geld=900448621.52526
+DBG _send_team 0 Neu im Sammelbuch: Chair geld=900448621.52526
+DBG _send_team 0  geld=900448621.52526
+DBG _send_team 0 Lumberjack33 hat Oma Erna Auftrag erfüllt: +228!  Oma Erna ist jetzt Stammkunde Stufe 1 (+10 % Belohnung). geld=900448849.961873
+DBG _send_team 0 Neu im Sammelbuch: Tobacco Leaf geld=900448849.961873
+DBG _tell 1 Ernte: 3 x Tabakblätter. Ab an den Drehtisch! geld=900448849.961873
+DBG _send_team 0 Neu im Sammelbuch: Cigarette geld=900448849.961873
+DBG _tell 1 3 x Zigaretten gedreht! geld=900448849.961873
+DBG _tell 1 Zigarette: +30 % Hack-Schaden (5 min) geld=900448849.961873
+DBG _send_team 0 Lumberjack33 hat Reittier Kapi gekauft! geld=1.0
+DBG _send_team 0 Lumberjack33 hat eine Tagebuch-Seite gefunden! (1 / 12)  [J] lesen. +1 % Geld für immer. geld=1.0
+DBG _send_team 0 Neu im Sammelbuch: Mystery Crate geld=1.0
+DBG _send_team 0 Neu im Sammelbuch: Banana geld=1.0
+DBG _send_team 0 Lumberjack33 macht eine Fundkiste auf: einen Obstkorb! geld=1.0
+DBG _tell 1 Fundkiste: Aufmachen! Was ist wohl drin? geld=1.0
+DBG _send_team 0 ERFOLG: Erster Baum!  +19 geld=20.3614255171778
+DBG _send_team 0 Lumberjack33 hat eine geheime Lichtung entdeckt! (1 / 24)  Fürs Team: +2 % Geld für immer. geld=1.0
+DBG _send_team 0  geld=1.0
+DBG _send_team 0 ERFOLG: Erster Baum!  +187 geld=187.902682811331
+DBG _send_team 0 Glücksrad (Lumberjack33): Niete! Das Rad hat 100 Mio gefressen. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat 30 Holz ins Holzlager gelegt (30 / 40). geld=187.902682811331
+DBG _send_team 0  geld=187.902682811331
+DBG _send_team 0 Neu im Sammelbuch: Splitting Wedge geld=187.902682811331
+DBG _send_team 0  geld=187.902682811331
+DBG _send_team 0  geld=187.902682811331
+DBG _tell 1 Braucht Camp-Stufe Festung geld=187.902682811331
+DBG _tell 1 Braucht Camp-Stufe Baumhaus-Stadt geld=187.902682811331
+DBG _send_team 0 Lumberjack33 baut an der Werkzeugwand (1/4) geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat 45 Rohstoffe ins Regal geräumt. geld=187.902682811331
+DBG _tell 1 Für den Ausbau fehlen noch Geld oder Holz im Holzlager. geld=0.0
+DBG _send_team 0 Lumberjack33 hat den Außenposten in Zone 4 ausgebaut: Lager! geld=1006320.07108794
+DBG _send_team 0 Lumberjack33 hat den Außenposten in Zone 4 ausgebaut: Holzstapel! geld=1004271.89990204
+DBG _tell 1 ROLLE TRÄGER: Stufe 1!  +1 % schneller laufen geld=1004271.89990204
+DBG _send_team 0 Der Packesel vom Außenposten Zone 4 hat 3 Stämme zum Holzhof gebracht: +416 geld=1004687.65832204
+DBG _send_team 0 Lumberjack33 hat einen Wegweiser entdeckt: ZONE 3 · FARN-SENKE. Die Seilbahn fährt jetzt dorthin. geld=187.902682811331
+DBG _tell 1 Zu wenig Geld für Eiskristall. geld=0.0
+DBG _send_team 0 Neu im Sammelbuch: Ice Crystal geld=2887.47125796555
+DBG _send_team 0 Lumberjack33 hat bei der Karawane Eiskristall gekauft. geld=2887.47125796555
+DBG _send_team 0 Lumberjack33 hat bei der Karawane Eiskristall gekauft. geld=1443.73562898277
+DBG _tell 1 Eiskristall ist ausverkauft. geld=1443.73562898277
+DBG _send_team 0 Lumberjack33 hat der Karawane 2 Bananenholz verkauft: +554 geld=1998.08018898277
+DBG _send_team 0  geld=187.902683785697
+DBG _tell 1 Ralph is dancing! The song was just right.  +<0.01 Geld, 2 Resin geld=187.902683785697
+DBG _send_team 0  geld=187.902687013449
+DBG _tell 1 Banana rain!  +<0.01 Geld, 3 Bananas geld=187.902687013449
+DBG _send_team 0 Die Herzkammer ist offen! Darin steckt etwas vom Mega-Baum. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +<0.01 Geld geld=187.902684570795
+DBG _send_team 0 Glucks! Die Wurzel hat noch Durst. Einmal noch! geld=187.902682811331
+DBG _send_team 0 Die Herzkammer ist offen! Darin steckt etwas vom Mega-Baum. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +<0.01 Geld geld=187.902750770103
+DBG _send_team 0 Die Herzkammer ist offen! Darin steckt etwas vom Mega-Baum. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +<0.01 Geld geld=187.905307698557
+DBG _send_team 0 Die Herzkammer ist offen! Darin steckt etwas vom Mega-Baum. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0.1 Geld geld=188.004068295302
+DBG _tell 1 Dein Licht ist ausgegangen. Hol dir unten am Brunnen ein neues. geld=187.902682811331
+DBG _send_team 0 Die Herzkammer ist offen! Darin steckt etwas vom Mega-Baum. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +3.9 Geld geld=191.818666805104
+DBG _send_team 0  geld=187.902691537854
+DBG _tell 1 What a flight!  +<0.01 Geld, 2 Resin geld=187.902691537854
+DBG _tell 1 Die Kanone zielt jetzt hierhin: Planschfass. geld=187.902691537854
+DBG _send_team 0 Lumberjack33 hat im Schiff eine Flaschenpost geöffnet. Im Logbuch ist eine neue Seite! geld=187.902691537854
+SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
+DBG _send_team 0 Lumberjack33 hat 7 Stämme zu Brettern gesägt: +121 Geld geld=309.165555311331
+DBG _send_team 0 Lumberjack33 hat 5 Stämme zu Brettern gesägt: +87 Geld geld=395.781892811331
+SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
+DBG _send_team 0 The vines are off. The bud can breathe!  +1.6 Geld fürs Team geld=310.736954903436
+DBG _send_team 0 Gulp, gulp! The bud opens a little.  +1.6 Geld fürs Team geld=312.30835449554
+DBG _send_team 0 ACHOO! The bud has opened!  +5 Geld fürs Team geld=317.336833190274
+DBG _send_team 0 Neu im Sammelbuch: Jar of honey geld=317.651113108694
+DBG _send_team 0  geld=317.651113108694
+DBG _tell 1 Something sweet for you sticks to the petals.  +0.3 Geld, 1 Jar of honey geld=317.651113108694
+DBG _send_team 0 There is a giant beetle under the wood!  +3.3 Geld fürs Team geld=320.914433103505
+DBG _send_team 0 The golden beetle is free. But it is snoring.  +3.3 Geld fürs Team geld=324.177753098315
+DBG _send_team 0 The golden beetle is awake and off it goes!  +10 Geld fürs Team geld=334.620377081708
+DBG _send_team 0  geld=335.27304108067
+DBG _tell 1 The golden beetle shakes itself. Something golden drops off for you!  +0.7 Geld, 1 Resin geld=335.27304108067
+DBG _tell 1 Von dir ist der Goldkäfer heute satt. Nach der Nacht im Camp hat er wieder Hunger. geld=335.27304108067
+KAEFERRITT 269 m in 30 s
+DBG _send_team 0 The blue fire burns again!  +6.8 Geld fürs Team geld=342.049966212913
+DBG _send_team 0 A star has fallen onto the anvil!  +6.8 Geld fürs Team geld=348.826891345156
+DBG _send_team 0 Done! The whole sky is celebrating.  +22 Geld fürs Team geld=370.513051768335
+DBG _send_team 0 Lumberjack33 hat aus einem Stern etwas geschmiedet: Star bells! geld=370.513051768335
+DBG _send_team 0 The organ remembers. Two new pipes are growing!  +14 Geld fürs Team geld=384.586668306422
+DBG _send_team 0 All seven pipes are standing again!  +14 Geld fürs Team geld=398.660284844509
+DBG _send_team 0 The crystal organ sings through the whole forest!  +45 Geld fürs Team geld=443.695857766386
+DBG _send_team 0  geld=446.510581074004
+DBG _tell 1 The organ likes your song. Something sparkly falls out!  +2.8 Geld, 1 Resin geld=446.510581074004
+DBG _send_team 0 The camp is up! Now you need something to climb with.  +29 Geld fürs Team geld=475.737210938741
+DBG _send_team 0 The climbing irons are ready!  +29 Geld fürs Team geld=504.963840803478
+DBG _send_team 0 The horn booms through the forest. The Mega Tree has woken up!  +94 Geld fürs Team geld=598.489056370636
+DBG _tell 1 Hier ist nichts zu hacken. Der goldene Pfeil zeigt dir, wo es weitergeht. geld=598.489056370636
+DBG _send_team 0 Neu im Sammelbuch: Temple Jewel geld=654.604185710931
+DBG _send_team 0 Geschafft: Root cave! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=654.604185710931
+DBG _send_team 0 Geschafft: Resin chamber! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=710.719315051227
+DBG _send_team 0 Geschafft: City of Animals! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=766.834444391522
+DBG _send_team 0 Geschafft: Branch forest! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=822.949573731817
+DBG _send_team 0 Geschafft: Crown! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=879.064703072112
+WARNING: Adding 'LegL' as child to '@Node3D@20054' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@20055' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@20056' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@20057' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@20058' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@20053' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _tell 2 Am Mega-Baum läuft die Wahl! Komm in einen Kreis, sonst entscheiden die anderen in einer Minute. geld=879.064703072112
+ERROR: Attempt to call RPC with unknown peer ID: 2.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _send_team 0 Entschieden: Ihr fällt den Mega-Baum! geld=879.064703072112
+DBG _send_team 0 Lumberjack33 hat eine neue Axt für die Axt-Wand: Weltenbaum-Axt (Normal)!  Jetzt 1 von 20. geld=879.064703072112
+DBG _send_team 0  geld=879.064703072112
+DBG _send_team 0 GEWONNEN! Lumberjack33 hat den MEGA-BAUM zu Fall gebracht! geld=5846205.03765049
+DBG _send_team 0 Geschafft: Root cave! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=5846261.15277983
+DBG _send_team 0 Geschafft: Resin chamber! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=5846317.26790917
+DBG _send_team 0 Geschafft: City of Animals! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=5846373.38303851
+DBG _send_team 0 Geschafft: Branch forest! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=5846429.49816785
+DBG _send_team 0 Geschafft: Crown! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=5846485.61329719
+DBG _send_team 0 Entschieden: Der Mega-Baum bleibt stehen! geld=5846485.61329719
+DBG _send_team 0 GEWONNEN! Der MEGA-BAUM bleibt stehen und ist jetzt ein Zuhause! geld=11691811.5862446
+DBG _send_team 0 Geschafft: Root cave! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=11691867.7013739
+DBG _send_team 0 Geschafft: Resin chamber! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=11691923.8165033
+DBG _send_team 0 Geschafft: City of Animals! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=11691979.9316326
+DBG _send_team 0 Geschafft: Branch forest! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=11692036.046762
+DBG _send_team 0 Geschafft: Crown! Der Mega-Baum schenkt jedem ein Juwel. +56 Geld geld=11692092.1618913
+DBG _send_team 0 Entschieden: Ihr fällt den Mega-Baum! geld=11692092.1618913
+DBG _send_team 0 GEWONNEN! Bot hat den MEGA-BAUM zu Fall gebracht! geld=17537418.1348387
+MEGAZEIT allein 34.6 Minuten { "1 tor": 2.8, "1 wurzel": 2.8, "1 lift": 1.0, "2 keil": 2.7, "2 bernstein": 2.3, "2 lift": 1.0, "3 balken": 2.3, "3 tier": 1.5, "3 lift": 1.0, "4 baum": 2.5, "4 stufe": 2.3, "4 lift": 1.0, "5 ast": 2.5, "5 lift": 0.5, "5 schau": 1.3, "6 wahl": 0.8, "7 kerbe": 2.7, "7 saege": 1.4, "7 spalt": 2.2 }
+MEGAZEIT zu viert 44 % davon
+DBG _send_team 0 Lumberjack33 hat eine alte Spur im Wald gefunden (1 von 5). +<0.01 Geld geld=598.489056957124
+DBG _send_team 0 Lumberjack33 hat eine alte Spur im Wald gefunden (2 von 5). +<0.01 Geld geld=598.489079610048
+DBG _send_team 0 Lumberjack33 hat eine alte Spur im Wald gefunden (3 von 5). +<0.01 Geld geld=598.489954572457
+DBG _send_team 0 Lumberjack33 hat eine alte Spur im Wald gefunden (4 von 5). +0.03 Geld geld=598.52374973378
+DBG _send_team 0 Lumberjack33 hat eine alte Spur im Wald gefunden (5 von 5). +1.3 Geld geld=599.829077731704
+DBG _send_team 0 Lumberjack33 hat das Affennest gefunden! Zum Dank gibt es drei Bananen für jeden, der dabei ist. +23 Geld geld=621.870360262426
+DBG _send_team 0 Lumberjack33 hat Opas allerersten Stumpf gefunden! +14 Geld geld=635.8991425975
+DBG _tell 1 Da läuft dir ein Affe nach. Er hat etwas für dich! geld=598.489056370636
+DBG _send_team 0 Ein Affe hat Lumberjack33 euren allerersten geklauten Stamm zurückgebracht. Mit Schleife und Zinsen! +29 Geld geld=627.715686235373
+DBG _send_team 0  geld=598.489061074961
+DBG _tell 1 Test  +<0.01 Geld, 1 Resin geld=598.489061074961
+DBG _send_team 0  geld=598.489438417221
+DBG _tell 1 Test  +<0.01 Geld geld=598.489438417221
+SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z25 frei 5.0 Fehler: []
+DBG _send_team 0 Das Schiff wächst! Fertig ist jetzt: Keel. geld=187.902682811331
+DBG _send_team 0 Das Schiff wächst! Fertig ist jetzt: Hull. geld=187.902682811331
+DBG _send_team 0 Das Schiff wächst! Fertig ist jetzt: Mast. geld=187.902682811331
+DBG _send_team 0 Das Schiff wächst! Fertig ist jetzt: Sails. geld=187.902682811331
+DBG _send_team 0 Das Schiff wächst! Fertig ist jetzt: Figurehead. geld=187.902682811331
+DBG _send_team 0  geld=935.513414056656
+DBG _send_team 0 WINTERINSEL ENTDECKT! +748 Geld geld=935.513414056656
+DBG _send_team 0  geld=1247.01788540887
+DBG _send_team 0  geld=1265.70815369001
+DBG _send_team 0  geld=1284.39842197114
+DBG _send_team 0  geld=1303.08869025227
+DBG _send_team 0  geld=1321.77895853341
+DBG _send_team 0  geld=1340.46922681454
+DBG _send_team 0  geld=1651.97369816676
+DBG _send_team 0 Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum. geld=1651.97369816676
+DBG _send_team 0  geld=1963.47816951898
+DBG _send_team 0  geld=2274.9826408712
+DBG _send_team 0  geld=2524.18621795297
+DBG _send_team 0 Die Lichter gehen an! Eine Riesentanne leuchtet wieder. geld=2524.18621795297
+DBG _send_team 0  geld=2773.38979503475
+DBG _send_team 0 Die Lichter gehen an! Eine Riesentanne leuchtet wieder. geld=2773.38979503475
+DBG _send_team 0  geld=3022.59337211652
+DBG _send_team 0 Die Lichter gehen an! Eine Riesentanne leuchtet wieder. geld=3022.59337211652
+DBG _send_team 0  geld=3334.09784346874
+DBG _send_team 0  geld=1986984992.83515
+DBG _tell 1 Hauke Frost thanks you.  +1.99 Mrd Geld, 1 Resin geld=1986984992.83515
+DBG _send_team 0  geld=1986985179.73783
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Gold Chest! +187 Geld geld=1986985179.73783
+DBG _send_team 0 Bessere Luftpumpe! Jetzt reicht die Luft 26 Sekunden. geld=1986985179.73783
+DBG _tell 1 You need 10 ice logs for that. You have 0. Chop trees here on the island. geld=1986985179.73783
+DBG _send_team 0  geld=1986985366.64051
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Ship's wheel! +187 Geld geld=1986985366.64051
+DBG _send_team 0  geld=1986985553.5432
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Bottle Message! +187 Geld geld=1986985553.5432
+DBG _send_team 0  geld=1986985865.04767
+DBG _send_team 0  geld=1986986051.95035
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Axe head! +187 Geld geld=1986986051.95035
+DBG _send_team 0  geld=1986986238.85303
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Blue gem! +187 Geld geld=1986986238.85303
+DBG _send_team 0  geld=1986986425.75572
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Compass! +187 Geld geld=1986986425.75572
+DBG _send_team 0  geld=1986986612.6584
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Captain's mug! +187 Geld geld=1986986612.6584
+DBG _send_team 0  geld=1986986799.56108
+DBG _send_team 0 Lumberjack33 hat etwas gefunden: Grandpa's pocket watch! +187 Geld geld=1986986799.56108
+DBG _send_team 0 Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum. geld=1986986799.56108
+DBG _send_team 0 Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum. geld=1986986799.56108
+DBG _send_team 0  geld=1986987111.06555
+DBG _send_team 0  geld=1986988606.28702
+DBG _send_team 0 In dieser Runde gilt: Swapping instead of money. geld=1986988606.28702
+DBG _send_team 0 Neu im Sammelbuch: Treasure map geld=1986988606.28702
+DBG _tell 1 Getauscht: 1 Treasure map, 1 Chair geld=1986988606.28702
+DBG _send_team 0 Mit Sonderregeln geschafft: 5 goldene Sägeblätter extra! geld=1986988606.28702
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988615.63954
+DBG _send_team 0 Neu im Sammelbuch: Charcoal geld=1986988624.99206
+DBG _tell 1 Unter dem Moos lagen noch 3 Kohle von euch. Fast wie neu. geld=1986988624.99206
+DBG _tell 1 Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur. geld=1986988634.34458
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988643.6971
+DBG _tell 1 Der Museums-Affe hat dir 2 Bananen geschenkt. Das war der Eintritt, nur andersrum. geld=1986988653.04962
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988662.40215
+DBG _tell 1 Ganz oben hat ein Affe vergessen, seine 2 Bananen mitzunehmen. geld=1986988671.75467
+DBG _tell 1 Der Baum hat dir eine Kokosnuss geschenkt. Er ist gar keine Palme. Frag nicht. geld=1986988681.10719
+DBG _tell 1 Das ist das Ende einer Geschichte. Vorne fehlt noch etwas. Folge dem bunten Vogel! geld=1986988681.10719
+DBG _tell 1 Herr Zapf hat dir 3 Kokosnüsse mit Strohhalm geschenkt. geld=1986988690.45971
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988699.81223
+DBG _tell 1 Die Rakete hat dir 3 Kokosnüsse vom Mond mitgebracht. Sie sehen aus wie Kokosnüsse von hier. geld=1986988709.16475
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988718.51728
+DBG _tell 1 Der Museums-Affe hat dir 2 Bananen geschenkt. Das war der Eintritt, nur andersrum. geld=1986988727.8698
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988737.22232
+DBG _tell 1 Die Puppen haben dir 1 Melone geschenkt. Eigentlich war sie für den Bären. geld=1986988746.57484
+DBG _tell 1 Der Baum hat dir eine Kokosnuss geschenkt. Er ist gar keine Palme. Frag nicht. geld=1986988755.92736
+DBG _tell 1 Das ist das Ende einer Geschichte. Vorne fehlt noch etwas. Folge dem bunten Vogel! geld=1986988755.92736
+DBG _tell 1 Der Bär Bodo hat dir 2 Melonen eingepackt. Suppe tropft so in der Tasche. geld=1986988765.27988
+DBG _tell 1 Unter dem Moos lagen noch 3 Kohle von euch. Fast wie neu. geld=1986988774.63241
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988783.98493
+DBG _tell 1 Der Baum hat dir eine Kokosnuss geschenkt. Er ist gar keine Palme. Frag nicht. geld=1986988793.33745
+DBG _tell 1 Aus der Glocke sind 2 Harz gefallen. Sie hatte wohl Schnupfen. geld=1986988802.68997
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988812.04249
+DBG _tell 1 Die Geschichte geht im Wald weiter. Folge dem bunten Vogel! geld=1986988821.39501
+DBG _tell 1 In der Nuss waren 2 Kokosnüsse. Nüsse in einer Nuss! geld=1986988830.74754
+DBG _tell 1 Unter dem Moos lagen noch 3 Kohle von euch. Fast wie neu. geld=1986988840.10006
+DBG _tell 1 Das ist das Ende einer Geschichte. Vorne fehlt noch etwas. Folge dem bunten Vogel! geld=1986988840.10006
+DBG _tell 1 Das Loch hat dir 3 Kohle zurückgegeben. Woher es die hat, sagt es nicht. geld=1986988849.45258
+DBG _tell 1 Der Museums-Affe hat dir 2 Bananen geschenkt. Das war der Eintritt, nur andersrum. geld=1986988858.8051
+JAHR Stellen: 357, im Camp 54
+INSEL Fehler: []
+DBG _send_team 0 Lumberjack33 hat vom Ausguck in Zone 3 geschaut. +<0.01 Geld geld=187.902683785697
+DBG _send_team 0 Lumberjack33 hat DICKER DETLEF zu Fall gebracht! +<0.01 Geld geld=187.902690109018
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222072 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7873, 8: 26120, 12: 59744, 16: 100505, 20: 146730, 24: 198806 }
+ECKEN 50 Plätze, engster -0.1 m Luft, Fehler: []
+DBG _send_team 0 Die Waldbahn hat 4 Stämme ins Camp gebracht: +6.9 Geld geld=194.831989811331
+DBG _tell 1 Neu im Holz gelesen: 2 von 9 Geschichten. +7 Geld geld=194.917073978868
+DBG _tell 1 Im Nest liegt ein silberner Löffel. Die Vögel essen wohl Suppe. +16 Geld geld=211.283986703121
+DBG _tell 1 Dafür hast du noch nicht das Richtige dabei. geld=235.312769038195
+DBG _send_team 0 Im Wald: The banana is cooked to perfection. +7 Geld geld=284.413507210953
+DBG _send_team 0 Im Wald: The frog finally got cold feet. +7 Geld geld=291.42789837849
+DBG _send_team 0 Im Wald: You found the jewel. The monkey is now practicing in secret. +7 Geld geld=298.442289546027
+DBG _send_team 0 Im Wald: A capy was asleep under the ash. +7 Geld geld=305.456680713564
+DBG _send_team 0 Im Wald: You found the hare. He was very well hidden, he says. +7 Geld geld=312.4710718811
+DBG _send_team 0 Im Wald: Five flowers have their colors back. +7 Geld geld=319.485463048637
+DBG _send_team 0 Im Wald: The crystals have their song back. +7 Geld geld=326.499854216174
+DBG _send_team 0 Im Wald: You caught the crystal. It sparkled with joy. +7 Geld geld=333.514245383711
+DBG _send_team 0 Im Wald: The rock was occupied. Sorry! +7 Geld geld=340.528636551248
+DBG _send_team 0 Im Wald: You found all three monkeys. +7 Geld geld=347.543027718785
+DBG _send_team 0 Im Wald: The snail race is over. The snails are completely out of breath. +7 Geld geld=354.557418886322
+DBG _send_team 0 Im Wald: The fawn lay down next to you. +7 Geld geld=361.571810053858
+DBG _send_team 0 Im Wald: The little cloud had a good cry. +7 Geld geld=368.586201221395
+DBG _send_team 0 Im Wald: All three bells are ringing together. +7 Geld geld=375.600592388932
+DBG _send_team 0 Im Wald: The owl can fly. +7 Geld geld=382.614983556469
+DBG _send_team 0 Im Wald: The monkey is the right way up again. +7 Geld geld=389.629374724006
+DBG _send_team 0 Im Wald: The owl's riddle is solved. +7 Geld geld=396.643765891543
+DBG _send_team 0 Im Wald: The stone tower stands. Nobody sneeze now. +7 Geld geld=403.65815705908
+DBG _send_team 0 Im Wald: The squirrel has its nut back. +7 Geld geld=410.672548226617
+DBG _send_team 0 Im Wald: The egg is warm in its nest again. +7 Geld geld=417.686939394153
+DBG _send_team 0 Im Wald: The hat is caught. It only wanted to see the world once. +7 Geld geld=424.70133056169
+DBG _send_team 0 Im Wald: The frogs will sing in a choir tonight. +7 Geld geld=431.715721729227
+DBG _send_team 0 Im Wald: The boot is out. A frog was living in it. +7 Geld geld=438.730112896764
+DBG _send_team 0 Im Wald: Counted right! The frogs take a bow. +7 Geld geld=445.744504064301
+DBG _send_team 0 Im Wald: The hare jumps higher than you now. +7 Geld geld=452.758895231838
+DBG _send_team 0 Im Wald: The cake arrived in one piece. +7 Geld geld=459.773286399375
+DBG _send_team 0 Im Wald: All four lanterns glow under the cherry blossoms. +7 Geld geld=466.787677566912
+DBG _send_team 0 Im Wald: What a drum roll. The whole grove is shaking. +7 Geld geld=473.802068734448
+DBG _send_team 0 Im Wald: Caught three times. The fish wants to go again. +7 Geld geld=480.816459901985
+DBG _send_team 0 Im Wald: The real coin is found. +7 Geld geld=487.830851069522
+DBG _send_team 0 Im Wald: The star shines at the top again. +7 Geld geld=494.845242237059
+DBG _send_team 0 Im Wald: The little moon hangs where it belongs. +7 Geld geld=501.859633404596
+DBG _send_team 0 Im Wald: The monkey now sleeps where it belongs. +7 Geld geld=508.874024572133
+DBG _send_team 0 Im Wald: The crystals keep ringing all by themselves. +7 Geld geld=515.88841573967
+DBG _send_team 0 Im Wald: A crystal bush grew out of the ground. +7 Geld geld=522.902806907207
+DBG _send_team 0 Im Wald: The gnome dared to come out. +7 Geld geld=529.917198074744
+WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
+DBG _send_team 0  geld=195.647253018202
+DBG _send_team 0  geld=203.391823225073
+DBG _send_team 0  geld=211.136393431945
+DBG _send_team 0  geld=213.717916834235
+DBG _send_team 0  geld=216.299440236525
+DBG _send_team 0  geld=218.880963638816
+DBG _send_team 0  geld=221.462487041106
+DBG _send_team 0  geld=229.207057247977
+DBG _send_team 0  geld=231.788580650268
+HIMMEL Fehler: []
+DBG _send_team 0 Lumberjack33 hat ein Stück Schatzkarte gefunden, 1 von 4. +7 Geld geld=194.917073978868
+DBG _send_team 0 Lumberjack33 hat ein Stück Schatzkarte gefunden, 2 von 4. +7 Geld geld=201.931465146405
+DBG _send_team 0 Lumberjack33 hat ein Stück Schatzkarte gefunden, 3 von 4. +7 Geld geld=208.945856313942
+DBG _send_team 0 Lumberjack33 hat ein Stück Schatzkarte gefunden, 4 von 4. +7 Geld geld=215.960247481479
+DBG _send_team 0  geld=233.496225400321
+DBG _send_team 0 Lumberjack33 hat im versunkenen Dorf etwas gefunden: Fish mold. 1 von 5. +7 Geld geld=240.510616567858
+DBG _send_team 0 Lumberjack33 hat im versunkenen Dorf etwas gefunden: Pocket watch. 2 von 5. +7 Geld geld=247.525007735395
+DBG _send_team 0 Lumberjack33 hat im versunkenen Dorf etwas gefunden: School notebook. 3 von 5. +7 Geld geld=254.539398902932
+DBG _send_team 0 Lumberjack33 hat im versunkenen Dorf etwas gefunden: Doll. 4 von 5. +7 Geld geld=261.553790070469
+DBG _send_team 0 Lumberjack33 hat im versunkenen Dorf etwas gefunden: Village sign. 5 von 5. +47 Geld geld=308.316397854048
+DBG _send_team 0  geld=314.161723826995
+DBG _tell 1 In der Muschel liegt eine Perle! +5.8 Geld geld=314.161723826995
+DBG _send_team 0 Neu im Sammelbuch: Gold Mushroom geld=343.388353691732
+DBG _send_team 0 Lumberjack33 hat gegen Baldrian gewonnen. +29 Geld für alle! geld=343.388353691732
+DBG _send_team 0 Lumberjack33 hat ein Wollknäuel gefunden. +4.7 Geld geld=348.06461447009
+DBG _send_team 0  geld=365.600592388933
+DBG _send_team 0 Der Garten der Nacht blüht! +47 Geld für alle! geld=412.363200172512
+DBG _send_team 0  geld=429.899178091354
+DBG _send_team 0  geld=441.589830037249
+DBG _tell 1 Gold! Der Becher war voll Geld. geld=441.589830037249
+DBG _tell 1 Der Becher ist heute schon leer. Rollen darf sie trotzdem. geld=441.589830037249
+DBG _send_team 0  geld=459.125807956091
+DBG _send_team 0 Das Herz des Waldes schlägt kräftig! Oben wachsen 0 Bäume nach. +16 Geld geld=475.492720680344
+DBG _send_team 0 Lumberjack33 hat Opas Schatztruhe geöffnet. +70 Geld für alle! geld=545.636632355713
+DBG _send_team 0  geld=563.172610274555
+VERBORGEN 0: z3 frei 11.0, 1: z4 frei 15.8, 2: z5 frei 10.0, 3: z6 frei 15.0, 4: z2 frei 3.4, 5: z7 frei 5.8, 6: z9 frei 12.2, 7: z9 frei 8.7, 8: z10 frei 5.9, 9: z2 frei 1.6, 10: z4 frei 6.6, 11: z6 frei 5.4 Fehler: []
+DBG _send_team 0 Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp. geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0 Geld geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0 Geld geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0 Geld geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0 Geld geld=187.902682811331
+DBG _send_team 0 Lumberjack33 hat einen Herzsplitter geholt! +0 Geld geld=187.902682811331
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+DBG _send_team 0 Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst. geld=311.815806121269
+ZONEN127 orte { "fehler": 0, 25: 84, "kristall": 168, 23: 79, 22: 80, 21: 66, "nebel": 68, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 5, 4: 2, 2: 1, 3: 2, 5: 3 } ms 3745
+KLANG erzeugt in 338 ms
+KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
+KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
+KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
+KLANG hk_holz_1_0    0.30 s  spitze 0.48  rms -22.1 dB
+KLANG hk_holz_1_1    0.30 s  spitze 0.62  rms -20.2 dB
+KLANG hk_holz_1_2    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_2_0    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_2_1    0.30 s  spitze 0.62  rms -22.1 dB
+KLANG hk_holz_2_2    0.30 s  spitze 0.62  rms -23.1 dB
+KLANG hk_holz_3_0    0.30 s  spitze 0.61  rms -21.0 dB
+KLANG hk_holz_3_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_3_2    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_4_0    0.30 s  spitze 0.62  rms -22.2 dB
+KLANG hk_holz_4_1    0.30 s  spitze 0.62  rms -22.6 dB
+KLANG hk_holz_4_2    0.30 s  spitze 0.62  rms -22.0 dB
+KLANG hk_holz_5_0    0.30 s  spitze 0.62  rms -24.8 dB
+KLANG hk_holz_5_1    0.30 s  spitze 0.62  rms -24.4 dB
+KLANG hk_holz_5_2    0.30 s  spitze 0.62  rms -24.7 dB
+KLANG hk_holz_6_0    0.30 s  spitze 0.62  rms -24.5 dB
+KLANG hk_holz_6_1    0.30 s  spitze 0.62  rms -25.6 dB
+KLANG hk_holz_6_2    0.30 s  spitze 0.62  rms -26.0 dB
+KLANG hk_holz_7_0    0.30 s  spitze 0.62  rms -20.5 dB
+KLANG hk_holz_7_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_7_2    0.30 s  spitze 0.62  rms -19.9 dB
+KLANG hk_holz_8_0    0.30 s  spitze 0.62  rms -21.6 dB
+KLANG hk_holz_8_1    0.30 s  spitze 0.52  rms -22.4 dB
+KLANG hk_holz_8_2    0.30 s  spitze 0.62  rms -22.5 dB
+KLANG hk_holz_9_0    0.30 s  spitze 0.62  rms -18.5 dB
+KLANG hk_holz_9_1    0.30 s  spitze 0.52  rms -20.0 dB
+KLANG hk_holz_9_2    0.30 s  spitze 0.62  rms -18.8 dB
+KLANG hk_holz_10_0   0.30 s  spitze 0.62  rms -20.3 dB
+KLANG hk_holz_10_1   0.30 s  spitze 0.58  rms -20.4 dB
+KLANG hk_holz_10_2   0.30 s  spitze 0.60  rms -20.1 dB
+KLANG hk_holz_11_0   0.30 s  spitze 0.62  rms -23.6 dB
+KLANG hk_holz_11_1   0.30 s  spitze 0.62  rms -23.0 dB
+KLANG hk_holz_11_2   0.30 s  spitze 0.62  rms -23.8 dB
+KLANG hk_axt_0       0.34 s  spitze 0.35  rms -30.0 dB
+KLANG hk_axt_1       0.34 s  spitze 0.42  rms -33.1 dB
+KLANG hk_axt_2       0.34 s  spitze 0.42  rms -27.1 dB
+KLANG hk_axt_3       0.34 s  spitze 0.38  rms -28.6 dB
+KLANG hk_axt_4       0.34 s  spitze 0.42  rms -25.6 dB
+KLANG hk_axt_5       0.34 s  spitze 0.42  rms -27.0 dB
+KLANG hk_axt_6       0.34 s  spitze 0.42  rms -27.5 dB
+KLANG hk_axt_7       0.34 s  spitze 0.42  rms -25.4 dB
+KLANG hk_kern        0.42 s  spitze 0.60  rms -23.9 dB
+KLANG hk_krach_0     0.60 s  spitze 0.62  rms -20.1 dB
+KLANG hk_aechz_0     0.95 s  spitze 0.42  rms -21.3 dB
+KLANG hk_krach_1     0.60 s  spitze 0.62  rms -19.6 dB
+KLANG hk_aechz_1     0.95 s  spitze 0.42  rms -20.5 dB
+KLANG hk_sturz       1.10 s  spitze 0.30  rms -27.4 dB
+KLANG hk_rumms_0     0.55 s  spitze 0.50  rms -25.5 dB
+KLANG hk_rumms_1     0.95 s  spitze 0.70  rms -21.7 dB
+KLANG hk_rumms_2     1.50 s  spitze 0.85  rms -21.6 dB
+KLANG hk_auf         0.20 s  spitze 0.36  rms -25.1 dB
+KLANG hk_punkt       0.45 s  spitze 0.34  rms -22.8 dB
+KLANG st_hng         0.75 s  spitze 0.50  rms -17.6 dB
+KLANG st_hmpf        0.42 s  spitze 0.50  rms -17.5 dB
+KLANG st_ohh         2.10 s  spitze 0.50  rms -17.7 dB
+KLANG st_gaehn       2.10 s  spitze 0.50  rms -18.4 dB
+KLANG st_kicher      0.75 s  spitze 0.50  rms -20.2 dB
+KLANG st_wusch       0.40 s  spitze 0.45  rms -19.5 dB
+KLANG st_patsch      0.25 s  spitze 0.55  rms -25.1 dB
+KLANG hk_saege       1.00 s  spitze 0.42  rms -16.6 dB
+KLANG chop           0.34 s  spitze 0.60  rms -25.1 dB
+KLANG crit           0.42 s  spitze 0.66  rms -22.1 dB
+KLANG creak          0.95 s  spitze 0.42  rms -21.3 dB
+KLANG bett_blaetter  6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
+KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
+KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
+DBG _send_team 0 MEISTERSCHLAG! Lumberjack33 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber! geld=187.902682811331
+HACKSPASS dicke 451 reißen im Schnitt 0.30 junge mit, Funde 2212 von 222072 Bäumen
+DBG _send_team 0 Neu im Sammelbuch: Ice Crystal geld=187.902682811331
+DBG _send_team 0 SOMMER-PFAD Stufe 1/10: 2 x Kokosnuss für jeden! geld=187.902682811331
+DBG _send_team 0  geld=187.902682811331
+DBG _send_team 0 ERFOLG: Riesentöter!  +187 geld=374.805365622662
+DBG _send_team 0  geld=374.805365622662
+DBG _send_team 0 ERFOLG: Millionär!  +187 geld=561.708048433994
+DBG _send_team 0 Der sture Baum ist gefallen. Beleidigt! Seine Knubbelnase liegt noch da. geld=561.708048433994
+DBG _send_team 0  geld=561.708048433994
+DBG _send_team 0  geld=561.708048433994
+DBG _send_team 0  geld=561.708048433994
+DBG _tell 1 Lärm-Topf kostet 1.20 K. Ihr habt nur 0. geld=0.0
+DBG _send_team 0 Lumberjack33 hat Lärm-Topf gekauft! Taste N: in die Hand, Rechtsklick: benutzen. geld=998800.0
+DBG _send_team 0 ERFOLG: Holz-Baron!  +187 geld=748.610731245325
+DBG _send_team 0 Lumberjack33 hat den Meiler aufgeschichtet. geld=748.610731245325
+DBG _send_team 0 Lumberjack33 hat den Meiler abgedeckt. Jetzt raucht er 4 Minuten. geld=748.610731245325
+DBG _tell 1 ROLLE KÖHLER: Stufe 1!  +1 Kohle je 5 Stufen geld=748.610731245325
+DBG _send_team 0 Lumberjack33 hat die Köhler-Aufgabe geschafft: Brenn 10 Holzkohle! geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 hat den Meiler aufgebrochen: 10 Holzkohle ins Regal! geld=1060.11520259754
+DBG _tell 1 ROLLE KÖHLER: Stufe 2!  +1 Kohle je 5 Stufen geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 hat Ziegel in den Lehmofen geschoben. geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 hat den Lehmofen ausgebaut: Stufe 2! Ofen und Meiler brennen schneller. geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 hat die Esse angeheizt: 10 Minuten gehärtete Klingen, +15 % Schaden fürs Team! geld=1060.11520259754
+DBG _tell 1 Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell! geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 ist jetzt Geselle-Fäller! geld=1060.11520259754
+DBG _send_team 0 Lumberjack33 hat die Fäller-Aufgabe geschafft: Fälle 38 Bäume! geld=1683.12414530198
+HANDWERK selftest done
+ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"money":inf,"t":"x,nane"}
+   at: push_error (core/variant/variant_utility.cpp:1098)
+ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
+   at: _parse (core/io/config_file.cpp:303)
+DBG _tell 1 Zieh das Band länger geld=1060.11520259754
+WARNING: Adding 'LegL' as child to '@Node3D@37333' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37334' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37335' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37336' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37337' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37332' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@37383' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37384' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37385' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37386' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37387' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37382' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _send_team 0  geld=1060.11520259754
+DBG _send_team 0 ERFOLG: Sammler!  +187 geld=1247.01788540887
+DBG _send_team 0 Lumberjack33 hat Gnom Gustav gefangen! Er rückt einen Juwel und 748 raus. (schon 1x gefangen) geld=1994.6286166542
+DBG _send_team 0 Schnitzerin Lotte wartet am Holzhof-Tor und will Kiefer-Stämme (Zone 2). geld=1247.01788540887
+DBG _send_team 0 Schnitzerin Lotte: Kapitel 1 geschafft! Freundschaft Stufe 1/5 (+56 Geld, Team +0,5 % Geld für immer). geld=1303.47890540887
+DBG _send_team 0 Guten Morgen! Ausgeruht vom Feierabend: +15 % Geld bis zum Abend. geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat einen Nachtblau gefangen! Falter 1 von 6 im Schaukasten (nachts +1 % Geld je Art). geld=1303.47890540887
+DBG _tell 1 Die Falter hier sind gerade scheu. Probier ein anderes Licht! geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat einen Mondfalter gefangen! Falter 2 von 6 im Schaukasten (nachts +1 % Geld je Art). geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat Leuchtpilze gepflückt! 1 von 8 leuchten im Schaukasten (nachts +0,5 % Geld je Pilz). geld=1303.47890540887
+WARNING: Adding 'LegL' as child to '@Node3D@37434' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37435' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37436' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37437' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37438' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37433' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat den Laster abgeladen: 3 Stämme, +64 Geld geld=1366.99755290887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0 Neu im Sammelbuch: Axe Shard geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0  geld=999999999658.437
+DBG _send_team 0  geld=999999999658.437
+DBG _send_team 0  geld=999999999658.437
+DBG _tell 1 Harz-Hacker zerlegt: +1 Axt-Splitter geld=999999999658.437
+BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
+DBG _send_team 0 Lumberjack33 hat Schleifen für die Axt gekauft! geld=999999896.5
+DBG _send_team 0 Lumberjack33 hat im Takt geschmiedet: Meisterhaft!  (+10 zurück) geld=999999906.85
+SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
+DBG _send_team 0 Eine Goldkiste ist aus der Krone gefallen! geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat sich zu Anna in die Rinde geritzt: Herz-Baum, Holzgeld x2,75! geld=1303.47890540887
+DBG _send_team 0 Herz-Baum gefällt! Anna & Lumberjack33: 2 Minuten Herz-Kraft (doppelt hacken). geld=1303.47890540887
+DBG _tell 1 Frisch gewaschen: 60 Sekunden schneller laufen! geld=1303.47890540887
+DBG _send_team 0 Hacken-Stufe 3! Jetzt geht auch Eisenerz. geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat die Spitzhacke verbessert: Gehärtete Spitze Stufe 1. geld=999999999295.456
+DBG _tell 1 Baustelle für Bank! Bring 4 Stämme im Rucksack und bau sie mit [E] ein. geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _send_team 0 Bank ist fertig gebaut! (Lumberjack33 hat den letzten Stamm eingebaut) geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+SELFTEST welt6 geprüft (6 Teile)
+INDUSTRIE selbsttest ok
+DBG _send_team 0 Neu im Sammelbuch: Whittling Knife geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _tell 1 Schnitzmesser: +25 % Hack-Schaden, scharf (4 min) geld=1303.47890540887
+DBG _send_team 0 Neu im Sammelbuch: Clogs geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _tell 1 Holzschuhe: Schneller laufen (4 min) geld=1303.47890540887
+DBG _send_team 0 Neu im Sammelbuch: Wicker Pack geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _tell 1 Kiepe: +1 Stamm pro gefälltem Baum (3 min) geld=1303.47890540887
+DBG _send_team 0 Neu im Sammelbuch: Stool geld=1303.47890540887
+DBG _send_team 0  geld=1303.47890540887
+DBG _tell 1 Hocker: Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min) geld=1303.47890540887
+WERKBANK2 selbsttest ok
+DBG _tell 1 Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf! geld=1303.47890540887
+DBG _tell 1 Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Lärm-Topf oder Spritze! geld=1303.47890540887
+DBG _tell 1 Die Bande vom Affen-König tanzt um dich herum und jongliert mit deinem Holz! Lärm-Topf oder Köder hilft. geld=1303.47890540887
+DBG _tell 1 Zum Schnitzen brauchst du 6 Stämme im Rucksack (du hast 0). geld=1303.47890540887
+DBG _send_team 0 Lumberjack33 hat das Affen-Abwehr-Totem auf Stufe 1 geschnitzt! geld=1000000000.0
+DBG _send_team 0 Lumberjack33 hat das Affen-Abwehr-Totem auf Stufe 2 geschnitzt! geld=999999932.832783
+DBG _send_team 0 Lumberjack33 hat das Affen-Abwehr-Totem auf Stufe 3 geschnitzt! geld=999999753.720204
+DBG _tell 1 Das Totem ist schon fertig geschnitzt. Bring Opfergaben in die Schale! geld=999999753.720204
+DBG _send_team 0 Lumberjack33 hat das Glücks-Totem auf Stufe 1 geschnitzt! geld=999999753.720204
+DBG _tell 1 Banane geopfert. Ladung 15 %. geld=999999753.720204
+DBG _tell 1 Keine Opfergabe dabei. Bananen, Kokosnüsse, Melonen oder Goldfrüchte laden das Totem. geld=999999753.720204
+DBG _send_team 0  geld=10000.0
+DBG _send_team 0  geld=10800.0
+DBG _send_team 0  geld=10584.0
+DBG _send_team 0  geld=10373.0
+DBG _send_team 0 Tom ist wieder da! Das eingelagerte Haus steht wieder. Das von Mia wartet solange im Lager. geld=1303.47890540887
+DBG _send_team 0 Mia ist wieder da! Das eingelagerte Haus steht wieder. Das von Tom wartet solange im Lager. geld=1303.47890540887
+DBG _send_team 0 Neu im Sammelbuch: Ammonite Fossil geld=1303.47890540887
+DBG _tell 1 Kurator: "Wunderbar! Das kommt sofort in die Vitrine."  Finderlohn: 24.9 K geld=26223.8366135864
+DBG _tell 1 Kurator: "Davon haben wir schon eins. Bring mir etwas Neues!" geld=26223.8366135864
+WARNING: Adding 'LegL' as child to '@Node3D@39288' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@39289' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@39290' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@39291' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@39292' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@39287' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _send_team 0 Dorf-Auftrag erledigt: Lumberjack33 hat Horst geholfen. +125, Ruf der Taverne 1. geld=1428.08069394976
+DBG _send_team 0 Dorf-Auftrag erledigt: Lumberjack33 hat Hilde geholfen. +150, Ruf der Taverne 2. geld=1577.60284019883
+DBG _tell 1 Bruno: "Zum Wohl!"  Kokos-Punsch: +12 % Schaden für 15 Minuten. geld=1196.17716999252
+DBG _tell 1 Rosi: "Was für eine Ernte!"  +4 Banane geld=1303.47890540887
+DBG _send_team 0 Dorf-Auftrag erledigt: Lumberjack33 hat Pablo geholfen. +150, Ruf der Taverne 1. geld=1453.00105165794
+DBG _tell 1 Ausbau braucht 40 Holz im Holzlager (da: 400) und 249. geld=0.0
+DBG _send_team 0 Lumberjack33 hat den Kapi-Stall auf Stufe 2 ausgebaut! Satte Kapis laufen jetzt +15 % schneller. geld=12210.975277007
+DBG _tell 1 Mampf! Dein Kapi ist satt: beim Reiten +15 % schneller für 20 Minuten. geld=12210.975277007
+DBG _tell 1 Der Bonsai freut sich und wächst ein Stück (Tag 1). geld=1453.00105165794
+DBG _tell 1 Die Erde ist noch feucht. Ab Mitternacht (echte Uhr) darf wieder gegossen werden. geld=1453.00105165794
+DBG _tell 1 Dafür brauchst du 3 Morgenrot-Holz. Das gibt es nur von glühenden Bäumen bei Sonnenaufgang. geld=1453.00105165794
+DBG _tell 1 Neues Blatt fürs Album: Bananenholz (junger Baum). geld=1453.00105165794
+DBG _tell 1 Neues Blatt fürs Album: Bananenholz (normaler Baum). geld=1453.00105165794
+DBG _tell 1 Neues Blatt fürs Album: Bananenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld! geld=2568.94749882225
+DBG _tell 1 Neues Blatt fürs Album: Bananenholz (bei Morgenrot). geld=2568.94749882225
+MORGENROT 259 von 222072 Bäumen an Tag 3, in 24 Zonen
+DBG _send_team 0 Neu im Sammelbuch: Dawn Wood geld=1453.00105165794
+DBG _send_team 0 Lumberjack33 hat einen Morgenrot-Baum gefällt: 2 Morgenrot-Holz! geld=1453.00105165794
+WIESEN 4927 Büschel in 24 Blöcken, 11.0 ms je Block, Vorarbeit höchstens 1.5 ms
+ZONENLEUTE Platzsuche 0 ms je Zone
+DBG _tell 1 Korb-Kiste aufheben: 1 von 3. geld=1453.00105165794
+DBG _tell 1 Korb-Kiste aufheben: 2 von 3. geld=1453.00105165794
+DBG _tell 1 Alle erledigt! Bambusflechter Hiro freut sich. geld=1453.00105165794
+DBG _tell 1 Bambusflechter Hiro: "Hihi, nein. Rate noch mal!" geld=1453.00105165794
+DBG _send_team 0 Bambusflechter Hiro ist glücklich! Geschichte von Zone 1 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00105222277
+DBG _tell 1 Vogelhaus aufstellen: 1 von 3. geld=1453.00105222277
+DBG _tell 1 Vogelhaus aufstellen: 2 von 3. geld=1453.00105222277
+DBG _tell 1 Alle erledigt! Zapfensammler Knut freut sich. geld=1453.00105222277
+DBG _send_team 0 Zapfensammler Knut ist glücklich! Geschichte von Zone 2 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00105339574
+DBG _tell 1 Nest zudecken: 1 von 4. geld=1453.00105339574
+DBG _tell 1 Nest zudecken: 2 von 4. geld=1453.00105339574
+DBG _tell 1 Nest zudecken: 3 von 4. geld=1453.00105339574
+DBG _tell 1 Alle erledigt! Farn-Mädchen Fina freut sich. geld=1453.00105339574
+DBG _send_team 0 Farn-Mädchen Fina ist glücklich! Geschichte von Zone 3 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00105583166
+DBG _tell 1 Geschafft! Gummimacher Gero jubelt. geld=1453.00105583166
+DBG _send_team 0 Gummimacher Gero ist glücklich! Geschichte von Zone 4 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00106089031
+DBG _tell 1 Gewürzkiste holen: 1 von 3. geld=1453.00106089031
+DBG _tell 1 Gewürzkiste holen: 2 von 3. geld=1453.00106089031
+DBG _tell 1 Alle erledigt! Köchin Ama freut sich. geld=1453.00106089031
+DBG _tell 1 Köchin Ama: "Hihi, nein. Rate noch mal!" geld=1453.00106089031
+DBG _send_team 0 Köchin Ama ist glücklich! Geschichte von Zone 5 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00107139561
+DBG _send_team 0 Bootsbauer Tamo ist glücklich! Geschichte von Zone 6 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00109321192
+DBG _tell 1 Laterne aufstellen: 1 von 4. geld=1453.00109321192
+DBG _tell 1 Laterne aufstellen: 2 von 4. geld=1453.00109321192
+DBG _tell 1 Laterne aufstellen: 3 von 4. geld=1453.00109321192
+DBG _tell 1 Alle erledigt! Nebelwanderin Nele freut sich. geld=1453.00109321192
+DBG _tell 1 Geschafft! Nebelwanderin Nele jubelt. geld=1453.00109321192
+DBG _send_team 0 Nebelwanderin Nele ist glücklich! Geschichte von Zone 7 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00113851776
+DBG _tell 1 Botanikerin Odette: "Hihi, nein. Rate noch mal!" geld=1453.00113851776
+DBG _tell 1 Schild aufstellen: 1 von 3. geld=1453.00113851776
+DBG _tell 1 Schild aufstellen: 2 von 3. geld=1453.00113851776
+DBG _tell 1 Alle erledigt! Botanikerin Odette freut sich. geld=1453.00113851776
+DBG _send_team 0 Botanikerin Odette ist glücklich! Geschichte von Zone 8 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00123260426
+DBG _send_team 0 Geigenbauer Marlo ist glücklich! Geschichte von Zone 9 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00142799335
+DBG _tell 1 Notizzettel aufheben: 1 von 4. geld=1453.00142799335
+DBG _tell 1 Notizzettel aufheben: 2 von 4. geld=1453.00142799335
+DBG _tell 1 Notizzettel aufheben: 3 von 4. geld=1453.00142799335
+DBG _tell 1 Alle erledigt! Froschforscher Quirin freut sich. geld=1453.00142799335
+DBG _tell 1 Froschforscher Quirin: "Hihi, nein. Rate noch mal!" geld=1453.00142799335
+DBG _send_team 0 Froschforscher Quirin ist glücklich! Geschichte von Zone 10 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00183375719
+DBG _tell 1 Geschafft! Kletterin Liana jubelt. geld=1453.00183375719
+DBG _tell 1 Kletter-Schild aufstellen: 1 von 3. geld=1453.00183375719
+DBG _tell 1 Kletter-Schild aufstellen: 2 von 3. geld=1453.00183375719
+DBG _tell 1 Alle erledigt! Kletterin Liana freut sich. geld=1453.00183375719
+DBG _send_team 0 Kletterin Liana ist glücklich! Geschichte von Zone 11 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00267640552
+DBG _tell 1 Runenstein sauber wischen: 1 von 3. geld=1453.00267640552
+DBG _tell 1 Runenstein sauber wischen: 2 von 3. geld=1453.00267640552
+DBG _tell 1 Alle erledigt! Steinmetz Ebbo freut sich. geld=1453.00267640552
+DBG _tell 1 Steinmetz Ebbo: "Hihi, nein. Rate noch mal!" geld=1453.00267640552
+DBG _send_team 0 Steinmetz Ebbo ist glücklich! Geschichte von Zone 12 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00442633033
+DBG _tell 1 Brückenlaterne aufstellen: 1 von 3. geld=1453.00442633033
+DBG _tell 1 Brückenlaterne aufstellen: 2 von 3. geld=1453.00442633033
+DBG _tell 1 Alle erledigt! Brückenwächterin Suri freut sich. geld=1453.00442633033
+DBG _send_team 0 Brückenwächterin Suri ist glücklich! Geschichte von Zone 13 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.00806039303
+DBG _tell 1 Sirup-Kiste einsammeln: 1 von 4. geld=1453.00806039303
+DBG _tell 1 Sirup-Kiste einsammeln: 2 von 4. geld=1453.00806039303
+DBG _tell 1 Sirup-Kiste einsammeln: 3 von 4. geld=1453.00806039303
+DBG _tell 1 Alle erledigt! Ahorn-Siederin Ronja freut sich. geld=1453.00806039303
+DBG _send_team 0 Ahorn-Siederin Ronja ist glücklich! Geschichte von Zone 14 geschafft: +<0.01 Geld, 2 Harz für Lumberjack33. geld=1453.01560723823
+DBG _tell 1 Mütze aufheben: 1 von 2. geld=1453.01560723823
+DBG _tell 1 Alle erledigt! Krabbenfischer Jono freut sich. geld=1453.01560723823
+DBG _send_team 0 Krabbenfischer Jono ist glücklich! Geschichte von Zone 15 geschafft: +0.02 Geld, 2 Harz für Lumberjack33. geld=1453.03127974507
+DBG _tell 1 Messfahne aufstellen: 1 von 3. geld=1453.03127974507
+DBG _tell 1 Messfahne aufstellen: 2 von 3. geld=1453.03127974507
+DBG _tell 1 Alle erledigt! Vulkanforscher Ignaz freut sich. geld=1453.03127974507
+DBG _tell 1 Vulkanforscher Ignaz: "Hihi, nein. Rate noch mal!" geld=1453.03127974507
+DBG _send_team 0 Vulkanforscher Ignaz ist glücklich! Geschichte von Zone 16 geschafft: +0.03 Geld, 2 Harz für Lumberjack33. geld=1453.06382678477
+DBG _tell 1 Asche glatt harken: 1 von 3. geld=1453.06382678477
+DBG _tell 1 Asche glatt harken: 2 von 3. geld=1453.06382678477
+DBG _tell 1 Alle erledigt! Köhler Asko freut sich. geld=1453.06382678477
+DBG _send_team 0 Köhler Asko ist glücklich! Geschichte von Zone 17 geschafft: +0.07 Geld, 2 Harz für Lumberjack33. geld=1453.13141710742
+DBG _tell 1 Klangstein anstoßen: 1 von 4. geld=1453.13141710742
+DBG _tell 1 Klangstein anstoßen: 2 von 4. geld=1453.13141710742
+DBG _tell 1 Klangstein anstoßen: 3 von 4. geld=1453.13141710742
+DBG _tell 1 Alle erledigt! Kristallsucher Klirr freut sich. geld=1453.13141710742
+DBG _tell 1 Kristallsucher Klirr: "Hihi, nein. Rate noch mal!" geld=1453.13141710742
+DBG _tell 1 Geschafft! Kristallsucher Klirr jubelt. geld=1453.13141710742
+DBG _send_team 0 Kristallsucher Klirr ist glücklich! Geschichte von Zone 18 geschafft: +0.1 Geld, 2 Harz für Lumberjack33. geld=1453.27178169225
+DBG _send_team 0 Pilzhexe Morcha ist glücklich! Geschichte von Zone 19 geschafft: +0.3 Geld, 2 Harz für Lumberjack33. geld=1453.56327633088
+DBG _tell 1 Lama streicheln: 1 von 3. geld=1453.56327633088
+DBG _tell 1 Lama streicheln: 2 von 3. geld=1453.56327633088
+DBG _tell 1 Alle erledigt! Wolkenhirte Loris freut sich. geld=1453.56327633088
+DBG _send_team 0 Wolkenhirte Loris ist glücklich! Geschichte von Zone 20 geschafft: +0.6 Geld, 2 Harz für Lumberjack33. geld=1454.16862221961
+DBG _tell 1 Gartenlaterne aufstellen: 1 von 3. geld=1454.16862221961
+DBG _tell 1 Gartenlaterne aufstellen: 2 von 3. geld=1454.16862221961
+DBG _tell 1 Alle erledigt! Teemeisterin Sakiko freut sich. geld=1454.16862221961
+DBG _tell 1 Teemeisterin Sakiko: "Hihi, nein. Rate noch mal!" geld=1454.16862221961
+DBG _send_team 0 Teemeisterin Sakiko ist glücklich! Geschichte von Zone 21 geschafft: +1.3 Geld, 2 Harz für Lumberjack33. geld=1455.42574189329
+DBG _tell 1 Goldkiste zählen: 1 von 5. geld=1455.42574189329
+DBG _tell 1 Goldkiste zählen: 2 von 5. geld=1455.42574189329
+DBG _tell 1 Goldkiste zählen: 3 von 5. geld=1455.42574189329
+DBG _tell 1 Goldkiste zählen: 4 von 5. geld=1455.42574189329
+DBG _tell 1 Alle erledigt! Schatzmeister Aurel freut sich. geld=1455.42574189329
+DBG _tell 1 Schatzmeister Aurel: "Hihi, nein. Rate noch mal!" geld=1455.42574189329
+DBG _send_team 0 Schatzmeister Aurel ist glücklich! Geschichte von Zone 22 geschafft: +2.6 Geld, 2 Harz für Lumberjack33. geld=1458.03639788914
+DBG _tell 1 Sternenstein aufheben: 1 von 3. geld=1458.03639788914
+DBG _tell 1 Sternenstein aufheben: 2 von 3. geld=1458.03639788914
+DBG _tell 1 Alle erledigt! Sterngucker Astor freut sich. geld=1458.03639788914
+DBG _send_team 0 Sterngucker Astor ist glücklich! Geschichte von Zone 23 geschafft: +5.4 Geld, 2 Harz für Lumberjack33. geld=1463.45793799493
+DBG _tell 1 Instrument aufheben: 1 von 3. geld=1463.45793799493
+DBG _tell 1 Instrument aufheben: 2 von 3. geld=1463.45793799493
+DBG _tell 1 Alle erledigt! Glasharfenspielerin Viola freut sich. geld=1463.45793799493
+DBG _send_team 0 Glasharfenspielerin Viola ist glücklich! Geschichte von Zone 24 geschafft: +11 Geld, 2 Harz für Lumberjack33. geld=1474.7168312254
+DBG _tell 1 Rune berühren: 1 von 4. geld=1474.7168312254
+DBG _tell 1 Rune berühren: 2 von 4. geld=1474.7168312254
+DBG _tell 1 Rune berühren: 3 von 4. geld=1474.7168312254
+DBG _tell 1 Alle erledigt! Uralter Hüter Oru freut sich. geld=1474.7168312254
+DBG _tell 1 Uralter Hüter Oru: "Hihi, nein. Rate noch mal!" geld=1474.7168312254
+DBG _send_team 0 Uralter Hüter Oru ist glücklich! Geschichte von Zone 25 geschafft: +23 Geld, 2 Harz für Lumberjack33. geld=1498.09813511719
+DBG _tell 1 Der Brunnen ist müde. Nach der Nacht im Camp hört er wieder auf deine Wünsche. geld=1146.33645457616
+DBG _tell 1 Gewonnen! 2 Melonen und 37. geld=1490.38158822021
+DBG _send_team 0 Test gewinnt das Duell! Neuer Rekord: 15.8 Sekunden! geld=1490.38158822021
+DBG _tell 1 Verloren, aber lustig war's. Hier, eine Trost-Banane. geld=1490.38158822021
+DBG _send_team 0 Hannes gewinnt das Duell! geld=1490.38158822021
+DBG _send_team 0 Lumberjack33 hat gekauft: Kaktus mit Hut. Steht jetzt im Kram-Regal (1 von 12). geld=12404.1080492453
+DBG _tell 1 Die Affen: "Du hast heute schon genug! Lass den anderen auch was." geld=12404.1080492453
+DBG _send_team 0 Neues Lied im Liederbuch: Der Bambus-Hüpfer (1 von 25) geld=124.601788540887
+MUSIKANTEN 25 von 25 Plätzen gefunden
+DBG _tell 1 Kiefer: 6,12 m lang, 1,10 m Umfang. Neuer Rekord! +25 geld=1477.92140936612
+DBG _tell 1 Kiefer: 5,00 m lang, 0,90 m Umfang. +25 geld=1502.84176707429
+DBG _tell 1 Baumfarn: 4,00 m lang, 1,50 m Umfang. Neuer Rekord! +25 geld=1527.76212478247
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. +25 geld=1552.68248249065
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. geld=1552.68248249065
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. geld=1552.68248249065
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. geld=1552.68248249065
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. geld=1552.68248249065
+DBG _tell 1 Kiefer: 0,10 m lang, 0,10 m Umfang. geld=1552.68248249065
+DBG _tell 1 Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein. geld=1552.68248249065
+DBG _tell 1 Baumfarn: 5,00 m lang, 2,39 m Umfang. Neuer Rekord! +17 geld=1569.760648769
+DBG _send_team 0  geld=1569.760648769
+MESSEN Platz nach 2 Bäumen
+DBG _tell 1 Dafür fehlen noch 766 Geld. Oder spiel 3 Lieder gut mit der Band mit! geld=766.237369911458
+DBG _send_team 0 Lumberjack33 hat jetzt eine eigene Gitarre! geld=0.0
+DBG _tell 1 Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre. geld=0.0
+DBG _tell 1 Gut gespielt! Lied 2 von 3. Danach schenkt dir Fritz seine zweite Gitarre. geld=0.0
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=1602.523197907
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=1752.04534415607
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=1901.56749040513
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=2051.0896366542
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=2549.49679081775
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=2699.01893706681
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=2848.54108331588
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=2998.06322956494
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=3147.58537581401
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=3645.99252997756
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=3795.51467622662
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=3945.03682247569
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=4094.55896872475
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=4244.08111497382
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=4742.48826913737
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=4892.01041538643
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=5041.5325616355
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=5191.05470788456
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=5340.57685413363
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=5838.98400829718
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=5988.50615454624
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=6138.02830079531
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=6287.55044704437
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=6437.07259329344
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=6935.47974745699
+DBG _send_team 0 Kammer 1 ist offen! Das Team bekommt 150 Geld. geld=7085.00189370605
+DBG _send_team 0 Kammer 2 ist offen! Das Team bekommt 150 Geld. geld=7234.52403995512
+DBG _send_team 0 Kammer 3 ist offen! Das Team bekommt 150 Geld. geld=7384.04618620419
+DBG _send_team 0 Kammer 4 ist offen! Das Team bekommt 150 Geld. geld=7533.56833245325
+DBG _send_team 0 Kammer 5 ist offen! Das Team bekommt 498 Geld. geld=8031.9754866168
+DBG _send_team 0 Lumberjack33 hat eine Zwergensache gefunden: Kleiner Helm. Jetzt sind es 1 von 10. geld=8218.87816942813
+DBG _tell 1 Innen steht: Bitte nicht als Suppenschüssel benutzen. geld=8218.87816942813
+DBG _send_team 0  geld=8218.87816942813
+DBG _tell 1 Für Opas Axt: 11 von 12. geld=8218.87816942813
+DBG _send_team 0  geld=8218.87816942813
+DBG _tell 1 Aufgabe geschafft! Bring Opa seine Axt ans Lagerfeuer. geld=8218.87816942813
+DBG _tell 1 Für Opas Axt: 1 von 3. geld=8218.87816942813
+DBG _tell 1 Die Harz-Fackel brennt 10 Minuten an deinem Rücken. geld=8218.87816942813
+DBG _tell 1 Kleber-Griff: 6 Minuten +8 % Schaden: die Axt rutscht nicht mehr. geld=8218.87816942813
+DBG _tell 1 Harz-Bonbon: 5 Minuten +10 % Lauf-Tempo. geld=8218.87816942813
+DBG _tell 1 Harz-Leim ist in der Papiermühle: 10 Minuten doppelt Papier! geld=8218.87816942813
+DBG _tell 1 2 Harz-Seifen liegen jetzt im Badehaus bereit. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Lied geschrieben: Axt-Polka. Hört es euch am Trichter an! geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Lied geschrieben: Axt-Polka 2. Hört es euch am Trichter an! geld=8218.87816942813
+DBG _tell 1 Bergsteigerin Gitti gibt dir 2 x Kokosnuss mit auf den Weg. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hilft dem feinen Herrn wieder auf die Beine. Er gibt 150 Trinkgeld. geld=8368.4003156772
+DBG _tell 1 Herr von Zapfenstein: Danke, mein Bester! Sie sind mein Held. geld=8368.4003156772
+DBG _tell 1 Hau ruck! Der Stamm hebt sich. Noch 2 mal! geld=8218.87816942813
+DBG _tell 1 Hau ruck! Der Stamm hebt sich. Noch 1 mal! geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat das Tapir-Baby Tupfi befreit! Es wohnt jetzt bei Opas Garten. geld=8405.78085223946
+DBG _tell 1 Moosi brummt zufrieden. Ihr Garten wächst. geld=8405.78085223946
+DBG _tell 1 Moosi hat heute schon Wasser von dir bekommen. Nach der Nacht im Camp wieder! geld=8405.78085223946
+DBG _tell 1 Hier stehst du gern! Der Baumeister hat dir einen eigenen Stuhl hingestellt. geld=8218.87816942813
+DBG _tell 1 Du hast kein Holz dabei. Balduin schaut dich traurig an. geld=8218.87816942813
+DBG _send_team 0 Das Baumhaus steht! Ein bisschen schief, sagt Balduin, aber das muss so.  +59 geld=8277.39734616835
+DBG _tell 1 Krümel hält sich an deinen Ohren fest. Bring ihn zurück zu Mama Mimi! geld=8277.39734616835
+DBG _send_team 0 Krümel ist wieder bei Mama Mimi! Er möchte jetzt immer mit dir mit.  +117 geld=8394.43569964879
+DBG _tell 1 Psst! Du hast den Hut. Setz ihn einem der beiden Streithähne auf. geld=8394.43569964879
+DBG _send_team 0 Zwei Hüte, zwei Affen, kein Streit. Die Affen sind jetzt eure Freunde! Geklaut wird trotzdem.  +176 geld=8569.99322986945
+DBG _tell 1 Trudi tauscht nur gegen eine Banane. geld=8569.99322986945
+U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
+DBG _tell 1 Krümel kommt mit! Er will dir beim Holz helfen. geld=8218.87816942813
+DBG _tell 1 Krümel läuft zurück zu Mama Mimi. geld=8218.87816942813
+DBG _send_team 0 Ringo hat geübt! Tragen: trägt 1 Stamm. geld=8218.87816942813
+DBG _send_team 0 Ringo hat geübt! Tragen: trägt 2 Stämme. geld=8218.87816942813
+DBG _send_team 0 Ringo hat geübt! Tragen: trägt 2 Stämme und pfeift. geld=8218.87816942813
+DBG _send_team 0 Ringo hat geübt! Tragen: trägt 3 Stämme. geld=8218.87816942813
+DBG _send_team 0 Neu im Tierbuch: Klau-Affe! (1 von 20)  +62 geld=8218.87816942813
+WARNING: Adding 'LegL' as child to '@Node3D@45467' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@45468' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@45469' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@45470' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@45471' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@45466' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _tell 1 Testfreund mag gerade keine Streiche. geld=8218.87816942813
+DBG _tell 1 Testfreund mag gerade keine Streiche. geld=8218.87816942813
+DBG _tell 1 Testfreund mag gerade keine Streiche. geld=8218.87816942813
+DBG _tell 77 Lumberjack33 hat deinen Hut geklaut! Lauf hinterher und hol ihn dir zurück. geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _tell 1 Da sitzt schon jemand. geld=8218.87816942813
+DBG _tell 1 Du hast keine Frucht zum Werfen. Banane, Kokosnuss oder Melone geht. geld=8218.87816942813
+DBG _tell 1 Testfreund ist zu weit weg. geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _tell 1 Der Beutel hängt zu hoch. Stell dich auf die Schultern eines Freundes! geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _send_team 0 Lumberjack33 und Testfreund haben den Beutel vom hohen Pfahl geholt: +72 Geld und Früchte für beide! geld=8290.87816942813
+DBG _tell 1 3 Helfer kommen mit. geld=8218.87816942813
+DBG _tell 1 Deine Helfer warten hier auf dich. geld=8218.87816942813
+DBG _tell 1 Test0 macht Feierabend. Gute Nacht! geld=8218.87816942813
+DBG _tell 1 Test2 macht Feierabend. Gute Nacht! geld=8218.87816942813
+DBG _tell 1 Test3 macht Feierabend. Gute Nacht! geld=8218.87816942813
+DBG _tell 1 Nachts haben die Helfer frei. Morgen früh kommen sie wieder mit. geld=8218.87816942813
+DBG _tell 1 3 Helfer kommen mit. geld=8218.87816942813
+DBG _tell 1 Deine Helfer gehen heim und an ihre Arbeit. geld=8218.87816942813
+DBG _tell 1 Dafür fehlen noch 374 Geld. geld=0.0
+DBG _send_team 0 Test0 freut sich über das Geschenk von Lumberjack33! geld=999999999999626
+DBG _send_team 0 Test0 freut sich über das Geschenk von Lumberjack33! geld=999999999999377.0
+DBG _send_team 0 Test0 freut sich über das Geschenk von Lumberjack33! geld=999999999999377.0
+DBG _tell 1 Test0 ist noch satt. geld=999999999999377.0
+DBG _tell 1 Schreib zuerst etwas auf den Zettel. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat einen Zettel für Lumberjack33 aufgehängt. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8218.87816942813
+DBG _send_team 0 Zettel erledigt: Fell 10 trees! +75 Geld geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat einen Zettel für alle aufgehängt. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 Das Brett ist voll. Nimm zuerst einen Zettel ab. geld=8293.63924255266
+DBG _tell 1 In der Kiste steckt schon etwas. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat etwas in die Überraschungs-Kiste gesteckt. Wer traut sich an die Kurbel? geld=8293.63924255266
+DBG _tell 1 In der Kiste steckt schon etwas. geld=8293.63924255266
+DBG _send_team 0 Lumberjack33 hat etwas in die Überraschungs-Kiste gesteckt. Wer traut sich an die Kurbel? geld=8293.63924255266
+DBG _tell 1 Die Leute werfen Münzen und eine Banane: 47. geld=8266.22684907367
+DBG _send_team 0 Heave Ho, Little Tree: 28 von 30 Punkten für Lumberjack33. Neuer Rekord! geld=8266.22684907367
+DBG _send_team 0 Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben. geld=8218.87816942813
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 26 von 200
+DBG _tell 1 Für dich: 47 und Kokosnüsse. geld=8265.60384013097
+DBG _send_team 0 Test und Bobo gewinnt beim Bowling mit 27 Punkten! Das ist Rekord! geld=8265.60384013097
+DBG _tell 1 Hubert drückt dir 75 in die Hand. geld=8293.63924255266
+DBG _send_team 0 Preisrichter Hubert hat geschaut. Team Blau hat den schöneren Holzstapel: 52 zu 34 Punkte. geld=8293.63924255266
+DBG _tell 1 Für heute ist der Kasten zu. Morgen früh gibt es neue Aufträge. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat einen geheimen Auftrag gezogen. Im Kasten liegt für jeden einer. Heute Abend wird geraten! geld=8218.87816942813
+DBG _tell 1 Geheimer Auftrag: 4 Punkte. Dafür gibt es 75 und eine Banane. geld=8293.63924255266
+DBG _send_team 0 Die Umschläge sind offen! Am roten Kasten steht, wer was tun musste. geld=8293.63924255266
+TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
+DBG _tell 1 Die Affen zahlen: 3 Bananen und 37. geld=8256.2587059904
+DBG _send_team 0 Ihr habt die Affen in den Teich gezogen! geld=8256.2587059904
+DBG _send_team 0 Ada gewinnt den Fotowettbewerb mit 33 Punkten! Das bringt der Kasse 75. geld=8293.63924255266
+DBG _send_team 0 Neues Thema beim Fotowettbewerb: Monkey gang. geld=8293.63924255266
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [2, 6]
+DBG _tell 1 Für dich: 37 und Bananen. geld=8256.2587059904
+DBG _send_team 0 Der Kürbis ist geplatzt! Blau gewinnt 3 zu 1. geld=8256.2587059904
+RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
+DBG _send_team 0 Neue Bestzeit am Rodelberg: 20.0 Sekunden von Lumberjack33! geld=8218.87816942813
+DBG _tell 1 5 Glocken geläutet. Das bringt 37. geld=8256.2587059904
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 7.5, "nichts": -6.16666666666667 }
+DBG _tell 1 Die Pinguine schenken dir 50. geld=8268.71888484449
+DBG _send_team 0 Blau gewinnt die Schneeballschlacht 5 zu 3! geld=8268.71888484449
+EINFALL Platz WitzBaum (-130.2442, 0.0, 300.2108) Bäume 8
+EINFALL Platz SpiegelTeich (56.86507, 0.0, 449.982) Bäume 0
+EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
+DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
+WARNING: Adding 'LegL' as child to '@Node3D@47614' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@47615' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@47616' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@47617' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@47618' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@47613' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DBG _tell 77 Dieses Instrument spielt schon jemand. Nimm ein anderes. geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _tell 1 Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 spielt mit der Band! (90/100 Noten, beste Kombo 40)  +10 % Schaden für 4 Minuten.  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %! geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 steht bei "Der Specht hat Schluckauf" jetzt ganz oben auf der Tafel an der Bühne! geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 spielt mit der Band! (70/100 Noten, beste Kombo 20)  +10 % Schaden für 4 Minuten. geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _tell 77 Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre. geld=8218.87816942813
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+DBG _send_team 0 Holzfaeller spielt mit der Band! (99/100 Noten, beste Kombo 90)  +10 % Schaden für 4 Minuten.  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %! geld=8218.87816942813
+DBG _send_team 0 Holzfaeller steht bei "Der Specht hat Schluckauf" jetzt ganz oben auf der Tafel an der Bühne! geld=8218.87816942813
+DBG _send_team 0 Das große Konzert bekommt 1 von 5 Sternen. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein neues Instrument gebaut: Flöte aus Nebelholz. Es liegt für alle im Regal. geld=8218.87816942813
+BANDTOUR Zone 5: Pfad [4, 183.243362426758, 10.9526977539062], Lager von der Bühne aus (-11.71065, 0.0, -0.958702), 90 s
+BANDTOUR Zone 10: Pfad [3, 573.630859375, 8.86310482025146], Lager von der Bühne aus (-9.616913, 0.0, 0.903381), 90 s
+BANDTOUR Zone 15: Pfad [6, 735.945861816406, 8.20572566986084], Lager von der Bühne aus (-8.973206, 0.0, 0.730225), 90 s
+BANDTOUR Zone 20: Pfad [6, 1249.86962890625, 5.6991138458252], Lager von der Bühne aus (-6.28772, 0.0, 1.537842), 90 s
+DBG _send_team 0 Die Band hat am Rastlager in Zone 5 gespielt. Die Leute winken noch lange. geld=8218.87816942813
+DBG _send_team 0 Der Bandwagen ist wieder da. Die Band packt am Lagerfeuer aus. geld=8218.87816942813
+BANDTOUR Zone 5: 13 Bäume machen Platz
+DBG _send_team 0 Die Band hat am Rastlager in Zone 20 gespielt. Die Leute winken noch lange. geld=8218.87816942813
+DBG _send_team 0 Der Bandwagen ist wieder da. Die Band packt am Lagerfeuer aus. geld=8218.87816942813
+BANDTOUR Zone 20: 1 Bäume machen Platz
+DBG _send_team 0 QUATSCH-MEDAILLE: Flummi! (Lumberjack33)  +75 Geld geld=7852.76107312453
+DBG _send_team 0 KAPITEL 1 GESCHAFFT: Die erste Axt! +160 Geld geld=8379.29323931511
+DBG _send_team 0 Entschieden! Ins Camp kommt: Windmühle. geld=8379.29323931511
+DBG _send_team 0 Entschieden! Ins Camp kommt: Affen-Schaukel. geld=8379.29323931511
+DBG _tell 1 Der Umbau kostet 32 Geld. So viel habt ihr noch nicht. geld=0.0
+DBG _tell 1 Diese Entscheidung gilt für immer. geld=999999999999999879147136483328.0
+DBG _send_team 0 KAPITEL 1 GESCHAFFT: Die erste Axt! +160 Geld geld=999999999999999879147136483328.0
+DBG _send_team 0 ZIEL FÜR HEUTE GESCHAFFT! +65 Geld geld=8283.41625448539
+DBG _send_team 0 Neu im Sammelbuch: Charcoal geld=8426.54781699628
+DBG _send_team 0 Lumberjack33 verkauft 2 Wertsachen auf einmal: +208 geld=8426.54781699628
+DBG _send_team 0 Heute steht im Camp etwas Komisches herum. Findest du es? geld=8218.87816942813
+DBG _tell 1 Vergraben! In 10 Spieltagen darfst du sie wieder ausgraben. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat eine alte Zeitkapsel ausgegraben! geld=8218.87816942813
+DBG _tell 1 Fertig verpackt! Stell es jetzt vor die Hütte von Freundin. geld=8218.87816942813
+DBG _tell 1 Das war von Lumberjack33! geld=8218.87816942813
+DBG _tell 1 Zu wenig Geld: 39.6 K gebraucht. geld=39599.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Blossom Cushion! geld=5.0
+DBG _tell 1 Zu wenig Geld: 45.1 K gebraucht. geld=45099.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Splash Barrel! geld=5.0
+DBG _tell 1 Zu wenig Geld: 47.5 K gebraucht. geld=47499.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Wooden Toucan! geld=5.0
+DBG _tell 1 Zu wenig Geld: 53.8 K gebraucht. geld=53799.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Wooden Crocodile! geld=5.0
+DBG _tell 1 Zu wenig Geld: 62.8 K gebraucht. geld=62799.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Wooden Monkey! geld=5.0
+DBG _tell 1 Zu wenig Geld: 72.0 K gebraucht. geld=71999.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Wooden Turtle! geld=5.0
+DBG _tell 1 Zu wenig Geld: 80.3 K gebraucht. geld=80299.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Soap Bubbles! geld=5.0
+DBG _tell 1 Zu wenig Geld: 88.0 K gebraucht. geld=87999.0
+DBG _send_team 0 Lumberjack33 hat etwas für alle gekauft: Dumplina! geld=5.0
+WUENSCHE ["ziel1 39.6 K", "ziel2 45.1 K", "tier_tukan 47.5 K", "tier_krokodil 53.8 K", "tier_affe 62.8 K", "tier_schildkroete 72.0 K", "seifenblasen 80.3 K", "klopsine 88.0 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K"]
+DBG _tell 1 Pilze wachsen überall im Wald. geld=8218.87816942813
+DBG _send_team 0 Neu im Sammelbuch: Jungle Mushroom geld=8218.87816942813
+DBG _send_team 0 Auf der Tierweide ist ein Baby! Es sieht aus wie Struppi, hat aber die Farbe von Krümeline. geld=8218.87816942813
+DBG _send_team 0 Krümeline hat einen Samen ausgebuddelt. Er liegt jetzt im Rohstoff-Regal. geld=8218.87816942813
+DBG _send_team 0 Struppi hat 4 Stämme aus dem Wald geholt. Sie liegen jetzt im Holzlager. geld=8218.87816942813
+DBG _send_team 0 Krümeline hat einen Samen ausgebuddelt. Er liegt jetzt im Rohstoff-Regal. geld=8218.87816942813
+DBG _send_team 0 Struppi hat 4 Stämme aus dem Wald geholt. Sie liegen jetzt im Holzlager. geld=8218.87816942813
+DBG _send_team 0 Auf der Tierweide ist ein Baby! Es sieht aus wie Struppi, hat aber die Farbe von Trödel. geld=8218.87816942813
+DBG _send_team 0 Auf der Tierweide ist ein Baby! Es sieht aus wie Knut, hat aber die Farbe von Struppi. geld=8218.87816942813
+DBG _send_team 0 Auf der Tierweide ist ein Baby! Es sieht aus wie Krümeline, hat aber die Farbe von Struppi. geld=8218.87816942813
+DBG _tell 1 Du hast ein Ei! Trag es herum, damit es warm bleibt. Am Lagerfeuer geht es schneller. geld=8218.87816942813
+DBG _tell 1 Du trägst schon ein Ei. Zwei passen nicht ins Tuch. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Ei ausgebrütet! Eine Schildkröte! Sie heißt Trödel und hat alle Zeit der Welt. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Ei ausgebrütet! Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Ei ausgebrütet! Ein Pinguin! Er heißt Frostel. Niemand weiß, wie er in den Dschungel kam. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Ei ausgebrütet! Ein Strauß! Er heißt Struppi und will rennen. geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat ein Ei ausgebrütet! Ein Schnabeltier! Oder eine Ente mit Fell? Es heißt Knut. geld=8218.87816942813
+DBG _tell 1 Ein Bienenkasten kostet 12 Holz und 150. geld=1.0
+DBG _send_team 0 Neu im Sammelbuch: Jar of honey geld=1.0
+DBG _tell 1 Frischer Honig! Du bekommst 3 Gläser. geld=1.0
+DBG _tell 1 Für den Riesenstamm fehlt noch Holz. Du brauchst 30 Stämme. geld=8218.87816942813
+DBG _tell 1 Sägt erst die andere Figur fertig. geld=8218.87816942813
+DBG _send_team 0 Neu im Sammelbuch: Shipping Crate, Barrel geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 verkauft im Laden: Stuhl für 98! geld=98.0
+DBG _send_team 0 Geschafft! Zeigt es Kasimir von Span an der Nordstraße. geld=0.0
+DBG _send_team 0 Kasimir von Span staunt! Er zahlt 37. geld=37.3805365622662
+DBG _send_team 0 Geschafft! Zeigt es Kasimir von Span an der Nordstraße. geld=37.3805365622662
+DBG _send_team 0 Kasimir von Span staunt! Er zahlt 50. geld=87.2212519786212
+DBG _send_team 0 Geschafft! Zeigt es Kasimir von Span an der Nordstraße. geld=87.2212519786212
+DBG _send_team 0 Kasimir von Span staunt! Er zahlt 62. geld=149.522146249065
+DBG _send_team 0 Geschafft! Zeigt es Kasimir von Span an der Nordstraße. geld=149.522146249065
+DBG _send_team 0 Kasimir von Span staunt! Er zahlt 75. geld=224.283219373597
+DBG _send_team 0 Geschafft! Zeigt es Kasimir von Span an der Nordstraße. geld=224.283219373597
+DBG _send_team 0 Kasimir von Span staunt! Er zahlt 87. geld=311.504471352219
+DBG _tell 1 Kasimir hat dir etwas aufgehoben: zweimal Banane. geld=311.504471352219
+DBG _send_team 0 Die Herausforderung fällt aus. Kasimir geht nach Hause und kämmt sich. geld=100.0
+DBG _send_team 0 x nimmt an! Ihr gegen Kasimir: Axtwerfen. geld=100.0
+DBG _send_team 0 Gewonnen! Kasimir zahlt 50 und schenkt jedem zwei Melonen. geld=149.840715416355
+DBG _send_team 0 x nimmt an! Ihr gegen Kasimir: Holzfäller-Duell. geld=149.840715416355
+DBG _send_team 0 x nimmt an! Ihr gegen Kasimir: Wettfällen. geld=149.840715416355
+DBG _send_team 0 Gewonnen! Kasimir zahlt 50 und schenkt jedem zwei Melonen. geld=199.68143083271
+DBG _tell 1 Das Publikum wirft Bananen und 42 in den Hut! geld=42.3646081039017
+DBG _send_team 0 Neu im Sammelbuch: Giant Rocket geld=99.68143083271
+DBG _tell 1 Dein Preis: 100 und Riesen-Rakete. geld=99.68143083271
+DBG _send_team 0 Der Stapel ist voll! Die Biber bauen über Nacht weiter. geld=8218.87816942813
+DBG _send_team 0 Der Stapel ist voll! Die Biber bauen über Nacht weiter. geld=8218.87816942813
+DBG _send_team 0 Der Stapel ist voll! Die Biber bauen über Nacht weiter. geld=8218.87816942813
+DBG _send_team 0 Neu im Sammelbuch: Jungle Perch geld=8218.87816942813
+DBG _tell 1 Platsch! Du hast etwas im Kescher: Dschungel-Barsch. geld=8218.87816942813
+DBG _send_team 0 Neu im Sammelbuch: Pufferfish geld=8218.87816942813
+DBG _tell 1 Platsch! Du hast etwas im Kescher: Kugelfisch. geld=8218.87816942813
+DBG _tell 1 Platsch! Du hast etwas im Kescher: Dschungel-Barsch. geld=8218.87816942813
+DBG _tell 1 Die Biber sagen: genug Fisch für heute. Nach der Nacht im Camp gibt es neuen! geld=8218.87816942813
+DBG _tell 1 Die Biber sagen: genug Fisch für heute. Nach der Nacht im Camp gibt es neuen! geld=8218.87816942813
+DBG _send_team 0 Der Stapel ist voll! Die Biber bauen über Nacht weiter. geld=8218.87816942813
+DBG _send_team 0 Neues Kapitel, neue Wahl! Im Rathaus wird ein Bürgermeister gesucht. geld=8218.87816942813
+DBG _tell 1 Im Geschenk vom Rathaus war zweimal: Melone. geld=8218.87816942813
+DBG _tell 1 Leg erst in jeden Topf auf dem Tisch einen Samen. geld=8218.87816942813
+DBG _tell 1 Zwei gleiche Samen geben nur einen ganz normalen Baum. Nimm zwei verschiedene. geld=8218.87816942813
+DBG _tell 1 Aus dem dicken Baum fällt ein Klingel-Samen! Bring ihn in den Zuchtgarten. geld=8218.87816942813
+DBG _tell 1 Aus dem dicken Baum fällt ein Flausch-Samen! Bring ihn in den Zuchtgarten. geld=8218.87816942813
+DBG _send_team 0 Bank ist fertig: Ausbauten im Camp sind jetzt 2 % billiger! geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Fischen: erwischt ab und zu einen Fisch. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Fischen: wartet geduldig wie ein Stein. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Fischen: die Fische kennen sie. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Fischen: Königin vom Angelteich. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Schnüffeln: findet manchmal etwas. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Schnüffeln: gute Nase. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Schnüffeln: sehr gute Nase. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Schnüffeln: riecht Melonen durch Stein. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Riesen finden: sieht schon etwas weiter. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Riesen finden: sieht weit. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Riesen finden: sieht sehr weit. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Riesen finden: kennt jeden Riesen mit Namen. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Nachmachen: trifft jeden dritten Schlag. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Nachmachen: ein guter Lehrling. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Nachmachen: hackt fast wie du. geld=8218.87816942813
+DBG _send_team 0 Test hat geübt! Nachmachen: tut so, als hätte er es dir beigebracht. geld=8218.87816942813
+DBG _send_team 0 Papagei Paco hat einen neuen Satz gelernt: Paco hat das gesagt! geld=8218.87816942813
+DBG _send_team 0 Papagei Paco hat einen neuen Satz gelernt: Wer sägt, der bleibt! geld=8218.87816942813
+DBG _send_team 0 NEUER AXTWURF-REKORD: Lumberjack33 mit 250 Punkten! geld=8.47572266077375
+DBG _tell 1 Axtwerfen: 250 Punkte, +8.5 Geld. geld=8.47572266077375
+DBG _tell 1 Axtwerfen: 250 Punkte, +8.5 Geld. geld=16.9514453215475
+DBG _tell 1 Axtwerfen: 250 Punkte, +8.5 Geld. geld=25.4271679823213
+DBG _tell 1 Axtwerfen: 250 Punkte! geld=25.4271679823213
+DBG _tell 1 Axtwerfen: 250 Punkte! geld=25.4271679823213
+DBG _tell 1 Axtwerfen: 250 Punkte! geld=25.4271679823213
+DBG _tell 1 Axtwerfen: 250 Punkte! geld=25.4271679823213
+DBG _tell 1 Axtwerfen: 250 Punkte! geld=25.4271679823213
+DBG _send_team 0 Neu im Sammelbuch: Wooden Throne geld=8218.87816942813
+U125 SELBSTTEST 101 Module, Fehler: []
+DBG _send_team 0 Turm: alles Material für Fundament ist da. Die Arbeiter bauen! geld=8218.87816942813
+DBG _tell 1 Turm-Baustelle: 60 Stämme geliefert. Alles da, die Arbeiter legen los! geld=8218.87816942813
+DBG _send_team 0 MEILENSTEIN: Fundament fertig! +1 % Holzwert für immer. Fleißigster Bauarbeiter: Lumberjack33 geld=8218.87816942813
+DBG _tell 1 Turm-Baustelle: 125 Stämme und 4 Holzkohle geliefert. Alles da, die Arbeiter legen los! geld=8218.87816942813
+DBG _send_team 0 Turm: alles Material für 1. Stockwerk ist da. Die Arbeiter bauen! geld=8218.87816942813
+DBG _send_team 0 SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": 1. Ben, 2. Anna, 3. Cem  Preisgeld fürs Team: +705 geld=8923.42181788672
+DBG _send_team 0 SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": Anna schlägt die eigene Bestmarke: GOLD-POKAL!  Preisgeld fürs Team: +352 geld=9275.69364211602
+DBG _send_team 0 SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": Anna hat die eigene Bestmarke diesmal nicht geknackt. Neue Woche, neue Chance! geld=9275.69364211602
+DBG _send_team 0  geld=9275.69364211602
+DBG _send_team 0 WOCHEN-ZIEL GESCHAFFT: Äxte finden! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht. geld=9275.69364211602
+DBG _send_team 0  geld=9275.69364211602
+DBG _send_team 0 WOCHEN-ZIEL GESCHAFFT: Stämme abliefern! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht. geld=9275.69364211602
+DBG _send_team 0  geld=9275.69364211602
+DBG _send_team 0 ALLE 3 WOCHEN-ZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele. geld=9275.69364211602
+DBG _send_team 0  geld=9275.69364211602
+DBG _send_team 0 WOCHEN-ZIEL GESCHAFFT: Bäume fällen! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht. geld=9275.69364211602
+DBG _tell 1 Für einen Rohling brauchst du 8 Stämme (tragen oder im Holzlager). geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat im Skulpturen-Park einen Totem geschnitzt: ★★★ (Qualität 70) geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat im Skulpturen-Park einen Pilz geschnitzt: ★★★★★ (Qualität 100) geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat 2 Holz verkauft: +18 Geld geld=8236.52223817813
+DBG _tell 1 ROLLE TRÄGER: Stufe 1!  +1 % schneller laufen geld=8253.99692386813
+DBG _send_team 0 Lumberjack33 hat 2 Holz verkauft: +17 Geld geld=8253.99692386813
+DBG _send_team 0 Lumberjack33 hat 2 Holz ins Holzlager gelegt (2 / 40). geld=8253.99692386813
+TIPPS passend in Zone 1, 3, 8, 25: [118, 192, 244, 285]
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=7.0
+DBG _tell 1 Zurückgegeben. Dein Geld ist wieder da. geld=77.0
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=7.0
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=7.0
+DBG _tell 1 Das geht nicht mehr zurück, du hast es schon benutzt. geld=7.0
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=7.0
+DBG _tell 1 Das geht nicht mehr zurück, du hast es schon benutzt. geld=115.5
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=7.0
+DBG _tell 1 Das geht nicht mehr zurück, du hast es schon benutzt. geld=6.0
+DBG _send_team 0 Lumberjack33: Scharfe Schneide Stufe 1 geld=0.0
+DBG _tell 1 Zurückgegeben. Dein Geld ist wieder da. geld=80.0
+DBG _tell 1 Zurückgegeben. Dein Geld ist wieder da. geld=90.0
+ZIELKARTE 176 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
+DBG _tell 1 Zu wenig Geld: 60 gebraucht. geld=59.0
+DBG _send_team 0 Lumberjack33 lässt bauen: Smithy geld=0.0
+DBG _send_team 0 Fertig gebaut: Smithy! geld=0.0
+DBG _send_team 0 Test lässt bauen: Sawmill geld=0.0
+DBG _send_team 0 Sawmill ist jetzt Stufe 2! geld=0.0
+DBG _tell 1 3 Helfer kommen und hacken mit! geld=8218.87816942813
+DBG _tell 1 Neues Blatt fürs Album: Bambus (normaler Baum). geld=8218.87816942813
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Erdstampfer Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Erdstampfer Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Erdstampfer Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Erdstampfer Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Erdstampfer Stufe 5 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holz-Sog Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holz-Sog Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holz-Sog Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holz-Sog Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holz-Sog Stufe 5 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holzfäller-Wut Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holzfäller-Wut Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holzfäller-Wut Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holzfäller-Wut Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Holzfäller-Wut Stufe 5 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Wirbelwind Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Wirbelwind Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Wirbelwind Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Wirbelwind Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Wirbelwind Stufe 5 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Abprall-Axt Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Abprall-Axt Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Abprall-Axt Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Abprall-Axt Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Abprall-Axt Stufe 5 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Riesen-Axt Stufe 1 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Riesen-Axt Stufe 2 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Riesen-Axt Stufe 3 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Riesen-Axt Stufe 4 gekauft! geld=0.0
+DBG _send_team 0 Lumberjack33 hat die Fähigkeit Riesen-Axt Stufe 5 gekauft! geld=0.0
+DBG _send_team 0  geld=1000000000000000019884624838656.0
+DBG _send_team 0 KAPITEL 1 GESCHAFFT: Die erste Axt! +5.8 Geld geld=1000000000000000019884624838656.0
+DBG _send_team 0 ERFOLG: Weiter rein!  +19 geld=1000000000000000019884624838656.0
+DBG _tell 1 Du hast deinen eigenen Namensbaum gefällt. Doppeltes Holzgeld! geld=1000000000000000019884624838656.0
+DBG _tell 1 Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein. geld=1000000000000000019884624838656.0
+DBG _send_team 0 Imker Bruno wartet am Holzhof-Tor und will Orchideenholz-Stämme (Zone 8). geld=1000000000000000019884624838656.0
+DBG _send_team 0 Neu im Sammelbuch: Gold Mushroom geld=1000000000000000019884624838656.0
+DBG _send_team 0 Lumberjack33 hat eine Goldkiste geöffnet: 153, 1 Goldpilz, 3 Harz geld=1000000000000000019884624838656.0
+DBG _tell 1 ROLLE FÄLLER: Stufe 1!  +1 % Schaden geld=1000000000000000019884624838656.0
+DBG _send_team 0  geld=1000000000000000019884624838656.0
+DBG _send_team 0 SOMMER-PFAD Stufe 2/10: 3 x Harz für jeden! geld=1000000000000000019884624838656.0
+DBG _tell 1 Neues Blatt fürs Album: Bambus (junger Baum). geld=1000000000000000019884624838656.0
+DBG _send_team 0  geld=1000000000000000019884624838656.0
+DBG _send_team 0  geld=1000000000000000019884624838656.0
+DBG _send_team 0  geld=10.0
+DBG _send_team 0  geld=10.0
+FAEHIG selbsttest []
+DBG _send_team 0 Lumberjack33 hat einen größeren Rucksack gekauft! geld=999999999999930.0
+DBG _send_team 0 Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank. geld=8218.87816942813
+U107 fenster+fabrik+minikarte geprueft, gemalt=367
+DBG _send_team 0 Lumberjack33 hat den Camp-Ausbau: Festung gekauft! geld=10000.0
+DBG _send_team 0  geld=10000.0
+DBG _send_team 0 Lumberjack33 hat Bandsäge Stufe 1 gekauft! geld=996000.0
+DBG _send_team 0 Lumberjack33 hat Verkaufskiste Stufe 1 gekauft! geld=994000.0
+DBG _send_team 0 Lumberjack33 hat einen Helfer für die Bandsäge gekauft! geld=978000.0
+DBG _send_team 0 Lumberjack33 hat einen Helfer für die Verkaufskiste gekauft! geld=970000.0
+DBG _send_team 0 Lumberjack33 hat Recycler Stufe 1 gekauft! geld=967000.0
+DBG _send_team 0 Lumberjack33 hat Trocken-Ofen Stufe 1 gekauft! geld=960000.0
+DBG _send_team 0 Lumberjack33 hat Schreinerei Stufe 1 gekauft! geld=945000.0
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +278.27217000071 { "Bretter": 20, "Geld": 278.27217 }
+DBG _send_team 0 Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank. geld=945278.272170001
+DBG _tell 1 3 Holz in die Fabrik geworfen. geld=945278.272170001
+DBG _send_team 0 Lumberjack33 liefert 2 Kiefer ans Luftschiff: +93 geld=945380.401210142
+DBG _send_team 0 Schnitzerin Lotte wartet am Holzhof-Tor und will Kiefer-Stämme (Zone 2). geld=945389.772860283
+DBG _send_team 0  geld=945408.516160566
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _send_team 0  geld=945464.746061414
+DBG _tell 1 Eine neue Runde gibt es erst, wenn ihr am Mega-Baum fertig seid. geld=945464.746061414
+DBG _send_team 0 Der Ur-Altar hat eine neue Axt für die Axt-Wand: Ur-Axt (Normal)!  Jetzt 1 von 20. geld=0.0
+DBG _send_team 0 NEUE RUNDE 2! Das Team hat 35 goldene Sägeblätter bekommen (jetzt 35 = +350 % Geld). geld=0.0
+DBG _send_team 0 Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde 20 Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an. geld=0.0
+DBG _send_team 0 Lumberjack33 gelernt: Scharfe Klinge Stufe 1 geld=0.0
+DBG _send_team 0 Neu im Sammelbuch: Gold Mushroom geld=0.0
+DBG _send_team 0 SOMMER-PFAD Stufe 2/10: 3 x Harz für jeden! geld=0.0
+DBG _send_team 0 SOMMER-PFAD Stufe 3/10: 120 Geld! geld=120.0
+DBG _send_team 0 SOMMER-PFAD Stufe 4/10: 2 x Melone für jeden! geld=120.0
+DBG _send_team 0 SOMMER-PFAD Stufe 5/10: 1 x Fundkiste für jeden! geld=120.0
+DBG _send_team 0 Aufgabe abgeholt: +60 Geld! geld=180.0
+DBG _send_team 0  geld=180.0
+DBG _send_team 0 ERFOLG: Neuanfang!  +90 geld=270.0
+DBG _send_team 0  geld=270.0
+DBG _send_team 0 Lumberjack33: Scharfe Schneide Stufe 1 geld=998400.0
+DBG _send_team 0 Runden-Level 2! Für die Hecke zu Zone 2 reicht das jetzt. geld=998400.0
+DBG _tell 1 Dschungel-Barsch gefangen! +1.8 Geld geld=1003521.8
+DBG _send_team 0 Neu im Sammelbuch: Temple Jewel geld=1003601.0
+DBG _send_team 0 SOMMER-PFAD Stufe 6/10: 1 x Tempel-Juwel für jeden! geld=1003601.0
+DBG _send_team 0  geld=1003601.0
+DBG _send_team 0 KAPITEL 1 GESCHAFFT: Die erste Axt! +53 Geld geld=1003653.93697306
+DBG _send_team 0  geld=1003653.93697306
+DBG _send_team 0 Lumberjack33 hat geschmiedet: Wetzstein der Zwerge Stufe 1! geld=1003653.93697306
+DBG _tell 1 Die Band macht Pause. Dein Wunsch kommt dran, wenn sie wieder spielt. geld=1003653.93697306
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+DBG _send_team 0 Gustav fällt jetzt Bäume in Zone 1. geld=1003653.93697306
+DBG _send_team 0 ERFOLG: Weiter rein!  +41 geld=1003695.16223258
+DBG _send_team 0 DOMINO x3!  Lumberjack33 hat 3 Bäume auf einmal umgehauen! geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _tell 1 Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf! geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0 Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr. geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0 Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp. geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0  geld=1003695.16223258
+DBG _send_team 0 Das Jahr der Riesenblumen! Überall wachsen Riesenblumen mit Gesicht. Sie freuen sich, wenn ihr kommt. geld=1003695.16223258
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.50139042
+DBG _send_team 0  geld=1003752.94202855
+DBG _send_team 0 Gustav hat keine Arbeit mehr. geld=1003752.94202855
+DBG _send_team 0  geld=1003752.94202855
+DBG _send_team 0 Gustav fällt jetzt Bäume in Zone 1. geld=1003752.94202855
+DBG _send_team 0  geld=1003752.94202855
+DBG _send_team 0 Gustav ist jetzt Säger am Sägebock. geld=1003752.94202855
+DBG _send_team 0  geld=1003752.94202855
+DBG _send_team 0 Gustav macht Pause am Feuer. geld=1003752.94202855
+DBG _send_team 0 Antreiber und Nachtwache gibt es nicht mehr: 12.7 K Geld zurück. geld=1016452.94202855
+DBG _send_team 0 Neu bei den Helfern: Trag sie an ihre Arbeitsorte, dort arbeiten sie.  Gekaufte Crew-Plätze: 26.5 K Geld zurück. geld=26500.0
+DBG _tell 1 Zigarette: +30 % Hack-Schaden (5 min) geld=1003752.94202855
+DBG _tell 1 Seine Taschen sind leer. Den hast du doch gerade erst beklaut! geld=1003752.94202855
+DBG _send_team 0 Volltreffer! Lumberjack33 hat zwei Affen durcheinander gepurzelt. geld=1003752.94202855
+DBG _send_team 0 Lumberjack33 hat den Weg in Zone 2 (Kiefernhain) gekauft! geld=999999995402.576
+PROBE ENDE Zone 2
+PROBE ENDE Zone 2
+DBG _send_team 0 Lumberjack33 hat den Weg in Zone 3 (Farn-Senke) gekauft! geld=999999995402.576
+DBG KURIER START saison 2 zone 6 kap { "n": 5, "wahl": {  }, "r": 1 }
+DBG _send_team 0  geld=0.0
+DBG _send_team 0 NEUER REKORD!  Meistes Geld auf einmal: 176 von Lumberjack33 geld=175.912907769552
+DBG _send_team 0 Lumberjack33: Der Affen-Kurier hat 2 Holz geholt: +176 Geld geld=175.912907769552
+DBG GELD 0.0 -> 175.912907769552 kap { "n": 5, "wahl": {  }, "r": 1 } bild 16211
+DBG _send_team 0  geld=175.912907769552
+DBG _send_team 0  geld=175.912907769552
+DBG _send_team 0  geld=175.912907769552
+DBG _send_team 0 Testhilde macht Pause am Feuer. geld=175.912907769552
+DBG _send_team 0 Testhilde ist jetzt Säger am Sägebock. geld=175.912907769552
+DBG _send_team 0 Testhilde kommt zu Lumberjack33 gelaufen. geld=175.912907769552
+DBG _send_team 0  geld=175.912907769552
+DBG _send_team 0  geld=175.912907769552
+DBG _send_team 0 T hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Rohstoff-Regal. geld=1003752.94202855
+DBG _send_team 0 Der Meiler ist durch: T hat 2 Holzkohle ins Rohstoff-Regal gebracht. geld=1003752.94202855
+DBG _send_team 0 Gustav zieht auf Erkundung in den Dschungel! Zurück in etwa 7 Minuten. geld=1005066.17628557
+DBG _tell 1 Höchstens 2 Helfer sind gleichzeitig auf Erkundung. geld=1005066.17628557
+DBG _send_team 0 Gustav ist zurück und hat ins Regal geräumt: 3 Dschungel-Samen, 1 Karten-Schnipsel. geld=1005066.17628557
+DBG _send_team 0 Neu im Sammelbuch: Treasure map geld=1005066.17628557
+DBG _send_team 0 Lumberjack33 hat am Logbuch 4 Karten-Schnipsel zu einer Schatzkarte zusammengesetzt! geld=1005066.17628557
+DBG _send_team 0  geld=143550.0
+DBG _send_team 0  geld=145052.727272727
+DBG _send_team 0  geld=143602.727272727
+DBG _send_team 0  geld=143602.727272727
+DBG _send_team 0  geld=143630.210779075
+DBG _tell 1 High Five mit Test: +27 geld=143630.210779075
+DBG _send_team 0  geld=90000.0
+DBG _send_team 0  geld=89100.0
+DBG _send_team 0  geld=90021.9868050785
+DBG _send_team 0  geld=89121.9868050785
+DBG _send_team 0  geld=90021.9868050785
+DBG _send_team 0  geld=10.9934025392557
+DBG _send_team 0  geld=4.12252595222088
+DBG _send_team 0  geld=0.0
+DBG _tell 1 Der Brunnen ist müde. Nach der Nacht im Camp hört er wieder auf deine Wünsche. geld=0.0
+DBG _send_team 0  geld=1000000.0
+DBG _send_team 0  geld=1000000.0
+DBG _send_team 0  geld=999952.56316
+DBG _send_team 0 Lumberjack33 hat jetzt ein eigenes Zelt! geld=999952.56316
+DBG _send_team 0  geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 hat eine Puzzle-Truhe geknackt: +165, 1 Juwel, 3 Harz! (1/8 Truhen) geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 hat eine neue Axt für die Axt-Wand: Kiefern-Beil (Meisterhaft)!  Jetzt 2 von 20. geld=1000117.46419809
+DBG _send_team 0  geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 hat eine neue Axt für die Axt-Wand: Ent-Spalter (Normal)!  Jetzt 3 von 20. geld=1000117.46419809
+DBG _tell 1 Dir fehlt Material: 4 Obsidian geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 hat jetzt einen Begleiter: Mimi die Katze! geld=1000117.46419809
+DBG _tell 1 Tierfreund: 1 von 6 Tieren begrüßt. geld=1000117.46419809
+DBG _tell 1 Tierfreund: 2 von 6 Tieren begrüßt. geld=1000117.46419809
+DBG _tell 1 Tierfreund: 3 von 6 Tieren begrüßt. geld=1000117.46419809
+DBG _tell 1 Tierfreund: 4 von 6 Tieren begrüßt. geld=1000117.46419809
+DBG _tell 1 Tierfreund: 5 von 6 Tieren begrüßt. geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 % Geld für immer). geld=1000117.46419809
+DBG _send_team 0 Lumberjack33 hat Glühwürmchen gefangen! Glas 1 von 12 leuchtet am Lagerfeuer (nachts +1 % Geld je Glas). geld=1000117.46419809
+DBG _send_team 0 Opas Auftrag geschafft! +165 Geld. Opa hat schon den nächsten. geld=1000282.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1000642.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1001002.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1001362.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1001722.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1002082.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1002442.36523618
+DBG _send_team 0 Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten. geld=1002802.36523618
+DBG _tell 1 Hier ist ein X im Boden... aber wo genau graben? Such zuerst die Höhlenmalerei in der Nähe. geld=1000282.36523618
+DBG _send_team 0 Lumberjack33 hat eine Höhlenmalerei entdeckt (1/8)! +55 Geld. Sie verrät ein Schatz-Versteck... geld=1000337.33224887
+DBG _send_team 0 SCHATZ! Lumberjack33 hat ausgegraben: 275 Geld, 2 Juwelen, 1 Gold (1/8). geld=1000612.16731236
+DBG _send_team 0 Lumberjack33 hat ein Sternbild entdeckt: Die Krone (1/6)! +82 Geld. geld=1000694.6178314
+DBG _tell 1 Ein Pilzring! Feenkraft: +5 % Schaden für 3 Minuten. geld=1000694.6178314
+DBG _tell 1 Lore-Fahrt: 8 von 8 Steinen!  ALLE! Bonus: 1 Bernstein geld=1000694.6178314
+DBG _tell 1 1 Kupfererz getauscht: +103 geld=1000797.68098021
+DBG _send_team 0 Neu im Sammelbuch: Cave Crystal geld=1000797.68098021
+DBG _tell 1 Im Spalt glitzert was: 1 Höhlen-Kristall! geld=1000797.68098021
+DBG _send_team 0 NEUER AXTWURF-REKORD: Lumberjack33 mit 100 Punkten! geld=1000807.30020743
+DBG _tell 1 Axtwerfen: 100 Punkte, +9.6 Geld. geld=1000807.30020743
+DBG _tell 1 Fertig: Affe mit 3 Sternen! geld=1000738.59144156
+DBG _send_team 0 Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten! geld=1000738.59144156
+DBG _tell 1 Mo: "Gute Wahl!"  +1 Goldene Frucht geld=1000408.78936538
+DBG _tell 1 Runde 1! Fälle 20 Bäume in 5 Minuten. geld=1000408.78936538
+DBG _tell 1 Runde 1 geschafft! +126 Geld! geld=1000535.21349458
+DBG _send_team 0 Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm. geld=1000535.21349458
+DBG _send_team 0 Test zerschlägt einen Wurzel-Knoten! Noch 1. geld=1000535.21349458
+DBG _send_team 0 Der Wurzel-Schild ist weg! Jetzt alle an den Stamm! geld=1000535.21349458
+DBG _send_team 0 Der WÄCHTER von Zone 7 ist gefallen! Letzter Schlag: Test. +165 Geld!  Die Hecke geht auf, sobald ihr Runden-Level 12 habt. geld=1000700.11453267
+DBG _send_team 0 Lumberjack33 startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese. geld=1000700.11453267
+DBG _send_team 0  geld=1001112.36712789
+DBG _send_team 0 EXPEDITION GESCHAFFT! Die Nebel-Truhe: 412 Geld, 2 Juwelen, 1 Goldene Frucht und eine seltene Axt für jeden! geld=1001112.36712789
+DBG _send_team 0 Lumberjack33 startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 1. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 1. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 1. geld=1001112.36712789
+DBG _send_team 0 Stufe 1 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle. geld=1001112.36712789
+DBG _send_team 0 Lumberjack33 nimmt die Karte Flinke Hände! Weiter mit Stufe 2. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 2. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 2. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 2. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 2. geld=1001112.36712789
+DBG _send_team 0 Stufe 2 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle. geld=1001112.36712789
+DBG _send_team 0 Lumberjack33 nimmt die Karte Nebeluhr! Weiter mit Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 5 auf Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 3. geld=1001112.36712789
+DBG _send_team 0 Stufe 3 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle. geld=1001112.36712789
+DBG _send_team 0 Lumberjack33 nimmt die Karte Nebel-Klinge! Weiter mit Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 6 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 5 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 4. geld=1001112.36712789
+DBG _send_team 0 Stufe 4 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle. geld=1001112.36712789
+DBG _send_team 0 Stufe 5: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller. geld=1001112.36712789
+DBG _send_team 0 Lumberjack33 nimmt die Karte Flinke Hände! Weiter mit Stufe 5. geld=1001112.36712789
+DBG _send_team 0 Der NEBEL-RIESE fällt! Letzter Schlag: Test. Die Truhe in der Mitte ist offen! geld=1001112.36712789
+DBG _send_team 0  geld=1001524.61972311
+DBG _send_team 0 EXPEDITION GESCHAFFT! Die Nebel-Truhe: 412 Geld, 2 Juwelen, 1 Goldene Frucht und eine seltene Axt für jeden! geld=1001524.61972311
+NEBELTAL selbsttest ok, Stufen 5 Äxte 10
+DBG _tell 1 Berta: "Frisch aus dem Ofen!"  +6 % Schaden für 6 Minuten. geld=1001519.12302184
+DBG _send_team 0 Lumberjack33 hat 10 x Holzkohle verkauft: +165 geld=1001766.47457898
+DBG _send_team 0 Lumberjack33 verkauft 90 Wertsachen auf einmal: +6.85 K geld=1008618.11271157
+DBG _send_team 0 QUATSCH-MEDAILLE: Alles muss raus! (Lumberjack33)  +16 Geld geld=1008634.60281538
+DBG _tell 1 Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre. geld=1008634.60281538
+DBG _send_team 0 Lumberjack33 spielt mit der Band! (30/32 Noten, beste Kombo 20)  +10 % Schaden für 4 Minuten.  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %! geld=1008634.60281538
+DBG _send_team 0 Lumberjack33 zieht die Glückskarte: Eiskristall! geld=1008634.60281538
+SELFTEST OK [] id=1 players=1 money=1.01 Mio tool=0 trees=222072 alive=220122 drops=214 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 36 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 57 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=250
