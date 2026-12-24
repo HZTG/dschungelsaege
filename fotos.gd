@@ -376,7 +376,7 @@ func blitz(pos: Vector3) -> void:
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(pos) > 60.0:
 		return
 	var l := OmniLight3D.new()
-	l.light_energy = 6.0
+	l.light_energy = 1.0 if main.cfg.sanft else 6.0
 	l.omni_range = 9.0
 	l.light_color = Color(1, 1, 0.95)
 	main.add_child(l)
