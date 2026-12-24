@@ -583,6 +583,8 @@ func _probe(e: Node, n: Node) -> Array:
 				n.lauf(0.5)
 			if n.satt != k:
 				f.append("runde gustav satt %d nach %d" % [n.satt, k + 1])
+		if n.gut_von != [1]:
+			f.append("runde gustav beschenkt %s" % [n.gut_von])
 	for i in was[1]:
 		n.ms = {}
 		n.bitte(1, was[0], i)

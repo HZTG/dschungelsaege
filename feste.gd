@@ -461,6 +461,8 @@ func req_feier(k: String) -> void:
 	if not multiplayer.is_server() or k != feiertag() or k == "":
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, feier_pos(), 4.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("feier_tag", {})
 	var day: int = main.echter_tag()
@@ -638,6 +640,8 @@ func req_wurf(score: int) -> void:
 	if not multiplayer.is_server() or score < 0 or score > WURF_N * 50:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, wurf_pos(), 2.0):
+		return
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
 	main.funktionen.kasduell.axt(s, score)  # Update 179

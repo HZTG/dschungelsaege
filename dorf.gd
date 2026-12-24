@@ -363,6 +363,8 @@ func req_brief() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, POST_POS, 2.2):
+		return
 	var who: String = main._pname(s)
 	var br: Dictionary = main.prog.get("brief", {})
 	if int(br.get(who, -1)) == _tag():

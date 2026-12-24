@@ -68,6 +68,9 @@ func ausgabe() -> Dictionary:
 func _ort() -> void:
 	teil("ZeitungsHaus", Vector3.ZERO, 0.0, null, HANDEL)
 	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
+	for sx in [-2.3, 2.3]:  # ein Buchstabe je Setzkasten-Würfel (0.365 m hoch)
+		var l := schild("Z\nE\nI\nT\nU\nN\nG", Vector3(sx, 1.417, -1.44), 62, Color(0.98, 0.95, 0.86))
+		l.line_spacing = 0.365 / l.pixel_size - main.font_bold.get_height(62)
 	laterne(Vector3(0, 2.6, -0.6))
 	platte = teil("PressPlatte", PLATTE)
 	pressrad = teil("PressRad", Vector3(1.35, 2.24, 0.2))
