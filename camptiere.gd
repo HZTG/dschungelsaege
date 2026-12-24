@@ -267,6 +267,8 @@ func _fund_zeigen() -> void:
 		fund_n = null
 		if liegt or fliegt:
 			fund_n = fk.teil(gans.kopf if fliegt else main, "items", str(f.was), Vector3(0, 0.02, -0.42) if fliegt else fund_ort(str(f.nm)), 0.6, 0.4)
+			if fliegt:
+				fund_n.set_meta("umriss", true)  # sonst bleibt sein goldener Rand hinter Gerda stehen, wenn sie ihn fallen lässt
 	elif liegt:
 		fund_n.position = fund_ort(str(f.nm))  # Grundstücke können tauschen
 
