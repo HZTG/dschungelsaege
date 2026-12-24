@@ -22,7 +22,7 @@ const LADE_TIPPS := [
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
 	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
-	"Ganz im Norden wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
