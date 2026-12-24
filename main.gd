@@ -7526,7 +7526,7 @@ func sync_temples(r: PackedByteArray) -> void:
 
 func _server_tick(delta: float) -> void:
 	autosave_acc += delta
-	if autosave_acc >= AUTOSAVE_SECONDS:
+	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()):
 		autosave_acc = 0.0
 		save_game()
 	if double_until > 0.0:
@@ -7816,11 +7816,13 @@ func _old_weapon(data: Dictionary) -> int:
 func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
+	var t0 := Time.get_ticks_usec()
 	netzwelt.vor_speichern()
 	var text := SPEICHER.als_text(spielstand())
 	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
+	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
