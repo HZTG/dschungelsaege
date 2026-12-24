@@ -716,10 +716,11 @@ func _tafel() -> void:
 
 
 func _am_tor() -> Transform3D:
-	main.sync_team([1.0e6, 15, 20, 0, 5, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
-	main.prog["waechter"] = 6
+	var z: int = main.probe.ENDE + 1
+	main.sync_team([1.0e6, 15, 20, 0, z - 1, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+	main.prog["waechter"] = z
 	main.prog["kap"] = {"n": 1, "wahl": {"0": 0}}
-	var x: Transform3D = main.draussen.wald.tor.ort(6, 1)
+	var x: Transform3D = main.draussen.wald.tor.ort(z, 1)
 	var p: Vector3 = x * Vector3(0, 0.3, -9)
 	main.local_player.position = p
 	main.build_all_near(x.origin)

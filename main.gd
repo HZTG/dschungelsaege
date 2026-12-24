@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 189  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 190  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2566,6 +2566,7 @@ func glb_pos(path: String, node_name: String) -> Vector3:
 
 
 func glb_mesh(path: String, node_name: String) -> Mesh:
+	path = PLATTFORM.modell(path, node_name)
 	if not _glb_cache.has(path):
 		var root: Node = (load(path) as PackedScene).instantiate()
 		var d := {}
@@ -2574,6 +2575,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 				d[String(c.name)] = c.mesh
 				d[String(c.name) + "@pos"] = c.position
 				for si in c.mesh.get_surface_count():
+					PLATTFORM.stoff(c.mesh, si, path.get_file() + "/" + c.name)
 					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
 					if sm and sm.resource_name.begins_with("Water"):  # Update 52: echtes Wasser statt Farbe
 						c.mesh.surface_set_material(si, water_mat(0.0, sm.resource_name == "WaterDeep"))
@@ -4392,7 +4394,7 @@ func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
 var _icon_cache := {}
 func icon_tex(name: String) -> Texture2D:
 	if not _icon_cache.has(name):  # merken: draw_texture_rect hält das Bild nicht fest, sonst malt es ein weißes Feld
-		var path := "res://icons/%s.png" % name
+		var path := PLATTFORM.bild(name)
 		_icon_cache[name] = load(path) if ResourceLoader.exists(path) else null
 	return _icon_cache[name]
 
@@ -5613,7 +5615,10 @@ func _update_hud(delta: float) -> void:
 
 
 func _update_goal() -> void:
-	if unlocked_zone < MAX_ZONE:
+	if probe.zu() and probe.gesehen():
+		goal_label.text = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
+		goal_bar.value = 100.0
+	elif unlocked_zone < MAX_ZONE:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
@@ -5949,7 +5954,8 @@ func _interact() -> void:
 				req_auction.rpc_id(1)
 		"rad":
 			if unlocked_zone >= 2:
-				req_spin.rpc_id(1)
+				if spiel.rad_prompt().begins_with("[E]"):
+					req_spin.rpc_id(1)
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
 			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_kosten(unlocked_zone + 1):
 				req_buy.rpc_id(1, "zone")
@@ -6294,6 +6300,8 @@ func _join_timeout(token: int) -> void:
 
 func _on_connected() -> void:
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
+	if PLATTFORM.harmlos():
+		halle.req_steam_gast.rpc_id(1)
 	_start_game()
 	_spawn_player(1)
 
@@ -6461,7 +6469,7 @@ func req_hello(v: int, pname: String) -> void:
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
-				multiplayer.multiplayer_peer.get_peer(id).peer_disconnect_now())
+				netzwelt.leitung_kappen(multiplayer.multiplayer_peer, id))
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
@@ -7419,6 +7427,8 @@ func req_auction() -> void:
 		if r < 0:
 			mult = mults[i]
 			break
+	if halle.gratis() or halle.steam_gast.has(sender):  # ohne Glückssache: je voller der Rucksack, desto höher bieten die Tiere
+		mult = 0.95 + 0.2 * clampf(n / float(maxi(1, bag_cap(sender))), 0.0, 1.0)
 	if spiel:
 		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
 	await get_tree().create_timer(6.0).timeout
@@ -7440,6 +7450,9 @@ func req_spin() -> void:
 	if p == null or _flat(p.global_position).distance_to(_flat(station_pos.rad)) > 9.0 or wheel.has_meta("spinning"):
 		return
 	var gratis: bool = spiel != null and spiel.gratis(sender, "rad")  # C7: einmal am Tag gratis
+	if halle.gratis() and not gratis:
+		_tell(sender, "Morgen dreht sich das Rad wieder für dich")
+		return
 	if money < cost and not gratis:
 		_tell(sender, "Nicht genug Geld zum Drehen.")
 		return
@@ -9494,6 +9507,7 @@ func req_prestige() -> void:
 	funktionen.kapitel.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
+	_ensure_auftraege()
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -9733,6 +9747,7 @@ var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
+const HARMLOS_PRUEF := preload("res://harmlos_pruef.gd")
 const PLATTFORM := preload("res://plattform.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -10595,7 +10610,10 @@ func _selftest() -> void:
 		if spiel:
 			spiel.gratis_weg(1, "rad")  # C7: der Gratis-Dreh des Tages ist schon weg
 		var before := money
+		var harm: bool = halle.harm
+		halle.harm = false   # die Regeln mit Einsatz gelten für alle Fassungen, geprüft wird ohne Einsatz in harmlos_pruef.gd
 		req_spin()
+		halle.harm = harm
 		if money >= before:
 			fails.append("gluecksrad")
 		wood_store = 40  # v19: Schreinerei + Auftrag
@@ -10850,6 +10868,7 @@ func _selftest() -> void:
 		fails.append_array(komfort.ruckel.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
+		fails.append_array(HARMLOS_PRUEF.pruefen(self))
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
@@ -10974,7 +10993,10 @@ func _selftest() -> void:
 			fails.append("meinbaum %s" % str(sm))
 		won = true
 		overlay_kind = "ende"
+		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
 		req_prestige()
+		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
+			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
 		if overlay_kind == "ende":
 			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
@@ -11306,8 +11328,10 @@ func _selftest() -> void:
 		me.position = halle.wpos(halle.HL_POS - Vector3(0, 0, 1.2)) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		var hm0 := money
+		halle.harm = false
 		var hb: float = halle.bet(0)
 		halle.req_hl_start(0)
+		halle.harm = harm
 		if not halle.hl.has(1) or absf(hm0 - money - hb) > 0.01:
 			hf.append("hl-start %s d=%.1f hl=%s pos=%s" % [fmt(hm0 - money), _flat(me.global_position).distance_to(_flat(halle.wpos(halle.HL_POS - Vector3(0, 0, 1.2)))), str(halle.hl.keys()), str(me.global_position)])
 		else:
@@ -11319,17 +11343,18 @@ func _selftest() -> void:
 		me.position = halle.wpos(Vector3(halle.SLOT_X[0], 0, halle.SLOT_Z - 1.1)) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		var jb: float = halle.jackpot()
-		halle.req_slot(0, 0)
-		if money >= mb2 or halle.jackpot() <= jb or not halle.busy.get(0, false):
+		halle.req_slot(0, -101 if harm else 0)
+		if (not harm and (money >= mb2 or halle.jackpot() <= jb)) or not halle.busy.get(0, false):
 			hf.append("slot %s %s" % [fmt(money), fmt(halle.jackpot())])
 		await get_tree().create_timer(2.0).timeout
-		if halle.busy.get(0, false):
-			hf.append("slot-busy")
+		if halle.busy.get(0, false) or (harm and money <= mb2):
+			hf.append("slot-busy %s" % fmt(money))
 		mb2 = money
 		begegnung.req_begegnung("highfive", "Test")
 		if money <= mb2:
 			hf.append("highfive")
 		hf.append_array(halle.selbsttest())
+		hf.append_array(HARMLOS_PRUEF.spiele(self))
 		if not hf.is_empty():
 			fails.append("halle %s" % str(hf))
 		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
@@ -11549,8 +11574,7 @@ func _selftest() -> void:
 				w6f.append("runde-ende")
 			handy.runden.erase(1)
 		var wz72: int = unlocked_zone  # Update 72: Waechter + Expedition
-		prog.erase("rxp")
-	prog.erase("waechter")
+		prog.erase("waechter")
 		waechter.spawn_acc = 0.0
 		await get_tree().create_timer(0.5).timeout
 		var wid72: int = waechter._waechter_id()
@@ -12129,6 +12153,8 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
+	if "--naschbild" in args and local_player:
+		HARMLOS_PRUEF.posen(self)
 	if "--axtmine" in args and local_player:  # Update 163: Kontrollbilder Kammern in der Tiefe, Opas Axt, Übungsstamm
 		funktionen.tiefe.posen()
 		funktionen.opaaxt.posen()
@@ -14037,7 +14063,7 @@ func book_entries() -> Array:
 	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
 	out.append(["gross", "Großauftrag geschafft", "auftrag"])
 	for k in ITEMS:
-		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
+		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists(PLATTFORM.bild("item_" + k)) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
 	for i in hmarkt.ARTEN:  # der Drohnen-Schwarm bewirbt sich nie
@@ -15266,7 +15292,7 @@ func _add_xp(amount: float) -> bool:
 			beute.level_kiste(lv + 1)
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
-		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= MAX_ZONE and lvl_fuer_zone(nz) == lv + 1 else ""
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
 		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
@@ -17232,13 +17258,13 @@ func _build_geheim() -> void:
 		pot.add_child(pl)
 		pot_meshes.append([pot, pl])
 	var lamp := OmniLight3D.new()  # lila Pflanzenlicht
-	lamp.light_color = Color(0.8, 0.35, 1.0)
+	lamp.light_color = Color(1.0, 0.86, 0.6) if PLATTFORM.harmlos() else Color(0.8, 0.35, 1.0)
 	lamp.light_energy = 2.2
 	lamp.omni_range = 5.5
 	lamp.position = Vector3(0.4, 1.75, 1.2)
 	geheim_root.add_child(lamp)
 	var glow := OmniLight3D.new()  # Schein aus den Ritzen, nachts von weitem zu sehen
-	glow.light_color = Color(0.75, 0.3, 1.0)
+	glow.light_color = Color(1.0, 0.8, 0.5) if PLATTFORM.harmlos() else Color(0.75, 0.3, 1.0)
 	glow.light_energy = 1.4
 	glow.omni_range = 7.0
 	glow.position = Vector3(1.6, 1.9, -3.4)
@@ -17352,7 +17378,7 @@ func req_roll(recipe: String, q: float) -> void:
 func _geheim_roll(recipe: String) -> void:
 	if roll_ui:
 		return
-	roll_ui = load("res://roll.gd").new()
+	roll_ui = load("res://kneten.gd" if PLATTFORM.harmlos() else "res://roll.gd").new()
 	roll_ui.sanft = cfg.sanft
 	ui_root.add_child(roll_ui)
 	roll_ui.start(recipe, font_bold, func(n): play_sfx(n, null, -6.0, randf_range(0.9, 1.2)))
@@ -17637,7 +17663,7 @@ func _rausch_tick(delta: float) -> void:
 		if rausch_rect:
 			rausch_rect.visible = false
 		return
-	if rausch_rect == null:
+	if rausch_rect == null and not PLATTFORM.harmlos():  # Kaugummi macht nichts mit dem Bild
 		rausch_rect = ColorRect.new()
 		rausch_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		rausch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -17646,13 +17672,14 @@ func _rausch_tick(delta: float) -> void:
 		rausch_rect.material = sm
 		ui_root.add_child(rausch_rect)
 		ui_root.move_child(rausch_rect, 0)  # unter der ganzen UI, ueber der 3D-Welt
-	rausch_rect.visible = in_game
-	var m: ShaderMaterial = rausch_rect.material
-	m.set_shader_parameter("wobble", lv.joint * (0.2 if cfg.sanft else 1.0))
-	m.set_shader_parameter("hue", lv.joint * (0.2 if cfg.sanft else 1.0))
-	m.set_shader_parameter("sepia", lv.zigarre)
-	m.set_shader_parameter("monocle", lv.zigarre)
-	m.set_shader_parameter("haze", lv.zig)
+	if rausch_rect:
+		rausch_rect.visible = in_game
+		var m: ShaderMaterial = rausch_rect.material
+		m.set_shader_parameter("wobble", lv.joint * (0.2 if cfg.sanft else 1.0))
+		m.set_shader_parameter("hue", lv.joint * (0.2 if cfg.sanft else 1.0))
+		m.set_shader_parameter("sepia", lv.zigarre)
+		m.set_shader_parameter("monocle", lv.zigarre)
+		m.set_shader_parameter("haze", lv.zig)
 	rausch_said -= delta
 	if rausch_said <= 0.0 and local_player and is_instance_valid(local_player):
 		rausch_said = randf_range(7.0, 13.0)
@@ -20631,7 +20658,7 @@ func _build_auftraege() -> void:
 func _ensure_auftraege() -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
-	var auf: Array = prog.get("auf", [])
+	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	while auf.size() < 3:
 		auf.append(_new_auftrag())
 	prog.auf = auf

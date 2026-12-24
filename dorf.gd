@@ -277,6 +277,12 @@ func preis(f: float) -> float:
 	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
 
 
+## Ohne Einsätze (Steam) steht vorher am Stand, was in der Kiste ist: jede Marktnacht etwas anderes. Sonst "": Überraschung
+const KISTE := ["feuerwerk", "goldfisch", "trank_kraft", "trank_glueck"]
+func kiste_heute() -> String:
+	return KISTE[int(main.prog.get("naechte", 0)) / 2 % KISTE.size()] if main.halle.gastgeber_ohne() else ""
+
+
 func waren_preis(k: int) -> float:
 	return main.kauf_preis("juwel", 1, float(WAREN[k][3])) if k == 1 else preis(float(WAREN[k][3]))
 
@@ -291,6 +297,8 @@ func prompt(t: Array) -> String:
 			return "[E] Brief abholen! Der Tukan hat Post." if brief_da() else "Briefkasten: heute schon geleert. Um Mitternacht (echte Uhr) kommt neue Post."
 		"markt":
 			var w: Array = WAREN[int(t[2])]
+			if int(t[2]) == 2 and main.halle.gratis():
+				return "[E] Markt-Kiste: 1 x %s (%s)" % [main.ITEMS[kiste_heute()].name, main.fmt(waren_preis(2))] if kiste_heute() != "" else "Heute ausverkauft"
 			return "[E] %s (%s)" % [w[2], main.fmt(waren_preis(int(t[2])))]
 		"spielen":
 			return "[E] Mit der Band mitspielen"
@@ -310,7 +318,8 @@ func use(t: Array) -> void:
 			if brief_da():
 				req_brief.rpc_id(1)
 		"markt":
-			req_markt.rpc_id(1, int(t[2]))
+			if prompt(t).begins_with("[E]"):
+				req_markt.rpc_id(1, int(t[2]))
 		"spielen":
 			main.funktionen.bandheld.oeffnen()
 		"musiker":
@@ -403,8 +412,10 @@ func req_markt(k: int) -> void:
 			main._give(s, "juwel", 1)
 			main._tell(s, "Sternstaub funkelt... und wird zu einem Tempel-Juwel!")
 		2:
-			var r := randf()
-			if r < 0.5:
+			if kiste_heute() != "":
+				main._give(s, kiste_heute(), 1)
+				main._tell(s, "Markt-Kiste: 1 x %s!" % main.ITEMS[kiste_heute()].name)
+			elif randf() < 0.5:
 				var g := preis(randf_range(12.0, 30.0))
 				main.money += g
 				main._tell(s, "Wunder-Kiste: %s Geld!" % main.fmt(g))

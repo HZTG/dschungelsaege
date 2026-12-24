@@ -19,6 +19,10 @@ window/size/viewport_height=720
 window/vsync/vsync_mode=0
 window/handheld/orientation=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/steam_paket/plugin.cfg")
+
 [importer_defaults]
 
 scene={

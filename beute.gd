@@ -411,13 +411,18 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Host: Schmiede
 
+## Holzwert der Axt-Zone. In einer neuen Runde liegt sie weit vor der offenen Zone, mit dem Geld von heute wären das Milliarden
+func _axt_geld(z: int) -> float:
+	return main.zone_value(z) / main.geld_s() * main.geld_s(maxi(z, main.unlocked_zone))
+
+
 func verbessern_preis(a: Dictionary) -> Array:
 	var st := int(a.st)
-	return [main.zone_value(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
+	return [_axt_geld(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
 
 
 func umschmieden_preis(a: Dictionary) -> Array:
-	return [main.zone_value(int(a.z)) * 25.0, 3 + int(a.s) * 2]
+	return [_axt_geld(int(a.z)) * 25.0, 3 + int(a.s) * 2]
 
 
 func _bezahlen(peer: int, p: Array) -> bool:
@@ -604,7 +609,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 		g.absatz(v, "Findest du sie noch einmal, wird sie besser.")
 	var up := umschmieden_preis(a)
 	if not a.has("e") and int(a.m) < OPA_M:
-		g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
+		g.knopf(v, ("Neu schmieden: %d Splitter" if main.PLATTFORM.harmlos() else "Neu auswürfeln: %d Splitter") % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
 	if int(a.m) < OPA_M:
 		g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
 	for b in v.get_children():
