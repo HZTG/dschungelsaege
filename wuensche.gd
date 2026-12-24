@@ -10,14 +10,14 @@ const NAH := 90.0
 const REICH := 6.5
 ## id: [Name, ab Zone, Preis (Teil vom Zonen-Preis), wo, wozu, Bild]
 const LISTE := {
-	"ziel1": ["Blütenkissen", 7, 2.4, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
-	"ziel2": ["Planschfass", 8, 2.4, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
-	"tier_tukan": ["Holz-Tukan", 9, 2.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
-	"tier_krokodil": ["Holz-Krokodil", 9, 2.2, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
-	"tier_affe": ["Holz-Affe", 10, 2.1, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holz-Schildkröte", 11, 1.9, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
-	"seifenblasen": ["Seifenblasen", 11, 2.0, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
-	"klopsine": ["Klopsine", 12, 1.8, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
+	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
+	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
 }
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
 
