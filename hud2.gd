@@ -588,6 +588,8 @@ func _pill_tick() -> void:
 	pill.visible = true
 	m.prompt_label.visible = false
 	pill_taste.visible = p.begins_with("[E]")
+	if not m.mobile:
+		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
@@ -607,7 +609,11 @@ func _pill_tick() -> void:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
-		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
+		var hoch := karte.position.y - pill.size.y - 10.0  # nicht hinter die Info-Karte
+		if m.meld and hoch < m.meld.unten() + 8.0 and m.meld.unten() > 0.0:  # darüber liegt eine Meldung: links neben die Karte
+			ort.x = karte.position.x - pill.size.x * 0.5 - 10.0
+		else:
+			ort.y = hoch + pill.size.y * 0.5
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))

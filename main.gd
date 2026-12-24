@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 183  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 184  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -4080,8 +4080,7 @@ func _animate_sloth(delta: float) -> void:
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
-			var sd: Dictionary = juke.SONGS[randi() % juke.SONGS.size()]
-			juke.play(sd.t, juke.text_notes(sd.n, sd.bpm), true)
+			funktionen.bandheld.req_zupf.rpc_id(1)
 
 
 ## Foto-Modus: [P] versteckt alles und speichert ein Bild
@@ -4825,7 +4824,7 @@ func _build_ui() -> void:
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  E"
+	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  [E]"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	foot.visible = not mobile  # der Zurück-Knopf steht daneben
 	overlay.visible = false
@@ -9435,6 +9434,8 @@ func req_prestige() -> void:
 @rpc("authority", "call_local", "reliable")
 func new_season(s: int) -> void:
 	season = s
+	if overlay_kind == "ende":  # ein Freund hat schon auf "Neu starten" gedrückt
+		open_overlay("")
 	for i in t_pos.size():
 		if t_state[i] != 0 or t_hp[i] < tree_max_hp(i):
 			t_state[i] = 0
@@ -10861,7 +10862,10 @@ func _selftest() -> void:
 		if sm[0] != 2 or sm[1] != 1:
 			fails.append("meinbaum %s" % str(sm))
 		won = true
+		overlay_kind = "ende"
 		req_prestige()
+		if overlay_kind == "ende":
+			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
 		for st in t_state:
 			standing += 1 if st != 1 else 0  # 2 = Lichtung (Vulkan, Koenig, Halle...) zaehlt als nicht gefaellt
@@ -13752,6 +13756,7 @@ func _shot() -> void:
 					finale.leiste(0.43, "Wurzelstrang", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
+					won = true
 					finale.on_win(ende_who)
 					finale.start_flight()
 					await get_tree().create_timer(9.0).timeout
