@@ -3,14 +3,15 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 192  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
-const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
+const VERSION := 193  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
+const SACHEN := preload("res://sachen.gd")  # Update 194: alte Kennungen umrechnen, Museums-Funde
 const SPEICHER := preload("res://speicher.gd")  # Update 158
 const UPDATEPRUEF := preload("res://updatepruef.gd")
+const ABLAGE := preload("res://ablage.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
@@ -326,8 +327,7 @@ const ITEMS := {
 	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 600, "use": "Doppeltes Geld fürs Team (30 s)"},
 	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 1200, "use": ""},
 	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 3, "use": ""},
-	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 9, "use": ""},
-	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 60, "use": ""},
+	"goldfisch": {"name": "Seltener Fisch", "color": Color(1, 0.75, 0.15), "sell": 19, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 3, "use": "Holz bringt 30 % mehr Geld (90 s)"},
 	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
@@ -353,6 +353,8 @@ const ITEMS := {
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 120, "use": "Holz verkaufen +50 % (7 min)"},
 	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefälltem Baum (4 min)"},
 	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
+	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
+	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
 	# Update 44 Minen: Erze fuer die Zwergen-Schmiede
 	"splitter": {"name": "Axt-Splitter", "color": Color(0.75, 0.78, 0.85), "sell": 20, "use": ""},  # Update 115: aus zerlegten Äxten
@@ -360,22 +362,15 @@ const ITEMS := {
 	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
 	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
 	"kristall": {"name": "Höhlen-Kristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
-	"knubbel": {"name": "Knubbelnase", "color": Color(0.86, 0.5, 0.36), "sell": 900, "use": "Doppelt so stark hacken (3 min)"},  # Update 158: vom sturen Baum
 	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
-	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
-	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (90 s)"},  # Update 103: Werkbank
-	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (90 s)"},
+	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (2 min)"},  # Update 103: Werkbank
+	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (150 s)"},
 	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
-	"messer": {"name": "Schnitzmesser", "color": Color(0.7, 0.72, 0.76), "sell": 8, "use": "+25 % Hack-Schaden, scharf (4 min)"},  # C-Liste Handwerk 2
-	"klompen": {"name": "Holzschuhe", "color": Color(0.74, 0.52, 0.31), "sell": 10, "use": "Schneller laufen (4 min)"},
-	"kiepe": {"name": "Kiepe", "color": Color(0.86, 0.7, 0.36), "sell": 14, "use": "+1 Stamm pro gefälltem Baum (3 min)"},
 	"gitarre": {"name": "Gitarre", "color": Color(0.93, 0.66, 0.33), "sell": 0, "use": "Lied aussuchen und beim Laufen spielen"},
-	"hocker": {"name": "Hocker", "color": Color(0.6, 0.4, 0.23), "sell": 12, "use": "Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)"},
 	"kiste": {"name": "Fundkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
 	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
-	"morgenholz": {"name": "Morgenrot-Holz", "color": Color(1.0, 0.45, 0.36), "sell": 400, "use": ""},  # Update 132: von glühenden Bäumen
 	"schnipsel": {"name": "Karten-Schnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
@@ -383,7 +378,6 @@ const ITEMS := {
 	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 150, "use": "Doppelt so stark hacken (8 min)"},
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 60, "use": "Schneller laufen (8 min)"},
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 50, "use": "Holz bringt 30 % mehr Geld (10 min)"},
-	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 12, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 110, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
@@ -391,12 +385,12 @@ const ITEMS := {
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
 const ITEMS_VIELE := {
 	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
-	"kugelfisch": "Kugelfische", "goldfisch": "Goldfische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
+	"goldfisch": "Seltene Fische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
 	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
 	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
-	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
-	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
-	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
+	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle",
+	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen",
+	"sandale": "Rinden-Sandalen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
 	"ente": "Gummi-Enten", "tabak": "Tabakblätter", "gras": "Gras-Knospen", "feuerwerk": "Riesen-Raketen",
 }
 
@@ -777,6 +771,10 @@ func _ready() -> void:
 			var rz: Node = load("res://runde_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--moebelzwei":  # Möbel zu zweit aufstellen
+			var mz: Node = load("res://moebel_zweit.gd").new()
+			mz.main = self
+			add_child(mz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -4394,7 +4392,7 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if not item in ["gitarre", "knubbel"] else (glb_mesh("res://models/gitarre.glb", "Gitarre") if item == "gitarre" else glb_mesh("res://models/sturbaum.glb", "Knubbelnase"))
+	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
@@ -6007,7 +6005,9 @@ func _interact() -> void:
 				req_auction.rpc_id(1)
 		"rad":
 			if unlocked_zone >= 2:
-				if spiel.rad_prompt().begins_with("[E]"):
+				if spiel.stand.da:
+					spiel.stand.druecken(0)
+				elif spiel.rad_prompt().begins_with("[E]"):
 					req_spin.rpc_id(1)
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
 			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_kosten(unlocked_zone + 1):
@@ -6483,7 +6483,7 @@ func _spawn_player(id: int) -> Node3D:
 	p.name = str(id)
 	p.peer_id = id
 	p.main = self
-	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))  # links und rechts stehen Aufgaben-Brett und Tipps-Pult
+	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))
 	players_node.add_child(p)
 	return p
 
@@ -6699,7 +6699,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
 	geschichten.on_fell(t_zone[idx], t_size[idx] == 2)  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
-	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Holz, Zonen-Geschichten
+	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Bäume, Zonen-Geschichten
 	prog_event("baeume", 1.0)
 	beute.on_fell(sender, idx)  # Update 115: Äxte als Beute
 	_role_xp(sender, "faeller", 1.0)
@@ -7182,19 +7182,16 @@ func req_item(item: String, action: String) -> void:
 			"grillfisch":
 				buffs[sender]["sell"] = now + 90.0 * fz
 			"keil":  # Update 103: Werkbank-Sachen (Schnitzbank-Projekt: doppelt so lange)
-				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 120.0 * fz * werkbank2.dauer_mult())
 			"sandale":
-				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
 			"scheuche":
 				buffs[sender]["monkey"] = maxf(float(buffs[sender].get("monkey", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
-			"messer", "klompen", "kiepe", "hocker":  # C-Liste Handwerk 2: [Buff, Sekunden]
-				var wb: Array = werkbank2.WIRKUNG[item]
-				buffs[sender][wb[0]] = maxf(float(buffs[sender].get(wb[0], 0.0)), now + float(wb[1]) * fz * werkbank2.dauer_mult())
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
 			"sporen":  # Update 43
 				buffs[sender]["pilz"] = maxf(float(buffs[sender].get("pilz", 0.0)), now + 240.0 * fz)
-			"eiskristall", "knubbel":
+			"eiskristall":
 				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 180.0 * fz)
 			"kiste":
 				_open_kiste(sender)
@@ -7956,6 +7953,7 @@ func load_game() -> void:
 		if gelesen.ersatz:
 			notify_local("Dieser Spielstand ist leider kaputt und es gibt keinen früheren. Du fängst neu an.")
 		return
+	SACHEN.spielstand(data)  # vor allem anderen: danach gibt es die alten Kennungen nicht mehr
 	if gelesen.ersatz:
 		notify_local("Dein letzter Spielstand war kaputt, deshalb spielst du jetzt mit dem Stand davor weiter.")
 	var hl = data.get("helpers", [])
@@ -8059,29 +8057,14 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 func _check_update(sofort := true) -> void:
 	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
 		return
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.timeout = 8.0
-	http.process_mode = Node.PROCESS_MODE_ALWAYS  # "Update suchen" geht auch in der Pause
-	var api := OS.get_environment("DS_UPDATE_API") if OS.has_environment("DS_UPDATE_API") else UPDATE_API  # nur zum Testen
-	if http.request(api + "?t=%d" % Time.get_unix_time_from_system()) != OK:
-		http.queue_free()
-		return
-	var res: Array = await http.request_completed
-	http.queue_free()
-	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		return  # offline oder kein Update-Server: einfach weiterspielen
-	var data = JSON.parse_string(res[3].get_string_from_utf8())
-	if typeof(data) != TYPE_DICTIONARY:
-		return
-	var latest := int(data.get("version", 0))
-	var url := str(data.get("pck", ""))
-	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
+	var da: Dictionary = await ABLAGE.suchen(self)
+	var latest: int = da.get("version", 0)
+	if latest <= VERSION:  # auch 0: offline oder kein Update-Server, einfach weiterspielen
 		return
 	var neu := latest > update_neu
 	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
-	update_url = url
+	update_url = da.pck
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
 		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
@@ -8284,7 +8267,7 @@ const BASE_LEVELS := [
 	{"name": "Dschungel-Dorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
 	{"name": "Holzfäller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
-const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6, "messer": 5, "klompen": 8, "kiepe": 12, "hocker": 10}  # Update 103 + C-Liste Handwerk 2 (werkbank2.gd)
+const CRAFTS := {"keil": 5, "sandale": 5, "scheuche": 6}  # Update 103 (werkbank2.gd)
 const MAX_PIECES := 1000
 
 var station_pos := {}
@@ -8299,6 +8282,7 @@ var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
 var build_mode := false
 var build_sel := 0
+var build_ding := ""        # Update 194: dieses Möbelstück aus dem Rucksack wird aufgestellt (aufstellen.gd)
 var build_rot := 0.0
 var build_ghost: Node3D
 var build_ghost_key := ""
@@ -8470,7 +8454,7 @@ func _tree_near(p: Vector3, r: float) -> bool:
 	return false
 
 
-func can_place(type: int, p: Vector3) -> String:
+func can_place(type: int, p: Vector3, rot := 0.0) -> String:
 	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
@@ -8489,7 +8473,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
 		return "Maximal %d Bauteile" % MAX_PIECES
-	return ""
+	return funktionen.aufstellen.frei(type, p, rot) if funktionen else ""  # Update 194: Möbel stecken nie in etwas
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -8497,7 +8481,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if not multiplayer.is_server() or not is_finite(rot):
 		return
 	var sender := _sender()
-	var why := can_place(type, pos)
+	var why := can_place(type, pos, rot)
 	if why != "":
 		_tell(sender, why)
 		return
@@ -8519,7 +8503,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
+func add_piece(id: int, type: int, pos: Vector3, rot: float, ding := "") -> void:
 	if pieces.has(id) or type < 0 or type >= PIECES.size():
 		return
 	var n := _new_piece_node(type, pos, rot, true)
@@ -8528,6 +8512,8 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 			c.set_meta("piece_id", id)
 	piece_root.add_child(n)
 	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
+	if ding != "":  # Update 194: ein Möbelstück aus dem Rucksack (aufstellen.gd)
+		pieces[id]["ding"] = ding
 	next_piece = maxi(next_piece, id + 1)
 	if type == RACK_T or (foerder and type == foerder.lager_t()):
 		_fill_racks.call_deferred()
@@ -8540,7 +8526,10 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 func req_remove_piece(id: int) -> void:
 	if not multiplayer.is_server() or not pieces.has(id):
 		return
-	wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
+	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
+		_give(_sender(), pieces[id].ding, 1)
+	else:
+		wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
 	remove_piece.rpc(id)
 	_send_team(0, "")
 
@@ -8564,14 +8553,14 @@ func sync_pieces(data: Array) -> void:
 	pieces.clear()
 	for d in data:
 		if typeof(d) == TYPE_ARRAY and d.size() >= 5:
-			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]))
+			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]), str(d[6]) if d.size() > 6 and funktionen.aufstellen.MOEBEL.has(str(d[6])) else "")
 
 
 func _pieces_data() -> Array:
 	var out := []
 	for id in pieces:
 		var p: Dictionary = pieces[id]
-		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)])
+		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)] + ([p.ding] if p.has("ding") else []))
 	return out
 
 
@@ -8656,13 +8645,14 @@ func _update_base_visuals() -> void:
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
 
-func toggle_build() -> void:
+func toggle_build(ding := "") -> void:
 	build_mode = not build_mode
+	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
 	if build_mode:
 		open_overlay("")
-		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.")
+		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
 	_set_ghost("")
 
 
@@ -8702,6 +8692,8 @@ func _paint_ghost(n: Node, m: Material) -> void:
 
 
 func _build_tick() -> void:
+	if build_mode and build_ding != "" and int(my_inv.get(build_ding, 0)) < 1:  # alles aufgestellt
+		toggle_build()
 	if not build_mode or local_player == null or not is_instance_valid(local_player):
 		_set_ghost("")
 		return
@@ -8733,8 +8725,8 @@ func _build_tick() -> void:
 	else:
 		if foerder:
 			foerder.bau_ende()
-		why = can_place(avail[build_sel], p)
-	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
+		why = can_place(avail[build_sel], p, build_rot)
+	if why == "" and build_ding == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 		why = "Zu wenig Holz im Holzlager"
 	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
 		why = "Zu wenig Geld (Deko-Shop)"
@@ -8746,6 +8738,8 @@ func _build_tick() -> void:
 
 
 func _avail_pieces() -> Array:
+	if build_ding != "":
+		return [funktionen.aufstellen.typ(build_ding)]
 	var out := []
 	for i in PIECES.size():
 		if PIECES[i].lvl <= base_level:
@@ -8771,7 +8765,10 @@ func _build_input(event: InputEvent) -> bool:
 				elif foerder and foerder.ist_band(avail[build_sel]):
 					foerder.bau_klick(build_pos)
 				else:
-					req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
+					if build_ding != "":
+						funktionen.aufstellen.req_aufstellen.rpc_id(1, build_ding, build_pos, build_rot)
+					else:
+						req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
 					local_player.hammer_t = 0.35  # Update 59: Hammerschlag
 					play_sfx("klack", build_pos, -2.0, randf_range(0.9, 1.1))
 				return true
@@ -8794,6 +8791,9 @@ func _build_input(event: InputEvent) -> bool:
 
 
 func build_hint() -> String:
+	if build_ding != "":
+		var hat := tr("Im Rucksack: %d") % int(my_inv.get(build_ding, 0))
+		return hat if mobile else tr("AUFSTELLEN") + "  ·  " + hat + "\n" + tr("[R] drehen   [Linksklick] aufstellen   [Rechtsklick] einpacken   [B] fertig")
 	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
 		return "Holz im Lager: %s" % fmt(wood_store)
 	var avail := _avail_pieces()
@@ -9827,6 +9827,7 @@ func _einstellungen_lesen() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+		SACHEN.einstellungen(cfg)
 		cfg.vollbild = BILDSCHIRM.vollbild_gewollt(cf)
 		if not cf.has_section_key("einstellungen", "umgebung"):  # hing früher am Effekte-Regler: klingt nach dem Update wie vorher
 			cfg.umgebung = cfg.sfx
@@ -10760,10 +10761,10 @@ func _selftest() -> void:
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
 		req_craft("keil")  # Update 103: Werkbank baut Holzsachen
-		if wood_store != 20 or int(inv.get(1, {}).get("keil", 0)) < 1:
+		if wood_store != 19 or int(inv.get(1, {}).get("keil", 0)) < 1:
 			fails.append("basteln")
 		req_remove_piece(pieces.keys()[0] if not pieces.is_empty() else -1)
-		if not pieces.is_empty() or wood_store != 26:
+		if not pieces.is_empty() or wood_store != 25:
 			fails.append("abreissen")
 		req_place(10, bp, PI / 2.0)
 		req_place(13, bp + Vector3(8, 0, 0), 0.0)
@@ -10819,6 +10820,10 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(await absturz.selbsttest())
 		fails.append_array(UPDATEPRUEF.selbsttest())
+		fails.append_array(await ABLAGE.selbsttest(self))
+		juke.fetch_library()
+		if juke.lib.size() < 20 or juke.lib.any(func(e): return not FileAccess.file_exists(juke.LIB + e.f)):
+			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
@@ -10861,6 +10866,7 @@ func _selftest() -> void:
 			fails.append_array(wurf.selbsttest())
 			fails.append_array(industrie.selbsttest())
 			fails.append_array(werkbank2.selbsttest())
+			fails.append_array(SACHEN.selbsttest(self))
 		if stoerer and totems and spiel:  # C7: Störenfriede, Totems, Glücksrad/Würfel/Auktion
 			fails.append_array(stoerer.selbsttest())
 			fails.append_array(totems.selbsttest())
@@ -12133,10 +12139,10 @@ func _shot() -> void:
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
 	if "--u104" in args and local_player and regal and rucksack3d:  # Update 104: Kontrollbilder Inventar
 		shot_posen.append(["regal", func():
-			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "tabak": 9}
+			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
 			await get_tree().create_timer(0.5).timeout
 			var rn: Node3D = regal.node
-			_pose(rn.global_transform * Vector3(0.6, 0.5, -3.6), rn.global_transform * Vector3(0, 1.2, 0), -0.05)])
+			_pose(rn.global_transform * Vector3(0, 0.5, -2.6), rn.global_transform * Vector3(0, 1.2, 0), -0.3)])
 		shot_posen.append(["rucksack", func():
 			my_inv = {"kokos": 3, "melone": 1, "banane": 4, "keil": 2, "juwel": 2, "harz": 7, "fisch": 2, "stuhl": 1, "kupfer": 5, "gold": 1}
 			_pose(local_player.position, local_player.position + Vector3(0, 1.5, -5), 0.0)
@@ -14967,7 +14973,7 @@ func _parrot_visuals(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 12: Angelteich
 
-const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 0.3], ["kugelfisch", 0.2, 1.0], ["goldfisch", 0.05, 4.0]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
+const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 0.3], ["goldfisch", 0.25, 1.6]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
 var fish_state := ""   # "", "wait", "bite"
 var fish_t := 0.0
 var fish_msg := ""
@@ -15003,7 +15009,7 @@ func _fill_teich() -> void:
 				_fill_overlay()]], "card_max", -1, true)
 	guistil.leiste(overlay_body, "Was beißt hier?")
 	var ra: GridContainer = guistil.raster(overlay_body)
-	for f in [["fisch", "Am Lagerfeuer grillen"], ["kugelfisch", "Selten"], ["goldfisch", "Sehr selten. Nachts beißt er doppelt so oft"], ["stiefel", "Tja, Pech"]]:
+	for f in [["fisch", "Am Lagerfeuer grillen"], ["goldfisch", "Selten. Nachts beißt er öfter"], ["stiefel", "Tja, Pech"]]:
 		guistil.kachel(ra, "item_" + f[0], Color(0.5, 0.75, 1.0), ITEMS[f[0]].name, "%s\nBringt [b]%s[/b]" % [f[1], fmt(item_value(f[0]))], [])
 
 
@@ -15136,7 +15142,7 @@ func _fish_tick(delta: float) -> void:
 
 func fish_roll(night: bool) -> String:
 	var r := randf()
-	if night and r < 0.05:  # nachts doppelt so viele Goldfische
+	if night and r < 0.05:  # nachts mehr seltene Fische
 		return "goldfisch"
 	for f in FISH_TABLE:
 		r -= f[1]
@@ -15172,9 +15178,6 @@ func req_fish() -> void:
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fürs Sammelbuch!")
 	elif f == "ente":
 		_send_team(0, "QUIETSCH! %s hat eine Gummi-Ente geangelt!" % _pname(sender))
-	elif f == "goldfisch":
-		_send_team(0, "%s hat einen GOLDFISCH geangelt! +%s Geld!" % [_pname(sender), fmt(bonus)])
-		play_fanfare.rpc()
 	else:
 		_tell(sender, "%s gefangen! +%s Geld" % [ITEMS[f].name, fmt(bonus)])
 
@@ -16710,8 +16713,6 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 	fritz_tab = mini(fritz_tab, 2 + mehr.size())
 	guistil.reiter(overlay_body, ["Fritz' Lieder", "Deine Lieder", "Bibliothek"] + mehr, fritz_tab, func(i: int):
 		fritz_tab = i
-		if i == 2 and juke.lib_state in ["", "fehler"]:
-			juke.fetch_library()
 		_fill_overlay())
 	match fritz_tab:
 		0:
@@ -16740,25 +16741,20 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 					var fn: String = f
 					_song_card(rg, fn.get_basename().replace("_", " "), "Alle hören mit", "Abspielen", func(): radio_send(fn))
 		2:
-			if juke.lib_state == "laedt" or juke.lib_state == "":
-				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek wird geladen ...", "", [])
-				if juke.lib_state == "":
-					juke.fetch_library()
-			elif juke.lib_state == "fehler":
-				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek nicht erreichbar", "Hast du Internet?", [["Nochmal", true, func(): juke.fetch_library()]], "card_off", -1, true)
-			else:
-				guistil.hinweis(overlay_body, "Einmal laden, dann steht das Lied für immer bei \"Deine Lieder\".")
-				var grid: GridContainer = guistil.raster(overlay_body)
-				for e in juke.lib:
-					var ent: Dictionary = e
-					var sub: String = str(ent.get("k", ""))
-					if juke.has_file(str(ent.get("f", ""))):
-						var fp: String = juke.DIR + str(ent.f).get_file()
-						_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))
-					else:
-						_song_card(grid, str(ent.t), sub, "Laden", func():
-							juke.download(ent)
-							notify_local("Lade: " + str(ent.t)))
+			if juke.lib.is_empty():
+				juke.fetch_library()
+			guistil.hinweis(overlay_body, "Einmal laden, dann steht das Lied für immer bei \"Deine Lieder\".")
+			var grid: GridContainer = guistil.raster(overlay_body)
+			for e in juke.lib:
+				var ent: Dictionary = e
+				var sub: String = str(ent.get("k", ""))
+				if juke.has_file(str(ent.get("f", ""))):
+					var fp: String = juke.DIR + str(ent.f).get_file()
+					_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))
+				else:
+					_song_card(grid, str(ent.t), sub, "Laden", func():
+						juke.download(ent)
+						notify_local("Lade: " + str(ent.t)))
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
@@ -17236,7 +17232,7 @@ func _build_bar_tick() -> void:
 	if not show:
 		return
 	var avail := _avail_pieces()
-	var key := "%d/%d/%d" % [build_sel, avail.size(), wood_store]
+	var key := "%d/%d/%d/%s%d" % [build_sel, avail.size(), wood_store, build_ding, int(my_inv.get(build_ding, 0))]
 	if key == build_bar_key:
 		return
 	build_bar_key = key
@@ -17247,7 +17243,7 @@ func _build_bar_tick() -> void:
 		if idx < 0 or idx >= avail.size():
 			continue
 		var t: int = avail[idx]
-		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
+		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
@@ -17259,6 +17255,8 @@ func _build_bar_tick() -> void:
 			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
 		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
 			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+		if build_ding != "":
+			ic = icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -17268,6 +17266,8 @@ func _build_bar_tick() -> void:
 			v.add_child(tr)
 		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
 		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld * geld_s())]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
+		if build_ding != "":
+			l.text = tr(PIECES[t].name) + "\n" + tr("Noch %d") % int(my_inv.get(build_ding, 0))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
@@ -20770,6 +20770,7 @@ func jz_sell() -> float:
 
 func _build_auftraege() -> void:
 	auf_board = Node3D.new()
+	auf_board.name = "Aufgaben"
 	auf_board.position = AUF_POS
 	auf_board.basis = Basis.looking_at(FIRE_POS - AUF_POS, Vector3.UP)
 	add_child(auf_board)

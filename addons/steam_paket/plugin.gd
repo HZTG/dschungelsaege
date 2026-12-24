@@ -2,8 +2,8 @@
 extends EditorPlugin
 ## Nur beim Export (nie im Spiel): In den Vorlagen mit dem Merkmal "steam" fehlen in den gemeinsamen Modell-Dateien die Teile,
 ## die Steam nie zeigt (plattform.gd ERSATZ und WEG), en.json trägt schon die neuen englischen Sätze
-## aus harmlos.json, und die Lieder-Bibliothek liegt dabei.
-## Ganze Dateien (alte Bilder, Dreh-Spiel) stehen in export_presets.cfg unter exclude_filter. Alle anderen Vorlagen bleiben unberührt.
+## aus harmlos.json.
+## Ganze Dateien (alte Bilder, Dreh-Spiel) stehen in export_presets.cfg unter exclude_filter. In allen anderen Vorlagen kommt nur die Lieder-Bibliothek dazu.
 
 var paket := Paket.new()
 
@@ -27,10 +27,9 @@ class Paket extends EditorExportPlugin:
 
 	func _export_begin(features: PackedStringArray, _debug: bool, _path: String, _flags: int) -> void:
 		steam = "steam" in features
-		if steam:   # die Lieder-Bibliothek holt sich Steam aus dem Paket statt aus dem Netz (jukebox.gd); .gdignore hält sie sonst draußen
-			for d in DirAccess.get_files_at("res://lieder"):
-				if d.ends_with(".mid") or d == "index.json":
-					add_file("res://lieder/" + d, FileAccess.get_file_as_bytes("res://lieder/" + d), false)
+		for d in DirAccess.get_files_at("res://lieder"):   # die Lieder-Bibliothek (jukebox.gd) für jede Fassung; .gdignore hält sie sonst draußen
+			if d.ends_with(".mid") or d == "index.json":
+				add_file("res://lieder/" + d, FileAccess.get_file_as_bytes("res://lieder/" + d), false)
 
 	func _begin_customize_scenes(_platform: EditorExportPlatform, features: PackedStringArray) -> bool:
 		return "steam" in features

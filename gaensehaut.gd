@@ -18,7 +18,7 @@ var pending := {}             # Host: peer -> [3 Schluessel]
 const KARTEN := {
 	"gold": {"name": "Goldene Frucht", "text": "Doppeltes Geld fürs Team, 30 s", "item": "gold", "n": 1, "icon": "item_gold"},
 	"juwel": {"name": "Tempel-Juwel", "text": "Ein funkelndes Juwel", "item": "juwel", "n": 1, "icon": "item_juwel"},
-	"goldfisch": {"name": "Goldfisch", "text": "Wertvoll beim Händler", "item": "goldfisch", "n": 1, "icon": "item_goldfisch"},
+	"goldfisch": {"name": "3 seltene Fische", "text": "Wertvoll beim Händler", "item": "goldfisch", "n": 3, "icon": "item_goldfisch"},
 	"eis": {"name": "Eiskristall", "text": "Doppelt so stark hacken, 3 Min", "item": "eiskristall", "n": 1, "icon": "item_eiskristall"},
 	"sporen": {"name": "Leuchtsporen", "text": "+1 Stamm pro Baum, 4 Min", "item": "sporen", "n": 1, "icon": "item_sporen"},
 	"melonen": {"name": "3 Melonen", "text": "Je 60 s doppelt hacken", "item": "melone", "n": 3, "icon": "item_melone"},

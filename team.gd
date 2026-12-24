@@ -1,6 +1,6 @@
 extends Node
 ## Update 161: Freundes-Platz im Camp. Ein Ort für alles, was man zusammen macht:
-## Zettel-Brett (Aufgaben und Nachrichten), Wippe für zwei, Überraschungs-Kiste, Barbier, Schnitzbank für Axtgriffe,
+## Zettel (Aufgaben und Nachrichten, sie hängen am Zettel-Brett am Lagerfeuer, campleute.gd), Wippe für zwei, Überraschungs-Kiste, Barbier, Schnitzbank für Axtgriffe,
 ## Kamera auf dem Stativ (Gruppenfoto) und das Erinnerungsbuch.
 ## Kinder: quatsch.gd (Streiche, Handschlag, Pfeife), rueckblick.gd (Titel, Zeitraffer, Buch), helferherz.gd (Rufe, Wünsche).
 ## Der Host prüft jede Anfrage (Abstand, Zahl, wem es gehört). Daten: prog.zettel, .kiste, .bart_stil, .griff
@@ -14,7 +14,7 @@ const TIPPS := [
 	"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche."]
 const PLATZ := AABB(Vector3(-3.69, 0.1, -3.39), Vector3(7.38, 3.2, 6.78))
 const RINGE := [24.0, 30.0, 36.0, 42.0, 48.0, 54.0]
-const BRETT := Vector3(0, 0, 2.7)
+const SCHILD := Vector3(0, 0, 2.7)
 const BUCH := Vector3(2.35, 0, 2.55)
 const STUHL := Vector3(-2.75, 0, 1.05)
 const SPIEGEL := Vector3(-2.75, 0, 2.6)
@@ -58,9 +58,6 @@ var kurbel: Node3D
 var kasper: Node3D
 var stativ: Node3D
 var lampe: MeshInstance3D
-var zettel_n: Array = []
-var zettel_sig := "-"
-var hinweis_l: Label3D
 var wippe := [0, 0]            # alle: wer sitzt links und rechts
 var w_soll := 0.28             # wohin sie kippt (Winkel um z, plus = rechts oben)
 var w_ist := 0.28
@@ -92,9 +89,8 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "FreundesPlatz"
 	main.add_child(node)
-	fk.teil(node, GLB, "ZettelBrett", BRETT)
-	fk.schild(node, "FREUNDES-PLATZ", BRETT + Vector3(0, 2.3, -0.33), 46, Color(0.3, 0.15, 0.05))
-	hinweis_l = fk.schild(node, "", BRETT + Vector3(0, 1.45, -0.07), 34, Color(0.42, 0.26, 0.12))
+	fk.teil(node, "tafeln", "FreundeSchild", SCHILD)
+	fk.schild(node, "FREUNDES-PLATZ", SCHILD + Vector3(0, 2.05, -0.14), 62, Color(0.3, 0.15, 0.05))
 	fk.teil(node, GLB, "BuchPult", BUCH)
 	fk.teil(node, GLB, "BarbierStuhl", STUHL, PI)
 	fk.teil(node, GLB, "BarbierSpiegel", SPIEGEL)
@@ -119,7 +115,7 @@ func bauen() -> void:
 	lampe = fk.teil(stativ, GLB, "StativLampe", Vector3(0.16, 1.76, 0.02))
 	lampe.visible = false
 	stativ.visible = false
-	fk.kollision(node, [[Vector3(3.0, 2.5, 0.3), BRETT + Vector3(0, 1.25, 0)], [Vector3(0.8, 1.2, 0.6), BUCH + Vector3(0, 0.6, 0)], [Vector3(0.9, 1.0, 1.0), STUHL + Vector3(0, 0.5, 0)],
+	fk.kollision(node, [[Vector3(0.3, 2.3, 0.3), SCHILD + Vector3(1.33, 1.15, 0)], [Vector3(0.3, 2.3, 0.3), SCHILD + Vector3(-1.33, 1.15, 0)], [Vector3(0.8, 1.2, 0.6), BUCH + Vector3(0, 0.6, 0)], [Vector3(0.9, 1.0, 1.0), STUHL + Vector3(0, 0.5, 0)],
 		[Vector3(1.4, 2.0, 0.3), SPIEGEL + Vector3(0, 1.0, 0)], [Vector3(0.9, 0.75, 1.1), KISTE + Vector3(0, 0.37, 0)], [Vector3(0.6, 0.9, 1.5), BANK + Vector3(0, 0.45, 0)], [Vector3(0.8, 0.8, 0.8), WIPPE + Vector3(0, 0.4, 0)]])
 	fk.verstecken(self)
 
@@ -147,7 +143,7 @@ func target(_pos: Vector3) -> Array:
 		return ["stativ"]
 	if not fk.nah(node, 9.0):
 		return []
-	for z in [["zettel", BRETT + Vector3(0, 1.5, 0), 3.6, 0.8], ["buch", BUCH + Vector3(0, 1.1, 0), 2.6, 0.86], ["barbier", STUHL + Vector3(0, 0.9, 0), 2.6, 0.84],
+	for z in [["buch", BUCH + Vector3(0, 1.1, 0), 2.6, 0.86], ["barbier", STUHL + Vector3(0, 0.9, 0), 2.6, 0.84],
 			["kiste", KISTE + Vector3(0, 0.6, 0), 2.8, 0.84], ["griff", BANK + Vector3(0, 0.9, 0), 2.7, 0.84]]:
 		if fk.schaut(welt(z[1]), z[2], z[3]):
 			return [z[0]]
@@ -167,8 +163,6 @@ func prompt(t: Array) -> String:
 			return "[E] Beutel herunterholen" if quatsch.traegt.has(main._my_id()) else "[E] Beutel: nur auf den Schultern eines Freundes zu erreichen"
 		"stativ":
 			return "[E] Kamera auf dem Stativ"
-		"zettel":
-			return "[E] Zettel-Brett: Aufgaben und Nachrichten"
 		"buch":
 			return "[E] Erinnerungsbuch aufschlagen"
 		"barbier":
@@ -192,8 +186,6 @@ func use(t: Array) -> void:
 			quatsch.req_beutel.rpc_id(1, str(t[1]))
 		"stativ":
 			zeig("foto", stativ.global_position)
-		"zettel":
-			zeig("zettel", welt(BRETT))
 		"buch":
 			rueck.buch_auf()
 		"barbier":
@@ -250,11 +242,10 @@ func _bei(s: int, p: Vector3, r := 5.0) -> bool:
 	return pl != null and node != null and main._flat(pl.global_position).distance_to(main._flat(welt(p))) < r
 
 
-## am Zettel-Brett oder am Klatsch-Brett (dasselbe Fenster)
 func _am_brett(s: int) -> bool:
 	var pl = main._player(s)
 	var kb: Node3D = fk.campleute.node
-	return _bei(s, BRETT, 7.0) or (pl != null and kb != null and main._flat(pl.global_position).distance_to(main._flat(kb.global_position)) < 7.0)
+	return pl != null and kb != null and main._flat(pl.global_position).distance_to(main._flat(kb.global_position)) < 7.0
 
 
 func _zu_schnell(s: int, was: String, ms: int) -> bool:
@@ -953,34 +944,7 @@ func _zettel_tick() -> void:
 		return
 
 
-func _zettel_zeigen() -> void:
-	var l := zettel()
-	var sig := str(l.map(func(z): return [z.id, z.da, stand_von(z)]))
-	if sig == zettel_sig:
-		return
-	zettel_sig = sig
-	for n in zettel_n:
-		n.queue_free()
-	zettel_n.clear()
-	hinweis_l.text = "Noch kein Zettel.\nHäng einen auf!" if l.is_empty() else ""
-	for i in mini(l.size(), ZETTEL_MAX):
-		var z: Dictionary = l[i]
-		var p := Node3D.new()
-		p.position = BRETT + Vector3(0.93 - 0.62 * (i % 4), 1.93 - 0.58 * (i / 4), -0.085)
-		p.rotation.z = [0.05, -0.04, 0.02, -0.06][i % 4]
-		node.add_child(p)
-		fk.teil(p, GLB, "Zettel", Vector3.ZERO)
-		var t: Label3D = fk.schild(p, ("%s\n%s" % [zettel_text(z), "%d / %d" % [stand_von(z), int(z.soll)]]) if str(z.key) != "" else zettel_text(z), Vector3(0, -0.2, -0.018), 26, Color(0.2, 0.12, 0.06))
-		t.pixel_size = 0.0019
-		t.width = 235
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		t.visibility_range_end = 14.0
-		if z.da:
-			fk.teil(p, GLB, "ZettelFertig", Vector3(0, -0.02, -0.02))
-		zettel_n.append(p)
-
-
-## Zettel und Klatsch hängen an zwei Brettern, das Fenster ist dasselbe: man kommt an beiden an beides
+## Zettel und Klatsch hängen am selben Brett
 func brett_reiter(offen: int) -> void:
 	main.guistil.reiter(main.overlay_body, ["Zettel", "Klatsch"], offen, func(i: int):
 		if i == 0:
@@ -1110,8 +1074,6 @@ func _process(delta: float) -> void:
 	_griffe_zeigen()
 	if not int(st.trag) and stativ.visible != node.visible:
 		_stativ_ort()
-	if fk.nah(node, 45.0):
-		_zettel_zeigen()
 
 
 ## Host: main ruft das, wenn jemand dazukommt
@@ -1125,7 +1087,7 @@ func an_neuen(id: int) -> void:
 			return
 		var n: int = zettel().filter(func(z): return not z.da and str(z.fuer) in ["", main._pname(id)] and str(z.von) != main._pname(id)).size()
 		if n > 0:
-			main._tell(id, "Am Freundes-Platz hängt 1 Zettel für dich." if n == 1 else "Am Freundes-Platz hängen %d Zettel für dich." % n))
+			main._tell(id, "Am Zettel-Brett hängt 1 Zettel für dich." if n == 1 else "Am Zettel-Brett hängen %d Zettel für dich." % n))
 
 
 # ================================================================ Prüfen
@@ -1209,7 +1171,6 @@ func selbsttest() -> Array:
 	main.inv[1] = inv0
 	lp.global_position = ort
 	lp.velocity = Vector3.ZERO
-	zettel_sig = "-"
 	return f
 
 
@@ -1258,7 +1219,7 @@ func posen() -> void:
 		aufhaengen(1, 5, 0, "", "")
 		main.prog.zettel[1].da = true
 		main._pose(welt(Vector3(0.6, 0.4, -7.4)), welt(Vector3(0, 1.0, 0)), -0.12))
-	bild.call("brett", func(): main._pose(welt(Vector3(0.2, 0.2, 0.0)), welt(BRETT), 0.02))
+	bild.call("brett", func(): main._pose(fk.campleute.node.global_transform * Vector3(0.2, 0.2, -2.7), fk.campleute.node.global_position, 0.02))
 	bild.call("wippe", func():
 		wippe = [71, 72]
 		w_soll = 0.28
@@ -1310,7 +1271,7 @@ func posen() -> void:
 	bild.call("zeigen", func():
 		hin.call(leute[0], welt(Vector3(-0.8, 0, -8)), welt(Vector3(0, 0, -12)))
 		hin.call(leute[2], welt(Vector3(1.2, 0, -8)), welt(Vector3(0, 0, -12)))
-		main.ping_fx(71, welt(BRETT + Vector3(0, 2.6, 0)), "Schau mal da!")
+		main.ping_fx(71, welt(SCHILD + Vector3(0, 2.6, 0)), "Schau mal da!")
 		quatsch.pfiff_fx(73, leute[2].position)
 		main._pose(welt(Vector3(0.2, 0.2, -11.4)), welt(Vector3(0, 0, -7)), 0.12), 0.7)
 	bild.call("griff", func():
@@ -1324,7 +1285,7 @@ func posen() -> void:
 		auf_freund(71)
 		main.overlay_layer.visible = true)
 	bild.call("fenster_zettel", func():
-		zeig("zettel", welt(BRETT))
+		zeig("zettel", fk.campleute.node.global_position)
 		main.overlay_layer.visible = true)
 	bild.call("fenster_griff", func():
 		zeig("griff", welt(BANK))

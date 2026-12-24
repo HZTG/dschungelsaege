@@ -198,7 +198,8 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 			bett_aufgabe = WorkerThreadPool.add_task(func(): bett_fertig = _wavs({"b": KL.bett(bett_will)}).b)
 		elif teppich != "" and not betten.has(teppich):
 			bett_will = teppich
-			bett_aufgabe = WorkerThreadPool.add_task(func(): bett_fertig = main.zonen._pad(akkord))
+			var noten := akkord.duplicate()  # feste Listen (STIMMUNG) sind in Godot 4.4 nicht fadensicher
+			bett_aufgabe = WorkerThreadPool.add_task(func(): bett_fertig = main.zonen._pad(noten))
 	elif WorkerThreadPool.is_task_completed(bett_aufgabe):
 		WorkerThreadPool.wait_for_task_completion(bett_aufgabe)
 		bett_aufgabe = -1

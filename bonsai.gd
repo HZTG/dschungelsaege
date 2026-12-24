@@ -111,10 +111,10 @@ func req_form(was: String, i: int, w: int) -> void:
 			if w < 0 or w >= SCHALEN.size() or w == int(d.schale):
 				return
 			if w == SCHALE_MORGEN and not bool(d.get("morgen", false)):
-				if main.hat(s, "morgenholz") < MORGEN_HOLZ:
-					main._tell(s, "Dafür brauchst du %d Morgenrot-Holz. Das gibt es nur von glühenden Bäumen bei Sonnenaufgang." % MORGEN_HOLZ)
+				if main.hat(s, "edelholz") < MORGEN_HOLZ:
+					main._tell(s, "Dafür brauchst du %d Edelholz. Das gibt es von glühenden Bäumen bei Sonnenaufgang und in der Baumschule." % MORGEN_HOLZ)
 					return
-				main.nimm(s, "morgenholz", MORGEN_HOLZ)
+				main.nimm(s, "edelholz", MORGEN_HOLZ)
 				main._send_inv(s)
 				d["morgen"] = true
 			d.schale = w
@@ -268,7 +268,7 @@ func _process(delta: float) -> void:
 	if tick <= 0.0:
 		tick = 0.5
 		_zeigen()
-		var s := str(alle().get(ich(), {})) + str(main.hat(1, "morgenholz") if multiplayer.is_server() else 0)
+		var s := str(alle().get(ich(), {})) + str(main.hat(1, "edelholz") if multiplayer.is_server() else 0)
 		if main.overlay_kind == "bonsai" and s != fenster_sig:
 			main.overlay_auffrischen()
 		fenster_sig = s
@@ -351,7 +351,7 @@ func fenster(o: Control) -> void:
 	for a in SCHALEN.size():
 		var t: String = SCHALEN[a][0]
 		if a == SCHALE_MORGEN and not bool(d.get("morgen", false)):
-			t += ": %d Morgenrot-Holz" % MORGEN_HOLZ
+			t += ": %d Edelholz" % MORGEN_HOLZ
 		main._btn(g, "✓ " + tr(t) if a == int(d.schale) else t, a != int(d.schale), func(): req_form.rpc_id(1, "schale", 0, a))
 	for b in o.find_children("*", "Button", true, false):
 		if b.get_parent() is GridContainer:
@@ -379,8 +379,10 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("bonsai", null)
 	var alt_b = main.prog.get("blatt", null)
 	var inv_alt: Dictionary = main.inv.get(1, {}).duplicate()
+	var regal_alt: Dictionary = main.prog.get("regal", {})  # Edelholz im Regal zählt bei hat() mit
 	main.prog["bonsai"] = {}
 	main.prog["blatt"] = {}
+	main.prog["regal"] = {}
 	main.inv[1] = {}
 	req_pflanzen()
 	var who: String = main._pname(1)
@@ -399,9 +401,9 @@ func selbsttest() -> Array:
 		req_form("schale", 0, SCHALE_MORGEN)  # ohne Holz: nein
 		if int(d.bieg[0]) != 3 or int(d.ast[2]) != 0 or int(d.art) != 0 or int(d.schale) != 0:
 			f.append("bonsai form %s" % str(d))
-		main.inv[1] = {"morgenholz": MORGEN_HOLZ}
+		main.inv[1] = {"edelholz": MORGEN_HOLZ}
 		req_form("schale", 0, SCHALE_MORGEN)
-		if int(d.schale) != SCHALE_MORGEN or main.hat(1, "morgenholz") != 0:
+		if int(d.schale) != SCHALE_MORGEN or main.hat(1, "edelholz") != 0:
 			f.append("bonsai morgen-schale")
 		d.tage = 99
 		d.bieg = [3, 3, 3]
@@ -416,6 +418,7 @@ func selbsttest() -> Array:
 				break
 		n.queue_free()
 	main.inv[1] = inv_alt
+	main.prog["regal"] = regal_alt
 	for e in [["bonsai", alt], ["blatt", alt_b]]:
 		if e[1] == null:
 			main.prog.erase(e[0])

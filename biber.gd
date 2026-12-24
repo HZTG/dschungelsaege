@@ -120,7 +120,7 @@ func fangen(s: int) -> void:
 		main._tell(s, "Die Biber sagen: genug Fisch für heute. Nach der Nacht im Camp gibt es neuen!")
 		return
 	fk.heute_plus(s, "biberfisch")
-	var it: String = "kugelfisch" if randf() < 0.2 else "fisch"
+	var it: String = "goldfisch" if randf() < 0.2 else "fisch"
 	main._give(s, it, 1)
 	main._tell(s, "Platsch! Du hast etwas im Kescher: %s." % main.ITEMS[it].name)
 	main.sync_prog.rpc(main.prog)
