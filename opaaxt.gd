@@ -2,7 +2,7 @@ extends Node
 ## Update 163: Opas Axt wird in fünf Stufen zur Legende, und der Übungsstamm an der Schmiede.
 ## - Stufe 1 bringt Opa selbst (anfang.gd). Für jede weitere hat er eine echte Aufgabe (Fenster bei Opa am Lagerfeuer, Reiter "Opas Axt").
 ##   Ist sie geschafft, nimmt er die Axt, macht sie besser und drückt sie einem wieder in die Hand: kleine Szene, neue Gestalt, neues Können.
-## - Sie wächst mit: nach WACHS Bäumen in einer härteren Zone ist sie so stark wie die Äxte von dort.
+## - Sie wächst mit: mit WACHS Bäumen in einer härteren Zone, und sie ist nie schwächer als eine gefundene Axt (beute.opa_lernt).
 ## - Was sie kann, steht als Eigenschaft an der Axt: domino (main._domino), funken und riese (beute.schlag_mult), erz (main.req_mine),
 ##   blitz (schlag() hier), weich (player.gd fragt spuert()).
 ## - Übungsstamm: zwei gleiche Holztürme, links schlägt dein Werkzeug, rechts das nächste. So sieht man vor dem Kauf, was es bringt.
@@ -110,9 +110,11 @@ func gefaellt(peer: int, idx: int) -> void:
 	a["g"] = int(a.get("g", 0)) + 1
 	if int(a.g) >= WACHS:
 		a["g"] = 0
+		var vorher: float = main.beute.tempo_dmg(a)
 		a["z"] = z
 		main._send_team(0, "")
-		main._tell(peer, "Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker." % z)
+		if main.beute.tempo_dmg(a) > vorher:  # hat sie schon mehr von einer gefundenen Axt gelernt, ändert die Zone nichts
+			main._tell(peer, "Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker." % z)
 
 
 ## Host (beute.on_special): Boss, Wächter, Ent, Mega

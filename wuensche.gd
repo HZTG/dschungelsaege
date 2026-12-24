@@ -414,5 +414,20 @@ func innen_check() -> Array:
 	return []
 
 
+## Kontrollbilder: am Brett im Camp hämmert der Bau-Kapi
 func posen() -> void:
-	pass
+	for wo in ORT:
+		main.shot_posen.append(["brett_" + wo, func():
+			main.unlocked_zone = main.MAX_ZONE
+			main.day_time = 0.42
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+			main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
+			main.prog["wuensche"] = {}
+			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "t": 480.0}
+			for i in 2:
+				main._pose(ort(wo) * Vector3(1.0, 0.2, -4.5), ort(wo) * Vector3(1.0, 1.2, 0), 0.05)
+				main.zonen.sofort(ort(wo).origin)
+				await get_tree().create_timer(1.5).timeout
+			if bretter.has(wo):
+				for t in main.stationen._treffer(bretter[wo].n, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(1.1, 0.2, -0.7), Vector3(1.4, 1.6, 1.3))):
+					print("BRETTCHECK %s %s" % [wo, t.get_path()])])
