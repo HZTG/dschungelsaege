@@ -14051,7 +14051,7 @@ func book_entries() -> Array:
 	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
 	out.append(["gross", "Großauftrag geschafft", "auftrag"])
 	for k in ITEMS:
-		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
+		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists(PLATTFORM.bild("item_" + k)) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
 	for i in hmarkt.ARTEN:  # der Drohnen-Schwarm bewirbt sich nie
