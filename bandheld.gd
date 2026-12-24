@@ -61,6 +61,7 @@ var uebt_t := 0.0
 var naechstes := -1
 var gezaehlt := {}
 var lied_da := ["", 0]
+var frag_t := 4.0            # Gast: so lange nach dem Laden fragt er einmal nach, wo das Lied gerade ist
 
 
 # ---------------------------------------------------------------- Lage
@@ -158,11 +159,15 @@ func _lied_beginnt() -> void:
 	if main.juke.auto:
 		return
 	lied_da = [main.juke.title, main.juke.start_ms]
-	if main.juke.jetzt() < 1500:  # von vorn: alle spielen ganz mit
-		for s in wer:
-			wer[s][3] = 0
 	if ueb:
 		_ueben_aus()
+
+
+## Ein Lied fängt von vorn an: alle spielen ganz mit. Aus jukebox.play, nicht erst aus los_gehts: der Satz ist auf jedem Rechner verschieden
+## schnell fertig, und wer dazwischen einsteigt, hätte sonst nicht überall dieselben Noten
+func neues_lied() -> void:
+	for s in wer:
+		wer[s][3] = 0
 
 
 # ---------------------------------------------------------------- Host
@@ -196,7 +201,7 @@ func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool
 	var neu := wer.duplicate(true)
 	var kurz: bool = laeuft and BN.laenger(juke.daten).size() != juke.daten.size()
 	var von_vorn := frei and (lied >= 0 or not laeuft or kurz or ueben)
-	neu[s] = [instr, spur, clampi(stufe, 0, BN.STUFEN - 1), maxi(0, juke.jetzt()) + 2500 if laeuft and not von_vorn else 0]
+	neu[s] = [instr, spur, clampi(stufe, 0, BN.STUFEN - 1), maxi(0, juke.jetzt()) + 2500 if laeuft and not von_vorn and juke.jetzt() > -1000 else 0]
 	var titel: String = juke.title if laeuft and lied < 0 else ""
 	var daten: PackedInt32Array = juke.daten
 	stand.rpc(neu)
@@ -312,6 +317,19 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	main.sync_prog.rpc(main.prog)
 	if vorn:
 		main._send_team(0, "%s steht bei \"%s\" jetzt ganz oben auf der Tafel an der Bühne!" % [nm, titel])
+
+
+## Das Laden dauert, so lange lag das Lied beim Neuen zurück: einmal nachfragen und gleichziehen
+@rpc("any_peer", "call_remote", "reliable")
+func req_takt() -> void:
+	if multiplayer.is_server() and main.juke.playing and not main.juke.auto:
+		takt.rpc_id(multiplayer.get_remote_sender_id(), main.juke.title, main.juke.jetzt())
+
+
+@rpc("authority", "call_remote", "reliable")
+func takt(titel: String, ms: int) -> void:
+	if main.juke.playing and main.juke.title == titel and absi(main.juke.jetzt() - ms) > 150:
+		main.juke.start_ms = Time.get_ticks_msec() - ms
 
 
 # ---------------------------------------------------------------- Alle
@@ -604,6 +622,10 @@ func _process(delta: float) -> void:
 		return
 	if multiplayer.is_server():
 		_host(delta)
+	elif frag_t > 0.0:
+		frag_t -= minf(delta, 0.1)
+		if frag_t <= 0.0:
+			req_takt.rpc_id(1)
 	if headless or main.local_player == null:
 		return
 	if aus_t > 0.0 and not spiele:
