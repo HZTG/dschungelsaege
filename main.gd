@@ -5590,8 +5590,10 @@ func _update_hud(delta: float) -> void:
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
-		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 12.0
-		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
+		if not mobile:
+			_kompass_groesse()
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
+		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
@@ -9871,11 +9873,7 @@ func _apply_settings() -> void:
 		overlay.scale = Vector2.ONE * guistil.groesse()
 		if overlay_kind != "":
 			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
-	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
-		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-		compass.offset_left = -310.0 * ks
-		compass.offset_right = 310.0 * ks
-		compass.offset_bottom = 10.0 + 30.0 * ks
+	_kompass_groesse()
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
 
@@ -17983,14 +17981,24 @@ func _erf_tick(delta: float) -> void:
 func _build_compass() -> void:
 	compass = Control.new()
 	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-	compass.offset_left = -310.0 * ks
-	compass.offset_right = 310.0 * ks
 	compass.offset_top = 10
-	compass.offset_bottom = 10.0 + 30.0 * ks
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	compass.draw.connect(_draw_compass)
 	ui_root.add_child(compass)
+	ui_root.resized.connect(_kompass_groesse)
+	_kompass_groesse()
+
+
+## Adrian 18:21: größer und einstellbar. Links bleibt Platz fürs Geld, rechts für die Uhr
+func _kompass_groesse() -> void:
+	if compass == null:
+		return
+	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
+	var geld: float = maxf(340.0, stats_panel.get_rect().position.x + stats_panel.size.x * stats_panel.scale.x + 18.0) if stats_panel else 340.0
+	var halb := 310.0 * ks if mobile else minf(310.0 * ks, maxf(150.0, ui_root.size.x * 0.5 - geld))
+	compass.offset_left = -halb
+	compass.offset_right = halb
+	compass.offset_bottom = 10.0 + 30.0 * ks
 
 
 func _compass_x(ang: float, yaw: float, w: float) -> float:
