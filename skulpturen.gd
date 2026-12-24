@@ -102,7 +102,7 @@ func starten(s: int, motiv: String, abstand := true) -> bool:
 ## Zwischenstand vom Schnitzer (für die anderen und zum Weitermachen)
 @rpc("any_peer", "call_local", "unreliable")
 func req_stand(p: float, fein: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(p) or not is_finite(fein):
 		return
 	var b: Dictionary = pd().bock
 	if int(b.get("peer", 0)) != main._sender():
@@ -166,7 +166,7 @@ func req_start(motiv: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_fertig(fein: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(fein):
 		var s: int = main._sender()
 		if fertig(s, fein) < 0:
 			var b: Dictionary = pd().bock

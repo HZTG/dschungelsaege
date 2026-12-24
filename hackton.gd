@@ -179,7 +179,7 @@ func _leise() -> AudioStreamPlayer:
 func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol: float) -> void:
 	if bett_pl.is_empty():
 		return
-	var laut := float(main.cfg.sfx) / 100.0
+	var laut: float = main.klang_regler("bett_")
 	var art: String = "wind" if in_hoehle else ("nacht" if main.is_night() and z != 16 else ("blaetter" if z == 0 else BETT[clampi(z, 0, BETT.size() - 1)]))
 	if art != bett_art and betten.has(art):
 		bett_art = art

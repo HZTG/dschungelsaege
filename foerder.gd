@@ -121,7 +121,7 @@ func band_pruefen(a: Vector3, b: Vector3) -> String:
 	a = main._flat(a)
 	b = main._flat(b)
 	var len := a.distance_to(b)
-	if len < 1.5:
+	if not is_finite(len) or len < 1.5:
 		return "Zieh das Band länger"
 	if len > MAX_LEN:
 		return "Höchstens %d m am Stück (klick zwischendurch)" % int(MAX_LEN)
