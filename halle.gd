@@ -440,7 +440,7 @@ func _texte() -> void:
 			_schreibe(l, "HOLZ-BANDIT")
 			l.modulate = Color(1, 0.95, 0.6)
 		elif schild_bis[k] > 0.0 and schild_gut[k]:
-			l.modulate = Color(1, 0.95, 0.5) if int(anim_t * 6.0) % 2 == 0 else Color(0.5, 1.0, 0.5)
+			l.modulate = Color(1, 0.95, 0.5) if main.cfg.sanft or int(anim_t * 6.0) % 2 == 0 else Color(0.5, 1.0, 0.5)
 	_schreibe(tafeln[1], hut_msg if hut_msg != "" else "Wo ist die Nuss?\nEinsatz  %s" % main.fmt(bet(lvl[4])))
 	_schreibe(tafeln[2], hl_msg if hl_msg != "" else "Höher oder tiefer?\nEinsatz  %s" % main.fmt(bet(lvl[5])))
 
