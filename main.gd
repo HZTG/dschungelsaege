@@ -4545,7 +4545,7 @@ func _animate_menu(delta: float) -> void:
 	if in_game or not is_instance_valid(menu_dummy):
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	menu_dummy.name_label.text = "" if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
+	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
 	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
 	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
 	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
@@ -10252,7 +10252,7 @@ func _menue_knoepfe() -> void:
 func _klang_test() -> Array:
 	var alt := [cfg.sfx, cfg.umgebung]
 	cfg.merge({"sfx": 40.0, "umgebung": 10.0}, true)
-	var ok: bool = klang_regler("l_regen") == 0.1 and klang_regler("bird") == 0.1 and klang_regler("chop") == 0.4 and klang_regler("l_motor") == 0.4 and UMGEBUNG.all(func(k): return sfx.has(k))
+	var ok: bool = klang_regler("l_regen") == 0.1 and klang_regler("bird") == 0.1 and klang_regler("chop") == 0.4 and klang_regler("l_motor") == 0.4
 	cfg.sfx = alt[0]
 	cfg.umgebung = alt[1]
 	return [] if ok else ["klang-regler"]

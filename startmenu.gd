@@ -681,7 +681,7 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.alignment = BoxContainer.ALIGNMENT_CENTER
 		r.add_child(n)
-		var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(str(f.name)), 22, main.guistil.INK, true)
+		var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(main.SPRACHE.person(str(f.name))), 22, main.guistil.INK, true)
 		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		nl.clip_text = true
 		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
