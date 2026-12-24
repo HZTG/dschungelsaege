@@ -4840,8 +4840,6 @@
 "Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu.": "Update %d is here!  Press Esc: \"Update now\" saves and restarts.",
 "Update %d ist drin!": "Update %d is in!",
 "Update auf Version %d geladen! Spiel startet neu...": "Updated to version %d! Game restarts...",
-"Update auf Version %d geladen. Bitte das Spiel neu starten.": "Updated to version %d. Please restart the game.",
-"Update konnte nicht geladen werden. Du spielst Version %d.": "Update couldn't be loaded. You're playing version %d.",
 "Update suchen": "Check for update",
 "Upgrades + Kristalle": "Upgrades + crystals",
 "Upgrades gekauft: %d.  Sie gelten fürs ganze Team und starten bei einer Neuen Saison wieder bei 0.": "Upgrades bought: %d.  They apply to the whole team and reset to 0 at a New Season.",
@@ -11862,5 +11860,17 @@
 "HONK! %s, das hast du verloren!": "HONK! %s, you lost this!",
 "Da ist es ja! Gans Gerda hat es im Wald gefunden: %s.": "There it is! Gerda the goose found it in the forest: %s.",
 "[E] Dein verlorenes Ding aufheben": "[E] Pick up your lost thing",
-"Heute summen alle \"%s\". Das war gestern aber auch schön an der Bühne!": "Everyone is humming \"%s\" today. Yesterday at the stage was so lovely!"
+"Heute summen alle \"%s\". Das war gestern aber auch schön an der Bühne!": "Everyone is humming \"%s\" today. Yesterday at the stage was so lovely!",
+"Das Update kam nicht ganz an. Du spielst erst einmal mit Version %d weiter.": "The update did not arrive completely. For now you keep playing version %d.",
+"Das Update passt nicht mehr auf dein Gerät. Mach etwas Platz frei und starte das Spiel noch einmal.": "The update does not fit on your device anymore. Free up some space and start the game again.",
+"Lade Update %d... %d %%": "Loading update %d... %d %%",
+"Umgebung (Wald, Wetter, Wasser)": "Ambience (forest, weather, water)",
+"%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s can't get in: already version %d, you still have version %d. Quit the game and Steam will load the update.",
+"%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s already has version %d. Quit the game and Steam will load the update.",
+"Für Streamer: Codes und Namen verdecken": "For streamers: hide codes and names",
+"Fehler melden": "Report a bug",
+"Der Bericht ist kopiert. Füg ihn in eine Nachricht an den ein, der das Spiel baut, am besten mit einem Bildschirmfoto. Von allein wird nichts verschickt.": "The report is copied. Paste it into a message to whoever makes the game, ideally with a screenshot. Nothing is sent on its own.",
+"Der Text ist kopiert, das Bild liegt daneben im Ordner. Schick beides dem, der das Spiel baut. Von allein wird nichts verschickt.": "The text is copied and the picture is in the folder. Send both to whoever makes the game. Nothing is sent on its own.",
+"Was ist neu?": "What's new?",
+"Alles klar": "Got it"
 }

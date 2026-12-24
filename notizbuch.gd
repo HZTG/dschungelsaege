@@ -226,7 +226,7 @@ func _freunde(s: Control) -> void:
 	var y := 96.0
 	for n in main.stats.keys().slice(0, 5):
 		var st: Dictionary = main.stats[n]
-		var l: Label = _buch().text(s, str(n), Rect2(46, y, 508, 40), 34, ROT, true, false)
+		var l: Label = _buch().text(s, SPRACHE.verdecken(str(n)), Rect2(46, y, 508, 40), 34, ROT, true, false)
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_zeile(s, y + 42, "Bäume", str(int(st.get("baeume", 0))), 29)
 		_zeile(s, y + 78, "Holz", str(int(st.get("holz", 0))), 29)

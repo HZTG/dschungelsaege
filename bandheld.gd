@@ -61,6 +61,7 @@ var uebt_t := 0.0
 var naechstes := -1
 var gezaehlt := {}
 var lied_da := ["", 0]
+var zupf_lied := [-1, 0, 0]  # Host: Lied, Beginn, Ende (ms). Das zupft Fritz gerade von selbst
 var frag_t := 4.0            # Gast: so lange nach dem Laden fragt er einmal nach, wo das Lied gerade ist
 
 
@@ -323,14 +324,44 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 ## Das Laden dauert, so lange lag das Lied beim Neuen zurück: einmal nachfragen und gleichziehen
 @rpc("any_peer", "call_remote", "reliable")
 func req_takt() -> void:
-	if multiplayer.is_server() and main.juke.playing and not main.juke.auto:
+	if not multiplayer.is_server():
+		return
+	if main.juke.playing and not main.juke.auto:
 		takt.rpc_id(multiplayer.get_remote_sender_id(), main.juke.title, main.juke.jetzt())
+	elif zupf_lied[0] >= 0:
+		takt.rpc_id(multiplayer.get_remote_sender_id(), main.juke.SONGS[zupf_lied[0]].t, Time.get_ticks_msec() - int(zupf_lied[1]))
 
 
 @rpc("authority", "call_remote", "reliable")
 func takt(titel: String, ms: int) -> void:
 	if main.juke.playing and main.juke.title == titel and absi(main.juke.jetzt() - ms) > 150:
 		main.juke.start_ms = Time.get_ticks_msec() - ms
+
+
+## Fritz zupft von selbst, sobald jemand in der Nähe ist. Der Host sagt, was: dann hören alle, die bei ihm stehen, dasselbe Lied
+@rpc("any_peer", "call_local", "reliable")
+func req_zupf() -> void:
+	if multiplayer.is_server():
+		var z := zupf_wahl(Time.get_ticks_msec())
+		zupf.rpc_id(main._sender(), z[0], z[1])
+
+
+## [Lied, so viele ms läuft es schon]
+func zupf_wahl(jetzt: int) -> Array:
+	if jetzt >= int(zupf_lied[2]):
+		var i: int = randi() % main.juke.SONGS.size()
+		var n := _noten(i)
+		var ende := 0
+		for k in n.size() / 3:
+			ende = maxi(ende, n[k * 3 + 1] + n[k * 3 + 2])
+		zupf_lied = [i, jetzt + 1200, jetzt + 1200 + ende]
+	return [zupf_lied[0], jetzt - int(zupf_lied[1])]
+
+
+@rpc("authority", "call_local", "reliable")
+func zupf(i: int, ab: int) -> void:
+	if not main.juke.playing and wer.is_empty():
+		main.juke.play(main.juke.SONGS[i].t, _noten(i), true, ab)
 
 
 # ---------------------------------------------------------------- Alle

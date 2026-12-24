@@ -88,7 +88,7 @@ func req_kauf(tool: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
-	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool):
+	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool) or not ziel.is_finite():
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
