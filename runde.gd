@@ -16,6 +16,7 @@ const BONUS := 5
 const TAUSCH := ["kokos", "melone", "banane", "kohle", "karte", "stuhl"]
 const TAUSCH_JE := 8
 const Orte := preload("res://runde_orte.gd")
+const Gedaechtnis := preload("res://runde_gedaechtnis.gd")
 const Orte_Story := preload("res://runde_story.gd")
 const CHEFS := {"muehle": "Der Chef-Affe zählt das Geld", "schmiede": "Dieser Affe schärft Äxte. Glaubt er.", "holzlager": "Der Lager-Affe. Er isst das Holz.", "altar": "Der Affen-Weise", "werkstatt": "Er repariert alles. Kaputt."}
 
@@ -121,6 +122,8 @@ func neu() -> void:
 	d().an = d().plan.duplicate()
 	d().plan = []
 	rest = {}
+	if main.season >= 2:
+		Gedaechtnis.merken(main, d())
 	_wald_neu()
 	insel.sync()
 	if not d().an.is_empty():
@@ -210,6 +213,9 @@ func _process(delta: float) -> void:
 			insel.sync()
 		if multiplayer.is_server() and main.season >= 2 and int(d().nr) != main.season and e_bereit():
 			_nachholen()
+		if multiplayer.is_server() and main.season >= 2 and not d().has("erinn"):  # Spielstand aus der Zeit davor
+			Gedaechtnis.merken(main, d())
+			insel.sync()
 		if multiplayer.is_server() and an("affen"):
 			_affen_hacken()
 		if not headless:
@@ -450,6 +456,7 @@ func selbsttest() -> Array:
 	if main.blades != bl + BONUS or d().ge != ["tausch"]:
 		f.append("runde bonus")
 	f.append_array(_selbsttest_wald())
+	f.append_array(_selbsttest_gedaechtnis())
 	main.season = 1
 	var t1 := tempo()
 	main.season = 2
@@ -483,6 +490,32 @@ func selbsttest() -> Array:
 	main.season = saison
 	main.blades = bl
 	main.inv = inv
+	return f
+
+
+func _selbsttest_gedaechtnis() -> Array:
+	var stats: Dictionary = main.stats
+	var dk = main.prog.get("denkmal")
+	main.prog["denkmal"] = [{"s": 1, "w": "Ada", "n": "Ada, Bo", "h": 14.2}]
+	main.stats = {"Ada": {"baeume": 40, "laufen": 9000, "schubser": 4, "hutklau": 2}, "Bo": {"baeume": 90}, "_t": {"baeume": 5}}
+	main.season = 2
+	var a := {}
+	Gedaechtnis.merken(main, a)
+	main.stats.Ada.baeume = 100
+	main.season = 3
+	d().merge(a, true)
+	Gedaechtnis.merken(main, d())   # nur, was seit der letzten Runde dazukam
+	var b: Dictionary = d().erinn
+	var s := Gedaechtnis.saetze(main)
+	var o := Gedaechtnis.opa(main, int(b.tag))
+	main.season = 1
+	var f := []
+	if a.erinn.l[0][0] != "Bo" or int(a.erinn.b) != 130 or b.l.size() != 1 or b.l[0][1] != 60 or s.size() < 3 or o == "" or (s + [o]).any(func(t): return "%" in t) or not Gedaechtnis.von(main).is_empty():
+		f.append("runde gedächtnis %s %s %s" % [a, b, s])
+	d().erase("erinn")
+	d().erase("stat0")
+	main.stats = stats
+	main.prog["denkmal"] = dk if dk is Array else []
 	return f
 
 
