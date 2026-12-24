@@ -49,6 +49,9 @@ var neu_was := "Start"
 var kauf_t := 0.0
 var spar_t := 0.0
 var spar_leer := {}       # Zone -> Minuten ohne irgendeinen Kauf, auch ohne Schleifen
+var nichts_naechste := 0.0
+var nichts_t := 0.0
+var nichts := {}          # Zone -> Minuten am Stück, in denen das Geld für gar nichts reicht
 var kauf_leer := {}       # Zone -> [Minuten ohne Kauf, danach]
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
@@ -104,6 +107,9 @@ func _process(delta: float) -> void:
 		var preise: Array = _optionen().map(func(o): return float(o[0]))
 		preise.sort()
 		print("SIMBOT GELD %.2f Std Zone %d: %s da, %d Wünsche, der billigste %s, Level fehlt %d" % [uhr / 3600.0, main.unlocked_zone, main.fmt(main.money), preise.size(), main.fmt(preise[0]) if preise.size() > 0 else "keiner", main.lvl_fehlt(main.unlocked_zone + 1)])
+	if uhr >= nichts_naechste:
+		nichts_naechste = uhr + 60.0
+		_brett_kauf()
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0
@@ -125,6 +131,28 @@ func _process(delta: float) -> void:
 				_sammeln()
 			"waechter":
 				_waechter()
+
+
+## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Brett im Wald bezahlt man, sobald es geht, der Weg zählt mit 40 s.
+func _brett_kauf() -> void:
+	if zustand == "waechter":  # der Kampf zählt nicht als Warten
+		nichts_t = uhr
+		return
+	var w: Node = main.funktionen.wuensche
+	for id in w.offen():
+		if w.im_wald(id) and main.money >= w.preis(id):
+			w.kaufen(id, "Bot")
+			neu("Wunsch %s %d" % [id, w.teile(id)])
+			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+			spar_t = uhr
+			geld_alt = main.money
+			warte += 40.0
+			break
+	var preise: Array = _optionen().map(func(o): return float(o[0])).filter(func(x): return x > 0.0)
+	if not preise.is_empty() and main.money < preise.min():
+		nichts[main.unlocked_zone] = maxf(float(nichts.get(main.unlocked_zone, 0.0)), (uhr - nichts_t) / 60.0)
+	else:
+		nichts_t = uhr
 
 
 ## etwas Neues für den Spieler: merkt sich die längste Strecke ohne Neues in jeder Zone
@@ -275,6 +303,7 @@ func _ende() -> void:
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
 	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit: ", spar_leer)
+	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
 	for z in kauf_leer:
 		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
 	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])

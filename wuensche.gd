@@ -22,30 +22,30 @@ const LISTE := {
 	"seifenblasen": ["Seifenblasen", 11, 2.0, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 12, 1.4, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 12, 1.6, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
-	"krabbe": ["Krabbe Berta", 15, 0.45, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
-	"krabben_kinder": ["Bertas Kinder", 15, 0.4, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
-	"krabben_hut": ["Feiner Zylinder", 16, 0.35, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
-	"blechdrache": ["Blechdrache Funki", 16, 0.4, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
-	"drachen_baby": ["Drachen-Kind", 17, 0.3, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
-	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.2, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
-	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.35, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
-	"riesen_katze": ["Riesen-Katze", 18, 0.3, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
-	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.25, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
-	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.3, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
-	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.25, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
-	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.2, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
-	"sumo": ["Kapi-Sumo", 21, 0.2, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
-	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.15, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
-	"blueten_kanone": ["Blüten-Kanonen", 22, 0.15, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
-	"riesenrad": ["Goldenes Riesenrad", 22, 0.2, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
-	"rad_lichter": ["Bunte Lampen", 22, 0.15, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
-	"rad_musik": ["Leierkasten mit Affe", 23, 0.12, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
-	"sternrakete": ["Rakete Sternschnuppe", 23, 0.2, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
-	"feuer_stern": ["Stern-Feuerwerk", 23, 0.15, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
-	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.15, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
-	"holzriese": ["Holzriese Hugo", 25, 0.2, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
-	"riese_hut": ["Hugos Zylinder", 25, 0.12, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
-	"riese_herz": ["Hugos Herz", 25, 0.13, "holzriese", "Es leuchtet und klopft", "ww_riese"],
+	"krabbe": ["Krabbe Berta", 15, 0.315, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Bertas Kinder", 15, 0.28, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.245, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"blechdrache": ["Blechdrache Funki", 16, 0.28, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
+	"drachen_baby": ["Drachen-Kind", 17, 0.21, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.14, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.245, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesen-Katze", 18, 0.21, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.175, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.21, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.175, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.14, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapi-Sumo", 21, 0.14, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.105, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blüten-Kanonen", 22, 0.105, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"riesenrad": ["Goldenes Riesenrad", 22, 0.14, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
+	"rad_lichter": ["Bunte Lampen", 22, 0.105, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
+	"rad_musik": ["Leierkasten mit Affe", 23, 0.084, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
+	"sternrakete": ["Rakete Sternschnuppe", 23, 0.14, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 23, 0.105, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.105, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"holzriese": ["Holzriese Hugo", 25, 0.14, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
+	"riese_hut": ["Hugos Zylinder", 25, 0.084, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
+	"riese_herz": ["Hugos Herz", 25, 0.091, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 }
 const TEILE := 3
 const BAUZEIT := 600.0
@@ -158,7 +158,7 @@ func _process(delta: float) -> void:
 		if da and bretter[wo].has("preis"):
 			var warten := bau_min() if im_wald(id) else 0
 			bretter[wo].preis.modulate = Color(1.0, 0.95, 0.8) if warten > 0 else Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
-			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.28)
+			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.36)
 			if bretter[wo].has("kapi"):
 				bretter[wo].kapi.visible = warten > 0
 
@@ -167,7 +167,7 @@ func _preis_text(id: String, warten: int) -> String:
 	if warten > 0:
 		return tr("Fertig in %d Min") % warten if teile(id) > 0 else tr("Weiter in %d Min") % warten
 	var geld: String = main.fmt(preis(id)) + " " + tr("Geld")
-	return tr("Teil %d von %d: %s") % [teile(id) + 1, TEILE, geld] if im_wald(id) else geld
+	return tr("Teil %d von %d\n%s") % [teile(id) + 1, TEILE, geld] if im_wald(id) else geld
 
 
 ## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
@@ -212,8 +212,14 @@ func _brett(wo: String, id: String) -> void:
 	mi.visibility_range_end = 120.0
 	n.add_child(mi)
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
-	main.baustellen._schrift(n, e[4], Vector3(0, 1.4, -0.115), 1.5, 0.19, Color(1.0, 0.95, 0.8))
-	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.08, -0.115), 1.5, 0.28)
+	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
+	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.06, -0.115), 1.5, 0.36)
+
+
+## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
+static func _zwei_zeilen(t: String) -> String:
+	var mitte := t.find(" ", int(t.length() * 0.42))
+	return t if mitte < 0 else t.substr(0, mitte) + "\n" + t.substr(mitte + 1)
 
 
 ## Noch nicht gekauft: eine blaue Plane liegt darüber, je größer das Ding, desto größer die Plane
@@ -257,7 +263,8 @@ func _baustelle(wo: String, n: Node3D, gross: bool) -> void:
 func _stueck(eltern: Node3D, glb: String, mesh: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(glb, mesh)
-	mi.material_override = main.zonen.blick_stoff
+	if "waldwunsch" in glb:
+		mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 120.0
 	eltern.add_child(mi)
 	return mi
