@@ -9,6 +9,7 @@ const SCHILD_AB := 600.0
 const WEIT := 130.0          # so weit rennt ein Dieb höchstens
 const R := 2.6
 const SICHT_ := 90.0
+const GEHEIM := [Vector3(-28.5, 0, 352.9), Vector3(78.3, 0, 222.5)]  # die beiden geheimen Orte der Zone 1 (ecken.gd): die fragen uns, darum stehen sie hier fest
 const OPA_SAGT := ["Sie wackelt nicht mal.", "Opa hat drei Tage gehackt. Mit einem Löffel!", "Fast! Nein. Doch nicht.", "Der Stumpf hält sie fest. Er ist wohl nachtragend."]
 const KIND_SAGT := ["U-uh!", "Meins! Na gut, deins.", "Ich werde Holzfäller!", "Hack, hack, hack!"]
 
@@ -26,6 +27,8 @@ func ort_(was: String) -> Dictionary:
 		var m: Array = sp._meiden(1)
 		for c in sp.d.wald.kreise():
 			m.append([c[0], float(c[1]) + 1.0])
+		for g in GEHEIM:
+			m.append([g, 11.0])
 		for dz in sp.DINGE:
 			if sp.zn(dz) <= 2:
 				m.append([sp.ort(dz).p, float(sp.DINGE[dz][2]) + 2.0])
@@ -38,7 +41,7 @@ func ort_(was: String) -> Dictionary:
 
 
 func kreise() -> Array:
-	return []
+	return ["nest", "opa"].map(func(w): return [ort_(w).p, R + 0.6])
 
 
 func punkt_(was: String, lokal: Vector3) -> Vector3:
@@ -190,11 +193,11 @@ func _glanz(n: Node3D, h: float) -> void:
 
 func _nest(n: Node3D) -> void:
 	_teil(n, "letzte", "MNest", Vector3.ZERO, Vector3.ZERO, 1.35).material_override = main.zonen.blick_stoff
-	_teil(n, "winter", "Sitzstamm", Vector3(-0.2, 0.42, 0.45), Vector3(0, 0.3, 0.12), 0.75).name = "Holz"
+	_teil(n, "winter", "Sitzstamm", Vector3(-0.1, 0.74, 0.5), Vector3(0, 0.3, 0.1), 0.8).name = "Holz"
 	_teil(n, "tiefe", "Zfund_socke", Vector3(1.0, 0.72, 0.5), Vector3(0, -0.6, 0.2), 0.8)
 	_teil(n, "tiefe", "Zfund_loeffel", Vector3(-1.05, 0.66, 0.35), Vector3(0.1, 0.5, 0.25), 0.8)
 	_teil(n, "tiefe", "Zfund_wecker", Vector3(0.75, 0.6, 0.95), Vector3(0, 2.6, 0), 0.7)
-	kind = Figuren.bauen(main, n, "affe", Vector3(0.1, 0.3, -0.35))
+	kind = Figuren.bauen(main, n, "affe", Vector3(0.1, 0.55, -0.35))
 	(kind.n as Node3D).scale = Vector3.ONE * 0.55
 	var h := MeshInstance3D.new()
 	h.mesh = main.glb_mesh("res://models/affendorf.glb", "BabyMuetze")
@@ -211,7 +214,8 @@ func _opa(n: Node3D) -> void:
 	axt = Node3D.new()  # der Drehpunkt sitzt dort, wo der Löffel im Holz steckt
 	axt.position = Vector3(0.1, 0.9, 0)
 	n.add_child(axt)
-	_teil(axt, "runden", "SuppeLoeffel", Vector3(0, 0.1, 0), Vector3(PI - 0.45, 0, 0.25), 0.62).material_override = main.zonen.blick_stoff
+	var dreh := Vector3(PI - 0.4, 0, 0.3)
+	_teil(axt, "runden", "SuppeLoeffel", Basis.from_euler(dreh) * Vector3(0, -1.55, 0), dreh, 0.55).material_override = main.zonen.blick_stoff
 	sp.d.schild("OPA\n3 TAGE", n, Vector3(0, 0.55, -1.24), 60, Color(0.98, 0.9, 0.7), PI)
 	rohr(1.15, 1.0, Vector3.ZERO, n)
 	_glanz(n, 1.5)
@@ -220,7 +224,11 @@ func _opa(n: Node3D) -> void:
 func _schild(n: Node3D, i: int) -> void:
 	var p: Vector3 = main.tree_pos(i)
 	var raus: Vector3 = main._flat(p - main.CENTER).normalized()
-	var o: Vector3 = p + raus.cross(Vector3.UP) * (main.tree_r(i) + 0.75)  # neben dem Stumpf: man läuft weder dagegen noch darüber
+	var o := Vector3.ZERO
+	for w in [1.57, -1.57, 1.0, -1.0, 2.2, -2.2]:  # neben dem Stumpf, wo kein anderer Baum steht
+		o = p + raus.rotated(Vector3.UP, w) * (main.tree_r(i) + 0.75)
+		if not main._tree_near(o, 0.7):
+			break
 	o.y = main._ground_y(o, 0.0)
 	n.global_transform = Transform3D(Basis(Vector3.UP, atan2(raus.x, raus.z)), o)
 	_teil(n, "natur", "Hinweisschild", Vector3.ZERO, Vector3.ZERO, 1.25)
@@ -443,6 +451,9 @@ func posen() -> void:
 		main.prog["spielzeit"] = 700.0
 		var p: Vector3 = main.tree_pos(i)
 		var raus: Vector3 = main._flat(p - main.CENTER).normalized()
-		main._pose(p - raus * (main.tree_r(i) + 3.4) + raus.cross(Vector3.UP), p + raus.cross(Vector3.UP) * 0.8 + Vector3(0, 0.8, 0), -0.12)
+		main._pose(p - raus * 3.0, p + Vector3(0, 0.8, 0), -0.12)
 		takt_ = 0.0
-		await get_tree().create_timer(1.6).timeout])
+		await get_tree().create_timer(1.6).timeout
+		var sch: Vector3 = nodes.schild.global_position
+		main._pose(sch - raus * 2.8 + (p - sch) * 0.4, sch + (p - sch) * 0.3 + Vector3(0, 0.8, 0), -0.1)
+		await get_tree().create_timer(0.8).timeout])

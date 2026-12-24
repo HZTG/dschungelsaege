@@ -614,6 +614,8 @@ func _pill_tick() -> void:
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
+		ort = Vector2(mitte.x, bild.y * 0.765)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
