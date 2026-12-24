@@ -1,1 +1,1 @@
-[{"name":"zweit","bild":false,"minuten":10,"args":"--host --port=7000 --wunschzwei"},{"name":"brett","bild":true,"minuten":12,"args":"--host --shot --spass=wuensche --deutsch"}]
+[{"name":"brett","bild":true,"minuten":12,"args":"--host --shot --spass=wuensche --deutsch"}]
