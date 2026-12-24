@@ -671,7 +671,7 @@ func _malen() -> void:
 	if main == null or not visible:
 		return
 	if mehr:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.02, 0.55))
+		draw_rect(get_global_transform().affine_inverse() * get_viewport_rect(), Color(0.02, 0.04, 0.02, 0.55))
 		draw_style_box(main.guistil.brett(), _mehr_brett(knoepfe.size() - 1))
 	elif _darf_laufen():
 		var tippt := finger.values().any(func(f): return f.art == "joy")
@@ -1061,6 +1061,9 @@ func selbsttest() -> Array:
 	await warte.call(0.2)
 	if position.x < 1.0 or not Input.is_action_pressed("chop"):
 		f.append("touch: Axt mit Rand nicht getroffen (%.0f)" % position.x)
+	for c: Control in get_tree().get_nodes_in_group("randlos"):
+		if not c.get_global_rect().is_equal_approx(get_viewport_rect()):
+			f.append("touch: %s deckt mit Rand nur %s" % [c.get_path(), c.get_global_rect()])
 	_tipp(1, position + size * Vector2(0.12, 0.75), true)
 	_wisch(1, position + size * Vector2(0.12, 0.75), Vector2(0, -JOY_R * 1.5))
 	notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
