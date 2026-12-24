@@ -146,8 +146,7 @@ const PLAN := {
 	# Update 159: neue Orte
 	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
 	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
-	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
-	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
+	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gäste-Hütte", "wohnen"],
 	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
 	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
