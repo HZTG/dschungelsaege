@@ -449,7 +449,7 @@ func _summen(lp: Vector3) -> void:
 	if titel != summ_titel:
 		summ_titel = titel
 		summ_noten = melodie(titel)
-	var still: bool = summ_noten.is_empty() or main.is_night() or main.juke.playing
+	var still: bool = summ_noten.is_empty() or main.is_night() or (main.juke.playing and lp.distance_to(main.FIRE_POS) < 40.0)  # nah an der Bühne hört man die Band
 	var nah := SUMM_WEIT
 	var wer: Node3D = null
 	var u := 0.0
@@ -783,12 +783,17 @@ func posen() -> void:
 		var b: Node3D = ma.dorf.berta
 		var vor := (b.get_parent() as Node3D).global_basis * Vector3.FORWARD
 		ma._pose(b.global_position + vor * 4.2, b.global_position + Vector3(0, 1.0, 0), -0.05)
-		await get_tree().create_timer(3.4).timeout
-		print("SUMMEN Ton %d von %d, spielt %s, neigt %.3f" % [summ_i, summ_noten.size(), str(summ_p != null and summ_p.playing), b.rotation.z])])
+		var klingt := 0
+		var neigt := 0.0
+		for n in 34:
+			await get_tree().create_timer(0.1).timeout
+			klingt += int(summ_p != null and summ_p.playing)
+			neigt = maxf(neigt, absf(b.rotation.z))
+		print("SUMMEN Ton %d von %d, klingt %d von 34 mal, neigt bis %.3f" % [summ_i, summ_noten.size(), klingt, neigt])])
 	ma.shot_posen.append(["l_stammplatz", func():
 		ma.day_time = 0.45
 		ma.prog["stammplatz"] = {"0": {ma._pname(ma._my_id()): 500.0}, "1": {"Lena": 300.0}, "3": {"Maximilian": 300.0}}
-		ma._pose(feuer + Vector3(-0.9, 0.1, 1.3), feuer + Vector3(2.4, 0.2, 0.3), -0.4)
+		ma._pose(feuer + Vector3(2.5, 0.1, 1.9), feuer + Vector3(2.5, 0.3, 0.0), -0.75)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["l_opa", func():
 		opa_nacht = -1
