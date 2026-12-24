@@ -241,7 +241,7 @@ func bauen(ende: bool) -> void:
 	teil("MLoch", stock[2])
 	# Etage 3
 	for t in ["MARing3", "MStufenbank"]:
-		teil(t, g.node)
+		teil(t, g.node, Vector3(0, -0.06, 0))  # sonst flackert das Holz mit dem Moos vom Riesenast
 	fest("MARing3")
 	for i in 10:
 		teil("MBaum%d" % (i % 3), stock[3], M.auf_ast(i), i * 73.0, INNEN, "baum%d" % i)
