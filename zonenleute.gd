@@ -621,6 +621,7 @@ func posen() -> void:
 	var ma = main
 	for z in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 19, 22]:
 		ma.shot_posen.append(["leute%d" % z, func():
+			ma.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 			ma.open_overlay("")
 			ma.unlocked_zone = 25
 			ma.day_time = 0.45

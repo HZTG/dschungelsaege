@@ -218,11 +218,29 @@ func req_pet() -> void:
 	happy_fx.rpc(s, "+Glück")
 
 
+func _nah_am_tier(p: Vector3, id: String) -> bool:
+	var orte := []
+	match id:
+		"katze":
+			orte = main.cats.filter(func(c): return is_instance_valid(c.node)).map(func(c): return c.node.global_position)
+		"frosch":
+			orte = frogs.map(func(q): return q.home)
+		"eule":
+			orte = [EULE_POS]
+		"ameisen":
+			orte = [(ANT_A + ANT_B) * 0.5]
+		"pfau":
+			orte = [HAUS_POS]
+	return orte.any(func(o: Vector3) -> bool: return main._flat(p).distance_to(main._flat(o)) < 8.0 + main.netzwelt.SPIEL)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_tier(id: String) -> void:
 	if not multiplayer.is_server() or not TIERFREUND.has(id):
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_wo(s, _nah_am_tier.bind(id)):
+		return
 	if id == "pfau":
 		if not main.buffs.has(s):
 			main.buffs[s] = {}
@@ -254,6 +272,8 @@ func req_glas(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= SCHWARM.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, SCHWARM[k], 3.0):
+		return
 	var n := int(main.prog.get("glaeser", 0))
 	if not main.is_night():
 		main._tell(s, "Glühwürmchen kommen erst nachts raus.")

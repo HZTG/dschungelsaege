@@ -149,7 +149,7 @@ const PLAN := {
 	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
 	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
 	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
-	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
+	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
 	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],

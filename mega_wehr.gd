@@ -16,6 +16,7 @@ var klebt := 0.0
 var blatt: MeshInstance3D
 var faellt := false
 var gesagt := false
+var freund_blatt := {}       # Peer -> [letzte Höhe, Tempo, Blatt, Höhe beim Losfallen], damit Freunde das Blatt auch sehen
 
 
 ## Womit wehrt er sich gerade? n zählt hoch
@@ -121,7 +122,45 @@ func tempo() -> float:
 
 # ---------------------------------------------------------------- fallen
 
+## Freunde segeln am selben Blatt. Das Fallen liest jeder Rechner an der Figur ab, es braucht keinen eigenen Funkspruch.
+func _freunde(delta: float) -> void:
+	for id in freund_blatt.keys():
+		if main._player(id) == null:
+			_freund_weg(freund_blatt[id])
+			freund_blatt.erase(id)
+	for p in main.players_node.get_children():
+		if p == main.local_player:
+			continue
+		var y: float = p.global_position.y
+		var e: Array = freund_blatt.get_or_add(p.peer_id, [y, 0.0, null, y])
+		e[1] = lerpf(e[1], clampf((y - e[0]) / maxf(delta, 0.001), -30.0, 30.0), minf(1.0, delta * 8.0))
+		e[0] = y
+		if not segelt(g.hier(p.global_position), e[1]):
+			_freund_weg(e)
+			e[3] = y
+			continue
+		if e[3] - y < 4.0:  # nur ein kleiner Hüpfer
+			continue
+		if not is_instance_valid(e[2]):
+			e[2] = g.bau.teil("MABlatt", g.node, Vector3.ZERO)
+		e[2].visible = true
+		e[2].global_position = p.global_position
+		e[2].rotation = Vector3(0.12 * sin(g.uhr * 2.3), p.yaw, 0.16 * sin(g.uhr * 1.7))
+
+
+## Der Korb fährt auch abwärts, dort gibt es kein Blatt
+func segelt(l: Vector3, tempo: float) -> bool:
+	var k: Vector3 = g.korb.halt(0)
+	return tempo < -4.5 and l.y > 1.2 and l.y < 175.0 and Vector2(l.x, l.z).length() < 75.0 and Vector2(l.x - k.x, l.z - k.z).length() > 1.2
+
+
+func _freund_weg(e: Array) -> void:
+	if is_instance_valid(e[2]):
+		e[2].visible = false
+
+
 func nah(delta: float) -> void:
+	_freunde(delta)
 	klebt = maxf(0.0, klebt - delta)
 	var lp = main.local_player
 	for k in range(pfuetzen.size() - 1, -1, -1):
@@ -178,4 +217,7 @@ func selbsttest() -> Array:
 	for a in ["tor", "keil", "balken", "baum", "stufe", "ast", "kerbe", "spalt"]:
 		if not a in g.T.ART:
 			f.append("mega wehr %s" % a)
+	var k: Vector3 = g.korb.halt(0)
+	if not segelt(Vector3(-40, 60, 0), -7.0) or segelt(Vector3(-40, 60, 0), 0.0) or segelt(k + Vector3(0, 40, 0), -7.0):
+		f.append("mega wehr Blatt der Freunde")
 	return f

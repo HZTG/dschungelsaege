@@ -96,6 +96,8 @@ var head: Node3D
 var idle_t := 0.0             # v31: so lange steht die Figur schon still
 var idle_kind := ""
 var idle_next := 6.0
+const NICKT := 4.0             # so lange kommt nichts von einem Mitspieler, dann nickt seine Figur ein
+var stille := -1.0             # Mitspieler: Sekunden seit seiner letzten Nachricht, -1 = es kam noch keine
 var air_t := 0.0
 var air_jump := true          # Update 51: Doppelsprung
 var cheer_t := 0.0
@@ -623,6 +625,10 @@ func _physics_process(delta: float) -> void:
 			send_timer = 0.05
 			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0))
 	else:
+		if stille >= 0.0:
+			stille += minf(delta, 0.1)  # steht nur das eigene Spiel kurz, schläft keiner ein
+			if schlaeft():
+				chopping = false
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
@@ -630,6 +636,11 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 	if cam:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
+
+
+## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
+func schlaeft() -> bool:
+	return stille > NICKT
 
 
 func _update_visuals(delta: float) -> void:
@@ -892,7 +903,10 @@ func _idle_anim(delta: float, moved: float) -> void:
 		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
 		model.position.y = ritt_y() + absf(sin(cheer_t * 10.0)) * 0.3
 		return
-	if busy:
+	if schlaeft():
+		busy = false
+		idle_kind = "sitzen"
+	elif busy:
 		idle_t = 0.0
 		idle_kind = ""
 		idle_next = randf_range(5.0, 8.0)
@@ -948,6 +962,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
 			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
 			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
+			if schlaeft():  # der Kopf sinkt auf die Brust
+				hx = -0.6
 	if idle_kind != "sitzen":
 		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
 		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
@@ -1493,6 +1509,9 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 		return  # niemand darf fremde Figuren bewegen
 	if not p.is_finite() or not is_finite(y):
 		return
+	if schlaeft():
+		idle_kind = ""
+	stille = 0.0
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
 	schleicht = fx & 4 != 0

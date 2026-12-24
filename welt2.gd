@@ -367,11 +367,23 @@ func _ring_fx(p: Vector3) -> void:
 	get_tree().create_timer(2.5).timeout.connect(f.queue_free)
 
 
+func _nah_am_ring(p: Vector3) -> bool:
+	var m := Vector2i(floori(p.x / RING_CELL), floori(p.z / RING_CELL))
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			var r := ring_at(m + Vector2i(x, z))
+			if r != Vector3.INF and _flat(p).distance_to(_flat(r)) < RING_R + main.netzwelt.SPIEL:
+				return true
+	return false
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_ring() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_wo(s, _nah_am_ring):
+		return
 	if main._srv_buff(s, "pilzring"):
 		return
 	if not main.buffs.has(s):

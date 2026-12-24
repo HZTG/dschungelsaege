@@ -288,6 +288,8 @@ func req_kapitel(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= KAPITEL.size() or main.unlocked_zone < int(KAPITEL[i][0]):
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, opa_pos(), 2.4):
+		return
 	var who: String = main._pname(s)
 	var kd: Dictionary = main.prog.get("kapitel", {})
 	var l: Array = kd.get(who, [])
@@ -305,6 +307,8 @@ func req_tale() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, opa_pos(), 2.4):
+		return
 	if not main.is_night() or main._srv_buff(s, "geschichte"):
 		return
 	if not main.buffs.has(s):
@@ -319,6 +323,8 @@ func req_bild(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= BILD_ZONES.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, bild_pos(k), 2.8):
+		return
 	var l: Array = main.prog.get("bilder", [])
 	if k in l:
 		return
@@ -335,6 +341,8 @@ func req_schatz(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= BILD_ZONES.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, schatz_pos(k), 1.8):
+		return
 	if not k in main.prog.get("bilder", []):
 		main._tell(s, "Hier ist ein X im Boden... aber wo genau graben? Such zuerst die Höhlenmalerei in der Nähe.")
 		return
@@ -368,6 +376,8 @@ func req_stern(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= STERNBILDER.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, WARTE_POS, 3.0):
+		return
 	if not main.is_night():
 		return
 	var l: Array = main.prog.get("sternbilder", [])
