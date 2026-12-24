@@ -13944,8 +13944,16 @@ func _shot() -> void:
 		if ap.begins_with("--posen="):
 			var nur_p := Array(ap.get_slice("=", 1).split(","))
 			shot_posen = shot_posen.filter(func(po): return nur_p.any(func(x): return str(po[0]).begins_with(x)))
+	var formen: RefCounted = load("res://formen.gd").new(self) if Array(args).any(func(x): return x.begins_with("--formen")) else null
+	if formen and "--formhud" in args and local_player:
+		formen.hud_posen()
+	if formen:
+		formen.teilen()
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
+		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
+			await formen.pruefe(po[0])
+			continue
 		await get_tree().create_timer(1.2).timeout
 		var im := get_viewport().get_texture().get_image()
 		if im:
