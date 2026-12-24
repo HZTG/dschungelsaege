@@ -26,6 +26,7 @@ var ziel := -1
 var ziel_pos := Vector3.ZERO
 var schlaege := 0
 var schlaege_liste: Array = []
+var hackzeit := 0.0       # Sekunden am Baum in dieser Stunde
 var listen := {}      # Zone -> Array der Baum-Indizes, nah an der Mitte zuerst
 var zeiger := {}
 var lager_noetig := 0
@@ -70,6 +71,10 @@ func _ready() -> void:
 			runden = int(a.substr(12))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
+		elif a.begins_with("--domino="):
+			main.opa_domino = float(a.substr(9))
+		elif a.begins_with("--zaeh="):
+			main.zaeh_ab_11 = float(a.substr(7))
 
 
 func _process(delta: float) -> void:
@@ -418,6 +423,7 @@ func _hacken() -> void:
 		zustand = "sammeln"
 		return
 	warte += main.tool_cd()
+	hackzeit += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop(ziel, randf() < (1.0 if main.funktionen.opaaxt.spuert(main._pname(1)) else KRIT))  # Update 163: Opas Herz-Axt trifft immer weich
 	schlaege += 1
@@ -644,6 +650,8 @@ func _bericht() -> void:
 	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
+	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	hackzeit = 0.0
 	schlaege_liste.clear()
 	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])
 	mess = [0.0, 0.0, 0.0, 0.0, 0.0]

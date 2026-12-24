@@ -777,6 +777,10 @@ func _ready() -> void:
 			var rz: Node = load("res://runde_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
+			var wz: Node = load("res://wunsch_zweit.gd").new()
+			wz.main = self
+			add_child(wz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -2172,8 +2176,13 @@ func zone_kosten(z: int) -> float:
 	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
+## Opas Axt ist immer die stärkste (beute.opa_lernt) und kann mehr als jede gefundene. Damit das Spiel trotzdem etwa 25 Stunden
+## dauert, sind die Bäume ab Zone 11 zäher, voll ab Zone 13 (Stellschraube, --zaeh= im Prüf-Spieler).
+var zaeh_ab_11 := 1.3
+
+
 func zone_hp(z: int) -> float:
-	return zone_hp_roh(z) * tool_norm(z)
+	return zone_hp_roh(z) * tool_norm(z) * lerpf(1.0, zaeh_ab_11, clampf((z - 10) / 3.0, 0.0, 1.0))
 
 
 ## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)
@@ -6682,6 +6691,9 @@ func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
 
 
 ## Domino: der fallende Baum reisst schwaechere Baeume auf seiner Fall-Linie mit um
+var opa_domino := 0.5
+
+
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
 	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
@@ -6694,7 +6706,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	var tp := tree_pos(idx)
 	var a: Vector3 = tp + dir * (tree_r(idx) + 0.5)
 	var b: Vector3 = tp + dir * tree_h(idx)
-	var limit := tool_dmg() * (1.5 + 0.75 * dl)
+	var limit: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * dl)
 	var hit := []
 	var k0 := Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK))
 	for dx in range(-1, 2):
@@ -11090,7 +11102,7 @@ func _selftest() -> void:
 		var dom_alt := u("domino")
 		prog["upg"] = prog.get("upg", {})
 		prog.upg["domino"] = 8
-		var lim := tool_dmg() * (1.5 + 0.75 * 8)
+		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8)
 		for j in range(1, t_pos.size()):
 			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
 				var tp := tree_pos(j)
