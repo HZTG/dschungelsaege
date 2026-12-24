@@ -17,7 +17,6 @@ const BANK := "Bastelst du an der Werkbank."
 const INSEL := "Gibt es auf den Inseln hinter dem Mega-Baum."
 const KESSEL := "Braust du im Hexenkessel der geheimen Hütte."
 const SCHREINER := "Baust du in der Schreinerei."
-const AUFSTELLEN := "Du kannst es im Camp aufstellen und wieder einpacken."
 const ANGELN := "Angelst du am Teich."
 const MINE := "Findest du unten in der Mine."
 ## Sache -> [woher, Ort: "" = Wald, "mine", "geheim", "vulkan", "insel" oder ein Platz im Camp, wofür (Zutaten)]
@@ -27,8 +26,8 @@ const WOHER := {
 	"fisch": [ANGELN, "teich", "Grill ihn am Lagerfeuer."], "kugelfisch": [ANGELN, "teich"], "goldfisch": [ANGELN, "teich"], "stiefel": [ANGELN, "teich"], "ente": [ANGELN, "teich", "Der Kurator im Museum möchte eine."],
 	"honig": ["Machen deine Bienen auf der Bienenwiese.", "Bienenwiese", "Je mehr Blumen blühen, desto mehr Honig gibt es."],
 	"grillfisch": ["Grill einen Barsch am Lagerfeuer.", "feuer"],
-	"stuhl": [SCHREINER, "schreinerei", AUFSTELLEN], "tisch": [SCHREINER, "schreinerei", AUFSTELLEN], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
-	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei", AUFSTELLEN], "fass": [SCHREINER, "schreinerei", AUFSTELLEN], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei", AUFSTELLEN],
+	"stuhl": [SCHREINER, "schreinerei"], "tisch": [SCHREINER, "schreinerei"], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
+	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei"], "fass": [SCHREINER, "schreinerei"], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei"],
 	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Bruno kauft sie gern."],
 	"karte": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
 	"samen": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
@@ -436,6 +435,8 @@ func _genau(k: String) -> void:
 		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"
 	if w.size() > 2:
 		t += "\n" + tr(w[2])
+	if main.funktionen.aufstellen.MOEBEL.has(k):
+		t += "\n" + tr("Du kannst es im Camp aufstellen und wieder einpacken.")
 	if w.size() > 0:
 		t += "\n[color=#6b4a1e]" + tr(w[0]) + "[/color]"
 	g.absatz(v, t, 17)

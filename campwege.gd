@@ -130,9 +130,9 @@ static func platz_laternen() -> Array:
 			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + (0.9 if w < 7 else 1.7))
 			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:
-				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
-			for g in LP.GRUPPEN.values():  # Pfosten vom Namensschild
-				frei = frei and p.distance_to(LP.MITTE + Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(g[1])) * float(g[3])) > 0.6
+				frei = frei and not LP._drin(LP.PLAN[k], p, 0.75)
+			for q in LP.gruppen_pfosten():
+				frei = frei and p.distance_to(q) > 0.8
 			if frei:
 				out.append(p)
 				break
