@@ -1192,6 +1192,7 @@ func posen() -> void:
 
 func _bild(b: Array) -> void:
 	var args := OS.get_cmdline_user_args()
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 	main.unlocked_zone = 25
 	main.day_time = 0.97 if "--nacht" in args else 0.45
 	main.draussen.klima.force = "regen" if "--regenbild" in args else "trocken"

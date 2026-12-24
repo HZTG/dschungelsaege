@@ -41,6 +41,7 @@ var node: Node3D
 var tl := {}                  # Teile der Szene
 var fig := {}                 # Figur mit Sprechblase
 var uhr := 0.0
+var foto := false  # nur für die Bilder: die Uhr steht im richtigen Moment
 var ruf_t := 0.0
 var schon_gesagt := ""
 var sig := 0
@@ -638,7 +639,7 @@ func _ende() -> void:
 
 
 func bild(delta: float) -> void:
-	uhr += delta
+	uhr += 0.0 if foto else delta
 	if node == null or akt.is_empty() or main.local_player == null:
 		return
 	var o := punkt()
@@ -955,7 +956,7 @@ func bilder() -> Array:
 
 func _bild(k: String, ende: bool) -> void:
 	fk = main.funktionen.waldzufall
-	set_process(true)
+	foto = false
 	var z: int = SZ[k][0]
 	if akt.is_empty() or akt.id != k:
 		_weg_host()
@@ -995,10 +996,8 @@ func _bild(k: String, ende: bool) -> void:
 	main._pose(von, o, -0.08)
 	await get_tree().create_timer(2.2).timeout
 	uhr = GUT0 + 0.5  # zeit: im Bild ist gerade der richtige Moment
+	foto = art() == "zeit"
 	if ende:
 		_fertig("Bild")
 		main._pose(von, o, -0.05)
 		await get_tree().create_timer(1.0).timeout
-	elif art() == "zeit":
-		await get_tree().process_frame
-		set_process(false)  # der Moment bleibt für das Foto stehen
