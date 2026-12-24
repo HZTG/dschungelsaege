@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
+[{"name":"zone","bild":true,"minuten":40,"args":"--host --shot --zonenbilder=2,3,4,5,6,7,8,9,10,11,12"},{"name":"tore","bild":true,"minuten":30,"args":"--host --shot --wald=tore"},{"name":"riesen","bild":true,"minuten":30,"args":"--host --shot --wald=riesen"},{"name":"verb","bild":true,"minuten":40,"args":"--host --shot --verb"},{"name":"wild","bild":true,"minuten":30,"args":"--host --shot --spass=witzbaum,flasche,spiegelteich"}]
