@@ -363,6 +363,8 @@ func req_gast() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, node.to_global(GAST_ORT) if node else Vector3.ZERO, 7.0):
+		return
 	if ruhm() < 1 or not _gast_da():
 		return
 	var g: Array = GAESTE[_gast_nr()]
