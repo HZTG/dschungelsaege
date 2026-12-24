@@ -1,0 +1,1287 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 192
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 221968  ms: 2896
+Welt gebaut in 7972 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9721' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9722' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9723' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9725' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9720' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@9783' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9784' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9785' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9786' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9787' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9782' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD inventar0  1082x606  Wörter 95  kleinste Schrift 16  rollt 356  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_inventar0 0
+FBILD inventar3  780x577  Wörter 137  kleinste Schrift 16  rollt 526  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+FORMFERTIG f_inventar3 0
+FBILD einstellungen2  869x577  Wörter 27  kleinste Schrift 18  rollt 102  Fenster ragt aus dem Bild [P: (300.25, 68.0), S: (869.0, 577.0)] | umlaut? 'Steuerung' | umlaut? 'Kurze Filme beim Bauen'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_einstellungen2 0
+FBILD einstellungen5  869x450  Wörter 63  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (300.25, 131.0), S: (869.0, 450.0)] | umlaut? 'Steuerung' | umlaut? 'Links ziehen: laufen, ganz weit ziehen heißt rennen Rechts w'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_einstellungen5 0
+FBILD upgbaum0  603x561  Wörter 47  kleinste Schrift 16  rollt 0  Fenster ragt aus dem Bild [P: (568.3611, 70.0), S: (603.3055, 561.25)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "✕" Container@17266/@HBoxContainer@17501/@Button@17512 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.5 x 7.3 mm "Werkzeug  5" Container@17266/@HBoxContainer@17513/@Button@17514 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Sammeln  3" Container@17266/@HBoxContainer@17513/@Button@17515 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Mühle  4" Container@17266/@HBoxContainer@17513/@Button@17516 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Bewegung  2" Container@17266/@HBoxContainer@17513/@Button@17517 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Boost  1" Container@17266/@HBoxContainer@17513/@Button@17518 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Automatik  1" Container@17266/@HBoxContainer@17513/@Button@17519 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Allgemein  2" Container@17266/@HBoxContainer@17513/@Button@17520 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17524 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17528 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17532 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17536 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17540 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17521/@Button@17544 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 22.0 x 7.3 mm "VERBESSERN" Container@17546/@HBoxContainer@17564/@Button@17571 | 16zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "✕" Container@17266/@HBoxContainer@17601/@Button@17612 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.5 x 7.3 mm "Werkzeug  5" Container@17266/@HBoxContainer@17613/@Button@17614 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Sammeln  3" Container@17266/@HBoxContainer@17613/@Button@17615 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Mühle  4" Container@17266/@HBoxContainer@17613/@Button@17616 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Bewegung  2" Container@17266/@HBoxContainer@17613/@Button@17617 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Boost  1" Container@17266/@HBoxContainer@17613/@Button@17618 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Automatik  1" Container@17266/@HBoxContainer@17613/@Button@17619 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Allgemein  2" Container@17266/@HBoxContainer@17613/@Button@17620 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17624 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17628 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17632 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17636 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17640 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17621/@Button@17644 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 22.0 x 7.3 mm "VERBESSERN" Container@17646/@HBoxContainer@17664/@Button@17671 | 18zu9 19zu9 20zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "✕" Container@17266/@HBoxContainer@17704/@Button@17715 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.5 x 7.3 mm "Werkzeug  5" Container@17266/@HBoxContainer@17716/@Button@17717 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Sammeln  3" Container@17266/@HBoxContainer@17716/@Button@17718 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Mühle  4" Container@17266/@HBoxContainer@17716/@Button@17719 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Bewegung  2" Container@17266/@HBoxContainer@17716/@Button@17720 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "Boost  1" Container@17266/@HBoxContainer@17716/@Button@17721 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Automatik  1" Container@17266/@HBoxContainer@17716/@Button@17722 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.6 x 7.3 mm "Allgemein  2" Container@17266/@HBoxContainer@17716/@Button@17723 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17727 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17731 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17735 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17739 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17743 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 7.3 mm "" Container@17266/@HBoxContainer@17724/@Button@17747 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 22.0 x 7.3 mm "VERBESSERN" Container@17749/@HBoxContainer@17767/@Button@17774 | 21zu9
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "✕" Container@17266/@HBoxContainer@17704/@Button@17715 | loch
+FORM f_upgbaum0 | ZU KLEIN 7.1 x 6.9 mm "Werkzeug  5" Container@17266/@HBoxContainer@17716/@Button@17717 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "Sammeln  3" Container@17266/@HBoxContainer@17716/@Button@17718 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "Mühle  4" Container@17266/@HBoxContainer@17716/@Button@17719 | loch
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 6.9 mm "Bewegung  2" Container@17266/@HBoxContainer@17716/@Button@17720 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "Boost  1" Container@17266/@HBoxContainer@17716/@Button@17721 | loch
+FORM f_upgbaum0 | ZU KLEIN 7.3 x 6.9 mm "Automatik  1" Container@17266/@HBoxContainer@17716/@Button@17722 | loch
+FORM f_upgbaum0 | ZU KLEIN 7.2 x 6.9 mm "Allgemein  2" Container@17266/@HBoxContainer@17716/@Button@17723 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17727 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17731 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17735 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17739 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17743 | loch
+FORM f_upgbaum0 | ZU KLEIN 6.9 x 6.9 mm "" Container@17266/@HBoxContainer@17724/@Button@17747 | loch
+FORM f_upgbaum0 | ZU KLEIN 20.9 x 6.9 mm "VERBESSERN" Container@17749/@HBoxContainer@17767/@Button@17774 | loch
+FORMFERTIG f_upgbaum0 60
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD altar  756x561  Wörter 43  kleinste Schrift 16  rollt 0  umlaut? 'Neue Runde und Sonderregeln  ▸'
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "✕" Container@17266/@HBoxContainer@18405/@Button@18416 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18421 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18425 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18428 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18432 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18436 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18439 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18443 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18446 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18417/@Button@18449 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 22.3 x 7.4 mm "LERNEN" Container@18451/@HBoxContainer@18469/@Button@18476 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 23.0 x 7.4 mm "Neue Runde und Sonderregeln  ▸" Container@17266/@HBoxContainer@18477/@Button@18478 | 16zu9 18zu9 19zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "✕" Container@17266/@HBoxContainer@18592/@Button@18603 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18608 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18612 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18615 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18619 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18623 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18626 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18630 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18633 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@18604/@Button@18636 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 22.3 x 7.4 mm "LERNEN" Container@18638/@HBoxContainer@18656/@Button@18663 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 23.0 x 7.4 mm "Neue Runde und Sonderregeln  ▸" Container@17266/@HBoxContainer@18664/@Button@18665 | 20zu9 21zu9
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "✕" Container@17266/@HBoxContainer@18592/@Button@18603 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18608 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18612 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18615 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18619 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18623 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18626 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18630 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18633 | loch
+FORM f_altar | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@18604/@Button@18636 | loch
+FORM f_altar | ZU KLEIN 21.2 x 7.0 mm "LERNEN" Container@18638/@HBoxContainer@18656/@Button@18663 | loch
+FORM f_altar | ZU KLEIN 21.8 x 7.0 mm "Neue Runde und Sonderregeln  ▸" Container@17266/@HBoxContainer@18664/@Button@18665 | loch
+FORMFERTIG f_altar 36
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD muehle  592x561  Wörter 19  kleinste Schrift 16  rollt 0  
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "✕" Container@17266/@HBoxContainer@19132/@Button@19143 | 16zu9 18zu9 19zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19144/@Button@19148 | 16zu9 18zu9 19zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19144/@Button@19152 | 16zu9 18zu9 19zu9
+FORM f_muehle | ZU KLEIN 22.3 x 7.4 mm "VERBESSERN" Container@19154/@HBoxContainer@19172/@Button@19179 | 16zu9 18zu9 19zu9
+FORM f_muehle | ZU KLEIN 10.7 x 7.4 mm "Holzmarkt  ▸" Container@17266/@HBoxContainer@19180/@Button@19181 | 16zu9 18zu9 19zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "✕" Container@17266/@HBoxContainer@19210/@Button@19221 | 20zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19222/@Button@19226 | 20zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19222/@Button@19230 | 20zu9
+FORM f_muehle | ZU KLEIN 22.3 x 7.4 mm "VERBESSERN" Container@19232/@HBoxContainer@19250/@Button@19257 | 20zu9
+FORM f_muehle | ZU KLEIN 10.7 x 7.4 mm "Holzmarkt  ▸" Container@17266/@HBoxContainer@19258/@Button@19259 | 20zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "✕" Container@17266/@HBoxContainer@19273/@Button@19284 | 21zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19285/@Button@19289 | 21zu9
+FORM f_muehle | ZU KLEIN 7.4 x 7.4 mm "" Container@17266/@HBoxContainer@19285/@Button@19293 | 21zu9
+FORM f_muehle | ZU KLEIN 22.3 x 7.4 mm "VERBESSERN" Container@19295/@HBoxContainer@19313/@Button@19320 | 21zu9
+FORM f_muehle | ZU KLEIN 10.7 x 7.4 mm "Holzmarkt  ▸" Container@17266/@HBoxContainer@19321/@Button@19322 | 21zu9
+FORM f_muehle | ZU KLEIN 7.0 x 7.0 mm "✕" Container@17266/@HBoxContainer@19327/@Button@19338 | loch
+FORM f_muehle | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@19339/@Button@19343 | loch
+FORM f_muehle | ZU KLEIN 7.0 x 7.0 mm "" Container@17266/@HBoxContainer@19339/@Button@19347 | loch
+FORM f_muehle | ZU KLEIN 21.2 x 7.0 mm "VERBESSERN" Container@19349/@HBoxContainer@19367/@Button@19374 | loch
+FORM f_muehle | ZU KLEIN 10.2 x 7.0 mm "Holzmarkt  ▸" Container@17266/@HBoxContainer@19375/@Button@19376 | loch
+FORMFERTIG f_muehle 20
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD hain  701x461  Wörter 26  kleinste Schrift 17  rollt 0  
+FORM f_hain | AUS DEM BILD "Gespeichert ✓" | loch
+FORMFERTIG f_hain 1
+FBILD mehr_altar  780x577  Wörter 238  kleinste Schrift 16  rollt 1068  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'NEUE RUNDE' | umlaut? 'Ihr bekommt jetzt 8 neue Blätter' | umlaut? 'NEUE RUNDE STARTEN  (+8 Blätter)' | umlaut? 'Die neue Runde geht schneller: Holz bringt das Anderthalbfac'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_mehr_altar 0
+FBILD mehr_garage  780x577  Wörter 81  kleinste Schrift 17  rollt 252  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_mehr_garage 0
+FBILD erfinder  1005x577  Wörter 87  kleinste Schrift 17  rollt 348  Fenster ragt aus dem Bild [P: (164.25, 68.0), S: (1005.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_erfinder 0
+FBILD koenig  780x577  Wörter 81  kleinste Schrift 17  rollt 384  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'Mach ihm Geschenke, dann klauen seine Affen weniger.' | umlaut? 'Er ist beleidigt. Seine Affen klauen öfter! Affen lassen euc'
+FORMFERTIG f_koenig 0
+FBILD mine  780x577  Wörter 51  kleinste Schrift 17  rollt 84  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+FORMFERTIG f_mine 0
+FBILD denkmal  780x467  Wörter 41  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 123.0), S: (780.0, 467.0)] | umlaut? '1. Mega-Baum geschafft 2. Alle haben mitgehauen 3. In unter '
+FORMFERTIG f_denkmal 0
+FBILD sterne  798x577  Wörter 30  kleinste Schrift 16  rollt 72  Fenster ragt aus dem Bild [P: (371.25, 68.0), S: (798.0, 577.0)]
+FORMFERTIG f_sterne 0
+FBILD fiete  805x577  Wörter 71  kleinste Schrift 17  rollt 203  Fenster ragt aus dem Bild [P: (364.25, 68.0), S: (805.0, 577.0)]
+FORMFERTIG f_fiete 0
+FBILD portal  896x577  Wörter 34  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (273.25, 68.0), S: (896.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_portal 0
+FBILD weltkarte große Karte
+FORMFERTIG f_weltkarte 0
+FBILD hafen  887x406  Wörter 47  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (282.25, 153.0), S: (887.0, 406.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_hafen 0
+FBILD tagebuch0  780x436  Wörter 50  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 138.0), S: (780.0, 436.0)]
+FORMFERTIG f_tagebuch0 0
+FBILD tagebuch3  780x577  Wörter 182  kleinste Schrift 17  rollt 742  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'Opa sitzt am Lagerfeuer und hat immer Arbeit.'
+FORMFERTIG f_tagebuch3 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD schreinerei0  780x577  Wörter 118  kleinste Schrift 16  rollt 976  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'Möbel bauen' | umlaut? 'Bauen  6 Holz' | umlaut? 'Bauen  5 Holz' | umlaut? 'Bauen  12 Holz' | umlaut? 'Bauen  8 Holz' | umlaut? 'Bauen  9 Holz' | umlaut? 'Bauen  10 Holz' | umlaut? 'Neue Möbel und größere Aufträge.' | umlaut? 'Ausbauen  5.2'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_schreinerei0 0
+FBILD aexte1  780x577  Wörter 184  kleinste Schrift 16  rollt 1216  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+FORMFERTIG f_aexte1 0
+FBILD geheim1  780x577  Wörter 75  kleinste Schrift 16  rollt 424  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_geheim1 0
+FBILD team0  810x577  Wörter 81  kleinste Schrift 17  rollt 488  Fenster ragt aus dem Bild [P: (359.25, 68.0), S: (810.0, 577.0)] | umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'An. Freunde dürfen dir den Hut klauen, dich schubsen und auf' | umlaut? 'EUER HANDSCHLAG'
+FORMFERTIG f_team0 0
+FBILD team1  780x386  Wörter 26  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 163.0), S: (780.0, 386.0)] | umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+FORMFERTIG f_team1 0
+FBILD team2  780x386  Wörter 26  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 163.0), S: (780.0, 386.0)] | umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'Zum Zuschauen muss ein Freund im Spiel sein.'
+FORMFERTIG f_team2 0
+FBILD team3  780x577  Wörter 68  kleinste Schrift 16  rollt 53  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+FORMFERTIG f_team3 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD look1  819x577  Wörter 25  kleinste Schrift 17  rollt 124  Fenster ragt aus dem Bild [P: (350.25, 68.0), S: (819.0, 577.0)]
+FORMFERTIG f_look1 0
+FBILD look4  780x577  Wörter 34  kleinste Schrift 17  rollt 40  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+FORMFERTIG f_look4 0
+FBILD ort_harzkueche  780x577  Wörter 94  kleinste Schrift 17  rollt 457  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_ort_harzkueche 0
+FBILD ort_wetterhaus  780x505  Wörter 61  kleinste Schrift 16  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 104.0), S: (780.0, 505.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_ort_wetterhaus 0
+FBILD zonenquest_raetsel  861x545  Wörter 57  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (308.25, 84.0), S: (861.0, 545.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_zonenquest_raetsel 0
+FBILD musik_lieder  797x577  Wörter 99  kleinste Schrift 16  rollt 621  Fenster ragt aus dem Bild [P: (372.25, 68.0), S: (797.0, 577.0)] | umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+FORM f_musik_lieder | AUS DEM BILD "Gespeichert ✓" | loch
+FORMFERTIG f_musik_lieder 1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD platz_bilder  1024x480  Wörter 21  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (145.25, 116.0), S: (1024.0, 480.0)] | umlaut? 'Der erste Tag: ein Feuer, ein Zelt und sonst nichts.' | umlaut? 'Heute steht hier euer Camp.'
+FORMFERTIG f_platz_bilder 0
+FBILD zusammen_zettel  884x577  Wörter 28  kleinste Schrift 17  rollt 182  Fenster ragt aus dem Bild [P: (285.25, 68.0), S: (884.0, 577.0)] | umlaut? 'NEUER ZETTEL'
+FORMFERTIG f_zusammen_zettel 0
+FBILD zusammen_griff  842x577  Wörter 41  kleinste Schrift 16  rollt 457  Fenster ragt aus dem Bild [P: (327.25, 68.0), S: (842.0, 577.0)] | umlaut? 'Blaue Perlenkette'
+FORMFERTIG f_zusammen_griff 0
+FBILD zusammen_ende  780x218  Wörter 14  kleinste Schrift 16  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 247.0), S: (780.0, 218.0)]
+FORMFERTIG f_zusammen_ende 0
+FBILD kreativ  780x395  Wörter 36  kleinste Schrift 17  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 159.0), S: (780.0, 395.0)] | umlaut? 'Bauen und ausprobieren, ohne dass etwas verloren geht.'
+FORMFERTIG f_kreativ 0
+FBILD fk_wetterwette  780x577  Wörter 72  kleinste Schrift 16  rollt 282  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_fk_wetterwette 0
+FBILD fk_flohmarkt  816x577  Wörter 69  kleinste Schrift 17  rollt 648  Fenster ragt aus dem Bild [P: (353.25, 68.0), S: (816.0, 577.0)]
+FORMFERTIG f_fk_flohmarkt 0
+FBILD fk_gitarre  780x577  Wörter 146  kleinste Schrift 17  rollt 1029  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)] | umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+FORMFERTIG f_fk_gitarre 0
+FBILD fk_zeitkapsel  780x577  Wörter 31  kleinste Schrift 17  rollt 60  Fenster ragt aus dem Bild [P: (389.25, 68.0), S: (780.0, 577.0)]
+FORMFERTIG f_fk_zeitkapsel 0
+FBILD fk_bowling  780x154  Wörter 4  kleinste Schrift 20  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 279.0), S: (780.0, 154.0)]
+FORMFERTIG f_fk_bowling 0
+FBILD fk_tauziehen  780x154  Wörter 4  kleinste Schrift 20  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 279.0), S: (780.0, 154.0)]
+FORMFERTIG f_fk_tauziehen 0
+FBILD fk_kuerbisball  780x154  Wörter 4  kleinste Schrift 20  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 279.0), S: (780.0, 154.0)]
+FORMFERTIG f_fk_kuerbisball 0
+FBILD fk_waldtanz  780x154  Wörter 4  kleinste Schrift 20  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 279.0), S: (780.0, 154.0)]
+FORMFERTIG f_fk_waldtanz 0
+FBILD fk_klangholz  958x577  Wörter 141  kleinste Schrift 16  rollt 404  Fenster ragt aus dem Bild [P: (211.25, 68.0), S: (958.0, 577.0)] | umlaut? 'NEUES HOLZ  ·  260 HOLZ IM HOLZLAGER' | umlaut? 'Bauen: 30 Holz' | umlaut? 'Bauen: 40 Holz' | umlaut? 'Bauen: 45 Holz' | umlaut? 'Bauen: 55 Holz' | umlaut? 'Bauen: 60 Holz' | umlaut? 'Bauen: 70 Holz' | umlaut? 'Bauen: 80 Holz' | umlaut? 'Bauen: 85 Holz' | umlaut? 'In der nächsten Zone wartet ein neues Holz mit einem neuen K'
+FORMFERTIG f_fk_klangholz 0
+FBILD fk_spiegelteich  792x154  Wörter 4  kleinste Schrift 20  rollt 0  Fenster ragt aus dem Bild [P: (377.25, 279.0), S: (792.0, 154.0)]
+FORMFERTIG f_fk_spiegelteich 0
+FBILD fk_ruhebank  780x558  Wörter 54  kleinste Schrift 16  rollt 0  Fenster ragt aus dem Bild [P: (389.25, 77.0), S: (780.0, 558.0)]
+FORMFERTIG f_fk_ruhebank 0
+FBILD buch_tipps  780x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (400.25, 77.0), S: (780.0, 558.0)]
+FORMFERTIG f_buch_tipps 0
+FBILD buch_tipps_2  780x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (400.25, 77.0), S: (780.0, 558.0)]
+FORMFERTIG f_buch_tipps_2 0
+FBILD buch_notiz1  780x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (400.25, 77.0), S: (780.0, 558.0)]
+FORM f_buch_notiz1 | ZU KLEIN 9.4 x 6.2 mm "<  Zurück" Container@30437/@HBoxContainer@30438/@Button@30439 | alle
+FORM f_buch_notiz1 | ZU KLEIN 9.7 x 6.2 mm "Aufgaben" Container@30437/@HBoxContainer@30438/@Button@30440 | alle
+FORM f_buch_notiz1 | ZU KLEIN 8.5 x 6.2 mm "Karte" Container@30437/@HBoxContainer@30438/@Button@30441 | alle
+FORM f_buch_notiz1 | ZU KLEIN 9.4 x 6.2 mm "Rucksack" Container@30437/@HBoxContainer@30438/@Button@30442 | alle
+FORM f_buch_notiz1 | ZU KLEIN 9.1 x 6.2 mm "Sammeln" Container@30437/@HBoxContainer@30438/@Button@30443 | alle
+FORM f_buch_notiz1 | ZU KLEIN 8.6 x 6.2 mm "Freunde" Container@30437/@HBoxContainer@30438/@Button@30444 | alle
+FORM f_buch_notiz1 | ZU KLEIN 11.2 x 6.2 mm "Mega-Baum" Container@30437/@HBoxContainer@30438/@Button@30445 | alle
+FORM f_buch_notiz1 | ZU KLEIN 8.5 x 6.2 mm "Groß" Container@30437/@HBoxContainer@30438/@Button@30446 | alle
+FORM f_buch_notiz1 | ZU KLEIN 9.2 x 6.2 mm "Weiter  >" Container@30437/@HBoxContainer@30438/@Button@30447 | alle
+FORM f_buch_notiz1 | ZU KLEIN 9.6 x 6.2 mm "Schließen  [E]" Container@30437/@HBoxContainer@30438/@Button@30448 | alle
+FORMFERTIG f_buch_notiz1 10
+FBILD buch_notiz4  780x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (400.25, 77.0), S: (780.0, 558.0)]
+FORM f_buch_notiz4 | ZU KLEIN 9.4 x 6.2 mm "<  Zurück" Container@30498/@HBoxContainer@30499/@Button@30500 | alle
+FORM f_buch_notiz4 | ZU KLEIN 9.7 x 6.2 mm "Aufgaben" Container@30498/@HBoxContainer@30499/@Button@30501 | alle
+FORM f_buch_notiz4 | ZU KLEIN 8.5 x 6.2 mm "Karte" Container@30498/@HBoxContainer@30499/@Button@30502 | alle
+FORM f_buch_notiz4 | ZU KLEIN 9.4 x 6.2 mm "Rucksack" Container@30498/@HBoxContainer@30499/@Button@30503 | alle
+FORM f_buch_notiz4 | ZU KLEIN 9.1 x 6.2 mm "Sammeln" Container@30498/@HBoxContainer@30499/@Button@30504 | alle
+FORM f_buch_notiz4 | ZU KLEIN 8.6 x 6.2 mm "Freunde" Container@30498/@HBoxContainer@30499/@Button@30505 | alle
+FORM f_buch_notiz4 | ZU KLEIN 11.2 x 6.2 mm "Mega-Baum" Container@30498/@HBoxContainer@30499/@Button@30506 | alle
+FORM f_buch_notiz4 | ZU KLEIN 8.5 x 6.2 mm "Groß" Container@30498/@HBoxContainer@30499/@Button@30507 | alle
+FORM f_buch_notiz4 | ZU KLEIN 9.2 x 6.2 mm "Weiter  >" Container@30498/@HBoxContainer@30499/@Button@30508 | alle
+FORM f_buch_notiz4 | ZU KLEIN 9.6 x 6.2 mm "Schließen  [E]" Container@30498/@HBoxContainer@30499/@Button@30509 | alle
+FORMFERTIG f_buch_notiz4 10
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_rangtafel ohne Fenster
+FORM f_welt_rangtafel | HALB VERDECKT "Zone 8 · Orchideen-Hang · 13:39 Uhr  ·  Troc" von @CanvasLayer@9556/@Control@9557/Meldung | 16zu9
+FORM f_welt_rangtafel | ÜBEREINANDER "Zone 8 · Orchideen-Hang · 13:39 Uhr  ·  Troc" und "Imker Bruno wartet am Holzhof-Tor und will T" | 16zu9
+FORM f_welt_rangtafel | HALB VERDECKT "Zone 8 · Orchideen-Hang · 13:40 Uhr  ·  Troc" von @CanvasLayer@9556/@Control@9557/Meldung | 18zu9
+FORM f_welt_rangtafel | HALB VERDECKT "Zone 8 · Orchideen-Hang · 13:43 Uhr  ·  Troc" von @CanvasLayer@9556/@Control@9557/Meldung | loch
+FORM f_welt_rangtafel | AUS DEM BILD "Zone 8 · Orchideen-Hang · 13:43 Uhr  ·  Troc" | loch
+FORM f_welt_rangtafel | AUS DEM BILD "Zirkus Zappo wartet auf dich" | loch
+FORM f_welt_rangtafel | AUS DEM BILD "Schon bezahlbar: Bessere Sägemühle (Sägemühl" | loch
+FORMFERTIG f_welt_rangtafel 7
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_laster ohne Fenster
+FORM f_welt_laster | HALB VERDECKT "Zone 8 · Orchideen-Hang · 13:47 Uhr  ·  Troc" von @CanvasLayer@9556/@Control@9557/Meldung | 16zu9 18zu9
+FORM f_welt_laster | ÜBEREINANDER "Zone 8 · Orchideen-Hang · 13:47 Uhr  ·  Troc" und "Imker Bruno wartet am Holzhof-Tor und will T" | 16zu9
+FORM f_welt_laster | AUS DEM BILD "Zone 8 · Orchideen-Hang · 13:51 Uhr  ·  Troc" | loch
+FORM f_welt_laster | AUS DEM BILD "Zirkus Zappo wartet auf dich" | loch
+FORM f_welt_laster | AUS DEM BILD "Schon bezahlbar: Bessere Sägemühle (Sägemühl" | loch
+FORMFERTIG f_welt_laster 5
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 12 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 140: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 142: leaked 10924 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 143: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 175: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 201: leaked 1404 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 181: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 23 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=375
