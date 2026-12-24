@@ -388,14 +388,19 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	var um := func(dz: float, tg := 7): main.day_time = dz; main.prog["klima"] = {"tage": tg}; main.prog.erase("gastgruss")
+	fk.orte_alle = true  # alle Ausbauten stehen schon
+	var um := func(dz: float, tg := 3): main.day_time = dz; main.prog["klima"] = {"tage": tg}; main.prog.erase("gastgruss")
 	var bett := LOS + (laenge(hin if not hin.is_empty() else [Vector3.ZERO, Vector3(0, 0, 68)]) / TEMPO) / 720.0
-	pose("gast_tag", Vector3(2.6, 0.7, -8.0), Vector3(0, 1.9, 0), 0.0, um.bind(0.42, 5))
+	pose("gast_tag", Vector3(2.6, 0.7, -8.0), Vector3(0, 1.9, 0), 0.0, um.bind(0.42))
+	pose("gast_feuer", Vector3(6.0, 1.2, -12.0), Vector3(0, 1.5, 0), 0.0, um.bind(LOS + 6.0 / 720.0))
+	main.shot_posen[-1][1] = func():
+		um.call(LOS + 5.0 / 720.0)
+		main._pose(Vector3(5.0, 1.2, 281.0), Vector3(-0.5, 1.0, 274.0))
 	pose("gast_weg", Vector3(5.0, 0.6, -9.0), Vector3(-1, 1.4, -3.4), 0.0, um.bind(bett - 5.5 / 720.0))
 	pose("gast_nacht", Vector3(2.8, 0.8, -8.6), Vector3(0, 2.6, 0), 0.0, um.bind(0.97))
 	pose("gast_klopft", Vector3(0.7, 0.4, -5.6), Vector3(0, 1.3, -1.4), 0.0, func():
 		um.call(0.97)
 		klopf_fx(5))
 	pose("gast_streckt", Vector3(2.4, 0.5, -7.6), Vector3(0, 1.3, -2.8), 0.0, um.bind(RAUS + 2.4 / 720.0))
-	pose("gast_gruss", Vector3(1.0, 0.3, -5.0), Vector3(0.2, 0.7, -2.0), -0.15, um.bind(0.4, 5))
+	pose("gast_gruss", Vector3(1.0, 0.3, -5.0), Vector3(0.2, 0.7, -2.0), -0.15, um.bind(0.4))
 	pose("gast_hinten", Vector3(-7.0, 1.2, 4.5), Vector3(0, 1.9, 0), 0.0, um.bind(0.42))
