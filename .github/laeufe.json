@@ -1,1 +1,1 @@
-[{"name":"kra","bild":true,"minuten":15,"args":"--host --shot --spass=krabbe --deutsch"}]
+[{"name":"kra","bild":true,"minuten":15,"args":"--host --shot --spass=krabbe --deutsch"},{"name":"eng","bild":true,"minuten":15,"args":"--host --shot --mobile --spass=krabbe"}]

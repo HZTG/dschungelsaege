@@ -158,7 +158,7 @@ func _process(delta: float) -> void:
 		if da and bretter[wo].has("preis"):
 			var warten := bau_min() if im_wald(id) else 0
 			bretter[wo].preis.modulate = Color(1.0, 0.95, 0.8) if warten > 0 else Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
-			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.28)
+			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.36)
 			if bretter[wo].has("kapi"):
 				bretter[wo].kapi.visible = warten > 0
 
@@ -167,7 +167,7 @@ func _preis_text(id: String, warten: int) -> String:
 	if warten > 0:
 		return tr("Fertig in %d Min") % warten if teile(id) > 0 else tr("Weiter in %d Min") % warten
 	var geld: String = main.fmt(preis(id)) + " " + tr("Geld")
-	return tr("Teil %d von %d: %s") % [teile(id) + 1, TEILE, geld] if im_wald(id) else geld
+	return tr("Teil %d von %d\n%s") % [teile(id) + 1, TEILE, geld] if im_wald(id) else geld
 
 
 ## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
@@ -213,7 +213,7 @@ func _brett(wo: String, id: String) -> void:
 	n.add_child(mi)
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
 	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
-	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.08, -0.115), 1.5, 0.28)
+	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.06, -0.115), 1.5, 0.36)
 
 
 ## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
