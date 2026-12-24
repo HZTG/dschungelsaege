@@ -16,6 +16,7 @@ const BONUS := 5
 const TAUSCH := ["kokos", "melone", "banane", "kohle", "karte", "stuhl"]
 const TAUSCH_JE := 8
 const Orte := preload("res://runde_orte.gd")
+const Gedaechtnis := preload("res://runde_gedaechtnis.gd")
 const Orte_Story := preload("res://runde_story.gd")
 const CHEFS := {"muehle": "Der Chef-Affe zählt das Geld", "schmiede": "Dieser Affe schärft Äxte. Glaubt er.", "holzlager": "Der Lager-Affe. Er isst das Holz.", "altar": "Der Affen-Weise", "werkstatt": "Er repariert alles. Kaputt."}
 
@@ -31,6 +32,7 @@ var chefs: Array = []
 var rest := {}                 # Host: peer -> Stämme, die noch zum Tauschen fehlen
 var uhr := 0.0
 var k_ist := false
+var wuchs: Node               # runde_jahr.gd: jede Runde wächst etwas anderes
 var chor: Node                # runde_chor.gd: ein Kopf je Runde und die Andenken
 
 
@@ -40,6 +42,11 @@ func _ready() -> void:
 	chor.main = main
 	chor.runde = self
 	add_child(chor)
+	wuchs = preload("res://runde_jahr.gd").new()
+	wuchs.name = "Jahr"
+	wuchs.main = main
+	wuchs.runde = self
+	add_child(wuchs)
 
 
 func bauen() -> void:
@@ -49,7 +56,7 @@ func bauen() -> void:
 func d() -> Dictionary:
 	if not main.prog.get("runde") is Dictionary:
 		main.prog["runde"] = {}
-	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0, "nr": 0, "alt": {}, "andenken": []})
+	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0, "nr": 0, "alt": {}, "andenken": [], "v": 0})
 	return main.prog.runde
 
 
@@ -121,6 +128,9 @@ func neu() -> void:
 	d().an = d().plan.duplicate()
 	d().plan = []
 	rest = {}
+	if main.season >= 2:
+		Gedaechtnis.merken(main, d())
+		wuchs.wuerfeln()
 	_wald_neu()
 	insel.sync()
 	if not d().an.is_empty():
@@ -154,10 +164,14 @@ func _wald_neu() -> void:
 	d().alt[str(main.season - 1)] = {"n": e.zahl_gefunden(), "was": Orte.plan(main.season - 1).map(func(p): return p[0]).filter(func(a): return Orte.ANDENKEN.has(a) and hier_gefunden(a))}
 	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m}
 	d().nr = main.season
+	d().v = 1
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
 		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
+	await get_tree().create_timer(14.0).timeout
+	if main.in_game and main.season == saison:
+		wuchs.ansagen()
 
 
 ## Host: in Update 179 stand hier noch eine Kuckucksuhr. Wer sie gefunden hat, behält sein Andenken als Kaugummi-Gustav
@@ -173,10 +187,11 @@ func _nachholen() -> void:
 	var e: Node = main.draussen.ecken
 	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season)
 	for i in arten.size():
-		if Orte.NAMEN.has(arten[i]):
+		if Orte.NAMEN.has(arten[i]) if int(d().nr) != main.season else arten[i] in Orte.ERINNERN:
 			e.daten().f.erase(str(i))
 			e.daten().x.erase(str(i))
 	d().nr = main.season
+	d().v = 1
 	insel.sync()
 
 
@@ -208,8 +223,11 @@ func _process(delta: float) -> void:
 		if multiplayer.is_server() and "uhr" in andenken():
 			_uhr_tauschen()
 			insel.sync()
-		if multiplayer.is_server() and main.season >= 2 and int(d().nr) != main.season and e_bereit():
+		if multiplayer.is_server() and main.season >= 2 and (int(d().nr) != main.season or int(d().v) < 1) and e_bereit():
 			_nachholen()
+		if multiplayer.is_server() and main.season >= 2 and not d().has("erinn"):  # Spielstand aus der Zeit davor
+			Gedaechtnis.merken(main, d())
+			insel.sync()
 		if multiplayer.is_server() and an("affen"):
 			_affen_hacken()
 		if not headless:
@@ -450,6 +468,8 @@ func selbsttest() -> Array:
 	if main.blades != bl + BONUS or d().ge != ["tausch"]:
 		f.append("runde bonus")
 	f.append_array(_selbsttest_wald())
+	f.append_array(_selbsttest_gedaechtnis())
+	f.append_array(wuchs.selbsttest())
 	main.season = 1
 	var t1 := tempo()
 	main.season = 2
@@ -483,6 +503,32 @@ func selbsttest() -> Array:
 	main.season = saison
 	main.blades = bl
 	main.inv = inv
+	return f
+
+
+func _selbsttest_gedaechtnis() -> Array:
+	var stats: Dictionary = main.stats
+	var dk = main.prog.get("denkmal")
+	main.prog["denkmal"] = [{"s": 1, "w": "Ada", "n": "Ada, Bo", "h": 14.2}]
+	main.stats = {"Ada": {"baeume": 40, "laufen": 9000, "schubser": 4, "hutklau": 2}, "Bo": {"baeume": 90}, "_t": {"baeume": 5}}
+	main.season = 2
+	var a := {}
+	Gedaechtnis.merken(main, a)
+	main.stats.Ada.baeume = 100
+	main.season = 3
+	d().merge(a, true)
+	Gedaechtnis.merken(main, d())   # nur, was seit der letzten Runde dazukam
+	var b: Dictionary = d().erinn
+	var s := Gedaechtnis.saetze(main)
+	var o := Gedaechtnis.opa(main, int(b.tag))
+	main.season = 1
+	var f := []
+	if a.erinn.l[0][0] != "Bo" or int(a.erinn.b) != 130 or b.l.size() != 1 or b.l[0][1] != 60 or s.size() < 3 or o == "" or (s + [o]).any(func(t): return "%" in t) or not Gedaechtnis.von(main).is_empty():
+		f.append("runde gedächtnis %s %s %s" % [a, b, s])
+	d().erase("erinn")
+	d().erase("stat0")
+	main.stats = stats
+	main.prog["denkmal"] = dk if dk is Array else []
 	return f
 
 
@@ -538,6 +584,12 @@ func _selbsttest_wald() -> Array:
 		f.append("runde uhr tauschen")
 	if e.stand_von(i) != 0 or e.stand_von(49) != 2 or int(d().nr) != 2:
 		f.append("runde alter spielstand")
+	var neu_i: int = Array(e.mischen(5, 2)).find("museum")
+	e.daten().f = {str(i): 2, str(neu_i): 2}   # mitten in Runde 2 kamen die drei Orte dazu
+	d().v = 0
+	_nachholen()
+	if e.stand_von(i) != 2 or e.stand_von(neu_i) != 0 or int(d().v) != 1:
+		f.append("runde neue orte im alten stand")
 	f.append_array(chor.selbsttest())
 	main.unlocked_zone = zone
 	main.prog["eck"] = eck if eck != null else {}
@@ -572,7 +624,7 @@ func _probe(e: Node, n: Node) -> Array:
 		for q in e.dinge:
 			if q.art.left(-1) == n.art.left(-1) and q != n:
 				e.daten().f[str(q.z)] = 2
-	var was: Array = {"kaugummi": ["", 0], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3]}.get(n.art, ["tipp", 3])
+	var was: Array = {"kaugummi": ["", 0], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3], "museum": ["tipp", 4], "kenner": ["", 0]}.get(n.art, ["tipp", 3])
 	if n.art == "klang":
 		lp.global_position = n.welt(Vector3(0, 9.3, -1.9))
 	if n.art == "kaugummi":
@@ -585,6 +637,16 @@ func _probe(e: Node, n: Node) -> Array:
 				f.append("runde gustav satt %d nach %d" % [n.satt, k + 1])
 		if n.gut_von != [1]:
 			f.append("runde gustav beschenkt %s" % [n.gut_von])
+	if n.art == "kenner":
+		for k in 4:  # einmal falsch, dann dreimal richtig
+			n.ms = {}
+			n.warte = 0.0
+			var fr: Array = n.frage()
+			if fr[1].size() != 3 or fr[1][0] == fr[1][1] or fr[1][1] == fr[1][2] or fr[1][0] == fr[1][2]:
+				f.append("runde kenner %s" % [fr])
+			n.bitte(1, "tipp", (int(fr[2]) + int(k == 0)) % 3)
+			if n.nr_frage != k:
+				f.append("runde kenner frage %d nach %d" % [n.nr_frage, k])
 	for i in was[1]:
 		n.ms = {}
 		n.bitte(1, was[0], i)

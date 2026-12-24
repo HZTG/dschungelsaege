@@ -152,7 +152,7 @@ func _process(delta: float) -> void:
 	_stoecke(delta)
 	_selbst(delta)
 	for k in 4:
-		var nm := stammgast(k)
+		var nm: String = main.SPRACHE.verdecken(stammgast(k))
 		if ritz[k].text != nm:
 			ritz[k].text = nm
 	var s := "%s|%d|%d" % [str(main.prog.get("feier", {})), _baeume(), int(main.season_earned) / 10]

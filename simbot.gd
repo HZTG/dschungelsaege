@@ -224,6 +224,13 @@ func _suchen() -> void:
 				if alt != [dg.kap(), dg.s() if k == 25 else 0]:
 					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], str([dg.kap(), dg.s() if k == 25 else 0])])
 				return
+	var zh: Node = main.draussen.neu.teile.zwischen  # vv-spaet: die kleinen Szenen in Zone 16 bis 20
+	var zh_id: String = zh.akt.get("id", "")
+	var zh_s: float = zh.bot()
+	if zh_s > 0.0:
+		warte += zh_s
+		neu("Zwischenhalt " + zh_id)
+		return
 	if waechter_id >= 0:
 		zustand = "waechter"
 		return
