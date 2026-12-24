@@ -105,6 +105,14 @@ func fenster(body: Node) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main._btn(oben, "Ich stecke fest", true, feststecken)
+	var hin: Label = main.guistil._label(g, "Der Bericht ist kopiert. Füg ihn in eine Nachricht an den ein, der das Spiel baut, am besten mit einem Bildschirmfoto. Von allein wird nichts verschickt." if main.mobile
+			else "Der Text ist kopiert, das Bild liegt daneben im Ordner. Schick beides dem, der das Spiel baut. Von allein wird nichts verschickt.", 17, main.guistil.INK)
+	hin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hin.visible = false
+	main._btn(oben, "Fehler melden", true, func():
+		await main.absturz.melden()
+		if is_instance_valid(hin):
+			hin.visible = true)
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()
@@ -113,6 +121,7 @@ func fenster(body: Node) -> void:
 	main.guistil._label(r, "Dein Camp heißt", 18, main.guistil.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var e := LineEdit.new()
 	e.text = main.welten.welt_name()
+	e.secret = main.SPRACHE.verdecken(e.text) != e.text
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
@@ -293,6 +302,9 @@ func posen() -> void:
 			main.einst_tab = -1
 			main.open_overlay(FENSTER)
 			for i in 40:
+				await get_tree().process_frame
+			(main.overlay_body.find_children("*", "Button", true, false).filter(func(x): return x.text == "Fehler melden")[0] as Button).pressed.emit()
+			for i in 6:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			main.get_viewport().get_texture().get_image().save_png("user://snap_pause_%d.png" % gr.y)

@@ -588,6 +588,8 @@ func _pill_tick() -> void:
 	pill.visible = true
 	m.prompt_label.visible = false
 	pill_taste.visible = p.begins_with("[E]")
+	if not m.mobile:
+		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
@@ -618,6 +620,8 @@ func _pill_tick() -> void:
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
+		ort = Vector2(mitte.x, bild.y * 0.765)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 

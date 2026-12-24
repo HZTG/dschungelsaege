@@ -424,6 +424,11 @@ func _halle_sicht() -> void:
 		lp.toggle_view()
 
 
+## Vor einem Automaten oder Tisch: dort hängen Schilder, die nichts verdecken darf (meldungen.gd, tutorial.gd)
+func am_tisch() -> bool:
+	return halle_ich and not main.halle.target(main.local_player.global_position).is_empty()
+
+
 func _process(delta: float) -> void:
 	if main == null:
 		return

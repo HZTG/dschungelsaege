@@ -104,17 +104,19 @@ func req_da() -> void:
 ## klaut ein Holz und kichert (alles Weitere macht main._monkey_step). Klappt es nicht, versucht er es nach einer Minute wieder.
 func _erster_affe() -> void:
 	var a: Dictionary = main.prog.get("anfang", {})
-	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
+	var nest: Node = main.draussen.spaet.nest
+	var zweiter: bool = a.get("affe", false) and nest.sucht()  # Zone 1, Minute 16: der Dieb, der zu seinem Nest läuft
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
 		return
 	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
 		a["affe"] = true
 		return
 	affe_t -= 1.0
 	var lp = main.local_player
-	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 \
+	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 or zweiter and not nest.erreichbar(lp.global_position) \
 			or main.funktionen.affenbande.mag_ruhe(main._my_id()):
 		return
-	affe_t = AFFE_AB
+	affe_t = AFFE_AB * (3.0 if zweiter else 1.0)
 	var frei: Array = main.monkeys.filter(func(m): return m.zone == 1 and m.state == "wander")
 	if frei.is_empty():
 		return
