@@ -2655,13 +2655,19 @@ func _baumliste_lesen() -> bool:
 	trees_base = d[6]
 	t_state.resize(t_pos.size())
 	t_hp.resize(t_pos.size())
-	var hp := PackedFloat32Array()  # je Zone und Größe, wie tree_max_hp
-	for z in MAX_ZONE + INSELN.size():
-		for s in 3:
-			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+	var hp := _hp_tabelle()
 	for i in t_pos.size():
 		t_hp[i] = hp[t_zone[i] * 3 + t_size[i]]
 	return true
+
+
+## Wie tree_max_hp, einmal je Zone und Größe
+func _hp_tabelle() -> PackedFloat32Array:
+	var hp := PackedFloat32Array()
+	for z in MAX_ZONE + INSELN.size():
+		for s in 3:
+			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+	return hp
 
 
 func _baeume_rechnen() -> void:
@@ -6828,11 +6834,13 @@ func _send_forest(to: int) -> void:
 	var st := PackedByteArray()
 	var dids := PackedInt32Array()
 	var dhp := PackedFloat32Array()
+	# tree_max_hp für jeden der 222000 Bäume hielt das Spiel des Gastgebers bei jedem neuen Freund 0,3 s an
+	var ganz := _hp_tabelle()
 	for i in t_pos.size():
 		if t_state[i] != 0:
 			ids.append(i)
 			st.append(t_state[i])
-		elif t_hp[i] < tree_max_hp(i) - 0.01:
+		elif t_hp[i] < ganz[t_zone[i] * 3 + t_size[i]] - 0.01:
 			dids.append(i)
 			dhp.append(t_hp[i])
 	sync_forest.rpc_id(to, ids, st, dids, dhp)
@@ -11548,6 +11556,14 @@ func _selftest_robust() -> Array:
 	if can_place(0, krumm) == "" or foerder.band_pruefen(krumm, SPAWN) == "":
 		f.append("robust: Bauen ohne Ort")
 	var vorher := JSON.stringify(spielstand())
+	var ganz := _hp_tabelle()
+	var sorten := {}
+	for i in t_pos.size():
+		var k := t_zone[i] * 3 + t_size[i]
+		if not sorten.has(k):
+			sorten[k] = true
+			if not is_equal_approx(ganz[k], tree_max_hp(i)):
+				f.append("robust: Holz von Sorte %d falsch" % k)
 	var hw0 := str(prog.get("hw", []))
 	req_place(0, SPAWN, NAN)
 	foerder.req_band(krumm, SPAWN)
