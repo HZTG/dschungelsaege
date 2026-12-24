@@ -4076,8 +4076,7 @@ func _animate_sloth(delta: float) -> void:
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
-			var sd: Dictionary = juke.SONGS[randi() % juke.SONGS.size()]
-			juke.play(sd.t, juke.text_notes(sd.n, sd.bpm), true)
+			funktionen.bandheld.req_zupf.rpc_id(1)
 
 
 ## Foto-Modus: [P] versteckt alles und speichert ein Bild
