@@ -80,10 +80,11 @@ func _host() -> void:
 	_pruef(g.gast.n.visible and g.gast.blase.visible, "Gast klopft, Host sieht: " + g.gast.blase.text)
 	_bild("host")
 	await _warte(6.0)
-	main.prog["klima"] = {"tage": 3}
-	main.sync_prog.rpc(main.prog)
 	main.day_time = 0.4
 	main.sync_time.rpc(0.4)
+	await _warte(2.0)
+	main.prog["klima"] = {"tage": 3}
+	main.sync_prog.rpc(main.prog)
 	await _warte(1.0)
 	_pruef(g.gruss.visible, "Host sieht das Säckchen")
 	await _warte(9.0)

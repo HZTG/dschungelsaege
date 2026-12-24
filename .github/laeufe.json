@@ -1,1 +1,1 @@
-[{"name":"zwei","bild":true,"minuten":12,"args":"--host --port=7000 --lowq --rundezwei"},{"name":"bild","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --spass=gasthuette --wait=20"}]
+[{"name":"zwei","bild":true,"minuten":8,"args":"--host --port=7000 --lowq --rundezwei"}]
