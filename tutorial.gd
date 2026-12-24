@@ -1019,10 +1019,11 @@ func _fertig_tick(delta: float) -> void:
 	main.tut_fee.visible = true
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
-	talk_t -= delta
-	if main.mobile and talk_t < 4.0 and not main.interact.ziel.is_empty():
+	var tisch: bool = main.mobile and main.touch.am_tisch()  # sie wartet, bis man fertig gespielt hat
+	talk_t -= 0.0 if tisch else delta
+	if main.mobile and not tisch and talk_t < 4.0 and not main.interact.ziel.is_empty():
 		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
-	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
+	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
 
 
 # ================================================================ Lehrling
