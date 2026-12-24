@@ -124,7 +124,7 @@ func _spass() -> void:
 		return
 	for id in w.offen():
 		var e: Array = w.LISTE[id]
-		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ORT[e[3]], w.ort(e[3]).origin, FAST_SO_GUT)
+		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ortsname(e[3]), w.ort(e[3]).origin, FAST_SO_GUT)
 
 
 ## Karten im eigenen Baum im Camp

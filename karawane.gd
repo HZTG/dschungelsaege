@@ -104,6 +104,8 @@ func wunsch_zone() -> int:
 
 
 func gekauft(w: String) -> int:
+	if w == "kiste" and main.halle.nur_einmal():  # Steam-Gast bei einem Freund: keine Kiste mit Zufalls-Inhalt, sie ist für ihn ausverkauft
+		return VORRAT
 	var k: Dictionary = main.prog.get("karawane", {})
 	if int(k.get("tag", -1)) != tage():
 		return 0

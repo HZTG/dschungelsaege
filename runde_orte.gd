@@ -68,8 +68,10 @@ static func ist_kette(art: String) -> bool:
 static func legen(arten: PackedStringArray, runde: int, je_zone: int, selten: Array) -> PackedStringArray:
 	var aus := arten.duplicate()
 	for e in plan(runde):
-		for i in range((int(e[1]) - 1) * je_zone, aus.size()):
-			if not aus[i] in selten and not NAMEN.has(aus[i]):
-				aus[i] = e[0]
-				break
+		var ab: int = (int(e[1]) - 1) * je_zone
+		var frei := range(ab, aus.size()).filter(func(i): return not aus[i] in selten and not NAMEN.has(aus[i]))
+		if frei[0] >= ab + je_zone:  # beide Plätze sind selten: das Gold zieht um, Chor und Opa nennen ja diese Zone
+			aus[frei[0]] = aus[ab]
+			frei[0] = ab
+		aus[frei[0]] = e[0]
 	return aus

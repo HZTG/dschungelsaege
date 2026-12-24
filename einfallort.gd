@@ -46,7 +46,7 @@ func ort_da() -> bool:
 func _finden() -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	var f: Array = fp.get(str(node.name), [])
-	if f.size() == 4 and not (multiplayer.is_server() and main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke
+	if f.size() == 4 and not (multiplayer.is_server() and (main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius) or Vector3(f[0], 0, f[1]).distance_to(main._flat(fk.zonenleute.ort(wild).p)) < radius + 2.0)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke, seit vv-kauf auch neben der Figur der Zone
 		return true
 	if not multiplayer.is_server():
 		return false
@@ -70,22 +70,25 @@ func suche(z: int, r: float) -> Dictionary:
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
 			meiden.append([Vector3(f[0], 0, f[1]), 14.0])
 	var best := {}
-	for dk in main.TRAILS:
-		var k: int = (z * 2 + nr + dk) % main.TRAILS
-		for f in [0.42, 0.55, 0.32, 0.66]:
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-			var weg: Vector3 = main._at_q(a, q)
-			var quer := Vector3(-sin(a), 0, cos(a))
-			for seite in [1.0, -1.0]:
-				var p: Vector3 = weg + quer * seite * (r + 3.4)
-				if not _platz_frei(p, r, z, meiden):
-					continue
-				var n := 0
-				for i in main._trees_near(p, r + 2.0):
-					n += 1
-				if best.is_empty() or n < int(best.baeume):
-					best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
+	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+		if not best.is_empty():
+			break
+		for dk in main.TRAILS:
+			var k: int = (z * 2 + nr + dk) % main.TRAILS
+			for f in reihe.slice(1):
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
+				var weg: Vector3 = main._at_q(a, q)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for seite in [1.0, -1.0]:
+					var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe[0])
+					if not _platz_frei(p, r, z, meiden):
+						continue
+					var n := 0
+					for i in main._trees_near(p, r + 2.0):
+						n += 1
+					if best.is_empty() or n < int(best.baeume):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
 	return best
 
 

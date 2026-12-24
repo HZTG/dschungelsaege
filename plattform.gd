@@ -31,8 +31,39 @@ const ERSATZ := {
 	"res://models/items.glb": ["tabak", "gras", "zigarette", "joint", "zigarre", "tabakpflanze", "graspflanze"],
 }
 
+## Teile, die auf Steam niemand braucht und die keinen Ersatz haben. Die Steam-Vorlagen lassen sie mit den alten Teilen aus ERSATZ
+## weg (addons/steam_paket), im Paket der Freunde ist alles wie immer
+const WEG := {
+	"res://models/halle.glb": ["Automat0", "Automat1", "Automat2", "Automat3", "Hebel", "Knopf0", "Knopf1", "Knopf2", "Chips0", "Chips1", "Chips2", "Fliege"],
+	"res://models/drehtisch.glb": ["Aschenbecher", "Blatt", "Deckel", "Feuerzeug", "Filter", "FilterKarte", "FilterRolle", "Glas", "Joint", "Lampe", "Papes", "Papier", "Pflanze", "Schale", "Tablett", "Tisch", "Wand", "Zigarette", "Zigarre"],
+	"res://models/rauchzeug.glb": ["Asche", "Glut", "JointEnde", "JointRumpf", "JointZipfel", "Rauchring", "ZigarreEnde", "ZigarreRumpf", "ZigEnde", "ZigRumpf"],
+}
+
 static func modell(pfad: String, name: String) -> String:
+	if harmlos_an and name in WEG.get(pfad, []):
+		push_error("Dieses Teil fehlt im Steam-Paket (plattform.gd WEG): %s %s" % [pfad, name])
 	return "res://models/harmlos_" + pfad.get_file() if harmlos_an and name in ERSATZ.get(pfad, []) else pfad
+
+
+## Himbeer-Limo statt Schaum-Krug: dieselben Krüge in der Taverne (art/spassviertel.py), andere Farbe
+const LIMO := {"BierLicht": Color(0.95, 0.16, 0.3), "BierLichtHell": Color(1.0, 0.36, 0.46), "PutzSchaum": Color(1.0, 0.5, 0.58)}
+## Diese Figuren haben auf Steam keine Pfeife im Mund: Datei/Teil -> Stoffe, aus denen in genau diesem Teil nur die Pfeife ist
+const PFEIFE := {"geschichten.glb/Opa": ["Pfeife", "Glut"], "anfang.glb/OpaKopf": ["Pfeife", "Glut"], "kunden.glb/Kunde1": ["LederBraun"], "welt149.glb/Boss0": ["Rinde2", "GlutFeuer"]}
+
+## Aus main.glb_mesh, einmal je Fläche einer geladenen Datei
+static func stoff(me: Mesh, si: int, wo: String) -> void:
+	var m := me.surface_get_material(si) as StandardMaterial3D
+	if not harmlos_an or m == null:
+		return
+	if LIMO.has(m.resource_name):
+		m.albedo_color = LIMO[m.resource_name]
+		if m.emission_enabled:
+			m.emission = m.albedo_color * 0.45
+	elif m.resource_name in PFEIFE.get(wo, []):
+		var weg := StandardMaterial3D.new()   # eigenes Material: Taschen und Äste nebenan behalten ihres
+		weg.albedo_color = Color(0, 0, 0, 0)
+		weg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR   # unsichtbar, wirft auch keinen Schatten
+		me.surface_set_material(si, weg)
 
 
 static func bild(name: String) -> String:

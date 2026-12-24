@@ -2,11 +2,12 @@ extends "res://spaet_ding.gd"
 ## vv-mitte, Zone 6: das Schiff im Baum. Ein altes Schiff hängt hoch in den Teak-Bäumen, niemand weiß warum. Die Wendeltreppe führt an Deck:
 ## das Steuerrad lässt das ganze Schiff knarren und schaukeln, die Glocke hört man weit, und vorne steht die Kanone.
 ## Auf dem Fass liegt das Logbuch (logbuch.gd): jeden Camp-Tag kommt eine Seite per Flaschenpost, die leeren Flaschen sammeln sich auf der Reling.
-## Wer hineinklettert, fliegt hoch über die Baumkronen und landet weich im Laubhaufen. Zwei weitere Ziele kauft man am Holzbrett (wuensche.gd):
-## Blütenkissen und Planschfass liegen ein Stück weiter im Wald, am Steuerrad dreht man die Kanone zum nächsten. Der eigene Spieler fährt über player.gd (fahrt).
+## Wer hineinklettert, fliegt hoch über die Baumkronen und landet weich im Laubhaufen. Drei weitere Ziele kauft man am Holzbrett (wuensche.gd):
+## Blütenkissen und Planschfass liegen ein Stück weiter im Wald, von der Riesen-Trommel (vv-kauf) hüpft man noch einmal hoch. Am Steuerrad dreht man die Kanone zum nächsten. Der eigene Spieler fährt über player.gd (fahrt).
 
 const SGLB := "res://models/baumschiff.glb"
 const DGLB := "res://models/schiffsding.glb"
+const WGLB := "res://models/waldwunsch.glb"
 const LOG := preload("res://logbuch.gd")
 const DECK := 9.6                              # Zahlen wie in art/baumschiff.py
 const HECK := -5.2
@@ -21,17 +22,21 @@ const ZIELE := [
 	["Laubhaufen", "Laubhaufen", "", 0.7, "raschel", [Color(0.9, 0.55, 0.15), Color(0.95, 0.75, 0.25), Color(0.7, 0.72, 0.25)]],
 	["Blütenkissen", "Bluetenkissen", "ziel1", 1.0, "raschel", [Color(0.97, 0.55, 0.72), Color(1.0, 0.8, 0.88), Color(1.0, 0.84, 0.3)]],
 	["Planschfass", "Planschfass", "ziel2", 1.0, "platsch", [Color(0.35, 0.72, 0.85), Color(0.7, 0.92, 1.0), Color(0.95, 0.98, 1.0)]],
+	["Riesen-Trommel", "Riesentrommel", "ziel3", 1.5, "bumm", [Color(0.96, 0.92, 0.82), Color(0.86, 0.35, 0.25), Color(0.95, 0.74, 0.25)]],
 ]
+const TROMMEL := 3
 const ZIEL_R := 4.2
 const FASS := Vector3(-1.75, DECK, 1.5)
 const LUNTE := 1.6
 const FLUG := 6.4
+const HUPF := 2.4                              # von der Trommel geht es noch einmal hoch
+const NEBEN := Vector3(0, -1.4, -3.3)          # und dann neben die Trommel
 const HOCH := 40.0
 const NEIG := -0.35                            # die Kanone zeigt ein wenig nach vorn
 
 var fliegt := {}             # Spieler -> Sekunden seit dem Einsteigen
 var wohin := {}              # Spieler -> Ziel, auf das die Kanone beim Einsteigen stand
-var _orte := []              # Ziele 1 und 2 in der Welt
+var _orte := []              # Ziele 1 bis 3 in der Welt
 var haufen: Array = []
 var schiff: Node3D
 var rad: Node3D
@@ -43,6 +48,7 @@ var schaukel := 0.0
 var rad_v := 0.0
 var glocke_t := 9.0
 var knall_t := 9.0
+var trommel_t := 9.0
 var letzter := {}
 
 
@@ -55,17 +61,30 @@ static func bahn(t: float, ende := HAUFEN) -> Vector3:
 	return start.lerp(ende, u) + Vector3(0, 4.0 * HOCH * u * (1.0 - u), 0)
 
 
-## Freie Stellen im Wald für die Ziele 1 und 2 (Weltpunkte), hängt nur von der Karte ab. spaetzonen._felder_bauen hält sie frei
+## Der ganze Weg zum Ziel i, bei der Trommel mit dem zweiten Hüpfer
+func weg(t: float, i: int) -> Vector3:
+	var ende := landung(i)
+	if i != TROMMEL or t <= LUNTE + FLUG:
+		return bahn(t, ende)
+	var u := clampf((t - LUNTE - FLUG) / HUPF, 0.0, 1.0)
+	return ende.lerp(ende + NEBEN, u) + Vector3(0, 4.0 * 7.0 * u * (1.0 - u), 0)
+
+
+static func dauer(i: int) -> float:
+	return LUNTE + FLUG + (HUPF if i == TROMMEL else 0.0)
+
+
+## Freie Stellen im Wald für die Ziele 1 bis 3 (Weltpunkte), hängt nur von der Karte ab. spaetzonen._felder_bauen hält sie frei
 func ziel_orte() -> Array:
 	if _orte.is_empty():
 		sp.eigen_frei_halten(Vector3.ZERO)  # erst stehen alle anderen Plätze fest, das ruft einmal hierher zurück
 	if not _orte.is_empty():
 		return _orte
 	var meiden: Array = sp._meiden(z)
-	for i in 2:
+	for i in ZIELE.size() - 1:
 		var best := Vector3.INF
 		var bw := -INF
-		for k in 72:
+		for k in 72 if i < 2 else 144:
 			var p: Vector3 = main._flat(welt(P(k * 15.0, 27.0 + 3.5 * (k / 24))))
 			var frei := 12.0
 			for m in meiden:
@@ -111,9 +130,9 @@ func _haufen_bauen() -> void:
 	for i in range(1, ZIELE.size()):
 		if haufen[i] == null and hat_ziel(i):
 			var o := landung(i) * Vector3(1, 0, 1)
-			haufen[i] = teil_aus(DGLB, ZIELE[i][1], o, 0.7 * i, null)
-			if i == 2:
-				rohr(2.35, 0.95, o)
+			haufen[i] = teil_aus(DGLB if i != TROMMEL else WGLB, ZIELE[i][1], o, 0.7 * i, null)
+			if i >= 2:
+				rohr(2.35 if i == 2 else 2.2, 0.95 if i == 2 else 1.5, o)
 			licht(o + Vector3(0, 2.6, 0), Color(1.0, 0.8, 0.5), 8.0, 1.6)
 
 
@@ -129,7 +148,7 @@ func _s(mesh: String, pos := Vector3.ZERO, eltern: Node3D = null) -> MeshInstanc
 func bauen() -> void:
 	_s("Baum")
 	_s("Laubhaufen", Vector3(HAUFEN.x, 0, HAUFEN.z))
-	haufen = [null, null, null]
+	haufen = [null, null, null, null]
 	schiff = Node3D.new()
 	node.add_child(schiff)
 	_s("Schiff", Vector3.ZERO, schiff)
@@ -187,9 +206,10 @@ func lauf(delta: float) -> void:
 		fliegt[s] = alt + delta
 		if alt < LUNTE and fliegt[s] >= LUNTE:
 			_knall()
-		if fliegt[s] >= LUNTE + FLUG or main._player(s) == null:
-			if main._player(s):
-				_landung(int(wohin.get(s, 0)))
+		var i := int(wohin.get(s, 0))
+		if alt < LUNTE + FLUG and fliegt[s] >= LUNTE + FLUG and main._player(s):
+			_landung(i)
+		if fliegt[s] >= dauer(i) or main._player(s) == null:
 			fliegt.erase(s)
 
 
@@ -206,7 +226,9 @@ func _knall() -> void:
 func _landung(i: int) -> void:
 	var o := welt(landung(i))
 	ton(ZIELE[i][4], o, 3.0, 0.8)
-	ton("plumps", o, 0.0)
+	ton("plumps" if i != TROMMEL else "boing", o, 0.0)
+	if i == TROMMEL:
+		trommel_t = 0.0
 	if node and not headless:
 		for c in ZIELE[i][5]:
 			main.chips(o + Vector3(0, 0.5, 0), c, 16)
@@ -221,6 +243,9 @@ func nah(delta: float) -> void:
 	glocke_t += delta
 	glocke.rotation.z = 0.7 * exp(-glocke_t * 0.9) * sin(glocke_t * 7.0)
 	knall_t += delta
+	trommel_t += delta
+	if haufen[TROMMEL]:
+		haufen[TROMMEL].scale.y = 1.0 - 0.22 * exp(-trommel_t * 5.0) * cos(trommel_t * 18.0)
 	var zu := landung(ziel()) - KANONE
 	kanone.rotation = Vector3(NEIG, lerp_angle(kanone.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 2.0)), 0)
 	kanone.position = KANONE - Vector3(0, 0.45 * exp(-knall_t * 5.0), 0)
@@ -232,7 +257,7 @@ func nah(delta: float) -> void:
 		if p == null:
 			continue
 		if s != main._my_id():
-			p.global_position = welt(bahn(t, landung(int(wohin.get(s, 0)))))
+			p.global_position = welt(weg(t, int(wohin.get(s, 0))))
 		if t >= LUNTE:  # Arme nach vorn, Bauch nach unten, erst hoch und dann hinab
 			p.arm_l.rotation.x = 2.9
 			p.arm_r.rotation.x = 2.9
@@ -244,13 +269,13 @@ func nah(delta: float) -> void:
 # ---------------------------------------------------------------- Fahrt
 
 func fahrt(_t: float) -> Vector3:
-	return welt(bahn(fliegt.get(main._my_id(), 0.0), landung(int(wohin.get(main._my_id(), 0)))))
+	return welt(weg(fliegt.get(main._my_id(), 0.0), int(wohin.get(main._my_id(), 0))))
 
 
 func fahrt_ende() -> void:
 	main.local_player.model.rotation.x = 0.0
 	var i := int(wohin.get(main._my_id(), 0))
-	main.local_player.global_position = welt(landung(i) + Vector3(0, 0.3, 0))
+	main.local_player.global_position = welt(weg(99.0, i) + Vector3(0, 0.3, 0))
 
 
 func bitte(s: int, was: String, _i: int) -> void:
@@ -299,7 +324,7 @@ func fx(was: String, d: Array) -> void:
 			wohin[int(d[0])] = int(d[1])
 			ton("zisch", welt(KANONE), 0.0)
 			if d[0] == main._my_id():
-				sp.losfahren(z, LUNTE + FLUG)
+				sp.losfahren(z, dauer(int(d[1])))
 		"rad":
 			rad_v = 7.0
 			schaukel = 1.0
@@ -370,7 +395,7 @@ func selbsttest() -> Array:
 	if sp.fahrt_z == z:
 		sp.fahrt_z = 0
 		lp.ride_t = -1.0
-	if ziel_orte().size() != 2:
+	if ziel_orte().size() != ZIELE.size() - 1:
 		f.append("schiff findet nur %d Ziele" % ziel_orte().size())
 	for p in ziel_orte():
 		if main.zone_at(p) != z or not sp.eigen_frei_halten(p) or main._tree_near(p, ZIEL_R - 0.5):
@@ -384,6 +409,9 @@ func selbsttest() -> Array:
 	bitte(1, "rad", 0)
 	if ziel() != 2 or bahn(LUNTE + FLUG, landung(2)).distance_to(landung(2)) > 0.01:
 		f.append("schiff kanone dreht nicht, ziel %d" % ziel())
+	var nb := weg(LUNTE + FLUG, TROMMEL)
+	if nb.distance_to(landung(TROMMEL)) > 0.01 or weg(LUNTE + FLUG + HUPF * 0.5, TROMMEL).y < 6.0 or weg(dauer(TROMMEL), TROMMEL).y > 0.2:
+		f.append("schiff trommel hüpft falsch")
 	main.prog.erase("wuensche")
 	if ziel() != 0:
 		f.append("schiff zielt auf etwas Ungekauftes")
@@ -427,14 +455,14 @@ func bilder() -> Array:
 		["_flug", 0.42, Vector3.ZERO, Vector3.ZERO, 0.0, func():
 			main.local_player.yaw = xf().basis.get_euler().y
 			main.local_player.pitch = -0.35
-			fx("rein", [main._my_id()])
+			fx("rein", [main._my_id(), 0])
 			await get_tree().create_timer(LUNTE + FLUG * 0.42).timeout, 1],
 		["_haufen", 0.42, HAUFEN + Vector3(-1.0, -0.4, -6.0), HAUFEN + Vector3(0, 4.0, 0), 0.25],
 		["_brett", 0.42, Vector3(-6.0, 0.2, -12.2), Vector3(-6.4, 1.2, -8.6), 0.05, func():
 			main.prog.erase("wuensche")
 			main.money = 5.0e5],
-	] + [1, 2].map(func(i): return ["_ziel%d" % i, 0.42, landung(i) + Vector3(-3.5, 0.2, -6.5) * Vector3(1, 1, 1), landung(i) + Vector3(0, 0.6, 0), 0.0, func():
-			main.prog["wuensche"] = {"ziel1": true, "ziel2": true}
+	] + [1, 2, 3].map(func(i): return ["_ziel%d" % i, 0.42, landung(i) + Vector3(-3.5, 0.2, -6.5) * Vector3(1, 1, 1), landung(i) + Vector3(0, 0.6, 0), 0.0, func():
+			main.prog["wuensche"] = {"ziel1": true, "ziel2": true, "ziel3": true}
 			main.zonen.sofort(welt(landung(i)))
 			zeigen()]) + [
 		["_logbuch", 0.42, FASS + Vector3(0.7, 0.05, -2.2), FASS + Vector3(0.2, 0.9, 0), -0.15, func():
