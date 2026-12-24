@@ -84,7 +84,9 @@ func lauf(delta: float, da: bool) -> void:
 		if takt % 3 == 0 or regung_t >= 0.0:
 			mat.set_shader_parameter("luft", main.env_res.fog_light_color)
 			mat.set_shader_parameter("tag", main.licht_hell)
-			mat.set_shader_parameter("dunst", lerpf(0.1, lerpf(0.52, 0.3, clampf(stufe / 5.0, 0.0, 1.0)), smoothstep(AB, 1450.0, d)) + 0.38 * (1.0 - smoothstep(130.0, 260.0, d)))
+			var dunst := lerpf(0.1, lerpf(0.52, 0.3, clampf(stufe / 5.0, 0.0, 1.0)), smoothstep(AB, 1450.0, d))
+			# bis der echte dazukommt, im selben Nebel wie er: sonst schaut ein fahler Stamm aus einer kräftigen Krone
+			mat.set_shader_parameter("dunst", lerpf(1.0 - exp(-main.env_res.fog_density * d), dunst, smoothstep(ECHT, 280.0, d)))
 			mat.set_shader_parameter("aus", 1.0 - smoothstep(WEG, BLEIBT, d))
 			mat.set_shader_parameter("blitz", w.blitz * 0.5)
 			mat.set_shader_parameter("bluete", 1.0 if main.won else 0.0)
