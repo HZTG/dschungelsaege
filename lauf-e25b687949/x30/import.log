@@ -1741,6 +1741,10 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 182: looks.gd
 	update_script_paths_documentation: step 183: luecken.gd
 	update_script_paths_documentation: step 184: lustig.gd
+SCRIPT ERROR: Parse Error: Expected statement, found "Indent" instead.
+          at: GDScript::reload (res://main.gd:11554)
+ERROR: Failed to load script "res://main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 185: main.gd
 	update_script_paths_documentation: step 186: megafern.gd
 	update_script_paths_documentation: step 187: megagesicht.gd
