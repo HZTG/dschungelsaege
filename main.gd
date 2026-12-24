@@ -9,6 +9,7 @@ const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
+const SACHEN := preload("res://sachen.gd")  # Update 194: alte Kennungen umrechnen, Museums-Funde
 const SPEICHER := preload("res://speicher.gd")  # Update 158
 const UPDATEPRUEF := preload("res://updatepruef.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
@@ -326,8 +327,7 @@ const ITEMS := {
 	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 600, "use": "Doppeltes Geld fürs Team (30 s)"},
 	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 1200, "use": ""},
 	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 3, "use": ""},
-	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 9, "use": ""},
-	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 60, "use": ""},
+	"goldfisch": {"name": "Seltener Fisch", "color": Color(1, 0.75, 0.15), "sell": 19, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 3, "use": "Holz bringt 30 % mehr Geld (90 s)"},
 	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
@@ -353,6 +353,8 @@ const ITEMS := {
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 120, "use": "Holz verkaufen +50 % (7 min)"},
 	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefälltem Baum (4 min)"},
 	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
+	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
+	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
 	# Update 44 Minen: Erze fuer die Zwergen-Schmiede
 	"splitter": {"name": "Axt-Splitter", "color": Color(0.75, 0.78, 0.85), "sell": 20, "use": ""},  # Update 115: aus zerlegten Äxten
@@ -360,22 +362,15 @@ const ITEMS := {
 	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
 	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
 	"kristall": {"name": "Höhlen-Kristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
-	"knubbel": {"name": "Knubbelnase", "color": Color(0.86, 0.5, 0.36), "sell": 900, "use": "Doppelt so stark hacken (3 min)"},  # Update 158: vom sturen Baum
 	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
-	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
-	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (90 s)"},  # Update 103: Werkbank
-	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (90 s)"},
+	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (2 min)"},  # Update 103: Werkbank
+	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (150 s)"},
 	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
-	"messer": {"name": "Schnitzmesser", "color": Color(0.7, 0.72, 0.76), "sell": 8, "use": "+25 % Hack-Schaden, scharf (4 min)"},  # C-Liste Handwerk 2
-	"klompen": {"name": "Holzschuhe", "color": Color(0.74, 0.52, 0.31), "sell": 10, "use": "Schneller laufen (4 min)"},
-	"kiepe": {"name": "Kiepe", "color": Color(0.86, 0.7, 0.36), "sell": 14, "use": "+1 Stamm pro gefälltem Baum (3 min)"},
 	"gitarre": {"name": "Gitarre", "color": Color(0.93, 0.66, 0.33), "sell": 0, "use": "Lied aussuchen und beim Laufen spielen"},
-	"hocker": {"name": "Hocker", "color": Color(0.6, 0.4, 0.23), "sell": 12, "use": "Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)"},
 	"kiste": {"name": "Fundkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
 	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
-	"morgenholz": {"name": "Morgenrot-Holz", "color": Color(1.0, 0.45, 0.36), "sell": 400, "use": ""},  # Update 132: von glühenden Bäumen
 	"schnipsel": {"name": "Karten-Schnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
@@ -383,7 +378,6 @@ const ITEMS := {
 	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 150, "use": "Doppelt so stark hacken (8 min)"},
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 60, "use": "Schneller laufen (8 min)"},
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 50, "use": "Holz bringt 30 % mehr Geld (10 min)"},
-	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 12, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 110, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
@@ -391,12 +385,12 @@ const ITEMS := {
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
 const ITEMS_VIELE := {
 	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
-	"kugelfisch": "Kugelfische", "goldfisch": "Goldfische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
+	"goldfisch": "Seltene Fische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
 	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
 	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
-	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
-	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
-	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
+	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle",
+	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen",
+	"sandale": "Rinden-Sandalen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
 	"ente": "Gummi-Enten", "tabak": "Tabakblätter", "gras": "Gras-Knospen", "feuerwerk": "Riesen-Raketen",
 }
 
@@ -4394,7 +4388,7 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if not item in ["gitarre", "knubbel"] else (glb_mesh("res://models/gitarre.glb", "Gitarre") if item == "gitarre" else glb_mesh("res://models/sturbaum.glb", "Knubbelnase"))
+	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
@@ -6699,7 +6693,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
 	geschichten.on_fell(t_zone[idx], t_size[idx] == 2)  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
-	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Holz, Zonen-Geschichten
+	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Bäume, Zonen-Geschichten
 	prog_event("baeume", 1.0)
 	beute.on_fell(sender, idx)  # Update 115: Äxte als Beute
 	_role_xp(sender, "faeller", 1.0)
@@ -7182,19 +7176,16 @@ func req_item(item: String, action: String) -> void:
 			"grillfisch":
 				buffs[sender]["sell"] = now + 90.0 * fz
 			"keil":  # Update 103: Werkbank-Sachen (Schnitzbank-Projekt: doppelt so lange)
-				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 120.0 * fz * werkbank2.dauer_mult())
 			"sandale":
-				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
 			"scheuche":
 				buffs[sender]["monkey"] = maxf(float(buffs[sender].get("monkey", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
-			"messer", "klompen", "kiepe", "hocker":  # C-Liste Handwerk 2: [Buff, Sekunden]
-				var wb: Array = werkbank2.WIRKUNG[item]
-				buffs[sender][wb[0]] = maxf(float(buffs[sender].get(wb[0], 0.0)), now + float(wb[1]) * fz * werkbank2.dauer_mult())
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
 			"sporen":  # Update 43
 				buffs[sender]["pilz"] = maxf(float(buffs[sender].get("pilz", 0.0)), now + 240.0 * fz)
-			"eiskristall", "knubbel":
+			"eiskristall":
 				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 180.0 * fz)
 			"kiste":
 				_open_kiste(sender)
@@ -7956,6 +7947,7 @@ func load_game() -> void:
 		if gelesen.ersatz:
 			notify_local("Dieser Spielstand ist leider kaputt und es gibt keinen früheren. Du fängst neu an.")
 		return
+	SACHEN.spielstand(data)  # vor allem anderen: danach gibt es die alten Kennungen nicht mehr
 	if gelesen.ersatz:
 		notify_local("Dein letzter Spielstand war kaputt, deshalb spielst du jetzt mit dem Stand davor weiter.")
 	var hl = data.get("helpers", [])
@@ -8284,7 +8276,7 @@ const BASE_LEVELS := [
 	{"name": "Dschungel-Dorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
 	{"name": "Holzfäller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
-const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6, "messer": 5, "klompen": 8, "kiepe": 12, "hocker": 10}  # Update 103 + C-Liste Handwerk 2 (werkbank2.gd)
+const CRAFTS := {"keil": 5, "sandale": 5, "scheuche": 6}  # Update 103 (werkbank2.gd)
 const MAX_PIECES := 1000
 
 var station_pos := {}
@@ -9844,6 +9836,7 @@ func _einstellungen_lesen() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+		SACHEN.einstellungen(cfg)
 		cfg.vollbild = BILDSCHIRM.vollbild_gewollt(cf)
 		if not cf.has_section_key("einstellungen", "umgebung"):  # hing früher am Effekte-Regler: klingt nach dem Update wie vorher
 			cfg.umgebung = cfg.sfx
@@ -10777,10 +10770,10 @@ func _selftest() -> void:
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
 		req_craft("keil")  # Update 103: Werkbank baut Holzsachen
-		if wood_store != 20 or int(inv.get(1, {}).get("keil", 0)) < 1:
+		if wood_store != 19 or int(inv.get(1, {}).get("keil", 0)) < 1:
 			fails.append("basteln")
 		req_remove_piece(pieces.keys()[0] if not pieces.is_empty() else -1)
-		if not pieces.is_empty() or wood_store != 26:
+		if not pieces.is_empty() or wood_store != 25:
 			fails.append("abreissen")
 		req_place(10, bp, PI / 2.0)
 		req_place(13, bp + Vector3(8, 0, 0), 0.0)
@@ -10878,6 +10871,7 @@ func _selftest() -> void:
 			fails.append_array(wurf.selbsttest())
 			fails.append_array(industrie.selbsttest())
 			fails.append_array(werkbank2.selbsttest())
+			fails.append_array(SACHEN.selbsttest(self))
 		if stoerer and totems and spiel:  # C7: Störenfriede, Totems, Glücksrad/Würfel/Auktion
 			fails.append_array(stoerer.selbsttest())
 			fails.append_array(totems.selbsttest())
@@ -12150,10 +12144,10 @@ func _shot() -> void:
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
 	if "--u104" in args and local_player and regal and rucksack3d:  # Update 104: Kontrollbilder Inventar
 		shot_posen.append(["regal", func():
-			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "tabak": 9}
+			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
 			await get_tree().create_timer(0.5).timeout
 			var rn: Node3D = regal.node
-			_pose(rn.global_transform * Vector3(0.6, 0.5, -3.6), rn.global_transform * Vector3(0, 1.2, 0), -0.05)])
+			_pose(rn.global_transform * Vector3(0, 0.5, -2.6), rn.global_transform * Vector3(0, 1.2, 0), -0.3)])
 		shot_posen.append(["rucksack", func():
 			my_inv = {"kokos": 3, "melone": 1, "banane": 4, "keil": 2, "juwel": 2, "harz": 7, "fisch": 2, "stuhl": 1, "kupfer": 5, "gold": 1}
 			_pose(local_player.position, local_player.position + Vector3(0, 1.5, -5), 0.0)
@@ -14984,7 +14978,7 @@ func _parrot_visuals(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 12: Angelteich
 
-const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 0.3], ["kugelfisch", 0.2, 1.0], ["goldfisch", 0.05, 4.0]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
+const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 0.3], ["goldfisch", 0.25, 1.6]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
 var fish_state := ""   # "", "wait", "bite"
 var fish_t := 0.0
 var fish_msg := ""
@@ -15020,7 +15014,7 @@ func _fill_teich() -> void:
 				_fill_overlay()]], "card_max", -1, true)
 	guistil.leiste(overlay_body, "Was beißt hier?")
 	var ra: GridContainer = guistil.raster(overlay_body)
-	for f in [["fisch", "Am Lagerfeuer grillen"], ["kugelfisch", "Selten"], ["goldfisch", "Sehr selten. Nachts beißt er doppelt so oft"], ["stiefel", "Tja, Pech"]]:
+	for f in [["fisch", "Am Lagerfeuer grillen"], ["goldfisch", "Selten. Nachts beißt er öfter"], ["stiefel", "Tja, Pech"]]:
 		guistil.kachel(ra, "item_" + f[0], Color(0.5, 0.75, 1.0), ITEMS[f[0]].name, "%s\nBringt [b]%s[/b]" % [f[1], fmt(item_value(f[0]))], [])
 
 
@@ -15153,7 +15147,7 @@ func _fish_tick(delta: float) -> void:
 
 func fish_roll(night: bool) -> String:
 	var r := randf()
-	if night and r < 0.05:  # nachts doppelt so viele Goldfische
+	if night and r < 0.05:  # nachts mehr seltene Fische
 		return "goldfisch"
 	for f in FISH_TABLE:
 		r -= f[1]
@@ -15189,9 +15183,6 @@ func req_fish() -> void:
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fürs Sammelbuch!")
 	elif f == "ente":
 		_send_team(0, "QUIETSCH! %s hat eine Gummi-Ente geangelt!" % _pname(sender))
-	elif f == "goldfisch":
-		_send_team(0, "%s hat einen GOLDFISCH geangelt! +%s Geld!" % [_pname(sender), fmt(bonus)])
-		play_fanfare.rpc()
 	else:
 		_tell(sender, "%s gefangen! +%s Geld" % [ITEMS[f].name, fmt(bonus)])
 

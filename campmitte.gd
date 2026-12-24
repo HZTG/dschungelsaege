@@ -589,8 +589,10 @@ func selbsttest() -> Array:
 			f.append("tafel-gruppe %s" % g[0])
 	for p in LP.gruppen_pfosten():
 		for k in LP.PLAN:
-			if LP._drin(LP.PLAN[k], p, 0.1):
+			if LP._drin(LP.PLAN[k], p, 0.05):
 				f.append("tafel-pfosten steckt in %s" % k)
+	if main.campschmuck.stellen.filter(func(s): return s[0] == "Mast").size() < 6:
+		f.append("fahnen: eine Fahne findet keinen Platz")
 	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(60, 0, 240), Vector3(-60, 0, 240)]:  # Kunden laufen durch keine Tafel
 		var weg: Array = LP.strassenweg(w)
 		for i in weg.size() - 1:
