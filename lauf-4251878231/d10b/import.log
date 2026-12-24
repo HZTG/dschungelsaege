@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 419
+update_scripts_classes: begin: Registering global classes... steps: 420
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -428,6 +428,7 @@ update_scripts_classes: begin: Registering global classes... steps: 419
 	update_scripts_classes: step 416: 
 	update_scripts_classes: step 417: 
 	update_scripts_classes: step 418: 
+	update_scripts_classes: step 419: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 1184
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -1615,7 +1616,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1184
 	_update_scan_actions: step 1182: titel.jpg
 	_update_scan_actions: step 1183: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 419
+update_script_paths_documentation: begin: Updating scripts documentation steps: 420
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
 	update_script_paths_documentation: step 2: noten.gd
@@ -2020,21 +2021,22 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 401: wrack.gd
 	update_script_paths_documentation: step 402: wuensche.gd
 	update_script_paths_documentation: step 403: wunder.gd
-	update_script_paths_documentation: step 404: wurf.gd
-	update_script_paths_documentation: step 405: zeitkapsel.gd
-	update_script_paths_documentation: step 406: zeitung.gd
-	update_script_paths_documentation: step 407: zettelbaum.gd
-	update_script_paths_documentation: step 408: zielkarte.gd
-	update_script_paths_documentation: step 409: zielmodul.gd
-	update_script_paths_documentation: step 410: zirkus.gd
-	update_script_paths_documentation: step 411: zonen.gd
-	update_script_paths_documentation: step 412: zonenleute.gd
-	update_script_paths_documentation: step 413: zonentexte.gd
-	update_script_paths_documentation: step 414: zonentor.gd
-	update_script_paths_documentation: step 415: zucht.gd
-	update_script_paths_documentation: step 416: zunft.gd
-	update_script_paths_documentation: step 417: zwischen2.gd
-	update_script_paths_documentation: step 418: zwischen.gd
+	update_script_paths_documentation: step 404: wunsch_zweit.gd
+	update_script_paths_documentation: step 405: wurf.gd
+	update_script_paths_documentation: step 406: zeitkapsel.gd
+	update_script_paths_documentation: step 407: zeitung.gd
+	update_script_paths_documentation: step 408: zettelbaum.gd
+	update_script_paths_documentation: step 409: zielkarte.gd
+	update_script_paths_documentation: step 410: zielmodul.gd
+	update_script_paths_documentation: step 411: zirkus.gd
+	update_script_paths_documentation: step 412: zonen.gd
+	update_script_paths_documentation: step 413: zonenleute.gd
+	update_script_paths_documentation: step 414: zonentexte.gd
+	update_script_paths_documentation: step 415: zonentor.gd
+	update_script_paths_documentation: step 416: zucht.gd
+	update_script_paths_documentation: step 417: zunft.gd
+	update_script_paths_documentation: step 418: zwischen2.gd
+	update_script_paths_documentation: step 419: zwischen.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
