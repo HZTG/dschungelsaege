@@ -183,7 +183,7 @@ func fx(was: String, d: Array) -> void:
 		"rein":
 			fliegt[int(d[0])] = 0.0
 			ton("zisch", welt(KANONE), 0.0)
-			if d[0] == main._my_id() and node:
+			if d[0] == main._my_id():
 				sp.losfahren(z, LUNTE + FLUG)
 		"rad":
 			rad_v = 7.0
