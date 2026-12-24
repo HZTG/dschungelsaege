@@ -31,19 +31,19 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 189
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 222078  ms: 3835
-Welt gebaut in 9113 ms
-WARNING: Adding 'LegL' as child to '@Node3D@9720' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 222078  ms: 6092
+Welt gebaut in 13246 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9742' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@9721' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9743' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@9722' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9744' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@9723' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9745' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9746' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@9719' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9741' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 OFFEN Tree\'s a Crowd
 OFFEN Ronny
@@ -58,6 +58,13 @@ OFFEN TREE\'S A CROWD
 OFFEN Two\'s company
 OFFEN tree\'s a crowd
 OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
 OFFEN Tree\'s a Crowd
 OFFEN Ronny
 OFFEN Tiki
@@ -71,17 +78,20 @@ OFFEN TREE\'S A CROWD
 OFFEN Two\'s company
 OFFEN tree\'s a crowd
 OFFEN four\'s a forest.
-WARNING: Adding 'LegL' as child to '@Node3D@9782' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+WARNING: Adding 'LegL' as child to '@Node3D@9804' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@9783' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9805' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@9784' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9806' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@9785' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9807' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@9786' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9808' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@9781' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9803' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -295,21 +305,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN Lumberjack41
-OFFEN Tree\'s a Crowd
-OFFEN Ronny
-OFFEN TREE\'S A CROWD
-OFFEN Tiki
-OFFEN Quaki
-OFFEN Rosi
-OFFEN AFFENDROF
-OFFEN Hinz
-OFFEN Kunz
-OFFEN Kalle
-OFFEN Lumberjack41
-OFFEN Two\'s company
-OFFEN tree\'s a crowd
-OFFEN four\'s a forest.
+OFFEN Lumberjack38
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -410,7 +406,17 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN AFA-CABJ
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN AFA-CAFT
 OFFEN Grandpa\'s job
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -550,6 +556,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Gustav
+OFFEN Horst
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -560,9 +568,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN Ede
-OFFEN Trudi
-OFFEN Hilde
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -661,13 +666,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP blase_zwei
-OFFEN Ada
-BLASEN 3 da, Setzen 0.09 ms, Schilder 57
-BLASEN Suchen 0.04 ms alle 0,1 s, Labels 56
-SNAP blase_voll
-SNAP blase_nah
-SNAP blase_fern
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -686,9 +684,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP blase_nacht
-OFFEN Rosi:
-SNAP blase_regen
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -711,13 +706,15 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM hud_leer | ÜBEREINANDER "<Leiste>" und "<leiste>" | gross
+FORM hud_leer | ÜBEREINANDER "<buffs>" und "An ancient GUARDIAN TREE blocks the way in z" | gross
+FORMFERTIG hud_leer 2
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP blase_nebel
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -728,14 +725,27 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG hud_meldung 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Holzfäller-Lena
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Tiki:
+FORM hud_gross | ABGESCHNITTEN "See the glowing spot in front of the stage? " | klein
+FORM hud_gross | HALB VERDECKT "Decide together" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | gross deckgross
+FORM hud_gross | HALB VERDECKT "A question is waiting for you at the chapter" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | gross deckgross
+FORM hud_gross | HALB VERDECKT "You can afford: Axe: Sharpen (Smithy)" von @CanvasLayer@9556/@Control@9557/Meldung | gross
+FORM hud_gross | ÜBEREINANDER "<Leiste>" und "<leiste>" | gross deckgross
+FORM hud_gross | ÜBEREINANDER "Decide together" und "See the glowing spot in front of the stage? " | gross
+FORM hud_gross | ÜBEREINANDER "A question is waiting for you at the chapter" und "See the glowing spot in front of the stage? " | gross
+FORM hud_gross | ÜBEREINANDER "You can afford: Axe: Sharpen (Smithy)" und "This stays on forever: Red scarf, your piece" | gross
+FORM hud_gross | HALB VERDECKT "Chapter pole  ·  not far" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | deckgross
+FORMFERTIG hud_gross 9
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -754,6 +764,14 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM hud_tafel | ABGESCHNITTEN "See the glowing spot in front of the stage? " | 1366x768 klein
+FORM hud_tafel | HALB VERDECKT "Decide together" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | gross deckgross
+FORM hud_tafel | HALB VERDECKT "A question is waiting for you at the chapter" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | gross deckgross
+FORM hud_tafel | HALB VERDECKT "Chapter pole  ·  not far" von @CanvasLayer@9556/@Control@9557/@PanelContainer@10547 | gross deckgross
+FORM hud_tafel | ÜBEREINANDER "<Leiste>" und "<leiste>" | gross deckgross
+FORMFERTIG hud_tafel 5
+FORM hud_bau | ABGESCHNITTEN "See the glowing spot in front of the stage? " | 1366x768
+FORMFERTIG hud_bau 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -762,16 +780,17 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP blase_schild
+FORM hud_geld | ÜBEREINANDER "<Leiste>" und "<leiste>" | gross deckgross
+FORM hud_geld | ÜBEREINANDER "<Minikarte>" und "Saved ✓" | breitgross
+FORMFERTIG hud_geld 2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+ERROR: 1 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 8 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 28 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 13 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 31 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 15 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 104: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 120: leaked 294904 bytes.
@@ -790,14 +809,36 @@ ERROR: Texture with GL ID of 200: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 181: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 344: leaked 63 bytes.
+ERROR: Texture with GL ID of 371: leaked 92820 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 348: leaked 63 bytes.
+ERROR: Texture with GL ID of 311: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 349: leaked 63 bytes.
+ERROR: Texture with GL ID of 312: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 350: leaked 63 bytes.
+ERROR: Texture with GL ID of 313: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 318: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 590: leaked 6384 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Buffer with GL ID of 43459: leaked 119820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43460: leaked 47928 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43467: leaked 20046 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43488: leaked 14200 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43489: leaked 5680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43490: leaked 2100 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43491: leaked 10000 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43492: leaked 4000 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43493: leaked 1848 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
@@ -808,4 +849,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=135
+FERTIG code=0 sekunden=570
