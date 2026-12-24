@@ -36,6 +36,11 @@ var sockel_n := 0
 # ---- Gnom Gustav
 var gnom: Node3D
 var gnom_t := 90.0
+var gnom_da := {}                  # Host: Spieler -> wann sein Gnom auftauchte, solange er noch zählt
+var gnom_zuletzt := {}
+const GNOM_S := 30.0               # so lange bleibt er
+const GNOM_ALT := 50000            # ms: so lange gilt er beim Host, mit Luft für schlechte Leitungen
+const GNOM_PAUSE := 140000         # ms: öfter kommt keiner (_gnom_tick: frühestens nach 150 s)
 var gnom_left := 0.0
 var gnom_flee := false
 var gnom_hop := 0.0
@@ -403,7 +408,9 @@ func _enten_tick(delta: float, pp: Vector3) -> void:
 func req_ente(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= ENTEN_N:
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, ente_pos(i), 1.8):
+		return
 	var have: Array = main.prog.get("enten", []).duplicate()
 	if have.has(i):
 		return
@@ -469,7 +476,8 @@ func _gnom_tick(delta: float, pl: Node3D) -> void:
 		gnom = _make_gnom()
 		gnom.position = Vector3(p.x, 0.0, p.z)
 		add_child(gnom)
-		gnom_left = 30.0
+		req_gnom_da.rpc_id(1)
+		gnom_left = GNOM_S
 		gnom_flee = false
 		main.play_sfx("kicher", gnom.position, 0.0, 1.5)
 		main.notify_local("Was war das? Ein kleiner Gnom kichert im Gebüsch... Fang ihn!")
@@ -508,11 +516,28 @@ func _gnom_gone() -> void:
 	gnom = null
 
 
+## Jeder hat seinen eigenen Gnom. Der Host merkt sich, dass gerade einer da ist, sonst könnte ein Gast ohne Gnom kassieren.
+@rpc("any_peer", "call_local", "reliable")
+func req_gnom_da() -> void:
+	if not multiplayer.is_server() or main.unlocked_zone < 2:
+		return
+	var s: int = main._sender()
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - int(gnom_zuletzt.get(s, -GNOM_PAUSE)) >= GNOM_PAUSE:
+		gnom_zuletzt[s] = jetzt
+		gnom_da[s] = jetzt
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_gnom(pos: Vector3) -> void:
 	if not multiplayer.is_server() or not pos.is_finite():
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if Time.get_ticks_msec() - int(gnom_da.get(s, -GNOM_ALT)) >= GNOM_ALT:
+		return
+	gnom_da[s] = -GNOM_ALT  # vor dem Warten: jeder Gnom zählt nur einmal
+	if not await main.netzwelt.war_bei(s, pos, 1.6):
+		return
 	main.prog["gnom"] = int(main.prog.get("gnom", 0)) + 1
 	main._server_spawn_drop(Vector3(pos.x, 0, pos.z), "juwel", 0)
 	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0
@@ -589,9 +614,11 @@ func use(_t: Array) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_schwert() -> void:
-	if not multiplayer.is_server() or bool(main.prog.get("excal", false)):
+	if not multiplayer.is_server():
 		return
-	var s := multiplayer.get_remote_sender_id()
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, schwert_pos(), 3.5) or bool(main.prog.get("excal", false)):
+		return
 	var n := int(main.prog.get("schwert_n", 0)) + 1
 	main.prog["schwert_n"] = n
 	if n < SCHWERT_TRIES:
