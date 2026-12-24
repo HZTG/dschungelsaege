@@ -12175,6 +12175,7 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--nestbild" in args and local_player and draussen:
 		draussen.spaet.nest.posen()
+		draussen.spaet.schleife.posen()
 	if "--megawelt" in " ".join(args) and local_player and draussen:  # megawelt186
 		draussen.megawelt.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen

@@ -80,6 +80,11 @@ func fahrt_ende() -> void:
 	pass
 
 
+## [E] während der Fahrt, [] = nichts zu tun
+func fahrt_target() -> Array:
+	return []
+
+
 func selbsttest() -> Array:
 	return []
 
