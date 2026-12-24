@@ -44,6 +44,7 @@ var neu_was := "Start"
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
 var bilder := 0
+var gross := {}           # Länge aller Listen nach der ersten Stunde (technik)
 var meld_n: Array = []    # Meldungen je 10 Minuten (ohne "hat Holz verkauft")
 
 
@@ -109,6 +110,47 @@ func neu(was: String) -> void:
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
+
+
+## Wächst etwas über Stunden? Knoten, Objekte, Speicher und jede Liste, die seit der ersten Stunde größer wurde
+func technik() -> void:
+	var t := Time.get_ticks_usec()
+	var text: String = main.SPEICHER.als_text(main.spielstand())
+	t = Time.get_ticks_usec() - t
+	print("SIMBOT TECHNIK h=%.0f knoten=%d verwaist=%d objekte=%d dateien=%d speicher=%.1f MB stand=%d KB in %.1f ms" % [uhr / 3600.0,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+		OS.get_static_memory_usage() / 1048576.0, text.length() / 1024, t / 1000.0])
+	var jetzt := _groessen()
+	if gross.is_empty():
+		gross = jetzt
+		return
+	var mehr := jetzt.keys().filter(func(k): return jetzt[k] > 30 and jetzt[k] > gross.get(k, 0) * 1.3)
+	mehr.sort_custom(func(a, b): return jetzt[a] - gross.get(a, 0) > jetzt[b] - gross.get(b, 0))
+	print("SIMBOT WUCHS h=%.0f %s" % [uhr / 3600.0, ", ".join(mehr.slice(0, 25).map(func(k): return "%s %d>%d" % [k, gross.get(k, 0), jetzt[k]]))])
+
+
+## Länge jeder Liste in main und allen Modulen, dazu die Kinder je Knoten mit Skript
+func _groessen() -> Dictionary:
+	var out := {}
+	for k in main.prog:
+		if main.prog[k] is Dictionary or main.prog[k] is Array:
+			out["prog.%s" % k] = JSON.stringify(main.prog[k]).length()
+	var offen: Array = [main]
+	while not offen.is_empty():
+		var n: Node = offen.pop_back()
+		offen.append_array(n.get_children())
+		if n.get_script() == null or n == self:
+			continue
+		var wo: String = n.get_script().resource_path.get_file().get_basename()
+		out[wo + "/kinder"] = out.get(wo + "/kinder", 0) + n.get_child_count()
+		for e in n.get_property_list():
+			if e.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and e.type >= TYPE_DICTIONARY or e.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and e.type == TYPE_NIL:
+				var w = n.get(e.name)
+				if typeof(w) >= TYPE_DICTIONARY:
+					var id := "%s.%s" % [wo, e.name]
+					out[id] = maxi(out.get(id, 0), w.size())
+	return out
 
 
 func _ende() -> void:
@@ -454,6 +496,7 @@ func _bericht() -> void:
 	print("SIMBOT SONST h=%.0f %s" % [uhr / 3600.0, ", ".join(top.slice(0, 6).map(func(x): return "%dx %s" % [spruenge[x], main.fmt(x)]))])
 	spruenge = {}
 	sonst_std = 0.0
+	technik()
 
 
 ## Update 115: beste Axt in die Hand, schwache zerlegen, ausgerüstete verbessern (Takt 0.7)

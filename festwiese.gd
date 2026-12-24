@@ -108,7 +108,7 @@ func _takt(delta: float) -> void:
 	tafel_t -= delta
 	if tafel_t <= 0.0 and not headless:
 		tafel_t = 2.0
-		tafel.text = _tafel_text()
+		tafel.text = main.SPRACHE.verdecken(_tafel_text())
 	knopf.schau_zeigen(spielt() != null and not headless, 620.0, 150.0)
 
 

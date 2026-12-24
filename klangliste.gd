@@ -75,7 +75,7 @@ static func anhoeren(main: Node, k: String) -> void:
 		spieler.process_mode = Node.PROCESS_MODE_ALWAYS  # das Fenster liegt oft über der Pause
 		main.add_child(spieler)
 	spieler.stream = st
-	spieler.volume_db = -4.0 + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + float(main.MELDE_LEISE.get(k, 0.0)) + maxf(LEISER, db(main, k))
+	spieler.volume_db = -4.0 + linear_to_db(maxf(0.001, main.klang_regler(k))) + float(main.MELDE_LEISE.get(k, 0.0)) + maxf(LEISER, db(main, k))
 	spieler.play()
 	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop:  # Dauer-Klang: vier Sekunden reichen
 		var p := spieler

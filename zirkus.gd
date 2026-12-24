@@ -69,7 +69,7 @@ func req_ab() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_schlag(q: float) -> void:
-	if multiplayer.is_server() and not kuer.is_empty() and int(kuer.p) == main._sender():
+	if multiplayer.is_server() and is_finite(q) and not kuer.is_empty() and int(kuer.p) == main._sender():
 		schlag(clampf(q, 0.0, 1.0))
 
 

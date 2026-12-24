@@ -111,7 +111,10 @@ func _draw() -> void:
 func _punkte(l: RefCounted, g: Vector2, x: float) -> void:
 	draw_style_box(b.main.guistil.brett(), Rect2(x, 14, 262, 168))
 	var titel: String = tr(str(b.bahnen[b.main._my_id()].titel))
-	_text(titel if titel.length() < 25 else titel.left(23) + "…", Vector2(x + 24, 46), 17, CREME)
+	if titel.length() > 32:
+		titel = titel.left(31) + "…"
+	var breit: float = b.main.font_bold.get_string_size(titel, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	_text(titel, Vector2(x + 24, 46), mini(17, int(17.0 * 218.0 / maxf(1.0, breit))), CREME)  # lange Namen kleiner statt abgeschnitten
 	_text(b.punkte_text(int(l.punkte)), Vector2(x + 24, 88), 38, GOLD)
 	_text("x%d" % l.mal(), Vector2(x + 196, 88), 34 + (4 if l.mal() > 1 else 0), b.BAHN.FARBEN[[2, 1, 3, 0][l.mal() - 1]].lightened(0.35))
 	_text(tr("Serie %d") % l.serie, Vector2(x + 24, 116), 19, CREME)
@@ -138,7 +141,7 @@ func _band(g: Vector2) -> void:
 	for s in b.wer:
 		var p := int(b.pkt.get(s, [0, 0])[0])
 		summe += p
-		_text(b.main._pname(s).left(11), Vector2(x + 24, y + 28), 18, CREME)
+		_text(b.main.SPRACHE.verdecken(b.main._pname(s)).left(11), Vector2(x + 24, y + 28), 18, CREME)
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
 	_text(tr("Eure Band: %s") % b.punkte_text(summe), Vector2(x + 24, 46), 20, GOLD)

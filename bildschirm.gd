@@ -3,6 +3,8 @@ extends RefCounted
 
 const VOLL := [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 
+const KLEINSTES := Vector2i(960, 540)  # darunter passen die Fenster vom Spiel nicht mehr hinein
+
 
 ## Bis Update 173 stand Vollbild ungefragt in jeder Datei, darum zählt es erst, wenn "vb174" dabei steht
 static func vollbild_gewollt(cf: ConfigFile) -> bool:

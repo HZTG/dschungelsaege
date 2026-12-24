@@ -94,14 +94,6 @@ func bauen() -> void:
 	ta.add_child(tafel)
 	stand = Node3D.new()
 	main.add_child(stand)
-	var schild := Label3D.new()
-	schild.text = "Karren-Stand"
-	schild.font_size = 56
-	schild.outline_size = 10
-	schild.position = Vector3(0, 2.4, -1.2)
-	schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	schild.add_to_group("wname")
-	stand.add_child(schild)
 	_lage()
 	_turm_zeigen(false)
 
@@ -194,7 +186,7 @@ func _kick_tick(lp: Node3D, _delta: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_kick(id: int, dir: Vector3) -> void:
-	if not multiplayer.is_server() or not main.drops.has(id) or main.drops[id].type != "holz":
+	if not multiplayer.is_server() or not dir.is_finite() or not main.drops.has(id) or main.drops[id].type != "holz":
 		return
 	var p = main._player(main._sender())
 	var von: Vector3 = main.drops[id].node.position
@@ -1004,7 +996,7 @@ func ritz_mult(idx: int) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_ritzen(idx: int, yaw: float) -> void:
-	if not multiplayer.is_server() or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
+	if not multiplayer.is_server() or not is_finite(yaw) or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)

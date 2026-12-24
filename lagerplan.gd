@@ -149,7 +149,7 @@ const PLAN := {
 	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
 	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
 	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
-	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
+	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
 	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
@@ -192,10 +192,7 @@ const FREI := [
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
-	"schmiede": [25.0, 274.2, 0.0],
-	"muehle": [4.6, 296.4, 180.0],
 	"garage": [20.9, 303.8, 0.0],
-	"Gaertnerei": [-37.5, 265.7, 180.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
 	"schreinerei": [52.4, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
@@ -203,7 +200,7 @@ const SCHILDER := {
 	"Karawane": [-25.2, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
-	"Waschbach": [-54.0, 296.4, 180.0],
+	"Waschbach": [-52.4, 296.4, 180.0],
 	"Kleiderschrank": [-47.3, 265.7, 180.0],
 	"Tierhaus": [-43.6, 265.7, 180.0],
 	"GeschenkeBaum": [-3.9, 250.3, -90.0],

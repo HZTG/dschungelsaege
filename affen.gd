@@ -88,7 +88,7 @@ func req_kauf(tool: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
-	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool):
+	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool) or not ziel.is_finite():
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
@@ -471,16 +471,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var schild := Label3D.new()
-	schild.font = main.font_bold
-	schild.text = "AFFEN-ABWEHR"
-	schild.font_size = 36
-	schild.pixel_size = 0.0045
-	schild.modulate = Color(0.35, 0.16, 0.06)
-	schild.outline_size = 0
-	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
-	schild.rotation.y = PI
-	node.add_child(schild)
 	for t in REIHE:
 		var a := Node3D.new()
 		a.position = AUSLAGE[t]

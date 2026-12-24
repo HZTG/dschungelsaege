@@ -101,6 +101,8 @@ func req_open() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, BAUM_POS, 3.4):
+		return
 	var who: String = main._pname(s)
 	var l: Array = main.prog.get("geschenke", [])
 	for i in l.size():

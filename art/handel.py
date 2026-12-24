@@ -209,8 +209,6 @@ wb = [pi - 0.22 - i * (pi - 0.44) / 12 for i in range(13)]
 rad = [0.1, 0.2, 0.3, 0.37, 0.41, 0.43, 0.44, 0.43, 0.41, 0.37, 0.3, 0.2, 0.1]
 r.append(rohr([(cos(w) * 2.0, -0.1, 1.72 + sin(w) * 1.5) for w in wb], rad, lambda k, i: BANH if k in (0, 11) else (BAN if i != 3 else mat("BananeKante", (0.93, 0.7, 0.08))), 5))
 r += [rohr([(cos(wb[0]) * 2.0, -0.1, 1.72 + sin(wb[0]) * 1.5), (-1.98, -0.1, 1.78)], [0.11, 0.07], BANS, 6), rohr([(cos(wb[-1]) * 2.0, -0.1, 1.72 + sin(wb[-1]) * 1.5), (2.0, -0.1, 1.68)], [0.11, 0.13], BANS, 6)]
-# Schild hängt an Seilen unter der Banane (Schrift: affen.gd)
-r += [box((2.3, 0.08, 0.5), (0, 0.3, 2.35), BAMBD, 0.03), box((2.16, 0.08, 0.38), (0, 0.33, 2.35), PAPIER, 0.01)] + [cyl(0.025, 0.5, (s * 0.85, 0.25, 2.75), SEIL, 5) for s in (-1, 1)]
 r += [rohr([(-1.45, -0.4, 1.7), (1.45, -0.4, 1.7)], 0.05, BAMBD, 6)]
 # Bananen-Kiste neben der Theke
 r += [box((0.62, 0.52, 0.36), (1.75, 0.2, 0.18), WM, 0.04), box((0.66, 0.56, 0.07), (1.75, 0.2, 0.3), WD, 0.01)]
@@ -225,7 +223,7 @@ for s in (-1, 1):
     r += [rohr([(s * 1.68, 0, 0), (s * 1.68, 0, 3.2)], [0.15, 0.13], lambda k, i: LILAH, 8), cyl(0.24, 0.2, (s * 1.68, 0, 0.1), STEIN, 8, r2=0.18)] + [cyl(0.18, 0.08, (s * 1.68, 0, z), GOLD, 8) for z in (0.75, 1.85, 2.95)]
     r.append(kugel(s * 1.68, 0, 3.33, 0.2, GOLD, 8, 4))
 r += [box((3.2, 0.24, 0.08), (0, 0.16, 0.82), LILAH, 0.02), box((3.2, 0.14, 0.12), (0, 0.06, 2.86), LILAH, 0.02)] + [box((0.14, 0.04, 0.04), (x, 0.18, 0.88), CREME, rot=(0, 0, i * 0.4)) for i, x in enumerate((-0.9, -0.6, 0.7))]
-r += [prism([(-1.2, 2.96), (1.2, 2.96), (1.2, 3.34), (-1.2, 3.34)], 0.1, (0, 0.02, 0), LILAH, plane='XZ'), box((2.16, 0.05, 0.34), (0, 0.065, 3.15), PAPIER, 0.01)]
+r += [prism([(-1.2, 2.96), (1.2, 2.96), (1.2, 3.34), (-1.2, 3.34)], 0.1, (0, 0.02, 0), LILAH, plane='XZ')]
 r += [cyl(0.5, 0.18, (0, -0.02, 3.78), RINDE, 14, rot=(pi / 2, 0, 0)), cyl(0.44, 0.2, (0, -0.02, 3.78), STIRN, 14, rot=(pi / 2, 0, 0)), cyl(0.27, 0.215, (0, -0.02, 3.78), WM, 12, rot=(pi / 2, 0, 0)), cyl(0.21, 0.23, (0, -0.02, 3.78), STIRN, 12, rot=(pi / 2, 0, 0))]
 for s, m in ((1, GRUEN), (-1, ROT)):  # Pfeile neben der Krone
     r += [prism([(0.9 * s, 3.62 + 0.28 * s), (0.9 * s - 0.28, 3.62 - 0.02 * s), (0.9 * s + 0.28, 3.62 - 0.02 * s)][::s], 0.12, (0, 0, 0.05), m, plane='XZ'), box((0.22, 0.12, 0.3), (0.9 * s, 0, 3.65 - 0.14 * s), m)]
@@ -317,18 +315,12 @@ PX, PY = -1.0, 2.2
 r += [cyl(0.32, 0.72, (PX, PY, 0.36), RINDE, 9, r2=0.27), cyl(0.33, 0.09, (PX, PY, 0.76), EISEN, 9), box((0.09, 0.34, 0.32), (PX - 0.32, PY, 0.95), GRUEN, 0.03), box((0.09, 0.34, 0.32), (PX + 0.32, PY, 0.95), BLAU, 0.03)]
 fertig(r, "Holzhof")
 
-# ================================================================ Zeitung: Riesen-Zeitung als Rolldach, Ecksäulen aus Druckbuchstaben (Presse, Theke, Titelseite wie zeitung.gd)
+# ================================================================ Zeitung: Riesen-Zeitung als Rolldach, Ecksäulen aus Setzkasten-Würfeln (Presse, Theke, Titelseite wie zeitung.gd)
 PETROL = mat("WoodPetrol", (0.16, 0.5, 0.55)); PETROLD = mat("WoodPetrolDunkel", (0.11, 0.36, 0.42)); GRAU = mat("PapierGrau", (0.62, 0.6, 0.55))
 r = [box((5.0, 3.0, 0.14), (0, 0, 0.07), WL, 0.04)]
 for i in range(10): r.append(box((0.455, 0.14, 2.75), (-2.07 + i * 0.46, -1.35, 1.5), PETROL if i % 2 else PETROLD, 0.02))
-def letter(x, y, z, b, k, m):  # Setzkasten-Würfel mit Buchstabe
-    o = [box((b, b, b), (x, y, z), m, 0.03)]
-    T = {"T": [(0, 0.2, 0.52, 0.14, 0), (0, -0.07, 0.15, 0.42, 0)], "I": [(0, 0, 0.15, 0.56, 0)], "Z": [(0, 0.21, 0.52, 0.13, 0), (0, -0.21, 0.52, 0.13, 0), (0, 0, 0.14, 0.5, 0.75)], "E": [(-0.17, 0, 0.14, 0.56, 0), (0.05, 0.21, 0.36, 0.13, 0), (0.03, 0, 0.3, 0.12, 0), (0.05, -0.21, 0.36, 0.13, 0)],
-         "U": [(-0.19, 0.03, 0.14, 0.5, 0), (0.19, 0.03, 0.14, 0.5, 0), (0, -0.21, 0.46, 0.14, 0)], "N": [(-0.2, 0, 0.13, 0.56, 0), (0.2, 0, 0.13, 0.56, 0), (0, 0, 0.13, 0.58, -0.65)], "G": [(-0.19, 0, 0.14, 0.5, 0), (0.02, 0.21, 0.44, 0.13, 0), (0.02, -0.21, 0.44, 0.13, 0), (0.2, -0.1, 0.13, 0.26, 0), (0.12, 0, 0.2, 0.11, 0)]}[k]
-    for a, c, w, h, q in T: o.append(box((w * b, 0.03, h * b), (x - a * b, y + b / 2 + (0.004 if q else 0), z + c * b), TINTE if m in (CREME, GELB) else CREME, rot=(0, -q, 0)))
-    return o
 for s in (-1, 1):
-    for i, k in enumerate("GNUTIEZ"): r += letter(s * 2.3 + 0.02 * (-1) ** i, 1.25, 0.14 + 0.182 + i * 0.365, 0.36, k, [CREME, ROT, GELB, PETROL, CREME, ORANGE, BLAU][i if s > 0 else 6 - i])
+    for i in range(7): r.append(box((0.36, 0.36, 0.36), (s * 2.3 + 0.02 * (-1) ** i, 1.25, 0.14 + 0.182 + i * 0.365), [GRUEN, ROT, LILA, PETROL, ROT, ORANGE, BLAU][i if s > 0 else 6 - i], 0.03))  # die Buchstaben schreibt zeitung.gd, damit man sie übersetzen kann
     r.append(cyl(0.12, 2.7, (s * 2.3, -1.35, 1.45), PETROLD, 7))
 r += [box((4.9, 0.18, 0.18), (0, 1.25, 2.8), PETROLD, 0.03), box((4.9, 0.18, 0.18), (0, -1.35, 2.85), PETROLD, 0.03)]
 # Zeitungs-Dach: Bogen längs, an beiden Seiten aufgerollt

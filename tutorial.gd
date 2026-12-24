@@ -33,7 +33,7 @@ const SCHRITTE := [
 	[0, "Schleif die Axt am Amboss mit [E]. Nicht den Finger!", "schmiede", "tool", "zeigen"],
 	[0, "Den Rest schaffst du allein. Hoffe ich. Ich passe auf!", "", "zeit", "hacken"],
 	[1, "Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.", "truhe", "store", "zeigen", "lager"],
-	[1, "Rückenweh? Am Karren-Stand steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
+	[1, "Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
 	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
@@ -101,7 +101,7 @@ const BUCH := [
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
-	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
+	 ["Schubkarre", "Vorn im Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
@@ -303,7 +303,7 @@ func _migrieren() -> void:
 	migriert = true
 	var cf := ConfigFile.new()
 	var v := 0
-	if cf.load(main.SETTINGS_PATH) == OK:
+	if main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH):
 		v = int(cf.get_value("einstellungen", "tutv", 0))
 	var i := int(main.cfg.get("tut", 0))
 	if v < 4 and i > 0 and i != AUS:
@@ -1019,10 +1019,11 @@ func _fertig_tick(delta: float) -> void:
 	main.tut_fee.visible = true
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
-	talk_t -= delta
-	if main.mobile and talk_t < 4.0 and not main.interact.ziel.is_empty():
+	var tisch: bool = main.mobile and main.touch.am_tisch()  # sie wartet, bis man fertig gespielt hat
+	talk_t -= 0.0 if tisch else delta
+	if main.mobile and not tisch and talk_t < 4.0 and not main.interact.ziel.is_empty():
 		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
-	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
+	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
 
 
 # ================================================================ Lehrling

@@ -146,7 +146,7 @@ func _naechste(k: String, ohr: Vector3) -> Array:
 
 
 func _orte() -> void:
-	var laut := float(main.cfg.sfx) / 100.0
+	var laut: float = main.klang_regler("l_")
 	var ohr: Vector3 = main.local_player.global_position
 	for k: String in quellen:
 		var q := _naechste(k, ohr) if main.in_game and laut > 0.0 else []
@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 		s.pl.volume_db = move_toward(s.pl.volume_db, s.ziel, delta * 40.0)
 		if s.pl.volume_db <= -55.0:
 			s.pl.stop()
-	var ziel: float = -13.0 + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + main.KLANGLISTE.db(main, "l_regen") if regnet else -60.0
+	var ziel: float = -13.0 + linear_to_db(maxf(0.001, main.klang_regler("l_regen"))) + main.KLANGLISTE.db(main, "l_regen") if regnet else -60.0
 	if regnet and not regen.playing:
 		regen.play()
 	regen.volume_db = move_toward(regen.volume_db, ziel, delta * 14.0)

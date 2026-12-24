@@ -508,7 +508,7 @@ func _bar_draw() -> void:
 		var x := w * 0.5 - pos * (w * 0.5 - 30.0)
 		bar.draw_rect(Rect2(x - 26, y0 + 10, 52, h - 20), Color(0.85, 0.87, 0.9) if bar_flash <= 0.0 else Color(1, 1, 0.6))
 		bar.draw_string(f, Vector2(6, y0 + 23), tr("DU"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1))
-		bar.draw_string(f, Vector2(w * 0.8, y0 + 23), main._pname(pa), HORIZONTAL_ALIGNMENT_CENTER, w * 0.2, 14, Color(1, 1, 1))
+		bar.draw_string(f, Vector2(w * 0.8, y0 + 23), main.SPRACHE.verdecken(main._pname(pa)), HORIZONTAL_ALIGNMENT_CENTER, w * 0.2, 14, Color(1, 1, 1))
 		bar.draw_string(f, Vector2(0, 20), tr("ZWEI-MANN-SÄGE   " + ("Du bist dran: ZIEH!" if dran else bar_txt)), HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color(1, 0.9, 0.6))
 		bar.draw_string(f, Vector2(0, y0 + h + 22), tr("Abwechselnd [Sägen] drücken" if main.mobile else "Abwechselnd klicken  ·  [E] oder Esc: loslassen"), HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color(0.9, 0.9, 0.9, 0.8))
 		return

@@ -138,7 +138,7 @@ func _los(a: String, p1: int, p2: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_zug(q: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(q):
 		var seite := peers.find(main._sender())
 		if seite >= 0:
 			zug(seite, q)
