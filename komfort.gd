@@ -276,7 +276,7 @@ func vorlesen(text: String) -> void:
 		if v.is_empty():
 			return
 		voice = v[0]
-	DisplayServer.tts_speak(text, voice, int(clampf(float(main.cfg.vol), 0, 100)), 1.0, 1.1, 0, true)
+	DisplayServer.tts_speak(main.SPRACHE.verdecken(text), voice, int(clampf(float(main.cfg.vol), 0, 100)), 1.0, 1.1, 0, true)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -309,6 +309,7 @@ func settings_tab(k: Node) -> void:
 	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
 	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
+	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
 		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
 		if main.in_game:

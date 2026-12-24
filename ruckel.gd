@@ -116,7 +116,7 @@ func bericht() -> String:
 	var sek := maxi(1, (vor - ab) / 1000000)
 	var v := get_viewport().get_viewport_rid()
 	var z := PackedStringArray([
-		tr("Dschungelsäge Version %d, Ruckel-Messung über %d Sekunden" % [main.VERSION, sek]),
+		tr("Tree's a Crowd, Version %d, Ruckel-Messung über %d Sekunden" % [main.VERSION, sek]),
 		"%s, %s, %d x %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size.x, get_window().size.y],
 		tr("Grafik-Stufe %d, höchstens %d Bilder pro Sekunde" % [int(main.cfg.quality), Engine.max_fps]),
 		tr("Im Schnitt %d Bilder pro Sekunde. 99 von 100 Bildern brauchten höchstens %d ms." % [bilder / sek, grenze(0.99)]),

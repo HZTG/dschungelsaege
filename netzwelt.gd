@@ -18,7 +18,9 @@ const PLATZ_MS := 6000
 const AUFHEBEN_MS := 600000
 const STUECK := 4096
 const STUECK_PAUSE := 0.1
-const GROSS := 65536               # größere Welten gehen nur bei jedem zweiten Speichern hinaus
+const GROSS := 131072              # größere Welten gehen nur bei jedem zweiten Speichern hinaus
+const TAKT := 17.0                 # mit Gästen wird so oft gespeichert, dann ist ihre Kopie höchstens etwa 20 s alt
+const TAKT_MS := 16.0              # dauert ein Speichern länger als ein Bild, bleibt es beim langsamen Takt
 const SPIEL := 12.0                 # so weit darf ein Gast bei schlechter Leitung daneben sein
 const SPUR_N := 20                 # Orte je Gast, alle 0,25 s einer
 const GEDULD := 12                 # so oft wird nachgesehen (alle 0,25 s), bevor es Nein heißt
@@ -50,6 +52,7 @@ var sende := {}                    # {roh, an, nr}
 var stueck_t := 0.0
 var kopie_ms := -999999
 var kopie_n := 0
+var speicher_ms := 0.0             # so lange dauerte das letzte Speichern
 var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (Gast)
 var eilig := false
 var geht_gerade := false
@@ -294,6 +297,9 @@ func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 		return
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
+		return
+	if main.PLATTFORM.steam():
+		_stand("%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update." % [wer, v], false)
 		return
 	_stand("%s hat schon Version %d. Ich hole sie für dich." % [wer, v], true)
 	_marke_schreiben(ziel, v)
@@ -553,6 +559,11 @@ func _empfaenger() -> Array:
 	return Array(multiplayer.get_peers()).filter(func(p): return leute.has(p) and leute[p].v == main.VERSION and leute[p].name != "")
 
 
+## Sekunden bis zum nächsten Speichern
+func speicher_takt(gaeste: int) -> float:
+	return TAKT if gaeste > 0 and speicher_ms <= TAKT_MS and kopie_n <= GROSS else main.AUTOSAVE_SECONDS
+
+
 ## Aus main.save_game mit dem gespeicherten Text
 func gespeichert(text: String) -> void:
 	if _empfaenger().is_empty():
@@ -784,6 +795,16 @@ func selbsttest() -> Array:
 		f.append("Netzwelt: Gnom zahlt %d ohne, %d mit Auftauchen" % [ohne, int(main.prog.get("gnom", 0)) - gn])
 	main.money = geld
 	main.leben.gnom_zuletzt.clear()
+	var alt := [speicher_ms, kopie_n]
+	var takte := []
+	for w in [[0, 1.0, 9], [2, 1.0, 9], [2, 40.0, 9], [2, 1.0, GROSS + 1]]:
+		speicher_ms = w[1]
+		kopie_n = w[2]
+		takte.append(speicher_takt(w[0]))
+	speicher_ms = alt[0]
+	kopie_n = alt[1]
+	if takte != [main.AUTOSAVE_SECONDS, TAKT, main.AUTOSAVE_SECONDS, main.AUTOSAVE_SECONDS]:
+		f.append("Netzwelt: Takt der Kopien %s" % [takte])
 	# Getrennt wird sofort, auch wenn die andere Seite nicht mehr antwortet
 	var hier := ENetMultiplayerPeer.new()
 	var dort := ENetMultiplayerPeer.new()
