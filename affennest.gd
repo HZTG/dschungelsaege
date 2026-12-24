@@ -33,6 +33,7 @@ func ort_(was: String) -> Dictionary:
 			if sp.zn(dz) <= 2:
 				m.append([sp.ort(dz).p, float(sp.DINGE[dz][2]) + 2.0])
 		var q: float = (main.ZR[0] + main.ZR[1]) * 0.5
+		m.append([main._at_q(main.trail_angle(3, lerpf(main.ZR[0], main.ZR[1], 0.6)), lerpf(main.ZR[0], main.ZR[1], 0.6)), 16.0])  # dort sitzt die Figur der Zone (zonenleute.gd)
 		var hin: Vector3 = main._flat(main.station_pos.muehle - main.CENTER).normalized()
 		# Das Nest liegt auf der Seite vom Sägebock (dort fängt man an): die Gegenseite ist gesperrt
 		orte["nest"] = sp._suche(1, R, m + [[main._flat(main.CENTER) - hin * q, 1.75 * q - 25.0]])
@@ -231,9 +232,22 @@ func _schild(n: Node3D, i: int) -> void:
 			break
 	o.y = main._ground_y(o, 0.0)
 	n.global_transform = Transform3D(Basis(Vector3.UP, atan2(raus.x, raus.z)), o)
-	_teil(n, "natur", "Hinweisschild", Vector3.ZERO, Vector3.ZERO, 1.25)
+	for b in [[Vector3(0.11, 1.1, 0.09), 0.5, Color(0.45, 0.3, 0.17)], [Vector3(1.3, 0.66, 0.07), 1.1, Color(0.86, 0.66, 0.4)]]:  # Pfosten, Brett
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = b[0]
+		var m := StandardMaterial3D.new()
+		m.albedo_color = b[2]
+		m.albedo_texture = load("res://textures/mix_holz_glatt.png")
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		bm.material = m
+		mi.mesh = bm
+		mi.position.y = b[1]
+		mi.position.z = 0.05 if b[1] < 1.0 else 0.0
+		mi.visibility_range_end = SICHT_
+		n.add_child(mi)
 	var d: Dictionary = main.prog.stumpf1
-	var l: Label3D = sp.d.schild("%s\n%s\n%s" % [tr("Hier fing alles an"), d.n, tag_text(str(d.d))], n, Vector3(0, 1.2, -0.13), 30, Color(0.26, 0.14, 0.06), PI)
+	var l: Label3D = sp.d.schild("%s\n%s\n%s" % [tr("Hier fing alles an"), d.n, tag_text(str(d.d))], n, Vector3(0, 1.1, -0.04), 32, Color(0.26, 0.14, 0.06), PI)
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.set_meta("schrift_frei", true)
 
