@@ -1079,7 +1079,7 @@ func selbsttest() -> Array:
 	var mal: float = fenster.content_scale_factor
 	if kn.size.y < main.FINGER - 1.0:
 		f.append("touch: Knopf im Fenster nur %.0f hoch" % kn.size.y)
-	for weg in [0.0, -60.0]:
+	for weg in [0.0, -80.0]:
 		var wo: Vector2 = kn.get_global_rect().get_center()
 		for an in [true, false]:
 			var e := InputEventScreenTouch.new()
@@ -1095,6 +1095,8 @@ func selbsttest() -> Array:
 				await warte.call(0.1)
 		if gedrueckt[0] != 1:
 			f.append("touch: Knopf im Fenster %d mal gedrückt (Wischen %.0f, Finger bei %s, Knopf %s, Bildschirm zum Tippen %s)" % [gedrueckt[0], weg, wo, kn.get_global_rect(), DisplayServer.is_touchscreen_available()])
+	if main.overlay_scroll.scroll_vertical < 5:
+		f.append("touch: Wischen über einen Knopf rollt das Fenster nicht")
 	main.open_overlay("")
 	await warte.call(0.2)
 	# Ansicht von oben und zurück
