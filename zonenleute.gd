@@ -92,7 +92,7 @@ func ort(z: int) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for ab in [5.0, -5.0, 6.5, -6.5] + ([4.2, -4.2, 3.5, -3.5] if sicht > 0.0 else []):
 					var p: Vector3 = pt + quer * ab
-					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 0.9 if sicht == 0.15 else 1.3, z):
+					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 1.3, z):
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad

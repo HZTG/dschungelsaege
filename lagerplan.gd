@@ -170,7 +170,7 @@ const PLAN := {
 	# vv-mitte: große Wünsche nur zum Spaß
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
-	"Klausi": [6.5, 263.7, 134.0, 4.4, 1.8, "Klausi", "mitte"],
+	"Klausi": [-6.6, 277.0, -43.0, 4.4, 1.8, "Klausi", "mitte"],
 	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
