@@ -262,8 +262,7 @@ static func _halten(m: Node, wer: Node) -> void:
 		wer._karte()
 		m.stationen.karte_zuletzt = Time.get_ticks_msec()  # die Test-Rechner sind so langsam, dass das Hinschauen sonst jedes Bild neu anfängt
 		m.stationen.karte_seit = 0
-		m.stationen._karte_zeigen()
-		await m.get_tree().create_timer(0.0).timeout  # erst nach allen _process, die blenden sie sonst wieder aus
+		await m.get_tree().process_frame
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster
