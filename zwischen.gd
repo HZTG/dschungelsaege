@@ -6,7 +6,7 @@ extends "res://waldding.gd"
 ## Host sucht den Platz und entscheidet, alle anderen bauen aus akt dasselbe. Stand: prog.wn.zwischen {"f": [fertige], "t": Sekunden ohne Neues, "r": Runde}
 
 const FIG := preload("res://figuren.gd")
-const NEU := 13.0 * 60.0
+const NEU := 8.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 13 Minuten
 const LOHN := 6.0
 const WEIT := 130.0           # ist so weit weg niemand mehr da, wird die Szene abgebaut und kommt später noch einmal
 const TAKT := 3.2             # zeit: ein Durchgang, von GUT0 bis GUT1 ist der richtige Moment
