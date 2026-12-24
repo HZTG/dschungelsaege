@@ -777,6 +777,10 @@ func _ready() -> void:
 			var rz: Node = load("res://runde_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
+			var wz: Node = load("res://wunsch_zweit.gd").new()
+			wz.main = self
+			add_child(wz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()

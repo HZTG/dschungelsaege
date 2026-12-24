@@ -133,14 +133,15 @@ func _process(delta: float) -> void:
 				_waechter()
 
 
-## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Brett im Wald bezahlt man, sobald es geht, der Weg zählt mit 30 s.
+## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Holzbrett bezahlt man, sobald es geht, der Weg zählt mit 30 s.
 func _brett_kauf() -> void:
 	if zustand == "waechter":  # der Kampf zählt nicht als Warten
 		nichts_t = uhr
+		spar_t = minf(uhr, spar_t + 60.0)
 		return
 	var w: Node = main.funktionen.wuensche
 	for id in w.offen():
-		if w.im_wald(id) and main.money >= w.preis(id):
+		if main.money >= w.preis(id):
 			w.kaufen(id, "Bot")
 			neu("Wunsch %s %d" % [id, w.teile(id)])
 			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
@@ -192,6 +193,8 @@ func _neue_runde() -> void:
 	neu_t = uhr
 	neu_was = "Runde %d" % main.season
 	leer = {}
+	spar_leer = {}
+	nichts = {}
 	zonen_t = {}
 	zone_alt = main.unlocked_zone
 	listen = {}
@@ -212,6 +215,8 @@ func _stand() -> void:
 
 ## Eine Zeile je Zone und was in dieser Runde da war
 func _bilanz() -> void:
+	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: ", spar_leer)
+	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
 	for z in leer:
 		print("SIMBOT LEER Zone %d: %.0f min zwischen %s und %s" % [z, leer[z][0], leer[z][1], leer[z][2]])
 	print("SIMBOT RUNDE %d WEG %s Mega-Baum %s nach %.1f Std" % [main.season, ", ".join(zonen_t.keys().map(func(z): return "z%d %.1f" % [z, zonen_t[z] - ab / 3600.0])), "gefallen" if main.won else "steht", (uhr - ab) / 3600.0])
@@ -303,8 +308,6 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
-	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit: ", spar_leer)
-	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
 	for z in kauf_leer:
 		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
 	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])

@@ -1,7 +1,7 @@
 extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
-## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Die bezahlt man in drei bis fünf Teilen: Nach jedem Teil hämmern die
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in drei bis fünf Teilen: Nach jedem Teil hämmern die
 ## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Stand: prog.wubau {teil: {id: n}, t: Rest in s}
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
@@ -12,16 +12,16 @@ const NAH := 90.0
 const REICH := 6.5
 ## id: [Name, ab Zone, Preis (Teil vom Zonen-Preis), wo, wozu, Bild]
 const LISTE := {
-	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
-	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
-	"ziel3": ["Riesen-Trommel", 8, 2.6, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
-	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
-	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
-	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
-	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
-	"regenbogen": ["Regenbogen", 12, 1.4, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
-	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"ziel1": ["Blütenkissen", 7, 1.8, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
+	"ziel2": ["Planschfass", 8, 1.5, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"ziel3": ["Riesen-Trommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"tier_tukan": ["Holz-Tukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
+	"tier_krokodil": ["Holz-Krokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_affe": ["Holz-Affe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"regenbogen": ["Regenbogen", 12, 0.65, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
+	"klopsine": ["Klopsine", 12, 0.65, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
 	"krabbe": ["Krabbe Berta", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
 	"krabben_kinder": ["Bertas Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
 	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
@@ -70,7 +70,7 @@ func hat(id: String) -> bool:
 	return main.prog.get("wuensche", {}).has(id)
 
 
-## Was man jetzt bezahlt: das ganze Ding, im Wald ein Teil davon
+## Was man jetzt bezahlt: ein Teil vom ganzen Ding
 func preis(id: String) -> float:
 	return maxf(100.0, snappedf(main.zone_preis_fest(LISTE[id][1]) * float(LISTE[id][2]) / alle_teile(id), 100.0))
 
@@ -96,16 +96,10 @@ func _dran(id: String) -> bool:
 	return main.unlocked_zone >= int(LISTE[id][1])
 
 
-func im_wald(id: String) -> bool:
-	return WALD.has(LISTE[id][3])
-
-
 ## In so viele Teile ist das Ding geteilt: Je länger man in der Zone bleibt, desto mehr. So reichen die Wünsche bis zur nächsten Zone.
 func alle_teile(id: String) -> int:
-	if not im_wald(id):
-		return 1
 	var z := int(LISTE[id][1])
-	return 4 if z < 20 else 5 if z < 22 else 3
+	return 3 if z < 15 or z > 21 else 4 if z < 20 else 5
 
 
 ## So viele Teile sind schon bezahlt
@@ -144,7 +138,7 @@ func karte() -> Array:
 
 ## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)
 func offen() -> Array:
-	return orte().map(naechster).filter(func(id): return id != "" and not (im_wald(id) and bau_min() > 0))
+	return [] if bau_min() > 0 else orte().map(naechster).filter(func(id): return id != "")
 
 
 func _process(delta: float) -> void:
@@ -163,7 +157,7 @@ func _process(delta: float) -> void:
 		if da and not bretter.has(wo):
 			_brett(wo, id)
 		if da and bretter[wo].has("preis"):
-			var warten := bau_min() if im_wald(id) else 0
+			var warten := bau_min()
 			bretter[wo].preis.modulate = Color(1.0, 0.95, 0.8) if warten > 0 else Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
 			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.36)
 			if bretter[wo].has("kapi"):
@@ -173,8 +167,7 @@ func _process(delta: float) -> void:
 func _preis_text(id: String, warten: int) -> String:
 	if warten > 0:
 		return tr("Fertig in %d Min") % warten if teile(id) > 0 else tr("Weiter in %d Min") % warten
-	var geld: String = main.fmt(preis(id)) + " " + tr("Geld")
-	return tr("Teil %d von %d\n%s") % [teile(id) + 1, alle_teile(id), geld] if im_wald(id) else geld
+	return tr("Teil %d von %d\n%s") % [teile(id) + 1, alle_teile(id), main.fmt(preis(id)) + " " + tr("Geld")]
 
 
 ## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
@@ -220,7 +213,7 @@ func _brett(wo: String, id: String) -> void:
 	n.add_child(mi)
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
 	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
-	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.06, -0.115), 1.5, 0.36)
+	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min()), Vector3(0, 1.06, -0.115), 1.5, 0.36)
 
 
 ## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
@@ -247,7 +240,8 @@ func _plane(wo: String, n: Node3D) -> void:
 
 ## Ein Teil ist bezahlt: Holz liegt bereit, ein Bau-Kapi mit Helm hämmert, und neben der Plane wächst ein Gerüst
 func _baustelle(wo: String, n: Node3D, gross: bool) -> void:
-	_stueck(n, "res://models/baustelle.glb", "Baumaterial").position = Vector3(3.4, -0.1, 0)
+	if WALD.has(wo):  # im Camp ist neben dem Brett kein Platz dafür
+		_stueck(n, "res://models/baustelle.glb", "Baumaterial").position = Vector3(3.4, -0.1, 0)
 	var k := Node3D.new()
 	k.position = Vector3(1.75, 0, 0)
 	k.scale = Vector3.ONE * 0.36
@@ -287,7 +281,7 @@ func req_kaufen(id: String) -> void:
 	var p = main._player(s)
 	if p == null or main._flat(p.global_position).distance_to(main._flat(ort(LISTE[id][3]).origin)) > REICH:
 		return
-	if im_wald(id) and bau_min() > 0:
+	if bau_min() > 0:
 		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
 		return
 	if main.money < preis(id):
@@ -299,17 +293,16 @@ func req_kaufen(id: String) -> void:
 ## Host: bezahlen und hinstellen
 func kaufen(id: String, wer: String) -> void:
 	main.money -= preis(id)
-	if im_wald(id):
-		var w: Dictionary = main.prog.get_or_add("wubau", {})
-		w["t"] = BAUZEIT
-		var n := teile(id) + 1
-		w.get_or_add("teil", {})[id] = n
-		if n < alle_teile(id):
-			main.sync_prog.rpc(main.prog)
-			main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(LISTE[id][0])])
-			los.rpc(id)
-			return
-		w.teil.erase(id)
+	var w: Dictionary = main.prog.get_or_add("wubau", {})
+	w["t"] = BAUZEIT
+	var n := teile(id) + 1
+	w.get_or_add("teil", {})[id] = n
+	if n < alle_teile(id):
+		main.sync_prog.rpc(main.prog)
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(LISTE[id][0])])
+		los.rpc(id)
+		return
+	w.teil.erase(id)
 	main.prog.get_or_add("wuensche", {})[id] = true
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(LISTE[id][0])])
@@ -345,11 +338,9 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	if im_wald(t[0]):
-		if bau_min() > 0:
-			return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
-		return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
-	return "[E] %s kaufen: %s Geld" % [tr(LISTE[t[0]][0]), main.fmt(preis(t[0]))]
+	if bau_min() > 0:
+		return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
+	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
 
 
 func use(t: Array) -> void:
@@ -387,17 +378,16 @@ func selbsttest() -> Array:
 		req_kaufen(id)
 		if hat(id):
 			f.append("wunsch %s ohne Geld" % id)
-		if im_wald(id):
-			for n in alle_teile(id) - 1:
-				main.money = preis(id) + 5.0
-				req_kaufen(id)
-				main.money += preis(id)
-				req_kaufen(id)  # die Bau-Kapis arbeiten noch
-				if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().all(func(o): return not im_wald(o)) or bau_min() != 12:
-					f.append("wunsch %s Teil %d" % [id, n + 1])
-				_bauen(BAUZEIT)
-				if bau_min() > 0 or not id in offen():
-					f.append("wunsch %s baut nicht weiter" % id)
+		for n in alle_teile(id) - 1:
+			main.money = preis(id) + 5.0
+			req_kaufen(id)
+			main.money += preis(id)
+			req_kaufen(id)  # die Bau-Kapis arbeiten noch
+			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().is_empty() or bau_min() != 12:
+				f.append("wunsch %s Teil %d" % [id, n + 1])
+			_bauen(BAUZEIT)
+			if bau_min() > 0 or not id in offen():
+				f.append("wunsch %s baut nicht weiter" % id)
 		main.money = preis(id) + 5.0
 		req_kaufen(id)
 		main.prog.get("wubau", {})["t"] = 0.0
@@ -424,5 +414,20 @@ func innen_check() -> Array:
 	return []
 
 
+## Kontrollbilder: am Brett im Camp hämmert der Bau-Kapi
 func posen() -> void:
-	pass
+	for wo in ORT:
+		main.shot_posen.append(["brett_" + wo, func():
+			main.unlocked_zone = main.MAX_ZONE
+			main.day_time = 0.42
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+			main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
+			main.prog["wuensche"] = {}
+			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "t": 480.0}
+			for i in 2:
+				main._pose(ort(wo) * Vector3(1.0, 0.2, -4.5), ort(wo) * Vector3(1.0, 1.2, 0), 0.05)
+				main.zonen.sofort(ort(wo).origin)
+				await get_tree().create_timer(1.5).timeout
+			if bretter.has(wo):
+				for t in main.stationen._treffer(bretter[wo].n, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(1.1, 0.2, -0.7), Vector3(1.4, 1.6, 1.3))):
+					print("BRETTCHECK %s %s" % [wo, t.get_path()])])
