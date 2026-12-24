@@ -52,6 +52,16 @@ func lauf(szene: String) -> void:
 		await get_tree().process_frame
 	print("WERBUNG AB BILD ", Engine.get_frames_drawn())
 	t = 0.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--standbild="):  # Bilder für die Steam-Seite: snap_SZENE_SEKUNDE.png statt Film
+			for s in a.get_slice("=", 1).split(","):
+				while t < float(s):
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				main.get_viewport().get_texture().get_image().save_png("user://snap_%s_%s.png" % [szene, s])
+				print("STANDBILD ", szene, " ", s)
+			get_tree().quit()
+			return
 	while t < float(SEK[szene]):
 		await get_tree().process_frame
 	print("WERBUNG BIS BILD ", Engine.get_frames_drawn())

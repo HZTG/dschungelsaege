@@ -186,7 +186,7 @@ func _kick_tick(lp: Node3D, _delta: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_kick(id: int, dir: Vector3) -> void:
-	if not multiplayer.is_server() or not main.drops.has(id) or main.drops[id].type != "holz":
+	if not multiplayer.is_server() or not dir.is_finite() or not main.drops.has(id) or main.drops[id].type != "holz":
 		return
 	var p = main._player(main._sender())
 	var von: Vector3 = main.drops[id].node.position
@@ -996,7 +996,7 @@ func ritz_mult(idx: int) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_ritzen(idx: int, yaw: float) -> void:
-	if not multiplayer.is_server() or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
+	if not multiplayer.is_server() or not is_finite(yaw) or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)

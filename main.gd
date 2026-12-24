@@ -10,6 +10,7 @@ var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
 const SPEICHER := preload("res://speicher.gd")  # Update 158
+const UPDATEPRUEF := preload("res://updatepruef.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
@@ -741,12 +742,18 @@ func _ready() -> void:
 	_load_settings()
 	startmenu.neues()
 	get_window().size_changed.connect(_ui_groesse)
+	if not mobile:
+		get_window().min_size = BILDSCHIRM.KLEINSTES
+		get_window().focus_exited.connect(_minimiert)
+		get_window().focus_entered.connect(_wieder_da)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): if not netzwelt.fehlgeschlagen(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
 	multiplayer.server_disconnected.connect(netzwelt.getrennt)
 	get_tree().auto_accept_quit = false
+	if FileAccess.file_exists("user://update_start.txt"):  # das Menü steht: das Update ist in Ordnung (boot.gd zählt)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_start.txt"))
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
@@ -2650,13 +2657,19 @@ func _baumliste_lesen() -> bool:
 	trees_base = d[6]
 	t_state.resize(t_pos.size())
 	t_hp.resize(t_pos.size())
-	var hp := PackedFloat32Array()  # je Zone und Größe, wie tree_max_hp
-	for z in MAX_ZONE + INSELN.size():
-		for s in 3:
-			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+	var hp := _hp_tabelle()
 	for i in t_pos.size():
 		t_hp[i] = hp[t_zone[i] * 3 + t_size[i]]
 	return true
+
+
+## Wie tree_max_hp, einmal je Zone und Größe
+func _hp_tabelle() -> PackedFloat32Array:
+	var hp := PackedFloat32Array()
+	for z in MAX_ZONE + INSELN.size():
+		for s in 3:
+			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+	return hp
 
 
 func _baeume_rechnen() -> void:
@@ -4877,9 +4890,10 @@ func _build_ui() -> void:
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
 	_build_menu_scene()
-	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
-		Engine.set_meta("update_checked", true)
-		_check_update.call_deferred()
+	if OS.get_cmdline_user_args().is_empty():
+		if not Engine.has_meta("update_checked"):
+			Engine.set_meta("update_checked", true)
+			_check_update.call_deferred()
 		var ut := Timer.new()  # Update 88: im Spiel alle 5 Minuten nach neuen Versionen schauen
 		ut.wait_time = 300.0
 		ut.autostart = true
@@ -6437,7 +6451,7 @@ func req_hello(v: int, pname: String) -> void:
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
-				multiplayer.multiplayer_peer.disconnect_peer(id))
+				multiplayer.multiplayer_peer.get_peer(id).peer_disconnect_now())
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
@@ -6834,11 +6848,13 @@ func _send_forest(to: int) -> void:
 	var st := PackedByteArray()
 	var dids := PackedInt32Array()
 	var dhp := PackedFloat32Array()
+	# tree_max_hp für jeden der 222000 Bäume hielt das Spiel des Gastgebers bei jedem neuen Freund 0,3 s an
+	var ganz := _hp_tabelle()
 	for i in t_pos.size():
 		if t_state[i] != 0:
 			ids.append(i)
 			st.append(t_state[i])
-		elif t_hp[i] < tree_max_hp(i) - 0.01:
+		elif t_hp[i] < ganz[t_zone[i] * 3 + t_size[i]] - 0.01:
 			dids.append(i)
 			dhp.append(t_hp[i])
 	sync_forest.rpc_id(to, ids, st, dids, dhp)
@@ -7778,7 +7794,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
-	if from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
+	if not from.is_finite() or not to.is_finite() or from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
 		return
 	if affen:
 		affen.wurf_fx(weapon)  # Update 110: Wurf mit Schwung (Arm, Ego-Sicht)
@@ -7814,7 +7830,7 @@ func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
 	netzwelt.vor_speichern()
-	var text := JSON.stringify(spielstand())
+	var text := SPEICHER.als_text(spielstand())
 	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
@@ -7942,6 +7958,7 @@ func _restore_inv(peer: int, pname: String) -> void:
 var update_neu := 0      # Update 88: bekannte neueste Version (0 = keine bekannt)
 var update_url := ""
 var update_laeuft := false
+var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 
 
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
@@ -7970,8 +7987,12 @@ func _check_update(sofort := true) -> void:
 	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
 		return
 	var neu := latest > update_neu
+	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = url
+	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
+			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
+		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -7993,58 +8014,81 @@ func _upd_status(t: String) -> void:
 func _do_update() -> void:
 	if update_laeuft or update_neu <= VERSION or update_url == "":
 		return
+	var gewollt := in_game  # Knopf im Esc-Menü; im Hauptmenü lädt es von selbst
 	update_laeuft = true
 	var latest := update_neu
 	if in_game and multiplayer.is_server():
 		save_game()
-	_upd_status("Lade Update %d..." % latest)
-	var dl := HTTPRequest.new()
-	add_child(dl)
-	dl.download_file = "user://update.tmp"
-	dl.timeout = 900.0 if mobile else 120.0
-	if dl.request(update_url) != OK:
-		dl.queue_free()
-		update_laeuft = false
-		return
-	var res: Array = await dl.request_completed
-	dl.queue_free()
-	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		_upd_status("Update konnte nicht geladen werden. Du spielst Version %d." % VERSION)
+	if update_liegt != latest and not await _update_holen(latest):
 		update_laeuft = false
 		return
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
-	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
-		_store_text("user://update_pending.txt", str(latest))
-		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+	for i in 2:
+		if (in_game or oeffnet) and (mobile or not gewollt):  # er spielt inzwischen: nicht rauswerfen, boot.gd setzt es beim nächsten Start ein
 			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			update_laeuft = false
 			return
+		if i == 0 and not OS.has_feature("mobile"):
+			_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
+			await get_tree().create_timer(1.5).timeout
+	if OS.has_feature("mobile"):  # kann sich nicht selbst neu starten
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
 		if not in_game:
 			get_tree().quit()
 		return
+	if not await netzwelt.geht() and in_game and multiplayer.is_server():
+		save_game()  # was während des Ladens gespielt wurde
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
 	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
 		_store_text("user://update_version.txt", str(latest))
-		_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-		await get_tree().create_timer(1.5).timeout
+		DirAccess.remove_absolute(dir + "update_pending.txt")
 		OS.create_process(OS.get_executable_path(), [])
-		get_tree().quit()
-		return
-	# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
-	# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
-	_store_text("user://update_pending.txt", str(latest))
-	if OS.get_name() != "Windows":
-		_upd_status("Update auf Version %d geladen. Bitte das Spiel neu starten." % latest)
-		return
-	var w := dir.replace("/", "\\")
-	var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
-		w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
-	_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-	await get_tree().create_timer(1.5).timeout
-	OS.create_process("cmd.exe", ["/c", cmd])
+	elif OS.get_name() == "Windows":
+		# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
+		# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
+		var w := dir.replace("/", "\\")
+		var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
+			w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
+		OS.create_process("cmd.exe", ["/c", cmd])
 	get_tree().quit()
+
+
+## Lädt nach user://update.tmp und prüft jede Datei darin. true = liegt fertig da, der Zettel für boot.gd auch
+func _update_holen(latest: int) -> bool:
+	if FileAccess.file_exists("user://update_pending.txt"):  # sonst setzt boot.gd nach einem Abbruch die halbe Datei ein
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_pending.txt"))
+	_upd_status("Lade Update %d..." % latest)
+	var dl := HTTPRequest.new()
+	add_child(dl)
+	dl.download_file = "user://update.tmp"
+	dl.use_threads = true  # sonst kommen je Bild nur 64 KB an, bei einem langsamen Rechner dauert es ewig
+	dl.timeout = 1800.0  # auch langsames Internet kommt an; hängt es, bricht die Schleife ab
+	var fertig := []
+	dl.request_completed.connect(func(erg: int, code: int, _k, _b): fertig.append_array([erg, code]))
+	if dl.request(update_url + "?v=%d" % latest) != OK:  # die Nummer verhindert, dass ein Zwischenspeicher die alte Datei schickt
+		fertig = [HTTPRequest.RESULT_CANT_CONNECT, 0]
+	var bytes := 0
+	var still := 0.0
+	while fertig.is_empty() and still < 30.0:
+		await get_tree().create_timer(0.5).timeout
+		var n := dl.get_downloaded_bytes()
+		still = 0.0 if n > bytes else still + 0.5
+		bytes = n
+		if dl.get_body_size() > 0 and is_instance_valid(menu_status) and menu_status.is_visible_in_tree():
+			menu_status.text = "Lade Update %d... %d %%" % [latest, bytes * 100 / dl.get_body_size()]
+	dl.queue_free()
+	if fertig.is_empty() or fertig[0] != HTTPRequest.RESULT_SUCCESS or fertig[1] != 200 or not UPDATEPRUEF.pck_ok("user://update.tmp"):
+		if fertig.size() == 2 and fertig[0] == HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR:
+			_upd_status("Das Update passt nicht mehr auf dein Gerät. Mach etwas Platz frei und starte das Spiel noch einmal.")
+		else:
+			_upd_status("Das Update kam nicht ganz an. Du spielst erst einmal mit Version %d weiter." % VERSION)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update.tmp"))
+		return false
+	_store_text("user://update_pending.txt", str(latest))
+	update_liegt = latest
+	return true
 
 
 func _store_text(path: String, text: String) -> void:
@@ -8335,7 +8379,7 @@ func _tree_near(p: Vector3, r: float) -> bool:
 
 
 func can_place(type: int, p: Vector3) -> String:
-	if type < 0 or type >= PIECES.size():
+	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
 		return "Braucht Camp-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
@@ -8358,7 +8402,7 @@ func can_place(type: int, p: Vector3) -> String:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_place(type: int, pos: Vector3, rot: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(rot):
 		return
 	var sender := _sender()
 	var why := can_place(type, pos)
@@ -9678,7 +9722,7 @@ func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9}, true)
-	if cf.load(SETTINGS_PATH) == OK:
+	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
@@ -9746,7 +9790,7 @@ func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
 		cf.set_value("einstellungen", k, cfg[k])
-	cf.save(SETTINGS_PATH)
+	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
 func _apply_settings() -> void:
@@ -9821,6 +9865,17 @@ func _apply_settings() -> void:
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
+## In der Taskleiste rechnet das Spiel weiter (Freunde spielen vielleicht), aber nicht mit 120 Bildern, die keiner sieht
+func _minimiert() -> void:
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		Engine.max_fps = 30
+
+
+func _wieder_da() -> void:
+	Engine.max_fps = int(cfg.fps)
+
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
@@ -10660,6 +10715,8 @@ func _selftest() -> void:
 		fails.append_array(WIRT.selbsttest())
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(await absturz.selbsttest())
+		fails.append_array(UPDATEPRUEF.selbsttest())
+		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
@@ -11584,6 +11641,40 @@ var shot_posen: Array = []  # [name, Callable]: --snap-Posen, werden nach --wait
 
 ## Kontrollbild-Pose: Spieler in Ego-Sicht an p, Blick auf z
 ## Update 106: Selbsttest Holzlaster (aufladen, einsteigen, abladen im Holzhof), Ranglisten-Tafel, Pokal-Regal, Radio
+## Unsinn von außen und Fenster-Grenzen dürfen nichts kaputt machen
+func _selftest_robust() -> Array:
+	var f := []
+	var krumm := Vector3(NAN, 0, 0)
+	if can_place(0, krumm) == "" or foerder.band_pruefen(krumm, SPAWN) == "":
+		f.append("robust: Bauen ohne Ort")
+	var vorher := JSON.stringify(spielstand())
+	var ganz := _hp_tabelle()
+	var sorten := {}
+	for i in t_pos.size():
+		var k := t_zone[i] * 3 + t_size[i]
+		if not sorten.has(k):
+			sorten[k] = true
+			if not is_equal_approx(ganz[k], tree_max_hp(i)):
+				f.append("robust: Holz von Sorte %d falsch" % k)
+	var hw0 := str(prog.get("hw", []))
+	req_place(0, SPAWN, NAN)
+	foerder.req_band(krumm, SPAWN)
+	holz2.req_kick(0, krumm)
+	leben.req_gnom(krumm)
+	req_hw_post(0, krumm)
+	show_shot(krumm, krumm, 0)
+	funktionen.festwiese.wett.zug_fx(99, true)
+	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
+		f.append("robust: krumme Zahl im Spielstand")
+	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
+		f.append("robust: Fenster beliebig klein")
+	Engine.max_fps = 7
+	_wieder_da()
+	if Engine.max_fps != int(cfg.fps):
+		f.append("robust: Bildrate nach dem Minimieren")
+	return f
+
+
 func _selftest112(fails: Array) -> void:
 	var f := []
 	var lp: Node3D = _player(1)
@@ -17195,7 +17286,7 @@ func req_pot(i: int, action: String, what: String) -> void:
 ## Host: fertig gedrehte Ware. Qualitaet aus dem Minispiel gibt Extra-Stueck (wie die Sterne im Spiel).
 @rpc("any_peer", "call_local", "reliable")
 func req_roll(recipe: String, q: float) -> void:
-	if not multiplayer.is_server() or not RAUCH.has(recipe):
+	if not multiplayer.is_server() or not is_finite(q) or not RAUCH.has(recipe):
 		return
 	var sender := _sender()
 	var need: Dictionary = RAUCH[recipe].need
@@ -22176,7 +22267,7 @@ func req_hw_post(k: int, pos: Vector3) -> void:
 		hw[k].erase("beruf")
 		_send_team(0, "%s hat keine Arbeit mehr." % hw[k].n)
 		return
-	if cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
+	if not pos.is_finite() or cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
 		_tell(s, "Hier geht kein Posten hin. Stell dich in eine offene Zone in den Wald.")
 		return
 	hw[k].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]

@@ -267,7 +267,7 @@ func _matsch_spritzer(p: Vector3, n: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func set_dreck(peer: int, wert: float) -> void:
-	if multiplayer.get_remote_sender_id() != 0 and multiplayer.get_remote_sender_id() != peer:
+	if multiplayer.get_remote_sender_id() != 0 and multiplayer.get_remote_sender_id() != peer or not is_finite(wert):
 		return
 	dreck_von[peer] = clampf(wert, 0.0, 1.0)
 	if headless:

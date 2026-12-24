@@ -20,7 +20,7 @@ var suche := 0
 
 func _ready() -> void:
 	var cf := ConfigFile.new()
-	cf.load(DATEI)
+	preload("res://speicher.gd").cfg_lesen(cf, DATEI)
 	code = str(cf.get_value("freunde", "mein", ""))
 	var a = cf.get_value("freunde", "liste", [])
 	if typeof(a) != TYPE_ARRAY:
@@ -130,7 +130,7 @@ func _sichern() -> void:
 	cf.set_value("freunde", "mein", code)
 	cf.set_value("freunde", "liste", gemerkt)
 	cf.set_value("freunde", "internet", netz != null)
-	cf.save(DATEI)
+	preload("res://speicher.gd").cfg_schreiben(cf, DATEI)
 
 
 ## Die festen Codes haben 6 Zeichen, die alten (eine verpackte Internet-Adresse) 7
