@@ -12504,5 +12504,12 @@
 "Tipp: Beim Kapi-Sumo könnt ihr zu zweit auf einem Kapi sitzen oder gegeneinander drücken.": "Tip: In Capy Sumo two of you can share one capy or push against each other.",
 "Tipp: Ganz oben im Goldenen Riesenrad seht ihr über alle Baumkronen. Bei Nacht ist es am schönsten.": "Tip: From the top of the Golden Ferris Wheel you can see over all the treetops. It is prettiest at night.",
 "Tipp: Fliegt mit der Rakete Sternschnuppe bei Nacht. Dann leuchtet das Feuerwerk am hellsten.": "Tip: Ride the Shooting Star Rocket at night. That is when the fireworks shine brightest.",
-"Tipp: Drückt alle zugleich auf Holzriese Hugo, dann tanzt er mit euch.": "Tip: Press all at the same time on Hugo the Wooden Giant and he dances with you."
+"Tipp: Drückt alle zugleich auf Holzriese Hugo, dann tanzt er mit euch.": "Tip: Press all at the same time on Hugo the Wooden Giant and he dances with you.",
+"Fertig in %d Min": "Done in %d min",
+"Weiter in %d Min": "Next in %d min",
+"Teil %d von %d: %s": "Part %d of %d: %s",
+"Die Bau-Kapis sind bereit: %s, Teil %d von %d.": "The builder capys are ready: %s, part %d of %d.",
+"Die Bau-Kapis arbeiten noch %d Minuten.": "The builder capys need %d more minutes.",
+"%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!": "%s paid for part %d of %d: %s. The builder capys get to work!",
+"[E] %s, Teil %d von %d bezahlen: %s Geld": "[E] %s, pay for part %d of %d: %s money"
 }

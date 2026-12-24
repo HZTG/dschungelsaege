@@ -276,12 +276,13 @@ func bild(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable(
 
 
 ## Kontrollbild: noch nicht gekauft, Plane und Holzbrett
-func bild_plane(nm: String) -> void:
+func bild_plane(nm: String, bau := {}) -> void:
 	main.shot_posen.append([nm, func():
 		main.unlocked_zone = main.MAX_ZONE
 		main.day_time = 0.42
 		main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
 		main.prog["wuensche"] = {}
+		main.prog["wubau"] = bau.duplicate(true)
 		if node:
 			abreissen()
 		fk.wuensche.takt = 0.0
