@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 189
-Bäume: 222078  ms: 6241
-Welt gebaut in 12304 ms
+Bäume: 222078  ms: 5748
+Welt gebaut in 12677 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8457' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8458' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
