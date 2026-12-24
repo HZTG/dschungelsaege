@@ -11,6 +11,7 @@ const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
 const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
 const STILL_WEG := 15.0            # so lange kommt nichts mehr von einem Mitspieler, dann wird seine Figur weggeräumt (ENet allein braucht rund 40 Sekunden)
+const GEDULD_MS := 60000           # ENet wirft sonst schon raus, wenn dasselbe Paket ein paarmal verloren geht. Ob jemand wirklich weg ist, merkt _stille
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
@@ -23,7 +24,8 @@ const GROSS := 131072              # größere Welten gehen nur bei jedem zweite
 const TAKT := 17.0                 # mit Gästen wird so oft gespeichert, dann ist ihre Kopie höchstens etwa 20 s alt
 const TAKT_MS := 16.0              # dauert ein Speichern länger als ein Bild, bleibt es beim langsamen Takt
 const SPIEL := 12.0                 # so weit darf ein Gast bei schlechter Leitung daneben sein
-const SPUR_N := 20                 # Orte je Gast, alle 0,25 s einer
+const SPUR_N := 32                 # Orte je Gast: alle 0,25 s einer, dazu die sicheren (ich_bin_hier)
+const HIER_S := 0.4                # so oft schickt ein Gast unterwegs seinen Ort sicher
 const GEDULD := 12                 # so oft wird nachgesehen (alle 0,25 s), bevor es Nein heißt
 const WARTENDE_MAX := 8
 const GESCHENK := ["melone", 3]
@@ -61,6 +63,8 @@ var bestaetigt := {}
 var weg_t := 0.0
 var spur := {}                     # Host: Gast -> seine letzten Orte
 var spur_t := 0.0
+var hier_t := 0.0                  # Gast
+var hier_ort := Vector3.INF
 var wartende := {}                 # Host: Gast -> so viele Bitten warten gerade
 var platz := Vector3.ZERO         # hierhin kam ich gerade zurück (_hinstellen)
 var platz_bis := 0
@@ -69,8 +73,18 @@ var platz_bis := 0
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_verbunden)   # vor main: die Kennung muss vor req_hello da sein
 	multiplayer.peer_connected.connect(func(id): if multiplayer.is_server(): _kennung(id))
+	multiplayer.peer_connected.connect(_nicht_drosseln)
 	multiplayer.peer_packet.connect(_post)
 	_menue_da.call_deferred()
+
+
+## Schwankt eine Leitung, wirft ENet von sich aus die meisten Orte der Figuren weg. Für unsere paar Bytes ist das falsch:
+## Freunde blieben sekundenlang stehen, und _stille hielt sie für getrennt. Deshalb nie langsamer werden, und bei Verlust länger Geduld haben.
+func _nicht_drosseln(id: int) -> void:
+	var mp := multiplayer.multiplayer_peer
+	if mp is ENetMultiplayerPeer and (multiplayer.is_server() or id == 1):
+		mp.get_peer(id).throttle_configure(5000, 32, 0)
+		mp.get_peer(id).set_timeout(1024, GEDULD_MS, GEDULD_MS)
 
 
 func _exit_tree() -> void:
@@ -337,7 +351,7 @@ func _marke_lesen() -> Dictionary:
 	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
 
 
-## Wer still ist, bekommt von ENet nur noch 3 statt 30 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
+## Wer still ist, bekommt von ENet nur noch 10 statt 60 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
 ## Der Host achtet auf alle, ein Gast nur auf den Host. Danach geht alles den gewohnten Weg (gast_weg, getrennt).
 func _stille(mp: MultiplayerPeer) -> void:
 	if not mp is ENetMultiplayerPeer:
@@ -348,10 +362,10 @@ func _stille(mp: MultiplayerPeer) -> void:
 			continue
 		if lange:
 			p.set_meta("still", true)
-			mp.get_peer(p.peer_id).set_timeout(32, 1000, 3000)
+			mp.get_peer(p.peer_id).set_timeout(32, 5000, 10000)
 		else:
 			p.remove_meta("still")
-			mp.get_peer(p.peer_id).set_timeout(32, 5000, 30000)
+			mp.get_peer(p.peer_id).set_timeout(1024, GEDULD_MS, GEDULD_MS)
 		_sag("STILL %d %s" % [p.peer_id, lange])
 
 
@@ -702,6 +716,7 @@ func _process(delta: float) -> void:
 	_stille(mp)
 	if not multiplayer.is_server():
 		_gast_takt(delta)
+		_hier_takt(delta)
 		_fertig_pruefen()
 		return
 	if auftrag >= 0 and WorkerThreadPool.is_task_completed(auftrag):
@@ -746,8 +761,50 @@ func war_wo(s: int, passt: Callable) -> bool:
 		await get_tree().create_timer(0.25).timeout
 	wartende[s] = maxi(0, int(wartende.get(s, 1)) - 1)
 	if not ja and s in multiplayer.get_peers():
+		_sag("ZU WEIT %s" % main._pname(s))
 		main._tell(s, "Dafür bist du zu weit weg.")
 	return ja
+
+
+## Gast: der Ort kommt sicher und in derselben Reihe wie seine Bitten an. So weiß der Gastgeber auch nach einem Funkloch,
+## wo er war, als er gefragt hat, selbst wenn er längst weitergefahren ist.
+func _hier_takt(delta: float) -> void:
+	hier_t += delta
+	var lp = main.local_player
+	if hier_t < HIER_S or lp == null or lp.position.distance_squared_to(hier_ort) < 1.0:
+		return
+	ich_bin_hier(false)
+
+
+## gleich = direkt vor einer Bitte (main._interact): der Gastgeber stellt die Figur sofort dorthin, dann stimmt es auch für alle anderen Prüfungen
+func ich_bin_hier(gleich: bool) -> void:
+	var lp = main.local_player
+	if lp == null or multiplayer.is_server():
+		return
+	hier_t = 0.0
+	hier_ort = lp.position
+	req_hier.rpc_id(1, lp.position, gleich)
+
+
+@rpc("any_peer", "reliable")
+func req_hier(ort: Vector3, gleich: bool) -> void:
+	var s := multiplayer.get_remote_sender_id()
+	var p = main._player(s)
+	if not multiplayer.is_server() or p == null or not ort.is_finite():
+		return
+	_merke_ort(s, ort)
+	if p.stille > 0.0:
+		p.stille = 0.0
+	if gleich:
+		p.position = ort
+		p.target_pos = ort
+
+
+func _merke_ort(s: int, ort: Vector3) -> void:
+	var l: Array = spur.get_or_add(s, [])
+	l.append(ort)
+	if l.size() > SPUR_N:
+		l.pop_front()
 
 
 func _spuren(delta: float) -> void:
@@ -762,10 +819,7 @@ func _spuren(delta: float) -> void:
 	for s in multiplayer.get_peers():
 		var p = main._player(s)
 		if p:
-			var l: Array = spur.get_or_add(s, [])
-			l.append(p.target_pos)
-			if l.size() > SPUR_N:
-				l.pop_front()
+			_merke_ort(s, p.target_pos)
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -794,6 +848,9 @@ func selbsttest() -> Array:
 	spur[99] = [Vector3(100, 0, 3), Vector3(500, 0, 0)]
 	get_tree().create_timer(0.4).timeout.connect(func(): gast.target_pos = Vector3(900, 0, 5))
 	var naehe := [await war_bei(1, Vector3(9999, 0, 0), 1.0), await war_bei(99, Vector3(100, 0, 0), 2.0), await war_bei(99, Vector3(900, 0, 0), 2.0), await war_bei(99, Vector3(-300, 0, 0), 2.0), await war_bei(98, Vector3.ZERO, 2.0)]
+	_merke_ort(99, Vector3(-700, 0, 0))  # Funkloch: der Ort kommt nach, die Figur ist schon weiter
+	if not await war_bei(99, Vector3(-700, 0, 0), 2.0):
+		f.append("Netzwelt: sicherer Ort zählt nicht")
 	if naehe != [true, true, true, false, false] or int(wartende[99]) != 0:
 		f.append("Netzwelt: Nähe beim Host %s %s" % [naehe, wartende])
 	gast.free()

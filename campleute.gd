@@ -161,6 +161,9 @@ const OPA_AUS := ["So. Und jetzt ab ins Bett.", "Mehr sag ich nicht. Ich bin mü
 func opa_stueck(n: int) -> Array:
 	var h := hinweise()
 	var mitte: String = h[n * 7 % h.size()] if not h.is_empty() else "Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch."
+	var alt: String = preload("res://runde_gedaechtnis.gd").opa(main, n)
+	if alt != "":
+		mitte = alt
 	return [OPA_AN[n % OPA_AN.size()], mitte, OPA_AUS[n * 3 % OPA_AUS.size()]]
 
 
@@ -396,6 +399,10 @@ func _host_tag() -> void:
 	var z := klatsch(k.alt, _zahlen(), t)
 	if ohrwurm() != "":
 		z = (["Heute summen alle \"%s\". Das war gestern aber auch schön an der Bühne!" % ohrwurm()] + z).slice(0, 6)
+	var letzte: Dictionary = preload("res://runde_gedaechtnis.gd").von(main)
+	if not letzte.is_empty() and not letzte.has("zettel"):  # der erste Morgen der neuen Runde
+		letzte["zettel"] = 1
+		z = (["Runde %d fängt an! Berta hat alle Schilder geputzt. Und keiner hat vergessen, wer %s ist." % [main.season, letzte.w]] + z).slice(0, 6)
 	main.prog["klatsch"] = {"tag": t, "alt": _zahlen(), "zeilen": z}
 	main.sync_prog.rpc(main.prog)
 
