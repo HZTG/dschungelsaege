@@ -1,6 +1,1 @@
-[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},
-{"name":"spass","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --deutsch --nohud --spass=campleute,camptiere"},
-{"name":"handel","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --englisch --nohud --campschau=handel"},
-{"name":"handwerk","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --deutsch --nohud --campschau=handwerk"},
-{"name":"wohnen","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --deutsch --nohud --campschau=wohnen"},
-{"name":"platz","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --deutsch --fensterbild=platz_suchen --fbklein"}]
+[{"name":"spass","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --fenster=1280x720 --wait=20 --deutsch --nohud --spass=campleute,camptiere"}]

@@ -449,7 +449,7 @@ func _summen(lp: Vector3) -> void:
 	if titel != summ_titel:
 		summ_titel = titel
 		summ_noten = melodie(titel)
-	var still: bool = summ_noten.is_empty() or main.is_night() or main.juke.playing
+	var still: bool = summ_noten.is_empty() or main.is_night() or (main.juke.playing and lp.distance_to(main.FIRE_POS) < 40.0)  # nah an der Bühne hört man die Band
 	var nah := SUMM_WEIT
 	var wer: Node3D = null
 	var u := 0.0
@@ -788,7 +788,7 @@ func posen() -> void:
 	ma.shot_posen.append(["l_stammplatz", func():
 		ma.day_time = 0.45
 		ma.prog["stammplatz"] = {"0": {ma._pname(ma._my_id()): 500.0}, "1": {"Lena": 300.0}, "3": {"Maximilian": 300.0}}
-		ma._pose(feuer + Vector3(-0.9, 0.1, 1.3), feuer + Vector3(2.4, 0.2, 0.3), -0.4)
+		ma._pose(feuer + Vector3(2.5, 0.1, 1.9), feuer + Vector3(2.5, 0.3, 0.0), -0.75)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["l_opa", func():
 		opa_nacht = -1

@@ -61,10 +61,12 @@ func bauen() -> void:
 	platzieren()
 
 
-## Schrift auf dem Sitzstamm neben Platz k: oben auf der Rundung, zum Feuer geneigt, wie mit dem Messer geritzt
+## Schrift auf dem Sitzstamm neben Platz k: läuft den Stamm entlang, auf der Rundung zum Platz hin, wie mit dem Messer geritzt
 func _ritz(k: int) -> Label3D:
 	var aus := Vector3(cos(k * PI / 2), 0, sin(k * PI / 2))
+	var hin := Vector3(-aus.z, 0, aus.x)  # vom Stamm zum Platz
 	var l := Label3D.new()
+	l.set_meta("schrift_frei", true)  # kein Papierschild dahinter (schrift.gd)
 	l.font = main.font_bold
 	l.font_size = 40
 	l.pixel_size = 0.0045
@@ -73,10 +75,10 @@ func _ritz(k: int) -> Label3D:
 	l.double_sided = false
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.visibility_range_end = 25.0
-	var hoch := (Vector3.UP - aus * 0.6).normalized()  # weg vom Holz
-	var oben := (aus + Vector3.UP * 0.6).normalized()  # Oberkante der Schrift
+	var hoch := (Vector3.UP + hin * 0.6).normalized()  # weg vom Holz
+	var oben := (Vector3.UP * 0.6 - hin).normalized()  # Oberkante der Schrift
 	l.basis = Basis(oben.cross(hoch), oben, hoch)
-	l.position = main.FIRE_POS + aus * 2.5 + Vector3(0, 0.25, 0) + hoch * 0.305 + Vector3(-aus.z, 0, aus.x) * 0.45
+	l.position = main.FIRE_POS + aus * 2.5 + Vector3(0, 0.25, 0) + hoch * 0.305
 	main.add_child(l)
 	return l
 
