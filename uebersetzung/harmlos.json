@@ -128,8 +128,8 @@
 "Kneading Table"
 ],
 "Drei Würfel, höchste Summe gewinnt. Ein Pasch schlägt alles!": [
-"Drei Würfel, höchste Summe gewinnt. Drei gleiche schlagen alles!",
-"Three dice, highest total wins. Three alike beat everything!"
+"Wer baut den höchsten Balken-Turm? Komm an den Tisch!",
+"Who builds the tallest beam tower? Come to the table!"
 ],
 "Drei gleiche Bilder = großer Gewinn.": [
 "Mit etwas Glück ist der Eimer ganz voll.",
@@ -184,8 +184,8 @@
 "GAME HALL"
 ],
 "GLÜCKSRAD\n[E] drehen": [
-"TAGESRAD\n[E] drehen",
-"WHEEL OF THE DAY\n[E] spin"
+"DOSENWERFEN\n[E] werfen",
+"CAN TOSS\n[E] throw"
 ],
 "Gewinne:  ": [
 "Das gibt es:  ",
@@ -200,16 +200,16 @@
 "Game Hall"
 ],
 "Glücksrad": [
-"Tagesrad",
-"Wheel of the Day"
+"Dosenwerfen",
+"Can Toss"
 ],
 "Glücksrad (%s): %s": [
-"Tagesrad (%s): %s",
-"Wheel of the Day (%s): %s"
+"Preis des Tages (%s): %s",
+"Prize of the day (%s): %s"
 ],
 "Glücksrad: ab Zone 2": [
-"Tagesrad: ab Zone 2",
-"Wheel of the Day: from zone 2"
+"Dosenwerfen: ab Zone 2",
+"Can Toss: from zone 2"
 ],
 "Glücksspiel: Setz nur, was du übrig hast!": [
 "Hier spielt ihr nur zum Spaß.",
@@ -468,8 +468,8 @@
 "Tip: At the wood auction the monkey, parrot, sloth and toucan bid. The fuller your backpack, the more they offer!"
 ],
 "Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!": [
-"Tipp: Das Tagesrad dreht jeder Spieler einmal am Tag. Und in der Spiele-Halle würfelt Willi mit dir!",
-"Tip: Every player spins the Wheel of the Day once a day. And in the Game Hall Willi rolls dice with you!"
+"Tipp: Beim Dosenwerfen im Camp und beim Balken-Turm in der Spiele-Halle gibt es für deine erste Runde am Tag einen Preis. Danach spielst du zum Spaß.",
+"Tip: At the Can Toss in the camp and the Beam Tower in the Game Hall, your first round of the day earns a prize. After that you play for fun."
 ],
 "WETTER-WETTE": [
 "WETTER-TIPP",
@@ -536,24 +536,24 @@
 "[E] Secret candy kitchen: plants and kneading table"
 ],
 "[E] Glücksrad drehen (kostet %s)": [
-"[E] Tagesrad drehen (kostet %s)",
-"[E] Spin the Wheel of the Day (costs %s)"
+"[E] Dosenwerfen (%s)",
+"[E] Can Toss (%s)"
 ],
 "[E] Glücksrad drehen: heute GRATIS!": [
-"[E] Tagesrad drehen: heute einmal!",
-"[E] Spin the Wheel of the Day: once today!"
+"[E] Dosenwerfen",
+"[E] Can Toss"
 ],
 "[E] Holz-Bandit spielen": [
 "[E] Kokos-Klopfer spielen",
 "[E] Play Coconut Pounder"
 ],
 "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5)": [
-"[E] Holzfäller-Würfel gegen Willi (%s)",
-"[E] Lumberjack dice against Willi (%s)"
+"[E] Balken-Turm bauen (%s)",
+"[E] Build a beam tower (%s)"
 ],
 "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!": [
-"[E] Holzfäller-Würfel gegen Willi",
-"[E] Lumberjack dice against Willi"
+"[E] Balken-Turm bauen",
+"[E] Build a beam tower"
 ],
 "[E] Rucksack-Holz versteigern (Glückssache: x0.3 bis x5)": [
 "[E] Rucksack-Holz versteigern",
@@ -596,8 +596,8 @@
 "Coconut Pounder and nuts"
 ],
 "Drehen und gewinnen": [
-"Jeden Tag einmal drehen",
-"One spin every day"
+"Sechs Dosen, drei Kokosnüsse",
+"Six cans, three coconuts"
 ],
 "Eine Münze, ein Wunsch": [
 "Jeden Tag ein Wunsch",
@@ -820,8 +820,8 @@
 "This time the field was empty. You can spin again at midnight (real clock)!"
 ],
 "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)": [
-"[E] Holzfäller-Würfel gegen Willi: %s",
-"[E] Lumberjack dice against Willi: %s"
+"[E] Balken-Turm bauen (%s)",
+"[E] Build a beam tower (%s)"
 ],
 "Rauchen: In der geheimen Hütte kann man Zigaretten, Zigarren und einen Joint drehen und rauchen.": [
 "Kaugummi: In der geheimen Naschküche kann man Kaugummi kneten, kauen und große Blasen machen.",
@@ -954,5 +954,45 @@
 "Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.": [
 "Braust du im Hexenkessel der geheimen Naschküche. Der sture Baum hat auch einen.",
 "You brew it in the cauldron of the secret candy kitchen. The stubborn tree has one too."
+],
+"Dreh das Rad für einen zufälligen Preis. Kostet etwas Geld.": [
+"Wirf mit drei Kokosnüssen die Dosen vom Wagen.",
+"Knock the cans off the cart with three coconuts."
+],
+"HOLZFÄLLER-WÜRFEL": [
+"BALKEN-TURM",
+"BEAM TOWER"
+],
+"[E] Holzfäller-Würfel gegen Willi, um die Ehre": [
+"[E] Balken-Turm bauen",
+"[E] Build a beam tower"
+],
+"Morgen dreht sich das Rad wieder für dich": [
+"Morgen gibt es wieder einen Preis",
+"Tomorrow there is a prize again"
+],
+"Morgen würfelt Willi wieder mit dir": [
+"Morgen baut Willi wieder mit dir",
+"Willi builds with you again tomorrow"
+],
+"Würfel sind aus Eiche, die lügen nicht!": [
+"Die Balken sind aus Eiche, die halten!",
+"The beams are oak, they hold!"
+],
+"Würfeln, Holzfäller? Ich hab Zeit.": [
+"Einen Turm bauen, Holzfäller? Ich hab Zeit.",
+"Build a tower, lumberjack? I've got time."
+],
+"Wer gegen Willi würfelt, braucht starke Nerven!": [
+"Wer mit Willi baut, braucht eine ruhige Hand!",
+"Whoever builds with Willi needs a steady hand!"
+],
+"Würfel rollen": [
+"Holz klackert",
+"Wood clatters"
+],
+"Glückspilz! Morgen hol ich's mir zurück.": [
+"Stark! Morgen baue ich höher.",
+"Great! Tomorrow I'll build higher."
 ]
 }
