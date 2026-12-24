@@ -37,7 +37,7 @@ func _init() -> void:
 func _ort() -> void:
 	ding("RadStuetze")
 	rad = ding("Rad", Vector3(0, NABE, 0))
-	rad.scale = Vector3.ONE * GROSS
+	rad.scale = Vector3(GROSS, GROSS, 1.72)  # breiter, sonst streifen die Speichen die Gondeln
 	gondeln = []
 	lampen = []
 	for i in 8:
@@ -50,7 +50,7 @@ func _ort() -> void:
 	if hat("rad_lichter"):
 		for i in 2:
 			var l := ding("RadLichter", Vector3(0, NABE, 0))
-			l.scale = Vector3.ONE * (GROSS + 0.004 * i)
+			l.scale = Vector3(GROSS, GROSS, 1.45)
 			l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			lampen.append(l)
 	affe = null
@@ -194,12 +194,12 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("riesenrad", Vector3(6.0, 0.3, -24.0), Vector3(0, 10.0, 0), 0.2, func():
+	bild("riesenrad", Vector3(5.0, 0.3, -16.8), Vector3(0, 10.0, 0), 0.5, func():
 		winkel = 0.2)
-	bild("riesenrad_nacht", Vector3(-5.0, 0.3, -21.0), Vector3(0, 10.5, 0), 0.25, func():
+	bild("riesenrad_nacht", Vector3(-4.0, 0.3, -16.8), Vector3(0, 10.5, 0), 0.5, func():
 		winkel = 0.3, 0.95)
 	bild("riesenrad_leier", Vector3(8.0, 0.3, -11.0), Vector3(5.2, 1.6, -5.0), 0.05, func():
-		gaeste = {}
+		freunde([8, 9])
 		schnell_t = 9.0)
 	bild("riesenrad_oben", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		winkel = 0.1

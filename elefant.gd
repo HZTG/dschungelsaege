@@ -232,7 +232,7 @@ func _nass(s: int) -> void:
 	if p == null or headless:
 		return
 	main.play_sfx("kicher", p.global_position, -2.0)
-	main.float_text(p.global_position + Vector3(0, 2.1, 0), "Klatschnass!", Color(0.65, 0.88, 1.0), 44)
+	main.float_text(p.global_position + Vector3(0, 2.7, 0), "Klatschnass!", Color(0.65, 0.88, 1.0), 44)
 	var q := partikel(Vector3.ZERO, Color(0.62, 0.86, 1.0, 0.85), 22, 0.6, Vector3(0, -0.6, 0), 0.32, 0.07, 9.0)
 	q.reparent(p, false)
 	q.position = Vector3(0, 1.3, 0)
@@ -334,11 +334,11 @@ func posen() -> void:
 		bogen_t = 0.1
 		strahl_t = -1.0
 		main.day_time = 0.42
-		main._pose(welt(Vector3(-3.5, 0.5, -10.5)), welt(Vector3(0.6, 1.8, -7.5)), 0.0)
+		main._pose(welt(Vector3(5.2, 0.5, -8.0)), welt(Vector3(1.2, 1.9, -4.6)), 0.0)
 		var p: Node3D = freunde([-1])[0]
-		p.global_position = welt(Vector3(0.6, 0.1, -7.5))
+		p.global_position = welt(Vector3(1.5, 0.1, -5.0))
 		p.target_pos = p.global_position
 		p.target_yaw = main._yaw_to(p.global_position, main.local_player.global_position)
-		fx("strahl", [Vector3(0.6, 0, -7.5), false])
+		fx("strahl", [Vector3(1.5, 0, -5.0), false])
 		await get_tree().create_timer(0.9).timeout
-		fx("nass", [[2]])])
+		get_tree().create_timer(0.85).timeout.connect(fx.bind("nass", [[2]]))])

@@ -238,7 +238,7 @@ func target(_p: Vector3) -> Array:
 
 
 func fahrt_target() -> Array:
-	return ["ruf"] if lz < 0.0 else ["flug"]
+	return ["ruf"] if lz < 0.0 else []
 
 
 func prompt(p: Array) -> String:
@@ -248,11 +248,6 @@ func prompt(p: Array) -> String:
 		"ruf":
 			return "[E] Klops rufen. Springen: absteigen" if gaeste.has(main._my_id()) else "[E] Klops rufen"
 	return ""
-
-
-func use(p: Array) -> void:
-	if p[0] != "flug":
-		super(p)
 
 
 # ---------------------------------------------------------------- Prüfen

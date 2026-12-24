@@ -63,7 +63,7 @@ const BAU := {
 	"wippe": ["Kapi-Wippe", 7, 4.0, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
 	"karussell": ["Tier-Karussell", 8, 4.0, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
 	"klausi": ["Klausi", 9, 3.0, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
-	"elefant": ["Riesen-Elefant", 10, 3.5, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
+	"elefant": ["Riesen-Elefant", 10, 2.6, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
 	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 }

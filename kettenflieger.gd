@@ -173,8 +173,9 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("kettenflieger", Vector3(2.5, 0.3, -15.0), Vector3(0, 4.4, 0), 0.08, func():
-		tempo = 1.0)
+	bild("kettenflieger", Vector3(1.5, 0.3, -14.0), Vector3(0, 4.4, 0), 0.12, func():
+		tempo = 1.0
+		freunde([0, 1, 3, 7]))
 	bild("kettenflieger_nacht", Vector3(-3.0, 0.3, -13.5), Vector3(0, 4.0, 0), 0.08, func():
 		tempo = 0.6, 0.95)
 	bild("kettenflieger_drauf", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():

@@ -13,39 +13,42 @@ const REICH := 6.5
 const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
-	"ziel3": ["Riesen-Trommel", 8, 3.2, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"ziel3": ["Riesen-Trommel", 8, 2.6, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
 	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
 	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
-	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
-	"regenbogen": ["Regenbogen", 12, 2.6, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
-	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
-	"krabbe": ["Krabbe Berta", 15, 0.6, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
-	"krabben_kinder": ["Bertas Kinder", 16, 0.5, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
-	"krabben_hut": ["Feiner Zylinder", 18, 0.5, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
-	"blechdrache": ["Blechdrache Funki", 16, 0.6, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
-	"drachen_baby": ["Drachen-Kind", 17, 0.5, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
-	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.5, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
-	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.6, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
-	"riesen_katze": ["Riesen-Katze", 18, 0.5, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
-	"riesen_lampe": ["Riesen-Stehlampe", 19, 0.5, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
-	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.6, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
-	"gluehglas": ["Glühwürmchen-Gläser", 20, 0.5, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
-	"pilz_kapelle": ["Pilz-Kapelle", 21, 0.5, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
-	"sumo": ["Kapi-Sumo", 21, 0.6, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
-	"sumo_huhn": ["Schiedsrichter-Huhn", 22, 0.5, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
-	"blueten_kanone": ["Blüten-Kanonen", 23, 0.5, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
-	"riesenrad": ["Goldenes Riesenrad", 22, 0.6, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
-	"rad_lichter": ["Bunte Lampen", 23, 0.5, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
-	"rad_musik": ["Leierkasten mit Affe", 24, 0.5, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
-	"sternrakete": ["Rakete Sternschnuppe", 23, 0.6, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
-	"feuer_stern": ["Stern-Feuerwerk", 24, 0.5, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
-	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.5, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
-	"holzriese": ["Holzriese Hugo", 25, 0.6, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
-	"riese_hut": ["Hugos Zylinder", 25, 0.5, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
-	"riese_herz": ["Hugos Herz", 25, 0.5, "holzriese", "Es leuchtet und klopft", "ww_riese"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 1.9, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 2.0, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"regenbogen": ["Regenbogen", 12, 1.4, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
+	"klopsine": ["Klopsine", 12, 1.6, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"krabbe": ["Krabbe Berta", 15, 0.45, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Bertas Kinder", 15, 0.4, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.35, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"blechdrache": ["Blechdrache Funki", 16, 0.4, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
+	"drachen_baby": ["Drachen-Kind", 17, 0.3, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.2, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.35, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesen-Katze", 18, 0.3, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.25, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.3, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.25, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.2, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapi-Sumo", 21, 0.2, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.15, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blüten-Kanonen", 22, 0.15, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"riesenrad": ["Goldenes Riesenrad", 22, 0.2, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
+	"rad_lichter": ["Bunte Lampen", 22, 0.15, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
+	"rad_musik": ["Leierkasten mit Affe", 23, 0.12, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
+	"sternrakete": ["Rakete Sternschnuppe", 23, 0.2, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 23, 0.15, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.15, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"holzriese": ["Holzriese Hugo", 25, 0.2, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
+	"riese_hut": ["Hugos Zylinder", 25, 0.12, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
+	"riese_herz": ["Hugos Herz", 25, 0.13, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 }
+## Kommt erst mitten in der Zone, wenn bis zur nächsten nur noch so viele Level fehlen. Sonst kauft man am Zonen-Anfang alles auf einmal und wartet danach lange.
+const MITTEN := {"regenbogen": 1, "klopsine": 0, "krabben_kinder": 0, "krabben_hut": 1, "drachen_baby": 1, "riesen_katze": 1, "riesen_lampe": 0, "gluehglas": 1, "pilz_kapelle": 1,
+	"sumo_huhn": 1, "blueten_kanone": 1, "rad_lichter": 0, "rad_musik": 0, "feuer_stern": 1, "feuer_kapi": 1, "riese_hut": 1, "riese_herz": 1}
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
@@ -84,8 +87,13 @@ func naechster(wo: String) -> String:
 		return ""
 	for id in LISTE:
 		if LISTE[id][3] == wo and not hat(id):
-			return id if int(main.unlocked_zone) >= int(LISTE[id][1]) else ""
+			return id if _dran(id) else ""
 	return ""
+
+
+func _dran(id: String) -> bool:
+	var ab := int(LISTE[id][1])
+	return main.unlocked_zone > ab or (main.unlocked_zone == ab and (not MITTEN.has(id) or main.lvl_fehlt(ab + 1) <= MITTEN[id]))
 
 
 ## Hier steht das Brett, vorne ist -Z
@@ -228,7 +236,7 @@ func use(t: Array) -> void:
 func selbsttest() -> Array:
 	var f := []
 	var lp = main.local_player
-	var merk := [lp.global_position, main.money, main.prog.get("wuensche"), main.unlocked_zone, main.prog.get("spaet", {}).duplicate(true)]
+	var merk := [lp.global_position, main.money, main.prog.get("wuensche"), main.unlocked_zone, main.prog.get("spaet", {}).duplicate(true), main.prog.get("lvl", 0)]
 	main.prog.erase("wuensche")
 	main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
 	for id in LISTE:
@@ -237,6 +245,13 @@ func selbsttest() -> Array:
 	main.unlocked_zone = 6
 	if not offen().is_empty():
 		f.append("wunsch zu früh %s" % [offen()])
+	main.unlocked_zone = int(LISTE.regenbogen[1])
+	main.prog.lvl = 0
+	var frueh := _dran("regenbogen")
+	main.prog.lvl = main.lvl_fuer_zone(main.unlocked_zone + 1) - 2  # noch ein Level fehlt
+	if frueh or not _dran("regenbogen") or _dran("klopsine"):
+		f.append("wunsch mitten in der Zone kommt falsch")
+	main.prog.lvl = 999
 	main.unlocked_zone = main.MAX_ZONE
 	for id in LISTE:
 		var wo: String = LISTE[id][3]
@@ -268,6 +283,7 @@ func selbsttest() -> Array:
 		main.prog["wuensche"] = merk[2]
 	main.unlocked_zone = merk[3]
 	main.prog["spaet"] = merk[4]
+	main.prog.lvl = merk[5]
 	return f
 
 

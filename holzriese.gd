@@ -218,9 +218,10 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("holzriese", Vector3(5.0, 0.3, -18.5), Vector3(0, 7.4, 0), 0.15, func():
+	bild("holzriese", Vector3(3.0, 0.3, -12.0), Vector3(0, 7.4, 0), 0.5, func():
+		freunde([0, 1, 2, 3])
 		glied[1] = 1.8)
-	bild("holzriese_tanz", Vector3(-6.0, 0.3, -17.5), Vector3(0, 7.4, 0), 0.15, func():
+	bild("holzriese_tanz", Vector3(-0.5, 0.3, -12.0), Vector3(0, 7.4, 0), 0.5, func():
 		tanz_t = 3.3)
 	bild("holzriese_hand", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		glied[0] = 1.6

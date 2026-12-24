@@ -45,7 +45,7 @@ func _ort() -> void:
 		ding("KisteKapi", Vector3(-5.6, 0, -2.4), 0.5)
 		kiste(Vector3(1.7, 1.6, 1.4), Vector3(-5.6, 0.8, -2.4))
 	feuer = wolke(Color(1.0, 0.72, 0.2), 70, 0.45, Vector3(0, -14, 0), 0.4, 0.42)
-	rauch = wolke(Color(0.92, 0.92, 0.95, 0.6), 70, 2.4, Vector3(0, -3, 0), 0.7, 0.9)
+	rauch = wolke(Color(0.92, 0.92, 0.95, 0.6), 130, 2.4, Vector3(0, -3, 0), 0.8, 0.5)
 	rauch.spread = 60.0
 	for q in [feuer, rauch]:
 		q.reparent(rakete, false)
@@ -260,16 +260,11 @@ func target(_p: Vector3) -> Array:
 
 
 func fahrt_target() -> Array:
-	return ["start"] if lz < 0.0 else ["flug"]
+	return ["start"] if lz < 0.0 else []
 
 
 func prompt(p: Array) -> String:
-	return {"rein": "[E] Auf die Rakete setzen", "start": "[E] Rakete starten. Springen: absteigen", "flug": ""}[p[0]]
-
-
-func use(p: Array) -> void:
-	if p[0] != "flug":
-		super(p)
+	return {"rein": "[E] Auf die Rakete setzen", "start": "[E] Rakete starten. Springen: absteigen"}[p[0]]
 
 
 func _pruef() -> Array:
@@ -290,13 +285,14 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("sternrakete", Vector3(3.5, 0.3, -15.0), Vector3(0, 5.0, 0), 0.08)
-	bild("sternrakete_start", Vector3(4.5, 0.3, -17.0), Vector3(0, 8.0, 0), 0.15, func():
+	bild("sternrakete", Vector3(2.5, 0.3, -11.5), Vector3(0, 5.0, 0), 0.25, func():
+		freunde([0, 1, 3]))
+	bild("sternrakete_start", Vector3(2.0, 0.3, -11.5), Vector3(0, 8.0, 0), 0.5, func():
 		lz = ZAEHLT - 0.5
-		await get_tree().create_timer(2.2).timeout)
+		await get_tree().create_timer(0.3).timeout)
 	bild("sternrakete_oben", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		lz = OBEN + 0.3
 		_setz_mich(0, 0.12)
-		await get_tree().create_timer(3.8).timeout, 0.9)
-	bild("sternrakete_schirm", Vector3(6.0, 0.3, -19.0), Vector3(0, 13.0, 0), 0.3, func():
+		await get_tree().create_timer(2.6).timeout, 0.9)
+	bild("sternrakete_schirm", Vector3(-2.0, 0.3, -11.5), Vector3(0, 13.0, 0), 0.55, func():
 		lz = UNTEN - 1.2)
