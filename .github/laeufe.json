@@ -1,8 +1,8 @@
 [
-{"name":"menude","bild":true,"minuten":15,"args":"--shot --menuebild --deutsch --wait=3"},
-{"name":"menuen","bild":true,"minuten":15,"args":"--shot --menuebild --englisch --wait=3"},
-{"name":"menuhde","bild":true,"minuten":15,"args":"--shot --menuebild --mobile --deutsch --wait=3"},
-{"name":"menuhen","bild":true,"minuten":15,"args":"--shot --menuebild --mobile --englisch --wait=3"},
-{"name":"anfang","bild":true,"minuten":45,"args":"--host --shot --lowq --camp0 --anfangbild --englisch --fenster=1600x900 --wait=5"},
-{"name":"fenen","bild":true,"minuten":45,"args":"--host --shot --lowq --fbklein --englisch --fensterbild=inventar,einstellungen,upgbaum,schmiede,rucksack,muehle,truhe,huette,werkbank,weltkarte,tagebuch,team,brett,quests,auftrag,wappen,brief,beute,tippbuch,buch,schrank --wait=5"}
+{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},
+{"name":"tuta","bild":true,"minuten":30,"args":"--host --port=7000 --lowq --mobile --tutlauf --tutbild --englisch"},
+{"name":"sim","bild":false,"minuten":30,"args":"--host --port=7000 --simbot=1.3 --echt --deutsch"},
+{"name":"handyen","bild":true,"minuten":30,"args":"--host --shot --lowq --mobile --handybild --englisch --wait=5"},
+{"name":"band","bild":true,"minuten":30,"args":"--host --shot --lowq --spass=bandheld --fenster=1600x900 --deutsch --wait=5"},
+{"name":"hud","bild":true,"minuten":30,"args":"--host --shot --lowq --camp0 --u158hud --pausebild --englisch --fenster=1600x900 --wait=5"}
 ]
