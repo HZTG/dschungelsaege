@@ -277,7 +277,7 @@ static func _xz(a: AABB, b: AABB, rand: float) -> bool:
 static func _erlaubt(mi: Node, mn: String) -> bool:
 	if mi.has_meta("darf_rein"):
 		return true
-	var pfad := str(mi.get_path()) + " " + mn
+	var pfad := (str(mi.get_path()) + " " + mn).replace("Laube", "")  # die Blatt-Laube ist kein Laub
 	for e in ERLAUBT:
 		if pfad.contains(e):
 			return true

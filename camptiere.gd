@@ -292,7 +292,7 @@ func tapir_ort() -> Vector3:
 			var q: float = lerpf(main.ZR[TAPIR_ZONE - 1], main.ZR[TAPIR_ZONE], f)
 			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
 			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0]:
+			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0, 16.0, -16.0, 19.0, -19.0, 23.0, -23.0, 27.0, -27.0]:
 				var p: Vector3 = main._flat(main._at_q(a, q) + quer * ab)
 				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE):
 					_tapir_ort = p
