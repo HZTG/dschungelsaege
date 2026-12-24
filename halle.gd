@@ -130,6 +130,15 @@ func gastgeber_ohne() -> bool:
 	return harm if multiplayer.is_server() else bool(main.prog.get("ohne_einsatz", false))
 
 
+## Host: Gäste mit der Steam-Fassung. Bei ihnen geht auch die Holz-Auktion ohne Glück (main.req_auction)
+var steam_gast := {}
+
+@rpc("any_peer", "reliable")
+func req_steam_gast() -> void:
+	if multiplayer.is_server():
+		steam_gast[multiplayer.get_remote_sender_id()] = true
+
+
 ## Steam-Gast bei einem Gastgeber mit Einsätzen: er bekommt überall nur den kostenlosen Versuch des Tages
 func nur_einmal() -> bool:
 	return harm and not gastgeber_ohne()

@@ -7,7 +7,7 @@ const SPRACHE := preload("res://sprache.gd")
 const VERBOTEN := [
 	"(?i)zigar|zigge|\\bjoints?\\b|tabak|\\bkiff|bekifft|haschisch|marihuana|cannabis|\\bpapes\\b|\\b(?:ge)?raucht?\\b|\\brauche(?:n|r|st)\\b|rauchbar|rauchzeug|qualm|feuerzeug|rausch\\b|fressflash|\\bdroge|"
 		+ "drehschale|deckblatt|bauchbinde|anlecken|jackpot|[ck]asino|\\bautomat(?:en)?\\b|bandit\\b|einsatz|einsätze|hütchen|glücksspiel|glücks-halle|glücksrad|glückssache|gratis-dreh|gratis-runde|"
-		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier",
+		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
 	"(?i)cigar|\\bjoints?\\b|tobacco|\\bweed|cannabis|marijuana|\\bstoned|rolling (?:paper|tray|table)|\\bsmok|\\blighter\\b|\\bpuff on|munchies|jackpot|gambl|casino|\\bbets?\\b|betting|slot machine|\\bstakes?\\b|bandit\\b|"
 		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer"]
 ## Hier ist das Wort harmlos: der Meiler, ein Kamin, die Wette "um die Wette laufen", der Banditen-Affe
@@ -61,6 +61,20 @@ static func pruefen(main: Node) -> Array:
 		for n in PLATTFORM.ERSATZ[pfad]:
 			if da.find_child(n, true, false) == null:
 				f.append("harmlos: Modell fehlt: " + n)
+		da.free()
+	for pfad in PLATTFORM.WEG:   # sonst weiß addons/steam_paket nicht, was es weglassen soll
+		var da: Node = load(pfad).instantiate()
+		for n in PLATTFORM.WEG[pfad] + PLATTFORM.ERSATZ.get(pfad, []):
+			if da.get_node_or_null(NodePath(n)) == null and not PLATTFORM.steam():
+				f.append("plattform.gd (WEG, ERSATZ): %s hat kein Teil %s mehr" % [pfad, n])
+		da.free()
+	for wo: String in PLATTFORM.PFEIFE if not PLATTFORM.steam() else {}:
+		var da: Node = load("res://models/" + wo.get_slice("/", 0)).instantiate()
+		var me: Mesh = da.get_node(wo.get_slice("/", 1)).mesh
+		var stoffe := range(me.get_surface_count()).map(func(i): return me.surface_get_material(i).resource_name)
+		for n in PLATTFORM.PFEIFE[wo]:
+			if not n in stoffe:
+				f.append("plattform.gd (PFEIFE): %s hat keinen Stoff %s mehr" % [wo, n])
 		da.free()
 	var alt := [PLATTFORM.harmlos_an, SPRACHE.nur_finger]
 	PLATTFORM.harmlos_an = true
@@ -194,3 +208,15 @@ static func posen(m: Node) -> void:
 		m._pose(h.wpos(Vector3(h.SLOT_X[1] + 0.5, 0.1, h.SLOT_Z - 3.4)), h.wpos(Vector3(h.SLOT_X[1], 1.4, h.SLOT_Z)), 0.0)
 		h.req_slot(1, -101 if h.harm else 0)
 		await m.get_tree().create_timer(0.7).timeout])
+	m.shot_posen.append(["n_pfeifen", func():   # Opa am Feuer, Opa im Anfang, Kapitän Krumm, Opa Eiche: auf Steam ohne Pfeife
+		var ort: Vector3 = m._flat(m.CENTER) + Vector3(0, 60, 0)
+		for e in [["geschichten", "Opa", -3.0, 1.0], ["anfang", "OpaKopf", -1.0, 1.0], ["kunden", "Kunde1", 1.0, 1.0], ["welt149", "Boss0", 3.4, 0.2]]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = m.glb_mesh("res://models/%s.glb" % e[0], e[1])
+			mi.scale = Vector3.ONE * e[3]
+			m.add_child(mi)
+			mi.global_position = ort + Vector3(-e[2], -0.8 if e[3] < 1.0 else 0.0, 0)
+		var cam := Camera3D.new()
+		m.add_child(cam)
+		cam.look_at_from_position(ort + Vector3(-1.0, 1.6, -5.0), ort + Vector3(0, 1.0, 0))
+		cam.current = true])

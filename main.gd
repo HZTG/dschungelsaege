@@ -2575,6 +2575,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 				d[String(c.name)] = c.mesh
 				d[String(c.name) + "@pos"] = c.position
 				for si in c.mesh.get_surface_count():
+					PLATTFORM.stoff(c.mesh, si, path.get_file() + "/" + c.name)
 					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
 					if sm and sm.resource_name.begins_with("Water"):  # Update 52: echtes Wasser statt Farbe
 						c.mesh.surface_set_material(si, water_mat(0.0, sm.resource_name == "WaterDeep"))
@@ -6296,6 +6297,8 @@ func _join_timeout(token: int) -> void:
 
 func _on_connected() -> void:
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
+	if PLATTFORM.harmlos():
+		halle.req_steam_gast.rpc_id(1)
 	_start_game()
 	_spawn_player(1)
 
@@ -7421,7 +7424,7 @@ func req_auction() -> void:
 		if r < 0:
 			mult = mults[i]
 			break
-	if halle.gratis():  # ohne Glückssache: je voller der Rucksack, desto höher bieten die Tiere
+	if halle.gratis() or halle.steam_gast.has(sender):  # ohne Glückssache: je voller der Rucksack, desto höher bieten die Tiere
 		mult = 0.95 + 0.2 * clampf(n / float(maxi(1, bag_cap(sender))), 0.0, 1.0)
 	if spiel:
 		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
