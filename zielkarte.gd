@@ -130,12 +130,12 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	if m.probe.zu() and m.probe.gesehen():
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
-		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)])
+		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)]) if m.season < 2 else tr(m.runden_satz(nz))
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):
-			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)]) if lf > 0 else "")
+			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)] if m.season < 2 else "Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)]) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
