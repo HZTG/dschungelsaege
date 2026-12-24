@@ -23,6 +23,7 @@ var takt := 0.0
 var an := {}                  # Label3D -> {a: Deckung, zu: soll weg, i: Platz, v: Versatz, r: Kasten, s: Spitze, tp, key, g, gr}
 var schilder: Array = []      # Label3D in der Nähe, die frei bleiben sollen
 var schild_t := 0.0
+var lege_t := 0.0              # der Platz wird 14 mal je Sekunde neu gesucht, dazwischen wandert die Blase mit der Figur
 
 
 static func neu(eltern: Node3D, h: float) -> Label3D:
@@ -169,7 +170,8 @@ func _verboten(cam: Camera3D) -> Array:
 func _setzen(cam: Camera3D, delta: float) -> void:
 	var oben := 104.0 if main.mobile else 62.0  # Kompass und Knöpfe
 	var bild := Rect2(10, oben, flaeche.size.x - 20.0, flaeche.size.y - oben - 10.0)
-	var verboten := _verboten(cam)
+	lege_t -= delta
+	var verboten := _verboten(cam) if lege_t <= 0.0 else []
 	var liste := []
 	for b in an.keys():
 		if not is_instance_valid(b):
@@ -196,11 +198,15 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 		verboten.append([Rect2(e.s + Vector2(-0.35, 0.6) * m, Vector2(0.7, 0.9) * m), 5.0])  # der Bauch
 		e.q = maxf(36.0, 0.4 * m)
 		liste.append(e)
-	legen(liste, verboten, bild)
+	if lege_t <= 0.0:
+		lege_t = 0.07
+		legen(liste, verboten, bild)
+		for e in liste:
+			e.o = e.r.position - e.s
 	for e in liste:
 		if not e.r.has_area():
 			continue
-		var v: Vector2 = e.r.position - e.s
+		var v: Vector2 = e.o
 		e.v = v if e.v == Vector2.INF else (e.v as Vector2).lerp(v, minf(1.0, delta * 14.0))
 
 
