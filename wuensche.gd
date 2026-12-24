@@ -12,11 +12,13 @@ const REICH := 6.5
 const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"ziel3": ["Riesen-Trommel", 8, 3.2, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
 	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
 	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
 	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
 	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"regenbogen": ["Regenbogen", 12, 2.6, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
 }
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}

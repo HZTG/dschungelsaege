@@ -1,1 +1,1 @@
-[{"name":"leute","bild":true,"minuten":25,"args":"--host --shot --natur=leute --deutsch"},{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"}]
+[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"leute","bild":true,"minuten":14,"args":"--host --shot --natur=leute --deutsch"},{"name":"schiff","bild":true,"minuten":14,"args":"--host --shot --letzte=6 --deutsch"},{"name":"ele","bild":true,"minuten":12,"args":"--host --shot --spass=elefant --deutsch"}]

@@ -2,6 +2,7 @@ extends "res://mitfahrt.gd"
 ## vv-mitte, ab Zone 10: der Riesen-Elefant aus Holz. Über die Leiter klettern bis zu fünf Freunde hinauf. Wer vorne auf dem Kopf sitzt,
 ## lenkt den Rüssel mit dem Blick und spritzt mit [E] Wasser genau dorthin, wo er hinschaut. Wer getroffen wird, tropft und wird ausgelacht.
 ## Die anderen lassen ihn tröten. Allein stellt man sich ans Wasserfass und lässt sich selbst nass spritzen.
+## Mit dem Wunsch "Regenbogen" (vv-kauf) steht nach jedem Spritzen ein Regenbogen hinter ihm.
 ## Mit dem Wunsch "Seifenblasen" kommt bei jedem zweiten Mal ein ganzer Schwarm Blasen aus dem Rüssel.
 
 const OFF := Vector3(0, 0, 0.9)
@@ -17,6 +18,7 @@ const PAUSE := 1.7
 const WEIT := 17.0
 const NAHE := 3.0
 const TREFFER := 1.9
+const BOGEN := 9.0
 
 var kopf_n: Node3D
 var ruessel: Node3D
@@ -32,6 +34,8 @@ var troet := 9.0
 var wasser: CPUParticles3D
 var spritzer: CPUParticles3D
 var schaum: CPUParticles3D
+var bogen: MeshInstance3D
+var bogen_t := -1.0              # so lange steht der Regenbogen noch
 
 
 func _init() -> void:
@@ -164,8 +168,21 @@ func _nah(delta: float) -> void:
 		q.initial_velocity_min = w.length() * (0.97 if not blasen else 0.5)
 		q.initial_velocity_max = w.length() * (1.03 if not blasen else 0.9)
 	var landet := strahl_t >= 0.0 and not blasen and strahl_t > flugzeit(von, strahl_ziel)
+	_bogen(delta)
 	spritzer.position = strahl_ziel + Vector3(0, 0.1, 0)
 	an(spritzer, landet)
+
+
+func _bogen(delta: float) -> void:
+	if bogen_t < 0.0:
+		return
+	if bogen == null:
+		bogen = teil("Regenbogen", Vector3(0, 0, 3.7), 0.0, null, "res://models/waldwunsch.glb")
+		bogen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bogen_t -= delta
+	var g := smoothstep(0.0, 1.0, minf(BOGEN - bogen_t, bogen_t))
+	bogen.visible = g > 0.01
+	bogen.scale = Vector3(0.58, maxf(0.01, 1.32 * g), 0.58)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -198,6 +215,9 @@ func passiert(was: String, d: Array) -> void:
 			blasen = d[1]
 			ton("spritz", spitze(), 0.0, 0.8)
 			troet = 0.6
+			if fk.wuensche.hat("regenbogen"):
+				bogen_t = BOGEN if bogen_t < 0.0 else maxf(bogen_t, BOGEN - 1.0)
+				ton("z_kling", Vector3(0, 5, 3.7), -3.0)
 		"troet":
 			troet = 0.0
 			ton("sz_horn", NACKEN + Vector3(0, 0, -2), 0.0, 1.35)
@@ -305,3 +325,7 @@ func posen() -> void:
 		gaeste = {}
 		strahl_t = -1.0
 		fx("strahl", [OFF + Vector3(-1.0, 0, -11), false]))
+	pose("elefant_regenbogen", Vector3(8.0, 0.5, -10.0), Vector3(0.0, 3.6, 0), 0.12, func():
+		main.prog.get_or_add("wuensche", {})["regenbogen"] = true
+		fx("strahl", [OFF + Vector3(-1.0, 0, -11), false])
+		bogen_t = BOGEN - 1.5)
