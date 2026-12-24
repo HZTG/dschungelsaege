@@ -475,10 +475,10 @@ static func neu_test() -> Array:
 	return [] if not d.is_empty() and ["de", "en"].all(func(s): return d[s].size() == 3 and d[s].all(func(z): return z is String and z.length() <= 90)) else ["neu.json: version, de und en mit je drei Zeilen bis 90 Zeichen"]
 
 
-## Gleich nach dem Start (main._ready). Fehlerbericht und Freunde-Seite gehen vor, dann kommt es beim nächsten Mal
+## Gleich nach dem Start (main._ready). In der Probe nicht, dort liegt das Neue oft hinter dem letzten Tor. Fehlerbericht und Freunde-Seite gehen vor, dann kommt es beim nächsten Mal
 func neues() -> void:
 	var d := neu_lesen()
-	if d.is_empty() or int(d.version) > main.VERSION or int(d.version) <= int(main.cfg.neu_gesehen) or seite != "" or not OS.get_cmdline_user_args().is_empty():
+	if main.probe.hier or d.is_empty() or int(d.version) > main.VERSION or int(d.version) <= int(main.cfg.neu_gesehen) or seite != "" or not OS.get_cmdline_user_args().is_empty():
 		return
 	main.cfg.neu_gesehen = int(d.version)
 	main._save_settings()
@@ -505,7 +505,7 @@ const GEMUET := [
 	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
 
 
-## Gleich nach dem Start (main._ready). Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
+## Gleich nach dem Start (main._ready). In der Probe nicht, dort liegt das Neue oft hinter dem letzten Tor. Nur wer hier noch nie gespielt hat, wird gefragt, und nur ein Mal
 func gemuetlich() -> void:
 	if main.cfg.gemuet or seite != "" or not OS.get_cmdline_user_args().is_empty():
 		return
