@@ -240,6 +240,23 @@ func _sitz_test(nm: String) -> Array:
 	return f
 
 
+## Kontrollbilder: Mitspieler auf diese Plätze setzen (Platz -1 = steht nur da, wo man ihn hinstellt)
+func freunde(auf_: Array) -> Array:
+	var a := []
+	for m in fk.module:  # auf dem Ding vom letzten Bild sitzt niemand mehr
+		if m.has_method("freunde"):
+			m.gaeste = {}
+	for i in auf_.size():
+		var p: Node3D = main._spawn_player(2 + i)
+		p.player_name = ["Mia", "Ben", "Lena", "Tom"][i % 4]
+		p.global_position = welt(sitz(maxi(0, auf_[i])))
+		p.target_pos = p.global_position
+		if auf_[i] >= 0:
+			gaeste[2 + i] = auf_[i]
+		a.append(p)
+	return a
+
+
 ## Kontrollbilder: vorher überall absteigen
 func pose(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable()) -> void:
 	super(nm, von, auf_, neig, func():

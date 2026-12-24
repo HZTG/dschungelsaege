@@ -1,6 +1,7 @@
 extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd).
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
 
@@ -12,14 +13,41 @@ const REICH := 6.5
 const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 4.0, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 3.6, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
+	"ziel3": ["Riesen-Trommel", 8, 3.2, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
 	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
 	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
 	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
 	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"regenbogen": ["Regenbogen", 12, 2.6, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"krabbe": ["Krabbe Berta", 15, 0.6, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Bertas Kinder", 16, 0.5, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 18, 0.5, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"blechdrache": ["Blechdrache Funki", 16, 0.6, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
+	"drachen_baby": ["Drachen-Kind", 17, 0.5, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.5, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.6, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesen-Katze", 18, 0.5, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesen-Stehlampe", 19, 0.5, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.6, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchen-Gläser", 20, 0.5, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilz-Kapelle", 21, 0.5, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapi-Sumo", 21, 0.6, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichter-Huhn", 22, 0.5, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blüten-Kanonen", 23, 0.5, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"riesenrad": ["Goldenes Riesenrad", 22, 0.6, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
+	"rad_lichter": ["Bunte Lampen", 23, 0.5, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
+	"rad_musik": ["Leierkasten mit Affe", 24, 0.5, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
+	"sternrakete": ["Rakete Sternschnuppe", 23, 0.6, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 24, 0.5, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.5, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"holzriese": ["Holzriese Hugo", 25, 0.6, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
+	"riese_hut": ["Hugos Zylinder", 25, 0.5, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
+	"riese_herz": ["Hugos Herz", 25, 0.5, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 }
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
+const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
 ## Wo das Brett im Camp steht: [Platz neben dem Ding (lokal), Drehung]
 const CAMP := {"karussell": [Vector3(5.0, 0, -5.4), 0.0], "elefant": [Vector3(2.9, 0, -3.6), 0.0], "wippe": [Vector3(-5.2, 0, -4.4), 0.0]}
@@ -45,6 +73,8 @@ func preis(id: String) -> float:
 
 ## Steht das große Stück schon, zu dem die Wünsche gehören?
 func steht(wo: String) -> bool:
+	if WALD.has(wo):
+		return main.draussen.spaet.wald_orte().has(wo)
 	return main.draussen.spaet.entdeckt(6) if wo == "schiff" else main.baustellen.steht(wo) and fk.get(wo).node != null
 
 
@@ -60,14 +90,31 @@ func naechster(wo: String) -> String:
 
 ## Hier steht das Brett, vorne ist -Z
 func ort(wo: String) -> Transform3D:
+	if WALD.has(wo):
+		var r: float = WALD[wo][1]
+		return fk.get(wo).xf() * Transform3D(Basis(), Vector3(-r * 0.42, 0, 0.6 - r))
 	if CAMP.has(wo):
 		return fk.get(wo).node.global_transform * Transform3D(Basis(Vector3.UP, CAMP[wo][1]), CAMP[wo][0])
 	return main.draussen.spaet.dinge[6].xf() * Transform3D(Basis(), Vector3(-6.4, 0, -8.6))
 
 
+func orte() -> Array:
+	return ORT.keys() + WALD.keys()
+
+
+## So heißt der Ort auf Karte und Holztafel
+func ortsname(wo: String) -> String:
+	return "Zone %d, neben dem Waldweg" % WALD[wo][0] if WALD.has(wo) else ORT[wo]
+
+
+## Für die Weltkarte: [Ort, Name, Bild, gekauft]
+func karte() -> Array:
+	return WALD.keys().filter(func(wo): return int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo)).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
+
+
 ## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)
 func offen() -> Array:
-	return ORT.keys().map(naechster).filter(func(id): return id != "")
+	return orte().map(naechster).filter(func(id): return id != "")
 
 
 func _process(delta: float) -> void:
@@ -75,7 +122,7 @@ func _process(delta: float) -> void:
 	if takt > 0.0 or main == null or not main.in_game or main.local_player == null or main.draussen == null:
 		return
 	takt = 0.5
-	for wo in ORT:
+	for wo in orte():
 		var id := naechster(wo)
 		var da: bool = id != "" and main._flat(main.local_player.global_position).distance_to(main._flat(ort(wo).origin)) < NAH
 		if bretter.has(wo) and (not da or bretter[wo].id != id):
@@ -95,6 +142,8 @@ func _brett(wo: String, id: String) -> void:
 	bretter[wo] = {"n": n, "id": id}
 	var e: Array = LISTE[id]
 	main.baustellen._klotz(n, Vector3(1.9, 2.2, 0.35), Vector3(0, 1.1, 0))
+	if WALD.has(wo) and id == wo:
+		_plane(wo, n)
 	if headless:
 		return
 	var mi := MeshInstance3D.new()
@@ -105,6 +154,22 @@ func _brett(wo: String, id: String) -> void:
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
 	main.baustellen._schrift(n, e[4], Vector3(0, 1.4, -0.115), 1.5, 0.19, Color(1.0, 0.95, 0.8))
 	bretter[wo]["preis"] = main.baustellen._schrift(n, main.fmt(preis(id)) + " " + tr("Geld"), Vector3(0, 1.08, -0.115), 1.5, 0.28)
+
+
+## Noch nicht gekauft: eine blaue Plane liegt darüber, je größer das Ding, desto größer die Plane
+func _plane(wo: String, n: Node3D) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh("res://models/waldwunsch.glb", "Plane")
+	mi.material_override = main.zonen.blick_stoff
+	n.add_child(mi)
+	var gr: float = WALD[wo][1] / 5.6
+	mi.global_transform = fk.get(wo).xf().scaled_local(Vector3.ONE * gr)
+	var k := CylinderShape3D.new()
+	k.radius = 2.4 * gr
+	k.height = 2.6 * gr
+	var b: StaticBody3D = fk.kollision(n, [[Vector3.ONE, Vector3(0, 1.3 * gr, 0)]])
+	b.global_transform = fk.get(wo).xf()
+	(b.get_child(0) as CollisionShape3D).shape = k
 
 
 # ---------------------------------------------------------------- Kaufen
@@ -145,9 +210,9 @@ func da(id: String) -> void:
 
 
 func target(_p: Vector3) -> Array:
-	var orte := bretter.keys()
-	var i: int = main.interact.bester(orte.map(func(wo): return [ort(wo) * Vector3(0, 1.3, 0), 3.4, 0.7]), self)
-	return [] if i < 0 else [bretter[orte[i]].id]
+	var da_: Array = bretter.keys()
+	var i: int = main.interact.bester(da_.map(func(wo): return [ort(wo) * Vector3(0, 1.3, 0), 3.4, 0.7]), self)
+	return [] if i < 0 else [bretter[da_[i]].id]
 
 
 func prompt(t: Array) -> String:
@@ -167,7 +232,7 @@ func selbsttest() -> Array:
 	main.prog.erase("wuensche")
 	main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
 	for id in LISTE:
-		if main.icon_tex(LISTE[id][5]) == null or not ORT.has(LISTE[id][3]):
+		if main.icon_tex(LISTE[id][5]) == null or not LISTE[id][3] in orte():
 			f.append("wunsch %s Bild oder Ort" % id)
 	main.unlocked_zone = 6
 	if not offen().is_empty():
@@ -193,7 +258,7 @@ func selbsttest() -> Array:
 		req_kaufen(id)
 		if not hat(id) or absf(main.money - 5.0) > 0.01:
 			f.append("wunsch %s kauft falsch, übrig %.1f" % [id, main.money])
-	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 14).map(func(q): return main.fmt(main.zone_preis_fest(q))))
+	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 26).map(func(q): return main.fmt(main.zone_preis_fest(q))))
 	if not offen().is_empty():
 		f.append("wunsch bleibt offen %s" % [offen()])
 	lp.global_position = merk[0]
