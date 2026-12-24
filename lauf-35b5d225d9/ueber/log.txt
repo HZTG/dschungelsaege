@@ -1,0 +1,34 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 192
+Bäume: 221968  ms: 4022
+Welt gebaut in 9677 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8458' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8459' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8460' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8461' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8462' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8457' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+U109CHECK STAT 1094 Teile, 0 Wegstücke, 13 Kandidaten
+U109CHECK ende 0 Treffer, ohne Weg: []
+U109CHECK laternen an Wegen 97 am Platz 7
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 7 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 171 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=40
