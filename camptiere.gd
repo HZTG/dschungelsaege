@@ -165,7 +165,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 		if reise[2]:
 			gans_flatter = 0.2
 		elif gans_honk < -1.0:
-			honk("HONK! %s, das hast du verloren!" % str(main.prog.gansfund.nm))
+			honk("HONK! %s, das hast du verloren!" % str(main.prog.gansfund.nm), true)
 	elif geht:
 		gans_p += v.normalized() * minf(v.length(), delta * tempo)
 	var n: Node3D = gans.n
@@ -190,12 +190,15 @@ func _gans(delta: float, lp: Vector3) -> void:
 		honk("HONK! Halt, wer da? Ach, du bist es.")
 
 
-func honk(txt: String) -> void:
+## neben = Spruch neben ihr statt darüber (über ihr hängen vor der Hütte die Schilder)
+func honk(txt: String, neben := false) -> void:
 	if gans.is_empty():
 		return
 	gans_honk = 3.4
 	gans_flatter = 0.8
 	gans.blase.text = txt
+	gans.blase.position.y = 0.95 if neben else 1.95
+	gans.blase.offset.x = 330.0 if neben else 0.0  # Bildpunkte: rund zwei Meter
 	gans.blase.visible = true
 	main.play_sfx("ente", gans_p + Vector3(0, 1, 0), -7.0, 0.8)
 
