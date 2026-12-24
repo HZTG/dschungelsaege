@@ -740,6 +740,10 @@ func _ready() -> void:
 	startmenu.bericht()
 	_load_settings()
 	get_window().size_changed.connect(_ui_groesse)
+	if not mobile:
+		get_window().min_size = BILDSCHIRM.KLEINSTES
+		get_window().focus_exited.connect(_minimiert)
+		get_window().focus_entered.connect(_wieder_da)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -9810,6 +9814,17 @@ func _apply_settings() -> void:
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
+## In der Taskleiste rechnet das Spiel weiter (Freunde spielen vielleicht), aber nicht mit 120 Bildern, die keiner sieht
+func _minimiert() -> void:
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		Engine.max_fps = 30
+
+
+func _wieder_da() -> void:
+	Engine.max_fps = int(cfg.fps)
+
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
@@ -10573,6 +10588,7 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(UPDATEPRUEF.selbsttest())
+		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
@@ -11488,6 +11504,32 @@ var shot_posen: Array = []  # [name, Callable]: --snap-Posen, werden nach --wait
 
 ## Kontrollbild-Pose: Spieler in Ego-Sicht an p, Blick auf z
 ## Update 106: Selbsttest Holzlaster (aufladen, einsteigen, abladen im Holzhof), Ranglisten-Tafel, Pokal-Regal, Radio
+## Unsinn von außen und Fenster-Grenzen dürfen nichts kaputt machen
+func _selftest_robust() -> Array:
+	var f := []
+	var krumm := Vector3(NAN, 0, 0)
+	if can_place(0, krumm) == "" or foerder.band_pruefen(krumm, SPAWN) == "":
+		f.append("robust: Bauen ohne Ort")
+	var vorher := JSON.stringify(spielstand())
+	var hw0 := str(prog.get("hw", []))
+	req_place(0, SPAWN, NAN)
+	foerder.req_band(krumm, SPAWN)
+	holz2.req_kick(0, krumm)
+	leben.req_gnom(krumm)
+	req_hw_post(0, krumm)
+	show_shot(krumm, krumm, 0)
+	funktionen.festwiese.wett.zug_fx(99, true)
+	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
+		f.append("robust: krumme Zahl im Spielstand")
+	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
+		f.append("robust: Fenster beliebig klein")
+	Engine.max_fps = 7
+	_wieder_da()
+	if Engine.max_fps != int(cfg.fps):
+		f.append("robust: Bildrate nach dem Minimieren")
+	return f
+
+
 func _selftest112(fails: Array) -> void:
 	var f := []
 	var lp: Node3D = _player(1)

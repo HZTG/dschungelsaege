@@ -139,9 +139,10 @@ static func cfg_schreiben(cf: ConfigFile, pfad: String) -> bool:
 
 static func cfg_lesen(cf: ConfigFile, pfad: String) -> bool:
 	for p in [pfad, pfad + ".tmp", pfad + ".alt"]:
+		cf.clear()
 		if FileAccess.file_exists(p) and not FileAccess.get_file_as_bytes(p).has(0) and cf.load(p) == OK and not cf.get_sections().is_empty():
 			return true
-		cf.clear()
+	cf.clear()
 	return false
 
 
