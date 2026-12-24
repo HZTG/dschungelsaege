@@ -1,1 +1,1 @@
-[{"name":"pr","bild":true,"minuten":20,"args":"--host --port=7000 --shot --nohud --englisch --werbung=pruefe --standbild=0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5"}]
+[{"name":"ueberbild","bild":true,"minuten":30,"args":"--host --port=7000 --shot --u109check --wait=1"},{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"}]

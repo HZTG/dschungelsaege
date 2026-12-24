@@ -7,7 +7,7 @@ extends Node
 const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 5.5,
 	"bahn": 5.5, "erwacht": 9.0, "konzert": 6.0, "dorf": 6.0,   # Update 177
 	"vier": 4.0, "camp": 4.0, "saegewerk": 4.0, "riesenbaum": 4.0, "lava": 4.0, "kristall": 4.0, "rodel": 4.0,   # Standbilder für die Steam-Seite
-	"pruefe": 30.0, "probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
+	"probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
 
 const SCHILD := preload("res://namensschild.gd")
 
@@ -724,12 +724,3 @@ func _am_tor() -> Transform3D:
 	main.local_player.position = p
 	main.build_all_near(x.origin)
 	return x
-
-
-func _pruefe() -> void:
-	main.unlocked_zone = 8
-	main.day_time = 0.42
-	await warte(8.0)
-	takt = func(_s: float) -> void: main.day_time = 0.42
-	var o := [[Vector3(92,4,294), Vector3(97,1,302)], [Vector3(103,6,294), Vector3(97,1,302)], [Vector3(12,29,166), Vector3(25,27.5,175)], [Vector3(3.5,2.6,270), Vector3(8.2,2.5,270)], [Vector3(7.6,2.6,267.8), Vector3(8.2,2.4,270)], [Vector3(23,4,172.5), Vector3(24.8,1,178.4)], [Vector3(29,4,174), Vector3(24.8,1,178.4)], [Vector3(3.5,4.0,266.5), Vector3(3.5,0.1,264.8)], [Vector3(-8.5,2.4,273.0), Vector3(-8.5,1.0,274.6)], [Vector3(24.3,1.9,254.0), Vector3(24.3,1.6,256.5)]]
-	weg = func(s: float) -> Array: return o[mini(int(s), o.size() - 1)]
