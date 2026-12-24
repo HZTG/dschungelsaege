@@ -197,10 +197,13 @@ func selbsttest() -> Array:
 	for id in fk.wuensche.LISTE:
 		if fk.wuensche.LISTE[id][3] == wer:
 			main.prog.wuensche[id] = true
+	var wo_ich: Vector3 = main.local_player.global_position
 	errichten(false)
 	f.append_array(_sitz_test(wer))
 	letzter.clear()
+	main.local_player.global_position = welt(ausstieg(0))
 	f.append_array(_pruef())
+	main.local_player.global_position = wo_ich
 	gaeste = {}
 	if sp().fahrt_z == z:
 		sp().fahrt_z = 0
@@ -246,6 +249,7 @@ func bild(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable(
 		main.unlocked_zone = main.MAX_ZONE
 		main.day_time = stunde
 		main.world_event = ""
+		main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 		main.draussen.klima.force = "trocken"
 		if sp().fahrt_z != 0:
 			sp()._wer(sp().fahrt_z).gaeste = {}
@@ -272,16 +276,17 @@ func bild_plane(nm: String) -> void:
 	main.shot_posen.append([nm, func():
 		main.unlocked_zone = main.MAX_ZONE
 		main.day_time = 0.42
+		main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
 		main.prog["wuensche"] = {}
 		if node:
 			abreissen()
 		fk.wuensche.takt = 0.0
-		var von := Vector3(3.5, 0.2, -radius() - 6.0)
-		main._pose(xf() * von, xf() * Vector3(1.0, 1.5, 0), 0.05)
+		var von := Vector3(-1.0, 0.2, -radius() - 4.5)
+		main._pose(xf() * von, xf() * Vector3(-1.5, 2.0, 0), 0.05)
 		main.zonen.sofort(ort().p)
 		main.build_all_near(ort().p)
 		await get_tree().create_timer(1.5).timeout
-		main._pose(xf() * von, xf() * Vector3(1.0, 1.5, 0), 0.05)])
+		main._pose(xf() * von, xf() * Vector3(-1.5, 2.0, 0), 0.05)])
 
 
 ## der eigene Spieler sitzt auf Platz i (Kontrollbild)

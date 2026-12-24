@@ -98,7 +98,7 @@ func ausstieg(i: int) -> Vector3:
 func lauf(delta: float) -> void:
 	stoss[0] += delta
 	stoss[1] += delta
-	schub_w = lerpf(schub_w, schub, minf(1.0, delta * 8.0))
+	schub_w = move_toward(schub_w, schub, delta * 1.6)
 	if lz >= 0.0:
 		var alt := lz
 		lz += delta
@@ -221,7 +221,7 @@ func target(_p: Vector3) -> Array:
 
 
 func fahrt_target() -> Array:
-	return ["warte"] if sieg_t >= 0.0 or lz >= 0.0 and lz < VOR else ["druck"] if lz >= VOR else ["los"]
+	return [] if sieg_t >= 0.0 or lz >= 0.0 and lz < VOR else ["druck"] if lz >= VOR else ["los"]
 
 
 func prompt(p: Array) -> String:
@@ -233,11 +233,6 @@ func prompt(p: Array) -> String:
 		"druck":
 			return "[E] Drücken, so schnell du kannst!"
 	return ""
-
-
-func use(p: Array) -> void:
-	if p[0] != "warte":
-		super(p)
 
 
 func _pruef() -> Array:
@@ -273,10 +268,12 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("sumo", Vector3(1.5, 0.3, -11.0), Vector3(0, 2.4, 0), 0.0, func():
+	bild("sumo", Vector3(1.0, 0.3, -11.5), Vector3(0, 2.4, 0), 0.05, func():
+		freunde([0, 1, 2])
 		lz = VOR + 0.1
 		schub = 0.2)
-	bild("sumo_sieg", Vector3(-1.5, 0.3, -11.0), Vector3(0, 2.6, 0), 0.05, func():
+	bild("sumo_sieg", Vector3(-1.0, 0.3, -11.5), Vector3(0, 2.6, 0), 0.08, func():
+		freunde([0, 3])
 		schub = 1.0
 		schub_w = 1.0
 		lz = 9.0

@@ -191,12 +191,13 @@ func _pruef() -> Array:
 
 func posen() -> void:
 	bild_plane("krabbe_plane")
-	bild("krabbe", Vector3(6.5, 0.3, -8.5), Vector3(0, 1.8, -2.0), 0.0, func():
-		winkel = 0.3
+	bild("krabbe", Vector3(3.0, 0.3, -8.0), Vector3(0, 1.7, 3.0), 0.0, func():
+		winkel = PI - 0.25
 		schnapp = 0.05)
-	bild("krabbe_tanz", Vector3(1.5, 0.3, 6.5), Vector3(0, 1.9, -3.0), 0.0, func():
-		winkel = 0.2
-		tanz_t = 1.2)
+	bild("krabbe_tanz", Vector3(-3.5, 0.3, -6.5), Vector3(0, 1.9, 3.0), 0.0, func():
+		winkel = PI + 0.3
+		tanz_t = 1.2
+		freunde([0, 1, 3]))
 	bild("krabbe_drauf", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		winkel = 0.3
 		_setz_mich(2, -0.2))

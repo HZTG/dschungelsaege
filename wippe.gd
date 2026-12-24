@@ -238,7 +238,7 @@ func target(_p: Vector3) -> Array:
 
 
 func fahrt_target() -> Array:
-	return ["ruf"] if lz < 0.0 else ["flug"]
+	return ["ruf"] if lz < 0.0 else []
 
 
 func prompt(p: Array) -> String:
@@ -248,11 +248,6 @@ func prompt(p: Array) -> String:
 		"ruf":
 			return "[E] Klops rufen. Springen: absteigen" if gaeste.has(main._my_id()) else "[E] Klops rufen"
 	return ""
-
-
-func use(p: Array) -> void:
-	if p[0] != "flug":
-		super(p)
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -304,4 +299,10 @@ func posen() -> void:
 	pose("wippe_heu", Vector3(-2.0, 0.5, 9.5), Vector3(-3.0, 1.6, 0), 0.0, func():
 		gaeste = {}
 		lz = T_WEG + 2.0
+		_stellen(lz))
+	pose("wippe_freunde", Vector3(-3.6, 0.5, -7.0), Vector3(-3.6, 1.5, 0), 0.0, func():
+		set_process(true)
+		gaeste = {}
+		freunde([0, 1, 2, SITZE])
+		lz = -1.0
 		_stellen(lz))

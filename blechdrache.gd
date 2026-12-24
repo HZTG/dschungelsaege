@@ -182,10 +182,11 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("drache", Vector3(7.5, 0.3, -10.0), Vector3(0, 3.4, 0), 0.05)
-	bild("drache_fliegt", Vector3(9.5, 0.3, -12.0), Vector3(0, 7.0, 0), 0.25, func():
+	bild("drache", Vector3(5.0, 0.3, -10.5), Vector3(0, 3.4, 0), 0.05)
+	bild("drache_fliegt", Vector3(5.5, 0.3, -12.8), Vector3(0, 7.0, 0), 0.42, func():
 		kraft = 1.0
 		hoehe = 7.0
+		freunde([0, 1, 2])
 		feuer_t = 0.3
 		await get_tree().create_timer(0.7).timeout)
 	bild("drache_drauf", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():

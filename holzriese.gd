@@ -4,7 +4,7 @@ extends "res://waldwunsch.gd"
 ## dreimal schnell), tanzt er. Zugaben: ein großer Zylinder, den er beim Tanzen lüftet, und ein Herz, das leuchtet und klopft.
 
 const HUEFTE := 5.6          # wie art/waldwunsch.py
-const HUB := 2.6             # so lange dauert einmal Heben oder Stampfen
+const HUB := 3.6             # so lange dauert einmal Heben oder Stampfen
 const TANZ := 9.0
 const SCHLAG := 0.5          # Takt beim Tanzen
 
@@ -59,7 +59,7 @@ func _ort() -> void:
 
 ## 0 bis 1 bis 0 über einen Hub
 static func hub(t0: float) -> float:
-	return smoothstep(0.0, 0.7, t0) * smoothstep(HUB, HUB - 0.8, t0)
+	return smoothstep(0.0, 1.2, t0) * smoothstep(HUB, HUB - 1.2, t0)
 
 
 func _tanzt() -> float:
@@ -201,7 +201,7 @@ func _pruef() -> Array:
 	var unten := sitz(0).y
 	_druecken("glied", 1)
 	var hoch := 0.0
-	for i in 90:
+	for i in 120:
 		if _sprung(0, 1.0 / 30.0 + 0.001) > 0.45:
 			f.append("riese Hand springt")
 			break
@@ -218,10 +218,11 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("holzriese", Vector3(5.0, 0.3, -18.5), Vector3(0, 7.4, 0), 0.15, func():
-		glied[1] = 1.2)
-	bild("holzriese_tanz", Vector3(-6.0, 0.3, -17.5), Vector3(0, 7.4, 0), 0.15, func():
+	bild("holzriese", Vector3(3.0, 0.3, -12.0), Vector3(0, 7.4, 0), 0.5, func():
+		freunde([0, 1, 2, 3])
+		glied[1] = 1.8)
+	bild("holzriese_tanz", Vector3(-4.0, 0.3, -12.0), Vector3(0, 7.4, 0), 0.5, func():
 		tanz_t = 3.3)
 	bild("holzriese_hand", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
-		glied[0] = 1.0
+		glied[0] = 1.6
 		_setz_mich(0, -0.3))

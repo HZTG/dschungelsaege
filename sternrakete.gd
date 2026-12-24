@@ -260,16 +260,11 @@ func target(_p: Vector3) -> Array:
 
 
 func fahrt_target() -> Array:
-	return ["start"] if lz < 0.0 else ["flug"]
+	return ["start"] if lz < 0.0 else []
 
 
 func prompt(p: Array) -> String:
-	return {"rein": "[E] Auf die Rakete setzen", "start": "[E] Rakete starten. Springen: absteigen", "flug": ""}[p[0]]
-
-
-func use(p: Array) -> void:
-	if p[0] != "flug":
-		super(p)
+	return {"rein": "[E] Auf die Rakete setzen", "start": "[E] Rakete starten. Springen: absteigen"}[p[0]]
 
 
 func _pruef() -> Array:
@@ -290,13 +285,14 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("sternrakete", Vector3(3.5, 0.3, -15.0), Vector3(0, 5.0, 0), 0.08)
-	bild("sternrakete_start", Vector3(4.5, 0.3, -17.0), Vector3(0, 8.0, 0), 0.15, func():
+	bild("sternrakete", Vector3(2.5, 0.3, -11.5), Vector3(0, 5.0, 0), 0.25, func():
+		freunde([0, 1, 3]))
+	bild("sternrakete_start", Vector3(2.0, 0.3, -11.5), Vector3(0, 8.0, 0), 0.5, func():
 		lz = ZAEHLT - 0.5
 		await get_tree().create_timer(2.2).timeout)
 	bild("sternrakete_oben", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		lz = OBEN + 0.3
 		_setz_mich(0, 0.12)
-		await get_tree().create_timer(3.8).timeout, 0.9)
-	bild("sternrakete_schirm", Vector3(6.0, 0.3, -19.0), Vector3(0, 13.0, 0), 0.3, func():
+		await get_tree().create_timer(2.6).timeout, 0.9)
+	bild("sternrakete_schirm", Vector3(-2.0, 0.3, -11.5), Vector3(0, 13.0, 0), 0.55, func():
 		lz = UNTEN - 1.2)

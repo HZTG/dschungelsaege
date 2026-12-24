@@ -191,7 +191,8 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("schaukelstuhl", Vector3(2.0, 0.3, -13.5), Vector3(0, 4.2, 0), 0.05)
+	bild("schaukelstuhl", Vector3(1.0, 0.3, -11.5), Vector3(0, 4.2, 0), 0.15, func():
+		freunde([0, 2, 3, 4]))
 	bild("schaukelstuhl_nacht", Vector3(5.0, 0.3, -11.5), Vector3(0.5, 3.8, 0), 0.05, Callable(), 0.95)
 	bild("schaukelstuhl_drauf", Vector3(6.0, 0.3, -8.0), Vector3(0, 1.8, 0), 0.0, func():
 		_setz_mich(1, -0.25))
