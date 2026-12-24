@@ -247,7 +247,6 @@ func _schild(n: Node3D, i: int) -> void:
 		n.add_child(mi)
 	var d: Dictionary = main.prog.stumpf1
 	var l: Label3D = sp.d.schild("%s\n%s\n%s" % [tr("Hier fing alles an"), d.n, tag_text(str(d.d))], n, Vector3(0, 1.1, -0.04), 32, Color(0.26, 0.14, 0.06), PI)
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.set_meta("schrift_frei", true)
 
 
