@@ -1567,6 +1567,7 @@ preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 preload_reimporting_scene: end
 	reimport: step 0: eck_altlager.png
 	reimport: step 1: eck_jahr_blumen.png
+	reimport: step 2: eck_jahr_glocken.png
 	reimport: step 3: eck_jahr_laternen.png
 	reimport: step 4: eck_jahr_pilze.png
 	reimport: step 5: eck_jahr_zwerge.png
