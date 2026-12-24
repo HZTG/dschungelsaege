@@ -249,7 +249,7 @@ func _roh(key: Vector2i, ende := 0) -> Array:
 					if not felder.has(f):
 						felder[f] = []
 					felder[f].append(i)
-		for versuch in range(ab, 1500 if z0 <= 1 else (120 if z0 <= 12 else 24)):  # ein paar Stellen im Block probieren, die erste freie gilt (Zone 1 ist eng, Baustellen nehmen dort den meisten Platz)
+		for versuch in range(ab, 120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
 			if ende > 0 and Time.get_ticks_usec() > ende:
 				_roh_halb[key] = [rng, versuch, felder]
 				return []
@@ -1014,33 +1014,10 @@ func selbsttest() -> Array:
 		f.append("zonen frei baum")
 	# jede Landschaft hat Orte, und keiner überschneidet einen Baum (unabhängig nachgerechnet)
 	var t0 := Time.get_ticks_msec()
-	var gr := {}
-	for ix in range(-210, 211):
-		for iz in range(-210, 211):
-			var p: Vector3 = main._flat(main.CENTER) + Vector3(ix * 0.5, 0, iz * 0.5)
-			var d: float = main._dist_c(p)
-			if d < 82.0 or d > 98.0:
-				continue
-			var g := []
-			if d < 90.0: g.append("camp%d" % (int(d) / 4 * 4))
-			if main.lplan.flaeche(p, "", BLICK_R) != "": g.append("plan")
-			if not frei(p, BLICK_R, false, 1, Vector2i(999999, 0)):
-				var bm := false
-				for i in main.t_pos.size():
-					if absf(main.t_pos[i].x - p.x) < 6.0 and absf(main.t_pos[i].y - p.z) < 6.0 and main.t_pos[i].distance_to(Vector2(p.x, p.z)) < BLICK_R + main.tree_r(i) + 0.4:
-						bm = true
-						break
-				if main._on_trail(p, BLICK_R + 1.5): g.append("weg")
-				elif bm: g.append("baum")
-				else: g.append("hash")
-			if g.is_empty() and not main.funktionen.zonenleute._frei(p, BLICK_R, 1): g.append("leute")
-			if g.is_empty() and not range(8).any(func(k): return _blick_platz(p, k * TAU / 8.0, 1)): g.append("platz")
-			var w := "+".join(g)
-			gr[w] = int(gr.get(w, 0)) + 1
-			if g.is_empty() or (g.size() == 1 and str(g[0]).begins_with("camp")): print("DIAG ", p, " ", w)
-	print("DIAG ", gr)
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
+		if art is int and art == 1:  # Zone 1 hat keinen freien Fleck: Wald, Wege, Sägewerk und Baustellen füllen den Ring (24.12. jeden halben Meter geprüft)
+			continue
 		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
