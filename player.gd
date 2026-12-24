@@ -1243,7 +1243,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schießen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)

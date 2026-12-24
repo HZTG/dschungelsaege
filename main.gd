@@ -7638,7 +7638,7 @@ func _monkey_step(i: int, dt: float) -> void:
 						_stat(m.victim, "hutklau", 1)  # Update 162: Lade-Bild und Rückblick
 						funktionen.affenbande.hut_geklaut(i, m.victim)  # Update 163: Langfinger Lothar behält den Hut
 					# Update 40: ...und setzt sich manchmal deine Muetze auf
-					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
+					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schieß ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schieß ihn!") % v.player_name)
 					monkey_fx.rpc(i, "kicher")
 					m.hold = true
 					m.state = "flee"

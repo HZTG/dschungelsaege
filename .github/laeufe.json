@@ -1,6 +1,6 @@
-[{"name":"hand","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=handwerk --campschau=helfer"},
-{"name":"handel","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=handel --campschau=abenteuer"},
-{"name":"spass","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=spass"},
-{"name":"mitte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=mitte --campschau=figuren --u161"},
-{"name":"wege","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=wege --campschau=nacht"},
-{"name":"wohn","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=wohnen --campmitte"}]
+[{"name":"laut","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --wait=20 --campschau=laut"},
+{"name":"neu","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --nohud --fenster=1280x720 --camp0 --wait=20 --posen=bau_oben,bau_strasse,bau_tafel"},
+{"name":"band","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --fenster=1280x720 --spass=bandheld,campmusik,konzert,bandtour --wait=20"},
+{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},
+{"name":"fenh","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --fensterbild --fbklein --wait=15"},
+{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"}]

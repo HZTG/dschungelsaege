@@ -43,7 +43,7 @@ func bauen() -> void:
 	fk.teil(node, GLB, "GansHaus", Vector3.ZERO)
 	fk.kollision(node, [[Vector3(1.4, 1.1, 1.1), Vector3(0, 0.55, 0)]])
 	var tor := _tor()
-	node.position = tor[0] + tor[1] * 5.6 + tor[2] * 0.75
+	node.position = tor[0] - tor[1] * 8.7 + tor[2] * 0.75  # am Eck zur Schmiede, nicht im Kreis EINLAGERN
 	node.rotation.y = atan2(-tor[2].x, -tor[2].z)
 	main.lplan.deko.append([node.position, 1.1])
 
@@ -101,7 +101,7 @@ func gans_ort(t: float) -> Vector3:
 		x = 1.0
 	elif u < 25.0:
 		x = 1.0 - (u - 14.0) / 11.0
-	return tor[0] + tor[2] * 1.1 + tor[1] * lerpf(4.3, -7.4, x)
+	return tor[0] + tor[2] * 1.1 + tor[1] * lerpf(4.3, -6.8, x)
 
 
 func _gans(delta: float, lp: Vector3) -> void:
@@ -126,7 +126,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 	if affe_i >= 0 and affe_i < main.monkeys.size():
 		var a: Vector3 = main._flat(main.monkeys[affe_i].node.global_position)
 		var d: Vector3 = a - tor[0]
-		ziel = tor[0] + tor[1] * clampf(d.dot(tor[1]), -8.0, 5.0) + tor[2] * clampf(d.dot(tor[2]) - 1.2, 0.9, 5.0)
+		ziel = tor[0] + tor[1] * clampf(d.dot(tor[1]), -6.8, 5.0) + tor[2] * clampf(d.dot(tor[2]) - 1.2, 0.9, 5.0)
 		tempo = 4.5
 		if gans_honk < -1.6:
 			honk("HONK! HONK! Weg da!")
