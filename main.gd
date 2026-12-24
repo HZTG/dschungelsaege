@@ -740,6 +740,7 @@ func _ready() -> void:
 		add_child(n158)
 	startmenu.bericht()
 	_load_settings()
+	startmenu.neues()
 	get_window().size_changed.connect(_ui_groesse)
 	if not mobile:
 		get_window().min_size = BILDSCHIRM.KLEINSTES
@@ -3630,15 +3631,26 @@ const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln"
 const KLANGLISTE := preload("res://klangliste.gd")
 
 
+## Klänge aus Wald, Wetter und Wasser haben einen eigenen Regler (dazu alle Dauer-Klänge "l_..." und "bett_...", nur der Laster nicht)
+const UMGEBUNG := ["z_wind", "z_laub", "z_tropf", "z_summ", "z_grollen", "z_grille", "bird", "quak", "huhu", "donner", "specht", "kuckuck", "fledermaus"]
+
+
+## Regler für diesen Klang, 0 bis 1
+func klang_regler(name: String) -> float:
+	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor")
+	return float(cfg.umgebung if um else cfg.sfx) / 100.0
+
+
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
-	if not sfx.has(name) or (float(cfg.sfx) <= 0.0 and not musik):
+	var regler := klang_regler(name)
+	if not sfx.has(name) or (regler <= 0.0 and not musik):
 		return
 	var urteil: float = KLANGLISTE.db(self, name)  # Update 168: gut, zu laut oder weg (klangliste.gd)
 	if urteil <= KLANGLISTE.STUMM:
 		return
-	vol += (0.0 if musik else linear_to_db(float(cfg.sfx) / 100.0)) + urteil
+	vol += (0.0 if musik else linear_to_db(regler)) + urteil
 	if pos == null:
 		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
@@ -4545,7 +4557,7 @@ func _animate_menu(delta: float) -> void:
 	if in_game or not is_instance_valid(menu_dummy):
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	menu_dummy.name_label.text = menu_dummy.player_name
+	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
 	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
 	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
 	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
@@ -6434,7 +6446,8 @@ func req_hello(v: int, pname: String) -> void:
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
 		else:
 			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
-			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten." % [wer, v, VERSION])
+			notify_local(("%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update." if PLATTFORM.steam()
+					else "%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten.") % [wer, v, VERSION])
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
@@ -6540,6 +6553,7 @@ func sync_time(t: float) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_stats(s: Dictionary) -> void:
 	stats = s
+	s.keys().map(SPRACHE.person)
 
 
 func _stat(id: int, key: String, add: float) -> void:
@@ -7896,6 +7910,7 @@ func load_game() -> void:
 	# Helfer-Plan: offline verdienen die Helfer nichts mehr (sie schlafen am Feuer)
 	if typeof(data.get("stats")) == TYPE_DICTIONARY:
 		stats = data.stats
+		stats.keys().map(SPRACHE.person)
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
 		Engine.set_meta("saved_inv", data.inv)
 
@@ -7950,7 +7965,7 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
 func _check_update(sofort := true) -> void:
-	if PROBE.ist():  # Update 167: sonst würde aus der Probe das ganze Spiel
+	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
 		return
 	var http := HTTPRequest.new()
 	add_child(http)
@@ -9692,7 +9707,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
@@ -9713,19 +9728,24 @@ func _einstellungen_lesen() -> void:
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
 		cfg.vollbild = BILDSCHIRM.vollbild_gewollt(cf)
+		if not cf.has_section_key("einstellungen", "umgebung"):  # hing früher am Effekte-Regler: klingt nach dem Update wie vorher
+			cfg.umgebung = cfg.sfx
 		if mobile and not cf.has_section_key("einstellungen", "oben"):  # alte Handy-Version: ihre Größen passen nicht mehr
 			cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
 		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
-	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
+	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
+		cfg.streamer = true
+	if "--englisch" in OS.get_cmdline_user_args():
 		cfg.sprache = 1
 	elif "--deutsch" in OS.get_cmdline_user_args():
 		cfg.sprache = 0
 
 
 func _load_settings() -> void:
+	SPRACHE.person(str(cfg.name))
 	SPRACHE.setzen(int(cfg.sprache))
 	guistil.setze_look(int(cfg.look))
 	_apply_settings()
@@ -9774,6 +9794,12 @@ func _save_settings() -> void:
 
 
 func _apply_settings() -> void:
+	if SPRACHE.streamer != bool(cfg.streamer):
+		SPRACHE.streamer = bool(cfg.streamer)
+		SPRACHE.setzen(int(cfg.sprache))
+	for e in [name_edit, ip_edit]:
+		if is_instance_valid(e):
+			e.secret = SPRACHE.streamer
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
@@ -10215,6 +10241,7 @@ func _fill_settings() -> void:
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+			_settings_slider(g, "Umgebung (Wald, Wetter, Wasser)", "umgebung", 0, 100, 1, " %")
 			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
@@ -10264,7 +10291,7 @@ func _menue_knoepfe() -> void:
 			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
 		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		elif not PROBE.ist():
+		elif not PROBE.ist() and not PLATTFORM.steam():
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
@@ -10276,6 +10303,15 @@ func _menue_knoepfe() -> void:
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
 			(b as Button).theme_type_variation = "GhostButton"
+
+
+func _klang_test() -> Array:
+	var alt := [cfg.sfx, cfg.umgebung]
+	cfg.merge({"sfx": 40.0, "umgebung": 10.0}, true)
+	var ok: bool = klang_regler("l_regen") == 0.1 and klang_regler("bird") == 0.1 and klang_regler("chop") == 0.4 and klang_regler("l_motor") == 0.4
+	cfg.sfx = alt[0]
+	cfg.umgebung = alt[1]
+	return [] if ok else ["klang-regler"]
 
 
 func _spiel_aus() -> void:
@@ -10678,7 +10714,7 @@ func _selftest() -> void:
 			await handwerk.selftest(fails)
 		fails.append_array(WIRT.selbsttest())
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
-		fails.append_array(absturz.selbsttest())
+		fails.append_array(await absturz.selbsttest())
 		fails.append_array(UPDATEPRUEF.selbsttest())
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
@@ -10790,6 +10826,9 @@ func _selftest() -> void:
 		fails.append_array(komfort.ruckel.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
+		fails.append_array(_klang_test())
+		fails.append_array(SPRACHE.streamer_test())
+		fails.append_array(load("res://startmenu.gd").neu_test())
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
 		fails.append_array(trupp.selbsttest())
@@ -18106,7 +18145,7 @@ func _draw_map(mv: Control) -> void:
 			mv.draw_colored_polygon(PackedVector2Array([q + f * 12, q - f * 6 + r * 7, q - f * 6 - r * 7]), Color.WHITE)
 		else:
 			mv.draw_circle(q, 6.0, Color(0.5, 0.8, 1))
-			mv.draw_string(font_bold, q + Vector2(8, 5), p.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.9, 1))
+			mv.draw_string(font_bold, q + Vector2(8, 5), SPRACHE.verdecken(p.player_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.9, 1))
 
 
 # ---- Team-Fenster (Taste T): Emotes + Geschenke

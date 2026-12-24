@@ -40,7 +40,7 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 		t.add_theme_constant_override("separation", -2)
 		r.add_child(t)
 		var wo: int = _orte(main).find(e.pfad)
-		var nl: Label = main.guistil._label(t, e.w.name if e.w.name != "" else "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % e.w.gruender, 20, main.guistil.INK, true)
+		var nl: Label = main.guistil._label(t, main.SPRACHE.verdecken(e.w.name) if e.w.name != "" else "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % main.SPRACHE.person(e.w.gruender), 20, main.guistil.INK, true)
 		nl.clip_text = true
 		if e.w.name != "":
 			nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
