@@ -303,7 +303,7 @@ func _migrieren() -> void:
 	migriert = true
 	var cf := ConfigFile.new()
 	var v := 0
-	if cf.load(main.SETTINGS_PATH) == OK:
+	if main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH):
 		v = int(cf.get_value("einstellungen", "tutv", 0))
 	var i := int(main.cfg.get("tut", 0))
 	if v < 4 and i > 0 and i != AUS:

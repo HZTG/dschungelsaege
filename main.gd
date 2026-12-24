@@ -10,6 +10,7 @@ var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
 const SPEICHER := preload("res://speicher.gd")  # Update 158
+const UPDATEPRUEF := preload("res://updatepruef.gd")
 const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
@@ -745,6 +746,8 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(func(): if not netzwelt.fehlgeschlagen(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
 	multiplayer.server_disconnected.connect(netzwelt.getrennt)
 	get_tree().auto_accept_quit = false
+	if FileAccess.file_exists("user://update_start.txt"):  # das Menü steht: das Update ist in Ordnung (boot.gd zählt)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_start.txt"))
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
@@ -4855,9 +4858,10 @@ func _build_ui() -> void:
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
 	_build_menu_scene()
-	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
-		Engine.set_meta("update_checked", true)
-		_check_update.call_deferred()
+	if OS.get_cmdline_user_args().is_empty():
+		if not Engine.has_meta("update_checked"):
+			Engine.set_meta("update_checked", true)
+			_check_update.call_deferred()
 		var ut := Timer.new()  # Update 88: im Spiel alle 5 Minuten nach neuen Versionen schauen
 		ut.wait_time = 300.0
 		ut.autostart = true
@@ -7790,7 +7794,7 @@ func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
 	netzwelt.vor_speichern()
-	var text := JSON.stringify(spielstand())
+	var text := SPEICHER.als_text(spielstand())
 	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
@@ -7917,6 +7921,7 @@ func _restore_inv(peer: int, pname: String) -> void:
 var update_neu := 0      # Update 88: bekannte neueste Version (0 = keine bekannt)
 var update_url := ""
 var update_laeuft := false
+var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 
 
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
@@ -7945,8 +7950,12 @@ func _check_update(sofort := true) -> void:
 	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
 		return
 	var neu := latest > update_neu
+	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = url
+	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
+			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
+		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -7968,58 +7977,80 @@ func _upd_status(t: String) -> void:
 func _do_update() -> void:
 	if update_laeuft or update_neu <= VERSION or update_url == "":
 		return
+	var gewollt := in_game  # Knopf im Esc-Menü; im Hauptmenü lädt es von selbst
 	update_laeuft = true
 	var latest := update_neu
 	if in_game and multiplayer.is_server():
 		save_game()
-	_upd_status("Lade Update %d..." % latest)
-	var dl := HTTPRequest.new()
-	add_child(dl)
-	dl.download_file = "user://update.tmp"
-	dl.timeout = 900.0 if mobile else 120.0
-	if dl.request(update_url) != OK:
-		dl.queue_free()
-		update_laeuft = false
-		return
-	var res: Array = await dl.request_completed
-	dl.queue_free()
-	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		_upd_status("Update konnte nicht geladen werden. Du spielst Version %d." % VERSION)
+	if update_liegt != latest and not await _update_holen(latest):
 		update_laeuft = false
 		return
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
-	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
-		_store_text("user://update_pending.txt", str(latest))
-		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+	for i in 2:
+		if (in_game or oeffnet) and (mobile or not gewollt):  # er spielt inzwischen: nicht rauswerfen, boot.gd setzt es beim nächsten Start ein
 			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			update_laeuft = false
 			return
+		if i == 0 and not OS.has_feature("mobile"):
+			_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
+			await get_tree().create_timer(1.5).timeout
+	if OS.has_feature("mobile"):  # kann sich nicht selbst neu starten
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
 		if not in_game:
 			get_tree().quit()
 		return
+	if not await netzwelt.geht() and in_game and multiplayer.is_server():
+		save_game()  # was während des Ladens gespielt wurde
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
 	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
 		_store_text("user://update_version.txt", str(latest))
-		_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-		await get_tree().create_timer(1.5).timeout
+		DirAccess.remove_absolute(dir + "update_pending.txt")
 		OS.create_process(OS.get_executable_path(), [])
-		get_tree().quit()
-		return
-	# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
-	# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
-	_store_text("user://update_pending.txt", str(latest))
-	if OS.get_name() != "Windows":
-		_upd_status("Update auf Version %d geladen. Bitte das Spiel neu starten." % latest)
-		return
-	var w := dir.replace("/", "\\")
-	var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
-		w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
-	_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
-	await get_tree().create_timer(1.5).timeout
-	OS.create_process("cmd.exe", ["/c", cmd])
+	elif OS.get_name() == "Windows":
+		# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
+		# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
+		var w := dir.replace("/", "\\")
+		var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
+			w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
+		OS.create_process("cmd.exe", ["/c", cmd])
 	get_tree().quit()
+
+
+## Lädt nach user://update.tmp und prüft jede Datei darin. true = liegt fertig da, der Zettel für boot.gd auch
+func _update_holen(latest: int) -> bool:
+	if FileAccess.file_exists("user://update_pending.txt"):  # sonst setzt boot.gd nach einem Abbruch die halbe Datei ein
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_pending.txt"))
+	_upd_status("Lade Update %d..." % latest)
+	var dl := HTTPRequest.new()
+	add_child(dl)
+	dl.download_file = "user://update.tmp"
+	dl.timeout = 1800.0  # auch langsames Internet kommt an; hängt es, bricht die Schleife ab
+	var fertig := []
+	dl.request_completed.connect(func(erg: int, code: int, _k, _b): fertig.append_array([erg, code]))
+	if dl.request(update_url + "?v=%d" % latest) != OK:  # die Nummer verhindert, dass ein Zwischenspeicher die alte Datei schickt
+		fertig = [HTTPRequest.RESULT_CANT_CONNECT, 0]
+	var bytes := 0
+	var still := 0.0
+	while fertig.is_empty() and still < 30.0:
+		await get_tree().create_timer(0.5).timeout
+		var n := dl.get_downloaded_bytes()
+		still = 0.0 if n > bytes else still + 0.5
+		bytes = n
+		if dl.get_body_size() > 0 and is_instance_valid(menu_status) and menu_status.is_visible_in_tree():
+			menu_status.text = "Lade Update %d... %d %%" % [latest, bytes * 100 / dl.get_body_size()]
+	dl.queue_free()
+	if fertig.is_empty() or fertig[0] != HTTPRequest.RESULT_SUCCESS or fertig[1] != 200 or not UPDATEPRUEF.pck_ok("user://update.tmp"):
+		if fertig.size() == 2 and fertig[0] == HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR:
+			_upd_status("Das Update passt nicht mehr auf dein Gerät. Mach etwas Platz frei und starte das Spiel noch einmal.")
+		else:
+			_upd_status("Das Update kam nicht ganz an. Du spielst erst einmal mit Version %d weiter." % VERSION)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update.tmp"))
+		return false
+	_store_text("user://update_pending.txt", str(latest))
+	update_liegt = latest
+	return true
 
 
 func _store_text(path: String, text: String) -> void:
@@ -9648,7 +9679,7 @@ func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9}, true)
-	if cf.load(SETTINGS_PATH) == OK:
+	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
@@ -9711,7 +9742,7 @@ func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
 		cf.set_value("einstellungen", k, cfg[k])
-	cf.save(SETTINGS_PATH)
+	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
 func _apply_settings() -> void:
@@ -10541,6 +10572,7 @@ func _selftest() -> void:
 		fails.append_array(WIRT.selbsttest())
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
+		fails.append_array(UPDATEPRUEF.selbsttest())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())

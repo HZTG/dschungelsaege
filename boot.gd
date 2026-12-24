@@ -12,7 +12,18 @@ func _ready() -> void:
 	if not probe:
 		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
+	# Zweimal hintereinander kam das Spiel mit diesem Update nicht bis ins Menü (main._ready löscht den Zähler):
+	# dann ohne. Das Menü holt sich danach das nächste, sonst ginge das Spiel nie wieder auf.
+	var zaehler := "user://update_start.txt"
+	var mal := int(FileAccess.get_file_as_string(zaehler)) if FileAccess.file_exists(zaehler) else 0
+	if not probe and mal >= 2 and FileAccess.file_exists(pck):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zaehler))
 	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
+		var f := FileAccess.open(zaehler, FileAccess.WRITE)
+		if f:
+			f.store_string(str(mal + 1))
+			f.close()
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
 	await _vollbild()
