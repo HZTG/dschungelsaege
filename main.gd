@@ -756,11 +756,6 @@ func _ready() -> void:
 			_host(false)
 		elif arg.begins_with("--join="):
 			einladen.beitreten(arg.trim_prefix("--join="))
-		elif arg in ["--megazwei", "--megagast"]:
-			var mz: Node = load("res://mega_zwei.gd").new()
-			mz.main = self
-			mz.gast = arg == "--megagast"
-			add_child(mz)
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -9415,7 +9410,6 @@ func req_prestige() -> void:
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
-	draussen.megawelt.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	for id in specials.keys():
@@ -11959,8 +11953,6 @@ func _shot() -> void:
 			draussen.verborgen.posen(a_vb.trim_prefix("--verb").trim_prefix("=").split(",", false))
 	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
-	if "--megawelt" in " ".join(args) and local_player and draussen:  # megawelt186
-		draussen.megawelt.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
 	if "--schildinsel" in args and local_player and draussen:  # Update 172
@@ -17926,7 +17918,7 @@ func _draw_map(mv: Control) -> void:
 		if lichtung_found(z):
 			mv.draw_circle(to_map.call(lichtung_pos(z)), 5.0, Color(0.5, 1, 0.4))
 	mv.draw_circle(to_map.call(CENTER), 7.0, Color(1, 0.8, 0.3))
-	mv.draw_texture_rect(icon_tex("mw_baum"), Rect2(to_map.call(mega_pos()) - Vector2(20, 32), Vector2(40, 40)), false, Color(1, 1, 1, 0.35) if draussen.megawelt.baum_ist() == "faellen" else Color.WHITE)
+	mv.draw_circle(to_map.call(mega_pos()), 9.0, Color(1, 0.35, 0.25))
 	for p in players_node.get_children():
 		var q: Vector2 = to_map.call(p.global_position)
 		if p == local_player:

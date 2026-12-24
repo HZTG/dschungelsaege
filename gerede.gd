@@ -194,7 +194,6 @@ func saetze() -> Array:
 				out.append(tr("Hast du das gehört? \"%s\"! Ich lach mich schief.") % tr(e[1]))
 	if main.unlocked_zone >= 3:
 		out.append(tr("Die waren schon in Zone %d. Ich traue mich nicht mal bis zur Hecke." % main.unlocked_zone))
-	out.append_array(main.draussen.megawelt.saetze())
 	if main.is_night():
 		out.append(tr("So spät noch wach? Hut ab."))
 	return out
