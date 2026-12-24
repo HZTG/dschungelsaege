@@ -197,8 +197,9 @@ func honk(txt: String, neben := false) -> void:
 	gans_honk = 3.4
 	gans_flatter = 0.8
 	gans.blase.text = txt
-	gans.blase.position.y = 0.95 if neben else 1.95
-	gans.blase.offset.x = 330.0 if neben else 0.0  # Bildpunkte: rund zwei Meter
+	gans.blase.position.y = 1.45 if neben else 1.95
+	gans.blase.offset.x = 390.0 if neben else 0.0  # Bildpunkte: rund zwei Meter
+	gans.blase.no_depth_test = neben  # Zaunpfosten stehen sonst vor der Schrift
 	gans.blase.visible = true
 	main.play_sfx("ente", gans_p + Vector3(0, 1, 0), -7.0, 0.8)
 
