@@ -1,1 +1,1 @@
-[{"name":"kurz","bild":false,"minuten":40,"args":"--host --port=7000 --simbot=9"},{"name":"b","bild":true,"minuten":14,"args":"--host --shot --letzte=5,6"}]
+[{"name":"zone","bild":true,"minuten":25,"args":"--host --shot --zonenbilder=10,11"},{"name":"leute","bild":true,"minuten":25,"args":"--host --shot --natur=leute"}]

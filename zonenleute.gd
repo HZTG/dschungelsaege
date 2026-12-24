@@ -68,7 +68,7 @@ func ort(z: int) -> Dictionary:
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for sicht in [true, false]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht
+	for sicht in [1.1, 0.5, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
 		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32]:
 			for dk in main.TRAILS:
 				if da:
@@ -81,7 +81,7 @@ func ort(z: int) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for ab in [5.0, -5.0, 6.5, -6.5]:
 					var p: Vector3 = pt + quer * ab
-					if not da and (not sicht or not (main._tree_near(pt + quer * ab * 0.8, 0.5) or main._tree_near(pt + quer * ab * 0.55, 0.5) or main._tree_near(pt + quer * ab * 0.3, 0.5))) and _frei(p, 1.3, z):
+					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return main._tree_near(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 1.3, z):
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
