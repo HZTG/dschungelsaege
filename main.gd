@@ -4544,7 +4544,7 @@ func _animate_menu(delta: float) -> void:
 	if in_game or not is_instance_valid(menu_dummy):
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	menu_dummy.name_label.text = menu_dummy.player_name
+	menu_dummy.name_label.text = "" if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
 	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
 	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
 	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
@@ -6539,6 +6539,7 @@ func sync_time(t: float) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_stats(s: Dictionary) -> void:
 	stats = s
+	s.keys().map(SPRACHE.person)
 
 
 func _stat(id: int, key: String, add: float) -> void:
@@ -7893,6 +7894,7 @@ func load_game() -> void:
 	# Helfer-Plan: offline verdienen die Helfer nichts mehr (sie schlafen am Feuer)
 	if typeof(data.get("stats")) == TYPE_DICTIONARY:
 		stats = data.stats
+		stats.keys().map(SPRACHE.person)
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
 		Engine.set_meta("saved_inv", data.inv)
 
@@ -9659,7 +9661,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
@@ -9688,13 +9690,16 @@ func _einstellungen_lesen() -> void:
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
-	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
+	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
+		cfg.streamer = true
+	if "--englisch" in OS.get_cmdline_user_args():
 		cfg.sprache = 1
 	elif "--deutsch" in OS.get_cmdline_user_args():
 		cfg.sprache = 0
 
 
 func _load_settings() -> void:
+	SPRACHE.person(str(cfg.name))
 	SPRACHE.setzen(int(cfg.sprache))
 	guistil.setze_look(int(cfg.look))
 	_apply_settings()
@@ -9743,6 +9748,12 @@ func _save_settings() -> void:
 
 
 func _apply_settings() -> void:
+	if SPRACHE.streamer != bool(cfg.streamer):
+		SPRACHE.streamer = bool(cfg.streamer)
+		SPRACHE.setzen(int(cfg.sprache))
+	for e in [name_edit, ip_edit]:
+		if is_instance_valid(e):
+			e.secret = SPRACHE.streamer
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
@@ -10757,6 +10768,7 @@ func _selftest() -> void:
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
 		fails.append_array(_klang_test())
+		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
 		fails.append_array(trupp.selbsttest())
@@ -18035,7 +18047,7 @@ func _draw_map(mv: Control) -> void:
 			mv.draw_colored_polygon(PackedVector2Array([q + f * 12, q - f * 6 + r * 7, q - f * 6 - r * 7]), Color.WHITE)
 		else:
 			mv.draw_circle(q, 6.0, Color(0.5, 0.8, 1))
-			mv.draw_string(font_bold, q + Vector2(8, 5), p.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.9, 1))
+			mv.draw_string(font_bold, q + Vector2(8, 5), SPRACHE.verdecken(p.player_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.9, 1))
 
 
 # ---- Team-Fenster (Taste T): Emotes + Geschenke

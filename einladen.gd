@@ -61,14 +61,14 @@ func nachsehen() -> void:
 ## Internet, sonst Radmin VPN, sonst WLAN.
 func mein_code() -> String:
 	if netz:
-		return sauber(code)
+		return main.SPRACHE.geheimcode(sauber(code))
 	if main.upnp_status == "" or main.upnp_thread != null:
 		return ""
 	if main.internet_ip != "":
-		return main.ip_to_code(main.internet_ip)
+		return main.SPRACHE.geheimcode(main.ip_to_code(main.internet_ip))
 	var ips: Array = Array(main._local_ips())
 	ips.sort_custom(func(a, b): return _rang(a) < _rang(b))
-	return main.ip_to_code(ips[0]) if not ips.is_empty() else ""
+	return main.SPRACHE.geheimcode(main.ip_to_code(ips[0])) if not ips.is_empty() else ""
 
 
 ## Nur im Internet erreichbare Adressen: manche Anbieter geben dem Router selbst nur eine interne
@@ -103,6 +103,9 @@ func freunde() -> Array:
 		if not da.has(f.name):
 			var o: Dictionary = online.get(str(f.code).replace("-", ""), {})
 			out.append({"code": f.code, "name": f.name, "an": not o.is_empty(), "spieler": int(o.get("s", 0)), "version": int(o.get("v", 0))})
+	for f in out:
+		main.SPRACHE.person(f.name)
+		main.SPRACHE.geheimcode(f.code)
 	return out
 
 

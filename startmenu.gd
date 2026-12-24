@@ -203,7 +203,7 @@ func _weiter_neu() -> void:
 	weiter_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED if da else Node.AUTO_TRANSLATE_MODE_ALWAYS
 	if da:
 		var d := _kurz(i)
-		weiter_text.text = _welt_name(i, d) + "  ·  " + tr(_wo(d))
+		weiter_text.text = main.SPRACHE.verdecken(_welt_name(i, d)) + "  ·  " + tr(_wo(d))
 	for c in weiter.pressed.get_connections():
 		weiter.pressed.disconnect(c.callable)
 	weiter.pressed.connect(func(): _los(i, true) if da else _neu(i))
@@ -283,7 +283,7 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.alignment = BoxContainer.ALIGNMENT_CENTER
 	parent.add_child(n)
-	var nl: Label = main.guistil._label(n, name_text, 24, main.guistil.INK, true)
+	var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(name_text), 24, main.guistil.INK, true)
 	nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	nl.clip_text = true
 	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -540,6 +540,7 @@ func _freunde(v: VBoxContainer) -> void:
 	m.ip_edit = LineEdit.new()
 	m.ip_edit.placeholder_text = "z. B. KQ3-7XBA"
 	m.ip_edit.text = Engine.get_meta("freundcode", "")
+	m.ip_edit.secret = m.cfg.streamer
 	m.ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.ip_edit.custom_minimum_size = Vector2(0, 64)
 	m.ip_edit.add_theme_font_size_override("font_size", 28)
@@ -567,7 +568,7 @@ func _freunde(v: VBoxContainer) -> void:
 	eigen_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var kop := _knopf(eigen, "Kopieren", 22, 58, func(): pass)
 	kop.pressed.connect(func():
-		DisplayServer.clipboard_set(eigen_code.text)
+		DisplayServer.clipboard_set(m.einladen.mein_code())
 		kop.text = "Kopiert!"
 		await get_tree().create_timer(1.5).timeout
 		kop.text = "Kopieren")
@@ -642,7 +643,7 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.alignment = BoxContainer.ALIGNMENT_CENTER
 		r.add_child(n)
-		var nl: Label = main.guistil._label(n, str(f.name), 22, main.guistil.INK, true)
+		var nl: Label = main.guistil._label(n, main.SPRACHE.verdecken(str(f.name)), 22, main.guistil.INK, true)
 		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		nl.clip_text = true
 		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -664,7 +665,7 @@ func _eigener_code() -> void:
 	var platz: bool = not (main.mobile and stand_karte.visible)  # Handy: Meldung und Einladen passen nicht zusammen aufs Bild
 	eigen.visible = platz and code != ""
 	eigen_hilfe.visible = platz
-	eigen_code.text = code
+	eigen_code.text = main.SPRACHE.verdecken(code)
 	var an: bool = main.einladen.netz != null
 	netz_zeile.visible = platz
 	netz_knopf.text = "Über das Internet: an" if an else "Über das Internet: aus"
@@ -735,6 +736,7 @@ func _figur(bg: Control, stil: Theme) -> void:
 		m._save_settings()
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
+	m.name_edit.secret = m.cfg.streamer
 	m.name_edit.custom_minimum_size = Vector2(380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
 	v.add_child(m.name_edit)

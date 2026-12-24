@@ -11830,5 +11830,6 @@
 "Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.": "Tip: Jump while riding the basket lift and it stops at the next floor.",
 "Umgebung (Wald, Wetter, Wasser)": "Ambience (forest, weather, water)",
 "%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s can't get in: already version %d, you still have version %d. Quit the game and Steam will load the update.",
-"%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s already has version %d. Quit the game and Steam will load the update."
+"%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s already has version %d. Quit the game and Steam will load the update.",
+"Für Streamer: Codes und Namen verdecken": "For streamers: hide codes and names"
 }

@@ -138,7 +138,7 @@ func _band(g: Vector2) -> void:
 	for s in b.wer:
 		var p := int(b.pkt.get(s, [0, 0])[0])
 		summe += p
-		_text(b.main._pname(s).left(11), Vector2(x + 24, y + 28), 18, CREME)
+		_text(b.main.SPRACHE.verdecken(b.main._pname(s)).left(11), Vector2(x + 24, y + 28), 18, CREME)
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
 	_text(tr("Eure Band: %s") % b.punkte_text(summe), Vector2(x + 24, 46), 20, GOLD)
