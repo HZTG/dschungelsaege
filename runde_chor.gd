@@ -11,11 +11,12 @@ const DACH := 2.43
 const KOPF := 0.8             # Größe eines Kopfes (Modell 1,5 m)
 const SITZ := [Vector3(1.47, 0, 0), Vector3(0, 0, 0), Vector3(-1.47, 0, 0), Vector3(0.78, 1.2, 0), Vector3(-0.78, 1.2, 0), Vector3(0, 2.86, 0)]
 const MINI := 0.6             # so groß ist ein Andenken
-const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob"
-const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2, 1, 1, 2]
+## Update 187: eigener Kanon. Vier Zeilen zu acht Schlägen, alle über denselben Akkorden (C C F F C G G C), darum passen sie übereinander
+const LIED := [4, 7, 9, 5, 4, 2, -1, 0, 12, 12, 9, 7, 11, 14, 12, 7, 9, 7, 4, 5, 7, 9, 5, 4, 2, 4, 5, 2, 4, 0, 0, 5, 5, 0, -5, 0]
+const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 2, 1]
 const TAKT := 0.42
 const EINSATZ := 8.0          # Schläge, bis die nächste Stimme dazukommt
-const LAGE := [0, -12, 12, 0, 12, 7]
+const LAGE := [0, -12, 12, 0, 12, -12]
 
 var main: Node
 var runde: Node               # runde.gd
@@ -239,9 +240,9 @@ func selbsttest() -> Array:
 	return f
 
 
-# ================================================================ Kontrollbilder: --runden oder --runden=uhr,rad,camp
+# ================================================================ Kontrollbilder: --runden oder --runden=kaugummi,rad,camp
 
-const O_BLICK := {"uhr": [Vector3(3.6, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rad": [Vector3(4.0, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rakete": [Vector3(3.4, 0, -13.0), Vector3(0, 4, 0), 0.12], "theater": [Vector3(1.0, 0, -9.5), Vector3(0, 3, 0), 0.1],
+const O_BLICK := {"kaugummi": [Vector3(1.0, 0, -11.5), Vector3(0, 5, 0), 0.2], "rad": [Vector3(4.0, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rakete": [Vector3(3.4, 0, -13.0), Vector3(0, 4, 0), 0.12], "theater": [Vector3(1.0, 0, -9.5), Vector3(0, 3, 0), 0.1],
 	"klang": [Vector3(-1.5, 0, -10.5), Vector3(0, 5.5, 0), 0.2], "nuss": [Vector3(3.0, 0, -12.5), Vector3(0, 5, 0), 0.16]}
 
 
@@ -265,9 +266,9 @@ func _bild_camp(r: int) -> void:
 	main.open_overlay("")
 	main.season = r
 	main.day_time = 0.45
-	runde.d().andenken = O.ANDENKEN.keys() if r > 2 else ["uhr"]
+	runde.d().andenken = O.ANDENKEN.keys() if r > 2 else ["kaugummi"]
 	runde.d().nr = r
-	runde.d().alt = {"1": {"n": 14, "was": []}, "2": {"n": 31, "was": ["uhr", "zapf4"]}, "3": {"n": 22, "was": ["rakete"]}}
+	runde.d().alt = {"1": {"n": 14, "was": []}, "2": {"n": 31, "was": ["kaugummi", "zapf4"]}, "3": {"n": 22, "was": ["rakete"]}}
 	_stand = []
 	aufstellen()
 	_stand = [main.season, runde.andenken().duplicate()]
@@ -305,9 +306,9 @@ func _bild(art: String, r: int, los: bool) -> void:
 		return
 	var warte := 0.7
 	match art:
-		"uhr":
-			n.fx("zug", [7, 0])
-			warte = 4.0
+		"kaugummi":
+			n.fx("mampf", [true, 1, 3])
+			warte = 5.6
 		"rad":
 			n.v = 0.4
 			n.w = 0.4

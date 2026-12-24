@@ -143,6 +143,21 @@ func weg(k: int, t0: float, t1: float, key: String) -> void:
 	koerper[key + "G"] = g.band(a if rand < 0.0 else b, c)
 
 
+## Laternen am äußeren Rand: so sieht man auch von weitem, dass der Weg hinter dem Stamm weitergeht
+func _laternen() -> void:
+	for n in 7:
+		var t := (75.0 + 45.0 * n) / 360.0
+		teil("MALaterne", g.node, M.auf_weg(2, t, 0.93), float(M.WEG[2][2]) + float(M.WEG[2][3]) * t, INNEN, "latw%d" % n)
+	for w in [205.0, 245.0, 320.0, 355.0]:  # der Ring beim Ast-Wald, von der Treppe unten zur Treppe oben
+		teil("MALaterne", g.node, M.P(w, 16.7, 84.0), w, INNEN, "latr%d" % int(w))
+	for n in 8:
+		var t := (n + 0.5) / 8.0
+		teil("MALaterne", teile["MAStufe%d" % (n / 2)], M.auf_weg(3, t, 0.93), float(M.WEG[3][2]) + float(M.WEG[3][3]) * t, INNEN, "lats%d" % n)
+	for k in teile:
+		if k.begins_with("lat"):
+			teile[k].scale = Vector3.ONE * 1.5
+
+
 func zeig(name_: String, an: bool, auch_koerper := true) -> void:
 	if teile.has(name_) and teile[name_].visible != an:
 		teile[name_].visible = an
@@ -226,7 +241,7 @@ func bauen(ende: bool) -> void:
 	teil("MLoch", stock[2])
 	# Etage 3
 	for t in ["MARing3", "MStufenbank"]:
-		teil(t, g.node)
+		teil(t, g.node, Vector3(0, -0.06, 0))  # sonst flackert das Holz mit dem Moos vom Riesenast
 	fest("MARing3")
 	for i in 10:
 		teil("MBaum%d" % (i % 3), stock[3], M.auf_ast(i), i * 73.0, INNEN, "baum%d" % i)
@@ -236,6 +251,7 @@ func bauen(ende: bool) -> void:
 	for i in 4:
 		teil("MAStufe%d" % i, g.node)
 		weg(3, i / 4.0, (i + 1) / 4.0, "MAStufe%d" % i)
+	_laternen()
 	# Etage 4
 	teil("MADeck4", g.node)
 	fest("MADeck4")

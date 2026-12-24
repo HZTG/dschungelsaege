@@ -59,13 +59,17 @@ func _im_weg(l: Vector3) -> bool:
 
 ## erst unten am Stamm, dann weit weg: da sieht man, wie groß er wirklich ist
 func _kamera(z: float) -> Array:
-	main.film.kam.far = 900.0
+	if main.film.kam:  # nicht im Kontrollbild
+		main.film.kam.far = 900.0
 	if z < 3.2:
 		var k := z / 3.2
 		return [g.welt(M.P(lerpf(30.0, 22.0, k), 34.0, lerpf(3.0, 5.0, k))), g.welt(M.P(M.LIEG_W, 8.0, lerpf(6.0, 34.0, k * k)))]
+	if z > BUMS + 0.5:  # von hinten über den Stumpf: so sieht man den ganzen Stamm liegen
+		var k3 := (z - BUMS - 0.5) / (ENDE - BUMS)
+		return [g.welt(M.P(255.0, lerpf(30.0, 46.0, k3), lerpf(50.0, 66.0, k3))), g.welt(M.P(M.LIEG_W, 75.0))]
 	var k2 := smoothstep(3.2, ENDE - 1.0, z)
 	var weit := M.P(M.LIEG_W, 62.0)
-	return [g.welt(Vector3(weit.x - 14.0 + 30.0 * k2, lerpf(58.0, 44.0, k2), -172.0 + 34.0 * k2)), g.welt(Vector3(weit.x, lerpf(66.0, 20.0, smoothstep(KIPP, BUMS, z)), 0))]
+	return [g.welt(Vector3(weit.x - 14.0 + 30.0 * k2, lerpf(58.0, 66.0, k2), -172.0 + 34.0 * k2)), g.welt(Vector3(weit.x, lerpf(66.0, 20.0, smoothstep(KIPP, BUMS, z)), 0))]
 
 
 func _film_takt(z: float) -> void:
@@ -114,6 +118,7 @@ func _bums() -> void:
 	if not pivot.visible:
 		return
 	pivot.visible = false
+	main.play_fanfare()
 	if g.node:
 		g.bau.liegt(true)
 	for k in 14:  # Staub den ganzen Stamm entlang

@@ -104,7 +104,7 @@ func dusche_fx(peer: int, warm: bool) -> void:
 		return
 	an(rauch, warm)
 	dampf.amount = 34 if warm else 10
-	main.play_sfx("wusch", welt(DUSCHE), -4.0, 1.3)
+	main.play_sfx("spritz", welt(DUSCHE), -8.0, 0.9)
 	if peer == main._my_id() and main.local_player:
 		var lp = main.local_player
 		create_tween().tween_property(lp, "global_position", welt(DUSCHE), 0.35)

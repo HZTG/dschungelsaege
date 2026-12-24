@@ -648,7 +648,7 @@ func wurf_fx() -> void:
 		var tw := ax.create_tween()
 		tw.tween_property(ax, "position", ziel_, 0.4)
 		tw.parallel().tween_property(ax, "rotation:x", -TAU * 2.0 - 1.2, 0.4)
-		tw.tween_callback(func(): main.play_sfx("klack", ziel_, 0.0, 0.8))
+		tw.tween_callback(func(): main.play_sfx("plumps", ziel_, -2.0, 0.8))
 		tw.tween_interval(6.0)
 		tw.tween_callback(ax.queue_free)
 	if not leute.is_empty():

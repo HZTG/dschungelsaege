@@ -342,7 +342,7 @@ func _kind(delta: float) -> void:
 
 func _ablegen() -> void:
 	kind.sagt.text = tr(BRINGT[kind_was][1])
-	main.play_sfx("kicher", kind.n.global_position, 0.0, 1.7)
+	main.play_sfx("schnatter", kind.n.global_position, 4.0, 1.7)
 	var h := MeshInstance3D.new()
 	h.mesh = kind_ding.mesh
 	h.scale = Vector3.ONE * 0.8

@@ -91,6 +91,11 @@ for i in range(4): n = neu(1908 + i); rampe(n, PFAD3, ra, rb, (10 + 12 * i) * F,
 for i in range(4): n = neu(1912 + i); rampe(n, PFAD4, ra, rb, i / 4, (i + 1) / 4, True); fertig(n, "MAStufe%d" % i)
 
 
+n = neu(1919)                                         # Laterne am Weg (lokal, der Stamm liegt bei -Y): Pfosten, Arm nach innen, Licht
+stange(n, (0, 0, -.3), (0, 0, 2.5), .1, HOLZ2, 6); stange(n, (0, .1, 2.4), (0, -.75, 2.4), .07, HOLZ2, 5); kiste(n, (0, -.62, 2.0), (.42, .42, .5), glut(HARZ if 'HARZ' in globals() else lin('ffb648'))); kiste(n, (0, -.62, 2.31), (.56, .56, .12), HOLZ2); kiste(n, (0, -.62, 1.71), (.5, .5, .08), HOLZ2)
+fertig(n, "MALaterne")
+
+
 def plattform(n, h, w0, w1, r0, r1, gelaender):
     k = int((w1 - w0) / 5.0)
     for i in range(k):

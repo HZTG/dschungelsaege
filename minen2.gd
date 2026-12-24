@@ -269,7 +269,7 @@ func lore_start(k: int) -> void:
 		g.visible = true
 	main._ride_start("lore", lore_pos(0.0), lore_pos(0.5), LORE_DUR, 0.0)
 	main.notify_local("Festhalten! Sammel die leuchtenden Steine ein!")
-	main.play_sfx("klack", null, -2.0, 0.6)
+	main.play_sfx("kette", null, -2.0, 0.8)
 
 
 ## main.ride_done
@@ -337,7 +337,7 @@ func _bambus(pp: Vector3, draussen: bool) -> void:
 			continue
 		n.rotation.z = sin(t * 0.8 + k.x) * 0.015 * main.wind_now
 		if main._flat(pp).distance_to(main._flat(n.global_position)) < 7.0 and main.local_player.velocity.length() > 2.0 and randf() < 0.03:
-			main.play_sfx("klack", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, randf_range(1.6, 2.2))
+			main.play_sfx("holzblock", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, 1.4)
 
 
 func _bau_bambus(p: Vector3) -> Node3D:

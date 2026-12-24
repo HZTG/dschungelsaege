@@ -341,7 +341,7 @@ func stand(ph: String, wer: Array, t: Array, tor: int) -> void:
 		_ringe_weg()
 	match ph:
 		"lauf":
-			main.play_sfx("pfiff", wo(Vector3(0, 1, 0)), -2.0)
+			main.play_sfx("trillerpfeife", wo(Vector3(0, 1, 0)), -2.0)
 		"tor":
 			satz = tr("Tor für %s!" % tr(["Blau", "Rot"][tor]))
 			main.play_sfx("fanfare", wo(Vector3(0, 1, 0)), 0.0)
@@ -351,7 +351,7 @@ func stand(ph: String, wer: Array, t: Array, tor: int) -> void:
 					main._player(l[0]).cheer()
 		"ende":
 			var b := wo(ball)
-			main.play_sfx("pop", b, 4.0, 0.5)
+			main.play_sfx("bumm", b, 4.0, 1.3)
 			main.play_sfx("kicher", b, 0.0)
 			for k in 3:
 				main.chips(b + Vector3(0, 0.3 + 0.3 * k, 0), [Color(0.95, 0.5, 0.12), Color(1.0, 0.75, 0.3), Color(0.9, 0.85, 0.6)][k], 26)
@@ -420,16 +420,16 @@ func schiri_fx(was: String, i: int, _x: String) -> void:
 	var o: Vector3 = schiri.n.global_position + Vector3(0, 1, 0)
 	match was:
 		"karte":
-			main.play_sfx("pfiff", o, -2.0, 1.2)
+			main.play_sfx("trillerpfeife", o, -2.0, 1.2)
 			sagt(schiri, 2.1, KARTEN[i], 3.6)
 		"pfiff":
-			main.play_sfx("pfiff", o, 0.0, 0.9)
+			main.play_sfx("trillerpfeife", o, 0.0, 0.9)
 			sagt(schiri, 2.1, PFIFFE[i], 3.0)
 		"schlaf":
 			main.play_sfx("sz_schnarch", o, 0.0)
 			sagt(schiri, 1.4, "Chrrr ...", 4.5)
 		"tor":
-			main.play_sfx("pfiff", o, 0.0, 1.4)
+			main.play_sfx("trillerpfeife", o, 0.0, 1.4)
 			sagt(schiri, 2.1, "Tooor! Ach nein. Das war ein Schmetterling.", 3.4)
 		"irrt":
 			irrtum = 2.4

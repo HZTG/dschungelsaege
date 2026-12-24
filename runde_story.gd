@@ -253,7 +253,7 @@ func _weg(k: Node3D) -> void:
 func _tut_zapf(n: int, v: int) -> void:
 	match n:
 		1:
-			ton("klopf", welt(Vector3(0, 0.6, -0.9)), 2.0)
+			ton("hammer", welt(Vector3(0, 0.6, -0.9)), -5.0)
 			_hopp(b, 0.35 if v < 3 else 1.1, 0.5 if v < 3 else 0.9)
 			if v == 3:
 				_wackel(b, "z", 0.4)
@@ -272,7 +272,7 @@ func _tut_zapf(n: int, v: int) -> void:
 			if v < 3:
 				_hopp(b, 0.3)
 				return
-			ton("pop", welt(Vector3(0, 1.6, 0)), 4.0, 0.7)
+			ton("fass", welt(Vector3(0, 1.6, 0)), 6.0, 1.2)
 			var tw := b.create_tween().set_parallel()
 			tw.tween_property(b, "position:y", 4.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tw.tween_property(b, "rotation:x", PI * 4.0, 1.0)
@@ -297,7 +297,7 @@ func _tut_suppe(n: int, v: int) -> void:
 			if v < 3:
 				b.create_tween().tween_property(b, "position:y", 1.0 + 0.12 * v, 0.3)
 				return
-			ton("pop", welt(Vector3(0, 1.4, 0)), 2.0, 0.8)
+			ton("blubber", welt(Vector3(0, 1.4, 0)), 6.0, 1.0)
 			var tw := b.create_tween()
 			tw.tween_property(b, "position:y", 2.6, 0.4)
 			tw.parallel().tween_property(b, "rotation:y", TAU, 1.4)
@@ -321,7 +321,7 @@ func _tut_suppe(n: int, v: int) -> void:
 				b.create_tween().tween_property(b, "position:y", 3.2, 1.8).set_trans(Tween.TRANS_BACK)
 				_weg(b)
 		3:
-			ton("grunz" if v < 3 else "pop", welt(Vector3(0, 1, 0)))
+			ton("grunz" if v < 3 else "blubber", welt(Vector3(0, 1, 0)))
 			_wackel(b, "x", 0.16)
 			_hopp(b2, 0.3)
 			if v == 3:
@@ -340,7 +340,7 @@ func _tut_loch(n: int, v: int) -> void:
 	ton("kicher", welt(Vector3(0, 1, 0)), 0.0, 1.2)
 	match n:
 		1:
-			ton("klack", welt(Vector3(0.6, 1, 0)))
+			ton("kiste", welt(Vector3(0.6, 1, 0)), -4.0)
 			_wackel(b, "z", 0.1)
 			if v == 3:
 				var tw := b.create_tween().set_parallel()

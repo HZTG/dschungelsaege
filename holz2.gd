@@ -115,26 +115,6 @@ func _lage() -> void:
 		stand.rotation.y = stand_ry()
 
 
-func klaenge(rate: int) -> void:
-	# Ritsch: Messer kratzt durch Rinde
-	var n := int(rate * 0.35)
-	var b := PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		var kratz := 0.5 + 0.5 * sin(t * 40.0)
-		b[i] = randf_range(-1.0, 1.0) * kratz * (1.0 - t) * 0.55
-	main.sfx["ritsch"] = main._wav(b, rate)
-	# Rumpel: Schubkarre ueber Wurzeln
-	n = int(rate * 0.4)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (sin(TAU * 95.0 * float(i) / rate) * 0.5 + randf_range(-0.3, 0.3)) * exp(-t * 5.0) * (1.0 if fmod(t * 6.0, 1.0) < 0.5 else 0.4)
-	main.sfx["rumpel"] = main._wav(b, rate)
-
-
 # ================================================================ Ablauf
 
 func _process(delta: float) -> void:
@@ -673,7 +653,7 @@ func riese_weg(id: int, verkauft: bool) -> void:
 	if r.node:
 		if verkauft:
 			main.chips(r.node.global_position, Color(0.8, 0.6, 0.35), 30)
-			main.play_sfx("coin", r.node.global_position, 0.0, 0.8)
+			main.play_sfx("geldregen", r.node.global_position, 4.0, 1.0)
 		r.node.queue_free()
 
 

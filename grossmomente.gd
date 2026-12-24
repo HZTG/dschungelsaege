@@ -21,7 +21,7 @@ const ARTEN := {
 	"winzig": {"name": "Winzig klein", "text": "Ein Wunderpilz ist gewachsen. Beiß hinein!", "dauer": 240.0, "r": 5.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(0.75, 0.55, 1.0)},
 	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
 	"axt": {"name": "Die Riesen-Axt", "text": "Etwas Riesiges fällt vom Himmel!", "dauer": 200.0, "r": 7.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.8, 0.4)},
-	"stille": {"name": "Stille Nacht", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)},
+	"stille": {"name": "Die stille Stunde", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)},
 	"tausch": {"name": "Vertauschter Tag", "text": "Heute ist alles andersrum! Die Affen verkaufen Holz, und die Bäume haben Äxte.", "dauer": 230.0, "r": 6.6, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.6, 0.75)}}
 const GROSS := {"winzig": 0.2, "affe": 1.0}
 const AUGE := {"winzig": 0.2, "affe": 0.68}

@@ -46,18 +46,7 @@ static func blech(rate: int, noten: Array, weich: float, laut: float) -> PackedF
 
 func _klaenge() -> void:
 	var r := 22050
-	main.sfx["ei_wehwah"] = main._wav(blech(r, [[233.0, 0.26, 229.0], [220.0, 0.26, 216.0], [207.0, 0.26, 203.0], [196.0, 0.85, 165.0]], 1.5, 0.26), r)
 	main.sfx["ei_trompete"] = main._wav(blech(r, [[392.0, 0.18, 392.0], [494.0, 0.18, 480.0], [587.0, 0.2, 560.0], [523.0, 0.4, 610.0], [0.01, 0.1, 0.01], [440.0, 0.2, 430.0], [370.0, 0.5, 260.0]], 1.05, 0.2), r)
-	main.sfx["ei_moeh"] = main._wav(blech(r, [[130.0, 0.5, 104.0]], 1.2, 0.3), r)
-	var mo := PackedFloat32Array()
-	for i in int(r * 3.4):
-		var t := float(i) / r
-		var s := 0.0
-		for h in [[261.6, 0.0], [392.0, 0.35], [523.3, 0.7], [659.3, 1.05], [784.0, 1.4]]:
-			if t > h[1]:
-				s += sin(TAU * h[0] * t) * exp(-(t - h[1]) * 1.5) * minf(1.0, (t - h[1]) * 25.0)
-		mo.append(s * 0.13 * minf(1.0, (3.4 - t) * 3.0))
-	main.sfx["ei_mond"] = main._wav(mo, r)
 
 
 # ---------------------------------------------------------------- Host
@@ -253,6 +242,7 @@ func selbsttest() -> Array:
 	if blech(8000, [[200.0, 0.1, 180.0]], 1.2, 0.2).size() != 800:
 		f.append("waldzufall Klang")
 	f.append_array(main.KLANGLISTE.selbsttest(main))
+	f.append_array(main.EIGENKLANG.selbsttest(main))
 	return f
 
 

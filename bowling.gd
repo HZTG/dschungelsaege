@@ -349,7 +349,7 @@ func ruf_fx(was: String, wer: String) -> void:
 				main.confetti_at(m + Vector3(randf_range(-1.5, 1.5), 0.6, randf_range(-1.5, 1.5)))
 		"leer":
 			meldung = tr("Alle Fässer liegen!")
-			main.play_sfx("klatsch", m, 0.0)
+			main.play_sfx("applaus", m, 0.0)
 			main.confetti_at(m)
 		"nix":
 			meldung = tr("Daneben! Die Affen kichern.")
@@ -462,7 +462,7 @@ func _rollen(_delta: float) -> void:
 			krach[e[0]] = true
 			main.play_sfx("holzblock", b.global_position, 1.0, randf_range(0.55, 0.85))
 			if krach.size() == 1:
-				main.play_sfx("fall", b.global_position, -4.0, 1.5)
+				main.play_sfx("fass", b.global_position, -9.0, 1.0)
 			main.chips(b.global_position, Color(0.8, 0.6, 0.36), 5)
 		var o := fass_ort(int(e[0]))
 		var r: float = e[2]

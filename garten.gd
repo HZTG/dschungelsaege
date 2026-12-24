@@ -119,7 +119,7 @@ func beet_fx(i: int, was: String) -> void:
 			rosi_ziel = i
 		"ernten":
 			main.chips(p, Color(1, 0.85, 0.3), 12)
-			main.play_sfx("pop", p, 0.0)
+			main.play_sfx("erde", p, 4.0)
 	_sagen(rosi, {"pflanzen": "Schön tief rein damit!", "giessen": "Wasser marsch!", "ernten": "Lecker! Gleich neu pflanzen?"}[was])
 
 
@@ -142,7 +142,7 @@ func matte_fx() -> void:
 		return
 	var p: Vector3 = node.global_transform * (MATTE + Vector3(0, 1.0, 0))
 	main.float_text(p + Vector3(0, 0.8, 0), "Zzz...", Color(0.8, 0.9, 1.0), 60)
-	main.play_sfx("creak", p, -6.0, 0.9)
+	main.play_sfx("stoff", p, -6.0, 0.8)
 
 
 # ---------------------------------------------------------------- Bauen

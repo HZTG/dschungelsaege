@@ -44,7 +44,7 @@ func umschalten() -> void:
 	seite = 0
 	main.open_overlay("rucksack3d")
 	_bauen()
-	main.play_sfx("pop", null, -6.0, 0.9)
+	main.play_sfx("stoff", null, -2.0, 1.0)
 
 
 func _bauen() -> void:

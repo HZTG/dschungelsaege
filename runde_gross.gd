@@ -3,134 +3,201 @@ extends RefCounted
 ## Der Host rechnet auch, wenn er weit weg ist (wach). Einmal je Camp-Tag gibt es an jedem eine Kleinigkeit.
 
 
-# ================================================================ Riesen-Kuckucksuhr
+# ================================================================ Kaugummi-Gustav: ein Automat mit Hunger
 
-class Uhr extends "res://runde_basis.gd":
-	const ZAPFEN := [Vector3(-2.1, 0, -1.0), Vector3(1.6, 0, -1.0), Vector3(2.3, 0, -1.0)]
-	const UNTEN := [1.7, 2.3, 1.4]
-	const SCHAU := 14.0
-	const RUFE := ["Kuckuck! Hier arbeite ich jetzt. Im Museum war mir zu viel Staub.", "Kuckuck! Es ist genau jetzt. Wie immer.", "Kuckuck! Nein, ich habe heute kein Ei gelegt.",
-		"Kuckuck! Die zwei sägen seit hundert Jahren. Am selben Stamm.", "Kuckuck! Ich gehe vor. Also die Uhr. Ich bleibe hier.", "Kuckuck! Wer hat an den Zapfen gezogen? Das kitzelt!"]
-	var bits := 0
-	var schau := -1.0             # läuft die Vorführung?
-	var ruf := 0
-	var zapfen: Array = []
-	var pendel: Node3D
-	var kuckuck: Node3D
-	var tuer: Array = []
-	var zeiger: Array = []
-	var paar: Node3D
-	var saege: Node3D
-	var stunde := -1
-	var kurz := 0.0               # zur vollen Stunde schaut er kurz heraus
+class Kaugummi extends "res://runde_basis.gd":
+	## Er will eine Farbe, du ziehst den richtigen Hebel. Die Kugel rollt außen herum in sein Maul. Nach drei richtigen macht er eine Blase
+	const HEBEL := [Vector3(-1.5, 0.85, -3.7), Vector3(0, 0.85, -3.7), Vector3(1.5, 0.85, -3.7)]
+	const MUND := Vector3(0, 1.9, -1.9)
+	const ROLLT := 2.6
+	const KNALL := 7.0            # so lange kaut und pustet er
+	const ENDE := 10.0
+	const DICK := 2.3
+	const WUNSCH := ["Rot! Ich will eine rote Kugel! So rot wie ich!", "Gelb! Gelb schmeckt nach Quietscheente.", "Blau! Davon wird die Zunge so schön blau."]
+	const NEIN := ["Bäh! Falsche Farbe!", "Pfui! Das schmeckt nach Socke!", "Igitt! Die behältst du!"]
+	const JA := ["Mampf! Mehr!", "Mmmh! Eine passt noch rein!", "Achtung! Jetzt kommt die größte Blase der Welt!"]
+	const KNOPF := ["[E] Rote Kugel", "[E] Gelbe Kugel", "[E] Blaue Kugel"]
+	var wunsch := 0
+	var satt := 0
+	var roll := -1.0              # Kugel unterwegs seit
+	var farbe := 0
+	var blase := -1.0             # Blase seit
+	var wer := 0
+	var kiefer: Node3D
+	var hebel: Array = []
+	var kugeln: Array = []
+	var ball: Node3D
+	var haut: Node3D
+	var kau := 0.0
+	var frag := 1.0
+	var geknallt := false
+
+	## Weg der Kugel: hinten aus dem Korb, außen herum, am Ende ins Maul
+	static func bahn(t: float) -> Vector3:
+		if t > 0.9:
+			return P(360.0, 2.35, 2.5).lerp(MUND, (t - 0.9) * 10.0)
+		var f := pow(t / 0.9, 1.4)
+		return P(180.0 + 180.0 * f, 2.35, 4.75 - 2.25 * f)
 
 	func bauen() -> void:
-		teil("UhrHaus")
-		rohr(1.9, 5.3, Vector3(0, 0, 1.0))
-		kiste(Vector3(5.2, 7.0, 3.9), Vector3(0, 8.8, 0.1))
-		pendel = gelenk(Vector3(0, 5.1, -1.3))
-		teil("UhrPendel", Vector3.ZERO, 0.0, pendel)
-		zapfen = []
+		teil("GummiHaus")
+		rohr(2.2, 0.45, Vector3.ZERO)
+		rohr(1.75, 4.6, Vector3.ZERO)
+		rohr(2.3, 4.6, Vector3(0, 4.6, 0))
+		kiefer = teil("GummiKiefer", Vector3(0, 1.45, -1.7))
+		hebel = []
+		kugeln = []
 		for i in 3:
-			zapfen.append(teil("UhrZapfen", ZAPFEN[i] + Vector3(0, UNTEN[i], 0)))
-		zeiger = [teil("UhrZeigerS", Vector3(0, 7.0, -1.8)), teil("UhrZeigerM", Vector3(0, 7.0, -1.84))]
-		tuer = [teil("UhrTuerL", Vector3(-0.63, 9.45, -1.72)), teil("UhrTuerR", Vector3(0.63, 9.45, -1.72))]
-		kuckuck = teil("UhrKuckuck", Vector3(0, 9.4, 0.3))
-		paar = gelenk(Vector3(0, 5.44, -2.1))
-		teil("UhrPaar", Vector3.ZERO, 0.0, paar)
-		teil("UhrStamm", Vector3.ZERO, 0.0, paar)
-		saege = teil("UhrSaege", Vector3.ZERO, 0.0, paar)
-		licht(Vector3(0, 7.2, -3.4), Color(1.0, 0.8, 0.5), 9.0, 2.0)
+			rohr(0.32, 1.2, Vector3(HEBEL[i].x, 0, HEBEL[i].z))
+			hebel.append(teil("GummiHebel%d" % i, HEBEL[i]))
+			var k := teil("GummiKugel%d" % i)
+			k.visible = false
+			kugeln.append(k)
+		haut = teil("GummiBlase")
+		haut.visible = false
+		licht(Vector3(0, 6.4, -3.4), Color(1.0, 0.75, 0.6), 9.0, 2.2)
 
 	func lauf(delta: float) -> void:
-		if schau >= 0.0:
-			schau += delta
-			if schau > SCHAU:
-				schau = -1.0
-				bits = 0
+		var host: bool = multiplayer.is_server()
+		if roll >= 0.0:
+			roll += delta
+			if roll >= ROLLT:
+				roll = -1.0
+				if host:
+					_fressen()
+		if blase >= 0.0:
+			var alt := blase
+			blase += delta
+			if host and alt < KNALL and blase >= KNALL:
+				sp.fertig(z, wer, 1.4)
+				geschenk(wer, "banane", 2, "Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur.")
+			if blase >= ENDE:
+				blase = -1.0
+				satt = 0
+
+	## Host: die Kugel ist im Maul
+	func _fressen() -> void:
+		var gut := farbe == wunsch
+		var neu_satt := satt + int(gut)
+		var neu_wunsch := (wunsch + 1 + randi() % 2) % 3 if gut else wunsch
+		alle("mampf", [gut, neu_wunsch, neu_satt])
+		wunsch = neu_wunsch
+		satt = neu_satt
+		if satt >= 3 and blase < 0.0:
+			blase = 0.0
 
 	func nah(delta: float) -> void:
-		pendel.rotation.z = sin(uhr * 2.6) * 0.17
-		var std: float = main.day_time * 24.0
-		zeiger[0].rotation.z = std / 12.0 * TAU
-		zeiger[1].rotation.z = fposmod(std, 1.0) * TAU
-		if stunde >= 0 and int(std) != stunde and int(std) % 3 == 0 and schau < 0.0:
-			kurz = 2.4
-			_kuckuck(0)
-		stunde = int(std)
-		kurz = maxf(0.0, kurz - delta)
 		for i in 3:
-			var soll: float = UNTEN[i] + (2.4 if bits & (1 << i) else 0.0)
-			zapfen[i].position.y = move_toward(zapfen[i].position.y, soll, delta * (3.0 if bits & (1 << i) else 0.8))
-			zapfen[i].rotation.z = sin(uhr * 1.3 + i * 2.0) * 0.03
-		var auf := schau > 0.8 and schau < SCHAU - 1.5 or kurz > 0.4
-		var w: float = lerpf(tuer[0].rotation.y, 1.9 if auf else 0.0, minf(1.0, delta * 7.0))
-		tuer[0].rotation.y = w
-		tuer[1].rotation.y = -w
-		var vor := 0.3
-		if auf and w > 1.0:
-			vor = -2.4 + 0.25 * sin(uhr * 9.0)
-		kuckuck.position.z = lerpf(kuckuck.position.z, vor, minf(1.0, delta * 8.0))
-		kuckuck.rotation.x = 0.12 * sin(uhr * 9.0) if auf else 0.0
-		if schau > 2.0 and schau < SCHAU - 2.0:
-			paar.rotation.y += delta * 1.1
-			saege.position.x = 0.3 * sin(uhr * 8.0)
-		else:
-			paar.rotation.y = lerp_angle(paar.rotation.y, 0.0, delta * 2.0)
-			saege.position.x = 0.3 * sin(uhr * 1.5)
+			hebel[i].rotation.x = lerpf(hebel[i].rotation.x, 0.0, minf(1.0, delta * 4.0))
+			kugeln[i].visible = roll >= 0.0 and i == farbe
+		if roll >= 0.0:
+			var k: Node3D = kugeln[farbe]
+			k.position = bahn(clampf(roll / ROLLT, 0.0, 1.0))
+			k.rotation = Vector3(roll * 5.0, 0, roll * 7.0)
+		kau = maxf(0.0, kau - delta)
+		var auf := 0.02
+		if roll > ROLLT * 0.6:
+			auf = 0.5
+		elif kau > 0.0 or blase >= 0.0 and blase < 2.0:
+			auf = 0.16 + 0.16 * sin(uhr * 14.0)
+		elif blase >= 2.0 and blase < KNALL:
+			auf = 0.3
+		kiefer.position.y = lerpf(kiefer.position.y, 1.95 - auf, minf(1.0, delta * 12.0))
+		_blase()
+		if roll < 0.0 and blase < 0.0 and kau <= 0.0:
+			frag -= delta
+			if frag <= 0.0 and ich().length() < 13.0:
+				frag = 9.0
+				sagen(WUNSCH[wunsch], Vector3(0, 5.0, -3.0), 5.0)
 
-	func _kuckuck(ab: float) -> void:
-		spaeter(maxf(0.05, ab), func(): note(10, Vector3(0, 9.5, -2.0), 0.0))
-		spaeter(ab + 0.38, func(): note(6, Vector3(0, 9.5, -2.0), 0.0))
+	func _blase() -> void:
+		haut.visible = blase >= 2.0 and blase < KNALL
+		if blase >= 0.0 and blase < KNALL:
+			geknallt = false
+		if haut.visible:
+			var r := 0.15 + (DICK - 0.15) * pow((blase - 2.0) / (KNALL - 2.0), 0.8)
+			var zitter := 0.05 * sin(uhr * 23.0) * clampf(blase - 5.0, 0.0, 1.0)
+			haut.position = Vector3(0, 2.0 + r * 1.05, -2.0 - r * 0.6)
+			haut.scale = Vector3(r * (1.0 + zitter), r * (1.0 - zitter), r * (1.0 + zitter))
+		elif blase >= KNALL and not geknallt:
+			geknallt = true
+			var m := Vector3(0, 4.4, -3.4)
+			ton("bumm", welt(m), 0.0, 1.5)
+			ton("platsch", welt(m), 2.0, 0.8)
+			for k in 5:
+				funken(m + Vector3(k - 2, 0, 0), Color(0.96, 0.54, 0.72), 14)
+			for p in main.players_node.get_children():  # alle, die danebenstehen, bekommen etwas ab
+				if hier(p.global_position).length() < 11.0:
+					main.chips(p.global_position + Vector3(0, 1.9, 0), Color(0.96, 0.54, 0.72), 16)
+					ton("quiek", p.global_position)
+			sagen("Hoppla. Jetzt klebt ihr alle.", Vector3(0, 5.0, -3.0), 3.0)
 
 	func bitte(s: int, was: String, i: int) -> void:
-		if was != "zug" or i < 0 or i > 2 or schau >= 0.0 or bits & (1 << i) or not darf(s):
+		if was != "kugel" or i < 0 or i > 2 or roll >= 0.0 or blase >= 0.0 or not darf(s, 9.0, 400):
 			return
-		var neu := bits | (1 << i)
-		alle("zug", [neu, randi() % RUFE.size()])
-		bits = neu
-		if neu == 7:
-			schau = 0.0
-			sp.fertig(z, s, 7.0)
-			geschenk(s, "kokos", 2, "Der Kuckuck hat dir 2 Kokosnüsse zugeworfen. Er nennt sie Eier.")
+		wer = s
+		alle("kugel", [i])
+		farbe = i
+		roll = 0.0
 
-	func fx(_was: String, d: Array) -> void:
-		bits = int(d[0])
-		if bits == 7:
-			schau = 0.0
+	func fx(was: String, d: Array) -> void:
+		if was == "kugel":
+			farbe = clampi(int(d[0]), 0, 2)
+			roll = 0.0
+			if hoert():
+				hebel[farbe].rotation.x = -0.7
+				ton("klack", welt(HEBEL[farbe]))
+				ton("ratter", welt(Vector3(-2.3, 3.6, 0)), -4.0)
+			return
+		roll = -1.0
+		wunsch = int(d[1])
+		satt = int(d[2])
+		if satt >= 3:
+			blase = 0.0
 		if not hoert():
 			return
-		ton("ratter", welt(Vector3(0, 3, -1.5)))
-		if bits < 7:
-			sagen("Da hängt noch ein Zapfen unten!", Vector3(0, 4.4, -2.4), 2.5)
+		frag = 3.4
+		if not d[0]:
+			ton("grunz", welt(MUND))
+			sagen(NEIN[randi() % NEIN.size()], Vector3(0, 5.0, -3.0), 2.4)
+			_ausspucken()
 			return
-		ton("bell", welt(Vector3(0, 8, -2)))
-		for k in 4:
-			_kuckuck(1.6 + k * 1.1)
-		spaeter(1.8, func(): sagen(RUFE[int(d[1]) % RUFE.size()], Vector3(0, 11.0, -3.2), 6.0))
-		for k in 12:
-			spaeter(2.4 + k * 0.72, func(): ton("ritsch", welt(Vector3(0, 6, -2)), -8.0, 1.2))
+		kau = 1.4
+		ton("biss", welt(MUND), 2.0, 0.7)
+		sagen(JA[clampi(satt - 1, 0, 2)], Vector3(0, 5.0, -3.0), 2.6)
+
+	func _ausspucken() -> void:
+		var k := teil("GummiKugel%d" % farbe, MUND)
+		var tw := k.create_tween()
+		tw.tween_property(k, "position", Vector3(1.2, 3.4, -5.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(k, "position", Vector3(2.0, 0.36, -7.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func(): ton("boing", k.global_position))
+		tw.tween_property(k, "position", Vector3(3.6, 0.36, -7.6), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(1.5)
+		tw.tween_property(k, "scale", Vector3.ONE * 0.05, 0.25)
+		tw.tween_callback(k.queue_free)
 
 	func stand() -> Array:
-		return [bits, schau]
+		return [wunsch, satt, blase]
 
 	func setze(d: Array) -> void:
-		bits = int(d[0])
-		schau = float(d[1])
+		wunsch = int(d[0])
+		satt = int(d[1])
+		if absf(blase - float(d[2])) > 0.6:
+			blase = float(d[2])
 
 	func target() -> Array:
-		if schau >= 0.0:
+		if roll >= 0.0 or blase >= 0.0:
 			return []
-		for i in 3:
-			if not bits & (1 << i) and schaut(welt(ZAPFEN[i] + Vector3(0, UNTEN[i], 0)), 4.2, 0.9):
-				return [i]
-		return []
+		var l := ich()
+		var i := clampi(roundi((l.x + 1.5) / 1.5), 0, 2)
+		return [i] if schaut(welt(HEBEL[i] + Vector3(0, 0.6, 0)), 3.0, 0.75) else []
 
-	func prompt(_t: Array) -> String:
-		return "[E] Zapfen hochziehen"
+	func prompt(t: Array) -> String:
+		return KNOPF[t[0]]
 
 	func use(t: Array) -> void:
-		will("zug", t[0])
+		will("kugel", t[0])
 
 
 # ================================================================ Riesenrad
@@ -392,7 +459,7 @@ class Rakete extends "res://runde_basis.gd":
 		if holz >= 3:
 			t = 0.0
 		if hoert():
-			ton("zisch", welt(OFEN))
+			ton("dampf", welt(OFEN), 4.0)
 			funken(OFEN, Color(1.0, 0.6, 0.2), 16)
 			if holz < 3:
 				sagen(["Mehr Holz! Der Mond ist weit weg.", "Noch ein Scheit! Es brodelt schon."][holz - 1], Vector3(2.6, 3.4, -2.2), 2.6)
@@ -509,7 +576,7 @@ class Theater extends "res://runde_basis.gd":
 			ton("glocke", welt(Vector3(0, 4, 0)), -2.0)
 			ton("wusch", welt(Vector3(0, 3, 0)), 0.0, 0.7)
 		else:
-			ton("klatsch", welt(Vector3(0, 1, -3)))
+			ton("applaus", welt(Vector3(0, 1, -3)))
 			for k in 3:
 				funken(Vector3(-2.5 + k * 2.5, 4.4, -0.4), [Color(1, 0.4, 0.4), Color(1, 0.85, 0.3), Color(0.5, 0.8, 1)][k], 8)
 
@@ -541,7 +608,7 @@ class Theater extends "res://runde_basis.gd":
 class Klang extends "res://runde_basis.gd":
 	const STUFEN := 32
 	const AB := 22.5              # Winkel der ersten Stufe
-	const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob": genau 32 Töne
+	const LIED := [-5, 0, -5, 2, -5, 4, 7, 5, 4, 2, 0, -3, -5, 2, -5, 4, -5, 5, 7, 5, 4, 2, 0, 4, 9, 12, 11, 7, 9, 5, 2, 0]     # "Hin und her", das Lied des Spiels: genau 32 Töne
 	const GLOCKE := Vector3(0, 11.9, 0.6)
 	var stufen: Array = []
 	var druck := PackedFloat32Array()

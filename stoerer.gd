@@ -28,14 +28,6 @@ var send_acc := 0.0
 var aus := false                 # Selbsttest/Kontrollbilder: kein Zufalls-Spawn
 
 
-func bauen() -> void:
-	if headless:
-		return
-	var rate := 22050
-	main.sfx["quiek"] = main._wav(main._synth_tones(rate, [1500.0, 1900.0, 1650.0, 2100.0], 0.05, 0.12), rate)
-	main.sfx["grunz"] = main._wav(main._synth_knock(rate, [110.0, 165.0, 240.0], 0.25, 0.9), rate)
-
-
 # ---------------------------------------------------------------- Host
 
 func _process(delta: float) -> void:

@@ -353,7 +353,7 @@ func fx(was: String, d: Array) -> void:
 				main.confetti_at(welt(Vector3(4, 5, 0)))
 		"maske":
 			masken[int(d[0])] = int(d[1])
-			ton("pop", welt(KISTE), 0.0, 1.0)
+			ton("kiste", welt(KISTE), 2.0, 1.0)
 		"aus":
 			_aus()
 
