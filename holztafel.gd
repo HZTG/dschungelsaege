@@ -1216,6 +1216,7 @@ func selbsttest() -> Array:
 	# Kurier
 	main._set_carry_list(1, [[1, 10.0, 1], [1, 10.0, 1]])
 	pausen.clear()
+	main.funktionen.kapitel._host(0.0)  # ein fälliges Kapitel-Geld (Runde 2) soll nicht mitten in die Messung fallen
 	main.money = 0.0
 	var voll := _wert(1)
 	req_kurier(_start_ort())
