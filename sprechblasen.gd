@@ -194,6 +194,7 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 		var m := _meter(cam, b.global_position)
 		verboten.append([Rect2(e.s + Vector2(-0.28, 0.05) * m, Vector2(0.56, 0.6) * m), 16.0])  # das Gesicht
 		verboten.append([Rect2(e.s + Vector2(-0.35, 0.6) * m, Vector2(0.7, 0.9) * m), 5.0])  # der Bauch
+		e.q = maxf(36.0, 0.4 * m)
 		liste.append(e)
 	legen(liste, verboten, bild)
 	for e in liste:
@@ -210,12 +211,13 @@ static func legen(liste: Array, verboten: Array, bild: Rect2) -> void:
 	for e in liste:
 		var g: Vector2 = e.g
 		var hoch := g.y + ZIPFEL
+		var q: float = e.get("q", 36.0)  # neben der Figur, nicht auf ihr
 		var best := INF
 		var kasten := Rect2()
 		var platz: int = e.i
-		var orte := [Vector2(-g.x * 0.5, -hoch), Vector2(-g.x * 0.15, -hoch), Vector2(-g.x * 0.85, -hoch), Vector2(36, -g.y * 0.6), Vector2(-g.x - 36, -g.y * 0.6),
+		var orte := [Vector2(-g.x * 0.5, -hoch), Vector2(-g.x * 0.15, -hoch), Vector2(-g.x * 0.85, -hoch), Vector2(q, -g.y * 0.6), Vector2(-g.x - q, -g.y * 0.6),
 			Vector2(-g.x * 0.5, -hoch - g.y), Vector2(20, -hoch - g.y), Vector2(-g.x - 20, -hoch - g.y), Vector2(-g.x * 0.5, -hoch - g.y * 2.2), Vector2(70, g.y * 0.6), Vector2(-g.x - 70, g.y * 0.6),
-			Vector2(110, -g.y * 0.6), Vector2(-g.x - 110, -g.y * 0.6), Vector2(90, -hoch), Vector2(-g.x - 90, -hoch), Vector2(-g.x * 0.5, g.y * 1.2)]
+			Vector2(q + 74, -g.y * 0.6), Vector2(-g.x - q - 74, -g.y * 0.6), Vector2(90, -hoch), Vector2(-g.x - 90, -hoch), Vector2(-g.x * 0.5, g.y * 1.2)]
 		for i in orte.size():
 			var r := Rect2((e.s + orte[i]).clamp(bild.position, (bild.end - g).max(bild.position)), g)
 			if fest.any(func(f): return f.intersects(r.grow(5.0))) or verboten.any(func(v): return v[1] == HART and v[0].intersects(r)):
@@ -249,6 +251,10 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 	var breit := minf(gross * 15.0, flaeche.size.x * 0.42)
 	if tp.get_non_wrapped_size().x > breit:
 		tp.width = breit
+		var zeilen := tp.get_line_count()  # gleich lange Zeilen statt eines einzelnen Worts am Ende
+		tp.width = tp.get_non_wrapped_size().x / zeilen * 1.12
+		if tp.get_line_count() > zeilen:
+			tp.width = breit
 	var z: Vector2 = tp.get_size()
 	if tp.width > 0.0:  # so schmal, wie die Zeilen wirklich sind
 		z.x = 0.0
