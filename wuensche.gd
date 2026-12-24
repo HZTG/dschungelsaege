@@ -1,8 +1,8 @@
 extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
-## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Die bezahlt man in drei Teilen: Nach jedem Teil hämmern die Bau-Kapis
-## zehn Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Stand: prog.wubau {teil: {id: n}, t: Rest in s}
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Die bezahlt man in drei oder vier Teilen: Nach jedem Teil hämmern die
+## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Stand: prog.wubau {teil: {id: n}, t: Rest in s}
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
 
@@ -18,37 +18,36 @@ const LISTE := {
 	"tier_tukan": ["Holz-Tukan", 9, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
 	"tier_krokodil": ["Holz-Krokodil", 9, 3.4, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holz-Affe", 10, 3.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holz-Schildkröte", 11, 1.9, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
-	"seifenblasen": ["Seifenblasen", 11, 2.0, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
+	"tier_schildkroete": ["Holz-Schildkröte", 11, 2.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"seifenblasen": ["Seifenblasen", 11, 2.9, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 12, 1.4, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
-	"klopsine": ["Klopsine", 12, 1.6, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
-	"krabbe": ["Krabbe Berta", 15, 0.45, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
-	"krabben_kinder": ["Bertas Kinder", 15, 0.4, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
-	"krabben_hut": ["Feiner Zylinder", 16, 0.35, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
-	"blechdrache": ["Blechdrache Funki", 16, 0.4, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
-	"drachen_baby": ["Drachen-Kind", 17, 0.3, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
-	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.2, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
-	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.35, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
-	"riesen_katze": ["Riesen-Katze", 18, 0.3, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
-	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.25, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
-	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.3, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
-	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.25, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
-	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.2, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
-	"sumo": ["Kapi-Sumo", 21, 0.2, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
-	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.15, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
-	"blueten_kanone": ["Blüten-Kanonen", 22, 0.15, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
-	"riesenrad": ["Goldenes Riesenrad", 22, 0.2, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
-	"rad_lichter": ["Bunte Lampen", 22, 0.15, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
-	"rad_musik": ["Leierkasten mit Affe", 23, 0.12, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
-	"sternrakete": ["Rakete Sternschnuppe", 23, 0.2, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
-	"feuer_stern": ["Stern-Feuerwerk", 23, 0.15, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
-	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.15, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
-	"holzriese": ["Holzriese Hugo", 25, 0.2, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
-	"riese_hut": ["Hugos Zylinder", 25, 0.12, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
-	"riese_herz": ["Hugos Herz", 25, 0.13, "holzriese", "Es leuchtet und klopft", "ww_riese"],
+	"klopsine": ["Klopsine", 12, 2.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"krabbe": ["Krabbe Berta", 15, 0.236, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Bertas Kinder", 15, 0.21, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.184, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"blechdrache": ["Blechdrache Funki", 16, 0.21, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
+	"drachen_baby": ["Drachen-Kind", 17, 0.158, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.105, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.184, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesen-Katze", 18, 0.158, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.131, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.158, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.131, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.105, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapi-Sumo", 21, 0.105, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.079, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blüten-Kanonen", 22, 0.079, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"riesenrad": ["Goldenes Riesenrad", 22, 0.105, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
+	"rad_lichter": ["Bunte Lampen", 22, 0.079, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
+	"rad_musik": ["Leierkasten mit Affe", 23, 0.063, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
+	"sternrakete": ["Rakete Sternschnuppe", 23, 0.105, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 24, 0.079, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.079, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"holzriese": ["Holzriese Hugo", 25, 0.105, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
+	"riese_hut": ["Hugos Zylinder", 25, 0.063, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
+	"riese_herz": ["Hugos Herz", 25, 0.068, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 }
-const TEILE := 3
-const BAUZEIT := 600.0
+const BAUZEIT := 720.0
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
@@ -73,7 +72,7 @@ func hat(id: String) -> bool:
 
 ## Was man jetzt bezahlt: das ganze Ding, im Wald ein Teil davon
 func preis(id: String) -> float:
-	return maxf(100.0, snappedf(main.zone_preis_fest(LISTE[id][1]) * float(LISTE[id][2]) / (TEILE if im_wald(id) else 1), 100.0))
+	return maxf(100.0, snappedf(main.zone_preis_fest(LISTE[id][1]) * float(LISTE[id][2]) / alle_teile(id), 100.0))
 
 
 ## Steht das große Stück schon, zu dem die Wünsche gehören?
@@ -99,6 +98,11 @@ func _dran(id: String) -> bool:
 
 func im_wald(id: String) -> bool:
 	return WALD.has(LISTE[id][3])
+
+
+## In so viele Teile ist das Ding geteilt. In Zone 18 bis 21 bleibt man am längsten, darum dort eins mehr.
+func alle_teile(id: String) -> int:
+	return 1 if not im_wald(id) else 4 if int(LISTE[id][1]) in [18, 19, 20, 21] else 3
 
 
 ## So viele Teile sind schon bezahlt
@@ -167,7 +171,7 @@ func _preis_text(id: String, warten: int) -> String:
 	if warten > 0:
 		return tr("Fertig in %d Min") % warten if teile(id) > 0 else tr("Weiter in %d Min") % warten
 	var geld: String = main.fmt(preis(id)) + " " + tr("Geld")
-	return tr("Teil %d von %d\n%s") % [teile(id) + 1, TEILE, geld] if im_wald(id) else geld
+	return tr("Teil %d von %d\n%s") % [teile(id) + 1, alle_teile(id), geld] if im_wald(id) else geld
 
 
 ## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
@@ -178,7 +182,7 @@ func _bauen(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 		for id in offen():
 			if teile(id) > 0:
-				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(LISTE[id][0]), teile(id) + 1, TEILE])
+				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(LISTE[id][0]), teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
 		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
@@ -257,7 +261,7 @@ func _baustelle(wo: String, n: Node3D, gross: bool) -> void:
 	for i in teile(wo) if gross else 0:
 		var g := _stueck(n, "res://models/baustelle.glb", "Geruest")
 		var gr: float = WALD[wo][1] / 5.6
-		g.global_transform = fk.get(wo).xf() * Transform3D(Basis(Vector3.UP, PI / 2), Vector3((1 if i == 0 else -1) * (3.1 * gr + 0.4), 0, 0))
+		g.global_transform = fk.get(wo).xf() * Transform3D(Basis(Vector3.UP, [0.0, PI, -PI / 2][i])) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(3.1 * gr + 0.4, 0, 0))
 
 
 func _stueck(eltern: Node3D, glb: String, mesh: String) -> MeshInstance3D:
@@ -297,9 +301,9 @@ func kaufen(id: String, wer: String) -> void:
 		w["t"] = BAUZEIT
 		var n := teile(id) + 1
 		w.get_or_add("teil", {})[id] = n
-		if n < TEILE:
+		if n < alle_teile(id):
 			main.sync_prog.rpc(main.prog)
-			main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, TEILE, tr(LISTE[id][0])])
+			main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(LISTE[id][0])])
 			los.rpc(id)
 			return
 		w.teil.erase(id)
@@ -341,7 +345,7 @@ func prompt(t: Array) -> String:
 	if im_wald(t[0]):
 		if bau_min() > 0:
 			return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
-		return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, TEILE, main.fmt(preis(t[0]))]
+		return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
 	return "[E] %s kaufen: %s Geld" % [tr(LISTE[t[0]][0]), main.fmt(preis(t[0]))]
 
 
@@ -381,12 +385,12 @@ func selbsttest() -> Array:
 		if hat(id):
 			f.append("wunsch %s ohne Geld" % id)
 		if im_wald(id):
-			for n in TEILE - 1:
+			for n in alle_teile(id) - 1:
 				main.money = preis(id) + 5.0
 				req_kaufen(id)
 				main.money += preis(id)
 				req_kaufen(id)  # die Bau-Kapis arbeiten noch
-				if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().all(func(o): return not im_wald(o)) or bau_min() != 10:
+				if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().all(func(o): return not im_wald(o)) or bau_min() != 12:
 					f.append("wunsch %s Teil %d" % [id, n + 1])
 				_bauen(BAUZEIT)
 				if bau_min() > 0 or not id in offen():
