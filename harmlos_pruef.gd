@@ -7,9 +7,9 @@ const SPRACHE := preload("res://sprache.gd")
 const VERBOTEN := [
 	"(?i)zigar|zigge|\\bjoints?\\b|tabak|\\bkiff|bekifft|haschisch|marihuana|cannabis|\\bpapes\\b|\\b(?:ge)?raucht?\\b|\\brauche(?:n|r|st)\\b|rauchbar|rauchzeug|qualm|feuerzeug|rausch\\b|fressflash|\\bdroge|"
 		+ "drehschale|deckblatt|bauchbinde|anlecken|jackpot|[ck]asino|\\bautomat(?:en)?\\b|bandit\\b|einsatz|einsätze|hütchen|glücksspiel|glücks-halle|glücksrad|glückssache|gratis-dreh|gratis-runde|"
-		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
+		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|würfel|tagesrad|dreh das rad|zufälligen preis|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
 	"(?i)cigar|\\bjoints?\\b|tobacco|\\bweed|cannabis|marijuana|\\bstoned|rolling (?:paper|tray|table)|\\bsmok|\\blighter\\b|\\bpuff on|munchies|jackpot|gambl|casino|\\bbets?\\b|betting|slot machine|\\bstakes?\\b|bandit\\b|"
-		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer|coconut punch|bottoms up"]
+		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer|coconut punch|\\bdice\\b|wheel of the day|random prize|bottoms up"]
 ## Hier ist das Wort harmlos: der Meiler, ein Kamin, die Wette "um die Wette laufen", der Banditen-Affe
 const ERLAUBT := ["um die wette", "wette laufen", "raucht er %d minuten", "der meiler raucht", "raucht, noch", "schornstein raucht", "bläulicher rauch", "der rauch ist bläulich", "holz lose", "je einsatz", "bandit monkey", "reel it in",
 	"now it smokes for", "kiln is still smoking", "smoking, another", "chimney is smoking", "bluish smoke", "smoke is bluish", "cloud of smoke", "smoke from the", "the smoke", "wood chips"]
@@ -180,6 +180,9 @@ static func spiele(main: Node) -> Array:
 		if main.money <= 0.0 or h.hl.has(1):
 			f.append("harmlos zahlen ohne preis")
 	h.hl_local = {}
+	# Dosen und Balken-Turm stehen da, Rad und Würfel nicht. Die alten Regeln braucht nur noch ein Freund, der hier zu Gast ist
+	if PLATTFORM.steam() and (not main.spiel.stand.da or main.spiel.scheibe != null or not main.spiel.wuerfel.is_empty()):
+		f.append("harmlos rad oder würfel stehen noch da")
 	# Rad, Würfel, Brunnen: einmal am Tag etwas, danach kostet es nie Geld
 	main.money = 0.0
 	main.spiel.gratis_weg(1, "rad")
@@ -208,6 +211,7 @@ static func spiele(main: Node) -> Array:
 
 ## Kontrollbilder (--naschbild, mit und ohne --steam): Hütte von außen und innen, die Schritte am Tisch, der Schlag am Klopfer
 static func posen(m: Node) -> void:
+	m.spiel.stand.posen(m)
 	var gb := Basis(Vector3.UP, m.GEHEIM_ROT)
 	m.shot_posen.append(["n_huette", func():
 		m.day_time = 0.85
