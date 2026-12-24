@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 187  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 188  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -12179,6 +12179,7 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--nestbild" in args and local_player and draussen:
 		draussen.spaet.nest.posen()
+		draussen.spaet.schleife.posen()
 	if "--megawelt" in " ".join(args) and local_player and draussen:  # megawelt186
 		draussen.megawelt.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -17636,6 +17637,7 @@ func _rausch_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- v23: Transport (Reittier Kapi, Gleiter, Enterhaken)
 const KAPI_MAX := 3
+const KAPI_PREIS := [1.0, 12.0, 22.0, 22.0]   # vv-mitte: Stufe 3 kostete das 144-fache (882 K), beim Messen lagen in Zone 7 bis 12 nie mehr als 180 K da. Jetzt ist sie um Zone 10 dran
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
@@ -17652,7 +17654,7 @@ func has_gear(k: String) -> bool:
 
 func transport_price(k: String) -> float:
 	if k == "kapi":
-		return zone_preis_fest(2) * 2.0 * pow(12.0, kapi_lvl())
+		return zone_preis_fest(2) * 2.0 * KAPI_PREIS[kapi_lvl()]
 	return zone_preis_fest(TRANSPORT_ZONE[k]) * 1.5
 
 
