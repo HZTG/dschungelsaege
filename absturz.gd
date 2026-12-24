@@ -56,11 +56,11 @@ func _merken(pfad := MARKE) -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("lauf", "version", main.VERSION)
 	cf.set_value("lauf", "minuten", int(Time.get_ticks_msec() / 60000.0))
-	var wo := "Hauptmenü"
+	var wo := tr("Hauptmenü")
 	if main.in_game and multiplayer.has_multiplayer_peer():
-		wo = "%s, %d Spieler, Zone %d, Fenster %s" % ["eigene Welt" if multiplayer.is_server() else "zu Besuch", main.players_node.get_child_count(), main.unlocked_zone, main.overlay_kind if main.overlay_kind != "" else "keins"]
+		wo = tr("%s, %d Spieler, Zone %d, Fenster %s") % [tr("eigene Welt") if multiplayer.is_server() else tr("zu Besuch"), main.players_node.get_child_count(), main.unlocked_zone, main.overlay_kind if main.overlay_kind != "" else tr("keins")]
 	cf.set_value("lauf", "wo", wo)
-	cf.set_value("lauf", "bild", "Grafik %d, %d Bilder pro Sekunde" % [int(main.cfg.quality), int(Engine.get_frames_per_second())])
+	cf.set_value("lauf", "bild", tr("Grafik %d, %d Bilder pro Sekunde") % [int(main.cfg.quality), int(Engine.get_frames_per_second())])
 	cf.save(pfad)
 
 
@@ -95,11 +95,11 @@ func _bericht(marke: String, protokoll := _letztes_protokoll()) -> String:
 		geheim.append(str(main.einladen.code))
 		for f in main.einladen.gemerkt:
 			geheim.append_array([str(f.name), str(f.code)])
-	var t := "Dschungelsäge Fehlerbericht\nVersion %s, %s %s\nGrafikkarte: %s\nProzessor: %s, %d Kerne\nGespielt: %s Minuten, %s\n%s\n" % [
+	var t := tr("Tree's a Crowd, Fehlerbericht\nVersion %s, %s %s\nGrafikkarte: %s\nProzessor: %s, %d Kerne\nGespielt: %s Minuten, %s\n%s\n") % [
 		cf.get_value("lauf", "version", "?"), OS.get_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), OS.get_processor_name(), OS.get_processor_count(),
 		cf.get_value("lauf", "minuten", "?"), cf.get_value("lauf", "wo", "?"), cf.get_value("lauf", "bild", "?")]
 	var z := fehlerzeilen(protokoll)
-	return sauber(t + ("Letzte Fehler:\n" + "\n".join(z) if not z.is_empty() else "Keine Fehler im Protokoll."), geheim)
+	return sauber(t + (tr("Letzte Fehler:") + "\n" + "\n".join(z) if not z.is_empty() else tr("Keine Fehler im Protokoll.")), geheim)
 
 
 ## godot.log gehört schon zu diesem Start, das vorige trägt die Zeit im Namen

@@ -109,18 +109,7 @@ func _neu(key: String, o: Dictionary, ziel: Vector3) -> void:
 	var lb: Label3D = main._label("", Vector3(0, 2.2, 0), n, 44)
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
-	var bub := Label3D.new()
-	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bub.font = main.font_bold
-	bub.font_size = 46
-	bub.outline_size = 10
-	bub.modulate = Color(1, 0.97, 0.88)
-	bub.outline_modulate = Color(0.2, 0.1, 0.04)
-	bub.position = Vector3(0, 2.75, 0)
-	bub.width = 520
-	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bub.visible = false
-	n.add_child(bub)
+	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.75)
 	var f := {"n": n, "mesh": mi, "k": k, "i": str(o.i), "big": bool(o.get("big", false)), "ziel": ziel, "weg": weg.slice(1),
 		"zustand": "kommt", "got": int(o.got), "n_soll": int(o.n), "lb": lb, "bub": bub, "bub_t": 0.0, "hopp": 0.0,
 		"karren": null, "ladung": [], "traegt": null, "oi": -1, "phase": randf() * TAU}

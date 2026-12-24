@@ -408,6 +408,7 @@ func _bahn() -> void:
 	main.build_all_near(trasse.lage(s0 + 40.0, b.n).origin)
 	_frei(range(6, 60, 2).map(func(i): return trasse.lage(s0 + i, b.n) * Vector3(-2.6, 0, 0)), 3.4)
 	takt = func(s: float) -> void:
+		main.env_res.volumetric_fog_enabled = false
 		b.s = s0 + 9.0 * s
 		b.v = 9.0
 		b.dampf = 1.0
@@ -472,7 +473,7 @@ func _konzert() -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
-		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.25)
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.6)
 		if main.has_node("BuehnenAnker"):   # der Mitmachen-Lichtkreis steht genau in der Blickachse
 			main.get_node("BuehnenAnker").visible = false
 		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
@@ -526,6 +527,7 @@ func _vier() -> void:
 		return p
 	takt = func(s: float) -> void:
 		lp.stuck = false
+		main.env_res.volumetric_fog_enabled = false
 		if s > 0.3 and main.t_state[b] == 0:
 			main.fell_tree(b, ri)
 		for i in 3:
@@ -540,7 +542,7 @@ func _vier() -> void:
 		_nah_frei(4.5)
 	takt.call(0.0)
 	weg = func(_s: float) -> Array:
-		return [tp + Vector3(h * 0.38, 1.4, h * 0.44 + 5.6), tp + Vector3(h * 0.41, 3.3, 0.0)]
+		return [tp + Vector3(h * 0.38, 2.0, h * 0.44 + 5.6), tp + Vector3(h * 0.41, 3.3, 0.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
@@ -555,8 +557,9 @@ func _camp() -> void:
 	main.carry[71] = 3
 	main.carry[73] = 2
 	takt = func(s: float) -> void:
-		main.day_time = 0.752
+		main.day_time = 0.745
 		main.env_res.volumetric_fog_enabled = false
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.6)
 		for i in 3:
 			_freund(i, o.call([-1.6, 1.3, 2.9][i], 21.6 + [0.0, -0.4, 1.4][i]), o.call([-1.2, 0.8, 1.8][i], 12.0))
 		main.local_player.position = o.call(-0.2, 22.8) + Vector3(0, 0.05, 0)
@@ -575,19 +578,23 @@ func _saegewerk() -> void:
 	main.local_player.collision_layer = 0
 	kam.fov = 50.0
 	for i in 4:
-		main.carry[[71, 72, 73, 1][i]] = [4, 3, 5, 4][i]
+		main.carry[[71, 72, 73, 1][i]] = [4, 0, 5, 0][i]
 	var o := func(x: float, z: float) -> Vector3:
 		var p: Vector3 = main.st_ort("muehle", Vector3(x, 0, z))
 		p.y = main._ground_y(p, 0.0)
 		return p
 	takt = func(s: float) -> void:
 		main.day_time = 0.40
+		main.env_res.volumetric_fog_enabled = false
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.35)
 		main.saw_busy = 2.0
 		for i in 3:
 			var x: float = [2.6, 0.6, -1.2][i]
 			_freund(i, o.call(x, [-7.0, -5.6, -6.8][i]), o.call(6.4, -13.0))
 		main.local_player.position = o.call(4.4, -5.9) + Vector3(0, 0.05, 0)
 		main.local_player.yaw = main._yaw_to(o.call(4.4, -5.9), o.call(6.8, -13.0))
+		main.local_player.arm_l.rotation = Vector3(2.7, 0, 0.3)
+		_figur(1).arm_r.rotation = Vector3(2.7, 0, -0.3)
 	takt.call(0.0)
 	weg = func(_s: float) -> Array: return [o.call(6.7, -13.0) + Vector3(0, 1.7, 0), o.call(-0.2, -2.0) + Vector3(0, 3.6, 0)]
 

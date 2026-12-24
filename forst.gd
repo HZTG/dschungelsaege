@@ -681,7 +681,7 @@ func check_innen() -> void:
 	for k in range(1, 4):
 		hb = hb.merge(main.haus.haus_mesh("HausBlock", k).get_aabb())
 	teile.append(["haus", AABB(main.haus.HAUS_POS + hb.position, hb.size)])
-	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS)])
+	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS, 1.0, PI / 2)])
 	teile.append(["schild", AABB(main.haus.SCHILD_POS + main.haus.haus_mesh("HausSchild", 0).get_aabb().position, main.haus.haus_mesh("HausSchild", 0).get_aabb().size)])
 	teile.append(["fass", mb.call("ForstFass", FASS)])
 	teile.append(["kanne", mb.call("ForstKanne", KANNE)])

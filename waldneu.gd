@@ -1,10 +1,10 @@
 extends Node
 ## Update 168 "Neues im Wald": verteilt sechs kleine Entdeckungen, damit draussen.gd nur einen Haken braucht.
-## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd (Grundklasse waldding.gd)
+## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd, zwischen.gd (Grundklasse waldding.gd)
 ## Damit niemand überrollt wird, zählt der Host die Spielzeit nach der Einführung (prog.wn.t) und gibt eins nach dem anderen frei (AB).
 ## Stand: prog.wn {"t": Sekunden, je Teil ein eigener Schlüssel}
 
-const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2]}  # [Minuten Spielzeit, freie Zone]
+const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2], "zwischen": [0, 16]}  # [Minuten Spielzeit, freie Zone]
 ## Einmal gesucht (platz), dann festgeschrieben: sonst stünde alles woanders, sobald ein anderes Update Bäume wegnimmt, und Opas Fotos passten nicht mehr.
 const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-70.78, 0, 164.74)}
 const ALT_ZONE := 4                 # wer schon so weit ist, hat die ersten Minuten längst hinter sich
@@ -26,7 +26,7 @@ var _plaetze := {}
 
 
 func _ready() -> void:
-	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"]]:
+	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"], ["zwischen", "res://zwischen.gd"]]:
 		if not ResourceLoader.exists(e[1]):
 			continue
 		var t: Node = load(e[1]).new()

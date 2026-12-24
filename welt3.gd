@@ -384,7 +384,7 @@ func target(pos: Vector3) -> Array:
 				if main.t_state[i] != 1 or int(main.t_zone[i]) <= 0 or int(main.t_zone[i]) > main.MAX_ZONE:
 					continue
 				var d: float = main._flat(pos).distance_to(main.tree_pos(i)) - main.tree_r(i)
-				if d < 1.4 and d < bd:
+				if d < 1.4 and d < bd and i != main.draussen.spaet.nest.stumpf():  # der allererste Stumpf bleibt stehen
 					bd = d
 					best = i
 	return [] if best < 0 else ["stumpf", best]
@@ -400,7 +400,7 @@ func use(t: Array) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_spreng(i: int) -> void:
-	if not multiplayer.is_server() or i < 0 or i >= main.t_pos.size() or spreng.has(i) or main.t_state[i] != 1:
+	if not multiplayer.is_server() or i < 0 or i >= main.t_pos.size() or spreng.has(i) or main.t_state[i] != 1 or i == main.draussen.spaet.nest.stumpf():
 		return
 	var s: int = main._sender()
 	var pl = main._player(s)

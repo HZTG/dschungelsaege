@@ -1,6 +1,6 @@
 extends Node
 ## Update 159: jeder, der je mitgespielt hat, bekommt seinen Platz im Camp.
-## - Bilder-Wand am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
+## - Wand "Unsere Gesichter" am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
 ## - Freunde-Hütten an der Südwest-Gasse: der erste Besuch eines Freundes baut ihm eine kleine Hütte. Ist er da, brennt die Laterne und
 ##   die Tür steht offen. [E] klopft an und sagt, wann er zuletzt da war.
 ## Daten: main.prog.leute {Name: {sk: Aussehen, bis: Tag, nr: Reihenfolge}}. Der Gastgeber schreibt, sync_prog verteilt.
@@ -88,7 +88,7 @@ func _host() -> void:
 @rpc("authority", "call_local", "reliable")
 func willkommen(wer: String) -> void:
 	neu_da[wer] = true
-	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt an der Bilder-Wand am Lagerfeuer." % wer)
+	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter." % wer)
 
 
 # ---------------------------------------------------------------- Bauen
@@ -98,7 +98,7 @@ func bauen() -> void:
 	wand.name = "BilderWand"
 	main.add_child(wand)
 	fk.teil(wand, "funde", "LeuteWand", Vector3.ZERO)
-	_schrift(wand, "UNSERE LEUTE", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
+	_schrift(wand, "UNSERE GESICHTER", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
 	fk.kollision(wand, [[Vector3(5.0, 3.8, 0.4), Vector3(0, 1.9, 0.25)]])
 	for i in BILDER:
 		var n := Node3D.new()
