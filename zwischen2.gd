@@ -242,7 +242,7 @@ func _bauen() -> void:
 			for i in 3:
 				_antwort(i, str(3 + i))
 		"hase":
-			tl.wer = m("runden", "Hase", Vector3.ZERO, 1.0, PI)
+			tl.wer = m("runden", "Hase", Vector3.ZERO, 1.0)
 			fig = {"n": tl.wer}
 		"torte":
 			tl.stumpf = m("winter", "Stumpf", Vector3.ZERO, 1.6)
@@ -585,7 +585,7 @@ func _tragen_bild(delta: float) -> void:
 	var p := _getragen()
 	var ziel: Vector3 = akt.o[0] + Vector3(0, {"ei": 0.0, "torte": 0.72, "stern": 0.4 + 0.08 * sin(uhr * 2.0)}[akt.id], 0)
 	if ende_t >= 0.0:
-		ziel = akt.o[1] + Vector3(0, {"ei": 1.2, "torte": 1.75, "stern": 3.6 + maxf(0.0, ende_t - 1.5) * 1.6}[akt.id], 0)
+		ziel = akt.o[1] + Vector3(0, {"ei": 1.45, "torte": 1.75, "stern": 3.6 + maxf(0.0, ende_t - 1.5) * 1.6}[akt.id], 0)
 	elif p:
 		ziel = p.global_position + Vector3(0, 2.25, 0)
 	d.global_position = ziel if p and ende_t < 0.0 else d.global_position.lerp(ziel, minf(1.0, delta * 6.0))

@@ -7,6 +7,8 @@ const ZONE := 15
 const SATZ := ["Kalt! Kalt, kalt, kalt! Herrlich!", "Du bist das! Komm, setz dich. Aber nicht in mein Wasser.", "Im Vulkan war die Aussicht besser. Aber meine Füße!", "Ich habe den Nachbarn von dir erzählt. Sie quaken noch heute davon.",
 	"Montags bade ich links. Dienstags rechts."]
 
+var ort = null                # Transform3D
+var frei := false
 var node: Node3D
 var frosch: Node3D
 var nr := 0
@@ -17,10 +19,18 @@ func da() -> bool:
 	return super() and int(main.prog.get("wn", {}).get("zwischen", {}).get("zog", 0)) == 1 and int(main.unlocked_zone) >= ZONE
 
 
+## Zone 15 ist voll, deshalb wohnt er bei den großen Pilzen: der erste freie Fleck rundherum. Vorne ist zum Weg wie bei ihnen.
 func xf() -> Transform3D:
-	n.teile.pilze.xf(ZONE)  # erst der Riesenpilz: jeder Rechner muss seinen Platz ohne den Frosch finden
-	var p: Dictionary = n.platz(ZONE, 1.8, 3)
-	return Transform3D(Basis(Vector3.UP, float(p.ry)), p.p)
+	if ort == null:
+		var pilz: Transform3D = n.teile.pilze.xf(ZONE)
+		ort = pilz * Transform3D(Basis(), Vector3(0, 0, -9.0))
+		for i in 96:
+			var q: Vector3 = pilz.origin + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 24.0) * (9.0 + 3.0 * (i / 24))
+			if main.zone_at(q) == ZONE and main.funktionen.zonenleute._frei(q, 1.8, ZONE):
+				ort = Transform3D(pilz.basis, q)
+				frei = true
+				break
+	return ort
 
 
 func takt(an: bool) -> void:
@@ -81,7 +91,8 @@ func selbsttest() -> Array:
 	if da():
 		f.append("froschbad: sitzt schon da")
 	z["zog"] = 1
-	if not da() or float(n.platz(ZONE, 1.8, 3).get("frei", -1.0)) < 0.0:
+	xf()
+	if not da() or not frei:
 		f.append("froschbad: kein Platz oder zieht nicht um")
 	z["zog"] = alt[0]
 	main.unlocked_zone = alt[1]

@@ -413,7 +413,7 @@ func _bauen() -> void:
 				_farbe(tl["h%d" % i], Color(0.5, 0.48, 0.47), 0.85)
 			fig = {"n": tl.kapi}
 		"spur":
-			tl.wer = m("runden", "Hase", lokal(akt.o.size() - 1), 1.0, PI + 0.4)
+			tl.wer = m("runden", "Hase", lokal(akt.o.size() - 1), 1.0, 0.4)
 			for i in akt.o.size() - 1:
 				var a := lokal(i)
 				var b := lokal(i + 1)
@@ -981,8 +981,6 @@ func _bild(k: String, ende: bool) -> void:
 		o = akt.o[0]
 	elif art() == "bring" and ende:
 		o = akt.o[1]
-	elif k == "fisch":
-		uhr = GUT0 - 1.7
 	var von := o + Vector3(0, 0, 4.6)
 	for w in 16:  # von dort, wo kein Baum im Bild steht, am liebsten von vorn
 		var ri := Vector3(-sin(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1)), 0, -cos(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1))) * 4.8
@@ -991,6 +989,7 @@ func _bild(k: String, ende: bool) -> void:
 			break
 	main._pose(von, o, -0.08)
 	await get_tree().create_timer(2.2).timeout
+	uhr = GUT0 + 0.1  # zeit: im Bild ist gerade der richtige Moment
 	if ende:
 		_fertig("Bild")
 		main._pose(von, o, -0.05)
