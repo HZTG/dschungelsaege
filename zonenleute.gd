@@ -114,7 +114,6 @@ func ort(z: int) -> Dictionary:
 	if o.z == Vector3.ZERO:
 		o.z = o.d.back() if not o.d.is_empty() else o.p + Vector3(20, 0, 0)
 	_orte[z] = o
-	print("ZLORT z", z, " ", o.p)
 	return o
 
 

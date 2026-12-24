@@ -329,3 +329,16 @@ func posen() -> void:
 		main.prog.get_or_add("wuensche", {})["regenbogen"] = true
 		fx("strahl", [OFF + Vector3(-1.0, 0, -11), false])
 		bogen_t = BOGEN - 1.5)
+	main.shot_posen.append(["elefant_nass", func():
+		gaeste = {}
+		bogen_t = 0.1
+		strahl_t = -1.0
+		main.day_time = 0.42
+		main._pose(welt(Vector3(-3.5, 0.5, -10.5)), welt(Vector3(0.6, 1.8, -7.5)), 0.0)
+		var p: Node3D = freunde([-1])[0]
+		p.global_position = welt(Vector3(0.6, 0.1, -7.5))
+		p.target_pos = p.global_position
+		p.target_yaw = main._yaw_to(p.global_position, main.local_player.global_position)
+		fx("strahl", [Vector3(0.6, 0, -7.5), false])
+		await get_tree().create_timer(0.9).timeout
+		fx("nass", [[2]])])

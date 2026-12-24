@@ -455,7 +455,7 @@ func bilder() -> Array:
 		["_flug", 0.42, Vector3.ZERO, Vector3.ZERO, 0.0, func():
 			main.local_player.yaw = xf().basis.get_euler().y
 			main.local_player.pitch = -0.35
-			fx("rein", [main._my_id()])
+			fx("rein", [main._my_id(), 0])
 			await get_tree().create_timer(LUNTE + FLUG * 0.42).timeout, 1],
 		["_haufen", 0.42, HAUFEN + Vector3(-1.0, -0.4, -6.0), HAUFEN + Vector3(0, 4.0, 0), 0.25],
 		["_brett", 0.42, Vector3(-6.0, 0.2, -12.2), Vector3(-6.4, 1.2, -8.6), 0.05, func():

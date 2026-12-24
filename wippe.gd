@@ -305,3 +305,9 @@ func posen() -> void:
 		gaeste = {}
 		lz = T_WEG + 2.0
 		_stellen(lz))
+	pose("wippe_freunde", Vector3(-3.6, 0.5, -7.0), Vector3(-3.6, 1.5, 0), 0.0, func():
+		set_process(true)
+		gaeste = {}
+		freunde([0, 1, 2, SITZE])
+		lz = -1.0
+		_stellen(lz))
