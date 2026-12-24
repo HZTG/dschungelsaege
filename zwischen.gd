@@ -442,7 +442,7 @@ func _bauen() -> void:
 				main.funktionen.kiste(node, Vector3(0.62, 0.1, 0.1), lokal(i) + Vector3(0.25, 1.8, 0), Color(0.42, 0.28, 0.16))
 		"eule":
 			tl.stumpf = m("winter", "Stumpf", Vector3.ZERO, 2.5)
-			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 0), 1.7, -PI / 2)
+			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 0), 1.7)
 			fig = {"n": tl.wer}
 	if art() == "folgen":
 		tl.wo = node.to_global(Vector3.ZERO)
@@ -658,7 +658,7 @@ func _bewegen(delta: float) -> void:
 			if ende_t >= 0.0:
 				var w := ende_t * 1.5
 				tl.wer.position = Vector3(sin(w) * minf(6.0, w), 1.1 + ende_t * 1.1, cos(w) * minf(6.0, w))
-				tl.wer.rotation.y = w + PI
+				tl.wer.rotation.y = w - PI / 2
 				return
 			if t > GUT0 and t - delta <= GUT0 and not headless:
 				ton("z_wind", punkt(), 0.0, 1.5)
