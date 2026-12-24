@@ -690,13 +690,20 @@ func _tasten(v: VBoxContainer) -> void:
 		kappe.add_theme_stylebox_override("panel", sb)
 		kappe.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		g.add_child(kappe)
-		main.guistil._label(kappe, t[0] if t[0] != "Z" else main._bind_text("holztafel"), 17, main.guistil.INK, true)
+		main.guistil._label(kappe, _taste(t[0]), 17, main.guistil.INK, true)
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)
 		if main.mobile:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 440
+
+
+## Name der Taste; wer sie umbelegt hat, sieht seine eigene
+func _taste(t: String) -> String:
+	var a: String = {"Shift": "sprint", "Leertaste": "jump", "Linksklick": "chop", "Rechtsklick": "shoot", "E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "B": "build",
+		"V": "view", "P": "photo", "Z": "holztafel", "F2": "copy_ip"}.get(t, "")
+	return main._bind_text(a) if t == "Z" or main.cfg.keys.has(a) else t
 
 
 # ---------------------------------------------------------------- Dein Holzfäller
@@ -720,7 +727,7 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m.name_edit = LineEdit.new()
 	m.name_edit.placeholder_text = "Dein Name"
 	if str(m.cfg.name).strip_edges() == "":  # einmal würfeln und behalten: am Namen hängen Haus, Äxte und Rucksack
-		m.cfg.name = "Holzfäller%d" % (randi() % 100)
+		m.cfg.name = ("Lumberjack%d" if int(m.cfg.sprache) == 1 else "Holzfäller%d") % (randi() % 100)
 		m._save_settings()
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
