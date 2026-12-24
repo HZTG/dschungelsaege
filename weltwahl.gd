@@ -59,9 +59,8 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 static func nach_unten(main: Node) -> void:
 	await main.get_tree().process_frame
 	await main.get_tree().process_frame
-	for c in main.startmenu.seiten.welten.get_children():
-		if c is ScrollContainer and main.mobile:
-			c.scroll_vertical = 9999
+	if main.mobile:
+		main.startmenu.tafel_rolle.scroll_vertical = 9999
 
 
 static func spielen(main: Node, pfad: String) -> void:

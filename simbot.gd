@@ -71,8 +71,8 @@ func _ready() -> void:
 			runden = int(a.substr(12))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
-		elif a.begins_with("--zaeh="):
-			main.zaeh_ab_11 = float(a.substr(7))
+		elif a.begins_with("--domino="):
+			main.opa_domino = float(a.substr(9))
 
 
 func _process(delta: float) -> void:

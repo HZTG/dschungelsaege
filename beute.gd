@@ -138,8 +138,8 @@ func axt_dmg(a: Dictionary) -> float:
 
 
 ## Host, alle 2 Sekunden: Opas Axt ist immer mindestens so stark wie jede andere, die man hat oder hatte (Adrians Wunsch).
-## Sie merkt sich die beste davon in k (tempo_dmg ohne Schmiede-Stufen) und behält ihre eigenen Stufen. Dafür sind die Bäume
-## ab Zone 11 zäher (main.zaeh_ab_11), sonst wäre Zone 25 nach 18 statt 25 Stunden offen.
+## Sie merkt sich die beste davon in k (tempo_dmg ohne Schmiede-Stufen) und behält ihre eigenen Stufen. Damit das Spiel
+## trotzdem etwa 25 Stunden dauert, reißt ihre Wucht nicht mehr so viele Bäume mit um (main.opa_domino).
 func opa_lernt(pn: String) -> bool:
 	var opa: Dictionary = main.funktionen.opaaxt.axt(pn)
 	var neu := false
@@ -808,7 +808,7 @@ func selbsttest(peer: int) -> String:
 	daten(pn)["a"] = [gut, opa]
 	var schwach := ""  # nie schwächer als irgendeine Axt, die man finden oder schmieden kann, auch wenn man die danach zerlegt
 	for z in range(1, main.MAX_ZONE + 1):
-		for m in M_ART.size():
+		for m in OPA_M:
 			for t in [{}, {"flink": 0.1, "funken": 1.0, "scharf": 0.2}]:
 				gut = {"id": 0, "m": m, "s": 4, "z": z, "st": MAX_ST, "w": 1.08, "t": t}
 				opa = {"id": 1, "m": OPA_M, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}}

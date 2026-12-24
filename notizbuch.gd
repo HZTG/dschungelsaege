@@ -53,9 +53,6 @@ func _ziel_karte(da: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	if SPRACHE.notizbuch != offen():
-		SPRACHE.notizbuch = offen()
-		SPRACHE.knopf_merken.clear()
 	var liest: bool = _buch().aktiv or main.tutor.aktiv
 	if weg_da != liest:
 		_ziel_karte(not liest)
