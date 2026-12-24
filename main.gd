@@ -10657,7 +10657,7 @@ func _selftest() -> void:
 			await handwerk.selftest(fails)
 		fails.append_array(WIRT.selbsttest())
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
-		fails.append_array(absturz.selbsttest())
+		fails.append_array(await absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
