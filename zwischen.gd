@@ -458,9 +458,6 @@ func _bauen() -> void:
 				tl["s%d" % i] = m("einfall168", "Schnecke", _platz(i), 2.2, -PI / 2)
 				main.funktionen.schild(tl["s%d" % i], str(i + 1), Vector3(0, 0.72, 0), 60, Color(0.9, 0.2, 0.15) if i == 0 else Color(0.15, 0.35, 0.85)).billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				tl["f%d" % i] = {"n": tl["s%d" % i]}
-				if not headless:  # die Schnecke ist 2,2 mal so groß, ihr Satz nicht
-					tl["f%d" % i]["blase"] = main.funktionen.blase(tl["s%d" % i], 1.15)
-					tl["f%d" % i].blase.scale = Vector3.ONE / 2.2
 			for x in [-1.9, 1.9]:
 				main.funktionen.kiste(node, Vector3(0.09, 0.03, 2.4), Vector3(x, 0.015, 0), Color(0.95, 0.92, 0.85))
 		"kitz":

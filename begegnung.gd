@@ -135,19 +135,10 @@ func _start(pl: Node3D) -> void:
 			text = "Schnick, Schnack, Schnuck?\n[E] spielen"
 		"lied":
 			text = "Soll ich dir was spielen?\n[E] Lied wünschen"
-	var l := Label3D.new()
+	var l: Label3D = preload("res://sprechblasen.gd").neu(self, 0.0)
 	l.text = "%s:\n%s" % [tr(cur.name), text]
-	l.font_size = 52
-	l.outline_size = 14
-	l.modulate = Color(1, 0.97, 0.85)
-	l.outline_modulate = Color(0.12, 0.08, 0.04)
-	if main.font_bold:
-		l.font = main.font_bold
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.pixel_size = 0.006
 	l.no_depth_test = true
-	l.scale = Vector3.ONE * 0.2
-	add_child(l)
+	l.visible = true
 	cur.lbl = l
 	l.global_position = cur.node.global_position + Vector3(0, cur.h, 0)
 	l.create_tween().tween_property(l, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
