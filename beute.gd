@@ -47,6 +47,7 @@ const SPASS := {
 const OPA_CD := 0.3            # Opas Axt hält man auch noch, wenn es Sägen gibt: seltener, dafür wuchtige Schläge
 var opa_kraft := 0.63          # Stellschraube fürs Tempo (--opakraft= im Prüf-Spieler): so stark ist Opas Axt neben den anderen ab Zone 11, in Zone 1 noch voll.
                                # Sie wächst immer mit und ist deshalb sonst viel zu stark: mit 1.0 war Zone 25 nach 14 statt 23 Stunden offen.
+const STUFE := 0.06           # so viel stärker je Schmiede-Stufe
 const TRAITS := {
 	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
@@ -131,8 +132,29 @@ func art(a: Dictionary) -> Dictionary:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	return main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
-		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
+	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+		* (1.0 + STUFE * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
+	return maxf(roh, float(a.get("k", 0.0)) * float(art(a).cd) * (1.0 + STUFE * int(a.st))) if int(a.m) >= OPA_M else roh
+
+
+## Host, alle 2 Sekunden: Opas Axt ist immer mindestens so stark wie jede andere, die man hat oder hatte (Adrians Wunsch).
+## Sie merkt sich die beste davon in k (tempo_dmg ohne Schmiede-Stufen) und behält ihre eigenen Stufen. Dafür sind die Bäume
+## ab Zone 11 zäher (main.zaeh_ab_11), sonst wäre Zone 25 nach 18 statt 25 Stunden offen.
+func opa_lernt(pn: String) -> bool:
+	var opa: Dictionary = main.funktionen.opaaxt.axt(pn)
+	var neu := false
+	for x in aexte_von(pn):
+		if opa.is_empty() or int(x.m) >= OPA_M:
+			continue
+		var stark := tempo_dmg(x)
+		var ohne := stark / (1.0 + STUFE * int(x.st))
+		if ohne > float(opa.get("k", 0.0)):
+			opa["k"] = ohne
+			neu = true
+		if stark > tempo_dmg(opa) * 1.0001:
+			opa["st"] = int(x.st)
+			neu = true
+	return neu
 
 
 ## Schaden je Zeit einer Axt, mit allem, was sie beim Hacken schneller oder härter macht
@@ -406,6 +428,8 @@ func _process(delta: float) -> void:
 					a["w"] = 1.0
 					_eigenschaften(a)
 					geben(pl.peer_id, a, pl.global_position, "start", true)
+				if opa_lernt(pl.player_name):
+					main._send_team(0, "")
 	_staender_pruefen()
 
 
@@ -589,7 +613,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	if a.has("e") and SPASS.has(int(a.m)):
 		z += "\n• " + tr(SPASS[int(a.m)][0])
 	elif int(a.m) >= OPA_M:
-		z += "\n• " + tr("Sie wird von selbst stärker, wenn du in härteren Zonen fällst.")
+		z += "\n• " + tr("Sie ist immer mindestens so stark wie deine beste gefundene Axt.")
 		if main.funktionen.opaaxt.hilft(main._pname(main._my_id()), "erz"):
 			z += "\n• " + tr("Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.")
 	var bz := int(main.unlocked_zone)
@@ -782,13 +806,23 @@ func selbsttest(peer: int) -> String:
 	var gut := {"id": 0, "m": 14, "s": 4, "z": 9, "st": MAX_ST, "w": 1.08, "t": {"funken": 1.0, "flink": 0.1}, "e": 1}
 	var gepaeck: Array = daten(pn).a
 	daten(pn)["a"] = [gut, opa]
-	var zu_stark := tempo_dmg(opa) >= tempo_dmg(gut)  # sonst ist Zone 25 nach 18 statt 25 Stunden offen
+	var schwach := ""  # nie schwächer als irgendeine Axt, die man finden oder schmieden kann, auch wenn man die danach zerlegt
+	for z in range(1, main.MAX_ZONE + 1):
+		for m in M_ART.size():
+			for t in [{}, {"flink": 0.1, "funken": 1.0, "scharf": 0.2}]:
+				gut = {"id": 0, "m": m, "s": 4, "z": z, "st": MAX_ST, "w": 1.08, "t": t}
+				opa = {"id": 1, "m": OPA_M, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}}
+				daten(pn)["a"] = [gut, opa]
+				opa_lernt(pn)
+				daten(pn)["a"] = [opa]
+				if tempo_dmg(opa) < tempo_dmg(gut) * 0.999:
+					schwach += " %d/%d" % [z, m]
 	var hilft0: bool = main.funktionen.opaaxt.hilft(pn, "erz")
 	opa.m = OPA_M + 2
 	var hilft2: bool = main.funktionen.opaaxt.hilft(pn, "erz")
 	daten(pn)["a"] = gepaeck
-	if zu_stark or hilft0 or not hilft2 or SPASS.keys() != SONDER.keys():
-		return "Opas Axt: zu stark %s, hilft %s %s" % [zu_stark, hilft0, hilft2]
+	if schwach != "" or hilft0 or not hilft2 or SPASS.keys() != SONDER.keys():
+		return "Opas Axt: schwächer%s, hilft %s %s" % [schwach, hilft0, hilft2]
 	var n0 := aexte_von(pn).size()
 	geben(peer, a, Vector3.ZERO, "test", true)
 	if aexte_von(pn).size() != n0 + 1:
