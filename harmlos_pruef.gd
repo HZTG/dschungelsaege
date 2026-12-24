@@ -11,7 +11,7 @@ const VERBOTEN := [
 	"(?i)cigar|\\bjoints?\\b|tobacco|\\bweed|cannabis|marijuana|\\bstoned|rolling (?:paper|tray|table)|\\bsmok|\\blighter\\b|\\bpuff on|munchies|jackpot|gambl|casino|\\bbets?\\b|betting|slot machine|\\bstakes?\\b|bandit\\b|"
 		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer"]
 ## Hier ist das Wort harmlos: der Meiler, ein Kamin, die Wette "um die Wette laufen", der Banditen-Affe
-const ERLAUBT := ["um die wette", "wette laufen", "raucht er %d minuten", "der meiler raucht", "raucht, noch", "schornstein raucht", "bläulicher rauch", "der rauch ist bläulich", "holz lose", "willi zahlt", "bandit monkey", "reel it in",
+const ERLAUBT := ["um die wette", "wette laufen", "raucht er %d minuten", "der meiler raucht", "raucht, noch", "schornstein raucht", "bläulicher rauch", "der rauch ist bläulich", "holz lose", "je einsatz", "bandit monkey", "reel it in",
 	"now it smokes for", "kiln is still smoking", "smoking, another", "chimney is smoking", "bluish smoke", "smoke is bluish", "cloud of smoke", "smoke from the", "the smoke", "wood chips"]
 ## Dateien, die es auf Steam nicht zu sehen gibt (Dreh-Spiel) oder die keinen Spielertext haben
 const OHNE := ["harmlos_pruef.gd", "sprache.gd", "roll.gd", "roll3d.gd", "fingertext.gd", "hackklang.gd", "simbot.gd", "campschau.gd", "werbung.gd"]
@@ -169,3 +169,27 @@ static func spiele(main: Node) -> Array:
 	main.inv[1] = inv
 	p1.global_position = ort
 	return f
+
+
+## Kontrollbilder (--naschbild, mit und ohne --steam): Hütte von außen und innen, die Schritte am Tisch, der Schlag am Klopfer
+static func posen(m: Node) -> void:
+	var gb := Basis(Vector3.UP, m.GEHEIM_ROT)
+	m.shot_posen.append(["n_huette", func():
+		m.day_time = 0.85
+		m._pose(m.GEHEIM_POS + gb * Vector3(-3.0, 0.5, -7.5), m.GEHEIM_POS + Vector3(0, 1.8, 0), 0.0)])
+	m.shot_posen.append(["n_innen", func(): m._pose(m.GEHEIM_POS + gb * Vector3(0.4, 0.5, -1.3), m.GEHEIM_POS + gb * Vector3(0.0, 0.9, 1.5), -0.1)])
+	for z in [["zigarette", 0], ["joint", 1], ["zigarre", 2]]:
+		m.shot_posen.append(["n_dreh_" + z[0], func():
+			m._close_roll()
+			for it in ["tabak", "gras"]:
+				m._give(1, it, 9)
+			m.open_overlay("geheim")
+			m._geheim_roll(z[0])
+			m.roll_ui.jump(z[1], 0.5)])
+	m.shot_posen.append(["n_schlag", func():
+		m._close_roll()
+		m.open_overlay("")
+		var h = m.halle
+		m._pose(h.wpos(Vector3(h.SLOT_X[1] + 0.9, 0.1, h.SLOT_Z - 2.6)), h.wpos(Vector3(h.SLOT_X[1], 1.4, h.SLOT_Z)), 0.0)
+		h.req_slot(1, -101 if h.harm else 0)
+		await m.get_tree().create_timer(0.7).timeout])

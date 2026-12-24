@@ -11323,11 +11323,11 @@ func _selftest() -> void:
 		await get_tree().create_timer(0.3).timeout
 		var jb: float = halle.jackpot()
 		halle.req_slot(0, -101 if harm else 0)
-		if (money <= mb2 if harm else money >= mb2 or halle.jackpot() <= jb) or not halle.busy.get(0, false):
+		if (not harm and (money >= mb2 or halle.jackpot() <= jb)) or not halle.busy.get(0, false):
 			hf.append("slot %s %s" % [fmt(money), fmt(halle.jackpot())])
 		await get_tree().create_timer(2.0).timeout
-		if halle.busy.get(0, false):
-			hf.append("slot-busy")
+		if halle.busy.get(0, false) or (harm and money <= mb2):
+			hf.append("slot-busy %s" % fmt(money))
 		mb2 = money
 		begegnung.req_begegnung("highfive", "Test")
 		if money <= mb2:
@@ -12132,6 +12132,8 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
+	if "--naschbild" in args and local_player:
+		HARMLOS_PRUEF.posen(self)
 	if "--axtmine" in args and local_player:  # Update 163: Kontrollbilder Kammern in der Tiefe, Opas Axt, Übungsstamm
 		funktionen.tiefe.posen()
 		funktionen.opaaxt.posen()
