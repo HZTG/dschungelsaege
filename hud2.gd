@@ -115,7 +115,9 @@ func _fenster_frei() -> void:
 	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
 		var r := c.get_global_rect()
 		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
-	leiste.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(leiste.get_global_rect())) else 1.0  # modulate blendet sie im Wald aus
+	for c: Control in [leiste, m.komfort.save_lbl]:  # modulate gehört hier schon dem Ausblenden
+		if c:
+			c.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(c.get_global_rect())) else 1.0
 
 
 # ---------------------------------------------------------------- Aufbau
