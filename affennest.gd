@@ -354,6 +354,7 @@ func fx_(was: String, neu: bool, z_: int) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	print("AFFENNEST Figur der Zone ", main.funktionen.zonenleute.ort(1), " nest ", ort_("nest"), " opa ", ort_("opa"), " posten ", sp.d.posten.spot(1))
 	for w in ["nest", "opa"]:
 		var o := ort_(w)
 		if o.is_empty() or main.zone_at(o.p) != 1 or float(o.frei) < 0.0 or main._on_trail(o.p, R + 1.0) or not sp.eigen_frei_halten(o.p):
