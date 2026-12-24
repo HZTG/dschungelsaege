@@ -525,11 +525,12 @@ func _gemuet_seite() -> void:
 		v.add_child(r)
 		for a in frage[1]:
 			var an: bool = a[1].keys().all(func(k): return main.cfg[k] == a[1][k])
-			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 52, func(): _gemuet_wahl(a[1]))
+			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 42 if main.mobile else 52, func(): _gemuet_wahl(a[1]))
 			b.theme_type_variation = "AnKnopf" if an else "AusKnopf"
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_satz(v, "So groß ist die Schrift im Spiel. Alles davon kannst du später in den Einstellungen ändern.", int(18 * float(main.cfg.menu)))
-	_knopf(v, "Passt so", 26, 60, func(): zeig(""))
+	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
+	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
+	_knopf(v, "Passt so", 26, 52 if main.mobile else 60, func(): zeig(""))
 
 
 func _gemuet_wahl(werte: Dictionary) -> void:
@@ -879,6 +880,9 @@ func posen() -> void:
 	bericht()
 	_neu_seite(neu_lesen())
 	_gemuet_seite()
+	main.shot_posen.append(["gemuet_riesig", func():
+		_gemuet_wahl(GEMUET[0][1][2][1])
+		zeig("gemuet")])
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()

@@ -510,7 +510,7 @@ func _vier() -> void:
 	kam.fov = 62.0
 	var ri := Vector3(0.84, 0, 0.54)   # er kippt nach rechts vorn, quer durchs Bild
 	var lauf := func(i: int, s: float) -> Vector3:
-		var p := tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.3, -1.0, 0.7, -0.2][i]
+		var p: Vector3 = tp + ri * (h * [0.72, 0.62, 0.42, 0.52][i] + s * 1.4) + Vector3(0.5, 0, -0.8) * [1.3, -1.0, 0.7, -0.2][i]
 		p.y = main._ground_y(p, 0.0)
 		return p
 	takt = func(s: float) -> void:
