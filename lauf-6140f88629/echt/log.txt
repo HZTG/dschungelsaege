@@ -1,9 +1,0 @@
-Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
-
-SCRIPT ERROR: Parse Error: Could not preload resource script "res://simbot.gd".
-          at: GDScript::reload (res://main.gd:1785)
-SCRIPT ERROR: Parse Error: Could not resolve script "res://simbot.gd".
-          at: GDScript::reload (res://main.gd:1785)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
-FERTIG code=124 sekunden=6600
