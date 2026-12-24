@@ -285,6 +285,8 @@ func _fertig(_wer: String) -> void:
 	if not f.has("f"):
 		f["f"] = []
 	f.f.append(akt.id)
+	if akt.id == "frosch":
+		f["zog"] = 1  # ab jetzt wohnt er in Zone 15, froschbad.gd
 	f["t"] = 0.0
 	akt.e = 1
 	var g: float = n.lohn(LOHN)
