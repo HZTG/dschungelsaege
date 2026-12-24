@@ -38,6 +38,7 @@ func hoehe(x: float, grad: float) -> float:
 
 
 func bauen() -> void:
+	schulter = {}  # die alten hingen am abgebauten Platz
 	mteil("W3Boden")
 	wurzel = Node3D.new()
 	wurzel.position = DREH
@@ -198,6 +199,11 @@ func prompt(t: Array) -> String:
 
 func probe() -> Array:
 	var f := []
+	schulter[77] = node
+	sp.abreissen(z)
+	sp.errichten(z)
+	if not schulter.is_empty():  # ein freigegebener Stamm hier heißt: das Spiel stürzt beim Wiederkommen ab
+		f.append("stützen: Stamm vom abgebauten Platz")
 	for i in 4:
 		hieb(1, i, 99.0)
 		if teil_ist(i) > 0.0:

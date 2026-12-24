@@ -297,6 +297,7 @@ func _zeigen() -> void:
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	var kann := leisten() if not lernt and not ruhig else {}
 	kauf.visible = not kann.is_empty()
+	spar_box.visible = spar_box.visible and not (m.mobile and kauf.visible)  # beides zusammen reicht am Handy bis unter den Waffen-Knopf
 	if kauf.visible:
 		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
 	strich.visible = spar_box.visible or kauf.visible
