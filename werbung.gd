@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 		main.env_res.fog_density = 0.0012   # klare Luft fürs Bild
 	_ohne_schrift()
 	if not kontrolle:   # dicht vor der Kamera sind sie nur helle Flecken
-		for n in [main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
+		for n in [main.rain, main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
 			if n:
 				n.visible = false
 		for n in main.find_children("*", "CPUParticles3D", true, false):
@@ -121,6 +121,14 @@ func _ohne_kraut() -> void:
 	for k in main.plant_vis:
 		for mi in main.plant_vis[k]:
 			mi.visible = false
+
+
+## Pfosten, Schilder und Laternen dicht vor der Kamera
+func _nah_frei(r: float) -> void:
+	for m in main.find_children("*", "MeshInstance3D", true, false):
+		var k: AABB = m.global_transform * m.get_aabb()
+		if k.get_longest_axis_size() < 7.0 and k.grow(r).has_point(kam.global_position) and not main.players_node.is_ancestor_of(m):
+			m.visible = false
 
 
 ## Bäume weg, die der Kamera im Bild stehen
@@ -525,9 +533,10 @@ func _vier() -> void:
 		for p in [lp, _figur(0), _figur(1), _figur(2)]:   # Arme hoch: Hilfe!
 			p.arm_l.rotation = Vector3(0, 0, -2.5 + sin(s * 21.0) * 0.2)
 			p.arm_r.rotation = Vector3(0, 0, 2.6 + cos(s * 19.0) * 0.2)
+		_nah_frei(4.5)
 	takt.call(0.0)
 	weg = func(_s: float) -> Array:
-		return [tp + Vector3(h * 0.56, 1.5, h * 0.44 + 7.2), tp + Vector3(h * 0.42, 3.4, 0.0)]
+		return [tp + Vector3(h * 0.38, 1.4, h * 0.44 + 5.6), tp + Vector3(h * 0.36, 3.3, 0.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
@@ -560,7 +569,7 @@ func _saegewerk() -> void:
 	main.day_time = 0.40
 	main.mill_level = 24
 	main.local_player.collision_layer = 0
-	kam.fov = 55.0
+	kam.fov = 50.0
 	for i in 4:
 		main.carry[[71, 72, 73, 1][i]] = [4, 3, 5, 4][i]
 	var o := func(x: float, z: float) -> Vector3:
@@ -572,11 +581,11 @@ func _saegewerk() -> void:
 		main.saw_busy = 2.0
 		for i in 3:
 			var x: float = [2.6, 0.6, -1.2][i]
-			_freund(i, o.call(x, [-7.0, -5.6, -6.8][i]), o.call(x + 1.0, -12.0))
+			_freund(i, o.call(x, [-7.0, -5.6, -6.8][i]), o.call(6.4, -13.0))
 		main.local_player.position = o.call(4.4, -5.9) + Vector3(0, 0.05, 0)
-		main.local_player.yaw = main._yaw_to(o.call(4.4, -5.9), o.call(6.0, -12.0))
+		main.local_player.yaw = main._yaw_to(o.call(4.4, -5.9), o.call(6.8, -13.0))
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [o.call(7.4, -12.6) + Vector3(0, 1.6, 0), o.call(0.6, -2.0) + Vector3(0, 3.5, 0)]
+	weg = func(_s: float) -> Array: return [o.call(6.7, -13.0) + Vector3(0, 1.7, 0), o.call(-0.2, -2.0) + Vector3(0, 3.6, 0)]
 
 
 ## Vier winzige Freunde vor dem Mega-Baum, Blick steil nach oben

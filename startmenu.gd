@@ -498,8 +498,9 @@ func _neu_seite(d: Dictionary) -> void:
 
 ## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
 ## [Frage, [[Antwort, {Einstellung: Wert}], ...]]   Die erste Antwort ist der Zustand am Anfang
+## "hud" vergrößert auch das Startmenü: ab 1.25 rutscht dort "Beenden" vom Bildschirm, am Handy ist gar kein Platz mehr
 const GEMUET := [
-	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.2}], ["Riesig", {"menu": 1.4, "hud": 1.4}]]],
+	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.1}], ["Riesig", {"menu": 1.4, "hud": 1.2}]]],
 	["Darf das Bild wackeln und blitzen?", [["Ja, gern", {"shake": true, "sanft": false}], ["Lieber ruhig", {"shake": false, "sanft": true}]]],
 	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
 
@@ -524,8 +525,11 @@ func _gemuet_seite() -> void:
 		r.add_theme_constant_override("separation", 10)
 		v.add_child(r)
 		for a in frage[1]:
-			var an: bool = a[1].keys().all(func(k): return main.cfg[k] == a[1][k])
-			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 42 if main.mobile else 52, func(): _gemuet_wahl(a[1]))
+			var werte: Dictionary = a[1].duplicate()
+			if main.mobile:
+				werte.erase("hud")
+			var an: bool = werte.keys().all(func(k): return main.cfg[k] == werte[k])
+			var b := _knopf(r, ("✓ " if an else "") + tr(a[0]), 20, 42 if main.mobile else 52, func(): _gemuet_wahl(werte))
 			b.theme_type_variation = "AnKnopf" if an else "AusKnopf"
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
@@ -881,7 +885,7 @@ func posen() -> void:
 	_neu_seite(neu_lesen())
 	_gemuet_seite()
 	main.shot_posen.append(["gemuet_riesig", func():
-		_gemuet_wahl(GEMUET[0][1][2][1])
+		seiten.gemuet.get_child(1).get_child(2).pressed.emit()
 		zeig("gemuet")])
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
