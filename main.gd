@@ -6500,6 +6500,9 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
+	print("DBG _send_team ", to, " ", msg, " geld=", money)
+	if money > 40000.0 and money < 50000.0:
+		print_stack()
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
 		if funktionen and msg != "":
@@ -7020,6 +7023,9 @@ func _server_take(sender: int, id: int) -> void:
 
 
 func _tell(peer: int, msg: String) -> void:
+	print("DBG _tell ", peer, " ", msg, " geld=", money)
+	if money > 40000.0 and money < 50000.0:
+		print_stack()
 	if peer == 1:
 		notify_local(msg)
 	else:
