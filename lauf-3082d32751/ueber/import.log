@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 385
+update_scripts_classes: begin: Registering global classes... steps: 386
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -394,6 +394,7 @@ update_scripts_classes: begin: Registering global classes... steps: 385
 	update_scripts_classes: step 382: 
 	update_scripts_classes: step 383: 
 	update_scripts_classes: step 384: 
+	update_scripts_classes: step 385: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 1141
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -1538,7 +1539,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1141
 	_update_scan_actions: step 1139: titel.jpg
 	_update_scan_actions: step 1140: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 385
+update_script_paths_documentation: begin: Updating scripts documentation steps: 386
 	update_script_paths_documentation: step 0: liste.gd
 	update_script_paths_documentation: step 1: noten.gd
 	update_script_paths_documentation: step 2: abendfeuer.gd
@@ -1924,6 +1925,7 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 382: zonentor.gd
 	update_script_paths_documentation: step 383: zucht.gd
 	update_script_paths_documentation: step 384: zunft.gd
+	update_script_paths_documentation: step 385: zwischen.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
