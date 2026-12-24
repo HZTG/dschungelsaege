@@ -112,6 +112,7 @@ var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
 var waldradio: Node         # Affe Kasimir erzählt, was ihr heute falsch gemacht habt
 var zeitkapsel: Node        # Sache und Zettel vergraben, nach zehn Spieltagen wieder ausgraben
+var wuensche: Node          # vv-mitte: Sachen nur zum Spaß für viel Geld
 var pakete: Node            # Geschenk einpacken und einem Freund vor die Hütte stellen
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
@@ -148,7 +149,7 @@ func _ready() -> void:
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"],
+			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wuensche", "res://wuensche.gd", "Wuensche"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]

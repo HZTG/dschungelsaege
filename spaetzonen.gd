@@ -206,6 +206,8 @@ func _felder_bauen() -> void:
 			_feld_dazu(c)
 	for c in d.wald.kreise() + opa.kreise() + nest.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
 		_feld_dazu(c)
+	for p in dinge[6].ziel_orte():  # vv-mitte: Blütenkissen und Planschfass, sie weichen allem anderen aus
+		_feld_dazu([p, dinge[6].ZIEL_R])
 
 
 func _feld_dazu(c: Array) -> void:
@@ -239,7 +241,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R])
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)

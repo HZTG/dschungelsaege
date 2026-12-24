@@ -40,6 +40,7 @@ func rechnen() -> void:
 	_plaetze()
 	_camp()
 	_baum()
+	_spass()
 	# Was geht, zuerst das Wichtigste. Sonst das, was am schnellsten etwas bringt.
 	liste.sort_custom(func(a, b):
 		if a.geht != b.geht:
@@ -97,7 +98,7 @@ func _plaetze() -> void:
 	var i := 0
 	for k in main.baustellen.dran():
 		var d: Array = main.baustellen.BAU[k]
-		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau - 0.1 * i)  # Update 178: das Nützliche zuerst
+		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), FAST_SO_GUT if k in main.baustellen.SPASS else WICHTIG.bau - 0.1 * i)  # Update 178: das Nützliche zuerst
 		i += 1
 
 
@@ -110,6 +111,20 @@ func _camp() -> void:
 	var bew: Array = main.prog.get("bew", [])
 	if main.hmarkt and not bew.is_empty() and (main.prog.get("hw", []) as Array).is_empty() and main.unlocked_zone >= 2:
 		_dazu("helfer", "helfer0", "Stell einen Helfer ein", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)
+
+
+func spass(id: String) -> bool:
+	return id.begins_with("spass_") or id.trim_prefix("bau_") in main.baustellen.SPASS
+
+
+## vv-mitte: Wünsche nur zum Spaß. Sie stehen klein unter dem Ziel und auf der Holztafel, die Ziel-Karte zeigt weiter das Hauptziel (zielkarte.naechstes)
+func _spass() -> void:
+	var w: Node = main.funktionen.wuensche if main.funktionen else null
+	if w == null or main.draussen == null:
+		return
+	for id in w.offen():
+		var e: Array = w.LISTE[id]
+		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ORT[e[3]], w.ort(e[3]).origin, FAST_SO_GUT)
 
 
 ## Karten im eigenen Baum im Camp

@@ -185,7 +185,7 @@ fertig(z, "Sternblume")
 z = Netz()
 def rand(r, h, a0=0.0): return [w(a0 + k / 11 * TAU, r * (1 + 0.13 * math.sin(k * 2.3) + 0.07 * math.cos(k * 4.1)), h) for k in range(11)]
 z.loft([rand(1.0, 0.012), rand(0.93, 0.035)], lin(0.36, 0.3, 0.2), False)
-z.loft([rand(0.93, 0.035), rand(0.55, 0.036)], lin(0.2, 0.37, 0.36), False); z.loft([rand(0.55, 0.036), rand(0.1, 0.037)], lin(0.27, 0.48, 0.47))
+z.loft([rand(0.93, 0.035), rand(0.55, 0.036)], lin(0.4, 0.64, 0.62), False); z.loft([rand(0.55, 0.036), rand(0.1, 0.037)], lin(0.5, 0.74, 0.71))
 for (x, y, r, a) in [(0.38, 0.12, 0.25, 0.4), (-0.1, 0.46, 0.2, 2.0), (-0.42, -0.08, 0.27, 3.4), (0.12, -0.5, 0.18, 5.0), (0.02, 0.02, 0.2, 1.2)]:
     m = Vector((x, y, 0.05))
     for k in range(7):
