@@ -1,8 +1,9 @@
 extends "res://waldding.gd"
-## vv-spaet "Zwischenhalt": In den Zonen 16 bis 20 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
+## vv-spaet "Zwischenhalt": In den Zonen 13 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
 ## Fähigkeit, Ausbau, Ort, Schritt einer Geschichte ...), steht ein Stück weiter im Wald eine kleine Szene zum Mitmachen. Jede kommt einmal je Runde.
-## Sieben Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
+## Acht Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
 ## finden (alle Teile), merken (Töne nachspielen), still (ganz ruhig stehen). Es gibt nur vorhandene Modelle und Klänge.
+## Die Szenen der Zonen 13 bis 15 und 21 bis 24 stehen in zwischen2.gd, das ist auch das Teil, das waldneu.gd lädt.
 ## Host sucht den Platz und entscheidet, alle anderen bauen aus akt dasselbe. Stand: prog.wn.zwischen {"f": [fertige], "t": Sekunden ohne Neues, "r": Runde}
 
 const FIG := preload("res://figuren.gd")
@@ -16,7 +17,7 @@ const TONHOCH := [0.75, 0.94, 1.12, 1.5]
 const PAAR := [[0, 1], [1, 2], [0, 2]]
 const BUNT := [Color(1.0, 0.45, 0.4), Color(1.0, 0.85, 0.35), Color(0.45, 0.9, 0.55), Color(0.5, 0.65, 1.0)]
 ## [Zone, Spielart, wie oft, Hinweis in der Nähe, [E]-Satz, Schluss, Geräusch]
-const SZ := {
+var SZ := {
 	"grill": [16, "zeit", 3, "Lumi: Hier riecht es nach Banane! Da vorn kocht ein Affe auf einem heißen Stein.", "[E] Die Banane wenden", "Die Banane ist perfekt gebraten.", "zisch"],
 	"frosch": [16, "folgen", 1, "Lumi: Hörst du das? Da ruft ein Frosch die ganze Zeit: heiß, heiß, heiß!", "[E] Dem Frosch Wasser über die Füße gießen", "Der Frosch hat endlich kalte Füße.", "quak"],
 	"nuss": [16, "nuss", 1, "Lumi: Der Affe da vorn versteckt etwas unter Kokosnüssen. Pass gut auf seine Hände auf!", "[E] Diese Nuss hochheben", "Ihr habt das Juwel gefunden. Der Affe übt jetzt heimlich weiter.", "schnatter"],
@@ -40,6 +41,7 @@ var node: Node3D
 var tl := {}                  # Teile der Szene
 var fig := {}                 # Figur mit Sprechblase
 var uhr := 0.0
+var foto := false  # nur für die Bilder: die Uhr steht im richtigen Moment
 var ruf_t := 0.0
 var schon_gesagt := ""
 var sig := 0
@@ -50,6 +52,8 @@ var ende_t := -1.0
 var wo_war := {}              # Host: Spieler -> letzter Ort
 var spiel_t := -1.0           # läuft gerade etwas ab (Vorspielen, Mischen, Rennen)? Sekunden seit dem Start
 var gespielt := 0
+var zu_ms := 0                # Host: bis dahin zählt kein neuer Griff (falsch geraten, es wird neu gemischt)
+var letzter := [0, -1, 0]     # Host: [Spieler, Teil, ms], damit zwei im selben Augenblick nur einmal zählen
 
 
 func art() -> String:
@@ -79,7 +83,7 @@ func takt(an: bool) -> void:
 	var da := []
 	for p in fk.im_wald():
 		var z: int = main.zone_at(p.global_position)
-		if z >= 16 and z <= 20 and z <= int(main.unlocked_zone):
+		if z >= 13 and z <= 24 and z <= int(main.unlocked_zone):
 			da.append([p, z])
 	if da.is_empty():
 		return
@@ -128,10 +132,14 @@ func starten(k: String, p: Vector3, vor: Vector3) -> bool:
 		return false
 	if k in ["affen", "glocken"]:
 		orte.remove_at(0)
+	if a == "bring":  # dorthin wird es getragen
+		orte.append(_stelle(o, 13.0, 19.0, 2.0))
+		if orte[1] == Vector3.INF:
+			return false
 	var zu: Vector3 = main._flat(p) - o
 	akt = {"id": k, "o": orte, "ry": atan2(-zu.x, -zu.z), "n": 0, "x": _wuerfeln(a), "e": 0}
 	leer_t = 0.0
-	alle("akt", [akt])
+	_senden()
 	return true
 
 
@@ -151,7 +159,7 @@ func _host_szene() -> void:
 	sende_t -= 0.5
 	if sende_t <= 0.0:  # auch für alle, die gerade erst dazukommen
 		sende_t = 4.0
-		alle("akt", [akt])
+		_senden()
 	var o := punkt()
 	var pl: Array = main.players_node.get_children()
 	leer_t = leer_t + 0.5 if pl.all(func(p): return main._flat(p.global_position).distance_to(o) > WEIT) else 0.0
@@ -163,7 +171,7 @@ func _host_szene() -> void:
 		return
 	if art() == "folgen" and int(akt.n) < akt.o.size() - 1 and pl.any(func(p): return main._flat(p.global_position).distance_to(o) < 4.6):
 		akt.n = int(akt.n) + 1
-		alle("akt", [akt])
+		_senden()
 	elif art() == "still":
 		var ruhig := 0
 		for p in pl:
@@ -173,9 +181,23 @@ func _host_szene() -> void:
 			wo_war[p.peer_id] = w
 		if ruhig > 0:
 			akt.n = clampi(int(akt.n) + (1 if ruhig == 1 else -3), 0, SZ[akt.id][2])
-			alle("akt", [akt])
+			_senden()
 			if int(akt.n) >= int(SZ[akt.id][2]):
 				_fertig("")
+
+
+## an alle, mit der Uhr der Szene: wer dazukommt, sieht denselben Augenblick wie der Host
+func _senden() -> void:
+	akt.t = uhr
+	alle("akt", [akt])
+
+
+## Host: tut f nach sek Sekunden, wenn dieselbe Szene dann noch da und so weit ist wie jetzt
+func _spaeter(sek: float, f: Callable) -> void:
+	var dies := [akt.id, akt.o[0], akt.e]
+	get_tree().create_timer(sek).timeout.connect(func():
+		if not akt.is_empty() and dies == [akt.id, akt.o[0], akt.e]:
+			f.call())
 
 
 func _weg_host() -> void:
@@ -194,15 +216,28 @@ func punkt(i := -1) -> Vector3:
 
 ## Host: jemand drückt [E]
 func bitte(s: int, _was: String, i: int) -> void:
-	if akt.is_empty() or int(akt.e) == 1 or i < 0 or i > 4 or not bei(s, punkt(i), 7.0):
+	if akt.is_empty() or int(akt.e) == 1 or i < 0 or i > 4 or (s == 1 and not bei(s, punkt(i), 7.0)):
 		return
+	var dies := [akt.id, akt.o[0]]
+	var wann := uhr
+	if not await main.netzwelt.war_bei(s, punkt(i), 7.0):
+		return
+	if akt.is_empty() or dies != [akt.id, akt.o[0]] or int(akt.e) == 1 or Time.get_ticks_msec() < zu_ms:
+		return
+	if art() in ["merken", "reihe"] and i < 4:  # zwei tippen zugleich auf dasselbe: einmal zählt
+		if letzter[0] != s and letzter[1] == i and Time.get_ticks_msec() - int(letzter[2]) < 500:
+			return
+		letzter = [s, i, Time.get_ticks_msec()]
+	_zug(s, i, wann)
+
+
+func _zug(s: int, i: int, wann: float) -> void:
 	var gut := true
 	match art():
 		"klopf":
 			akt.n = int(akt.n) + 1
 		"zeit":
-			var t := fposmod(uhr, TAKT)
-			gut = t > GUT0 - 0.25 and t < GUT1 + 0.2
+			gut = fposmod(wann - (0.0 if s == 1 else 0.15) - GUT0 + 0.3, TAKT) < GUT1 - GUT0 + 0.55  # beim Gast ist der Weg hin und zurück dabei
 			if gut:
 				akt.n = int(akt.n) + 1
 		"folgen":
@@ -218,6 +253,7 @@ func bitte(s: int, _was: String, i: int) -> void:
 			gut = i == nuss_platz(akt.x, 3)
 			if not gut:
 				akt.x = _wuerfeln("nuss")
+				zu_ms = Time.get_ticks_msec() + 3000
 		"rennen":
 			if i > 1 or int(akt.x[1]) >= 0:
 				return
@@ -231,7 +267,7 @@ func bitte(s: int, _was: String, i: int) -> void:
 		_:
 			return
 	alle("tat", [i, gut])
-	alle("akt", [akt])
+	_senden()
 	var fertig := gut
 	match art():
 		"klopf", "zeit", "merken":
@@ -240,11 +276,7 @@ func bitte(s: int, _was: String, i: int) -> void:
 			fertig = int(akt.n) == (1 << int(SZ[akt.id][2])) - 1
 		"rennen":  # erst ins Ziel kriechen lassen
 			fertig = false
-			var wer: String = main._pname(s)
-			var dies := akt
-			get_tree().create_timer(11.0).timeout.connect(func():
-				if akt == dies and int(akt.e) == 0:
-					_fertig(wer))
+			_spaeter(11.0, _fertig.bind(main._pname(s)))
 	if fertig:
 		_fertig(main._pname(s))
 
@@ -254,16 +286,15 @@ func _fertig(_wer: String) -> void:
 	if not f.has("f"):
 		f["f"] = []
 	f.f.append(akt.id)
+	if akt.id == "frosch":
+		f["zog"] = 1  # ab jetzt wohnt er in Zone 15, froschbad.gd
 	f["t"] = 0.0
 	akt.e = 1
 	var g: float = n.lohn(LOHN)
 	main._send_team(0, "Im Wald: %s +%s Geld" % [tr(SZ[akt.id][5]), main.fmt(g)])
 	alle("ende", [akt.id])
 	n.melden()
-	var dies := akt
-	get_tree().create_timer(14.0).timeout.connect(func():
-		if akt == dies:
-			_weg_host())
+	_spaeter(14.0, _weg_host)
 
 
 ## Prüf-Spieler: macht die Szene fertig, gibt die Sekunden zurück, die ein Mensch dafür braucht
@@ -297,11 +328,14 @@ func fx(was: String, dat: Array) -> void:
 				_abbauen()
 				return
 			akt = neu.duplicate(true)
-			if node == null or alt.is_empty() or alt.id != akt.id or alt.o[0] != akt.o[0]:
+			var gleich: bool = node != null and not alt.is_empty() and alt.id == akt.id and alt.o[0] == akt.o[0]
+			if not gleich:
 				_abbauen()
 				_bauen()
 			elif alt.x != akt.x and art() == "nuss":
 				spiel_t = -1.6  # kurz zeigen, dass die Nuss leer war
+			if absf(uhr - float(akt.get("t", uhr))) > 0.15:
+				uhr = akt.t
 		"tat":
 			if node:
 				_tat(int(dat[0]), bool(dat[1]))
@@ -325,7 +359,7 @@ func _abbauen() -> void:
 
 func m(glb: String, name_: String, pos := Vector3.ZERO, gr := 1.0, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
 	var mi: MeshInstance3D = main.funktionen.teil(eltern if eltern else node, glb, name_, pos, ry, gr)
-	if glb in ["ecken", "runden", "grossmomente"]:
+	if glb in ["ecken", "runden", "grossmomente", "verborgen", "letzte"]:  # nur Farben an den Ecken
 		mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 95.0
 	return mi
@@ -423,6 +457,7 @@ func _bauen() -> void:
 			for i in 2:
 				tl["s%d" % i] = m("einfall168", "Schnecke", _platz(i), 2.2, -PI / 2)
 				main.funktionen.schild(tl["s%d" % i], str(i + 1), Vector3(0, 0.72, 0), 60, Color(0.9, 0.2, 0.15) if i == 0 else Color(0.15, 0.35, 0.85)).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				tl["f%d" % i] = {"n": tl["s%d" % i]}
 			for x in [-1.9, 1.9]:
 				main.funktionen.kiste(node, Vector3(0.09, 0.03, 2.4), Vector3(x, 0.015, 0), Color(0.95, 0.92, 0.85))
 		"kitz":
@@ -514,7 +549,7 @@ func _tat(i: int, gut: bool) -> void:
 		"rennen":
 			spiel_t = 0.0
 			ton("trillerpfeife", o, -4.0)
-			sagt("Endlich! Ich bin so schnell, mir wird schwindelig!", 3.4, 0.9, {"n": tl["s%d" % i]})
+			sagt("Endlich! Ich bin so schnell, mir wird schwindelig!", 3.4, 1.15, tl["f%d" % i])
 		"klang":
 			if i == 4:
 				_vorspielen()
@@ -583,7 +618,7 @@ func _ende() -> void:
 			sagt("Morgen suchst du wieder. Wir üben bis dahin.", 5.0, 1.7, tl.a0)
 		"rennen":
 			var g: int = akt.x[0]
-			sagt("Gewonnen! Danke für deinen Tipp. Jetzt brauche ich eine Woche Urlaub." if int(akt.x[1]) == g else "Gewonnen! Auf mich hat ja keiner getippt.", 5.0, 0.9, {"n": tl["s%d" % g]})
+			sagt("Gewonnen! Danke für deinen Tipp. Jetzt brauche ich eine Woche Urlaub." if int(akt.x[1]) == g else "Gewonnen! Auf mich hat ja keiner getippt.", 5.0, 1.15, tl["f%d" % g])
 		"kitz":
 			tl.liegt.position = tl.wer.position
 			tl.liegt.rotation = tl.wer.rotation
@@ -601,7 +636,7 @@ func _ende() -> void:
 
 
 func bild(delta: float) -> void:
-	uhr += delta
+	uhr += 0.0 if foto else delta
 	if node == null or akt.is_empty() or main.local_player == null:
 		return
 	var o := punkt()
@@ -772,7 +807,7 @@ func _bewegen(delta: float) -> void:
 		var alt: Vector3 = tl.wo
 		tl.wo = alt.move_toward(hin, delta * 7.0)
 		var rest := (tl.wo as Vector3).distance_to(hin)
-		tl.wer.global_position = tl.wo + Vector3(0, {"frosch": absf(sin(uhr * 8.0)) * (0.9 if rest > 0.1 else 0.22), "licht": 0.4 + absf(sin(uhr * 5.0)) * (0.5 if rest > 0.1 else 0.1), "wolke": 0.25 * sin(uhr * 1.4)}[akt.id], 0)
+		tl.wer.global_position = tl.wo + Vector3(0, {"frosch": absf(sin(uhr * 8.0)) * (0.9 if rest > 0.1 else 0.22), "licht": 0.4 + absf(sin(uhr * 5.0)) * (0.5 if rest > 0.1 else 0.1), "wolke": 0.25 * sin(uhr * 1.4), "hut": absf(sin(uhr * 7.0)) * (0.8 if rest > 0.1 else 0.3)}.get(akt.id, 0.0), 0)
 		if akt.id == "licht":
 			tl.wer.rotation.x += delta * (9.0 if rest > 0.1 else 1.0)
 		elif rest > 0.1:
@@ -828,6 +863,15 @@ func spuerbar() -> Array:
 
 # ---------------------------------------------------------------- Prüfen
 
+## Für zwischen2.gd: welches Teil tippt der Prüf-Spieler, und braucht die Spielart einen eigenen Schritt?
+func _probe_zug(i: int) -> int:
+	return i
+
+
+func _probe_schritt(_i: int) -> bool:
+	return false
+
+
 ## Spielt jede Szene einmal durch, auch die falschen Antworten
 func selbsttest() -> Array:
 	var f := []
@@ -863,7 +907,10 @@ func selbsttest() -> Array:
 		for i in 24:
 			if int(akt.e) == 1:
 				break
-			var w := i
+			if _probe_schritt(i):
+				bild(0.05)
+				continue
+			var w := _probe_zug(i)
 			match art():
 				"klopf", "folgen", "rennen":
 					w = 0
@@ -878,6 +925,7 @@ func selbsttest() -> Array:
 			if art() == "still":
 				_host_szene()
 			else:
+				zu_ms = 0
 				bitte(1, "tun", w)
 			bild(0.05)
 			if art() == "rennen":
@@ -888,7 +936,7 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
-	if je.size() != 5 or je.values().any(func(x): return x != 3):
+	if je.size() != 12 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
 	fach()["f"] = []
 	main.local_player.global_position = alt
@@ -905,6 +953,7 @@ func bilder() -> Array:
 
 func _bild(k: String, ende: bool) -> void:
 	fk = main.funktionen.waldzufall
+	foto = false
 	var z: int = SZ[k][0]
 	if akt.is_empty() or akt.id != k:
 		_weg_host()
@@ -925,14 +974,16 @@ func _bild(k: String, ende: bool) -> void:
 		elif art() == "klopf":
 			akt.n = 6
 		elif art() == "still":
-			akt.n = 10
-		alle("akt", [akt])
+			akt.n = 9
+		_senden()
 		if tl.has("wo"):
 			tl.wo = punkt()
 		await get_tree().create_timer(3.0).timeout
 	var o := punkt()
 	if k == "affen":
 		o = akt.o[0]
+	elif art() == "bring" and ende:
+		o = akt.o[1]
 	var von := o + Vector3(0, 0, 4.6)
 	for w in 16:  # von dort, wo kein Baum im Bild steht, am liebsten von vorn
 		var ri := Vector3(-sin(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1)), 0, -cos(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1))) * 4.8
@@ -941,6 +992,8 @@ func _bild(k: String, ende: bool) -> void:
 			break
 	main._pose(von, o, -0.08)
 	await get_tree().create_timer(2.2).timeout
+	uhr = GUT0 + 0.5  # zeit: im Bild ist gerade der richtige Moment
+	foto = art() == "zeit"
 	if ende:
 		_fertig("Bild")
 		main._pose(von, o, -0.05)

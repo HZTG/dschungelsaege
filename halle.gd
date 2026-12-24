@@ -3,6 +3,7 @@ extends Node3D
 ## 4 Holz-Bandit-Automaten mit Team-Jackpot, Affen-Huetchenspiel (Kokosschalen) und Hoch oder Tief beim Papagei.
 ## Update 149 (Adrian: "beim holz bandit will ich den hebel drücken können und auf der maschine den einsatz einstellen kein hud dafür"):
 ## alles wird direkt am Automaten und am Tisch gespielt, es gibt kein Fenster. Was [E] tut, bestimmt das Teil, das man anschaut (teil_key).
+## Auf Steam (plattform.harmlos) stehen statt der Banditen Kokos-Klopfer (klopfer.gd), und nichts kostet Einsatz: gratis(), Preise gibt es ein paarmal am Tag.
 ## Alles wird beim Host entschieden (das Geld ist Team-Geld). main.gd legt den Knoten als "Halle" auf jedem Rechner an.
 
 var main: Node
@@ -28,9 +29,15 @@ const HL_POS := Vector3(4.5, 0, -1.6)
 const HL_EDGE := 0.95
 const HL_MAX := 50.0
 const BET_F := [0.01, 0.05, 0.1]
+const GRATIS_NUSS := 4.0     # ohne Einsatz: so viele Stämme bringt die gefundene Nuss, höchstens HUT_PREISE-mal am Tag
+const GRATIS_RATEN := 0.5    # und so viele jeder Treffer bei Hoch oder Tief
+const GRATIS_RATEN_MAX := 8  # dann ist Schluss
+const GRATIS_AM_TAG := 3
 const KARTE := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K", "A"]
 
 var hall: Node3D
+var harm := false          # dieser Spieler sieht die harmlose Halle
+var klopfer: RefCounted
 # lokal / Anzeige
 const KNOPF_POS := Vector3(0.3, 1.1, -0.585)     # erster Knopf am Automaten, die anderen je 0,3 weiter rechts
 const HEBEL_POS := Vector3(-0.72, 1.15, 0)
@@ -91,6 +98,10 @@ var hut_sperre := 0        # ms: solange werden noch die Schalen gezeigt
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
+	harm = main.PLATTFORM.harmlos()
+	klopfer = preload("res://klopfer.gd").new()
+	klopfer.main = main
+	klopfer.h = self
 	hall = Node3D.new()
 	hall.position = POS
 	hall.rotation.y = LP.dreh("Halle")  # Front der Halle (lokal -Z) zeigt zum Camp
@@ -109,7 +120,33 @@ func jackpot() -> float:
 	return float(main.prog.get("jackpot", 0.0))
 
 
+## Spielt dieser Spieler ohne Einsatz? Der Gastgeber entscheidet für alle (prog.ohne_einsatz), wer die Steam-Fassung hat, setzt nie etwas
+func gratis() -> bool:
+	return harm or gastgeber_ohne()
+
+
+## Nimmt der Gastgeber keine Einsätze (Steam)? Dann gibt es auch keine Kisten mit Zufalls-Inhalt zu kaufen. Alle im Spiel bekommen dieselbe Antwort
+func gastgeber_ohne() -> bool:
+	return harm if multiplayer.is_server() else bool(main.prog.get("ohne_einsatz", false))
+
+
+## Host: Gäste mit der Steam-Fassung. Bei ihnen geht auch die Holz-Auktion ohne Glück (main.req_auction)
+var steam_gast := {}
+
+@rpc("any_peer", "reliable")
+func req_steam_gast() -> void:
+	if multiplayer.is_server():
+		steam_gast[multiplayer.get_remote_sender_id()] = true
+
+
+## Steam-Gast bei einem Gastgeber mit Einsätzen: er bekommt überall nur den kostenlosen Versuch des Tages
+func nur_einmal() -> bool:
+	return harm and not gastgeber_ohne()
+
+
 func bet(lvl: int) -> float:
+	if gratis():
+		return 0.0
 	return maxf(50.0, floorf(main.money * BET_F[clampi(lvl, 0, 2)]))
 
 
@@ -169,7 +206,7 @@ func _label(text: String, size: int, c: Color, pos: Vector3, parent: Node3D = nu
 
 func _build() -> void:
 	_mi("Halle", Vector3.ZERO)
-	_label("GLÜCKS-HALLE", 150, Color(1.0, 0.45, 0.9), Vector3(0, 7.15, -6.8))
+	_label("GLÜCKS-HALLE", 150, Color(1.0, 0.85, 0.4) if harm else Color(1.0, 0.45, 0.9), Vector3(0, 7.15, -6.8))
 	_label("Holz-Bandit  ·  Affen-Hütchen  ·  Hoch oder Tief", 46, Color(0.5, 0.9, 1.0), Vector3(0, 6.15, -6.8))
 	for i in 2:
 		var m := StandardMaterial3D.new()
@@ -194,6 +231,11 @@ func _build() -> void:
 	jack_lbl = _label("JACKPOT", 70, Color(1, 0.85, 0.25), Vector3(-3.2, 3.75, 5.5))
 	for i in SLOT_X.size():
 		var x: float = SLOT_X[i]
+		if harm:
+			klopfer.bauen(i, Vector3(x, 0, SLOT_Z))
+			schild_lbl.append(_anzeige("KOKOS-KLOPFER", 0.86, 0.2, Color(1, 0.95, 0.6), Vector3(x, 2.62, SLOT_Z - 0.09)))
+			_anzeige("Oben zuschlagen!", 0.76, 0.17, Color(1, 0.85, 0.3), Vector3(x, 0.24, SLOT_Z - 0.66))
+			continue
 		_mi("Automat%d" % i, Vector3(x, 0, SLOT_Z))
 		levers.append(_mi("Hebel", Vector3(x, 0, SLOT_Z) + HEBEL_POS))
 		var rs := []
@@ -234,7 +276,8 @@ func _build() -> void:
 		var teil := _mi(pn, main.glb_pos("res://models/affe.glb", pn), dealer, "res://models/affe.glb")
 		if pn.begins_with("AffeArm"):
 			dealer_arme.append(teil)
-	_mi("Fliege", Vector3(0, 1.08, -0.3), dealer)
+	if not harm:
+		_mi("Fliege", Vector3(0, 1.08, -0.3), dealer)
 	_haengeschild("Affen-Hütchen", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
 	# Hoch oder Tief: Tisch, grosse Spielkarte, Papagei als Kartengeber
 	_mi("Spieltisch", HL_POS)
@@ -263,7 +306,7 @@ func _build() -> void:
 	geld.position = HL_POS + Vector3(0, 1.1, -0.5)
 	hall.add_child(geld)
 	for t in [[1, HUT_POS, 0.88, 0.82], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
-		for i in 3:
+		for i in (0 if harm else 3):
 			chips[t[0]].append(_mi("Chips%d" % i, t[1] + CHIP_POS - Vector3(i * 0.34, 0, 0)))
 		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1 + t[3], 0.42))
 		tt.scale = Vector3.ONE * 0.85
@@ -379,6 +422,10 @@ func _walze_stellen(k: int, r: int, p: float) -> void:
 
 func _gewinn_tafel() -> void:
 	var gt := _mi("GewinnTafel", Vector3(0.75, 2.0, 5.66))
+	if harm:
+		_anzeige("SO GEHT ES", 0.95, 0.26, Color(1, 0.85, 0.3), Vector3(0, 0.95, -0.09), gt)
+		_anzeige("Alles hier ist umsonst.\n\nKokos-Klopfer:\nHau zu, wenn die\nNuss ganz oben ist.\n\nAffen-Nuss:\nSchau genau hin,\nwo sie steckt.\n\nPapageien-Zahlen:\nIst die nächste\nhöher oder tiefer?", 1.05, 1.75, Color(1, 0.95, 0.8), Vector3(0, -0.18, -0.09), gt)
+		return
 	_anzeige("GEWINNE", 0.75, 0.24, Color(1, 0.85, 0.3), Vector3(0, 1.08, -0.09), gt)
 	for k in 6:
 		var i := 5 - k  # oben der Jackpot
@@ -422,6 +469,8 @@ func _process(delta: float) -> void:
 			var tief := 0.045 if b == lvl[k] else 0.0  # der gewählte Knopf bleibt gedrückt
 			knoepfe[k][b].position.y = move_toward(knoepfe[k][b].position.y, KNOPF_POS.y - tief, delta * 0.5)
 			knoepfe[k][b].material_overlay = glanz if b == lvl[k] else null
+	if harm:
+		klopfer.tick(delta)
 	_hut_tick(delta)
 	_hl_tick(delta)
 	var cheer := dealer_cheer > 0.0
@@ -431,24 +480,26 @@ func _process(delta: float) -> void:
 
 ## Alles, was geschrieben steht: Jackpot, Einsatz an den Automaten, Ergebnis, Tafeln auf den Tischen
 func _texte() -> void:
-	jack_lbl.text = "JACKPOT\n%s + 100x Einsatz" % main.fmt(jackpot())
+	var ohne := gratis()
+	jack_lbl.text = "KOKOS-KLOPFER\nBring die Glocke zum Läuten!" if harm else ("Heute ist hier\nalles umsonst!" if ohne else "JACKPOT\n%s + 100x Einsatz" % main.fmt(jackpot()))
 	for k in schild_lbl.size():
-		_schreibe(einsatz_lbl[k], "Einsatz  %s" % main.fmt(bet(lvl[k])))
+		if not harm:
+			_schreibe(einsatz_lbl[k], "Gratis!" if ohne else "Einsatz  %s" % main.fmt(bet(lvl[k])))
 		var l: Label3D = schild_lbl[k]
 		if schild_bis[k] > 0.0 and anim_t > schild_bis[k]:
 			schild_bis[k] = 0.0
-			_schreibe(l, "HOLZ-BANDIT")
+			_schreibe(l, "KOKOS-KLOPFER" if harm else "HOLZ-BANDIT")
 			l.modulate = Color(1, 0.95, 0.6)
 		elif schild_bis[k] > 0.0 and schild_gut[k]:
 			l.modulate = Color(1, 0.95, 0.5) if main.cfg.sanft or int(anim_t * 6.0) % 2 == 0 else Color(0.5, 1.0, 0.5)
-	_schreibe(tafeln[1], hut_msg if hut_msg != "" else "Wo ist die Nuss?\nEinsatz  %s" % main.fmt(bet(lvl[4])))
-	_schreibe(tafeln[2], hl_msg if hl_msg != "" else "Höher oder tiefer?\nEinsatz  %s" % main.fmt(bet(lvl[5])))
+	_schreibe(tafeln[1], hut_msg if hut_msg != "" else ("Wo ist\ndie Nuss?" if ohne else "Wo ist die Nuss?\nEinsatz  %s" % main.fmt(bet(lvl[4]))))
+	_schreibe(tafeln[2], hl_msg if hl_msg != "" else ("Höher oder\ntiefer?" if ohne else "Höher oder tiefer?\nEinsatz  %s" % main.fmt(bet(lvl[5]))))
 
 
 func _spin_tick(k: int, delta: float) -> void:
 	var s: Dictionary = spins[k]
 	s.t += delta
-	for r in 3:
+	for r in (0 if harm else 3):
 		var stop := 0.6 + 0.5 * r
 		var ziel := float(s.res[r])
 		if s.t < stop:
@@ -460,13 +511,15 @@ func _spin_tick(k: int, delta: float) -> void:
 			if not s.get("stop%d" % r, false):
 				s["stop%d" % r] = true
 				main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), -2.0, 0.8 + 0.1 * r)
-	levers[k].rotation.x = -1.35 * (smoothstep(0.0, 0.22, s.t) - smoothstep(0.3, 0.75, s.t))
+	if not harm:
+		levers[k].rotation.x = -1.35 * (smoothstep(0.0, 0.22, s.t) - smoothstep(0.3, 0.75, s.t))
 	if s.t < SPIN_SECS:
 		return
 	spins.erase(k)
-	levers[k].rotation.x = 0.0
-	for r in 3:
-		_walze_stellen(k, r, float(s.res[r]))
+	if not harm:
+		levers[k].rotation.x = 0.0
+		for r in 3:
+			_walze_stellen(k, r, float(s.res[r]))
 	schild_bis[k] = anim_t + (6.0 if s.gut else 3.0)
 	schild_gut[k] = s.gut
 	schild_lbl[k].modulate = Color(1, 0.6, 0.45)
@@ -477,7 +530,7 @@ func _spin_tick(k: int, delta: float) -> void:
 		main.play_sfx("coin", ort, -2.0, 1.2)
 	else:
 		main.play_sfx("pop", ort, -2.0, 0.6)
-	if s.win > 0.0:
+	if s.win > 0.0 and not harm:
 		_muenzen(k, 14 if s.gut else 4)
 
 
@@ -576,23 +629,23 @@ func _hl_tick(delta: float) -> void:
 
 func _karte_malen() -> void:
 	var c := int(hl_local.get("card", 0))
-	card_lbl.text = KARTE[c] if c > 1 else "?"
+	card_lbl.text = (str(c) if harm else KARTE[c]) if c > 1 else "?"
 	card_lbl.modulate = Color(0.75, 0.1, 0.1) if c % 2 == 0 else Color(0.1, 0.1, 0.12)
 
 
 ## Welche Teile auf den Tischen liegen: vor dem Spiel Chips und Stapel, im Spiel Pfeile und der Gewinn
 func _tische_zeigen() -> void:
 	var an: bool = hl_local.get("active", false)
-	for i in 3:
-		chips[1][i].visible = hut_phase == "" or i == lvl[4]
-		chips[2][i].visible = not an
+	for i in chips[1].size():
+		chips[1][i].visible = not gratis() and (hut_phase == "" or i == lvl[4])
+		chips[2][i].visible = not gratis() and not an
 		for t in 2:
 			chips[t + 1][i].position.z = (HUT_POS if t == 0 else HL_POS).z + CHIP_POS.z + (0.14 if i == lvl[4 + t] else 0.0)  # der gewählte Stapel ist zum Affen geschoben
 	for p in pfeile:
 		p.visible = an
 	for c in geld.get_children():
 		c.free()
-	if an:
+	if an and not harm:
 		var n := clampi(3 + int(float(hl_local.mult) * 4.0), 3, 36)
 		for i in n:
 			var m := _mi("HallenMuenze", Vector3([0.0, 0.17, -0.17][i % 3], 0.014 + 0.028 * (i / 3), 0.0), geld)
@@ -621,8 +674,10 @@ func target(pp: Vector3) -> Array:
 func teile(spiel: int, k := 0) -> Array:
 	if spiel == 0:
 		var o := Vector3(SLOT_X[k], 0, SLOT_Z)
+		if harm:
+			return [[0, o + Vector3(0, 1.4, -0.2)]]
 		var l := [[0, o + HEBEL_POS + Vector3(0, 0.45, 0)], [0, o + Vector3(0, 1.6, -0.4)]]
-		for b in 3:
+		for b in (0 if gratis() else 3):
 			l.append([b + 1, o + KNOPF_POS - Vector3(b * 0.3, 0, 0)])
 		return l
 	var tisch := HUT_POS if spiel == 1 else HL_POS
@@ -635,7 +690,7 @@ func teile(spiel: int, k := 0) -> Array:
 			return [[99, tisch]]
 		return [[10, tisch + Vector3(PFEIL_X, 1.55, 0.05)], [11, tisch + Vector3(-PFEIL_X, 1.55, 0.05)], [12, tisch + Vector3(0, 1.15, -0.5)]]
 	var l := [[0, tisch + Vector3(0, 1.6, 1.0)], [0, tisch + Vector3(0, 1.2, 0)]] if spiel == 1 else [[0, tisch + STAPEL_POS + Vector3(0, 0.2, 0)], [0, tisch + Vector3(0, 1.6, 0.2)]]
-	for b in 3:
+	for b in (0 if gratis() else 3):
 		l.append([b + 1, tisch + CHIP_POS + Vector3(-b * 0.34, 0.08, 0)])
 	return l
 
@@ -667,6 +722,8 @@ func teil_node(t: Array) -> Node3D:
 	if headless or t.size() < 4:
 		return null
 	var n := int(t[3])
+	if int(t[1]) == 0 and harm:
+		return klopfer.hammer[t[2]]
 	if int(t[1]) == 0:
 		return levers[t[2]] if n == 0 else knoepfe[t[2]][n - 1]
 	if n >= 1 and n <= 3:
@@ -681,6 +738,10 @@ func teil_node(t: Array) -> Node3D:
 
 func prompt(t: Array) -> String:
 	var spiel := int(t[1])
+	if spiel == 0 and harm:
+		return klopfer.prompt(int(t[2]))
+	if t.size() < 4 and gratis():
+		return ["Schau den Hebel an", "Schau den Affen an", "Schau die Zahlen an"][spiel]
 	if t.size() < 4:
 		return ["Schau den Hebel oder einen Knopf an", "Schau den Affen oder die Chips an", "Schau die Karten oder die Chips an"][spiel]
 	var n := int(t[3])
@@ -691,6 +752,8 @@ func prompt(t: Array) -> String:
 		return "%s %s: %s" % ["Eingestellt: Einsatz" if lvl[i] == n - 1 else "[E] Einsatz", ["klein", "mittel", "groß"][n - 1], main.fmt(bet(n - 1))]
 	match n:
 		0:
+			if gratis():
+				return ["[E] Hebel ziehen, das kostet nichts", "[E] Mischen lassen", "[E] Eine Zahl aufdecken"][spiel]
 			if main.money < bet(lvl[i]):
 				return "Zu wenig Geld für den Einsatz: %s" % main.fmt(bet(lvl[i]))
 			return ["[E] Hebel ziehen: %s", "[E] Mischen lassen: %s", "[E] Karte ziehen: %s"][spiel] % main.fmt(bet(lvl[i]))
@@ -698,6 +761,8 @@ func prompt(t: Array) -> String:
 			return "[E] Die nächste Karte ist höher" if int(hl_local.card) < 14 else "Höher als A geht nicht"
 		11:
 			return "[E] Die nächste Karte ist tiefer" if int(hl_local.card) > 2 else "Tiefer als 2 geht nicht"
+		12 when hl_local.get("frei", false):
+			return "[E] Aufhören mit %d richtigen" % int(hl_local.streak) if int(hl_local.streak) > 0 else "Rate erst einmal"
 		12:
 			return "[E] Geld nehmen: %s" % main.fmt(float(hl_local.bet) * float(hl_local.mult)) if int(hl_local.streak) > 0 else "Rate erst einmal, dann kannst du Geld nehmen"
 		20, 21, 22:
@@ -721,11 +786,14 @@ func use(t: Array) -> void:
 	match n:
 		0:
 			if spiel == 0:
-				req_slot.rpc_id(1, i, lvl[i])
+				if harm:
+					klopfer.druecken(i)
+				else:
+					req_slot.rpc_id(1, i, lvl[i])
 			elif spiel == 1:
-				req_hut_start.rpc_id(1, lvl[4])
+				req_hut_start.rpc_id(1, -1 if harm else lvl[4])
 			else:
-				req_hl_start.rpc_id(1, lvl[5])
+				req_hl_start.rpc_id(1, -1 if harm else lvl[5])
 		10, 11:
 			req_hl_guess.rpc_id(1, n == 10)
 		12:
@@ -758,6 +826,12 @@ func _host_tick(delta: float) -> void:
 	if tick_acc < 1.0:
 		return
 	tick_acc = 0.0
+	if bool(main.prog.get("ohne_einsatz", false)) != harm and not main.prog.is_empty():  # auch wenn der Spielstand aus der anderen Fassung kommt
+		if harm:
+			main.prog["ohne_einsatz"] = true
+		else:
+			main.prog.erase("ohne_einsatz")
+		main.sync_prog.rpc(main.prog)
 	for s in hut.keys():
 		hut[s].t += 1.0
 		if hut[s].t > LANGE_WEG or not _near(s, HUT_POS, 7.0):
@@ -822,13 +896,28 @@ func req_slot(k: int, lvl: int) -> void:
 	if not _near(s, Vector3(SLOT_X[k], 0, SLOT_Z - 1.1), 3.0):
 		return
 	var b := bet(lvl)
-	if not _pay(s, b, true):
-		return
+	var res := []
+	var ev := []
+	if lvl < 0:  # Kokos-Klopfer: -1 - Kraft
+		var q := clampi(-1 - lvl, 0, 100)
+		ev = klopfer.host(s, q) + [false]
+		res = [q, q + 1, q + 2, 1]
+	else:
+		if gratis():  # Freund mit Automaten-Fassung beim Steam-Gastgeber: ein paarmal am Tag, kein Topf
+			if not main.funktionen.heute_frei(s, "klopfer", GRATIS_AM_TAG):
+				main._tell(s, "Für heute ist hier Schluss. Morgen darfst du wieder!")
+				return
+			main.funktionen.heute_plus(s, "klopfer")
+			b = main.funktionen.preis(1.0)
+		elif not _pay(s, b, true):
+			return
+		res = [_roll(), _roll(), _roll()]
+		if gratis() and res == [5, 5, 5]:
+			res = [4, 4, 4]
+		main.prog["jackpot"] = jackpot() + (0.0 if gratis() else b * JACKPOT_CUT)
+		ev = slot_eval(res, b)
 	busy[k] = true
-	main.prog["jackpot"] = jackpot() + b * JACKPOT_CUT
-	var res := [_roll(), _roll(), _roll()]
-	var ev := slot_eval(res, b)
-	slot_spin.rpc(k, res, s, float(ev[0]), String(ev[1]), float(ev[0]) > b)
+	slot_spin.rpc(k, res, s, float(ev[0]), String(ev[1]), res[0] >= klopfer.GLOCKE if lvl < 0 else float(ev[0]) > b)
 	await get_tree().create_timer(SPIN_SECS).timeout
 	busy[k] = false
 	if not main.in_game:
@@ -840,7 +929,7 @@ func req_slot(k: int, lvl: int) -> void:
 		main._send_team(0, "JACKPOT!!! %s knackt am Holz-Bandit %s!" % [main._pname(s), main.fmt(ev[0])])
 	if float(ev[0]) > 0.0:
 		_pay(s, float(ev[0]), false)
-	else:
+	elif lvl >= 0:
 		main.funktionen.pech.reinfall(s)
 
 
@@ -849,10 +938,14 @@ func slot_spin(k: int, res: Array, peer: int, win: float, msg: String, gut: bool
 	if headless:
 		return
 	var txt := msg if win <= 0.0 else "%s\n+%s" % [msg, main.fmt(win)]
-	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut, "von": walz_pos[k].duplicate()}
+	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut, "von": [] if harm else walz_pos[k].duplicate()}
 	schild_bis[k] = 0.0
+	if harm:
+		if res.size() < 4:
+			spins[k].msg = "Volltreffer!" if gut else "Fast bis oben!"
+		klopfer.treffer(k, res, gut)
 	schild_lbl[k].modulate = Color(1, 0.95, 0.6)
-	_schreibe(schild_lbl[k], "Viel Glück!")
+	_schreibe(schild_lbl[k], "Zack!" if harm else "Viel Glück!")
 	main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), 0.0, 0.6)
 
 
@@ -863,8 +956,8 @@ func req_hut_start(lvl: int) -> void:
 	var s: int = main._sender()
 	if not hut.is_empty() or hut_sperre > Time.get_ticks_msec() or not _near(s, HUT_POS - Vector3(0, 0, 1.2), 3.5):
 		return
-	var b := bet(lvl)
-	if not _pay(s, b, true):
+	var b := 0.0 if lvl < 0 else bet(lvl)
+	if b > 0.0 and not _pay(s, b, true):
 		return
 	var plan := hut_mischplan(int(hut_serie.get(s, 0)))
 	hut[s] = {"bet": b, "t": 0.0, "ball": hut_ball(plan)}
@@ -923,10 +1016,13 @@ func req_hut_pick(i: int) -> void:
 		g = b
 		if main.funktionen.heute_frei(s, "huetchen", HUT_PREISE):
 			main.funktionen.heute_plus(s, "huetchen")
-			g += minf(b, main.funktionen.preis(HUT_BONUS))
+			g += minf(b, main.funktionen.preis(HUT_BONUS)) if b > 0.0 else main.funktionen.preis(GRATIS_NUSS)
+		elif b <= 0.0:
+			main._tell(s, "Der Affe hat heute nichts mehr zu verschenken. Aber du hast gute Augen!")
 		else:
 			main._tell(s, "Der Affe hat heute nichts mehr zu verschenken. Deinen Einsatz bekommst du zurück.")
-		_pay(s, g, false)
+		if g > 0.0:
+			_pay(s, g, false)
 	hut_reveal.rpc(s, i, ball, g)
 
 
@@ -941,9 +1037,10 @@ func hut_reveal(peer: int, pick: int, ball: int, won: float) -> void:
 		hut_auf[ball] = 0.9  # erst deine Schale, dann die richtige
 	nut.position = _schale_ort(ball - 1, 0.08)
 	nut.visible = true
-	dealer_cheer = 0.0 if won > 0.0 else 1.6  # der Affe freut sich, wenn du verlierst
-	hut_msg = "Richtig!\n+%s" % main.fmt(won) if won > 0.0 else "Daneben!\nDer Affe kichert."
-	main.play_sfx("klingel" if won > 0.0 else "pop", wpos(HUT_POS), 0.0, 1.0 if won > 0.0 else 0.6)
+	var gut := pick == ball
+	dealer_cheer = 0.0 if gut else 1.6  # der Affe freut sich, wenn du verlierst
+	hut_msg = ("Richtig!\n+%s" % main.fmt(won) if won > 0.0 else "Richtig!") if gut else "Daneben!\nDer Affe kichert."
+	main.play_sfx("klingel" if gut else "pop", wpos(HUT_POS), 0.0, 1.0 if gut else 0.6)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -971,10 +1068,10 @@ func req_hl_start(lvl: int) -> void:
 	var s: int = main._sender()
 	if not hl.is_empty() or not _near(s, HL_POS - Vector3(0, 0, 1.2), 3.5):
 		return
-	var b := bet(lvl)
-	if not _pay(s, b, true):
+	var b := 0.0 if lvl < 0 else bet(lvl)
+	if b > 0.0 and not _pay(s, b, true):
 		return
-	hl[s] = {"bet": b, "card": randi_range(2, 14), "mult": 1.0, "streak": 0, "t": 0.0}
+	hl[s] = {"bet": b, "frei": b <= 0.0, "card": randi_range(2, 14), "mult": 1.0, "streak": 0, "t": 0.0}
 	_hl_send(s, hl[s].merged({"active": true, "msg": "Höher oder\ntiefer?"}))
 
 
@@ -1000,14 +1097,23 @@ func req_hl_guess(up: bool) -> void:
 		_hl_send(s, st.merged({"active": true, "msg": "Gleich!\nRate nochmal."}))
 		return
 	if (c2 > int(st.card)) != up:
+		if st.frei:  # ohne Einsatz verliert man auch nichts: was bis hier richtig war, zählt
+			st.card = c2
+			hl_cash_for(s, "Leider falsch!")
+			return
 		hl.erase(s)
 		_hl_send(s, st.merged({"active": false, "card": c2, "msg": "Leider falsch,\nalles weg!"}))
 		return
 	st.card = c2
 	st.mult = float(st.mult) * HL_EDGE / p
 	st.streak = int(st.streak) + 1
-	if float(st.mult) >= HL_MAX:
+	if st.frei:
+		st.mult = 1.0 + 0.5 * int(st.streak)
+	if float(st.mult) >= HL_MAX or (st.frei and int(st.streak) >= GRATIS_RATEN_MAX):
 		hl_cash_for(s)
+		return
+	if st.frei:
+		_hl_send(s, st.merged({"active": true, "msg": "Richtig!\n%d in Folge" % int(st.streak)}))
 		return
 	_hl_send(s, st.merged({"active": true, "msg": "Richtig! %d in Folge\nGewinn  %s" % [int(st.streak), main.fmt(float(st.bet) * float(st.mult))]}))
 
@@ -1018,11 +1124,19 @@ func req_hl_cash() -> void:
 		hl_cash_for(main._sender())
 
 
-func hl_cash_for(s: int) -> void:
+func hl_cash_for(s: int, warum := "Gut geraten!") -> void:
 	if not hl.has(s):
 		return
 	var st: Dictionary = hl[s]
 	hl.erase(s)
+	if st.frei:
+		var g := 0.0
+		if int(st.streak) > 0 and main.funktionen.heute_frei(s, "hochtief", GRATIS_AM_TAG):
+			main.funktionen.heute_plus(s, "hochtief")
+			g = main.funktionen.preis(GRATIS_RATEN * int(st.streak))
+			_pay(s, g, false)
+		_hl_send(s, st.merged({"active": false, "msg": "%s\n+%s" % [warum, main.fmt(g)] if g > 0.0 else warum, "won": g}))
+		return
 	var win := float(st.bet) * float(st.mult)
 	_pay(s, win, false)
 	_hl_send(s, st.merged({"active": false, "msg": "Kasse gemacht!\n+%s" % main.fmt(win), "won": win}))
@@ -1062,6 +1176,8 @@ func selbsttest() -> Array:
 				f.append("halle teil %d/%d" % [spiel, p[0]])
 	var p1: Node3D = main._player(1)
 	var alt := p1.global_position
+	var war := harm
+	harm = false
 	main.money = 100000.0
 	setze_einsatz(4, 2)
 	p1.global_position = wpos(HUT_POS - Vector3(0, 0, 1.4)) + Vector3(0, 0.3, 0)
@@ -1097,4 +1213,5 @@ func selbsttest() -> Array:
 		f.append("halle weggelaufen %f" % (g - main.money))
 	p1.global_position = alt
 	setze_einsatz(4, 0)
+	harm = war
 	return f
