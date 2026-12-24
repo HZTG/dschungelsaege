@@ -157,15 +157,15 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_fuenf", func():  # alle Plätze besetzt
 		var k := 0
-		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[1]) == int(i))):
+		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
 			var p: Node3D = ma._spawn_player(203 + k)
 			p.player_name = ["Tom", "Holzfäller-Lena"][k]
 			p.global_position = ma.dorf.spot_pos()
 			platz_geben(203 + k, instr, 1, -1, false)
 			for i in 3:
 				await get_tree().process_frame
-			p.global_position = ort(instr) * STEHT
-			p.model.rotation.y = ort(instr).basis.get_euler().y
+			p.global_position = ort(wer[203 + k][1]) * STEHT
+			p.model.rotation.y = ort(wer[203 + k][1]).basis.get_euler().y
 			_vor(203 + k, bild_t)
 			pkt[203 + k] = [2200 - k * 700, 3]
 			k += 1

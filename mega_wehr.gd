@@ -16,7 +16,7 @@ var klebt := 0.0
 var blatt: MeshInstance3D
 var faellt := false
 var gesagt := false
-var freund_blatt := {}       # Peer -> [letzte Höhe, Tempo, Blatt], damit Freunde das Blatt auch sehen
+var freund_blatt := {}       # Peer -> [letzte Höhe, Tempo, Blatt, Höhe beim Losfallen], damit Freunde das Blatt auch sehen
 
 
 ## Womit wehrt er sich gerade? n zählt hoch
@@ -132,11 +132,14 @@ func _freunde(delta: float) -> void:
 		if p == main.local_player:
 			continue
 		var y: float = p.global_position.y
-		var e: Array = freund_blatt.get_or_add(p.peer_id, [y, 0.0, null])
+		var e: Array = freund_blatt.get_or_add(p.peer_id, [y, 0.0, null, y])
 		e[1] = lerpf(e[1], clampf((y - e[0]) / maxf(delta, 0.001), -30.0, 30.0), minf(1.0, delta * 8.0))
 		e[0] = y
 		if not segelt(g.hier(p.global_position), e[1]):
 			_freund_weg(e)
+			e[3] = y
+			continue
+		if e[3] - y < 4.0:  # nur ein kleiner Hüpfer
 			continue
 		if not is_instance_valid(e[2]):
 			e[2] = g.bau.teil("MABlatt", g.node, Vector3.ZERO)

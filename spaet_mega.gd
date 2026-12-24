@@ -938,32 +938,37 @@ func _wahl_bauen() -> void:
 		sch.position = WAHL[k] + Vector3(0, 0.08, 0)
 		sch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wahl_n.add_child(sch)
-		wahl_l.append([sch, _tafel("waldzonen", "RiesenTafel", Vector3(8.4 * (2 * k - 1), 0, -25.6), 1.9, 1.49, 460)])
-	wahl_warten = _tafel("waldzonen", "RiesenTafel", Vector3(0, 0, -25.0), 2.1, 1.49, 460)
+		wahl_l.append([sch, _tafel("waldzonen", "RiesenTafel", Vector3(9.6 * (2 * k - 1), 0, -26.0), 2.2, 1.49, 460)])
+	wahl_warten = _tafel("waldzonen", "RiesenTafel", Vector3(0, 0, -23.6), 2.3, 1.49, 460)
 	wahl_platz = []
 	for i in 5:  # leere Plätze mit Namen für die, die noch fehlen
-		var o := Vector3(-3.4 + 1.7 * i, 0, -27.2 - 0.25 * absf(i - 2))
-		var b := _tafel("ziele", "WahlSchild", o + Vector3(0, 0, 0.75), 1.75, 1.06, 180)
+		var o := Vector3(2.1 * (i - 2), 0, -26.0 - 0.2 * absf(i - 2))
+		var b := _tafel("ziele", "WahlSchild", o + Vector3(0, 0, 0.75), 2.4, 1.06, 180)
 		var st := MeshInstance3D.new()
 		st.mesh = main.glb_mesh("res://models/band.glb", "Stumpf")
-		st.scale = Vector3.ONE * 0.5
-		st.position.z = -0.4
+		st.scale = Vector3.ONE * 0.4
+		st.position.z = -0.34
 		st.rotation.y = i * 1.3
 		b[0].get_parent().add_child(st)
 		wahl_platz.append(b)
 
 
-## Holztafel mit Schrift vorne und hinten. Gibt [Schrift vorne, Schrift hinten] zurück, beide hängen an der Tafel
+## Zwei Holztafeln Rücken an Rücken, damit der Pfosten auf keiner Seite vor der Schrift steht. Gibt beide Schriften zurück, ihr Elternknoten ist die Tafel
 func _tafel(datei: String, mesh: String, o: Vector3, gross: float, mitte_y: float, breit: int) -> Array:
-	var t := MeshInstance3D.new()
-	t.mesh = main.glb_mesh("res://models/%s.glb" % datei, mesh)
-	t.position = o
-	t.scale = Vector3.ONE * gross
-	wahl_n.add_child(t)
-	var kasten: AABB = t.mesh.get_aabb()
+	var n := Node3D.new()
+	n.position = o
+	n.scale = Vector3.ONE * gross
+	wahl_n.add_child(n)
 	var l := []
 	for v in 2:
-		var s: Label3D = sp.d.schild("", t, Vector3(0, mitte_y, kasten.position.z - 0.02 if v == 0 else kasten.end.z + 0.02), 46, Color(0.24, 0.13, 0.05), PI if v == 0 else 0.0)
+		var t := MeshInstance3D.new()
+		t.mesh = main.glb_mesh("res://models/%s.glb" % datei, mesh)
+		t.rotation.y = PI * v
+		n.add_child(t)
+		var vorn: float = t.mesh.get_aabb().position.z - 0.02
+		var s: Label3D = sp.d.schild("", n, Vector3(0, mitte_y, vorn if v == 0 else -vorn), 46, Color(1.0, 0.93, 0.74), PI * (1 - v))
+		s.outline_size = 14
+		s.outline_modulate = Color(0.2, 0.1, 0.04)
 		s.double_sided = false
 		s.width = breit
 		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1440,6 +1445,7 @@ func _warte_probe() -> Array:
 	if int(wahl_st[4]) != 0 or not wahl_st[6].is_empty():
 		f.append("mega wahl zählt Schläfer %s" % [wahl_st])
 	p.stille = 0.0
+	wahl_w = -1  # sonst zählt die Wartezeit gleich als Zeit im Kreis
 	_wahl_takt(WARTE_S)
 	if int(wahl_st[4]) != 0:
 		f.append("mega wahl wartet ewig %s" % [wahl_st])

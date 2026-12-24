@@ -963,7 +963,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
 			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
 			if schlaeft():  # der Kopf sinkt auf die Brust
-				hx = 0.6
+				hx = -0.6
 	if idle_kind != "sitzen":
 		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
 		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
