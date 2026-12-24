@@ -207,7 +207,7 @@ func bude_bauen(st: Node3D) -> void:
 		dosen.append(_mi("Dose%d" % (i % 2), wagen))
 	ring = _mi("Ziel", st)
 	nuss = _mi("Kokosnuss", st)
-	sp._schrift("DOSENWERFEN", st, Vector3(0, 3.02, -1.08), 58, Color(1, 0.96, 0.85))
+	sp._schrift("DOSENWERFEN", st, Vector3(0, 3.02, -1.08), 46, Color(1, 0.96, 0.85))
 	_aufraeumen(DOSEN)
 
 

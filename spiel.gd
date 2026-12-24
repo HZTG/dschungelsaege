@@ -210,7 +210,7 @@ func _tisch_bauen() -> void:
 		stand.turm_bauen(tisch)
 		willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs and not headless else {}
 		if not headless:
-			h._haengeschild("BALKEN-TURM", Color(1, 0.8, 0.35), TISCH + Vector3(0, 2.75, 0.6), 32)
+			h._haengeschild("BALKEN-TURM", Color(1, 0.8, 0.35), TISCH + Vector3(0, 3.0, 0.6), 32)
 		return
 	if headless:
 		return

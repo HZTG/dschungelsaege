@@ -21,7 +21,7 @@ for k in range(9):
     b.append(box((0.275, 0.09, 0.72), (-1.13 + k * 0.2825, 0.72, 0.5), ROT if k % 2 else WEISS, 0.02))
 b.append(box((2.75, 0.4, 0.09), (0, 0.76, 0.9), HOLZ, 0.03))
 b += [dreh([(0.16, 0), (0.24, 0.16), (0.27, 0.18), (0.25, 0.22), (0.18, 0.2)], [SEIL, HOLZ], 12, (-0.98, 0.74, 0.945))]
-b += [ico(0.1, (-0.98 + x, 0.74 + y, 1.15 + z), KOKO, 2) for x, y, z in ((-0.09, 0.05, 0), (0.09, 0.06, 0), (0, -0.09, 0), (0, 0.01, 0.12))]
+b += [ico(0.1, (-0.98 + x, 0.74 + y, 1.09 + z), KOKO, 2) for x, y, z in ((-0.09, 0.05, 0), (0.09, 0.06, 0), (0, -0.09, 0))]   # flach, sonst verdeckt der Korb die Dosen
 # Schiene auf zwei Böcken
 b += [box((2.5, 0.12, 0.08), (0, -0.35, 1.0), HOLZD, 0.02)] + [box((0.12, 0.3, 0.9), (x, -0.35, 0.55), HOLZ, 0.03) for x in (-1.0, 0, 1.0)]
 b += [cyl(0.07, 0.16, (x, -0.35, 1.07), GELB, 8, rot=(pi / 2, 0, 0)) for x in (-1.24, 1.24)]
@@ -56,7 +56,7 @@ t += [cyl(0.07, 2.5, (0, 0, 2.42), HOLZ, 8, rot=(0, pi / 2, 0))] + [cyl(0.085, 0
 teile.append(join(t, "TurmTisch"))
 teile.append(join([box((0.24, 0.2, 0.08), (0, 0, 0.0), ROT, 0.03)] + [cyl(0.06, 0.05, (x, y, 0.06), GELB, 10, rot=(pi / 2, 0, 0)) for x in (-0.08, 0.08) for y in (-0.1, 0.1)], "KranHaken"))
 teile.append(join([cyl(0.014, 1.0, (0, 0, 0.5), SEIL, 5)], "Seil"))
-for i, (m, k) in enumerate(((HOLZ, KERN), (RINDE, KERN2))):
+for i, (m, k) in enumerate(((KERN, HOLZ), (KERN2, HOLZD))):
     p = [(-0.15, 0.0), (-0.15, 0.09), (-0.12, 0.12), (0.12, 0.12), (0.15, 0.09), (0.15, 0.0)]
     r = [[Vector((x, y, z)) for y, z in p] for x in (-0.5, -0.49, 0.49, 0.5)]
     teile.append(join([loft(r, lambda q, b, m=m, k=k: k if q != 1 else m)], "Balken%d" % i))

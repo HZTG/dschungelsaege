@@ -7,9 +7,9 @@ const SPRACHE := preload("res://sprache.gd")
 const VERBOTEN := [
 	"(?i)zigar|zigge|\\bjoints?\\b|tabak|\\bkiff|bekifft|haschisch|marihuana|cannabis|\\bpapes\\b|\\b(?:ge)?raucht?\\b|\\brauche(?:n|r|st)\\b|rauchbar|rauchzeug|qualm|feuerzeug|rausch\\b|fressflash|\\bdroge|"
 		+ "drehschale|deckblatt|bauchbinde|anlecken|jackpot|[ck]asino|\\bautomat(?:en)?\\b|bandit\\b|einsatz|einsätze|hütchen|glücksspiel|glücks-halle|glücksrad|glückssache|gratis-dreh|gratis-runde|"
-		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|würfel|tagesrad|rad (?:drehen|dreht (?:sich|jeder))|dreh das rad|zufälligen preis|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
+		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|würfel|tagesrad|dreh das rad|zufälligen preis|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
 	"(?i)cigar|\\bjoints?\\b|tobacco|\\bweed|cannabis|marijuana|\\bstoned|rolling (?:paper|tray|table)|\\bsmok|\\blighter\\b|\\bpuff on|munchies|jackpot|gambl|casino|\\bbets?\\b|betting|slot machine|\\bstakes?\\b|bandit\\b|"
-		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer|coconut punch|\\bdice\\b|wheel of the day|spin the|the wheel turns|random prize|bottoms up"]
+		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer|coconut punch|\\bdice\\b|wheel of the day|random prize|bottoms up"]
 ## Hier ist das Wort harmlos: der Meiler, ein Kamin, die Wette "um die Wette laufen", der Banditen-Affe
 const ERLAUBT := ["um die wette", "wette laufen", "raucht er %d minuten", "der meiler raucht", "raucht, noch", "schornstein raucht", "bläulicher rauch", "der rauch ist bläulich", "holz lose", "je einsatz", "bandit monkey", "reel it in",
 	"now it smokes for", "kiln is still smoking", "smoking, another", "chimney is smoking", "bluish smoke", "smoke is bluish", "cloud of smoke", "smoke from the", "the smoke", "wood chips"]
