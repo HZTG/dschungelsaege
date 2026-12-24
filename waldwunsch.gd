@@ -267,6 +267,9 @@ func bild(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable(
 		main.build_all_near(ort().p)
 		await get_tree().create_timer(1.5).timeout
 		main._pose(xf() * von, xf() * auf_, neig)
+		var m := radius() * 0.75
+		for t in main.stationen._treffer(node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-m, 0.3, -m), Vector3(m * 2.0, 4.0, m * 2.0))):
+			print("WALDCHECK %s %s" % [wer, t.get_path()])  # steckt etwas Fremdes im Platz?
 		if tun.is_valid():
 			await tun.call()])
 
