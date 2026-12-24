@@ -9,7 +9,8 @@ extends Node
 const KOPIE := preload("res://weltkopie.gd")
 const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
-const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0]
+const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
+const STILL_WEG := 15.0            # so lange kommt nichts mehr von einem Mitspieler, dann wird seine Figur weggeräumt (ENet allein braucht rund 40 Sekunden)
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
@@ -321,6 +322,24 @@ func _marke_lesen() -> Dictionary:
 	if not d is Dictionary or not d.get("code") is String or not KOPIE._zahl(d.get("v")) or not KOPIE._zahl(d.get("zeit")):
 		return {}
 	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
+
+
+## Wer still ist, bekommt von ENet nur noch 3 statt 30 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
+## Der Host achtet auf alle, ein Gast nur auf den Host. Danach geht alles den gewohnten Weg (gast_weg, getrennt).
+func _stille(mp: MultiplayerPeer) -> void:
+	if not mp is ENetMultiplayerPeer:
+		return
+	for p in main.players_node.get_children():
+		var lange: bool = p.stille > STILL_WEG
+		if lange == p.has_meta("still") or p.is_local() or not multiplayer.is_server() and p.peer_id != 1 or not p.peer_id in multiplayer.get_peers():
+			continue
+		if lange:
+			p.set_meta("still", true)
+			mp.get_peer(p.peer_id).set_timeout(32, 1000, 3000)
+		else:
+			p.remove_meta("still")
+			mp.get_peer(p.peer_id).set_timeout(32, 5000, 30000)
+		_sag("STILL %d %s" % [p.peer_id, lange])
 
 
 # ---------------------------------------------------------------- Host: wer kommt, wer geht
@@ -660,6 +679,7 @@ func _process(delta: float) -> void:
 		return
 	if mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
+	_stille(mp)
 	if not multiplayer.is_server():
 		_gast_takt(delta)
 		_fertig_pruefen()
