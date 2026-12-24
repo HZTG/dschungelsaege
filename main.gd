@@ -7657,11 +7657,15 @@ func _monkey_step(i: int, dt: float) -> void:
 					m.state = "flee"
 					m.timer = 8.0
 					m.flee_from = m.target
+					draussen.spaet.nest.dieb(m)
 		"flee":
 			speed = 7.5
-			var away: Vector3 = m.pos - m.flee_from
-			away = away.normalized() if away.length() > 0.1 else Vector3.RIGHT
-			m.target = m.pos + away * 5.0
+			if draussen.spaet.nest.heim(i, m, dt):
+				speed = m.nest_v
+			else:
+				var away: Vector3 = m.pos - m.flee_from
+				away = away.normalized() if away.length() > 0.1 else Vector3.RIGHT
+				m.target = m.pos + away * 5.0
 			if m.timer <= 0.0:
 				if m.hold:
 					m.hold = false
@@ -11986,6 +11990,8 @@ func _shot() -> void:
 			draussen.verborgen.posen(a_vb.trim_prefix("--verb").trim_prefix("=").split(",", false))
 	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
+	if "--nestbild" in args and local_player and draussen:
+		draussen.spaet.nest.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
 	if "--schildinsel" in args and local_player and draussen:  # Update 172
@@ -15961,7 +15967,7 @@ func baum_nachpflanzen(p: Vector3) -> bool:
 	var best := -1
 	var bd := 1e9
 	for i in _trees_near(p, 60.0):
-		if t_state[i] == 1 and t_zone[i] >= 1 and t_zone[i] <= unlocked_zone:
+		if t_state[i] == 1 and t_zone[i] >= 1 and t_zone[i] <= unlocked_zone and i != draussen.spaet.nest.stumpf():
 			var d := tree_pos(i).distance_to(_flat(p))
 			if d < bd:
 				bd = d
