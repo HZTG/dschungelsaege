@@ -200,7 +200,7 @@ func _tasten_test() -> Array:
 		f.append("wurf: Tausch %s %s" % [main._tasten_code("mount"), main._tasten_code("stamm")])
 	main._tasten_zurueck()
 	if main._tasten_code("stamm") != ["k:%d" % KEY_Q] or not main.cfg.keys.is_empty():
-		f.append("wurf: Tasten zurück")
+		f.append("wurf: Belegung zurück")
 	main.cfg.keys = alt
 	_neu_belegen()
 	return f
