@@ -936,7 +936,7 @@ const AKZENT := ["vogel", "vogel", "vogel", "tropf", "vogel", "laub", "vogel", "
 ## Grundgeräusch + leiser Klang-Teppich (hackgefuehl.gd blendet weich über), dazu ab und zu ein einzelnes Geräusch
 func _klang(delta: float, pp: Vector3, z: int, in_hoehle: bool) -> void:
 	var st: Array = STIMMUNG.get(z, [])
-	main.hg.ton.umgebung(delta, z, in_hoehle, st[2] if not st.is_empty() else [], 0.11 * w * float(main.cfg.sfx) / 100.0)
+	main.hg.ton.umgebung(delta, z, in_hoehle, st[2] if not st.is_empty() else [], 0.11 * w * main.klang_regler("bett_"))
 	amb_t -= delta
 	if amb_t > 0.0 or in_hoehle or (st.is_empty() and z >= AKZENT.size()) or (not st.is_empty() and w < 0.5):
 		return

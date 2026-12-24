@@ -480,7 +480,7 @@ func req_umschmieden(id: int) -> void:
 ## score 0..1 aus dem Takt: ab 0.85 kostet es nur die Hälfte Splitter, unter 0.4 gibt es nur +0 (Geld weg)
 @rpc("any_peer", "call_local", "reliable")
 func req_verbessern(id: int, score: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(score):
 		return
 	var s: int = main._sender()
 	var a := finde(main._pname(s), id)

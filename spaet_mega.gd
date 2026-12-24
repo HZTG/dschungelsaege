@@ -1694,7 +1694,7 @@ func bilder() -> Array:
 		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
 		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(12.5), 0],
 		["_wahl", 0.45, Vector3(0, 0.6, -41.0), Vector3(0, 6.0, 0), 0.0, _wahl_bild],
-		["_wahl_zurueck", 0.45, Vector3(3.0, 0.3, -21.5), Vector3(0, 2.0, -28.0), 0.0, _wahl_bild],
+		["_wahl_zurueck", 0.45, Vector3(3.5, 0.3, -17.5), Vector3(0, 2.6, -28.0), 0.0, _wahl_bild],
 		["_schlaf", 0.45, Vector3(2.2, 0.3, -36.8), Vector3(1.4, 1.0, -34.0), -0.1, _wahl_bild]]
 
 

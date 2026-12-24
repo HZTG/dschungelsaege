@@ -444,9 +444,9 @@ func _ort() -> void:
 
 func _takt(_delta: float) -> void:
 	var r: Dictionary = stand().r
-	if headless or regal.is_empty() or str(r) == regal_sig:
+	if headless or regal.is_empty() or str([r, main.cfg.streamer]) == regal_sig:
 		return
-	regal_sig = str(r)
+	regal_sig = str([r, main.cfg.streamer])
 	for a in regal:
 		var e: Dictionary = r.get(a, {})
 		var f: MeshInstance3D = regal[a].f
@@ -455,7 +455,7 @@ func _takt(_delta: float) -> void:
 			regal[a].l.text = "?"
 			continue
 		f.scale = Vector3.ONE * minf(1.2, groesse(a, int(e.g)) * 1.1)
-		regal[a].l.text = "%s\n%s, %s" % [tr(ARTEN[a].name), gewicht(int(e.g)), str(e.von).left(12)]
+		regal[a].l.text = "%s\n%s, %s" % [tr(ARTEN[a].name), gewicht(int(e.g)), main.SPRACHE.verdecken(str(e.von)).left(12)]
 
 
 # ---------------------------------------------------------------- Ziel und Fenster
