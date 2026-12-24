@@ -607,6 +607,7 @@ func selbsttest() -> Array:
 	var nm: String = main._pname(1)
 	main.prog["forst"] = {}
 	main.prog["haus"] = {nm: {"st": 0, "holz": 0.0, "m": {}}}
+	print("MP forst.gd:610 ", main.money)
 	main.money = preis() * 2.0
 	if pflanzen(nm, 0) != "" or int(beet(nm, 0)[0]) != 0 or pflanzen(nm, 0) == "":
 		f.append("forst pflanzen %s" % str(beet(nm, 0)))
@@ -639,6 +640,7 @@ func selbsttest() -> Array:
 		main.prog.erase("haus")
 	else:
 		main.prog["haus"] = alt_h
+	print("MP forst.gd:642 ", main.money)
 	main.money = geld
 	kannen.erase(1)
 	return f

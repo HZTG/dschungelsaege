@@ -302,6 +302,7 @@ func merken(s: int, z: int) -> void:
 		a[str(z)] = 1
 		neu = true
 		var m: float = LOHN * main.zone_value(z) * main.mill_mult()
+		print("MP ausguck.gd:305 ", main.money)
 		main.money += m
 		main._send_team(0, "%s hat vom Ausguck in Zone %d geschaut. +%s Geld" % [main._pname(s), z, main.fmt(m)])
 	if neu:

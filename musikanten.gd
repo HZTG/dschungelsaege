@@ -555,11 +555,13 @@ func selbsttest() -> Array:
 	var inv: Dictionary = main.inv.get(1, {}).duplicate()
 	main.prog.erase("lieder")
 	main.prog.erase("tag_limit")
+	print("MP musikanten.gd:558 ", main.money)
 	main.money = fk.preis(10.0)
 	if not lernen(1, 1) or lernen(1, 1) or lernen(1, 99):
 		f.append("musikant lernen")
 	if not muenze(1, 1) or muenze(1, 1) or not main._srv_buff(1, "ohrwurm"):
 		f.append("musikant münze")
+	print("MP musikanten.gd:563 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	main.buffs.get(1, {}).erase("ohrwurm")

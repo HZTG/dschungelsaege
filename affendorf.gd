@@ -556,6 +556,7 @@ func neu_dabei(peer: int) -> void:
 func _geschafft(neu: int, s: int) -> void:
 	daten()["q"] = neu
 	var m: float = fk.preis(10.0 * neu)
+	print("MP affendorf.gd:559 ", main.money)
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	var satz: String = ["", "Das Baumhaus steht! Ein bisschen schief, sagt Balduin, aber das muss so.", "Krümel ist wieder bei Mama Mimi! Er möchte jetzt immer mit dir mit.",
@@ -672,6 +673,7 @@ func req_tausch() -> void:
 		daten()["quatsch"] = hat
 		if hat.size() == 8:
 			var m: float = fk.preis(40.0)
+			print("MP affendorf.gd:675 ", main.money)
 			main.money += m
 			main._send_team(0, "Alle acht Quatsch-Hüte stehen im Regal der Affen! Trudi ist gerührt und schenkt euch ihr Taschengeld.  +%s" % main.fmt(m))
 	main.sync_prog.rpc(main.prog)
@@ -833,6 +835,7 @@ func selbsttest() -> Array:
 	me.position = pos
 	main._set_carry_list(1, cl)
 	main.inv[1] = iv
+	print("MP affendorf.gd:836 ", main.money)
 	main.money = geld
 	main.unlocked_zone = uz
 	if tl == null:

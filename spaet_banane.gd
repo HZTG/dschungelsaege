@@ -302,6 +302,7 @@ func selbsttest() -> Array:
 		sp.fahrt_z = 0
 		lp.ride_t = -1.0
 	lp.global_position = merk[0]
+	print("MP spaet_banane.gd:305 ", main.money)
 	main.money = merk[1]
 	main.inv = merk[2]
 	if merk[3] == null:

@@ -136,6 +136,7 @@ func _luft(p: Vector3, r: float) -> float:
 ## Host: kleine Belohnung in Stämmen der höchsten freien Zone
 func lohn(staemme: float) -> float:
 	var m: float = staemme * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	print("MP waldneu.gd:139 ", main.money)
 	main.money += m
 	return m
 
@@ -223,6 +224,7 @@ func selbsttest() -> Array:
 			f.append("waldneu %s fehlt" % id)
 		f.append_array(teile[id].selbsttest())
 	main.unlocked_zone = zone
+	print("MP waldneu.gd:226 ", main.money)
 	main.money = geld
 	main.inv = inv
 	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, _plaetze[k].frei, _plaetze[k].p, _plaetze[k].ry]), f])

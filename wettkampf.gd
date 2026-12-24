@@ -118,6 +118,7 @@ func fertig(s: int, punkte: int) -> void:
 		var platz: int = rang().map(func(x): return x[0]).find(n) + 1
 		var pr: Array = PREIS[mini(platz, 3) - 1]
 		var g: float = fk.preis(pr[2])
+		print("MP wettkampf.gd:121 ", main.money)
 		main.money += g
 		main._give(s, pr[0], pr[1])
 		main._tell(s, "Dein Preis: %s und %s." % [main.fmt(g), main.ITEMS[pr[0]].name])
@@ -441,6 +442,7 @@ func selbsttest() -> Array:
 			e.append("wettkampf Gegner Punkte")
 	if klettern_punkte(5.0) != 100 or klettern_punkte(40.0) != 10 or balance_punkte(BALK_S, BALK_S) != 100 or balance_punkte(0.0, 0.0) != 0:
 		e.append("wettkampf Punkte")
+	print("MP wettkampf.gd:444 ", main.money)
 	main.money = 0.0
 	for d in 3:
 		start_fx(d, 1)

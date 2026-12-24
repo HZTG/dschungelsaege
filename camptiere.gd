@@ -545,6 +545,7 @@ func heben(s: int) -> void:
 	main.prog["tapir"] = {"frei": n >= HEBEN, "n": n, "x": o.x, "z": o.z}
 	if n >= HEBEN:
 		var g: float = fk.preis(15.0)
+		print("MP camptiere.gd:548 ", main.money)
 		main.money += g
 		main._stat(s, "rettungen", 1)
 		main._send_team(0, "%s hat das Tapir-Baby Tupfi befreit! Es wohnt jetzt bei Opas Garten." % main._pname(s))
@@ -656,6 +657,7 @@ func selbsttest() -> Array:
 		if not fund_reise(FUND_AB - 0.01).is_empty() or steht.is_empty() or steht[0].distance_to(fund_ort(ich)) > 1.2 or fund_reise(FUND_AB + 1.0 / TAG_S)[0].distance_to(gans_ort(FUND_AB * TAG_S)) > 4.0:
 			f.append("camptiere Gerdas Flug %s" % str(steht))
 	main.unlocked_zone = uz
+	print("MP camptiere.gd:659 ", main.money)
 	main.money = geld
 	for k in alt:
 		if alt[k] == null:

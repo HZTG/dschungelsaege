@@ -635,6 +635,7 @@ func _abladen() -> void:
 	var wer := lader if main._player(lader) else 1
 	var geld: float = main.holzhof.ankunft(wer, k, raw * main.sell_mult(wer), "bahn", zug.wagen_xf(3) * Vector3(0, 2, 0))
 	b.ladung = []
+	print("MP bahn.gd:638 ", main.money)
 	main.money += geld
 	main._stat(wer, "geld", geld)
 	main._stat(wer, "holz", k)
@@ -949,6 +950,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = alt[0]
 	main.wood_store = alt[1]
 	main._set_carry_list(1, alt[2])
+	print("MP bahn.gd:952 ", main.money)
 	main.money = alt[3]
 	lp.global_position = alt[4]
 	lp.yaw = alt[5]

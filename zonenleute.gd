@@ -155,6 +155,7 @@ func _weiter(s: int, z: int) -> void:
 	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
 	if fertig(z):
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
+		print("MP zonenleute.gd:158 ", main.money)
 		main.money += m
 		main._give(s, "harz", 2)
 		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Harz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
@@ -613,6 +614,7 @@ func selbsttest() -> Array:
 	pl.global_position = pos0
 	main.day_time = tag
 	main.unlocked_zone = uz
+	print("MP zonenleute.gd:616 ", main.money)
 	main.money = geld
 	main.inv[1] = inv_alt
 	laeufe.clear()

@@ -150,6 +150,7 @@ func _abliefern(k: int, w: Dictionary, hw: Dictionary) -> void:
 			wert += float(h[1])
 		var ort: Vector3 = s.get("hin", main._hw_delivery(w.pos))
 		var geld: float = main.holzhof.ankunft(1, s.holz.size(), wert * LOHN * main.mill_mult() * main.money_mult(), "helfer", ort)
+		print("MP sammler.gd:153 ", main.money)
 		main.money += geld
 		main.post_fx.rpc(ort, geld)
 		main._hw_work(k, hw)
@@ -227,6 +228,7 @@ func selbsttest() -> Array:
 	lp.global_position = war[0]
 	main.prog.hw = war[1]
 	main.workers = war[2]
+	print("MP sammler.gd:230 ", main.money)
 	main.money = war[3]
 	main.day_time = war[4]
 	offen.clear()

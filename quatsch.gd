@@ -932,6 +932,7 @@ func req_beutel(k: String) -> void:
 	h[k][2] = int(Time.get_unix_time_from_system() + PFAHL_PAUSE)
 	main.prog["hoch"] = h
 	var geld: float = main.zone_value(clampi(int(k), 1, main.MAX_ZONE)) * 12.0 * main.mill_mult()
+	print("MP quatsch.gd:935 ", main.money)
 	main.money += geld
 	for id in [s, int(traegt[s][0])]:
 		main._give(id, FRUECHTE[randi() % 3], 2)
@@ -1151,6 +1152,7 @@ func selbsttest() -> Array:
 	main.inv[1] = alt_inv
 	main.inv.erase(77)
 	main.prog = alt
+	print("MP quatsch.gd:1154 ", main.money)
 	main.money = geld
 	lp.global_position = ort
 	return f

@@ -408,6 +408,7 @@ func req_puzzle(z: int, st: Array) -> void:
 	done.append(z)
 	main.prog["puzzle"] = done
 	var geld := reward(z)
+	print("MP werkstatt.gd:411 ", main.money)
 	main.money += geld
 	main._give(s, "juwel", 1)
 	main._give(s, "harz", 3)

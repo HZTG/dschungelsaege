@@ -649,6 +649,7 @@ func bauteile_raeumen() -> int:
 	for id in weg:
 		var t: int = main.pieces[id].type
 		main.wood_store += int(main.PIECES[t].cost)
+		print("MP lagerplan.gd:652 ", main.money)
 		main.money += float(main.PIECES[t].get("geld", 0.0)) * main.geld_s()
 		main.pieces[id].node.queue_free()
 		main.pieces.erase(id)

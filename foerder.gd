@@ -411,6 +411,7 @@ func _abgeben(id: int, it: Array) -> bool:
 			return false  # nächstes Band ist voll: warten
 	if main._flat(main.station_pos.muehle).distance_to(e) < MUEHLE_R:
 		var got: float = main.holzhof.ankunft(1, 1, float(it[2]) * main.market_f(int(it[1])) * main.sell_mult(1), "band", e)  # Update 105
+		print("MP foerder.gd:414 ", main.money)
 		main.money += got
 		main._stat(1, "geld", got)
 		main.prog_event("holz", 1.0)

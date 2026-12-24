@@ -407,6 +407,7 @@ func ankauf(s: int) -> float:
 		main._tell(s, "Die Karawane kauft heute nur %s (Zone %d)." % [main.ZONES[wz].wood, wz])
 		return 0.0
 	var geld: float = raw * main.sell_mult(s) * ANKAUF_MULT
+	print("MP karawane.gd:410 ", main.money)
 	main.money += geld
 	main._stat(s, "geld", geld)
 	main._stat(s, "holz", raus)
@@ -460,9 +461,11 @@ func selbsttest() -> Array:
 	var w := waren()
 	if w.size() != 3 or w[0] == w[1] or w[1] == w[2] or w[0] == w[2]:
 		f.append("karawane waren %s" % [w])
+	print("MP karawane.gd:463 ", main.money)
 	main.money = 0.0
 	if kauf(1, 0):
 		f.append("karawane ohne geld")
+	print("MP karawane.gd:466 ", main.money)
 	main.money = preis(w[0]) * 3.0
 	if not kauf(1, 0) or not kauf(1, 0) or kauf(1, 0) or gekauft(w[0]) != 2:
 		f.append("karawane vorrat %d" % gekauft(w[0]))
@@ -490,6 +493,7 @@ func selbsttest() -> Array:
 		main.prog.erase("karawane")
 	else:
 		main.prog["karawane"] = alt
+	print("MP karawane.gd:493 ", main.money)
 	main.money = geld
 	main.unlocked_zone = uz
 	return f

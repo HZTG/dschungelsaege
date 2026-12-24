@@ -220,6 +220,7 @@ func selbsttest() -> Array:
 		f.append("festwiese Tage %s" % str(l))
 	f.append_array(zirkus.selbsttest())
 	f.append_array(wett.selbsttest())
+	print("MP festwiese.gd:223 ", main.money)
 	main.money = alt_w[0]
 	if alt_w[1] == null:
 		main.prog.erase("tag_limit")

@@ -387,6 +387,7 @@ func req_brief() -> void:
 		dabei = "Im Umschlag: 1 Tempel-Juwel!"
 	else:
 		var g := preis(30.0)
+		print("MP dorf.gd:390 ", main.money)
 		main.money += g
 		dabei = "Im Umschlag: %s Geld" % main.fmt(g)
 	var von: Array = main.funktionen.campleute.brief(who)  # Update 159: wem ihr geholfen habt, der schreibt
@@ -417,6 +418,7 @@ func req_markt(k: int) -> void:
 				main._tell(s, "Markt-Kiste: 1 x %s!" % main.ITEMS[kiste_heute()].name)
 			elif randf() < 0.5:
 				var g := preis(randf_range(12.0, 30.0))
+				print("MP dorf.gd:420 ", main.money)
 				main.money += g
 				main._tell(s, "Wunder-Kiste: %s Geld!" % main.fmt(g))
 			else:

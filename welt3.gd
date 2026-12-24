@@ -330,6 +330,7 @@ func req_laub(k: Vector2i) -> void:
 		return
 	if r < 0.45:
 		var geld: float = main.zone_value(main.zone_at(p)) * 4.0
+		print("MP welt3.gd:333 ", main.money)
 		main.money += geld
 		main._tell(s, "Im Laub lag ein verlorener Geldbeutel: +%s!" % main.fmt(geld))
 	elif r < 0.8:
@@ -414,6 +415,7 @@ func req_spreng(i: int) -> void:
 	main.t_state[i] = 2
 	weg_fx.rpc(i)
 	var geld: float = main.tree_value(i) * 1.5
+	print("MP welt3.gd:417 ", main.money)
 	main.money += geld
 	if randf() < 0.12:
 		main._give(s, "bernstein", 1)

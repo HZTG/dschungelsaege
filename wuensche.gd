@@ -178,16 +178,19 @@ func selbsttest() -> Array:
 		if naechster(wo) != id:
 			f.append("wunsch %s ist nicht dran" % id)
 			continue
+		print("MP wuensche.gd:181 ", main.money)
 		main.money = preis(id) + 5.0
 		lp.global_position = ort(wo).origin + Vector3(0, 0, 60)
 		req_kaufen(id)
 		if hat(id):
 			f.append("wunsch %s von weitem" % id)
 		lp.global_position = ort(wo) * Vector3(0, 0.1, -1.5)
+		print("MP wuensche.gd:187 ", main.money)
 		main.money = preis(id) - 1.0
 		req_kaufen(id)
 		if hat(id):
 			f.append("wunsch %s ohne Geld" % id)
+		print("MP wuensche.gd:191 ", main.money)
 		main.money = preis(id) + 5.0
 		req_kaufen(id)
 		req_kaufen(id)
@@ -197,6 +200,7 @@ func selbsttest() -> Array:
 	if not offen().is_empty():
 		f.append("wunsch bleibt offen %s" % [offen()])
 	lp.global_position = merk[0]
+	print("MP wuensche.gd:200 ", main.money)
 	main.money = merk[1]
 	main.prog.erase("wuensche")
 	if merk[2] != null:

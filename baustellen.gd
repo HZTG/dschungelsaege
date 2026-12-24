@@ -1334,10 +1334,12 @@ func selbsttest() -> Array:
 	var lp = main.local_player
 	var wo: Vector3 = lp.global_position
 	lp.global_position = tafel_ort("schmiede") + Vector3(0, 0.5, -1.0)
+	print("MP baustellen.gd:1337 ", main.money)
 	main.money = preis("schmiede") - 1.0
 	req_bauen("schmiede")
 	if offen().has("schmiede"):
 		f.append("baustelle: ohne Geld")
+	print("MP baustellen.gd:1341 ", main.money)
 	main.money = preis("schmiede")
 	req_bauen("schmiede")
 	if not offen().has("schmiede") or main.money > 0.5:
@@ -1364,6 +1366,7 @@ func selbsttest() -> Array:
 			main.prog.erase(i[1])
 		else:
 			main.prog[i[1]] = war[i[0]]
+	print("MP baustellen.gd:1367 ", main.money)
 	main.money = war[3]
 	main.unlocked_zone = war[4]
 	main.prog["st_lvl"] = war[5]

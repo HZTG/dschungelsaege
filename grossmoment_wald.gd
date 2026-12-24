@@ -373,6 +373,7 @@ class Regen extends "res://grossmoment.gd":
 		st()[0] = int(st()[0]) | 1 << i
 		st()[1] = int(st()[1]) + 1
 		sende()
+		print("MP grossmoment_wald.gd:376 ", main.money)
 		main.money += main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
 		alle("kiste", [i, int(st()[1])])
 		if int(st()[1]) >= KISTEN:

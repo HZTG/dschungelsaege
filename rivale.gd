@@ -113,6 +113,7 @@ func tun(s: int, was: String) -> void:
 			if i >= SCHRITTE.size() or int(d.n) < int(SCHRITTE[i][1]):
 				return
 			var g: float = fk.preis(3.0 + i)
+			print("MP rivale.gd:116 ", main.money)
 			main.money += g
 			main._send_team(0, "Kasimir von Span staunt! Er zahlt %s." % main.fmt(g))
 			d.s = i + 1
@@ -265,6 +266,7 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("rival")
 	var war := [main.money, main.wood_store, main.inv.get(1, {}).duplicate(), main.carry_list.get(1, []).duplicate(), main.prog.get("tag_limit")]
 	main.prog.erase("rival")
+	print("MP rivale.gd:268 ", main.money)
 	main.money = 0.0
 	tun(1, "zeigen")
 	if schritt() != 0:
@@ -300,6 +302,7 @@ func selbsttest() -> Array:
 	tun(1, "gabe")
 	if main.inv[1].values() != [2]:
 		f.append("rivale Geschenk %s" % str(main.inv[1]))
+	print("MP rivale.gd:303 ", main.money)
 	main.money = war[0]
 	main.wood_store = war[1]
 	main.inv[1] = war[2]

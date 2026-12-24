@@ -274,6 +274,7 @@ func auftrag(art: String, n: int) -> void:
 	main.prog["quest"] = q
 	if int(q.n) >= quest_need(q):
 		var m: float = main.zone_value(int(q.z)) * 60.0 * main.mill_mult()
+		print("MP geschichten.gd:277 ", main.money)
 		main.money += m
 		main.prog["quests_done"] = int(main.prog.get("quests_done", 0)) + 1
 		main.prog["quest"] = {"z": int(q.z), "n": 0, "k": int(q.get("k", 0)) + 1}
@@ -331,6 +332,7 @@ func req_bild(k: int) -> void:
 	l.append(k)
 	main.prog["bilder"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.mill_mult()
+	print("MP geschichten.gd:334 ", main.money)
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
@@ -352,6 +354,7 @@ func req_schatz(k: int) -> void:
 	l.append(k)
 	main.prog["schaetze"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.mill_mult()
+	print("MP geschichten.gd:355 ", main.money)
 	main.money += m
 	main._give(s, "juwel", 2)
 	main._give(s, "gold", 1)
@@ -386,6 +389,7 @@ func req_stern(i: int) -> void:
 	l.append(i)
 	main.prog["sternbilder"] = l
 	var m: float = main.zone_value(main.unlocked_zone) * 30.0 * main.mill_mult()
+	print("MP geschichten.gd:389 ", main.money)
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat ein Sternbild entdeckt: %s (%d/%d)! +%s Geld." % [main._pname(s), STERNBILDER[i].name, l.size(), STERNBILDER.size(), main.fmt(m)])
@@ -554,6 +558,7 @@ func selbsttest_auftrag() -> Array:
 		f.append("auftrag neue Zone")
 	main.prog["quest"] = alt[0]
 	main.prog["quests_done"] = alt[1]
+	print("MP geschichten.gd:557 ", main.money)
 	main.money = alt[2]
 	main.unlocked_zone = alt[3]
 	return f

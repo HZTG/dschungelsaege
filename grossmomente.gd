@@ -484,6 +484,7 @@ func geschafft() -> void:
 		return
 	fertig_t = 0.0
 	var geld: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	print("MP grossmomente.gd:487 ", main.money)
 	main.money += geld
 	geschafft_fx.rpc(akt.k, main.fmt(geld))
 
@@ -917,6 +918,7 @@ func selbsttest() -> Array:
 	test_ort = Vector3.INF
 	main.funktionen.kapitel.set_process(true)
 	main.unlocked_zone = alt.uz
+	print("MP grossmomente.gd:920 ", main.money)
 	main.money = alt.geld
 	main.day_time = alt.tag
 	main.world_event = alt.ev

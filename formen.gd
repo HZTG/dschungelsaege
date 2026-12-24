@@ -202,6 +202,7 @@ func hud_posen() -> void:
 				main.tutor.talk_t = 60.0
 				main.meld.gross("ENTDECKT: DER BAUM, DER EUCH KENNT", "Holzfäller-Lena hat den Ort gefunden. +12.4 Mio Geld", "12 von 50 geheimen Orten gefunden")
 			if p == "geld":
+				print("MP formen.gd:205 ", main.money)
 				main.money = 8.88e14
 			main.cfg.show_fps = p == "geld"
 			for k in ["speed", "power", "monkey", "sell", "pilz"]:

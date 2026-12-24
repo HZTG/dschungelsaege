@@ -120,6 +120,7 @@ func req_graben() -> void:
 	if fk.heute_frei(id, "schwein", GABEN_TAG):
 		fk.heute_plus(id, "schwein")
 		var g: float = fk.preis(1.2)
+		print("MP schwein.gd:123 ", main.money)
 		main.money += g
 		var gold := randf() < 0.1
 		if gold:

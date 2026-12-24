@@ -95,6 +95,7 @@ func req_gelesen(i: int) -> void:
 	d[str(i)] = main._pname(s)
 	main.prog["opaspur"] = d
 	var m: float = 10.0 * main.zone_value(ZONEN[i]) * main.mill_mult()
+	print("MP opaspur.gd:98 ", main.money)
 	main.money += m
 	main._send_team(0, "%s hat eine alte Spur im Wald gefunden (%d von %d). +%s Geld" % [main._pname(s), anzahl(), ZONEN.size(), main.fmt(m)])
 
@@ -122,6 +123,7 @@ func selbsttest() -> Array:
 		f.append("opaspur %d" % anzahl())
 	main.local_player.global_position = wo
 	main.unlocked_zone = zone
+	print("MP opaspur.gd:125 ", main.money)
 	main.money = geld
 	main.prog["opaspur"] = alt
 	return f

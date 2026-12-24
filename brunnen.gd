@@ -319,6 +319,7 @@ func selbsttest() -> Array:
 	var geld: float = main.money
 	main.prog.erase("tag_limit")
 	main.prog.erase("brunnen")
+	print("MP brunnen.gd:322 ", main.money)
 	main.money = fk.preis(100.0)
 	var m0: float = main.money
 	var a := wurf(1, [0, 0, 0])
@@ -337,6 +338,7 @@ func selbsttest() -> Array:
 		var r := Basis(Vector3.RIGHT, winkel(k)) * Vector3(0, sin(k * PI / 3.0), -cos(k * PI / 3.0))
 		if r.distance_to(Vector3(0, 0, -1)) > 0.01:
 			f.append("brunnen winkel %d %s" % [k, str(r)])
+	print("MP brunnen.gd:340 ", main.money)
 	main.money = geld
 	for z in [["brunnen", alt_b], ["tag_limit", alt_l]]:
 		if z[1] == null:

@@ -855,6 +855,7 @@ func _geld_test() -> Array:
 	if g >= 1.0 or g < 0.9:
 		f.append("Willi zahlt %.3f je Einsatz" % g)
 	main.prog.erase("tag_limit")
+	print("MP funktionen.gd:858 ", main.money)
 	main.money = 0.0
 	for i in 8:
 		main.feste.req_wurf(250)
@@ -869,6 +870,7 @@ func _geld_test() -> Array:
 		f.append("Tageszähler nach der Camp-Nacht noch voll")
 	k["tage"] = t0
 	main.unlocked_zone = war[0]
+	print("MP funktionen.gd:872 ", main.money)
 	main.money = war[1]
 	main.inv[1] = war[4]
 	for e in [["tag_limit", war[2]], ["axtwurf", war[3]]]:

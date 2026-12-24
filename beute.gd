@@ -811,6 +811,7 @@ func selbsttest(peer: int) -> String:
 	if aexte_von(pn).size() != viele or riesen.size() != 1 or int(riesen[0].z) < 9:
 		return "nochmal gefunden"
 	var m0: float = main.money
+	print("MP beute.gd:814 ", main.money)
 	main.money = 1.0e12
 	main._give(peer, "splitter", 50)
 	req_verbessern(id, 0.9)
@@ -823,5 +824,6 @@ func selbsttest(peer: int) -> String:
 	req_zerlegen(bid)
 	if not finde(pn, bid).is_empty():
 		return "zerlegen"
+	print("MP beute.gd:826 ", main.money)
 	main.money = m0
 	return ""

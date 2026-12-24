@@ -818,6 +818,7 @@ func selbsttest() -> Array:
 	var f := []
 	var geld: float = main.money
 	for reich in [true, false]:
+		print("MP upgfenster.gd:821 ", main.money)
 		main.money = 1e15 if reich else 0.0
 		main.open_overlay("rucksack")
 		wahl["rucksack"] = "bag"
@@ -834,6 +835,7 @@ func selbsttest() -> Array:
 				f.append("upgf-kauf %d" % (main.bag_level - vor))
 			main.bag_level = vor
 		main.open_overlay("")
+	print("MP upgfenster.gd:837 ", main.money)
 	main.money = geld
 	return f
 
@@ -843,6 +845,7 @@ func posen() -> void:
 	main.get_viewport().disable_3d = true
 	var rein := func(kind: String, id: String, groesse: Vector2i, reich: bool, t := 0) -> void:
 		main.get_window().size = groesse
+		print("MP upgfenster.gd:846 ", main.money)
 		main.money = 5.0e6 if reich else 40.0
 		main.wood_store = 500 if reich else 10
 		main.blades = 9

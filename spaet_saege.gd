@@ -149,6 +149,7 @@ func bitte(p: int, was: String, i: int) -> void:
 	elif was == "hebel" and int(a[3]) == 0 and a.slice(0, 3).all(func(x): return int(x) == 2) and bei(p, welt(HEBEL), 6.0):
 		a[3] = 1
 		var m: float = 60.0 * main.zone_value(z) * main.mill_mult()
+		print("MP spaet_saege.gd:152 ", main.money)
 		main.money += m
 		_merken(a)
 		main._give(p, "harz", 2)
@@ -177,6 +178,7 @@ func _saegen(p: int) -> void:
 		wert += float(x[1]) * main.market_f(int(x[0]))
 	main._set_carry_list(p, l.slice(n))
 	var geld: float = wert * PREIS * main.sell_mult(p)
+	print("MP spaet_saege.gd:180 ", main.money)
 	main.money += geld
 	main._stat(p, "geld", geld)
 	main._stat(p, "holz", n)
@@ -277,6 +279,7 @@ func selbsttest() -> Array:
 	if main.carry_list[1].size() != 2 or absf(main.money - geld - soll) > soll * 0.001 + 0.01:
 		f.append("spaet säge verkauf %d %.2f/%.2f" % [main.carry_list[1].size(), main.money - geld, soll])
 	main._set_carry_list(1, alt)
+	print("MP spaet_saege.gd:280 ", main.money)
 	main.money = geld
 	main.prog.spaet.erase("saege")
 	saegt = -1.0

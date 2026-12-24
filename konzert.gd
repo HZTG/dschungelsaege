@@ -188,6 +188,7 @@ func _fertig() -> void:
 	d.get_or_add("s", {})[str(kap)] = [schluss, namen]
 	for p in nah_:
 		var g: float = fk.preis(8.0 + 2.0 * schluss)
+		print("MP konzert.gd:191 ", main.money)
 		main.money += g
 		fk.buff(p.peer_id, "ohrwurm", 600.0)
 		main._tell(p.peer_id, "Die Leute jubeln und werfen Münzen: %s." % main.fmt(g))
@@ -628,6 +629,7 @@ func _ablauf() -> Array:
 		f.append("konzert Ablauf %s, Lieder %d, %s" % [str(war), lied_n, str(daten())])
 	main.stop_song.rpc()
 	fk.campfest.rest = 0.0
+	print("MP konzert.gd:631 ", main.money)
 	main.money = geld
 	return f
 

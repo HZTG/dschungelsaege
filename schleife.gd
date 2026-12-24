@@ -167,6 +167,7 @@ func nimm() -> void:
 	main.prog["schleife"] = main._pname(s)
 	gast = 0
 	var g: float = 25.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	print("MP schleife.gd:170 ", main.money)
 	main.money += g
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "Ein Affe hat %s euren allerersten geklauten Stamm zurückgebracht. Mit Schleife und Zinsen! +%s Geld" % [main._pname(s), main.fmt(g)])
@@ -228,6 +229,7 @@ func selbsttest() -> Array:
 	wartet = 0.0
 	lp.global_position = alt[0]
 	lp.velocity = alt[4]
+	print("MP schleife.gd:231 ", main.money)
 	main.money = alt[1]
 	for k in [["kap", alt[2]], ["schleife", alt[3]]]:
 		if k[1] == null:

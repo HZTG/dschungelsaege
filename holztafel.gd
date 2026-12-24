@@ -1217,19 +1217,15 @@ func selbsttest() -> Array:
 	main._set_carry_list(1, [[1, 10.0, 1], [1, 10.0, 1]])
 	pausen.clear()
 	main.funktionen.kapitel._host(0.0)  # ein fälliges Kapitel-Geld (Runde 2) soll nicht mitten in die Messung fallen
+	print("MP holztafel.gd:1220 ", main.money)
 	main.money = 0.0
 	var voll := _wert(1)
-	print("DBG KURIER START saison ", main.season, " zone ", main.unlocked_zone, " kap ", main.prog.get("kap"))
 	req_kurier(_start_ort())
 	if main.carry_list.get(1, []).size() != 2 or main.money != 0.0:
 		f.append("kurier zu früh")
-	var bis := Time.get_ticks_msec() + 9000
-	var alt: float = main.money
-	while Time.get_ticks_msec() < bis:
-		await get_tree().process_frame
-		if main.money != alt:
-			print("DBG GELD ", alt, " -> ", main.money, " kap ", main.prog.get("kap"), " bild ", Engine.get_process_frames())
-			alt = main.money
+	print("DBG AN")
+	await get_tree().create_timer(9.0).timeout
+	print("DBG AUS")
 	if not main.carry_list.get(1, []).is_empty() or main.money <= 0.0 or main.money > voll * 0.75 + 0.01:
 		f.append("kurier %.2f von %.2f" % [main.money, voll])
 	main._set_carry_list(1, [[1, 10.0, 1]])
@@ -1280,6 +1276,7 @@ func selbsttest() -> Array:
 		main.prog.erase("hw")
 	else:
 		main.prog.hw = hw0
+	print("MP holztafel.gd:1276 ", main.money)
 	main.money = geld0
 	lp.global_position = ort0
 	return f

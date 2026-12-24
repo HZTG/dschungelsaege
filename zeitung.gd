@@ -190,6 +190,7 @@ func req_druck() -> void:
 	setzen()
 	if neues:  # nur mit echten Nachrichten verkauft sie sich
 		var geld: float = fk.preis(4.0)
+		print("MP zeitung.gd:193 ", main.money)
 		main.money += geld
 		main._tell(s, "Tina verkauft eure Zeitung: +%s" % main.fmt(geld))
 	main._send_team(0, "")

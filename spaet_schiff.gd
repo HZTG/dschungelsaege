@@ -409,6 +409,7 @@ func selbsttest() -> Array:
 	else:
 		daten()["log"] = log_alt
 	lp.global_position = merk[0]
+	print("MP spaet_schiff.gd:412 ", main.money)
 	main.money = merk[1]
 	main.inv = merk[2]
 	letzter.clear()
@@ -432,6 +433,7 @@ func bilder() -> Array:
 		["_haufen", 0.42, HAUFEN + Vector3(-1.0, -0.4, -6.0), HAUFEN + Vector3(0, 4.0, 0), 0.25],
 		["_brett", 0.42, Vector3(-6.0, 0.2, -12.2), Vector3(-6.4, 1.2, -8.6), 0.05, func():
 			main.prog.erase("wuensche")
+			print("MP spaet_schiff.gd:435 ", main.money)
 			main.money = 5.0e5],
 	] + [1, 2].map(func(i): return ["_ziel%d" % i, 0.42, landung(i) + Vector3(-3.5, 0.2, -6.5) * Vector3(1, 1, 1), landung(i) + Vector3(0, 0.6, 0), 0.0, func():
 			main.prog["wuensche"] = {"ziel1": true, "ziel2": true}

@@ -285,6 +285,7 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("bienen")
 	var war := [main.money, main.wood_store, main.inv.get(1, {}).duplicate(), main.carry_list.get(1, []).duplicate()]
 	main.prog.erase("bienen")
+	print("MP bienen.gd:288 ", main.money)
 	main.money = kosten() + 1.0
 	main.wood_store = HOLZ
 	main._set_carry_list(1, [])
@@ -315,6 +316,7 @@ func selbsttest() -> Array:
 	if main.hat(1, "honig") != VOLL or float(stand().k[0]) >= 1.0:
 		f.append("bienen ernten %d" % main.hat(1, "honig"))
 	acc = 0.0
+	print("MP bienen.gd:318 ", main.money)
 	main.money = war[0]
 	main.wood_store = war[1]
 	main.inv[1] = war[2]

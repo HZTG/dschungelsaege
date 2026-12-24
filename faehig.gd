@@ -650,6 +650,7 @@ func nach_fall(idx: int, peer: int, holzwert: float, pos: Vector3) -> void:
 	var z: int = main.t_zone[idx]
 	if main.u("rinde") > 0:
 		var geld: float = holzwert * 0.02 * main.u("rinde") * main.mill_mult()
+		print("MP faehig.gd:653 ", main.money)
 		main.money += geld
 		rinde_fx.rpc(peer, pos, geld)
 	if z > 0 and z <= main.MAX_ZONE and randf() < 0.03 * main.u("setzling"):
@@ -951,10 +952,12 @@ func selbsttest() -> Array:
 			if preis(k) <= letzter or zone_fuer(k, lv) > main.MAX_ZONE or (lv > 1 and (werte(k, lv) == werte(k, lv - 1) or ladezeit(k, lv) >= ladezeit(k, lv - 1))):
 				f.append("stufe %s %d" % [k, lv])
 			letzter = preis(k)
+			print("MP faehig.gd:954 ", main.money)
 			main.money = preis(k)
 			main.req_buy(k)
 			if stufe(k) != lv:
 				f.append("lernen %s %d" % [k, lv])
+		print("MP faehig.gd:958 ", main.money)
 		main.money = 1e30
 		main.req_buy(k)
 		if stufe(k) != MAX_STUFE or eintrag(k).lock != "MAX":
@@ -1020,6 +1023,7 @@ func selbsttest() -> Array:
 	main.prog.upg = {"treue": 25, "rinde": 5, "atem": 5, "ziel": 6}  # 25 x 4 % = sicher
 	if treue(1, 10.0) != 2.0 or treue(1, 0.0) != 1.0:
 		f.append("treue")
+	print("MP faehig.gd:1023 ", main.money)
 	main.money = 0.0
 	nach_fall(i, 1, 100.0, bp)
 	if absf(main.money - 10.0 * main.mill_mult()) > 0.01:
@@ -1043,6 +1047,7 @@ func selbsttest() -> Array:
 	srv_ms.clear()
 	main.prog = alt
 	main.unlocked_zone = alt_z
+	print("MP faehig.gd:1046 ", main.money)
 	main.money = alt_g
 	me.position = ort
 	print("FAEHIG selbsttest ", f)
@@ -1054,6 +1059,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var lp: Node3D = main.local_player
 	main.unlocked_zone = main.MAX_ZONE
+	print("MP faehig.gd:1057 ", main.money)
 	main.money = 1e14
 	main.set_event("", 0.0)
 	main.day_time = 0.45

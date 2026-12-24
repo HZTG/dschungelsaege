@@ -476,11 +476,13 @@ func req_feier(k: String) -> void:
 		"advent":
 			var it: String = ["kokos", "banane", "melone", "harz", "feuerwerk", "juwel"][randi() % 6]
 			main._give(s, it, 2 if it != "juwel" else 1)
+			print("MP feste.gd:479 ", main.money)
 			main.money += 30.0 * g
 			main._tell(s, "Hinter dem Türchen: %s und %s Geld!" % [main.ITEMS[it].name, main.fmt(30.0 * g)])
 		"weihnachten":
 			main._give(s, "juwel", 2)
 			main._give(s, "gold", 1)
+			print("MP feste.gd:484 ", main.money)
 			main.money += 150.0 * g
 			main._send_team(0, "Frohe Weihnachten, %s! Unterm Baum: 2 Juwelen, Goldene Frucht und %s Geld." % [who, main.fmt(150.0 * g)])
 			show.rpc(10)
@@ -649,6 +651,7 @@ func req_wurf(score: int) -> void:
 	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
 		main.funktionen.heute_plus(s, "axtwurf")
 		var g: float = main.funktionen.preis(1.0 + score / 40.0)
+		print("MP feste.gd:652 ", main.money)
 		main.money += g
 		txt = "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
 	var best := 0

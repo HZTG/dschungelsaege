@@ -589,6 +589,7 @@ func selbsttest() -> Array:
 	main.cfg.sperre = alt[1]
 	main.cfg.gesehen = alt[2]
 	main.cfg.merk = alt[3]
+	print("MP gepaeck.gd:592 ", main.money)
 	main.money = alt[4]
 	main.prog["einkauf"] = alt[5]
 	main.inv[1] = alt[6]

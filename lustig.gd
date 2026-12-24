@@ -73,6 +73,7 @@ func geben(id: String, wer: String) -> void:
 			l.append(id)
 			main.prog["lustig"] = l
 			var g: float = main.zone_value(main.unlocked_zone) * 6.0 * main.mill_mult()
+			print("MP lustig.gd:76 ", main.money)
 			main.money += g
 			main._send_team(0, "QUATSCH-MEDAILLE: %s! (%s)  +%s Geld" % [e[1], wer, main.fmt(g)])
 			fk.momente.merken(str(e[1]), 0.3)
@@ -245,9 +246,11 @@ func selbsttest() -> Array:
 	var mom: Array = fk.momente.liste().duplicate(true)
 	main.prog["lustig"] = []
 	req_lustig("quatsch_gibts_nicht")
+	print("MP lustig.gd:248 ", main.money)
 	main.money = 7777.0
 	if not "schnaps" in pruefen():
 		f.append("lustig schnapszahl")
+	print("MP lustig.gd:251 ", main.money)
 	main.money = 7778.0
 	if "schnaps" in pruefen():
 		f.append("lustig keine schnapszahl")
@@ -255,6 +258,7 @@ func selbsttest() -> Array:
 	req_lustig("huepf")
 	if ids.size() != 40 or main.prog.lustig != ["huepf"]:
 		f.append("lustig %s" % [main.prog.lustig])
+	print("MP lustig.gd:258 ", main.money)
 	main.money = geld
 	main.prog["lustig"] = alt
 	main.prog["momente"] = mom

@@ -137,6 +137,7 @@ func _tu(bed: String, zk: String) -> void:
 				main.open_overlay("upgbaum")
 			await _benutzen(tu.ziel)
 		"tool":
+			print("MP tutlauf.gd:140 ", main.money)
 			main.money = maxf(main.money, main.tool_price() * 2.0)
 			if main.overlay_kind == "":
 				await _benutzen(tu.ziel)
@@ -176,6 +177,7 @@ func _bauen(k: String) -> void:
 	var b: Node = main.baustellen
 	main.unlocked_zone = maxi(main.unlocked_zone, int(b.BAU[k][1]))
 	if not b.offen().has(k):
+		print("MP tutlauf.gd:179 ", main.money)
 		main.money = maxf(main.money, b.preis(k))
 		await _benutzen(b.tafel_ort(k))
 		await _warte(0.5)

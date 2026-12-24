@@ -124,6 +124,7 @@ func req_dazu(k: int) -> void:
 	var d: Dictionary = main.prog.get_or_add("bandsuche", {})
 	(d.get_or_add("da", []) as Array).append(k)
 	var g: float = fk.preis(PREIS)
+	print("MP bandsuche.gd:127 ", main.money)
 	main.money += g
 	main._send_team(0, "%s spielt jetzt in eurer Band mit! Fritz gibt %s aus der Bandkasse." % [LEUTE[k].wer, main.fmt(g)])
 	main.sync_prog.rpc(main.prog)

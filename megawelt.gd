@@ -70,6 +70,7 @@ func gefunden_von(k: int, p: int, geld: float) -> void:
 	var wer: Dictionary = main.prog.get("herz_wer", {})
 	wer[str(k)] = main._pname(p)
 	main.prog["herz_wer"] = wer
+	print("MP megawelt.gd:73 ", main.money)
 	main.money += geld
 	main._send_team(0, "%s hat einen Herzsplitter geholt! +%s Geld" % [main._pname(p), main.fmt(geld)])
 	fund_fx.rpc(k, h.size())

@@ -192,6 +192,7 @@ func geheimnisse() -> Array:
 ## Host: Geld für alle, so viel wie n Stämme von heute
 func geld(n: float) -> float:
 	var m: float = n * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	print("MP verborgen.gd:195 ", main.money)
 	main.money += m
 	return m
 
@@ -456,6 +457,7 @@ func selbsttest() -> Array:
 		f.append("verb lohn")
 	main.prog["verb"] = {}
 	main.unlocked_zone = zone
+	print("MP verborgen.gd:459 ", main.money)
 	main.money = geld_
 	main.inv = inv
 	print("VERBORGEN ", ", ".join(zeile), " Fehler: ", f)

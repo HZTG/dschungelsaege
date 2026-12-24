@@ -13,6 +13,7 @@ func messen() -> void:
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
 	main.unlocked_zone = 25
+	print("MP handymess.gd:16 ", main.money)
 	main.money = 1e12
 	await _warte(45.0)
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)

@@ -76,6 +76,7 @@ func _ladung_weg(k: int, w: Dictionary, hw: Dictionary) -> void:
 	elif int(w.state) == 7 and w.has("val"):
 		var ziel: Vector3 = w.get("goal", w.pos)
 		var geld: float = main.holzhof.ankunft(1, 1, float(w.val) * main.mill_mult() * main.money_mult(), "helfer", ziel)
+		print("MP trupp.gd:79 ", main.money)
 		main.money += geld
 		main.post_fx.rpc(ziel, geld)
 
@@ -255,5 +256,6 @@ func selbsttest() -> Array:
 	lp.global_position = war[0]
 	main.prog.hw = war[1]
 	main.workers = war[2]
+	print("MP trupp.gd:258 ", main.money)
 	main.money = geld
 	return f

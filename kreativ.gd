@@ -158,10 +158,12 @@ func selbsttest() -> Array:
 	an = true
 	var vorher := FileAccess.get_file_as_string(main.save_path)
 	var geld: float = main.money
+	print("MP kreativ.gd:161 ", main.money)
 	main.money += 12345.0
 	main.save_game()
 	if FileAccess.get_file_as_string(main.save_path) != vorher:
 		f.append("kreativ-speichert")
+	print("MP kreativ.gd:165 ", main.money)
 	main.money = geld
 	var ov: Node = VBoxContainer.new()
 	main.add_child(ov)

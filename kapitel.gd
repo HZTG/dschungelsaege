@@ -214,6 +214,7 @@ func _host(_d: float) -> void:
 func _schaffen(k: int) -> void:
 	main.prog.kap["n"] = k + 1
 	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	print("MP kapitel.gd:217 ", main.money)
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
@@ -237,6 +238,7 @@ func neue_runde() -> void:
 func _nochmal(k: int) -> void:
 	main.prog.kap["r"] = k + 1
 	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	print("MP kapitel.gd:240 ", main.money)
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	nochmal_fx.rpc(k)
@@ -725,11 +727,13 @@ func selbsttest() -> Array:
 		main.won = false
 		main.prog.kap.n = n0
 		main.prog.kap.wahl.erase("1")
+	print("MP kapitel.gd:728 ", main.money)
 	main.money = 0.0
 	req_stimme(0, 1)
 	if gewaehlt(0) == 1:
 		f.append("umbau ohne geld")
 	main.prog.kap = {"n": 4, "wahl": {"0": 1, "1": 1, "2": 1, "3": 0}}
+	print("MP kapitel.gd:733 ", main.money)
 	main.money = 1.0e30
 	req_stimme(3, 1)
 	if gewaehlt(3) != 0 or tempo_mult() < 1.03 or dmg_mult() < 1.02 or dmg_mult() > 1.14:
@@ -754,6 +758,7 @@ func selbsttest() -> Array:
 	main.season = saison
 	main.won = won
 	main.unlocked_zone = uz
+	print("MP kapitel.gd:757 ", main.money)
 	main.money = geld
 	stimmen.clear()
 	for e in [["kap", alt], ["waechter", wae]]:

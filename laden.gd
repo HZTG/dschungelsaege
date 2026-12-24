@@ -141,6 +141,7 @@ func handeln(s: int, was: String) -> void:
 			d.n = int(d.n) + 1
 			if float(k.f) > float(d.get("best", ["", "", 0.0])[2]):
 				d["best"] = [main._pname(s), it, k.f]
+			print("MP laden.gd:144 ", main.money)
 			main.money += m
 			main._send_team(0, "%s verkauft im Laden: %s für %s!" % [main._pname(s), main.ITEMS[it].name, main.fmt(m)])
 			_ende("ja", KAUF.pick_random())
@@ -371,6 +372,7 @@ func selbsttest() -> Array:
 	zurueck(1, 2)
 	if main.hat(1, "fass") != 1 or stand().w[2] != "":
 		f.append("laden zurücknehmen")
+	print("MP laden.gd:374 ", main.money)
 	main.money = 0.0
 	kommen(0, 0)
 	k.ged = 2
@@ -401,6 +403,7 @@ func selbsttest() -> Array:
 	if kn:
 		kn.queue_free()
 		kn = null
+	print("MP laden.gd:404 ", main.money)
 	main.money = war[0]
 	main.inv[1] = war[1]
 	pause = war[2]

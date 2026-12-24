@@ -296,6 +296,7 @@ func _urteil() -> void:
 		if fk.heute_frei(p, "karaoke", PREIS_MAX):
 			fk.heute_plus(p, "karaoke")
 			var g: float = fk.preis(1.0 + summe / 10.0)
+			print("MP karaoke.gd:299 ", main.money)
 			main.money += g
 			main._give(p, "banane", 1)
 			main._tell(p, "Die Leute werfen Münzen und eine Banane: %s." % main.fmt(g))
@@ -791,6 +792,7 @@ func selbsttest() -> Array:
 	_urteil()
 	if phase != "noten" or not main.prog.karaoke.has("0") or main.money <= geld:
 		f.append("karaoke urteil %s" % str(main.prog.karaoke))
+	print("MP karaoke.gd:794 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	phase = ""

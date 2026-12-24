@@ -760,6 +760,7 @@ func selbsttest() -> Array:
 			f.append("wald riese fällt zweimal")
 	main.prog["wald"] = alt
 	main.unlocked_zone = uz
+	print("MP waldzonen.gd:763 ", main.money)
 	main.money = geld
 	riesen.setzen()
 	if fern_hoehe(1400.0) < 0.25 or fern_hoehe(400.0) <= fern_hoehe(900.0):

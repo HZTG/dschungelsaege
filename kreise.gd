@@ -346,6 +346,7 @@ func selbsttest() -> Array:
 		main.wood_store = lager
 		if main.prog.has("hof"):
 			main.prog.hof["lager"] = h_alt
+	print("MP kreise.gd:349 ", main.money)
 	main.money = geld
 	main._set_carry_list(me, alt_liste)
 	main.local_player.global_position = alt

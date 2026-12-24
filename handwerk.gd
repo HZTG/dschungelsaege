@@ -632,6 +632,7 @@ func selftest(fails: Array) -> void:
 		fails.append("zunft %s" % str(d))
 	main.prog.rol = rol_alt
 	main.prog.erase("zunft")
+	print("MP handwerk.gd:635 ", main.money)
 	main.money = m0
 	# Zwei-Mann-Säge: abwechselnd ziehen
 	var zfail: String = await main.wz2.selbsttest()

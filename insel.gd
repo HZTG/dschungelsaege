@@ -116,6 +116,7 @@ func sync() -> void:
 ## Kleine Belohnung fürs Team, in Stämmen der besten Zone
 func geld(n: float) -> float:
 	var m: float = n * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	print("MP insel.gd:119 ", main.money)
 	main.money += m
 	main._send_team(0, "")
 	return m
@@ -833,6 +834,7 @@ func selbsttest() -> Array:
 	f.append_array(preload("res://umzug.gd").selbsttest())
 	lp.global_position = ort_alt
 	lp.velocity = Vector3.ZERO
+	print("MP insel.gd:836 ", main.money)
 	main.money = geld_alt
 	main.wood_store = lager_alt
 	fahrt = {}

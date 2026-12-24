@@ -481,9 +481,11 @@ func selbsttest() -> Array:
 	var h: Dictionary = main.prog.hw[0]
 	h.mood = 90.0
 	var v0: float = main.hw_speed(h)
+	print("MP helferherz.gd:484 ", main.money)
 	main.money = 0.0
 	if erfuellen(1, h, "bett") or erfuellen(1, h, "quatsch"):
 		f.append("helfer: Wunsch ohne Geld")
+	print("MP helferherz.gd:487 ", main.money)
 	main.money = 1e15
 	main.inv[1] = {lieblingsessen(h): 1}
 	if not erfuellen(1, h, "bett") or not erfuellen(1, h, "hut") or not erfuellen(1, h, "essen") or erfuellen(1, h, "essen") or erfuellen(1, h, "bett"):
@@ -502,6 +504,7 @@ func selbsttest() -> Array:
 	else:
 		main.prog["ruf_n"] = rn
 	main.workers = alt
+	print("MP helferherz.gd:505 ", main.money)
 	main.money = geld
 	main.inv[1] = inv0
 	main.day_time = zeit

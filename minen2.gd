@@ -461,6 +461,7 @@ func req_truhe(k: int) -> void:
 	main._give(s, str(e.rare), 1)
 	main._give(s, str(e.ores2[0]) if int(e.ores2[1]) > 0 else str(e.ores[0]), 3)
 	var geld: float = 60.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	print("MP minen2.gd:464 ", main.money)
 	main.money += geld
 	main._tell(s, "Schatz hinter dem Wasserfall! 1 %s, 3 Erz und %s Geld." % [main.ITEMS[str(e.rare)].name, main.fmt(geld)])
 	main.book_add("grotte")
@@ -541,6 +542,7 @@ func req_tausch(npc: String, item: String, alle: bool) -> void:
 		return
 	main.inv[s][item] = have - n
 	var geld := preis(item, npc) * n
+	print("MP minen2.gd:544 ", main.money)
 	main.money += geld
 	main._send_inv(s)
 	main._tell(s, "%d %s getauscht: +%s" % [n, main.sache(item, n), main.fmt(geld)])
@@ -563,6 +565,7 @@ func req_wunsch(npc: String) -> void:
 	main.prog["auftrag_tag"] = tage
 	main._give(s, "juwel", 1)
 	var geld := preis(item, npc) * int(w[1]) * 2.0
+	print("MP minen2.gd:566 ", main.money)
 	main.money += geld
 	main._tell(s, "%s freut sich riesig! 1 Juwel und %s Geld." % ["Bruni" if npc == "bruni" else "Fiete", main.fmt(geld)])
 	main.sync_prog.rpc(main.prog)

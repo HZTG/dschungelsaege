@@ -214,6 +214,7 @@ func _ende() -> void:
 			continue
 		fk.heute_plus(l[0], "bowling")
 		var g: float = fk.preis(1.5 + int(l[2]) / 12.0)
+		print("MP bowling.gd:217 ", main.money)
 		main.money += g
 		main._give(l[0], "kokos", 2 if l in sieger else 1)
 		main._tell(l[0], "Für dich: %s und Kokosnüsse." % main.fmt(g))
@@ -625,6 +626,7 @@ func selbsttest() -> Array:
 	leute = []
 	bahn = {}
 	steht = []
+	print("MP bowling.gd:628 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for z in [["bowling", alt], ["tag_limit", limit]]:

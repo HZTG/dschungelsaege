@@ -417,8 +417,10 @@ func req_ente(i: int) -> void:
 	have.append(i)
 	main.prog["enten"] = have
 	var bonus: float = main.zone_value(main.unlocked_zone) * 40.0 * have.size()
+	print("MP leben.gd:420 ", main.money)
 	main.money += bonus
 	if have.size() >= ENTEN_N:
+		print("MP leben.gd:422 ", main.money)
 		main.money += bonus * 5.0
 		main.play_fanfare.rpc()
 		main._send_team(0, "QUAAAK! %s hat die letzte Gummi-Ente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf dem Sockel am Lagerfeuer. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
@@ -541,6 +543,7 @@ func req_gnom(pos: Vector3) -> void:
 	main.prog["gnom"] = int(main.prog.get("gnom", 0)) + 1
 	main._server_spawn_drop(Vector3(pos.x, 0, pos.z), "juwel", 0)
 	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0
+	print("MP leben.gd:544 ", main.money)
 	main.money += bonus
 	main._send_team(0, "%s hat Gnom Gustav gefangen! Er rückt einen Juwel und %s raus. (schon %dx gefangen)" % [main._pname(s), main.fmt(bonus), int(main.prog.gnom)])
 

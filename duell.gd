@@ -182,6 +182,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		fk.heute_plus(id, "duell")
 		if i == sieger:
 			var g: float = fk.preis(3.0 + (stufe if peers[1 - i] == 0 else 2))
+			print("MP duell.gd:185 ", main.money)
 			main.money += g
 			main._give(id, "melone", 2)
 			main._tell(id, "Gewonnen! 2 Melonen und %s." % main.fmt(g))
@@ -625,6 +626,7 @@ func selbsttest() -> Array:
 	fort = [0.0, 0.0]
 	if main.local_player:
 		main.local_player.global_position = stand
+	print("MP duell.gd:628 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for z in [["duell", alt_d], ["tag_limit", alt_l]]:

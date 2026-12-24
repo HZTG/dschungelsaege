@@ -320,6 +320,7 @@ func req_turm_verkauf() -> void:
 	for l in t:
 		raw += float(l[1]) * main.market_f(int(l[0]))
 	var earned: float = main.holzhof.ankunft(s, t.size(), raw * main.sell_mult(s) * turm_bonus(t.size()), "turm", turm_pos())  # Update 105
+	print("MP holz2.gd:323 ", main.money)
 	main.money += earned
 	main._stat(s, "geld", earned)
 	main._stat(s, "holz", t.size())
@@ -578,6 +579,7 @@ func _riese_verkauf(id: int, wer: Array) -> void:
 	var r: Dictionary = riesen[id]
 	var s: int = wer[0]
 	var earned: float = main.holzhof.ankunft(s, 1, float(r.val) * main.market_f(int(r.zone)) * main.sell_mult(s) * (1.25 if wer.size() >= 2 else 1.0), "riese", r.pos)  # Update 105
+	print("MP holz2.gd:581 ", main.money)
 	main.money += earned
 	var namen := []
 	for pid in wer:
@@ -943,6 +945,7 @@ func req_karre_verkauf() -> void:
 		riese_weg.rpc(rid, true)
 	karren[s].riese = -1
 	var earned: float = main.holzhof.ankunft(s, maxi(1, lst.size()), raw * main.sell_mult(s), "karre", main._player(s).global_position if main._player(s) else main.station_pos.muehle)  # Update 105
+	print("MP holz2.gd:946 ", main.money)
 	main.money += earned
 	main._stat(s, "geld", earned)
 	main._stat(s, "holz", lst.size())

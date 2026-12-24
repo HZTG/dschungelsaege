@@ -128,6 +128,7 @@ func req_gong() -> void:
 	if not d.get("gespielt", false):  # einmal je Spieltag wirft das Publikum Münzen
 		d["gespielt"] = true
 		var m: float = fk.preis(8.0)
+		print("MP affentheater.gd:131 ", main.money)
 		main.money += m
 		main._send_team(0, "Das Publikum wirft Münzen auf die Bühne. +%s" % main.fmt(m))
 	los.rpc(a)

@@ -380,6 +380,7 @@ func herr_helfen(s: int) -> bool:
 		return false
 	fk.heute_plus(s, "herr%d" % tag())
 	var g: float = fk.preis(12.0)
+	print("MP campleute.gd:383 ", main.money)
 	main.money += g
 	main._send_team(0, "%s hilft dem feinen Herrn wieder auf die Beine. Er gibt %s Trinkgeld." % [main._pname(s), main.fmt(g)])
 	return true
@@ -737,6 +738,7 @@ func selbsttest() -> Array:
 	main.prog["klima"] = {"tage": 8}
 	if gleich != "" or morgen != "A" or ohrwurm() != "B":
 		f.append("campleute Ohrwurm %s" % str(main.prog.summen))
+	print("MP campleute.gd:740 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for k in alt:

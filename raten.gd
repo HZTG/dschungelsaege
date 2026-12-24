@@ -156,6 +156,7 @@ func weg_ziel(p: Vector3) -> Vector3:
 func selbsttest() -> Array:
 	var f := []
 	var geld: float = main.money
+	print("MP raten.gd:159 ", main.money)
 	main.money = 0.0
 	rechnen()
 	if liste.is_empty():
@@ -165,10 +166,12 @@ func selbsttest() -> Array:
 	for e in liste:
 		if not (e.pos as Vector3).is_finite() or e.preis <= 0.0 or main.icon_tex(e.icon) == null:
 			f.append("raten: %s Ort %s Preis %.1f Bild %s" % [e.id, e.pos, e.preis, e.icon])
+	print("MP raten.gd:168 ", main.money)
 	main.money = 1e30
 	rechnen()
 	if moeglich() < 1 or not top.geht:
 		f.append("raten: mit viel Geld geht nichts")
+	print("MP raten.gd:172 ", main.money)
 	main.money = geld
 	rechnen()
 	return f

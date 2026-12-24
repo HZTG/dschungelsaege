@@ -101,6 +101,7 @@ func _host() -> void:
 	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
 		h["fertig"] = true
 		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.mill_mult()
+		print("MP rueckkehr.gd:104 ", main.money)
 		main.money += g
 		main._send_team(0, "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(g))
 		heute_fertig.rpc()
@@ -322,6 +323,7 @@ func selbsttest() -> Array:
 	main.prog["da"] = alt[1]
 	main.unlocked_zone = alt[2]
 	main.stats = alt[3]
+	print("MP rueckkehr.gd:325 ", main.money)
 	main.money = alt[4]
 	main.prog["momente"] = alt[5]
 	return f

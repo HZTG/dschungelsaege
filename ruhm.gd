@@ -110,6 +110,7 @@ func pruefen(k: String, fx: bool) -> bool:
 	h[k] = {"v": r[0], "von": r[1], "vor": vor.slice(0, 3)}
 	if fx:
 		var geld: float = fk.preis(8.0)
+		print("MP ruhm.gd:113 ", main.money)
 		main.money += geld
 		for p in main.players_node.get_children():
 			if str(p.player_name) == str(r[1]):

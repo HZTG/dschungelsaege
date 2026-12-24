@@ -60,6 +60,7 @@ func migrieren() -> void:
 			if typeof(main.prog.upg_von[nm]) == TYPE_DICTIONARY:
 				main.prog.upg_von[nm].erase(k)
 	if geld > 0.0:
+		print("MP helfer2.gd:63 ", main.money)
 		main.money += geld
 		main._send_team(0, "Antreiber und Nachtwache gibt es nicht mehr: %s Geld zurück." % main.fmt(geld))
 

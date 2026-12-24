@@ -356,6 +356,7 @@ func _werten() -> void:
 		if fk.heute_frei(e[4], "rodeln", PREIS_MAX):
 			fk.heute_plus(e[4], "rodeln")
 			var g: float = fk.preis(2.0 + int(e[2]) * 0.2)
+			print("MP rodeln.gd:359 ", main.money)
 			main.money += g
 			main._tell(e[4], "%d Glocken geläutet. Das bringt %s." % [int(e[2]), main.fmt(g)])
 	if rek.size() == 2:
@@ -756,6 +757,7 @@ func selbsttest() -> Array:
 		f.append("rodeln Wertung %s" % [main.prog.get("rodeln")])
 	phase = ""
 	leute = []
+	print("MP rodeln.gd:759 ", main.money)
 	main.money = geld
 	for k in merk:
 		if merk[k] == null:

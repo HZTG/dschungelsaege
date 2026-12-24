@@ -198,6 +198,7 @@ func _aufloesen() -> void:
 		var s := punkte(n)
 		if s > 0:
 			var m: float = fk.preis(1.5 * s)
+			print("MP auftrag.gd:201 ", main.money)
 			main.money += m
 			main._give(id, "banane", 1)
 			main._tell(id, "Geheimer Auftrag: %d Punkte. Dafür gibt es %s und eine Banane." % [s, main.fmt(m)])
@@ -480,6 +481,7 @@ func selbsttest() -> Array:
 		f.append("auftrag schritt")
 	mein = -1
 	main.day_time = dt
+	print("MP auftrag.gd:483 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	geheim = {}

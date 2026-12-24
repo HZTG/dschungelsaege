@@ -178,6 +178,7 @@ func _wechsel() -> void:
 		else:
 			d.sieg = (d.sieg + [{"id": e.id, "von": e.von, "th": th, "p": punkte(e)}]).slice(-SIEGER_MAX)
 			var g: float = fk.preis(6.0)
+			print("MP fotowett.gd:181 ", main.money)
 			main.money += g
 			main._send_team(0, "%s gewinnt den Fotowettbewerb mit %d Punkten! Das bringt der Kasse %s." % [str(e.von), punkte(e), main.fmt(g)])
 	d.w = w
@@ -371,6 +372,7 @@ func selbsttest() -> Array:
 		f.append("fotowett wechsel %s" % [daten()])
 	if not passt({"motiv": "affe"}, 0) or passt({"motiv": "baum"}, 0) or passt({"motiv": "baum"}, 2) or not passt({"t": 0.9}, 2):
 		f.append("fotowett thema")
+	print("MP fotowett.gd:374 ", main.money)
 	main.money = geld
 	DirAccess.remove_absolute(pf)
 	if alt == null:
