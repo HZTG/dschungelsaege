@@ -1,6 +1,6 @@
-[{"name":"laut","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --wait=20 --campschau=laut"},
-{"name":"neu","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --nohud --fenster=1280x720 --camp0 --wait=20 --posen=bau_oben,bau_strasse,bau_tafel"},
-{"name":"band","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --fenster=1280x720 --spass=bandheld,campmusik,konzert,bandtour --wait=20"},
-{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},
-{"name":"fenh","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --fensterbild --fbklein --wait=15"},
-{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"}]
+[{"name":"hwd","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --nohud --fenster=1280x720 --campschau=handwerk --wait=20"},
+{"name":"hdd","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --nohud --fenster=1280x720 --campschau=handel --wait=20"},
+{"name":"wod","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --deutsch --nohud --fenster=1280x720 --campschau=wohnen --wait=20"},
+{"name":"mobw","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --englisch --mobile --fensterbild --fbklein --wait=15"},
+{"name":"probe","bild":false,"minuten":14,"args":"--host --port=7000 --probe --selftest"},
+{"name":"tuta","bild":false,"minuten":14,"args":"--host --port=7000 --mobile --tutlauf"}]

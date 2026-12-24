@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 		return
 	warte = 3.0
 	var lp = main.local_player
-	if lp == null or main.overlay_kind != "" or main.film.an or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
+	if lp == null or main.overlay_kind != "" or main.film.an or fk.bandheld.spiele or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
 		return
 	var wer := naechster(lp.global_position)
 	if wer == null:
