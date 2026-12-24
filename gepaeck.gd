@@ -98,7 +98,9 @@ func menge(k: String) -> int:
 func sortiert(nur := 0) -> Array:
 	var l: Array = main.ITEMS.keys().filter(func(k): return int(main.my_inv.get(k, 0)) > 0 and (nur == 0 or (nur == 1 and main.ITEMS[k].use != "") or (nur == 2 and not gesperrt(k)) or (nur == 3 and zutat(k))))
 	var rang := func(k: String) -> int:
-		return 0 if ist_neu(k) else (1 if main.ITEMS[k].use != "" else (4 if k in main.SACHEN.MUSEUM else (3 if zutat(k) else 2)))
+		if k in main.SACHEN.MUSEUM:  # Museums-Funde liegen immer nebeneinander
+			return 1 if main.SACHEN.MUSEUM.any(func(x): return int(main.my_inv.get(x, 0)) > 0 and ist_neu(x)) else 5
+		return 0 if ist_neu(k) else (2 if main.ITEMS[k].use != "" else (4 if zutat(k) else 3))
 	l.sort_custom(func(a, b):
 		var ra: int = rang.call(a)
 		var rb: int = rang.call(b)

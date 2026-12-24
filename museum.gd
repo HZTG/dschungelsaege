@@ -635,7 +635,7 @@ func posen() -> void:
 	var ma = main
 	var n: Node3D = node
 	ma.shot_posen.append(["museum", func():
-		ma.prog["museum"] = {"stuecke": ["fossil", "bernstein", "obsidian", "ente", "juwel"]}
+		ma.prog["museum"] = {"stuecke": ["fossil", "relikt", "obsidian", "bernstein", "ente", "juwel"]}
 		ma._pose(n.global_transform * Vector3(1.5, 0.5, -12.0), n.global_transform * Vector3(0, 2.0, 0), 0.0)])
 	ma.shot_posen.append(["museum_innen", func():
 		_sagen(besucher[0], "Schau mal, die Ente!")

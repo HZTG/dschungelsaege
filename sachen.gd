@@ -88,7 +88,7 @@ static func selbsttest(main: Node) -> Array:
 		"museum": main.funktionen.museum.SAMMLUNGEN.fossil.stuecke + main.funktionen.museum.SAMMLUNGEN.fund.stuecke, "mehrzahl": main.ITEMS_VIELE,
 		"sturer Baum": [main.stur.NASE], "neu": ALT.values(), "museums-funde": MUSEUM}
 	for a in main.aexte.SAMMEL:
-		orte["axt %s" % a.get("n", "")] = a.cost.keys().filter(func(k): return k != "geld" and k != "holz")
+		orte["axt %s" % a.get("n", "")] = a.get("cost", {}).keys().filter(func(k): return k != "geld" and k != "holz")
 	for r in [main.MIX, main.RAUCH]:
 		for k in r:
 			orte["mischen " + k] = r[k].need.keys() + [k]
