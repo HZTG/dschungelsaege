@@ -1169,7 +1169,9 @@ func _spiele_test() -> Array:
 		zu.call(Vector3(h.SLOT_X[1], 0, h.SLOT_Z - 1.2))
 		await warte.call(0.5)
 		var au := int(m.interact.ziel[2]) if m.interact.ziel.size() > 2 else 1
-		if not await _tippe("halle3") or h.lvl[au] != 2:
+		if h.harm:
+			await _tippe("halle0")   # Kokos-Klopfer: der erste Druck holt aus, der zweite schlägt zu
+		elif not await _tippe("halle3") or h.lvl[au] != 2:
 			f.append("touch halle: Einsatz groß geht nicht (Ziel %s, steht %s)" % [str(m.interact.ziel), str(h.hall.to_local(lp.global_position))])
 		f.append_array(_frei_test("automat"))
 		if not await _tippe("halle0") or not h.busy.has(au):

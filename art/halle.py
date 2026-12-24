@@ -18,6 +18,12 @@ SCHWARZ = mat("LackSchwarz", (0.07, 0.06, 0.09)); MET = mat("Metal", (0.8, 0.82,
 KOKOS = mat("Kokos", (0.46, 0.28, 0.15)); KOKOSIN = mat("KokosInnen", (0.95, 0.92, 0.85))
 NEONP = mat("NeonPink", (1.0, 0.4, 0.85), emit=(1.0, 0.25, 0.8)); NEONB = mat("NeonBlau", (0.4, 0.85, 1.0), emit=(0.2, 0.7, 1.0)); LICHT = mat("Lichterkette", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3))
 
+# HARMLOS=1 python art/halle.py: die Fassung für Steam (plattform.gd ERSATZ), ohne Würfel, Filz, Karten und Neon -> models/harmlos_halle.glb
+HARMLOS = bool(os.environ.get("HARMLOS"))
+if HARMLOS:
+    FILZ = mat("TuchTisch", (0.98, 0.74, 0.36)); DUNKEL = mat("SignHolz", (0.36, 0.2, 0.12)); TAPETE = mat("PutzWand", (0.5, 0.72, 0.42))
+    TEPP = mat("TuchMatte", (0.93, 0.78, 0.5)); TEPPG = mat("TuchMatteHell", (1.0, 0.9, 0.66)); NEONP = NEONB = LICHT
+
 W, Dp, H = 16.0, 12.0, 5.0
 
 
@@ -34,6 +40,8 @@ def klee(r, dick, loc, blatt_m, rand_m, blaetter=4):
 
 def wuerfel(g, loc, rot, m, punkt):
     """Spielwürfel mit runden Kanten und Augen vorne, oben und an der Seite"""
+    if HARMLOS:  # Kokosnuss mit Gesicht
+        return schieb([ico(g * 0.62, (0, 0, 0), KOKOS, 2)] + [fleck(g * 0.12, (x, g * 0.6, z), (0, 1, 0), SCHWARZ) for x, z in ((-0.2 * g, 0.12 * g), (0.2 * g, 0.12 * g), (0, -0.18 * g))], loc, rot)
     o = [box((g, g, g), (0, 0, 0), m, g * 0.12, 1)]
     h = g / 2 + 0.005; a = g * 0.25
     for (x, z) in ((-a, -a), (a, a), (0, 0), (-a, a), (a, -a)):
@@ -206,6 +214,20 @@ def karte_form(b, h, r=0.07):
     return [(sx * (b / 2 - r) + cos(w) * r, sz * (h / 2 - r) + sin(w) * r) for sx, sz, a in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)) for w in (a * pi / 2, a * pi / 2 + pi / 4, a * pi / 2 + pi / 2)]
 karte = join([form(karte_form(0.6, 0.85), 0.03, (0, 0, 0), KOKOSIN), form(karte_form(0.64, 0.89), 0.02, (0, 0, 0), ROT)], "Spielkarte")
 fliege = join([form([(0, 0.02), (s * 0.2, 0.1), (s * 0.23, 0), (s * 0.2, -0.1), (0, -0.02)], 0.07, (0, 0, 0), ROT) for s in (-1, 1)] + [ico(0.05, (0, 0.02, 0), GOLD)], "Fliege")
+
+if HARMLOS:
+    zahl = join([form(kreis(0.42, n=20), 0.05, (0, 0, 0), GOLD), form(kreis(0.37, n=20), 0.08, (0, 0, 0), KOKOSIN)], "Zahl")  # runde Holzscheibe für die Zahl
+    stapel = join([cyl(0.2, 0.03, (0.01 * sin(k * 2.1), 0.01 * cos(k * 3.1), 0.02 + k * 0.034), WM if k % 2 else KOKOSIN, 14) for k in range(6)], "Stapel")
+    regeln = join([form(schildform(1.3, 2.5), 0.1, (0, 0, 0), GOLD), form(schildform(1.2, 2.36), 0.14, (0, 0, 0), DUNKEL)], "Regeln")
+    alle = [halle, tisch, zahl, stapel, regeln]
+    weg = {"Zahl": "Spielkarte", "Stapel": "KartenStapel", "Regeln": "GewinnTafel"}
+    for x in [karte] + extra: x.name = x.name + "Alt"
+    for x in alle: x.name = weg.get(x.name, x.name)
+    print([x.name for x in alle])
+    export(os.path.join(M, "harmlos_halle.glb"), alle)
+    os.makedirs(os.path.join(I, "harmlos"), exist_ok=True)
+    render_icon(os.path.join(I, "harmlos", "st_halle.png"), [halle], 128, cam_dir=(1.0, 1.7, 0.9))
+    sys.exit()
 
 alle = [halle] + automaten + [hebel, tisch, schale, haenge, karte, fliege] + extra
 for x in alle: print("%-14s %5d Dreiecke" % (x.name, dreiecke(x)))

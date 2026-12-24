@@ -12,6 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/spiel.glb"   # art/c7.py
 const FELDER := ["x20", "Niete", "x2", "Obst", "Niete", "x3", "Gold", "Niete"]   # Feld k: Mitte bei k * 45 Grad
 const FELD_TEXT := {"x20": "JACKPOT\nx20", "Niete": "Niete", "x2": "x2", "x3": "x3", "Obst": "Obst-\nkorb", "Gold": "Gold-\nfrucht"}
+const FELD_HARMLOS := {"x20": "Schatz-\ntruhe", "Niete": "Leer", "x2": "Beutel", "x3": "Großer\nBeutel"}   # Steam: ohne Einsatz gibt es nichts zu verdoppeln
 const RAD_ZEIT := 3.0
 const STIFTE := 16
 const BIETER := ["Affe", "Papagei", "Faultier", "Tukan"]
@@ -87,6 +88,10 @@ func _schrift(text: String, parent: Node3D, p: Vector3, size: int, c: Color) -> 
 	return l
 
 
+func feld_text(k: int) -> String:
+	return FELD_HARMLOS.get(FELDER[k], FELD_TEXT[FELDER[k]]) if main.PLATTFORM.harmlos() else FELD_TEXT[FELDER[k]]
+
+
 func _rad_bauen() -> void:
 	var st: Node3D = main.station_nodes.get("rad")
 	if st == null:
@@ -107,7 +112,7 @@ func _rad_bauen() -> void:
 		piv.rotation.z = -k * TAU / FELDER.size()
 		scheibe.add_child(piv)
 		var c := Color(1, 1, 1) if FELDER[k] != "Niete" else Color(0.9, 0.9, 0.85)
-		_schrift(FELD_TEXT[FELDER[k]], piv, Vector3(0, 0.85, -0.075), 34 if FELDER[k] != "x2" and FELDER[k] != "x3" else 60, c)
+		_schrift(feld_text(k), piv, Vector3(0, 0.85, -0.075), 34 if feld_text(k).length() > 2 else 60, c)
 	zeiger = Node3D.new()
 	zeiger.position = Vector3(0, 5.04, -0.98)
 	st.add_child(zeiger)
@@ -227,6 +232,8 @@ func rad_feld(r: float) -> int:
 func rad_prompt() -> String:
 	if gratis(multiplayer.get_unique_id(), "rad"):
 		return "[E] Glücksrad drehen: heute GRATIS!"
+	if main.halle.gratis():
+		return "Morgen dreht sich das Rad wieder für dich"
 	return "[E] Glücksrad drehen (kostet %s)" % main.fmt(main.spin_cost())
 
 
@@ -252,7 +259,7 @@ func _rad_fertig(k: int) -> void:
 	if headless:
 		return
 	var p: Vector3 = scheibe.global_position + Vector3(0, 1.0, 0)
-	main.float_text(p + Vector3(0, 1.2, 0), FELD_TEXT[FELDER[k]].replace("\n", " ") + "!", Color(1, 0.9, 0.3), 90)
+	main.float_text(p + Vector3(0, 1.2, 0), feld_text(k).replace("-\n", "").replace("\n", " ") + "!", Color(1, 0.9, 0.3), 90)
 	if FELDER[k] == "Niete":
 		main.play_sfx("pop", p, -2.0, 0.6)
 		return
@@ -377,8 +384,9 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 	if abstand and jetzt < wuerfel_frei_ab:
 		return []
 	var frei := gratis(s, "wuerfel")
+	var ehre: bool = not frei and main.halle.gratis()   # ohne Einsatz: nach der ersten Runde geht es um die Ehre
 	var e := einsatz()
-	if not frei and main.money < e:
+	if not frei and not ehre and main.money < e:
 		main._tell(s, "Nicht genug Team-Geld für den Einsatz (%s)." % main.fmt(e))
 		return []
 	wuerfel_frei_ab = jetzt + 3.0
@@ -395,6 +403,8 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 		else:
 			main._give(s, "banane", 1)
 			txt = "Gratis-Runde: Willi gewinnt. Zum Trost eine Banane."
+	elif ehre:
+		txt = "%s gewinnt gegen Willi!" % main._pname(s) if a > b else "Willi gewinnt. Noch eine Runde?"
 	else:
 		main.money -= e
 		if a > b:
@@ -477,10 +487,14 @@ func target(p: Vector3) -> Array:
 func prompt(_t: Array) -> String:
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!"
+	if main.halle.gratis():
+		return "Morgen würfelt Willi wieder mit dir" if main.halle.nur_einmal() else "[E] Holzfäller-Würfel gegen Willi, um die Ehre"
 	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)" % main.fmt(einsatz())
 
 
-func use(_t: Array) -> void:
+func use(t: Array) -> void:
+	if not prompt(t).begins_with("[E]"):
+		return
 	req_wuerfeln.rpc_id(1)
 
 
@@ -497,6 +511,8 @@ func _process(delta: float) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	var harm: bool = main.halle.harm
+	main.halle.harm = false   # hier gelten die Regeln mit Einsatz
 	var alt_g = main.prog.get("gratis")
 	var alt_geld: float = main.money
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
@@ -547,6 +563,7 @@ func selbsttest() -> Array:
 		main.prog["gratis"] = alt_g
 	main.money = alt_geld
 	main.inv[1] = alt_inv
+	main.halle.harm = harm
 	return f
 
 

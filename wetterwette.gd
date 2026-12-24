@@ -129,6 +129,8 @@ func req_tipp(art: String, frucht: String) -> void:
 	var s: int = main._sender()
 	if not fk.steht_bei(s, node, 7.0):
 		return
+	if main.halle.gratis():
+		frucht = ""
 	var d := daten()
 	var nm: String = main._pname(s)
 	var alt: Array = d.wetten.get(nm, ["", ""])
@@ -334,16 +336,21 @@ func fill() -> void:
 	g.kachel(ro, "wetter_" + str(d.get("baro", "")), Color(0.5, 0.75, 1.0), "Das Barometer sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("baro", "")), "?"), [])
 	g.hinweis(body, "Beide irren sich manchmal. Heute ist: %s." % NAME.get(heute(), "?"))
 	var mein: Array = d.get("wetten", {}).get(fk.ich(), ["", ""])
-	g.leiste(body, "1. Was setzt du?")
+	var ohne: bool = main.halle.gratis()
+	if ohne:
+		einsatz = ""
+	else:
+		g.leiste(body, "1. Was setzt du?")
 	var wahl := [""]
-	for f in FRUECHTE:
+	for f in ([] if ohne else FRUECHTE):
 		if main.hat(main._my_id(), f) > 0 or mein[1] == f or einsatz == f:
 			wahl.append(f)
-	g.reiter(body, wahl.map(func(f): return "Nichts" if f == "" else "1 " + str(main.ITEMS[f].name)), wahl.find(einsatz), func(i: int):
-		einsatz = wahl[i]
-		main._fill_overlay())
+	if not ohne:
+		g.reiter(body, wahl.map(func(f): return "Nichts" if f == "" else "1 " + str(main.ITEMS[f].name)), wahl.find(einsatz), func(i: int):
+			einsatz = wahl[i]
+			main._fill_overlay())
 	g.hinweis(body, "Richtig geraten: %s" % ("1 Banane" if einsatz == "" else "3 Früchte und %s Geld" % main.fmt(fk.preis(3.0))))
-	g.leiste(body, "2. Wie wird das Wetter morgen?")
+	g.leiste(body, "Wie wird das Wetter morgen?" if ohne else "2. Wie wird das Wetter morgen?")
 	var ra: GridContainer = g.raster(body)
 	for a in ARTEN:
 		var art: String = a
