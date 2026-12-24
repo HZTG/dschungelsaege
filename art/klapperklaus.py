@@ -57,7 +57,9 @@ for s in (-1, 1):
     for i in range(6):
         if s == 1 and i == 3: continue                                               # Zahnlücke
         x = 1.0 + i * .24; b = .5 - i * .035; n.rohr([(x, s * b, -.06), (x + .02, s * b, -.16), (x + .03, s * b, -.38)], [.1, .1, .02], 5, WEISS)
-for w in (-40, 0, 45, 95, 160, -110): n.blatt((.3, 0, 1.0), Vector((math.cos(math.radians(w)) * .7, math.sin(math.radians(w)) * .7, .9)), 1.0, .26, hell(FARN, random.uniform(.85, 1.2)), .2, 1.3, 3)
+alt = len(n.f)
+for w in (-40, 0, 45, 95, 160, -110): n.blatt((.3, 0, 1.0), Vector((math.cos(math.radians(w)) * .7, math.sin(math.radians(w)) * .7, .9)), 1.25, .34, hell(FARN, random.uniform(.85, 1.2)), .2, 1.3, 3)
+for a, b, c in list(n.f[alt:]): n.tri(n.v[c], n.v[b], n.v[a], hell(FARN, .8))     # von unten sieht man die Frisur auch
 fertig(n, "Schaedel")
 n = neu(4)
 n.loft([quad(*q)[::-1] for q in ((-.1, 0, -.1, .5, .16), (.7, 0, -.12, .52, .17), (1.6, 0, -.08, .42, .14), (1.95, 0, -.04, .28, .1))][::-1], bunt(BEIN2, BEIN), True, True)
