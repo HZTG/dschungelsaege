@@ -5,7 +5,7 @@ extends "res://mitfahrt.gd"
 
 const KGLB := "res://models/klapperklaus.glb"
 const KLAUS := preload("res://spaet_klaus.gd")
-const GR := 0.3
+const GR := 0.26
 const HUEFTE := 3.3
 const FREUT := 14                     # so viele Töne in FENSTER Sekunden
 const FENSTER := 9.0
@@ -33,7 +33,7 @@ func _init() -> void:
 	titel = "Klausi"
 	neu_text = "Der kleine Knochen-Neffe klappert jetzt mit der Band."
 	icon = "sz_3"
-	PLATZ = AABB(Vector3(-2.2, 0.1, -1.0), Vector3(4.4, 2.6, 2.0))
+	PLATZ = AABB(Vector3(-1.9, 0.1, -0.8), Vector3(3.8, 2.4, 1.6))
 
 
 func _ort() -> void:
@@ -68,7 +68,7 @@ func _ort() -> void:
 	for q in [-1.0, 1.0]:
 		beine.append(_k("Bein", Vector3(-3.1, -0.15, q * 0.85), leib))
 		arme.append(_k("Arm", Vector3(3.4, -0.8, q * 0.85), leib))
-	kiste(Vector3(3.0, 1.9, 0.6), Vector3(0.24, 0.95, 0))
+	kiste(Vector3(2.6, 1.6, 0.5), Vector3(0.2, 0.8, 0))
 
 
 func _k(mesh: String, pos: Vector3, eltern: Node3D) -> MeshInstance3D:
@@ -172,5 +172,5 @@ func posen() -> void:
 	if node == null:
 		errichten(false)
 	pose("klausi", Vector3(-0.6, 0.4, -4.0), Vector3(0.2, 1.1, 0), 0.05)
-	pose("klausi_feuer", Vector3(0.0, 0.4, -9.0), Vector3(0.2, 1.1, 0), 0.05)
+	pose("klausi_feuer", Vector3(0.5, 0.4, -7.5), Vector3(0.2, 1.1, 0), 0.05)
 	pose("klausi_kopf", Vector3(1.6, 0.4, -5.2), Vector3(0.6, 1.6, 0), 0.12, func(): huepf = 0.7)
