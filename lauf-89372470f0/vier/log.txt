@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 184
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 222181  ms: 5675
-Welt gebaut in 13286 ms
+Bäume: 222181  ms: 3945
+Welt gebaut in 9443 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9736' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9737' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -307,11 +307,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN Lumberjack67
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Lumberjack78
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -428,7 +424,9 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN AFA-CAH7
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN AFA-CAF9
 OFFEN Grandpa\'s job
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -448,8 +446,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN Horst
 OFFEN Gustav
+OFFEN Trudi
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -458,41 +456,41 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-WARNING: Adding 'LegL' as child to '@Node3D@12715' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@12733' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12716' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@12734' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12717' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@12735' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12718' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@12736' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12719' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@12737' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12714' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@12732' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12765' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@12783' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12766' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@12784' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12767' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@12785' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12768' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@12786' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12769' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@12787' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12764' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@12782' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12815' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@12833' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12816' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@12834' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12817' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@12835' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12818' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@12836' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12819' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@12837' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12814' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@12832' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 OFFEN Mara
 OFFEN Jonas
@@ -565,135 +563,22 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+WERBUNG AB BILD 520
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-WERBUNG AB BILD 489
-DBG /root/Main/Halle/@Node3D@60/@MeshInstance3D@113 MeshInstance3D (0.279999, 0.6, 0.0) (25.2, 1.55, -13.91101) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/Halle/@Node3D@60/@MeshInstance3D@115 MeshInstance3D (0.279999, 0.6, 0.0) (24.9, 1.55, -13.91101) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/Halle/@Node3D@60/@MeshInstance3D@117 MeshInstance3D (0.279999, 0.6, 0.0) (24.6, 1.55, -13.91101) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/Halle/@Node3D@60/@MeshInstance3D@128 MeshInstance3D (0.279999, 0.6, 0.0) (26.5, 1.55, -13.91101) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/Halle/@Node3D@60/@MeshInstance3D@130 MeshInstance3D (0.279999, 0.6, 0.0) (26.2, 1.55, -13.91101) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/BuehnenAnker/@Node3D@622/@MeshInstance3D@623 MeshInstance3D (1.391906, 0.1, 1.391907) (-6.6, 0.08, 0.0) (1.0, 0.8, 0.3, 0.75)
-DBG /root/Main/BuehnenAnker/@Node3D@622/@MeshInstance3D@624 MeshInstance3D (1.5, 3.2, 1.5) (-6.6, 1.68, 0.0) (1.0, 0.85, 0.4, 0.12)
-DBG /root/Main/@StaticBody3D@662/@MeshInstance3D@661 MeshInstance3D (3977.771, 0.00001, 3977.771) (0.0, 0.0, 0.0) 
-DBG /root/Main/@Node3D@2616/@Node3D@4368/@CPUParticles3D@4373 CPUParticles3D (0.0, 0.0, 0.0) (0.0, 0.3, 0.0) (1.0, 1.0, 1.0, 1.0)
-DBG /root/Main/@Node3D@2616/@Node3D@4368/@CPUParticles3D@4375 CPUParticles3D (0.0, 0.0, 0.0) (0.0, 1.5, 0.0) (0.7372, 0.7372, 0.7925, 1.0)
-DBG /root/Main/@Node3D@2829/@MeshInstance3D@2831 MeshInstance3D (2.400001, 1.6, 0.0) (6.32, 5.3, 16.5) 
-DBG /root/Main/Schaukasten/@MeshInstance3D@5241 MeshInstance3D (1.326436, 1.0, 0.855042) (6.1, 0.0, 9.600006) (0.75, 0.9, 1.0, 0.22)
-DBG /root/Main/DuellPlatz/@Node3D@6374/@MeshInstance3D@6376 MeshInstance3D (0.50432, 0.5121, 1.5) (7.8, 0.95, -21.245) res://shaders/stamm.gdshader
-DBG /root/Main/DuellPlatz/@Node3D@6374/@MeshInstance3D@6377 MeshInstance3D (0.496561, 0.504222, 0.049988) (7.8, 0.95, -22.01999) res://shaders/stamm.gdshader
-DBG /root/Main/DuellPlatz/@Node3D@6374/@Node3D@6378/@MeshInstance3D@6379 MeshInstance3D (0.50432, 0.5121, 0.26001) (7.8, 0.95, -22.17499) res://shaders/stamm.gdshader
-DBG /root/Main/DuellPlatz/@Node3D@6385/@MeshInstance3D@6387 MeshInstance3D (0.50432, 0.5121, 1.5) (7.8, 0.95, -17.245) res://shaders/stamm.gdshader
-DBG /root/Main/DuellPlatz/@Node3D@6385/@MeshInstance3D@6388 MeshInstance3D (0.496561, 0.504222, 0.049988) (7.8, 0.95, -18.01999) res://shaders/stamm.gdshader
-DBG /root/Main/DuellPlatz/@Node3D@6385/@Node3D@6389/@MeshInstance3D@6390 MeshInstance3D (0.50432, 0.5121, 0.26001) (7.8, 0.95, -18.17499) res://shaders/stamm.gdshader
-DBG /root/Main/Ableger/@MeshInstance3D@10402 MeshInstance3D (0.568831, 0.225038, 0.526215) (-1.42, 0.42, -7.600006) res://shaders/blickfang.gdshader
-DBG /root/Main/Ableger/@MeshInstance3D@10404 MeshInstance3D (0.774322, 0.225038, 0.774323) (-1.004092, 0.42, -8.604095) res://shaders/blickfang.gdshader
-DBG /root/Main/Ableger/@MeshInstance3D@10406 MeshInstance3D (0.526226, 0.225038, 0.568817) (0.0, 0.42, -9.02002) res://shaders/blickfang.gdshader
-DBG /root/Main/Ableger/@MeshInstance3D@10408 MeshInstance3D (0.774322, 0.225038, 0.774323) (1.004092, 0.42, -8.604095) res://shaders/blickfang.gdshader
-DBG /root/Main/Ableger/@MeshInstance3D@10410 MeshInstance3D (0.568831, 0.225038, 0.526215) (1.42, 0.42, -7.600006) res://shaders/blickfang.gdshader
-DBG /root/Main/Kreis_hof/KreisLaub MeshInstance3D (4.0, 0.0, 4.0) (-18.4, 0.05, 3.100006) 
-DBG /root/Main/Kreis_hof/@MeshInstance3D@10463 MeshInstance3D (3.720001, 1.5, 3.719971) (-18.4, 0.8, 3.100006) 
-DBG /root/Main/@Node3D@10540/@MeshInstance3D@10542 MeshInstance3D (0.201956, 0.2475, 0.050629) (2.639657, 2.39608, 10.89856) (0.5, 1.0, 0.9, 0.7)
-DBG /root/Main/@Node3D@10540/@MeshInstance3D@10543 MeshInstance3D (0.069909, 0.2475, 0.198883) (2.67992, 2.591079, 10.94305) (0.5, 1.0, 0.9, 0.7)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-STANDBILD konzert 1
-STANDBILD konzert 2
-OFFEN Fritz
-ERROR: Attempt to call RPC with unknown peer ID: 71.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 72.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 73.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-STANDBILD konzert 4
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+STANDBILD vier 1.4
+STANDBILD vier 1.5
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 5 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 50 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 26 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 16 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 10 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 104: leaked 4095 bytes.
@@ -710,21 +595,9 @@ ERROR: Texture with GL ID of 143: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 175: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 200: leaked 1404 bytes.
+ERROR: Texture with GL ID of 201: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 181: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 384: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 385: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 386: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 387: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 388: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 389: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -736,4 +609,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=144
+FERTIG code=0 sekunden=87
