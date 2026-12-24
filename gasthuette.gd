@@ -391,6 +391,8 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	fk.orte_alle = true  # alle Ausbauten stehen schon
+	main.meld.set_process(false)  # keine Meldung vor dem Bild
+	main.meld.karte.visible = false
 	var um := func(dz: float, tg := 3): main.day_time = dz; main.prog["klima"] = {"tage": tg}; main.prog.erase("gastgruss")
 	var bett := LOS + (laenge(hin if not hin.is_empty() else [Vector3.ZERO, Vector3(0, 0, 68)]) / TEMPO) / 720.0
 	pose("gast_tag", Vector3(2.6, 0.7, -8.0), Vector3(0, 1.9, 0), 0.0, um.bind(0.42))
