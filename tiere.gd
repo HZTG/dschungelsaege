@@ -222,7 +222,7 @@ func _nah_am_tier(p: Vector3, id: String) -> bool:
 	var orte := []
 	match id:
 		"katze":
-			orte = main.cats.filter(func(c): return is_instance_valid(c.node)).map(func(c): return c.node.global_position)
+			orte = main.cats.filter(func(c): return is_instance_valid(c.home) and c.home.is_inside_tree()).map(func(c): return c.home.global_position)  # jeder Rechner lässt seine Katzen selbst laufen, höchstens 11 m vom Korb
 		"frosch":
 			orte = frogs.map(func(q): return q.home)
 		"eule":

@@ -5930,6 +5930,7 @@ func _interact() -> void:
 	if interact.gesperrt():  # kein Ziel (Druck wird kurz gemerkt) oder der Grund steht jetzt als Meldung da
 		return
 	var t: Array = interact.ziel  # genau das, was angezeigt wird
+	netzwelt.ich_bin_hier(true)
 	match t[0]:
 		"teich":
 			if fish_state == "":
