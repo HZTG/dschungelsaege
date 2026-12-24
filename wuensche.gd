@@ -257,7 +257,8 @@ func _baustelle(wo: String, n: Node3D, gross: bool) -> void:
 func _stueck(eltern: Node3D, glb: String, mesh: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(glb, mesh)
-	mi.material_override = main.zonen.blick_stoff
+	if "waldwunsch" in glb:
+		mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 120.0
 	eltern.add_child(mi)
 	return mi
