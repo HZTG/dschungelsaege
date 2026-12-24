@@ -40,7 +40,7 @@ const PLAN := {
 	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
 	"TeamBrett": [-6.64, 280.88, -31.4, 3.9, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-8.86, 262.67, -129.6, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [3.51, 282.26, 16.0, 1.0, 1.0, "Tagebuch", "mitte"],
+	"Lesepult": [3.36, 282.30, 16.0, 1.0, 1.0, "Tagebuch", "mitte"],
 	"Post": [5.60, 258.82, 153.4, 2.0, 1.5, "Post", "mitte"],
 	"Kreidetafel": [-3.80, 281.86, -17.8, 1.6, 1.1, "Feierabend", "mitte"],
 	"Erinnerungstruhe": [3.30, 280.30, 17.8, 1.4, 1.0, "Truhe", "mitte"],
@@ -174,13 +174,28 @@ const PLAN := {
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).
-## Modell: [Name, Winkel, Höhe und Abstand vom Schild, was dort steht]. Winkel und Abstand wie in art/tafeln.py
+## Modell: [Name, Winkel, Höhe und Abstand vom Schild, was dort steht]. Winkel und Abstand wie in art/tafeln.py,
+## zuletzt die Pfosten an den Enden der Wimpel [Abstand, Winkel]
 const GRUPPEN := {
-	"TafelTeam": ["Team-Wand", 129.6, 4.45, 13.62, ["BilderWand", "ZettelBrett", "TeamBrett", "Kreidetafel"]],
-	"TafelAufgaben": ["Aufgaben-Wand", -132.3, 4.15, 13.3, ["Aufgaben", "TippsPult", "Kartentisch"]],
-	"TafelErinnerung": ["Erinnerungs-Ecke", 61.7, 3.95, 13.72, ["RitzTafel", "VorherHeute", "Schaukasten", "Lesepult", "Erinnerungstruhe"]],
-	"TafelPost": ["Post-Ecke", -58.4, 3.5, 12.95, ["Post", "SuchPfahl", "Farbtoepfe"]],
+	"TafelTeam": ["Team-Wand", 129.6, 4.45, 13.62, ["BilderWand", "ZettelBrett", "TeamBrett", "Kreidetafel"], [[13.1, 102.9], [12.75, 167.4]]],
+	"TafelAufgaben": ["Aufgaben-Wand", -132.3, 4.15, 13.3, ["Aufgaben", "TippsPult", "Kartentisch"], [[12.9, -103.2], [12.6, -154.0]]],
+	"TafelErinnerung": ["Erinnerungs-Ecke", 61.7, 3.95, 13.72, ["RitzTafel", "VorherHeute", "Schaukasten", "Lesepult", "Erinnerungstruhe"], [[13.4, 77.9], [13.3, 31.0]]],
+	"TafelPost": ["Post-Ecke", -58.4, 3.5, 12.95, ["Post", "SuchPfahl", "Farbtoepfe"], [[12.95, -68.2], [12.7, -43.2]]],
 }
+
+
+## Wo die Pfosten der Tafel-Gruppen im Boden stecken (Laternen und Tafeln halten Abstand)
+static func gruppen_pfosten(nur := "") -> Array:
+	var out := []
+	for k in GRUPPEN:
+		if nur != "" and k != nur:
+			continue
+		var g: Array = GRUPPEN[k]
+		for p in [[g[3], g[1]]] + g[5]:
+			out.append(MITTE + Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(p[1])) * float(p[0]))
+	return out
+
+
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const HALLEN := {
 	"Werkstatthalle": [45.0, 292.3, 180.0, 25.4, 6.4, "WERKSTATT", "handwerk"],
@@ -459,7 +474,7 @@ static func strassenweg(ziel: Vector3) -> Array:
 	var seite := 1.0 if x >= 0.0 else -1.0
 	if quer <= 0.0:  # am Lagerfeuer vorbei, vor den Tafel-Gruppen entlang (Osten: zwischen Ritz-Tafel und Radio hindurch)
 		out.append(MITTE + Vector3(0, 0, PLATZ_R))
-		for q in ([Vector3(1.6, 0, 9.6), Vector3(8.0, 0, 7.6), Vector3(11.0, 0, 6.1)] if seite > 0.0 else [Vector3(-3.4, 0, 8.8), Vector3(-7.4, 0, 5.6)]):
+		for q in ([Vector3(1.6, 0, 9.6), Vector3(7.7, 0, 6.7), Vector3(11.8, 0, 6.0), Vector3(13.4, 0, 4.5)] if seite > 0.0 else [Vector3(-3.4, 0, 8.8), Vector3(-7.4, 0, 5.6)]):
 			out.append(MITTE + q)
 		out.append(MITTE + Vector3(seite * PLATZ_R, 0, 0))
 	if quer < 0.0:

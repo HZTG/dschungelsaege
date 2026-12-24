@@ -109,7 +109,10 @@ func bauen() -> void:
 		g.name = k
 		main.add_child(g)
 		g.position = LP.MITTE
-		fk.teil(g, "tafeln", k, Vector3.ZERO)
+		var gm: Node = fk.teil(g, "tafeln", k, Vector3.ZERO)
+		if gm:
+			gm.set_meta("darf_rein", true)  # campcheck.gd nimmt die Gruppe als ein Stück, die Pfosten prüft der Selbsttest
+		fk.kollision(g, LP.gruppen_pfosten(k).map(func(p): return [Vector3(0.24, 3.0, 0.24), p - LP.MITTE + Vector3(0, 1.5, 0)]))
 		var s := Node3D.new()  # vorn am Schild, mit Blick zum Feuer
 		s.position = Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(e[1])) * float(e[3]) + Vector3(0, e[2], 0)
 		s.rotation.y = deg_to_rad(90.0 - float(e[1]))
@@ -370,6 +373,8 @@ func _streichen() -> void:
 func _sichtbar() -> void:
 	for k in gruppen:  # das Schild kommt, sobald etwas aus der Gruppe dasteht, das nicht von Anfang an da war
 		gruppen[k].visible = k == "TafelAufgaben" or (not main.baustellen.zu("TeamBrett") if k != "TafelPost" else main.baustellen.alle or main.unlocked_zone >= int(AB.SuchPfahl))
+		for cs in gruppen[k].find_children("*", "CollisionShape3D", true, false):
+			cs.disabled = not gruppen[k].visible
 	for k in orte:
 		var an: bool = main.baustellen.alle or main.unlocked_zone >= int(AB[k])
 		var n: Node3D = orte[k]
@@ -582,6 +587,12 @@ func selbsttest() -> Array:
 		tafeln += g[4]
 		if g[4].any(func(k): return str(LP.PLAN[k][6]) != "mitte" or LP.gruppe(k) != g[0]):
 			f.append("tafel-gruppe %s" % g[0])
+	for p in LP.gruppen_pfosten():
+		for k in LP.PLAN:
+			if LP._drin(LP.PLAN[k], p, 0.05):
+				f.append("tafel-pfosten steckt in %s" % k)
+	if main.campschmuck.stellen.filter(func(s): return s[0] == "Mast").size() < 6:
+		f.append("fahnen: eine Fahne findet keinen Platz")
 	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(60, 0, 240), Vector3(-60, 0, 240)]:  # Kunden laufen durch keine Tafel
 		var weg: Array = LP.strassenweg(w)
 		for i in weg.size() - 1:
