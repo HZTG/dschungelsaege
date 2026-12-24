@@ -66,7 +66,6 @@ func req_zurueck() -> void:
 		main._tell(s, "Das geht nicht mehr zurück, du hast es schon benutzt.")
 		return
 	var k: String = kauf.k
-	print("MP rueckgabe.gd:69 ", main.money)
 	main.money += kauf.preis
 	match k:
 		"bag": main.bag_level -= 1

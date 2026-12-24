@@ -343,7 +343,6 @@ func selbsttest() -> Array:
 	if tanz >= 0.0 or dran != 0:
 		f.append("klaus hört nicht auf")
 	lp.global_position = merk[0]
-	print("MP spaet_klaus.gd:346 ", main.money)
 	main.money = merk[1]
 	main.inv = merk[2]
 	if merk[3] == null:

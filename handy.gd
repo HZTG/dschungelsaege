@@ -97,7 +97,6 @@ func _ende(s: int, geschafft: bool) -> void:
 	if geschafft:
 		r.s = int(r.s) + 1
 		var g := belohnung(r)
-		print("MP handy.gd:100 ", main.money)
 		main.money += g
 		var txt := "Runde %d geschafft! +%s Geld" % [int(r.nr), main.fmt(g)]
 		if int(r.s) % 5 == 0:

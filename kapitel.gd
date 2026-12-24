@@ -214,7 +214,6 @@ func _host(_d: float) -> void:
 func _schaffen(k: int) -> void:
 	main.prog.kap["n"] = k + 1
 	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
-	print("MP kapitel.gd:217 ", main.money)
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
@@ -238,7 +237,6 @@ func neue_runde() -> void:
 func _nochmal(k: int) -> void:
 	main.prog.kap["r"] = k + 1
 	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
-	print("MP kapitel.gd:240 ", main.money)
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	nochmal_fx.rpc(k)
@@ -647,7 +645,7 @@ func inhalt(ob: Control) -> void:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
-		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht zum Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
+		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht den Waldweg bis zum Mega-Baum." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
 		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)
@@ -727,13 +725,11 @@ func selbsttest() -> Array:
 		main.won = false
 		main.prog.kap.n = n0
 		main.prog.kap.wahl.erase("1")
-	print("MP kapitel.gd:728 ", main.money)
 	main.money = 0.0
 	req_stimme(0, 1)
 	if gewaehlt(0) == 1:
 		f.append("umbau ohne geld")
 	main.prog.kap = {"n": 4, "wahl": {"0": 1, "1": 1, "2": 1, "3": 0}}
-	print("MP kapitel.gd:733 ", main.money)
 	main.money = 1.0e30
 	req_stimme(3, 1)
 	if gewaehlt(3) != 0 or tempo_mult() < 1.03 or dmg_mult() < 1.02 or dmg_mult() > 1.14:
@@ -758,7 +754,6 @@ func selbsttest() -> Array:
 	main.season = saison
 	main.won = won
 	main.unlocked_zone = uz
-	print("MP kapitel.gd:757 ", main.money)
 	main.money = geld
 	stimmen.clear()
 	for e in [["kap", alt], ["waechter", wae]]:

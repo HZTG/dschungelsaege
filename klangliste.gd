@@ -19,7 +19,7 @@ const NAMEN := {
 	"bird": "Vogel", "quak": "Frosch", "huhu": "Eule", "kicher": "Affe kichert", "schnatter": "Affe schnattert", "huiii": "Affe ruft Huiii", "quiek": "Ferkel quiekt", "grunz": "Ferkel grunzt", "schnurr": "Katze schnurrt", "pfiff": "Pfiff",
 	"bongo": "Bongo", "conga": "Conga", "holzblock": "Holzblock", "becken": "Becken", "rassel": "Rassel", "schelle": "Schelle", "pluck": "Gitarre zupft", "marimba": "Marimba", "kontrabass": "Kontrabass",
 	"feuerzeug": "Feuerzeug", "ziehen": "Pfeife ziehen", "pusten": "Pusten", "husten": "Husten",
-	"z_wind": "Windstoß", "z_tropf": "Tropfen", "z_summ": "Summen im Wald", "z_laub": "Blätter wehen", "z_kling": "Kristall klingt", "z_grollen": "Fernes Grollen", "z_grille": "Grille", "sz_horn": "Tiefes Horn", "sz_wal": "Wolkenwal singt", "sz_schnarch": "Riese schnarcht", "sz_stern": "Sterne klingen",
+	"z_wind": "Windstoß", "z_tropf": "Tropfen", "z_summ": "Summen im Wald", "z_laub": "Blätter wehen", "z_kling": "Kristall klingt", "z_grollen": "Fernes Grollen", "z_grille": "Grille", "sz_horn": "Tiefes Horn", "sz_wal": "Wolkenwal singt", "sz_schnarch": "Riese schnarcht", "gast_schnarch": "Gast schnarcht", "sz_stern": "Sterne klingen",
 	"bett_blaetter": "Umgebung: Blätter", "bett_wasser": "Umgebung: Wasser", "bett_wind": "Umgebung: Wind", "bett_glut": "Umgebung: Glut", "bett_nacht": "Umgebung: Nacht",
 	"ei_trompete": "Affe übt Trompete", "ei_wehwah": "Pech-Posaune", "ei_mond": "Mondklang",
 	"donner": "Donner", "huhn": "Huhn gackert", "kueken": "Küken piept", "ente": "Ente schnattert", "tapir": "Tapir pfeift", "kapi": "Kapi grummelt", "biber": "Biber nagt", "fledermaus": "Fledermäuse flattern",

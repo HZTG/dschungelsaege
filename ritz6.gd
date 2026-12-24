@@ -128,7 +128,6 @@ func gefaellt(idx: int, chopper: int, e: Array) -> void:
 	var n := int(dd.ritz_n)
 	if n in MEILEN:
 		var geld: float = main.zone_value(main.unlocked_zone) * 40.0 * float(MEILEN.find(n) + 1)
-		print("MP ritz6.gd:131 ", main.money)
 		main.money += geld
 		main._send_team(0, "Ritz-Sammlung: %d Erinnerungsbäume! Bonus fürs Team: %s" % [n, main.fmt(geld)])
 	w.senden()
@@ -286,5 +285,4 @@ func selbsttest(fails: Array) -> void:
 		fails.append("ritz-sammlung")
 	main.prog["ritz"] = alt
 	main.prog["w6"] = alt_w
-	print("MP ritz6.gd:288 ", main.money)
 	main.money = alt_g

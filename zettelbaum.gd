@@ -230,7 +230,6 @@ func bitte(s: int, _was: String, i: int) -> void:
 		if nimm > 0:
 			main._give(s, e[0], -nimm)
 		w[i][1] = int(w[i][1]) + nimm
-	print("MP zettelbaum.gd:233 ", main.money)
 	main.money += geld
 	if int(w[i][1]) >= int(e[1]):
 		w[i][2] = 1

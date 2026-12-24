@@ -146,7 +146,6 @@ func fix() -> void:
 		main.prog.crew_n = maxi(3, main.prog.hw.size())
 		main.prog.crew_v = 1
 		if refund > 0.0:
-			print("MP helfermarkt.gd:149 ", main.money)
 			main.money += refund
 			main.notify.rpc("Zu viele Helfer: %s Geld zurück." % main.fmt(refund))
 	if int(main.prog.crew_v) < 2:
@@ -170,7 +169,6 @@ func fix() -> void:
 		main.prog.crew_v = 2
 		sync_helpers()
 		if geld > 0.0:
-			print("MP helfermarkt.gd:172 ", main.money)
 			main.money += geld
 		if not crew().is_empty():
 			main._send_team(0, "Neu bei den Helfern: Trag sie an ihre Arbeitsorte, dort arbeiten sie.%s" % ("  Gekaufte Crew-Plätze: %s Geld zurück." % main.fmt(geld) if geld > 0.0 else ""))

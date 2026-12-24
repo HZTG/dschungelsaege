@@ -324,7 +324,6 @@ func _traeger(k: int, w: Dictionary, hw: Dictionary, delta: float, st: int) -> b
 			if w.t >= 0.8:
 				var wert: float = main.item_value("edelholz") * main.money_mult()
 				var got: float = main.holzhof.ankunft(1, 1, wert, "helfer", w.pos) if hat_hof else wert
-				print("MP berufe.gd:327 ", main.money)
 				main.money += got
 				main.post_fx.rpc(w.pos, got)
 				main._hw_work(k, hw)
@@ -788,7 +787,6 @@ func selbsttest() -> Array:
 	main.prog.erase("bschule")
 	main.prog.erase("meiler")
 	main.hmarkt.traeger.clear()
-	print("MP berufe.gd:790 ", main.money)
 	main.money = geld_alt
 	return f
 

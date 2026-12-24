@@ -70,7 +70,6 @@ func gefunden_von(k: int, p: int, geld: float) -> void:
 	var wer: Dictionary = main.prog.get("herz_wer", {})
 	wer[str(k)] = main._pname(p)
 	main.prog["herz_wer"] = wer
-	print("MP megawelt.gd:73 ", main.money)
 	main.money += geld
 	main._send_team(0, "%s hat einen Herzsplitter geholt! +%s Geld" % [main._pname(p), main.fmt(geld)])
 	fund_fx.rpc(k, h.size())
@@ -284,14 +283,14 @@ func saetze() -> Array:
 	var n := herzen().size()
 	match baum_ist():
 		"faellen":
-			return [tr("Im Norden ist jetzt nur noch Himmel. Ein bisschen fehlt er mir."), tr("Der Ableger da vorn wird mal genauso groß. Wetten?")]
+			return [tr("Wo der Riese stand, ist jetzt nur noch Himmel. Ein bisschen fehlt er mir."), tr("Der Ableger da vorn wird mal genauso groß. Wetten?")]
 		"stehen":
-			return [tr("Er blüht! Ich schaue jeden Morgen nach Norden."), tr("Ihr habt ihn stehen lassen. Das vergesse ich euch nie.")]
+			return [tr("Er blüht! Ich schaue jeden Morgen zu ihm rüber."), tr("Ihr habt ihn stehen lassen. Das vergesse ich euch nie.")]
 	var out := []
 	if n > 0:
 		out.append(tr("%d von 5 Herzsplittern! Schau mal am Ableger, da leuchten sie.") % n)
 	var k: int = main.funktionen.kapitel.fertig()
-	out.append(tr("Der Baum da im Norden, war der gestern nicht kleiner?") if k > 0 else tr("Siehst du den Riesen im Norden? Nachts glimmt er."))
+	out.append(tr("Der Riesenbaum da hinten, war der gestern nicht kleiner?") if k > 0 else tr("Siehst du den Riesen hinter dem Wald? Nachts glimmt er."))
 	if not blatt_liste().is_empty():
 		out.append(tr("So ein Riesenblatt! Und das kam einfach vom Himmel."))
 	return out
@@ -304,7 +303,7 @@ func opa_satz() -> String:
 			return "Da oben ist jetzt viel Himmel. Gieß den Ableger, ja? So fing er auch mal an."
 		"stehen":
 			return "Er blüht wieder. Das hat er zuletzt gemacht, als ich ein kleiner Junge war."
-	return ["Siehst du ihn im Norden? Seine Wurzeln reichen bis zu uns. In einer steckt ein Stück von seinem Herzen, sagt man.",
+	return ["Siehst du ihn über den Bäumen? Seine Wurzeln reichen bis zu uns. In einer steckt ein Stück von seinem Herzen, sagt man.",
 		"Ein Splitter von seinem Herzen! Vier fehlen noch. Seine Wurzeln kommen alle paar Zonen aus der Erde.",
 		"Zwei Splitter. Hast du gemerkt? Seit ihr sucht, glimmt er nachts heller.",
 		"Drei Splitter! Mir fällt wieder ein, wie warm seine Rinde war.",

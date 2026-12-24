@@ -145,7 +145,6 @@ static func spiele(main: Node) -> Array:
 	var p1: Node3D = main._player(1)
 	var ort := p1.global_position
 	h.harm = true
-	print("MP harmlos_pruef.gd:148 ", main.money)
 	main.money = 0.0   # wer nichts hat, spielt genauso mit
 	# Kokos-Klopfer: Preise nur PREISE-mal, oben gibt es mehr als unten
 	var kl = h.klopfer
@@ -170,7 +169,6 @@ static func spiele(main: Node) -> Array:
 			f.append("harmlos nuss ohne preis")
 	# Papageien-Zahlen: falsch geraten nimmt nichts weg
 	p1.global_position = h.wpos(h.HL_POS - Vector3(0, 0, 1.2)) + Vector3(0, 0.3, 0)
-	print("MP harmlos_pruef.gd:172 ", main.money)
 	main.money = 0.0
 	h.hl.clear()
 	h.req_hl_start(-1)
@@ -183,7 +181,6 @@ static func spiele(main: Node) -> Array:
 			f.append("harmlos zahlen ohne preis")
 	h.hl_local = {}
 	# Rad, Würfel, Brunnen: einmal am Tag etwas, danach kostet es nie Geld
-	print("MP harmlos_pruef.gd:184 ", main.money)
 	main.money = 0.0
 	main.spiel.gratis_weg(1, "rad")
 	main.req_spin()
@@ -203,7 +200,6 @@ static func spiele(main: Node) -> Array:
 			main.prog.erase(k)
 		else:
 			main.prog[k] = alt[k]
-	print("MP harmlos_pruef.gd:203 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	p1.global_position = ort

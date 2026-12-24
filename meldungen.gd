@@ -357,7 +357,7 @@ func platz() -> Rect2:
 		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
 	if main.mobile and main.touch and main.touch.am_tisch():  # schmal über den Kompass, zwischen Geld und Knöpfen
 		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
-	if not main.mobile and main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
+	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
 		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
@@ -367,8 +367,8 @@ func platz() -> Rect2:
 	var oben: float = Y
 	if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
 		oben = maxf(oben, main.tutor.tafel.get_rect().end.y + 8.0)
-	elif main.mobile:
-		oben = maxf(oben, 94.0)
+	elif main.mobile:  # unter der Zeile mit Zone und Uhrzeit
+		oben = maxf(oben, main.info_label.get_rect().end.y + 4.0)
 	return Rect2(links, oben, rechts - links, u.y * 0.4)
 
 

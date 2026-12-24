@@ -222,7 +222,6 @@ func abschluss() -> void:
 	if not liste.is_empty():
 		w.sieger.append([int(w.woche), a.k, plaetze.map(func(p): return [p[0], p[1]])])
 		w.sieger = w.sieger.slice(maxi(0, w.sieger.size() - 10))
-	print("MP wettbewerb.gd:225 ", main.money)
 	main.money += preis
 	w.woche = woche()
 	w.werte = {}
@@ -527,7 +526,6 @@ func selbsttest() -> Array:
 			f.append("team axt")
 		if not "TEAM-ZIELE" in _team_text():
 			f.append("team tafel")
-	print("MP wettbewerb.gd:529 ", main.money)
 	main.money = geld
 	if alt == null:
 		main.prog.erase("wett")

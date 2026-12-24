@@ -156,7 +156,6 @@ func req_geben() -> void:
 		return
 	main._set_carry_list(s, rest)
 	var geld: float = wert * PREIS * main.sell_mult(s)
-	print("MP stammkunden.gd:159 ", main.money)
 	main.money += geld
 	main._stat(s, "geld", geld)
 	main._record("verkauf", geld, s)

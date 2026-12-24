@@ -264,7 +264,6 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 	daten().f[str(i)] = 2
 	var art: String = dinge[i].art
 	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
-	print("MP ecken.gd:267 ", main.money)
 	main.money += m
 	var mu: Node = main.funktionen.museum if main.funktionen else null
 	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
@@ -645,7 +644,6 @@ func selbsttest() -> Array:
 		f.append("ecken marke weg")
 	_abraeumen()
 	main.unlocked_zone = zone
-	print("MP ecken.gd:647 ", main.money)
 	main.money = geld
 	main.inv = inv
 	print("ECKEN %d Plätze, engster %.1f m Luft, Fehler: %s" % [plaetze().size(), eng, f])

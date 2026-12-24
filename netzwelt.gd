@@ -879,7 +879,6 @@ func selbsttest() -> Array:
 	main.leben.req_gnom(main.SPAWN)
 	if ohne != 0 or int(main.prog.get("gnom", 0)) - gn != (1 if main.unlocked_zone >= 2 else 0):
 		f.append("Netzwelt: Gnom zahlt %d ohne, %d mit Auftauchen" % [ohne, int(main.prog.get("gnom", 0)) - gn])
-	print("MP netzwelt.gd:882 ", main.money)
 	main.money = geld
 	main.leben.gnom_zuletzt.clear()
 	var alt := [speicher_ms, kopie_n]

@@ -191,7 +191,8 @@ func req_dazu(s_: int) -> void:
 	if phase == "":
 		warte = WARTE_S if main.players_node.get_child_count() > 1 else 0.0
 		if warte > 0.0:
-			main._send_team(0, "%s will mit dem Kürbis Fußball spielen! Der Platz ist im Norden vom Camp." % main._pname(s))
+			main._send_team(0, "%s will mit dem Kürbis Fußball spielen! Folge dem bunten Vogel!" % main._pname(s))
+			fk.wegvogel.zu_ort.rpc("kuerbisball")
 	stand.rpc("warte", l + [[s, s_]], [0, 0], -1)
 
 
@@ -302,7 +303,6 @@ func _ende(sieger: int) -> void:
 			continue
 		fk.heute_plus(l[0], "kuerbisball")
 		var g: float = fk.preis(3.0 if int(l[1]) == sieger else 1.5)
-		print("MP kuerbisball.gd:305 ", main.money)
 		main.money += g
 		main._give(l[0], "banane", 2 if int(l[1]) == sieger else 1)
 		main._tell(l[0], "Für dich: %s und Bananen." % main.fmt(g))
@@ -690,7 +690,6 @@ func selbsttest() -> Array:
 		f.append("kuerbisball Ende")
 	stand("", [], [0, 0], -1)
 	aff = []
-	print("MP kuerbisball.gd:692 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for k in merk:

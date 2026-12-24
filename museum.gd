@@ -141,7 +141,6 @@ func fund(id: String, peer := 0, wo := Vector3.INF) -> bool:
 	var m: Dictionary = main.prog.get("museum", {})
 	m["funde"] = funde() + [id]
 	main.prog["museum"] = m
-	print("MP museum.gd:144 ", main.money)
 	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone)
 	if wo == Vector3.INF:
 		var p = main._player(peer)
@@ -213,7 +212,6 @@ func req_spenden() -> void:
 	if neu.is_empty():
 		main._tell(s, "Kurator: \"Davon haben wir schon eins. Bring mir etwas Neues!\"")
 		return
-	print("MP museum.gd:215 ", main.money)
 	main.money += lohn
 	main._send_inv(s)
 	main.sync_prog.rpc(main.prog)
@@ -620,7 +618,6 @@ func selbsttest() -> Array:
 	if holz_zone.size() != SAMMLUNGEN.holz.stuecke.size():
 		f.append("museum hoelzer %d" % holz_zone.size())
 	main.inv[1] = inv_alt
-	print("MP museum.gd:621 ", main.money)
 	main.money = geld
 	if alt == null:
 		main.prog.erase("museum")

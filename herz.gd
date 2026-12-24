@@ -258,7 +258,6 @@ func selbsttest() -> Array:
 	main.prog["mw"] = alt
 	main.prog["herz"] = h0
 	main.prog["herz_wer"] = w0
-	print("MP herz.gd:261 ", main.money)
 	main.money = geld
 	main.local_player.global_position = wo_
 	return f

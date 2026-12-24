@@ -154,7 +154,6 @@ func eintragen(s: int, z: int, lang: int, umfang: int) -> Array:
 	if fk.heute_frei(s, "messen", PREIS_MAX):
 		fk.heute_plus(s, "messen")
 		var g: float = fk.preis(2.0)
-		print("MP messen.gd:157 ", main.money)
 		main.money += g
 		txt += " +%s" % main.fmt(g)
 		if rekord:
@@ -556,7 +555,6 @@ func selbsttest() -> Array:
 	print("MESSEN Platz nach %d Bäumen" % probiert)
 	zuletzt.clear()
 	main.unlocked_zone = uz
-	print("MP messen.gd:558 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for e in [["messen", alt], ["tag_limit", alt_l]]:

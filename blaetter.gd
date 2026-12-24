@@ -65,7 +65,6 @@ func _geben(s: int, z: int, b: int, von: Vector3) -> void:
 	var voll: bool = neu & 7 == 7 and not neu & 16
 	if voll:
 		neu |= 16
-		print("MP blaetter.gd:68 ", main.money)
 		main.money += main.zone_value(mini(z, main.MAX_ZONE)) * 10.0 * main.mill_mult()
 	d[str(z)] = neu
 	a[who] = d
@@ -238,7 +237,6 @@ func selbsttest() -> Array:
 				n += int(im.get_pixel(x, y).a > 0.5)
 		if n < 60 or n > PX * PX * 0.7:
 			f.append("blatt form %s %d" % [FORM[z], n])
-	print("MP blaetter.gd:240 ", main.money)
 	main.money = geld
 	if alt == null:
 		main.prog.erase("blatt")

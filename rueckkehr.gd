@@ -101,7 +101,6 @@ func _host() -> void:
 	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
 		h["fertig"] = true
 		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.mill_mult()
-		print("MP rueckkehr.gd:104 ", main.money)
 		main.money += g
 		main._send_team(0, "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(g))
 		heute_fertig.rpc()
@@ -217,19 +216,22 @@ func heute_kachel(ob: Control) -> void:
 
 # ---------------------------------------------------------------- 100 Prozent
 
+const NUR_ZU_ZWEIT := ["rempler", "schenker"]  # aus lustig.LISTE
+
 ## Die einzige Zählung für 100 Prozent (Buch [J], Ur-Altar, verrückter Modus in runde.gd): fürs ganze Team, beim Host und beim Gast gleich.
 ## [Bild, Name, geschafft, alle, wo es das gibt]
 func alles() -> Array:
 	var p: Dictionary = main.prog
 	var m = main
 	var mega: bool = not p.get("denkmal", []).is_empty()  # einmal geschafft gilt auch in der neuen Runde
+	var mit: bool = "team" in p.get("erf", [])  # war je ein Mitspieler da? Wer immer allein spielt, soll 100 % auch schaffen
 	var insel_n: int = m.draussen.insel.ort.ZIELE.size()
 	return [["t_zone", "Zonen", m.MAX_ZONE if mega else int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
-		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz oben im Norden."],
+		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz am Ende vom Waldweg."],
 		["w_pinguin", "Winterinsel", mini(int(m.draussen.insel.st("ziel")), insel_n), insel_n, "Baut nach dem Mega-Baum ein Schiff und fahrt hin."],
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
-		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
-		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
+		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size() - int(not mit), "Sie stehen als Pokale im Regal bei der Rangliste."],
+		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.filter(func(e): return mit or not e[0] in NUR_ZU_ZWEIT or fk.lustig.hat(e[0])).size(), "Macht lauter unvernünftige Sachen."],
 		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
 		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
@@ -319,11 +321,23 @@ func selbsttest() -> Array:
 	var pz := prozent()
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
+	var war := [main.prog.get("erf", []), main.prog.get("lustig", [])]
+	var voll := func(name: String) -> bool:
+		var e: Array = alles().filter(func(x): return x[1] == name)[0]
+		return int(e[2]) == int(e[3])
+	main.prog["erf"] = main.ERFOLGE.map(func(e): return e[0]).filter(func(x): return x != "team")
+	main.prog["lustig"] = fk.lustig.LISTE.map(func(e): return e[0]).filter(func(x): return not x in NUR_ZU_ZWEIT)
+	if not voll.call("Erfolge") or not voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: allein nicht zu schaffen")
+	main.prog.erf.append("team")
+	if not voll.call("Erfolge") or voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: mit Mitspieler zählen die Medaillen zu zweit nicht")
+	main.prog["erf"] = war[0]
+	main.prog["lustig"] = war[1]
 	main.prog["heute"] = alt[0]
 	main.prog["da"] = alt[1]
 	main.unlocked_zone = alt[2]
 	main.stats = alt[3]
-	print("MP rueckkehr.gd:325 ", main.money)
 	main.money = alt[4]
 	main.prog["momente"] = alt[5]
 	return f

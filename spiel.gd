@@ -417,7 +417,6 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 		main.money -= e
 		if a > b:
 			var g := e * (5.0 if a >= 100 else 2.0)
-			print("MP spiel.gd:420 ", main.money)
 			main.money += g
 			txt = "%s gewinnt %s!%s" % [main._pname(s), main.fmt(g), "  PASCH!" if a >= 100 else ""]
 		elif a == b:  # sonst gewinnt man auf Dauer immer (1,08 je Einsatz)
@@ -541,7 +540,6 @@ func selbsttest() -> Array:
 	if gratis(1, "rad") or not gratis(1, "wuerfel"):
 		f.append("spiel gratis weg")
 	# Würfel: Gratis-Runde gewonnen -> Goldfrucht, dann Einsatz, Pasch x5, Gleichstand
-	print("MP spiel.gd:543 ", main.money)
 	main.money = 10000.0
 	main.inv[1] = {}
 	var r1 := runde(1, false, [6, 5, 4, 1, 2, 3])
@@ -571,7 +569,6 @@ func selbsttest() -> Array:
 		main.prog.erase("gratis")
 	else:
 		main.prog["gratis"] = alt_g
-	print("MP spiel.gd:572 ", main.money)
 	main.money = alt_geld
 	main.inv[1] = alt_inv
 	main.halle.harm = harm

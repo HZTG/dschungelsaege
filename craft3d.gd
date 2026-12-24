@@ -40,7 +40,13 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	add_child(vp)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.09, 0.055, 0.035)
+	var rand := ColorRect.new()  # dieselbe Farbe bis zum Bildrand, auch neben dem Kamera-Loch
+	rand.color = Color(0.09, 0.055, 0.035)
+	rand.show_behind_parent = true
+	rand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rand)
+	main.randlos(rand)
+	env.background_color = rand.color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.45, 0.38)
 	env.ambient_light_energy = 0.7

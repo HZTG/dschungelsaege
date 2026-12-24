@@ -175,7 +175,6 @@ func _ende(w: bool) -> void:
 		fk.heute_plus(p, "tauziehen")
 		if w:
 			var g: float = fk.preis(3.0)
-			print("MP tauziehen.gd:178 ", main.money)
 			main.money += g
 			main._give(p, "banane", 3)
 			main._tell(p, "Die Affen zahlen: 3 Bananen und %s." % main.fmt(g))
@@ -506,7 +505,6 @@ func selbsttest() -> Array:
 	phase = ""
 	leute = []
 	zug = 0.0
-	print("MP tauziehen.gd:508 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for z in [["tauziehen", alt], ["tag_limit", limit]]:

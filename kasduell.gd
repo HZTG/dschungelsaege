@@ -304,7 +304,6 @@ func _ende(wir: float, er: float) -> void:
 		if int(d.w) % 5 == 0 and int(d.w) / 5 <= ANDENKEN.size():
 			neu = int(d.w) / 5 - 1
 		var g: float = fk.preis(4.0)   # höchstens einmal je Besuch
-		print("MP kasduell.gd:307 ", main.money)
 		main.money += g
 		main._send_team(0, "Gewonnen! Kasimir zahlt %s und schenkt jedem zwei Melonen." % main.fmt(g))
 	elif sieg < 0:
@@ -717,7 +716,6 @@ func selbsttest() -> Array:
 			f.append("kasduell kennt %s nicht" % a)
 	# Absagen kostet nichts
 	stand("da", "axt", 0.0, [0.0, 0.0], 0.0, 0)
-	print("MP kasduell.gd:719 ", main.money)
 	main.money = 100.0
 	absagen()
 	if phase != "heim" or main.money != 100.0 or int(buch().l) != 0:
@@ -762,7 +760,6 @@ func selbsttest() -> Array:
 	if int(buch().w) != 5 or sieg != 1:
 		f.append("kasduell Rodeln %s" % str(buch()))
 	stand("", "faellen", 0.0, [0.0, 0.0], 0.0, 0)
-	print("MP kasduell.gd:763 ", main.money)
 	main.money = alt[0]
 	main.inv[1] = alt[1]
 	main.day_time = alt[2]

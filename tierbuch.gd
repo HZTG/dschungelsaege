@@ -178,7 +178,6 @@ func eintragen(s: int, art: String) -> void:
 			main._send_team(0, "Das Tierbuch ist VOLL! Alle Tiere kleben drin. Die Zeitung will ein Bild von eurem Bild.  +%s" % main.fmt(m))
 		else:
 			main._send_team(0, "Neu im Tierbuch: %s! (%d von %d)  +%s" % [ARTEN[art][0], b.size(), ARTEN.size(), main.fmt(m)])
-		print("MP tierbuch.gd:181 ", main.money)
 		main.money += m
 	main.sync_prog.rpc(main.prog)
 
@@ -284,7 +283,6 @@ func selbsttest() -> Array:
 		f.append("tierbuch eintragen")
 	for a in ARTEN:
 		_stellen(a)
-	print("MP tierbuch.gd:286 ", main.money)
 	main.money = geld
 	if alt == null:
 		main.prog.erase("tierbuch")

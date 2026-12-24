@@ -428,7 +428,6 @@ func req_abladen() -> void:
 	if s != fahrer or n <= 0 or hof == null or main._flat(node.global_transform * HINTEN).distance_to(main._flat(hof.global_position)) > HOF_R + 3.0:
 		return
 	var earned: float = main.holzhof.ankunft(s, n, wert(s), "laster", node.global_transform * Vector3(0, 2.5, 1.5))
-	print("MP laster.gd:431 ", main.money)
 	main.money += earned
 	main._stat(s, "geld", earned)
 	main._stat(s, "holz", n)

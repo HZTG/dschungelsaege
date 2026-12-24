@@ -159,7 +159,6 @@ class Lager extends "res://ecke.gd":
 			if n >= BAHNEN:
 				return
 			var m: float = sp.SCHAELEN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
-			print("MP ecken_spur.gd:162 ", main.money)
 			main.money += m
 			main._send_team(0, "")
 			merke(tag * 10 + n + 1)

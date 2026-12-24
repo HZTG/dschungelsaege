@@ -398,7 +398,6 @@ func selbsttest() -> Array:
 	var inv: Dictionary = main.inv.get(1, {}).duplicate()
 	main.prog.erase("floh")
 	main.prog.erase("tag_limit")
-	print("MP flohmarkt.gd:401 ", main.money)
 	main.money = fk.preis(1000.0)
 	for k in NUTZ:
 		if not main.ITEMS.has(k):
@@ -422,7 +421,6 @@ func selbsttest() -> Array:
 		fk.heute_plus(1, "floh")
 	if kaufen(1, 1):
 		f.append("floh grenze")
-	print("MP flohmarkt.gd:424 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	for z in [["floh", alt], ["tag_limit", alt_l]]:

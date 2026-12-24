@@ -96,7 +96,6 @@ func rolle_tat(peer: int, k: String, amount: float) -> void:
 	if float(d.p[k]) >= float(a[0]):
 		d.ok[k] = true
 		var geld: float = main.zone_value(maxi(1, main.unlocked_zone)) * 25.0 * (st + 1)
-		print("MP zunft.gd:99 ", main.money)
 		main.money += geld
 		var rol: Dictionary = main.prog.get("rol", {})  # Extra-XP direkt (nicht über _role_xp, sonst zählt es doppelt)
 		var mine: Dictionary = rol.get(nm, {})

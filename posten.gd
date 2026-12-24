@@ -439,7 +439,6 @@ func esel_los(z: int) -> float:
 	dz["h"] = h - n
 	dz["w"] = float(dz.get("w", 0.0)) - w
 	var geld: float = main.holzhof.ankunft(1, n, w * main.sell_mult(1), "posten", knoten[z].node.global_position)
-	print("MP posten.gd:442 ", main.money)
 	main.money += geld
 	main._record("verkauf", geld, 1)
 	main.sync_prog.rpc(main.prog)
@@ -494,11 +493,9 @@ func selbsttest() -> Array:
 	main.prog.erase("posten")
 	main.unlocked_zone = maxi(uz, 4)
 	zonen_bauen()
-	print("MP posten.gd:496 ", main.money)
 	main.money = 0.0
 	if ausbau(1, 4):
 		f.append("posten ohne geld")
-	print("MP posten.gd:499 ", main.money)
 	main.money = preis(4) * 10.0 + 1.0e6
 	main.wood_store = 200
 	if not ausbau(1, 4) or not ausbau(1, 4) or stufe(4) != 2:
@@ -529,7 +526,6 @@ func selbsttest() -> Array:
 	else:
 		main.prog["posten"] = alt
 	main.prog.erase("hof")
-	print("MP posten.gd:529 ", main.money)
 	main.money = geld
 	main.wood_store = ws
 	main.unlocked_zone = uz

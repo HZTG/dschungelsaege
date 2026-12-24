@@ -164,7 +164,6 @@ func weiter(p: int) -> void:
 	n_tun = 0
 	setze_er(k + 1, 0)
 	var m: float = LOHN[k] * main.zone_value(zn()) * main.mill_mult()
-	print("MP spaet_ereignis.gd:167 ", main.money)
 	main.money += m
 	if k == 2 and werkzeug()[0] != "":
 		var d := daten()

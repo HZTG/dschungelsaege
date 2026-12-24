@@ -20,7 +20,7 @@ extends Node
 const DINGE := {
 	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
 	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
-	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Mega-Baum gehört?"],
 	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
 	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
 	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
@@ -47,6 +47,7 @@ const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die 
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
+const WALDWUNSCH := preload("res://waldwunsch.gd").PLAETZE
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
 const ENTDECKT := 15.0        # x Holzwert der Zone
@@ -63,6 +64,7 @@ var gaeste_dinge := {}        # vv-mitte: Nummer ab -10 abwärts -> mitfahrt.gd 
 var schilder := {}            # Zone -> Node3D
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
+var _wald := {}
 var _felder := {}             # 8-m-Feld -> [[Mitte, Radius]...]
 var takt := 0.0
 var stand_t := 0.0
@@ -157,6 +159,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
 	var schiene := z > 200 or z in NEU
+	var gleis := 3.0 if z > 300 else 1.0
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -182,7 +185,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						if main.zone_at(rp + (rp - p).normalized() * rand_) != z or main._on_trail(rp, 2.6):
 							ok = false
 							break
-					if not ok or schiene and d.bahn.frei_halten(p, r + 1.0):
+					if not ok or schiene and d.bahn.frei_halten(p, r + gleis):
 						continue
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
@@ -207,8 +210,41 @@ func _felder_bauen() -> void:
 			_feld_dazu(c)
 	for c in d.wald.kreise() + opa.kreise() + nest.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
 		_feld_dazu(c)
-	for p in dinge[6].ziel_orte():  # vv-mitte: Blütenkissen und Planschfass, sie weichen allem anderen aus
+	for p in dinge[6].ziel_orte():  # vv-mitte: die Ziele der Kanone, sie weichen allem anderen aus
 		_feld_dazu([p, dinge[6].ZIEL_R])
+	var wo := wald_orte()
+	for k in wo:
+		_feld_dazu([wo[k].p, float(WALDWUNSCH[k][1]) + 1.5])
+		for i in 5:
+			_feld_dazu([wo[k].weg.lerp(wo[k].p, 0.12 + 0.11 * i), 2.6])
+
+
+## vv-kauf: die großen Spaß-Wünsche ab Zone 15 (waldwunsch.gd), Name -> {p, ry, weg, frei ...}. Sie weichen allem aus, was es schon gab
+func wald_orte() -> Dictionary:
+	if _wald.is_empty():
+		eigen_frei_halten(Vector3.ZERO)  # erst stehen alle anderen Plätze fest, das ruft einmal hierher zurück
+	if not _wald.is_empty():
+		return _wald
+	var w := {}
+	var fest: Array = d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise()
+	for k in WALDWUNSCH:
+		var zone: int = WALDWUNSCH[k][0]
+		var meiden: Array = _meiden(zone) + fest
+		for i in DINGE:
+			if absi(zn(i) - zone) <= 1:
+				meiden.append([ort(i).p, float(DINGE[i][2]) + 5.0])
+				meiden.append([ort(i).weg, 4.0])
+		for y in [zone, zone + 1]:
+			if d.wald.tor.ART.has(y):
+				for t in main.TRAILS:
+					meiden.append([d.wald.tor.ort(y, t).origin, 10.0])
+		for o in w.values():
+			meiden.append([o.p, 20.0])
+		var o := _suche(300 + zone, float(WALDWUNSCH[k][1]), meiden)
+		if not o.is_empty():
+			w[k] = o
+	_wald = w
+	return _wald
 
 
 func _feld_dazu(c: Array) -> void:
@@ -242,7 +278,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R])
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R]) + wald_orte().keys().map(func(k): return [wald_orte()[k].p, float(WALDWUNSCH[k][1]) + 0.5])
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
@@ -315,7 +351,6 @@ func _entdecken() -> void:
 		s.e[str(z)] = 1
 		main.sync_prog.rpc(main.prog)
 		var m: float = ENTDECKT * main.zone_value(zn(z)) * main.mill_mult()
-		print("MP spaetzonen.gd:318 ", main.money)
 		main.money += m
 		main._send_team(0, "%s hat etwas entdeckt: %s! +%s Geld" % [p.player_name, tr(DINGE[z][1]), main.fmt(m)])
 		fx.rpc(z, "entdeckt", [])
@@ -472,7 +507,6 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	if item != "" and float(main.ITEMS[item].sell) > 500.0 and randf() > 0.15:  # jeden Camp-Tag eine Gabe: das Kostbare bleibt selten
 		item = "harz"
 	var m: float = geld * main.zone_value(zn(z)) * main.mill_mult()
-	print("MP spaetzonen.gd:474 ", main.money)
 	main.money += m
 	if item != "":
 		main._give(s, item, n)
@@ -595,7 +629,6 @@ func selbsttest() -> Array:
 	if karte().size() != DINGE.size() or karte()[0][3]:
 		f.append("spaet karte")
 	main.unlocked_zone = zone
-	print("MP spaetzonen.gd:596 ", main.money)
 	main.money = geld
 	main.inv = inv
 	var zeile := []

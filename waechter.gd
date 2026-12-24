@@ -210,7 +210,6 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
 	var g: float = main.zone_value(z) * 60.0 * main.mill_mult()
-	print("MP waechter.gd:213 ", main.money)
 	main.money += g
 	for k in 20:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
@@ -350,7 +349,7 @@ func _stufe_spawn() -> void:
 		main.next_special += 1
 		var rmx: float = main.zone_hp(z) * 30.0 * _spieler_faktor()
 		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
-		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller." % stufe)
+		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
 	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe) * _spieler_faktor()
 	var belegt: Array = []
@@ -455,7 +454,6 @@ func _exp_schluss(geschafft: bool) -> void:
 	exp_ende = 0.0
 	if geschafft:
 		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult()
-		print("MP waechter.gd:457 ", main.money)
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
 		var s_min := mini(2 + n_karte("glueck"), 4)

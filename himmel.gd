@@ -577,7 +577,6 @@ func selbsttest() -> Array:
 	show_t = -1.0
 	main.prog.erase("him")
 	main.unlocked_zone = alt.uz
-	print("MP himmel.gd:580 ", main.money)
 	main.money = alt.geld
 	main.world_event = alt.ev
 	main.event_left = alt.left

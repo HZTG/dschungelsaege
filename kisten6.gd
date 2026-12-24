@@ -161,7 +161,6 @@ func req_oeffnen(id: int) -> void:
 	for b in beute:
 		var k: String = b[0]
 		if k == "geld":
-			print("MP kisten6.gd:164 ", main.money)
 			main.money += float(b[1])
 		elif k == "schluessel":
 			w.d()["schluessel"] = schluessel() + int(b[1])
@@ -459,5 +458,4 @@ func selbsttest(fails: Array) -> void:
 	if b.size() < 3 or str(b[0][0]) != "geld":
 		fails.append("kisten-beute")
 	w.d()["schluessel"] = vor_k
-	print("MP kisten6.gd:461 ", main.money)
 	main.money = vor_g

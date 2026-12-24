@@ -609,7 +609,6 @@ func selbsttest() -> Array:
 	main.prog["bandpause"] = false
 	main.prog.erase("gitarre")
 	gezaehlt.clear()
-	print("MP gitarre.gd:612 ", main.money)
 	main.money = preis() * 0.5
 	if kaufen(1) or meine() or main.hotbar.menge(ITEM) != 0:
 		f.append("gitarre ohne Geld gekauft")
@@ -622,7 +621,6 @@ func selbsttest() -> Array:
 	main.hotbar.hand[1] = ITEM
 	if loslegen(1, "Test", lied) == "" or not spieler.is_empty():
 		f.append("gitarre ohne Besitz gespielt")
-	print("MP gitarre.gd:624 ", main.money)
 	main.money = preis()
 	if not kaufen(1) or not meine() or main.money > 0.01 or kaufen(1) or main.hotbar.menge(ITEM) != 1 or main.hotbar.platz_von(ITEM) < 2:
 		f.append("gitarre kaufen, Platz %d" % main.hotbar.platz_von(ITEM))
@@ -659,7 +657,6 @@ func selbsttest() -> Array:
 	main.juke.stop()
 	main.hotbar.hand.erase(1)
 	main.local_player.position = ort0
-	print("MP gitarre.gd:660 ", main.money)
 	main.money = geld
 	main.prog["book"] = buch
 	main.prog["bandpause"] = pause

@@ -49,7 +49,6 @@ func req_verkauf(item: String, n: int) -> void:
 		return
 	var v: float = main.item_value(item) * n
 	main.inv[s][item] = have - n
-	print("MP ui_werte.gd:52 ", main.money)
 	main.money += v
 	main._send_inv(s)
 	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.sache(item, n), main.fmt(v)])
@@ -71,7 +70,6 @@ func req_alles(behalten := []) -> void:  # Update 162: was ein Schloss hat, blei
 			mine[k] = 0
 	if n <= 0:
 		return
-	print("MP ui_werte.gd:73 ", main.money)
 	main.money += sum
 	main._send_inv(s)
 	main._send_team(0, "%s verkauft %d Wertsachen auf einmal: +%s" % [main._pname(s), n, main.fmt(sum)])

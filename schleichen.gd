@@ -217,7 +217,6 @@ func req_klau(i: int) -> void:
 			main._give(s, "banane", 1)
 		else:
 			var g: float = fund(m)
-			print("MP schleichen.gd:220 ", main.money)
 			main.money += g
 			main._send_team(0, "%s hat einem Affen %s Geld stibitzt." % [main._pname(s), main.fmt(g)])
 	if m.hat:
@@ -1279,7 +1278,6 @@ func selbsttest() -> Array:
 	ich_ms.erase(1)
 	main.inv[1] = inv0
 	main._send_inv(1)
-	print("MP schleichen.gd:1281 ", main.money)
 	main.money = geld
 	lp.global_position = ort
 	return f

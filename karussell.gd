@@ -220,3 +220,10 @@ func posen() -> void:
 		sp().losfahren(z, LANGE)
 		main.local_player.yaw = (node.global_basis * sitz_dreh(0)).get_euler().y
 		main.local_player.pitch = -0.1])
+	pose("karussell_freunde", Vector3(-2.0, 0.5, -7.5), Vector3(0, 1.7, 0), 0.0, func():
+		alle.call(6)
+		main.day_time = 0.42
+		winkel = 0.4
+		tempo = 0.0
+		gaeste = {}
+		freunde([0, 1, 5]))

@@ -204,10 +204,10 @@ func req_teil() -> void:
 	var inv: Dictionary = main.inv.get(s, {})
 	for k in d.cost:
 		if int(inv.get(k, 0)) < int(d.cost[k]):
-			main._tell(s, "Für den %s fehlt Material: %s" % [d.n, kosten_text(d.cost)])
+			main._tell(s, "%s: Es fehlt noch %s" % [d.n, kosten_text(d.cost)])
 			return
 	if main.money < preis():
-		main._tell(s, "Für den %s fehlen noch %s Geld." % [d.n, main.fmt(preis() - main.money)])
+		main._tell(s, "%s: Es fehlen noch %s Geld." % [d.n, main.fmt(preis() - main.money)])
 		return
 	for k in d.cost:
 		inv[k] = int(inv[k]) - int(d.cost[k])

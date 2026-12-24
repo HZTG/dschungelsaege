@@ -226,7 +226,6 @@ func req_begegnung(typ: String, npc: String) -> void:
 	match typ:
 		"highfive":
 			var m := maxf(25.0, float(main.zone_value(main.unlocked_zone)) * 10.0)
-			print("MP begegnung.gd:229 ", main.money)
 			main.money += m
 			main._send_team(0, "")
 			main._tell(s, "High Five mit %s: +%s" % [npc, main.fmt(m)])

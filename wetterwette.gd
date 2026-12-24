@@ -111,7 +111,6 @@ func _auszahlen(gestern: Array) -> void:
 					var fr: String = e[3] if e[3] != "" else "banane"
 					main._give(id, fr, 3 if e[3] != "" else 1)
 					var g: float = fk.preis(3.0)
-					print("MP wetterwette.gd:114 ", main.money)
 					main.money += g
 					txt += " Du bekommst %d × %s und %s." % [3 if e[3] != "" else 1, main.sache(fr, 3 if e[3] != "" else 1), main.fmt(g)]
 				else:

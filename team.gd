@@ -947,7 +947,6 @@ func _zettel_tick() -> void:
 				main._give(p.peer_id, quatsch.FRUECHTE[randi() % 3], 2)
 				wer.append(p.player_name)
 		if not wer.is_empty():
-			print("MP team.gd:950 ", main.money)
 			main.money += geld
 		main._send_team(0, "Zettel erledigt: %s! +%s Geld" % [zettel_text(z), main.fmt(geld if not wer.is_empty() else 0.0)])
 		main.play_fanfare.rpc()
@@ -1206,7 +1205,6 @@ func selbsttest() -> Array:
 	letzte.clear()
 	main.prog = alt
 	main.stats = stats0
-	print("MP team.gd:1208 ", main.money)
 	main.money = geld
 	main.inv[1] = inv0
 	lp.global_position = ort

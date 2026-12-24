@@ -179,7 +179,6 @@ func _fertig(s: int, a: Dictionary) -> void:
 	var g: float = lohn(a)
 	a.fertig = true
 	t.ruf = int(t.ruf) + 1
-	print("MP taverne.gd:182 ", main.money)
 	main.money += g
 	main._send_team(0, "Dorf-Auftrag erledigt: %s hat %s geholfen. +%s, Ruf der Taverne %d." % [main._pname(s), NAMEN[int(a.gast)], main.fmt(g), int(t.ruf)])
 	if int(t.ruf) % RUF_JE == 0 and int(t.ruf) / RUF_JE <= 5:
@@ -442,7 +441,6 @@ func selbsttest() -> Array:
 	ereignis(1, "foto_affe")
 	if not bool(t.auftraege[0].fertig) or not bool(t.auftraege[1].fertig) or int(t.ruf) != 2 or main.hat(1, "banane") != 1 or main.money <= geld:
 		f.append("taverne auftrag %s %d" % [str(t.auftraege), main.hat(1, "banane")])
-	print("MP taverne.gd:444 ", main.money)
 	main.money = fk.preis(100.0)
 	var bz_alt: Dictionary = main.buffs.get(1, {}).duplicate()
 	req_trinken(0)
@@ -456,7 +454,6 @@ func selbsttest() -> Array:
 		f.append("taverne ruf %.2f" % dauer_mult())
 	main.buffs[1] = bz_alt
 	main.inv[1] = inv_alt
-	print("MP taverne.gd:457 ", main.money)
 	main.money = geld
 	if alt == null:
 		main.prog.erase("taverne")

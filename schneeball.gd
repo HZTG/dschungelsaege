@@ -278,7 +278,6 @@ func _ende() -> void:
 		if fk.heute_frei(l[0], "schneeball", PREIS_MAX):
 			fk.heute_plus(l[0], "schneeball")
 			var g: float = fk.preis(4.0 if int(l[1]) == sieger else 2.0)
-			print("MP schneeball.gd:281 ", main.money)
 			main.money += g
 			main._tell(l[0], "Die Pinguine schenken dir %s." % main.fmt(g))
 	stand.rpc("ende", leute, punkte_)
@@ -669,7 +668,6 @@ func selbsttest() -> Array:
 	stand("", [], [0, 0])
 	baelle = []
 	lp.global_position = ort_
-	print("MP schneeball.gd:671 ", main.money)
 	main.money = geld
 	for k in merk:
 		if merk[k] == null:

@@ -90,7 +90,6 @@ func schlag(q: float) -> void:
 	if fk.heute_frei(s, "zirkus", PREIS_MAX):
 		fk.heute_plus(s, "zirkus")
 		var g: float = fk.preis(1.0 + 0.6 * st)
-		print("MP zirkus.gd:93 ", main.money)
 		main.money += g
 		main._give(s, "banane", st)
 		main._tell(s, "Das Publikum wirft Bananen und %s in den Hut!" % main.fmt(g))
@@ -428,7 +427,6 @@ func selbsttest() -> Array:
 	schlag(1.0)          # der Vorlauf zählt noch nicht
 	if int(kuer.i) != 0:
 		e.append("zirkus Vorlauf")
-	print("MP zirkus.gd:430 ", main.money)
 	main.money = 0.0
 	for i in SCHLAEGE:
 		kuer.u = 1.0

@@ -477,7 +477,7 @@ func _anfangen() -> void:
 		add_child(ebene)
 		anzeige = ANZEIGE.new()
 		anzeige.b = self
-		ebene.add_child(anzeige)
+		main.im_rand(ebene).add_child(anzeige)
 	cam.far = lp.cam.far
 	cam.attributes = lp.cam.attributes
 	cam.global_position = xf * KAMERA

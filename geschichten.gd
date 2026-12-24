@@ -22,14 +22,14 @@ const BILD_TEXT := [
 	"Ein Steinkreis. In der Mitte schwebt ein goldenes Blatt über allem.",
 	"Ein dickes, gemütliches Tier trägt die Menschen nach Hause. Alle schlafen.",
 ]
-const DIRS := [[Vector3(0, 0, -1), "Norden"], [Vector3(1, 0, 0), "Osten"], [Vector3(0, 0, 1), "Süden"], [Vector3(-1, 0, 0), "Westen"]]
+const DIRS := [Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0)]
 const SCHATZ_M := 18.0
 const KAPITEL := [
 	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
 	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
 	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
 	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Runde."],
-	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
+	[20, "Kapitel 5: Der Mega-Baum", "Ganz am Ende vom Waldweg steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
 ]
 const TALES := [
 	"Einmal hat Bongo so laut getrommelt, dass alle Kokosnüsse im Camp gleichzeitig runterfielen. Fritz hat drei Tage lang nur Kokos gegessen.",
@@ -122,7 +122,7 @@ func bild_pos(k: int) -> Vector3:
 
 
 func schatz_pos(k: int) -> Vector3:
-	return bild_pos(k) + DIRS[k % 4][0] * SCHATZ_M
+	return bild_pos(k) + DIRS[k % 4] * SCHATZ_M
 
 
 func clear_spots() -> Array:
@@ -274,7 +274,6 @@ func auftrag(art: String, n: int) -> void:
 	main.prog["quest"] = q
 	if int(q.n) >= quest_need(q):
 		var m: float = main.zone_value(int(q.z)) * 60.0 * main.mill_mult()
-		print("MP geschichten.gd:277 ", main.money)
 		main.money += m
 		main.prog["quests_done"] = int(main.prog.get("quests_done", 0)) + 1
 		main.prog["quest"] = {"z": int(q.z), "n": 0, "k": int(q.get("k", 0)) + 1}
@@ -332,7 +331,6 @@ func req_bild(k: int) -> void:
 	l.append(k)
 	main.prog["bilder"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.mill_mult()
-	print("MP geschichten.gd:334 ", main.money)
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
@@ -354,7 +352,6 @@ func req_schatz(k: int) -> void:
 	l.append(k)
 	main.prog["schaetze"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.mill_mult()
-	print("MP geschichten.gd:355 ", main.money)
 	main.money += m
 	main._give(s, "juwel", 2)
 	main._give(s, "gold", 1)
@@ -389,7 +386,6 @@ func req_stern(i: int) -> void:
 	l.append(i)
 	main.prog["sternbilder"] = l
 	var m: float = main.zone_value(main.unlocked_zone) * 30.0 * main.mill_mult()
-	print("MP geschichten.gd:389 ", main.money)
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat ein Sternbild entdeckt: %s (%d/%d)! +%s Geld." % [main._pname(s), STERNBILDER[i].name, l.size(), STERNBILDER.size(), main.fmt(m)])
@@ -473,7 +469,7 @@ func fill_opa() -> void:
 	match opa_tab:
 		0:
 			var read: Array = _list("kapitel", me)
-			g.kachel(body, "mw_baum", main.guistil.GOLD, "Der Riese im Norden", main.draussen.megawelt.opa_satz(), [])
+			g.kachel(body, "mw_baum", main.guistil.GOLD, "Der Riese hinter dem Wald", main.draussen.megawelt.opa_satz(), [])
 			for i in KAPITEL.size():
 				var open: bool = main.unlocked_zone >= int(KAPITEL[i][0])
 				g.kachel(body, "f_buch", main.guistil.GOLD, KAPITEL[i][1] + ("  ✓" if i in read else ""), KAPITEL[i][2] if open else "Opa erzählt es dir ab Zone %d." % int(KAPITEL[i][0]), [], "card" if open else "card_off")
@@ -529,7 +525,9 @@ func fill_bild() -> void:
 	v.add_child(tr)
 	g.absatz(v, BILD_TEXT[k], 19)
 	var dug: bool = k in main.prog.get("schaetze", [])
-	g.kachel(body, "item_karte", main.guistil.GOLD, "Schon ausgegraben" if dug else "%d Schritte nach %s" % [int(SCHATZ_M), DIRS[k % 4][1]], "Den Schatz habt ihr schon." if dug else "Geh von hier los und grab beim X.", [], "card_off" if dug else "card_max")
+	g.kachel(body, "item_karte", main.guistil.GOLD, "Schon ausgegraben" if dug else "Hier liegt noch etwas", "Den Schatz habt ihr schon." if dug else "Folge dem bunten Vogel und grab beim X.", [], "card_off" if dug else "card_max")
+	if not dug:
+		main.funktionen.wegvogel.zeig(schatz_pos(k))
 
 
 func fill_sterne() -> void:
@@ -558,7 +556,6 @@ func selbsttest_auftrag() -> Array:
 		f.append("auftrag neue Zone")
 	main.prog["quest"] = alt[0]
 	main.prog["quests_done"] = alt[1]
-	print("MP geschichten.gd:557 ", main.money)
 	main.money = alt[2]
 	main.unlocked_zone = alt[3]
 	return f

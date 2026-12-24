@@ -819,11 +819,9 @@ func selbsttest() -> Array:
 	var alt_prog = main.prog.get("affen")
 	var alt_geld: float = main.money
 	main.prog.erase("affen")
-	print("MP affen.gd:822 ", main.money)
 	main.money = 0.0
 	if kauf(1, "topf", false):
 		f.append("affen kauf ohne geld")
-	print("MP affen.gd:825 ", main.money)
 	main.money = 1.0e6
 	if not kauf(1, "topf", false) or not hat("topf") or absf(main.money - (1.0e6 - WZ.topf.preis)) > 0.01:
 		f.append("affen kauf")
@@ -863,7 +861,6 @@ func selbsttest() -> Array:
 		main.prog.erase("affen")
 	else:
 		main.prog["affen"] = alt_prog
-	print("MP affen.gd:864 ", main.money)
 	main.money = alt_geld
 	return f
 

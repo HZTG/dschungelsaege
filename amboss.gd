@@ -739,7 +739,6 @@ func req_fertig(k: String, w: float) -> void:
 	var g := guete(w)
 	if g > 0:
 		var zurueck := pr * (0.1 if g == 2 else 0.05)
-		print("MP amboss.gd:742 ", main.money)
 		main.money += zurueck
 		main._send_team(0, "%s hat im Takt geschmiedet: %s  (+%s zurück)" % [main._pname(sender), Q_TEXT[g], main.fmt(zurueck)])
 	ergebnis_an.rpc_id(sender, true, "")
@@ -854,10 +853,8 @@ func pose(p: String, t: float, k := "tool") -> void:
 		return  # ohne Bild gäbe es nur den Kauf ohne Szene
 	if phase == "":
 		var m: float = main.money
-		print("MP amboss.gd:856 ", main.money)
 		main.money = maxf(main.money, preis(k) + 1.0)
 		starten(k)
-		print("MP amboss.gd:858 ", main.money)
 		main.money = m
 	if phase == "":
 		return

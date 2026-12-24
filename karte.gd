@@ -643,6 +643,14 @@ func _malen() -> void:
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
 			_text("?", q + Vector2(0, 5), 14, TINTE)
+	for k in m.funktionen.wuensche.karte():  # vv-kauf: die großen Spaß-Wünsche im Wald, blass heißt noch nicht gekauft
+		var q := _s(k[0])
+		var g: float = 28.0 if zoom < 3.0 else 42.0
+		blatt.draw_circle(q, g * 0.56, TINTE)
+		blatt.draw_circle(q, g * 0.5, Color(0.97, 0.92, 0.76) if k[3] else Color(0.62, 0.74, 0.84))
+		blatt.draw_texture_rect(m.icon_tex(k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false, Color(1, 1, 1, 1.0 if k[3] else 0.45))
+		if zoom >= 2.0:
+			_schild(k[1], q + Vector2(0, -g * 0.5 - 4), 14, TINTE)
 	_geheimnisse()
 	var mg := clampf(44.0 + 5.0 * m.funktionen.kapitel.fertig() + zoom * 3.0, 44.0, 90.0)  # megawelt186: derselbe Baum wie am Horizont
 	var mq := _s(m.mega_pos())
@@ -689,8 +697,8 @@ func _malen() -> void:
 			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
 			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
 	# Kopf und Hilfe
-	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
-	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
+	var links: float = m.ui_root.offset_left + (120.0 if m.mobile else 14.0)  # Platz für Kamera-Loch und Zurück-Knopf
+	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0 + m.ui_root.offset_right, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + "   ·   %d von %d geheimen Orten" % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
 		blatt.draw_rect(Rect2(Vector2(sz.x * 0.5 - 420.0, sz.y - 48), Vector2(840, 32)), Color(0.36, 0.24, 0.12, 0.92))

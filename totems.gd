@@ -437,7 +437,6 @@ func selbsttest() -> Array:
 	for k in 40:
 		lst.append([2, 10.0])
 	main._set_carry_list(1, lst)
-	print("MP totems.gd:440 ", main.money)
 	main.money = 1.0e9
 	if not schnitzen(1, 0, false) or stufe(0) != 1 or main.carry_list[1].size() != 34 or not wirkt(0):
 		f.append("totem schnitzen %d" % stufe(0))
@@ -462,7 +461,6 @@ func selbsttest() -> Array:
 		main.prog.erase("totems")
 	else:
 		main.prog["totems"] = alt
-	print("MP totems.gd:464 ", main.money)
 	main.money = alt_geld
 	main._set_carry_list(1, alt_list)
 	main.inv[1] = alt_inv

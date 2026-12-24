@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 190  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 192  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -777,6 +777,10 @@ func _ready() -> void:
 			var rz: Node = load("res://runde_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
+			var wz: Node = load("res://wunsch_zweit.gd").new()
+			wz.main = self
+			add_child(wz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -3408,7 +3412,6 @@ func req_chop_special(id: int, crit: bool) -> void:
 
 ## Host: die Geschichte am Mega-Baum ist zu Ende (gefällt oder stehen gelassen, spaet_mega.gd)
 func mega_geschafft(who: String) -> void:
-	print("MP main.gd:3411 ", money)
 	money += 5000000.0 * zone_value(MAX_ZONE)
 	won = true
 	draussen.spaet.dinge[25].fertig_machen(who)
@@ -3475,7 +3478,6 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			prog_event("special", 1.0)
 		"boss":
 			var bonus := zone_value(z) * 80.0 * mill_mult()
-			print("MP main.gd:3477 ", money)
 			money += bonus
 			for k in 25:
 				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
@@ -3486,7 +3488,6 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			prog_event("special", 1.0)
 		"ent":
 			var eb := zone_value(z) * 50.0 * mill_mult()
-			print("MP main.gd:3487 ", money)
 			money += eb
 			for k in 18:
 				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
@@ -4790,7 +4791,7 @@ func _build_ui() -> void:
 	dg.fill_to = Vector2(1, 0)
 	dim.texture = dg
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	randlos(dim)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_layer.add_child(dim)
 	var orow := HBoxContainer.new()
@@ -4888,7 +4889,7 @@ func _build_ui() -> void:
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	randlos(shade)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
 	einladen = preload("res://einladen.gd").new()
@@ -5040,6 +5041,40 @@ func _on_node_added(n: Node) -> void:
 			seele.juice(n)
 	elif n is Label3D and schrift:
 		schrift.neu(n)
+	if mobile and (n is BaseButton or n is LineEdit or n is Slider):
+		_fingergross.call_deferred(n)
+	if mobile and (n is BaseButton or n is LineEdit or n is PanelContainer or n is Panel):
+		_wischbar.call_deferred(n)
+
+
+const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
+const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (steht als Meta "finger" am Knopf)
+
+## Handy: jeder Knopf in einem Fenster ist groß genug für einen Finger. Kommt nach dem Aufbau, sonst überschreibt der ihn
+func _fingergross(n) -> void:
+	if is_instance_valid(n) and n.is_inside_tree():
+		var g: float = n.get_meta("finger", FINGER)
+		n.custom_minimum_size = n.custom_minimum_size.max(Vector2(g if n is BaseButton else 0.0, g))
+
+
+## Handy: große Knöpfe und Karten füllen das Fenster. Wer darüber wischt, rollt die Liste und drückt nichts.
+## Dafür reicht jede Fläche den Wisch bis zur Liste durch, und der Knopf drückt erst beim Loslassen
+func _wischbar(n) -> void:
+	if not is_instance_valid(n) or not n.is_inside_tree():
+		return
+	var weg: Array = []
+	var p: Node = n
+	while p is Control and not (p is ScrollContainer and p.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED):
+		weg.append(p)
+		p = p.get_parent()
+	if not p is ScrollContainer:
+		return
+	p.scroll_deadzone = 20
+	if n is BaseButton:
+		n.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	for c in weg:
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -6520,7 +6555,6 @@ func sync_team(data: Array, msg: String) -> void:
 		return
 	if msg != "":
 		overlay_jetzt = true  # etwas wurde gekauft oder ist passiert: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt
-	print("MP main.gd:6520 ", money)
 	money = float(data[0])
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
@@ -6686,6 +6720,11 @@ func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
 
 
 ## Domino: der fallende Baum reisst schwaechere Baeume auf seiner Fall-Linie mit um
+## Opas Axt schlägt seltener, dafür wuchtiger (beute.langsam, spät bis sechsmal). Die Wucht zählte beim Umreißen voll mit: fast jeder Baum
+## riss andere um, und das Spiel dauerte 19 statt 25 Stunden. 0 = zählt voll, 1 = wie jede andere Axt (27 Stunden). --domino= im Prüf-Spieler.
+var opa_domino := 0.75
+
+
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
 	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
@@ -6698,7 +6737,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	var tp := tree_pos(idx)
 	var a: Vector3 = tp + dir * (tree_r(idx) + 0.5)
 	var b: Vector3 = tp + dir * tree_h(idx)
-	var limit := tool_dmg() * (1.5 + 0.75 * dl)
+	var limit: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * dl)
 	var hit := []
 	var k0 := Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK))
 	for dx in range(-1, 2):
@@ -6774,7 +6813,6 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	faehig.nach_fall(idx, chopper, val * n, tp + dir * 1.5 + Vector3(0, 0.6, 0))  # Update 149: Rinden-Presse, Setzling
 	if t_zone[idx] > 0 and randf() < 0.005 * u("goldnase"):  # Update 51: Muenzregen
 		var gn := val * 20.0
-		print("MP main.gd:6773 ", money)
 		money += gn
 		leben.coin_rain.rpc(tp + dir * h * 0.5 + Vector3(0, 1, 0), gn)
 	if t_zone[idx] > MAX_ZONE and randf() < INSEL_ITEM_CHANCE:  # Update 43: Insel-Fund
@@ -7121,7 +7159,6 @@ func req_item(item: String, action: String) -> void:
 	inv[sender][item] = have - 1
 	if action == "sell":
 		var v := item_value(item)
-		print("MP main.gd:7119 ", money)
 		money += v
 		_send_team(0, "%s hat %s verkauft: +%s" % [_pname(sender), ITEMS[item].name, fmt(v)])
 	else:
@@ -7218,7 +7255,6 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 	earned = draussen.insel.runde.verkauf(sender, n, earned) if draussen else earned  # Update 166: Tauschen statt Geld
 	earned *= faehig.treue(sender, earned)  # Update 149: "Treue Kunden"
 	_stat(sender, "geld", earned)  # Update 63: Statistik
-	print("MP main.gd:7215 ", money)
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -7282,7 +7318,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
-				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
+				_tell(sender, "Erst den WÄCHTER-BAUM am Waldweg fällen! (Kompass: Wächter)")
 				return
 			if probe.zu():  # Update 167
 				probe.ende(sender)
@@ -7395,7 +7431,7 @@ func req_buy(kind: String) -> void:
 		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
 		if neu != "":
 			notify.rpc(neu)
-		var tips := {FAB_ZONE: "NEU: Die Mine im Süden, die Fabrik im Osten und die erste Waffe in der Schmiede!",
+		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und die erste Waffe in der Schmiede!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -7457,7 +7493,6 @@ func req_auction() -> void:
 	await get_tree().create_timer(6.0).timeout
 	if not in_game:
 		return
-	print("MP main.gd:7453 ", money)
 	money += val * mult
 	if stats.has(pname):
 		stats[pname]["holz"] = stats[pname].get("holz", 0) + n
@@ -7501,11 +7536,9 @@ func req_spin() -> void:
 		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Um Mitternacht (echte Uhr) gibt es den nächsten!"
 		funktionen.pech.reinfall(sender)
 	elif r < 0.7:
-		print("MP main.gd:7496 ", money)
 		money += cost * 2.0
 		msg = "Doppelt! +%s" % fmt(cost * 2.0)
 	elif r < 0.78:
-		print("MP main.gd:7499 ", money)
 		money += cost * 3.0
 		msg = "Dreifach! +%s" % fmt(cost * 3.0)
 	elif r < 0.9:
@@ -7516,7 +7549,6 @@ func req_spin() -> void:
 		_give(sender, "gold", 1)
 		msg = "Eine Goldene Frucht!"
 	else:
-		print("MP main.gd:7509 ", money)
 		money += cost * 20.0
 		msg = "JACKPOT x20!!! +%s" % fmt(cost * 20.0)
 	_send_team(0, "Glücksrad (%s): %s" % [pname, msg])
@@ -7559,7 +7591,6 @@ func req_temple(i: int) -> void:
 		msg = "eine Goldene Frucht"
 	else:
 		var g := zone_value(zone) * 30.0 * mill_mult()
-		print("MP main.gd:7551 ", money)
 		money += g
 		msg = "%s Gold-Münzen" % fmt(g)
 	_send_team(0, "%s hat im Tempel %s gefunden!" % [p.player_name, msg])
@@ -7832,7 +7863,6 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 		_server_spawn_drop(m.pos + Vector3(1, 0, 0), "gold" if randf() < (0.1 if kg_gunst() >= 3 else 0.05) else "banane", 0)
 		if m.gold:  # Update 40: Goldaffe laesst Muenzen regnen
 			var gb := zone_value(m.zone) * 8.0 * mill_mult()
-			print("MP main.gd:7823 ", money)
 			money += gb
 			_server_spawn_drop(m.pos + Vector3(-1, 0, 0), "gold", 0)
 			notify.rpc("%s hat den GOLDAFFEN erwischt! +%s Geld!" % [p.player_name, fmt(gb)])
@@ -9175,7 +9205,6 @@ func _fab_step(i: int, cap: int) -> bool:
 			if src[0] <= 0:
 				return false
 			var earned := _move(src, 1) * mill_mult() * money_mult()
-			print("MP main.gd:9165 ", money)
 			money += earned
 			fab_count["Geld"] = fab_count.get("Geld", 0.0) + earned
 	return true
@@ -9312,7 +9341,6 @@ func _ship_tick(delta: float) -> void:
 			var done: bool = ship.got >= ship.want
 			if done:
 				var jackpot: float = float(ship.paid) * 0.5 + zone_value(unlocked_zone) * 20.0
-				print("MP main.gd:9301 ", money)
 				money += jackpot
 				notify.rpc("Auftrag erfüllt! Das Luftschiff zahlt %s Bonus." % fmt(jackpot))
 				_server_spawn_drop(st_ort("hafen", Vector3(0, 0, -5)), "gold", 0)
@@ -9349,7 +9377,6 @@ func req_ship_deliver() -> void:
 	if n == 0:
 		return
 	var earned: float = val * float(ship.bonus) * mill_mult() * money_mult()
-	print("MP main.gd:9337 ", money)
 	money += earned
 	ship.got += n
 	ship.paid += earned
@@ -9497,7 +9524,6 @@ func req_prestige() -> void:
 	blades += got
 	season += 1
 	# Basis, Truhe, Trophaeen, Fabrik-Gelaende und Talente bleiben. Alles andere startet neu.
-	print("MP main.gd:9484 ", money)
 	money = start_money()
 	tracked_money = money
 	season_earned = 0.0
@@ -10405,7 +10431,6 @@ func _selftest() -> void:
 	if welt6:
 		welt6.bau.sofort = true  # Update 115: die alten Tests bauen sofort (Baustellen testet welt6 selbst)
 	if multiplayer.is_server():
-		print("MP main.gd:10391 ", money)
 		money = 0
 		var me := _player(1)
 		var idx := -1
@@ -10465,7 +10490,6 @@ func _selftest() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if specials.has(bid):
 			fails.append("boss-faellen")
-		print("MP main.gd:10450 ", money)
 		money = 1000
 		req_buy("tool")
 		if tool_level != 1:  # Schleifen: 0 -> 1
@@ -10480,7 +10504,6 @@ func _selftest() -> void:
 		var f77 := []
 		prog.hw = []
 		prog.bew = [{"k": 0, "n": "Testa", "tr": "flink", "gold": true}, {"k": 1, "n": "Testb", "tr": "stark", "gold": false}, {"k": 2, "n": "Testc", "tr": "fleissig", "gold": false}]
-		print("MP main.gd:10464 ", money)
 		money = 1e6
 		var pr77: float = hmarkt.preis(prog.bew[0])
 		hmarkt.req_hire(0)
@@ -10515,7 +10538,6 @@ func _selftest() -> void:
 		if not f77.is_empty():
 			fails.append("helfermarkt %s" % str(f77))
 		if wz2 and unlocked_zone < 3:  # Update 86: Spitzhacke gibt es erst ab Zone 3
-			print("MP main.gd:10498 ", money)
 			money = 1e12
 			wz2.req_kauf("spitz")
 			if wz2.hat("spitz"):
@@ -10525,7 +10547,6 @@ func _selftest() -> void:
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1
-		print("MP main.gd:10507 ", money)
 		money = 1e15
 		req_buy("tool")
 		if tool_level != sbau.STUFE - 1:
@@ -10612,9 +10633,7 @@ func _selftest() -> void:
 				fails.append("band-weg")
 			remove_piece(tid93)
 		_player(1).position = sp88
-		print("MP main.gd:10593 ", money)
 		money = 1000
-		print("MP main.gd:10594 ", money)
 		money = zone_kosten(unlocked_zone + 1) + 10.0
 		prog["lvl"] = maxi(int(prog.get("lvl", 0)), lvl_fuer_zone(unlocked_zone + 1) - 1)  # Update 115: Zone braucht Level
 		req_buy("zone")
@@ -10625,7 +10644,6 @@ func _selftest() -> void:
 		var lv95: int = stationen.stufe("schmiede")
 		var cap95: int = stationen.cap("schaerfe")
 		wood_store = maxi(wood_store, 100)
-		print("MP main.gd:10604 ", money)
 		money = 1e9
 		var w95 := wood_store
 		stationen.req_ausbau("schmiede")
@@ -10649,7 +10667,6 @@ func _selftest() -> void:
 			fails.append("schleuder")
 		me.position = st_ort("rad", Vector3(0, 0.5, -2.5))
 		await get_tree().create_timer(0.2).timeout
-		print("MP main.gd:10627 ", money)
 		money = maxf(money, spin_cost() * 3.0)
 		if spiel:
 			spiel.gratis_weg(1, "rad")  # C7: der Gratis-Dreh des Tages ist schon weg
@@ -10686,7 +10703,6 @@ func _selftest() -> void:
 		inv[1].erase("zigarette")
 		buffs[1].erase("zig")
 		var cap0 := bag_cap(1)  # v23: Reittier kaufen gibt Satteltaschen
-		print("MP main.gd:10663 ", money)
 		money = transport_price("kapi") + 1.0
 		var uz178 := unlocked_zone
 		var tp178 := transport_price("kapi")
@@ -10707,7 +10723,6 @@ func _selftest() -> void:
 		if prog.get("buch", []).size() != 1 or int(inv[1].get("kiste", 0)) != 0:
 			fails.append("tagebuch/kiste %d %d" % [prog.get("buch", []).size(), int(inv[1].get("kiste", 0))])
 		prog.buch = []
-		print("MP main.gd:10683 ", money)
 		money = mk
 		req_emote(1)  # v27: Emote + Erfolge
 		if me.emote_t <= 0.0:
@@ -10720,7 +10735,6 @@ func _selftest() -> void:
 			fails.append("erfolg")
 		stats.erase("_t")
 		prog.erf = []
-		print("MP main.gd:10695 ", money)
 		money = mk
 		unlocked_zone = GEHEIM_ZONE
 		me.position = lichtung_pos(2) + Vector3(1, 0.5, 1)  # v24: Lichtung entdecken
@@ -10825,7 +10839,6 @@ func _selftest() -> void:
 		var tl111 := tool_level
 		var m111 := money
 		tool_level = 0
-		print("MP main.gd:10799 ", money)
 		money = 1.0e9
 		var p111 := tool_price()
 		var mp111: Vector3 = me.position
@@ -10835,7 +10848,6 @@ func _selftest() -> void:
 		if f111 != "" or tool_level != 1 or absf(money - (1.0e9 - p111 * 0.9)) > 1.0:
 			fails.append("schmiede2 %s %d %.0f" % [f111, tool_level, money - 1.0e9])
 		tool_level = tl111
-		print("MP main.gd:10808 ", money)
 		money = m111
 		me.position = mp111
 		var c111: int = carry.get(1, 0)
@@ -10900,6 +10912,16 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
+		var englisch: Translation = SPRACHE.new()
+		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
+			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
+				namen += liste.map(func(e): return e.name)
+			for e in funktionen.musikanten.LEUTE.values():
+				namen += [e[4], e[5]]
+			for n in namen:
+				if not englisch.voll.has(n):
+					fails.append("Name ohne Englisch: " + n)
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -10971,14 +10993,12 @@ func _selftest() -> void:
 				fails.append("minikarte im fenster")
 			open_overlay("")
 			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)
-		print("MP main.gd:10943 ", money)
 		money = 30000
 		req_buy("basis")
 		if base_level != 2:
 			fails.append("basis")
 		req_place(10, bp, PI / 2.0)
 		# Version 8: Fabrik, Markt, Luftschiff
-		print("MP main.gd:10949 ", money)
 		money = 1e6
 		fab_apply("fabrik")
 		for k in ["masch0", "masch4", "fhelf0", "fhelf4", "masch1", "masch2", "masch3"]:
@@ -11017,7 +11037,6 @@ func _selftest() -> void:
 				fails.append("schiff-liefern")
 		save_game()
 		var saved_money := money
-		print("MP main.gd:10987 ", money)
 		money = 0
 		t_state[idx] = 0
 		load_game()
@@ -11124,7 +11143,7 @@ func _selftest() -> void:
 		var dom_alt := u("domino")
 		prog["upg"] = prog.get("upg", {})
 		prog.upg["domino"] = 8
-		var lim := tool_dmg() * (1.5 + 0.75 * 8)
+		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8)
 		for j in range(1, t_pos.size()):
 			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
 				var tp := tree_pos(j)
@@ -11161,7 +11180,6 @@ func _selftest() -> void:
 			fails.append("papagei")
 		prog.papagei = 0
 		# Version 13: Upgrades, Level, Meilensteine
-		print("MP main.gd:11130 ", money)
 		money = 1e6
 		var d0 := tool_dmg()
 		req_upg("schaerfe")
@@ -11311,13 +11329,11 @@ func _selftest() -> void:
 		prog.crew_v = 1
 		prog.crew_n = 5
 		prog.streik = true
-		print("MP main.gd:11279 ", money)
 		money = 0.0
 		hmarkt.fix()
 		var ah: Dictionary = prog.hw[0]
 		if hw_lvl(ah) < 4 or ah.has("rang") or ah.has("nacht") or ah.has("tr_end") or int(ah.k) >= hmarkt.ARTEN or hw_job(ah) != "traeger" or prog.has("streik") or prog.has("crew_n") or absf(money - 26500.0) > 0.01 or int(prog.crew_v) != 2:
 			h6.append("migration-v2 %s %s" % [str(ah), fmt(money)])
-		print("MP main.gd:11284 ", money)
 		money = m106
 		if hw_lvl({"xp": 0.0}) != 1 or hw_lvl({"xp": hmarkt.GOLD_XP}) != 3 or hw_lvl({"xp": 1e9}) != HW_LVL_MAX or hw_speed({"xp": hw_xp_fuer(10), "mood": 100.0}) <= hw_speed({"xp": 0.0, "mood": 100.0}):
 			h6.append("level")
@@ -11379,7 +11395,6 @@ func _selftest() -> void:
 		var ht: Array = halle.target(halle.wpos(Vector3(halle.SLOT_X[1], 0, halle.SLOT_Z - 1.1)))
 		if ht != ["halle", 0, 1]:
 			hf.append("target %s" % str(ht))
-		print("MP main.gd:11345 ", money)
 		money = 100000.0
 		me.position = halle.wpos(halle.HL_POS - Vector3(0, 0, 1.2)) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
@@ -11417,7 +11432,6 @@ func _selftest() -> void:
 		var wf := []
 		var wkp := Vector3(33.5, 0, 308.5)
 		wood_store = 500
-		print("MP main.gd:11382 ", money)
 		money = 1e6
 		for tr2 in 40:
 			if can_place(WERK_T + 2, wkp) == "":
@@ -11606,7 +11620,6 @@ func _selftest() -> void:
 		feste.req_wurf(100)
 		if money <= m68 or int(prog.get("axtwurf", {}).get(_pname(1), 0)) < 100:
 			w6f.append("axtwurf")
-		print("MP main.gd:11570 ", money)
 		money = maxf(money, feste.sch_preis() * 2.0 + feste.preis(0) * 2.0)
 		var f68: int = prog.get("figuren", []).size()
 		feste.req_figur(1, 3)
@@ -11660,7 +11673,6 @@ func _selftest() -> void:
 			w6f.append("nebeltal-lauf " + lauf116)
 		prog["waechter"] = wz72
 		# Update 73: Dorf (Brot, Brief, Nachtmarkt, Lohn)
-		print("MP main.gd:11623 ", money)
 		money = maxf(money, dorf.preis(60.0))
 		var bm73 := money
 		dorf.req_brot()
@@ -11813,7 +11825,6 @@ func _selftest112(fails: Array) -> void:
 	laster.ziel_pos = alt_pos
 	laster.ziel_ry = alt_ry
 	laster.bewegt = false
-	print("MP main.gd:11775 ", money)
 	money = m0
 	prog.erase("hof")
 	var st_alt: Dictionary = stats.duplicate(true)
@@ -11952,7 +11963,6 @@ func _shot() -> void:
 				inv_tab = mini(int(ar.substr(9)), INV_TABS.size() - 1)
 		open_overlay("inventar")
 	if "--shop" in args and in_game:
-		print("MP main.gd:11913 ", money)
 		money = 5000
 		open_overlay("huette" if "--huette" in args else "schmiede")
 	if "--helfer" in args and local_player:
@@ -12178,7 +12188,6 @@ func _shot() -> void:
 		var vor := func(sp: Vector3) -> Vector3:
 			return lplan.vor(sp, 7.5)
 		shot_posen.append(["baum", func():
-			print("MP main.gd:12138 ", money)
 			money = 5.0e6
 			prog.upg = {"schaerfe": 6, "tempo": 2, "kritkraft": 1, "taschen": 4, "preis": 7, "laufen": 3}
 			prog.upg_von = {str(local_player.player_name): prog.upg.duplicate()}
@@ -12387,7 +12396,6 @@ func _shot() -> void:
 			open_overlay(k)
 			await get_tree().create_timer(0.8).timeout
 		shot_posen.append(["gui_fabrik", func():
-			print("MP main.gd:12346 ", money)
 			money = 5.0e5
 			fab_open = true
 			fab_lvl = [4, 2, 1, 0, 1]
@@ -12667,7 +12675,6 @@ func _shot() -> void:
 	if "--u111" in args and local_player and schmiede2 and schmiede2.st:  # Update 106: Kontrollbilder Schmiede mit den Händen + Ego-Hände
 		var s106: Node3D = schmiede2.st
 		shot_posen.append(["schmiede_karte", func():
-			print("MP main.gd:12625 ", money)
 			money = 5.0e6
 			_pose(s106.global_transform * Vector3(2.5, 0.5, 4.9), s106.global_transform * schmiede2.P_AMBOSS, -0.5)])
 		shot_posen.append(["schmiede_esse_karte", func(): _pose(s106.global_transform * Vector3(5.2, 0.5, -0.3), s106.global_transform * schmiede2.P_GLUT, -0.3)])
@@ -13034,7 +13041,6 @@ func _shot() -> void:
 				sbau.zug_fx(3, true)
 				await get_tree().create_timer(0.6).timeout
 		if ar == "--u89weg" and local_player:  # Test: an der Hecke stehen, [E], Weg kaufen
-			print("MP main.gd:12991 ", money)
 			money = zone_price(unlocked_zone + 1) * 2.0
 			var wp: Vector3 = _at_q(1.0, ZR[unlocked_zone] - 1.6)
 			local_player.position = wp + Vector3(0, 1, 0)
@@ -13072,7 +13078,6 @@ func _shot() -> void:
 			karte.zoom = float(ar.split("=")[1])
 			karte.blatt.queue_redraw()
 		if ar.begins_with("--open=") and local_player:
-			print("MP main.gd:13028 ", money)
 			money = maxf(money, 25000.0)
 			if "--tab2" in args:
 				altar_tab = 1
@@ -13637,7 +13642,6 @@ func _shot() -> void:
 			prog.earned = 4.8e6
 			prog.ms = 99
 			my_inv = {"harz": 6, "juwel": 1}
-			print("MP main.gd:13592 ", money)
 			money = 2.0e6
 			if a == "--u36menu":
 				open_overlay("schmiede")
@@ -13722,7 +13726,6 @@ func _shot() -> void:
 			prog.ms = 99
 			_cap_levels()
 			await get_tree().create_timer(0.4).timeout
-			print("MP main.gd:13676 ", money)
 			money = 5.0e4
 			open_overlay("muehle" if a == "--u38" else "rucksack")
 			await get_tree().create_timer(0.8).timeout
@@ -13945,7 +13948,6 @@ func _shot() -> void:
 			prog.ms = 99
 			unlocked_zone = 3
 			tool_level = 9
-			print("MP main.gd:13898 ", money)
 			money = 2.0e4
 			open_overlay("schmiede")
 			await get_tree().create_timer(0.8).timeout
@@ -14239,7 +14241,6 @@ func _prog_day_check() -> void:
 		prog.lday = today
 		var day := (int(prog.streak) - 1) % 7 + 1
 		var gift := zone_value(unlocked_zone) * 4.0 * day * mill_mult()
-		print("MP main.gd:14191 ", money)
 		money += gift
 		var item: String = STREAK_GIFTS[day]
 		for peer in _all_peers():
@@ -14309,7 +14310,6 @@ func req_claim_quest(i: int) -> void:
 	if q.claimed or q.have < q.goal:
 		return
 	q.claimed = true
-	print("MP main.gd:14260 ", money)
 	money += float(q.reward)
 	var all_done := true
 	for o in prog.quests:
@@ -15163,7 +15163,6 @@ func req_fish() -> void:
 		if e[0] == f:
 			mult = e[2]
 	var bonus := zone_value(unlocked_zone) * mult * mill_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
-	print("MP main.gd:15113 ", money)
 	money += bonus
 	book_add("item_" + f)
 	_give(sender, f, 1)
@@ -15382,7 +15381,6 @@ func _add_xp(amount: float) -> bool:
 		lv += 1
 		up = true
 		var gift := zone_value(unlocked_zone) * 20.0 * mill_mult()  # Update 115: kleines Geschenk, Geld ist nicht mehr der Antrieb
-		print("MP main.gd:15331 ", money)
 		money += gift
 		var extra := ""
 		if (lv + 1) % 5 == 0:
@@ -15404,7 +15402,6 @@ func _milestone_check(amount: float) -> bool:
 	var hit := false
 	while i < MILESTONES.size() and float(prog.earned) >= float(MILESTONES[i]):
 		var bonus: float = (float(MILESTONES[i]) - (float(MILESTONES[i - 1]) if i > 0 else 0.0)) * 0.05  # 5 % von dem, was seit dem letzten dazukam
-		print("MP main.gd:15352 ", money)
 		money += bonus
 		for pl in players_node.get_children():
 			_give(pl.peer_id, "gold" if i % 2 else "melone", 1)
@@ -15440,7 +15437,6 @@ func _interest_tick(delta: float) -> void:
 	interest_acc = 60.0
 	var z := minf(money * 0.002 * u("zinsen"), zone_value(unlocked_zone) * 150.0 * u("zinsen"))
 	if z > 0.0:
-		print("MP main.gd:15387 ", money)
 		money += z
 		_send_team(0, "Holz-Bank: +%s Zinsen" % fmt(z))
 
@@ -16268,7 +16264,6 @@ func _workers_tick(delta: float) -> void:
 				w.erase("tz")
 				if _worker_walk(w, w.goal, delta, POST_SPEED):
 					var got: float = holzhof.ankunft(1, 1, float(w.val) * mill_mult() * money_mult(), "helfer", w.goal)  # Update 105
-					print("MP main.gd:16214 ", money)
 					money += got
 					prog["post_earned"] = float(prog.get("post_earned", 0.0)) + got
 					post_fx.rpc(w.goal, got)
@@ -16279,7 +16274,6 @@ func _workers_tick(delta: float) -> void:
 					continue
 				if _worker_walk(w, drops[int(w.drop)].node.position, delta):
 					w.lz = clampi(int(drop_zone.get(int(w.drop), 1)), 1, MAX_ZONE)
-					print("MP main.gd:16224 ", money)
 					money += float(drop_val.get(int(w.drop), 10.0)) * mill_mult() * money_mult() * HW_COLLECT
 					helfer_geld += float(drop_val.get(int(w.drop), 10.0)) * mill_mult() * money_mult() * HW_COLLECT
 					drop_val.erase(int(w.drop))
@@ -17035,7 +17029,6 @@ func req_deliver(oi: int) -> void:
 	o.got = int(o.got) + give
 	if int(o.got) >= int(o.n):
 		var r := order_reward(o)
-		print("MP main.gd:16979 ", money)
 		money += r
 		var ks := str(o.k)
 		if typeof(prog.get("kunden")) != TYPE_DICTIONARY:
@@ -17769,7 +17762,7 @@ func _rausch_tick(delta: float) -> void:
 		return
 	if rausch_rect == null and not PLATTFORM.harmlos():  # Kaugummi macht nichts mit dem Bild
 		rausch_rect = ColorRect.new()
-		rausch_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		randlos(rausch_rect)
 		rausch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://shaders/rausch.gdshader")
@@ -17998,7 +17991,6 @@ func _open_kiste(sender: int) -> void:
 	var msg := ""
 	if r < 0.45:
 		var v := zone_value(unlocked_zone) * 30.0 * mill_mult()
-		print("MP main.gd:17941 ", money)
 		money += v
 		msg = "%s Geld" % fmt(v)
 	elif r < 0.75:
@@ -18127,7 +18119,6 @@ func _erf_tick(delta: float) -> void:
 		done.append(e[0])
 		prog.erf = done
 		var v := zone_value(unlocked_zone) * 15.0 * mill_mult()  # v29: vorher 150, zu viel am Anfang
-		print("MP main.gd:18069 ", money)
 		money += v
 		_send_team(0, "ERFOLG: %s!  +%s" % [e[1], fmt(v)])
 		funktionen.momente.merken(e[1], 0.5)
@@ -18502,11 +18493,37 @@ func _sicherer_rand() -> void:
 
 func rand_setzen(lo: Vector2, ru: Vector2) -> void:
 	var f: float = get_window().content_scale_factor
-	for c: Control in [ui_root, touch]:
+	for c: Control in [ui_root, touch] + get_tree().get_nodes_in_group("rand"):
 		c.offset_left = lo.x / f
 		c.offset_top = lo.y / f
 		c.offset_right = -ru.x / f
 		c.offset_bottom = -ru.y / f
+	for c: Control in get_tree().get_nodes_in_group("randlos"):
+		_bis_zum_rand(c)
+
+
+## Abdunklungen und Blenden in ui_root (oder in einer Fläche, die ihn ganz füllt): decken auch den Streifen neben dem Kamera-Loch zu
+func randlos(c: Control) -> void:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.add_to_group("randlos")
+	_bis_zum_rand(c)
+
+
+func _bis_zum_rand(c: Control) -> void:
+	for s in ["left", "top", "right", "bottom"]:
+		c.set("offset_" + s, -ui_root.get("offset_" + s))
+
+
+## Fläche auf einer eigenen Ebene, die wie die Anzeige vom Kamera-Loch wegrückt (rand_setzen). Alles mit Knöpfen oder Schrift gehört dort hinein
+func im_rand(ebene: CanvasLayer) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for s in ["left", "top", "right", "bottom"]:
+		c.set("offset_" + s, ui_root.get("offset_" + s))
+	c.add_to_group("rand")
+	ebene.add_child(c)
+	return c
 
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
@@ -20096,7 +20113,6 @@ func _cap_levels() -> void:
 	if cut.is_empty():
 		return
 	refund = minf(refund * 0.25, zone_price(mini(unlocked_zone + 1, MAX_ZONE)) * 0.5)
-	print("MP main.gd:20037 ", money)
 	money += refund
 	_send_team(0, "")
 	notify.rpc("NEU: Das Spiel geht jetzt langsamer voran. Gekürzt: %s. Dafür gibt es %s Geld zurück." % [", ".join(cut), fmt(refund)])
@@ -20841,7 +20857,6 @@ func req_auftrag(i: int) -> void:
 		sync_prog.rpc(prog)
 		return
 	var lohn := auftrag_lohn(a)
-	print("MP main.gd:20781 ", money)
 	money += lohn
 	prog.auf[i] = _new_auftrag()
 	prog.stempel = int(prog.get("stempel", 0)) + 1
@@ -20849,7 +20864,6 @@ func req_auftrag(i: int) -> void:
 	if int(prog.stempel) >= STEMPEL_MAX:
 		prog.stempel = 0
 		var karte := zone_value(unlocked_zone) * 120.0 * mill_mult()
-		print("MP main.gd:20788 ", money)
 		money += karte
 		_give(sender, "kiste", 1)
 		_give(sender, "juwel", 1)
@@ -20868,7 +20882,6 @@ func _auf_event(kind: String, amount: float) -> void:
 		if int(prog.gross.have) >= int(prog.gross.n):
 			prog.gross.done = true
 			var b := zone_value(unlocked_zone) * 250.0 * mill_mult()
-			print("MP main.gd:20806 ", money)
 			money += b
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "kiste", 1)
@@ -20898,7 +20911,6 @@ func _pfad_add(pts: float) -> void:
 		var what := ""
 		if r[0] == "geld":
 			var g := zone_value(unlocked_zone) * float(r[1]) * mill_mult()
-			print("MP main.gd:20835 ", money)
 			money += g
 			what = "%s Geld" % fmt(g)
 		else:
@@ -21409,7 +21421,7 @@ func _fade(mid: Callable) -> void:
 		fade_rect = ColorRect.new()
 		fade_rect.color = Color(0, 0, 0, 0)
 		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		randlos(fade_rect)
 		ui_root.add_child(fade_rect)
 	var tw := create_tween()
 	tw.tween_property(fade_rect, "color:a", 1.0, 0.35)
@@ -21473,7 +21485,6 @@ func req_insel(what: String) -> void:
 	if not prog.get("book", {}).has(what):
 		book_add(what)
 		if what == "aussicht":
-			print("MP main.gd:21409 ", money)
 			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
 			_tell(s, "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
 
@@ -22539,10 +22550,8 @@ var sweep_fertig := false
 
 func _sweep() -> void:
 	await get_tree().create_timer(2.0).timeout
-	print("MP main.gd:22474 ", money)
 	money = 1e15
 	sync_team([money, 0, 0, 0, MAX_ZONE, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
-	print("MP main.gd:22476 ", money)
 	money = 1e15
 	var tl := get_tree()
 	for k in station_pos:
@@ -22575,7 +22584,6 @@ func _sweep() -> void:
 			b.button_down.emit()
 			b.button_up.emit()
 			await tl.process_frame
-			print("MP main.gd:22508 ", money)
 			money = 1e15
 		open_overlay("")
 		await tl.process_frame

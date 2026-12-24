@@ -858,7 +858,6 @@ func _pay(peer: int, amount: float, pay: bool) -> bool:
 			return false
 		main.money -= amount
 	else:
-		print("MP halle.gd:861 ", main.money)
 		main.money += amount
 	main._send_team(0, "")
 	return true
@@ -1179,7 +1178,6 @@ func selbsttest() -> Array:
 	var alt := p1.global_position
 	var war := harm
 	harm = false
-	print("MP halle.gd:1181 ", main.money)
 	main.money = 100000.0
 	setze_einsatz(4, 2)
 	p1.global_position = wpos(HUT_POS - Vector3(0, 0, 1.4)) + Vector3(0, 0.3, 0)

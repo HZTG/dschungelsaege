@@ -454,7 +454,6 @@ func weiter_() -> bool:
 
 func _lohn() -> void:
 	var g: float = 48.0 * main.zone_value(main.MAX_ZONE) * main.mill_mult()
-	print("MP spaet_mega.gd:457 ", main.money)
 	main.money += g
 	for p in main.players_node.get_children():
 		if main._flat(p.global_position).distance_to(mitte()) < WAHL_NAH:
@@ -1681,7 +1680,6 @@ func selbsttest() -> Array:
 	main.prog["mf"] = alt
 	setze_er(int(er0[0]), int(er0[1]))
 	main.won = won0
-	print("MP spaet_mega.gd:1683 ", main.money)
 	main.money = geld
 	main.prog["denkmal"] = dk
 	if ins == null:

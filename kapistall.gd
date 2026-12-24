@@ -288,12 +288,10 @@ func selbsttest() -> Array:
 	main.prog.erase("kapistall")
 	if stufe() != 1 or satt_sek() != SATT_SEK:
 		f.append("kapistall start")
-	print("MP kapistall.gd:291 ", main.money)
 	main.money = 0.0
 	req_ausbau()
 	if stufe() != 1:
 		f.append("kapistall ausbau ohne geld")
-	print("MP kapistall.gd:295 ", main.money)
 	main.money = fk.preis(1000.0)
 	main.wood_store = 50
 	req_ausbau()
@@ -307,7 +305,6 @@ func selbsttest() -> Array:
 		f.append("kapistall fuettern")
 	main.inv[1] = inv_alt
 	main.buffs[1] = bz_alt
-	print("MP kapistall.gd:308 ", main.money)
 	main.money = geld
 	main.wood_store = holz
 	if alt == null:

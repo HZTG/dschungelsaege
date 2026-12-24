@@ -146,8 +146,7 @@ const PLAN := {
 	# Update 159: neue Orte
 	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
 	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
-	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
-	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
+	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gäste-Hütte", "wohnen"],
 	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
 	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
@@ -527,7 +526,7 @@ static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
 	for k in plan:
 		var e: Array = plan[k]
-		if e[6] == "mitte" or k in ohne:
+		if e[6] == "mitte" or k in ohne or k == "GastHuette":  # steht auf der Wiese, ohne festgetretene Erde
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
@@ -649,7 +648,6 @@ func bauteile_raeumen() -> int:
 	for id in weg:
 		var t: int = main.pieces[id].type
 		main.wood_store += int(main.PIECES[t].cost)
-		print("MP lagerplan.gd:652 ", main.money)
 		main.money += float(main.PIECES[t].get("geld", 0.0)) * main.geld_s()
 		main.pieces[id].node.queue_free()
 		main.pieces.erase(id)

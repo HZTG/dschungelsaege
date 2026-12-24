@@ -553,7 +553,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var d: Array = main.prog.get("denkmal", [])
 	if d.is_empty():
-		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht zum Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
+		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht den Waldweg bis zum Mega-Baum, dann steht euer Name hier.", [], "card_off")
 		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]

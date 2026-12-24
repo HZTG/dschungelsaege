@@ -336,7 +336,6 @@ func _einpacken(fertig: bool) -> void:
 		for p in main.players_node.get_children():
 			if main._flat(p.global_position).distance_to(o) < 40.0:
 				var g: float = fk.preis(LOHN + 6.0 * guete)
-				print("MP bandtour.gd:339 ", main.money)
 				main.money += g
 				fk.buff(p.peer_id, "ohrwurm", 600.0)
 				main._tell(p.peer_id, "Die Leute vom Rastlager legen zusammen: %s für die Bandkasse." % main.fmt(g))

@@ -179,7 +179,6 @@ func _abend() -> void:
 		if t < 0 or int(d.n[t]) < 3:
 			continue
 		var g: float = fk.preis(6.0 if t == w or w == 2 else 3.0)
-		print("MP teamtag.gd:182 ", main.money)
 		main.money += g
 		main._give(id, "melone", 2 if t == w else 1)
 		main._tell(id, "Hubert drückt dir %s in die Hand." % main.fmt(g))
@@ -484,7 +483,6 @@ func selbsttest() -> Array:
 		f.append("teamtag Abend")
 	schau_t = -1.0
 	main.day_time = dt
-	print("MP teamtag.gd:486 ", main.money)
 	main.money = geld
 	main.inv[1] = inv
 	if alt == null:

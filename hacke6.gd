@@ -443,7 +443,6 @@ func selbsttest(fails: Array) -> void:
 	wz["spitz"] = true
 	main.prog["wz"] = wz
 	var geld: float = main.money
-	print("MP hacke6.gd:446 ", main.money)
 	main.money = 1e12
 	main._give(1, "kupfer", 5)
 	req_upg("spitze")
@@ -452,6 +451,5 @@ func selbsttest(fails: Array) -> void:
 	if eintraege().size() != UPG.size():
 		fails.append("hacke-kacheln")
 	wz["spitz"] = hatte
-	print("MP hacke6.gd:454 ", main.money)
 	main.money = geld
 	main.prog["w6"] = alt

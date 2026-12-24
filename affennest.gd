@@ -336,7 +336,6 @@ func _heute_wert() -> float:
 
 func _lohn(mal: float, satz: String, s: int) -> void:
 	var g: float = mal * _heute_wert() * main.zone_value(1) * main.mill_mult()
-	print("MP affennest.gd:339 ", main.money)
 	main.money += g
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, satz % [main._pname(s), main.fmt(g)])
@@ -431,7 +430,6 @@ func selbsttest() -> Array:
 		else:
 			main.prog[k] = merk[k]
 	lp.global_position = alt[0]
-	print("MP affennest.gd:433 ", main.money)
 	main.money = alt[1]
 	main.inv = alt[2]
 	m.merge(alt[3], true)
