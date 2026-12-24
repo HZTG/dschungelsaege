@@ -25,6 +25,7 @@ const WAHL := [Vector3(-6.0, 0, -29.0), Vector3(6.0, 0, -29.0)]   # Kreis fälle
 const WAHL_R := 3.0
 const WAHL_S := 7.0
 const WAHL_NAH := 80.0
+const WARTE_S := 60.0         # so lange warten die, die schon in einem Kreis stehen, auf alle anderen
 const TRAG := {"keil": "MKeil", "balken": "MBalken", "stufe": "MRundholz"}   # das trägt man auf der Schulter
 const TIERE := [["res://models/transport.glb", "Kapi", 0.75], ["res://models/ecken.glb", "Kitz", 1.0], ["res://models/tiere.glb", "Frosch", 1.6], ["res://models/tiere.glb", "Eule", 1.3],
 	["res://models/ecken.glb", "Igel", 1.4], ["res://models/tiere.glb", "Pfau", 1.0], ["res://models/ecken.glb", "Kitz", 0.8], ["res://models/tiere.glb", "Frosch", 1.2]]
@@ -41,8 +42,12 @@ var affen: Array = []
 var traegt := {}             # alle: Spieler -> true (Keil, Balken oder Stamm auf der Schulter)
 var schulter := {}           # Spieler -> [Name, Modell]
 var wahl_n: Node3D
-var wahl_l: Array = []
-var wahl_st := [0, 0, 1, 0.0]   # alle: links, rechts, nötig, Sekunden
+var wahl_l: Array = []        # je Kreis [Scheibe, Tafel]
+var wahl_warten: Array = []   # Tafel in der Mitte: worauf gewartet wird
+var wahl_platz: Array = []    # leere Plätze mit Namen
+var wahl_st := [0, 0, 1, 0.0, -1, WARTE_S, []]   # alle: links, rechts, Leute, Sekunden im Kreis, welcher Kreis gewinnt, Wartezeit, wer noch fehlt
+var wahl_warte := WARTE_S
+var wahl_ruf_ms := -99999
 var wahl_t := 0.0
 var wahl_w := -1
 var brief_n: Node3D
@@ -227,6 +232,7 @@ func aufgabe_setzen(p: int) -> void:
 	traegt = {}
 	tier_st = d.map(func(_x): return 0)
 	wahl_t = 0.0
+	wahl_warte = WARTE_S
 	if main.specials.has(0):  # die Lebens-Zahl folgt der Geschichte
 		main.specials[0].hp = main.MEGA_HP * _rest()
 	main.sync_prog.rpc(main.prog)
@@ -542,21 +548,39 @@ func _tragen() -> void:
 
 
 ## Host: die Entscheidung. Alle in der Nähe müssen im selben Kreis stehen, und mindestens das halbe Team muss da sein.
+## Host. Sind sich alle einig, geht es sofort los. Sonst warten die im Kreis höchstens WARTE_S, dann zählt die Mehrheit der Anwesenden.
+## Wessen Verbindung weg ist (player.schlaeft), der zählt gar nicht.
 func _wahl_takt(dt: float) -> void:
-	var da_ := 0
 	var im := [0, 0]
+	var fehlt := []
 	for p in main.players_node.get_children():
+		if p.schlaeft():
+			continue
 		var l := hier(p.global_position)
-		if Vector2(l.x, l.z).length() < WAHL_NAH:
-			da_ += 1
-		for k in 2:
-			if Vector2(l.x - WAHL[k].x, l.z - WAHL[k].z).length() < WAHL_R and l.y < 4.0:
-				im[k] += 1
-	var noetig_ := maxi(da_, ceili(main.players_node.get_child_count() / 2.0))
-	var w := 0 if im[0] >= noetig_ and im[0] > 0 else (1 if im[1] >= noetig_ and im[1] > 0 else -1)
+		var k := -1
+		for i in 2:
+			if Vector2(l.x - WAHL[i].x, l.z - WAHL[i].z).length() < WAHL_R and l.y < 4.0:
+				k = i
+		if k < 0:
+			fehlt.append(p)
+		else:
+			im[k] += 1
+	var alle_: int = im[0] + im[1] + fehlt.size()
+	var meiste: int = maxi(im[0], im[1])
+	if meiste == 0:
+		wahl_warte = WARTE_S
+	elif meiste < alle_:
+		if wahl_warte >= WARTE_S and Time.get_ticks_msec() - wahl_ruf_ms > 30000:
+			wahl_ruf_ms = Time.get_ticks_msec()
+			for p in fehlt:
+				main._tell(p.peer_id, "Am Mega-Baum läuft die Wahl! Komm in einen Kreis, sonst entscheiden die anderen in einer Minute.")
+		wahl_warte = maxf(0.0, wahl_warte - dt)
+	var w := -1
+	if im[0] != im[1] and (meiste == alle_ or wahl_warte <= 0.0):
+		w = 0 if im[0] > im[1] else 1
 	wahl_t = wahl_t + dt if w >= 0 and w == wahl_w else 0.0
 	wahl_w = w
-	sp.fx.rpc(z, "wahl", [im[0], im[1], noetig_, wahl_t])
+	sp.fx.rpc(z, "wahl", [im[0], im[1], alle_, wahl_t, w, wahl_warte, fehlt.slice(0, 5).map(func(p): return p.player_name) if meiste > 0 else []])
 	if wahl_t >= WAHL_S:
 		entscheiden("faellen" if w == 0 else "stehen")
 
@@ -914,11 +938,50 @@ func _wahl_bauen() -> void:
 		sch.position = WAHL[k] + Vector3(0, 0.08, 0)
 		sch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wahl_n.add_child(sch)
-		var l: Label3D = sp.d.schild("", wahl_n, WAHL[k] + Vector3(0, 4.4, 0), 110, Color(1, 0.72, 0.4) if k == 0 else Color(0.65, 1.0, 0.6))
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.outline_size = 26
-		l.outline_modulate = Color(0.15, 0.08, 0.05)
-		wahl_l.append([sch, l])
+		wahl_l.append([sch, _tafel("waldzonen", "RiesenTafel", Vector3(9.6 * (2 * k - 1), 0, -26.0), 2.2, 1.49, 460)])
+	wahl_warten = _tafel("waldzonen", "RiesenTafel", Vector3(0, 0, -23.6), 2.3, 1.49, 460)
+	wahl_platz = []
+	for i in 5:  # leere Plätze mit Namen für die, die noch fehlen
+		var o := Vector3(2.1 * (i - 2), 0, -26.0 - 0.2 * absf(i - 2))
+		var b := _tafel("ziele", "WahlSchild", o + Vector3(0, 0, 0.75), 2.4, 1.06, 180)
+		var st := MeshInstance3D.new()
+		st.mesh = main.glb_mesh("res://models/band.glb", "Stumpf")
+		st.scale = Vector3.ONE * 0.4
+		st.position.z = -0.34
+		st.rotation.y = i * 1.3
+		b[0].get_parent().add_child(st)
+		wahl_platz.append(b)
+
+
+## Zwei Holztafeln Rücken an Rücken, damit der Pfosten auf keiner Seite vor der Schrift steht. Gibt beide Schriften zurück, ihr Elternknoten ist die Tafel
+func _tafel(datei: String, mesh: String, o: Vector3, gross: float, mitte_y: float, breit: int) -> Array:
+	var n := Node3D.new()
+	n.position = o
+	n.scale = Vector3.ONE * gross
+	wahl_n.add_child(n)
+	var l := []
+	for v in 2:
+		var t := MeshInstance3D.new()
+		t.mesh = main.glb_mesh("res://models/%s.glb" % datei, mesh)
+		t.rotation.y = PI * v
+		n.add_child(t)
+		var vorn: float = t.mesh.get_aabb().position.z - 0.02
+		var s: Label3D = sp.d.schild("", n, Vector3(0, mitte_y, vorn if v == 0 else -vorn), 46, Color(1.0, 0.93, 0.74), PI * (1 - v))
+		s.outline_size = 14
+		s.outline_modulate = Color(0.2, 0.1, 0.04)
+		s.double_sided = false
+		s.width = breit
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s.line_spacing = -6.0
+		s.set_meta("schrift_frei", true)
+		l.append(s)
+	return l
+
+
+func _tafel_text(l: Array, text: String, gross: int) -> void:
+	for s in l:
+		s.text = text
+		s.font_size = gross
 
 
 ## Stimmt das Bild mit dem Stand überein?
@@ -998,9 +1061,28 @@ func _wahl_text() -> void:
 	if wahl_l.is_empty() or node == null or gebaut:
 		return
 	for k in 2:
-		wahl_l[k][1].text = "%s\n%d / %d" % [tr("FÄLLEN") if k == 0 else tr("STEHEN LASSEN"), int(wahl_st[k]), int(wahl_st[2])]
-		var an_: bool = int(wahl_st[k]) >= int(wahl_st[2])
-		wahl_l[k][0].scale = Vector3(1, 1, 1) * (WAHL_R * (0.35 + 0.65 * (clampf(float(wahl_st[3]) / WAHL_S, 0.0, 1.0) if an_ else 0.0)))
+		_tafel_text(wahl_l[k][1], "%s\n%d / %d" % [tr("FÄLLEN") if k == 0 else tr("STEHEN LASSEN"), int(wahl_st[k]), int(wahl_st[2])], 52)
+		wahl_l[k][0].scale = Vector3.ONE * (WAHL_R * (0.35 + 0.65 * (clampf(float(wahl_st[3]) / WAHL_S, 0.0, 1.0) if int(wahl_st[4]) == k else 0.0)))
+	var namen: Array = wahl_st[6]
+	for i in wahl_platz.size():
+		wahl_platz[i][0].get_parent().visible = i < namen.size()
+		if i < namen.size():
+			var nm := str(namen[i]).left(16)
+			_tafel_text(wahl_platz[i], nm, clampi(300 / maxi(1, nm.length()), 18, 44))
+	var text := _wahl_grund()
+	wahl_warten[0].get_parent().visible = text != ""
+	_tafel_text(wahl_warten, text, 40)
+
+
+## Warum es noch nicht losgeht, leer = es gibt nichts zu warten
+func _wahl_grund() -> String:
+	var meiste := maxi(int(wahl_st[0]), int(wahl_st[1]))
+	if meiste == 0 or meiste >= int(wahl_st[2]):
+		return ""
+	var sek := ceili(float(wahl_st[5]))
+	if sek > 0:
+		return tr("Wir warten noch auf jemanden.\nIn %d Sekunden zählt die Mehrheit." if not wahl_st[6].is_empty() else "Ihr seid euch nicht einig.\nIn %d Sekunden zählt die Mehrheit.") % sek
+	return tr("Gleich viele Stimmen. Einer muss den Kreis wechseln!" if int(wahl_st[4]) < 0 else "Jetzt zählt die Mehrheit!")
 
 
 # ================================================================ Takt
@@ -1350,6 +1432,34 @@ func use(t: Array) -> void:
 
 # ================================================================ Prüfen
 
+## Ein zweiter Spieler ist weit weg, eingeschlafen oder im anderen Kreis
+func _warte_probe() -> Array:
+	var f := []
+	var p: Node3D = main._spawn_player(2)
+	p.global_position = welt(P(180, 25.0))
+	_wahl_takt(WAHL_S * 2.0)
+	if ende() != "" or wahl_st[6].size() != 1 or _wahl_grund() == "":
+		f.append("mega wahl wartet nicht %s" % [wahl_st])
+	p.stille = 99.0
+	_wahl_takt(0.5)
+	if int(wahl_st[4]) != 0 or not wahl_st[6].is_empty():
+		f.append("mega wahl zählt Schläfer %s" % [wahl_st])
+	p.stille = 0.0
+	wahl_w = -1  # sonst zählt die Wartezeit gleich als Zeit im Kreis
+	_wahl_takt(WARTE_S)
+	if int(wahl_st[4]) != 0:
+		f.append("mega wahl wartet ewig %s" % [wahl_st])
+	p.global_position = welt(WAHL[1] + Vector3(0, 0.3, 0))
+	_wahl_takt(WAHL_S * 2.0)
+	if ende() != "" or int(wahl_st[4]) != -1:
+		f.append("mega wahl bei Gleichstand %s" % [wahl_st])
+	main.players_node.remove_child(p)
+	p.free()
+	_wahl_takt(0.5)
+	_wahl_takt(WAHL_S * 0.5)
+	return f
+
+
 func _stehe(lokal: Vector3) -> void:
 	main.local_player.global_position = welt(lokal)
 
@@ -1455,6 +1565,8 @@ func selbsttest() -> Array:
 		_wahl_takt(WAHL_S * 0.5)
 		if ende() != "":
 			f.append("mega wahl zu schnell")
+		if e == "faellen":
+			f.append_array(_warte_probe())
 		_wahl_takt(WAHL_S * 0.6)
 		if s() != 7 or ende() != e:
 			f.append("mega wahl %s: %d %s" % [e, s(), ende()])
@@ -1568,7 +1680,6 @@ func bilder() -> Array:
 		["_krone", 0.45, P(268, 13.0, 118.4), P(248, 11.0, 121.0), 0.0, _stell.bind(5, 0, [0.0, 0.0, 0.0], "")],
 		["_ausblick", 0.45, P(0, 15.5, 118.4), P(0, 60.0, 112.0), -0.1, _stell.bind(5, 1, [0.0], "")],
 		["_geheimnis", 0.45, P(318, 15.8, 118.4), P(308, 9.5, 120.0), 0.0, _stell.bind(6, 0, [], "")],
-		["_wahl", 0.45, Vector3(0, 0.6, -44.0), Vector3(0, 6.0, 0), 0.12, _stell.bind(6, 0, [], "")],
 		["_kerbe", 0.45, P(83, 34.0, 0.6), P(83, 15.0, 4.0), 0.12, _stell.bind(7, 0, [1.0, 0.6, 0.0], "faellen")],
 		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
@@ -1581,7 +1692,36 @@ func bilder() -> Array:
 		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(255, 34, 58), P(83, 75)), 0],
 		["_knarrt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(2.0), 0],
 		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
-		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(12.5), 0]]
+		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(12.5), 0],
+		["_f55", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(5.5), 0],
+		["_f85", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(8.5), 0],
+		["_f100", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.0), 0],
+		["_f104", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.4), 0],
+		# in Bewegung: der Korb fährt wirklich, das Blatt segelt wirklich, die Gegenwehr läuft wirklich
+		["_korb1", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.18), 0],
+		["_korb2", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.5), 0],
+		["_korb3", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.85), 0],
+		["_korb_da", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(1.0), 0],
+		["_blatt", 0.42, P(20, 30.0, 95.0), Vector3.ZERO, 0.0, _segelt.bind(60.0), 0],
+		["_blatt2", 0.42, P(20, 30.0, 95.0), Vector3.ZERO, 0.0, _segelt.bind(12.0), 0],
+		["_wharz", 0.45, P(50, 8.6, 26.4), P(200, 6.0, 26.5), -0.1, _wehrt.bind(2, [1.0, 0.4, 0.0, 0.0], "", "harz", P(50, 8.6, 26.4), P(200, 6.0, 26.5)), 0],
+		["_wboe", 0.45, P(285, 14.0, 84.6), P(285, 40.0, 86.0), 0.0, _wehrt.bind(4, [1.0, 0.0, 0.0, 1.0, 0.0], "", "boe", P(285, 22.0, 84.6), P(285, 40.0, 86.0)), 0],
+		["_whatschi", 0.45, P(20, 40.0, 0.4), P(20, 0.0, 5.0), 0.2, _wehrt.bind(7, [0.4, 0.0, 0.0], "faellen", "hatschi", P(20, 40.0, 0.4), P(20, 1.0, 5.0)), 0],
+		["_wahl", 0.45, Vector3(0, 0.6, -41.0), Vector3(0, 6.0, 0), 0.0, _wahl_bild],
+		["_wahl_zurueck", 0.45, Vector3(3.5, 0.3, -17.5), Vector3(0, 2.6, -28.0), 0.0, _wahl_bild],
+		["_schlaf", 0.45, Vector3(2.2, 0.3, -36.8), Vector3(1.4, 1.0, -34.0), -0.1, _wahl_bild]]
+
+
+## Kontrollbild: zwei stehen im Kreis, einer schläft davor, weil seine Verbindung weg ist
+func _wahl_bild() -> void:
+	_stell(6, 0, [], "")
+	for e in [[201, "Adrian", WAHL[0] + Vector3(1.2, 0.1, -1.4)], [202, "Fine", WAHL[1] + Vector3(-1.0, 0.1, -1.2)], [203, "Tom", Vector3(1.2, 0.1, -34.2)]]:
+		var p: Node3D = main._spawn_player(e[0])
+		p.player_name = e[1]
+		p.global_position = welt(e[2])
+		p.target_pos = p.global_position
+		p.stille = 99.0 if e[0] == 203 else 0.0
+		p.set_meta("front", true)
 
 
 ## Kontrollbild aus der Luft mit eigener Kamera
@@ -1610,7 +1750,50 @@ func _faellt(z: float) -> void:
 	fall.set_process(false)
 
 
+## Kontrollbild: Mitfahren im Korb von ganz unten nach ganz oben, k = Anteil der Fahrt
+func _faehrt(k: float) -> void:
+	_stell(6, 0, [], "")
+	await get_tree().create_timer(1.0).timeout
+	korb.los(0, 4)
+	var lp = main.local_player
+	lp.yaw = PI * 0.75
+	lp.pitch = -0.1
+	lp.ride_t = maxf(0.0, k - 0.03)
+	while lp.ride_t >= 0.0 and lp.ride_t < k:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	print("KORB %.2f Höhe %.1f Weite %.1f Korb %s" % [k, hier(lp.global_position).y, Vector2(hier(lp.global_position).x, hier(lp.global_position).z).length(), korb.koerbe[0][0].position])
+
+
+## Kontrollbild: von oben herunterspringen, Bild wenn er auf Höhe h ist
+func _segelt(h: float) -> void:
+	_stell(6, 0, [], "")
+	var lp = main.local_player
+	lp.set_physics_process(true)
+	if lp.first_person:
+		lp.toggle_view()
+	lp.pitch = -0.25
+	lp.global_position = welt(P(20, 34.0, h + 24.0))
+	lp.velocity = Vector3.ZERO
+	for i in 900:
+		await get_tree().physics_frame
+		if hier(lp.global_position).y < h:
+			break
+	print("BLATT Höhe %.1f Tempo %.1f fällt=%s Blatt=%s" % [hier(lp.global_position).y, lp.velocity.y, wehr.faellt, wehr.blatt != null and wehr.blatt.visible])
+
+
+## Kontrollbild: mitten in der Gegenwehr
+func _wehrt(st: int, d: Array, e: String, was: String, von: Vector3, nach: Vector3) -> void:
+	_stell(st, 0, d, e)
+	await get_tree().create_timer(1.0).timeout
+	main._pose(welt(von), welt(nach), 0.0)
+	await get_tree().create_timer(0.5).timeout
+	wehr.los(was, [welt(von.lerp(nach, 0.45)), welt(von.lerp(nach, 0.7)), welt(von.lerp(nach, 0.9) + M.quer(50) * 2.0)] if was == "harz" else [])
+	await get_tree().create_timer(1.6 if was == "harz" else 0.15).timeout
+
+
 func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
+	main.local_player.cam.make_current()  # nach einem Bild aus der Luft
 	fall.set_process(true)
 	fall.t = -1.0
 	fall._weg()
@@ -1618,7 +1801,7 @@ func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
 	main.local_player.velocity = Vector3.ZERO
 	main.prog["mf"] = {"s": st, "p": p, "d": d, "e": e, "w": "Opa", "h": [0, 3]}
 	tier_st = d.map(func(x): return -1 if float(x) >= 1.0 else 0)
-	wahl_st = [1, 0, 1, 3.0]
+	wahl_st = [2, 1, 5, 0.0, -1, 42.0, ["Tom", "Holzfäller-Lena"]]
 	_baum_da()
 	_wahl_text()
 	main.draussen.wald.sturm = sturm_k()

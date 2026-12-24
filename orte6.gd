@@ -45,9 +45,9 @@ func bauen() -> void:
 		p.material_override = main._mat(PIN_FARBEN[i])
 		p.visible = false
 		pins.append(p)
-	# Update 159 ("Unser Team" war nicht lesbar): Brett ein Drittel größer, dunkle Schrift, die den ganzen Zettel füllt
+	# Update 159 ("Unser Team", heute Team-Brett, war nicht lesbar): Brett ein Drittel größer, dunkle Schrift, die den ganzen Zettel füllt
 	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB).scale = Vector3.ONE * BRETT
-	w.schild("UNSER TEAM", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
+	w.schild("TEAM-BRETT", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
 	for i in 4:
 		var l = w.schild("", Vector3(0.93 - i * 0.62, 1.6, -0.1) * BRETT, dinge.brett, 38)
 		l.width = 145.0

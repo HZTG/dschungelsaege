@@ -449,6 +449,8 @@ func _mega_bild() -> Node3D:
 	m.set_shader_parameter("luft", main.env_res.fog_light_color)
 	m.set_shader_parameter("tag", main.licht_hell)
 	m.set_shader_parameter("dunst", 0.12)
+	m.set_shader_parameter("wolken", 0.0)
+	m.set_shader_parameter("fuss", 0.75)
 	n.scale = Vector3.ONE * 0.72
 	n.position.y = -4.0
 	n.rotation.y = main.specials[0].node.global_rotation.y

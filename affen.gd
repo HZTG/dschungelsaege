@@ -471,16 +471,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var schild := Label3D.new()
-	schild.font = main.font_bold
-	schild.text = "AFFEN-ABWEHR"
-	schild.font_size = 36
-	schild.pixel_size = 0.0045
-	schild.modulate = Color(0.35, 0.16, 0.06)
-	schild.outline_size = 0
-	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
-	schild.rotation.y = PI
-	node.add_child(schild)
 	for t in REIHE:
 		var a := Node3D.new()
 		a.position = AUSLAGE[t]

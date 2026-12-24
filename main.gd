@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 185  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 187  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -844,6 +844,7 @@ func _setup_input() -> void:
 	_add_keys("build", [KEY_B])
 	_add_keys("photo", [KEY_P])
 	_add_keys("tut_skip", [KEY_F4])
+	_add_keys("vollbild", [KEY_F11])  # Alt+Enter geht auch, beides in pause.gd
 	_add_keys("hud_weg", [KEY_F1])  # wie in Minecraft: alle Anzeigen aus und an (komfort.gd)
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
@@ -7542,7 +7543,7 @@ func sync_temples(r: PackedByteArray) -> void:
 
 func _server_tick(delta: float) -> void:
 	autosave_acc += delta
-	if autosave_acc >= AUTOSAVE_SECONDS:
+	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()):
 		autosave_acc = 0.0
 		save_game()
 	if double_until > 0.0:
@@ -7836,11 +7837,13 @@ func _old_weapon(data: Dictionary) -> int:
 func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
+	var t0 := Time.get_ticks_usec()
 	netzwelt.vor_speichern()
 	var text := SPEICHER.als_text(spielstand())
 	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
+	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
@@ -10067,7 +10070,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
@@ -10729,7 +10732,7 @@ func _selftest() -> void:
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
-		fails.append_array(netzwelt.selbsttest())
+		fails.append_array(await netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
@@ -17040,6 +17043,8 @@ func req_harvest(id: int) -> void:
 	if not multiplayer.is_server() or not pieces.has(id) or int(pieces[id].type) != BEET_T:
 		return
 	var sender := _sender()
+	if not await netzwelt.war_bei(sender, pieces[id].pos, 4.0) or not pieces.has(id):
+		return
 	var now := Time.get_unix_time_from_system()
 	var last: float = float(beet_t.get(id, 0.0))
 	if now - last < BEET_TIME:
@@ -17631,7 +17636,7 @@ func _rausch_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- v23: Transport (Reittier Kapi, Gleiter, Enterhaken)
 const KAPI_MAX := 3
-const KAPI_PREIS := [1.0, 12.0, 50.0, 50.0]   # vv-mitte: Stufe 3 kostete das 144-fache und lag stundenlang als einziger Wunsch unerreichbar da
+const KAPI_PREIS := [1.0, 12.0, 22.0, 22.0]   # vv-mitte: Stufe 3 kostete das 144-fache (882 K), beim Messen lagen in Zone 7 bis 12 nie mehr als 180 K da. Jetzt ist sie um Zone 10 dran
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
@@ -21284,11 +21289,14 @@ func ride_done() -> void:
 func req_insel(what: String) -> void:
 	if not multiplayer.is_server() or not inseln_open() or not what in ["inseln", "aussicht", "seilbahn"]:
 		return
+	var s := _sender()
+	if not await netzwelt.war_bei(s, {"inseln": DOCK_END, "aussicht": TURM_POS, "seilbahn": seil_top()}[what], 6.0):
+		return
 	if not prog.get("book", {}).has(what):
 		book_add(what)
 		if what == "aussicht":
 			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
-			_tell(_sender(), "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
+			_tell(s, "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
 
 
 func _insel_tick(delta: float) -> void:
@@ -21810,7 +21818,7 @@ func mine_go(k: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_mine_book(k: int) -> void:
-	if multiplayer.is_server() and k >= 0 and k < ETAGEN.size() and unlocked_zone >= int(ETAGEN[k].zone):
+	if multiplayer.is_server() and k >= 0 and k < ETAGEN.size() and unlocked_zone >= int(ETAGEN[k].zone) and await netzwelt.war_bei(_sender(), korb_pos(k), 4.0):
 		book_add("etage_%d" % (k + 1))
 
 

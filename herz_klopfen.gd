@@ -5,6 +5,7 @@ const LOECHER := 8
 const R := 3.25
 const HOCH := 1.5
 const NOETIG := 14
+const NACH_MS := 500        # so lange zählt ein zweiter Mitspieler noch auf dem alten Loch
 const JE := 4               # so viele Treffer mehr je weiterem Mitspieler
 
 var loch := 0
@@ -14,6 +15,9 @@ var koerper: Array = []
 var klopf := 0.0
 var spring := 1.0
 var von := 0
+var weg_ms := -9999          # da ist es weggehüpft
+var schlag_ort := -1         # Funken am alten Loch
+var zuletzt := 0             # Host: wer es zuletzt getroffen hat
 
 
 func aufgabe() -> String:
@@ -89,12 +93,22 @@ func leute_nah() -> bool:
 func ziel_axt(i: int) -> Dictionary:
 	if i < 0 or i >= LOECHER or offen():
 		return {}
-	return {"name": "Klopfendes Herz", "pos": welt(P(22.5 + 45.0 * i, R - 0.35)), "r": 0.75, "teil": teil_ist(0), "sperre": "" if i == loch else "Hier klopft es gerade nicht. Such das leuchtende Astloch!"}
+	return {"name": "Klopfendes Herz", "pos": welt(P(22.5 + 45.0 * i, R - 0.35)), "r": 0.75, "teil": teil_ist(0), "sperre": "" if i == loch or _eben(i) else "Hier klopft es gerade nicht. Such das leuchtende Astloch!"}
 
 
-func hieb(_p: int, i: int, _sek: float) -> void:
+## Zwei Mitspieler hauen fast zugleich auf dasselbe Loch: der zweite Schlag zählt auch noch
+func _eben(i: int) -> bool:
+	return i == von and i != loch and Time.get_ticks_msec() - weg_ms < NACH_MS
+
+
+func hieb(p: int, i: int, _sek: float) -> void:
 	if i != loch:
+		if _eben(i) and p != zuletzt:
+			zuletzt = p
+			sp.fx.rpc(z, "nach", [i])
+			weiter(0, 1.0 / (NOETIG + JE * (leute() - 1)) * arbeit(), 1.0)
 		return
+	zuletzt = p
 	weiter(0, 1.0 / (NOETIG + JE * (leute() - 1)) * arbeit(), 1.0)
 	if not offen():
 		_naechstes()
@@ -111,7 +125,10 @@ func setze(d: Array) -> void:
 
 func fx(was: String, d: Array) -> void:
 	super(was, d)
+	if was == "nach":
+		schlag_ort = clampi(int(d[0]), 0, LOECHER - 1)
 	if was == "loch":
+		weg_ms = Time.get_ticks_msec()
 		von = loch
 		loch = int(d[0])
 		spring = 0.0
@@ -120,7 +137,8 @@ func fx(was: String, d: Array) -> void:
 
 
 func teil_fx(_i: int, x: float) -> void:
-	var o := welt(loch_ort(loch))
+	var o := welt(loch_ort(loch if schlag_ort < 0 else schlag_ort))
+	schlag_ort = -1
 	main.chips(o, Color(1.0, 0.75, 0.3), 14)
 	ton("herz", o, 4.0, 0.9 + 0.5 * x)
 	if glut_n:
@@ -133,6 +151,18 @@ func probe() -> Array:
 	hieb(1, falsch, 1.0)
 	if teil_ist(0) > 0.0 or ziel_axt(falsch).sperre == "":
 		f.append("klopfen: falsches Loch zählt")
+	var erst := loch
+	hieb(1, erst, 1.0)
+	var ein: float = teil_ist(0)
+	hieb(1, erst, 1.0)
+	if teil_ist(0) != ein:
+		f.append("klopfen: derselbe zählt doppelt")
+	hieb(2, erst, 1.0)
+	if teil_ist(0) <= ein:
+		f.append("klopfen: der Zweite zählt nicht")
+	weg_ms = -9999
+	if ziel_axt(erst).sperre == "":
+		f.append("klopfen: altes Loch bleibt offen")
 	var n := 0
 	while not offen() and n < 60:
 		var alt := loch
@@ -140,7 +170,7 @@ func probe() -> Array:
 		if loch == alt and not offen():
 			f.append("klopfen: Herz bleibt sitzen")
 		n += 1
-	if n < NOETIG:
+	if n < NOETIG - 2:
 		f.append("klopfen: nur %d Treffer" % n)
 	return f
 

@@ -23,6 +23,7 @@ class Kaugummi extends "res://runde_basis.gd":
 	var farbe := 0
 	var blase := -1.0             # Blase seit
 	var wer := 0
+	var gut_von: Array = []       # Host: wer eine richtige Kugel geschickt hat
 	var kiefer: Node3D
 	var hebel: Array = []
 	var kugeln: Array = []
@@ -70,7 +71,7 @@ class Kaugummi extends "res://runde_basis.gd":
 			blase += delta
 			if host and alt < KNALL and blase >= KNALL:
 				sp.fertig(z, wer, 1.4)
-				geschenk(wer, "banane", 2, "Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur.")
+				geschenk_alle(gut_von, "banane", 2, "Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur.")
 			if blase >= ENDE:
 				blase = -1.0
 				satt = 0
@@ -79,6 +80,10 @@ class Kaugummi extends "res://runde_basis.gd":
 	func _fressen() -> void:
 		var gut := farbe == wunsch
 		var neu_satt := satt + int(gut)
+		if gut and satt == 0:
+			gut_von = []
+		if gut and not wer in gut_von:
+			gut_von.append(wer)
 		var neu_wunsch := (wunsch + 1 + randi() % 2) % 3 if gut else wunsch
 		alle("mampf", [gut, neu_wunsch, neu_satt])
 		wunsch = neu_wunsch

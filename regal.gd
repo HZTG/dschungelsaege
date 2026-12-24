@@ -40,16 +40,6 @@ func bauen() -> void:
 	cs.position = Vector3(0, 1.3, 0)
 	body.add_child(cs)
 	node.add_child(body)
-	var sl := Label3D.new()
-	sl.font = main.font_bold
-	sl.text = "ROHSTOFFE"
-	sl.font_size = 34
-	sl.pixel_size = 0.0045
-	sl.modulate = Color(0.3, 0.16, 0.06)
-	sl.outline_size = 0
-	sl.position = Vector3(0, 2.1, -0.53)
-	sl.rotation.y = PI
-	node.add_child(sl)
 	for i in SORTEN.size():
 		var k: String = SORTEN[i]
 		var a := Node3D.new()

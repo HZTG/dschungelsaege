@@ -9,7 +9,8 @@ extends Node
 const KOPIE := preload("res://weltkopie.gd")
 const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
-const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0]
+const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
+const STILL_WEG := 15.0            # so lange kommt nichts mehr von einem Mitspieler, dann wird seine Figur weggeräumt (ENet allein braucht rund 40 Sekunden)
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
@@ -18,7 +19,13 @@ const PLATZ_MS := 6000
 const AUFHEBEN_MS := 600000
 const STUECK := 4096
 const STUECK_PAUSE := 0.1
-const GROSS := 65536               # größere Welten gehen nur bei jedem zweiten Speichern hinaus
+const GROSS := 131072              # größere Welten gehen nur bei jedem zweiten Speichern hinaus
+const TAKT := 17.0                 # mit Gästen wird so oft gespeichert, dann ist ihre Kopie höchstens etwa 20 s alt
+const TAKT_MS := 16.0              # dauert ein Speichern länger als ein Bild, bleibt es beim langsamen Takt
+const SPIEL := 12.0                 # so weit darf ein Gast bei schlechter Leitung daneben sein
+const SPUR_N := 20                 # Orte je Gast, alle 0,25 s einer
+const GEDULD := 12                 # so oft wird nachgesehen (alle 0,25 s), bevor es Nein heißt
+const WARTENDE_MAX := 8
 const GESCHENK := ["melone", 3]
 
 var main: Node
@@ -46,11 +53,15 @@ var sende := {}                    # {roh, an, nr}
 var stueck_t := 0.0
 var kopie_ms := -999999
 var kopie_n := 0
+var speicher_ms := 0.0             # so lange dauerte das letzte Speichern
 var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (Gast)
 var eilig := false
 var geht_gerade := false
 var bestaetigt := {}
 var weg_t := 0.0
+var spur := {}                     # Host: Gast -> seine letzten Orte
+var spur_t := 0.0
+var wartende := {}                 # Host: Gast -> so viele Bitten warten gerade
 var platz := Vector3.ZERO         # hierhin kam ich gerade zurück (_hinstellen)
 var platz_bis := 0
 
@@ -326,6 +337,24 @@ func _marke_lesen() -> Dictionary:
 	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
 
 
+## Wer still ist, bekommt von ENet nur noch 3 statt 30 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
+## Der Host achtet auf alle, ein Gast nur auf den Host. Danach geht alles den gewohnten Weg (gast_weg, getrennt).
+func _stille(mp: MultiplayerPeer) -> void:
+	if not mp is ENetMultiplayerPeer:
+		return
+	for p in main.players_node.get_children():
+		var lange: bool = p.stille > STILL_WEG
+		if lange == p.has_meta("still") or p.is_local() or not multiplayer.is_server() and p.peer_id != 1 or not p.peer_id in multiplayer.get_peers():
+			continue
+		if lange:
+			p.set_meta("still", true)
+			mp.get_peer(p.peer_id).set_timeout(32, 1000, 3000)
+		else:
+			p.remove_meta("still")
+			mp.get_peer(p.peer_id).set_timeout(32, 5000, 30000)
+		_sag("STILL %d %s" % [p.peer_id, lange])
+
+
 # ---------------------------------------------------------------- Host: wer kommt, wer geht
 
 ## Aus main.req_hello, vor _restore_inv
@@ -549,6 +578,11 @@ func _empfaenger() -> Array:
 	return Array(multiplayer.get_peers()).filter(func(p): return leute.has(p) and leute[p].v == main.VERSION and leute[p].name != "")
 
 
+## Sekunden bis zum nächsten Speichern
+func speicher_takt(gaeste: int) -> float:
+	return TAKT if gaeste > 0 and speicher_ms <= TAKT_MS and kopie_n <= GROSS else main.AUTOSAVE_SECONDS
+
+
 ## Aus main.save_game mit dem gespeicherten Text
 func gespeichert(text: String) -> void:
 	if _empfaenger().is_empty():
@@ -665,6 +699,7 @@ func _process(delta: float) -> void:
 		return
 	if mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
+	_stille(mp)
 	if not multiplayer.is_server():
 		_gast_takt(delta)
 		_fertig_pruefen()
@@ -677,10 +712,60 @@ func _process(delta: float) -> void:
 	if not sende.is_empty() and stueck_t > (STUECK_PAUSE if delta < 0.04 else 1.0):   # ruckelt es gerade, wartet die Kopie
 		stueck_t = 0.0
 		_stueck_los()
+	_spuren(delta)
 	weg_t += delta
 	if weg_t > 5.0 and not weg.is_empty():
 		weg_t = 0.0
 		_weg_takt()
+
+
+# ---------------------------------------------------------------- Ist der Gast wirklich da? (Host)
+
+## Wartet nur, wenn er noch nicht da ist: eine Bitte kann seinen letzten Schritt überholen. Steht deshalb in den req_*
+## immer vor allem, was den Stand prüft oder ändert. Danach gilt main._sender() nicht mehr, also vorher merken.
+func war_bei(s: int, ort: Vector3, r: float) -> bool:
+	return await war_wo(s, func(p: Vector3) -> bool: return main._flat(p).distance_to(main._flat(ort)) < r + SPIEL)
+
+
+## passt(Ort) -> bool, für jeden Ort der letzten Sekunden. Der Host selbst darf immer.
+func war_wo(s: int, passt: Callable) -> bool:
+	if s == 1:
+		return true
+	var wartet: int = wartende.get(s, 0)
+	if wartet >= WARTENDE_MAX:
+		return false
+	wartende[s] = wartet + 1
+	var ja := false
+	for i in GEDULD + 1:
+		var p = main._player(s)
+		if p == null:
+			break
+		ja = passt.call(p.target_pos) or spur.get(s, []).any(passt)
+		if ja or i == GEDULD:
+			break
+		await get_tree().create_timer(0.25).timeout
+	wartende[s] = maxi(0, int(wartende.get(s, 1)) - 1)
+	if not ja and s in multiplayer.get_peers():
+		main._tell(s, "Dafür bist du zu weit weg.")
+	return ja
+
+
+func _spuren(delta: float) -> void:
+	spur_t += delta
+	if spur_t < 0.25:
+		return
+	spur_t = 0.0
+	for s in spur.keys():
+		if main._player(s) == null:
+			spur.erase(s)
+			wartende.erase(s)
+	for s in multiplayer.get_peers():
+		var p = main._player(s)
+		if p:
+			var l: Array = spur.get_or_add(s, [])
+			l.append(p.target_pos)
+			if l.size() > SPUR_N:
+				l.pop_front()
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -703,6 +788,43 @@ func selbsttest() -> Array:
 		f.append("Netzwelt: zu große Welt angenommen")
 	if not KOPIE.kopf_ok(main.prog.get("welt")):
 		f.append("Netzwelt: Welt ohne Nummer")
+	# Gast weg: nein. Gerade noch da: ja. Kommt erst an: gleich ja. Der Host immer.
+	var gast: Node = main._spawn_player(99)
+	gast.target_pos = Vector3(500, 0, 0)
+	spur[99] = [Vector3(100, 0, 3), Vector3(500, 0, 0)]
+	get_tree().create_timer(0.4).timeout.connect(func(): gast.target_pos = Vector3(900, 0, 5))
+	var naehe := [await war_bei(1, Vector3(9999, 0, 0), 1.0), await war_bei(99, Vector3(100, 0, 0), 2.0), await war_bei(99, Vector3(900, 0, 0), 2.0), await war_bei(99, Vector3(-300, 0, 0), 2.0), await war_bei(98, Vector3.ZERO, 2.0)]
+	if naehe != [true, true, true, false, false] or int(wartende[99]) != 0:
+		f.append("Netzwelt: Nähe beim Host %s %s" % [naehe, wartende])
+	gast.free()
+	spur.erase(99)
+	# Gnom: ohne Auftauchen nichts, danach genau einmal
+	var gn: int = int(main.prog.get("gnom", 0))
+	var geld: float = main.money
+	main.leben.gnom_da.clear()
+	main.leben.gnom_zuletzt.clear()
+	main.leben.req_gnom(main.SPAWN)
+	var ohne: int = int(main.prog.get("gnom", 0)) - gn
+	main.leben.req_gnom_da()
+	main.leben.req_gnom_da()
+	main.leben.req_gnom(main.SPAWN)
+	main.leben.req_gnom(main.SPAWN)
+	main.leben.req_gnom_da()  # viel zu früh für den nächsten
+	main.leben.req_gnom(main.SPAWN)
+	if ohne != 0 or int(main.prog.get("gnom", 0)) - gn != (1 if main.unlocked_zone >= 2 else 0):
+		f.append("Netzwelt: Gnom zahlt %d ohne, %d mit Auftauchen" % [ohne, int(main.prog.get("gnom", 0)) - gn])
+	main.money = geld
+	main.leben.gnom_zuletzt.clear()
+	var alt := [speicher_ms, kopie_n]
+	var takte := []
+	for w in [[0, 1.0, 9], [2, 1.0, 9], [2, 40.0, 9], [2, 1.0, GROSS + 1]]:
+		speicher_ms = w[1]
+		kopie_n = w[2]
+		takte.append(speicher_takt(w[0]))
+	speicher_ms = alt[0]
+	kopie_n = alt[1]
+	if takte != [main.AUTOSAVE_SECONDS, TAKT, main.AUTOSAVE_SECONDS, main.AUTOSAVE_SECONDS]:
+		f.append("Netzwelt: Takt der Kopien %s" % [takte])
 	# Getrennt wird sofort, auch wenn die andere Seite nicht mehr antwortet
 	var hier := ENetMultiplayerPeer.new()
 	var dort := ENetMultiplayerPeer.new()

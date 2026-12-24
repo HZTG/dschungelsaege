@@ -440,7 +440,7 @@ func exp_stand(ende: float, auf: bool) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_truhe() -> void:
-	if not multiplayer.is_server() or not truhe_auf or exp_ende <= 0.0:
+	if not multiplayer.is_server() or not await main.netzwelt.war_bei(main._sender(), EXP_POS, 3.0) or not truhe_auf or exp_ende <= 0.0:
 		return
 	_exp_schluss(true)
 
