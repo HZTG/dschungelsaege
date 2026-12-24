@@ -268,11 +268,11 @@ func _pruef() -> Array:
 
 
 func posen() -> void:
-	bild("sumo", Vector3(3.0, 0.3, -11.0), Vector3(0, 2.4, 0), 0.05, func():
+	bild("sumo", Vector3(-0.5, 0.3, -10.2), Vector3(0, 2.4, 0), 0.05, func():
 		freunde([0, 1, 2])
 		lz = VOR + 0.1
 		schub = 0.2)
-	bild("sumo_sieg", Vector3(2.5, 0.3, -11.0), Vector3(0, 2.6, 0), 0.08, func():
+	bild("sumo_sieg", Vector3(0.5, 0.3, -10.2), Vector3(0, 2.6, 0), 0.08, func():
 		freunde([0, 3])
 		schub = 1.0
 		schub_w = 1.0

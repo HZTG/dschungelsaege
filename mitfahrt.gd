@@ -244,7 +244,7 @@ func _sitz_test(nm: String) -> Array:
 func freunde(auf_: Array) -> Array:
 	var a := []
 	for m in fk.module:  # auf dem Ding vom letzten Bild sitzt niemand mehr
-		if m.has_method("freunde"):
+		if m.get("weich") != null:
 			m.gaeste = {}
 	for i in auf_.size():
 		var p: Node3D = main._spawn_player(2 + i)
