@@ -6,6 +6,7 @@ extends Node
 
 const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 5.5,
 	"bahn": 5.5, "erwacht": 9.0, "konzert": 6.0, "dorf": 6.0,   # Update 177
+	"vier": 4.0, "camp": 4.0, "saegewerk": 4.0, "riesenbaum": 4.0, "lava": 4.0, "kristall": 4.0, "rodel": 4.0,   # Standbilder für die Steam-Seite
 	"probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
 
 const SCHILD := preload("res://namensschild.gd")
@@ -88,6 +89,9 @@ func _process(delta: float) -> void:
 	if not kontrolle:   # dicht vor der Kamera sind sie nur helle Flecken
 		for n in [main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
 			if n:
+				n.visible = false
+		for n in main.find_children("*", "CPUParticles3D", true, false):
+			if n.global_position.distance_to(kam.global_position) < 5.0:
 				n.visible = false
 		if main.funktionen.wegvogel.vogel:
 			main.funktionen.wegvogel.vogel.visible = false
@@ -476,6 +480,183 @@ func _dorf() -> void:
 	weg = func(s: float) -> Array:
 		var u := smoothstep(1.0, 6.5, s)
 		return [o.welt(o.P(328, lerpf(14.6, 8.5, u), lerpf(6.4, 3.0, u))), o.welt(Vector3(0, lerpf(2.4, 1.6, u), 1.0))]
+
+
+# ---------------------------------------------------------------- Standbilder für die Steam-Seite (--standbild=...)
+
+## Vier Freunde rennen um ihr Leben, hinter ihnen kippt der Baum in die Kamera
+func _vier() -> void:
+	var b: int = _hacken(24.0)
+	var tp: Vector3 = main.tree_pos(b)
+	var h: float = main.tree_h(b)
+	var lp = main.local_player
+	lp.collision_layer = 0
+	kam.fov = 62.0
+	var ab := h + 1.5
+	var lauf := func(i: int, s: float) -> Vector3:
+		var p := tp + Vector3([-1.9, 2.1, -3.6, 0.4][i], 0, ab - [6.2, 5.2, 7.4, 8.4][i] + s * 1.6)
+		p.y = main._ground_y(p, 0.0)
+		return p
+	takt = func(s: float) -> void:
+		lp.stuck = false
+		if s > 0.3 and main.t_state[b] == 0:
+			main.fell_tree(b, Vector3(0.06, 0, 1).normalized())
+		for i in 3:
+			_freund(i, lauf.call(i, s), lauf.call(i, s + 1.0))
+		lp.position = lauf.call(3, s) + Vector3(0, 0.05, 0)
+		lp.velocity = Vector3(0, 0, 4.6)
+		lp.yaw = PI
+	takt.call(0.0)
+	weg = func(s: float) -> Array:
+		return [tp + Vector3(0.9, 1.0, ab + 0.6 + s * 0.5), tp + Vector3(-0.3, 3.4, ab - 8.0)]
+
+
+## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
+func _camp() -> void:
+	main.unlocked_zone = 12
+	var c: Vector3 = main._flat(main.CENTER)
+	var o := func(x: float, z: float) -> Vector3:
+		var p := c + Vector3(z, 0, x)
+		p.y = main._ground_y(p, 0.0)
+		return p
+	main.local_player.collision_layer = 0
+	main.carry[71] = 3
+	main.carry[73] = 2
+	takt = func(s: float) -> void:
+		main.day_time = 0.765
+		main.env_res.volumetric_fog_enabled = false
+		for i in 3:
+			_freund(i, o.call([-1.5, 1.4, 2.9][i], 22.0 - s + [0.0, 0.8, 2.6][i]), o.call([-1.5, 1.4, 2.9][i], 12.0))
+		main.local_player.position = o.call(-0.1, 23.4 - s) + Vector3(0, 0.05, 0)
+		main.local_player.velocity = Vector3(-1, 0, 0) * 3.0
+		main.local_player.yaw = main._yaw_to(o.call(0.0, 23.0), o.call(0.0, 12.0))
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(-1.0, 14.4) + Vector3(0, 1.75, 0), o.call(0.6, 24.0) + Vector3(0, 2.4, 0)]
+
+
+## Sägewerk: voller Betrieb, vier Freunde schleppen Holz an
+func _saegewerk() -> void:
+	main.unlocked_zone = 8
+	main.day_time = 0.40
+	main.mill_level = 24
+	main.local_player.collision_layer = 0
+	for i in 4:
+		main.carry[[71, 72, 73, 1][i]] = [4, 3, 5, 4][i]
+	var o := func(x: float, z: float) -> Vector3:
+		var p: Vector3 = main.st_ort("muehle", Vector3(x, 0, z))
+		p.y = main._ground_y(p, 0.0)
+		return p
+	takt = func(s: float) -> void:
+		main.day_time = 0.40
+		main.saw_busy = 2.0
+		for i in 3:
+			var x: float = [3.4, 1.7, 5.4][i]
+			_freund(i, o.call(x - s * 0.6, [-6.0, -7.6, -8.0][i] + s), o.call(x - 6.0 , 4.0))
+		main.local_player.position = o.call(3.6 - s * 0.6, -9.6 + s) + Vector3(0, 0.05, 0)
+		main.local_player.yaw = main._yaw_to(o.call(3.6, -9.6), o.call(-2.0, 2.0))
+		main.local_player.velocity = (o.call(-2.0, 2.0) - o.call(3.6, -9.6)).normalized() * 4.0
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(-6.4, -10.8) + Vector3(0, 2.0, 0), o.call(1.6, -2.0) + Vector3(0, 2.6, 0)]
+
+
+## Vier winzige Freunde vor dem Mega-Baum, Blick steil nach oben
+func _riesenbaum() -> void:
+	var d: Node = main.draussen.spaet.dinge[25]
+	main.unlocked_zone = 25
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+	main.local_player.position = d.welt(Vector3(2.0, 0.4, -50.0))
+	main.zonen.sofort(d.welt(Vector3(0, 0, -50)))
+	main.build_all_near(d.welt(Vector3(0, 0, -50)))
+	await warte(3.0)
+	d._stell(0, 0, [], "", 1)
+	kam.fov = 78.0
+	main.local_player.collision_layer = 0
+	var o := func(x: float, z: float) -> Vector3:
+		var p: Vector3 = d.welt(Vector3(x, 0, z))
+		p.y = main._ground_y(p, 0.0)
+		return p
+	_frei([o.call(5.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -50.0)], 9.0)
+	takt = func(s: float) -> void:
+		main.day_time = 0.42
+		for i in 3:
+			_freund(i, o.call([0.2, 4.1, 5.6][i], [-55.6, -55.2, -56.4][i]), o.call(0, 0))
+			main.players_node.get_node(str(71 + i)).model.rotation.x = 0.0
+		main.local_player.position = o.call(2.0, -56.2) + Vector3(0, 0.05, 0)
+		main.local_player.yaw = main._yaw_to(o.call(2.0, -56.2), o.call(0, 0))
+		if s < 0.1:
+			main.local_player.cheer()
+			main.players_node.get_node("72").cheer()
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(3.0, -62.4) + Vector3(0, 0.75, 0), d.welt(Vector3(0, 21.0, 0))]
+
+
+func _lava() -> void: await _spaete(16)
+
+
+func _kristall() -> void: await _spaete(18)
+
+
+## Späte Zone: vier Freunde mit Holz auf dem Heimweg
+func _spaete(z: int) -> void:
+	main.unlocked_zone = 25
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+	var b: Array = main.zonen.bild_pose(z, "weg")
+	var v: Vector3 = main._flat(b[1] - b[0]).normalized()
+	var q := v.cross(Vector3.UP)
+	var o := func(x: float, w: float) -> Vector3:
+		var p: Vector3 = main._flat(b[0]) + v * w + q * x
+		p.y = main._ground_y(p, 0.0)
+		return p
+	main.local_player.collision_layer = 0
+	main.local_player.position = b[0]
+	main.sync_team([0.0, 15, 20, 0, 25, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+	main.zonen.sofort(b[0])
+	_frei(range(0, 8).map(func(i): return o.call(0.0, i)), 2.6)
+	for i in 4:
+		main.carry[[71, 72, 73, 1][i]] = [3, 0, 4, 0][i]
+	takt = func(s: float) -> void:
+		main.day_time = 0.45
+		main.zonen.zone_jetzt = z
+		main.zonen.w = 0.0
+		main.zonen.licht_ziel(10.0)
+		main.welt2.deep = smoothstep(16.0, 23.0, float(z))
+		for i in 3:
+			_freund(i, o.call([-1.7, 1.5, 2.9][i], [5.6, 5.0, 7.4][i] - s), o.call([-1.7, 1.5, 2.9][i], 0.0))
+		main.local_player.position = o.call(-0.2, 6.4 - s) + Vector3(0, 0.05, 0)
+		main.local_player.velocity = -v * 3.0
+		main.local_player.yaw = atan2(v.x, v.z)
+	takt.call(0.0)
+	weg = func(_s: float) -> Array: return [o.call(-0.6, 0.0) + Vector3(0, 1.7, 0), o.call(0.4, 8.0) + Vector3(0, 2.7, 0)]
+
+
+## Vier Schlitten und drei Pinguine auf der Rodelbahn
+func _rodel() -> void:
+	var i: Node = main.draussen.insel
+	var r: Node = main.funktionen.rodeln
+	main.prog["inseln"] = true
+	main.unlocked_zone = main.MAX_ZONE
+	await i.ort._pose(r.BERG + Vector3(0, 0.5, 30), r.BERG, 0.0, 0.42)
+	main.local_player.toggle_view()
+	main.local_player.model.visible = true
+	await warte(2.0)
+	for k in 3:
+		_freund(k, i.ort.M + r.lage(6.0).origin, i.ort.M + r.lage(9.0).origin)
+	r.stand("fahrt", [1, 71, 72, 73], [])
+	var s0: float = r.lang() * 0.5
+	takt = func(s: float) -> void:
+		main.day_time = 0.42
+		var a := s0 + s * 6.0
+		r.uhr = (a + 2.4 - 3.0) / 9.2
+		r.s_ = a
+		r.v = 6.0
+		r.quer = -0.3
+		for k in 3:
+			var x: Transform3D = r.lage(a + [-2.1, 1.9, -4.4][k], [1.3, 1.5, -1.2][k])
+			_freund(k, i.ort.M + x.origin + r.SITZ, i.ort.M + (x * Vector3(0, 0, -3)))
+	takt.call(0.0)
+	weg = func(s: float) -> Array:
+		var a := s0 + s * 6.0
+		return [i.ort.M + r.lage(a + 7.6).origin + Vector3(0, 1.5, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.1, 0)]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
