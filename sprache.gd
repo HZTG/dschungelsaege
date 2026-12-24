@@ -177,7 +177,7 @@ const KNOPF := [
 	["dann im Takt klicken", "dann im Takt [Axt] drücken", "then click to the beat", "then press [Axe] to the beat"],
 	["\\[E\\] oder Esc(?=:)", "[Benutzen]", "\\[E\\] or Esc(?=:)", "[Use]"],
 	["Die Axt steckt fest!  Klick, um", "Die Axt steckt fest!  Drück [Axt], um", "The axe is stuck!  Click to", "The axe is stuck!  Press [Axe] to"],
-	["   \\(oder Rechtsklick: schiessen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
+	["   \\(oder Rechtsklick: schießen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
 	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
 	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
 	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],

@@ -7639,7 +7639,7 @@ func _monkey_step(i: int, dt: float) -> void:
 						_stat(m.victim, "hutklau", 1)  # Update 162: Lade-Bild und Rückblick
 						funktionen.affenbande.hut_geklaut(i, m.victim)  # Update 163: Langfinger Lothar behält den Hut
 					# Update 40: ...und setzt sich manchmal deine Muetze auf
-					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
+					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schieß ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schieß ihn!") % v.player_name)
 					monkey_fx.rpc(i, "kicher")
 					m.hold = true
 					m.state = "flee"
@@ -10053,25 +10053,27 @@ func _doppelte_tasten() -> Array:
 
 
 func _tasten_test() -> Array:
+	if mobile:  # am Handy gibt es keine Tasten zum Umbelegen
+		return []
 	var f := []
 	var alt: Dictionary = cfg.keys
 	cfg.keys = {"interact": "k:%d" % KEY_T, "team": "k:%d" % KEY_E}  # vertauscht
 	_apply_bindings()
-	if not mobile and (SPRACHE.tasten_text("[E] Holz und [T]") != "[T] Holz und [E]" or SPRACHE.tasten_text("[T] Holz und [E]") != "[T] Holz und [E]"):
-		f.append("tasten-text " + SPRACHE.tasten_text("[E] Holz und [T]"))
+	if (SPRACHE.tasten_text("[E] Holz und [T]") != "[T] Holz und [E]" or SPRACHE.tasten_text("[T] Holz und [E]") != "[T] Holz und [E]"):
+		f.append("t-text" + SPRACHE.tasten_text("[E] Holz und [T]"))
 	if not _doppelte_tasten().is_empty():
-		f.append("tasten-doppelt %s" % [_doppelte_tasten()])
-	cfg.keys = {"team": "k:%d" % KEY_E}
+		f.append("t-dopp1")
+	cfg.keys = {"interact": "k:%d" % KEY_E, "team": "k:%d" % KEY_E}
 	_apply_bindings()
 	if not "interact" in _doppelte_tasten():
-		f.append("tasten-doppelt-fehlt")
+		f.append("t-dopp2")
 	cfg.keys = {}
 	for a in BIND_NAMES:
 		InputMap.erase_action(a[0])
 	_setup_input()
 	_apply_bindings()
-	if _bind_text("interact") != "E" or _bind_text("inventory") != "Tab / I":
-		f.append("tasten-zurueck " + _bind_text("inventory"))
+	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
+		f.append("t-zurck" + _bind_text("inventory"))
 	cfg.keys = alt
 	_apply_bindings()
 	return f
@@ -12185,7 +12187,7 @@ func _shot() -> void:
 			stats = {str(local_player.player_name): {"holz": 3800, "geld": 2.4e6, "baeume": 412, "gross": 38.0}, "Lena": {"holz": 4100, "geld": 1.9e6, "baeume": 380, "gross": 52.5},
 				"Tom": {"holz": 900, "geld": 2.1e5, "baeume": 90, "gross": 14.0}, "Freund": {"holz": 120, "geld": 9800.0, "baeume": 12, "gross": 7.0}}
 			prog.rek = {"combo": [37, "Lena"], "domino": [5, "Tom"], "verkauf": [12800.0, "Lena"]}
-			prog.erf = ["baum1", "baum100", "baum1k", "boss1", "zone3", "zone6", "mio", "blatt", "buch10", "team", "kapi", "basis3"]
+			prog.erf = ["baum1", "baum100", "baum1k", "boss1", "zone3", "zone6", "mio", "blatt", "buch10", "team", "kapi", "basis3", "mega"]
 			rangtafel.auffrischen()
 			_pose(rt.global_transform * (rangtafel.TAFEL + Vector3(0, 0.5, -6.5)), rt.global_transform * (rangtafel.TAFEL + Vector3(0, 2.0, 0)), 0.0)])
 		shot_posen.append(["pokale", func(): _pose(rt.global_transform * (rangtafel.REGAL + Vector3(0, 0.6, -2.6)), rt.global_transform * (rangtafel.REGAL + Vector3(0, 1.1, 0)), -0.1)])
@@ -14188,7 +14190,7 @@ const EVENTS := {
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.", "secs": 120.0},
 	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.", "secs": 110.0},
 	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
-	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
+	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall sprießen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
 var event_left := 0.0
@@ -17464,8 +17466,8 @@ func _rausch_tick(delta: float) -> void:
 		ui_root.move_child(rausch_rect, 0)  # unter der ganzen UI, ueber der 3D-Welt
 	rausch_rect.visible = in_game
 	var m: ShaderMaterial = rausch_rect.material
-	m.set_shader_parameter("wobble", lv.joint)
-	m.set_shader_parameter("hue", lv.joint)
+	m.set_shader_parameter("wobble", lv.joint * (0.2 if cfg.sanft else 1.0))
+	m.set_shader_parameter("hue", lv.joint * (0.2 if cfg.sanft else 1.0))
 	m.set_shader_parameter("sepia", lv.zigarre)
 	m.set_shader_parameter("monocle", lv.zigarre)
 	m.set_shader_parameter("haze", lv.zig)
@@ -17770,6 +17772,7 @@ const ERFOLGE := [
 	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
 	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
+	["mega", "Der Allergrößte", "Den Mega-Baum geschafft."],
 ]
 var erf_acc := 0.0
 var compass: Control
@@ -17801,7 +17804,7 @@ func _erf_tick(delta: float) -> void:
 		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= ERFOLG_REICH,
 		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
 		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= hmarkt.MAX_PLAETZE, "basis3": base_level >= 3,
-		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
+		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1, "mega": won}
 	var done: Array = prog.get("erf", [])
 	for e in ERFOLGE:
 		if e[0] in done or not ok.get(e[0], false):
