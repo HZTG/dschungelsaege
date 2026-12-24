@@ -19,7 +19,7 @@ const POKAL := {
 	"boss1": ["Axt", "Silber"], "zone3": ["Stern", "Bronze"], "zone6": ["Stern", "Silber"], "zone10": ["Stern", "Gold"],
 	"mio": ["Cup", "Silber"], "mrd": ["Cup", "Gold"], "blatt": ["Blatt", "Gold"], "buch10": ["Krone", "Bronze"],
 	"licht5": ["Krone", "Silber"], "seiten": ["Krone", "Gold"], "helfer20": ["Axt", "Bronze"], "basis3": ["Blatt", "Silber"],
-	"team": ["Cup", "Gold"], "kapi": ["Axt", "Gold"],
+	"team": ["Cup", "Gold"], "kapi": ["Axt", "Gold"], "mega": ["Baum", "Gold"],
 }
 const TINTE := Color(0.17, 0.08, 0.02)
 const ZEILE := 0.28        # Höhe einer Zeile in m
@@ -102,16 +102,22 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 	for e in main.ERFOLGE:
 		var x := 1.15 - (i % 6) * 0.46  # von vorne gesehen von links nach rechts, oberstes Fach zuerst
 		var y := 1.53 - (i / 6) * 0.7
+		var vorn := -0.263
+		if e[0] == "mega":  # der größte Pokal steht oben auf dem Regal
+			x = 0.0
+			y = 2.57
+			vorn = -0.37
 		var pz := []
 		pz = POKAL.get(e[0], ["Cup", "Bronze"])
 		var p := MeshInstance3D.new()
 		p.mesh = main.glb_mesh(GLB, "Pokal%s_%s" % pz)
 		p.position = Vector3(x, y, -0.02)
+		p.scale = Vector3.ONE * (1.7 if e[0] == "mega" else 1.0)
 		p.visible = false
 		r.add_child(p)
 		pokale[e[0]] = p
-		_papier(r, Vector3(0.44, 0.09, 0.012), Vector3(x, y - 0.05, -0.263), main.schrift.papier())
-		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, -0.274), 0.075)  # Schild vorne an der Brett-Kante
+		_papier(r, Vector3(0.44, 0.09, 0.012), Vector3(x, y - 0.05, vorn), main.schrift.papier())
+		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, vorn - 0.011), 0.075)  # Schild vorne an der Brett-Kante
 		var f: Font = s.font if s.font else ThemeDB.fallback_font  # main.font_bold gibt es hier noch nicht
 		s.pixel_size = minf(s.pixel_size, 0.41 / maxf(1.0, f.get_string_size(tr(str(e[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x))
 		i += 1
