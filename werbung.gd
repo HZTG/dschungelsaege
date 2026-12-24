@@ -20,6 +20,7 @@ var takt: Callable   # Sekunde
 
 
 func lauf(szene: String) -> void:
+	process_priority = 900   # nach den Figuren, sonst nehmen sie die Arme gleich wieder herunter
 	main.get_viewport().disable_3d = true
 	Engine.max_fps = 0
 	kam = Camera3D.new()
@@ -104,6 +105,9 @@ func _ohne_schrift() -> void:
 	for l in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		l.visible = false
 	main.ui_root.visible = false
+	for h in main.interact.huellen:   # goldener Umriss
+		h[0].visible = false
+		h[2].visible = false
 	for l in main.find_children("*", "Label3D", true, false):
 		if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
 			l.visible = false
@@ -138,6 +142,10 @@ func _freund(i: int, wo: Vector3, zu: Vector3) -> Node3D:
 	p.yaw = main._yaw_to(wo, zu)
 	p.target_yaw = p.yaw
 	return p
+
+
+func _figur(i: int) -> Node3D:
+	return main.players_node.get_node(str(71 + i))
 
 
 func _baum(z: int) -> int:
@@ -514,9 +522,12 @@ func _vier() -> void:
 		lp.position = lauf.call(3, s) + Vector3(0, 0.05, 0)
 		lp.velocity = Vector3(0, 0, 4.6)
 		lp.yaw = PI
+		for p in [lp, _figur(0), _figur(1), _figur(2)]:   # Arme hoch: Hilfe!
+			p.arm_l.rotation = Vector3(0, 0, 2.5 + sin(s * 21.0) * 0.2)
+			p.arm_r.rotation = Vector3(0, 0, -2.6 + cos(s * 19.0) * 0.2)
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
-		return [tp + Vector3(1.3, 0.9, ab + 0.2 + s * 1.1), tp + Vector3(-0.3, 2.9, ab - 8.0)]
+		return [tp + Vector3(1.5, 1.25, ab + 1.1 + s * 1.1), tp + Vector3(-0.5, 2.9, ab - 8.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
@@ -531,16 +542,16 @@ func _camp() -> void:
 	main.carry[71] = 3
 	main.carry[73] = 2
 	takt = func(s: float) -> void:
-		main.day_time = 0.765
+		main.day_time = 0.752
 		main.env_res.volumetric_fog_enabled = false
 		for i in 3:
-			_freund(i, o.call([-1.5, 1.4, 2.9][i], 22.0 - s + [0.0, 0.8, 2.6][i]), o.call([-1.5, 1.4, 2.9][i], 12.0))
-		main.local_player.position = o.call(-0.1, 23.4 - s) + Vector3(0, 0.05, 0)
+			_freund(i, o.call([-1.6, 1.3, 2.9][i], 21.6 + [0.0, -0.4, 1.4][i]), o.call([-1.2, 0.8, 1.8][i], 12.0))
+		main.local_player.position = o.call(-0.2, 22.8) + Vector3(0, 0.05, 0)
 		main.local_player.velocity = Vector3(-1, 0, 0) * 3.0
 		main.local_player.yaw = main._yaw_to(o.call(0.0, 23.0), o.call(0.0, 12.0))
 	takt.call(0.0)
 	weg = func(_s: float) -> Array: return [[o.call(-1.0, 15.4) + Vector3(0, 1.5, 0), o.call(0.4, 24.0) + Vector3(0, 2.2, 0)],
-		[o.call(-3.6, 16.6) + Vector3(0, 2.2, 0), o.call(2.4, 25.0) + Vector3(0, 2.2, 0)],
+		[o.call(-2.6, 16.2) + Vector3(0, 1.5, 0), o.call(1.6, 24.0) + Vector3(0, 2.3, 0)],
 		[o.call(0.6, 30.5) + Vector3(0, 2.2, 0), o.call(-0.6, 16.0) + Vector3(0, 2.2, 0)]][mini(int(_s), 2)]
 
 
@@ -550,6 +561,7 @@ func _saegewerk() -> void:
 	main.day_time = 0.40
 	main.mill_level = 24
 	main.local_player.collision_layer = 0
+	kam.fov = 55.0
 	for i in 4:
 		main.carry[[71, 72, 73, 1][i]] = [4, 3, 5, 4][i]
 	var o := func(x: float, z: float) -> Vector3:
@@ -560,15 +572,14 @@ func _saegewerk() -> void:
 		main.day_time = 0.40
 		main.saw_busy = 2.0
 		for i in 3:
-			var x: float = [3.4, 1.7, 5.4][i]
-			_freund(i, o.call(x - s * 0.6, [-6.0, -7.6, -8.0][i] + s), o.call(x - 6.0 , 4.0))
-		main.local_player.position = o.call(3.6 - s * 0.6, -9.6 + s) + Vector3(0, 0.05, 0)
-		main.local_player.yaw = main._yaw_to(o.call(3.6, -9.6), o.call(-2.0, 2.0))
-		main.local_player.velocity = (o.call(-2.0, 2.0) - o.call(3.6, -9.6)).normalized() * 4.0
+			var x: float = [2.6, 0.6, -1.2][i]
+			_freund(i, o.call(x, [-7.0, -5.6, -6.8][i]), o.call(x + 5.0, -12.0))
+		main.local_player.position = o.call(4.4, -5.9) + Vector3(0, 0.05, 0)
+		main.local_player.yaw = main._yaw_to(o.call(4.4, -5.9), o.call(9.0, -12.0))
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [[o.call(-4.6, -11.0) + Vector3(0, 2.0, 0), o.call(1.8, -3.0) + Vector3(0, 2.4, 0)],
-		[o.call(9.0, -12.5) + Vector3(0, 2.2, 0), o.call(0.6, -1.0) + Vector3(0, 3.0, 0)],
-		[o.call(0.4, -14.0) + Vector3(0, 1.8, 0), o.call(1.6, 0.0) + Vector3(0, 3.6, 0)]][mini(int(_s), 2)]
+	weg = func(_s: float) -> Array: return [[o.call(7.6, -12.0) + Vector3(0, 1.7, 0), o.call(0.4, -2.0) + Vector3(0, 3.4, 0)],
+		[o.call(6.4, -13.6) + Vector3(0, 1.5, 0), o.call(0.4, -1.0) + Vector3(0, 3.7, 0)],
+		[o.call(9.6, -9.6) + Vector3(0, 1.7, 0), o.call(-0.6, -2.0) + Vector3(0, 3.2, 0)]][mini(int(_s), 2)]
 
 
 ## Vier winzige Freunde vor dem Mega-Baum, Blick steil nach oben
@@ -583,26 +594,26 @@ func _riesenbaum() -> void:
 	d._stell(0, 0, [], "", 1)
 	kam.fov = 78.0
 	main.local_player.collision_layer = 0
+	var wo := [2.6]   # Winkel um den Stamm
 	var o := func(x: float, z: float) -> Vector3:
-		var p: Vector3 = d.welt(Vector3(x, 0, z))
+		var p: Vector3 = d.welt(Basis(Vector3.UP, wo[0]) * Vector3(x, 0, z))
 		p.y = main._ground_y(p, 0.0)
 		return p
-	_frei([o.call(5.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -50.0), o.call(-4.0, -58.0)], 12.0)
+	for w: float in [2.6, 3.6, 4.6]:
+		wo[0] = w
+		_frei([o.call(0.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -48.0)], 11.0)
 	takt = func(s: float) -> void:
 		main.day_time = 0.42
+		wo[0] = 2.6 + floorf(s)
 		_ohne_kraut()
 		for i in 3:
 			_freund(i, o.call([0.2, 4.1, 5.6][i], [-55.6, -55.2, -56.4][i]), o.call(0, 0))
-			main.players_node.get_node(str(71 + i)).model.rotation.x = 0.0
 		main.local_player.position = o.call(2.0, -56.2) + Vector3(0, 0.05, 0)
 		main.local_player.yaw = main._yaw_to(o.call(2.0, -56.2), o.call(0, 0))
-		if s < 0.1:
-			main.local_player.cheer()
-			main.players_node.get_node("72").cheer()
+		_figur(1).arm_r.rotation = Vector3(0, 0, -2.6)
+		main.local_player.arm_r.rotation = Vector3(2.6, 0, 0)
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [[o.call(3.0, -61.4) + Vector3(0, 1.2, 0), d.welt(Vector3(0, 23.0, 0))],
-		[o.call(-6.0, -60.4) + Vector3(0, 0.9, 0), d.welt(Vector3(-1, 26.0, 0))],
-		[o.call(2.2, -59.0) + Vector3(0, 1.0, 0), d.welt(Vector3(0, 34.0, 0))]][mini(int(_s), 2)]
+	weg = func(_s: float) -> Array: return [o.call(3.0, -61.6) + Vector3(0, 1.0, 0), d.welt(Vector3(0, 25.0, 0))]
 
 
 func _lava() -> void: await _spaete(16)
@@ -636,12 +647,12 @@ func _spaete(z: int) -> void:
 		main.zonen.licht_ziel(10.0)
 		main.welt2.deep = smoothstep(16.0, 23.0, float(z))
 		for i in 3:
-			_freund(i, o.call([-1.7, 1.5, 2.9][i], [5.6, 5.0, 7.4][i] - s), o.call([-1.7, 1.5, 2.9][i], 0.0))
-		main.local_player.position = o.call(-0.2, 6.4 - s) + Vector3(0, 0.05, 0)
+			_freund(i, o.call([-1.7, 1.6, 3.1][i], [5.6, 5.4, 7.2][i]), o.call([-1.7, 1.6, 3.1][i], 0.0))
+		main.local_player.position = o.call(-0.1, 6.6) + Vector3(0, 0.05, 0)
 		main.local_player.velocity = -v * 3.0
 		main.local_player.yaw = atan2(v.x, v.z)
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [o.call(-0.6, 0.0) + Vector3(0, 1.7, 0), o.call(0.4, 8.0) + Vector3(0, 2.7, 0)]
+	weg = func(_s: float) -> Array: return [o.call(-0.8, -0.4) + Vector3(0, 1.5, 0), o.call(0.5, 8.0) + Vector3(0, 2.5, 0)]
 
 
 ## Vier Schlitten und drei Pinguine auf der Rodelbahn
@@ -665,14 +676,14 @@ func _rodel() -> void:
 		r.uhr = (a + 2.4 - 3.0) / 9.2
 		r.s_ = a
 		r.v = 6.0
-		r.quer = -0.3
+		r.quer = 0.0
 		for k in 3:
-			var x: Transform3D = r.lage(a + [-2.1, 1.9, -4.4][k], [1.3, 1.5, -1.2][k])
+			var x: Transform3D = r.lage(a + [-1.6, 1.2, -3.4][k], [1.5, -1.9, -0.9][k])
 			_freund(k, i.ort.M + x.origin + r.SITZ, i.ort.M + (x * Vector3(0, 0, -3)))
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
 		var a := s0 + s * 6.0
-		return [i.ort.M + r.lage(a + 6.4) * Vector3(-0.8, 0.9, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.3, 0)]
+		return [i.ort.M + r.lage(a + 8.4) * Vector3(-0.9, 1.1, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.5, 0)]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
