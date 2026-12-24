@@ -1,4 +1,1 @@
-[{"name":"self","args":"--host --port=7000 --selftest"},{"name":"mob","args":"--host --port=7000 --selftest --mobile"},{"name":"steam","args":"--host --port=7000 --selftest --steam --streamer"},
-{"name":"ueber","args":"--host --port=7000 --shot --u109check --wait=1"},
-{"name":"menuest","bild":true,"minuten":20,"args":"--shot --lowq --menuebild --streamer --deutsch --wait=8"},
-{"name":"regal","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --deutsch --streamer --u112 --fenster=1600x900 --wait=8"}]
+[{"name":"self","args":"--host --port=7000 --selftest"},{"name":"mob","args":"--host --port=7000 --selftest --mobile"},{"name":"steam","args":"--host --port=7000 --selftest --steam --streamer"},{"name":"ueber","args":"--host --port=7000 --shot --u109check --wait=1"}]

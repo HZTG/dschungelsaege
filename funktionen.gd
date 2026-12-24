@@ -316,8 +316,10 @@ const NEUORT_TIPPS := [
 
 
 ## Plätze im Lagerplan, auf denen noch nichts steht (dort bleibt Wiese)
+## Plätze aus dem Lagerplan, auf denen noch nichts steht und auch keine Bautafel: dort bleibt Wiese statt kahler Erde
 func spass_zu() -> Array:
-	return SPASS_TIPPS.filter(func(t): return get(t[0]).get("node") and not get(t[0]).node.visible).map(func(t): return str(get(t[0]).name))
+	var name_von := func(m: Node) -> String: return "KuerbisPlatz" if m == kuerbisball else str(m.name)
+	return module.filter(func(m): return main.LP.PLAN.has(name_von.call(m)) and not main.baustellen.name_zu.has(name_von.call(m)) and (m.get("node") == null or not m.node.visible)).map(name_von)
 
 
 func spass_tipps() -> Array:
@@ -641,12 +643,14 @@ func setzen(m: Node, t: float) -> void:
 			fp[n.name] = hier
 			main.sync_prog.rpc(main.prog)
 		n.visible = true
+		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
 		pflanzen_neu(n.position)
 	elif da:
 		var f: Array = main.prog.fk_platz[n.name]
 		n.position = Vector3(float(f[0]), 0, float(f[1]))
 		n.rotation.y = float(f[2])
 		n.visible = true
+		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
 		pflanzen_neu(n.position)
 
 
