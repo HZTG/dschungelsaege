@@ -77,6 +77,7 @@ func _ort() -> void:
 	for z in AUSBAU:
 		extra[z] = fk.teil(node, G, AUSBAU[z], Vector3.ZERO)
 		extra[z].visible = false
+		extra[z].set_meta("umriss", true)  # beim Anklopfen leuchtet die Tür, nicht die Blumen
 	for i in 3:
 		zs.append(fk.teil(node, G, "GastZ", OFENROHR))
 		zs[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
