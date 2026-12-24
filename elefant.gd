@@ -284,11 +284,14 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	if node == null:
+		errichten(false)
 	pose("elefant", Vector3(-5.5, 0.5, -11.0), Vector3(0, 3.0, 0), 0.12)
 	pose("elefant_leiter", Vector3(8.5, 0.5, -5.5), Vector3(0, 2.8, 0), 0.12)
 	main.shot_posen.append(["elefant_drin", func():
 		gaeste = {main._my_id(): 0}
 		mein = 0
+		sp().gaeste_dinge[z] = self
 		sp().losfahren(z, LANGE)
 		main.local_player.yaw = node.global_rotation.y + 0.25
 		main.local_player.pitch = -0.38

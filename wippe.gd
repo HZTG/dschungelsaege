@@ -291,6 +291,8 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	if node == null:
+		errichten(false)
 	pose("wippe", Vector3(-1.0, 0.5, -12.5), Vector3(-0.5, 2.6, 0), 0.1)
 	pose("wippe_flug", Vector3(-3.0, 0.5, -14.0), Vector3(-2.5, 4.4, 0), 0.24, func():
 		set_process(false)

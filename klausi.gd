@@ -169,5 +169,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	if node == null:
+		errichten(false)
 	pose("klausi", Vector3(-1.4, 0.4, -4.4), Vector3(0.2, 1.1, 0), 0.05)
 	pose("klausi_kopf", Vector3(1.6, 0.4, -5.2), Vector3(0.6, 1.6, 0), 0.12, func(): huepf = 0.7)

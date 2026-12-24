@@ -105,6 +105,7 @@ func fx(was: String, d: Array) -> void:
 		if d[0] == main._my_id() and node:
 			mein = int(d[1])
 			main.local_player.yaw = (node.global_basis * sitz_dreh(mein)).get_euler().y
+			sp().gaeste_dinge[z] = self
 			sp().losfahren(z, LANGE)
 	elif was == "raus":
 		_ab(int(d[0]))
@@ -149,7 +150,6 @@ func _host(delta: float) -> void:
 
 
 func _takt(delta: float) -> void:
-	sp().gaeste_dinge[z] = self
 	lauf(delta)
 	if headless or main.local_player == null:
 		return

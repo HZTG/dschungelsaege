@@ -416,6 +416,8 @@ func _optionen() -> Array:
 			main.money -= main.baustellen.preis(k)
 			main.baustellen.beginnen(k, main.baustellen.dauer(k), "Bot")
 			neu("Bau " + k)])
+	if main.unlocked_zone >= 7:
+		main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1  # der Prüf-Spieler sucht das Schiff im Baum nicht selbst
 	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
 		o.append([main.funktionen.wuensche.preis(id), func():
 			main.funktionen.wuensche.kaufen(id, "Bot")

@@ -198,6 +198,8 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	if node == null:
+		errichten(false)
 	var alle := func(n: int):
 		for i in n:
 			if TIERE[i][1] != "":
@@ -214,6 +216,7 @@ func posen() -> void:
 		tempo = 0.0
 		gaeste = {main._my_id(): 0}
 		mein = 0
+		sp().gaeste_dinge[z] = self
 		sp().losfahren(z, LANGE)
 		main.local_player.yaw = (node.global_basis * sitz_dreh(0)).get_euler().y
 		main.local_player.pitch = -0.1])
