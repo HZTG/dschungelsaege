@@ -109,7 +109,7 @@ func heimblick() -> void:
 	var stand := {"an": false}
 	main.film.szene(HEIM_S, func(t: float) -> Array:
 		var w := 0.4 + t * 0.12
-		return [Vector3(sin(w) * 62.0, 34.0, cos(w) * 62.0), Vector3(0, 3.0, 0)], "", "", 99.0, func(_t: float) -> void:
+		return [main.CENTER + Vector3(sin(w) * 66.0, 36.0, cos(w) * 66.0), main.CENTER + Vector3(0, 2.0, 0)], "", "", 99.0, func(_t: float) -> void:
 		main.env_res.fog_density = 0.0009   # klare Sicht, welt2 holt den Dunst zurück
 		if not stand.an:
 			stand.an = true

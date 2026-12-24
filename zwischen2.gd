@@ -31,6 +31,7 @@ const RAETSEL := [["Ich werde größer, wenn man etwas wegnimmt. Was bin ich?", 
 	["Ich habe viele Blätter und bin doch kein Baum. Was bin ich?", "Ein Buch", "Ein Stein", "Ein Fisch"],
 	["Ich falle jeden Abend und tue mir nie weh. Wer bin ich?", "Die Nacht", "Die Axt", "Die Kokosnuss"]]
 const GROSS := [0.55, 0.75, 1.0, 1.3]     # reihe: vier Größen
+const STEIN := 8.0                        # turm: Größe der Steine
 const HOCH := 0.45                        # huepf: so hoch über dem Boden ist man gesprungen
 const TRAGT_BIS := 60.0                   # bring: so weit weg vom Anfang, dann liegt es wieder dort
 
@@ -44,21 +45,6 @@ func _init() -> void:
 
 
 # ---------------------------------------------------------------- Host
-
-func starten(k: String, p: Vector3, vor: Vector3) -> bool:
-	if not super(k, p, vor):
-		return false
-	if art() != "bring":
-		return true
-	var ziel := _stelle(akt.o[0], 13.0, 19.0, 2.0)
-	if ziel == Vector3.INF:
-		_weg_host()
-		return false
-	akt.o.append(ziel)
-	_abbauen()
-	_senden()
-	return true
-
 
 ## raten [welche stimmt, welches Rätsel oder Zahl], reihe [Größe auf Platz 0 bis 3], bring [wer trägt]
 func _wuerfeln(a: String) -> Array:
@@ -163,12 +149,14 @@ func _rang(i: int) -> int:
 
 func _platz(i: int) -> Vector3:
 	match akt.id:
-		"turm", "trommeln", "prisma":
+		"prisma":
+			return [Vector3(2.7, 0, 0.0), Vector3(1.0, 0, 0.9), Vector3(-1.0, 0, 0.9), Vector3(-2.7, 0, 0.0)][i]
+		"turm", "trommeln":
 			return [Vector3(2.0, 0, -0.2), Vector3(0.75, 0, -0.7), Vector3(-0.75, 0, -0.7), Vector3(-2.0, 0, -0.2)][i]
 		"chor":
 			return [Vector3(1.9, 0, 0.2), Vector3(0.75, 0, 1.4), Vector3(-0.75, 0, 1.4), Vector3(-1.9, 0, 0.2)][i]
 		"raetsel", "zaehl", "taler":
-			return Vector3(1.5 - 1.5 * i, 0, -0.9 if akt.id != "taler" else 0.0)
+			return Vector3(1.7 - 1.7 * i, 0, -0.9 if akt.id != "taler" else 0.0)
 		"lampen":
 			return [Vector3(2.0, 0, 0), Vector3(0.7, 0, 1.6), Vector3(-1.2, 0, 1.3), Vector3(-1.8, 0, -0.8)][i]
 	return super(i)
@@ -178,9 +166,18 @@ func _fig(ort: Vector3, hut := "") -> Dictionary:
 	return FIG.bauen(main, node, "affe", ort, 0.0, 0, hut)
 
 
+## Frosch in einer Hülle, damit seine Worte nicht mitwachsen
+func _frosch(ort: Vector3, gr: float) -> Node3D:
+	var h := Node3D.new()
+	h.position = ort
+	node.add_child(h)
+	m("tiere", "Frosch", Vector3.ZERO, gr, 0.0, h)
+	return h
+
+
 ## Schild mit einer Antwort
 func _antwort(i: int, text: String) -> void:
-	var s := m("ziele", "WahlSchild", _platz(i), 1.0, PI)
+	var s := m("ziele", "WahlSchild", _platz(i), 0.9, PI)
 	tl["s%d" % i] = s
 	main.funktionen.kiste(s, Vector3(1.0, 0.42, 0.04), Vector3(0, 1.0, 0.09), Color(0.96, 0.9, 0.74))
 	var l: Label3D = main.funktionen.schild(s, text, Vector3(0, 1.0, 0.12), 42, Color(0.2, 0.13, 0.08), 0.0)
@@ -198,15 +195,15 @@ func _bauen() -> void:
 			fig = _fig(Vector3(0, 1.0, 0))
 			fig.n.rotation.z = PI
 		"raetsel":
-			m("winter", "Stumpf", Vector3(0, 0, 0.9), 2.5)
-			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 0.9), 1.7)
+			m("winter", "Stumpf", Vector3(0, 0, 1.5), 2.5)
+			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 1.5), 1.7)
 			fig = {"n": tl.wer}
 			for i in 3:
-				_antwort(i, RAETSEL[int(akt.x[1])][1 + posmod(i - int(akt.x[0]), 3)])
+				_antwort(i, tr(RAETSEL[int(akt.x[1])][1 + posmod(i - int(akt.x[0]), 3)]))
 		"turm":
-			fig = _fig(Vector3(1.3, 0, 1.6))
+			fig = _fig(Vector3(1.5, 0, 1.7))
 			for i in 4:
-				tl["k%d" % i] = m("einfall168", "FlachStein", _platz(i), 6.0 * GROSS[int(akt.x[i])], i * 1.3)
+				tl["k%d" % i] = m("einfall168", "FlachStein", _platz(i), STEIN * GROSS[int(akt.x[i])], i * 1.3)
 		"laub":
 			tl.haufen = m("welt3", "Laub2", Vector3.ZERO, 1.25)
 			tl.wer = m("fuehlen", "Eichhoernchen", Vector3.ZERO, 1.5)
@@ -226,7 +223,7 @@ func _bauen() -> void:
 				fig = {"n": tl.wer}
 			else:
 				fig = FIG.bauen(main, tl.wer, "affe")
-				m("einfall168", "MondMuetze", Vector3(0, 0.3, 0), 0.32, 0.0, fig.kopf)
+				m("einfall168", "MondMuetze", Vector3(0, 0.34, 0), 0.45, 0.0, fig.kopf)
 		"chor":
 			for i in 4:
 				m("ecken", "Seerose", _platz(i), 0.55, i * 1.4)
@@ -234,18 +231,18 @@ func _bauen() -> void:
 				_farbe(tl["k%d" % i], BUNT[i], 0.3)
 		"stiefel":
 			_farbe(m("natur", "Erdhaufen", Vector3(0, -0.05, 0), 2.6), Color(0.25, 0.16, 0.1), 0.6)
-			tl.ding = m("items", "stiefel", Vector3(0, -0.8, 0), 1.5)
-			tl.wer = m("tiere", "Frosch", Vector3(0, 1.4, 0), 2.6)
+			tl.ding = m("items", "stiefel", Vector3(0, -0.6, 0), 1.6)
+			tl.wer = _frosch(Vector3(0, 1.4, 0), 2.6)
 			tl.wer.visible = false
 			fig = {"n": tl.wer}
 		"zaehl":
-			m("zonen", "Tuempel", Vector3(0, 0.03, 1.4), 0.24)
-			tl.wer = m("tiere", "Frosch", Vector3(0, -1.0, 1.4), 3.0)
+			m("zonen", "Tuempel", Vector3(0, 0.03, 2.0), 0.3)
+			tl.wer = _frosch(Vector3(0, -1.0, 2.0), 3.0)
 			fig = {"n": tl.wer}
 			for i in 3:
 				_antwort(i, str(3 + i))
 		"hase":
-			tl.wer = m("runden", "Hase", Vector3.ZERO, 1.0)
+			tl.wer = m("runden", "Hase", Vector3.ZERO, 1.0, PI)
 			fig = {"n": tl.wer}
 		"torte":
 			tl.stumpf = m("winter", "Stumpf", Vector3.ZERO, 1.6)
@@ -256,7 +253,8 @@ func _bauen() -> void:
 			fig = {"n": tl.gast.n}
 		"lampen":
 			for i in 4:
-				m("natur", "Laternchen", _platz(i), 1.5, i * 0.7)
+				tl["k%d" % i] = m("natur", "Laternchen", _platz(i), 1.5, i * 0.7)
+				_farbe(tl["k%d" % i], Color(0.13, 0.1, 0.12), 0.86)
 				tl["l%d" % i] = licht(node, _platz(i) + Vector3(0, 1.4, 0), Color(1.0, 0.7, 0.35), 6.0, 0.0)
 		"trommeln":
 			for i in 4:
@@ -267,11 +265,9 @@ func _bauen() -> void:
 			tl.wer = m("items", "goldfisch", Vector3(0, 0.4, 0), 0.8)
 			fig = {"n": tl.wer}
 		"taler":
-			m("campdeko", "Kisten", Vector3(0, 0, 1.6), 0.8)
 			for i in 3:
-				tl["k%d" % i] = m("fabrik", "M4Muenze", _platz(i) + Vector3(0, 0.62, 0), 0.95)
-				tl["k%d" % i].rotation.x = PI / 2
-				m("winter", "Stumpf", _platz(i), 0.5)
+				tl["k%d" % i] = m("koennen", "HerzMuenze", _platz(i) + Vector3(0, 1.0, 0), 0.8)
+				m("winter", "Stumpf", _platz(i), 1.3)
 		"stern":
 			tl.ding = m("grossmomente", "Stern", Vector3(0, 0.4, 0), 1.3)
 			licht(tl.ding, Vector3(0, 0.2, 0), Color(1.0, 0.92, 0.55), 8.0, 1.8)
@@ -279,24 +275,27 @@ func _bauen() -> void:
 			licht(node, lokal(1) + Vector3(0, 2.4, 0), Color(1.0, 0.75, 0.4), 9.0, 1.0)
 			fig = {"n": tl.ding}
 		"mond":
-			tl.wer = m("einfall168", "Mond", Vector3(0, 1.2, 0), 0.9, PI)
+			tl.wer = m("einfall168", "Mond", Vector3(0, 1.2, 0), 0.9)
+			for t in [["MondAuge", Vector3(0.33, 0.16, -0.9)], ["MondAuge", Vector3(-0.33, 0.16, -0.9)], ["MondMund", Vector3(0, -0.34, -0.94)]]:  # Gesicht wie in mond.gd
+				m("einfall168", t[0], t[1], 1.0, 0.0, tl.wer)
 			tl.seil = m("grossmomente", "Seil", Vector3(0, 9.0, 0), 1.0)
-			tl.griff = m("grossmomente", "SeilGriff", Vector3(0, 1.0, -1.1), 1.0)
-			tl.zug = m("grossmomente", "Seil", Vector3(0, 9.0, -1.1), 1.0)
-			licht(tl.wer, Vector3(0, 0, -1.6), Color(1.0, 0.95, 0.7), 8.0, 1.6)
+			tl.griff = m("grossmomente", "SeilGriff", Vector3(1.5, 1.0, -0.4), 1.0)
+			tl.zug = m("grossmomente", "Seil", Vector3(1.5, 9.0, -0.4), 1.0)
+			licht(tl.wer, Vector3(0, -1.6, -0.6), Color(1.0, 0.95, 0.7), 8.0, 0.8)
 			fig = {"n": tl.wer}
 		"prisma":
 			for i in 4:
-				tl["k%d" % i] = m("zonen", "KristallGruppe", _platz(i) + Vector3(0, -0.12, 0), 0.62 * GROSS[int(akt.x[i])], i * 1.7)
+				tl["k%d" % i] = m("zonen", "KristallGruppe", _platz(i) + Vector3(0, -0.12, 0), 0.5 * GROSS[int(akt.x[i])], i * 1.7)
 				_farbe(tl["k%d" % i], BUNT[i], 0.35)
 		"spross":
-			tl.platte = m("ecken", "Rufstein", Vector3(0, -0.15, 0), 0.4)
+			tl.platte = m("einfall168", "FlachStein", Vector3(0, 0.05, 0), 8.0)
+			_farbe(tl.platte, Color(0.6, 0.95, 1.0), 0.45)
 			tl.busch = m("letzte", "KristallBusch", Vector3.ZERO, 0.05)
 			licht(node, Vector3(0, 0.8, 0), Color(0.6, 0.9, 1.0), 6.0, 1.2)
 		"wicht":
 			for i in 3:
 				m("zonen", "KristallGruppe", [Vector3(0.9, -0.1, 0.5), Vector3(-0.8, -0.1, 0.3), Vector3(0.1, -0.1, 1.5)][i], [0.5, 0.42, 0.6][i], i * 2.0)
-			tl.wer = m("verborgen", "Wicht", Vector3(0, 0, 1.3), 1.0, PI)
+			tl.wer = m("verborgen", "Wicht", Vector3(0, 0, 1.3), 1.1)
 			fig = {"n": tl.wer}
 	if art() == "folgen" and tl.has("wer"):
 		tl.wo = akt.o[int(akt.n)]
@@ -326,7 +325,7 @@ func _tat(i: int, gut: bool) -> void:
 		"taler":
 			if not gut:
 				ton("knack", o, 0.0, 1.2)
-				main.chips(node.to_global(_platz(i) + Vector3(0, 0.8, 0)), Color(0.42, 0.24, 0.12), 24)
+				main.chips(node.to_global(_platz(i) + Vector3(0, 1.0, 0)), Color(0.42, 0.24, 0.12), 24)
 				main.float_text(o + Vector3(0, 1.9, 0), "Schokolade! Die Taler tauschen die Plätze.", Color(1.0, 0.85, 0.5), 44)
 		"turm", "trommeln", "prisma":
 			var k: MeshInstance3D = tl["k%d" % i]
@@ -477,8 +476,9 @@ func _bewegen(delta: float) -> void:
 				var i := range(4).filter(func(j): return _rang(j) == r)[0] as int
 				var st: MeshInstance3D = tl["k%d" % i]
 				var liegt := r < int(akt.n) or ende_t >= 0.0
-				st.position = st.position.lerp(Vector3(0, hoch, 1.0) if liegt else _platz(i), minf(1.0, delta * 6.0))
-				hoch += 6.0 * GROSS[int(akt.x[i])] * 0.115
+				var dick: float = STEIN * GROSS[int(akt.x[i])] * 0.07
+				st.position = st.position.lerp(Vector3(0, hoch + dick * 0.5, 0.9) if liegt else _platz(i), minf(1.0, delta * 6.0))
+				hoch += dick
 			fig.arm_l.rotation.x = 2.6 + 0.3 * sin(uhr * 8.0) if ende_t >= 0.0 else 0.5
 			fig.arm_r.rotation.x = 2.6 - 0.3 * sin(uhr * 8.0) if ende_t >= 0.0 else 0.5
 		"trommeln", "prisma":
@@ -488,12 +488,12 @@ func _bewegen(delta: float) -> void:
 				if ende_t >= 0.0:
 					an = maxf(an, 0.5 + 0.5 * sin(ende_t * 14.0 - _rang(i) * 1.5))
 				k.set_meta("an", an)
-				var gr: float = (1.35 if akt.id == "trommeln" else 0.62) * GROSS[int(akt.x[i])]
+				var gr: float = (1.35 if akt.id == "trommeln" else 0.5) * GROSS[int(akt.x[i])]
 				k.scale = Vector3(gr, gr * (1.0 - 0.18 * an if akt.id == "trommeln" else 1.0 + 0.12 * an), gr)
 				if akt.id == "prisma":
-					_farbe(k, BUNT[i].lerp(Color.WHITE, an * 0.4), 0.9 if _rang(i) < int(akt.n) or ende_t >= 0.0 else 0.3 + 0.6 * an)
+					_farbe(k, BUNT[i].lerp(Color.WHITE, an * 0.4), 0.7 if _rang(i) < int(akt.n) or ende_t >= 0.0 else 0.3 + 0.5 * an)
 				else:
-					_farbe(k, Color(1.0, 0.85, 0.25), 0.6 if _rang(i) < int(akt.n) or ende_t >= 0.0 else 0.1)
+					_farbe(k, Color(1.0, 0.8, 0.2), 0.35 if _rang(i) < int(akt.n) or ende_t >= 0.0 else 0.1)
 		"laub":
 			tl.haufen.scale = Vector3(1.25 + 0.4 * weich, 1.25 * (1.0 - 0.85 * weich), 1.25 + 0.4 * weich)
 			if ende_t >= 0.0:
@@ -505,7 +505,7 @@ func _bewegen(delta: float) -> void:
 			if los <= 0.0 and ende_t < 0.0:
 				tl.wer.scale.y = 1.0 - 0.06 * absf(sin(uhr * 3.0))
 		"stiefel":
-			tl.ding.position.y = -0.8 + 0.75 * weich
+			tl.ding.position.y = -0.6 + 0.6 * weich
 			tl.ding.rotation.z = 0.12 * sin(uhr * 5.0) * (1.0 - weich)
 			if ende_t >= 0.0:
 				tl.ding.rotation.z = minf(1.3, ende_t * 3.0)
@@ -522,7 +522,7 @@ func _bewegen(delta: float) -> void:
 			var k := int(u / 0.9)
 			var v := fmod(u, 0.9) / 0.6
 			var oben_ := k < zahl and v < 1.0
-			tl.wer.position = Vector3(0.9 * sin(k * 2.3), sin(v * PI) * 1.9 - 0.5 if oben_ else -1.0, 1.4)
+			tl.wer.position = Vector3(0.9 * sin(k * 2.3), sin(v * PI) * 2.7 - 0.5 if oben_ else -1.0, 2.0)
 			if ende_t >= 0.0:
 				tl.wer.position = Vector3(0, 0.1 + absf(sin(uhr * 6.0)) * 0.4, 0.6)
 			elif oben_ and v - delta / 0.6 <= 0.0:
@@ -533,10 +533,10 @@ func _bewegen(delta: float) -> void:
 			for i in 3:
 				tl["k%d" % i].rotation.y = 0.35 * sin(uhr * 1.1 + i)
 				if ende_t >= 0.0 and i == int(akt.x[0]):
-					tl["k%d" % i].position.y = 1.1 + 0.3 * sin(ende_t * 3.0)
+					tl["k%d" % i].position.y = 1.35 + 0.25 * sin(ende_t * 3.0)
 					tl["k%d" % i].rotation.y = ende_t * 5.0
 			if ende_t < 0.0 and fmod(uhr, 2.6) < delta:
-				main.chips(node.to_global(_platz(int(akt.x[0])) + Vector3(0, 1.0, -0.15)), Color(1.0, 1.0, 0.85), 7)
+				main.chips(node.to_global(_platz(int(akt.x[0])) + Vector3(0, 1.2, -0.2)), Color(1.0, 1.0, 0.85), 7)
 				ton("pling", punkt(), -8.0, 1.6)
 		"fisch":
 			var t := fposmod(uhr, TAKT)
@@ -549,7 +549,9 @@ func _bewegen(delta: float) -> void:
 				main.chips(punkt() + Vector3(0, 1.1, 0), Color(0.5, 0.8, 1.0), 8)
 		"lampen":
 			for i in 4:
-				tl["l%d" % i].light_energy = lerpf(tl["l%d" % i].light_energy, 2.6 if int(akt.n) & (1 << i) else 0.0, minf(1.0, delta * 5.0))
+				var hell: float = lerpf(tl["l%d" % i].light_energy, 2.6 if int(akt.n) & (1 << i) else 0.0, minf(1.0, delta * 5.0))
+				tl["l%d" % i].light_energy = hell
+				_farbe(tl["k%d" % i], Color(0.13, 0.1, 0.12), 0.86 * (1.0 - hell / 2.6))
 		"chor":
 			if gespielt >= 0 and gespielt < 4 and spiel_t > 0.6 + 0.62 * gespielt:
 				_kling(int(akt.x[gespielt]))
@@ -564,7 +566,7 @@ func _bewegen(delta: float) -> void:
 				fr.scale = Vector3.ONE * (2.4 + 0.5 * i) * (1.0 + 0.25 * an)
 		"spross":
 			tl.busch.scale = Vector3.ONE * (0.05 + 0.85 * weich)
-			tl.platte.scale = Vector3.ONE * 0.4 * (1.0 + 0.04 * sin(uhr * 4.0))
+			tl.platte.scale = Vector3.ONE * 8.0 * (1.0 + 0.04 * sin(uhr * 4.0))
 		"wicht":
 			tl.wer.position = Vector3(0, 0, 1.3 - 2.0 * weich)
 			if ende_t >= 0.0:

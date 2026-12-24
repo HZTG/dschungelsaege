@@ -1693,14 +1693,18 @@ func bilder() -> Array:
 		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
-		["_bank", 0.42, Ruhe.oben(Vector2(121.0, 2.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(126.0, 0.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
+		["_bank", 0.42, Ruhe.oben(Vector2(121.0, 2.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(126.0, 0.0)), 0.0, func():
+			_stell(8, 0, [], "faellen")
+			var p: Node3D = main._spawn_player(2)  # da sitzt schon jemand
+			p.global_position = bau.ruhe.bank.global_transform * Ruhe.SITZ[1]
+			p.target_pos = p.global_position],
 		["_bank_blick", 0.42, Ruhe.oben(Vector2(125.0, 1.8)) + Vector3(0, 0.4, 0), P(0, 150.0, 10.0), -0.1, _stell.bind(8, 0, [], "faellen")],
+		["_nest", 0.42, Ruhe.oben(Vector2(133.0, -1.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(136.0, 1.5)), 0.0, _stell.bind(8, 0, [], "faellen")],
+		["_pilze", 0.42, Ruhe.oben(Vector2(62.0, 0.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(72.0, 5.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
 		["_heimblick", 0.42, Ruhe.oben(Vector2(126.0, -1.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(128.4, -0.6)), 0.0, func():
 			_stell(8, 0, [], "faellen")
 			main.cfg.filme = true
 			bau.ruhe.heimblick()],
-		["_nest", 0.42, Ruhe.oben(Vector2(133.0, -1.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(136.0, 1.5)), 0.0, _stell.bind(8, 0, [], "faellen")],
-		["_pilze", 0.42, Ruhe.oben(Vector2(62.0, 0.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(72.0, 5.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
 		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
 		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 92, 0)), 0],

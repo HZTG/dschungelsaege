@@ -131,6 +131,10 @@ func starten(k: String, p: Vector3, vor: Vector3) -> bool:
 		return false
 	if k in ["affen", "glocken"]:
 		orte.remove_at(0)
+	if a == "bring":  # dorthin wird es getragen
+		orte.append(_stelle(o, 13.0, 19.0, 2.0))
+		if orte[1] == Vector3.INF:
+			return false
 	var zu: Vector3 = main._flat(p) - o
 	akt = {"id": k, "o": orte, "ry": atan2(-zu.x, -zu.z), "n": 0, "x": _wuerfeln(a), "e": 0}
 	leer_t = 0.0
@@ -281,6 +285,8 @@ func _fertig(_wer: String) -> void:
 	if not f.has("f"):
 		f["f"] = []
 	f.f.append(akt.id)
+	if akt.id == "frosch":
+		f["zog"] = 1  # ab jetzt wohnt er in Zone 15, froschbad.gd
 	f["t"] = 0.0
 	akt.e = 1
 	var g: float = n.lohn(LOHN)
@@ -407,7 +413,7 @@ func _bauen() -> void:
 				_farbe(tl["h%d" % i], Color(0.5, 0.48, 0.47), 0.85)
 			fig = {"n": tl.kapi}
 		"spur":
-			tl.wer = m("runden", "Hase", lokal(akt.o.size() - 1), 1.0, 0.4)
+			tl.wer = m("runden", "Hase", lokal(akt.o.size() - 1), 1.0, PI + 0.4)
 			for i in akt.o.size() - 1:
 				var a := lokal(i)
 				var b := lokal(i + 1)
@@ -799,7 +805,7 @@ func _bewegen(delta: float) -> void:
 		var alt: Vector3 = tl.wo
 		tl.wo = alt.move_toward(hin, delta * 7.0)
 		var rest := (tl.wo as Vector3).distance_to(hin)
-		tl.wer.global_position = tl.wo + Vector3(0, {"frosch": absf(sin(uhr * 8.0)) * (0.9 if rest > 0.1 else 0.22), "licht": 0.4 + absf(sin(uhr * 5.0)) * (0.5 if rest > 0.1 else 0.1), "wolke": 0.25 * sin(uhr * 1.4)}[akt.id], 0)
+		tl.wer.global_position = tl.wo + Vector3(0, {"frosch": absf(sin(uhr * 8.0)) * (0.9 if rest > 0.1 else 0.22), "licht": 0.4 + absf(sin(uhr * 5.0)) * (0.5 if rest > 0.1 else 0.1), "wolke": 0.25 * sin(uhr * 1.4), "hut": absf(sin(uhr * 7.0)) * (0.8 if rest > 0.1 else 0.3)}.get(akt.id, 0.0), 0)
 		if akt.id == "licht":
 			tl.wer.rotation.x += delta * (9.0 if rest > 0.1 else 1.0)
 		elif rest > 0.1:
@@ -965,7 +971,7 @@ func _bild(k: String, ende: bool) -> void:
 		elif art() == "klopf":
 			akt.n = 6
 		elif art() == "still":
-			akt.n = 10
+			akt.n = 9
 		_senden()
 		if tl.has("wo"):
 			tl.wo = punkt()
@@ -973,6 +979,10 @@ func _bild(k: String, ende: bool) -> void:
 	var o := punkt()
 	if k == "affen":
 		o = akt.o[0]
+	elif art() == "bring" and ende:
+		o = akt.o[1]
+	elif k == "fisch":
+		uhr = GUT0 - 1.7
 	var von := o + Vector3(0, 0, 4.6)
 	for w in 16:  # von dort, wo kein Baum im Bild steht, am liebsten von vorn
 		var ri := Vector3(-sin(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1)), 0, -cos(float(akt.ry) + w * 0.39 * (1 if w % 2 else -1))) * 4.8
