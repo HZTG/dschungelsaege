@@ -167,6 +167,11 @@ const PLAN := {
 	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fisch-Regal", "spass"],
 	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
 	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
+	# vv-mitte: große Wünsche nur zum Spaß
+	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
+	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
+	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
+	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]

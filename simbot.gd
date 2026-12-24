@@ -46,6 +46,10 @@ const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
 const MAX_SCALE := 150.0
 var neu_t := 0.0          # wann zuletzt etwas Neues kam
 var neu_was := "Start"
+var kauf_t := 0.0
+var spar_t := 0.0
+var spar_leer := {}       # Zone -> Minuten ohne irgendeinen Kauf, auch ohne Schleifen
+var kauf_leer := {}       # Zone -> [Minuten ohne Kauf, danach]
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
 var bilder := 0
@@ -129,6 +133,11 @@ func neu(was: String) -> void:
 	var z: int = main.unlocked_zone - (1 if was.begins_with("Zone ") else 0)
 	if m > float(leer.get(z, [0.0])[0]):
 		leer[z] = [m, neu_was, was]
+	if ["Bau ", "Wunsch", "Upgrade", "Ausbau", "Waffe", "Fähig", "Transport"].any(func(x): return was.begins_with(x)):  # vv-mitte: so lange wartet man auf den nächsten Kauf
+		var k := (uhr - kauf_t) / 60.0
+		if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
+			kauf_leer[main.unlocked_zone] = [k, was]
+		kauf_t = uhr
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
@@ -265,6 +274,9 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit: ", spar_leer)
+	for z in kauf_leer:
+		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
 	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
 	var je := []
 	for i in meld_n.size():
@@ -444,6 +456,8 @@ func _kaufen() -> void:
 		(o[1] as Callable).call()
 		if main.money >= vor:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+		spar_t = uhr
 		geld_alt = main.money
 
 
@@ -472,6 +486,12 @@ func _optionen() -> Array:
 			main.money -= main.baustellen.preis(k)
 			main.baustellen.beginnen(k, main.baustellen.dauer(k), "Bot")
 			neu("Bau " + k)])
+	if main.unlocked_zone >= 7:
+		main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1  # der Prüf-Spieler sucht das Schiff im Baum nicht selbst
+	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
+		o.append([main.funktionen.wuensche.preis(id), func():
+			main.funktionen.wuensche.kaufen(id, "Bot")
+			neu("Wunsch " + id)])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
 			pass  # Update 115: erst das Level
