@@ -11827,5 +11827,10 @@
 "Leiste 8": "Slot 8",
 "Leiste 9": "Slot 9",
 "Der Allergrößte": "The Biggest of All",
-"Den Mega-Baum geschafft.": "Finished the Mega Tree."
+"Den Mega-Baum geschafft.": "Finished the Mega Tree.",
+"Am Mega-Baum läuft die Wahl! Komm in einen Kreis, sonst entscheiden die anderen in einer Minute.": "The vote at the Mega Tree has started! Step into a circle, or the others will decide in one minute.",
+"Wir warten noch auf jemanden.\nIn %d Sekunden zählt die Mehrheit.": "We are still waiting for someone.\nIn %d seconds the majority decides.",
+"Ihr seid euch nicht einig.\nIn %d Sekunden zählt die Mehrheit.": "You do not agree yet.\nIn %d seconds the majority decides.",
+"Gleich viele Stimmen. Einer muss den Kreis wechseln!": "It is a tie. Someone has to switch circles!",
+"Jetzt zählt die Mehrheit!": "Now the majority decides!"
 }
