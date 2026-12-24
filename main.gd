@@ -6418,7 +6418,7 @@ func req_hello(v: int, pname: String) -> void:
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
-				multiplayer.multiplayer_peer.disconnect_peer(id))
+				multiplayer.multiplayer_peer.get_peer(id).peer_disconnect_now())
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
@@ -7758,7 +7758,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
-	if from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
+	if not from.is_finite() or not to.is_finite() or from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
 		return
 	if affen:
 		affen.wurf_fx(weapon)  # Update 110: Wurf mit Schwung (Arm, Ego-Sicht)
@@ -8341,7 +8341,7 @@ func _tree_near(p: Vector3, r: float) -> bool:
 
 
 func can_place(type: int, p: Vector3) -> String:
-	if type < 0 or type >= PIECES.size():
+	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
 		return "Braucht Camp-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
@@ -8364,7 +8364,7 @@ func can_place(type: int, p: Vector3) -> String:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_place(type: int, pos: Vector3, rot: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(rot):
 		return
 	var sender := _sender()
 	var why := can_place(type, pos)
@@ -17096,7 +17096,7 @@ func req_pot(i: int, action: String, what: String) -> void:
 ## Host: fertig gedrehte Ware. Qualitaet aus dem Minispiel gibt Extra-Stueck (wie die Sterne im Spiel).
 @rpc("any_peer", "call_local", "reliable")
 func req_roll(recipe: String, q: float) -> void:
-	if not multiplayer.is_server() or not RAUCH.has(recipe):
+	if not multiplayer.is_server() or not is_finite(q) or not RAUCH.has(recipe):
 		return
 	var sender := _sender()
 	var need: Dictionary = RAUCH[recipe].need
@@ -22071,7 +22071,7 @@ func req_hw_post(k: int, pos: Vector3) -> void:
 		hw[k].erase("beruf")
 		_send_team(0, "%s hat keine Arbeit mehr." % hw[k].n)
 		return
-	if cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
+	if not pos.is_finite() or cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
 		_tell(s, "Hier geht kein Posten hin. Stell dich in eine offene Zone in den Wald.")
 		return
 	hw[k].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]

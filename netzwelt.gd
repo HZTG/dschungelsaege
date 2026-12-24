@@ -337,7 +337,9 @@ func gast_da(id: int, name: String) -> void:
 			main._on_peer_disconnected(alt)
 			get_tree().create_timer(1.0).timeout.connect(func():
 				if multiplayer.multiplayer_peer and alt in multiplayer.get_peers():
-					multiplayer.multiplayer_peer.disconnect_peer(alt))   # nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
+					# sofort, ohne auf Antwort zu warten: bis eine tote Leitung abläuft, meldete Godot sonst bei jedem Senden einen Fehler.
+					# Nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
+					multiplayer.multiplayer_peer.get_peer(alt).peer_disconnect_now())
 	var w: Dictionary = weg.get(l.wer + name, {})
 	if not w.is_empty():
 		weg.erase(l.wer + name)

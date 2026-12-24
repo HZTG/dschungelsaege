@@ -510,7 +510,7 @@ func _gnom_gone() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_gnom(pos: Vector3) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not pos.is_finite():
 		return
 	var s := multiplayer.get_remote_sender_id()
 	main.prog["gnom"] = int(main.prog.get("gnom", 0)) + 1
