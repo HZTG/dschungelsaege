@@ -148,6 +148,8 @@ func req_falter(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= 3:
 		return
 	var s: int = main._sender()
+	if k < schwaerme.size() and not await main.netzwelt.war_bei(s, schwaerme[k].mitte.call(), 3.2):
+		return
 	if not main.is_night():
 		return
 	var jetzt := Time.get_ticks_msec()
@@ -176,6 +178,8 @@ func req_pilz(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= PILZ_N:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, pilze[k].global_position, 2.4):
+		return
 	var d := nacht()
 	if not main.is_night() or k in d.gepflueckt:
 		return

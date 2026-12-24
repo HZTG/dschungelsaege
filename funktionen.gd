@@ -234,6 +234,7 @@ func on_fell(s: int, idx: int) -> void:
 	kasduell.on_fell(s, idx)
 	tierlehre.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
+	main.draussen.spaet.nest.gefaellt(s, idx)
 	main.draussen.spaet.fund.gefaellt(s, idx)  # Update 165: Spechte und Goldkäfer
 	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
