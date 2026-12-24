@@ -170,7 +170,7 @@ func _find(src: String) -> int:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_schmied(id: int, score: float) -> void:
-	if not multiplayer.is_server() or id < 0 or id >= SAMMEL.size() or SAMMEL[id].src != "schmied":
+	if not multiplayer.is_server() or not is_finite(score) or id < 0 or id >= SAMMEL.size() or SAMMEL[id].src != "schmied":
 		return
 	var s: int = main._sender()
 	var inv: Dictionary = main.inv.get(s, {})
