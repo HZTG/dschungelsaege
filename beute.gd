@@ -808,7 +808,7 @@ func selbsttest(peer: int) -> String:
 	daten(pn)["a"] = [gut, opa]
 	var schwach := ""  # nie schwächer als irgendeine Axt, die man finden oder schmieden kann, auch wenn man die danach zerlegt
 	for z in range(1, main.MAX_ZONE + 1):
-		for m in M_ART.size():
+		for m in OPA_M:
 			for t in [{}, {"flink": 0.1, "funken": 1.0, "scharf": 0.2}]:
 				gut = {"id": 0, "m": m, "s": 4, "z": z, "st": MAX_ST, "w": 1.08, "t": t}
 				opa = {"id": 1, "m": OPA_M, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}}
