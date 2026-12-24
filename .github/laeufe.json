@@ -1,1 +1,1 @@
-[{"name":"rc","bild":false,"minuten":120,"args":"--host --port=7000 --simbot=40 --simrunden=4 --simstand=res://sim_stand2.json"},{"name":"rd","bild":false,"minuten":120,"args":"--host --port=7001 --simbot=40 --simrunden=5 --simstand=res://sim_stand3.json"}]
+[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"}]
