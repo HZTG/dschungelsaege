@@ -420,6 +420,7 @@ func posen() -> void:
 		main.shot_posen.append(["brett_" + wo, func():
 			main.unlocked_zone = main.MAX_ZONE
 			main.day_time = 0.42
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
 			main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
 			main.prog["wuensche"] = {}
 			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "t": 480.0}
