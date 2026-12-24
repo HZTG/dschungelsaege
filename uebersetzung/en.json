@@ -12507,7 +12507,7 @@
 "Tipp: Drückt alle zugleich auf Holzriese Hugo, dann tanzt er mit euch.": "Tip: Press all at the same time on Hugo the Wooden Giant and he dances with you.",
 "Fertig in %d Min": "Done in %d min",
 "Weiter in %d Min": "Next in %d min",
-"Teil %d von %d: %s": "Part %d of %d: %s",
+"Teil %d von %d\n%s": "Part %d of %d\n%s",
 "Die Bau-Kapis sind bereit: %s, Teil %d von %d.": "The builder capys are ready: %s, part %d of %d.",
 "Die Bau-Kapis arbeiten noch %d Minuten.": "The builder capys need %d more minutes.",
 "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!": "%s paid for part %d of %d: %s. The builder capys get to work!",
