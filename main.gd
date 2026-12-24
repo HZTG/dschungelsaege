@@ -704,6 +704,7 @@ var join_token := 0
 
 func _ready() -> void:
 	print("Dschungelsäge Version ", VERSION)
+	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	SPRACHE.finger = mobile
 	if mobile:
@@ -2272,7 +2273,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		for tp in _truck_spots(z):
 			if p.distance_to(tp) < 9.0:
 				return true
-	if z == MAX_ZONE and p.distance_to(mega_pos()) < 17.0:
+	if z == MAX_ZONE and p.distance_to(mega_pos()) < 34.0:
 		return true
 	return false
 
@@ -3095,7 +3096,7 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(3.4, 28.0)
 		"knoten":
 			return Vector2(0.7, 3.2)
-	return Vector2(5.0, 55.0)
+	return Vector2(16.0, 170.0)  # Update 185: der Mega-Baum (mega_masse.gd)
 
 
 func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
@@ -3188,12 +3189,16 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			var gl := OmniLight3D.new()
 			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
-			gl.omni_range = h * 0.6
+			gl.omni_range = minf(h * 0.6, 60.0)
 			gl.position = Vector3(0, h * 0.9, 0)
 			pivot.add_child(gl)
 	var face := Node3D.new()
 	face.position = Vector3(0, minf(h * 0.4, 9.0), -r * 0.92)
 	pivot.add_child(face)
+	var body_r := r
+	if type == "mega":  # Update 185: das Gesicht sitzt über dem Tor
+		face.position = Vector3(0, 19.0, -12.4)
+		r = 7.0
 	if type != "gold" and type != "ent":
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
@@ -3209,6 +3214,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			leben_g.main = self
 			leben_g.r = r
 			face.add_child(leben_g)
+	r = body_r
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
@@ -3229,20 +3235,20 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	lbl.visibility_range_end = 80.0
 	lbl.modulate.a = 0.85
 	n.add_child(lbl)
-	if true:  # Lichtstrahl, damit man ihn von weitem findet (Update 39: auch der Mega-Baum)
+	if type == "mega":  # Update 185: 170 m hoch, den findet man auch ohne Lichtstrahl
+		preload("res://mega_bau.gd").kleid(self, pivot)
+		lbl.position = Vector3(0, 30.0, -18.0)
+	else:  # Lichtstrahl, damit man ihn von weitem findet
 		var beam := MeshInstance3D.new()
 		beam.mesh = _cyl(0.6, 0.6, 260.0, 10)
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35))))
+		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35)))
 		bm.albedo_color.a *= 0.4  # Update 73: nur ein feiner Strahl, nah am Baum unsichtbar
 		bm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		bm.distance_fade_min_distance = 25.0
 		bm.distance_fade_max_distance = 90.0
-		if type == "mega":
-			beam.scale = Vector3(4, 2, 4)
-			beam.position.y = 260.0
 		beam.material_override = bm
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.position.y = 130.0 + (h + 2.0 if type == "ent" else 0.0)  # Update 40: nicht mitten durch den Ent
@@ -3304,8 +3310,9 @@ func set_special_hp(id: int, hp: float) -> void:
 		var tw := create_tween()
 		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
 		tw.tween_property(s.face, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC)
+		if s.type == "mega":  # Update 185: der wackelt nicht, da sind Leute drin
+			return
 		var tw2 := create_tween()
-		var b: Basis = s.pivot.basis
 		tw2.tween_property(s.pivot, "rotation:z", 0.02, 0.05)
 		tw2.tween_property(s.pivot, "rotation:z", 0.0, 0.2)
 
@@ -3316,6 +3323,9 @@ func fell_special(id: int, dir: Vector3) -> void:
 		return
 	var s: Dictionary = specials[id]
 	specials.erase(id)
+	if s.type == "mega":
+		draussen.spaet.dinge[25].fall.los(s)  # Update 185
+		return
 	if s.type == "boss" and multiplayer.is_server():
 		trophies.append(s.boss)
 		_update_trophies()
@@ -3354,7 +3364,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var p := _player(sender)
 	if p == null or s.hp <= 0.0 or (s.type == "mega" and unlocked_zone < MAX_ZONE):
 		return
-	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + 5.0:
+	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + (5.0 if s.type != "mega" else 42.0):  # Update 185: auch auf dem Riesenast
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
@@ -5071,8 +5081,8 @@ func menu_s() -> float:
 @rpc("authority", "call_local", "reliable")
 func show_ende(who: String) -> void:
 	ende_who = who
-	eigenklang.abspann()
-	play_fanfare()
+	if draussen.spaet.dinge[25].friedlich():  # sonst kommt die große Melodie, wenn er aufschlägt (mega_fall.gd)
+		play_fanfare()
 	finale.start_flight()  # Update 61: Endflug mit Abspann, danach die Ende-Seite
 
 
@@ -6457,7 +6467,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name)
+				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Anzeige." % l.name)
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -9402,6 +9412,7 @@ func req_prestige() -> void:
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
+	draussen.megawelt.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	for id in specials.keys():
@@ -9636,7 +9647,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
@@ -9905,10 +9916,7 @@ func _look_wahl(parent: Node) -> void:
 
 
 func _tasten_liste(parent: Node) -> void:
-	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab.")
-	var doppelt := _doppelte_tasten()
-	if not doppelt.is_empty():
-		guistil.absatz(parent, "[color=#a01c10][b]Achtung:[/b] Auf manchen Tasten liegen zwei Sachen. Sie sind mit ! markiert.[/color]")
+	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab. Ist die Taste schon vergeben, tauschen die beiden.")
 	var kg := GridContainer.new()
 	kg.columns = 4
 	kg.add_theme_constant_override("h_separation", 14)
@@ -9919,12 +9927,15 @@ func _tasten_liste(parent: Node) -> void:
 		l.text = pair[1]
 		l.custom_minimum_size = Vector2(150, 0)
 		var act: String = pair[0]
-		var b := _btn(kg, "Drück jetzt ..." if rebinding == act else ("! " if act in doppelt else "") + _bind_text(act), true, func():
+		var b := _btn(kg, "Drück jetzt ..." if rebinding == act else _bind_text(act), true, func():
 			rebinding = act
 			_fill_overlay())
 		b.theme_type_variation = "SmallButton"
 		b.custom_minimum_size = Vector2(170, 40)
-	guistil.knopf(parent, "Alle Tasten wie am Anfang", not cfg.keys.is_empty(), _tasten_zurueck)
+	_btn(parent, "Alle Tasten wie am Anfang", not cfg.keys.is_empty(), func():
+		_tasten_zurueck()
+		_save_settings()
+		_fill_overlay())
 
 
 func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
@@ -9968,7 +9979,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
-	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen zeigen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
+	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
@@ -10021,7 +10032,7 @@ func _apply_bindings() -> void:
 
 
 ## So heißen die Tasten in den Texten ("Drück [T]")
-const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel",
+const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
 	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
 	"Strg": "schleichen", "Leertaste": "jump"}
 
@@ -10037,21 +10048,6 @@ func _andere_tasten() -> Dictionary:
 	return aus
 
 
-## Tasten, auf denen zwei Sachen liegen
-func _doppelte_tasten() -> Array:
-	var wer := {}
-	for pair in BIND_NAMES:
-		for ev in InputMap.action_get_events(pair[0]):
-			if ev is InputEventKey or ev is InputEventMouseButton:
-				var k := _event_name(ev)
-				wer[k] = wer.get(k, []) + [pair[0]]
-	var aus := []
-	for k in wer:
-		if wer[k].size() > 1:
-			aus.append_array(wer[k])
-	return aus
-
-
 func _tasten_test() -> Array:
 	if mobile:  # am Handy gibt es keine Tasten zum Umbelegen
 		return []
@@ -10061,17 +10057,7 @@ func _tasten_test() -> Array:
 	_apply_bindings()
 	if (SPRACHE.tasten_text("[E] Holz und [T]") != "[T] Holz und [E]" or SPRACHE.tasten_text("[T] Holz und [E]") != "[T] Holz und [E]"):
 		f.append("t-text" + SPRACHE.tasten_text("[E] Holz und [T]"))
-	if not _doppelte_tasten().is_empty():
-		f.append("t-dopp1")
-	cfg.keys = {"interact": "k:%d" % KEY_E, "team": "k:%d" % KEY_E}
-	_apply_bindings()
-	if not "interact" in _doppelte_tasten():
-		f.append("t-dopp2")
-	cfg.keys = {}
-	for a in BIND_NAMES:
-		InputMap.erase_action(a[0])
-	_setup_input()
-	_apply_bindings()
+	_tasten_zurueck()
 	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
 		f.append("t-zurck" + _bind_text("inventory"))
 	cfg.keys = alt
@@ -10079,15 +10065,27 @@ func _tasten_test() -> Array:
 	return f
 
 
+func _tasten_code(action: String) -> Array:
+	return InputMap.action_get_events(action).filter(func(e): return e is InputEventKey or e is InputEventMouseButton) \
+			.map(func(e): return "k:%d" % e.physical_keycode if e is InputEventKey else "m:%d" % e.button_index)
+
+
+## Neue Taste für eine Sache. Lag dort schon etwas anderes, tauschen die beiden ihren Platz
+func _taste_setzen(action: String, code: String) -> void:
+	var alt := _tasten_code(action)
+	for p in BIND_NAMES:
+		if p[0] != action and not alt.is_empty() and code in _tasten_code(p[0]):
+			cfg.keys[p[0]] = alt[0]
+	cfg.keys[action] = code
+	_apply_bindings()
+
+
 func _tasten_zurueck() -> void:
-	rebinding = ""
 	cfg.keys = {}
-	for a in BIND_NAMES:
-		InputMap.erase_action(a[0])
+	for p in BIND_NAMES:
+		InputMap.erase_action(p[0])
 	_setup_input()
 	_apply_bindings()
-	_save_settings()
-	_fill_overlay()
 
 
 func _input(event: InputEvent) -> void:
@@ -10113,8 +10111,7 @@ func _input(event: InputEvent) -> void:
 	var action := rebinding
 	rebinding = ""
 	if code != "":
-		cfg.keys[action] = code
-		_apply_bindings()
+		_taste_setzen(action, code)
 		_save_settings()
 	open_overlay("einstellungen")
 
@@ -12032,6 +12029,8 @@ func _shot() -> void:
 			draussen.verborgen.posen(a_vb.trim_prefix("--verb").trim_prefix("=").split(",", false))
 	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
+	if "--megawelt" in " ".join(args) and local_player and draussen:  # megawelt186
+		draussen.megawelt.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
 	if "--schildinsel" in args and local_player and draussen:  # Update 172
@@ -12909,11 +12908,11 @@ func _shot() -> void:
 		_spawn_random_special("juwel", SPAWN + Vector3(2, -0.5, -40))
 	if "--mega" in args and local_player:
 		sync_team([5e4, 12, 8, 6, 15, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
-		local_player.position = mega_pos() + Vector3(0, 1, 48)
+		local_player.position = mega_pos() + Vector3(0, 1, 75)
 		local_player.yaw = 0.0
 		local_player.pitch = 0.42
 		for i in t_pos.size():  # Sicht freiraeumen
-			if tree_pos(i).distance_to(mega_pos()) < 60.0:
+			if tree_pos(i).distance_to(mega_pos()) < 85.0:
 				t_state[i] = 2
 	if "--schrein" in args and local_player:
 		sync_team([2.5e5, 12, 8, 6, 3, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
@@ -13590,7 +13589,7 @@ func _shot() -> void:
 				local_player.yaw = PI * 0.6
 				local_player.pitch = -0.2
 			elif a == "--u43mega":
-				local_player.position = mega_pos() + Vector3(10, 0.5, 18)
+				local_player.position = mega_pos() + Vector3(20, 0.5, 40)
 				build_all_near(local_player.position)
 				local_player.yaw = atan2(-(-10.0), -(-18.0)) * 1.0
 				local_player.pitch = 0.4
@@ -13726,7 +13725,7 @@ func _shot() -> void:
 			await get_tree().create_timer(1.5).timeout
 		if a.begins_with("--u61") and local_player and specials.has(0):  # Update 61: Kontrollbilder Finale
 			var s0: Dictionary = specials[0]
-			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 9.0)
+			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 18.0)
 			local_player.pitch = 0.1
 			await get_tree().create_timer(0.6).timeout
 			match a:
@@ -13738,7 +13737,7 @@ func _shot() -> void:
 					finale.mega_attack("welle", [])
 					await get_tree().create_timer(0.5).timeout
 				"--u61bar":
-					finale.leiste(0.43, "Alte Wurzel", 0.6)
+					finale.leiste(0.43, "Wurzelstrang", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
 					finale.on_win(ende_who)
@@ -14324,7 +14323,7 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
+	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0 and not (draussen and draussen.spaet.dinge[25].drinnen())  # unter Tage und im Mega-Baum regnet es nicht
 	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
@@ -18002,7 +18001,7 @@ func _draw_map(mv: Control) -> void:
 		if lichtung_found(z):
 			mv.draw_circle(to_map.call(lichtung_pos(z)), 5.0, Color(0.5, 1, 0.4))
 	mv.draw_circle(to_map.call(CENTER), 7.0, Color(1, 0.8, 0.3))
-	mv.draw_circle(to_map.call(mega_pos()), 9.0, Color(1, 0.35, 0.25))
+	mv.draw_texture_rect(icon_tex("mw_baum"), Rect2(to_map.call(mega_pos()) - Vector2(20, 32), Vector2(40, 40)), false, Color(1, 1, 1, 0.35) if draussen.megawelt.baum_ist() == "faellen" else Color.WHITE)
 	for p in players_node.get_children():
 		var q: Vector2 = to_map.call(p.global_position)
 		if p == local_player:
@@ -21042,6 +21041,7 @@ func _clear_floss() -> void:
 		return
 	if draussen:
 		draussen.insel.roden()  # Update 166: Werft
+		draussen.spaet.dinge[25].fall.roden()  # Update 185: hier liegt der Mega-Baum
 	var ids := _clear_ids(FLOSS_POS, 7.0)
 	for i in ids:
 		t_state[i] = 2

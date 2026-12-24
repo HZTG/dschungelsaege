@@ -731,7 +731,7 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m.name_edit = LineEdit.new()
 	m.name_edit.placeholder_text = "Dein Name"
 	if str(m.cfg.name).strip_edges() == "":  # einmal würfeln und behalten: am Namen hängen Haus, Äxte und Rucksack
-		m.cfg.name = "Holzfäller%d" % (randi() % 100)
+		m.cfg.name = ("Lumberjack%d" if int(m.cfg.sprache) == 1 else "Holzfäller%d") % (randi() % 100)
 		m._save_settings()
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20

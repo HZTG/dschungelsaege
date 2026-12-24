@@ -458,6 +458,9 @@ func schild(parent: Node3D, text: String, pos: Vector3, size: int, col: Color, r
 	return l
 
 
+const SPRECH_EBENE := 19  # eigene Bild-Ebene: beim Mitspielen in der Band blendet die Kamera alle Sprechblasen aus (bandheld.gd)
+
+
 ## Sprechblase (nur kurz sichtbar, wenn jemand etwas sagt)
 func blase(parent: Node3D, h: float) -> Label3D:
 	var b := Label3D.new()
@@ -467,6 +470,7 @@ func blase(parent: Node3D, h: float) -> Label3D:
 	b.outline_size = 16
 	b.modulate = Color(0.25, 0.14, 0.05)
 	b.outline_modulate = Color(1, 0.97, 0.88)
+	b.layers = 1 << (SPRECH_EBENE - 1)
 	b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	b.width = 480
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

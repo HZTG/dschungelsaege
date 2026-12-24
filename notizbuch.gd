@@ -1,11 +1,11 @@
 extends "res://einfallort.gd"
 ## Update 172 (v_45) Opas Notizbuch: [J] zeigt ein Buch in deiner Hand (buch.gd). Darin steht, was sonst in fünf Fenstern steht:
-## Aufgaben, Karte, Rucksack, Sammeln, Freunde. Je eine Doppelseite, die Lesezeichen springen hin, "Groß" öffnet das ganze Fenster dazu.
+## Aufgaben, Karte, Rucksack, Sammeln, Freunde, Mega-Baum. Je eine Doppelseite, die Lesezeichen springen hin, "Groß" öffnet das ganze Fenster dazu.
 ## Kommt ab Zone 3 über die Reihe (spassort.gd). Vorher öffnet [J] wie immer das Tagebuch. Das Buch merkt sich, wo man zuletzt war.
 
 const PLATZ := AABB()
 const SPRACHE := preload("res://sprache.gd")
-const TEILE := [["Aufgaben", "inventar", 2], ["Karte", "weltkarte", -1], ["Rucksack", "inventar", 0], ["Sammeln", "tagebuch", 3], ["Freunde", "team", -1]]
+const TEILE := [["Aufgaben", "inventar", 2], ["Karte", "weltkarte", -1], ["Rucksack", "inventar", 0], ["Sammeln", "tagebuch", 3], ["Freunde", "team", -1], ["Mega-Baum", "weltkarte", -1]]
 const EINBAND := Color(0.42, 0.22, 0.12)
 const ROT := Color(0.55, 0.2, 0.08)
 const BRAUN := Color(0.4, 0.28, 0.14)
@@ -43,10 +43,9 @@ func auf(teil: int) -> void:
 	if _buch().aktiv:
 		if not main.mobile:
 			_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
-		_ziel_karte(false)
 
 
-## Die Ziel-Karte oben rechts läge sonst über der rechten Seite. Dasselbe Ziel steht im Buch
+## Die Ziel-Karte oben rechts läge sonst über der rechten Seite, auch bei Fotos, Blättern und Lumis Tipps-Buch
 func _ziel_karte(da: bool) -> void:
 	if main.hud2 and main.hud2.quests:
 		main.hud2.quests.visible = da
@@ -57,8 +56,9 @@ func _process(_delta: float) -> void:
 	if SPRACHE.notizbuch != offen():
 		SPRACHE.notizbuch = offen()
 		SPRACHE.knopf_merken.clear()
-	if weg_da and not _buch().aktiv:
-		_ziel_karte(true)
+	var liest: bool = _buch().aktiv or main.tutor.aktiv
+	if weg_da != liest:
+		_ziel_karte(not liest)
 
 
 func _gross() -> void:
@@ -83,6 +83,8 @@ func _seite(s: Control, i: int) -> void:
 		6, 7: _sammeln(s, i - 6)
 		8: _freunde(s)
 		9: _legende(s)
+		10: _riese(s)
+		11: _wurzeln(s)
 
 
 func _kopf(s: Control, t: String) -> void:
@@ -236,6 +238,33 @@ func _legende(s: Control) -> void:
 	var b: Array = main.prog.get("buch", [])
 	_buch().text(s, main.TAGEBUCH[b.size() - 1] if not b.is_empty() else "Beim Bäumefällen fällt manchmal eine Seite herunter. Dann steht sie hier.", Rect2(50, 110, 500, 560), 30)
 	_buch().text(s, main.tr("%d von %d Seiten gefunden") % [b.size(), main.TAGEBUCH.size()], Rect2(40, 688, 520, 40), 28, BRAUN)
+
+
+## megawelt186: Opas Zeichnung vom Mega-Baum. Mit jedem Kapitel wird sie größer, mit jedem Herzsplitter leuchtet sie mehr
+func _riese(s: Control) -> void:
+	var m: Node = main.draussen.megawelt
+	_kopf(s, "Der Mega-Baum")
+	var g: float = 300.0 + 36.0 * fk.kapitel.fertig()
+	var farbe := Color(0.62, 0.5, 0.4).lerp(Color.WHITE, 0.3 + 0.14 * m.herzen().size())
+	match m.baum_ist():
+		"faellen":
+			farbe = Color(0.6, 0.45, 0.3, 0.35)
+		"stehen":
+			farbe = Color(1.0, 0.86, 0.95)
+	_buch().bild(s, main.icon_tex("mw_baum"), Rect2(300.0 - g * 0.5, 590.0 - g, g, g), farbe, 0.0, true)
+	_buch().text(s, m.opa_satz(), Rect2(50, 606, 500, 130), 28, BRAUN)
+
+
+func _wurzeln(s: Control) -> void:
+	var m: Node = main.draussen.megawelt
+	_buch().text(s, main.tr("%d von 5 Herzsplittern") % m.herzen().size(), Rect2(40, 30, 520, 44), 34, ROT, true)
+	var y := 100.0
+	for k in 5:
+		var z: Array = m.wurzel_zeile(k)
+		_buch().bild(s, main.icon_tex("mw_herz"), Rect2(42, y + 6, 76, 76), Color.WHITE if z[1] else Color(0.25, 0.18, 0.12, 0.28), 0.0, true)
+		_buch().text(s, z[0], Rect2(132, y, 424, 36), 30, ROT if z[1] else Color(0.25, 0.15, 0.06), true, false)
+		_buch().text(s, z[2], Rect2(132, y + 38, 424, 88), 23, BRAUN, false, false)
+		y += 128.0
 
 
 # ---------------------------------------------------------------- Prüfen
