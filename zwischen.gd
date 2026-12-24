@@ -33,6 +33,7 @@ const SZ := {
 	"glocken": [20, "finden", 3, "Lumi: Im Nebel bimmelt es. Drei Glocken müssen das sein. Geh den Tönen nach.", "[E] Die Glocke läuten", "Alle drei Glocken klingen zusammen.", "bell"],
 	"eule": [20, "zeit", 3, "Lumi: Die Eule da vorn traut sich nicht zu fliegen. Schubs sie an, wenn der Wind kommt!", "[E] Der Eule Schwung geben", "Die Eule kann fliegen.", "huhu"]}
 
+const ASCHE := [1.0, 0.7, 0.72, 0.66, 0.7]  # Größe der Klumpen im Aschehaufen
 var akt := {}                 # {id, o: [Orte], ry, n: Stand, x: Zusatz, e: fertig}
 var fk: Node
 var node: Node3D
@@ -375,7 +376,7 @@ func _bauen() -> void:
 		"asche":
 			tl.kapi = m("transport", "Kapi", Vector3(0, -0.1, 0), 1.0, 0.3)
 			for i in 5:  # ein Haufen aus Klumpen, jeder Wisch nimmt etwas weg
-				tl["h%d" % i] = m("werkzeuge2", "SteinBrocken", [Vector3(0, 0.3, 0), Vector3(0.7, 0.1, 0.3), Vector3(-0.7, 0.1, -0.2), Vector3(0.1, 0.1, 0.9), Vector3(-0.1, 0.1, -0.9)][i], [3.2, 2.2, 2.3, 2.1, 2.2][i], i * 1.3)
+				tl["h%d" % i] = m("winter", "SchneeStein", [Vector3(0, 0.3, 0), Vector3(0.7, 0.1, 0.3), Vector3(-0.7, 0.1, -0.2), Vector3(0.1, 0.1, 0.9), Vector3(-0.1, 0.1, -0.9)][i], ASCHE[i], i * 1.3)
 				_farbe(tl["h%d" % i], Color(0.5, 0.48, 0.47), 0.85)
 			fig = {"n": tl.kapi}
 		"spur":
@@ -397,7 +398,7 @@ func _bauen() -> void:
 				_farbe(tl["b%d" % i], Color(0.42, 0.41, 0.41), 0.93)
 		"klang":
 			for i in 4:
-				tl["k%d" % i] = m("zonen", "KristallGruppe", _platz(i), 0.42 + 0.07 * i, i * 1.7)
+				tl["k%d" % i] = m("zonen", "KristallGruppe", _platz(i) + Vector3(0, -0.15, 0), 0.42 + 0.07 * i, i * 1.7)
 				_farbe(tl["k%d" % i], BUNT[i], 0.35)
 			tl.mitte = m("ecken", "Rufstein", Vector3.ZERO, 0.55)
 		"licht":
@@ -436,12 +437,12 @@ func _bauen() -> void:
 			fig = {"n": tl.wer}
 		"glocken":
 			for i in 3:
-				m("inseln", "Pfosten", lokal(i), 1.0, i)
-				tl["g%d" % i] = m("ecken", "Glocke", lokal(i) + Vector3(0.42, 0.75, 0), 1.1)
-				main.funktionen.kiste(node, Vector3(0.62, 0.1, 0.1), lokal(i) + Vector3(0.25, 1.85, 0), Color(0.42, 0.28, 0.16))
+				m("inseln", "Pfosten", lokal(i) + Vector3(0, 0.3, 0), 1.0)
+				tl["g%d" % i] = m("ecken", "Glocke", lokal(i) + Vector3(0.42, 1.76, 0), 1.1)
+				main.funktionen.kiste(node, Vector3(0.62, 0.1, 0.1), lokal(i) + Vector3(0.25, 1.8, 0), Color(0.42, 0.28, 0.16))
 		"eule":
-			tl.stumpf = m("werkzeuge2", "SteinBrocken", Vector3.ZERO, 1.8)
-			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 0), 1.7)
+			tl.stumpf = m("winter", "Stumpf", Vector3.ZERO, 2.5)
+			tl.wer = m("tiere", "Eule", Vector3(0, 1.1, 0), 1.7, -PI / 2)
 			fig = {"n": tl.wer}
 	if art() == "folgen":
 		tl.wo = node.to_global(Vector3.ZERO)
@@ -582,8 +583,7 @@ func _ende() -> void:
 			sagt("Morgen suchst du wieder. Wir üben bis dahin.", 5.0, 1.7, tl.a0)
 		"rennen":
 			var g: int = akt.x[0]
-			sagt("Gewonnen! Ich brauche jetzt eine Woche Urlaub.", 5.0, 0.9, {"n": tl["s%d" % g]})
-			sagt("Dein Tipp war richtig!" if int(akt.x[1]) == g else "Dein Tipp war falsch. Mir tut es auch leid.", 5.0, 0.9, {"n": tl["s%d" % (1 - g)]})
+			sagt("Gewonnen! Danke für deinen Tipp. Jetzt brauche ich eine Woche Urlaub." if int(akt.x[1]) == g else "Gewonnen! Auf mich hat ja keiner getippt.", 5.0, 0.9, {"n": tl["s%d" % g]})
 		"kitz":
 			tl.liegt.position = tl.wer.position
 			tl.liegt.rotation = tl.wer.rotation
@@ -658,7 +658,7 @@ func _bewegen(delta: float) -> void:
 			if ende_t >= 0.0:
 				var w := ende_t * 1.5
 				tl.wer.position = Vector3(sin(w) * minf(6.0, w), 1.1 + ende_t * 1.1, cos(w) * minf(6.0, w))
-				tl.wer.rotation.y = w + PI / 2
+				tl.wer.rotation.y = w + PI
 				return
 			if t > GUT0 and t - delta <= GUT0 and not headless:
 				ton("z_wind", punkt(), 0.0, 1.5)
@@ -701,7 +701,7 @@ func _bewegen(delta: float) -> void:
 			var weg_ := float(akt.n) / 6.0 if ende_t < 0.0 else 1.0
 			for i in 5:
 				var h: MeshInstance3D = tl["h%d" % i]
-				var gr: float = [3.2, 2.2, 2.3, 2.1, 2.2][i] * (1.0 - weg_)
+				var gr: float = ASCHE[i] * (1.0 - weg_)
 				h.scale = h.scale.lerp(Vector3.ONE * maxf(0.01, gr) * (1.0 + 0.02 * sin(uhr * 2.0)), minf(1.0, delta * 6.0))
 				h.visible = weg_ < 1.0
 			tl.kapi.rotation.z = 0.25 * sin(uhr * 30.0) * maxf(0.0, 1.0 - ende_t) if ende_t >= 0.0 else 0.0
@@ -927,7 +927,8 @@ func _bild(k: String, ende: bool) -> void:
 		elif art() == "still":
 			akt.n = 10
 		alle("akt", [akt])
-		tl.wo = punkt()
+		if tl.has("wo"):
+			tl.wo = punkt()
 		await get_tree().create_timer(3.0).timeout
 	var o := punkt()
 	if k == "affen":
