@@ -830,6 +830,13 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("haus")
 	var nm: String = main._pname(1)
 	main.prog["haus"] = {nm: {"st": 0, "holz": 0.0, "m": {}}}
+	var zeit: float = main.day_time
+	main.day_time = 0.9
+	var nachts := licht_an(nm)
+	main.day_time = 0.5
+	if not nachts or licht_an(nm) or licht_an("Freund, der schläft"):
+		f.append("haus licht")
+	main.day_time = zeit
 	main._set_carry_list(1, [[1, 10.0, 3], [1, 10.0, 2], [1, 10.0], [1, 10.0, 0]])
 	var pkt := abladen(1)
 	if absf(pkt - 7.0) > 0.01 or int(main.carry.get(1, 0)) != 0 or absf(holz(nm) - 7.0) > 0.01:
@@ -904,7 +911,14 @@ func posen() -> void:
 		await get_tree().create_timer(1.0).timeout
 		_vorne(0, 8.0, 2.2)])
 	ma.shot_posen.append(["haus_block", func(): _vorne(1, 10.0, 2.6)])
+	ma.shot_posen.append(["haus_nacht", func():  # links wohnt, wer mitspielt, rechts ein Freund, der nicht da ist
+		ma.prog["haus"] = {nm: {"st": 3, "holz": 44.0, "m": {"bett": 1}}, "Freund": {"st": 3, "holz": 50.0, "m": {"bett": 1}}}
+		ma.day_time = 0.86
+		await get_tree().create_timer(2.0).timeout
+		_vorne(0, 9.0, 2.6)])
+	ma.shot_posen.append(["haus_nacht2", func(): _vorne(1, 9.0, 2.6)])
 	ma.shot_posen.append(["haus_innen", func():
+		ma.day_time = 0.45
 		var g: Node3D = grund[1].node
 		ma._pose(g.global_transform * (HAUS_POS + Vector3(0.3, 0.2, -1.6)), g.global_transform * (HAUS_POS + Vector3(-0.3, 1.0, 1.5)), -0.05)])
 	ma.shot_posen.append(["haus_grund", func():
