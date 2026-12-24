@@ -83,7 +83,7 @@ static func _sichern(main: Node, pfad: String, ant: Label) -> void:
 		ant.text = "Spiel diese Welt erst einmal kurz. Danach kannst du sie mitnehmen."
 		return
 	var n: String = WELTEN.kurz(SPEICHER.lesen(pfad).daten).name
-	n = (n if n != "" else "Dschungelsaege").validate_filename() + ".dsw"
+	n = (n if n != "" else "Trees a Crowd").validate_filename() + ".dsw"
 	_fenster(main, true, n, func(ziel: String):
 		var f := FileAccess.open(ziel, FileAccess.WRITE)
 		if f == null or not f.store_buffer(roh):

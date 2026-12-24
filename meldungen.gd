@@ -297,6 +297,8 @@ func platz() -> Rect2:
 		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
 	if main.mobile and main.touch and main.touch.mehr:
 		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
+	if main.mobile and main.touch and main.touch.am_tisch():  # schmal über den Kompass, zwischen Geld und Knöpfen
+		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
 		rechts = main.holztafel.wurzel.position.x - 12.0

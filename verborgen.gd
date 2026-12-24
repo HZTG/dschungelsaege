@@ -90,7 +90,7 @@ func plaetze() -> Array:
 					m.append([d.spaet.ort(s).p, float(d.spaet.DINGE[s][2]) + 4.0])
 				m.append_array(d.ecken.kreise())
 				m.append_array(d.wald.kreise())
-				m.append_array(d.spaet.opa.kreise())
+				m.append_array(d.spaet.opa.kreise() + d.spaet.nest.kreise())
 				if d.neu.FEST.has(zo):  # Zettelbaum und Riesenbäume (waldneu.gd)
 					m.append([d.neu.FEST[zo], 9.0])
 				meiden_[zo] = m

@@ -33,6 +33,7 @@ const DINGE := {
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
+const EIGENE := {-1: "opa", -2: "nest"}   # Orte ohne eigene Nummer in DINGE
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
 const ENTDECKT := 15.0        # x Holzwert der Zone
@@ -43,6 +44,7 @@ var headless := DisplayServer.get_name() == "headless"
 var dinge := {}               # Zone -> spaet_ding
 var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereignissen)
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
+var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Schild am ersten Stumpf)
 var schilder := {}            # Zone -> Node3D
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
@@ -65,7 +67,7 @@ func _ready() -> void:
 		n.z = z
 		add_child(n)
 		dinge[z] = n
-	for k in [["fund", "fundwerk"], ["opa", "opaspur"]]:
+	for k in [["fund", "fundwerk"], ["opa", "opaspur"], ["nest", "affennest"]]:
 		var n: Node = load("res://%s.gd" % k[1]).new()
 		n.name = k[1].capitalize()
 		n.main = main
@@ -179,7 +181,7 @@ func _felder_bauen() -> void:
 				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
 			_feld_dazu(c)
-	for c in d.wald.kreise() + opa.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
+	for c in d.wald.kreise() + opa.kreise() + nest.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
 		_feld_dazu(c)
 
 
@@ -214,7 +216,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + d.ecken.kreise() + d.verborgen.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
@@ -492,16 +494,19 @@ func target(_pos: Vector3) -> Array:
 			var t: Array = dinge[z].target()
 			if not t.is_empty():
 				return ["c3", self, z] + t
-	var o: Array = opa.target()
-	return [] if o.is_empty() else ["c3", self, -1] + o
+	for k in EIGENE:
+		var o: Array = get(EIGENE[k]).target()
+		if not o.is_empty():
+			return ["c3", self, k] + o
+	return []
 
 
 func prompt(t: Array) -> String:
-	return (opa if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
+	return (get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
 
 
 func use(t: Array) -> void:
-	(opa if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
+	(get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -544,6 +549,7 @@ func selbsttest() -> Array:
 		abreissen(z)
 	f.append_array(fund.selbsttest())
 	f.append_array(opa.selbsttest())
+	f.append_array(nest.selbsttest())
 	var a := lohn(1, 8, 1.0, "harz", 1, 99, "Test")
 	main.prog.erase("tag_limit")
 	if not a or not lohn(1, 14, 1.0, "", 0, 1, "Test") or lohn(1, 14, 1.0, "", 0, 1, "Test"):
