@@ -7906,6 +7906,8 @@ func load_game() -> void:
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
+	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
+		prog["waechter"] = unlocked_zone
 	if old_map:
 		_migrate_zones_49()
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -9460,6 +9462,7 @@ func req_prestige() -> void:
 	magnet_level = mini(tal("magnet"), 10)
 	weapon_level = 0
 	won = false
+	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
 	helpers = [0, 0, 0, 0, 0, 0, 0, 0]
