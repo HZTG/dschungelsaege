@@ -26,6 +26,15 @@ func _init(m: Node) -> void:
 		foto = foto or a == "--formfoto"
 
 
+## --formteil=1/3: nur jedes dritte Bild, für Läufe nebeneinander
+func teilen() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--formteil="):
+			var t := a.get_slice("=", 1).split("/")
+			var alle: Array = main.shot_posen
+			main.shot_posen = range(alle.size()).filter(func(i): return i % int(t[1]) == int(t[0]) - 1).map(func(i): return alle[i])
+
+
 func pruefe(name: String) -> void:
 	var alles := {}  # Befund -> Formen
 	for f in FORMEN:
@@ -38,7 +47,7 @@ func pruefe(name: String) -> void:
 		main._ui_groesse()
 		if main.overlay_kind != "" and main.overlay.is_visible_in_tree():
 			main._fit_overlay.call_deferred()
-		await main.get_tree().create_timer(0.35).timeout
+		await main.get_tree().create_timer(0.25).timeout
 		for b in messen():
 			if not alles.has(b):
 				alles[b] = []
@@ -125,12 +134,13 @@ func _control(c: Control, t: Transform2D, r: Rect2, o: Array, a: float, clip: Re
 		for i in mini(satz.length(), 400):
 			var b: Rect2 = c.get_character_bounds(i)
 			if b.size.x > 0.0 and satz[i] != " ":
+				b = b.grow_individual(0, -b.size.y * 0.15, 0, -b.size.y * 0.15)  # die Zeile ist höher als ihre Buchstaben
 				tr2 = b if tr2.size == Vector2.ZERO else tr2.merge(b)
 		ab = c.get_visible_line_count() < c.get_line_count() or c.clip_text and tr2.size.x > c.size.x + 2.0
 	elif c is RichTextLabel and c.get_parsed_text().strip_edges() != "":
 		satz = c.get_parsed_text()
 		tr2 = Rect2(0, 0, c.get_content_width(), c.get_content_height())
-		ab = not c.scroll_active and tr2.size.y > c.size.y + 3.0
+		ab = not c.scroll_active and c.visible_ratio >= 1.0 and tr2.size.y > c.size.y + 3.0
 	elif c is Button and c.text != "":
 		satz = c.atr(c.text)
 		var g: Vector2 = c.get_theme_font("font").get_multiline_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size"))
@@ -188,6 +198,8 @@ func hud_posen() -> void:
 			if p in ["meldung", "tafel"]:
 				main.meld.sofort("Imker Bruno wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
 			if p == "gross":
+				main.tutor.sagen("Siehst du den leuchtenden Platz vor der Bühne? Stell dich drauf und drück [E]. Dann suchst du dir ein Instrument aus und spielst mit der Band!")
+				main.tutor.talk_t = 60.0
 				main.meld.gross("ENTDECKT: DER BAUM, DER EUCH KENNT", "Holzfäller-Lena hat den Ort gefunden. +12.4 Mio Geld", "12 von 50 geheimen Orten gefunden")
 			if p == "geld":
 				main.money = 8.88e14

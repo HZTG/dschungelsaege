@@ -96,6 +96,24 @@ func _process(delta: float) -> void:
 		_ring_tick()
 	if pill:
 		_pill_tick()
+	if not main.mobile:  # dort touch._anzeigen
+		_fenster_frei()
+
+
+## Was ein offenes Fenster (oder die Meldung darüber) anschneidet, verschwindet so lange ganz. Der Rest der Anzeige bleibt da.
+func _fenster_frei() -> void:
+	var m = main
+	var w: Array[Rect2] = []
+	if m.overlay.is_visible_in_tree():
+		w.append(m.overlay.get_global_rect())
+	if m.upgf and m.upgf.art != "" and m.upgf.panel:
+		w.append(m.upgf.panel.get_global_rect())
+	if not w.is_empty() and m.meld.karte and m.meld.karte.visible:
+		w.append(m.meld.karte.get_global_rect())
+	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
+		var r := c.get_global_rect()
+		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
+	leiste.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(leiste.get_global_rect())) else 1.0  # modulate blendet sie im Wald aus
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -237,7 +255,7 @@ func _bau() -> void:
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = t0 < CODE_S and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
@@ -364,6 +382,9 @@ func _buffs_draw() -> void:
 		x += 38.0
 	if neu == "" and not a.is_empty() and not m.mobile:
 		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+	# so breit ist das Feld, sonst läuft der Satz hinaus
+	var satz: String = tr(neu) + "!" if neu != "" else (tr("[Alt] halten: was ist das?") if not a.is_empty() and not m.mobile else "")
+	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else 0.0
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():

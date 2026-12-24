@@ -35,6 +35,11 @@ func bauen() -> void:
 	bar.draw.connect(_malen)
 	bar.gui_input.connect(_klick)
 	main.ui_root.add_child(bar)
+	if not main.mobile:  # am PC: zwischen die Tasten unten links und die Minikarte
+		bar.pivot_offset = Vector2(FELDER * BREIT * 0.5, HOCH)
+		var passt := func(): bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 716.0) / (FELDER * BREIT), 0.6, 1.0)
+		main.ui_root.resized.connect(passt)
+		passt.call()
 
 
 ## Handy: so groß, wie zwischen Joystick und Knöpfen Platz ist

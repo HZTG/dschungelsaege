@@ -4785,7 +4785,9 @@ func _build_ui() -> void:
 	overlay_layer.add_child(dim)
 	var orow := HBoxContainer.new()
 	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	orow.offset_right = -18
+	var breitbild := func(): orow.offset_right = -18.0 - maxf(0.0, (ui_root.size.x - ui_root.size.y * 16.0 / 9.0) * 0.5)  # nicht ganz außen, sondern im mittleren 16:9
+	ui_root.resized.connect(breitbild)
+	breitbild.call()
 	orow.offset_top = meld.STREIFEN  # dort stehen Meldungen
 	orow.offset_bottom = -14
 	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5590,6 +5592,8 @@ func _update_hud(delta: float) -> void:
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
+		if not mobile:
+			_kompass_groesse()
 		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
@@ -6300,6 +6304,7 @@ func _on_connected() -> void:
 func _start_game() -> void:
 	my_name = SPEICHER.spieler_name(name_edit.text)
 	in_game = true
+	_ui_groesse()
 	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
 	if lan_in:
@@ -9888,9 +9893,11 @@ func _wieder_da() -> void:
 	Engine.max_fps = int(cfg.fps)
 
 
+const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -13945,6 +13952,8 @@ func _shot() -> void:
 	var formen: RefCounted = load("res://formen.gd").new(self) if Array(args).any(func(x): return x.begins_with("--formen")) else null
 	if formen and "--formhud" in args and local_player:
 		formen.hud_posen()
+	if formen:
+		formen.teilen()
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
@@ -17998,7 +18007,8 @@ func _kompass_groesse() -> void:
 	if compass == null:
 		return
 	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
-	var halb := 310.0 * ks if mobile else minf(310.0 * ks, maxf(150.0, ui_root.size.x * 0.5 - 340.0))
+	var geld: float = maxf(340.0, stats_panel.get_rect().position.x + stats_panel.size.x * stats_panel.scale.x + 18.0) if stats_panel else 340.0
+	var halb := 310.0 * ks if mobile else minf(310.0 * ks, maxf(150.0, ui_root.size.x * 0.5 - geld))
 	compass.offset_left = -halb
 	compass.offset_right = halb
 	compass.offset_bottom = 10.0 + 30.0 * ks
