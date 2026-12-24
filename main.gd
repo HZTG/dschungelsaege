@@ -17631,6 +17631,7 @@ func _rausch_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- v23: Transport (Reittier Kapi, Gleiter, Enterhaken)
 const KAPI_MAX := 3
+const KAPI_PREIS := [1.0, 12.0, 50.0, 50.0]   # vv-mitte: Stufe 3 kostete das 144-fache und lag stundenlang als einziger Wunsch unerreichbar da
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
@@ -17647,7 +17648,7 @@ func has_gear(k: String) -> bool:
 
 func transport_price(k: String) -> float:
 	if k == "kapi":
-		return zone_preis_fest(2) * 2.0 * pow(12.0, kapi_lvl())
+		return zone_preis_fest(2) * 2.0 * KAPI_PREIS[kapi_lvl()]
 	return zone_preis_fest(TRANSPORT_ZONE[k]) * 1.5
 
 

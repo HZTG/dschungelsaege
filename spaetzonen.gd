@@ -43,6 +43,7 @@ const DINGE := {
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
+const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
@@ -146,7 +147,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 		meiden = _meiden(zn(z))
 		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
 			for k in DINGE:
-				if k < 200 and absi(zn(k) - zn(z)) <= 1:
+				if k < 200 and not k in NEU and absi(zn(k) - zn(z)) <= 1:
 					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
 			for zz in [zn(z), zn(z) + 1]:
 				if d.wald.tor.ART.has(zz):
@@ -154,7 +155,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
 		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
-	var schiene := z > 200
+	var schiene := z > 200 or z in NEU
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
