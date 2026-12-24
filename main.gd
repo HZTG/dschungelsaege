@@ -6007,7 +6007,9 @@ func _interact() -> void:
 				req_auction.rpc_id(1)
 		"rad":
 			if unlocked_zone >= 2:
-				if spiel.rad_prompt().begins_with("[E]"):
+				if spiel.stand.da:
+					spiel.stand.druecken(0)
+				elif spiel.rad_prompt().begins_with("[E]"):
 					req_spin.rpc_id(1)
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
 			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_kosten(unlocked_zone + 1):
