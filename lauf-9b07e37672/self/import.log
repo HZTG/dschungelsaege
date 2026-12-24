@@ -1506,7 +1506,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1124
 	_update_scan_actions: step 1122: titel.jpg
 	_update_scan_actions: step 1123: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 379
+update_script_paths_documentation: begin: Updating scripts documentation steps: 370
 	update_script_paths_documentation: step 0: liste.gd
 	update_script_paths_documentation: step 1: noten.gd
 	update_script_paths_documentation: step 2: abendfeuer.gd
@@ -1881,3 +1881,4 @@ update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
+cannot connect to daemon at tcp:5037: Connection refused
