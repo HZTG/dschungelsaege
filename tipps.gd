@@ -320,6 +320,8 @@ func passend() -> Array:
 	out.append_array(andere.filter(func(t): return m.unlocked_zone >= ab_zone(t)))
 	if m.mobile:
 		out = out.filter(func(t): return not "kleine Karte unten rechts" in t)
+	if m.PLATTFORM.steam():
+		out = out.filter(func(t): return not "Kommt ein Update" in t)
 	return out.map(func(t): return (t % m.leben.enten_found().size()) if "(%d gefunden)" in t else t)
 
 

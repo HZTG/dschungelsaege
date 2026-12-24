@@ -96,7 +96,7 @@ func _abgleich() -> void:
 		var i := clampi(int(st()[nm].get("i", 0)), 0, HUEGEL - 1)
 		huegel[i].n.visible = true
 		huegel[i]["reif"] = rest(nm) == 0
-		huegel[i].wer.text = str(nm).left(10)
+		huegel[i].wer.text = main.SPRACHE.verdecken(str(nm)).left(10)
 		huegel[i].wer.modulate = Color(1, 0.85, 0.3) if rest(nm) == 0 else Color(1, 0.97, 0.88)
 
 
