@@ -491,7 +491,7 @@ func _optionen() -> Array:
 	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
 		o.append([main.funktionen.wuensche.preis(id), func():
 			main.funktionen.wuensche.kaufen(id, "Bot")
-			neu("Wunsch " + id)])
+			neu("Wunsch %s %d" % [id, main.funktionen.wuensche.teile(id)])])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
 			pass  # Update 115: erst das Level
