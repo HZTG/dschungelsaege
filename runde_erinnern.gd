@@ -15,7 +15,7 @@ class Grund extends "res://runde_basis.gd":
 
 	## Feste Schrift nach vorne. name = steht genau so da, wie es die Spieler geschrieben haben
 	func schrift(text: String, pos: Vector3, size: int, ist_name := false, ry := PI, eltern: Node3D = null) -> Label3D:
-		var l: Label3D = main.draussen.schild(text, eltern if eltern else node, pos, size, Color(0.28, 0.16, 0.07), ry)
+		var l: Label3D = main.draussen.schild(main.SPRACHE.verdecken(text) if ist_name else text, eltern if eltern else node, pos, size, Color(0.28, 0.16, 0.07), ry)
 		l.set_meta("schrift_frei", true)
 		l.visibility_range_end = 40.0
 		if ist_name:
@@ -331,7 +331,7 @@ class Kenner extends Grund:
 			return
 		var f := frage()
 		for i in 3:
-			tafel[i].text = f[1][i]
+			tafel[i].text = main.SPRACHE.verdecken(f[1][i])
 			tafel[i].font_size = clampi(620 / maxi(1, str(f[1][i]).length()), 32, 88)
 		ton("ausruf", welt(Vector3(0, 3, -2)), -4.0, 0.6)
 		sagen(f[0], Vector3(0, 5.2, -3.0), 60.0)

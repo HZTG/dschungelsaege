@@ -178,8 +178,9 @@ func _auktion_bauen() -> void:
 	hm.rotation.x = PI
 	_mi("HammerBlock", st, Vector3(-0.45, 1.22, -0.55))
 	tafel = _schrift("", st, Vector3(0, 2.55, -1.15), 56, Color(1, 0.9, 0.4))
-	ruf = _schrift("", st, Vector3(0, 3.6, -0.6), 44, Color(1, 1, 1))
-	ruf.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	ruf = preload("res://sprechblasen.gd").neu(st, 2.9)
+	ruf.position.z = -0.6
+	ruf.visible = true
 
 
 func _tisch_bauen() -> void:

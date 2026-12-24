@@ -121,19 +121,7 @@ func ausrufer_bauen(parent: Node3D, pos: Vector3, ry := 0.0) -> Dictionary:
 	arm.mesh = main.glb_mesh(GLB, "AusruferArm")
 	arm.position = main.glb_pos(GLB, "AusruferArm")  # Figuren-Baukasten: Schulter aus dem Modell
 	n.add_child(arm)
-	var blase := Label3D.new()
-	blase.font = main.font_bold
-	blase.font_size = 30
-	blase.pixel_size = 0.006
-	blase.outline_size = 18
-	blase.modulate = Color(0.25, 0.14, 0.05)
-	blase.outline_modulate = Color(1, 0.97, 0.88)
-	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	blase.width = 520
-	blase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blase.position = Vector3(0, 2.65, 0)
-	blase.visible = false
-	n.add_child(blase)
+	var blase: Label3D = preload("res://sprechblasen.gd").neu(n, 2.65)
 	return {"n": n, "k": k, "arm": arm, "blase": blase, "ruf_t": 0.0, "cd": 2.0, "zeit": 0.0}
 
 

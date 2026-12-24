@@ -217,7 +217,7 @@ fliege = join([form([(0, 0.02), (s * 0.2, 0.1), (s * 0.23, 0), (s * 0.2, -0.1), 
 
 if HARMLOS:
     zahl = join([form(kreis(0.42, n=20), 0.05, (0, 0, 0), GOLD), form(kreis(0.37, n=20), 0.08, (0, 0, 0), KOKOSIN)], "Zahl")  # runde Holzscheibe für die Zahl
-    stapel = join([cyl(0.2, 0.03, (0.01 * sin(k * 2.1), 0.01 * cos(k * 3.1), 0.02 + k * 0.034), WM if k % 2 else KOKOSIN, 14) for k in range(6)], "Stapel")
+    stapel = join([box((0.34, 0.26, 0.03), (0.02 * sin(k * 2.1), 0.02 * cos(k * 3.1), 0.02 + k * 0.034), GOLD if k % 2 else WM, 0.008) for k in range(6)], "Stapel")  # Holzbrettchen, keine runden Scheiben: die sähen aus wie Jetons
     regeln = join([form(schildform(1.3, 2.5), 0.1, (0, 0, 0), GOLD), form(schildform(1.2, 2.36), 0.14, (0, 0, 0), DUNKEL)], "Regeln")
     alle = [halle, tisch, zahl, stapel, regeln]
     weg = {"Zahl": "Spielkarte", "Stapel": "KartenStapel", "Regeln": "GewinnTafel"}

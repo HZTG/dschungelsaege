@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 188  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 189  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -772,6 +772,10 @@ func _ready() -> void:
 			var tl: Node = load("res://tutlauf.gd").new()
 			tl.main = self
 			add_child(tl)
+		elif arg == "--rundezwei":  # die Orte aus runde_erinnern.gd zu zweit
+			var rz: Node = load("res://runde_zweit.gd").new()
+			rz.main = self
+			add_child(rz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -3768,7 +3772,7 @@ func _coins_fly(n: int) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0)) / get_window().content_scale_factor
+	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0))
 	var to := hud_coin.global_position + hud_coin.size * 0.5
 	for i in n:
 		var c := TextureRect.new()
@@ -12147,6 +12151,8 @@ func _shot() -> void:
 		rauchen.posen()
 	if "--u149affe" in args and local_player:  # Kontrollbilder Schleichen und Affen ärgern
 		schleichen.posen()
+	if "--sprechblasen" in args and local_player and funktionen:
+		funktionen.sprechblasen.posen()
 	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte
 		haus.posen()
 		forst.posen()
