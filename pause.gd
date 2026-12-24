@@ -269,7 +269,7 @@ func selbsttest() -> Array:
 		if vollbild_taste(t) != (w[3] and not main.mobile):
 			f.append("vollbild %s" % [w])
 	if not main.BIND_NAMES.any(func(b): return b[0] == "vollbild"):
-		f.append("vollbild-taste fehlt")
+		f.append("vollbild: fehlt in BIND_NAMES")
 	return f
 
 
