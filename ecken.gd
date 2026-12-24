@@ -40,6 +40,7 @@ const Wesen := preload("res://ecken_wesen.gd")
 const Spur := preload("res://ecken_spur.gd")
 const Orte := preload("res://runde_orte.gd")     # Update 181: ab Runde 2 stehen hier auch andere Dinge
 const Gross := preload("res://runde_gross.gd")
+const Erinnern := preload("res://runde_erinnern.gd")
 const Story := preload("res://runde_story.gd")
 
 var main: Node
@@ -182,7 +183,8 @@ func _klasse(art: String) -> Object:
 		"wasserfall": Fels.Wasserfall, "echo": Fels.Echo, "bruecke": Fels.Bruecke, "huegel": Fels.Huegel, "kegel": Fels.Kegelhang,
 		"ameisen": Wesen.Ameisen, "tiere": Wesen.Tiere, "wanderer": Wesen.Wanderer, "seerosen": Wesen.Seerosen,
 		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen,
-		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss}[art]
+		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss,
+		"altlager": Erinnern.Altlager, "museum": Erinnern.Museum, "kenner": Erinnern.Kenner}[art]
 
 
 func aufstellen(saat: int) -> void:

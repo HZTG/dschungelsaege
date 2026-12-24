@@ -41,8 +41,10 @@ func selbsttest() -> Array:
 	if wer[77][3] != 0:  # stieg noch vor dem ersten Ton ein: spielt ganz mit
 		f.append("bandheld: Einstieg im Vorlauf ab %d" % wer[77][3])
 	wer[77][3] = 9000
+	var uhr := Time.get_ticks_msec()  # ein langsamer Rechner braucht fürs Vorbereiten selbst schon 60 ms
 	main.juke.play("Prüfung", main.juke.daten, false, 5000)  # dazugekommen: gleicher Takt wie die anderen
-	if absi(main.juke.jetzt() - 5000) > 60 or wer[77][3] != 9000:
+	var soll := 5000 + Time.get_ticks_msec() - uhr
+	if absi(main.juke.jetzt() - soll) > 60 or wer[77][3] != 9000:
 		f.append("bandheld: mitten im Lied bei %d, ab %d" % [main.juke.jetzt(), wer[77][3]])
 	main.juke.play(lieder()[2], main.juke.daten)
 	if wer[77][3] != 0:
@@ -155,6 +157,21 @@ func posen() -> void:
 			pkt[g[0]] = [3150 + k * 820, 7]
 			k += 1
 		await get_tree().create_timer(1.2).timeout])
+	ma.shot_posen.append(["bh_fuenf", func():  # alle Plätze besetzt
+		var k := 0
+		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
+			var p: Node3D = ma._spawn_player(203 + k)
+			p.player_name = ["Tom", "Holzfäller-Lena"][k]
+			p.global_position = ma.dorf.spot_pos()
+			platz_geben(203 + k, instr, 1, -1, false)
+			for i in 3:
+				await get_tree().process_frame
+			p.global_position = ort(wer[203 + k][1]) * STEHT
+			p.model.rotation.y = ort(wer[203 + k][1]).basis.get_euler().y
+			_vor(203 + k, bild_t)
+			pkt[203 + k] = [2200 - k * 700, 3]
+			k += 1
+		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_seite", func():
 		ebene.visible = false
 		cam.global_position = ma.dorf.anker_xf() * Vector3(-13.0, 4.2, 5.5)
@@ -163,6 +180,8 @@ func posen() -> void:
 	ma.shot_posen.append(["bh_tafel", func():
 		weg(201)
 		weg(202)
+		weg(203)
+		weg(204)
 		weg(ma._my_id())
 		for x in [[ma._my_id(), 5, 12400, SATZ.FRITZ], [201, 4, 9100, SATZ.FINE], [202, 3, 6200, SATZ.BONGO]]:
 			ergebnis(x[0], lieder()[2], x[3], x[1] * 19, 100, 30, x[2], true)

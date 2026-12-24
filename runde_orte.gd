@@ -7,7 +7,11 @@ const GROSS := ["kaugummi", "rad", "rakete", "theater", "klang", "nuss"]
 const KETTEN := ["zapf", "suppe", "loch"]
 const GROSS_ZONEN := [4, 9, 15]
 const KETTEN_ZONEN := [2, 5, 8, 12]
+## Drei Orte, die sich an die Runde davor erinnern (runde_erinnern.gd). Jede Runde in anderen Zonen
+const ERINNERN := ["altlager", "museum", "kenner"]
+const ERINNERN_ZONEN := [[3, 7, 11], [6, 10, 13], [3, 10, 14]]
 const NAMEN := {
+	"altlager": "Euer altes Lager", "museum": "Das Affen-Museum", "kenner": "Der Baum, der euch kennt",
 	"kaugummi": "Kaugummi-Gustav", "rad": "Riesenrad", "rakete": "Baum-Rakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
 	"zapf1": "Zapfs altes Haus", "zapf2": "Der Umzugswagen", "zapf3": "Herr Zapf steckt fest", "zapf4": "Zapfs Traumhaus",
 	"suppe1": "Der riesige Löffel", "suppe2": "Die Zwiebel, die weint", "suppe3": "Die sture Rübe", "suppe4": "Bodos Suppe",
@@ -31,7 +35,17 @@ static func plan(runde: int) -> Array:
 		aus.append([gross(runde)[i], GROSS_ZONEN[i]])
 	for i in KETTEN_ZONEN.size():
 		aus.append(["%s%d" % [kette(runde), i + 1], KETTEN_ZONEN[i]])
+	for i in ERINNERN.size():
+		aus.append([ERINNERN[(i + runde - 2) % 3], ERINNERN_ZONEN[(runde - 2) % 3][i]])
 	return aus
+
+
+## In welcher Zone steht das in dieser Runde? 0 = gar nicht
+static func zone_von(art: String, runde: int) -> int:
+	for p in plan(runde):
+		if p[0] == art:
+			return p[1]
+	return 0
 
 
 ## Runde 2 bis 4 je zwei neue, ab Runde 5 drei in immer neuer Mischung
