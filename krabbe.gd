@@ -117,7 +117,7 @@ func _stellen() -> void:
 		zangen[i].rotation.x = auf
 		arme[i].rotation.x = 0.06 * sin(uhr * 1.6 + i) + (0.55 * absf(sin(tanz_t * 4.8 + i * PI / 2.0)) if tanz_t >= 0.0 else 0.0)
 	for i in kinder.size():
-		var l := lage(winkel - 1.12 - i * 0.3)
+		var l := lage(winkel - 1.2 - i * 0.52)
 		l.origin.y = 0.5 * absf(sin(uhr * 7.0 + i)) if tanz_t >= 0.0 else 0.0
 		kinder[i][0].transform = Transform3D(l.basis.scaled(Vector3.ONE * (0.3 - 0.04 * i)), l.origin)
 		_beine(kinder[i][1], winkel * BAHN * 2.0, 1.0 if tanz_t >= 0.0 else tempo)
