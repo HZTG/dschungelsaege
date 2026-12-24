@@ -8170,7 +8170,7 @@
 "ZIEL: Zone %d ab Runden-Level %d (ihr seid bei %d)": "GOAL: Zone %d from round level %d (you are at %d)",
 "Zone %d braucht Runden-Level %d, ihr seid bei %d. Fällt Bäume, es fehlen noch %d Erfahrung.": "Zone %d needs round level %d, you are at %d. Fell trees, you still need %d experience.",
 "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an.": "The axe, backpack, sawmill and upgrades cost %d times as much this round. Your round level opens the hedges, and it starts at 1 again.",
-"Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an.": "The axe, backpack, sawmill and upgrades will then cost %d times as much as in round 1. Your round level opens the hedges, and it starts at 1 again.",
+"Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1.": "Axe, backpack, sawmill and upgrades will then cost %d times as much as in round 1.",
 "Runden-Level %d! Für die Hecke zu Zone %d reicht das jetzt.": "Round level %d! That is now enough for the hedge to zone %d.",
 "Ab Runden-Level %d": "From round level %d",
 "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.": "  The hedge opens as soon as you reach round level %d.",

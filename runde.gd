@@ -422,7 +422,6 @@ func wahl(body: Node) -> void:
 	if frei:
 		g.leiste(body, "Sonderregeln für die nächste Runde")
 		g.hinweis(body, "Die neue Runde geht schneller: Holz bringt das Anderthalbfache. Jede Regel bringt am Ende %d goldene Sägeblätter extra." % BONUS)
-		g.hinweis(body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % main.RUNDE.preis(main.season + 1))
 		var r: GridContainer = g.raster(body)
 		for k in REGELN:
 			var drin: bool = k in d().plan
@@ -685,6 +684,29 @@ func posen(sp: Array) -> void:
 		main.upgf.mehr = true            # die Regeln stehen auf dem großen Blatt
 		main.open_overlay("altar")
 		await get_tree().create_timer(0.8).timeout])
+	sp.append(["runde2_banner", func():
+		main.open_overlay("")
+		main.won = false
+		main.season = 2
+		main.unlocked_zone = 6
+		main.day_time = 0.45
+		main.prog["waechter"] = 7
+		main.prog["rxp"] = main.runden_xp(8)
+		main._pose(main.SPAWN, main._flat(main.CENTER), 0.0)
+		main.prog["kap"] = {"n": 5, "r": 1, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0}}
+		main.meld.schlange.clear()
+		main.funktionen.kapitel.nochmal_fx(0)
+		for i in 60:  # was gerade steht, darf erst ausreden
+			await get_tree().create_timer(0.5).timeout
+			if str(main.meld.jetzt.get("titel", "")).begins_with("KAPITEL"):
+				break
+		await get_tree().create_timer(0.7).timeout])
+	sp.append(["runde2_hecke", func():
+		main._rebuild_zone_stuff(6)
+		var m: Vector3 = main._at_q(-PI / 2, main.ZR[6])
+		main._pose(main._at_q(-PI / 2, main.ZR[6] - 5.0) + Vector3(0, 0.5, 0), m, 0.1)
+		main.zonen.sofort(m)
+		await get_tree().create_timer(9.0).timeout])
 	sp.append(["winter_wild", func():
 		main.open_overlay("")
 		main.day_time = 0.5
