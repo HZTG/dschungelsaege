@@ -3617,15 +3617,26 @@ const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln"
 const KLANGLISTE := preload("res://klangliste.gd")
 
 
+## Klänge aus Wald, Wetter und Wasser haben einen eigenen Regler (dazu alle Dauer-Klänge "l_..." und "bett_...", nur der Laster nicht)
+const UMGEBUNG := ["z_wind", "z_laub", "z_tropf", "z_summ", "z_grollen", "z_grille", "bird", "quak", "huhu", "donner", "specht", "kuckuck", "fledermaus"]
+
+
+## Regler für diesen Klang, 0 bis 1
+func klang_regler(name: String) -> float:
+	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor")
+	return float(cfg.umgebung if um else cfg.sfx) / 100.0
+
+
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
-	if not sfx.has(name) or (float(cfg.sfx) <= 0.0 and not musik):
+	var regler := klang_regler(name)
+	if not sfx.has(name) or (regler <= 0.0 and not musik):
 		return
 	var urteil: float = KLANGLISTE.db(self, name)  # Update 168: gut, zu laut oder weg (klangliste.gd)
 	if urteil <= KLANGLISTE.STUMM:
 		return
-	vol += (0.0 if musik else linear_to_db(float(cfg.sfx) / 100.0)) + urteil
+	vol += (0.0 if musik else linear_to_db(regler)) + urteil
 	if pos == null:
 		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
@@ -9647,7 +9658,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
@@ -9668,6 +9679,8 @@ func _einstellungen_lesen() -> void:
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
 		cfg.vollbild = BILDSCHIRM.vollbild_gewollt(cf)
+		if not cf.has_section_key("einstellungen", "umgebung"):  # hing früher am Effekte-Regler: klingt nach dem Update wie vorher
+			cfg.umgebung = cfg.sfx
 		if mobile and not cf.has_section_key("einstellungen", "oben"):  # alte Handy-Version: ihre Größen passen nicht mehr
 			cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
 		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
@@ -10159,6 +10172,7 @@ func _fill_settings() -> void:
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+			_settings_slider(g, "Umgebung (Wald, Wetter, Wasser)", "umgebung", 0, 100, 1, " %")
 			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
@@ -10220,6 +10234,15 @@ func _menue_knoepfe() -> void:
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
 			(b as Button).theme_type_variation = "GhostButton"
+
+
+func _klang_test() -> Array:
+	var alt := [cfg.sfx, cfg.umgebung]
+	cfg.merge({"sfx": 40.0, "umgebung": 10.0}, true)
+	var ok: bool = klang_regler("l_regen") == 0.1 and klang_regler("bird") == 0.1 and klang_regler("chop") == 0.4 and klang_regler("l_motor") == 0.4 and UMGEBUNG.all(func(k): return sfx.has(k))
+	cfg.sfx = alt[0]
+	cfg.umgebung = alt[1]
+	return [] if ok else ["klang-regler"]
 
 
 func _spiel_aus() -> void:
@@ -10732,6 +10755,7 @@ func _selftest() -> void:
 		fails.append_array(komfort.ruckel.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
+		fails.append_array(_klang_test())
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
 		fails.append_array(trupp.selbsttest())
