@@ -6432,7 +6432,8 @@ func req_hello(v: int, pname: String) -> void:
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
 		else:
 			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
-			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten." % [wer, v, VERSION])
+			notify_local(("%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update." if PLATTFORM.steam()
+					else "%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten.") % [wer, v, VERSION])
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
@@ -7945,7 +7946,7 @@ var update_laeuft := false
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
 func _check_update(sofort := true) -> void:
-	if PROBE.ist():  # Update 167: sonst würde aus der Probe das ganze Spiel
+	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
 		return
 	var http := HTTPRequest.new()
 	add_child(http)
@@ -10222,7 +10223,7 @@ func _menue_knoepfe() -> void:
 			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
 		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		elif not PROBE.ist():
+		elif not PROBE.ist() and not PLATTFORM.steam():
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))

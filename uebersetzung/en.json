@@ -11828,5 +11828,7 @@
 "Tipp: Im Mega-Baum baut ihr auf jeder Etage einen Halt für den Korb-Aufzug. Wer abspringt, segelt sanft nach unten und fährt wieder hoch.": "Tip: Inside the Mega Tree you build a stop for the basket lift on every floor. If you jump off, you glide down softly and ride back up.",
 "Tipp: Gefundene Herzsplitter passen in das Wurzeltor am Mega-Baum. Jeder Splitter öffnet sofort eine Wurzel.": "Tip: Heart shards you have found fit into the root gate at the Mega Tree. Each shard opens one root at once.",
 "Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.": "Tip: Jump while riding the basket lift and it stops at the next floor.",
-"Umgebung (Wald, Wetter, Wasser)": "Ambience (forest, weather, water)"
+"Umgebung (Wald, Wetter, Wasser)": "Ambience (forest, weather, water)",
+"%s kann nicht rein: schon Version %d, du hast noch Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s can't get in: already version %d, you still have version %d. Quit the game and Steam will load the update.",
+"%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update.": "%s already has version %d. Quit the game and Steam will load the update."
 }

@@ -288,6 +288,9 @@ func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
 		return
+	if main.PLATTFORM.steam():
+		_stand("%s hat schon Version %d. Beende das Spiel, dann lädt Steam das Update." % [wer, v], false)
+		return
 	_stand("%s hat schon Version %d. Ich hole sie für dich." % [wer, v], true)
 	_marke_schreiben(ziel, v)
 	await main._check_update(false)
