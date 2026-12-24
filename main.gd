@@ -9427,6 +9427,8 @@ func req_prestige() -> void:
 @rpc("authority", "call_local", "reliable")
 func new_season(s: int) -> void:
 	season = s
+	if overlay_kind == "ende":  # ein Freund hat schon auf "Neu starten" gedrückt
+		open_overlay("")
 	for i in t_pos.size():
 		if t_state[i] != 0 or t_hp[i] < tree_max_hp(i):
 			t_state[i] = 0
@@ -10803,7 +10805,10 @@ func _selftest() -> void:
 		if sm[0] != 2 or sm[1] != 1:
 			fails.append("meinbaum %s" % str(sm))
 		won = true
+		overlay_kind = "ende"
 		req_prestige()
+		if overlay_kind == "ende":
+			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
 		for st in t_state:
 			standing += 1 if st != 1 else 0  # 2 = Lichtung (Vulkan, Koenig, Halle...) zaehlt als nicht gefaellt
@@ -13692,6 +13697,7 @@ func _shot() -> void:
 					finale.leiste(0.43, "Wurzelstrang", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
+					won = true
 					finale.on_win(ende_who)
 					finale.start_flight()
 					await get_tree().create_timer(9.0).timeout
