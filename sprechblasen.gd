@@ -121,6 +121,9 @@ func _schilder_suchen(cam: Camera3D) -> void:
 				for e in g.alle:
 					if is_instance_valid(e.l) and e.l.global_position.distance_squared_to(c) < 400.0:
 						schilder.append(e.l)
+	for l: Label3D in get_tree().get_nodes_in_group("schrift_fest"):
+		if l.global_position.distance_squared_to(c) < 400.0:
+			schilder.append(l)
 	for p in main.players_node.get_children():
 		if p.get("name_label"):
 			schilder.append(p.name_label)
@@ -129,7 +132,7 @@ func _schilder_suchen(cam: Camera3D) -> void:
 
 
 func _punkt(cam: Camera3D, p: Vector3) -> Vector2:
-	return cam.unproject_position(p) / get_window().content_scale_factor
+	return cam.unproject_position(p)  # schon in den Maßen der Anzeige, auch mit content_scale_factor
 
 
 ## Bildpunkte je Meter in dieser Entfernung
@@ -156,11 +159,15 @@ func _verboten(cam: Camera3D) -> Array:
 		for t in teile:
 			if t and t.is_visible_in_tree():
 				aus.append([t.get_global_rect().grow(6.0), 40.0])
+		if main.mobile:
+			for k in main.touch.knoepfe:
+				aus.append([Rect2(k.p - Vector2.ONE * (k.r + 8.0), Vector2.ONE * (k.r + 8.0) * 2.0), 20.0])
 	return aus
 
 
 func _setzen(cam: Camera3D, delta: float) -> void:
-	var bild := Rect2(Vector2(10, 58), flaeche.size - Vector2(20, 68))
+	var oben := 104.0 if main.mobile else 62.0  # Kompass und Knöpfe
+	var bild := Rect2(10, oben, flaeche.size.x - 20.0, flaeche.size.y - oben - 10.0)
 	var verboten := _verboten(cam)
 	var liste := []
 	for b in an.keys():
@@ -318,7 +325,7 @@ const PROBE := ["Willkommen im Affen-Museum! Alles hier ist uralt. Von letzter W
 func posen() -> void:
 	#      Name      wie viele  Meter  Tageszeit  Wetter   wo
 	for p in [["zwei", 2, 5.0, 0.45, "trocken", "platz"], ["voll", 7, 7.0, 0.45, "trocken", "platz"], ["nah", 1, 1.6, 0.45, "trocken", "platz"], ["fern", 3, 16.0, 0.45, "trocken", "platz"], ["nacht", 2, 5.0, 0.0, "trocken", "platz"],
-			["regen", 2, 5.0, 0.45, "regen", "platz"], ["nebel", 2, 6.0, 0.3, "trocken", "wald"], ["schild", 1, 5.0, 0.45, "trocken", "tor"]]:
+			["regen", 2, 5.0, 0.45, "regen", "platz"], ["nebel", 2, 6.0, 0.3, "trocken", "wald"], ["schild", 2, 6.0, 0.45, "trocken", "tor"]]:
 		main.shot_posen.append(["blase_" + p[0], _bild.bind(p)])
 
 
@@ -336,7 +343,8 @@ func _bild(p: Array) -> void:
 		a = main.zonen._weg_punkt(1, main.ZR[10] + 8.0) + Vector3(0, 0.2, 0)
 		b = main.zonen._weg_punkt(1, main.ZR[10] + 18.0)
 	elif p[5] == "tor":
-		a = main.LP.MITTE + Vector3(0, 0.2, 19)
+		a = main.LP.MITTE + Vector3(0, 0.2, 52)
+		b = main.LP.MITTE + Vector3(0, 0.2, 70)
 	main._pose(a, b, 0.0)
 	main.zonen.sofort(a)
 	var vorn := (b - a).slide(Vector3.UP).normalized()
