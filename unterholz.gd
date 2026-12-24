@@ -59,13 +59,13 @@ const ZONE := {
 		["Pilz", 0.004, [Color(0.95, 0.56, 0.24)], Vector2(0.9, 1.6)],
 		["Fels", 0.005, [Color(0.5, 0.52, 0.28)], Vector2(0.7, 2.0)]]},
 	10: {"g": [Color(0.66, 0.62, 0.36), Color(0.58, 0.6, 0.34)], "l": [Color(0.5, 0.58, 0.3), Color(0.58, 0.6, 0.34)], "w": [0.8, 0.7, 0.4], "x": [
-		["Tuempelchen", 0.004, [Color(1.0, 0.62, 0.8), Color(1.0, 0.94, 0.9), Color(1.0, 0.8, 0.9)], Vector2(1.0, 1.9)],  # nur hier: Seerosen
+		["Tuempelchen", 0.008, [Color(1.0, 0.62, 0.8), Color(1.0, 0.94, 0.9), Color(1.0, 0.8, 0.9)], Vector2(1.2, 2.4)],  # nur hier: Seerosen
 		["Schilf", 0.024, [Color(0.66, 0.66, 0.36), Color(0.76, 0.7, 0.42)], Vector2(0.8, 1.3)],
 		["Breitblatt", 0.012, [Color(0.32, 0.58, 0.36)], Vector2(0.9, 1.7)],
 		["Ast", 0.006, [Color(0.42, 0.58, 0.3)], Vector2(0.9, 1.6)],
 		["Lupine", 0.006, [Color(0.9, 0.86, 0.5)], Vector2(0.9, 1.2)]]},
 	11: {"g": [Color(0.2, 0.56, 0.36), Color(0.28, 0.64, 0.4)], "l": [Color(0.16, 0.54, 0.34), Color(0.26, 0.64, 0.36)], "w": [0.7, 1.6, 1.0], "x": [
-		["Kringel", 0.009, [Color(0.42, 0.8, 0.36), Color(0.3, 0.7, 0.42)], Vector2(0.9, 1.6)],  # nur hier: Ringel-Ranken
+		["Kringel", 0.014, [Color(0.66, 0.95, 0.4), Color(0.5, 0.86, 0.5)], Vector2(1.3, 2.3)],  # nur hier: Ringel-Ranken
 		["Breitblatt", 0.036, [Color(0.22, 0.56, 0.28), Color(0.32, 0.66, 0.3), Color(0.46, 0.7, 0.3)], Vector2(1.1, 2.1)],
 		["Orchidee", 0.008, [Color(1.0, 0.36, 0.3), Color(1.0, 0.7, 0.26)], Vector2(0.9, 1.5)],
 		["Ast", 0.005, [Color(0.36, 0.58, 0.26)], Vector2(0.9, 1.7)]]},

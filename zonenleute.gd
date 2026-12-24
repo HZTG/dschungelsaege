@@ -63,6 +63,17 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
+## Steht hier ein Baum, auch wenn er gerade gefällt ist? Er wächst nach, und bei allen muss derselbe Ort herauskommen
+func _stamm(p: Vector3, r: float) -> bool:
+	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in main.chunk_trees.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main.tree_r(i):
+					return true
+	return false
+
+
 func ort(z: int) -> Dictionary:
 	if _orte.has(z):
 		return _orte[z]
@@ -81,7 +92,7 @@ func ort(z: int) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for ab in [5.0, -5.0, 6.5, -6.5]:
 					var p: Vector3 = pt + quer * ab
-					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return main._tree_near(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 1.3, z):
+					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 1.3, z):
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
