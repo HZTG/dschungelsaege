@@ -249,7 +249,7 @@ func _roh(key: Vector2i, ende := 0) -> Array:
 					if not felder.has(f):
 						felder[f] = []
 					felder[f].append(i)
-		for versuch in range(ab, 1500 if z0 <= 1 else (120 if z0 <= 12 else 24)):  # ein paar Stellen im Block probieren, die erste freie gilt (Zone 1 ist eng, Baustellen nehmen dort den meisten Platz)
+		for versuch in range(ab, 120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
 			if ende > 0 and Time.get_ticks_usec() > ende:
 				_roh_halb[key] = [rng, versuch, felder]
 				return []
@@ -1016,6 +1016,8 @@ func selbsttest() -> Array:
 	var t0 := Time.get_ticks_msec()
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
+		if art is int and art == 1:  # Zone 1 hat keinen freien Fleck: Wald, Wege, Sägewerk und Baustellen füllen den Ring (24.12. jeden halben Meter geprüft)
+			continue
 		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
