@@ -181,7 +181,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 		opa_blase.visible = true
 		main.geschichten.opa_lbl.visible = false
 		main.play_sfx("ausruf", opa.global_position, -5.0, 0.8)
-		if i == 1:
+		if i == 1 and lp.distance_to(opa.global_position) > 9.0:  # nah dran steht es schon in der Blase
 			main.notify_local(tr("Opa Ewald: ") + opa_text[1])
 	opa.rotation.z = sin(opa_t * 5.0) * 0.03 * maxf(0.0, 1.0 - fposmod(opa_t, OPA_SATZ) / 3.0)  # wackelt beim Reden
 

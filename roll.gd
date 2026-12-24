@@ -60,6 +60,7 @@ var smoke: Array = []
 var finished := false
 var quality := 0.0
 var flash := 0.0
+var sanft := false             # Einstellung "Weniger Blitze"
 var bits: Array = []      # feste Zufallspositionen fuer Knospen/Kruemel
 var three_d := false      # v34: Tisch, Haende und Schale kommen als 3D-Ego-Ansicht von roll3d.gd
 
@@ -344,7 +345,7 @@ func _draw() -> void:
 		_hand(mouse, false)
 	if finished:
 		_draw_result(c)
-	if flash > 0.0:
+	if flash > 0.0 and not sanft:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
 
 
@@ -359,7 +360,7 @@ func _draw_ui(c: Vector2) -> void:  # nur Texte und Anzeigen ueber der 3D-Ansich
 		_text(bowl() + Vector2(0, 140), "Tabakblätter", 20, Color(1, 0.9, 0.7))
 	if finished:
 		_draw_result(c + Vector2(0, -40))
-	if flash > 0.0:
+	if flash > 0.0 and not sanft:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
 
 
