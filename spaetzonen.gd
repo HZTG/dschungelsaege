@@ -1,6 +1,8 @@
 extends Node
 ## Update 149 "In späteren Zonen soll mehr sein" (Adrian, 22.12.): sechs große Entdeckungen (Update 165: dazu fünf große Ereignisse), jede in ihrer Zone neben einem Waldweg.
+##    3 Klapper-Klaus        spaet_klaus.gd    die Rippen eines Saurier-Gerippes sind ein Xylofon: Lied des Tages spielen, dann tanzt er (vv-mitte)
 ##    5 Bananenschiff        spaet_banane.gd   eine Schiffschaukel für acht, wer im Takt Schwung gibt, holt den Bananenregen (vv-mitte)
+##    6 Schiff im Baum       spaet_schiff.gd   Wendeltreppe an Deck, Steuerrad, Glocke, und die Kanone schießt euch über die Kronen (vv-mitte)
 ##    8 Wilde Stammrutsche   spaet_rutsche.gd  Wendeltreppe um einen Riesenstumpf, im Boot eine Holzrinne hinunter
 ##   11 Schildkröte Trude    spaet_trude.gd    ein Mooshügel wacht auf und trägt euch auf dem Rücken über die Waldwege
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
@@ -16,12 +18,14 @@ extends Node
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
 	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
 	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
 	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
 	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
 	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
 	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
+	6: ["spaet_schiff", "Schiff im Baum", 12.0, "WER PARKT\nDENN SO?", "Lumi: Da hängt ein Schiff in den Bäumen! Wer hat denn da falsch eingeparkt?"],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
@@ -678,13 +682,13 @@ func _check(z: int) -> void:
 
 
 ## Kommt man die Treppe wirklich hoch? Strahlen von oben auf den Weg, größter Sprung in m
-func treppe(z: int, r: float, h: float, w0: float, dreh: float) -> void:
+func treppe(z: int, r: float, h: float, w0: float, dreh: float, m := Vector3.ZERO) -> void:
 	await get_tree().physics_frame
 	var alt := 0.0
 	var spr := 0.0
 	for i in 60:
 		var t := (i + 0.5) / 60.0
-		var p: Vector3 = dinge[z].welt(dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
+		var p: Vector3 = dinge[z].welt(m + dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
 		var q := PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 4.0, 0), 1)
 		q.hit_from_inside = false
 		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)

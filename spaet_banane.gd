@@ -49,7 +49,7 @@ func jetzt_grad() -> float:
 
 ## Füße des Gastes auf Platz i beim Ausschlag a (lokal)
 static func sitz(i: int, a: float) -> Vector3:
-	return ACHSE + bogen(float(BAENKE[i / 2]) + a, R0 - 0.19 + 0.5, -0.45 if i % 2 == 0 else 0.45)
+	return ACHSE + bogen(float(BAENKE[i / 2]) + a, R0 - 0.19 + 0.4, -0.45 if i % 2 == 0 else 0.45)
 
 
 func _ding(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
@@ -116,6 +116,10 @@ func nah(delta: float) -> void:
 		if s != main._my_id():
 			p.global_position = welt(sitz(gaeste[s], a))
 		(p.model as Node3D).basis = Basis(z_achse, deg_to_rad(float(BAENKE[gaeste[s] / 2]) + a)) * Basis(Vector3.UP, p.yaw)
+		if s == main._my_id() and not p.mob:  # der Blick kippt ein Stück mit der Schaukel
+			var vor: Vector3 = xf().basis.inverse() * Vector3(-sin(p.yaw), 0, -cos(p.yaw))
+			var kipp := deg_to_rad(float(BAENKE[gaeste[s] / 2]) + a) * 0.6
+			p.pivot.rotation = Vector3(p.pitch + kipp * vor.x, p.yaw, kipp * vor.z)
 	var froh := clampf(absf(a) / 40.0, 0.0, 1.0)
 	affe.arm_l.rotation.x = lerpf(0.0, -2.7, froh)
 	affe.arm_r.rotation.x = lerpf(-2.4 + 0.4 * sin(uhr * 7.0) if t >= 0.0 and not los else 0.0, -2.7, froh)
@@ -188,11 +192,12 @@ func fx(was: String, d: Array) -> void:
 		"schwung":
 			kraft = int(d[1])
 			_ruft(1 + randi() % 4)
-			ton("huhu" if main.sfx.has("huhu") else "pop", welt(ACHSE), -3.0, 0.9 + 0.05 * kraft)
+			ton("schwung", welt(ACHSE), -2.0, 0.8 + 0.05 * kraft)
 			if node:
 				main.chips(banane.to_global(bogen(0.0, R0)), Color(1.0, 0.85, 0.25), 8 + kraft)
 		"regen":
-			ton("fanfare", welt(ACHSE), -2.0)
+			ton("huiii", welt(ACHSE), 0.0)
+			ton("applaus", welt(ACHSE), -4.0)
 			if node and not headless:
 				for i in 14:
 					_fliegt(i)

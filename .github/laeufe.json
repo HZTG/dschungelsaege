@@ -1,1 +1,1 @@
-[{"name":"ban","bild":true,"minuten":12,"args":"--host --shot --letzte=5"},{"name":"schl","bild":true,"minuten":12,"args":"--host --shot --nestbild --posen=nest_schleife"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
+[{"name":"drei","bild":true,"minuten":14,"args":"--host --shot --letzte=3,5,6"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
