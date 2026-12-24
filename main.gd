@@ -772,6 +772,10 @@ func _ready() -> void:
 			var tl: Node = load("res://tutlauf.gd").new()
 			tl.main = self
 			add_child(tl)
+		elif arg == "--rundezwei":  # die Orte aus runde_erinnern.gd zu zweit
+			var rz: Node = load("res://runde_zweit.gd").new()
+			rz.main = self
+			add_child(rz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()

@@ -9,7 +9,7 @@ const PAPIER := Color(0.99, 0.95, 0.83)
 const RAND := Color(0.42, 0.26, 0.1)
 const TINTE := Color(0.2, 0.11, 0.04)
 const EBENE := 19             # funktionen.SPRECH_EBENE: Kameras ohne diese Ebene (Bandheld) zeigen keine Blasen
-const HOECHSTENS := 5         # die nächsten so vielen, mehr liest keiner
+const HOECHSTENS := 5         # die nächsten so vielen, mehr liest keiner. Am Handy ist nur Platz für 3
 const LUFT := Vector2(14, 8)  # Rand ums Geschriebene
 const ZIPFEL := 16.0
 const FERN := 11.0            # ab hier kleinere Schrift
@@ -91,7 +91,7 @@ func _suchen(cam: Camera3D) -> void:
 	kand.sort_custom(func(x, y): return x[0] < y[0])
 	var soll := {}
 	for k in kand:
-		if soll.size() < HOECHSTENS and (k[1].no_depth_test or _frei(cam, k[1].global_position)):
+		if soll.size() < (3 if main.mobile else HOECHSTENS) and (k[1].no_depth_test or _frei(cam, k[1].global_position)):
 			soll[k[1]] = true
 	for b in soll:
 		if not an.has(b):
@@ -141,7 +141,7 @@ func _meter(cam: Camera3D, p: Vector3) -> float:
 	return flaeche.size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5) * maxf(0.3, -(cam.global_transform.affine_inverse() * p).z))
 
 
-## [Kasten, wie schlimm es ist, ihn zu verdecken]. HART = nie: unter der Anzeige läse man die Blase nicht
+## [Kasten, wie schlimm es ist, ihn zu verdecken]. HART = nie, lieber keine Blase. Winzige Schrift in der Ferne und Tafeln, die das halbe Bild füllen, sind nur schlimm
 func _verboten(cam: Camera3D) -> Array:
 	var aus := []
 	for l in schilder:
@@ -152,7 +152,7 @@ func _verboten(cam: Camera3D) -> Array:
 		if quer < 0.25:
 			continue
 		var gr: Vector3 = l.get_aabb().size * l.global_basis.get_scale() * _meter(cam, l.global_position)
-		aus.append([Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0), 40.0])
+		aus.append([Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0), HART if gr.y > 12.0 and gr.x * gr.y < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
 		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar]
 		if main.hud2:
@@ -193,6 +193,7 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 		e.s = e.s.clamp(bild.position, bild.end)
 		var m := _meter(cam, b.global_position)
 		verboten.append([Rect2(e.s + Vector2(-0.28, 0.05) * m, Vector2(0.56, 0.6) * m), 16.0])  # das Gesicht
+		verboten.append([Rect2(e.s + Vector2(-0.35, 0.6) * m, Vector2(0.7, 0.9) * m), 5.0])  # der Bauch
 		liste.append(e)
 	legen(liste, verboten, bild)
 	for e in liste:
