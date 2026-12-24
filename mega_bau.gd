@@ -171,6 +171,8 @@ func sperr(name_: String, aus: bool) -> void:
 			koerper[k].disabled = aus
 
 
+var ruhe: Node3D            # mega_ruhe.gd, nur wenn er gefällt ist
+
 func bauen(ende: bool) -> void:
 	stock = []
 	teile = {}
@@ -180,6 +182,9 @@ func bauen(ende: bool) -> void:
 			teil(t, g.node, Vector3.ZERO, 0.0, AUSSEN)
 			if t != "MTLiegDeko":
 				fest(t)
+		ruhe = preload("res://mega_ruhe.gd").new()
+		ruhe.g = g
+		ruhe.bauen()
 		return
 	for e in 5:
 		var n := Node3D.new()
@@ -296,6 +301,7 @@ func bauen(ende: bool) -> void:
 func liegt(an: bool) -> void:
 	for t in ["MTLieg0", "MTLieg1", "MTLiegDeko", "MTHaengebruecke"]:
 		zeig(t, an)
+	ruhe.an(an)
 
 
 ## wie blick_stoff, aber ohne Dunst: Wolkenmeer und Camp sind weit weg und sollen trotzdem leuchten

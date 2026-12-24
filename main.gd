@@ -2575,6 +2575,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 				d[String(c.name)] = c.mesh
 				d[String(c.name) + "@pos"] = c.position
 				for si in c.mesh.get_surface_count():
+					PLATTFORM.stoff(c.mesh, si, path.get_file() + "/" + c.name)
 					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
 					if sm and sm.resource_name.begins_with("Water"):  # Update 52: echtes Wasser statt Farbe
 						c.mesh.surface_set_material(si, water_mat(0.0, sm.resource_name == "WaterDeep"))
@@ -4930,7 +4931,7 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
-	if meld.genug(text):
+	if meld.aufheben(text, [text]) or meld.genug(text):
 		return
 	if komfort:
 		komfort.vorlesen(text)  # Update 70
@@ -5614,7 +5615,10 @@ func _update_hud(delta: float) -> void:
 
 
 func _update_goal() -> void:
-	if unlocked_zone < MAX_ZONE:
+	if probe.zu() and probe.gesehen():
+		goal_label.text = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
+		goal_bar.value = 100.0
+	elif unlocked_zone < MAX_ZONE:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
@@ -6296,6 +6300,8 @@ func _join_timeout(token: int) -> void:
 
 func _on_connected() -> void:
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
+	if PLATTFORM.harmlos():
+		halle.req_steam_gast.rpc_id(1)
 	_start_game()
 	_spawn_player(1)
 
@@ -6463,7 +6469,7 @@ func req_hello(v: int, pname: String) -> void:
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
-				multiplayer.multiplayer_peer.get_peer(id).peer_disconnect_now())
+				netzwelt.leitung_kappen(multiplayer.multiplayer_peer, id))
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
@@ -6542,7 +6548,7 @@ func sync_team(data: Array, msg: String) -> void:
 					talents[k] = clampi(int(data[15][k]), 0, int(TALENTS[k].max))
 		season = maxi(1, int(data[16]))
 		season_earned = float(data[17])
-	if msg != "" and not _leise(msg):
+	if msg != "" and not _leise(msg) and not meld.aufheben(msg, [msg], true):
 		notify_local(msg)
 
 
@@ -7421,7 +7427,7 @@ func req_auction() -> void:
 		if r < 0:
 			mult = mults[i]
 			break
-	if halle.gratis():  # ohne Glückssache: je voller der Rucksack, desto höher bieten die Tiere
+	if halle.gratis() or halle.steam_gast.has(sender):  # ohne Glückssache: je voller der Rucksack, desto höher bieten die Tiere
 		mult = 0.95 + 0.2 * clampf(n / float(maxi(1, bag_cap(sender))), 0.0, 1.0)
 	if spiel:
 		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
@@ -14048,7 +14054,7 @@ func book_entries() -> Array:
 	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
 	out.append(["gross", "Großauftrag geschafft", "auftrag"])
 	for k in ITEMS:
-		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
+		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists(PLATTFORM.bild("item_" + k)) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
 	for i in hmarkt.ARTEN:  # der Drohnen-Schwarm bewirbt sich nie
@@ -15262,7 +15268,7 @@ func _add_xp(amount: float) -> bool:
 			beute.level_kiste(lv + 1)
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
-		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= MAX_ZONE and lvl_fuer_zone(nz) == lv + 1 else ""
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
 		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0

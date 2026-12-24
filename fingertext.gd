@@ -18,6 +18,8 @@ static var noten_re := RegEx.create_from_string("^([A-GR]#?\\d?(-[\\d.]+)? ?)+$"
 
 static func reste() -> Array:
 	var aus := []
+	if not FileAccess.file_exists("res://touch.gd"):   # fertiges Spiel: der Quelltext liegt nicht im Paket
+		return aus
 	var code := ""
 	var re := RegEx.create_from_string(VERDACHT)
 	var text := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
