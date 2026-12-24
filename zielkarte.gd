@@ -53,7 +53,7 @@ func naechstes() -> Dictionary:
 	if not kd.is_empty():
 		return _z("kasduell", "ks_kopf", kd[0], kd[1], kd[2], "Kasimir", true)
 	var wu: Dictionary = m.funktionen.campmitte.wunsch if m.funktionen and m.funktionen.campmitte else {}  # Update 176: auf der Holztafel angetippt
-	if not wu.is_empty():
+	if not wu.is_empty() and not m.raten.spass(wu.id):  # vv-mitte: Spaß-Wünsche zeigen nur Pfeile, hier bleibt das Hauptziel stehen
 		return _z("wunsch_" + wu.id, wu.icon, wu.name, "Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht.", wu.pos, wu.ort, true)
 	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
 	if not mo.is_empty():
@@ -376,6 +376,16 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true
 	m.prog["wunder"] = wunder_alt
+	m.unlocked_zone = 9
+	m.money = 1.0e30
+	var wu_alt: Dictionary = m.funktionen.campmitte.wunsch
+	for id in m.baustellen.SPASS.map(func(k): return "bau_" + k) + m.funktionen.wuensche.LISTE.keys().map(func(k): return "spass_" + k):
+		m.funktionen.campmitte.wunsch = {}
+		var ohne := str(naechstes().id)
+		m.funktionen.campmitte.wunsch = {"id": id, "icon": "sz_6", "name": id, "preis": 1.0, "pos": Vector3.ZERO, "ort": "Camp"}
+		if str(naechstes().id) != ohne:
+			f.append("zielkarte: Wunsch %s verdrängt das Hauptziel %s" % [id, ohne])
+	m.funktionen.campmitte.wunsch = wu_alt
 	for a in ["wunder", "voll", "zone", "faellen", "waechter", "lumi", "neu", "sparen", "leisten"]:
 		if not arten.has(a):
 			f.append("zielkarte: Ziel-Art %s kam nie vor (%s)" % [a, arten.keys()])

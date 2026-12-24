@@ -63,13 +63,24 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
+## Steht hier ein Baum, auch wenn er gerade gefällt ist? Er wächst nach, und bei allen muss derselbe Ort herauskommen
+func _stamm(p: Vector3, r: float) -> bool:
+	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in main.chunk_trees.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main.tree_r(i):
+					return true
+	return false
+
+
 func ort(z: int) -> Dictionary:
 	if _orte.has(z):
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for sicht in [true, false]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht
-		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32]:
+	for sicht in [1.1, 0.5, 0.15, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
+		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32] + ([0.55, 0.65, 0.45, 0.35, 0.74, 0.28, 0.82, 0.24, 0.86, 0.2] if sicht > 0.0 else []):
 			for dk in main.TRAILS:
 				if da:
 					break
@@ -79,9 +90,9 @@ func ort(z: int) -> Dictionary:
 				a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
 				var pt: Vector3 = main._at_q(a, q)
 				var quer := Vector3(-sin(a), 0, cos(a))
-				for ab in [5.0, -5.0, 6.5, -6.5]:
+				for ab in [5.0, -5.0, 6.5, -6.5] + ([4.2, -4.2, 3.5, -3.5] if sicht > 0.0 else []):
 					var p: Vector3 = pt + quer * ab
-					if not da and (not sicht or not (main._tree_near(pt + quer * ab * 0.8, 0.5) or main._tree_near(pt + quer * ab * 0.55, 0.5) or main._tree_near(pt + quer * ab * 0.3, 0.5))) and _frei(p, 1.3, z):
+					if not da and (sicht == 0.0 or not [0.8, 0.55, 0.3].any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 1.3, z):
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
