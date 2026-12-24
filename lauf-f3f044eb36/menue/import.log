@@ -1880,10 +1880,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 351: weltkopie.gd
 	update_script_paths_documentation: step 352: weltschau.gd
 	update_script_paths_documentation: step 353: weltwahl.gd
-SCRIPT ERROR: Parse Error: Cannot infer the type of "p" variable because the value doesn't have a set type.
-          at: GDScript::reload (res://werbung.gd:513)
-ERROR: Failed to load script "res://werbung.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 354: werbung.gd
 	update_script_paths_documentation: step 355: werkbank2.gd
 	update_script_paths_documentation: step 356: werkstatt.gd
