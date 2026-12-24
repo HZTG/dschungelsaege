@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 380
+update_scripts_classes: begin: Registering global classes... steps: 381
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -389,6 +389,7 @@ update_scripts_classes: begin: Registering global classes... steps: 380
 	update_scripts_classes: step 377: 
 	update_scripts_classes: step 378: 
 	update_scripts_classes: step 379: 
+	update_scripts_classes: step 380: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 1132
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -1524,7 +1525,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1132
 	_update_scan_actions: step 1130: titel.jpg
 	_update_scan_actions: step 1131: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 380
+update_script_paths_documentation: begin: Updating scripts documentation steps: 381
 	update_script_paths_documentation: step 0: liste.gd
 	update_script_paths_documentation: step 1: noten.gd
 	update_script_paths_documentation: step 2: abendfeuer.gd
@@ -1851,60 +1852,61 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 323: ui_werte.gd
 	update_script_paths_documentation: step 324: umzug.gd
 	update_script_paths_documentation: step 325: unterholz.gd
-	update_script_paths_documentation: step 326: upgfenster.gd
-	update_script_paths_documentation: step 327: verborgen.gd
-	update_script_paths_documentation: step 328: verb_ding.gd
-	update_script_paths_documentation: step 329: verb_dorf.gd
-	update_script_paths_documentation: step 330: verb_karte.gd
-	update_script_paths_documentation: step 331: verb_labyrinth.gd
-	update_script_paths_documentation: step 332: verb_tuer.gd
-	update_script_paths_documentation: step 333: verb_wurzel.gd
-	update_script_paths_documentation: step 334: vermittlung.gd
-	update_script_paths_documentation: step 335: viertel.gd
-	update_script_paths_documentation: step 336: waechter.gd
-	update_script_paths_documentation: step 337: waldding.gd
-	update_script_paths_documentation: step 338: waldneu.gd
-	update_script_paths_documentation: step 339: waldradio.gd
-	update_script_paths_documentation: step 340: waldtanz.gd
-	update_script_paths_documentation: step 341: waldzonen.gd
-	update_script_paths_documentation: step 342: waldzufall.gd
-	update_script_paths_documentation: step 343: waschbaer.gd
-	update_script_paths_documentation: step 344: wegvogel.gd
-	update_script_paths_documentation: step 345: wegweiser.gd
-	update_script_paths_documentation: step 346: welt2.gd
-	update_script_paths_documentation: step 347: welt3.gd
-	update_script_paths_documentation: step 348: welt6.gd
-	update_script_paths_documentation: step 349: welten.gd
-	update_script_paths_documentation: step 350: weltkopie.gd
-	update_script_paths_documentation: step 351: weltschau.gd
-	update_script_paths_documentation: step 352: weltwahl.gd
-	update_script_paths_documentation: step 353: werbung.gd
-	update_script_paths_documentation: step 354: werkbank2.gd
-	update_script_paths_documentation: step 355: werkstatt.gd
-	update_script_paths_documentation: step 356: werkzeuge2.gd
-	update_script_paths_documentation: step 357: wettbewerb.gd
-	update_script_paths_documentation: step 358: wetterhaus.gd
-	update_script_paths_documentation: step 359: wetterwette.gd
-	update_script_paths_documentation: step 360: wettkampf.gd
-	update_script_paths_documentation: step 361: wiesen.gd
-	update_script_paths_documentation: step 362: wildschau.gd
-	update_script_paths_documentation: step 363: wirt.gd
-	update_script_paths_documentation: step 364: witzbaum.gd
-	update_script_paths_documentation: step 365: wrack.gd
-	update_script_paths_documentation: step 366: wunder.gd
-	update_script_paths_documentation: step 367: wurf.gd
-	update_script_paths_documentation: step 368: zeitkapsel.gd
-	update_script_paths_documentation: step 369: zeitung.gd
-	update_script_paths_documentation: step 370: zettelbaum.gd
-	update_script_paths_documentation: step 371: zielkarte.gd
-	update_script_paths_documentation: step 372: zielmodul.gd
-	update_script_paths_documentation: step 373: zirkus.gd
-	update_script_paths_documentation: step 374: zonen.gd
-	update_script_paths_documentation: step 375: zonenleute.gd
-	update_script_paths_documentation: step 376: zonentexte.gd
-	update_script_paths_documentation: step 377: zonentor.gd
-	update_script_paths_documentation: step 378: zucht.gd
-	update_script_paths_documentation: step 379: zunft.gd
+	update_script_paths_documentation: step 326: updatepruef.gd
+	update_script_paths_documentation: step 327: upgfenster.gd
+	update_script_paths_documentation: step 328: verborgen.gd
+	update_script_paths_documentation: step 329: verb_ding.gd
+	update_script_paths_documentation: step 330: verb_dorf.gd
+	update_script_paths_documentation: step 331: verb_karte.gd
+	update_script_paths_documentation: step 332: verb_labyrinth.gd
+	update_script_paths_documentation: step 333: verb_tuer.gd
+	update_script_paths_documentation: step 334: verb_wurzel.gd
+	update_script_paths_documentation: step 335: vermittlung.gd
+	update_script_paths_documentation: step 336: viertel.gd
+	update_script_paths_documentation: step 337: waechter.gd
+	update_script_paths_documentation: step 338: waldding.gd
+	update_script_paths_documentation: step 339: waldneu.gd
+	update_script_paths_documentation: step 340: waldradio.gd
+	update_script_paths_documentation: step 341: waldtanz.gd
+	update_script_paths_documentation: step 342: waldzonen.gd
+	update_script_paths_documentation: step 343: waldzufall.gd
+	update_script_paths_documentation: step 344: waschbaer.gd
+	update_script_paths_documentation: step 345: wegvogel.gd
+	update_script_paths_documentation: step 346: wegweiser.gd
+	update_script_paths_documentation: step 347: welt2.gd
+	update_script_paths_documentation: step 348: welt3.gd
+	update_script_paths_documentation: step 349: welt6.gd
+	update_script_paths_documentation: step 350: welten.gd
+	update_script_paths_documentation: step 351: weltkopie.gd
+	update_script_paths_documentation: step 352: weltschau.gd
+	update_script_paths_documentation: step 353: weltwahl.gd
+	update_script_paths_documentation: step 354: werbung.gd
+	update_script_paths_documentation: step 355: werkbank2.gd
+	update_script_paths_documentation: step 356: werkstatt.gd
+	update_script_paths_documentation: step 357: werkzeuge2.gd
+	update_script_paths_documentation: step 358: wettbewerb.gd
+	update_script_paths_documentation: step 359: wetterhaus.gd
+	update_script_paths_documentation: step 360: wetterwette.gd
+	update_script_paths_documentation: step 361: wettkampf.gd
+	update_script_paths_documentation: step 362: wiesen.gd
+	update_script_paths_documentation: step 363: wildschau.gd
+	update_script_paths_documentation: step 364: wirt.gd
+	update_script_paths_documentation: step 365: witzbaum.gd
+	update_script_paths_documentation: step 366: wrack.gd
+	update_script_paths_documentation: step 367: wunder.gd
+	update_script_paths_documentation: step 368: wurf.gd
+	update_script_paths_documentation: step 369: zeitkapsel.gd
+	update_script_paths_documentation: step 370: zeitung.gd
+	update_script_paths_documentation: step 371: zettelbaum.gd
+	update_script_paths_documentation: step 372: zielkarte.gd
+	update_script_paths_documentation: step 373: zielmodul.gd
+	update_script_paths_documentation: step 374: zirkus.gd
+	update_script_paths_documentation: step 375: zonen.gd
+	update_script_paths_documentation: step 376: zonenleute.gd
+	update_script_paths_documentation: step 377: zonentexte.gd
+	update_script_paths_documentation: step 378: zonentor.gd
+	update_script_paths_documentation: step 379: zucht.gd
+	update_script_paths_documentation: step 380: zunft.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
