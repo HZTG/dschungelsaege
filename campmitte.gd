@@ -453,7 +453,7 @@ func _fenster_farben() -> void:
 	for i in FARBEN.size():
 		var nr: int = i
 		var da: bool = int(_farben().get(farb_teil, 0)) == i
-		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Streichen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
+		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Anmalen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
 		k.custom_minimum_size.x = 230.0
 		var feld := ColorRect.new()
 		feld.color = FARBEN[i][1] if i > 0 else Color(0.8, 0.6, 0.35)

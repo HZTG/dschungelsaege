@@ -9,13 +9,13 @@ const TRAUFE := 4.0
 ## Update 149: Werkstatt und Lager haben eigene Häuser (art/werkhallen.py)
 const GLB2 := "res://models/werkhallen.glb"
 const NAH := 60.0  # nur so nah an der Kamera wird etwas bewegt
-## Station -> [Name, was man dort macht]
+## Station -> [Name wie im Lagerplan und in den Tipps, was man dort macht]
 const BUCHT := {
-	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["ÄXTE", "Axt wechseln und verbessern"],
-	"SaegeBank": ["KETTENSÄGE", "Teile einbauen"], "ErzBank": ["SPITZHACKE", "Mit Erz verbessern"], "WerkzeugWand": ["WERKZEUGE", "Neue Werkzeuge kaufen"],
+	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["AXT-STÄNDER", "Axt wechseln und verbessern"],
+	"SaegeBank": ["KETTENSÄGEN-BANK", "Teile einbauen"], "ErzBank": ["ERZ-BANK", "Spitzhacke verbessern"], "WerkzeugWand": ["WERKZEUG-WAND", "Neue Werkzeuge kaufen"],
 	"truhe": ["HOLZLAGER", "Holz zum Bauen ablegen"], "RohstoffRegal": ["ROHSTOFFE", "Harz, Kohle und Erz ablegen"], "KarrenStand": ["SCHUBKARREN", "Karre nehmen, mehr tragen"],
-	"HolzKurs": ["HOLZPREISE", "Welches Holz heute viel bringt"], "auktion": ["AUKTION", "Holz versteigern, mit Glück"],
-	"AffenStand": ["AFFEN-ABWEHR", "Sachen gegen Affen kaufen"], "Brot": ["BÄCKEREI", "Brot macht dich stärker"],
+	"HolzKurs": ["HOLZPREISE", "Welches Holz heute viel bringt"], "auktion": ["HOLZ-AUKTION", "Holz versteigern, mit Glück"],
+	"AffenStand": ["AFFEN-STAND", "Sachen gegen Affen kaufen"], "Brot": ["BERTAS BROT", "Brot macht dich stärker"],
 }
 
 var main: Node
