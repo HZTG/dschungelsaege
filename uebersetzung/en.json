@@ -9269,7 +9269,6 @@
 "Diese Welt ist schon in Zone %d. Die Probe geht bis Zone %d. In der ganzen Version kannst du sie weiterspielen.": "This world is already in zone %d. The demo goes up to zone %d. You can keep playing it in the full game.",
 "Diese Welt ist eine Probe. Sie geht bis Zone %d.": "This world is a demo. It goes up to zone %d.",
 "Dein Freund hat das ganze Spiel. Bei ihm darfst du überall mitspielen.": "Your friend has the full game. In their world you can play everywhere.",
-"Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis 5 könnt ihr weiterspielen.": "The full game goes on here. Your world simply comes along. You can keep playing in zones 1 to 5.",
 "HIER GEHT DAS ABENTEUER WEITER": "THE ADVENTURE GOES ON HERE",
 "Das ganze Spiel hat %d Zonen, und eure Welt kommt mit. In Zone 1 bis %d könnt ihr weiterspielen.": "The full game has %d zones, and your world comes along. You can keep playing in zones 1 to %d.",
 "HIER GEHT ES WEITER": "IT GOES ON HERE",
@@ -10785,7 +10784,6 @@
 "Dein Tages-Geschenk hast du heute schon. Um Mitternacht (echte Uhr) hängt ein neues am Baum!": "You already have your daily gift. At midnight (real clock) a new one hangs on the tree!",
 "Niete beim Gratis-Dreh. Um Mitternacht (echte Uhr) gibt es den nächsten!": "Dud on the free spin. The next one comes at midnight (real clock)!",
 "Um Mitternacht (echte Uhr) gibt es neue Aufgaben.": "New tasks come at midnight (real clock).",
-"Drei von drei. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.": "Three of three. New tasks come at midnight (real clock).",
 "Heute ist alles geschafft. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.": "Everything is done for today. New tasks come at midnight (real clock).",
 "Um Mitternacht (echte Uhr) bringt der Tukan einen neuen Brief.": "At midnight (real clock) the toucan brings a new letter.",
 "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer.": "Done! A new one comes at midnight (real clock).",
@@ -12409,5 +12407,10 @@
 "PLOPP! Mein Bart ist jetzt rosa.": "POP! My beard is pink now.",
 "[E] Markt-Kiste: 1 x %s (%s)": "[E] Market crate: 1 x %s (%s)",
 "Heute ausverkauft": "Sold out today",
-"Markt-Kiste: 1 x %s!": "Market crate: 1 x %s!"
+"Markt-Kiste: 1 x %s!": "Market crate: 1 x %s!",
+"Schon wieder! Ihr kennt den Weg inzwischen besser als die Affen.": "Again! You know the way better than the monkeys by now.",
+"Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis %d könnt ihr weiterspielen.": "The full game goes on from here. Your world simply comes along. You can keep playing in zones 1 to %d.",
+"Das gibt es im ganzen Spiel: %s.": "This is in the full game: %s.",
+"Du spielst die Probe mit Version %d. %s hat schon Version %d. Beende das Spiel, dann lädt Steam die neue Probe.": "You are playing the demo with version %d. %s already has version %d. Quit the game and Steam will load the new demo.",
+"Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.": "You finished every task. New ones come at midnight (real clock)."
 }

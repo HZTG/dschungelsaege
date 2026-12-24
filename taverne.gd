@@ -207,6 +207,19 @@ func bauen() -> void:
 	node.add_child(haus)
 	fk.teil(haus, GLB, "Taverne", Vector3(0, 0, 4.0))
 	fk.teil(haus, GLB, "TavRiesenkrug", RIESENKRUG)
+	if main.PLATTFORM.harmlos():  # Himbeer-Limo mit Strohhalm
+		var halm := MeshInstance3D.new()
+		var rohr := CylinderMesh.new()
+		rohr.top_radius = 0.13
+		rohr.bottom_radius = 0.13
+		rohr.height = 2.6
+		rohr.radial_segments = 8
+		rohr.material = StandardMaterial3D.new()
+		rohr.material.albedo_color = Color(1.0, 0.95, 0.85)
+		halm.mesh = rohr
+		halm.position = RIESENKRUG + Vector3(0.35, 5.1, 0.2)
+		halm.rotation.z = -0.28
+		haus.add_child(halm)
 	fk.teil(node, GLB, "TavBoden", Vector3(0, 0, -4.65))  # Dielen vom Biergarten
 	innen = Node3D.new()  # alles, was auf den Dielen steht
 	innen.position.y = 0.06

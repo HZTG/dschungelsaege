@@ -130,6 +130,15 @@ func gastgeber_ohne() -> bool:
 	return harm if multiplayer.is_server() else bool(main.prog.get("ohne_einsatz", false))
 
 
+## Host: Gäste mit der Steam-Fassung. Bei ihnen geht auch die Holz-Auktion ohne Glück (main.req_auction)
+var steam_gast := {}
+
+@rpc("any_peer", "reliable")
+func req_steam_gast() -> void:
+	if multiplayer.is_server():
+		steam_gast[multiplayer.get_remote_sender_id()] = true
+
+
 ## Steam-Gast bei einem Gastgeber mit Einsätzen: er bekommt überall nur den kostenlosen Versuch des Tages
 func nur_einmal() -> bool:
 	return harm and not gastgeber_ohne()
@@ -297,7 +306,7 @@ func _build() -> void:
 	geld.position = HL_POS + Vector3(0, 1.1, -0.5)
 	hall.add_child(geld)
 	for t in [[1, HUT_POS, 0.88, 0.82], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
-		for i in 3:
+		for i in (0 if harm else 3):
 			chips[t[0]].append(_mi("Chips%d" % i, t[1] + CHIP_POS - Vector3(i * 0.34, 0, 0)))
 		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1 + t[3], 0.42))
 		tt.scale = Vector3.ONE * 0.85
@@ -627,7 +636,7 @@ func _karte_malen() -> void:
 ## Welche Teile auf den Tischen liegen: vor dem Spiel Chips und Stapel, im Spiel Pfeile und der Gewinn
 func _tische_zeigen() -> void:
 	var an: bool = hl_local.get("active", false)
-	for i in 3:
+	for i in chips[1].size():
 		chips[1][i].visible = not gratis() and (hut_phase == "" or i == lvl[4])
 		chips[2][i].visible = not gratis() and not an
 		for t in 2:

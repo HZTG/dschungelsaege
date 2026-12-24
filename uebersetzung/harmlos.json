@@ -744,8 +744,8 @@
 "%s walked %d meters yesterday. The boots are glowing."
 ],
 "Bierkrug mit Schaum": [
-"Krug mit Schaum",
-"Mug with foam"
+"Alter Saftkrug",
+"Old juice mug"
 ],
 "Pfeife ziehen": [
 "Pusten",
@@ -930,5 +930,25 @@
 ": heute ein Wurf frei!": [
 ": heute ein Wunsch frei!",
 ": one wish left today!"
+],
+"Der Schaum ist seit hundert Jahren frisch.": [
+"Darin war einmal der beste Kokos-Saft im Dschungel.",
+"It once held the best coconut juice in the jungle."
+],
+"Kokos-Punsch": [
+"Kokos-Saft",
+"Coconut Juice"
+],
+"Zum Wohl!": [
+"Lass es dir schmecken!",
+"Enjoy!"
+],
+"Bruno: \"Zum Wohl!\"  %s: %s für %d Minuten.": [
+"Bruno: \"Lass es dir schmecken!\"  %s: %s für %d Minuten.",
+"Bruno: \"Enjoy!\"  %s: %s for %d minutes."
+],
+"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.": [
+"Tipp: In der Taverne gibt es Säfte, die lange halten: Kokos-Saft (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
+"Tip: The tavern has long-lasting juices: coconut juice (damage), banana soda (speed). It's busy in the evening and there's the innkeeper's special."
 ]
 }

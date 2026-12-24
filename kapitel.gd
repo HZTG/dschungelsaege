@@ -187,6 +187,11 @@ func _host(_d: float) -> void:
 		k["n"] = rechnen()
 		k["wahl"] = {}
 		main.sync_prog.rpc(main.prog)
+	elif main.season >= 2:
+		if not k.has("r"):  # Spielstand aus der Zeit davor
+			k["r"] = rechnen()
+		elif rechnen() > int(k.r):
+			_nochmal(int(k.r))
 	elif rechnen() > int(k.n):
 		_schaffen(int(k.n))
 	for w in stimmen.keys():  # wer geht, hält die anderen nicht auf
@@ -221,6 +226,27 @@ func _schaffen(k: int) -> void:
 			fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true)
 		else:
 			main.feste.show.rpc(8))
+
+
+## Host, main.req_prestige: der Pfahl und alles, was man entschieden hat, bleibt. Gefeiert wird trotzdem wieder nach jedem Kapitel
+func neue_runde() -> void:
+	daten("kap").merge({"n": 5, "r": 0}, true)
+
+
+## Host: Kapitel k in einer späteren Runde. Es schaltet nichts mehr frei, aber es gibt wieder Geld und ein Fest
+func _nochmal(k: int) -> void:
+	main.prog.kap["r"] = k + 1
+	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	main.money += g
+	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
+	nochmal_fx.rpc(k)
+	get_tree().create_timer(8.0).timeout.connect(func(): fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true))
+
+
+@rpc("authority", "call_local", "reliable")
+func nochmal_fx(k: int) -> void:
+	if not headless and k >= 0 and k < NAMEN.size():
+		main.meld.gross("KAPITEL %d GESCHAFFT!" % (k + 1), NAMEN[k], "Schon wieder! Ihr kennt den Weg inzwischen besser als die Affen.", Color(1, 0.84, 0.35), "f_buch", "fanfare")
 
 
 ## waechter.on_fell: der Riese am Ende eines Kapitels fällt, alle in der Nähe sehen es groß
@@ -711,6 +737,21 @@ func selbsttest() -> Array:
 	main.won = true
 	if rechnen() != 5:
 		f.append("kapitel 5")
+	var saison: int = main.season
+	main.season = 2
+	neue_runde()
+	main.won = false
+	main.unlocked_zone = 1
+	main.prog.erase("waechter")
+	_host(1.0)
+	if fertig() != 5 or rechnen() != 0 or gewaehlt(3) != 0 or not main.waechter.blockiert(3):
+		f.append("neue runde %s" % [main.prog.kap])
+	main.unlocked_zone = 5
+	main.prog["waechter"] = 6
+	_host(1.0)
+	if fertig() != 5 or int(main.prog.kap.r) != 1:
+		f.append("neue runde kapitel 1 %s" % [main.prog.kap])
+	main.season = saison
 	main.won = won
 	main.unlocked_zone = uz
 	main.money = geld

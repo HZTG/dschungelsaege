@@ -72,6 +72,8 @@ func _now() -> float:
 
 
 func anzahl() -> int:
+	if main.season >= 2:  # Steine und Expeditions-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
+		return main.MAX_ZONE - AB_ZONE + 1
 	return maxi(0, mini(int(main.prog.get("waechter", main.unlocked_zone)), main.MAX_ZONE) - AB_ZONE + 1)
 
 

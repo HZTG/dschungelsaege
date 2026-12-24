@@ -95,6 +95,9 @@ static func fragen(main: Node, e: Dictionary) -> void:
 	dunkel.color = Color(0.04, 0.03, 0.02, 0.72)
 	dunkel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.add_child(dunkel)
+	var tafel: Control = main.startmenu.tafel  # sonst schaut rings um die Frage halbe Schrift hervor
+	tafel.modulate.a = 0.0
+	dunkel.tree_exited.connect(func(): if is_instance_valid(tafel): tafel.modulate.a = 1.0)
 	var mitte := CenterContainer.new()
 	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dunkel.add_child(mitte)
