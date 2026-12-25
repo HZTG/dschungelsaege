@@ -31,7 +31,7 @@ const LEUTE := {
 	14: ["Karawane", "Ich bringe Sirup! Na ja, ich habe welchen getragen. Und gekostet.", ["Der Händler will Sirup gegen einen Teppich tauschen. Ich denke nach.", "Alles hier klebt ein bisschen. Das bin leider ich."], "Mein Sirup kocht über! Tschüss!", "honig"],
 	15: ["Badehaus", "Zwick! Keine Angst, sie macht das zur Begrüßung.", ["Meine Krabbe wollte mal warm baden.", "Sie sagt, das Wasser ist prima. Sie sagt es mit der Schere."], "Komm, Krabbe. Nein, die Seife bleibt hier.", "fisch"],
 	16: ["schmiede", "Endlich ein Ort, der so heiß ist wie zu Hause!", ["Für ein Feuer ohne Vulkan ist das gar nicht schlecht.", "Ich messe mal. Heiß. Das habe ich mir gedacht."], "Mir wird kalt. Ich gehe zurück zum Vulkan.", "gluterz"],
-	17: ["Koehlerplatz", "Hust. Tag auch. Wie läuft eure Kohle?", ["Der Rauch ist blau. Blau ist gut.", "Ihr habt sauber gestapelt. Mein Bruder kann das nicht."], "Hust. War schön. Jetzt brauche ich ein Bad.", "kohle"],
+	17: ["Koehlerplatz", "Hust. Tag auch. Wie läuft eure Kohle?", ["Der Meiler duftet. Duften ist gut.", "Ihr habt sauber gestapelt. Mein Bruder kann das nicht."], "Hust. War schön. Jetzt brauche ich ein Bad.", "kohle"],
 	18: ["Museum", "Kling, klang! Habt ihr hier Kristalle?", ["Der funkelt links herum. Das können nur wenige.", "Wenn alle still sind, summt die Vitrine."], "Kling, klang, ich geh dann mal lang!", "kristall"],
 	19: ["Harzkueche", "Hihihi! Ich rieche einen Kessel!", ["Ein Löffel Harz, zwei Löffel Geduld. Oder umgekehrt?", "Meine Suppe zu Hause ist leider weggelaufen."], "Hihihi! Mein Pilz ruft. Er ruft wirklich.", "pilz"],
 	20: ["Tierhaus", "Habt ihr mein Lama gesehen? Es sieht aus wie eine Wolke.", ["Guten Tag, Tier. Bist du eine Wolke? Nein? Schade.", "Die Tiere hier haben es warm. Meine auch, die sind aus Wolle."], "Da oben ist es! Nein, das war eine echte Wolke.", "banane"],
@@ -332,6 +332,7 @@ func selbsttest() -> Array:
 	kommt(3)
 	main.local_player.global_position = gaeste[0].p + Vector3(1, 0, 0)
 	main.prog["besuch"] = {}
+	main.inv[1] = {}
 	var vorher := int(main.inv.get(1, {}).get("samen", 0))
 	req_reden(3)
 	req_reden(3)

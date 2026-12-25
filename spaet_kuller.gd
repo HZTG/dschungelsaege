@@ -177,7 +177,9 @@ func setze(d: Array) -> void:
 # ---------------------------------------------------------------- Bauen
 
 func _t(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
-	return teil_aus(D199, mesh, pos, ry, eltern)
+	var mi := teil_aus(D199, mesh, pos, ry, eltern)
+	mi.material_override = null  # dieses Modell hat eigene Farben, keine an den Ecken
+	return mi
 
 
 func bauen() -> void:
