@@ -38,10 +38,10 @@ const BAU := {
 	"wette": ["Wetter-Wette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
 	"rad": ["Glücksrad", 4, 0.2, ["rad"], "Drehen und gewinnen"],
 	"halle": ["Glücks-Halle", 4, 0.45, ["Halle"], "Automaten und Hüte"],
-	"duell": ["Duell-Platz", 4, 0.15, ["DuellPlatz"], "Um die Wette sägen"],
+	"duell": ["Holzfäller-Duell", 4, 0.15, ["DuellPlatz"], "Um die Wette sägen"],
 	"schreinerei": ["Schreinerei", 4, 0.55, ["schreinerei"], "Möbel für Kunden bauen"],
 	"natur": ["Natur-Ecke", 4, 0.25, ["NaturEcke"], "Bonsai und Blätter-Album"],
-	"trophaeen": ["Trophäen-Haus", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
+	"trophaeen": ["Trophäen", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
 	"waschbach": ["Waschbach", 4, 0.3, ["Waschbach"], "Goldstaub waschen"],
 	"schule": ["Helfer-Schule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
@@ -223,7 +223,7 @@ func req_bauen(k: String) -> void:
 	if p == null or main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0:
 		return
 	if main.money < preis(k):
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(preis(k)))
+		main._tell(s, main.geld_fehlt(preis(k)))
 		return
 	main.money -= preis(k)
 	beginnen(k, dauer(k), main._pname(s))

@@ -101,7 +101,7 @@ func fill_werte() -> void:
 		b.add_theme_font_size_override("font_size", 28)
 		g.balken(g.spalte(c), lv, mx, "%d / %d" % [lv, mx])
 	var alv := int(main.prog.get("axe_lvl", 0))
-	var ac: PanelContainer = g.kachel(grid, "tool%d" % main.tool_m(main.tool_tier()), main.guistil.GOLD, "Axt \"%s\"  ·  Level %d" % [g.roh(str(main.prog.get("axe_name", "Berta"))), alv + 1], "[color=#2f7a1f][b]+%d %% Schaden[/b][/color]" % (alv * 3), [])
+	var ac: PanelContainer = g.kachel(grid, "tool%d" % main.tool_m(main.tool_tier()), main.guistil.GOLD, "Axt \"%s\"  ·  Level %d" % [g.roh(str(main.prog.get("axe_name", "Hedwig"))), alv + 1], "[color=#2f7a1f][b]+%d %% Schaden[/b][/color]" % (alv * 3), [])
 	g.balken(g.spalte(ac), float(main.prog.get("axe_xp", 0.0)), main.axe_need(alv), "", Color(0.95, 0.68, 0.22))
 	g.leiste(ob, "Rollen: werden von selbst besser" + ("  ·  du bist %s" % main.main_role(me) if main.main_role(me) != "" else ""))
 	var rg: GridContainer = g.raster(ob)

@@ -28,7 +28,7 @@ const WOHER := {
 	"grillfisch": ["Grill einen Barsch am Lagerfeuer.", "feuer"],
 	"stuhl": [SCHREINER, "schreinerei"], "tisch": [SCHREINER, "schreinerei"], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
 	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei"], "fass": [SCHREINER, "schreinerei"], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei"],
-	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Bruno kauft sie gern."],
+	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Konrad kauft sie gern."],
 	"karte": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
 	"samen": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule. Glühende Bäume geben es bei Sonnenaufgang.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
 	"tabak": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."], "gras": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."],
@@ -180,7 +180,7 @@ func gemerkt() -> Dictionary:
 		"kauf":
 			for e in main.raten.liste:
 				if e.id == id:
-					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else tr("Dir fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
+					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else tr("Es fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
 						"pos": e.pos if e.geht else Vector3.INF, "ort": e.ort, "wichtig": e.geht}
 	return {}
 

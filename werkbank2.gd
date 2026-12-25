@@ -196,7 +196,7 @@ func grund(t: Array) -> String:
 	var nb: Dictionary = main.BASE_LEVELS[main.base_level]
 	if main.wood_store < int(nb.wood):
 		return "Camp ausbauen: zu wenig Holz im Lager (%d/%d)" % [main.wood_store, int(nb.wood)]
-	return "Camp ausbauen: zu wenig Geld (%s / %s)" % [main.fmt(main.money), main.fmt(main.basis_preis())]
+	return "Camp ausbauen: es fehlen noch %s Geld" % main.fmt(main.basis_preis() - main.money)
 
 
 func prompt(t: Array) -> String:
