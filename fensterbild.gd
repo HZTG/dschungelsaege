@@ -131,7 +131,7 @@ static func liste(m: Node) -> Array:
 	var l := []
 	for i in 4:
 		l.append(["inventar%d" % i, auf.call("inventar", func(): m.inv_tab = i)])
-	for i in 7:
+	for i in range(-1, 7):  # -1 = Pause
 		l.append(["einstellungen%d" % i, auf.call("einstellungen", func(): m.einst_tab = i)])
 	l.append(["einstellungen_lizenz", func():
 		m.einst_tab = 6

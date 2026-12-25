@@ -49,6 +49,9 @@ static func posen(main: Node, teil: String) -> void:
 	if teil == "schilder":  # Update 196: Schilder und Aussehen, jedes aus der Nähe
 		_schilder(main, luft, flug)
 		return
+	if teil == "acht":  # Update 200: acht Orte ohne gute Nahaufnahme, jeder aus Spielerhöhe, schräg von oben und von der Seite
+		_acht(main, flug)
+		return
 	if teil == "tafeln":  # die vier Tafel-Gruppen am Lagerfeuer: von oben und jede aus der Sicht vom Feuer
 		main.unlocked_zone = 10
 		for v in [["oben", Vector3(0, 27, 0.1), Vector3.ZERO], ["schraeg", Vector3(0, 9, 21), Vector3(0, 0, -2)], ["schraeg2", Vector3(0, 9, -21), Vector3(0, 0, 2)],
@@ -336,6 +339,33 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 		var o := LP.ort("Post")
 		main._pose(o + Basis(Vector3.UP, LP.dreh("Post")) * Vector3(1.9, 0.3, -2.6), o + Basis(Vector3.UP, LP.dreh("Post")) * Vector3(1.9, 0, 0), 0.0)
 		await main.get_tree().create_timer(2.0).timeout])
+
+
+static func _acht(main: Node, flug: Camera3D) -> void:
+	main.unlocked_zone = 12
+	main.local_player.scale = Vector3.ONE * 0.01  # nicht im eigenen Kopf stehen
+	main.prog["park"] = {"figuren": [{"m": "Baer", "q": 92.0, "von": "Adrian"}, {"m": "Affe", "q": 70.0, "von": "Lumi"}, {"m": "Totem", "q": 85.0, "von": "Adrian"}], "bock": {}}
+	main.prog["bauwerk"] = {"stufe": 8, "holz": 40, "brett": 20, "kohle": 2, "saege": 0, "bau": 0.0, "wer": {}}
+	main.prog["denkmal"] = [{"s": 1, "st": 2, "n": "Adrian, Lumi", "w": "Lumi", "h": 6.2}]
+	main.prog["haus"] = {str(main.local_player.player_name): {"st": 3, "holz": 50.0, "m": {"bett": 1, "ofen": 1}}}
+	for k in ["AussichtsTurm", "SkulpturenPark", "NaturEcke", "trophaeen", "Denkmal", "Grundstueck0", "Waechter", "DuellPlatz"]:
+		var e: Array = LP.PLAN[k]
+		var gr := maxf(e[3], e[4])
+		for v in [["auge", Vector3(gr * 0.15, 1.7, -float(e[4]) * 0.5 - 2.0 - gr * 0.35), 1.6], ["oben", Vector3(-gr * 0.55, 3.5 + gr * 0.55, -float(e[4]) * 0.5 - gr * 0.55), 0.8], ["seite", Vector3(gr * 0.5 + 2.5, 2.4, -float(e[4]) * 0.5 - 1.0), 1.2]]:
+			main.shot_posen.append(["acht_%s_%s" % [k.to_lower(), v[0]], func():
+				main.day_time = 0.5
+				main.open_overlay("")
+				main.ui_root.visible = false
+				var t := Transform3D(Basis(Vector3.UP, LP.dreh(k)), LP.ort(k))
+				main.local_player.position = t * Vector3(v[1].x, 0.5, v[1].z)
+				await main.get_tree().create_timer(2.5).timeout  # schrift.gd passt Schilder erst in der Nähe ein
+				flug.look_at_from_position(t * (v[1] as Vector3), t * Vector3(0, v[2] * (3.0 if k == "AussichtsTurm" else 1.0), 0))
+				flug.current = true])
+	var vorn: Callable = main.shot_posen.filter(func(x): return x[0] == "acht_trophaeen_auge")[0][1]
+	main.shot_posen.append(["acht_trophaeen_voll", func():
+		main.trophies = [0, 1, 2, 3, 4]
+		main._update_trophies()
+		await vorn.call()])
 
 
 static func zahl(main: Node) -> void:

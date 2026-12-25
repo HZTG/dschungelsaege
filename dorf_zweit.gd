@@ -388,6 +388,7 @@ func _g_rutschen() -> void:
 	var lp: Node3D = main.local_player
 	if not await _druecke(ku.welt(ku.P(0, ku.KORB_R + 2.2, 0.3)), ku.welt(ku.P(0, ku.KORB_R, 0.5)), "\"selbst\""):
 		return
+	await _bis("der Gastgeber lässt mich rutschen", func(): return lp.ride_t >= 0.0 and ku.besetzt > 0.0, 5.0)
 	var oben := 0.0
 	var korb := 0.0
 	var t := 0.0

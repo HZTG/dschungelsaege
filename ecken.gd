@@ -37,7 +37,7 @@ const TIPPS := [
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
-	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In jeder Zone wartet einer davon.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
 	"Tipp: Wer rennt, erschreckt die Tapir-Kinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
@@ -188,10 +188,19 @@ func mischen(saat: int, runde := 1, neu := []) -> PackedStringArray:
 		var h: String = arten[j]
 		arten[j] = arten[t]
 		arten[t] = h
+	var zweite := []
+	var fehlt := arten.duplicate()
 	for platz in neu:
 		var i := int(platz)
 		if i >= (NEU_AB - 1) * JE_ZONE and i < n and _frei_fuer_neu(aus[i]):
-			aus[i] = arten[(i / JE_ZONE - NEU_AB + 1) % arten.size()]
+			var art: String = arten[(i / JE_ZONE - NEU_AB + 1) % arten.size()]
+			if art in fehlt:
+				aus[i] = art
+				fehlt.erase(art)
+			else:
+				zweite.append(i)
+	for i in zweite.slice(0, fehlt.size()):   # Update 200: ihre eigene Zone ist von großen Orten voll, sie zieht in eine andere
+		aus[i] = fehlt.pop_front()
 	return aus
 
 
@@ -200,17 +209,31 @@ func _frei_fuer_neu(art: String) -> bool:
 
 
 ## Host: in jeder Zone ab 11 bekommt ein Platz eine neue Art. In alten Spielständen nur Plätze, die noch keiner gesehen hat.
-func neue_plaetze(saat: int, runde: int) -> Array:
+## Sind in einer Zone beide Plätze belegt, bekommt eine andere Zone zwei, damit jede Art da ist. schon: was der Spielstand schon hat
+func neue_plaetze(saat: int, runde: int, schon := []) -> Array:
 	var a := mischen(saat, runde)
-	var aus := []
+	var aus := schon.map(func(i): return int(i))
+	for i in aus:
+		a[i] = ""
 	for zo in range(NEU_AB - 1, main.MAX_ZONE):
+		if aus.any(func(i): return i / JE_ZONE == zo):
+			continue
 		var wahl := -1   # von beiden Plätzen der, dessen alte Art es im Wald öfter gibt: keine soll ganz verschwinden
 		for i in range(zo * JE_ZONE, (zo + 1) * JE_ZONE):
-			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and (wahl < 0 or a.count(a[i]) > a.count(a[wahl])):
+			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and a.count(a[i]) > (1 if wahl < 0 else a.count(a[wahl])):
 				wahl = i
 		if wahl >= 0:
 			aus.append(wahl)
 			a[wahl] = ""
+	while aus.size() < NEU.size():
+		var wahl := -1
+		for i in range((NEU_AB - 1) * JE_ZONE, a.size()):
+			if a[i] != "" and _frei_fuer_neu(a[i]) and stand_von(i) == 0 and a.count(a[i]) > (1 if wahl < 0 else a.count(a[wahl])):
+				wahl = i
+		if wahl < 0:
+			break
+		aus.append(wahl)
+		a[wahl] = ""
 	return aus
 
 
@@ -347,9 +370,11 @@ func _process(delta: float) -> void:
 			daten()["s"] = randi() % 1000000000
 			main.sync_prog.rpc(main.prog)
 		var saat := int(main.prog.get("eck", {}).get("s", -1))
-		if host and not daten().has("n"):
-			daten()["n"] = neue_plaetze(saat, main.season)
-			main.sync_prog.rpc(main.prog)
+		if host and (saat != _saat or main.season != _runde or not daten().has("n")):
+			var n := neue_plaetze(saat, main.season, daten().get("n", []))
+			if not daten().has("n") or n.size() > daten().n.size():   # Update 200: auch alte Stände bekommen, was fehlt
+				daten()["n"] = n
+				main.sync_prog.rpc(main.prog)
 		if saat >= 0 and (saat != _saat or main.season != _runde or daten().get("n", []) != _neu):
 			aufstellen(saat)
 		if host:
@@ -671,6 +696,24 @@ func selbsttest() -> Array:
 		for i in a.size():
 			if not i in neu and a[i] != b[i]:
 				f.append("ecken alt bleibt %d" % i)
+	for r in range(1, 6):   # Update 200: jede Art in jeder Welt, und kein anderer Ort verschwindet
+		for saat in range(1, 41):
+			var a := mischen(saat, r)
+			var neu := neue_plaetze(saat, r)
+			var b := mischen(saat, r, neu)
+			for art in NEU:
+				if b.count(art) != 1:
+					f.append("ecken Runde %d Welt %d: %s steht %d mal da" % [r, saat, art, b.count(art)])
+			for i in a.size():
+				if not i in neu and a[i] != b[i] or i in neu and not a[i] in b:
+					f.append("ecken Runde %d Welt %d: %s ist weg" % [r, saat, a[i]])
+			if neue_plaetze(saat, r, neu) != neu:
+				f.append("ecken Runde %d Welt %d: Plätze wechseln" % [r, saat])
+			var halb := neu.slice(0, 9)   # ein Stand von früher behält, was dasteht
+			var c := mischen(saat, r, halb)
+			var voll := mischen(saat, r, neue_plaetze(saat, r, halb))
+			if halb.any(func(i): return c[i] != voll[i]) or NEU.any(func(q): return not q in voll):
+				f.append("ecken Runde %d Welt %d: alter Stand" % [r, saat])
 	daten().f = {"20": 2, "21": 2}   # alter Spielstand: was schon gefunden ist, bleibt stehen
 	if neue_plaetze(160, 1).any(func(q): return q < 22):
 		f.append("ecken gefunden ersetzt")
