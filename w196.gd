@@ -66,8 +66,6 @@ func posen(main) -> void:
 			(fk.wetterwette.symbole[a][0] as Node3D).visible = a == "wind"
 		await w.call(0.5)])
 	sp.append(["album", func():
-		fk.fotos.album_oeffnen()
-		await w.call(1.0)
 		m.prog.fotowand = {"album": [{"id": 1, "motiv": "baum", "von": "Holzfäller89", "z": 1}, {"id": 2, "motiv": "opa", "von": "Holzfäller89", "z": 1}, {"id": 3, "motiv": "", "von": "Mo", "z": 9}]}
 		fk.fotos.album_oeffnen()
 		fk.natur.buch.blaettern(1)
@@ -83,16 +81,18 @@ func posen(main) -> void:
 		m.geschichten.warte.geschafft = 2
 		m._fill_overlay()
 		await w.call(2.0)])
-	sp.append(["name_nah", func():
-		m.open_overlay("")
-		var o: Vector3 = m.station_pos.get("lager", m.SPAWN) if "station_pos" in m else m.SPAWN
-		for l in m.get_tree().get_nodes_in_group("wname"):
-			if l is Label3D and "LAGER" in l.text.to_upper() and l.is_visible_in_tree():
-				o = l.global_position
-				print("NAME ", l.text, " ", l.font_size, " ", o)
-				break
-		m._pose(o * Vector3(1, 0, 1) + Vector3(0, 0.3, 1.8), o, 0.35)
-		await w.call(2.0)])
+	for d in [2.2, 8.0]:
+		sp.append(["name_%d" % int(d), func():
+			m.open_overlay("")
+			var o := Vector3.ZERO
+			for l in m.get_tree().get_nodes_in_group("wname"):
+				if l is Label3D and "LAGER" in l.text.to_upper():
+					print("NAME ", l.text, " ", l.font_size, " ", l.global_position)
+					if o == Vector3.ZERO and "/" in l.text:
+						o = l.global_position
+			var zu: Vector3 = (m._flat(m.FIRE_POS) - o) * Vector3(1, 0, 1)
+			m._pose(o * Vector3(1, 0, 1) + zu.normalized() * d + Vector3(0, 0.3, 0), o, atan2(o.y - 1.8, d))
+			await w.call(2.0)])
 	for lv in [0, 2]:
 		sp.append(["fabrik%d" % lv, func():
 			m.sync_fab({"open": true, "lvl": [lv, lv, lv, lv, lv], "helper": [false, false, false, false, false], "power": 0, "lager": 0})
@@ -161,6 +161,5 @@ func posen(main) -> void:
 		m._pose(m.lichtung_pos(5) + Vector3(0, 0.5, 0), m.FIRE_POS, 0.0)
 		m.build_all_near(m.local_player.position)
 		await w.call(2.0)
-		pass
 		m._pose(m.SPAWN + Vector3(0, 0.5, 4), m.FIRE_POS, 0.0)
-		await w.call(1.0)])
+		await w.call(1.2)])

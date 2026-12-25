@@ -111,6 +111,9 @@ func _aufnehmen(l: Label3D) -> void:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
 		e.os = 0
+		if not b.is_empty() and _kontrast(b.licht, l.modulate) >= KONTRAST:  # ohne Zettel hält ein heller Saum die Schrift nachts und im Schatten lesbar
+			e.os = l.font_size / 4
+			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
 		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)
@@ -254,14 +257,10 @@ func _einpassen(g: Dictionary) -> void:
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
 		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
-	if not "--altzettel" in OS.get_cmdline_user_args() and b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
+	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
 		if is_instance_valid(g.papier):
 			g.papier.queue_free()
 			g.papier = null
-		if "--randhell" in OS.get_cmdline_user_args():
-			for p in voll:
-				p[0].l.outline_modulate = Color(0.9, 0.8, 0.6, 0.55)
-				p[0].l.outline_size = p[0].l.font_size / 6
 		return
 	_papier(g, feld, z)
 

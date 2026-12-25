@@ -935,6 +935,8 @@ func _zone_wechsel(z: int, im_wald: bool) -> void:
 	if neu == titel_z:
 		return
 	titel_z = neu
+	if neu == 0:
+		main.meld.zone_weg()
 	if neu < 1 or alt == 0:
 		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
@@ -1018,6 +1020,8 @@ func selbsttest() -> Array:
 	_zone_wechsel(25, false)  # Insel
 	if titel_cd.keys() != [1] or zone_jetzt != 25:
 		f.append("zonen: Titel im Wald %s" % [titel_cd])
+	if main.meld.schlange.any(func(d): return d.art == "zone") or main.meld.jetzt.get("art", "") == "zone" and main.meld.alter < main.meld.dauer():
+		f.append("zonen: Wald-Titel steht noch im Camp")
 	zone_jetzt = alt[0]
 	titel_z = alt[1]
 	titel_cd = alt[2]
