@@ -136,7 +136,7 @@ func _klaenge() -> void:
 ## Ein Ton je Instrument (G4), die anderen sieben liegen höchstens eine Quinte daneben
 static func _welle(i: int) -> AudioStreamWAV:
 	var rate := 22050
-	var f := roundf(440.0 * pow(2.0, (NOTEN[4] - 69) / 12.0))
+	var f := roundf(440.0 * pow(2.0, (67 - 69) / 12.0))
 	var halten := i in [1, 2, ORGEL]
 	var n := int(rate * (1.4 if halten else (1.0 if i == 0 else 0.38)))
 	var b := PackedByteArray()

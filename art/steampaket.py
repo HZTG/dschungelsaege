@@ -4,7 +4,7 @@ Aufruf: python3 art/steampaket.py build/steam/Dschungelsaege.x86_64 [liste.txt] 
 import re, struct, sys
 
 VERBOTEN = re.compile(r"^(update|build|art|android|addons)/|(^|/)roll(3d)?\.gd|rausch\.gdshader|"
-                      r"^icons/(automat|opa|pc_taverne|st_geheim|st_halle|item_(tabak|gras|zigarette|joint|zigarre|tabakpflanze|graspflanze))\.png", re.I)
+                      r"^icons/(automat|opa|pc_taverne|st_geheim|st_halle|st_rad|item_(tabak|gras|zigarette|joint|zigarre|tabakpflanze|graspflanze))\.png", re.I)
 
 
 def dateien(pfad):

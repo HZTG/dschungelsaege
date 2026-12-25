@@ -8,7 +8,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/regal.glb"
-const SORTEN := ["harz", "juwel", "kupfer", "eisen", "gluterz", "kristall", "bernstein", "fossil", "relikt", "tabak", "gras", "eiskristall"]
+const SORTEN := ["harz", "juwel", "kupfer", "eisen", "gluterz", "kristall", "bernstein", "eiskristall", "tabak", "gras", "fossil", "relikt", "obsidian"]  # unten rechts die Museums-Funde
 const FUND := ["samen", "edelholz", "schnipsel", "kohle"]  # Update 120: Fund-Ecke (Erkundung, Baumschule, Kohlenmeiler), nicht zum Einräumen
 const FUND_X := 2.3
 const PLATZ := AABB(Vector3(-1.8, 0.1, -0.75), Vector3(4.65, 2.8, 1.5))
@@ -44,17 +44,27 @@ func bauen() -> void:
 		var k: String = SORTEN[i]
 		var a := Node3D.new()
 		a.position = Vector3(-1.17 + (i % 4) * 0.78, 1.73 - (i / 4) * 0.7, -0.05)
+		var eng := k in ["tabak", "gras"]  # teilen sich ein Fach
+		if i > 8:
+			a.position = Vector3(-1.17 + (i - 9) * 0.78, 0.33, -0.05)
+		if eng:
+			a.position.x = -1.36 if k == "tabak" else -0.98
+			a.scale = Vector3.ONE * 0.55
 		node.add_child(a)
 		var l := Label3D.new()
 		l.font = main.font_bold
 		l.font_size = 22
-		l.pixel_size = 0.004
+		l.pixel_size = 0.004 if not eng else 0.0058
 		l.outline_size = 6
 		l.modulate = Color(1, 0.95, 0.85)
 		l.position = Vector3(0, 0.05, -0.36)
 		l.rotation.y = PI
+		if eng:  # beide Namen in die Mitte vom Fach, übereinander
+			l.position.x = 0.345 if k == "tabak" else -0.345
+			l.position.y = 0.05 if k == "tabak" else 0.6
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
+	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.39, 0.88, -0.42), 20, Color(1, 0.86, 0.5))
 	_fund_ecke()
 	_platz()
 
@@ -250,7 +260,7 @@ func _karte() -> void:
 	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):
 			any = true
-			s += "\n%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
+			s += ("\nMuseums-Fund " if k in main.SACHEN.MUSEUM else "\n") + "%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
 	if not any:
 		s += "\n[color=#6b4a1e]Noch leer. Harz, Erze und Juwelen hier reinlegen![/color]"
 	st.fremd = [node.global_position + Vector3(1.9, 1.6, 0), main.icon_tex("st_truhe"), s]

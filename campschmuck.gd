@@ -24,7 +24,7 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[13.8, 45.0], [13.8, 135.0], [13.8, -135.0], [13.8, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb"]
 const TAG_E := 0.5
@@ -171,10 +171,12 @@ func _merken(d: String, k: String, xf: Transform3D, ab: AABB) -> void:
 
 func _fahne(f: Array) -> void:
 	var ab := _mass("Mast")
-	for i in 14:  # rückt am Kreis entlang, bis der Platz frei ist
+	for n in 80:  # rückt am Kreis entlang (dann etwas weiter innen oder außen), bis der Platz frei ist
+		var i := n % 20
 		var a := deg_to_rad(float(f[1]) + (1.0 if i % 2 else -1.0) * ceilf(i * 0.5) * 2.2)
-		var xf := Transform3D(Basis(), LP.MITTE + Vector3(cos(a), 0, sin(a)) * float(f[0]))
-		if _passt(xf, ab):
+		var xf := Transform3D(Basis(), LP.MITTE + Vector3(cos(a), 0, sin(a)) * (float(f[0]) + [0.0, -1.2, 1.2, 2.4][n / 20]))
+		var tuch: Vector3 = xf.origin + Vector3(0.9, 0, 0).rotated(Vector3.UP, 0.5)  # das Tuch weht nicht durch ein Tafel-Schild
+		if _passt(xf, ab) and LP.gruppen_pfosten().all(func(p): return p.distance_to(tuch) > 2.3):
 			_merken("Mast", LP.viertel_bei(xf.origin), xf, ab)
 			return
 
@@ -371,7 +373,13 @@ func _ketten() -> void:
 	var r: float = main.campwege.PLATZ_R + 0.9
 	for i in 4:
 		var a := PI / 8 + i * PI / 2
-		paare.append([LP.MITTE + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 3.0, 0), LP.MITTE + Vector3(cos(a + PI / 4), 0, sin(a + PI / 4)) * r + Vector3(0, 3.0, 0), 0.5])
+		var enden := []
+		for w in [a, a + PI / 4]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
+			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
+			for q in platz_lat:
+				p = q if q.distance_to(p) < 3.6 else p
+			enden.append(p + Vector3(0, 3.0, 0))
+		paare.append(enden + [0.5])
 	if main.funktionen and main.funktionen.taverne and main.funktionen.taverne.node:
 		var t: Transform3D = main.funktionen.taverne.node.global_transform
 		var ecken := [Vector3(-4.0, 3.2, 1.1), Vector3(-4.6, 2.95, -8.6), Vector3(4.6, 2.95, -8.6), Vector3(4.6, 2.95, -1.0), Vector3(4.0, 3.2, 1.1)]

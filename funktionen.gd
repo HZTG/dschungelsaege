@@ -35,6 +35,7 @@ var lustig: Node       # Quatsch-Medaillen
 var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
 var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
 var gerede: Node       # Leute reden über dich
+var aufstellen: Node   # Möbel aus dem Rucksack im Camp aufstellen
 var gepaeck: Node      # Rucksack-Fenster, Suche, Merkzettel
 var erklaer: Node      # [Alt] und zeigen
 var ort_auf: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
@@ -175,6 +176,10 @@ func _ready() -> void:
 	sprechblasen = SPRECHBLASEN.new()
 	sprechblasen.main = main
 	add_child(sprechblasen)
+	aufstellen = load("res://aufstellen.gd").new()
+	aufstellen.name = "Aufstellen"
+	aufstellen.main = main
+	add_child(aufstellen)
 
 
 func bauen() -> void:
@@ -764,7 +769,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and s != "wuensche":
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "museum", "aufstellen"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()
@@ -806,6 +811,7 @@ func selbsttest() -> Array:
 	for m in module:
 		f.append_array(m.selbsttest())
 	f.append_array(sprechblasen.selbsttest())
+	f.append_array(aufstellen.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
 		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):

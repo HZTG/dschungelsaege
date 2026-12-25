@@ -19,6 +19,8 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var node: Node3D              # Hütten-Reihe
+const WAND_G := 0.9          # Update 194: etwas schmaler, damit die Team-Wand in ihr Viertel passt
+
 var wand: Node3D
 var bilder: Array = []        # [{n, name, zeile, wimpel, bueste, wer, sk}]
 var huetten: Array = []       # [{n, haus, tuer, mat, licht, schild, frei, form, wer}]
@@ -99,7 +101,8 @@ func bauen() -> void:
 	main.add_child(wand)
 	fk.teil(wand, "funde", "LeuteWand", Vector3.ZERO)
 	_schrift(wand, "UNSERE GESICHTER", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
-	fk.kollision(wand, [[Vector3(5.0, 3.8, 0.4), Vector3(0, 1.9, 0.25)]])
+	wand.scale = Vector3.ONE * WAND_G
+	fk.kollision(wand, [[Vector3(4.5, 3.4, 0.36), Vector3(0, 1.7, 0.22)]]).scale = Vector3.ONE / WAND_G  # Körper behalten echte Meter
 	for i in BILDER:
 		var n := Node3D.new()
 		n.position = Vector3(1.695 - (i % 4) * 1.13, 2.42 - (i / 4) * 1.32, 0.18)  # von vorn gesehen links oben anfangen

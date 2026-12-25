@@ -121,16 +121,18 @@ func streichen(fahne: Color, tor: Color) -> void:
 		w[0].albedo_color = fahne if fahne.a > 0.0 else w[1]
 
 
-## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand weiter.
+## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand oder nach außen weiter.
 static func platz_laternen() -> Array:
 	var out := []
 	for i in 8:
-		for w in [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]:
-			var a: float = PI / 8 + i * PI / 4 + w
-			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
+		for w in range(14):
+			var a: float = PI / 8 + i * PI / 4 + [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24][w % 7]
+			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + (0.9 if w < 7 else 1.7))
 			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:
-				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
+				frei = frei and not LP._drin(LP.PLAN[k], p, 0.75)
+			for q in LP.gruppen_pfosten():
+				frei = frei and p.distance_to(q) > 0.8
 			if frei:
 				out.append(p)
 				break

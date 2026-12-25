@@ -1,11 +1,9 @@
 extends Node
 ## v17: Fritz' Jukebox. Spielt Melodien als gezupfte Gitarre (Karplus-Strong, im Spiel erzeugt).
 ## Lieder: eigene Lieder als Text, eigene MIDI-Dateien in user://lieder/,
-## und eine Online-Bibliothek (lieder/index.json im GitHub-Repo), die mit 1 Klick geladen wird.
+## und die Bibliothek (lieder/index.json, liegt mit im Spiel), aus der ein Klick ein Lied zu den eigenen legt.
 
-const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
-const LIB_STEAM := "res://lieder/"   # auf Steam liegt die Bibliothek im Paket (addons/steam_paket), dort wird nichts aus dem Netz geholt
-const PLATTFORM := preload("res://plattform.gd")
+const LIB := "res://lieder/"   # ins Paket kommt der Ordner durch addons/steam_paket
 const DIR := "user://lieder/"
 const RATE := 32000
 const SATZ := preload("res://bandsatz.gd")
@@ -531,38 +529,14 @@ func import_files(files: PackedStringArray) -> Array:
 	return added
 
 
-# ---------------------------------------------------------------- Online-Bibliothek
+# ---------------------------------------------------------------- Bibliothek
 
 var lib: Array = []        # [{"t": Titel, "f": Datei}]
-var lib_state := ""        # "", "laedt", "ok", "fehler"
 signal lib_changed
 
 
 func fetch_library() -> void:
-	if lib_state == "laedt":
-		return
-	if PLATTFORM.steam():
-		var da = JSON.parse_string(FileAccess.get_file_as_string(LIB_STEAM + "index.json"))
-		lib = da if da is Array else []
-		lib_state = "ok" if da is Array else "fehler"
-		lib_changed.emit.call_deferred()
-		return
-	lib_state = "laedt"
-	var h := HTTPRequest.new()
-	add_child(h)
-	h.request_completed.connect(func(res, code, _hd, body):
-		h.queue_free()
-		if res == HTTPRequest.RESULT_SUCCESS and code == 200:
-			var j = JSON.parse_string(body.get_string_from_utf8())
-			if j is Array:
-				lib = j
-				lib_state = "ok"
-				lib_changed.emit()
-				return
-		lib_state = "fehler"
-		lib_changed.emit())
-	if h.request(LIB_URL + "index.json") != OK:
-		lib_state = "fehler"
+	lib = JSON.parse_string(FileAccess.get_file_as_string(LIB + "index.json"))
 
 
 func has_file(f: String) -> bool:
@@ -573,22 +547,11 @@ func download(entry: Dictionary) -> void:
 	var f: String = str(entry.get("f", "")).get_file()
 	if f == "" or not (f.ends_with(".mid")):
 		return
-	if PLATTFORM.steam():
-		var ziel := FileAccess.open(DIR + f, FileAccess.WRITE)
-		if ziel:
-			ziel.store_buffer(FileAccess.get_file_as_bytes(LIB_STEAM + f))
-			ziel.close()
-		lib_changed.emit.call_deferred()
-		return
-	var h := HTTPRequest.new()
-	add_child(h)
-	h.download_file = DIR + f
-	h.request_completed.connect(func(res, code, _hd, _body):
-		h.queue_free()
-		if res != HTTPRequest.RESULT_SUCCESS or code != 200:
-			DirAccess.remove_absolute(DIR + f)
-		lib_changed.emit())
-	h.request(LIB_URL + f)
+	var ziel := FileAccess.open(DIR + f, FileAccess.WRITE)
+	if ziel:
+		ziel.store_buffer(FileAccess.get_file_as_bytes(LIB + f))
+		ziel.close()
+	lib_changed.emit.call_deferred()
 
 
 # ---------------------------------------------------------------- Radio (eigene MP3/OGG)
