@@ -3406,7 +3406,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	lbl.font_size = 48 if type == "gold" else 64
 	lbl.outline_size = 14
 	lbl.modulate = Color(1, 0.9, 0.3) if type != "boss" else Color(1, 0.55, 0.4)
-	lbl.position = Vector3(0, h + r * 3.0 + 6.0, 0)
+	lbl.position = Vector3(0, h + (1.4 if type == "knoten" else r * 3.0 + 6.0), 0)
 	lbl.visibility_range_end = 80.0
 	lbl.modulate.a = 0.85
 	n.add_child(lbl)
