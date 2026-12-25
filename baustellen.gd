@@ -728,7 +728,7 @@ func _neu(k: String, art: String) -> Dictionary:
 	if art == "leer":
 		main.interact.add(tafel, ["bst", k], {"prio": 1, "r": 4.5, "gr": Vector3(2.8, 2.9, 0.6)})
 	else:
-		main.interact.add(n, ["bst", k], {"prio": 1, "r": maxf(b, t) * 0.5 + 4.0, "gr": Vector3(b, 3.4, t)})
+		main.interact.add(n, ["bst", k], {"prio": 1, "r": maxf(b, t) * 0.5 + 4.0, "gr": Vector3(b, 3.4, t), "drin": BAU.has(k)})  # Update 201: auch wer drinnen steht, kann mithämmern
 	if headless:
 		return s
 	_teil(tafel, "Bautafel")
@@ -1378,6 +1378,9 @@ func selbsttest() -> Array:
 		f.append("baustelle: bezahlen")
 	else:
 		var r: float = offen().schmiede[0]
+		_abgleich()
+		if not main.interact.im_bau(["bst", "schmiede"], _grund("schmiede")[0].origin):  # Update 201: drinnen bot [E] die Musik nebenan an
+			f.append("baustelle: wer drinnen steht, kann nicht mithämmern")
 		schlag_ms.clear()
 		req_hau("schmiede")
 		req_hau("schmiede")  # zu schnell: zählt nicht
