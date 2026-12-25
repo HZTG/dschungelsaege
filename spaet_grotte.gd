@@ -52,7 +52,7 @@ static func gier(v: Vector3) -> float:
 
 func dreh() -> Array:
 	var d: Dictionary = main.prog.get("spaet", {}).get("grotte", {})
-	return d.get("s", [3, 5, 2])
+	return d.get("s", [3, 5, 2]).map(func(x): return int(x))  # nach dem Laden sind es Kommazahlen, [0.0] ist nicht [0]
 
 
 func offen() -> bool:

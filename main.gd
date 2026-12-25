@@ -8278,6 +8278,14 @@ func load_game() -> void:
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
 		prog.streak = int(data.prog.get("streak", 0))  # aus der Datei kommt eine Kommazahl, die Serie fing darum jeden Tag wieder bei 1 an
+	for k in ["licht", "bilder", "schaetze", "sternbilder", "puzzle", "enten", "spalten", "lieder"]:
+		if prog.get(k) is Array:
+			prog[k] = _nummern(prog[k])
+	for wer in prog.get("kapitel", {}):
+		prog.kapitel[wer] = _nummern(prog.kapitel[wer])
+	if prog.get("nacht") is Dictionary:
+		for k in ["arten", "gepflueckt"]:
+			prog.nacht[k] = _nummern(prog.nacht.get(k, []))
 	rueckgabe.laden(prog.get("frisch"))
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
@@ -8317,6 +8325,16 @@ func load_game() -> void:
 		stats.keys().map(SPRACHE.person)
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
 		Engine.set_meta("saved_inv", data.inv)
+
+
+## Aus der Datei kommen Kommazahlen, und [2.0] enthält für Godot keine 2: alles Gefundene galt nach dem Laden als neu.
+## Was dadurch doppelt drin steht, fällt hier weg
+func _nummern(l: Array) -> Array:
+	var neu := []
+	for x in l:
+		if not int(x) in neu:
+			neu.append(int(x))
+	return neu
 
 
 ## Update 49: alte Zonen-Nummern (1..15, Inseln 16..18) im Sammelbuch, in der Meisterschaft und bei Auftraegen umrechnen
@@ -11439,6 +11457,11 @@ func _selftest() -> void:
 				fails.append("schiff-liefern")
 		prog.streak = 3
 		fab.brett = [7, 21.5]
+		var gefunden: Array = [prog.get("licht", []), prog.get("puzzle", []), prog.get("kapitel", {})]
+		prog.licht = [2, 5, 2]
+		prog.puzzle = [3]
+		prog.kapitel = {_pname(1): [0, 1]}
+		prog.nacht = {"arten": [4, 4], "pilze": 0, "gepflueckt": []}
 		save_game()
 		var saved_money := money
 		fab.brett = [0, 0.0]
@@ -11453,6 +11476,12 @@ func _selftest() -> void:
 			fails.append("speichern-fabrik")
 		if int(prog.streak) != 3 or fab.brett != [7, 21.5]:
 			fails.append("speichern: Serie %s, Bretter %s" % [prog.streak, fab.brett])
+		if not lichtung_found(5) or prog.licht.size() != 2 or not 3 in prog.puzzle or not 1 in prog.kapitel[_pname(1)] or prog.nacht.arten.size() != 1 or not 4 in prog.nacht.arten:
+			fails.append("speichern: Gefundenes gilt wieder als neu")
+		prog.licht = gefunden[0]
+		prog.puzzle = gefunden[1]
+		prog.kapitel = gefunden[2]
+		prog.erase("nacht")
 		fab.brett = [0, 0.0]
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
 		# Version 9: Prestige
