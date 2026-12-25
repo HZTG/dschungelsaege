@@ -433,6 +433,17 @@ func mat(c: Color) -> Material:
 	return _mats[key]
 
 
+## Umriss für alles, was noch fehlt (Sammlungen, Preistafel): dunkle Form ohne eigene Farben
+func umriss() -> Material:
+	if not _mats.has("umriss"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.3, 0.24, 0.2)
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		m.roughness = 1.0
+		_mats["umriss"] = m
+	return _mats["umriss"]
+
+
 func glas() -> Material:
 	if not _mats.has("glas"):
 		var m := StandardMaterial3D.new()
