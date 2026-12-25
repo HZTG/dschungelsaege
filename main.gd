@@ -8227,7 +8227,7 @@ const PIECES := [
 	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
 	{"name": "Tisch", "cost": 5, "lvl": 1, "r": 1.0},
 	{"name": "Fackel", "cost": 5, "lvl": 1, "r": 0.4},
-	{"name": "Blumenkübel", "m": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
+	{"name": "Blumenkübel", "m": "Blumenkuebel", "f": "blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
 	{"name": "Steinwand", "cost": 15, "lvl": 2, "r": 2.0},
 	{"name": "Wachturm", "cost": 40, "lvl": 2, "r": 2.0},
 	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
@@ -8405,15 +8405,6 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 				l.visible = is_night()
 				l.add_to_group("night_lights")
 				n.add_child(l)
-		8:  # Blumenkuebel
-			_mesh(_cyl(0.5, 0.38, 0.6, 12), Vector3(0, 0.3, 0), Color(0.75, 0.4, 0.25), n)
-			var fc := [Color(1, 0.3, 0.5), Color(1, 0.85, 0.2), Color(0.6, 0.4, 1), Color(1, 1, 1)]
-			for i in 5:
-				var a := TAU * i / 5.0
-				_mesh(_sphere(0.14), Vector3(cos(a) * 0.25, 0.75 + (i % 2) * 0.1, sin(a) * 0.25), fc[i % fc.size()], n)
-			_mesh(_sphere(0.3, 0.5), Vector3(0, 0.62, 0), Color(0.25, 0.6, 0.25), n)
-			if collide:
-				_box(Vector3(0.9, 0.7, 0.9), Vector3(0, 0.35, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
 		9:  # Steinwand
 			for row in 4:
 				for i in 4:
@@ -10989,6 +10980,17 @@ func _selftest() -> void:
 			for n in namen:
 				if not englisch.voll.has(n):
 					fails.append("Name ohne Englisch: " + n)
+		for i in PIECES.size():  # der Blumenkübel war bezahlt und unsichtbar
+			var teil := Node3D.new()
+			add_child(teil)
+			_build_piece(i, teil, true)
+			if teil.find_children("*", "MeshInstance3D", true, false).filter(func(e): return e.mesh != null).is_empty():
+				fails.append("Bauteil unsichtbar: " + str(PIECES[i].name))
+			if _teil_bild(i) == null:
+				fails.append("Bauteil ohne Bild: " + str(PIECES[i].name))
+			teil.free()
+		if hmarkt._an_der_band(hmarkt.bank_pos()):
+			fails.append("Bewerber-Bank steht an der Band")
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -12806,6 +12808,9 @@ func _shot() -> void:
 	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
+		get_tree().quit()
+	if "--bauteilbilder" in args:
+		await preload("res://bauteilbild.gd").new().los(self)
 		get_tree().quit()
 	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
 		get_viewport().disable_3d = true  # sonst dauern die 17 s Spielzeit ohne Grafikkarte über 10 Minuten
@@ -17278,6 +17283,20 @@ var build_bar: HBoxContainer
 var build_bar_key := ""
 
 
+## Bild eines Bauteils. Teile ohne gerendertes Bild aus art/ hat bauteilbild.gd fotografiert (icons/pc_teil<Nummer>.png)
+func _teil_bild(t: int) -> Texture2D:
+	var ic: Texture2D = null
+	if PIECES[t].has("m"):
+		match PIECES[t].get("f", ""):
+			"":
+				ic = icon_tex("pc_" + str(PIECES[t].m).to_lower())
+			"moebel":
+				ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+			"werkstatt", "aexte":
+				ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+	return ic if ic else icon_tex("pc_teil%d" % t)
+
+
 func _build_bar_tick() -> void:
 	if build_bar == null:
 		build_bar = HBoxContainer.new()
@@ -17309,17 +17328,10 @@ func _build_bar_tick() -> void:
 		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
-		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		c.add_child(v)
-		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
-		if PIECES[t].get("f", "") == "moebel":
-			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
-		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
-			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
-		if build_ding != "":
-			ic = icon_tex("item_" + build_ding)
+		var ic := _teil_bild(t) if build_ding == "" else icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -18303,7 +18315,18 @@ func _draw_compass() -> void:
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	namen.sort_custom(func(p, q): return p[0] < q[0])
-	for i in namen_frei(namen.map(func(n): return [n[1], font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x])):
+	var links := 0.0  # zwischen Geld und Ziel-Karte bleiben, sonst steckt ein Name am Rand halb dahinter
+	var rechts := w
+	if hud2 and hud2.quests and hud2.quests.is_visible_in_tree() and stats_panel.is_visible_in_tree():
+		var geld := stats_panel.get_global_rect().end.x - compass.global_position.x + 8.0
+		var karte: float = hud2.quests.kasten.global_position.x - compass.global_position.x - 8.0
+		links = geld if geld > 0.0 and geld < w * 0.3 else 0.0
+		rechts = karte if karte < w and karte > w * 0.7 else w
+	for n in namen:
+		n.append(font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x)
+		var rand: float = minf(n[5], rechts - links) * 0.5
+		n[1] = clampf(n[1], links + rand, rechts - rand)
+	for i in namen_frei(namen.map(func(n): return [n[1], n[5]])):
 		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 

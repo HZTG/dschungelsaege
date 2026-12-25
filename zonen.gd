@@ -115,6 +115,7 @@ var s_extra := 0.0
 var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
+var titel_z := 0       # Zone, deren Titel zuletzt dran war (0 = Camp, Insel, Mine)
 var titel_cd := {}
 var glueh: CPUParticles3D
 var glueh_t := 0.0
@@ -492,7 +493,8 @@ func _process(delta: float) -> void:
 	var pp := lp.global_position
 	var in_hoehle: bool = main.cave_of(pp) >= 0
 	var z: int = 0 if in_hoehle else main.zone_at(pp)
-	_zone_wechsel(z)
+	var weg: float = main._dist_c(pp)
+	_zone_wechsel(z, weg > main.ZR[0] and weg < main.ZR[main.MAX_ZONE])
 	scan_t -= delta
 	if scan_t <= 0.0:
 		scan_t = 0.15
@@ -925,17 +927,20 @@ func licht_ziel(dt: float) -> void:
 	s_sun = s_sun.lerp(li[4], k)
 
 
-func _zone_wechsel(z: int) -> void:
-	if z == zone_jetzt:
-		return
+## Der Titel kommt erst im Wald: im Camp und auf den Inseln gibt es keine Zonen-Regel
+func _zone_wechsel(z: int, im_wald: bool) -> void:
 	var alt := zone_jetzt
 	zone_jetzt = z
-	if z < 1 or alt == 0:
+	var neu := z if im_wald else 0
+	if neu == titel_z:
+		return
+	titel_z = neu
+	if neu < 1 or alt == 0:
 		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
-	titel_cd[z] = jetzt + 600.0
+	titel_cd[z] = jetzt + (600.0 if z > 1 else INF)  # durch Zone 1 geht man bei jedem Weg aus dem Camp
 	main.meld.zone(str(main.ZONES[z].name).to_upper(), main.draussen.wald.regel_text(z))  # Update 160: die Regel der Zone
 
 
@@ -1002,6 +1007,20 @@ func selbsttest() -> Array:
 	for z in range(1, 26):
 		if not LICHT.has(z):
 			f.append("zonen licht fehlt %d" % z)
+	var alt := [zone_jetzt, titel_z, titel_cd]
+	titel_cd = {}
+	zone_jetzt = 1
+	titel_z = 0
+	_zone_wechsel(1, false)
+	if not titel_cd.is_empty():
+		f.append("zonen: Titel im Camp")
+	_zone_wechsel(1, true)
+	_zone_wechsel(25, false)  # Insel
+	if titel_cd.keys() != [1] or zone_jetzt != 25:
+		f.append("zonen: Titel im Wald %s" % [titel_cd])
+	zone_jetzt = alt[0]
+	titel_z = alt[1]
+	titel_cd = alt[2]
 	if str(main.ZONES[13].name) != "Bambus-Schlucht" or str(main.ZONES[24].name) != "Kristall-Hain":
 		f.append("zonen namen")
 	# ein Baum steht nie in einem Ort

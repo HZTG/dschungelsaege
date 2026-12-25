@@ -70,16 +70,14 @@ func _bauen() -> void:
 		layer.layer = 20
 		main.add_child(layer)
 		hinweis = Label.new()
-		hinweis.add_theme_font_size_override("font_size", 26)
-		hinweis.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-		hinweis.add_theme_constant_override("outline_size", 8)
-		hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hinweis.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		hinweis.position.y -= 120
+		hinweis.add_theme_font_override("font", main.font_bold)  # hier gilt das Theme der Oberfläche nicht
+		hinweis.add_theme_font_size_override("font_size", 22)
+		hinweis.add_theme_stylebox_override("normal", main.hud_sb(14))
 		layer.add_child(hinweis)
 	hinweis.text = "Stein anklicken und in eine andere Fassung ziehen   ·   [K] / [Esc] fertig"
-	hinweis.size.x = 900
-	hinweis.position.x = (main.get_viewport().get_visible_rect().size.x - 900) * 0.5
+	hinweis.reset_size()
+	var bild: Vector2 = main.get_viewport().get_visible_rect().size
+	hinweis.position = Vector2((bild.x - hinweis.size.x) * 0.5, bild.y * 0.13)  # oben, unten liegt der Axtstiel
 	layer.visible = true
 	# kleiner Schwung nach oben, als ob man die Axt hochhebt
 	halter.position.y = -0.35

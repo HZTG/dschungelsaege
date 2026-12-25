@@ -12,6 +12,8 @@ func posen(main) -> void:
 		m._pose(n.global_transform * ab, n.global_transform * auf, pitch)
 		await w.call(3.0)
 	m.unlocked_zone = 10
+	m.prog["kap"] = {"n": 1, "wahl": {"0": 0}}
+	m.cfg.filme = false
 	m.base_level = 4
 	m.wood_store = 500
 	m.money = 1e7
@@ -19,7 +21,7 @@ func posen(main) -> void:
 	m.day_time = 0.5
 	sp.append(["kuebel", func():
 		var n := Node3D.new()
-		n.position = m.SPAWN + Vector3(0, 0, 30)
+		n.position = m.SPAWN + Vector3(0, 0, 4)
 		m.add_child(n)
 		m._build_piece(8, n, true)
 		m._pose(n.position + Vector3(0, 0.3, 2.6), n.position, -0.35)
@@ -44,7 +46,7 @@ func posen(main) -> void:
 		await w.call(3.0)])
 	sp.append(["grotte", func():
 		var g: Vector3 = m.minen2.grotte(0)
-		m._pose(g + Vector3(0, 0.5, 3), g + Vector3(1, 0, 0), 0.0)
+		m._pose(g + Vector3(-1.6, 0.5, 5.0), g + Vector3(-7, 0, 6.6), 0.0)
 		await w.call(3.0)])
 	for k in 2:
 		sp.append(["kompass%d" % k, func():
@@ -55,17 +57,19 @@ func posen(main) -> void:
 			await w.call(1.0)])
 	sp.append(["wette", func():
 		m.prog.wetter = {}
-		await vor.call(fk.wetterwette.node, Vector3(0.4, 0.4, -4.0), Vector3(0, 0, 0), 0.05)
+		await vor.call(fk.wetterwette.node, Vector3(-0.6, 0.3, -2.0), Vector3(-0.6, 0, 0), 0.05)
+		fk.wetterwette.set_process(false)
 		for a in fk.wetterwette.ARTEN:
-			(fk.wetterwette.symbole[a][0] as Node3D).visible = a == "regen"
-		fk.wetterwette.stand = "x"
-		fk.wetterwette.set_process(false)])
+			(fk.wetterwette.symbole[a][0] as Node3D).visible = a == "regen"])
+	sp.append(["wette2", func():
+		for a in fk.wetterwette.ARTEN:
+			(fk.wetterwette.symbole[a][0] as Node3D).visible = a == "wind"
+		await w.call(0.5)])
 	sp.append(["album", func():
 		fk.fotos.album_oeffnen()
 		await w.call(1.0)
-		if fk.fotos.album().is_empty():
-			var al: Array = m.prog.get("album", [])
-			print("ALBUM leer ", al)
+		m.prog.fotowand = {"album": [{"id": 1, "motiv": "baum", "von": "Holzfäller89", "z": 1}, {"id": 2, "motiv": "opa", "von": "Holzfäller89", "z": 1}, {"id": 3, "motiv": "", "von": "Mo", "z": 9}]}
+		fk.fotos.album_oeffnen()
 		fk.natur.buch.blaettern(1)
 		await w.call(2.0)])
 	sp.append(["sterne", func():
@@ -89,20 +93,19 @@ func posen(main) -> void:
 				break
 		m._pose(o * Vector3(1, 0, 1) + Vector3(0, 0.3, 1.8), o, 0.35)
 		await w.call(2.0)])
-	sp.append(["fabrik", func():
-		m.sync_fab({"open": true, "lvl": [0, 0, 0, 0, 0], "helper": [false, false, false, false, false], "power": 0, "lager": 0})
-		m._pose(m.FAB_POS + Vector3(-1, 1, 11), m.FAB_POS, -0.3)
-		await w.call(3.0)])
-	sp.append(["fabrik2", func():
-		m.sync_fab({"open": true, "lvl": [3, 2, 2, 2, 3], "helper": [true, false, true, false, true], "power": 1, "lager": 1})
-		await w.call(3.0)])
-	sp.append(["fabrik3", func():
-		m._pose(m.FAB_POS + Vector3(3, 1, 3), m.FAB_POS + Vector3(3, 0, -4), -0.1)
-		await w.call(2.0)])
+	for lv in [0, 2]:
+		sp.append(["fabrik%d" % lv, func():
+			m.sync_fab({"open": true, "lvl": [lv, lv, lv, lv, lv], "helper": [false, false, false, false, false], "power": 0, "lager": 0})
+			m._pose(m.FAB_POS + Vector3(2, 0.3, 8), m.FAB_POS + Vector3(2, 0, 0), 0.0)
+			m.build_all_near(m.local_player.position)
+			await w.call(3.0)])
+		sp.append(["fabrik%dh" % lv, func():
+			m._pose(m.FAB_POS + Vector3(2, 0.3, -9), m.FAB_POS + Vector3(2, 0, 0), 0.0)
+			await w.call(2.0)])
 	sp.append(["bank", func():
 		var b: Node3D = m.hmarkt.bank
 		await vor.call(b, Vector3(1.0, 0.4, -7.0), Vector3.ZERO, -0.1)
-		print("BANK ", b.global_position, " FEUER ", m.FIRE_POS, " MUSIK ", fk.musikanten.node.global_position if fk.musikanten.get("node") else null)])
+		print("BANK ", b.global_position, " FEUER ", m.FIRE_POS, " TROMMEL ", m.drum_p)])
 	sp.append(["bank_oben", func():
 		var b: Node3D = m.hmarkt.bank
 		m._pose(b.global_position + Vector3(0, 14, 9), b.global_position, -1.0)
@@ -122,19 +125,16 @@ func posen(main) -> void:
 	sp.append(["upg_paco", func():
 		m.open_overlay("")
 		await w.call(0.5)
+		m.upgf.wahl["garage"] = "papagei"
 		m.open_overlay("garage")
 		await w.call(2.0)])
 	sp.append(["vorher", func():
 		m.open_overlay("")
 		await w.call(0.5)
-		m.open_overlay("campmitte") if false else null
-		m.open_overlay("schnitzen")
-		m.guistil
-		for c in m.overlay_body.get_children():
-			c.queue_free()
-		fk.campmitte._fenster_bilder()
+		fk.campmitte.fenster_art = "bilder"
+		fk.oeffnen(fk.campmitte, m.local_player.global_position)
 		await w.call(1.5)])
-	for k in 8:
+	for k in 1:
 		sp.append(["hoehle%d" % k, func():
 			m.open_overlay("")
 			await w.call(0.3)
@@ -148,7 +148,7 @@ func posen(main) -> void:
 		m.build_all_near(p)
 		m._pose(p + (l - p).normalized() * 3.2 + Vector3(0, 0.3, 0), p, -0.05)
 		await w.call(2.5)])
-	sp.append(["pfahl", func(): await vor.call(fk.kapitel.node, Vector3(0.8, 0.3, -6.0), Vector3.ZERO, -0.05)])
+	sp.append(["pfahl", func(): await vor.call(fk.kapitel.node, Vector3(0.6, 0.3, -2.6), Vector3.ZERO, -0.1)])
 	sp.append(["juwel", func():
 		m._pose(m.SPAWN + Vector3(0, 0.3, 4), m.FIRE_POS, 0.0)
 		m.juwelen.aktiv = true

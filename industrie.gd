@@ -44,6 +44,7 @@ var baender: Array = []                   # [{a, b, len, items: [MeshInstance3D]
 var ampeln: Array = []                    # je Maschine [rot, gelb, grün]
 var hocker: Array = []
 var gestell_bretter: Array = []
+var gestelle: Array = []
 var moebel_nodes: Array = []
 var pellet_nodes: Array = []
 var wagen: Node3D
@@ -132,6 +133,7 @@ func _fab_bauen() -> void:
 		hocker.append(h)
 	for gp in GESTELLE:
 		var g := _mi("IndGestell", fab, gp)
+		gestelle.append(g)
 		for k in BOEDEN:
 			for j in PRO_BODEN:
 				var br := _mi("IndTrocken", g, Vector3(-0.84 + j * 0.42, 0.35 + k * 0.55 + 0.055, 0))
@@ -209,6 +211,8 @@ func fab_anim(delta: float) -> void:
 		_lampe(l[1], lampen.gelb if zustaende[i] == 2 else lampen.aus)
 		_lampe(l[2], lampen.gruen if zustaende[i] == 1 else lampen.aus)
 		hocker[i].visible = main.fab_lvl[i] > 0 and not main.fab_helper[i]
+	for g in gestelle:  # ohne Trocken-Ofen stünden sie nur leer vor den Bauplätzen
+		g.visible = main.fab_lvl[2] > 0
 	for bi in baender.size():
 		_band(bi, delta, int(buf.get(QUELLE[bi], 0)), on)
 	_fuellen(gestell_bretter, int(buf.get("trocken", 0)), cap)
