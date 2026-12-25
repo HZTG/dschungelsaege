@@ -346,7 +346,7 @@ def pepe(f):
     f.add("Head", blatt((0, -0.05, H + 0.22), (0.2, -0.3, 1), 0.42, 0.24, LEAF2, 0.5), blatt((0, 0.0, H + 0.22), (-0.4, 0.3, 1), 0.36, 0.2, LEAF, 0.5))
 person("Palma", 0.82, HAUTB, ORA, ORA, palma, dict(schulter=0.31, brust=0.34, taille=0.33, huefte=0.35, bauch=0.09, busen=0.06, arm=1.05), rock=ORA, haar=pm("HairGrau"), haarstil="muetze", blick="freundlich", mund="grinsen", frau=True, alt=True, wangen=True)
 person("Beni", 0.94, HAUTM, TUERK, HOSE, beni, dict(schulter=0.36, brust=0.36, arm=1.1), haar=SW, haarstil="muetze", bart=SW, bartstil="kinn", blick="freundlich", mund="grinsen", wangen=True)
-person("Mika", 0.8, pm("Skin"), LILA, HOSE, mika, dict(schulter=0.27, brust=0.28, taille=0.24, busen=0.03), aermel="gekrempelt", haar=SW, haarstil="kurz", blick="schlau", mund="laecheln", frau=True, wangen=True)
+person("Mika", 0.8, pm("Skin"), LILA, HOSE, mika, dict(schulter=0.27, brust=0.28, taille=0.24, busen=0.03), aermel="gekrempelt", haar=SW, haarstil="kurz", blick="freundlich", mund="laecheln", frau=True, wangen=True)
 person("Pepe", 0.58, HAUTB, GELB, BLAU, pepe, dict(schulter=0.3, brust=0.31, taille=0.29, arm=1.05), haar=SW, haarstil="strubbel", blick="freundlich", mund="grinsen", wangen=True, jung=0.6, augen=1.15)
 
 # ================================================================ Radio Wald: was an den alten Orten bleibt

@@ -329,6 +329,7 @@ func selbsttest() -> Array:
 	print("CAMPBESUCH hängen: ", haengt)
 	if haengt.size() > 3:
 		f.append("campbesuch kommt nicht an: %s" % str(haengt))
+	gaeste = []
 	kommt(3)
 	main.local_player.global_position = gaeste[0].p + Vector3(1, 0, 0)
 	main.prog["besuch"] = {}
