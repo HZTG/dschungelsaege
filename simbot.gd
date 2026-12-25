@@ -88,12 +88,16 @@ func _process(delta: float) -> void:
 			for a in OS.get_cmdline_user_args():
 				if a.begins_with("--simstand="):
 					main.save_path = a.substr(11)
+					var wirt: String = str(main.SPEICHER.lesen(main.save_path).daten.get("prog", {}).get("wirt", ""))
+					if wirt != "":  # sonst fehlen dem Prüf-Spieler Äxte, Werte-Punkte und Rucksack, die hängen am Namen
+						main.local_player.player_name = wirt
 					main.load_game()
 			main.save_path = "user://sim.json"
 			main.hud2.set_process(false)  # Anzeige braucht hier niemand
 			geld_alt = main.money
 			zone_alt = main.unlocked_zone
 			letzter_ort = main._flat(main.station_pos.muehle)
+			_m201()
 			print("SIMBOT start geld=%s zone=%d" % [main.fmt(main.money), main.unlocked_zone])
 		return
 	uhr += delta
@@ -106,6 +110,7 @@ func _process(delta: float) -> void:
 		zone_alt = main.unlocked_zone
 		zonen_t[zone_alt] = uhr / 3600.0
 		neu("Zone %d" % zone_alt)
+		_m201()
 		print("SIMBOT ZONE %d nach %.2f Std (lvl %d, werkzeug %d %s, rucksack %d)" % [zone_alt, uhr / 3600.0, int(main.prog.get("lvl", 0)), main.tool_level, main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1)])
 	_reihen()
 	if uhr >= spar_naechste:  # reicht das Geld zu lang oder zu kurz?
@@ -198,6 +203,7 @@ func _neue_runde() -> void:
 			break
 		kauf.sort_custom(func(a, b): return main.talent_cost(a) < main.talent_cost(b))
 		main.req_talent(kauf[0])
+	_m201()
 	print("SIMBOT RUNDE %d Baum der Fähigkeiten: %s" % [main.season, main.talents])
 	print("SIMBOT RUNDE %d behält: %s" % [main.season, vor.keys().filter(func(k): return not k in anders and str(vor[k]).length() > 2)])
 	ab = uhr
@@ -710,3 +716,49 @@ func _aexte() -> void:
 	var p: Array = b.verbessern_preis(best)
 	if int(best.st) < b.MAX_ST and main.money >= float(p[0]) * 3.0 and int(main.inv.get(1, {}).get("splitter", 0)) >= int(p[1]):
 		b.req_verbessern(int(best.id), 0.7)
+
+
+func _m201() -> void:
+	var z: int = main.unlocked_zone
+	var m: Node = main
+	var schl: float = m.tool_dmg() * (1.0 + KRIT * (m.crit_mult() - 1.0))
+	var h: float = m.zone_hp(z)
+	var t := {"klein": m.baum_hp(z) * 0.6, "mittel": m.baum_hp(z), "dick": m.baum_hp(z) * 2.2, "gold": h * 1.65, "juwel": h * 4.62, "ent": h * 19.8, "boss": h * 49.5, "waechter": h * 49.5, "knoten": h * 0.5, "erz": h * 0.375, "kristall": h * 0.6, "steinbaum": h * 3.0, "fels": h * 2.5, "nebel5": h * 3.6, "nebelriese": h * 30.0}
+	var a := []
+	for k in t:
+		a.append("%s %.1f" % [k, t[k] / schl])
+	print("M201 HIEBE r%d z%d cd %.2f: %s" % [m.season, z, m.tool_cd(), ", ".join(a)])
+	var erz_ist := []
+	for i in m.ore_hp.size():
+		erz_ist.append(snappedf(m.ore_hp[i] / m.ore_max(i), 0.001))
+	var st_ist := []
+	for i in m.wz2.s_hp.size():
+		st_ist.append(snappedf(m.wz2.s_hp[i] / m.wz2.s_max(i), 0.001))
+	print("M201 VOLL r%d z%d erz %.3f..%.3f stein %.3f..%.3f" % [m.season, z, erz_ist.min(), erz_ist.max(), st_ist.min(), st_ist.max()])
+	var stamm: float = m.zone_value(z) * m.mastery_mult(z) * m.sell_mult(1)
+	print("M201 GELD r%d z%d da %s stamm %.3f sell %.2f mill %.2f belohnung1 %.3f Staemme, zv %.4f" % [m.season, z, m.fmt(m.money), stamm, m.sell_mult(1), m.mill_mult(), m.zone_value(z) * m.mill_mult() / stamm, m.zone_value(z)])
+	var p := {"axt": m.tool_price(), "rucksack": m.bag_price(), "muehle": m.mill_price(), "magnet": m.magnet_price(), "hain": m.HAIN_PRICE * m.geld_s(), "fabrik": m.FAB_PRICE * m.geld_s(),
+		"lagerhaus": m.lager_price(), "band": m.machine_price(0), "kiste": m.machine_price(4), "strom1": 25000.0 * m.geld_s(), "strom2": 600000.0 * m.geld_s(), "papagei": m.papagei_price(), "schrein": m.schrein_price(),
+		"zelte": 2500.0 * m.geld_s(), "huetten": 60000.0 * m.geld_s(), "haeuschen": 900000.0 * m.geld_s(), "camp1": 20000.0 * m.geld_s(), "camp2": 2.0e6 * m.geld_s(), "camp3": 2.0e8 * m.geld_s(), "camp4": 2.0e10 * m.geld_s(),
+		"deko3000": 3000.0 * m.geld_s(), "deko40000": 40000.0 * m.geld_s(), "topf": 1200.0 * m.geld_s(), "spritze": 8000.0 * m.geld_s(), "umbau": m.funktionen.kapitel.UMBAU_S * m.geld_s(), "saegeteil": m.sbau.preis(), "schaerfen": m.sharpen_cost(),
+		"zone+1": m.zone_price(mini(z + 1, 25)), "rune": m.rune_price("wind"), "spitzhacke": m.wz2.preis("spitz"), "ziehsaege": m.wz2.preis("zieh"), "hacke": m.welt6.hacke.preis("spitze"), "gitarre": m.zone_preis_fest(2) * 0.5, "funk1": m.funktionen.preis(1.0), "forst": m.zone_value(z) * 25.0}
+	for i in m.WEAPONS.size():
+		if int(m.WEAPONS[i].zone) <= z:
+			p["waffe%d" % i] = m.WEAPONS[i].price * m.geld_s()
+	for k in m.UPGRADES:
+		if m.upg_lock(k) == "":
+			p["upg_" + k] = m.upg_price(k)
+	for k in m.faehig.LISTE:
+		if m.faehig.stufe(k) < m.faehig.grenze(k):
+			p[k] = m.faehig.preis(k)
+	for id in m.funktionen.wuensche.offen():
+		p["w_" + id] = m.funktionen.wuensche.preis(id)
+	for x in m.beute.aexte_von(m._pname(1)):
+		p["verb_m%d_z%d" % [int(x.m), int(x.z)]] = m.beute.verbessern_preis(x)[0]
+	var b := []
+	for k in p:
+		b.append("%s %s=%.1f" % [k, m.fmt(p[k]), p[k] / stamm])
+	print("M201 PREISE r%d z%d: %s" % [m.season, z, ", ".join(b)])
+	for a_z in [1, 5, 10, 15, 20, 25]:
+		if a_z <= z and z in [1, 5, 10, 15, 20, 25]:
+			print("M201 ALTZONE offen %d alt %d: Lohn fuer 10 Staemme von dort = %s Geld = %.4f heutige Staemme" % [z, a_z, m.fmt(10.0 * m.zone_value(a_z) * m.mill_mult()), 10.0 * m.zone_value(a_z) * m.mill_mult() / stamm])
