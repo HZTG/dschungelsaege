@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
+[{"name":"r2","bild":false,"minuten":80,"args":"--host --port=7000 --simbot=14 --simrunden=2 --simstand=res://r1test.json"}]

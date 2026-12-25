@@ -791,6 +791,10 @@ func _ready() -> void:
 			var dz: Node = load("res://dorf_zweit.gd").new()
 			dz.main = self
 			add_child(dz)
+		elif arg == "--waechterzwei":  # Update 200: ein Gast löst jeden Trick der Wächter, dazu die sieben späten Gebäude
+			var vz: Node = load("res://waechter_zweit.gd").new()
+			vz.main = self
+			add_child(vz)
 		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
@@ -1173,11 +1177,12 @@ func boni_fest() -> float:
 
 
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
-const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 25]
-const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.2, 6.0]
+const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
+const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
+const ZAEH_RUNDE := [1.0, 5.0, 6.5]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
-	return zwischen(ZAEH_Z, ZAEH, z)
+	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
 
 
 var hp_alt := PackedFloat32Array()
@@ -3317,11 +3322,11 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		ent_parts = _ent_parts(pivot)
 	elif type == "waechter":
 		waechter.trick.kleid(pivot, zone_at(pos))
-	elif type == "knoten" and boss == 1:
-		_part(pivot, glb_mesh(waechter.trick.GLB, "T_Knospe"), zonen.blick_stoff, Vector3.ZERO)
+	elif type == "knoten":
+		_part(pivot, glb_mesh(waechter.trick.GLB, "T_Knospe" if boss == 1 else "T_Knoten"), zonen.blick_stoff, Vector3.ZERO)
 	else:
 		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "nebel": "Juwel", "nebelriese": "Boss", "knoten": "Juwel"}.get(type, "Mega")
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "nebel": "Juwel", "nebelriese": "Boss"}.get(type, "Mega")
 		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png", "nebelriese": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
 		var tm := _tree_mat(tex, 0.45)
 		tm.albedo_color = bark
@@ -3357,7 +3362,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			_part(pivot, glb_mesh(WELT149, schmuck), null, Vector3.ZERO)
 		if type != "boss":
 			var gl := OmniLight3D.new()
-			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
+			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
 			gl.omni_range = minf(h * 0.6, 60.0)
 			gl.position = Vector3(0, h * 0.9, 0)
@@ -3369,7 +3374,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	if type == "mega":  # Update 185: das Gesicht sitzt über dem Tor
 		face.position = Vector3(0, 19.0, -12.4)
 		r = 7.0
-	if type != "gold" and type != "ent" and not (type == "knoten" and boss == 1):
+	if type != "gold" and type != "ent" and type != "knoten":
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
 			_mesh(_sphere(r * 0.14), Vector3(r * 0.32 * sd, -r * 0.03, -r * 0.24), Color.BLACK, face)
@@ -3401,7 +3406,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	lbl.font_size = 48 if type == "gold" else 64
 	lbl.outline_size = 14
 	lbl.modulate = Color(1, 0.9, 0.3) if type != "boss" else Color(1, 0.55, 0.4)
-	lbl.position = Vector3(0, h + r * 3.0 + 6.0, 0)
+	lbl.position = Vector3(0, h + (1.4 if type == "knoten" else r * 3.0 + 6.0), 0)
 	lbl.visibility_range_end = 80.0
 	lbl.modulate.a = 0.85
 	n.add_child(lbl)
@@ -4185,6 +4190,7 @@ func _build_camp() -> void:
 	st.add_child(trophy_root)
 	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
+	trophy_schild = funktionen.schild(st, "", Vector3(0, 0.51, -1.08), 40, Color(1.0, 0.9, 0.62))  # vorn an der Bühne, sonst weiß niemand, wofür sie leer dasteht
 	_build_ship_pad(camp)
 	_build_sloth(camp)
 	_juke_setup()
@@ -8527,6 +8533,7 @@ var wood_store := 0         # Holz im Holzlager (1 Stamm = 1 Holz)
 var base_level := 1
 var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
+var trophy_schild: Label3D
 var build_mode := false
 var build_sel := 0
 var build_ding := ""        # Update 194: dieses Möbelstück aus dem Rucksack wird aufgestellt (aufstellen.gd)
@@ -8843,6 +8850,7 @@ func req_craft(item: String) -> void:
 func _update_trophies() -> void:
 	if trophy_root == null:
 		return
+	trophy_schild.text = "TROPHÄEN" if not trophies.is_empty() else "TROPHÄEN\nFür jeden Bossbaum kommt ein kleiner Baum hierher."
 	for c in trophy_root.get_children():
 		c.queue_free()
 	for i in mini(trophies.size(), 10):
@@ -10434,7 +10442,8 @@ var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur
 func _event_name(ev: InputEvent) -> String:
 	if ev is InputEventKey:
 		var n := OS.get_keycode_string(ev.physical_keycode if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode))  # wie es auf der Taste steht (Y und Z)
-		return {"Ctrl": "Strg", "AsciiCircum": "^", "Ssharp": "ß", "Minus": "-", "Space": "Leertaste", "QuoteLeft": "`" if cfg.sprache == 1 else "^"}.get(n, n)
+		var de := {"Up": "Pfeil hoch", "Down": "Pfeil runter", "Left": "Pfeil links", "Right": "Pfeil rechts"} if cfg.sprache == 0 else {}
+		return {"Ctrl": "Strg", "AsciiCircum": "^", "Ssharp": "ß", "Minus": "-", "Space": "Leertaste", "QuoteLeft": "`" if cfg.sprache == 1 else "^"}.get(n, de.get(n, n))
 	if ev is InputEventMouseButton:
 		return {MOUSE_BUTTON_LEFT: "Linksklick", MOUSE_BUTTON_RIGHT: "Rechtsklick", MOUSE_BUTTON_MIDDLE: "Mausrad-Klick"}.get(ev.button_index, "Maus %d" % ev.button_index)
 	return "?"
@@ -15660,9 +15669,11 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
+const XP_GLATT := {39: 1.1, 40: 1.1, 41: 0.7, 42: 0.7, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben
+
 
 func xp_need(lv: int) -> float:
-	return roundf(maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf(XP_GLATT.get(lv, 1.0) * maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
@@ -17981,7 +17992,7 @@ func _firework_launch(start: Vector3) -> void:
 	rk.scale = Vector3.ONE * 2.5
 	add_child(rk)
 	rk.global_position = start
-	var tail := _spark_emitter(Color(1, 0.75, 0.3), 90, 0.8, 0.7)
+	var tail := _spark_emitter(Color(1, 0.75, 0.3), 90, 0.8, 0.22, FW_LEUCHT)
 	tail.local_coords = false
 	tail.gravity = Vector3(0, -4, 0)
 	tail.direction = Vector3(0, -1, 0)
@@ -18001,9 +18012,10 @@ func _firework_launch(start: Vector3) -> void:
 
 
 const FW_COLORS := [Color(1, 0.25, 0.3), Color(0.3, 0.9, 1.0), Color(1, 0.85, 0.2), Color(0.7, 0.35, 1.0), Color(0.35, 1.0, 0.45), Color(1, 0.5, 0.9)]
+const FW_LEUCHT := 0.8  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
 
 
-func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticles3D:
+func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0) -> CPUParticles3D:
 	var e := CPUParticles3D.new()
 	e.amount = amount
 	e.lifetime = life
@@ -18017,7 +18029,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 	m.albedo_color = c
 	m.emission_enabled = true
 	m.emission = c
-	m.emission_energy_multiplier = 5.0
+	m.emission_energy_multiplier = leucht
 	m.set("disable_fog", true)
 	e.material_override = m
 	e.scale_amount_curve = Curve.new()
@@ -18029,7 +18041,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 ## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
 func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
-	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 1.7 * size)
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.7 * size, FW_LEUCHT)
 	e.one_shot = true
 	e.explosiveness = 0.92
 	e.direction = Vector3.UP
@@ -18043,7 +18055,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	e.global_position = pos
 	e.emitting = true
 	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
-	var ring := _spark_emitter(c.lightened(0.6), int(140 * size), 1.6 * size, 1.2 * size)  # weisser Glitzerring
+	var ring := _spark_emitter(c.lightened(0.2), int(140 * size), 1.6 * size, 0.45 * size, FW_LEUCHT)  # heller Glitzerring
 	ring.one_shot = true
 	ring.explosiveness = 0.92
 	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
