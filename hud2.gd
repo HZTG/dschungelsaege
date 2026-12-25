@@ -511,6 +511,8 @@ func lesbar() -> float:
 func _ziel_tick() -> void:
 	var gr := Vector2.ONE * lesbar()
 	quests.scale = gr
+	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
+	quests.modulate.a = 0.0 if tisch else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
 	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos

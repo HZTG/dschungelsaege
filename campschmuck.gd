@@ -367,6 +367,8 @@ func _fahnen_bauen() -> void:
 	main.add_child(mmi)
 
 
+const KETTE_H := 4.0
+
 ## Lichterketten: Platz (von Laterne zu Laterne, die Tore bleiben frei) und Biergarten der Taverne
 func _ketten() -> void:
 	var paare := []
@@ -378,8 +380,8 @@ func _ketten() -> void:
 			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
 			for q in platz_lat:
 				p = q if q.distance_to(p) < 3.6 else p
-			enden.append(p + Vector3(0, 3.0, 0))
-		paare.append(enden + [0.5])
+			enden.append(p + Vector3(0, KETTE_H, 0))
+		paare.append(enden + [0.2])
 	if main.funktionen and main.funktionen.taverne and main.funktionen.taverne.node:
 		var t: Transform3D = main.funktionen.taverne.node.global_transform
 		var ecken := [Vector3(-4.0, 3.2, 1.1), Vector3(-4.6, 2.95, -8.6), Vector3(4.6, 2.95, -8.6), Vector3(4.6, 2.95, -1.0), Vector3(4.0, 3.2, 1.1)]
@@ -387,6 +389,9 @@ func _ketten() -> void:
 			paare.append([t * ecken[i], t * ecken[i + 1], 0.38 if i % 2 == 0 else 0.45])
 	var kabel := SurfaceTool.new()
 	kabel.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
+		for p in [paare[i][0], paare[i][1]]:
+			kabel.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.09, KETTE_H, 0.09)), p - Vector3(0, KETTE_H * 0.5, 0)))
 	var birnen := SurfaceTool.new()
 	birnen.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bm := BoxMesh.new()
