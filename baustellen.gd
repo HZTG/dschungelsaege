@@ -51,8 +51,8 @@ const BAU := {
 	"karawane": ["Karawanen-Markt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
 	"papier": ["Papiermühle", 5, 0.15, ["Papiermuehle"], "Aus Holz wird Papier"],
 	"museum": ["Museum", 6, 0.25, ["Museum"], "Deine Funde zum Anschauen"],
-	"wettbewerb": ["Wettbewerb", 6, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
-	"zeitung": ["Zeitung", 6, 0.12, ["Zeitung"], "Neues aus dem Camp"],
+	"wettbewerb": ["Wettbewerb", 12, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
+	"zeitung": ["Zeitung", 15, 0.12, ["Zeitung"], "Neues aus dem Camp"],
 	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
 	"expedition": ["Expeditions-Tor", 6, 0.25, ["ExpeditionsTor"], "Auf ins Nebeltal"],
 	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
@@ -66,6 +66,14 @@ const BAU := {
 	"elefant": ["Riesen-Elefant", 10, 1.4, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
 	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
+	# Update 199: auch spät wächst das Camp noch (spaetbau.gd)
+	"kugelbahn": ["Kugelbahn", 12, 0.3, ["Kugelbahn"], "Vier Kugeln spielen zusammen ein Lied"],
+	"wolken": ["Wolken-Maschine", 15, 0.3, ["WolkenMaschine"], "Pumpt lustige Wolken übers Camp"],
+	"nussknacker": ["Nussknacker", 17, 0.3, ["Nussknacker"], "Er knackt Riesennüsse, in jeder steckt etwas anderes"],
+	"ballon": ["Fesselballon", 18, 0.3, ["Fesselballon"], "Am Seil hinauf, das ganze Camp von oben"],
+	"spiegelhaus": ["Spiegel-Haus", 20, 0.3, ["SpiegelHaus"], "Lang, dick, winzig oder platt"],
+	"minicamp": ["Camp im Kleinen", 22, 0.3, ["MiniCamp"], "Euer Camp auf einem Tisch, mit euch darin"],
+	"spieluhr": ["Riesen-Spieluhr", 24, 0.3, ["Spieluhr"], "Sie tanzt mit allen, die hier Holz gehackt haben"],
 }
 ## vv-mitte: nur zum Spaß, für viel Geld. raten.gd und die Ziel-Karte stellen sie hinter alles Nützliche
 const SPASS := ["wippe", "karussell", "klausi", "elefant"]

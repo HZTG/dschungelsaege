@@ -243,7 +243,7 @@ const TIPPS := {
 		"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
 	],
 	"zeitung": [
-		"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
+		"Tipp: In der Dschungel-Zeitung (ab Zone 15) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
 	],
 	7: [
 		"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
@@ -287,6 +287,27 @@ const TIPPS := {
 		"Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.",
 		"Tipp: Gefundene Herzsplitter passen in das Wurzeltor am Mega-Baum. Jeder Splitter öffnet sofort eine Wurzel.",
 		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+	],
+	"kugelbahn": [
+		"Tipp: Auf der Kugelbahn spielt jede Kugel eine Zeile. Vier Kugeln spielen das ganze Lied.",
+	],
+	"wolken": [
+		"Tipp: Die Wolken-Maschine kann neun Formen. Schau nach oben, die Wolke zieht über das ganze Camp.",
+	],
+	"nussknacker": [
+		"Tipp: Der Nussknacker hat acht Überraschungen. Einer gibt ihm die Nuss, einer zieht am Hebel.",
+	],
+	"ballon": [
+		"Tipp: Im Fesselballon haben vier Leute Platz. Oben streut ihr Blütenblätter über das Camp.",
+	],
+	"spiegelhaus": [
+		"Tipp: Im Spiegel-Haus kannst du deine neue Form eine Minute lang mitnehmen. Alle anderen sehen sie auch.",
+	],
+	"minicamp": [
+		"Tipp: Tippst du im kleinen Camp ein Haus an, hüpft das echte. Wer gerade davor steht, erschrickt ein bisschen.",
+	],
+	"spieluhr": [
+		"Tipp: Auf der Riesen-Spieluhr tanzen Figuren mit euren Namen. Kurbelt viermal und setzt euch dazu.",
 	],
 	"waschbach": [
 		"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
