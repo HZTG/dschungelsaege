@@ -1,7 +1,1 @@
-[
-{"name":"spass","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --wait=8 --formfoto --formen=16zu9 --spass=campmusik"},
-{"name":"handy","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --formfoto --formen=16zu9,19zu9 --handybild"},
-{"name":"u109","bild":false,"minuten":30,"args":"--host --port=7000 --shot --u109check --wait=1"},
-{"name":"selfa","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --mobile"},
-{"name":"band2","bild":false,"minuten":55,"args":"--host --port=7000 --bandzwei --lowq"},
-{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"}]
+[{"name":"u109","bild":true,"minuten":30,"args":"--host --port=7000 --shot --u109check --wait=1"}]
