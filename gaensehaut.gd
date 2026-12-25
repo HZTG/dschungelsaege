@@ -136,11 +136,13 @@ func karten_zeigen() -> void:
 	war_offen = false
 	if not headless and main.overlay_kind != "" and main.overlay_kind != "karten":
 		main.notify_local("Glückskarten warten auf dich, sobald du das Fenster schließt!")
+	elif not headless and main.funktionen.im_lied():
+		main.notify_local("Glückskarten warten auf dich. Spiel erst in Ruhe zu Ende!")
 
 
 ## Karten öffnen, sobald kein anderes Fenster offen ist. Wer sie wegdrückt, hat sie im Rucksack.
 func _process(_d: float) -> void:
-	if headless or main == null or not main.in_game or not offen() or main.film.an:
+	if headless or main == null or not main.in_game or not offen() or main.film.an or (main.overlay_kind == "" and main.funktionen.im_lied()):
 		return
 	if main.overlay_kind == "karten":
 		war_offen = true

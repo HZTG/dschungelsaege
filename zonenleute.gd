@@ -186,8 +186,8 @@ func _weiter(s: int, z: int) -> void:
 	if fertig(z):
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m
-		main._give(s, "harz", 2)
-		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Harz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
+		main._give_alle({"harz": 2})
+		main._send_team(0, "%s ist glücklich, dank %s! Geschichte von Zone %d geschafft: +%s Geld und 2 Harz für jeden." % [LEUTE[z].n, main._pname(s), z, main.fmt(m)])
 	main.sync_prog.rpc(main.prog)
 	schritt_fx.rpc(z)
 
