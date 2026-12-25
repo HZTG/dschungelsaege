@@ -181,14 +181,14 @@ const HANDY_SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.", "", "laufen", "folgen"],
 	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
 	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
-	[0, "Tipp oben auf [Von oben]. Mit [Normal] schaust du wieder wie vorher.", "", "sicht", "folgen"],
-	[0, "Jetzt hau den Baum um: Halt rechts den Axt-Knopf gedrückt.", "baum", "felled", "hacken"],
+	[0, "Oben rechts wechselst du die Ansicht: durch deine Augen, von oben oder von hinten. Tipp mal drauf!", "", "sicht", "folgen"],
+	[0, "Jetzt hau den Baum um: Geh nah hin und tipp rechts auf die Axt. Sie hackt von allein weiter.", "baum", "felled", "hacken"],
 ]
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
-	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm."],
-	["Axt-Knopf", "Der große Knopf rechts. Halt ihn gedrückt, dann hackst du. Wisch dabei mit demselben Finger, dann zielst du."],
-	["Benutzen-Knopf", "Er leuchtet, wenn vor dir etwas ist: reden, kaufen, bauen, aufheben."],
-	["Normal und von oben", "Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst."],
+	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
+	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn kurz an, dann hackst du weiter, bis der Baum fällt oder du weggehst. Du kannst ihn auch halten und dabei wischen."],
+	["Benutzen-Knopf", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
+	["Drei Ansichten", "Der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst. Deine Wahl bleibt gemerkt."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
 	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
 	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
@@ -217,7 +217,7 @@ var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
 var ab_yaw := 0.0          # Handy: Blick, Ort und Ansicht, als der Schritt anfing
-var ab_oben := false
+var ab_sicht := 0
 var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
@@ -679,7 +679,7 @@ func _schritt_tick(delta: float) -> void:
 		ziel_t = 0.0
 		ab_yaw = main.local_player.yaw
 		ab_ort = main.local_player.global_position
-		ab_oben = bool(main.cfg.oben)
+		ab_sicht = main.touch.ansicht() if main.touch else 0
 		_sagen(d[1], _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
@@ -841,7 +841,7 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"schauen":  # von oben schaut man ohne Wischen
 			return lp.mob or absf(angle_difference(lp.yaw, ab_yaw)) > 0.5
 		"sicht":
-			return bool(main.cfg.oben) != ab_oben
+			return main.touch != null and main.touch.ansicht() != ab_sicht
 		"felled":
 			return main.tut_flags.get("felled", false)
 		"dick":

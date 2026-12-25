@@ -163,6 +163,8 @@ func essen(item: String) -> void:
 ## Host -> Käufer: Münzen aus der Hand geben, Ware nehmen
 @rpc("authority", "call_local", "reliable")
 func kauf(_kind: String) -> void:
+	if main.touch:
+		main.touch.spueren("kauf")
 	if headless or (main.schmiede2 and main.schmiede2.aktiv()):
 		return
 	var cam := _ego()
