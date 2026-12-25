@@ -112,7 +112,7 @@ func start(sid: int) -> bool:
 			o = _plaetze(s, fehlt, r + 6.0)
 			fehlt = 1
 		"hitzkopf":
-			o = _plaetze(s, 3, r + 9.0)
+			o = _plaetze(s, 3, r + 7.0)
 		"lichter":
 			o = _plaetze(s, 5, r + 5.5)
 			fehlt = 2 + anz
@@ -687,27 +687,38 @@ func selbsttest(sid: int) -> String:
 	var her: Vector3 = lp.global_position
 	var s: Dictionary = main.specials[sid]
 	var fehler := ""
-	for a in ARTEN:
-		if a == "wurzel":
-			continue
-		erzwungen = [a]
-		verdutzt = 0.0
-		lp.global_position = s.pos + Vector3(0, 1, 7)
-		zuletzt = {}
-		if not start(sid):
-			continue  # zu eng, dann kommen Wurzel-Knoten
-		if art != a or w.schild_mult("waechter") != w.SCHILD_MULT or not w.schild_an:
-			fehler = "%s geht nicht an" % a
-			break
-		for schritt in 60:
-			if art == "":
-				break
-			_vormachen(s, lp)
-			t += 0.3
-			host_tick(0.3)
-		if art != "" or w.schild_mult("waechter") != VERDUTZT_MULT:
-			fehler = "%s geht nicht auf (noch %d)" % [a, n]
-			break
+	for viele in [false, true]:  # allein, dann zu viert
+		var da: Array = [71, 72, 73].map(func(i): return main._spawn_player(i)) if viele else []
+		for i in da.size():
+			da[i].set_meta("drin", true)
+			da[i].global_position = s.pos + Vector3(4.0 * i - 4.0, 1, 10)
+		for a in ARTEN:
+			if a == "wurzel" or fehler != "":
+				continue
+			erzwungen = [a]
+			verdutzt = 0.0
+			lp.global_position = s.pos + Vector3(0, 1, 7)
+			zuletzt = {}
+			if not start(sid):
+				continue  # zu eng, dann kommen Wurzel-Knoten
+			var kopf := "%s mit %d" % [a, 1 + da.size()]
+			if art != a or w.schild_mult("waechter") != w.SCHILD_MULT or not w.schild_an:
+				fehler = "%s geht nicht an" % kopf
+			elif viele and a in ["trommel", "eicheln", "sterne", "lichter", "panzer"] and n < 5:
+				fehler = "%s ist nicht mehr als allein (%d)" % [kopf, n]
+			for schritt in 80:
+				if art == "":
+					break
+				for i in da.size():
+					if art == "sterne" and i + 1 < orte.size():
+						da[i].global_position = orte[i + 1] + Vector3(0, s.pos.y, 0)
+				_vormachen(s, lp)
+				t += 0.3
+				host_tick(0.3)
+			if fehler == "" and (art != "" or w.schild_mult("waechter") != VERDUTZT_MULT):
+				fehler = "%s geht nicht auf (noch %d)" % [kopf, n]
+		for p in da:
+			p.free()
 	erzwungen = []
 	n_trick = 0
 	if art != "":
