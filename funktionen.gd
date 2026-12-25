@@ -325,6 +325,7 @@ const SPASS_TIPPS := [
 	["bandsuche", "Tipp: Dachs Dudo, Igel Ivo und Häsin Hanni üben im Wald. Geh der Musik nach, dann findest du sie."],
 	["klangholz", "Tipp: In der Klangwerkstatt klingt jedes Holz anders. Klopf erst an, bevor du baust."],
 	["klangholz", "Tipp: Deine Instrumente aus der Klangwerkstatt darfst du auch vor der Bühne nehmen. Dann spielst du damit in der Band."],
+	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 12 wieder auf den Zettel am Konzert-Bogen."],
 	["bandsuche", "Tipp: Dudo, Ivo und Hanni leihen dir vor der Bühne ihre Pauke, ihre Flöte und ihr Mikrofon."],
 	["bandtour", "Tipp: Auf dem Bandwagen ist hinten eine Bank. Zwei Leute können zum Rastlager mitfahren."],
 	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],

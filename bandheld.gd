@@ -13,7 +13,7 @@ const PLATZ := AABB(Vector3(-0.8, 0, -0.3), Vector3(1.6, 2.6, 0.6))
 ## Musiker aus bandsatz.gd -> [Instrument, Bild, wer es sonst spielt]
 const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["Bass", "mu_geige", "Ronny"], SATZ.BONGO: ["Trommeln", "mu_trommel", "Bongo"],
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
-const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"]}  # Update 198
+const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"], 13: ["Banjo", "mu_banjo", "Olli"], 14: ["Glöckchen", "bm_frieda", "Frieda"], 15: ["Tuba", "mu_tuba", "Basti"]}  # Update 198
 ## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
 const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
 const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
