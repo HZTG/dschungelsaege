@@ -297,7 +297,7 @@ func _punkte_wesen() -> void:
 				_p(["freund", "raus" if raus else "schubs", int(str(p.name))], p, 2.4, mensch, 2 if raus else -1, {"strahl": not raus})
 	for c in main.cats:
 		_p(["katze", c], c.node, 2.6, Vector3(0.7, 0.6, 0.7), -1, {"strahl": true})
-	if main.tutor and main.lumi_near():
+	if main.tutor and main.lumi_near() and (main.tutor.fertig() or main.tutor.will_e()):  # sonst stand da "[E] Weiter", obwohl erst der Baum fallen muss
 		_p(["lumi"], main.tut_fee, 4.5, Vector3(0.8, 0.8, 0.8), -2)
 	var ti: Node = main.tiere
 	if ti:

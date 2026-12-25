@@ -261,6 +261,8 @@ var l_gewunken := false
 var aktiv := false
 var halter: Node3D
 var handy_blatt: Panel     # nur am Handy: die eine große Seite
+var handy_vb: VBoxContainer
+var handy_fuss: Control
 var vp_l: SubViewport
 var vp_r: SubViewport
 var q_l: MeshInstance3D
@@ -1485,6 +1487,7 @@ func _handy_bauen() -> void:
 	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
 	main.im_rand(layer).add_child(handy_blatt)
 	var box: HBoxContainer = main.guistil.fuss(layer)
+	handy_fuss = box.get_parent()
 	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
 		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(180, 56)
 	spread = clampi(spread, 0, max_spread())
@@ -1500,6 +1503,7 @@ func _handy_seite() -> void:
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_theme_constant_override("separation", 10)
 	handy_blatt.add_child(vb)
+	handy_vb = vb
 	if not seiten[spread].has("inhalt"):
 		_inhalt(vb, spread)
 		var nr := _lbl(vb, "- %d -" % (spread + 1), 24, Color(0.4, 0.28, 0.14), false, true)
@@ -1608,10 +1612,21 @@ func blaettern(d: int) -> void:
 		_tex(q_r, vp_r.get_texture()))
 
 
+## Die Seite endet immer über der Knopfleiste, auch bei großer Anzeige. Reicht der Platz nicht, wird der Inhalt kleiner
+func _handy_passen() -> void:
+	handy_blatt.size.y = handy_fuss.position.y + handy_fuss.size.y * (1.0 - handy_fuss.scale.y) - 10.0 - handy_blatt.position.y
+	var platz := handy_blatt.size - Vector2(68, 36)
+	var k := minf(1.0, platz.y / handy_vb.get_combined_minimum_size().y)
+	handy_vb.scale = Vector2.ONE * k
+	handy_vb.size = platz / k
+
+
 func _buch_tick() -> void:
 	if main.overlay_kind != "tippbuch":
 		_buch_zu()
 		return
+	if handy_blatt:
+		_handy_passen()
 	if layer and handy_blatt == null:  # aktuelles Kapitel im Knopf markieren
 		var k := -1
 		var s := spread * 2 + 1
@@ -1717,6 +1732,11 @@ func selbsttest() -> Array:
 	main.tut_flags["felled"] = true
 	if not _erfuellt("felled", "baum") or will_e():
 		f.append("schritt0")
+	var phase: String = main.anfang.phase
+	main.anfang.phase = "film"
+	if not main.meld.verdeckt():
+		f.append("meldungen laufen in der Anfangs-Szene ungesehen durch")
+	main.anfang.phase = phase
 	setze(basis - 1)
 	step_t = 0.0
 	weiter = true
@@ -1760,8 +1780,10 @@ func selbsttest() -> Array:
 		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
 		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
-			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			handy_blatt.size.x = 1062.0  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			var leiste := func(oben: float) -> void: handy_fuss.position.y = oben - handy_fuss.size.y * (1.0 - handy_fuss.scale.y)
 			for i in seiten.size():
+				leiste.call(handy_blatt.position.y + 569.0)
 				spread = i
 				_handy_seite()
 				for t in 3:
@@ -1769,6 +1791,10 @@ func selbsttest() -> Array:
 				var vb: Control = handy_blatt.get_child(handy_blatt.get_child_count() - 1)
 				if vb.get_combined_minimum_size().y > handy_blatt.size.y - 36.0:
 					f.append("tipps-buch: Seite %d ist %d zu hoch" % [i + 1, vb.get_combined_minimum_size().y - handy_blatt.size.y + 36.0])
+				leiste.call(handy_blatt.position.y + 400.0)  # größte Anzeige: kleiner statt unter der Leiste
+				_handy_passen()
+				if handy_blatt.size.y != 390.0 or vb.get_combined_minimum_size().y * vb.scale.y > 355.0:
+					f.append("tipps-buch: Seite %d liegt unter der Leiste" % [i + 1])
 		for tp in WO:
 			if not main.LP.PLAN.has(WO[tp]) or not buch.any(func(kp): return kp.any(func(t): return t[0] == tp)):
 				f.append("tipps-buch: Ort von %s fehlt" % tp)
