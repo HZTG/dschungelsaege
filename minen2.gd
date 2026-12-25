@@ -454,7 +454,7 @@ func req_truhe(k: int) -> void:
 	var e: Dictionary = main.ETAGEN[k]
 	main._give(s, str(e.rare), 1)
 	main._give(s, str(e.ores2[0]) if int(e.ores2[1]) > 0 else str(e.ores[0]), 3)
-	var geld: float = 60.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var geld: float = 60.0 * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	main.money += geld
 	main._tell(s, "Schatz hinter dem Wasserfall! 1 %s, 3 Erz und %s Geld." % [main.ITEMS[str(e.rare)].name, main.fmt(geld)])
 	main.book_add("grotte")

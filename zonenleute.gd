@@ -193,7 +193,7 @@ func _weiter(s: int, z: int) -> void:
 	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
 	fk.erfahrung.geben(s, "hilfe")
 	if fertig(z):
-		var m: float = main.zone_value(z) * GELD * main.mill_mult()
+		var m: float = main.zone_value(int(main.unlocked_zone)) * GELD * main.lohn_mult()
 		main.money += m
 		main._give_alle({"harz": 2})
 		main._send_team(0, "%s ist glücklich, dank %s! Geschichte von Zone %d geschafft: +%s Geld und 2 Harz für jeden." % [LEUTE[z].n, main._pname(s), z, main.fmt(m)])

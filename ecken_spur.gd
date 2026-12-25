@@ -158,7 +158,7 @@ class Lager extends "res://ecke.gd":
 			var n := geschaelt()
 			if n >= BAHNEN:
 				return
-			var m: float = sp.SCHAELEN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+			var m: float = sp.SCHAELEN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 			main.money += m
 			main._send_team(0, "")
 			merke(tag * 10 + n + 1)

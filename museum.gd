@@ -143,7 +143,7 @@ func fund(id: String, peer := 0, wo := Vector3.INF) -> bool:
 	var m: Dictionary = main.prog.get("museum", {})
 	m["funde"] = funde() + [id]
 	main.prog["museum"] = m
-	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone)
+	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	if wo == Vector3.INF:
 		var p = main._player(peer)
 		wo = p.global_position if p else Vector3.INF
