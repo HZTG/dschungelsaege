@@ -14,6 +14,12 @@ const DOPPEL_FREI := 380    # vor und nach einer Doppelnote
 const GOLD_ALLE := 28       # je 28 Noten sind sechs golden
 const GOLD_AB := 14
 const GOLD_N := 6
+## Update 198: wer nicht im Satz steht, aber mitspielt. Ab DAZU die Leute aus bandsuche.gd (Dudo, Ivo, Hanni ...), ab HOLZ + Zone ein Instrument
+## aus der Klangwerkstatt. Ihre Bahn kommt aus der Stimme eines anderen: Dudo schlägt mit Bongo, die anderen spielen an der Melodie entlang
+const DAZU := 10
+const HOLZ := 100
+const MIT := {10: SATZ.BONGO, 15: SATZ.RONNY}      # Pauke und Tuba gehen mit Trommel und Bass
+const UEBER := {11: true, 12: false, 14: true}     # über oder unter der Melodie, sonst die Melodie selbst
 
 
 ## Die meisten Lieder sind nur 15 Sekunden lang. Spielt jemand mit, kommen so viele Strophen, dass es rund eine Minute dauert
@@ -50,7 +56,7 @@ static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 		var a: Dictionary = wahl[i]
 		var vor: int = a.t - wahl[i - 1].t if i > 0 else 99999
 		var nach: int = wahl[i + 1].t - a.t if i + 1 < wahl.size() else 99999
-		var halt := mini(a.d - 80, nach - 260) if a.d >= HALTEN_AB and wer != SATZ.BONGO else 0
+		var halt := mini(a.d - 80, nach - 260) if a.d >= HALTEN_AB and MIT.get(wer, wer) != SATZ.BONGO else 0
 		var zwei := -1
 		if stufe > 0 and a.gewicht >= (3.0 if stufe < 3 else 2.0) and vor >= DOPPEL_FREI and nach >= DOPPEL_FREI and (stufe > 1 or i % 2 == 0):
 			zwei = (saiten[i] + 2) % 4
@@ -65,6 +71,9 @@ static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 ## Töne eines Musikers, gleichzeitige zusammengefasst: {t, n (oberster Ton), d}
 static func _anschlaege(lied: Dictionary, wer: int) -> Array:
 	var out := []
+	if wer >= DAZU and not MIT.has(wer):
+		return _an_der_melodie(lied, wer)
+	wer = MIT.get(wer, wer)
 	var ev: PackedInt32Array = lied.ev
 	for i in ev.size() / SATZ.FELD:
 		if ev[i * SATZ.FELD + 1] != wer:
@@ -77,6 +86,21 @@ static func _anschlaege(lied: Dictionary, wer: int) -> Array:
 			out[-1].d = maxi(out[-1].d, d)
 		else:
 			out.append({"t": t, "n": n, "d": d, "auf": ev[i * SATZ.FELD + 4] & SATZ.AUF != 0})
+	return out
+
+
+static func _an_der_melodie(lied: Dictionary, wer: int) -> Array:
+	var out := []
+	var mel: PackedInt32Array = lied.mel
+	for i in mel.size() / 2:
+		var t := mel[i * 2]
+		var n := mel[i * 2 + 1]
+		if not out.is_empty() and t - out[-1].t < ZUGLEICH:
+			continue
+		if UEBER.has(wer) and not lied.akk.is_empty():
+			var a: int = SATZ.schlag_nr(lied.schlag, t + 5) * 3
+			n = load("res://bandsuche.gd").begleitung(n, [lied.akk[a], lied.akk[a + 1], lied.akk[a + 2]], UEBER[wer])
+		out.append({"t": t, "n": n, "d": mini(mel[i * 2 + 2] - t, 1800) if i * 2 + 2 < mel.size() else 700, "auf": false})
 	return out
 
 
@@ -134,7 +158,7 @@ static func _saiten(l: Array, wer: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for i in l.size():
 		var s := 0
-		if wer == SATZ.BONGO and l[i].n in [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH, SATZ.SLAP, SATZ.BLOCK]:
+		if MIT.get(wer, wer) == SATZ.BONGO and l[i].n in [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH, SATZ.SLAP, SATZ.BLOCK]:
 			s = {SATZ.CONGA: 0, SATZ.TIEF: 1, SATZ.MITTE: 2, SATZ.HOCH: 3, SATZ.SLAP: 2, SATZ.BLOCK: 3}[l[i].n]
 		else:
 			var hoehen := []

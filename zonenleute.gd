@@ -10,6 +10,7 @@ var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
 const LEUTE: Array = preload("res://zonentexte.gd").LEUTE
+const PLAUSCH: Dictionary = preload("res://zonenplausch.gd").PLAUSCH
 const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
@@ -24,6 +25,7 @@ var tick := 0.0
 var host_t := 0.0
 var letzte_zone := 0
 var gezeigt := {}
+var besuche := {}            # Zone -> so oft hat mich die Figur nach ihrer Geschichte begrüßt
 var lauf_ende := 0           # eigener Lauf: ms
 
 
@@ -33,6 +35,12 @@ func daten(z: int) -> Array:
 
 func fertig(z: int) -> bool:
 	return int(daten(z)[0]) >= LEUTE[z].s.size()
+
+
+## Geschichte fertig: das Dankeschön, danach bei jedem Besuch der nächste Satz
+func danach(z: int) -> String:
+	var n: int = besuche.get(z, 0) % (PLAUSCH[z].size() + 1)
+	return LEUTE[z].dank if n == 0 else PLAUSCH[z][n - 1]
 
 
 ## aktueller Schritt [Art, Werte, Text] oder []
@@ -428,6 +436,7 @@ func _bewegen(z: int, delta: float) -> void:
 	var pp: Vector3 = main._flat(main.local_player.global_position)
 	var d: Vector3 = pp - ort(z).p
 	var k: Node3D = g.k
+	k.visible = not fk.campbesuch.bilder.has(z)  # ist gerade im Camp zu Besuch
 	if d.length() > 45.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001
@@ -438,7 +447,9 @@ func _bewegen(z: int, delta: float) -> void:
 	(g.arm as Node3D).rotation.z = lerpf((g.arm as Node3D).rotation.z, 2.5 + sin(t * 8.0) * 0.35 if winkt else 0.06 + sin(t * 1.5) * 0.05, minf(1.0, delta * 8.0))
 	if nah and not g.gegruesst:
 		g.gegruesst = true
-		_sagen(z, LEUTE[z].dank if fertig(z) else LEUTE[z].g)
+		if fertig(z):
+			besuche[z] = int(besuche.get(z, absi(main.funktionen.camp_tag().hash()))) + 1  # neuer Tag, anderer Anfang
+		_sagen(z, danach(z) if fertig(z) else LEUTE[z].g)
 	elif d.length() > 30.0:
 		g.gegruesst = false
 	g.ruf = maxf(0.0, float(g.ruf) - delta)
@@ -506,7 +517,7 @@ func fenster(o: Control) -> void:
 		return
 	main.overlay_title.text = str(LEUTE[z].n).to_upper()
 	var c: VBoxContainer = g.blatt(o, "card_max")
-	g.absatz(c, "\"%s\"" % (LEUTE[z].dank if fertig(z) else schritt(z)[2]), 20)
+	g.absatz(c, "\"%s\"" % (danach(z) if fertig(z) else schritt(z)[2]), 20)
 	if not fertig(z):
 		_tun(c, z)
 	g.leiste(o, "Aufgaben in Zone %d" % z)
@@ -563,6 +574,14 @@ func _tun(c: Control, z: int) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	for z in range(1, LEUTE.size()):  # Update 198: nach der Geschichte fünf verschiedene Sätze
+		var gehoert := {}
+		for i in 5:
+			besuche[z] = i
+			gehoert[danach(z)] = true
+		besuche.erase(z)
+		if gehoert.size() != 5:
+			f.append("zonenleute %d sagt nur %d Sätze" % [z, gehoert.size()])
 	var alt = main.prog.get("zq", null)
 	var geld: float = main.money
 	var uz: int = main.unlocked_zone

@@ -208,12 +208,13 @@ func _sammeln(s: Control, blatt: int) -> void:
 		_buch().text(s, main.tr("%d Prozent geschafft") % int(fk.rueckkehr.prozent()), Rect2(40, 30, 520, 44), 34, ROT, true)
 	var l: Array = fk.rueckkehr.alles()
 	var halb := ceili(l.size() / 2.0)
-	var y := 100.0
+	var y := 88.0
+	var hoch := 660.0 / halb  # Update 198: die Liste ist länger geworden
 	for e in l.slice(blatt * halb, (blatt + 1) * halb):
 		var ist := mini(int(e[2]), int(e[3]))
-		_zeile(s, y, ("✓ " if ist >= int(e[3]) else "") + main.tr(e[1]), "%d / %d" % [ist, int(e[3])])
-		_balken(s, y + 44, float(ist) / maxf(1.0, float(e[3])))
-		y += 88.0
+		_zeile(s, y, ("✓ " if ist >= int(e[3]) else "") + main.tr(e[1]), "%d / %d" % [ist, int(e[3])], 25)
+		_balken(s, y + 35, float(ist) / maxf(1.0, float(e[3])))
+		y += hoch
 
 
 func _freunde(s: Control) -> void:

@@ -293,6 +293,10 @@ func nah(delta: float) -> void:
 	var arm := 0.2 + 0.15 * sin(zeit * 2.0)
 	var heim := P(HAUS_W, PULT[1])
 	if t < 0.0:
+		for p in main.players_node.get_children():  # wer selbst hochfährt, steht bei allen im Korb
+			var o: Vector3 = node.to_local(p.global_position)
+			if o.y > 0.3 and o.y < OBEN and Vector2(o.x, o.z).distance_to(Vector2(P(0, KORB_R).x, P(0, KORB_R).z)) < 0.7:
+				korb = maxf(0.02, o.y - 0.13)
 		k.position = heim + Vector3(0, absf(sin(zeit * 2.6)) * 0.05, 0)
 		if main.local_player and main.local_player.global_position.distance_to(welt(heim)) < 9.0:
 			arm = 2.4 + 0.4 * sin(zeit * 9.0)   # er winkt mit beiden Armen

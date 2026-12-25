@@ -46,6 +46,7 @@ var gaeste := []              # Host: {z, p, ry, ph 0 kommt 1 da 2 geht, weg: [P
 var pause := 60.0
 var zuletzt := []             # Host: wer kürzlich da war, kommt erst nach den anderen wieder
 var sende_t := 0.0
+var stand_ms := 0             # letzte Nachricht vom Host
 var bilder := {}              # Zone -> Figur {n, k, arm_l, arm_r, bein_l, bein_r, hin, ry, ph, geh, wort, wort_t}
 
 
@@ -96,7 +97,7 @@ func _kann(z: int) -> bool:
 	return not _daheim_gebraucht(z)
 
 
-## Steht gerade jemand bei ihm im Wald? Dann bleibt er dort
+## Steht gerade jemand bei ihm im Wald? Dann bleibt er dort. Aus der Zone daneben sieht man nur seinen leeren Platz (zonenleute._process)
 func _daheim_gebraucht(z: int) -> bool:
 	return main.players_node.get_children().any(func(p): return main.zone_at(p.global_position) == z)
 
@@ -121,7 +122,7 @@ func _host(delta: float) -> void:
 		if pause <= 0.0:
 			pause = 15.0
 			var l := bekannte().filter(_kann)
-			if not l.is_empty() and _im_camp() and not fk.campfest.laeuft():
+			if not l.is_empty() and _im_camp() and not fk.campfest.laeuft() and fk.konzert.phase == "":  # beim Konzert ist die Straße voll
 				kommt(l.pick_random())
 				pause = randf_range(PAUSE[0], PAUSE[1])
 	for g in gaeste.duplicate():
@@ -188,6 +189,7 @@ func req_reden(z: int) -> void:
 
 @rpc("authority", "call_local", "unreliable_ordered")
 func stand(l: Array) -> void:
+	stand_ms = Time.get_ticks_msec()
 	if headless:
 		return
 	var da := {}
@@ -233,6 +235,8 @@ func _process(delta: float) -> void:
 		return
 	if multiplayer.is_server():
 		_host(delta)
+	if not bilder.is_empty() and Time.get_ticks_msec() - stand_ms > 3000:  # das letzte "alle weg" kann verloren gehen
+		stand([])
 	for z in bilder:
 		_bewegen(z, bilder[z], delta)
 

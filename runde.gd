@@ -162,9 +162,9 @@ func _wald_neu() -> void:
 		return
 	var e: Node = main.draussen.ecken
 	d().alt[str(main.season - 1)] = {"n": e.zahl_gefunden(), "was": Orte.plan(main.season - 1).map(func(p): return p[0]).filter(func(a): return Orte.ANDENKEN.has(a) and hier_gefunden(a))}
-	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m}
+	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m, "best": maxi(e.zahl_gefunden(), int(e.daten().get("best", 0)))}
 	d().nr = main.season
-	d().v = 1
+	d().v = 2
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
@@ -185,13 +185,14 @@ func _uhr_tauschen() -> void:
 ## Host: ein alter Spielstand mitten in Runde 2 oder später. Nur die neuen Dinge kommen dazu
 func _nachholen() -> void:
 	var e: Node = main.draussen.ecken
-	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season)
+	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season, e.daten().get("n", []))
+	var dazu: Array = Orte.SPAET + (Orte.ERINNERN if int(d().v) < 1 else [])
 	for i in arten.size():
-		if Orte.NAMEN.has(arten[i]) if int(d().nr) != main.season else arten[i] in Orte.ERINNERN:
+		if Orte.NAMEN.has(arten[i]) if int(d().nr) != main.season else arten[i] in dazu:
 			e.daten().f.erase(str(i))
 			e.daten().x.erase(str(i))
 	d().nr = main.season
-	d().v = 1
+	d().v = 2
 	insel.sync()
 
 
@@ -223,7 +224,7 @@ func _process(delta: float) -> void:
 		if multiplayer.is_server() and "uhr" in andenken():
 			_uhr_tauschen()
 			insel.sync()
-		if multiplayer.is_server() and main.season >= 2 and (int(d().nr) != main.season or int(d().v) < 1) and e_bereit():
+		if multiplayer.is_server() and main.season >= 2 and (int(d().nr) != main.season or int(d().v) < 2) and e_bereit():
 			_nachholen()
 		if multiplayer.is_server() and main.season >= 2 and not d().has("erinn"):  # Spielstand aus der Zeit davor
 			Gedaechtnis.merken(main, d())
@@ -589,7 +590,7 @@ func _selbsttest_wald() -> Array:
 	e.daten().f = {str(i): 2, str(neu_i): 2}   # mitten in Runde 2 kamen die drei Orte dazu
 	d().v = 0
 	_nachholen()
-	if e.stand_von(i) != 2 or e.stand_von(neu_i) != 0 or int(d().v) != 1:
+	if e.stand_von(i) != 2 or e.stand_von(neu_i) != 0 or int(d().v) != 2:
 		f.append("runde neue orte im alten stand")
 	f.append_array(chor.selbsttest())
 	main.unlocked_zone = zone
