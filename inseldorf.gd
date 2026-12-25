@@ -307,7 +307,7 @@ func _innen() -> void:
 	# Maskenhaus
 	for i in 6:
 		teile["ma%d" % i] = _h("m", "Maske" + MASKEN[i][0], _haken(i))
-		teile["hk%d" % i] = fk.rolle(innen, 0.11, 0.16, haus("m", _haken(i) + Vector3(0, 0, 0.04)), Color(0.93, 0.72, 0.32), 10, Vector3(PI / 2, HAEUSER.m[3], 0))  # leerer Haken: nur er leuchtet beim Hinschauen
+		teile["hk%d" % i] = fk.rolle(innen, 0.11, 0.16, haus("m", _haken(i) + Vector3(0, 0, 0.04)), Color(0.5, 0.33, 0.2), 10, Vector3(PI / 2, HAEUSER.m[3], 0))  # leerer Haken: nur er leuchtet beim Hinschauen
 	# Dorfplatz
 	fk.teil(innen, D, "DorfFeuer", FEUER)
 	for i in 4:
@@ -838,7 +838,7 @@ func target(_p: Vector3) -> Array:
 		var wem: Variant = s.masken.find_key(i)
 		if wem == null or int(wem) == ich_id():
 			l.append([welt(haus("m", _haken(i))), 3.0, 0.93])
-			wer_ist.append(["maske", i])
+			wer_ist.append(["maske" if wem == null else "haken", i])  # eigenes Ziel, sonst springt der Umriss nicht von der Maske auf den leeren Haken
 	l.append([welt(haus("m", Vector3(2.3, BODEN + 1.5, -0.5))), 2.6, 0.88])
 	wer_ist.append(["spiegel", 0])
 	for wer in leute:
@@ -858,7 +858,9 @@ func prompt(t: Array) -> String:
 		"schlag":
 			return "[E] Trommeln"
 		"maske":
-			return "[E] Maske zurückhängen" if int(s.masken.get(ich_id(), -1)) == t[1] else "[E] Maske aufsetzen"
+			return "[E] Maske aufsetzen"
+		"haken":
+			return "[E] Maske zurückhängen"
 		"spiegel":
 			return "[E] In den Spiegel schauen"
 	var wer: String = PLAN.keys()[t[1]]
@@ -875,7 +877,7 @@ func use(t: Array) -> void:
 		main.play_sfx("pling", null, -4.0)
 		main.notify_local("Im Spiegel bist du heute ganz du selbst. Hinten hängen Masken." if m < 0 else MASKEN[m][1])
 	elif t[0] != "leute":
-		req.rpc_id(1, t[0], t[1])
+		req.rpc_id(1, "maske" if t[0] == "haken" else t[0], t[1])
 	else:
 		var wer: String = PLAN.keys()[t[1]]
 		var st: String = leute[wer].get("st", "")

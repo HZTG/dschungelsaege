@@ -326,6 +326,10 @@ func _g_masken() -> void:
 	await _bis("Maske vom Gastgeber auf seinem Kopf", func(): return int(dorf.s.masken.get(1, -1)) == 1 and main._player(1).has_meta("maske199") and not dorf.teile.ma1.visible)
 	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"maske\", 2")
 	await _bis("Maske auf dem eigenen Kopf", func(): return int(dorf.s.masken.get(ich, -1)) == 2 and main.local_player.has_meta("maske199"))
+	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"haken\", 2")
+	await _bis("Maske hängt wieder", func(): return not dorf.s.masken.has(ich) and dorf.teile.ma2.visible)
+	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"maske\", 2")
+	await _bis("Maske wieder auf", func(): return int(dorf.s.masken.get(ich, -1)) == 2)
 	dorf.req.rpc_id(1, "maske", 1)   # die hat schon der Gastgeber
 	await _warte(1.0)
 	_pruef(int(dorf.s.masken.get(ich, -1)) == 2 and int(dorf.s.masken.get(1, -1)) == 1, "eine Maske kann nur einer tragen")
