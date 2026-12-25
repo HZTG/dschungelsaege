@@ -246,6 +246,24 @@ static func liste(m: Node) -> Array:
 				await m.get_tree().create_timer(0.9).timeout, true])
 	for i in 5:
 		l.append(["buch_notiz%d" % i, func(): m.funktionen.notizbuch.auf(i), true])
+	for s in ["start", "besser", "fotos", "preise", "kurier", "heim", "lernen", "helfer", "befehle", "befehle_unten", "helfer8"]:  # Holztafel, jede Seite
+		l.append(["tafel_" + s, func():
+			var t: Node = m.holztafel
+			m._hw_ensure(8 if s == "helfer8" else 3)
+			if s == "kurier":
+				m._set_carry_list(1, [[8, 900.0, 1], [8, 900.0, 1], [7, 400.0, 1]])
+			if m.overlay_kind != "holztafel":
+				t.umschalten()
+			t.wer = str(m.prog.hw[0].n) if s.begins_with("befehle") else ""
+			t.gehe("" if s == "start" else ("helfer" if s in ["befehle", "befehle_unten", "helfer8"] else s))
+			t.lehrer_t = -1.0  # sonst geht nach zwei Sekunden das Fenster auf
+			await m.get_tree().create_timer(0.9).timeout
+			if t.rolle and s in ["befehle_unten", "helfer8"]:  # ganz unten, und dort bleibt es auch beim Auffrischen
+				t.rolle.scroll_vertical = 9999
+				var y: int = t.rolle.scroll_vertical
+				t.fuellen()
+				await m.get_tree().create_timer(0.3).timeout
+				print("TAFELROLLE ", s, " ", y, " ", t.rolle.scroll_vertical), true])
 	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node

@@ -396,7 +396,12 @@ func tafel_rufe(b: Node) -> void:
 	z.add_theme_constant_override("separation", 6)
 	b.add_child(z)
 	for was in RUFE:
-		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 23)
+		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 28 if main.mobile else 23)
+	if main.mobile:  # fingergroß passen nicht alle nebeneinander
+		z = HBoxContainer.new()
+		z.add_theme_constant_override("separation", 6)
+		z.alignment = BoxContainer.ALIGNMENT_CENTER
+		b.add_child(z)
 	var n := ruf_zahl(fk.ich())
 	for d in [["−", -1], ["%d" % n, 0], ["+", 1]]:
 		if d[1] == 0:
@@ -408,6 +413,8 @@ func tafel_rufe(b: Node) -> void:
 		var k: Button = t._knopf(z, d[0], n + d[1] >= 1 and n + d[1] <= main.WORKER_MAX, func(): req_zahl.rpc_id(1, n + int(d[1])))
 		k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		k.custom_minimum_size.x = 54
+		if main.mobile:
+			k.add_theme_font_size_override("font_size", 44)
 
 
 func tafel_wunsch(b: Node, i: int) -> void:
