@@ -755,10 +755,11 @@ const BLICK := {"schatz": [Vector3(2.6, 0, -4.4), Vector3(0, 1, 0)], "wasserfall
 	"echo": [Vector3(0, 0, -7.5), Vector3(0, 2, 0)], "bruecke": [Vector3(0.6, 0, -11.0), Vector3(0, 3, 0)], "ameisen": [Vector3(0.4, 0, -7.2), Vector3(0, 0, -2)], "regenbogen": [Vector3(3.5, 0, -8.0), Vector3(0, 1, 3)],
 	"huhnhaus": [Vector3(3.0, 0, -8.5), Vector3(0, 3.2, 0.6)], "falter": [Vector3(3.0, 0, -10.0), Vector3(0, 4, 0)], "glas": [Vector3(2.0, 0, -9.0), Vector3(0, 4.2, 0)], "maulwurf": [Vector3(1.4, 0, -6.0), Vector3(-0.3, 0.8, 0)], "katapult": [Vector3(4.6, 0, -8.5), Vector3(0, 2.4, 1)],
 	"ballonigel": [Vector3(1.6, 0, -8.0), Vector3(0, 3.0, 0.8)], "froschchor": [Vector3(1.6, 0, -8.0), Vector3(0, 1.0, 0)], "nachmacher": [Vector3(1.0, 0, -6.0), Vector3(0, 2.2, 1)], "windrad": [Vector3(1.0, 0, -8.5), Vector3(0, 2.4, 0)], "schnecken": [Vector3(3.0, 0, -7.0), Vector3(-0.4, 0.8, 0.6)],
-	"schaukel": [Vector3(3.4, 0, -10.5), Vector3(0, 4.0, 1)], "elefant": [Vector3(3.0, 0, -8.5), Vector3(0, 2.4, 1)], "riesenei": [Vector3(1.8, 0, -7.5), Vector3(0, 1.4, 0)], "turm": [Vector3(1.0, 0, -7.5), Vector3(0.3, 2.0, 0.4)], "karussell": [Vector3(3.0, 0, -10.5), Vector3(0, 2.4, 0.8)]}
+	"schaukel": [Vector3(3.4, 0, -10.5), Vector3(0, 4.0, 1)], "elefant": [Vector3(3.0, 0, -8.5), Vector3(0, 2.4, 1)], "riesenei": [Vector3(1.8, 0, -7.5), Vector3(0, 1.4, 0)], "turm": [Vector3(1.0, 0, -7.5), Vector3(0.3, 2.0, 0.4)], "karussell": [Vector3(3.0, 0, -10.5), Vector3(0, 2.4, 0.8)],
+	"leuchtturm": [Vector3(3.5, 0, -14.0), Vector3(0, 5.5, 1.6)], "uboot": [Vector3(1.5, 0, -8.5), Vector3(0, 1.5, 0.9)], "drache": [Vector3(3.0, 0, -8.5), Vector3(0, 2.4, 1)], "klavier": [Vector3(3.0, 0, -8.5), Vector3(0, 1.2, 1)]}
 
 func posen(nur: PackedStringArray) -> void:
-	for a in ARTEN:
+	for a in ARTEN.keys() + Orte.SPAET:
 		if not nur.is_empty() and not a in nur:
 			continue
 		for teil in ["", "_b"]:
@@ -788,7 +789,14 @@ func _vorbereiten() -> void:
 
 
 func _bild(art: String, teil: String) -> void:
-	_vorbereiten()
+	if art in Orte.SPAET:   # erst ab Runde 2
+		main.unlocked_zone = 25
+		main.season = 2 if Orte.zone_von(art, 2) > 0 else 3
+		main.prog["eck"] = {"s": 160}
+		daten()["n"] = neue_plaetze(160, main.season)
+		aufstellen(160)
+	else:
+		_vorbereiten()
 	main.open_overlay("")
 	main.day_time = 0.45
 	main.world_event = ""
@@ -834,11 +842,14 @@ func _bild(art: String, teil: String) -> void:
 			"wasserfall": n.fx("sag", [1])
 			"hohl": n.fx("lied", [])
 	n.zeigen()
+	if teil != "" and art in Orte.SPAET:
+		daten().x[str(n.z)] = 1
+		n.fx("vor" if art == "klavier" else "tipp", [1])
 	if teil != "" and art in NEU:
 		n.fx(PROBE[art][0], PROBE[art][2])
 		if art == "riesenei":
 			daten().x[str(n.z)] = 3
-	await get_tree().create_timer(1.5 if art == "katapult" else 3.2).timeout
+	await get_tree().create_timer(1.5 if art == "katapult" else (4.6 if art in ["uboot", "drache"] else 3.2)).timeout
 	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
 	if teil == "":
 		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-5.2, 0.4, -5.2), Vector3(10.4, 4.0, 10.4))):
