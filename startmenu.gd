@@ -384,10 +384,11 @@ func _welt_seite() -> void:
 				return
 			sicher = -1
 			_stand_holen(pfad, a.nr))
+	var frage: Label = null
 	if sicher > 0:
-		_satz(v, "Drück noch einmal. Dein jetziger Stand bleibt in der Liste, du kannst also wieder zurück.", 18)
+		frage = _satz(v, "Drück noch einmal. Dein jetziger Stand bleibt in der Liste, du kannst also wieder zurück.", 18)
 	elif sicher == 0:
-		_satz(v, "Drück noch einmal. Dein jetziger Stand bleibt als früherer Stand liegen.", 18)
+		frage = _satz(v, "Drück noch einmal. Dein jetziger Stand bleibt als früherer Stand liegen.", 18)
 	var unten := HBoxContainer.new()
 	unten.add_theme_constant_override("separation", 10)
 	v.add_child(unten)
@@ -398,6 +399,10 @@ func _welt_seite() -> void:
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unten.add_child(platz)
 	_knopf(unten, "Spielen", 24, 58, func(): _los(welt, true))
+	if main.mobile:  # unter den früheren Ständen wäre die Reihe halb abgeschnitten
+		v.move_child(unten, 2)
+		if frage:
+			v.move_child(frage, 3)
 	_passen()
 
 
