@@ -156,6 +156,7 @@ func _host() -> void:
 	var zq: Dictionary = main.prog.get_or_add("zq", {})
 	for z in range(1, 14):
 		zq[str(z)] = [1, 0, 0]
+	main.prog.get_or_add("spass169", {"da": [], "t": 0.0}).da.append("entdeckerwand")
 	fk.campbesuch.pause = 9999.0
 	fk.radiospur.tick = 1.0
 	await _alle_haeuser()
@@ -200,6 +201,7 @@ func _host() -> void:
 	tag = 0.5
 	var ku: Node = main.draussen.spaet.dinge[111]
 	await _setzen(ku.welt(ku.P(-30.0, 11.0, 0.3)))
+	_platz_im_wald()
 	geld = main.money
 	ku.hebel = [1, 0]
 	await _dann(lina, "kuller", 120.0)
@@ -212,7 +214,7 @@ func _host() -> void:
 	var sp: Node = fk.radiospur
 	sp._neu(4)
 	_pruef(not sp.akt().is_empty() and int(sp.akt().h) == 0, "Rätsel ausgesucht %s" % [sp.akt()])
-	await _bis("Radio steht", func(): return fk.waldradio.ort_da())
+	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -5.0)))
 	await _dann(lina, "radio")
 	_pruef(int(sp.akt().h) == 1 and sp.GESCHICHTEN[4][2] in fk.waldradio.zeilen, "Radio lief einmal %s" % [sp.akt()])
@@ -251,6 +253,18 @@ func _host() -> void:
 	for p in [lina, ole]:
 		weiter.rpc_id(p, "ende")
 	await _bis("beide Gäste fertig", func(): return fertig == 2, 40.0)
+
+
+## Kullers Turm und die Funde aus dem Radio halten Abstand zu geheimen Orten, Musikern und Häusern der Band
+func _platz_im_wald() -> void:
+	var sp: Node = main.draussen.spaet
+	var mitte: Vector3 = sp.ort(111).p
+	var r: float = sp.DINGE[111][2]
+	var eng: Array = main.draussen.ecken.kreise().filter(func(k): return main._flat(k[0]).distance_to(mitte) < r + float(k[1]))
+	_pruef(eng.is_empty(), "um Kullers Turm ist kein geheimer Ort im Weg %s" % [eng])
+	main.prog.get_or_add("bandsuche", {}).get_or_add("o", {})["4"] = [mitte.x + r + 9.0, mitte.z, 0.0]
+	_pruef(fk.radiospur._besetzt(mitte + Vector3(r + 12.5, 0, 0), 2.0) and not fk.radiospur._besetzt(mitte + Vector3(r + 16.0, 0, 0), 2.0), "neben einem Haus der Band ist kein Platz für einen Fund")
+	main.prog.bandsuche.o.erase("4")
 
 
 func _wand() -> String:
@@ -298,12 +312,12 @@ func _g_trommeln() -> void:
 	await _druecke(_im_haus("t", Vector3(0, 0, -0.9)), dorf.leute.Beni.n.global_position + Vector3(0, 1.0, 0), "\"leute\", 1")
 	for r in 3:
 		await _bis("Beni spielt %d Töne vor" % (3 + r), func(): return not dorf.s.echo.is_empty() and int(dorf.s.echo.r) == r and dorf.vor.size() == 3 + r)
-		await _warte(0.8 + dorf.NOTE_S * dorf.vor.size() + 0.4)
+		await _warte(maxf(0.0, (dorf.vor_ms - Time.get_ticks_msec()) / 1000.0) + 0.8 + dorf.NOTE_S * dorf.vor.size() + 0.3)   # erst zuhören
 		for i in dorf.s.echo.get("f", []).duplicate():
 			var x: Vector3 = dorf._trommel(int(i))
 			await _druecke(_im_haus("t", Vector3(x.x * 0.8, 0, -0.9)), _punkt("t", x + Vector3(0, 0.8, 0)), "\"schlag\", %d" % int(i), false)
 			await _warte(0.15)
-	await _bis("gewonnen", func(): return dorf.s.echo.is_empty() and "trommel" in main.prog.dorf199.get("gift", []))
+	await _bis("gewonnen, und Beni hört auf", func(): return dorf.s.echo.is_empty() and "trommel" in main.prog.dorf199.get("gift", []))
 
 
 func _g_masken() -> void:
@@ -388,7 +402,7 @@ func _g_rutschen() -> void:
 
 
 func _g_radio() -> void:
-	await _bis("Radio steht", func(): return fk.waldradio.ort_da())
+	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -3.0)))
 	_pruef(fk.radiospur.gebaut.is_empty(), "vor dem Rätsel steht noch nichts")
 	fk.waldradio.req_hoeren.rpc_id(1)
