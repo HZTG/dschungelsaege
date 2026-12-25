@@ -162,7 +162,7 @@ func _wald_neu() -> void:
 		return
 	var e: Node = main.draussen.ecken
 	d().alt[str(main.season - 1)] = {"n": e.zahl_gefunden(), "was": Orte.plan(main.season - 1).map(func(p): return p[0]).filter(func(a): return Orte.ANDENKEN.has(a) and hier_gefunden(a))}
-	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m}
+	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m, "best": maxi(e.zahl_gefunden(), int(e.daten().get("best", 0)))}
 	d().nr = main.season
 	d().v = 1
 	var saison: int = main.season
