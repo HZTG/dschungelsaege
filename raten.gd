@@ -145,7 +145,7 @@ func weg_ziel(p: Vector3) -> Vector3:
 		if such != Vector3.INF:
 			return such
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
-	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or lernt_noch():
+	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or (lernt_noch() and (main.tutor.hinweis < 0 or main.tutor.ziel != Vector3.INF)):
 		return Vector3.INF
 	var z: Vector3 = main._flat(g.pos)
 	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF

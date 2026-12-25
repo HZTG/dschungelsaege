@@ -213,6 +213,7 @@ func req_teil() -> void:
 		inv[k] = int(inv[k]) - int(d.cost[k])
 	main._send_inv(s)
 	main.money -= preis()
+	main.rueckgabe.kurz_vorher("saege", preis())
 	var st := stand()
 	var tl: Array = st.get("teile", [])
 	tl.append(d.k)

@@ -26,7 +26,7 @@ func _pruef(gut: bool, was: String) -> void:
 
 
 func _stand() -> Array:
-	return [w.teile(ID), w.hat(ID), w.bau_min(), snappedf(main.money, 0.01), w.offen()]
+	return [w.teile(ID), w.hat(ID), w.bau_min(ID), snappedf(main.money, 0.01), w.offen()]
 
 
 @rpc("authority", "reliable")
@@ -89,10 +89,10 @@ func _gast() -> void:
 	await _warte(4.0)
 	for teil in range(1, w.alle_teile(ID) + 1):
 		for i in 40:
-			if w.bau_min() == 0:
+			if w.bau_min(ID) == 0:
 				break
 			await _warte(0.5)
-		_pruef(w.bau_min() == 0 and ID in w.offen(), "Teil %d ist dran" % teil)
+		_pruef(w.bau_min(ID) == 0 and ID in w.offen(), "Teil %d ist dran" % teil)
 		main.local_player.global_position = w.ort(ID) * Vector3(0, 0.3, -1.5)
 		host_stand = []
 		w.use([ID])
@@ -103,3 +103,9 @@ func _gast() -> void:
 			await _warte(0.25)
 		var ich := _stand()
 		_pruef(ich == host_stand, "Teil %d gleicher Stand: Gast %s, Host %s" % [teil, ich, host_stand])
+		if teil == 1:  # Update 197: der Gast hämmert mit
+			var vor: float = w.rest(ID)
+			for i in 3:
+				w.use([ID])
+				await _warte(0.3)
+			_pruef(w.rest(ID) < vor - 3.0 * w.SCHLAG and w.teile(ID) == 1, "Mithämmern: %.1f vorher, %.1f nachher" % [vor, w.rest(ID)])
