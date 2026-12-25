@@ -15,6 +15,7 @@ const HOLZ := Color(0.24, 0.15, 0.07, 0.62)
 const RAND := Color(0.86, 0.64, 0.3, 0.9)
 const AN := Color(1.0, 0.78, 0.25, 0.92)
 const UNTER_KNOEPFEN := 94.0 # hier hören die Knöpfe oben rechts auf: erst darunter liegen Tafeln und Meldungen
+const TISCH_Y := -108.0      # Knöpfe in der Glücks-Halle: gleich über der Leiste, der Tisch bleibt frei
 const REIHE := 88.0          # Abstand der Knöpfe oben rechts
 const KACHEL := Vector2(168, 136)
 const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "halten und hacken, dabei wischen dreht den Blick"], ["Benutzen", "reden, kaufen, aufheben"],
@@ -95,9 +96,9 @@ func _liste(wo: String) -> Array:
 				l.append(_k("harz", "ru", Vector2(-92, -346), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
 			return l
 		"karte":
-			return [_zurueck(), _k("plus", "ru", Vector2(-180, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
-				_k("minus", "ru", Vector2(-180, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
-				_k("zumir", "ru", Vector2(-180, -74), 44, "Zu mir", "u_ziel", {"taste": KEY_SPACE})]
+			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
+				_k("minus", "ru", Vector2(-74, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
+				_k("zumir", "ru", Vector2(-74, -74), 44, "Zu mir", "u_ziel", {"taste": KEY_SPACE})]
 		"fenster":
 			return [_zurueck()]
 		"warten":
@@ -143,7 +144,7 @@ func _spiel() -> Array:
 	if int(m.carry.get(m._my_id(), 0)) > 0:
 		l.append(_k("stamm", "ru", Vector2(-64, -250), 38, "Stamm", "st_holzlager", {"act": "stamm"}))
 	if not m.aim_info.is_empty() and not m.prog.get("hw", []).is_empty():
-		l.append(_k("helfer", "ru", Vector2(-76, -350), 38, "Helfer", "helfer0", {"act": "ping"}))
+		l.append(_k("helfer", "ru", Vector2(-352, -250), 38, "Helfer", "helfer0", {"act": "ping"}))
 	if m.unlocked_zone >= 2:
 		l.append(_k("axtwurf", "ru", Vector2(-352, -152), 38, "Axtwurf", "ab_abprall", {"act": "werfen"}))
 	if m.has_gear("haken"):
@@ -179,10 +180,10 @@ func _tauschen(b: Dictionary, s: Dictionary) -> Dictionary:
 
 
 ## Eine Reihe großer Knöpfe unten in der Mitte: [id, Aufschrift, was er tut]
-func _reihe(was: Array) -> Array:
+func _reihe(was: Array, hoch := -240.0, abstand := 96.0) -> Array:
 	var l := []
 	for i in was.size():
-		l.append(_k(was[i][0], "mu", Vector2((i - (was.size() - 1) * 0.5) * 96.0, -240), 42, was[i][1], "", was[i][2]))
+		l.append(_k(was[i][0], "mu", Vector2((i - (was.size() - 1) * 0.5) * abstand, hoch), 42, was[i][1], "", was[i][2]))
 	return l
 
 
@@ -206,7 +207,7 @@ func _sonder() -> Array:
 	if m.wz2 and m.wz2.saegt >= 0:
 		return [{"statt": "axt", "text": "Sägen", "bild": "wz_zms", "maus": MOUSE_BUTTON_LEFT}, {"statt": "benutzen", "text": "Loslassen", "tu": m.wz2.stop}, ruhe]
 	if m.bauwerk and m.bauwerk.park.schnitzt:
-		return [{"statt": "axt", "text": "Säge", "bild": "", "act": "chop"}, {"statt": "waffe", "text": "Messer", "bild": "", "act": "shoot"}, {"weg": ["axtwurf", "haken", "helfer", "stamm"]}]
+		return [{"statt": "axt", "text": "Säge", "bild": "tool3", "act": "chop"}, {"statt": "waffe", "text": "Messer", "bild": "item_messer", "act": "shoot"}, {"weg": ["axtwurf", "haken", "helfer", "stamm"]}]
 	if m.schleichen.haelt(ich):
 		if lp.mob:
 			return [{"statt": "axt", "text": "Werfen", "bild": "affe", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
@@ -308,7 +309,7 @@ func _halle(spiel: int, k: int) -> Array:
 			continue
 		var text: String = {0: ["Hebel", "Mischen", "Karte ziehen"][spiel], 1: "Klein", 2: "Mittel", 3: "Groß", 10: "Höher", 11: "Tiefer", 12: "Geld nehmen"}.get(n, ["Links", "Mitte", "Rechts"][was.size() % 3])
 		was.append(["halle%d" % n, text, {"tu": func(): h.use(["halle", spiel, k, n]), "hell": n == h.lvl[i] + 1}])
-	return _reihe(was)
+	return _reihe(was, TISCH_Y, 96.0 if was.size() > 3 else 150.0)  # unter Schalen, Karte und Walzen
 
 
 ## Die Tastatur vom Handy verdeckt oft das Feld, in das man schreibt: dann steht der Text oben noch einmal
@@ -388,8 +389,8 @@ func _anzeigen(wo: String) -> void:
 	var bauen := wo == "bauen"
 	m.stats_panel.modulate.a = float(spiel or bauen)
 	m.compass.modulate.a = float(spiel or bauen)
-	m.info_label.modulate.a = 0.85 * float(spiel)
-	m.hud2.quests.modulate.a = float(spiel)
+	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
+	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel)
 	if m.faehig.bar:
@@ -836,6 +837,17 @@ func posen() -> void:
 				m.tutor.oeffnen()
 			else:
 				m.open_overlay(k)])
+	sp.append(["h198_zeichen", func():
+		hin.call(am_weg, 0.0, false)
+		m.open_overlay("weltkarte")
+		m.karte.leiste_auf = true
+		m.karte.blatt.queue_redraw()])
+	for auf in [false, true]:
+		sp.append(["h198_rucksack%d" % int(auf), func():
+			hin.call(am_weg, 0.0, false)
+			m.my_inv = {"kokos": 4, "banane": 12, "juwel": 2, "kohle": 7, "stuhl": 1, "kupfer": 5, "trank_kraft": 1, "goldfisch": 1, "harz": 9, "feuerwerk": 2, "samen": 3, "keil": 1, "schrank": 2}
+			m.funktionen.gepaeck.sucht = auf
+			m.open_overlay("inventar")])
 	sp.append(["hb_breit", func():  # kürzeres Handy, 16 zu 9
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
@@ -845,6 +857,10 @@ func posen() -> void:
 		var ln: Node3D = m.laster.node
 		hin.call(am_weg, 0.0, false)
 		m._pose(ln.global_transform * Vector3(-4.6, 0.5, 1.0), ln.global_transform * Vector3(0, 1.0, 1.0), -0.1)])
+	sp.append(["h198_laster", func():  # drei Zeilen Meldung schieben den Hinweis nach unten auf die Info-Karte zu
+		m.meld.jetzt = {}
+		m.meld.schlange = []
+		m.meld.sofort("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter.")])
 	sp.append(["h195_affenstand", func():
 		var an: Node3D = m.affen.node
 		hin.call(am_weg, 0.0, false)
@@ -913,6 +929,8 @@ func posen() -> void:
 		m.laster.besetzt.rpc(1, 0)])
 	sp.append(["hs_schnitzen", func():
 		m.laster.besetzt.rpc(0, 0)
+		m.komfort.ruckel.schalten(false)
+		m.tutor.talk_t = 0.0
 		var park = m.bauwerk.park
 		lp.position = park.node.global_transform * (park.BOCK + park.DREH) + Vector3(0, 0.3, 2.0)
 		lp.yaw = 0.0
@@ -926,6 +944,9 @@ func posen() -> void:
 		m.money = 1e12
 		m.tool_level = 3
 		m.schmiede2.starten("tool")])
+	sp.append(["h198_glut", func():
+		m.schmiede2.frei = true
+		m.schmiede2.hitze = 0.8])
 
 
 func selbsttest() -> Array:
@@ -1138,6 +1159,31 @@ func selbsttest() -> Array:
 	mehr = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size = gr0
+	# Punkt 152: der Hinweis weicht der Info-Karte aus, links wenn dort Platz ist, sonst nach unten
+	for r in [Rect2(700, 200, 400, 150), Rect2(200, 200, 400, 150)]:
+		var ort: Vector2 = main.hud2._neben_karte(r.get_center(), Vector2(330, 60), r)
+		if r.intersects(Rect2(ort - Vector2(165, 30), Vector2(330, 60))) or ort.x < 181.0:
+			f.append("touch: Hinweis liegt hinter der Info-Karte %s" % ort)
+	# Der Hinweis rutscht unter den Titel auf dem Schild, dann unter das Fadenkreuz
+	var titel := [Rect2(400, 200, 300, 60), Rect2(560, 300, 32, 44)]
+	if main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 500.0) < 370.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0) > 175.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0, 200.0) != 230.0:
+		f.append("touch: Hinweis liegt auf dem Titel vom Schild")
+	# Punkt 150: Zeichen auf der Karte sind fingergroß und liegen auf keinem Knopf. Der Knopf klappt sie auf, ein Zeichen klappt sie zu
+	var k = main.karte
+	if k.blatt:
+		var felder: Array = range(main.draussen.ecken.MARKEN.size() + 1).map(func(i): return k._marke_feld(i)) + [k._marke_knopf()]
+		for b in _liste("karte"):
+			felder.append(Rect2(_flaeche(b).position + position, _flaeche(b).size))
+		for i in felder.size():
+			if felder[i].size.x < 80.0 or range(i).any(func(j): return felder[j].intersects(felder[i])) or not Rect2(Vector2.ZERO, k.blatt.size).encloses(felder[i]):
+				f.append("touch karte: Zeichen %d zu klein oder verdeckt %s" % [i, felder[i]])
+		k.leiste_auf = false
+		k._marke_klick(k._marke_feld(1).get_center(), MOUSE_BUTTON_RIGHT)
+		k._marke_klick(k._marke_knopf().get_center(), MOUSE_BUTTON_LEFT)
+		k._marke_klick(k._marke_feld(1).get_center(), MOUSE_BUTTON_LEFT)
+		if k.stempel != main.draussen.ecken.MARKEN[1] or k.leiste_auf:
+			f.append("touch karte: Zeichen wählen geht nicht (%s)" % k.stempel)
+		k.stempel = ""
 	f.append_array(await _spiele_test())
 	return f
 
