@@ -92,6 +92,7 @@ class FalterBaum extends "res://ecken_neu.gd":
 	const AST := [[Vector3(1.4, 4.1, -0.5), Vector3(2.9, 5.3, -0.9)], [Vector3(-1.3, 4.3, -0.7), Vector3(-2.7, 5.2, -1.0)], [Vector3(0.4, 4.8, 1.3), Vector3(1.0, 5.7, 2.6)], [Vector3(-0.8, 5.0, 1.1), Vector3(-1.8, 6.2, 2.1)], [Vector3(0.3, 5.2, -0.4), Vector3(0.6, 7.0, -1.0)], [Vector3(1.9, 4.7, 0.6), Vector3(3.1, 6.2, 0.9)], [Vector3(-1.2, 5.2, -1.7), Vector3(-0.9, 6.2, -2.6)], [Vector3(-2.2, 4.8, 0.5), Vector3(-3.2, 6.0, 0.9)]]
 	var mm: MultiMesh
 	var heim := PackedVector3Array()
+	const WACH := 6
 	var flug := -1.0
 	var farbe := 0
 	var baum: MeshInstance3D
@@ -114,11 +115,11 @@ class FalterBaum extends "res://ecken_neu.gd":
 		farbe = x()
 		_faerben()
 		for i in N:
-			_setzen(i, 0.0)
+			_setzen(i, 1.0 if i < WACH else 0.0)
 
 	func _faerben() -> void:
 		for i in N:
-			mm.set_instance_color(i, BUNT[(farbe + (1 if i % 5 == 0 else 0)) % BUNT.size()].lightened(0.12 * (i % 3)))
+			mm.set_instance_color(i, BUNT[(farbe + (2 if i < WACH else (1 if i % 5 == 0 else 0))) % BUNT.size()].lightened(0.12 * (i % 3)))
 
 	func _setzen(i: int, k: float) -> void:
 		var p := heim[i]
@@ -131,7 +132,7 @@ class FalterBaum extends "res://ecken_neu.gd":
 			p = p.lerp(ziel, k)
 			b = b.slerp(Basis(Vector3.UP, -w + PI), k)
 			schlag = lerpf(schlag, 0.2 + 0.8 * absf(sin(uhr * 13.0 + i)), k)
-		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(schlag, 1, 1)), p))
+		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(schlag, 1, 1) * (1.7 if i < WACH else 1.0)), p))
 
 	func nah(delta: float) -> void:
 		if flug >= 0.0:
@@ -141,14 +142,17 @@ class FalterBaum extends "res://ecken_neu.gd":
 				_faerben()
 			var k := smoothstep(0.0, 1.4, flug) * (1.0 - smoothstep(FLUG - 3.0, FLUG, flug))
 			for i in N:
-				_setzen(i, k)
+				_setzen(i, 1.0 if i < WACH else k)
 			baum.rotation.z = 0.03 * sin(flug * 26.0) * maxf(0.0, 1.0 - flug)
 			if flug > FLUG:
 				flug = -1.0
 		elif ich().length() < 45.0:
 			for i in 24:  # im Sitzen reicht reihum
 				dran = (dran + 1) % N
-				_setzen(dran, 0.0)
+				if dran >= WACH:
+					_setzen(dran, 0.0)
+			for i in WACH:   # Update 200: ein paar flattern immer, sonst hält man sie für Laub
+				_setzen(i, 1.0)
 
 	func bitte(s: int, _was: String, _i: int) -> void:
 		if darf(s, 5.5, int(FLUG * 1000.0)):

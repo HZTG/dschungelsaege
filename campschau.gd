@@ -68,12 +68,12 @@ static func posen(main: Node, teil: String) -> void:
 				flug.current = true])
 		var gitarre := func(): return (main.find_child("GitarrenStand", true, false) as Node3D).global_position
 		var bogen := func(): return (main.find_child("KonzertBogen", true, false) as Node3D).global_position
-		bild.call("gitarre", gitarre, Vector3(3.2, 1.6, 1.5), 0.4)
-		bild.call("gitarre2", gitarre, Vector3(-2.6, 1.2, 2.8), 0.3)
+		bild.call("gitarre", gitarre, Vector3(2.6, 1.7, -3.0), 0.4)
+		bild.call("gitarre2", gitarre, Vector3(1.0, 4.2, -2.0), 0.0)
 		bild.call("bogen", bogen, Vector3(-9.0, 2.6, 0.5), 1.8)
 		bild.call("bogen_oben", bogen, Vector3(-5.0, 6.0, -4.0), 1.0)
 		bild.call("gerda", func(): return (main.find_child("Gerda", true, false) as Node3D).global_position, Vector3(2.5, 2.6, -3.5), 0.4)
-		bild.call("auktion", func(): return LP.ort("auktion") + Vector3(0, 0, -4.5), Vector3(0.6, 1.7, -5.0), 1.0)
+		bild.call("auktion", func(): return LP.ort("auktion") + Vector3(0, 0, -4.5), Vector3(0.0, 3.0, -4.2), 0.3)
 		bild.call("auktion_oben", func(): return LP.ort("auktion") + Vector3(0, 0, -4.5), Vector3(-1.0, 8.0, -7.0), 0.0)
 		return
 	if teil == "tafeln":  # die vier Tafel-Gruppen am Lagerfeuer: von oben und jede aus der Sicht vom Feuer

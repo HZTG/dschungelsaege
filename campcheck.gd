@@ -239,7 +239,7 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 		sb.collision_layer = PRUEF_LAYER
 		sb.collision_mask = 0
 		var cs := CollisionShape3D.new()
-		cs.shape = _huelle(z.b)
+		cs.shape = _huelle(z.b, null, z.a.welt)
 		sb.add_child(cs)
 		main.add_child(sb)
 		sb.global_position = (z.b.xf as Transform3D).origin
@@ -254,7 +254,7 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 		if not z.has("koerper"):
 			continue
 		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = _huelle(z.a, z.get("hoch", null))
+		q.shape = _huelle(z.a, z.get("hoch", null), z.b.welt)
 		q.transform = Transform3D(Basis(), (z.a.xf as Transform3D).origin)
 		q.collision_mask = PRUEF_LAYER
 		q.margin = 0.0
@@ -274,16 +274,25 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 			z.koerper.queue_free()
 
 
-## Konvexe Hülle in Welt-Ausrichtung (Drehung + Skalierung eingebacken, Ursprung = Mesh-Ursprung)
-static func _huelle(t: Dictionary, box = null) -> ConvexPolygonShape3D:
+## Konvexe Hülle in Welt-Ausrichtung (Drehung + Skalierung eingebacken, Ursprung = Mesh-Ursprung).
+## Nur Flächen auf der Höhe des anderen Dings zählen, sonst reicht die Hülle einer Baumkrone schräg bis zum Boden.
+static func _huelle(t: Dictionary, box, andere: AABB) -> ConvexPolygonShape3D:
 	var b: Basis = (t.xf as Transform3D).basis
 	var pts := PackedVector3Array()
 	if box != null:
 		for i in 8:
 			pts.append(b * (box as AABB).get_endpoint(i))
 	else:
-		for v in (t.mesh as Mesh).get_faces():
-			pts.append(b * v)
+		var alle: PackedVector3Array = t.mesh.get_faces()
+		var y0: float = t.xf.origin.y
+		for i in range(0, alle.size(), 3):
+			var d := [b * alle[i], b * alle[i + 1], b * alle[i + 2]]
+			var ys := d.map(func(v): return v.y + y0)
+			if ys.max() >= andere.position.y and ys.min() <= andere.end.y:
+				pts.append_array(PackedVector3Array(d))
+		if pts.is_empty():
+			for v in alle:
+				pts.append(b * v)
 	var s := ConvexPolygonShape3D.new()
 	s.points = pts
 	return s

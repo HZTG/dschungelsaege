@@ -1179,7 +1179,7 @@ func boni_fest() -> float:
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
 const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
 const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
-const ZAEH_RUNDE := [1.0, 2.2, 3.0]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
+const ZAEH_RUNDE := [1.0, 5.0, 6.5]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
 	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
@@ -17992,7 +17992,7 @@ func _firework_launch(start: Vector3) -> void:
 	rk.scale = Vector3.ONE * 2.5
 	add_child(rk)
 	rk.global_position = start
-	var tail := _spark_emitter(Color(1, 0.75, 0.3), 90, 0.8, 0.7)
+	var tail := _spark_emitter(Color(1, 0.75, 0.3), 90, 0.8, 0.22, FW_LEUCHT)
 	tail.local_coords = false
 	tail.gravity = Vector3(0, -4, 0)
 	tail.direction = Vector3(0, -1, 0)
@@ -18012,9 +18012,10 @@ func _firework_launch(start: Vector3) -> void:
 
 
 const FW_COLORS := [Color(1, 0.25, 0.3), Color(0.3, 0.9, 1.0), Color(1, 0.85, 0.2), Color(0.7, 0.35, 1.0), Color(0.35, 1.0, 0.45), Color(1, 0.5, 0.9)]
+const FW_LEUCHT := 0.8  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
 
 
-func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticles3D:
+func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0) -> CPUParticles3D:
 	var e := CPUParticles3D.new()
 	e.amount = amount
 	e.lifetime = life
@@ -18028,7 +18029,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 	m.albedo_color = c
 	m.emission_enabled = true
 	m.emission = c
-	m.emission_energy_multiplier = 5.0
+	m.emission_energy_multiplier = leucht
 	m.set("disable_fog", true)
 	e.material_override = m
 	e.scale_amount_curve = Curve.new()
@@ -18040,7 +18041,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 ## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
 func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
-	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 1.7 * size)
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.7 * size, FW_LEUCHT)
 	e.one_shot = true
 	e.explosiveness = 0.92
 	e.direction = Vector3.UP
@@ -18054,7 +18055,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	e.global_position = pos
 	e.emitting = true
 	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
-	var ring := _spark_emitter(c.lightened(0.6), int(140 * size), 1.6 * size, 1.2 * size)  # weisser Glitzerring
+	var ring := _spark_emitter(c.lightened(0.2), int(140 * size), 1.6 * size, 0.45 * size, FW_LEUCHT)  # heller Glitzerring
 	ring.one_shot = true
 	ring.explosiveness = 0.92
 	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING

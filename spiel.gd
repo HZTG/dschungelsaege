@@ -131,7 +131,7 @@ func _auktion_bauen() -> void:
 	if st == null or headless:
 		return
 	var baenke := []
-	for x in [2.95, -2.95]:  # links und rechts vom Kreis VERSTEIGERN (kreise.gd), die Tiere schauen zur Mitte und zur Bühne
+	for x in [3.1, -3.1]:  # links und rechts vom Kreis VERSTEIGERN (kreise.gd), die Tiere schauen zur Mitte und zur Bühne
 		var g := Node3D.new()
 		g.position = Vector3(x, 0, -4.9)
 		g.rotation.y = -1.15 * signf(x)
