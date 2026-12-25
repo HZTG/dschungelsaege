@@ -791,6 +791,10 @@ func _ready() -> void:
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
+			var bz: Node = load("res://band_zweit.gd").new()
+			bz.main = self
+			add_child(bz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self

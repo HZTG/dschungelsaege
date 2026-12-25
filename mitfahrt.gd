@@ -111,6 +111,8 @@ func fx(was: String, d: Array) -> void:
 		_ab(int(d[0]))
 	else:
 		passiert(was, d)
+		if multiplayer.is_server():
+			fk.spassrekorde.ereignis(str(get_meta("wo", "")), was, d)  # Update 198
 
 
 @rpc("authority", "call_remote", "reliable")

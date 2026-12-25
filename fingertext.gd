@@ -8,7 +8,7 @@ const VERDACHT := "\\[(?:[A-Z0-9^ß]|F\\d+|Tab|Esc|Strg|Ctrl|Alt|Shift|Space|Ent
 
 
 ## Hier ist das Wort richtig: das Katzen-Märchen, der Knopf "Klick!", die Firewall beim Freund am PC, der Kreativ-Modus (nur am PC)
-const RICHTIG := ["eine Maus gebracht", "brought a mouse", "Klick! ", "Click! ", "Klick!", "Click!", "Windows-Firewall", "Windows firewall", "Fliegen: ", "Flying: ", "Tasten-Hilfe zeigen", "key help", "Key help"]
+const RICHTIG := ["eine Maus gebracht", "brought a mouse", "Maus Mila", "Mila the mouse", "Klick! ", "Click! ", "Klick!", "Click!", "Windows-Firewall", "Windows firewall", "Fliegen: ", "Flying: ", "Tasten-Hilfe zeigen", "key help", "Key help"]
 ## Dateien mit Noten, Prüfregeln oder reinen PC-Listen (Tastenbelegung im Startmenü, Tasten-Hilfe auf F3)
 const OHNE := ["fingertext.gd", "meldungen.gd", "sprache.gd", "jukebox.gd", "gaensehaut.gd"]
 const NUR_PC := ["Ruckel-Messung starten (F9)", "Ruckel-Messung beenden (F9)", "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie.", "TASTEN  (F3 aus)\n", "Mausrad: Kamera-Zoom", "Mausrad: Bauteil wählen", "Maus %d", "Maus-Tempo", "Kamera-Abstand (Mausrad)", "Tasten", "Taste", "Maus", "Strg", "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab. Ist die Taste schon vergeben, tauschen die beiden.", "Alle Tasten wie am Anfang"]
