@@ -114,6 +114,8 @@ func _neu(i: int) -> void:
 	var mitte: Vector3 = main.draussen.spaet.ort(g[0]).p
 	var r: float = main.draussen.spaet.DINGE[g[0]][2]
 	var o := stelle(mitte, r + 3.0, r + 16.0, 2.0)
+	if o == Vector3.INF:  # dicht bewachsen: etwas weiter weg oder enger
+		o = stelle(mitte, r + 3.0, r + 32.0, 1.5)
 	if o == Vector3.INF:
 		return
 	var q := []
