@@ -1008,7 +1008,8 @@ func posen() -> void:
 		var lp: Node3D = ma.local_player
 		var alt: Camera3D = lp.cam
 		ma._pose(welt(haus("m", Vector3(0.6, BODEN + 0.1, 0.6))), welt(haus("m", Vector3(0.6, BODEN + 1.4, -3))), 0.0)
-		lp.first_person = false
+		if lp.first_person:
+			lp.toggle_view()
 		s.masken[1] = 1
 		_masken_zeigen()
 		var c := Camera3D.new()
@@ -1019,7 +1020,7 @@ func posen() -> void:
 		await get_tree().create_timer(2.0).timeout
 		get_tree().create_timer(3.0).timeout.connect(func():
 			alt.current = true
-			lp.first_person = true
+			lp.toggle_view()
 			s.masken = {}
 			c.queue_free())])
 	bild.call("dorf_leine", 0.32, Vector3(13.5, 0.2, 1.5), Vector3(18, 1.4, 6))
