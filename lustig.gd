@@ -72,7 +72,7 @@ func geben(id: String, wer: String) -> void:
 			var l: Array = main.prog.get("lustig", [])
 			l.append(id)
 			main.prog["lustig"] = l
-			var g: float = main.zone_value(main.unlocked_zone) * 6.0 * main.mill_mult()
+			var g: float = main.zone_value(main.unlocked_zone) * 6.0 * main.lohn_mult()
 			main.money += g
 			main._send_team(0, "QUATSCH-MEDAILLE: %s! (%s)  +%s Geld" % [e[1], wer, main.fmt(g)])
 			fk.momente.merken(str(e[1]), 0.3)

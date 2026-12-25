@@ -71,7 +71,9 @@ func bunte() -> Dictionary:
 			bekannt += 1
 		elif i / e.JE_ZONE < main.unlocked_zone:
 			offen_ += 1
-	var out := {"neu": 2}
+	var out := {}
+	if wert("neu") + 4 <= main.ERFOLGE.size() + fk.lustig.LISTE.size() + 5:  # wer fast alles hat, bekommt sonst ein Ziel, das nicht mehr geht
+		out["neu"] = 2
 	if offen_ > 0:
 		out["eck"] = 1
 	if bekannt >= 4:
@@ -190,7 +192,7 @@ func _host() -> void:
 		main.sync_prog.rpc(main.prog)
 	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
 		h["fertig"] = true
-		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.mill_mult()
+		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.lohn_mult()
 		main.money += g
 		main._send_team(0, "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(g))
 		heute_fertig.rpc()

@@ -483,7 +483,7 @@ func geschafft() -> void:
 	if not multiplayer.is_server() or not laeuft() or fertig_t >= 0.0:
 		return
 	fertig_t = 0.0
-	var geld: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var geld: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += geld
 	geschafft_fx.rpc(akt.k, main.fmt(geld))
 
@@ -904,7 +904,7 @@ func selbsttest() -> Array:
 		var g: float = main.money
 		geschafft()
 		geschafft()
-		if absf(main.money - g - LOHN * main.zone_value(8) * main.mill_mult()) > 0.01 * main.money + 0.1:
+		if absf(main.money - g - LOHN * main.zone_value(8) * main.lohn_mult()) > 0.01 * main.money + 0.1:
 			f.append("grossmomente %s Lohn" % k)
 		beenden()
 		_baeume_her()

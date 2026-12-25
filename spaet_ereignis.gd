@@ -163,7 +163,7 @@ func weiter(p: int) -> void:
 	var k := kap()
 	n_tun = 0
 	setze_er(k + 1, 0)
-	var m: float = LOHN[k] * main.zone_value(zn()) * main.mill_mult()
+	var m: float = LOHN[k] * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	if k == 2 and werkzeug()[0] != "":
 		var d := daten()
