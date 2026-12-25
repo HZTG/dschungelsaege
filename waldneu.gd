@@ -50,7 +50,8 @@ func daten() -> Dictionary:
 
 
 func frei(id: String) -> bool:
-	return float(main.prog.get("wn", {}).get("t", 0.0)) >= float(AB[id][0]) * 60.0 and int(main.unlocked_zone) >= int(AB[id][1])
+	return float(main.prog.get("wn", {}).get("t", 0.0)) >= float(AB[id][0]) * 60.0 and int(main.unlocked_zone) >= int(AB[id][1]) \
+		and (id != "pilze" or main.baustellen.zonen_teil(4) >= 0.4)  # Update 197: nicht gleich beim Öffnen von Zone 4
 
 
 func _process(delta: float) -> void:

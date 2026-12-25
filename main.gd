@@ -5280,7 +5280,7 @@ func _fill_ende() -> void:
 	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
-		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
+		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter %d Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp." % finale.stern_stunden(season), [])
 	draussen.insel.runde.wahl(overlay_body)  # Update 166
 	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
@@ -5533,10 +5533,10 @@ func _fill_schmiede() -> void:
 	guistil.leiste(overlay_body, "Waffen gegen Affen (Rechtsklick)")
 	for i in WEAPONS.size():
 		var w: Dictionary = WEAPONS[i]
-		if weapon_level == i and unlocked_zone >= int(w.zone):
+		if weapon_level == i and schmiede2.sperre("weapon") == "":
 			_shop_row(w.name, "Schaden %d, trifft bis %d m weit" % [int(w.dmg), int(w.range)], w.price * geld_s(), "weapon")
 		elif weapon_level == i:
-			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Ab Zone %d" % int(w.zone), [], "card_off")
+			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, schmiede2.sperre("weapon"), [], "card_off")
 		elif weapon_level == i + 1:
 			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Gehört dir. Rechtsklick auf einen Affen!", [], "card_max")
 
@@ -7464,7 +7464,7 @@ func req_buy(kind: String) -> void:
 			price = HAIN_PRICE * geld_s()
 			what = "den Ewigen Hain"
 		"weapon":
-			if weapon_level >= WEAPONS.size() or unlocked_zone < int(WEAPONS[weapon_level].zone):
+			if schmiede2.sperre("weapon") != "":
 				return
 			price = WEAPONS[weapon_level].price * geld_s()
 			what = WEAPONS[weapon_level].name
@@ -7546,7 +7546,7 @@ func req_buy(kind: String) -> void:
 		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
 		if neu != "":
 			notify.rpc(neu)
-		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und in der Schmiede die erste Waffe gegen freche Affen!",
+		var tips := {FAB_ZONE: "NEU: Die Mine und die Fabrik!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -11661,7 +11661,7 @@ func _selftest() -> void:
 				fails.append(wt)
 		# Update 61: Grosses Finale
 		var ff := []
-		if finale.stars_for(["a", "b"], ["a"], 100.0) != 2 or finale.stars_for(["a"], ["a"], 10.0) != 3 or finale.stars_for(["a"], ["a"], 1.0e9) != 2:
+		if finale.stars_for(["a", "b"], ["a"], 100.0, 1) != 2 or finale.stars_for(["a"], ["a"], 26.0 * 3600.0, 1) != 3 or finale.stars_for(["a"], ["a"], 26.0 * 3600.0, 2) != 2 or finale.stars_for(["a"], ["a"], 1.0e9, 9) != 2:
 			ff.append("sterne")
 		var nd: int = prog.get("denkmal", []).size()
 		finale.on_win("Testi")

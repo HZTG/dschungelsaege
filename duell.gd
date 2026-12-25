@@ -1,5 +1,5 @@
 extends Node
-## Holzfäller-Duell (ab Zone 4): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
+## Holzfäller-Duell (ab Zone 3): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
 ## - Zwei Disziplinen: SÄGEN (flotter Takt) und HACKEN (langsamer, kräftiger). Drück [E] oder Linksklick genau auf den Trommelschlag.
 ##   Je besser im Takt, desto tiefer der Schnitt. Wer zuerst durch ist, gewinnt. Die Kerben-Leisten am Tor zeigen, wer führt.
 ## - Gegen einen Freund oder gegen Hannes (drei Stärken). Kommt 40 s kein Freund, springt Hannes ein.
@@ -12,7 +12,7 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
-const AB_ZONE := 4
+const AB_ZONE := 3
 const PLATZ := AABB(Vector3(-3.6, 0.1, -3.0), Vector3(7.2, 3.9, 5.2))
 const RINGE := [26.0, 30.0, 34.0, 39.0, 44.0, 50.0, 56.0, 62.0]
 const GLB := "spass"

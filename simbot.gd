@@ -559,7 +559,7 @@ func _optionen() -> Array:
 				o.append([main.stationen.ausbau_preis(st), func():
 					main.stationen.req_ausbau(st)
 					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)]), true])
-	if main.weapon_level < main.WEAPONS.size() and main.unlocked_zone >= int(main.WEAPONS[main.weapon_level].zone):
+	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
 			main.req_buy("weapon")
