@@ -406,7 +406,7 @@ func req_schlag() -> void:
 		da.schlag = 0
 		da.holz = 0
 		da.teil = int(da.teil) + 1
-		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % tr(TEILE[int(da.teil) - 1][0]))
+		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % TEILE[int(da.teil) - 1][0])
 	sync()
 	bau_fx.rpc("fertig" if int(da.schlag) == 0 else "schlag", int(da.teil))
 

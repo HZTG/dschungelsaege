@@ -165,7 +165,7 @@ func bauen(z: int, k: int) -> void:
 
 ## Update 195: je Stück der ersten Hecke geht das Tor einen Spalt weiter auf
 func spalt(z: int) -> float:
-	return 0.09 * main.hecke_teil() if z == 2 else 0.0
+	return 0.13 * main.hecke_teil() if z == 2 else 0.0
 
 
 ## u 0 = zu, 1 = offen

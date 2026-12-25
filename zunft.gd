@@ -148,13 +148,19 @@ func bauen() -> void:
 		var x := -0.95 + i * 0.633
 		var em := MeshInstance3D.new()
 		em.mesh = main.glb_mesh(GLB, "Emblem_" + ROLLEN[i])
-		em.position = Vector3(x, 1.95, -0.155)
+		em.position = Vector3(x, 1.95, -0.185)  # vor dem Wappen, sonst steckt das Zeichen darin
 		em.rotation.y = PI
 		em.scale = Vector3.ONE * 3.5
 		node.add_child(em)
-		var l := _lbl("", Vector3(x, 1.4, -0.1), 18, Color(0.25, 0.14, 0.05))
-		l.width = 125
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		var zettel := MeshInstance3D.new()  # jeder Beruf hat einen gleich großen Zettel
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.6, 0.52, 0.02)
+		zettel.mesh = bm
+		zettel.material_override = main.schrift.papier()
+		zettel.position = Vector3(x, 1.36, -0.105)
+		node.add_child(zettel)
+		var l := _lbl("", Vector3(x, 1.36, -0.12), 72, Color(0.25, 0.14, 0.05))
+		l.set_meta("schrift_frei", true)
 		schilder.append(l)
 	_platz()
 
@@ -235,7 +241,14 @@ func _tafel() -> void:
 				bx = x
 				bn = str(nm)
 		var lv := mini(main.ROLE_MAX, int(sqrt(bx / 4.0)))
-		(schilder[i] as Label3D).text = "%s\n%s" % [rolle_name(k).to_upper(), ("%s\n%s %d" % [bn, stufe_name(lv), lv]) if bn != "" and lv > 0 else "noch frei"]
+		(schilder[i] as Label3D).text = "%s\n%s" % [rolle_name(k).to_upper(), ("%s\n%s %d" % [bn, stufe_name(lv), lv]) if bn != "" and lv > 0 else "noch\nfrei"]
+		_passend(schilder[i])
+
+
+## So groß, wie es auf den Zettel passt
+func _passend(l: Label3D) -> void:
+	var gr: Vector2 = l.font.get_multiline_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size) if l.font else Vector2(400, 300)
+	l.pixel_size = minf(0.54 / maxf(1.0, gr.x), 0.46 / maxf(1.0, gr.y))
 
 
 ## Hauptrolle eines Spielers: [rolle, stufe] oder [] (noch keine Stufe)
@@ -315,7 +328,7 @@ func _karte() -> void:
 	var me: int = main._my_id()
 	var d: Dictionary = main.prog.get("zunft", {}).get(main._pname(me), {})
 	var heute: bool = str(d.get("tag", "")) == _tag()
-	var s := "[b]Zunft-Tafel[/b]  ·  deine Karriere\n"
+	var s := "[b]Zünfte[/b]  ·  deine Karriere\n"
 	for k in ROLLEN:
 		var lv: int = main.role_lvl(me, k)
 		var a := aufgabe(k, lv)

@@ -5,10 +5,12 @@ extends Node
 ## Kind von komfort.gd. Der Faden liest nur stand (Text), schlag und wo, nie das Spiel selbst.
 
 const DATEI := "user://stehen.txt"
+const GESEHEN := "user://stehen_alt.txt"  # Update 196: schon einmal gemeldet, liegt nur noch zum Kopieren da
 const STILL_S := 15.0
 const MERKEN := 12
 
 var main: Node
+var gesagt := 0.0             # wie lange schon im Spiel, für die Meldung nach dem Einfrieren
 var bericht := ""             # vom letzten Mal, "" = alles gut
 var letztes: Array = []       # [ms, was]
 var takt := 0.0
@@ -28,8 +30,12 @@ var geschrieben := false
 
 func _ready() -> void:
 	process_priority = -100000  # als Erster in jedem Bild
+	process_mode = Node.PROCESS_MODE_ALWAYS  # Update 196: in der Pause kommen weiter Bilder, das ist kein Einfrieren
 	if FileAccess.file_exists(DATEI):
 		bericht = FileAccess.get_file_as_string(DATEI)
+	elif FileAccess.file_exists(GESEHEN):
+		bericht = FileAccess.get_file_as_string(GESEHEN)
+		gesagt = -1.0
 	if DisplayServer.get_name() == "headless":
 		return
 	var letzter := Letzter.new()
@@ -54,6 +60,13 @@ func _exit_tree() -> void:
 		ende = true
 		sperre.unlock()
 		faden.wait_to_finish()
+	if geschrieben:  # normal beendet, also nicht eingefroren
+		_weg(DATEI)
+
+
+func _weg(datei: String) -> void:
+	if FileAccess.file_exists(datei):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(datei))
 
 
 func _notification(was: int) -> void:
@@ -78,6 +91,13 @@ func _process(delta: float) -> void:
 	if not wach:
 		return
 	_ereignisse()
+	if bericht != "" and gesagt >= 0.0:
+		gesagt += delta
+		if gesagt > 20.0:
+			gesagt = -1.0
+			_weg(GESEHEN)
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(DATEI), ProjectSettings.globalize_path(GESEHEN))
+			main.notify_local("Letztes Mal ist das Spiel stehen geblieben. Den Bericht findest du unter Einstellungen, Komfort.")
 	takt -= delta
 	if takt <= 0.0:
 		takt = 1.0
@@ -150,7 +170,7 @@ func schauen(jetzt: int) -> void:
 			f.store_string("%s\nSteht seit %d Sekunden, %s. Speicher %d MB." % [t, still, hier, OS.get_static_memory_usage() / 1048576])
 	elif geschrieben:
 		geschrieben = false
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(DATEI))
+		_weg(DATEI)
 
 
 # ---------------------------------------------------------------- Zeigen
@@ -166,13 +186,16 @@ func settings(k: Node) -> void:
 		main.notify_local("Der Bericht ist kopiert. Du kannst ihn jetzt irgendwo einfügen."))
 	main._btn(k, "Bericht löschen", true, func():
 		bericht = ""
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(DATEI))
+		_weg(DATEI)
+		_weg(GESEHEN)
 		main._fill_overlay())
 
 
 ## für --selftest: 14 Sekunden still ist nichts, 16 Sekunden schreibt, danach räumt er auf
 func selbsttest() -> Array:
 	var f := []
+	if process_mode != Node.PROCESS_MODE_ALWAYS:
+		f.append("wachhund: schläft in der Pause")
 	var alt := [schlag, wach, stand, FileAccess.get_file_as_string(DATEI) if FileAccess.file_exists(DATEI) else ""]
 	merken("Prüfung")
 	stand = _stand()

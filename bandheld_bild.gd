@@ -151,6 +151,8 @@ func _band(g: Vector2) -> void:
 
 func _ueben(g: Vector2) -> void:
 	_text(tr("So geht es: Die Scheibe rutscht auf dich zu."), Vector2(g.x * 0.5, g.y * 0.15), 28, CREME, true)
+	if b.ueb_freund != "":
+		_text(tr("%s übt noch. Übt zusammen, gleich geht es los!") % b.main.SPRACHE.verdecken(b.ueb_freund), Vector2(g.x * 0.5, g.y * 0.15 + 34.0), 22, GOLD, true)
 	var s: int = b.ueb_saite()
 	if s < 0:
 		return

@@ -9,6 +9,7 @@ uniform sampler2D sky_cover : source_color, filter_nearest;
 uniform vec4 sky_cover_modulate = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float cloud_cover = 0.58;
 uniform float cloud_speed = 1.0;
+uniform float tag = 1.0;  // 0 = Nacht, 1 = Tag (main._update_daylight)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -55,6 +56,7 @@ void sky() {
 	vec2 uv = vec2(atan(d.x, d.z) / TAU + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);
 	vec4 st = texture(sky_cover, uv);
 	col += st.rgb * st.a * sky_cover_modulate.a;
+	day = min(day, tag);  // das Mondlicht ist hell, die Wolken sollen nachts trotzdem dunkel sein
 	if (h > 0.0 && !AT_CUBEMAP_PASS) {
 		float az = atan(d.x, d.z);
 		float el = asin(clamp(h, 0.0, 1.0));

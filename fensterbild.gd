@@ -38,7 +38,7 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			stand(m)
 			await (f[1] as Callable).call()
 			m.meld.oft = {}
-			m.meld.sofort("Imker Bruno wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
+			m.meld.sofort("Imker Moritz wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
 			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
