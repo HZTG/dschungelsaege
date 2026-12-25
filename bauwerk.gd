@@ -784,11 +784,11 @@ func _fahnen_bauen(n: int) -> void:
 			l.position = Vector3(float(e[1]), float(e[2]), -0.4)
 			if e[1] < 3.0:  # Zonen-Name: beginnt neben dem Mast, dunkles Band dahinter
 				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-				var w: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 90).x * 0.017
+				var breit: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 90).x * 0.017
 				var band := MeshInstance3D.new()
 				band.mesh = BoxMesh.new()
-				band.mesh.size = Vector3(w + 0.8, 2.1, 0.1)
-				band.position = Vector3(0.8 + w * 0.5, e[2], -0.2)
+				band.mesh.size = Vector3(breit + 0.8, 2.1, 0.1)
+				band.position = Vector3(0.8 + breit * 0.5, e[2], -0.2)
 				band.material_override = bandstoff
 				band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				tuch.add_child(band)
