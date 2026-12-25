@@ -720,7 +720,7 @@ func _karte_zeigen() -> void:
 	if jetzt - karte_zuletzt > 250:
 		karte_seit = jetzt
 	karte_zuletzt = jetzt
-	karte.visible = jetzt - karte_seit > KARTE_WARTEN
+	karte.visible = jetzt - karte_seit > KARTE_WARTEN and (main.funktionen == null or main.funktionen.campmusik.ich < 0)  # wer spielt, braucht den Platz für die bunten Felder
 	if not karte.visible:
 		return
 	karte.modulate.a = clampf((jetzt - karte_seit - KARTE_WARTEN) / 180.0, 0.0, 1.0)

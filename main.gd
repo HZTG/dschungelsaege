@@ -8214,6 +8214,9 @@ func load_game() -> void:
 		if data.prog.get("turm") is Dictionary:   # früher teilten sich Leuchtturm und Wackel-Turm einen Platz
 			data.prog["leuchtturm"] = data.prog.turm
 			data.prog.erase("turm")
+		if data.prog.get("stempel") is Dictionary:  # Update 198 und 199: Milas Stempel lagen auf dem Platz der Stempelkarte vom Auftragsbrett
+			data.prog["wanderst"] = data.prog.stempel
+			data.prog.erase("stempel")
 		if not data.prog.has("boni"):  # Update 197: 25 kleine Stufen sind jetzt 12, die man spürt
 			for d in [data.prog.get("upg", {})] + data.prog.get("upg_von", {}).values():
 				if d.has("schaerfe"):

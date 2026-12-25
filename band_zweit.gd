@@ -286,7 +286,7 @@ func _stempel(g: int) -> void:
 		i = _platz("drache")
 	ecken.daten().f[str(i)] = 2
 	ecken.daten().get_or_add("w", {})[str(i)] = -1
-	main.prog["stempel"] = {"n": 4, "p": [], "r": 3}
+	main.prog["wanderst"] = {"n": 4, "p": [], "r": 3}
 	for j in ecken.dinge.size():   # ein Ort bleibt unbekannt
 		if ecken.stand_von(j) == 0:
 			ecken.daten().f[str(j)] = 2
