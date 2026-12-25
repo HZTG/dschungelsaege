@@ -166,7 +166,7 @@ func nimm() -> void:
 		return
 	main.prog["schleife"] = main._pname(s)
 	gast = 0
-	var g: float = 25.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var g: float = 25.0 * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	main.money += g
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "Ein Affe hat %s euren allerersten geklauten Stamm zurückgebracht. Mit Schleife und Zinsen! +%s Geld" % [main._pname(s), main.fmt(g)])

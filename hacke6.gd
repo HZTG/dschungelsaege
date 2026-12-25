@@ -367,7 +367,7 @@ func blick() -> Array:
 
 
 func preis(k: String) -> float:
-	return main.zone_price(3) * 0.06 * pow(1.9, upg(k))
+	return main.zone_preis_fest(3) * 0.06 * pow(1.9, upg(k))
 
 
 func erz_kosten(k: String) -> Array:

@@ -472,7 +472,7 @@ func req_feier(k: String) -> void:
 		return
 	tage[who] = day
 	main.prog["feier_tag"] = tage
-	var g: float = main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var g: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	match k:
 		"advent":
 			var it: String = ["kokos", "banane", "melone", "harz", "feuerwerk", "juwel"][randi() % 6]
@@ -667,7 +667,7 @@ func req_wurf(score: int) -> void:
 # ---------------------------------------------------------------- Schnitzen
 
 func sch_preis() -> float:
-	return 25.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return 25.0 * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 func fill_schnitzen() -> void:
