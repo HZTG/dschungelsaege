@@ -388,13 +388,15 @@ func _anzeigen(wo: String) -> void:
 	var spiel := wo in ["spiel", ""]
 	var bauen := wo == "bauen"
 	m.stats_panel.modulate.a = float(spiel or bauen)
-	m.compass.modulate.a = float(spiel or bauen)
+	var darauf: bool = (mehr or am_tisch()) and m.meld.karte != null and m.meld.karte.visible  # dort liegt die Meldung auf dem Kompass
+	m.compass.modulate.a = float((spiel or bauen) and not darauf)
 	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
 	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
 	m.hud2.root.modulate.a = float(spiel or bauen)
-	m.hotbar.bar.modulate.a = float(spiel)
+	m.hotbar.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.spiel() == null))
 	if m.faehig.bar:
-		m.faehig.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
+		var schau: bool = get_tree().get_nodes_in_group("schau").any(func(c): return c.is_visible_in_tree())  # Konzert und Spiele zeigen dort ihre Tafel
+		m.faehig.bar.modulate.a = float(spiel and not schau and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
 	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 60.0)  # neben der Knopf-Reihe
 	if m.compass.offset_right != halb:
 		m.compass.offset_left = -halb

@@ -1179,10 +1179,9 @@ func boni_fest() -> float:
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
 const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
 const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
-const ZAEH_RUNDE := [1.0, 5.0, 6.5]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
-	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
+	return zwischen(ZAEH_Z, ZAEH, z)
 
 
 var hp_alt := PackedFloat32Array()
@@ -8214,6 +8213,9 @@ func load_game() -> void:
 		if data.prog.get("turm") is Dictionary:   # früher teilten sich Leuchtturm und Wackel-Turm einen Platz
 			data.prog["leuchtturm"] = data.prog.turm
 			data.prog.erase("turm")
+		if data.prog.get("stempel") is Dictionary:  # Update 198 und 199: Milas Stempel lagen auf dem Platz der Stempelkarte vom Auftragsbrett
+			data.prog["wanderst"] = data.prog.stempel
+			data.prog.erase("stempel")
 		if not data.prog.has("boni"):  # Update 197: 25 kleine Stufen sind jetzt 12, die man spürt
 			for d in [data.prog.get("upg", {})] + data.prog.get("upg_von", {}).values():
 				if d.has("schaerfe"):
@@ -9822,6 +9824,7 @@ func neue_runde_los() -> void:
 	_clear_koenig()
 	_clear_floss()
 	_clear_mine()
+	beute.neue_runde()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	draussen.megawelt.neue_runde()
@@ -9837,6 +9840,7 @@ func neue_runde_los() -> void:
 	sync_fab.rpc(_fab_data())
 	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
 	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % RUNDE.preis(season))
+	_send_team(0, "Eure gefundenen Äxte behaltet ihr. Sie werden mit jeder neuen Zone wieder so stark wie vorher.")
 	save_game()
 
 
@@ -11392,12 +11396,17 @@ func _selftest() -> void:
 		var sm: Array = meinbaum.summe("Testbaum")
 		if sm[0] != 2 or sm[1] != 1:
 			fails.append("meinbaum %s" % str(sm))
+		var opa_k := {"id": 9001, "m": beute.OPA_M, "s": 4, "z": MAX_ZONE, "st": 5, "w": 1.0, "t": {}, "k": 1e9}
+		beute.aexte_von(_pname(1)).append(opa_k)
 		won = true
 		overlay_kind = "ende"
 		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
 		req_prestige()
 		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
 			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
+		if season >= 2 and beute.axt_dmg(opa_k) > zone_hp(2):  # die Axt aus Zone 25 fällte in Runde 2 alles beim ersten Schlag
+			fails.append("neue runde: Opas Axt %.0f" % beute.axt_dmg(opa_k))
+		beute.aexte_von(_pname(1)).erase(opa_k)
 		if overlay_kind == "ende":
 			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0
@@ -11475,11 +11484,11 @@ func _selftest() -> void:
 		prog.upg["domino"] = 8
 		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8) * zaeh(unlocked_zone)
 		for j in range(1, t_pos.size()):
-			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
+			if t_state[j] == 0 and t_zone[j] == 1:
 				var tp := tree_pos(j)
 				for kk in chunk_trees.get(Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK)), PackedInt32Array()):
 					var d := tree_pos(kk).distance_to(tp)
-					if kk != j and t_state[kk] == 0 and t_zone[kk] == 1 and t_hp[kk] <= lim and d > tree_r(j) + 1.0 and d < tree_h(j) - 1.0:
+					if kk != j and t_state[kk] == 0 and t_zone[kk] == 1 and d > tree_r(j) + 1.0 and d < tree_h(j) - 1.0:
 						di = j
 						dj = kk
 						break
@@ -11488,6 +11497,7 @@ func _selftest() -> void:
 		if di < 0:
 			fails.append("domino-suche")
 		else:
+			t_hp[dj] = minf(t_hp[dj], lim * 0.9)
 			t_state[di] = 1
 			var ddir := _flat(tree_pos(dj) - tree_pos(di)).normalized()
 			fell_tree.rpc(di, ddir)

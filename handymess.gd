@@ -18,10 +18,28 @@ func messen() -> void:
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("camp_mitte", c, c + Vector3(20, 0, 0))
 	await _ort("fabrik", main.FAB_POS + Vector3(-13, 1, 15), main.FAB_POS + Vector3(0, 3, 0))
-	for z in [1, 5, 13, 25]:
+	for z in [1, 5, 11, 13, 22, 25]:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
+	await _ort("konzert", main.FIRE_POS * Vector3(1, 0, 1) + Vector3(-9, 1, 6), main.FIRE_POS, func():
+		main.day_time = 0.7
+		main.funktionen.konzert.stand("einlass", 0.0, 1, 0.75, 0)
+		main.funktionen.konzert.stand("haupt", 0.0, 1, 0.75, 0))
+	main.unlocked_zone = 11  # Wächter vor Zone 12, mitten im Kampf
+	for sid in main.specials.keys():
+		if main.specials[sid].type == "waechter":
+			main.specials[sid].node.queue_free()
+			main.specials.erase(sid)
+	if _dran("waechter"):
+		var wid: int = main._spawn_random_special("waechter", main.waechter.waechter_pos(12))
+		var wp: Vector3 = main._flat(main.specials[wid].pos)
+		await _ort("waechter", wp + (main._flat(main.CENTER) - wp).normalized().rotated(Vector3.UP, 0.35) * 16.0 + Vector3(0, 1, 0), wp, func():
+			if main.waechter.get("trick"):
+				main.waechter.trick.start(wid)
+			else:
+				main.waechter.schild_hoch(wid))
+	main.unlocked_zone = 25
 	var dr = main.get("draussen")
 	if dr and dr.get("insel"):
 		main.prog["inseln"] = true
@@ -40,10 +58,16 @@ func _warte(s: float) -> void:
 		await get_tree().create_timer(1.0).timeout
 
 
-func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
+func _dran(wo: String) -> bool:
 	for a in OS.get_cmdline_user_args():  # --messort=camp_mitte,zone25: nur diese Orte
 		if a.begins_with("--messort=") and not wo in a.substr(10).split(","):
-			return
+			return false
+	return true
+
+
+func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
+	if not _dran(wo):
+		return
 	main.day_time = 0.45
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
@@ -53,6 +77,9 @@ func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
 		main._apply_settings()
 		await _warte(20.0 if q > 0 else 2.0)
 		main._pose(p, hin, 0.0)
+		if los.is_valid():
+			los.call()
+			await _warte(3.0)
 		var ms := 0.0
 		var zeichnen := 0
 		for i in TAKTE:
@@ -92,9 +119,32 @@ func _wer_zeichnet(wo: String) -> void:
 		k = k.rstrip("0123456789@")
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
+	_wer_schreibt(wo)
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
+
+
+## Jede Schriftgröße und jede Randbreite hält eigene Bilder ihrer Buchstaben: das sind schnell viele MB
+func _wer_schreibt(wo: String) -> void:
+	var je := {}
+	var summe := 0.0
+	var alle := {}
+	for l in main.find_children("*", "Label3D", true, false):
+		alle[l.font if l.font else ThemeDB.fallback_font] = 1
+	for f in [main.font_med, main.font_bold, ThemeDB.fallback_font] + alle.keys():
+		for r in f.get_rids():
+			for g in TextServerManager.get_primary_interface().font_get_size_cache_list(r):
+				var k := "%d:%s" % [r.get_id(), g]
+				if je.has(k):
+					continue
+				var mb := 0.0
+				for i in TextServerManager.get_primary_interface().font_get_texture_count(r, g):
+					var im: Image = TextServerManager.get_primary_interface().font_get_texture_image(r, g, i)
+					mb += im.get_data_size() / 1048576.0 if im else 0.0
+				je[k] = int(mb * 1000.0)
+				summe += mb
+	print("MESSSCHRIFT ", wo, " MB=%.1f sorten=%d (in KB) " % [summe, je.size()], _oben(je, 30))
 
 
 ## Was zeichnet einzeln, und warum steckt es in keinem Netz?
