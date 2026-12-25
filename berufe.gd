@@ -17,10 +17,10 @@ const GLB := "res://models/berufe.glb"
 const NEU := {"Baumschule": "res://models/helferhof.glb", "Meiler": "res://models/werkviertel.glb"}  # Update 149: neue Häuser
 const INFO := {
 	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
-	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
+	"traeger": {"name": "Träger", "ort": "am Regal Rohstoffe", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
 	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Er füllt den Bretterstapel am Sägebock. Daraus baut ihr auf den Bauplätzen Bänke, Laternen und mehr."},
 	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
-	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
+	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Regal Rohstoffe."},
 	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},
 	"": {"name": "Ohne Arbeit", "ort": "am Feuer", "text": "Wartet am Feuer, bis du ihn an einen Arbeitsort trägst."},
 }
@@ -351,7 +351,7 @@ func reif(e: Dictionary, jetzt: float) -> bool:
 
 func _slot_wahl(k: int) -> int:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var besetzt := {}
 	for j in main.workers.size():
 		if j != k and int(main.workers[j].state) in [30, 31]:
@@ -409,14 +409,14 @@ func _pflanzer(k: int, w: Dictionary, hw: Dictionary, delta: float, st: int) -> 
 func pflanz_arbeit(s: int, wer: String) -> String:
 	var b := beet()
 	var e: Dictionary = b[s]
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var was := ""
 	if reif(e, jetzt):
 		if bool(e.get("e", false)):
 			var r: Dictionary = main.prog.get("regal", {})
 			r.edelholz = int(r.get("edelholz", 0)) + 1
 			main.prog.regal = r
-			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Rohstoff-Regal." % wer)
+			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Regal Rohstoffe." % wer)
 			was = "edel"
 		else:  # ab in den Wald: der nächste gefällte Baum wächst sofort nach
 			was = "verpflanzt" if main.baum_nachpflanzen(bschule.global_position) else "kein-platz"
@@ -466,7 +466,7 @@ func meiler_runde(wer: String) -> bool:
 		var r: Dictionary = main.prog.get("regal", {})
 		r.kohle = int(r.get("kohle", 0)) + MEILER_KOHLE
 		main.prog.regal = r
-		main._send_team(0, "Der Meiler ist durch: %s hat %d Holzkohle ins Rohstoff-Regal gebracht." % [wer, MEILER_KOHLE])
+		main._send_team(0, "Der Meiler ist durch: %s hat %d Holzkohle ins Regal Rohstoffe gebracht." % [wer, MEILER_KOHLE])
 		meiler_fx.rpc()
 	main.prog.meiler = m
 	if fertig:
@@ -643,7 +643,7 @@ func _process(delta: float) -> void:
 
 func _beet_zeigen() -> void:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for i in setzlinge.size():
 		var mi: MeshInstance3D = setzlinge[i]
 		var e: Dictionary = b[i]
@@ -682,7 +682,7 @@ func _wer(b: String) -> String:
 
 func _karte() -> void:
 	var st = main.stationen
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if _schaut(bschule.global_position + Vector3(0, 0.5, 0), 6.0, 0.9):
 		var nw := 0
 		var ne := 0
@@ -692,10 +692,10 @@ func _karte() -> void:
 				nw += 1
 				ne += 1 if bool(e.get("e", false)) else 0
 				nr += 1 if reif(e, jetzt) else 0
-		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Rohstoff-Regal: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
+		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Regal Rohstoffe: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
 		return
 	if _schaut(meiler.global_position + Vector3(0, 0.8, 0), 6.5, 0.9):
-		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Rohstoff-Regal." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
+		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Regal Rohstoffe." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
 		return
 	erk.karte()
 
@@ -730,7 +730,7 @@ func selbsttest() -> Array:
 	var b := pflanz_arbeit(1, "T")
 	if a != "edel-gepflanzt" or b != "gepflanzt" or main.regal.menge("samen") != 0:
 		f.append("pflanzen %s %s" % [a, b])
-	main.prog.bschule[0].t = Time.get_unix_time_from_system() - WACHS_EDEL - 1.0
+	main.prog.bschule[0].t = main.zeit() - WACHS_EDEL - 1.0
 	if pflanz_arbeit(0, "T") != "edel" or main.regal.menge("edelholz") != 1 or not beet()[0].is_empty():
 		f.append("ernten")
 	if pflanz_arbeit(1, "T") != "gegossen":
@@ -814,7 +814,7 @@ func posen(shot_posen: Array) -> void:
 		main._pose(main.helfer2.node.global_transform * Vector3(1.2, 0.5, -6.0), main.helfer2.node.global_transform * Vector3(1.2, 0.6, 0), -0.1)])
 	shot_posen.append(["baumschule", func():
 		var b := []
-		var jetzt := Time.get_unix_time_from_system()
+		var jetzt: float = main.zeit()
 		for i in 6:
 			b.append({"t": jetzt - [500.0, 200.0, 90.0, 400.0, 30.0, 300.0][i], "e": i % 2 == 0})
 		main.prog.bschule = b

@@ -28,7 +28,7 @@ const LEUTE := {
 	1: ["banjo", "holz", 5, "", "Banjo-Bert", "Der Bambus-Hüpfer", "Vier Saiten, drei Zähne, ein Lied!"],
 	2: ["floete", "holz", 2, "Hut_pflanzer", "Flöten-Flori", "Wiegenlied der Kiefer", "Die Flöte hab ich selbst geschnitzt. Aus einem Ast. Aus Versehen."],
 	3: ["marimba", "affe", 0, "", "Trixi Trommelstab", "Farn-Tanz", "Ich haue auf Holz, genau wie du!"],
-	4: ["bass", "holz", 8, "", "Brumm-Bruno", "Gummiband-Blues", "Brumm. Das heißt Hallo."],
+	4: ["bass", "holz", 8, "", "Brumm-Bertram", "Gummiband-Blues", "Brumm. Das heißt Hallo."],
 	5: ["banjo", "affe", 0, "Hut_saeger", "Zupf-Zoe", "Bananen-Galopp", "Schneller! Schneller! Banane!"],
 	6: ["akkordeon", "holz", 9, "", "Quetsch-Quirin", "Walzer im Teak-Tal", "Ziehen, drücken, lächeln!"],
 	7: ["horn", "holz", 7, "Hut_koehler", "Nebel-Norbert", "Ruf durch den Nebel", "Wenn du mich nicht siehst, dann hörst du mich."],

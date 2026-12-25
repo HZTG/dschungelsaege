@@ -293,7 +293,7 @@ func req_fund(i: int) -> void:
 		return
 	da.funde.append(i)
 	var m: float = insel.geld(15.0)
-	main._send_team(0, "%s hat etwas gefunden: %s! +%s Geld" % [p.player_name, tr(FUNDE[i]), main.fmt(m)])
+	main._send_team(0, "%s hat etwas gefunden: %s! +%s Geld" % [p.player_name, FUNDE[i], main.fmt(m)])
 	fund_fx.rpc(i)
 	insel.ort._ziel_pruefen()
 	insel.sync()
@@ -318,7 +318,7 @@ func req_pumpe() -> void:
 	if p == null or p.global_position.distance_to(floss()) > 8.0 or n >= LUFT_KOST.size():
 		return
 	if int(da.scheit) < LUFT_KOST[n]:
-		main._tell(s, tr("Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [LUFT_KOST[n], int(da.scheit)]))
+		main._tell(s, "Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [LUFT_KOST[n], int(da.scheit)])
 		return
 	da.scheit = int(da.scheit) - LUFT_KOST[n]
 	da.luft = n + 1

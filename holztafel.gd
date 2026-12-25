@@ -269,7 +269,7 @@ func _signatur() -> String:
 	var s := seite + wer + str(blatt) + ("%.2f" % groesse() if main.mobile else "")
 	match seite:
 		"":
-			s += str(main.raten.moeglich()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
+			s += str(main.raten.moeglich()) + "p%d" % main.pstat_free(main._my_id()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
 		"besser":
 			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return e.id))
 		"helfer":
@@ -446,6 +446,11 @@ func _start(v: VBoxContainer) -> void:
 	gl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var geht: int = main.raten.moeglich()
 	_knopf(v, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
+	var frei: int = main.pstat_free(main._my_id())  # Update 196
+	if frei > 0:
+		_knopf(v, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
+			main.inv_tab = 1
+			main.open_overlay("inventar"))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)

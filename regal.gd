@@ -204,7 +204,7 @@ func target(_pos: Vector3) -> Array:
 
 
 func grund(_t: Array) -> String:
-	return "Rohstoff-Regal: du hast gerade keine Rohstoffe dabei"
+	return "Regal Rohstoffe: du hast gerade keine Rohstoffe dabei"
 
 
 func prompt(_t: Array) -> String:
@@ -255,7 +255,7 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Rohstoff-Regal[/b]  ·  für das ganze Team\nAlle Werkstätten nehmen von hier, was dir fehlt."
+	var s := "[b]Regal Rohstoffe[/b]  ·  für das ganze Team\nAlle Werkstätten nehmen von hier, was dir fehlt."
 	var any := false
 	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):

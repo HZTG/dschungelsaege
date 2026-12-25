@@ -31,6 +31,8 @@ var sp: Node                        # spiel.gd
 var da := false                     # nur auf Steam aufgebaut
 var host_st := [{}, {}]             # Host: laufende Runde je Spiel
 var lauf := [{}, {}]                # jeder Rechner: was er zeigt {peer, t, n, ...}
+var warten := [[], []]              # Host: wer hat sich angestellt
+var gestellt := [false, false]      # ich habe mich angestellt
 var leer_ab := [0.0, 0.0]           # nach der Runde aufräumen
 # Dosen
 var bude: Node3D
@@ -105,6 +107,9 @@ func zug(k: int, peer: int, wert: Vector2) -> void:
 			sp.gratis_weg(peer, KEY[k])
 		_senden(k, 0, [])
 	elif r.peer != peer:
+		if not peer in warten[k]:
+			warten[k].append(peer)
+		main._tell(peer, "Gleich bist du dran. %s spielt noch." % main._pname(r.peer))
 		return
 	elif k == DOSEN:
 		r.stehen = umwerfen(r.stehen, wert.clamp(Vector2(-3, -1.5), Vector2(3, 3)))
@@ -144,6 +149,11 @@ func _ende(k: int) -> void:
 		txt = _dosen_preis(r) if k == DOSEN else _turm_preis(r)
 	sp.stand_fx.rpc(k, r.peer, 2, PackedFloat32Array(), txt)
 	host_st[k] = {}
+	while not warten[k].is_empty():
+		var s: int = warten[k].pop_front()
+		if s != r.peer and _dabei(k, s):
+			main._tell(s, "Du bist als Nächster dran. Gleich geht es los!")
+			break
 	main._send_team(0, "Dosenwerfen (%s): %s" % [main._pname(r.peer), txt] if k == DOSEN and r.preis and txt != "" else "")
 
 
@@ -228,6 +238,7 @@ func turm_bauen(tisch: Node3D) -> void:
 func _aufraeumen(k: int) -> void:
 	lauf[k] = {}
 	leer_ab[k] = 0.0
+	gestellt[k] = false
 	if k == DOSEN and wagen:
 		ring.visible = false
 		nuss.visible = false
@@ -286,7 +297,7 @@ func prompt(k: int) -> String:
 		if leer_ab[k] > 0.0 or l.get("wart", 0.0) > 0.0:
 			return "Gleich geht es weiter"
 		if not meins(k):
-			return "%s ist gerade dran" % main._pname(l.peer)
+			return "Gleich bist du dran. %s spielt noch." % main._pname(l.peer) if gestellt[k] else "[E] Anstellen, %s ist gerade dran" % main._pname(l.peer)
 		if k == TURM:
 			return "[E] Loslassen, wenn der Balken genau darüber hängt!"
 		if ziel() == Vector2.INF:
@@ -303,7 +314,9 @@ func druecken(k: int) -> void:
 		return
 	var l: Dictionary = lauf[k]
 	var w := Vector2.ZERO
-	if not l.is_empty():
+	if not l.is_empty() and not meins(k):
+		gestellt[k] = true
+	elif not l.is_empty():
 		l.wart = 1.0   # bis der Host antwortet
 		if k == DOSEN:
 			w = ziel() - Vector2(wagen_x(l.t + FLUG), WAGEN.y)

@@ -342,7 +342,7 @@ func host_takt() -> void:
 		elif darf:
 			var r: Dictionary = main.prog.get_or_add("regal", {})
 			r["samen"] = int(r.get("samen", 0)) + 1
-			main._send_team(0, "Krümeline hat einen Samen ausgebuddelt. Er liegt jetzt im Rohstoff-Regal.")
+			main._send_team(0, "Krümeline hat einen Samen ausgebuddelt. Er liegt jetzt im Regal Rohstoffe.")
 			samen_fx.rpc()
 		main.sync_prog.rpc(main.prog)
 	_kind_schauen(u)

@@ -191,7 +191,7 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 		return
 	g.leiste(body, "Sternbild: %s" % main.tr(bilder[i].name))
 	var h: Control = Himmel.new()
-	h.custom_minimum_size = Vector2(620, 318)
+	h.custom_minimum_size = Vector2(620, 236)  # höher, und die Reihe unten passt nicht mehr ins Fenster
 	h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	h.punkte = bilder[i].p
 	h.gewaehlt = wahl

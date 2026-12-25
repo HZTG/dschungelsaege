@@ -55,7 +55,7 @@ func beete() -> Array:
 
 
 func jetzt() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 ## 0 = leer, sonst 0..1 Wachstum (1 = reif)
