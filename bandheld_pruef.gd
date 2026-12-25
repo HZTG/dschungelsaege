@@ -114,11 +114,13 @@ func posen() -> void:
 		ma.day_time = 0.74
 		ma._pose(ma.dorf.anker_xf() * Vector3(-10.5, 0.2, 3.4), ma.dorf.anker_xf() * Vector3(0, 0.5, 0.3), -0.1)
 		await get_tree().create_timer(1.0).timeout])
-	ma.shot_posen.append(["bh_fenster", func():
-		ma._pose(ma.dorf.spot_pos(), ma.FIRE_POS, -0.1)
-		fenster = "platz"
-		fk.zeig_fenster(self, ma.dorf.spot_pos())
-		await get_tree().create_timer(1.2).timeout])
+	for w in ["platz", "lieder"]:
+		ma.shot_posen.append(["bh_fenster" if w == "platz" else "bh_lieder", func():
+			ma._pose(ma.dorf.spot_pos(), ma.FIRE_POS, -0.1)
+			fenster = w
+			fk.zeig_fenster(self, ma.dorf.spot_pos())
+			await get_tree().create_timer(1.2).timeout
+			fenster = "platz"])
 	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])
 	ma.shot_posen.append(["bh_anfang", func():
 		bild_t = 1500.0

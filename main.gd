@@ -15555,7 +15555,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
 	"fiete": "Er zahlt den doppelten Preis für Fische.",
-	"bonsai": "Jeden Tag gießen, dann wächst er.",
+	"bonsai": "Hat er Durst, dann gieß ihn. So wächst er.",
 	"zonenquest": "Hilf den Leuten im Wald, dann gibt es ein Dankeschön.",
 	"fk_WetterWette": "Rate das Wetter von morgen.",
 	"fk_Wunschbrunnen": "Drei gleiche Bilder = großer Gewinn.",

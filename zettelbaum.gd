@@ -257,7 +257,7 @@ func _gaeste_kommen(st: int) -> void:
 		var f := FIG.bauen(main, node, g[0], Vector3([-3.4, 3.2, 0.4][i], 0, [-4.6, -4.9, -6.2][i]), PI + [0.5, -0.5, 0.0][i], g[1], g[2])
 		main.chips(f.n.global_position + Vector3(0, 0.8, 0), Color(1.0, 0.9, 0.5), 12)
 		gaeste.append(f)
-		main.funktionen.karaoke.sagt(f, 2.4, g[3] if i != st else "Danke! " + DANK[st][2] + "!", 9.0)
+		main.funktionen.karaoke.sagt(f, 2.4, g[3], 9.0)
 	for i in 6:
 		main._firework_launch(xf() * Vector3(sin(i * 1.05) * 7.5, 0.5, cos(i * 1.05) * 7.5))
 	main.confetti_at(xf() * Vector3(0, 3.0, -5.0))

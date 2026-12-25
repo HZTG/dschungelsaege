@@ -151,9 +151,8 @@ func nachrichten(z: Dictionary) -> Array:
 		out.append(FUELL[0])
 	if out.size() < 3:
 		out.append(FUELL[1 + tag() % 2])
-	var komisch: String = fk.tagesding.radio() if fk.get("tagesding") else ""
-	if komisch != "":
-		out.append(komisch)
+	if fk.get("tagesding"):
+		out.append_array(fk.tagesding.radio())
 	out.append("Das war Radio Wald. Bleibt auf dem Ast!")
 	return out
 
