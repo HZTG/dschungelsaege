@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 196
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221968  ms: 4063
-Welt gebaut in 11167 ms
+Bäume: 221968  ms: 4920
+Welt gebaut in 13673 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9908' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9909' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -61,6 +61,10 @@ WARNING: Adding 'Head' as child to '@Node3D@9976' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@9971' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -720,8 +724,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 196
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221968  ms: 5424
-Welt gebaut in 15332 ms
+Bäume: 221968  ms: 7216
+Welt gebaut in 20380 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9911' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9912' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -1090,24 +1094,22 @@ WARNING: Adding 'Head' as child to '@Node3D@10072' will make owner 'holzfaeller'
 WARNING: Adding 'Torso' as child to '@Node3D@10067' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 OFFEN Spieler
+WARNING: Adding 'LegL' as child to '@Node3D@18586' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@18587' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@18588' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
 OFFEN The caravan arrives
 OFFEN in 12 minutes.
+WARNING: Adding 'ArmR' as child to '@Node3D@18589' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@18590' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@18585' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
 OFFEN Auf 2 Arten liefern
-WARNING: Adding 'LegL' as child to '@Node3D@18614' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@18615' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@18616' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@18617' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@18618' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@18613' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-OFFEN Lumberjack57
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Lumberjack34
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1162,7 +1164,7 @@ OFFEN TREE\'S A CROWD
 OFFEN Tiki
 OFFEN Quaki
 OFFEN Rosi
-OFFEN Lumberjack57
+OFFEN Lumberjack34
 OFFEN Auf 2 Arten liefern
 OFFEN AFFENDROF
 OFFEN Hinz
@@ -1180,8 +1182,8 @@ OFFEN BAMBOO CLEARING
 OFFEN Stay in one spot
 OFFEN every fifth tree right next door gives an extra log.
 OFFEN Spieler
+OFFEN Horst
 OFFEN Wilma
-OFFEN Hilde
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1210,7 +1212,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-OFFEN Lumberjack57 2
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OFFEN Lumberjack34 2
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1405,10 +1411,8 @@ ERROR: Condition "f.is_null()" is true.
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 RUNDEZWEI Gast ok   Runde 2
-RUNDEZWEI Gast ok   Jahr laternen, 49 Gruppen
+RUNDEZWEI Gast ok   Jahr blumen, 51 Gruppen
 RUNDEZWEI Gast ok   Name vom Lager Lager Sieben
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1505,6 +1509,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 RUNDEZWEI Gast ok   Museum mittendrin 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -1533,6 +1539,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 OFFEN zusammen
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -1541,103 +1549,102 @@ ERROR: Condition "f.is_null()" is true.
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 RUNDEZWEI Gast ok   Kenner mittendrin Frage 1: Wer hat letzte Runde die meisten Bäume gefällt? ["Bo", "Ada", "Fritz in his sleep"]
-X connection to :99 broken (explicit kill or server shutdown).
-ERROR: BUG: Unreferenced static string to 0: _exit_world
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: Physics2DConstraintSolveIslands
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: Physics2DConstraintSetup
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: Physics3DConstraintSolveIslands
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: Physics3DConstraintSetup
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: RenderCullInstances
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: _request_gizmo_for_id
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: .
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: _enter_world
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: servers
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: Variant
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: @warning_ignore_restore
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: @warning_ignore_start
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: @warning_ignore
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: @icon
-   at: unref (core/string/string_name.cpp:144)
-WARNING: A Thread object is being destroyed without its completion having been realized.
-Please call wait_to_finish() on it to ensure correct cleanup.
-     at: ~Thread (core/os/thread.cpp:105)
-ERROR: 7 RID allocations of type '23NavMeshGeometryParser2D' were leaked at exit.
-ERROR: 6 RID allocations of type '23NavMeshGeometryParser3D' were leaked at exit.
-ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketLargeE
-   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+RUNDEZWEI Gast ok   Kenner falsch: Nein, nein, nein! Ich war doch dabei!
+OFFEN Did you hear that?
+OFFEN That hill over there just snored!
+RUNDEZWEI Gast ok   Kenner richtig 2: Stimmt! Ich habe alles gesehen. Bäume gucken immer.
+RUNDEZWEI Gast ok   Kenner richtig 3: Alles richtig! Ihr seid es wirklich! Ich dachte schon, ihr kommt nie wieder.
+RUNDEZWEI Host ok   altlager gefunden durch den Gast
+RUNDEZWEI Host ok   museum gefunden durch den Gast
+RUNDEZWEI Host ok   kenner gefunden durch den Gast
+RUNDEZWEI Host ok   Host sieht den Baum reden: Alles richtig! Ihr seid es wirklich! Ich dachte schon, ihr kommt nie wieder.
+RUNDEZWEI Host ok   Geschenk kohle beim Gast
+RUNDEZWEI Host ok   Geschenk banane beim Gast
+RUNDEZWEI Host ok   Geschenk kokos beim Gast
+RUNDEZWEI Gast ok   Kenner fertig
+RUNDEZWEI Gast ok   Geschenke im Rucksack { "melone": 3, "kohle": 3, "banane": 2, "kokos": 1 }
+RUNDEZWEI Gast ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 12 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 11 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 106: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 102: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 142: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 144: leaked 10924 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 145: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 178: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 202: leaked 1404 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 184: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 28 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-ERROR: BUG: Unreferenced static string to 0: AudioEffectCompressorInstance
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: current_animation_changed
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: GodotPhysicsDirectSpaceState2D
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: GodotPhysicsDirectSpaceState3D
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: autoshrink_changed
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: interface_added
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: RenderSceneBuffersGLES3
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: SceneReplicationInterface
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: step_finished
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: GodotPhysicsDirectBodyState3D
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: range_changed
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: AudioStreamPlayerInternal
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: AudioEffectHardLimiterInstance
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: AudioStreamPlaybackRandomizer
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: node_changed
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: SceneCacheInterface
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: ThemeContext
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: menu_changed
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: SceneRPCInterface
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: animation_player_changed
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: fallback_changed
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: animation_libraries_updated
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: mixer_applied
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: mixer_updated
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: animation_list_changed
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: caches_cleared
-   at: unref (core/string/string_name.cpp:142)
-ERROR: BUG: Unreferenced static string to 0: AudioStreamPlaybackWAV
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: child_exiting_tree
-   at: unref (core/string/string_name.cpp:144)
-ERROR: BUG: Unreferenced static string to 0: renamed
-   at: unref (core/string/string_name.cpp:144)
+RUNDEZWEI Host ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 12 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 13 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 105: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 106: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 99: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 102: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 142: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 144: leaked 10924 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 145: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 178: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 204: leaked 1404 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 184: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 30 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=1288
