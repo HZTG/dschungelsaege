@@ -1173,11 +1173,12 @@ func boni_fest() -> float:
 
 
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
-const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 25]
-const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.2, 6.0]
+const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
+const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
+const ZAEH_RUNDE := [1.0, 2.2, 3.0]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
-	return zwischen(ZAEH_Z, ZAEH, z)
+	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
 
 
 var hp_alt := PackedFloat32Array()
@@ -8177,7 +8178,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand()}, true)}
 
 
 func load_game() -> void:
@@ -8215,6 +8216,7 @@ func load_game() -> void:
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
+	rueckgabe.laden(prog.get("frisch"))
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
@@ -18000,13 +18002,10 @@ func _firework_launch(start: Vector3) -> void:
 
 
 const FW_COLORS := [Color(1, 0.25, 0.3), Color(0.3, 0.9, 1.0), Color(1, 0.85, 0.2), Color(0.7, 0.35, 1.0), Color(0.35, 1.0, 0.45), Color(1, 0.5, 0.9)]
-const FW_LEUCHT := 1.6  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
+const FW_LEUCHT := 0.8  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
 
 
 func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0) -> CPUParticles3D:
-	if leucht == FW_LEUCHT and "--fwalt" in OS.get_cmdline_user_args():
-		leucht = 5.0
-		sz *= 3.1
 	var e := CPUParticles3D.new()
 	e.amount = amount
 	e.lifetime = life
@@ -18032,7 +18031,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0
 ## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
 func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
-	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.55 * size, FW_LEUCHT)
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.7 * size, FW_LEUCHT)
 	e.one_shot = true
 	e.explosiveness = 0.92
 	e.direction = Vector3.UP
@@ -18046,7 +18045,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	e.global_position = pos
 	e.emitting = true
 	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
-	var ring := _spark_emitter(c.lightened(0.35), int(140 * size), 1.6 * size, 0.35 * size, FW_LEUCHT)  # heller Glitzerring
+	var ring := _spark_emitter(c.lightened(0.2), int(140 * size), 1.6 * size, 0.45 * size, FW_LEUCHT)  # heller Glitzerring
 	ring.one_shot = true
 	ring.explosiveness = 0.92
 	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING

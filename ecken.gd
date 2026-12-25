@@ -37,7 +37,7 @@ const TIPPS := [
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
-	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In jeder Zone wartet einer davon.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
 	"Tipp: Wer rennt, erschreckt die Tapir-Kinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
@@ -220,7 +220,7 @@ func neue_plaetze(saat: int, runde: int, schon := []) -> Array:
 			continue
 		var wahl := -1   # von beiden Plätzen der, dessen alte Art es im Wald öfter gibt: keine soll ganz verschwinden
 		for i in range(zo * JE_ZONE, (zo + 1) * JE_ZONE):
-			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and (wahl < 0 or a.count(a[i]) > a.count(a[wahl])):
+			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and a.count(a[i]) > (1 if wahl < 0 else a.count(a[wahl])):
 				wahl = i
 		if wahl >= 0:
 			aus.append(wahl)

@@ -1,8 +1,9 @@
-[{"name":"rneu","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=campfest --posen=fest_rakete"},
-{"name":"ralt","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --fwalt --spass=campfest --posen=fest_rakete"},
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},
+{"name":"selfa","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --mobile"},
+{"name":"ueber","bild":false,"minuten":14,"args":"--shot --u109check --wait=1"},
+{"name":"bandzwei","bild":false,"minuten":25,"args":"--host --port=7000 --bandzwei"},
+{"name":"dorfzwei","bild":false,"minuten":14,"args":"--host --port=7000 --dorfzwei"},
+{"name":"rneu","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=campfest --posen=fest_rakete"},
 {"name":"rmob","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --mobile --spass=campfest --posen=fest_rakete"},
-{"name":"ks","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=konzertschau,buehne --posen=ks_,buehne"},
-{"name":"bs","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --spass=bandsuche,bandheld --posen=bs_brett,bs_vorn,bs_haus0,bs_haus4,bh_fenster,bh_tafel"},
 {"name":"falter","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --ecken=falter --posen=eck_"},
-{"name":"kh","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --spass=klangholz,konzert --posen=kh_bank,kh_fenster,kz_fenster"},
-{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"}]
+{"name":"schnee","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=konzertschau --posen=ks_3,ks_2"}]
