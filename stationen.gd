@@ -737,6 +737,17 @@ func _karte_zeigen() -> void:
 		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - main.ui_root.global_position.x - gr.x - 12.0, maxf(main.info_label.get_rect().end.y, main.meld.unten()) + 8.0)  # unter Uhrzeit und Meldung
 		frei_ab = 60.0
 	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
+	if Rect2(karte.position, gr).intersects(_hinweis_rect()):  # Update 195: der [E]-Hinweis ist wichtiger, die Tafel kommt, sobald die Meldung oben weg ist
+		karte.visible = false
+
+
+## Wo der Hinweis in der Bildmitte wirklich Schrift hat (das Feld selbst ist viel breiter)
+func _hinweis_rect() -> Rect2:
+	var l: Label = main.prompt_label
+	if l.text == "" or not l.visible:
+		return Rect2()
+	var b := minf(l.size.x, l.get_theme_font("font").get_multiline_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+	return Rect2(l.position + Vector2((l.size.x - b) * 0.5, 0), Vector2(b, l.size.y))
 
 
 # ================================================================ Host: Station ausbauen

@@ -103,6 +103,10 @@ func _process(delta: float) -> void:
 			tore.erase(key)
 		elif tore[key].offen != (key.x <= int(main.unlocked_zone)) and not main.film.an:
 			oeffnen(key, key.x <= int(main.unlocked_zone))
+		elif not tore[key].offen and tore[key].get("spalt", 0.0) != spalt(key.x) and not main.film.an:
+			tore[key]["spalt"] = spalt(key.x)
+			_stellen(tore[key], spalt(key.x))
+			main.play_sfx("tuer", tore[key].n.global_position + Vector3(0, 2, 0), -6.0, 0.9)
 	var zp: int = main.zone_at(pp)
 	for z in range(maxi(2, zp - 1), mini(main.MAX_ZONE, zp + 2) + 1):
 		for k in main.TRAILS:
@@ -130,7 +134,7 @@ func bauen(z: int, k: int) -> void:
 		fl.scale = Vector3(b.f[2].x * -s, b.f[2].y, 1)
 		e.fluegel.append(angel)
 	tore[Vector2i(z, k)] = e
-	_stellen(e, 1.0 if e.offen else 0.0)
+	_stellen(e, 1.0 if e.offen else spalt(z))
 	var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.s[1]))
 	for hinten in [false, true]:  # hinten steht, wohin es zurück geht
 		var zz := z - 1 if hinten else z
@@ -157,6 +161,11 @@ func bauen(z: int, k: int) -> void:
 			kisten.append(ki)
 	kisten.append([Vector3(1.9, 2.2, 0.3), Vector3(b.t[0], 1.1, b.t[1]), 0])
 	w.fest(n, kisten)
+
+
+## Update 195: je Stück der ersten Hecke geht das Tor einen Spalt weiter auf
+func spalt(z: int) -> float:
+	return 0.09 * main.hecke_teil() if z == 2 else 0.0
 
 
 ## u 0 = zu, 1 = offen
