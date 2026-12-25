@@ -3624,7 +3624,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
 			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_pos[i].distance_to(Vector2(pos.x, pos.z)) < r + tree_r(i) + (7.0 if type == "boss" else 3.0):
+				if t_pos[i].distance_to(Vector2(pos.x, pos.z)) < r + tree_r(i) + (7.0 if type == "boss" else (12.0 if type == "waechter" else 3.0)):  # Update 199: Wächter brauchen Platz für ihre Tricks
 					cleared.append(i)
 	set_tree_states.rpc(cleared, 2)
 	var id := next_special

@@ -752,14 +752,14 @@ func _vormachen(s: Dictionary, lp: Node3D) -> void:
 ## --waechterarten: jede Art mitten im Trick, danach einmal verdutzt
 func posen() -> void:
 	for a in ARTEN:
-		main.shot_posen.append(["wa_" + a, func(): _pose_art(a, 24.0, 8.0)])
+		main.shot_posen.append(["wa_" + a, func(): _pose_art(a, 16.0)])
 	main.shot_posen.append(["wa_verdutzt", func():
-		_pose_art("trommel", 20.0, 6.0)
+		_pose_art("trommel", 16.0)
 		aus(true)
 		verdutzt = 60.0])
 
 
-func _pose_art(a: String, weit: float, hoch: float) -> void:
+func _pose_art(a: String, weit: float) -> void:
 	for sid in main.specials.keys():
 		if main.specials[sid].type in ["waechter", "knoten"]:
 			main.specials[sid].node.queue_free()
@@ -771,10 +771,11 @@ func _pose_art(a: String, weit: float, hoch: float) -> void:
 	var z := 2
 	while z < 24 and not a in PLAN[z]:
 		z += 1
+	main.funktionen.kapitel.set_process(false)  # sonst läuft der Film vom Ende eines Kapitels
 	main.unlocked_zone = z
 	var sid: int = main._spawn_random_special("waechter", w.waechter_pos(z + 1))  # da, wo er wirklich steht
 	var s: Dictionary = main.specials[sid]
 	var innen: Vector3 = (main._flat(main.CENTER) - main._flat(s.pos)).normalized()
-	main._pose(main._flat(s.pos) + innen.rotated(Vector3.UP, 0.35) * weit + Vector3(0, hoch, 0), main._flat(s.pos) + Vector3(0, 9, 0), -0.05)
+	main._pose(main._flat(s.pos) + innen.rotated(Vector3.UP, 0.35) * weit + Vector3(0, 1, 0), main._flat(s.pos), 0.3)
 	if not start(sid):
 		w.schild_hoch(sid)
