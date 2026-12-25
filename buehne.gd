@@ -162,8 +162,8 @@ func _teil(i: int) -> void:
 func _lichtkegel(t: Node3D) -> MeshInstance3D:
 	var c := CylinderMesh.new()
 	c.top_radius = 0.14
-	c.bottom_radius = 1.0
-	c.height = 6.0
+	c.bottom_radius = 0.75
+	c.height = 3.6
 	c.radial_segments = 14
 	c.cap_top = false
 	c.cap_bottom = false
@@ -176,7 +176,7 @@ func _lichtkegel(t: Node3D) -> MeshInstance3D:
 	c.material = m
 	var mi := MeshInstance3D.new()
 	mi.mesh = c
-	mi.position = Vector3(0, -3.2, 0)
+	mi.position = Vector3(0, -2.0, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 60.0
 	t.add_child(mi)
@@ -329,3 +329,7 @@ func posen() -> void:
 		var f: Vector3 = fk.konzert.feuer()
 		fk.konzert._kamera(f + Vector3(-1.0, 2.6, 5.5), f + Vector3(8.0, 2.6, 0))
 		await get_tree().create_timer(1.5).timeout])
+	ma.shot_posen.append(["buehne_oben", func():
+		var f: Vector3 = fk.konzert.feuer()
+		fk.konzert._kamera(f + Vector3(2.0, 21.0, 0.01), f + Vector3(2.0, 0, 0))
+		await get_tree().create_timer(1.0).timeout])

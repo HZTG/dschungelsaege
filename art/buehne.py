@@ -11,7 +11,7 @@ pi = math.pi
 WM = mat("WoodMid", (0.64, 0.43, 0.25)); WD = mat("WoodDark", (0.42, 0.27, 0.15)); GOLD = mat("Gold", (0.95, 0.74, 0.25), 0.4, 0.4); GOLDD = mat("GoldDunkel", (0.78, 0.52, 0.14), 0.4, 0.45); EISEN = mat("Eisen", (0.35, 0.34, 0.36), 0.5, 0.5); SEIL = mat("SeilDunkel", (0.25, 0.18, 0.12))
 SAMT = mat("StoffSamt", (0.72, 0.12, 0.16)); SAMTD = mat("StoffSamtDunkel", (0.5, 0.07, 0.11)); LILA = mat("LackLila", (0.5, 0.3, 0.72)); TUERK = mat("LackTuerkis", (0.2, 0.68, 0.66)); SCHW = mat("LochDunkel", (0.1, 0.08, 0.08))
 LICHT = mat("LampeGlow", (1.0, 0.92, 0.65), emit=(1.0, 0.78, 0.4))
-LB = [mat("GlowRot", (1.0, 0.35, 0.3), emit=(1.0, 0.22, 0.15)), mat("GlowGelb", (1.0, 0.85, 0.35), emit=(1.0, 0.7, 0.15)), mat("GlowBlau", (0.4, 0.75, 1.0), emit=(0.15, 0.5, 1.0))]
+LB = [mat("GlowRot", (1.0, 0.25, 0.2), emit=(0.55, 0.06, 0.04)), mat("GlowGelb", (1.0, 0.85, 0.35), emit=(0.6, 0.36, 0.03)), mat("GlowBlau", (0.25, 0.55, 1.0), emit=(0.03, 0.2, 0.6))]
 out = []
 def N(s, name, origin=(0, 0, 0)): out.append(join(s, name, origin=origin))
 def rohr(p, r, m, n=6): return glied(p, [r] * len(p) if not isinstance(r, list) else r, m, n)
