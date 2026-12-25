@@ -1,10 +1,10 @@
 extends "res://zielmodul.gd"
 ## Update 162 Ziel für heute, "Was war zuletzt?" und die Übersicht in Prozent.
-## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
+## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Eine große (Zone oder Bäume) und zwei bunte, möglichst andere als gestern. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
 ## - Was war zuletzt?: wer nach mehr als einer halben Stunde wiederkommt, sieht seine letzten Taten, die letzten Bilder und das nächste Ziel.
 ##   Nach zwei Wochen erklärt Lumi das Wichtigste noch einmal.
 ## - 100 Prozent: alles, was man sammeln und schaffen kann, mit Balken. Fenster: Buch [J].
-## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
+## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool, besuch: [geheime Orte von heute]}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
 
 const PAUSE_S := 1800
 const LANG_S := 14 * 86400
@@ -42,21 +42,89 @@ func wert(art: String) -> int:
 			return int(main.unlocked_zone)
 		"baum":
 			return _baeume()
+		"eck":
+			return main.draussen.ecken.zahl_gefunden()
+		"besuch":
+			return main.prog.get("heute", {}).get("besuch", []).size()
+		"zettel":
+			return int(main.prog.get("wn", {}).get("zettel", {}).get("zahl", 0))
+		"taverne":
+			return fk.taverne.ruf()
+		"lied":
+			return int(main.prog.get("bandlieder", 0))
+		"tour":
+			return fk.bandtour.daten().n.values().reduce(func(s, x): return int(s) + int(x), 0)
+		"konzert":
+			return fk.konzert.daten().get("s", {}).size()
+		"museum":
+			return fk.museum.gesamt()
 	return main.prog.get("erf", []).size() + main.prog.get("lustig", []).size() + fk.kapitel.fertig()
+
+
+## Was heute überhaupt geht: Art -> wie viel
+func bunte() -> Dictionary:
+	var e: Node = main.draussen.ecken
+	var offen_ := 0
+	var bekannt := 0
+	for i in e.plaetze().size():
+		if e.stand_von(i) == 2:
+			bekannt += 1
+		elif i / e.JE_ZONE < main.unlocked_zone:
+			offen_ += 1
+	var out := {"neu": 2}
+	if offen_ > 0:
+		out["eck"] = 1
+	if bekannt >= 4:
+		out["besuch"] = 3
+	if main.draussen.neu.frei("zettel"):
+		out["zettel"] = 2
+	if fk.taverne.node and fk.taverne.node.visible:
+		out["taverne"] = 2
+	if fk.bandheld.offen():
+		out["lied"] = 3
+	if fk.bandtour.offen() and main.draussen.wald.RAST.any(func(z): return z <= int(main.unlocked_zone) and not fk.bandtour.war_erst(z)):
+		out["tour"] = 1
+	if fk.konzert.offen() and fk.konzert.hindernis() == "":
+		out["konzert"] = 1
+	if fk.museum.gesamt() > 0 and fk.museum.gesamt() + 6 < _museum_alle():
+		out["museum"] = 2
+	return out
 
 
 ## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
+	var gestern: Array = ziele().map(func(x): return x[0])
 	var z: int = main.unlocked_zone
 	var hin: int = mini(z + (3 if z < 3 else 2), main.probe.grenze())  # in der Probe nie ein Ziel hinter dem letzten Tor
 	var lv := int(main.prog.get("lvl", 0))
 	var b := 0.0
 	for i in 3:
 		b += main.xp_need(lv + i)
-	var out := [["baum", _baeume() + clampi(int(round(b * 0.8 / 50.0)) * 50, 100, 1500), _baeume()], ["neu", wert("neu") + 2, wert("neu")]]
-	if hin > z:
-		out.push_front(["zone", hin, z])
+	var out := [["baum", _baeume() + clampi(int(round(b * 0.8 / 50.0)) * 50, 100, 1500), _baeume()]]
+	if hin > z and not "zone" in gestern:
+		out = [["zone", hin, z]]
+	var da_ := bunte()
+	var arten: Array = da_.keys()
+	arten.shuffle()
+	arten.sort_custom(func(x, y): return int(x in gestern) < int(y in gestern))  # was gestern dran war, nur im Notfall
+	for a in arten.slice(0, 2):
+		var von := 0 if a == "besuch" else wert(a)
+		out.append([a, von + int(da_[a]), von])
 	return out
+
+
+## Host: wer an einem schon bekannten geheimen Ort steht, hat ihn heute besucht
+func _besuche(h: Dictionary) -> void:
+	if not ziele().any(func(z): return z[0] == "besuch" and not geschafft(z)):
+		return
+	var e: Node = main.draussen.ecken
+	var b: Array = h.get("besuch", [])
+	for p in main.players_node.get_children():
+		for i in e.plaetze().size():
+			if e.stand_von(i) == 2 and not i in b.map(func(x): return int(x)) and main._flat(p.global_position).distance_to(main._flat(e.ort(i).p)) < e.R + 2.0:
+				b.append(i)
+				h["besuch"] = b
+				main.sync_prog.rpc(main.prog)
 
 
 func ziele() -> Array:
@@ -73,6 +141,22 @@ func ziel_text(z: Array) -> String:
 			return tr("Öffnet Zone %d" % int(z[1]))
 		"baum":
 			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
+		"eck":
+			return tr("Findet einen geheimen Ort")
+		"besuch":
+			return tr("Besucht drei geheime Orte wieder")
+		"zettel":
+			return tr("Erfüllt zwei Wünsche vom Zettelbaum")
+		"taverne":
+			return tr("Bringt zwei Bestellungen in die Taverne")
+		"lied":
+			return tr("Spielt drei Lieder mit der Band")
+		"tour":
+			return tr("Fahrt mit dem Band-Wagen in den Wald")
+		"konzert":
+			return tr("Gebt ein großes Konzert")
+		"museum":
+			return tr("Bringt zwei neue Stücke ins Museum")
 	return tr("Holt zwei Erfolge oder Medaillen")
 
 
@@ -86,16 +170,22 @@ func kurz() -> String:
 		return tr("Heute: alles geschafft!")
 	for z in l:
 		if not geschafft(z):
-			var stand := "" if z[0] == "zone" else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
+			var stand := "" if z[0] == "zone" or int(z[1]) - int(z[2]) == 1 else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
 			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
 	return ""
 
 
 func _host() -> void:
 	var h := daten("heute")
+	for z in h.get("ziele", []):  # neue Runde: manches zählt wieder von vorn
+		if wert(z[0]) < int(z[2]):
+			z[1] = int(z[1]) - int(z[2]) + wert(z[0])
+			z[2] = wert(z[0])
+	_besuche(h)
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
 		h["d"] = tag_nr()
 		h["ziele"] = neue_ziele()
+		h["besuch"] = []
 		h["fertig"] = false
 		main.sync_prog.rpc(main.prog)
 	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
@@ -297,9 +387,25 @@ func selbsttest() -> Array:
 	var alt := [main.prog.get("heute", {}).duplicate(true), main.prog.get("da", {}).duplicate(true), main.unlocked_zone, main.stats.duplicate(true), main.money, fk.momente.liste().duplicate(true)]
 	main.unlocked_zone = 6
 	main.stats = {"Testhilde": {"baeume": 40}}
-	main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
+	main.prog["heute"] = {}
+	var arten := {}
+	for i in 12:  # zwölf Tage: immer drei verschiedene, nie nur dieselben
+		var war_ := ziele().map(func(z): return z[0])
+		main.prog.heute["ziele"] = neue_ziele()
+		var jetzt := ziele().map(func(z): return z[0])
+		if jetzt.size() != mini(3, bunte().size() + 1) or jetzt.size() != jetzt.reduce(func(s, a): return s if a in s else s + [a], []).size() or ziele().any(func(z): return geschafft(z) and z[0] != "besuch") or ziele().any(func(z): return z[0] != "neu" and ziel_text(z) == tr("Holt zwei Erfolge oder Medaillen")):
+			f.append("heute %s nach %s" % [ziele(), war_])
+		for a in jetzt:
+			arten[a] = true
+	if arten.size() < mini(5, bunte().size() + 1):
+		f.append("heute immer dasselbe %s" % [arten.keys()])
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
+	_host()
+	if int(ziele()[0][1]) != wert("eck") + 1:
+		f.append("heute nach neuer Runde %s" % [ziele()])
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["zone", 8, 6], ["baum", 140, 40], ["neu", wert("neu") + 2, wert("neu")]], "fertig": false}
 	var l := ziele()
-	if l.size() != (3 if main.probe.grenze() > 6 else 2) or l.any(func(z): return geschafft(z)) or kurz() == "":
+	if l.any(func(z): return geschafft(z)) or kurz() == "":
 		f.append("heute %s" % [l])
 	for z in l:
 		if z[0] == "zone":

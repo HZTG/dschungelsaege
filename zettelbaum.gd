@@ -1,11 +1,19 @@
 extends "res://waldding.gd"
 ## Update 168 "Der Baum mit tausend Zetteln": in Zone 3 steht ein breiter Baum, an dem 1000 bunte Zettel an Schnüren im Wind wehen.
-## Vorne hängen jeden Tag drei große Wünsche. Man bringt etwas hin oder tut es im Wald, dann wird der Zettel golden.
-## Stand: prog.wn.zettel {"tag": Datum, "w": [[Nummer in WUNSCH, Stand, fertig 0/1]], "zahl": erfüllte Wünsche}
+## Vorne hängen drei große Wünsche, alle fünf Nächte im Camp kommen neue. Man bringt etwas hin oder tut es im Wald, dann wird der Zettel golden.
+## Stand: prog.wn.zettel {"tag": Datum, "w": [[Nummer in WUNSCH, Stand, fertig 0/1]], "zahl": erfüllte Wünsche, "voll": Lohn dieser Wünsche, "dank": gefeierte Stufen aus DANK}
 
+const FIG := preload("res://figuren.gd")
 const ZONE := 3
+const HOCH := 9.0             # so hoch ist die Krone
 const R := 6.2
 const LOHN := 9.0
+## So viele erfüllte Wünsche, dann sagen die Leute Danke: [Wünsche, Lohn, was der Baum dafür bekommt, Meldung]
+const DANK := [
+	[5, 20.0, "Bunte Laternen", "Zum Dank hängen jetzt bunte Laternen im Zettelbaum. Abends leuchten sie."],
+	[15, 30.0, "Viele Wimpel", "Zum Dank schmücken jetzt bunte Wimpel den Zettelbaum."],
+	[30, 45.0, "Ein goldener Stern", "Zum Dank leuchtet jetzt ein goldener Stern über dem Zettelbaum."]]
+const GAESTE := [["holz", 2, "Hut_saeger", "Danke, mein Boot schwimmt wieder!"], ["holz", 5, "Hut_pflanzer", "Danke, mein Ofen ist wieder warm!"], ["affe", 0, "", "Danke für die Bananen!"]]
 const SCHNUERE := 125
 const JE := 8
 const GROSSE := [Vector3(-1.7, 1.75, -3.5), Vector3(0.0, 1.6, -3.8), Vector3(1.7, 1.75, -3.5)]
@@ -48,6 +56,9 @@ var stoff: ShaderMaterial
 var schilder: Array = []     # [Papier-Material, Label]
 var spass := 0
 var gemeldet := false
+var papier: MultiMesh         # die kleinen Zettel, für jeden erfüllten Wunsch werden drei golden
+var gaeste: Array = []       # sagen gerade Danke
+var gast_t := 0.0
 
 
 func xf() -> Transform3D:
@@ -60,8 +71,10 @@ func wuensche() -> Array:
 
 
 func takt(an: bool) -> void:
-	if an and multiplayer.is_server() and str(fach().get("tag", "")) != main.funktionen.heute():
-		_neuer_tag()
+	if an and multiplayer.is_server():
+		if main.funktionen.naechte(str(fach().get("tag", ""))) == 0:
+			_neuer_tag()
+		_dank_pruefen()
 	var vorher := node
 	node = ort_knoten(node, xf(), an, _bauen)
 	if node == null:
@@ -75,15 +88,27 @@ func takt(an: bool) -> void:
 			main.notify_local("An diesem Baum hängen tausend Wünsche. Schau dir die drei großen Zettel an.")
 
 
+## Host: genug Wünsche erfüllt? Gefeiert wird erst, wenn jemand am Baum steht und es sieht
+func _dank_pruefen() -> void:
+	var st := int(fach().get("dank", 0))
+	if st >= DANK.size() or int(fach().get("zahl", 0)) < DANK[st][0] or not main.players_node.get_children().any(func(p): return main._flat(p.global_position).distance_to(xf().origin) < 16.0):
+		return
+	fach()["dank"] = st + 1
+	main.notify.rpc("Ihr habt %d Wünsche erfüllt! +%s Geld" % [DANK[st][0], main.fmt(n.lohn(DANK[st][1]))])
+	_melden()
+	alle("fest", [st])
+
+
 func _neuer_tag() -> void:
 	var a := range(WUNSCH.size())
 	a.shuffle()
-	var w := []
+	var w := wuensche().filter(func(e): return int(e[1]) > 0 and int(e[2]) == 0)  # Angefangenes bleibt hängen
 	for i in a:
 		if w.size() < 3 and not w.any(func(e): return str(WUNSCH[e[0]][0]).left(4) == str(WUNSCH[i][0]).left(4)):  # nie zweimal dieselbe Art
 			w.append([i, 0, 0])
 	fach()["w"] = w
-	fach()["tag"] = main.funktionen.heute()
+	fach()["tag"] = main.funktionen.camp_tag()
+	fach()["voll"] = main.funktionen.tageslohn("zettel")
 	_melden()
 
 
@@ -109,6 +134,7 @@ func _bauen(k: Node3D) -> void:
 	q.size = Vector2(0.21, 0.27)
 	mm.mesh = q
 	mm.instance_count = SCHNUERE * JE
+	papier = mm
 	var faden := MultiMesh.new()
 	faden.transform_format = MultiMesh.TRANSFORM_3D
 	var fb := BoxMesh.new()
@@ -140,6 +166,7 @@ func _bauen(k: Node3D) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 110.0
 		k.add_child(mi)
+	_schmuck(k)
 	schilder = []
 	for i in 3:
 		var p := MeshInstance3D.new()
@@ -173,9 +200,103 @@ func _bauen(k: Node3D) -> void:
 		schilder.append([m, l])
 
 
+## Was die Leute zum Dank aufgehängt haben (DANK), jede Stufe ein eigener Knoten
+func _schmuck(k: Node3D) -> void:
+	var farben := [Color(1.0, 0.72, 0.25), Color(1.0, 0.45, 0.35), Color(0.45, 0.85, 1.0), Color(0.6, 0.95, 0.45)]
+	var stoffe := []
+	for c in farben:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 0.9
+		stoffe.append(m)
+	for s in DANK.size():
+		var g := Node3D.new()
+		g.name = "Dank%d" % s
+		g.visible = false
+		k.add_child(g)
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.2
+	kugel.height = 0.46
+	kugel.radial_segments = 7
+	kugel.rings = 3
+	var wimpel := PrismMesh.new()
+	wimpel.size = Vector3(0.36, 0.46, 0.03)
+	for i in 14:  # Laternen im Kreis unter der Krone
+		var w := i * TAU / 14.0
+		_ding(k.get_node("Dank0"), kugel, stoffe[i % 4], Vector3(sin(w) * 4.9, 3.55 + 0.35 * sin(w * 3.0), cos(w) * 4.9), Vector3.ZERO)
+	for i in 40:  # Wimpel weiter innen, in Bögen
+		var w := i * TAU / 40.0
+		_ding(k.get_node("Dank1"), wimpel, stoffe[i % 4], Vector3(sin(w) * 3.4, 4.35 - 0.3 * absf(sin(w * 4.0)), cos(w) * 3.4), Vector3(PI, w, 0))
+	if not headless:
+		for w in [0.6, 2.7, 4.8]:
+			licht(k.get_node("Dank0"), Vector3(sin(w) * 4.4, 3.0, cos(w) * 4.4), Color(1.0, 0.75, 0.4), 6.0, 1.1)
+	var stern := main.funktionen.teil(k.get_node("Dank2"), "band7", "SternAn", Vector3(0, HOCH + 1.1, 0), 0.0, 3.2) as MeshInstance3D
+	stern.visibility_range_end = 400.0  # von weitem zu sehen
+	licht(k.get_node("Dank2"), Vector3(0, HOCH + 1.1, 0), Color(1.0, 0.8, 0.35), 10.0, 1.6)
+
+
+func _ding(eltern: Node3D, mesh: Mesh, stoff_: Material, p: Vector3, dreh: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = stoff_
+	mi.position = p
+	mi.rotation = dreh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 90.0
+	eltern.add_child(mi)
+
+
+## Drei Leute vom Baum kommen vorbei, klatschen und sagen Danke
+func _gaeste_kommen(st: int) -> void:
+	_gaeste_weg()
+	gast_t = 14.0
+	for i in GAESTE.size():
+		var g: Array = GAESTE[i]
+		var f := FIG.bauen(main, node, g[0], Vector3([-3.4, 3.2, 0.4][i], 0, [-4.6, -4.9, -6.2][i]), PI + [0.5, -0.5, 0.0][i], g[1], g[2])
+		main.chips(f.n.global_position + Vector3(0, 0.8, 0), Color(1.0, 0.9, 0.5), 12)
+		gaeste.append(f)
+		main.funktionen.karaoke.sagt(f, 2.4, g[3], 9.0)
+	for i in 4:
+		get_tree().create_timer(i * 1.4).timeout.connect(func():
+			main._firework_launch(xf() * Vector3([-8.0, 8.0, -5.0, 6.0][i], 0.5, 6.0)))
+	main.confetti_at(xf() * Vector3(0, 3.0, -5.0))
+	main.play_fanfare()
+	main.notify_local(DANK[st][3])
+
+
+func _gaeste_weg() -> void:
+	for f in gaeste:
+		if is_instance_valid(f.n):
+			main.chips(f.n.global_position + Vector3(0, 0.8, 0), Color(0.6, 0.45, 0.3), 8)
+			f.n.queue_free()
+	gaeste = []
+
+
+func bild(delta: float) -> void:
+	if gaeste.is_empty():
+		return
+	gast_t -= delta
+	if gast_t <= 0.0 or node == null:
+		_gaeste_weg()
+		return
+	for i in gaeste.size():
+		var f: Dictionary = gaeste[i]
+		var s := sin(gast_t * 9.0 + i)
+		f.k.position.y = absf(s) * 0.18
+		f.arm_l.rotation = Vector3(1.6, 0, 0.25 * s)
+		f.arm_r.rotation = Vector3(1.6, 0, -0.25 * s)
+
+
 func _zeigen() -> void:
 	if node == null or headless:
 		return
+	var zahl := int(main.prog.get("wn", {}).get(id, {}).get("zahl", 0))
+	for i in mini(zahl * 3, papier.instance_count):  # quer durch den Baum verteilt
+		papier.set_instance_custom_data(i * 317 % papier.instance_count, Color(1.0, 0.78, 0.16, 0.5))
+	for s in DANK.size():
+		node.get_node("Dank%d" % s).visible = int(main.prog.get("wn", {}).get(id, {}).get("dank", 0)) > s
 	var w := wuensche()
 	for i in mini(3, w.size()):
 		var e: Array = WUNSCH[int(w[i][0])]
@@ -234,7 +355,7 @@ func bitte(s: int, _was: String, i: int) -> void:
 	if int(w[i][1]) >= int(e[1]):
 		w[i][2] = 1
 		fach()["zahl"] = int(fach().get("zahl", 0)) + 1
-		main.notify.rpc("%s hat einen Wunsch erfüllt! +%s Geld" % [main._pname(s), main.fmt(geld + n.lohn(LOHN))])
+		main.notify.rpc("%s hat einen Wunsch erfüllt! +%s Geld" % [main._pname(s), main.fmt(geld + n.lohn(LOHN * float(fach().get("voll", 1.0))))])
 		alle("danke", [i])
 	elif int(w[i][1]) == int(e[1]) - fehlt:
 		main._tell(s, "Dafür hast du noch nicht das Richtige dabei.")
@@ -245,6 +366,8 @@ func bitte(s: int, _was: String, i: int) -> void:
 func fx(was: String, dat: Array) -> void:
 	if headless:
 		return
+	if was == "fest" and node:
+		_gaeste_kommen(dat[0])
 	if was == "danke" and node:
 		ton("perfekt", xf().origin, 0.0, 1.1)
 		main.chips(xf() * (GROSSE[dat[0]] + Vector3(0, 0.3, 0)), Color(1.0, 0.85, 0.35), 30)
@@ -277,6 +400,11 @@ func fenster(ob: Node) -> void:
 	main.overlay_title.text = "ZETTELBAUM"
 	var gs: Node = main.guistil
 	var w := wuensche()
+	var st := int(main.prog.get("wn", {}).get(id, {}).get("dank", 0))
+	var zahl := int(main.prog.get("wn", {}).get(id, {}).get("zahl", 0))
+	var ka: PanelContainer = gs.kachel(ob, "f_pokal", gs.GOLD, "Ihr habt schon %d Wünsche erfüllt" % zahl if zahl != 1 else "Ihr habt schon einen Wunsch erfüllt", "Neue Wünsche kommen nach fünf Nächten im Camp.", [])
+	if st < DANK.size():
+		gs.balken(gs.spalte(ka), mini(zahl, DANK[st][0]), DANK[st][0], tr("Nächster Dank:") + " " + tr(DANK[st][2]) + "   %d / %d" % [mini(zahl, DANK[st][0]), DANK[st][0]])
 	for i in w.size():
 		var e: Array = WUNSCH[int(w[i][0])]
 		var fertig := int(w[i][2]) == 1
@@ -299,9 +427,16 @@ func selbsttest() -> Array:
 	var o: Dictionary = n.platz(ZONE, R)
 	if n.enge(ZONE, R) < 0.0 or main.zone_at(o.p) != ZONE:
 		f.append("zettel platz %.1f" % n.enge(ZONE, R))
+	fach().erase("w")
 	_neuer_tag()
 	if wuensche().size() != 3:
 		f.append("zettel drei Wünsche")
+	fach()["w"] = [[4, 7, 0], [0, 12, 1], [2, 0, 0]]
+	_neuer_tag()
+	if wuensche().size() != 3 or wuensche()[0] != [4, 7, 0]:
+		f.append("zettel Angefangenes bleibt %s" % str(wuensche()))
+	fach()["zahl"] = 0
+	fach()["dank"] = 0
 	fach()["w"] = [[0, 0, 0], [4, 24, 0], [2, 0, 0]]
 	var alt: Vector3 = ich()
 	var trag: Array = main.carry_list.get(1, []).duplicate()
@@ -324,6 +459,13 @@ func selbsttest() -> Array:
 	bitte(1, "geben", 2)
 	if int(main.inv[1].harz) != 2 or int(wuensche()[2][2]) != 1:
 		f.append("zettel harz %s" % str(main.inv[1]))
+	fach()["zahl"] = 5
+	var g1: float = main.money
+	_dank_pruefen()
+	var g2: float = main.money
+	_dank_pruefen()
+	if int(fach().dank) != 1 or g2 <= g1 or main.money != g2:
+		f.append("zettel Dank %s" % str(fach()))
 	main._set_carry_list(1, trag)
 	main.local_player.global_position = alt
 	return f
@@ -340,4 +482,12 @@ func bilder() -> Array:
 		["nah", func(): await hin.call(Vector3(0.6, 0, -6.6), Vector3(0, 0, 0), 0.05)],
 		["fenster", func():
 			await hin.call(Vector3(0.6, 0, -6.6), Vector3(0, 0, 0), 0.05)
-			main.open_overlay("wn_zettel")]]
+			main.open_overlay("wn_zettel")],
+		["dank", func():
+			main.open_overlay("")
+			main.day_time = 0.8
+			fach()["zahl"] = 31
+			fach()["dank"] = 3
+			await hin.call(Vector3(3.5, 0, -14.0), Vector3(0, 0, 0), 0.24)
+			_gaeste_kommen(2)
+			await get_tree().create_timer(1.1).timeout]]
