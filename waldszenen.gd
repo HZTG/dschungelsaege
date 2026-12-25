@@ -33,7 +33,7 @@ static func bauen(w: Node, i: int, f: Dictionary) -> void:
 			for k in 3:
 				f["k%d" % k] = {"n": TIER.neu(main, "kueken", n)}
 				f["k%d" % k].n.scale = Vector3.ONE * 0.42
-				f["k%d" % k]["x"] = 5.4 + k * 0.9
+				f["k%d" % k]["x"] = 4.0 + k * 0.6
 		"igel":
 			f.igel = {"n": Node3D.new()}
 			n.add_child(f.igel.n)
@@ -162,7 +162,7 @@ static func lauf(w: Node, i: int, f: Dictionary, t: float, delta: float) -> void
 	match str(SZENEN[i][0]):
 		"gaense":  # von rechts nach links quer durchs Bild
 			var halt := t > 8.0 and t < 14.8
-			f["x"] = float(f.get("x", 4.2)) - (0.0 if halt else 0.85 * delta)
+			f["x"] = float(f.get("x", 3.2)) - (0.0 if halt else 0.42 * delta)
 			f.gans.n.position = Vector3(f.x, 0, 0.2)
 			f.gans.n.rotation = Vector3(0, lerp_angle(f.gans.n.rotation.y, -0.9 if halt else PI / 2, minf(1.0, delta * 5.0)), 0.0 if halt else sin(t * 9.0) * 0.07)
 			f.gans.kopf.rotation.y = sin(t * 2.6) * 0.6 if halt else 0.0
@@ -170,9 +170,9 @@ static func lauf(w: Node, i: int, f: Dictionary, t: float, delta: float) -> void
 				f.gans.beine[k].rotation.x = 0.0 if halt else sin(t * 9.0 + k * PI) * 0.6
 			for k in 3:
 				var g: Dictionary = f["k%d" % k]
-				var soll: float = f.x + 1.1 + k * 0.75
+				var soll: float = f.x + 0.9 + k * 0.6
 				var traeumt: bool = k == 2 and t > 5.0 and t < 13.0
-				var v := 0.0 if traeumt else clampf((g.x - soll) * 3.0, 0.0, 2.8 if k == 2 else 1.4)
+				var v := 0.0 if traeumt else clampf((g.x - soll) * 3.0, 0.0, 2.2 if k == 2 else 0.9)
 				g.x -= v * delta
 				g.n.position = Vector3(g.x, 0, 0.2 + (0.25 if traeumt else 0.0))
 				g.n.rotation.y = lerp_angle(g.n.rotation.y, 0.3 if traeumt else PI / 2, minf(1.0, delta * 6.0))

@@ -372,7 +372,7 @@ func _bemalen() -> void:
 		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			if not mi.visible or mi.mesh == null or mi.material_overlay != null and not mi.material_overlay in glanz_stoffe.values():
 				continue
-			var tier: int = node.tiere.values().find(mi) if wo == "karussell" else -1  # jedes Tier hat seine eigene Farbe
+			var tier: int = fk.karussell.tiere.values().find(mi) if wo == "karussell" else -1  # jedes Tier hat seine eigene Farbe
 			var st := _glanz_stoff(wo if tier < 0 else "%s %d" % [wo, tier])
 			stoffe[st] = tier + 1
 			mi.material_overlay = st

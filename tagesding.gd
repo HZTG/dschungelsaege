@@ -64,9 +64,9 @@ func _da() -> bool:
 	return ARTEN.has(str(st().get("art", ""))) and int(st().get("tag", -1)) == tag()
 
 
-## Was Radio Wald heute darüber sagt ("" = heute nichts oder schon gefunden)
-func radio() -> String:
-	return "" if wo() == "" else "Etwas Komisches steht heute hier: %s. " % wo() + SAETZE[str(st().art)][0]
+## Was Radio Wald heute darüber sagt ([] = heute nichts oder schon gefunden)
+func radio() -> Array:
+	return [] if wo() == "" else ["Etwas Komisches steht heute hier: %s." % wo(), SAETZE[str(st().art)][0]]
 
 
 ## Beim ersten [E] der Hauptsatz, danach die anderen reihum

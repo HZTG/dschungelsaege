@@ -399,7 +399,7 @@ func selbsttest() -> Array:
 			arten[a] = true
 	if arten.size() < mini(5, bunte().size() + 1):
 		f.append("heute immer dasselbe %s" % [arten.keys()])
-	main.prog.heute["ziele"] = [["eck", 9999, 9998]]
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
 	_host()
 	if int(ziele()[0][1]) != wert("eck") + 1:
 		f.append("heute nach neuer Runde %s" % [ziele()])
