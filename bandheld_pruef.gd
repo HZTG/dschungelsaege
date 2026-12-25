@@ -120,8 +120,7 @@ func posen() -> void:
 			fk.zeig_fenster(self, ma.dorf.spot_pos())
 			fenster = w
 			ma._fill_overlay()
-			await get_tree().create_timer(1.2).timeout
-			fenster = "platz"])
+			await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])
 	ma.shot_posen.append(["bh_anfang", func():
 		bild_t = 1500.0
