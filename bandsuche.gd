@@ -981,6 +981,14 @@ func posen() -> void:
 		ma._pose(ma.FIRE_POS + Vector3(-2, 0.2, 2), ma.FIRE_POS + Vector3(8, 1, 0), 0.0)
 		kam.call(ma._flat(ma.FIRE_POS) + Vector3(-1.0, 3.4, 0.6), ma._flat(ma.FIRE_POS) + Vector3(7.0, 0.8, -1.0))
 		await get_tree().create_timer(4.0).timeout])
+	for o in [["platz", Vector3(-0.9, 1.7, 0.0)], ["publikum", Vector3(-6.5, 1.7, 0.0)]]:   # Update 200: so sieht man die ganze Band
+		ma.shot_posen.append(["bs_vorn_" + o[0], func():
+			ma.prog["bandsuche"] = {"da": range(LEUTE.size()), "aus": [], "o": {}}
+			ma.unlocked_zone = 25
+			var fe: Vector3 = ma._flat(ma.FIRE_POS)
+			ma._pose(fe + Vector3(-9.0, 0.2, 6.0), fe, 0.0)
+			kam.call(fe + o[1], fe + Vector3(7.0, 1.3, 0.0))
+			await get_tree().create_timer(3.0).timeout])
 	for k in LEUTE.size():
 		ma.shot_posen.append(["bs_haus%d" % k, func():
 			var z: int = LEUTE[k].zone

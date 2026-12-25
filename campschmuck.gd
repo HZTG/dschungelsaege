@@ -26,7 +26,8 @@ const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd 
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
 const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
-const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb"]
+const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb",
+	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
 const TAG_E := 0.5
 const NACHT_E := 2.6
 const FAHNE_SHADER := "shader_type spatial;
