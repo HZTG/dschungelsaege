@@ -56,6 +56,18 @@ func _ready() -> void:
 	haenger.name = "Haenger"
 	haenger.main = main
 	add_child(haenger)
+	zeichnen()
+
+
+## Handy: Manche Grafikkarten ziehen riesige Flächen durchs Bild. Dann hilft die ältere Art zu zeichnen (OpenGL statt Vulkan).
+## Godot liest die Datei beim Start (project.godot, project_settings_override), darum gibt es das erst ab der Handy-Datei 194.
+func zeichnen() -> void:
+	if main.mobile and cfg("einfach", false):
+		var f := FileAccess.open("user://grafik.cfg", FileAccess.WRITE)
+		if f:
+			f.store_string("[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\nrenderer/rendering_method.mobile=\"gl_compatibility\"\n")
+	elif main.mobile:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))
 
 
 func cfg(k: String, d: Variant) -> Variant:
