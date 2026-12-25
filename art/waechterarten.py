@@ -35,8 +35,8 @@ for i in range(9): w = -44 + i * 11; l = 4.2 - abs(i - 4) * .6; n.rohr([P(w, 3.2
 for i in range(9): w = i * 40; n.rohr([P(w, 3.6, 17.6), P(w, 5.2, 19.2), P(w, 5.0, 21.5), P(w, 4.0, 23.6 + (i % 2) * 1.6)], [.75, .62, .45, .1], 7, bunt(RINDE2, HOLZ)); n.klump(P(w, 3.95, 23.8 + (i % 2) * 1.6), .5, glut(lin('7dff9a')))
 for w in (70, 110, 250, 290, 160, 200): busch(n, P(w, 4.4, 14.5), 2.3, 5, bunt(GRUEN, MOOS))
 fertig(n, "W_wurzel")
-n = neu(11); n.klump((0, 0, 1.55), .95, glut(lin('6dff8e')), 1.25, .12)                         # Knoten: Wurzeln halten ein leuchtendes Herz fest
-for i in range(6): w = i * 60; n.rohr([P(w, 2.3, -.1), P(w + 8, 1.5, .55), P(w + 30, 1.05, 1.5), P(w + 62, .8, 2.4), P(w + 100, .3, 3.2 + .3 * (i % 2))], [.2, .36, .3, .22, .04], 7, bunt(RINDE2, HOLZ))
+n = neu(11); n.klump((0, 0, 1.7), 1.35, glut(lin('6dff8e')), 1.25, .12)                         # Knoten: Wurzeln halten ein leuchtendes Herz fest
+for i in range(5): w = i * 72; n.rohr([P(w, 2.3, -.1), P(w + 8, 1.7, .55), P(w + 30, 1.5, 1.6), P(w + 62, 1.05, 2.8), P(w + 100, .3, 3.6 + .3 * (i % 2))], [.18, .28, .2, .15, .04], 7, bunt(RINDE2, HOLZ))
 for i in range(5): n.rohr([P(i * 72 + 20, .9, .3), P(i * 72 + 34, 2.0, .5), P(i * 72 + 40, 3.0, .02)], [.3, .22, .04], 6, bunt(RINDE, RINDE2))
 fertig(n, "T_Knoten")
 
