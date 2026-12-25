@@ -300,8 +300,11 @@ static func _xz(a: AABB, b: AABB, rand: float) -> bool:
 
 
 static func _erlaubt(mi: Node, mn: String) -> bool:
-	if mi.has_meta("darf_rein"):
-		return true
+	var n: Node = mi
+	while n != null:  # die Meta sitzt oft an der ganzen Figur, zum Beispiel an Gans Gerda
+		if n.has_meta("darf_rein"):
+			return true
+		n = n.get_parent()
 	var pfad := (str(mi.get_path()) + " " + mn).replace("Laube", "")  # die Blatt-Laube ist kein Laub
 	for e in ERLAUBT:
 		if pfad.contains(e):

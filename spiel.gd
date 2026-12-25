@@ -130,15 +130,19 @@ func _auktion_bauen() -> void:
 	var st: Node3D = main.station_nodes.get("auktion")
 	if st == null or headless:
 		return
-	for b in 2:
-		var bank := _mi("Bieterbank", st, Vector3(0, 0, -4.3 - b * 1.6))
-		bank.rotation.y = PI   # Lehne hinten, Blick zur Bühne (+Z)
-	var sitze := [Vector3(-0.7, 0.54, -4.3), Vector3(0.7, 0.54, -4.3), Vector3(-0.7, 0.54, -5.9), Vector3(0.7, 0.54, -5.9)]
+	var baenke := []
+	for x in [2.95, -2.95]:  # links und rechts vom Kreis VERSTEIGERN (kreise.gd), die Tiere schauen zur Mitte und zur Bühne
+		var g := Node3D.new()
+		g.position = Vector3(x, 0, -4.9)
+		g.rotation.y = -1.15 * signf(x)
+		st.add_child(g)
+		_mi("Bieterbank", g).rotation.y = PI   # Lehne hinten, Blick nach +Z
+		baenke.append(g)
 	for k in 4:
 		var n := Node3D.new()
-		n.position = sitze[k]
+		n.position = Vector3(0.7 if k % 2 else -0.7, 0.54, 0)
 		n.rotation.y = PI
-		st.add_child(n)
+		baenke[k / 2].add_child(n)
 		match k:
 			0:
 				for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
@@ -612,8 +616,8 @@ func pruef() -> Array:
 	if st:
 		var bank := Node3D.new()
 		st.add_child(bank)
-		bank.position = Vector3(0, 0, -5.1)
-		for z in main.stationen._treffer(bank, alle, AABB(Vector3(-1.4, 0.05, -1.1), Vector3(2.8, 1.8, 2.2))):
+		bank.position = Vector3(0, 0, -4.9)
+		for z in main.stationen._treffer(bank, alle, AABB(Vector3(-3.7, 0.05, -1.4), Vector3(7.4, 1.8, 2.8))):
 			if not st.is_ancestor_of(z):
 				out.append(["auktion", z])
 		bank.queue_free()

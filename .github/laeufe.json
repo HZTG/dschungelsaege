@@ -1,7 +1,8 @@
 [
-{"name":"acht","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --campschau=acht --posen=acht_waechter --fenster=1600x900 --wait=10"},
-{"name":"u122","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --u109check --u122check --wait=1"},
+{"name":"bild","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --campschau=treffer --posen=treffer --fenster=1600x900 --wait=15"},
+{"name":"alle","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --u109check --u122check --wait=1"},
 {"name":"u109","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u109check --wait=1"},
+{"name":"dorfzwei","bild":false,"minuten":25,"args":"--host --port=7000 --dorfzwei"},
 {"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
 {"name":"selfm","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile"}
 ]

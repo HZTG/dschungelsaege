@@ -3,8 +3,8 @@ extends "res://alle_zweit.gd"
 ## Dorf, Kullers Turm, Rätsel aus dem Radio, Besuch im Camp und Entdecker-Wand: Beide sehen alles, drücken wirklich [E], und nichts gibt es doppelt.
 ## Gelaufen wird mit echter Bewegung: in alle drei Häuser hinein und hinaus, und einmal selbst den Turm hinunter (DORFZWEI ...).
 
-const LINA := ["laufen", "suppe", "trommeln", "masken", "kuller", "rutschen", "radio", "ei", "enten", "besuch", "heimweg", "wand"]
-const OLE := ["da", "fangen", "uhr", "besuch", "weg", "wand"]
+const LINA := ["laufen", "suppe", "trommeln", "masken", "kuller", "rutschen", "hin1", "zug1", "hin2", "zug2", "radio", "ei", "enten", "besuch", "heimweg", "wand"]
+const OLE := ["da", "fangen", "hin1", "zug1", "hin2", "zug2", "uhr", "besuch", "weg", "wand"]
 const HALT := 25.0             # so alt darf das Fangen werden, bis Ole da ist
 
 var fk: Node
@@ -210,6 +210,17 @@ func _host() -> void:
 	hoch[lina] = 0.0
 	await _dann(lina, "rutschen", 60.0)
 	_pruef(hoch[lina] > ku.OBEN - 1.0, "Host sieht Lina oben auf dem Turm (%.1f m)" % hoch[lina])
+	# Beide drücken im selben Moment: 1 = Lina will rutschen und Ole schickt Kuller los, 2 = beide wollen rutschen
+	for nr in [1, 2]:
+		for was in ["hin", "zug"]:
+			for p in [lina, ole]:
+				weiter.rpc_id(p, "%s%d" % [was, nr])
+			await _bis("beide: %s%d" % [was, nr], func(): return [lina, ole].all(func(p): return getan.get(p, "") == "%s%d" % [was, nr]), 60.0)
+		var sieht: Array = [lina, ole].map(func(p): return werte.get(p, {}).get("zug%d" % nr, []))
+		var faehrt: int = sieht.filter(func(e): return e.size() == 3 and e[2]).size()
+		_pruef((ku.t >= 0.0) != (ku.besetzt > 0.0) and faehrt == int(ku.besetzt > 0.0), "Druck %d zugleich: nur einer ist auf der Bahn, Kuller %.1f, belegt %.1f, es rutschen %d" % [nr, ku.t, ku.besetzt, faehrt])
+		_pruef(sieht.all(func(e): return e.size() == 3 and e[0] == (ku.t >= 0.0) and e[1] == (ku.besetzt > 0.0)), "Druck %d zugleich: beide Gäste sehen dasselbe %s" % [nr, sieht])
+		await _bis("Bahn wieder frei", func(): return ku.t < 0.0 and ku.besetzt <= 0.0, 60.0)
 	# Radio Wald
 	var sp: Node = fk.radiospur
 	for i in 8:
@@ -381,6 +392,36 @@ func _g_kuller() -> void:
 	await _bis("Kuller ist unten", func(): return ku.ende_da, 60.0)
 	await _bis("Tafel voll, goldener Helm", func(): return ku.alles() and ku.teile.helm.visible)
 	await _bis("Kuller wartet wieder", func(): return ku.t < 0.0, 20.0)
+
+
+func _g_hin1() -> void:
+	var ku := _kuller()
+	await _setzen(ku.welt(ku.P(0, ku.KORB_R + 2.2, 0.3) if rolle == 1 else ku.P(ku.HAUS_W, ku.PULT[1] + 2.4, 0.3)))
+	await _bis("Bahn ist auch hier frei", func(): return ku.node != null and ku.t < 0.0 and ku.besetzt <= 0.0)
+	await _warte(0.5)  # der Gastgeber muss mich dort sehen
+
+
+func _g_hin2() -> void:
+	var ku := _kuller()
+	await _setzen(ku.welt(ku.P(0, ku.KORB_R + 2.2 + rolle * 0.6, 0.3)))
+	await _bis("Bahn ist auch hier frei", func(): return ku.t < 0.0 and ku.besetzt <= 0.0)
+	await _warte(0.5)
+
+
+func _g_zug1() -> void:
+	await _zugleich(["selbst", 0] if rolle == 1 else ["los", 0])
+
+
+func _g_zug2() -> void:
+	await _zugleich(["selbst", 0])
+
+
+## Direkt an den Gastgeber, ohne die eigene Sperre: so kommen sicher beide Wünsche bei ihm an
+func _zugleich(k: Array) -> void:
+	var ku := _kuller()
+	ku.sp.req.rpc_id(1, ku.z, k[0], k[1])
+	await _warte(2.0)
+	wert.rpc_id(1, schritt, [ku.t >= 0.0, ku.besetzt > 0.0, main.local_player.ride_t >= 0.0])
 
 
 func _g_rutschen() -> void:

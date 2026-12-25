@@ -52,6 +52,30 @@ static func posen(main: Node, teil: String) -> void:
 	if teil == "acht":  # Update 200: acht Orte ohne gute Nahaufnahme, jeder aus Spielerhöhe, schräg von oben und von der Seite
 		_acht(main, flug)
 		return
+	if teil == "treffer":  # Update 200: was --u109check --u122check mit allen Zonen offen meldet
+		main.unlocked_zone = main.MAX_ZONE
+		var bild := func(nm: String, wer: Callable, von: Vector3, hoch: float):
+			sp.append(["treffer_" + nm, func():
+				main.day_time = 0.5
+				main.open_overlay("")
+				main.ui_root.visible = false
+				main.carry[main._my_id()] = 6  # sonst zeigen sich die Kreise nicht
+				var p: Vector3 = wer.call()
+				main.local_player.position = p + Vector3(von.x, 0.5, von.z)
+				await main.get_tree().create_timer(3.0).timeout
+				p = wer.call()
+				flug.look_at_from_position(p + von, p + Vector3(0, hoch, 0))
+				flug.current = true])
+		var gitarre := func(): return (main.find_child("GitarrenStand", true, false) as Node3D).global_position
+		var bogen := func(): return (main.find_child("KonzertBogen", true, false) as Node3D).global_position
+		bild.call("gitarre", gitarre, Vector3(3.2, 1.6, 1.5), 0.4)
+		bild.call("gitarre2", gitarre, Vector3(-2.6, 1.2, 2.8), 0.3)
+		bild.call("bogen", bogen, Vector3(-9.0, 2.6, 0.5), 1.8)
+		bild.call("bogen_oben", bogen, Vector3(-5.0, 6.0, -4.0), 1.0)
+		bild.call("gerda", func(): return (main.find_child("Gerda", true, false) as Node3D).global_position, Vector3(2.5, 2.6, -3.5), 0.4)
+		bild.call("auktion", func(): return LP.ort("auktion") + Vector3(0, 0, -4.5), Vector3(0.6, 1.7, -5.0), 1.0)
+		bild.call("auktion_oben", func(): return LP.ort("auktion") + Vector3(0, 0, -4.5), Vector3(-1.0, 8.0, -7.0), 0.0)
+		return
 	if teil == "tafeln":  # die vier Tafel-Gruppen am Lagerfeuer: von oben und jede aus der Sicht vom Feuer
 		main.unlocked_zone = 10
 		for v in [["oben", Vector3(0, 27, 0.1), Vector3.ZERO], ["schraeg", Vector3(0, 9, 21), Vector3(0, 0, -2)], ["schraeg2", Vector3(0, 9, -21), Vector3(0, 0, 2)],
