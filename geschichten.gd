@@ -352,11 +352,10 @@ func req_schatz(k: int) -> void:
 	main.prog["schaetze"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.mill_mult()
 	main.money += m
-	main._give(s, "juwel", 2)
-	main._give(s, "gold", 1)
+	main._give_alle({"juwel": 2, "gold": 1})
 	main.sync_prog.rpc(main.prog)
 	schatz_fx.rpc(k)
-	main._send_team(0, "SCHATZ! %s hat ausgegraben: %s Geld, 2 Juwelen, 1 Gold (%d/%d)." % [main._pname(s), main.fmt(m), l.size(), BILD_ZONES.size()])
+	main._send_team(0, "SCHATZ! %s hat ihn ausgegraben: %s Geld, und jeder bekommt 2 Juwelen und 1 Goldene Frucht (%d/%d)." % [main._pname(s), main.fmt(m), l.size(), BILD_ZONES.size()])
 
 
 @rpc("authority", "call_local", "reliable")

@@ -708,6 +708,12 @@ func steht_bei(peer: int, n: Node3D, r: float) -> bool:
 	return p != null and n != null and main._flat(p.global_position).distance_to(main._flat(n.global_position)) < r
 
 
+## Spiele ich gerade ein Lied (Band, Karaoke, Gitarre) oder ein Duell? Dann geht von selbst kein Fenster auf und keine Szene los
+func im_lied() -> bool:
+	var i: int = main._my_id()
+	return bandheld.spiele or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
+
+
 func ich() -> String:
 	return main._pname(main._my_id())
 
