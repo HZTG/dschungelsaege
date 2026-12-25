@@ -11,6 +11,7 @@ const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
 const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
+const HANDY_MIN := 19
 const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
 const AUS := 0.3
@@ -64,7 +65,7 @@ var bei_ab := 0.0         # ab dann darf das nächste Beiwerk kommen
 var bei := {}              # Art -> [wie oft gezeigt, ab wann wieder]
 var wartet := {}           # Art -> [Text, seit wann]
 var gezaehlt := 0         # für den Prüf-Spieler: so viele Meldungen kamen bisher
-var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
+var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?]|[0-9][!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 
@@ -259,7 +260,7 @@ func unten() -> float:
 func dauer() -> float:
 	if jetzt.is_empty():
 		return 0.0
-	var lang: int = jetzt.titel.length() + _satz().length() + jetzt.zeile.length()
+	var lang: int = jetzt.titel.length() + _satz().length() + (jetzt.zeile.length() if jetzt.get("stuecke", []).size() < 2 else 0)
 	var s := clampf(1.5 + lang * 0.03, 2.0, 4.0)
 	return minf(s, 2.4) if not schlange.is_empty() else s
 
@@ -291,7 +292,7 @@ func _process(delta: float) -> void:
 		karte.visible = true
 	if not jetzt.is_empty():
 		alter += delta
-		if jetzt.art == "klein" and alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
+		if alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
 			jetzt.teil += 1
 			alter = EIN
 			_fuellen()
@@ -404,9 +405,28 @@ func _bauen() -> void:
 	main.ui_root.add_child(karte)
 
 
-## Am Handy ist der Bildschirm klein: dort alles gut ein Viertel größer
+## Am Handy ist der Bildschirm klein: dort alles ein wenig größer
 func _gr(gr: int) -> int:
-	return int(gr * 1.28) if main.mobile else gr
+	return int(gr * 1.1) if main.mobile else gr
+
+
+## Runde 196: am Handy höchstens zwei Zeilen (kleine Meldung) oder Überschrift und eine Zeile (Tafel). Ein langer Satz wird dafür etwas kleiner
+func _passt(l: Label, t: String, gr: int, zeilen: int) -> int:
+	while main.mobile and gr > HANDY_MIN and l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > _breite() * (zeilen - 0.12 * (zeilen - 1)) - 14.0:
+		gr -= 1
+	return gr
+
+
+## Was nacheinander in der Karte steht. Handy: auch die Tafel zeigt Satz für Satz, die grüne Zeile kommt zuletzt
+func _stuecke() -> Array:
+	if jetzt.art == "klein":
+		return _teile(tr(jetzt.text))
+	if not main.mobile or jetzt.art == "zone":
+		return [tr(jetzt.text)]
+	var l: Array = _teile(tr(jetzt.text)) if jetzt.text != "" else []
+	if jetzt.zeile != "":
+		l.append(tr(jetzt.zeile))
+	return l if not l.is_empty() else [""]
 
 
 func _zeile(v: Node, gr: int, farbe: Color) -> Label:
@@ -428,23 +448,25 @@ func _breite() -> float:
 func _fuellen() -> void:
 	fuell_platz = platz()
 	var ort: bool = jetzt.art == "zone"
-	jetzt.stuecke = _teile(tr(jetzt.text)) if jetzt.art == "klein" else [tr(jetzt.text)]
+	jetzt.stuecke = _stuecke()
+	var tafel: bool = main.mobile and jetzt.art == "gross"
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
 	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
 	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
 	bild.visible = bild.texture != null
-	titel.add_theme_font_size_override("font_size", 40 if ort else _gr(27))
 	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
-	for e in [[titel, tr(jetzt.titel), 40 if ort else _gr(27)], [text, _satz(), _gr(22)], [zeile, tr(jetzt.zeile), _gr(19)]]:
+	for e in [[titel, tr(jetzt.titel), 40 if ort else _gr(27)], [text, _satz(), _gr(22)], [zeile, tr(jetzt.zeile) if not tafel else "", _gr(19)]]:
 		var l: Label = e[0]
 		var t: String = e[1]
 		if l == (titel if jetzt.titel != "" else text) and jetzt.n > 1:
 			t += "  x%d" % jetzt.n
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		l.text = t
+		var gr: int = e[2] if ort else _passt(l, t, e[2], 2 if jetzt.art == "klein" else 1)
+		l.add_theme_font_size_override("font_size", gr)
 		l.visible = t != ""
 		l.add_theme_constant_override("outline_size", 10 if ort else 5)
-		l.custom_minimum_size.x = minf(_breite(), l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, e[2]).x + 14.0)
+		l.custom_minimum_size.x = minf(_breite(), l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 14.0)
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
@@ -537,6 +559,10 @@ func selbsttest() -> Array:
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 				f.append("meldungen: %s fängt Klicks ab" % c.name)
 		karte.visible = false
+	if main.mobile:  # Runde 196: Tafel am Handy zeigt Satz für Satz, die grüne Zeile zuletzt
+		jetzt = {"art": "gross", "titel": "ZIEL", "text": "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "zeile": "+5 Geld"}
+		if _stuecke().size() != 3 or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
+			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
 	f.append_array(_see_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
