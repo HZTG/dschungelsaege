@@ -36,6 +36,9 @@ const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
 const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
+## Kleine Foto-Ideen auf den leeren Plätzen der Wand
+const IDEEN := ["Ein Foto von\ndir selbst", "Ein Foto von\neinem Affen", "Ein Foto vom\ngrößten Baum", "Ein Foto von\neinem Freund", "Ein Foto vom\nLagerfeuer", "Ein Foto bei\nRegen",
+	"Ein Foto von\neinem Tier", "Ein Foto in\nder Nacht", "Ein Foto von\nallen zusammen", "Ein Foto vom\nWasserfall", "Ein Foto von\nKapi", "Ein Foto vom\nCamp von oben"]
 
 var node: Node3D
 var rahmen: Array = []       # je Platz {quad: MeshInstance3D, mat, schild: Label3D, pos}
@@ -584,7 +587,8 @@ func bauen() -> void:
 		q.material_override = mat
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
-		rahmen.append({"quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
+		var idee = fk.schild(node, IDEEN[i], p + Vector3(0, 0.035, -0.016), 17, Color(0.42, 0.34, 0.26))
+		rahmen.append({"idee": idee, "quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
 	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])
 	gross = TextureRect.new()
 	gross.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -663,6 +667,7 @@ func _wand() -> void:
 	for i in PLAETZE:
 		var r: Dictionary = rahmen[i]
 		var mat: StandardMaterial3D = r.mat
+		r.idee.visible = i >= l.size()
 		if i >= l.size():
 			mat.albedo_texture = null
 			mat.albedo_color = Color(0.85, 0.83, 0.78)

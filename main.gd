@@ -39,6 +39,7 @@ uniform vec2 hain;
 uniform float camp_r = 67.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+uniform vec2 abgabe[5];  // Mitten der Abgabe-Kreise: dort liest man Schrift, kein bunter Randstein
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
@@ -170,7 +171,9 @@ void fragment() {
 			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
 			float st = hash(vec2(floor(lauf), 7.0));
 			vec3 rs = mix(vf, stein_c, step(0.72, st)) * (0.8 + 0.3 * st) * (0.92 + 0.14 * korn);
-			col = mix(col, rs, step(0.14, fract(lauf)));
+			float frei = 1.0;
+			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
+			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
@@ -254,7 +257,7 @@ const ZONES := [
 	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone MAX_ZONE+1..+3, Wert waechst mit eurer besten Zone mit)
 	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16)},
 	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58)},
-	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.86, 0.93, 0.96)},
+	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.3, 0.52, 0.46)},
 ]
 # Bossbaeume: kein Kampf, nur riesig viel Leben. Heilen sich, wenn keiner haut.
 const BOSSES := [
@@ -514,6 +517,7 @@ var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
 var look: Node  # Update 69: look.gd (Huete, Handschuhe, Tattoos, Gangarten, Bart, Essen)
 var feste: Node  # Update 68: feste.gd (Haendler, Feiertage, Axtwerfen, Schnitzen, Boerse)
+var schneeberg: Node  # Runde 196: schneeberg.gd
 var minen2: Node  # Update 67: minen2.gd (Lore, Bruni, Fiete, Grotte, Felsspalten, Bambus)
 var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
@@ -1894,6 +1898,7 @@ func _build_world() -> void:
 	if DisplayServer.get_name() != "headless":
 		gmat.set_shader_parameter("lager", LP.maske())
 		gmat.set_shader_parameter("lager_m", LP.MASKE_M)
+		gmat.set_shader_parameter("abgabe", LP.kreis_mitten())
 	gmat.set_shader_parameter("zr", PackedFloat32Array(ZR))
 	var tints := PackedVector3Array()
 	var patches := PackedColorArray()
@@ -2883,7 +2888,7 @@ const BAUM := [
 	["StammKnorrig", 5, "KroneMoos", 0, 0.35, 0.0, 0.0, 0.0],     # 25 Uraltholz
 	["StammPilz", 12, "KronePilz", 5, 0.0, 0.25, 0.0, 0.0],       # 26 Insel: Riesenpilz
 	["StammWurzel", 4, "KroneRund", 5, 0.0, 0.0, 0.0, 0.0],       # 27 Insel: Steinholz
-	["StammWurzel", 2, "KroneTanne", 1, 0.0, 0.0, 0.0, 0.0],      # 28 Insel: Schneetanne
+	["StammWurzel", 2, "KroneTanne", 1, 0.0, -1.0, 0.0, 0.0],     # 28 Insel: Schneetanne, Leuchten -1 = Schnee auf den Zweigen
 ]
 const RAND_BAUM := [[], ["StammWurzel", 0, "KroneRund", 0, 0.0, 0.0, 0.0, 0.0], ["StammWurzel", 2, "KroneTanne", 1, 0.0, 0.0, 0.0, 0.0]]
 ## Kronen-Maß: [Breite mal cr, Höhe (> 0 mal cr, < 0 mal Baumhöhe), Lage als Anteil der Baumhöhe]
@@ -5743,6 +5748,7 @@ func _update_daylight() -> void:
 	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
+	sky_res.tag = day
 	sky_res.sky_top_color = Color(0.05, 0.08, 0.24).lerp(Color(0.22, 0.5, 0.95), day)
 	sky_res.sky_horizon_color = Color(0.18, 0.2, 0.44).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
@@ -11714,6 +11720,9 @@ func _selftest() -> void:
 		minen2.req_spalt(0)
 		if unlocked_zone >= 3 and prog.get("spalten", []).size() != sp67 + 1 and not 0 in prog.get("spalten", []):
 			w6f.append("spalt")
+		w6f.append_array(minen2.grotten.selbsttest())  # Runde 196
+		w6f.append_array(schneeberg.selbsttest())
+		w6f.append_array(auf_zettel.selbsttest())
 		# Update 69: Look setzen, ungueltigen Hut ablehnen
 		look.req_look("gang", 2)
 		look.req_look("hut", 999)
@@ -11938,7 +11947,7 @@ func _selftest112(fails: Array) -> void:
 	rangtafel.auffrischen()
 	if float(stats.get(_pname(1), {}).get("gross", 0.0)) < 31.0 or str(rangtafel.zeilen[0][0].text).find(_pname(1)) < 0 or rangtafel.pokale.size() != ERFOLGE.size():
 		f.append("tafel %s" % str(stats.get(_pname(1), {})))
-	if not rangtafel.pokale.baum1.visible or not rangtafel.pokale.zone3.visible or rangtafel.pokale.mrd.visible:
+	if rangtafel.pokale.baum1.material_override or rangtafel.pokale.zone3.material_override or not rangtafel.pokale.mrd.material_override:  # nicht geschafft = grauer Umriss
 		f.append("pokale")
 	stats = st_alt
 	prog.erf = erf_alt
@@ -16075,10 +16084,15 @@ func _update_price_board() -> void:
 	for i in price_rows.size():
 		var row: Dictionary = price_rows[i]
 		var z := z0 + i
-		var show := z <= unlocked_zone
-		for k in row:
-			row[k].visible = show
-		if not show:
+		var frei := z <= unlocked_zone
+		row.log.visible = z <= MAX_ZONE
+		row.price.visible = frei
+		row.trend.visible = frei
+		row.name.modulate = Color.WHITE if frei else Color(0.62, 0.55, 0.48)
+		if not frei:  # noch zu: Umriss vom Stamm und Fragezeichen, damit die Tafel neugierig macht
+			row.log.material_override = funktionen.umriss() if funktionen else _mat(Color(0.3, 0.24, 0.19))
+			row.log.set_meta("z", -1)
+			row.name.text = "???" if z <= MAX_ZONE else ""
 			continue
 		if int(row.log.get_meta("z", -1)) != z:
 			row.log.set_meta("z", z)
@@ -20895,6 +20909,7 @@ var rainbow: Node3D
 var rainbow_t := 0.0
 var last_event_seen := ""
 var auf_board: Node3D
+var auf_zettel: Node
 
 
 var jz_force := -1  # nur Screenshots
@@ -20926,6 +20941,10 @@ func _build_auftraege() -> void:
 	body.add_child(cs)
 	auf_board.add_child(body)
 	_label("AUFTRAGSBRETT", Vector3(0, 3.6, 0), auf_board, 40).visibility_range_end = 40.0
+	var zettel := preload("res://aufgabenzettel.gd").new()
+	zettel.main = self
+	auf_board.add_child(zettel)
+	auf_zettel = zettel
 
 
 ## Host: immer 3 offene Auftraege, Grossauftrag pro Tag, Pfad pro Jahreszeit
@@ -21425,7 +21444,11 @@ func _build_inseln() -> void:
 		_insel_part("Steinstumpf" if k % 2 else "Steinstumpf2", sz + Vector3(cos(a), 0, sin(a)) * 6.6, a, 0.9, true)
 	# Schnee-Berg mit Seilbahn
 	var bz: Vector3 = INSELN[3].pos
-	_insel_part("Berg", bz, 0.4, BERG_SCALE, true)
+	schneeberg = preload("res://schneeberg.gd").new()  # Runde 196: Weg zum Gipfel, Mammut im Eis, Gipfelglocke
+	schneeberg.name = "Schneeberg"
+	schneeberg.main = self
+	add_child(schneeberg)
+	schneeberg.bauen()
 	var top := seil_top()
 	var tal := SEIL_TAL
 	var dirv := _flat(tal) - _flat(top)
@@ -22330,6 +22353,9 @@ func _mine_tick(delta: float) -> void:
 		env_res.ambient_light_color = Color(0.72, 0.68, 0.7).lerp(ETAGEN[k].light, 0.25)
 		env_res.ambient_light_energy = 1.5 + (0.3 if zw_lvl("helm") > 0 else 0.0)
 		env_res.fog_light_color = Color(0.04, 0.035, 0.03)
+		if local_player.global_position.z > minen2.GROTTE_Z - 50.0:  # Grotte: dunkler und kühl, damit das Leuchten wirkt
+			env_res.ambient_light_color = Color(0.5, 0.58, 0.8)
+			env_res.ambient_light_energy = 0.75
 		for lp in lava_pools:  # gluehender Fels: zu heiss zum Draufstellen, schiebt dich sanft raus
 			var d: Vector3 = _flat(local_player.global_position) - _flat(lp[0])
 			if d.length() < float(lp[1]):

@@ -110,8 +110,14 @@ func bauen() -> void:
 		wand.add_child(n)
 		fk.teil(n, "funde", "LeuteRahmen", Vector3.ZERO)
 		var b := {"n": n, "wer": "", "sk": -1, "bueste": null}
-		b["name"] = _schrift(n, "", Vector3(0, -0.43, -0.085), 24, Color(0.25, 0.13, 0.04))
-		b["zeile"] = _schrift(n, "", Vector3(0, -0.54, -0.085), 14, Color(0.4, 0.24, 0.1))
+		var zettel := MeshInstance3D.new()  # helles Papier, sonst liest man im Schatten vom Dach nichts
+		zettel.mesh = BoxMesh.new()
+		zettel.mesh.size = Vector3(0.82, 0.27, 0.02)
+		zettel.position = Vector3(0, -0.47, -0.088)
+		zettel.material_override = main.schrift.papier()
+		n.add_child(zettel)
+		b["name"] = _schrift(n, "", Vector3(0, -0.42, -0.1), 32, Color(0.15, 0.07, 0.02))
+		b["zeile"] = _schrift(n, "", Vector3(0, -0.55, -0.1), 22, Color(0.2, 0.1, 0.03))
 		b["wimpel"] = fk.teil(n, "funde", "LeuteWimpel", Vector3(0.36, 0.44, -0.09))
 		for l in [b.name, b.zeile]:
 			l.visibility_range_end = 18.0
@@ -181,7 +187,7 @@ func _holz_stoff(von: Material, sk: int) -> Material:
 
 
 ## Geschnitztes Brustbild: Kopf, Schultern und Arme der Figur, flach gedrückt wie ein Relief
-func _bueste(parent: Node3D, sk: int) -> Node3D:
+func _bueste(parent: Node3D, sk: int, stoff: Material = null) -> Node3D:
 	var n := Node3D.new()
 	parent.add_child(n)
 	var box := AABB()
@@ -192,7 +198,7 @@ func _bueste(parent: Node3D, sk: int) -> Node3D:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 45.0
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, _holz_stoff(mi.mesh.surface_get_material(i), sk))
+			mi.set_surface_override_material(i, stoff if stoff else _holz_stoff(mi.mesh.surface_get_material(i), sk))
 		n.add_child(mi)
 		var b := mi.transform * mi.mesh.get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -216,9 +222,18 @@ func _auffrischen() -> void:
 	for i in BILDER:
 		var b: Dictionary = bilder[i]
 		var k := seite * BILDER + i
-		b.n.visible = k < alle.size()
-		if k >= alle.size():
-			b.wer = ""
+		b.n.visible = true
+		if k >= alle.size():  # noch frei: Umriss statt leerer Wand
+			if b.sk != -2:
+				b.wer = ""
+				b.sk = -2
+				if b.bueste:
+					b.bueste.queue_free()
+				b.bueste = _bueste(b.n, 0, fk.umriss())
+				b.name.pixel_size = 0.0045
+				b.name.text = "Wer kommt noch?"
+				b.zeile.text = "Hier ist Platz."
+				b.wimpel.visible = false
 			continue
 		var wer: String = alle[k]
 		var sk := clampi(int(leute()[wer].get("sk", 0)), 0, main.SKINS.size() - 1)
@@ -228,7 +243,7 @@ func _auffrischen() -> void:
 			if b.bueste:
 				b.bueste.queue_free()
 			b.bueste = _bueste(b.n, sk)
-			b.name.pixel_size = 0.0045 * minf(1.0, 11.0 / maxf(1.0, wer.length()))
+			b.name.pixel_size = 0.0045 * minf(1.0, 9.0 / maxf(1.0, wer.length()))
 			if neu_da.has(wer) and not headless:
 				_plopp(b.n)
 		b.name.text = main.SPRACHE.verdecken(wer)
@@ -333,7 +348,7 @@ func selbsttest() -> Array:
 	gast.free()
 	leute().erase(str(main.local_player.player_name))
 	_auffrischen()
-	if not huetten[0].haus.visible or huetten[0].form.disabled or huetten[2].haus.visible or not huetten[2].frei.visible or not bilder[2].n.visible or bilder[3].n.visible:
+	if not huetten[0].haus.visible or huetten[0].form.disabled or huetten[2].haus.visible or not huetten[2].frei.visible or bilder[2].wer == "" or bilder[3].wer != "":
 		f.append("mitspieler huetten")
 	if alt == null:
 		main.prog.erase("leute")

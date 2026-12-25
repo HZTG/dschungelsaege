@@ -179,7 +179,6 @@ func bauen() -> void:
 		hz.scale = Vector3.ONE * 0.35
 		hz.visible = false
 		pl.add_child(hz)
-		pl.visible = false
 		plaketten.append([pl, l, hz])
 	_platz()
 
@@ -213,8 +212,12 @@ func _process(delta: float) -> void:
 		for i in PLAKETTEN:
 			var p: Array = plaketten[i]
 			var k := sa.size() - 1 - i
-			(p[0] as Node3D).visible = k >= 0
-			if k >= 0:
+			(p[0] as MeshInstance3D).material_override = null if k >= 0 else main.funktionen.umriss()
+			(p[1] as Label3D).modulate = Color(0.22, 0.12, 0.05) if k >= 0 else Color(0.85, 0.75, 0.6)
+			if k < 0:
+				(p[1] as Label3D).text = ["Ritze deinen Namen\nin einen Baum.", "Ritze mit einem Freund\nin denselben Baum.", "Hier ist Platz für\neine Erinnerung."][mini(2, i - sa.size())]
+				(p[2] as Node3D).visible = false
+			else:
 				var e: Array = sa[k]
 				(p[1] as Label3D).text = "%s\nZone %d · %s" % [" + ".join(e[0]), int(e[1]), str(e[2]).substr(5)]
 				(p[2] as Node3D).visible = (e[0] as Array).size() >= 2

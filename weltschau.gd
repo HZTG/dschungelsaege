@@ -252,15 +252,15 @@ static func _b198(main: Node, bild: Callable) -> void:
 			main.ui_root.visible = true
 			main.cfg.minikarte = true
 			main.cfg.minikarte_gr = 1.5
+			main.build_all_near(p)
+			main._pose(p, zu, -0.08)  # stellt auf eigene Augen um
 			if main.local_player.first_person != ich:
 				main.local_player.toggle_view()
-			main.build_all_near(p)
-			main._pose(p, zu, -0.08)
 			main.local_player.cam.current = true
 			await main.get_tree().create_timer(2.5).timeout])
 	for k in 3:
 		steh.call("karte_mine%d" % k, main.cave_center(k) + Vector3(3, 0.5, 9), main.cave_center(k), true)
-	steh.call("karte_grotte", main.minen2.grotte(0) + Vector3(0, 0.5, 5), main.minen2.grotte(0), true)
+	steh.call("karte_grotte", main.minen2.grotte(0) + Vector3(0, 0.5, 7.0), main.minen2.grotte(0), true)
 	steh.call("karte_dorf", main.DOCK_END + Vector3(0, 0.6, -6), main.INSELN[0].pos, true)
 	steh.call("karte_berg", main.INSELN[3].pos + Vector3(-40, 0.5, 10), main.INSELN[3].pos, true)
 	# Blätter vor der Kamera (dritte Person am Waldrand)
@@ -268,19 +268,27 @@ static func _b198(main: Node, bild: Callable) -> void:
 		var p: Vector3 = main._polar([1, 2, 3, 5, 6][i], 1.0 + i * 0.7, 0.5)
 		for t in 40:  # dicht neben einen Baum, die Kamera hängt in der Krone
 			p += Vector3(0.7, 0, 0.45)
-			if main.trees_near(p, 3.2).size() > 0 if main.has_method("trees_near") else t == 7:
+			if main._tree_near(p, 3.2):
 				break
 		steh.call("blatt%d" % i, p + Vector3(0, 0.5, 0), p + Vector3(8, 0, 3))
-	for k in 3:
+	for k in main.minen2.grotten.N:
 		var g: Vector3 = main.minen2.grotte(k)
-		bild.call("grotte%d" % k, g + Vector3(-2, 2.6, 6), g + Vector3(0, 1.0, -4))
-	bild.call("grotte0b", main.minen2.grotte(0) + Vector3(-7, 2.0, -3), main.minen2.grotte(0) + Vector3(4, 1.2, 2))
+		var fest := func(an: bool): main.minen2.grotten.raum[k].fest = Time.get_ticks_msec() + 60000 if an else 0
+		bild.call("grotte%d" % k, g + Vector3(-0.8, 2.2, 8.0), g + Vector3(0, 1.6, -4), fest.bind(false))
+		bild.call("grotte%d_seite" % k, g + Vector3(-6.4, 1.8, 2.0), g + Vector3(4, 1.2, -3), fest.bind(false))
+		bild.call("grotte%d_fest" % k, g + Vector3(0.8, 2.2, 8.0), g + Vector3(0, 2.2, -5), fest.bind(true))
 	var b: Vector3 = main.INSELN[3].pos
 	var zu: Vector3 = main._flat(main.INSELN[0].pos - b).normalized()
 	bild.call("berg_fern", b + zu * 54.0 + Vector3(0, 9, 0), b + Vector3(0, 8, 0))
 	bild.call("berg_seite", b + zu.rotated(Vector3.UP, 1.9) * 50.0 + Vector3(0, 7, 0), b + Vector3(0, 8, 0))
 	bild.call("berg_fuss", b + zu * 36.0 + Vector3(0, 1.8, 0), b + Vector3(0, 7, 0))
 	bild.call("berg_oben", main.seil_top() + Vector3(-5, 3.0, 7), main.seil_top() + Vector3(0, 1.5, 0))
+	var sb: Node = main.schneeberg
+	bild.call("berg_pfad", sb.pfad(0.12) + Vector3(0, 2.0, 0), sb.pfad(0.3) + Vector3(0, 1.2, 0))
+	bild.call("berg_pfad2", sb.pfad(0.62) + Vector3(0, 2.0, 0), sb.pfad(0.78) + Vector3(0, 1.2, 0))
+	bild.call("berg_mammut", sb.pfad(sb.U_MAMMUT, 5.5) + Vector3(0, 2.4, 0), sb.eis_pos() + Vector3(0, 1.8, 0))
+	bild.call("berg_mammut_wach", sb.pfad(sb.U_MAMMUT - 0.03, 3.0) + Vector3(0, 2.0, 0), sb.eis_pos() + Vector3(0, 1.6, 0), func(): sb.wach_bis = Time.get_ticks_msec() + 60000)
+	bild.call("berg_glocke", sb.pfad(1.55) + Vector3(0, 2.2, 0), sb.glocke_pos() + Vector3(0, 1.4, 0))
 	var camp := func(nm: String, ort: String, p: Vector3, z2: Vector3, vor := Callable()):
 		var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
 		bild.call(nm, t * p, t * z2, vor)
@@ -295,7 +303,7 @@ static func _b198(main: Node, bild: Callable) -> void:
 	camp.call("aufgaben", "Aufgaben", Vector3(0.4, 1.8, -4.6), Vector3(0, 1.7, 0), main._ensure_auftraege)
 	camp.call("ritz", "RitzTafel", Vector3(0.3, 1.8, -4.4), Vector3(0, 1.7, 0))
 	camp.call("nacht", "Schaukasten", Vector3(0.2, 1.8, -3.0), Vector3(0, 1.3, 0))
-	camp.call("fische", "FischRegal", Vector3(0.3, 1.8, -4.6), Vector3(0, 1.3, 0))
+	camp.call("fische", "FischRegal", Vector3(0.3, 1.9, 4.6), Vector3(0, 1.3, 0))
 	camp.call("karawane", "Karawane", Vector3(2.5, 3.0, -11.0), Vector3(0, 1.0, 0))
 	camp.call("karawane_nah", "Karawane", Vector3(0.0, 1.8, -6.5), Vector3(0, 1.2, 0))
 	var wohnen := func():
@@ -305,5 +313,5 @@ static func _b198(main: Node, bild: Callable) -> void:
 			alle[n] = {"st": 3, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "teppich": 1, "tisch": 1}}
 		main.prog["haus"] = alle
 	for i in 4:
-		camp.call("innen%d" % i, "Grundstueck%d" % i, Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5), wohnen)
-		camp.call("innen%db" % i, "Grundstueck%d" % i, Vector3(-4.6, 1.8, 2.3), Vector3(-1.4, 1.1, -0.6), wohnen)
+		camp.call("innen%d" % i, "Grundstueck%d" % i, Vector3(-2.9, 1.8, -1.15), Vector3(-3.0, 2.0, 2.5), wohnen)
+		camp.call("innen%db" % i, "Grundstueck%d" % i, Vector3(-4.7, 1.9, 2.5), Vector3(-1.4, 1.7, -0.9), wohnen)
