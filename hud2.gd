@@ -631,8 +631,10 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
-	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
-		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
+		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
+	var rand := pill.size * 0.5 + Vector2(16, 16)
+	ort = ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90))  # erst ins Bild, dann den Karten ausweichen
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		var hoch := karte.position.y - pill.size.y - 10.0  # nicht hinter die Info-Karte
@@ -643,7 +645,6 @@ func _pill_tick() -> void:
 	var ziele := Rect2(quests.kasten.global_position - root.global_position, quests.kasten.size * quests.scale)
 	if quests.visible and ziele.intersects(Rect2(ort - pill.size * 0.5, pill.size)):
 		ort.x = ziele.position.x - pill.size.x * 0.5 - 10.0
-	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
 	var meld: Control = m.meld.karte if m.meld else null
@@ -742,7 +743,7 @@ func _blick_namen(delta: float) -> void:
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()
 			var gross: bool = lb.font_size >= 44
-			if d > (24.0 if gross else 10.0):
+			if d > (24.0 if gross else 10.0) or d < (4.0 if gross else 1.5):  # direkt davor wäre der Name riesig, dort sagt der Hinweis schon alles
 				continue
 			var dot := fw.dot(v / maxf(d, 0.01))
 			if (d > 2.5 or dot < 0.2) and dot < (0.93 if gross else 0.965):

@@ -459,9 +459,9 @@
 "Tipp: Am Wunschbrunnen (ab Zone 8) darfst du dir jeden Tag etwas wünschen. Der Eimer bringt dir einen kleinen Schatz.",
 "Tip: At the Wishing Well (from zone 8) you may make a wish every day. The bucket brings you a small treasure."
 ],
-"Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.": [
-"Tipp: An der Wetter-Tafel (ab Zone 3) rätst du das Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
-"Tip: At the Weather Board (from zone 3) you guess tomorrow's weather. The barometer and the frog on the ladder give hints."
+"Tipp: An der Tafel Wetter-Wette (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.": [
+"Tipp: An der Tafel Wetter-Tipp (ab Zone 3) rätst du das Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
+"Tip: At the Weather Guess board (from zone 3) you guess tomorrow's weather. The barometer and the frog on the ladder give hints."
 ],
 "Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!": [
 "Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je voller dein Rucksack, desto mehr bieten sie!",
@@ -567,8 +567,8 @@
 "[E] Wetter-Tipp: wie wird es morgen?",
 "[E] Weather guess: what will tomorrow be like?"
 ],
-"[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt.": [
-"[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Knet-Tisch und Kessel nehmen von hier, was dir fehlt.",
+"[b]Regal Rohstoffe[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt.": [
+"[b]Regal Rohstoffe[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Knet-Tisch und Kessel nehmen von hier, was dir fehlt.",
 "[b]Material Shelf[/b] (belongs to the whole team)\nAnvil, Dwarf Smithy, kneading table and cauldron take what you're missing from here."
 ],
 "[center]Der Affe mischt drei Schalen. Richtig geraten: [b]%s-mal[/b] dein Einsatz.[/center]": [
@@ -662,10 +662,6 @@
 "[E] Einsatz groß: %s": [
 "[E] Groß: %s",
 "[E] Big: %s"
-],
-"Zu wenig Geld für den Einsatz: %s": [
-"Zu wenig Geld: %s",
-"Not enough money: %s"
 ],
 "[E] Karte ziehen: %s": [
 "[E] Zahl aufdecken: %s",
@@ -909,7 +905,7 @@
 ],
 "Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten.": [
 "Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Markt-Kisten.",
-"Psst... every second night is the lantern night market at the fairground. Ronny's cousins sell tea, stardust and market crates."
+"Psst... every second night is the lantern night market at the festival grounds. Ronny's cousins sell tea, stardust and market crates."
 ],
 "Was wenn die Affen uns beobachten?": [
 "Ob die Affen auch Kaugummi mögen?",

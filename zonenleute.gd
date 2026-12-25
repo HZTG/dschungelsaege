@@ -352,7 +352,7 @@ func _nahe_zonen() -> void:
 			gebaut.erase(z)
 		else:
 			_dinge(z)
-	if hier != letzte_zone:
+	if hier != letzte_zone and main._dist_c(pp) < main.ZR[main.MAX_ZONE]:  # Mine und Inseln liegen weit draußen, zone_at sagt dort 25
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[hier] = true

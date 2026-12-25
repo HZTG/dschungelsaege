@@ -23,7 +23,7 @@ func _init() -> void:
 	z = -14
 	ab = 15
 	plaetze = 4
-	titel = "Krabbe Berta"
+	titel = "Krabbe Ottilie"
 	icon = "ww_krabbe"
 
 
@@ -170,7 +170,7 @@ func fahrt_target() -> Array:
 
 
 func prompt(p: Array) -> String:
-	return "[E] Auf Berta setzen" if p[0] == "rein" else "[E] Mit den Scheren klappern. Springen: absteigen"
+	return "[E] Auf Ottilie setzen" if p[0] == "rein" else "[E] Mit den Scheren klappern. Springen: absteigen"
 
 
 func _pruef() -> Array:

@@ -180,7 +180,7 @@ func t() -> float:
 
 
 func jetzt() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 func partikel(pos: Vector3, farbe: Color, menge: int, leben: float, tempo: Vector3, streu: float, gr: float, schwerkraft := 0.0) -> CPUParticles3D:

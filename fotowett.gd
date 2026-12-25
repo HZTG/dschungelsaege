@@ -183,7 +183,7 @@ func _wechsel() -> void:
 	d.w = w
 	d.ein = []
 	d.herz = {}
-	main._send_team(0, "Neues Thema beim Fotowettbewerb: %s." % tr(THEMEN[thema()][0]))
+	main._send_team(0, "Neues Thema beim Fotowettbewerb: %s." % THEMEN[thema()][0])
 	main.sync_prog.rpc(main.prog)
 
 

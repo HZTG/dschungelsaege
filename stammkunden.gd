@@ -21,8 +21,8 @@ const KUNDEN := {
 		["Mast! Ein Boot ohne Mast ist eine Badewanne. %s, bitte!", "Der Mast steht. Ich hab ihn schon dreimal umarmt."],
 		["Ruder und Bänke fehlen noch. Wieder %s?", "Das Boot heißt jetzt Holzwurm. Nach dir. Ehrlich!"],
 		["Letzter Besuch! Für die Kiste mit Geschenken: %s.", "Ich segle los! Ich schick dir eine Postkarte. Freunde für immer!"]]},
-	"bruno": {"name": "Imker Bruno", "c": Color(0.95, 0.8, 0.3), "kap": [
-		["Summ, summ. Ich bin Bruno. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
+	"bruno": {"name": "Imker Moritz", "c": Color(0.95, 0.8, 0.3), "kap": [
+		["Summ, summ. Ich bin Moritz. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
 		["Die Königin will einen Balkon. Aus %s. Sie ist anspruchsvoll.", "Balkon fertig. Die Königin hat gewinkt. Mit allen sechs Beinen."],
 		["Zweites Haus! Die Bienen haben Freunde mitgebracht. %s?", "Jetzt summt es doppelt so laut. Das ist Musik!"],
 		["Ich bau einen Honig-Stand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],
@@ -47,7 +47,7 @@ func bauen() -> void:
 
 func sk() -> Dictionary:
 	if not main.prog.has("sk") or typeof(main.prog.sk) != TYPE_DICTIONARY:
-		main.prog["sk"] = {"kunden": {}, "da": "", "next": Time.get_unix_time_from_system() + 60.0}
+		main.prog["sk"] = {"kunden": {}, "da": "", "next": main.zeit() + 60.0}
 	return main.prog.sk
 
 
@@ -99,7 +99,7 @@ func _host_tick() -> void:
 	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
 		return
 	var d := sk()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if str(d.get("da", "")) == "":
 		if jetzt < float(d.get("next", 0.0)):
 			return
@@ -122,7 +122,7 @@ func _host_tick() -> void:
 
 func _weg(d: Dictionary) -> void:
 	d.da = ""
-	d.next = Time.get_unix_time_from_system() + randf_range(PAUSE[0], PAUSE[1])
+	d.next = main.zeit() + randf_range(PAUSE[0], PAUSE[1])
 	main.sync_prog.rpc(main.prog)
 
 

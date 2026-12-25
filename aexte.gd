@@ -10,7 +10,7 @@ const Q_NAME := {1.0: "Normal", 1.2: "Gut", 1.4: "Meisterhaft"}
 const SAMMEL := [
 	{"n": "Kiefern-Beil", "src": "schmied", "cost": {"harz": 5}, "p": {"dmg": 0.05}},
 	{"n": "Kupfer-Beil", "src": "schmied", "cost": {"harz": 3, "kupfer": 4}, "p": {"geld": 0.05}},
-	{"n": "Bart-Berta", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
+	{"n": "Bart-Axt", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
 	{"n": "Harz-Hacker", "src": "schmied", "cost": {"harz": 25}, "p": {"krit": 0.3}},
 	{"n": "Obsidian-Spalter", "src": "schmied", "cost": {"obsidian": 4}, "p": {"dmg": 0.12}},
 	{"n": "Glut-Doppelaxt", "src": "schmied", "cost": {"gluterz": 5, "obsidian": 2}, "p": {"krit": 0.5}},
