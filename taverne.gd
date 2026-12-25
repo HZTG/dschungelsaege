@@ -50,8 +50,9 @@ func tav() -> Dictionary:
 	var t: Dictionary = main.prog.get("taverne", {})
 	if not t.has("ruf"):
 		t["ruf"] = 0
-	if str(t.get("tag", "")) != fk.heute() or not t.has("auftraege"):
-		t["tag"] = fk.heute()
+	if not t.has("auftraege") or multiplayer.is_server() and fk.naechte(str(t.get("tag", ""))) == 0:
+		t["tag"] = fk.camp_tag()
+		t["voll"] = fk.tageslohn("taverne") if multiplayer.is_server() else 1.0
 		t["auftraege"] = [neuer_auftrag(0), neuer_auftrag(1), neuer_auftrag(2)]
 	main.prog["taverne"] = t
 	return t
@@ -94,7 +95,7 @@ func auftrag_text(a: Dictionary) -> String:
 
 
 func lohn(a: Dictionary) -> float:
-	return fk.preis(6.0 + (2.0 * int(a.n) if str(a.art) == "bring" else 6.0))
+	return fk.preis(6.0 + (2.0 * int(a.n) if str(a.art) == "bring" else 6.0)) * float(main.prog.get("taverne", {}).get("voll", 1.0))
 
 
 # ---------------------------------------------------------------- Host
@@ -304,7 +305,7 @@ func _process(delta: float) -> void:
 	if (platziert == 0 and platz_t > 10.5) or (platziert == 1 and platz_t > 13.0):
 		platziert += 1
 		_platz()
-	if multiplayer.is_server() and str(main.prog.get("taverne", {}).get("tag", "")) != fk.heute() and platziert > 0:
+	if multiplayer.is_server() and fk.naechte(str(main.prog.get("taverne", {}).get("tag", ""))) == 0 and platziert > 0:
 		tav()
 		main.sync_prog.rpc(main.prog)
 	if headless or not fk.nah(node, 50.0):
@@ -412,7 +413,7 @@ func _karte(z: Array) -> void:
 		if a.is_empty():
 			s += "Hat gerade keinen Wunsch."
 		elif bool(a.fertig):
-			s += "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen Wunsch."
+			s += "Erledigt! " + fk.naechte_text(str(main.prog.get("taverne", {}).get("tag", "")))
 		else:
 			s += "%s\nLohn: [b]%s[/b] und +1 Ruf" % [auftrag_text(a), main.fmt(lohn(a))]
 		wp = (gaeste[int(z[1])].n as Node3D).global_position + Vector3(0, 2.4, 0)

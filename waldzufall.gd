@@ -1,16 +1,18 @@
 extends "res://einfallort.gd"
 ## Update 168 (w_22) Sachen, die im Wald von allein passieren. Der Host sucht alle paar Minuten jemanden, der im Wald unterwegs ist, und stellt
-## in der Nähe eine von fünf kleinen Szenen hin. Niemand sagt Bescheid, man hört sie nur und kommt zufällig vorbei. Keine Belohnung.
+## in der Nähe eine von 19 kleinen Szenen hin (die ersten fünf hier, alle weiteren in waldszenen.gd). Niemand sagt Bescheid, man hört sie nur und kommt zufällig vorbei. Keine Belohnung.
 ## Alle Szenen laufen auf jedem Rechner allein ab (Nummer, Ort, Drehung vom Host). Hier entstehen auch die vier neuen Klänge der Einfälle.
 
 const PLATZ := AABB()
 const PAUSE := [300.0, 540.0]
+const MEHR := preload("res://waldszenen.gd")
 const DAUER := [27.0, 14.0, 45.0, 34.0, 17.0]
+const MERKT := 12                # so viele andere Szenen kommen erst, bevor sich eine wiederholt
 const FROSCH := [[1.0, "Quak! Und los geht das große Rennen!"], [7.0, "Nummer 2 holt auf! Um einen ganzen Millimeter!"], [13.0, "Nummer 1 bleibt stehen. Sie isst ein Blatt. Was für ein Drama!"],
 	[20.0, "Quak! Diese Geschwindigkeit! Mir wird schwindelig!"], [27.0, "Ziel! Beide gewinnen! Ich gehe erstmal schlafen."]]
 
 var uhr := 200.0
-var zuletzt := -1
+var zuletzt: Array = []
 var sz := {}                     # {nr, n, t, f: {...}, gesagt}
 
 
@@ -65,15 +67,24 @@ func _host(delta: float) -> void:
 	if o == Vector3.INF:
 		return
 	uhr = randf_range(PAUSE[0], PAUSE[1])
-	var nr_: int = range(DAUER.size()).filter(func(i): return i != zuletzt).pick_random()
-	zuletzt = nr_
+	var nr_ := naechste()
 	var zu: Vector3 = main._flat(p.global_position) - o
 	szene_fx.rpc(nr_, o, atan2(-zu.x, -zu.z))
 
 
+func anzahl() -> int:
+	return DAUER.size() + MEHR.SZENEN.size()
+
+
+func naechste() -> int:
+	var nr_: int = range(anzahl()).filter(func(i): return not i in zuletzt).pick_random()
+	zuletzt = (zuletzt + [nr_]).slice(-MERKT)
+	return nr_
+
+
 @rpc("authority", "call_local", "reliable")
 func szene_fx(i: int, o: Vector3, ry: float) -> void:
-	if headless or i < 0 or i >= DAUER.size() or main.local_player == null or main.local_player.global_position.distance_to(o) > 70.0:
+	if headless or i < 0 or i >= anzahl() or main.local_player == null or main.local_player.global_position.distance_to(o) > 70.0:
 		return
 	_schluss()
 	node = Node3D.new()
@@ -112,6 +123,8 @@ func szene_fx(i: int, o: Vector3, ry: float) -> void:
 				fk.kiste(node, Vector3(0.06, 0.03, 1.9), Vector3(x, 0.015, 0), Color(0.95, 0.92, 0.85))
 		4:
 			f.f = fk.schwein.ferkel(node, Vector3.ZERO, 1.25)
+		_:
+			MEHR.bauen(self, i - DAUER.size(), f)
 
 
 func _einmal(k: String, ab_: float) -> bool:
@@ -140,8 +153,12 @@ func _process(delta: float) -> void:
 	sz.t += delta
 	var t: float = sz.t
 	var f: Dictionary = sz.f
-	if t > DAUER[sz.nr]:
+	var mehr: int = int(sz.nr) - DAUER.size()
+	if t > (float(DAUER[sz.nr]) if mehr < 0 else float(MEHR.SZENEN[mehr][1])):
 		_schluss()
+		return
+	if mehr >= 0:
+		MEHR.lauf(self, mehr, f, t, delta)
 		return
 	var o: Vector3 = node.global_position
 	match int(sz.nr):
@@ -241,6 +258,13 @@ func selbsttest() -> Array:
 	var f := []
 	if blech(8000, [[200.0, 0.1, 180.0]], 1.2, 0.2).size() != 800:
 		f.append("waldzufall Klang")
+	zuletzt = []
+	var kam := []
+	for i in MERKT + 1:
+		kam.append(naechste())
+	if range(MERKT + 1).any(func(i): return kam.count(kam[i]) > 1):
+		f.append("waldzufall wiederholt sich %s" % str(kam))
+	zuletzt = []
 	f.append_array(main.KLANGLISTE.selbsttest(main))
 	f.append_array(main.EIGENKLANG.selbsttest(main))
 	return f
@@ -249,7 +273,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var a: float = main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.55))
 	var o: Vector3 = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.55))
-	for i in DAUER.size():
+	for i in anzahl():
 		main.shot_posen.append(["zufall%d" % i, func():
 			main.day_time = 0.45
 			uhr = 999.0
@@ -267,4 +291,4 @@ func posen() -> void:
 			main._pose(von, z, -0.12)
 			var zu: Vector3 = von - z
 			szene_fx(i, z, atan2(-zu.x, -zu.z))
-			await get_tree().create_timer([3.6, 6.4, 1.2, 8.0, 4.8][i]).timeout])
+			await get_tree().create_timer([3.6, 6.4, 1.2, 8.0, 4.8][i] if i < DAUER.size() else float(MEHR.SZENEN[i - DAUER.size()][2])).timeout])

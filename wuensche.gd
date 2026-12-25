@@ -62,6 +62,7 @@ const GLANZ := {
 	"sternrakete": ["Glanz für die Rakete", 23, 0.065, "sternrakete", "Jede Runde bekommt sie eine neue Farbe", "ww_rakete"],
 	"holzriese": ["Glanz für Hugo", 25, 0.065, "holzriese", "Jede Runde bekommt er eine neue Farbe", "ww_riese"],
 }
+const GLANZ_BUNT := [Color(0.95, 0.25, 0.12), Color(0.62, 0.3, 0.9), Color(0.95, 0.93, 0.85)]  # dazu fürs Karussell: Rot, Lila, Creme
 const GLANZ_TEILE := 4
 const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0, 0.3, 0.5), Color(0.3, 0.8, 0.25)]  # Runde 2 Gold, dann Eisblau, Rosa, Grün, wieder Gold
 const BAUZEIT := 720.0
@@ -77,7 +78,7 @@ var headless := DisplayServer.get_name() == "headless"
 var bretter := {}            # wo -> {n, id, name, wozu, preis}
 var takt := 0.0
 var hieb := 0.0
-var glanz_stoffe := {}       # wo -> Material für die Farbe obendrauf
+var glanz_stoffe := {}       # wo (beim Karussell auch "karussell TierAffe" und so weiter) -> Material für die Farbe obendrauf
 
 
 func bauen() -> void:
@@ -366,23 +367,40 @@ func _bemalen() -> void:
 		var node = fk.get(wo).node
 		if node == null or not is_instance_valid(node):
 			continue
-		if not glanz_stoffe.has(wo):
-			glanz_stoffe[wo] = ShaderMaterial.new()
-			glanz_stoffe[wo].shader = preload("res://shaders/glanz.gdshader")
-		var st: ShaderMaterial = glanz_stoffe[wo]
 		var hoch := 0.0
+		var stoffe := {}         # Material -> die wievielte Farbe
 		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-			if not mi.visible or mi.mesh == null or mi.material_overlay != null and mi.material_overlay != st:
+			if not mi.visible or mi.mesh == null or mi.material_overlay != null and not mi.material_overlay in glanz_stoffe.values():
 				continue
+			var tier: int = fk.karussell.tiere.values().find(mi) if wo == "karussell" else -1  # jedes Tier hat seine eigene Farbe
+			var st := _glanz_stoff(wo if tier < 0 else "%s %d" % [wo, tier])
+			stoffe[st] = tier + 1
 			mi.material_overlay = st
 			hoch = maxf(hoch, (mi.global_transform * mi.get_aabb()).end.y - node.global_position.y)
-		st.set_shader_parameter("neu", glanz_farbe(main.season if n > 0 else alt))
-		st.set_shader_parameter("alt", glanz_farbe(alt) if alt >= 2 else Color(0, 0, 0, 0))
-		st.set_shader_parameter("grenze", node.global_position.y + (hoch * n / GLANZ_TEILE if n > 0 else 999.0))
+		for st: ShaderMaterial in stoffe:
+			st.set_shader_parameter("neu", glanz_farbe(main.season if n > 0 else alt, stoffe[st]))
+			st.set_shader_parameter("alt", glanz_farbe(alt, stoffe[st]) if alt >= 2 else Color(0, 0, 0, 0))
+			st.set_shader_parameter("grenze", node.global_position.y + (hoch * n / GLANZ_TEILE if n > 0 else 999.0))
+			if wo == "karussell" and stoffe[st] == 0:  # Dach und Boden: jedes zweite Stück in der Farbe der Runde
+				st.set_shader_parameter("felder", 12.0)
+				st.set_shader_parameter("feld1", glanz_farbe(alt, 1))
+				st.set_shader_parameter("feld2", glanz_farbe(alt, 2))
 
 
-static func glanz_farbe(runde: int) -> Color:
-	return GLANZ_FARBEN[maxi(0, runde - 2) % GLANZ_FARBEN.size()]
+func _glanz_stoff(wie: String) -> ShaderMaterial:
+	if not glanz_stoffe.has(wie):
+		glanz_stoffe[wie] = ShaderMaterial.new()
+		glanz_stoffe[wie].shader = preload("res://shaders/glanz.gdshader")
+	return glanz_stoffe[wie]
+
+
+## nr 0 = die Farbe der Runde, sonst eine andere aus der bunten Reihe (Tiere und Dach vom Karussell)
+static func glanz_farbe(runde: int, nr := 0) -> Color:
+	var i := maxi(0, runde - 2) % GLANZ_FARBEN.size()
+	if nr == 0:
+		return GLANZ_FARBEN[i]
+	var bunt := GLANZ_FARBEN + GLANZ_BUNT
+	return bunt[(i + nr) % bunt.size()]
 
 
 @rpc("authority", "call_local", "reliable")
@@ -490,6 +508,8 @@ func selbsttest() -> Array:
 	main.season = 3
 	if naechster("krabbe") != "glanz_krabbe" or glanz_farbe(3) == glanz_farbe(2):
 		f.append("glanz: Runde 3 malt nicht neu")
+	if range(7).map(func(i): return glanz_farbe(2, i)).reduce(func(s, c): return s if c in s else s + [c], []).size() != 7:
+		f.append("glanz: Karussell-Tiere nicht bunt")
 	main.season = runde
 	if merk[6] == null:
 		main.prog.erase("wuglanz")
@@ -549,8 +569,8 @@ func posen() -> void:
 			main.prog["wuensche"] = {}
 			for id in LISTE:
 				main.prog.wuensche[id] = true
-			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2}
-			main.prog["wubau"] = {"teil": {} if wo == "elefant" else {"glanz_" + wo: 2}, "t": 0.0}
+			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2, "karussell": 2}
+			main.prog["wubau"] = {"teil": {} if wo in ["elefant", "karussell"] else {"glanz_" + wo: 2}, "t": 0.0}
 			if CAMP.has(wo) and fk.get(wo).node == null:
 				fk.get(wo).errichten(false)
 			var o := ort(wo)
