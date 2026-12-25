@@ -611,8 +611,12 @@ func hinweis_posen() -> void:
 	m.SPRACHE.setzen(0)
 	m.unlocked_zone = 6
 	m.money = 1e6
+	m.baustellen.alles_bauen()
 	var h = m.halle
-	var w: Node3D = m.funktionen.wetterwette.node
+	var w := Node3D.new()
+	m.add_child(w)
+	w.position = preload("res://lagerplan.gd").ort("WetterWette")
+	w.rotation.y = preload("res://lagerplan.gd").dreh("WetterWette")
 	for e in [["karten", h.hall, h.HL_POS], ["huetchen", h.hall, h.HUT_POS], ["wetter", w, Vector3(0, 0, -0.6)]]:
 		if e[1] == null:
 			continue
@@ -624,14 +628,17 @@ func hinweis_posen() -> void:
 				m.local_player.pitch = atan2(hoch - 1.6, 2.0)])
 
 
-## Titel auf Schildern bleiben lesbar: der Hinweis rutscht darunter. Ist bis unten nichts frei, bleibt er, wo er war
-static func _unter_schrift(ort: Vector2, gr: Vector2, felder: Array, tief: float) -> float:
-	var y := ort.y
-	for n in felder.size() + 1:
-		var im_weg := felder.filter(func(r): return r.intersects(Rect2(Vector2(ort.x, y) - gr * 0.5, gr)))
-		if im_weg.is_empty():
-			return y if y <= tief else ort.y
-		y = im_weg[0].end.y + gr.y * 0.5 + 6.0
+## Titel auf Schildern bleiben lesbar: der Hinweis rutscht darunter, ohne Platz darüber. Ist nirgends frei, bleibt er, wo er war
+static func _unter_schrift(ort: Vector2, gr: Vector2, felder: Array, tief: float, hoch := 130.0) -> float:
+	for runter in [true, false]:
+		var y := ort.y
+		for n in felder.size() + 1:
+			var im_weg := felder.filter(func(r): return r.intersects(Rect2(Vector2(ort.x, y) - gr * 0.5, gr)))
+			if im_weg.is_empty():
+				if y <= tief and (y >= hoch or y == ort.y):
+					return y
+				break
+			y = im_weg[0].end.y + gr.y * 0.5 + 6.0 if runter else im_weg[0].position.y - gr.y * 0.5 - 6.0
 	return ort.y
 
 
