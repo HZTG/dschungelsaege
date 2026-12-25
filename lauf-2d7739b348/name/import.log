@@ -1708,6 +1708,7 @@ reimport: begin: (Re)Importing Assets steps: 29
 	reimport: step 9: pc_teil30.png
 	reimport: step 10: pc_teil29.png
 	reimport: step 11: pc_teil28.png
+	reimport: step 12: pc_teil27.png
 	reimport: step 13: pc_teil15.png
 	reimport: step 14: pc_teil14.png
 	reimport: step 15: pc_teil13.png
