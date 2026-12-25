@@ -11250,7 +11250,7 @@ func _selftest() -> void:
 			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
 		var pb115 := perm_bonus()
 		req_talent("axt")
-		if tal("axt") != 1 or talent_points() != 34 or absf(perm_bonus() / pb115 - 1.2) > 0.001:
+		if tal("axt") != 1 or talent_points() != 34 or absf(perm_bonus() / pb115 - 1.1) > 0.001:
 			fails.append("talent")
 		tbaum.auffrischen()
 		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
@@ -11358,8 +11358,8 @@ func _selftest() -> void:
 		req_upg("schaerfe")
 		if u("schaerfe") != 1 or not (tool_dmg() > d0 and tool_dmg() <= d0 * 1.08 + 0.001):
 			fails.append("upgrade")
-		req_upg("tempo")
-		if u("tempo") != 0:
+		req_upg("kritkraft")  # braucht Schneide Stufe 2
+		if u("kritkraft") != 0:
 			fails.append("upgrade-sperre")
 		var lv0 := int(prog.get("lvl", 0))
 		_add_xp(xp_need(lv0) + 0.5)
