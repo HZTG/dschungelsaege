@@ -137,7 +137,7 @@ func bitte(p: int, was: String, i: int) -> void:
 	if was == "fund" and i >= 0 and i < 3 and int(a[i]) == 0 and bei(p, funde()[i], 5.0):
 		a[i] = 1
 		_merken(a)
-		main._send_team(0, "%s hat etwas im Laub gefunden: %s! Das gehört zum alten Sägewerk." % [main._pname(p), tr(TEILE[i][1])])
+		main._send_team(0, "%s hat etwas im Laub gefunden: %s! Das gehört zum alten Sägewerk." % [main._pname(p), TEILE[i][1]])
 		sp.fx.rpc(z, "fund", [i])
 	elif was == "rein" and bei(p, welt(EINSATZ), 7.0):
 		for t in 3:
@@ -151,8 +151,8 @@ func bitte(p: int, was: String, i: int) -> void:
 		var m: float = 60.0 * main.zone_value(z) * main.mill_mult()
 		main.money += m
 		_merken(a)
-		main._give(p, "harz", 2)
-		main._send_team(0, "Das Ahorn-Sägewerk läuft wieder! +%s Geld fürs Team" % main.fmt(m))
+		main._give_alle({"harz": 2})
+		main._send_team(0, "%s hat den Hebel umgelegt. Das Ahorn-Sägewerk läuft wieder! +%s Geld und 2 Harz für jeden." % [main._pname(p), main.fmt(m)])
 		sp.fx.rpc(z, "laeuft", [])
 	elif was == "saegen" and int(a[3]) == 1 and bei(p, welt(EINSATZ), 7.0):
 		_saegen(p)

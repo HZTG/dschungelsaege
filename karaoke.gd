@@ -23,7 +23,7 @@ const LOB := [["Mein Teich hat Wellen bekommen!", "So schön quakt keiner!", "Zu
 	["Mutig! Sehr mutig.", "Der Wille war da.", "Nochmal, dann wird es toll."]]
 ## Text: Leerzeichen trennt Wörter, | trennt Silben. Jede Zeile hat acht Schläge, jede Silbe einen Ton. true = Refrain, den singen alle
 const LIEDER := [
-	{"t": "Hau ruck, kleiner Baum", "wie": "Fröhlich und leicht. Gut zum Anfangen.", "bild": "mu_banjo", "bpm": 116, "z": [
+	{"t": "Hau ruck, kleiner Baum", "wie": "Fröhlich und leicht. Gut zum Anfangen.", "bild": "lied_10", "bpm": 116, "z": [
 		["Mor|gens früh, da geh ich raus,", "E4 E4 G4 G4 A4 G4 E4-2", false],
 		["mei|ne Axt kommt mit zum Baum.", "F4 F4 A4 A4 G4 F4 D4-2", false],
 		["O|pa ruft noch aus dem Haus:", "E4 E4 G4 G4 A4 G4 C5-2", false],
@@ -40,7 +40,7 @@ const LIEDER := [
 		["Und der gan|ze Wald macht: Bumm!", "F4 F4 A4 A4 G4 F4 D4-2", true],
 		["Hau ruck, hau ruck, eins, zwei, drei,", "C5 A4 B4 G4 A4 C5 B4-2", true],
 		["und der Af|fe klatscht da|bei!", "C5 B4 A4 G4 A4 B4 C5-2", true]]},
-	{"t": "Der Affe hat mein Brot", "wie": "Eine wahre Geschichte. Ein bisschen schneller.", "bild": "mu_akkordeon", "bpm": 112, "z": [
+	{"t": "Der Affe hat mein Brot", "wie": "Eine wahre Geschichte. Ein bisschen schneller.", "bild": "lied_11", "bpm": 112, "z": [
 		["Der Af|fe hat mein Brot ge|klaut,", "E4-0.5 A4 A4-0.5 C5 B4 A4-0.5 G4-0.5 A4-2 R-1", false],
 		["das war mit Kä|se und mit Kraut.", "E4-0.5 A4 A4-0.5 C5 D5 C5-0.5 B4-0.5 E4-2 R-1", false],
 		["Er sitzt da o|ben auf dem Dach", "E4-0.5 A4 A4-0.5 C5 B4 A4-0.5 G4-0.5 A4-2 R-1", false],
@@ -57,7 +57,7 @@ const LIEDER := [
 		["Schmatz, schmatz, schmatz! Du fre|cher Spatz!", "D5 D5 D5-1.5 C5-0.5 B4 A4 B4-2", true],
 		["Komm run|ter hier und teil mit mir,", "E4-0.5 A4 A4-0.5 C5 B4 A4-0.5 B4-0.5 C5-2 R-1", true],
 		["dann ba|cke ich noch eins mit dir.", "E5-0.5 D5 C5-0.5 B4 A4 G4-0.5 G#4-0.5 A4-2 R-1", true]]},
-	{"t": "Gute Nacht, alter Baum", "wie": "Ruhig und warm. Schön, wenn das Feuer knistert.", "bild": "mu_geige", "bpm": 88, "z": [
+	{"t": "Gute Nacht, alter Baum", "wie": "Ruhig und warm. Schön, wenn das Feuer knistert.", "bild": "lied_12", "bpm": 88, "z": [
 		["Gu|te Nacht, du al|ter Baum,", "E4 G4 C5-1.5 B4-0.5 A4 G4 A4-2", false],
 		["träum den al|ler|grün|sten Traum.", "F4 A4 C5-1.5 A4-0.5 G4 E4 G4-2", false],
 		["Schläft der Specht, dann schläfst auch du,", "E4 G4 C5-1.5 D5-0.5 E5 D5 C5-2", false],
@@ -74,7 +74,7 @@ const LIEDER := [
 		["bis die Ster|ne bei uns sind.", "A4 A4 B4-1.5 B4-0.5 C5 A4 G4-2", true],
 		["Mor|gen weckt dich Son|nen|schein,", "E4 G4 C5-1.5 D5-0.5 E5 D5 C5-2", true],
 		["und du wirst noch grö|ßer sein.", "A4 B4 C5-1.5 A4-0.5 G4 B4 C5-2", true]]},
-	{"t": "Quak-Rock", "wie": "Laut und wild. Das Lieblingslied der Frösche.", "bild": "mu_frosch", "bpm": 126, "z": [
+	{"t": "Quak-Rock", "wie": "Laut und wild. Das Lieblingslied der Frösche.", "bild": "lied_13", "bpm": 126, "z": [
 		["Quak, quak, quak, quak! Der Teich macht Krach!", "G4 E4 G4 E4 G4-0.5 A4-0.5 B4 C5-2", true],
 		["Quak, quak, quak, quak! Wir blei|ben wach!", "G4 E4 G4 E4 F4-0.5 E4-0.5 D4 G4-2", true],
 		["Die Grü|nen ge|ben heut den Ton,", "C5-0.5 C5-0.5 B4-0.5 B4-0.5 A4-0.5 A4-0.5 G4 E4-2 R-2", false],
@@ -293,6 +293,7 @@ func _urteil() -> void:
 		main.prog["karaoke"] = d
 	for p in saenger:
 		fk.buff(p, "ohrwurm", 240.0)
+		fk.erfahrung.geben(p, "lied")
 		if fk.heute_frei(p, "karaoke", PREIS_MAX):
 			fk.heute_plus(p, "karaoke")
 			var g: float = fk.preis(1.0 + summe / 10.0)
@@ -301,7 +302,7 @@ func _urteil() -> void:
 			main._tell(p, "Die Leute werfen Münzen und eine Banane: %s." % main.fmt(g))
 	uhr = 0.0
 	stand.rpc("noten", lied_i, saenger, nt)
-	main._send_team(0, "%s: %d von 30 Punkten für %s." % [tr(LIEDER[lied_i].t), summe, namen] + (" Neuer Rekord!" if rekord else ""))
+	main._send_team(0, "%s: %d von 30 Punkten für %s." % [LIEDER[lied_i].t, summe, namen] + (" Neuer Rekord!" if rekord else ""))
 
 
 # ---------------------------------------------------------------- Alle Rechner

@@ -10,6 +10,7 @@ var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
 const LEUTE: Array = preload("res://zonentexte.gd").LEUTE
+const PLAUSCH: Dictionary = preload("res://zonenplausch.gd").PLAUSCH
 const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
@@ -24,6 +25,7 @@ var tick := 0.0
 var host_t := 0.0
 var letzte_zone := 0
 var gezeigt := {}
+var besuche := {}            # Zone -> so oft hat mich die Figur nach ihrer Geschichte begrüßt
 var lauf_ende := 0           # eigener Lauf: ms
 
 
@@ -33,6 +35,12 @@ func daten(z: int) -> Array:
 
 func fertig(z: int) -> bool:
 	return int(daten(z)[0]) >= LEUTE[z].s.size()
+
+
+## Geschichte fertig: das Dankeschön, danach bei jedem Besuch der nächste Satz
+func danach(z: int) -> String:
+	var n: int = besuche.get(z, 0) % (PLAUSCH[z].size() + 1)
+	return LEUTE[z].dank if n == 0 else PLAUSCH[z][n - 1]
 
 
 ## aktueller Schritt [Art, Werte, Text] oder []
@@ -63,15 +71,33 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
-## Steht hier ein Baum, auch wenn er gerade gefällt ist? Er wächst nach, und bei allen muss derselbe Ort herauskommen
-func _stamm(p: Vector3, r: float) -> bool:
-	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			for i in main.chunk_trees.get(k + Vector2i(dx, dz), PackedInt32Array()):
-				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main.tree_r(i):
-					return true
-	return false
+## Luft bis zum nächsten Stamm, auch wenn er gerade gefällt ist (über SICHT_MAX ist es egal, wie viel). Er wächst nach, und bei allen
+## muss derselbe Ort herauskommen
+func _stamm(p: Vector3) -> float:
+	var luft := SICHT_MAX
+	var weit: float = SICHT_MAX + main.zonen.BAUM_MAX_R
+	var q := Vector2(p.x, p.z)
+	for kx in range(floori((p.x - weit) / main.CHUNK), floori((p.x + weit) / main.CHUNK) + 1):
+		for kz in range(floori((p.z - weit) / main.CHUNK), floori((p.z + weit) / main.CHUNK) + 1):
+			for i in main.chunk_trees.get(Vector2i(kx, kz), PackedInt32Array()):
+				var d: float = main.t_pos[i].distance_squared_to(q)
+				if d < weit * weit:
+					luft = minf(luft, sqrt(d) - main.tree_r(i))
+	return luft
+
+
+## So viel Platz ist zwischen Weg und Figur bis zum nächsten Stamm. Unter SICHT_MIN reicht es nirgends, dann ist schon Schluss
+func _sicht(pt: Vector3, hin: Vector3, stellen: Array) -> float:
+	var luft := SICHT_MAX
+	for t in stellen:
+		luft = minf(luft, _stamm(pt + hin * t))
+		if luft < SICHT_MIN:
+			break
+	return luft
+
+
+const SICHT_MAX := 1.1
+const SICHT_MIN := 0.15
 
 
 func ort(z: int) -> Dictionary:
@@ -79,7 +105,9 @@ func ort(z: int) -> Dictionary:
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for sicht in [1.1, 0.5, 0.15, 0.0] if z > 2 else [1.1, 0.75, 0.5, 0.3, 0.15, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
+	var luft := {}  # Update 196: jeder Platz wird für bis zu sechs Sichtweiten gefragt, die Suche hielt das Bild bis zu 3 Sekunden an
+	var geht := {}
+	for sicht in [SICHT_MAX, 0.5, SICHT_MIN, 0.0] if z > 2 else [SICHT_MAX, 0.75, 0.5, 0.3, SICHT_MIN, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
 		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32] + ([0.55, 0.65, 0.45, 0.35, 0.74, 0.28, 0.82, 0.24, 0.86, 0.2] if sicht > 0.0 else []):
 			for dk in main.TRAILS:
 				if da:
@@ -92,7 +120,17 @@ func ort(z: int) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for ab in [5.0, -5.0, 6.5, -6.5] + ([4.2, -4.2, 3.5, -3.5] if sicht > 0.0 else []):
 					var p: Vector3 = pt + quer * ab
-					if not da and (sicht == 0.0 or not ([0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28]).any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 0.9 if sicht < 1.0 and z <= 2 else 1.3, z):
+					if da:
+						break
+					if sicht > 0.0:
+						if not luft.has(p):
+							luft[p] = _sicht(pt, quer * ab, [0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28])
+						if luft[p] < sicht:
+							continue
+					var r := 2.4 if sicht > 1.0 else 0.9 if sicht < 1.0 and z <= 2 else 1.3
+					if not geht.has([p, r]):
+						geht[[p, r]] = _frei(p, r, z)
+					if geht[[p, r]]:
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
@@ -153,11 +191,12 @@ func _setzen(z: int, d: Array) -> void:
 ## ein Schritt ist geschafft
 func _weiter(s: int, z: int) -> void:
 	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
+	fk.erfahrung.geben(s, "hilfe")
 	if fertig(z):
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m
-		main._give(s, "harz", 2)
-		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Harz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
+		main._give_alle({"harz": 2})
+		main._send_team(0, "%s ist glücklich, dank %s! Geschichte von Zone %d geschafft: +%s Geld und 2 Harz für jeden." % [LEUTE[z].n, main._pname(s), z, main.fmt(m)])
 	main.sync_prog.rpc(main.prog)
 	schritt_fx.rpc(z)
 
@@ -322,7 +361,7 @@ func _nahe_zonen() -> void:
 			gebaut.erase(z)
 		else:
 			_dinge(z)
-	if hier != letzte_zone:
+	if hier != letzte_zone and main._dist_c(pp) < main.ZR[main.MAX_ZONE]:  # Mine und Inseln liegen weit draußen, zone_at sagt dort 25
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[hier] = true
@@ -398,6 +437,7 @@ func _bewegen(z: int, delta: float) -> void:
 	var pp: Vector3 = main._flat(main.local_player.global_position)
 	var d: Vector3 = pp - ort(z).p
 	var k: Node3D = g.k
+	k.visible = not fk.campbesuch.bilder.has(z)  # ist gerade im Camp zu Besuch
 	if d.length() > 45.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001
@@ -408,7 +448,9 @@ func _bewegen(z: int, delta: float) -> void:
 	(g.arm as Node3D).rotation.z = lerpf((g.arm as Node3D).rotation.z, 2.5 + sin(t * 8.0) * 0.35 if winkt else 0.06 + sin(t * 1.5) * 0.05, minf(1.0, delta * 8.0))
 	if nah and not g.gegruesst:
 		g.gegruesst = true
-		_sagen(z, LEUTE[z].dank if fertig(z) else LEUTE[z].g)
+		if fertig(z):
+			besuche[z] = int(besuche.get(z, absi(main.funktionen.camp_tag().hash()))) + 1  # neuer Tag, anderer Anfang
+		_sagen(z, danach(z) if fertig(z) else LEUTE[z].g)
 	elif d.length() > 30.0:
 		g.gegruesst = false
 	g.ruf = maxf(0.0, float(g.ruf) - delta)
@@ -476,7 +518,7 @@ func fenster(o: Control) -> void:
 		return
 	main.overlay_title.text = str(LEUTE[z].n).to_upper()
 	var c: VBoxContainer = g.blatt(o, "card_max")
-	g.absatz(c, "\"%s\"" % (LEUTE[z].dank if fertig(z) else schritt(z)[2]), 20)
+	g.absatz(c, "\"%s\"" % (danach(z) if fertig(z) else schritt(z)[2]), 20)
 	if not fertig(z):
 		_tun(c, z)
 	g.leiste(o, "Aufgaben in Zone %d" % z)
@@ -533,6 +575,14 @@ func _tun(c: Control, z: int) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	for z in range(1, LEUTE.size()):  # Update 198: nach der Geschichte fünf verschiedene Sätze
+		var gehoert := {}
+		for i in 5:
+			besuche[z] = i
+			gehoert[danach(z)] = true
+		besuche.erase(z)
+		if gehoert.size() != 5:
+			f.append("zonenleute %d sagt nur %d Sätze" % [z, gehoert.size()])
 	var alt = main.prog.get("zq", null)
 	var geld: float = main.money
 	var uz: int = main.unlocked_zone

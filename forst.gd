@@ -69,7 +69,7 @@ func beet(name: String, b: int) -> Array:
 
 
 func nass(name: String, b: int) -> bool:
-	return float(beet(name, b)[2]) > Time.get_unix_time_from_system()
+	return float(beet(name, b)[2]) > main.zeit()
 
 
 func max_hp(st: int) -> float:
@@ -80,7 +80,7 @@ func max_hp(st: int) -> float:
 
 ## Host: Bäume wachsen, solange die Erde nass ist
 func wachsen(dt: float) -> void:
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var alle: Dictionary = main.prog.get("forst", {})
 	for name in alle:
 		var d: Dictionary = alle[name]
@@ -119,7 +119,7 @@ func giessen(peer: int, name: String, b: int) -> String:
 	if int(kannen.get(peer, 0)) <= 0:
 		return "Deine Gießkanne ist leer. Füll sie am Wasserfass!"
 	kannen[peer] = int(kannen[peer]) - 1
-	d.b[b][2] = Time.get_unix_time_from_system() + NASS
+	d.b[b][2] = main.zeit() + NASS
 	_setzen(name, d)
 	return ""
 
@@ -216,7 +216,7 @@ func req_hack(id: int, crit: bool, perfekt: bool) -> void:
 		return
 	main.last_hit[s] = now
 	main.guete.schlag("f%d" % id, perfekt)
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
 	hp[id] = maxf(0.0, float(hp.get(id, max_hp(st))) - dmg)
 	if hp[id] > 0.0:
 		forst_fx.rpc(id, hp[id], false)
@@ -399,7 +399,7 @@ func auffrischen() -> void:
 			var e: Dictionary = f.beete[b]
 			var bd: Array = d.b[b] if name != "" else [-1, 0.0, 0.0]
 			var st := int(bd[0])
-			var ist_nass: bool = float(bd[2]) > Time.get_unix_time_from_system()
+			var ist_nass: bool = float(bd[2]) > main.zeit()
 			if e.erde == null or bool(e.nass) != ist_nass:
 				if e.erde != null:
 					(e.erde as Node3D).queue_free()
@@ -434,7 +434,7 @@ func auffrischen() -> void:
 
 func _sig() -> String:
 	var s := ""
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for i in beete.size():
 		var name: String = main.haus.grund[i].name
 		var d := daten(name)
@@ -648,7 +648,7 @@ func posen() -> void:
 	var ma = main
 	var nm := str(ma.local_player.player_name)
 	ma.shot_posen.append(["forst", func():
-		var jetzt := Time.get_unix_time_from_system()
+		var jetzt: float = main.zeit()
 		ma.prog["forst"] = {nm: {"z": true, "b": [[0, 10.0, jetzt + 200.0], [1, 0.0, 0.0], [2, 0.0, jetzt + 200.0], [3, 0.0, 0.0], [4, 0.0, 0.0], [5, 0.0, 0.0]]}}
 		meine_kanne = 3
 		await get_tree().create_timer(1.0).timeout

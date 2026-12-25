@@ -13,6 +13,7 @@ const PLATZ := AABB(Vector3(-0.8, 0, -0.3), Vector3(1.6, 2.6, 0.6))
 ## Musiker aus bandsatz.gd -> [Instrument, Bild, wer es sonst spielt]
 const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["Bass", "mu_geige", "Ronny"], SATZ.BONGO: ["Trommeln", "mu_trommel", "Bongo"],
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
+const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"], 13: ["Banjo", "mu_banjo", "Olli"], 14: ["Glöckchen", "bm_frieda", "Frieda"], 15: ["Tuba", "mu_tuba", "Basti"]}  # Update 198
 ## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
 const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
 const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
@@ -46,6 +47,7 @@ var war_oben := false
 var war_ego := false
 var ueb: RefCounted = null   # Üben vor dem ersten Lied
 var ueb_t := 0.0
+var ueb_freund := ""         # der Erste übt noch, ich übe nur mit
 var fest_bis := 0
 var wahl := -1               # Lied im Fenster, -1 = was gerade läuft
 var fenster := "platz"
@@ -78,6 +80,17 @@ func ort(spur: int) -> Transform3D:
 	var wo: Vector3 = a * von
 	wo.y = main._ground_y(wo, main.FIRE_POS.y)
 	return Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.z)), wo)
+
+
+## Update 198: was man hier spielen kann: die Band, wer aus dem Wald dazugekommen ist, und die selbst gebauten Instrumente der Klangwerkstatt
+func instrumente() -> Dictionary:
+	var out := INSTR.duplicate()
+	for w in INSTR_DAZU:
+		if fk.bandsuche.dabei(w - BN.DAZU):
+			out[w] = INSTR_DAZU[w]
+	for z in fk.klangholz.habe():
+		out[BN.HOLZ + z] = [fk.klangholz.titel(fk.klangholz.AB + z), fk.klangholz.bild(fk.klangholz.AB + z), ""]
+	return out
 
 
 ## Steht dieser Punkt in einer besetzten Bahn oder ihrem Spieler im Bild? (Tänzer und Zuschauer machen dort Platz)
@@ -121,16 +134,31 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
+const FEST := 14                # so viele Lieder kann die Band von Anfang an
+
+
 func lieder() -> Array:
 	var out := []
 	for s in main.juke.SONGS:
 		out.append(str(s.t))
 	for l in fk.karaoke.LIEDER:
 		out.append(str(l.t))
+	for z in fk.waldlieder.gebracht():  # Update 198: Lieder aus dem Wald
+		out.append(fk.waldlieder.titel(z))
 	return out
 
 
+## Jedes Lied hat sein eigenes Bild (art/liedbilder196.py), Lieder aus eigenen Dateien bekommen eins der Instrumente
+func lied_bild(t: String) -> String:
+	var i := lieder().find(t)
+	if i >= FEST:
+		return "lied_w%d" % fk.waldlieder.gebracht()[i - FEST]
+	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
+
+
 func _noten(i: int) -> PackedInt32Array:
+	if i >= FEST:
+		return fk.waldlieder.noten(fk.waldlieder.gebracht()[i - FEST])
 	var n: int = main.juke.SONGS.size()
 	return main.juke.text_notes(main.juke.SONGS[i].n, main.juke.SONGS[i].bpm) if i < n else fk.karaoke.als_lied(i - n)
 
@@ -181,7 +209,7 @@ func req_platz(instr: int, stufe: int, lied: int, ueben: bool) -> void:
 
 func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool:
 	var p = main._player(s)
-	if wer.has(s) or not INSTR.has(instr) or p == null or main._flat(p.global_position).distance_to(main._flat(main.dorf.spot_pos())) > 14.0:
+	if wer.has(s) or not instrumente().has(instr) or p == null or main._flat(p.global_position).distance_to(main._flat(main.dorf.spot_pos())) > 14.0:
 		return false
 	if main.band_pause():
 		main._tell(s, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
@@ -206,6 +234,8 @@ func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool
 	var titel: String = juke.title if laeuft and lied < 0 else ""
 	var daten: PackedInt32Array = juke.daten
 	stand.rpc(neu)
+	if uebt != 0 and uebt != s:  # der Erste übt noch: der Nächste übt so lange mit
+		ueben_los.rpc_id(s, main._pname(uebt))
 	if not von_vorn:
 		return true
 	naechstes = lied
@@ -224,7 +254,10 @@ func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool
 
 @rpc("any_peer", "call_local", "reliable")
 func req_geuebt() -> void:
-	if multiplayer.is_server() and uebt == main._sender():
+	var s: int = main._sender()
+	if multiplayer.is_server() and uebt != 0 and uebt != s and wer.has(s):
+		ueben_los.rpc_id(s, main._pname(uebt))
+	elif multiplayer.is_server() and uebt == s:
 		uebt = 0
 		if not fremd() and not (main.juke.playing and not main.juke.auto):
 			_spiel_lied(naechstes, main._sender())
@@ -302,6 +335,8 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if not ganz or treffer * 2 < n:
 		return
 	fk.campleute.ohrwurm_neu(titel)
+	fk.erfahrung.geben(s, "lied")
+	main.prog["bandlieder"] = int(main.prog.get("bandlieder", 0)) + 1  # zählt für das Ziel für heute (rueckkehr.gd)
 	var alle: Dictionary = main.prog.get("bandheld", {}).duplicate(true)
 	if not alle.has(titel) and alle.size() >= MAX_LIEDER:
 		alle.erase(alle.keys()[0])
@@ -439,11 +474,21 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 	n.treffer(e[1], genau, e[3])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
+	if wer[s][0] >= BN.DAZU:  # Update 198: in der Band spielt das sonst niemand, der Ton kommt immer vom Finger
+		_eigener_ton(wer[s][0], e, n.global_position + Vector3(0, 1.0, 0))
+		return
 	var allein: bool = ueb != null and s == main._my_id()
 	if main.bandspiel and (allein or e[7] or stumm and e[0] <= main.juke.jetzt()):  # die Band hat an dieser Stelle nichts gespielt: der Ton kommt vom Finger
 		var w: int = wer[s][0]
 		var ton: int = [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH][e[1]] if w == SATZ.BONGO and e[7] else e[5]
 		main.bandspiel.klang_von(w, ton, e[6], 100 | SATZ.LEAD, 3.0)
+
+
+func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
+	if w >= BN.HOLZ:
+		fk.campmusik.klinge(fk.klangholz.AB + w - BN.HOLZ, e[5], wo, -2.0, clampi(e[6], 200, 2000))
+	else:
+		fk.bandsuche._ton(w - BN.DAZU, (0 if e[1] < 2 else 1) if w == BN.DAZU else e[5], wo, -4.0, e[6])
 
 
 # ---------------------------------------------------------------- Ich spiele
@@ -506,8 +551,10 @@ func _aufhoeren() -> void:
 		lp.sicht_oben(true)
 
 
+## freund: auf den warten wir, bis dahin übe ich mit
 @rpc("authority", "call_local", "reliable")
-func ueben_los() -> void:
+func ueben_los(freund := "") -> void:
+	ueb_freund = freund
 	if headless:
 		return
 	var n := []
@@ -780,9 +827,19 @@ func arme(p: Node) -> bool:
 		SATZ.TIKI:
 			l = Vector3(-0.03, 1.24 + 0.03 * li, -0.5)
 			r = Vector3(0.03, 1.1 + 0.03 * re, -0.6)
+		11:
+			l = Vector3(-0.03, 1.24 + 0.03 * li, -0.5)
+			r = Vector3(0.03, 1.1 + 0.03 * re, -0.6)
+		12:  # singt: ein Arm hält das Mikrofon, der andere schwingt mit
+			l = Vector3(-0.7, 1.0 + 0.5 * maxf(li, re), -0.35)
+			r = Vector3(0.12, 1.2, -0.5)
 		_:  # Trommeln und Marimba: beide Hände schlagen
 			l = Vector3(-0.2 - 0.1 * stoss[0], 1.12 - 0.26 * li, -0.55)
 			r = Vector3(0.2 + 0.1 * stoss[3], 1.12 - 0.26 * re, -0.55)
+	if w >= BN.HOLZ:
+		var h: Array = fk.klangholz.haende(fk.klangholz.AB + w - BN.HOLZ, stoss.find(stoss.max()) * 2, maxf(li, re))
+		l = h[0]
+		r = h[1]
 	p.arm_l.quaternion = Quaternion(Vector3.DOWN, (l - p.arm_l.position).normalized())
 	p.arm_r.quaternion = Quaternion(Vector3.DOWN, (r - p.arm_r.position).normalized())
 	return true
@@ -790,7 +847,20 @@ func arme(p: Node) -> bool:
 
 func _instrument(w: int) -> Node3D:
 	var n := Node3D.new()
+	if w >= BN.HOLZ:
+		var brust := Node3D.new()
+		brust.position = Vector3(0, 1.0, -0.42)
+		n.add_child(brust)
+		fk.klangholz.modell(brust, fk.klangholz.AB + w - BN.HOLZ)
+		fk.klangholz.vorbereiten(fk.klangholz.AB + w - BN.HOLZ)
+		return n
 	match w:
+		10:
+			fk.teil(n, "band7", "Pauke", Vector3(0, 0.28, -0.78), 0.0, 1.05)
+		11:
+			fk.teil(n, "spass", "IFloete", Vector3(0, 1.34, -0.37), 0.0, 0.75).rotation.x = -0.55
+		12:
+			fk.teil(n, "band2", "Mikro", Vector3(0.1, 1.02, -0.42), 0.0, 0.32)
 		SATZ.FRITZ:
 			fk.teil(n, "gitarre", "Gitarre", Vector3(0.1, 0.86, -0.45)).basis = Basis(Vector3.BACK, 1.19)
 		SATZ.RONNY:
@@ -820,6 +890,8 @@ func bestenliste(titel: String) -> Array:
 func fill() -> void:
 	if fenster == "tafel":
 		_fill_tafel()
+	elif fenster == "lieder" and wer.is_empty() and not fremd():
+		_fill_lieder()
 	else:
 		_fill_platz()
 
@@ -834,24 +906,68 @@ func _fill_platz() -> void:
 		if wahl < 0 and not laeuft:
 			wahl = randi() % l.size()
 		var t: String = main.juke.title if wahl < 0 else l[wahl]
-		var top := bestenliste(t)
-		var txt: String = "Läuft gerade." if wahl < 0 else "Hier steht noch niemand auf der Tafel." if top.is_empty() else "Vorn auf der Tafel: %s mit %d Sternen." % [g.roh(str(top[0][0])), int(top[0][1])]
-		g.kachel(o, "band", g.GOLD, t, txt, [["Anderes Lied", true, func():
-			wahl = (wahl + 1) % l.size()
+		g.kachel(o, lied_bild(t), g.GOLD, t, "Läuft gerade." if wahl < 0 else _lied_text(t), [["Lied aussuchen", true, func():
+			fenster = "lieder"
 			main._fill_overlay()]], "card_max", -1, true)
 	elif laeuft:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
 	var ra: GridContainer = g.raster(o)
-	for w in INSTR:
+	if fk.buehne.offen():
+		g.hinweis(o, fk.buehne.satz())
+	var mit := instrumente()
+	for w in mit:
 		var da := ""
 		for s in wer:
 			if wer[s][0] == w:
 				da = main._pname(s)
-		var i: Array = INSTR[w]
-		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else "%s macht dir Platz." % i[2], [["Nehmen", da == "", func():
+		var i: Array = mit[w]
+		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else ("%s macht dir Platz." % i[2] if i[2] != "" else "Selbst gebaut in der Klangwerkstatt."), [["Nehmen", da == "", func():
 			main.open_overlay("")
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
+
+
+## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist
+func _lied_text(t: String) -> String:
+	var top := bestenliste(t)
+	if top.is_empty():
+		return "Hier steht noch niemand auf der Tafel."
+	for e in top:
+		if str(e[0]) == fk.ich():
+			return "Dein bestes Spiel: %d von 5 Sternen" % int(e[1])
+	return "Vorn auf der Tafel: %s mit %d Sternen." % [main.guistil.roh(str(top[0][0])), int(top[0][1])]
+
+
+## Alle Lieder auf einmal, ein Tipp auf eine Kachel genügt
+func _fill_lieder() -> void:
+	lieder_liste("Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.", wahl, func(i):
+		wahl = i
+		fenster = "platz"
+		main._fill_overlay())
+
+
+func lieder_liste(hinweis: String, jetzt_: int, nimm: Callable) -> void:
+	var g = main.guistil
+	var o: Control = main.overlay_body
+	main.overlay_title.text = "WELCHES LIED?"
+	g.hinweis(o, hinweis)
+	var ra: GridContainer = g.raster(o)
+	var l := lieder()
+	for i in l.size():
+		var k: PanelContainer = g.kachel(ra, lied_bild(l[i]), g.GOLD, l[i], _lied_text(l[i]), [], "card_max" if i == jetzt_ else "card")
+		var b := Button.new()
+		b.name = "Lied%d" % i
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.tooltip_text = ""
+		for s in ["normal", "pressed", "hover_pressed", "focus"]:
+			b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		var hell := StyleBoxFlat.new()
+		hell.bg_color = Color(1.0, 0.8, 0.3, 0.25)
+		hell.set_corner_radius_all(10)
+		hell.set_expand_margin_all(8)
+		b.add_theme_stylebox_override("hover", hell)
+		b.pressed.connect(nimm.bind(i))
+		k.add_child(b)
 
 
 func _fill_tafel() -> void:
@@ -862,13 +978,15 @@ func _fill_tafel() -> void:
 	if alle.is_empty():
 		g.hinweis(o, "Hier ist noch alles leer. Stell dich vor die Bühne und spiel ein Lied bis zum Ende mit.")
 		return
+	if fk.buehne.offen():
+		g.hinweis(o, fk.buehne.satz())
 	var ra: GridContainer = g.raster(o)
 	for t in alle:
 		var z := []
 		for k in alle[t].size():
 			var e: Array = alle[t][k]
 			z.append("%d. %s   %s   %s" % [k + 1, g.roh(str(e[0])), "★".repeat(int(e[1])), punkte_text(int(e[2]))])
-		g.kachel(ra, INSTR.get(int(alle[t][0][3]), INSTR[0])[1], g.GOLD, str(t), "\n".join(z), [])
+		g.kachel(ra, lied_bild(str(t)), g.GOLD, str(t), "\n".join(z), [])
 
 
 func _tafel_tick() -> void:

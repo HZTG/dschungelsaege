@@ -57,7 +57,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or main.font_bold == null or not cam.get_cull_mask_value(EBENE):
+	if cam == null or main.font_bold == null or not cam.get_cull_mask_value(EBENE) or main.overlay_kind == "tippbuch":  # ein Buch ist offen: keine Blase auf der Seite
 		if not an.is_empty():
 			an.clear()
 			flaeche.queue_redraw()
@@ -66,12 +66,14 @@ func _process(delta: float) -> void:
 	if takt <= 0.0:
 		takt = TAKT
 		_suchen(cam)
-	if an.is_empty():
-		return
 	schild_t -= TAKT if takt == TAKT else 0.0
+	if an.is_empty() and not (main.hud2 and main.hud2.pill and main.hud2.pill.visible):
+		return
 	if schild_t <= 0.0:
 		schild_t = 0.8
 		_schilder_suchen(cam)
+	if an.is_empty():
+		return
 	_setzen(cam, delta)
 	flaeche.queue_redraw()
 
@@ -142,18 +144,24 @@ func _meter(cam: Camera3D, p: Vector3) -> float:
 	return flaeche.size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5) * maxf(0.3, -(cam.global_transform.affine_inverse() * p).z))
 
 
+## Wo eine Schrift aus der Welt im Bild steht. Leer, wenn man sie nicht sieht
+func schrift_rect(cam: Camera3D, l) -> Rect2:
+	if not is_instance_valid(l) or not l.is_visible_in_tree() or l.text == "" or l.modulate.a < 0.1 or cam.is_position_behind(l.global_position):
+		return Rect2()
+	var quer: float = 1.0 if l.billboard else l.global_basis.z.normalized().dot((cam.global_position - l.global_position).normalized())
+	if quer < 0.25:
+		return Rect2()
+	var gr: Vector3 = l.get_aabb().size * l.global_basis.get_scale() * _meter(cam, l.global_position)
+	return Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0)
+
+
 ## [Kasten, wie schlimm es ist, ihn zu verdecken]. HART = nie, lieber keine Blase. Winzige Schrift in der Ferne und Tafeln, die das halbe Bild füllen, sind nur schlimm
 func _verboten(cam: Camera3D) -> Array:
 	var aus := []
 	for l in schilder:
-		if not is_instance_valid(l) or not l.is_visible_in_tree() or l.text == "" or l.modulate.a < 0.1 or cam.is_position_behind(l.global_position):
-			continue
-		var zu: Vector3 = (cam.global_position - l.global_position).normalized()
-		var quer: float = 1.0 if l.billboard else l.global_basis.z.normalized().dot(zu)
-		if quer < 0.25:
-			continue
-		var gr: Vector3 = l.get_aabb().size * l.global_basis.get_scale() * _meter(cam, l.global_position)
-		aus.append([Rect2(_punkt(cam, l.global_position) - Vector2(gr.x * quer, gr.y) * 0.5, Vector2(gr.x * quer, gr.y)).grow(4.0), HART if gr.y > 12.0 and gr.x * gr.y < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
+		var r := schrift_rect(cam, l)
+		if r.has_area():
+			aus.append([r, HART if r.size.y > 20.0 and r.get_area() < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
 		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar]
 		if main.hud2:

@@ -10,7 +10,11 @@ const KETTEN_ZONEN := [2, 5, 8, 12]
 ## Drei Orte, die sich an die Runde davor erinnern (runde_erinnern.gd). Jede Runde in anderen Zonen
 const ERINNERN := ["altlager", "museum", "kenner"]
 const ERINNERN_ZONEN := [[3, 7, 11], [6, 10, 13], [3, 10, 14]]
+## Update 198: weit hinten steht in jeder neuen Runde auch etwas Neues (ecken_neu4.gd)
+const SPAET := ["leuchtturm", "uboot", "drache", "klavier"]
+const SPAET_ZONEN := [18, 22]
 const NAMEN := {
+	"leuchtturm": "Leuchtturm im Wald", "uboot": "U-Boot im Teich", "drache": "Drache Zündel", "klavier": "Das Riesenklavier",
 	"altlager": "Euer altes Lager", "museum": "Das Affen-Museum", "kenner": "Der Baum, der euch kennt",
 	"kaugummi": "Kaugummi-Gustav", "rad": "Riesenrad", "rakete": "Baum-Rakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
 	"zapf1": "Zapfs altes Haus", "zapf2": "Der Umzugswagen", "zapf3": "Herr Zapf steckt fest", "zapf4": "Zapfs Traumhaus",
@@ -21,7 +25,9 @@ const KETTEN_NAMEN := {"zapf": "Herr Zapf zieht um", "suppe": "Die Suppe vom Bä
 const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
 	"zapf4": "Zapf", "suppe4": "Baer", "loch4": "Loch"}
 const TIPPS := [
+	"Tipp: Ab Runde 2 könnt ihr die großen Spaß-Sachen neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
+	"Tipp: Auch ganz hinten im Wald ist in jeder neuen Runde etwas Neues. Schau in Zone 18 und in Zone 22 nach.",
 	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
 	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
 	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",
@@ -39,6 +45,8 @@ static func plan(runde: int) -> Array:
 		aus.append(["%s%d" % [kette(runde), i + 1], KETTEN_ZONEN[i]])
 	for i in ERINNERN.size():
 		aus.append([ERINNERN[(i + runde - 2) % 3], ERINNERN_ZONEN[(runde - 2) % 3][i]])
+	for i in SPAET_ZONEN.size():  # Runde 2 und 3 je zwei neue, danach tauschen sie die Zonen
+		aus.append([SPAET[((runde - 2) * 2 + (i + (runde - 2) / 2) % 2) % SPAET.size()], SPAET_ZONEN[i]])
 	return aus
 
 

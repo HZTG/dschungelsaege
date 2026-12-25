@@ -47,6 +47,7 @@ func bauen() -> void:
 		_haengen(pap, h, Vector3(0, -0.315, 0))
 		_haengen(q, h, Vector3(0, -0.27, -0.0085))
 		_haengen(r.schild, h, Vector3(0, -0.565, -0.0085))
+		_haengen(r.idee, h, Vector3(0, -0.27, -0.013))
 		var k := MeshInstance3D.new()
 		k.mesh = main.glb_mesh(GLB, "Klammer")
 		k.position = Vector3(0, 0.0, -0.01)

@@ -299,7 +299,7 @@ func _treffen(s: int, z: String, x: float, von: Vector3) -> void:
 		main._damage_tree(s, i, dmg * main.hard_mult(main.tree_zone(i)), von)
 		return
 	var typ: String = main.specials[i].type
-	dmg *= main.waechter.lauf_mult(s, false) * main.waechter.schild_mult(typ)
+	dmg *= main.waechter.lauf_mult(s, false) * main.waechter.schild_mult(typ, s)
 	if main.handwerk:
 		dmg *= main.handwerk.riese_mult(i, typ, s, Time.get_ticks_msec())
 	main._damage_special(s, i, dmg)
@@ -870,7 +870,8 @@ func spalten() -> int:
 
 
 func _leiste() -> void:
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode
+	var z: Array = main.interact.ziel if main.interact else []
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and not (main.mobile and z.size() > 2 and str(z[0]) == "halle")  # dort liegen die Knöpfe vom Tisch
 	if not bar.visible:
 		return
 	bar.columns = spalten()

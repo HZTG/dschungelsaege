@@ -135,6 +135,7 @@ var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
 var rutsch_t := 0.0
 var rutsch_cd := 0.0
 var glider: Node3D
+var form := Vector3.ONE       # Update 199: lang, dick oder platt aus dem Spiegel-Haus
 var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
 var hook_pos := Vector3.ZERO
@@ -434,7 +435,7 @@ func sicht_oben(an: bool) -> void:
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
 	cam.fov = MOB_FOV if an else float(main.cfg.fov)
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
-		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
+		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
 	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
@@ -454,6 +455,12 @@ func toggle_view() -> void:
 	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
+	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
+
+
+## Wie weit das Laub vor der Kamera durchsichtig ist (laub.gdshader)
+func laub_fade() -> int:
+	return 1 if first_person else 3
 
 
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
@@ -698,7 +705,7 @@ func _update_visuals(delta: float) -> void:
 	if rk != shown_rune:
 		shown_rune = rk
 		for t in tools + view_tools:
-			main.rune_sockel(t, rk, rune_mats)  # Update 98: Runen als Steine in Fassungen am Axtkopf
+			main.rune_sockel(t, rk, rune_mats, peer_id)  # Update 98: Runen als Steine in Fassungen am Axtkopf
 	if not rune_mats.is_empty():  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
 		rune_lad = move_toward(rune_lad, 1.0 if chopping else 0.0, delta * (2.5 if chopping else 0.6))
 		main.rune_leuchten(rune_mats, rune_lad)
@@ -836,7 +843,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
-	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
 
@@ -981,7 +988,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25) * gr
+				model.scale = Vector3(1.25, 0.75, 1.25) * gr * form
 			air_t = 0.0
 
 
@@ -1520,7 +1527,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+	if pname != roh_name and not has_meta("getauft"):  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
 		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste

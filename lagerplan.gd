@@ -87,7 +87,7 @@ const PLAN := {
 	"auktion": [-45.1, 278.0, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
 	"Karawane": [-17.8, 289.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
 	"Brot": [-55.5, 277.5, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
-	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Holzpreise", "handel"],
+	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Tagesangebot", "handel"],
 	"AffenStand": [-50.8, 278.3, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
 	"Laster": [-27.6, 291.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
 	"hafen": [-23.1, 308.0, 0.0, 7.0, 7.0, "Luftschiff", "handel"],
@@ -121,8 +121,8 @@ const PLAN := {
 	"portal": [6.0, 232.7, 90.0, 5.2, 2.4, "Teleporter", "abenteuer"],
 	"altar": [9.5, 224.4, 90.0, 9.0, 9.4, "Ur-Altar", "abenteuer"],
 	"Abschiedstafel": [5.3, 216.9, 90.0, 3.6, 1.0, "Abschiedstafel", "abenteuer"],
-	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Expedition", "abenteuer"],
-	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Wächter-Tor", "abenteuer"],
+	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Erkundungs-Tor", "abenteuer"],
+	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Nebel-Tor", "abenteuer"],
 	"Sternwarte": [-17.5, 184.0, -90.0, 4.0, 4.0, "Sternwarte", "abenteuer"],
 	"Denkmal": [-9.0, 190.0, -90.0, 4.0, 4.0, "Denkmal", "abenteuer"],
 	"AussichtsTurm": [23.0, 182.0, 90.0, 17.6, 13.2, "Aussichtsturm", "abenteuer"],
@@ -169,8 +169,18 @@ const PLAN := {
 	# vv-mitte: große Wünsche nur zum Spaß
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
+	"ErinnerungsEcke": [5.6, 211.0, 90.0, 5.6, 1.9, "Globus und Opas Fotos", "abenteuer"],  # Update 196: am Weg zur Expedition
+	"EntdeckerWand": [-61.5, 274.5, 0.0, 6.4, 1.5, "Entdecker-Wand", "handel"],  # Runde 196
 	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
 	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
+	# Update 199: Gebäude für die späten Zonen (spaetbau.gd)
+	"Kugelbahn": [32.5, 212.8, 0.0, 7.2, 7.6, "Kugelbahn", "spass"],
+	"WolkenMaschine": [61.5, 294.0, 180.0, 6.2, 5.6, "Wolken-Maschine", "handwerk"],
+	"Nussknacker": [-63.5, 246.0, 0.0, 5.6, 5.4, "Nussknacker", "wohnen"],
+	"SeifenWanne": [-55.0, 233.0, 180.0, 7.4, 7.4, "Seifen-Wanne", "wohnen"],
+	"SpiegelHaus": [-21.5, 334.0, 180.0, 10.4, 4.6, "Spiegel-Haus", "handel"],
+	"MiniCamp": [-36.0, 325.2, 180.0, 7.6, 7.6, "Camp im Kleinen", "handel"],
+	"Spieluhr": [43.0, 220.0, 0.0, 7.4, 8.0, "Riesen-Spieluhr", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).
@@ -221,10 +231,10 @@ const FREI := [
 const SCHILDER := {
 	"garage": [20.9, 303.8, 0.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
-	"schreinerei": [52.4, 274.2, 0.0],
+	"schreinerei": [54.1, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
 	"Baumschule": [-3.9, 319.0, -90.0],
-	"Karawane": [-25.2, 296.3, 180.0],
+	"Karawane": [-20.6, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
 	"Waschbach": [-52.4, 296.4, 180.0],
@@ -417,12 +427,19 @@ func deko_nah(p: Vector3, r: float) -> bool:
 
 ## Abgabe-Kreise (kreise.gd) vor ihren Orten bleiben frei: kein Gras, keine Laterne auf der Schrift
 static func kreis_nah(p: Vector3, r: float) -> bool:
+	for m in kreis_mitten():
+		if m.distance_to(Vector2(p.x, p.z)) < r:
+			return true
+	return false
+
+
+static func kreis_mitten() -> PackedVector2Array:
+	var out := PackedVector2Array()
 	for k in ["muehle", "Holzhof", "truhe", "auktion", "hafen"]:
 		var tief := float(PLAN[k][4]) * 0.5 + 2.2 + (1.3 if k in ["truhe", "auktion"] else 0.0)
 		var m := ort(k) + Basis(Vector3.UP, dreh(k)) * Vector3(0, 0, -tief)
-		if Vector2(p.x - m.x, p.z - m.z).length() < r:
-			return true
-	return false
+		out.append(Vector2(m.x, m.z))
+	return out
 
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.

@@ -23,7 +23,7 @@ func _init() -> void:
 	z = -14
 	ab = 15
 	plaetze = 4
-	titel = "Krabbe Berta"
+	titel = "Krabbe Ottilie"
 	icon = "ww_krabbe"
 
 
@@ -170,7 +170,7 @@ func fahrt_target() -> Array:
 
 
 func prompt(p: Array) -> String:
-	return "[E] Auf Berta setzen" if p[0] == "rein" else "[E] Mit den Scheren klappern. Springen: absteigen"
+	return "[E] Auf Ottilie setzen" if p[0] == "rein" else "[E] Mit den Scheren klappern. Springen: absteigen"
 
 
 func _pruef() -> Array:
@@ -191,7 +191,7 @@ func _pruef() -> Array:
 
 func posen() -> void:
 	bild_plane("krabbe_plane")
-	bild_plane("krabbe_bau", {"teil": {"krabbe": 2}, "t": 480.0})
+	bild_plane("krabbe_bau", {"teil": {"krabbe": 2}, "uhr": {"krabbe": 480.0}})
 	bild("krabbe", Vector3(3.0, 0.3, -8.0), Vector3(0, 1.7, 3.0), 0.0, func():
 		winkel = PI - 0.25
 		schnapp = 0.05)

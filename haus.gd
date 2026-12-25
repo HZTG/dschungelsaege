@@ -33,8 +33,10 @@ const MOEBEL := {"bett": ["Bett", 10, 1, "MoebelBett"], "ofen": ["Ofen", 16, 2, 
 	"andenken": ["Andenken-Regal", 14, 2, "MoebelAndenken"], "zaehl": ["Baum-Zähler", 8, 2, "MoebelZaehl"], "tisch": ["Kleiner Tisch", 8, 2, "MoebelTisch"], "teppich": ["Teppich", 6, 2, "MoebelTeppich"]}
 const NEU := ["andenken", "zaehl", "tisch", "teppich"]  # Modelle in funde.glb (art/funde.py)
 const AN_WAND := ["axtwand", "trophaeen", "andenken", "zaehl"]
+const STUBE := "res://models/stube198.glb"  # Punkt 174: art/stube198.py
+const DECKE := [Color(0.95, 0.66, 0.16), Color(0.2, 0.36, 0.72), Color(0.93, 0.46, 0.64), Color(0.42, 0.74, 0.58)]  # Bettdecke je Hütte
 const KOMFORT_MAX := 7
-const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1)}  # schmaler, damit es nicht über die Tür ragt
+const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1), "andenken": Vector3(0.8, 1, 0.65)}  # schmaler, damit es nicht über die Tür ragt
 const KOMFORT_PRO := 0.01
 const STAPEL_MAX := 12
 
@@ -342,7 +344,7 @@ func moebel_platz(k: String, st: int) -> Array:
 		"trophaeen":
 			return [Vector3(1.3, f, -inn + 0.08), PI]
 		"andenken":
-			return [Vector3(inn - 0.04, f, -0.4), PI / 2]
+			return [Vector3(-inn + 0.62, f, -inn + 0.04), PI]  # links neben der Tür, vorher hing es quer vor dem Fenster
 		"zaehl":
 			return [Vector3(-inn + 0.04, f, -1.12), -PI / 2]
 		"tisch":
@@ -379,6 +381,9 @@ func auffrischen() -> void:
 				hm.create_tween().tween_property(hm, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			g.st = st
 			g.moebel = {}
+			g.stube = _stube(haus, i, st) if st >= 2 else null
+		if g.get("stube") != null:
+			(g.stube as Label3D).text = name
 		var m: Dictionary = d.get("m", {})
 		for k in MOEBEL.keys() + ein().SACHEN.keys() + ein().fk.museum.FUNDE.keys().map(func(x): return "f_" + str(x)):
 			var hat: bool = m.has(k)
@@ -406,6 +411,13 @@ func auffrischen() -> void:
 				u.scale = Vector3(0.9, 1.0, 1.9) if k == "bett" else Vector3(0.7, 1.0, 0.7) if k in ["ofen", "tisch"] else Vector3(1.4, 1.0, 1.0) if k == "teppich" else Vector3(1.6, 1.0, 0.5)
 				continue
 			var mm: MeshInstance3D = ein().baue(k, n)
+			if k == "teppich":  # jede Hütte hat ihr eigenes Muster (Punkt 174)
+				mm.mesh = main.glb_mesh(STUBE, "Teppich%d" % (i % 4))
+				mm.material_override = main.zonen.blick_stoff
+			elif k == "bett":
+				for si in mm.mesh.get_surface_count():
+					if str(mm.mesh.surface_get_material(si).resource_name).begins_with("DeckeRot"):
+						mm.set_surface_override_material(si, ein().fk.mat(DECKE[i % 4]))
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
 				gl.set_meta("glut", true)
@@ -435,6 +447,22 @@ func auffrischen() -> void:
 			(g.stapel[k] as Node3D).visible = k < sh
 
 
+## Punkt 174: Lampe, Girlande und Wappen, die zum Dach der Hütte passen (Sonne, Sterne, Blumen, Pilze), dazu der Name des Bewohners
+func _stube(haus: Node3D, i: int, st: int) -> Label3D:
+	var n := Node3D.new()
+	n.position.y = BODEN[st] - BODEN[2]
+	n.scale = Vector3(INNEN[st] / INNEN[2], 1.0, INNEN[st] / INNEN[2])
+	haus.add_child(n)
+	var mi: MeshInstance3D = ein().fk.teil(n, "stube198", "Stube%d" % (i % 4), Vector3.ZERO)
+	mi.material_override = main.zonen.blick_stoff
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 25.0
+	var l: Label3D = ein().fk.schild(n, "", Vector3(0, 2.37, INNEN[2] - 0.17), 30, Color(0.3, 0.16, 0.05))
+	l.set_meta("schrift_frei", true)
+	l.visibility_range_end = 14.0
+	return l
+
+
 func _moebel_mesh(k: String) -> Mesh:
 	return main.glb_mesh("res://models/funde.glb" if k in NEU else GLB, MOEBEL[k][3])
 
@@ -444,7 +472,7 @@ func _andenken(n: Node3D) -> void:
 	for j in mini(12, main.unlocked_zone / 2):
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh("res://models/funde.glb", "Andenken%d" % (j % 5))
-		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13)
+		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13) * SKALA.andenken
 		mi.rotation.y = 0.3 * sin(j * 2.4)
 		mi.visibility_range_end = 25.0
 		n.add_child(mi)
@@ -548,17 +576,18 @@ func _fenster(g: Dictionary) -> void:
 		return
 	var hm: MeshInstance3D = g.hm
 	var hell := licht_an(g.name)
-	if hm.has_meta("hell") and hm.get_meta("hell") == hell:
+	var lage := 2 if hell else (0 if main.is_night() else 1)  # Licht, dunkel oder Himmel am Tag
+	if hm.get_meta("lage", -1) == lage:
 		return
-	hm.set_meta("hell", hell)
+	hm.set_meta("lage", lage)
 	for i in hm.mesh.get_surface_count():
 		var alt: Material = hm.mesh.surface_get_material(i)
 		if alt and alt.resource_name == "Window":
 			var m := StandardMaterial3D.new()
-			m.albedo_color = Color(1.0, 0.8, 0.42) if hell else Color(0.2, 0.27, 0.33)
-			m.emission_enabled = hell
-			m.emission = Color(1.0, 0.62, 0.2)
-			m.emission_energy_multiplier = 2.2
+			m.albedo_color = [Color(0.2, 0.27, 0.33), Color(0.62, 0.82, 0.95), Color(1.0, 0.8, 0.42)][lage]
+			m.emission_enabled = lage > 0
+			m.emission = Color(1.0, 0.62, 0.2) if hell else Color(0.5, 0.75, 0.95)
+			m.emission_energy_multiplier = 2.2 if hell else 0.35
 			hm.set_surface_override_material(i, m)
 			if hell and not hm.has_node("Schein"):
 				var l := OmniLight3D.new()  # warmer Schein vor der Haustür, die Fenster sind an den Seiten
@@ -862,6 +891,14 @@ func selbsttest() -> Array:
 	main.prog.haus[nm].m = satt
 	if komfort(nm) != KOMFORT_MAX:
 		f.append("haus komfort grenze %d" % komfort(nm))
+	var stuben := {}
+	for i in 4:  # Punkt 174: jede Hütte hat ihre eigene Einrichtung, alles darin passt zwischen die Wände
+		var sm: Mesh = main.glb_mesh(STUBE, "Stube%d" % i)
+		stuben[main.glb_mesh(STUBE, "Teppich%d" % i)] = sm
+		if sm == null or sm.get_aabb().end.x > INNEN[2] or sm.get_aabb().end.z > INNEN[2] or sm.get_aabb().position.y < 1.95:
+			f.append("haus stube %d" % i)
+	if stuben.size() != 4 or stuben.has(null):
+		f.append("haus teppiche %d" % stuben.size())
 	for k in MOEBEL:  # alle Möbel stehen im Blockhaus innen (nicht in der Wand)
 		var pl: Vector3 = moebel_platz(k, 3)[0]
 		if absf(pl.x) > INNEN[3] or absf(pl.z) > INNEN[3]:

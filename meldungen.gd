@@ -11,13 +11,14 @@ const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
 const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
+const HANDY_MIN := 19
 const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
 
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
-const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
+const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
 const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
@@ -26,7 +27,7 @@ const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-G�
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holz-Bank:", "Holz-Güte:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuch-Seite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axt-Splitter",
-	" ist jetzt Stufe ", " lässt bauen: ", "Holz-Kurs:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
+	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
 	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: "]
 const BEI_PAUSE := 180.0
@@ -37,7 +38,7 @@ const ART_PAUSE := 600.0
 const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
 	"DIE WALDBAHN FÄHRT!", "FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "DIE BIBER HABEN GEBAUT", "DAS CAMP HAT GEWÄHLT", "REGENZEIT", "TROCKENZEIT", "EIN NEUER FREUND"]
 ## das ist bald vorbei: später sagt es nur noch, wer schnell zurück ist
-const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holz-Kurs:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
+const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holzpreise:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
 	"dem Affen das Holz", "Deine Helfer kommen", "Die Affen", " fällt jetzt Bäume in Zone", "untoten Zwerg", "Tauziehen", "Holz verkauft", "Das Ereignis ist vorbei", "Karawane kommt", "Die Wetterglocke", " läutet die Essensglocke", "BÖRSEN-GLOCKE!", "glüht ein Baum im Morgenrot", "Da leuchtet eine Spur", "Affe klaut Holz am Lager", "DAS WUNDER ERWACHT GLEICH!",
 	"HOLZRAUSCH", "GOLDREGEN", "GEWITTER", "METEORIT", "ERDBEBEN", "VULKANAUSBRUCH", "NEBELTAG", "SONNENFINSTERNIS", "AFFEN-PARTY", "DSCHUNGELREGEN"]
 const FERN_EIGEN := ["WINTERINSEL", "Schiff", "Pinguin", "Hauke", "Riesentanne", "Das Feuer brennt", "Pip"]  # das gehört zur Reise
@@ -64,7 +65,7 @@ var bei_ab := 0.0         # ab dann darf das nächste Beiwerk kommen
 var bei := {}              # Art -> [wie oft gezeigt, ab wann wieder]
 var wartet := {}           # Art -> [Text, seit wann]
 var gezaehlt := 0         # für den Prüf-Spieler: so viele Meldungen kamen bisher
-var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
+var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?]|[0-9][!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 
@@ -213,6 +214,13 @@ func zone(t: String, unter: String) -> void:
 	_dazu({"art": "zone", "titel": t, "text": unter, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
 
+## Wieder im Camp: der Name vom Wald blendet sofort aus
+func zone_weg() -> void:
+	schlange = schlange.filter(func(d): return d.art != "zone")
+	if jetzt.get("art", "") == "zone":
+		alter = maxf(alter, dauer())
+
+
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
 	if not "Holz verkauft" in d.text:
@@ -259,7 +267,7 @@ func unten() -> float:
 func dauer() -> float:
 	if jetzt.is_empty():
 		return 0.0
-	var lang: int = jetzt.titel.length() + _satz().length() + jetzt.zeile.length()
+	var lang: int = jetzt.titel.length() + _satz().length() + (jetzt.zeile.length() if jetzt.get("stuecke", []).size() < 2 else 0)
 	var s := clampf(1.5 + lang * 0.03, 2.0, 4.0)
 	return minf(s, 2.4) if not schlange.is_empty() else s
 
@@ -291,7 +299,7 @@ func _process(delta: float) -> void:
 		karte.visible = true
 	if not jetzt.is_empty():
 		alter += delta
-		if jetzt.art == "klein" and alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
+		if alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
 			jetzt.teil += 1
 			alter = EIN
 			_fuellen()
@@ -343,7 +351,7 @@ func _ort() -> void:
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
-	return main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
 
 
 ## Update 178: der Platz für Meldungen. Nie hinter oder über einem Fenster, Lumis Tafel oder der Ziel-Karte.
@@ -404,9 +412,28 @@ func _bauen() -> void:
 	main.ui_root.add_child(karte)
 
 
-## Am Handy ist der Bildschirm klein: dort alles gut ein Viertel größer
+## Am Handy ist der Bildschirm klein: dort alles ein wenig größer
 func _gr(gr: int) -> int:
-	return int(gr * 1.28) if main.mobile else gr
+	return int(gr * 1.1) if main.mobile else gr
+
+
+## Runde 196: am Handy höchstens zwei Zeilen (kleine Meldung) oder Überschrift und eine Zeile (Tafel). Ein langer Satz wird dafür etwas kleiner
+func _passt(l: Label, t: String, gr: int, zeilen: int) -> int:
+	while main.mobile and gr > HANDY_MIN and l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > _breite() * (zeilen - 0.12 * (zeilen - 1)) - 14.0:
+		gr -= 1
+	return gr
+
+
+## Was nacheinander in der Karte steht. Handy: auch die Tafel zeigt Satz für Satz, die grüne Zeile kommt zuletzt
+func _stuecke() -> Array:
+	if jetzt.art == "klein":
+		return _teile(tr(jetzt.text))
+	if not main.mobile or jetzt.art == "zone":
+		return [tr(jetzt.text)]
+	var l: Array = _teile(tr(jetzt.text)) if jetzt.text != "" else []
+	if jetzt.zeile != "":
+		l.append(tr(jetzt.zeile))
+	return l if not l.is_empty() else [""]
 
 
 func _zeile(v: Node, gr: int, farbe: Color) -> Label:
@@ -428,23 +455,25 @@ func _breite() -> float:
 func _fuellen() -> void:
 	fuell_platz = platz()
 	var ort: bool = jetzt.art == "zone"
-	jetzt.stuecke = _teile(tr(jetzt.text)) if jetzt.art == "klein" else [tr(jetzt.text)]
+	jetzt.stuecke = _stuecke()
+	var tafel: bool = main.mobile and jetzt.art == "gross"
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
 	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
 	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
 	bild.visible = bild.texture != null
-	titel.add_theme_font_size_override("font_size", 40 if ort else _gr(27))
 	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
-	for e in [[titel, tr(jetzt.titel), 40 if ort else _gr(27)], [text, _satz(), _gr(22)], [zeile, tr(jetzt.zeile), _gr(19)]]:
+	for e in [[titel, tr(jetzt.titel), 40 if ort else _gr(27)], [text, _satz(), _gr(22)], [zeile, tr(jetzt.zeile) if not tafel else "", _gr(19)]]:
 		var l: Label = e[0]
 		var t: String = e[1]
 		if l == (titel if jetzt.titel != "" else text) and jetzt.n > 1:
 			t += "  x%d" % jetzt.n
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		l.text = t
+		var gr: int = e[2] if ort else _passt(l, t, e[2], 2 if jetzt.art == "klein" else 1)
+		l.add_theme_font_size_override("font_size", gr)
 		l.visible = t != ""
 		l.add_theme_constant_override("outline_size", 10 if ort else 5)
-		l.custom_minimum_size.x = minf(_breite(), l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, e[2]).x + 14.0)
+		l.custom_minimum_size.x = minf(_breite(), l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 14.0)
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
@@ -537,6 +566,10 @@ func selbsttest() -> Array:
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 				f.append("meldungen: %s fängt Klicks ab" % c.name)
 		karte.visible = false
+	if main.mobile:  # Runde 196: Tafel am Handy zeigt Satz für Satz, die grüne Zeile zuletzt
+		jetzt = {"art": "gross", "titel": "ZIEL", "text": "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "zeile": "+5 Geld"}
+		if _stuecke().size() < 2 or not "5" in _stuecke()[-1] or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
+			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
 	f.append_array(_see_probe())
 	schlange = alt[0]
 	jetzt = alt[1]

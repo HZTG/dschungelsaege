@@ -267,7 +267,7 @@ func wieder_bitte(p: int, was: String, i: int) -> void:
 			darf.erase(p)
 			fk.heute_plus(p, "zier")
 			_merken(p, i, true)
-			main._send_team(0, "%s hat aus einem Stern etwas geschmiedet: %s!" % [main._pname(p), tr(ZIER[i][0])])
+			main._send_team(0, "%s hat aus einem Stern etwas geschmiedet: %s!" % [main._pname(p), ZIER[i][0]])
 		"w_an":
 			if i == -1 or i >= 0 and i < ZIER.size() and _hat(p, i):
 				_merken(p, i, false)

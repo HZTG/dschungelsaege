@@ -60,6 +60,7 @@ var stein_mi: MeshInstance3D
 var funken: CPUParticles3D
 var glut_funken: CPUParticles3D
 var dampf: CPUParticles3D
+var flammen: Array = []
 var stufen: Node3D            # Messing-Ringe am Stiel (eigene Sicht)
 
 var phase := ""
@@ -138,6 +139,7 @@ func bauen() -> void:
 	h_r = main.haende.neue_hand(true, szene)
 	h_l = main.haende.neue_hand(true, szene)
 	_balg_bauen()
+	_kohlen_bauen()
 	ring = MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.9
@@ -187,6 +189,53 @@ func _partikel(c: Color, r: float, n: int, life: float, grav: Vector3, v0: float
 	return p
 
 
+## Punkt 155: Kohlen auf der Glut (immer da) und Flammen (nur beim Schmieden). In der Mitte bleibt eine Mulde für die Axt
+func _kohlen_bauen() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 155
+	for glueht in [false, true]:
+		var stueck := SphereMesh.new()
+		stueck.radius = 0.075
+		stueck.height = 0.12
+		stueck.radial_segments = 6
+		stueck.rings = 2
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(1.0, 0.36, 0.06) if glueht else Color(0.13, 0.1, 0.1)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if glueht else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		stueck.material = m
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = stueck
+		mm.instance_count = 44 if glueht else 100
+		for i in mm.instance_count:
+			var p := Vector2(rng.randf_range(-0.55, 0.62), rng.randf_range(-0.45, 0.45))
+			var rand := clampf(p.length() / 0.5, 0.0, 1.0)
+			mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.7, 1.25)),
+				Vector3(P_GLUT.x - 0.05 + p.x, P_GLUT.y - 0.03 + rand * (0.03 if glueht else 0.06), P_GLUT.z + p.y)))
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 25.0
+		st.add_child(mi)
+	for i in 9:
+		var kegel := CylinderMesh.new()
+		kegel.top_radius = 0.0
+		kegel.bottom_radius = 0.075
+		kegel.height = 0.34
+		kegel.radial_segments = 5
+		kegel.rings = 1
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.albedo_color = Color(1.0, 0.78, 0.25) if i % 3 == 0 else Color(1.0, 0.45, 0.08)
+		kegel.material = fm
+		var fl := MeshInstance3D.new()
+		fl.mesh = kegel
+		var w := PI * 0.5 + (i / 8.0) * PI  # hinten und an den Seiten, vorn bleibt der Blick auf die Axt frei
+		fl.position = P_GLUT + Vector3(cos(w) * 0.42 - 0.05, 0.12, sin(w) * 0.4)
+		szene.add_child(fl)
+		flammen.append(fl)
+
+
 func _balg_bauen() -> void:
 	balg = Node3D.new()
 	szene.add_child(balg)
@@ -228,11 +277,13 @@ func sperre(k: String) -> String:
 			return "Alle Waffen sind geschmiedet."
 		if main.unlocked_zone < int(main.WEAPONS[main.weapon_level].zone):
 			return "%s ab Zone %d." % [main.WEAPONS[main.weapon_level].name, int(main.WEAPONS[main.weapon_level].zone)]
+		if main.weapon_level == 0 and main.baustellen.zonen_teil(int(main.WEAPONS[0].zone)) < main.baustellen.WAFFE_AB:
+			return "Das kommt bald. Fällt erst noch ein paar Bäume."
 		return ""
 	if main.tool_ziel(main.tool_level) > main.up_cap():
 		return "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		return "Die Kettensäge baust du an der Säge-Werkbank in der Handwerker-Gasse."
+		return "Die Kettensäge baust du an der Kettensägen-Bank im Viertel Handwerk."
 	return ""
 
 
@@ -298,7 +349,7 @@ func starten(k: String) -> void:
 		main.play_sfx("klack", null, -10.0, 0.7)
 		return
 	if main.money < preis(k):
-		main.notify_local("Nicht genug Geld! Du brauchst %s." % main.fmt(preis(k)))
+		main.notify_local(main.geld_fehlt(preis(k)))
 		main.play_sfx("klack", null, -10.0, 0.7)
 		return
 	if main.upgf:
@@ -367,6 +418,8 @@ func _phase(p: String) -> void:
 	if main.mobile and p in ["esse", "amboss"]:
 		tipp.text = "Tipp schnell, bis es glüht" if p == "esse" else "Tipp, wenn der Glut-Ring ganz klein ist!"
 	balg.visible = p == "esse"
+	for fl in flammen:
+		fl.visible = p == "esse"
 	ring.visible = p == "amboss"
 	hammer.visible = p == "amboss"
 	h_l.visible = p in ["esse", "amboss"]
@@ -548,7 +601,7 @@ func _zeichnen() -> void:
 	glow.albedo_color = Color(1.0 * gl, 0.42 * gl, 0.08 * gl)  # ADD-Modus: Helligkeit statt Alpha
 	match phase:
 		"esse":
-			var h := P_GLUT + Vector3(0, 0.03, 0)
+			var h := P_GLUT + Vector3(0, 0.08, 0)
 			var y := (f * 0.75 - r * 0.45 - u * 0.4).normalized()
 			var b := _basis_aus(y, r * 0.7 - u * 0.5 - f * 0.6).rotated(y, sin(pt * 1.7) * 0.35)  # in der Glut drehen
 			item.transform = Transform3D(b, h - y * 0.62)
@@ -560,6 +613,10 @@ func _zeichnen() -> void:
 			var gp: Vector3 = balg.transform * (balg_deckel.position + Basis(Vector3.RIGHT, balg_deckel.rotation.x) * Vector3(0, 0.08, 0.25))
 			h_l.visible = true
 			h_l.transform = Transform3D(main.haende.hand_basis(balg.transform.basis * Basis.from_euler(Vector3(0.2 - drueck * 0.3, 0, 0)), true), gp + u * 0.02)
+			for i in flammen.size():  # je heißer, desto höher, und jeder Zug am Blasebalg faucht
+				var hoch := (0.35 + gk * 0.65 + drueck * 0.5) * (1.0 + 0.22 * sin(pt * 9.0 + i * 2.1))
+				flammen[i].scale = Vector3(1.0, hoch, 1.0)
+				flammen[i].position.y = P_GLUT.y - 0.03 + 0.17 * hoch
 			licht.position = P_GLUT + u * 0.3
 			licht.light_energy = 0.6 + gk * 1.6 + drueck * 0.8
 		"amboss":

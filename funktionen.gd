@@ -31,6 +31,7 @@ var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Ga
 var polaroid: Node
 var mitspieler: Node         # Update 159: Bilder-Wand und Hütten der Freunde
 var momente: Node      # Update 162: Bilder der besten Momente
+var spassrekorde: Node # Update 198: Rekorde der zwölf großen Spaß-Dinge
 var lustig: Node       # Quatsch-Medaillen
 var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
 var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
@@ -71,6 +72,11 @@ var konzert: Node           # einmal im Kapitel vor vollem Platz
 var bandsuche: Node         # drei Musiker im Wald überreden
 var spaetfenster: Node      # Update 180: Fenster der späten Orte
 var klangholz: Node         # Instrumente aus eigenem Holz
+var wanderstempel: Node    # Update 198: zurück zu gefundenen geheimen Orten
+var trudeband: Node        # Update 198: Schildkröte Trude trägt der Band die schweren Sachen
+var konzertschau: Node     # Update 198: jedes Konzert ist anders, Vorgruppe aus dem Wald
+var waldlieder: Node       # Update 198: Lieder aus dem Wald für die Band
+var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
 var bandtour: Node          # der Bandwagen fährt zu den Rastlagern
 var karaoke: Node           # Update 169 Spaß zusammen (Grundlage spassort.gd)
 var bowling: Node
@@ -112,6 +118,12 @@ var einrichten: Node         # Update 182: Möbel frei stellen (haus.gd)
 var hausgast: Node           # Update 182: Besuch aus dem Camp
 var hausbesuch: Node         # Update 182: Klingel, Tür und Sitzplätze im Haus
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
+var erfahrung: Node         # Update 199: ein bisschen Erfahrung auch für Lieder, Fische, Hilfe und Entdeckungen
+var andenken: Node          # Update 196: Globus, Opas Fotos und die Feste für volle Sammlungen
+var entdeckerwand: Node      # Runde 196: was schon gefunden ist und was noch fehlt
+var radiospur: Node          # Runde 196: Radio Wald schickt an alte Orte zurück
+var inseldorf: Node          # Runde 196: Bewohner und begehbare Häuser im Dschungel-Dorf
+var campbesuch: Node         # Runde 196: Leute aus den Zonen schauen im Camp vorbei
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
 var waldradio: Node         # Affe Kasimir erzählt, was ihr heute falsch gemacht habt
 var zeitkapsel: Node        # Sache und Zettel vergraben, nach zehn Spieltagen wieder ausgraben
@@ -119,6 +131,13 @@ var wippe: Node             # vv-mitte: große Wünsche im Camp (mitfahrt.gd)
 var karussell: Node
 var klausi: Node
 var elefant: Node
+var kugelbahn: Node          # Update 199: Gebäude für die späten Zonen (spaetbau.gd)
+var wolkenmaschine: Node
+var nussknacker: Node
+var seifenblasen: Node
+var spiegelhaus: Node
+var minicamp: Node
+var spieluhr: Node
 var krabbe: Node            # vv-kauf: große Wünsche draußen in den Zonen 15 bis 25 (waldwunsch.gd)
 var blechdrache: Node
 var schaukelstuhl: Node
@@ -139,10 +158,10 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
-const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
+const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -160,17 +179,17 @@ func _ready() -> void:
 			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
-			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"],
+			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
-			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
+			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"], ["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"], ["spassrekorde", "res://spassrekorde.gd", "SpassRekorde"], ["erfahrung", "res://erfahrung.gd", "Erfahrung"], ["kugelbahn", "res://kugelbahn.gd", "Kugelbahn"], ["wolkenmaschine", "res://wolkenmaschine.gd", "WolkenMaschine"], ["nussknacker", "res://nussknacker.gd", "Nussknacker"], ["seifenblasen", "res://seifenblasen.gd", "SeifenWanne"], ["spiegelhaus", "res://spiegelhaus.gd", "SpiegelHaus"], ["minicamp", "res://minicamp.gd", "MiniCamp"], ["spieluhr", "res://spieluhr.gd", "Spieluhr"], ["entdeckerwand", "res://entdeckerwand.gd", "EntdeckerWand"], ["radiospur", "res://radiospur.gd", "RadioSpur"], ["campbesuch", "res://campbesuch.gd", "CampBesuch"], ["inseldorf", "res://inseldorf.gd", "InselDorfLogik"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
 		n.set("fk", self)
 		add_child(n)
+		n.set_meta("wo", d[0])
 		set(d[0], n)
 		module.append(n)
 	sprechblasen = SPRECHBLASEN.new()
@@ -313,12 +332,21 @@ const SPASS_TIPPS := [
 	["flasche", "Tipp: Auf eine Flaschenpost kommt nach zwei Tagen eine Antwort. Sie schwimmt dann im Bach."],
 	["spiegelteich", "Tipp: Wink dem alten Holzfäller im Spiegel-Teich ruhig zurück. Er kennt dich gut."],
 	["notizbuch", "Tipp: Opas Notizbuch geht mit [J] auf. Die Lesezeichen unten bringen dich gleich zur richtigen Seite."],
+	["entdeckerwand", "Tipp: Auf der Entdecker-Wand im Westen vom Camp hängt als dunkler Umriss, was ihr als Nächstes finden könnt."],
 	["drachen", "Tipp: Beim Drachen gibst du Schnur, wenn eine Böe kommt. Danach ziehst du ihn wieder steil nach oben."],
 	["bandheld", "Tipp: Auf dem leuchtenden Platz vor der Bühne spielst du mit der Band. Triffst du viele Scheiben am Stück, zählt jede bis zu vierfach."],
 	["konzert", "Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspiel-Platz gut trifft, holt den fünften Stern."],
 	["bandsuche", "Tipp: Dachs Dudo, Igel Ivo und Häsin Hanni üben im Wald. Geh der Musik nach, dann findest du sie."],
 	["klangholz", "Tipp: In der Klangwerkstatt klingt jedes Holz anders. Klopf erst an, bevor du baust."],
+	["klangholz", "Tipp: Deine Instrumente aus der Klangwerkstatt darfst du auch vor der Bühne nehmen. Dann spielst du damit in der Band."],
+	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 13 wieder auf den Zettel am Konzert-Bogen."],
+	["bandsuche", "Tipp: Dudo, Ivo und Hanni leihen dir vor der Bühne ihre Pauke, ihre Flöte und ihr Mikrofon."],
 	["bandtour", "Tipp: Auf dem Bandwagen ist hinten eine Bank. Zwei Leute können zum Rastlager mitfahren."],
+	["konzert", "Tipp: Für das große Konzert dürft ihr euch zwei Lieder aussuchen. Kennt ihr ein Lied aus dem Kapitel, kommt sein Musiker als Vorgruppe."],
+	["trudeband", "Tipp: Wenn die Band auf Tour geht, trägt Trude die Trommeln. Auf ihrem Rücken ist Platz für zwei."],
+	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],
+	["buehne", "Tipp: Jeder Stern an der Notenbahn und beim Konzert zählt für die Bühne. Fritz hängt bald etwas Neues an den Bogen."],
+	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
 ## Update 170: Tipps der Orte aus neuort.gd (erst wenn sie da sind)
@@ -338,7 +366,7 @@ const NEUORT_TIPPS := [
 	["karussell", "Tipp: Schiebt das Tier-Karussell zusammen an, dann dreht es sich viel schneller."],
 	["klausi", "Tipp: Klopft alle zugleich auf Klausis Rippen, dann hüpft ihm vor Freude der Kopf davon."],
 	["elefant", "Tipp: Vorne auf dem Riesen-Elefanten lenkst du den Rüssel mit deinem Blick."],
-	["krabbe", "Tipp: Klappert alle zugleich mit Bertas Scheren, dann tanzt sie. Allein geht es auch, drücke dreimal schnell."],
+	["krabbe", "Tipp: Klappert alle zugleich mit Ottilies Scheren, dann tanzt sie. Allein geht es auch, drücke dreimal schnell."],
 	["blechdrache", "Tipp: Je mehr Freunde auf Funki mit den Flügeln schlagen, desto schneller steigt er. Wer unten bleibt, tritt den Blasebalg."],
 	["schaukelstuhl", "Tipp: Gib dem Riesen-Schaukelstuhl Schwung, wenn er gerade unten durchschwingt. Dann schaukelt er am weitesten."],
 	["kettenflieger", "Tipp: Schiebt den Pilz-Kettenflieger zusammen an, dann fliegen die Sitze weit nach außen."],
@@ -363,8 +391,16 @@ func spass_tipps() -> Array:
 	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen()).map(func(x): return x[1]))
 	if not tierlehre.eintrag(ich()).is_empty():
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
+	if inseldorf.offen():
+		t.append("Tipp: Im Dschungel-Dorf kocht Palma aus zwei Zutaten zehn verschiedene Suppen. Am Abend tanzen alle am Feuer.")
+	if int(main.unlocked_zone) >= 11:  # Runde 196
+		t.append("Tipp: Bei Kullers Turm in Zone 11 darfst du die Hebel auch umlegen, während er schon rollt.")
 	if tagesding._da():  # Update 168
 		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if campbesuch.offen():
+		t.append("Tipp: Wem du im Wald geholfen hast, der besucht dich vielleicht im Camp. Red mit ihm, er hat etwas dabei.")
+	if radiospur.offen():
+		t.append("Tipp: Radio Wald gibt manchmal ein Rätsel auf. Dann ist an einem alten Ort im Wald etwas Neues los.")
 	if main.haus and main.haus.stufe(ich()) >= 2 and (main.haus.daten(ich()).get("p", {}) as Dictionary).is_empty():  # Update 182: bis das erste Möbel umgestellt ist
 		t.append("Tipp: Im Haus steht vorn eine Möbelkiste. Dort baust du Möbel und stellst sie hin, wo du willst.")
 	if pakete.offen():
@@ -415,6 +451,17 @@ func mat(c: Color) -> Material:
 	if not _mats.has(key):
 		_mats[key] = main._mat(c)
 	return _mats[key]
+
+
+## Umriss für alles, was noch fehlt (Sammlungen, Preistafel): dunkle Form ohne eigene Farben
+func umriss() -> Material:
+	if not _mats.has("umriss"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.3, 0.24, 0.2)
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		m.roughness = 1.0
+		_mats["umriss"] = m
+	return _mats["umriss"]
 
 
 func glas() -> Material:
@@ -686,6 +733,8 @@ func frei_halten(p: Vector3) -> bool:
 		var n: Node3D = m.node
 		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
 			return true
+	if radiospur and radiospur.frei(p):
+		return true
 	if tagesding and tagesding.frei(p):
 		return true
 	return (musikanten != null and musikanten.frei_halten(p)) or (bandsuche != null and bandsuche.frei_halten(p)) or (bandtour != null and bandtour.frei_halten(p)) or (affendorf != null and affendorf.frei(p))
@@ -705,6 +754,12 @@ func pflanzen_neu(p: Vector3) -> void:
 func steht_bei(peer: int, n: Node3D, r: float) -> bool:
 	var p = main._player(peer)
 	return p != null and n != null and main._flat(p.global_position).distance_to(main._flat(n.global_position)) < r
+
+
+## Spiele ich gerade ein Lied (Band, Karaoke, Gitarre) oder ein Duell? Dann geht von selbst kein Fenster auf und keine Szene los
+func im_lied() -> bool:
+	var i: int = main._my_id()
+	return bandheld.spiele or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
 
 
 func ich() -> String:
@@ -769,7 +824,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "museum", "aufstellen"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()
@@ -788,6 +843,32 @@ func heute() -> String:
 	return Time.get_date_string_from_system()
 
 
+## Update 196: was nach der Spielzeit wiederkommt (Bandwagen, Zettelbaum, Taverne, Bonsai). FRISCH Nächte im Camp sind etwa eine Stunde.
+## seit = camp_tag() vom letzten Mal. 0 = es ist wieder so weit, auch bei alten Ständen, dort steht noch ein Datum
+const FRISCH := 5
+
+func naechte(seit: String) -> int:
+	var weg: int = main.draussen.klima.tage() - seit.trim_prefix("c").to_int()
+	return FRISCH - weg if seit.begins_with("c") and weg >= 0 and weg < FRISCH else 0
+
+
+func naechte_text(seit: String) -> String:
+	var n := naechte(seit)
+	return "Nach der nächsten Nacht im Camp geht es wieder." if n <= 1 else "In %d Nächten geht es wieder." % n
+
+
+## Host: voller Lohn nur einmal am echten Tag, danach ein Viertel. So bringt öfter spielen Spaß, aber kein Einkommen
+func tageslohn(was: String) -> float:
+	var d: Dictionary = main.prog.get("tageslohn", {})
+	if str(d.get("tag", "")) != heute():
+		d = {"tag": heute(), "da": []}
+	main.prog["tageslohn"] = d
+	if was in d.da:
+		return 0.25
+	d.da.append(was)
+	return 1.0
+
+
 func abend() -> bool:
 	return main.day_time > 0.68 or main.day_time < 0.22
 
@@ -804,7 +885,7 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
@@ -813,7 +894,7 @@ func selbsttest() -> Array:
 	f.append_array(sprechblasen.selbsttest())
 	f.append_array(aufstellen.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

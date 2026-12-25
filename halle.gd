@@ -33,7 +33,6 @@ const GRATIS_NUSS := 4.0     # ohne Einsatz: so viele Stämme bringt die gefunde
 const GRATIS_RATEN := 0.5    # und so viele jeder Treffer bei Hoch oder Tief
 const GRATIS_RATEN_MAX := 8  # dann ist Schluss
 const GRATIS_AM_TAG := 3
-const KARTE := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K", "A"]
 
 var hall: Node3D
 var harm := false          # dieser Spieler sieht die harmlose Halle
@@ -438,7 +437,9 @@ func _gewinn_tafel() -> void:
 			sp.rotation.y = PI
 			sp.shaded = false
 			gt.add_child(sp)
-		_anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.42, 0.2, Color(0.35, 0.12, 0.05), Vector3(-0.34, y, -0.1), gt).outline_size = 0
+		var l := _anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.5, 0.23, Color(1, 0.96, 0.82), Vector3(-0.34, y, -0.1), gt)
+		l.outline_size = 34
+		l.outline_modulate = Color(0.1, 0.05, 0.02)
 
 
 # ---------------------------------------------------------------- Laufen (nur Bild)
@@ -481,7 +482,7 @@ func _process(delta: float) -> void:
 ## Alles, was geschrieben steht: Jackpot, Einsatz an den Automaten, Ergebnis, Tafeln auf den Tischen
 func _texte() -> void:
 	var ohne := gratis()
-	jack_lbl.text = "KOKOS-KLOPFER\nBring die Glocke zum Läuten!" if harm else ("Heute ist hier\nalles umsonst!" if ohne else "JACKPOT\n%s + 100x Einsatz" % main.fmt(jackpot()))
+	jack_lbl.text = "KOKOS-KLOPFER\nBring die Glocke zum Läuten!" if harm else ("Heute ist hier\nalles umsonst!" if ohne else "JACKPOT\nBis zu %s" % main.fmt(jackpot() + bet(2) * JACKPOT_BASE))
 	for k in schild_lbl.size():
 		if not harm:
 			_schreibe(einsatz_lbl[k], "Gratis!" if ohne else "Einsatz  %s" % main.fmt(bet(lvl[k])))
@@ -629,7 +630,7 @@ func _hl_tick(delta: float) -> void:
 
 func _karte_malen() -> void:
 	var c := int(hl_local.get("card", 0))
-	card_lbl.text = (str(c) if harm else KARTE[c]) if c > 1 else "?"
+	card_lbl.text = str(c) if c > 1 else "?"
 	card_lbl.modulate = Color(0.75, 0.1, 0.1) if c % 2 == 0 else Color(0.1, 0.1, 0.12)
 
 
@@ -755,10 +756,10 @@ func prompt(t: Array) -> String:
 			if gratis():
 				return ["[E] Hebel ziehen, das kostet nichts", "[E] Mischen lassen", "[E] Eine Zahl aufdecken"][spiel]
 			if main.money < bet(lvl[i]):
-				return "Zu wenig Geld für den Einsatz: %s" % main.fmt(bet(lvl[i]))
+				return main.geld_fehlt(bet(lvl[i]))
 			return ["[E] Hebel ziehen: %s", "[E] Mischen lassen: %s", "[E] Karte ziehen: %s"][spiel] % main.fmt(bet(lvl[i]))
 		10:
-			return "[E] Die nächste Karte ist höher" if int(hl_local.card) < 14 else "Höher als A geht nicht"
+			return "[E] Die nächste Karte ist höher" if int(hl_local.card) < 14 else "Höher als 14 geht nicht"
 		11:
 			return "[E] Die nächste Karte ist tiefer" if int(hl_local.card) > 2 else "Tiefer als 2 geht nicht"
 		12 when hl_local.get("frei", false):

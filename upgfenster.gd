@@ -30,6 +30,7 @@ var mass := Vector2.ZERO # Größe des Fensters, wenn alles fertig umgebrochen i
 var misst := 0           # so viele Bilder nach dem Neuaufbau gilt noch die alte Größe
 var pop := 1.0           # Aufklapp-Animation
 var wahl := {}           # Fenster (und Ast) -> id der großen Karte
+var geld_lbl: Label      # Team-Geld im Kopf, läuft zwischen zwei Neubauten mit (fenstertakt.gd)
 var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
@@ -235,7 +236,7 @@ func fuellen() -> void:
 			eintraege.append_array(_kraefte(main.unlocked_zone + 3))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
-			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
+			eintraege.append(_stufe("bag", "f_rucksack", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
 			eintraege.append(_ausbau("rucksack"))
 		"muehle":
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
@@ -245,7 +246,7 @@ func fuellen() -> void:
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
-			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Holt Holz alle", ("%.1f s" % main.parrot_interval(pl)) if pl > 0 else "–", "%.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
+			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Paco bringt dir Holz. So oft fliegt er los:", ("alle %.1f s" % main.parrot_interval(pl)) if pl > 0 else "noch gar nicht", "alle %.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
 			eintraege.append(_ausbau("garage"))
 			mehr_text = "Laster & Transport"
 		"weg":
@@ -358,7 +359,8 @@ func _kopf() -> HBoxContainer:
 	geld.add_child(gz)
 	gz.add_child(_bild(main.icon_tex("ur_blatt") if art == "altar" else MUENZE, 28))
 	var gl := _label(gz, 24, Color(1.0, 0.85, 0.3))
-	gl.text = str(main.talent_points()) if art == "altar" else main.fmt(main.money)
+	geld_lbl = gl
+	gl.text = geld_text()
 	_fett(gl)
 	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
 	zu.theme_type_variation = "GhostButton"
@@ -366,6 +368,10 @@ func _kopf() -> HBoxContainer:
 	zu.set_meta("finger", KNOPF)
 	zu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return h
+
+
+func geld_text() -> String:
+	return str(main.talent_points()) if art == "altar" else main.fmt(main.money)
 
 
 ## Reiter = Äste des Baums, jeder in seiner Juwel-Farbe
@@ -707,7 +713,7 @@ func _fehlt(preis: float) -> String:
 
 
 func _geld(p: float) -> Array:
-	return [MUENZE, main.fmt(p), main.money >= p]
+	return [MUENZE, main.fmt(p), main.fen_takt.reicht(p)]
 
 
 ## "+8 % Schaden" und Stufe 3 -> ["+24 %", "+32 %"]; ohne Zahl im Text zählt die Stufe selbst
@@ -715,7 +721,7 @@ func _jetzt_danach(txt: String, stufe: int) -> Array:
 	var z: Array = main.gh.zahl(txt)
 	if z.is_empty():
 		return ["Stufe %d" % stufe, "Stufe %d" % (stufe + 1)]
-	return [main.gh.gesamt(z, stufe), main.gh.gesamt(z, stufe + 1)]
+	return [main.gh.gesamt(z, stufe, txt), main.gh.gesamt(z, stufe + 1, txt)]
 
 
 func _upgrade(k: String) -> Dictionary:
@@ -771,7 +777,7 @@ func _stufe(kind: String, icon: String, name: String, lv: int, cap: int, was: St
 	if mx > 0 and lv >= mx:
 		lock = "MAX"
 	elif lv >= cap:
-		lock = "Nächste Zone bringt 5 neue Stufen" if main.unlocked_zone < main.MAX_ZONE else "MAX"
+		lock = "Nächste Zone bringt %d neue Stufen" % main.UP_PER_ZONE if main.unlocked_zone < main.MAX_ZONE else "MAX"
 	return {"id": kind, "icon": icon, "name": name, "stufe": lv, "max": mx if mx > 0 else cap, "cap": cap, "effekt": was, "vorher": vorher, "nachher": nachher,
 		"lock": lock, "kann": main.money >= preis, "preis": main.fmt(preis), "kosten": [_geld(preis)], "fehlt": _fehlt(preis),
 		"kaufen": func(): main.req_buy.rpc_id(1, kind)}
@@ -784,7 +790,7 @@ func _werkzeug() -> Dictionary:
 	if e.lock == "" and main.tool_ziel(main.tool_level) > main.up_cap():  # der ganze Sprung muss in die Zone passen
 		e.lock = "%s gibt es in der nächsten Zone" % main.tool_kauf_name()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse!"
+		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk!"
 	if main.schmiede2:  # Update 106: an der Schmiede schmiedet man selbst (Esse, Amboss, Wasser, Schleifstein)
 		e.kaufen = func(): main.schmiede2.starten("tool")
 	return e
@@ -800,7 +806,8 @@ func _zone() -> Dictionary:
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)) + " Geld", "nachher": main.fmt(main.zone_value(nz)) + " Geld",
+		"effekt": "Neue Holzart %s, dickere Bäume. Danach ist vieles billiger. Ein Beispiel, in Stämmen gerechnet:" % main.ZONES[nz].wood,
+		"vorher": main.staemme_text(100), "nachher": main.staemme_text(main.staemme_danach(z)),
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 

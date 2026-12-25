@@ -454,7 +454,7 @@ func roden() -> void:
 	if not multiplayer.is_server() or node == null:
 		return
 	var ids := PackedInt32Array()
-	for e in belegt():
+	for e in belegt() + [[node, PLATZ.grow(5.0)]]:  # rund um den Turm Platz, sonst sieht man von oben nur Stämme
 		for i in baeume(e[0], e[1]):
 			if main.t_hp[i] >= main.tree_max_hp(i) - 0.01:  # an dem gerade jemand hackt, bleibt stehen
 				ids.append(i)
@@ -740,6 +740,10 @@ func _fahnen_bauen(n: int) -> void:
 	main.add_child(fahnen)
 	fahnen.global_position = main._flat(node.global_position)
 	var winkel := []
+	var bandstoff := StandardMaterial3D.new()
+	bandstoff.albedo_color = Color(0.2, 0.11, 0.05)
+	bandstoff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bandstoff.disable_fog = true
 	for z in range(1, n + 1):
 		var tor: Node = main.draussen.wald.tor if main.draussen else null  # Update 160: die Tore stehen in zonentor.gd
 		var zu: Vector3 = main._flat((tor.ort(z, z % main.TRAILS).origin if tor and tor.ART.has(z) else main.CENTER + Vector3(sin(z * 2.4), 0, cos(z * 2.4)) * 300.0) - node.global_position)
@@ -768,7 +772,7 @@ func _fahnen_bauen(n: int) -> void:
 		m.disable_fog = true
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		tuch.material_override = m
-		for e in [[str(z), 3.5, -2.0, 130, 0.028], [str(main.ZONES[z].get("name", "")), 3.5, -7.4, 90, 0.017]]:
+		for e in [[str(z), 3.5, -2.0, 130, 0.028], [str(main.ZONES[z].get("name", "")), 0.8, -7.4, 90, 0.017]]:
 			var l := Label3D.new()
 			l.font = main.font_bold
 			l.text = e[0]
@@ -778,6 +782,16 @@ func _fahnen_bauen(n: int) -> void:
 			l.modulate = Color(1, 0.97, 0.88)
 			l.outline_modulate = Color(0.22, 0.12, 0.05)
 			l.position = Vector3(float(e[1]), float(e[2]), -0.4)
+			if e[1] < 3.0:  # Zonen-Name: beginnt neben dem Mast, dunkles Band dahinter
+				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				var breit: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 90).x * 0.017
+				var band := MeshInstance3D.new()
+				band.mesh = BoxMesh.new()
+				band.mesh.size = Vector3(breit + 0.8, 2.1, 0.1)
+				band.position = Vector3(0.8 + breit * 0.5, e[2], -0.2)
+				band.material_override = bandstoff
+				band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				tuch.add_child(band)
 			l.rotation.y = PI
 			tuch.add_child(l)
 

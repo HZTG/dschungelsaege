@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 195  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 199  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -19,7 +19,7 @@ func _ready() -> void:
 	var zaehler := "user://update_start.txt"
 	var mal := int(FileAccess.get_file_as_string(zaehler)) if FileAccess.file_exists(zaehler) else 0
 	if not probe and mal >= 2 and FileAccess.file_exists(pck):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
+		_update_weg(pck, ver)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(zaehler))
 	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
 		var f := FileAccess.open(zaehler, FileAccess.WRITE)
@@ -27,12 +27,23 @@ func _ready() -> void:
 			f.store_string(str(mal + 1))
 			f.close()
 		if not ProjectSettings.load_resource_pack(pck, true):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
+			_update_weg(pck, ver)  # kaputtes Update: ohne starten
 	await _vollbild()
 	_startbild()
 	await get_tree().process_frame
 	await get_tree().process_frame  # erst wenn das Bild wirklich da ist: das Laden danach hält das Spiel an
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+
+
+## Update 196: ist die Datei heil und startet trotzdem nicht, merkt sich main._check_update die Nummer. Sonst lädt das Menü sofort
+## dieselbe wieder und startet neu, ohne Ende. Ist nur die Datei beschädigt, hilft neues Laden: dann merkt es sich nichts.
+func _update_weg(pck: String, ver: int) -> void:
+	if load("res://updatepruef.gd").pck_ok(pck):
+		var f := FileAccess.open("user://update_kaputt.txt", FileAccess.WRITE)
+		if f:
+			f.store_string(str(ver))
+			f.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
 
 
 ## Am PC im Fenster starten; Vollbild nur, wer es in den Einstellungen gewählt hat

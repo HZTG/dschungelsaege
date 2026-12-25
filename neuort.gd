@@ -4,7 +4,7 @@ extends "res://ort7.gd"
 
 const REIHE := [
 	["tierhof", 4, "Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?"],
-	["bienen", 5, "Beim Camp blüht jetzt eine Bienenwiese. Bruno wartet dort auf dich."],
+	["bienen", 5, "Beim Camp blüht jetzt eine Bienenwiese. Moritz wartet dort auf dich."],
 	["zucht", 6, "Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues."],
 	["riesenkunst", 7, "In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!"],
 	["laden", 8, "Der kleine Laden im Camp hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!"],
@@ -42,6 +42,8 @@ func _reihum(delta: float) -> void:
 	if n >= REIHE.size():
 		return
 	d.t = float(d.t) + delta
+	if n == 0 and main.baustellen.zonen_teil(4) < 0.6:  # Update 197: nicht gleich beim Öffnen von Zone 4
+		return
 	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
 		return
 	var sp: Dictionary = main.prog.get("spass169", {})   # gerade erst etwas anderes Neues gekommen? Dann noch warten

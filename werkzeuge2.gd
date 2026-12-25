@@ -305,7 +305,7 @@ func req_kauf(k: String) -> void:
 		return
 	var p := preis(k)
 	if main.money < p:
-		main._tell(s, "Dafür fehlen noch %s." % main.fmt(p - main.money))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.money -= p
 	var wz: Dictionary = main.prog.get("wz", {})
@@ -337,7 +337,7 @@ func req_hack(i: int, crit: bool) -> void:
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
 		return
 	last_hit[s] = now
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
 	s_hp[i] = maxf(0.0, s_hp[i] - dmg)
 	if main.welt6:
 		main.welt6.hacke.xp_dazu(s, 1.0)  # Update 115: Steinbäume zählen für die Hacken-Stufe
@@ -370,21 +370,39 @@ func stein_fx(i: int, hp: float, broke: bool) -> void:
 	var n: MeshInstance3D = st.node
 	var body: StaticBody3D = st.body
 	if broke:
-		s_tot[i] = true
 		main.hit_fx(stein_pos(i) + Vector3(0, 1.5, 0), true, 0.0, Color(0.45, 0.95, 1.0))
 		main.float_text(stein_pos(i) + Vector3(0, 3.0, 0), "KRACH!", Color(0.6, 0.95, 1.0), 80)
 		main.play_sfx("stein", null, -6.0)
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3(n.scale.x * 1.2, 0.05, n.scale.z * 1.2), 0.25)
 		tw.tween_callback(func(): n.visible = false)
-		body.process_mode = Node.PROCESS_MODE_DISABLED
-		body.position.y = -50.0
+		_stein_aus(i)
 	elif s_tot[i] or not n.visible:
 		s_tot[i] = false
 		n.visible = true
 		n.scale = Vector3.ONE
 		body.position.y = 0.0
 		body.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _stein_aus(i: int) -> void:
+	s_tot[i] = true
+	(steine[i].body as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED
+	(steine[i].body as StaticBody3D).position.y = -50.0
+
+
+## Host: wer dazukommt, sieht, welche Steinbäume schon zerbrochen oder angeschlagen sind
+func fuer_neue(id: int) -> void:
+	steine_stand.rpc_id(id, s_tot, s_hp)
+
+
+@rpc("authority", "reliable")
+func steine_stand(tot: Array, hp: Array) -> void:
+	for i in mini(mini(tot.size(), hp.size()), steine.size()):
+		steine[i].hp = float(hp[i])
+		if tot[i]:
+			steine[i].node.visible = false
+			_stein_aus(i)
 
 
 ## Klick ohne Spitzhacke: die Axt prallt ab
@@ -546,7 +564,7 @@ func req_zug(idx: int, k: int) -> void:
 	srv_zug[s] = [idx, now]
 	srv_baum[idx] = [s, now]
 	var t: float = takt_srv(k)
-	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft")) * main.aexte.dmg_mult(s) * main.dorf.dmg_mult(s)
+	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx))
 	zug_fx.rpc(s, idx, helfer, freund, dmg)
 	main._damage_tree(s, idx, dmg, p.global_position)
 

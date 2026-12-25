@@ -67,7 +67,7 @@ func _werkzeug() -> void:
 		var axt: String = main.tool_kauf_name()
 		_dazu("tool%d" % main.tool_level, main._shop_icon("tool"), axt if ":" in axt else "Axt: %s" % axt, "Schaden %s auf %s" % [main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst())], main.tool_price(), "Schmiede", pos, WICHTIG.tool)
 	if main.schmiede2.sperre("weapon") == "":
-		_dazu("weapon%d" % main.weapon_level, main._shop_icon("weapon"), main.schmiede2.name_von("weapon"), "Neue Waffe", float(main.WEAPONS[main.weapon_level].price) * main.geld_s(), "Schmiede", pos, WICHTIG.weapon)
+		_dazu("weapon%d" % main.weapon_level, main._shop_icon("weapon"), main.schmiede2.name_von("weapon"), "Gegen freche Affen", float(main.WEAPONS[main.weapon_level].price) * main.geld_s(), "Schmiede", pos, WICHTIG.weapon)
 
 
 func _stationen() -> void:
@@ -145,7 +145,7 @@ func weg_ziel(p: Vector3) -> Vector3:
 		if such != Vector3.INF:
 			return such
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
-	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or lernt_noch():
+	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or (lernt_noch() and (main.tutor.hinweis < 0 or main.tutor.ziel != Vector3.INF)):
 		return Vector3.INF
 	var z: Vector3 = main._flat(g.pos)
 	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF

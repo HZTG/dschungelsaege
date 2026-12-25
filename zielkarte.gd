@@ -7,12 +7,12 @@ const BREITE := 380.0
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
-## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Unbekannte heißen "Hör auf Lumi", dann steht ihr Satz darunter.
+## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
 const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"zeit": ["fee", "Lumi erzählt was"]}
+	"werte": ["f_stern", "Verteil deinen Punkt"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -45,7 +45,7 @@ func naechstes() -> Dictionary:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var tut: Node = m.tutor
 	var lernt: bool = tut != null and not tut.fertig()
-	if lernt:
+	if lernt and tut.hinweis < 0:  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
@@ -79,12 +79,12 @@ func naechstes() -> Dictionary:
 		if not m.probe.gesehen():
 			return _z("probe", "t_zone", "Geh zum Tor von Zone %d" % nz, "Dort wartet etwas Großes auf euch. Drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	elif not ende and lf <= 0 and not waechter and m.money >= m.zone_kosten(nz):
-		if nz == 2 and m.hecke_teil() < m.HECKE_TEILE - 1:  # Update 195
+		if nz == 2:  # Update 195
 			return _z("zone", "t_zone", tr("Schlag die Hecke auf: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]), "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 		return _z("zone", "t_zone", "Öffne Zone %d" % nz, "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
-		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägen-Bank", true)
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
 	if not er.is_empty():
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
@@ -108,7 +108,7 @@ func naechstes() -> Dictionary:
 		var mb: Node = m.draussen.spaet.dinge[25]
 		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
-		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm.", m.waechter.waechter_pos(nz), "Wächter", true)
+		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, m.waechter.trick.tipp(nz - 1), m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
 
 
@@ -132,19 +132,24 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	if m.probe.zu() and m.probe.gesehen():
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
-		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)]) if m.season < 2 else tr(m.runden_satz(nz))
+		was = _baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr(m.runden_satz(nz))
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):
-			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)] if m.season < 2 else "Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)]) if lf > 0 else "")
+			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
 		hin = m._at_q(atan2(d.z, d.x) if d.length() > 30.0 else -PI / 2, (float(m.ZR[z - 1]) + float(m.ZR[z])) * 0.5)
 	if spart:
-		return _z("sparen", "t_zone", "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
+		return _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
 	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
+
+
+## Update 196: in Runde 1 stand hier nur das nötige Level, nie wie viele Bäume noch fehlen
+func _baeume_satz(n: int, nz: int) -> String:
+	return tr("Noch 1 Baum, dann reicht dein Level für Zone %d." % nz) if n == 1 else tr("Noch %d Bäume, dann reicht dein Level für Zone %d." % [n, nz])
 
 
 ## Schritt der Einführung, oder Lumis Hinweis, der gerade läuft
@@ -154,6 +159,8 @@ func _lumi(tut: Node) -> Dictionary:
 		return {}
 	var s: Array = tut.schritte[i]
 	var bed := str(s[3])
+	if bed == "zeit":
+		return {}  # Lumi erzählt nur etwas, zu tun ist nichts: hier bleibt das Hauptziel stehen
 	if tut.bau_k != "":
 		var k: String = tut.bau_k
 		var bb: Node = main.baustellen
@@ -164,7 +171,7 @@ func _lumi(tut: Node) -> Dictionary:
 			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else "Lumi zeigt dir den Weg.", tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -205,7 +212,7 @@ func bauen() -> void:
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color = Color(0.07, 0.06, 0.04, 0.82)
+	sb.bg_color = Color(0.07, 0.06, 0.04, 0.95)  # große Schilder dahinter scheinen sonst durch
 	sb.border_width_left = 6
 	sb.border_color = GOLD
 	kasten.add_theme_stylebox_override("panel", sb)
@@ -298,9 +305,12 @@ func _zeigen() -> void:
 	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	var kann := leisten() if not lernt and not ruhig else {}
-	kauf.visible = not kann.is_empty()
+	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
+	kauf.visible = lumi or not kann.is_empty()
 	spar_box.visible = spar_box.visible and not (m.mobile and kauf.visible)  # beides zusammen reicht am Handy bis unter den Waffen-Knopf
-	if kauf.visible:
+	if lumi:
+		kauf.text = tr("Nebenbei zeigt dir Lumi etwas.")
+	elif kauf.visible:
 		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
@@ -331,6 +341,19 @@ func selbsttest() -> Array:
 	var merk_alt: Dictionary = m.cfg.get("merk", {})
 	var wunder_alt: Dictionary = m.prog.get("wunder", {})
 	m.cfg.merk = {}
+	if m.unlocked_zone < m.MAX_ZONE:  # die Zahlen im Hecken-Fenster: danach zahlt der Verkauf genau das
+		var uz: int = m.unlocked_zone
+		var soll := [m.stamm_geld(uz, uz + 1), m.stamm_geld(uz + 1, uz + 1)]
+		for z in range(1, m.MAX_ZONE):  # Update 197: das Beispiel im Hecken-Fenster, 100 Stämme jetzt sind genauso viel wie "danach"
+			var preis: float = 100.0 * m.stamm_geld(z, z) / m.market_f(z) / m.geld_s(z)
+			var soll_n := ceili(preis * m.geld_s(z + 1) / (m.stamm_geld(z + 1, z + 1) / m.market_f(z + 1)) - 0.0001)
+			if absi(m.staemme_danach(z) - soll_n) > 1 or soll_n >= 100:
+				f.append("zielkarte: Stämme im Hecken-Fenster, Zone %d: %d statt %d" % [z, m.staemme_danach(z), soll_n])
+		m.unlocked_zone = uz
+		m.unlocked_zone = uz + 1
+		if not is_equal_approx(soll[0], m.stamm_geld(uz, uz + 1)) or not is_equal_approx(soll[1], m.zone_value(uz + 1) * m.mastery_mult(uz + 1) * m.market_f(uz + 1) * m.sell_mult(me) * m.holzhof.vielfalt_mult()):
+			f.append("zielkarte: ein Stamm bringt etwas anderes als im Hecken-Fenster")
+		m.unlocked_zone = uz
 	var alt := [m.money, m.unlocked_zone, m.prog.get("lvl", 0), m.carry.get(me, 0), m.won, m.cfg.get("tut", 0), m.tool_level]
 	var faelle := []
 	for z in range(1, m.MAX_ZONE + 1):
@@ -359,6 +382,8 @@ func selbsttest() -> Array:
 		if not leisten().is_empty():
 			arten["leisten"] = true
 		arten[str(g.get("id", "")).get_slice("_", 0).rstrip("0123456789")] = true
+		if c[5] < m.tutor.schritte.size() and str(g.get("text", "")) == str(m.tutor.schritte[c[5]][1]):
+			f.append("zielkarte: Lumis Satz steht doppelt da: %s" % g.text)
 		if str(g.get("titel", "")) == "" or str(g.get("text", "")) == "":
 			f.append("zielkarte: leer bei %s" % [c])
 		if str(g.get("icon", "")) == "" or m.icon_tex(g.icon) == null:
@@ -367,6 +392,12 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Ort falsch bei %s" % g.id)
 		if not sp.is_empty() and (sp.preis <= m.money or str(sp.name) == ""):
 			f.append("zielkarte: spart falsch bei %s %s" % [c, sp])
+	m.tutor.setze(999)
+	var gross := str(naechstes().id)
+	for i in range(m.tutor.basis, m.tutor.schritte.size()):
+		m.tutor.setze(i)
+		if str(naechstes().id) != gross:
+			f.append("zielkarte: Lumis Hinweis %d verdrängt das große Ziel" % i)
 	m.tutor.setze(999)
 	m.money = 0.0
 	m.prog.lvl = 0
@@ -409,6 +440,7 @@ func selbsttest() -> Array:
 func posen(liste: Array) -> void:
 	var m = main
 	var lage := func(zone: int, lv: int, geld: float, axt: int, tut: int, holz: int) -> void:
+		m.open_overlay("")  # die Bilder von frage.gd lassen ihr Fenster offen
 		m.unlocked_zone = zone
 		m.prog.lvl = lv
 		m.money = geld
@@ -428,6 +460,11 @@ func posen(liste: Array) -> void:
 		wald.call(2)
 		m.notify_local("Ein Affe klaut Holz am Lager!")
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
+	liste.append(["hinweis", func():  # Update 197: Lumi zeigt etwas, das große Ziel bleibt stehen
+		lage.call(3, 4, 900.0, 4, 999, 0)
+		m.tutor.setze(m.tutor.basis + 9)
+		m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
+		await get_tree().create_timer(3.0).timeout])
 	liste.append(["kaufen", func():
 		lage.call(4, 5, 4.0e5, 10, 999, 0)
 		m.rueckgabe.anbieten("Größerer Rucksack", 60.0)

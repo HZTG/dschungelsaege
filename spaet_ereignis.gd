@@ -170,7 +170,7 @@ func weiter(p: int) -> void:
 		if not d.has("wz"):
 			d["wz"] = {}
 		d.wz[str(z)] = 1
-	main._send_team(0, "%s  +%s Geld fürs Team" % [tr(kapitel()[k][3]), main.fmt(m)])
+	main._send_team(0, "%s  +%s Geld fürs Team" % [kapitel()[k][3], main.fmt(m)])
 	sp.fx.rpc(z, "kap", [k + 1])
 	nach_kapitel(k + 1, p)
 

@@ -28,7 +28,7 @@ const LEUTE := {
 	1: ["banjo", "holz", 5, "", "Banjo-Bert", "Der Bambus-Hüpfer", "Vier Saiten, drei Zähne, ein Lied!"],
 	2: ["floete", "holz", 2, "Hut_pflanzer", "Flöten-Flori", "Wiegenlied der Kiefer", "Die Flöte hab ich selbst geschnitzt. Aus einem Ast. Aus Versehen."],
 	3: ["marimba", "affe", 0, "", "Trixi Trommelstab", "Farn-Tanz", "Ich haue auf Holz, genau wie du!"],
-	4: ["bass", "holz", 8, "", "Brumm-Bruno", "Gummiband-Blues", "Brumm. Das heißt Hallo."],
+	4: ["bass", "holz", 8, "", "Brumm-Bertram", "Gummiband-Blues", "Brumm. Das heißt Hallo."],
 	5: ["banjo", "affe", 0, "Hut_saeger", "Zupf-Zoe", "Bananen-Galopp", "Schneller! Schneller! Banane!"],
 	6: ["akkordeon", "holz", 9, "", "Quetsch-Quirin", "Walzer im Teak-Tal", "Ziehen, drücken, lächeln!"],
 	7: ["horn", "holz", 7, "Hut_koehler", "Nebel-Norbert", "Ruf durch den Nebel", "Wenn du mich nicht siehst, dann hörst du mich."],
@@ -97,7 +97,7 @@ func _frei(p: Vector3, z: int, r := 1.9) -> bool:
 	var o: Dictionary = main.funktionen.zonenleute.ort(z)  # nicht direkt neben der Geschichten-Figur der Zone und ihren Fundstellen
 	if p.distance_to(main._flat(o.p)) < 14.0 or o.d.any(func(d): return p.distance_to(main._flat(d)) < 4.0) or p.distance_to(main._flat(o.z)) < 4.0:
 		return false
-	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
+	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p)) and not main.funktionen.radiospur.frei(p, r + 1.6)
 
 
 ## Freier Fleck neben einem Trampelpfad: nah genug, dass man ihn beim Vorbeilaufen hört und sieht
@@ -156,16 +156,23 @@ func _host_platz() -> void:
 # ---------------------------------------------------------------- Figur bauen
 
 func _bauen(z: int) -> void:
-	var L: Array = LEUTE[z]
 	var o: Array = orte()[str(z)]
 	if frei_z.get(z) != pos(z):  # Büsche, die schon standen, bevor der Platz bekannt war (Mitspieler, alter Spielstand)
 		frei_z[z] = pos(z)
 		fk.pflanzen_neu(pos(z))
+	da[z] = figur_bauen(z, main, Vector3(float(o[0]), 0, float(o[1])), float(o[2]))
+	fk.kollision(da[z].n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
+	_spielen(z, 0.0)
+
+
+## Figur mit Instrument und Ton, im Wald und als Vorgruppe auf dem Platz (konzertschau.gd)
+func figur_bauen(z: int, eltern: Node, ort_: Vector3, dreh: float) -> Dictionary:
+	var L: Array = LEUTE[z]
 	var n := Node3D.new()
 	n.name = "Musikant%d" % z
-	n.position = Vector3(float(o[0]), 0, float(o[1]))
-	n.rotation.y = float(o[2])
-	main.add_child(n)
+	n.position = ort_
+	n.rotation.y = dreh
+	eltern.add_child(n)
 	var h := 0.0
 	if L[0] != "horn":  # das Alphorn steht mit dem Trichter auf dem Waldboden
 		fk.teil(n, GLB, "IPodest", Vector3(0, 0, 0))
@@ -208,9 +215,7 @@ func _bauen(z: int) -> void:
 	ton.bus = main.juke.band_bus()
 	n.add_child(ton)
 	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
-	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
-	da[z] = d
-	_spielen(z, 0.0)
+	return d
 
 
 func _geige(art: String) -> Vector3:
@@ -241,16 +246,17 @@ func _process(delta: float) -> void:
 			if p == Vector3.INF or not LEUTE.has(z):
 				continue
 			var ab: float = mp.distance_to(p)
-			if ab < SICHT and not da.has(z):
+			var fort: bool = z == fk.konzertschau.vor_z and not fk.konzertschau.gast.is_empty()  # steht gerade im Camp auf dem Platz
+			if ab < SICHT and not da.has(z) and not fort:
 				_bauen(z)
-			elif ab > WEG and da.has(z):
+			elif (ab > WEG or fort) and da.has(z):
 				(da[z].n as Node3D).queue_free()
 				da.erase(z)
 	for z in da:
 		var ab: float = mp.distance_to((da[z].n as Node3D).position)
 		_ton(z, ab, delta)
 		if ab < 45.0:
-			_bild(z, ab, delta)
+			bild(z, ab, delta, da[z])
 
 
 ## Ton: läuft nur in der Nähe, nach jedem Lied eine kurze Pause. Ohne Tonhöhen-Zufall, die Stimmung bleibt genau.
@@ -310,8 +316,8 @@ func _spielen(z: int, ab_s: float) -> void:
 
 
 ## Schläge seit Liedanfang, -1 = gerade Pause
-func schlag(z: int) -> float:
-	var ton: AudioStreamPlayer3D = da[z].ton
+func schlag(z: int, d: Dictionary = da.get(z, {})) -> float:
+	var ton: AudioStreamPlayer3D = d.ton
 	return ton.get_playback_position() * float(BPM[z]) / 60.0 if ton.playing else -1.0
 
 
@@ -321,11 +327,10 @@ func _arm(f: Dictionary, a: String, ziel: Vector3) -> void:
 	arm.quaternion = Quaternion((f.hand as Vector3).normalized(), (ziel - arm.position).normalized())
 
 
-func _bild(z: int, ab: float, delta: float) -> void:
-	var d: Dictionary = da[z]
+func bild(z: int, ab: float, delta: float, d: Dictionary) -> void:
 	var f: Dictionary = d.f
 	var L: Array = LEUTE[z]
-	var b := schlag(z)
+	var b := schlag(z, d)
 	var an := b >= 0.0
 	if not an:
 		b = Time.get_ticks_msec() * 0.0004
@@ -523,7 +528,7 @@ func fill() -> void:
 	var ra: GridContainer = g.raster(body)
 	for i in range(1, 26):
 		if i in lieder():
-			g.kachel(ra, "", main.guistil.GOLD, "%d. %s" % [i, LEUTE[i][5]], "von %s" % LEUTE[i][4], [])
+			g.kachel(ra, "lied_w%d" % i, main.guistil.GOLD, "%d. %s" % [i, LEUTE[i][5]], "von %s" % LEUTE[i][4], [])
 	var fehlt := []
 	for i in range(1, mini(main.unlocked_zone, 25) + 1):
 		if not i in lieder():

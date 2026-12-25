@@ -49,7 +49,7 @@ func bauen() -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		fk._roden(node, PLATZ)
 	fk.teil(node, GLB, "OpaGarten", Vector3.ZERO)
-	fk.schild(node, "FINGER WEG!\nE. Ewald", Vector3(2.2, 0.8, -1.7), 26, Color(0.25, 0.12, 0.04)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fk.schild(node, "FINGER WEG!\nE. Ewald", Vector3(-2.2, 0.8, -1.7), 26, Color(0.25, 0.12, 0.04)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fk.kollision(node, [[Vector3(5.0, 0.3, 2.9), Vector3(0, 0.1, 0)], [Vector3(3.6, 0.5, 1.75), Vector3(0, 0.15, 0.4)]])
 
 

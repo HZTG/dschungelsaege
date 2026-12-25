@@ -617,7 +617,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 		if main.funktionen.opaaxt.hilft(main._pname(main._my_id()), "erz"):
 			z += "\n• " + tr("Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.")
 	var bz := int(main.unlocked_zone)
-	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
+	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.baum_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
 	g.absatz(v, z)
 	g.knopf(v, "In der Hand" if ist_eq else "In die Hand", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
 	var da := int(main.my_inv.get("splitter", 0))

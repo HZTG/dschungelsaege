@@ -234,7 +234,8 @@ class Gold extends "res://ecke.gd":
 		if was == "schuettel" and klingt < 0.6 and bei(s, mitte(), 6.0):
 			alle("schuettel")
 			if not gefunden():
-				main._give(s, "juwel", 1)
+				main._give_alle({"juwel": 1})
+				main._send_team(0, "%s hat den goldenen Baum geschüttelt. Jeder bekommt ein Juwel!" % main._pname(s))
 			sp.fertig(z, s)
 
 	func fx(_was: String, _d: Array) -> void:

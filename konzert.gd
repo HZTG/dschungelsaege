@@ -1,24 +1,25 @@
 extends "res://spassort.gd"
 ## Update 170 "Großes Konzert": Am Konzert-Bogen hängt ein Plakat. Einmal in jedem Kapitel lädt man damit alle ein:
 ## - Einlass: die Leute kommen über die Weststraße und stellen sich vor die Bühne.
-## - Vorband: drei Affen mit Banjo und Trommeln, mutig und schief. Fritz' Band hört zu.
-## - Hauptkonzert: zwei eigene Lieder aus dem Karaoke. Wer mitspielt (Mitspiel-Platz oder Instrument), macht die Stimmung besser, zuhören reicht auch.
+## - Vorband: drei Affen mit Banjo und Trommeln, mutig und schief, oder jemand aus den Zonen (konzertschau.gd). Fritz' Band hört zu.
+## - Hauptkonzert: zwei Lieder, die man sich vorher aussucht (Update 198), sonst zwei aus dem Karaoke. Wer mitspielt (Mitspiel-Platz oder Instrument), macht die Stimmung besser, zuhören reicht auch.
 ## - Zugabe mit Raketen. Fünf Sterne unter dem Bogen zeigen die Stimmung, bei guter Stimmung tanzt der Wald (waldtanz.gd).
-## Das Publikum (leute_*) nutzt auch bandtour.gd. Daten: main.prog.konzert {s: {Kapitel: [Sterne, Namen]}, hin: Kapitel mit Hinweis}
+## Das Publikum (leute_*) nutzt auch bandtour.gd. Daten: main.prog.konzert {s: {Kapitel: [Sterne, Namen]}, hin: Kapitel mit Hinweis,
+## r: Runde, zu der s gehört, alt: {Runde: Sterne zusammen}}
 
 const PLATZ := AABB(Vector3(-0.6, -0.8, -0.2), Vector3(1.2, 1.6, 0.4))
 const RINGE := [14.0]
 const PLAKAT := Vector3(3.7, 1.75, -0.5)       # am Bogen, an der Säule neben der Oststraße
 const EINLASS_S := 22.0
-const VOR_S := 25.0
+const VOR_S := 25.0             # so lange spielen die Affen, die Musiker aus dem Wald so lange wie ihr Lied (konzertschau.gd)
 const AUS_S := 12.0
 const WEIT := 34.0
-const LIEDER := [[0, 2], [1, 0], [2, 1], [0, 1], [2, 0]]   # je Kapitel zwei Lieder aus karaoke.gd
+const LIEDER := [[0, 2], [1, 0], [2, 1], [0, 1], [2, 0]]   # je Kapitel zwei Lieder aus karaoke.gd, wenn niemand andere aussucht
 const ZUGABE := 3
 const ACHTEL_MS := 230
 ## Die Vorband: Zahl = Taste auf dem Banjo (campmusik.NOTEN), x = daneben, - = Pause
 const VOR := "0 2 4 2 5 4 2 - 0 2 4 2 x - - - 1 3 5 3 6 5 3 - 7 5 4 2 0 - x - 0 2 4 2 5 4 2 - 4 5 4 2 1 1 x x 0 - - - x - - - 7 6 5 4 3 2 1 0 - - - - - - x -"
-const TEXT := {"einlass": "Die Leute kommen!", "vorband": "Die Vorband: Drei Affen und ein Banjo", "haupt": "Fritz' Dschungel-Band", "zugabe": "Zugabe!", "aus": "Das war schön!"}
+const TEXT := {"einlass": "Die Leute kommen!", "vorband": "Die Vorband: %s", "haupt": "Fritz' Dschungel-Band", "zugabe": "Zugabe!", "aus": "Das war schön!"}
 
 var phase := ""
 var seit := 0.0               # Sekunden in dieser Phase
@@ -34,6 +35,9 @@ var vor_i := 0
 var leute: Array = []
 var leute_hin := Vector3.ZERO     # dorthin schauen sie
 var leute_von := Vector3.ZERO     # von dort kommen sie
+var programm := [10, 11]       # Host: die zwei Lieder, Nummern wie in bandheld.lieder()
+var wunsch := [-1, -1]         # was in meinem Fenster ausgesucht ist, -1 = wie auf dem Plakat
+var liste := -1                # welches der beiden Lieder ich gerade aussuche
 var schluss := 0               # so viele Sterne gab es
 
 
@@ -43,6 +47,21 @@ func offen() -> bool:
 
 func daten() -> Dictionary:
 	return main.prog.get("konzert", {})
+
+
+## Host: jede neue Runde hängt wieder fünf neue Plakate auf. Die Sterne von früher bleiben als Summe stehen
+func _neue_runde() -> void:
+	var d: Dictionary = main.prog.get("konzert", {})
+	if d.is_empty() or int(d.get("r", 1)) == int(main.season):
+		return
+	var summe := 0
+	for k in d.get("s", {}):
+		summe += int(d.s[k][0])
+	var alt: Dictionary = d.get("alt", {})
+	if summe > 0:
+		alt[str(int(d.get("r", 1)))] = summe
+	main.prog["konzert"] = {"s": {}, "hin": -1, "r": int(main.season), "alt": alt}
+	main.sync_prog.rpc(main.prog)
 
 
 func schon(k: int) -> bool:
@@ -73,7 +92,7 @@ func still() -> bool:
 # ---------------------------------------------------------------- Host
 
 @rpc("any_peer", "call_local", "reliable")
-func req_start() -> void:
+func req_start(a := -1, b := -1) -> void:
 	var s: int = main._sender()
 	if not multiplayer.is_server() or phase != "" or not offen() or not spieler_nah(s, 9.0):
 		return
@@ -84,6 +103,7 @@ func req_start() -> void:
 	kap = fk.kapitel.jetzt()
 	stim = 0.1
 	lied_n = 0
+	programm = _programm(kap, [a, b])
 	main.stop_song.rpc()
 	stand.rpc("einlass", 0.0, kap, stim, 0)
 
@@ -91,7 +111,7 @@ func req_start() -> void:
 ## Warum geht es gerade nicht? "" = es geht
 func hindernis() -> String:
 	if schon(fk.kapitel.jetzt()):
-		return "In diesem Kapitel habt ihr schon gespielt. Im nächsten Kapitel hängt ein neues Plakat."
+		return "In diesem Kapitel habt ihr schon gespielt. Im nächsten Kapitel hängt ein neues Plakat." if fk.kapitel.jetzt() < 4 else "Alle fünf Konzerte dieser Runde sind gespielt. In der nächsten Runde hängen neue Plakate."
 	if main.band_pause():
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.karaoke.phase != "":
@@ -103,15 +123,23 @@ func hindernis() -> String:
 	return ""
 
 
+## Die zwei Lieder als Nummern in bandheld.lieder(). Was nicht ausgesucht ist, steht so auf dem Plakat
+func _programm(k: int, wahl_: Array) -> Array:
+	var l: Array = fk.bandheld.lieder()
+	return [0, 1].map(func(i): return wahl_[i] if wahl_[i] >= 0 and wahl_[i] < l.size() else main.juke.SONGS.size() + LIEDER[k][i])
+
+
+## i: Nummer in bandheld.lieder()
 func _spiele(i: int) -> void:
-	titel_soll = str(fk.karaoke.LIEDER[i].t)
+	titel_soll = str(fk.bandheld.lieder()[i])
 	pause = 0.0
 	acc = -2.0
-	main.play_song_z.rpc(titel_soll, main.juke.SATZ.packen(fk.karaoke.als_lied(i)), "Fritz", 0)
+	main.play_song_z.rpc(titel_soll, main.juke.SATZ.packen(fk.bandheld.BN.laenger(fk.bandheld._noten(i))), "Fritz", 0)
 
 
 func _host(delta: float) -> void:
 	if phase == "":
+		_neue_runde()
 		_plakat_hinweis(delta)
 		return
 	if main.band_pause():
@@ -123,9 +151,9 @@ func _host(delta: float) -> void:
 			if seit > EINLASS_S:
 				stand.rpc("vorband", 0.0, kap, stim, 0)
 		"vorband":
-			if seit > VOR_S:
+			if seit > fk.konzertschau.vor_s():
 				stand.rpc("haupt", 0.0, kap, stim, 0)
-				_spiele(LIEDER[kap][0])
+				_spiele(programm[0])
 		"haupt":
 			_haupt(delta)
 		"zugabe":
@@ -144,7 +172,7 @@ func _haupt(delta: float) -> void:
 		if pause > 0.0:
 			return
 		if lied_n < 2:
-			_spiele(LIEDER[kap][lied_n])
+			_spiele(programm[lied_n])
 		else:
 			_fertig()
 		return
@@ -184,18 +212,19 @@ func _fertig() -> void:
 	schluss = zahl(stim)
 	var nah_: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(bogen()) < WEIT)
 	var namen := " und ".join(nah_.map(func(p): return main._pname(p.peer_id)))
-	var d: Dictionary = main.prog.get_or_add("konzert", {})
+	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
 	d.get_or_add("s", {})[str(kap)] = [schluss, namen]
 	for p in nah_:
 		var g: float = fk.preis(8.0 + 2.0 * schluss)
 		main.money += g
 		fk.buff(p.peer_id, "ohrwurm", 600.0)
+		fk.erfahrung.geben(p.peer_id, "lied")
 		main._tell(p.peer_id, "Die Leute jubeln und werfen Münzen: %s." % main.fmt(g))
 	stand.rpc("zugabe", 0.0, kap, stim, schluss)
 	fk.campfest.los.rpc("Zugabe! Alle tanzen mit.", true)
 	main._send_team(0, "Das große Konzert bekommt %d von 5 Sternen." % schluss)
 	main.sync_prog.rpc(main.prog)
-	_spiele(ZUGABE)
+	_spiele(main.juke.SONGS.size() + ZUGABE)
 
 
 ## Neues Kapitel, neues Plakat: einmal Bescheid sagen (zum ersten Mal sagt es spassort.BAND)
@@ -205,7 +234,7 @@ func _plakat_hinweis(delta: float) -> void:
 		return
 	hin_t = 0.0
 	var k: int = fk.kapitel.jetzt()
-	var d: Dictionary = main.prog.get_or_add("konzert", {})
+	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
 	if int(d.get("hin", -1)) == k:
 		return
 	var erst := not d.has("hin")
@@ -226,6 +255,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 	schluss = n
 	vor_i = 0
 	pause = 0.0
+	fk.konzertschau.stand(ph, kap)
 	if headless:
 		return
 	main.overlay_auffrischen()
@@ -238,9 +268,12 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 				main.open_overlay("")
 			_sag("Das große Konzert beginnt gleich. Die Leute kommen!")
 		"vorband":
-			fk.campfest._affen_bauen(feuer())
-			leute_hin = feuer() + fk.campfest.AFFEN[1][0]
-			_sag("Die Vorband ist da. Sie haben fast einen Tag lang geübt.")
+			if fk.konzertschau.vor_z == 0:
+				fk.campfest._affen_bauen(feuer())
+				leute_hin = feuer() + fk.campfest.AFFEN[1][0]
+				_sag("Die Vorband ist da. Sie haben fast einen Tag lang geübt.")
+			else:
+				_sag("%s ist extra aus dem Wald gekommen und spielt für euch!" % fk.konzertschau.vor_name())
 		"haupt":
 			klatschen()
 			leute_hin = bogen_xf()
@@ -251,7 +284,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 			schau_zeigen(false)
 			leute_gehen()
 	if ph != "" and leute.is_empty():  # wer mitten im Konzert dazukommt, sieht den vollen Platz
-		leute_kommen(plaetze(12 if main.mobile else 26), bogen_xf(), feuer() + Vector3(-30, 0, 0))
+		leute_kommen(plaetze(12 if main.mobile else 26), leute_hin if ph == "vorband" else bogen_xf(), feuer() + Vector3(-30, 0, 0))
 
 
 func _sag(t: String) -> void:
@@ -518,7 +551,10 @@ func _vorband() -> void:
 
 func malen(c: Control, g: Vector2) -> void:
 	brett(c, Rect2(Vector2.ZERO, g))
-	schrift(c, tr(TEXT.get(phase, "")), Vector2(18, 34), 24, Color(1.0, 0.95, 0.84), g.x - 36, HORIZONTAL_ALIGNMENT_CENTER)
+	var titel_: String = tr(TEXT.get(phase, ""))
+	if phase == "vorband":
+		titel_ = titel_ % (tr("Drei Affen und ein Banjo") if fk.konzertschau.vor_z == 0 else fk.konzertschau.vor_name())
+	schrift(c, titel_, Vector2(18, 34), 24, Color(1.0, 0.95, 0.84), g.x - 36, HORIZONTAL_ALIGNMENT_CENTER)
 	var voll: int = zahl(stim) if phase in ["haupt", "zugabe", "aus"] else 0
 	for i in 5:
 		var m := Vector2(g.x * 0.5 + (i - 2) * 46.0, 66)
@@ -543,6 +579,7 @@ func prompt(_t: Array) -> String:
 
 
 func use(_t: Array) -> void:
+	liste = -1
 	fk.oeffnen(self)
 
 
@@ -552,16 +589,33 @@ func fill() -> void:
 	main.overlay_title.text = "DAS GROSSE KONZERT"
 	g.hinweis(body, "Einmal in jedem Kapitel spielt ihr vor vollem Platz. Wer mitspielt, macht die Stimmung besser. Zuhören ist auch schön.")
 	var k: int = fk.kapitel.jetzt()
-	var li: Array = LIEDER[k]
+	if liste >= 0:
+		var nr_ := liste
+		fk.bandheld.lieder_liste("Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.", _programm(k, wunsch)[nr_], func(i):
+			wunsch[nr_] = i
+			liste = -1
+			main._fill_overlay())
+		return
+	var li := _programm(k, wunsch)
+	var alle_lieder: Array = fk.bandheld.lieder()
+	var gast: int = fk.konzertschau.vorgruppe(k)
 	var ra: GridContainer = g.raster(body)
 	var nein := hindernis()
-	var txt := tr("Vorband: Drei Affen und ein Banjo") + "\n" + tr("Erstes Lied: %s" % tr(fk.karaoke.LIEDER[li[0]].t)) + "\n" + tr("Zweites Lied: %s" % tr(fk.karaoke.LIEDER[li[1]].t)) + "\n" + tr("Zugabe: %s" % tr(fk.karaoke.LIEDER[ZUGABE].t))
-	g.kachel(ra, "mu_banjo", g.GOLD, "Programm für heute", txt, [["Alle einladen", nein == "", func(): req_start.rpc_id(1)]])
+	var txt := tr("Vorband: Drei Affen und ein Banjo") if gast == 0 else tr("Vorgruppe: %s") % tr(fk.musikanten.LEUTE[gast][4])
+	txt += "\n" + tr("Zugabe: %s" % tr(fk.karaoke.LIEDER[ZUGABE].t))
+	g.kachel(ra, "mu_banjo", g.GOLD, fk.konzertschau.NAMEN[k], txt, [["Alle einladen", nein == "", func(): req_start.rpc_id(1, wunsch[0], wunsch[1])]])
+	for i in 2:
+		var nr_ := i
+		g.kachel(ra, fk.bandheld.lied_bild(alle_lieder[li[i]]), g.GOLD, ["Erstes Lied", "Zweites Lied"][i], tr(alle_lieder[li[i]]), [["Anderes Lied", nein == "", func():
+			liste = nr_
+			main._fill_overlay()]])
 	var alt := ""
 	var d: Dictionary = daten().get("s", {})
 	for i in LIEDER.size():
 		if d.has(str(i)):
 			alt += ("\n" if alt != "" else "") + tr("Kapitel %d: [b]%d von 5 Sternen[/b] mit %s" % [i + 1, int(d[str(i)][0]), g.roh(str(d[str(i)][1]))])
+	for r in daten().get("alt", {}):
+		alt += ("\n" if alt != "" else "") + tr("Runde %d: zusammen %d von 25 Sternen") % [int(r), int(daten().alt[r])]
 	g.kachel(ra, "f_pokal", Color(0.95, 0.6, 0.35), "Eure Konzerte", alt if alt != "" else tr("Noch keins. Das erste wird unvergesslich."), [])
 	if nein != "":
 		g.hinweis(body, nein)
@@ -574,6 +628,8 @@ func selbsttest() -> Array:
 	var pl := plaetze(26)
 	if pl.size() < 18:
 		f.append("konzert nur %d Plätze" % pl.size())
+	if _programm(1, [-1, 3]) != [main.juke.SONGS.size() + 1, 3] or _programm(2, [999, -1])[0] != main.juke.SONGS.size() + 2:
+		f.append("konzert Programm %s" % str(_programm(1, [-1, 3])))
 	for z in VOR.split(" "):
 		if not z in ["x", "-"] and int(z) > 7:
 			f.append("konzert Vorband Ton " + z)
@@ -593,6 +649,16 @@ func selbsttest() -> Array:
 	main.prog["konzert"] = {"s": {str(fk.kapitel.jetzt()): [4, "A"]}}
 	if hindernis() == "":
 		f.append("konzert zweimal im Kapitel")
+	var runde: int = main.season  # Update 196: neue Runde, neue Plakate
+	main.prog["konzert"] = {"s": {"0": [4, "A"], "3": [5, "A"]}, "hin": 3}
+	main.season = 1
+	_neue_runde()
+	var bleibt := schon(0)
+	main.season = 2
+	_neue_runde()
+	if not bleibt or schon(0) or schon(3) or int(daten().alt.get("1", 0)) != 9 or int(daten().r) != 2:
+		f.append("konzert neue Runde %s" % str(daten()))
+	main.season = runde
 	main.prog["konzert"] = {}
 	if hindernis() != "" and fk.karaoke.phase == "" and not fk.campfest.laeuft() and not (fk.get("bandtour") and fk.bandtour.unterwegs()):
 		f.append("konzert geht nicht: " + hindernis())
@@ -611,6 +677,7 @@ func _ablauf() -> Array:
 	var war := []
 	kap = 0
 	lied_n = 0
+	programm = _programm(0, [-1, -1])
 	stand.rpc("einlass", 0.0, 0, 0.1, 0)
 	for i in 12:
 		if war.is_empty() or war[-1] != phase:
