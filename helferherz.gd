@@ -258,7 +258,7 @@ func erfuellen(s: int, h: Dictionary, was: String) -> bool:
 			if (was == "bett" and bool(h.get("bett", false))) or (was == "hut" and int(h.get("hut", -1)) >= 0):
 				return false
 			if main.money < preis(was):
-				main._tell(s, "Dafür fehlen noch %s Geld." % main.fmt(preis(was) - main.money))
+				main._tell(s, main.geld_fehlt(preis(was)))
 				return false
 			main.money -= preis(was)
 			if was == "bett":

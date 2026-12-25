@@ -21,6 +21,7 @@ const KETTEN_NAMEN := {"zapf": "Herr Zapf zieht um", "suppe": "Die Suppe vom Bä
 const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
 	"zapf4": "Zapf", "suppe4": "Baer", "loch4": "Loch"}
 const TIPPS := [
+	"Tipp: Ab Runde 2 könnt ihr die großen Spaß-Sachen neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
 	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
 	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",

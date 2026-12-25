@@ -22,9 +22,9 @@ const LISTE := {
 	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 12, 0.65, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 12, 0.65, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
-	"krabbe": ["Krabbe Berta", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
-	"krabben_kinder": ["Bertas Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
-	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"krabbe": ["Krabbe Ottilie", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Ottilies Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Ottilie richtig vornehm aus", "ww_krabbe"],
 	"blechdrache": ["Blechdrache Funki", 16, 0.14, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
 	"drachen_baby": ["Drachen-Kind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
 	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
@@ -53,7 +53,7 @@ const GLANZ := {
 	"wippe": ["Glanz für die Wippe", 12, 0.65, "wippe", "Jede Runde bekommt sie eine neue Farbe", "wd_klops"],
 	"karussell": ["Glanz fürs Karussell", 13, 0.4, "karussell", "Jede Runde bekommt es eine neue Farbe", "wd_tier2"],
 	"elefant": ["Glanz für den Elefanten", 14, 0.25, "elefant", "Jede Runde bekommt er eine neue Farbe", "wd_elefant"],
-	"krabbe": ["Glanz für Berta", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
+	"krabbe": ["Glanz für Ottilie", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
 	"blechdrache": ["Glanz für Funki", 16, 0.14, "blechdrache", "Jede Runde bekommt er eine neue Farbe", "ww_drache"],
 	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 17, 0.12, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
 	"kettenflieger": ["Glanz für den Kettenflieger", 19, 0.1, "kettenflieger", "Jede Runde bekommt er eine neue Farbe", "ww_flieger"],
@@ -217,7 +217,7 @@ func _bauen(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 		for id in offen():
 			if teile(id) > 0:
-				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(eintrag(id)[0]), teile(id) + 1, alle_teile(id)])
+				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [eintrag(id)[0], teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
 		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
@@ -325,7 +325,7 @@ func req_kaufen(id: String) -> void:
 		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
 		return
 	if main.money < preis(id):
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(preis(id)))
+		main._tell(s, main.geld_fehlt(preis(id)))
 		return
 	kaufen(id, main._pname(s))
 
@@ -339,13 +339,13 @@ func kaufen(id: String, wer: String) -> void:
 	w.get_or_add("teil", {})[id] = n
 	if n < alle_teile(id):
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(eintrag(id)[0])])
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), eintrag(id)[0]])
 		los.rpc(id)
 		return
 	w.teil.erase(id)
 	_merken(id)
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(eintrag(id)[0])])
+	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, eintrag(id)[0]])
 	da.rpc(id)
 
 

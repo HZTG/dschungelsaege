@@ -631,8 +631,8 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
-	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
-		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
+		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	ort = ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90))  # erst ins Bild, dann den Karten ausweichen
 	var karte: Control = m.stationen.karte if m.stationen else null

@@ -263,6 +263,20 @@ func stufe_fx(n: int) -> void:
 		main.gh.banner("HACKEN-STUFE %d" % n, "Spitzhacke", _neu_text(n), Color(0.85, 0.65, 0.4), "wz_spitzhacke", "fanfare")
 
 
+## Host, aus welt6.sync_neu: wer dazukommt, sieht, welche Felsen schon zerbrochen oder angeschlagen sind
+func sync_neu(id: int) -> void:
+	felsen_stand.rpc_id(id, tot, hp)
+
+
+@rpc("authority", "reliable")
+func felsen_stand(t: Dictionary, h: Dictionary) -> void:
+	tot = t
+	hp = h
+	for id in felsen.keys():  # der nächste Blick in die Runde baut sie richtig auf
+		felsen[id].node.queue_free()
+	felsen.clear()
+
+
 @rpc("authority", "call_local", "reliable")
 func fels_fx(id: int, rest: float, broke: bool) -> void:
 	hp[id] = rest

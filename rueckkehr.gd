@@ -12,7 +12,7 @@ const TAKT := 5.0
 const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine Stelle, ziel genau dorthin."],
 	["st_muehle", "Holz", "Ist der Rucksack voll, bring das Holz zu einem grünen Kreis im Camp."],
 	["st_schmiede", "Axt", "In der Schmiede wird deine Axt besser. Das hilft am meisten."],
-	["t_zone", "Neue Zone", "Fällt den Wächter, sammelt Geld und öffnet die Hecke."],
+	["t_zone", "Neue Zone", "Fällt Bäume, bis euer Level reicht. Fällt dann den Wächter und öffnet die Hecke."],
 	["f_buch", "Verirrt?", "Die Karte oben rechts zeigt dir immer genau ein Ziel. Die Pfeile am Boden führen hin."]]
 
 var acc := 0.0

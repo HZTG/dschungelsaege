@@ -1,7 +1,7 @@
 extends Node
 ## Update 101 (Adrian: "juwelen auf der axt selbst verschiebbar"): [K] hebt die Axt vor die Augen,
-## Runen-Steine anklicken und in eine andere Fassung ziehen. Reihenfolge liegt in cfg "rune_ord" (lokal).
-## shortcut: die Reihenfolge gilt nur auf dem eigenen PC (alle Äxte sehen bei dir gleich aus), Sync erst wenn gewünscht.
+## Runen-Steine anklicken und in eine andere Fassung ziehen. Reihenfolge liegt in cfg "rune_ord".
+## Jeder schickt seine Reihenfolge den anderen (reihe), dann sitzen die Steine auf seiner Axt überall gleich.
 
 var main: Node
 var aktiv := false
@@ -9,10 +9,25 @@ var halter: Node3D
 var axt: MeshInstance3D
 var gezogen := -1
 var hinweis: Label
+var reihen := {}             # Spieler-Nummer -> Reihenfolge der Mitspieler
 var layer: CanvasLayer
 
 const ABST := 0.62
 const GREIF_PX := 46.0
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(func(id): reihe.rpc_id(id, main.rune_reihe()))
+	multiplayer.peer_disconnected.connect(func(id): reihen.erase(id))
+
+
+@rpc("any_peer", "reliable")
+func reihe(r: Array) -> void:
+	var s := multiplayer.get_remote_sender_id()
+	reihen[s] = r.slice(0, main.RUNES.size())
+	var p = main._player(s)
+	if p:
+		p.shown_rune = "-"  # nächster Frame setzt die Steine neu
 
 
 func umschalten() -> void:
@@ -168,6 +183,7 @@ func tauschen(a: int, b: int) -> void:
 	r[b] = x
 	main.cfg["rune_ord"] = r
 	main._save_settings()
+	reihe.rpc(r)
 	for p in main.players_node.get_children():
 		if "shown_rune" in p:
 			p.shown_rune = "-"  # nächster Frame setzt die Steine neu

@@ -141,7 +141,7 @@ func req_los(k: int) -> void:
 		main._tell(s, "Höchstens %d Helfer sind gleichzeitig auf Erkundung." % GLEICHZEITIG)
 		return
 	var d := dauer()
-	hw[k].exp = {"bis": Time.get_unix_time_from_system() + d}
+	hw[k].exp = {"bis": main.zeit() + d}
 	main.hmarkt.traeger_sync.rpc(k, 0)
 	if k < main.workers.size():
 		main.workers[k].pos = _w(TOR_VORN)
@@ -206,7 +206,7 @@ func abladen(hw: Dictionary) -> void:
 func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 	if not hw.has("exp") or node == null:
 		return false
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var bis := float(hw.exp.get("bis", 0.0))
 	var st := int(w.state)
 	if st < 40 or st > 45:
@@ -382,10 +382,10 @@ func req_karte() -> void:
 
 func logbuch_text() -> String:
 	var s := "[b]Expeditions-Logbuch[/b]  (%d Erkundungen)" % int(main.prog.get("ex_n", 0))
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for h in main.prog.get("hw", []):
 		if h.has("exp"):
-			var rest := float(h.exp.get("bis", 0.0)) - jetzt
+			var rest: float = float(h.exp.get("bis", 0.0)) - jetzt
 			s += "\n[color=#2d6a1e]Unterwegs: [b]%s[/b] %s[/color]" % [h.n, "(noch %d Min.)" % maxi(1, ceili(rest / 60.0)) if rest > 0.0 else "(kommt gerade zurück)"]
 	var lg: Array = main.prog.get("exlog", [])
 	if lg.is_empty():
@@ -404,7 +404,7 @@ func karte() -> void:
 	if _schaut(LOG_POS + Vector3(0, 1.5, 0), 5.5, 0.9):
 		st.fremd = [node.global_transform * (LOG_POS + Vector3(1.2, 2.0, -0.5)), main.icon_tex("item_karte"), logbuch_text()]
 	elif _schaut(Vector3(0, 2.0, 0), 8.5, 0.88):
-		var s := "[b]Expeditions-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Rohstoff-Regal.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
+		var s := "[b]Expeditions-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
 		if bf.spaeher_oben():
 			s += "\n[color=#2d6a1e]Ein Späher sitzt auf dem Ausguck: schneller und mehr Funde![/color]"
 		st.fremd = [node.global_position + Vector3(0, 3.6, 0), main.icon_tex("st_huette"), s]
@@ -430,7 +430,7 @@ func selbsttest() -> Array:
 	var log_alt := int(main.prog.get("ex_n", 0))
 	main.hmarkt.traeger[0] = 1
 	req_los(0)
-	if not hw.has("exp") or main.hmarkt.traeger.has(0) or float(hw.exp.bis) <= Time.get_unix_time_from_system():
+	if not hw.has("exp") or main.hmarkt.traeger.has(0) or float(hw.exp.bis) <= main.zeit():
 		f.append("los")
 	main.prog.hw[1].exp = {"bis": 0.0}
 	main.hmarkt.traeger[2] = 1
@@ -448,7 +448,7 @@ func selbsttest() -> Array:
 		main.hmarkt.traeger.clear()
 	hw.erase("exp")
 	# ganze Reise: hin, weg, zurück, abladen
-	hw.exp = {"bis": Time.get_unix_time_from_system() + 3.0}
+	hw.exp = {"bis": main.zeit() + 3.0}
 	main.prog.regal = {}
 	var w := {"pos": _w(TOR_VORN + Vector3(0, 0, -4)), "yaw": 0.0, "state": 0, "t": 0.0}
 	var war := []
@@ -494,7 +494,7 @@ func posen(shot_posen: Array, setze: Callable) -> void:
 		main._pose(node.global_transform * Vector3(1.0, 0.5, -9.0), node.global_transform * Vector3(0, 1.8, 2.0), -0.06)])
 	shot_posen.append(["erkundung_los", func():
 		if main.prog.hw.size() > 2:
-			main.prog.hw[2].exp = {"bis": Time.get_unix_time_from_system() + 600.0}
+			main.prog.hw[2].exp = {"bis": main.zeit() + 600.0}
 			main.workers[2].state = 41
 			main.workers[2].pos = _w(Vector3(0, 0, 3.0))
 		await main.get_tree().create_timer(0.3).timeout

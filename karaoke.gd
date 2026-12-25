@@ -301,7 +301,7 @@ func _urteil() -> void:
 			main._tell(p, "Die Leute werfen Münzen und eine Banane: %s." % main.fmt(g))
 	uhr = 0.0
 	stand.rpc("noten", lied_i, saenger, nt)
-	main._send_team(0, "%s: %d von 30 Punkten für %s." % [tr(LIEDER[lied_i].t), summe, namen] + (" Neuer Rekord!" if rekord else ""))
+	main._send_team(0, "%s: %d von 30 Punkten für %s." % [LIEDER[lied_i].t, summe, namen] + (" Neuer Rekord!" if rekord else ""))
 
 
 # ---------------------------------------------------------------- Alle Rechner

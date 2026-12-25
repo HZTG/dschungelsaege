@@ -768,7 +768,7 @@ func req_ausbau(st: String) -> void:
 		main._tell(s, "Zu wenig Holz im Lager: %d gebraucht, %d da." % [h, main.wood_store])
 		return
 	if main.money < p:
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(p))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.wood_store -= h
 	main.money -= p
