@@ -694,7 +694,7 @@ func _freunde(v: VBoxContainer) -> void:
 		kop.text = "Kopiert!"
 		await get_tree().create_timer(1.5).timeout
 		kop.text = "Kopieren")
-	eigen_hilfe = _satz(eingabe, "", 18)
+	eigen_hilfe = _satz(eingabe, "", 22)
 	netz_zeile = HBoxContainer.new()
 	netz_zeile.add_theme_constant_override("separation", 14)
 	eingabe.add_child(netz_zeile)
@@ -777,17 +777,17 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
 	freunde_rolle.visible = not alle.is_empty()
-	if main.mobile:
-		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	else:
-		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0)
 	_eigener_code()
 	_passen()
 
 
 func _eigener_code() -> void:
 	var code: String = main.einladen.mein_code()
-	var platz: bool = not (main.mobile and stand_karte.visible)  # Handy: Meldung und Einladen passen nicht zusammen aufs Bild
+	var platz: bool = not stand_karte.visible  # Meldung und Einladen passen nicht zusammen aufs Bild
+	if main.mobile:
+		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:  # mit eigenem Code und Schalter bleibt Platz für zwei Freunde, die anderen rollen
+		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0 if stand_karte.visible or main.einladen.netz == null else 165.0)
 	eigen.visible = platz and code != ""
 	eigen_hilfe.visible = platz
 	eigen_code.text = main.SPRACHE.verdecken(code)
@@ -951,6 +951,6 @@ func _freunde_posen(vorn: String) -> void:
 	main.shot_posen.append([vorn + "_netz", func():
 		zeig("freunde")
 		main.einladen.internet(true)
-		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}])])
+		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}, {"code": "KQ3-7XD", "name": "Mia", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
 	main.shot_posen.append([vorn + "_fehler", func(): _stand("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?", false)])

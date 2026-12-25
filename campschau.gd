@@ -354,6 +354,8 @@ static func _acht(main: Node, flug: Camera3D) -> void:
 		for v in [["auge", Vector3(gr * 0.15, 1.7, -float(e[4]) * 0.5 - 2.0 - gr * 0.35), 1.6], ["oben", Vector3(-gr * 0.55, 3.5 + gr * 0.55, -float(e[4]) * 0.5 - gr * 0.55), 0.8], ["seite", Vector3(gr * 0.5 + 2.5, 2.4, -float(e[4]) * 0.5 - 1.0), 1.2]]:
 			main.shot_posen.append(["acht_%s_%s" % [k.to_lower(), v[0]], func():
 				main.day_time = 0.5
+				main.open_overlay("")
+				main.ui_root.visible = false
 				var t := Transform3D(Basis(Vector3.UP, LP.dreh(k)), LP.ort(k))
 				main.local_player.position = t * Vector3(v[1].x, 0.5, v[1].z)
 				await main.get_tree().create_timer(2.5).timeout  # schrift.gd passt Schilder erst in der Nähe ein
