@@ -541,7 +541,7 @@ func selbsttest() -> Array:
 			f.append("einrichten Regal %d: %s" % [st, passt({"m": voll}, "andenken", _alt("andenken", st), st)])
 		var umzug: Dictionary = {"m": {"andenken": 1, "stuhl": 1}, "p": {"andenken": [-0.4, 2.0]}}
 		var neu: bool = ort(umzug, "andenken", st) == ort_von(_alt("andenken", st), st)
-		umzug.p["stuhl"] = [-1.3, -1.4, 0]
+		umzug.p["stuhl"] = [-1.3, 0.3 - main.haus.INNEN[st], 0]
 		if not neu or ort(umzug, "andenken", st) != ort_von([-0.4, 2], st):
 			f.append("einrichten Regal zieht nicht richtig um (Stufe %d)" % st)
 	# jedes Möbel passt irgendwo ins leere Haus, und der Blick findet immer einen Platz im Raum

@@ -121,7 +121,7 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 		p.material_override = _umriss()  # noch nicht geschafft: man sieht schon, was hierher kommt
 		r.add_child(p)
 		pokale[e[0]] = p
-		var hoch := minf(0.24, y + 0.055)  # unten reicht der Zettel nur bis zum Boden
+		var hoch := 0.17 if e[0] == "mega" else minf(0.24, y + 0.055)  # oben ist "POKALE" im Weg, unten der Boden
 		_papier(r, Vector3(0.45, hoch, 0.012), Vector3(x, y + 0.055 - hoch * 0.5, vorn), main.schrift.papier())
 		var s := _schild("", r, Vector3(x, y + 0.055 - hoch * 0.5, vorn - 0.011), 0.1)  # Schild vorne an der Brett-Kante
 		s.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _pokal_schrift übersetzt vor dem Umbrechen

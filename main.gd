@@ -11906,7 +11906,7 @@ func _selftest112(fails: Array) -> void:
 	rangtafel.auffrischen()
 	if float(stats.get(_pname(1), {}).get("gross", 0.0)) < 31.0 or str(rangtafel.zeilen[0][0].text).find(_pname(1)) < 0 or rangtafel.pokale.size() != ERFOLGE.size():
 		f.append("tafel %s" % str(stats.get(_pname(1), {})))
-	if not rangtafel.pokale.baum1.visible or not rangtafel.pokale.zone3.visible or rangtafel.pokale.mrd.visible:
+	if rangtafel.pokale.baum1.material_override or rangtafel.pokale.zone3.material_override or not rangtafel.pokale.mrd.material_override:  # nicht geschafft = grauer Umriss
 		f.append("pokale")
 	stats = st_alt
 	prog.erf = erf_alt
