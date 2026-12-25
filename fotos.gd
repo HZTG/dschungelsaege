@@ -588,7 +588,9 @@ func bauen() -> void:
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
 		var idee = fk.schild(node, IDEEN[i], p + Vector3(0, 0.035, -0.016), 48, Color(0.3, 0.2, 0.12))
-		idee.pixel_size = 0.0021
+		idee.pixel_size = 0.0014
+		idee.width = 330.0
+		idee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		idee.set_meta("schrift_frei", true)
 		rahmen.append({"idee": idee, "quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
 	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])

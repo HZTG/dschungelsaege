@@ -304,8 +304,10 @@ static func _b198(main: Node, bild: Callable) -> void:
 	camp.call("aufgaben", "Aufgaben", Vector3(0.4, 1.8, -4.6), Vector3(0, 1.7, 0), main._ensure_auftraege)
 	camp.call("ritz", "RitzTafel", Vector3(0.3, 1.8, -4.4), Vector3(0, 1.7, 0))
 	camp.call("nacht", "Schaukasten", Vector3(0.2, 1.8, -3.0), Vector3(0, 1.3, 0))
-	var regal: Transform3D = main.funktionen.seefische.node.global_transform
-	bild.call("fische", regal * Vector3(0.3, 1.9, -4.4), regal * Vector3(0, 1.3, 0))
+	sp.append(["fische", func():  # das Regal entsteht erst später, darum hier erst beim Knipsen
+		var regal: Transform3D = main.funktionen.seefische.node.global_transform
+		main._pose(regal * Vector3(0.3, 0.5, -3.8), regal * Vector3(0, 1.3, 0), 0.0)
+		await main.get_tree().create_timer(2.0).timeout])
 	camp.call("karawane", "Karawane", Vector3(2.5, 3.0, -11.0), Vector3(0, 1.0, 0))
 	camp.call("karawane_nah", "Karawane", Vector3(0.0, 1.8, -6.5), Vector3(0, 1.2, 0))
 	var wohnen := func():

@@ -16,5 +16,5 @@ void fragment() {
 	float g = 1.0 - step(0.5, COLOR.a);
 	float welle = 0.72 + 0.28 * sin(TIME * 1.4 * takt - length(lp.xz) * 0.7 + phase);
 	ALBEDO = mix(col, COLOR.rgb * 0.5, g);
-	EMISSION = mix(col * 0.2, COLOR.rgb * glut * welle, g);
+	EMISSION = mix(col * 0.6, COLOR.rgb * glut * welle, g);
 }
