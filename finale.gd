@@ -284,7 +284,7 @@ func _welle_tick(delta: float) -> void:
 		welle = {}
 
 
-func _drop_nuss(p: Vector3) -> void:
+func _drop_nuss(p: Vector3, statt := "") -> void:  # statt: ein anderes Ding aus waechterarten.glb
 	var sh := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 1.4
@@ -302,6 +302,9 @@ func _drop_nuss(p: Vector3) -> void:
 	add_child(sh)
 	var nu := MeshInstance3D.new()
 	nu.mesh = nuss_mesh
+	if statt != "":
+		nu.mesh = main.glb_mesh("res://models/waechterarten.glb", statt)
+		nu.material_override = main.zonen.blick_stoff
 	nu.position = sh.position + Vector3(0, 30, 0)
 	nu.rotation = Vector3(randf(), randf(), randf())
 	nu.visible = false

@@ -78,7 +78,7 @@ def kreise(nr, name, pkt):
     n = neu(20 + nr)
     for x, z, r in pkt:
         k = max(1, round(r * 3))
-        n.klump((x, 0, z), r, lambda q, m: hell(WEISS, .93 + .07 * max(q.z, -.6)), .95, .1); n.klump((x + r * .3, r * .35, z), r * .75, lambda q, m: hell(WEISS, .95 + .06 * max(q.z, -.6)), .95, .12); n.klump((x - r * .3, -r * .35, z), r * .75, lambda q, m: hell(WEISS, .95 + .06 * max(q.z, -.6)), .95, .12)
+        n.klump((x, 0, z), r, lambda q, m: hell(WEISS, .82 + .18 * max(q.z, -.6)), .95, .1); n.klump((x + r * .3, r * .35, z), r * .75, lambda q, m: hell(WEISS, .84 + .16 * max(q.z, -.6)), .95, .12); n.klump((x - r * .3, -r * .35, z), r * .75, lambda q, m: hell(WEISS, .84 + .16 * max(q.z, -.6)), .95, .12)
     fertig(n, "Wolke%d" % nr)
 kreise(0, "Ente", [(-.9, .1, .42), (-.4, 0, .55), (.15, 0, .55), (.6, .2, .45), (.8, .75, .4), (1.25, .7, .2), (1.45, .68, .13), (-1.35, .35, .2)])
 kreise(1, "Herz", [(-.45, .55, .5), (.45, .55, .5), (0, .3, .5), (-.65, .15, .35), (.65, .15, .35), (-.3, -.25, .4), (.3, -.25, .4), (0, -.7, .3), (0, -1.0, .15)])
