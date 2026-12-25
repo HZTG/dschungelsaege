@@ -486,7 +486,7 @@ func posen() -> void:
 		kuer.i = 8
 		kuer.u = 0.2
 		_puppe.call_deferred(), 0.0)
-	f.foto("zw_klatschen", Vector3(0.6, 0.4, -5.4), Z0 + Vector3(0.2, 1.1, 0), func():   # ein Freund klatscht, mit Sachen am Gürtel und Runen auf der Axt
+	f.foto("zw_klatschen", Vector3(-0.4, 0.4, -5.0), Z0 + Vector3(0.5, 1.5, 0), func():   # ein Freund klatscht, mit Sachen am Gürtel und Runen auf der Axt
 		her.call()
 		main.prog["rune"] = {"blitz": 2, "gier": 1, "wind": 3, "schatz": 1}
 		los_fx(77, "Tim", 0)
@@ -499,11 +499,8 @@ func posen() -> void:
 		p.target_pos = p.global_position
 		p.yaw = f.node.global_rotation.y + 1.2
 		p.target_yaw = p.yaw
-		for i in 40:
-			get_tree().create_timer(i * 0.5).timeout.connect(func():
-				if not kuer.is_empty():
-					kuer.u = 0.3
-					klatsch_fx(201))
+		for i in 20:
+			get_tree().create_timer(i * 0.4).timeout.connect(klatsch_fx.bind(201))
 		_puppe.call_deferred(), 0.0)
 	f.foto("t170_zirkus_fenster", Vector3(-2.4, 0.4, -9.4), KASSE + Vector3(0, 1.4, 0.4), func():
 		her.call()
