@@ -45,6 +45,10 @@ static func posen(main: Node, teil: String) -> void:
 			_baeume(main, bild)
 		"ego":
 			_ego(main)
+	if teil.begins_with("b198"):  # Aussehen 160 bis 175: --weltschau=b198 oder b198:tor,karte
+		_b198(main, bild)
+		var nur := teil.get_slice(":", 1).split(",") if ":" in teil else PackedStringArray()
+		main.shot_posen = sp.filter(func(e): return nur.is_empty() or Array(nur).any(func(x): return str(e[0]).begins_with(x)))
 
 
 ## Richtung zum Camp
@@ -231,3 +235,75 @@ static func _ego(main: Node) -> void:
 		main.affen.ego_art = "spritze"
 		main.affen.ego_halt = 0.15
 		await main.get_tree().create_timer(1.0).timeout])
+
+
+static func _b198(main: Node, bild: Callable) -> void:
+	main.unlocked_zone = 25
+	main.prog["inseln"] = true
+	var sp: Array = main.shot_posen
+	var LP = main.LP
+	for z in [2, 3, 5, 6, 21]:
+		var x: Transform3D = main.draussen.wald.tor.ort(z, 0)
+		bild.call("tor%d" % z, x * Vector3(1.0, 2.4, 12.0), x * Vector3(0, 4.6, 0))
+	# Mini-Karte: eigene Figur, echte Kamera, Anzeige an
+	var steh := func(nm: String, p: Vector3, zu: Vector3, ich := false):
+		sp.append([nm, func():
+			main.day_time = 0.45
+			main.ui_root.visible = true
+			main.cfg.minikarte = true
+			main.cfg.minikarte_gr = 1.5
+			main.build_all_near(p)
+			main._pose(p, zu, -0.08)  # stellt auf eigene Augen um
+			if main.local_player.first_person != ich:
+				main.local_player.toggle_view()
+			main.local_player.cam.current = true
+			await main.get_tree().create_timer(2.5).timeout])
+	for k in 3:
+		steh.call("karte_mine%d" % k, main.cave_center(k) + Vector3(3, 0.5, 9), main.cave_center(k), true)
+	steh.call("karte_grotte", main.minen2.grotte(0) + Vector3(0, 0.5, 5), main.minen2.grotte(0), true)
+	steh.call("karte_dorf", main.DOCK_END + Vector3(0, 0.6, -6), main.INSELN[0].pos, true)
+	steh.call("karte_berg", main.INSELN[3].pos + Vector3(-40, 0.5, 10), main.INSELN[3].pos, true)
+	# Blätter vor der Kamera (dritte Person am Waldrand)
+	for i in 5:
+		var p: Vector3 = main._polar([1, 2, 3, 5, 6][i], 1.0 + i * 0.7, 0.5)
+		for t in 40:  # dicht neben einen Baum, die Kamera hängt in der Krone
+			p += Vector3(0.7, 0, 0.45)
+			if main._tree_near(p, 3.2):
+				break
+		steh.call("blatt%d" % i, p + Vector3(0, 0.5, 0), p + Vector3(8, 0, 3))
+	for k in 3:
+		var g: Vector3 = main.minen2.grotte(k)
+		bild.call("grotte%d" % k, g + Vector3(-2, 2.6, 6), g + Vector3(0, 1.0, -4))
+	bild.call("grotte0b", main.minen2.grotte(0) + Vector3(-7, 2.0, -3), main.minen2.grotte(0) + Vector3(4, 1.2, 2))
+	var b: Vector3 = main.INSELN[3].pos
+	var zu: Vector3 = main._flat(main.INSELN[0].pos - b).normalized()
+	bild.call("berg_fern", b + zu * 54.0 + Vector3(0, 9, 0), b + Vector3(0, 8, 0))
+	bild.call("berg_seite", b + zu.rotated(Vector3.UP, 1.9) * 50.0 + Vector3(0, 7, 0), b + Vector3(0, 8, 0))
+	bild.call("berg_fuss", b + zu * 36.0 + Vector3(0, 1.8, 0), b + Vector3(0, 7, 0))
+	bild.call("berg_oben", main.seil_top() + Vector3(-5, 3.0, 7), main.seil_top() + Vector3(0, 1.5, 0))
+	var camp := func(nm: String, ort: String, p: Vector3, z2: Vector3, vor := Callable()):
+		var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
+		bild.call(nm, t * p, t * z2, vor)
+	var anfang := func(): main.unlocked_zone = 1
+	var preis: Node3D = main.price_title.get_parent()
+	bild.call("preis", preis.global_transform * Vector3(1.0, 2.6, -8.5), preis.global_transform * Vector3(0, 3.0, 0), func():
+		main.unlocked_zone = 1
+		main._update_price_board())
+	camp.call("kurs", "HolzKurs", Vector3(0.6, 1.9, -6.5), Vector3(0, 2.4, 0), anfang)
+	camp.call("gesicht", "BilderWand", Vector3(0.2, 1.8, -4.2), Vector3(0, 2.0, 0), main.funktionen.mitspieler.probe)
+	camp.call("fotowand", "FotoWand", Vector3(0.4, 1.9, -5.0), Vector3(0, 1.9, 0))
+	camp.call("aufgaben", "Aufgaben", Vector3(0.4, 1.8, -4.6), Vector3(0, 1.7, 0), main._ensure_auftraege)
+	camp.call("ritz", "RitzTafel", Vector3(0.3, 1.8, -4.4), Vector3(0, 1.7, 0))
+	camp.call("nacht", "Schaukasten", Vector3(0.2, 1.8, -3.0), Vector3(0, 1.3, 0))
+	camp.call("fische", "FischRegal", Vector3(0.3, 1.8, -4.6), Vector3(0, 1.3, 0))
+	camp.call("karawane", "Karawane", Vector3(2.5, 3.0, -11.0), Vector3(0, 1.0, 0))
+	camp.call("karawane_nah", "Karawane", Vector3(0.0, 1.8, -6.5), Vector3(0, 1.2, 0))
+	var wohnen := func():
+		main.unlocked_zone = 12
+		var alle := {}
+		for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
+			alle[n] = {"st": 3, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "teppich": 1, "tisch": 1}}
+		main.prog["haus"] = alle
+	for i in 4:
+		camp.call("innen%d" % i, "Grundstueck%d" % i, Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5), wohnen)
+		camp.call("innen%db" % i, "Grundstueck%d" % i, Vector3(-4.6, 1.8, 2.3), Vector3(-1.4, 1.1, -0.6), wohnen)

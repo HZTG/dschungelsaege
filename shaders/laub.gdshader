@@ -11,7 +11,7 @@ uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
-uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
+uniform int mob_fade = 3;       // 1 = Laub direkt vor der Kamera durchsichtig, 3 = Kamera hinter der Figur: bis zur Figur durchsichtig, Handy: 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
 const float MOB_WEIT = 15.0;
@@ -50,7 +50,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (mob_fade == 1 && clamp((length(VERTEX) - 1.5) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
+	if (mob_fade % 2 == 1 && clamp((length(VERTEX) - (mob_fade == 3 ? 3.6 : 1.5)) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
 		discard;
 	}
 	if (mob_fade == 2) {
