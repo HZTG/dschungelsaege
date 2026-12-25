@@ -72,9 +72,8 @@ func _gast() -> void:
 		4: await _bis("Zweiter mit dem Namen", func(): return main.my_name == "Lina 2" and int(main.my_inv.get("stuhl", 0)) == 0)
 
 
-## Host: ein Gast mit eigenem Ordner. Gibt seine Nummer zurück
-func _dazu(geraet: String, ich: String, r: int) -> int:
-	var vor := multiplayer.get_peers()
+## Host: ein Gast mit eigenem Ordner
+func _starten(geraet: String, ich: String, r: int) -> void:
 	var war := OS.get_environment("XDG_DATA_HOME")
 	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join(lauf + "_" + geraet))
 	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--" + lauf, "--rolle=%d" % r, "--ich=" + ich, "--join=127.0.0.1", "--port=%d" % main.PORT])
@@ -82,6 +81,12 @@ func _dazu(geraet: String, ich: String, r: int) -> int:
 		OS.unset_environment("XDG_DATA_HOME")
 	else:
 		OS.set_environment("XDG_DATA_HOME", war)
+
+
+## Startet einen Gast und wartet, bis er da ist. Gibt seine Nummer zurück
+func _dazu(geraet: String, ich: String, r: int) -> int:
+	var vor := multiplayer.get_peers()
+	_starten(geraet, ich, r)
 	var t := 0.0
 	while t < 200.0:
 		await _warte(0.5)

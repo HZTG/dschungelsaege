@@ -88,6 +88,9 @@ func _process(delta: float) -> void:
 			for a in OS.get_cmdline_user_args():
 				if a.begins_with("--simstand="):
 					main.save_path = a.substr(11)
+					var wirt: String = str(main.SPEICHER.lesen(main.save_path).daten.get("prog", {}).get("wirt", ""))
+					if wirt != "":  # sonst fehlen dem Prüf-Spieler Äxte und Werte-Punkte, die hängen am Namen
+						main.local_player.player_name = wirt
 					main.load_game()
 			main.save_path = "user://sim.json"
 			main.hud2.set_process(false)  # Anzeige braucht hier niemand

@@ -416,7 +416,7 @@ func req_ente(i: int) -> void:
 		return
 	have.append(i)
 	main.prog["enten"] = have
-	var bonus: float = main.zone_value(main.unlocked_zone) * 40.0 * have.size()
+	var bonus: float = main.zone_value(main.unlocked_zone) * 40.0 * main.lohn_mult()
 	main.money += bonus
 	if have.size() >= ENTEN_N:
 		main.money += bonus * 5.0
@@ -540,7 +540,7 @@ func req_gnom(pos: Vector3) -> void:
 		return
 	main.prog["gnom"] = int(main.prog.get("gnom", 0)) + 1
 	main._server_spawn_drop(Vector3(pos.x, 0, pos.z), "juwel", 0)
-	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0
+	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0 * main.lohn_mult()
 	main.money += bonus
 	main._send_team(0, "%s hat Gnom Gustav gefangen! Er rückt einen Juwel und %s raus. (schon %dx gefangen)" % [main._pname(s), main.fmt(bonus), int(main.prog.gnom)])
 

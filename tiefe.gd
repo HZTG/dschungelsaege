@@ -253,7 +253,7 @@ func _offen(i: int) -> bool:
 	d["dran"] = i + 1
 	d["tief"] = int(d.tief) + 1
 	klang.rpc(i, "offen")
-	var geld: float = (40.0 if i == N - 1 else 12.0) * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var geld: float = (40.0 if i == N - 1 else 12.0) * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	main.money += geld
 	for p in main.players_node.get_children():
 		if wo(p.global_position) == i:

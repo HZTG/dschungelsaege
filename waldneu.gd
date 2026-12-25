@@ -149,7 +149,7 @@ func _luft(p: Vector3, r: float) -> float:
 
 ## Host: kleine Belohnung in Stämmen der höchsten freien Zone
 func lohn(staemme: float) -> float:
-	var m: float = staemme * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var m: float = staemme * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	return m
 

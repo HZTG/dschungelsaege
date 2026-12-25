@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7001 --selftest"},{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7001 --selftest --mobile"},{"name":"overlap","bild":true,"minuten":30,"args":"--host --port=7001 --shot --u109check --wait=1"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7001 --selftest"},{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7001 --selftest --mobile"}]

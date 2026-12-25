@@ -65,7 +65,7 @@ func _geben(s: int, z: int, b: int, von: Vector3) -> void:
 	var voll: bool = neu & 7 == 7 and not neu & 16
 	if voll:
 		neu |= 16
-		main.money += main.zone_value(mini(z, main.MAX_ZONE)) * 10.0 * main.mill_mult()
+		main.money += main.zone_value(int(main.unlocked_zone)) * 10.0 * main.lohn_mult()
 	d[str(z)] = neu
 	a[who] = d
 	main.prog["blatt"] = a
