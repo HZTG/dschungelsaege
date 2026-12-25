@@ -230,8 +230,9 @@ func _auffrischen() -> void:
 				if b.bueste:
 					b.bueste.queue_free()
 				b.bueste = _bueste(b.n, 0, fk.umriss())
-				b.name.pixel_size = 0.0045
-				b.name.text = "Wer kommt noch?"
+				var frage := tr("Wer kommt noch?")
+				b.name.pixel_size = minf(0.0045, 0.74 / main.font_bold.get_string_size(frage, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x)
+				b.name.text = frage
 				b.zeile.text = "Hier ist Platz."
 				b.wimpel.visible = false
 			continue

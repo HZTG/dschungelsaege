@@ -165,6 +165,7 @@ func bauen(k: int) -> void:
 		o.position = l[0]
 		o.light_color = l[1]
 		o.light_energy = l[2]
+		o.light_specular = 0.15  # sonst klebt ein greller Fleck auf dem Wasser
 		o.omni_range = l[3]
 		n.add_child(o)
 		if not r.has("licht"):
