@@ -29,6 +29,7 @@ const REIHE := [
 const BAND := [
 	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
 	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
+	["waldlieder", 5, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],  # Update 198
 	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
 	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 	# Update 198

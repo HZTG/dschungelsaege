@@ -523,7 +523,7 @@ func fill() -> void:
 	var ra: GridContainer = g.raster(body)
 	for i in range(1, 26):
 		if i in lieder():
-			g.kachel(ra, "", main.guistil.GOLD, "%d. %s" % [i, LEUTE[i][5]], "von %s" % LEUTE[i][4], [])
+			g.kachel(ra, "lied_w%d" % i, main.guistil.GOLD, "%d. %s" % [i, LEUTE[i][5]], "von %s" % LEUTE[i][4], [])
 	var fehlt := []
 	for i in range(1, mini(main.unlocked_zone, 25) + 1):
 		if not i in lieder():

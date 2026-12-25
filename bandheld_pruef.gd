@@ -10,6 +10,10 @@ func selbsttest() -> Array:
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
+	for z in range(1, 26):  # Update 198
+		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
+	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
+		f.append("bandheld: FEST passt nicht zu den Liedern")
 	f.append_array(BN.selbsttest(INSTR.keys() + [10, 11, 12, BN.HOLZ + 1], false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
 	zupf_lied = [-1, 0, 0]

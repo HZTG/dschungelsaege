@@ -134,22 +134,31 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
+const FEST := 14                # so viele Lieder kann die Band von Anfang an
+
+
 func lieder() -> Array:
 	var out := []
 	for s in main.juke.SONGS:
 		out.append(str(s.t))
 	for l in fk.karaoke.LIEDER:
 		out.append(str(l.t))
+	for z in fk.waldlieder.gebracht():  # Update 198: Lieder aus dem Wald
+		out.append(fk.waldlieder.titel(z))
 	return out
 
 
 ## Jedes Lied hat sein eigenes Bild (art/liedbilder196.py), Lieder aus eigenen Dateien bekommen eins der Instrumente
 func lied_bild(t: String) -> String:
 	var i := lieder().find(t)
+	if i >= FEST:
+		return "lied_w%d" % fk.waldlieder.gebracht()[i - FEST]
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
 func _noten(i: int) -> PackedInt32Array:
+	if i >= FEST:
+		return fk.waldlieder.noten(fk.waldlieder.gebracht()[i - FEST])
 	var n: int = main.juke.SONGS.size()
 	return main.juke.text_notes(main.juke.SONGS[i].n, main.juke.SONGS[i].bpm) if i < n else fk.karaoke.als_lied(i - n)
 
