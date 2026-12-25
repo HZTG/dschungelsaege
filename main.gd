@@ -1179,10 +1179,9 @@ func boni_fest() -> float:
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
 const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
 const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
-const ZAEH_RUNDE := [1.0, 1.0, 1.0]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
-	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
+	return zwischen(ZAEH_Z, ZAEH, z)
 
 
 var hp_alt := PackedFloat32Array()
@@ -11485,11 +11484,11 @@ func _selftest() -> void:
 		prog.upg["domino"] = 8
 		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8) * zaeh(unlocked_zone)
 		for j in range(1, t_pos.size()):
-			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
+			if t_state[j] == 0 and t_zone[j] == 1:
 				var tp := tree_pos(j)
 				for kk in chunk_trees.get(Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK)), PackedInt32Array()):
 					var d := tree_pos(kk).distance_to(tp)
-					if kk != j and t_state[kk] == 0 and t_zone[kk] == 1 and t_hp[kk] <= lim and d > tree_r(j) + 1.0 and d < tree_h(j) - 1.0:
+					if kk != j and t_state[kk] == 0 and t_zone[kk] == 1 and d > tree_r(j) + 1.0 and d < tree_h(j) - 1.0:
 						di = j
 						dj = kk
 						break
@@ -11498,6 +11497,7 @@ func _selftest() -> void:
 		if di < 0:
 			fails.append("domino-suche")
 		else:
+			t_hp[dj] = minf(t_hp[dj], lim)
 			t_state[di] = 1
 			var ddir := _flat(tree_pos(dj) - tree_pos(di)).normalized()
 			fell_tree.rpc(di, ddir)
