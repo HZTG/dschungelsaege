@@ -80,6 +80,12 @@ func flut(m: Vector3, weit: float, von: Array) -> Dictionary:
 	for k in vor:
 		if not zur.has(k):
 			falle.append(vor[k])
+			for v in kanten.get(k, []):
+				if zur.has(v):
+					var o: float = maxf(vor[k].y, vor[v].y) + 1.0
+					var strahl := PhysicsRayQueryParameters3D.create(Vector3(vor[v].x, o, vor[v].z), Vector3(vor[k].x, o, vor[k].z))
+					var runter := PhysicsRayQueryParameters3D.create(Vector3(vor[k].x, o, vor[k].z), vor[k] + Vector3(0, 0.2, 0))
+					print("WP kante ", vor[v] - m, " nach ", vor[k] - m, " wand ", not raum.intersect_ray(strahl).is_empty(), " drunter ", not raum.intersect_ray(runter).is_empty())
 	return {"da": vor.values(), "falle": falle, "loch": loch}
 
 func hin(p: Vector3) -> void:
@@ -144,6 +150,21 @@ func lauf() -> void:
 	var dr: Node = main.draussen
 	await warte(60)
 	print("WP START ", teile, " season ", main.season)
+	if "kand" in teile:
+		var alt: Vector3 = main.waechter.waechter_pos(5)
+		var tab: Array = (main.draussen.spaet._meiden(4) + main.draussen.spaet._meiden(5) + main.draussen.ecken.kreise() + main.draussen.wald.kreise()).filter(func(m): return main._flat(m[0]).distance_to(main._flat(alt)) > 0.1)
+		tab.append([main.funktionen.zonenleute.ort(4).p, 3.0])
+		for dx in range(-40, 41, 5):
+			for dz in [0, 6]:
+				var kp: Vector3 = alt + Vector3(10 + dx, 0, dz)
+				var lf := 1e9
+				var lw := []
+				for m in tab:
+					var fr: float = main._flat(m[0]).distance_to(main._flat(kp)) - float(m[1])
+					if fr < lf:
+						lf = fr
+						lw = [m[0] - kp, m[1]]
+				print("WP kand ", dx, " ", dz, " luft %.1f " % lf, lw, " weg2 ", main._on_trail(kp, 4.0), " weg6 ", main._on_trail(kp, 8.0), " zone ", main.zone_at(kp), " frei_halten ", main.draussen.frei_halten(kp))
 	if "geo" in teile:
 		for z in range(3, 26):
 			var w: Vector3 = main.waechter.waechter_pos(z)
@@ -208,15 +229,15 @@ func lauf() -> void:
 					await platz("laster%d" % z, main._flat(tp), 3.5, ring(main._flat(tp), 9.0))
 				await platz("lichtung%d" % z, main._flat(main.lichtung_pos(z)), 5.0, ring(main._flat(main.lichtung_pos(z)), 13.0))
 	if "spaet" in teile:
-		for z in dr.spaet.DINGE:
+		for z in ([25] if "kurz" in teile else dr.spaet.DINGE):
 			var o: Dictionary = dr.spaet.ort(z)
 			bau_ = func(): if dr.spaet.dinge[z].node == null: dr.spaet.errichten(z)
 			await platz("spaet%d_%s" % [z, dr.spaet.DINGE[z][1]], o.p, dr.spaet.DINGE[z][2], [o.weg])
 		bau_ = Callable()
 		var wo: Dictionary = dr.spaet.wald_orte()
-		for k in wo:
+		for k in ([] if "kurz" in teile else wo):
 			await platz("wunsch_%s" % k, wo[k].p, float(dr.spaet.WALDWUNSCH[k][1]), [wo[k].weg])
-		for i in dr.verborgen.ORTE.size():
+		for i in ([6, 12] if "kurz" in teile else range(dr.verborgen.ORTE.size())):
 			var o: Dictionary = dr.verborgen.ort(i)
 			bau_ = func(): if dr.verborgen.dinge[i].node == null: dr.verborgen.errichten(i)
 			await platz("verb%d_%s" % [i, dr.verborgen.ORTE[i][4]], o.p, dr.verborgen.ORTE[i][3], [o.get("weg", o.p)])

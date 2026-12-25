@@ -2071,7 +2071,7 @@ func _build_world() -> void:
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
 	var pt := Timer.new()  # Update 110: Leistung, kleine Dinge weit weg nicht zeichnen, Kleinkram ohne Schatten
-	pt.wait_time = 60.0
+	pt.wait_time = 10.0  # Update 201: 60 s ließen eine neue Zone beim Durchlaufen ganz ohne Sichtweiten und große Netze
 	pt.autostart = true
 	pt.timeout.connect(perf_tune)
 	add_child(pt)
@@ -3712,7 +3712,7 @@ func _specials_tick(delta: float) -> void:
 				set_special_hp.rpc(id, s.hp)
 
 
-## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwanzigste in einem
+## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
 func _besonderer_platz(ab: int, luft: float) -> Vector3:
 	var pos := Vector3.ZERO
@@ -11527,6 +11527,12 @@ func _selftest() -> void:
 			if t_state[dj] == 0:
 				fails.append("domino")
 		prog.upg["domino"] = dom_alt
+		for fp: Vector3 in [_truck_spots(1)[0], draussen.posten.spot(1).pos, funktionen.zonenleute.ort(1).p]:  # Runde 201: Goldbaum im Laster
+			if _besonderer_frei(fp, 4.0, 1):
+				fails.append("besonderer Baum darf in %s stehen" % fp)
+		var fplatz := range(40).map(func(_i): return _besonderer_platz(1, 4.0))
+		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
+			fails.append("besonderer Baum findet keinen freien Platz")
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout

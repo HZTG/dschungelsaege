@@ -508,7 +508,7 @@ func _aufbauen() -> void:
 				cs.position.y = TROMMEL_H / 2.0
 				k.add_child(cs)
 				tr_.add_child(k)
-				tr_.rotation.y = atan2(o.x - s.pos.x, o.z - s.pos.z)  # der Mast mit dem Wimpel steht hinten, zum Wächter hin
+				tr_.rotation.y = atan2(o.x - s.pos.x, o.z - s.pos.z) + PI  # der Mast mit dem Wimpel steht außen, sonst verschwindet er vor dem Stamm
 				var wi := _ding("T_Wimpel")   # Runde 201: von weitem zu sehen, auch hinter Büschen
 				teile.pop_back()
 				wi.reparent(tr_, false)
