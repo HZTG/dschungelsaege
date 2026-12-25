@@ -1,0 +1,39 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://finale.gd".
+          at: GDScript::reload (res://main.gd:1607)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://finale.gd".
+          at: GDScript::reload (res://main.gd:1607)
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://waechter.gd".
+          at: GDScript::reload (res://main.gd:1643)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://waechter.gd".
+          at: GDScript::reload (res://main.gd:1643)
+ERROR: Failed to load script "res://main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
+HAENGT, Stapel 0: ['            stack_dump                              G         ']
+HAENGT, Stapel 1: ['            stack_dump                              G         ']
+HAENGT, Stapel 2: ['            stack_dump                              G         ']
+top - 13:00:15 up 6 min,  0 users,  load average: 0.03, 0.11, 0.07
+Threads:  12 total,   0 running,  12 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni, 97.6 id,  2.4 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15983.0 total,  12002.6 free,   1235.4 used,   3113.2 buff/cache     
+MiB Swap:   3072.0 total,   3072.0 free,      0.0 used.  14747.6 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2375 runner    20   0  931172 388260  64836 S   0.0   2.4   0:01.55 g
+   2378 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2379 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2380 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2381 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2382 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2383 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.52 g
+   2385 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.09 g
+   2386 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.29 g
+   2387 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.04 g
+   2388 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.00 g
+   2389 runner    20   0  931172 388260  64836 S   0.0   2.4   0:00.03 g
+/usr/bin/gdb
+Could not attach to process.  If your uid matches the uid of the target
+process, check the setting of /proc/sys/kernel/yama/ptrace_scope, or try
+again as the root user.  For more details, see /etc/sysctl.d/10-ptrace.conf
+FERTIG code=125 sekunden=340
