@@ -806,8 +806,8 @@ func _zone() -> Dictionary:
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": "Neue Holzart %s, dickere Bäume. Danach ist vieles billiger. So viele Stämme musst du für den nächsten Rucksack verkaufen:" % main.ZONES[nz].wood,
-		"vorher": main.staemme_text(main.rucksack_staemme(z)), "nachher": main.staemme_text(main.rucksack_staemme(nz)),
+		"effekt": "Neue Holzart %s, dickere Bäume. Danach ist vieles billiger. Ein Beispiel, in Stämmen gerechnet:" % main.ZONES[nz].wood,
+		"vorher": main.staemme_text(100), "nachher": main.staemme_text(main.staemme_danach(z)),
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 

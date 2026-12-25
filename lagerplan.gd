@@ -87,7 +87,7 @@ const PLAN := {
 	"auktion": [-45.1, 278.0, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
 	"Karawane": [-17.8, 289.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
 	"Brot": [-55.5, 277.5, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
-	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Holzpreise", "handel"],
+	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Tagesangebot", "handel"],
 	"AffenStand": [-50.8, 278.3, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
 	"Laster": [-27.6, 291.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
 	"hafen": [-23.1, 308.0, 0.0, 7.0, 7.0, "Luftschiff", "handel"],

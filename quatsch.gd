@@ -259,13 +259,18 @@ func stamm_mehr(peer: int) -> int:
 	return 1 if main._srv_buff(peer, "zusammen") and randf() < 0.05 else 0
 
 
-## Bossbäume: zu zweit 1,33-mal, zu dritt 1,67-mal, zu viert doppelt so zäh (main._damage_special teilt den Schaden)
-func zaeh(typ: String, n := -1) -> float:
-	if not typ in ["boss", "mega", "ent", "waechter", "nebelriese"]:
-		return 1.0
-	if n < 0:
-		n = main.players_node.get_child_count()
-	return 1.0 + (clampi(n, 1, 4) - 1) / 3.0
+## Bosse und besondere Bäume werden mit jedem Freund zäher, der gerade dabei ist (main._damage_special teilt den Schaden)
+const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.3}
+const DABEI := 50.0            # so nah muss er dafür sein
+
+func zaeh(typ: String, n: int) -> float:
+	var z: float = 1.0 + float(MEHR.get(typ, 0.0)) * (maxi(n, 1) - 1)
+	return z * (1.0 + (clampi(n, 1, 4) - 1) / 3.0) if typ in ["boss", "ent", "waechter", "nebelriese"] else z
+
+
+## Wie viele stehen hier in der Nähe? Mindestens einer
+func hier(o: Vector3) -> int:
+	return maxi(1, main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(main._flat(o)) < DABEI).size())
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -284,6 +289,18 @@ func sagen(peer: int, text: String, sek := 4.5) -> void:
 	b.text = text
 	b.visible = true
 	b.set_meta("bis", Time.get_ticks_msec() + int(sek * 1000.0))
+
+
+func _nur_nahe() -> bool:
+	var o: Vector3 = main.local_player.global_position
+	var alt := hier(o)
+	var gast: Node3D = main._spawn_player(78)
+	gast.global_position = o + Vector3(400, 0, 0)
+	var weit := hier(o)
+	gast.global_position = o + Vector3(10, 0, 0)
+	var nah := hier(o)
+	gast.free()
+	return weit == alt and nah == alt + 1
 
 
 # ================================================================ Alle: was man sieht
@@ -1069,7 +1086,7 @@ func selbsttest() -> Array:
 	var alt: Dictionary = main.prog.duplicate(true)
 	var geld: float = main.money
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
-	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 4) - 2.0) > 0.001 or zaeh("gold", 4) != 1.0 or zaeh("mega", 9) > 2.001:
+	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 2) - 2.0) > 0.001 or absf(zaeh("gold", 2) - 1.3) > 0.001 or zaeh("knoten", 4) != 1.0 or not _nur_nahe():
 		f.append("team: Boss-Zähigkeit")
 	if schicht(0) != 0 or schicht(4) != 1 or schicht(99) != 3:
 		f.append("team: Sägemehl-Schichten")

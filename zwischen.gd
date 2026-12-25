@@ -8,8 +8,8 @@ extends "res://waldding.gd"
 
 const FIG := preload("res://figuren.gd")
 const NEU := 8.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 13 Minuten
-const NEU_SPAET := 5.0 * 60.0  # Update 197: in den Zonen 19 bis 23 wartete man am Ende 9 bis 12 Minuten auf die nächste Hecke
-const SPAET := 19
+const NEU_SPAET := 5.0 * 60.0  # Update 197: in den Zonen 18 bis 23 wartete man am Ende 9 bis 12 Minuten auf die nächste Hecke
+const SPAET := 18
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler"]
 const LOHN := 6.0
@@ -74,7 +74,7 @@ func fertige() -> Array:
 func _sig() -> int:
 	var p: Dictionary = main.prog
 	return hash([main.unlocked_zone, main.tool_tier(), main.weapon_level, p.get("st_lvl", {}), main.faehig.LISTE.keys().map(func(k): return p.get(k, 0)), p.get("eck", {}).get("f", {}),
-		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), main.funktionen.wunder.anzahl()])
+		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), p.get("wuensche", {}), p.get("wubau", {}).get("teil", {}), main.funktionen.wunder.anzahl()])
 
 
 func takt(an: bool) -> void:

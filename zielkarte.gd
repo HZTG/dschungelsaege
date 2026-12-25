@@ -7,12 +7,12 @@ const BREITE := 380.0
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
-## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Unbekannte heißen "Hör auf Lumi", dann steht ihr Satz darunter.
+## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
 const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"zeit": ["fee", "Lumi erzählt was"], "werte": ["f_stern", "Verteil deinen Punkt"]}
+	"werte": ["f_stern", "Verteil deinen Punkt"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -159,6 +159,8 @@ func _lumi(tut: Node) -> Dictionary:
 		return {}
 	var s: Array = tut.schritte[i]
 	var bed := str(s[3])
+	if bed == "zeit":
+		return {}  # Lumi erzählt nur etwas, zu tun ist nichts: hier bleibt das Hauptziel stehen
 	if tut.bau_k != "":
 		var k: String = tut.bau_k
 		var bb: Node = main.baustellen
@@ -169,7 +171,7 @@ func _lumi(tut: Node) -> Dictionary:
 			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else "Lumi zeigt dir den Weg.", tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -342,14 +344,11 @@ func selbsttest() -> Array:
 	if m.unlocked_zone < m.MAX_ZONE:  # die Zahlen im Hecken-Fenster: danach zahlt der Verkauf genau das
 		var uz: int = m.unlocked_zone
 		var soll := [m.stamm_geld(uz, uz + 1), m.stamm_geld(uz + 1, uz + 1)]
-		for z in range(1, m.MAX_ZONE):  # Update 197: die Stämme im Hecken-Fenster stimmen und werden nie mehr
-			m.unlocked_zone = z
-			var bald: int = m.rucksack_staemme(z + 1)
-			if bald > m.rucksack_staemme(z):
-				f.append("zielkarte: Rucksack kostet nach Zone %d mehr Stämme" % z)
-			m.unlocked_zone = z + 1
-			if bald != ceili(m.bag_price() / m.stamm_geld(z + 1, z + 1)):
-				f.append("zielkarte: Stämme im Hecken-Fenster falsch, Zone %d" % z)
+		for z in range(1, m.MAX_ZONE):  # Update 197: das Beispiel im Hecken-Fenster, 100 Stämme jetzt sind genauso viel wie "danach"
+			var preis: float = 100.0 * m.stamm_geld(z, z) / m.market_f(z) / m.geld_s(z)
+			var soll_n := ceili(preis * m.geld_s(z + 1) / (m.stamm_geld(z + 1, z + 1) / m.market_f(z + 1)) - 0.0001)
+			if absi(m.staemme_danach(z) - soll_n) > 1 or soll_n >= 100:
+				f.append("zielkarte: Stämme im Hecken-Fenster, Zone %d: %d statt %d" % [z, m.staemme_danach(z), soll_n])
 		m.unlocked_zone = uz
 		m.unlocked_zone = uz + 1
 		if not is_equal_approx(soll[0], m.stamm_geld(uz, uz + 1)) or not is_equal_approx(soll[1], m.zone_value(uz + 1) * m.mastery_mult(uz + 1) * m.market_f(uz + 1) * m.sell_mult(me) * m.holzhof.vielfalt_mult()):
@@ -383,6 +382,8 @@ func selbsttest() -> Array:
 		if not leisten().is_empty():
 			arten["leisten"] = true
 		arten[str(g.get("id", "")).get_slice("_", 0).rstrip("0123456789")] = true
+		if c[5] < m.tutor.schritte.size() and str(g.get("text", "")) == str(m.tutor.schritte[c[5]][1]):
+			f.append("zielkarte: Lumis Satz steht doppelt da: %s" % g.text)
 		if str(g.get("titel", "")) == "" or str(g.get("text", "")) == "":
 			f.append("zielkarte: leer bei %s" % [c])
 		if str(g.get("icon", "")) == "" or m.icon_tex(g.icon) == null:

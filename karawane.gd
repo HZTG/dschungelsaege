@@ -36,6 +36,13 @@ var _strecke: Array = []     # Weg der Tiere bis zum Markt
 const PFAD_K := 3            # Trampelpfad im Westen
 var zeit_force := -1.0          # nur Tests/Bilder: tut so, als wäre Besuchstag um diese Uhrzeit
 var phase_alt := ""
+## Runde 196: solange der Platz leer ist, stehen verpackte Stände und Wimpel da, und ein Schild sagt, wann es losgeht
+const SCHILD := Vector3(-5.4, 0, -3.2)
+var schild_n: Node3D
+var schild_txt: Label3D
+var warte: Node3D
+var warte_form: StaticBody3D
+var warte_t := 0.0
 var sig := ""
 var tick := 0.0
 var kipp := 0.0
@@ -203,6 +210,73 @@ func bauen() -> void:
 		node.add_child(t)
 		tiere.append(t)
 	node.visible = false
+	_warte_bauen()
+
+
+func _teil198(eltern: Node3D, mesh: String, pos: Vector3, ry := 0.0) -> MeshInstance3D:
+	var mi: MeshInstance3D = main.funktionen.teil(eltern, "schau198", mesh, pos, ry)  # art/schau198.py
+	mi.material_override = main.zonen.blick_stoff
+	mi.visibility_range_end = 120.0
+	return mi
+
+
+func _warte_bauen() -> void:
+	schild_n = Node3D.new()
+	schild_n.name = "KaraSchild"
+	main.add_child(schild_n)
+	schild_n.global_transform = node.global_transform * Transform3D(Basis(), SCHILD)
+	_teil198(schild_n, "KaraSchild", Vector3.ZERO)
+	schild_txt = d.schild("", schild_n, Vector3(0, 1.55, -0.115), 44, Color(0.3, 0.15, 0.07), PI)
+	schild_txt.set_meta("schrift_frei", true)
+	schild_txt.visibility_range_end = 40.0
+	main.funktionen.kollision(schild_n, [[Vector3(2.8, 2.6, 0.3), Vector3(0, 1.3, 0)]])
+	warte = Node3D.new()
+	warte.name = "KaraWarten"
+	main.add_child(warte)
+	warte.global_transform = node.global_transform
+	var kisten := []
+	for i in STAENDE.size():
+		var sp: Vector3 = STAENDE[i]
+		_teil198(warte, "KaraBuendel%d" % i, sp, atan2(sp.x, sp.z))
+		kisten.append([Vector3(1.6, 1.1, 1.6), sp + Vector3(0, 0.55, 0)])
+	warte_form = main.funktionen.kollision(warte, kisten)
+	var pf := [Vector3(-6.0, 0, 3.2), Vector3(-2.1, 0, 4.76), Vector3(2.1, 0, 4.76), Vector3(6.0, 0, 3.2)]  # hinter den Bündeln, je 4,2 m
+	for i in pf.size():
+		_teil198(warte, "KaraPfahl", pf[i])
+		if i > 0:
+			var v: Vector3 = pf[i] - pf[i - 1]
+			_teil198(warte, "KaraWimpel", pf[i - 1], atan2(-v.z, v.x))
+
+
+## Echte Minuten bis zum nächsten Besuch
+func minuten() -> int:
+	var tage_hin := posmod(1 - tage(), 3)
+	if tage_hin == 0 and _t() >= KOMMT:
+		tage_hin = 3
+	return maxi(1, ceili((tage_hin + KOMMT - _t()) * main.DAY_SECONDS / 60.0))
+
+
+func schild_text(ph: String) -> String:
+	match ph:
+		"":
+			var n := minuten()
+			return tr("Die Karawane kommt\nin %d Minuten.") % n if n > 1 else tr("Die Karawane kommt\nin einer Minute.")
+		"kommt", "aufbau":
+			return tr("Die Karawane\nist gleich da!")
+		"offen":
+			return tr("Die Karawane ist da.\nSie bleibt bis zum Abend.")
+	return tr("Die Karawane zieht weiter.\nBis bald!")
+
+
+func _warten(ph: String) -> void:
+	var zu: bool = main.baustellen.zu("Karawane")
+	schild_n.visible = not zu
+	var leer: bool = not zu and ph in ["", "kommt"]
+	if warte.visible != leer or warte_form.get_child(0).disabled == leer:
+		warte.visible = leer
+		for c in warte_form.get_children():
+			c.set_deferred("disabled", not leer)
+	schild_txt.text = schild_text(ph)
 
 
 func _ware_zeigen(mi: MeshInstance3D, w: String) -> void:
@@ -222,6 +296,10 @@ func _process(delta: float) -> void:
 			main.play_sfx("fanfare", node.global_position, -6.0, 1.2)
 		phase_alt = ph
 	node.visible = ph != ""
+	warte_t -= delta
+	if warte_t <= 0.0:
+		warte_t = 1.0
+		_warten(ph)
 	if ph == "":
 		return
 	var t := _t()
@@ -454,6 +532,8 @@ func selbsttest() -> Array:
 	zeit_force = 0.1
 	if phase() != "":
 		f.append("karawane frueh " + phase())
+	if minuten() < 1 or minuten() > 37 or not "%d" % minuten() in schild_text(""):  # drei Spieltage sind 36 Minuten
+		f.append("karawane schild %d %s" % [minuten(), schild_text("")])
 	zeit_force = 0.5
 	if not offen():
 		f.append("karawane offen")

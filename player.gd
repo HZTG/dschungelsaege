@@ -434,7 +434,7 @@ func sicht_oben(an: bool) -> void:
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
 	cam.fov = MOB_FOV if an else float(main.cfg.fov)
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
-		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
+		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
 	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
@@ -454,6 +454,12 @@ func toggle_view() -> void:
 	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
+	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
+
+
+## Wie weit das Laub vor der Kamera durchsichtig ist (laub.gdshader)
+func laub_fade() -> int:
+	return 1 if first_person else 3
 
 
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
@@ -1520,7 +1526,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+	if pname != roh_name and not has_meta("getauft"):  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
 		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
