@@ -1,7 +1,7 @@
 """Titelbild und Steam-Bilder: Holzfäller vor dem riesigen Baum, nur aus Modellen und Texturen des Spiels.
 Aufruf: python art/titelbild.py AUSGABEORDNER [FORMAT ...] [--schnell]     (Blender-Python, Cycles)
-Formate stehen in FORMATE. Kleine Größen (460x215, 616x353) werden aus den großen verkleinert."""
-import bpy, math, os, sys, random
+--freunde: vier Freunde und die Affen (Steam-Kapseln, FREUNDE statt FORMATE). Den Namen setzt art/steamlogo.py darauf."""
+import bpy, bmesh, math, os, sys, random
 from mathutils import Vector
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,6 +17,17 @@ FORMATE = {
     "hero_3840x1240": (3840, 1240, (-1.5, 9.4, 0.95), (-1.75, 0, 1.6), 30.5),
     "seite_1438x810": (1438, 810, (3.4, 9.6, 1.5), (-1.3, -4, 3.6), 25),
 }
+FREUNDE = {
+    "main_1232x706": (1232, 706, (0.0, 9.0, 1.1), (0.0, 0, 2.7), 34.5),
+    "header_920x430": (920, 430, (0.0, 8.6, 1.2), (0.0, 0, 2.3), 34),
+    "small_924x348": (924, 348, (0.0, 8.6, 1.3), (0.0, 0, 2.7), 35),
+    "vertical_748x896": (748, 896, (0.0, 10.0, 1.2), (0.0, 0, 3.3), 43),
+    "library_600x900": (600, 900, (0.0, 10.4, 1.2), (0.0, 0, 3.55), 40),
+    "hero_3840x1240": (3840, 1240, (0.0, 11.4, 1.25), (0.0, 0, 1.75), 38),
+}
+VIER = "--freunde" in sys.argv
+if VIER:
+    FORMATE = FREUNDE
 random.seed(5)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -121,68 +132,163 @@ for o, m in ((s["MegaStamm"], RINDE), (s["MegaKrone"], LAUB)):
     for p in o.data.polygons:
         p.use_smooth = False
 
-# ---------------------------------------------------------------- Holzfäller mit Axt auf der Schulter
-h = laden("holzfaeller", None)
-karo = bpy.data.images.new("karo", 4, 4)
-A, B = (0.8, 0.09, 0.07), (0.2, 0.03, 0.04)
-px = []
-for y in range(4):
-    for x in range(4):
-        c = tuple(a + (1 - a) * 0.12 for a in A) if x == 0 and y == 0 else (B if x == 0 or y == 0 else A)
-        px += list(c) + [1]
-karo.pixels = px
-held = leer("Held", (0.55, 1.7, 0.06))
-held.rotation_euler = (0, 0, math.radians(-22))
-for n, o in h.items():
-    o.parent = held
-    for m in o.data.materials:
-        b = m.node_tree.nodes["Principled BSDF"]
-        if m.name.startswith("Shirt") and "Cuff" not in m.name:
-            im = m.node_tree.nodes.new("ShaderNodeTexImage")
-            im.image, im.interpolation, im.projection = karo, "Closest", "BOX"
-            co, mp = m.node_tree.nodes.new("ShaderNodeTexCoord"), m.node_tree.nodes.new("ShaderNodeMapping")
-            mp.inputs["Scale"].default_value = (4.6,) * 3
-            m.node_tree.links.new(co.outputs["Object"], mp.inputs[0])
-            m.node_tree.links.new(mp.outputs[0], im.inputs[0])
-            m.node_tree.links.new(im.outputs[0], b.inputs["Base Color"])
-        elif m.name.startswith("BeardLight"):
-            pixel(m, "mix_haar", lin((0.62, 0.32, 0.14)))
-        elif m.name.startswith("Beard"):
-            pixel(m, "mix_haar", lin((0.5, 0.22, 0.08)))
-        elif m.name.startswith("Hat"):
-            pixel(m, "mix_stoff", lin((0.25, 0.25, 0.3)))
-
-
 def gelenk(o, x=0.0, y=0.0, z=0.0):
     o.rotation_mode = "XYZ"
     o.rotation_euler = (math.radians(x), math.radians(y), math.radians(z))
 
 
-gelenk(h["ArmR"], 0, -142, 0)      # Axt hoch
-gelenk(h["ArmL"], 18, 38, 0)
-gelenk(h["Head"], 6, 0, 12)
-gelenk(h["LegL"], 10, 4, 0)
-gelenk(h["LegR"], -8, -5, 0)
-axt = laden("werkzeug", {"Tool1"})["Tool1"]
-axt.parent = held
-axt.rotation_mode = "XYZ"
-axt.location = (0.38 + 0.52 * math.sin(math.radians(142)), 0.03, 1.12 - 0.52 * math.cos(math.radians(142)))
-gelenk(axt, 0, 14, 90)
-axt.scale = (1.25,) * 3
+def karohemd(A, B):
+    px = []
+    for y in range(4):
+        for x in range(4):
+            px += list(tuple(a + (1 - a) * 0.12 for a in A) if x == 0 and y == 0 else (B if x == 0 or y == 0 else A)) + [1]
+    im = bpy.data.images.new("karo", 4, 4)
+    im.pixels = px
+    return im
 
-# ---------------------------------------------------------------- Affe auf der Wurzel
-aff = laden("affe", None)
-affe = leer("Affe", (-2.75, 0.2, 0.46))
-affe.rotation_euler = (0, 0, math.radians(-38))
-affe.scale = (0.95,) * 3
-for o in aff.values():
-    o.parent = affe
-# er sitzt auf einem Stumpf
-roh = laden("baeume", {"StammWurzel"})["StammWurzel"]
-roh.hide_render = True
-stumpf = kopie(roh, (-2.75, 0.2, 0.25), 0.4, (0.62, 0.62, 0.62), neu("RindeStumpf", "mix_rinde", lin((0.5, 0.34, 0.2)), gr=0.8))
-bpy.ops.mesh.primitive_cylinder_add(vertices=9, radius=0.55, depth=0.08, location=(-2.75, 0.2, 0.6))
-bpy.context.object.data.materials.append(neu("Schnitt", "mix_holz_glatt", lin((0.93, 0.74, 0.45))))
+
+def anziehen(h, held, karo, muetze, bart, bart_hell):
+    for o in h.values():
+        o.parent = held
+        for m in o.data.materials:
+            if m.name.startswith("Shirt") and "Cuff" not in m.name:
+                n, l = m.node_tree.nodes, m.node_tree.links
+                im = n.new("ShaderNodeTexImage")
+                im.image, im.interpolation, im.projection = karo, "Closest", "BOX"
+                co, mp = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMapping")
+                mp.inputs["Scale"].default_value = (4.6,) * 3
+                l.new(co.outputs["Object"], mp.inputs[0])
+                l.new(mp.outputs[0], im.inputs[0])
+                l.new(im.outputs[0], n["Principled BSDF"].inputs["Base Color"])
+            elif m.name.startswith("BeardLight"):
+                pixel(m, "mix_haar", bart_hell)
+            elif m.name.startswith("Beard"):
+                pixel(m, "mix_haar", bart)
+            elif m.name.startswith("Hat"):
+                pixel(m, "mix_stoff", muetze)
+
+
+def in_die_hand(o, held, seite, winkel, dreh, gr):
+    """winkel wie beim Arm (gelenk y), Hand 0.52 unter der Schulter"""
+    a = math.radians(winkel)
+    o.parent, o.rotation_mode = held, "XYZ"
+    o.location = (seite * 0.38 - 0.52 * math.sin(a), 0.03, 1.12 - 0.52 * math.cos(a))
+    gelenk(o, *dreh)
+    o.scale = (gr,) * 3
+
+
+def muetze_ab(kopf):
+    """Mütze und Bommel als eigenes Teil"""
+    n = kopf.copy()
+    n.data = kopf.data.copy()
+    sc.collection.objects.link(n)
+    for o, weg in ((kopf, True), (n, False)):
+        nr = {i for i, m in enumerate(o.data.materials) if m.name.startswith(("Hat", "Wool"))}
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in nr) == weg], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    return n
+
+
+def affe_neu(ort, dreh, gr=0.95):
+    t = laden("affe", None)
+    e = leer("Affe", ort)
+    e.rotation_euler, e.scale = (0, 0, math.radians(dreh)), (gr,) * 3
+    for o in t.values():
+        o.parent = e
+    return t, e
+
+
+def stamm(ort, rot, laenge, dick, eltern=None):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=dick, depth=laenge)
+    o = bpy.context.object
+    o.data.materials.append(HOLZ_RINDE)
+    o.data.materials.append(HOLZ_SCHNITT)
+    for p in o.data.polygons:
+        p.material_index = 1 if abs(p.normal.z) > 0.9 else 0
+    o.parent, o.location = eltern, ort
+    gelenk(o, *rot)
+    return o
+
+
+if VIER:
+    HOLZ_RINDE = neu("RindeRolle", "mix_rinde", lin((0.52, 0.34, 0.2)), gr=0.9)
+    HOLZ_SCHNITT = neu("Schnitt", "mix_holz_glatt", lin((0.95, 0.76, 0.46)))
+    ROT, BLAU, GRUEN, GELB = [karohemd(tuple(lin(a)), tuple(lin(b))) for a, b in (((0.9, 0.16, 0.14), (0.24, 0.05, 0.05)), ((0.2, 0.42, 0.9), (0.05, 0.06, 0.24)), ((0.24, 0.66, 0.28), (0.05, 0.2, 0.06)), ((1.0, 0.8, 0.15), (0.12, 0.1, 0.1)))]
+    # Ort, Drehung, Hemd, Mütze, Bart, ArmR, ArmL, Kopf
+    LEUTE = [((0.62, 2.0, 0.0), -10, ROT, (0.25, 0.25, 0.3), (0.55, 0.24, 0.08), (0, -142, 0), (18, 38, 0), (4, -6, 8)),
+             ((-0.75, 1.55, 0.0), 12, BLAU, (0.92, 0.2, 0.15), (0.95, 0.76, 0.36), (0, -10, 0), (0, 128, 0), (2, 8, -14)),
+             ((2.0, 1.3, 0.0), -20, GRUEN, (1.0, 0.62, 0.1), (0.16, 0.1, 0.08), (0, -150, 0), (0, 150, 0), (8, 6, -10)),
+             ((-2.1, 1.25, 0.0), 24, GELB, (0.2, 0.75, 0.75), (0.8, 0.8, 0.78), (10, -42, 0), (70, 10, 0), (-6, 0, -18))]
+    H = []
+    for ort, dreh, hemd, mu, ba, ar, al, ko in LEUTE:
+        t = laden("holzfaeller", None)
+        e = leer("Held", ort)
+        e.rotation_euler = (0, 0, math.radians(dreh))
+        anziehen(t, e, hemd, lin(mu), lin(ba), lin(tuple(min(1, x * 1.25 + 0.04) for x in ba)))
+        gelenk(t["ArmR"], *ar)
+        gelenk(t["ArmL"], *al)
+        gelenk(t["Head"], *ko)
+        gelenk(t["LegL"], 10, 4, 0)
+        gelenk(t["LegR"], -8, -5, 0)
+        H.append((t, e))
+    W = laden("werkzeug", {"Tool1", "Tool0", "Tool9"})
+    in_die_hand(W["Tool1"], H[0][1], 1, -142, (0, 14, 90), 1.3)
+    in_die_hand(W["Tool0"], H[1][1], -1, 128, (0, -20, -90), 1.35)
+    # Dem Grünen fehlt die Mütze: die hat der Affe
+    hut = muetze_ab(H[2][0]["Head"])
+    t1, a1 = affe_neu((3.05, 1.1, 0.72), -16)
+    gelenk(t1["AffeArmL"], 0, 150, 0)
+    gelenk(t1["AffeArmR"], 0, -40, 0)
+    gelenk(t1["AffeKopf"], 0, 8, 10)
+    hut.parent = t1["AffeKopf"]
+    hut.location, hut.scale = (0, 0, 0.2), (1.04,) * 3
+    gelenk(hut, -6, 6, 0)
+    klotz = stamm((3.05, 1.1, 0.35), (0, 0, 0), 0.75, 0.5)
+    # links trägt einer das Holz weg
+    t2, a2 = affe_neu((-3.25, 1.6, 0.0), 30)
+    gelenk(t2["AffeArmL"], 0, 172, 0)
+    gelenk(t2["AffeArmR"], 0, -172, 0)
+    gelenk(t2["AffeBeinL"], 38, 0, 0)
+    gelenk(t2["AffeBeinR"], -38, 0, 0)
+    stamm((-0.22, 0.05, 2.0), (90, 0, 62), 1.5, 0.27, a2)
+    # Hochkant stehen sie in zwei Reihen, hinten auf Baumstümpfen
+    HOCHKANT = [(H[0][1], (-0.62, 2.3, 0)), (H[1][1], (0.68, 2.2, 0)), (H[2][1], (1.18, 0.9, 0.8)), (H[3][1], (-1.22, 0.9, 0.8)), (a1, (0.5, 0.0, 1.95)), (a2, (-0.45, 0.0, 1.95)), (klotz, (0, 0, 0.9))]
+    STUFEN = [stamm((x, 0.9, 0.4), (0, 0, 0), 0.8, 0.55) for x in (1.3, -1.3)]
+    KLOTZ = [stamm((0, 0, 0.98), (0, 0, 0), 1.96, 1.05)]
+    BREIT = [(o, tuple(o.location)) for o, _ in HOCHKANT]
+else:
+    h = laden("holzfaeller", None)
+    held = leer("Held", (0.55, 1.7, 0.06))
+    held.rotation_euler = (0, 0, math.radians(-22))
+    anziehen(h, held, karohemd((0.8, 0.09, 0.07), (0.2, 0.03, 0.04)), lin((0.25, 0.25, 0.3)), lin((0.5, 0.22, 0.08)), lin((0.62, 0.32, 0.14)))
+    gelenk(h["ArmR"], 0, -142, 0)      # Axt hoch
+    gelenk(h["ArmL"], 18, 38, 0)
+    gelenk(h["Head"], 6, 0, 12)
+    gelenk(h["LegL"], 10, 4, 0)
+    gelenk(h["LegR"], -8, -5, 0)
+    axt = laden("werkzeug", {"Tool1"})["Tool1"]
+    axt.parent = held
+    axt.rotation_mode = "XYZ"
+    axt.location = (0.38 + 0.52 * math.sin(math.radians(142)), 0.03, 1.12 - 0.52 * math.cos(math.radians(142)))
+    gelenk(axt, 0, 14, 90)
+    axt.scale = (1.25,) * 3
+
+    # ---------------------------------------------------------------- Affe auf der Wurzel
+    aff = laden("affe", None)
+    affe = leer("Affe", (-2.75, 0.2, 0.46))
+    affe.rotation_euler = (0, 0, math.radians(-38))
+    affe.scale = (0.95,) * 3
+    for o in aff.values():
+        o.parent = affe
+    # er sitzt auf einem Stumpf
+    roh = laden("baeume", {"StammWurzel"})["StammWurzel"]
+    roh.hide_render = True
+    stumpf = kopie(roh, (-2.75, 0.2, 0.25), 0.4, (0.62, 0.62, 0.62), neu("RindeStumpf", "mix_rinde", lin((0.5, 0.34, 0.2)), gr=0.8))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=9, radius=0.55, depth=0.08, location=(-2.75, 0.2, 0.6))
+    bpy.context.object.data.materials.append(neu("Schnitt", "mix_holz_glatt", lin((0.93, 0.74, 0.45))))
 
 # ---------------------------------------------------------------- Boden, Pflanzen, Wald
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=70, y_subdivisions=70, size=110, location=(0, -22, 0))
@@ -200,6 +306,8 @@ for o in u.values():
     o.hide_render = True
 for i in range(420):
     x, y = random.uniform(-17, 17), random.uniform(-14, 5.2)
+    if VIER and abs(x) < 4.5 and -1.0 < y < 3.4 and random.random() < 0.88:
+        continue
     if math.hypot(x - 0.55, y - 1.7) < 1.1 or math.hypot(x + 2.75, y - 0.2) < 0.8 or (abs(x - 0.6) < 0.35 * (y + 1.0) and y > 2.2):
         continue
     art = random.choice(["Farn", "Gras", "Gras", "Gras", "Breitblatt", "Busch", "Margerite", "Pilz", "Fels", "Streu"])
@@ -322,6 +430,13 @@ c.links.new(gl.outputs["Image"], go.inputs[0])
 for name, (br, ho, ort, ziel, mm) in FORMATE.items():
     if NUR and name.split("_")[0] not in NUR:
         continue
+    if VIER:
+        hoch = ho > br
+        for o, wo in (HOCHKANT if hoch else BREIT):
+            o.location = wo
+        klotz.hide_render = hoch
+        for o in STUFEN + KLOTZ:
+            o.hide_render = not hoch
     kam.location = ort
     kam.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler()
     kam.data.lens = mm

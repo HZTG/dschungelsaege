@@ -40,6 +40,7 @@ func rechnen() -> void:
 	_plaetze()
 	_camp()
 	_baum()
+	_spass()
 	# Was geht, zuerst das Wichtigste. Sonst das, was am schnellsten etwas bringt.
 	liste.sort_custom(func(a, b):
 		if a.geht != b.geht:
@@ -66,7 +67,7 @@ func _werkzeug() -> void:
 		var axt: String = main.tool_kauf_name()
 		_dazu("tool%d" % main.tool_level, main._shop_icon("tool"), axt if ":" in axt else "Axt: %s" % axt, "Schaden %s auf %s" % [main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst())], main.tool_price(), "Schmiede", pos, WICHTIG.tool)
 	if main.schmiede2.sperre("weapon") == "":
-		_dazu("weapon%d" % main.weapon_level, main._shop_icon("weapon"), main.schmiede2.name_von("weapon"), "Neue Waffe", float(main.WEAPONS[main.weapon_level].price) * main.geld_s(), "Schmiede", pos, WICHTIG.weapon)
+		_dazu("weapon%d" % main.weapon_level, main._shop_icon("weapon"), main.schmiede2.name_von("weapon"), "Gegen freche Affen", float(main.WEAPONS[main.weapon_level].price) * main.geld_s(), "Schmiede", pos, WICHTIG.weapon)
 
 
 func _stationen() -> void:
@@ -94,9 +95,11 @@ func _stationen() -> void:
 
 
 func _plaetze() -> void:
+	var i := 0
 	for k in main.baustellen.dran():
 		var d: Array = main.baustellen.BAU[k]
-		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau)
+		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), FAST_SO_GUT if k in main.baustellen.SPASS else WICHTIG.bau - 0.1 * i)  # Update 178: das Nützliche zuerst
+		i += 1
 
 
 ## Werkzeug-Wand und der erste Helfer
@@ -108,6 +111,20 @@ func _camp() -> void:
 	var bew: Array = main.prog.get("bew", [])
 	if main.hmarkt and not bew.is_empty() and (main.prog.get("hw", []) as Array).is_empty() and main.unlocked_zone >= 2:
 		_dazu("helfer", "helfer0", "Stell einen Helfer ein", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)
+
+
+func spass(id: String) -> bool:
+	return id.begins_with("spass_") or id.trim_prefix("bau_") in main.baustellen.SPASS
+
+
+## vv-mitte: Wünsche nur zum Spaß. Sie stehen klein unter dem Ziel und auf der Holztafel, die Ziel-Karte zeigt weiter das Hauptziel (zielkarte.naechstes)
+func _spass() -> void:
+	var w: Node = main.funktionen.wuensche if main.funktionen else null
+	if w == null or main.draussen == null:
+		return
+	for id in w.offen():
+		var e: Array = w.eintrag(id)
+		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ortsname(e[3]), w.ort(e[3]).origin, FAST_SO_GUT)
 
 
 ## Karten im eigenen Baum im Camp
@@ -128,7 +145,7 @@ func weg_ziel(p: Vector3) -> Vector3:
 		if such != Vector3.INF:
 			return such
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
-	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or lernt_noch():
+	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or (lernt_noch() and (main.tutor.hinweis < 0 or main.tutor.ziel != Vector3.INF)):
 		return Vector3.INF
 	var z: Vector3 = main._flat(g.pos)
 	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF

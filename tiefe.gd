@@ -300,7 +300,7 @@ func klang(i: int, was: String) -> void:
 	var p := halle.global_position
 	match was:
 		"falsch":
-			main.play_sfx("klack", null, 2.0, 0.45)
+			main.play_sfx("kette", null, 2.0, 0.8)
 			main.notify_local("Klonk. Alle Hebel springen zurück.")
 		"gut":
 			main.play_sfx("klingel", null, -6.0, 0.9 + 0.12 * int(st().k[i].s))
@@ -308,7 +308,7 @@ func klang(i: int, was: String) -> void:
 			main.play_sfx("klack", null, -2.0, 0.8)
 		"offen":
 			main.play_sfx("fanfare", null, -4.0)
-			main.play_sfx("fall", null, -2.0, 0.6)
+			main.play_sfx("bumm", null, -9.0, 0.8)
 			main._shake_near(p + TOR, 0.5, 40.0)
 
 
@@ -535,7 +535,7 @@ func fahrt(i: int, h: Array, voll: bool, laedt: bool, passt: bool) -> void:
 	if headless or hi != i or not teile.has("wagen"):
 		return
 	teile["fahrt"] = {"t": 0.0, "p": _pfad(h), "voll": voll, "laedt": laedt, "passt": passt, "da": false}
-	main.play_sfx("klack", null, 0.0, 0.6)
+	main.play_sfx("kette", null, 0.0, 0.8)
 
 
 ## Punkt und Richtung auf dem Gleis, f 0..1
@@ -682,7 +682,7 @@ func kachel(body: Control) -> void:
 	var neu: bool = int(st().get("tag", -1)) != _tag()
 	var d := 0 if neu else dran()
 	var nr := int(st().get("tief", 0)) + (1 if d < N else 0)
-	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
+	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Um Mitternacht (echte Uhr) graben die Zwerge tiefer.")
 	txt += "\n" + "Zwergensachen gefunden: %d von %d" % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	g.kachel(body, "zwerge", g.GOLD, "Die Tiefe", txt, [["Ganz nach unten", true, func(): req_rein.rpc_id(1)]], "card", -1, true)
 

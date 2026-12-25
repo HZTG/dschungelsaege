@@ -58,21 +58,8 @@ var duck := false            # nur Kontrollbilder: schleichen ohne Taste
 func _ready() -> void:
 	if headless:
 		return
-	var r := 22050
-	main.sfx["schnatter"] = main._wav(_affenton(r, 0.55, 620.0, 260.0, 21.0), r)
-	main.sfx["huiii"] = main._wav(_affenton(r, 1.1, 500.0, 620.0, 9.0), r)
-	main.sfx["plumps"] = main._wav(main._synth_knock(r, [95.0, 150.0], 0.25, 0.35), r)
 	for i in 4:
-		var l := Label3D.new()
-		l.font = main.font_bold
-		l.font_size = 40
-		l.outline_size = 14
-		l.pixel_size = 0.006
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.modulate = Color(1, 0.95, 0.8)
-		l.outline_modulate = Color(0.2, 0.1, 0.04)
-		l.visible = false
-		main.add_child(l)
+		var l: Label3D = preload("res://sprechblasen.gd").neu(main, 0.0)
 		blasen.append([l, 0, null])
 		var s := Node3D.new()
 		s.visible = false
@@ -84,19 +71,6 @@ func _ready() -> void:
 			s.add_child(mi)
 		main.add_child(s)
 		sterne.append(s)
-
-
-## Affen-Geplapper: gleitender Ton mit Trillern
-func _affenton(rate: int, lang: float, von: float, rauf: float, triller: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * lang))
-	var ph := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var u := t / lang
-		ph += TAU * (von + rauf * sin(u * PI) + 130.0 * sin(TAU * triller * t)) / rate
-		s[i] = (sin(ph) + 0.35 * sin(ph * 2.0) + 0.15 * sin(ph * 3.0)) * sin(u * PI) * (0.6 + 0.4 * absf(sin(TAU * triller * 0.5 * t))) * 0.42
-	return s
 
 
 # ---------------------------------------------------------------- Schleichen (player.gd)

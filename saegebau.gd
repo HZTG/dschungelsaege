@@ -119,7 +119,7 @@ func bauen() -> void:
 	spaene.position = Vector3(0.85, 1.2, 0)
 	spaene.emitting = false
 	root.add_child(spaene)
-	main._label("SÄGE-WERKBANK", Vector3(0, 3.3, 0.55), root, 44)
+	main._label("KETTENSÄGEN-BANK", Vector3(0, 3.3, 0.55), root, 44)
 	zeigen()
 
 
@@ -165,9 +165,9 @@ func target(pos: Vector3) -> Array:
 
 func prompt(_t: Array) -> String:
 	if fertig():
-		return "Säge-Werkbank: deine Kettensäge läuft!"
+		return "Kettensägen-Bank: deine Kettensäge läuft!"
 	if int(main.tool_level) < AB:
-		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt"
+		return "Kettensägen-Bank: Teile gibt es ab der Mond-Sichelaxt"
 	var d := naechstes()
 	if d.is_empty():
 		if main.tool_ziel(int(main.tool_level)) < STUFE:  # erst Schleifen und Veredeln der Mond-Sichelaxt
@@ -204,15 +204,16 @@ func req_teil() -> void:
 	var inv: Dictionary = main.inv.get(s, {})
 	for k in d.cost:
 		if int(inv.get(k, 0)) < int(d.cost[k]):
-			main._tell(s, "Für den %s fehlt Material: %s" % [d.n, kosten_text(d.cost)])
+			main._tell(s, "%s: Es fehlt noch %s" % [d.n, kosten_text(d.cost)])
 			return
 	if main.money < preis():
-		main._tell(s, "Für den %s fehlen noch %s Geld." % [d.n, main.fmt(preis() - main.money)])
+		main._tell(s, main.geld_fehlt(preis()))
 		return
 	for k in d.cost:
 		inv[k] = int(inv[k]) - int(d.cost[k])
 	main._send_inv(s)
 	main.money -= preis()
+	main.rueckgabe.kurz_vorher("saege", preis())
 	var st := stand()
 	var tl: Array = st.get("teile", [])
 	tl.append(d.k)
@@ -297,34 +298,3 @@ func zug_fx(n: int, an: bool, wer := 0) -> void:
 
 
 # ---------------------------------------------------------------- Klaenge (aus main._build_sfx)
-
-func klaenge(rate: int) -> void:
-	var a := PackedFloat32Array()  # Seilzug: kurzes Ratschen
-	a.resize(int(rate * 0.32))
-	for i in a.size():
-		var tt := float(i) / rate
-		var tick := 1.0 if fmod(tt, 0.022) < 0.004 else 0.0
-		a[i] = (randf() * 2.0 - 1.0) * tick * 0.6 * (1.0 - tt / 0.32)
-	main.sfx["saege_zug"] = main._wav(a, rate)
-	var b := PackedFloat32Array()  # Stottern: drei Zuendungen, die absterben
-	b.resize(int(rate * 0.9))
-	for i in b.size():
-		var tt := float(i) / rate
-		var v := 0.0
-		for z in [0.05, 0.3, 0.62]:
-			var d: float = tt - z
-			if d >= 0.0 and d < 0.12:
-				v += (sin(TAU * 62.0 * d) * 0.6 + (randf() * 2.0 - 1.0) * 0.5) * exp(-d * 28.0)
-		b[i] = v * 0.7
-	main.sfx["saege_stotter"] = main._wav(b, rate)
-	var c := PackedFloat32Array()  # Aufheulen: Motor dreht hoch, Kette rasselt
-	c.resize(int(rate * 3.2))
-	var ph := 0.0
-	for i in c.size():
-		var tt := float(i) / rate
-		var f := 55.0 + 95.0 * minf(1.0, tt / 0.5) + 18.0 * sin(tt * 7.0) - 40.0 * maxf(0.0, tt - 2.6) / 0.6
-		ph += TAU * f / rate
-		var sz := fmod(ph, TAU) / TAU * 2.0 - 1.0
-		var env := minf(1.0, tt * 10.0) * minf(1.0, (3.2 - tt) * 2.5)
-		c[i] = (sz * 0.45 + sin(ph * 2.0) * 0.2 + (randf() * 2.0 - 1.0) * 0.12) * env * 0.8
-	main.sfx["saege_heult"] = main._wav(c, rate)

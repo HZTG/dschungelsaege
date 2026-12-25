@@ -16,6 +16,8 @@ var ort := ""
 var acc := 0.0
 const HAENGT := 40                 # ab so vielen ms merkt man es
 const TOP := 8
+const HANDY_S := 60.0              # Update 195: am Handy gibt es kein F9, da hört die Messung von selbst auf
+var rest := 0.0
 
 
 func _ready() -> void:
@@ -42,13 +44,17 @@ func schalten(ein: bool) -> void:
 		bilder = 0
 		vor = 0
 		acc = 0.0
+		rest = HANDY_S
 		if schild == null:
 			schild = main._lbl(main.ui_root, 18, Color(1, 0.95, 0.8))
 			schild.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.03))
 			schild.add_theme_constant_override("outline_size", 6)
 			schild.position = Vector2(16, 190)  # unter der Karte mit Geld und Rucksack
 			schild.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		schild.text = "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie."
+			if main.mobile:  # schmal am Rand, sonst liegt es unter Lumi und den Meldungen
+				schild.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				schild.size.x = 200.0
+		schild.text = "Ruckel-Messung läuft eine Minute. Spiel ganz normal weiter." if main.mobile else "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie."
 	elif bilder > 0:
 		var t := bericht()
 		DisplayServer.clipboard_set(t)
@@ -68,6 +74,10 @@ func _process(delta: float) -> void:
 		acc = 1.0
 		ort = _ort()
 	acc -= delta
+	rest -= delta / maxf(Engine.time_scale, 0.01)
+	if main.mobile and rest <= 0.0:
+		schalten(false)
+		return
 	if vor == 0:
 		ab = jetzt
 	else:
@@ -116,8 +126,9 @@ func bericht() -> String:
 	var sek := maxi(1, (vor - ab) / 1000000)
 	var v := get_viewport().get_viewport_rid()
 	var z := PackedStringArray([
-		tr("Dschungelsäge Version %d, Ruckel-Messung über %d Sekunden" % [main.VERSION, sek]),
+		tr("Tree's a Crowd, Version %d, Ruckel-Messung über %d Sekunden" % [main.VERSION, sek]),
 		"%s, %s, %d x %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size.x, get_window().size.y],
+		"%s %s, %s, %s" % [OS.get_name(), OS.get_version(), OS.get_model_name(), RenderingServer.get_current_rendering_method()],  # Update 195: welches Handy
 		tr("Grafik-Stufe %d, höchstens %d Bilder pro Sekunde" % [int(main.cfg.quality), Engine.max_fps]),
 		tr("Im Schnitt %d Bilder pro Sekunde. 99 von 100 Bildern brauchten höchstens %d ms." % [bilder / sek, grenze(0.99)]),
 		tr("Letztes Bild: Prozessor %.1f ms, Grafikkarte %.1f ms, %d Zeichen-Aufrufe, %d Knoten" % [RenderingServer.viewport_get_measured_render_time_cpu(v), RenderingServer.viewport_get_measured_render_time_gpu(v), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])])
@@ -140,6 +151,8 @@ func selbsttest() -> Array:
 	bild(250, 99)
 	if grenze(0.99) != 8 or grenze(1.0) != 250 or ruckler.size() != 1 or orte["Camp"][2] != 1:
 		f.append("ruckel: falsch gezählt %d %d %s" % [grenze(0.99), grenze(1.0), str(orte)])
+	if not OS.get_model_name() in bericht():
+		f.append("ruckel: Bericht ohne Gerät")
 	if not "250 ms" in bericht():
 		f.append("ruckel: Bericht ohne Ruckler")
 	bilder = 0  # nichts kopieren

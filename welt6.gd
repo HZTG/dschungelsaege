@@ -44,33 +44,6 @@ func bauen() -> void:
 			t.bauen()
 
 
-func klaenge(rate: int) -> void:
-	# Klopf: Hammer auf Holz
-	var n := int(rate * 0.18)
-	var b := PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (sin(TAU * 420.0 * float(i) / rate) * 0.6 + randf_range(-0.4, 0.4)) * exp(-t * 18.0)
-	main.sfx["klopf"] = main._wav(b, rate)
-	# Knack: Deckel springt auf
-	n = int(rate * 0.25)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (randf_range(-1.0, 1.0) * exp(-t * 30.0) + sin(TAU * (900.0 - 600.0 * t) * float(i) / rate) * 0.4 * exp(-t * 9.0)) * 0.8
-	main.sfx["knack"] = main._wav(b, rate)
-	# Pling: Münze / Erz
-	n = int(rate * 0.4)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (sin(TAU * 1320.0 * float(i) / rate) + 0.5 * sin(TAU * 1980.0 * float(i) / rate)) * exp(-t * 8.0) * 0.45
-	main.sfx["pling"] = main._wav(b, rate)
-
-
 ## Gemeinsame Daten (Host schreibt, sync_prog verteilt)
 func d() -> Dictionary:
 	if not main.prog.has("w6") or typeof(main.prog.w6) != TYPE_DICTIONARY:

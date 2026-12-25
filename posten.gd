@@ -59,13 +59,17 @@ func spot(z: int) -> Dictionary:
 	var best_s := -1e9
 	for dk in main.TRAILS:
 		var k: int = (z * 3 + dk) % main.TRAILS
-		var r := qm
-		var a := 0.0
-		var pt := Vector3.ZERO
-		for i in 3:
-			a = main.trail_angle(k, r)
-			pt = main._at_q(a, qm)
-			r = main._eucl_c(pt)
+		var lo := 0.0  # Update 173: der Punkt auf dem Pfad, an dem die Mitte der Zone liegt (sonst stand Zone 20 weit neben dem Weg)
+		var hi := qm * 3.0
+		for i in 24:
+			var m := (lo + hi) * 0.5
+			var am: float = main.trail_angle(k, m)
+			if main._dist_c(main.CENTER + Vector3(cos(am) * m, 0, sin(am) * m)) < qm:
+				lo = m
+			else:
+				hi = m
+		var a: float = main.trail_angle(k, hi)
+		var pt: Vector3 = main._flat(main.CENTER + Vector3(cos(a) * hi, 0, sin(a) * hi))
 		var tan := Vector3(-sin(a), 0, cos(a))
 		for side in [1.0, -1.0]:
 			var c: Vector3 = pt + tan * side * 11.0
@@ -338,7 +342,7 @@ func eintrag() -> Dictionary:
 	return {"id": "posten%d" % z, "icon": "st_truhe", "name": "Stufe %d: %s" % [mini(s + 1, MAX_STUFE), NAMEN[mini(s + 1, MAX_STUFE)]], "stufe": s, "max": MAX_STUFE,
 		"effekt": was[mini(s + 1, MAX_STUFE)], "vorher": NAMEN[s], "nachher": NAMEN[mini(s + 1, MAX_STUFE)], "farbe": Color(0.95, 0.7, 0.35),
 		"lock": "MAX" if s >= MAX_STUFE else "", "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)], "knopf": "AUSBAUEN",
-		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], [main.upgf.MUENZE, main.fmt(p), main.fen_takt.reicht(p)]],
 		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 		"kaufen": func(): req_ausbau.rpc_id(1, z)}
 
@@ -408,7 +412,7 @@ func ablade_fx(z: int, n: int) -> void:
 	if d.headless() or not knoten.has(z):
 		return
 	var t: Transform3D = knoten[z].node.global_transform
-	main.play_sfx("klack", t * STAPEL, -4.0, 0.9)
+	main.play_sfx("kiste", t * STAPEL, -8.0, 0.9)
 	main.chips(t * (STAPEL + Vector3(0, 1.2, 0)), Color(0.8, 0.6, 0.35), 6 * n)
 
 
@@ -483,6 +487,9 @@ func selbsttest() -> Array:
 	var geld: float = main.money
 	var ws: int = main.wood_store
 	var uz: int = main.unlocked_zone
+	for z in range(AB_ZONE, main.MAX_ZONE + 1):
+		if not main._on_trail(spot(z).pos, 14.0):
+			f.append("posten z%d steht neben dem Weg" % z)
 	main.prog.erase("posten")
 	main.unlocked_zone = maxi(uz, 4)
 	zonen_bauen()

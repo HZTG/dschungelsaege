@@ -196,7 +196,7 @@ func req_hire(i: int) -> void:
 	var c: Dictionary = bew[i]
 	var p := preis(c)
 	if main.money < p:
-		main._tell(s, "Nicht genug Geld! %s kostet %s." % [c.n, main.fmt(p)])
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.money -= p
 	if not main.prog.has("hw"):
@@ -212,7 +212,7 @@ func req_hire(i: int) -> void:
 		traeger_sync.rpc(k, s)
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s gehört jetzt zur Crew!%s%s" % [c.n, " Gold-Bewerber: schon Level 3!" if bool(c.get("gold", false)) else "",
-		" Er sitzt auf deiner Schulter: Trag ihn in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
+		" Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
 	main.buy_fx.rpc("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
 
 
@@ -275,7 +275,7 @@ func _bank_platz() -> void:
 			var s: float = float(r) * 0.5
 			if main.lplan.flaeche(q, "", 1.4) != "":  # Sachen vom Lagerfeuer-Platz stehen dort (auch wenn sie erst später geladen werden)
 				s += 5000.0
-			if _im_startweg(q):
+			if _im_startweg(q) or _an_der_band(q):
 				s += 5000.0
 			if s >= best:  # kann nur noch schlechter werden
 				continue
@@ -290,9 +290,14 @@ func _bank_platz() -> void:
 	main.prog.bank_platz = [bank.global_position.x, bank.global_position.z, bank.rotation.y]
 
 
-## Zwischen Startplatz und Feuer: neue Spieler laufen geradeaus los und blieben an der Bank hängen
+## Zwischen Startplatz und Feuer: neue Spieler laufen geradeaus los und blieben an der Bank hängen. Westlich vom Feuer stehen die Notenbahnen (Update 184)
 func _im_startweg(q: Vector3) -> bool:
-	return absf(q.x - main.SPAWN.x) < 3.4 and q.z > main.FIRE_POS.z
+	return absf(q.x - main.SPAWN.x) < 3.4 and q.z > main.FIRE_POS.z or q.x < main.FIRE_POS.x - 1.0 and absf(q.z - main.FIRE_POS.z) < 5.6
+
+
+## Östlich vom Feuer steht die Band im Halbkreis, davor und dahinter bleibt frei
+func _an_der_band(q: Vector3) -> bool:
+	return q.x > main.FIRE_POS.x + 1.5 and absf(q.z - main.FIRE_POS.z) < 9.0
 
 
 ## Platz i vor der Bank (lokal). Sie stehen: die Figuren haben keine Knie, sitzend steckten die Beine im Holz.
@@ -316,7 +321,7 @@ func _figuren() -> void:
 			f.scale = Vector3.ONE * minf(1.0, 0.75 / maxf(0.1, (kp[0] as AABB).size.x))
 		fh.add_child(f)
 		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
-		var lb: Label3D = main._label("%s%s\n%s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 1.95, 0), fh, 26)
+		var lb: Label3D = main._label("%s%s\n%s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 2.25, 0), fh, 26)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
 		lb.visibility_range_end = 16.0
 		var neu: bool = gebaut and (i >= alt_bew.size() or str(alt_bew[i]) != str(c))

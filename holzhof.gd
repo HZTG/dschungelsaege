@@ -11,7 +11,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/holzhof.glb"
 const PLATZ := AABB(Vector3(-4.4, 0.1, -3.6), Vector3(8.8, 3.6, 7.0))
-const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten"}
+const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten", "bahn": "Waldbahn"}
 const VIELFALT_ZEIT := 300.0
 const VIELFALT_PRO := 0.05
 const STAPEL_MAX := 10
@@ -50,7 +50,7 @@ func lager_an() -> bool:
 
 ## Wie viele verschiedene Wege in den letzten 5 Minuten geliefert haben
 func vielfalt() -> int:
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var n := 0
 	var z: Dictionary = main.prog.get("hof", {}).get("zuletzt", {})
 	for q in z:
@@ -69,7 +69,7 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	if not multiplayer.is_server() or n <= 0:
 		return geld
 	var h := hof()
-	h.zuletzt[quelle] = Time.get_unix_time_from_system()
+	h.zuletzt[quelle] = main.zeit()
 	var rein := 0
 	if bool(h.lager) and quelle != "riese":  # Riesenstämme passen in kein Regal: die werden immer verkauft
 		rein = clampi(main.wood_cap() - main.wood_store, 0, n)
@@ -121,7 +121,7 @@ func ankunft_fx(von: Vector3, n: int, geld: float, rein: int) -> void:
 			l.queue_free()
 			if rein <= 0:
 				stapel = mini(STAPEL_MAX, stapel + 1)
-				main.play_sfx("klack", ziel, -8.0, 0.8 + randf() * 0.3))
+				main.play_sfx("kiste", ziel, -12.0, 0.8 + randf() * 0.3))
 	if rein > 0:
 		main.float_text(node.global_position + Vector3(0, 3.8, 0), "+%d ins Lager" % rein, Color(0.5, 0.75, 1.0), 70)
 
@@ -272,7 +272,7 @@ func _tafel() -> void:
 			summe += float(wg[q][1])
 	if wg.is_empty():
 		t += "noch nichts geliefert\n"
-	t += "Vielfalt: %d Wege  +%d %%" % [vielfalt(), int(round((vielfalt_mult() - 1.0) * 100.0))]
+	t += "Auf %d Arten geliefert: +%d %% Geld" % [vielfalt(), roundi((vielfalt_mult() - 1.0) * 100.0)] if vielfalt() > 1 else "Auf 2 Arten liefern: +5 % Geld"
 	tafel.text = t
 
 

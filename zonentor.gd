@@ -8,11 +8,11 @@ const ART := {2: "TorHolz", 3: "TorBruecke", 4: "TorHolz", 5: "TorStamm", 6: "To
 	12: "TorStamm", 13: "TorSchlucht", 14: "TorHolz", 15: "TorBruecke", 16: "TorSchlucht", 17: "TorStamm", 18: "TorSchlucht", 19: "TorStamm", 20: "TorBruecke",
 	21: "TorWurzel", 22: "TorWurzel", 23: "TorWurzel", 24: "TorWurzel", 25: "TorWurzel"}
 ## Die letzten zwei Plätze gehören der Tafel: für sie selbst und davor, damit kein Stamm in ihr oder vor der Schrift steht.
-## Je Eingang: Flügel [x der Angel, z, Größe], Schild [y, z], Tafel [x, z], Platz [[x, z, Radius]...], fest: Kisten [Größe, Mitte, Neigung]
+## Je Eingang: Flügel [x der Angel, z, Größe], Schild [y, z], h = z des Schilds hinten (sonst gespiegelt), Tafel [x, z], Platz [[x, z, Radius]...], fest: Kisten [Größe, Mitte, Neigung]
 const BAU := {
 	"TorHolz": {"f": [2.32, 0.0, Vector3(1, 1, 1)], "s": [5.62, -0.62], "t": [3.5, -3.0], "p": [[0, 0, 3.2], [4.7, 0, 3.0], [-4.7, 0, 3.0], [3.5, -3.0, 2.4], [3.0, -5.8, 1.6]],
 		"k": [[Vector3(1.0, 6, 1.0), Vector3(-2.85, 3, 0), 0], [Vector3(1.0, 6, 1.0), Vector3(2.85, 3, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(-4.4, 0.6, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(4.4, 0.6, 0), 0]]},
-	"TorSchlucht": {"f": [2.55, 0.0, Vector3(1.1, 1.05, 1)], "s": [6.7, -1.75], "t": [3.7, -5.4], "p": [[0, 0, 4.6], [4.4, 2, 3.2], [-4.4, 2, 3.2], [4.4, -2, 3.2], [-4.4, -2, 3.2], [3.7, -5.4, 2.4], [3.2, -8.2, 1.6]],
+	"TorSchlucht": {"f": [2.55, 0.0, Vector3(1.1, 1.05, 1)], "s": [6.7, -1.75], "h": 2.55, "t": [3.7, -5.4], "p": [[0, 0, 4.6], [4.4, 2, 3.2], [-4.4, 2, 3.2], [4.4, -2, 3.2], [-4.4, -2, 3.2], [3.7, -5.4, 2.4], [3.2, -8.2, 1.6]],
 		"k": [[Vector3(3.2, 7.4, 8.2), Vector3(-4.3, 3.7, 0), 0], [Vector3(3.2, 7.4, 8.2), Vector3(4.3, 3.7, 0), 0]]},
 	"TorBruecke": {"f": [2.35, 0.0, Vector3(1, 1, 1)], "s": [4.95, -0.6], "t": [3.4, -8.9], "p": [[0, 0, 3.2], [4.4, 0, 2.0], [-4.4, 0, 2.0], [0, -4.2, 4.2], [5.5, -4.2, 3.2], [-5.5, -4.2, 3.2], [9.5, -4.2, 2.9], [-9.5, -4.2, 2.9], [3.4, -8.9, 2.4], [2.9, -11.7, 1.6]],
 		"k": [[Vector3(0.7, 5.4, 0.7), Vector3(-2.78, 2.7, 0), 0], [Vector3(0.7, 5.4, 0.7), Vector3(2.78, 2.7, 0), 0], [Vector3(0.24, 2.0, 6.8), Vector3(-2.02, 0.8, -4.2), 0], [Vector3(0.24, 2.0, 6.8), Vector3(2.02, 0.8, -4.2), 0],
@@ -50,13 +50,16 @@ func _suche(z: int, k: int) -> Transform3D:
 	var a := 0.0
 	var b := 0.0
 	var r: float = main.ZR[z - 1] * 0.6
-	while main.zone_at(main.zonen._weg_punkt(k, r)) < z:
-		r += 2.0
+	var grenze: float = main.ZR[z - 1]
+	var q: float = main._dist_c(main.zonen._weg_punkt(k, r))
+	while q < grenze:  # weit davor in großen Schritten: der Zonen-Abstand wächst höchstens 8-mal so schnell wie der Weg
+		r += 2.0 * maxf(1.0, floorf((grenze - q) / 16.0))
+		q = main._dist_c(main.zonen._weg_punkt(k, r))
 	a = r - 2.0
 	b = r
 	for i in 8:
 		var m := (a + b) * 0.5
-		if main.zone_at(main.zonen._weg_punkt(k, m)) < z:
+		if main._dist_c(main.zonen._weg_punkt(k, m)) < grenze:
 			a = m
 		else:
 			b = m
@@ -100,6 +103,10 @@ func _process(delta: float) -> void:
 			tore.erase(key)
 		elif tore[key].offen != (key.x <= int(main.unlocked_zone)) and not main.film.an:
 			oeffnen(key, key.x <= int(main.unlocked_zone))
+		elif not tore[key].offen and tore[key].get("spalt", 0.0) != spalt(key.x) and not main.film.an:
+			tore[key]["spalt"] = spalt(key.x)
+			_stellen(tore[key], spalt(key.x))
+			main.play_sfx("tuer", tore[key].n.global_position + Vector3(0, 2, 0), -6.0, 0.9)
 	var zp: int = main.zone_at(pp)
 	for z in range(maxi(2, zp - 1), mini(main.MAX_ZONE, zp + 2) + 1):
 		for k in main.TRAILS:
@@ -127,12 +134,12 @@ func bauen(z: int, k: int) -> void:
 		fl.scale = Vector3(b.f[2].x * -s, b.f[2].y, 1)
 		e.fluegel.append(angel)
 	tore[Vector2i(z, k)] = e
-	_stellen(e, 1.0 if e.offen else 0.0)
-	var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.s[1]))
-	for hinten in [false, true]:  # hinten steht, wohin es zurück geht
+	_stellen(e, 1.0 if e.offen else spalt(z))
+	for hinten in [false, true]:  # auf dem Heimweg läge der Querbalken vor der Schrift: hinten hängt ein eigenes Schild davor und sagt, wohin es zurück geht
+		var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.get("h", -b.s[1]) if hinten else b.s[1]), PI if hinten else 0.0)
 		var zz := z - 1 if hinten else z
-		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.28, 0.13 if hinten else -0.13), 62, hinten)
-		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, 0.13 if hinten else -0.13), 62, hinten, 4.1)
+		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.28, -0.13), 62)
+		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, -0.13), 62, false, 4.1)
 	var ta: MeshInstance3D = w.teil("RegelTafel", n, z, Vector3(b.t[0], 0, b.t[1]), 0.25)
 	ta.scale = Vector3.ONE * 1.3
 	var probe: Array = main.probe.tafel(z)  # Update 167
@@ -156,6 +163,11 @@ func bauen(z: int, k: int) -> void:
 	w.fest(n, kisten)
 
 
+## Update 195: je Stück der ersten Hecke geht das Tor einen Spalt weiter auf
+func spalt(z: int) -> float:
+	return 0.13 * main.hecke_teil() if z == 2 else 0.0
+
+
 ## u 0 = zu, 1 = offen
 func _stellen(e: Dictionary, u: float) -> void:
 	e.fluegel[0].rotation.y = -OFFEN * u
@@ -167,7 +179,7 @@ func oeffnen(key: Vector2i, auf: bool) -> void:
 	e.offen = auf
 	var tw: Tween = e.n.create_tween()
 	tw.tween_method(func(u): _stellen(e, u), 0.0 if auf else 1.0, 1.0 if auf else 0.0, 1.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	main.play_sfx("creak", e.n.global_position + Vector3(0, 2, 0), 2.0, 0.7)
+	main.play_sfx("tuer", e.n.global_position + Vector3(0, 2, 0), -4.0, 0.7)
 
 
 # ---------------------------------------------------------------- Der große Moment
@@ -223,12 +235,12 @@ func moment(z: int) -> bool:
 		var u := clampf((t - 1.5) / 1.9, 0.0, 1.0)
 		_stellen(e, 1.0 + 2.2 * pow(u - 1.0, 3.0) + 1.2 * pow(u - 1.0, 2.0))
 		if einmal.call("knarz", t, 1.35):
-			main.play_sfx("creak", null, 2.0, 0.6)
-			main.play_sfx("fall", null, -8.0, 0.7)
+			main.play_sfx("tuer", null, -4.0, 0.6)
+			main.play_sfx("bumm", null, -15.0, 0.7)
 			for s: float in [-1.0, 1.0]:
 				main.hg.laub(x * Vector3(s * 2.0, 5.0, 0), main.ZONES[z].leaf, 1.6)
 		if einmal.call("auf", t, 2.2):
-			main.play_sfx("fanfare", null, -3.0)
+			main.eigenklang.zone()
 			w.funkeln(x * Vector3(0, 2.6, 0.5), main.ZONES[z].leaf.lightened(0.3))
 		if einmal.call("lied", t, SCHNITT - 0.4):
 			w.lied_spielen(z)

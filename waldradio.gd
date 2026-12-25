@@ -113,6 +113,7 @@ func _host() -> void:
 	if node.visible and zeilen.is_empty() and main.day_time > ABEND and main.day_time < 0.9 and int(d.get("lief", -1)) != tag() and _zuhoerer():
 		d["lief"] = tag()
 		sendung.rpc(nachrichten(heute()))
+		fk.radiospur.gehoert()
 
 
 func _zuhoerer() -> bool:
@@ -151,9 +152,10 @@ func nachrichten(z: Dictionary) -> Array:
 		out.append(FUELL[0])
 	if out.size() < 3:
 		out.append(FUELL[1 + tag() % 2])
-	var komisch: String = fk.tagesding.wo() if fk.get("tagesding") else ""
-	if komisch != "":
-		out.append("Und im Camp steht heute etwas Komisches. Schaut mal hier: %s." % komisch)
+	if fk.get("tagesding"):
+		out.append_array(fk.tagesding.radio())
+	if fk.get("radiospur"):
+		out.append_array(fk.radiospur.radio())  # Runde 196
 	out.append("Das war Radio Wald. Bleibt auf dem Ast!")
 	return out
 
@@ -162,6 +164,7 @@ func nachrichten(z: Dictionary) -> Array:
 func req_hoeren() -> void:
 	if multiplayer.is_server() and node.visible and zeilen.is_empty() and fk.steht_bei(main._sender(), node, 8.0):
 		sendung.rpc(nachrichten(heute()))
+		fk.radiospur.gehoert()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -180,15 +183,22 @@ func req_patzer(d: Dictionary) -> void:
 	main.prog.waldradio["pz"] = alle
 
 
+## Host: wer dazukommt, hört die laufende Sendung ab dem nächsten Satz mit
+func fuer_neue(id: int) -> void:
+	if not zeilen.is_empty():
+		sendung.rpc_id(id, zeilen, zeile, rest)
+
+
 @rpc("authority", "call_local", "reliable")
-func sendung(l: Array) -> void:
+func sendung(l: Array, ab := 0, r := 1.6) -> void:
 	zeilen = l
-	zeile = 0
-	rest = 1.6
-	if not headless and node.visible:
+	zeile = ab
+	rest = r
+	if not headless:
 		lampe.material_override = lampe_an
+	if not headless and node.visible and ab == 0:
 		for i in 3:
-			get_tree().create_timer(0.22 * i).timeout.connect(func(): main.play_sfx("ping", node.global_position + Vector3(0, 1.5, 0), 0.0, [1.0, 1.26, 1.5][i]))
+			get_tree().create_timer(0.22 * i).timeout.connect(func(): main.play_sfx("spieluhr", node.global_position + Vector3(0, 1.5, 0), 0.0, [1.0, 1.26, 1.5][i]))
 
 
 # ---------------------------------------------------------------- Ablauf

@@ -3,7 +3,7 @@ extends Node
 ## [Tab]: die Kamera schaut in deinen offenen Rucksack. Jede Sache steckt in einem Fach (4x3), echte kleine Modelle
 ## oder ihr Bild, mit Anzahl. Maus drüber = Karte, Linksklick = benutzen/essen, Rechtsklick = 1 verkaufen,
 ## Mausrad = nächste Seite. Unten: Werte, Aufgaben, Sammelbuch, Rangliste, Liste (das alte Fenster).
-## Am Körper: was du zum Essen/Benutzen dabei hast, hängt sichtbar am Gürtel (nur für dich sichtbar, shortcut: Sync fehlt).
+## Am Körper: was du zum Essen/Benutzen dabei hast, hängt sichtbar am Gürtel, auch bei den Freunden (guertel).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
@@ -11,11 +11,10 @@ const GLB := "res://models/rucksack3d.glb"
 const FAECHER := 12
 const ABST := 1.0
 const MODELLE := {"kokos": ["res://models/fruechte.glb", "Kokos", 0.7], "melone": ["res://models/fruechte.glb", "Melone", 0.55],
-	"morgenholz": ["res://models/natur.glb", "MorgenHolz", 0.75], "banane": ["res://models/fruechte.glb", "Banane", 0.7], "gold": ["res://models/fruechte.glb", "GoldFrucht", 0.7],
-	"juwel": ["res://models/fruechte.glb", "Juwel", 0.7], "knubbel": ["res://models/sturbaum.glb", "Knubbelnase", 0.6], "grillfisch": ["res://models/fruechte.glb", "Grillfisch", 0.5],
+	"banane": ["res://models/fruechte.glb", "Banane", 0.7], "gold": ["res://models/fruechte.glb", "GoldFrucht", 0.7],
+	"juwel": ["res://models/fruechte.glb", "Juwel", 0.7], "grillfisch": ["res://models/fruechte.glb", "Grillfisch", 0.5],
 	"keil": ["res://models/werkbank2.glb", "WbKeil", 0.55], "sandale": ["res://models/werkbank2.glb", "WbSandale", 0.55],
-	"scheuche": ["res://models/werkbank2.glb", "WbScheuche", 0.4], "messer": ["res://models/werkbank2.glb", "WbMesser", 0.6],
-	"klompen": ["res://models/werkbank2.glb", "WbKlompen", 0.55], "kiepe": ["res://models/werkbank2.glb", "WbKiepe", 0.45], "hocker": ["res://models/werkbank2.glb", "WbHocker", 0.4]}  # C-Liste Handwerk 2
+	"scheuche": ["res://models/werkbank2.glb", "WbScheuche", 0.4]}
 const KNOEPFE := [["Werte", 1], ["Aufgaben", 2], ["Sammelbuch", 3], ["Rangliste", 4], ["Liste & Verkauf", 0]]
 
 var aktiv := false
@@ -28,8 +27,12 @@ var layer: CanvasLayer
 var leiste: HBoxContainer
 var hinweis: Label
 var sig := ""
-var koerper: Node3D
-var koerper_sig := ""
+var am_guertel := {}       # Spieler-Nummer -> Sachen am Gürtel
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(func(id): guertel.rpc_id(id, am_guertel.get(main._my_id(), [])))
+	multiplayer.peer_disconnected.connect(func(id): am_guertel.erase(id))
 
 
 func umschalten() -> void:
@@ -44,7 +47,7 @@ func umschalten() -> void:
 	seite = 0
 	main.open_overlay("rucksack3d")
 	_bauen()
-	main.play_sfx("pop", null, -6.0, 0.9)
+	main.play_sfx("stoff", null, -2.0, 1.0)
 
 
 func _bauen() -> void:
@@ -169,7 +172,7 @@ func _ui_bauen() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	box.position.y -= 92  # über der Leiste (hotbar.gd)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	layer.add_child(box)
+	main.im_rand(layer).add_child(box)
 	hinweis = Label.new()
 	hinweis.add_theme_font_size_override("font_size", 22)
 	hinweis.add_theme_constant_override("outline_size", 8)
@@ -186,7 +189,7 @@ func _ui_bauen() -> void:
 			main.inv_tab = tab
 			main.open_overlay("inventar"))
 		b.custom_minimum_size = Vector2(150, 46)
-	var ba: Button = main._btn(leiste, "Meine Äxte", true, func(): main.open_overlay("beute"))  # Update 115
+	var ba: Button = main._btn(leiste, "Beute-Äxte", true, func(): main.open_overlay("beute"))  # Update 115
 	ba.custom_minimum_size = Vector2(150, 46)
 	_fuellen()
 
@@ -307,25 +310,38 @@ const HAKEN := [Vector3(-0.34, 0.86, -0.02), Vector3(0.34, 0.86, -0.02), Vector3
 
 
 func _koerper_tick() -> void:
-	var p = main.local_player
-	if p == null or headless:
+	if main.local_player == null:
 		return
-	if koerper == null or not is_instance_valid(koerper) or koerper.get_parent() != p.model:
+	var ks := MODELLE.keys().filter(func(k): return int(main.my_inv.get(k, 0)) > 0).slice(0, HAKEN.size())
+	var ich: int = main._my_id()
+	if ks != am_guertel.get(ich, []):
+		guertel.rpc(ks)
+	if headless:
+		return
+	for p in main.players_node.get_children():
+		if p.model:
+			_guertel_bild(p, am_guertel.get(p.peer_id, []))
+
+
+## Was ein Spieler am Gürtel hat, sagt er den anderen selbst
+@rpc("any_peer", "call_local", "reliable")
+func guertel(ks: Array) -> void:
+	am_guertel[main._sender()] = ks.filter(func(k): return k is String and MODELLE.has(k)).slice(0, HAKEN.size())
+
+
+func _guertel_bild(p: Node3D, ks: Array) -> void:
+	var koerper: Node3D = p.model.get_node_or_null("AmKoerper")
+	if koerper == null:
 		koerper = Node3D.new()
 		koerper.name = "AmKoerper"
+		koerper.set_meta("ks", [])
 		p.model.add_child(koerper)
-		koerper_sig = "-"
-	var ks := []
-	for k in MODELLE:
-		if int(main.my_inv.get(k, 0)) > 0:
-			ks.append(k)
-	var s := str(ks)
-	if s == koerper_sig:
+	if koerper.get_meta("ks") == ks:
 		return
-	koerper_sig = s
+	koerper.set_meta("ks", ks)
 	for c in koerper.get_children():
 		c.queue_free()
-	for i in mini(ks.size(), HAKEN.size()):
+	for i in ks.size():
 		var k: String = ks[i]
 		var h := Node3D.new()
 		h.position = HAKEN[i]

@@ -3,7 +3,8 @@ extends Node
 ## Man hält einen Stock ins Feuer: Stockbrot, danach Marshmallow (wird langsam goldbraun, dann [E] essen).
 ## Kreidetafel neben dem Feuer: heute gefällt, heute verdient, wer am Feuer saß, Bonus für morgen.
 ## Bonus: wer nachts mind. 30 s am Feuer saß: +3 % Geld am nächsten Tag (pro Person, wer dazu etwas gegessen hat +1 %), max +15 %.
-## Daten (Host): main.prog.feier = {b0, g0, bonus, sitzer [Namen], esser [Namen], nacht: bool}
+## Stammplatz: wer zusammen drei Minuten auf demselben Platz saß, dessen Name ist in den Sitzstamm daneben geritzt (wer dort am längsten saß).
+## Daten (Host): main.prog.stammplatz = {Platz 0..3 als Text: {Name: Sekunden}}, main.prog.feier = {b0, g0, bonus, sitzer [Namen], esser [Namen], nacht: bool}
 
 var main: Node
 var cl: Node
@@ -14,12 +15,14 @@ const SITZ_MIN := 30.0
 const PRO_SITZER := 0.03
 const PRO_ESSER := 0.01
 const BONUS_MAX := 0.15
+const STAMM_S := 180.0
 const TAFEL_BOX := AABB(Vector3(-0.8, 0.1, -0.6), Vector3(1.6, 2.0, 1.1))
 
 var tafel: Node3D
 var tafel_txt: Label3D
 var sitz := {}       # peer -> Platz (alle Rechner, per RPC)
 var sitz_zeit := {}  # Host: peer -> Sekunden am Feuer in dieser Nacht
+var ritz: Array[Label3D] = []  # Name im Sitzstamm, je Platz einer
 var stoecke := {}    # peer -> {node, brot, marsh, mat, t}
 var mein_gar := 0.0
 var mein_marsh := false
@@ -53,7 +56,52 @@ func bauen() -> void:
 	cs.position = Vector3(0, 0.95, 0)
 	body.add_child(cs)
 	tafel.add_child(body)
+	for k in 4:
+		ritz.append(_ritz(k))
 	platzieren()
+
+
+## Schrift auf dem Sitzstamm neben Platz k: läuft den Stamm entlang, auf der Rundung zum Platz hin, wie mit dem Messer geritzt
+func _ritz(k: int) -> Label3D:
+	var aus := Vector3(cos(k * PI / 2), 0, sin(k * PI / 2))
+	var hin := Vector3(-aus.z, 0, aus.x)  # vom Stamm zum Platz
+	var l := Label3D.new()
+	l.set_meta("schrift_frei", true)  # kein Papierschild dahinter (schrift.gd)
+	l.font = main.font_bold
+	l.font_size = 40
+	l.pixel_size = 0.0045
+	l.modulate = Color(0.2, 0.11, 0.04)
+	l.outline_size = 0
+	l.double_sided = false
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.visibility_range_end = 25.0
+	var hoch := (Vector3.UP + hin * 0.6).normalized()  # weg vom Holz
+	var oben := (Vector3.UP * 0.6 - hin).normalized()  # Oberkante der Schrift
+	l.basis = Basis(oben.cross(hoch), oben, hoch)
+	l.position = main.FIRE_POS + aus * 2.5 + Vector3(0, 0.25, 0) + hoch * 0.305
+	main.add_child(l)
+	return l
+
+
+## Wem gehört der Platz? "" solange dort keiner lange genug saß
+func stammgast(k: int) -> String:
+	var d: Dictionary = main.prog.get("stammplatz", {}).get(str(k), {})
+	var wer := ""
+	for nm in d:
+		if float(d[nm]) >= STAMM_S and (wer == "" or float(d[nm]) > float(d[wer])):
+			wer = nm
+	return wer
+
+
+## Host: jemand saß sek Sekunden auf Platz k. true = ab jetzt steht sein Name im Stamm
+func gesessen(k: int, nm: String, sek: float) -> bool:
+	var alle: Dictionary = main.prog.get("stammplatz", {})
+	var d: Dictionary = alle.get(str(k), {})
+	var vorher := stammgast(k)
+	d[nm] = float(d.get(nm, 0.0)) + sek
+	alle[str(k)] = d
+	main.prog["stammplatz"] = alle
+	return stammgast(k) == nm and vorher != nm
 
 
 func platzieren() -> void:
@@ -103,6 +151,10 @@ func _process(delta: float) -> void:
 		return
 	_stoecke(delta)
 	_selbst(delta)
+	for k in 4:
+		var nm: String = main.SPRACHE.verdecken(stammgast(k))
+		if ritz[k].text != nm:
+			ritz[k].text = nm
 	var s := "%s|%d|%d" % [str(main.prog.get("feier", {})), _baeume(), int(main.season_earned) / 10]
 	if s != sig:
 		sig = s
@@ -130,6 +182,11 @@ func _host(delta: float) -> void:
 	if host_acc < 1.0:
 		return
 	host_acc = 0.0
+	for peer in sitz:
+		var nm2: String = main._pname(peer)
+		if gesessen(int(sitz[peer]), nm2, 1.0):
+			main.sync_prog.rpc(main.prog)
+			main._send_team(0, "%s hat am Feuer jetzt einen Stammplatz. Der Name ist in den Sitzstamm geritzt." % nm2)
 	if float(main.season_earned) < float(f.g0):  # neue Saison: Zähler neu
 		f.g0 = float(main.season_earned)
 	if nacht and not bool(f.nacht):  # Abend: der heutige Bonus ist verbraucht, die Tafel zeigt den Rückblick
@@ -159,13 +216,22 @@ func req_sitzen(k: int) -> void:
 			sitz.erase(s)
 			sitz_fx.rpc(s, -1)
 		return
-	if k > 3 or k in sitz.values():
+	if k > 3:
+		return
+	if k in sitz.values():
+		main._tell(s, "Dieser Platz ist besetzt. Such dir einen anderen Baumstamm.")
 		return
 	if not abends():
 		main._tell(s, "Feierabend ist erst abends. Jetzt wird noch Holz gemacht!")
 		return
 	sitz[s] = k
 	sitz_fx.rpc(s, k)
+
+
+## Host: wer dazukommt, sieht die anderen am Feuer sitzen
+func fuer_neue(id: int) -> void:
+	for peer in sitz:
+		sitz_fx.rpc_id(id, peer, int(sitz[peer]))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -209,7 +275,7 @@ func essen_fx(peer: int, marsh: bool) -> void:
 		return
 	main.chips(p.global_position + Vector3(0, 1.5, 0), Color(0.95, 0.8, 0.5), 10)
 	main.float_text(p.global_position + Vector3(0, 2.2, 0), "Mmh, Marshmallow!" if marsh else "Mmh, Stockbrot!", Color(1, 0.85, 0.6), 48)
-	main.play_sfx("ping", p.global_position, -8.0, 0.8)
+	main.play_sfx("biss", p.global_position, -4.0, 1.0)
 	if p.has_method("cheer"):
 		p.cheer()
 
@@ -337,6 +403,14 @@ func selbsttest(fails: Array) -> void:
 	if absf(float(f.bonus) - BONUS_MAX) > 0.0001 or bool(f.nacht) or absf(geld_mult(1) - (1.0 + BONUS_MAX)) > 0.0001:
 		fails.append("feier morgen %s" % str(f))
 	main.day_time = dt
+	var st = main.prog.get("stammplatz")
+	main.prog.erase("stammplatz")
+	if gesessen(1, "A", STAMM_S - 1.0) or stammgast(1) != "" or not gesessen(1, "A", 1.0) or gesessen(1, "B", STAMM_S) or stammgast(1) != "A" or not gesessen(1, "B", 1.0) or stammgast(0) != "":
+		fails.append("feier Stammplatz %s" % str(main.prog.stammplatz))
+	if st == null:
+		main.prog.erase("stammplatz")
+	else:
+		main.prog["stammplatz"] = st
 	if alt == null:
 		main.prog.erase("feier")
 	else:

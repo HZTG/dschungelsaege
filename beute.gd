@@ -47,6 +47,7 @@ const SPASS := {
 const OPA_CD := 0.3            # Opas Axt hält man auch noch, wenn es Sägen gibt: seltener, dafür wuchtige Schläge
 var opa_kraft := 0.63          # Stellschraube fürs Tempo (--opakraft= im Prüf-Spieler): so stark ist Opas Axt neben den anderen ab Zone 11, in Zone 1 noch voll.
                                # Sie wächst immer mit und ist deshalb sonst viel zu stark: mit 1.0 war Zone 25 nach 14 statt 23 Stunden offen.
+const STUFE := 0.06           # so viel stärker je Schmiede-Stufe
 const TRAITS := {
 	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
@@ -132,28 +133,34 @@ func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
 	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
-		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
-	return maxf(roh, _beste_gefundene(a) * float(art(a).cd)) if int(a.m) >= OPA_M else roh
+		* (1.0 + STUFE * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
+	return maxf(roh, float(a.get("k", 0.0)) * float(art(a).cd) * (1.0 + STUFE * int(a.st))) if int(a.m) >= OPA_M else roh
+
+
+## Host, alle 2 Sekunden: Opas Axt ist immer mindestens so stark wie jede andere, die man hat oder hatte (Adrians Wunsch).
+## Sie merkt sich die beste davon in k (tempo_dmg ohne Schmiede-Stufen) und behält ihre eigenen Stufen. Damit das Spiel
+## trotzdem etwa 25 Stunden dauert, reißt ihre Wucht nicht mehr so viele Bäume mit um (main.opa_domino).
+func opa_lernt(pn: String) -> bool:
+	var opa: Dictionary = main.funktionen.opaaxt.axt(pn)
+	var neu := false
+	for x in aexte_von(pn):
+		if opa.is_empty() or int(x.m) >= OPA_M:
+			continue
+		var stark := tempo_dmg(x)
+		var ohne := stark / (1.0 + STUFE * int(x.st))
+		if ohne > float(opa.get("k", 0.0)):
+			opa["k"] = ohne
+			neu = true
+		if stark > tempo_dmg(opa) * 1.0001:
+			opa["st"] = int(x.st)
+			neu = true
+	return neu
 
 
 ## Schaden je Zeit einer Axt, mit allem, was sie beim Hacken schneller oder härter macht
 func tempo_dmg(a: Dictionary) -> float:
 	var t: Dictionary = a.get("t", {})
 	return axt_dmg(a) / float(art(a).cd) / (1.0 - float(t.get("flink", 0.0))) * (1.2 if t.has("funken") else 1.0)
-
-
-## Opas Axt bleibt immer die beste: sie ist mindestens so stark wie die stärkste andere Axt im selben Gepäck
-func _beste_gefundene(opa: Dictionary) -> float:
-	var alle: Dictionary = main.prog.get("beute", {})
-	for pn in alle:
-		var liste: Array = alle[pn].get("a", [])
-		if liste.any(func(x): return is_same(x, opa)):
-			var best := 0.0
-			for x in liste:
-				if int(x.m) < OPA_M:
-					best = maxf(best, tempo_dmg(x))
-			return best
-	return 0.0
 
 
 func dmg(peer: int) -> float:
@@ -311,7 +318,7 @@ func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
 	_axt_aufsteigen(pos, a, c)
 	if main.local_player and main.local_player.player_name == pn:
 		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
-			"%s  (%s, %s)  ·  Meine Äxte am Axt-Ständer an der Schmiede" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
+			"%s  (%s, %s)  ·  Deine Beute-Äxte hängen am Axt-Ständer" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
 
 
 ## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
@@ -421,18 +428,25 @@ func _process(delta: float) -> void:
 					a["w"] = 1.0
 					_eigenschaften(a)
 					geben(pl.peer_id, a, pl.global_position, "start", true)
+				if opa_lernt(pl.player_name):
+					main._send_team(0, "")
 	_staender_pruefen()
 
 
 # ---------------------------------------------------------------- Host: Schmiede
 
+## Holzwert der Axt-Zone. In einer neuen Runde liegt sie weit vor der offenen Zone, mit dem Geld von heute wären das Milliarden
+func _axt_geld(z: int) -> float:
+	return main.zone_value(z) / main.geld_s() * main.geld_s(maxi(z, main.unlocked_zone))
+
+
 func verbessern_preis(a: Dictionary) -> Array:
 	var st := int(a.st)
-	return [main.zone_value(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
+	return [_axt_geld(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
 
 
 func umschmieden_preis(a: Dictionary) -> Array:
-	return [main.zone_value(int(a.z)) * 25.0, 3 + int(a.s) * 2]
+	return [_axt_geld(int(a.z)) * 25.0, 3 + int(a.s) * 2]
 
 
 func _bezahlen(peer: int, p: Array) -> bool:
@@ -495,7 +509,7 @@ func req_umschmieden(id: int) -> void:
 ## score 0..1 aus dem Takt: ab 0.85 kostet es nur die Hälfte Splitter, unter 0.4 gibt es nur +0 (Geld weg)
 @rpc("any_peer", "call_local", "reliable")
 func req_verbessern(id: int, score: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(score):
 		return
 	var s: int = main._sender()
 	var a := finde(main._pname(s), id)
@@ -521,7 +535,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "MEINE ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
+	main.overlay_title.text = "BEUTE-ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
@@ -599,9 +613,11 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	if a.has("e") and SPASS.has(int(a.m)):
 		z += "\n• " + tr(SPASS[int(a.m)][0])
 	elif int(a.m) >= OPA_M:
-		z += "\n• " + tr("Bleibt immer deine stärkste Axt.")
+		z += "\n• " + tr("Sie ist immer mindestens so stark wie deine beste gefundene Axt.")
+		if main.funktionen.opaaxt.hilft(main._pname(main._my_id()), "erz"):
+			z += "\n• " + tr("Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.")
 	var bz := int(main.unlocked_zone)
-	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
+	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.baum_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
 	g.absatz(v, z)
 	g.knopf(v, "In der Hand" if ist_eq else "In die Hand", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
 	var da := int(main.my_inv.get("splitter", 0))
@@ -616,7 +632,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	if a.has("e"):
 		g.absatz(v, "Findest du sie noch einmal, wird sie besser.")
 	var up := umschmieden_preis(a)
-	if not a.has("e") and int(a.m) < OPA_M:
+	if not a.has("e") and int(a.m) < OPA_M and not main.PLATTFORM.harmlos():   # Bezahlen für ein zufälliges Ergebnis gibt es auf Steam nicht (betrifft nur alte Äxte)
 		g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
 	if int(a.m) < OPA_M:
 		g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
@@ -670,7 +686,7 @@ func takt_schlag() -> void:
 	var x := takt_nadel.position.x + 5.0
 	var score := clampf(1.0 - absf(x - 310.0) / (w / 2.0 + 60.0), 0.0, 1.0)
 	takt_hits.append(score)
-	main.play_sfx("klack", null, 2.0, 0.6 + score * 0.5)
+	main.play_sfx("holzblock", null, 2.0, 0.6 + score * 0.5)
 	if takt_hits.size() >= TAKT_HITS:
 		var avg := 0.0
 		for h in takt_hits:
@@ -766,7 +782,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Meine Äxte ansehen"
+	return "[E] Beute-Äxte ansehen"
 
 
 func use(_t: Array) -> void:
@@ -790,10 +806,23 @@ func selbsttest(peer: int) -> String:
 	var gut := {"id": 0, "m": 14, "s": 4, "z": 9, "st": MAX_ST, "w": 1.08, "t": {"funken": 1.0, "flink": 0.1}, "e": 1}
 	var gepaeck: Array = daten(pn).a
 	daten(pn)["a"] = [gut, opa]
-	var stark := tempo_dmg(opa) >= tempo_dmg(gut) * 0.999
+	var schwach := ""  # nie schwächer als irgendeine Axt, die man finden oder schmieden kann, auch wenn man die danach zerlegt
+	for z in range(1, main.MAX_ZONE + 1):
+		for m in OPA_M:
+			for t in [{}, {"flink": 0.1, "funken": 1.0, "scharf": 0.2}]:
+				gut = {"id": 0, "m": m, "s": 4, "z": z, "st": MAX_ST, "w": 1.08, "t": t}
+				opa = {"id": 1, "m": OPA_M, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}}
+				daten(pn)["a"] = [gut, opa]
+				opa_lernt(pn)
+				daten(pn)["a"] = [opa]
+				if tempo_dmg(opa) < tempo_dmg(gut) * 0.999:
+					schwach += " %d/%d" % [z, m]
+	var hilft0: bool = main.funktionen.opaaxt.hilft(pn, "erz")
+	opa.m = OPA_M + 2
+	var hilft2: bool = main.funktionen.opaaxt.hilft(pn, "erz")
 	daten(pn)["a"] = gepaeck
-	if not stark or SPASS.keys() != SONDER.keys():
-		return "Opas Axt ist schwächer als eine gefundene"
+	if schwach != "" or hilft0 or not hilft2 or SPASS.keys() != SONDER.keys():
+		return "Opas Axt: schwächer%s, hilft %s %s" % [schwach, hilft0, hilft2]
 	var n0 := aexte_von(pn).size()
 	geben(peer, a, Vector3.ZERO, "test", true)
 	if aexte_von(pn).size() != n0 + 1:

@@ -32,9 +32,16 @@ const KRAM := {
 	"kaktus": ["Kaktus mit Hut", 9.0, "Er heißt Carlos. Nicht umarmen!", "quiek", 1.0],
 	"nussknacker": ["Nussknacker", 10.0, "Knackt auch Kokosnüsse. Sagt er.", "knack", 1.0],
 }
-const NUTZ := {"keil": 3.0, "sandale": 3.0, "kokos": 2.0, "melone": 3.0, "harz": 4.0, "messer": 5.0, "pilz": 3.0, "samen": 3.0, "stiefel": 0.5, "ente": 9.0}
-const NUTZ_MESH := {"kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "stiefel": ["kunden", "M_boot", 0.35], "messer": ["holz2", "Messer", 1.4], "sandale": ["helfer2", "Zettel", 0.7], "samen": ["berufe", "Setzling", 0.5]}
-const RUFE := ["Alles gefunden! Fast alles.", "Heute billig, morgen auch!", "Banane drauf, halber Preis!", "Nicht anfassen! Doch, anfassen!", "Beste Ware vom Waldboden!"]
+const NUTZ := {"keil": 3.0, "sandale": 3.0, "kokos": 2.0, "melone": 3.0, "harz": 4.0, "pilz": 3.0, "samen": 3.0, "stiefel": 0.5, "ente": 9.0}
+const NUTZ_MESH := {"kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "stiefel": ["items", "stiefel", 0.4], "sandale": ["items", "sandale", 0.4], "samen": ["berufe", "Setzling", 0.5]}
+const RUFE := ["Alles gefunden! Fast alles.", "Heute billig, morgen auch!", "Banane drauf, halber Preis!", "Nicht anfassen! Doch, anfassen!", "Beste Ware vom Waldboden!",
+	"Kauf zwei, trag zwei!", "Das war schon kaputt. Ehrlich!", "Nur echte Sachen! Echt gefunden!", "Wer guckt, muss lachen!", "Heute ohne Kratzer! Fast ohne.",
+	"Der Hut war mal berühmt!", "Frisch aus dem Gebüsch!", "Das gehört niemandem. Glaube ich.", "Tauschen? Nur gegen Bananen!", "Einmal gebraucht, zweimal geliebt!",
+	"Geld her! Ich meine: Guten Tag!", "Opa kauft hier auch ein!", "Ich habe das poliert. Mit Spucke!", "Der Preis ist krumm, wie die Banane!", "Oh, das wollte ich selbst behalten!",
+	"Schnell, bevor der Besitzer kommt!", "Zwei Hände, zwei Einkäufe!", "Das quietscht, also lebt es noch!", "Wer lacht, zahlt genauso viel!", "Riecht komisch, sieht super aus!",
+	"Mein Bruder sagt, das ist Kunst!", "Garantie bis zur nächsten Ecke!", "Passt in jede Hütte! Meistens.", "Alles muss raus! Ich auch!", "Das hier ist sehr alt. Seit gestern!",
+	"Nimm es mit, sonst nimmt es dich mit!", "Die Ente ist nicht zu verkaufen!", "Kommt näher! Nicht so nah!", "Ich zähle bis drei. Eins, zwei, viele!"]
+const RUF_TAKT := 20.0               # alle Rufe einmal durch dauert länger als zehn Minuten, vorher wiederholt sich keiner
 
 var node: Node3D
 var affen: Array = []
@@ -43,6 +50,7 @@ var regal := {}                     # kram -> Node3D
 var sig := ""
 var acc := 0.0
 var jubel := 0.0
+var ruf_reihe: Array = range(RUFE.size())
 
 
 func offen() -> bool:
@@ -63,7 +71,8 @@ func w_name(w: Array) -> String:
 
 func preis(w: Array) -> float:
 	var f: float = KRAM[w[1]][1] if w[0] == "kram" else NUTZ[w[1]]
-	return fk.preis(f) * (0.5 if bool(w[3]) else 1.0)
+	var p: float = fk.preis(f) * (0.5 if bool(w[3]) else 1.0)
+	return p if w[0] == "kram" else maxf(p, main.kauf_preis(w[1], 1, 0.0))
 
 
 # ---------------------------------------------------------------- Host
@@ -158,7 +167,7 @@ func kauf_fx(peer: int, i: int) -> void:
 	if headless or node == null:
 		return
 	var von: Vector3 = node.global_transform * _platz_pos(i)
-	main.play_sfx("coin", von, -2.0)
+	main.play_sfx("geldregen", von, 2.0)
 	main.play_sfx("kicher", von + Vector3(0, 0.6, 0), -4.0)
 	jubel = 2.0
 	_affe_sagt(i % 3, ["Verkauft! Kein Umtausch!", "Hihi, wieder einer weg!", "Gute Wahl. Schlechter Geschmack."].pick_random())
@@ -220,6 +229,7 @@ func _affe_sagt(i: int, t: String) -> void:
 # ---------------------------------------------------------------- Bauen
 
 func bauen() -> void:
+	ruf_reihe.shuffle()
 	node = Node3D.new()
 	node.name = "Flohmarkt"
 	main.add_child(node)
@@ -316,8 +326,8 @@ func _process(delta: float) -> void:
 		(a.kopf as Node3D).rotation.y = sin(tt * 0.8) * 0.45
 		(a.arm_l as Node3D).rotation.x = 2.8 + sin(tt * 14.0) * 0.3 if jubel > 0.0 else 0.35 + sin(tt * 1.6) * 0.15
 		(a.arm_r as Node3D).rotation.x = 2.8 - sin(tt * 14.0) * 0.3 if jubel > 0.0 else (1.7 + sin(tt * 5.0) * 0.5 if fmod(tt, 6.0) < 1.6 else 0.35 - sin(tt * 1.6) * 0.15)
-		if a.ruf <= 0.0 and i == int(t / 11.0) % 3 and fmod(t, 11.0) < delta and fk.nah(node, 12.0) and offen():
-			_affe_sagt(i, RUFE.pick_random())
+		if a.ruf <= 0.0 and i == int(t / RUF_TAKT) % 3 and fmod(t, RUF_TAKT) < delta and fk.nah(node, 12.0) and offen():
+			_affe_sagt(i, RUFE[ruf_reihe[int(t / RUF_TAKT) % RUFE.size()]])
 			main.play_sfx("kicher", (a.n as Node3D).global_position + Vector3(0, 1.3, 0), -9.0, 1.2)
 		a.ruf = maxf(0.0, float(a.ruf) - delta)
 		(a.blase as Label3D).visible = float(a.ruf) > 0.0
@@ -380,6 +390,8 @@ func fill() -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	if RUFE.size() * RUF_TAKT < 620.0:
+		f.append("flohmarkt: Rufe wiederholen sich in zehn Minuten")
 	var alt = main.prog.get("floh")
 	var alt_l = main.prog.get("tag_limit")
 	var geld: float = main.money

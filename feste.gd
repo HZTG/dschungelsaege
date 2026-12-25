@@ -8,10 +8,12 @@ var headless := false
 const GLB := "res://models/feste.glb"  # art/feste.py
 const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
+const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
+const FIG_BILD := ["item_ente", "affe", "fig_baer", "item_pilz"]  # der Bär: art/schnitzbaer.py
 const FIG_MAX := 12
-const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 1, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
+const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 3, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
 	["bernstein", 2, 14.0], ["gold", 1, 30.0], ["kristall", 2, 16.0], ["show", 1, 20.0]]
 const H_DAUER := 240.0
 
@@ -187,21 +189,22 @@ func _process(delta: float) -> void:
 
 func _host_tick(delta: float) -> void:
 	var hd: Dictionary = main.prog.get("haendler", {})
-	var now := Time.get_unix_time_from_system()
+	var now: float = main.zeit()
 	if not hd.is_empty() and now > float(hd.get("t", 0.0)):
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
 		main._send_team(0, "Händler Mo zieht weiter. Bis zum nächsten Mal!")
-	elif hd.is_empty():
+	elif hd.is_empty() and main.unlocked_zone >= 2:  # Update 178: Mo und die Glocke kommen erst, wenn man etwas davon hat
 		h_acc -= delta
 		if h_acc <= 0.0 and main.players_node.get_child_count() > 0:
 			h_acc = randf_range(720.0, 1200.0)
 			_haendler_kommt()
-	bell_acc -= delta
+	if main.unlocked_zone >= 3:
+		bell_acc -= delta
 	if bell_acc <= 0.0 and main.players_node.get_child_count() > 0:
 		bell_acc = randf_range(420.0, 660.0)
 		var z := randi_range(1, maxi(1, main.unlocked_zone))
-		main.market[z] = minf(2.0, maxf(float(main.market[z]), 1.0) * 1.6)
+		main.market[z] = minf(main.MARKT_MAX, maxf(float(main.market[z]), 1.0) * 1.6)
 		main.sync_market.rpc(main.market, main.market_hist)
 		boersen_glocke.rpc(str(main.ZONES[z].wood), float(main.market[z]))
 	if feiertag() == "silvester" and main.is_night():
@@ -218,7 +221,7 @@ func _haendler_kommt() -> void:
 	var p: Vector3 = spots[randi() % spots.size()]
 	var pool := range(ANGEBOTE.size())
 	pool.shuffle()
-	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": Time.get_unix_time_from_system() + H_DAUER, "k": {}}
+	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": main.zeit() + H_DAUER, "k": {}}
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!")
 
@@ -231,7 +234,10 @@ func haendler_pos() -> Vector3:
 
 
 func preis(i: int) -> float:
-	return float(ANGEBOTE[i][2]) * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var o: Array = ANGEBOTE[i]
+	if o[0] == "show":
+		return main.funktionen.preis(float(o[2]))
+	return main.kauf_preis(str(o[0]), int(o[1]), float(o[2]))
 
 
 func _haendler_vis(t: float) -> void:
@@ -456,11 +462,13 @@ func req_feier(k: String) -> void:
 	if not multiplayer.is_server() or k != feiertag() or k == "":
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, feier_pos(), 4.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("feier_tag", {})
-	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var day: int = main.echter_tag()
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Heute hast du schon was bekommen. Morgen wieder!")
+		main._tell(s, "Heute hast du schon was bekommen. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[who] = day
 	main.prog["feier_tag"] = tage
@@ -487,7 +495,7 @@ func req_feier(k: String) -> void:
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
+			main._tell(s, "Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)
@@ -507,7 +515,7 @@ func fill_haendler() -> void:
 	if hd.is_empty():
 		g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Mo ist weitergezogen", "Er kommt bald wieder vorbei.", [], "card_off")
 		return
-	var left := maxi(0, int(float(hd.t) - Time.get_unix_time_from_system()))
+	var left := maxi(0, int(float(hd.t) - main.zeit()))
 	g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Noch %d:%02d Minuten" % [left / 60, left % 60], "\"Nur heute, nur hier, nur für dich, mein Freund!\"", [], "card_max")
 	var me: String = main._pname(multiplayer.get_unique_id())
 	for i in hd.o:
@@ -606,7 +614,7 @@ func _wurf() -> void:
 	tw.tween_property(ax, "global_position", hit, 0.35)
 	tw.parallel().tween_property(ax, "rotation:x", -TAU * 2.0 - 1.2, 0.35)
 	tw.tween_callback(func():
-		main.play_sfx("klack", hit, 0.0, 0.8 if pts > 0 else 1.4)
+		main.play_sfx("plumps", hit, -2.0, 0.8 if pts > 0 else 1.4)
 		main.notify_local(("TREFFER! +%d" % pts) if pts > 0 else "Daneben!")
 		if pts >= 50:
 			main.chips(hit, Color(1, 0.85, 0.3), 30))
@@ -633,11 +641,17 @@ func req_wurf(score: int) -> void:
 	if not multiplayer.is_server() or score < 0 or score > WURF_N * 50:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, wurf_pos(), 2.0):
+		return
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
-	var g: float = score * 0.6 * main.zone_value(main.unlocked_zone) * main.mill_mult()
-	main.money += g
-	var txt := "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
+	main.funktionen.kasduell.axt(s, score)  # Update 179
+	var txt := "Axtwerfen: %d Punkte!" % score
+	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
+		main.funktionen.heute_plus(s, "axtwurf")
+		var g: float = main.funktionen.preis(1.0 + score / 40.0)
+		main.money += g
+		txt = "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
 	var best := 0
 	for k in hs:
 		best = maxi(best, int(hs[k]))
@@ -665,7 +679,7 @@ func fill_schnitzen() -> void:
 		g.leiste(body, "Such dir eine Figur aus")
 		var ra: GridContainer = g.raster(body)
 		for i in FIGUREN.size():
-			g.kachel(ra, ["item_ente", "affe", "ent", "item_pilz"][i], main.guistil.GOLD, FIGUREN[i], "3 Schnitte. Jeder Treffer = 1 Stern.", [["Schnitzen", true, func():
+			g.kachel(ra, FIG_BILD[i], main.guistil.GOLD, FIGUREN[i], "3 Schnitte. Jeder Treffer = 1 Stern.", [["Schnitzen", true, func():
 				sch_fig = i
 				sch_cut = 0
 				sch_hits = 0
@@ -686,7 +700,7 @@ func fill_schnitzen() -> void:
 				ht.append("%s [b]%d[/b]" % [g.roh(str(k)), int(hs[k])])
 			g.kachel(body, "wurfbeil", main.guistil.GOLD, "Beste Axtwerfer", "   ".join(ht), [])
 		return
-	g.kachel(body, ["item_ente", "affe", "ent", "item_pilz"][sch_fig], main.guistil.GOLD, "%s: Schnitt %d von 3" % [FIGUREN[sch_fig], sch_cut + 1], "Klick, wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.  Treffer: [b]%d[/b]" % sch_hits, [])
+	g.kachel(body, FIG_BILD[sch_fig], main.guistil.GOLD, "%s: Schnitt %d von 3" % [FIGUREN[sch_fig], sch_cut + 1], "Klick, wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.  Treffer: [b]%d[/b]" % sch_hits, [])
 	var v: VBoxContainer = g.blatt(body)
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(620, 46)

@@ -20,6 +20,7 @@ const PILZ_BOX := AABB(Vector3(-0.3, 0.05, -0.3), Vector3(0.6, 0.4, 0.6))
 var kasten: Node3D
 var kasten_falter: Array = []  # MeshInstance3D je Art im Kasten
 var kasten_pilze: Array = []
+var hinweise: Array = []       # was noch fehlt, weg sobald alles da ist
 var schwaerme: Array = []      # {mitte: Callable->Vector3, falter: [Node3D]}
 var pilze: Array = []          # Node3D je Stelle
 var falter_cd := {}            # Host: Schwarm -> ms
@@ -55,14 +56,15 @@ func bauen() -> void:
 	if not headless:
 		for i in ARTEN.size():  # Falter im Kasten (oberes Fach), Godot -Z = Glasseite
 			var f: MeshInstance3D = cl.mi("Falter", kasten, Vector3(-0.6 + i * 0.24, 1.65, -0.05))
-			f.material_override = _falter_mat(ARTEN[i][1])
-			f.visible = false
 			kasten_falter.append(f)
 		for i in PILZ_MAX:
 			var p: MeshInstance3D = cl.mi("Leuchtpilz", kasten, Vector3(-0.62 + i * 0.175, 0.93, 0.08 - (i % 2) * 0.14), i * 0.8)
 			p.scale = Vector3.ONE * 0.7
-			p.visible = false
 			kasten_pilze.append(p)
+		for h in [["Diese Falter fliegen nachts um die Lichter.", 1.47], ["Diese Pilze leuchten nachts im Wald.", 0.975]]:
+			var l2: Label3D = main.funktionen.schild(kasten, h[0], Vector3(0, h[1], -0.36), 12, Color(1.0, 0.94, 0.78))
+			l2.visibility_range_end = 12.0
+			hinweise.append(l2)
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.4, 1.0, 0.85)
 		l.omni_range = 4.0
@@ -148,6 +150,8 @@ func req_falter(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= 3:
 		return
 	var s: int = main._sender()
+	if k < schwaerme.size() and not await main.netzwelt.war_bei(s, schwaerme[k].mitte.call(), 3.2):
+		return
 	if not main.is_night():
 		return
 	var jetzt := Time.get_ticks_msec()
@@ -161,14 +165,14 @@ func req_falter(k: int) -> void:
 		if not i in d.arten:
 			offen.append(i)
 	if offen.is_empty():
-		main._tell(s, "Alle 6 Falter-Arten sind schon im Schaukasten. Du lässt ihn wieder fliegen.")
+		main._tell(s, "Alle 6 Falter-Arten sind schon im Falter-Kasten. Du lässt ihn wieder fliegen.")
 		fang_fx.rpc(k, -1)
 		return
 	var art: int = offen.pick_random()
 	d.arten.append(art)
 	main.sync_prog.rpc(main.prog)
 	fang_fx.rpc(k, art)
-	main._send_team(0, "%s hat einen %s gefangen! Falter %d von 6 im Schaukasten (nachts +1 %% Geld je Art)." % [main._pname(s), ARTEN[art][0], d.arten.size()])
+	main._send_team(0, "%s hat einen %s gefangen! Falter %d von 6 im Falter-Kasten (nachts +1 %% Geld je Art)." % [main._pname(s), ARTEN[art][0], d.arten.size()])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -176,6 +180,8 @@ func req_pilz(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= PILZ_N:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, pilze[k].global_position, 2.4):
+		return
 	var d := nacht()
 	if not main.is_night() or k in d.gepflueckt:
 		return
@@ -183,9 +189,9 @@ func req_pilz(k: int) -> void:
 	d.pilze = int(d.pilze) + 1
 	main.sync_prog.rpc(main.prog)
 	if int(d.pilze) <= PILZ_MAX:
-		main._send_team(0, "%s hat Leuchtpilze gepflückt! %d von %d leuchten im Schaukasten (nachts +0,5 %% Geld je Pilz)." % [main._pname(s), int(d.pilze), PILZ_MAX])
+		main._send_team(0, "%s hat Leuchtpilze gepflückt! %d von %d leuchten im Falter-Kasten (nachts +0,5 %% Geld je Pilz)." % [main._pname(s), int(d.pilze), PILZ_MAX])
 	else:
-		main._tell(s, "Der Schaukasten ist voll. Die Pilze leuchten jetzt in deiner Tasche. Hübsch!")
+		main._tell(s, "Der Falter-Kasten ist voll. Die Pilze leuchten jetzt in deiner Tasche. Hübsch!")
 
 
 func _host_tick() -> void:
@@ -222,9 +228,12 @@ func _process(_delta: float) -> void:
 		sig = s
 		var arten: Array = d.get("arten", [])
 		for i in kasten_falter.size():
-			kasten_falter[i].visible = i in arten
+			kasten_falter[i].material_override = _falter_mat(ARTEN[i][1]) if i in arten else main.funktionen.umriss()
 		for i in kasten_pilze.size():
-			kasten_pilze[i].visible = i < int(d.get("pilze", 0))
+			kasten_pilze[i].material_override = null if i < int(d.get("pilze", 0)) else main.funktionen.umriss()
+		if hinweise.size() == 2:
+			hinweise[0].visible = arten.size() < ARTEN.size()
+			hinweise[1].visible = int(d.get("pilze", 0)) < PILZ_MAX
 		var gp: Array = d.get("gepflueckt", [])
 		for k in pilze.size():
 			pilze[k].visible = night and not k in gp
@@ -246,7 +255,7 @@ func _process(_delta: float) -> void:
 				f.global_position = m + Vector3(cos(a) * (0.9 + 0.3 * sin(t + i)), sin(t * 2.3 + i) * 0.35, sin(a) * (0.9 + 0.3 * cos(t * 0.7 + i)))
 				f.rotation = Vector3(sin(t * 30.0 + i) * 0.6, -a, 0)  # Flügelschlag als Wackeln
 		for f in kasten_falter:
-			if f.visible:
+			if f.material_override != main.funktionen.umriss():
 				f.rotation.z = sin(t * 3.0 + f.position.x * 9.0) * 0.4
 	if cl.schaut(kasten.global_position + Vector3(0, 1.3, 0), 6.0):
 		main.stationen.fremd = [kasten.global_position + Vector3(0, 2.4, 0), main.icon_tex("st_geheim"), _karte_text(d)]
@@ -257,7 +266,7 @@ func _karte_text(d: Dictionary) -> String:
 	for i in d.get("arten", []):
 		namen.append(ARTEN[i][0])
 	var s := "[b]Nacht-Sammlung[/b]  ·  nachts ist was los\n"
-	s += "Nachtfalter: [b]%d / 6[/b] %s\n" % [namen.size(), ("(" + ", ".join(namen) + ")") if not namen.is_empty() else "– flattern nachts um Lagerfeuer, Schaukasten, Tierhaus"]
+	s += "Nachtfalter: [b]%d / 6[/b] %s\n" % [namen.size(), ("(" + ", ".join(namen) + ")") if not namen.is_empty() else "– flattern nachts um Lagerfeuer, Falter-Kasten, Tierhaus"]
 	s += "Leuchtpilze: [b]%d / %d[/b] – wachsen nachts im Wald ums Camp nach\n" % [mini(PILZ_MAX, int(d.get("pilze", 0))), PILZ_MAX]
 	s += "Nachts: [b]+%d %%[/b] Geld\n" % int(round((geld_mult(0) - 1.0) * 100.0)) if main.is_night() else "Bonus nur nachts: +1 % je Falter-Art, +0,5 % je Pilz\n"
 	s += "[color=#6b4a1e]Auch nachts: Glühwürmchen ins Glas, Sternbilder in der Sternwarte[/color]"

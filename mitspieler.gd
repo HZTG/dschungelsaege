@@ -1,6 +1,6 @@
 extends Node
 ## Update 159: jeder, der je mitgespielt hat, bekommt seinen Platz im Camp.
-## - Bilder-Wand am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
+## - Wand "Unsere Gesichter" am Lagerfeuer-Platz: ein geschnitztes Holzbild von jedem (Hemd, Mütze und Bart wie die Figur). Wer gerade da ist, hat einen Wimpel.
 ## - Freunde-Hütten an der Südwest-Gasse: der erste Besuch eines Freundes baut ihm eine kleine Hütte. Ist er da, brennt die Laterne und
 ##   die Tür steht offen. [E] klopft an und sagt, wann er zuletzt da war.
 ## Daten: main.prog.leute {Name: {sk: Aussehen, bis: Tag, nr: Reihenfolge}}. Der Gastgeber schreibt, sync_prog verteilt.
@@ -19,6 +19,8 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var node: Node3D              # Hütten-Reihe
+const WAND_G := 0.9          # Update 194: etwas schmaler, damit die Team-Wand in ihr Viertel passt
+
 var wand: Node3D
 var bilder: Array = []        # [{n, name, zeile, wimpel, bueste, wer, sk}]
 var huetten: Array = []       # [{n, haus, tuer, mat, licht, schild, frei, form, wer}]
@@ -88,7 +90,7 @@ func _host() -> void:
 @rpc("authority", "call_local", "reliable")
 func willkommen(wer: String) -> void:
 	neu_da[wer] = true
-	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt an der Bilder-Wand am Lagerfeuer." % wer)
+	main.notify_local("%s gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter." % wer)
 
 
 # ---------------------------------------------------------------- Bauen
@@ -98,8 +100,9 @@ func bauen() -> void:
 	wand.name = "BilderWand"
 	main.add_child(wand)
 	fk.teil(wand, "funde", "LeuteWand", Vector3.ZERO)
-	_schrift(wand, "UNSERE LEUTE", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
-	fk.kollision(wand, [[Vector3(5.0, 3.8, 0.4), Vector3(0, 1.9, 0.25)]])
+	_schrift(wand, "UNSERE GESICHTER", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
+	wand.scale = Vector3.ONE * WAND_G
+	fk.kollision(wand, [[Vector3(4.5, 3.4, 0.36), Vector3(0, 1.7, 0.22)]]).scale = Vector3.ONE / WAND_G  # Körper behalten echte Meter
 	for i in BILDER:
 		var n := Node3D.new()
 		n.position = Vector3(1.695 - (i % 4) * 1.13, 2.42 - (i / 4) * 1.32, 0.18)  # von vorn gesehen links oben anfangen
@@ -107,8 +110,14 @@ func bauen() -> void:
 		wand.add_child(n)
 		fk.teil(n, "funde", "LeuteRahmen", Vector3.ZERO)
 		var b := {"n": n, "wer": "", "sk": -1, "bueste": null}
-		b["name"] = _schrift(n, "", Vector3(0, -0.43, -0.085), 24, Color(0.25, 0.13, 0.04))
-		b["zeile"] = _schrift(n, "", Vector3(0, -0.54, -0.085), 14, Color(0.4, 0.24, 0.1))
+		var zettel := MeshInstance3D.new()  # helles Papier, sonst liest man im Schatten vom Dach nichts
+		zettel.mesh = BoxMesh.new()
+		zettel.mesh.size = Vector3(0.82, 0.27, 0.02)
+		zettel.position = Vector3(0, -0.47, -0.088)
+		zettel.material_override = main.schrift.papier()
+		n.add_child(zettel)
+		b["name"] = _schrift(n, "", Vector3(0, -0.42, -0.1), 32, Color(0.15, 0.07, 0.02))
+		b["zeile"] = _schrift(n, "", Vector3(0, -0.55, -0.1), 22, Color(0.2, 0.1, 0.03))
 		b["wimpel"] = fk.teil(n, "funde", "LeuteWimpel", Vector3(0.36, 0.44, -0.09))
 		for l in [b.name, b.zeile]:
 			l.visibility_range_end = 18.0
@@ -178,7 +187,7 @@ func _holz_stoff(von: Material, sk: int) -> Material:
 
 
 ## Geschnitztes Brustbild: Kopf, Schultern und Arme der Figur, flach gedrückt wie ein Relief
-func _bueste(parent: Node3D, sk: int) -> Node3D:
+func _bueste(parent: Node3D, sk: int, stoff: Material = null) -> Node3D:
 	var n := Node3D.new()
 	parent.add_child(n)
 	var box := AABB()
@@ -189,7 +198,7 @@ func _bueste(parent: Node3D, sk: int) -> Node3D:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 45.0
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, _holz_stoff(mi.mesh.surface_get_material(i), sk))
+			mi.set_surface_override_material(i, stoff if stoff else _holz_stoff(mi.mesh.surface_get_material(i), sk))
 		n.add_child(mi)
 		var b := mi.transform * mi.mesh.get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -213,9 +222,19 @@ func _auffrischen() -> void:
 	for i in BILDER:
 		var b: Dictionary = bilder[i]
 		var k := seite * BILDER + i
-		b.n.visible = k < alle.size()
-		if k >= alle.size():
-			b.wer = ""
+		b.n.visible = true
+		if k >= alle.size():  # noch frei: Umriss statt leerer Wand
+			if b.sk != -2:
+				b.wer = ""
+				b.sk = -2
+				if b.bueste:
+					b.bueste.queue_free()
+				b.bueste = _bueste(b.n, 0, fk.umriss())
+				var frage := tr("Wer kommt noch?")
+				b.name.pixel_size = minf(0.0045, 0.74 / main.font_bold.get_string_size(frage, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x)
+				b.name.text = frage
+				b.zeile.text = "Hier ist Platz."
+				b.wimpel.visible = false
 			continue
 		var wer: String = alle[k]
 		var sk := clampi(int(leute()[wer].get("sk", 0)), 0, main.SKINS.size() - 1)
@@ -225,10 +244,10 @@ func _auffrischen() -> void:
 			if b.bueste:
 				b.bueste.queue_free()
 			b.bueste = _bueste(b.n, sk)
-			b.name.text = wer
-			b.name.pixel_size = 0.0045 * minf(1.0, 11.0 / maxf(1.0, wer.length()))
+			b.name.pixel_size = 0.0045 * minf(1.0, 9.0 / maxf(1.0, wer.length()))
 			if neu_da.has(wer) and not headless:
 				_plopp(b.n)
+		b.name.text = main.SPRACHE.verdecken(wer)
 		b.zeile.text = "%s Bäume" % main.fmt(float(st.get(wer, {}).get("baeume", 0)))
 		b.wimpel.visible = da.has(wer)
 	var fr := freunde()
@@ -237,6 +256,7 @@ func _auffrischen() -> void:
 		var wer: String = fr[i] if i < fr.size() else ""
 		var zuhause := da.has(wer)
 		h.licht.visible = zuhause
+		h.schild.text = main.SPRACHE.verdecken(wer)
 		h.tuer.rotation.y = PI + (0.95 if zuhause else 0.0)
 		if h.wer == wer and (wer == "" or h.sk == int(leute()[wer].sk)):
 			continue
@@ -247,7 +267,6 @@ func _auffrischen() -> void:
 		if wer == "":
 			continue
 		h.sk = int(leute()[wer].sk)
-		h.schild.text = wer
 		h.schild.pixel_size = 0.0045 * minf(1.0, 10.0 / maxf(1.0, wer.length()))
 		h.tuer.set_surface_override_material(0, fk.mat((main.SKINS[clampi(h.sk, 0, main.SKINS.size() - 1)].a as Color).lerp(HOLZ, 0.15)))
 		if neu_da.has(wer) and not headless:
@@ -330,7 +349,7 @@ func selbsttest() -> Array:
 	gast.free()
 	leute().erase(str(main.local_player.player_name))
 	_auffrischen()
-	if not huetten[0].haus.visible or huetten[0].form.disabled or huetten[2].haus.visible or not huetten[2].frei.visible or not bilder[2].n.visible or bilder[3].n.visible:
+	if not huetten[0].haus.visible or huetten[0].form.disabled or huetten[2].haus.visible or not huetten[2].frei.visible or bilder[2].wer == "" or bilder[3].wer != "":
 		f.append("mitspieler huetten")
 	if alt == null:
 		main.prog.erase("leute")

@@ -1,102 +1,132 @@
 [
  {
-  "t": "Hänschen klein",
-  "f": "Haenschen_klein.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Kuckuck, Kuckuck",
-  "f": "Kuckuck_Kuckuck.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Twinkle Twinkle",
-  "f": "Twinkle_Twinkle.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Oh Susanna",
-  "f": "Oh_Susanna.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Yankee Doodle",
-  "f": "Yankee_Doodle.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Row Your Boat",
-  "f": "Row_Your_Boat.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Greensleeves",
-  "f": "Greensleeves.mid",
-  "k": "Volkslied (England)"
- },
- {
-  "t": "Scarborough Fair",
-  "f": "Scarborough_Fair.mid",
-  "k": "Volkslied (England)"
- },
- {
-  "t": "La Cucaracha",
-  "f": "La_Cucaracha.mid",
-  "k": "Volkslied (Mexiko)"
- },
- {
-  "t": "Amazing Grace",
-  "f": "Amazing_Grace.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Jingle Bells",
-  "f": "Jingle_Bells.mid",
-  "k": "Volkslied"
- },
- {
-  "t": "Für Elise (Anfang)",
-  "f": "Fuer_Elise_Anfang.mid",
-  "k": "Beethoven"
- },
- {
-  "t": "In der Halle des Bergkönigs",
-  "f": "In_der_Halle_des_Bergkoenigs.mid",
-  "k": "Grieg"
- },
- {
-  "t": "Morgenstimmung",
-  "f": "Morgenstimmung.mid",
-  "k": "Grieg"
- },
- {
-  "t": "Can-Can",
-  "f": "Can_Can.mid",
-  "k": "Offenbach"
- },
- {
-  "t": "Schwanensee",
-  "f": "Schwanensee.mid",
-  "k": "Tschaikowsky"
- },
- {
-  "t": "Wiegenlied",
-  "f": "Wiegenlied.mid",
-  "k": "Brahms"
- },
- {
-  "t": "Kleine Nachtmusik",
-  "f": "Kleine_Nachtmusik.mid",
-  "k": "Mozart"
- },
- {
-  "t": "Morgen kommt der Weihnachtsmann",
-  "f": "Morgen_kommt_der_Weihnachtsmann.mid",
-  "k": "Volkslied"
- },
- {
   "t": "Holzfäller-Shanty (Fritz)",
   "f": "Holzfaeller_Shanty_Fritz.mid",
   "k": "Fritz' eigenes Lied"
+ },
+ {
+  "t": "Der Bambus-Hüpfer",
+  "f": "Der_Bambus_Huepfer.mid",
+  "k": "Banjo-Bert"
+ },
+ {
+  "t": "Wiegenlied der Kiefer",
+  "f": "Wiegenlied_der_Kiefer.mid",
+  "k": "Flöten-Flori"
+ },
+ {
+  "t": "Farn-Tanz",
+  "f": "Farn_Tanz.mid",
+  "k": "Trixi Trommelstab"
+ },
+ {
+  "t": "Gummiband-Blues",
+  "f": "Gummiband_Blues.mid",
+  "k": "Brumm-Bruno"
+ },
+ {
+  "t": "Bananen-Galopp",
+  "f": "Bananen_Galopp.mid",
+  "k": "Zupf-Zoe"
+ },
+ {
+  "t": "Walzer im Teak-Tal",
+  "f": "Walzer_im_Teak_Tal.mid",
+  "k": "Quetsch-Quirin"
+ },
+ {
+  "t": "Ruf durch den Nebel",
+  "f": "Ruf_durch_den_Nebel.mid",
+  "k": "Nebel-Norbert"
+ },
+ {
+  "t": "Orchideen-Walzer",
+  "f": "Orchideen_Walzer.mid",
+  "k": "Geigen-Günni"
+ },
+ {
+  "t": "Schluchten-Klopfer",
+  "f": "Schluchten_Klopfer.mid",
+  "k": "Klopf-Kiki"
+ },
+ {
+  "t": "Mitternacht im Sumpf",
+  "f": "Mitternacht_im_Sumpf.mid",
+  "k": "Sumpf-Sigi"
+ },
+ {
+  "t": "Lianen-Schwung",
+  "f": "Lianen_Schwung.mid",
+  "k": "Lianen-Lilo"
+ },
+ {
+  "t": "Gruß vom Gipfel",
+  "f": "Gruss_vom_Gipfel.mid",
+  "k": "Echo-Eberhard"
+ },
+ {
+  "t": "Wasser und Bambus",
+  "f": "Wasser_und_Bambus.mid",
+  "k": "Bambus-Benni"
+ },
+ {
+  "t": "Der fliegende Ahorn",
+  "f": "Der_fliegende_Ahorn.mid",
+  "k": "Fiedel-Fips"
+ },
+ {
+  "t": "Tango der Krabben",
+  "f": "Tango_der_Krabben.mid",
+  "k": "Ufer-Ulf"
+ },
+ {
+  "t": "Heiße Füße",
+  "f": "Heisse_Fuesse.mid",
+  "k": "Glut-Greta"
+ },
+ {
+  "t": "Langsam wie Asche",
+  "f": "Langsam_wie_Asche.mid",
+  "k": "Asche-Anton"
+ },
+ {
+  "t": "Glitzer-Regen",
+  "f": "Glitzer_Regen.mid",
+  "k": "Kristall-Karl"
+ },
+ {
+  "t": "Pilz-Laternen",
+  "f": "Pilz_Laternen.mid",
+  "k": "Mondschein-Moni"
+ },
+ {
+  "t": "Über den Wolken",
+  "f": "Ueber_den_Wolken.mid",
+  "k": "Wolken-Willi"
+ },
+ {
+  "t": "Blütenfall",
+  "f": "Bluetenfall.mid",
+  "k": "Kirsch-Kuno"
+ },
+ {
+  "t": "Goldener Reigen",
+  "f": "Goldener_Reigen.mid",
+  "k": "Gold-Gustl"
+ },
+ {
+  "t": "Sternschnuppen-Walzer",
+  "f": "Sternschnuppen_Walzer.mid",
+  "k": "Stern-Steffen"
+ },
+ {
+  "t": "Regenbogen-Treppe",
+  "f": "Regenbogen_Treppe.mid",
+  "k": "Prisma-Paula"
+ },
+ {
+  "t": "Lied der Uralten",
+  "f": "Lied_der_Uralten.mid",
+  "k": "Der alte Ulmo"
  }
 ]

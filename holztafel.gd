@@ -36,6 +36,8 @@ var seite := ""            # "" = Startseite
 var wer := ""              # Helfer, dessen Befehle offen sind (Name)
 var blatt := 0             # Seite der Preisliste
 var wurzel: Control        # die ganze Tafel
+var heim_knopf: Button
+var rolle: ScrollContainer # Handy: der Inhalt einer Seite rollt
 var bild: TextureRect
 var vp: SubViewport
 var flaeche: Control
@@ -160,6 +162,7 @@ func _bauen() -> void:
 		else:
 			gehe(""))
 	wurzel.add_child(heim)
+	heim_knopf = heim
 	if not headless:
 		_modell()
 
@@ -227,16 +230,26 @@ func _process(delta: float) -> void:
 ## Rechts im Bild, wächst mit der Einstellung "Größe: Fenster", ragt nie über den Rand
 func groesse() -> float:
 	var u: Vector2 = main.ui_root.size
-	return minf(minf(u.y * 0.92 * main.menu_s(), u.y - 12.0) / GR.y, u.x * 0.46 / GR.x)
+	return minf(minf(u.y * (1.0 if main.mobile else 0.92) * main.menu_s(), u.y - 12.0) / GR.y, u.x * 0.46 / GR.x)
+
+
+## Handy: die Tafel ist verkleinert, also muss ein Knopf in ihren eigenen Maßen größer sein, damit er am Bild fingergroß ist
+func _finger(mass: float) -> float:
+	return mass / groesse()
 
 
 func _lage() -> void:
 	var s := groesse()
 	var u: Vector2 = main.ui_root.size
 	var k := 1.0 - pow(1.0 - auf, 3.0)  # schwingt von unten herein
+	if main.mobile and not is_equal_approx(wurzel.scale.y, s):
+		acc = 0.0  # andere Bildgröße: Knöpfe gleich neu messen
 	wurzel.scale = Vector2.ONE * s
 	wurzel.position = Vector2(u.x - GR.x * s - minf(24.0, u.x * 0.01), (u.y - GR.y * s) * 0.5 + (1.0 - k) * u.y * 0.95)
 	wurzel.rotation = (1.0 - k) * 0.22
+	if main.mobile:  # die Baumscheibe ist kleiner als ein Finger, ihr Knopf nicht
+		heim_knopf.size = Vector2.ONE * _finger(main.FINGER_ENG)
+		heim_knopf.position = Vector2(KNOPF.get_center().x - heim_knopf.size.x * 0.5, GR.y - 20.0 - heim_knopf.size.y)
 	var fein: float = ceilf(s * main.get_window().content_scale_factor * 2.0) * 0.5
 	if fein != schrift_fein:
 		schrift_fein = fein
@@ -253,10 +266,10 @@ func _lage() -> void:
 # ================================================================ Inhalt
 
 func _signatur() -> String:
-	var s := seite + wer + str(blatt)
+	var s := seite + wer + str(blatt) + ("%.2f" % groesse() if main.mobile else "")
 	match seite:
 		"":
-			s += str(main.raten.moeglich()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
+			s += str(main.raten.moeglich()) + "p%d" % main.pstat_free(main._my_id()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
 		"besser":
 			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return e.id))
 		"helfer":
@@ -278,6 +291,8 @@ func _signatur() -> String:
 func fuellen() -> void:
 	if flaeche == null:
 		return
+	var stelle := rolle.scroll_vertical if is_instance_valid(rolle) and rolle.name == _rollname() else 0
+	rolle = null
 	for c in flaeche.get_children():
 		flaeche.remove_child(c)
 		c.queue_free()
@@ -289,7 +304,30 @@ func fuellen() -> void:
 	flaeche.add_child(v)
 	if seite == "":
 		_start(v)
-		return
+	else:
+		_seite(v, stelle)
+	if main.mobile:  # main._fingergross kommt erst nach dem Aufbau
+		for k in flaeche.find_children("*", "BaseButton", true, false):
+			k.set_meta("finger", _finger(main.FINGER if rolle and rolle.is_ancestor_of(k) else main.FINGER_ENG))
+
+
+func _rollname() -> String:
+	return ("Rolle_%s_%s" % [seite, wer]).validate_node_name()
+
+
+## Handy: große Knöpfe brauchen mehr Platz, darum rollt der Inhalt. Beim Auffrischen bleibt er an seiner Stelle
+func _rollen(p: Node, stelle: int) -> Node:
+	rolle = ScrollContainer.new()
+	rolle.name = _rollname()
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(rolle)
+	if stelle > 0:
+		var r := rolle
+		r.get_v_scroll_bar().changed.connect(func(): r.scroll_vertical = stelle)
+	return rolle
+
+
+func _seite(v: VBoxContainer, stelle: int) -> void:
 	_kopf(v)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
@@ -297,7 +335,9 @@ func fuellen() -> void:
 	v.add_child(p)
 	var b := VBoxContainer.new()
 	b.add_theme_constant_override("separation", 10)
-	p.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(_rollen(p, stelle) if main.mobile else p).add_child(b)
 	match seite:
 		"fotos":
 			_fotos(b)
@@ -318,6 +358,8 @@ func fuellen() -> void:
 
 
 func _text(parent: Node, s: String, gr: int, col := INK, fett := false, mitte := true) -> Label:
+	if main.mobile and gr < 30:  # Update 195: am Handy war die kleine Schrift nur gut einen Millimeter hoch. Die Seiten rollen, Platz ist da
+		gr = 27 if gr < 24 else 30
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 60
@@ -404,6 +446,11 @@ func _start(v: VBoxContainer) -> void:
 	gl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var geht: int = main.raten.moeglich()
 	_knopf(v, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
+	var frei: int = main.pstat_free(main._my_id())  # Update 196
+	if frei > 0:
+		_knopf(v, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
+			main.inv_tab = 1
+			main.open_overlay("inventar"))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)
@@ -491,12 +538,15 @@ func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
 		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
 		return
-	_text(b, "Goldene kannst du jetzt bezahlen:", 24)
+	_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
+	var cm: Node = main.funktionen.campmitte
 	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if e.geht else "card"))
 		b.add_child(p)
+		var laeuft: bool = cm.wunsch.get("id", "") == e.id
 		var h := HBoxContainer.new()
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_theme_constant_override("separation", 12)
 		p.add_child(h)
 		var i := _bild(h, e.icon, 46)
@@ -506,11 +556,33 @@ func _besser(b: VBoxContainer) -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(v)
 		_text(v, e.name, 25, INK, true, false)
-		_text(v, "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
+		_text(v, "Pfeile sind an. Noch mal drücken: aus" if laeuft else "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
 		var g := _text(h, main.fmt(e.preis), 27, GRUEN if e.geht else INK, true, false)
 		g.autowrap_mode = TextServer.AUTOWRAP_OFF
 		g.size_flags_horizontal = Control.SIZE_SHRINK_END
 		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_weg_knopf(p, e)
+
+
+## Update 176: die ganze Zeile ist ein Knopf und führt hin
+func _weg_knopf(p: PanelContainer, e: Dictionary) -> void:
+	var k := Button.new()
+	for s in ["normal", "disabled"]:
+		k.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	for s in ["hover", "pressed", "hover_pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.0 if s == "focus" else 0.28)
+		sb.border_color = Color(0.45, 0.24, 0.08)
+		sb.set_border_width_all(4)
+		sb.set_corner_radius_all(10)
+		sb.set_expand_margin_all(6)
+		k.add_theme_stylebox_override(s, sb)
+	k.pressed.connect(func():
+		main.play_sfx("pop", null, -8.0, 1.1)
+		main.open_overlay("")
+		main.funktionen.campmitte.fuehren(e))
+	k.add_to_group("weg_knopf")  # für die Kontrollbilder
+	p.add_child(k)
 
 
 # ---------------------------------------------------------------- Fotos
@@ -568,7 +640,7 @@ func _tut_gerade(i: int) -> String:
 	if main.hmarkt.traeger.has(i):
 		return "Sitzt auf einer Schulter"
 	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 4 and main.hw_job(h) not in ["pause", ""]:
-		return "Schläft am Feuer" if main.is_night() else "Ruht sich am Feuer aus"
+		return "Schläft am Feuer" if main.helfer_nacht() else "Ruht sich am Feuer aus"
 	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 6:
 		return "Sammelt dein Holz ein"
 	return main.hw_job_text(h)
@@ -702,10 +774,10 @@ func _preise(b: VBoxContainer) -> void:
 	for z in range(main.unlocked_zone, 0, -1):
 		if z != top:
 			zs.append(z)
-	var seiten := ceili(zs.size() / float(PREISE_SEITE))
+	var seiten := 1 if main.mobile else ceili(zs.size() / float(PREISE_SEITE))  # am Handy rollt die Liste
 	blatt = clampi(blatt, 0, seiten - 1)
 	_text(b, "So viel gibt es für einen Stamm:", 24)
-	for z in zs.slice(blatt * PREISE_SEITE, (blatt + 1) * PREISE_SEITE):
+	for z in (zs if seiten == 1 else zs.slice(blatt * PREISE_SEITE, (blatt + 1) * PREISE_SEITE)):
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if z == top else "card"))
 		b.add_child(p)
@@ -991,7 +1063,7 @@ func _heim_grund() -> String:
 	var lp = main.local_player
 	if lp == null:
 		return ""
-	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and (main.laster.fahrer == lp.peer_id or main.laster.beifahrer == lp.peer_id)):
+	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and (main.laster.fahrer == lp.peer_id or main.laster.beifahrer == lp.peer_id)) or (main.draussen and main.draussen.bahn.platz_von(lp.peer_id) >= 0):
 		return "Steig erst ab."
 	match main.haende._trage_zustand():
 		"riese":
@@ -1196,9 +1268,14 @@ func selbsttest() -> Array:
 	req_kurier(_start_ort())
 	if main.carry_list.get(1, []).size() != 2 or main.money != 0.0:
 		f.append("kurier zu früh")
-	await get_tree().create_timer(LAUF + 0.8).timeout
-	if not main.carry_list.get(1, []).is_empty() or main.money <= 0.0 or main.money > voll * 0.75 + 0.01:
-		f.append("kurier %.2f von %.2f" % [main.money, voll])
+	var bis := Time.get_ticks_msec() + int((LAUF + 0.8) * 1000.0)
+	var vor := 0.0
+	while not main.carry_list.get(1, []).is_empty() and Time.get_ticks_msec() < bis:
+		vor = main.money
+		await get_tree().process_frame
+	var lohn: float = main.money - vor  # nur das Geld aus dem Bild, in dem er ankommt: Meilensteine und Helfer zahlen auch gerade
+	if not main.carry_list.get(1, []).is_empty() or lohn <= 0.0 or lohn > voll * 0.75 + 0.01:
+		f.append("kurier %.2f von %.2f" % [lohn, voll])
 	main._set_carry_list(1, [[1, 10.0, 1]])
 	var m1: float = main.money
 	req_kurier(_start_ort())
@@ -1275,6 +1352,21 @@ func posen() -> void:
 		await hin.call("")])
 	for s in ["helfer", "preise", "heim", "fotos"]:
 		main.shot_posen.append(["ht_" + s, hin.bind(s)])
+	main.shot_posen.append(["ht_besser", hin.bind("besser")])
+	main.shot_posen.append(["ht_weg", func():  # echter Klick auf die dritte Zeile
+		await hin.call("besser")
+		var zeile: Button = get_tree().get_nodes_in_group("weg_knopf").filter(func(k): return k.is_visible_in_tree())[2]
+		for an in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = an
+			ev.position = zeile.get_global_transform_with_canvas() * (zeile.size * 0.5)
+			ev.global_position = ev.position
+			Input.parse_input_event(ev)
+			await get_tree().create_timer(0.3).timeout
+		print("WEG ", main.funktionen.campmitte.wunsch, " offen=", main.overlay_kind)
+		main._pose(main.local_player.global_position, main.funktionen.campmitte.such_ort, -0.25)
+		await get_tree().create_timer(1.5).timeout])
 	main.shot_posen.append(["ht_befehl", func():
 		wer = str(main.prog.hw[0].n)
 		await hin.call("helfer")])

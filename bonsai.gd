@@ -2,7 +2,7 @@ extends Node
 ## Update 132 Bonsai: jeder Spieler hat einen eigenen kleinen Baum auf der Bonsai-Bank (vier Plätze, siehe natur.gd).
 ## [E] am eigenen Baum: Fenster zum Formen (Stamm biegen, Äste schneiden, drehen, Sorte, Schale). Jede Änderung sieht man sofort.
 ## Gießen geht einmal am (echten) Tag, davon wächst er. Er verwelkt nie. Freunde dürfen mitgießen. Nur Zierde, kein Bonus.
-## Daten: main.prog.bonsai {name: {art, bieg:[3], ast:[5], dreh, schale, tage, giess:"JJJJ-MM-TT"}}
+## Daten: main.prog.bonsai {name: {art, bieg:[3], ast:[5], dreh, schale, tage, giess: Camp-Tag}}
 
 var main: Node
 var fk: Node
@@ -72,10 +72,10 @@ func req_giessen(who: String) -> void:
 		return
 	var s: int = main._sender()
 	var d: Dictionary = alle()[who]
-	if str(d.giess) == fk.heute():
-		main._tell(s, "Die Erde ist noch feucht. Morgen darf wieder gegossen werden.")
+	if fk.naechte(str(d.giess)) > 0:
+		main._tell(s, "Die Erde ist noch feucht. " + fk.naechte_text(str(d.giess)))
 		return
-	d.giess = fk.heute()
+	d.giess = fk.camp_tag()
 	d.tage = int(d.tage) + 1
 	main.sync_prog.rpc(main.prog)
 	fx.rpc(who, "giessen")
@@ -111,10 +111,10 @@ func req_form(was: String, i: int, w: int) -> void:
 			if w < 0 or w >= SCHALEN.size() or w == int(d.schale):
 				return
 			if w == SCHALE_MORGEN and not bool(d.get("morgen", false)):
-				if main.hat(s, "morgenholz") < MORGEN_HOLZ:
-					main._tell(s, "Dafür brauchst du %d Morgenrot-Holz. Das gibt es nur von glühenden Bäumen bei Sonnenaufgang." % MORGEN_HOLZ)
+				if main.hat(s, "edelholz") < MORGEN_HOLZ:
+					main._tell(s, "Dafür brauchst du %d Edelholz. Das gibt es von glühenden Bäumen bei Sonnenaufgang und in der Baumschule." % MORGEN_HOLZ)
 					return
-				main.nimm(s, "morgenholz", MORGEN_HOLZ)
+				main.nimm(s, "edelholz", MORGEN_HOLZ)
 				main._send_inv(s)
 				d["morgen"] = true
 			d.schale = w
@@ -143,7 +143,7 @@ func fx(who: String, was: String) -> void:
 				main.chips(p, ARTEN[int(alle()[who].art)][1], 10)
 				main.play_sfx("klack", p, -6.0, 1.7)
 			_:
-				main.play_sfx("creak" if was == "bieg" else "pop", p, -9.0, 1.7)
+				main.play_sfx("creak" if was == "bieg" else "knack", p, -9.0, 1.7)
 		var k: Node3D = o.n
 		k.scale = Vector3(1.05, 0.94, 1.05)
 		k.create_tween().tween_property(k, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -268,7 +268,7 @@ func _process(delta: float) -> void:
 	if tick <= 0.0:
 		tick = 0.5
 		_zeigen()
-		var s := str(alle().get(ich(), {})) + str(main.hat(1, "morgenholz") if multiplayer.is_server() else 0)
+		var s := str(alle().get(ich(), {})) + str(main.hat(1, "edelholz") if multiplayer.is_server() else 0)
 		if main.overlay_kind == "bonsai" and s != fenster_sig:
 			main.overlay_auffrischen()
 		fenster_sig = s
@@ -312,7 +312,7 @@ func karte(i: int) -> void:
 	var s := "[b]Eine leere Schale für dich[/b]\nPflanz einen kleinen Baum. Er wächst über viele Tage."
 	if who != "":
 		var d: Dictionary = alle()[who]
-		s = "[b]%ss Bonsai[/b]  ·  %s\nGewachsen: %d %%  ·  %s" % [who, ARTEN[int(d.art)][0], int(wuchs(d) * 100.0), "heute schon gegossen" if str(d.giess) == fk.heute() else "hat heute Durst"]
+		s = "[b]%ss Bonsai[/b]  ·  %s\nGewachsen: %d %%  ·  %s" % [who, ARTEN[int(d.art)][0], int(wuchs(d) * 100.0), "schon gegossen" if fk.naechte(str(d.giess)) > 0 else "hat Durst"]
 	fk.karte(orte[i].n.global_position + Vector3(0, 1.75, 0), "pc_beet", s)
 
 
@@ -322,8 +322,8 @@ func fenster(o: Control) -> void:
 	var d: Dictionary = alle().get(ich(), {})
 	if d.is_empty():
 		return
-	var durst: bool = str(d.giess) != fk.heute()
-	var kk: PanelContainer = gs.kachel(o, "pc_beet", Color(0.6, 0.85, 0.5), ARTEN[int(d.art)][0], "%d Mal gegossen. Vergessen macht nichts, er wartet." % int(d.tage), [["Gießen" if durst else "Heute schon", durst, func(): req_giessen.rpc_id(1, ich())]], "card_max" if durst else "card", -1, true)
+	var durst: bool = fk.naechte(str(d.giess)) == 0
+	var kk: PanelContainer = gs.kachel(o, "pc_beet", Color(0.6, 0.85, 0.5), ARTEN[int(d.art)][0], "%d Mal gegossen. Vergessen macht nichts, er wartet." % int(d.tage), [["Gießen" if durst else "Noch feucht", durst, func(): req_giessen.rpc_id(1, ich())]], "card_max" if durst else "card", -1, true)
 	gs.balken(gs.spalte(kk), wuchs(d), 1.0, "%d %% gewachsen" % int(wuchs(d) * 100.0))
 	var zwei: GridContainer = gs.raster(o)
 	var c: VBoxContainer = gs.blatt(zwei)
@@ -351,7 +351,7 @@ func fenster(o: Control) -> void:
 	for a in SCHALEN.size():
 		var t: String = SCHALEN[a][0]
 		if a == SCHALE_MORGEN and not bool(d.get("morgen", false)):
-			t += ": %d Morgenrot-Holz" % MORGEN_HOLZ
+			t += ": %d Edelholz" % MORGEN_HOLZ
 		main._btn(g, "✓ " + tr(t) if a == int(d.schale) else t, a != int(d.schale), func(): req_form.rpc_id(1, "schale", 0, a))
 	for b in o.find_children("*", "Button", true, false):
 		if b.get_parent() is GridContainer:
@@ -379,8 +379,10 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("bonsai", null)
 	var alt_b = main.prog.get("blatt", null)
 	var inv_alt: Dictionary = main.inv.get(1, {}).duplicate()
+	var regal_alt: Dictionary = main.prog.get("regal", {})  # Edelholz im Regal zählt bei hat() mit
 	main.prog["bonsai"] = {}
 	main.prog["blatt"] = {}
+	main.prog["regal"] = {}
 	main.inv[1] = {}
 	req_pflanzen()
 	var who: String = main._pname(1)
@@ -399,9 +401,9 @@ func selbsttest() -> Array:
 		req_form("schale", 0, SCHALE_MORGEN)  # ohne Holz: nein
 		if int(d.bieg[0]) != 3 or int(d.ast[2]) != 0 or int(d.art) != 0 or int(d.schale) != 0:
 			f.append("bonsai form %s" % str(d))
-		main.inv[1] = {"morgenholz": MORGEN_HOLZ}
+		main.inv[1] = {"edelholz": MORGEN_HOLZ}
 		req_form("schale", 0, SCHALE_MORGEN)
-		if int(d.schale) != SCHALE_MORGEN or main.hat(1, "morgenholz") != 0:
+		if int(d.schale) != SCHALE_MORGEN or main.hat(1, "edelholz") != 0:
 			f.append("bonsai morgen-schale")
 		d.tage = 99
 		d.bieg = [3, 3, 3]
@@ -416,6 +418,7 @@ func selbsttest() -> Array:
 				break
 		n.queue_free()
 	main.inv[1] = inv_alt
+	main.prog["regal"] = regal_alt
 	for e in [["bonsai", alt], ["blatt", alt_b]]:
 		if e[1] == null:
 			main.prog.erase(e[0])

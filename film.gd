@@ -29,7 +29,7 @@ const BOGEN := 0.95
 func kann() -> bool:
 	var lp = main.local_player
 	return not main.baustellen.headless and bool(main.cfg.get("filme", true)) and not an and lp != null and is_instance_valid(lp) and lp.cam != null and lp.cam.current \
-			and main.overlay_kind == "" and not main.anfang.aktiv() and not main.build_mode and not main.ausbau.schaut_gerade() and not main.schmiede2.aktiv()
+			and main.overlay_kind == "" and not main.anfang.aktiv() and not main.build_mode and not main.ausbau.schaut_gerade() and not main.schmiede2.aktiv() and not main.funktionen.im_lied()
 
 
 func starten(box: AABB, vorn: Vector3, titel: String, unter: String, tick: Callable, ende: Callable) -> void:
@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 		worte.modulate.a = hell
 		hinweis.add_theme_font_size_override("font_size", maxi(14, int(h * 0.022)))
 		hinweis.position = Vector2(0, 0)
-		hinweis.size = Vector2(worte.size.x - h * 0.03, h * 0.105)
+		hinweis.size = Vector2(worte.size.x - h * 0.03 + main.ui_root.offset_right, h * 0.105)
 		hinweis.modulate.a = hell * 0.75
 	karte.visible = t > titel_ab and karte.has_meta("titel")
 	if karte.visible:

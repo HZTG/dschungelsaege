@@ -176,6 +176,7 @@ func schiff(eltern: Node3D, n: int, mit_figur := true) -> Node3D:
 		var wi := teil("Wimpel", s, Vector3(0, 10.9, -0.6), 0.0, 1.0, false)
 		wi.name = "Wimpel"
 		_farbe(wi)
+		main.funktionen.flagge.an(wi, Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0, 0.75, 0)), 2.4, 1.6)  # Update 168
 	if n >= 5 and mit_figur:
 		teil("Bug%d" % clampi(int(st("bug")), 0, FIGUREN.size() - 1), s, BUG).name = "Bug"
 	return s
@@ -405,7 +406,7 @@ func req_schlag() -> void:
 		da.schlag = 0
 		da.holz = 0
 		da.teil = int(da.teil) + 1
-		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % tr(TEILE[int(da.teil) - 1][0]))
+		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % TEILE[int(da.teil) - 1][0])
 	sync()
 	bau_fx.rpc("fertig" if int(da.schlag) == 0 else "schlag", int(da.teil))
 
@@ -435,7 +436,7 @@ func bau_fx(was: String, n: int) -> void:
 		main.chips(WERFT + Vector3(-4, 1, 5), Color(0.6, 0.4, 0.22), mini(20, 6 + n))
 		return
 	klopf_t = 0.0
-	main.play_sfx("klopf", p, 2.0, randf_range(0.85, 1.1))
+	main.play_sfx("hammer", p, -5.0, randf_range(0.85, 1.1))
 	main.chips(p, Color(0.7, 0.5, 0.3), 8)
 	if was == "fertig":
 		main.play_fanfare()
@@ -677,6 +678,8 @@ func target(_pos: Vector3) -> Array:
 		var t := _werft_ziel()
 		if t != "":
 			return ["c3", self, t]
+	if runde.chor.ziel():
+		return ["c3", self, "runden"]
 	return ort.ziel()
 
 
@@ -704,7 +707,7 @@ func prompt(t: Array) -> String:
 			return "[E] Hämmern! (%d von %d)" % [int(st("schlag")), SCHLAEGE]
 		"holz":
 			return "[E] Holz fürs Schiff geben (%d von %d)" % [int(st("holz")), int(TEILE[int(st("teil"))][1])]
-	return ort.satz(t)
+	return "[E] Eure Runden ansehen" if str(t[2]) == "runden" else ort.satz(t)
 
 
 func use(t: Array) -> void:
@@ -720,6 +723,9 @@ func use(t: Array) -> void:
 			req_schlag.rpc_id(1)
 		"holz":
 			req_holz.rpc_id(1)
+		"runden":
+			runde.chor.req_singen.rpc_id(1)
+			main.open_overlay("ins_runden")
 		_:
 			ort.nutzen(t)
 
@@ -728,6 +734,9 @@ func use(t: Array) -> void:
 
 func fenster(kind: String, body: Node) -> void:
 	var g: Node = main.guistil
+	if kind == "ins_runden":  # Update 181
+		runde.chor.fenster(body)
+		return
 	if kind == "ins_fiete":
 		ort.fenster(body)
 		return

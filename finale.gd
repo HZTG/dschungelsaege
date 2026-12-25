@@ -14,7 +14,9 @@ const WELLE_R := 26.0       # so weit laeuft die Wurzelwelle
 const WELLE_S := 1.8
 const NUSS_WARN := 1.3      # so lange sieht man den Schatten
 const FLUG_S := 16.0
-const STERN_ZEIT := 5.0 * 3600.0  # Saison schneller als 5 h Spielzeit = Stern
+## Update 197: unter so vielen Stunden Spielzeit gibt es den dritten Stern, für Runde 1, 2 und alle danach. Der Prüf-Spieler, der nie trödelt,
+## braucht etwa 25, 13 und 14 Stunden. Unter 5 Stunden, wie es vorher hieß, schaffte es niemand.
+const STERN_STUNDEN := [30, 16, 17]
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -22,6 +24,8 @@ var lanterns: Array = []    # [{z, node, light}]
 var lit_zone := -1
 var glas_an: StandardMaterial3D
 var glas_aus: StandardMaterial3D
+const MITGESPIELT := 600.0  # so viele Sekunden in dieser Runde, dann steht der Name auf dem Denkmal. Wer am Mega-Baum mitgehauen hat, steht immer drauf
+var dabei_t := 0.0
 var denkmal: Node3D
 var denk_lbl: Label3D
 var nuss_mesh: Mesh
@@ -119,6 +123,7 @@ func _build_lanterns() -> void:
 		n.mesh = m
 		n.position = lantern_pos(z)
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
+		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
 		var li := OmniLight3D.new()
 		li.position = Vector3(-0.58, 1.85, 0)
@@ -154,6 +159,10 @@ func refresh() -> void:
 func _process(delta: float) -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server() and not main.prog.is_empty():
 		main.prog["saison_s"] = float(main.prog.get("saison_s", 0.0)) + delta
+		dabei_t += delta
+		if dabei_t >= 5.0:
+			_dabei_zaehlen(dabei_t)
+			dabei_t = 0.0
 		_host_attack(delta)
 	if headless:
 		return
@@ -183,25 +192,25 @@ func _host_attack(delta: float) -> void:
 		return
 	atk_acc = 0.0
 	atk_n += 1
-	var womit: String = main.draussen.spaet.dinge[25].angriff(atk_n)  # Update 165: jede Stufe wehrt sich anders
-	if womit in ["", "wind"]:
-		if womit == "wind":
-			mega_attack.rpc("wind", [])
+	var womit: String = main.draussen.spaet.dinge[25].wehr.womit(atk_n)  # Update 185: jede Etage wehrt sich anders
+	if womit == "":
 		return
-	if womit == "welle":
-		mega_attack.rpc("welle", [])
+	if not womit in ["nuss", "harz"]:
+		mega_attack.rpc(womit, [])
 		return
 	var spots := []
 	for p in main.players_node.get_children():
-		var fp: Vector3 = main._flat(p.global_position)
-		if fp.distance_to(main._flat(s.pos)) < float(s.r) + 25.0:
-			spots.append(fp + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
-	for k in 5:
-		spots.append(main._around(s.pos, float(s.r) + randf_range(3.0, 16.0)))
+		var fp: Vector3 = p.global_position
+		if main._flat(fp).distance_to(main._flat(s.pos)) < float(s.r) + 42.0:
+			for k in 3:
+				spots.append(fp + Vector3(randf_range(-2, 2) * (k + 1), 0, randf_range(-2, 2) * (k + 1)))
+	if womit == "harz":
+		mega_attack.rpc("harz", spots)
+		return
 	mega_attack.rpc("nuss", spots)
 	get_tree().create_timer(NUSS_WARN + 0.6).timeout.connect(func():
 		for k in spots.size():
-			if k % 2 == 0:
+			if k % 2 == 0 and spots[k].y < 4.0:
 				main._server_spawn_drop(spots[k], "kokos", 0))  # Mega-Nuesse lassen Kokosnuesse da
 
 
@@ -212,10 +221,11 @@ func mega_attack(kind: String, spots: Array) -> void:
 	var s := _mega()
 	if s.is_empty():
 		return
-	if kind == "wind":
-		main.draussen.spaet.dinge[25].boe()
+	if not kind in ["welle", "nuss"]:
+		main.draussen.spaet.dinge[25].wehr.los(kind, spots)
 	elif kind == "welle":
-		main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
+		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 60.0:
+			main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
 		main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 4.0, 0.4)
 		main._shake_near(s.pos, 0.6, 60.0)
 		_start_welle(s)
@@ -243,11 +253,12 @@ func _start_welle(s: Dictionary) -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material_override = m
 	ring.set_meta("eigen", true)
-	ring.position = main._flat(s.pos) + Vector3(0, 0.35, 0)
+	var wo: Array = main.draussen.spaet.dinge[25].wehr.welle_ort()  # Update 185: [Radius am Anfang, Höhe der Etage]
+	ring.position = main._flat(s.pos) + Vector3(0, 0.35 + wo[1], 0)
 	add_child(ring)
 	if is_instance_valid(welle.get("node")):
 		welle.node.queue_free()
-	welle = {"t": 0.0, "r0": float(s.r), "node": ring, "hit": false, "c": main._flat(s.pos)}
+	welle = {"t": 0.0, "r0": float(wo[0]), "y": float(wo[1]), "node": ring, "hit": false, "c": main._flat(s.pos)}
 
 
 func _welle_tick(delta: float) -> void:
@@ -260,9 +271,9 @@ func _welle_tick(delta: float) -> void:
 	welle.node.material_override.albedo_color.a = 0.75 * (1.0 - k)
 	if int(welle.t * 20.0) % 3 == 0:
 		var a := randf() * TAU
-		main.chips(welle.c + Vector3(cos(a) * r, 0.3, sin(a) * r), Color(0.45, 0.3, 0.2), 3)
+		main.chips(welle.c + Vector3(cos(a) * r, 0.3 + welle.y, sin(a) * r), Color(0.45, 0.3, 0.2), 3)
 	var lp: Node3D = main.local_player
-	if not welle.hit and lp and lp.is_on_floor() and lp.global_position.y < 8.0:  # oben auf der Plattform nicht
+	if not welle.hit and lp and lp.is_on_floor() and absf(lp.global_position.y - welle.y) < 4.0:  # nur auf dieser Etage
 		var off: Vector3 = main._flat(lp.global_position) - welle.c
 		if absf(off.length() - r) < 1.3:
 			welle.hit = true
@@ -275,7 +286,7 @@ func _welle_tick(delta: float) -> void:
 		welle = {}
 
 
-func _drop_nuss(p: Vector3) -> void:
+func _drop_nuss(p: Vector3, statt := "") -> void:  # statt: ein anderes Ding aus waechterarten.glb
 	var sh := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 1.4
@@ -293,6 +304,9 @@ func _drop_nuss(p: Vector3) -> void:
 	add_child(sh)
 	var nu := MeshInstance3D.new()
 	nu.mesh = nuss_mesh
+	if statt != "":
+		nu.mesh = main.glb_mesh("res://models/waechterarten.glb", statt)
+		nu.material_override = main.zonen.blick_stoff
 	nu.position = sh.position + Vector3(0, 30, 0)
 	nu.rotation = Vector3(randf(), randf(), randf())
 	nu.visible = false
@@ -313,7 +327,7 @@ func _drop_nuss(p: Vector3) -> void:
 
 func _nuss_land(p: Vector3) -> void:
 	main.chips(p + Vector3(0, 0.5, 0), Color(0.5, 0.3, 0.14), 14)
-	main.play_sfx("fall", p, -4.0, 1.6)
+	main.play_sfx("bumm", p, -11.0, 1.2)
 	var lp: Node3D = main.local_player
 	if lp and main._flat(lp.global_position).distance_to(main._flat(p)) < 1.7 and lp.global_position.y < p.y + 2.0:
 		lp.squash()
@@ -371,7 +385,7 @@ func leiste(rest: float, was: String, teil: float) -> void:
 	var lp: Node3D = main.local_player
 	if headless or s.is_empty() or lp == null or bar == null:
 		return
-	if main._flat(lp.global_position).distance_to(main._flat(s.pos)) > float(s.r) + 14.0:
+	if main._flat(lp.global_position).distance_to(main._flat(s.pos)) > float(s.r) + 42.0:
 		return
 	bar_t = 5.0
 	bar.value = 1.0 - teil
@@ -391,21 +405,56 @@ func on_mega_hit(peer: int) -> void:
 		main.prog["mega_hit"] = hit
 
 
-func stars_for(names: Array, hit: Array, secs: float) -> int:
+static func stern_stunden(runde: int) -> int:
+	return STERN_STUNDEN[clampi(runde, 1, STERN_STUNDEN.size()) - 1]
+
+
+func stars_for(names: Array, hit: Array, secs: float, runde: int) -> int:
 	var all_hit := not names.is_empty()
 	for n in names:
 		if not n in hit:
 			all_hit = false
-	return 1 + (1 if all_hit else 0) + (1 if secs < STERN_ZEIT else 0)
+	return 1 + (1 if all_hit else 0) + (1 if secs < stern_stunden(runde) * 3600.0 else 0)
+
+
+## Host: wie lange spielt jeder in dieser Runde mit? main.prog.runde_zeit {Name: Sekunden}
+func _dabei_zaehlen(sek: float) -> void:
+	if not main.prog.get("runde_zeit") is Dictionary:
+		main.prog["runde_zeit"] = _von_frueher()
+	for p in main.players_node.get_children():
+		if p.bekannt() and not p.schlaeft():
+			main.prog.runde_zeit[p.player_name] = float(main.prog.runde_zeit.get(p.player_name, 0.0)) + sek
+
+
+## Eine Runde, die schon vor Update 197 lief: Wer in ihr Bäume gefällt hat, war dabei (stat0: Zahlen vom Anfang der Runde)
+func _von_frueher() -> Dictionary:
+	var d := {}
+	var r = main.prog.get("runde")
+	var alt: Dictionary = r.get("stat0", {}) if r is Dictionary else {}
+	if main.season == 1 or not alt.is_empty():
+		for nm in main.stats:
+			if not str(nm).begins_with("_") and float(main.stats[nm].get("baeume", 0)) - float(alt.get(nm, [0])[0]) >= 20.0:
+				d[nm] = MITGESPIELT
+	return d
+
+
+## Alle, die in dieser Runde wirklich mitgespielt haben, die fleißigsten zuerst. Auch wer heute nicht da ist
+func mitgespielt() -> Array:
+	var z: Dictionary = main.prog.get("runde_zeit", {}) if main.prog.get("runde_zeit") is Dictionary else {}
+	var hit: Array = main.prog.get("mega_hit", [])
+	var l: Array = z.keys().filter(func(n): return float(z[n]) >= MITGESPIELT or n in hit)
+	l.sort_custom(func(a, b): return float(z[a]) > float(z[b]))
+	return l + hit.filter(func(n): return not n in l)
 
 
 ## Host: Mega-Baum gefallen -> Eintrag ins Denkmal
 func on_win(who: String) -> void:
-	var names := []
-	for p in main.players_node.get_children():
-		names.append(p.player_name)
+	var names := mitgespielt()
+	var da: Array = main.players_node.get_children().map(func(p): return p.player_name)
+	if names.is_empty():
+		names = da
 	var secs := float(main.prog.get("saison_s", 0.0))
-	var st := stars_for(names, main.prog.get("mega_hit", []), secs)
+	var st := stars_for(names.filter(func(n): return n in da), main.prog.get("mega_hit", []), secs, main.season)  # wer fehlt oder eben erst kam, kostet keinen Stern
 	var d: Array = main.prog.get("denkmal", [])
 	d.append({"s": main.season, "w": who, "n": ", ".join(names), "st": st, "h": snappedf(secs / 3600.0, 0.1), "e": main.draussen.spaet.dinge[25].ende()})
 	if d.size() > 20:
@@ -418,6 +467,7 @@ func on_win(who: String) -> void:
 func on_season() -> void:
 	main.prog["saison_s"] = 0.0
 	main.prog["mega_hit"] = []
+	main.prog["runde_zeit"] = {}
 
 
 func last_entry() -> Dictionary:
@@ -435,7 +485,11 @@ func start_flight() -> void:
 	if headless or main.local_player == null:
 		main.open_overlay.call_deferred("ende")
 		return
-	await get_tree().create_timer(3.6).timeout  # erst sieht man ihn fallen (oder das Baumhaus leuchten)
+	await get_tree().create_timer(4.0 if main.draussen.spaet.dinge[25].friedlich() else 17.0).timeout  # erst sieht man ihn fallen (oder die Lichter angehen)
+	while main.funktionen.im_lied():  # wer gerade in der Band spielt, darf das Lied noch zu Ende bringen
+		await get_tree().create_timer(1.0).timeout
+	if not main.won:  # die anderen haben schon die neue Runde angefangen
+		return
 	var s := _mega()
 	var mp: Vector3 = main.mega_pos() if s.is_empty() else main._flat(s.pos)
 	flug_cam = Camera3D.new()
@@ -444,14 +498,15 @@ func start_flight() -> void:
 	add_child(flug_cam)
 	flug_cam.make_current()
 	flug_t = 0.0
+	main.eigenklang.abspann()
 	main.ui_root.visible = false  # nur Bild und Abspann
 	_build_credits()
 	flug_tw = create_tween()
 	flug_tw.tween_method(func(t: float):
 		var a := 0.6 + t * TAU * 0.85
-		var rad := lerpf(62.0, 120.0, t)
-		flug_cam.global_position = mp + Vector3(cos(a) * rad, lerpf(12.0, 75.0, t), sin(a) * rad)
-		flug_cam.look_at(mp + Vector3(0, lerpf(10.0, 4.0, t), 0)), 0.0, 1.0, FLUG_S).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+		var rad := lerpf(75.0, 185.0, t)
+		flug_cam.global_position = mp + Vector3(cos(a) * rad, lerpf(18.0, 120.0, t), sin(a) * rad)
+		flug_cam.look_at(mp + Vector3(0, lerpf(40.0, 70.0, t) if not s.is_empty() else 6.0, 0)), 0.0, 1.0, FLUG_S).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	flug_tw.tween_callback(_end_flight)
 
 
@@ -486,7 +541,7 @@ func _build_credits() -> void:
 		[26, Color(1, 0.85, 0.3), "Mit dabei"],
 		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummi-Enten"],
 		[26, Color(1, 0.85, 0.3), "Sterne"],
-		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als 5 Stunden"],
+		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als %d Stunden" % stern_stunden(main.season)],
 		[34, Color(1, 0.85, 0.3), "Danke fürs Spielen!"],
 		[18, Color(0.8, 0.8, 0.8), "Euer Name steht jetzt auf dem Denkmal im Camp."],
 	]
@@ -494,6 +549,7 @@ func _build_credits() -> void:
 		var l := Label.new()
 		l.text = L[2]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # viele Namen passen nicht in eine Zeile
 		if main.font_bold:
 			l.add_theme_font_override("font", main.font_bold)
 		l.add_theme_font_size_override("font_size", L[0])
@@ -531,7 +587,8 @@ func _end_flight() -> void:
 		flug_cam.queue_free()
 	if main.local_player and main.local_player.cam:
 		main.local_player.cam.make_current()
-	main.open_overlay("ende")
+	if main.won:
+		main.open_overlay("ende")
 
 
 # ---------------------------------------------------------------- Denkmal [E]
@@ -546,13 +603,13 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var d: Array = main.prog.get("denkmal", [])
 	if d.is_empty():
-		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht zum Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
+		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht den Waldweg bis zum Mega-Baum, dann steht euer Name hier.", [], "card_off")
 		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
 		g.kachel(body, "f_pokal", main.guistil.GOLD, "Runde %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
 			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
-	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
+	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. Diese Runde in unter %d Stunden geschafft" % stern_stunden(main.season), [])
 
 
 ## Fuer die Karte [M]: wie weit bis zum Ende

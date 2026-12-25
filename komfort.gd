@@ -40,8 +40,10 @@ var hilfe_lbl: Label
 var save_lbl: Label
 var ruckel: Node               # Update 158: Ruckel-Messung (F9)
 var haenger: Node              # Update 168: wo ein neuer Spieler hängen bleibt (nur auf diesem Gerät)
+var hund: Node                 # Update 195: schreibt auf, was los war, wenn das Spiel stehen bleibt
 var last_kind := ""
 var voice := ""
+var stimme_in := 0             # Sprache der Stimme
 
 
 func _ready() -> void:
@@ -55,6 +57,21 @@ func _ready() -> void:
 	haenger.name = "Haenger"
 	haenger.main = main
 	add_child(haenger)
+	hund = preload("res://wachhund.gd").new()
+	hund.name = "Wachhund"
+	hund.main = main
+	add_child(hund)
+
+
+## Handy: Manche Grafikkarten ziehen riesige Flächen durchs Bild. Dann hilft die ältere Art zu zeichnen (OpenGL statt Vulkan).
+## Godot liest die Datei beim Start (project.godot, project_settings_override), darum gibt es das erst ab der Handy-Datei 194.
+func zeichnen() -> void:
+	if main.mobile and cfg("einfach", false):
+		var f := FileAccess.open("user://grafik.cfg", FileAccess.WRITE)
+		if f:
+			f.store_string("[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\nrenderer/rendering_method.mobile=\"gl_compatibility\"\n")
+	elif main.mobile:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))
 
 
 func cfg(k: String, d: Variant) -> Variant:
@@ -199,7 +216,7 @@ func _hilfe() -> void:
 	if Engine.get_process_frames() % 30 != 0:
 		return
 	var acts := [["move_forward", "Laufen"], ["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["interact", "Benutzen"], ["inventory", "Rucksack"],
-		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"], ["hud_weg", "Anzeigen aus"]]
+		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"], ["hud_weg", "Anzeigen aus"], ["vollbild", "Vollbild"]]
 	if main.build_mode:
 		acts = [["chop", "Bauteil setzen"], ["build", "Bauen beenden"], ["interact", "Benutzen"]]
 	var t := "TASTEN  (F3 aus)\n"
@@ -266,14 +283,16 @@ func rumble(amount: float) -> void:
 func vorlesen(text: String) -> void:
 	if headless or not bool(cfg("tts", false)):
 		return
-	if voice == "":
-		var v := DisplayServer.tts_get_voices_for_language("de")
+	text = main.tr(text)
+	if voice == "" or stimme_in != int(main.cfg.sprache):
+		stimme_in = int(main.cfg.sprache)
+		var v := DisplayServer.tts_get_voices_for_language("en" if stimme_in == 1 else "de")
 		if v.is_empty():
 			v = DisplayServer.tts_get_voices_for_language("en")
 		if v.is_empty():
 			return
 		voice = v[0]
-	DisplayServer.tts_speak(text, voice, int(clampf(float(main.cfg.vol), 0, 100)), 1.0, 1.1, 0, true)
+	DisplayServer.tts_speak(main.SPRACHE.verdecken(text), voice, int(clampf(float(main.cfg.vol), 0, 100)), 1.0, 1.1, 0, true)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -294,6 +313,12 @@ func gespeichert() -> void:
 		save_lbl.offset_top = -100
 		save_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		main.ui_root.add_child(save_lbl)
+	var mk: Control = main.minikarte.karte if main.minikarte else null
+	save_lbl.offset_top = mk.offset_top - 34.0 if mk and mk.visible else -100.0  # über der Minikarte
+	if main.mobile:  # unten rechts liegt der Axt-Knopf: links unter den Joystick
+		save_lbl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		save_lbl.offset_left = 18.0
+		save_lbl.offset_top = -62.0
 	save_lbl.text = "Gespeichert ✓"
 	save_lbl.modulate.a = 1.0
 	var tw := save_lbl.create_tween()
@@ -302,13 +327,18 @@ func gespeichert() -> void:
 
 
 func settings_tab(k: Node) -> void:
+	hund.settings(k)  # ganz oben, sonst findet es keiner
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
+	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
+	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
+	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
 		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
-		if main.in_game:
-			main._btn(k, "Ruckel-Messung beenden (F9)" if ruckel.an else "Ruckel-Messung starten (F9)", true, func():
-				ruckel.schalten(not ruckel.an)
-				main.open_overlay(""))
+	if main.in_game:
+		var was := ["Ruckel-Messung starten", "Ruckel-Messung beenden"] if main.mobile else ["Ruckel-Messung starten (F9)", "Ruckel-Messung beenden (F9)"]
+		main._btn(k, was[1] if ruckel.an else was[0], true, func():
+			ruckel.schalten(not ruckel.an)
+			main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
 	haenger.settings(k)

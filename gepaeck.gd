@@ -23,27 +23,29 @@ const MINE := "Findest du unten in der Mine."
 const WOHER := {
 	"kokos": [FRUCHT, ""], "melone": [FRUCHT, ""], "banane": [FRUCHT, ""], "gold": ["Fällt ganz selten aus einer Baumkrone.", ""],
 	"juwel": ["Steckt in Tempeln und in großen Wächtern.", "", "Damit machst du deine Axt stärker."],
-	"fisch": [ANGELN, "teich", "Grill ihn am Lagerfeuer."], "kugelfisch": [ANGELN, "teich"], "goldfisch": [ANGELN, "teich"], "stiefel": [ANGELN, "teich"], "ente": [ANGELN, "teich", "Der Kurator im Museum möchte eine."],
+	"fisch": [ANGELN, "teich", "Grill ihn am Lagerfeuer."], "goldfisch": [ANGELN, "teich"], "stiefel": [ANGELN, "teich"], "ente": [ANGELN, "teich", "Der Kurator im Museum möchte eine."],
+	"honig": ["Machen deine Bienen auf der Bienenwiese.", "Bienenwiese", "Je mehr Blumen blühen, desto mehr Honig gibt es."],
 	"grillfisch": ["Grill einen Barsch am Lagerfeuer.", "feuer"],
 	"stuhl": [SCHREINER, "schreinerei"], "tisch": [SCHREINER, "schreinerei"], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
 	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei"], "fass": [SCHREINER, "schreinerei"], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei"],
-	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Bruno kauft sie gern."],
-	"karte": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
-	"samen": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
+	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Konrad kauft sie gern."],
+	"karte": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
+	"samen": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule. Glühende Bäume geben es bei Sonnenaufgang.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
 	"tabak": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."], "gras": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."],
 	"zigarette": ["Drehst du in der geheimen Hütte.", "geheim"], "joint": ["Drehst du in der geheimen Hütte.", "geheim"], "zigarre": ["Drehst du in der geheimen Hütte.", "geheim"],
-	"trank_kraft": [KESSEL, "geheim"], "trank_flink": [KESSEL, "geheim"], "trank_glueck": [KESSEL, "geheim"], "feuerwerk": [KESSEL, "geheim"],
+	"trank_kraft": ["Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.", "geheim"], "trank_flink": [KESSEL, "geheim"], "trank_glueck": [KESSEL, "geheim"], "feuerwerk": [KESSEL, "geheim"],
 	"sporen": [INSEL, "insel"], "fossil": [INSEL, "insel", "Der Kurator im Museum möchte eins."], "eiskristall": [INSEL, "insel"],
 	"splitter": ["Bekommst du, wenn du eine alte Axt zerlegst.", "schmiede", "Damit machst du andere Äxte besser."],
 	"kupfer": [MINE, "mine", "Die Zwergen-Schmiede braucht es."], "eisen": [MINE, "mine", "Die Zwergen-Schmiede braucht es."], "gluterz": [MINE, "mine", "Die Zwergen-Schmiede braucht es."],
 	"kristall": [MINE, "mine", "Die Zwergen-Schmiede braucht ihn."], "bernstein": [MINE, "mine", "Die Zwergen-Schmiede braucht ihn."], "relikt": [MINE, "mine", "Der Kurator im Museum möchte eins."],
 	"obsidian": ["Fliegt aus dem Vulkan.", "vulkan", "Der Kurator im Museum möchte einen."],
 	"pilz": ["Wächst nach Regen im Wald.", ""], "goldpilz": ["Wächst ganz selten im Wald.", ""], "harz": ["Tropft beim Hacken manchmal aus dem Baum.", "", "Daraus kocht die Harz-Küche Fackeln und Leim."],
-	"knubbel": ["Lässt der sture Baum fallen.", ""], "morgenholz": ["Fällt im Morgenrot von glühenden Bäumen.", "", "Selten und wertvoll."], "seite": ["Fällt manchmal aus einem Baum.", "", "Lies sie im Buch."],
+	"seite": ["Fällt manchmal aus einem Baum.", "", "Lies sie im Buch."],
 	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Bekommst du bei den Musikanten im Wald.", ""],
-	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"], "messer": [BANK, "werkbank"], "klompen": [BANK, "werkbank"], "kiepe": [BANK, "werkbank"], "hocker": [BANK, "werkbank"]}
+	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"]}
 
 var tab := 0
+var sucht := false   # Handy: Suchfeld und Sorten sind aufgeklappt
 var gewaehlt := ""
 var suche := ""
 var war_fokus := false
@@ -70,7 +72,7 @@ func sperren(k: String, an: bool) -> void:
 	d[k] = an
 	main.cfg["sperre"] = d
 	main._save_settings()
-	main.play_sfx("klack", null, -8.0, 1.2 if an else 0.9)
+	main.play_sfx("kiste", null, -12.0, 1.4)
 	_neu()
 
 
@@ -97,7 +99,9 @@ func menge(k: String) -> int:
 func sortiert(nur := 0) -> Array:
 	var l: Array = main.ITEMS.keys().filter(func(k): return int(main.my_inv.get(k, 0)) > 0 and (nur == 0 or (nur == 1 and main.ITEMS[k].use != "") or (nur == 2 and not gesperrt(k)) or (nur == 3 and zutat(k))))
 	var rang := func(k: String) -> int:
-		return 0 if ist_neu(k) else (1 if main.ITEMS[k].use != "" else (3 if zutat(k) else 2))
+		if k in main.SACHEN.MUSEUM:  # Museums-Funde liegen immer nebeneinander
+			return 1 if main.SACHEN.MUSEUM.any(func(x): return int(main.my_inv.get(x, 0)) > 0 and ist_neu(x)) else 5
+		return 0 if ist_neu(k) else (2 if main.ITEMS[k].use != "" else (4 if zutat(k) else 3))
 	l.sort_custom(func(a, b):
 		var ra: int = rang.call(a)
 		var rb: int = rang.call(b)
@@ -177,7 +181,7 @@ func gemerkt() -> Dictionary:
 		"kauf":
 			for e in main.raten.liste:
 				if e.id == id:
-					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else tr("Dir fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
+					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else tr("Es fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
 						"pos": e.pos if e.geht else Vector3.INF, "ort": e.ort, "wichtig": e.geht}
 	return {}
 
@@ -264,6 +268,7 @@ func fill() -> void:
 	var ob: Control = main.overlay_body
 	var g: Node = main.guistil
 	war_fokus = is_instance_valid(feld) and feld.has_focus() or suche != ""
+	sucht = sucht or suche != ""
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 12)
 	ob.add_child(oben)
@@ -273,11 +278,23 @@ func fill() -> void:
 	feld.clear_button_enabled = true
 	feld.custom_minimum_size = Vector2(340, 50)
 	feld.max_length = 24
+	feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL if main.mobile else Control.SIZE_FILL
 	feld.add_theme_font_size_override("font_size", 20)
 	feld.text_changed.connect(func(t: String):
 		suche = t
 		_neu())
-	oben.add_child(feld)
+	if main.mobile:  # nur eine Reihe Knöpfe, der Platz gehört den Sachen
+		var auf: Button = g.knopf(oben, REITER[tab] if tab > 0 and not sucht else "Suchen und sortieren", true, func():
+			sucht = not sucht
+			suche = ""
+			main._fill_overlay())
+		auf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if sucht:
+			ob.add_child(feld)
+		else:
+			feld.free()
+	else:
+		oben.add_child(feld)
 	if war_fokus and not main.mobile:
 		feld.grab_focus.call_deferred()
 		feld.set_deferred("caret_column", suche.length())
@@ -287,6 +304,7 @@ func fill() -> void:
 	bh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	oben.add_child(bh)
+	bh.visible = not main.mobile  # steht dort immer oben links
 	g.balken(bh, c, main.bag_cap(), tr("Holz auf dem Rücken: %d / %d" % [c, main.bag_cap()]), Color(0.95, 0.68, 0.22))
 	for l in bh.find_children("*", "Label", true, false):  # steht auf dunklem Holz, nicht auf Papier
 		l.add_theme_color_override("font_color", Color(1, 0.93, 0.75))
@@ -294,10 +312,12 @@ func fill() -> void:
 	var vk: Button = g.knopf(oben, tr("Alles verkaufen: %s Geld") % main.fmt(v[1]), int(v[0]) > 0, func(): main.uiw.req_alles.rpc_id(1, _behalten()))
 	vk.tooltip_text = tr("Was ein Schloss hat, behältst du.")
 	vk.custom_minimum_size.x = 260
-	g.reiter(ob, REITER, tab, func(i: int):
-		tab = i
-		suche = ""
-		main._fill_overlay())
+	if sucht or not main.mobile:
+		g.reiter(ob, REITER, tab, func(i: int):
+			tab = i
+			suche = ""
+			sucht = false
+			main._fill_overlay())
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	ob.add_child(h)
@@ -429,11 +449,15 @@ func _genau(k: String) -> void:
 	na.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	na.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var w: Array = WOHER.get(k, [])
+	if k in main.SACHEN.MUSEUM:
+		g._label(v, "Museums-Fund", 17, Color(0.62, 0.36, 0.1), true)
 	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b]." % [n, main.fmt(main.item_value(k))])
 	if it.use != "":
 		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"
 	if w.size() > 2:
 		t += "\n" + tr(w[2])
+	if main.funktionen.aufstellen.MOEBEL.has(k):
+		t += "\n" + tr("Du kannst es im Camp aufstellen und wieder einpacken.")
 	if w.size() > 0:
 		t += "\n[color=#6b4a1e]" + tr(w[0]) + "[/color]"
 	g.absatz(v, t, 17)
@@ -446,6 +470,8 @@ func _genau(k: String) -> void:
 					_neu()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif k == "fisch" and main.local_player and main.local_player.global_position.distance_to(main.FIRE_POS) < 8.0:
 			g.knopf(v, "Grillen", true, func(): main.req_item.rpc_id(1, k, "cook"))
+		if main.funktionen.aufstellen.MOEBEL.has(k):  # Update 194
+			g.knopf(v, "Im Camp aufstellen", true, main.funktionen.aufstellen.los.bind(k)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if k != "gitarre":
 			var r := _zeile(v)
 			_knopf(r, "1 verkaufen", func(): main.uiw.req_verkauf.rpc_id(1, k, 1))
@@ -595,10 +621,10 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	var inv := {"kokos": 4, "banane": 12, "juwel": 2, "kohle": 7, "stuhl": 1, "kupfer": 5, "trank_kraft": 1, "goldfisch": 1, "harz": 9, "feuerwerk": 2, "samen": 3, "messer": 1, "schrank": 2}
+	var inv := {"kokos": 4, "banane": 12, "juwel": 2, "kohle": 7, "stuhl": 1, "kupfer": 5, "trank_kraft": 1, "goldfisch": 1, "harz": 9, "feuerwerk": 2, "samen": 3, "keil": 1, "schrank": 2}
 	var auf := func(t: int, s: String, wahl: String) -> void:
 		main.my_inv = inv.duplicate()
-		main.cfg["gesehen"] = inv.keys().filter(func(k): return not k in ["juwel", "messer"])
+		main.cfg["gesehen"] = inv.keys().filter(func(k): return not k in ["juwel", "keil"])
 		main.cfg["merk"] = {}
 		tab = t
 		suche = s

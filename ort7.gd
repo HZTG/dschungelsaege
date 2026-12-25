@@ -92,6 +92,7 @@ func errichten(feiern := true) -> void:
 	saison = int(main.season)
 	main.lager_platz(node, PLATZ)
 	main.schilder.setzen()  # "ab Zone" weg
+	main.baustellen.wiese_neu = true
 	if war_zu and feiern and not headless and main.baustellen.zu(str(name)):  # Update 149: erst ist es ein Bauplatz
 		main.show_banner("NEUER BAUPLATZ: " + titel.to_upper(), "Der Baumeister kann es jetzt bauen.")
 	elif war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
@@ -179,7 +180,7 @@ func t() -> float:
 
 
 func jetzt() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 func partikel(pos: Vector3, farbe: Color, menge: int, leben: float, tempo: Vector3, streu: float, gr: float, schwerkraft := 0.0) -> CPUParticles3D:

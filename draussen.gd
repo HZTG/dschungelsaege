@@ -7,7 +7,9 @@ extends Node
 ## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
 ## - grossmomente.gd    Update 165: seltene große Momente (Umzug der Tiere, Floß, Affe sein, winzig sein ...)
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
+## - bahn.gd       Update 172: Waldbahn, Schienen legen, Zug, Kohle, Bahnhöfe
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
+## - megawelt.gd   megawelt186: der Mega-Baum durchs ganze Spiel (Horizont, fünf Wurzeln, Blätter im Camp)
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
 var main: Node
@@ -20,9 +22,31 @@ var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Run
 var wald: Node
 var ecken: Node
 var grossmomente: Node
+var bahn: Node                 # Update 172: Waldbahn
+var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
+var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
+var megawelt: Node             # megawelt186
+var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In Zone 3 steht Klapper-Klaus zwischen den Farnen. Spielt ihr sein Lied auf den Rippen, dann tanzt er.",
+	"Tipp: Im Bananenschiff in Zone 5 geben alle zusammen Schwung. Drückt genau dann, wenn ihr ganz unten seid.",
+	"Tipp: In Zone 6 hängt ein Schiff in den Bäumen. Vorne steht eine Kanone, und du passt genau hinein.",
+	"Tipp: Der Riese am Horizont ist der Mega-Baum. Mit jedem Kapitel seht ihr ihn besser, und nachts glimmt sein Harz.",
+	"Tipp: In den Zonen 2, 7, 12, 17 und 22 kommt eine Riesenwurzel aus der Erde. In jeder steckt ein Herzsplitter.",
+	"Tipp: Findest du einen alten Pfosten mit Schnitzereien, dann zeigt er dir auch den Weg zur Riesenwurzel.",
+	"Tipp: Am Ableger auf dem Lagerfeuer-Platz siehst du, wie viele Herzsplitter ihr schon habt.",
+	"Tipp: Der Wurzelturm in Zone 22 ist dunkel. Zu zweit geht es schneller: Jeder trägt ein eigenes Licht.",
+	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
+	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
+	"Tipp: Zieht die große Kuckucksuhr in Zone 12 zusammen auf. Dann stellt euch auf die Scheibe und fahrt mit den Holzfällern im Kreis.",
+	"Tipp: Heizt den Ofen am Geysir in Zone 16 mit zehn Scheiten. Pfeift er, dann schnell aufs Floß, gleich geht es nach oben.",
+	"Tipp: Schlagt im Mondtheater in Zone 19 den Gong. Auf der Bühne spielt euer eigener Schatten mit, und die Axt zählt auch.",
+	"Tipp: In der Funkel-Grotte in Zone 18 drehst du drei Prismen, bis das Licht das Herz trifft. Jeden Tag stehen sie neu.",
+	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
+	"Tipp: Alle vier Tage legt eine Schildkröte mit einem Dorf auf dem Panzer am Dschungel-Dorf an. Abends schwimmt sie weiter.",
+	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
 	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
 	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
 	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
@@ -57,7 +81,6 @@ const TIPPS := [
 	"Tipp: Auf der Tafel am Eingang einer Zone steht, wofür es dort einen Stamm extra gibt.",
 	"Tipp: Alle paar Zonen schläft ein berühmter Riese neben dem Weg. Weck ihn mit der Axt, aber er wehrt sich!",
 	"Tipp: In den Zonen 5, 10, 15 und 20 wartet ein Rastlager. Dort kannst du dein Holz verkaufen.",
-	"Tipp: Wo ihr oft lauft, tritt sich ein Weg in den Boden. So findet ihr eure Lieblingswege wieder.",
 	"Tipp: Regenzeit: Bäume wachsen schneller nach, aber Holz wird nass und bringt unterwegs 15 % weniger. Im Holzhof trocknet es.",
 	"Tipp: Trockenzeit: Holz ist leicht (2 Stämme mehr in den Rucksack) und bringt 10 % mehr Geld.",
 	"Tipp: Alle drei Tage kommt eine Händler-Karawane mit Eseln und Lamas an den Camp-Rand. Sie hat seltene Waren und kauft eine Holzsorte doppelt so teuer.",
@@ -65,6 +88,7 @@ const TIPPS := [
 
 
 func _ready() -> void:
+	megawelt = _teil("res://megawelt.gd", "Megawelt")
 	posten = _teil("res://posten.gd", "Posten")
 	ww = _teil("res://wegweiser.gd", "Wegweiser")
 	klima = _teil("res://klima.gd", "Klima")
@@ -73,6 +97,10 @@ func _ready() -> void:
 	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
+	bahn = _teil("res://bahn.gd", "Bahn")
+	schildinsel = _teil("res://schildinsel.gd", "Schildinsel")
+	himmel = _teil("res://himmel.gd", "Himmel")
+	verborgen = _teil("res://verborgen.gd", "Verborgen")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 	neu = _teil("res://waldneu.gd", "Waldneu")
@@ -92,9 +120,9 @@ func bauen() -> void:
 	ww.bauen()
 	klima.bauen()
 	karawane.bauen()
-	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
+	bahn.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
@@ -103,7 +131,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, neu]:
+	for t in [grossmomente, himmel, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu, schildinsel, verborgen]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -173,7 +201,12 @@ func selbsttest() -> Array:
 	f.append_array(insel.selbsttest())
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
+	f.append_array(bahn.selbsttest())
+	f.append_array(schildinsel.selbsttest())
 	f.append_array(neu.selbsttest())
+	f.append_array(himmel.selbsttest())
+	f.append_array(verborgen.selbsttest())
+	f.append_array(megawelt.selbsttest())
 	main.prog = sicher
 	return f
 

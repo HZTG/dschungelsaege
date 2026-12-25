@@ -76,7 +76,7 @@ func ofen_dauer(art: String) -> float:
 
 
 func jetzt() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 ## 0..1 wie weit ein Brand ist
@@ -228,7 +228,7 @@ func _srv_tick() -> void:
 	if str(d.m.s) == "brennt" and fortschritt(d.m, meiler_dauer()) >= 1.0:
 		d.m.s = "fertig"
 		neu = true
-		main.notify.rpc("Der Meiler ist durch! Der Rauch ist bläulich. Am Köhlerplatz [E] aufbrechen.")
+		main.notify.rpc("Der Meiler ist durch! Der Rauch ist bläulich. In der Köhlerei [E] aufbrechen.")
 	for art in ["kohle", "ziegel"]:
 		if str(d.o.s) == art and fortschritt(d.o, ofen_dauer(art)) >= 1.0:
 			d.o.s = "fertig_" + art
@@ -466,7 +466,7 @@ func fx(was: String) -> void:
 				von = gt * Vector3(0, 4.0, -7.0)
 			for i in 6:
 				_flieg("MeilerScheit", von, gt * (MEILER + Vector3(0, 1.0, 0)), i * 0.12, 0.8)
-			main.play_sfx("klack", gt * MEILER, -4.0, 0.8)
+			main.play_sfx("erde", gt * MEILER, -6.0, 0.8)
 		"abdecken":
 			main.play_sfx("step_erde", gt * MEILER, 0.0, 0.7)
 			main.chips(gt * (MEILER + Vector3(0, 1.2, 0)), Color(0.35, 0.25, 0.15), 18)
@@ -480,7 +480,7 @@ func fx(was: String) -> void:
 		"ofen":
 			for i in 4:
 				_flieg("MeilerScheit", gt * (OFEN + Vector3(0, 1.5, -2.0)), gt * OFEN, i * 0.1, 0.5)
-			main.play_sfx("creak", gt * OFEN, -3.0, 0.9)
+			main.play_sfx("tuer", gt * OFEN, -9.0, 0.9)
 		"lehm":
 			_flieg("LehmKlumpen", gt * TROG, gt * OFEN, 0.0, 0.5)
 			main.play_sfx("slap", gt * TROG, -4.0, 0.8)

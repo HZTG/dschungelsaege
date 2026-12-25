@@ -6,6 +6,8 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
+const HARMLOS := "res://uebersetzung/harmlos.json"   # nur Steam: {deutscher Text aus dem Code: [neues Deutsch, neues Englisch]}
+const PLATTFORM := preload("res://plattform.gd")
 const TRENNER := ["[E] ", " – ", "▼ ", "▲ ", "★ ", "✓ ", "○ ", "• ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
@@ -14,6 +16,7 @@ static var finger := false   # Handy: "[E]" und "Linksklick" heißen wie die Kn�
 static var nur_finger := false
 static var offen_zeigen := "--englisch" in OS.get_cmdline_user_args()  # Kontrolle: was noch fehlt
 
+var deutsch := false # dieses Wörterbuch bleibt deutsch (Handy, umbelegte Tasten, Austausch für Steam)
 var voll := {}      # ganzer Text -> Englisch
 var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegEx, englische Teile, längstes festes Stück]]
 var merken := {}
@@ -21,7 +24,7 @@ var fertig := {}     # schon übersetzte Texte: ein Label mit tr(...) fragt noch
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
-const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|metres"
+const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|meters"
 var eins_re := RegEx.create_from_string("(?<![0-9.,/\\-])(?<!Zone )(?<!Level )(1 (?:\\[/b\\])?(?:(?:more|new|free|golden|axe|talent|extra) )?)(%s)\\b" % MEHRZAHL)
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
@@ -32,13 +35,51 @@ static func setzen(i: int) -> void:
 		TranslationServer.remove_translation(an)
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
-	if i == 1 or finger:
+	englisch_an = i == 1
+	if i == 1 or finger or streamer or not tasten.is_empty() or PLATTFORM.harmlos():
 		nur_finger = i != 1
 		TranslationServer.set_locale("en" if nur_finger else "de")
 		an = new()
 		an.locale = "de" if nur_finger else "en"
 		TranslationServer.add_translation(an)
 	TranslationServer.set_locale("en" if i == 1 else "de")
+
+
+## Steht im Text "[E]" und liegt Benutzen auf F, zeigt das Spiel "[F]" (main._andere_tasten)
+static var tasten := {}
+static var tasten_da := {}   # schon getauschte Texte: ein Label mit tr(...) fragt noch einmal
+static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b")
+
+
+static func tasten_setzen(neu: Dictionary, i: int) -> void:
+	if neu == tasten:
+		return
+	tasten = neu
+	tasten_da.clear()
+	setzen(i)
+
+
+static func tasten_text(s: String) -> String:
+	if tasten_da.has(s) or not ("[" in s or " N" in s):
+		return s
+	var foto := "Pose" in s or "pose" in s or "Selfie" in s   # dort sind Q und E fest
+	var aus := ""
+	var ab := 0
+	for m in tasten_re.search_all(s):
+		var gr := 2 if m.get_start(2) >= 0 else 1
+		var t: String = {"Space": "Leertaste", "Ctrl": "Strg", "Left click": "Linksklick", "left click": "Linksklick"}.get(m.get_string(gr), m.get_string(gr))
+		if not tasten.has(t) or (foto and t in ["Q", "E"]):
+			continue
+		var n: String = tasten[t]
+		aus += s.substr(ab, m.get_start(gr) - ab) + (an.voll.get(n, n) if an else n)
+		ab = m.get_end(gr)
+	if ab == 0:
+		return s
+	aus += s.substr(ab)
+	if tasten_da.size() > SPEICHER:
+		tasten_da.clear()
+	tasten_da[aus] = true
+	return aus
 
 
 ## beim Beenden: sonst räumt Godot die Übersetzung zu spät weg und stürzt ab
@@ -48,6 +89,68 @@ static func weg() -> void:
 		an = null
 
 
+## Streamer-Schalter (Einstellungen, Komfort): Codes, Internet-Adressen und die Namen der Mitspieler sind auf dem Bild verdeckt.
+## Es ändert sich nur die Anzeige. Alles, was übersetzt wird, läuft von selbst hier durch, der Rest ruft verdecken().
+static var streamer := false
+static var englisch_an := false
+static var geheim := {}      # Name (auch in Großbuchstaben) -> Nummer, Code -> 0
+static var geheim_re: RegEx = null
+
+
+static func person(n: String) -> String:
+	if n.length() > 1 and not n.is_valid_int() and not geheim.has(n):
+		var nr: int = geheim.values().max() + 1 if not geheim.is_empty() else 1
+		_geheim_neu({n: nr, n.to_upper(): nr})
+	return n
+
+
+static func geheimcode(c: String) -> String:
+	if c.length() > 5 and not geheim.has(c):
+		_geheim_neu({c: 0})
+	return c
+
+
+static func _geheim_neu(d: Dictionary) -> void:
+	geheim.merge(d)
+	geheim_re = null
+	if streamer:  # was schon auf dem Bild steht, fragt noch einmal
+		(func(): if geheim_re == null: setzen(1 if englisch_an else 0)).call_deferred()
+
+
+static func verdecken(s: String) -> String:
+	if not streamer or s == "":
+		return s
+	if geheim_re == null:
+		var alle := geheim.keys()
+		alle.sort_custom(func(a, b): return a.length() > b.length())
+		geheim_re = RegEx.create_from_string("(?<![\\p{L}\\d])(?:%s)(?=s?(?![\\p{L}\\d]))|(?<![\\d.])\\d{1,3}(?:\\.\\d{1,3}){3}(?![\\d.])" % "|".join(alle.map(_fest) + ["(?!)"]))
+	var aus := ""
+	var ab := 0
+	for m in geheim_re.search_all(s):
+		var nr := int(geheim.get(m.get_string(), 0))
+		aus += s.substr(ab, m.get_start() - ab) + ("•••" if nr == 0 else ("Player %d" if englisch_an else "Spieler %d") % nr)
+		ab = m.get_end()
+	return aus + s.substr(ab)
+
+
+static func streamer_test() -> Array:
+	var alt := [streamer, geheim, geheim_re, englisch_an]
+	streamer = false
+	geheim = {}
+	englisch_an = false
+	person("Mia")
+	person("Mia Lu")
+	geheimcode("KQ3-7XBA")
+	var aus := verdecken("Mia")
+	streamer = true
+	var ein := verdecken("Mia Lu und MIA sind auf Mias Insel, nicht in Miami. Code: KQ3-7XBA, 192.168.0.12, Version 1.2.3")
+	streamer = alt[0]
+	geheim = alt[1]
+	geheim_re = alt[2]
+	englisch_an = alt[3]
+	return [] if aus == "Mia" and ein == "Spieler 2 und Spieler 1 sind auf Spieler 1s Insel, nicht in Miami. Code: •••, •••, Version 1.2.3" else ["streamer: " + ein]
+
+
 ## Handy: Taste oder Maus am PC -> Knopf oder Geste auf dem Bildschirm [deutsches Muster, neu, englisches Muster, neu].
 ## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Rucksack]". fingertext.gd prüft, ob eine Taste übrig bleibt.
 const KNOPF := [
@@ -55,9 +158,11 @@ const KNOPF := [
 	["", "", "(?i)left[- ]click(?=: (?:choose|pick) a song)", "[Use]"],
 	["", "", "mouse wheel button", "helper button"],
 	["Mit Linksklick suchst", "Mit [Benutzen] suchst", "(?i)with (?:a )?left[- ]click(?= you pick)", "With [Use]"],
-	["mit WASD", "mit dem Joystick", "with WASD", "with the joystick"],
+	["\\[W\\] fährt los, \\[S\\] bremst", "Joystick nach vorn fährt los, zurück bremst", "\\[W\\] drives off, \\[S\\] brakes", "Joystick forward drives off, back brakes"],
+	["\\[W\\] fahren, \\[S\\] bremsen", "Joystick: fahren und bremsen", "\\[W\\] drive, \\[S\\] brake", "Joystick: drive and brake"],
+	["mit \\[WASD\\]", "mit dem Joystick", "with \\[WASD\\]", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
-	["Schließen:?  (?:\\[E\\]|Esc  oder  E)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  E)", "$1"],
+	["Schließen:?  (?:\\[E\\]|Esc  oder  \\[?E\\]?)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  \\[?E\\]?)", "$1"],
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
@@ -82,7 +187,7 @@ const KNOPF := [
 	["Tasten 1 bis 6 sind Akkorde", "die Knöpfe unten sind Akkorde", "keys 1 to 6 are chords", "the buttons at the bottom are chords"],
 	["Zahl drücken oder Mausrad drehen, dann Linksklick", "Tipp eins an, dann nimmst du es in die Hand. Noch mal antippen benutzt es", "Press a number or turn the mouse wheel, then left[- ]click", "Tap one to take it in your hand. Tap it again to use it"],
 	["Umlegen: im Rucksack auf eine Sache zeigen und die Zahl drücken\\.", "", "(?i) To move[^.]*number[^.]*\\.", ""],
-	["Früchte isst du mit \\[1\\] bis \\[5\\]", "Früchte isst du, wenn du sie unten in der Leiste zweimal antippst", "Eat fruit with \\[1\\] to \\[5\\]", "To eat fruit, tap it twice in the bar at the bottom"],
+	["Früchte liegen unten in der Leiste auf \\[3\\] bis \\[9\\]\\. Zahl drücken nimmt eine in die Hand, \\[Linksklick\\] isst sie\\.", "Früchte liegen unten in der Leiste. Zweimal antippen isst sie.", "Fruit is in the bar at the bottom on \\[3\\] to \\[9\\]\\. Press the number to hold one, \\[Left click\\] eats it\\.", "Fruit is in the bar at the bottom. Tap it twice to eat it."],
 	["", "", "Eat with key 4", "Tap it twice in the bar to eat it"],
 	["Linksklick: benutzen\\. Nochmal \\[2\\]: wechseln", "[Waffe] benutzt sie. Noch mal antippen wechselt", "(?i)Left[- ]click: use\\. \\[2\\] again: switch", "[Weapon] uses it. Tap again to switch"],
 	["Taste N: in die Hand", "[Mehr > Affen-Sache]: in die Hand", "Key N: take in hand", "[More > Monkey item]: take in hand"],
@@ -90,6 +195,9 @@ const KNOPF := [
 	["Linksklick(?=: Lied aussuchen)", "[Benutzen]", "then left[- ]click: pick a song|(?i)left[- ]click (?:picks|to pick) a song", "then [Use]: pick a song"],
 	["(Dm, Em\\.) Linksklick hört auf", "$1 [Benutzen] hört auf", "(Dm, Em\\.) Left[- ]click stops", "$1 [Use] stops"],
 	["Der erste Klick zündet an, jeder weitere ist ein Zug", "[Benutzen] zündet an, jedes weitere Mal ist ein Zug", "The first click lights it, every further click is a puff", "[Use] lights it, every further press is a puff"],
+	["Der erste Klick steckt ihn in den Mund, jeder weitere macht eine Blase", "[Benutzen] steckt ihn in den Mund, jedes weitere Mal macht eine Blase", "The first click puts it in your mouth, every further click blows a bubble", "[Use] puts it in your mouth, every further press blows a bubble"],
+	["Nochmal klicken: eine Blase", "Noch mal [Benutzen]: eine Blase", "Click again: one bubble", "[Use] again: one bubble"],
+	["klick für jede Blase", "drück für jede Blase [Benutzen]", "click for every bubble", "press [Use] for every bubble"],
 	["Nochmal klicken: ein Zug", "Noch mal [Benutzen]: ein Zug", "Click again: one puff", "[Use] again: one puff"],
 	["klick für jeden Zug", "drück für jeden Zug [Benutzen]", "click for every puff", "press [Use] for every puff"],
 	["\\[P\\] nimmt die Kamera hoch\\.\\n\\[1\\] wechselt", "[Mehr > Kamera] nimmt die Kamera hoch.\n[Modus] wechselt", "\\[P\\] raises the camera\\.\\n\\[1\\] switches", "[More > Camera] raises the camera.\n[Mode] switches"],
@@ -105,7 +213,7 @@ const KNOPF := [
 	["Maus drehen   Mausrad näher", "Wischen dreht   [+] näher", "Mouse to turn   Wheel to zoom", "Swipe to turn   [+] closer"],
 	["\\[W\\]\\[S\\] hoch, runter", "Joystick: hin und her", "\\[W\\]\\[S\\] up, down", "Joystick: move around"],
 	["\\[Esc\\] weg", "[Zurück] weg", "\\[Esc\\] away", "[Back] away"],
-	["F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus\\. ", "", "F3 shows all keys, F1 hides the whole display\\. ", ""],
+	["F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus\\. ", "", "F3 shows the most important keys, F1 hides the whole display\\. ", ""],
 	[" \\[F1\\] blendet alle Anzeigen aus und wieder ein\\.", " [Von oben] zeigt alles von oben.", " \\[F1\\] hides everything on the screen and shows it again\\.", " [From above] shows everything from above."],
 	["\\[V\\] und \\[F1\\]", "[Mehr > Ansicht]", "\\[V\\] and \\[F1\\]", "[More > View]"],
 	[" Mit dem Mausrad zoomst du die Kamera\\.", " Wie weit die Kamera weg ist, stellst du in den Einstellungen ein.", " The mouse wheel zooms the camera\\.", " You set the camera distance in the settings."],
@@ -140,10 +248,10 @@ const KNOPF := [
 	["dann im Takt klicken", "dann im Takt [Axt] drücken", "then click to the beat", "then press [Axe] to the beat"],
 	["\\[E\\] oder Esc(?=:)", "[Benutzen]", "\\[E\\] or Esc(?=:)", "[Use]"],
 	["Die Axt steckt fest!  Klick, um", "Die Axt steckt fest!  Drück [Axt], um", "The axe is stuck!  Click to", "The axe is stuck!  Press [Axe] to"],
-	["   \\(oder Rechtsklick: schiessen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
+	["   \\(oder Rechtsklick: schießen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
 	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
 	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
-	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],
+	["Klick oder \\[E\\] = einpacken", "Antippen = einpacken", "Click or \\[E\\] = pack it", "Tap = pack it"],
 	["Klick, wenn", "Tipp drauf, wenn", "Click when", "Tap when"],
 	["Klick: Blasebalg drücken", "Antippen: Blasebalg drücken", "Click: pump", "Tap: pump"],
 	["Klick auf eine Taste und drück dann die neue", "Tipp auf einen Eintrag", "", ""],
@@ -159,7 +267,7 @@ const KNOPF := [
 	["Maus auf (einen Knoten|ein Bild)(:| zeigt,)", "Tipp auf $1$2", "Mouse over a", "Tap a"],
 	["Tipp auf (einen Knoten) zeigt,", "Tipp auf $1, dann siehst du,", "", ""],
 	["Blättern: A / D, Mausrad\\noder die Knöpfe unten\\.", "Blättern: Tipp auf die rechte\noder linke Seite.", "Turn pages: A / D, mouse wheel\\nor the buttons below\\.", "Turn pages: tap the right\nor left page."],
-	["WASD fahren, Leertaste hupen", "Joystick fahren, [Springen] hupen", "(?i)WASD (?:to )?drive, Space (?:to )?honk", "Joystick drives, [Jump] honks"],
+	["\\[WASD\\] fahren, \\[Leertaste\\] hupen", "Joystick fahren, [Springen] hupen", "(?i)\\[WASD\\] (?:to )?drive, \\[Space\\] (?:to )?honk", "Joystick drives, [Jump] honks"],
 	["Taste: \\[b\\](?:\\[H\\]|\\[%s\\]|%s)\\[/b\\]", "Knopf: [b]%s[/b]", "Key: \\[b\\]%s\\[/b\\]", "Button: [b]%s[/b]"],
 	["\\[Leertaste\\] Kräftig abstoßen", "[Abstoßen] schaukelt höher", "\\[Space\\] Push off hard", "[Push off] swings higher"],
 	["\\[Leertaste\\](?= stößt du dich ab)", "[Abstoßen]", "\\[Space\\](?= to push off)", "[Push off]"],
@@ -178,7 +286,7 @@ const KNOPF := [
 	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
 	["WASD", "Joystick", "WASD", "the joystick"],
 	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
-	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
+	["[\\[(]H[\\])]", "[Mehr > Reiten]", "[\\[(]H[\\])]", "[More > Ride]"],
 	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
@@ -186,11 +294,14 @@ const KNOPF := [
 	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
 	["\\[V\\]", "[Mehr > Ansicht]", "\\[V\\]", "[More > View]"],
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
-	["\\[K\\]", "[Mehr > Juwelen]", "\\[K\\]", "[More > Jewels]"],
+	["\\[K\\]", "[Mehr > Runen]", "\\[K\\]", "[More > Runes]"],
 	["\\[B\\]", "[Mehr > Bauen]", "\\[B\\]", "[More > Build]"],
+	["Drück kurz \\[U\\], dann pfeifst du, und deine Freunde sehen, wo du bist\\. Halt \\[U\\] gedrückt, dann rufst du deine Helfer\\.", "Mit [Mehr > Pfeifen] sehen deine Freunde, wo du bist. Mit [Mehr > Helfer rufen] rufst du deine Helfer.", "Tap \\[U\\] to whistle, so your friends see where you are\\. Hold \\[U\\] to call your helpers\\.", "[More > Whistle] shows your friends where you are. [More > Call helpers] calls your helpers."],
+	["Kurz drücken: Du pfeifst, und deine Freunde sehen, wo du bist\\. Lange halten: Du rufst deine Helfer\\.", "Mit [Mehr > Pfeifen] sehen deine Freunde, wo du bist. Mit [Mehr > Helfer rufen] rufst du deine Helfer.", "Tap: you whistle and your friends see where you are\\. Hold: you call your helpers\\.", "[More > Whistle] shows your friends where you are. [More > Call helpers] calls your helpers."],
+	["\\[U\\]", "[Mehr > Pfeifen]", "\\[U\\]", "[More > Whistle]"],
 	["\\[O\\]", "[Mehr > Werte]", "\\[O\\]", "[More > Stats]"],
 	["\\[L\\]", "[Mehr > Aufgaben]", "\\[L\\]", "[More > Tasks]"],
-	["\\[J\\]", "[Mehr > Tagebuch]", "\\[J\\]", "[More > Diary]"],
+	["\\[J\\]", "[Mehr > Notizbuch]", "\\[J\\]", "[More > Notebook]"],
 	["\\[T\\]", "[Mehr > Team]", "\\[T\\]", "[More > Team]"],
 	["\\[C\\]", "[Mehr > Lupe]", "\\[C\\]", "[More > Zoom]"],
 	["\\[Alt\\]", "[Mehr > Namen]", "\\[Alt\\]", "[More > Names]"],
@@ -200,7 +311,7 @@ const KNOPF := [
 ]
 static var knopf_re := {}      # Sprache -> [[RegEx, neuer Text]]
 static var knopf_merken := {}
-static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|hover)")
+static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)")
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:
@@ -221,10 +332,13 @@ static func fuer_finger(s: String, englisch: bool) -> String:
 
 
 func _init() -> void:
-	if nur_finger:
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
-	if d is Dictionary:
+	deutsch = nur_finger
+	var d: Dictionary = {} if deutsch else JSON.parse_string(FileAccess.get_file_as_string(DATEI))
+	if PLATTFORM.harmlos():
+		var h: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HARMLOS))
+		for k in h:
+			d[k] = h[k][0 if deutsch else 1]
+	if not d.is_empty():
 		lernen(d)
 
 
@@ -275,6 +389,9 @@ func lernen(d: Dictionary) -> void:
 		var gross := k.to_upper()
 		if not voll.has(gross):
 			voll[gross] = str(voll[k]).to_upper()
+	for roh: String in d:  # tr("%d Prozent geschafft") % 5: der Satz kommt noch mit Platzhaltern an
+		if _teile(roh).size() > 1:
+			voll[roh] = str(d[roh])
 
 
 ## fester Text zwischen den Platzhaltern
@@ -299,9 +416,12 @@ static func _fest(s: String) -> String:
 
 func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	var roh := String(src)
-	var s := roh if nur_finger else englisch(roh)
+	var s := roh if deutsch and voll.is_empty() else englisch(roh)
 	if finger:
-		s = fuer_finger(s, not nur_finger)
+		s = fuer_finger(s, not deutsch)
+	elif not tasten.is_empty():
+		s = tasten_text(s)
+	s = verdecken(s)
 	if s != roh:
 		if fertig.size() > SPEICHER:
 			fertig.clear()
@@ -355,10 +475,10 @@ func _suchen(s: String, tiefe: int) -> String:
 				var aus: String = m[1][0]
 				for i in range(1, m[1].size()):
 					var w := t.get_string(i)
-					if w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
+					if not deutsch and w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
-				return _einzahl(aus)
+				return aus if deutsch else _einzahl(aus)
 	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
 		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:
@@ -388,7 +508,7 @@ func _suchen(s: String, tiefe: int) -> String:
 		if voll.has(s.left(i)):
 			return voll[s.left(i)] + " " + englisch(s.substr(i + 1), tiefe + 1)
 		i = s.rfind(" ", i - 1)
-	if offen_zeigen:
+	if offen_zeigen and not deutsch:
 		print("OFFEN ", s.c_escape())
 	return s
 
@@ -400,7 +520,7 @@ func selbsttest() -> String:
 	t.muster = {}
 	t.merken = {}
 	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold", "  (%d / %d Punkte)": "  (%d / %d points)", "NEU: ": "NEW: ", "%s  ·  %d von %d wach": "%s  ·  %d of %d awake"})
-	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
+	for p in [["Zone 4 frei", "Zone 4 open"], ["Zone %d frei", "Zone %d open"], ["%s hat %d %% mehr", "%s has %d %% more"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
 			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["(Bambus)", "(Bamboo)"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]

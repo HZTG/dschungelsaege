@@ -6,6 +6,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/look.glb"  # art/look.py
+const EINFALL := "res://models/einfall168.glb"
+const KAPITEL := ["Rotes Halstuch", "Affen-Orden", "Moos-Schultern", "Goldenes Blatt", "Rinden-Umhang"]  # Update 168: nach Kapitel 1 bis 5
 const KOPF := 1.28  # wie KOPF in art/figur_kit.py: Hüte und Bärte wachsen mit dem Kopf
 const KOPF_TIEF := 0.21  # Hals unter dem Kopf-Gelenk (H - KOPF_AN)
 const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmütze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermütze", "Partyhut", "Blumenkranz"]
@@ -47,6 +49,12 @@ func bart_stufe(who: String) -> int:
 		if m >= b:
 			s += 1
 	return s
+
+
+## Welche Kapitel-Stücke dieser Spieler gerade trägt. look.kap = Bits der ausgezogenen
+func kapitel_teile(who: String) -> Array:
+	var aus := int(data(who).get("kap", 0))
+	return range(mini(main.funktionen.kapitel.fertig(), KAPITEL.size())).filter(func(i): return not aus & (1 << i))
 
 
 func hut_frei(i: int) -> bool:
@@ -96,7 +104,10 @@ func _apply(p: Node) -> void:
 	var d := data(who)
 	var tm: Node = main.funktionen.team
 	var bl: Array = tm.bart(who, bart_stufe(who))  # Update 161: der Barbier hält ihn kürzer, in Form
-	var key: String = str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id)
+	var kap := kapitel_teile(who)
+	var mond: bool = main.prog.get("mond168", {}).has(who)
+	var huhn: bool = main.funktionen.kasduell.wir_tragen()  # Update 179: gegen Kasimir verloren
+	var key: String = str(huhn) + str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id) + str(kap) + str(mond) + str(p.skin)
 	if p.has_meta("look_key") and str(p.get_meta("look_key")) == key:
 		return
 	p.set_meta("look_key", key)
@@ -109,10 +120,10 @@ func _apply(p: Node) -> void:
 	for h in tm.quatsch.beute(p.peer_id):
 		p.head.add_child(h)
 		nodes.append(h)
-	_beanie(p, hut < 0 and not hut_weg)
-	if not hut_weg and hut >= 0 and hut < HUETE.size():
+	_beanie(p, hut < 0 and not hut_weg and not huhn)
+	if not hut_weg and (huhn or hut >= 0 and hut < HUETE.size()):
 		var h := MeshInstance3D.new()
-		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
+		h.mesh = main.glb_mesh("res://models/kasduell.glb", "NarrenHut") if huhn else main.glb_mesh(GLB, "Hut%d" % hut)
 		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
 		h.scale = Vector3.ONE * KOPF
 		p.head.add_child(h)
@@ -162,6 +173,20 @@ func _apply(p: Node) -> void:
 			q.rotation.y = side * PI / 2
 			arm.add_child(q)
 			nodes.append(q)
+	var rumpf: Vector3 = main.glb_pos("res://models/holzfaeller.glb", "Torso")
+	for i in kap:  # Update 168: das eigene Stück aus jedem Kapitel
+		var km := MeshInstance3D.new()
+		km.mesh = main.glb_mesh(EINFALL, "Kapitel%d" % i)
+		km.position = rumpf
+		p.model.add_child(km)
+		nodes.append(km)
+	if mond:  # der Mond war da (mond.gd): ein kleiner Krümel am Gürtel
+		var mk := MeshInstance3D.new()
+		mk.mesh = main.glb_mesh(EINFALL, "Mond")
+		mk.position = Vector3(0.24, 0.86, -0.24)
+		mk.scale = Vector3.ONE * 0.075
+		p.model.add_child(mk)
+		nodes.append(mk)
 	var gu := int(d.get("gurt", 0))
 	_gurt(p, GURT[clampi(gu, 0, GURT.size() - 1)][1])
 	p.set_meta("look_nodes", nodes)
@@ -219,7 +244,7 @@ func _tat_tex(k: String) -> ImageTexture:
 func gang(p: Node, moved: float, delta: float) -> void:
 	var d := data(p.player_name)
 	var g := int(d.get("gang", 0))
-	var ry: float = p.RIDE_Y if p.riding else 0.0
+	var ry: float = p.ritt_y() if p.riding else 0.0
 	var wt: float = p.walk_t
 	var lauf: bool = moved > 0.5 and not p.riding
 	match g if lauf else 0:
@@ -302,7 +327,7 @@ func _ego(delta: float) -> void:
 			if karte.get_parent() == null:
 				p.model.add_child(karte)
 			karte.visible = true
-			main.play_sfx("klack", null, -14.0, 1.8)  # Papier raschelt
+			main.play_sfx("papier", null, -14.0, 1.0)  # Papier raschelt
 		else:
 			p.remove_meta("karte")
 			if karte:
@@ -329,7 +354,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main._pname(multiplayer.get_unique_id())
 	var d := data(me)
-	g.reiter(body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart"], tab, func(i: int):
+	g.reiter(body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart", "Kapitel"], tab, func(i: int):
 		tab = i
 		main._fill_overlay())
 	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
@@ -369,6 +394,13 @@ func fill() -> void:
 			var m := int(main.prog.get("bart", {}).get(me, 0))
 			var s := bart_stufe(me)
 			g.kachel(body, "opa", main.guistil.GOLD, "Bart: Stufe %d von 3" % s, "Voll ausgewachsen!" if s >= BART_MIN.size() else "Er wächst beim Spielen. Nächste Stufe in %d Minuten." % (BART_MIN[s] - m), [["Rasieren", m > 0, func(): req_look.rpc_id(1, "rasur", 0)]], "card", -1, true)
+		5:
+			var n: int = main.funktionen.kapitel.fertig()
+			var aus := int(d.get("kap", 0))
+			var ra: GridContainer = g.raster(body, 3)
+			for i in KAPITEL.size():
+				_wahl(ra, KAPITEL[i] if i < n else "Nach Kapitel %d" % (i + 1), i < n, i < n and not aus & (1 << i), func(): req_look.rpc_id(1, "kap", aus ^ (1 << i)))
+			g.hinweis(body, "Nach jedem Kapitel bekommst du ein eigenes Stück für deine Kleidung. Drück darauf, dann ziehst du es an oder aus.")
 
 
 ## Ein Kleidungsstück zum Anklicken; was du anhast, leuchtet golden
@@ -386,6 +418,26 @@ func _wahl(parent: Node, text: String, frei: bool, an: bool, cb: Callable, bild 
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+
+
+## --spass=mond: Kontrollbild aller fünf Kapitel-Stücke von vorn und hinten
+func posen() -> void:
+	for d in [["kapitel_vorn", 0.0], ["kapitel_hinten", PI]]:
+		main.shot_posen.append([d[0], func():
+			main.prog["kap"] = {"n": 5}
+			main.day_time = 0.45
+			var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 14)
+			for alt in main.find_children("KapitelProbe", "Node3D", false, false):
+				alt.free()
+			var f: Dictionary = preload("res://figuren.gd").bauen(main, main, "holz", o + Vector3(0, 0, -2.4), PI + float(d[1]))
+			f.n.name = "KapitelProbe"
+			for i in KAPITEL.size():
+				var km := MeshInstance3D.new()
+				km.mesh = main.glb_mesh(EINFALL, "Kapitel%d" % i)
+				km.position = main.glb_pos("res://models/holzfaeller.glb", "Torso")
+				f.k.add_child(km)
+			main._pose(o, o + Vector3(0, 0, -5), -0.12)
+			await main.get_tree().create_timer(0.8).timeout])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -408,6 +460,9 @@ func req_look(k: String, v: Variant) -> void:
 				return
 		"gurt":
 			if typeof(v) != TYPE_INT or v < 0 or v >= GURT.size():
+				return
+		"kap":
+			if typeof(v) != TYPE_INT or v < 0 or v >= 1 << KAPITEL.size():
 				return
 		"gang":
 			if typeof(v) != TYPE_INT or v < 0 or v >= GANG.size():

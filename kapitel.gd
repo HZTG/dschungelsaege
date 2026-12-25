@@ -3,7 +3,7 @@ extends "res://zielmodul.gd"
 ## - Fünf Kapitel über die 25 Zonen. Ein Kapitel endet, wenn der große Wächter vor der nächsten Zone fällt (Kapitel 5: der Mega-Baum).
 ##   Die Kamera zeigt den fallenden Riesen, danach wächst am Kapitel-Pfahl im Camp ein neuer geschnitzter Kopf, und es gibt ein großes Fest.
 ## - Nach Kapitel 1 bis 4 entscheidet das ganze Camp zwischen zwei Dingen. Beide stehen als kleine Modelle auf dem Baumstumpf,
-##   gebaut wird, wofür ALLE stimmen, die gerade da sind. Die ersten drei kann man gegen Geld umbauen, die vierte gilt für immer.
+##   gebaut wird, wofür alle stimmen, die gerade da sind, spätestens nach FRIST wofür die meisten gestimmt haben. Die ersten drei kann man gegen Geld umbauen, die vierte gilt für immer.
 ## - Ruhm: Erfolge, Quatsch-Medaillen und Kapitel geben bis zu fünf Fahnen am Platz. Je Fahne +5 % Lohn für Aufträge, und ab der ersten
 ##   kommt jeden Tag ein Besucher, der euch bewundert.
 ## Daten: main.prog.kap {n: fertige Kapitel, wahl: {"0": 0 oder 1}, gast: {Name: Tag}}
@@ -47,6 +47,9 @@ var medaillen: MultiMeshInstance3D
 var ruhm_schild: Label3D
 var gast: Dictionary = {}
 var gast_art := -1
+const FRIST := 120.0           # Sekunden nach der ersten Stimme, dann zählt die Mehrheit der abgegebenen Stimmen
+const ERINNERN := 30.0         # so lange vorher noch einmal Bescheid sagen
+var frist := {}                # Host: Entscheidung -> Sekunden, die noch bleiben
 var stimmen := {}              # Entscheidung -> {Spieler: Seite}, der Host zählt
 var sig := ""
 var acc := 0.0
@@ -68,7 +71,8 @@ func bauen() -> void:
 		teile.append(fk.teil(node, GLB, "PfahlTeil%d" % i, _kopf_ort(i)))
 	spitze = fk.teil(node, GLB, "PfahlSpitze", PFAHL + Vector3(0, FUSS_H, 0))
 	fk.teil(node, GLB, "MedaillenBrett", BRETT, 0.0, 0.85)
-	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.1, 24]]:
+	fk.kiste(node, Vector3(2.24, 0.27, 0.05), Vector3(0, 1.08, BRETT.z - 0.03), Color(0.36, 0.22, 0.12))  # eigenes Brett zwischen den Pfosten
+	for l in [["KAPITEL-PFAHL", 1.08, 34], ["", 0.1, 24]]:
 		var s: Label3D = fk.schild(node, l[0], Vector3(0, 0.44, BRETT.z - 0.09), l[2], Color(1, 0.92, 0.7))
 		s.position.y = l[1]
 		ruhm_schild = s
@@ -181,17 +185,23 @@ func umbau_preis() -> float:
 
 # ---------------------------------------------------------------- Host
 
-func _host(_d: float) -> void:
+func _host(d: float) -> void:
 	var k := daten("kap")
 	if not k.has("n"):  # alter Spielstand: Kapitel sind schon geschafft, entscheiden darf man trotzdem noch
 		k["n"] = rechnen()
 		k["wahl"] = {}
 		main.sync_prog.rpc(main.prog)
+	elif main.season >= 2:
+		if not k.has("r"):  # Spielstand aus der Zeit davor
+			k["r"] = rechnen()
+		elif rechnen() > int(k.r):
+			_nochmal(int(k.r))
 	elif rechnen() > int(k.n):
 		_schaffen(int(k.n))
 	for w in stimmen.keys():  # wer geht, hält die anderen nicht auf
 		if _nur_da(w):
 			stand.rpc(stimmen)
+		_frist(w, d)
 		_auszaehlen(w)
 	var tag: int = main.draussen.klima.tage()
 	if tag_alt >= 0 and tag != tag_alt:
@@ -213,11 +223,35 @@ func _schaffen(k: int) -> void:
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
 	fk.momente.merken("Kapitel %d geschafft" % (k + 1), 9.0)
+	get_tree().create_timer(16.0).timeout.connect(func():
+		if k < main.look.KAPITEL.size():  # Update 168: Erinnerungs-Stück für die Kleidung (look.gd)
+			main._send_team(0, "Das bleibt für immer dran: %s, dein Stück aus Kapitel %d. Ablegen kannst du es am Kleiderschrank." % [main.look.KAPITEL[k], k + 1]))
 	get_tree().create_timer(8.0).timeout.connect(func():
 		if fk.get("campfest"):
 			fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true)
 		else:
 			main.feste.show.rpc(8))
+
+
+## Host, main.req_prestige: der Pfahl und alles, was man entschieden hat, bleibt. Gefeiert wird trotzdem wieder nach jedem Kapitel
+func neue_runde() -> void:
+	daten("kap").merge({"n": 5, "r": 0}, true)
+
+
+## Host: Kapitel k in einer späteren Runde. Es schaltet nichts mehr frei, aber es gibt wieder Geld und ein Fest
+func _nochmal(k: int) -> void:
+	main.prog.kap["r"] = k + 1
+	var g: float = main.zone_value(mini(5 * (k + 1), main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	main.money += g
+	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
+	nochmal_fx.rpc(k)
+	get_tree().create_timer(8.0).timeout.connect(func(): fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true))
+
+
+@rpc("authority", "call_local", "reliable")
+func nochmal_fx(k: int) -> void:
+	if not headless and k >= 0 and k < NAMEN.size():
+		main.meld.gross("KAPITEL %d GESCHAFFT!" % (k + 1), NAMEN[k], "Schon wieder! Ihr kennt den Weg inzwischen besser als die Affen.", Color(1, 0.84, 0.35), "f_buch", "fanfare")
 
 
 ## waechter.on_fell: der Riese am Ende eines Kapitels fällt, alle in der Nähe sehen es groß
@@ -261,7 +295,7 @@ func laeuten() -> void:
 	glocke_t = 9.0
 	if not headless and node:
 		for i in 5:
-			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("ping", node.global_position + Vector3(0, 3, 0), 2.0, 0.42))
+			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("glocke", node.global_position + Vector3(0, 3, 0), 2.0, 0.6))
 
 
 ## Stimme abgeben. Gebaut wird erst, wenn alle, die da sind, dasselbe wollen.
@@ -270,12 +304,12 @@ func req_stimme(w: int, seite: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
-	if w < 0 or w >= WAHL.size() or w >= fertig() or not seite in [0, 1] or gewaehlt(w) == seite:
+	if w < 0 or w >= WAHL.size() or w >= fertig() or not seite in [0, 1] or (gewaehlt(w) == seite and not stimmen.has(w)):  # läuft eine Abstimmung, darf man auch für "so lassen" sein
 		return
 	if gewaehlt(w) >= 0 and w == IMMER:
 		main._tell(s, "Diese Entscheidung gilt für immer.")
 		return
-	var umbau: bool = gewaehlt(w) >= 0
+	var umbau: bool = gewaehlt(w) >= 0 and gewaehlt(w) != seite
 	if umbau and main.money < umbau_preis():
 		main._tell(s, "Der Umbau kostet %s Geld. So viel habt ihr noch nicht." % main.fmt(umbau_preis()))
 		return
@@ -285,7 +319,24 @@ func req_stimme(w: int, seite: int) -> void:
 	_nur_da(w)
 	stand.rpc(stimmen)
 	if not _auszaehlen(w):
-		main._send_team(0, "%s ist für: %s. Alle müssen zustimmen (%d von %d)." % [main._pname(s), WAHL[w][seite + 1][0], da.values().count(seite), main.players_node.get_child_count()])
+		main._send_team(0, "%s ist für: %s. (%d von %d Stimmen)" % [main._pname(s), WAHL[w][seite + 1][0], da.values().count(seite), main.players_node.get_child_count()])
+		if not frist.has(w):
+			frist[w] = FRIST
+			for p in main.players_node.get_children():
+				if not da.has(p.peer_id):
+					main._tell(p.peer_id, "Am Kapitel-Pfahl läuft eine Abstimmung. Stimm mit ab! In 2 Minuten zählt, was die meisten wollen.")
+
+
+## Host: Die Frist läuft. Kurz vorher eine Erinnerung an alle, die noch fehlen
+func _frist(w: int, d: float) -> void:
+	if not frist.has(w):
+		return
+	var vor: float = frist[w]
+	frist[w] = vor - d
+	if vor > ERINNERN and frist[w] <= ERINNERN:
+		for p in main.players_node.get_children():
+			if not stimmen[w].has(p.peer_id):
+				main._tell(p.peer_id, "Deine Stimme fehlt noch! In einer halben Minute wird am Kapitel-Pfahl ausgezählt.")
 
 
 ## Host: Stimmen von Leuten, die gegangen sind, zählen nicht mehr. true = es ist eine weggefallen
@@ -296,14 +347,29 @@ func _nur_da(w: int) -> bool:
 	return not weg.is_empty()
 
 
-## Host: wollen alle, die da sind, dasselbe? Dann wird gebaut.
+## Host: wollen alle, die da sind, dasselbe? Oder ist die Zeit um? Dann wird gebaut.
 func _auszaehlen(w: int) -> bool:
 	var da: Array = stimmen[w].values()
-	if da.is_empty() or da.size() < main.players_node.get_child_count() or da.count(da[0]) != da.size():
+	if da.is_empty():
+		stimmen.erase(w)
+		frist.erase(w)
 		return false
-	var seite: int = da[0]
+	var um: bool = float(frist.get(w, FRIST)) <= 0.0
+	if not um and (da.size() < main.players_node.get_child_count() or da.count(da[0]) != da.size()):
+		return false
+	var fuer := [da.count(0), da.count(1)]
+	var seite := 0 if fuer[0] > fuer[1] else 1
+	if fuer[0] == fuer[1]:   # sonst käme man nie zu einem Ende
+		seite = gewaehlt(w) if gewaehlt(w) >= 0 else randi() % 2
+		if gewaehlt(w) < 0:
+			main._send_team(0, "Gleich viele Stimmen! Der Zufall entscheidet.")
 	var umbau: bool = gewaehlt(w) >= 0
 	stimmen.erase(w)
+	frist.erase(w)
+	if umbau and seite == gewaehlt(w):
+		stand.rpc(stimmen)
+		main._send_team(0, "Es bleibt, wie es ist: %s." % WAHL[w][seite + 1][0])
+		return true
 	if umbau and main.money < umbau_preis():  # inzwischen ausgegeben
 		stand.rpc(stimmen)
 		main._send_team(0, "Der Umbau kostet %s Geld. So viel habt ihr noch nicht." % main.fmt(umbau_preis()))
@@ -360,6 +426,8 @@ func req_gast() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, node.to_global(GAST_ORT) if node else Vector3.ZERO, 7.0):
+		return
 	if ruhm() < 1 or not _gast_da():
 		return
 	var g: Array = GAESTE[_gast_nr()]
@@ -599,6 +667,8 @@ func fill() -> void:
 
 func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
+	if main.players_node.get_child_count() > 1 and fertig() > 0:
+		g.hinweis(ob, "Seid ihr euch einig, wird sofort gebaut. Sonst zählt 2 Minuten nach der ersten Stimme, was die meisten wollen.")
 	var off := offen()
 	var reihe := range(WAHL.size()).filter(func(w): return w < fertig())
 	if off >= 0:
@@ -614,7 +684,7 @@ func inhalt(ob: Control) -> void:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
-		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht zum Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
+		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht den Waldweg bis zum Mega-Baum." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
 		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)
@@ -638,6 +708,8 @@ func _wahl_kachel(r: Node, w: int, i: int) -> void:
 	var kn := []
 	if war < 0:
 		kn = [["Das will ich", true, func(): req_stimme.rpc_id(1, w, i)]]
+	elif war == i and stimmen.has(w):
+		kn = [["So lassen", true, func(): req_stimme.rpc_id(1, w, i)]]
 	elif war != i and w != IMMER:
 		kn = [["Umbauen", true, func(): req_stimme.rpc_id(1, w, i), umbau_preis()]]
 	elif w == IMMER:
@@ -691,6 +763,22 @@ func selbsttest() -> Array:
 		_host(1.0)
 		if gewaehlt(1) != 0 or not stimmen.is_empty():
 			f.append("abstimmung hängt, wenn einer geht")
+		main.prog.kap.wahl.erase("1")
+		var gast: Node3D = main._spawn_player(79)  # einer steht nur herum: erst abwarten, dann zählt die Mehrheit
+		stimmen[1] = {1: 1}
+		frist[1] = FRIST
+		_host(FRIST - ERINNERN + 1.0)
+		if gewaehlt(1) != -1:
+			f.append("abstimmung zu früh")
+		_host(ERINNERN)
+		if gewaehlt(1) != 1 or not stimmen.is_empty() or not frist.is_empty():
+			f.append("abstimmung hängt, wenn einer nicht mitmacht")
+		stimmen[1] = {1: 0, 79: 1}  # unentschieden beim Umbau: es bleibt
+		frist[1] = 0.5
+		_host(1.0)
+		if gewaehlt(1) != 1 or not stimmen.is_empty():
+			f.append("abstimmung unentschieden")
+		gast.free()
 		main.won = false
 		main.prog.kap.n = n0
 		main.prog.kap.wahl.erase("1")
@@ -706,6 +794,21 @@ func selbsttest() -> Array:
 	main.won = true
 	if rechnen() != 5:
 		f.append("kapitel 5")
+	var saison: int = main.season
+	main.season = 2
+	neue_runde()
+	main.won = false
+	main.unlocked_zone = 1
+	main.prog.erase("waechter")
+	_host(1.0)
+	if fertig() != 5 or rechnen() != 0 or gewaehlt(3) != 0 or not main.waechter.blockiert(3):
+		f.append("neue runde %s" % [main.prog.kap])
+	main.unlocked_zone = 5
+	main.prog["waechter"] = 6
+	_host(1.0)
+	if fertig() != 5 or int(main.prog.kap.r) != 1:
+		f.append("neue runde kapitel 1 %s" % [main.prog.kap])
+	main.season = saison
 	main.won = won
 	main.unlocked_zone = uz
 	main.money = geld

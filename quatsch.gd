@@ -52,25 +52,6 @@ func _init() -> void:
 	process_physics_priority = 50  # nach den Figuren: der Reiter sitzt genau auf dem Träger
 
 
-func bauen() -> void:
-	if not headless:
-		main.sfx["pfiff"] = main._wav(_pfiff(22050), 22050)
-
-
-## Zwei-Finger-Pfiff: kurz hoch, dann lang und trillernd
-func _pfiff(rate: int) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	var ph := 0.0
-	var n := int(rate * 0.95)
-	for i in n:
-		var t := float(i) / rate
-		var f: float = 1500.0 + 1300.0 * smoothstep(0.0, 0.16, t) if t < 0.24 else 2100.0 + 900.0 * smoothstep(0.28, 0.5, t) + 60.0 * sin(t * TAU * 24.0)
-		var a: float = smoothstep(0.0, 0.02, t) * (1.0 if t < 0.2 else (0.0 if t < 0.27 else smoothstep(0.27, 0.3, t))) * smoothstep(0.95, 0.75, t)
-		ph += f / rate
-		out.append((sin(ph * TAU) * 0.7 + sin(ph * TAU * 2.0) * 0.14 + randf_range(-0.05, 0.05)) * a * 0.8)
-	return out
-
-
 # ================================================================ Schalter
 
 func aus(name: String) -> bool:
@@ -278,13 +259,18 @@ func stamm_mehr(peer: int) -> int:
 	return 1 if main._srv_buff(peer, "zusammen") and randf() < 0.05 else 0
 
 
-## Bossbäume: zu zweit 1,33-mal, zu dritt 1,67-mal, zu viert doppelt so zäh (main._damage_special teilt den Schaden)
-func zaeh(typ: String, n := -1) -> float:
-	if not typ in ["boss", "mega", "ent", "waechter", "nebelriese"]:
-		return 1.0
-	if n < 0:
-		n = main.players_node.get_child_count()
-	return 1.0 + (clampi(n, 1, 4) - 1) / 3.0
+## Bosse und besondere Bäume werden mit jedem Freund zäher, der gerade dabei ist (main._damage_special teilt den Schaden)
+const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.3}
+const DABEI := 50.0            # so nah muss er dafür sein
+
+func zaeh(typ: String, n: int) -> float:
+	var z: float = 1.0 + float(MEHR.get(typ, 0.0)) * (maxi(n, 1) - 1)
+	return z * (1.0 + (clampi(n, 1, 4) - 1) / 3.0) if typ in ["boss", "ent", "waechter", "nebelriese"] else z
+
+
+## Wie viele stehen hier in der Nähe? Mindestens einer
+func hier(o: Vector3) -> int:
+	return maxi(1, main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(main._flat(o)) < DABEI).size())
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -303,6 +289,18 @@ func sagen(peer: int, text: String, sek := 4.5) -> void:
 	b.text = text
 	b.visible = true
 	b.set_meta("bis", Time.get_ticks_msec() + int(sek * 1000.0))
+
+
+func _nur_nahe() -> bool:
+	var o: Vector3 = main.local_player.global_position
+	var alt := hier(o)
+	var gast: Node3D = main._spawn_player(78)
+	gast.global_position = o + Vector3(400, 0, 0)
+	var weit := hier(o)
+	gast.global_position = o + Vector3(10, 0, 0)
+	var nah := hier(o)
+	gast.free()
+	return weit == alt and nah == alt + 1
 
 
 # ================================================================ Alle: was man sieht
@@ -788,7 +786,7 @@ func _hand_pose(p: Node3D, d: Dictionary, t: float) -> void:
 		d.n = i
 		if not headless and q and p.peer_id < q.peer_id:
 			var mitte: Vector3 = (p.global_position + q.global_position) * 0.5 + Vector3(0, 1.5, 0)
-			main.play_sfx("slap" if main.sfx.has("slap") else "klack", mitte, 2.0, 1.0 + 0.15 * i)
+			main.play_sfx("slap" if main.sfx.has("slap") else "klatsch", mitte, 2.0, 1.0 + 0.15 * i)
 			main.chips(mitte, Color(1, 0.85, 0.35), 10 + 10 * i)
 			if i == 2:
 				main.float_text(mitte + Vector3(0, 0.9, 0), "TEAM!", Color(1, 0.9, 0.4), 84)
@@ -893,7 +891,7 @@ func _pfahl_ort(z: int) -> Vector3:
 
 
 func _voll(e: Array) -> bool:
-	return Time.get_unix_time_from_system() >= float(e[2])
+	return main.zeit() >= float(e[2])
 
 
 ## Alle: Pfähle in der Nähe aufstellen, weit weg wieder abbauen
@@ -948,7 +946,7 @@ func req_beutel(k: String) -> void:
 		main._tell(s, "Der Beutel hängt zu hoch. Stell dich auf die Schultern eines Freundes!")
 		return
 	h = h.duplicate(true)
-	h[k][2] = int(Time.get_unix_time_from_system() + PFAHL_PAUSE)
+	h[k][2] = int(main.zeit() + PFAHL_PAUSE)
 	main.prog["hoch"] = h
 	var geld: float = main.zone_value(clampi(int(k), 1, main.MAX_ZONE)) * 12.0 * main.mill_mult()
 	main.money += geld
@@ -967,7 +965,7 @@ func beutel_fx(s: int, k: String) -> void:
 	var o := beutel_ort(k)
 	pfaehle[k].b.visible = false
 	main.confetti_at(o)
-	main.play_sfx("coin", o, 0.0, 0.9)
+	main.play_sfx("geldregen", o, 4.0, 0.9)
 	main.play_sfx("pop", o, 0.0, 0.7)
 
 
@@ -1088,7 +1086,7 @@ func selbsttest() -> Array:
 	var alt: Dictionary = main.prog.duplicate(true)
 	var geld: float = main.money
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
-	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 4) - 2.0) > 0.001 or zaeh("gold", 4) != 1.0 or zaeh("mega", 9) > 2.001:
+	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 2) - 2.0) > 0.001 or absf(zaeh("gold", 2) - 1.3) > 0.001 or zaeh("knoten", 4) != 1.0 or not _nur_nahe():
 		f.append("team: Boss-Zähigkeit")
 	if schicht(0) != 0 or schicht(4) != 1 or schicht(99) != 3:
 		f.append("team: Sägemehl-Schichten")

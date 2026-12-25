@@ -52,7 +52,8 @@ func neues_angebot() -> void:
 	var n := int(main.prog.get("kurs", {}).get("n", 0)) + 1
 	main.prog["kurs"] = {"z": z, "n": n}
 	main.sync_prog.rpc(main.prog)
-	main.notify.rpc("Holz-Kurs: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
+	if main.unlocked_zone >= 3:  # Update 178: mit einer Holzsorte gibt es nichts auszusuchen
+		main.notify.rpc("Holzpreise: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
 	ruf_fx.rpc()
 
 
@@ -74,8 +75,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var t := _kreide("HOLZPREISE", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
-	t.outline_size = 0
 	ausrufer = ausrufer_bauen(node, Vector3(2.45, 0, -0.7), 0.35)
 	if not headless:
 		kreide_mat = StandardMaterial3D.new()
@@ -92,7 +91,6 @@ func bauen() -> void:
 		ring = MeshInstance3D.new()
 		ring.material_override = kreide_mat
 		node.add_child(ring)
-		_sfx()
 	_platz()
 
 
@@ -123,19 +121,7 @@ func ausrufer_bauen(parent: Node3D, pos: Vector3, ry := 0.0) -> Dictionary:
 	arm.mesh = main.glb_mesh(GLB, "AusruferArm")
 	arm.position = main.glb_pos(GLB, "AusruferArm")  # Figuren-Baukasten: Schulter aus dem Modell
 	n.add_child(arm)
-	var blase := Label3D.new()
-	blase.font = main.font_bold
-	blase.font_size = 30
-	blase.pixel_size = 0.006
-	blase.outline_size = 18
-	blase.modulate = Color(0.25, 0.14, 0.05)
-	blase.outline_modulate = Color(1, 0.97, 0.88)
-	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	blase.width = 520
-	blase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blase.position = Vector3(0, 2.65, 0)
-	blase.visible = false
-	n.add_child(blase)
+	var blase: Label3D = preload("res://sprechblasen.gd").neu(n, 2.65)
 	return {"n": n, "k": k, "arm": arm, "blase": blase, "ruf_t": 0.0, "cd": 2.0, "zeit": 0.0}
 
 
@@ -183,26 +169,6 @@ func ruf_fx() -> void:
 		ausrufer.cd = 0.0
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(node.global_position)) < 40.0:
 			rufen(ausrufer, _satz_angebot())
-
-
-func _sfx() -> void:
-	var rate := 22050
-	main.sfx["glocke"] = main._wav(main._synth_knock(rate, [1480.0, 2230.0, 3010.0], 0.7, 0.05), rate)
-	var s := PackedFloat32Array()  # Stimme: 6 Silben mit Formanten, steigt am Ende an ("Holz! Holz!")
-	s.resize(int(rate * 1.1))
-	var silben := 6
-	for i in s.size():
-		var t := float(i) / rate
-		var k := mini(int(t / (1.1 / silben)), silben - 1)
-		var u := t - k * (1.1 / silben)
-		var f0 := 150.0 + 25.0 * sin(k * 2.3) + (40.0 if k >= silben - 2 else 0.0)
-		var env := sin(clampf(u / (1.1 / silben), 0.0, 1.0) * PI)
-		var v := 0.0
-		for h in [1.0, 2.0, 3.0, 5.0]:
-			var form := 1.0 if h * f0 < 700.0 + 300.0 * float(k % 3) else 0.35
-			v += sin(TAU * f0 * h * t) * form / h
-		s[i] = v * env * 0.45
-	main.sfx["ausruf"] = main._wav(s, rate)
 
 
 ## Platz vor dem Holzhof (Tafel schaut zur Camp-Mitte), nichts darf ineinander stecken
@@ -370,7 +336,7 @@ func _schaut() -> bool:
 func _karte() -> void:
 	if main.stationen == null:
 		return
-	var s := "[b]Holz-Kurs[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
+	var s := "[b]Tagesangebot[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
 	var tz := tages_zone()
 	if tz > 0:
 		s += "\nTagesangebot: [b]%s +%d %%[/b] bis morgen früh." % [main.ZONES[tz].wood, int(BONUS * 100)]
@@ -387,9 +353,9 @@ func _satz() -> String:
 	var best: int = zs[0]
 	var bill: int = zs[0]
 	for z in zs:
-		if main.market_f(z) / tages_f(z) > main.market_f(best) / tages_f(best):
+		if main.market[z] > main.market[best]:
 			best = z
-		if main.market_f(z) / tages_f(z) < main.market_f(bill) / tages_f(bill):
+		if main.market[z] < main.market[bill]:
 			bill = z
 	if r == 1:
 		return "%s steigt! %s pro Stamm, Leute!" % [main.ZONES[best].wood, main.fmt(preis(best))]
@@ -415,7 +381,7 @@ func selbsttest() -> Array:
 	var m0: Array = main.market.duplicate()
 	var h0: Array = main.market_hist.duplicate(true)
 	main.prog["kurs"] = {"z": 2, "n": 1}
-	if absf(main.market_f(2) - main.market[2] * (1.0 + BONUS)) > 0.001 or absf(main.market_f(3) - main.market[3]) > 0.001:
+	if absf(main.market_f(2) - minf(main.market[2] + BONUS, main.MARKT_MAX)) > 0.001 or absf(main.market_f(3) - main.market[3]) > 0.001:
 		f.append("kurs tagesangebot %.3f" % main.market_f(2))
 	neues_angebot()
 	var z := tages_zone()

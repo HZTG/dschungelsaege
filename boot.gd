@@ -1,20 +1,33 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 167  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 197  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))  # komfort.gd legt es wieder an: startet das Spiel damit nicht, gilt beim nächsten Mal wieder das normale Zeichnen
 	var pck := "user://update.pck"
 	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
 	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.
 	var probe := OS.has_feature("probe") or OS.get_cmdline_user_args().has("--probe")
+	probe = probe or OS.has_feature("steam") or OS.get_cmdline_user_args().has("--steam")  # Steam lädt Updates selbst (wie plattform.steam)
 	if not probe:
 		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
+	# Zweimal hintereinander kam das Spiel mit diesem Update nicht bis ins Menü (main._ready löscht den Zähler):
+	# dann ohne. Das Menü holt sich danach das nächste, sonst ginge das Spiel nie wieder auf.
+	var zaehler := "user://update_start.txt"
+	var mal := int(FileAccess.get_file_as_string(zaehler)) if FileAccess.file_exists(zaehler) else 0
+	if not probe and mal >= 2 and FileAccess.file_exists(pck):
+		_update_weg(pck, ver)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zaehler))
 	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
+		var f := FileAccess.open(zaehler, FileAccess.WRITE)
+		if f:
+			f.store_string(str(mal + 1))
+			f.close()
 		if not ProjectSettings.load_resource_pack(pck, true):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
+			_update_weg(pck, ver)  # kaputtes Update: ohne starten
 	await _vollbild()
 	_startbild()
 	await get_tree().process_frame
@@ -22,15 +35,26 @@ func _ready() -> void:
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
 
 
-## Am PC gleich im Vollbild starten, nicht erst als kleines Fenster (abschaltbar in den Einstellungen)
+## Update 196: ist die Datei heil und startet trotzdem nicht, merkt sich main._check_update die Nummer. Sonst lädt das Menü sofort
+## dieselbe wieder und startet neu, ohne Ende. Ist nur die Datei beschädigt, hilft neues Laden: dann merkt es sich nichts.
+func _update_weg(pck: String, ver: int) -> void:
+	if load("res://updatepruef.gd").pck_ok(pck):
+		var f := FileAccess.open("user://update_kaputt.txt", FileAccess.WRITE)
+		if f:
+			f.store_string(str(ver))
+			f.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
+
+
+## Am PC im Fenster starten; Vollbild nur, wer es in den Einstellungen gewählt hat
 func _vollbild() -> void:
 	if OS.has_feature("mobile") or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
 		return
 	var cf := ConfigFile.new()
 	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
-	var soll := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if cf.get_value("einstellungen", "vollbild", true) else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != soll:
-		DisplayServer.window_set_mode(soll)
+	var bs = load("res://bildschirm.gd")
+	bs.setzen(bs.vollbild_gewollt(cf))
+	for i in 5:  # das Laden danach hält das Spiel an: vorher muss die neue Größe überall angekommen sein
 		await get_tree().process_frame
 
 

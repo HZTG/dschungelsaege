@@ -24,13 +24,13 @@ const BUEHNE := Vector3(-3.6, 0, -7.0)
 const GLB := "spassviertel"                 # art/spassviertel.py
 const RIESENKRUG := Vector3(3.0, 0, -1.05)  # steht rechts neben der Tür
 const TOR := Vector3(0, 0, -8.95)
-const NAMEN := ["Horst", "Hilde", "Pablo", "Greta", "Kalle", "Mia", "Udo", "Lotte"]
+const NAMEN := ["Horst", "Hilde", "Pablo", "Greta", "Kalle", "Mia", "Udo", "Irma"]
 const FIGUREN := [["kunden", "Kunde0"], ["helfer", "Helfer1"], ["kunden", "Kunde1"], ["helfer", "Helfer4"], ["kunden", "Kunde3"], ["helfer", "Helfer6"], ["kunden", "Kunde4"], ["helfer", "Helfer2"]]
 const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3, 6], "pilz": [2, 4], "fisch": [1, 3]}
 const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleiter-Tier"}
 const AUFTRAG_ARTEN := ["bring", "bring", "foto", "spende", "kapi", "ernte"]
 const RUF_JE := 5
-const MELODIE := [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 4, 2, 0]
+const MELODIE := [0, 0, 7, 5, 4, 0, -3, 0, 5, 5, 9, 7, 4, 2, -5, 0]
 
 var node: Node3D
 var innen: Node3D
@@ -50,8 +50,9 @@ func tav() -> Dictionary:
 	var t: Dictionary = main.prog.get("taverne", {})
 	if not t.has("ruf"):
 		t["ruf"] = 0
-	if str(t.get("tag", "")) != fk.heute() or not t.has("auftraege"):
-		t["tag"] = fk.heute()
+	if not t.has("auftraege") or multiplayer.is_server() and fk.naechte(str(t.get("tag", ""))) == 0:
+		t["tag"] = fk.camp_tag()
+		t["voll"] = fk.tageslohn("taverne") if multiplayer.is_server() else 1.0
 		t["auftraege"] = [neuer_auftrag(0), neuer_auftrag(1), neuer_auftrag(2)]
 	main.prog["taverne"] = t
 	return t
@@ -94,7 +95,7 @@ func auftrag_text(a: Dictionary) -> String:
 
 
 func lohn(a: Dictionary) -> float:
-	return fk.preis(6.0 + (2.0 * int(a.n) if str(a.art) == "bring" else 6.0))
+	return fk.preis(6.0 + (2.0 * int(a.n) if str(a.art) == "bring" else 6.0)) * float(main.prog.get("taverne", {}).get("voll", 1.0))
 
 
 # ---------------------------------------------------------------- Host
@@ -132,8 +133,9 @@ func trinken_fx(s: int, i: int) -> void:
 		tw.tween_method(func(t: float): krug.global_position = von.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.5)
 		tw.tween_callback(func():
 			krug.queue_free()
+			main.play_sfx("schluck", ziel, -2.0)
 			main.float_text(ziel + Vector3(0, 0.6, 0), "Prost!", Color(1, 0.85, 0.4), 60))
-	main.play_sfx("klack", von, -4.0, 1.3)
+	main.play_sfx("prost", von, -6.0, 1.0)
 	_sagen(wirt, ["Zum Wohl!", "Lass es dir schmecken!", "Geht aufs Haus! ...Nein, Spaß."][randi() % 3])
 
 
@@ -206,6 +208,19 @@ func bauen() -> void:
 	node.add_child(haus)
 	fk.teil(haus, GLB, "Taverne", Vector3(0, 0, 4.0))
 	fk.teil(haus, GLB, "TavRiesenkrug", RIESENKRUG)
+	if main.PLATTFORM.harmlos():  # Himbeer-Limo mit Strohhalm
+		var halm := MeshInstance3D.new()
+		var rohr := CylinderMesh.new()
+		rohr.top_radius = 0.13
+		rohr.bottom_radius = 0.13
+		rohr.height = 2.6
+		rohr.radial_segments = 8
+		rohr.material = StandardMaterial3D.new()
+		rohr.material.albedo_color = Color(1.0, 0.95, 0.85)
+		halm.mesh = rohr
+		halm.position = RIESENKRUG + Vector3(0.35, 5.1, 0.2)
+		halm.rotation.z = -0.28
+		haus.add_child(halm)
 	fk.teil(node, GLB, "TavBoden", Vector3(0, 0, -4.65))  # Dielen vom Biergarten
 	innen = Node3D.new()  # alles, was auf den Dielen steht
 	innen.position.y = 0.06
@@ -290,7 +305,7 @@ func _process(delta: float) -> void:
 	if (platziert == 0 and platz_t > 10.5) or (platziert == 1 and platz_t > 13.0):
 		platziert += 1
 		_platz()
-	if multiplayer.is_server() and str(main.prog.get("taverne", {}).get("tag", "")) != fk.heute() and platziert > 0:
+	if multiplayer.is_server() and fk.naechte(str(main.prog.get("taverne", {}).get("tag", ""))) == 0 and platziert > 0:
 		tav()
 		main.sync_prog.rpc(main.prog)
 	if headless or not fk.nah(node, 50.0):
@@ -398,7 +413,7 @@ func _karte(z: Array) -> void:
 		if a.is_empty():
 			s += "Hat gerade keinen Wunsch."
 		elif bool(a.fertig):
-			s += "Erledigt! Morgen gibt es einen neuen Wunsch."
+			s += "Erledigt! " + fk.naechte_text(str(main.prog.get("taverne", {}).get("tag", "")))
 		else:
 			s += "%s\nLohn: [b]%s[/b] und +1 Ruf" % [auftrag_text(a), main.fmt(lohn(a))]
 		wp = (gaeste[int(z[1])].n as Node3D).global_position + Vector3(0, 2.4, 0)

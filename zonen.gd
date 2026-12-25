@@ -81,8 +81,8 @@ const LICHT := {
 	7: [Color(0.72, 0.8, 0.84), 0.016, Color(0.86, 0.95, 1.0), 1.0, Color(0.92, 0.96, 1.0)],
 	8: [Color(0.92, 0.72, 0.84), 0.006, Color(1.0, 0.9, 0.96), 0.95, Color(1.0, 0.94, 0.9)],
 	9: [Color(0.84, 0.58, 0.44), 0.007, Color(1.0, 0.86, 0.74), 1.0, Color(1.0, 0.86, 0.7)],
-	10: [Color(0.56, 0.68, 0.5), 0.012, Color(0.86, 0.98, 0.8), 1.05, Color(1.0, 0.98, 0.8)],
-	11: [Color(0.34, 0.62, 0.42), 0.01, Color(0.76, 1.0, 0.74), 1.15, Color(0.96, 1.0, 0.8)],
+	10: [Color(0.8, 0.76, 0.52), 0.015, Color(1.0, 0.96, 0.76), 1.05, Color(1.0, 0.92, 0.7)],
+	11: [Color(0.18, 0.5, 0.46), 0.012, Color(0.74, 1.0, 0.86), 1.2, Color(0.98, 1.0, 0.82)],
 	12: [Color(0.7, 0.73, 0.78), 0.006, Color(0.96, 0.96, 1.0), 1.25, Color(1.0, 0.95, 0.88)],
 	13: [Color(0.7, 0.84, 0.74), 0.008, Color(0.88, 1.0, 0.86), 0.95, Color(1.0, 0.97, 0.88)],
 	14: [Color(0.96, 0.8, 0.58), 0.006, Color(1.0, 0.95, 0.86), 1.0, Color(1.0, 0.92, 0.78)],
@@ -115,6 +115,7 @@ var s_extra := 0.0
 var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
+var titel_z := 0       # Zone, deren Titel zuletzt dran war (0 = Camp, Insel, Mine)
 var titel_cd := {}
 var glueh: CPUParticles3D
 var glueh_t := 0.0
@@ -146,7 +147,6 @@ func bauen() -> void:
 	blick_stoffe = [blick_stoff, kaefer_stoff]
 	if headless:
 		return
-	_klaenge()
 	for n in ["Riesenpilz", "SprungKappe", "PilzGruppe"]:
 		var m: Mesh = main.glb_mesh(GLB, n)
 		for si in m.get_surface_count():
@@ -292,6 +292,8 @@ func _blick_platz(p: Vector3, rot: float, z: int) -> bool:
 	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0 or p.distance_to(main.FLOSS_POS) < 25.0 \
 			or main._dist_c(p) > main.ZR[main.MAX_ZONE] - 8.0:  # hinter der Außenmauer ist alles "Zone 25"
 		return false
+	if main.lplan.flaeche(p, "", BLICK_R) != "":  # Orte aus dem Lagerplan, auch die noch nicht gebauten (Aussichtsturm)
+		return false
 	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
 		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
 		if main.zone_at(p + rand * (BLICK_R + 4.0)) != z or main.draussen.frei_halten(p + rand * BLICK_R):
@@ -367,7 +369,7 @@ func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 		for tp in main._truck_spots(z):
 			if p.distance_to(tp) < r + 9.0:
 				return false
-	if p.distance_to(main.mega_pos()) < r + 20.0:
+	if p.distance_to(main.mega_pos()) < r + 42.0 or preload("res://mega_masse.gd").streifen_ab(p, main.mega_pos()) < r + 15.0:  # Update 185: hier liegt er vielleicht einmal
 		return false
 	if main.finale and p.distance_to(main.finale.lantern_pos(z)) < r + 2.5:
 		return false
@@ -491,7 +493,8 @@ func _process(delta: float) -> void:
 	var pp := lp.global_position
 	var in_hoehle: bool = main.cave_of(pp) >= 0
 	var z: int = 0 if in_hoehle else main.zone_at(pp)
-	_zone_wechsel(z)
+	var weg: float = main._dist_c(pp)
+	_zone_wechsel(z, weg > main.ZR[0] and weg < main.ZR[main.MAX_ZONE])
 	scan_t -= delta
 	if scan_t <= 0.0:
 		scan_t = 0.15
@@ -898,6 +901,14 @@ func licht(day: float) -> void:
 			(nebel_vol.material as FogMaterial).density = 0.05 * dicht
 
 
+## Update 188: vor dem Alten Baum lichtet sich der Nebel, damit man sein Gesicht gut sieht. 1 = voller Nebel
+func _lichtung() -> float:
+	if zone_jetzt != 17 or main.draussen == null:
+		return 1.0
+	var b: Node3D = main.draussen.spaet.dinge[17].node
+	return lerpf(0.1, 1.0, smoothstep(16.0, 42.0, b.global_position.distance_to(main.local_player.global_position))) if b else 1.0
+
+
 ## weicher Übergang zum Licht der Zone, in der man steht (Camp und Höhlen: normales Licht)
 func licht_ziel(dt: float) -> void:
 	var lp: Node3D = main.local_player
@@ -910,23 +921,28 @@ func licht_ziel(dt: float) -> void:
 		return
 	var k := minf(1.0, dt * 0.35) if w > 0.3 else 1.0
 	s_fog = s_fog.lerp(li[0], k)
-	s_extra = lerpf(s_extra, li[1], k)
+	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
 	s_hell = lerpf(s_hell, li[3], k)
 	s_sun = s_sun.lerp(li[4], k)
 
 
-func _zone_wechsel(z: int) -> void:
-	if z == zone_jetzt:
-		return
+## Der Titel kommt erst im Wald: im Camp und auf den Inseln gibt es keine Zonen-Regel
+func _zone_wechsel(z: int, im_wald: bool) -> void:
 	var alt := zone_jetzt
 	zone_jetzt = z
-	if z < 1 or alt == 0:
+	var neu := z if im_wald else 0
+	if neu == titel_z:
+		return
+	titel_z = neu
+	if neu == 0:
+		main.meld.zone_weg()
+	if neu < 1 or alt == 0:
 		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
-	titel_cd[z] = jetzt + 600.0
+	titel_cd[z] = jetzt + (600.0 if z > 1 else INF)  # durch Zone 1 geht man bei jedem Weg aus dem Camp
 	main.meld.zone(str(main.ZONES[z].name).to_upper(), main.draussen.wald.regel_text(z))  # Update 160: die Regel der Zone
 
 
@@ -937,7 +953,7 @@ const AKZENT := ["vogel", "vogel", "vogel", "tropf", "vogel", "laub", "vogel", "
 ## Grundgeräusch + leiser Klang-Teppich (hackgefuehl.gd blendet weich über), dazu ab und zu ein einzelnes Geräusch
 func _klang(delta: float, pp: Vector3, z: int, in_hoehle: bool) -> void:
 	var st: Array = STIMMUNG.get(z, [])
-	main.hg.ton.umgebung(delta, z, in_hoehle, st[2] if not st.is_empty() else [], 0.11 * w * float(main.cfg.sfx) / 100.0)
+	main.hg.ton.umgebung(delta, z, in_hoehle, st[2] if not st.is_empty() else [], 0.11 * w * main.klang_regler("bett_"))
 	amb_t -= delta
 	if amb_t > 0.0 or in_hoehle or (st.is_empty() and z >= AKZENT.size()) or (not st.is_empty() and w < 0.5):
 		return
@@ -979,38 +995,6 @@ func _pad(akkord: Array) -> AudioStreamWAV:
 	return wav
 
 
-func _klaenge() -> void:
-	var rate := 22050
-	var kl = preload("res://klang.gd")
-	main.sfx["z_kling"] = main._wav(kl.chime(rate, [1046.5, 1568.0, 2093.0], 0.03, 1.2, 0.3), rate)
-	main.sfx["z_tropf"] = main._wav(_ton(rate, 0.35, func(t): return sin(TAU * (1500.0 - 2200.0 * t) * t) * exp(-t * 18.0) * 0.4), rate)
-	main.sfx["z_summ"] = main._wav(_ton(rate, 1.6, func(t): return (sin(TAU * 196.0 * t) + 0.5 * sin(TAU * 294.0 * t) + 0.3 * sin(TAU * 392.0 * t)) * sin(PI * t / 1.6) * 0.18), rate)
-	main.sfx["z_grille"] = main._wav(_ton(rate, 0.7, func(t): return sin(TAU * 3300.0 * t) * pow(sin(PI * minf(1.0, fmod(t, 0.12) / 0.07)), 2.0) * sin(PI * t / 0.7) * 0.14), rate)
-	main.sfx["z_wind"] = main._wav(_rauschen(rate, 2.4, 0.04, 0.28), rate)
-	main.sfx["z_laub"] = main._wav(_rauschen(rate, 0.9, 0.35, 0.22), rate)
-	main.sfx["z_grollen"] = main._wav(_ton(rate, 1.8, func(t): return (sin(TAU * 42.0 * t) + 0.6 * sin(TAU * 61.0 * t + sin(t * 9.0))) * sin(PI * t / 1.8) * 0.35), rate)
-
-
-func _ton(rate: int, sek: float, f: Callable) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * sek))
-	for i in s.size():
-		s[i] = f.call(float(i) / rate)
-	return s
-
-
-## weiches Rauschen (Tiefpass), an- und abschwellend
-func _rauschen(rate: int, sek: float, glatt: float, vol: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * sek))
-	var y := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		y = lerpf(y, randf_range(-1.0, 1.0), glatt)
-		s[i] = y * sin(PI * t / sek) * vol * 3.0
-	return s
-
-
 # ---------------------------------------------------------------- Prüfen
 
 ## main._selftest
@@ -1025,6 +1009,22 @@ func selbsttest() -> Array:
 	for z in range(1, 26):
 		if not LICHT.has(z):
 			f.append("zonen licht fehlt %d" % z)
+	var alt := [zone_jetzt, titel_z, titel_cd]
+	titel_cd = {}
+	zone_jetzt = 1
+	titel_z = 0
+	_zone_wechsel(1, false)
+	if not titel_cd.is_empty():
+		f.append("zonen: Titel im Camp")
+	_zone_wechsel(1, true)
+	_zone_wechsel(25, false)  # Insel
+	if titel_cd.keys() != [1] or zone_jetzt != 25:
+		f.append("zonen: Titel im Wald %s" % [titel_cd])
+	if main.meld.schlange.any(func(d): return d.art == "zone") or main.meld.jetzt.get("art", "") == "zone" and main.meld.alter < main.meld.dauer():
+		f.append("zonen: Wald-Titel steht noch im Camp")
+	zone_jetzt = alt[0]
+	titel_z = alt[1]
+	titel_cd = alt[2]
 	if str(main.ZONES[13].name) != "Bambus-Schlucht" or str(main.ZONES[24].name) != "Kristall-Hain":
 		f.append("zonen namen")
 	# ein Baum steht nie in einem Ort
@@ -1039,6 +1039,8 @@ func selbsttest() -> Array:
 	var t0 := Time.get_ticks_msec()
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
+		if art is int and art == 1:  # Zone 1 hat keinen freien Fleck: Wald, Wege, Sägewerk und Baustellen füllen den Ring (24.12. jeden halben Meter geprüft)
+			continue
 		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
@@ -1131,8 +1133,6 @@ func ort_von(art: String, zone := 0) -> Array:
 	return irgend
 
 
-
-
 # ---------------------------------------------------------------- Kontrollbilder: --zonenbilder oder --zonenbilder=2,7,16 (--nacht: nachts, --regenbild: im Regen)
 
 ## Zwei feste Blicke je Zone (hängen nur von Karte und Bäumen ab): auf dem Waldweg und zwischen den Stämmen
@@ -1219,6 +1219,7 @@ func posen() -> void:
 
 func _bild(b: Array) -> void:
 	var args := OS.get_cmdline_user_args()
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 	main.unlocked_zone = 25
 	main.day_time = 0.97 if "--nacht" in args else 0.45
 	main.draussen.klima.force = "regen" if "--regenbild" in args else "trocken"

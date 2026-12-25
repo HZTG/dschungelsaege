@@ -1,11 +1,12 @@
 extends Node
 ## Update 159 Tiere, die im Camp wohnen:
 ## - Gans Gerda mit Kochtopf-Helm bewacht das Holzlager: patrouilliert, salutiert, schreit Affen an. [E] Meldung machen.
+##   Morgens fliegt sie manchmal mit einem verlorenen Ding im Schnabel zu einer Hütte und legt es auf den Weg zur Tür. Der Besitzer hebt es auf.
 ## - Tapir Tupfi steckt im Wald (Zone 2) unter einem Stamm. Dreimal [E] hebt den Stamm, dann zieht er zu Opas Garten.
 ## - Schildkröte Moosi trägt einen Garten auf dem Panzer und läuft langsam die Nordstraße auf und ab.
 ##   Jeder darf einmal am Tag gießen: Keime, Blumen, Bäumchen, Früchte (und ein Schneckenhaus mit rotem Dach). Reife Früchte darf man pflücken.
 ## Wege hängen an der Tageszeit, darum läuft jedes Tier auf jedem Rechner gleich. Nichts davon ist gefährlich.
-## Daten: main.prog.tapir {frei, n}, main.prog.moosi {n: so oft gegossen}
+## Daten: main.prog.tapir {frei, n}, main.prog.moosi {n: so oft gegossen}, main.prog.gansfund {tag, nm: wem es gehört, was: Item, da: liegt noch da}
 
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
@@ -16,6 +17,13 @@ const STUFEN := [0, 2, 5, 9]    # so oft gießen bis Garten-Stufe 1 bis 4
 const TAPIR_ZONE := 2
 const HEBEN := 3
 const MELDUNG := ["HONK! Alles ruhig, Chef!", "HONK! Heute schon drei Schmetterlinge verjagt!", "Honk. Die Kiste da schaut mich komisch an.", "HONK! Hier kommt keiner rein! Außer du. Und du. Na gut, alle.", "HONK! Der Topf sitzt!"]
+
+const FUND_AB := 0.35            # Tageszeit, zu der Gerda losfliegt
+const FUND_FLUG := 11.0          # Sekunden hin, genauso lang zurück
+const FUND_STEHT := 9.0          # so lange steht sie vor der Hütte
+const FUND_ALLE := 2             # alle so viele Tage
+const FUND_POS := Vector3(-2.9, 0, -2.8)  # auf dem Weg zur Haustür
+const FUNDE := ["stiefel", "sandale", "kokos", "melone", "samen"]  # Modelle in items.glb heißen wie das Item
 
 var main: Node
 var fk: Node
@@ -34,6 +42,9 @@ var stamm_hub := 0.0
 var _tapir_ort := Vector3.INF
 var acc := 0.0
 var affe_i := -1
+var fund_n: Node3D           # das Ding: im Schnabel oder vor der Hütte
+var fund_key := ""
+var fund_acc := 0.0
 
 
 func bauen() -> void:
@@ -43,7 +54,7 @@ func bauen() -> void:
 	fk.teil(node, GLB, "GansHaus", Vector3.ZERO)
 	fk.kollision(node, [[Vector3(1.4, 1.1, 1.1), Vector3(0, 0.55, 0)]])
 	var tor := _tor()
-	node.position = tor[0] + tor[1] * 5.6 + tor[2] * 0.75
+	node.position = tor[0] - tor[1] * 8.7 + tor[2] * 0.75  # am Eck zur Schmiede, nicht im Kreis EINLAGERN
 	node.rotation.y = atan2(-tor[2].x, -tor[2].z)
 	main.lplan.deko.append([node.position, 1.1])
 
@@ -64,10 +75,21 @@ func _process(delta: float) -> void:
 		var o := tapir_ort()
 		main.prog["tapir"] = {"frei": false, "n": 0, "x": o.x, "z": o.z}
 		main.sync_prog.rpc(main.prog)
+	fund_acc += delta
+	if fund_acc > 1.0 and multiplayer.is_server():
+		fund_acc = 0.0
+		_fund_host()
 	if headless:
 		return
 	var lp: Vector3 = main.local_player.global_position
-	_gans(delta, lp)
+	_fund_zeigen()
+	var lager: bool = main.baustellen.steht("lager")  # ohne Holzlager hat Gerda nichts zu bewachen
+	if node.visible != lager:
+		node.visible = lager
+		for cs in node.find_children("*", "CollisionShape3D", true, false):
+			cs.disabled = not lager
+	if lager:
+		_gans(delta, lp)
 	_moosi(delta, lp)
 	_tapir(delta, lp)
 
@@ -101,12 +123,13 @@ func gans_ort(t: float) -> Vector3:
 		x = 1.0
 	elif u < 25.0:
 		x = 1.0 - (u - 14.0) / 11.0
-	return tor[0] + tor[2] * 1.1 + tor[1] * lerpf(4.3, -7.4, x)
+	return tor[0] + tor[2] * 1.1 + tor[1] * lerpf(4.3, -6.8, x)
 
 
 func _gans(delta: float, lp: Vector3) -> void:
 	var tor := _tor()
-	if lp.distance_to(tor[0]) > 65.0:
+	var reise := fund_reise(main.day_time)
+	if lp.distance_to(reise[0] if not reise.is_empty() else tor[0]) > 65.0:
 		if not gans.is_empty():
 			gans.n.visible = false
 		return
@@ -126,7 +149,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 	if affe_i >= 0 and affe_i < main.monkeys.size():
 		var a: Vector3 = main._flat(main.monkeys[affe_i].node.global_position)
 		var d: Vector3 = a - tor[0]
-		ziel = tor[0] + tor[1] * clampf(d.dot(tor[1]), -8.0, 5.0) + tor[2] * clampf(d.dot(tor[2]) - 1.2, 0.9, 5.0)
+		ziel = tor[0] + tor[1] * clampf(d.dot(tor[1]), -6.8, 5.0) + tor[2] * clampf(d.dot(tor[2]) - 1.2, 0.9, 5.0)
 		tempo = 4.5
 		if gans_honk < -1.6:
 			honk("HONK! HONK! Weg da!")
@@ -134,11 +157,20 @@ func _gans(delta: float, lp: Vector3) -> void:
 		gans_p = ziel
 	var v: Vector3 = ziel - gans_p
 	var geht := v.length() > 0.04
-	if geht:
+	if not reise.is_empty():  # Fund-Flug: Ort kommt ganz aus der Tageszeit
+		gans_p = reise[0]
+		v = reise[1]
+		geht = false
+		tempo = 1.4
+		if reise[2]:
+			gans_flatter = 0.2
+		elif gans_honk < -1.0:
+			honk("HONK! %s, das hast du verloren!" % str(main.prog.gansfund.nm))
+	elif geht:
 		gans_p += v.normalized() * minf(v.length(), delta * tempo)
 	var n: Node3D = gans.n
 	n.position = gans_p
-	var schaut: Vector3 = v if geht else (lp - gans_p if lp.distance_to(gans_p) < 7.0 else tor[2])
+	var schaut: Vector3 = v if geht or not reise.is_empty() else (lp - gans_p if lp.distance_to(gans_p) < 7.0 else tor[2])
 	n.rotation.y = lerp_angle(n.rotation.y, atan2(-schaut.x, -schaut.z), minf(1.0, delta * 6.0))
 	gans_honk -= delta
 	gans_flatter = maxf(0.0, gans_flatter - delta)
@@ -147,7 +179,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 	gans.bl.rotation.x = sin(g) * 0.6 if geht else 0.0
 	gans.br.rotation.x = -sin(g) * 0.6 if geht else 0.0
 	gans.k.rotation.z = sin(g) * 0.13 if geht else 0.0  # Watscheln
-	gans.k.position.y = absf(sin(t * 16.0)) * 0.22 * float(gans_flatter > 0.0)
+	gans.k.position.y = absf(sin(t * 16.0)) * 0.22 * float(gans_flatter > 0.0 and reise.is_empty())
 	var fl := (0.9 + sin(t * 26.0) * 0.8) if gans_flatter > 0.0 else 0.05 + 0.03 * sin(t * 2.0)
 	gans.fl.rotation.z = -fl
 	gans.fr.rotation.z = fl
@@ -158,6 +190,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 		honk("HONK! Halt, wer da? Ach, du bist es.")
 
 
+## neben = Spruch neben ihr statt darüber (über ihr hängen vor der Hütte die Schilder)
 func honk(txt: String) -> void:
 	if gans.is_empty():
 		return
@@ -165,7 +198,97 @@ func honk(txt: String) -> void:
 	gans_flatter = 0.8
 	gans.blase.text = txt
 	gans.blase.visible = true
-	main.play_sfx("quak", gans_p + Vector3(0, 1, 0), 0.0, 0.62)
+	main.play_sfx("ente", gans_p + Vector3(0, 1, 0), -7.0, 0.8)
+
+
+# ---------------------------------------------------------------- Gerda bringt Verlorenes zurück
+
+## Wo das Ding vor der Hütte liegt, Vector3.INF ohne Grundstück
+func fund_ort(nm: String) -> Vector3:
+	var h: Node = main.haus
+	var i: int = h.index_von(nm)
+	return h._welt(i, FUND_POS) if i >= 0 and i < h.grund.size() else Vector3.INF
+
+
+## Gerdas Flug zur Hütte: [Ort, Blickrichtung, fliegt gerade]. Leer: sie läuft ihre Streife
+func fund_reise(dz: float) -> Array:
+	var f: Dictionary = main.prog.get("gansfund", {})
+	if f.is_empty() or int(f.tag) != fk.campleute.tag():
+		return []
+	var t := (dz - FUND_AB) * TAG_S
+	var ort := fund_ort(str(f.nm))
+	if t < 0.0 or t > FUND_FLUG * 2.0 + FUND_STEHT or ort == Vector3.INF:
+		return []
+	var haus: Vector3 = main.haus._welt(main.haus.index_von(str(f.nm)), Vector3(FUND_POS.x, 0, 0)) - ort
+	var land := ort - haus.normalized() * 0.9
+	var los := gans_ort(FUND_AB * TAG_S)
+	var u := t / FUND_FLUG
+	if u >= 1.0:
+		if t < FUND_FLUG + FUND_STEHT:
+			return [land, haus, false]
+		los = land
+		land = gans_ort((FUND_AB * TAG_S) + FUND_FLUG * 2.0 + FUND_STEHT)
+		u = (t - FUND_FLUG - FUND_STEHT) / FUND_FLUG
+	var p := los.lerp(land, smoothstep(0.0, 1.0, u))
+	return [p + Vector3(0, sin(u * PI) * 9.0, 0), land - los, true]
+
+
+func _fund_host() -> void:
+	var tag: int = fk.campleute.tag()
+	if main.day_time < FUND_AB - 0.09 or main.day_time > FUND_AB - 0.005 or not main.baustellen.steht("lager"):
+		return
+	var da: Array = main.players_node.get_children().map(func(p): return str(p.player_name)).filter(func(nm): return fund_ort(nm) != Vector3.INF)
+	if fund_neu(tag, da):
+		main.sync_prog.rpc(main.prog)
+
+
+## Heute ein neuer Fund? Liegt der letzte noch bei jemandem, der mitspielt, wartet Gerda
+func fund_neu(tag: int, da: Array) -> bool:
+	var f: Dictionary = main.prog.get("gansfund", {})
+	if da.is_empty() or tag - int(f.get("tag", -9)) < FUND_ALLE or (bool(f.get("da", false)) and str(f.nm) in da):
+		return false
+	main.prog["gansfund"] = {"tag": tag, "nm": da[randi() % da.size()], "was": FUNDE[randi() % FUNDE.size()], "da": true}
+	return true
+
+
+## Das Ding hängt auf dem Hinweg im Schnabel und liegt danach vor der Hütte, bis der Besitzer es nimmt
+func _fund_zeigen() -> void:
+	var f: Dictionary = main.prog.get("gansfund", {})
+	var liegt := fund_liegt()
+	var fliegt: bool = not liegt and bool(f.get("da", false)) and not gans.is_empty() and not fund_reise(main.day_time).is_empty()
+	var key := "%s|%s|%s|%s" % [f.get("tag", ""), f.get("nm", ""), liegt, fliegt]
+	if key != fund_key:
+		fund_key = key
+		if is_instance_valid(fund_n):
+			fund_n.queue_free()
+		fund_n = null
+		if liegt or fliegt:
+			fund_n = fk.teil(gans.kopf if fliegt else main, "items", str(f.was), Vector3(0, 0.02, -0.42) if fliegt else fund_ort(str(f.nm)), 0.6, 0.4)
+			if fliegt:
+				fund_n.set_meta("umriss", true)  # sonst bleibt sein goldener Rand hinter Gerda stehen, wenn sie ihn fallen lässt
+	elif liegt:
+		fund_n.position = fund_ort(str(f.nm))  # Grundstücke können tauschen
+
+
+## Liegt das Ding schon vor der Hütte? Auch am Tag danach noch
+func fund_liegt() -> bool:
+	var f: Dictionary = main.prog.get("gansfund", {})
+	return bool(f.get("da", false)) and fund_ort(str(f.nm)) != Vector3.INF and (int(f.tag) != fk.campleute.tag() or main.day_time > FUND_AB + FUND_FLUG / TAG_S)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_fund() -> void:
+	if not multiplayer.is_server() or not fund_liegt():
+		return
+	var s: int = main._sender()
+	var f: Dictionary = main.prog.gansfund
+	var p = main._player(s)
+	if p == null or main._pname(s) != str(f.nm) or main._flat(p.global_position).distance_to(main._flat(fund_ort(str(f.nm)))) > 6.0:
+		return
+	f["da"] = false
+	main._give(s, str(f.was), 1)
+	main._tell(s, "Da ist es ja! Gans Gerda hat es im Wald gefunden: %s." % main.ITEMS[str(f.was)].name)
+	main.sync_prog.rpc(main.prog)
 
 
 # ---------------------------------------------------------------- Schildkröte Moosi
@@ -247,7 +370,7 @@ func req_giessen() -> void:
 
 func giessen(s: int) -> bool:
 	if not fk.heute_frei(s, "moosi", 1):
-		main._tell(s, "Moosi hat heute schon Wasser von dir bekommen. Morgen wieder!")
+		main._tell(s, "Moosi hat heute schon Wasser von dir bekommen. Nach der Nacht im Camp wieder!")
 		return false
 	fk.heute_plus(s, "moosi")
 	var reif := stufe(gegossen()) == 4
@@ -292,7 +415,7 @@ func tapir_ort() -> Vector3:
 			var q: float = lerpf(main.ZR[TAPIR_ZONE - 1], main.ZR[TAPIR_ZONE], f)
 			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
 			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0]:
+			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0, 16.0, -16.0, 19.0, -19.0, 23.0, -23.0, 27.0, -27.0]:
 				var p: Vector3 = main._flat(main._at_q(a, q) + quer * ab)
 				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE):
 					_tapir_ort = p
@@ -348,7 +471,7 @@ func _tapir(delta: float, lp: Vector3) -> void:
 		n.rotation.y = atan2(-(weg - n.position).x, -(weg - n.position).z)
 		if stamm:
 			stamm.create_tween().tween_property(stamm, "position", stamm.position + Vector3(0, 0, 2.4), 0.8)
-		main.play_sfx("quak", n.position, 0.0, 1.9)
+		main.play_sfx("tapir", n.position, -7.0, 1.0)
 		tapir["reise"] = 6.2
 		return
 	if tapir.has("reise"):
@@ -375,7 +498,7 @@ func _tapir(delta: float, lp: Vector3) -> void:
 		tapir.kopf.rotation = Vector3(sin(t * 3.0) * 0.2, sin(t * 1.3) * 0.4, 0)
 		_beine(9.0, 0.35)
 		if fposmod(t, 7.0) < delta and lp.distance_to(heim) < 45.0:
-			main.play_sfx("quak", heim, 0.0, 2.0)
+			main.play_sfx("tapir", heim, -7.0, 1.1)
 			tapir.blase.text = "Quiek! Ich klemme fest!"
 			tapir.blase.visible = true
 		elif fposmod(t, 7.0) > 3.0:
@@ -436,6 +559,8 @@ func target(_p: Vector3) -> Array:
 		return []
 	if not gans.is_empty() and gans.n.visible and fk.schaut(gans_p + Vector3(0, 0.9, 0), 4.0, 0.9):
 		return ["gans"]
+	if fund_liegt() and str(main.prog.gansfund.nm) == main._pname(main._my_id()) and fk.schaut(fund_ort(str(main.prog.gansfund.nm)) + Vector3(0, 0.2, 0), 3.2, 0.85):
+		return ["fund"]
 	if not moosi.is_empty() and moosi.n.visible and fk.schaut(moosi.n.position + Vector3(0, 0.9, 0), 4.4, 0.86):
 		return ["moosi"]
 	if not tapir.is_empty() and tapir.n.visible and not tapir.has("reise") and fk.schaut(tapir.n.position + Vector3(0, 0.5, 0), 4.0, 0.88):
@@ -447,6 +572,8 @@ func prompt(t: Array) -> String:
 	match t[0]:
 		"gans":
 			return "[E] Gans Gerda: Meldung machen!"
+		"fund":
+			return "[E] Dein verlorenes Ding aufheben"
 		"moosi":
 			return "[E] Moosis Garten gießen" if fk.heute_frei(main._my_id(), "moosi", 1) else "[E] Moosi streicheln"
 	return "[E] Den Stamm hochheben! (%d / %d)" % [int(main.prog.get("tapir", {}).get("n", 0)), HEBEN] if tapir_wartet() else "[E] Tupfi streicheln"
@@ -456,6 +583,9 @@ func use(t: Array) -> void:
 	match t[0]:
 		"gans":
 			honk(MELDUNG[randi() % MELDUNG.size()])
+		"fund":
+			main.play_sfx("pop", fund_n.position, -6.0, 1.0)
+			req_fund.rpc_id(1)
 		"moosi":
 			if fk.heute_frei(main._my_id(), "moosi", 1):
 				req_giessen.rpc_id(1)
@@ -463,13 +593,13 @@ func use(t: Array) -> void:
 				giess_fx()
 		"tapir":
 			if tapir_wartet():
-				main.play_sfx("klack", tapir_ort(), 0.0, 0.7)
+				main.play_sfx("kiste", tapir_ort(), -4.0, 0.7)
 				main.chips(tapir_ort() + Vector3(0, 0.6, 0), Color(0.5, 0.35, 0.22), 14)
 				req_heben.rpc_id(1)
 			else:
 				tapir.blase.text = ["Quiek!", "Schnüff, schnüff.", "Mampf. Das war kein Baum von Opa. Ehrlich!"][randi() % 3]
 				tapir.blase.visible = true
-				main.play_sfx("quak", tapir.n.position, -4.0, 1.9)
+				main.play_sfx("tapir", tapir.n.position, -11.0, 1.0)
 
 
 func fill() -> void:
@@ -497,7 +627,7 @@ func selbsttest() -> Array:
 	if main.zone_at(o) != TAPIR_ZONE or main._tree_near(o, 1.0):
 		f.append("camptiere Tapir-Platz %s" % str(o))
 	var alt := {}
-	for k in ["tapir", "moosi", "tag_limit"]:
+	for k in ["tapir", "moosi", "tag_limit", "gansfund"]:
 		alt[k] = main.prog.get(k)
 	var uz: int = main.unlocked_zone
 	var geld: float = main.money
@@ -513,6 +643,18 @@ func selbsttest() -> Array:
 	main.prog["moosi"] = {"n": 1}
 	if not giessen(1) or giessen(1) or gegossen() != 2:
 		f.append("camptiere gießen")
+	main.prog.erase("gansfund")
+	if fund_neu(4, []) or not fund_neu(4, ["A"]) or fund_neu(5, ["A"]) or fund_neu(9, ["A"]) or not fund_neu(9, ["B"]):
+		f.append("camptiere Gerdas Fund %s" % str(main.prog.get("gansfund")))
+	for k in FUNDE:
+		if not main.ITEMS.has(k):
+			f.append("camptiere Fund %s gibt es nicht" % k)
+	var ich: String = main._pname(main._my_id())
+	if fund_ort(ich) != Vector3.INF:
+		main.prog["gansfund"] = {"tag": fk.campleute.tag(), "nm": ich, "was": "stiefel", "da": true}
+		var steht := fund_reise(FUND_AB + (FUND_FLUG + 1.0) / TAG_S)
+		if not fund_reise(FUND_AB - 0.01).is_empty() or steht.is_empty() or steht[0].distance_to(fund_ort(ich)) > 1.2 or fund_reise(FUND_AB + 1.0 / TAG_S)[0].distance_to(gans_ort(FUND_AB * TAG_S)) > 4.0:
+			f.append("camptiere Gerdas Flug %s" % str(steht))
 	main.unlocked_zone = uz
 	main.money = geld
 	for k in alt:
@@ -537,6 +679,20 @@ func posen() -> void:
 		ma._pose(gans_p + tor[2] * 3.0 + tor[1] * 1.2, gans_p + Vector3(0, 0.7, 0), -0.18)
 		honk(MELDUNG[0])
 		await get_tree().create_timer(0.3).timeout])
+	for sek in [FUND_FLUG * 0.86, FUND_FLUG + 2.0]:
+		ma.shot_posen.append(["t_gansfund%d" % int(sek), func():
+			var ich: String = ma._pname(ma._my_id())
+			ma.prog["gansfund"] = {"tag": fk.campleute.tag(), "nm": ich, "was": "stiefel", "da": true}
+			var o := fund_ort(ich)
+			if o == Vector3.INF:
+				print("GANSFUND ohne Grundstück")
+				return
+			var zu: Vector3 = (ma.haus._welt(ma.haus.index_von(ich), Vector3(FUND_POS.x, 0, 0)) - o).normalized()
+			ma.day_time = FUND_AB + sek / TAG_S
+			ma._pose(o + zu * 1.6 + zu.cross(Vector3.UP) * 2.2, o - zu * 0.6 + Vector3(0, 0.5 if sek > FUND_FLUG else 2.5, 0), -0.2 if sek > FUND_FLUG else 0.25)
+			await get_tree().create_timer(0.6).timeout
+			ma.day_time = FUND_AB + sek / TAG_S
+			await get_tree().create_timer(0.3).timeout])
 	for i in [0, 9]:
 		ma.shot_posen.append(["t_moosi%d" % i, func():
 			ma.prog["moosi"] = {"n": i}

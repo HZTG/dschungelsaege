@@ -2,7 +2,7 @@ extends Node
 ## Update 163: Opas Axt wird in fünf Stufen zur Legende, und der Übungsstamm an der Schmiede.
 ## - Stufe 1 bringt Opa selbst (anfang.gd). Für jede weitere hat er eine echte Aufgabe (Fenster bei Opa am Lagerfeuer, Reiter "Opas Axt").
 ##   Ist sie geschafft, nimmt er die Axt, macht sie besser und drückt sie einem wieder in die Hand: kleine Szene, neue Gestalt, neues Können.
-## - Sie wächst mit: nach WACHS Bäumen in einer härteren Zone ist sie so stark wie die Äxte von dort.
+## - Sie wächst mit: mit WACHS Bäumen in einer härteren Zone, und sie ist nie schwächer als eine gefundene Axt (beute.opa_lernt).
 ## - Was sie kann, steht als Eigenschaft an der Axt: domino (main._domino), funken und riese (beute.schlag_mult), erz (main.req_mine),
 ##   blitz (schlag() hier), weich (player.gd fragt spuert()).
 ## - Übungsstamm: zwei gleiche Holztürme, links schlägt dein Werkzeug, rechts das nächste. So sieht man vor dem Kauf, was es bringt.
@@ -14,7 +14,7 @@ const ST := [
 	{"n": "Opas Axt", "ab": 1, "s": 2, "t": {"riese": 0.4, "wucht": 0.4}, "kann": "Schwer und schartig. Gut gegen dicke Bäume.", "auf": {}, "gib": {}, "wort": ""},
 	{"n": "Opas lebendige Axt", "ab": 4, "s": 2, "t": {"domino": 1.0, "riese": 0.4}, "kann": "Ihr Stiel hat ausgeschlagen. Fallende Bäume reißen einen mehr mit.",
 		"auf": {"dick": 12}, "gib": {"harz": 10}, "wort": "Guck. Die lebt ja noch."},
-	{"n": "Opas Zwergen-Axt", "ab": 9, "s": 3, "t": {"funken": 1.0, "erz": 1.0, "riese": 0.3}, "kann": "Jeder 5. Schlag zählt doppelt. Erz bricht doppelt so schnell.",
+	{"n": "Opas Zwergen-Axt", "ab": 9, "s": 3, "t": {"funken": 1.0, "erz": 1.0, "riese": 0.3}, "kann": "Jeder 5. Schlag zählt doppelt. Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.",
 		"auf": {"kammer": 3}, "gib": {"eisen": 8}, "wort": "Zwergenstahl. Nicht schlecht, Kleiner."},
 	{"n": "Opas Donner-Axt", "ab": 15, "s": 3, "t": {"blitz": 1.0, "wucht": 0.5, "riese": 0.3}, "kann": "Jeder 8. Schlag schickt einen Blitz in den nächsten Baum.",
 		"auf": {"riese": 3}, "gib": {"kristall": 4}, "wort": "Halt sie bloß nicht in die Badewanne."},
@@ -110,9 +110,11 @@ func gefaellt(peer: int, idx: int) -> void:
 	a["g"] = int(a.get("g", 0)) + 1
 	if int(a.g) >= WACHS:
 		a["g"] = 0
+		var vorher: float = main.beute.tempo_dmg(a)
 		a["z"] = z
 		main._send_team(0, "")
-		main._tell(peer, "Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker." % z)
+		if main.beute.tempo_dmg(a) > vorher:  # hat sie schon mehr von einer gefundenen Axt gelernt, ändert die Zone nichts
+			main._tell(peer, "Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker." % z)
 
 
 ## Host (beute.on_special): Boss, Wächter, Ent, Mega
@@ -145,6 +147,11 @@ func schlag(peer: int, idx: int, dmg: float) -> void:
 	if ziel >= 0:
 		main._damage_tree(peer, ziel, dmg, von)
 		main.blitz_fx.rpc(von + Vector3(0, 2.4, 0), main.tree_pos(ziel) + Vector3(0, 1.8, 0))
+
+
+## Was Opas Axt auch aus dem Rucksack kann, sobald sie die Stufe dafür hatte (main.req_mine)
+func hilft(pn: String, k: String) -> bool:
+	return ST.slice(0, stufe(pn)).any(func(s): return (s.t as Dictionary).has(k))
 
 
 func spuert(pn: String) -> bool:
@@ -392,11 +399,11 @@ func _hieb(tu: Dictionary) -> void:
 		tw.tween_property(s, "visible", false, 0.0).set_delay(0.5)
 	var p: Vector3 = node.to_global(Vector3(tu.x, BODEN + HOCH * (SCHEIBEN - tu.weg), 0))
 	main.chips(p, Color(0.94, 0.77, 0.52), 6)
-	main.play_sfx("klack", p, -5.0, 0.8 if tu.x > 0.0 else 1.05)
+	main.play_sfx("hammer", p, -10.0, 0.8 if tu.x > 0.0 else 1.05)
 	if tu.weg >= SCHEIBEN:
 		tu.fertig = true
 		tu.l.text = tr("Jetzt: %d Schläge" if tu.x > 0.0 else "Neu: %d Schläge") % tu.n
-		main.play_sfx("fall", p, -8.0, 1.6)
+		main.play_sfx("kiste", p, -13.0, 1.0)
 
 
 func target(_pos: Vector3) -> Array:

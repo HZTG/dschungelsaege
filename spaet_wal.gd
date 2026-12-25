@@ -85,7 +85,7 @@ func lauf(delta: float) -> void:
 		"flug":
 			for s in sitze:
 				if main._player(s) and not sp.lohn(s, z, 12.0, "harz", 2, 2, "Was für ein Flug! Der Wal brummt zum Abschied."):
-					main._tell(s, "Der Wal brummt zum Abschied. Belohnungen gibt es morgen wieder.")
+					main._tell(s, "Der Wal brummt zum Abschied. Belohnungen gibt es nach der Nacht im Camp wieder.")
 			_neu("heim")
 		"heim":
 			_neu("kreis")
@@ -199,7 +199,7 @@ func fx(was: String, d: Array) -> void:
 			ton("sz_horn", welt(HORN), 6.0)
 		"sitz":
 			sitze[d[0]] = d[1]
-			ton("klack", welt(LANDE), 0.0, 0.9)
+			ton("stein", welt(LANDE), -5.0, 0.9)
 			if d[0] == main._my_id() and node:
 				main.local_player.yaw = node.global_rotation.y
 				main.notify_local("Festhalten! Gleich hebt der Wal ab.")

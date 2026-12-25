@@ -21,8 +21,8 @@ const KUNDEN := {
 		["Mast! Ein Boot ohne Mast ist eine Badewanne. %s, bitte!", "Der Mast steht. Ich hab ihn schon dreimal umarmt."],
 		["Ruder und Bänke fehlen noch. Wieder %s?", "Das Boot heißt jetzt Holzwurm. Nach dir. Ehrlich!"],
 		["Letzter Besuch! Für die Kiste mit Geschenken: %s.", "Ich segle los! Ich schick dir eine Postkarte. Freunde für immer!"]]},
-	"bruno": {"name": "Imker Bruno", "c": Color(0.95, 0.8, 0.3), "kap": [
-		["Summ, summ. Ich bin Bruno. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
+	"bruno": {"name": "Imker Moritz", "c": Color(0.95, 0.8, 0.3), "kap": [
+		["Summ, summ. Ich bin Moritz. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
 		["Die Königin will einen Balkon. Aus %s. Sie ist anspruchsvoll.", "Balkon fertig. Die Königin hat gewinkt. Mit allen sechs Beinen."],
 		["Zweites Haus! Die Bienen haben Freunde mitgebracht. %s?", "Jetzt summt es doppelt so laut. Das ist Musik!"],
 		["Ich bau einen Honig-Stand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],
@@ -47,7 +47,7 @@ func bauen() -> void:
 
 func sk() -> Dictionary:
 	if not main.prog.has("sk") or typeof(main.prog.sk) != TYPE_DICTIONARY:
-		main.prog["sk"] = {"kunden": {}, "da": "", "next": Time.get_unix_time_from_system() + 60.0}
+		main.prog["sk"] = {"kunden": {}, "da": "", "next": main.zeit() + 60.0}
 	return main.prog.sk
 
 
@@ -96,8 +96,10 @@ func _process(delta: float) -> void:
 
 
 func _host_tick() -> void:
+	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
+		return
 	var d := sk()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if str(d.get("da", "")) == "":
 		if jetzt < float(d.get("next", 0.0)):
 			return
@@ -120,7 +122,7 @@ func _host_tick() -> void:
 
 func _weg(d: Dictionary) -> void:
 	d.da = ""
-	d.next = Time.get_unix_time_from_system() + randf_range(PAUSE[0], PAUSE[1])
+	d.next = main.zeit() + randf_range(PAUSE[0], PAUSE[1])
 	main.sync_prog.rpc(main.prog)
 
 
@@ -162,6 +164,7 @@ func req_geben() -> void:
 	if fertig:
 		var st: int = mini(5, stufe(id) + 1)
 		d.kunden[id] = st
+		main.funktionen.erfahrung.geben(s, "hilfe")
 		main._send_team(0, "%s: Kapitel %d geschafft! Freundschaft Stufe %d/5 (+%s Geld, Team +0,5 %% Geld für immer)." % [KUNDEN[id].name, st, st, main.fmt(geld)])
 		dank_fx.rpc(id, int(d.get("satz", 0)))
 		_weg(d)
@@ -227,18 +230,7 @@ func _neu(id: String) -> void:
 	var lb: Label3D = main._label("", Vector3(0, 2.0, 0), n, 40)
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
-	var bub := Label3D.new()
-	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bub.font = main.font_bold
-	bub.font_size = 42
-	bub.outline_size = 10
-	bub.modulate = Color(1, 0.97, 0.88)
-	bub.outline_modulate = Color(0.2, 0.1, 0.04)
-	bub.position = Vector3(0, 2.5, 0)
-	bub.width = 520
-	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bub.visible = false
-	n.add_child(bub)
+	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.5)
 	var f := {"n": n, "mesh": m, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
 	if acc < 0.0 or Time.get_ticks_msec() < 15000:  # beim Spielstart wartet er schon
 		n.position = weg[-1]

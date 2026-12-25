@@ -5,6 +5,7 @@ extends Node
 ## wird kleiner, die Figur kommt heraus. Je mehr mit dem Messer, desto schöner (Qualität 40..100, 1-5 Sterne).
 ## Fertige Figuren stehen auf den Sockeln (6 Plätze, eine schönere ersetzt die schwächste). Besucher schauen sie an.
 ## Bonus: jeder Stern im Park +0,25 % Holzwert. Daten: main.prog.park {figuren [{m, q, von}], bock {peer, m, von, p, fein, t, p0, f0}}.
+## Zu zweit: der Zweite (bock.peer2, von2) schnitzt mit, sein Anteil (hp, hf) geht an den Ersten, der meldet den gemeinsamen Stand.
 
 var main: Node
 var bw: Node
@@ -36,6 +37,8 @@ var schilder: Array = []
 var besucher: Array = []       # [{n, k, blase, ziel, halt, i, t}]
 var wahl := "Baer"
 var schnitzt := false
+var hilft := false             # ich bin der Zweite am Bock
+var hilfe := [0.0, 0.0]        # mein Anteil seit der letzten Meldung [alles, davon Messer]
 var p_lokal := 0.0
 var fein_lokal := 0.0
 var stand_acc := 0.0
@@ -77,8 +80,15 @@ func starten(s: int, motiv: String, abstand := true) -> bool:
 		return false
 	var b: Dictionary = pd().bock
 	if int(b.get("peer", 0)) != 0 and int(b.peer) != s and main._player(int(b.peer)) != null:
-		main._tell(s, "Am Schnitzbock arbeitet gerade %s." % str(b.von))
-		return false
+		if int(b.get("peer2", 0)) not in [0, s] and main._player(int(b.peer2)) != null:
+			main._tell(s, "Hier schnitzen schon zwei.")
+			return false
+		b.peer2 = s
+		b.von2 = main._pname(s)
+		b.t2 = Time.get_ticks_msec()
+		b.merge({"hp": 0.0, "hf": 0.0})  # alter Stand
+		main.sync_prog.rpc(main.prog)
+		return true
 	if b.is_empty():
 		var lst: Array = main.carry_list.get(s, [])
 		var aus_rucksack := mini(KOSTEN, lst.size())
@@ -89,27 +99,64 @@ func starten(s: int, motiv: String, abstand := true) -> bool:
 		main.wood_store -= KOSTEN - aus_rucksack
 		main._fill_racks()
 		b = {"m": motiv, "p": 0.0, "fein": 0.0}
-	b.peer = s
-	b.von = main._pname(s)
-	b.t = Time.get_unix_time_from_system()
-	b.p0 = float(b.get("p", 0.0))
-	b.f0 = float(b.get("fein", 0.0))
+	_dran(b, s)
 	pd().bock = b
 	main.sync_prog.rpc(main.prog)
 	return true
 
 
+## s führt ab jetzt die Arbeit am Rohling
+func _dran(b: Dictionary, s: int) -> void:
+	b.peer = s
+	b.peer2 = 0
+	b.hp = 0.0
+	b.hf = 0.0
+	b.von = main._pname(s)
+	b.t = Time.get_unix_time_from_system()
+	b.p0 = float(b.get("p", 0.0))
+	b.f0 = float(b.get("fein", 0.0))
+
+
+## Der Zweite meldet, was er dazu geschnitzt hat. Schneller als sein Werkzeug darf er nicht sein.
+@rpc("any_peer", "call_local", "reliable")
+func req_hilfe(p: float, fein: float) -> void:
+	if not multiplayer.is_server() or not is_finite(p) or not is_finite(fein):
+		return
+	var b: Dictionary = pd().bock
+	if int(b.get("peer2", 0)) != main._sender():
+		return
+	if main._player(int(b.peer)) == null:  # der Erste ist weg: der Zweite macht allein weiter
+		_dran(b, int(b.peer2))
+		main.sync_prog.rpc(main.prog)
+		return
+	var jetzt := Time.get_ticks_msec()
+	var s := clampf((jetzt - int(b.t2)) * 0.001, 0.0, 2.0) * 1.2
+	b.t2 = jetzt
+	fein = clampf(fein, 0.0, s / MESSER_S)
+	p = clampf(p, fein, s / SAEGE_S)
+	b.hp = float(b.hp) + p
+	b.hf = float(b.hf) + fein
+	hilfe_fx.rpc_id(int(b.peer), p, fein)
+
+
+@rpc("authority", "call_local", "reliable")
+func hilfe_fx(p: float, fein: float) -> void:
+	if schnitzt and not hilft:
+		p_lokal += p
+		fein_lokal += fein
+
+
 ## Zwischenstand vom Schnitzer (für die anderen und zum Weitermachen)
 @rpc("any_peer", "call_local", "unreliable")
 func req_stand(p: float, fein: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not is_finite(p) or not is_finite(fein):
 		return
 	var b: Dictionary = pd().bock
 	if int(b.get("peer", 0)) != main._sender():
 		return
 	b.p = clampf(p, 0.0, 0.99)
 	b.fein = clampf(fein, 0.0, b.p)
-	stand_fx.rpc(b.p)
+	stand_fx.rpc(b.p, b.fein)
 
 
 ## Weggegangen: der Rohling bleibt stehen, jeder kann weitermachen
@@ -118,8 +165,15 @@ func req_pause() -> void:
 	if not multiplayer.is_server():
 		return
 	var b: Dictionary = pd().bock
-	if int(b.get("peer", 0)) == main._sender():
-		b.peer = 0
+	var s: int = main._sender()
+	if int(b.get("peer2", 0)) == s:
+		b.peer2 = 0
+		main.sync_prog.rpc(main.prog)
+	elif int(b.get("peer", 0)) == s:
+		if int(b.get("peer2", 0)) != 0:  # der Zweite macht allein weiter
+			_dran(b, int(b.peer2))
+		else:
+			b.peer = 0
 		main.sync_prog.rpc(main.prog)
 
 
@@ -134,7 +188,7 @@ func fertig(s: int, fein: float, jetzt := -1.0) -> int:
 		jetzt = Time.get_unix_time_from_system()
 	var f0 := float(b.get("f0", 0.0))
 	fein = clampf(fein, f0, 1.0)
-	var noetig := SAEGE_S * (1.0 - float(b.p0)) + (MESSER_S - SAEGE_S) * (fein - f0)  # so lange muss es mindestens gedauert haben
+	var noetig := SAEGE_S * (1.0 - float(b.p0) - float(b.get("hp", 0.0))) + (MESSER_S - SAEGE_S) * maxf(0.0, fein - f0 - float(b.get("hf", 0.0)))  # so lange muss es mindestens gedauert haben
 	if jetzt - float(b.t) < noetig * 0.8 - 1.0:
 		return -1
 	var q := roundf(40.0 + 60.0 * fein)
@@ -145,7 +199,8 @@ func fertig(s: int, fein: float, jetzt := -1.0) -> int:
 		for i in figs.size():
 			if float(figs[i].q) < float(figs[slot].q):
 				slot = i
-	var neu := {"m": str(b.m), "q": q, "von": main._pname(s)}
+	var zwei := float(b.get("hp", 0.0)) > 0.02
+	var neu := {"m": str(b.m), "q": q, "von": "%s & %s" % [main._pname(s), b.von2] if zwei else main._pname(s)}
 	if slot < figs.size():
 		figs[slot] = neu
 	else:
@@ -153,7 +208,7 @@ func fertig(s: int, fein: float, jetzt := -1.0) -> int:
 	pd().bock = {}
 	main.sync_prog.rpc(main.prog)
 	bw.wett.skulptur(s, q)
-	main._send_team(0, "%s hat im Skulpturen-Park einen %s geschnitzt: %s (Qualität %d)" % [neu.von, NAMEN[neu.m], "★".repeat(sterne(q)), int(q)])
+	main._send_team(0, ("%s haben im Skulpturen-Park zusammen einen %s geschnitzt: %s (Qualität %d)" if zwei else "%s hat im Skulpturen-Park einen %s geschnitzt: %s (Qualität %d)") % [neu.von, NAMEN[neu.m], "★".repeat(sterne(q)), int(q)])
 	fertig_fx.rpc(slot)
 	return slot
 
@@ -166,7 +221,7 @@ func req_start(motiv: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_fertig(fein: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(fein):
 		var s: int = main._sender()
 		if fertig(s, fein) < 0:
 			var b: Dictionary = pd().bock
@@ -180,9 +235,12 @@ func req_fertig(fein: float) -> void:
 # ---------------------------------------------------------------- Effekte
 
 @rpc("authority", "call_local", "unreliable")
-func stand_fx(p: float) -> void:
+func stand_fx(p: float, fein: float) -> void:
 	if not schnitzt:
 		p_anzeige = p
+	elif hilft:
+		p_lokal = p
+		fein_lokal = fein
 
 
 @rpc("authority", "call_local", "reliable")
@@ -200,8 +258,8 @@ func fertig_fx(slot: int) -> void:
 	tw.tween_callback(func():
 		var wp: Vector3 = node.global_transform * (ziel + Vector3(0, 2.0, 0))
 		main.confetti_at(wp)
-		main.play_sfx("klack", wp, 0.0, 0.9)
-		main.play_sfx("coin", wp, -2.0, 1.3))
+		main.play_sfx("plumps", wp, -2.0, 0.9)
+		main.play_sfx("geldregen", wp, 2.0, 1.0))
 
 
 # ---------------------------------------------------------------- Welt
@@ -272,17 +330,7 @@ func bauen() -> void:
 		n.visible = false
 		node.add_child(n)
 		var km := _mi("Besucher", Vector3.ZERO, n)
-		var bl := Label3D.new()
-		bl.font = main.font_bold
-		bl.font_size = 26
-		bl.pixel_size = 0.006
-		bl.outline_size = 14
-		bl.modulate = Color(0.25, 0.14, 0.05)
-		bl.outline_modulate = Color(1, 0.97, 0.88)
-		bl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		bl.position = Vector3(0, 2.4, 0)
-		bl.visible = false
-		n.add_child(bl)
+		var bl: Label3D = preload("res://sprechblasen.gd").neu(n, 2.4)
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 
@@ -339,9 +387,11 @@ func _zustand() -> void:
 		if not schnitzt:
 			p_anzeige = float(b.get("p", 0.0))
 	var me := multiplayer.get_unique_id()
-	if schnitzt and int(b.get("peer", 0)) != me:
+	var dabei: bool = not b.is_empty() and me in [int(b.get("peer", 0)), int(b.get("peer2", 0))]
+	hilft = dabei and int(b.peer) != me
+	if schnitzt and not dabei:
 		_ende(false)
-	elif not schnitzt and int(b.get("peer", 0)) == me and not b.is_empty():
+	elif not schnitzt and dabei:
 		_beginnen(float(b.get("p", 0.0)), float(b.get("fein", 0.0)))
 
 
@@ -393,7 +443,8 @@ func _schnitzen(delta: float) -> void:
 		return
 	var lp = main.local_player
 	if main._flat(lp.global_position).distance_to(main._flat(node.global_transform * (BOCK + DREH))) > REICH:
-		main.notify_local("Pause. Der Rohling wartet am Bock, [E] macht weiter.")
+		if not hilft:
+			main.notify_local("Pause. Der Rohling wartet am Bock, [E] macht weiter.")
 		_ende(true)
 		return
 	lp.view_pivot.visible = false
@@ -408,11 +459,12 @@ func _schnitzen(delta: float) -> void:
 	ego_saege.rotation.x = -0.25 if saege else 0.0
 	ego_messer.position = Vector3(-0.1, -0.3, -0.5) + (Vector3(sin(t * 9.0) * 0.08, -absf(sin(t * 9.0)) * 0.06, -0.05) if messer else Vector3.ZERO)
 	ego_messer.rotation = Vector3(-0.4 - (absf(sin(t * 9.0)) * 0.5 if messer else 0.0), 0.0, sin(t * 9.0) * 0.3 if messer else 0.0)
-	if saege:
-		p_lokal += delta / SAEGE_S
-	elif messer:
-		p_lokal += delta / MESSER_S
-		fein_lokal += delta / MESSER_S
+	var dazu := delta / SAEGE_S if saege else (delta / MESSER_S if messer else 0.0)
+	if hilft:
+		hilfe = [hilfe[0] + dazu, hilfe[1] + (dazu if messer else 0.0)]
+	else:
+		p_lokal += dazu
+		fein_lokal += dazu if messer else 0.0
 	if saege or messer:
 		var rp: Vector3 = node.global_transform * (BOCK + DREH + Vector3(0, 1.0 + sin(t * 2.0) * 0.4, 0))
 		fx_acc -= delta
@@ -426,8 +478,12 @@ func _schnitzen(delta: float) -> void:
 	stand_acc -= delta
 	if stand_acc <= 0.0:
 		stand_acc = 0.5
-		req_stand.rpc_id(1, p_lokal, fein_lokal)
-	if p_lokal >= 1.0:
+		if hilft:
+			req_hilfe.rpc_id(1, hilfe[0], hilfe[1])
+			hilfe = [0.0, 0.0]
+		else:
+			req_stand.rpc_id(1, p_lokal, fein_lokal)
+	if p_lokal >= 1.0 and not hilft:
 		schnitzt = false
 		ego.visible = false
 		lp.view_pivot.visible = lp.first_person
@@ -511,7 +567,7 @@ func target(_pos: Vector3) -> Array:
 		return ["bw", "park", "motiv", m]
 	if _blick(BOCK + DREH + Vector3(0, 0.9, 0), REICH, 0.85) > 0.0 or _blick(BOCK + Vector3(0, 0.9, 0), 3.5, 0.85) > 0.0:
 		var b: Dictionary = main.prog.get("park", {}).get("bock", {})
-		if int(b.get("peer", 0)) == 0 or main._player(int(b.peer)) == null:
+		if [b.get("peer", 0), b.get("peer2", 0)].any(func(s): return int(s) == 0 or main._player(int(s)) == null):
 			return ["bw", "park", "bock"]
 	return []
 
@@ -520,6 +576,8 @@ func prompt(t: Array) -> String:
 	if str(t[2]) == "motiv":
 		return "[E] Motiv wählen: %s" % NAMEN[MOTIVE[int(t[3])]]
 	var b: Dictionary = main.prog.get("park", {}).get("bock", {})
+	if int(b.get("peer", 0)) != 0 and main._player(int(b.peer)) != null:
+		return "[E] Mitschnitzen: %s, zusammen mit %s" % [NAMEN[str(b.m)], str(b.von)]
 	if not b.is_empty():
 		return "[E] Weiterschnitzen: %s" % NAMEN[str(b.m)]
 	return "[E] Schnitzen: %s (%d Stämme)" % [NAMEN[wahl], KOSTEN]
@@ -586,6 +644,17 @@ func selbsttest() -> Array:
 		f.append("park fertig %s" % [pd().figuren])
 	if absf(geld_mult() - (1.0 + BONUS_STERN * 3)) > 0.0001:
 		f.append("park bonus %.4f" % geld_mult())
+	# zu zweit: der Anteil des Zweiten verkürzt die nötige Zeit, und beide Namen stehen am Sockel
+	pd().figuren = []
+	main.wood_store = 20
+	starten(1, "Pilz", false)
+	pd().bock.merge({"peer2": 1, "von2": "Tim", "t2": Time.get_ticks_msec() - 2000}, true)
+	req_hilfe(9.0, 0.0)
+	if absf(float(pd().bock.hp) - 0.3) > 0.02:
+		f.append("park Hilfe %s" % [pd().bock])
+	pd().bock.hp = 0.6
+	if fertig(1, 0.0, float(pd().bock.t) + 2.5) != 0 or not str(pd().figuren[0].von).ends_with(" & Tim"):
+		f.append("park zu zweit %s" % [pd().figuren])
 	# voll: eine schönere ersetzt die schwächste
 	pd().figuren = [{"m": "Baer", "q": 90.0, "von": "A"}, {"m": "Affe", "q": 45.0, "von": "A"}, {"m": "Pilz", "q": 80.0, "von": "A"},
 		{"m": "Tukan", "q": 60.0, "von": "A"}, {"m": "Totem", "q": 70.0, "von": "A"}, {"m": "Baer", "q": 75.0, "von": "A"}]

@@ -19,7 +19,7 @@ const POKAL := {
 	"boss1": ["Axt", "Silber"], "zone3": ["Stern", "Bronze"], "zone6": ["Stern", "Silber"], "zone10": ["Stern", "Gold"],
 	"mio": ["Cup", "Silber"], "mrd": ["Cup", "Gold"], "blatt": ["Blatt", "Gold"], "buch10": ["Krone", "Bronze"],
 	"licht5": ["Krone", "Silber"], "seiten": ["Krone", "Gold"], "helfer20": ["Axt", "Bronze"], "basis3": ["Blatt", "Silber"],
-	"team": ["Cup", "Gold"], "kapi": ["Axt", "Gold"],
+	"team": ["Cup", "Gold"], "kapi": ["Axt", "Gold"], "mega": ["Baum", "Gold"],
 }
 const TINTE := Color(0.17, 0.08, 0.02)
 const ZEILE := 0.28        # Höhe einer Zeile in m
@@ -56,6 +56,9 @@ func reihe() -> Array:
 			names.append(n)
 	names.sort_custom(func(a, b): return float(main.stats[a].get("holz", 0)) > float(main.stats[b].get("holz", 0)))
 	return names
+
+
+var pokal_schilder: Array = []   # [Label3D, deutscher Text, Platz in der Höhe]
 
 
 func bauen() -> void:
@@ -102,19 +105,53 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 	for e in main.ERFOLGE:
 		var x := 1.15 - (i % 6) * 0.46  # von vorne gesehen von links nach rechts, oberstes Fach zuerst
 		var y := 1.53 - (i / 6) * 0.7
+		var vorn := -0.263
+		if e[0] == "mega":  # Schild oben am Giebel, der goldene Baum wächst aus dem großen Kelch auf dem Regal
+			x = 0.0
+			y = 2.57
+			vorn = -0.37
 		var pz := []
 		pz = POKAL.get(e[0], ["Cup", "Bronze"])
 		var p := MeshInstance3D.new()
 		p.mesh = main.glb_mesh(GLB, "Pokal%s_%s" % pz)
 		p.position = Vector3(x, y, -0.02)
-		p.visible = false
+		if e[0] == "mega":
+			p.position = Vector3(0, 3.38, 0.1)
+			p.scale = Vector3.ONE * 1.4
+		p.material_override = _umriss()  # noch nicht geschafft: man sieht schon, was hierher kommt
 		r.add_child(p)
 		pokale[e[0]] = p
-		_papier(r, Vector3(0.44, 0.09, 0.012), Vector3(x, y - 0.05, -0.263), main.schrift.papier())
-		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, -0.274), 0.075)  # Schild vorne an der Brett-Kante
-		var f: Font = s.font if s.font else ThemeDB.fallback_font  # main.font_bold gibt es hier noch nicht
-		s.pixel_size = minf(s.pixel_size, 0.41 / maxf(1.0, f.get_string_size(tr(str(e[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x))
+		var hoch := 0.17 if e[0] == "mega" else minf(0.24, y + 0.055)  # oben ist "POKALE" im Weg, unten der Boden
+		_papier(r, Vector3(0.45, hoch, 0.012), Vector3(x, y + 0.055 - hoch * 0.5, vorn), main.schrift.papier())
+		var s := _schild("", r, Vector3(x, y + 0.055 - hoch * 0.5, vorn - 0.011), 0.1)  # Schild vorne an der Brett-Kante
+		s.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _pokal_schrift übersetzt vor dem Umbrechen
+		pokal_schilder.append([s, str(e[1]), hoch - 0.02])
 		i += 1
+	_pokal_schrift()
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_TRANSLATION_CHANGED:
+		_pokal_schrift()
+
+
+## So groß, wie es auf das Papier passt: eine Zeile oder an einem Leerzeichen geteilt zwei
+func _pokal_schrift() -> void:
+	for p in pokal_schilder:
+		var s: Label3D = p[0]
+		var f: Font = s.font if s.font else ThemeDB.fallback_font  # main.font_bold gibt es beim Bauen noch nicht
+		var t := tr(p[1])
+		s.line_spacing = -s.font_size * 0.2
+		s.pixel_size = 0.0
+		for k in range(-1, t.length()):
+			if k >= 0 and t[k] != " ":
+				continue
+			var z := t if k < 0 else t.left(k) + "\n" + t.substr(k + 1)
+			var gr := f.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_CENTER, -1, s.font_size)
+			var px := minf(0.43 / maxf(1.0, gr.x), p[2] / maxf(1.0, gr.y - (0.0 if k < 0 else s.font_size * 0.2)))
+			if px > s.pixel_size:
+				s.pixel_size = px
+				s.text = z
 
 
 func _teil(teil: String, pos: Vector3) -> Node3D:
@@ -143,6 +180,16 @@ func _farbe(c: Color) -> StandardMaterial3D:
 	m.albedo_color = c
 	m.emission = c
 	return m
+
+
+static var _schatten: StandardMaterial3D
+
+func _umriss() -> StandardMaterial3D:
+	if _schatten == null:
+		_schatten = StandardMaterial3D.new()
+		_schatten.albedo_color = Color(0.24, 0.32, 0.46)
+		_schatten.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _schatten
 
 
 var _hell_mat := {}
@@ -200,13 +247,13 @@ func auffrischen() -> void:
 	_rekord_zeigen()
 	var done: Array = main.prog.get("erf", [])
 	for e in pokale:
-		(pokale[e] as Node3D).visible = e in done
+		(pokale[e] as MeshInstance3D).material_override = null if e in done else _umriss()
 
 
 ## Unten steht immer ein Rekord, groß genug zum Lesen, alle paar Sekunden der nächste
 func _rekord_zeigen() -> void:
 	rekorde.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # ist schon übersetzt, dahinter stehen Namen
-	rekorde.text = "" if rek_texte.is_empty() else tr("Rekord:  ") + rek_texte[rek_i % rek_texte.size()]
+	rekorde.text = "" if rek_texte.is_empty() else tr("Rekord:  ") + main.SPRACHE.verdecken(rek_texte[rek_i % rek_texte.size()])
 
 
 ## Freier Platz am Camp-Rand, Vorderseite zur Camp-Mitte (nichts darf ineinander stecken)

@@ -1,5 +1,5 @@
 extends "res://ort7.gd"
-## Dschungel-Zeitung (ab Zone 6): Tina druckt aus 3 Blatt Papier (papier.gd) eine Ausgabe mit ECHTEN Nachrichten.
+## Dschungel-Zeitung (ab Zone 15): Tina druckt aus 3 Blatt Papier (papier.gd) eine Ausgabe mit ECHTEN Nachrichten.
 ## Quelle sind die Team-Meldungen aus main._send_team (Rekorde, Wächter, neue Zonen ...), dazu Zahlen seit der letzten
 ## Ausgabe, das Wetter der Wetterstation, das neueste Foto von der Foto-Wand und die offenen Karten-Marken.
 ## [E] an der Presse druckt, [E] an der Titelseite liest: einmal je Ausgabe 8 Minuten +5 % Schaden ("Gut informiert").
@@ -50,7 +50,7 @@ var besetzt := 0.0
 
 
 func _init() -> void:
-	ab = 6
+	ab = 15
 	titel = "Dschungel-Zeitung"
 	neu_text = "Tina druckt, was ihr wirklich erlebt habt. Sie braucht Papier aus der Mühle."
 	icon = "item_seite"
@@ -68,6 +68,9 @@ func ausgabe() -> Dictionary:
 func _ort() -> void:
 	teil("ZeitungsHaus", Vector3.ZERO, 0.0, null, HANDEL)
 	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
+	for sx in [-2.3, 2.3]:  # ein Buchstabe je Setzkasten-Würfel (0.365 m hoch)
+		var l := schild("Z\nE\nI\nT\nU\nN\nG", Vector3(sx, 1.417, -1.44), 62, Color(0.98, 0.95, 0.86))
+		l.line_spacing = 0.365 / l.pixel_size - main.font_bold.get_height(62)
 	laterne(Vector3(0, 2.6, -0.6))
 	platte = teil("PressPlatte", PLATTE)
 	pressrad = teil("PressRad", Vector3(1.35, 2.24, 0.2))

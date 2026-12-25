@@ -162,6 +162,17 @@ func eintragen(s: int, z: int, lang: int, umfang: int) -> Array:
 	return [lang, umfang, rekord]
 
 
+## Host: wer dazukommt, sieht die Mess-Stämme mit ihren roten Bändern. Schon gemessene sind gleich weg.
+func fuer_neue(id: int) -> void:
+	for i in logs:
+		var l: Dictionary = logs[i]
+		if float(l.mt) < 0.0:
+			continue
+		neu_fx.rpc_id(id, i, l.p, l.yaw, l.p, l.len, l.r, l.z)
+		if int(l.messer) != 0:
+			haken_fx.rpc_id(id, i, int(l.messer), int(l.seite))
+
+
 func _host_tick() -> void:
 	for id in logs.keys():
 		var l: Dictionary = logs[id]
@@ -227,7 +238,7 @@ func neu_fx(id: int, p: Vector3, yaw: float, von: Vector3, lang: float, r: float
 	tw.parallel().tween_property(roll, "rotation:x", weg.z / r, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): fk.kollision(n, [[Vector3(lang, r * 1.8, r * 1.7), Vector3(0, r * 0.9, 0)]]))
 	if not headless:
-		main.play_sfx("fall", p, -10.0, 1.4)
+		main.play_sfx("kiste", p, -15.0, 0.8)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -437,7 +448,7 @@ func _band_bild(l: Dictionary) -> void:
 	var k := int(lang / KLICK)
 	if k != int(l.klick):
 		if k > int(l.klick):
-			main.play_sfx("klack", h, -20.0, 1.8)
+			main.play_sfx("ratter", h, -20.0, 1.2)
 		l.klick = k
 
 

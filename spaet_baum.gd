@@ -144,7 +144,7 @@ func bitte(p: int, was: String, _i: int) -> void:
 	elif was == "herz" and wach() and bei(p, welt(Vector3(0, 8.5, 0)), 4.5):
 		sp.fx.rpc(z, "herz", [])
 		if not sp.lohn(p, z, 8.0, "sporen", 1, 1, "Das Blattherz schlägt für dich."):
-			main._tell(p, "Das Blattherz klopft warm in deiner Hand. Morgen schenkt es dir wieder etwas.")
+			main._tell(p, "Das Blattherz klopft warm in deiner Hand. Nach der Nacht im Camp schenkt es dir wieder etwas.")
 	elif was == "segel" and wach() and bei(p, welt(P(97, 5.4, OBEN)), 4.0):
 		sp.fx.rpc(z, "segel", [p])
 
@@ -216,6 +216,7 @@ func selbsttest() -> Array:
 func bilder() -> Array:
 	return [
 		["", 0.45, P(-8, 15.0, 0.2), Vector3(0, 5.5, 0), 0.2],
+		["_fern", 0.45, P(-20, 24.0, 0.2), Vector3(0, 5.5, 0), 0.1],
 		["_wach", 0.45, P(-8, 15.0, 0.2), Vector3(0, 5.5, 0), 0.2, _weck],
 		["_innen", 0.45, P(-60, 1.2, 0.3), P(90, 3.0, 2.5), 0.35, sp.treppe.bind(z, 2.7, OBEN, 40.0, 320.0)],
 		["_herz", 0.45, P(170, 3.0, 8.1), Vector3(0, 9.3, 0), -0.1],

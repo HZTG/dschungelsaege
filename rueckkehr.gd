@@ -1,10 +1,10 @@
 extends "res://zielmodul.gd"
 ## Update 162 Ziel für heute, "Was war zuletzt?" und die Übersicht in Prozent.
-## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
+## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Eine große (Zone oder Bäume) und zwei bunte, möglichst andere als gestern. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
 ## - Was war zuletzt?: wer nach mehr als einer halben Stunde wiederkommt, sieht seine letzten Taten, die letzten Bilder und das nächste Ziel.
 ##   Nach zwei Wochen erklärt Lumi das Wichtigste noch einmal.
 ## - 100 Prozent: alles, was man sammeln und schaffen kann, mit Balken. Fenster: Buch [J].
-## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
+## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool, besuch: [geheime Orte von heute]}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
 
 const PAUSE_S := 1800
 const LANG_S := 14 * 86400
@@ -12,7 +12,7 @@ const TAKT := 5.0
 const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine Stelle, ziel genau dorthin."],
 	["st_muehle", "Holz", "Ist der Rucksack voll, bring das Holz zu einem grünen Kreis im Camp."],
 	["st_schmiede", "Axt", "In der Schmiede wird deine Axt besser. Das hilft am meisten."],
-	["t_zone", "Neue Zone", "Fällt den Wächter, sammelt Geld und öffnet die Hecke."],
+	["t_zone", "Neue Zone", "Fällt Bäume, bis euer Level reicht. Fällt dann den Wächter und öffnet die Hecke."],
 	["f_buch", "Verirrt?", "Die Karte oben rechts zeigt dir immer genau ein Ziel. Die Pfeile am Boden führen hin."]]
 
 var acc := 0.0
@@ -42,21 +42,89 @@ func wert(art: String) -> int:
 			return int(main.unlocked_zone)
 		"baum":
 			return _baeume()
+		"eck":
+			return main.draussen.ecken.zahl_gefunden()
+		"besuch":
+			return main.prog.get("heute", {}).get("besuch", []).size()
+		"zettel":
+			return int(main.prog.get("wn", {}).get("zettel", {}).get("zahl", 0))
+		"taverne":
+			return fk.taverne.ruf()
+		"lied":
+			return int(main.prog.get("bandlieder", 0))
+		"tour":
+			return fk.bandtour.daten().n.values().reduce(func(s, x): return int(s) + int(x), 0)
+		"konzert":
+			return fk.konzert.daten().get("s", {}).size()
+		"museum":
+			return fk.museum.gesamt()
 	return main.prog.get("erf", []).size() + main.prog.get("lustig", []).size() + fk.kapitel.fertig()
+
+
+## Was heute überhaupt geht: Art -> wie viel
+func bunte() -> Dictionary:
+	var e: Node = main.draussen.ecken
+	var offen_ := 0
+	var bekannt := 0
+	for i in e.plaetze().size():
+		if e.stand_von(i) == 2:
+			bekannt += 1
+		elif i / e.JE_ZONE < main.unlocked_zone:
+			offen_ += 1
+	var out := {"neu": 2}
+	if offen_ > 0:
+		out["eck"] = 1
+	if bekannt >= 4:
+		out["besuch"] = 3
+	if main.draussen.neu.frei("zettel"):
+		out["zettel"] = 2
+	if fk.taverne.node and fk.taverne.node.visible:
+		out["taverne"] = 2
+	if fk.bandheld.offen():
+		out["lied"] = 3
+	if fk.bandtour.offen() and main.draussen.wald.RAST.any(func(z): return z <= int(main.unlocked_zone) and not fk.bandtour.war_erst(z)):
+		out["tour"] = 1
+	if fk.konzert.offen() and fk.konzert.hindernis() == "":
+		out["konzert"] = 1
+	if fk.museum.gesamt() > 0 and fk.museum.gesamt() + 6 < _museum_alle():
+		out["museum"] = 2
+	return out
 
 
 ## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
+	var gestern: Array = ziele().map(func(x): return x[0])
 	var z: int = main.unlocked_zone
-	var hin: int = mini(z + (3 if z < 3 else 2), main.MAX_ZONE)
+	var hin: int = mini(z + (3 if z < 3 else 2), main.probe.grenze())  # in der Probe nie ein Ziel hinter dem letzten Tor
 	var lv := int(main.prog.get("lvl", 0))
 	var b := 0.0
 	for i in 3:
 		b += main.xp_need(lv + i)
-	var out := [["baum", _baeume() + clampi(int(round(b * 0.8 / 50.0)) * 50, 100, 1500), _baeume()], ["neu", wert("neu") + 2, wert("neu")]]
-	if hin > z:
-		out.push_front(["zone", hin, z])
+	var out := [["baum", _baeume() + clampi(int(round(b * 0.8 / 50.0)) * 50, 100, 1500), _baeume()]]
+	if hin > z and not "zone" in gestern:
+		out = [["zone", hin, z]]
+	var da_ := bunte()
+	var arten: Array = da_.keys()
+	arten.shuffle()
+	arten.sort_custom(func(x, y): return int(x in gestern) < int(y in gestern))  # was gestern dran war, nur im Notfall
+	for a in arten.slice(0, 2):
+		var von := 0 if a == "besuch" else wert(a)
+		out.append([a, von + int(da_[a]), von])
 	return out
+
+
+## Host: wer an einem schon bekannten geheimen Ort steht, hat ihn heute besucht
+func _besuche(h: Dictionary) -> void:
+	if not ziele().any(func(z): return z[0] == "besuch" and not geschafft(z)):
+		return
+	var e: Node = main.draussen.ecken
+	var b: Array = h.get("besuch", [])
+	for p in main.players_node.get_children():
+		for i in e.plaetze().size():
+			if e.stand_von(i) == 2 and not i in b.map(func(x): return int(x)) and main._flat(p.global_position).distance_to(main._flat(e.ort(i).p)) < e.R + 2.0:
+				b.append(i)
+				h["besuch"] = b
+				main.sync_prog.rpc(main.prog)
 
 
 func ziele() -> Array:
@@ -73,29 +141,51 @@ func ziel_text(z: Array) -> String:
 			return tr("Öffnet Zone %d" % int(z[1]))
 		"baum":
 			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
+		"eck":
+			return tr("Findet einen geheimen Ort")
+		"besuch":
+			return tr("Besucht drei geheime Orte wieder")
+		"zettel":
+			return tr("Erfüllt zwei Wünsche vom Zettelbaum")
+		"taverne":
+			return tr("Bringt zwei Bestellungen in die Taverne")
+		"lied":
+			return tr("Spielt drei Lieder mit der Band")
+		"tour":
+			return tr("Fahrt mit dem Band-Wagen in den Wald")
+		"konzert":
+			return tr("Gebt ein großes Konzert")
+		"museum":
+			return tr("Bringt zwei neue Stücke ins Museum")
 	return tr("Holt zwei Erfolge oder Medaillen")
 
 
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
 func kurz() -> String:
 	var l := ziele()
-	if l.is_empty():
+	if l.is_empty() or main.unlocked_zone < 2:  # in den ersten Minuten hilft "Öffnet Zone 4" niemandem
 		return ""
 	var n := l.filter(func(z): return geschafft(z)).size()
 	if n == l.size():
 		return tr("Heute: alles geschafft!")
 	for z in l:
 		if not geschafft(z):
-			var stand := "" if z[0] == "zone" else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
+			var stand := "" if z[0] == "zone" or int(z[1]) - int(z[2]) == 1 else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
 			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
 	return ""
 
 
 func _host() -> void:
 	var h := daten("heute")
+	for z in h.get("ziele", []):  # neue Runde: manches zählt wieder von vorn
+		if wert(z[0]) < int(z[2]):
+			z[1] = int(z[1]) - int(z[2]) + wert(z[0])
+			z[2] = wert(z[0])
+	_besuche(h)
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
 		h["d"] = tag_nr()
 		h["ziele"] = neue_ziele()
+		h["besuch"] = []
 		h["fertig"] = false
 		main.sync_prog.rpc(main.prog)
 	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
@@ -120,7 +210,7 @@ func _host() -> void:
 func heute_fertig() -> void:
 	if headless:
 		return
-	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Morgen gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
+	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
 	if main.local_player:
 		main._firework_launch(main.local_player.global_position + Vector3(2, 1, 2))
 
@@ -216,26 +306,47 @@ func heute_kachel(ob: Control) -> void:
 
 # ---------------------------------------------------------------- 100 Prozent
 
+const NUR_ZU_ZWEIT := ["rempler", "schenker"]  # aus lustig.LISTE
+
 ## Die einzige Zählung für 100 Prozent (Buch [J], Ur-Altar, verrückter Modus in runde.gd): fürs ganze Team, beim Host und beim Gast gleich.
 ## [Bild, Name, geschafft, alle, wo es das gibt]
 func alles() -> Array:
 	var p: Dictionary = main.prog
 	var m = main
 	var mega: bool = not p.get("denkmal", []).is_empty()  # einmal geschafft gilt auch in der neuen Runde
+	var mit: bool = "team" in p.get("erf", [])  # war je ein Mitspieler da? Wer immer allein spielt, soll 100 % auch schaffen
 	var insel_n: int = m.draussen.insel.ort.ZIELE.size()
 	return [["t_zone", "Zonen", m.MAX_ZONE if mega else int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
-		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz oben im Norden."],
+		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz am Ende vom Waldweg."],
 		["w_pinguin", "Winterinsel", mini(int(m.draussen.insel.st("ziel")), insel_n), insel_n, "Baut nach dem Mega-Baum ein Schiff und fahrt hin."],
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
-		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
-		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
+		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size() - int(not mit), "Sie stehen als Pokale im Regal bei der Rangliste."],
+		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.filter(func(e): return mit or not e[0] in NUR_ZU_ZWEIT or fk.lustig.hat(e[0])).size(), "Macht lauter unvernünftige Sachen."],
 		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
 		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
 		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
 		["item_fossil", "Museum", fk.museum.gesamt(), _museum_alle(), "Bringt eure Funde zum Kurator."],
 		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return ([m.my_name] + m.stats.keys()).any(func(n): return m.geschichten.badge_has(b[0], str(n)))).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
-		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]]
+		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]] + neue()
+
+
+## Update 198: was es sonst noch zu entdecken gibt. Zeilen gehören hier unten hin, die Liste oben ist der alte Stand (_festhalten)
+func neue() -> Array:
+	var p: Dictionary = main.prog
+	var bl := 0  # das Blätter-Album hat jeder für sich, fürs Team zählt das vollste
+	for n in p.get("blatt", {}):
+		bl = maxi(bl, fk.natur.blaetter.zahl(n))
+	var ecken_n: int = main.draussen.ecken.plaetze().size()
+	return [["x_lichtung", "Geheime Orte", mini(ecken_n, maxi(main.draussen.ecken.zahl_gefunden(), int(p.get("eck", {}).get("best", 0)))), ecken_n, "Im Wald leuchtet ein Fragezeichen, wenn einer in der Nähe ist."],
+		["f_sprechen", "Geschichten der Zonen-Leute", range(1, main.MAX_ZONE + 1).filter(func(z): return fk.zonenleute.fertig(z)).size(), main.MAX_ZONE, "In jeder Zone braucht jemand Hilfe."],
+		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
+		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
+		["katze", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
+		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
+		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
+		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
+		["ww_sumo", "Bronze an den Spaß-Dingen", fk.spassrekorde.DINGE.keys().filter(func(wo): return fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size(), "Neben jedem großen Ding hängt eine Rekord-Tafel."]]
 
 
 func _museum_alle() -> int:
@@ -245,12 +356,26 @@ func _museum_alle() -> int:
 	return n
 
 
+## Wer die 100 Prozent einmal hatte, behält sie: Neues zum Entdecken nimmt niemandem etwas weg (prog.hundert, der Host merkt es sich)
 func prozent() -> float:
+	return 100.0 if int(main.prog.get("hundert", 0)) == 1 else _schnitt(alles())
+
+
+static func _schnitt(l: Array) -> float:
 	var s := 0.0
-	var l := alles()
 	for e in l:
 		s += clampf(float(e[2]) / maxf(1.0, float(e[3])), 0.0, 1.0)
 	return 100.0 * s / l.size()
+
+
+## Host: alte Spielstände zählen beim ersten Laden noch einmal nach der alten Liste, der verrückte Modus gab es auch nur mit 100 Prozent
+func _festhalten() -> void:
+	if int(main.prog.get("hundert", 0)) == 1:
+		return
+	var l := alles()
+	if not main.prog.has("hundert"):
+		l = l.slice(0, l.size() - neue().size())
+	main.prog["hundert"] = int(_schnitt(l) > 99.99 or main.draussen.insel.runde.wild())
 
 
 func inhalt(ob: Control) -> void:
@@ -286,20 +411,51 @@ func _process(delta: float) -> void:
 		return
 	acc = 0.0
 	daten("da")
+	_festhalten()
 	_host()
 
 
 func selbsttest() -> Array:
 	var f := []
+	var hundert: Variant = main.prog.get("hundert")  # Update 198: alte 100 Prozent bleiben, auch wenn die Liste wächst
+	main.prog["hundert"] = 1
+	if prozent() < 100.0 or neue().any(func(e): return int(e[3]) < 5):
+		f.append("rueckkehr 100 Prozent %s" % [neue()])
+	main.prog["hundert"] = 0
+	_festhalten()
+	if int(main.prog.hundert) != 0 or prozent() >= 100.0:
+		f.append("rueckkehr 100 Prozent zu früh")
+	main.prog.erase("hundert")
+	if hundert != null:
+		main.prog["hundert"] = hundert
 	var alt := [main.prog.get("heute", {}).duplicate(true), main.prog.get("da", {}).duplicate(true), main.unlocked_zone, main.stats.duplicate(true), main.money, fk.momente.liste().duplicate(true)]
 	main.unlocked_zone = 6
 	main.stats = {"Testhilde": {"baeume": 40}}
-	main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
+	main.prog["heute"] = {}
+	var arten := {}
+	for i in 12:  # zwölf Tage: immer drei verschiedene, nie nur dieselben
+		var war_ := ziele().map(func(z): return z[0])
+		main.prog.heute["ziele"] = neue_ziele()
+		var jetzt := ziele().map(func(z): return z[0])
+		if jetzt.size() != mini(3, bunte().size() + 1) or jetzt.size() != jetzt.reduce(func(s, a): return s if a in s else s + [a], []).size() or ziele().any(func(z): return geschafft(z) and z[0] != "besuch") or ziele().any(func(z): return z[0] != "neu" and ziel_text(z) == tr("Holt zwei Erfolge oder Medaillen")):
+			f.append("heute %s nach %s" % [ziele(), war_])
+		for a in jetzt:
+			arten[a] = true
+	if arten.size() < mini(5, bunte().size() + 1):
+		f.append("heute immer dasselbe %s" % [arten.keys()])
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
+	_host()
+	if int(ziele()[0][1]) != wert("eck") + 1:
+		f.append("heute nach neuer Runde %s" % [ziele()])
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["zone", 8, 6], ["baum", 140, 40], ["neu", wert("neu") + 2, wert("neu")]], "fertig": false}
 	var l := ziele()
-	if l.size() != 3 or l.any(func(z): return geschafft(z)) or kurz() == "":
+	if l.any(func(z): return geschafft(z)) or kurz() == "":
 		f.append("heute %s" % [l])
-	main.unlocked_zone = int(l[0][1])
-	main.stats.Testhilde.baeume = int(l[1][1])
+	for z in l:
+		if z[0] == "zone":
+			main.unlocked_zone = int(z[1])
+		elif z[0] == "baum":
+			main.stats.Testhilde.baeume = int(z[1])
 	main.prog["erf"] = main.prog.get("erf", []) + ["x1", "x2"]
 	if not ziele().all(func(z): return geschafft(z)):
 		f.append("heute nicht geschafft %s" % [ziele()])
@@ -315,6 +471,19 @@ func selbsttest() -> Array:
 	var pz := prozent()
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
+	var war := [main.prog.get("erf", []), main.prog.get("lustig", [])]
+	var voll := func(name: String) -> bool:
+		var e: Array = alles().filter(func(x): return x[1] == name)[0]
+		return int(e[2]) == int(e[3])
+	main.prog["erf"] = main.ERFOLGE.map(func(e): return e[0]).filter(func(x): return x != "team")
+	main.prog["lustig"] = fk.lustig.LISTE.map(func(e): return e[0]).filter(func(x): return not x in NUR_ZU_ZWEIT)
+	if not voll.call("Erfolge") or not voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: allein nicht zu schaffen")
+	main.prog.erf.append("team")
+	if not voll.call("Erfolge") or voll.call("Quatsch-Medaillen"):
+		f.append("100 Prozent: mit Mitspieler zählen die Medaillen zu zweit nicht")
+	main.prog["erf"] = war[0]
+	main.prog["lustig"] = war[1]
 	main.prog["heute"] = alt[0]
 	main.prog["da"] = alt[1]
 	main.unlocked_zone = alt[2]

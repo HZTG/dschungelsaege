@@ -4,9 +4,10 @@ extends Node
 ## - Jeden Abend sitzt ein anderer Gast auf dem Stamm am Feuer. [E] plaudern, einmal am Abend hat er eine Kleinigkeit dabei.
 ## - Jeden dritten Tag spaziert der feine Herr von Zapfenstein aus der Stadt ins Camp und stolpert über alles. [E] hilft ihm hoch.
 ##   Sein Weg hängt nur an der Tageszeit, darum sehen ihn alle Rechner an derselben Stelle.
-## - Klatsch-Brett am Platz: was ihr gestern getrieben habt. Der Host schreibt es am Morgen.
+## - Zettel-Brett am Platz, das einzige Brett im Camp (Update 194): oben eure Zettel (team.gd), unten der Klatsch von gestern. Den schreibt der Host am Morgen.
 ## - Post: Leute, denen ihr geholfen habt, schreiben Briefe (dorf.req_brief fragt brief()).
-## Daten: main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
+## - Habt ihr mit der Band ein ganzes Lied gut gespielt, summen die Leute im Camp es am nächsten Tag vor sich hin.
+## Daten: main.prog.summen {Tag als Text: Titel} (gespielt an dem Tag), main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
 
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
@@ -31,9 +32,13 @@ const HERR_WEG := [Vector3(-66, 0, 1.6), Vector3(-15.5, 0, 1.6), Vector3(-15.5, 
 const STOLPER := ["Huch! Wer legt denn hier einen Stein hin?", "Uff! Das war Absicht vom Boden!", "Meine Hose! Die war aus Paris!", "Hoppla! Bei uns in der Stadt ist alles flach.", "Autsch! War das eine Wurzel oder ein Tier?", "Nanu! Ich bin über meinen eigenen Stock gestolpert.", "Es ist nichts passiert! Fast nichts!"]
 const GEHT := ["Guten Tag! Wo geht es hier zum Fahrstuhl?", "Herrlich, diese Luft! Hatschi!", "Und das macht ihr alles mit der Hand?", "Kann man den Dschungel auch leiser stellen?", "Ich nehme zwei Bäume. Bitte einpacken!"]
 
+const SUMM_TAKT := 38.0      # Sekunden von einem Summen zum nächsten, jeder fängt zu einer anderen Zeit an
+const SUMM_LANG := 9000      # so viele Millisekunden vom Anfang des Lieds
+const SUMM_WEIT := 16.0
+
 var main: Node
 var fk: Node
-var node: Node3D = null      # Klatsch-Brett
+var node: Node3D = null      # Zettel-Brett
 var headless := DisplayServer.get_name() == "headless"
 var zettel: Array = []
 var zettel_key := ""
@@ -43,6 +48,7 @@ var gast_satz := 0
 var gast_t := 0.0
 var opa_blase: Label3D
 var opa_text: Array = []
+var opa_ort := Vector3.INF
 var opa_t := 0.0
 var opa_nacht := -1
 var opa_i := -1
@@ -51,6 +57,10 @@ var herr_i := -1
 var acc := 0.0
 var fenster := "brett"
 var brief_jetzt: Array = []
+var summ_p: AudioStreamPlayer3D
+var summ_titel := ""
+var summ_noten: Array = []   # [[ms, Dauer, Ton]]
+var summ_i := -1
 
 
 # ---------------------------------------------------------------- Zeit
@@ -72,10 +82,12 @@ func abend() -> bool:
 
 func bauen() -> void:
 	node = Node3D.new()
-	node.name = "KlatschBrett"
+	node.name = "ZettelBrett"
 	main.add_child(node)
 	main.lager_platz(node, PLATZ)
 	fk.teil(node, GLB, "KlatschBrett", Vector3.ZERO)
+	fk.teil(node, "tafeln", "BrettTitel", Vector3(0, 2.17, -0.13))
+	fk.schild(node, "ZETTEL-BRETT", Vector3(0, 2.17, -0.175), 30, Color(0.25, 0.14, 0.05))
 	fk.kollision(node, [[Vector3(2.2, 2.3, 0.25), Vector3(0, 1.15, 0)]])
 	for i in 6:
 		var x: float = [-0.62, 0.0, 0.62][i % 3]
@@ -111,45 +123,47 @@ func _process(delta: float) -> void:
 	_gast(delta, lp)
 	_opa(delta, lp)
 	_herr(lp)
+	_summen(lp)
 
 
 # ---------------------------------------------------------------- Opa erzählt
 
-## Alle Hinweise, die gerade stimmen: [Text]. Nur Dinge, die es gibt und die noch keiner gefunden hat
+## Alle Hinweise, die gerade stimmen: [Text, Ort (INF = keiner)]. Nur Dinge, die es gibt und die noch keiner gefunden hat
 func hinweise() -> Array:
 	var h := []
 	var g: Node = main.geschichten
 	for k in g.BILD_ZONES.size():
 		if g.BILD_ZONES[k] <= main.unlocked_zone and not k in main.prog.get("bilder", []):
-			h.append("Im Wald %s hat jemand an einen Felsen gemalt. Ich war es nicht." % _richtung(g.bild_pos(k)))
+			h.append(["Tief im Wald hat jemand an einen Felsen gemalt. Ich war es nicht.", g.bild_pos(k)])
 	for k in main.prog.get("bilder", []):
 		if not k in main.prog.get("schaetze", []):
-			h.append("Neben dem gemalten Felsen %s liegt etwas in der Erde. Schaut euch das Bild genau an." % _richtung(g.bild_pos(int(k))))
+			h.append(["Neben einem gemalten Felsen liegt etwas in der Erde. Schaut euch das Bild genau an.", g.bild_pos(int(k))])
 	for z in range(1, mini(main.unlocked_zone, fk.zonenleute.LEUTE.size() - 1) + 1):
 		if not fk.zonenleute.fertig(z):
-			h.append("In der Zone %s wartet %s. Geht mal hin, bevor der noch Moos ansetzt." % [main.ZONES[z].name, fk.zonenleute.LEUTE[z].n])
+			h.append(["In der Zone %s wartet %s. Geht mal hin, bevor der noch Moos ansetzt." % [main.ZONES[z].name, fk.zonenleute.LEUTE[z].n], fk.zonenleute.ort(z).p])
 	for z in range(1, mini(main.unlocked_zone, 25) + 1):
 		if not z in fk.musikanten.lieder():
-			h.append("In der Zone %s spielt einer ganz allein Musik. Hört ihm doch mal zu." % main.ZONES[z].name)
+			h.append(["In der Zone %s spielt einer ganz allein Musik. Hört ihm doch mal zu." % main.ZONES[z].name, Vector3.INF])
 	if fk.camptiere.tapir_wartet():
-		h.append("Im Wald %s quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!" % _richtung(fk.camptiere.tapir_ort()))
+		h.append(["Im Wald quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!", fk.camptiere.tapir_ort()])
+	if fk.tierhof.nest_ort() != Vector3.INF:  # Update 170
+		h.append(["Im Wald piept etwas in einem Nest. Ich komme da mit dem Rücken nicht runter.", fk.tierhof.nest_ort()])
 	if main.unlocked_zone >= 5 and main.leben.enten_found().size() < main.leben.ENTEN_N:
-		h.append("Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.")
+		h.append(["Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.", Vector3.INF])
 	return h
-
-
-func _richtung(p: Vector3) -> String:
-	var d: Vector3 = p - main.FIRE_POS
-	return ["im Osten", "im Südosten", "im Süden", "im Südwesten", "im Westen", "im Nordwesten", "im Norden", "im Nordosten"][posmod(roundi(atan2(d.z, d.x) / (TAU / 8.0)), 8)]
 
 
 const OPA_AN := ["Setzt euch hin und kaut leise.", "Ihr schon wieder. Na gut, einmal noch.", "Früher war das Feuer größer. Egal. Hört zu.", "Ich erzähl das nur, weil mir langweilig ist.", "Wer schnarcht, fliegt raus. Also:"]
 const OPA_AUS := ["So. Und jetzt ab ins Bett.", "Mehr sag ich nicht. Ich bin müde.", "Und zieht euch was Warmes an, ihr Holzköpfe.", "Aber passt auf euch auf. Sonst muss ich euch suchen.", "Grins nicht so. Das war ernst."]
 
+## [Anfang, Hinweis, Schluss, Ort zum Hinweis]
 func opa_stueck(n: int) -> Array:
 	var h := hinweise()
-	var mitte: String = h[n * 7 % h.size()] if not h.is_empty() else "Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch."
-	return [OPA_AN[n % OPA_AN.size()], mitte, OPA_AUS[n * 3 % OPA_AUS.size()]]
+	var wahl: Array = h[n * 7 % h.size()] if not h.is_empty() else ["Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch.", Vector3.INF]
+	var alt: String = preload("res://runde_gedaechtnis.gd").opa(main, n)
+	if alt != "":
+		wahl = [alt, Vector3.INF]
+	return [OPA_AN[n % OPA_AN.size()], wahl[0], OPA_AUS[n * 3 % OPA_AUS.size()], wahl[1]]
 
 
 func _opa(delta: float, lp: Vector3) -> void:
@@ -159,9 +173,10 @@ func _opa(delta: float, lp: Vector3) -> void:
 	if opa_blase == null:
 		opa_blase = fk.blase(opa, 2.75)
 	if opa_text.is_empty():
-		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "":
+		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "" and not fk.bandheld.spiele:
 			opa_nacht = nacht()
 			opa_text = opa_stueck(nacht())
+			opa_ort = opa_text.pop_back()
 			opa_t = 0.0
 			opa_i = -1
 		return
@@ -178,9 +193,11 @@ func _opa(delta: float, lp: Vector3) -> void:
 		opa_blase.text = opa_text[i]
 		opa_blase.visible = true
 		main.geschichten.opa_lbl.visible = false
-		main.play_sfx("pop", opa.global_position, -8.0, 0.55)
-		if i == 1:
+		main.play_sfx("ausruf", opa.global_position, -5.0, 0.8)
+		if i == 1 and lp.distance_to(opa.global_position) > 9.0:  # nah dran steht es schon in der Blase
 			main.notify_local(tr("Opa Ewald: ") + opa_text[1])
+		if i == 2 and opa_ort != Vector3.INF:
+			fk.wegvogel.danach(opa_ort)
 	opa.rotation.z = sin(opa_t * 5.0) * 0.03 * maxf(0.0, 1.0 - fposmod(opa_t, OPA_SATZ) / 3.0)  # wackelt beim Reden
 
 
@@ -191,11 +208,11 @@ func gast_nr() -> int:
 
 
 func _gast(delta: float, lp: Vector3) -> void:
-	var da: bool = abend() and lp.distance_to(gast_n.global_position) < 90.0
+	var da: bool = abend() and not fk.gasthuette.unterwegs() and lp.distance_to(gast_n.global_position) < 90.0
 	if not gast.is_empty() and (not da or gast.i != gast_nr()):
 		(gast.n as Node3D).queue_free()
 		gast = {}
-		if lp.distance_to(gast_n.global_position) < 40.0:
+		if lp.distance_to(gast_n.global_position) < 40.0 and not fk.gasthuette.unterwegs():  # sonst ist er aufgestanden
 			main.chips(gast_n.global_position + Vector3(0, 0.7, 0), Color(0.75, 0.7, 0.6), 12)
 	if not da:
 		return
@@ -370,7 +387,7 @@ func herr_helfen(s: int) -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- Klatsch-Brett
+# ---------------------------------------------------------------- Klatsch
 
 ## Morgens schreibt der Host auf, was gestern los war
 func _host_tag() -> void:
@@ -381,8 +398,101 @@ func _host_tag() -> void:
 		return
 	if int(k.get("tag", t)) == t or main.day_time < 0.24 or main.day_time > 0.6:
 		return
-	main.prog["klatsch"] = {"tag": t, "alt": _zahlen(), "zeilen": klatsch(k.alt, _zahlen(), t)}
+	var z := klatsch(k.alt, _zahlen(), t)
+	if ohrwurm() != "":
+		z = (["Heute summen alle \"%s\". Das war gestern aber auch schön an der Bühne!" % ohrwurm()] + z).slice(0, 6)
+	var letzte: Dictionary = preload("res://runde_gedaechtnis.gd").von(main)
+	if not letzte.is_empty() and not letzte.has("zettel"):  # der erste Morgen der neuen Runde
+		letzte["zettel"] = 1
+		z = (["Runde %d fängt an! Berta hat alle Schilder geputzt. Und keiner hat vergessen, wer %s ist." % [main.season, letzte.w]] + z).slice(0, 6)
+	main.prog["klatsch"] = {"tag": t, "alt": _zahlen(), "zeilen": z}
 	main.sync_prog.rpc(main.prog)
+
+
+# ---------------------------------------------------------------- Ohrwurm: das Lied der Band vom Tag davor
+
+## Host: dieses Lied wurde heute ganz und gut gespielt. prog wird gleich danach von bandheld.gd verschickt oder am Morgen mit dem Klatsch
+func ohrwurm_neu(titel: String) -> void:
+	var d := {str(tag()): titel}
+	if ohrwurm() != "":
+		d[str(tag() - 1)] = ohrwurm()
+	main.prog["summen"] = d
+
+
+## Was heute gesummt wird
+func ohrwurm() -> String:
+	return str(main.prog.get("summen", {}).get(str(tag() - 1), ""))
+
+
+## Anfang der Melodie, ab dem ersten Ton. Eigene Lieder der Spieler liegen nicht auf jedem Rechner, die summt keiner
+func melodie(titel: String) -> Array:
+	var i: int = fk.bandheld.lieder().find(titel)
+	var out := []
+	if i < 0:
+		return out
+	var d: PackedInt32Array = fk.bandheld._noten(i)
+	var stimme := -1
+	var erst := 0
+	for k in range(0, d.size(), 3):
+		if d[k] & main.juke.SATZ.META or d[k] & 128:
+			continue
+		if stimme < 0:
+			stimme = d[k] >> 8 & 31
+			erst = d[k + 1]
+		if d[k] >> 8 & 31 == stimme and d[k + 1] - erst < SUMM_LANG:
+			out.append([d[k + 1] - erst, d[k + 2], d[k] & 127])
+	return out
+
+
+## Wer im Camp summt, wenn er gerade da ist
+func summer() -> Array:
+	var l := [main.dorf.berta, main.dorf.opa]
+	for f in [fk.garten.rosi, fk.zeitung.figur, fk.harzkueche.figur, fk.papier.figur, fk.bienen.figur]:
+		l.append(f.get("n"))
+	return l
+
+
+## Jeder wiegt sich im Takt, solange er dran ist. Zu hören ist nur, wer am nächsten steht. Zeit kommt aus der Tageszeit: bei allen gleich
+func _summen(lp: Vector3) -> void:
+	var titel := ohrwurm()
+	if titel != summ_titel:
+		summ_titel = titel
+		summ_noten = melodie(titel)
+	var still: bool = summ_noten.is_empty() or main.is_night() or (main.juke.playing and lp.distance_to(main.FIRE_POS) < 40.0)  # nah an der Bühne hört man die Band
+	var nah := SUMM_WEIT
+	var wer: Node3D = null
+	var u := 0.0
+	var l := summer()
+	for i in l.size():
+		var n: Node3D = l[i]
+		if n == null:
+			continue
+		var ms := fposmod(main.day_time * TAG_S + i * 11.0, SUMM_TAKT) * 1000.0
+		var dran: bool = not still and ms < SUMM_LANG
+		n.rotation.z = lerpf(n.rotation.z, sin(ms * 0.0042) * 0.07 if dran else 0.0, 0.1)
+		var weit := lp.distance_to(n.global_position)
+		if dran and weit < nah and n.is_visible_in_tree():
+			nah = weit
+			wer = n
+			u = ms
+	if wer == null:
+		summ_i = -1
+		return
+	var j := -1
+	while j + 1 < summ_noten.size() and summ_noten[j + 1][0] <= u:
+		j += 1
+	if j == summ_i or j < 0 or j == summ_i - 1:  # - 1: der Host stellt die Uhr der Gäste ab und zu ein wenig nach
+		return
+	summ_i = j
+	if summ_p == null:
+		summ_p = AudioStreamPlayer3D.new()
+		summ_p.unit_size = 4.0
+		summ_p.max_distance = SUMM_WEIT + 4.0
+		summ_p.bus = main.juke.band_bus()
+		main.add_child(summ_p)
+	summ_p.global_position = wer.global_position + Vector3(0, 1.5, 0)
+	var k: Array = main.juke.klang(main.juke.FLOETE + main.juke.SATZ.in_lage(int(summ_noten[j][2]), 63, 86))
+	main.juke.halte(summ_p, k[0], k[1] * 0.5, -9.0, int(summ_noten[j][1]))  # die Flöte eine Oktave tiefer klingt wie Summen
 
 
 func _zahlen() -> Dictionary:
@@ -447,7 +557,14 @@ func zeilen() -> Array:
 
 
 func _zettel() -> void:
-	var z := zeilen()
+	var z := []  # oben drei Zettel (offene zuerst), unten drei Zeilen Klatsch
+	var l: Array = fk.team.zettel()
+	for t in (l.filter(func(q): return not q.da) + l.filter(func(q): return q.da)).slice(0, 3):
+		z.append(("✓ " if t.da else "") + fk.team.zettel_text(t) + ("" if str(t.key) == "" else "\n%d / %d" % [fk.team.stand_von(t), int(t.soll)]))
+	if z.is_empty():
+		z = ["", "Noch kein Zettel. Häng einen auf!"]
+	z.resize(3)
+	z = z.map(func(t): return t if t else "") + zeilen().slice(0, 3)
 	var key := str(z)
 	if key == zettel_key:
 		return
@@ -467,7 +584,7 @@ func brief(nm: String) -> Array:
 			var wer: String = zl.LEUTE[z].n
 			b.append([wer, ["Lieber %s, bei mir ist alles gut, dank dir. Die Laterne brennt noch jeden Abend. Komm doch mal wieder vorbei!", "Hallo %s! Ich erzähle hier allen von dir. Inzwischen bist du drei Meter groß und hast zwei Bärte.", "%s, ich wollte nur mal Danke sagen. Ich habe dir etwas in den Umschlag gesteckt. Nicht viel, aber von Herzen."][z % 3] % nm])
 	var sk: Dictionary = main.prog.get("sk", {}).get("kunden", {})
-	var post := {"mara": ["Bootsbauerin Mara", "Ahoi %s! Das Boot schwimmt! Meistens sogar richtig herum. Viele Grüße vom Wasser."], "bruno": ["Imker Bruno", "Summ, %s! Die Bienen fragen nach dir. Ich habe gesagt, du hast viel zu tun. Sie haben beleidigt gesummt."],
+	var post := {"mara": ["Bootsbauerin Mara", "Ahoi %s! Das Boot schwimmt! Meistens sogar richtig herum. Viele Grüße vom Wasser."], "bruno": ["Imker Moritz", "Summ, %s! Die Bienen fragen nach dir. Ich habe gesagt, du hast viel zu tun. Sie haben beleidigt gesummt."],
 		"lotte": ["Schnitzerin Lotte", "Guten Tag %s! Ich habe dich geschnitzt. Die Nase ist etwas groß geworden. Der Rest stimmt."]}
 	for k in post:
 		if int(sk.get(k, 0)) > 0:
@@ -500,7 +617,7 @@ func brief_da(b: Array, beilage: String) -> void:
 		return
 	brief_jetzt = [str(b[0]), str(b[1]), beilage]
 	fenster = "brief"
-	main.play_sfx("pop", null, -4.0, 1.3)
+	main.play_sfx("papier", null, 0.0, 1.0)
 	fk.oeffnen(self, main.dorf.POST_POS)
 
 
@@ -526,7 +643,7 @@ func prompt(t: Array) -> String:
 			return "[E] Dem feinen Herrn aufhelfen" if t[1] else "[E] Guten Tag sagen"
 		"gast":
 			return "[E] Mit %s plaudern" % GAESTE[gast.i][1] if not gast.is_empty() else ""
-	return "[E] Klatsch von gestern lesen"
+	return "[E] Zettel-Brett: Zettel und Klatsch"
 
 
 func use(t: Array) -> void:
@@ -547,8 +664,7 @@ func use(t: Array) -> void:
 			main.play_sfx("pop", gast_n.global_position, -8.0, 0.8)
 			req_gast.rpc_id(1)
 		_:
-			fenster = "brett"
-			fk.oeffnen(self, node.global_position)
+			fk.team.zeig("zettel", node.global_position)
 
 
 func fill() -> void:
@@ -565,7 +681,7 @@ func fill() -> void:
 			for b in alt:
 				g.kachel(body, "f_brief", g.GOLD, str(b[0]), g.roh(str(b[1])), [], "card_off", -1, true)
 		return
-	main.overlay_title.text = "KLATSCH-BRETT"
+	main.overlay_title.text = "ZETTEL-BRETT"
 	fk.team.brett_reiter(1)
 	g.hinweis(body, "Das erzählt man sich im Camp über gestern.")
 	var ra: GridContainer = g.raster(body)
@@ -582,10 +698,10 @@ func fill() -> void:
 func selbsttest() -> Array:
 	var f := []
 	var h := hinweise()
-	if h.is_empty() or h.any(func(x): return "%" in x):
+	if h.is_empty() or h.any(func(x): return "%" in x[0] or not x[1] is Vector3):
 		f.append("campleute Opas Hinweise: %d" % h.size())
 	for n in 12:
-		if opa_stueck(n).size() != 3:
+		if opa_stueck(n).size() != 4:
 			f.append("campleute Opas Stück")
 	var z := klatsch({"_zone": 1, "_lied": 0, "Ada": [5, 0, 0, 0, 0, 0]}, {"_zone": 2, "_lied": 1, "Ada": [45, 3000, 1, 2, 1, 1], "Bo": [3, 0, 0, 0, 0, 0]}, 3)
 	if z.size() != 6 or not "Ada" in str(z) or not "40" in str(z) or "%" in str(z):
@@ -595,7 +711,7 @@ func selbsttest() -> Array:
 		if not LP.auf_strasse(la[0]) or main.lplan.flaeche(la[0]) != "":
 			f.append("campleute Herr läuft bei %.2f durch %s" % [dz, main.lplan.flaeche(la[0])])
 	var alt := {}
-	for k in ["briefe", "gast", "tapir", "tag_limit"]:
+	for k in ["briefe", "gast", "tapir", "tag_limit", "summen", "klima"]:
 		alt[k] = main.prog.get(k)
 	var dt: float = main.day_time
 	var inv: Dictionary = main.inv.get(1, {}).duplicate()
@@ -615,6 +731,20 @@ func selbsttest() -> Array:
 	main.prog.erase("tag_limit")
 	if not herr_helfen(1) or herr_helfen(1):
 		f.append("campleute Herr Trinkgeld")
+	for titel in fk.bandheld.lieder():
+		var m := melodie(titel)
+		if m.size() < 5 or m[0][0] != 0 or m.any(func(x): return x[2] < 40 or x[2] > 96):
+			f.append("campleute Summen %s: %d Töne" % [titel, m.size()])
+	main.prog["klima"] = {"tage": 6}
+	main.prog.erase("summen")
+	ohrwurm_neu("A")
+	var gleich := ohrwurm()
+	main.prog["klima"] = {"tage": 7}
+	ohrwurm_neu("B")
+	var morgen := ohrwurm()
+	main.prog["klima"] = {"tage": 8}
+	if gleich != "" or morgen != "A" or ohrwurm() != "B":
+		f.append("campleute Ohrwurm %s" % str(main.prog.summen))
 	main.money = geld
 	main.inv[1] = inv
 	for k in alt:
@@ -657,6 +787,29 @@ func posen() -> void:
 			await get_tree().create_timer(1.6).timeout
 			use(["gast"])
 			await get_tree().create_timer(0.4).timeout])
+	ma.shot_posen.append(["l_summen", func():
+		ma.open_overlay("")
+		ma.day_time = 0.45
+		await get_tree().create_timer(0.5).timeout
+		ma.prog["klima"] = {"tage": 4}
+		ma.prog["summen"] = {"3": fk.bandheld.lieder()[0]}
+		while fposmod(ma.day_time * TAG_S, SUMM_TAKT) > 0.3:
+			ma.day_time += 0.0003
+		var b: Node3D = ma.dorf.berta
+		var vor := (b.get_parent() as Node3D).global_basis * Vector3.FORWARD
+		ma._pose(b.global_position + vor * 4.2, b.global_position + Vector3(0, 1.0, 0), -0.05)
+		var klingt := 0
+		var neigt := 0.0
+		for n in 34:
+			await get_tree().create_timer(0.1).timeout
+			klingt += int(summ_p != null and summ_p.playing)
+			neigt = maxf(neigt, absf(b.rotation.z))
+		print("SUMMEN Ton %d von %d, klingt %d von 34 mal, neigt bis %.3f" % [summ_i, summ_noten.size(), klingt, neigt])])
+	ma.shot_posen.append(["l_stammplatz", func():
+		ma.day_time = 0.45
+		ma.prog["stammplatz"] = {"0": {ma._pname(ma._my_id()): 500.0}, "1": {"Lena": 300.0}, "3": {"Maximilian": 300.0}}
+		ma._pose(feuer + Vector3(2.5, 0.1, 1.9), feuer + Vector3(2.5, 0.3, 0.0), -0.75)
+		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["l_opa", func():
 		opa_nacht = -1
 		ma._pose(feuer + Vector3(1.4, 0, -0.6), ma.geschichten.opa_pos() + Vector3(0, 1.4, 0), 0.05)

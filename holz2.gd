@@ -94,14 +94,6 @@ func bauen() -> void:
 	ta.add_child(tafel)
 	stand = Node3D.new()
 	main.add_child(stand)
-	var schild := Label3D.new()
-	schild.text = "Karren-Stand"
-	schild.font_size = 56
-	schild.outline_size = 10
-	schild.position = Vector3(0, 2.4, -1.2)
-	schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	schild.add_to_group("wname")
-	stand.add_child(schild)
 	_lage()
 	_turm_zeigen(false)
 
@@ -113,26 +105,6 @@ func _lage() -> void:
 	if stand:
 		stand.position = stand_pos()
 		stand.rotation.y = stand_ry()
-
-
-func klaenge(rate: int) -> void:
-	# Ritsch: Messer kratzt durch Rinde
-	var n := int(rate * 0.35)
-	var b := PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		var kratz := 0.5 + 0.5 * sin(t * 40.0)
-		b[i] = randf_range(-1.0, 1.0) * kratz * (1.0 - t) * 0.55
-	main.sfx["ritsch"] = main._wav(b, rate)
-	# Rumpel: Schubkarre ueber Wurzeln
-	n = int(rate * 0.4)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (sin(TAU * 95.0 * float(i) / rate) * 0.5 + randf_range(-0.3, 0.3)) * exp(-t * 5.0) * (1.0 if fmod(t * 6.0, 1.0) < 0.5 else 0.4)
-	main.sfx["rumpel"] = main._wav(b, rate)
 
 
 # ================================================================ Ablauf
@@ -214,7 +186,7 @@ func _kick_tick(lp: Node3D, _delta: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_kick(id: int, dir: Vector3) -> void:
-	if not multiplayer.is_server() or not main.drops.has(id) or main.drops[id].type != "holz":
+	if not multiplayer.is_server() or not dir.is_finite() or not main.drops.has(id) or main.drops[id].type != "holz":
 		return
 	var p = main._player(main._sender())
 	var von: Vector3 = main.drops[id].node.position
@@ -673,7 +645,7 @@ func riese_weg(id: int, verkauft: bool) -> void:
 	if r.node:
 		if verkauft:
 			main.chips(r.node.global_position, Color(0.8, 0.6, 0.35), 30)
-			main.play_sfx("coin", r.node.global_position, 0.0, 0.8)
+			main.play_sfx("geldregen", r.node.global_position, 4.0, 1.0)
 		r.node.queue_free()
 
 
@@ -686,6 +658,8 @@ func _host_karren() -> void:
 		da[pid] = true
 		if not karren.has(pid):
 			karre_sync.rpc(pid, park_pos(karren.size() % 4), stand_ry() + PI, false, PackedByteArray(), -1)
+			if not karre_liste.get(pid, []).is_empty():  # Ladung vom letzten Mal
+				_karre_senden(pid)
 	for pid in karren.keys():
 		if not da.has(pid):
 			var k: Dictionary = karren[pid]
@@ -1022,7 +996,7 @@ func ritz_mult(idx: int) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_ritzen(idx: int, yaw: float) -> void:
-	if not multiplayer.is_server() or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
+	if not multiplayer.is_server() or not is_finite(yaw) or idx < 0 or idx >= main.t_pos.size() or main.t_state[idx] != 0:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)

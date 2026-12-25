@@ -207,7 +207,7 @@ func req_hack(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
 		return
 	last_hit[s] = now
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.25 * upg("spitze")) * (1.0 + 0.05 * main.ps(s, "kraft")) * (main.crit_mult() if crit else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.25 * upg("spitze")) * (main.crit_mult() if crit else 1.0)
 	var rest: float = maxf(0.0, float(hp.get(id, fels_max(id))) - dmg)
 	hp[id] = rest
 	xp_dazu(s, 1.0 + (1.0 if crit else 0.0))
@@ -263,6 +263,20 @@ func stufe_fx(n: int) -> void:
 		main.gh.banner("HACKEN-STUFE %d" % n, "Spitzhacke", _neu_text(n), Color(0.85, 0.65, 0.4), "wz_spitzhacke", "fanfare")
 
 
+## Host, aus welt6.sync_neu: wer dazukommt, sieht, welche Felsen schon zerbrochen oder angeschlagen sind
+func sync_neu(id: int) -> void:
+	felsen_stand.rpc_id(id, tot, hp)
+
+
+@rpc("authority", "reliable")
+func felsen_stand(t: Dictionary, h: Dictionary) -> void:
+	tot = t
+	hp = h
+	for id in felsen.keys():  # der nächste Blick in die Runde baut sie richtig auf
+		felsen[id].node.queue_free()
+	felsen.clear()
+
+
 @rpc("authority", "call_local", "reliable")
 func fels_fx(id: int, rest: float, broke: bool) -> void:
 	hp[id] = rest
@@ -279,7 +293,7 @@ func fels_fx(id: int, rest: float, broke: bool) -> void:
 		main.chips(f.pos + Vector3(0, 0.8, 0), main.ITEMS[ERZE[int(f.tier)]].color, 20)
 		main.chips(f.pos + Vector3(0, 0.8, 0), Color(0.5, 0.5, 0.52), 16)
 		main.float_text(f.pos + Vector3(0, 2.0, 0), "KRACH!", Color(1, 0.8, 0.5), 70)
-		main.play_sfx("crit", f.pos)
+		main.play_sfx("erz", f.pos, -5.0)
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3(1.5, 0.1, 1.5), 0.25)
 		tw.tween_callback(func(): n.visible = false)
@@ -385,7 +399,7 @@ func eintraege() -> Array:
 		out.append({"id": "h_" + k, "icon": u.icon, "name": u.name, "stufe": s, "max": int(u.max), "effekt": "%s pro Stufe" % u.txt,
 			"farbe": Color(0.85, 0.6, 0.35), "lock": lock, "kann": kann, "preis": "%d %s + %s" % [int(ek[1]), main.ITEMS[ek[0]].name, main.fmt(p)],
 			"vorher": main.upgf._jetzt_danach(u.txt, s)[0], "nachher": main.upgf._jetzt_danach(u.txt, s)[1],
-			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.fen_takt.reicht(p)]],
 			"fehlt": "" if kann else ("Es fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 			"kaufen": func(): req_upg.rpc_id(1, k)})
 	return out

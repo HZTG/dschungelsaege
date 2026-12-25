@@ -373,7 +373,9 @@ func selbsttest() -> Array:
 			f.append("fotos rahmen %d eng" % i)
 		if main._on_trail(_rahmen_xf(i).origin, 1.0):
 			f.append("fotos rahmen %d auf dem Weg" % i)
-	_hinlegen()
+	for v in 5:  # der Platz wird gewürfelt, im Spiel gibt es auch immer wieder einen neuen Versuch
+		if not _s().has("i"):
+			_hinlegen()
 	if not _s().has("i"):
 		f.append("fotos liegt nicht")
 		return f

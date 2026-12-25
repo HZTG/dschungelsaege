@@ -11,17 +11,24 @@ extends Node
 ## Update 158: die Uhr hängt nicht mehr an der Bildrate (Rest-Zeit wird mitgenommen, höchstens SCHRITT Spielzeit je Bild),
 ## er kauft auch Waffen, Fähigkeiten und Transport, fällt am Ende den Mega-Baum und druckt "SIMBOT NEU" (was ist neu?) und
 ## je Zone die längste Strecke ohne etwas Neues ("SIMBOT LEER"). Der volle Weg läuft damit auf GitHub in einem Lauf.
+## --simrunden=N: nach dem Mega-Baum beginnt er die nächste Runde und spielt weiter, bis Runde N eine Stunde alt ist. "SIMBOT RUNDE"
+## zeigt je Runde, was vom Spielstand wieder von vorn anfängt, "SIMBOT STAND" ist der Spielstand am Ende der Runde und der Messung (gzip, base64).
+## --wurzelwaechter: alle Wächter kämpfen wie vor Update 199 (zum Vergleich der Kampf-Dauer).
+## --nebenbei: holt jeden Spieltag die ganze Erfahrung für Lieder, Fische und Hilfe dazu (der schnellste mögliche Fall).
+## --simstand=res://datei.json fängt mit einem solchen Spielstand an.
 
 var main: Node
 var stunden := 10.0
 var aktiv := false
 var uhr := 0.0
+var mess := [0.0, 0.0, 0.0, 0.0, 0.0]
 var warte := 0.0
 var zustand := "suchen"
 var ziel := -1
 var ziel_pos := Vector3.ZERO
 var schlaege := 0
 var schlaege_liste: Array = []
+var hackzeit := 0.0       # Sekunden am Baum in dieser Stunde
 var listen := {}      # Zone -> Array der Baum-Indizes, nah an der Mitte zuerst
 var zeiger := {}
 var lager_noetig := 0
@@ -32,25 +39,43 @@ var lager_dran := false
 var sonst_std := 0.0
 var spruenge := {}  # Betrag (gerundet) -> wie oft: zeigt, welche Quelle das meiste bringt
 var zone_alt := 1
+var spar_naechste := 600.0
+var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
+var waechter_ab := 0.0            # Uhr am Anfang des Kampfs
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
 const MAX_SCALE := 150.0
 var neu_t := 0.0          # wann zuletzt etwas Neues kam
 var neu_was := "Start"
+var kauf_t := 0.0
+var spar_t := 0.0
+var spar_leer := {}       # Zone -> Minuten ohne irgendeinen Kauf, auch ohne Schleifen
+var nichts_naechste := 0.0
+var nichts_t := 0.0
+var nichts := {}          # Zone -> Minuten am Stück, in denen das Geld für gar nichts reicht
+var kauf_leer := {}       # Zone -> [Minuten ohne Kauf, danach]
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
 var bilder := 0
+var gross := {}           # Länge aller Listen nach der ersten Stunde (technik)
+var runden := 1            # --simrunden
+var ab := 0.0             # uhr am Anfang dieser Runde
+var meld_n: Array = []    # Meldungen je 10 Minuten (ohne "hat Holz verkauft")
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--simbot="):
 			stunden = float(a.substr(9))
+		elif a.begins_with("--simrunden="):
+			runden = int(a.substr(12))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
+		elif a.begins_with("--domino="):
+			main.opa_domino = float(a.substr(9))
 
 
 func _process(delta: float) -> void:
@@ -60,6 +85,11 @@ func _process(delta: float) -> void:
 			Engine.time_scale = 25.0
 			Engine.max_physics_steps_per_frame = 16
 			Engine.max_fps = 0
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--simstand="):
+					main.save_path = a.substr(11)
+					main.load_game()
+			main.save_path = "user://sim.json"
 			main.hud2.set_process(false)  # Anzeige braucht hier niemand
 			geld_alt = main.money
 			zone_alt = main.unlocked_zone
@@ -68,6 +98,8 @@ func _process(delta: float) -> void:
 		return
 	uhr += delta
 	bilder += 1
+	meld_n.resize(maxi(meld_n.size(), int(uhr / 600.0) + 1))
+	meld_n[int(uhr / 600.0)] = main.meld.gezaehlt
 	Engine.time_scale = lerpf(Engine.time_scale, clampf(SCHRITT * Engine.time_scale / maxf(delta, 0.0001), 5.0, MAX_SCALE), 0.1)
 	_buchen()
 	if main.unlocked_zone != zone_alt:
@@ -75,10 +107,26 @@ func _process(delta: float) -> void:
 		zonen_t[zone_alt] = uhr / 3600.0
 		neu("Zone %d" % zone_alt)
 		print("SIMBOT ZONE %d nach %.2f Std (lvl %d, werkzeug %d %s, rucksack %d)" % [zone_alt, uhr / 3600.0, int(main.prog.get("lvl", 0)), main.tool_level, main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1)])
+	_reihen()
+	if uhr >= spar_naechste:  # reicht das Geld zu lang oder zu kurz?
+		spar_naechste += 600.0
+		var preise: Array = _optionen().map(func(o): return float(o[0]))
+		preise.sort()
+		print("SIMBOT GELD %.2f Std Zone %d: %s da, %d Wünsche, der billigste %s, Level fehlt %d" % [uhr / 3600.0, main.unlocked_zone, main.fmt(main.money), preise.size(), main.fmt(preise[0]) if preise.size() > 0 else "keiner", main.lvl_fehlt(main.unlocked_zone + 1)])
+	if "--wurzelwaechter" in OS.get_cmdline_user_args():
+		main.waechter.trick.erzwungen = ["wurzel"]
+	if uhr >= nichts_naechste:
+		nichts_naechste = uhr + 60.0
+		_brett_kauf()
+		if "--nebenbei" in OS.get_cmdline_user_args():  # Update 199: jemand holt jeden Tag alles an Erfahrung neben dem Hacken
+			while main.funktionen.erfahrung.geben(1, "lied") > 0:
+				pass
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0
-	if uhr >= stunden * 3600.0 or main.won:
+	if main.won and main.season < runden:
+		_neue_runde()
+	if uhr >= stunden * 3600.0 or main.won or runden > 1 and main.season >= runden and uhr - ab > 3600.0:
 		_ende()
 		return
 	warte -= delta
@@ -96,27 +144,190 @@ func _process(delta: float) -> void:
 				_waechter()
 
 
+## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Holzbrett bezahlt man, sobald es geht, der Weg zählt mit 30 s.
+func _brett_kauf() -> void:
+	if zustand == "waechter":  # der Kampf zählt nicht als Warten
+		nichts_t = uhr
+		spar_t = minf(uhr, spar_t + 60.0)
+		return
+	var w: Node = main.funktionen.wuensche
+	for id in w.offen():
+		if main.money >= w.preis(id):
+			w.kaufen(id, "Bot")
+			neu("Wunsch %s %d" % [id, w.teile(id)])
+			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+			spar_t = uhr
+			nichts_t = uhr
+			geld_alt = main.money
+			warte += 30.0
+			break
+	var preise: Array = _optionen().map(func(o): return float(o[0])).filter(func(x): return x > 0.0)
+	if not preise.is_empty() and main.money < preise.min():
+		nichts[main.unlocked_zone] = maxf(float(nichts.get(main.unlocked_zone, 0.0)), (uhr - nichts_t) / 60.0)
+	else:
+		nichts_t = uhr
+
+
 ## etwas Neues für den Spieler: merkt sich die längste Strecke ohne Neues in jeder Zone
 func neu(was: String) -> void:
 	var m := (uhr - neu_t) / 60.0
 	var z: int = main.unlocked_zone - (1 if was.begins_with("Zone ") else 0)
 	if m > float(leer.get(z, [0.0])[0]):
 		leer[z] = [m, neu_was, was]
+	if ["Bau ", "Wunsch", "Upgrade", "Ausbau", "Waffe", "Fähig", "Transport"].any(func(x): return was.begins_with(x)):  # vv-mitte: so lange wartet man auf den nächsten Kauf
+		var k := (uhr - kauf_t) / 60.0
+		if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
+			kauf_leer[main.unlocked_zone] = [k, was]
+		kauf_t = uhr
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
+
+
+## Der Mega-Baum ist geschafft: Bilanz, dann über den Ur-Altar in die nächste Runde
+func _neue_runde() -> void:
+	_bilanz()
+	_stand()
+	var vor: Dictionary = main.prog.duplicate(true)
+	main.req_prestige()
+	var anders: Array = vor.keys().filter(func(k): return not main.prog.has(k) or main.prog[k] != vor[k])
+	print("SIMBOT RUNDE %d beginnt: %s Geld, %d Blätter, Zone %d, Level %d. Neu angefangen: %s" % [main.season, main.fmt(main.money), main.blades, main.unlocked_zone, int(main.prog.get("lvl", 0)) + 1, anders])
+	while true:  # die goldenen Sägeblätter ausgeben, immer das Billigste
+		var kauf: Array = main.TALENTS.keys().filter(func(k): return main.talent_open(k) and main.tal(k) < int(main.TALENTS[k].max) and main.talent_cost(k) <= main.talent_points())
+		if kauf.is_empty():
+			break
+		kauf.sort_custom(func(a, b): return main.talent_cost(a) < main.talent_cost(b))
+		main.req_talent(kauf[0])
+	print("SIMBOT RUNDE %d Baum der Fähigkeiten: %s" % [main.season, main.talents])
+	print("SIMBOT RUNDE %d behält: %s" % [main.season, vor.keys().filter(func(k): return not k in anders and str(vor[k]).length() > 2)])
+	ab = uhr
+	neu_t = uhr
+	neu_was = "Runde %d" % main.season
+	leer = {}
+	spar_leer = {}
+	nichts = {}
+	zonen_t = {}
+	zone_alt = main.unlocked_zone
+	listen = {}
+	zeiger = {}
+	waechter_id = -1
+	lager_noetig = 0
+	geld_alt = main.money
+	zustand = "suchen"
+	letzter_ort = main._flat(main.station_pos.muehle)
+	var herz: Array = main.draussen.megawelt.KEYS.map(func(k): return main.draussen.spaet.DINGE[k][1])
+	reihe = reihe.filter(func(k): return not k.begins_with("Ecke") and not k in herz)
+
+
+func _stand() -> void:
+	var roh: PackedByteArray = main.SPEICHER.als_text(main.spielstand()).to_utf8_buffer()
+	print("SIMBOT STAND %d %d %s" % [main.season, roh.size(), Marshalls.raw_to_base64(roh.compress(FileAccess.COMPRESSION_GZIP))])
+
+
+## Eine Zeile je Zone und was in dieser Runde da war
+func _bilanz() -> void:
+	print("SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: ", spar_leer)
+	print("SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: ", nichts)
+	for z in leer:
+		print("SIMBOT LEER Zone %d: %.0f min zwischen %s und %s" % [z, leer[z][0], leer[z][1], leer[z][2]])
+	print("SIMBOT RUNDE %d WEG %s Mega-Baum %s nach %.1f Std" % [main.season, ", ".join(zonen_t.keys().map(func(z): return "z%d %.1f" % [z, zonen_t[z] - ab / 3600.0])), "gefallen" if main.won else "steht", (uhr - ab) / 3600.0])
+	var d: Node = main.draussen
+	var orte: Array = preload("res://runde_orte.gd").plan(main.season)
+	print("SIMBOT RUNDE %d INHALT Kapitel %s, Wächter %s, Szenen %s, Leute fertig %d, Ereignisse %s, Jahr %s, Orte %s, fehlen %s, Insel %s" % [main.season, main.prog.kap.get("r", main.prog.kap.n) if main.prog.has("kap") else 0,
+		main.prog.get("waechter"), d.neu.teile.zwischen.fertige().size(), range(1, 26).filter(func(z): return main.funktionen.zonenleute.fertig(z)).size(), main.prog.get("spaet", {}).get("er"), d.insel.runde.wuchs.jahr(),
+		orte.map(func(o): return "%s z%d" % [o[0], o[1]]), orte.filter(func(o): return not d.ecken.dinge.any(func(n): return n.art == o[0] and n.zone() == int(o[1]))).map(func(o): return o[0]), main.prog.get("insel", {}).get("teil", 0)])
+
+
+## Was von allein dazukommt (spassort, neuort, waldneu), und was ein Mensch in der Zone findet, wenn 8 Minuten nichts Neues war
+func _reihen() -> void:
+	if uhr > 1500.0 and main.tutor and not main.tutor.fertig():  # Lumis Schritte klickt der Prüf-Spieler nicht, sonst käme die Reihe nie
+		main.cfg["tut"] = main.tutor.FERTIG
+	var da: Array = main.prog.get("spass169", {}).get("da", []).duplicate()
+	for i in int(main.prog.get("r170", {}).get("n", 0)):
+		da.append(preload("res://neuort.gd").REIHE[i][0])
+	da.append_array(main.draussen.neu.AB.keys().filter(main.draussen.neu.frei))
+	for k in da:
+		if not k in reihe:
+			reihe.append(k)
+			neu("Reihe " + k)
+	if uhr - neu_t < 480.0:
+		return
+	var z: int = main.unlocked_zone
+	var funde := []
+	for k in main.draussen.spaet.DINGE:
+		if main.draussen.spaet.zn(k) == z and not k in main.draussen.spaet.EREIGNISSE:
+			funde.append(main.draussen.spaet.DINGE[k][1])
+	for o in main.draussen.verborgen.ORTE:
+		if o[2] == z and o[0] != "tuer":
+			funde.append(o[4])
+	funde.append_array(["Ecke %d a" % z, "Ecke %d b" % z, "Leute %d" % z, "Musikant %d" % z])
+	for k in funde:
+		if not k in reihe:
+			reihe.append(k)
+			neu("Fund " + k)
+			return
+
+
+## Wächst etwas über Stunden? Knoten, Objekte, Speicher und jede Liste, die seit der ersten Stunde größer wurde
+func technik() -> void:
+	var t := Time.get_ticks_usec()
+	var text: String = main.SPEICHER.als_text(main.spielstand())
+	t = Time.get_ticks_usec() - t
+	print("SIMBOT TECHNIK h=%.0f knoten=%d verwaist=%d objekte=%d dateien=%d speicher=%.1f MB stand=%d KB in %.1f ms" % [uhr / 3600.0,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+		OS.get_static_memory_usage() / 1048576.0, text.length() / 1024, t / 1000.0])
+	var jetzt := _groessen()
+	if gross.is_empty():
+		gross = jetzt
+		return
+	var mehr := jetzt.keys().filter(func(k): return jetzt[k] > 30 and jetzt[k] > gross.get(k, 0) * 1.3)
+	mehr.sort_custom(func(a, b): return jetzt[a] - gross.get(a, 0) > jetzt[b] - gross.get(b, 0))
+	print("SIMBOT WUCHS h=%.0f %s" % [uhr / 3600.0, ", ".join(mehr.slice(0, 25).map(func(k): return "%s %d>%d" % [k, gross.get(k, 0), jetzt[k]]))])
+
+
+## Länge jeder Liste in main und allen Modulen, dazu die Kinder je Knoten mit Skript
+func _groessen() -> Dictionary:
+	var out := {}
+	for k in main.prog:
+		if main.prog[k] is Dictionary or main.prog[k] is Array:
+			out["prog.%s" % k] = JSON.stringify(main.prog[k]).length()
+	var offen: Array = [main]
+	while not offen.is_empty():
+		var n: Node = offen.pop_back()
+		offen.append_array(n.get_children())
+		if n.get_script() == null or n == self:
+			continue
+		var wo: String = n.get_script().resource_path.get_file().get_basename()
+		out[wo + "/kinder"] = out.get(wo + "/kinder", 0) + n.get_child_count()
+		for e in n.get_property_list():
+			if e.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and e.type >= TYPE_DICTIONARY or e.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and e.type == TYPE_NIL:
+				var w = n.get(e.name)
+				if typeof(w) >= TYPE_DICTIONARY:
+					var id := "%s.%s" % [wo, e.name]
+					out[id] = maxi(out.get(id, 0), w.size())
+	return out
 
 
 func _ende() -> void:
 	set_process(false)
 	if not main.won:
 		neu("Ende der Messung")
-	for z in leer:
-		print("SIMBOT LEER Zone %d: %.0f min zwischen %s und %s" % [z, leer[z][0], leer[z][1], leer[z][2]])
+	_bilanz()
+	if runden > 1:
+		_stand()
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	for z in kauf_leer:
+		print("SIMBOT KAUFPAUSE Zone %d: %.0f min bis %s" % [z, kauf_leer[z][0], kauf_leer[z][1]])
+	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
+	var je := []
+	for i in meld_n.size():
+		je.append(int(meld_n[i] if meld_n[i] else 0) - int(meld_n[i - 1] if i > 0 and meld_n[i - 1] else 0))
+	print("SIMBOT MELDUNGEN je 10 min: %s" % [je])
 	print("SIMBOT WEG %s %s" % [", ".join(weg), "Mega-Baum %.1f" % (uhr / 3600.0) if main.won else ""])
+	print("SIMBOT ERFOLGE %d von %d, offen: %s" % [main.prog.get("erf", []).size(), main.ERFOLGE.size(), ", ".join(main.ERFOLGE.filter(func(e): return not e[0] in main.prog.get("erf", [])).map(func(e): return e[0]))])
 	print("SIMBOT ende nach %.1f Std (%d Bilder)" % [uhr / 3600.0, bilder])
 	Engine.time_scale = 1.0
 	get_tree().quit()
@@ -172,6 +383,13 @@ func _suchen() -> void:
 				if alt != [dg.kap(), dg.s() if k == 25 else 0]:
 					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], str([dg.kap(), dg.s() if k == 25 else 0])])
 				return
+	var zh: Node = main.draussen.neu.teile.zwischen  # vv-spaet: die kleinen Szenen in Zone 16 bis 20
+	var zh_id: String = zh.akt.get("id", "")
+	var zh_s: float = zh.bot()
+	if zh_s > 0.0:
+		warte += zh_s
+		neu("Zwischenhalt " + zh_id)
+		return
 	if waechter_id >= 0:
 		zustand = "waechter"
 		return
@@ -211,6 +429,7 @@ func _hacken() -> void:
 		zustand = "sammeln"
 		return
 	warte += main.tool_cd()
+	hackzeit += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop(ziel, randf() < (1.0 if main.funktionen.opaaxt.spuert(main._pname(1)) else KRIT))  # Update 163: Opas Herz-Axt trifft immer weich
 	schlaege += 1
@@ -243,6 +462,14 @@ func _verkaufen() -> void:
 		main._set_carry_list(1, [])
 	else:
 		_buchen()
+		var w: float = float(main.carry_val.get(1, 0.0))
+		var mz: int = _zone()
+		var alt: float = ((1.5 + 0.1 * main.u("nachtschicht")) if main.is_night() else 1.0) * (2.0 if main.double_until > 0.0 else 1.0) * (2.0 if main.world_event == "rausch" else 1.0) * (1.3 if main.world_event == "nebel" else 1.0) * main.welt2.vollmond_mult() * main.market[mz] * main.kurs.tages_f(mz)
+		mess[0] += w
+		mess[1] += w * alt
+		mess[2] += w * main.glueck() * main.market_f(mz)
+		mess[3] = maxf(mess[3], alt)
+		mess[4] = maxf(mess[4], main.glueck() * main.market_f(mz))
 		var vor: float = main.money
 		main.req_sell()
 		verkauf_std += main.money - vor
@@ -274,13 +501,16 @@ func _kaufen() -> void:
 		(o[1] as Callable).call()
 		if main.money >= vor:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
+		spar_t = uhr
+		nichts_t = uhr
 		geld_alt = main.money
 
 
 func _optionen() -> Array:
 	var o: Array = []
 	var cap: int = main.up_cap()
-	if main.tool_ziel(main.tool_level) <= cap:  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
+	if main.tool_ziel(main.tool_level) <= cap and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
 		if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 			var s: Dictionary = main.prog.get("saege", {})
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)
@@ -290,17 +520,33 @@ func _optionen() -> Array:
 			main.req_buy("tool")
 			if main.tool_level % 5 == 0:
 				neu(main.TOOL_TIERS[main.tool_tier()].name)] + ([true] if main.tool_schritt(main.tool_level) == "Neue Axt" else []))
-	if main.bag_level < cap:
+	if main.bag_level < cap and not main.baustellen.zu("rucksack"):
 		o.append([main.bag_price(), func(): main.req_buy("bag")])
-	if main.mill_level < cap:
+	if main.mill_level < cap and not main.baustellen.zu("muehle"):
 		o.append([main.mill_price(), func(): main.req_buy("mill")])
 	var nz: int = main.unlocked_zone + 1
+	if nz <= main.MAX_ZONE and main.lvl_fehlt(nz) <= 0 and main.zone_kosten(nz) > 0.0:
+		return [[main.zone_kosten(nz), func():
+			main.req_buy("zone")
+			neu("Hecke")]]  # Update 178: wie auf der Ziel-Karte, jetzt wird für die Zone gespart
+	for k in main.baustellen.dran():
+		o.append([main.baustellen.preis(k), func():
+			main.money -= main.baustellen.preis(k)
+			main.baustellen.beginnen(k, main.baustellen.dauer(k), "Bot")
+			neu("Bau " + k)])
+	if main.unlocked_zone >= 7:
+		main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1  # der Prüf-Spieler sucht das Schiff im Baum nicht selbst
+	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
+		o.append([main.funktionen.wuensche.preis(id), func():
+			main.funktionen.wuensche.kaufen(id, "Bot")
+			neu("Wunsch %s %d" % [id, main.funktionen.wuensche.teile(id)])])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
 			pass  # Update 115: erst das Level
 		elif main.waechter.blockiert(nz):
 			if waechter_id < 0:  # Update 117: Wächter-Zonen kosten kein Geld, gleich hin
 				waechter_id = main.waechter._waechter_id()
+				waechter_ab = uhr
 		else:
 			o.append([main.zone_kosten(nz), func(): main.req_buy("zone")])
 	for k in main.UPGRADES:
@@ -309,7 +555,7 @@ func _optionen() -> Array:
 				main.req_upg(k)
 				if main.u(k) == 1:
 					neu("Upgrade " + str(main.UPGRADES[k][1]))])
-	for st in main.stationen.KAT_ST:
+	for st in main.stationen.KAT_ST if not main.baustellen.zu("erfinder") else []:
 		if main.stationen.ausbau_lock(st) == "":
 			var h: int = main.stationen.ST_HOLZ[main.stationen.stufe(st) + 1]
 			if main.wood_store < h:
@@ -318,7 +564,7 @@ func _optionen() -> Array:
 				o.append([main.stationen.ausbau_preis(st), func():
 					main.stationen.req_ausbau(st)
 					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)]), true])
-	if main.weapon_level < main.WEAPONS.size() and main.unlocked_zone >= int(main.WEAPONS[main.weapon_level].zone):
+	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
 			main.req_buy("weapon")
@@ -334,7 +580,7 @@ func _optionen() -> Array:
 				main.req_buy(k)
 				neu("Transport " + str(k)), true])
 	var hm = main.hmarkt
-	if hm and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
+	if hm and not main.baustellen.zu("huette") and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
 		o.append([hm.preis(main.prog.bew[0]), func():
 			hm.req_hire(0)
 			hm.traeger.clear()  # der Prüf-Spieler setzt ihn gleich ab (_helfer_jobs)
@@ -373,9 +619,13 @@ func _waechter() -> void:
 	if waechter_id < 0 or not main.specials.has(waechter_id) or float(main.specials[waechter_id].hp) <= 0.0:
 		if waechter_id >= 0:
 			neu("Wächter")
-			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt" % [uhr / 3600.0, main.unlocked_zone + 1])
+			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
 		waechter_id = -1
 		zustand = "suchen"
+		return
+	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
+		warte += main.waechter.trick.bot_sekunden()
+		main.waechter.trick.schluss(true)
 		return
 	var ziel_id := waechter_id
 	var kn: Array = main.waechter.knoten_ids()  # Update 117: erst die Wurzel-Knoten, dann der Stamm
@@ -409,16 +659,24 @@ func _bericht() -> void:
 	var jobs := []
 	for h in main.prog.get("hw", []):
 		jobs.append("%s L%d" % [main.hw_job(h) if not h.has("exp") else "erkundung", main.hw_lvl(h)])
+	print("SIMBOT VERDIENT h=%.0f gesamt=%.0f preis1=%.2f" % [uhr / 3600.0, float(main.prog.get("earned", 0.0)), main.funktionen.preis(1.0)])
 	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
+	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	print("SIMBOT TEILE runde=%d boni0=%.2f talent=%d schneide=%d level=%d axtlevel=%d wetz=%d fest=%.2f kraft=%d faeller=%d aexte=%.2f tiere=%.2f gesch=%.2f welt=%.2f feste=%.2f dorf=%.2f" % [main.season, float(main.prog.get("boni0", 1.0)), main.tal("axt"), main.u("schaerfe"), int(main.prog.get("lvl", 0)), int(main.prog.get("axe_lvl", 0)), main.zw_lvl("wetz"), main.perm_bonus(), main.ps(1, "kraft"), main.role_lvl(1, "faeller"), main.aexte.dmg_mult(1), main.tiere.dmg_mult(1), main.geschichten.dmg_mult(1), main.welt2.dmg_mult(1), main.feste.dmg_mult(1), main.dorf.dmg_mult(1)])
+	print("SIMBOT BONI h=%.0f zone=%d mal %.2f, Bäume mal %.2f" % [uhr / 3600.0, main.unlocked_zone, main.dauer_mult(1), main.boni_norm(main.unlocked_zone) * main.zaeh(main.unlocked_zone)])
+	hackzeit = 0.0
 	schlaege_liste.clear()
+	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])
+	mess = [0.0, 0.0, 0.0, 0.0, 0.0]
 	verkauf_std = 0.0
 	var top := spruenge.keys()
 	top.sort_custom(func(a, b): return a * spruenge[a] > b * spruenge[b])
 	print("SIMBOT SONST h=%.0f %s" % [uhr / 3600.0, ", ".join(top.slice(0, 6).map(func(x): return "%dx %s" % [spruenge[x], main.fmt(x)]))])
 	spruenge = {}
 	sonst_std = 0.0
+	technik()
 
 
 ## Update 115: beste Axt in die Hand, schwache zerlegen, ausgerüstete verbessern (Takt 0.7)

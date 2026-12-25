@@ -18,6 +18,7 @@ const AUSBAU := [[0, 0.0], [40, 20.0], [120, 60.0], [300, 200.0]]  # [Holz, Geld
 const SATT_SEK := 600.0
 const TROG := Vector3(-2.6, 0, 2.2)
 const SCHILD := Vector3(2.4, 0, -3.3)
+const TIERFIGUR := preload("res://tierfigur.gd")
 const KAPI_PLAETZE := [Vector3(-1.6, 0, -0.6), Vector3(1.0, 0, 0.6), Vector3(2.4, 0, -1.4)]
 const TEICH := Vector3(2.4, 0, 1.7)
 
@@ -119,8 +120,7 @@ func bauen() -> void:
 	s1.append(fk.teil(node, GLB, "KsTrog", TROG))
 	fk.schild(node, "KAPI-STALL", Vector3(0, 2.42, -3.21), 66, Color(0.3, 0.18, 0.08))
 	fk.teil(node, GLB, "KsSchild", SCHILD)
-	fk.schild(node, "KAPI-STALL", SCHILD + Vector3(0, 1.44, -0.095), 46, Color(0.3, 0.18, 0.08))
-	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.08, -0.095), 60, Color(0.2, 0.4, 0.15))
+	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.24, -0.095), 60, Color(0.2, 0.4, 0.15))
 	fk.kollision(node, [[Vector3(8.0, 0.95, 0.2), Vector3(0, 0.47, 2.95)], [Vector3(0.2, 0.95, 5.7), Vector3(-3.92, 0.47, 0)], [Vector3(0.2, 0.95, 5.7), Vector3(3.92, 0.47, 0)],
 		[Vector3(3.0, 0.95, 0.2), Vector3(-2.5, 0.47, -2.95)], [Vector3(3.0, 0.95, 0.2), Vector3(2.5, 0.47, -2.95)]])
 	stufen_teile[1].append(fk.teil(node, GLB, "KsDach", Vector3.ZERO))
@@ -129,14 +129,15 @@ func bauen() -> void:
 	s3.append(fk.teil(node, GLB, "KsTrog", Vector3(-3.3, 0, -0.5), PI / 2))
 	var s4: Array = stufen_teile[3]
 	s4.append(fk.teil(node, GLB, "KsTeich", TEICH))
-	var bad = fk.teil(node, "transport", "Kapi", TEICH + Vector3(0.2, -0.35, 0.0), PI / 2, 0.55)  # Kapi im Bad, nur Kopf und Rücken schauen raus
+	var bad = fk.teil(node, "tierhof", "KapiGanz", TEICH + Vector3(0.2, -0.35, 0.0), PI / 2, 0.55)  # Kapi im Bad, nur Kopf und Rücken schauen raus
 	s4.append(bad)
 	for i in 3:
 		var n := Node3D.new()
 		n.position = KAPI_PLAETZE[i]
 		n.rotation.y = randf() * TAU
 		node.add_child(n)
-		var mi = fk.teil(n, "transport", "Kapi", Vector3.ZERO, 0.0, 0.8)
+		var mi = TIERFIGUR.neu(main, "kapi", n)  # Update 170: rundes Kapi mit beweglichen Beinen
+		mi.scale = Vector3.ONE * 0.8
 		kapis.append({"n": n, "k": mi, "ziel": KAPI_PLAETZE[i], "warte": randf_range(2.0, 6.0), "mampf": 0.0})
 	_auffrischen()
 	_platz()
@@ -171,7 +172,6 @@ func _process(delta: float) -> void:
 		_auffrischen()
 	if not fk.nah(node, 45.0):
 		return
-	var t := Time.get_ticks_msec() * 0.001
 	for i in kapis.size():
 		var kp: Dictionary = kapis[i]
 		var n: Node3D = kp.n
@@ -182,12 +182,10 @@ func _process(delta: float) -> void:
 		if d.length() > 0.1:
 			n.position += d.normalized() * minf(d.length(), delta * 1.1)
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 4.0))
-			(kp.k as Node3D).position.y = absf(sin(t * 9.0 + i)) * 0.06
-			(kp.k as Node3D).rotation.x = 0.0
+			kp.k.bewegen(delta, 1.1)
 			continue
-		(kp.k as Node3D).position.y = 0.0
 		kp.mampf = maxf(0.0, float(kp.mampf) - delta)
-		(kp.k as Node3D).rotation.x = (-0.12 + sin(t * 8.0) * 0.05) if float(kp.mampf) > 0.0 else sin(t * 0.8 + i) * 0.04  # grasen / Kopf senken
+		kp.k.bewegen(delta, 0.0, "futter" if float(kp.mampf) > 0.0 else "")
 		kp.warte = float(kp.warte) - delta
 		if kp.warte <= 0.0:
 			kp.warte = randf_range(4.0, 9.0)
@@ -227,6 +225,8 @@ func prompt(t: Array) -> String:
 			var k := ausbau_kosten()
 			return "[E] Stall ausbauen: %d Holz + %s" % [int(k[0]), main.fmt(float(k[1]))]
 		"kapi":
+			if _anderes_tier():
+				return "[E] Auf Kapi aufsteigen"
 			if main.kapi_lvl() >= main.KAPI_MAX:
 				return "Kapi Stufe %d (max)  ·  [H] reiten" % main.kapi_lvl()
 			return "[E] %s: %s" % ["Kapi kaufen" if main.kapi_lvl() == 0 else "Kapi Stufe %d" % (main.kapi_lvl() + 1), main.fmt(main.transport_price("kapi"))]
@@ -241,11 +241,19 @@ func use(t: Array) -> void:
 			main.ausbau.bestellen("kapistall")
 			req_ausbau.rpc_id(1)
 		"kapi":
+			if _anderes_tier():
+				main.local_player.aufsitzen("kapi")
+				return
 			if main.kapi_lvl() < main.KAPI_MAX:
 				if main.unlocked_zone < int(main.TRANSPORT_ZONE.kapi):
 					main.notify_local("Kapis gibt es ab Zone %d." % int(main.TRANSPORT_ZONE.kapi))
 					return
 				main.req_buy.rpc_id(1, "kapi")
+
+
+## Update 170: Wer zuletzt auf Strauß oder Schildkröte saß, steigt hier wieder auf Kapi um
+func _anderes_tier() -> bool:
+	return main.kapi_lvl() > 0 and main.local_player != null and main.local_player.reittier != "kapi"
 
 
 func _karte(z: Array) -> void:

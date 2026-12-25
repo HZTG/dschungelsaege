@@ -51,7 +51,11 @@ func heute() -> String:
 
 ## welt2.licht: zusätzlicher Dunst an Nebeltagen
 func dunst() -> float:
-	return 0.009 if heute() == "nebel" else 0.0
+	if heute() != "nebel":
+		return 0.0
+	var lp = main.local_player
+	var weit: float = main._flat(lp.global_position).distance_to(main._flat(main.CENTER)) if lp else 0.0
+	return 0.009 * lerpf(0.15, 1.0, smoothstep(65.0, 110.0, weit))  # im Camp bleiben die Schilder lesbar, dicht wird es erst im Wald
 
 
 # ---------------------------------------------------------------- Host
@@ -129,6 +133,8 @@ func req_tipp(art: String, frucht: String) -> void:
 	var s: int = main._sender()
 	if not fk.steht_bei(s, node, 7.0):
 		return
+	if main.halle.gratis():
+		frucht = ""
 	var d := daten()
 	var nm: String = main._pname(s)
 	var alt: Array = d.wetten.get(nm, ["", ""])
@@ -200,12 +206,12 @@ func bauen() -> void:
 	main.add_child(node)
 	fk.teil(node, "spassviertel", "WetterTafel", Vector3.ZERO)
 	for art in ARTEN:
-		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.45, -0.1), 0.0, 0.95)
-		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.45, -0.1), 0.0, 0.95)
+		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.37, -0.1), 0.0, 0.9)
+		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.37, -0.1), 0.0, 0.9)
 		a.visible = false
 		b.visible = false
 		symbole[art] = [a, b]
-	vorhang = fk.teil(node, GLB, "WetterVorhang", Vector3(0.67, 2.06, -0.17))
+	vorhang = fk.teil(node, GLB, "WetterVorhang", Vector3(-0.67, 2.06, -0.17))
 	hahn = fk.teil(node, GLB, "WetterHahn", Vector3(0, 3.5, 0))
 	zeiger = fk.teil(node, GLB, "WetterZeiger", Vector3(2.15, 1.36, -0.13))
 	fk.teil(node, GLB, "WetterLeiter", Vector3(-2.15, 0.83, -0.05))
@@ -213,9 +219,9 @@ func bauen() -> void:
 	var glas: MeshInstance3D = fk.rolle(node, 0.3, 0.95, Vector3(-2.15, 1.31, -0.05), Color.WHITE, 10)
 	glas.material_override = fk.glas()
 	glas.set_meta("eigen", true)
-	fk.schild(node, "HEUTE", Vector3(-0.67, 1.94, -0.1), 30, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "HEUTE", Vector3(0.67, 1.95, -0.1), 30, Color(0.3, 0.18, 0.08))
 	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
-	fk.schild(node, "MORGEN?", Vector3(0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
+	fk.schild(node, "MORGEN?", Vector3(-0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
 	fk.kollision(node, [[Vector3(3.2, 3.0, 0.3), Vector3(0, 1.5, 0)], [Vector3(0.7, 1.8, 0.7), Vector3(-2.15, 0.9, -0.05)], [Vector3(0.7, 1.8, 0.7), Vector3(2.15, 0.9, -0.05)]])
 	fk.verstecken(self)
 
@@ -250,7 +256,7 @@ func _process(delta: float) -> void:
 	if h == "sonne":
 		(symbole.sonne[0] as Node3D).rotation.z = sin(t * 0.8) * 0.25
 	elif h != "":
-		(symbole[h][0] as Node3D).position.x = -0.67 + sin(t * 1.4) * 0.04
+		(symbole[h][0] as Node3D).position.x = 0.67 + sin(t * 1.4) * 0.04
 	vorhang.rotation.x = sin(t * 1.1) * 0.03 - 0.03
 
 
@@ -280,7 +286,7 @@ func _vorhang_auf() -> void:
 		return
 	var s: Node3D = symbole[h][1]
 	s.visible = true
-	main.play_sfx("wusch", vorhang.global_position, -6.0, 1.3)
+	main.play_sfx("stoff", vorhang.global_position, -8.0, 0.8)
 	var tw := vorhang.create_tween()
 	tw.tween_property(vorhang, "scale:y", 0.08, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tw.tween_interval(6.0)
@@ -334,16 +340,21 @@ func fill() -> void:
 	g.kachel(ro, "wetter_" + str(d.get("baro", "")), Color(0.5, 0.75, 1.0), "Das Barometer sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("baro", "")), "?"), [])
 	g.hinweis(body, "Beide irren sich manchmal. Heute ist: %s." % NAME.get(heute(), "?"))
 	var mein: Array = d.get("wetten", {}).get(fk.ich(), ["", ""])
-	g.leiste(body, "1. Was setzt du?")
+	var ohne: bool = main.halle.gratis()
+	if ohne:
+		einsatz = ""
+	else:
+		g.leiste(body, "1. Was setzt du?")
 	var wahl := [""]
-	for f in FRUECHTE:
+	for f in ([] if ohne else FRUECHTE):
 		if main.hat(main._my_id(), f) > 0 or mein[1] == f or einsatz == f:
 			wahl.append(f)
-	g.reiter(body, wahl.map(func(f): return "Nichts" if f == "" else "1 " + str(main.ITEMS[f].name)), wahl.find(einsatz), func(i: int):
-		einsatz = wahl[i]
-		main._fill_overlay())
+	if not ohne:
+		g.reiter(body, wahl.map(func(f): return "Nichts" if f == "" else "1 " + str(main.ITEMS[f].name)), wahl.find(einsatz), func(i: int):
+			einsatz = wahl[i]
+			main._fill_overlay())
 	g.hinweis(body, "Richtig geraten: %s" % ("1 Banane" if einsatz == "" else "3 Früchte und %s Geld" % main.fmt(fk.preis(3.0))))
-	g.leiste(body, "2. Wie wird das Wetter morgen?")
+	g.leiste(body, "Wie wird das Wetter morgen?" if ohne else "2. Wie wird das Wetter morgen?")
 	var ra: GridContainer = g.raster(body)
 	for a in ARTEN:
 		var art: String = a

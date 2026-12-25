@@ -150,7 +150,7 @@ func _mitnehmen() -> void:
 	truhe.visible = true
 	var von: Vector3 = truhe.global_position
 	main.chips(von + Vector3(0, 1.0, 0), Color(1, 0.85, 0.3), 30)
-	main.play_sfx("klack", von, 0.0, 0.7)
+	main.play_sfx("kiste", von, -4.0, 1.1)
 	_truhe_hin()
 	var ziel: Vector3 = truhe.global_position
 	truhe.global_position = von
@@ -162,7 +162,7 @@ func _mitnehmen() -> void:
 		truhe.rotation.y += 0.05, 0.0, 1.0, 2.5)
 	tw.tween_callback(func():
 		main.chips(ziel + Vector3(0, 0.6, 0), Color(1, 0.85, 0.3), 20)
-		main.play_sfx("klack", ziel, 0.0, 0.6))
+		main.play_sfx("kiste", ziel, -4.0, 0.9))
 
 
 # ---------------------------------------------------------------- [E] (nichts: nur anschauen)

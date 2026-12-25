@@ -12,6 +12,9 @@ const LORE_DUR := 20.0
 const GEMS := 8
 const LORE_CD := 60.0
 const GROTTE_Z := 600.0
+const TRUHE := Vector3(0, 0, -8.6)   # in der Grotte: Schatztruhe, Ausgang, Teich um die Mitte
+const RAUS := Vector3(0, 0, 9.2)
+const TEICH_R := 5.2
 const SPALT_ZONES := [3, 5, 7, 11, 13, 17]
 const BAMBUS_CELL := 44.0
 const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner.", "Du willst tauschen? Ich zahl fair. Fast.",
@@ -20,7 +23,7 @@ const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner."
 const FIETE_LINES := ["Moin! Das Meer gibt, das Meer nimmt. Meistens gibt es.", "Fisch vom Teich? Gib her, ich zahl doppelt!",
 	"Ich hab mal einen Goldfisch so groß wie ein Floß gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
 const BRUNI_WANT := ["kupfer", "eisen", "gluterz", "kristall"]
-const FIETE_WANT := ["fisch", "kugelfisch", "fisch", "goldfisch"]
+const FIETE_WANT := ["fisch", "goldfisch"]
 
 var lore_k := 0
 var lore_gems: Array = []  # je Etage: Array von MeshInstance3D
@@ -28,6 +31,7 @@ var lore_got := 0
 var cart: Node3D
 var lore_cd := 0.0
 var bruni: Node3D
+var grotten: Node             # wassergrotte.gd
 var fiete: Node3D
 var ore_lights: Array = []  # [OmniLight3D, cave]
 var bambus := {}  # Vector2i -> Node3D
@@ -58,7 +62,7 @@ func bruni_pos() -> Vector3:
 
 
 func fiete_pos() -> Vector3:
-	return main.DOCK_END + Vector3(-3.0, 0, -2.5)
+	return main.DOCK_END + Vector3(-0.7, 0.16, -2.5)  # links auf den Brettern, rechts bleibt Platz zum Vorbeigehen
 
 
 func fall_pos(k: int) -> Vector3:
@@ -83,7 +87,7 @@ func clear_spots() -> Array:
 
 
 func _day() -> int:
-	return int(Time.get_unix_time_from_system() / 86400.0)
+	return main.echter_tag()
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -104,14 +108,19 @@ func _part(name: String, pos: Vector3, rot := 0.0, sc := 1.0, solid := false) ->
 
 func _bau() -> void:
 	gebaut = true
+	grotten = preload("res://wassergrotte.gd").new()
+	grotten.name = "Wassergrotte"
+	grotten.main = main
+	add_child(grotten)
 	for k in main.ETAGEN.size():
 		_bau_bahn(k)
-		_bau_grotte(k)
+		if k < grotten.N:
+			_bau_grotte(k)
 	var bp := bruni_pos()
 	bruni = _part("Bruni", bp, main._yaw_to(bp, main.cave_center(1)), 1.15, true)
 	main._label("ZWERG BRUNI  [E]", bp + Vector3(0, 2.4, 0), main, 56)
 	var fp := fiete_pos()
-	fiete = _part("Fiete", fp, main._yaw_to(fp, main.DOCK_END + Vector3(0, 0, 8)), 1.0, true)
+	fiete = _part("Fiete", fp, main._yaw_to(fp, fp + Vector3(-3, 0, 2)), 1.0, true)
 	main._label("FISCHER FIETE  [E]", fp + Vector3(0, 2.7, 0), main, 56)
 	for i in SPALT_ZONES.size():
 		var p := spalt_pos(i)
@@ -181,34 +190,19 @@ func _bau_bahn(k: int) -> void:
 
 func _bau_grotte(k: int) -> void:
 	var c := grotte(k)
-	main._mine_part("Hoehle", c, 0.0, 0.45, true)
-	main._mine_part("Hoehlenboden", c, 0.0, 0.45)
-	var fl := StaticBody3D.new()
+	var fl := StaticBody3D.new()  # Netz unter der Mulde, falls doch mal jemand durchrutscht
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 13.0
 	cyl.height = 2.0
 	cs.shape = cyl
-	fl.position = c + Vector3(0, -1.0, 0)
+	fl.position = c + Vector3(0, -1.7, 0)
 	fl.add_child(cs)
 	main.add_child(fl)
-	_part("Truhe2", c + Vector3(0, 0, -6.5), 0.0, 1.3, true)
-	main._label("GEHEIME GROTTE", c + Vector3(0, 4.5, -6.5), main, 70)
-	main._label("ZURÜCK  [E]", c + Vector3(0, 2.6, 7.0), main, 56)
-	if headless:
-		return
-	for j in 7:
-		var a := TAU * j / 7.0
-		main._mine_part("Kristallader", c + Vector3(cos(a), 0, sin(a)) * 9.0, a, 0.6)
-	var pool: MeshInstance3D = main._mesh(main._cyl(2.6, 2.6, 0.1, 20), c + Vector3(3.5, 0.03, 1.0), Color(0.2, 0.6, 0.8), main)
-	pool.material_override = main.water_mat(0.0)
-	for col in [Color(0.5, 0.9, 1.0), Color(0.9, 0.6, 1.0)]:
-		var l := OmniLight3D.new()
-		l.light_color = col
-		l.light_energy = 1.3
-		l.omni_range = 14.0
-		l.position = c + Vector3(randf_range(-4, 4), 4.5, randf_range(-4, 4))
-		main.add_child(l)
+	grotten.bauen(k)
+	_part("Truhe2", c + TRUHE, 0.0, 1.3, true)
+	main._label("GEHEIME GROTTE", c + TRUHE + Vector3(0, 5.2, 0), main, 70)
+	main._label("ZURÜCK  [E]", c + RAUS + Vector3(0, 2.6, 0), main, 56)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -269,7 +263,7 @@ func lore_start(k: int) -> void:
 		g.visible = true
 	main._ride_start("lore", lore_pos(0.0), lore_pos(0.5), LORE_DUR, 0.0)
 	main.notify_local("Festhalten! Sammel die leuchtenden Steine ein!")
-	main.play_sfx("klack", null, -2.0, 0.6)
+	main.play_sfx("kette", null, -2.0, 0.8)
 
 
 ## main.ride_done
@@ -286,6 +280,8 @@ func req_lore(k: int, got: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size() or got < 0 or got > GEMS:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, main.cave_center(k), LORE_R + 4.0):
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(srv_cd.get(s, 0.0)):
 		return
@@ -337,7 +333,7 @@ func _bambus(pp: Vector3, draussen: bool) -> void:
 			continue
 		n.rotation.z = sin(t * 0.8 + k.x) * 0.015 * main.wind_now
 		if main._flat(pp).distance_to(main._flat(n.global_position)) < 7.0 and main.local_player.velocity.length() > 2.0 and randf() < 0.03:
-			main.play_sfx("klack", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, randf_range(1.6, 2.2))
+			main.play_sfx("holzblock", pp + Vector3(randf_range(-2, 2), 2, randf_range(-2, 2)), -14.0, 1.4)
 
 
 func _bau_bambus(p: Vector3) -> Node3D:
@@ -370,9 +366,9 @@ func target(pos: Vector3) -> Array:
 	if cave >= 0:
 		if pos.z > GROTTE_Z - 50.0:
 			var g := grotte(cave)
-			if pp.distance_to(Vector2(g.x, g.z - 6.5)) < 2.6:
+			if pp.distance_to(Vector2(g.x, g.z + TRUHE.z)) < 2.6:
 				return ["minen2", "truhe", cave]
-			if pp.distance_to(Vector2(g.x, g.z + 7.0)) < 3.0:
+			if pp.distance_to(Vector2(g.x, g.z + RAUS.z)) < 3.0:
 				return ["minen2", "raus", cave]
 			return []
 		var st := lore_station(cave)
@@ -426,7 +422,7 @@ func use(t: Array) -> void:
 		"fall":
 			var k := int(t[2])
 			main._fade(func():
-				main.teleport_to(grotte(k) + Vector3(0, 0.5, 5.0))
+				main.teleport_to(grotte(k) + Vector3(0, 0.5, 7.4))
 				main.local_player.yaw = 0.0)
 			main.play_sfx("klack", null, -6.0, 0.5)
 		"raus":
@@ -445,11 +441,13 @@ func req_truhe(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, grotte(k) + TRUHE, 2.6):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("grotte_tag", {})
 	var key := "%s/%d" % [who, k]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Die Truhe ist leer. Morgen glitzert es wieder!")
+		main._tell(s, "Die Truhe ist leer. Um Mitternacht (echte Uhr) glitzert es wieder!")
 		return
 	tage[key] = _day()
 	main.prog["grotte_tag"] = tage
@@ -467,11 +465,13 @@ func req_spalt(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= SPALT_ZONES.size() or SPALT_ZONES[i] > main.unlocked_zone:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, spalt_pos(i), 3.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("spalt_tag", {})
 	var key := "%s/%d" % [who, i]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Hier hast du heute schon alles gefunden. Morgen wieder!")
+		main._tell(s, "Hier hast du heute schon alles gefunden. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[key] = _day()
 	main.prog["spalt_tag"] = tage
@@ -494,11 +494,11 @@ func _wunsch(npc: String) -> Array:
 	var d := _day()
 	if npc == "bruni":
 		return [BRUNI_WANT[d % BRUNI_WANT.size()], 6]
-	return [FIETE_WANT[d % FIETE_WANT.size()], 3 if FIETE_WANT[d % FIETE_WANT.size()] == "fisch" else 1]
+	return [FIETE_WANT[d % FIETE_WANT.size()], 3]
 
 
 func _tausch_items(npc: String) -> Array:
-	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "kugelfisch", "goldfisch"]
+	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "goldfisch"]
 
 
 func preis(item: String, npc: String) -> float:
@@ -520,7 +520,7 @@ func fill(npc: String) -> void:
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
 	g.leiste(body, "Wunsch des Tages")
-	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Morgen gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.sache(str(w[0]), int(w[1]))], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
 		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 

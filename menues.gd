@@ -22,7 +22,7 @@ const LADE_TIPPS := [
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
 	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
-	"Ganz im Norden wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
@@ -211,8 +211,9 @@ func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 
 # ---------------------------------------------------------------- Ladebild
 
-const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
-const LADE_MAX_MS := 2500
+const LADE_RUHIG := 8        # so viele flüssige Bilder hintereinander, dann ist die Welt da
+const LADE_MAX_MS := 20000    # dann geht es auf jeden Fall los
+const LADE_TEST_MS := 2500   # Testläufe und Kontrollbilder zählen ihre Sekunden ab dem Start
 
 var lade_ebene: CanvasLayer
 func ladebild() -> void:
@@ -265,7 +266,9 @@ func ladebild() -> void:
 	t.text = "TREE'S A CROWD"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
-	l.text = "Tipp: " + LADE_TIPPS[k]
+	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 900.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
 	if tag != "":  # Update 162: Tag 14, 326 Bäume
@@ -273,14 +276,73 @@ func ladebild() -> void:
 		tl.text = tag
 		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
+	# Update 196: der Balken läuft mit, das Bild bleibt, bis die Welt aufgeräumt ist und mehrere Bilder hintereinander flüssig kamen
+	main.guistil.balken(v, 0.0, 100.0, "", Color(1, 0.8, 0.25))
+	lade_balken = v.get_child(-1).get_child(0)
+	lade_balken.custom_minimum_size = Vector2(420, 22) * gr
 	var ab := Time.get_ticks_msec()
-	var ruhig := 0
-	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < LADE_MAX_MS:
-		var t0 := Time.get_ticks_msec()
-		await get_tree().process_frame
-		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
+	if OS.get_cmdline_user_args().is_empty() or "--ladetest" in OS.get_cmdline_user_args():
+		get_viewport().disable_3d = true  # sieht ja noch keiner, so läuft der Balken flüssig
+		while not main.in_game:  # _host fragt erst noch die Vermittlung. Klappt es nicht, nimmt lade_weg() das Bild weg
+			await _lade_bild(30.0)
+			if not is_instance_valid(cl):
+				return
+		ab = Time.get_ticks_msec()
+		await _lade_ruhig(ab, 45.0)
+		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
+			await get_tree().create_timer(1.0).timeout
+		_welt_aufraeumen()
+		while not (main.netze.fertig or main.netze.aus) and Time.get_ticks_msec() - ab < LADE_MAX_MS - 6000:
+			await _lade_bild(85.0)
+		main.perf_us = 1500
+		main.netze.eilig = false
+		get_viewport().disable_3d = false
+		await _lade_ruhig(ab, 100.0)
+	else:
+		await _lade_ruhig(ab, 100.0, LADE_TEST_MS)
 	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
 	var tw := bg.create_tween()
 	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)
+
+
+var lade_balken: ProgressBar
+
+
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false  # beim Laden rausgeflogen: das Menü zeichnet wieder alles
+
+
+func lade_weg() -> void:
+	if is_instance_valid(lade_ebene):
+		lade_ebene.free()
+		get_viewport().disable_3d = false
+
+
+## Ein Bild warten, der Balken rückt ein Stück auf ziel zu
+func _lade_bild(ziel: float) -> int:
+	var t0 := Time.get_ticks_msec()
+	await get_tree().process_frame
+	if is_instance_valid(lade_balken):
+		lade_balken.value = lerpf(lade_balken.value, ziel, 0.06)
+	return Time.get_ticks_msec() - t0
+
+
+## Wartet, bis LADE_RUHIG Bilder hintereinander ohne Ruckler kamen (auch ein langsames Handy wird so fertig)
+func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
+	var ruhig := 0
+	var vor := 0
+	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < hoechstens:
+		var ms := await _lade_bild(ziel)
+		ruhig = ruhig + 1 if ms < maxi(50, vor * 3 / 2) else 0
+		vor = ms
+
+
+## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
+func _welt_aufraeumen() -> void:
+	while main.perf_laeuft:
+		await get_tree().process_frame
+	main.perf_us = 14000
+	await main.perf_tune()
+	main.perf_us = 1500
+	await main.netze.laden()

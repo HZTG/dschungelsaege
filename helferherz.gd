@@ -75,7 +75,7 @@ func rufen(s: int, was: String) -> int:
 	var ort: Vector3 = main._flat(p.global_position)
 	var n := 0
 	if was == "mit":
-		if main.is_night():
+		if main.helfer_nacht():
 			main._tell(s, "Nachts haben die Helfer frei. Morgen früh kommen sie wieder mit.")
 			return 0
 		var frei := []
@@ -139,9 +139,9 @@ func tick(k: int, w: Dictionary, h: Dictionary, delta: float) -> bool:
 		return false
 	var m: Dictionary = mit[name]
 	var p = main._player(int(m.peer))
-	if p == null or main.is_night() or not main.trupp._kann(k, w, h):
+	if p == null or main.helfer_nacht() or not main.trupp._kann(k, w, h):
 		_heim(name)
-		if p and main.is_night():
+		if p and main.helfer_nacht():
 			main._tell(int(m.peer), "%s macht Feierabend. Gute Nacht!" % name)
 		return false
 	if m.art == "warte":
@@ -258,7 +258,7 @@ func erfuellen(s: int, h: Dictionary, was: String) -> bool:
 			if (was == "bett" and bool(h.get("bett", false))) or (was == "hut" and int(h.get("hut", -1)) >= 0):
 				return false
 			if main.money < preis(was):
-				main._tell(s, "Dafür fehlen noch %s Geld." % main.fmt(preis(was) - main.money))
+				main._tell(s, main.geld_fehlt(preis(was)))
 				return false
 			main.money -= preis(was)
 			if was == "bett":
@@ -383,7 +383,7 @@ func visual(k: int, v: Dictionary, n: Node3D) -> void:
 		var g := n.get_node_or_null("BerufGear")
 		if g and g.get_child_count() > 0:
 			(g.get_child(0) as Node3D).visible = false
-	if matten.has(k) and int(v.state) == 4 and main.is_night():
+	if matten.has(k) and int(v.state) == 4 and main.helfer_nacht():
 		n.global_position = matten_ort(k) + Vector3(0, 0.32, 0)
 		n.rotation = Vector3(PI / 2.0, main._yaw_to(matten_ort(k), main._flat(main.FIRE_POS)), 0)
 
@@ -396,7 +396,12 @@ func tafel_rufe(b: Node) -> void:
 	z.add_theme_constant_override("separation", 6)
 	b.add_child(z)
 	for was in RUFE:
-		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 23)
+		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 28 if main.mobile else 23)
+	if main.mobile:  # fingergroß passen nicht alle nebeneinander
+		z = HBoxContainer.new()
+		z.add_theme_constant_override("separation", 6)
+		z.alignment = BoxContainer.ALIGNMENT_CENTER
+		b.add_child(z)
 	var n := ruf_zahl(fk.ich())
 	for d in [["−", -1], ["%d" % n, 0], ["+", 1]]:
 		if d[1] == 0:
@@ -408,6 +413,8 @@ func tafel_rufe(b: Node) -> void:
 		var k: Button = t._knopf(z, d[0], n + d[1] >= 1 and n + d[1] <= main.WORKER_MAX, func(): req_zahl.rpc_id(1, n + int(d[1])))
 		k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		k.custom_minimum_size.x = 54
+		if main.mobile:
+			k.add_theme_font_size_override("font_size", 44)
 
 
 func tafel_wunsch(b: Node, i: int) -> void:

@@ -1,5 +1,5 @@
 extends Node
-## Holzfäller-Duell (ab Zone 4): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
+## Holzfäller-Duell (ab Zone 3): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
 ## - Zwei Disziplinen: SÄGEN (flotter Takt) und HACKEN (langsamer, kräftiger). Drück [E] oder Linksklick genau auf den Trommelschlag.
 ##   Je besser im Takt, desto tiefer der Schnitt. Wer zuerst durch ist, gewinnt. Die Kerben-Leisten am Tor zeigen, wer führt.
 ## - Gegen einen Freund oder gegen Hannes (drei Stärken). Kommt 40 s kein Freund, springt Hannes ein.
@@ -12,12 +12,13 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
-const AB_ZONE := 4
+const AB_ZONE := 3
 const PLATZ := AABB(Vector3(-3.6, 0.1, -3.0), Vector3(7.2, 3.9, 5.2))
 const RINGE := [26.0, 30.0, 34.0, 39.0, 44.0, 50.0, 56.0, 62.0]
 const GLB := "spass"
 const ARTEN := {"saegen": {"name": "Sägen", "takt": 0.75, "zuege": 22.0}, "hacken": {"name": "Hacken", "takt": 1.05, "zuege": 16.0}}
 const HANNES := [["Hannes (müde)", 0.3], ["Hannes (wach)", 0.55], ["Hannes (nach drei Kaffee)", 0.82]]
+const KASI := "Kasimir von Span"
 const VORLAUF := 3.2            # Sekunden Trommeln vor dem ersten Schlag
 const WARTE_S := 40.0
 const LAUF_MAX := 75.0
@@ -32,6 +33,7 @@ const TOR_Z := 1.6
 var node: Node3D
 var seiten: Array = []          # je Seite {bock, kern, scheibe, saege, axt, marke, name, zug, zug_t}
 var hannes: Dictionary = {}
+var kasi: Dictionary = {}       # Update 179: Kasimir von Span tritt statt Hannes an (kasduell.gd)
 var affe: Dictionary = {}
 var pendel: Node3D
 var schild: Label3D
@@ -66,6 +68,10 @@ func daten() -> Dictionary:
 	return main.prog.get("duell", {})
 
 
+func gegen_kasi() -> bool:
+	return phase in ["lauf", "ende"] and peers[1] == 0 and namen[1] == KASI
+
+
 func takt() -> float:
 	return float(ARTEN[art].takt)
 
@@ -88,10 +94,14 @@ func schnitt(q: float) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_start(a: String, gegner: int) -> void:
-	if not multiplayer.is_server() or not ARTEN.has(a) or phase != "" or not offen():
+	if not multiplayer.is_server() or not ARTEN.has(a) or not offen():
 		return
 	var s: int = main._sender()
 	if not fk.steht_bei(s, node, 8.0):
+		return
+	if phase != "":
+		if not s in peers:
+			main._tell(s, ("%s wartet schon auf einen Gegner. Geh an den zweiten Sägebock und mach mit!" if phase == "warte" else "Hier läuft gerade ein Duell mit %s. Danach bist du dran.") % namen[0])
 		return
 	stufe = clampi(gegner, 0, 2)
 	warte = WARTE_S
@@ -127,12 +137,12 @@ func _aufgeben(seite: int) -> void:
 func _los(a: String, p1: int, p2: int) -> void:
 	letzt = [-9.0, -9.0]
 	hannes_schlag = -1
-	stand_fx.rpc("lauf", a, p1, p2, main._pname(p1), main._pname(p2) if p2 != 0 else HANNES[stufe][0])
+	stand_fx.rpc("lauf", a, p1, p2, main._pname(p1), main._pname(p2) if p2 != 0 else (KASI if fk.kasduell.im("duell") else HANNES[stufe][0]))
 
 
 @rpc("any_peer", "call_local", "reliable")
 func req_zug(q: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(q):
 		var seite := peers.find(main._sender())
 		if seite >= 0:
 			zug(seite, q)
@@ -169,7 +179,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		if id == 0 or main._player(id) == null or (aufgegeben and i != sieger):
 			continue
 		if not fk.heute_frei(id, "duell", PREIS_MAX):
-			main._tell(id, "Heute gibt es am Duell-Platz nur noch Ruhm und Ehre.")
+			main._tell(id, "Heute gibt es beim Holzfäller-Duell nur noch Ruhm und Ehre.")
 			continue
 		if aufgegeben:  # gegen jemanden, der wegläuft, gibt es keinen Preis
 			continue
@@ -186,7 +196,11 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 	d["rek"] = rek
 	main.prog["duell"] = d
 	main._send_team(0, txt)
+	if gegen_kasi() and not aufgegeben:
+		fk.kasduell.gewertet("duell", float(sieger == 0), float(sieger == 1))
 	ende_fx.rpc(sieger)
+	if not aufgegeben:
+		fk.pech.reinfall(int(peers[1 - sieger]))
 
 
 func _host_tick(delta: float) -> void:
@@ -206,7 +220,7 @@ func _host_tick(delta: float) -> void:
 		var s := int(floor(uhr / takt()))
 		if s > hannes_schlag and uhr >= 0.0:
 			hannes_schlag = s
-			zug(1, float(HANNES[stufe][1]) + randf_range(-0.28, 0.28))
+			zug(1, (lerpf(0.2, 0.85, fk.kasduell.staerke()) if gegen_kasi() else float(HANNES[stufe][1])) + randf_range(-0.28, 0.28))
 	if acc > 0.5:
 		acc = 0.0
 		for i in 2:
@@ -237,6 +251,19 @@ func stand_fx(ph: String, a: String, p1: int, p2: int, n1: String, n2: String) -
 	if ph == "lauf":
 		main.play_sfx("glocke", node.global_position + Vector3(0, 2, 0), -2.0)
 	main.overlay_auffrischen()
+
+
+## Host: wer dazukommt, sieht das laufende Duell oder wer auf einen Gegner wartet
+func fuer_neue(id: int) -> void:
+	if phase in ["warte", "lauf"]:
+		stand_fx.rpc_id(id, phase, art, peers[0], peers[1], namen[0], namen[1])
+		weiter_fx.rpc_id(id, uhr, fort)
+
+
+@rpc("authority", "reliable")
+func weiter_fx(u: float, f: Array) -> void:
+	uhr = u
+	fort = f
 
 
 ## Kämpfer an ihren Bock stellen, Blick auf den Schnitt
@@ -293,7 +320,7 @@ func ende_fx(sieger: int) -> void:
 	tw.tween_property(sch, "position:y", STAMM_R, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(sch, "position:z", -0.95, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(sch, "rotation:x", -3.6, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	main.play_sfx("fall", sch.global_position, -6.0, 1.5)
+	main.play_sfx("plumps", sch.global_position, -9.0, 0.8)
 	var kopf := kopf_pos(sieger)
 	main.confetti_at(kopf + Vector3(0, 0.8, 0))
 	main.play_sfx("fanfare", kopf, -2.0)
@@ -460,7 +487,7 @@ func _werkzeug(i: int, delta: float) -> void:
 		return
 	var fig = null
 	if peers[i] == 0:
-		fig = [hannes.arm_l, hannes.arm_r]
+		fig = [kasi.arm_l, kasi.arm_r] if gegen_kasi() and not kasi.is_empty() else [hannes.arm_l, hannes.arm_r]
 	else:
 		var p = main._player(peers[i])
 		if p and "arm_r" in p:
@@ -471,7 +498,13 @@ func _werkzeug(i: int, delta: float) -> void:
 
 
 func _hannes_bild(t: float) -> void:
-	var dran: bool = phase == "" or peers[1] == 0
+	var k := gegen_kasi()
+	if k and kasi.is_empty():
+		kasi = fk.rivale.figur_bauen(node, Vector3(X[1] + 0.45, 0, STEH), PI)
+	if not kasi.is_empty():
+		kasi.n.visible = k
+		kasi.k.position.y = absf(sin(t * 8.0)) * 0.12 if phase == "ende" and fort[1] >= 1.0 else 0.0
+	var dran: bool = not k and not fk.kasduell.im("duell") and (phase == "" or peers[1] == 0)
 	var h: Node3D = hannes.n
 	h.position = Vector3(X[1] + 0.45, 0, STEH) if dran else Vector3(-3.2, 0, 0.9)  # spielt ein Freund, schaut Hannes von der Seite zu
 	h.rotation.y = PI if phase in ["lauf", "ende"] and dran else (0.0 if dran else -1.9)
@@ -553,6 +586,9 @@ func fill() -> void:
 		wahl_art = arten[i]
 		main._fill_overlay())
 	g.hinweis(body, "Sägen: flotter Takt." if wahl_art == "saegen" else "Hacken: langsamer Takt, große Kerben.")
+	if fk.kasduell.im("duell"):
+		g.kachel(body, "ks_kopf", main.guistil.GOLD, KASI, "Er hat heute die Säge selbst mitgebracht. Wer zuerst zwei Duelle gewinnt, ist besser.", [["Los!", phase == "", func(): req_start.rpc_id(1, wahl_art, 1)]], "card", -1, true)
+		return
 	for i in 3:
 		var st: int = i
 		g.kachel(body, "helfer%d" % [2, 0, 5][i], [Color(0.6, 0.85, 0.5), main.guistil.GOLD, Color(0.95, 0.5, 0.35)][i], HANNES[i][0], ["Gähnt noch. Gut zum Üben.", "Ein fairer Gegner.", "Sehr schnell. Sehr zappelig."][i],

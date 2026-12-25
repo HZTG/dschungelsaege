@@ -12,6 +12,7 @@ extends Node
 const LP := preload("res://lagerplan.gd")
 const Figuren := preload("res://figuren.gd")
 const GLB := "res://models/baustelle.glb"
+## Update 178: Reihenfolge = in dieser Reihenfolge kommen die Bautafeln (das Nützliche zuerst).
 ## Schlüssel: [Name, ab Zone, Preis (Teil vom Zonen-Preis), Plätze im Lagerplan (der erste ist die Baustelle), wozu]
 const BAU := {
 	"schmiede": ["Schmiede", 1, 0.08, ["schmiede"], "Macht deine Axt stärker"],
@@ -21,29 +22,28 @@ const BAU := {
 	"erfinder": ["Baumeister-Hütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
-	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
-	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
-	"fotowand": ["Foto-Wand", 2, 0.05, ["FotoWand"], "Deine Bilder für alle"],
-	"freunde": ["Freunde-Hütten", 2, 0.05, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
-	"schrank": ["Kleiderschrank", 2, 0.05, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
-	"badehaus": ["Badehaus", 2, 0.12, ["Badehaus"], "Sauber und flink"],
-	"markthalle": ["Markthalle", 3, 0.15, ["Markthalle"], "Auktion, Preise und Brot"],
-	"taverne": ["Taverne", 3, 0.25, ["Taverne"], "Feierabend mit Freunden"],
-	"garage": ["Garage", 3, 0.3, ["garage"], "Magnet und Papagei"],
-	"gaertnerei": ["Gärtnerei", 3, 0.12, ["Gaertnerei"], "Pflanzen und Früchte"],
-	"teich": ["Angelteich", 3, 0.1, ["teich"], "Fische angeln"],
-	"tierhaus": ["Tierhaus", 3, 0.12, ["Tierhaus"], "Ein Zuhause für Tiere"],
-	"wette": ["Wetter-Wette", 3, 0.06, ["WetterWette"], "Tipp aufs Wetter von morgen"],
-	"wetter": ["Wetterstation", 3, 0.1, ["Wetterstation"], "Sagt Regen und Ereignisse voraus"],
-	"halle": ["Glücks-Halle", 4, 0.22, ["Halle"], "Automaten und Hüte"],
-	"schreinerei": ["Schreinerei", 4, 0.25, ["schreinerei"], "Möbel für Kunden bauen"],
-	"rad": ["Glücksrad", 4, 0.08, ["rad"], "Drehen und gewinnen"],
-	"waschbach": ["Waschbach", 4, 0.1, ["Waschbach"], "Goldstaub waschen"],
-	"duell": ["Duell-Platz", 4, 0.06, ["DuellPlatz"], "Um die Wette sägen"],
-	"trophaeen": ["Trophäen-Haus", 4, 0.18, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
-	"natur": ["Natur-Ecke", 4, 0.06, ["NaturEcke"], "Bonsai und Blätter-Album"],
-	"schule": ["Helfer-Schule", 4, 0.15, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
+	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
+	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
+	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
+	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
+	"freunde": ["Freunde-Hütten", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
+	"teich": ["Angelteich", 3, 0.2, ["teich"], "Fische angeln"],
+	"garage": ["Garage", 3, 0.6, ["garage"], "Magnet und Papagei"],
+	"tierhaus": ["Tierhaus", 3, 0.35, ["Tierhaus"], "Ein Zuhause für Tiere"],
+	"taverne": ["Taverne", 3, 0.6, ["Taverne"], "Feierabend mit Freunden"],
+	"wetter": ["Wetterstation", 3, 0.35, ["Wetterstation"], "Sagt Regen und Ereignisse voraus"],
+	"markthalle": ["Markthalle", 3, 0.6, ["Markthalle"], "Auktion, Preise und Brot"],
+	"gaertnerei": ["Gärtnerei", 3, 0.45, ["Gaertnerei"], "Pflanzen und Früchte"],
+	"wette": ["Wetter-Wette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
+	"duell": ["Holzfäller-Duell", 3, 0.19, ["DuellPlatz"], "Um die Wette sägen"],  # Update 197: aus Zone 4 hierher, dort war es zu viel auf einmal
+	"natur": ["Natur-Ecke", 3, 0.32, ["NaturEcke"], "Bonsai und Blätter-Album"],
+	"rad": ["Glücksrad", 4, 0.2, ["rad"], "Drehen und gewinnen"],
+	"halle": ["Glücks-Halle", 4, 0.45, ["Halle"], "Automaten und Hüte"],
+	"schreinerei": ["Schreinerei", 4, 0.55, ["schreinerei"], "Möbel für Kunden bauen"],
+	"trophaeen": ["Trophäen", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
+	"waschbach": ["Waschbach", 4, 0.3, ["Waschbach"], "Goldstaub waschen"],
+	"schule": ["Helfer-Schule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
 	"koehler": ["Köhlerei", 5, 0.2, ["Koehlerplatz", "Kohlenmeiler"], "Aus Holz wird Kohle"],
 	"portal": ["Teleporter", 5, 0.25, ["portal"], "Schnell in jede Zone"],
@@ -51,22 +51,39 @@ const BAU := {
 	"karawane": ["Karawanen-Markt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
 	"papier": ["Papiermühle", 5, 0.15, ["Papiermuehle"], "Aus Holz wird Papier"],
 	"museum": ["Museum", 6, 0.25, ["Museum"], "Deine Funde zum Anschauen"],
-	"wettbewerb": ["Wettbewerb", 6, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
-	"zeitung": ["Zeitung", 6, 0.12, ["Zeitung"], "Neues aus dem Camp"],
+	"wettbewerb": ["Wettbewerb", 12, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
+	"zeitung": ["Zeitung", 15, 0.12, ["Zeitung"], "Neues aus dem Camp"],
 	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
-	"expedition": ["Expeditions-Tor", 6, 0.25, ["ExpeditionsTor"], "Auf ins Nebeltal"],
+	"expedition": ["Erkundungs-Tor", 6, 0.25, ["ExpeditionsTor"], "Helfer auf Reise schicken"],
 	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
 	"harz": ["Harz-Küche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
+	"wippe": ["Kapi-Wippe", 7, 2.5, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
+	"karussell": ["Tier-Karussell", 8, 2.2, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
+	"klausi": ["Klausi", 9, 1.8, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
+	"elefant": ["Riesen-Elefant", 10, 1.4, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
+	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
+	# Update 199: auch spät wächst das Camp noch (spaetbau.gd)
+	"kugelbahn": ["Kugelbahn", 12, 0.3, ["Kugelbahn"], "Vier Kugeln spielen zusammen ein Lied"],
+	"wolken": ["Wolken-Maschine", 15, 0.3, ["WolkenMaschine"], "Pumpt lustige Wolken übers Camp"],
+	"nussknacker": ["Nussknacker", 17, 0.3, ["Nussknacker"], "Er knackt Riesennüsse, in jeder steckt etwas anderes"],
+	"seifenblasen": ["Seifen-Wanne", 18, 0.3, ["SeifenWanne"], "In einer Riesen-Seifenblase durchs Camp hüpfen"],
+	"spiegelhaus": ["Spiegel-Haus", 20, 0.3, ["SpiegelHaus"], "Lang, dick, winzig oder platt"],
+	"minicamp": ["Camp im Kleinen", 22, 0.3, ["MiniCamp"], "Euer Camp auf einem Tisch, mit euch darin"],
+	"spieluhr": ["Riesen-Spieluhr", 24, 0.3, ["Spieluhr"], "Sie tanzt mit allen, die hier Holz gehackt haben"],
 }
+## vv-mitte: nur zum Spaß, für viel Geld. raten.gd und die Ziel-Karte stellen sie hinter alles Nützliche
+const SPASS := ["wippe", "karussell", "klausi", "elefant"]
 const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle", "hafen": "hafen"}  # Kreis (kreise.gd) -> Platz
 ## Ziel im Tutorial -> Baustelle
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
-const TAFELN := 3          # so viele Bautafeln stehen höchstens zusätzlich zu denen aus dem Tutorial
+const TAFELN := 3          # Update 178: so viele Bautafeln und Baustellen stehen höchstens gleichzeitig da, die nächste kommt, wenn ein Gebäude steht
+const STAFFEL := [3, 4]
+const WAFFE_AB := 0.25      # Update 197: erst Mine, Fabrik und zwei Bauplätze, dann die erste Waffe
 const BAENDER := 14        # in so vielen Stücken wächst ein Gebäude
 const SCHLAG := 1.0        # Sekunden, die ein Hammerschlag spart
 const SCHLAG_MS := 200
@@ -90,6 +107,7 @@ var suche_nr := 0
 var stand_t := 0.0
 var schlag_ms := {}
 var letzte_zone := -1
+var wiese_neu := false     # ein Ort kam dazu: Boden neu malen (gesammelt, beim Laden kommen viele auf einmal)
 
 
 func _init() -> void:
@@ -103,7 +121,7 @@ func _init() -> void:
 	var a := OS.get_cmdline_user_args()
 	if not "--camp0" in a:
 		for x in a:
-			alle = alle or x in ["--selftest", "--shot"] or x.begins_with("--simbot")
+			alle = alle or x in ["--selftest", "--shot"] or (x.begins_with("--simbot") and not "--echt" in a)
 
 
 # ---------------------------------------------------------------- Stand
@@ -173,6 +191,8 @@ func fehlt(zielname: String) -> String:
 func tut_satz(k: String) -> String:
 	if offen().has(k):
 		return "Der Baumeister baut: %s. Hämmer mit [E] mit, dann geht es schneller!" % tr(titel(k))
+	if int(BAU[k][1]) > main.probe.grenze():
+		return "Das gibt es im ganzen Spiel: %s." % tr(titel(k))
 	if main.unlocked_zone < int(BAU[k][1]):
 		return "Hier kommt später etwas hin: %s. Hack weiter bis Zone %d!" % [tr(titel(k)), BAU[k][1]]
 	if main.money < preis(k):
@@ -212,7 +232,7 @@ func req_bauen(k: String) -> void:
 	if p == null or main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0:
 		return
 	if main.money < preis(k):
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(preis(k)))
+		main._tell(s, main.geld_fehlt(preis(k)))
 		return
 	main.money -= preis(k)
 	beginnen(k, dauer(k), main._pname(s))
@@ -223,7 +243,7 @@ func beginnen(k: String, sek: float, wer: String) -> void:
 	if not main.prog.has("baustelle"):
 		main.prog["baustelle"] = {}
 	main.prog.baustelle[k] = [sek, sek, wer]
-	main._send_team(0, "%s lässt bauen: %s" % [wer, tr(titel(k))])
+	main._send_team(0, "%s lässt bauen: %s" % [wer, titel(k)])
 	los_fx.rpc(k)
 
 
@@ -250,6 +270,9 @@ func stand(k: String, rest: float) -> void:
 
 func _host(delta: float) -> void:
 	_migrieren()
+	if main.unlocked_zone == main.FAB_ZONE and main.weapon_level == 0 and not main.prog.has("waffe_da") and zonen_teil(main.FAB_ZONE) >= WAFFE_AB:
+		main.prog["waffe_da"] = 1
+		main.notify.rpc("NEU: In der Schmiede gibt es jetzt die erste Waffe gegen freche Affen!")
 	for k in offen().keys():
 		var b: Array = offen()[k]
 		b[0] = float(b[0]) - delta
@@ -274,10 +297,10 @@ func _fertigstellen(k: String) -> void:
 		main.stationen.migrieren()
 		main.prog.st_lvl[st] = n
 		main._fill_racks()
-		main._send_team(0, "%s ist jetzt Stufe %d!" % [tr(titel(k)), n])
+		main._send_team(0, "%s ist jetzt Stufe %d!" % [titel(k), n])
 	else:
 		main.prog.gebaut[k] = true
-		main._send_team(0, "Fertig gebaut: %s!" % tr(titel(k)))
+		main._send_team(0, "Fertig gebaut: %s!" % titel(k))
 	fertig_fx.rpc(k, n)
 
 
@@ -303,7 +326,7 @@ func los_fx(k: String) -> void:
 	if not headless:
 		var o := tafel_ort(k)
 		main.play_sfx("kasse", o)
-		main.play_sfx("wusch", o, -4.0, 0.8)
+		main.play_sfx("schwung", o, -7.0, 0.8)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -384,6 +407,8 @@ func _wiese() -> void:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
 	ohne.append_array(main.funktionen.spass_zu() if main.funktionen else [])  # Update 169
+	if main.draussen == null or main.draussen.megawelt.laube == null:
+		ohne.append("BlattLaube")
 	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
@@ -398,23 +423,60 @@ func _exit_tree() -> void:
 	wiese_aufgaben.clear()
 
 
-## Freie Bauplätze, die gerade eine Tafel haben: alle aus dem Tutorial und die billigsten anderen. Der Rest kommt nach, sobald etwas steht.
+## Freie Bauplätze, die gerade eine Tafel haben: die nächsten aus BAU. Worauf Lumi gerade wartet, ist immer dabei.
 func dran() -> Array:
-	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]))
-	var andere: Array = frei.filter(func(k): return not TUT.values().has(k))
-	andere.sort_custom(func(a, b): return preis(a) < preis(b) if preis(a) != preis(b) else a < b)
-	andere.resize(mini(andere.size(), TAFELN))
-	return frei.filter(func(k): return TUT.values().has(k)) + andere
+	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]) and not (k == "freunde" and allein()) and not _spaeter(k))
+	frei.sort_custom(func(a, b): return int(BAU[a][1]) * 100 + BAU.keys().find(a) < int(BAU[b][1]) * 100 + BAU.keys().find(b))
+	var lumi: String = main.tutor.bau_k if main.tutor else ""
+	if lumi in frei:
+		frei.erase(lumi)
+		frei.push_front(lumi)
+	var spass := frei.filter(func(k): return k in SPASS)  # vv-mitte: eine Tafel extra, damit das Nützliche nie warten muss
+	var ernst := offen().keys().filter(func(k): return not k in SPASS).size()
+	return frei.filter(func(k): return not k in SPASS).slice(0, maxi(0, TAFELN - ernst)) + spass.slice(0, 1 if offen().size() == ernst else 0)
+
+
+## So weit ist man in Zone z auf dem Weg zur nächsten: 0 = gerade geöffnet, 1 = das Level reicht (ab Runde 2 stehen die Gebäude schon)
+func zonen_teil(z: int) -> float:
+	if alle or main.season >= 2 or main.unlocked_zone > z:
+		return 1.0
+	if main.unlocked_zone < z:
+		return 0.0
+	var lv: int = int(main.prog.get("lvl", 0))
+	var ab: int = main.lvl_fuer_zone(z)
+	return (lv + 1 - ab + float(main.prog.get("xp", 0.0)) / main.xp_need(lv)) / (main.lvl_fuer_zone(z + 1) - ab)
+
+
+## Update 178: In Zone 4 wartet man lange auf das Level. Darum kommt mit jedem Stück Erfahrung ein weiterer Bauplatz. Update 197: in Zone 3 auch
+func _spaeter(k: String) -> bool:
+	var z := int(BAU[k][1])
+	if main.unlocked_zone != z or not z in STAFFEL:
+		return false
+	var alle_hier: Array = BAU.keys().filter(func(x): return int(BAU[x][1]) == z)
+	return zonen_teil(z) < float(alle_hier.find(k) - 1) / (alle_hier.size() - 1)  # die ersten zwei sofort
+
+
+## Freunde-Hütten kommen, sobald ein Freund da war (spätestens in Zone 4)
+func allein() -> bool:
+	return main.unlocked_zone < 4 and main.stats.size() < 2 and main.players_node.get_child_count() < 2
+
+
+## Was man in einer frisch geöffneten Zone als Nächstes bauen kann
+func neu_satz(z: int) -> String:
+	var n: Array = BAU.keys().filter(func(k): return int(BAU[k][1]) == z).slice(0, 2).map(func(k): return BAU[k][0])
+	return "Neue Bauplätze im Camp: %s und %s. Danach kommt mehr." % n if n.size() == 2 else ("Neuer Bauplatz im Camp: %s." % n[0] if n.size() == 1 else "")
 
 
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
 func _abgleich() -> void:
 	if zu_flaechen.is_empty() or letzte_zone != main.unlocked_zone:
-		if letzte_zone != main.unlocked_zone:
-			_wiese()
+		wiese_neu = wiese_neu or letzte_zone != main.unlocked_zone
 		letzte_zone = main.unlocked_zone
 		_flaechen()
 		main.schilder.setzen()
+	if wiese_neu:
+		wiese_neu = false
+		_wiese()
 	var soll := {}
 	for k in offen():
 		soll[k] = "bau"
@@ -1035,7 +1097,7 @@ func _puppe_stand(p: Dictionary, f: float, laut: bool) -> void:
 				var bx: AABB = p.box
 				var o := Vector3(randf_range(bx.position.x, bx.end.x), bx.position.y + bx.size.y * float(i) / BAENDER, randf_range(bx.position.z, bx.end.z))
 				tw.tween_callback(func():
-					main.play_sfx("klopf", o, -3.0, randf_range(0.8, 1.1))
+					main.play_sfx("hammer", o, -10.0, randf_range(0.8, 1.1))
 					main.chips(o, Color(0.8, 0.62, 0.4), 8))
 		elif i >= soll:
 			b.visible = false
@@ -1075,7 +1137,7 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 		(fg.k as Node3D).rotation.x = -0.06 + schwung * 0.05
 		if int(vor / TAU) != int(fg.phase / TAU) and weit < 32.0:
 			var hp: Vector3 = (fg.n as Node3D).global_transform * Vector3(0.2, 1.1, -0.7)
-			main.play_sfx("klopf", hp, -11.0, randf_range(0.9, 1.25))
+			main.play_sfx("hammer", hp, -18.0, randf_range(0.9, 1.25))
 			if weit < 20.0:
 				main.chips(hp, Color(0.85, 0.68, 0.42), 3)
 
@@ -1117,7 +1179,7 @@ func use(t: Array) -> void:
 	main.local_player.hammer_t = 0.35
 	var a: Vector3 = main.interact.anker
 	var o: Vector3 = a if a != Vector3.INF else tafel_ort(k) + Vector3(0, 1.2, 0)
-	main.play_sfx("klopf", o, -2.0, randf_range(0.9, 1.2))
+	main.play_sfx("hammer", o, -9.0, randf_range(0.9, 1.2))
 	main.chips(o, Color(0.85, 0.68, 0.42), 6)
 
 
@@ -1203,6 +1265,71 @@ func _geruest_faellt(s: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Prüfung
 
+## Update 178 (alle = false, nichts gebaut): nichts kommt, bevor man es benutzen kann, und nie zu viele Tafeln auf einmal
+func _test_178() -> Array:
+	var f := []
+	main.unlocked_zone = 6
+	if dran().size() != TAFELN or dran()[0] != "schmiede":
+		f.append("178 Bautafeln %s" % [dran()])
+	main.prog["baustelle"] = {"schmiede": [5.0, 5.0, "Test"]}
+	if dran().size() != TAFELN - 1:
+		f.append("178 Tafeln neben einer Baustelle %s" % [dran()])
+	main.prog["baustelle"] = {}
+	for z in range(2, 6):
+		main.unlocked_zone = z
+		main.prog["gebaut"] = {}
+		for k in BAU:
+			if int(BAU[k][1]) < z:
+				main.prog.gebaut[k] = true
+		for k in dran():
+			if int(BAU[k][1]) != z:
+				f.append("178 Zone %d zeigt %s" % [z, k])
+			elif not neu_satz(z).contains(str(BAU[k][0])) and dran().find(k) < 2:
+				f.append("178 Satz zu Zone %d nennt %s nicht" % [z, k])
+	main.prog["gebaut"] = {}
+	var xp178 := [main.prog.get("lvl", 0), main.prog.get("xp", 0.0)]
+	main.unlocked_zone = 4
+	main.prog.xp = 0.0
+	var spaet178 := []
+	for lv in [5, 6, 7]:
+		main.prog.lvl = lv
+		spaet178.append(BAU.keys().filter(_spaeter).size())
+	main.unlocked_zone = 3
+	for lv in [3, 4, 5]:
+		main.prog.lvl = lv
+		spaet178.append(BAU.keys().filter(_spaeter).size())
+	if spaet178 != [4, 2, 0, 8, 4, 0]:
+		f.append("178 Zone 3 und 4 verteilen die Bauplätze nicht %s" % [spaet178])
+	main.unlocked_zone = 4
+	main.prog.lvl = 5
+	var w178: int = main.weapon_level
+	main.weapon_level = 0
+	var zu178: String = main.schmiede2.sperre("weapon")
+	main.prog.lvl = 6
+	if zu178 == "" or main.schmiede2.sperre("weapon") != "":
+		f.append("197 Waffe kommt zur falschen Zeit")
+	main.weapon_level = w178
+	main.prog.lvl = xp178[0]
+	main.prog.xp = xp178[1]
+	if main.FAB_ZONE != 4 or int(main.WEAPONS[0].zone) != 4:
+		f.append("178 Satz zu Zone 4 stimmt nicht mehr (Fabrik, Waffe)")
+	var schiff := [main.ship, main.ship_acc, main.draussen.karawane.zeit_force]
+	main.ship = {}
+	main.ship_acc = 0.0
+	main._ship_tick(0.01)
+	if not main.ship.is_empty():
+		f.append("178 Luftschiff ohne Hafen")
+	main.ship = schiff[0]
+	main.ship_acc = schiff[1]
+	main.draussen.karawane.zeit_force = 0.5
+	if main.draussen.karawane.phase() != "":
+		f.append("178 Karawane ohne Markt")
+	main.draussen.karawane.zeit_force = schiff[2]
+	if main.upg_lock("angel") == "":
+		f.append("178 Angel-Ruhe ohne Teich")
+	return f
+
+
 func selbsttest() -> Array:
 	var f := []
 	for k in BAU:
@@ -1212,6 +1339,11 @@ func selbsttest() -> Array:
 	for z in TUT.values():
 		if not BAU.has(z):
 			f.append("baustelle: tutorial " + z)
+	var riv: Node3D = main.funktionen.rivale.node  # vor seiner Zeit bleibt sein Platz Wiese, danach nicht mehr
+	main.funktionen.rivale.node = null
+	if not "Rivale" in main.funktionen.spass_zu() or main.funktionen.spass_zu().any(func(nm): return not LP.PLAN.has(nm) or name_zu.has(nm)):
+		f.append("baustelle: kahle Erde ohne Ort %s" % [main.funktionen.spass_zu()])
+	main.funktionen.rivale.node = riv
 	for st in main.stationen.KAT_ST:
 		for n in range(2, 6):
 			if main.glb_mesh(GLB, "An_%s%d" % [st, n]) == null:
@@ -1225,12 +1357,10 @@ func selbsttest() -> Array:
 	_verstecken()
 	_gang(1000000000)
 	_abgleich()
-	main.unlocked_zone = 6
-	if dran().filter(func(k): return not TUT.values().has(k)).size() != TAFELN:
-		f.append("baustelle: zu viele Bautafeln %s" % [dran()])
+	f.append_array(_test_178())
 	main.unlocked_zone = 1
 	var sn: Node3D = main.station_nodes.schmiede
-	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != BAU.values().filter(func(e): return e[1] == 1).size():
+	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != TAFELN:
 		f.append("baustelle: am Anfang steht zu viel (%s, %d Tafeln)" % [sn.visible, stellen.size()])
 	var fest: Array = sn.find_children("*", "CollisionObject3D", true, false).filter(func(c): return c.collision_layer != 0)
 	if not fest.is_empty():

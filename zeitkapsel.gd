@@ -96,7 +96,7 @@ func _abgleich() -> void:
 		var i := clampi(int(st()[nm].get("i", 0)), 0, HUEGEL - 1)
 		huegel[i].n.visible = true
 		huegel[i]["reif"] = rest(nm) == 0
-		huegel[i].wer.text = str(nm).left(10)
+		huegel[i].wer.text = main.SPRACHE.verdecken(str(nm)).left(10)
 		huegel[i].wer.modulate = Color(1, 0.85, 0.3) if rest(nm) == 0 else Color(1, 0.97, 0.88)
 
 
@@ -159,7 +159,7 @@ func graben_fx(i: int, auf: bool) -> void:
 		tw.tween_property(sch, "rotation:z", -0.1, 0.1)
 		tw.tween_callback(func():
 			main.chips(node.to_global(o + Vector3(0, 0.3, 0)), Color(0.4, 0.26, 0.14), 14)
-			main.play_sfx("klopf", node.to_global(o), -4.0, 0.7 + k * 0.1))
+			main.play_sfx("erde", node.to_global(o), -9.0, 0.7 + k * 0.1))
 	if auf:
 		tw.tween_property(tr_, "position:y", 0.5, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(tr_, "position:y", 0.12, 0.18).set_ease(Tween.EASE_IN)

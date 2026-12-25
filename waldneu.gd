@@ -1,12 +1,12 @@
 extends Node
 ## Update 168 "Neues im Wald": verteilt sechs kleine Entdeckungen, damit draussen.gd nur einen Haken braucht.
-## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd (Grundklasse waldding.gd)
+## jahresringe.gd, gluehfreund.gd, trampolin.gd, leuchtspur.gd, zettelbaum.gd, opafotos.gd, zwischen.gd (Grundklasse waldding.gd)
 ## Damit niemand überrollt wird, zählt der Host die Spielzeit nach der Einführung (prog.wn.t) und gibt eins nach dem anderen frei (AB).
 ## Stand: prog.wn {"t": Sekunden, je Teil ein eigener Schlüssel}
 
-const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2]}  # [Minuten Spielzeit, freie Zone]
+const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2], "zwischen": [0, 13], "bad": [0, 15]}  # [Minuten Spielzeit, freie Zone]
 ## Einmal gesucht (platz), dann festgeschrieben: sonst stünde alles woanders, sobald ein anderes Update Bäume wegnimmt, und Opas Fotos passten nicht mehr.
-const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-72.38, 0, 163.54)}
+const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-70.78, 0, 164.74)}
 const ALT_ZONE := 4                 # wer schon so weit ist, hat die ersten Minuten längst hinter sich
 const TIPPS := [
 	"Tipp: Manche Stümpfe erzählen eine Geschichte. Schau auf die Jahresringe und drück [E].",
@@ -26,7 +26,7 @@ var _plaetze := {}
 
 
 func _ready() -> void:
-	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"]]:
+	for e in [["ringe", "res://jahresringe.gd"], ["freund", "res://gluehfreund.gd"], ["pilze", "res://trampolin.gd"], ["spur", "res://leuchtspur.gd"], ["zettel", "res://zettelbaum.gd"], ["fotos", "res://opafotos.gd"], ["zwischen", "res://zwischen2.gd"], ["bad", "res://froschbad.gd"]]:
 		if not ResourceLoader.exists(e[1]):
 			continue
 		var t: Node = load(e[1]).new()
@@ -50,7 +50,8 @@ func daten() -> Dictionary:
 
 
 func frei(id: String) -> bool:
-	return float(main.prog.get("wn", {}).get("t", 0.0)) >= float(AB[id][0]) * 60.0 and int(main.unlocked_zone) >= int(AB[id][1])
+	return float(main.prog.get("wn", {}).get("t", 0.0)) >= float(AB[id][0]) * 60.0 and int(main.unlocked_zone) >= int(AB[id][1]) \
+		and (id != "pilze" or main.baustellen.zonen_teil(4) >= 0.4)  # Update 197: nicht gleich beim Öffnen von Zone 4
 
 
 func _process(delta: float) -> void:
@@ -76,25 +77,20 @@ func _zeit() -> void:
 
 
 ## Freie Lücke im Wald neben einem Weg: kein Baum, kein Ort eines anderen Moduls. Hängt nur von Zone und Nummer ab, alle rechnen dasselbe aus.
-## Rückgabe {p, ry (Vorderseite zum Weg)}. Es gibt immer einen Platz, frei < 0 heißt: zu eng (meldet der Selbsttest).
+## Rückgabe {p, ry (Vorderseite zum Weg)}. Es gibt immer einen Platz. Ob er noch frei ist, fragt der Selbsttest mit enge().
 func platz(z: int, r: float, nr := 0) -> Dictionary:
 	var key := Vector3i(z, int(r * 10.0), nr)
 	if _plaetze.has(key):
 		return _plaetze[key]
-	var meiden: Array = d.spaet._meiden(z) + d.ecken.kreise() + d.wald.kreise()
-	meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
-	for k in _plaetze:
-		meiden.append([_plaetze[k].p, k.y / 10.0 + 14.0])
+	var meiden := [] if FEST.has(z) else _meiden(z)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = z * 1000 + nr * 77 + 168
 	var best := {"frei": -99.0}
 	if FEST.has(z):
-		best = {"p": FEST[z], "frei": _luft(FEST[z], r)}
-		for m in meiden:
-			best.frei = minf(best.frei, main._flat(best.p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+		best = {"p": FEST[z]}
 	for i in 0 if FEST.has(z) else 4000:
 		var p: Vector3 = main._at_q(rng.randf() * TAU, lerpf(main.ZR[z - 1] + r + 4.0, main.ZR[z] - r - 4.0, rng.randf()))
-		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p):
+		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p) or d.bahn.frei_halten(p, r):
 			continue
 		var luft := INF
 		for m in meiden:
@@ -114,6 +110,24 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 	best["ry"] = a
 	_plaetze[key] = best
 	return best
+
+
+func _meiden(z: int) -> Array:
+	var meiden: Array = d.spaet._meiden(z) + d.ecken.kreise() + d.wald.kreise()
+	meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
+	for k in _plaetze:
+		if k.x != z:
+			meiden.append([_plaetze[k].p, k.y / 10.0 + 14.0])
+	return meiden
+
+
+## Wie viel Luft hat der festgeschriebene Platz noch (< 0 = zu eng)? Nur für den Selbsttest: die Orte ringsum auszurechnen hielt sonst
+## beim Laden einer großen Welt das Bild mehrere Sekunden an (Update 196)
+func enge(z: int, r: float) -> float:
+	var luft := _luft(FEST[z], r)
+	for m in _meiden(z):
+		luft = minf(luft, main._flat(FEST[z]).distance_to(main._flat(m[0])) - float(m[1]) - r)
+	return luft
 
 
 ## Luft bis zum nächsten Baum und zur nächsten Landmarke
@@ -155,6 +169,7 @@ func geheimnisse() -> Array:
 			a.append(main.lichtung_pos(z))
 	for id in teile:
 		a.append_array(teile[id].spuerbar())
+	a.append_array(d.verborgen.geheimnisse())
 	return a
 
 
@@ -224,7 +239,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = zone
 	main.money = geld
 	main.inv = inv
-	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, _plaetze[k].frei, _plaetze[k].p, _plaetze[k].ry]), f])
+	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, enge(k.x, k.y / 10.0), _plaetze[k].p, _plaetze[k].ry]), f])
 	return f
 
 

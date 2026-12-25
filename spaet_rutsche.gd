@@ -140,7 +140,7 @@ func bitte(s: int, was: String, _i: int) -> void:
 		sp.fx.rpc(z, "platsch", [])
 		main.funktionen.buff(s, "sauber", 120.0)
 		if not sp.lohn(s, z, 6.0, "harz", 1, 3, "PLATSCH! Was für eine Fahrt!"):
-			main._tell(s, "PLATSCH! Belohnungen gibt es morgen wieder. Rutschen geht immer.")
+			main._tell(s, "PLATSCH! Belohnungen gibt es nach der Nacht im Camp wieder. Rutschen geht immer.")
 
 
 func fx(was: String, d: Array) -> void:

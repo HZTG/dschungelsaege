@@ -13,7 +13,8 @@ const ZFIGHT := 0.012      # flache Platten mit weniger Höhenunterschied flimme
 const ZELLE := 6.0
 const PRUEF_LAYER := 1 << 19
 ## Bewegliche Figuren und absichtlich Verschachteltes (Teil von Pfad oder Mesh-Name)
-const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre"]
+const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre",
+	"Arbeiter", "KranArm", "KranLast", "halle:Hebel", "halle:TischTafel", "SternAn", "SternAus"]  # Gelenke und angeschraubte Teile
 
 
 static func pruef(main: Node) -> Array:
@@ -116,6 +117,12 @@ static func pruef(main: Node) -> Array:
 			if t.mi.has_meta("weg_ziel"):  # Weg: auch entlang der Mitte
 				for f in range(1, 8):
 					pts.append(xf * Vector3(bx.get_center().x, 0, lerpf(bx.position.z, bx.end.z, f / 8.0)))
+			if pts.any(func(q): return main._tree_near(Vector3(q.x, 0, q.z), 0.3)) and not t.mi.has_meta("weg_ziel"):
+				pts = [xf * bx.get_center()]  # an der leeren Ecke der Box steht vielleicht gar nichts: die Punkte des Modells zählen
+				for v in (t.mesh as Mesh).get_faces():
+					var q: Vector3 = xf * v
+					if q.y < 2.0:
+						pts.append(q)
 			for q in pts:
 				if main._tree_near(Vector3(q.x, 0, q.z), 0.3):
 					baum_dinge[t.g] = true
@@ -164,6 +171,10 @@ static func _paar(main: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 			return {}  # gleiches Welt-Material: deckungsgleiche Pixel, flimmert nicht
 		if _tiefe(a.xf, a.box.grow(0.001), b.xf, b.box.grow(0.001)) <= 0.0:
 			return {}
+		if _schraeg(a) or _schraeg(b):
+			return {}  # schräge Tafeln haben nur zufällig dieselbe Oberkante
+		if Geometry2D.intersect_polygons(_grundriss(a), _grundriss(b)).is_empty():
+			return {}  # runde Podeste: nur ihre Boxen berühren sich
 		return {"art": "ZFIGHT", "a": a, "b": b, "tiefe": 1.0}
 	if a.flach or b.flach:  # Weg gegen Ding: nur Wege (meta weg_ziel) zählen, auf anderen Böden steht man ja
 		var weg: Dictionary = a if a.flach else b
@@ -191,6 +202,20 @@ static func _paar(main: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 	if t <= BERUEHR:
 		return {}
 	return {"art": "IN", "a": a, "b": b, "tiefe": t}
+
+
+static func _schraeg(t: Dictionary) -> bool:
+	var s: Vector3 = (t.box as AABB).size * (t.xf as Transform3D).basis.get_scale()
+	return (t.welt as AABB).size.y > minf(s.x, minf(s.y, s.z)) + 0.02
+
+
+## Umriss von oben
+static func _grundriss(t: Dictionary) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for v in (t.mesh as Mesh).get_faces():
+		var q: Vector3 = t.xf * v
+		pts.append(Vector2(q.x, q.z))
+	return Geometry2D.convex_hull(pts)
 
 
 ## Eindringtiefe zweier gedrehter Boxen: im Raum von A und im Raum von B schneiden, die kleinere Kante zählt
@@ -277,7 +302,7 @@ static func _xz(a: AABB, b: AABB, rand: float) -> bool:
 static func _erlaubt(mi: Node, mn: String) -> bool:
 	if mi.has_meta("darf_rein"):
 		return true
-	var pfad := str(mi.get_path()) + " " + mn
+	var pfad := (str(mi.get_path()) + " " + mn).replace("Laube", "")  # die Blatt-Laube ist kein Laub
 	for e in ERLAUBT:
 		if pfad.contains(e):
 			return true

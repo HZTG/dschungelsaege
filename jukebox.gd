@@ -1,22 +1,15 @@
 extends Node
 ## v17: Fritz' Jukebox. Spielt Melodien als gezupfte Gitarre (Karplus-Strong, im Spiel erzeugt).
-## Lieder: eingebaute (gemeinfreie) Melodien als Text, eigene MIDI-Dateien in user://lieder/,
-## und eine Online-Bibliothek (lieder/index.json im GitHub-Repo), die mit 1 Klick geladen wird.
+## Lieder: eigene Lieder als Text, eigene MIDI-Dateien in user://lieder/,
+## und die Bibliothek (lieder/index.json, liegt mit im Spiel), aus der ein Klick ein Lied zu den eigenen legt.
 
-const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
+const LIB := "res://lieder/"   # ins Paket kommt der Ordner durch addons/steam_paket
 const DIR := "user://lieder/"
 const RATE := 32000
 const SATZ := preload("res://bandsatz.gd")
 
-## Text-Format: "NoteOktave-Dauer", Dauer in Schlaegen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
-const SONGS := [
-	{"t": "Alle meine Entchen", "bpm": 150, "n": "C4 D4 E4 F4 G4-2 G4-2 A4 A4 A4 A4 G4-4 A4 A4 A4 A4 G4-4 F4 F4 F4 F4 E4-2 E4-2 D4 D4 D4 D4 C4-4"},
-	{"t": "Bruder Jakob", "bpm": 130, "n": "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4-2 E4 F4 G4-2 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 C4 G3 C4-2 C4 G3 C4-2"},
-	{"t": "Ode an die Freude", "bpm": 140, "n": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4-1.5 D4-0.5 D4-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2 D4 D4 E4 C4 D4 E4-0.5 F4-0.5 E4 C4 D4 E4-0.5 F4-0.5 E4 D4 C4 D4 G3-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2"},
-	{"t": "When the Saints", "bpm": 170, "n": "R C4 E4 F4 G4-4 R C4 E4 F4 G4-4 R C4 E4 F4 G4-2 E4-2 C4-2 E4-2 D4-4 R E4 D4 C4-3 C4 E4-2 G4-2 G4 F4-3 R E4 F4 G4-2 E4-2 C4-2 D4-2 C4-4"},
-	{"t": "Drunken Sailor", "bpm": 150, "n": "A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5-0.5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2 A4 A4 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4 G4 G4 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4 A4 A4 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2"},
-	{"t": "Dschungel-Blues (Fritz)", "bpm": 110, "n": "A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 A4-2 G4-0.5 E4-0.5 D4 C4-0.5 A3-1.5 R-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 C5-1.5 A4-0.5 G4 E4 D4-0.5 C4-0.5 A3-3 E4-0.5 G4-0.5 A4 A4-0.5 G4-0.5 E4 D4-0.5 C4-0.5 D4 E4-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 D4-0.5 C4-0.5 A3-3"},
-]
+## Update 187: nur noch eigene Lieder, komponiert in art/klang/lieder.py. Jedes hat Strophe, Refrain, Brücke und alle sieben Stimmen.
+static var SONGS: Array = preload("res://bandlieder.gd").SONGS
 
 var main: Node
 var cache := {}            # MIDI-Note -> AudioStreamWAV
@@ -218,7 +211,7 @@ signal los_gehts                                     # neues Lied: bandspiel.gd 
 
 ## Gitarre zupfen. weich = Akkord-Ton (dunkler), sonst Melodie. Jeder Ton klingt so lange, wie er dauert, dann dämpft ihn die Hand
 func zupfe(s: Dictionary, n: int, weich: bool, db: float, dauer: int) -> void:
-	if s.is_empty() or float(main.cfg.sfx) <= 0.0:
+	if s.is_empty():
 		return
 	n = SATZ.in_lage(n, 40, 79 if weich else 88)
 	var k := klang(n + SOFT_KEY if weich else n)
@@ -234,7 +227,6 @@ func halte(p: AudioStreamPlayer3D, st: AudioStream, hoehe: float, db: float, dau
 	for i in range(_halt.size() - 1, -1, -1):
 		if _halt[i][0] == p:
 			_halt.remove_at(i)
-	db += linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0))
 	p.stream = st
 	p.pitch_scale = hoehe
 	p.volume_db = db
@@ -338,8 +330,12 @@ func play(t: String, data: PackedInt32Array, is_auto := false, ab := 0) -> void:
 	title = t
 	daten = data
 	lied = {}
-	var viel := data.size() > VIEL
-	start_ms = Time.get_ticks_msec() + (1200 if viel else 300) - ab
+	var viel := data.size() > VIEL and DisplayServer.get_name() != "headless"  # ohne Bild (Selbsttest, Server) gleich rechnen
+	start_ms = Time.get_ticks_msec() + ((1200 if viel else 300) if ab == 0 else -ab)  # mittendrin: im selben Takt wie die anderen
+	if main.funktionen and ab == 0 and not is_auto:
+		main.funktionen.bandheld.neues_lied()
+	if ab == 0 and main.funktionen and not main.funktionen.bandheld.wer.is_empty():  # Update 184: an der Notenbahn sieht man die ersten Noten kommen
+		start_ms += main.funktionen.bandheld.VORLAUF
 	playing = data.size() >= 9
 	auto = is_auto and playing
 	if not playing:
@@ -438,28 +434,61 @@ func _process(_delta: float) -> void:
 
 # ---------------------------------------------------------------- Lieder einlesen
 
+## Text-Format: "NoteOktave-Dauer" oder "MIDI-Nummer-Dauer", Dauer in Schlägen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
+## Für ganze Sätze dazu: "@Stimme:Instrument" (neue Stimme ab Schlag 0, Stimme 9 = Schlagzeug), "%Zähler:Schlag" (Takt in Vierteln, Länge
+## eines Schlags), "!Anschlag", "Z-Dauer" (Uhr zurück), "~" hinter der Note (Uhr bleibt stehen, der nächste Ton klingt dazu)
 static func text_notes(txt: String, bpm: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var beat := 60000.0 / bpm
 	var t := 0.0
+	var ende := 0.0
 	var names := {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+	var takt := 4.0
+	var schlag := 1.0
+	var stimme := 0
+	var prog := 0
+	var vel := 0
 	for tok in txt.split(" ", false):
-		var parts := tok.split("-")
+		match tok[0]:
+			"@":
+				stimme = int(tok.substr(1).get_slice(":", 0))
+				prog = int(tok.get_slice(":", 1))
+				t = 0.0
+				continue
+			"%":
+				takt = maxf(1.0, float(tok.substr(1).get_slice(":", 0)))
+				schlag = maxf(0.5, float(tok.get_slice(":", 1)))
+				continue
+			"!":
+				vel = clampi(int(tok.substr(1)), 1, 127)
+				continue
+		var parts := tok.trim_suffix("~").split("-")
 		var dur := float(parts[1]) if parts.size() > 1 else 1.0
 		var nm := parts[0]
-		if nm != "R" and names.has(nm[0]):
-			var semi: int = names[nm[0]]
+		if nm == "Z":
+			t = maxf(0.0, t - dur)
+			continue
+		var note := int(nm) if nm.is_valid_int() else -1
+		if names.has(nm[0]):
+			note = names[nm[0]]
 			var rest := nm.substr(1)
 			if rest.begins_with("#"):
-				semi += 1
+				note += 1
 				rest = rest.substr(1)
 			elif rest.begins_with("b"):
-				semi -= 1
+				note -= 1
 				rest = rest.substr(1)
-			out.append_array([12 * (int(rest) + 1) + semi, int(t), int(dur * beat * 0.9)])
-		t += dur * beat
-	for k in ceili(t / beat):  # alle eingebauten Lieder: 4/4, erster Ton auf der Eins
-		out.append_array([SATZ.META | int(k % 4 == 0), int(k * beat), int(beat)])
+			note += 12 * (int(rest) + 1)
+		if note >= 0:
+			var w := note if vel == 0 and stimme == 0 and prog == 0 else SATZ.wort(note, stimme % 9, prog, vel if vel > 0 else 96, stimme == 9)
+			out.append_array([w, int(t * beat), int(dur * beat * 0.9)])
+			ende = maxf(ende, t + dur)
+		if not tok.ends_with("~"):
+			t += dur
+			ende = maxf(ende, t)
+	var je := maxi(1, roundi(takt / schlag))
+	for k in ceili(ende / schlag - 0.01):  # erster Ton auf der Eins
+		out.append_array([SATZ.META | int(k % je == 0) | (2 if schlag == 1.5 else 0), int(k * schlag * beat), int(schlag * beat)])
 	return out
 
 
@@ -500,32 +529,14 @@ func import_files(files: PackedStringArray) -> Array:
 	return added
 
 
-# ---------------------------------------------------------------- Online-Bibliothek
+# ---------------------------------------------------------------- Bibliothek
 
 var lib: Array = []        # [{"t": Titel, "f": Datei}]
-var lib_state := ""        # "", "laedt", "ok", "fehler"
 signal lib_changed
 
 
 func fetch_library() -> void:
-	if lib_state == "laedt":
-		return
-	lib_state = "laedt"
-	var h := HTTPRequest.new()
-	add_child(h)
-	h.request_completed.connect(func(res, code, _hd, body):
-		h.queue_free()
-		if res == HTTPRequest.RESULT_SUCCESS and code == 200:
-			var j = JSON.parse_string(body.get_string_from_utf8())
-			if j is Array:
-				lib = j
-				lib_state = "ok"
-				lib_changed.emit()
-				return
-		lib_state = "fehler"
-		lib_changed.emit())
-	if h.request(LIB_URL + "index.json") != OK:
-		lib_state = "fehler"
+	lib = JSON.parse_string(FileAccess.get_file_as_string(LIB + "index.json"))
 
 
 func has_file(f: String) -> bool:
@@ -536,15 +547,11 @@ func download(entry: Dictionary) -> void:
 	var f: String = str(entry.get("f", "")).get_file()
 	if f == "" or not (f.ends_with(".mid")):
 		return
-	var h := HTTPRequest.new()
-	add_child(h)
-	h.download_file = DIR + f
-	h.request_completed.connect(func(res, code, _hd, _body):
-		h.queue_free()
-		if res != HTTPRequest.RESULT_SUCCESS or code != 200:
-			DirAccess.remove_absolute(DIR + f)
-		lib_changed.emit())
-	h.request(LIB_URL + f)
+	var ziel := FileAccess.open(DIR + f, FileAccess.WRITE)
+	if ziel:
+		ziel.store_buffer(FileAccess.get_file_as_bytes(LIB + f))
+		ziel.close()
+	lib_changed.emit.call_deferred()
 
 
 # ---------------------------------------------------------------- Radio (eigene MP3/OGG)
@@ -576,7 +583,7 @@ func radio_play(f: String, offset := 0.0) -> bool:
 		add_child(radio)
 		radio.global_position = main.RADIO_POS + Vector3(0, 1.3, 0)
 		radio.finished.connect(func(): radio_file = "")
-		radio.bus = _radio_bus()
+		radio.bus = radio_bus()
 	radio_stop()
 	var path := DIR + f.get_file()
 	if not FileAccess.file_exists(path):
@@ -586,14 +593,14 @@ func radio_play(f: String, offset := 0.0) -> bool:
 		return false
 	radio.stream = st
 	radio.volume_db = -40.0
-	radio.create_tween().tween_property(radio, "volume_db", -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0)), 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	radio.create_tween().tween_property(radio, "volume_db", -2.0, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true
 
 
 ## Update 45: eigener Bus mit Spektrum-Analyse, damit die Band die Schlaege im Radio hoert
-func _radio_bus() -> String:
+static func radio_bus() -> String:
 	if AudioServer.get_bus_index("Radio") < 0:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1

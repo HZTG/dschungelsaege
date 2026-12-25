@@ -12,7 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/stationen.glb"
 const KAT_ST := ["schmiede", "rucksack", "muehle", "garage", "werkbank", "huette", "trophaeen"]  # Index = main.UPG_CATS
 const MAX_STUFE := 5
-const ST_ZONE := [0, 1, 2, 5, 9, 14]        # Zone, ab der Stufe i gebaut werden kann
+const ST_ZONE := [0, 1, 2, 5, 8, 14]        # Zone, ab der Stufe i gebaut werden kann
 const ST_HOLZ := [0, 0, 40, 120, 320, 800]  # Holz aus dem Lager für Stufe i
 const BLICK := 0.965                        # wie genau man hinschauen muss (cos)
 const REICH := 4.2
@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 * main.helfer2.rabatt() if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund
@@ -728,7 +728,30 @@ func _karte_zeigen() -> void:
 	var bild: Vector2 = main.ui_root.size
 	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
-	karte.position = Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5).clamp(Vector2(8, 60), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
+	var frei_ab := 60.0
+	if main.hud2 and main.hud2.quests and main.hud2.quests.kasten.is_visible_in_tree():  # Update 178: nie auf der Ziel-Karte
+		var zk: Rect2 = main.hud2.quests.kasten.get_global_rect()
+		frei_ab = zk.end.y - main.ui_root.global_position.y + 8.0
+	var unten: float = bild.y - 330.0 if main.mobile else bild.y * 0.62  # darunter liegen am Handy die Knöpfe
+	var platz_ := Vector2(bild.x - gr.x - 16.0, minf(bild.y * 0.48 - gr.y * 0.5, unten - gr.y))
+	if main.mobile and main.bauwerk and main.bauwerk.park.schnitzt:  # Figur, Säge und Messer brauchen Mitte und rechts
+		platz_ = Vector2(16.0, main.stats_panel.get_rect().end.y + 8.0)
+		frei_ab = 60.0
+	elif platz_.y < frei_ab and frei_ab + gr.y > unten:  # am Handy ist rechts kein Platz mehr: links daneben
+		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - main.ui_root.global_position.x - gr.x - 12.0, maxf(main.info_label.get_rect().end.y, main.meld.unten()) + 8.0)  # unter Uhrzeit und Meldung
+		frei_ab = 60.0
+	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
+	if Rect2(karte.position, gr).intersects(_hinweis_rect()):  # Update 195: der [E]-Hinweis ist wichtiger, die Tafel kommt, sobald die Meldung oben weg ist
+		karte.visible = false
+
+
+## Wo der Hinweis in der Bildmitte wirklich Schrift hat (das Feld selbst ist viel breiter)
+func _hinweis_rect() -> Rect2:
+	var l: Label = main.prompt_label
+	if l.text == "" or not l.visible:
+		return Rect2()
+	var b := minf(l.size.x, l.get_theme_font("font").get_multiline_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+	return Rect2(l.position + Vector2((l.size.x - b) * 0.5, 0), Vector2(b, l.size.y))
 
 
 # ================================================================ Host: Station ausbauen
@@ -749,7 +772,7 @@ func req_ausbau(st: String) -> void:
 		main._tell(s, "Zu wenig Holz im Lager: %d gebraucht, %d da." % [h, main.wood_store])
 		return
 	if main.money < p:
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(p))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.wood_store -= h
 	main.money -= p

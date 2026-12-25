@@ -15,6 +15,19 @@ static func alt(pfad: String, n: int) -> String:
 	return "%s.alt%d" % [pfad, n]
 
 
+## Spielstand als JSON. Eine einzige Rechnung ohne Ergebnis (nan, inf) machte sonst die ganze Datei unlesbar,
+## und nach 40 Minuten auch alle früheren Stände.
+static func als_text(stand: Dictionary) -> String:
+	var text := JSON.stringify(stand)
+	for vorn in [":", ",", "["]:
+		for w in ["nan", "inf", "-inf"]:
+			if text.contains(vorn + w):
+				push_error("Spielstand: Zahl ohne Wert (%s) nahe %s" % [w, text.substr(maxi(0, text.find(vorn + w) - 60), 70)])
+				return RegEx.create_from_string("(?<=[:,\\[])(-?)inf(?=[,\\]}])").sub(
+					RegEx.create_from_string("(?<=[:,\\[])-?nan(?=[,\\]}])").sub(text, "0.0", true), "${1}1e300", true)
+	return text
+
+
 ## Schreibt daneben, liest zur Kontrolle zurück und tauscht erst dann. false: der alte Stand gilt weiter.
 static func schreiben(pfad: String, text: String) -> bool:
 	if not _tmp_schreiben(pfad, text):
@@ -113,6 +126,24 @@ static func festhalten(pfad: String, neue_welt := false) -> void:
 	_platz(pfad, 1)
 	_platz(pfad, 2)
 	_um(pfad, alt(pfad, 2))
+
+
+## Einstellungen und Freundesliste: auch sie überstehen einen Stromausfall mitten im Schreiben
+static func cfg_schreiben(cf: ConfigFile, pfad: String) -> bool:
+	if not _tmp_schreiben(pfad, cf.encode_to_text()):
+		return false
+	if FileAccess.file_exists(pfad):
+		_um(pfad, pfad + ".alt")
+	return _um(pfad + ".tmp", pfad)
+
+
+static func cfg_lesen(cf: ConfigFile, pfad: String) -> bool:
+	for p in [pfad, pfad + ".tmp", pfad + ".alt"]:
+		cf.clear()
+		if FileAccess.file_exists(p) and not FileAccess.get_file_as_bytes(p).has(0) and cf.load(p) == OK and not cf.get_sections().is_empty():
+			return true
+	cf.clear()
+	return false
 
 
 ## Name, den ein Spieler eingetippt hat (oder der vom Gastgeber kommt): eine kurze Zeile ohne unsichtbare Zeichen.
@@ -248,6 +279,9 @@ static func selbsttest() -> Array:
 	roh.call(alt(p, 3), "{ab")
 	if zurueck(p, 3) or geld.call(p) != 104:
 		f.append("speicher-zurueck-kaputt")
+	var ohne := pruefen(als_text({"money": INF, "a": [NAN, -INF, 2.5], "b": {"c": NAN}, "t": "x,nane"}))
+	if ohne.get("money", 0.0) < 1e299 or ohne.get("a") != [0.0, -ohne.money, 2.5] or ohne.b.c != 0.0 or ohne.t != "x,nane":
+		f.append("speicher-ohne-wert %s" % ohne)
 	festhalten(p)
 	if FileAccess.file_exists(p) or int(lesen(p).daten.get("money", -1)) != 104:
 		f.append("speicher-festhalten")
@@ -261,6 +295,20 @@ static func selbsttest() -> Array:
 	if not zurueck(p, VORWELT) or geld.call(p) != 700:
 		f.append("speicher-vorwelt")
 	for x in alle:
+		_weg(x)
+	var cf := ConfigFile.new()
+	var c := "user://speicher_probe.cfg"
+	for i in 2:
+		cf.set_value("a", "n", i)
+		cfg_schreiben(cf, c)
+	var gelesen := ConfigFile.new()
+	if not cfg_lesen(gelesen, c) or gelesen.get_value("a", "n") != 1:
+		f.append("speicher-cfg")
+	for k in ["", "NULLEN", "[a]\n\nn="]:
+		roh.call(c, k)
+		if not cfg_lesen(gelesen, c) or gelesen.get_value("a", "n") != 0:
+			f.append("speicher-cfg-kaputt '%s'" % k)
+	for x in [c, c + ".alt", c + ".tmp"]:
 		_weg(x)
 	for e in [["  Affen\n\tInsel ", "Affen Insel"], ["../../x", "../../x"], ["\u202eabc\u200b", "abc"], ["a".repeat(99), "a".repeat(NAME_LANG)], ["\n\t", ""]]:
 		if name_ordnen(e[0]) != e[1]:

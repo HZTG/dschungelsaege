@@ -1,7 +1,7 @@
 // Baumkronen wiegen im Wind (Böen laufen als Welle durch den Wald), jede Krone etwas anders gefärbt, manche blühen.
 // Überarbeitung Zonen: gemalte Blätter je Zone (textures/laube.png, art/baum_texturen.py), weiches Licht statt harter
 // Facetten, Sonne scheint durch, leuchtende Teile (Vertex-Alpha 0: Pilzlamellen, Sterne).
-// INSTANCE_CUSTOM: r = Laub-Ebene / 8, g = Leuchten, b = Blüten 0..1, a = Farbton der Blüten
+// INSTANCE_CUSTOM: r = Laub-Ebene / 8, g = Leuchten (-1 = Schnee auf den Zweigen), b = Blüten 0..1, a = Farbton der Blüten
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, cull_disabled;
 
@@ -10,7 +10,8 @@ uniform vec4 tint : source_color = vec4(1.0);  // Jahreszeit
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
 #include "res://shaders/holzwelt.gdshaderinc"
-uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
+#include "res://shaders/tanz.gdshaderinc"
+uniform int mob_fade = 3;       // 1 = Laub direkt vor der Kamera durchsichtig, 3 = Kamera hinter der Figur: bis zur Figur durchsichtig, Handy: 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
 const float MOB_WEIT = 15.0;
@@ -36,14 +37,20 @@ void vertex() {
 	float sway = sin(TIME * (1.1 + seed * 0.4) + seed * TAU) * 0.22 * gust;
 	float flutter = sin(TIME * 5.0 + w.x * 1.3 + w.y * 2.1 + w.z * 1.7) * 0.045;
 	vec3 off = vec3(sway + flutter, flutter * 0.6, sway * 0.6 - flutter) * wind * weit;
-	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
+	if (tanz > 0.001 && !faellt) {
+		off += tanz_weg(w, origin.xz);
+	}
+	mat3 lage = mat3(MODEL_MATRIX);
+	if (abs(determinant(lage)) > 1e-6) { // auf fast nichts geschrumpft: Teilen durch 0 zieht auf dem Handy riesige Flächen
+		VERTEX += inverse(lage) * off;
+	}
 	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w;
 	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);
 	rund = normalize(vec3(VERTEX.x, VERTEX.y + 0.35, VERTEX.z));
 }
 
 void fragment() {
-	if (mob_fade == 1 && clamp((length(VERTEX) - 1.5) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
+	if (mob_fade % 2 == 1 && clamp((length(VERTEX) - (mob_fade == 3 ? 3.6 : 1.5)) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
 		discard;
 	}
 	if (mob_fade == 2) {
@@ -56,18 +63,20 @@ void fragment() {
 	vec3 a = abs(n);
 	vec2 uv = a.y > max(a.x, a.z) ? wpos.xz : (a.x > a.z ? vec2(wpos.z, -wpos.y) : vec2(wpos.x, -wpos.y));
 	vec4 t = texture(laube, vec3(uv / KACHEL + seed, round(cust.r * 8.0)));
-	vec3 base = COLOR.rgb * mix(vec3(1.0), tint.rgb, step(0.5, COLOR.a));
+	float schnee = step(cust.g, -0.5);
+	vec3 base = COLOR.rgb * mix(vec3(1.0), tint.rgb, step(0.5, COLOR.a) * (1.0 - schnee));
 	base *= vec3(0.92 + 0.16 * seed, 0.95 + 0.1 * fract(seed * 7.3), 0.9 + 0.12 * fract(seed * 3.1));
 	vec3 col = base * t.rgb * mix(0.82, 1.12, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
 	// Blüten sitzen auf der Maske der Kachel: Blüten-Zonen immer, sonst nur einzelne Bäume
 	float bl = max(cust.b, step(0.9, seed) * step(cust.r, 0.01));
 	vec3 bf = cust.b > 0.0 ? 0.62 + 0.38 * cos(TAU * (cust.a + vec3(0.0, 0.33, 0.67))) : mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.9), step(0.95, seed));
 	col = mix(col, bf * (0.55 + 0.45 * t.r), step(0.5, t.a * bl));
+	col = mix(col, vec3(0.93, 0.96, 1.0) * (0.86 + 0.14 * t.r), schnee * step(0.42, n.y + (hash(floor(uv * 3.0)) - 0.5) * 0.5));
 	col = aus_holz(col, wpos, n);
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, rund, 0.55), 0.0)).xyz);
 	base = aus_holz(base, wpos, n);
 	BACKLIGHT = base * 0.45;  // Licht scheint durch die Blätter
 	float leucht = 1.0 - step(0.5, COLOR.a);
-	EMISSION = col * mix(0.04, 0.16, tag) + base * (leucht * cust.g * mix(1.5, 0.5, tag)) + base * t.a * cust.g * 0.6 * step(0.8, cust.r);
+	EMISSION = col * mix(0.04, 0.16, tag) + base * (leucht * max(cust.g, 0.0) * mix(1.5, 0.5, tag)) + base * t.a * max(cust.g, 0.0) * 0.6 * step(0.8, cust.r);
 }

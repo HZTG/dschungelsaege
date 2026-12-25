@@ -321,6 +321,8 @@ func _punkte_welt(pos: Vector3) -> void:
 	if pos.y < 4.0:
 		_p(["turm"], main.TURM_POS, 4.4, Vector3(3, 6, 3))
 	_p(["seilbahn"], main.seil_top(), 5.0, Vector3(3, 3.4, 3))
+	_m(main.schneeberg, main.schneeberg.eis_pos(), 4.0, Vector3(4, 3, 2), 1)
+	_m(main.schneeberg, main.schneeberg.glocke_pos(), 2.8, Vector3(1.6, 2.4, 1.6), 1)
 	_p(["mine"], main._flat(main.mine_door()), 5.0, Vector3(4, 4.5, 4))
 	var m2: Node = main.minen2
 	var c: int = main.cave_of(pos)
@@ -337,8 +339,12 @@ func _punkte_welt(pos: Vector3) -> void:
 	if c < 2:
 		_m(m2, m2.fall_pos(c), 3.8, Vector3(4, 5, 3))
 	var g: Vector3 = m2.grotte(c)
-	_m(m2, g + Vector3(0, 0, -6.5), 3.2, Vector3(1.8, 1.6, 1.6), 1)
-	_m(m2, g + Vector3(0, 0, 7.0), 3.8, Vector3(4, 4, 2.4))
+	_m(m2, g + m2.TRUHE, 3.2, Vector3(1.8, 1.6, 1.6), 1)
+	_m(m2, g + m2.RAUS, 3.8, Vector3(4, 4, 2.4))
+	if m2.grotten and c < m2.grotten.N:
+		_m(m2.grotten, m2.grotten.hoer_pos(c), 2.8, Vector3(1.3, 1.6, 1.3), 1)
+		for i in m2.grotten.TON_W.size():
+			_m(m2.grotten, m2.grotten.ton_pos(c, i), 2.8, Vector3(1.0, 1.9, 1.0), 1)
 
 
 func _punkte_bauteile() -> void:
@@ -387,10 +393,18 @@ func _zustand(pos: Vector3) -> Array:
 		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
 		if not mo.is_empty():
 			return mo
+	if main.funktionen and main.funktionen.einrichten.hand != "":  # Update 182
+		return ["fk", main.funktionen.einrichten.name, "hand"]
+	if main.funktionen and not main.funktionen.hausbesuch.mein.is_empty():
+		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
 		return ["laster", "aus"]
+	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
+		return ["c3", main.draussen.bahn, "aus"]
+	if main.draussen and main.draussen.spaet.fahrt_z <= -10:  # vv-mitte: Karussell, Wippe, Elefant
+		return main.draussen.spaet.target(pos)
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
 		var b: Array = main.berufe.target(pos) if main.berufe else []
 		return b if not b.is_empty() else main.hmarkt.trage_target(pos)
@@ -679,7 +693,7 @@ func gesperrt() -> bool:
 	if geht or text == "":
 		return false
 	main.notify_local(text)
-	main.play_sfx("klack", null, -10.0, 0.7)
+	main.play_sfx("kette", null, -10.0, 1.2)
 	return true
 
 
@@ -802,7 +816,7 @@ func _huelle(m: ShaderMaterial) -> MeshInstance3D:
 
 func _netz(v: MeshInstance3D) -> Mesh:
 	var g := v.global_basis.get_scale()
-	var dick := HUELLE / maxf(0.05, (g.x + g.y + g.z) / 3.0)
+	var dick := HUELLE / maxf(0.05, absf(g.x + g.y + g.z) / 3.0)   # gespiegelte Teile haben negatives Maß
 	var key := [v.mesh, snappedf(dick, 0.005)]
 	if not netze.has(key):
 		if netze.size() > 60:

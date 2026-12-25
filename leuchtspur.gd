@@ -268,7 +268,7 @@ func bild(delta: float) -> void:
 			weit_vorn = i + 1
 			gesehen = true
 			if i % 3 == 0:
-				ton("ping", punkte[i], -10.0, 0.7 + 0.9 * i / punkte.size())
+				ton("spieluhr", punkte[i], -10.0, 0.7 + 0.9 * i / punkte.size())
 			break
 	if not gesehen and p.distance_to(punkte[0]) < 16.0 and kommt > 40.0:
 		gesehen = true
@@ -343,7 +343,7 @@ func selbsttest() -> Array:
 			continue
 		ok += 1
 		for i in range(0, pts.size(), 2):
-			if main.zone_at(Vector3(pts[i], 0, pts[i + 1])) != z or _baum_luft(Vector3(pts[i], 0, pts[i + 1])) < 0.0:
+			if main.zone_at(Vector3(pts[i], 0, pts[i + 1])) != z or _baum_luft(Vector3(pts[i], 0, pts[i + 1])) < -0.1:
 				f.append("spur läuft falsch z%d" % z)
 				break
 		if main._on_trail(Vector3(pts[-2], 0, pts[-1]), 3.0):

@@ -25,24 +25,49 @@ const DICKE := {"Abl1": 0.16, "Abl2": 0.22, "Abl3": 0.45, "Abl4": 0.75}
 const TEILE := {"fahnen": "Fahnen und Wimpel", "tore": "Holztore", "steine": "Steine am Weg"}
 const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 0.2)], ["Orange", Color(0.98, 0.56, 0.16)], ["Gelb", Color(1.0, 0.82, 0.2)], ["Grün", Color(0.36, 0.74, 0.3)],
 	["Türkis", Color(0.2, 0.75, 0.7)], ["Blau", Color(0.24, 0.5, 0.92)], ["Lila", Color(0.62, 0.38, 0.88)], ["Weiß", Color(0.95, 0.93, 0.88)]]
-const VIERTEL_BILD := {"handwerk": "hammer", "handel": "item_gold", "wohnen": "st_huette", "spass": "automat", "helfer": "helfer0", "abenteuer": "st_portal"}
-const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
+## Jeder Ort hat sein eigenes Bild im Wegweiser (Häuser und eigene Bäume teilen sich eins, die Nummer am Namen fällt weg)
+const BILD := {
+	"schmiede": "st_schmiede", "WerkzeugWand": "wk_hammer", "werkbank": "st_werkbank", "SaegeBank": "tool3", "truhe": "st_holzlager", "RohstoffRegal": "item_harz", "ErzBank": "wz_spitzhacke",
+	"AxtStaender": "tool0", "schreinerei": "st_schreinerei", "muehle": "st_muehle", "Windrad": "wahl_0_0", "garage": "au_garage2", "erfinder": "st_erfinder", "Koehlerplatz": "item_kohle",
+	"Kohlenmeiler": "w_feuer", "HolzTurm": "au_muehle3", "Uebungsstamm": "ab_riese", "KarrenStand": "au_muehle2", "MessTafel": "f_messen", "Papiermuehle": "item_seite", "Harzkueche": "au_huette4",
+	"huette": "st_huette", "HelferWerkplatz": "helfer0", "Baumschule": "u_setzling", "BerufsTafel": "ht_lehrer", "ZunftTafel": "f_wappen", "Holzhof": "ht_preise", "rucksack": "f_rucksack",
+	"auktion": "st_auktion", "Karawane": "haendler", "Brot": "hut_3", "HolzKurs": "item_edelholz", "AffenStand": "af_spritze", "Laster": "au_garage4", "hafen": "x_schiff",
+	"Waschbach": "eck_wasserfall", "Badehaus": "ein_zuber", "Bandwagen": "mu_banjo", "Zeitung": "f_buch", "WunderGarten": "wu_19", "Leuchtturm": "fund_laterne", "Flohmarkt": "affe",
+	"Bienenwiese": "item_honig", "KleinerLaden": "item_stuhl", "Zuchtgarten": "pc_beet", "Grundstueck": "fab_m3", "MeinBaum": "rh_baum", "Gaertnerei": "ein_farn", "KapiStall": "st_kapi",
+	"Kleiderschrank": "st_schrank", "Tierhaus": "st_tierhaus", "GeschenkeBaum": "st_gbaum", "NaturEcke": "st_gleiter", "FreundeHuetten": "vb_dorf", "GastHuette": "ein_bett", "Tierweide": "rh_huhn",
+	"TierKarre": "item_holzkiste", "rad": "item_glueck", "Rangtafel": "f_stern", "trophaeen": "f_pokal", "SkulpturenPark": "f_schnitzen", "WochenWettbewerb": "u_ziel", "teich": "st_teich",
+	"Halle": "st_halle", "Taverne": "pc_taverne", "FotoWand": "ht_foto", "Museum": "item_fossil", "GeheimKasten": "f_karten", "Bowling": "eck_kegel", "Klangwerkstatt": "mu_trommel",
+	"Tauziehen": "zk_seil", "KuerbisPlatz": "vb_murmel", "DuellPlatz": "wz_zms", "RuheBank": "ein_bank", "WetterWette": "wetter_sonne", "Wunschbrunnen": "au_huette3", "Ruhmeshalle": "st_trophaeen",
+	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
+	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
+	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "Kugelbahn": "sb_kugel", "WolkenMaschine": "sb_wolke", "Nussknacker": "sb_nuss", "SeifenWanne": "sb_seife", "SpiegelHaus": "sb_spiegel", "MiniCamp": "sb_mini", "Spieluhr": "sb_uhr", "RiesenElefant": "wd_elefant",
+	"BilderWand": "helfer0", "ZettelBrett": "f_brief", "TeamBrett": "ht_tafel", "Kreidetafel": "u_zeit", "Aufgaben": "auftrag", "TippsPult": "f_buch", "Kartentisch": "ht_karte", "RitzTafel": "f_schnitzen", "VorherHeute": "ht_foto",
+	"Schaukasten": "fund_laterne", "Lesepult": "item_seite", "Erinnerungstruhe": "ein_truhe", "Post": "f_brief", "SuchPfahl": "fund_kompass", "Farbtoepfe": "f_wappen", "Radio": "radio", "Ente": "item_ente", "RundenChor": "mu_floete",
+	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum", "ErinnerungsEcke": "fund_kompass", "EntdeckerWand": "kn_lupe",
+}
+const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
+const WOZU := {"BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
+	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
+	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummi-Enten habt ihr?",
+	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",
+	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
-	"Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen"}
+	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
 
 var baum: Node3D
 var baum_mi: MeshInstance3D
 var baum_cs: CollisionShape3D
 var baum_schild: Label3D
 var baum_stand := ""
+var gruppen := {}           # Modell -> Knoten: Namensschild und Wimpel einer Tafel-Gruppe
 var orte := {}              # Name im Plan -> Knoten (Such-Pfahl, Farbtöpfe, Vorher und heute)
 var fenster_art := ""
 var viertel := 0
 var such := ""              # Name im Plan, wohin die Pfeile zeigen
 var such_ort := Vector3.INF
+var wunsch := {}            # Update 176: angetippter Eintrag aus "Verbessern" (raten.liste), dann ist such der Name davon
 var kamera: SubViewport
 var heute_t := 0.0
 var farb_stand := ""
@@ -55,7 +80,7 @@ func bauen() -> void:
 	baum = _knoten("Ableger")
 	fk.teil(baum, GLB, "AblBeet", Vector3.ZERO)
 	baum_schild = fk.schild(baum, "", Vector3(0, 0.69, -1.66), 24, Color(0.25, 0.14, 0.05))
-	baum_schild.rotation.x = 0.3
+	baum_schild.rotation.x = -0.3  # wie die Tafel nach hinten geneigt, sonst steckt die zweite Zeile im Holz
 	baum_mi = MeshInstance3D.new()
 	baum_mi.name = "AblegerBaum"
 	baum.add_child(baum_mi)
@@ -78,6 +103,22 @@ func bauen() -> void:
 	fk.schild(v, "VORHER", Vector3(0.57, 1.9, -0.07), 26, Color(0.25, 0.14, 0.05))
 	fk.schild(v, "HEUTE", Vector3(-0.57, 1.9, -0.07), 26, Color(0.25, 0.14, 0.05))
 	fk.kollision(v, [[Vector3(2.4, 2.0, 0.4), Vector3(0, 1.0, 0)]])
+	for k in LP.GRUPPEN:
+		var e: Array = LP.GRUPPEN[k]
+		var g := Node3D.new()
+		g.name = k
+		main.add_child(g)
+		g.position = LP.MITTE
+		var gm: Node = fk.teil(g, "tafeln", k, Vector3.ZERO)
+		if gm:
+			gm.set_meta("darf_rein", true)  # campcheck.gd nimmt die Gruppe als ein Stück, die Pfosten prüft der Selbsttest
+		fk.kollision(g, LP.gruppen_pfosten(k).map(func(p): return [Vector3(0.24, 3.0, 0.24), p - LP.MITTE + Vector3(0, 1.5, 0)]))
+		var s := Node3D.new()  # vorn am Schild, mit Blick zum Feuer
+		s.position = Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(e[1])) * float(e[3]) + Vector3(0, e[2], 0)
+		s.rotation.y = deg_to_rad(90.0 - float(e[1]))
+		g.add_child(s)
+		fk.schild(s, str(e[0]).to_upper(), Vector3(0, 0, -0.215), 58, Color(0.25, 0.14, 0.05))
+		gruppen[k] = g
 	if not headless:
 		_kamera_bauen()
 		_bild(v, load(VORHER) if ResourceLoader.exists(VORHER) else null, 0.57)
@@ -152,14 +193,15 @@ static func wuchs(zone: int) -> Array:
 
 func _wachsen(zeigen: bool) -> void:
 	var w := wuchs(probe_zone if probe_zone > 0 else main.unlocked_zone)
-	if str(w) == baum_stand:
+	var herzen: int = main.draussen.megawelt.herzen().size() if main.draussen else 0
+	if str([w, herzen]) == baum_stand:
 		return
-	baum_stand = str(w)
+	baum_stand = str([w, herzen])
 	var r: float = float(DICKE[w[0]]) * float(w[1])
 	(baum_cs.shape as BoxShape3D).size = Vector3(r * 2.0, 6.0, r * 2.0)
 	if headless:
 		return
-	baum_schild.text = "ABLEGER VOM MEGA-BAUM\nWächst mit jeder neuen Zone"
+	baum_schild.text = tr("ABLEGER VOM MEGA-BAUM") + "\n" + (tr("%d von 5 Herzsplittern gefunden") % herzen if herzen > 0 else tr("Wächst mit jeder neuen Zone"))
 	baum_mi.mesh = main.glb_mesh("res://models/%s.glb" % GLB, w[0])
 	var gr := Vector3.ONE * float(w[1])
 	if not zeigen:
@@ -213,6 +255,8 @@ func liste(v: String) -> Array:
 		var e: Array = LP.PLAN[k]
 		if e[6] != v or main.baustellen.zu(k) or fk.noch_zu(k) > 0 or not main.has_node(NodePath(k)) and not _station(k):
 			continue
+		if v == "mitte" and not main.get_node(NodePath(k)).visible:
+			continue
 		var wozu: String = HALLEN.BUCHT[k][1] if HALLEN.BUCHT.has(k) else str(WOZU.get(k, ""))
 		if wozu == "" and main.baustellen.name_zu.has(k):
 			wozu = BAUSTELLEN.BAU[main.baustellen.name_zu[k]][4]
@@ -226,9 +270,19 @@ func _station(k: String) -> bool:
 
 
 func suchen(k: String) -> void:
+	wunsch = {}
 	such = k
 	such_ort = vor_ort(k)
 	main.notify_local("Folge den gelben Pfeilen: %s." % tr(str(LP.PLAN[k][5])))
+
+
+## Update 176 (Adrian: "man soll raufdrücken können und hingeführt werden"): e aus raten.liste. Noch mal dasselbe antippen hört auf.
+func fuehren(e: Dictionary) -> void:
+	var stopp: bool = wunsch.get("id", "") == e.id
+	wunsch = {} if stopp else e.duplicate()
+	such = "" if stopp else str(e.ort)
+	such_ort = main._flat(e.pos)
+	main.notify_local("Alles klar, keine Pfeile mehr." if stopp else "Folge den gelben Pfeilen: %s." % tr(such))
 
 
 ## Punkt auf der Straße vor einem Ort
@@ -239,8 +293,10 @@ static func vor_ort(k: String) -> Vector3:
 
 ## Nächster Punkt für die Pfeile (raten.weg_ziel), INF = es wird nichts gesucht. Läuft über die Straßen statt durch Häuser.
 func ziel(p: Vector3) -> Vector3:
-	if such == "" or p.distance_to(LP.MITTE) > LP.AUSSEN_R + 25.0:
+	if such == "":
 		return Vector3.INF
+	if p.distance_to(LP.MITTE) > LP.AUSSEN_R + 25.0:
+		return such_ort if not wunsch.is_empty() else Vector3.INF  # von draußen erst mal geradeaus zum Camp
 	return ecke(p, such_ort)
 
 
@@ -315,6 +371,10 @@ func _streichen() -> void:
 # ---------------------------------------------------------------- Takt
 
 func _sichtbar() -> void:
+	for k in gruppen:  # das Schild kommt, sobald etwas aus der Gruppe dasteht, das nicht von Anfang an da war
+		gruppen[k].visible = k == "TafelAufgaben" or (not main.baustellen.zu("TeamBrett") if k != "TafelPost" else main.baustellen.alle or main.unlocked_zone >= int(AB.SuchPfahl))
+		for cs in gruppen[k].find_children("*", "CollisionShape3D", true, false):
+			cs.disabled = not gruppen[k].visible
 	for k in orte:
 		var an: bool = main.baustellen.alle or main.unlocked_zone >= int(AB[k])
 		var n: Node3D = orte[k]
@@ -350,8 +410,12 @@ func _takt() -> void:
 		return
 	if such != "" and main._flat(lp.global_position).distance_to(such_ort) < DA:
 		main.confetti_at(such_ort + Vector3(0, 2.0, 0))
-		main.notify_local("Da ist es: %s!" % tr(str(LP.PLAN[such][5])))
+		main.notify_local("Da ist es: %s!" % tr(such if not wunsch.is_empty() else str(LP.PLAN[such][5])))
 		such = ""
+		wunsch = {}
+	elif not wunsch.is_empty() and not main.raten.liste.any(func(e): return e.id == wunsch.id):  # schon gekauft
+		such = ""
+		wunsch = {}
 	heute_t -= 0.5
 	if heute_t <= 0.0 and (orte.VorherHeute as Node3D).visible and fk.nah(orte.VorherHeute, 14.0):
 		heute_t = HEUTE_TAKT
@@ -406,7 +470,7 @@ func _fenster_suchen() -> void:
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "WO IST WAS?"
 	g.hinweis(body, "Such dir einen Ort aus. Gelbe Pfeile am Boden zeigen dir den Weg.")
-	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer"}.get(v, str(v).capitalize())), viertel, func(i: int):
+	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer", "mitte": "Lagerfeuer"}.get(v, str(v).capitalize())), viertel, func(i: int):
 		viertel = i
 		main._fill_overlay())
 	var ra: GridContainer = g.raster(body)
@@ -416,8 +480,7 @@ func _fenster_suchen() -> void:
 		g.hinweis(body, "Hier steht noch nichts. Bau erst etwas auf!")
 	for o in l:
 		var k: String = o[0]
-		var bild := "st_" + k if main.icon_tex("st_" + k) else str(VIERTEL_BILD[v])
-		g.kachel(ra, bild, LP.VIERTEL[v][1], o[1], o[2], [["Zeig mir den Weg", true, func():
+		g.kachel(ra, str(BILD.get(k.rstrip("0123"), "hammer")), LP.VIERTEL[v][1], o[1], o[2], [["Zeig mir den Weg", true, func():
 			main.open_overlay("")
 			suchen(k)]])
 
@@ -436,7 +499,7 @@ func _fenster_farben() -> void:
 	for i in FARBEN.size():
 		var nr: int = i
 		var da: bool = int(_farben().get(farb_teil, 0)) == i
-		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Streichen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
+		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Anmalen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
 		k.custom_minimum_size.x = 230.0
 		var feld := ColorRect.new()
 		feld.color = FARBEN[i][1] if i > 0 else Color(0.8, 0.6, 0.35)
@@ -452,7 +515,7 @@ func _fenster_bilder() -> void:
 	if kamera:
 		kamera.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var ra: GridContainer = g.raster(body)
-	for e in [["Der erste Tag: ein Feuer, ein Zelt und sonst nichts.", load(VORHER) if ResourceLoader.exists(VORHER) else null], ["Heute steht hier euer Camp.", kamera.get_texture() if kamera else null]]:
+	for e in [["Der erste Tag: ein Feuer, ein Zelt und lauter leere Bauplätze.", load(VORHER) if ResourceLoader.exists(VORHER) else null], ["Heute steht hier euer Camp.", kamera.get_texture() if kamera else null]]:
 		var b: VBoxContainer = g.blatt(ra)
 		var t := TextureRect.new()
 		t.texture = e[1]
@@ -485,6 +548,14 @@ func selbsttest() -> Array:
 				p = p.move_toward(ecke(p, z), 1.0)
 			if p.distance_to(z) > 1.5:
 				f.append("suche %s von %s endet bei %s" % [k, start, p])
+	main.raten.rechnen()
+	for e in main.raten.liste.slice(0, 3):  # Verbessern antippen: Pfeile an, noch mal antippen: Pfeile aus
+		fuehren(e)
+		if ziel(LP.MITTE + Vector3(300, 0, 0)) != main._flat(e.pos) or not str(main.hud2.quests.naechstes().id) in ["wunsch_" + e.id, "lumi"] and main.tutor.fertig():
+			f.append("fuehren %s" % e.id)
+		fuehren(e)
+		if such != "" or not wunsch.is_empty():
+			f.append("fuehren hoert nicht auf")
 	var vor: Dictionary = _farben().duplicate()
 	var lp = main.local_player
 	var ort: Vector3 = lp.global_position
@@ -496,6 +567,42 @@ func selbsttest() -> Array:
 		f.append("campfarben %s" % str(_farben()))
 	lp.global_position = ort
 	main.prog["campfarben"] = vor
+	for v in load("res://campwege.gd").TORE:  # kein Torpfosten steckt in einer Station (Klangwerkstatt im Spaß-Tor)
+		var dir := Vector2.from_angle(deg_to_rad(float(v[2])))
+		var fuss := Vector2(LP.MITTE.x, LP.MITTE.z + (float(v[5]) if v.size() > 5 else 0.0)) + dir * float(v[3])
+		var halb: float = 3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5
+		for k in LP.PLAN:
+			var e: Array = LP.PLAN[k]
+			for sx in [-halb, halb]:
+				var d: Vector2 = (fuss + dir.orthogonal() * sx - Vector2(e[0], e[1])).rotated(deg_to_rad(float(e[2])))
+				if absf(d.x) < float(e[3]) * 0.5 + 0.21 and absf(d.y) < float(e[4]) * 0.5 + 0.21:
+					f.append("torpfosten %s steckt in %s" % [v[0], k])
+	for k in LP.PLAN:
+		if not ResourceLoader.exists(main.PLATTFORM.bild(str(BILD.get(k.rstrip("0123"), "")))):
+			f.append("suche: kein Bild fuer %s" % k)
+		if str(LP.PLAN[k][6]) == "mitte" and not BILD.has(k):
+			f.append("suche: %s fehlt in BILD" % k)
+	var tafeln := []
+	for g in LP.GRUPPEN.values():
+		tafeln += g[4]
+		if g[4].any(func(k): return str(LP.PLAN[k][6]) != "mitte" or LP.gruppe(k) != g[0]):
+			f.append("tafel-gruppe %s" % g[0])
+	for p in LP.gruppen_pfosten():
+		for k in LP.PLAN:
+			if LP._drin(LP.PLAN[k], p, 0.05):
+				f.append("tafel-pfosten steckt in %s" % k)
+	if main.campschmuck.stellen.filter(func(s): return s[0] == "Mast").size() < 6:
+		f.append("fahnen: eine Fahne findet keinen Platz")
+	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(60, 0, 240), Vector3(-60, 0, 240)]:  # Kunden laufen durch keine Tafel
+		var weg: Array = LP.strassenweg(w)
+		for i in weg.size() - 1:
+			for t in 21:
+				var p: Vector3 = weg[i].lerp(weg[i + 1], t / 20.0)
+				for k in tafeln + ["Radio", "Ente", "Ableger", "Klausi"]:
+					if LP._drin(LP.PLAN[k], p, 0.1):
+						f.append("kundenweg durch %s bei %s" % [k, p])
+	if liste("mitte").size() < 6 or liste("mitte").any(func(o): return o[2] == ""):
+		f.append("suche lagerfeuer %s" % str(liste("mitte")))
 	if liste("handwerk").size() < 8:
 		f.append("suche handwerk %d" % liste("handwerk").size())
 	return f

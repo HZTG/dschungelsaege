@@ -7,6 +7,7 @@ run/main_scene="res://boot.tscn"
 run/max_fps=120
 config/quit_on_go_back=false
 config/icon="res://icon.png"
+config/project_settings_override="user://grafik.cfg"
 config/features=PackedStringArray("4.4")
 
 [audio]
@@ -16,9 +17,21 @@ general/text_to_speech=true
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/size/mode.template_release=4
 window/vsync/vsync_mode=0
 window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/steam_paket/plugin.cfg")
+
+[importer_defaults]
+
+scene={
+"import_script/path": "res://modell_import.gd",
+"meshes/create_shadow_meshes": false,
+"meshes/ensure_tangents": false,
+"meshes/generate_lods": false
+}
 
 [physics]
 common/physics_ticks_per_second=120
