@@ -917,15 +917,18 @@ func posen() -> void:
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()
+	var eigen := Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--fenster="))
 	if main.mobile:
-		main.get_window().size = Vector2i(1200, 540)
+		if not eigen:
+			main.get_window().size = Vector2i(1200, 540)
 		main.shot_posen.append(["handy_menue", func(): zeig("")])
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
 		_freunde_posen("handy_menue_freunde")
 		WAHL.posen(main, "handy_menue_welten")
 		return
-	main.get_window().size = Vector2i(1920, 1080)
+	if not eigen:
+		main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
