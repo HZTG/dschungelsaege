@@ -512,7 +512,8 @@ func _ziel_tick() -> void:
 	var gr := Vector2.ONE * lesbar()
 	quests.scale = gr
 	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
-	quests.modulate.a = 0.0 if tisch else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
+	var bunt: bool = main.mobile and main.funktionen != null and main.funktionen.campmusik.ich >= 0  # Instrument: die bunten Felder brauchen den Platz
+	quests.modulate.a = 0.0 if tisch or bunt else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
 	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos
@@ -613,10 +614,7 @@ func hinweis_posen() -> void:
 	m.money = 1e6
 	m.baustellen.alles_bauen()
 	var h = m.halle
-	var w := Node3D.new()
-	m.add_child(w)
-	w.position = preload("res://lagerplan.gd").ort("WetterWette")
-	w.rotation.y = preload("res://lagerplan.gd").dreh("WetterWette")
+	var w: Node3D = m.funktionen.wetterwette.node
 	for e in [["karten", h.hall, h.HL_POS], ["huetchen", h.hall, h.HUT_POS], ["wetter", w, Vector3(0, 0, -0.6)]]:
 		if e[1] == null:
 			continue
@@ -624,6 +622,10 @@ func hinweis_posen() -> void:
 			m.shot_posen.append(["hinweis_%s_%d" % [e[0], int(hoch * 10)], func():
 				m.day_time = 0.5
 				var n: Node3D = e[1]
+				for i in 60:  # neue Orte tauchen erst nach ein paar Sekunden auf
+					if n.is_visible_in_tree():
+						break
+					await get_tree().create_timer(0.5).timeout
 				m._pose(n.global_transform * (e[2] + Vector3(0.3, 0.3, -2.0)), n.global_transform * (e[2] + Vector3(0, hoch, 0)), 0.05)
 				m.local_player.pitch = atan2(hoch - 1.6, 2.0)])
 
