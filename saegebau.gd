@@ -61,7 +61,7 @@ func naechstes() -> Dictionary:
 
 
 func preis() -> float:
-	return 90.0 * pow(1.62, STUFE - 1) * 0.3 * main.geld_s()  # vier Teile ~ 1,2 x eine normale Stufe, dazu Material
+	return main.preis_heute(90.0 * pow(1.62, STUFE - 1) * 0.3)  # vier Teile ~ 1,2 x eine normale Stufe, dazu Material
 
 
 func kosten_text(cost: Dictionary) -> String:
