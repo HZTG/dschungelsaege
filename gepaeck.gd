@@ -29,8 +29,8 @@ const WOHER := {
 	"stuhl": [SCHREINER, "schreinerei"], "tisch": [SCHREINER, "schreinerei"], "schrank": [SCHREINER, "schreinerei"], "pferd": [SCHREINER, "schreinerei"], "boot": [SCHREINER, "schreinerei"], "thron": [SCHREINER, "schreinerei"],
 	"holzkiste": [SCHREINER, "schreinerei"], "leiter": [SCHREINER, "schreinerei"], "fass": [SCHREINER, "schreinerei"], "glaterne": [SCHREINER, "schreinerei"], "haengematte": [SCHREINER, "schreinerei"],
 	"kohle": ["Macht der Meiler aus Holz.", "Kohlenmeiler", "Schmied Konrad kauft sie gern."],
-	"karte": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
-	"samen": ["Bringen deine Helfer von einer Expedition mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule. Glühende Bäume geben es bei Sonnenaufgang.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
+	"karte": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor"], "schnipsel": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor", "Genug Schnipsel ergeben eine Schatzkarte."],
+	"samen": ["Bringen deine Helfer von einer Erkundung mit.", "ExpeditionsTor", "Damit wächst in der Baumschule Edelholz."], "edelholz": ["Wächst in der Baumschule. Glühende Bäume geben es bei Sonnenaufgang.", "Baumschule", "Daraus baut der Tischler besonders Wertvolles."],
 	"tabak": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."], "gras": ["Wächst im Garten der geheimen Hütte.", "geheim", "Kommt in den Mischer der Hütte."],
 	"zigarette": ["Drehst du in der geheimen Hütte.", "geheim"], "joint": ["Drehst du in der geheimen Hütte.", "geheim"], "zigarre": ["Drehst du in der geheimen Hütte.", "geheim"],
 	"trank_kraft": ["Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.", "geheim"], "trank_flink": [KESSEL, "geheim"], "trank_glueck": [KESSEL, "geheim"], "feuerwerk": [KESSEL, "geheim"],
@@ -45,6 +45,7 @@ const WOHER := {
 	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"]}
 
 var tab := 0
+var sucht := false   # Handy: Suchfeld und Sorten sind aufgeklappt
 var gewaehlt := ""
 var suche := ""
 var war_fokus := false
@@ -267,6 +268,7 @@ func fill() -> void:
 	var ob: Control = main.overlay_body
 	var g: Node = main.guistil
 	war_fokus = is_instance_valid(feld) and feld.has_focus() or suche != ""
+	sucht = sucht or suche != ""
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 12)
 	ob.add_child(oben)
@@ -276,11 +278,23 @@ func fill() -> void:
 	feld.clear_button_enabled = true
 	feld.custom_minimum_size = Vector2(340, 50)
 	feld.max_length = 24
+	feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL if main.mobile else Control.SIZE_FILL
 	feld.add_theme_font_size_override("font_size", 20)
 	feld.text_changed.connect(func(t: String):
 		suche = t
 		_neu())
-	oben.add_child(feld)
+	if main.mobile:  # nur eine Reihe Knöpfe, der Platz gehört den Sachen
+		var auf: Button = g.knopf(oben, REITER[tab] if tab > 0 and not sucht else "Suchen und sortieren", true, func():
+			sucht = not sucht
+			suche = ""
+			main._fill_overlay())
+		auf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if sucht:
+			ob.add_child(feld)
+		else:
+			feld.free()
+	else:
+		oben.add_child(feld)
 	if war_fokus and not main.mobile:
 		feld.grab_focus.call_deferred()
 		feld.set_deferred("caret_column", suche.length())
@@ -290,6 +304,7 @@ func fill() -> void:
 	bh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	oben.add_child(bh)
+	bh.visible = not main.mobile  # steht dort immer oben links
 	g.balken(bh, c, main.bag_cap(), tr("Holz auf dem Rücken: %d / %d" % [c, main.bag_cap()]), Color(0.95, 0.68, 0.22))
 	for l in bh.find_children("*", "Label", true, false):  # steht auf dunklem Holz, nicht auf Papier
 		l.add_theme_color_override("font_color", Color(1, 0.93, 0.75))
@@ -297,10 +312,12 @@ func fill() -> void:
 	var vk: Button = g.knopf(oben, tr("Alles verkaufen: %s Geld") % main.fmt(v[1]), int(v[0]) > 0, func(): main.uiw.req_alles.rpc_id(1, _behalten()))
 	vk.tooltip_text = tr("Was ein Schloss hat, behältst du.")
 	vk.custom_minimum_size.x = 260
-	g.reiter(ob, REITER, tab, func(i: int):
-		tab = i
-		suche = ""
-		main._fill_overlay())
+	if sucht or not main.mobile:
+		g.reiter(ob, REITER, tab, func(i: int):
+			tab = i
+			suche = ""
+			sucht = false
+			main._fill_overlay())
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	ob.add_child(h)

@@ -336,7 +336,7 @@ func _schaut() -> bool:
 func _karte() -> void:
 	if main.stationen == null:
 		return
-	var s := "[b]Holzpreise[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
+	var s := "[b]Tagesangebot[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
 	var tz := tages_zone()
 	if tz > 0:
 		s += "\nTagesangebot: [b]%s +%d %%[/b] bis morgen früh." % [main.ZONES[tz].wood, int(BONUS * 100)]

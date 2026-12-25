@@ -12,6 +12,9 @@ const LORE_DUR := 20.0
 const GEMS := 8
 const LORE_CD := 60.0
 const GROTTE_Z := 600.0
+const TRUHE := Vector3(0, 0, -8.6)   # in der Grotte: Schatztruhe, Ausgang, Teich um die Mitte
+const RAUS := Vector3(0, 0, 9.2)
+const TEICH_R := 5.2
 const SPALT_ZONES := [3, 5, 7, 11, 13, 17]
 const BAMBUS_CELL := 44.0
 const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner.", "Du willst tauschen? Ich zahl fair. Fast.",
@@ -28,6 +31,7 @@ var lore_got := 0
 var cart: Node3D
 var lore_cd := 0.0
 var bruni: Node3D
+var grotten: Node             # wassergrotte.gd
 var fiete: Node3D
 var ore_lights: Array = []  # [OmniLight3D, cave]
 var bambus := {}  # Vector2i -> Node3D
@@ -104,9 +108,14 @@ func _part(name: String, pos: Vector3, rot := 0.0, sc := 1.0, solid := false) ->
 
 func _bau() -> void:
 	gebaut = true
+	grotten = preload("res://wassergrotte.gd").new()
+	grotten.name = "Wassergrotte"
+	grotten.main = main
+	add_child(grotten)
 	for k in main.ETAGEN.size():
 		_bau_bahn(k)
-		_bau_grotte(k)
+		if k < grotten.N:
+			_bau_grotte(k)
 	var bp := bruni_pos()
 	bruni = _part("Bruni", bp, main._yaw_to(bp, main.cave_center(1)), 1.15, true)
 	main._label("ZWERG BRUNI  [E]", bp + Vector3(0, 2.4, 0), main, 56)
@@ -181,34 +190,19 @@ func _bau_bahn(k: int) -> void:
 
 func _bau_grotte(k: int) -> void:
 	var c := grotte(k)
-	main._mine_part("Hoehle", c, 0.0, 0.45, true)
-	main._mine_part("Hoehlenboden", c, 0.0, 0.45)
-	var fl := StaticBody3D.new()
+	var fl := StaticBody3D.new()  # Netz unter der Mulde, falls doch mal jemand durchrutscht
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 13.0
 	cyl.height = 2.0
 	cs.shape = cyl
-	fl.position = c + Vector3(0, -1.0, 0)
+	fl.position = c + Vector3(0, -1.7, 0)
 	fl.add_child(cs)
 	main.add_child(fl)
-	_part("Truhe2", c + Vector3(0, 0, -6.5), 0.0, 1.3, true)
-	main._label("GEHEIME GROTTE", c + Vector3(0, 4.5, -6.5), main, 70)
-	main._label("ZURÜCK  [E]", c + Vector3(0, 2.6, 7.0), main, 56)
-	if headless:
-		return
-	for j in 7:
-		var a := TAU * j / 7.0
-		main._mine_part("Kristallader", c + Vector3(cos(a), 0, sin(a)) * 9.0, a, 0.6)
-	var pool: MeshInstance3D = main._mesh(main._cyl(2.6, 2.6, 0.1, 20), c + Vector3(3.5, 0.03, 1.0), Color(0.2, 0.6, 0.8), main)
-	pool.material_override = main.water_mat(0.0)
-	for col in [Color(0.5, 0.9, 1.0), Color(0.9, 0.6, 1.0)]:
-		var l := OmniLight3D.new()
-		l.light_color = col
-		l.light_energy = 1.3
-		l.omni_range = 14.0
-		l.position = c + Vector3(randf_range(-4, 4), 4.5, randf_range(-4, 4))
-		main.add_child(l)
+	grotten.bauen(k)
+	_part("Truhe2", c + TRUHE, 0.0, 1.3, true)
+	main._label("GEHEIME GROTTE", c + TRUHE + Vector3(0, 5.2, 0), main, 70)
+	main._label("ZURÜCK  [E]", c + RAUS + Vector3(0, 2.6, 0), main, 56)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -372,9 +366,9 @@ func target(pos: Vector3) -> Array:
 	if cave >= 0:
 		if pos.z > GROTTE_Z - 50.0:
 			var g := grotte(cave)
-			if pp.distance_to(Vector2(g.x, g.z - 6.5)) < 2.6:
+			if pp.distance_to(Vector2(g.x, g.z + TRUHE.z)) < 2.6:
 				return ["minen2", "truhe", cave]
-			if pp.distance_to(Vector2(g.x, g.z + 7.0)) < 3.0:
+			if pp.distance_to(Vector2(g.x, g.z + RAUS.z)) < 3.0:
 				return ["minen2", "raus", cave]
 			return []
 		var st := lore_station(cave)
@@ -428,7 +422,7 @@ func use(t: Array) -> void:
 		"fall":
 			var k := int(t[2])
 			main._fade(func():
-				main.teleport_to(grotte(k) + Vector3(0, 0.5, 5.0))
+				main.teleport_to(grotte(k) + Vector3(0, 0.5, 7.4))
 				main.local_player.yaw = 0.0)
 			main.play_sfx("klack", null, -6.0, 0.5)
 		"raus":
@@ -447,7 +441,7 @@ func req_truhe(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size():
 		return
 	var s: int = main._sender()
-	if not await main.netzwelt.war_bei(s, grotte(k) + Vector3(0, 0, -6.5), 2.6):
+	if not await main.netzwelt.war_bei(s, grotte(k) + TRUHE, 2.6):
 		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("grotte_tag", {})

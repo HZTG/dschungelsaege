@@ -1,1 +1,1 @@
-[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"bot2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"}]
+[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"}]

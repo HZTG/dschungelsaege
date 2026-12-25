@@ -721,7 +721,7 @@ func _jetzt_danach(txt: String, stufe: int) -> Array:
 	var z: Array = main.gh.zahl(txt)
 	if z.is_empty():
 		return ["Stufe %d" % stufe, "Stufe %d" % (stufe + 1)]
-	return [main.gh.gesamt(z, stufe), main.gh.gesamt(z, stufe + 1)]
+	return [main.gh.gesamt(z, stufe, txt), main.gh.gesamt(z, stufe + 1, txt)]
 
 
 func _upgrade(k: String) -> Dictionary:
@@ -806,8 +806,8 @@ func _zone() -> Dictionary:
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": ("Neue Holzart %s, dickere Bäume. Dann werden auch alle Preise kleiner und dein Geld ist mehr wert. So viel bringt ein Stamm:" if main.geld_s(nz) < main.geld_s(z) else "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:") % main.ZONES[nz].wood,
-		"vorher": main.fmt(main.stamm_geld(z, z)) + " Geld", "nachher": main.fmt(main.stamm_geld(nz, nz)) + " Geld",
+		"effekt": "Neue Holzart %s, dickere Bäume. Danach ist vieles billiger. Ein Beispiel, in Stämmen gerechnet:" % main.ZONES[nz].wood,
+		"vorher": main.staemme_text(100), "nachher": main.staemme_text(main.staemme_danach(z)),
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 

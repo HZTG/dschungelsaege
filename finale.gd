@@ -14,7 +14,9 @@ const WELLE_R := 26.0       # so weit laeuft die Wurzelwelle
 const WELLE_S := 1.8
 const NUSS_WARN := 1.3      # so lange sieht man den Schatten
 const FLUG_S := 16.0
-const STERN_ZEIT := 5.0 * 3600.0  # Saison schneller als 5 h Spielzeit = Stern
+## Update 197: unter so vielen Stunden Spielzeit gibt es den dritten Stern, für Runde 1, 2 und alle danach. Der Prüf-Spieler, der nie trödelt,
+## braucht etwa 25, 13 und 14 Stunden. Unter 5 Stunden, wie es vorher hieß, schaffte es niemand.
+const STERN_STUNDEN := [30, 16, 17]
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -22,6 +24,8 @@ var lanterns: Array = []    # [{z, node, light}]
 var lit_zone := -1
 var glas_an: StandardMaterial3D
 var glas_aus: StandardMaterial3D
+const MITGESPIELT := 600.0  # so viele Sekunden in dieser Runde, dann steht der Name auf dem Denkmal. Wer am Mega-Baum mitgehauen hat, steht immer drauf
+var dabei_t := 0.0
 var denkmal: Node3D
 var denk_lbl: Label3D
 var nuss_mesh: Mesh
@@ -155,6 +159,10 @@ func refresh() -> void:
 func _process(delta: float) -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server() and not main.prog.is_empty():
 		main.prog["saison_s"] = float(main.prog.get("saison_s", 0.0)) + delta
+		dabei_t += delta
+		if dabei_t >= 5.0:
+			_dabei_zaehlen(dabei_t)
+			dabei_t = 0.0
 		_host_attack(delta)
 	if headless:
 		return
@@ -394,21 +402,56 @@ func on_mega_hit(peer: int) -> void:
 		main.prog["mega_hit"] = hit
 
 
-func stars_for(names: Array, hit: Array, secs: float) -> int:
+static func stern_stunden(runde: int) -> int:
+	return STERN_STUNDEN[clampi(runde, 1, STERN_STUNDEN.size()) - 1]
+
+
+func stars_for(names: Array, hit: Array, secs: float, runde: int) -> int:
 	var all_hit := not names.is_empty()
 	for n in names:
 		if not n in hit:
 			all_hit = false
-	return 1 + (1 if all_hit else 0) + (1 if secs < STERN_ZEIT else 0)
+	return 1 + (1 if all_hit else 0) + (1 if secs < stern_stunden(runde) * 3600.0 else 0)
+
+
+## Host: wie lange spielt jeder in dieser Runde mit? main.prog.runde_zeit {Name: Sekunden}
+func _dabei_zaehlen(sek: float) -> void:
+	if not main.prog.get("runde_zeit") is Dictionary:
+		main.prog["runde_zeit"] = _von_frueher()
+	for p in main.players_node.get_children():
+		if p.bekannt() and not p.schlaeft():
+			main.prog.runde_zeit[p.player_name] = float(main.prog.runde_zeit.get(p.player_name, 0.0)) + sek
+
+
+## Eine Runde, die schon vor Update 197 lief: Wer in ihr Bäume gefällt hat, war dabei (stat0: Zahlen vom Anfang der Runde)
+func _von_frueher() -> Dictionary:
+	var d := {}
+	var r = main.prog.get("runde")
+	var alt: Dictionary = r.get("stat0", {}) if r is Dictionary else {}
+	if main.season == 1 or not alt.is_empty():
+		for nm in main.stats:
+			if not str(nm).begins_with("_") and float(main.stats[nm].get("baeume", 0)) - float(alt.get(nm, [0])[0]) >= 20.0:
+				d[nm] = MITGESPIELT
+	return d
+
+
+## Alle, die in dieser Runde wirklich mitgespielt haben, die fleißigsten zuerst. Auch wer heute nicht da ist
+func mitgespielt() -> Array:
+	var z: Dictionary = main.prog.get("runde_zeit", {}) if main.prog.get("runde_zeit") is Dictionary else {}
+	var hit: Array = main.prog.get("mega_hit", [])
+	var l: Array = z.keys().filter(func(n): return float(z[n]) >= MITGESPIELT or n in hit)
+	l.sort_custom(func(a, b): return float(z[a]) > float(z[b]))
+	return l + hit.filter(func(n): return not n in l)
 
 
 ## Host: Mega-Baum gefallen -> Eintrag ins Denkmal
 func on_win(who: String) -> void:
-	var names := []
-	for p in main.players_node.get_children():
-		names.append(p.player_name)
+	var names := mitgespielt()
+	var da: Array = main.players_node.get_children().map(func(p): return p.player_name)
+	if names.is_empty():
+		names = da
 	var secs := float(main.prog.get("saison_s", 0.0))
-	var st := stars_for(names, main.prog.get("mega_hit", []), secs)
+	var st := stars_for(names.filter(func(n): return n in da), main.prog.get("mega_hit", []), secs, main.season)  # wer fehlt oder eben erst kam, kostet keinen Stern
 	var d: Array = main.prog.get("denkmal", [])
 	d.append({"s": main.season, "w": who, "n": ", ".join(names), "st": st, "h": snappedf(secs / 3600.0, 0.1), "e": main.draussen.spaet.dinge[25].ende()})
 	if d.size() > 20:
@@ -421,6 +464,7 @@ func on_win(who: String) -> void:
 func on_season() -> void:
 	main.prog["saison_s"] = 0.0
 	main.prog["mega_hit"] = []
+	main.prog["runde_zeit"] = {}
 
 
 func last_entry() -> Dictionary:
@@ -439,6 +483,8 @@ func start_flight() -> void:
 		main.open_overlay.call_deferred("ende")
 		return
 	await get_tree().create_timer(4.0 if main.draussen.spaet.dinge[25].friedlich() else 17.0).timeout  # erst sieht man ihn fallen (oder die Lichter angehen)
+	while main.funktionen.im_lied():  # wer gerade in der Band spielt, darf das Lied noch zu Ende bringen
+		await get_tree().create_timer(1.0).timeout
 	if not main.won:  # die anderen haben schon die neue Runde angefangen
 		return
 	var s := _mega()
@@ -492,7 +538,7 @@ func _build_credits() -> void:
 		[26, Color(1, 0.85, 0.3), "Mit dabei"],
 		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummi-Enten"],
 		[26, Color(1, 0.85, 0.3), "Sterne"],
-		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als 5 Stunden"],
+		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als %d Stunden" % stern_stunden(main.season)],
 		[34, Color(1, 0.85, 0.3), "Danke fürs Spielen!"],
 		[18, Color(0.8, 0.8, 0.8), "Euer Name steht jetzt auf dem Denkmal im Camp."],
 	]
@@ -500,6 +546,7 @@ func _build_credits() -> void:
 		var l := Label.new()
 		l.text = L[2]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # viele Namen passen nicht in eine Zeile
 		if main.font_bold:
 			l.add_theme_font_override("font", main.font_bold)
 		l.add_theme_font_size_override("font_size", L[0])
@@ -559,7 +606,7 @@ func fill() -> void:
 		var e: Dictionary = d[i]
 		g.kachel(body, "f_pokal", main.guistil.GOLD, "Runde %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
 			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
-	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
+	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. Diese Runde in unter %d Stunden geschafft" % stern_stunden(main.season), [])
 
 
 ## Fuer die Karte [M]: wie weit bis zum Ende

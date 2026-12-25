@@ -409,11 +409,10 @@ func req_puzzle(z: int, st: Array) -> void:
 	main.prog["puzzle"] = done
 	var geld := reward(z)
 	main.money += geld
-	main._give(s, "juwel", 1)
-	main._give(s, "harz", 3)
+	main._give_alle({"juwel": 1, "harz": 3})
 	puzzle_fx.rpc(z)
 	main.aexte.on_puzzle(done.size(), s)
-	main._send_team(0, "%s hat eine Puzzle-Truhe geknackt: +%s, 1 Juwel, 3 Harz! (%d/%d Truhen)" % [main._pname(s), main.fmt(geld), done.size(), PUZ_ZONES.size()])
+	main._send_team(0, "%s hat eine Puzzle-Truhe geknackt: +%s! Jeder bekommt 1 Juwel, 3 Harz und eine Axt. (%d/%d Truhen)" % [main._pname(s), main.fmt(geld), done.size(), PUZ_ZONES.size()])
 
 
 @rpc("authority", "call_local", "reliable")

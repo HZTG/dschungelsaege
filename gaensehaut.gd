@@ -50,7 +50,9 @@ static func zahl(desc: String) -> Array:
 	return [float(m.get_string(1)), m.get_string(2)]
 
 
-static func gesamt(z: Array, lvl: int) -> String:
+static func gesamt(z: Array, lvl: int, txt := "") -> String:
+	if txt.ends_with("% Schaden"):  # Update 197: jede Stufe wirkt auf die davor
+		return "+%d %%" % roundi((pow(1.0 + float(z[0]) * 0.01, lvl) - 1.0) * 100.0)
 	var v: float = float(z[0]) * lvl
 	var s := ("%d" % int(round(v))) if absf(v - round(v)) < 0.01 else ("%.2f" % v).rstrip("0")
 	return ("+" if v > 0 else "") + s + (str(z[1]) if str(z[1]) in ["", "x"] else " " + str(z[1]))
@@ -62,7 +64,9 @@ func upg_moment(k: String, lvl: int) -> void:
 		return
 	var d: Array = main.UPGRADES[k]
 	var z := zahl(str(d[2]))
-	var zeile := "Insgesamt: %s  →  %s" % [gesamt(z, lvl - 1), gesamt(z, lvl)] if not z.is_empty() else str(d[2])
+	var zeile := "Insgesamt: %s  →  %s" % [gesamt(z, lvl - 1, str(d[2])), gesamt(z, lvl, str(d[2]))] if not z.is_empty() else str(d[2])
+	if str(d[2]).ends_with("% Schaden"):  # Update 197: der nächste Schlag zeigt alt gegen neu
+		probe_alt = main.tool_dmg() / (1.0 + float(z[0]) * 0.01)
 	var meilen := lvl % 5 == 0 or lvl >= int(d[4])
 	if not meilen:  # normale Stufe: nur Ton, die kleine Zeile kommt schon als Team-Meldung
 		main.play_sfx("buy", null, 0.0)
@@ -81,11 +85,11 @@ func probe(alt: float, name: String, stufe: int) -> void:
 	banner("NEU: %s!" % name, "Probier sie gleich aus!", "Schaden %s  →  %s" % [main.fmt(alt), main.fmt(main.tool_dmg())], Color(1, 0.75, 0.3), "tool%d" % main.tool_m(main.tool_tier()), "perfekt")
 
 
-## aus main.hit_fx: der erste Schlag nach dem Kauf
-func probeschlag(pos: Vector3, dmg: float) -> bool:
+## aus main.hit_fx: der erste Schlag nach dem Kauf. Alt und neu ohne Krit und Kombo, sonst wäre der Vergleich geschwindelt
+func probeschlag(pos: Vector3) -> bool:
 	if probe_alt <= 0.0:
 		return false
-	main.float_text(pos + Vector3(0, 0.6, 0), "PROBESCHLAG!  %s  (vorher %s)" % [main.fmt(dmg), main.fmt(probe_alt)], Color(1, 0.8, 0.2), 84)
+	main.float_text(pos + Vector3(0, 0.6, 0), "PROBESCHLAG!  %s  (vorher %s)" % [main.fmt(main.tool_dmg()), main.fmt(probe_alt)], Color(1, 0.8, 0.2), 84)
 	main.play_sfx("perfekt", pos, 0.0, 1.335)
 	if main.local_player:
 		main.local_player.shake(0.3)
@@ -136,11 +140,13 @@ func karten_zeigen() -> void:
 	war_offen = false
 	if not headless and main.overlay_kind != "" and main.overlay_kind != "karten":
 		main.notify_local("Glückskarten warten auf dich, sobald du das Fenster schließt!")
+	elif not headless and main.funktionen.im_lied():
+		main.notify_local("Glückskarten warten auf dich. Spiel erst in Ruhe zu Ende!")
 
 
 ## Karten öffnen, sobald kein anderes Fenster offen ist. Wer sie wegdrückt, hat sie im Rucksack.
 func _process(_d: float) -> void:
-	if headless or main == null or not main.in_game or not offen() or main.film.an:
+	if headless or main == null or not main.in_game or not offen() or main.film.an or (main.overlay_kind == "" and main.funktionen.im_lied()):
 		return
 	if main.overlay_kind == "karten":
 		war_offen = true

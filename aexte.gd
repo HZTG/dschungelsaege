@@ -79,7 +79,7 @@ func _perk(peer: int, k: String) -> float:
 
 ## Schaden: +1 % je gesammelte Axt (Team) und der Bonus der eigenen Axt
 func dmg_mult(peer: int) -> float:
-	return (1.0 + 0.01 * owned().size()) * (1.0 + _perk(peer, "dmg"))
+	return main.stufen_mult(1.0, owned().size()) * (1.0 + _perk(peer, "dmg"))
 
 
 func krit_add(peer: int) -> float:
@@ -154,7 +154,9 @@ func on_puzzle(done: int, sender: int) -> void:
 	if done >= 4:
 		grant(_find("puzzle"), 1.0, main._pname(sender))
 	if main.beute:
-		main.beute.truhe(sender, main._player(sender).global_position if main._player(sender) else Vector3.ZERO, 1)  # Update 115
+		for p in main.players_node.get_children():  # Update 197: den Fund gibt es nur einmal, also für alle
+			if p.bekannt():
+				main.beute.truhe(p.peer_id, p.global_position, 1)
 
 
 func on_season() -> void:
