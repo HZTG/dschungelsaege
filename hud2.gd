@@ -604,6 +604,14 @@ static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
 	return ort
 
 
+## Links neben die Info-Karte, und wenn dort kein Platz ist, darunter
+static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
+	if not karte.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return ort
+	var x := karte.position.x - gr.x * 0.5 - 10.0
+	return Vector2(x, ort.y) if x - gr.x * 0.5 >= 16.0 else Vector2(ort.x, karte.end.y + gr.y * 0.5 + 8.0)
+
+
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
@@ -652,8 +660,10 @@ func _pill_tick() -> void:
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if karte and karte.is_visible_in_tree():  # Meldung oder Lumi haben ihn vielleicht erst dahinter geschoben
+		ort = _neben_karte(ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)), pill.size, Rect2(karte.position, karte.size * karte.scale))
 	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
-		ort = Vector2(mitte.x, bild.y * 0.765)
+		ort = Vector2(mitte.x, bild.y + m.touch.TISCH_Y - 50.0 - pill.size.y * 0.5)  # zwischen Tisch und Knöpfen
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
