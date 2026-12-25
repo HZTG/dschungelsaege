@@ -568,7 +568,7 @@ func selbsttest() -> Array:
 		karte.visible = false
 	if main.mobile:  # Runde 196: Tafel am Handy zeigt Satz für Satz, die grüne Zeile zuletzt
 		jetzt = {"art": "gross", "titel": "ZIEL", "text": "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "zeile": "+5 Geld"}
-		if _stuecke().size() != 3 or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
+		if _stuecke().size() < 2 or not "5" in _stuecke()[-1] or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
 			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
 	f.append_array(_see_probe())
 	schlange = alt[0]
