@@ -53,6 +53,7 @@ func zeigen(an: bool) -> void:
 		layer.add_child(blatt)
 	layer.visible = an
 	if an:
+		leiste_auf = false
 		_zu_mir()
 		zoom = 3.0
 		_bilder_frisch()
@@ -439,24 +440,39 @@ func _zeichen(art: String, q: Vector2, col: Color, gr := 1.0) -> void:
 const MARKE_FARBE := {"fahne": Color(0.88, 0.25, 0.2), "herz": Color(0.93, 0.35, 0.5), "stern": Color(1, 0.8, 0.2), "haus": Color(0.75, 0.5, 0.3),
 	"baum": Color(0.35, 0.65, 0.3), "blume": Color(0.8, 0.45, 0.85), "ausruf": Color(1, 0.55, 0.15), "affe": Color(0.55, 0.35, 0.22)}
 const FELD := 46.0
+const FELD_HANDY := 96.0      # main.FINGER
+var leiste_auf := false      # Handy: die Zeichen liegen hinter einem Knopf, sonst verdecken sie die halbe Karte
 
 
 func _marke_feld(i: int) -> Rect2:
+	if main.mobile:  # drei mal drei links neben dem Knopf
+		var auf := _marke_knopf()
+		return Rect2(auf.position + Vector2((i % 3 - 3) * (FELD_HANDY + 6.0) - 6.0, (i / 3) * (FELD_HANDY + 6.0)), Vector2.ONE * FELD_HANDY)
 	return Rect2(Vector2(blatt.size.x - FELD - 24.0, 164.0 + i * (FELD + 4.0)), Vector2(FELD, FELD))
+
+
+## Handy: unter der Windrose, über den Zoom-Knöpfen von touch.gd
+func _marke_knopf() -> Rect2:
+	return Rect2(blatt.size.x + main.ui_root.offset_right - FELD_HANDY - 26.0, 156.0, FELD_HANDY, FELD_HANDY)
 
 
 ## Klick auf die Leiste oder mit einem Zeichen in der Hand auf die Karte. true = verbraucht
 func _marke_klick(p: Vector2, taste: int) -> bool:
 	var ek: Node = main.draussen.ecken
-	for i in ek.MARKEN.size() + 1:
+	if main.mobile and _marke_knopf().has_point(p):
+		leiste_auf = not leiste_auf
+		main.play_sfx("klack", null, -8.0)
+		return true
+	for i in (ek.MARKEN.size() + 1 if leiste_auf or not main.mobile else 0):
 		if _marke_feld(i).has_point(p):
+			leiste_auf = false
 			var wahl: String = ek.MARKEN[i] if i < ek.MARKEN.size() else "weg"
 			stempel = "" if stempel == wahl else wahl
 			main.play_sfx("klack", null, -8.0)
 			return true
 	if taste == MOUSE_BUTTON_RIGHT or stempel == "weg":
 		for m in ek.marken():
-			if _s(Vector3(m[0], 0, m[1])).distance_to(p) < 18.0:
+			if _s(Vector3(m[0], 0, m[1])).distance_to(p) < (44.0 if main.mobile else 18.0):
 				ek.req_marke_weg.rpc_id(1, float(m[0]), float(m[1]))
 				main.play_sfx("pop", null, -6.0, 0.8)
 				return true
@@ -471,17 +487,25 @@ func _marke_klick(p: Vector2, taste: int) -> bool:
 
 func _marken_leiste() -> void:
 	var ek: Node = main.draussen.ecken
-	for i in ek.MARKEN.size() + 1:
-		var r := _marke_feld(i)
-		var wahl: String = ek.MARKEN[i] if i < ek.MARKEN.size() else "weg"
+	var felder := range(ek.MARKEN.size() + 1).map(func(i): return [_marke_feld(i), ek.MARKEN[i] if i < ek.MARKEN.size() else "weg"])
+	if main.mobile:
+		felder = (felder if leiste_auf else []) + [[_marke_knopf(), stempel if stempel != "" else "fahne"]]
+	var gr := 2.0 if main.mobile else 1.0
+	for feld in felder:
+		var r: Rect2 = feld[0]
+		var wahl: String = feld[1]
 		blatt.draw_rect(r, Color(0.36, 0.24, 0.12, 0.92))
 		blatt.draw_rect(r.grow(-3.0), Color(1, 0.86, 0.45) if stempel == wahl else Color(PAPIER, 0.95))
 		if wahl == "weg":  # Radierer
-			var c := r.get_center()
+			blatt.draw_set_transform(r.get_center(), 0.0, Vector2.ONE * gr)
+			var c := Vector2.ZERO
 			blatt.draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 3), c + Vector2(3, -11), c + Vector2(13, -3), c + Vector2(-3, 11)]), Color(0.93, 0.5, 0.55))
 			blatt.draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 3), c + Vector2(-7, -2), c + Vector2(3, 6), c + Vector2(-3, 11)]), Color(0.95, 0.95, 0.92))
+			blatt.draw_set_transform(Vector2.ZERO)
 		else:
-			_zeichen(wahl, r.get_center(), MARKE_FARBE[wahl], 1.5)
+			_zeichen(wahl, r.get_center(), MARKE_FARBE[wahl], 1.5 * gr)
+	if main.mobile and not leiste_auf and stempel == "":
+		_text("Zeichen setzen", _marke_knopf().position + Vector2(FELD_HANDY * 0.5, 90.0), 13, TINTE)
 	if stempel != "":
 		_text("Klick auf die Karte" if stempel != "weg" else "Klick auf ein Zeichen, dann ist es weg", Vector2(blatt.size.x * 0.5, 84), 18, TINTE)
 

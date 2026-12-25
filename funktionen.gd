@@ -418,6 +418,17 @@ func mat(c: Color) -> Material:
 	return _mats[key]
 
 
+## Umriss für alles, was noch fehlt (Sammlungen, Preistafel): dunkle Form ohne eigene Farben
+func umriss() -> Material:
+	if not _mats.has("umriss"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.3, 0.24, 0.2)
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		m.roughness = 1.0
+		_mats["umriss"] = m
+	return _mats["umriss"]
+
+
 func glas() -> Material:
 	if not _mats.has("glas"):
 		var m := StandardMaterial3D.new()
@@ -706,6 +717,12 @@ func pflanzen_neu(p: Vector3) -> void:
 func steht_bei(peer: int, n: Node3D, r: float) -> bool:
 	var p = main._player(peer)
 	return p != null and n != null and main._flat(p.global_position).distance_to(main._flat(n.global_position)) < r
+
+
+## Spiele ich gerade ein Lied (Band, Karaoke, Gitarre) oder ein Duell? Dann geht von selbst kein Fenster auf und keine Szene los
+func im_lied() -> bool:
+	var i: int = main._my_id()
+	return bandheld.spiele or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
 
 
 func ich() -> String:

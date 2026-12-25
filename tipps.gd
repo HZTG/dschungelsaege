@@ -167,7 +167,7 @@ const TIPPS := {
 	],
 	"markthalle": [
 		"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!",
-		"Tipp: Die Tafel Holzpreise bei der Markthalle zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
+		"Tipp: An der Mühle stehen alle Holzpreise. Die Tafel Tagesangebot bei der Markthalle zeigt das Holz, das heute +25 % bringt.",
 		"Tipp: Bäckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] drücken.",
 		"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!",
 	],
@@ -224,7 +224,7 @@ const TIPPS := {
 	],
 	6: [
 		"Tipp: Ist der Affen-König beleidigt, schickt er seine Bande. Sie tanzt um dich herum und jongliert dein Holz. Tribut bringen oder mit dem Lärm-Topf verscheuchen!",
-		"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
+		"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten. Jeder darf dreimal am Tag hinein und auch später noch dazukommen.",
 		"Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.",
 		"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
 	],
@@ -249,7 +249,9 @@ const TIPPS := {
 		"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
 		"Tipp: In jeder Kammer in der Tiefe liegt eine verlorene Zwergensache. Sie kommen alle ins Regal bei Bruni.",
 		"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
+		"Tipp: Der Schnee-Berg auf den Inseln hat jetzt einen Wanderweg bis zur Gipfelglocke. Schau unterwegs genau ins Eis!",
 		"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
+		"Tipp: In der Grotte hinter dem Wasserfall steht ein Hörstein. Hör ihm zu und spiel die vier Töne nach!",
 	],
 	"harz": [
 		"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",
@@ -281,7 +283,7 @@ const TIPPS := {
 		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 	],
 	20: [
-		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid.",
+		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid. Sie beginnt, sobald alle Freunde Ja gesagt haben.",
 		"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
 		"Tipp: Im Mega-Baum baut ihr auf jeder Etage einen Halt für den Korb-Aufzug. Wer abspringt, segelt sanft nach unten und fährt wieder hoch.",
 		"Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.",

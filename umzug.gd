@@ -42,9 +42,6 @@ const SAETZE := {
 
 static func seite(main: Node, v: VBoxContainer) -> void:
 	var s: Node = main.startmenu
-	if main.mobile:
-		v = preload("res://weltwahl.gd").rollbar(v)
-		v.get_parent().custom_minimum_size = Vector2(0, 330)
 	_weg(main, v, "Am einfachsten: beide Geräte im gleichen WLAN", ["1.  Starte die Welt auf dem Gerät, auf dem du sie hast.", "2.  Geh auf dem anderen Gerät zu Mit Freunden spielen und tritt deiner Welt bei.", "3.  Warte eine Minute. Die Welt wird von allein kopiert und steht dann bei deinen Welten."])
 	var k := _weg(main, v, "Oder als Datei, zum Beispiel per USB-Kabel oder Mail an dich selbst", ["1.  Speichere hier deine Welt als Datei.", "2.  Bring die Datei auf das andere Gerät.", "3.  Drück dort auf Datei öffnen."])
 	var ant: Label = s._satz(v, "", 19)

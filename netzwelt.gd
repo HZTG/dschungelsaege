@@ -47,7 +47,8 @@ var angekommen := {}               # fertig empfangen, wartet aufs Prüfen
 var kopie_da := false
 var antwort := ""
 # Host
-var leute := {}                    # peer -> {v, wer, name}
+var leute := {}                    # peer -> {v, ab (Abdruck seiner Kennung), name, wunsch (so hat er sich vorgestellt)}
+var geraete := {}                  # Host: wem welcher Name gehört (wirt.gd). Steht im Spielstand, geht nie an die Gäste (main.spielstand)
 var weg := {}                      # Rechner + Name (zwei können gleich heißen) -> {pos, bis}
 var paket := PackedByteArray()
 var paket_sha := PackedByteArray()
@@ -105,7 +106,7 @@ func _orte() -> Array:
 
 ## Rohe Bytes statt rpc: bei verschiedenen Versionen passen die rpc-Nummern nicht zusammen, das hier geht immer
 func _kennung(id: int) -> void:
-	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "p": int(main.probe.hier), "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
+	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "p": int(main.probe.hier), "g": "" if multiplayer.is_server() else WIRT.kennung()})).to_utf8_buffer(), id)
 
 
 func _post(id: int, b: PackedByteArray) -> void:
@@ -118,7 +119,7 @@ func _post(id: int, b: PackedByteArray) -> void:
 	if multiplayer.is_server():
 		if leute.has(id):
 			return   # nur einmal: sonst löst ein fremdes Programm beliebig viele Update-Anfragen aus
-		leute[id] = {"v": v, "wer": str(d.get("wer", "")).left(16), "name": ""}
+		leute[id] = {"v": v, "ab": WIRT.abdruck(str(d.get("g", ""))), "name": ""}
 		if v > main.VERSION:
 			main._check_update(false)   # dann steht "Jetzt updaten" schon im Esc-Menü
 	elif id == 1 and host_v == 0:
@@ -380,14 +381,11 @@ func _stille(mp: MultiplayerPeer) -> void:
 
 # ---------------------------------------------------------------- Host: wer kommt, wer geht
 
-## Aus main.req_hello, vor _restore_inv
-func gast_da(id: int, name: String) -> void:
+## Aus main.req_hello, vor _restore_inv. Gibt zurück, wie er in dieser Welt heißt
+func gast_da(id: int, wunsch: String) -> String:
 	var l: Dictionary = leute.get(id, {})
-	if l.is_empty():
-		return
-	l.name = name
 	for alt in leute.keys():   # er ist schon wieder da, bevor seine alte Verbindung als tot gilt
-		if alt != id and l.wer != "" and leute[alt].wer == l.wer and leute[alt].name == name:
+		if alt != id and l.get("ab", "") != "" and leute[alt].ab == l.ab and leute[alt].get("wunsch", "") == wunsch:
 			main.kicked.rpc_id(alt, "Du spielst jetzt an einer anderen Stelle weiter.")
 			main._on_peer_disconnected(alt)
 			get_tree().create_timer(1.0).timeout.connect(func():
@@ -395,14 +393,84 @@ func gast_da(id: int, name: String) -> void:
 					# sofort, ohne auf Antwort zu warten: bis eine tote Leitung abläuft, meldete Godot sonst bei jedem Senden einen Fehler.
 					# Nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
 					leitung_kappen(multiplayer.multiplayer_peer, alt))
-	var w: Dictionary = weg.get(l.wer + name, {})
+	var wer := _ausweis(id, l.get("ab", ""), wunsch)
+	var name: String = wer.name
+	if l.is_empty():
+		return name
+	l.name = name
+	l["wunsch"] = wunsch
+	var w: Dictionary = weg.get(l.ab + name, {})
 	if not w.is_empty():
-		weg.erase(l.wer + name)
+		weg.erase(l.ab + name)
 		an_platz.rpc_id(id, w.pos)
 		main.notify.rpc("%s ist wieder da." % name)
 		_sag("WIEDER DA %s" % name)
 	elif not name in _gaeste():
 		_neuer_freund(id, name)
+	if wer.frage != "":
+		main.frage.geraet(id, name, wer.frage)
+	return name
+
+
+## Host: der Name, unter dem seine Sachen liegen. Heißt schon jemand so, bekommt er eine Nummer dazu. Wer sich umbenannt hat, nimmt alles mit.
+func _ausweis(id: int, ab: String, wunsch: String) -> Dictionary:
+	var gemerkt: Dictionary = Engine.get_meta("saved_inv", {})
+	var da := leute.keys().filter(func(p): return p != id).map(func(p): return leute[p].name) + [main.my_name]
+	var wer: Dictionary = WIRT.ausweis(geraete, main.prog, main.stats, gemerkt, ab, wunsch, da)
+	Engine.set_meta("saved_inv", gemerkt)
+	if wer.umbenannt:
+		umgezogen(str(wer.get("alt", "")), wer.name)
+	taufen(id, wer.name, "" if wer.name == wunsch else "Hier gibt es schon %s. Damit euch niemand verwechselt, heißt du in dieser Welt %s." % [wunsch, wer.name])
+	return wer
+
+
+## Host: ein Spieler heißt jetzt anders. Möbel und geheime Aufträge stehen nicht in main.prog
+func umgezogen(alt: String, neu: String) -> void:
+	for i in main.pieces:
+		if main.pieces[i].get("wer", "") == alt:
+			main.pieces[i].wer = neu
+	var geheim: Dictionary = main.funktionen.auftrag.geheim
+	if geheim.has(alt):
+		geheim[neu] = geheim[alt]
+		geheim.erase(alt)
+	main.sync_prog.rpc(main.prog)
+	main.sync_stats.rpc(main.stats)
+
+
+## Host: so heißt er hier. Was die Figur später selbst als Namen schickt, zählt nicht mehr (player.sync_state)
+func taufen(id: int, name: String, satz: String) -> void:
+	var p: Node3D = main._player(id)
+	if p:
+		p.set_meta("getauft", true)
+		p.roh_name = name
+		p.player_name = main.SPRACHE.person(name)
+	if id in multiplayer.get_peers():
+		dein_name.rpc_id(id, name, satz)
+
+
+@rpc("authority", "call_remote", "reliable")
+func dein_name(name: String, satz: String) -> void:
+	main.my_name = KOPIE.SPEICHER.spieler_name(name)
+	if main.local_player:
+		main.local_player.player_name = main.SPRACHE.person(main.my_name)
+	if satz != "":
+		main.notify_local(satz)
+
+
+## Host, aus frage.gd: Er ist der von früher, nur mit einem neuen Gerät
+func selber(id: int, neu: String, alt: String) -> void:
+	if main._pname(id) != neu or not leute.has(id) or alt == main.my_name or leute.values().any(func(l): return l.name == alt):
+		return
+	var gemerkt: Dictionary = Engine.get_meta("saved_inv", {})
+	gemerkt[neu] = main.inv.get(id, {})
+	main.inv.erase(id)
+	WIRT.zusammen(geraete, main.prog, main.stats, gemerkt, leute[id].ab, neu, alt)
+	Engine.set_meta("saved_inv", gemerkt)
+	umgezogen(neu, alt)
+	leute[id].name = alt
+	taufen(id, alt, "Willkommen zurück! Alles von früher gehört wieder dir.")
+	_ablegen(id, alt)   # was er gerade trägt, kommt zu dem, was noch auf ihn wartet
+	main._restore_inv(id, alt)
 
 
 ## Aus main._on_peer_disconnected. Holz, Karre und Wirkungen warten auf ihn (mitnahme_geben), egal wie er gegangen ist
@@ -412,19 +480,25 @@ func gast_weg(id: int, p: Node3D) -> void:
 	leute.erase(id)
 	if not p.has_meta("drin"):   # er war nie richtig da
 		return
-	var d := _gepaeck(main.carry_list.get(id, []), main.holz2.karre_liste.get(id, []), main.buffs.get(id, {}), Time.get_ticks_msec() / 1000.0)
+	var d := _ablegen(id, nm)
 	main.holz2.karre_liste.erase(id)   # sonst kippt holz2 sie zusätzlich auf den Boden
+	if geht_gerade or l.is_empty() or l.name == "" or l.has("tschuess") or l.ab == "":
+		return
+	weg[l.ab + l.name] = {"pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
+	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
+	_sag("WEG %s holz=%d" % [l.name, d.get("sack", []).size()])
+
+
+## Host: was er trägt und schiebt, wartet unter diesem Namen (mitnahme_geben)
+func _ablegen(id: int, nm: String) -> Dictionary:
+	var d := _gepaeck(main.carry_list.get(id, []), main.holz2.karre_liste.get(id, []), main.buffs.get(id, {}), Time.get_ticks_msec() / 1000.0)
 	if not d.is_empty():
 		var alt: Dictionary = main.prog.get("mitnahme", {})
-		for k in ["sack", "karre"]:   # zwei können gleich heißen: dann liegt schon etwas da
+		for k in ["sack", "karre"]:   # liegt schon etwas da, kommt es dazu
 			if alt.get(nm, {}).has(k):
 				d[k] = alt[nm][k] + d.get(k, [])
 		main.prog["mitnahme"] = alt.merged({nm: d}, true)
-	if geht_gerade or l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
-		return
-	weg[l.wer + l.name] = {"pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
-	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
-	_sag("WEG %s holz=%d" % [l.name, d.get("sack", []).size()])
+	return d
 
 
 ## Host, beim Speichern: was jeder gerade trägt und schiebt und welche Wirkungen noch laufen. {Name: {sack, karre, wirkung (Restsekunden)}}

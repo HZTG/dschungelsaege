@@ -512,7 +512,8 @@ func _ziel_tick() -> void:
 	var gr := Vector2.ONE * lesbar()
 	quests.scale = gr
 	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
-	quests.modulate.a = 0.0 if tisch else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
+	var bunt: bool = main.mobile and main.funktionen != null and main.funktionen.campmusik.ich >= 0  # Instrument: die bunten Felder brauchen den Platz
+	quests.modulate.a = 0.0 if tisch or bunt else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
 	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos
@@ -604,6 +605,53 @@ static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
 	return ort
 
 
+## Kontrollbilder (--hinweisbild): liegt der Hinweis auf dem Titel vom Schild?
+func hinweis_posen() -> void:
+	var m = main
+	m.cfg.sprache = 0
+	m.SPRACHE.setzen(0)
+	m.unlocked_zone = 6
+	m.money = 1e6
+	m.baustellen.alles_bauen()
+	var h = m.halle
+	var w: Node3D = m.funktionen.wetterwette.node
+	for e in [["karten", h.hall, h.HL_POS], ["huetchen", h.hall, h.HUT_POS], ["wetter", w, Vector3(0, 0, -0.6)]]:
+		if e[1] == null:
+			continue
+		for hoch in [1.3, 2.1]:
+			m.shot_posen.append(["hinweis_%s_%d" % [e[0], int(hoch * 10)], func():
+				m.day_time = 0.5
+				var n: Node3D = e[1]
+				for i in 60:  # neue Orte tauchen erst nach ein paar Sekunden auf
+					if n.is_visible_in_tree():
+						break
+					await get_tree().create_timer(0.5).timeout
+				m._pose(n.global_transform * (e[2] + Vector3(0.3, 0.3, -2.0)), n.global_transform * (e[2] + Vector3(0, hoch, 0)), 0.05)
+				m.local_player.pitch = atan2(hoch - 1.6, 2.0)])
+
+
+## Titel auf Schildern bleiben lesbar: der Hinweis rutscht darunter, ohne Platz darüber. Ist nirgends frei, bleibt er, wo er war
+static func _unter_schrift(ort: Vector2, gr: Vector2, felder: Array, tief: float, hoch := 130.0) -> float:
+	for runter in [true, false]:
+		var y := ort.y
+		for n in felder.size() + 1:
+			var im_weg := felder.filter(func(r): return r.intersects(Rect2(Vector2(ort.x, y) - gr * 0.5, gr)))
+			if im_weg.is_empty():
+				if y <= tief and (y >= hoch or y == ort.y):
+					return y
+				break
+			y = im_weg[0].end.y + gr.y * 0.5 + 6.0 if runter else im_weg[0].position.y - gr.y * 0.5 - 6.0
+	return ort.y
+
+
+## Links neben die Info-Karte, und wenn dort kein Platz ist, darunter
+static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
+	if not karte.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return ort
+	var x := karte.position.x - gr.x * 0.5 - 10.0
+	return Vector2(x, ort.y) if x - gr.x * 0.5 >= 16.0 else Vector2(ort.x, karte.end.y + gr.y * 0.5 + 8.0)
+
+
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
@@ -633,6 +681,15 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
+		if blasen:
+			var mal: Vector2 = bild / Vector2(cam.get_viewport().get_visible_rect().size)
+			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
+			for l in blasen.schilder:
+				var r: Rect2 = blasen.schrift_rect(cam, l)
+				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
+					felder.append(Rect2(r.position * mal, r.size * mal))
+			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
 	var rand := pill.size * 0.5 + Vector2(16, 16)
@@ -652,8 +709,10 @@ func _pill_tick() -> void:
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if karte and karte.is_visible_in_tree():  # Meldung oder Lumi haben ihn vielleicht erst dahinter geschoben
+		ort = _neben_karte(ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)), pill.size, Rect2(karte.position, karte.size * karte.scale))
 	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
-		ort = Vector2(mitte.x, bild.y * 0.765)
+		ort = Vector2(mitte.x, bild.y + m.touch.TISCH_Y - 50.0 - pill.size.y * 0.5)  # zwischen Tisch und Knöpfen
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
