@@ -777,6 +777,10 @@ func _ready() -> void:
 			var mz: Node = load("res://moebel_zweit.gd").new()
 			mz.main = self
 			add_child(mz)
+		elif arg == "--allezwei":  # Update 197: neue Runde, Nebeltal, Abstimmung, Namen und Geräte zu zweit
+			var az: Node = load("res://alle_zweit.gd").new()
+			az.main = self
+			add_child(az)
 		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
