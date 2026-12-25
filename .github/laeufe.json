@@ -1,11 +1,11 @@
 [
-{"name":"u109","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u109check --wait=1"},
-{"name":"u122","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u122check --wait=1"},
-{"name":"m16","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --fenster=1600x900 --wait=3"},
-{"name":"m12","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --fenster=1280x720 --wait=3"},
-{"name":"m9","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --mobile --fenster=960x540 --wait=3"},
-{"name":"p16","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --fensterbild=einstellungen --fbgr=1600x900 --wait=10"},
-{"name":"p12","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --fensterbild=einstellungen --fbgr=1280x720 --wait=10"},
-{"name":"p9","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --fensterbild=einstellungen --fbgr=960x540 --wait=10"},
-{"name":"acht","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --campschau=acht --wait=20"}
+{"name":"acht","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --campschau=acht --posen=acht --fenster=1600x900 --wait=10"},
+{"name":"u122","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --u109check --u122check --wait=1"},
+{"name":"u109n","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --u109check --zeit=0.95 --wait=1"},
+{"name":"m12","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --fenster=1280x720 --posen=menue_freunde,menue_bericht,menue_start --wait=3"},
+{"name":"m9","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --mobile --fenster=960x540 --posen=handy_menue_freunde,handy_menue_bericht --wait=3"},
+{"name":"p12","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --fensterbild=einstellungen-1,einstellungen5 --posen=f_ --fbgr=1280x720 --wait=10"},
+{"name":"p16","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --fensterbild=einstellungen-1,einstellungen5 --posen=f_ --fbgr=1600x900 --wait=10"},
+{"name":"p9","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --mobile --fensterbild=einstellungen-1 --posen=f_ --fbgr=960x540 --wait=10"},
+{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"}
 ]

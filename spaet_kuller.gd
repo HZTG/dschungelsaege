@@ -38,6 +38,7 @@ var gemerkt := -1              # letzte Klangstufe, die geklungen hat
 var ende_da := false
 var wort := 0
 var plaudert := 6.0   # Sekunden bis zum nächsten Satz
+var besetzt := 0.0             # Sekunden, bis die Bahn frei ist, weil ein Spieler selbst rutscht
 var probe := false             # Kontrollbild: Zeit steht
 
 
@@ -95,6 +96,7 @@ func rollt(s: float, a: int, b: int) -> Array:
 # ---------------------------------------------------------------- Ablauf auf allen Rechnern
 
 func lauf(delta: float) -> void:
+	besetzt = maxf(0.0, besetzt - delta)
 	if t < 0.0 or probe:
 		return
 	t += delta
@@ -139,8 +141,11 @@ func bitte(s: int, was: String, i: int) -> void:
 			if i in [0, 1] and wahl[i] < 0 and bei(s, welt(P(PULT[0], PULT[1], 0.5)), 5.0):
 				sp.fx.rpc(z, "hebel", [i, 1 - int(hebel[i])])
 		"los":
-			if t < 0.0 and bei(s, welt(P(HAUS_W, PULT[1])), 5.5):
+			if t < 0.0 and besetzt <= 0.0 and bei(s, welt(P(HAUS_W, PULT[1])), 5.5):
 				sp.fx.rpc(z, "los", [])
+		"selbst":  # immer nur einer auf der Bahn, sonst fahren sie ineinander
+			if t < 0.0 and besetzt <= 0.0 and alles() and bei(s, welt(P(0, KORB_R)), 5.0):
+				sp.fx.rpc(z, "selbst", [s, hebel[0], hebel[1]])
 
 
 func fx(was: String, d: Array) -> void:
@@ -155,6 +160,11 @@ func fx(was: String, d: Array) -> void:
 			ende_da = false
 			_sagt("Achtung! Ich komme! Gleich!", 3.0)
 			ton("quiek", welt(P(HAUS_W, PULT[1])), -4.0, 1.3)
+		"selbst":
+			selbst_weg = [int(d[1]), int(d[2])]
+			besetzt = _selbst_zeit() + 0.5
+			if int(d[0]) == main._my_id():
+				sp.losfahren(z, _selbst_zeit())
 		"tafel":
 			_tafel()
 			if alles() and node and not headless:
@@ -163,11 +173,12 @@ func fx(was: String, d: Array) -> void:
 
 
 func stand() -> Array:
-	return [t, hebel[0], hebel[1], wahl[0], wahl[1]]
+	return [t, hebel[0], hebel[1], wahl[0], wahl[1], besetzt]
 
 
 func setze(d: Array) -> void:
 	hebel = [int(d[1]), int(d[2])]
+	besetzt = float(d[5])
 	if absf(t - float(d[0])) > 0.6:
 		t = float(d[0])
 		wahl = [int(d[3]), int(d[4])]
@@ -465,7 +476,7 @@ func target() -> Array:
 			return ["hebel", i]
 	if t < 0.0 and schaut(welt(P(HAUS_W, PULT[1], 0.6)), 3.8, 0.8):
 		return ["los", 0]
-	if alles() and t < 0.0 and schaut(welt(P(0, KORB_R, 0.5)), 3.4, 0.8):
+	if alles() and schaut(welt(P(0, KORB_R, 0.5)), 3.4, 0.8):
 		return ["selbst", 0]
 	return []
 
@@ -477,27 +488,25 @@ func prompt(k: Array) -> String:
 				return "Zu spät, er ist schon vorbei!"
 			return ["[E] Oben: jetzt über die Klangstufen", "[E] Oben: jetzt außen herum"][hebel[0]] if k[1] == 0 else ["[E] Unten: jetzt zur Glocke", "[E] Unten: jetzt in die Blüte"][hebel[1]]
 		"los":
-			return "[E] Kuller hochschicken"
+			return "[E] Kuller hochschicken" if besetzt <= 0.0 else "Gerade rutscht jemand. Kuller wartet, bis die Bahn frei ist."
+	if t >= 0.0:
+		return "Kuller rollt gerade. Gleich bist du dran!"
+	if besetzt > 0.0:
+		return "Gerade rutscht jemand. Gleich bist du dran!"
 	return "[E] Selbst hinunterrutschen"
 
 
 func use(k: Array) -> void:
-	if k[0] == "selbst":
-		sp.losfahren(z, _selbst_s())
+	if k[0] in ["selbst", "los"] and (besetzt > 0.0 or t >= 0.0):
 		return
 	if k[0] == "los":
 		wort += 1
 	sp.req.rpc_id(1, z, k[0], k[1])
 
 
-## Selbst rutschen: im Korb hoch, denselben Weg hinunter, wie die Hebel gerade stehen
+## Selbst rutschen: im Korb hoch, denselben Weg hinunter, wie die Hebel beim Einsteigen stehen
 var selbst_weg := [0, 0]
 const SELBST_HOCH := 5.0
-
-
-func _selbst_s() -> float:
-	selbst_weg = hebel.duplicate()
-	return SELBST_HOCH + 0.8 + dauer("S") + dauer("A%d" % selbst_weg[0]) + dauer("B%d" % selbst_weg[1]) + 0.9
 
 
 func fahrt(u: float) -> Vector3:
@@ -558,6 +567,14 @@ func selbsttest() -> Array:
 	if t >= 0.0 and not bei(1, welt(P(HAUS_W, PULT[1])), 5.5):
 		f.append("kuller rollt von selbst")
 	t = -1.0
+	besetzt = 0.0
+	fx("selbst", [-1, 1, 0])   # ein Gast rutscht: Kuller wartet, bis die Bahn frei ist
+	if prompt(["los", 0]).begins_with("[E]") or prompt(["selbst", 0]).begins_with("[E]") or absf(besetzt - _selbst_zeit()) > 1.0:
+		f.append("kuller Bahn gilt als frei")
+	for i in 900:
+		lauf(0.1)
+	if besetzt > 0.0 or not prompt(["los", 0]).begins_with("[E]"):
+		f.append("kuller Bahn bleibt besetzt")
 	for a in 2:
 		selbst_weg = [a, a]
 		var vor := fahrt(0.0)
