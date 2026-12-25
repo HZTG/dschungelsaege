@@ -51,6 +51,9 @@ func schalten(ein: bool) -> void:
 			schild.add_theme_constant_override("outline_size", 6)
 			schild.position = Vector2(16, 190)  # unter der Karte mit Geld und Rucksack
 			schild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if main.mobile:  # schmal am Rand, sonst liegt es unter Lumi und den Meldungen
+				schild.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				schild.size.x = 200.0
 		schild.text = "Ruckel-Messung läuft eine Minute. Spiel ganz normal weiter." if main.mobile else "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie."
 	elif bilder > 0:
 		var t := bericht()
