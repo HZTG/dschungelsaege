@@ -250,6 +250,7 @@ func _brett(wo: String, id: String) -> void:
 	mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 120.0
 	n.add_child(mi)
+	fk.kiste(n, Vector3(1.36, 0.92, 0.02), Vector3(0, 1.37, 0.0), Color(0.33, 0.2, 0.1))  # Update 195: Rückwand, sonst laufen helle Lücken durch die Schrift
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
 	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
 	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min()), Vector3(0, 1.06, -0.115), 1.5, 0.36)
@@ -538,6 +539,8 @@ func posen() -> void:
 				main.prog.wuensche[id] = true
 			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2}
 			main.prog["wubau"] = {"teil": {} if wo == "elefant" else {"glanz_" + wo: 2}, "t": 0.0}
+			if CAMP.has(wo) and fk.get(wo).node == null:
+				fk.get(wo).errichten(false)
 			var o := ort(wo)
 			var r: float = WALD[wo][1] if WALD.has(wo) else 5.0
 			for i in 3:

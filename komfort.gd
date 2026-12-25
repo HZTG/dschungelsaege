@@ -325,6 +325,7 @@ func gespeichert() -> void:
 
 
 func settings_tab(k: Node) -> void:
+	hund.settings(k)  # ganz oben, sonst findet es keiner
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
 	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
@@ -338,5 +339,4 @@ func settings_tab(k: Node) -> void:
 			ruckel.schalten(not ruckel.an)
 			main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
-	hund.settings(k)
 	haenger.settings(k)
