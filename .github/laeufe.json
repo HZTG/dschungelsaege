@@ -1,0 +1,4 @@
+[{"name":"mcamp","bild":true,"minuten":35,"args":"--host --port=7000 --shot --lowq --handymess --mobile --messort=camp_anfang,camp_spaet,camp_mitte"},
+{"name":"mwald","bild":true,"minuten":35,"args":"--host --port=7000 --shot --lowq --handymess --mobile --messort=zone11,zone22,konzert,waechter"},
+{"name":"pcamp","bild":true,"minuten":35,"args":"--host --port=7000 --shot --lowq --handymess --messort=camp_anfang,camp_spaet,camp_mitte"},
+{"name":"pwald","bild":true,"minuten":35,"args":"--host --port=7000 --shot --lowq --handymess --messort=zone11,zone22,konzert,waechter"}]
