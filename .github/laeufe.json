@@ -1,1 +1,1 @@
-[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"bot2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"r2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=16 --simrunden=3 --simstand=res://r1test.json"}]
+[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"r2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=17 --simrunden=3 --simstand=res://r1test.json"}]
