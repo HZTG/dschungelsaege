@@ -818,7 +818,7 @@ func _hain() -> Dictionary:
 		lock = "MAX"
 	elif main.unlocked_zone < 4:
 		lock = "Ab Zone 4"
-	var p: float = main.HAIN_PRICE * main.geld_s()
+	var p: float = main.preis_heute(main.HAIN_PRICE)
 	return {"id": "hain", "icon": "st_huette", "name": "Ewiger Hain", "stufe": 1 if main.hain_open else 0, "max": 1,
 		"effekt": "Bambus, der in 40 Sekunden nachwächst. Er bringt 60 % vom Holzwert eurer besten Zone.", "lock": lock, "kann": main.money >= p,
 		"vorher": "offen" if main.hain_open else "zu", "nachher": "offen", "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHALTEN", "fehlt": _fehlt(p), "kaufen": func(): main.req_buy.rpc_id(1, "hain")}

@@ -142,7 +142,7 @@ func fenster(body: Node) -> void:
 	g.add_child(r)
 	main.guistil._label(r, "Dein Camp heißt", 18, main.guistil.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var e := LineEdit.new()
-	e.text = main.welten.welt_name()
+	e.text = main.welten.gezeigter_name()
 	e.secret = main.SPRACHE.verdecken(e.text) != e.text
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -159,7 +159,7 @@ func fenster(body: Node) -> void:
 	var b: Button = main._btn(r, "Umbenennen", true, func(): pass)
 	var tun := func(_t := ""):
 		b.text = "Fertig!" if main.welten.benennen(e.text) else "Der Name fehlt"
-		e.text = main.welten.welt_name()
+		e.text = main.welten.gezeigter_name()
 	b.pressed.connect(tun)
 	e.text_submitted.connect(tun)
 

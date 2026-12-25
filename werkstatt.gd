@@ -392,7 +392,7 @@ static func _solved(st: Array) -> bool:
 
 
 func reward(z: int) -> float:
-	return main.zone_value(maxi(z, main.unlocked_zone)) * 60.0
+	return main.zone_value(maxi(z, main.unlocked_zone)) * 60.0 * main.lohn_mult()
 
 
 @rpc("any_peer", "call_local", "reliable")

@@ -329,7 +329,7 @@ func anker():
 
 
 func preis(z: int) -> float:
-	return main.zone_value(z) * GELD[mini(stufe(z) + 1, MAX_STUFE)]
+	return main.zone_value(maxi(z, main.unlocked_zone)) * GELD[mini(stufe(z) + 1, MAX_STUFE)]
 
 
 func eintrag() -> Dictionary:

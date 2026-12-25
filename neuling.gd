@@ -336,7 +336,7 @@ func _spielen() -> void:
 			if z.pos != Vector3.INF and main.zone_at(main.local_player.global_position) != main.unlocked_zone:
 				await geh(z.pos, 4.0, 60.0)
 			await hacke(naechster())
-		elif id == "voll" or tu.schritt() < tu.n() and tu.hinweis < 0 and str(tu.schritte[tu.schritt()][3]) in ["sold", "carry", "opa"]:
+		elif id == "voll" or tu.schritt() < tu.n() and tu.hinweis < 0 and id.begins_with("lumi") and str(tu.schritte[tu.schritt()][3]) in ["sold", "carry", "opa"]:
 			if id != "voll" and str(tu.schritte[tu.schritt()][3]) == "opa": await w(1.0)
 			elif id != "voll" and str(tu.schritte[tu.schritt()][3]) == "carry": await sammle()
 			else:
