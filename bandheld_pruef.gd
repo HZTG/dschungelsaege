@@ -10,7 +10,7 @@ func selbsttest() -> Array:
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
-	f.append_array(BN.selbsttest(INSTR.keys(), false, dazu))
+	f.append_array(BN.selbsttest(INSTR.keys() + [10, 11, 12, BN.HOLZ + 1], false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
 	zupf_lied = [-1, 0, 0]
 	var z1 := zupf_wahl(1000)
@@ -67,6 +67,15 @@ func selbsttest() -> Array:
 	if main.money != geld:
 		f.append("bandheld: gibt Geld")
 	weg(77)
+	var holz: Variant = main.prog.get("klangholz")  # Update 198: ein selbst gebautes Instrument
+	main.prog["klangholz"] = []
+	if platz_geben(77, BN.HOLZ + 4, 0, -1, false):
+		f.append("bandheld: Instrument, das es nicht gibt")
+	main.prog["klangholz"] = [4]
+	if not platz_geben(77, BN.HOLZ + 4, 0, -1, false) or stimme(BN.HOLZ + 4) != 0:
+		f.append("bandheld: eigenes Instrument geht nicht")
+	weg(77)
+	main.prog["klangholz"] = holz if holz != null else []
 	weg(ich)
 	if not wer.is_empty():
 		f.append("bandheld: Platz bleibt besetzt")
@@ -172,6 +181,25 @@ func posen() -> void:
 			p.model.rotation.y = ort(wer[203 + k][1]).basis.get_euler().y
 			_vor(203 + k, bild_t)
 			pkt[203 + k] = [2200 - k * 700, 3]
+			k += 1
+		await get_tree().create_timer(1.2).timeout])
+	ma.shot_posen.append(["bh_eigen", func():  # Update 198: Pauke, Mikrofon und ein Horn aus eigenem Holz
+		for s in wer.keys():
+			weg(s)
+		ma.prog["klangholz"] = [4, 9]
+		ma.prog["bandsuche"] = {"da": [0, 1, 2]}
+		_spiel_lied(2)
+		var k := 0
+		for g in [[211, "Ben", 10], [212, "Lena", 12], [213, "Tom", BN.HOLZ + 4], [214, "Mia", BN.HOLZ + 9]]:
+			var p: Node3D = ma._spawn_player(g[0])
+			p.player_name = g[1]
+			p.global_position = ma.dorf.spot_pos()
+			platz_geben(g[0], g[2], 1, -1, false)
+			for i in 3:
+				await get_tree().process_frame
+			p.global_position = ort(wer[g[0]][1]) * STEHT
+			p.model.rotation.y = ort(wer[g[0]][1]).basis.get_euler().y
+			_vor(g[0], bild_t)
 			k += 1
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_seite", func():

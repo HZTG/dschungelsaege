@@ -13,6 +13,7 @@ const PLATZ := AABB(Vector3(-0.8, 0, -0.3), Vector3(1.6, 2.6, 0.6))
 ## Musiker aus bandsatz.gd -> [Instrument, Bild, wer es sonst spielt]
 const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["Bass", "mu_geige", "Ronny"], SATZ.BONGO: ["Trommeln", "mu_trommel", "Bongo"],
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
+const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"]}  # Update 198
 ## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
 const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
 const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
@@ -79,6 +80,17 @@ func ort(spur: int) -> Transform3D:
 	var wo: Vector3 = a * von
 	wo.y = main._ground_y(wo, main.FIRE_POS.y)
 	return Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.z)), wo)
+
+
+## Update 198: was man hier spielen kann: die Band, wer aus dem Wald dazugekommen ist, und die selbst gebauten Instrumente der Klangwerkstatt
+func instrumente() -> Dictionary:
+	var out := INSTR.duplicate()
+	for w in INSTR_DAZU:
+		if fk.bandsuche.dabei(w - BN.DAZU):
+			out[w] = INSTR_DAZU[w]
+	for z in fk.klangholz.habe():
+		out[BN.HOLZ + z] = [fk.klangholz.titel(fk.klangholz.AB + z), fk.klangholz.bild(fk.klangholz.AB + z), ""]
+	return out
 
 
 ## Steht dieser Punkt in einer besetzten Bahn oder ihrem Spieler im Bild? (Tänzer und Zuschauer machen dort Platz)
@@ -188,7 +200,7 @@ func req_platz(instr: int, stufe: int, lied: int, ueben: bool) -> void:
 
 func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool:
 	var p = main._player(s)
-	if wer.has(s) or not INSTR.has(instr) or p == null or main._flat(p.global_position).distance_to(main._flat(main.dorf.spot_pos())) > 14.0:
+	if wer.has(s) or not instrumente().has(instr) or p == null or main._flat(p.global_position).distance_to(main._flat(main.dorf.spot_pos())) > 14.0:
 		return false
 	if main.band_pause():
 		main._tell(s, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
@@ -452,11 +464,21 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 	n.treffer(e[1], genau, e[3])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
+	if wer[s][0] >= BN.DAZU:  # Update 198: in der Band spielt das sonst niemand, der Ton kommt immer vom Finger
+		_eigener_ton(wer[s][0], e, n.global_position + Vector3(0, 1.0, 0))
+		return
 	var allein: bool = ueb != null and s == main._my_id()
 	if main.bandspiel and (allein or e[7] or stumm and e[0] <= main.juke.jetzt()):  # die Band hat an dieser Stelle nichts gespielt: der Ton kommt vom Finger
 		var w: int = wer[s][0]
 		var ton: int = [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH][e[1]] if w == SATZ.BONGO and e[7] else e[5]
 		main.bandspiel.klang_von(w, ton, e[6], 100 | SATZ.LEAD, 3.0)
+
+
+func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
+	if w >= BN.HOLZ:
+		fk.campmusik.klinge(fk.klangholz.AB + w - BN.HOLZ, e[5], wo, -2.0, clampi(e[6], 200, 2000))
+	else:
+		fk.bandsuche._ton(w - BN.DAZU, (0 if e[1] < 2 else 1) if w == BN.DAZU else e[5], wo, -4.0, e[6])
 
 
 # ---------------------------------------------------------------- Ich spiele
@@ -795,9 +817,19 @@ func arme(p: Node) -> bool:
 		SATZ.TIKI:
 			l = Vector3(-0.03, 1.24 + 0.03 * li, -0.5)
 			r = Vector3(0.03, 1.1 + 0.03 * re, -0.6)
+		11:
+			l = Vector3(-0.03, 1.24 + 0.03 * li, -0.5)
+			r = Vector3(0.03, 1.1 + 0.03 * re, -0.6)
+		12:  # singt: ein Arm hält das Mikrofon, der andere schwingt mit
+			l = Vector3(-0.7, 1.0 + 0.5 * maxf(li, re), -0.35)
+			r = Vector3(0.12, 1.2, -0.5)
 		_:  # Trommeln und Marimba: beide Hände schlagen
 			l = Vector3(-0.2 - 0.1 * stoss[0], 1.12 - 0.26 * li, -0.55)
 			r = Vector3(0.2 + 0.1 * stoss[3], 1.12 - 0.26 * re, -0.55)
+	if w >= BN.HOLZ:
+		var h: Array = fk.klangholz.haende(fk.klangholz.AB + w - BN.HOLZ, stoss.find(stoss.max()) * 2, maxf(li, re))
+		l = h[0]
+		r = h[1]
 	p.arm_l.quaternion = Quaternion(Vector3.DOWN, (l - p.arm_l.position).normalized())
 	p.arm_r.quaternion = Quaternion(Vector3.DOWN, (r - p.arm_r.position).normalized())
 	return true
@@ -805,7 +837,20 @@ func arme(p: Node) -> bool:
 
 func _instrument(w: int) -> Node3D:
 	var n := Node3D.new()
+	if w >= BN.HOLZ:
+		var brust := Node3D.new()
+		brust.position = Vector3(0, 1.0, -0.42)
+		n.add_child(brust)
+		fk.klangholz.modell(brust, fk.klangholz.AB + w - BN.HOLZ)
+		fk.klangholz.vorbereiten(fk.klangholz.AB + w - BN.HOLZ)
+		return n
 	match w:
+		10:
+			fk.teil(n, "band7", "Pauke", Vector3(0, 0.28, -0.78), 0.0, 1.05)
+		11:
+			fk.teil(n, "spass", "IFloete", Vector3(0, 1.34, -0.37), 0.0, 0.75).rotation.x = -0.55
+		12:
+			fk.teil(n, "band2", "Mikro", Vector3(0.1, 1.02, -0.42), 0.0, 0.32)
 		SATZ.FRITZ:
 			fk.teil(n, "gitarre", "Gitarre", Vector3(0.1, 0.86, -0.45)).basis = Basis(Vector3.BACK, 1.19)
 		SATZ.RONNY:
@@ -858,13 +903,14 @@ func _fill_platz() -> void:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
 	var ra: GridContainer = g.raster(o)
-	for w in INSTR:
+	var mit := instrumente()
+	for w in mit:
 		var da := ""
 		for s in wer:
 			if wer[s][0] == w:
 				da = main._pname(s)
-		var i: Array = INSTR[w]
-		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else "%s macht dir Platz." % i[2], [["Nehmen", da == "", func():
+		var i: Array = mit[w]
+		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else ("%s macht dir Platz." % i[2] if i[2] != "" else "Selbst gebaut in der Klangwerkstatt."), [["Nehmen", da == "", func():
 			main.open_overlay("")
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
 

@@ -526,7 +526,7 @@ func _band_ton(_wer: int, n: int, dauer: int, m: int) -> void:
 	var k := 1 if int(main.juke.puls() / 8.0) % 2 == 0 else 2
 	if not spielt(k) or oben[k].is_empty():
 		k = 3 - k
-	if not spielt(k) or oben[k].is_empty() or uhr - float(oben[k].ton_t) < 0.2:
+	if not spielt(k) or oben[k].is_empty() or uhr - float(oben[k].ton_t) < 0.2 or fk.bandheld.stimme(10 + k) > 0:  # Update 198: ein Spieler hat sein Instrument
 		return
 	var note := begleitung(n, main.juke.akkord(main.juke.jetzt()), k == 1)
 	_ton(k, note, oben[k].n.global_position + Vector3(0, 0.9, 0), -11.0, dauer)
@@ -536,9 +536,10 @@ func _band_ton(_wer: int, n: int, dauer: int, m: int) -> void:
 ## Nächster Akkordton, mindestens drei Halbtöne über (Flöte) oder unter (Gesang) der Melodie, in der Lage des Instruments
 static func begleitung(n: int, akk: Array, hoch: bool) -> int:
 	var t := n
+	var toene_ := [0, int(akk[1]), int(akk[2])]  # Terz und Quinte zählen vom Grundton aus
 	for ab in range(3, 13):
 		var x := n + ab if hoch else n - ab
-		if akk.any(func(a): return posmod(int(a), 12) == posmod(x, 12)):
+		if posmod(x - int(akk[0]), 12) in toene_:
 			t = x
 			break
 	while t < (72 if hoch else 57):
@@ -560,7 +561,7 @@ func _buehne() -> void:
 	var p: float = main.juke.puls()
 	if laeuft and int(p) != schlag:
 		schlag = int(p)
-		if spielt(0) and not oben[0].is_empty() and schlag % 2 == 0:
+		if spielt(0) and not oben[0].is_empty() and schlag % 2 == 0 and fk.bandheld.stimme(10) == 0:
 			_ton(0, 0 if schlag % 4 == 0 else 1, oben[0].n.global_position + Vector3(0, 0.6, 0), -13.0, 200)
 			oben[0].ton_t = uhr
 	for k in 3:
@@ -669,6 +670,8 @@ func _fill_figur(g: Node, body: VBoxContainer) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	if posmod(begleitung(71, [7, 4, 7], true), 12) not in [7, 11, 2]:
+		f.append("bandsuche Begleitung in G")
 	for z in [60, 67, 72, 76, 84]:
 		var h := begleitung(z, [0, 4, 7], true)
 		var u := begleitung(z, [0, 4, 7], false)
