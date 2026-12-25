@@ -659,9 +659,10 @@ func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
 	var it: Node = m.interact
-	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
+	var frage: bool = m.touch != null and m.touch.erklaert  # [Was ist das?]: dort steht schon die Erklärung
+	if frage or m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
-		m.prompt_label.visible = true
+		m.prompt_label.visible = not frage
 		return
 	pill.visible = true
 	m.prompt_label.visible = false
