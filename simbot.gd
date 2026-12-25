@@ -390,6 +390,10 @@ func _suchen() -> void:
 		warte += zh_s
 		neu("Zwischenhalt " + zh_id)
 		return
+	var nz: int = main.unlocked_zone + 1
+	if waechter_id < 0 and nz <= main.MAX_ZONE and main.lvl_fehlt(nz) <= 0 and main.waechter.blockiert(nz):  # Update 200: das Ziel steht auf der Karte, dafür muss der Rucksack nicht voll sein
+		waechter_id = main.waechter._waechter_id()
+		waechter_ab = uhr
 	if waechter_id >= 0:
 		zustand = "waechter"
 		return
@@ -622,6 +626,7 @@ func _waechter() -> void:
 			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
 		waechter_id = -1
 		zustand = "suchen"
+		main.req_buy("zone")  # Update 200: die Hecke ist gleich daneben, da geht ein Mensch sofort durch
 		return
 	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
 		warte += main.waechter.trick.bot_sekunden()
