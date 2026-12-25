@@ -221,7 +221,7 @@ const FREI := [
 const SCHILDER := {
 	"garage": [20.9, 303.8, 0.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
-	"schreinerei": [53.7, 274.2, 0.0],
+	"schreinerei": [54.1, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
 	"Baumschule": [-3.9, 319.0, -90.0],
 	"Karawane": [-20.6, 296.3, 180.0],
