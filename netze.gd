@@ -12,7 +12,9 @@ const FELD := 24.0
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
+const SCHRITT_EILIG := 14000  # hinter dem Ladebild
 const RUHE := 4.0          # so lange muss ein Teil still stehen
+const RUHE_EILIG := 1.0
 const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu PRO_BILD_NAH von denen, die man gut sieht
 const PRO_BILD_NAH := 12
 const NAH := 25.0
@@ -78,6 +80,8 @@ var stoff_nr := 0
 var pause := 3.0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
+var eilig := false         # das Ladebild steht davor
+var fertig := DisplayServer.get_name() == "headless"  # einmal ganz durch: erst dann ist die Welt so schnell, wie sie wird
 var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
 
 
@@ -102,6 +106,21 @@ func _exit_tree() -> void:
 	for n in netze:
 		RenderingServer.free_rid(n.inst)
 	netze.clear()
+
+
+## Hinter dem Ladebild alles auf einmal (menues.ladebild). Was sich danach doch bewegt, zeichnet wieder selbst
+func laden() -> void:
+	if aus or fertig:
+		return
+	eilig = true
+	while baut:
+		await get_tree().process_frame
+	await _runde()
+	await get_tree().create_timer(RUHE_EILIG).timeout
+	if not baut:
+		await _runde()
+	eilig = false
+	fertig = true
 
 
 # ---------------------------------------------------------------- Suchen und Verschmelzen
@@ -145,7 +164,7 @@ func _runde() -> void:
 			if k:  # bewegt sich
 				_flach_machen(x)
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
-		elif jetzt - k[2] >= RUHE:
+		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
 	for g in gruppen:
@@ -255,6 +274,8 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 
 func _schritt() -> int:
+	if eilig:
+		return SCHRITT_EILIG
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
