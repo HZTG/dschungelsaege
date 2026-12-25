@@ -34,7 +34,7 @@ const MOEBEL := {"bett": ["Bett", 10, 1, "MoebelBett"], "ofen": ["Ofen", 16, 2, 
 const NEU := ["andenken", "zaehl", "tisch", "teppich"]  # Modelle in funde.glb (art/funde.py)
 const AN_WAND := ["axtwand", "trophaeen", "andenken", "zaehl"]
 const KOMFORT_MAX := 7
-const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1), "andenken": Vector3(0.8, 1, 0.7)}  # schmaler, damit es nicht über die Tür ragt
+const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1), "andenken": Vector3(0.8, 1, 0.65)}  # schmaler, damit es nicht über die Tür ragt
 const KOMFORT_PRO := 0.01
 const STAPEL_MAX := 12
 
