@@ -37,6 +37,7 @@ var teile := {}
 var gemerkt := -1              # letzte Klangstufe, die geklungen hat
 var ende_da := false
 var wort := 0
+var plaudert := 6.0   # Sekunden bis zum nächsten Satz
 var probe := false             # Kontrollbild: Zeit steht
 
 
@@ -293,6 +294,11 @@ func nah(delta: float) -> void:
 		k.position = heim + Vector3(0, absf(sin(zeit * 2.6)) * 0.05, 0)
 		if main.local_player and main.local_player.global_position.distance_to(welt(heim)) < 9.0:
 			arm = 2.4 + 0.4 * sin(zeit * 9.0)   # er winkt mit beiden Armen
+			plaudert -= delta
+			if plaudert <= 0.0:
+				plaudert = 14.0
+				_sagt(WARTEN[wort % WARTEN.size()], 4.5)
+				wort += 1
 	elif t < ZU_KORB:
 		_geht(k, heim, P(3.0, KORB_R + 0.75), t / ZU_KORB)
 	elif t < HOCH_AB:
