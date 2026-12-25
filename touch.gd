@@ -1217,7 +1217,7 @@ func _steuer_test() -> Array:
 		if not m._tz_locked(i) and (bi < 0 or m._trees_near(m.tree_pos(i), 9.0).size() < m._trees_near(m.tree_pos(bi), 9.0).size()):
 			bi = i
 	var hp: float = m.t_hp[bi]
-	m.t_hp[bi] = 1.0e9
+	m.t_hp[bi] = 1.0e6   # höher gehen kleine Treffer in der Rundung unter
 	lp.velocity = Vector3.ZERO
 	lp.global_position = m.tree_pos(bi) + Vector3(0, 0.3, m.tree_r(bi) + 1.6)
 	lp.yaw = 0.0
