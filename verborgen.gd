@@ -204,6 +204,7 @@ func fertig(i: int, s: int, nach := 1.2) -> void:
 		if ORTE[j][4] == ORTE[i][4]:
 			daten().f[str(j)] = 2
 	var m := geld(15.0)
+	main.funktionen.erfahrung.geben(s, "fund")
 	main._send_team(0, "")
 	entdeckt_fx.rpc(i, main._pname(s), main.fmt(m), nach)
 

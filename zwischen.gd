@@ -1,5 +1,5 @@
 extends "res://waldding.gd"
-## vv-spaet "Zwischenhalt": In den Zonen 13 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
+## vv-spaet "Zwischenhalt": In den Zonen 11 und 13 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
 ## Fähigkeit, Ausbau, Ort, Schritt einer Geschichte ...), steht ein Stück weiter im Wald eine kleine Szene zum Mitmachen. Jede kommt einmal je Runde.
 ## Acht Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
 ## finden (alle Teile), merken (Töne nachspielen), still (ganz ruhig stehen). Es gibt nur vorhandene Modelle und Klänge.
@@ -7,7 +7,9 @@ extends "res://waldding.gd"
 ## Host sucht den Platz und entscheidet, alle anderen bauen aus akt dasselbe. Stand: prog.wn.zwischen {"f": [fertige], "t": Sekunden ohne Neues, "r": Runde}
 
 const FIG := preload("res://figuren.gd")
-const NEU := 8.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 13 Minuten
+const NEU := 4.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 7 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
+## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
+const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler"]
 const LOHN := 6.0
 const WEIT := 130.0           # ist so weit weg niemand mehr da, wird die Szene abgebaut und kommt später noch einmal
 const TAKT := 3.2             # zeit: ein Durchgang, von GUT0 bis GUT1 ist der richtige Moment
@@ -70,7 +72,7 @@ func fertige() -> Array:
 func _sig() -> int:
 	var p: Dictionary = main.prog
 	return hash([main.unlocked_zone, main.tool_tier(), main.weapon_level, p.get("st_lvl", {}), main.faehig.LISTE.keys().map(func(k): return p.get(k, 0)), p.get("eck", {}).get("f", {}),
-		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), main.funktionen.wunder.anzahl()])
+		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), p.get("wuensche", {}), p.get("waechter", 0), p.get("wubau", {}).get("teil", {}), main.funktionen.wunder.anzahl()])
 
 
 func takt(an: bool) -> void:
@@ -83,7 +85,7 @@ func takt(an: bool) -> void:
 	var da := []
 	for p in fk.im_wald():
 		var z: int = main.zone_at(p.global_position)
-		if z >= 13 and z <= 24 and z <= int(main.unlocked_zone):
+		if (z == 11 or z >= 13 and z <= 24) and z <= int(main.unlocked_zone):
 			da.append([p, z])
 	if da.is_empty():
 		return
@@ -100,10 +102,20 @@ func takt(an: bool) -> void:
 		return
 	warte = 20.0
 	var e: Array = da.pick_random()
+	var k := szene(e[1])
+	if k != "":
+		starten(k, e[0].global_position, Vector3(-sin(e[0].yaw), 0, -cos(e[0].yaw)))
+
+
+## Die nächste Szene für Zone z, "" = alles gespielt
+func szene(z: int) -> String:
 	for k in SZ:
-		if int(SZ[k][0]) == e[1] and not k in fertige():
-			starten(k, e[0].global_position, Vector3(-sin(e[0].yaw), 0, -cos(e[0].yaw)))
-			return
+		if int(SZ[k][0]) == z and not k in fertige():
+			return k
+	for k in UEBERALL:
+		if int(SZ[k][0]) < z and not k in fertige():
+			return k
+	return ""
 
 
 ## Freie Stelle in derselben Zone. Erst in Richtung ri, sonst irgendwo
@@ -879,6 +891,13 @@ func selbsttest() -> Array:
 	if nuss_platz([0, 0, 1, 2], 3) != 0 or nuss_platz([2, 0, 0, 1], 3) != 1:
 		f.append("zwischen nuss")
 	var alt: Vector3 = ich()
+	var f_alt: Array = fach().get("f", [])  # Update 197: ist in Zone 22 alles gespielt, kommt eine von weiter vorn, nie eine von weiter hinten
+	fach()["f"] = SZ.keys().filter(func(k): return int(SZ[k][0]) == 22)
+	var dazu := szene(22)
+	fach()["f"] = SZ.keys()
+	if not dazu in UEBERALL or int(SZ[dazu][0]) >= 22 or szene(22) != "":
+		f.append("zwischen Nachschub " + dazu)
+	fach()["f"] = f_alt
 	var je := {}
 	for k in SZ:
 		je[SZ[k][0]] = int(je.get(SZ[k][0], 0)) + 1
@@ -936,7 +955,7 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
-	if je.size() != 12 or je.values().any(func(x): return x != 3):
+	if je.size() != 13 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
 	fach()["f"] = []
 	main.local_player.global_position = alt

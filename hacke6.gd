@@ -207,7 +207,7 @@ func req_hack(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
 		return
 	last_hit[s] = now
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.25 * upg("spitze")) * (1.0 + 0.05 * main.ps(s, "kraft")) * (main.crit_mult() if crit else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.25 * upg("spitze")) * (main.crit_mult() if crit else 1.0)
 	var rest: float = maxf(0.0, float(hp.get(id, fels_max(id))) - dmg)
 	hp[id] = rest
 	xp_dazu(s, 1.0 + (1.0 if crit else 0.0))

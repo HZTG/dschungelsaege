@@ -8,7 +8,7 @@ var main: Node
 
 const STAT_ICON := {"kraft": "tool3", "tragen": "st_rucksack", "tempo": "item_stiefel", "haendler": "st_muehle", "glueck": "t_gold"}
 const STAT_SUM := {"kraft": "%d %% Schaden", "tragen": "%d Plätze mehr", "tempo": "%d %% schneller", "haendler": "%d %% mehr Geld", "glueck": "%d %% Extra-Stamm"}
-const STAT_PER := {"kraft": 5, "tragen": 1, "tempo": 3, "haendler": 3, "glueck": 3}
+const STAT_PER := {"kraft": 3, "tragen": 1, "tempo": 3, "haendler": 3, "glueck": 3}
 const GOLD := Color(1, 0.82, 0.3)
 
 
@@ -94,14 +94,14 @@ func fill_werte() -> void:
 		var k: String = d[0]
 		var lv: int = main.ps(me, k)
 		var mx := int(d[3])
-		var t := "Jetzt: [color=#2f7a1f][b]+%s[/b][/color]" % (STAT_SUM[k] % (lv * int(STAT_PER[k]))) if lv > 0 else "Jeder Punkt: +%s" % (STAT_SUM[k] % int(STAT_PER[k]))
+		var t := "Jetzt: [color=#2f7a1f][b]+%s[/b][/color]" % (STAT_SUM[k] % (main.stufen_prozent(main.KRAFT, lv) if k == "kraft" else lv * int(STAT_PER[k]))) if lv > 0 else "Jeder Punkt: +%s" % (STAT_SUM[k] % int(STAT_PER[k]))
 		var c: PanelContainer = g.kachel(grid, STAT_ICON[k], main.guistil.GOLD, d[1], t, [["+", free > 0 and lv < mx, func(): main.req_stat.rpc_id(1, k)]], "card_max" if lv >= mx else "card", -1, true)
 		var b: Button = c.find_children("*", "Button", true, false)[0]
 		b.custom_minimum_size = Vector2(56, 56)
 		b.add_theme_font_size_override("font_size", 28)
 		g.balken(g.spalte(c), lv, mx, "%d / %d" % [lv, mx])
 	var alv := int(main.prog.get("axe_lvl", 0))
-	var ac: PanelContainer = g.kachel(grid, "tool%d" % main.tool_m(main.tool_tier()), main.guistil.GOLD, "Axt \"%s\"  ·  Level %d" % [g.roh(str(main.prog.get("axe_name", "Hedwig"))), alv + 1], "[color=#2f7a1f][b]+%d %% Schaden[/b][/color]" % (alv * 3), [])
+	var ac: PanelContainer = g.kachel(grid, "tool%d" % main.tool_m(main.tool_tier()), main.guistil.GOLD, "Axt \"%s\"  ·  Level %d" % [g.roh(str(main.prog.get("axe_name", "Hedwig"))), alv + 1], "[color=#2f7a1f][b]+%d %% Schaden[/b][/color]" % main.stufen_prozent(main.AXT_LEVEL, alv), [])
 	g.balken(g.spalte(ac), float(main.prog.get("axe_xp", 0.0)), main.axe_need(alv), "", Color(0.95, 0.68, 0.22))
 	g.leiste(ob, "Rollen: werden von selbst besser" + ("  ·  du bist %s" % main.main_role(me) if main.main_role(me) != "" else ""))
 	var rg: GridContainer = g.raster(ob)
@@ -109,7 +109,7 @@ func fill_werte() -> void:
 		var lv: int = main.role_lvl(me, d[0])
 		var nx: Array = main.role_next(me, d[0])
 		var voll: bool = lv >= main.ROLE_MAX
-		var c: PanelContainer = g.kachel(rg, d[4], Color(0.6, 0.85, 0.5), "%s  %d / %d" % [d[1], lv, main.ROLE_MAX], (str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv)) if lv > 0 else "Pro Stufe: " + str(d[3])) + ("  ·  %s" % main.zunft.stufe_name(lv) if main.zunft and lv > 0 else ""), [])  # Update 113
+		var c: PanelContainer = g.kachel(rg, d[4], Color(0.6, 0.85, 0.5), "%s  %d / %d" % [d[1], lv, main.ROLE_MAX], (str(d[3]).replace("+1 %", "+%d %%" % (main.stufen_prozent(1.0, lv) if d[0] == "faeller" else lv)).replace("+3 %", "+%d %%" % (3 * lv)) if lv > 0 else "Pro Stufe: " + str(d[3])) + ("  ·  %s" % main.zunft.stufe_name(lv) if main.zunft and lv > 0 else ""), [])  # Update 113
 		g.balken(g.spalte(c), 1.0 if voll else float(nx[0]), 1.0 if voll else float(nx[1]))
 	g.leiste(ob, "Holz-Meister: jeder Stern = +5 % Wert")
 	var mg := _grid(g.blatt(ob), 4, 14)

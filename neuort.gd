@@ -42,6 +42,8 @@ func _reihum(delta: float) -> void:
 	if n >= REIHE.size():
 		return
 	d.t = float(d.t) + delta
+	if n == 0 and main.baustellen.zonen_teil(4) < 0.6:  # Update 197: nicht gleich beim Öffnen von Zone 4
+		return
 	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
 		return
 	var sp: Dictionary = main.prog.get("spass169", {})   # gerade erst etwas anderes Neues gekommen? Dann noch warten

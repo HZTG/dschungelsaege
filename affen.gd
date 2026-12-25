@@ -71,6 +71,7 @@ func kauf(s: int, tool: String, abstand := true) -> bool:
 		main._tell(s, "%s kostet %s. Ihr habt nur %s." % [WZ[tool].name, main.fmt(preis), main.fmt(main.money)])
 		return false
 	main.money -= preis
+	main.rueckgabe.kurz_vorher("affen", preis)
 	var a: Dictionary = main.prog.get("affen", {})
 	a[tool] = true
 	main.prog["affen"] = a

@@ -107,6 +107,11 @@ func _am_tor(p: Vector3) -> bool:
 	return false
 
 
+## Steht dort ein Musiker, ein Haus der Band oder ein Fund von Radio Wald? (zonenleute._frei kennt sie nicht)
+func _besetzt(q: Vector3, r: float) -> bool:
+	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)].any(func(o): return fk.frei_halten(q + o))
+
+
 ## Freie Stelle am Boden rund um p (für wandernde Sachen), Vector3.INF = keine
 func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) -> Vector3:
 	var z: int = main.zone_at(p)
@@ -117,7 +122,7 @@ func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) ->
 		if ri != Vector3.ZERO:
 			w = atan2(ri.z, ri.x) + randf_range(-0.8, 0.8)
 		var q: Vector3 = main._flat(p) + Vector3(cos(w), 0, sin(w)) * randf_range(von, bis)
-		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and not _am_tor(q) and fk.zonenleute._frei(q, r, main.zone_at(q)):
+		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and not _am_tor(q) and fk.zonenleute._frei(q, r, main.zone_at(q)) and not _besetzt(q, r):
 			return q
 	return Vector3.INF
 
