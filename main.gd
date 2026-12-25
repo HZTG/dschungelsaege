@@ -661,6 +661,7 @@ var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
 var overlay_kind := ""
 var overlay_acc := 0.0
+var fen_takt = preload("res://fenstertakt.gd").new()  # Runde 196: baut offene Fenster nur neu, wenn sich etwas ändert
 var aim_text := ""
 var aim_info := {}  # Update 84: Ziel unterm Fadenkreuz fuer den Lebensring (hud2.gd)
 var hud2: Node
@@ -698,6 +699,7 @@ var join_token := 0
 
 
 func _ready() -> void:
+	fen_takt.main = self
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -5103,7 +5105,9 @@ func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
 	b.disabled = not enabled
 	b.custom_minimum_size = Vector2(130, 0)
 	b.pressed.connect(cb)
-	b.pressed.connect(func(): play_sfx("pop", null, -8.0, 1.3))
+	b.pressed.connect(func():
+		last_click_ms = Time.get_ticks_msec()  # auch mit Tastatur oder Controller gedrückt
+		play_sfx("pop", null, -8.0, 1.3))
 	parent.add_child(b)
 	return b
 
@@ -5123,6 +5127,7 @@ func _overlay_ruhig() -> bool:
 
 
 func _fill_overlay() -> void:
+	fen_takt.beginnt()
 	var scroll_y := overlay_scroll.scroll_vertical if overlay_scroll else 0
 	overlay_help.text = ""
 	_fill_overlay_inner()
@@ -5607,8 +5612,9 @@ func _process(delta: float) -> void:
 		overlay_acc = 0.0
 		_fill_overlay()
 	elif overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
+		var sofort := overlay_acc > 50.0  # overlay_auffrischen
 		overlay_acc = 0.0
-		_fill_overlay()
+		fen_takt.tick(sofort)
 
 
 func _my_id() -> int:
@@ -6577,8 +6583,10 @@ func _send_team(to: int, msg: String) -> void:
 func sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
-	if msg != "":
-		overlay_jetzt = true  # etwas wurde gekauft oder ist passiert: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt
+	if msg != "" and Time.get_ticks_msec() - last_click_ms < 2500:
+		overlay_jetzt = true  # Antwort auf meinen Klick: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt (Käufe von anderen: buy_fx)
+	elif msg != "":
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)
 	money = float(data[0])
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
@@ -11054,6 +11062,7 @@ func _selftest() -> void:
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
+			fen_takt.selbsttest(fails)
 			for ort in upgf.ORTE:
 				open_overlay(ort)
 				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 2:
@@ -14322,7 +14331,7 @@ func sync_prog(d: Dictionary) -> void:
 	if geschichten:
 		geschichten.refresh()
 	if overlay_kind in ["opa", "tierhaus", "inventar", "fritz"] or (overlay_kind == "aexte" and aexte.forge_id < 0):
-		overlay_auffrischen()  # Sync kommt oft: nicht sofort unter der Maus umbauen
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)  # Sync kommt oft: teure Fenster nicht jedes Mal umbauen
 	_geheim_visual()
 	_wappen_visual()
 
