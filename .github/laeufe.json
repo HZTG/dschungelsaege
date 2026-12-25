@@ -1,0 +1,1 @@
+[{"name":"bild","bild":true,"minuten":45,"args":"--host --port=7311 --shot --lowq --mobile --handybild"},{"name":"tafel","bild":true,"minuten":25,"args":"--host --port=7312 --shot --lowq --mobile --tafelbild"},{"name":"menue","bild":true,"minuten":25,"args":"--shot --deutsch --menuebild --mobile --lowq"}]
