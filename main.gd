@@ -776,6 +776,10 @@ func _ready() -> void:
 			var mz: Node = load("res://moebel_zweit.gd").new()
 			mz.main = self
 			add_child(mz)
+		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
+			var pz: Node = load("res://spaet_zweit.gd").new()
+			pz.main = self
+			add_child(pz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -6480,7 +6484,14 @@ func _on_peer_connected(id: int) -> void:
 		hmarkt.sync_traeger(id)
 	if welt6:
 		welt6.sync_neu(id)
-	sync_time.rpc_id(id, day_time)
+	if wz2:
+		wz2.fuer_neue(id)
+	if waechter:
+		waechter.fuer_neue(id)
+	if campleben:
+		campleben.teil("Feierabend").fuer_neue(id)
+	_sync_song_queue(id)
+	sync_time.rpc_id(id, day_time, zeit())
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
 	for r in temple_ready:
@@ -6647,8 +6658,18 @@ func notify(msg: String) -> void:
 
 
 @rpc("authority", "unreliable")
-func sync_time(t: float) -> void:
+func sync_time(t: float, uhr: float) -> void:
 	day_time = t
+	if absf(uhr - zeit()) > 1.0:
+		uhr_ab += uhr - zeit()
+
+
+var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
+
+
+## Echte Uhrzeit des Gastgebers. Was im Spielstand steht (Beete, Expeditionen), misst seine Uhr.
+func zeit() -> float:
+	return Time.get_unix_time_from_system() + uhr_ab
 
 
 @rpc("authority", "call_local", "reliable")
@@ -7714,7 +7735,7 @@ func _server_tick(delta: float) -> void:
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
-			sync_time.rpc(day_time)
+			sync_time.rpc(day_time, zeit())
 
 
 ## Update 158: Affen, die weit weg von allen Spielern sind, denken nur jeden 5. Schritt (dafür 5-mal so lang).
@@ -7988,7 +8009,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme()}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}}, true)}
 
 
 func load_game() -> void:
@@ -8232,7 +8253,7 @@ const PIECES := [
 	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
 	{"name": "Tisch", "cost": 5, "lvl": 1, "r": 1.0},
 	{"name": "Fackel", "cost": 5, "lvl": 1, "r": 0.4},
-	{"name": "Blumenkübel", "m": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
+	{"name": "Blumenkübel", "m": "Blumenkuebel", "f": "blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
 	{"name": "Steinwand", "cost": 15, "lvl": 2, "r": 2.0},
 	{"name": "Wachturm", "cost": 40, "lvl": 2, "r": 2.0},
 	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
@@ -8410,15 +8431,6 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 				l.visible = is_night()
 				l.add_to_group("night_lights")
 				n.add_child(l)
-		8:  # Blumenkuebel
-			_mesh(_cyl(0.5, 0.38, 0.6, 12), Vector3(0, 0.3, 0), Color(0.75, 0.4, 0.25), n)
-			var fc := [Color(1, 0.3, 0.5), Color(1, 0.85, 0.2), Color(0.6, 0.4, 1), Color(1, 1, 1)]
-			for i in 5:
-				var a := TAU * i / 5.0
-				_mesh(_sphere(0.14), Vector3(cos(a) * 0.25, 0.75 + (i % 2) * 0.1, sin(a) * 0.25), fc[i % fc.size()], n)
-			_mesh(_sphere(0.3, 0.5), Vector3(0, 0.62, 0), Color(0.25, 0.6, 0.25), n)
-			if collide:
-				_box(Vector3(0.9, 0.7, 0.9), Vector3(0, 0.35, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
 		9:  # Steinwand
 			for row in 4:
 				for i in 4:
@@ -8576,7 +8588,7 @@ func req_remove_piece(id: int) -> void:
 	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
 		var wem := str(pieces[id].wer)  # Update 195: nur der Besitzer und der Gastgeber. Bei älteren Möbeln steht kein Name, die darf jeder einpacken
 		if _sender() != 1 and wem != "" and wem != _pname(_sender()):
-			_tell(_sender(), tr("Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken.") % wem)
+			_tell(_sender(), "Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken." % wem)
 			return
 		_give(_sender(), pieces[id].ding, 1)
 	else:
@@ -11003,6 +11015,17 @@ func _selftest() -> void:
 			for n in namen:
 				if not englisch.voll.has(n):
 					fails.append("Name ohne Englisch: " + n)
+		for i in PIECES.size():  # der Blumenkübel war bezahlt und unsichtbar
+			var teil := Node3D.new()
+			add_child(teil)
+			_build_piece(i, teil, true)
+			if teil.find_children("*", "MeshInstance3D", true, false).filter(func(e): return e.mesh != null).is_empty():
+				fails.append("Bauteil unsichtbar: " + str(PIECES[i].name))
+			if _teil_bild(i) == null:
+				fails.append("Bauteil ohne Bild: " + str(PIECES[i].name))
+			teil.free()
+		if hmarkt._an_der_band(hmarkt.bank_pos()):
+			fails.append("Bewerber-Bank steht an der Band")
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -12820,6 +12843,9 @@ func _shot() -> void:
 	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
+		get_tree().quit()
+	if "--bauteilbilder" in args:
+		await preload("res://bauteilbild.gd").new().los(self)
 		get_tree().quit()
 	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
 		get_viewport().disable_3d = true  # sonst dauern die 17 s Spielzeit ohne Grafikkarte über 10 Minuten
@@ -16114,6 +16140,7 @@ func _make_rack(n: Node3D, collide: bool) -> void:
 	lb.font_size = 44
 	lb.outline_size = 10
 	lb.position = Vector3(0, 2.45, 0)  # unter dem Brett der Lagerhalle, sonst verdeckt es den Stand
+	lb.add_to_group("wname")  # nur beim Hinschauen und nicht riesig vor der Nase
 	n.add_child(lb)
 
 
@@ -16697,11 +16724,15 @@ func _start_next_song() -> void:
 	_sync_song_queue()
 
 
-func _sync_song_queue() -> void:
+## id: nur an diesen Spieler (gerade dazugekommen), 0 = alle
+func _sync_song_queue(id := 0) -> void:
 	var v := []
 	for s in song_queue:
 		v.append([s.t, s.by])
-	sync_song_queue.rpc(v)
+	if id == 0:
+		sync_song_queue.rpc(v)
+	else:
+		sync_song_queue.rpc_id(id, v)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -17305,6 +17336,20 @@ var build_bar: HBoxContainer
 var build_bar_key := ""
 
 
+## Bild eines Bauteils. Teile ohne gerendertes Bild aus art/ hat bauteilbild.gd fotografiert (icons/pc_teil<Nummer>.png)
+func _teil_bild(t: int) -> Texture2D:
+	var ic: Texture2D = null
+	if PIECES[t].has("m"):
+		match PIECES[t].get("f", ""):
+			"":
+				ic = icon_tex("pc_" + str(PIECES[t].m).to_lower())
+			"moebel":
+				ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+			"werkstatt", "aexte":
+				ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+	return ic if ic else icon_tex("pc_teil%d" % t)
+
+
 func _build_bar_tick() -> void:
 	if build_bar == null:
 		build_bar = HBoxContainer.new()
@@ -17336,17 +17381,10 @@ func _build_bar_tick() -> void:
 		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
-		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		c.add_child(v)
-		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
-		if PIECES[t].get("f", "") == "moebel":
-			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
-		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
-			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
-		if build_ding != "":
-			ic = icon_tex("item_" + build_ding)
+		var ic := _teil_bild(t) if build_ding == "" else icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -17412,7 +17450,7 @@ func pot_prog(p: Dictionary) -> float:
 	if p.get("s", "") == "":
 		return 0.0
 	var grow: float = PLANT[p.s].grow * (0.6 if p.get("w", false) else 1.0)
-	return clampf((Time.get_unix_time_from_system() - float(p.t)) / grow, 0.0, 1.0)
+	return clampf((zeit() - float(p.t)) / grow, 0.0, 1.0)
 
 
 func _build_geheim() -> void:
@@ -18330,7 +18368,18 @@ func _draw_compass() -> void:
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	namen.sort_custom(func(p, q): return p[0] < q[0])
-	for i in namen_frei(namen.map(func(n): return [n[1], font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x])):
+	var links := 0.0  # zwischen Geld und Ziel-Karte bleiben, sonst steckt ein Name am Rand halb dahinter
+	var rechts := w
+	if hud2 and hud2.quests and hud2.quests.is_visible_in_tree() and stats_panel.is_visible_in_tree():
+		var geld := stats_panel.get_global_rect().end.x - compass.global_position.x + 8.0
+		var karte: float = hud2.quests.kasten.global_position.x - compass.global_position.x - 8.0
+		links = geld if geld > 0.0 and geld < w * 0.3 else 0.0
+		rechts = karte if karte < w and karte > w * 0.7 else w
+	for n in namen:
+		n.append(font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x)
+		var rand: float = minf(n[5], rechts - links) * 0.5
+		n[1] = clampf(n[1], links + rand, rechts - rand)
+	for i in namen_frei(namen.map(func(n): return [n[1], n[5]])):
 		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 
@@ -19704,8 +19753,9 @@ func rune_spots(m: Mesh) -> Array:
 
 
 ## Update 101: Reihenfolge der Steine, selbst umgesteckt (cfg "rune_ord"), sonst RUNES-Reihenfolge
-func rune_reihe() -> Array:
-	var r: Array = cfg.get("rune_ord", [])
+## peer: Reihenfolge dieses Mitspielers, 0 = meine
+func rune_reihe(peer := 0) -> Array:
+	var r: Array = cfg.get("rune_ord", []) if peer in [0, _my_id()] else juwelen.reihen.get(peer, [])
 	var keys := RUNES.keys()
 	if r.size() != keys.size():
 		return keys
@@ -19716,7 +19766,7 @@ func rune_reihe() -> Array:
 
 
 ## Steine an ein Werkzeug setzen. mats: Material-Ablage des Besitzers (damit seine Steine beim Hacken allein aufleuchten).
-func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
+func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary, peer := 0) -> void:
 	var alt := t.get_node_or_null("Runen")
 	if alt:
 		alt.free()
@@ -19727,7 +19777,7 @@ func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
 	g.name = "Runen"
 	t.add_child(g)
 	var spots := rune_spots(t.mesh)
-	var keys := rune_reihe()
+	var keys := rune_reihe(peer)
 	for i in mini(keys.size(), spots.size()):
 		for seite in [1.0, -1.0]:
 			var n := Node3D.new()

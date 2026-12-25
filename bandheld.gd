@@ -46,6 +46,7 @@ var war_oben := false
 var war_ego := false
 var ueb: RefCounted = null   # Üben vor dem ersten Lied
 var ueb_t := 0.0
+var ueb_freund := ""         # der Erste übt noch, ich übe nur mit
 var fest_bis := 0
 var wahl := -1               # Lied im Fenster, -1 = was gerade läuft
 var fenster := "platz"
@@ -212,6 +213,8 @@ func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool
 	var titel: String = juke.title if laeuft and lied < 0 else ""
 	var daten: PackedInt32Array = juke.daten
 	stand.rpc(neu)
+	if uebt != 0 and uebt != s:  # der Erste übt noch: der Nächste übt so lange mit
+		ueben_los.rpc_id(s, main._pname(uebt))
 	if not von_vorn:
 		return true
 	naechstes = lied
@@ -230,7 +233,10 @@ func platz_geben(s: int, instr: int, stufe: int, lied: int, ueben: bool) -> bool
 
 @rpc("any_peer", "call_local", "reliable")
 func req_geuebt() -> void:
-	if multiplayer.is_server() and uebt == main._sender():
+	var s: int = main._sender()
+	if multiplayer.is_server() and uebt != 0 and uebt != s and wer.has(s):
+		ueben_los.rpc_id(s, main._pname(uebt))
+	elif multiplayer.is_server() and uebt == s:
 		uebt = 0
 		if not fremd() and not (main.juke.playing and not main.juke.auto):
 			_spiel_lied(naechstes, main._sender())
@@ -513,8 +519,10 @@ func _aufhoeren() -> void:
 		lp.sicht_oben(true)
 
 
+## freund: auf den warten wir, bis dahin übe ich mit
 @rpc("authority", "call_local", "reliable")
-func ueben_los() -> void:
+func ueben_los(freund := "") -> void:
+	ueb_freund = freund
 	if headless:
 		return
 	var n := []

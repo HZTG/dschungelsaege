@@ -134,7 +134,7 @@ func neu() -> void:
 	_wald_neu()
 	insel.sync()
 	if not d().an.is_empty():
-		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
+		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return REGELN[k][0])))
 
 
 # ---------------------------------------------------------------- Update 181: jede Runde ein anderer Wald

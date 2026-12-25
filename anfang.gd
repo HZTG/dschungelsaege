@@ -427,7 +427,7 @@ func _film() -> void:
 				main.film.sagen(z[1])
 		var zeigt := smoothstep(6.2, 7.2, t)
 		(opa.n as Node3D).rotation.y = lerp_angle(atan2(u.x, u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
-		_opa_arm(lerpf(1.15 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(-1.15, -1.55, zeigt))
+		_opa_arm(lerpf(1.05 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(0.05, -0.25, zeigt), 0.4)
 		(opa.kopf as Node3D).rotation.x = lerpf(-0.3, 0.1, smoothstep(2.5, 4.0, t))
 	main.film.szene(DAUER, hin, "", "", 99.0, tick, _film_aus)
 
@@ -496,9 +496,12 @@ func _opa_hand(arm: String) -> void:
 	(opa.axt as Node3D).reparent(opa[arm], false)
 
 
-func _opa_arm(arm: float, axt: float) -> void:
+## griff = so viel weiter oben fasst er den Stiel an. Vorgestreckt zeigt die Axt nach vorn, sonst steht sie genau vor seinem Gesicht
+func _opa_arm(arm: float, axt: float, griff := 0.0) -> void:
 	(opa[opa.gib] as Node3D).rotation.x = arm
-	(opa.axt as Node3D).rotation.x = axt
+	var a: Node3D = opa.axt
+	a.rotation.x = axt
+	a.position = opa.hand + Vector3(0, 0, -0.03) - a.basis.y * griff
 
 
 ## Host (beute.on_fell): dein erster dicker Baum liegt. Opa bringt seine Axt.
@@ -636,7 +639,7 @@ func _opa_tick(delta: float) -> void:
 	var geben := smoothstep(3.7, 4.4, t)
 	(opa.kopf as Node3D).rotation.x = -0.12 + 0.1 * sin(t * 9.0) * float(t < 1.6)
 	if t < GABE:
-		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -1.75, geben))  # die Axt bleibt aufrecht, sonst steckt sie in seinem Bart
+		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -0.4, geben), 0.42 * geben)
 	else:
 		if (opa.axt as Node3D).visible:
 			opa.axt.visible = false

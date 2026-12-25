@@ -515,7 +515,7 @@ func _fenster_bilder() -> void:
 	if kamera:
 		kamera.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var ra: GridContainer = g.raster(body)
-	for e in [["Der erste Tag: ein Feuer, ein Zelt und sonst nichts.", load(VORHER) if ResourceLoader.exists(VORHER) else null], ["Heute steht hier euer Camp.", kamera.get_texture() if kamera else null]]:
+	for e in [["Der erste Tag: ein Feuer, ein Zelt und lauter leere Bauplätze.", load(VORHER) if ResourceLoader.exists(VORHER) else null], ["Heute steht hier euer Camp.", kamera.get_texture() if kamera else null]]:
 		var b: VBoxContainer = g.blatt(ra)
 		var t := TextureRect.new()
 		t.texture = e[1]

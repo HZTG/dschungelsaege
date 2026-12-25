@@ -1,6 +1,6 @@
 [{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
 {"name":"mobil","bild":false,"minuten":25,"args":"--host --port=7001 --selftest --mobile"},
 {"name":"ueber","bild":false,"minuten":20,"args":"--host --shot --u109check --wait=1"},
-{"name":"camp","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --spass=andenken,museum --wait=20"},
-{"name":"karus","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --spass=wuensche --wait=20"},
-{"name":"zettel","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --waldneu=zettel --spass=bandheld --wait=20"}]
+{"name":"camp","bild":true,"minuten":25,"args":"--deutsch --host --shot --lowq --nohud --spass=andenken,museum --wait=20"},
+{"name":"karus","bild":true,"minuten":25,"args":"--deutsch --host --shot --lowq --nohud --spass=wuensche,waldzufall --wait=20"},
+{"name":"band","bild":true,"minuten":20,"args":"--deutsch --host --shot --lowq --nohud --waldneu=zettel --spass=bandheld --wait=20"}]

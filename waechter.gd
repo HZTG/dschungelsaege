@@ -68,7 +68,7 @@ func _ready() -> void:
 
 
 func _now() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 func anzahl() -> int:
@@ -804,6 +804,12 @@ func on_knoten(s: Dictionary, who: String, sender: int) -> void:
 	schild_acc = 0.0
 	schild_fx.rpc(false)
 	main._send_team(0, "Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!")
+
+
+## Host: wer dazukommt, sieht den Wurzel-Schild
+func fuer_neue(id: int) -> void:
+	if schild_an:
+		schild_fx.rpc_id(id, true)
 
 
 @rpc("authority", "call_local", "reliable")

@@ -663,4 +663,14 @@ func posen() -> void:
 	ma.shot_posen.append(["museum_innen", func():
 		_sagen(besucher[0], "Schau mal, die Ente!")
 		ma._pose(n.global_transform * Vector3(0, 0.5, -3.8), n.global_transform * Vector3(-4.6, 1.0, 0.5), -0.25)])
+	ma.shot_posen.append(["museum_schuh", func():  # Update 196: alle zwölf Funde, der Schuh steppt
+		ma.prog["museum"] = {"stuecke": [], "funde": FUNDE.keys()}
+		ma.prog["andenken"] = {"o": 0, "f": 0, "m": 1}
+		await get_tree().create_timer(1.5).timeout
+		var sl: Vector3 = slots["schuh"].n.global_position
+		ma._pose(n.global_transform * Vector3(0, 0.5, -2.6), sl + Vector3(0, 0.4, 0), 0.0)
+		for i in 200:
+			if fposmod(Time.get_ticks_msec() * 0.001, 9.0) > 0.4 and fposmod(Time.get_ticks_msec() * 0.001, 9.0) < 0.6:
+				break
+			await get_tree().process_frame])
 	ma.shot_posen.append(["museum_hoelzer", func(): ma._pose(n.global_transform * Vector3(0.5, 0.5, 0.8), n.global_transform * Vector3(0, 2.0, 4.4), 0.05)])

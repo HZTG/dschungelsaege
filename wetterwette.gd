@@ -202,8 +202,8 @@ func bauen() -> void:
 	main.add_child(node)
 	fk.teil(node, "spassviertel", "WetterTafel", Vector3.ZERO)
 	for art in ARTEN:
-		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.45, -0.1), 0.0, 0.95)
-		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.45, -0.1), 0.0, 0.95)
+		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.37, -0.1), 0.0, 0.9)
+		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.37, -0.1), 0.0, 0.9)
 		a.visible = false
 		b.visible = false
 		symbole[art] = [a, b]
@@ -215,7 +215,7 @@ func bauen() -> void:
 	var glas: MeshInstance3D = fk.rolle(node, 0.3, 0.95, Vector3(-2.15, 1.31, -0.05), Color.WHITE, 10)
 	glas.material_override = fk.glas()
 	glas.set_meta("eigen", true)
-	fk.schild(node, "HEUTE", Vector3(-0.67, 1.94, -0.1), 30, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "HEUTE", Vector3(-0.67, 1.95, -0.1), 30, Color(0.3, 0.18, 0.08))
 	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
 	fk.schild(node, "MORGEN?", Vector3(0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
 	fk.kollision(node, [[Vector3(3.2, 3.0, 0.3), Vector3(0, 1.5, 0)], [Vector3(0.7, 1.8, 0.7), Vector3(-2.15, 0.9, -0.05)], [Vector3(0.7, 1.8, 0.7), Vector3(2.15, 0.9, -0.05)]])
