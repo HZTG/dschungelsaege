@@ -317,7 +317,7 @@ const SPASS_TIPPS := [
 	["flasche", "Tipp: Auf eine Flaschenpost kommt nach zwei Tagen eine Antwort. Sie schwimmt dann im Bach."],
 	["spiegelteich", "Tipp: Wink dem alten Holzfäller im Spiegel-Teich ruhig zurück. Er kennt dich gut."],
 	["notizbuch", "Tipp: Opas Notizbuch geht mit [J] auf. Die Lesezeichen unten bringen dich gleich zur richtigen Seite."],
-	["entdeckerwand", "Tipp: Auf der Entdecker-Wand am Weg zur Expedition hängt als dunkler Umriss, was ihr als Nächstes finden könnt."],
+	["entdeckerwand", "Tipp: Auf der Entdecker-Wand im Westen vom Camp hängt als dunkler Umriss, was ihr als Nächstes finden könnt."],
 	["drachen", "Tipp: Beim Drachen gibst du Schnur, wenn eine Böe kommt. Danach ziehst du ihn wieder steil nach oben."],
 	["bandheld", "Tipp: Auf dem leuchtenden Platz vor der Bühne spielst du mit der Band. Triffst du viele Scheiben am Stück, zählt jede bis zu vierfach."],
 	["konzert", "Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspiel-Platz gut trifft, holt den fünften Stern."],

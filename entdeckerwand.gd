@@ -1,12 +1,12 @@
 extends "res://einfallort.gd"
-## Runde 196 Idee H "Entdecker-Wand": am Weg zur Expedition hängt, was ihr im Wald schon gefunden habt: Orte, Leute und Wunder.
+## Runde 196 Idee H "Entdecker-Wand": im Westen vom Camp hängt, was ihr im Wald schon gefunden habt: Orte, Leute und Wunder.
 ## Gefundenes hängt als buntes Bild, was in offenen Zonen noch fehlt als dunkler Umriss, dazu ein sanfter Hinweis auf das Nächste.
 ## Eine Lupe wandert über die Wand und bleibt am nächsten Umriss stehen. Neue Bilder fliegen erst an, wenn jemand davor steht.
-## Die geheimen Orte zeigt schon der Globus und Opas Fotos hängen daneben (andenken.gd), sie kommen hier nicht noch einmal vor.
+## Die geheimen Orte zeigt schon der Globus und Opas Fotos hängen dort (andenken.gd), sie kommen hier nicht noch einmal vor.
 ## Kein eigener Spielstand: alles steht schon in prog (spaet, verb, zq, wunder, affendorf).
 
-const PLATZ := AABB(Vector3(-3.2, 0.1, -0.7), Vector3(6.4, 3.6, 1.4))
-const RINGE := [80.0, 82.0]
+const PLATZ := AABB(Vector3(-3.2, 0.1, -0.7), Vector3(6.4, 3.6, 1.3))
+const RINGE := [62.0, 64.0]
 const MODELL := "dorf199"
 const VERBORGEN := [4, 5, 6, 8, 9, 10, 11]       # Nummern in verborgen.gd ORTE, jeder Ort nur einmal
 const NICHT := 25                                # Zone 25 und die Wurzeln bleiben eine Überraschung
@@ -311,7 +311,7 @@ func fill() -> void:
 	if auf.size() < l.size():
 		g.hinweis(body, "Weiter draußen im Wald gibt es noch mehr zu finden.")
 	if reiter == 0 and fk.andenken.offen():
-		g.hinweis(body, "Die geheimen Orte zeigt euch der Globus, gleich bei Opas Fotos.")
+		g.hinweis(body, "Die geheimen Orte zeigt euch der Globus im Norden vom Camp, gleich bei Opas Fotos.")
 
 
 ## Wie zielmodul.gd: Überschrift und Satz im Fenster
