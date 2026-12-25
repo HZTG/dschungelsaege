@@ -123,7 +123,7 @@ func _spass() -> void:
 	if w == null or main.draussen == null:
 		return
 	for id in w.offen():
-		var e: Array = w.LISTE[id]
+		var e: Array = w.eintrag(id)
 		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ortsname(e[3]), w.ort(e[3]).origin, FAST_SO_GUT)
 
 

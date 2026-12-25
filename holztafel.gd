@@ -36,6 +36,8 @@ var seite := ""            # "" = Startseite
 var wer := ""              # Helfer, dessen Befehle offen sind (Name)
 var blatt := 0             # Seite der Preisliste
 var wurzel: Control        # die ganze Tafel
+var heim_knopf: Button
+var rolle: ScrollContainer # Handy: der Inhalt einer Seite rollt
 var bild: TextureRect
 var vp: SubViewport
 var flaeche: Control
@@ -160,6 +162,7 @@ func _bauen() -> void:
 		else:
 			gehe(""))
 	wurzel.add_child(heim)
+	heim_knopf = heim
 	if not headless:
 		_modell()
 
@@ -227,16 +230,26 @@ func _process(delta: float) -> void:
 ## Rechts im Bild, wächst mit der Einstellung "Größe: Fenster", ragt nie über den Rand
 func groesse() -> float:
 	var u: Vector2 = main.ui_root.size
-	return minf(minf(u.y * 0.92 * main.menu_s(), u.y - 12.0) / GR.y, u.x * 0.46 / GR.x)
+	return minf(minf(u.y * (1.0 if main.mobile else 0.92) * main.menu_s(), u.y - 12.0) / GR.y, u.x * 0.46 / GR.x)
+
+
+## Handy: die Tafel ist verkleinert, also muss ein Knopf in ihren eigenen Maßen größer sein, damit er am Bild fingergroß ist
+func _finger(mass: float) -> float:
+	return mass / groesse()
 
 
 func _lage() -> void:
 	var s := groesse()
 	var u: Vector2 = main.ui_root.size
 	var k := 1.0 - pow(1.0 - auf, 3.0)  # schwingt von unten herein
+	if main.mobile and not is_equal_approx(wurzel.scale.y, s):
+		acc = 0.0  # andere Bildgröße: Knöpfe gleich neu messen
 	wurzel.scale = Vector2.ONE * s
 	wurzel.position = Vector2(u.x - GR.x * s - minf(24.0, u.x * 0.01), (u.y - GR.y * s) * 0.5 + (1.0 - k) * u.y * 0.95)
 	wurzel.rotation = (1.0 - k) * 0.22
+	if main.mobile:  # die Baumscheibe ist kleiner als ein Finger, ihr Knopf nicht
+		heim_knopf.size = Vector2.ONE * _finger(main.FINGER_ENG)
+		heim_knopf.position = Vector2(KNOPF.get_center().x - heim_knopf.size.x * 0.5, GR.y - 20.0 - heim_knopf.size.y)
 	var fein: float = ceilf(s * main.get_window().content_scale_factor * 2.0) * 0.5
 	if fein != schrift_fein:
 		schrift_fein = fein
@@ -253,7 +266,7 @@ func _lage() -> void:
 # ================================================================ Inhalt
 
 func _signatur() -> String:
-	var s := seite + wer + str(blatt)
+	var s := seite + wer + str(blatt) + ("%.2f" % groesse() if main.mobile else "")
 	match seite:
 		"":
 			s += str(main.raten.moeglich()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
@@ -278,6 +291,8 @@ func _signatur() -> String:
 func fuellen() -> void:
 	if flaeche == null:
 		return
+	var stelle := rolle.scroll_vertical if is_instance_valid(rolle) and rolle.name == _rollname() else 0
+	rolle = null
 	for c in flaeche.get_children():
 		flaeche.remove_child(c)
 		c.queue_free()
@@ -289,7 +304,30 @@ func fuellen() -> void:
 	flaeche.add_child(v)
 	if seite == "":
 		_start(v)
-		return
+	else:
+		_seite(v, stelle)
+	if main.mobile:  # main._fingergross kommt erst nach dem Aufbau
+		for k in flaeche.find_children("*", "BaseButton", true, false):
+			k.set_meta("finger", _finger(main.FINGER if rolle and rolle.is_ancestor_of(k) else main.FINGER_ENG))
+
+
+func _rollname() -> String:
+	return ("Rolle_%s_%s" % [seite, wer]).validate_node_name()
+
+
+## Handy: große Knöpfe brauchen mehr Platz, darum rollt der Inhalt. Beim Auffrischen bleibt er an seiner Stelle
+func _rollen(p: Node, stelle: int) -> Node:
+	rolle = ScrollContainer.new()
+	rolle.name = _rollname()
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(rolle)
+	if stelle > 0:
+		var r := rolle
+		r.get_v_scroll_bar().changed.connect(func(): r.scroll_vertical = stelle)
+	return rolle
+
+
+func _seite(v: VBoxContainer, stelle: int) -> void:
 	_kopf(v)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
@@ -297,7 +335,9 @@ func fuellen() -> void:
 	v.add_child(p)
 	var b := VBoxContainer.new()
 	b.add_theme_constant_override("separation", 10)
-	p.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(_rollen(p, stelle) if main.mobile else p).add_child(b)
 	match seite:
 		"fotos":
 			_fotos(b)
@@ -318,6 +358,8 @@ func fuellen() -> void:
 
 
 func _text(parent: Node, s: String, gr: int, col := INK, fett := false, mitte := true) -> Label:
+	if main.mobile and gr < 30:  # Update 195: am Handy war die kleine Schrift nur gut einen Millimeter hoch. Die Seiten rollen, Platz ist da
+		gr = 27 if gr < 24 else 30
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 60
@@ -727,10 +769,10 @@ func _preise(b: VBoxContainer) -> void:
 	for z in range(main.unlocked_zone, 0, -1):
 		if z != top:
 			zs.append(z)
-	var seiten := ceili(zs.size() / float(PREISE_SEITE))
+	var seiten := 1 if main.mobile else ceili(zs.size() / float(PREISE_SEITE))  # am Handy rollt die Liste
 	blatt = clampi(blatt, 0, seiten - 1)
 	_text(b, "So viel gibt es für einen Stamm:", 24)
-	for z in zs.slice(blatt * PREISE_SEITE, (blatt + 1) * PREISE_SEITE):
+	for z in (zs if seiten == 1 else zs.slice(blatt * PREISE_SEITE, (blatt + 1) * PREISE_SEITE)):
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if z == top else "card"))
 		b.add_child(p)

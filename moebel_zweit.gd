@@ -57,6 +57,9 @@ func _host() -> void:
 	await _warte(3.0)
 	var gast: int = multiplayer.get_peers()[0]
 	var holz: int = main.wood_store
+	# Update 195: das Fass vom Gastgeber kann der Gast nicht einpacken
+	var fass: int = main.next_piece
+	main.add_piece.rpc(fass, main.funktionen.aufstellen.typ("fass"), Vector3(-39, 0, 314), 0.0, "fass", main._pname(1))
 	main._give(gast, "stuhl", 1)
 	var stand := false
 	while not has_meta("fertig") and t < 300.0:
@@ -64,6 +67,7 @@ func _host() -> void:
 		t += 0.1
 		stand = stand or _stuehle() == 1
 	_pruef(has_meta("fertig") and stand, "Stuhl vom Gast stand auch beim Host")
+	_pruef(main.pieces.has(fass) and int(main.inv[gast].get("fass", 0)) == 0, "Fass vom Gastgeber steht noch")
 	_pruef(_stuehle() == 0 and int(main.inv[gast].get("stuhl", 0)) == 1 and main.wood_store == holz, "am Ende wieder im Rucksack, Holz gleich")
 
 
@@ -86,7 +90,7 @@ func _gast() -> void:
 	_pruef(_stuehle() == 1 and int(main.my_inv.get("stuhl", 0)) == 0, "ein Stuhl steht, keiner mehr im Rucksack")
 	_pruef(not main.build_mode, "Aufstellen ist von allein fertig")
 	for id in main.pieces.keys():
-		if main.pieces[id].get("ding", "") == "stuhl":
+		if main.pieces[id].get("ding", "") in ["stuhl", "fass"]:
 			main.req_remove_piece.rpc_id(1, id)
 			main.req_remove_piece.rpc_id(1, id)
 	await _warte(3.0)

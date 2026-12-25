@@ -518,7 +518,9 @@ func _optionen() -> Array:
 		o.append([main.mill_price(), func(): main.req_buy("mill")])
 	var nz: int = main.unlocked_zone + 1
 	if nz <= main.MAX_ZONE and main.lvl_fehlt(nz) <= 0 and main.zone_kosten(nz) > 0.0:
-		return [[main.zone_kosten(nz), func(): main.req_buy("zone")]]  # Update 178: wie auf der Ziel-Karte, jetzt wird für die Zone gespart
+		return [[main.zone_kosten(nz), func():
+			main.req_buy("zone")
+			neu("Hecke")]]  # Update 178: wie auf der Ziel-Karte, jetzt wird für die Zone gespart
 	for k in main.baustellen.dran():
 		o.append([main.baustellen.preis(k), func():
 			main.money -= main.baustellen.preis(k)
