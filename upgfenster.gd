@@ -799,7 +799,7 @@ func _zone() -> Dictionary:
 	var lk: String = (("Ab Holzfäller-Level %d" if main.season < 2 else "Ab Runden-Level %d") % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
-	return {"id": "zone", "icon": "tool0", "name": "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
+	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
 		"effekt": "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)) + " Geld", "nachher": main.fmt(main.zone_value(nz)) + " Geld",
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}

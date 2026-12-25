@@ -90,7 +90,7 @@ func req_aufstellen(ding: String, pos: Vector3, rot: float) -> void:
 		return
 	main.nimm(s, ding, 1)
 	main._send_inv(s)
-	main.add_piece.rpc(main.next_piece, typ(ding), pos, rot, ding)
+	main.add_piece.rpc(main.next_piece, typ(ding), pos, rot, ding, main._pname(s))
 	main.next_piece += 1
 
 

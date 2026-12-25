@@ -841,6 +841,24 @@ func posen() -> void:
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
 
+	# Update 195: Hinweise, die sich verdeckt haben, und Neues in den Einstellungen
+	sp.append(["h195_laster", func():
+		var ln: Node3D = m.laster.node
+		hin.call(am_weg, 0.0, false)
+		m._pose(ln.global_transform * Vector3(-4.6, 0.5, 1.0), ln.global_transform * Vector3(0, 1.0, 1.0), -0.1)])
+	sp.append(["h195_affenstand", func():
+		var an: Node3D = m.affen.node
+		hin.call(am_weg, 0.0, false)
+		m._pose(an.global_transform * Vector3(1.2, 0.5, -4.0), an.global_transform * Vector3(0, 1.4, 0), -0.12)
+		m.kurs.rufen(m.affen.verkaeufer, "Lärm-Topf! Affen hassen Krach!")])
+	sp.append(["h195_komfort", func():
+		hin.call(am_weg, 0.5, false)
+		m.komfort.hund.bericht = "Test"
+		m.einst_tab = 4
+		m.open_overlay("einstellungen")])
+	sp.append(["h195_ruckel", func():
+		hin.call(am_weg, 0.5, false)
+		m.komfort.ruckel.schalten(true)])
 	# Update 167: was seit 157 neu ist, dazu ein Handy mit Kamera-Loch links
 	sp.append(["hn_loch", func():
 		m.get_window().size = Vector2i(1200, 540)
