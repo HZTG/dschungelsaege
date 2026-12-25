@@ -30,6 +30,7 @@ const LEUTE := [
 		"hin": "In Zone %d brummt es aus einer Höhle. Es ist aber kein Schnarchen, es ist eine Tuba. Davor stehen Töpfe mit Honig.", "gruss": "Mit leerem Bauch bekomme ich keinen Ton heraus. Mein Honig ist alle. Hast du ein Glas für mich?",
 		"ja": "Mmmh! Jetzt habe ich Luft für zehn Tubas. Zeig mir den Weg zur Bühne!"}]
 const BUEHNE := [[-1.05, 7.7], [0.62, 7.9], [-0.62, 7.9], [-0.33, 7.4], [], [0.33, 7.4]]     # Winkel und Abstand vom Feuer, vom Anker der Bühne aus
+const GESUCHT := ["Trommler\ngesucht", "Flöte\ngesucht", "Wer kann\nsingen?", "Banjo\ngesucht", "Glöckchen\ngesucht", "Tuba\ngesucht"]
 const STUFE := [0.0, 0.5, 0.4, 0.45, 0.0, 0.2]
 const BALKEN := Vector3(1.42, 2.98, -0.62)     # dort hängt Frieda am Bogen
 const BLASE := [2.2, 1.75, 2.45, 1.95, 1.75, 2.45]
@@ -46,6 +47,8 @@ const PREIS := 12.0
 var da: Dictionary = {}       # Nummer -> {n, f, blase, haus} im Wald
 var oben: Array = []          # je Nummer die Figur auf der Bühne oder {}
 var brett_n: Node3D
+var zettel: Array = []        # die drei Zettel am Brett
+var zettel_t := 0.0
 var acc := 0.0
 var such_t := 0.0
 var gesucht := []            # Host: kein Platz gefunden, erst beim nächsten Start wieder suchen
@@ -615,12 +618,21 @@ func bauen() -> void:
 	node.position = BRETT_ORT
 	b.add_child(node)
 	fk.teil(node, "band7", "SuchBrett", Vector3.ZERO)
-	for t in [["Trommler\ngesucht", Vector3(0.22, 0.24, -0.05)], ["Flöte\ngesucht", Vector3(-0.22, 0.22, -0.05)], ["Wer kann\nsingen?", Vector3(0, -0.28, -0.05)]]:
-		fk.schild(node, t[0], t[1], 13, Color(0.3, 0.17, 0.07)).visibility_range_end = 14.0
+	for p in [Vector3(0.22, 0.24, -0.05), Vector3(-0.22, 0.22, -0.05), Vector3(0, -0.28, -0.05)]:
+		var l: Label3D = fk.schild(node, "", p, 13, Color(0.3, 0.17, 0.07))
+		l.visibility_range_end = 14.0
+		zettel.append(l)
 	node.visible = false
 	if headless or main.juke == null:
 		return
 	main.juke.ton_an.connect(_band_ton)
+
+
+## Am Brett hängt nur, wer wirklich noch fehlt und wessen Zone offen ist
+func _zettel() -> void:
+	var frei := range(LEUTE.size()).filter(func(k): return not dabei(k) and (k < 3 or main.unlocked_zone >= int(LEUTE[k].zone)))
+	for i in zettel.size():
+		zettel[i].text = tr(GESUCHT[frei[i]]) if i < frei.size() else (tr("Alle\nda!") if frei.is_empty() and i == 2 else "")
 
 
 func _oben() -> void:
@@ -747,8 +759,46 @@ func _process(delta: float) -> void:
 		return
 	_wald(delta, main._flat(main.local_player.global_position))
 	_buehne()
+	zettel_t -= delta
+	if zettel_t <= 0.0:
+		zettel_t = 1.0
+		_zettel()
 	if spiel_k == 0:
 		_trommeln(delta)
+
+
+# ---------------------------------------------------------------- Was kommt als Nächstes?
+
+## Update 200: genau ein nächstes Ziel für die Band, [Satz, Ort für den bunten Vogel oder Vector3.INF]
+func naechstes() -> Array:
+	var z: int = main.unlocked_zone
+	var kann: Array = fk.musikanten.lieder()
+	var wl: Node = fk.waldlieder
+	if wl.offen() and not wl.unterwegs().is_empty():
+		return [tr("Ihr habt ein Lied aus dem Wald dabei: %s. Stellt euch vor die Bühne, dann lernt die Band es.") % tr(wl.titel(wl.unterwegs()[0])), Vector3.INF]
+	if fk.konzert.offen() and not fk.konzert.schon(fk.kapitel.jetzt()):
+		return [tr("Euer großes Konzert für dieses Kapitel fehlt noch. Drückt [E] am Plakat neben der Bühne und ladet alle ein."), Vector3.INF]
+	for k in LEUTE.size():
+		if offen() and not dabei(k) and z >= int(LEUTE[k].zone) and haus_pos(k) != Vector3.INF and (k != 3 or kann.size() >= 3):
+			return [tr("In Zone %d wohnt jemand, der in eure Band passt. Besucht ihn und redet mit ihm.") % int(LEUTE[k].zone), haus_pos(k)]
+	for q in range(z, 0, -1):
+		if not kann.any(func(e): return int(e) == q) and fk.musikanten.pos(q) != Vector3.INF:
+			return [tr("In Zone %d spielt jemand ein Lied, das ihr noch nicht kennt. Hört eine Weile zu, dann könnt ihr es.") % q, fk.musikanten.pos(q)]
+	if fk.klangholz.offen() and fk.klangholz.habe().is_empty():
+		return [tr("Baut in der Klangwerkstatt euer erstes eigenes Instrument aus Holz."), fk.klangholz.node.global_position]
+	if fk.bandtour.offen() and main.draussen.wald.RAST.any(func(q): return fk.bandtour.hindernis(q) == ""):
+		return [tr("Der Bandwagen ist bereit. Fahrt mit der Band zu einem Rastlager im Wald."), fk.bandtour.node.global_position]
+	if fk.buehne.offen() and fk.buehne.stufe() < fk.buehne.TEILE.size():
+		return [fk.buehne.satz(), Vector3.INF]
+	return [tr("Öffnet die nächste Zone. Dort spielt jemand ein neues Lied.") if z < main.MAX_ZONE else tr("Eure Band kann jetzt alles. Spielt einfach, worauf ihr Lust habt."), Vector3.INF]
+
+
+## Steht oben in jedem Fenster der Band
+func ziel_kachel(eltern: Control) -> void:
+	var n := naechstes()
+	main.guistil.kachel(eltern, "f_stern", main.guistil.GOLD, "Das Nächste für die Band", n[0], [] if n[1] == Vector3.INF else [["Vogel zeigt den Weg", true, func():
+		main.open_overlay("")
+		fk.wegvogel.zeig(n[1])]], "card_max", -1, true)
 
 
 # ---------------------------------------------------------------- Ziel, Fenster
@@ -795,6 +845,7 @@ func fill() -> void:
 		_fill_figur(g, body)
 		return
 	main.overlay_title.text = "FRITZ SUCHT LEUTE"
+	ziel_kachel(body)
 	g.hinweis(body, "Im Wald wohnen Musiker, jeder neben einem Weg. Man hört sie schon von weitem üben. Rede mit ihnen, dann spielen sie bei jedem Lied mit.")
 	var ra: GridContainer = g.raster(body, 1)
 	for k in LEUTE.size():
@@ -882,10 +933,26 @@ func selbsttest() -> Array:
 	main.prog["bandsuche"] = {"da": [0.0, 2.0], "aus": [2.0], "o": {"1": [4.0, 5.0, 0.0]}}
 	if not alle and (not dabei(0) or dabei(1) or spielt(2)) or haus_pos(1) != Vector3(4, 0, 5) or haus_pos(0) != Vector3.INF:
 		f.append("bandsuche Daten")
-	if alt == null:
-		main.prog.erase("bandsuche")
-	else:
-		main.prog["bandsuche"] = alt
+	var lieder = main.prog.get("lieder")   # Update 200: immer genau ein nächstes Ziel, ein mitgebrachtes Lied zuerst
+	var gebracht = main.prog.get("waldlied")
+	var zone: int = main.unlocked_zone
+	for z in [1, 6, 25]:
+		main.unlocked_zone = z
+		for l in [[], range(1, 26)]:
+			main.prog["lieder"] = l
+			main.prog["waldlied"] = {"g": l}
+			if str(naechstes()[0]).length() < 20 or "%" in str(naechstes()[0]):
+				f.append("bandsuche nächstes Ziel Zone %d: %s" % [z, naechstes()])
+	main.prog["lieder"] = [3.0]
+	main.prog["waldlied"] = {"g": []}
+	if fk.waldlieder.offen() and not tr(fk.waldlieder.titel(3)) in str(naechstes()[0]):
+		f.append("bandsuche nächstes Ziel ohne Lied: %s" % [naechstes()])
+	main.unlocked_zone = zone
+	for a in [["bandsuche", alt], ["lieder", lieder], ["waldlied", gebracht]]:
+		if a[1] == null:
+			main.prog.erase(a[0])
+		else:
+			main.prog[a[0]] = a[1]
 	return f
 
 
