@@ -821,6 +821,8 @@ func _bild(art: String, teil: String) -> void:
 		b = [Vector3(0, 0.1, -2.2), Vector3(0, 1, 1)]
 	elif art == "hohl" and teil != "":
 		b = [Vector3(0, 0.1, -4.8), Vector3(0, 1.5, 3)]
+	elif art == "huhnhaus" and teil != "":   # nah genug, um durch die offene Tür zu schauen
+		b = [Vector3(1.6, 0, -4.8), Vector3(0, 3.2, 0.6)]
 	elif art == "leuchtturm" and teil != "":
 		b = [Vector3(-1.0, 0, -11.0), Vector3(0, 5.5, 1.6)]
 	elif art == "echo" and teil != "":
@@ -831,7 +833,7 @@ func _bild(art: String, teil: String) -> void:
 		b = [Vector3(4.6, 0, -9.0), Vector3(-0.4, 1, -2)]
 	elif art == "seerosen" and teil != "":
 		b = [Vector3(1.0, 0, -9.0), Vector3(0, 0.6, 0)]
-	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm"] else -0.12)
+	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm", "huhnhaus"] else -0.12)
 	main.zonen.sofort(n.mitte())
 	if n.node == null:
 		errichten(n.z)
@@ -864,7 +866,7 @@ func _bild(art: String, teil: String) -> void:
 		if art == "riesenei":
 			daten().x[str(n.z)] = 3
 	await get_tree().create_timer(1.5 if art == "katapult" else (4.6 if art in ["uboot", "drache", "glas"] else 3.2)).timeout
-	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm"] else -0.12)
+	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm", "huhnhaus"] else -0.12)
 	if teil == "":
 		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-5.2, 0.4, -5.2), Vector3(10.4, 4.0, 10.4))):
 			print("ECKCHECK %s %s %s" % [art, t.get_path(), n.hier(t.global_position)])

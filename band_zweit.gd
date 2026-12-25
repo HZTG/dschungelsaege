@@ -6,6 +6,7 @@ extends Node
 
 const NAMEN := {1: "Mia", 2: "Ben", 3: "Lena"}
 const TURM_N := 5
+const ZAEHLER := [["maulwurf", "loch", LOCH_N], ["turm", "hn", TURM_N], ["ballonigel", "hn", 4]]
 const LOCH_N := 3
 ## Wohin der Gast an den neuen Orten schaut (Koordinaten des Orts) und von wie weit weg: [Blick, Abstand, wie oft drücken, Pause, Wunsch ohne Bild]
 const ORTE := {
@@ -169,14 +170,16 @@ func _host() -> void:
 	main.prog["bandtour"] = {"l": {}, "n": {"5": 1}}
 	main.prog.get_or_add("spaet", {})["trude"] = 1
 	main.day_time = 0.4
-	await _bis("alle neuen Orte sind verteilt", func(): return _platz("leuchtturm") >= 0 and _platz("turm") >= 0 and main.season == ecken._runde, 40.0)
+	await _bis("alle neuen Orte sind verteilt", func(): return _platz("leuchtturm") >= 0 and main.season == ecken._runde, 40.0)
 	var t := 0.0
 	while t < 60.0 and [3, 4, 5].any(func(k): return fk.bandsuche.haus_pos(k) == Vector3.INF):
 		fk.bandsuche.such_t = 99.0
 		await _warte(0.2)
 		t += 0.2
-	ecken.dinge[_platz("maulwurf")].loch = LOCH_N   # hier hat vorher schon jemand gespielt
-	ecken.dinge[_platz("turm")].hn = TURM_N
+	if _platz("maulwurf") >= 0:
+		ecken.dinge[_platz("maulwurf")].loch = LOCH_N   # hier hat vorher schon jemand gespielt
+	if _platz("turm") >= 0:
+		ecken.dinge[_platz("turm")].hn = TURM_N
 	fk.waldlieder.warte = 9999.0
 	var g: int = await _dazu(1)
 	if g == 0:
@@ -273,7 +276,9 @@ func _einmal(plus: float, soll: float, was: String) -> void:
 
 
 func _stempel(g: int) -> void:
-	var i := _platz("turm")
+	var i := _platz("turm")   # in Runde 3 fehlt manchmal eine Art, dann nimmt Mila den großen Ort
+	if i < 0:
+		i = _platz("drache")
 	ecken.daten().f[str(i)] = 2
 	ecken.daten().get_or_add("w", {})[str(i)] = -1
 	main.prog["stempel"] = {"n": 4, "p": [], "r": 3}
@@ -331,9 +336,9 @@ func _konzert(g: int) -> void:
 	_pruef(fk.bandheld.platz_geben(1, 15, 0, -1, false), "Gastgeber spielt Tuba mit")
 	await _soll(g, "haupt", [fk.waldlieder.titel(23)])
 	fk.bandtour.mit = []
-	ecken.dinge[_platz("maulwurf")].loch = LOCH_N
-	ecken.dinge[_platz("turm")].hn = TURM_N
-	ecken.dinge[_platz("ballonigel")].hn = 4
+	for a in ZAEHLER:
+		if _platz(a[0]) >= 0:
+			ecken.dinge[_platz(a[0])].set(a[1], a[2])
 	var grotten: Node = main.minen2.grotten
 	var b: int = await _dazu(2, func():
 		kz.lied_n = 0
@@ -342,8 +347,9 @@ func _konzert(g: int) -> void:
 	if b != 0:
 		grotten.raum[0].fest = Time.get_ticks_msec() + 200000
 		await _soll(b, "spaet", [23, fk.waldlieder.titel(23), fk.spassrekorde.rekord("karussell")])
-		for a in [["maulwurf", LOCH_N], ["turm", TURM_N], ["ballonigel", 4]]:
-			await _soll(b, "zähler", [_platz(a[0]), a[1]])
+		for a in ZAEHLER:
+			if _platz(a[0]) >= 0:
+				await _soll(b, "zähler", [_platz(a[0]), a[2]])
 		await _soll(b, "weg")
 	fk.bandheld.weg(1)
 	main.stop_song.rpc()
@@ -436,7 +442,7 @@ func _hin(ort: Vector3, blick: Vector3) -> void:
 	var d: Vector3 = main._flat(blick - ort)
 	main._pose(ort, blick, atan2(blick.y - ort.y - 1.6, maxf(0.5, d.length())))
 	main.local_player.velocity = Vector3.ZERO
-	await _warte(0.6)
+	await _warte(1.0)
 
 
 func _am_feuer(weg: Vector3) -> void:
