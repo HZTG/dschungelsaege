@@ -536,9 +536,10 @@ func _host_riesen(dt: float) -> void:
 	for id in riesen:
 		var r: Dictionary = riesen[id]
 		var tr: Array = r.tr
-		for pid in tr.duplicate():
-			if main._player(pid) == null:
-				tr.erase(pid)
+		var noch := tr.filter(func(pid): return main._player(pid) != null)
+		if noch.size() != tr.size():  # Verbindung weg: auch die anderen Spieler sollen den Stamm liegen sehen und ihn wieder nehmen können
+			tr = noch
+			riese_tr.rpc(id, tr, r.pos, r.yaw, int(r.karre))
 		if tr.size() >= 2:
 			var a = main._player(tr[0])
 			var b = main._player(tr[1])
@@ -666,6 +667,7 @@ func _host_karren() -> void:
 			for l in karre_liste.get(pid, []):
 				main._server_spawn_drop(k.pos + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), "holz", float(l[1]), int(l[0]))
 			karre_liste.erase(pid)
+			_riese_runter(pid, k.pos)  # sonst gehört der Riesenstamm für immer einer Karre, die es nicht mehr gibt
 			karre_weg.rpc(pid)
 	# Position der geschobenen Karren mitfuehren
 	for pid in karren:
@@ -693,7 +695,7 @@ func karre_sync(pid: int, pos: Vector3, yaw: float, push: bool, zs: PackedByteAr
 			mi.add_child(logs)
 			k.logs = logs
 			var l := Label3D.new()
-			l.text = "Schubkarre von %s" % main._pname(pid)
+			k["schild"] = l
 			l.font_size = 40
 			l.outline_size = 8
 			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -742,6 +744,11 @@ func _karre_ladung(k: Dictionary, neu: bool) -> void:
 func _karren_zeigen(delta: float) -> void:
 	for pid in karren:
 		var k: Dictionary = karren[pid]
+		var nm: String = main._pname(pid)
+		if k.get("name", "") != nm:  # ein neuer Gast heißt anfangs noch "Holzfaeller", seinen Namen sagt er erst danach
+			k["name"] = nm
+			if k.has("schild"):
+				k.schild.text = "Schubkarre von %s" % nm
 		if k.node == null:
 			continue
 		var pos: Vector3 = k.pos
@@ -908,7 +915,8 @@ func _riese_runter(s: int, kp: Vector3) -> void:
 	if rid >= 0 and riesen.has(rid):
 		var r: Dictionary = riesen[rid]
 		r.karre = 0
-		r.pos = kp + _fwd(main._player(s)) * 1.0
+		var p = main._player(s)
+		r.pos = kp + (_fwd(p) * 1.0 if p else Vector3.ZERO)
 		riese_tr.rpc(rid, [], r.pos, r.yaw, 0)
 	karren[s].riese = -1
 
