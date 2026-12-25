@@ -10295,8 +10295,9 @@ func _tasten_test() -> Array:
 		f.append("t-text" + SPRACHE.tasten_text("[E] Holz und [T]"))
 	cfg.keys = {"move_forward": "k:%d" % KEY_I, "ab_wut": "k:%d" % KEY_F9}
 	_apply_bindings()
-	if SPRACHE.tasten_text("Wut [0], [WASD] fahren, [W] los") != "Wut [F9], [IASD] fahren, [I] los":
-		f.append("t-lauf" + SPRACHE.tasten_text("Wut [0], [WASD] fahren, [W] los"))
+	var lauf: String = SPRACHE.tasten_text("[%s] [%s] [%s]" % ["0", "WASD", "W"])
+	if lauf != "[%s] [%s] [%s]" % ["F9", "IASD", "I"]:
+		f.append("t-lauf " + lauf)
 	_tasten_zurueck()
 	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
 		f.append("t-zurck" + _bind_text("inventory"))
