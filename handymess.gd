@@ -46,6 +46,9 @@ func messen() -> void:
 		dr.insel.daten().teil = 5
 		var m: Vector3 = preload("res://insel_ort.gd").M
 		await _ort("winterinsel", m + Vector3(5, 0.3, 30), m + Vector3(-2, 0, -20))
+	main.unlocked_zone = 25
+	if _dran("lauf"):
+		await _lauf()
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
 
 
@@ -92,6 +95,76 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Runde 201: durch den Wald laufen, ohne 3D-Bild. So dauert ein Bild nur so lange, wie der Prozessor rechnet: Schnitt, langsamstes von
+## hundert, die längsten einzelnen und wer dabei gerechnet hat. Am Handy etwa mal vier bis sechs.
+func _lauf() -> void:
+	main.cfg.quality = 0 if main.mobile else 2
+	main._apply_settings()
+	Engine.max_fps = 0
+	for l in [["camp", 0, 0.45, ""], ["zone1", 1, 0.45, ""], ["zone11", 11, 0.45, ""], ["zone22", 22, 0.45, ""], ["nacht11", 11, 0.98, ""], ["regen11", 11, 0.45, "regen"]]:
+		var b: Array = main.zonen.bild_pose(maxi(1, l[1]), "weg")
+		var ab: Vector3 = (main.SPAWN if l[1] == 0 else b[0]) + Vector3(0, 0.5, 0)
+		var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+		main.day_time = l[2]
+		main.world_event = l[3]
+		main.event_left = 999.0 if l[3] != "" else 0.0
+		main._pose(ab, mitte + Vector3(0, 1, 0), 0.0)
+		main.zonen.sofort(ab)
+		await _warte(12.0)
+		get_viewport().disable_3d = true
+		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
+		for n: Node in [main] + main.find_children("*", "", true, false):
+			if n != self and n.get_script() and n.is_processing() and n.has_method("_process"):
+				n.set_process(false)
+				knoten.append([n, (n.get_script() as Script).resource_path.get_file()])
+		var zeiten: Array = []
+		var summe := {}
+		var spitzen: Array = []
+		var weg := 0.0
+		var vor := Time.get_ticks_usec()
+		var start := vor
+		var speicher := OS.get_static_memory_usage()
+		while vor - start < 20000000:
+			await get_tree().process_frame
+			var jetzt := Time.get_ticks_usec()
+			var dt := (jetzt - vor) / 1000000.0
+			vor = jetzt
+			weg += minf(dt, 0.05) * 8.0
+			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+			main.local_player.position = mitte + r
+			main.local_player.yaw = atan2(-r.z, r.x) + PI
+			var je := {}
+			for k in knoten:
+				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
+					var t := Time.get_ticks_usec()
+					k[0]._process(dt)
+					t = Time.get_ticks_usec() - t
+					je[k[1]] = int(je.get(k[1], 0)) + t
+					summe[k[1]] = int(summe.get(k[1], 0)) + t
+			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0
+			zeiten.append(dt * 1000.0)
+			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
+		for k in knoten:
+			if is_instance_valid(k[0]):
+				k[0].set_process(true)
+		zeiten = zeiten.slice(5)
+		spitzen = spitzen.slice(5)
+		var n := zeiten.size()
+		var ges := 0.0
+		for z in zeiten:
+			ges += z
+		zeiten.sort()
+		for k in summe:
+			summe[k] /= n
+		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
+		print("MESSLAUFWER ", l[0], " ", _oben(summe, 14))
+		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
+		for s in spitzen.slice(0, 10):
+			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4)])
+	main.world_event = ""
+	get_viewport().disable_3d = false
 
 
 func _wer_zeichnet(wo: String) -> void:
