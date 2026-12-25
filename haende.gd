@@ -401,7 +401,7 @@ func _tragen(bob: float) -> void:
 			var tief := clampf(int(main.carry.get(me, 0)) / 10.0, 0.0, 1.0) * 0.04
 			var zs: PackedByteArray = main.carry_z.get(me, PackedByteArray())
 			var dreh := Basis.from_euler(Vector3(0.16, -0.14, 0.0))
-			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42)
+			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42) + (Vector3(0.13, 0, -0.2) if main.mobile else Vector3.ZERO)  # am Handy nicht unter dem Joystick
 			_zeige(stamm, p, dreh * Basis.from_euler(Vector3(-PI / 2, 0.0, 0.0)) * Basis.from_scale(Vector3(0.34, 0.62, 0.34)))
 			stamm.material_override = main.guete.mat(zs[0] if zs.size() > 0 and zs[0] > 0 else main.unlocked_zone, main.guete.q_von(me, 0))
 			_zeige(l_offen, p + dreh * Vector3(-0.02, 0.1, -0.24), dreh * hand_basis(Basis.from_euler(Vector3(0.0, -0.5, -0.4)), true))
