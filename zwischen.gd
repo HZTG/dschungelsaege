@@ -7,9 +7,7 @@ extends "res://waldding.gd"
 ## Host sucht den Platz und entscheidet, alle anderen bauen aus akt dasselbe. Stand: prog.wn.zwischen {"f": [fertige], "t": Sekunden ohne Neues, "r": Runde}
 
 const FIG := preload("res://figuren.gd")
-const NEU := 8.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 13 Minuten
-const NEU_SPAET := 5.0 * 60.0  # Update 197: in den Zonen 18 bis 23 wartete man am Ende 9 bis 12 Minuten auf die nächste Hecke
-const SPAET := 18
+const NEU := 5.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 8 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler"]
 const LOHN := 6.0
@@ -74,7 +72,7 @@ func fertige() -> Array:
 func _sig() -> int:
 	var p: Dictionary = main.prog
 	return hash([main.unlocked_zone, main.tool_tier(), main.weapon_level, p.get("st_lvl", {}), main.faehig.LISTE.keys().map(func(k): return p.get(k, 0)), p.get("eck", {}).get("f", {}),
-		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), p.get("wuensche", {}), p.get("wubau", {}).get("teil", {}), main.funktionen.wunder.anzahl()])
+		p.get("spaet", {}).get("e", {}), p.get("zq", {}), p.get("herz", []), p.get("wuensche", {}), p.get("waechter", 0), p.get("wubau", {}).get("teil", {}), main.funktionen.wunder.anzahl()])
 
 
 func takt(an: bool) -> void:
@@ -100,7 +98,7 @@ func takt(an: bool) -> void:
 	f["t"] = float(f.get("t", 0.0)) + 0.5 if s == sig or sig == 0 else 0.0
 	sig = s
 	warte -= 0.5
-	if float(f.t) < (NEU_SPAET if da.any(func(e): return e[1] >= SPAET) else NEU) or warte > 0.0 or main.grossmomente.laeuft() or main.film.an:
+	if float(f.t) < NEU or warte > 0.0 or main.grossmomente.laeuft() or main.film.an:
 		return
 	warte = 20.0
 	var e: Array = da.pick_random()
