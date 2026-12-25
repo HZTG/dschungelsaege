@@ -59,7 +59,7 @@ func _host() -> void:
 	var holz: int = main.wood_store
 	# Update 195: das Fass vom Gastgeber kann der Gast nicht einpacken
 	var fass: int = main.next_piece
-	main.add_piece.rpc(fass, main.funktionen.aufstellen.typ("fass"), Vector3(-39, 0, 314), 0.0, "fass", main._pname(1))
+	main.add_piece.rpc(fass, main.funktionen.aufstellen.typ("fass"), Vector3(-39, 0, 314), 0.0, "fass", "Lena")  # beide Spiele heißen hier gleich, darum ein anderer Name
 	main._give(gast, "stuhl", 1)
 	var stand := false
 	while not has_meta("fertig") and t < 300.0:

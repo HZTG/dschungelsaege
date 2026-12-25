@@ -192,9 +192,11 @@ func selbsttest() -> Array:
 		hier = true
 		welt = true
 		m.unlocked_zone = z
+		m.prog["hecke"] = m.HECKE_TEILE - 1  # das letzte Stück der ersten Hecke
 		m.req_buy("zone")
 		if m.unlocked_zone != ENDE:
 			f.append("probe: aus Zone %d wird %d" % [z, m.unlocked_zone])
+	m.prog.erase("hecke")
 	if not gesehen() or m.money < 0.9e12:
 		f.append("probe: das Ende kam nicht oder hat Geld gekostet")
 	m.kreativ.zone(m.MAX_ZONE)

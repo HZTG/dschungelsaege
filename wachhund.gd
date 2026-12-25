@@ -9,6 +9,7 @@ const STILL_S := 15.0
 const MERKEN := 12
 
 var main: Node
+var gesagt := 0.0             # wie lange schon im Spiel, für die Meldung nach dem Einfrieren
 var bericht := ""             # vom letzten Mal, "" = alles gut
 var letztes: Array = []       # [ms, was]
 var takt := 0.0
@@ -78,6 +79,11 @@ func _process(delta: float) -> void:
 	if not wach:
 		return
 	_ereignisse()
+	if bericht != "" and gesagt >= 0.0:
+		gesagt += delta
+		if gesagt > 20.0:
+			gesagt = -1.0
+			main.notify_local("Letztes Mal ist das Spiel stehen geblieben. Den Bericht findest du unter Einstellungen, Komfort.")
 	takt -= delta
 	if takt <= 0.0:
 		takt = 1.0
