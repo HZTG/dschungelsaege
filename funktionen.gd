@@ -112,6 +112,7 @@ var einrichten: Node         # Update 182: Möbel frei stellen (haus.gd)
 var hausgast: Node           # Update 182: Besuch aus dem Camp
 var hausbesuch: Node         # Update 182: Klingel, Tür und Sitzplätze im Haus
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
+var andenken: Node          # Update 196: Globus, Opas Fotos und die Feste für volle Sammlungen
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
 var waldradio: Node         # Affe Kasimir erzählt, was ihr heute falsch gemacht habt
 var zeitkapsel: Node        # Sache und Zettel vergraben, nach zehn Spieltagen wieder ausgraben
@@ -139,7 +140,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
@@ -164,7 +165,7 @@ func _ready() -> void:
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
+			["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
@@ -797,6 +798,32 @@ func preis(f: float) -> float:
 
 func heute() -> String:
 	return Time.get_date_string_from_system()
+
+
+## Update 196: was nach der Spielzeit wiederkommt (Bandwagen, Zettelbaum, Taverne, Bonsai). FRISCH Nächte im Camp sind etwa eine Stunde.
+## seit = camp_tag() vom letzten Mal. 0 = es ist wieder so weit, auch bei alten Ständen, dort steht noch ein Datum
+const FRISCH := 5
+
+func naechte(seit: String) -> int:
+	var weg: int = main.draussen.klima.tage() - seit.trim_prefix("c").to_int()
+	return FRISCH - weg if seit.begins_with("c") and weg >= 0 and weg < FRISCH else 0
+
+
+func naechte_text(seit: String) -> String:
+	var n := naechte(seit)
+	return "Nach der nächsten Nacht im Camp geht es wieder." if n <= 1 else "In %d Nächten geht es wieder." % n
+
+
+## Host: voller Lohn nur einmal am echten Tag, danach ein Viertel. So bringt öfter spielen Spaß, aber kein Einkommen
+func tageslohn(was: String) -> float:
+	var d: Dictionary = main.prog.get("tageslohn", {})
+	if str(d.get("tag", "")) != heute():
+		d = {"tag": heute(), "da": []}
+	main.prog["tageslohn"] = d
+	if was in d.da:
+		return 0.25
+	d.da.append(was)
+	return 1.0
 
 
 func abend() -> bool:

@@ -77,15 +77,16 @@ for i in range(4):
                     pilz(n, p + v * .07 - Z * .12, .1, ROT if j % 4 else ORANGE)
                     for s in (-1, 0, 1): n.blatt(p + v * .03 + x * s * .06, x * s * .5 - Z, .28, .07, hell(GRUEN, g.uniform(.8, 1.1)), haengt=.3)
     # ---- Wappen an der Rückwand (Blender -Y), Namensbrett darunter bei z 2.36
-    m = Vector((0, -W + .02, 2.86)); x = -X
-    rund(n, m, x, Z, .4, 18, (HOLZ, HOLZ, HOLZ, HOLZ)[i]); rund(n, m + Y * .03, x, Z, .35, 18, (lin("fff0b8"), NACHT, lin("cfe9b0"), lin("bfe6d2"))[i])
+    m = Vector((0, -W + .02, 2.86)); x = -X; q_ = 1.0
+    if i == 3: m = Vector((0, -1.38, 2.72)); q_ = .68; [stange(n, (a, -1.39, 2.9), (a, -1.39, 3.12), .01, SEIL, 4) for a in (-.14, .14)]  # hier fällt das Dach nach hinten ab: das Wappen hängt an zwei Seilen davor
+    rund(n, m, x, Z, .4 * q_, 18, HOLZ); rund(n, m + Y * .03, x, Z, .35 * q_, 18, (lin("fff0b8"), NACHT, lin("cfe9b0"), lin("bfe6d2"))[i])
     if i == 0: sonne(n, m + Y * .075, x, Z, .3)
     elif i == 1: stern(n, m + Y * .075, x, Z, .27, GOLD); [stern(n, m + Y * .06 + X * a + Z * b, x, Z, .06, CREME) for a, b in ((-.25, .12), (.24, .16), (-.16, -.23), (.22, -.16))]
     elif i == 2: blume(n, m + Y * .075, x, Z, .29, ROSA)
     else:
-        rund(n, m + Y * .06 - Z * .1, x, Z, .1, 8, CREME); hut = [m + Y * .085 + X * math.cos(a) * .25 + Z * (math.sin(a) * .24 - .02) for a in (k / 8 * math.pi for k in range(9))]
+        rund(n, m + Y * .06 - Z * .1 * q_, x, Z, .1 * q_, 8, CREME); hut = [m + Y * .085 + X * math.cos(a) * .25 * q_ + Z * (math.sin(a) * .24 - .02) * q_ for a in (k / 8 * math.pi for k in range(9))]
         for a, b in zip(hut, hut[1:]): n.tri(m + Y * .1, a, b, ROT)
-        for a, b in ((-.1, .08), (.09, .11), (.0, .17)): rund(n, m + Y * .1 + X * a + Z * b, x, Z, .035, 7, WEISS)
+        for a, b in ((-.1, .08), (.09, .11), (.0, .17)): rund(n, m + Y * .1 + X * a * q_ + Z * b * q_, x, Z, .035 * q_, 7, WEISS)
     brett(n, (0, -W + .05, 2.37), X, Y, (1.0, .05, .22), HOLZ); brett(n, (0, -W + .08, 2.37), X, Y, (.92, .03, .16), CREME)
     # ---- Lampe
     if i == 0:

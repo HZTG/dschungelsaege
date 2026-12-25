@@ -3,7 +3,7 @@ extends Node3D
 ## Die leeren Zettel sind Teil vom Modell "Brett" (art/platz.py), hier kommen Bild, Text und Stand dazu.
 
 const PLATZ := [[0.8, 2.08, 0.06], [0.0, 2.14, -0.05], [-0.8, 2.1, 0.08], [0.45, 1.44, 0.07], [-0.42, 1.45, -0.04]]  # x, Höhe, Drehung wie im Modell, von vorn links oben an
-const TINTE := Color(0.24, 0.13, 0.06)
+const TINTE := Color(0.16, 0.08, 0.03)
 var main: Node
 var zettel: Array = []       # [{bild: Sprite3D, l: Label3D}]
 var sig := ""
@@ -24,11 +24,11 @@ func _ready() -> void:
 		var l := Label3D.new()
 		l.font = main.font_bold
 		l.font_size = 32
-		l.pixel_size = 0.0024
+		l.pixel_size = 0.0028
 		l.outline_size = 0
 		l.line_spacing = -6.0
 		l.modulate = TINTE
-		l.width = 240.0
+		l.width = 206.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.position = Vector3(0, -0.15, 0.002)
 		l.double_sided = false
@@ -71,14 +71,14 @@ func schreiben() -> void:
 		var tex: Texture2D = main.icon_tex(t[i][0]) if t[i][0] != "" else null
 		zettel[i].bild.texture = tex
 		if tex:
-			zettel[i].bild.pixel_size = 0.27 / tex.get_width()
+			zettel[i].bild.pixel_size = 0.31 / tex.get_width()
 		zettel[i].l.text = t[i][1]
 
 
 ## Selbsttest: auf der Wand steht genau das, was gerade zu tun ist
 func selbsttest() -> Array:
 	var alt = main.prog.get("auf")
-	main.prog["auf"] = [{"k": "holz", "z": 0, "n": 30, "have": 7}]
+	main.prog["auf"] = [{"k": "holz", "z": 1, "n": 30, "have": 7}]
 	schreiben()
 	main.prog["auf"] = alt
 	var steht: String = zettel[0].l.text

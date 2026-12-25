@@ -284,6 +284,7 @@ static func _b198(main: Node, bild: Callable) -> void:
 	bild.call("berg_fuss", b + zu * 36.0 + Vector3(0, 1.8, 0), b + Vector3(0, 7, 0))
 	bild.call("berg_oben", main.seil_top() + Vector3(-5, 3.0, 7), main.seil_top() + Vector3(0, 1.5, 0))
 	var sb: Node = main.schneeberg
+	bild.call("berg_start", sb.pfad(sb.T + 0.02, 6.0) + Vector3(0, 3.0, 0), sb.pfad(sb.T - 0.03) + Vector3(0, 0.8, 0))
 	bild.call("berg_pfad", sb.pfad(0.12) + Vector3(0, 2.0, 0), sb.pfad(0.3) + Vector3(0, 1.2, 0))
 	bild.call("berg_pfad2", sb.pfad(0.62) + Vector3(0, 2.0, 0), sb.pfad(0.78) + Vector3(0, 1.2, 0))
 	bild.call("berg_mammut", sb.pfad(sb.U_MAMMUT, 5.5) + Vector3(0, 2.4, 0), sb.eis_pos() + Vector3(0, 1.8, 0))
@@ -303,14 +304,15 @@ static func _b198(main: Node, bild: Callable) -> void:
 	camp.call("aufgaben", "Aufgaben", Vector3(0.4, 1.8, -4.6), Vector3(0, 1.7, 0), main._ensure_auftraege)
 	camp.call("ritz", "RitzTafel", Vector3(0.3, 1.8, -4.4), Vector3(0, 1.7, 0))
 	camp.call("nacht", "Schaukasten", Vector3(0.2, 1.8, -3.0), Vector3(0, 1.3, 0))
-	camp.call("fische", "FischRegal", Vector3(0.3, 1.9, 4.6), Vector3(0, 1.3, 0))
+	var regal: Transform3D = main.funktionen.seefische.node.global_transform
+	bild.call("fische", regal * Vector3(0.3, 1.9, -4.4), regal * Vector3(0, 1.3, 0))
 	camp.call("karawane", "Karawane", Vector3(2.5, 3.0, -11.0), Vector3(0, 1.0, 0))
 	camp.call("karawane_nah", "Karawane", Vector3(0.0, 1.8, -6.5), Vector3(0, 1.2, 0))
 	var wohnen := func():
 		main.unlocked_zone = 12
 		var alle := {}
 		for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
-			alle[n] = {"st": 3, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "teppich": 1, "tisch": 1}}
+			alle[n] = {"st": 2 if n in ["Lina", "Mia"] else 3, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "teppich": 1, "tisch": 1}}
 		main.prog["haus"] = alle
 	for i in 4:
 		camp.call("innen%d" % i, "Grundstueck%d" % i, Vector3(-2.9, 1.8, -1.15), Vector3(-3.0, 2.0, 2.5), wohnen)

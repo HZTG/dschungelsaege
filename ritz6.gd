@@ -216,8 +216,12 @@ func _process(delta: float) -> void:
 			(p[1] as Label3D).modulate = Color(0.22, 0.12, 0.05) if k >= 0 else Color(0.85, 0.75, 0.6)
 			if k < 0:
 				(p[1] as Label3D).text = ["Ritze deinen Namen\nin einen Baum.", "Ritze mit einem Freund\nin denselben Baum.", "Hier ist Platz für\neine Erinnerung."][mini(2, i - sa.size())]
+				(p[1] as Label3D).font_size = 44
+				(p[1] as Label3D).pixel_size = 0.0021 * minf(0.9, 330.0 / main.font_bold.get_multiline_string_size(tr(p[1].text), HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x)
 				(p[2] as Node3D).visible = false
 			else:
+				(p[1] as Label3D).font_size = 22
+				(p[1] as Label3D).pixel_size = 0.0021
 				var e: Array = sa[k]
 				(p[1] as Label3D).text = "%s\nZone %d · %s" % [" + ".join(e[0]), int(e[1]), str(e[2]).substr(5)]
 				(p[2] as Node3D).visible = (e[0] as Array).size() >= 2

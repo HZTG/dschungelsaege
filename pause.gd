@@ -13,6 +13,7 @@ var an := false
 var erlaubt := OS.get_cmdline_user_args().is_empty()  # Testläufe sollen nie stehen bleiben
 var tempo := 1.0           # time_scale vor der Pause (Zeitlupe)
 var lan_ms := 0
+var uhr_ms := 0            # bis hierhin sind die Fristen schon verschoben
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _process(_delta: float) -> void:
 		setzen(not an)
 	if not an:
 		return
+	_fristen()
 	if Engine.time_scale != 0.0:  # eine Zeitlupe ging in der Pause zu Ende
 		tempo = Engine.time_scale
 		Engine.time_scale = 0.0
@@ -51,6 +53,10 @@ func setzen(ein: bool) -> void:
 	if ein == an:
 		return
 	an = ein
+	if ein:
+		uhr_ms = Time.get_ticks_msec()
+	else:
+		_fristen()
 	var modus := Node.PROCESS_MODE_ALWAYS if ein else Node.PROCESS_MODE_INHERIT
 	for n in [main.overlay_layer, main.einladen, main.menues]:
 		if is_instance_valid(n):
@@ -61,6 +67,22 @@ func setzen(ein: bool) -> void:
 	else:
 		Engine.time_scale = tempo
 	get_tree().paused = ein
+
+
+## Update 196: Wirkungen, Ladezeiten und die Expedition rechnen mit der echten Uhr. In der Pause rückt ihr Ende deshalb in jedem Bild
+## mit, so stimmt auch, was von hier aus gespeichert wird.
+func _fristen() -> void:
+	var ms := Time.get_ticks_msec() - uhr_ms
+	uhr_ms += ms
+	for d in main.buffs.values():
+		for b in d:
+			d[b] += ms / 1000.0
+	for d in [main.my_buffs, main.faehig.bereit_ms, main.faehig.wut_ms]:
+		for k in d:
+			d[k] += ms
+	main.handwerk.axt_cd_ms += ms
+	if main.waechter.exp_ende > 0.0:
+		main.waechter.exp_ende += ms / 1000.0
 
 
 ## main bekommt in der Pause keine Eingaben: Tasten belegen und Fenster zu geht deshalb hier durch
@@ -237,11 +259,26 @@ func selbsttest() -> Array:
 	get_tree().create_timer(0.05).timeout.connect(func(): wecker[0] = true)
 	if not an or not get_tree().paused:
 		f.append("pause-an")
+	var merk: Array = [main.my_buffs.duplicate(), main.buffs.duplicate(true), main.faehig.bereit_ms.duplicate(), main.waechter.exp_ende]
+	var t_an := Time.get_ticks_msec()
+	main.buffs[1] = {"speed": t_an / 1000.0 + 60.0}
+	main.my_buffs["speed"] = t_an + 60000
+	main.faehig.bereit_ms["ab_sog"] = t_an + 20000
+	main.waechter.exp_ende = main.waechter._now() + 500.0
+	uhr_ms = t_an
 	for i in 40:
 		await get_tree().process_frame
 	OS.delay_msec(80)
 	for i in 3:
 		await get_tree().process_frame
+	var jetzt := Time.get_ticks_msec()  # Update 196: 80 ms Pause und mehr, alles hat noch gleich viel Rest
+	var rest := [main.buffs[1].speed - jetzt / 1000.0 - 60.0, (main.my_buffs.speed - jetzt - 60000) / 1000.0, (main.faehig.bereit_ms.ab_sog - jetzt - 20000) / 1000.0, main.waechter.exp_ende - main.waechter._now() - 500.0]
+	if jetzt - t_an < 80 or rest.any(func(r): return absf(r) > 0.03):
+		f.append("pause: Fristen laufen weiter %s" % [rest])
+	main.my_buffs = merk[0]
+	main.buffs = merk[1]
+	main.faehig.bereit_ms = merk[2]
+	main.waechter.exp_ende = merk[3]
 	if wecker[0] or main.autosave_acc != t0 or main.day_time != tag:
 		f.append("pause-steht %s %s" % [wecker, main.autosave_acc - t0])
 	var gast: Node = main._spawn_player(99)  # jemand kommt dazu: läuft weiter, auch mit offenem Fenster
