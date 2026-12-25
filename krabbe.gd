@@ -191,7 +191,7 @@ func _pruef() -> Array:
 
 func posen() -> void:
 	bild_plane("krabbe_plane")
-	bild_plane("krabbe_bau", {"teil": {"krabbe": 2}, "t": 480.0})
+	bild_plane("krabbe_bau", {"teil": {"krabbe": 2}, "uhr": {"krabbe": 480.0}})
 	bild("krabbe", Vector3(3.0, 0.3, -8.0), Vector3(0, 1.7, 3.0), 0.0, func():
 		winkel = PI - 0.25
 		schnapp = 0.05)

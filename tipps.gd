@@ -157,6 +157,7 @@ const TIPPS := {
 		"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
 		"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 		"Tipp: Möbel, die du im Camp aufstellst, können nur du und der Gastgeber wieder einpacken.",
+		"Tipp: Mit jeder neuen Zone wird vieles billiger. Hast du kurz davor eingekauft, bekommst du den Unterschied zurück.",
 		"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
 		"Tipp: Der Wurzelkönig zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
 		"Tipp: Kein Wächter kämpft wie der vor ihm. Schaut hin, was sich bewegt oder leuchtet, dann wisst ihr, was gegen seinen Trick hilft.",
@@ -200,7 +201,7 @@ const TIPPS := {
 		"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
 	],
 	"duell": [
-		"Tipp: Beim Holzfäller-Duell (ab Zone 4) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
+		"Tipp: Beim Holzfäller-Duell (ab Zone 3) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
 	],
 	"halle": [
 		"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.",
@@ -232,7 +233,7 @@ const TIPPS := {
 		"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
 	],
 	"expedition": [
-		"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
+		"Tipp: Am Erkundungs-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
 	],
 	"flohmarkt": [
 		"Tipp: Der Affen-Flohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.",
@@ -285,13 +286,16 @@ const TIPPS := {
 	14: [
 		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 	],
+	15: [
+		"Tipp: Ab Zone 15 stehen im Wald große Dinge für viel Geld. Jedes hat seine eigenen Bau-Kapis. Hämmer am Brett mit [E] mit, dann werden sie viel schneller fertig.",
+	],
 	20: [
 		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid. Sie beginnt, sobald alle Freunde Ja gesagt haben.",
 		"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
 		"Tipp: Im Mega-Baum baut ihr auf jeder Etage einen Halt für den Korb-Aufzug. Wer abspringt, segelt sanft nach unten und fährt wieder hoch.",
 		"Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.",
 		"Tipp: Gefundene Herzsplitter passen in das Wurzeltor am Mega-Baum. Jeder Splitter öffnet sofort eine Wurzel.",
-		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. Für 3 Sterne hauen alle mit und ihr trödelt nicht. Am Denkmal steht, wie viele Stunden ihr habt.",
 	],
 	"kugelbahn": [
 		"Tipp: Auf der Kugelbahn spielt jede Kugel eine Zeile. Vier Kugeln spielen das ganze Lied.",
@@ -302,8 +306,8 @@ const TIPPS := {
 	"nussknacker": [
 		"Tipp: Der Nussknacker hat acht Überraschungen. Einer gibt ihm die Nuss, einer zieht am Hebel.",
 	],
-	"ballon": [
-		"Tipp: Im Fesselballon haben vier Leute Platz. Oben streut ihr Blütenblätter über das Camp.",
+	"seifenblasen": [
+		"Tipp: In einer Riesen-Seifenblase hüpfst du bei jedem Schritt. Lauft gegeneinander, dann prallt ihr ab. Nach einer halben Minute macht es plopp.",
 	],
 	"spiegelhaus": [
 		"Tipp: Im Spiegel-Haus kannst du deine neue Form eine Minute lang mitnehmen. Alle anderen sehen sie auch.",

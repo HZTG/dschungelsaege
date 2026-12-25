@@ -124,7 +124,7 @@ var elefant: Node
 var kugelbahn: Node          # Update 199: Gebäude für die späten Zonen (spaetbau.gd)
 var wolkenmaschine: Node
 var nussknacker: Node
-var ballon: Node
+var seifenblasen: Node
 var spiegelhaus: Node
 var minicamp: Node
 var spieluhr: Node
@@ -151,7 +151,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "ballon", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -174,7 +174,7 @@ func _ready() -> void:
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"], ["erfahrung", "res://erfahrung.gd", "Erfahrung"],
 			["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"],
-			["kugelbahn", "res://kugelbahn.gd", "Kugelbahn"], ["wolkenmaschine", "res://wolkenmaschine.gd", "WolkenMaschine"], ["nussknacker", "res://nussknacker.gd", "Nussknacker"], ["ballon", "res://ballon.gd", "Fesselballon"], ["spiegelhaus", "res://spiegelhaus.gd", "SpiegelHaus"], ["minicamp", "res://minicamp.gd", "MiniCamp"], ["spieluhr", "res://spieluhr.gd", "Spieluhr"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
+			["kugelbahn", "res://kugelbahn.gd", "Kugelbahn"], ["wolkenmaschine", "res://wolkenmaschine.gd", "WolkenMaschine"], ["nussknacker", "res://nussknacker.gd", "Nussknacker"], ["seifenblasen", "res://seifenblasen.gd", "SeifenWanne"], ["spiegelhaus", "res://spiegelhaus.gd", "SpiegelHaus"], ["minicamp", "res://minicamp.gd", "MiniCamp"], ["spieluhr", "res://spieluhr.gd", "Spieluhr"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
@@ -857,7 +857,7 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, ballon, spiegelhaus, minicamp, spieluhr]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
@@ -866,7 +866,7 @@ func selbsttest() -> Array:
 	f.append_array(sprechblasen.selbsttest())
 	f.append_array(aufstellen.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, ballon, spiegelhaus, minicamp, spieluhr]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

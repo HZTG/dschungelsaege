@@ -1,4 +1,4 @@
-# Update 199: sieben neue Gebäude für die späten Zonen (kugelbahn.gd, wolkenmaschine.gd, nussknacker.gd, ballon.gd, spiegelhaus.gd,
+# Update 199: sieben neue Gebäude für die späten Zonen (kugelbahn.gd, wolkenmaschine.gd, nussknacker.gd, seifenblasen.gd, spiegelhaus.gd,
 # minicamp.gd, spieluhr.gd) -> models/spaetbauten.glb und icons/sb_*.png. Vorne = Blender +Y (Godot -Z).
 # Das Material zeigt beide Seiten (blickfang.gdshader), darum nie zwei Flächen genau aufeinander.
 # Mit Ordner als Aufruf-Wert: nur Vorschau-Bilder. Maße, die im Spiel gebraucht werden, stehen auch in den gd-Dateien.
@@ -140,29 +140,18 @@ for s in (-1, 1): stange(n, (s * .05, .5, .34), (s * .1, .56, .52), .02, HAUT, 4
 fertig(n, "UeSchnecke")
 n = neu(41); n.kugel((0, 0, .35), .32, 10, 7, glut(GOLD), 0, 1, 1.15); fertig(n, "UeGoldnuss")
 
-# ================================ Fesselballon: Korb-Ursprung = Korbboden, Hülle gehört dazu
-n = neu(50)
-def ball(z): t = z / 6.4; return max(.02, 3.0 * math.sin(math.pi * min(1, .1 + .9 * t) ** 1.25) ** .72) if t < 1 else .02
-S = 16; zs = [0, .5, 1.1, 1.9, 2.8, 3.7, 4.6, 5.4, 6.0, 6.35]
-for a, b in zip(zs, zs[1:]):
-    for i in range(S):
-        u, v = i / S * 360, (i + 1) / S * 360; c = [ROT, CREME, BLAU, CREME][i % 4]; c = GOLD if 2.8 <= a < 3.7 and i % 2 == 0 else c
-        ra, rb = [max(.05, 3.0 * math.sqrt(max(0, 1 - ((z - 3.6) / 3.6) ** 2)) if z > 3.6 else .75 + 2.25 * math.sin(z / 3.6 * math.pi / 2)) for z in (a, b)]
-        n.viereck(P(v, ra, a + 3.4), P(u, ra, a + 3.4), P(u, rb, b + 3.4), P(v, rb, b + 3.4), hell(c, .9 + .03 * i % 3 * .04))
-n.kugel((0, 0, 9.8), .7, 10, 4, ROT, .5, 1, .5)
-for w in range(0, 360, 45): stange(n, P(w, .75, 3.45), P(w, 1.0, 1.1), .025, RINDE, 4)
-fass(n, ((3.3, .72), (3.45, .8), (3.55, .75)), HOLZ, 16, False)
-fertig(n, "BallonHuelle")
-n = neu(51); fass(n, ((0, .95), (.02, 1.05), (.55, 1.12), (1.05, 1.15), (1.12, 1.2), (1.18, 1.15), (1.18, 1.02), (.1, .92)), lambda p: hell(HELL if int(p.z * 7) % 2 else HELL2, random.uniform(.9, 1.05)), 16, True)
-for w in range(0, 360, 60): n.klump(P(w + 30, 1.25, .75), .2, bunt(HELL2), 1.3, .1)
-for w in range(0, 360, 30): n.blatt(P(w, 1.18, 1.15), P(w, .4, -1), .3, .16, [ROT, GOLD][w // 30 % 2])
-fertig(n, "BallonKorb")
-n = neu(52); fass(n, ((0, 3.6), (.2, 3.55), (.2, 2.2), (.3, 2.15), (.3, .001)), bunt(HELL, HOLZ), 20, False)
-for s in (-1, 1): brett(n, (s * 1.0, -2.3, .75), Y, Z, (.9, 1.2, .14), HOLZ)
-n.rohr([(-.9, -2.3, .95), (.9, -2.3, .95)], [.38, .38], 12, bunt(HELL2, RINDE), True, True); n.rohr([(1.1, -2.3, .95), (1.45, -2.3, .95)], [.05, .05], 5, EISEN); stange(n, (1.45, -2.3, .95), (1.45, -1.9, 1.2), .06, EISEN)
-for i in range(3): brett(n, (0, 2.0 + .5 * i, .24 - .08 * i), X, Y, (1.6, .5, .1), HELL)
-for w in (60, 120, 240, 300): stange(n, P(w, 3.2, .02), P(w, 3.2, 1.2), .07, HOLZ); n.kugel(P(w, 3.2, 1.25), .13, 7, 4, [ROT, GOLD][w // 60 % 2])
-fertig(n, "BallonPlatz")
+# ================================ Seifen-Wanne: Zuber mit Schaum, Ring am Arm (kippt hinten bei y = -1.9 in seifenblasen.gd)
+n = neu(50); boden(n, 6.6, 6.2)
+fass(n, ((.08, 1.75), (.9, 2.05), (1.1, 2.1), (1.1, 1.92), (.8, 1.88)), lambda p: hell(HELL if int((math.degrees(math.atan2(p.x, p.y + .3)) + 180) / 15) % 2 else HOLZ, random.uniform(.93, 1.06)), 24, True, (0, -.3))
+for z in (.3, .85): fass(n, ((z - .07, 1.79 + z * .3), (z - .07, 1.86 + z * .3), (z + .07, 1.89 + z * .3), (z + .07, 1.82 + z * .3)), KUPFER, 24, False, (0, -.3))
+for i in range(34): w = i * 137.5; r = 1.6 * math.sqrt(i / 34); n.klump(Vector((0, -.3, .95)) + P(w, r, random.uniform(0, .22)), random.uniform(.3, .46), bunt(hell(WEISS, .92), lin('cfe9f5')), .8, .08)
+brett(n, (0, 1.9, .62), X, Z, (2.5, .5, .1), BLAU)
+for s in (-1, 1): stange(n, (s * 2.6, -1.9, .02), (s * 2.6, -1.9, 1.1), .14, HOLZ); n.kugel((s * 2.6, -1.9, 1.2), .2, 8, 5, GOLD); n.klump((s * 2.4, 1.9, .3), .3, bunt([ROT, GRUEN][s > 0]), .7, .06)
+fertig(n, "SeifenWanne")
+n = neu(51); m = Vector((0, 0, 3.0)); kr = [m + Vector((math.cos(a / 24 * TAU) * 1.5, 0, math.sin(a / 24 * TAU) * 1.5)) for a in range(25)]
+n.rohr(kr, [.12] * 25, 7, lambda p: ROT if int(math.degrees(math.atan2(p.z - 3, p.x)) + 180) // 30 % 2 else CREME, False)
+stange(n, (0, 0, .1), (0, 0, 1.42), .13, HOLZ); stange(n, (-2.5, 0, .7), (2.5, 0, .7), .09, EISEN)
+fertig(n, "SeifenRing")
 
 # ================================ Spiegel-Haus: fünf Nischen im Abstand 1.9, Glas bei y = .55, Rückwand -1.2
 n = neu(60); boden(n, 10.0, 4.2)
@@ -240,7 +229,7 @@ BILDER = {
     "kugel": ([("KugelTurm", EINS), ("KugelSchale", T((2.95, 2.5, .15))), ("KugelKorb", T((-1.0, 2.5, .18)))] + [("KlangStab", T((-2.3 + i * .62, 2.5, 1.28 - i * .085))) for i in range(8)], (.5, 1.6, .35)),
     "wolke": ([("WolkenKessel", EINS), ("Blasebalg", T((2.1, .9, .3))), ("Wolke0", T((0, -.4, 7.2)) @ Matrix.Scale(1.4, 4))], (.3, 1.6, .2)),
     "nuss": ([("NkLeib", EINS), ("NkKiefer", T((0, .55, 3.95)) @ R(-.5, 4, 'X')), ("NkHebel", T((-1.7, .6, .4)) @ R(-.4, 4, 'Y')), ("NussKorb", T((1.9, 1.6, .18)))], (.35, 1.6, .15)),
-    "ballon": ([("BallonPlatz", EINS), ("BallonHuelle", T((0, 0, .3))), ("BallonKorb", T((0, 0, .3)))], (.4, 1.6, .15)),
+    "seife": ([("SeifenWanne", EINS), ("SeifenRing", T((0, -1.9, .1)))], (.4, 1.6, .3)),
     "spiegel": ([("SpiegelHaus", EINS)], (.25, 1.6, .3)),
     "mini": ([("MiniTisch", EINS)] + [("MiniHaus%d" % (i % 5), T(P(i * 27, .9 + .4 * (i % 4), .81))) for i in range(24)], (.4, 1.6, .35)),
     "uhr": ([("UhrKasten", EINS), ("UhrScheibe", T((0, 0, .72))), ("UhrDeckel", T((0, -3.0, .92)) @ R(math.radians(80), 4, 'X')), ("UhrKurbel", T((3.3, 0, .55)))] + [("UhrFigur%d" % i, T(P(i * 72, 2.0, .82))) for i in range(5)], (.3, 1.6, .45)),

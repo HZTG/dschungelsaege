@@ -1,5 +1,5 @@
 extends "res://mitfahrt.gd"
-## Update 199: Grundlage der sieben Gebäude für die späten Zonen (kugelbahn, wolkenmaschine, nussknacker, ballon, spiegelhaus, minicamp,
+## Update 199: Grundlage der sieben Gebäude für die späten Zonen (kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp,
 ## spieluhr). Sie stehen auf festen Plätzen im Lagerplan und werden über baustellen.gd gebaut. Der Host entscheidet, alle rechnen gleich weiter,
 ## wer dazukommt, bekommt den Stand (mitfahrt.gd). Kein Geld, keine Prozente: nur zum Tun und Staunen.
 
