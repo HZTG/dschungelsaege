@@ -720,6 +720,7 @@ func _ready() -> void:
 	if not Engine.has_meta("start_ms"):
 		Engine.set_meta("start_ms", Time.get_ticks_msec())  # Programm-Start bis Menü, für die Ruckel-Messung (ruckel.gd)
 	_einstellungen_lesen()  # vor dem Menü: es zeigt Name, Aussehen und letzte Welt
+	komfort.zeichnen()
 	_build_ui()
 	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
 	seele.name = "UiSeele"

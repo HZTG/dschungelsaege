@@ -56,7 +56,6 @@ func _ready() -> void:
 	haenger.name = "Haenger"
 	haenger.main = main
 	add_child(haenger)
-	zeichnen()
 
 
 ## Handy: Manche Grafikkarten ziehen riesige Flächen durchs Bild. Dann hilft die ältere Art zu zeichnen (OpenGL statt Vulkan).
