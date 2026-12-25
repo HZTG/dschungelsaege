@@ -78,6 +78,7 @@ var stoff_nr := 0
 var pause := 3.0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
+var fertig := DisplayServer.get_name() == "headless"  # einmal ganz durch: erst dann ist die Welt so schnell, wie sie wird
 var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
 
 

@@ -8109,6 +8109,10 @@ func _check_update(sofort := true) -> void:
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
 		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
+		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
+			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
+		return
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -9851,7 +9855,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -9901,11 +9905,18 @@ func _load_settings() -> void:
 
 var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
 var aq_n := 0
+var aq_gut := 0             # so oft lief es schon 10 s lang flüssig, seit die Grafik einfacher ist
+const AQ_GUT := 30          # fünf Minuten
 
 
 ## Läuft das Spiel 10 s lang zu langsam, geht die Grafik eine Stufe runter. Wer selbst eine Stufe wählt, behält sie (cfg.auto_q).
+## Update 196: läuft es danach fünf Minuten lang flüssig, geht sie eine Stufe zurück, höchstens bis zum Start-Wert. Wird es damit wieder
+## zu langsam, bleibt sie für immer unten (cfg.auto_q_hoch: 0 = noch nie erhöht, 1 = erhöht, 2 = ging nicht gut), sonst springt sie hin und her.
 func _auto_quali(delta: float, aktiv: bool) -> void:
-	if not cfg.auto_q or int(cfg.quality) <= 0:
+	if not cfg.auto_q or (netze and not netze.fertig):  # solange die Welt noch aufgeräumt wird, sagt das Tempo nichts
+		return
+	var hoch: bool = int(cfg.quality) < (1 if mobile else 2) and int(cfg.auto_q_hoch) < 2
+	if int(cfg.quality) <= 0 and not hoch:
 		return
 	aq_t += delta
 	if aq_t < 0.0:
@@ -9924,13 +9935,23 @@ func _auto_quali(delta: float, aktiv: bool) -> void:
 	aq_t = 0.0
 	aq_n = 0
 	if fps >= soll:
+		if hoch and fps >= minf(soll * 1.3, (int(cfg.fps) if int(cfg.fps) > 0 else 60) * 0.95):
+			aq_gut += 1
+		if aq_gut < AQ_GUT:
+			return
+		aq_gut = 0
+		cfg.auto_q_hoch = 1
+		_set_cfg("quality", int(cfg.quality) + 1)
+		notify_local("Das Spiel läuft jetzt flüssig. Die Grafik ist wieder schöner.")
+		return
+	aq_gut = 0
+	if int(cfg.quality) <= 0:
 		return
 	aq_t = -5.0
+	if int(cfg.auto_q_hoch) == 1:
+		cfg.auto_q_hoch = 2
 	_set_cfg("quality", int(cfg.quality) - 1)
-	if not cfg.auto_q_gesagt:
-		cfg.auto_q_gesagt = true
-		_save_settings()
-		notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
+	notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
 
 
 func _save_settings() -> void:
@@ -10968,7 +10989,20 @@ func _selftest() -> void:
 				if int(cfg.quality) < (stufen.back() if stufen else 2):
 					break
 			stufen.append(int(cfg.quality))
+		# Update 196: runter, nach fünf flüssigen Minuten einmal hoch, nach dem zweiten Rückfall nie mehr
+		cfg.merge({"quality": 2, "auto_q": true, "auto_q_hoch": 0, "fps": 60}, true)
+		aq_gut = 0
+		var verlauf := []
+		for x in [[0.05, 11.0], [1.0 / 60.0, 280.0], [1.0 / 60.0, 40.0], [0.05, 12.0], [1.0 / 60.0, 900.0]]:
+			aq_t = minf(aq_t, 0.0)
+			aq_n = 0
+			for bild in int(x[1] / x[0]):
+				_auto_quali(x[0], true)
+			verlauf.append(int(cfg.quality))
+		if verlauf != ([1, 1, 1, 0, 1] if mobile else [1, 1, 2, 1, 1]):
+			fails.append("auto-grafik hoch " + str(verlauf))
 		cfg.merge(alt_cfg, true)
+		aq_gut = 0
 		aq_t = -30.0
 		_apply_settings()
 		_save_settings()

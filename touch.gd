@@ -22,8 +22,7 @@ const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Re
 const TIPPS := ["Tipp: Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
 	"Tipp: Halt den Axt-Knopf und wisch dabei mit demselben Finger: So hackst du und schaust dich gleichzeitig um.",
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
-	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles andere.",
-	"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate)."]
+	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles andere."]
 const TUT := ["act", "maus", "taste", "tu", "bleibt"]  # was ein Knopf tun kann
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
