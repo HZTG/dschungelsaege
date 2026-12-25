@@ -238,17 +238,17 @@ func bauen() -> void:
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
 	kopf = _lbl(vt, 21 if main.mobile else 25, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
-	text = _lbl(vt, 18, Color(1, 0.97, 0.9))
-	ort = _lbl(vt, 18, Color(0.65, 1.0, 0.5), true)
+	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
+	ort = _lbl(vt, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
 	strich = ColorRect.new()
 	strich.color = Color(1, 0.9, 0.6, 0.25)
 	strich.custom_minimum_size.y = 2
 	v.add_child(strich)
-	kauf = _lbl(v, 17, Color(0.65, 1.0, 0.5))
+	kauf = _lbl(v, 20 if main.mobile else 17, Color(0.65, 1.0, 0.5))
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
-	spar_lbl = _lbl(spar_box, 18, Color(1, 0.97, 0.9))
+	spar_lbl = _lbl(spar_box, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
 	balken = ProgressBar.new()
 	balken.show_percentage = false
 	balken.max_value = 1.0
@@ -346,7 +346,8 @@ func _zeigen() -> void:
 		kopf.autowrap_mode = TextServer.AUTOWRAP_OFF if klein else TextServer.AUTOWRAP_WORD_SMART  # aus = eine Zeile mit drei Punkten
 		bild.custom_minimum_size = Vector2.ONE * (34 if klein else 44)
 		kopf.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if klein else TextServer.OVERRUN_NO_TRIMMING
-		kasten.custom_minimum_size.x = 0.0 if klein else breite()
+		ort.autowrap_mode = kopf.autowrap_mode
+		kasten.custom_minimum_size.x = 270.0 if klein else breite()
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
 		spar_lbl.text = tr("Du sparst für: %s" % spar.name)

@@ -10,6 +10,11 @@ func messen() -> void:
 	main.cfg.auto_q = false
 	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
+	if "--ladetest" in OS.get_cmdline_user_args():
+		while not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		print("MESSLADEN netze fertig=%s nach %d ms" % [main.netze.fertig, int(Engine.get_meta("lade_ms"))])
+		return
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
@@ -115,6 +120,9 @@ func _lauf() -> void:
 		main.zonen.sofort(ab)
 		await _warte(12.0)
 		get_viewport().disable_3d = true
+		if main.mobile:
+			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+		var stand := {}
 		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
 		for n: Node in [main] + main.find_children("*", "", true, false):
 			if n != self and n.get_script() and n.is_processing() and n.has_method("_process"):
@@ -154,6 +162,16 @@ func _lauf() -> void:
 			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0
 			mal[2] += skript * 1000.0
 			zeiten.append(dt * 1000.0)
+			var neu := {"event": main.world_event, "besondere": main.specials.size(), "chunks": main.chunk_vis.size(), "gespeichert": main.netzwelt.speicher_ms, "meldung": str(main.meld.jetzt.get("text", "")), "fenster": main.fen_takt.neubauten,
+				"modelle": main._glb_cache.keys()}
+			var was := []
+			for k in neu:
+				if stand.has(k) and str(stand[k]) != str(neu[k]):
+					was.append(k if k != "modelle" else "modelle " + str(neu[k].filter(func(x): return not x in stand[k])))
+			stand = neu
+			je["neu: " + str(was)] = 1
+			if skript > 8.0:
+				print("MESSGRUND %s %.1fs %.1f ms %s %s" % [l[0], (jetzt - start) / 1000000.0, skript, _oben(je, 2), was])
 			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
 		for k in knoten:
 			if is_instance_valid(k[0]):

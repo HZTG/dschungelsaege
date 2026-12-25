@@ -5288,7 +5288,7 @@ func _fill_overlay() -> void:
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
-	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar"]
+	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel"]
 	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
 		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
@@ -5397,7 +5397,10 @@ func _fill_overlay_inner() -> void:
 		_fill_inventar()
 		return
 	if overlay_kind == "ruckel":
-		komfort.ruckel.karte(_card(overlay_body))
+		var rk := VBoxContainer.new()
+		rk.add_theme_constant_override("separation", 6)
+		_card(overlay_body).add_child(rk)
+		komfort.ruckel.karte(rk)
 		return
 	if overlay_kind == "einstellungen":
 		_fill_settings()
@@ -5720,9 +5723,8 @@ func _process(delta: float) -> void:
 	_feuer_flackern()
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
 		if mobile:
-			if netze == null or netze.fertig:
-				tempo.takten(delta)
-				tempo.tick(delta, get_window().has_focus())
+			tempo.takten(delta)
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_parrot_visuals(delta)
@@ -5733,7 +5735,7 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if compass and in_game:
+	if compass and in_game and (not mobile or Engine.get_process_frames() % 2 == 0):
 		compass.queue_redraw()
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -5845,6 +5847,8 @@ func _update_hud(delta: float) -> void:
 		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
+	if mobile:  # Runde 201: auf dem kleinen Bild nur das Nötigste, dafür größer. Name der Zone und Wetter stehen auf der Karte
+		info = "Zone %d · %s" % [unlocked_zone, _clock().left(5)] + ("   ·   %d FPS" % Engine.get_frames_per_second() if cfg.show_fps else "")
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
 		if not mobile:
 			_kompass_groesse()
@@ -10636,12 +10640,16 @@ func _fill_settings() -> void:
 	_card(overlay_body).add_child(g)
 	match einst_tab:
 		0:
+			if mobile:  # Runde 201: das Wichtigste zuerst, am Handy sieht man nur drei Zeilen
+				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
+				if in_game:
+					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
+						open_overlay("")
+						komfort.ruckel.schalten(not komfort.ruckel.an))
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
-			if mobile:
-				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
-			else:
+			if not mobile:
 				_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
 					cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
 					_set_cfg("quality", i))
@@ -10664,10 +10672,6 @@ func _fill_settings() -> void:
 				_settings_check(g, "Vollbild", "vollbild")
 			if mobile:
 				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Grafik auf Automatisch oder Flüssig. Hilft das nicht, miss eine Minute und schick uns ein Foto vom Ergebnis.")
-				if in_game:
-					_btn(overlay_body, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckel-Messung starten", true, func():
-						open_overlay("")
-						komfort.ruckel.schalten(not komfort.ruckel.an))
 			else:
 				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
@@ -13612,6 +13616,7 @@ func _shot() -> void:
 		hud2.hinweis_posen()
 	if "--handybild" in args and mobile:
 		touch.posen()
+		tempo.posen()
 	if "--handymess" in args:
 		var hm: Node = load("res://handymess.gd").new()
 		hm.main = self
@@ -14966,7 +14971,7 @@ func lightning(pos: Vector3) -> void:
 func _event_visuals() -> void:
 	if rain == null:
 		rain = CPUParticles3D.new()
-		rain.amount = 700
+		rain.amount = 300 if mobile else 700  # jeder Tropfen wird auf dem Prozessor gerechnet
 		rain.lifetime = 0.95
 		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		rain.emission_box_extents = Vector3(16, 3, 16)
@@ -15925,7 +15930,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -23123,7 +23128,7 @@ func perf_tune() -> void:
 				s3.set_meta("perf", true)
 				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 200.0 * weit)
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * (130.0 if mobile else 200.0) * weit)  # Handy: mit weniger Bildpunkten schon früher
 				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
 					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
 			elif x is CPUParticles3D:

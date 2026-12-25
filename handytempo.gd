@@ -147,8 +147,12 @@ const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptier
 	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
 
 
+var gesucht := false
+
+
 func takten(delta: float) -> void:
-	if gebremst.is_empty():
+	if not gesucht:
+		gesucht = true
 		for n: Node in main.find_children("*", "", true, false):
 			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
 				n.set_process(false)
@@ -203,6 +207,25 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 			mmi.material_override = (st[1] if rinde else st[0]) if ist else (main.bark_shader if rinde else main.leaf_shader)
 
 
+## Kontrollbilder (--handybild)
+func posen() -> void:
+	var weg: Vector3 = main.station_pos.muehle + Vector3(4, 0.6, 8.5)
+	main.shot_posen.append(["h201_grafik", func():
+		main._pose(weg, weg + Vector3(-3, 0, -6), -0.1)
+		main.einst_tab = 0
+		main.open_overlay("einstellungen")])
+	main.shot_posen.append(["h201_ruckel", func():
+		var ru: Node = main.komfort.ruckel
+		main.open_overlay("")
+		ru.schalten(true)
+		await main.get_tree().create_timer(4.0).timeout
+		ru.schalten(false)])
+	main.shot_posen.append(["h201_ziel_zu", func():
+		main.open_overlay("")
+		main.hud2.quests.gleich_s = INF])
+	main.shot_posen.append(["h201_ziel_auf", func(): main.hud2.quests.tippen()])
+
+
 # ---------------------------------------------------------------- Prüfung
 
 func selbsttest() -> Array:
@@ -214,6 +237,7 @@ func selbsttest() -> Array:
 	ruhig = 0.0
 	seit_hoch = INF
 	var lauf := func(schritt: float, sekunden: float) -> Array:
+		_neu(0.0)
 		for i in int(sekunden / schritt):
 			tick(schritt, true)
 		return [int(main.cfg.quality), int(main.cfg.spar)]
@@ -223,9 +247,11 @@ func selbsttest() -> Array:
 		f.append("handytempo Automatik " + str(ist))
 	if lauf.call(1.0 / 20.0, 4.0) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
 		f.append("handytempo springt hin und her")
-	lauf.call(1.0 / 60.0, 1.0)
+	_neu(0.0)
 	tick(2.0, true)  # ein einzelner Hänger
-	if lauf.call(1.0 / 60.0, 3.0) != [0, 0]:
+	for i in 200:
+		tick(1.0 / 60.0, true)
+	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
 		f.append("handytempo: ein Hänger senkt die Grafik")
 	waehlen(3)
 	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 0] or auto_name() != 3:

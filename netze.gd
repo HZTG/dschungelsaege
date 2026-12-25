@@ -181,7 +181,7 @@ func _abraeumen() -> void:
 	for n in netze:
 		if n.an == 0:
 			leer[n] = true
-	if leer.is_empty():
+	if leer.size() < (12 if main.mobile else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
 		return
 	for t in teile:
 		if is_instance_valid(t.mi):
@@ -275,7 +275,7 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 func _schritt() -> int:
 	if eilig:
-		return SCHRITT_EILIG
+		return SCHRITT_EILIG * (3 if main.mobile else 1)
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
