@@ -2,7 +2,7 @@ extends Node
 ## Update 132 Bonsai: jeder Spieler hat einen eigenen kleinen Baum auf der Bonsai-Bank (vier Plätze, siehe natur.gd).
 ## [E] am eigenen Baum: Fenster zum Formen (Stamm biegen, Äste schneiden, drehen, Sorte, Schale). Jede Änderung sieht man sofort.
 ## Gießen geht einmal am (echten) Tag, davon wächst er. Er verwelkt nie. Freunde dürfen mitgießen. Nur Zierde, kein Bonus.
-## Daten: main.prog.bonsai {name: {art, bieg:[3], ast:[5], dreh, schale, tage, giess:"JJJJ-MM-TT"}}
+## Daten: main.prog.bonsai {name: {art, bieg:[3], ast:[5], dreh, schale, tage, giess: Camp-Tag}}
 
 var main: Node
 var fk: Node
@@ -72,10 +72,10 @@ func req_giessen(who: String) -> void:
 		return
 	var s: int = main._sender()
 	var d: Dictionary = alle()[who]
-	if str(d.giess) == fk.heute():
-		main._tell(s, "Die Erde ist noch feucht. Ab Mitternacht (echte Uhr) darf wieder gegossen werden.")
+	if fk.naechte(str(d.giess)) > 0:
+		main._tell(s, "Die Erde ist noch feucht. " + fk.naechte_text(str(d.giess)))
 		return
-	d.giess = fk.heute()
+	d.giess = fk.camp_tag()
 	d.tage = int(d.tage) + 1
 	main.sync_prog.rpc(main.prog)
 	fx.rpc(who, "giessen")
@@ -312,7 +312,7 @@ func karte(i: int) -> void:
 	var s := "[b]Eine leere Schale für dich[/b]\nPflanz einen kleinen Baum. Er wächst über viele Tage."
 	if who != "":
 		var d: Dictionary = alle()[who]
-		s = "[b]%ss Bonsai[/b]  ·  %s\nGewachsen: %d %%  ·  %s" % [who, ARTEN[int(d.art)][0], int(wuchs(d) * 100.0), "heute schon gegossen" if str(d.giess) == fk.heute() else "hat heute Durst"]
+		s = "[b]%ss Bonsai[/b]  ·  %s\nGewachsen: %d %%  ·  %s" % [who, ARTEN[int(d.art)][0], int(wuchs(d) * 100.0), "schon gegossen" if fk.naechte(str(d.giess)) > 0 else "hat Durst"]
 	fk.karte(orte[i].n.global_position + Vector3(0, 1.75, 0), "pc_beet", s)
 
 
@@ -322,8 +322,8 @@ func fenster(o: Control) -> void:
 	var d: Dictionary = alle().get(ich(), {})
 	if d.is_empty():
 		return
-	var durst: bool = str(d.giess) != fk.heute()
-	var kk: PanelContainer = gs.kachel(o, "pc_beet", Color(0.6, 0.85, 0.5), ARTEN[int(d.art)][0], "%d Mal gegossen. Vergessen macht nichts, er wartet." % int(d.tage), [["Gießen" if durst else "Heute schon", durst, func(): req_giessen.rpc_id(1, ich())]], "card_max" if durst else "card", -1, true)
+	var durst: bool = fk.naechte(str(d.giess)) == 0
+	var kk: PanelContainer = gs.kachel(o, "pc_beet", Color(0.6, 0.85, 0.5), ARTEN[int(d.art)][0], "%d Mal gegossen. Vergessen macht nichts, er wartet." % int(d.tage), [["Gießen" if durst else "Noch feucht", durst, func(): req_giessen.rpc_id(1, ich())]], "card_max" if durst else "card", -1, true)
 	gs.balken(gs.spalte(kk), wuchs(d), 1.0, "%d %% gewachsen" % int(wuchs(d) * 100.0))
 	var zwei: GridContainer = gs.raster(o)
 	var c: VBoxContainer = gs.blatt(zwei)

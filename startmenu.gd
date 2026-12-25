@@ -251,7 +251,9 @@ func _los(i: int, laden: bool) -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 	main.anfang.neu = not laden  # Update 158: Holzfäller gestalten, Szene, erster Baum
-	main._host(laden)
+	await main._host(laden)
+	if not main.in_game and main.menues:  # hat nicht geklappt, der Grund steht im Menü
+		main.menues.lade_weg()
 
 
 func _neu(i: int) -> void:

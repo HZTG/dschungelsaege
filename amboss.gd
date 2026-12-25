@@ -206,9 +206,9 @@ func _kohlen_bauen() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = stueck
-		mm.instance_count = 34 if glueht else 70
+		mm.instance_count = 44 if glueht else 100
 		for i in mm.instance_count:
-			var p := Vector2(rng.randf_range(-0.55, 0.55), rng.randf_range(-0.45, 0.45))
+			var p := Vector2(rng.randf_range(-0.55, 0.62), rng.randf_range(-0.45, 0.45))
 			var rand := clampf(p.length() / 0.5, 0.0, 1.0)
 			mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.7, 1.25)),
 				Vector3(P_GLUT.x - 0.05 + p.x, P_GLUT.y - 0.03 + rand * (0.03 if glueht else 0.06), P_GLUT.z + p.y)))

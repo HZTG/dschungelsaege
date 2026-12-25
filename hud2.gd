@@ -604,6 +604,37 @@ static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
 	return ort
 
 
+## Kontrollbilder (--hinweisbild): liegt der Hinweis auf dem Titel vom Schild?
+func hinweis_posen() -> void:
+	var m = main
+	m.cfg.sprache = 0
+	m.SPRACHE.setzen(0)
+	m.unlocked_zone = 6
+	m.money = 1e6
+	var h = m.halle
+	var w: Node3D = m.funktionen.wetterwette.node
+	for e in [["karten", h.hall, h.HL_POS], ["huetchen", h.hall, h.HUT_POS], ["wetter", w, Vector3(0, 0, -0.6)]]:
+		if e[1] == null:
+			continue
+		for hoch in [1.3, 2.1]:
+			m.shot_posen.append(["hinweis_%s_%d" % [e[0], int(hoch * 10)], func():
+				m.day_time = 0.5
+				var n: Node3D = e[1]
+				m._pose(n.global_transform * (e[2] + Vector3(0.3, 0.3, -2.0)), n.global_transform * (e[2] + Vector3(0, hoch, 0)), 0.05)
+				m.local_player.pitch = atan2(hoch - 1.6, 2.0)])
+
+
+## Titel auf Schildern bleiben lesbar: der Hinweis rutscht darunter. Ist bis unten nichts frei, bleibt er, wo er war
+static func _unter_schrift(ort: Vector2, gr: Vector2, felder: Array, tief: float) -> float:
+	var y := ort.y
+	for n in felder.size() + 1:
+		var im_weg := felder.filter(func(r): return r.intersects(Rect2(Vector2(ort.x, y) - gr * 0.5, gr)))
+		if im_weg.is_empty():
+			return y if y <= tief else ort.y
+		y = im_weg[0].end.y + gr.y * 0.5 + 6.0
+	return ort.y
+
+
 ## Links neben die Info-Karte, und wenn dort kein Platz ist, darunter
 static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
 	if not karte.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
@@ -641,6 +672,15 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
+		if blasen:
+			var mal: Vector2 = bild / Vector2(cam.get_viewport().get_visible_rect().size)
+			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
+			for l in blasen.schilder:
+				var r: Rect2 = blasen.schrift_rect(cam, l)
+				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
+					felder.append(Rect2(r.position * mal, r.size * mal))
+			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
 	var rand := pill.size * 0.5 + Vector2(16, 16)
