@@ -1526,7 +1526,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+	if pname != roh_name and not has_meta("getauft"):  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
 		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
