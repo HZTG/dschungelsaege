@@ -30,7 +30,7 @@ const KARTEN := {
 	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
 }
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
-const STEIN_POS := Vector3(-32, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
+const STEIN_POS := Vector3(-31, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -712,7 +712,7 @@ func _vis() -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = main.glb_mesh(GLB, "WStein")
 		var seite := -1.0 if k % 2 == 0 else 1.0
-		m.position = STEIN_POS + Vector3(seite * (4.6 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
+		m.position = STEIN_POS + Vector3(seite * (5.2 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
 		for i in m.mesh.get_surface_count():  # die Rune soll blau leuchten und nicht weiß wie ein Bildschirm
 			var st := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if st and st.emission_enabled:
