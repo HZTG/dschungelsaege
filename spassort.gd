@@ -34,6 +34,7 @@ const BAND := [
 	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 	# Update 198
 	["wanderstempel", 5, "An euren geheimen Orten wohnt jetzt die Maus Mila. Geht noch einmal hin, sie hat einen Stempel für euch!"],
+	["trudeband", 11, "Schildkröte Trude mag eure Musik. Auf der nächsten Tour trägt sie der Band die schweren Sachen!"],
 	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
 	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
 ]

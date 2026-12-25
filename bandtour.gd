@@ -179,10 +179,17 @@ func _messen() -> void:
 
 ## Punkt nach u (0 bis 1) der Strecke, sanft anfahren und bremsen
 func punkt(u: float) -> Vector3:
+	return bei_m(meter(u))
+
+
+func meter(u: float) -> float:
 	var s := clampf(u, 0.0, 1.0)
 	var q := 0.04
 	s = (s * s / (2.0 * q) if s < q else (s - q / 2.0 if s < 1.0 - q else 1.0 - q - (1.0 - s) * (1.0 - s) / (2.0 * q))) / (1.0 - q)
-	var m := s * lang[-1]
+	return s * lang[-1]
+
+
+func bei_m(m: float) -> Vector3:
 	var i := clampi(lang.bsearch(m), 1, strecke.size() - 1)
 	return strecke[i - 1].lerp(strecke[i], clampf((m - lang[i - 1]) / maxf(0.01, lang[i] - lang[i - 1]), 0.0, 1.0))
 
@@ -222,10 +229,15 @@ func req_mit(an: bool) -> void:
 		return
 	var neu: Array = mit.filter(func(p): return p != s)
 	if an:
-		if not faehrt() or mit.size() >= SITZ.size() or s in mit or main._player(s) == null or main._player(s).global_position.distance_to(wagen_ort()) > 9.0:
+		if not faehrt() or mit.size() >= plaetze_n() or s in mit or main._player(s) == null or main._player(s).global_position.distance_to(wagen_ort()) > (9.0 if not fk.trudeband.dabei() else 18.0):
 			return
 		neu.append(s)
 	sitze.rpc(neu)
+
+
+## Zwei Plätze hinten am Wagen, zwei auf Trude, wenn sie mitkommt (trudeband.gd)
+func plaetze_n() -> int:
+	return SITZ.size() + (2 if fk.trudeband.dabei() else 0)
 
 
 func wagen_ort() -> Vector3:
@@ -529,7 +541,9 @@ func faehrt_mich(p, _delta: float) -> bool:
 		p.spring.spring_length = maxf(cam_alt, 7.0)
 	p.velocity = Vector3.ZERO
 	p.riding = false
-	p.global_position = wagen.global_transform * SITZ[mini(mit.find(ich_id()), 1)]
+	var i := mit.find(ich_id())
+	var oben: Vector3 = fk.trudeband.sitz(i - 2) if i > 1 else Vector3.INF
+	p.global_position = oben if oben != Vector3.INF else wagen.global_transform * SITZ[mini(i, 1)]
 	p.pivot.rotation = Vector3(p.pitch, p.yaw, 0)
 	return true
 
@@ -541,11 +555,11 @@ func target(_p: Vector3) -> Array:
 		return []
 	if ich_id() in mit:
 		return ["ab"]
-	if phase == "spielt" or not fk.schaut(wagen.global_position + Vector3(0, 1.2, 0), 5.2, 0.8):
+	if phase == "spielt" or not fk.schaut(wagen.global_position + Vector3(0, 1.2, 0), 5.2, 0.8) and not (fk.trudeband.k != null and fk.schaut(fk.trudeband.k.global_position + Vector3(0, 1.4, 0), 5.2, 0.8)):
 		return []
 	if phase == "":
 		return ["wagen"]
-	return ["auf"] if mit.size() < SITZ.size() else []
+	return ["auf"] if mit.size() < plaetze_n() else []
 
 
 func prompt(t: Array) -> String:
@@ -567,6 +581,8 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "DIE BAND GEHT AUF TOUR"
 	g.hinweis(body, "Wohin soll es gehen? Zwei Leute dürfen hinten mitfahren. Bis die Band zurück ist, ist es am Lagerfeuer still.")
+	if fk.trudeband.offen() and fk.trudeband.wach():
+		g.hinweis(body, "Trude trägt die schweren Sachen. Auf ihrem Rücken ist noch Platz für zwei.")
 	var ra: GridContainer = g.raster(body)
 	var d := daten()
 	for z in main.draussen.wald.RAST:
