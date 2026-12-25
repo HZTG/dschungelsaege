@@ -45,7 +45,7 @@ func naechstes() -> Dictionary:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var tut: Node = m.tutor
 	var lernt: bool = tut != null and not tut.fertig()
-	if lernt:
+	if lernt and tut.hinweis < 0:  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
@@ -303,9 +303,12 @@ func _zeigen() -> void:
 	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	var kann := leisten() if not lernt and not ruhig else {}
-	kauf.visible = not kann.is_empty()
+	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
+	kauf.visible = lumi or not kann.is_empty()
 	spar_box.visible = spar_box.visible and not (m.mobile and kauf.visible)  # beides zusammen reicht am Handy bis unter den Waffen-Knopf
-	if kauf.visible:
+	if lumi:
+		kauf.text = tr("Nebenbei zeigt dir Lumi etwas.")
+	elif kauf.visible:
 		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
@@ -379,6 +382,12 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Ort falsch bei %s" % g.id)
 		if not sp.is_empty() and (sp.preis <= m.money or str(sp.name) == ""):
 			f.append("zielkarte: spart falsch bei %s %s" % [c, sp])
+	m.tutor.setze(999)
+	var gross := str(naechstes().id)
+	for i in range(m.tutor.basis, m.tutor.schritte.size()):
+		m.tutor.setze(i)
+		if str(naechstes().id) != gross:
+			f.append("zielkarte: Lumis Hinweis %d verdrängt das große Ziel" % i)
 	m.tutor.setze(999)
 	m.money = 0.0
 	m.prog.lvl = 0
