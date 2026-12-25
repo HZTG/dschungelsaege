@@ -28,7 +28,7 @@ const LISTE := {
 	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Ottilie richtig vornehm aus", "ww_krabbe"],
 	"blechdrache": ["Blechdrache Funki", 16, 0.14, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
 	"drachen_baby": ["Drachen-Kind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
-	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"drachen_feuer": ["Regenbogen-Feuer", 19, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
 	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.12, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
 	"riesen_katze": ["Riesen-Katze", 18, 0.1, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
 	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.1, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
