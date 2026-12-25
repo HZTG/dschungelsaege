@@ -23,7 +23,7 @@ const AN := Color(1.0, 0.78, 0.25, 0.92)
 const UNTER_KNOEPFEN := 94.0 # hier hören die Knöpfe oben rechts auf: erst darunter liegen Tafeln und Meldungen
 const TISCH_Y := -108.0      # Knöpfe in der Glücks-Halle: gleich über der Leiste, der Tisch bleibt frei
 const REIHE := 88.0          # Abstand der Knöpfe oben rechts
-const WAFFE := Vector2(-160, -292)
+const WAFFE := Vector2(-160, -284)
 const BENUTZEN := Vector2(-258, -180)
 const KACHEL := Vector2(168, 136)
 const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "kurz antippen: hackt weiter, bis der Baum fällt oder du weggehst. Halten geht auch, dabei wischen dreht den Blick"], ["Benutzen", "reden, kaufen, aufheben. Er wird groß und hell, wenn vor dir etwas ist"],
@@ -141,10 +141,11 @@ func _axt(text: String, bild: String, was: Dictionary) -> Dictionary:
 ## Knöpfe am Daumen, so groß wie eingestellt. Oben und in der Mitte bleibt alles gleich, dort liegen Kompass und Leiste daneben
 func _daumen(l: Array) -> Array:
 	var k := clampf(float(main.cfg.knopf) / 100.0, 0.8, 1.3)
+	var weit := 1.0 + (k - 1.0) * 0.6  # Abstände wachsen weniger mit, sonst rutscht alles vom Daumen weg
 	for b in l:
 		var ecke := Vector2(size.x if b.p.x > size.x * 0.5 else 0.0, size.y)
 		if b.get("daumen", false):
-			b.p = ecke + (b.p - ecke) * k
+			b.p = ecke + (b.p - ecke) * (maxf(1.0, weit) if ecke.x == 0.0 else weit)  # links liegt der Joystick daneben
 			b.r *= k
 	return l
 
@@ -207,12 +208,14 @@ func _spiel() -> Array:
 	var kn_mehr := _k("mehr", "ro", _oben(1), 36, "Mehr", "kn_mehr", {"tu": func(): mehr = not mehr, "hell": mehr})
 	if mehr:
 		return _mehr() + [kn_mehr]
-	var da: bool = not m.interact.ziel.is_empty()
+	var z: Array = m.interact.ziel
+	var da: bool = not z.is_empty()
+	var gross: bool = da and not "ritzen" in z  # Namen ritzen geht an jedem Baum: da soll die Axt vorne sein
 	var affe := _affe_nah()
 	var naechste: Array = SICHTEN[_naechste()]
 	var l := [_axt("Axt" if w == 0 else ("Waffe" if w == 1 else "Benutzen"), ("tool%d" % m.tool_m(m.tool_tier())) if w == 0 else ("wurfbeil" if w == 1 else "item_" + m.hotbar.item_dran()), {"act": "chop", "maus": MOUSE_BUTTON_LEFT}),
 		_k("springen", "ru", Vector2(-240, -62), 42, "Springen", "kn_springen", {"act": "jump"}),
-		_k("benutzen", "ru", BENUTZEN, 58 if da else 40, wort(m.interact.text) if da else "Benutzen", "kn_benutzen", {"act": "interact", "hell": da, "blass": not da}),
+		_k("benutzen", "ru", BENUTZEN, 58 if gross else 42, wort(m.interact.text), "kn_benutzen", {"act": "interact", "hell": gross, "blass": not da}),
 		_k("schleichen", "lu", Vector2(306, -234), 34, "Schleichen", "kn_schleichen", {"act": "schleichen", "bleibt": true, "blass": not affe}),
 		_k("menue", "ro", _oben(0), 36, "Menü", "f_zahnrad", {"taste": KEY_ESCAPE}), kn_mehr,
 		_k("tafel", "ro", _oben(2), 36, "Tafel", "ht_tafel", {"act": "holztafel"}),
@@ -220,7 +223,7 @@ func _spiel() -> Array:
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]
 	l[0]["hell"] = m.local_player.weiter
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
-		l.append(_k("waffe", "ru", WAFFE, 38, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
+		l.append(_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
 	if int(m.carry.get(m._my_id(), 0)) > 0:
 		l.append(_k("stamm", "ru", Vector2(-58, -252), 36, "Stamm", "st_holzlager", {"act": "stamm"}))
 	if not m.aim_info.is_empty() and not m.prog.get("hw", []).is_empty():
@@ -1103,10 +1106,9 @@ func _ich_posen(sp: Array, hin: Callable, am_baum: Vector3, am_weg: Vector3) -> 
 		ich.call(am_weg, 0.5)
 		m.carry[m._my_id()] = 3])
 	sp.append(["hi_kaufen", func():
-		var h: Node3D = m.station_nodes.get("schmiede")
-		ich.call(h.global_transform * Vector3(0, 0.6, 5.0) if h else am_weg, 0.0)
-		var v: Vector3 = lp.global_position - m.station_pos.schmiede
-		lp.yaw = atan2(v.x, v.z)])
+		var o: Vector3 = m.geschichten.opa_pos()
+		var v := Vector3(-0.6, 0, 0.8)
+		ich.call(o + v * 2.0 + Vector3(0, 0.4, 0), atan2(v.x, v.z))])
 	sp.append(["hi_bauen", func():
 		ich.call(am_weg, 0.5)
 		m.toggle_build()])
@@ -1116,7 +1118,7 @@ func _ich_posen(sp: Array, hin: Callable, am_baum: Vector3, am_weg: Vector3) -> 
 		lp.aufsitzen("kapi")])
 	sp.append(["hi_boot", func():
 		ich.call(am_weg, 0.0)
-		m._ride_start("floss", m.FLOSS_POS + Vector3(0, 0.6, 0), m.DOCK_END + Vector3(0, 0.6, 0), 60.0, 0.0)
+		m._ride_start("floss", m.SEA_A, m.DOCK_END + Vector3(0, -0.05, 3.5), 60.0, 0.0)
 		lp.ride_t = 0.3])
 	sp.append(["hi_tauchen", func():
 		lp.ride_t = -1.0
@@ -1136,7 +1138,9 @@ func _ich_posen(sp: Array, hin: Callable, am_baum: Vector3, am_weg: Vector3) -> 
 		var id: int = m._spawn_random_special("waechter", m._polar(1, 0.9, 0.55))
 		var s: Dictionary = m.specials[id]
 		var weg: Vector3 = (m._flat(m.CENTER) - m._flat(s.pos)).normalized()
-		ich.call(m._flat(s.pos) + weg * (float(s.r) + 2.2) + Vector3(0, 0.5, 0), atan2(weg.x, weg.z), 0.05)])
+		ich.call(m._flat(s.pos) + weg * (float(s.r) + 4.2) + Vector3(0, 0.5, 0), atan2(weg.x, weg.z), 0.12)
+		await get_tree().create_timer(0.8).timeout
+		_tippe("axt")])
 	sp.append(["hi_laster", func():
 		ich.call(am_weg, 0.5)
 		m.laster.besetzt.rpc(1, 0)])
@@ -1198,7 +1202,10 @@ func _steuer_test() -> Array:
 	var fps := Engine.max_fps
 	Engine.max_fps = 25
 	var ort: Vector3 = lp.global_position
-	var bi: int = m._trees_near(ort, 200.0).filter(func(i): return not m._tz_locked(i) and m._trees_near(m.tree_pos(i), 6.0).size() == 1)[0]
+	var bi := -1   # einer, der allein steht
+	for i in m._trees_near(ort, 120.0):
+		if not m._tz_locked(i) and (bi < 0 or m._trees_near(m.tree_pos(i), 9.0).size() < m._trees_near(m.tree_pos(bi), 9.0).size()):
+			bi = i
 	var hp: float = m.t_hp[bi]
 	m.t_hp[bi] = 1.0e9
 	lp.velocity = Vector3.ZERO
@@ -1221,6 +1228,7 @@ func _steuer_test() -> Array:
 			if lp.weiter:
 				f.append("touch: Loslassen hört nicht auf zu hacken")
 	lp.yaw = PI
+	lp.pitch = 0.9
 	await warte.call(0.7)
 	if lp.weiter or lp.chopping:
 		f.append("touch: hackt weiter, obwohl man wegschaut")
@@ -1521,7 +1529,7 @@ func selbsttest() -> Array:
 				var l := _liste("spiel" if mehr else wo)
 				_ueberdeckt("%s %d%%" % [wo, gr], l, f)
 				if wo == "spiel":
-					_ueberdeckt("affen %d%%" % gr, l + _daumen([_k("waffe", "ru", WAFFE, 38, "Waffe", "wurfbeil", {})]), f)
+					_ueberdeckt("affen %d%%" % gr, l.filter(func(b): return b.id != "waffe") + _daumen([_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {})]), f)
 					var breite: float = main.hotbar.FELDER * main.hotbar.BREIT * clampf((g.x - 770.0) / (main.hotbar.FELDER * main.hotbar.BREIT), 0.85, 1.25)
 					for b in l:  # die Leiste unten bleibt frei
 						if _flaeche(b).intersects(Rect2((g.x - breite) * 0.5, g.y - 78.0, breite, 78.0)):

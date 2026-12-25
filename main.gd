@@ -10257,6 +10257,8 @@ const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur ne
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	if mobile and local_player and is_instance_valid(local_player) and local_player.cam:  # Klapp-Handy auf- oder zugemacht
+		local_player.cam.fov = local_player.sichtfeld()
 
 
 static func ui_faktor(w: Vector2) -> float:
