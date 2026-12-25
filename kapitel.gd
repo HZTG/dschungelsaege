@@ -68,7 +68,8 @@ func bauen() -> void:
 		teile.append(fk.teil(node, GLB, "PfahlTeil%d" % i, _kopf_ort(i)))
 	spitze = fk.teil(node, GLB, "PfahlSpitze", PFAHL + Vector3(0, FUSS_H, 0))
 	fk.teil(node, GLB, "MedaillenBrett", BRETT, 0.0, 0.85)
-	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.1, 24]]:
+	fk.kiste(node, Vector3(2.24, 0.27, 0.05), Vector3(0, 1.08, BRETT.z - 0.03), Color(0.36, 0.22, 0.12))  # eigenes Brett zwischen den Pfosten
+	for l in [["KAPITEL-PFAHL", 1.08, 34], ["", 0.1, 24]]:
 		var s: Label3D = fk.schild(node, l[0], Vector3(0, 0.44, BRETT.z - 0.09), l[2], Color(1, 0.92, 0.7))
 		s.position.y = l[1]
 		ruhm_schild = s

@@ -260,7 +260,7 @@ func prompt(z: Array) -> String:
 		"beet":
 			return "[E] Blumen säen"
 		"bruno":
-			return "[E] Mit Imker Bruno reden"
+			return "[E] Mit Imker Moritz reden"
 	var v := float(stand().k[z[1]])
 	if v < 0.0:
 		return "[E] Bienenkasten aufstellen: %d Holz + %s" % [HOLZ, main.fmt(kosten())]

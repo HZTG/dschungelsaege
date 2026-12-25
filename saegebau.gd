@@ -119,7 +119,7 @@ func bauen() -> void:
 	spaene.position = Vector3(0.85, 1.2, 0)
 	spaene.emitting = false
 	root.add_child(spaene)
-	main._label("SÄGE-WERKBANK", Vector3(0, 3.3, 0.55), root, 44)
+	main._label("KETTENSÄGEN-BANK", Vector3(0, 3.3, 0.55), root, 44)
 	zeigen()
 
 
@@ -165,9 +165,9 @@ func target(pos: Vector3) -> Array:
 
 func prompt(_t: Array) -> String:
 	if fertig():
-		return "Säge-Werkbank: deine Kettensäge läuft!"
+		return "Kettensägen-Bank: deine Kettensäge läuft!"
 	if int(main.tool_level) < AB:
-		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt"
+		return "Kettensägen-Bank: Teile gibt es ab der Mond-Sichelaxt"
 	var d := naechstes()
 	if d.is_empty():
 		if main.tool_ziel(int(main.tool_level)) < STUFE:  # erst Schleifen und Veredeln der Mond-Sichelaxt
@@ -207,7 +207,7 @@ func req_teil() -> void:
 			main._tell(s, "%s: Es fehlt noch %s" % [d.n, kosten_text(d.cost)])
 			return
 	if main.money < preis():
-		main._tell(s, "%s: Es fehlen noch %s Geld." % [d.n, main.fmt(preis() - main.money)])
+		main._tell(s, main.geld_fehlt(preis()))
 		return
 	for k in d.cost:
 		inv[k] = int(inv[k]) - int(d.cost[k])

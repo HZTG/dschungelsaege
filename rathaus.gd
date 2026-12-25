@@ -13,8 +13,8 @@ const TUER := Vector3(0, 1.2, -2.1)
 const GESCHENK := Vector3(0.95, 0, -3.0)
 const PUNKTE := 2            # eine Spielerstimme, die drei Leute aus dem Camp geben je eine
 const TIERE := {
-	"huhn": {"name": "Berta das Huhn", "bild": "rh_huhn", "plakat": "Mehr Körner für alle!", "gabe": "honig",
-		"rede": ["Gack! Gack gack gack! (Riesiger Applaus)", "Bertas neues Gesetz: Um acht Uhr wird gegackert.", "Berta hat ein Ei auf den Haushaltsplan gelegt.", "Berta schaut euch sehr streng an. Oder sie schläft."]},
+	"huhn": {"name": "Henriette das Huhn", "bild": "rh_huhn", "plakat": "Mehr Körner für alle!", "gabe": "honig",
+		"rede": ["Gack! Gack gack gack! (Riesiger Applaus)", "Henriettes neues Gesetz: Um acht Uhr wird gegackert.", "Henriette hat ein Ei auf den Haushaltsplan gelegt.", "Henriette schaut euch sehr streng an. Oder sie schläft."]},
 	"kasi": {"name": "Kasimir von Span", "bild": "ks_kopf", "plakat": "Der schönste Bart gewinnt!", "gabe": "kokos",
 		"rede": ["Mein erstes Gesetz: Jeder darf meinen Bart bewundern.", "Ich habe das Rathaus fast selbst gebaut. Fast.", "Spiegel für alle! Den größten nehme ich.", "Ihr habt mich gewählt! Ich habe es ja gewusst."]},
 	"affe": {"name": "Momo der Affe", "bild": "affe", "plakat": "Bananen statt Hausaufgaben!", "gabe": "banane",

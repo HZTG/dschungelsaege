@@ -12,7 +12,7 @@ const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", 
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"zeit": ["fee", "Lumi erzählt was"]}
+	"zeit": ["fee", "Lumi erzählt was"], "werte": ["f_stern", "Verteil deinen Punkt"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -79,12 +79,12 @@ func naechstes() -> Dictionary:
 		if not m.probe.gesehen():
 			return _z("probe", "t_zone", "Geh zum Tor von Zone %d" % nz, "Dort wartet etwas Großes auf euch. Drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	elif not ende and lf <= 0 and not waechter and m.money >= m.zone_kosten(nz):
-		if nz == 2 and m.hecke_teil() < m.HECKE_TEILE - 1:  # Update 195
+		if nz == 2:  # Update 195
 			return _z("zone", "t_zone", tr("Schlag die Hecke auf: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]), "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 		return _z("zone", "t_zone", "Öffne Zone %d" % nz, "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
-		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägen-Bank", true)
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
 	if not er.is_empty():
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
@@ -132,19 +132,24 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	if m.probe.zu() and m.probe.gesehen():
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
-		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)]) if m.season < 2 else tr(m.runden_satz(nz))
+		was = _baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr(m.runden_satz(nz))
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):
-			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)] if m.season < 2 else "Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)]) if lf > 0 else "")
+			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
 		hin = m._at_q(atan2(d.z, d.x) if d.length() > 30.0 else -PI / 2, (float(m.ZR[z - 1]) + float(m.ZR[z])) * 0.5)
 	if spart:
-		return _z("sparen", "t_zone", "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
+		return _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
 	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
+
+
+## Update 196: in Runde 1 stand hier nur das nötige Level, nie wie viele Bäume noch fehlen
+func _baeume_satz(n: int, nz: int) -> String:
+	return tr("Noch 1 Baum, dann reicht dein Level für Zone %d." % nz) if n == 1 else tr("Noch %d Bäume, dann reicht dein Level für Zone %d." % [n, nz])
 
 
 ## Schritt der Einführung, oder Lumis Hinweis, der gerade läuft
@@ -205,7 +210,7 @@ func bauen() -> void:
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color = Color(0.07, 0.06, 0.04, 0.82)
+	sb.bg_color = Color(0.07, 0.06, 0.04, 0.95)  # große Schilder dahinter scheinen sonst durch
 	sb.border_width_left = 6
 	sb.border_color = GOLD
 	kasten.add_theme_stylebox_override("panel", sb)
@@ -331,6 +336,13 @@ func selbsttest() -> Array:
 	var merk_alt: Dictionary = m.cfg.get("merk", {})
 	var wunder_alt: Dictionary = m.prog.get("wunder", {})
 	m.cfg.merk = {}
+	if m.unlocked_zone < m.MAX_ZONE:  # die Zahlen im Hecken-Fenster: danach zahlt der Verkauf genau das
+		var uz: int = m.unlocked_zone
+		var soll := [m.stamm_geld(uz, uz + 1), m.stamm_geld(uz + 1, uz + 1)]
+		m.unlocked_zone = uz + 1
+		if not is_equal_approx(soll[0], m.stamm_geld(uz, uz + 1)) or not is_equal_approx(soll[1], m.zone_value(uz + 1) * m.mastery_mult(uz + 1) * m.market_f(uz + 1) * m.sell_mult(me) * m.holzhof.vielfalt_mult()):
+			f.append("zielkarte: ein Stamm bringt etwas anderes als im Hecken-Fenster")
+		m.unlocked_zone = uz
 	var alt := [m.money, m.unlocked_zone, m.prog.get("lvl", 0), m.carry.get(me, 0), m.won, m.cfg.get("tut", 0), m.tool_level]
 	var faelle := []
 	for z in range(1, m.MAX_ZONE + 1):

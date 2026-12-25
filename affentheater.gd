@@ -133,11 +133,20 @@ func req_gong() -> void:
 	los.rpc(a)
 
 
+## Host: wer dazukommt, sieht das laufende Stück an derselben Stelle
+func fuer_neue(id: int) -> void:
+	if gong_cd > 1.0:
+		los.rpc_id(id, stueck, VOR + AKT * stueck.size() + ENDE + 1.0 - gong_cd)
+
+
+## ab: so viele Sekunden läuft das Stück schon
 @rpc("authority", "call_local", "reliable")
-func los(a: Array) -> void:
+func los(a: Array, ab := 0.0) -> void:
 	stueck = a
-	t0 = Time.get_ticks_msec() / 1000.0
+	t0 = Time.get_ticks_msec() / 1000.0 - ab
 	akt_da = -1
+	if ab > 0.0:
+		return
 	glocke_t = 1.5
 	if not headless:
 		main.play_sfx("bell", dorf.w(GLOCKE + Vector3(0, 1.5, 0)), 2.0, 1.2)

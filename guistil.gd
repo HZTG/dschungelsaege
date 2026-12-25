@@ -557,7 +557,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 
 ## Knopf, in allen Fenstern gleich. Mit Preis: Münze davor; ist er zu teuer, geht der Knopf aus und die Zahl wird rot
 func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0) -> Button:
-	var reicht: bool = preis < 0.0 or main.money >= preis
+	var reicht: bool = preis < 0.0 or main.fen_takt.reicht(preis)
 	var b: Button = main._btn(parent, text if preis < 0.0 else "%s  %s" % [text, main.fmt(preis)], aktiv and reicht, cb)
 	b.custom_minimum_size = Vector2(130, 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER

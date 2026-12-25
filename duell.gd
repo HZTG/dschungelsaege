@@ -94,10 +94,14 @@ func schnitt(q: float) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_start(a: String, gegner: int) -> void:
-	if not multiplayer.is_server() or not ARTEN.has(a) or phase != "" or not offen():
+	if not multiplayer.is_server() or not ARTEN.has(a) or not offen():
 		return
 	var s: int = main._sender()
 	if not fk.steht_bei(s, node, 8.0):
+		return
+	if phase != "":
+		if not s in peers:
+			main._tell(s, ("%s wartet schon auf einen Gegner. Geh an den zweiten Sägebock und mach mit!" if phase == "warte" else "Hier läuft gerade ein Duell mit %s. Danach bist du dran.") % namen[0])
 		return
 	stufe = clampi(gegner, 0, 2)
 	warte = WARTE_S
@@ -175,7 +179,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		if id == 0 or main._player(id) == null or (aufgegeben and i != sieger):
 			continue
 		if not fk.heute_frei(id, "duell", PREIS_MAX):
-			main._tell(id, "Heute gibt es am Duell-Platz nur noch Ruhm und Ehre.")
+			main._tell(id, "Heute gibt es beim Holzfäller-Duell nur noch Ruhm und Ehre.")
 			continue
 		if aufgegeben:  # gegen jemanden, der wegläuft, gibt es keinen Preis
 			continue
@@ -247,6 +251,19 @@ func stand_fx(ph: String, a: String, p1: int, p2: int, n1: String, n2: String) -
 	if ph == "lauf":
 		main.play_sfx("glocke", node.global_position + Vector3(0, 2, 0), -2.0)
 	main.overlay_auffrischen()
+
+
+## Host: wer dazukommt, sieht das laufende Duell oder wer auf einen Gegner wartet
+func fuer_neue(id: int) -> void:
+	if phase in ["warte", "lauf"]:
+		stand_fx.rpc_id(id, phase, art, peers[0], peers[1], namen[0], namen[1])
+		weiter_fx.rpc_id(id, uhr, fort)
+
+
+@rpc("authority", "reliable")
+func weiter_fx(u: float, f: Array) -> void:
+	uhr = u
+	fort = f
 
 
 ## Kämpfer an ihren Bock stellen, Blick auf den Schnitt

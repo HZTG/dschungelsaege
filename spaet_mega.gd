@@ -458,7 +458,7 @@ func _lohn() -> void:
 	for p in main.players_node.get_children():
 		if main._flat(p.global_position).distance_to(mitte()) < WAHL_NAH:
 			main._give(p.peer_id, "juwel", 1)
-	main._send_team(0, "Geschafft: %s! Der Mega-Baum schenkt jedem ein Juwel. +%s Geld" % [tr(T.ETAGE_N[clampi(s() - 1, 0, 4)]), main.fmt(g)])
+	main._send_team(0, "Geschafft: %s! Der Mega-Baum schenkt jedem ein Juwel. +%s Geld" % [T.ETAGE_N[clampi(s() - 1, 0, 4)], main.fmt(g)])
 
 
 ## Host: solange hier jemand arbeitet, wehrt er sich (finale.gd fragt "last")
