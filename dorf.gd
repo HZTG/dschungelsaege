@@ -477,8 +477,8 @@ func _spot_bauen() -> void:
 	var ms := StandardMaterial3D.new()
 	ms.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ms.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ms.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ms.albedo_color = Color(1, 0.85, 0.4, 0.12)
+	ms.cull_mode = BaseMaterial3D.CULL_BACK  # nur von außen: wer drin steht und mitspielt, hatte sonst einen gelben Schleier vor den Augen
+	ms.albedo_color = Color(1, 0.85, 0.4, 0.22)
 	strahl.material_override = ms
 	strahl.position.y = 1.6
 	strahl.set_meta("darf_rein", true)  # Lichtkegel, kein Ding (--u109check)
