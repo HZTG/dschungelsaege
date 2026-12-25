@@ -361,6 +361,11 @@ static func _acht(main: Node, flug: Camera3D) -> void:
 				await main.get_tree().create_timer(2.5).timeout  # schrift.gd passt Schilder erst in der Nähe ein
 				flug.look_at_from_position(t * (v[1] as Vector3), t * Vector3(0, v[2] * (3.0 if k == "AussichtsTurm" else 1.0), 0))
 				flug.current = true])
+	var vorn: Callable = main.shot_posen.filter(func(x): return x[0] == "acht_trophaeen_auge")[0][1]
+	main.shot_posen.append(["acht_trophaeen_voll", func():
+		main.trophies = [0, 1, 2, 3, 4]
+		main._update_trophies()
+		await vorn.call()])
 
 
 static func zahl(main: Node) -> void:

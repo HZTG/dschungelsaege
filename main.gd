@@ -1173,11 +1173,12 @@ func boni_fest() -> float:
 
 
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
-const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 25]
-const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.2, 6.0]
+const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
+const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
+const ZAEH_RUNDE := [1.0, 2.2, 3.0]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
-	return zwischen(ZAEH_Z, ZAEH, z)
+	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
 
 
 var hp_alt := PackedFloat32Array()
@@ -4185,6 +4186,7 @@ func _build_camp() -> void:
 	st.add_child(trophy_root)
 	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
+	trophy_schild = funktionen.schild(st, "", Vector3(0, 0.51, -1.08), 40, Color(1.0, 0.9, 0.62))  # vorn an der Bühne, sonst weiß niemand, wofür sie leer dasteht
 	_build_ship_pad(camp)
 	_build_sloth(camp)
 	_juke_setup()
@@ -8527,6 +8529,7 @@ var wood_store := 0         # Holz im Holzlager (1 Stamm = 1 Holz)
 var base_level := 1
 var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
+var trophy_schild: Label3D
 var build_mode := false
 var build_sel := 0
 var build_ding := ""        # Update 194: dieses Möbelstück aus dem Rucksack wird aufgestellt (aufstellen.gd)
@@ -8843,6 +8846,7 @@ func req_craft(item: String) -> void:
 func _update_trophies() -> void:
 	if trophy_root == null:
 		return
+	trophy_schild.text = "TROPHÄEN" if not trophies.is_empty() else "TROPHÄEN\nFür jeden Bossbaum kommt ein kleiner Baum hierher."
 	for c in trophy_root.get_children():
 		c.queue_free()
 	for i in mini(trophies.size(), 10):

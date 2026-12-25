@@ -30,7 +30,7 @@ const KARTEN := {
 	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
 }
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
-const STEIN_POS := Vector3(-35, 0, 187)
+const STEIN_POS := Vector3(-32, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -46,6 +46,7 @@ var karte_nodes: Array = []
 var karte_sig := ""
 var tor_nebel: MeshInstance3D
 var steine: Array = []
+var stein_rune: BaseMaterial3D
 var truhe: Node3D
 var hud: Label
 var trick: Node                 # waechter_trick.gd: die zehn Wächter-Arten
@@ -706,11 +707,19 @@ func _vis() -> void:
 		if tor_nebel.visible:
 			tor_nebel.scale = Vector3(1.0 + 0.03 * sin(Time.get_ticks_msec() * 0.003), 1, 1)
 	var n := mini(anzahl(), 24)
-	while steine.size() < n:  # ein Waechter-Stein pro gefallenem Waechter, in Reihen neben dem Tor
+	while steine.size() < n:  # ein Waechter-Stein pro gefallenem Waechter, abwechselnd links und rechts vom Tor, von vorn nach hinten. Alle in einem Haufen steckten im Schild und in Bäumen
 		var k := steine.size()
 		var m := MeshInstance3D.new()
 		m.mesh = main.glb_mesh(GLB, "WStein")
-		m.position = STEIN_POS + Vector3(-(k % 6) * 1.3, 0, (k / 6) * 1.4)
+		var seite := -1.0 if k % 2 == 0 else 1.0
+		m.position = STEIN_POS + Vector3(seite * (4.6 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
+		for i in m.mesh.get_surface_count():  # die Rune soll blau leuchten und nicht weiß wie ein Bildschirm
+			var st := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if st and st.emission_enabled:
+				if stein_rune == null:
+					stein_rune = st.duplicate()
+					stein_rune.emission_energy_multiplier *= 0.3
+				m.set_surface_override_material(i, stein_rune)
 		m.rotation.y = PI
 		main.add_child(m)
 		steine.append(m)
