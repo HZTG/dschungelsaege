@@ -13327,6 +13327,8 @@ func _shot() -> void:
 			local_player.spring.spring_length = float(ar.substr(10))
 			local_player.spring.collision_mask = 0
 			local_player.pitch = -0.25
+	if "--hinweisbild" in args and local_player:
+		hud2.hinweis_posen()
 	if "--handybild" in args and mobile:
 		touch.posen()
 	if "--handymess" in args:

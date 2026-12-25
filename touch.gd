@@ -391,7 +391,7 @@ func _anzeigen(wo: String) -> void:
 	m.stats_panel.modulate.a = float(spiel or bauen)
 	m.compass.modulate.a = float(spiel or bauen)
 	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
-	m.hud2.quests.modulate.a = float(spiel)
+	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel)
 	if m.faehig.bar:
@@ -848,8 +848,7 @@ func posen() -> void:
 			hin.call(am_weg, 0.0, false)
 			m.my_inv = {"kokos": 4, "banane": 12, "juwel": 2, "kohle": 7, "stuhl": 1, "kupfer": 5, "trank_kraft": 1, "goldfisch": 1, "harz": 9, "feuerwerk": 2, "samen": 3, "keil": 1, "schrank": 2}
 			m.funktionen.gepaeck.sucht = auf
-			m.open_overlay("inventar")
-			m.funktionen.gepaeck.sucht = false])
+			m.open_overlay("inventar")])
 	sp.append(["hb_breit", func():  # kürzeres Handy, 16 zu 9
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
@@ -1166,6 +1165,10 @@ func selbsttest() -> Array:
 		var ort: Vector2 = main.hud2._neben_karte(r.get_center(), Vector2(330, 60), r)
 		if r.intersects(Rect2(ort - Vector2(165, 30), Vector2(330, 60))) or ort.x < 181.0:
 			f.append("touch: Hinweis liegt hinter der Info-Karte %s" % ort)
+	# Der Hinweis rutscht unter den Titel auf dem Schild, dann unter das Fadenkreuz
+	var titel := [Rect2(400, 200, 300, 60), Rect2(560, 300, 32, 44)]
+	if main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 500.0) < 370.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0) != 230.0:
+		f.append("touch: Hinweis liegt auf dem Titel vom Schild")
 	# Punkt 150: Zeichen auf der Karte sind fingergroß und liegen auf keinem Knopf. Der Knopf klappt sie auf, ein Zeichen klappt sie zu
 	var k = main.karte
 	if k.blatt:

@@ -12,7 +12,7 @@ const FORMEN := {  # Name -> [Größe, Einstellung Anzeigen, Einstellung Fenster
 ## Mit --mobile: die Handy-Formen 16:9 bis 21:9, dazu eins mit Kamera-Loch und runden Ecken. Gemessen wird auch, wie groß die Knöpfe sind
 const HANDYS := {"16zu9": Vector2i(1280, 720), "18zu9": Vector2i(1440, 720), "19zu9": Vector2i(1560, 720), "20zu9": Vector2i(1600, 720), "21zu9": Vector2i(1680, 720), "loch": Vector2i(1600, 720), "4zu3": Vector2i(960, 720)}
 const HANDY_MM := 65.0       # so hoch ist das Bild, wenn man es quer hält
-const KNOPF_MM := 7.45
+const KNOPF_MM := 7.45      # Tablets (4 zu 3) sind fast doppelt so hoch, siehe _knopf_mm
 
 var main: Node
 var foto := false
@@ -143,7 +143,7 @@ func _knopf_mm(b: BaseButton, clip: Rect2) -> void:
 	if not clip.intersects(r):
 		return
 	var mm: Vector2 = r.size / main.get_viewport().get_visible_rect().size.y * HANDY_MM
-	if minf(mm.x, mm.y) < KNOPF_MM:
+	if minf(mm.x, mm.y) * (1.8 if main.ui_root.size.x < main.ui_root.size.y * 1.5 else 1.0) < KNOPF_MM:
 		klein["ZU KLEIN %.1f x %.1f mm \"%s\" %s" % [mm.x, mm.y, str(b.get("text")).left(30), str(main.get_path_to(b)).right(50)]] = 1
 
 
