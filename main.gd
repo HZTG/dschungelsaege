@@ -13596,10 +13596,6 @@ func _shot() -> void:
 		hud2.hinweis_posen()
 	if "--handybild" in args and mobile:
 		touch.posen()
-	if Array(args).any(func(x): return x.begins_with("--waldpruef")):  # WPTEMP
-		var wpt: Node = load("res://wald_pruef.gd").new()  # WPTEMP
-		wpt.main = self  # WPTEMP
-		add_child(wpt)  # WPTEMP
 	if "--handymess" in args:
 		var hm: Node = load("res://handymess.gd").new()
 		hm.main = self
