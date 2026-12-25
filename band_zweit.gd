@@ -216,6 +216,9 @@ func _lieder(g: int) -> void:
 
 
 func _leute(g: int) -> void:
+	fk.waldlieder.warte = 99999.0
+	main.prog["lieder"] = [23, 1, 2]   # Olli fragt erst ab drei Liedern
+	main._send_team(0, "")
 	main.day_time = 0.95
 	main.sync_time.rpc(main.day_time, main.zeit())
 	main.inv[g].erase("honig")
@@ -239,13 +242,14 @@ func _instrument(g: int) -> void:
 
 ## Mia geht allein zu allen neuen Orten, der Gastgeber bleibt im Camp
 func _orte(g: int) -> void:
-	var arten: Array = ecken.NEU + ["leuchtturm", "uboot"]
+	var kurz: bool = "--ohneorte" in OS.get_cmdline_user_args()   # mit Bild auf langsamen Rechnern: nur Band, Konzert und Tour
+	var arten: Array = [] if kurz else ecken.NEU + ["leuchtturm", "uboot"]
 	for art in arten:
 		await _ein_ort(g, art)
 	main.season = 3   # neue Runde: andere große Orte
 	main._send_team(0, "")
 	await _bis("Runde 3 hat neue Orte", func(): return _platz("drache") >= 0 and _platz("klavier") >= 0, 20.0)
-	for art in ["drache", "klavier"]:
+	for art in [] if kurz else ["drache", "klavier"]:
 		await _ein_ort(g, art)
 	for art in ecken.NEU:   # für alle, die später kommen
 		if _platz(art) >= 0:
@@ -589,7 +593,7 @@ func _g_ort() -> void:
 				await _warte(0.25)
 	var gedrueckt := 0
 	var leer := 0
-	while gedrueckt < int(e[2]) and leer < 40 and ecken.stand_von(i) != 2:
+	while gedrueckt < int(e[2]) and leer < 100 and ecken.stand_von(i) != 2:
 		if dat[1] == "maulwurf" and n.hoch > 0.8:
 			blick = n.LOCH[n.loch] + e[0]
 			await _hin(n.welt(blick * Vector3(1, 0, 1) - Vector3(0, -0.4, e[1])), n.welt(blick))
