@@ -264,7 +264,7 @@ func _lage() -> void:
 # ================================================================ Inhalt
 
 func _signatur() -> String:
-	var s := seite + wer + str(blatt)
+	var s := seite + wer + str(blatt) + ("%.2f" % groesse() if main.mobile else "")
 	match seite:
 		"":
 			s += str(main.raten.moeglich()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
