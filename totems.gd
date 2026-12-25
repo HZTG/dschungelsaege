@@ -68,7 +68,7 @@ func ladung(i: int) -> float:
 	var d := data(i)
 	if d.is_empty():
 		return 0.0
-	return clampf(float(d.get("ladung", 0.0)) - (Time.get_unix_time_from_system() - float(d.get("t", 0.0))) / LADUNG_H * 100.0, 0.0, 100.0)
+	return clampf(float(d.get("ladung", 0.0)) - (main.zeit() - float(d.get("t", 0.0))) / LADUNG_H * 100.0, 0.0, 100.0)
 
 
 func radius(i: int) -> float:
@@ -147,9 +147,9 @@ func schnitzen(s: int, i: int, abstand := true) -> bool:
 	lst.resize(lst.size() - int(k[0]))
 	main._set_carry_list(s, lst)
 	var t: Dictionary = main.prog.get("totems", {})
-	var d: Dictionary = t.get(str(i), {"stufe": 0, "ladung": 0.0, "t": Time.get_unix_time_from_system()})
+	var d: Dictionary = t.get(str(i), {"stufe": 0, "ladung": 0.0, "t": main.zeit()})
 	d.ladung = maxf(ladung(i), 50.0 if d.stufe == 0 else ladung(i))  # frisch geschnitzt: halb geladen
-	d.t = Time.get_unix_time_from_system()
+	d.t = main.zeit()
 	d.stufe = int(d.stufe) + 1
 	t[str(i)] = d
 	main.prog["totems"] = t
@@ -174,7 +174,7 @@ func opfern(s: int, i: int, abstand := true) -> bool:
 			var t: Dictionary = main.prog.totems
 			var d: Dictionary = t[str(i)]
 			d.ladung = minf(100.0, ladung(i) + float(o[1]))
-			d.t = Time.get_unix_time_from_system()
+			d.t = main.zeit()
 			main.sync_prog.rpc(main.prog)
 			main._tell(s, "%s geopfert. Ladung %d %%." % [main.ITEMS[o[0]].name, int(d.ladung)])
 			totem_fx.rpc(i, "opfer_" + str(o[0]))
@@ -483,8 +483,8 @@ func posen() -> void:
 		var n: Node3D = nodes[i].n
 		ma.shot_posen.append(["totem_%s" % PLAETZE[i][3], func():
 			zeige_stufe[i] = 3 if i != 1 else 2
-			ma.prog["totems"] = {"0": {"stufe": 3, "ladung": 100.0, "t": Time.get_unix_time_from_system()}, "1": {"stufe": 2, "ladung": 70.0, "t": Time.get_unix_time_from_system()},
-				"2": {"stufe": 3, "ladung": 100.0, "t": Time.get_unix_time_from_system()}}
+			ma.prog["totems"] = {"0": {"stufe": 3, "ladung": 100.0, "t": main.zeit()}, "1": {"stufe": 2, "ladung": 70.0, "t": Time.get_unix_time_from_system()},
+				"2": {"stufe": 3, "ladung": 100.0, "t": main.zeit()}}
 			ma._pose(n.global_transform * Vector3(1.5, 0.5, -6.5), n.global_transform * Vector3(0, 2.0, 0), -0.05)])
 	ma.shot_posen.append(["totem_leer", func():
 		zeige_stufe[3] = 0

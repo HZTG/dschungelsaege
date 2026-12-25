@@ -352,7 +352,7 @@ func _entdecken() -> void:
 		main.sync_prog.rpc(main.prog)
 		var m: float = ENTDECKT * main.zone_value(zn(z)) * main.mill_mult()
 		main.money += m
-		main._send_team(0, "%s hat etwas entdeckt: %s! +%s Geld" % [p.player_name, tr(DINGE[z][1]), main.fmt(m)])
+		main._send_team(0, "%s hat etwas entdeckt: %s! +%s Geld" % [p.player_name, DINGE[z][1], main.fmt(m)])
 		fx.rpc(z, "entdeckt", [])
 
 
@@ -511,7 +511,7 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	if item != "":
 		main._give(s, item, n)
 	main._send_team(0, "")
-	main._tell(s, "%s  +%s Geld%s" % [tr(satz), main.fmt(m), "" if item == "" else ", %d %s" % [n, tr(main.sache(item, n))]])
+	main._tell(s, "%s  +%s Geld%s" % [satz, main.fmt(m), "" if item == "" else ", %d %s" % [n, main.sache(item, n)]])
 	return true
 
 

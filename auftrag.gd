@@ -104,7 +104,9 @@ func _schauen(delta: float) -> void:
 		var g: Array = geheim.get(main._pname(id), [])
 		var o: Vector3 = main._flat(p.global_position)
 		var m: Dictionary = merk.get(id, {})
-		merk[id] = {"pos": o, "luft": p.global_position.y > 0.45, "em": p.emote_t, "yaw": p.yaw if p.is_local() else p.target_yaw}
+		if not g.is_empty() and not m.get("weiss", false):  # gerade geladen oder wieder da: er bekommt seinen Umschlag zurück
+			mein_fx.rpc_id(id, int(g[0]), float(g[1]))
+		merk[id] = {"weiss": not g.is_empty(), "pos": o, "luft": p.global_position.y > 0.45, "em": p.emote_t, "yaw": p.yaw if p.is_local() else p.target_yaw}
 		if g.is_empty() or m.is_empty() or o.distance_to(feuer()) > PLATZ_R or float(g[1]) >= float(TUN[g[0]][2]):
 			continue
 		var w: Vector3 = o - m.pos
@@ -208,9 +210,15 @@ func _aufloesen() -> void:
 
 
 func _host(delta: float) -> void:
+	if main.prog.has("auftrag_geheim"):  # neu geladen (main.spielstand): nur hier, sonst könnten die Freunde im Stand nachlesen
+		var g: Dictionary = main.prog.auftrag_geheim
+		main.prog.erase("auftrag_geheim")
+		if ph() != "":
+			geheim = g
+			raten_t = RATEN_S
 	if ph() == "":
 		return
-	if geheim.is_empty():  # neu geladen: die Umschläge sind weg, morgen gibt es neue
+	if geheim.is_empty():  # alter Stand ohne Umschläge, morgen gibt es neue
 		main.prog["auftrag"] = {"ph": "", "l": [], "rat": {}}
 		return
 	acc += delta
@@ -478,6 +486,15 @@ func selbsttest() -> Array:
 	var p = main.local_player
 	if p and (schritt(0, Vector3.ZERO, 0.1, {"luft": true}, {"luft": false}, p, Vector3.ZERO) != 1.0 or absf(schritt(1, Vector3(5, 0, -5), 0.1, {}, {}, p, Vector3(5, 0, 0)) - 0.25) > 0.01 or schritt(5, Vector3(0, 0, 1), 0.1, {"yaw": 0.0}, {}, p, Vector3.ZERO) != 1.0 or schritt(5, Vector3(0, 0, -1), 0.1, {"yaw": 0.0}, {}, p, Vector3.ZERO) != 0.0):
 		f.append("auftrag schritt")
+	main.prog["auftrag"] = {"ph": "tag", "l": [], "rat": {}}
+	main.prog["auftrag_geheim"] = {n: [2.0, 3.0]}   # so kommt es aus dem Spielstand
+	geheim = {}
+	merk = {}
+	mein = -1
+	_host(1.0)
+	if ph() == "" or geheim.get(n, []) != [2.0, 3.0] or main.prog.has("auftrag_geheim") or mein != 2:
+		f.append("auftrag nach dem Laden %s %d" % [geheim, mein])
+	merk = {}
 	mein = -1
 	main.day_time = dt
 	main.money = geld

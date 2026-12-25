@@ -355,7 +355,7 @@ func kauf(s: int, i: int) -> bool:
 		main._tell(s, "%s ist ausverkauft." % main.ITEMS[w].name)
 		return false
 	if main.money < p:
-		main._tell(s, "Zu wenig Geld für %s." % main.ITEMS[w].name)
+		main._tell(s, main.geld_fehlt(p))
 		return false
 	main.money -= p
 	var k: Dictionary = main.prog.get("karawane", {})

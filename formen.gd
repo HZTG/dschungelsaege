@@ -219,7 +219,7 @@ func hud_posen() -> void:
 			main.build_mode = p == "bau"
 			main.meld.oft = {}
 			if p in ["meldung", "tafel"]:
-				main.meld.sofort("Imker Bruno wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
+				main.meld.sofort("Imker Moritz wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
 			if p == "gross":
 				main.tutor.sagen("Siehst du den leuchtenden Platz vor der Bühne? Stell dich drauf und drück [E]. Dann suchst du dir ein Instrument aus und spielst mit der Band!")
 				main.tutor.talk_t = 60.0
