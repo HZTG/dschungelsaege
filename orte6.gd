@@ -20,6 +20,8 @@ const PIN_FARBEN := [Color(0.9, 0.2, 0.15), Color(0.2, 0.45, 0.9), Color(0.25, 0
 var dinge := {}             # "pult"/"karte"/"brett" -> Node3D
 var pult_lbl: Label3D
 var zettel: Array = []      # Label3D je Feld
+var zettel_name: Array = [] # der Name darüber
+const ZETTEL_B := 145.0
 var pins: Array = []        # MeshInstance3D
 var acc := 0.0
 var platz_t := 0.0
@@ -49,8 +51,12 @@ func bauen() -> void:
 	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB).scale = Vector3.ONE * BRETT
 	w.schild("TEAM-BRETT", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
 	for i in 4:
-		var l = w.schild("", Vector3(0.93 - i * 0.62, 1.6, -0.1) * BRETT, dinge.brett, 38)
-		l.width = 145.0
+		var o := Vector3(0.93 - i * 0.62, 1.6, -0.1) * BRETT
+		var nm = w.schild("", o + Vector3(0, 0.16, 0), dinge.brett, 38)  # Update 196: eigene Zeile, damit nur ein langer Name kleiner wird
+		nm.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		zettel_name.append(nm)
+		var l = w.schild("", o - Vector3(0, 0.08, 0), dinge.brett, 38)
+		l.width = ZETTEL_B
 		l.line_spacing = -6.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zettel.append(l)
@@ -118,11 +124,17 @@ func _zettel() -> void:
 		var l: Label3D = zettel[i]
 		if i >= ps.size():
 			l.text = "Noch\nfrei"
+			zettel_name[i].text = ""
 			continue
 		var pl = ps[i]
 		var z: int = main.zone_at(pl.global_position)
 		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else (tr("Zone %d") % z)
-		l.text = "%s\n%s\n%d %s" % [str(pl.player_name), tr(wo), int(main.carry.get(pl.peer_id, 0)), tr("Holz")]  # Größe und Farbe macht schrift.gd
+		var nm: Label3D = zettel_name[i]
+		if nm.text != str(pl.player_name):
+			nm.text = str(pl.player_name)
+			nm.font_size = 38
+			nm.font_size = mini(38, int(38.0 * ZETTEL_B / maxf(1.0, nm.font.get_string_size(nm.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x)))  # nie umbrechen
+		l.text = "%s\n%d %s" % [tr(wo), int(main.carry.get(pl.peer_id, 0)), tr("Holz")]  # Größe und Farbe macht schrift.gd
 
 
 func _naechstes(pos: Vector3) -> String:

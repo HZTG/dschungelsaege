@@ -221,10 +221,10 @@ const FREI := [
 const SCHILDER := {
 	"garage": [20.9, 303.8, 0.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
-	"schreinerei": [52.4, 274.2, 0.0],
+	"schreinerei": [53.7, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
 	"Baumschule": [-3.9, 319.0, -90.0],
-	"Karawane": [-25.2, 296.3, 180.0],
+	"Karawane": [-20.6, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
 	"Waschbach": [-52.4, 296.4, 180.0],
@@ -417,12 +417,19 @@ func deko_nah(p: Vector3, r: float) -> bool:
 
 ## Abgabe-Kreise (kreise.gd) vor ihren Orten bleiben frei: kein Gras, keine Laterne auf der Schrift
 static func kreis_nah(p: Vector3, r: float) -> bool:
+	for m in kreis_mitten():
+		if m.distance_to(Vector2(p.x, p.z)) < r:
+			return true
+	return false
+
+
+static func kreis_mitten() -> PackedVector2Array:
+	var out := PackedVector2Array()
 	for k in ["muehle", "Holzhof", "truhe", "auktion", "hafen"]:
 		var tief := float(PLAN[k][4]) * 0.5 + 2.2 + (1.3 if k in ["truhe", "auktion"] else 0.0)
 		var m := ort(k) + Basis(Vector3.UP, dreh(k)) * Vector3(0, 0, -tief)
-		if Vector2(p.x - m.x, p.z - m.z).length() < r:
-			return true
-	return false
+		out.append(Vector2(m.x, m.z))
+	return out
 
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.

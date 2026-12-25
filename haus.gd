@@ -34,7 +34,7 @@ const MOEBEL := {"bett": ["Bett", 10, 1, "MoebelBett"], "ofen": ["Ofen", 16, 2, 
 const NEU := ["andenken", "zaehl", "tisch", "teppich"]  # Modelle in funde.glb (art/funde.py)
 const AN_WAND := ["axtwand", "trophaeen", "andenken", "zaehl"]
 const KOMFORT_MAX := 7
-const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1)}  # schmaler, damit es nicht über die Tür ragt
+const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1), "andenken": Vector3(0.8, 1, 0.7)}  # schmaler, damit es nicht über die Tür ragt
 const KOMFORT_PRO := 0.01
 const STAPEL_MAX := 12
 
@@ -342,7 +342,7 @@ func moebel_platz(k: String, st: int) -> Array:
 		"trophaeen":
 			return [Vector3(1.3, f, -inn + 0.08), PI]
 		"andenken":
-			return [Vector3(inn - 0.04, f, -0.4), PI / 2]
+			return [Vector3(-inn + 0.62, f, -inn + 0.04), PI]  # links neben der Tür, vorher hing es quer vor dem Fenster
 		"zaehl":
 			return [Vector3(-inn + 0.04, f, -1.12), -PI / 2]
 		"tisch":
@@ -444,7 +444,7 @@ func _andenken(n: Node3D) -> void:
 	for j in mini(12, main.unlocked_zone / 2):
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh("res://models/funde.glb", "Andenken%d" % (j % 5))
-		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13)
+		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13) * SKALA.andenken
 		mi.rotation.y = 0.3 * sin(j * 2.4)
 		mi.visibility_range_end = 25.0
 		n.add_child(mi)
@@ -548,17 +548,18 @@ func _fenster(g: Dictionary) -> void:
 		return
 	var hm: MeshInstance3D = g.hm
 	var hell := licht_an(g.name)
-	if hm.has_meta("hell") and hm.get_meta("hell") == hell:
+	var lage := 2 if hell else (0 if main.is_night() else 1)  # Licht, dunkel oder Himmel am Tag
+	if hm.get_meta("lage", -1) == lage:
 		return
-	hm.set_meta("hell", hell)
+	hm.set_meta("lage", lage)
 	for i in hm.mesh.get_surface_count():
 		var alt: Material = hm.mesh.surface_get_material(i)
 		if alt and alt.resource_name == "Window":
 			var m := StandardMaterial3D.new()
-			m.albedo_color = Color(1.0, 0.8, 0.42) if hell else Color(0.2, 0.27, 0.33)
-			m.emission_enabled = hell
-			m.emission = Color(1.0, 0.62, 0.2)
-			m.emission_energy_multiplier = 2.2
+			m.albedo_color = [Color(0.2, 0.27, 0.33), Color(0.62, 0.82, 0.95), Color(1.0, 0.8, 0.42)][lage]
+			m.emission_enabled = lage > 0
+			m.emission = Color(1.0, 0.62, 0.2) if hell else Color(0.5, 0.75, 0.95)
+			m.emission_energy_multiplier = 2.2 if hell else 0.35
 			hm.set_surface_override_material(i, m)
 			if hell and not hm.has_node("Schein"):
 				var l := OmniLight3D.new()  # warmer Schein vor der Haustür, die Fenster sind an den Seiten

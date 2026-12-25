@@ -218,6 +218,7 @@ static func _camp2(main: Node, luft: Callable, flug: Camera3D) -> void:
 static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 	var sp: Array = main.shot_posen
 	main.unlocked_zone = maxi(main.unlocked_zone, 12)
+	main.local_player.scale = Vector3.ONE * 0.01  # nicht im eigenen Kopf stehen
 	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5, wetter := "sonne"):
 		sp.append([nm, func():
 			main.day_time = zeit
@@ -266,6 +267,7 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 	bild.call("b_karawane", "Karawane", Vector3(4.0, 2.2, -13.0), Vector3(1.0, 1.0, 0))
 	bild.call("b_gesichter", "BilderWand", Vector3(0.2, 1.8, -3.6), Vector3(0, 1.9, 0))
 	sp.insert(sp.size() - 1, ["b_gesichter0", func(): main.funktionen.mitspieler.probe()])
+	sp.append(["c_huette0", func(): main.funktionen.mitspieler.probe()])
 	bild.call("c_huette", "FreundeHuetten", Vector3(4.5, 1.8, -5.5), Vector3(5.4, 1.9, 0))
 	bild.call("c_huette2", "FreundeHuetten", Vector3(2.6, 4.2, -5.0), Vector3(5.6, 2.6, 0))
 	bild.call("c_turm0", "AussichtsTurm", Vector3(0, 2, -9), Vector3(0, 2, 0))
@@ -276,18 +278,16 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 			await main.get_tree().create_timer(1.0).timeout
 			main.local_player.position = bw.node.global_transform * Vector3(0, bw.deck() + 0.3, 0)
 			await main.get_tree().create_timer(5.0 if w == 0 else 0.5).timeout
-			main.local_player.visible = false
 			var o: Vector3 = bw.node.global_position + Vector3(0, bw.deck() + 1.8, 0)
 			flug.look_at_from_position(o, o + Vector3(sin(w * TAU / 6.0), 0.08, cos(w * TAU / 6.0)))
 			flug.current = true])
 	var haus := func():
 		main.prog["haus"] = {str(main.local_player.player_name): {"st": 3, "holz": 50.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1, "andenken": 1, "zaehl": 1, "tisch": 1, "teppich": 1}}}
-	sp.append(["c_haus0", func():
-		main.local_player.visible = true
-		haus.call()])
+	sp.append(["c_haus0", func(): haus.call()])
 	bild.call("c_haus_a", "Grundstueck0", Vector3(-2.7, 1.9, -0.9), Vector3(-1.6, 1.1, 1.6))
 	bild.call("c_haus_b", "Grundstueck0", Vector3(-1.4, 1.9, 1.9), Vector3(-4.6, 1.1, -0.4))
 	bild.call("c_haus_c", "Grundstueck0", Vector3(-4.4, 1.9, 1.5), Vector3(-1.2, 1.0, -0.2))
+	bild.call("c_haus_vorn", "Grundstueck0", Vector3(-2.2, 1.8, 1.4), Vector3(-3.4, 1.3, -3.0))
 	bild.call("c_haus_tuer", "Grundstueck0", Vector3(-2.9, 1.8, 1.6), Vector3(-2.9, 1.0, -3.0))
 	bild.call("c_haus_links", "Grundstueck0", Vector3(-1.6, 1.8, 0.2), Vector3(-6.0, 1.6, 0.2))
 	bild.call("c_haus_rechts", "Grundstueck0", Vector3(-4.4, 1.8, 0.0), Vector3(0.0, 1.5, -0.2))
@@ -326,6 +326,7 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 		main._pose(h.wpos(h.HL_POS + Vector3(0, 0.3, -1.6)), h.wpos(h.HL_POS), -0.1)
 		await main.get_tree().create_timer(2.0).timeout])
 	sp.append(["z_bandit", func():
+		main.local_player.scale = Vector3.ONE
 		main._pose(h.wpos(Vector3(h.SLOT_X[1], 0.3, h.SLOT_Z - 1.6)), h.wpos(Vector3(h.SLOT_X[1], 0, h.SLOT_Z)), 0.0)
 		await main.get_tree().create_timer(2.0).timeout])
 	sp.append(["z_schild", func():
