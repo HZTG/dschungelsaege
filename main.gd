@@ -791,6 +791,10 @@ func _ready() -> void:
 			var dz: Node = load("res://dorf_zweit.gd").new()
 			dz.main = self
 			add_child(dz)
+		elif arg == "--waechterzwei":  # Update 200: ein Gast löst jeden Trick der Wächter, dazu die sieben späten Gebäude
+			var vz: Node = load("res://waechter_zweit.gd").new()
+			vz.main = self
+			add_child(vz)
 		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
