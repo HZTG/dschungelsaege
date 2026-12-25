@@ -1,6 +1,7 @@
 extends Node
 ## Update 147 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
 ## ein helles Papier-Feld hinter dunkler Schrift und wird so groß, wie sein Brett es zulässt. Helle Schrift bekommt einen dunklen Rand.
+## Ist das Brett selbst hell genug, bleibt der Zettel weg: heller Zettel auf hellem Brett sieht nach Flicken aus (Fund 195).
 ## Läuft von allein für jedes Label3D, das nicht zur Kamera dreht. Ausnahme: l.set_meta("schrift_frei", true)
 
 var main: Node
@@ -9,6 +10,7 @@ const NAH := 45.0          # erst einpassen, wenn man in die Nähe kommt
 const GROESSER := 2.6      # so viel größer darf eine Schrift höchstens werden
 const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
+const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
 const SCHARF := 96         # Schriftgröße in Pixeln, damit nichts verwaschen ist
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
@@ -16,6 +18,7 @@ var acc := 0.0
 var _wuerfel: BoxMesh
 static var _papier_mat: StandardMaterial3D
 static var _rand_mat: StandardMaterial3D
+static var _tex_mittel := {}
 
 
 static func papier() -> StandardMaterial3D:
@@ -108,6 +111,9 @@ func _aufnehmen(l: Label3D) -> void:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
 		e.os = 0
+		if not b.is_empty() and _kontrast(b.licht, l.modulate) >= KONTRAST:  # ohne Zettel hält ein heller Saum die Schrift nachts und im Schatten lesbar
+			e.os = l.font_size / 4
+			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
 		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)
@@ -251,7 +257,49 @@ func _einpassen(g: Dictionary) -> void:
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
 		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
+	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
+		if is_instance_valid(g.papier):
+			g.papier.queue_free()
+			g.papier = null
+		return
 	_papier(g, feld, z)
+
+
+static func _kontrast(brett: float, tinte: Color) -> float:
+	return (brett + 0.05) / (tinte.srgb_to_linear().get_luminance() + 0.05)
+
+
+## Helligkeit (linear) vom Stoff unter Dreieck nr, -1 = unbekannt (eigener Shader)
+static func _licht(mi: MeshInstance3D, nr: int) -> float:
+	var me := mi.mesh
+	var si := 0
+	while me is ArrayMesh and si < me.get_surface_count() - 1:
+		var n: int = me.surface_get_array_index_len(si)
+		n = (n if n > 0 else me.surface_get_array_len(si)) / 3
+		if nr < n:
+			break
+		nr -= n
+		si += 1
+	var m := mi.get_active_material(si) as StandardMaterial3D
+	if m == null:
+		return -1.0
+	var c := m.albedo_color.srgb_to_linear()
+	if m.albedo_texture:
+		if not _tex_mittel.has(m.albedo_texture):
+			var im := m.albedo_texture.get_image()
+			if im == null:
+				return -1.0
+			if im.is_compressed():
+				im.decompress()
+			im.clear_mipmaps()
+			im.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+			_tex_mittel[m.albedo_texture] = im.get_pixel(0, 0).srgb_to_linear()
+		c *= _tex_mittel[m.albedo_texture]
+	if m.vertex_color_use_as_albedo:
+		var a := me.surface_get_arrays(si)
+		if a[Mesh.ARRAY_COLOR] != null:
+			c *= a[Mesh.ARRAY_COLOR][a[Mesh.ARRAY_INDEX][nr * 3] if a[Mesh.ARRAY_INDEX] != null else nr * 3]
+	return c.get_luminance()
 
 
 func _papier(g: Dictionary, feld: Rect2, z: float) -> void:
@@ -300,6 +348,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	var flach := []   # [Rect2, z, enthält die Mitte]
 	var davor := []
 	var bestes := -INF
+	var stoff := []   # [Netz, Dreieck] unter der Mitte
 	for mi in netze:
 		if mi.mesh == null or not mi.is_visible_in_tree():
 			continue
@@ -320,6 +369,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 					flach.append([r, zu])
 					if zu > bestes and Geometry2D.point_is_inside_triangle(m, Vector2(p.x, p.y), Vector2(q.x, q.y), Vector2(s.x, s.y)):
 						bestes = zu
+						stoff = [mi, i / 3]
 			davor.append([r, zu])
 	if bestes == -INF:
 		return {}
@@ -351,7 +401,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 		schnitte.sort_custom(func(x, y): return x.intersection(text).get_area() * 100.0 + x.get_area() > y.intersection(text).get_area() * 100.0 + y.get_area())  # die Schrift selbst zuletzt anschneiden
 		if not schnitte.is_empty():
 			rect = schnitte[0]
-	return {"rect": rect, "z": bestes} if rect.size.x > 0.03 and rect.size.y > 0.02 else {}
+	return {"rect": rect, "z": bestes, "licht": _licht(stoff[0], stoff[1])} if rect.size.x > 0.03 and rect.size.y > 0.02 else {}
 
 
 # ---------------------------------------------------------------- Prüfen (--schriftcheck, mit Bild)
@@ -396,7 +446,7 @@ func bogen() -> void:
 		var zeile := "\"%s\" bei=%s pos=%.0f,%.1f,%.0f zeile=%.0fcm k=%.2f brett=%s art=%s" % [l.text.replace("\n", "/").left(60), str(main.get_path_to(l)).left(50), m.x, m.y, m.z,
 			l.font_size * l.pixel_size * l.global_basis.get_scale().y * 100.0, g.get("k", 1.0),
 			"%.2fx%.2f" % [g.brett.rect.size.x, g.brett.rect.size.y] if not g.is_empty() and not g.brett.is_empty() else "-",
-			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier"))]
+			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier" if is_instance_valid(g.papier) else "brett %.2f" % g.brett.licht))]
 		if not l.is_visible_in_tree() or l.modulate.a < 0.05:  # auch die Namen, die erst beim Hinschauen kommen
 			if teil[0] == 1:
 				print("SCHRIFT versteckt ", zeile)

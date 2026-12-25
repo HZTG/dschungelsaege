@@ -1,7 +1,7 @@
 extends Node
 ## Update 72: Waechter & Expedition. Ab Zone 3 bewacht ein uralter Waechter-Baum den Weg in die naechste Zone:
 ## erst wenn er faellt, kann man die Zone kaufen. Er wehrt sich (Wurzelwelle, Nuesse wie der Mega-Baum).
-## Nach 5 Waechtern oeffnet sich im Camp das Expeditions-Tor ins Nebeltal.
+## Nach 5 Waechtern oeffnet sich im Camp das Nebel-Tor ins Nebeltal.
 ## Update 116: das Nebeltal ist ein Lauf mit 5 Stufen in 15 Minuten. Jede Stufe: Nebelholz-Baeume faellen, dann in der
 ## Mitte eine von 3 leuchtenden Nebel-Karten nehmen (gilt bis zum Ende des Laufs). Stufe 5: der Nebel-Riese, dann die Truhe.
 ## Nichts ist gefaehrlich: laeuft die Zeit ab, geht es einfach zurueck ins Camp (ab Stufe 3 mit Trostpreis).
@@ -68,11 +68,11 @@ func _ready() -> void:
 
 
 func _now() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 func anzahl() -> int:
-	if main.season >= 2:  # Steine und Expeditions-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
+	if main.season >= 2:  # Steine und Nebel-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
 		return main.MAX_ZONE - AB_ZONE + 1
 	return maxi(0, mini(int(main.prog.get("waechter", main.unlocked_zone)), main.MAX_ZONE) - AB_ZONE + 1)
 
@@ -225,7 +225,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 		main.bauwerk.wett.team_add("waechter", 1.0)
 	var txt := "Der WÄCHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
-		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
+		txt += "  Das NEBEL-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
 		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
 	else:
@@ -285,7 +285,7 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"tor":
 			if anzahl() < EXP_NOETIG:
-				return "Expeditions-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
+				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			return "[E] Expedition ins Nebeltal starten (alle kommen mit)" if exp_ende <= 0.0 else "[E] Ins Nebeltal springen"
 		"truhe":
 			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
@@ -804,6 +804,12 @@ func on_knoten(s: Dictionary, who: String, sender: int) -> void:
 	schild_acc = 0.0
 	schild_fx.rpc(false)
 	main._send_team(0, "Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!")
+
+
+## Host: wer dazukommt, sieht den Wurzel-Schild
+func fuer_neue(id: int) -> void:
+	if schild_an:
+		schild_fx.rpc_id(id, true)
 
 
 @rpc("authority", "call_local", "reliable")

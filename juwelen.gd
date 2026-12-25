@@ -1,7 +1,7 @@
 extends Node
 ## Update 101 (Adrian: "juwelen auf der axt selbst verschiebbar"): [K] hebt die Axt vor die Augen,
-## Runen-Steine anklicken und in eine andere Fassung ziehen. Reihenfolge liegt in cfg "rune_ord" (lokal).
-## shortcut: die Reihenfolge gilt nur auf dem eigenen PC (alle Äxte sehen bei dir gleich aus), Sync erst wenn gewünscht.
+## Runen-Steine anklicken und in eine andere Fassung ziehen. Reihenfolge liegt in cfg "rune_ord".
+## Jeder schickt seine Reihenfolge den anderen (reihe), dann sitzen die Steine auf seiner Axt überall gleich.
 
 var main: Node
 var aktiv := false
@@ -9,10 +9,25 @@ var halter: Node3D
 var axt: MeshInstance3D
 var gezogen := -1
 var hinweis: Label
+var reihen := {}             # Spieler-Nummer -> Reihenfolge der Mitspieler
 var layer: CanvasLayer
 
 const ABST := 0.62
 const GREIF_PX := 46.0
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(func(id): reihe.rpc_id(id, main.rune_reihe()))
+	multiplayer.peer_disconnected.connect(func(id): reihen.erase(id))
+
+
+@rpc("any_peer", "reliable")
+func reihe(r: Array) -> void:
+	var s := multiplayer.get_remote_sender_id()
+	reihen[s] = r.slice(0, main.RUNES.size())
+	var p = main._player(s)
+	if p:
+		p.shown_rune = "-"  # nächster Frame setzt die Steine neu
 
 
 func umschalten() -> void:
@@ -70,16 +85,14 @@ func _bauen() -> void:
 		layer.layer = 20
 		main.add_child(layer)
 		hinweis = Label.new()
-		hinweis.add_theme_font_size_override("font_size", 26)
-		hinweis.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-		hinweis.add_theme_constant_override("outline_size", 8)
-		hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hinweis.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		hinweis.position.y -= 120
+		hinweis.add_theme_font_override("font", main.font_bold)  # hier gilt das Theme der Oberfläche nicht
+		hinweis.add_theme_font_size_override("font_size", 22 if main.mobile else 18)  # am Rechner passt er so zwischen Geld und Ziel-Karte
+		hinweis.add_theme_stylebox_override("normal", main.hud_sb(14))
 		layer.add_child(hinweis)
 	hinweis.text = "Stein anklicken und in eine andere Fassung ziehen   ·   [K] / [Esc] fertig"
-	hinweis.size.x = 900
-	hinweis.position.x = (main.get_viewport().get_visible_rect().size.x - 900) * 0.5
+	hinweis.reset_size()
+	var bild: Vector2 = main.get_viewport().get_visible_rect().size
+	hinweis.position = Vector2((bild.x - hinweis.size.x) * 0.5, bild.y * 0.13)  # oben, unten liegt der Axtstiel
 	layer.visible = true
 	# kleiner Schwung nach oben, als ob man die Axt hochhebt
 	halter.position.y = -0.35
@@ -170,6 +183,7 @@ func tauschen(a: int, b: int) -> void:
 	r[b] = x
 	main.cfg["rune_ord"] = r
 	main._save_settings()
+	reihe.rpc(r)
 	for p in main.players_node.get_children():
 		if "shown_rune" in p:
 			p.shown_rune = "-"  # nächster Frame setzt die Steine neu

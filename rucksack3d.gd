@@ -3,7 +3,7 @@ extends Node
 ## [Tab]: die Kamera schaut in deinen offenen Rucksack. Jede Sache steckt in einem Fach (4x3), echte kleine Modelle
 ## oder ihr Bild, mit Anzahl. Maus drüber = Karte, Linksklick = benutzen/essen, Rechtsklick = 1 verkaufen,
 ## Mausrad = nächste Seite. Unten: Werte, Aufgaben, Sammelbuch, Rangliste, Liste (das alte Fenster).
-## Am Körper: was du zum Essen/Benutzen dabei hast, hängt sichtbar am Gürtel (nur für dich sichtbar, shortcut: Sync fehlt).
+## Am Körper: was du zum Essen/Benutzen dabei hast, hängt sichtbar am Gürtel, auch bei den Freunden (guertel).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
@@ -27,8 +27,12 @@ var layer: CanvasLayer
 var leiste: HBoxContainer
 var hinweis: Label
 var sig := ""
-var koerper: Node3D
-var koerper_sig := ""
+var am_guertel := {}       # Spieler-Nummer -> Sachen am Gürtel
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(func(id): guertel.rpc_id(id, am_guertel.get(main._my_id(), [])))
+	multiplayer.peer_disconnected.connect(func(id): am_guertel.erase(id))
 
 
 func umschalten() -> void:
@@ -306,25 +310,38 @@ const HAKEN := [Vector3(-0.34, 0.86, -0.02), Vector3(0.34, 0.86, -0.02), Vector3
 
 
 func _koerper_tick() -> void:
-	var p = main.local_player
-	if p == null or headless:
+	if main.local_player == null:
 		return
-	if koerper == null or not is_instance_valid(koerper) or koerper.get_parent() != p.model:
+	var ks := MODELLE.keys().filter(func(k): return int(main.my_inv.get(k, 0)) > 0).slice(0, HAKEN.size())
+	var ich: int = main._my_id()
+	if ks != am_guertel.get(ich, []):
+		guertel.rpc(ks)
+	if headless:
+		return
+	for p in main.players_node.get_children():
+		if p.model:
+			_guertel_bild(p, am_guertel.get(p.peer_id, []))
+
+
+## Was ein Spieler am Gürtel hat, sagt er den anderen selbst
+@rpc("any_peer", "call_local", "reliable")
+func guertel(ks: Array) -> void:
+	am_guertel[main._sender()] = ks.filter(func(k): return k is String and MODELLE.has(k)).slice(0, HAKEN.size())
+
+
+func _guertel_bild(p: Node3D, ks: Array) -> void:
+	var koerper: Node3D = p.model.get_node_or_null("AmKoerper")
+	if koerper == null:
 		koerper = Node3D.new()
 		koerper.name = "AmKoerper"
+		koerper.set_meta("ks", [])
 		p.model.add_child(koerper)
-		koerper_sig = "-"
-	var ks := []
-	for k in MODELLE:
-		if int(main.my_inv.get(k, 0)) > 0:
-			ks.append(k)
-	var s := str(ks)
-	if s == koerper_sig:
+	if koerper.get_meta("ks") == ks:
 		return
-	koerper_sig = s
+	koerper.set_meta("ks", ks)
 	for c in koerper.get_children():
 		c.queue_free()
-	for i in mini(ks.size(), HAKEN.size()):
+	for i in ks.size():
 		var k: String = ks[i]
 		var h := Node3D.new()
 		h.position = HAKEN[i]

@@ -45,7 +45,7 @@ func naechstes() -> Dictionary:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var tut: Node = m.tutor
 	var lernt: bool = tut != null and not tut.fertig()
-	if lernt:
+	if lernt and tut.hinweis < 0:  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
@@ -210,7 +210,7 @@ func bauen() -> void:
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color = Color(0.07, 0.06, 0.04, 0.82)
+	sb.bg_color = Color(0.07, 0.06, 0.04, 0.95)  # große Schilder dahinter scheinen sonst durch
 	sb.border_width_left = 6
 	sb.border_color = GOLD
 	kasten.add_theme_stylebox_override("panel", sb)
@@ -303,9 +303,12 @@ func _zeigen() -> void:
 	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	var kann := leisten() if not lernt and not ruhig else {}
-	kauf.visible = not kann.is_empty()
+	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
+	kauf.visible = lumi or not kann.is_empty()
 	spar_box.visible = spar_box.visible and not (m.mobile and kauf.visible)  # beides zusammen reicht am Handy bis unter den Waffen-Knopf
-	if kauf.visible:
+	if lumi:
+		kauf.text = tr("Nebenbei zeigt dir Lumi etwas.")
+	elif kauf.visible:
 		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
@@ -339,6 +342,15 @@ func selbsttest() -> Array:
 	if m.unlocked_zone < m.MAX_ZONE:  # die Zahlen im Hecken-Fenster: danach zahlt der Verkauf genau das
 		var uz: int = m.unlocked_zone
 		var soll := [m.stamm_geld(uz, uz + 1), m.stamm_geld(uz + 1, uz + 1)]
+		for z in range(1, m.MAX_ZONE):  # Update 197: die Stämme im Hecken-Fenster stimmen und werden nie mehr
+			m.unlocked_zone = z
+			var bald: int = m.rucksack_staemme(z + 1)
+			if bald > m.rucksack_staemme(z):
+				f.append("zielkarte: Rucksack kostet nach Zone %d mehr Stämme" % z)
+			m.unlocked_zone = z + 1
+			if bald != ceili(m.bag_price() / m.stamm_geld(z + 1, z + 1)):
+				f.append("zielkarte: Stämme im Hecken-Fenster falsch, Zone %d" % z)
+		m.unlocked_zone = uz
 		m.unlocked_zone = uz + 1
 		if not is_equal_approx(soll[0], m.stamm_geld(uz, uz + 1)) or not is_equal_approx(soll[1], m.zone_value(uz + 1) * m.mastery_mult(uz + 1) * m.market_f(uz + 1) * m.sell_mult(me) * m.holzhof.vielfalt_mult()):
 			f.append("zielkarte: ein Stamm bringt etwas anderes als im Hecken-Fenster")
@@ -379,6 +391,12 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Ort falsch bei %s" % g.id)
 		if not sp.is_empty() and (sp.preis <= m.money or str(sp.name) == ""):
 			f.append("zielkarte: spart falsch bei %s %s" % [c, sp])
+	m.tutor.setze(999)
+	var gross := str(naechstes().id)
+	for i in range(m.tutor.basis, m.tutor.schritte.size()):
+		m.tutor.setze(i)
+		if str(naechstes().id) != gross:
+			f.append("zielkarte: Lumis Hinweis %d verdrängt das große Ziel" % i)
 	m.tutor.setze(999)
 	m.money = 0.0
 	m.prog.lvl = 0
@@ -440,6 +458,11 @@ func posen(liste: Array) -> void:
 		wald.call(2)
 		m.notify_local("Ein Affe klaut Holz am Lager!")
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
+	liste.append(["hinweis", func():  # Update 197: Lumi zeigt etwas, das große Ziel bleibt stehen
+		lage.call(3, 4, 900.0, 4, 999, 0)
+		m.tutor.setze(m.tutor.basis + 9)
+		m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
+		await get_tree().create_timer(3.0).timeout])
 	liste.append(["kaufen", func():
 		lage.call(4, 5, 4.0e5, 10, 999, 0)
 		m.rueckgabe.anbieten("Größerer Rucksack", 60.0)

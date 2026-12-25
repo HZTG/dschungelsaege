@@ -271,7 +271,7 @@
 "VOLLTREFFER",
 "BULLSEYE"
 ],
-"JACKPOT\n%s + 100x Einsatz": [
+"JACKPOT\nBis zu %s": [
 "KOKOS-KLOPFER\nMittlerer Preis: %s",
 "COCONUT POUNDER\nPrize: %s"
 ],
@@ -670,10 +670,6 @@
 "[E] Die nächste Karte ist höher": [
 "[E] Die nächste Zahl ist höher",
 "[E] The next number is higher"
-],
-"Höher als A geht nicht": [
-"Höher als 14 geht nicht",
-"Nothing is higher than 14"
 ],
 "[E] Die nächste Karte ist tiefer": [
 "[E] Die nächste Zahl ist tiefer",

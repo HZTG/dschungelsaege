@@ -556,7 +556,9 @@ func _album_seite(s: Control, i: int) -> void:
 				angefragt[id] = true
 				req_bild.rpc_id(1, id)
 		var z := int(e.get("z", 0))
-		b.text(pap, "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""], Rect2(10, 278, 466, 34), 22)
+		var unter := "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""]
+		var breit: float = main.font_med.get_string_size(tr(unter), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		b.text(pap, unter, Rect2(10, 278, 466, 34), clampi(int(22.0 * 455.0 / maxf(breit, 1.0)), 13, 22))  # immer eine Zeile, sonst rutscht der Rest unter das Papier
 
 
 # ---------------------------------------------------------------- Foto-Wand

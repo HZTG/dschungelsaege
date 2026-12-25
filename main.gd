@@ -39,6 +39,7 @@ uniform vec2 hain;
 uniform float camp_r = 67.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+uniform vec2 abgabe[5];  // Mitten der Abgabe-Kreise: dort liest man Schrift, kein bunter Randstein
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
@@ -170,7 +171,9 @@ void fragment() {
 			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
 			float st = hash(vec2(floor(lauf), 7.0));
 			vec3 rs = mix(vf, stein_c, step(0.72, st)) * (0.8 + 0.3 * st) * (0.92 + 0.14 * korn);
-			col = mix(col, rs, step(0.14, fract(lauf)));
+			float frei = 1.0;
+			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
+			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
@@ -470,7 +473,7 @@ var industrie: Node  # C-Liste: industrie.gd (Fabrik-Kette und Sägemühle sicht
 var stoerer: Node  # C7: stoerer.gd (Ferkel, Tukane, Affen-Bande)
 var totems: Node  # C7: totems.gd (Totem-Plätze mit Wirkung im Umkreis)
 var spiel: Node  # C7: spiel.gd (Glücksrad, Auktion mit Tieren, Holzfäller-Würfel)
-var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Expeditions-Tor)
+var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Erkundungs-Tor)
 var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärtnerei & Baumhaus, Kapi-Stall, Foto-Kamera)
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
@@ -661,6 +664,7 @@ var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
 var overlay_kind := ""
 var overlay_acc := 0.0
+var fen_takt = preload("res://fenstertakt.gd").new()  # Runde 196: baut offene Fenster nur neu, wenn sich etwas ändert
 var aim_text := ""
 var aim_info := {}  # Update 84: Ziel unterm Fadenkreuz fuer den Lebensring (hud2.gd)
 var hud2: Node
@@ -698,6 +702,7 @@ var join_token := 0
 
 
 func _ready() -> void:
+	fen_takt.main = self
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -776,6 +781,10 @@ func _ready() -> void:
 			var mz: Node = load("res://moebel_zweit.gd").new()
 			mz.main = self
 			add_child(mz)
+		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
+			var pz: Node = load("res://spaet_zweit.gd").new()
+			pz.main = self
+			add_child(pz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -1100,10 +1109,20 @@ func tool_norm(z: int) -> float:
 	return pow(TOOL_NEU, 0.6 * (clampi(z, 1, MAX_ZONE) - 1) + 0.2)
 
 
-## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen. In Runde 2 bringt man die meisten schon mit
-## (boni0), dort kommt je Zone weniger dazu. Ein Teil davon bleibt: BONI_BLEIBT war auch mit dem alten Deckel der Vorsprung.
-static var boni_zone := [1.13, 1.07]
+## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen (gemessen mit dem Prüf-Spieler). Ab Runde 2 bringt man
+## die meisten schon mit (boni0), dort kommt je Zone weniger dazu. Ein Teil bleibt als Vorsprung: BONI_BLEIBT war es auch mit dem alten Deckel.
+const BONI_Z := [1, 2, 3, 5, 8, 10, 13, 17, 20, 25]
+static var boni_1 := [1.0, 1.6, 2.2, 3.2, 4.5, 6.2, 9.0, 13.0, 14.5, 16.5]
+static var boni_2 := [1.0, 1.5, 2.0, 2.6, 3.0, 3.3, 3.6, 3.9, 4.1, 4.3]
 const BONI_BLEIBT := 1.5
+
+
+static func zwischen(zonen: Array, werte: Array, z: int) -> float:
+	for k in range(1, zonen.size()):
+		if z <= zonen[k]:
+			return lerpf(werte[k - 1], werte[k], inverse_lerp(zonen[k - 1], zonen[k], maxi(z, zonen[k - 1])))
+	return werte[-1]
+
 
 ## Selbsttest: was auf einer Verbesserung steht, kommt genau so beim Schaden an, auch wenn man schon viel hat
 func _schaden_pruef() -> Array:
@@ -1131,23 +1150,19 @@ func _schaden_pruef() -> Array:
 
 
 func boni_norm(z: int) -> float:
-	return pow(boni_zone[mini(season - 1, 1)], clampi(z, 1, MAX_ZONE) - 1) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
+	return zwischen(BONI_Z, boni_1 if season < 2 else boni_2, clampi(z, 1, MAX_ZONE)) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
 
 
 ## Der Teil von dauer_mult, der in die nächste Runde mitgeht (ohne Tiere, Feste und Tränke)
 func boni_fest() -> float:
-	return perm_bonus() * stufen_mult(KRAFT, ps(1, "kraft"))
+	return perm_bonus() * stufen_mult(KRAFT, ps(1, "kraft")) * stufen_mult(1.0, role_lvl(1, "faeller")) * aexte.dmg_mult(1)
 
 
-## Nur die Bäume, nicht Wächter und Steine: mit guter Axt fielen sie ab Stunde 3 nach 3 bis 4 Schlägen, zuletzt nach 1 bis 2
-static var baum_zaeh := [1.0, 1.0, 1.6, 2.0, 2.6]   # Zone 1, 2, 5, 20, 25
+## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
+static var baum_zaeh := [1.0, 1.0, 1.35, 1.5, 1.6, 2.5, 4.5]
 
 func zaeh(z: int) -> float:
-	const Z := [1, 2, 5, 20, 25]
-	for k in range(1, 5):
-		if z <= Z[k]:
-			return lerpf(baum_zaeh[k - 1], baum_zaeh[k], inverse_lerp(Z[k - 1], Z[k], maxi(z, Z[k - 1])))
-	return baum_zaeh[4]
+	return zwischen([1, 2, 5, 8, 20, 22, 25], baum_zaeh, z)
 
 
 var hp_alt := PackedFloat32Array()
@@ -1961,6 +1976,7 @@ func _build_world() -> void:
 	if DisplayServer.get_name() != "headless":
 		gmat.set_shader_parameter("lager", LP.maske())
 		gmat.set_shader_parameter("lager_m", LP.MASKE_M)
+		gmat.set_shader_parameter("abgabe", LP.kreis_mitten())
 	gmat.set_shader_parameter("zr", PackedFloat32Array(ZR))
 	var tints := PackedVector3Array()
 	var patches := PackedColorArray()
@@ -2230,6 +2246,16 @@ func zone_value(z: int) -> float:
 ## Was ein Stamm aus Zone z beim Verkaufen wirklich bringt, wenn "offen" die beste offene Zone ist (jede neue Zone macht alles Geld kleiner)
 func stamm_geld(z: int, offen: int) -> float:
 	return zone_value(z) / geld_s() * geld_s(offen) * mastery_mult(z) * market_f(z) * sell_mult(_my_id()) * holzhof.vielfalt_mult()
+
+
+## Update 197: Geld je Stamm sinkt mit der Zone, alle Preise sinken noch mehr. Den Gewinn versteht man in Stämmen: so viele aus der besten
+## Zone kostet der nächste Rucksack, wenn "offen" die beste offene Zone ist
+func rucksack_staemme(offen: int) -> int:
+	return ceili(bag_price() / geld_s() * geld_s(offen) / stamm_geld(offen, offen))
+
+
+static func staemme_text(n: int) -> String:
+	return "1 Stamm" if n == 1 else "%d Stämme" % n
 
 
 func zone_price(z: int) -> float:
@@ -5185,7 +5211,9 @@ func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
 	b.disabled = not enabled
 	b.custom_minimum_size = Vector2(130, 0)
 	b.pressed.connect(cb)
-	b.pressed.connect(func(): play_sfx("pop", null, -8.0, 1.3))
+	b.pressed.connect(func():
+		last_click_ms = Time.get_ticks_msec()  # auch mit Tastatur oder Controller gedrückt
+		play_sfx("pop", null, -8.0, 1.3))
 	parent.add_child(b)
 	return b
 
@@ -5205,6 +5233,7 @@ func _overlay_ruhig() -> bool:
 
 
 func _fill_overlay() -> void:
+	fen_takt.beginnt()
 	var scroll_y := overlay_scroll.scroll_vertical if overlay_scroll else 0
 	overlay_help.text = ""
 	_fill_overlay_inner()
@@ -5280,7 +5309,7 @@ func _fill_ende() -> void:
 	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
-		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
+		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter %d Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp." % finale.stern_stunden(season), [])
 	draussen.insel.runde.wahl(overlay_body)  # Update 166
 	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
@@ -5464,7 +5493,7 @@ func _fill_overlay_inner() -> void:
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s → %s" % [ZONES[nz].wood, fmt(stamm_geld(unlocked_zone, unlocked_zone)), fmt(stamm_geld(nz, nz))], zone_kosten(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Der nächste Rucksack kostet statt %d Stämmen nur noch %d." % [ZONES[nz].wood, rucksack_staemme(unlocked_zone), rucksack_staemme(nz)], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
@@ -5533,10 +5562,10 @@ func _fill_schmiede() -> void:
 	guistil.leiste(overlay_body, "Waffen gegen Affen (Rechtsklick)")
 	for i in WEAPONS.size():
 		var w: Dictionary = WEAPONS[i]
-		if weapon_level == i and unlocked_zone >= int(w.zone):
+		if weapon_level == i and schmiede2.sperre("weapon") == "":
 			_shop_row(w.name, "Schaden %d, trifft bis %d m weit" % [int(w.dmg), int(w.range)], w.price * geld_s(), "weapon")
 		elif weapon_level == i:
-			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Ab Zone %d" % int(w.zone), [], "card_off")
+			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, schmiede2.sperre("weapon"), [], "card_off")
 		elif weapon_level == i + 1:
 			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Gehört dir. Rechtsklick auf einen Affen!", [], "card_max")
 
@@ -5689,8 +5718,9 @@ func _process(delta: float) -> void:
 		overlay_acc = 0.0
 		_fill_overlay()
 	elif overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
+		var sofort := overlay_acc > 50.0  # overlay_auffrischen
 		overlay_acc = 0.0
-		_fill_overlay()
+		fen_takt.tick(sofort)
 
 
 func _my_id() -> int:
@@ -5816,6 +5846,7 @@ func _update_daylight() -> void:
 	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
+	sky_res.tag = day
 	sky_res.sky_top_color = Color(0.05, 0.08, 0.24).lerp(Color(0.22, 0.5, 0.95), day)
 	sky_res.sky_horizon_color = Color(0.18, 0.2, 0.44).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
@@ -6557,7 +6588,14 @@ func _on_peer_connected(id: int) -> void:
 		hmarkt.sync_traeger(id)
 	if welt6:
 		welt6.sync_neu(id)
-	sync_time.rpc_id(id, day_time)
+	if wz2:
+		wz2.fuer_neue(id)
+	if waechter:
+		waechter.fuer_neue(id)
+	if campleben:
+		campleben.teil("Feierabend").fuer_neue(id)
+	_sync_song_queue(id)
+	sync_time.rpc_id(id, day_time, zeit())
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
 	for r in temple_ready:
@@ -6659,8 +6697,10 @@ func _send_team(to: int, msg: String) -> void:
 func sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
-	if msg != "":
-		overlay_jetzt = true  # etwas wurde gekauft oder ist passiert: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt
+	if msg != "" and Time.get_ticks_msec() - last_click_ms < 2500:
+		overlay_jetzt = true  # Antwort auf meinen Klick: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt (Käufe von anderen: buy_fx)
+	elif msg != "":
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)
 	money = float(data[0])
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
@@ -6727,8 +6767,18 @@ func notify(msg: String) -> void:
 
 
 @rpc("authority", "unreliable")
-func sync_time(t: float) -> void:
+func sync_time(t: float, uhr: float) -> void:
 	day_time = t
+	if absf(uhr - zeit()) > 1.0:
+		uhr_ab += uhr - zeit()
+
+
+var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
+
+
+## Echte Uhrzeit des Gastgebers. Was im Spielstand steht (Beete, Expeditionen), misst seine Uhr.
+func zeit() -> float:
+	return Time.get_unix_time_from_system() + uhr_ab
 
 
 @rpc("authority", "call_local", "reliable")
@@ -7464,7 +7514,7 @@ func req_buy(kind: String) -> void:
 			price = HAIN_PRICE * geld_s()
 			what = "den Ewigen Hain"
 		"weapon":
-			if weapon_level >= WEAPONS.size() or unlocked_zone < int(WEAPONS[weapon_level].zone):
+			if schmiede2.sperre("weapon") != "":
 				return
 			price = WEAPONS[weapon_level].price * geld_s()
 			what = WEAPONS[weapon_level].name
@@ -7524,6 +7574,7 @@ func req_buy(kind: String) -> void:
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
+	rueckgabe.neue_zone() if kind == "zone" else rueckgabe.kurz_vorher(kind, price)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
 	if not schmiede2.still:
@@ -7545,7 +7596,7 @@ func req_buy(kind: String) -> void:
 		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
 		if neu != "":
 			notify.rpc(neu)
-		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und in der Schmiede die erste Waffe gegen freche Affen!",
+		var tips := {FAB_ZONE: "NEU: Die Mine und die Fabrik!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -7794,7 +7845,7 @@ func _server_tick(delta: float) -> void:
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
-			sync_time.rpc(day_time)
+			sync_time.rpc(day_time, zeit())
 
 
 ## Update 158: Affen, die weit weg von allen Spielern sind, denken nur jeden 5. Schritt (dafür 5-mal so lang).
@@ -8068,7 +8119,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme()}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}}, true)}
 
 
 func load_game() -> void:
@@ -8111,7 +8162,7 @@ func load_game() -> void:
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if season >= 2 and not prog.has("boni0"):
-		prog["boni0"] = boni_fest() / pow(boni_zone[1], unlocked_zone - 1)
+		prog["boni0"] = boni_fest() / zwischen(BONI_Z, boni_2, unlocked_zone)
 	boni_frisch()
 	if old_map:
 		_migrate_zones_49()
@@ -8201,6 +8252,10 @@ func _check_update(sofort := true) -> void:
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
 		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
+		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
+			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
+		return
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -8319,7 +8374,7 @@ const PIECES := [
 	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
 	{"name": "Tisch", "cost": 5, "lvl": 1, "r": 1.0},
 	{"name": "Fackel", "cost": 5, "lvl": 1, "r": 0.4},
-	{"name": "Blumenkübel", "m": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
+	{"name": "Blumenkübel", "m": "Blumenkuebel", "f": "blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
 	{"name": "Steinwand", "cost": 15, "lvl": 2, "r": 2.0},
 	{"name": "Wachturm", "cost": 40, "lvl": 2, "r": 2.0},
 	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
@@ -8497,15 +8552,6 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 				l.visible = is_night()
 				l.add_to_group("night_lights")
 				n.add_child(l)
-		8:  # Blumenkuebel
-			_mesh(_cyl(0.5, 0.38, 0.6, 12), Vector3(0, 0.3, 0), Color(0.75, 0.4, 0.25), n)
-			var fc := [Color(1, 0.3, 0.5), Color(1, 0.85, 0.2), Color(0.6, 0.4, 1), Color(1, 1, 1)]
-			for i in 5:
-				var a := TAU * i / 5.0
-				_mesh(_sphere(0.14), Vector3(cos(a) * 0.25, 0.75 + (i % 2) * 0.1, sin(a) * 0.25), fc[i % fc.size()], n)
-			_mesh(_sphere(0.3, 0.5), Vector3(0, 0.62, 0), Color(0.25, 0.6, 0.25), n)
-			if collide:
-				_box(Vector3(0.9, 0.7, 0.9), Vector3(0, 0.35, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
 		9:  # Steinwand
 			for row in 4:
 				for i in 4:
@@ -8629,6 +8675,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 		_tell(sender, "%s kostet %s Geld." % [PIECES[type].name, fmt(geld)])
 		return
 	money -= geld
+	rueckgabe.kurz_vorher("deko", geld)
 	wood_store -= cost
 	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, clampf(snappedf(pos.y, 0.05), 0.0, 40.0), roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
 	next_piece += 1
@@ -8663,7 +8710,7 @@ func req_remove_piece(id: int) -> void:
 	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
 		var wem := str(pieces[id].wer)  # Update 195: nur der Besitzer und der Gastgeber. Bei älteren Möbeln steht kein Name, die darf jeder einpacken
 		if _sender() != 1 and wem != "" and wem != _pname(_sender()):
-			_tell(_sender(), tr("Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken.") % wem)
+			_tell(_sender(), "Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken." % wem)
 			return
 		_give(_sender(), pieces[id].ding, 1)
 	else:
@@ -9676,6 +9723,7 @@ func req_prestige() -> void:
 	won = false
 	prog["rxp"] = 0.0
 	prog["boni0"] = boni_fest()
+	rueckgabe.frisch = []
 	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
@@ -9746,7 +9794,7 @@ func remove_special(id: int) -> void:
 		specials.erase(id)
 
 
-## Update 149: Wirbel im Teleporter-Ring und im Wächter-Tor (Fläche in der XY-Ebene)
+## Update 149: Wirbel im Teleporter-Ring und im Nebel-Tor (Fläche in der XY-Ebene)
 func wirbel_mat(dunkel: Color, mittel: Color, hell: Color, mitte: Vector2, weite: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/wirbel.gdshader")
@@ -9945,7 +9993,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -9995,11 +10043,18 @@ func _load_settings() -> void:
 
 var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
 var aq_n := 0
+var aq_gut := 0             # so oft lief es schon 10 s lang flüssig, seit die Grafik einfacher ist
+const AQ_GUT := 30          # fünf Minuten
 
 
 ## Läuft das Spiel 10 s lang zu langsam, geht die Grafik eine Stufe runter. Wer selbst eine Stufe wählt, behält sie (cfg.auto_q).
+## Update 196: läuft es danach fünf Minuten lang flüssig, geht sie eine Stufe zurück, höchstens bis zum Start-Wert. Wird es damit wieder
+## zu langsam, bleibt sie für immer unten (cfg.auto_q_hoch: 0 = noch nie erhöht, 1 = erhöht, 2 = ging nicht gut), sonst springt sie hin und her.
 func _auto_quali(delta: float, aktiv: bool) -> void:
-	if not cfg.auto_q or int(cfg.quality) <= 0:
+	if not cfg.auto_q or (netze and not netze.fertig):  # solange die Welt noch aufgeräumt wird, sagt das Tempo nichts
+		return
+	var hoch: bool = int(cfg.quality) < (1 if mobile else 2) and int(cfg.auto_q_hoch) < 2
+	if int(cfg.quality) <= 0 and not hoch:
 		return
 	aq_t += delta
 	if aq_t < 0.0:
@@ -10018,13 +10073,23 @@ func _auto_quali(delta: float, aktiv: bool) -> void:
 	aq_t = 0.0
 	aq_n = 0
 	if fps >= soll:
+		if hoch and fps >= minf(soll * 1.3, (int(cfg.fps) if int(cfg.fps) > 0 else 60) * 0.95):
+			aq_gut += 1
+		if aq_gut < AQ_GUT:
+			return
+		aq_gut = 0
+		cfg.auto_q_hoch = 1
+		_set_cfg("quality", int(cfg.quality) + 1)
+		notify_local("Das Spiel läuft jetzt flüssig. Die Grafik ist wieder schöner.")
+		return
+	aq_gut = 0
+	if int(cfg.quality) <= 0:
 		return
 	aq_t = -5.0
+	if int(cfg.auto_q_hoch) == 1:
+		cfg.auto_q_hoch = 2
 	_set_cfg("quality", int(cfg.quality) - 1)
-	if not cfg.auto_q_gesagt:
-		cfg.auto_q_gesagt = true
-		_save_settings()
-		notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
+	notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
 
 
 func _save_settings() -> void:
@@ -11071,7 +11136,20 @@ func _selftest() -> void:
 				if int(cfg.quality) < (stufen.back() if stufen else 2):
 					break
 			stufen.append(int(cfg.quality))
+		# Update 196: runter, nach fünf flüssigen Minuten einmal hoch, nach dem zweiten Rückfall nie mehr
+		cfg.merge({"quality": 2, "auto_q": true, "auto_q_hoch": 0, "fps": 60}, true)
+		aq_gut = 0
+		var verlauf := []
+		for x in [[0.05, 11.0], [1.0 / 60.0, 280.0], [1.0 / 60.0, 40.0], [0.05, 12.0], [1.0 / 60.0, 900.0]]:
+			aq_t = minf(aq_t, 0.0)
+			aq_n = 0
+			for bild in int(x[1] / x[0]):
+				_auto_quali(x[0], true)
+			verlauf.append(int(cfg.quality))
+		if verlauf != ([1, 1, 1, 0, 1] if mobile else [1, 1, 2, 1, 1]):
+			fails.append("auto-grafik hoch " + str(verlauf))
 		cfg.merge(alt_cfg, true)
+		aq_gut = 0
 		aq_t = -30.0
 		_apply_settings()
 		_save_settings()
@@ -11092,6 +11170,17 @@ func _selftest() -> void:
 			for n in namen:
 				if not englisch.voll.has(n):
 					fails.append("Name ohne Englisch: " + n)
+		for i in PIECES.size():  # der Blumenkübel war bezahlt und unsichtbar
+			var teil := Node3D.new()
+			add_child(teil)
+			_build_piece(i, teil, true)
+			if teil.find_children("*", "MeshInstance3D", true, false).filter(func(e): return e.mesh != null).is_empty():
+				fails.append("Bauteil unsichtbar: " + str(PIECES[i].name))
+			if _teil_bild(i) == null:
+				fails.append("Bauteil ohne Bild: " + str(PIECES[i].name))
+			teil.free()
+		if hmarkt._an_der_band(hmarkt.bank_pos()):
+			fails.append("Bewerber-Bank steht an der Band")
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -11123,6 +11212,7 @@ func _selftest() -> void:
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
+			fen_takt.selbsttest(fails)
 			for ort in upgf.ORTE:
 				open_overlay(ort)
 				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 2:
@@ -11247,7 +11337,7 @@ func _selftest() -> void:
 			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
 		var pb115 := perm_bonus()
 		req_talent("axt")
-		if tal("axt") != 1 or talent_points() != 34 or absf(perm_bonus() / pb115 - 1.2) > 0.001:
+		if tal("axt") != 1 or talent_points() != 34 or absf(perm_bonus() / pb115 - 1.1) > 0.001:
 			fails.append("talent")
 		tbaum.auffrischen()
 		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
@@ -11355,8 +11445,8 @@ func _selftest() -> void:
 		req_upg("schaerfe")
 		if u("schaerfe") != 1 or not (tool_dmg() > d0 and tool_dmg() <= d0 * 1.08 + 0.001):
 			fails.append("upgrade")
-		req_upg("tempo")
-		if u("tempo") != 0:
+		req_upg("kritkraft")  # braucht Schneide Stufe 2
+		if u("kritkraft") != 0:
 			fails.append("upgrade-sperre")
 		var lv0 := int(prog.get("lvl", 0))
 		_add_xp(xp_need(lv0) + 0.5)
@@ -11658,7 +11748,7 @@ func _selftest() -> void:
 				fails.append(wt)
 		# Update 61: Grosses Finale
 		var ff := []
-		if finale.stars_for(["a", "b"], ["a"], 100.0) != 2 or finale.stars_for(["a"], ["a"], 10.0) != 3 or finale.stars_for(["a"], ["a"], 1.0e9) != 2:
+		if finale.stars_for(["a", "b"], ["a"], 100.0, 1) != 2 or finale.stars_for(["a"], ["a"], 26.0 * 3600.0, 1) != 3 or finale.stars_for(["a"], ["a"], 26.0 * 3600.0, 2) != 2 or finale.stars_for(["a"], ["a"], 1.0e9, 9) != 2:
 			ff.append("sterne")
 		var nd: int = prog.get("denkmal", []).size()
 		finale.on_win("Testi")
@@ -12005,7 +12095,7 @@ func _selftest112(fails: Array) -> void:
 	rangtafel.auffrischen()
 	if float(stats.get(_pname(1), {}).get("gross", 0.0)) < 31.0 or str(rangtafel.zeilen[0][0].text).find(_pname(1)) < 0 or rangtafel.pokale.size() != ERFOLGE.size():
 		f.append("tafel %s" % str(stats.get(_pname(1), {})))
-	if not rangtafel.pokale.baum1.visible or not rangtafel.pokale.zone3.visible or rangtafel.pokale.mrd.visible:
+	if rangtafel.pokale.baum1.material_override or rangtafel.pokale.zone3.material_override or not rangtafel.pokale.mrd.material_override:  # nicht geschafft = grauer Umriss
 		f.append("pokale")
 	stats = st_alt
 	prog.erf = erf_alt
@@ -12910,6 +13000,9 @@ func _shot() -> void:
 	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
+		get_tree().quit()
+	if "--bauteilbilder" in args:
+		await preload("res://bauteilbild.gd").new().los(self)
 		get_tree().quit()
 	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
 		get_viewport().disable_3d = true  # sonst dauern die 17 s Spielzeit ohne Grafikkarte über 10 Minuten
@@ -14393,7 +14486,7 @@ func sync_prog(d: Dictionary) -> void:
 	if geschichten:
 		geschichten.refresh()
 	if overlay_kind in ["opa", "tierhaus", "inventar", "fritz"] or (overlay_kind == "aexte" and aexte.forge_id < 0):
-		overlay_auffrischen()  # Sync kommt oft: nicht sofort unter der Maus umbauen
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)  # Sync kommt oft: teure Fenster nicht jedes Mal umbauen
 	_geheim_visual()
 	_wappen_visual()
 
@@ -15444,6 +15537,7 @@ func req_upg(k: String) -> void:
 		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
+	rueckgabe.kurz_vorher(rueckgabe.KARTE + k, price, rueckgabe.karte_danach(k))
 	if not prog.has("upg"):
 		prog.upg = {}
 	prog.upg[k] = u(k) + 1
@@ -15675,7 +15769,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
 	"fiete": "Er zahlt den doppelten Preis für Fische.",
-	"bonsai": "Jeden Tag gießen, dann wächst er.",
+	"bonsai": "Hat er Durst, dann gieß ihn. So wächst er.",
 	"zonenquest": "Hilf den Leuten im Wald, dann gibt es ein Dankeschön.",
 	"fk_WetterWette": "Rate das Wetter von morgen.",
 	"fk_Wunschbrunnen": "Drei gleiche Bilder = großer Gewinn.",
@@ -16205,6 +16299,7 @@ func _make_rack(n: Node3D, collide: bool) -> void:
 	lb.font_size = 44
 	lb.outline_size = 10
 	lb.position = Vector3(0, 2.45, 0)  # unter dem Brett der Lagerhalle, sonst verdeckt es den Stand
+	lb.add_to_group("wname")  # nur beim Hinschauen und nicht riesig vor der Nase
 	n.add_child(lb)
 
 
@@ -16788,11 +16883,15 @@ func _start_next_song() -> void:
 	_sync_song_queue()
 
 
-func _sync_song_queue() -> void:
+## id: nur an diesen Spieler (gerade dazugekommen), 0 = alle
+func _sync_song_queue(id := 0) -> void:
 	var v := []
 	for s in song_queue:
 		v.append([s.t, s.by])
-	sync_song_queue.rpc(v)
+	if id == 0:
+		sync_song_queue.rpc(v)
+	else:
+		sync_song_queue.rpc_id(id, v)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -16900,7 +16999,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, tr(d.t), tr(d.wie), knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, d.t, d.wie, knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
 			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
 				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)
@@ -16939,7 +17038,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
-	guistil.kachel(parent, "radio" if btn == "Abspielen" else "band", guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
+	guistil.kachel(parent, "radio" if btn == "Abspielen" else funktionen.bandheld.lied_bild(title), guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
 
 
 ## Update 41: Radio fuer alle. Wer ein Lied startet, schickt die Datei an den Host, der Host an alle,
@@ -17231,6 +17330,7 @@ func req_schrein_up() -> void:
 		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
+	rueckgabe.kurz_vorher("schrein", price)
 	prog.schrein = schrein_lvl() + 1
 	_ensure_orders()
 	_send_team(0, "Schreinerei ist jetzt Stufe %d! Neue Möbel freigeschaltet." % schrein_lvl())
@@ -17396,6 +17496,20 @@ var build_bar: HBoxContainer
 var build_bar_key := ""
 
 
+## Bild eines Bauteils. Teile ohne gerendertes Bild aus art/ hat bauteilbild.gd fotografiert (icons/pc_teil<Nummer>.png)
+func _teil_bild(t: int) -> Texture2D:
+	var ic: Texture2D = null
+	if PIECES[t].has("m"):
+		match PIECES[t].get("f", ""):
+			"":
+				ic = icon_tex("pc_" + str(PIECES[t].m).to_lower())
+			"moebel":
+				ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+			"werkstatt", "aexte":
+				ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+	return ic if ic else icon_tex("pc_teil%d" % t)
+
+
 func _build_bar_tick() -> void:
 	if build_bar == null:
 		build_bar = HBoxContainer.new()
@@ -17427,17 +17541,10 @@ func _build_bar_tick() -> void:
 		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
-		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		c.add_child(v)
-		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
-		if PIECES[t].get("f", "") == "moebel":
-			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
-		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
-			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
-		if build_ding != "":
-			ic = icon_tex("item_" + build_ding)
+		var ic := _teil_bild(t) if build_ding == "" else icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -17503,7 +17610,7 @@ func pot_prog(p: Dictionary) -> float:
 	if p.get("s", "") == "":
 		return 0.0
 	var grow: float = PLANT[p.s].grow * (0.6 if p.get("w", false) else 1.0)
-	return clampf((Time.get_unix_time_from_system() - float(p.t)) / grow, 0.0, 1.0)
+	return clampf((zeit() - float(p.t)) / grow, 0.0, 1.0)
 
 
 func _build_geheim() -> void:
@@ -18421,7 +18528,18 @@ func _draw_compass() -> void:
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	namen.sort_custom(func(p, q): return p[0] < q[0])
-	for i in namen_frei(namen.map(func(n): return [n[1], font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x])):
+	var links := 0.0  # zwischen Geld und Ziel-Karte bleiben, sonst steckt ein Name am Rand halb dahinter
+	var rechts := w
+	if hud2 and hud2.quests and hud2.quests.is_visible_in_tree() and stats_panel.is_visible_in_tree():
+		var geld := stats_panel.get_global_rect().end.x - compass.global_position.x + 8.0
+		var karte: float = hud2.quests.kasten.global_position.x - compass.global_position.x - 8.0
+		links = geld if geld > 0.0 and geld < w * 0.3 else 0.0
+		rechts = karte if karte < w and karte > w * 0.7 else w
+	for n in namen:
+		n.append(font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x)
+		var rand: float = minf(n[5], rechts - links) * 0.5
+		n[1] = clampf(n[1], links + rand, rechts - rand)
+	for i in namen_frei(namen.map(func(n): return [n[1], n[5]])):
 		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 
@@ -19795,8 +19913,9 @@ func rune_spots(m: Mesh) -> Array:
 
 
 ## Update 101: Reihenfolge der Steine, selbst umgesteckt (cfg "rune_ord"), sonst RUNES-Reihenfolge
-func rune_reihe() -> Array:
-	var r: Array = cfg.get("rune_ord", [])
+## peer: Reihenfolge dieses Mitspielers, 0 = meine
+func rune_reihe(peer := 0) -> Array:
+	var r: Array = cfg.get("rune_ord", []) if peer in [0, _my_id()] else juwelen.reihen.get(peer, [])
 	var keys := RUNES.keys()
 	if r.size() != keys.size():
 		return keys
@@ -19807,7 +19926,7 @@ func rune_reihe() -> Array:
 
 
 ## Steine an ein Werkzeug setzen. mats: Material-Ablage des Besitzers (damit seine Steine beim Hacken allein aufleuchten).
-func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
+func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary, peer := 0) -> void:
 	var alt := t.get_node_or_null("Runen")
 	if alt:
 		alt.free()
@@ -19818,7 +19937,7 @@ func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
 	g.name = "Runen"
 	t.add_child(g)
 	var spots := rune_spots(t.mesh)
-	var keys := rune_reihe()
+	var keys := rune_reihe(peer)
 	for i in mini(keys.size(), spots.size()):
 		for seite in [1.0, -1.0]:
 			var n := Node3D.new()
@@ -22800,7 +22919,7 @@ func perf_tune() -> void:
 	if perf_laeuft or (not in_game and players_node == null):
 		return
 	perf_laeuft = true
-	var ende := Time.get_ticks_usec() + 1500
+	var ende := Time.get_ticks_usec() + perf_us
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if not is_instance_valid(c) or c == players_node or c is Camera3D:
@@ -22811,7 +22930,7 @@ func perf_tune() -> void:
 				await get_tree().process_frame
 				if not is_inside_tree():  # inzwischen zurück ins Menü
 					return
-				ende = Time.get_ticks_usec() + 1500
+				ende = Time.get_ticks_usec() + perf_us
 			var alt = st.pop_back()
 			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
@@ -22862,6 +22981,7 @@ func perf_tune() -> void:
 
 
 var perf_laeuft := false
+var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter dem Ladebild mehr (menues.ladebild)
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
 var perf_q := -1
 

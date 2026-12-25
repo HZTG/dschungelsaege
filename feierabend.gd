@@ -216,13 +216,22 @@ func req_sitzen(k: int) -> void:
 			sitz.erase(s)
 			sitz_fx.rpc(s, -1)
 		return
-	if k > 3 or k in sitz.values():
+	if k > 3:
+		return
+	if k in sitz.values():
+		main._tell(s, "Dieser Platz ist besetzt. Such dir einen anderen Baumstamm.")
 		return
 	if not abends():
 		main._tell(s, "Feierabend ist erst abends. Jetzt wird noch Holz gemacht!")
 		return
 	sitz[s] = k
 	sitz_fx.rpc(s, k)
+
+
+## Host: wer dazukommt, sieht die anderen am Feuer sitzen
+func fuer_neue(id: int) -> void:
+	for peer in sitz:
+		sitz_fx.rpc_id(id, peer, int(sitz[peer]))
 
 
 @rpc("any_peer", "call_local", "reliable")

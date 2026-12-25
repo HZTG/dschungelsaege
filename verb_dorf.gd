@@ -175,7 +175,7 @@ class Dorf extends "res://verb_ding.gd":
 				if voll:
 					for p in dabei(20.0):
 						main._give(p.peer_id, "juwel", 1)
-				main._send_team(0, "%s hat im versunkenen Dorf etwas gefunden: %s. %d von 5. +%s Geld" % [main._pname(s), tr(DINGE[i][4]), sp.liste("d").size(), main.fmt(m)])
+				main._send_team(0, "%s hat im versunkenen Dorf etwas gefunden: %s. %d von 5. +%s Geld" % [main._pname(s), DINGE[i][4], sp.liste("d").size(), main.fmt(m)])
 				alle("fund", [i, voll])
 			"muschel":
 				if i < 0 or i > 2 or bits() & (1 << i):
