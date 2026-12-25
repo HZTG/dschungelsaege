@@ -130,10 +130,9 @@ func _zettel() -> void:
 		var z: int = main.zone_at(pl.global_position)
 		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else (tr("Zone %d") % z)
 		var nm: Label3D = zettel_name[i]
-		if nm.text != str(pl.player_name):
+		if nm.text != str(pl.player_name) and main.font_bold:
 			nm.text = str(pl.player_name)
-			nm.font_size = 38
-			nm.font_size = mini(38, int(38.0 * ZETTEL_B / maxf(1.0, nm.font.get_string_size(nm.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x)))  # nie umbrechen
+			nm.font_size = mini(38, int(38.0 * ZETTEL_B / maxf(1.0, main.font_bold.get_string_size(nm.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x)))  # nie umbrechen
 		l.text = "%s\n%d %s" % [tr(wo), int(main.carry.get(pl.peer_id, 0)), tr("Holz")]  # Größe und Farbe macht schrift.gd
 
 

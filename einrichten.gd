@@ -531,6 +531,19 @@ func selbsttest() -> Array:
 		var ohne: Dictionary = d.call().duplicate(true)
 		if h.stufe(nm) != 3 or not o.is_empty() and k != "ofen" and k != "bett" and passt(ohne, k, ohne.p[k], 3) != "":
 			f.append("einrichten Blockhaus %s: %s" % [k, passt(ohne, k, ohne.p[k], 3)])
+	# Update 196: das Andenken-Regal hing früher vor dem Fenster und zieht neben die Tür um, wenn dort Platz ist
+	for st in [2, 3]:
+		var voll := {}
+		for k in main.haus.MOEBEL:
+			if st >= int(main.haus.MOEBEL[k][2]):
+				voll[k] = 1
+		if passt({"m": voll}, "andenken", _alt("andenken", st), st) != "":
+			f.append("einrichten Regal %d: %s" % [st, passt({"m": voll}, "andenken", _alt("andenken", st), st)])
+		var umzug: Dictionary = {"m": {"andenken": 1, "stuhl": 1}, "p": {"andenken": [-0.4, 2.0]}}
+		var neu: bool = ort(umzug, "andenken", st) == ort_von(_alt("andenken", st), st)
+		umzug.p["stuhl"] = [-1.3, -1.4, 0]
+		if not neu or ort(umzug, "andenken", st) != ort_von([-0.4, 2], st):
+			f.append("einrichten Regal zieht nicht richtig um (Stufe %d)" % st)
 	# jedes Möbel passt irgendwo ins leere Haus, und der Blick findet immer einen Platz im Raum
 	for k in SACHEN:
 		var frei := false

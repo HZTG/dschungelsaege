@@ -437,7 +437,9 @@ func _gewinn_tafel() -> void:
 			sp.rotation.y = PI
 			sp.shaded = false
 			gt.add_child(sp)
-		_anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.42, 0.2, Color(1, 0.93, 0.72), Vector3(-0.34, y, -0.1), gt)
+		var l := _anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.5, 0.23, Color(1, 0.96, 0.82), Vector3(-0.34, y, -0.1), gt)
+		l.outline_size = 34
+		l.outline_modulate = Color(0.1, 0.05, 0.02)
 
 
 # ---------------------------------------------------------------- Laufen (nur Bild)

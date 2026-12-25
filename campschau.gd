@@ -218,7 +218,7 @@ static func _camp2(main: Node, luft: Callable, flug: Camera3D) -> void:
 static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 	var sp: Array = main.shot_posen
 	main.unlocked_zone = maxi(main.unlocked_zone, 12)
-	main.local_player.scale = Vector3.ONE * 0.01  # nicht im eigenen Kopf stehen
+	main.local_player.scale = Vector3.ONE * (1.0 if "--posen=z_" in OS.get_cmdline_user_args() else 0.01)  # nicht im eigenen Kopf stehen
 	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5, wetter := "sonne"):
 		sp.append([nm, func():
 			main.day_time = zeit
@@ -322,6 +322,9 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 		await main.get_tree().create_timer(1.0).timeout
 		am.call(h.HL_POS + Vector3(0, 1.75, -2.2), h.HL_POS + Vector3(0, 1.3, 0.1))])
 	sp.append(["z_tisch", func():
+		main.local_player.scale = Vector3.ONE
+		main.local_player.position = h.wpos(h.HL_POS + Vector3(0, 0.6, -1.6))
+		await main.get_tree().create_timer(1.0).timeout
 		h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig!\n2 in Folge" if h.harm else "Richtig! 2 in Folge\nGewinn  650"})
 		main._pose(h.wpos(h.HL_POS + Vector3(0, 0.3, -1.6)), h.wpos(h.HL_POS), -0.1)
 		await main.get_tree().create_timer(2.0).timeout])

@@ -59,6 +59,13 @@ func _bauen(t: Dictionary, parent: Node3D, st: int) -> void:
 	parent.add_child(n)
 	t["n"] = n
 	t["blatt"] = fk.teil(n, "einrichtung", "HausTuer", TUER + Vector3(0, 0, -WAND[st]))
+	var dicht := MeshInstance3D.new()  # unsichtbar, wirft nur Schatten: sonst scheint die Sonne in hellen Strichen durch Fugen und Türspalt
+	dicht.mesh = BoxMesh.new()
+	dicht.mesh.size = Vector3(1.24, 2.25, 0.05)
+	dicht.position = Vector3(0.575, 1.08, 0)
+	dicht.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	dicht.set_meta("darf_rein", true)
+	t.blatt.add_child(dicht)
 	t["klingel"] = fk.teil(n, "einrichtung", "Klingel", KLINGEL + Vector3(0, 0, -WAND[st] - (0.1 if st == 2 else 0.17)))
 	fk.teil(n, "einrichtung", "MoebelKiste", main.funktionen.einrichten.kiste_ort(st) - Vector3(0, main.haus.BODEN[st], 0), PI)
 	t["form"] = fk.kollision(n, [[Vector3(1.2, 2.1, 0.12), Vector3(0, 1.05, -WAND[st])]]).get_child(0)
