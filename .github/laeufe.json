@@ -1,0 +1,4 @@
+[{"name":"pc","bild":true,"minuten":45,"args":"--host --port=7000 --deutsch --anfang --neuling=60 --tempo=4 --maxb=130"},
+{"name":"handy","bild":true,"minuten":45,"args":"--host --port=7000 --deutsch --mobile --anfang --neuling=60 --tempo=4 --maxb=130"},
+{"name":"pcfaul","bild":true,"minuten":45,"args":"--host --port=7000 --deutsch --anfang --f4 --neuling=40 --tempo=4 --ohnekauf --maxb=70"},
+{"name":"en","bild":true,"minuten":45,"args":"--host --port=7000 --englisch --anfang --neuling=40 --tempo=4 --maxb=130"}]
