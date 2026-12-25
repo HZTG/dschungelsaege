@@ -79,7 +79,7 @@ void vertex() {
 	vec3 bm = vec3(dot(bl, MODEL_MATRIX[0].xyz) / gr.x, dot(bl, MODEL_MATRIX[1].xyz) / gr.y, dot(bl, MODEL_MATRIX[2].xyz) / gr.z);
 	kv = vec3(dot(bm.xz, kr), bm.y, dot(bm.xz, vec2(-kr.y, kr.x)));
 	if (tanz > 0.001 && !faellt) {
-		VERTEX += inverse(mat3(MODEL_MATRIX)) * tanz_weg((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xz);
+		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * tanz_weg((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xz);
 	}
 }
 

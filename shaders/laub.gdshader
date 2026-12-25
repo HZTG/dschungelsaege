@@ -40,7 +40,10 @@ void vertex() {
 	if (tanz > 0.001 && !faellt) {
 		off += tanz_weg(w, origin.xz);
 	}
-	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
+	mat3 lage = mat3(MODEL_MATRIX);
+	if (abs(determinant(lage)) > 1e-6) { // auf fast nichts geschrumpft: Teilen durch 0 zieht auf dem Handy riesige Flächen
+		VERTEX += inverse(lage) * off;
+	}
 	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w;
 	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);
 	rund = normalize(vec3(VERTEX.x, VERTEX.y + 0.35, VERTEX.z));

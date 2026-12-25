@@ -5039,10 +5039,24 @@ func _on_node_added(n: Node) -> void:
 			seele.juice(n)
 	elif n is Label3D and schrift:
 		schrift.neu(n)
+	elif (n is Label or n is RichTextLabel or n is LineEdit) and n.texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE:
+		n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst weiße Striche neben den Buchstaben, wenn das Bild krumm vergrößert ist
+	elif n is MultiMeshInstance3D:
+		_vielfach_leeren.call_deferred(n)
 	if mobile and (n is BaseButton or n is LineEdit or n is Slider):
 		_fingergross.call_deferred(n)
 	if mobile and (n is BaseButton or n is LineEdit or n is PanelContainer or n is Panel):
 		_wischbar.call_deferred(n)
+
+
+## Ein neues MultiMesh, in das noch niemand etwas geschrieben hat, zeigt auf manchen Grafikkarten (Handy) alten Müll aus dem
+## Speicher: riesige Flächen quer durchs Bild. Godot lädt in Blöcken zu 512 hoch, darum jeden Block einmal anfassen.
+func _vielfach_leeren(n) -> void:
+	var mm: MultiMesh = n.multimesh if is_instance_valid(n) else null
+	if mm == null or mm.transform_format != MultiMesh.TRANSFORM_3D:
+		return
+	for i in range(0, mm.instance_count, 512):
+		mm.set_instance_transform(i, mm.get_instance_transform(i))
 
 
 const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
@@ -9805,7 +9819,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -10329,6 +10343,11 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
+			if mobile and str(ProjectSettings.get_setting("application/config/project_settings_override", "")) != "":
+				_settings_option(g, "Große Flächen im Bild? Anders zeichnen", ["Aus", "An"], int(cfg.einfach), func(i: int):
+					_set_cfg("einfach", i == 1)
+					komfort.zeichnen())
+				guistil.absatz(g, "Das gilt, sobald du das Spiel neu startest.")
 			var fps_names := []
 			for f in FPS_CHOICES:
 				fps_names.append("Ohne Grenze" if f == 0 else ("30 FPS, spart Akku" if f == 30 and mobile else "%d FPS" % f))
