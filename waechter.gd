@@ -290,15 +290,10 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"tor":
 			if anzahl() < EXP_NOETIG:
-<<<<<<< HEAD
 				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
-			return "[E] Expedition ins Nebeltal starten (alle kommen mit)" if exp_ende <= 0.0 else "[E] Ins Nebeltal springen"
-=======
-				return "Expeditions-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			if exp_ende > 0.0:
 				return "[E] Ins Nebeltal springen"
 			return "[E] Expedition ins Nebeltal starten" if main.players_node.get_child_count() < 2 else "[E] Expedition ins Nebeltal starten (deine Freunde werden gefragt)"
->>>>>>> ue-fein
 		"truhe":
 			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
 		"karte":

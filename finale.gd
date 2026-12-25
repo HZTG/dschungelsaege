@@ -451,11 +451,7 @@ func on_win(who: String) -> void:
 	if names.is_empty():
 		names = da
 	var secs := float(main.prog.get("saison_s", 0.0))
-<<<<<<< HEAD
-	var st := stars_for(names, main.prog.get("mega_hit", []), secs, main.season)
-=======
-	var st := stars_for(names.filter(func(n): return n in da), main.prog.get("mega_hit", []), secs)  # wer fehlt oder eben erst kam, kostet keinen Stern
->>>>>>> ue-fein
+	var st := stars_for(names.filter(func(n): return n in da), main.prog.get("mega_hit", []), secs, main.season)  # wer fehlt oder eben erst kam, kostet keinen Stern
 	var d: Array = main.prog.get("denkmal", [])
 	d.append({"s": main.season, "w": who, "n": ", ".join(names), "st": st, "h": snappedf(secs / 3600.0, 0.1), "e": main.draussen.spaet.dinge[25].ende()})
 	if d.size() > 20:
