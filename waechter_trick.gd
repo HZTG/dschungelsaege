@@ -28,6 +28,7 @@ const VERDUTZT_MULT := 1.6
 const STILL_S := 2.5
 const FALL_S := 3.2
 const TROMMEL_H := 0.56
+const UNEBEN := 0.6               # höher steht da ein Laster, ein Fels oder jemand
 
 var main: Node
 var w: Node                       # waechter.gd
@@ -50,6 +51,7 @@ var mess := 0.0
 var zuletzt := {}
 var weg := 0.0
 var schritte := 10
+var fell: Array = []             # Höhe der Trommeln, gemessen bevor jemand darauf steht
 # nur Bild
 var teile: Array = []
 var schild_w := 0.0
@@ -98,6 +100,7 @@ func start(sid: int) -> bool:
 		"trommel":
 			o = _plaetze(s, fehlt, r + 5.0)
 			fehlt = o.size()
+			fell = o.map(func(p): return _boden(p, s.pos.y).y + TROMMEL_H)
 		"eicheln":
 			o = range(fehlt).map(func(i): return Vector3(TAU * i / fehlt + randf(), 1 if i % 2 else -1, 0))
 		"panzer":
@@ -147,7 +150,7 @@ func _plaetze(s: Dictionary, wie_viele: int, r: float) -> Array:
 			break
 		var a: float = a0 + TAU * (k % 10) / 10.0 * (1.0 if wie_viele > 3 else 3.0) + (k / 10) * 0.3
 		var p: Vector3 = main._flat(s.pos) + Vector3(cos(a), 0, sin(a)) * (r + (k / 10) * 1.5)
-		if w._knoten_frei(p) and not out.any(func(q): return q.distance_to(p) < 4.0):
+		if w._knoten_frei(p) and absf(main._ground_y(p, s.pos.y) - s.pos.y) < UNEBEN and not out.any(func(q): return q.distance_to(p) < 4.0):
 			out.append(p)
 	return out
 
@@ -242,7 +245,7 @@ func host_tick(delta: float) -> void:
 				if i in x:
 					continue
 				for p in da:
-					if main._flat(p.global_position).distance_to(orte[i]) < 1.9 and p.global_position.y > main._ground_y(orte[i], 0.0) - _dicke(i) + 0.4:
+					if main._flat(p.global_position).distance_to(orte[i]) < 1.9 and p.global_position.y > fell[i] - 0.16:
 						x.append(i)
 						n -= 1
 						_weiter(orte[i], "BUMM!", "conga")
@@ -482,13 +485,9 @@ func _ding(mesh: String, pos := Vector3.ZERO) -> MeshInstance3D:
 	return mi
 
 
-func _boden(p: Vector3) -> Vector3:
-	return Vector3(p.x, main._ground_y(p, 0.0), p.z)
-
-
-## Die Trommel ist fest. Steht sie schon, trifft der Strahl ihr Fell und nicht den Boden
-func _dicke(i: int) -> float:
-	return TROMMEL_H if i < teile.size() else 0.0
+func _boden(p: Vector3, unten: float) -> Vector3:
+	var y: float = main._ground_y(p, unten)
+	return Vector3(p.x, y if absf(y - unten) < UNEBEN else unten, p.z)
 
 
 func _aufbauen() -> void:
@@ -498,7 +497,7 @@ func _aufbauen() -> void:
 	match art:
 		"trommel":
 			for o in orte:
-				var tr_ := _ding("T_Trommel", _boden(o))
+				var tr_ := _ding("T_Trommel", _boden(o, s.pos.y))
 				var k := StaticBody3D.new()
 				var cs := CollisionShape3D.new()
 				var sh := CylinderShape3D.new()
@@ -513,13 +512,13 @@ func _aufbauen() -> void:
 				_ding("T_Eichel", s.pos)
 		"lichter":
 			for o in orte:
-				_ding("T_Platte", _boden(o) + Vector3(0, 0.03, 0))
+				_ding("T_Platte", _boden(o, s.pos.y) + Vector3(0, 0.03, 0))
 		"hitzkopf":
 			for o in orte:
-				_ding("T_Pfuetze", _boden(o))
+				_ding("T_Pfuetze", _boden(o, s.pos.y))
 		"sterne":
 			for o in orte:
-				_ding("T_Kreis", _boden(o))
+				_ding("T_Kreis", _boden(o, s.pos.y))
 	# ab hier nur Schmuck, der nicht zu einem Ort gehört (darf teile.size() nicht ändern: eigene Liste)
 	for a in {"panzer": ["T_Schild"], "wolke": ["T_Wolkenring"], "versteck": ["T_Haende"], "hitzkopf": ["T_Glut"], "trommel": ["T_Blase"], "sterne": ["T_Stern", "T_Stern", "T_Stern", "T_Stern"]}.get(art, []):
 		ring.append(_ding(a, s.pos))
