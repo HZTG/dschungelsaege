@@ -902,6 +902,7 @@ func _fill_platz() -> void:
 	main.overlay_title.text = "SPIEL MIT DER BAND"
 	var l := lieder()
 	var laeuft: bool = main.juke.playing and not main.juke.auto
+	fk.bandsuche.ziel_kachel(o)
 	if wer.is_empty() and not fremd():
 		if wahl < 0 and not laeuft:
 			wahl = randi() % l.size()
@@ -976,8 +977,10 @@ func _fill_tafel() -> void:
 	main.overlay_title.text = "DIE BESTEN DER BAND"
 	var alle: Dictionary = main.prog.get("bandheld", {})
 	if alle.is_empty():
+		fk.bandsuche.ziel_kachel(o)
 		g.hinweis(o, "Hier ist noch alles leer. Stell dich vor die Bühne und spiel ein Lied bis zum Ende mit.")
 		return
+	fk.bandsuche.ziel_kachel(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())
 	var ra: GridContainer = g.raster(o)
