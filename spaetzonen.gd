@@ -349,6 +349,7 @@ func _entdecken() -> void:
 		if not s.has("e"):
 			s["e"] = {}
 		s.e[str(z)] = 1
+		main.funktionen.erfahrung.geben(p.peer_id, "fund")
 		main.sync_prog.rpc(main.prog)
 		var m: float = ENTDECKT * main.zone_value(zn(z)) * main.mill_mult()
 		main.money += m

@@ -351,6 +351,7 @@ func _einpacken(fertig: bool) -> void:
 				var g: float = fk.preis(LOHN + 6.0 * guete) * voll
 				main.money += g
 				fk.buff(p.peer_id, "ohrwurm", 600.0)
+				fk.erfahrung.geben(p.peer_id, "lied")
 				main._tell(p.peer_id, "Die Leute vom Rastlager legen zusammen: %s für die Bandkasse." % main.fmt(g))
 		main._send_team(0, "Die Band hat am Rastlager in Zone %d gespielt. Die Leute winken noch lange." % zone)
 		main.sync_prog.rpc(main.prog)

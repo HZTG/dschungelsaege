@@ -3287,7 +3287,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	elif type == "waechter":  # Update 72
 		bark = Color(0.42, 0.45, 0.5)
 		leaf = Color(0.3, 0.55, 0.45)
-		name = "WÄCHTER DER ZONE %d  (wehrt sich!)" % (zone_at(pos) + 1)
+		name = waechter.trick.titel(zone_at(pos))  # Update 199: zehn Arten
 	elif type == "nebel":
 		bark = Color(0.55, 0.6, 0.95)
 		leaf = Color(0.5, 0.8, 1.0)
@@ -3295,7 +3295,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	elif type == "knoten":  # Update 117: Wurzel-Knoten halten den Schild des Wächters
 		bark = Color(0.35, 0.55, 0.3)
 		leaf = Color(0.5, 1.0, 0.6)
-		name = "WURZEL-KNOTEN"
+		name = "WURZEL-KNOTEN" if boss == 0 else "KNOSPE"  # Update 199: Knospen vom Blütenschelm
 	elif type == "nebelriese":  # Update 116
 		bark = Color(0.38, 0.42, 0.78)
 		leaf = Color(0.45, 0.72, 1.0)
@@ -3311,9 +3311,13 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	var ent_parts := {}
 	if type == "ent":  # Update 40: Wald-Ent aus art/ent.py, Teile mit Gelenk zum Laufen
 		ent_parts = _ent_parts(pivot)
+	elif type == "waechter":
+		waechter.trick.kleid(pivot, zone_at(pos))
+	elif type == "knoten" and boss == 1:
+		_part(pivot, glb_mesh(waechter.trick.GLB, "T_Knospe"), zonen.blick_stoff, Vector3.ZERO)
 	else:
 		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel", "nebelriese": "Boss", "knoten": "Juwel"}.get(type, "Mega")
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "nebel": "Juwel", "nebelriese": "Boss", "knoten": "Juwel"}.get(type, "Mega")
 		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png", "nebelriese": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
 		var tm := _tree_mat(tex, 0.45)
 		tm.albedo_color = bark
@@ -3344,7 +3348,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		glanz.material_override = gm
 		glanz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pivot.add_child(glanz)
-		var schmuck: String = {"boss": "Boss%d" % clampi(boss, 0, 4), "waechter": "Waechter", "nebelriese": "Nebelriese"}.get(type, "")
+		var schmuck: String = {"boss": "Boss%d" % clampi(boss, 0, 4), "nebelriese": "Nebelriese"}.get(type, "")
 		if schmuck != "":  # jeder Boss hat sein eigenes Gesicht
 			_part(pivot, glb_mesh(WELT149, schmuck), null, Vector3.ZERO)
 		if type != "boss":
@@ -3361,7 +3365,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	if type == "mega":  # Update 185: das Gesicht sitzt über dem Tor
 		face.position = Vector3(0, 19.0, -12.4)
 		r = 7.0
-	if type != "gold" and type != "ent":
+	if type != "gold" and type != "ent" and not (type == "knoten" and boss == 1):
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
 			_mesh(_sphere(r * 0.14), Vector3(r * 0.32 * sd, -r * 0.03, -r * 0.24), Color.BLACK, face)
@@ -3533,9 +3537,11 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type, sender)
 	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
+	if s.type == "waechter":
+		waechter.trick.hieb(sender)
 	_damage_special(sender, id, dmg)
 
 
@@ -3633,7 +3639,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 		"nebelriese":
 			waechter.on_riese(s, who)  # Update 116
 		"knoten":
-			waechter.on_knoten(s, who, sender)  # Update 117
+			waechter.on_knoten(s, who, sender, id)  # Update 117
 		"juwel":
 			for k in 10:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 10.0, z)
@@ -3717,7 +3723,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
 			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_pos[i].distance_to(Vector2(pos.x, pos.z)) < r + tree_r(i) + (7.0 if type == "boss" else 3.0):
+				if t_pos[i].distance_to(Vector2(pos.x, pos.z)) < r + tree_r(i) + (7.0 if type == "boss" else (12.0 if type == "waechter" else 3.0)):  # Update 199: Wächter brauchen Platz für ihre Tricks
 					cleared.append(i)
 	set_tree_states.rpc(cleared, 2)
 	var id := next_special
@@ -12371,6 +12377,8 @@ func _shot() -> void:
 			shot_posen.append(["vo_" + v, func(): _pose(c0 + dv * 62.0 + Vector3(0, 22, 0), c0 + dv * 25.0, -0.45)])
 		for z in [2, 4, 7, 10, 13, 16, 19, 22, 25]:
 			shot_posen.append(["zone%d" % z, func(): _pose(_polar(z, -PI / 2 + 0.3, 0.5) + Vector3(0, 1, 0), _polar(z, -PI / 2 + 0.5, 0.6), 0.05)])
+	if "--waechterarten" in args and local_player:  # Update 199
+		waechter.trick.posen()
 	if "--neu118" in args and local_player:  # Bilder der neuen Sachen (115-118)
 		var wa: Node = waechter
 		shot_posen.append(["axtstaender", func():
@@ -15488,6 +15496,8 @@ func req_fish() -> void:
 	book_add("item_" + f)
 	_give(sender, f, 1)
 	_role_xp(sender, "angler", 3.0)
+	if f != "stiefel":
+		funktionen.erfahrung.geben(sender, "fisch")
 	_pfad_add(2.0)
 	if f == "stiefel":
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fürs Sammelbuch!")
@@ -17379,6 +17389,7 @@ func req_deliver(oi: int) -> void:
 		prog.orders.remove_at(oi)
 		_ensure_orders()
 		_send_team(0, msg)
+		funktionen.erfahrung.geben(sender, "hilfe")
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 

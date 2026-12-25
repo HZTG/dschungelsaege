@@ -1,6 +1,6 @@
 extends Node
 ## Prüfung zu zweit: --host --port=7000 --spaetzwei startet selbst ein zweites Spiel auf Englisch, das mitten im Geschehen beitritt.
-## Der Gast muss sehen, was schon läuft (Feuer, Steinbäume, Duell, Theater, Fackel, Radio, Mess-Stamm, Liederwünsche, Wurzel-Schild).
+## Der Gast muss sehen, was schon läuft (Feuer, Steinbäume, Duell, Theater, Fackel, Radio, Mess-Stamm, Liederwünsche, Trick des Wächters).
 ## Danach machen beide zusammen weiter: Runen, Gürtel, Band, Zirkus, Turm, Skulptur, Kasimir (SPAETZWEI ...).
 
 const FELS := 4711
@@ -81,6 +81,7 @@ func _halten(log_id: int) -> void:
 	if int(fk.messen.logs[log_id].messer) == 0:
 		fk.messen.haken_fx(log_id, 1, 1)
 	fk.duell.warte = 40.0
+	main.waechter.trick.t = 0.0
 	fk.affentheater.gong_cd = 20.0
 	fk.waldradio.zeilen = ["Hier ist Radio Wald!", "Zwei", "Drei", "Vier"]
 	fk.waldradio.zeile = 1
@@ -106,7 +107,8 @@ func _host() -> void:
 	fk.buff(1, "fackel", 600.0)
 	fk.harzkueche.fackel_fx(1, 600.0)
 	main.song_queue = [{"t": "Testlied", "n": PackedInt32Array(), "by": "Lena"}]
-	main.waechter.schild_an = true
+	main.waechter.trick.erzwungen = ["wolke"]  # Update 199: mitten im Trick eines Wächters
+	main.waechter.trick.start(main._spawn_random_special("waechter", main.waechter.waechter_pos(4)))
 	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--spaetzwei", "--englisch"])
 	var t := 0.0
 	while multiplayer.get_peers().is_empty() and t < 240.0:
@@ -197,7 +199,8 @@ func _gast() -> void:
 	_pruef(fk.waldradio.zeilen.size() == 4, "19 Radio läuft %s" % [fk.waldradio.zeilen])
 	_pruef(fk.messen.logs.has(77) and int(fk.messen.logs[77].messer) == 1, "20 Mess-Stamm mit Maßband")
 	_pruef(main.queue_view == [["Testlied", "Lena"]], "21 Liederwünsche %s" % [main.queue_view])
-	_pruef(main.waechter.schild_an, "22 Wurzel-Schild")
+	var tk: Node = main.waechter.trick
+	_pruef(main.waechter.schild_an and tk.art == "wolke" and tk.n == tk.schritte and main.specials.has(tk.id), "22 Trick des Wächters"  + " %s %d" % [tk.art, tk.n])
 	_pruef(absf(main.uhr_ab) < 5.0, "24 Uhr des Gastgebers %.1f" % main.uhr_ab)
 	_pruef(main.rune_reihe(1) == RUNEN, "25 Runen des Gastgebers %s" % [main.rune_reihe(1)])
 	_pruef("melone" in main.rucksack3d.am_guertel.get(1, []), "26 Melone am Gürtel des Gastgebers")
