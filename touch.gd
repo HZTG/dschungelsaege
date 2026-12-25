@@ -1166,7 +1166,7 @@ func selbsttest() -> Array:
 			f.append("touch: Hinweis liegt hinter der Info-Karte %s" % ort)
 	# Der Hinweis rutscht unter den Titel auf dem Schild, dann unter das Fadenkreuz
 	var titel := [Rect2(400, 200, 300, 60), Rect2(560, 300, 32, 44)]
-	if main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 500.0) < 370.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0) != 230.0:
+	if main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 500.0) < 370.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0) > 175.0 or main.hud2._unter_schrift(Vector2(576, 230), Vector2(300, 50), titel, 300.0, 200.0) != 230.0:
 		f.append("touch: Hinweis liegt auf dem Titel vom Schild")
 	# Punkt 150: Zeichen auf der Karte sind fingergroß und liegen auf keinem Knopf. Der Knopf klappt sie auf, ein Zeichen klappt sie zu
 	var k = main.karte
