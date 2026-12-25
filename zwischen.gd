@@ -7,7 +7,7 @@ extends "res://waldding.gd"
 ## Host sucht den Platz und entscheidet, alle anderen bauen aus akt dasselbe. Stand: prog.wn.zwischen {"f": [fertige], "t": Sekunden ohne Neues, "r": Runde}
 
 const FIG := preload("res://figuren.gd")
-const NEU := 5.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 8 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
+const NEU := 4.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 7 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler"]
 const LOHN := 6.0
