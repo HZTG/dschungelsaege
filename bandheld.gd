@@ -130,6 +130,12 @@ func lieder() -> Array:
 	return out
 
 
+## Jedes Lied hat sein eigenes Bild (art/liedbilder196.py), Lieder aus eigenen Dateien bekommen eins der Instrumente
+func lied_bild(t: String) -> String:
+	var i := lieder().find(t)
+	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
+
+
 func _noten(i: int) -> PackedInt32Array:
 	var n: int = main.juke.SONGS.size()
 	return main.juke.text_notes(main.juke.SONGS[i].n, main.juke.SONGS[i].bpm) if i < n else fk.karaoke.als_lied(i - n)
@@ -820,6 +826,8 @@ func bestenliste(titel: String) -> Array:
 func fill() -> void:
 	if fenster == "tafel":
 		_fill_tafel()
+	elif fenster == "lieder" and wer.is_empty() and not fremd():
+		_fill_lieder()
 	else:
 		_fill_platz()
 
@@ -834,10 +842,8 @@ func _fill_platz() -> void:
 		if wahl < 0 and not laeuft:
 			wahl = randi() % l.size()
 		var t: String = main.juke.title if wahl < 0 else l[wahl]
-		var top := bestenliste(t)
-		var txt: String = "Läuft gerade." if wahl < 0 else "Hier steht noch niemand auf der Tafel." if top.is_empty() else "Vorn auf der Tafel: %s mit %d Sternen." % [g.roh(str(top[0][0])), int(top[0][1])]
-		g.kachel(o, "band", g.GOLD, t, txt, [["Anderes Lied", true, func():
-			wahl = (wahl + 1) % l.size()
+		g.kachel(o, lied_bild(t), g.GOLD, t, "Läuft gerade." if wahl < 0 else _lied_text(t), [["Lied aussuchen", true, func():
+			fenster = "lieder"
 			main._fill_overlay()]], "card_max", -1, true)
 	elif laeuft:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
@@ -854,6 +860,45 @@ func _fill_platz() -> void:
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
 
 
+## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist
+func _lied_text(t: String) -> String:
+	var top := bestenliste(t)
+	if top.is_empty():
+		return "Hier steht noch niemand auf der Tafel."
+	for e in top:
+		if str(e[0]) == fk.ich():
+			return "Dein bestes Spiel: %d von 5 Sternen" % int(e[1])
+	return "Vorn auf der Tafel: %s mit %d Sternen." % [main.guistil.roh(str(top[0][0])), int(top[0][1])]
+
+
+## Alle Lieder auf einmal, ein Tipp auf eine Kachel genügt
+func _fill_lieder() -> void:
+	var g = main.guistil
+	var o: Control = main.overlay_body
+	main.overlay_title.text = "WELCHES LIED?"
+	g.hinweis(o, "Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.")
+	var ra: GridContainer = g.raster(o)
+	var l := lieder()
+	for i in l.size():
+		var k: PanelContainer = g.kachel(ra, lied_bild(l[i]), g.GOLD, l[i], _lied_text(l[i]), [], "card_max" if i == wahl else "card")
+		var b := Button.new()
+		b.name = "Lied%d" % i
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.tooltip_text = ""
+		for s in ["normal", "pressed", "hover_pressed", "focus"]:
+			b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		var hell := StyleBoxFlat.new()
+		hell.bg_color = Color(1.0, 0.8, 0.3, 0.25)
+		hell.set_corner_radius_all(10)
+		hell.set_expand_margin_all(8)
+		b.add_theme_stylebox_override("hover", hell)
+		b.pressed.connect(func():
+			wahl = i
+			fenster = "platz"
+			main._fill_overlay())
+		k.add_child(b)
+
+
 func _fill_tafel() -> void:
 	var g = main.guistil
 	var o: Control = main.overlay_body
@@ -868,7 +913,7 @@ func _fill_tafel() -> void:
 		for k in alle[t].size():
 			var e: Array = alle[t][k]
 			z.append("%d. %s   %s   %s" % [k + 1, g.roh(str(e[0])), "★".repeat(int(e[1])), punkte_text(int(e[2]))])
-		g.kachel(ra, INSTR.get(int(alle[t][0][3]), INSTR[0])[1], g.GOLD, str(t), "\n".join(z), [])
+		g.kachel(ra, lied_bild(str(t)), g.GOLD, str(t), "\n".join(z), [])
 
 
 func _tafel_tick() -> void:

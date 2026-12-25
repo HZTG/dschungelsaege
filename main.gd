@@ -16780,7 +16780,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, tr(d.t), tr(d.wie), knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, d.t, d.wie, knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
 			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
 				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)
@@ -16819,7 +16819,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
-	guistil.kachel(parent, "radio" if btn == "Abspielen" else "band", guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
+	guistil.kachel(parent, "radio" if btn == "Abspielen" else funktionen.bandheld.lied_bild(title), guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
 
 
 ## Update 41: Radio fuer alle. Wer ein Lied startet, schickt die Datei an den Host, der Host an alle,

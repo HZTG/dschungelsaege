@@ -456,6 +456,8 @@ func _process(delta: float) -> void:
 			(sl.n as Node3D).rotation.y = sin(t * 0.5 + sl.pos.x) * 0.45 if hat_fund(k) else 0.0
 			if not sl.gross:
 				_zum_gang(sl, delta)
+			elif fk.andenken.schuh_tanzt():
+				_steppen(sl.n, t)
 			continue
 		if not sl.get("holz", false) and hat_stueck(k):
 			(sl.n as Node3D).rotation.y = t * 0.4 + float(sl.pos.z)
@@ -470,6 +472,27 @@ func _process(delta: float) -> void:
 	elif fk.nah(node, 6.0) and karte_t <= 0.0 and kurator.ruf <= 0.0 and randf() < 0.01:
 		karte_t = 30.0
 		_sagen(kurator, "Willkommen im Museum! Bring mir Fundstücke, ich stelle sie aus.")
+
+
+## Update 196: sind alle zwölf Funde da, steppt der Riesen-Holzschuh alle paar Sekunden, und die Besucher klatschen mit den Füßen
+var schritt_i := -1
+
+func _steppen(n: Node3D, t: float) -> void:
+	var u := fposmod(t, 9.0)
+	var an := 1.0 if u < 4.0 else 0.0
+	var takt := u * 3.0
+	n.position.y = 0.54 + absf(sin(takt * PI)) * 0.28 * an
+	n.rotation.z = sin(takt * PI * 0.5) * 0.22 * an
+	n.rotation.x = -0.25 * absf(cos(takt * PI)) * an
+	n.rotation.y = u * TAU / 4.0 if an > 0.0 else n.rotation.y
+	if an > 0.0 and int(takt) != schritt_i:
+		schritt_i = int(takt)
+		if fk.nah(node, 16.0):
+			main.play_sfx("holzblock", n.global_position, -8.0, 0.8 if schritt_i % 2 == 0 else 1.05, true)
+			main.chips(n.global_position, Color(1.0, 0.82, 0.3), 5)
+	if an > 0.0:
+		for i in besucher.size():
+			(besucher[i].k as Node3D).position.y = maxf((besucher[i].k as Node3D).position.y, absf(sin(takt * PI + i)) * 0.12)
 
 
 ## w_9: Das Schild am Stumpf schaut zu dir. Weiter weg steht es gerade zum Gang
