@@ -118,11 +118,11 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 		if e[0] == "mega":
 			p.position = Vector3(0, 3.38, 0.1)
 			p.scale = Vector3.ONE * 1.4
-		p.visible = false
+		p.material_override = _umriss()  # noch nicht geschafft: man sieht schon, was hierher kommt
 		r.add_child(p)
 		pokale[e[0]] = p
-		_papier(r, Vector3(0.45, 0.17, 0.012), Vector3(x, y - 0.03, vorn), main.schrift.papier())
-		var s := _schild("", r, Vector3(x, y - 0.03, vorn - 0.011), 0.075)  # Schild vorne an der Brett-Kante
+		_papier(r, Vector3(0.45, 0.24, 0.012), Vector3(x, y - 0.065, vorn), main.schrift.papier())
+		var s := _schild("", r, Vector3(x, y - 0.065, vorn - 0.011), 0.1)  # Schild vorne an der Brett-Kante
 		s.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _pokal_schrift übersetzt vor dem Umbrechen
 		pokal_schilder.append([s, str(e[1])])
 		i += 1
@@ -147,7 +147,7 @@ func _pokal_schrift() -> void:
 				continue
 			var z := t if k < 0 else t.left(k) + "\n" + t.substr(k + 1)
 			var gr := f.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_CENTER, -1, s.font_size)
-			var px := minf(0.42 / maxf(1.0, gr.x), 0.16 / maxf(1.0, gr.y - (0.0 if k < 0 else s.font_size * 0.2)))
+			var px := minf(0.43 / maxf(1.0, gr.x), 0.22 / maxf(1.0, gr.y - (0.0 if k < 0 else s.font_size * 0.2)))
 			if px > s.pixel_size:
 				s.pixel_size = px
 				s.text = z
@@ -179,6 +179,16 @@ func _farbe(c: Color) -> StandardMaterial3D:
 	m.albedo_color = c
 	m.emission = c
 	return m
+
+
+static var _schatten: StandardMaterial3D
+
+func _umriss() -> StandardMaterial3D:
+	if _schatten == null:
+		_schatten = StandardMaterial3D.new()
+		_schatten.albedo_color = Color(0.36, 0.42, 0.52)
+		_schatten.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _schatten
 
 
 var _hell_mat := {}
@@ -236,7 +246,7 @@ func auffrischen() -> void:
 	_rekord_zeigen()
 	var done: Array = main.prog.get("erf", [])
 	for e in pokale:
-		(pokale[e] as Node3D).visible = e in done
+		(pokale[e] as MeshInstance3D).material_override = null if e in done else _umriss()
 
 
 ## Unten steht immer ein Rekord, groß genug zum Lesen, alle paar Sekunden der nächste

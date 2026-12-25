@@ -11,6 +11,17 @@ const NAECHTE_MAX := 8
 const DRAUSSEN := 80.0       # Camp-Rand liegt bei 70
 const HEIM := 1.15
 const KOPF := 6.5            # so hoch über dir endet der Strahl
+## Warmer Lichtstrahl: in der Mitte am hellsten, zu den Rändern und zum Ende hin weich weg (UV.y 0 = Ende, 0.5 = Lampe)
+const STRAHL := "shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
+varying vec3 achse;
+void vertex() { achse = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
+void fragment() {
+	vec3 quer = normalize(VIEW - achse * dot(VIEW, achse) + vec3(0.0001));
+	float mitte = abs(dot(normalize(NORMAL), quer));
+	ALBEDO = vec3(1.0, 0.68, 0.3);
+	ALPHA = pow(mitte, 2.5) * smoothstep(0.0, 0.5, UV.y) * 0.16;
+}"
 
 var kopf_n: Node3D
 var strahl: Array = []       # 2 Drehpunkte mit je einem Licht-Kegel
@@ -45,22 +56,10 @@ func _ort() -> void:
 	linse.albedo_color = Color(1, 0.93, 0.7)
 	linse.emission_enabled = true
 	linse.emission = Color(1, 0.82, 0.45)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sm.albedo_color = Color(1.0, 0.78, 0.36, 0.3)
-	sm.disable_fog = true
-	var vl := Gradient.new()  # hell an der Lampe, weich auslaufend (v 0 = Ende des Strahls, 0.5 = Lampe)
-	vl.offsets = PackedFloat32Array([0.0, 0.2, 0.5])
-	vl.colors = PackedColorArray([Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.45), Color(1, 1, 1, 1)])
-	var gt := GradientTexture2D.new()
-	gt.gradient = vl
-	gt.width = 4
-	gt.height = 64
-	gt.fill_to = Vector2(0, 1)
-	sm.albedo_texture = gt
+	var sh := Shader.new()
+	sh.code = STRAHL
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
 	var cm := CylinderMesh.new()
 	cm.top_radius = 1.0
 	cm.bottom_radius = 0.25
