@@ -485,6 +485,9 @@ func _process(delta: float) -> void:
 	if node == null or not main.in_game or main.prog.is_empty() or main.juke == null or not ort_da():
 		return
 	if phase != "":
+		if strecke[0].distance_to(heim().origin) > 0.5:   # wer mitten in der Fahrt dazukommt: sein Bandwagen-Platz stand noch nicht, als der Stand ankam
+			strecke = weg_punkte(zone)
+			_messen()
 		seit += delta
 		if multiplayer.is_server():
 			_host(delta)

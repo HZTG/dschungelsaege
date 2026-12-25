@@ -259,10 +259,14 @@ func _ein_ort(g: int, art: String) -> void:
 	_einmal(plus, soll, art)
 
 
-## Dazwischen kann noch eine kleine Überraschung aus quatsch.gd kommen, die zahlt immer zwölf Stämme
+## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) oder eine Tagesaufgabe der Zunft (25 oder 50)
 func _einmal(plus: float, soll: float, was: String) -> void:
-	var extra: float = plus - 12.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
-	_pruef([plus, extra].any(func(p): return absf(p - soll) < soll * 0.1), "%s: genau einmal belohnt (%.2f)" % [was, plus / soll])
+	var stamm: float = main.zone_value(main.unlocked_zone)
+	var gut := false
+	for q in [0.0, 12.0 * main.mill_mult()]:
+		for u in [0.0, 25.0, 50.0]:
+			gut = gut or absf(plus - (q + u) * stamm - soll) < soll * 0.1
+	_pruef(gut, "%s: genau einmal belohnt (%.2f)" % [was, plus / soll])
 
 
 func _stempel(g: int) -> void:
@@ -371,7 +375,7 @@ func _tour(g: int) -> void:
 	var l: int = await _dazu(3, func(): bt.seit = minf(bt.seit, bt.dauer * 0.4))
 	if l != 0:
 		bt.stand.rpc("hin", 5, bt.dauer * 0.4, bt.mit)
-		await _soll(l, "auf trude", [bt.seit])
+		await _soll(l, "auf trude", [bt.strecke, bt.buehnen_ort(5).origin])
 		_pruef(bt.mit == [1, g, l], "Lena reitet auf Trude %s" % [bt.mit])
 		await _soll(g, "auf trude sehen", [l])
 	bt.stand.rpc("hin", 5, bt.dauer - 0.5, bt.mit)
@@ -784,6 +788,7 @@ func _g_auf() -> void:
 func _g_auf_trude() -> void:
 	var bt: Node = fk.bandtour
 	_pruef(bt.phase == "hin" and bt.zone == 5 and fk.trudeband.dabei(), "die Band ist unterwegs, Trude auch")
+	await _bis("die Band fährt hier denselben Weg", func(): return bt.strecke.size() == dat[0].size() and bt.strecke[0].distance_to(dat[0][0]) < 0.1 and bt.buehnen_ort(5).origin.distance_to(dat[1]) < 0.1, 5.0)
 	await _bis_sicht("Trude auf dem Weg", func(): return fk.trudeband.k != null)
 	var o: Vector3 = fk.trudeband.punkt(fk.trudeband.meter())
 	await _hin(o + Vector3(2.0, 0.3, 1.0), o + Vector3(0, 1.4, 0))
