@@ -315,7 +315,7 @@ func _karte() -> void:
 	var me: int = main._my_id()
 	var d: Dictionary = main.prog.get("zunft", {}).get(main._pname(me), {})
 	var heute: bool = str(d.get("tag", "")) == _tag()
-	var s := "[b]Zunft-Tafel[/b]  ·  deine Karriere\n"
+	var s := "[b]Zünfte[/b]  ·  deine Karriere\n"
 	for k in ROLLEN:
 		var lv: int = main.role_lvl(me, k)
 		var a := aufgabe(k, lv)

@@ -196,7 +196,7 @@ func req_hire(i: int) -> void:
 	var c: Dictionary = bew[i]
 	var p := preis(c)
 	if main.money < p:
-		main._tell(s, "Nicht genug Geld! %s kostet %s." % [c.n, main.fmt(p)])
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.money -= p
 	if not main.prog.has("hw"):

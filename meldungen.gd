@@ -17,7 +17,7 @@ const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
 
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
-const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
+const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
 const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
@@ -26,7 +26,7 @@ const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-G�
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holz-Bank:", "Holz-Güte:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuch-Seite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axt-Splitter",
-	" ist jetzt Stufe ", " lässt bauen: ", "Holz-Kurs:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
+	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
 	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: "]
 const BEI_PAUSE := 180.0
@@ -37,7 +37,7 @@ const ART_PAUSE := 600.0
 const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
 	"DIE WALDBAHN FÄHRT!", "FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "DIE BIBER HABEN GEBAUT", "DAS CAMP HAT GEWÄHLT", "REGENZEIT", "TROCKENZEIT", "EIN NEUER FREUND"]
 ## das ist bald vorbei: später sagt es nur noch, wer schnell zurück ist
-const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holz-Kurs:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
+const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holzpreise:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
 	"dem Affen das Holz", "Deine Helfer kommen", "Die Affen", " fällt jetzt Bäume in Zone", "untoten Zwerg", "Tauziehen", "Holz verkauft", "Das Ereignis ist vorbei", "Karawane kommt", "Die Wetterglocke", " läutet die Essensglocke", "BÖRSEN-GLOCKE!", "glüht ein Baum im Morgenrot", "Da leuchtet eine Spur", "Affe klaut Holz am Lager", "DAS WUNDER ERWACHT GLEICH!",
 	"HOLZRAUSCH", "GOLDREGEN", "GEWITTER", "METEORIT", "ERDBEBEN", "VULKANAUSBRUCH", "NEBELTAG", "SONNENFINSTERNIS", "AFFEN-PARTY", "DSCHUNGELREGEN"]
 const FERN_EIGEN := ["WINTERINSEL", "Schiff", "Pinguin", "Hauke", "Riesentanne", "Das Feuer brennt", "Pip"]  # das gehört zur Reise

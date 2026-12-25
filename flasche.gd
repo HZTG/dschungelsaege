@@ -17,16 +17,16 @@ const ANTWORT := [
 	["Affen? Nein. Aber eine Möwe, die mir jeden Morgen den Löffel klaut. Ich esse jetzt mit der Muschel.", "Immer noch keine Affen. Schick mir bitte einen. Aber einen ruhigen."],
 ]
 const GESCHICHTE := [
-	"Deine Flasche hat meinem Huhn Gerda fast den Kopf gestoßen. Seitdem trägt sie einen Topf als Helm. Schreib bald wieder!",
-	"Gerda hat heute ein Ei gelegt. Mitten in den Topf. Sie ist sehr stolz, und ich habe jetzt keinen Topf mehr.",
-	"Ich habe am Strand eine alte Holzkiste gefunden. Sie ist zu. Gerda sitzt drauf und lässt mich nicht ran.",
-	"Die Kiste ist offen! Es war ein Schlafanzug drin. Er passt mir nicht. Er passt Gerda.",
-	"Ich glaube, Gerda schläft nachts gar nicht. Heute früh lagen drei gebaute Stufen im Sand. Von mir sind die nicht.",
-	"Es ist ein Boot! Gerda baut ein Boot! Ich habe ihr einen Nagel gegeben, und sie hat genickt.",
-	"Das Boot schwimmt. Auf der Seite steht mit Kreide: Zum Dschungel. Ich habe Gerda nie Schreiben beigebracht.",
-	"Heute ist Gerda losgefahren. Mit Schlafanzug und Topf. Wenn ein Huhn bei dir anklopft: Es mag Bananen, aber keine lauten Sägen. Dein Jemand",
+	"Deine Flasche hat meinem Huhn Gisela fast den Kopf gestoßen. Seitdem trägt sie einen Topf als Helm. Schreib bald wieder!",
+	"Gisela hat heute ein Ei gelegt. Mitten in den Topf. Sie ist sehr stolz, und ich habe jetzt keinen Topf mehr.",
+	"Ich habe am Strand eine alte Holzkiste gefunden. Sie ist zu. Gisela sitzt drauf und lässt mich nicht ran.",
+	"Die Kiste ist offen! Es war ein Schlafanzug drin. Er passt mir nicht. Er passt Gisela.",
+	"Ich glaube, Gisela schläft nachts gar nicht. Heute früh lagen drei gebaute Stufen im Sand. Von mir sind die nicht.",
+	"Es ist ein Boot! Gisela baut ein Boot! Ich habe ihr einen Nagel gegeben, und sie hat genickt.",
+	"Das Boot schwimmt. Auf der Seite steht mit Kreide: Zum Dschungel. Ich habe Gisela nie Schreiben beigebracht.",
+	"Heute ist Gisela losgefahren. Mit Schlafanzug und Topf. Wenn ein Huhn bei dir anklopft: Es mag Bananen, aber keine lauten Sägen. Dein Jemand",
 	"Noch kein Huhn da? Ihr Boot fährt sehr langsam. Sie hält an jeder Boje an und redet.",
-	"Gerda hat mir auch eine Flasche geschickt. Es war nur ein Fußabdruck drin. Ich glaube, es geht ihr gut.",
+	"Gisela hat mir auch eine Flasche geschickt. Es war nur ein Fußabdruck drin. Ich glaube, es geht ihr gut.",
 ]
 
 var blase_da: MeshInstance3D     # die Flasche mit der Antwort im Bach

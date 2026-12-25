@@ -22,9 +22,9 @@ const LISTE := {
 	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 12, 0.65, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 12, 0.65, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
-	"krabbe": ["Krabbe Berta", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
-	"krabben_kinder": ["Bertas Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
-	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Berta richtig vornehm aus", "ww_krabbe"],
+	"krabbe": ["Krabbe Ottilie", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
+	"krabben_kinder": ["Ottilies Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
+	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Ottilie richtig vornehm aus", "ww_krabbe"],
 	"blechdrache": ["Blechdrache Funki", 16, 0.14, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
 	"drachen_baby": ["Drachen-Kind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
 	"drachen_feuer": ["Regenbogen-Feuer", 20, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
@@ -53,7 +53,7 @@ const GLANZ := {
 	"wippe": ["Glanz für die Wippe", 12, 0.65, "wippe", "Jede Runde bekommt sie eine neue Farbe", "wd_klops"],
 	"karussell": ["Glanz fürs Karussell", 13, 0.4, "karussell", "Jede Runde bekommt es eine neue Farbe", "wd_tier2"],
 	"elefant": ["Glanz für den Elefanten", 14, 0.25, "elefant", "Jede Runde bekommt er eine neue Farbe", "wd_elefant"],
-	"krabbe": ["Glanz für Berta", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
+	"krabbe": ["Glanz für Ottilie", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
 	"blechdrache": ["Glanz für Funki", 16, 0.14, "blechdrache", "Jede Runde bekommt er eine neue Farbe", "ww_drache"],
 	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 17, 0.12, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
 	"kettenflieger": ["Glanz für den Kettenflieger", 19, 0.1, "kettenflieger", "Jede Runde bekommt er eine neue Farbe", "ww_flieger"],
@@ -326,7 +326,7 @@ func req_kaufen(id: String) -> void:
 		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
 		return
 	if main.money < preis(id):
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(preis(id)))
+		main._tell(s, main.geld_fehlt(preis(id)))
 		return
 	kaufen(id, main._pname(s))
 

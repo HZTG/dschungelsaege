@@ -584,7 +584,7 @@ func brief(nm: String) -> Array:
 			var wer: String = zl.LEUTE[z].n
 			b.append([wer, ["Lieber %s, bei mir ist alles gut, dank dir. Die Laterne brennt noch jeden Abend. Komm doch mal wieder vorbei!", "Hallo %s! Ich erzähle hier allen von dir. Inzwischen bist du drei Meter groß und hast zwei Bärte.", "%s, ich wollte nur mal Danke sagen. Ich habe dir etwas in den Umschlag gesteckt. Nicht viel, aber von Herzen."][z % 3] % nm])
 	var sk: Dictionary = main.prog.get("sk", {}).get("kunden", {})
-	var post := {"mara": ["Bootsbauerin Mara", "Ahoi %s! Das Boot schwimmt! Meistens sogar richtig herum. Viele Grüße vom Wasser."], "bruno": ["Imker Bruno", "Summ, %s! Die Bienen fragen nach dir. Ich habe gesagt, du hast viel zu tun. Sie haben beleidigt gesummt."],
+	var post := {"mara": ["Bootsbauerin Mara", "Ahoi %s! Das Boot schwimmt! Meistens sogar richtig herum. Viele Grüße vom Wasser."], "bruno": ["Imker Moritz", "Summ, %s! Die Bienen fragen nach dir. Ich habe gesagt, du hast viel zu tun. Sie haben beleidigt gesummt."],
 		"lotte": ["Schnitzerin Lotte", "Guten Tag %s! Ich habe dich geschnitzt. Die Nase ist etwas groß geworden. Der Rest stimmt."]}
 	for k in post:
 		if int(sk.get(k, 0)) > 0:
