@@ -141,15 +141,16 @@ func start(sid: int) -> bool:
 	return true
 
 
-## freie Stellen rund um den Wächter
+## Freie Stellen rund um den Wächter, zuerst auf der Seite, wo jemand steht: hinter dem Stamm sucht sie keiner
 func _plaetze(s: Dictionary, wie_viele: int, r: float) -> Array:
 	var out := []
-	var a0 := randf() * TAU
-	for k in 40:
+	var a0 := _winkel(s, _naechster(s))
+	for k in wie_viele + 40:
 		if out.size() >= wie_viele:
 			break
-		var a: float = a0 + TAU * (k % 10) / 10.0 * (1.0 if wie_viele > 3 else 3.0) + (k / 10) * 0.3
-		var p: Vector3 = main._flat(s.pos) + Vector3(cos(a), 0, sin(a)) * (r + (k / 10) * 1.5)
+		var j := k - wie_viele
+		var a: float = a0 + (deg_to_rad(95.0) * (2.0 * k / (wie_viele - 1) - 1.0) if j < 0 else TAU * (j % 10) / 10.0 + (j / 10) * 0.3)
+		var p: Vector3 = main._flat(s.pos) + Vector3(sin(a), 0, cos(a)) * (r + maxi(0, j / 10) * 1.5)
 		if w._knoten_frei(p) and absf(main._ground_y(p, s.pos.y) - s.pos.y) < UNEBEN and not out.any(func(q): return q.distance_to(p) < 4.0):
 			out.append(p)
 	return out
@@ -267,7 +268,7 @@ func host_tick(delta: float) -> void:
 				if ziel == null or int(zuletzt.get(p.peer_id, 0)) > int(zuletzt.get(ziel.peer_id, 0)):
 					ziel = p
 			if ziel:
-				x[0] = rotate_toward(float(x[0]), _winkel(s, ziel), 0.85 * delta)
+				x[0] = rotate_toward(float(x[0]), _winkel(s, ziel), 0.45 * delta)  # so kommt man auch ohne Rennen herum
 			mess -= delta
 			if mess <= 0.0:
 				mess = 0.2
@@ -616,10 +617,10 @@ func _bild(s: Dictionary, delta: float) -> void:
 				var o := eichel(s, i)
 				var v: Vector3 = o - main._flat(teile[i].position)
 				teile[i].visible = not i in x
-				teile[i].position = Vector3(o.x, fuss.y + 0.15 + absf(sin(zeit * 9.0 + i)) * 0.35, o.z)
+				teile[i].position = Vector3(o.x, fuss.y + 0.15 + absf(sin(zeit * 9.0 + i)) * 0.7, o.z)
 				if v.length() > 0.01:
 					teile[i].rotation.y = lerp_angle(teile[i].rotation.y, atan2(-v.x, -v.z), 0.2)
-				teile[i].scale = Vector3.ONE * 1.25
+				teile[i].scale = Vector3.ONE * 1.5
 		"panzer":
 			schild_w = lerp_angle(schild_w, float(x[0]), minf(1.0, delta * 6.0))
 			ring[0].position = fuss + Vector3(sin(schild_w), 0, cos(schild_w)) * (float(s.r) + 1.6)
@@ -686,27 +687,38 @@ func selbsttest(sid: int) -> String:
 	var her: Vector3 = lp.global_position
 	var s: Dictionary = main.specials[sid]
 	var fehler := ""
-	for a in ARTEN:
-		if a == "wurzel":
-			continue
-		erzwungen = [a]
-		verdutzt = 0.0
-		lp.global_position = s.pos + Vector3(0, 1, 7)
-		zuletzt = {}
-		if not start(sid):
-			continue  # zu eng, dann kommen Wurzel-Knoten
-		if art != a or w.schild_mult("waechter") != w.SCHILD_MULT or not w.schild_an:
-			fehler = "%s geht nicht an" % a
-			break
-		for schritt in 60:
-			if art == "":
-				break
-			_vormachen(s, lp)
-			t += 0.3
-			host_tick(0.3)
-		if art != "" or w.schild_mult("waechter") != VERDUTZT_MULT:
-			fehler = "%s geht nicht auf (noch %d)" % [a, n]
-			break
+	for viele in [false, true]:  # allein, dann zu viert
+		var da: Array = [71, 72, 73].map(func(i): return main._spawn_player(i)) if viele else []
+		for i in da.size():
+			da[i].set_meta("drin", true)
+			da[i].global_position = s.pos + Vector3(4.0 * i - 4.0, 1, 10)
+		for a in ARTEN:
+			if a == "wurzel" or fehler != "":
+				continue
+			erzwungen = [a]
+			verdutzt = 0.0
+			lp.global_position = s.pos + Vector3(0, 1, 7)
+			zuletzt = {}
+			if not start(sid):
+				continue  # zu eng, dann kommen Wurzel-Knoten
+			var kopf := "%s mit %d" % [a, 1 + da.size()]
+			if art != a or w.schild_mult("waechter") != w.SCHILD_MULT or not w.schild_an:
+				fehler = "%s geht nicht an" % kopf
+			elif viele and a in ["trommel", "eicheln", "sterne", "lichter", "panzer"] and n < 5:
+				fehler = "%s ist nicht mehr als allein (%d)" % [kopf, n]
+			for schritt in 80:
+				if art == "":
+					break
+				for i in da.size():
+					if art == "sterne" and i + 1 < orte.size():
+						da[i].global_position = orte[i + 1] + Vector3(0, s.pos.y, 0)
+				_vormachen(s, lp)
+				t += 0.3
+				host_tick(0.3)
+			if fehler == "" and (art != "" or w.schild_mult("waechter") != VERDUTZT_MULT):
+				fehler = "%s geht nicht auf (noch %d)" % [kopf, n]
+		for p in da:
+			p.free()
 	erzwungen = []
 	n_trick = 0
 	if art != "":
@@ -780,3 +792,4 @@ func _pose_art(a: String, weit: float) -> void:
 	main._pose(main._flat(s.pos) + innen.rotated(Vector3.UP, 0.35) * weit + Vector3(0, 1, 0), main._flat(s.pos), 0.3)
 	if not start(sid):
 		w.schild_hoch(sid)
+	still = -60.0  # fürs Bild steht hier jeder still

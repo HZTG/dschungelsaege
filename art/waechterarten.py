@@ -5,7 +5,7 @@ from kit183 import *
 
 HOLZ = lin('8a5a34'); HELL = lin('c49a62'); RINDE = lin('5f4430'); RINDE2 = lin('7a5a3e'); ROT = lin('d2503c'); CREME = lin('f4e3bd'); GRUEN = lin('5f9e3c'); MOOS = lin('6f8f3a')
 DUNKEL = lin('2a211c'); WEISS = lin('fbf6e8'); GOLD = lin('f0b93a'); STEIN = lin('9a978a'); STEIN2 = lin('7d8078'); NACHT = lin('26385c'); ROSA = lin('ee86b4'); KOHLE = lin('2c2624'); GLUT = lin('ff7a1e'); EIS = lin('7fd4f2'); WOLKE = lin('eef3f6')
-WATTE = lambda q=None, m=None: glut((.46, .49, .53), random.uniform(.9, 1.06) * (1 if q is None else .92 + .16 * max(q.z, -.7)))   # leuchtet ein wenig, sonst sieht Watte aus wie Stein
+WATTE = lambda q=None, m=None: glut((.6, .62, .65), random.uniform(.9, 1.06) * (1 if q is None else .92 + .16 * max(q.z, -.7)))   # leuchtet ein wenig, sonst sieht Watte aus wie Stein
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
@@ -73,7 +73,7 @@ prof = ((15.2, 4.6), (15.0, 5.4), (16.0, 5.6), (18, 5.0), (20, 3.6), (21.3, 1.4)
 for i in range(15): t = i / 14; a = -.5 + t * 4.6; m = Vector((0, -5.2 - 2.6 * math.sin(a * .72), 2.0 + 15 * t - 1.5 * math.sin(a))); n.klump(m, 1.1 + 2.0 * math.sin(math.pi * min(1, t * .85 + .12)), bunt(lin('d9762c'), lin('e88a3a'), lin('c2621f')), 1, .22)
 for i in range(7): w = -36 + i * 12; n.kugel(P(w, 4.1 + .3 * (i % 2), 1.0 + .7 * (i % 2)), .55, 7, 5, HELL); n.kugel(P(w, 4.1 + .3 * (i % 2), 1.25 + .7 * (i % 2)), .6, 7, 4, RINDE, .5)
 fertig(n, "W_eicheln")
-n = neu(41); n.kugel((0, 0, 1.0), .55, 10, 8, bunt(lin('d9a860'), a=.95, b=1.05), platt=1.2); n.kugel((0, 0, 1.22), .64, 10, 7, bunt(RINDE), .5); stange(n, (0, 0, 1.8), (.1, 0, 2.15), .09, RINDE)
+n = neu(41); n.kugel((0, 0, 1.0), .55, 10, 8, glut(lin('e8a83c')), platt=1.2); n.kugel((0, 0, 1.22), .64, 10, 7, bunt(RINDE), .5); stange(n, (0, 0, 1.8), (.1, 0, 2.15), .09, RINDE)
 for s in (-1, 1): stange(n, (s * .2, 0, .5), (s * .24, .1, .1), .09, RINDE); brett(n, (s * .24, .2, .06), X, Y, (.24, .44, .12), ROT); n.kugel((s * .2, .47, 1.12), .13, 7, 5, WEISS); n.kugel((s * .2, .57, 1.12), .07, 6, 4, DUNKEL)
 fertig(n, "T_Eichel")
 
