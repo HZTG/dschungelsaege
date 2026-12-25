@@ -384,6 +384,8 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
+	if m.mobile and m.tutor and m.tutor.tafel.visible:
+		neu = ""  # sonst läuft das Feld am Handy unter Lumis Tafel
 	var satz: String = tr(neu) + "!" if neu != "" else ""
 	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
 		satz = tr("[Alt] halten: was ist das?")
