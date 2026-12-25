@@ -274,7 +274,7 @@ func target(pos: Vector3) -> Array:
 
 
 func preis(f: float) -> float:
-	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return f * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 ## Ohne Einsätze (Steam) steht vorher am Stand, was in der Kiste ist: jede Marktnacht etwas anderes. Sonst "": Überraschung

@@ -948,7 +948,7 @@ func req_beutel(k: String) -> void:
 	h = h.duplicate(true)
 	h[k][2] = int(main.zeit() + PFAHL_PAUSE)
 	main.prog["hoch"] = h
-	var geld: float = main.zone_value(clampi(int(k), 1, main.MAX_ZONE)) * 12.0 * main.mill_mult()
+	var geld: float = main.zone_value(int(main.unlocked_zone)) * 12.0 * main.lohn_mult()
 	main.money += geld
 	for id in [s, int(traegt[s][0])]:
 		main._give(id, FRUECHTE[randi() % 3], 2)
@@ -1032,6 +1032,9 @@ func an_neuen(id: int) -> void:
 		hut_fx.rpc_id(id, o, int(geklaut[o]))
 	for s in staub_s:
 		staub_fx.rpc_id(id, s, int(staub_s[s]))
+	for s in tun:
+		if tun[s].art == "schau":  # wer gerade zuschaut, sitzt auch für den Neuen
+			schau_fx.rpc_id(id, s, -1)
 
 
 # ================================================================ Fenster: was machen wir zusammen?

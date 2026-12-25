@@ -134,7 +134,7 @@ func req_open() -> void:
 		main._give(s, fr, 3)
 		txt = "3 x %s" % main.sache(fr, 3)
 	else:
-		var m: float = main.zone_value(main.unlocked_zone) * 40.0 * main.mill_mult()
+		var m: float = main.zone_value(main.unlocked_zone) * 40.0 * main.lohn_mult()
 		main.money += m
 		txt = "%s Geld" % main.fmt(m)
 	main.sync_prog.rpc(main.prog)

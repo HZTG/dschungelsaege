@@ -104,7 +104,7 @@ func zone_moment(z: int) -> void:
 	if main.draussen.wald.tor.moment(z):  # Update 160: das Tor geht auf, die Kamera zeigt den Wald dahinter
 		return
 	var zd: Dictionary = main.ZONES[z]
-	banner("ZONE %d IST FREI!" % z, str(zd.name), "%s: %s pro Stamm  (vorher %s)" % [zd.wood, main.fmt(main.zone_value(z)), main.fmt(main.zone_value(z - 1))],
+	banner("ZONE %d IST FREI!" % z, str(zd.name), "%s: %s pro Stamm  (vorher %s)" % [zd.wood, main.fmt(main.stamm_geld(z, z)), main.fmt(main.stamm_geld(maxi(z - 1, 1), z))],
 		Color(1, 0.85, 0.3), "tool0", "")
 	main.eigenklang.zone()
 	if main.local_player and not headless:

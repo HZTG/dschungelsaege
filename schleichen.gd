@@ -226,7 +226,7 @@ func req_klau(i: int) -> void:
 
 
 func fund(m: Dictionary) -> float:
-	return maxf(5.0, main.zone_value(mini(int(m.zone), main.unlocked_zone)) * (3.0 if m.gold else 1.5))
+	return maxf(5.0, main.zone_value(main.unlocked_zone) * (3.0 if m.gold else 1.5) * main.lohn_mult())
 
 
 @rpc("any_peer", "call_local", "reliable")
