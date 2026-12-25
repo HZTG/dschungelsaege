@@ -185,6 +185,16 @@ func _kroete(ort: Vector3, gr: float) -> Node3D:
 	h.scale = Vector3.ONE * gr
 	node.add_child(h)
 	m("campleben159", "Kroete", Vector3.ZERO, 1.0, 0.0, h)
+	var kuppel := MeshInstance3D.new()  # im Camp wächst dort ein Garten, hier schließt eine Kuppel den Panzer
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.7
+	kugel.height = 0.5
+	kugel.radial_segments = 10
+	kugel.rings = 6
+	kuppel.mesh = kugel
+	kuppel.material_override = main.funktionen.mat(Color(0.36, 0.5, 0.2))
+	kuppel.position.y = 0.94
+	h.add_child(kuppel)
 	m("campleben159", "KroeteKopf", Vector3(0, 0.42, -0.82), 1.0, 0.0, h).name = "Kopf"
 	for i in 4:
 		m("campleben159", "KroeteBein", Vector3(-0.62 if i % 2 else 0.62, 0.38, -0.55 if i < 2 else 0.58), 1.0, 0.0, h).name = "Bein%d" % i
@@ -211,7 +221,6 @@ func _bauen() -> void:
 			node.add_child(tl.wer)
 			tl.affe = FIG.bauen(main, tl.wer, "affe")
 			tl.affe.n.rotation.z = PI
-			_farbe(m("grossmomente", "Seil", Vector3(0, 0.15, 0), 1.6, 0.0, tl.affe.n), Color(0.2, 0.5, 0.15), 0.6)
 			tl.seil = m("grossmomente", "Seil", Vector3(0, 9.0, 0), 1.3)
 			tl.zug = m("grossmomente", "Seil", Vector3(1.1, 9.0, -0.3), 1.3)
 			for s in [tl.seil, tl.zug]:
@@ -350,7 +359,7 @@ func _tat(i: int, gut: bool) -> void:
 			ton("creak", o, 0.0, 0.8 + 0.06 * int(akt.n))
 			main.chips(o + Vector3(1.1, 1.3, 0), Color(0.3, 0.6, 0.2), 8)
 			if int(akt.n) == 4:
-				sagt("Langsam! Meine Bananen fallen aus der Tasche!", 2.6, 0.6)
+				sagt("Langsam! Meine Bananen fallen aus der Tasche!", 2.6, 1.9)
 		"rueck":
 			ton("boing" if gut else "plumps", o, 0.0, 0.8 + 0.1 * int(akt.n))
 			main.chips(o + Vector3(0, 0.3, 0), Color(0.45, 0.6, 0.25), 12)
@@ -495,7 +504,7 @@ func bild(delta: float) -> void:
 func _ruf(o: Vector3) -> void:
 	match akt.id:
 		"liane":
-			sagt(["Hallo? Kann mich jemand abpflücken?", "Der Himmel ist heute unten."][randi() % 2], 2.6, 0.6)
+			sagt(["Hallo? Kann mich jemand abpflücken?", "Der Himmel ist heute unten."][randi() % 2], 2.6, 1.9)
 		"rueck":
 			sagt(["Hin und her und hin und her ...", "Meine Beine laufen, aber ich komme nicht weg."][randi() % 2], 2.6, 1.9)
 		"stapel":
@@ -569,7 +578,7 @@ func _bewegen(delta: float) -> void:
 				kr.position = kr.position.lerp(Vector3(0.04 * r * sin(uhr * 1.3 + r), hoch, 0.9) if liegt else _platz(i), minf(1.0, delta * 6.0))
 				kr.scale = Vector3(gr, gr * (1.0 - 0.15 * sin(an * PI)), gr)
 				kr.get_node("Kopf").rotation.y = 0.45 * sin(uhr * 1.6 + i * 1.9)
-				hoch += gr * 0.92
+				hoch += gr * 1.02
 		"loch":
 			if ende_t < 0.0:
 				fig.n.position.y = 1.0 + 0.75 * weich
