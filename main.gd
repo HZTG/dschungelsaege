@@ -18000,7 +18000,7 @@ func _firework_launch(start: Vector3) -> void:
 
 
 const FW_COLORS := [Color(1, 0.25, 0.3), Color(0.3, 0.9, 1.0), Color(1, 0.85, 0.2), Color(0.7, 0.35, 1.0), Color(0.35, 1.0, 0.45), Color(1, 0.5, 0.9)]
-const FW_LEUCHT := 1.6  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
+const FW_LEUCHT := 0.8  # Update 200: mit 5 waren die Kugeln riesig und nur noch weiß
 
 
 func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0) -> CPUParticles3D:
@@ -18029,7 +18029,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float, leucht := 5.0
 ## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
 func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
-	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.55 * size, FW_LEUCHT)
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.7 * size, FW_LEUCHT)
 	e.one_shot = true
 	e.explosiveness = 0.92
 	e.direction = Vector3.UP
@@ -18043,7 +18043,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	e.global_position = pos
 	e.emitting = true
 	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
-	var ring := _spark_emitter(c.lightened(0.35), int(140 * size), 1.6 * size, 0.35 * size, FW_LEUCHT)  # heller Glitzerring
+	var ring := _spark_emitter(c.lightened(0.2), int(140 * size), 1.6 * size, 0.45 * size, FW_LEUCHT)  # heller Glitzerring
 	ring.one_shot = true
 	ring.explosiveness = 0.92
 	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING

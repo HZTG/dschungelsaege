@@ -119,7 +119,7 @@ class FalterBaum extends "res://ecken_neu.gd":
 
 	func _faerben() -> void:
 		for i in N:
-			mm.set_instance_color(i, BUNT[(farbe + (1 if i % 5 == 0 else 0)) % BUNT.size()].lightened(0.12 * (i % 3)))
+			mm.set_instance_color(i, BUNT[(farbe + (2 if i < WACH else (1 if i % 5 == 0 else 0))) % BUNT.size()].lightened(0.12 * (i % 3)))
 
 	func _setzen(i: int, k: float) -> void:
 		var p := heim[i]
@@ -132,7 +132,7 @@ class FalterBaum extends "res://ecken_neu.gd":
 			p = p.lerp(ziel, k)
 			b = b.slerp(Basis(Vector3.UP, -w + PI), k)
 			schlag = lerpf(schlag, 0.2 + 0.8 * absf(sin(uhr * 13.0 + i)), k)
-		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(schlag, 1, 1)), p))
+		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(schlag, 1, 1) * (1.7 if i < WACH else 1.0)), p))
 
 	func nah(delta: float) -> void:
 		if flug >= 0.0:
