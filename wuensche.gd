@@ -218,7 +218,7 @@ func _bauen(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 		for id in offen():
 			if teile(id) > 0:
-				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(eintrag(id)[0]), teile(id) + 1, alle_teile(id)])
+				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [eintrag(id)[0], teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
 		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
@@ -340,13 +340,13 @@ func kaufen(id: String, wer: String) -> void:
 	w.get_or_add("teil", {})[id] = n
 	if n < alle_teile(id):
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(eintrag(id)[0])])
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), eintrag(id)[0]])
 		los.rpc(id)
 		return
 	w.teil.erase(id)
 	_merken(id)
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(eintrag(id)[0])])
+	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, eintrag(id)[0]])
 	da.rpc(id)
 
 

@@ -213,6 +213,13 @@ func zone(t: String, unter: String) -> void:
 	_dazu({"art": "zone", "titel": t, "text": unter, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
 
+## Wieder im Camp: der Name vom Wald blendet sofort aus
+func zone_weg() -> void:
+	schlange = schlange.filter(func(d): return d.art != "zone")
+	if jetzt.get("art", "") == "zone":
+		alter = maxf(alter, dauer())
+
+
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
 	if not "Holz verkauft" in d.text:

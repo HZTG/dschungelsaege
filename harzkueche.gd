@@ -179,10 +179,10 @@ func koch_fx(was: String) -> void:
 ## Fackel am Rücken: Licht für alle sichtbar
 @rpc("authority", "call_local", "reliable")
 func fackel_fx(peer: int, sek: float) -> void:
-	if headless:
-		return
 	var pl = main._player(peer)
-	if pl == null or pl.model == null:
+	if pl == null or pl.model == null:  # wer gerade dazukommt, hat die anderen Spieler vielleicht noch nicht
+		if sek > 1.0:
+			get_tree().create_timer(1.0).timeout.connect(fackel_fx.bind(peer, sek - 1.0))
 		return
 	if fackeln.has(peer) and is_instance_valid(fackeln[peer][0]):
 		fackeln[peer][1] = t() + sek
@@ -203,6 +203,14 @@ func fackel_fx(peer: int, sek: float) -> void:
 	l.position = Vector3(0, 1.1, -0.4)
 	n.add_child(l)
 	fackeln[peer] = [n, t() + sek, l]
+
+
+## Host: wer dazukommt, sieht die Fackeln der anderen
+func fuer_neue(id: int) -> void:
+	for peer in main.buffs:
+		var sek: float = float(main.buffs[peer].get("fackel", 0.0)) - Time.get_ticks_msec() / 1000.0
+		if sek > 0.0 and main._player(peer) != null:
+			fackel_fx.rpc_id(id, peer, sek)
 
 
 func _takt(_delta: float) -> void:

@@ -192,6 +192,21 @@ func posen() -> void:
 		var o: Transform3D = tafel.global_transform
 		ma._pose(ma._flat(o * Vector3(0.3, 0, -2.1)), ma._flat(o.origin), -0.08)
 		await get_tree().create_timer(0.8).timeout])
+	ma.shot_posen.append(["zw_ueben", func():  # der Erste übt noch, ich übe mit
+		bild_t = -1.0
+		var p: Node3D = ma._spawn_player(201)
+		p.player_name = "Lumi"
+		p.global_position = ma.dorf.spot_pos()
+		ma.local_player.global_position = ma.dorf.spot_pos()
+		if ma.juke.playing:
+			ma.stop_song()
+		stand({201: [SATZ.FINE, 1, 1, 0]})
+		uebt = 201
+		uebt_t = 0.0
+		platz_geben(ma._my_id(), SATZ.FRITZ, 0, -1, false)
+		p.global_position = ort(1) * STEHT
+		p.model.rotation.y = ort(1).basis.get_euler().y
+		await get_tree().create_timer(2.6).timeout])
 
 
 func bauen() -> void:

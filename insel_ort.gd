@@ -816,7 +816,7 @@ func req(was: String, i: int) -> void:
 			if i < 0 or i >= FEUER.size() or int(da.feuer[i]) == 1 or p.global_position.distance_to(M + FEUER[i]) > 7.0:
 				return
 			if int(da.scheit) < FEUER_KOST:
-				main._tell(s, tr("Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [FEUER_KOST, int(da.scheit)]))
+				main._tell(s, "Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [FEUER_KOST, int(da.scheit)])
 				return
 			da.scheit = int(da.scheit) - FEUER_KOST
 			da.feuer[i] = 1
