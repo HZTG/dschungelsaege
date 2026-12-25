@@ -384,6 +384,8 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
+	if m.mobile and m.tutor and m.tutor.tafel.visible:
+		neu = ""  # sonst läuft das Feld am Handy unter Lumis Tafel
 	var satz: String = tr(neu) + "!" if neu != "" else ""
 	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
 		satz = tr("[Alt] halten: was ist das?")
@@ -657,9 +659,10 @@ func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
 	var it: Node = m.interact
-	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
+	var frage: bool = m.touch != null and m.touch.erklaert  # [Was ist das?]: dort steht schon die Erklärung
+	if frage or m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
-		m.prompt_label.visible = true
+		m.prompt_label.visible = not frage
 		return
 	pill.visible = true
 	m.prompt_label.visible = false

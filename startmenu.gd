@@ -117,6 +117,7 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
+	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
 	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
 		tafel_rolle = ScrollContainer.new()
@@ -693,7 +694,7 @@ func _freunde(v: VBoxContainer) -> void:
 		kop.text = "Kopiert!"
 		await get_tree().create_timer(1.5).timeout
 		kop.text = "Kopieren")
-	eigen_hilfe = _satz(eingabe, "", 18)
+	eigen_hilfe = _satz(eingabe, "", 22)
 	netz_zeile = HBoxContainer.new()
 	netz_zeile.add_theme_constant_override("separation", 14)
 	eingabe.add_child(netz_zeile)
@@ -776,17 +777,17 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
 	freunde_rolle.visible = not alle.is_empty()
-	if main.mobile:
-		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	else:
-		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0)
 	_eigener_code()
 	_passen()
 
 
 func _eigener_code() -> void:
 	var code: String = main.einladen.mein_code()
-	var platz: bool = not (main.mobile and stand_karte.visible)  # Handy: Meldung und Einladen passen nicht zusammen aufs Bild
+	var platz: bool = not stand_karte.visible  # Meldung und Einladen passen nicht zusammen aufs Bild
+	if main.mobile:
+		freunde_rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	else:  # mit eigenem Code und Schalter bleibt Platz für zwei Freunde, die anderen rollen
+		freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 360.0 if stand_karte.visible or main.einladen.netz == null else 165.0)
 	eigen.visible = platz and code != ""
 	eigen_hilfe.visible = platz
 	eigen_code.text = main.SPRACHE.verdecken(code)
@@ -917,15 +918,18 @@ func posen() -> void:
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()
+	var eigen := Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--fenster="))
 	if main.mobile:
-		main.get_window().size = Vector2i(1200, 540)
+		if not eigen:
+			main.get_window().size = Vector2i(1200, 540)
 		main.shot_posen.append(["handy_menue", func(): zeig("")])
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
 		_freunde_posen("handy_menue_freunde")
 		WAHL.posen(main, "handy_menue_welten")
 		return
-	main.get_window().size = Vector2i(1920, 1080)
+	if not eigen:
+		main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
@@ -947,6 +951,6 @@ func _freunde_posen(vorn: String) -> void:
 	main.shot_posen.append([vorn + "_netz", func():
 		zeig("freunde")
 		main.einladen.internet(true)
-		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}])])
+		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}, {"code": "KQ3-7XD", "name": "Mia", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
 	main.shot_posen.append([vorn + "_fehler", func(): _stand("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?", false)])

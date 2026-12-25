@@ -171,6 +171,7 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		schau = Control.new()
 		schau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		schau.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		schau.add_to_group("schau")
 		schau.draw.connect(func(): malen(schau, schau.size))
 		main.ui_root.add_child(schau)
 	schau.visible = an and main.overlay_kind == ""
@@ -178,8 +179,9 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		var w := minf(breit, main.ui_root.size.x - (620.0 if main.mobile else 40.0))
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
-		schau.offset_top = -hoch - 118.0
-		schau.offset_bottom = -118.0
+		var tief := -14.0 if main.mobile and main.funktionen.spiel() != null else -118.0  # Update 200: spielt man selbst, ist die Leiste am Handy weg (touch.gd) und die Figur bleibt frei
+		schau.offset_top = -hoch + tief
+		schau.offset_bottom = tief
 		schau.queue_redraw()
 
 

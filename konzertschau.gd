@@ -48,6 +48,8 @@ func stand(ph: String, k: int) -> void:
 	alt = ph
 	if headless:
 		return
+	if ph == "einlass":  # ein Gast vom letzten Konzert gehört nicht zu diesem
+		_gast_geht()
 	if ph == "":
 		_weg()
 		return

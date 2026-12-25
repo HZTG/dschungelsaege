@@ -1,13 +1,13 @@
 {
- "version": 199,
+ "version": 200,
  "de": [
-  "Zehn Arten von Wächtern: Jeder hat einen eigenen Trick, und ihr müsst ihn knacken.",
-  "Sieben neue Gebäude im Camp, und Leute aus den Zonen kommen euch besuchen.",
-  "Das Dorf auf der Insel hat Bewohner, und Radio Wald schickt euch auf Rätsel-Spuren."
+  "Ab Runde 2 fällt nicht mehr jeder Baum beim ersten Schlag. Eure Äxte wachsen wieder mit.",
+  "Band: keine weißen Riesen-Kugeln mehr, und du siehst, was ihr als Nächstes braucht.",
+  "Meldungen liegen nicht mehr übereinander, und das Spiel braucht weniger Speicher."
  ],
  "en": [
-  "Ten kinds of guardians: each has its own trick, and you have to crack it.",
-  "Seven new buildings in the camp, and people from the zones come to visit you.",
-  "The island village has villagers, and Forest Radio sends you on riddle trails."
+  "From round 2 on, trees no longer fall in one hit. Your axes grow with you again.",
+  "Band: no more giant white balls, and you can see what the band needs next.",
+  "Messages no longer overlap, and the game needs less memory."
  ]
 }
