@@ -21,6 +21,7 @@ const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so l
 const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 124.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
+const ARM_SATZ := "Für die Axt fehlt noch Geld. Fäll Bäume und verkauf das Holz!"
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Gut zu wissen"]
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
@@ -62,7 +63,7 @@ const FRECH := {
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
 const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
-const PFEIL_H := {"baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
+const PFEIL_H := {"schmiede": 1.2, "baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
@@ -221,6 +222,7 @@ var ab_oben := false
 var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
+var war_arm := false
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
 var step_t := 0.0
@@ -665,6 +667,15 @@ func _schmiedet() -> bool:
 	return main.schmiede2 != null and main.schmiede2.aktiv()
 
 
+## Die Axt ist noch zu teuer: erst fällen und verkaufen. So lange zeigt die Ziel-Karte das große Ziel und den Preis.
+func arm() -> bool:
+	return not fertig() and bau_k == "" and str(schritte[schritt()][3]) == "tool" and main.tool_level < 1 and main.money < main.tool_price()
+
+
+func _satz() -> String:
+	return ARM_SATZ if arm() else str(schritte[schritt()][1])
+
+
 func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = schritte[i]
@@ -673,8 +684,9 @@ func _schritt_tick(delta: float) -> void:
 	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
 		_bau_tick(delta)
 		return
-	if shown != i:
+	if shown != i or war_arm != arm():
 		shown = i
+		war_arm = arm()
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
@@ -682,7 +694,7 @@ func _schritt_tick(delta: float) -> void:
 		ab_yaw = main.local_player.yaw
 		ab_ort = main.local_player.global_position
 		ab_oben = bool(main.cfg.oben)
-		_sagen(d[1], _fuss())
+		_sagen(_satz(), _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
 	main.tut_fee.visible = true
@@ -690,7 +702,7 @@ func _schritt_tick(delta: float) -> void:
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
-		ziel = ziel_pos(str(d[2]))
+		ziel = ziel_pos(str(d[2])) if not war_arm else Vector3.INF
 	_lumi_fliegen(delta)
 	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
@@ -761,7 +773,7 @@ func _frech_tick(delta: float) -> void:
 	if frech_t > 0.0:
 		frech_t -= delta
 		if frech_t <= 0.0 and not fertig():  # wieder der Satz zum Schritt
-			_sagen(bau_satz if bau_k != "" else str(schritte[schritt()][1]), _fuss())
+			_sagen(bau_satz if bau_k != "" else _satz(), _fuss())
 	frech_ab -= delta
 	if int(main.cfg.tut) == AUS or main.film.an or main.overlay_kind != "":
 		return
@@ -905,6 +917,9 @@ func ziel_pos(k: String) -> Vector3:
 			return best
 		"karre":
 			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
+			if main.schmiede2 and main.schmiede2.st:
+				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
 		"holzhof":
 			return main.holzhof.node.global_position if main.holzhof and main.holzhof.node else Vector3.INF
 		"hebel":
@@ -950,7 +965,7 @@ func _schwebe_h(k: String) -> float:
 	match k:
 		"baum", "dick":
 			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
-		"hebel", "stamm", "buch":
+		"hebel", "stamm", "buch", "schmiede":
 			return 1.8
 		"meinbaum", "talent":
 			return 6.0
@@ -1737,6 +1752,20 @@ func selbsttest() -> Array:
 	if not main.meld.verdeckt():
 		f.append("meldungen laufen in der Anfangs-Szene ungesehen durch")
 	main.anfang.phase = phase
+	var ti := schritte.find_custom(func(x): return x[3] == "tool")
+	var alt_w := [main.money, main.tool_level, bau_k]
+	setze(ti)
+	bau_k = ""
+	main.tool_level = 0
+	main.money = main.tool_price() - 1.0
+	if not arm() or not main.hud2.quests._lumi(self).is_empty() or main.hud2.quests.sparen().get("ort", "") != "Schmiede":
+		f.append("Lumi schickt ohne Geld an den Amboss")
+	main.money += 1.0
+	if arm() or main.hud2.quests._lumi(self).is_empty():
+		f.append("Lumi schickt mit Geld nicht an den Amboss")
+	main.money = alt_w[0]
+	main.tool_level = alt_w[1]
+	bau_k = alt_w[2]
 	setze(basis - 1)
 	step_t = 0.0
 	weiter = true
