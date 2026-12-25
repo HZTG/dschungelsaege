@@ -160,7 +160,7 @@ const TIPPS := {
 		"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
 		"Tipp: Der Wurzelkönig zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
 		"Tipp: Kein Wächter kämpft wie der vor ihm. Schaut hin, was sich bewegt oder leuchtet, dann wisst ihr, was gegen seinen Trick hilft.",
-		"Tipp: Ab Zone 21 kann jeder Wächter zwei Tricks. Er macht sie immer abwechselnd.",
+		"Tipp: Die letzten Wächter können zwei Tricks. Sie machen sie immer abwechselnd.",
 		"Tipp: Habt ihr den Trick eines Wächters gelöst, schaut er kurz verdutzt. Dann trifft jeder Hieb besonders gut.",
 		"Tipp: Teilt euch beim Wurzelkönig auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
 	],

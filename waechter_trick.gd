@@ -768,7 +768,11 @@ func _pose_art(a: String, weit: float, hoch: float) -> void:
 	_abbauen()
 	erzwungen = [a]
 	n_trick = 0
-	var sid: int = main._spawn_random_special("waechter", main._polar(1, 0.9, 0.55))  # offene Stelle in Zone 1
+	var z := 2
+	while z < 24 and not a in PLAN[z]:
+		z += 1
+	main.unlocked_zone = z
+	var sid: int = main._spawn_random_special("waechter", w.waechter_pos(z + 1))  # da, wo er wirklich steht
 	var s: Dictionary = main.specials[sid]
 	var innen: Vector3 = (main._flat(main.CENTER) - main._flat(s.pos)).normalized()
 	main._pose(main._flat(s.pos) + innen.rotated(Vector3.UP, 0.35) * weit + Vector3(0, hoch, 0), main._flat(s.pos) + Vector3(0, 9, 0), -0.05)
