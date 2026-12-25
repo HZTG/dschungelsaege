@@ -221,6 +221,11 @@ func _wieder_da() -> void:
 	_pruef(s == 3, "Ada sieht im Laden ihre drei Stühle: %s" % s)
 	s = await _sieht(ada, "main._srv_buff(ich, \"monkey\")")
 	_pruef(s == true, "Ada kennt ihre eigenen Wirkungen, sonst zeigt der Laden zu wenig Schaden: %s" % [s])
+	var wz: int = main.draussen.karawane.wunsch_zone()
+	var holz := range(6).map(func(_i): return [wz - 1, 5.0, 1])
+	main._set_carry_list(ada, holz + [[wz, 5.0, 1]])
+	s = await _sieht(ada, "main.kreise._wunschholz()")
+	_pruef(s == true, "Ada kann der Karawane ihr Wunschholz im Kreis verkaufen: %s" % [s])
 
 
 ## Der Gastgeber hört auf. Die Gäste stehen mit einem klaren Satz im Menü und kommen wieder, sobald er wieder aufmacht
@@ -235,8 +240,8 @@ func _feierabend() -> void:
 	await _bis("der Gastgeber ist wieder in seiner Welt", func(): return main.in_game and main.local_player != null, 30.0)
 	_pruef(absf(main.money - geld) < 1.0, "sein Geld ist noch da: %.1f" % main.money)
 	await _bis("Ada und Cleo sind von selbst durchs Menü zurückgekommen", func(): return _nr("Ada") != 0 and _nr("Cleo") != 0, 120.0)
-	await _bis("beide sind zufrieden", func(): return fertig == 2, 30.0)
 	_pruef(int(main.inv.get(_nr("Ada"), {}).get("stuhl", 0)) == 3, "Ada hat nach dem Speichern und Laden noch alles")
+	await _bis("beide sind zufrieden", func(): return fertig == 2, 30.0)
 
 
 ## Diese Prüfung überlebt den Weg ins Menü

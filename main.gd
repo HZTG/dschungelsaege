@@ -548,7 +548,7 @@ var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
 var carry := {}             # peer -> Anzahl Staemme
-var carry_z := {}           # peer -> PackedByteArray Zonen der ersten 5 Staemme (Update 85)
+var carry_z := {}           # peer -> PackedByteArray Zonen der Staemme (Update 85)
 var carry_val := {}         # peer -> Wert im Rucksack
 var inv := {}               # peer -> {item: Anzahl} (nur Host)
 var my_inv := {}
@@ -8292,11 +8292,11 @@ func _migrate_zones_49() -> void:
 func _restore_inv(peer: int, pname: String) -> void:
 	netzwelt.mitnahme_geben(peer, pname)
 	var saved: Dictionary = Engine.get_meta("saved_inv", {})
-	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY and not inv.has(peer):
-		inv[peer] = {}
+	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY:
+		var sack: Dictionary = inv.get_or_add(peer, {})
 		for k in saved[pname]:
 			if ITEMS.has(k):
-				inv[peer][k] = int(saved[pname][k])
+				sack[k] = mini(int(sack.get(k, 0)) + int(saved[pname][k]), 999)  # dazu: gab es zwischen Verbinden und Namen schon ein Geschenk, ging sonst der ganze alte Rucksack verloren
 		saved.erase(pname)
 		_send_inv(peer)
 
@@ -9196,7 +9196,7 @@ func _set_carry_list(peer: int, lst: Array) -> void:
 	for l in lst:
 		v += float(l[1])
 	var zs := PackedByteArray()
-	for l in lst.slice(0, 5):
+	for l in lst:  # alle, sonst weiß ein Gast nicht, ob die Karawane eins davon kauft (kreise.gd)
 		zs.append(clampi(int(l[0]), 0, 255))
 	set_carry.rpc(peer, lst.size(), v, zs)
 	guete.carry_neu(peer, lst)  # Update 121
@@ -10914,6 +10914,14 @@ func _selftest() -> void:
 		holz2._karren_zeigen(0.0)
 		if holz2.karren[1].name != _pname(1):
 			fails.append("holz2: Schubkarre zeigt den falschen Namen")
+		var gemerkt201: Dictionary = Engine.get_meta("saved_inv", {})
+		gemerkt201["Testfreund"] = {"stuhl": 3}
+		Engine.set_meta("saved_inv", gemerkt201)
+		inv[987] = {"banane": 1}   # ein Geschenk, bevor sein Name da ist
+		_restore_inv(987, "Testfreund")
+		if inv[987] != {"banane": 1, "stuhl": 3}:
+			fails.append("Rucksack beim Wiederkommen verloren: %s" % inv[987])
+		inv.erase(987)
 		var ri := -1
 		for k in t_pos.size():
 			if t_zone[k] == 1 and t_state[k] == 0:
