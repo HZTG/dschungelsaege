@@ -626,6 +626,7 @@ func posen() -> void:
 		takt_s = 0.0
 		fk.biber.gebaut = ""
 	foto("t179_regal", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), see.bind(viel, "tag 0 1"), -0.05)
+	foto("t196_regal_leer", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), see.bind({"r": {}, "hat": {}, "w": [], "x": 0}, "tag 0 1"), -0.05)  # nur Umrisse und Hinweise
 	foto("t179_regal_fenster", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), func():
 		see.call(viel, "tag 0 1")
 		get_tree().create_timer(0.8).timeout.connect(auf), -0.05)
