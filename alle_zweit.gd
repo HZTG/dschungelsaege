@@ -137,7 +137,9 @@ func _host() -> void:
 	_pruef(not w.im_tal(gast) and w.dabei == [ich], "Gast bleibt im Camp")
 	weiter.rpc_id(gast, "nebel")
 	await _bis("Gast kommt später dazu", func(): return w.im_tal(gast) and w.dabei.size() == 2)
-	w._exp_schluss(false)
+	var ax := [ich, ich + " 2"].map(func(n): return int(main.beute.daten(n).get("n", 0)))
+	w._exp_schluss(true)
+	_pruef(int(main.beute.daten(ich).n) == ax[0] + 1 and int(main.beute.daten(ich + " 2").n) == ax[1] + 1, "wer dabei war, bekommt eine Axt")
 	await _bis("beide wieder im Camp", func(): return not w.im_tal(gast) and main._flat(main._player(gast).global_position).distance_to(main._flat(w.EXP_POS)) > 200.0)
 	# 135
 	main.prog["runde_zeit"] = {ich: 5000.0, ich + " 2": 700.0, "Ole": 900.0, "Kurz": 20.0}

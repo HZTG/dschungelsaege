@@ -187,6 +187,27 @@ func fill() -> void:
 
 # ---------------------------------------------------------------- Prüfen
 
+## Kontrollbilder (--shot --posen=frage)
+func posen() -> void:
+	for f in [["runde", "Lina", ""], ["wirt", "Lina, Ole", ""], ["nebel", "Lina", ""], ["geraet", "Lina 2", "Lina"]]:
+		main.shot_posen.append(["frage_" + f[0], func():
+			fragen = [f]
+			main.open_overlay("frage")])
+	main.shot_posen.append(["frage_kapitel", func():
+		fragen = []
+		var k: Node = main.funktionen.kapitel
+		main._spawn_player(77)
+		main.won = true
+		k.daten("kap")["n"] = k.rechnen()
+		k.daten("kap").get_or_add("wahl", {})["0"] = 1
+		k.stimmen[0] = {77: 0}
+		main.open_overlay("fk_Kapitel")])
+	main.shot_posen.append(["frage_denkmal", func():
+		main.prog["denkmal"] = [{"s": 1, "w": "Lina", "n": "Adrian, Lina, Hannes, Ole, Mia, Jonas", "st": 3, "h": 4.5, "e": "gefallen"}]
+		main.open_overlay("denkmal")])
+
+
+
 func selbsttest() -> Array:
 	var f := []
 	var war := [main.won, main.season]

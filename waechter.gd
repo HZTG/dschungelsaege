@@ -501,6 +501,7 @@ func req_truhe() -> void:
 
 
 func _exp_schluss(geschafft: bool) -> void:
+	var drin := _drin()   # solange der Lauf noch zählt
 	for id in main.specials.keys():
 		if main.specials[id].type in ["nebel", "nebelriese"]:
 			main.fell_special.rpc(id, Vector3.FORWARD)
@@ -510,7 +511,7 @@ func _exp_schluss(geschafft: bool) -> void:
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
 		var s_min := mini(2 + n_karte("glueck"), 4)
-		for p in _drin():
+		for p in drin:
 			var pid: int = p.peer_id
 			main._give(pid, "juwel", 2)
 			main._give(pid, "gold", 1 + n_karte("gold"))
@@ -520,7 +521,7 @@ func _exp_schluss(geschafft: bool) -> void:
 			main.bauwerk.wett.team_add("nebeltal", 1.0)  # Update 117: Wochen-Ziel
 		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
 	elif stufe >= 3:
-		for p in _drin():
+		for p in drin:
 			main.beute.truhe(p.peer_id, p.global_position, 1)
 		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht: Wer dabei war, bekommt eine Axt als Trostpreis!" % stufe)
 	else:
