@@ -170,4 +170,22 @@ static func selbsttest(main: Node) -> Array:
 	if not "Weg damit" in bericht(main):
 		f.append("klangliste bericht")
 	main.cfg.toene = alt
+	return f + namen_pruefen()
+
+
+## Runde 201: fünf Klänge hießen so, wie es gar keinen gibt, und blieben still. Sucht in den Quelltexten (im fertigen Spiel gibt es keine)
+static func namen_pruefen() -> Array:
+	var f := []
+	var gibt := {"ei_trompete": 1, "chop": 1, "crit": 1, "creak": 1}
+	gibt.merge(preload("res://klaenge/liste.gd").LISTE)
+	var ruf := RegEx.create_from_string("(play_sfx|\\bton)\\((\"[a-z0-9_]+\"(?: if [^,]+ else \"[a-z0-9_]+\")?)[,)]")
+	var wort := RegEx.create_from_string("^\"([a-z0-9_]+)\"(?:.* else \"([a-z0-9_]+)\")?$")
+	for datei in DirAccess.get_files_at("res://"):
+		if not datei.ends_with(".gd"):
+			continue
+		for r in ruf.search_all(FileAccess.get_file_as_string("res://" + datei)):
+			var w := wort.search(r.get_string(2))
+			for n in [w.get_string(1), w.get_string(2)] if w else []:
+				if n != "" and not gibt.has(n) and not stamm(n) in NAMEN and not "sfx.has(\"%s\")" % n in r.get_string(2):
+					f.append("klangliste: %s spielt %s, das gibt es nicht" % [datei, n])
 	return f
