@@ -111,6 +111,9 @@ func _aufnehmen(l: Label3D) -> void:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
 		e.os = 0
+		if not b.is_empty() and _kontrast(b.licht, l.modulate) >= KONTRAST:  # ohne Zettel hält ein heller Saum die Schrift nachts und im Schatten lesbar
+			e.os = l.font_size / 4
+			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
 		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)

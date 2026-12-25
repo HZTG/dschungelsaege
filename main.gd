@@ -16090,6 +16090,7 @@ func _make_rack(n: Node3D, collide: bool) -> void:
 	lb.font_size = 44
 	lb.outline_size = 10
 	lb.position = Vector3(0, 2.45, 0)  # unter dem Brett der Lagerhalle, sonst verdeckt es den Stand
+	lb.add_to_group("wname")  # nur beim Hinschauen und nicht riesig vor der Nase
 	n.add_child(lb)
 
 

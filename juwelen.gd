@@ -71,7 +71,7 @@ func _bauen() -> void:
 		main.add_child(layer)
 		hinweis = Label.new()
 		hinweis.add_theme_font_override("font", main.font_bold)  # hier gilt das Theme der Oberfläche nicht
-		hinweis.add_theme_font_size_override("font_size", 22)
+		hinweis.add_theme_font_size_override("font_size", 22 if main.mobile else 18)  # am Rechner passt er so zwischen Geld und Ziel-Karte
 		hinweis.add_theme_stylebox_override("normal", main.hud_sb(14))
 		layer.add_child(hinweis)
 	hinweis.text = "Stein anklicken und in eine andere Fassung ziehen   ·   [K] / [Esc] fertig"
