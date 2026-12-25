@@ -57,7 +57,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or main.font_bold == null or not cam.get_cull_mask_value(EBENE):
+	if cam == null or main.font_bold == null or not cam.get_cull_mask_value(EBENE) or main.overlay_kind == "tippbuch":  # ein Buch ist offen: keine Blase auf der Seite
 		if not an.is_empty():
 			an.clear()
 			flaeche.queue_redraw()

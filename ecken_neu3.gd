@@ -37,7 +37,7 @@ class Schaukel extends "res://ecken_neu.gd":
 	func bitte(s: int, _was: String, _i: int) -> void:
 		if not darf(s, 7.0, 900) or Time.get_ticks_msec() < int(ms.get("zu", 0)):
 			return
-		if Time.get_ticks_msec() - int(ms.get("letzt", 0)) > 9000:
+		if Time.get_ticks_msec() - int(ms.get("letzt", Time.get_ticks_msec())) > 9000:
 			n = 0
 		ms["letzt"] = Time.get_ticks_msec()
 		n += 1

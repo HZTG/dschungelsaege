@@ -2,7 +2,7 @@ extends "res://spassort.gd"
 ## Update 170 "Bandmitglieder suchen": Dachs Dudo (Pauke), Igel Ivo (Flöte) und Häsin Hanni (Gesang) wohnen neben den Wegen im Wald.
 ## Am Konzert-Bogen hängt ein Zettel mit Hinweisen, man hört sie schon von weitem üben. So kommen sie mit:
 ## - Dudo trommelt vor, man trommelt nach. Ivo ist schüchtern und läuft dreimal weg, man folgt seiner Flöte. Hanni prüft die Ohren.
-## Update 198: Otter Olli (Banjo, Zone 12) rät Lieder aus dem Wald, Fledermaus Frieda (Glöckchen, Zone 16) kommt nur nachts und nur zu dem, der
+## Update 198: Otter Olli (Banjo, Zone 13) rät Lieder aus dem Wald, Fledermaus Frieda (Glöckchen, Zone 16) kommt nur nachts und nur zu dem, der
 ## ganz still steht, Bär Basti (Tuba, Zone 20) möchte ein Glas Honig. Frieda hängt kopfüber am Bogen, sie braucht keinen Platz am Boden.
 ## Danach stehen sie in der zweiten Reihe auf der Bühne und spielen bei jedem Lied mit (Ivo über der Melodie, Hanni darunter, Dudo auf dem Schlag).
 ## Daten: main.prog.bandsuche {da: [Nummern], aus: [macht Pause], o: {Nummer: [x, z, dreh]}}
@@ -20,7 +20,7 @@ const LEUTE := [
 	{"name": "Hanni", "wer": "Häsin Hanni", "was": "Gesang", "zone": 9, "art": "Has", "haus": "HausHanni", "bild": "mu_geige", "stimme": 1.3,
 		"hin": "In Zone %d singt jemand hinter einem roten Vorhang. Wer zuhört, soll gute Ohren haben.", "gruss": "Meine Ohren sind lang, aber wie gut sind deine? Ich singe zwei Töne. War der zweite höher oder tiefer?",
 		"ja": "Dreimal richtig! Mit so guten Ohren singe ich gern. Ich packe nur schnell mein Kleid ein."},
-	{"name": "Olli", "wer": "Otter Olli", "was": "Banjo", "zone": 12, "art": "Otter", "haus": "HausOlli", "bild": "bm_olli", "stimme": 1.1, "glb": "band198",
+	{"name": "Olli", "wer": "Otter Olli", "was": "Banjo", "zone": 13, "art": "Otter", "haus": "HausOlli", "bild": "bm_olli", "stimme": 1.1, "glb": "band198",
 		"hin": "In Zone %d hängt Wäsche vor einer Burg aus Treibholz. Drinnen zupft jemand Lieder aus dem ganzen Wald.", "gruss": "Ich spiele dir den Anfang von einem Lied aus dem Wald vor. Weißt du, welches es ist?",
 		"ja": "Du kennst ja jedes Lied im Wald! Mit dir wird es nie langweilig. Ich komme mit!"},
 	{"name": "Frieda", "wer": "Fledermaus Frieda", "was": "Glöckchen", "zone": 16, "art": "Fleder", "haus": "HausFrieda", "bild": "bm_frieda", "stimme": 1.7, "glb": "band198",
@@ -870,7 +870,7 @@ func selbsttest() -> Array:
 			f.append("bandsuche Takt " + str(t))
 	for l in LEUTE:
 		if fk.musikanten.suche(l.zone, [], 2.7, AABB()).is_empty():
-			f.append("bandsuche kein Platz für %s" % l.name)
+			f.append("bandsuche kein Platz für %s, frei: %s" % [l.name, range(10, 26).filter(func(q): return not fk.musikanten.suche(q, [], 2.7, AABB()).is_empty())])
 	for k in LEUTE.size():
 		if not BUEHNE[k].is_empty():
 			for j in k:

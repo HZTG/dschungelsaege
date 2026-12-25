@@ -204,10 +204,13 @@ func neue_plaetze(saat: int, runde: int) -> Array:
 	var a := mischen(saat, runde)
 	var aus := []
 	for zo in range(NEU_AB - 1, main.MAX_ZONE):
+		var wahl := -1   # von beiden Plätzen der, dessen alte Art es im Wald öfter gibt: keine soll ganz verschwinden
 		for i in range(zo * JE_ZONE, (zo + 1) * JE_ZONE):
-			if _frei_fuer_neu(a[i]) and stand_von(i) == 0:
-				aus.append(i)
-				break
+			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and (wahl < 0 or a.count(a[i]) > a.count(a[wahl])):
+				wahl = i
+		if wahl >= 0:
+			aus.append(wahl)
+			a[wahl] = ""
 	return aus
 
 
@@ -662,13 +665,15 @@ func selbsttest() -> Array:
 		for art in NEU:
 			if b.count(art) != 1 or b.find(art) < (NEU_AB - 1) * JE_ZONE:
 				f.append("ecken neu %d %s" % [saat, art])
+		if ARTEN.keys().any(func(q): return not q in b):
+			f.append("ecken Art fehlt %d" % saat)
 		for i in a.size():
 			if not i in neu and a[i] != b[i]:
 				f.append("ecken alt bleibt %d" % i)
-	daten().f["20"] = 2   # alter Spielstand: was schon gefunden ist, bleibt stehen
-	if 20 in neue_plaetze(160, 1):
+	daten().f = {"20": 2, "21": 2}   # alter Spielstand: was schon gefunden ist, bleibt stehen
+	if neue_plaetze(160, 1).any(func(q): return q < 22):
 		f.append("ecken gefunden ersetzt")
-	daten().f.erase("20")
+	daten().f = {}
 	if mischen(1) == mischen(2):
 		f.append("ecken immer gleich")
 	aufstellen(160)

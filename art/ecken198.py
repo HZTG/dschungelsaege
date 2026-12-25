@@ -18,7 +18,8 @@ MOOS = m("Moos", (0.36, 0.58, 0.2)); LAUB = m("LaubFrisch", (0.36, 0.66, 0.24));
 LICHT = m("LampeGlow", (1.0, 0.86, 0.5), emit=(1.0, 0.72, 0.3)); DUNKEL = m("LochDunkel", (0.08, 0.06, 0.08)); STROH = m("Halme", (0.88, 0.72, 0.36)); STROHD = m("HalmeDunkel", (0.68, 0.5, 0.22))
 AUGE = m("Pupil", (0.04, 0.03, 0.04)); AW = m("EyeWhite", (0.97, 0.96, 0.93)); NASE = m("Schnute", (0.12, 0.08, 0.09)); WANGE = m("Wange", (0.95, 0.55, 0.5)); MUND = m("Mund", (0.5, 0.14, 0.14))
 out = []
-def N(s, name, origin=(0, 0, 0)): out.append(join(s, name, origin=origin))
+def N(s, name, origin=(0, 0, 0)):
+    out.append(join(s, name, origin=origin)); out[-1].select_set(False)   # prism() wendet sonst auch hier die Verschiebung an
 def augen(x, y, z, r=0.075, vor=1.0):
     s = []
     for q in (-1, 1): s += [ico(r * 1.35, (q * x, y - 0.02, z), AW, 2, (1, 0.7, 1.12)), ico(r, (q * x * 0.96, y + r * 0.6, z), AUGE, 2, (0.9, 0.55, 1.05)), ico(r * 0.34, (q * x * 0.96 + r * 0.3, y + r * 1.15, z + r * 0.4), AW, 1)]

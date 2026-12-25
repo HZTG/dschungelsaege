@@ -14,7 +14,7 @@ const BUCHT := {
 	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["AXT-STÄNDER", "Axt wechseln und verbessern"],
 	"SaegeBank": ["KETTENSÄGEN-BANK", "Teile einbauen"], "ErzBank": ["ERZ-BANK", "Spitzhacke verbessern"], "WerkzeugWand": ["WERKZEUG-WAND", "Neue Werkzeuge kaufen"],
 	"truhe": ["HOLZLAGER", "Holz zum Bauen ablegen"], "RohstoffRegal": ["ROHSTOFFE", "Harz, Kohle und Erz ablegen"], "KarrenStand": ["SCHUBKARREN", "Karre nehmen, mehr tragen"],
-	"HolzKurs": ["HOLZPREISE", "Welches Holz heute viel bringt"], "auktion": ["HOLZ-AUKTION", "Holz versteigern, mit Glück"],
+	"HolzKurs": ["TAGESANGEBOT", "Dieses Holz bringt heute mehr"], "auktion": ["HOLZ-AUKTION", "Holz versteigern, mit Glück"],
 	"AffenStand": ["AFFEN-STAND", "Sachen gegen Affen kaufen"], "Brot": ["BERTAS BROT", "Brot macht dich stärker"],
 }
 

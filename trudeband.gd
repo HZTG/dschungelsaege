@@ -55,7 +55,7 @@ func punkt(m: float) -> Vector3:
 	if m >= 0.0:
 		return t.bei_m(m)
 	var h: Vector3 = t.strecke[0]
-	return Vector3(lerpf(h.x, main.CENTER.x, clampf(-m / 5.0, 0.0, 1.0)), 0, h.z + m)
+	return h + Vector3(signf(main.CENTER.x - h.x) * -m, 0, 0)   # wartet neben dem Wagen
 
 
 func _bauen() -> void:
@@ -170,6 +170,15 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	main.shot_posen.append(["trudewartet", func():
+		main.day_time = 0.45
+		main.unlocked_zone = maxi(main.unlocked_zone, 12)
+		main.prog["spaet"] = {"trude": 1}
+		fk.bandtour.stand("laden", 5, 0.0, [])
+		fk.bandtour.seit = fk.bandtour.LADEN_S * 0.72
+		var p := punkt(meter())
+		main._pose(p + Vector3(0, 0.3, 11.0), p + Vector3(0, 1.0, 0), -0.1)
+		await get_tree().create_timer(3.0).timeout])
 	main.shot_posen.append(["trudetour", func():
 		var t: Node = fk.bandtour
 		main.day_time = 0.45
