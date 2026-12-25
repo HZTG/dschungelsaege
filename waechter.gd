@@ -30,7 +30,7 @@ const KARTEN := {
 	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
 }
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
-const STEIN_POS := Vector3(-32, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
+const STEIN_POS := Vector3(-31, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -97,7 +97,7 @@ func blockiert(nz: int) -> bool:
 
 
 func waechter_pos(nz: int) -> Vector3:
-	return main._at_q(-PI / 2.0, main.ZR[nz - 1] - 14.0) + Vector3(-15, 0, 0)  # neben dem Laternen-Weg
+	return main._at_q(-PI / 2.0, main.ZR[nz - 1] - 14.0) + Vector3(-10 if nz == 5 else -15, 0, 0)  # neben dem Laternen-Weg, vor Zone 5 parkt links ein Holz-Laster
 
 
 func _riese_id() -> int:
@@ -181,7 +181,7 @@ func _angriff(delta: float) -> void:
 	if id < 0:
 		return
 	var s: Dictionary = main.specials[id]
-	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000:
+	if float(s.hp) <= 0.0 or trick.laeuft() or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000:  # im Trick neckt er nicht: Stillstehen und Pusten geht nicht zugleich
 		atk_acc = 0.0
 		return
 	atk_acc += delta
@@ -712,7 +712,7 @@ func _vis() -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = main.glb_mesh(GLB, "WStein")
 		var seite := -1.0 if k % 2 == 0 else 1.0
-		m.position = STEIN_POS + Vector3(seite * (4.6 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
+		m.position = STEIN_POS + Vector3(seite * (5.2 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
 		for i in m.mesh.get_surface_count():  # die Rune soll blau leuchten und nicht weiß wie ein Bildschirm
 			var st := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if st and st.emission_enabled:
@@ -863,23 +863,15 @@ func schild_hoch(id: int) -> void:
 	var n: int = 1 + mini(main.funktionen.team.quatsch.hier(s.pos), 3)
 	var z: int = maxi(1, int(s.zone))
 	var mx: float = main.zone_hp(z) * 0.5
-	var a0 := randf() * TAU
-	var gesetzt := 0
-	for k in 24:
-		if gesetzt >= n:
-			break
-		var a := a0 + TAU * k / 12.0
-		var p: Vector3 = main._flat(s.pos) + Vector3(cos(a), 0, sin(a)) * (float(s.r) + 4.5 + (k / 12) * 2.0)
-		if not _knoten_frei(p):
-			continue
+	var orte: Array = trick._plaetze(s, n, float(s.r) + 4.5)
+	for p in orte:
 		var kid: int = main.next_special
 		main.next_special += 1
 		main.spawn_special.rpc(kid, "knoten", 0, p, mx, mx)
-		gesetzt += 1
-	if gesetzt == 0:
+	if orte.is_empty():
 		return
 	schild_fx.rpc(true)
-	main._send_team(0, "Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die %d Knoten, Fäller bleiben am Stamm." % gesetzt)
+	main._send_team(0, "Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die %d Knoten, Fäller bleiben am Stamm." % orte.size())
 
 
 ## Kein Knoten in einem Baumstamm, Felsen-frei prüft lager nicht: nur Bäume und andere Knoten

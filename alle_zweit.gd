@@ -77,7 +77,7 @@ func _dazu(geraet: String, ich: String, r: int) -> int:
 	var vor := multiplayer.get_peers()
 	var war := OS.get_environment("XDG_DATA_HOME")
 	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join(lauf + "_" + geraet))
-	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--" + lauf, "--rolle=%d" % r, "--ich=" + ich, "--join=127.0.0.1", "--port=7000"])
+	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--" + lauf, "--rolle=%d" % r, "--ich=" + ich, "--join=127.0.0.1", "--port=%d" % main.PORT])
 	if war == "":
 		OS.unset_environment("XDG_DATA_HOME")
 	else:

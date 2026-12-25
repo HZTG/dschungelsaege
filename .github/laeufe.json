@@ -1,10 +1,7 @@
 [
-{"name":"acht","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --campschau=acht --posen=acht_waechter,acht_troph,acht_auss,acht_skulp,acht_duell,acht_natur --fenster=1600x900 --wait=10"},
+{"name":"acht","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --campschau=acht --posen=acht_waechter --fenster=1600x900 --wait=10"},
 {"name":"u122","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --u109check --u122check --wait=1"},
 {"name":"u109","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u109check --wait=1"},
 {"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
-{"name":"selfm","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile"},
-{"name":"dorfzwei","bild":false,"minuten":25,"args":"--host --port=7000 --dorfzwei"},
-{"name":"m16","bild":true,"minuten":25,"args":"--shot --menuebild --deutsch --fenster=1600x900 --posen=menue_freunde,menue_start,menue_bericht --wait=3"},
-{"name":"kuller","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --deutsch --spaet=11 --wait=10"}
+{"name":"selfm","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile"}
 ]

@@ -83,7 +83,7 @@ func orte(p: Vector3) -> Array:
 				out.append(_kreis("lkw%d_%d" % [z, i], main._flat(q) + Vector3(0, 0, 5.9), PI, "geld", "VERKAUFEN", 0.35, ladung, _verkaufen))
 	var kw = main.draussen.karawane if main.draussen else null
 	if kw and kw.balken and kw.offen():
-		out.append(_vor("karawane", Transform3D(Basis(Vector3.UP, kw.node.global_rotation.y), kw.balken.global_position), 1.6, "geld", "DOPPELT", 0.6, _wunschholz, func(): kw.req_ankauf.rpc_id(1)))
+		out.append(_vor("karawane", Transform3D(Basis(Vector3.UP, kw.node.global_rotation.y), kw.balken.global_position), 1.8, "geld", "DOPPELT", 0.6, _wunschholz, func(): kw.req_ankauf.rpc_id(1)))
 	if main.draussen and main.draussen.posten:
 		var po = main.draussen.posten
 		for z in po.knoten:
