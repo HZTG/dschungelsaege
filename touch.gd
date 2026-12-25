@@ -1109,6 +1109,11 @@ func _ich_posen(sp: Array, hin: Callable, am_baum: Vector3, am_weg: Vector3) -> 
 		var o: Vector3 = m.geschichten.opa_pos()
 		var v := Vector3(-0.6, 0, 0.8)
 		ich.call(o + v * 2.0 + Vector3(0, 0.4, 0), atan2(v.x, v.z))])
+	sp.append(["hi_tragen2", func():
+		ich.call(am_baum, 0.0)
+		m.carry[m._my_id()] = 3
+		await get_tree().create_timer(0.8).timeout
+		_tippe("axt")])
 	sp.append(["hi_bauen", func():
 		ich.call(am_weg, 0.5)
 		m.toggle_build()])

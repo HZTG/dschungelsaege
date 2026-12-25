@@ -21910,7 +21910,7 @@ func _insel_tick(delta: float) -> void:
 	if not in_game or local_player == null or not is_instance_valid(local_player):
 		return
 	if ride_kind == "floss" and is_instance_valid(ride_vis):
-		ride_vis.global_position = local_player.global_position + ride_off
+		ride_vis.global_position = local_player.global_position + (Vector3(0.0, -0.22, 1.7) if local_player.first_person else ride_off)  # Ich-Sicht: vorne am Bug, sonst hängt das Segel vor den Augen
 		ride_vis.rotation.z = sin(Time.get_ticks_msec() * 0.003) * 0.04
 	elif ride_kind == "seil" and is_instance_valid(rolle):
 		rolle.global_position = local_player.global_position + Vector3(0, 3.0, 0)

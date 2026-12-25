@@ -182,7 +182,7 @@ const HANDY_SCHRITTE := [
 	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
 	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
 	[0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen"],
-	[0, "Jetzt hau den Baum um: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
+	[0, "Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
 ]
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
 	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],

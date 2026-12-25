@@ -48,7 +48,25 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	mi.mesh = main.glb_mesh(HANDS, "HandGriff" if griff else "HandOffen")
 	mi.visible = false
 	parent.add_child(mi)
+	if main.mobile:  # die Hand ist dort weiter weg vom Auge: der Ärmel muss bis aus dem Bild reichen
+		var arm := MeshInstance3D.new()
+		arm.mesh = _aermel(mi.mesh)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(arm)
 	return mi
+
+
+var aermel: ArrayMesh
+func _aermel(hand: Mesh) -> ArrayMesh:
+	if aermel == null:
+		aermel = ArrayMesh.new()
+		for i in 2:  # Plaid und PlaidDark, die ersten beiden Farben der Hand
+			var st := SurfaceTool.new()
+			for k in [1.0, 2.0]:
+				st.append_from(hand, i, Transform3D(Basis.IDENTITY, Vector3(0, 0, k)))
+			st.set_material(hand.surface_get_material(i))
+			st.commit(aermel)
+	return aermel
 
 
 func _bauen(cam: Camera3D) -> void:
