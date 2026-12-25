@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"mobil","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"mobilb","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"selfb","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]
+[{"name":"wa","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --waechterarten --wait=6 --posen=wa_trommel,wa_versteck,wa_hitz,wa_lichter"}]
