@@ -1,0 +1,6 @@
+[{"name":"konz","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=campfest,konzertschau,buehne"},
+{"name":"band","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=bandsuche,bandtour,trudeband,waldlieder,musikanten,klangholz,konzert"},
+{"name":"eck","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --nohud --wait=20 --ecken=huhnhaus,falter,glas,maulwurf,katapult,ballonigel,froschchor,nachmacher"},
+{"name":"eckb","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --nohud --wait=20 --ecken=windrad,schnecken,schaukel,elefant,riesenei,turm,karussell"},
+{"name":"orte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=waldradio,radiospur,entdeckerwand,campbesuch,inseldorf"},
+{"name":"mobil","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --mobile --wait=20 --spass=campfest"}]

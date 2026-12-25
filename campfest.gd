@@ -218,3 +218,13 @@ func posen() -> void:
 		feiern("Der Mega-Baum ist gefallen!", true)
 		ma._pose(feuer + Vector3(-1.6, 0.4, 6.8), feuer + Vector3(-6.5, 1.6, -3.0), 0.02)
 		await get_tree().create_timer(10.0).timeout])
+	for nm in ["tag", "nacht"]:   # Update 200: Raketen über der Band, die Farben müssen zu sehen sein
+		ma.shot_posen.append(["fest_rakete_" + nm, func():
+			_aufraeumen()
+			rest = 0.0
+			ma.day_time = 0.45 if nm == "tag" else 0.95
+			ma._pose(feuer + Vector3(-9.0, 0.3, 0), feuer + Vector3(6.0, 5.0, 0), 0.3)
+			seed(5)
+			for i in 3:
+				ma._firework_launch(feuer + Vector3(16.0, 0, (i - 1) * 9.0))
+			await get_tree().create_timer(2.9).timeout])
