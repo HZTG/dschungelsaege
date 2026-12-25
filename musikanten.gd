@@ -97,7 +97,7 @@ func _frei(p: Vector3, z: int, r := 1.9) -> bool:
 	var o: Dictionary = main.funktionen.zonenleute.ort(z)  # nicht direkt neben der Geschichten-Figur der Zone und ihren Fundstellen
 	if p.distance_to(main._flat(o.p)) < 14.0 or o.d.any(func(d): return p.distance_to(main._flat(d)) < 4.0) or p.distance_to(main._flat(o.z)) < 4.0:
 		return false
-	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
+	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p)) and not main.funktionen.radiospur.frei(p, r + 1.6)
 
 
 ## Freier Fleck neben einem Trampelpfad: nah genug, dass man ihn beim Vorbeilaufen hört und sieht
@@ -246,9 +246,10 @@ func _process(delta: float) -> void:
 			if p == Vector3.INF or not LEUTE.has(z):
 				continue
 			var ab: float = mp.distance_to(p)
-			if ab < SICHT and not da.has(z):
+			var fort: bool = z == fk.konzertschau.vor_z and not fk.konzertschau.gast.is_empty()  # steht gerade im Camp auf dem Platz
+			if ab < SICHT and not da.has(z) and not fort:
 				_bauen(z)
-			elif ab > WEG and da.has(z):
+			elif (ab > WEG or fort) and da.has(z):
 				(da[z].n as Node3D).queue_free()
 				da.erase(z)
 	for z in da:

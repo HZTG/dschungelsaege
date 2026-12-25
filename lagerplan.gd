@@ -170,6 +170,7 @@ const PLAN := {
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
 	"ErinnerungsEcke": [5.6, 211.0, 90.0, 5.6, 1.9, "Globus und Opas Fotos", "abenteuer"],  # Update 196: am Weg zur Expedition
+	"EntdeckerWand": [-61.5, 274.5, 0.0, 6.4, 1.5, "Entdecker-Wand", "handel"],  # Runde 196
 	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
 	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
 	# Update 199: Gebäude für die späten Zonen (spaetbau.gd)

@@ -787,6 +787,10 @@ func _ready() -> void:
 			var az: Node = load("res://alle_zweit.gd").new()
 			az.main = self
 			add_child(az)
+		elif arg == "--dorfzwei":  # Runde 196: Dorf, Kullers Turm, Rätsel aus dem Radio, Besuch und Wand mit zwei Gästen
+			var dz: Node = load("res://dorf_zweit.gd").new()
+			dz.main = self
+			add_child(dz)
 		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
@@ -21642,7 +21646,7 @@ func _build_inseln() -> void:
 	_insel_part("Steg", DOCK_END + Vector3(0, 0.12, 1.0), 0.0)
 	_solid_box(Vector3(2.6, 0.3, 12.0), Transform3D(Basis(), DOCK_END + Vector3(0, -0.05, -5.0)))
 	_insel_part("Floss", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
-	for h in [[Vector3(-15, 0, -2), 0.6], [Vector3(8, 0, -12), -2.4], [Vector3(-6, 0, -15), 2.8], [Vector3(16, 0, -2), -1.0]]:
+	for h in [[Vector3(16, 0, -2), -1.0]]:  # die anderen drei Häuser sind begehbar, siehe inseldorf.gd
 		var hp: Vector3 = dorf + h[0]
 		_insel_part("Pfahlhaus", hp, h[1])
 		_solid_box(Vector3(4.4, 6.0, 4.4), Transform3D(Basis(Vector3.UP, h[1]), hp + Vector3(0, 3.0, 0)))

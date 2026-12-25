@@ -1,5 +1,5 @@
 extends "res://waldding.gd"
-## vv-spaet "Zwischenhalt": In den Zonen 13 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
+## vv-spaet "Zwischenhalt": In den Zonen 11 und 13 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
 ## Fähigkeit, Ausbau, Ort, Schritt einer Geschichte ...), steht ein Stück weiter im Wald eine kleine Szene zum Mitmachen. Jede kommt einmal je Runde.
 ## Acht Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
 ## finden (alle Teile), merken (Töne nachspielen), still (ganz ruhig stehen). Es gibt nur vorhandene Modelle und Klänge.
@@ -85,7 +85,7 @@ func takt(an: bool) -> void:
 	var da := []
 	for p in fk.im_wald():
 		var z: int = main.zone_at(p.global_position)
-		if z >= 13 and z <= 24 and z <= int(main.unlocked_zone):
+		if (z == 11 or z >= 13 and z <= 24) and z <= int(main.unlocked_zone):
 			da.append([p, z])
 	if da.is_empty():
 		return
@@ -955,7 +955,7 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
-	if je.size() != 12 or je.values().any(func(x): return x != 3):
+	if je.size() != 13 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
 	fach()["f"] = []
 	main.local_player.global_position = alt

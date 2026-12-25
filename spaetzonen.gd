@@ -28,6 +28,7 @@ const DINGE := {
 	6: ["spaet_schiff", "Schiff im Baum", 12.0, "WER PARKT\nDENN SO?", "Lumi: Da hängt ein Schiff in den Bäumen! Wer hat denn da falsch eingeparkt?"],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	111: ["spaet_kuller", "Kullers Turm", 10.0, "KOPF WEG!\nHIER ROLLT WER", "Lumi: Da vorne steht ein Turm voller Rinnen, höher als die Bäume. Und oben ruft jemand: Achtung, ich komme!"],  # Runde 196
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
 	16: ["spaet_geysir", "Geysir-Floß", 12.0, "ACHTUNG!\nES FAUCHT", "Lumi: Autsch, ist das heiß hier! Da vorne schnauft der Boden, und ein Floß liegt darauf."],
 	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
@@ -43,7 +44,7 @@ const DINGE := {
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
-const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
+const NEU := [3, 5, 6, 111]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig

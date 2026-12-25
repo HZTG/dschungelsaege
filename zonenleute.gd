@@ -437,6 +437,7 @@ func _bewegen(z: int, delta: float) -> void:
 	var pp: Vector3 = main._flat(main.local_player.global_position)
 	var d: Vector3 = pp - ort(z).p
 	var k: Node3D = g.k
+	k.visible = not fk.campbesuch.bilder.has(z)  # ist gerade im Camp zu Besuch
 	if d.length() > 45.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001
