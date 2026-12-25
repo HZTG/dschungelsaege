@@ -12530,6 +12530,7 @@ func _shot() -> void:
 		print("U106CHECK done")
 	if "--startbild" in args and local_player and tutor:
 		tutor.start_posen()
+		frage.posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
 		for p108 in tutor.posen():
 			shot_posen.append(p108)
