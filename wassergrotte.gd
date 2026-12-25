@@ -160,12 +160,12 @@ func bauen(k: int) -> void:
 	fall.position = Vector3(0, 2.7, 10.7)
 	fall.rotation.y = PI
 	n.add_child(fall)
-	for l in [[Vector3(0, 3.0, 0), FARBE[k], 2.6, 12.0], [Vector3(0, 7.2, 0), Color(1.0, 0.92, 0.75), 2.2, 10.0], [Vector3(0, 2.2, -8.4), Color(1.0, 0.8, 0.45), 1.6, 5.0], [Vector3(0, 2.6, 9.2), Color(0.55, 0.8, 1.0), 1.8, 6.0]]:
+	for l in [[Vector3(0, 3.0, 0), FARBE[k], 2.6, 17.0], [Vector3(0, 7.2, 0), Color(1.0, 0.92, 0.75), 2.2, 10.0], [Vector3(0, 2.2, -8.4), Color(1.0, 0.8, 0.45), 1.6, 5.0], [Vector3(0, 2.6, 9.2), Color(0.55, 0.8, 1.0), 1.8, 6.0]]:
 		var o := OmniLight3D.new()
 		o.position = l[0]
 		o.light_color = l[1]
 		o.light_energy = l[2]
-		o.light_specular = 0.15  # sonst klebt ein greller Fleck auf dem Wasser
+		o.light_specular = 0.0  # sonst klebt ein greller Fleck auf dem Wasser
 		o.omni_range = l[3]
 		n.add_child(o)
 		if not r.has("licht"):
