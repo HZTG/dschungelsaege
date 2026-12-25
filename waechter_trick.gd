@@ -688,6 +688,8 @@ func selbsttest(sid: int) -> String:
 		if a.any(func(b): return b in letzte) or a.size() != (2 if z >= 20 else 1):
 			return "plan %d" % z
 		letzte = a
+	if w._knoten_frei(main._truck_spots(4)[0] + Vector3(5.0, 0, 0)):
+		return "Trommel hinter dem Holzlaster"
 	var lp: Node3D = main.local_player
 	var her: Vector3 = lp.global_position
 	var s: Dictionary = main.specials[sid]

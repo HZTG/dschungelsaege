@@ -885,7 +885,8 @@ func _knoten_frei(p: Vector3) -> bool:
 	for id in knoten_ids():
 		if main._flat(main.specials[id].pos).distance_to(p) < 2.5:
 			return false
-	return true
+	# Runde 201: vor Zone 5 steckte eine Trommel des Schnarchers hinter dem Holzlaster
+	return not main._truck_spots(clampi(main.zone_at(p), 1, main.MAX_ZONE)).any(func(t): return main._flat(t).distance_to(main._flat(p)) < 6.5)
 
 
 func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:
