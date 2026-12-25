@@ -633,7 +633,7 @@ func _koepfe(delta: float) -> void:
 				alt.queue_free()
 			p.remove_meta("maske199")
 			if i >= 0 and p.head and not headless:
-				var m: MeshInstance3D = fk.teil(p.head, D, "Maske" + MASKEN[i][0], Vector3(0, 0.08, -0.3), 0.0, 1.05)
+				var m: MeshInstance3D = fk.teil(p.head, D, "Maske" + MASKEN[i][0], Vector3(0, 0.08, -0.38), 0.0, 1.05)
 				m.set_meta("nr", i)
 				p.set_meta("maske199", m)
 	for peer in gekostet.keys():
