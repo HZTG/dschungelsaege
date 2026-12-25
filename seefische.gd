@@ -442,6 +442,12 @@ func _ort() -> void:
 	fk.kollision(node, [[Vector3(4.8, 2.4, 0.5), Vector3(0, 1.2, 0)]])
 
 
+## Satz auf zwei Zeilen, damit er aufs Schildchen passt
+func _zeilen(t: String) -> String:
+	var m := t.find(" ", t.length() / 2 - 2)
+	return t if m < 0 else t.left(m) + "\n" + t.substr(m + 1)
+
+
 func _takt(_delta: float) -> void:
 	var r: Dictionary = stand().r
 	if headless or regal.is_empty() or str([r, main.cfg.streamer]) == regal_sig:
@@ -450,9 +456,10 @@ func _takt(_delta: float) -> void:
 	for a in regal:
 		var e: Dictionary = r.get(a, {})
 		var f: MeshInstance3D = regal[a].f
-		f.visible = not e.is_empty()
-		if e.is_empty():
-			regal[a].l.text = "?"
+		f.material_override = fk.umriss() if e.is_empty() else null
+		if e.is_empty():  # Umriss und wann er kommt
+			f.scale = Vector3.ONE * 0.9
+			regal[a].l.text = _zeilen(tr(ARTEN[a].wann))
 			continue
 		f.scale = Vector3.ONE * minf(1.2, groesse(a, int(e.g)) * 1.1)
 		regal[a].l.text = "%s\n%s, %s" % [tr(ARTEN[a].name), gewicht(int(e.g)), main.SPRACHE.verdecken(str(e.von)).left(12)]
@@ -619,6 +626,7 @@ func posen() -> void:
 		takt_s = 0.0
 		fk.biber.gebaut = ""
 	foto("t179_regal", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), see.bind(viel, "tag 0 1"), -0.05)
+	foto("t196_regal_leer", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), see.bind({"r": {}, "hat": {}, "w": [], "x": 0}, "tag 0 1"), -0.05)  # nur Umrisse und Hinweise
 	foto("t179_regal_fenster", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), func():
 		see.call(viel, "tag 0 1")
 		get_tree().create_timer(0.8).timeout.connect(auf), -0.05)
