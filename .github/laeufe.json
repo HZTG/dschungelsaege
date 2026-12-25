@@ -1,0 +1,5 @@
+[{"name":"a","bild":true,"minuten":25,"args":"--host --port=7101 --shot --lowq --nohud --campschau=schilder --posen=a_ --wait=12"},
+{"name":"b","bild":true,"minuten":25,"args":"--host --port=7102 --shot --lowq --nohud --campschau=schilder --posen=b_ --wait=12"},
+{"name":"c","bild":true,"minuten":25,"args":"--host --port=7103 --shot --lowq --nohud --campschau=schilder --posen=c_ --wait=12"},
+{"name":"d","bild":true,"minuten":25,"args":"--host --port=7104 --shot --lowq --nohud --campschau=schilder --posen=d_ --wait=12"},
+{"name":"z","bild":true,"minuten":25,"args":"--host --port=7105 --shot --lowq --campschau=schilder --posen=z_ --wait=12"}]
