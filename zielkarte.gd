@@ -440,6 +440,7 @@ func selbsttest() -> Array:
 func posen(liste: Array) -> void:
 	var m = main
 	var lage := func(zone: int, lv: int, geld: float, axt: int, tut: int, holz: int) -> void:
+		m.open_overlay("")  # die Bilder von frage.gd lassen ihr Fenster offen
 		m.unlocked_zone = zone
 		m.prog.lvl = lv
 		m.money = geld
