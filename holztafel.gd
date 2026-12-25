@@ -242,6 +242,8 @@ func _lage() -> void:
 	var s := groesse()
 	var u: Vector2 = main.ui_root.size
 	var k := 1.0 - pow(1.0 - auf, 3.0)  # schwingt von unten herein
+	if main.mobile and not is_equal_approx(wurzel.scale.y, s):
+		acc = 0.0  # andere Bildgröße: Knöpfe gleich neu messen
 	wurzel.scale = Vector2.ONE * s
 	wurzel.position = Vector2(u.x - GR.x * s - minf(24.0, u.x * 0.01), (u.y - GR.y * s) * 0.5 + (1.0 - k) * u.y * 0.95)
 	wurzel.rotation = (1.0 - k) * 0.22
