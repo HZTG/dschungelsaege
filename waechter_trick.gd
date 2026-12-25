@@ -752,7 +752,9 @@ func _vormachen(s: Dictionary, lp: Node3D) -> void:
 ## --waechterarten: jede Art mitten im Trick, danach einmal verdutzt
 func posen() -> void:
 	for a in ARTEN:
-		main.shot_posen.append(["wa_" + a, func(): _pose_art(a, 16.0)])
+		main.shot_posen.append(["wa_" + a, func():
+			_pose_art(a, 16.0)
+			await get_tree().create_timer(5.0).timeout])  # erst wenn der Name der Zone weg ist
 	main.shot_posen.append(["wa_verdutzt", func():
 		_pose_art("trommel", 16.0)
 		aus(true)
