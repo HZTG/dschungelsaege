@@ -176,7 +176,7 @@ const PLAN := {
 	"Kugelbahn": [32.5, 212.8, 0.0, 7.2, 7.6, "Kugelbahn", "spass"],
 	"WolkenMaschine": [61.5, 294.0, 180.0, 6.2, 5.6, "Wolken-Maschine", "handwerk"],
 	"Nussknacker": [-63.5, 246.0, 0.0, 5.6, 5.4, "Nussknacker", "wohnen"],
-	"Fesselballon": [-55.0, 233.0, 180.0, 7.4, 7.4, "Fesselballon", "wohnen"],
+	"SeifenWanne": [-55.0, 233.0, 180.0, 7.4, 7.4, "Seifen-Wanne", "wohnen"],
 	"SpiegelHaus": [-21.5, 334.0, 180.0, 10.4, 4.6, "Spiegel-Haus", "handel"],
 	"MiniCamp": [-36.0, 325.2, 180.0, 7.6, 7.6, "Camp im Kleinen", "handel"],
 	"Spieluhr": [43.0, 220.0, 0.0, 7.4, 8.0, "Riesen-Spieluhr", "spass"],

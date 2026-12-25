@@ -306,8 +306,8 @@ const TIPPS := {
 	"nussknacker": [
 		"Tipp: Der Nussknacker hat acht Überraschungen. Einer gibt ihm die Nuss, einer zieht am Hebel.",
 	],
-	"ballon": [
-		"Tipp: Im Fesselballon haben vier Leute Platz. Oben streut ihr Blütenblätter über das Camp.",
+	"seifenblasen": [
+		"Tipp: In einer Riesen-Seifenblase hüpfst du bei jedem Schritt. Lauft gegeneinander, dann prallt ihr ab. Nach einer halben Minute macht es plopp.",
 	],
 	"spiegelhaus": [
 		"Tipp: Im Spiegel-Haus kannst du deine neue Form eine Minute lang mitnehmen. Alle anderen sehen sie auch.",

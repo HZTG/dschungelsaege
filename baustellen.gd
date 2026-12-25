@@ -70,7 +70,7 @@ const BAU := {
 	"kugelbahn": ["Kugelbahn", 12, 0.3, ["Kugelbahn"], "Vier Kugeln spielen zusammen ein Lied"],
 	"wolken": ["Wolken-Maschine", 15, 0.3, ["WolkenMaschine"], "Pumpt lustige Wolken übers Camp"],
 	"nussknacker": ["Nussknacker", 17, 0.3, ["Nussknacker"], "Er knackt Riesennüsse, in jeder steckt etwas anderes"],
-	"ballon": ["Fesselballon", 18, 0.3, ["Fesselballon"], "Am Seil hinauf, das ganze Camp von oben"],
+	"seifenblasen": ["Seifen-Wanne", 18, 0.3, ["SeifenWanne"], "In einer Riesen-Seifenblase durchs Camp hüpfen"],
 	"spiegelhaus": ["Spiegel-Haus", 20, 0.3, ["SpiegelHaus"], "Lang, dick, winzig oder platt"],
 	"minicamp": ["Camp im Kleinen", 22, 0.3, ["MiniCamp"], "Euer Camp auf einem Tisch, mit euch darin"],
 	"spieluhr": ["Riesen-Spieluhr", 24, 0.3, ["Spieluhr"], "Sie tanzt mit allen, die hier Holz gehackt haben"],
