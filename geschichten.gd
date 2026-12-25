@@ -11,8 +11,7 @@ const LP := preload("res://lagerplan.gd")
 const Sternwarte := preload("res://sternwarte.gd")
 const WARTE_POS := Vector3(LP.PLAN.Sternwarte[0], 0, LP.PLAN.Sternwarte[1])
 const BILD_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]
-const BILD_ICON := ["tool0", "affe", "affenkoenig", "ent", "fee", "item_kokos", "x_altar", "st_kapi"]
-const BILD_TEXT := [
+const BILD_TEXT := [  # die Bilder dazu: art/hoehlenbilder.py -> icons/mal_0..7.png
 	"Ein Mensch mit Axt vor riesigen Bäumen. Daneben Striche: viele, viele Bäume.",
 	"Affen, die Holz klauen. Einer trägt eine Banane wie eine Krone.",
 	"Ein Affe mit echter Krone auf einem Berg aus Bananen. Alle verbeugen sich.",
@@ -155,15 +154,15 @@ func _build_bild(k: int) -> void:
 	m.mesh = main.glb_mesh(GLB, "Malfels")
 	r.add_child(m)
 	var sp := Sprite3D.new()
-	sp.texture = _ocker(BILD_ICON[k])
-	sp.pixel_size = 0.0085
+	sp.texture = _ocker("mal_%d" % k)
+	sp.pixel_size = 0.0065
 	sp.position = Vector3(0, 1.0, -0.68)
 	sp.rotation.y = PI
 	sp.shaded = true
 	r.add_child(sp)
 
 
-## Icon als roetliche Felsmalerei (nur die Form, Ocker-Farbe)
+## Bild als rötliche Felsmalerei (nur die Form, Ocker-Farbe)
 func _ocker(icon: String) -> Texture2D:
 	var t: Texture2D = main.icon_tex(icon)
 	if t == null:
@@ -518,8 +517,8 @@ func fill_bild() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var v: VBoxContainer = g.blatt(body)
 	var tr := TextureRect.new()
-	tr.texture = _ocker(BILD_ICON[k])
-	tr.custom_minimum_size = Vector2(200, 200)
+	tr.texture = _ocker("mal_%d" % k)
+	tr.custom_minimum_size = Vector2(260, 260)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	v.add_child(tr)

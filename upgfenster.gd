@@ -235,7 +235,7 @@ func fuellen() -> void:
 			eintraege.append_array(_kraefte(main.unlocked_zone + 3))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
-			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
+			eintraege.append(_stufe("bag", "f_rucksack", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
 			eintraege.append(_ausbau("rucksack"))
 		"muehle":
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
@@ -245,7 +245,7 @@ func fuellen() -> void:
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
-			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Holt Holz alle", ("%.1f s" % main.parrot_interval(pl)) if pl > 0 else "–", "%.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
+			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Paco bringt dir Holz. So oft fliegt er los:", ("alle %.1f s" % main.parrot_interval(pl)) if pl > 0 else "noch gar nicht", "alle %.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
 			eintraege.append(_ausbau("garage"))
 			mehr_text = "Laster & Transport"
 		"weg":

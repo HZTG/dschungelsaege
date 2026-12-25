@@ -58,7 +58,7 @@ func bruni_pos() -> Vector3:
 
 
 func fiete_pos() -> Vector3:
-	return main.DOCK_END + Vector3(-3.0, 0, -2.5)
+	return main.DOCK_END + Vector3(-0.7, 0.16, -2.5)  # links auf den Brettern, rechts bleibt Platz zum Vorbeigehen
 
 
 func fall_pos(k: int) -> Vector3:
@@ -111,7 +111,7 @@ func _bau() -> void:
 	bruni = _part("Bruni", bp, main._yaw_to(bp, main.cave_center(1)), 1.15, true)
 	main._label("ZWERG BRUNI  [E]", bp + Vector3(0, 2.4, 0), main, 56)
 	var fp := fiete_pos()
-	fiete = _part("Fiete", fp, main._yaw_to(fp, main.DOCK_END + Vector3(0, 0, 8)), 1.0, true)
+	fiete = _part("Fiete", fp, main._yaw_to(fp, fp + Vector3(-3, 0, 2)), 1.0, true)
 	main._label("FISCHER FIETE  [E]", fp + Vector3(0, 2.7, 0), main, 56)
 	for i in SPALT_ZONES.size():
 		var p := spalt_pos(i)
