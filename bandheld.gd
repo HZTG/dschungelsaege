@@ -314,6 +314,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if not ganz or treffer * 2 < n:
 		return
 	fk.campleute.ohrwurm_neu(titel)
+	fk.erfahrung.geben(s, "lied")
 	main.prog["bandlieder"] = int(main.prog.get("bandlieder", 0)) + 1  # zählt für das Ziel für heute (rueckkehr.gd)
 	var alle: Dictionary = main.prog.get("bandheld", {}).duplicate(true)
 	if not alle.has(titel) and alle.size() >= MAX_LIEDER:

@@ -85,7 +85,7 @@ const BUCH := [
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
-	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf."],
+	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf."],
 	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
 	 ["Die erste Kettensäge", "Bau sie an der Kettensägen-Bank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
 	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],

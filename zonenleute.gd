@@ -183,6 +183,7 @@ func _setzen(z: int, d: Array) -> void:
 ## ein Schritt ist geschafft
 func _weiter(s: int, z: int) -> void:
 	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
+	fk.erfahrung.geben(s, "hilfe")
 	if fertig(z):
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m

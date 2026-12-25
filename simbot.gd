@@ -13,6 +13,7 @@ extends Node
 ## je Zone die längste Strecke ohne etwas Neues ("SIMBOT LEER"). Der volle Weg läuft damit auf GitHub in einem Lauf.
 ## --simrunden=N: nach dem Mega-Baum beginnt er die nächste Runde und spielt weiter, bis Runde N eine Stunde alt ist. "SIMBOT RUNDE"
 ## zeigt je Runde, was vom Spielstand wieder von vorn anfängt, "SIMBOT STAND" ist der Spielstand am Ende der Runde und der Messung (gzip, base64).
+## --nebenbei: holt jeden Spieltag die ganze Erfahrung für Lieder, Fische und Hilfe dazu (der schnellste mögliche Fall).
 ## --simstand=res://datei.json fängt mit einem solchen Spielstand an.
 
 var main: Node
@@ -113,6 +114,9 @@ func _process(delta: float) -> void:
 	if uhr >= nichts_naechste:
 		nichts_naechste = uhr + 60.0
 		_brett_kauf()
+		if "--nebenbei" in OS.get_cmdline_user_args():  # Update 199: jemand holt jeden Tag alles an Erfahrung neben dem Hacken
+			while main.funktionen.erfahrung.geben(1, "lied") > 0:
+				pass
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0

@@ -15367,6 +15367,8 @@ func req_fish() -> void:
 	book_add("item_" + f)
 	_give(sender, f, 1)
 	_role_xp(sender, "angler", 3.0)
+	if f != "stiefel":
+		funktionen.erfahrung.geben(sender, "fisch")
 	_pfad_add(2.0)
 	if f == "stiefel":
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fürs Sammelbuch!")
@@ -17252,6 +17254,7 @@ func req_deliver(oi: int) -> void:
 		prog.orders.remove_at(oi)
 		_ensure_orders()
 		_send_team(0, msg)
+		funktionen.erfahrung.geben(sender, "hilfe")
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 

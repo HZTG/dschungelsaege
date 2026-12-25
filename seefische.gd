@@ -148,6 +148,7 @@ func fangen(s: int, art: String, glueck := -1.0) -> void:
 		d.r[art] = {"g": g, "von": nm}
 	main.prog["seefische"] = d
 	main.sync_prog.rpc(main.prog)
+	fk.erfahrung.geben(s, "fisch")
 	fx.rpc(was, s, art, g)
 
 
