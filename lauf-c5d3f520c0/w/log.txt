@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 193
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221968  ms: 6000
-Welt gebaut in 13986 ms
+Bäume: 221968  ms: 5130
+Welt gebaut in 12817 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9745' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9746' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -747,6 +747,18 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 FBILD tafel_start Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 119.84), S: (516.0, 88.0)][P: (0.0, 66.0), S: (780.0, 199.0)]
 FBILD tafel_start  780x199  Wörter 0  kleinste Schrift 99  rollt 0  
 ERROR: Condition "f.is_null()" is true.
@@ -763,15 +775,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORM f_tafel_start | ZU KLEIN 32.4 x 7.2 mm "Verbessern: 31 Sachen gehen je" /@Control@14492/@VBoxContainer@14842/@Button@14849 | loch
+FORM f_tafel_start | ZU KLEIN 32.4 x 7.2 mm "Verbessern: 31 Sachen gehen je" /@Control@14561/@VBoxContainer@14904/@Button@14911 | loch
 FORMFERTIG f_tafel_start 1
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 FBILD tafel_besser Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_besser  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_besser 0
+FORM f_tafel_besser | ZU KLEIN 7.2 x 7.2 mm "" Container@15166/@HBoxContainer@15167/@Button@15169 | loch
+FORMFERTIG f_tafel_besser 1
 FBILD tafel_fotos Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_fotos  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
 ERROR: Condition "f.is_null()" is true.
@@ -780,7 +789,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_tafel_fotos 0
+FORM f_tafel_fotos | ZU KLEIN 7.2 x 7.2 mm "" Container@15364/@HBoxContainer@15365/@Button@15367 | loch
+FORMFERTIG f_tafel_fotos 1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 FBILD tafel_preise Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_preise  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
 ERROR: Condition "f.is_null()" is true.
@@ -789,23 +803,28 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_tafel_preise 0
+FORM f_tafel_preise | ZU KLEIN 7.2 x 7.2 mm "" Container@15551/@HBoxContainer@15552/@Button@15554 | loch
+FORMFERTIG f_tafel_preise 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 FBILD tafel_kurier Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_kurier  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_kurier 0
+FORM f_tafel_kurier | ZU KLEIN 7.2 x 7.2 mm "" Container@15715/@HBoxContainer@15716/@Button@15718 | loch
+FORMFERTIG f_tafel_kurier 1
 FBILD tafel_heim Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_heim  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_heim 0
+FORM f_tafel_heim | ZU KLEIN 7.2 x 7.2 mm "" Container@15837/@HBoxContainer@15838/@Button@15840 | loch
+FORMFERTIG f_tafel_heim 1
 FBILD tafel_lernen Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_lernen  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_lernen 0
+FORM f_tafel_lernen | ZU KLEIN 7.2 x 7.2 mm "" Container@15942/@HBoxContainer@15943/@Button@15945 | loch
+FORMFERTIG f_tafel_lernen 1
 FBILD tafel_helfer Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_helfer  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_helfer 0
+FORM f_tafel_helfer | ZU KLEIN 7.2 x 7.2 mm "" Container@16069/@HBoxContainer@16070/@Button@16072 | loch
+FORMFERTIG f_tafel_helfer 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -814,7 +833,14 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 FBILD tafel_befehle Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_befehle  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
-FORMFERTIG f_tafel_befehle 0
+FORM f_tafel_befehle | ÜBEREINANDER "Säger" und "Gespeichert ✓" | loch
+FORM f_tafel_befehle | ZU KLEIN 7.2 x 7.2 mm "" Container@16257/@HBoxContainer@16258/@Button@16260 | loch
+FORMFERTIG f_tafel_befehle 2
+TAFELROLLE befehle_unten 428 428
+FBILD tafel_befehle_unten Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
+FBILD tafel_befehle_unten  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
+FORMFERTIG f_tafel_befehle_unten 0
+TAFELROLLE helfer8 1048 1048
 FBILD tafel_helfer8 Meldung liegt über dem Fenster oder ragt hinaus [P: (260.25, 120.0), S: (414.0, 126.0)][P: (86.25, 66.0), S: (780.0, 198.0)]
 FBILD tafel_helfer8  780x198  Wörter 0  kleinste Schrift 99  rollt 0  
 FORMFERTIG f_tafel_helfer8 0
@@ -853,4 +879,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=226
+FERTIG code=0 sekunden=235
