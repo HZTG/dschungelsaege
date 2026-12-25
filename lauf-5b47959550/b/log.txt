@@ -1,0 +1,1027 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 196
+Bäume: 221968  ms: 4392
+Welt gebaut in 10286 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8566' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8567' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8568' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8569' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8570' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8565' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.01 Std Zone 1: Bau schmiede (nach 1 min)
+SIMBOT NEU 0.01 Std Zone 1: Bau lager (nach 0 min)
+SIMBOT NEU 0.06 Std Zone 1: Upgrade Extra-Taschen (nach 3 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Scharfe Schneide (nach 1 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT NEU 0.10 Std Zone 1: Bau rucksack (nach 2 min)
+SIMBOT NEU 0.12 Std Zone 1: Bau muehle (nach 1 min)
+SIMBOT NEU 0.12 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT NEU 0.12 Std Zone 1: Bau erfinder (nach 0 min)
+SIMBOT GELD 0.17 Std Zone 1: 173 da, 15 Wünsche, der billigste 358, Level fehlt 1
+SIMBOT NEU 0.18 Std Zone 1: Upgrade Schneller Schwung (nach 4 min)
+SIMBOT NEU 0.21 Std Zone 1: Bau werkstatt (nach 2 min)
+SIMBOT NEU 0.27 Std Zone 1: Upgrade Lernfähig (nach 3 min)
+SIMBOT NEU 0.31 Std Zone 1: Upgrade Sprungfedern (nach 2 min)
+SIMBOT GELD 0.33 Std Zone 1: 287 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+SIMBOT NEU 0.36 Std Zone 1: Hecke (nach 3 min)
+SIMBOT NEU 0.40 Std Zone 1: Hecke (nach 2 min)
+SIMBOT NEU 0.45 Std Zone 2: Hecke (nach 3 min)
+SIMBOT NEU 0.45 Std Zone 2: Bau holzhof (nach 0 min)
+SIMBOT NEU 0.45 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.45 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.45 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT GELD 0.50 Std Zone 2: 2.65 K da, 19 Wünsche, der billigste 626, Level fehlt 2
+SIMBOT NEU 0.51 Std Zone 2: Stahlaxt (nach 4 min)
+SIMBOT NEU 0.56 Std Zone 2: Upgrade Doppel-Stamm (nach 3 min)
+SIMBOT NEU 0.60 Std Zone 2: Ausbau werkbank 1 (nach 2 min)
+SIMBOT NEU 0.60 Std Zone 2: Bau platz (nach 0 min)
+SIMBOT NEU 0.66 Std Zone 2: Upgrade Lange Wirkung (nach 4 min)
+SIMBOT GELD 0.67 Std Zone 2: 331 da, 17 Wünsche, der billigste 1.38 K, Level fehlt 1
+SIMBOT NEU 0.72 Std Zone 2: Ausbau muehle 1 (nach 4 min)
+SIMBOT NEU 0.72 Std Zone 2: Bau huette (nach 0 min)
+SIMBOT NEU 0.76 Std Zone 2: Upgrade Wucht-Treffer (nach 3 min)
+SIMBOT NEU 0.80 Std Zone 2: Upgrade Rückenwind (nach 2 min)
+SIMBOT NEU 0.80 Std Zone 2: Bau schrank (nach 0 min)
+SIMBOT NEU 0.83 Std Zone 2: Reihe ringe (nach 2 min)
+SIMBOT GELD 0.83 Std Zone 2: 1.47 K da, 21 Wünsche, der billigste 1.53 K, Level fehlt 1
+SIMBOT NEU 0.86 Std Zone 2: Ausbau huette 1 (nach 2 min)
+SIMBOT NEU 0.93 Std Zone 2: Ausbau rucksack 1 (nach 4 min)
+SIMBOT GELD 1.00 Std Zone 2: 1.04 K da, 25 Wünsche, der billigste 1.84 K, Level fehlt 1
+SIMBOT axt=Selten z2 +3
+SIMBOT h=1 zone=2 lvl=2 geld=1.04 K werkzeug=5 Stahlaxt rucksack=29 muehle=6 helfer=3 baeume=390 schlaege/baum=5.0 verkauf/min=518 sonst/min=370
+SIMBOT VERDIENT h=1 gesamt=24119 preis1=38.93
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=57 verkauf/min=518 sonst/min=370 anteil=6.5% ["faeller L2", "faeller L2", "faeller L1"]
+SIMBOT HACKZEIT h=1 zone=2 2.05 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=10 wetz=0 fest=1.73 kraft=3 faeller=9 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.06, Bäume mal 1.60
+MESS alt 1.288 neu 1.297 max alt 1.86 neu 1.84
+SIMBOT SONST h=1 4x 2.00 K, 2x 2.50 K, 2x 1.00 K, 2x 750, 2x 700, 4x 200
+SIMBOT TECHNIK h=1 knoten=10354 verwaist=1 objekte=25890 dateien=5484 speicher=450.6 MB stand=11 KB in 1.3 ms
+SIMBOT NEU 1.01 Std Zone 2: Bau fotowand (nach 5 min)
+SIMBOT NEU 1.01 Std Zone 2: Upgrade Gute Laune (nach 0 min)
+SIMBOT NEU 1.05 Std Zone 2: Ausbau schmiede 1 (nach 3 min)
+SIMBOT NEU 1.09 Std Zone 2: Upgrade Nachtzuschlag (nach 2 min)
+SIMBOT NEU 1.12 Std Zone 2: Bau badehaus (nach 2 min)
+SIMBOT GELD 1.17 Std Zone 2: 6.87 K da, 26 Wünsche, der billigste 2.50 K, Level fehlt 0
+SIMBOT NEU 1.19 Std Zone 2: Reihe freund (nach 4 min)
+SIMBOT NEU 1.21 Std Zone 2: Wächter (nach 1 min)
+SIMBOT 1.21 Std: Wächter vor Zone 3 gefällt
+SIMBOT NEU 1.22 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 1.22 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 29)
+SIMBOT NEU 1.22 Std Zone 3: Reihe karaoke (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Bau teich (nach 3 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Domino-Kraft (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Super-Magnet (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Glücks-Bündel (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Trupp-Geduld (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Angel-Ruhe (nach 2 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Trupp-Kraft (nach 0 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT NEU 1.30 Std Zone 3: Upgrade Feilscher (nach 0 min)
+SIMBOT GELD 1.33 Std Zone 3: 1.02 K da, 26 Wünsche, der billigste 1.36 K, Level fehlt 2
+SIMBOT NEU 1.34 Std Zone 3: Bau tierhaus (nach 3 min)
+SIMBOT NEU 1.34 Std Zone 3: Upgrade Langer Atem (nach 0 min)
+SIMBOT NEU 1.42 Std Zone 3: Bau garage (nach 5 min)
+SIMBOT NEU 1.42 Std Zone 3: Bau taverne (nach 0 min)
+SIMBOT NEU 1.45 Std Zone 3: Upgrade Goldene Ernte (nach 2 min)
+SIMBOT NEU 1.45 Std Zone 3: Upgrade Treue Kunden (nach 0 min)
+SIMBOT NEU 1.49 Std Zone 3: Ausbau garage 1 (nach 2 min)
+SIMBOT GELD 1.50 Std Zone 3: 449 da, 22 Wünsche, der billigste 1.36 K, Level fehlt 2
+SIMBOT NEU 1.55 Std Zone 3: Reihe witzbaum (nach 3 min)
+SIMBOT NEU 1.55 Std Zone 3: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT NEU 1.55 Std Zone 3: Bau wetter (nach 0 min)
+SIMBOT NEU 1.55 Std Zone 3: Upgrade Doppelsprung (nach 0 min)
+SIMBOT NEU 1.59 Std Zone 3: Bau markthalle (nach 3 min)
+SIMBOT NEU 1.59 Std Zone 3: Transport kapi (nach 0 min)
+SIMBOT GELD 1.67 Std Zone 3: 951 da, 19 Wünsche, der billigste 3.80 K, Level fehlt 1
+SIMBOT NEU 1.70 Std Zone 3: Bau gaertnerei (nach 7 min)
+SIMBOT NEU 1.70 Std Zone 3: Upgrade Zielauge (nach 0 min)
+SIMBOT NEU 1.76 Std Zone 3: Upgrade Goldnase (nach 3 min)
+SIMBOT NEU 1.80 Std Zone 3: Bau wette (nach 2 min)
+SIMBOT GELD 1.83 Std Zone 3: 2.89 K da, 14 Wünsche, der billigste 6.34 K, Level fehlt 1
+SIMBOT NEU 1.87 Std Zone 3: Upgrade Rinden-Presse (nach 4 min)
+SIMBOT NEU 1.87 Std Zone 3: Upgrade Flinker Paco (nach 0 min)
+SIMBOT NEU 1.88 Std Zone 3: Reihe notizbuch (nach 1 min)
+SIMBOT NEU 1.91 Std Zone 3: Bau duell (nach 2 min)
+SIMBOT NEU 1.93 Std Zone 3: Reihe spur (nach 1 min)
+SIMBOT NEU 1.95 Std Zone 3: Upgrade Wetter-Magie (nach 1 min)
+SIMBOT GELD 2.00 Std Zone 3: 3.47 K da, 13 Wünsche, der billigste 1.24 K, Level fehlt 1
+SIMBOT axt=Selten z3 +5
+SIMBOT h=2 zone=3 lvl=4 geld=3.47 K werkzeug=8 Stahlaxt rucksack=40 muehle=9 helfer=3 baeume=469 schlaege/baum=4.3 verkauf/min=3.30 K sonst/min=928
+SIMBOT VERDIENT h=2 gesamt=83766 preis1=41.12
+SIMBOT HELFER h=2 zone=3 crew=3 helfer/min=136 verkauf/min=3.30 K sonst/min=928 anteil=3.2% ["faeller L4", "faeller L4", "faeller L4"]
+SIMBOT HACKZEIT h=2 zone=3 1.58 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=4 axtlevel=13 wetz=0 fest=2.25 kraft=5 faeller=14 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=2 zone=3 mal 2.99, Bäume mal 2.49
+MESS alt 1.590 neu 1.546 max alt 3.16 neu 2.90
+SIMBOT SONST h=2 14x 2.50 K, 1x 8.50 K, 2x 2.00 K, 2x 1.00 K, 2x 800, 2x 600
+SIMBOT TECHNIK h=2 knoten=10606 verwaist=1 objekte=26225 dateien=5485 speicher=454.4 MB stand=16 KB in 1.5 ms
+SIMBOT WUCHS h=2 meldungen.oft 331>686, prog.upg_von 142>400, prog.upg 125>383, prog.campfilm 166>345, prog.gebaut 150>316, prog.fk_platz 232>344, prog.momente 132>215, prog.book 240>315, main.drops 90>161, main.drop_val 90>161, main.drop_zone 90>161, prog.sk 45>104, rueckgabe.frisch 21>74, prog.verb 0>47, hackspass.weich 43>84, prog.spass169 39>72, prog.rek 77>107, prog.musiker 54>81, zonen._roh_cache 35>58, interact.fest 27>50, zonen._site_cache 31>52, prog.hoch 40>61, prog.erf 28>44, prog.wetterstation 25>38, prog.museum 29>39
+SIMBOT NEU 2.00 Std Zone 3: Bau natur (nach 3 min)
+SIMBOT NEU 2.13 Std Zone 3: Wächter (nach 7 min)
+SIMBOT 2.13 Std: Wächter vor Zone 4 gefällt
+SIMBOT NEU 2.14 Std Zone 4: Zone 4 (nach 1 min)
+SIMBOT ZONE 4 nach 2.14 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 40)
+SIMBOT GELD 2.17 Std Zone 4: 75.1 K da, 19 Wünsche, der billigste 394, Level fehlt 2
+SIMBOT NEU 2.18 Std Zone 4: Bartaxt (nach 2 min)
+SIMBOT NEU 2.18 Std Zone 4: Bau rad (nach 0 min)
+SIMBOT NEU 2.18 Std Zone 4: Bau freunde (nach 0 min)
+SIMBOT NEU 2.18 Std Zone 4: Bau halle (nach 0 min)
+SIMBOT NEU 2.18 Std Zone 4: Transport gleiter (nach 0 min)
+SIMBOT NEU 2.18 Std Zone 4: Upgrade Holz-Bank (nach 0 min)
+SIMBOT NEU 2.21 Std Zone 4: Reihe konzert (nach 2 min)
+SIMBOT NEU 2.28 Std Zone 4: Bau schreinerei (nach 4 min)
+SIMBOT NEU 2.33 Std Zone 4: Waffe Wurfbeil (nach 3 min)
+SIMBOT GELD 2.33 Std Zone 4: 4.44 K da, 6 Wünsche, der billigste 14.5 K, Level fehlt 2
+SIMBOT NEU 2.37 Std Zone 4: Reihe zettel (nach 2 min)
+SIMBOT NEU 2.38 Std Zone 4: Reihe pilze (nach 0 min)
+SIMBOT NEU 2.40 Std Zone 4: Bau trophaeen (nach 1 min)
+SIMBOT NEU 2.49 Std Zone 4: Ausbau trophaeen 1 (nach 5 min)
+SIMBOT GELD 2.50 Std Zone 4: 7.57 K da, 4 Wünsche, der billigste 25.4 K, Level fehlt 1
+SIMBOT NEU 2.52 Std Zone 4: Reihe tierhof (nach 2 min)
+SIMBOT NEU 2.53 Std Zone 4: Upgrade Setzling (nach 1 min)
+SIMBOT NEU 2.53 Std Zone 4: Bau waschbach (nach 0 min)
+SIMBOT NEU 2.63 Std Zone 4: Reihe bowling (nach 6 min)
+SIMBOT GELD 2.67 Std Zone 4: 16.3 K da, 3 Wünsche, der billigste 31.3 K, Level fehlt 1
+SIMBOT NEU 2.69 Std Zone 4: Bau schule (nach 3 min)
+SIMBOT NEU 2.79 Std Zone 4: Reihe fotos (nach 6 min)
+SIMBOT NEU 2.83 Std Zone 4: Wächter (nach 2 min)
+SIMBOT 2.83 Std: Wächter vor Zone 5 gefällt
+SIMBOT GELD 2.83 Std Zone 4: 35.1 K da, 4 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 2.85 Std Zone 5: Zone 5 (nach 1 min)
+SIMBOT ZONE 5 nach 2.85 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 46)
+SIMBOT NEU 2.85 Std Zone 5: Reihe bienen (nach 0 min)
+SIMBOT NEU 2.89 Std Zone 5: Opas Axt Stufe 2 (nach 2 min)
+SIMBOT NEU 2.89 Std Zone 5: Bau koehler (nach 0 min)
+SIMBOT NEU 2.89 Std Zone 5: Bau hafen (nach 0 min)
+SIMBOT NEU 2.89 Std Zone 5: Bau portal (nach 0 min)
+SIMBOT NEU 2.89 Std Zone 5: Kristallaxt (nach 0 min)
+SIMBOT NEU 2.97 Std Zone 5: Reihe ruhebank (nach 5 min)
+SIMBOT GELD 3.00 Std Zone 5: 12.3 K da, 3 Wünsche, der billigste 740, Level fehlt 2
+SIMBOT axt=Selten z5 +5
+SIMBOT h=3 zone=5 lvl=7 geld=12.3 K werkzeug=15 Kristallaxt rucksack=52 muehle=15 helfer=3 baeume=433 schlaege/baum=3.7 verkauf/min=3.81 K sonst/min=1.94 K
+SIMBOT VERDIENT h=3 gesamt=219009 preis1=27.59
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=204 verkauf/min=3.81 K sonst/min=1.94 K anteil=3.6% ["faeller L6", "faeller L6", "faeller L6"]
+SIMBOT HACKZEIT h=3 zone=5 1.23 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=7 axtlevel=15 wetz=0 fest=2.45 kraft=8 faeller=18 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=3 zone=5 mal 3.72, Bäume mal 4.48
+MESS alt 1.510 neu 1.438 max alt 4.21 neu 3.17
+SIMBOT SONST h=3 1x 40.0 K, 13x 2.00 K, 1x 20.0 K, 3x 2.50 K, 11x 200, 1x 1.50 K
+SIMBOT TECHNIK h=3 knoten=10872 verwaist=1 objekte=26874 dateien=5661 speicher=465.8 MB stand=20 KB in 1.6 ms
+SIMBOT WUCHS h=3 jukebox.daten 3618>6705, baustellen.stapel 0>1056, meldungen.oft 331>1032, stationen._tc_c 1546>2205, stationen._tc_b 1546>2205, stationen._tc_m 1546>2205, prog.campfilm 166>528, prog.gebaut 150>477, prog.upg_von 142>424, prog.upg 125>407, prog.fk_platz 232>454, main.drop_zone 90>260, main.drop_val 90>260, main.drops 90>260, prog.wn 12>159, prog.momente 132>260, stationen._tc_g 237>356, prog.book 240>349, hackspass.weich 43>133, zonen._roh_cache 35>124, zonen._site_cache 31>110, prog.musiker 54>132, prog.spass169 39>103, prog.him 0>60, prog.sk 45>104
+SIMBOT NEU 3.09 Std Zone 5: Bau karawane (nach 8 min)
+SIMBOT NEU 3.09 Std Zone 5: Bau papier (nach 0 min)
+SIMBOT NEU 3.14 Std Zone 5: Ausbau schmiede 2 (nach 2 min)
+SIMBOT GELD 3.17 Std Zone 5: 30.3 K da, 1 Wünsche, der billigste 73.6 K, Level fehlt 2
+SIMBOT NEU 3.27 Std Zone 5: Fund Bananenschiff (nach 8 min)
+SIMBOT NEU 3.30 Std Zone 5: Reihe bandsuche (nach 2 min)
+SIMBOT NEU 3.31 Std Zone 5: Transport kapi (nach 1 min)
+SIMBOT GELD 3.33 Std Zone 5: 31.7 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 3.35 Std Zone 5: Ausbau rucksack 2 (nach 2 min)
+SIMBOT NEU 3.40 Std Zone 5: Wächter (nach 3 min)
+SIMBOT 3.40 Std: Wächter vor Zone 6 gefällt
+SIMBOT NEU 3.46 Std Zone 6: Zone 6 (nach 3 min)
+SIMBOT ZONE 6 nach 3.46 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 57)
+SIMBOT NEU 3.46 Std Zone 6: Reihe zucht (nach 0 min)
+SIMBOT GELD 3.50 Std Zone 6: 59.0 K da, 14 Wünsche, der billigste 570, Level fehlt 2
+SIMBOT NEU 3.51 Std Zone 6: Bau wettbewerb (nach 3 min)
+SIMBOT NEU 3.51 Std Zone 6: Bau zeitung (nach 0 min)
+SIMBOT NEU 3.51 Std Zone 6: Waffe Flößerhaken (nach 0 min)
+SIMBOT NEU 3.51 Std Zone 6: Bau museum (nach 0 min)
+SIMBOT NEU 3.51 Std Zone 6: Transport haken (nach 0 min)
+SIMBOT NEU 3.55 Std Zone 6: Bau flohmarkt (nach 2 min)
+SIMBOT NEU 3.57 Std Zone 6: Ausbau muehle 2 (nach 2 min)
+SIMBOT NEU 3.57 Std Zone 6: Bau expedition (nach 0 min)
+SIMBOT NEU 3.61 Std Zone 6: Ausbau garage 2 (nach 2 min)
+SIMBOT NEU 3.63 Std Zone 6: Reihe teamtag (nach 2 min)
+SIMBOT GELD 3.67 Std Zone 6: 13.8 K da, 6 Wünsche, der billigste 570, Level fehlt 1
+SIMBOT NEU 3.74 Std Zone 6: Wächter (nach 7 min)
+SIMBOT 3.74 Std: Wächter vor Zone 7 gefällt
+SIMBOT NEU 3.75 Std Zone 7: Zone 7 (nach 0 min)
+SIMBOT ZONE 7 nach 3.75 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 69)
+SIMBOT NEU 3.78 Std Zone 7: Wunsch ziel1 1 (nach 2 min)
+SIMBOT NEU 3.79 Std Zone 7: Reihe riesenkunst (nach 1 min)
+SIMBOT NEU 3.82 Std Zone 7: Bau harz (nach 2 min)
+SIMBOT NEU 3.82 Std Zone 7: Ausbau werkbank 2 (nach 0 min)
+SIMBOT NEU 3.82 Std Zone 7: Lava-Axt (nach 0 min)
+SIMBOT GELD 3.83 Std Zone 7: 25.3 K da, 2 Wünsche, der billigste 24.8 K, Level fehlt 2
+SIMBOT NEU 3.87 Std Zone 7: Bau wippe (nach 3 min)
+SIMBOT NEU 3.97 Std Zone 7: Reihe flasche (nach 6 min)
+SIMBOT NEU 3.98 Std Zone 7: Wunsch ziel1 2 (nach 1 min)
+SIMBOT GELD 4.00 Std Zone 7: 29.1 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT axt=Selten z7 +5
+SIMBOT h=4 zone=7 lvl=12 geld=29.1 K werkzeug=20 Lava-Axt rucksack=77 muehle=21 helfer=3 baeume=513 schlaege/baum=4.2 verkauf/min=3.26 K sonst/min=2.06 K
+SIMBOT VERDIENT h=4 gesamt=389436 preis1=20.37
+SIMBOT HELFER h=4 zone=7 crew=3 helfer/min=545 verkauf/min=3.26 K sonst/min=2.06 K anteil=10.2% ["faeller L8", "faeller L7", "faeller L7"]
+SIMBOT HACKZEIT h=4 zone=7 1.08 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=12 axtlevel=16 wetz=0 fest=3.35 kraft=12 faeller=21 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=4 zone=7 mal 5.88, Bäume mal 6.24
+MESS alt 1.764 neu 1.631 max alt 3.68 neu 2.64
+SIMBOT SONST h=4 1x 40.0 K, 14x 1.50 K, 8x 1.00 K, 33x 200, 13x 450, 18x 250
+SIMBOT TECHNIK h=4 knoten=11662 verwaist=1 objekte=27888 dateien=5718 speicher=471.8 MB stand=28 KB in 2.1 ms
+SIMBOT WUCHS h=4 jukebox.daten 3618>6705, stationen._tc_m 1546>2624, stationen._tc_c 1546>2624, stationen._tc_b 1546>2624, meldungen.oft 331>1314, prog.zeitung 0>982, prog.campfilm 166>683, prog.gebaut 150>614, main.drops 90>493, main.drop_val 90>493, main.drop_zone 90>493, prog.fk_platz 232>531, prog.upg_von 142>425, prog.upg 125>408, prog.momente 132>373, stationen._tc_g 237>429, sammler.seit 2>170, prog.book 240>400, hackspass.weich 43>198, prog.wn 12>160, prog.musiker 54>184, zonen._roh_cache 35>150, prog.hoch 40>140, zonen._site_cache 31>129, prog.spass169 39>135
+SIMBOT NEU 4.03 Std Zone 7: Ausbau huette 2 (nach 3 min)
+SIMBOT NEU 4.14 Std Zone 7: Ausbau trophaeen 2 (nach 7 min)
+SIMBOT GELD 4.17 Std Zone 7: 42.5 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 4.18 Std Zone 7: Wunsch ziel1 0 (nach 2 min)
+SIMBOT NEU 4.30 Std Zone 7: Wächter (nach 7 min)
+SIMBOT 4.30 Std: Wächter vor Zone 8 gefällt
+SIMBOT NEU 4.30 Std Zone 7: Reihe klangholz (nach 0 min)
+SIMBOT NEU 4.30 Std Zone 8: Zone 8 (nach 0 min)
+SIMBOT ZONE 8 nach 4.30 Std (lvl 13, werkzeug 20 Lava-Axt, rucksack 77)
+SIMBOT GELD 4.33 Std Zone 8: 96.0 K da, 7 Wünsche, der billigste 898, Level fehlt 2
+SIMBOT NEU 4.37 Std Zone 8: Bau brunnen (nach 4 min)
+SIMBOT NEU 4.37 Std Zone 8: Waffe Keil-Armbrust (nach 0 min)
+SIMBOT NEU 4.37 Std Zone 8: Bau karussell (nach 0 min)
+SIMBOT NEU 4.38 Std Zone 8: Wunsch ziel2 1 (nach 1 min)
+SIMBOT NEU 4.42 Std Zone 8: Reihe laden (nach 2 min)
+SIMBOT GELD 4.50 Std Zone 8: 60.9 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 4.55 Std Zone 8: Fund Wilde Stammrutsche (nach 8 min)
+SIMBOT NEU 4.58 Std Zone 8: Wunsch ziel2 2 (nach 2 min)
+SIMBOT NEU 4.63 Std Zone 8: Reihe auftrag (nach 3 min)
+SIMBOT GELD 4.67 Std Zone 8: 109 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 4.73 Std Zone 8: Transport kapi (nach 6 min)
+SIMBOT NEU 4.75 Std Zone 8: Reihe rivale (nach 1 min)
+SIMBOT GELD 4.83 Std Zone 8: 5.49 K da, 8 Wünsche, der billigste 6.26 K, Level fehlt 0
+SIMBOT NEU 4.87 Std Zone 8: Wächter (nach 7 min)
+SIMBOT 4.87 Std: Wächter vor Zone 9 gefällt
+SIMBOT NEU 4.88 Std Zone 8: Wunsch ziel2 0 (nach 1 min)
+SIMBOT NEU 4.91 Std Zone 9: Zone 9 (nach 1 min)
+SIMBOT ZONE 9 nach 4.91 Std (lvl 15, werkzeug 23 Lava-Axt, rucksack 87)
+SIMBOT NEU 4.92 Std Zone 9: Wunsch tier_tukan 1 (nach 1 min)
+SIMBOT NEU 4.97 Std Zone 9: Reihe spiegelteich (nach 3 min)
+SIMBOT GELD 5.00 Std Zone 9: 41.5 K da, 13 Wünsche, der billigste 1.10 K, Level fehlt 2
+SIMBOT axt=Selten z9 +5
+SIMBOT h=5 zone=9 lvl=15 geld=41.5 K werkzeug=23 Lava-Axt rucksack=87 muehle=24 helfer=4 baeume=530 schlaege/baum=4.0 verkauf/min=3.07 K sonst/min=1.25 K
+SIMBOT VERDIENT h=5 gesamt=605352 preis1=10.67
+SIMBOT HELFER h=5 zone=9 crew=4 helfer/min=345 verkauf/min=3.07 K sonst/min=1.25 K anteil=8.0% ["faeller L9", "faeller L9", "faeller L8", "saeger L6"]
+SIMBOT HACKZEIT h=5 zone=9 1.02 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=15 axtlevel=17 wetz=0 fest=3.55 kraft=16 faeller=24 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=5 zone=9 mal 7.24, Bäume mal 9.27
+MESS alt 1.745 neu 1.681 max alt 2.44 neu 2.32
+SIMBOT SONST h=5 17x 1.00 K, 7x 950, 9x 550, 9x 500, 5x 750, 8x 450
+SIMBOT TECHNIK h=5 knoten=11866 verwaist=1 objekte=28377 dateien=5828 speicher=478.6 MB stand=34 KB in 2.7 ms
+SIMBOT WUCHS h=5 jukebox.daten 3618>6705, meldungen.oft 331>1493, stationen._tc_c 1546>2699, stationen._tc_b 1546>2699, stationen._tc_m 1546>2699, prog.zeitung 0>895, prog.campfilm 166>719, prog.gebaut 150>646, prog.fk_platz 232>652, main.drops 90>484, main.drop_val 90>484, main.drop_zone 90>484, prog.momente 132>475, prog.upg_von 142>425, prog.upg 125>408, prog.book 240>471, sammler.seit 2>207, prog.musiker 54>237, zonen._roh_cache 35>203, prog.wn 12>161, stationen._tc_g 237>380, prog.hoch 40>179, zonen._site_cache 31>168, prog.spass169 39>172, guete.drop_q 2>120
+SIMBOT NEU 5.00 Std Zone 9: Ausbau schmiede 3 (nach 2 min)
+SIMBOT NEU 5.00 Std Zone 9: Bau leuchtturm (nach 0 min)
+SIMBOT NEU 5.00 Std Zone 9: Wikinger-Donneraxt (nach 0 min)
+SIMBOT NEU 5.00 Std Zone 9: Waffe Harz-Spritze (nach 0 min)
+SIMBOT NEU 5.08 Std Zone 9: Reihe festwiese (nach 5 min)
+SIMBOT NEU 5.10 Std Zone 9: Wunsch ziel3 1 (nach 1 min)
+SIMBOT NEU 5.15 Std Zone 9: Wunsch tier_tukan 2 (nach 3 min)
+SIMBOT GELD 5.17 Std Zone 9: 9.34 K da, 1 Wünsche, der billigste 28.5 K, Level fehlt 1
+SIMBOT NEU 5.28 Std Zone 9: Fund Gang unter den Wurzeln (nach 8 min)
+SIMBOT NEU 5.30 Std Zone 9: Reihe bandtour (nach 1 min)
+SIMBOT NEU 5.30 Std Zone 9: Wunsch ziel3 2 (nach 0 min)
+SIMBOT GELD 5.33 Std Zone 9: 19.6 K da, 1 Wünsche, der billigste 28.5 K, Level fehlt 1
+SIMBOT NEU 5.35 Std Zone 9: Wunsch tier_tukan 0 (nach 3 min)
+SIMBOT NEU 5.42 Std Zone 9: Reihe biber (nach 4 min)
+SIMBOT NEU 5.49 Std Zone 9: Wächter (nach 4 min)
+SIMBOT 5.49 Std: Wächter vor Zone 10 gefällt
+SIMBOT GELD 5.50 Std Zone 9: 20.2 K da, 2 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 5.50 Std Zone 9: Wunsch ziel3 0 (nach 1 min)
+SIMBOT NEU 5.55 Std Zone 10: Zone 10 (nach 3 min)
+SIMBOT ZONE 10 nach 5.55 Std (lvl 17, werkzeug 25 Wikinger-Donneraxt, rucksack 93)
+SIMBOT NEU 5.55 Std Zone 10: Wunsch tier_krokodil 1 (nach 0 min)
+SIMBOT NEU 5.62 Std Zone 10: Opas Axt Stufe 3 (nach 4 min)
+SIMBOT NEU 5.62 Std Zone 10: Ausbau rucksack 3 (nach 0 min)
+SIMBOT NEU 5.62 Std Zone 10: Bau skulptur (nach 0 min)
+SIMBOT NEU 5.63 Std Zone 10: Reihe tauziehen (nach 1 min)
+SIMBOT GELD 5.67 Std Zone 10: 13.7 K da, 8 Wünsche, der billigste 1.10 K, Level fehlt 2
+SIMBOT NEU 5.75 Std Zone 10: Wunsch tier_krokodil 2 (nach 7 min)
+SIMBOT GELD 5.83 Std Zone 10: 13.2 K da, 8 Wünsche, der billigste 1.10 K, Level fehlt 2
+SIMBOT NEU 5.89 Std Zone 10: Fund Labyrinth aus Hecken (nach 8 min)
+SIMBOT NEU 5.93 Std Zone 10: Mond-Sichelaxt (nach 3 min)
+SIMBOT NEU 5.95 Std Zone 10: Wunsch tier_krokodil 0 (nach 1 min)
+SIMBOT NEU 5.97 Std Zone 10: Reihe fotowett (nach 1 min)
+SIMBOT GELD 6.00 Std Zone 10: 6.16 K da, 1 Wünsche, der billigste 28.5 K, Level fehlt 1
+SIMBOT axt=Episch z10 +5
+SIMBOT h=6 zone=10 lvl=18 geld=6.16 K werkzeug=30 Mond-Sichelaxt rucksack=105 muehle=30 helfer=4 baeume=390 schlaege/baum=3.5 verkauf/min=3.03 K sonst/min=813
+SIMBOT VERDIENT h=6 gesamt=723898 preis1=13.11
+SIMBOT HELFER h=6 zone=10 crew=4 helfer/min=410 verkauf/min=3.03 K sonst/min=813 anteil=10.7% ["faeller L10", "faeller L10", "faeller L9", "saeger L9"]
+SIMBOT HACKZEIT h=6 zone=10 0.91 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=18 axtlevel=18 wetz=0 fest=4.40 kraft=19 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=6 zone=10 mal 9.89, Bäume mal 11.57
+MESS alt 2.230 neu 1.915 max alt 4.72 neu 3.06
+SIMBOT SONST h=6 10x 700, 7x 750, 20x 250, 32x 150, 16x 200, 4x 650
+SIMBOT TECHNIK h=6 knoten=12078 verwaist=1 objekte=28842 dateien=5912 speicher=485.5 MB stand=39 KB in 2.6 ms
+SIMBOT WUCHS h=6 jukebox.daten 3618>6705, meldungen.oft 331>1668, stationen._tc_c 1546>2719, stationen._tc_b 1546>2719, stationen._tc_m 1546>2719, stationen._tc_src 3503>4616, prog.zeitung 0>963, baustellen.stapel 0>820, prog.campfilm 166>758, prog.gebaut 150>680, prog.fk_platz 232>757, prog.momente 132>475, main.drop_zone 90>394, main.drop_val 90>394, main.drops 90>394, prog.upg 125>412, prog.upg_von 142>429, prog.book 240>495, sammler.seit 2>231, prog.musiker 54>266, zonen._roh_cache 35>220, prog.spass169 39>206, prog.hoch 40>201, zonen._site_cache 31>183, prog.wn 12>161
+SIMBOT NEU 6.02 Std Zone 10: Ausbau muehle 3 (nach 3 min)
+SIMBOT NEU 6.16 Std Zone 10: Fund Ecke 10 a (nach 8 min)
+SIMBOT NEU 6.16 Std Zone 10: Wunsch tier_affe 1 (nach 0 min)
+SIMBOT GELD 6.17 Std Zone 10: 20.2 K da, 1 Wünsche, der billigste 28.5 K, Level fehlt 1
+SIMBOT NEU 6.24 Std Zone 10: Wächter (nach 5 min)
+SIMBOT 6.24 Std: Wächter vor Zone 11 gefällt
+SIMBOT NEU 6.30 Std Zone 11: Zone 11 (nach 3 min)
+SIMBOT ZONE 11 nach 6.30 Std (lvl 19, werkzeug 30 Mond-Sichelaxt, rucksack 105)
+SIMBOT NEU 6.30 Std Zone 11: Reihe rathaus (nach 0 min)
+SIMBOT GELD 6.33 Std Zone 11: 41.4 K da, 5 Wünsche, der billigste 3.67 K, Level fehlt 2
+SIMBOT NEU 6.36 Std Zone 11: Wunsch tier_affe 2 (nach 3 min)
+SIMBOT NEU 6.38 Std Zone 11: Bau ruhm (nach 2 min)
+SIMBOT NEU 6.38 Std Zone 11: Bau klausi (nach 0 min)
+SIMBOT NEU 6.43 Std Zone 11: Bau elefant (nach 3 min)
+SIMBOT NEU 6.49 Std Zone 11: Wunsch seifenblasen 1 (nach 3 min)
+SIMBOT GELD 6.50 Std Zone 11: 23.7 K da, 2 Wünsche, der billigste 30.5 K, Level fehlt 2
+SIMBOT NEU 6.55 Std Zone 11: Ausbau garage 3 (nach 3 min)
+SIMBOT NEU 6.56 Std Zone 11: Wunsch tier_affe 0 (nach 1 min)
+SIMBOT GELD 6.67 Std Zone 11: 19.6 K da, 2 Wünsche, der billigste 48.7 K, Level fehlt 1
+SIMBOT NEU 6.69 Std Zone 11: Fund Schildkröte Trude (nach 8 min)
+SIMBOT NEU 6.69 Std Zone 11: Wunsch seifenblasen 2 (nach 0 min)
+SIMBOT NEU 6.76 Std Zone 11: Wunsch tier_schildkroete 1 (nach 4 min)
+SIMBOT GELD 6.83 Std Zone 11: 7.67 K da, 1 Wünsche, der billigste 107 K, Level fehlt 1
+SIMBOT NEU 6.89 Std Zone 11: Fund Ecke 11 a (nach 8 min)
+SIMBOT NEU 6.89 Std Zone 11: Wunsch seifenblasen 0 (nach 0 min)
+SIMBOT NEU 6.99 Std Zone 11: Wächter (nach 6 min)
+SIMBOT 6.99 Std: Wächter vor Zone 12 gefällt
+SIMBOT GELD 7.00 Std Zone 11: 8.74 K da, 3 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT axt=Episch z11 +5
+SIMBOT h=7 zone=11 lvl=21 geld=8.74 K werkzeug=30 Mond-Sichelaxt rucksack=111 muehle=33 helfer=4 baeume=353 schlaege/baum=3.1 verkauf/min=2.96 K sonst/min=1.58 K
+SIMBOT VERDIENT h=7 gesamt=838886 preis1=16.99
+SIMBOT HELFER h=7 zone=11 crew=4 helfer/min=936 verkauf/min=2.96 K sonst/min=1.58 K anteil=20.6% ["faeller L10", "faeller L10", "faeller L10", "saeger L10"]
+SIMBOT HACKZEIT h=7 zone=11 0.94 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=21 axtlevel=18 wetz=0 fest=4.53 kraft=21 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=7 zone=11 mal 11.67, Bäume mal 14.27
+MESS alt 1.990 neu 1.909 max alt 2.73 neu 2.59
+SIMBOT SONST h=7 12x 1.00 K, 23x 300, 12x 550, 6x 950, 14x 400, 16x 350
+SIMBOT TECHNIK h=7 knoten=12380 verwaist=1 objekte=29281 dateien=5946 speicher=487.0 MB stand=47 KB in 2.8 ms
+SIMBOT WUCHS h=7 jukebox.daten 3618>6705, meldungen.oft 331>1827, baustellen.stapel 0>1486, stationen._tc_c 1546>2775, stationen._tc_b 1546>2775, stationen._tc_m 1546>2775, stationen._tc_src 3503>4633, prog.zeitung 0>1104, prog.campfilm 166>808, prog.gebaut 150>721, prog.fk_platz 232>757, prog.momente 132>589, prog.ruhm 0>391, main.drops 90>444, main.drop_val 90>444, main.drop_zone 90>444, sammler.seit 2>342, prog.upg_von 142>430, prog.upg 125>413, prog.book 240>507, prog.musiker 54>294, guete.drop_q 2>225, zonen._roh_cache 35>238, prog.hoch 40>223, zonen._site_cache 31>200
+SIMBOT NEU 7.01 Std Zone 11: Wunsch tier_schildkroete 2 (nach 1 min)
+SIMBOT NEU 7.05 Std Zone 12: Zone 12 (nach 3 min)
+SIMBOT ZONE 12 nach 7.05 Std (lvl 21, werkzeug 30 Mond-Sichelaxt, rucksack 111)
+SIMBOT NEU 7.06 Std Zone 12: Wunsch klopsine 1 (nach 0 min)
+SIMBOT NEU 7.09 Std Zone 12: Wunsch regenbogen 1 (nach 2 min)
+SIMBOT GELD 7.17 Std Zone 12: 11.8 K da, 4 Wünsche, der billigste 6.70 K, Level fehlt 2
+SIMBOT NEU 7.18 Std Zone 12: Ausbau werkbank 3 (nach 5 min)
+SIMBOT NEU 7.23 Std Zone 12: Wunsch tier_schildkroete 0 (nach 3 min)
+SIMBOT NEU 7.26 Std Zone 12: Wunsch klopsine 2 (nach 2 min)
+SIMBOT NEU 7.31 Std Zone 12: Wunsch regenbogen 2 (nach 3 min)
+SIMBOT GELD 7.33 Std Zone 12: 1.61 K da, 4 Wünsche, der billigste 10.4 K, Level fehlt 2
+SIMBOT NEU 7.37 Std Zone 12: Fähigkeit Erdstampfer 1 (nach 4 min)
+SIMBOT NEU 7.43 Std Zone 12: Ausbau huette 3 (nach 3 min)
+SIMBOT NEU 7.48 Std Zone 12: Wunsch klopsine 0 (nach 3 min)
+SIMBOT GELD 7.50 Std Zone 12: 12.8 K da, 8 Wünsche, der billigste 245, Level fehlt 1
+SIMBOT 7.5 Std: Kettensäge gebaut (ohne Teile-Suche)
+SIMBOT NEU 7.51 Std Zone 12: Wunsch regenbogen 0 (nach 2 min)
+SIMBOT NEU 7.64 Std Zone 12: Fund Klopfender Knoten (nach 8 min)
+SIMBOT GELD 7.67 Std Zone 12: 28.3 K da, 2 Wünsche, der billigste 61.1 K, Level fehlt 1
+SIMBOT NEU 7.78 Std Zone 12: Fund Große Kuckucksuhr (nach 8 min)
+SIMBOT GELD 7.83 Std Zone 12: 83.6 K da, 2 Wünsche, der billigste 61.1 K, Level fehlt 0
+SIMBOT NEU 7.85 Std Zone 12: Wächter (nach 5 min)
+SIMBOT 7.85 Std: Wächter vor Zone 13 gefällt
+SIMBOT NEU 7.90 Std Zone 13: Zone 13 (nach 3 min)
+SIMBOT ZONE 13 nach 7.90 Std (lvl 23, werkzeug 33 Mond-Sichelaxt, rucksack 117)
+SIMBOT NEU 7.90 Std Zone 13: Reihe zwischen (nach 0 min)
+SIMBOT NEU 7.98 Std Zone 13: Bau sternwarte (nach 5 min)
+SIMBOT NEU 7.98 Std Zone 13: Waffe Stamm-Kanone (nach 0 min)
+SIMBOT NEU 7.98 Std Zone 13: Kettensäge (nach 0 min)
+SIMBOT GELD 8.00 Std Zone 13: 43.5 K da, 2 Wünsche, der billigste 47.9 K, Level fehlt 2
+SIMBOT axt=Episch z13 +5
+SIMBOT h=8 zone=13 lvl=23 geld=43.5 K werkzeug=35 Kettensäge rucksack=125 muehle=35 helfer=5 baeume=482 schlaege/baum=3.4 verkauf/min=5.86 K sonst/min=1.65 K
+SIMBOT VERDIENT h=8 gesamt=999939 preis1=18.51
+SIMBOT HELFER h=8 zone=13 crew=5 helfer/min=847 verkauf/min=5.86 K sonst/min=1.65 K anteil=11.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=8 zone=13 1.02 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=23 axtlevel=19 wetz=0 fest=4.76 kraft=24 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=8 zone=13 mal 13.40, Bäume mal 18.00
+MESS alt 1.976 neu 1.893 max alt 2.54 neu 2.41
+SIMBOT SONST h=8 30x 1.00 K, 11x 500, 11x 450, 12x 400, 21x 200, 13x 300
+SIMBOT TECHNIK h=8 knoten=12667 verwaist=1 objekte=29770 dateien=5946 speicher=490.9 MB stand=52 KB in 3.1 ms
+SIMBOT WUCHS h=8 jukebox.daten 3618>6705, meldungen.oft 331>1971, baustellen.stapel 0>1437, stationen._tc_m 1546>2851, stationen._tc_b 1546>2851, stationen._tc_c 1546>2851, stationen._tc_src 3503>4703, prog.zeitung 0>1112, prog.campfilm 166>808, prog.gebaut 150>721, prog.fk_platz 232>757, prog.momente 132>589, prog.ruhm 0>447, main.drop_zone 90>493, main.drop_val 90>493, main.drops 90>493, sammler.seit 2>346, prog.book 240>543, prog.musiker 54>348, prog.upg_von 142>430, prog.upg 125>413, zonen._roh_cache 35>287, prog.hoch 40>266, guete.drop_q 2>228, zonen._site_cache 31>241
+SIMBOT NEU 8.05 Std Zone 13: Ausbau trophaeen 3 (nach 4 min)
+SIMBOT NEU 8.11 Std Zone 13: Upgrade Schneller Kopf (nach 4 min)
+SIMBOT GELD 8.17 Std Zone 13: 65.2 K da, 2 Wünsche, der billigste 104 K, Level fehlt 2
+SIMBOT NEU 8.23 Std Zone 13: Fähigkeit Erdstampfer 2 (nach 7 min)
+SIMBOT GELD 8.33 Std Zone 13: 50.5 K da, 2 Wünsche, der billigste 104 K, Level fehlt 1
+SIMBOT NEU 8.36 Std Zone 13: Fund Schlafender Riese (nach 8 min)
+SIMBOT NEU 8.43 Std Zone 13: Zwischenhalt loch (nach 4 min)
+SIMBOT GELD 8.50 Std Zone 13: 136 K da, 2 Wünsche, der billigste 141 K, Level fehlt 1
+SIMBOT NEU 8.56 Std Zone 13: Fund Ecke 13 a (nach 8 min)
+SIMBOT NEU 8.61 Std Zone 13: Wächter (nach 3 min)
+SIMBOT 8.61 Std: Wächter vor Zone 14 gefällt
+SIMBOT NEU 8.61 Std Zone 13: Zwischenhalt raetsel (nach 0 min)
+SIMBOT GELD 8.67 Std Zone 13: 96.8 K da, 2 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 8.75 Std Zone 13: Fund Ecke 13 b (nach 8 min)
+SIMBOT NEU 8.81 Std Zone 13: Zwischenhalt turm (nach 4 min)
+SIMBOT GELD 8.83 Std Zone 13: 115 K da, 2 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 8.87 Std Zone 14: Zone 14 (nach 4 min)
+SIMBOT ZONE 14 nach 8.87 Std (lvl 25, werkzeug 35 Kettensäge, rucksack 125)
+SIMBOT NEU 8.96 Std Zone 14: Bau wunder (nach 5 min)
+SIMBOT GELD 9.00 Std Zone 14: 93.4 K da, 2 Wünsche, der billigste 94.5 K, Level fehlt 2
+SIMBOT axt=Episch z14 +5
+SIMBOT h=9 zone=14 lvl=25 geld=93.4 K werkzeug=35 Kettensäge rucksack=131 muehle=39 helfer=5 baeume=397 schlaege/baum=2.7 verkauf/min=6.82 K sonst/min=2.91 K
+SIMBOT VERDIENT h=9 gesamt=1312211 preis1=20.72
+SIMBOT HELFER h=9 zone=14 crew=5 helfer/min=745 verkauf/min=6.82 K sonst/min=2.91 K anteil=7.7% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=9 zone=14 0.81 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=25 axtlevel=19 wetz=0 fest=4.85 kraft=26 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=9 zone=14 mal 14.50, Bäume mal 20.00
+MESS alt 1.915 neu 1.833 max alt 2.73 neu 2.59
+SIMBOT SONST h=9 56x 1.00 K, 1x 45.0 K, 9x 750, 10x 550, 10x 500, 5x 650
+SIMBOT TECHNIK h=9 knoten=12812 verwaist=1 objekte=30171 dateien=6065 speicher=494.4 MB stand=60 KB in 3.4 ms
+SIMBOT WUCHS h=9 baustellen.orte 7027>9190, baustellen.orte_neu 7027>9190, meldungen.oft 331>2074, stationen._tc_m 1546>2862, stationen._tc_b 1546>2862, stationen._tc_c 1546>2862, stationen._tc_src 3503>4745, prog.zeitung 0>1231, prog.campfilm 166>829, prog.gebaut 150>739, prog.fk_platz 232>757, prog.ruhm 0>503, prog.momente 132>632, main.drop_zone 90>459, main.drop_val 90>459, main.drops 90>459, prog.musiker 54>374, prog.book 240>555, prog.upg_von 142>440, prog.upg 125>423, zonen._roh_cache 35>302, sammler.seit 2>256, prog.hoch 40>288, zonen._site_cache 31>256, prog.wn 12>214
+SIMBOT NEU 9.01 Std Zone 14: Zwischenhalt laub (nach 3 min)
+SIMBOT NEU 9.14 Std Zone 14: Fund Ahorn-Sägewerk (nach 8 min)
+SIMBOT NEU 9.16 Std Zone 14: Zwischenhalt ei (nach 1 min)
+SIMBOT GELD 9.17 Std Zone 14: 54.2 K da, 3 Wünsche, der billigste 96.2 K, Level fehlt 1
+SIMBOT NEU 9.18 Std Zone 14: Wunder 14 (nach 1 min)
+SIMBOT WUNDER 14 wach nach 9.18 Std
+SIMBOT NEU 9.18 Std Zone 14: Fähigkeit Erdstampfer 3 (nach 0 min)
+SIMBOT NEU 9.32 Std Zone 14: Fund Ecke 14 a (nach 8 min)
+SIMBOT GELD 9.33 Std Zone 14: 58.7 K da, 2 Wünsche, der billigste 128 K, Level fehlt 1
+SIMBOT NEU 9.37 Std Zone 14: Zwischenhalt hut (nach 3 min)
+SIMBOT GELD 9.50 Std Zone 14: 105 K da, 2 Wünsche, der billigste 128 K, Level fehlt 1
+SIMBOT NEU 9.51 Std Zone 14: Fund Ecke 14 b (nach 8 min)
+SIMBOT NEU 9.58 Std Zone 14: Wächter (nach 5 min)
+SIMBOT 9.58 Std: Wächter vor Zone 15 gefällt
+SIMBOT GELD 9.67 Std Zone 14: 122 K da, 3 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 9.71 Std Zone 15: Zone 15 (nach 8 min)
+SIMBOT ZONE 15 nach 9.71 Std (lvl 27, werkzeug 35 Kettensäge, rucksack 131)
+SIMBOT NEU 9.71 Std Zone 15: Reihe bad (nach 0 min)
+SIMBOT NEU 9.72 Std Zone 15: Wunsch krabbe 1 (nach 0 min)
+SIMBOT GELD 9.83 Std Zone 15: 145 K da, 4 Wünsche, der billigste 18.6 K, Level fehlt 2
+SIMBOT NEU 9.85 Std Zone 15: Zwischenhalt chor (nach 8 min)
+SIMBOT NEU 9.89 Std Zone 15: Fähigkeit Holz-Sog 1 (nach 2 min)
+SIMBOT NEU 9.92 Std Zone 15: Wunsch krabbe 2 (nach 2 min)
+SIMBOT GELD 10.00 Std Zone 15: 50.0 K da, 2 Wünsche, der billigste 63.4 K, Level fehlt 2
+SIMBOT axt=Episch z15 +5
+SIMBOT h=10 zone=15 lvl=27 geld=50.0 K werkzeug=35 Kettensäge rucksack=135 muehle=41 helfer=5 baeume=382 schlaege/baum=3.7 verkauf/min=3.36 K sonst/min=2.27 K
+SIMBOT VERDIENT h=10 gesamt=1473575 preis1=22.05
+SIMBOT HELFER h=10 zone=15 crew=5 helfer/min=977 verkauf/min=3.36 K sonst/min=2.27 K anteil=17.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=10 zone=15 1.10 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=27 axtlevel=20 wetz=0 fest=5.10 kraft=28 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=10 zone=15 mal 16.16, Bäume mal 22.00
+MESS alt 1.496 neu 1.482 max alt 2.66 neu 2.62
+SIMBOT SONST h=10 39x 1.00 K, 11x 1.50 K, 9x 750, 7x 850, 8x 650, 7x 700
+SIMBOT TECHNIK h=10 knoten=13050 verwaist=1 objekte=30648 dateien=6185 speicher=501.3 MB stand=65 KB in 3.6 ms
+SIMBOT WUCHS h=10 jukebox.daten 3618>6705, baustellen.orte_neu 7027>9403, baustellen.orte 7027>9403, meldungen.oft 331>2165, stationen._tc_c 1546>2900, stationen._tc_b 1546>2900, stationen._tc_m 1546>2900, stationen._tc_src 3503>4787, prog.zeitung 0>1244, prog.campfilm 166>846, prog.gebaut 150>753, prog.momente 132>729, prog.fk_platz 232>757, prog.ruhm 0>504, main.drop_zone 90>495, main.drop_val 90>495, main.drops 90>495, prog.musiker 54>402, prog.book 240>567, prog.upg_von 142>440, prog.upg 125>423, sammler.seit 2>295, zonen._roh_cache 35>327, prog.hoch 40>309, zonen._site_cache 31>277
+SIMBOT NEU 10.05 Std Zone 15: Fund Ecke 15 a (nach 8 min)
+SIMBOT NEU 10.06 Std Zone 15: Zwischenhalt stiefel (nach 0 min)
+SIMBOT NEU 10.12 Std Zone 15: Wunsch krabbe 3 (nach 4 min)
+SIMBOT GELD 10.17 Std Zone 15: 70.9 K da, 3 Wünsche, der billigste 63.4 K, Level fehlt 1
+SIMBOT NEU 10.17 Std Zone 15: Fähigkeit Holz-Sog 2 (nach 3 min)
+SIMBOT NEU 10.30 Std Zone 15: Fund Ecke 15 b (nach 8 min)
+SIMBOT NEU 10.32 Std Zone 15: Wunsch krabbe 0 (nach 1 min)
+SIMBOT GELD 10.33 Std Zone 15: 61.5 K da, 2 Wünsche, der billigste 63.4 K, Level fehlt 1
+SIMBOT NEU 10.34 Std Zone 15: Ausbau schmiede 4 (nach 1 min)
+SIMBOT NEU 10.47 Std Zone 15: Fund Leute 15 (nach 8 min)
+SIMBOT GELD 10.50 Std Zone 15: 43.0 K da, 7 Wünsche, der billigste 5.39 K, Level fehlt 1
+SIMBOT NEU 10.52 Std Zone 15: Wunsch krabben_kinder 1 (nach 3 min)
+SIMBOT NEU 10.55 Std Zone 15: Wunder 15 (nach 2 min)
+SIMBOT WUNDER 15 wach nach 10.55 Std
+SIMBOT GELD 10.67 Std Zone 15: 40.2 K da, 2 Wünsche, der billigste 85.7 K, Level fehlt 1
+SIMBOT NEU 10.69 Std Zone 15: Fund Musikant 15 (nach 8 min)
+SIMBOT NEU 10.72 Std Zone 15: Wunsch krabben_kinder 2 (nach 2 min)
+SIMBOT GELD 10.83 Std Zone 15: 51.8 K da, 2 Wünsche, der billigste 85.7 K, Level fehlt 0
+SIMBOT NEU 10.84 Std Zone 15: Wächter (nach 7 min)
+SIMBOT 10.84 Std: Wächter vor Zone 16 gefällt
+SIMBOT NEU 10.92 Std Zone 15: Wunsch krabben_kinder 3 (nach 5 min)
+SIMBOT NEU 10.99 Std Zone 16: Zone 16 (nach 4 min)
+SIMBOT ZONE 16 nach 10.99 Std (lvl 29, werkzeug 38 Kettensäge, rucksack 139)
+SIMBOT GELD 11.00 Std Zone 16: 151 K da, 6 Wünsche, der billigste 3.90 K, Level fehlt 2
+SIMBOT axt=Episch z15 +5
+SIMBOT h=11 zone=16 lvl=29 geld=151 K werkzeug=38 Kettensäge rucksack=139 muehle=41 helfer=5 baeume=355 schlaege/baum=3.4 verkauf/min=3.39 K sonst/min=2.72 K
+SIMBOT VERDIENT h=11 gesamt=1665849 preis1=22.43
+SIMBOT HELFER h=11 zone=16 crew=5 helfer/min=827 verkauf/min=3.39 K sonst/min=2.72 K anteil=13.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=11 zone=16 0.99 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=29 axtlevel=20 wetz=0 fest=6.07 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=11 zone=16 mal 20.40, Bäume mal 24.00
+MESS alt 1.968 neu 1.882 max alt 2.68 neu 2.54
+SIMBOT SONST h=11 1x 45.0 K, 22x 1.00 K, 13x 1.50 K, 13x 700, 10x 650, 8x 800
+SIMBOT TECHNIK h=11 knoten=13143 verwaist=1 objekte=30846 dateien=6185 speicher=503.1 MB stand=66 KB in 3.3 ms
+SIMBOT WUCHS h=11 jukebox.daten 3618>6705, baustellen.orte 7027>9365, meldungen.oft 331>2274, stationen._tc_c 1546>2904, stationen._tc_b 1546>2904, stationen._tc_m 1546>2904, stationen._tc_src 3503>4809, baustellen.stapel 0>1294, prog.zeitung 0>1244, prog.momente 132>843, prog.campfilm 166>846, prog.gebaut 150>753, prog.fk_platz 232>757, prog.ruhm 0>504, main.drop_val 90>485, main.drop_zone 90>485, main.drops 90>485, prog.musiker 54>430, prog.book 240>567, zonen._roh_cache 35>346, prog.upg_von 142>442, prog.upg 125>425, prog.hoch 40>332, sammler.seit 2>284, zonen._site_cache 31>292
+SIMBOT NEU 11.01 Std Zone 16: Wunsch blechdrache 1 (nach 1 min)
+SIMBOT NEU 11.12 Std Zone 16: Wunsch krabben_kinder 0 (nach 7 min)
+SIMBOT NEU 11.15 Std Zone 16: Opas Axt Stufe 4 (nach 2 min)
+SIMBOT NEU 11.15 Std Zone 16: Bau altar (nach 0 min)
+SIMBOT NEU 11.15 Std Zone 16: Turbo-Säge (nach 0 min)
+SIMBOT NEU 11.15 Std Zone 16: Fähigkeit Holzfäller-Wut 1 (nach 0 min)
+SIMBOT GELD 11.17 Std Zone 16: 12.0 K da, 3 Wünsche, der billigste 31.1 K, Level fehlt 2
+SIMBOT NEU 11.21 Std Zone 16: Wunsch blechdrache 2 (nach 3 min)
+SIMBOT NEU 11.32 Std Zone 16: Wunsch krabben_hut 1 (nach 7 min)
+SIMBOT GELD 11.33 Std Zone 16: 9.98 K da, 3 Wünsche, der billigste 31.1 K, Level fehlt 2
+SIMBOT NEU 11.41 Std Zone 16: Wunsch blechdrache 3 (nach 5 min)
+SIMBOT GELD 11.50 Std Zone 16: 33.3 K da, 3 Wünsche, der billigste 42.4 K, Level fehlt 2
+SIMBOT NEU 11.52 Std Zone 16: Wunsch krabben_hut 2 (nach 7 min)
+SIMBOT NEU 11.61 Std Zone 16: Wunsch blechdrache 0 (nach 5 min)
+SIMBOT GELD 11.67 Std Zone 16: 44.9 K da, 4 Wünsche, der billigste 42.4 K, Level fehlt 1
+SIMBOT NEU 11.71 Std Zone 16: Wunder 16 (nach 6 min)
+SIMBOT WUNDER 16 wach nach 11.71 Std
+SIMBOT NEU 11.73 Std Zone 16: Wunsch krabben_hut 3 (nach 1 min)
+SIMBOT GELD 11.83 Std Zone 16: 54.7 K da, 3 Wünsche, der billigste 77.7 K, Level fehlt 1
+SIMBOT NEU 11.86 Std Zone 16: Fund Geysir-Floß (nach 8 min)
+SIMBOT NEU 11.87 Std Zone 16: Zwischenhalt grill (nach 1 min)
+SIMBOT NEU 11.93 Std Zone 16: Wunsch krabben_hut 0 (nach 4 min)
+SIMBOT GELD 12.00 Std Zone 16: 82.8 K da, 3 Wünsche, der billigste 77.7 K, Level fehlt 1
+SIMBOT axt=Episch z16 +5
+SIMBOT h=12 zone=16 lvl=30 geld=82.8 K werkzeug=40 Turbo-Säge rucksack=147 muehle=43 helfer=5 baeume=346 schlaege/baum=3.5 verkauf/min=2.92 K sonst/min=1.80 K
+SIMBOT VERDIENT h=12 gesamt=1783845 preis1=23.41
+SIMBOT HELFER h=12 zone=16 crew=5 helfer/min=870 verkauf/min=2.92 K sonst/min=1.80 K anteil=18.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=12 zone=16 0.83 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=30 axtlevel=20 wetz=0 fest=6.13 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=12 zone=16 mal 20.61, Bäume mal 24.00
+MESS alt 1.857 neu 1.784 max alt 2.86 neu 2.71
+SIMBOT SONST h=12 23x 1.00 K, 9x 1.50 K, 9x 850, 1x 6.00 K, 8x 600, 9x 500
+SIMBOT TECHNIK h=12 knoten=13112 verwaist=1 objekte=30837 dateien=6185 speicher=504.1 MB stand=72 KB in 3.8 ms
+SIMBOT WUCHS h=12 jukebox.daten 3618>6705, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, meldungen.oft 331>2362, stationen._tc_c 1546>2904, stationen._tc_b 1546>2904, stationen._tc_m 1546>2904, stationen._tc_src 3503>4809, prog.zeitung 0>1281, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.fk_platz 232>757, prog.ruhm 0>504, main.drop_zone 90>488, main.drop_val 90>488, main.drops 90>488, prog.musiker 54>430, prog.book 240>612, zonen._roh_cache 35>346, prog.upg 125>425, prog.upg_von 142>442, prog.hoch 40>332, zonen._site_cache 31>292, sammler.seit 2>257
+SIMBOT NEU 12.06 Std Zone 16: Fund Ecke 16 a (nach 8 min)
+SIMBOT GELD 12.17 Std Zone 16: 160 K da, 3 Wünsche, der billigste 77.7 K, Level fehlt 0
+SIMBOT NEU 12.18 Std Zone 16: Wächter (nach 7 min)
+SIMBOT 12.18 Std: Wächter vor Zone 17 gefällt
+SIMBOT NEU 12.18 Std Zone 16: Zwischenhalt frosch (nach 0 min)
+SIMBOT NEU 12.31 Std Zone 16: Fund Ecke 16 b (nach 8 min)
+SIMBOT GELD 12.33 Std Zone 16: 193 K da, 4 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 12.34 Std Zone 17: Zone 17 (nach 2 min)
+SIMBOT ZONE 17 nach 12.34 Std (lvl 31, werkzeug 40 Turbo-Säge, rucksack 145)
+SIMBOT NEU 12.34 Std Zone 17: Wunsch drachen_baby 1 (nach 0 min)
+SIMBOT NEU 12.36 Std Zone 17: Wunsch schaukelstuhl 1 (nach 1 min)
+SIMBOT NEU 12.49 Std Zone 17: Zwischenhalt asche (nach 8 min)
+SIMBOT GELD 12.50 Std Zone 17: 204 K da, 4 Wünsche, der billigste 28.2 K, Level fehlt 2
+SIMBOT NEU 12.54 Std Zone 17: Wunsch drachen_baby 2 (nach 3 min)
+SIMBOT NEU 12.56 Std Zone 17: Wunsch schaukelstuhl 2 (nach 1 min)
+SIMBOT GELD 12.67 Std Zone 17: 90.1 K da, 3 Wünsche, der billigste 70.4 K, Level fehlt 2
+SIMBOT NEU 12.67 Std Zone 17: Ausbau rucksack 4 (nach 7 min)
+SIMBOT NEU 12.72 Std Zone 17: Zwischenhalt spur (nach 3 min)
+SIMBOT NEU 12.75 Std Zone 17: Wunsch drachen_baby 3 (nach 2 min)
+SIMBOT NEU 12.76 Std Zone 17: Wunsch schaukelstuhl 3 (nach 1 min)
+SIMBOT GELD 12.83 Std Zone 17: 86.2 K da, 8 Wünsche, der billigste 5.39 K, Level fehlt 2
+SIMBOT NEU 12.89 Std Zone 17: Zwischenhalt blumen (nach 8 min)
+SIMBOT NEU 12.95 Std Zone 17: Wunsch drachen_baby 0 (nach 3 min)
+SIMBOT NEU 12.96 Std Zone 17: Wunsch schaukelstuhl 0 (nach 1 min)
+SIMBOT GELD 13.00 Std Zone 17: 80.4 K da, 4 Wünsche, der billigste 70.4 K, Level fehlt 1
+SIMBOT axt=Episch z17 +5
+SIMBOT h=13 zone=17 lvl=32 geld=80.4 K werkzeug=40 Turbo-Säge rucksack=161 muehle=45 helfer=5 baeume=289 schlaege/baum=4.3 verkauf/min=3.13 K sonst/min=2.67 K
+SIMBOT VERDIENT h=13 gesamt=1992841 preis1=24.81
+SIMBOT HELFER h=13 zone=17 crew=5 helfer/min=1.26 K verkauf/min=3.13 K sonst/min=2.67 K anteil=21.8% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=13 zone=17 0.97 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=32 axtlevel=21 wetz=0 fest=6.44 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=13 zone=17 mal 21.65, Bäume mal 25.19
+MESS alt 1.442 neu 1.404 max alt 2.39 neu 2.27
+SIMBOT SONST h=13 65x 1.00 K, 10x 1.50 K, 9x 750, 7x 800, 2x 2.00 K, 10x 400
+SIMBOT TECHNIK h=13 knoten=13326 verwaist=1 objekte=31223 dateien=6240 speicher=507.3 MB stand=75 KB in 3.8 ms
+SIMBOT WUCHS h=13 jukebox.daten 3618>6705, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, meldungen.oft 331>2443, stationen._tc_c 1546>2922, stationen._tc_b 1546>2922, stationen._tc_m 1546>2922, stationen._tc_src 3503>4834, prog.zeitung 0>1318, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.fk_platz 232>757, prog.ruhm 0>504, prog.musiker 54>458, main.drop_zone 90>480, main.drop_val 90>480, main.drops 90>480, prog.book 240>624, zonen._roh_cache 35>370, sammler.seit 2>317, prog.hoch 40>355, prog.upg 125>427, prog.upg_von 142>444, prog.wuensche 0>290
+SIMBOT NEU 13.07 Std Zone 17: Wunder 17 (nach 7 min)
+SIMBOT WUNDER 17 wach nach 13.07 Std
+SIMBOT NEU 13.07 Std Zone 17: Fähigkeit Holzfäller-Wut 2 (nach 0 min)
+SIMBOT GELD 13.17 Std Zone 17: 12.1 K da, 3 Wünsche, der billigste 70.4 K, Level fehlt 1
+SIMBOT NEU 13.21 Std Zone 17: Zwischenhalt nuss (nach 8 min)
+SIMBOT GELD 13.33 Std Zone 17: 14.1 K da, 3 Wünsche, der billigste 73.6 K, Level fehlt 1
+SIMBOT NEU 13.34 Std Zone 17: Fund Müde Wurzel (nach 8 min)
+SIMBOT NEU 13.47 Std Zone 17: Fund Flüster-Baum (nach 8 min)
+SIMBOT GELD 13.50 Std Zone 17: 46.0 K da, 3 Wünsche, der billigste 73.6 K, Level fehlt 0
+SIMBOT NEU 13.54 Std Zone 17: Wächter (nach 4 min)
+SIMBOT 13.54 Std: Wächter vor Zone 18 gefällt
+SIMBOT GELD 13.67 Std Zone 17: 82.9 K da, 4 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 13.67 Std Zone 17: Fund Ecke 17 a (nach 8 min)
+SIMBOT NEU 13.70 Std Zone 18: Zone 18 (nach 1 min)
+SIMBOT ZONE 18 nach 13.70 Std (lvl 33, werkzeug 40 Turbo-Säge, rucksack 161)
+SIMBOT NEU 13.70 Std Zone 18: Wunsch riesen_katze 1 (nach 0 min)
+SIMBOT NEU 13.83 Std Zone 18: Zwischenhalt klang (nach 8 min)
+SIMBOT GELD 13.83 Std Zone 18: 194 K da, 5 Wünsche, der billigste 34.8 K, Level fehlt 2
+SIMBOT NEU 13.90 Std Zone 18: Wunsch riesen_katze 2 (nach 4 min)
+SIMBOT NEU 13.97 Std Zone 18: Laser-Säge (nach 4 min)
+SIMBOT GELD 14.00 Std Zone 18: 43.7 K da, 5 Wünsche, der billigste 47.3 K, Level fehlt 2
+SIMBOT axt=Episch z18 +5
+SIMBOT h=14 zone=18 lvl=33 geld=43.7 K werkzeug=45 Laser-Säge rucksack=161 muehle=47 helfer=5 baeume=311 schlaege/baum=3.9 verkauf/min=2.22 K sonst/min=3.66 K
+SIMBOT VERDIENT h=14 gesamt=2246826 preis1=26.26
+SIMBOT HELFER h=14 zone=18 crew=5 helfer/min=1.75 K verkauf/min=2.22 K sonst/min=3.66 K anteil=29.8% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=14 zone=18 0.88 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=33 axtlevel=21 wetz=0 fest=6.51 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=14 zone=18 mal 21.87, Bäume mal 25.31
+MESS alt 1.131 neu 1.130 max alt 1.26 neu 1.25
+SIMBOT SONST h=14 1x 50.0 K, 37x 1.00 K, 19x 1.50 K, 10x 800, 9x 850, 2x 3.00 K
+SIMBOT TECHNIK h=14 knoten=13500 verwaist=1 objekte=31527 dateien=6240 speicher=510.2 MB stand=78 KB in 4.0 ms
+SIMBOT WUCHS h=14 jukebox.daten 3618>6705, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, meldungen.oft 331>2521, prog.zeitung 0>1355, stationen._tc_m 1546>2897, stationen._tc_b 1546>2897, stationen._tc_c 1546>2897, stationen._tc_src 3503>4819, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.fk_platz 232>757, prog.ruhm 0>504, prog.musiker 54>487, prog.book 240>636, main.drops 90>478, main.drop_val 90>478, main.drop_zone 90>478, zonen._roh_cache 35>392, prog.hoch 40>377, prog.upg_von 142>444, prog.upg 125>427, prog.wn 12>312, prog.wuensche 0>290
+SIMBOT NEU 14.10 Std Zone 18: Fund Funkel-Grotte (nach 8 min)
+SIMBOT NEU 14.10 Std Zone 18: Wunsch riesen_katze 3 (nach 0 min)
+SIMBOT NEU 14.14 Std Zone 18: Fähigkeit Wirbelwind 1 (nach 3 min)
+SIMBOT GELD 14.17 Std Zone 18: 31.2 K da, 4 Wünsche, der billigste 64.4 K, Level fehlt 2
+SIMBOT NEU 14.28 Std Zone 18: Zwischenhalt licht (nach 8 min)
+SIMBOT NEU 14.30 Std Zone 18: Wunsch riesen_katze 0 (nach 2 min)
+SIMBOT NEU 14.31 Std Zone 18: Wunder 18 (nach 1 min)
+SIMBOT WUNDER 18 wach nach 14.31 Std
+SIMBOT GELD 14.33 Std Zone 18: 60.0 K da, 5 Wünsche, der billigste 64.4 K, Level fehlt 1
+SIMBOT NEU 14.44 Std Zone 18: Zwischenhalt stein (nach 8 min)
+SIMBOT GELD 14.50 Std Zone 18: 98.7 K da, 5 Wünsche, der billigste 64.4 K, Level fehlt 1
+SIMBOT NEU 14.50 Std Zone 18: Wunsch riesen_lampe 1 (nach 3 min)
+SIMBOT NEU 14.64 Std Zone 18: Fund Ecke 18 a (nach 8 min)
+SIMBOT GELD 14.67 Std Zone 18: 54.8 K da, 4 Wünsche, der billigste 160 K, Level fehlt 1
+SIMBOT NEU 14.69 Std Zone 18: Ausbau muehle 4 (nach 3 min)
+SIMBOT NEU 14.70 Std Zone 18: Wunsch riesen_lampe 2 (nach 1 min)
+SIMBOT NEU 14.77 Std Zone 18: Wächter (nach 4 min)
+SIMBOT 14.77 Std: Wächter vor Zone 19 gefällt
+SIMBOT GELD 14.83 Std Zone 18: 50.1 K da, 10 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 14.90 Std Zone 18: Wunsch riesen_lampe 3 (nach 8 min)
+SIMBOT NEU 14.97 Std Zone 19: Zone 19 (nach 4 min)
+SIMBOT ZONE 19 nach 14.97 Std (lvl 35, werkzeug 45 Laser-Säge, rucksack 165)
+SIMBOT NEU 14.97 Std Zone 19: Wunsch drachen_feuer 1 (nach 0 min)
+SIMBOT NEU 14.99 Std Zone 19: Wunsch kettenflieger 1 (nach 1 min)
+SIMBOT GELD 15.00 Std Zone 19: 238 K da, 11 Wünsche, der billigste 5.39 K, Level fehlt 2
+SIMBOT axt=Episch z18 +5
+SIMBOT h=15 zone=19 lvl=35 geld=238 K werkzeug=45 Laser-Säge rucksack=165 muehle=50 helfer=5 baeume=277 schlaege/baum=3.3 verkauf/min=9.22 K sonst/min=3.12 K
+SIMBOT VERDIENT h=15 gesamt=2609501 preis1=28.26
+SIMBOT HELFER h=15 zone=19 crew=5 helfer/min=1.91 K verkauf/min=9.22 K sonst/min=3.12 K anteil=15.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=15 zone=19 0.75 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=35 axtlevel=21 wetz=0 fest=6.64 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=15 zone=19 mal 22.31, Bäume mal 25.38
+MESS alt 2.954 neu 2.659 max alt 3.42 neu 2.90
+SIMBOT SONST h=15 22x 1.50 K, 28x 1.00 K, 15x 850, 21x 600, 11x 950, 5x 2.00 K
+SIMBOT TECHNIK h=15 knoten=13789 verwaist=1 objekte=31932 dateien=6240 speicher=511.2 MB stand=81 KB in 3.8 ms
+SIMBOT WUCHS h=15 jukebox.daten 3618>6705, baustellen.orte_neu 7027>9482, baustellen.orte 7027>9482, meldungen.oft 331>2609, prog.zeitung 0>1395, stationen._tc_c 1546>2932, stationen._tc_b 1546>2932, stationen._tc_m 1546>2932, stationen._tc_src 3503>4877, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.ruhm 0>526, prog.fk_platz 232>757, prog.musiker 54>515, prog.book 240>648, main.drop_zone 90>492, main.drop_val 90>492, main.drops 90>492, zonen._roh_cache 35>415, prog.hoch 40>399, prog.wn 12>328, prog.wuensche 0>310, zonen._site_cache 31>334, prog.upg 125>427
+SIMBOT NEU 15.11 Std Zone 19: Wunsch riesen_lampe 0 (nach 7 min)
+SIMBOT NEU 15.17 Std Zone 19: Waffe Sägen-Werfer (nach 4 min)
+SIMBOT GELD 15.17 Std Zone 19: 57.3 K da, 5 Wünsche, der billigste 78.6 K, Level fehlt 2
+SIMBOT NEU 15.17 Std Zone 19: Wunsch drachen_feuer 2 (nach 0 min)
+SIMBOT NEU 15.19 Std Zone 19: Wunsch kettenflieger 2 (nach 1 min)
+SIMBOT NEU 15.32 Std Zone 19: Zwischenhalt affen (nach 8 min)
+SIMBOT GELD 15.33 Std Zone 19: 75.1 K da, 5 Wünsche, der billigste 78.6 K, Level fehlt 2
+SIMBOT NEU 15.34 Std Zone 19: Quanten-Säge (nach 1 min)
+SIMBOT NEU 15.37 Std Zone 19: Wunsch drachen_feuer 3 (nach 2 min)
+SIMBOT NEU 15.39 Std Zone 19: Wunsch kettenflieger 3 (nach 1 min)
+SIMBOT GELD 15.50 Std Zone 19: 131 K da, 5 Wünsche, der billigste 145 K, Level fehlt 1
+SIMBOT NEU 15.52 Std Zone 19: Fund Mondtheater (nach 8 min)
+SIMBOT NEU 15.56 Std Zone 19: Zwischenhalt rennen (nach 2 min)
+SIMBOT NEU 15.57 Std Zone 19: Wunsch drachen_feuer 0 (nach 1 min)
+SIMBOT NEU 15.59 Std Zone 19: Wunsch kettenflieger 0 (nach 1 min)
+SIMBOT GELD 15.67 Std Zone 19: 208 K da, 5 Wünsche, der billigste 145 K, Level fehlt 1
+SIMBOT NEU 15.72 Std Zone 19: Wunder 19 (nach 8 min)
+SIMBOT WUNDER 19 wach nach 15.72 Std
+SIMBOT NEU 15.72 Std Zone 19: Fähigkeit Erdstampfer 4 (nach 0 min)
+SIMBOT NEU 15.79 Std Zone 19: Wunsch gluehglas 1 (nach 4 min)
+SIMBOT GELD 15.83 Std Zone 19: 70.9 K da, 4 Wünsche, der billigste 197 K, Level fehlt 0
+SIMBOT NEU 15.88 Std Zone 19: Wächter (nach 5 min)
+SIMBOT 15.88 Std: Wächter vor Zone 20 gefällt
+SIMBOT NEU 15.99 Std Zone 19: Wunsch gluehglas 2 (nach 7 min)
+SIMBOT GELD 16.00 Std Zone 19: 88.5 K da, 5 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT axt=Episch z19 +5
+SIMBOT h=16 zone=19 lvl=37 geld=88.5 K werkzeug=50 Quanten-Säge rucksack=173 muehle=53 helfer=5 baeume=254 schlaege/baum=3.9 verkauf/min=11.7 K sonst/min=4.58 K
+SIMBOT VERDIENT h=16 gesamt=2899922 preis1=34.20
+SIMBOT HELFER h=16 zone=19 crew=5 helfer/min=2.76 K verkauf/min=11.7 K sonst/min=4.58 K anteil=17.0% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", " L3"]
+SIMBOT HACKZEIT h=16 zone=19 0.87 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=37 axtlevel=22 wetz=0 fest=6.97 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=16 zone=19 mal 23.44, Bäume mal 25.38
+MESS alt 3.222 neu 3.005 max alt 3.84 neu 3.56
+SIMBOT SONST h=16 63x 1.50 K, 19x 2.00 K, 26x 1.00 K, 6x 3.00 K, 4x 3.50 K, 3x 4.50 K
+SIMBOT TECHNIK h=16 knoten=13672 verwaist=1 objekte=31817 dateien=6240 speicher=511.9 MB stand=86 KB in 3.9 ms
+SIMBOT WUCHS h=16 jukebox.daten 3618>6705, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, meldungen.oft 331>2690, stationen._tc_c 1546>2932, stationen._tc_b 1546>2932, stationen._tc_m 1546>2932, stationen._tc_src 3503>4877, prog.zeitung 0>1361, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.fk_platz 232>757, prog.ruhm 0>525, prog.musiker 54>515, prog.book 240>660, main.drop_zone 90>497, main.drop_val 90>497, main.drops 90>497, zonen._roh_cache 35>423, prog.wuensche 0>372, sammler.seit 2>368, prog.hoch 40>399, prog.wn 12>345, zonen._site_cache 31>339
+SIMBOT NEU 16.12 Std Zone 19: Fund Ecke 19 a (nach 8 min)
+SIMBOT NEU 16.14 Std Zone 19: Zwischenhalt kitz (nach 1 min)
+SIMBOT GELD 16.17 Std Zone 19: 137 K da, 5 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 16.17 Std Zone 20: Zone 20 (nach 2 min)
+SIMBOT ZONE 20 nach 16.17 Std (lvl 37, werkzeug 50 Quanten-Säge, rucksack 173)
+SIMBOT NEU 16.19 Std Zone 20: Wunsch gluehglas 3 (nach 1 min)
+SIMBOT NEU 16.32 Std Zone 20: Zwischenhalt wolke (nach 8 min)
+SIMBOT GELD 16.33 Std Zone 20: 529 K da, 6 Wünsche, der billigste 52.9 K, Level fehlt 2
+SIMBOT NEU 16.37 Std Zone 20: Fähigkeit Abprall-Axt 1 (nach 3 min)
+SIMBOT NEU 16.39 Std Zone 20: Wunsch gluehglas 0 (nach 1 min)
+SIMBOT GELD 16.50 Std Zone 20: 65.1 K da, 4 Wünsche, der billigste 131 K, Level fehlt 2
+SIMBOT NEU 16.53 Std Zone 20: Fund Holzwal (nach 8 min)
+SIMBOT NEU 16.53 Std Zone 20: Zwischenhalt glocken (nach 0 min)
+SIMBOT NEU 16.59 Std Zone 20: Wunsch pilz_kapelle 1 (nach 4 min)
+SIMBOT GELD 16.67 Std Zone 20: 98.3 K da, 5 Wünsche, der billigste 179 K, Level fehlt 1
+SIMBOT NEU 16.72 Std Zone 20: Wunder 20 (nach 8 min)
+SIMBOT WUNDER 20 wach nach 16.72 Std
+SIMBOT NEU 16.72 Std Zone 20: Ausbau garage 4 (nach 0 min)
+SIMBOT NEU 16.79 Std Zone 20: Wunsch pilz_kapelle 2 (nach 4 min)
+SIMBOT GELD 16.83 Std Zone 20: 116 K da, 9 Wünsche, der billigste 5.39 K, Level fehlt 1
+SIMBOT NEU 16.93 Std Zone 20: Fund Ecke 20 a (nach 8 min)
+SIMBOT NEU 16.93 Std Zone 20: Zwischenhalt eule (nach 0 min)
+SIMBOT NEU 16.96 Std Zone 20: Fähigkeit Holz-Sog 3 (nach 2 min)
+SIMBOT NEU 16.96 Std Zone 20: Fähigkeit Wirbelwind 2 (nach 0 min)
+SIMBOT NEU 17.00 Std Zone 20: Wunsch pilz_kapelle 3 (nach 2 min)
+SIMBOT GELD 17.00 Std Zone 20: 37.5 K da, 4 Wünsche, der billigste 179 K, Level fehlt 1
+SIMBOT axt=Episch z20 +5
+SIMBOT h=17 zone=20 lvl=38 geld=37.5 K werkzeug=50 Quanten-Säge rucksack=179 muehle=55 helfer=5 baeume=322 schlaege/baum=3.4 verkauf/min=15.8 K sonst/min=5.52 K
+SIMBOT VERDIENT h=17 gesamt=3493432 preis1=36.00
+SIMBOT HELFER h=17 zone=20 crew=5 helfer/min=2.75 K verkauf/min=15.8 K sonst/min=5.52 K anteil=12.9% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=17 zone=20 0.77 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=38 axtlevel=22 wetz=0 fest=7.04 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=17 zone=20 mal 23.68, Bäume mal 25.38
+MESS alt 2.273 neu 2.167 max alt 3.00 neu 2.83
+SIMBOT SONST h=17 68x 1.50 K, 1x 50.0 K, 16x 2.00 K, 4x 5.00 K, 20x 1.00 K, 7x 2.50 K
+SIMBOT TECHNIK h=17 knoten=13855 verwaist=1 objekte=32171 dateien=6288 speicher=516.0 MB stand=91 KB in 4.1 ms
+SIMBOT WUCHS h=17 jukebox.daten 3618>6705, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, meldungen.oft 331>2769, stationen._tc_src 3503>4911, stationen._tc_m 1546>2950, stationen._tc_c 1546>2950, stationen._tc_b 1546>2950, prog.zeitung 0>1361, prog.momente 132>843, prog.campfilm 166>862, prog.gebaut 150>766, prog.ruhm 0>525, prog.fk_platz 232>757, prog.musiker 54>544, prog.book 240>672, zonen._roh_cache 35>449, main.drops 90>483, main.drop_val 90>483, main.drop_zone 90>483, prog.wuensche 0>389, prog.hoch 40>421, prog.wn 12>377, sammler.seit 2>342, zonen._site_cache 31>359
+SIMBOT NEU 17.13 Std Zone 20: Fund Ecke 20 b (nach 8 min)
+SIMBOT GELD 17.17 Std Zone 20: 77.9 K da, 5 Wünsche, der billigste 179 K, Level fehlt 0
+SIMBOT NEU 17.20 Std Zone 20: Wächter (nach 4 min)
+SIMBOT 17.20 Std: Wächter vor Zone 21 gefällt
+SIMBOT NEU 17.20 Std Zone 20: Wunsch pilz_kapelle 4 (nach 0 min)
+SIMBOT NEU 17.33 Std Zone 20: Fund Leute 20 (nach 8 min)
+SIMBOT GELD 17.33 Std Zone 20: 122 K da, 6 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 17.37 Std Zone 21: Zone 21 (nach 3 min)
+SIMBOT ZONE 21 nach 17.37 Std (lvl 39, werkzeug 50 Quanten-Säge, rucksack 177)
+SIMBOT NEU 17.38 Std Zone 21: Wunsch sumo 1 (nach 0 min)
+SIMBOT NEU 17.40 Std Zone 21: Wunsch pilz_kapelle 0 (nach 1 min)
+SIMBOT GELD 17.50 Std Zone 21: 190 K da, 6 Wünsche, der billigste 65.2 K, Level fehlt 2
+SIMBOT NEU 17.53 Std Zone 21: Plasma-Säge (nach 8 min)
+SIMBOT NEU 17.55 Std Zone 21: Große Knospe [1, 0] (nach 1 min)
+SIMBOT NEU 17.58 Std Zone 21: Wunsch sumo 2 (nach 2 min)
+SIMBOT GELD 17.67 Std Zone 21: 154 K da, 6 Wünsche, der billigste 162 K, Level fehlt 1
+SIMBOT NEU 17.71 Std Zone 21: Zwischenhalt hase (nach 8 min)
+SIMBOT NEU 17.76 Std Zone 21: Große Knospe [2, 0] (nach 3 min)
+SIMBOT NEU 17.78 Std Zone 21: Wunsch sumo 3 (nach 1 min)
+SIMBOT GELD 17.83 Std Zone 21: 188 K da, 6 Wünsche, der billigste 162 K, Level fehlt 1
+SIMBOT NEU 17.91 Std Zone 21: Wunder 21 (nach 8 min)
+SIMBOT WUNDER 21 wach nach 17.91 Std
+SIMBOT NEU 17.98 Std Zone 21: Wunsch sumo 4 (nach 4 min)
+SIMBOT GELD 18.00 Std Zone 21: 460 K da, 6 Wünsche, der billigste 300 K, Level fehlt 1
+SIMBOT axt=Episch z21 +5
+SIMBOT h=18 zone=21 lvl=40 geld=460 K werkzeug=55 Plasma-Säge rucksack=183 muehle=59 helfer=5 baeume=347 schlaege/baum=3.1 verkauf/min=20.6 K sonst/min=5.15 K
+SIMBOT VERDIENT h=18 gesamt=4037585 preis1=39.08
+SIMBOT HELFER h=18 zone=21 crew=5 helfer/min=2.99 K verkauf/min=20.6 K sonst/min=5.15 K anteil=11.6% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=18 zone=21 0.71 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=40 axtlevel=22 wetz=0 fest=7.18 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=18 zone=21 mal 24.15, Bäume mal 36.88
+MESS alt 2.743 neu 2.594 max alt 2.87 neu 2.71
+SIMBOT SONST h=18 85x 1.50 K, 12x 2.00 K, 9x 2.50 K, 17x 1.00 K, 3x 4.00 K, 3x 3.00 K
+SIMBOT TECHNIK h=18 knoten=14144 verwaist=1 objekte=32632 dateien=6288 speicher=518.2 MB stand=94 KB in 4.5 ms
+SIMBOT WUCHS h=18 jukebox.daten 3618>6705, meldungen.oft 331>2841, baustellen.orte_neu 7027>9482, baustellen.orte 7027>9482, stationen._tc_src 3503>4954, stationen._tc_c 1546>2921, stationen._tc_b 1546>2921, stationen._tc_m 1546>2921, prog.zeitung 0>1367, prog.momente 132>957, prog.campfilm 166>862, prog.gebaut 150>766, prog.ruhm 0>526, prog.fk_platz 232>757, prog.musiker 54>571, zonen._roh_cache 35>500, prog.book 240>684, prog.wuensche 0>409, prog.hoch 40>443, main.drop_zone 90>491, main.drop_val 90>491, main.drops 90>491, prog.wn 12>384, zonen._site_cache 31>393, sammler.seit 2>344
+SIMBOT NEU 18.09 Std Zone 21: Große Knospe [3, 0] (nach 7 min)
+SIMBOT NEU 18.12 Std Zone 21: Zwischenhalt torte (nach 1 min)
+SIMBOT GELD 18.17 Std Zone 21: 552 K da, 6 Wünsche, der billigste 300 K, Level fehlt 1
+SIMBOT NEU 18.18 Std Zone 21: Wunsch sumo 0 (nach 4 min)
+SIMBOT NEU 18.25 Std Zone 21: Fähigkeit Holz-Sog 4 (nach 4 min)
+SIMBOT GELD 18.33 Std Zone 21: 138 K da, 5 Wünsche, der billigste 300 K, Level fehlt 0
+SIMBOT NEU 18.34 Std Zone 21: Wächter (nach 5 min)
+SIMBOT 18.34 Std: Wächter vor Zone 22 gefällt
+SIMBOT NEU 18.38 Std Zone 21: Wunsch sumo_huhn 1 (nach 3 min)
+SIMBOT GELD 18.50 Std Zone 21: 181 K da, 6 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 18.51 Std Zone 21: Zwischenhalt lampen (nach 8 min)
+SIMBOT NEU 18.58 Std Zone 21: Wunsch sumo_huhn 2 (nach 4 min)
+SIMBOT NEU 18.65 Std Zone 22: Zone 22 (nach 4 min)
+SIMBOT ZONE 22 nach 18.65 Std (lvl 41, werkzeug 55 Plasma-Säge, rucksack 185)
+SIMBOT NEU 18.65 Std Zone 22: Wunsch riesenrad 1 (nach 0 min)
+SIMBOT GELD 18.67 Std Zone 22: 408 K da, 7 Wünsche, der billigste 80.3 K, Level fehlt 2
+SIMBOT NEU 18.78 Std Zone 22: Zwischenhalt trommeln (nach 8 min)
+SIMBOT NEU 18.78 Std Zone 22: Wunsch sumo_huhn 3 (nach 0 min)
+SIMBOT GELD 18.83 Std Zone 22: 440 K da, 7 Wünsche, der billigste 80.3 K, Level fehlt 2
+SIMBOT NEU 18.85 Std Zone 22: Wunsch riesenrad 2 (nach 4 min)
+SIMBOT NEU 18.89 Std Zone 22: Opas Axt Stufe 5 (nach 2 min)
+SIMBOT NEU 18.89 Std Zone 22: Ausbau werkbank 4 (nach 0 min)
+SIMBOT NEU 18.99 Std Zone 22: Wunsch sumo_huhn 4 (nach 6 min)
+SIMBOT GELD 19.00 Std Zone 22: 81.7 K da, 12 Wünsche, der billigste 5.39 K, Level fehlt 2
+SIMBOT axt=Legendär z22 +5
+SIMBOT h=19 zone=22 lvl=41 geld=81.7 K werkzeug=55 Plasma-Säge rucksack=187 muehle=60 helfer=5 baeume=215 schlaege/baum=4.3 verkauf/min=3.18 K sonst/min=5.17 K
+SIMBOT VERDIENT h=19 gesamt=4538577 preis1=40.39
+SIMBOT HELFER h=19 zone=22 crew=5 helfer/min=3.13 K verkauf/min=3.18 K sonst/min=5.17 K anteil=37.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=19 zone=22 0.96 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=41 axtlevel=22 wetz=0 fest=7.26 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=19 zone=22 mal 24.39, Bäume mal 48.96
+MESS alt 1.019 neu 1.019 max alt 1.02 neu 1.02
+SIMBOT SONST h=19 82x 1.50 K, 12x 2.50 K, 4x 5.00 K, 4x 3.00 K, 11x 1.00 K, 2x 5.50 K
+SIMBOT TECHNIK h=19 knoten=14298 verwaist=1 objekte=32925 dateien=6288 speicher=519.4 MB stand=97 KB in 4.2 ms
+SIMBOT WUCHS h=19 jukebox.daten 3618>6705, meldungen.oft 331>2893, baustellen.orte_neu 7027>9482, baustellen.orte 7027>9482, stationen._tc_src 3503>4919, prog.zeitung 0>1367, stationen._tc_c 1546>2903, stationen._tc_b 1546>2903, stationen._tc_m 1546>2903, prog.momente 132>957, prog.campfilm 166>862, prog.gebaut 150>766, prog.musiker 54>600, prog.ruhm 0>526, prog.fk_platz 232>757, zonen._roh_cache 35>518, prog.book 240>696, prog.hoch 40>467, prog.wuensche 0>421, main.drops 90>490, main.drop_val 90>490, main.drop_zone 90>490, prog.wn 12>412, zonen._site_cache 31>408, sammler.seit 2>308
+SIMBOT NEU 19.05 Std Zone 22: Wunsch riesenrad 0 (nach 4 min)
+SIMBOT NEU 19.10 Std Zone 22: Goldkäfer [1, 0] (nach 3 min)
+SIMBOT NEU 19.16 Std Zone 22: Fähigkeit Riesen-Axt 1 (nach 4 min)
+SIMBOT GELD 19.17 Std Zone 22: 58.3 K da, 5 Wünsche, der billigste 209 K, Level fehlt 2
+SIMBOT NEU 19.19 Std Zone 22: Wunsch sumo_huhn 0 (nach 1 min)
+SIMBOT NEU 19.25 Std Zone 22: Wunsch rad_lichter 1 (nach 4 min)
+SIMBOT NEU 19.30 Std Zone 22: Goldkäfer [2, 0] (nach 3 min)
+SIMBOT GELD 19.33 Std Zone 22: 102 K da, 6 Wünsche, der billigste 209 K, Level fehlt 1
+SIMBOT NEU 19.39 Std Zone 22: Wunsch blueten_kanone 1 (nach 5 min)
+SIMBOT NEU 19.41 Std Zone 22: Zwischenhalt fisch (nach 1 min)
+SIMBOT NEU 19.44 Std Zone 22: Wunder 22 (nach 2 min)
+SIMBOT WUNDER 22 wach nach 19.44 Std
+SIMBOT NEU 19.45 Std Zone 22: Wunsch rad_lichter 2 (nach 1 min)
+SIMBOT GELD 19.50 Std Zone 22: 140 K da, 6 Wünsche, der billigste 209 K, Level fehlt 1
+SIMBOT NEU 19.59 Std Zone 22: Fund Wurzelturm (nach 8 min)
+SIMBOT NEU 19.59 Std Zone 22: Wunsch blueten_kanone 2 (nach 0 min)
+SIMBOT NEU 19.60 Std Zone 22: Zwischenhalt taler (nach 1 min)
+SIMBOT NEU 19.63 Std Zone 22: Goldkäfer [3, 0] (nach 2 min)
+SIMBOT NEU 19.65 Std Zone 22: Wunsch rad_lichter 0 (nach 2 min)
+SIMBOT GELD 19.67 Std Zone 22: 170 K da, 6 Wünsche, der billigste 209 K, Level fehlt 1
+SIMBOT NEU 19.77 Std Zone 22: Donner-Säge (nach 7 min)
+SIMBOT NEU 19.79 Std Zone 22: Wunsch blueten_kanone 0 (nach 1 min)
+SIMBOT GELD 19.83 Std Zone 22: 127 K da, 6 Wünsche, der billigste 272 K, Level fehlt 1
+SIMBOT NEU 19.92 Std Zone 22: Fund Ecke 22 a (nach 8 min)
+SIMBOT GELD 20.00 Std Zone 22: 197 K da, 6 Wünsche, der billigste 272 K, Level fehlt 0
+SIMBOT axt=Legendär z22 +5
+SIMBOT h=20 zone=22 lvl=43 geld=197 K werkzeug=60 Donner-Säge rucksack=191 muehle=61 helfer=5 baeume=282 schlaege/baum=1.8 verkauf/min=17.9 K sonst/min=5.23 K
+SIMBOT VERDIENT h=20 gesamt=4852124 preis1=41.01
+SIMBOT HELFER h=20 zone=22 crew=5 helfer/min=3.14 K verkauf/min=17.9 K sonst/min=5.23 K anteil=13.6% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=20 zone=22 0.41 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=43 axtlevel=22 wetz=0 fest=7.40 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=20 zone=22 mal 24.88, Bäume mal 48.96
+MESS alt 2.628 neu 2.485 max alt 2.80 neu 2.64
+SIMBOT SONST h=20 81x 1.50 K, 14x 2.50 K, 20x 1.00 K, 9x 2.00 K, 5x 3.00 K, 4x 3.50 K
+SIMBOT TECHNIK h=20 knoten=14228 verwaist=1 objekte=32845 dateien=6288 speicher=520.3 MB stand=104 KB in 4.8 ms
+SIMBOT WUCHS h=20 jukebox.daten 3618>6705, meldungen.oft 331>2948, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, stationen._tc_src 3503>4919, prog.zeitung 0>1373, stationen._tc_m 1546>2903, stationen._tc_b 1546>2903, stationen._tc_c 1546>2903, prog.momente 132>957, prog.campfilm 166>862, prog.gebaut 150>766, prog.musiker 54>600, prog.ruhm 0>526, prog.fk_platz 232>757, prog.wuensche 0>496, zonen._roh_cache 35>518, prog.book 240>696, prog.hoch 40>467, prog.wn 12>429, main.drop_zone 90>472, main.drop_val 90>472, main.drops 90>472, zonen._site_cache 31>408, prog.upg 125>431
+SIMBOT NEU 20.05 Std Zone 22: Fund Ecke 22 b (nach 8 min)
+SIMBOT NEU 20.07 Std Zone 22: Wächter (nach 1 min)
+SIMBOT 20.07 Std: Wächter vor Zone 23 gefällt
+SIMBOT GELD 20.17 Std Zone 22: 236 K da, 7 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 20.21 Std Zone 22: Fund Leute 22 (nach 8 min)
+SIMBOT NEU 20.26 Std Zone 23: Zone 23 (nach 3 min)
+SIMBOT ZONE 23 nach 20.26 Std (lvl 43, werkzeug 60 Donner-Säge, rucksack 191)
+SIMBOT NEU 20.27 Std Zone 23: Wunsch rad_musik 1 (nach 1 min)
+SIMBOT NEU 20.29 Std Zone 23: Wunsch sternrakete 1 (nach 1 min)
+SIMBOT GELD 20.33 Std Zone 23: 275 K da, 7 Wünsche, der billigste 99.0 K, Level fehlt 2
+SIMBOT NEU 20.36 Std Zone 23: Sternen-Schmiede [1, 0] (nach 4 min)
+SIMBOT NEU 20.42 Std Zone 23: Zwischenhalt stern (nach 3 min)
+SIMBOT NEU 20.47 Std Zone 23: Wunsch rad_musik 2 (nach 3 min)
+SIMBOT NEU 20.49 Std Zone 23: Wunsch sternrakete 2 (nach 1 min)
+SIMBOT GELD 20.50 Std Zone 23: 172 K da, 6 Wünsche, der billigste 246 K, Level fehlt 2
+SIMBOT NEU 20.53 Std Zone 23: Sternen-Schmiede [2, 0] (nach 2 min)
+SIMBOT NEU 20.55 Std Zone 23: Wunder 23 (nach 1 min)
+SIMBOT WUNDER 23 wach nach 20.55 Std
+SIMBOT GELD 20.67 Std Zone 23: 247 K da, 8 Wünsche, der billigste 246 K, Level fehlt 1
+SIMBOT NEU 20.67 Std Zone 23: Wunsch rad_musik 0 (nach 7 min)
+SIMBOT NEU 20.69 Std Zone 23: Wunsch sternrakete 0 (nach 1 min)
+SIMBOT NEU 20.76 Std Zone 23: Sternen-Schmiede [3, 0] (nach 4 min)
+SIMBOT NEU 20.82 Std Zone 23: Zwischenhalt mond (nach 4 min)
+SIMBOT GELD 20.83 Std Zone 23: 449 K da, 8 Wünsche, der billigste 335 K, Level fehlt 1
+SIMBOT NEU 20.87 Std Zone 23: Ausbau huette 4 (nach 3 min)
+SIMBOT NEU 21.00 Std Zone 23: Fund Schlafende Inseln (nach 8 min)
+SIMBOT GELD 21.00 Std Zone 23: 491 K da, 14 Wünsche, der billigste 533, Level fehlt 1
+SIMBOT axt=Legendär z23 +5
+SIMBOT h=21 zone=23 lvl=44 geld=491 K werkzeug=60 Donner-Säge rucksack=197 muehle=64 helfer=5 baeume=399 schlaege/baum=1.7 verkauf/min=14.1 K sonst/min=9.11 K
+SIMBOT VERDIENT h=21 gesamt=5444667 preis1=43.63
+SIMBOT HELFER h=21 zone=23 crew=5 helfer/min=4.95 K verkauf/min=14.1 K sonst/min=9.11 K anteil=21.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=21 zone=23 0.39 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=44 axtlevel=22 wetz=0 fest=7.48 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=21 zone=23 mal 25.13, Bäume mal 64.89
+MESS alt 3.248 neu 2.816 max alt 3.61 neu 2.93
+SIMBOT SONST h=21 83x 1.50 K, 1x 100 K, 25x 2.50 K, 22x 2.00 K, 8x 3.00 K, 6x 3.50 K
+SIMBOT TECHNIK h=21 knoten=14541 verwaist=1 objekte=33302 dateien=6288 speicher=522.5 MB stand=110 KB in 5.0 ms
+SIMBOT WUCHS h=21 jukebox.daten 3618>6555, meldungen.oft 331>3010, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, stationen._tc_src 3503>5012, stationen._tc_m 1546>2948, stationen._tc_b 1546>2948, stationen._tc_c 1546>2948, prog.zeitung 0>1367, prog.momente 132>1002, prog.campfilm 166>862, prog.gebaut 150>766, prog.musiker 54>628, prog.wuensche 0>532, prog.ruhm 0>526, prog.fk_platz 232>757, zonen._roh_cache 35>551, prog.book 240>708, prog.hoch 40>490, prog.wn 12>446, main.drop_zone 90>500, main.drop_val 90>500, main.drops 90>500, zonen._site_cache 31>432, sammler.seit 2>358
+SIMBOT NEU 21.06 Std Zone 23: Zwischenhalt schlaf (nach 4 min)
+SIMBOT NEU 21.09 Std Zone 23: Fähigkeit Holzfäller-Wut 3 (nach 2 min)
+SIMBOT GELD 21.17 Std Zone 23: 220 K da, 8 Wünsche, der billigste 335 K, Level fehlt 0
+SIMBOT NEU 21.18 Std Zone 23: Wächter (nach 5 min)
+SIMBOT 21.18 Std: Wächter vor Zone 24 gefällt
+SIMBOT NEU 21.31 Std Zone 23: Fund Ecke 23 a (nach 8 min)
+SIMBOT GELD 21.33 Std Zone 23: 304 K da, 9 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 21.45 Std Zone 23: Fund Ecke 23 b (nach 8 min)
+SIMBOT GELD 21.50 Std Zone 23: 350 K da, 9 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 21.55 Std Zone 24: Zone 24 (nach 6 min)
+SIMBOT ZONE 24 nach 21.55 Std (lvl 45, werkzeug 60 Donner-Säge, rucksack 197)
+SIMBOT NEU 21.56 Std Zone 24: Wunsch feuer_stern 1 (nach 1 min)
+SIMBOT GELD 21.67 Std Zone 24: 361 K da, 9 Wünsche, der billigste 122 K, Level fehlt 2
+SIMBOT NEU 21.69 Std Zone 24: Zwischenhalt prisma (nach 8 min)
+SIMBOT NEU 21.72 Std Zone 24: Kristall-Orgel [1, 0] (nach 1 min)
+SIMBOT NEU 21.76 Std Zone 24: Wunsch feuer_stern 2 (nach 3 min)
+SIMBOT NEU 21.78 Std Zone 24: Wunder 24 (nach 1 min)
+SIMBOT WUNDER 24 wach nach 21.78 Std
+SIMBOT NEU 21.82 Std Zone 24: Kristall-Orgel [2, 0] (nach 2 min)
+SIMBOT GELD 21.83 Std Zone 24: 73.6 K da, 8 Wünsche, der billigste 233 K, Level fehlt 2
+SIMBOT NEU 21.91 Std Zone 24: Kristall-Orgel [3, 0] (nach 5 min)
+SIMBOT NEU 21.92 Std Zone 24: Zwischenhalt spross (nach 1 min)
+SIMBOT NEU 21.96 Std Zone 24: Wunsch feuer_stern 0 (nach 2 min)
+SIMBOT GELD 22.00 Std Zone 24: 173 K da, 8 Wünsche, der billigste 233 K, Level fehlt 1
+SIMBOT axt=Legendär z24 +5
+SIMBOT h=22 zone=24 lvl=46 geld=173 K werkzeug=60 Donner-Säge rucksack=201 muehle=66 helfer=6 baeume=290 schlaege/baum=2.2 verkauf/min=13.6 K sonst/min=6.12 K
+SIMBOT VERDIENT h=22 gesamt=5811838 preis1=45.68
+SIMBOT HELFER h=22 zone=24 crew=6 helfer/min=3.94 K verkauf/min=13.6 K sonst/min=6.12 K anteil=19.9% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3", "traeger L4"]
+SIMBOT HACKZEIT h=22 zone=24 0.51 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=46 axtlevel=22 wetz=0 fest=7.63 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=22 zone=24 mal 25.64, Bäume mal 81.57
+MESS alt 1.741 neu 1.674 max alt 2.64 neu 2.49
+SIMBOT SONST h=22 64x 1.50 K, 20x 2.00 K, 3x 9.50 K, 11x 2.50 K, 6x 3.50 K, 1x 20.0 K
+SIMBOT TECHNIK h=22 knoten=14666 verwaist=1 objekte=33653 dateien=6359 speicher=526.1 MB stand=110 KB in 4.6 ms
+SIMBOT WUCHS h=22 jukebox.daten 3618>6555, meldungen.oft 331>3069, baustellen.orte_neu 7027>9482, baustellen.orte 7027>9482, stationen._tc_src 3503>5023, prog.zeitung 0>1404, stationen._tc_m 1546>2930, stationen._tc_b 1546>2930, stationen._tc_c 1546>2930, prog.momente 132>1052, prog.campfilm 166>862, prog.gebaut 150>766, prog.musiker 54>658, prog.wuensche 0>551, zonen._roh_cache 35>574, prog.ruhm 0>526, prog.fk_platz 232>757, prog.book 240>732, prog.hoch 40>512, prog.wn 12>472, zonen._site_cache 31>445, main.drops 90>459, main.drop_val 90>459, main.drop_zone 90>459, prog.exlog 0>353
+SIMBOT NEU 22.10 Std Zone 24: Fund Ecke 24 a (nach 8 min)
+SIMBOT NEU 22.10 Std Zone 24: Zwischenhalt wicht (nach 0 min)
+SIMBOT NEU 22.13 Std Zone 24: Sternen-Säge (nach 2 min)
+SIMBOT NEU 22.16 Std Zone 24: Wunsch feuer_kapi 1 (nach 2 min)
+SIMBOT GELD 22.17 Std Zone 24: 241 K da, 8 Wünsche, der billigste 304 K, Level fehlt 1
+SIMBOT NEU 22.30 Std Zone 24: Fund Ecke 24 b (nach 8 min)
+SIMBOT NEU 22.30 Std Zone 24: Fähigkeit Abprall-Axt 2 (nach 0 min)
+SIMBOT NEU 22.30 Std Zone 24: Fähigkeit Holzfäller-Wut 4 (nach 0 min)
+SIMBOT GELD 22.33 Std Zone 24: 204 K da, 8 Wünsche, der billigste 413 K, Level fehlt 0
+SIMBOT NEU 22.41 Std Zone 24: Wächter (nach 7 min)
+SIMBOT 22.41 Std: Wächter vor Zone 25 gefällt
+SIMBOT NEU 22.41 Std Zone 24: Wunsch feuer_kapi 2 (nach 0 min)
+SIMBOT GELD 22.50 Std Zone 24: 233 K da, 9 Wünsche, der billigste 0, Level fehlt 0
+SIMBOT NEU 22.55 Std Zone 24: Fund Leute 24 (nach 8 min)
+SIMBOT NEU 22.61 Std Zone 25: Zone 25 (nach 4 min)
+SIMBOT ZONE 25 nach 22.61 Std (lvl 47, werkzeug 65 Sternen-Säge, rucksack 203)
+SIMBOT NEU 22.61 Std Zone 25: Wunsch feuer_kapi 0 (nach 0 min)
+SIMBOT NEU 22.63 Std Zone 25: Wunsch holzriese 1 (nach 1 min)
+SIMBOT GELD 22.67 Std Zone 25: 246 K da, 10 Wünsche, der billigste 32.1 K, Level fehlt 2
+SIMBOT NEU 22.74 Std Zone 25: Lager am Mega-Baum [1, 0] (nach 7 min)
+SIMBOT NEU 22.79 Std Zone 25: Ausbau trophaeen 4 (nach 3 min)
+SIMBOT NEU 22.83 Std Zone 25: Wunsch holzriese 2 (nach 3 min)
+SIMBOT GELD 22.83 Std Zone 25: 58.8 K da, 9 Wünsche, der billigste 278 K, Level fehlt 2
+SIMBOT NEU 22.91 Std Zone 25: Lager am Mega-Baum [2, 0] (nach 5 min)
+SIMBOT NEU 22.97 Std Zone 25: Wunder 25 (nach 4 min)
+SIMBOT WUNDER 25 wach nach 22.97 Std
+SIMBOT NEU 22.97 Std Zone 25: Fähigkeit Wirbelwind 3 (nach 0 min)
+SIMBOT GELD 23.00 Std Zone 25: 207 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT axt=Legendär z25 +5
+SIMBOT h=23 zone=25 lvl=47 geld=207 K werkzeug=65 Sternen-Säge rucksack=207 muehle=70 helfer=6 baeume=454 schlaege/baum=1.8 verkauf/min=71.7 K sonst/min=9.01 K
+SIMBOT VERDIENT h=23 gesamt=6445449 preis1=49.10
+SIMBOT HELFER h=23 zone=25 crew=6 helfer/min=6.54 K verkauf/min=71.7 K sonst/min=9.01 K anteil=8.1% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3", "traeger L6"]
+SIMBOT HACKZEIT h=23 zone=25 0.40 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=47 axtlevel=23 wetz=0 fest=7.93 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=23 zone=25 mal 26.67, Bäume mal 99.00
+MESS alt 2.749 neu 2.599 max alt 2.91 neu 2.75
+SIMBOT SONST h=23 40x 2.00 K, 53x 1.50 K, 23x 2.50 K, 9x 3.50 K, 10x 3.00 K, 3x 7.00 K
+SIMBOT TECHNIK h=23 knoten=12919 verwaist=1 objekte=30164 dateien=6430 speicher=522.8 MB stand=114 KB in 5.1 ms
+SIMBOT WUCHS h=23 jukebox.daten 3618>6705, meldungen.oft 331>3146, baustellen.orte 7027>9482, baustellen.orte_neu 7027>9482, stationen._tc_src 3503>5032, stationen._tc_m 1546>2923, stationen._tc_b 1546>2923, stationen._tc_c 1546>2923, prog.zeitung 0>1376, prog.momente 132>1052, prog.campfilm 166>862, prog.musiker 54>686, prog.gebaut 150>766, prog.wuensche 0>569, zonen._roh_cache 35>585, prog.ruhm 0>527, prog.fk_platz 232>757, prog.book 240>744, prog.hoch 40>536, prog.wn 12>480, zonen._site_cache 31>454, main.drop_zone 90>495, main.drop_val 90>495, main.drops 90>495, prog.exlog 0>353
+SIMBOT NEU 23.03 Std Zone 25: Wunsch holzriese 0 (nach 4 min)
+SIMBOT NEU 23.07 Std Zone 25: Lager am Mega-Baum [3, 1] (nach 2 min)
+SIMBOT GELD 23.17 Std Zone 25: 319 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 23.18 Std Zone 25: Lager am Mega-Baum [3, 2] (nach 6 min)
+SIMBOT NEU 23.23 Std Zone 25: Wunsch riese_hut 1 (nach 3 min)
+SIMBOT NEU 23.28 Std Zone 25: Lager am Mega-Baum [3, 3] (nach 3 min)
+SIMBOT GELD 23.33 Std Zone 25: 360 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 23.36 Std Zone 25: Lager am Mega-Baum [3, 4] (nach 5 min)
+SIMBOT NEU 23.43 Std Zone 25: Wunsch riese_hut 2 (nach 4 min)
+SIMBOT NEU 23.47 Std Zone 25: Lager am Mega-Baum [3, 5] (nach 2 min)
+SIMBOT GELD 23.50 Std Zone 25: 381 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 23.53 Std Zone 25: Lager am Mega-Baum [3, 6] (nach 4 min)
+SIMBOT NEU 23.55 Std Zone 25: Lager am Mega-Baum [3, 7] (nach 1 min)
+SIMBOT NEU 23.63 Std Zone 25: Wunsch riese_hut 0 (nach 5 min)
+SIMBOT NEU 23.67 Std Zone 25: Lager am Mega-Baum [3, 8] (nach 2 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 3.17986860923299, 2: 4.46417025566552, 3: 4.49915906958804, 4: 6.12563027076715, 5: 12.2005881076641, 6: 7.56288609352035, 7: 6.89399226865838, 8: 12.0419839688493, 9: 9.39863129109593, 10: 8.0892298927755, 11: 9.04187902753359, 12: 5.12255878905041, 13: 25.3088160396032, 14: 24.5781000371511, 15: 29.1545970335565, 16: 12.0379907990378, 17: 21.0918272433878, 18: 22.0543426624678, 19: 11.0326140495535, 20: 12.0880863808484, 21: 12.0449626189293, 22: 8.04437368844034, 23: 24.1051347712513, 24: 23.0819570276544, 25: 12.0496165281336 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 2.52202088064341, 2: 3.49036030946509, 3: 2.84080993457807, 4: 4.68703487575907, 5: 7.51305078913025, 6: 2.54520345870915, 7: 5.88907405327245, 8: 11.0387622258395, 9: 8.39685737392283, 10: 2.81795981366831, 11: 6.02348891269764, 12: 12.0501743322978, 13: 16.0648062755809, 14: 20.0854677584134, 15: 10.0371797585041, 16: 11.0372411285082, 17: 12.406167496556, 18: 8.47456512614881, 19: 10.0408793669154, 20: 11.0374443845455, 21: 11.0407158370979, 22: 12.0493799177353, 23: 14.0467929177808, 24: 11.0287640116224, 25: 11.048458709876 }
+SIMBOT LEER Zone 1: 4 min zwischen Bau erfinder und Upgrade Schneller Schwung
+SIMBOT LEER Zone 2: 5 min zwischen Ausbau rucksack 1 und Bau fotowand
+SIMBOT LEER Zone 3: 7 min zwischen Bau natur und Wächter
+SIMBOT LEER Zone 4: 6 min zwischen Bau waschbach und Reihe bowling
+SIMBOT LEER Zone 5: 8 min zwischen Ausbau schmiede 2 und Fund Bananenschiff
+SIMBOT LEER Zone 6: 7 min zwischen Reihe teamtag und Wächter
+SIMBOT LEER Zone 7: 7 min zwischen Wunsch ziel1 0 und Wächter
+SIMBOT LEER Zone 8: 8 min zwischen Reihe laden und Fund Wilde Stammrutsche
+SIMBOT LEER Zone 9: 8 min zwischen Wunsch tier_tukan 2 und Fund Gang unter den Wurzeln
+SIMBOT LEER Zone 10: 8 min zwischen Ausbau muehle 3 und Fund Ecke 10 a
+SIMBOT LEER Zone 11: 8 min zwischen Wunsch tier_affe 0 und Fund Schildkröte Trude
+SIMBOT LEER Zone 12: 8 min zwischen Fund Klopfender Knoten und Fund Große Kuckucksuhr
+SIMBOT LEER Zone 13: 8 min zwischen Fähigkeit Erdstampfer 2 und Fund Schlafender Riese
+SIMBOT LEER Zone 14: 8 min zwischen Fähigkeit Erdstampfer 3 und Fund Ecke 14 a
+SIMBOT LEER Zone 15: 8 min zwischen Ausbau schmiede 4 und Fund Leute 15
+SIMBOT LEER Zone 16: 8 min zwischen Wunsch krabben_hut 3 und Fund Geysir-Floß
+SIMBOT LEER Zone 17: 8 min zwischen Zwischenhalt nuss und Fund Müde Wurzel
+SIMBOT LEER Zone 18: 8 min zwischen Wunsch riesen_lampe 1 und Fund Ecke 18 a
+SIMBOT LEER Zone 19: 8 min zwischen Wunsch gluehglas 2 und Fund Ecke 19 a
+SIMBOT LEER Zone 20: 8 min zwischen Wunsch pilz_kapelle 2 und Fund Ecke 20 a
+SIMBOT LEER Zone 21: 8 min zwischen Wunsch sumo 2 und Zwischenhalt hase
+SIMBOT LEER Zone 22: 8 min zwischen Wächter und Fund Leute 22
+SIMBOT LEER Zone 23: 8 min zwischen Wächter und Fund Ecke 23 a
+SIMBOT LEER Zone 24: 8 min zwischen Wunsch feuer_stern 0 und Fund Ecke 24 a
+SIMBOT LEER Zone 25: 7 min zwischen Wunsch holzriese 1 und Lager am Mega-Baum [1, 0]
+SIMBOT RUNDE 1 WEG z2 0.4, z3 1.2, z4 2.1, z5 2.8, z6 3.5, z7 3.7, z8 4.3, z9 4.9, z10 5.5, z11 6.3, z12 7.1, z13 7.9, z14 8.9, z15 9.7, z16 11.0, z17 12.3, z18 13.7, z19 15.0, z20 16.2, z21 17.4, z22 18.6, z23 20.3, z24 21.5, z25 22.6 Mega-Baum gefallen nach 23.7 Std
+SIMBOT RUNDE 1 INHALT Kapitel 5, Wächter 25, Szenen 35, Leute fertig 0, Ereignisse { "21": [3, 0], "22": [3, 0], "123": [3, 0], "24": [3, 0], "25": [3, 0] }, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT KAUFPAUSE Zone 1: 4 min bis Upgrade Schneller Schwung
+SIMBOT KAUFPAUSE Zone 2: 8 min bis Bau holzhof
+SIMBOT KAUFPAUSE Zone 3: 8 min bis Bau teich
+SIMBOT KAUFPAUSE Zone 4: 10 min bis Bau rad
+SIMBOT KAUFPAUSE Zone 5: 12 min bis Bau koehler
+SIMBOT KAUFPAUSE Zone 6: 10 min bis Bau wettbewerb
+SIMBOT KAUFPAUSE Zone 7: 10 min bis Wunsch ziel1 1
+SIMBOT KAUFPAUSE Zone 8: 12 min bis Wunsch ziel2 2
+SIMBOT KAUFPAUSE Zone 9: 9 min bis Wunsch ziel3 2
+SIMBOT KAUFPAUSE Zone 10: 12 min bis Wunsch tier_krokodil 0
+SIMBOT KAUFPAUSE Zone 11: 12 min bis Wunsch tier_affe 2
+SIMBOT KAUFPAUSE Zone 12: 5 min bis Ausbau werkbank 3
+SIMBOT KAUFPAUSE Zone 13: 28 min bis Bau sternwarte
+SIMBOT KAUFPAUSE Zone 14: 44 min bis Bau wunder
+SIMBOT KAUFPAUSE Zone 15: 32 min bis Wunsch krabbe 1
+SIMBOT KAUFPAUSE Zone 16: 12 min bis Wunsch krabben_hut 0
+SIMBOT KAUFPAUSE Zone 17: 25 min bis Wunsch drachen_baby 1
+SIMBOT KAUFPAUSE Zone 18: 38 min bis Wunsch riesen_katze 1
+SIMBOT KAUFPAUSE Zone 19: 12 min bis Wunsch gluehglas 2
+SIMBOT KAUFPAUSE Zone 20: 12 min bis Wunsch gluehglas 3
+SIMBOT KAUFPAUSE Zone 21: 12 min bis Wunsch sumo_huhn 2
+SIMBOT KAUFPAUSE Zone 22: 8 min bis Wunsch sumo_huhn 3
+SIMBOT KAUFPAUSE Zone 23: 29 min bis Wunsch rad_musik 1
+SIMBOT KAUFPAUSE Zone 24: 28 min bis Wunsch feuer_stern 1
+SIMBOT KAUFPAUSE Zone 25: 12 min bis Wunsch riese_hut 0
+SIMBOT WUNDER 12 von 12 wach, Bäume { "14": 300, "15": 300, "16": 300, "17": 300, "18": 300, "19": 300, "20": 300, "21": 300, "22": 300, "23": 150, "24": 150, "25": 150 }
+SIMBOT MELDUNGEN je 10 min: [16, 12, 14, 9, 10, 6, 19, 19, 8, 12, 6, 8, 15, 16, 10, 9, 7, 16, 9, 9, 19, 17, 16, 11, 9, 13, 12, 11, 9, 13, 12, 9, 10, 16, 8, 9, 6, 16, 13, 9, 11, 12, 10, 12, 9, 12, 6, 7, 6, 7, 6, 11, 6, 7, 8, 7, 7, 5, 11, 8, 9, 7, 5, 7, 8, 11, 10, 9, 6, 9, 8, 10, 7, 7, 10, 9, 11, 10, 5, 5, 8, 5, 7, 9, 7, 10, 6, 7, 8, 14, 7, 12, 12, 9, 8, 11, 5, 9, 8, 10, 8, 9, 5, 11, 11, 11, 11, 7, 8, 8, 6, 9, 8, 10, 8, 11, 10, 13, 5, 6, 6, 8, 12, 11, 12, 6, 8, 6, 6, 6, 14, 11, 9, 7, 9, 8, 10, 9, 9, 7, 10, 16]
+SIMBOT WEG z2 0.4, z3 1.2, z4 2.1, z5 2.8, z6 3.5, z7 3.7, z8 4.3, z9 4.9, z10 5.5, z11 6.3, z12 7.1, z13 7.9, z14 8.9, z15 9.7, z16 11.0, z17 12.3, z18 13.7, z19 15.0, z20 16.2, z21 17.4, z22 18.6, z23 20.3, z24 21.5, z25 22.6 Mega-Baum 23.7
+SIMBOT ERFOLGE 14 von 19, offen: boss1, blatt, licht5, basis3, team
+SIMBOT ende nach 23.7 Std (209766 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 7 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 18 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=2436
