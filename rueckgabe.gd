@@ -45,7 +45,7 @@ func merken(sender: int, k: String, preis: float, karten := false) -> void:
 ## gekauft wurde und mit der neuen Zone billiger wird, davon kommt der Unterschied zurück. Genau so viel hätte Warten gespart, nie mehr.
 const KURZ_VOR := 900.0
 const FEST := ["zone", "kapi", "gleiter", "haken"]   # deren Preis bleibt in jeder Zone gleich, Fähigkeiten auch
-var frisch: Array = []     # Host: [Sache, um so viel wird es billiger, Zeitpunkt]. shortcut: nicht gespeichert, wer dazwischen beendet, bekommt nichts zurück
+var frisch: Array = []     # Host: [Sache, um so viel wird es billiger, Zeitpunkt]
 var uhr := 0.0
 
 
@@ -56,6 +56,15 @@ func kurz_vorher(k: String, preis: float, danach := -1.0) -> void:
 	var gespart: float = preis - (danach if danach >= 0.0 else preis * main.geld_s(main.unlocked_zone + 1) / main.geld_s())
 	if gespart > 0.0:
 		frisch.append([k, gespart, uhr])
+
+
+## Host: für den Spielstand, statt des Zeitpunkts steht dort, wie lange es her ist
+func stand() -> Array:
+	return frisch.map(func(e): return [e[0], e[1], uhr - float(e[2])])
+
+
+func laden(st) -> void:
+	frisch = (st as Array).map(func(e): return [str(e[0]), float(e[1]), uhr - float(e[2])]) if st is Array else []
 
 
 ## Was eine Karte im eigenen Baum eine Zone weiter kostet (manche haben einen Mindestpreis)
@@ -267,6 +276,7 @@ func selbsttest() -> Array:
 				m.req_buy(was)
 			else:
 				m.req_upg(was)
+			laden(JSON.parse_string(JSON.stringify(stand())))  # dazwischen beendet und neu gestartet
 			m.unlocked_zone = z + 1
 			neue_zone()
 			neue_zone()  # zweimal gibt nichts extra
