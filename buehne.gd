@@ -257,7 +257,7 @@ func _bewegen(delta: float) -> void:
 		var w := p * PI * 0.25 if laeuft else t * 0.2
 		toepfe[i].rotation = Vector3(0.95 + 0.12 * sin(w * 1.7 + i), 0, q * -0.35 + 0.3 * sin(w + i * PI))
 		kegel[i].visible = laeuft or main.is_night()
-		(kegel[i].mesh as CylinderMesh).material.albedo_color = Color.from_hsv(fposmod(float(s) * 0.13 + i * 0.4, 1.0), 0.5, 1.0, 0.13) if laeuft else Color(1.0, 0.85, 0.5, 0.06)
+		(kegel[i].mesh as CylinderMesh).material.albedo_color = Color.from_hsv(fposmod(float(s) * 0.13 + i * 0.4, 1.0), 0.5, 1.0, lerpf(0.13, 0.05, main.licht_hell)) if laeuft else Color(1.0, 0.85, 0.5, 0.06)
 	if not haelften.is_empty():
 		var soll := 1.0 if ph in ["einlass", "vorband"] else 0.0
 		zu = move_toward(zu, soll, delta * 0.3)
