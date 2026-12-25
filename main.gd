@@ -1179,7 +1179,7 @@ func boni_fest() -> float:
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
 const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 23, 25]
 const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.6, 7.0, 11.0]
-const ZAEH_RUNDE := [1.0, 5.0, 6.5]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
+const ZAEH_RUNDE := [1.0, 1.0, 1.0]  # Update 200: ab Runde 2 fielen sie überall nach 1 bis 2 Schlägen
 
 func zaeh(z: int) -> float:
 	return zwischen(ZAEH_Z, ZAEH, z) * ZAEH_RUNDE[clampi(season, 1, ZAEH_RUNDE.size()) - 1]
@@ -9822,6 +9822,7 @@ func neue_runde_los() -> void:
 	_clear_koenig()
 	_clear_floss()
 	_clear_mine()
+	beute.neue_runde()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	draussen.megawelt.neue_runde()
@@ -9837,6 +9838,7 @@ func neue_runde_los() -> void:
 	sync_fab.rpc(_fab_data())
 	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
 	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % RUNDE.preis(season))
+	_send_team(0, "Eure gefundenen Äxte behaltet ihr. Sie werden mit jeder neuen Zone wieder so stark wie vorher.")
 	save_game()
 
 
@@ -11392,12 +11394,17 @@ func _selftest() -> void:
 		var sm: Array = meinbaum.summe("Testbaum")
 		if sm[0] != 2 or sm[1] != 1:
 			fails.append("meinbaum %s" % str(sm))
+		var opa_k := {"id": 9001, "m": beute.OPA_M, "s": 4, "z": MAX_ZONE, "st": 5, "w": 1.0, "t": {}, "k": 1e9}
+		beute.aexte_von(_pname(1)).append(opa_k)
 		won = true
 		overlay_kind = "ende"
 		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
 		req_prestige()
 		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
 			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
+		if season >= 2 and beute.axt_dmg(opa_k) > zone_hp(2):  # die Axt aus Zone 25 fällte in Runde 2 alles beim ersten Schlag
+			fails.append("neue runde: Opas Axt %.0f" % beute.axt_dmg(opa_k))
+		beute.aexte_von(_pname(1)).erase(opa_k)
 		if overlay_kind == "ende":
 			fails.append("prestige: Ende-Fenster bleibt offen")
 		var standing := 0

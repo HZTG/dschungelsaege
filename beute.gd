@@ -128,11 +128,24 @@ func art(a: Dictionary) -> Dictionary:
 	return ART[M_ART[clampi(int(a.get("m", 2)), 0, M_ART.size() - 1)]]
 
 
+## Update 200: ab Runde 2 fängt auch die mitgebrachte Axt klein an und wächst mit den Zonen wieder mit. Sonst fiel mit der Axt aus Zone 25 jeder Baum beim ersten Schlag
+func zone_jetzt(a: Dictionary) -> int:
+	return int(a.z) if main.season < 2 else mini(int(a.z), main.unlocked_zone)
+
+
+## Host, neue Runde: was Opas Axt sich gemerkt hat, war die Kraft aus Zone 25
+func neue_runde() -> void:
+	for pn in main.prog.get("beute", {}):
+		for a in aexte_von(pn):
+			a.erase("k")
+
+
 ## Grundschaden einer Axt: Baum-HP ihrer Zone / ZIEL, mal Seltenheit, Wurf, Art, Schmiede-Stufe und "Scharf"
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+	var z := zone_jetzt(a)
+	var roh: float = main.zone_hp_roh(z) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (z - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + STUFE * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
 	return maxf(roh, float(a.get("k", 0.0)) * float(art(a).cd) * (1.0 + STUFE * int(a.st))) if int(a.m) >= OPA_M else roh
 
@@ -608,6 +621,8 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	if not eq.is_empty() and not ist_eq:
 		var dif := int(round((tempo_dmg(a) / maxf(1.0, tempo_dmg(eq)) - 1.0) * 100.0))
 		z += "  [color=%s][b](%+d %%)[/b][/color]" % ["#2f7a1f" if dif >= 0 else "#9a3b1e", dif]
+	if zone_jetzt(a) < int(a.z):
+		z += "\n• " + tr("In dieser Runde wächst sie mit euren Zonen wieder mit. Gerade wirkt sie wie aus Zone %d.") % zone_jetzt(a)
 	for k in a.get("t", {}):
 		z += "\n• " + trait_text(k, float(a.t[k]))
 	if a.has("e") and SPASS.has(int(a.m)):
