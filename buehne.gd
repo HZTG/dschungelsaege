@@ -179,6 +179,7 @@ func _lichtkegel(t: Node3D) -> MeshInstance3D:
 	mi.position = Vector3(0, -2.0, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 60.0
+	mi.set_meta("darf_rein", true)  # Licht, kein Ding (--u109check)
 	t.add_child(mi)
 	return mi
 
