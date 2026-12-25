@@ -1,6 +1,4 @@
-[{"name":"posen","bild":true,"minuten":30,"args":"--host --port=7001 --shot --lowq --deutsch --w196"},
-{"name":"opa","bild":true,"minuten":25,"args":"--host --port=7002 --shot --lowq --deutsch --camp0 --anfangbild --posen=anfang_figur,anfang_opa,anfang_film,anfang_blick"},
-{"name":"s1","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --schriftcheck --teil=1/2"},
-{"name":"s2","bild":true,"minuten":30,"args":"--host --port=7004 --shot --lowq --schriftcheck --teil=2/2"},
-{"name":"mobil","bild":true,"minuten":30,"args":"--host --port=7005 --shot --lowq --deutsch --mobile --w196 --posen=kuebel,kompass,sterne,upg_rucksack,juwel"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7006 --selftest"}]
+[{"name":"na","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --night --schriftcheck --teil=1/2 --altzettel"},
+{"name":"nn","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --night --schriftcheck --teil=1/2"},
+{"name":"nr","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --night --schriftcheck --teil=1/2 --randhell"},
+{"name":"tr","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --schriftcheck --teil=1/2 --randhell"}]

@@ -254,10 +254,14 @@ func _einpassen(g: Dictionary) -> void:
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
 		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
-	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
+	if not "--altzettel" in OS.get_cmdline_user_args() and b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
 		if is_instance_valid(g.papier):
 			g.papier.queue_free()
 			g.papier = null
+		if "--randhell" in OS.get_cmdline_user_args():
+			for p in voll:
+				p[0].l.outline_modulate = Color(0.9, 0.8, 0.6, 0.55)
+				p[0].l.outline_size = p[0].l.font_size / 6
 		return
 	_papier(g, feld, z)
 
