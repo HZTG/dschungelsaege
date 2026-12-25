@@ -370,7 +370,6 @@ func auffrischen() -> void:
 					c.queue_free()
 			var hm := MeshInstance3D.new()
 			hm.mesh = haus_mesh(MESH[st], i)
-			hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED  # auch die Innenseite vom Dach hält die Sonne ab, sonst scheinen helle Striche durch die Fugen
 			haus.add_child(hm)
 			hm.name = "Haus"
 			g.hm = hm
