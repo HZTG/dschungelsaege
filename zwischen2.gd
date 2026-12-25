@@ -1,9 +1,12 @@
 extends "res://zwischen.gd"
-## vv-spaet: die Szenen für Zone 13 bis 15 und 21 bis 24, mit fünf neuen Spielarten: zieh (schnell ziehen, sonst rutscht es zurück),
+## vv-spaet: die Szenen für Zone 11 (Runde 196), 13 bis 15 und 21 bis 24, mit fünf neuen Spielarten: zieh (schnell ziehen, sonst rutscht es zurück),
 ## raten (drei Schilder, eins stimmt), reihe (nach Größe antippen), huepf (springen, ohne Taste [E]) und bring (tragen, einer trägt).
 ## Ablauf, Netz, Belohnung und Prüfung kommen aus zwischen.gd.
 
 const NEUE := {
+	"liane": [11, "zieh", 9, "Lumi: Da vorn hängt ein Affe kopfüber in einer Liane. Ich glaube, das war so nicht geplant.", "[E] An der Liane ziehen (schnell drücken)", "Der Affe ist wieder unten. Er schaukelt morgen weiter.", "creak"],
+	"rueck": [11, "zeit", 3, "Lumi: Oje, da liegt eine Schildkröte auf dem Rücken und schaukelt! Gib ihr Schwung, wenn sie ganz auf der Seite ist.", "[E] Der Schildkröte Schwung geben", "Die Schildkröte steht wieder auf allen vier Beinen.", "quiek"],
+	"stapel": [11, "reihe", 4, "Lumi: Vier Schildkröten wollen aufeinander klettern. Die größte muss ganz nach unten!", "[E] Diese Schildkröte hochheben", "Der Schildkrötenturm steht. Die kleinste sieht jetzt alles.", "boing"],
 	"loch": [13, "zieh", 8, "Lumi: Da vorn guckt ein Affe aus dem Boden. Aber falsch herum!", "[E] Am Affen ziehen (schnell drücken)", "Der Affe steht wieder richtig herum.", "schnatter"],
 	"raetsel": [13, "raten", 1, "Lumi: Die Eule da vorn stellt jedem ein Rätsel. Trau dich!", "[E] Das ist die Lösung", "Das Rätsel der Eule ist gelöst.", "huhu"],
 	"turm": [13, "reihe", 4, "Lumi: Vier Steine und ein Affe, der sie stapeln will. Der größte muss ganz nach unten!", "[E] Diesen Stein auflegen", "Der Steinturm steht. Jetzt darf niemand niesen.", "stein"],
@@ -151,7 +154,7 @@ func _platz(i: int) -> Vector3:
 	match akt.id:
 		"prisma":
 			return [Vector3(2.7, 0, 0.0), Vector3(1.0, 0, 0.9), Vector3(-1.0, 0, 0.9), Vector3(-2.7, 0, 0.0)][i]
-		"turm", "trommeln":
+		"turm", "trommeln", "stapel":
 			return [Vector3(2.0, 0, -0.2), Vector3(0.75, 0, -0.7), Vector3(-0.75, 0, -0.7), Vector3(-2.0, 0, -0.2)][i]
 		"chor":
 			return [Vector3(1.9, 0, 0.2), Vector3(0.75, 0, 1.4), Vector3(-0.75, 0, 1.4), Vector3(-1.9, 0, 0.2)][i]
@@ -175,6 +178,29 @@ func _frosch(ort: Vector3, gr: float) -> Node3D:
 	return h
 
 
+## Schildkröte aus campleben159, mit Kopf und vier Beinen
+func _kroete(ort: Vector3, gr: float) -> Node3D:
+	var h := Node3D.new()
+	h.position = ort
+	h.scale = Vector3.ONE * gr
+	node.add_child(h)
+	m("campleben159", "Kroete", Vector3.ZERO, 1.0, 0.0, h)
+	var kuppel := MeshInstance3D.new()  # im Camp wächst dort ein Garten, hier schließt eine Kuppel den Panzer
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.7
+	kugel.height = 0.5
+	kugel.radial_segments = 10
+	kugel.rings = 6
+	kuppel.mesh = kugel
+	kuppel.material_override = main.funktionen.mat(Color(0.36, 0.5, 0.2))
+	kuppel.position.y = 0.94
+	h.add_child(kuppel)
+	m("campleben159", "KroeteKopf", Vector3(0, 0.42, -0.82), 1.0, 0.0, h).name = "Kopf"
+	for i in 4:
+		m("campleben159", "KroeteBein", Vector3(-0.62 if i % 2 else 0.62, 0.38, -0.55 if i < 2 else 0.58), 1.0, 0.0, h).name = "Bein%d" % i
+	return h
+
+
 ## Schild mit einer Antwort
 func _antwort(i: int, text: String) -> void:
 	var s := m("ziele", "WahlSchild", _platz(i), 0.9, PI)
@@ -190,6 +216,26 @@ func _bauen() -> void:
 	weich = 0.0
 	super()
 	match akt.id:
+		"liane":
+			tl.wer = Node3D.new()
+			node.add_child(tl.wer)
+			tl.affe = FIG.bauen(main, tl.wer, "affe")
+			tl.affe.n.rotation.z = PI
+			tl.seil = m("grossmomente", "Seil", Vector3(0, 9.0, 0), 1.3)
+			tl.zug = m("grossmomente", "Seil", Vector3(1.1, 9.0, -0.3), 1.3)
+			for s in [tl.seil, tl.zug]:
+				_farbe(s, Color(0.2, 0.5, 0.15), 0.6)
+			tl.griff = m("grossmomente", "SeilGriff", Vector3(1.1, 1.3, -0.3), 1.0)
+			fig = {"n": tl.wer}
+		"rueck":
+			tl.wer = Node3D.new()
+			node.add_child(tl.wer)
+			tl.k = _kroete(Vector3.ZERO, 1.25)
+			fig = {"n": tl.wer}
+		"stapel":
+			for i in 4:
+				tl["k%d" % i] = _kroete(_platz(i), GROSS[int(akt.x[i])] * 0.8)
+			fig = {"n": tl["k%d" % range(4).filter(func(j): return _rang(j) == 3)[0]]}
 		"loch":
 			m("einfall168", "GrabLoch", Vector3.ZERO, 1.3)
 			fig = _fig(Vector3(0, 1.0, 0))
@@ -309,6 +355,20 @@ func _getragen() -> Node3D:
 func _tat(i: int, gut: bool) -> void:
 	var o := punkt()
 	match akt.id:
+		"liane":
+			ton("creak", o, 0.0, 0.8 + 0.06 * int(akt.n))
+			main.chips(o + Vector3(1.1, 1.3, 0), Color(0.3, 0.6, 0.2), 8)
+			if int(akt.n) == 4:
+				sagt("Langsam! Meine Bananen fallen aus der Tasche!", 2.6, 1.9)
+		"rueck":
+			ton("boing" if gut else "plumps", o, 0.0, 0.8 + 0.1 * int(akt.n))
+			main.chips(o + Vector3(0, 0.3, 0), Color(0.45, 0.6, 0.25), 12)
+			sagt(["Hui! Gleich habe ich es!", "Noch ein kleines Stück!", "Ich sehe schon das Gras!"][int(akt.n) % 3] if gut else "Halt! Erst wenn ich ganz auf der Seite bin.", 2.4, 1.9)
+		"stapel":
+			tl["k%d" % i].set_meta("an", 1.0)
+			ton("quiek" if gut else "boing", node.to_global(_platz(i)), 0.0, [1.6, 1.3, 1.0, 0.8][int(akt.x[i])])
+			if not gut:
+				main.float_text(o + Vector3(0, 2.3, 0), "Uff, zu schwer! Die größte muss nach unten.", Color(1.0, 0.8, 0.5), 44)
 		"loch", "stiefel", "mond":
 			ton({"loch": "schnatter", "stiefel": "blubber", "mond": "creak"}[akt.id], o, 0.0, 0.8 + 0.06 * int(akt.n))
 			main.chips(o + Vector3(0, 0.3, 0), Color(0.45, 0.32, 0.2) if akt.id != "mond" else Color(1.0, 0.95, 0.7), 8)
@@ -378,6 +438,17 @@ func _ende() -> void:
 	super()
 	var o := punkt()
 	match akt.id:
+		"liane":
+			tl.wer.position = Vector3(0, 0, 0.4)
+			tl.affe.n.rotation.z = 0.0
+			tl.affe.n.position.y = 0.0
+			main.chips(o + Vector3(0, 0.6, 0), Color(0.3, 0.6, 0.2), 24)
+			sagt("Danke! Jetzt ist oben wieder oben.", 5.0)
+		"rueck":
+			sagt("Endlich! Ich zähle seit gestern Wolken.", 5.0, 1.9)
+		"stapel":
+			main.confetti_at(o + Vector3(0, 3.0, 0))
+			sagt("Ich bin die Größte! Von hier sehe ich bis zum Camp.", 5.0, 1.3)
 		"loch":
 			fig.n.rotation.z = 0.0
 			fig.n.position = Vector3(0, 0, 0.9)
@@ -432,6 +503,12 @@ func bild(delta: float) -> void:
 
 func _ruf(o: Vector3) -> void:
 	match akt.id:
+		"liane":
+			sagt(["Hallo? Kann mich jemand abpflücken?", "Der Himmel ist heute unten."][randi() % 2], 2.6, 1.9)
+		"rueck":
+			sagt(["Hin und her und hin und her ...", "Meine Beine laufen, aber ich komme nicht weg."][randi() % 2], 2.6, 1.9)
+		"stapel":
+			sagt(["Ich will nach ganz oben!", "Wer ist die größte von uns?"][randi() % 2], 2.4, 1.3)
 		"loch":
 			sagt(["Hmpf! Hilfe!", "Warum ist es hier so dunkel?"][randi() % 2], 2.2, _kopf())
 		"raetsel":
@@ -463,6 +540,45 @@ func _bewegen(delta: float) -> void:
 	var ziel_n := float(SZ[akt.id][2])
 	weich = lerpf(weich, float(akt.n) / ziel_n if ende_t < 0.0 else 1.0, minf(1.0, delta * 7.0))
 	match akt.id:
+		"liane":
+			tl.affe.arm_l.rotation.x = 2.8 + 0.35 * sin(uhr * 7.0)
+			tl.affe.arm_r.rotation.x = 2.8 - 0.35 * sin(uhr * 7.0)
+			if ende_t < 0.0:
+				var fuss := 3.4 - 1.5 * weich   # so hoch hängen die Füße
+				var pendel := 0.16 * sin(uhr * 1.7)
+				tl.wer.position = Vector3(sin(pendel) * (9.0 - fuss), fuss - 1.5, 0)
+				tl.affe.n.position.y = 1.5
+				tl.affe.n.rotation.z = PI + pendel
+				tl.seil.scale.y = 9.0 - fuss + 0.15
+				tl.seil.rotation.z = pendel
+				tl.zug.scale.y = 9.0 - tl.griff.position.y
+			tl.griff.position.y = 1.5 - 0.6 * weich
+			tl.seil.visible = ende_t < 0.0
+		"rueck":
+			var kipp := 0.5 + 0.55 * weich
+			var w := PI + kipp * sin((fposmod(uhr, TAKT) - 1.65) / 1.6 * PI)
+			if ende_t >= 0.0:
+				w = lerpf(PI + kipp, TAU, minf(1.0, ende_t * 2.5))
+			tl.k.rotation.z = w
+			# der Panzer rollt auf dem Boden ab: Mitte bei 0,68, halbe Höhe 0,38, halbe Breite 0,9
+			var halb := 1.25 * lerpf(0.4, 0.8, absf(sin(w)))
+			tl.k.position = Vector3(0, lerpf(halb, 0.85, minf(1.0, ende_t * 2.5) if ende_t >= 0.0 else 0.0), 0) - Vector3(-sin(w), cos(w), 0) * 0.85
+			for i in 4:
+				tl.k.get_node("Bein%d" % i).rotation.x = 0.5 * sin(uhr * 8.0 + i * 1.7)
+			tl.k.get_node("Kopf").rotation.y = 0.3 * sin(uhr * 2.0)
+		"stapel":
+			var hoch := 0.0
+			for r in 4:
+				var i := range(4).filter(func(j): return _rang(j) == r)[0] as int
+				var kr: Node3D = tl["k%d" % i]
+				var gr: float = GROSS[int(akt.x[i])] * 0.8
+				var an := maxf(0.0, float(kr.get_meta("an", 0.0)) - delta * 2.0)
+				kr.set_meta("an", an)
+				var liegt := r < int(akt.n) or ende_t >= 0.0
+				kr.position = kr.position.lerp(Vector3(0.04 * r * sin(uhr * 1.3 + r), hoch, 0.9) if liegt else _platz(i), minf(1.0, delta * 6.0))
+				kr.scale = Vector3(gr, gr * (1.0 - 0.15 * sin(an * PI)), gr)
+				kr.get_node("Kopf").rotation.y = 0.45 * sin(uhr * 1.6 + i * 1.9)
+				hoch += gr * 1.02
 		"loch":
 			if ende_t < 0.0:
 				fig.n.position.y = 1.0 + 0.75 * weich

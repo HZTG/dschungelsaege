@@ -23,6 +23,7 @@ const REIHE := [
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
 	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge dem bunten Vogel!"],
 	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
+	["entdeckerwand", 3, "Im Westen vom Camp steht jetzt die Entdecker-Wand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!"],  # Runde 196
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
 ## Neue Zeilen immer hinten anfügen, band_offen() zählt die Zeilen.

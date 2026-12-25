@@ -164,6 +164,7 @@ func req_geben() -> void:
 	if fertig:
 		var st: int = mini(5, stufe(id) + 1)
 		d.kunden[id] = st
+		main.funktionen.erfahrung.geben(s, "hilfe")
 		main._send_team(0, "%s: Kapitel %d geschafft! Freundschaft Stufe %d/5 (+%s Geld, Team +0,5 %% Geld für immer)." % [KUNDEN[id].name, st, st, main.fmt(geld)])
 		dank_fx.rpc(id, int(d.get("satz", 0)))
 		_weg(d)

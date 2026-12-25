@@ -293,6 +293,7 @@ func _urteil() -> void:
 		main.prog["karaoke"] = d
 	for p in saenger:
 		fk.buff(p, "ohrwurm", 240.0)
+		fk.erfahrung.geben(p, "lied")
 		if fk.heute_frei(p, "karaoke", PREIS_MAX):
 			fk.heute_plus(p, "karaoke")
 			var g: float = fk.preis(1.0 + summe / 10.0)

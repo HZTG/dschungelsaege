@@ -108,7 +108,7 @@ func naechstes() -> Dictionary:
 		var mb: Node = m.draussen.spaet.dinge[25]
 		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
-		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm.", m.waechter.waechter_pos(nz), "Wächter", true)
+		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, m.waechter.trick.tipp(nz - 1), m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
 
 

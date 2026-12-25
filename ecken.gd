@@ -318,6 +318,7 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
 		mu.fund("eck_" + art, s, ort(i).p)
 	d.insel.runde.gefunden(art)
+	main.funktionen.erfahrung.geben(s, "fund")
 	main.sync_prog.rpc(main.prog)
 	entdeckt_fx.rpc(art, main._pname(s), main.fmt(m), zahl_gefunden(), nach)
 

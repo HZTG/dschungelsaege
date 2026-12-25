@@ -170,8 +170,17 @@ const PLAN := {
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
 	"ErinnerungsEcke": [5.6, 211.0, 90.0, 5.6, 1.9, "Globus und Opas Fotos", "abenteuer"],  # Update 196: am Weg zur Expedition
+	"EntdeckerWand": [-61.5, 274.5, 0.0, 6.4, 1.5, "Entdecker-Wand", "handel"],  # Runde 196
 	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
 	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
+	# Update 199: Gebäude für die späten Zonen (spaetbau.gd)
+	"Kugelbahn": [32.5, 212.8, 0.0, 7.2, 7.6, "Kugelbahn", "spass"],
+	"WolkenMaschine": [61.5, 294.0, 180.0, 6.2, 5.6, "Wolken-Maschine", "handwerk"],
+	"Nussknacker": [-63.5, 246.0, 0.0, 5.6, 5.4, "Nussknacker", "wohnen"],
+	"SeifenWanne": [-55.0, 233.0, 180.0, 7.4, 7.4, "Seifen-Wanne", "wohnen"],
+	"SpiegelHaus": [-21.5, 334.0, 180.0, 10.4, 4.6, "Spiegel-Haus", "handel"],
+	"MiniCamp": [-36.0, 325.2, 180.0, 7.6, 7.6, "Camp im Kleinen", "handel"],
+	"Spieluhr": [43.0, 220.0, 0.0, 7.4, 8.0, "Riesen-Spieluhr", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).

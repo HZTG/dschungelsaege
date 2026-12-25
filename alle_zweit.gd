@@ -3,6 +3,7 @@ extends Node
 ## 1: Gerät A heißt wie der Gastgeber. Neue Runde, Nebeltal, Abstimmung, Lied, Fund, Boss.  2: Gerät A heißt jetzt Lina und hat noch alles, dazu Gerät B mit demselben Namen.
 ## 3: Gerät C ist Lina mit einem neuen Gerät, der Gastgeber erkennt sie (ALLEZWEI ...).
 
+var lauf := "allezwei"         # so heißt der Lauf auf der Befehlszeile
 var main: Node
 var fehler := []
 var fertig := 0                # Host: so viele Gäste sind durch
@@ -25,7 +26,7 @@ func _warte(t: float) -> void:
 
 
 func _pruef(gut: bool, was: String) -> void:
-	print("ALLEZWEI %s %s %s" % ["Host" if multiplayer.is_server() else "Gast %d" % rolle, "ok  " if gut else "FEHLT", was])
+	print("%s %s %s %s" % [lauf.to_upper(), "Host" if multiplayer.is_server() else "Gast %d" % rolle, "ok  " if gut else "FEHLT", was])
 	if not gut:
 		fehler.append(was)
 
@@ -54,25 +55,29 @@ func _lauf() -> void:
 	await _warte(4.0)
 	if multiplayer.is_server():
 		await _host()
-		print("ALLEZWEI ENDE %s" % ("OK" if fehler.is_empty() else "FAIL %s" % [fehler]))
+		print("%s ENDE %s" % [lauf.to_upper(), "OK" if fehler.is_empty() else "FAIL %s" % [fehler]])
 	else:
-		_pruef(not main.prog.has("geraete") and multiplayer.get_peers().size() >= 1, "die Liste der Geräte bleibt beim Gastgeber")
-		match rolle:
-			1: await _gast_eins()
-			2: await _bis("darf gehen", func(): return schritt == "weg", 90.0)
-			3: await _bis("heißt wieder Lina", func(): return main.my_name == "Lina" and int(main.my_inv.get("stuhl", 0)) == 1, 60.0)
-			4: await _bis("Zweiter mit dem Namen", func(): return main.my_name == "Lina 2" and int(main.my_inv.get("stuhl", 0)) == 0)
+		await _gast()
 		gast_fertig.rpc_id(1, fehler)
 	await _warte(1.5)
 	get_tree().quit()
+
+
+func _gast() -> void:
+	_pruef(not main.prog.has("geraete") and multiplayer.get_peers().size() >= 1, "die Liste der Geräte bleibt beim Gastgeber")
+	match rolle:
+		1: await _gast_eins()
+		2: await _bis("darf gehen", func(): return schritt == "weg", 90.0)
+		3: await _bis("heißt wieder Lina", func(): return main.my_name == "Lina" and int(main.my_inv.get("stuhl", 0)) == 1, 60.0)
+		4: await _bis("Zweiter mit dem Namen", func(): return main.my_name == "Lina 2" and int(main.my_inv.get("stuhl", 0)) == 0)
 
 
 ## Host: ein Gast mit eigenem Ordner. Gibt seine Nummer zurück
 func _dazu(geraet: String, ich: String, r: int) -> int:
 	var vor := multiplayer.get_peers()
 	var war := OS.get_environment("XDG_DATA_HOME")
-	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join("allezwei_" + geraet))
-	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--allezwei", "--rolle=%d" % r, "--ich=" + ich, "--join=127.0.0.1", "--port=7000"])
+	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join(lauf + "_" + geraet))
+	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--" + lauf, "--rolle=%d" % r, "--ich=" + ich, "--join=127.0.0.1", "--port=7000"])
 	if war == "":
 		OS.unset_environment("XDG_DATA_HOME")
 	else:
