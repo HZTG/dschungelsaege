@@ -272,7 +272,7 @@ func _tafel() -> void:
 			summe += float(wg[q][1])
 	if wg.is_empty():
 		t += "noch nichts geliefert\n"
-	t += "Vielfalt: %d Wege  +%d %%" % [vielfalt(), int(round((vielfalt_mult() - 1.0) * 100.0))]
+	t += "Auf %d Arten geliefert: +%d %% Geld" % [vielfalt(), roundi((vielfalt_mult() - 1.0) * 100.0)] if vielfalt() > 1 else "Auf 2 Arten liefern: +5 % Geld"
 	tafel.text = t
 
 

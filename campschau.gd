@@ -46,6 +46,9 @@ static func posen(main: Node, teil: String) -> void:
 	if teil == "camp2":  # Update 159: Museum-Funde, Bilder-Wand, Hütten, Turm-Ausblick, Haus
 		_camp2(main, luft, flug)
 		return
+	if teil == "schilder":  # Update 196: Schilder und Aussehen, jedes aus der Nähe
+		_schilder(main, luft, flug)
+		return
 	if teil == "tafeln":  # die vier Tafel-Gruppen am Lagerfeuer: von oben und jede aus der Sicht vom Feuer
 		main.unlocked_zone = 10
 		for v in [["oben", Vector3(0, 27, 0.1), Vector3.ZERO], ["schraeg", Vector3(0, 9, 21), Vector3(0, 0, -2)], ["schraeg2", Vector3(0, 9, -21), Vector3(0, 0, 2)],
@@ -209,6 +212,130 @@ static func _camp2(main: Node, luft: Callable, flug: Camera3D) -> void:
 				flug.fov = 75.0
 				flug.look_at_from_position(o, o + d)
 				flug.current = true])
+
+
+## Update 196: jedes Schild aus der Nähe. Namen mit z_ brauchen die Anzeige (ohne --nohud laufen lassen)
+static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
+	var sp: Array = main.shot_posen
+	main.unlocked_zone = maxi(main.unlocked_zone, 12)
+	main.local_player.scale = Vector3.ONE * (1.0 if "--posen=z_" in OS.get_cmdline_user_args() else 0.01)  # nicht im eigenen Kopf stehen
+	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5, wetter := "sonne"):
+		sp.append([nm, func():
+			main.day_time = zeit
+			main.prog["wetter"] = {"tag": main.draussen.klima.tage(), "heute": wetter}
+			var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
+			main.local_player.position = t * Vector3(p.x, 0.5, p.z) + (t.basis.x * 1.5)
+			await main.get_tree().create_timer(2.5).timeout  # schrift.gd passt Schilder erst in der Nähe ein
+			flug.look_at_from_position(t * p, t * zu)
+			flug.current = true])
+	bild.call("a_wetter", "WetterWette", Vector3(0, 1.9, -4.2), Vector3(0, 1.8, 0))
+	bild.call("a_team", "TeamBrett", Vector3(0, 2.0, -3.4), Vector3(0, 1.8, 0))
+	bild.call("a_tierhaus", "Tierhaus", Vector3(-1.5, 2.0, -7.0), Vector3(0, 1.8, 0))
+	bild.call("a_hofkreis", "Holzhof", Vector3(0, 3.2, -9.5), Vector3(0, 0, -5.0))
+	bild.call("a_hoftafel", "Holzhof", Vector3(-2.7, 1.8, -5.0), Vector3(-2.7, 1.7, -1.4))
+	bild.call("a_muehle", "muehle", Vector3(0, 3.2, -10.5), Vector3(0, 0, -5.5))
+	bild.call("a_ameisen", "OpasGarten", Vector3(1.0, 1.7, -5.0), Vector3(3.6, 0, -4.0))
+	bild.call("a_garten", "OpasGarten", Vector3(-1.4, 1.5, -5.2), Vector3(-1.4, 0.7, 0))
+	bild.call("a_gartenweit", "OpasGarten", Vector3(0, 2.6, -8.0), Vector3(0, 0.6, 0))
+	for v in [["a_ameisen1", Vector3(-10.8, 1.7, 217.2)], ["a_ameisen2", Vector3(-12.2, 0.9, 217.2)]]:
+		sp.append([v[0], func():
+			main.local_player.position = Vector3(-9.5, 0.5, 218.0)
+			flug.look_at_from_position(v[1], Vector3(-13.4, 0, 217.2))
+			flug.current = true])
+	bild.call("a_laterne", "RitzTafel", Vector3(-1.0, 1.7, -4.6), Vector3(0, 1.6, 0))
+	bild.call("a_kette2", "Aufgaben", Vector3(0.6, 1.7, -5.0), Vector3(0, 1.6, 0))
+	bild.call("a_kette3", "TeamBrett", Vector3(0.6, 1.7, -5.0), Vector3(0, 1.6, 0))
+	bild.call("b_pokale", "Rangtafel", Vector3(2.75, 1.7, -3.2), Vector3(2.75, 1.5, 0))
+	bild.call("b_zunft", "ZunftTafel", Vector3(0, 1.8, -3.0), Vector3(0, 1.5, 0))
+	bild.call("b_zunftweit", "ZunftTafel", Vector3(1.2, 1.7, -5.0), Vector3(0, 1.5, 0))
+	sp.append(["b_kunden", func():
+		main.day_time = 0.5
+		main.prog["orders"] = [{"k": 0, "i": "holz", "n": 5, "got": 0}, {"k": 1, "i": "holz", "n": 5, "got": 0}, {"k": 2, "i": "holz", "n": 5, "got": 0}]
+		main.local_player.position = LP.ort("schreinerei") + Vector3(-4, 0.5, -8)
+		await main.get_tree().create_timer(1.0).timeout
+		for f in main.kunden.figs.values():
+			f.n.position = f.ziel
+			f.weg = []
+		await main.get_tree().create_timer(1.5).timeout
+		flug.look_at_from_position(LP.ort("schreinerei") + Vector3(0.6, 1.8, -9.5), LP.ort("schreinerei") + Vector3(0.6, 1.3, 0))
+		flug.current = true])
+	bild.call("b_museum", "Museum", Vector3(1.8, 2.2, 0.2), Vector3(-4.6, 1.8, -0.4))
+	bild.call("b_museummitte", "Museum", Vector3(0, 1.8, -4.6), Vector3(0, 1.8, 3))
+	bild.call("b_erzbank", "ErzBank", Vector3(0.8, 1.9, -3.6), Vector3(0, 0.8, 0))
+	bild.call("b_erzbanknah", "ErzBank", Vector3(0.4, 1.4, -2.4), Vector3(0, 0.4, -0.8))
+	bild.call("b_laster", "Laster", Vector3(-3.5, 2.6, -12.0), Vector3(2.0, 1.2, -4.0))
+	bild.call("b_karawane", "Karawane", Vector3(4.0, 2.2, -13.0), Vector3(1.0, 1.0, 0))
+	bild.call("b_gesichter", "BilderWand", Vector3(0.2, 1.8, -3.6), Vector3(0, 1.9, 0))
+	sp.insert(sp.size() - 1, ["b_gesichter0", func(): main.funktionen.mitspieler.probe()])
+	sp.append(["c_huette0", func(): main.funktionen.mitspieler.probe()])
+	bild.call("c_huette", "FreundeHuetten", Vector3(4.5, 1.8, -5.5), Vector3(5.4, 1.9, 0))
+	bild.call("c_huette2", "FreundeHuetten", Vector3(2.6, 4.2, -5.0), Vector3(5.6, 2.6, 0))
+	bild.call("c_turm0", "AussichtsTurm", Vector3(0, 2, -9), Vector3(0, 2, 0))
+	for w in 6:
+		sp.append(["c_turm%d" % (w + 1), func():
+			var bw: Node = main.bauwerk
+			main.prog["bauwerk"] = {"stufe": 8, "holz": 40, "brett": 20, "kohle": 2, "saege": 0, "bau": 0.0, "wer": {}}
+			await main.get_tree().create_timer(1.0).timeout
+			main.local_player.position = bw.node.global_transform * Vector3(0, bw.deck() + 0.3, 0)
+			await main.get_tree().create_timer(5.0 if w == 0 else 0.5).timeout
+			var o: Vector3 = bw.node.global_position + Vector3(0, bw.deck() + 1.8, 0)
+			flug.look_at_from_position(o, o + Vector3(sin(w * TAU / 6.0), 0.08, cos(w * TAU / 6.0)))
+			flug.current = true])
+	var haus := func():
+		main.prog["haus"] = {str(main.local_player.player_name): {"st": 3, "holz": 50.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1, "andenken": 1, "zaehl": 1, "tisch": 1, "teppich": 1}}}
+	sp.append(["c_haus0", func(): haus.call()])
+	bild.call("c_haus_a", "Grundstueck0", Vector3(-2.7, 1.9, -0.9), Vector3(-1.6, 1.1, 1.6))
+	bild.call("c_haus_b", "Grundstueck0", Vector3(-1.4, 1.9, 1.9), Vector3(-4.6, 1.1, -0.4))
+	bild.call("c_haus_c", "Grundstueck0", Vector3(-4.4, 1.9, 1.5), Vector3(-1.2, 1.0, -0.2))
+	bild.call("c_haus_vorn", "Grundstueck0", Vector3(-2.2, 1.8, 1.4), Vector3(-3.4, 1.3, -3.0))
+	bild.call("c_haus_tuer", "Grundstueck0", Vector3(-2.9, 1.8, 1.6), Vector3(-2.9, 1.0, -3.0))
+	bild.call("c_haus_links", "Grundstueck0", Vector3(-1.6, 1.8, 0.2), Vector3(-6.0, 1.6, 0.2))
+	bild.call("c_haus_rechts", "Grundstueck0", Vector3(-4.4, 1.8, 0.0), Vector3(0.0, 1.5, -0.2))
+	bild.call("c_haus_aussen", "Grundstueck0", Vector3(3.0, 1.8, -4.0), Vector3(-2.6, 1.6, 0))
+	bild.call("c_haus_aussen_abend", "Grundstueck0", Vector3(3.0, 1.8, -4.0), Vector3(-2.6, 1.6, 0), 0.95)
+	var str_a := LP.MITTE + Vector3(-13.0, 1.7, 0)
+	for v in [["d_tag", 0.5, "sonne"], ["d_nebel", 0.5, "nebel"], ["d_nacht", 0.95, "sonne"]]:
+		sp.append([v[0], func():
+			main.day_time = v[1]
+			main.prog["leuchtturm"] = {"naechte": 5}
+			main.prog["wetter"] = {"tag": main.draussen.klima.tage(), "heute": v[2]}
+			main.local_player.position = str_a + Vector3(2, -1.2, 0)
+			await main.get_tree().create_timer(4.0).timeout
+			flug.look_at_from_position(str_a, str_a + Vector3(-32, 0.1, 0))
+			flug.current = true])
+	for v in [["d_strahl1", Vector3(-9, 1.7, -30), Vector3(0, 11, 0)], ["d_strahl2", Vector3(16, 1.7, -14), Vector3(0, 13, 0)], ["d_strahl3", Vector3(-14, 6, -20), Vector3(0, 13, 0)]]:
+		sp.append([v[0], func():
+			main.local_player.position = LP.ort("Leuchtturm") + Vector3(v[1].x, 0.5, v[1].z)
+			flug.look_at_from_position(LP.ort("Leuchtturm") + (v[1] as Vector3), LP.ort("Leuchtturm") + (v[2] as Vector3))
+			flug.current = true])
+	var h: Node3D = main.halle
+	var am := func(o: Vector3, hin: Vector3) -> void:
+		main.day_time = 0.5
+		main.local_player.position = h.wpos(Vector3(o.x, 0.3, o.z))
+		flug.look_at_from_position(h.wpos(o), h.wpos(hin))
+		flug.current = true
+	sp.append(["d_gewinne", func(): am.call(Vector3(0.75, 1.8, 3.2), Vector3(0.75, 2.0, 5.6))])
+	sp.append(["d_jackpot", func(): am.call(Vector3(0, 1.9, -5.0), Vector3(0, 2.6, 4))])
+	sp.append(["d_karte1", func(): am.call(h.HL_POS + Vector3(0, 1.75, -2.2), h.HL_POS + Vector3(0, 1.3, 0.1))])
+	sp.append(["d_karte2", func():
+		h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig!\n2 in Folge" if h.harm else "Richtig! 2 in Folge\nGewinn  650"})
+		await main.get_tree().create_timer(1.0).timeout
+		am.call(h.HL_POS + Vector3(0, 1.75, -2.2), h.HL_POS + Vector3(0, 1.3, 0.1))])
+	sp.append(["z_tisch", func():
+		main.local_player.scale = Vector3.ONE
+		main.local_player.position = h.wpos(h.HL_POS + Vector3(0, 0.6, -1.6))
+		await main.get_tree().create_timer(1.0).timeout
+		h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig!\n2 in Folge" if h.harm else "Richtig! 2 in Folge\nGewinn  650"})
+		main._pose(h.wpos(h.HL_POS + Vector3(0, 0.3, -1.6)), h.wpos(h.HL_POS), -0.1)
+		await main.get_tree().create_timer(2.0).timeout])
+	sp.append(["z_bandit", func():
+		main.local_player.scale = Vector3.ONE
+		main._pose(h.wpos(Vector3(h.SLOT_X[1], 0.3, h.SLOT_Z - 1.6)), h.wpos(Vector3(h.SLOT_X[1], 0, h.SLOT_Z)), 0.0)
+		await main.get_tree().create_timer(2.0).timeout])
+	sp.append(["z_schild", func():
+		var o := LP.ort("Post")
+		main._pose(o + Basis(Vector3.UP, LP.dreh("Post")) * Vector3(1.9, 0.3, -2.6), o + Basis(Vector3.UP, LP.dreh("Post")) * Vector3(1.9, 0, 0), 0.0)
+		await main.get_tree().create_timer(2.0).timeout])
 
 
 static func zahl(main: Node) -> void:
