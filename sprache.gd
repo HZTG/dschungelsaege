@@ -67,7 +67,7 @@ static func tasten_text(s: String) -> String:
 	var ab := 0
 	for m in tasten_re.search_all(s):
 		var gr := 2 if m.get_start(2) >= 0 else 1
-		var t: String = {"Space": "Leertaste", "Ctrl": "Strg"}.get(m.get_string(gr), m.get_string(gr))
+		var t: String = {"Space": "Leertaste", "Ctrl": "Strg", "Left click": "Linksklick", "left click": "Linksklick"}.get(m.get_string(gr), m.get_string(gr))
 		if not tasten.has(t) or (foto and t in ["Q", "E"]):
 			continue
 		var n: String = tasten[t]
@@ -158,7 +158,7 @@ const KNOPF := [
 	["", "", "(?i)left[- ]click(?=: (?:choose|pick) a song)", "[Use]"],
 	["", "", "mouse wheel button", "helper button"],
 	["Mit Linksklick suchst", "Mit [Benutzen] suchst", "(?i)with (?:a )?left[- ]click(?= you pick)", "With [Use]"],
-	["mit WASD", "mit dem Joystick", "with WASD", "with the joystick"],
+	["mit \\[WASD\\]", "mit dem Joystick", "with \\[WASD\\]", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
 	["Schließen:?  (?:\\[E\\]|Esc  oder  \\[?E\\]?)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  \\[?E\\]?)", "$1"],
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
@@ -185,7 +185,7 @@ const KNOPF := [
 	["Tasten 1 bis 6 sind Akkorde", "die Knöpfe unten sind Akkorde", "keys 1 to 6 are chords", "the buttons at the bottom are chords"],
 	["Zahl drücken oder Mausrad drehen, dann Linksklick", "Tipp eins an, dann nimmst du es in die Hand. Noch mal antippen benutzt es", "Press a number or turn the mouse wheel, then left[- ]click", "Tap one to take it in your hand. Tap it again to use it"],
 	["Umlegen: im Rucksack auf eine Sache zeigen und die Zahl drücken\\.", "", "(?i) To move[^.]*number[^.]*\\.", ""],
-	["Früchte isst du mit \\[1\\] bis \\[5\\]", "Früchte isst du, wenn du sie unten in der Leiste zweimal antippst", "Eat fruit with \\[1\\] to \\[5\\]", "To eat fruit, tap it twice in the bar at the bottom"],
+	["Früchte liegen unten in der Leiste auf \\[3\\] bis \\[9\\]\\. Zahl drücken nimmt eine in die Hand, \\[Linksklick\\] isst sie\\.", "Früchte liegen unten in der Leiste. Zweimal antippen isst sie.", "Fruit is in the bar at the bottom on \\[3\\] to \\[9\\]\\. Press the number to hold one, \\[Left click\\] eats it\\.", "Fruit is in the bar at the bottom. Tap it twice to eat it."],
 	["", "", "Eat with key 4", "Tap it twice in the bar to eat it"],
 	["Linksklick: benutzen\\. Nochmal \\[2\\]: wechseln", "[Waffe] benutzt sie. Noch mal antippen wechselt", "(?i)Left[- ]click: use\\. \\[2\\] again: switch", "[Weapon] uses it. Tap again to switch"],
 	["Taste N: in die Hand", "[Mehr > Affen-Sache]: in die Hand", "Key N: take in hand", "[More > Monkey item]: take in hand"],
@@ -211,7 +211,7 @@ const KNOPF := [
 	["Maus drehen   Mausrad näher", "Wischen dreht   [+] näher", "Mouse to turn   Wheel to zoom", "Swipe to turn   [+] closer"],
 	["\\[W\\]\\[S\\] hoch, runter", "Joystick: hin und her", "\\[W\\]\\[S\\] up, down", "Joystick: move around"],
 	["\\[Esc\\] weg", "[Zurück] weg", "\\[Esc\\] away", "[Back] away"],
-	["F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus\\. ", "", "F3 shows all keys, F1 hides the whole display\\. ", ""],
+	["F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus\\. ", "", "F3 shows the most important keys, F1 hides the whole display\\. ", ""],
 	[" \\[F1\\] blendet alle Anzeigen aus und wieder ein\\.", " [Von oben] zeigt alles von oben.", " \\[F1\\] hides everything on the screen and shows it again\\.", " [From above] shows everything from above."],
 	["\\[V\\] und \\[F1\\]", "[Mehr > Ansicht]", "\\[V\\] and \\[F1\\]", "[More > View]"],
 	[" Mit dem Mausrad zoomst du die Kamera\\.", " Wie weit die Kamera weg ist, stellst du in den Einstellungen ein.", " The mouse wheel zooms the camera\\.", " You set the camera distance in the settings."],
@@ -265,7 +265,7 @@ const KNOPF := [
 	["Maus auf (einen Knoten|ein Bild)(:| zeigt,)", "Tipp auf $1$2", "Mouse over a", "Tap a"],
 	["Tipp auf (einen Knoten) zeigt,", "Tipp auf $1, dann siehst du,", "", ""],
 	["Blättern: A / D, Mausrad\\noder die Knöpfe unten\\.", "Blättern: Tipp auf die rechte\noder linke Seite.", "Turn pages: A / D, mouse wheel\\nor the buttons below\\.", "Turn pages: tap the right\nor left page."],
-	["WASD fahren, Leertaste hupen", "Joystick fahren, [Springen] hupen", "(?i)WASD (?:to )?drive, Space (?:to )?honk", "Joystick drives, [Jump] honks"],
+	["\\[WASD\\] fahren, \\[Leertaste\\] hupen", "Joystick fahren, [Springen] hupen", "(?i)\\[WASD\\] (?:to )?drive, \\[Space\\] (?:to )?honk", "Joystick drives, [Jump] honks"],
 	["Taste: \\[b\\](?:\\[H\\]|\\[%s\\]|%s)\\[/b\\]", "Knopf: [b]%s[/b]", "Key: \\[b\\]%s\\[/b\\]", "Button: [b]%s[/b]"],
 	["\\[Leertaste\\] Kräftig abstoßen", "[Abstoßen] schaukelt höher", "\\[Space\\] Push off hard", "[Push off] swings higher"],
 	["\\[Leertaste\\](?= stößt du dich ab)", "[Abstoßen]", "\\[Space\\](?= to push off)", "[Push off]"],
@@ -294,6 +294,9 @@ const KNOPF := [
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
 	["\\[K\\]", "[Mehr > Runen]", "\\[K\\]", "[More > Runes]"],
 	["\\[B\\]", "[Mehr > Bauen]", "\\[B\\]", "[More > Build]"],
+	["Drück kurz \\[U\\], dann pfeifst du, und deine Freunde sehen, wo du bist\\. Halt \\[U\\] gedrückt, dann rufst du deine Helfer\\.", "Mit [Mehr > Pfeifen] sehen deine Freunde, wo du bist. Mit [Mehr > Helfer rufen] rufst du deine Helfer.", "Tap \\[U\\] to whistle, so your friends see where you are\\. Hold \\[U\\] to call your helpers\\.", "[More > Whistle] shows your friends where you are. [More > Call helpers] calls your helpers."],
+	["Kurz drücken: Du pfeifst, und deine Freunde sehen, wo du bist\\. Lange halten: Du rufst deine Helfer\\.", "Mit [Mehr > Pfeifen] sehen deine Freunde, wo du bist. Mit [Mehr > Helfer rufen] rufst du deine Helfer.", "Tap: you whistle and your friends see where you are\\. Hold: you call your helpers\\.", "[More > Whistle] shows your friends where you are. [More > Call helpers] calls your helpers."],
+	["\\[U\\]", "[Mehr > Pfeifen]", "\\[U\\]", "[More > Whistle]"],
 	["\\[O\\]", "[Mehr > Werte]", "\\[O\\]", "[More > Stats]"],
 	["\\[L\\]", "[Mehr > Aufgaben]", "\\[L\\]", "[More > Tasks]"],
 	["\\[J\\]", "[Mehr > Notizbuch]", "\\[J\\]", "[More > Notebook]"],

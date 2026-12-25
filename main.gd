@@ -1041,7 +1041,7 @@ func tool_tier() -> int:
 
 
 func tool_name() -> String:
-	return "%s%s  \"%s\"  Level %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
+	return "%s%s  \"%s\"  Level %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Hedwig")), int(prog.get("axe_lvl", 0)) + 1]
 
 
 ## " geschliffen" / " veredelt" / "" (frisch geschmiedet)
@@ -2154,6 +2154,11 @@ func zq(z: int) -> float:
 
 func zone_value(z: int) -> float:
 	return 6.0 * pow(3.5, zq(z) - 1.0) * geld_s()
+
+
+## Was ein Stamm aus Zone z beim Verkaufen wirklich bringt, wenn "offen" die beste offene Zone ist (jede neue Zone macht alles Geld kleiner)
+func stamm_geld(z: int, offen: int) -> float:
+	return zone_value(z) / geld_s() * geld_s(offen) * mastery_mult(z) * market_f(z) * sell_mult(_my_id()) * holzhof.vielfalt_mult()
 
 
 func zone_price(z: int) -> float:
@@ -5382,7 +5387,7 @@ func _fill_overlay_inner() -> void:
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s → %s" % [ZONES[nz].wood, fmt(zone_value(unlocked_zone)), fmt(zone_value(nz))], zone_kosten(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s → %s" % [ZONES[nz].wood, fmt(stamm_geld(unlocked_zone, unlocked_zone)), fmt(stamm_geld(nz, nz))], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
@@ -5441,7 +5446,7 @@ func _fill_portal() -> void:
 func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
-		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Säge-Werkbank im Viertel Handwerk & Wohnen.", [], "card_max")
+		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
 	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
@@ -5650,7 +5655,7 @@ func _update_hud(delta: float) -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
 	if not bonus.is_empty():
 		t = ", ".join(bonus)
 	hud.text = t
@@ -7316,19 +7321,19 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
-				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen zusammen!")
+				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
 				return
 			price = tool_price()
 			what = tool_kauf_name() if tool_schritt(tool_level) == "Neue Axt" else "%s für die Axt" % tool_schritt(tool_level)
 		"bag":
 			if bag_level >= up_cap():
-				_tell(sender, "Der Rucksack ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
+				_tell(sender, "Der Rucksack ist für diese Zone voll. Die nächste Zone gibt %d neue Stufen!" % UP_PER_ZONE)
 				return
 			price = bag_price()
 			what = "einen größeren Rucksack"
 		"mill":
 			if mill_level >= up_cap():
-				_tell(sender, "Die Sägemühle ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
+				_tell(sender, "Die Sägemühle ist für diese Zone voll. Die nächste Zone gibt %d neue Stufen!" % UP_PER_ZONE)
 				return
 			price = mill_price()
 			what = "eine schnellere Sägemühle"
@@ -7404,7 +7409,7 @@ func req_buy(kind: String) -> void:
 			else:
 				return  # Update 77: Helfer gibt es nur noch am Helfer-Markt (hmarkt.req_hire)
 	if money < price:
-		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
+		_tell(sender, geld_fehlt(price))
 		return
 	money -= price
 	var alt_dmg := tool_dmg()
@@ -7460,7 +7465,7 @@ func req_buy(kind: String) -> void:
 		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
 		if neu != "":
 			notify.rpc(neu)
-		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und die erste Waffe in der Schmiede!",
+		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und in der Schmiede die erste Waffe gegen freche Affen!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -7551,7 +7556,7 @@ func req_spin() -> void:
 		_tell(sender, "Morgen dreht sich das Rad wieder für dich")
 		return
 	if money < cost and not gratis:
-		_tell(sender, "Nicht genug Geld zum Drehen.")
+		_tell(sender, geld_fehlt(cost))
 		return
 	var pname: String = p.player_name
 	if gratis:
@@ -8775,7 +8780,7 @@ func _build_tick() -> void:
 	if why == "" and build_ding == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 		why = "Zu wenig Holz im Holzlager"
 	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
-		why = "Zu wenig Geld (Deko-Shop)"
+		why = geld_fehlt(float(PIECES[avail[build_sel]].geld) * geld_s())
 	build_ok = why == ""
 	build_ghost.position = p
 	build_ghost.rotation.y = build_rot
@@ -10261,7 +10266,7 @@ func _apply_bindings() -> void:
 ## So heißen die Tasten in den Texten ("Drück [T]")
 const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
 	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
-	"Strg": "schleichen", "Leertaste": "jump"}
+	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop"}
 
 
 ## Welche davon hier anders heißen: selbst umbelegt oder eine andere Tastatur (auf der englischen liegt die Holztafel auf Y)
@@ -10272,6 +10277,10 @@ func _andere_tasten() -> Dictionary:
 		var n: String = _bind_text(a).split(" / ")[0]
 		if n != t and (cfg.keys.has(a) or DisplayServer.get_name() != "headless"):
 			aus[t] = n
+	var lauf := ["move_forward", "move_left", "move_back", "move_right"].map(func(a): return _bind_text(a).split(" / ")[0])
+	var alle := "".join(lauf) if lauf.all(func(n): return n.length() == 1) else " ".join(lauf)
+	if alle != "WASD":
+		aus["WASD"] = alle
 	return aus
 
 
@@ -10284,6 +10293,10 @@ func _tasten_test() -> Array:
 	_apply_bindings()
 	if (SPRACHE.tasten_text("[E] Holz und [T]") != "[T] Holz und [E]" or SPRACHE.tasten_text("[T] Holz und [E]") != "[T] Holz und [E]"):
 		f.append("t-text" + SPRACHE.tasten_text("[E] Holz und [T]"))
+	cfg.keys = {"move_forward": "k:%d" % KEY_I, "ab_wut": "k:%d" % KEY_F9}
+	_apply_bindings()
+	if SPRACHE.tasten_text("Wut [0], [WASD] fahren, [W] los") != "Wut [F9], [IASD] fahren, [I] los":
+		f.append("t-lauf" + SPRACHE.tasten_text("Wut [0], [WASD] fahren, [W] los"))
 	_tasten_zurueck()
 	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
 		f.append("t-zurck" + _bind_text("inventory"))
@@ -15322,6 +15335,8 @@ func upg_lock(k: String) -> String:
 		return "Ab Zone %d" % int(d[7])
 	if k == "angel" and baustellen.zu("teich"):  # Update 178
 		return "Erst den Angelteich bauen"
+	if k == "laune" and baustellen.zu("huette"):  # Update 196: ohne Helfer bringt sie nichts
+		return "Erst den Helfer-Markt bauen"
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
@@ -15334,7 +15349,7 @@ func req_upg(k: String) -> void:
 		return
 	var price := upg_price(k)
 	if money < price:
-		_tell(_sender(), "Nicht genug Geld! Ihr braucht %s." % fmt(price))
+		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
 	if not prog.has("upg"):
@@ -15400,6 +15415,19 @@ func lvl_fuer_zone(z: int) -> int:
 
 func lvl_fehlt(z: int) -> int:
 	return maxi(0, lvl_fuer_zone(z) - weg_level())
+
+
+## Der eine Satz, wenn das Geld für etwas nicht reicht
+func geld_fehlt(preis: float) -> String:
+	return "Es fehlen noch %s Geld." % fmt(maxf(0.0, preis - money))
+
+
+## Runde 1: so viele Bäume fehlen noch bis zum Level für Zone z
+func baeume_fehlen(z: int) -> int:
+	var fehlt := -float(prog.get("xp", 0.0))
+	for lv in range(int(prog.get("lvl", 0)), lvl_fuer_zone(z) - 1):
+		fehlt += xp_need(lv)
+	return maxi(1, ceili(fehlt / (1.0 + 0.1 * u("xp"))))
 
 
 ## Das Level, das die Hecken öffnet: in Runde 1 das Holzfäller-Level, danach das Runden-Level aus prog.rxp (runde_tempo.gd)
@@ -15836,7 +15864,7 @@ func _axe_xp(n: float) -> void:
 	if float(prog.axe_xp) >= axe_need(lv):
 		prog.axe_xp = 0.0
 		prog.axe_lvl = lv + 1
-		_send_team(0, "Eure Axt \"%s\" ist jetzt Level %d!  +3 %% Schaden für immer." % [str(prog.get("axe_name", "Berta")), lv + 2])
+		_send_team(0, "Eure Axt \"%s\" ist jetzt Level %d!  +3 %% Schaden für immer." % [str(prog.get("axe_name", "Hedwig")), lv + 2])
 		play_fanfare.rpc()
 
 
@@ -16980,9 +17008,9 @@ const KUNDEN := [
 	{"n": "Oma Erna", "like": ["stuhl", "tisch", "pferd", "haengematte"], "c": Color(0.9, 0.6, 0.7)},
 	{"n": "Kapitän Krumm", "like": ["boot", "kohle", "leiter", "fass"], "c": Color(0.3, 0.5, 0.9)},
 	{"n": "Baron von Ast", "like": ["thron", "schrank", "tisch"], "c": Color(0.8, 0.65, 0.2)},
-	{"n": "Lehrerin Lotte", "like": ["stuhl", "tisch", "holzkiste"], "c": Color(0.5, 0.8, 0.4)},
+	{"n": "Lehrerin Agathe", "like": ["stuhl", "tisch", "holzkiste"], "c": Color(0.5, 0.8, 0.4)},
 	{"n": "Zirkus Zappo", "like": ["pferd", "boot", "kohle", "glaterne", "leiter"], "c": Color(0.95, 0.35, 0.25)},
-	{"n": "Schmied Bruno", "like": ["kohle", "schrank", "stuhl", "holzkiste"], "c": Color(0.55, 0.55, 0.6)},
+	{"n": "Schmied Konrad", "like": ["kohle", "schrank", "stuhl", "holzkiste"], "c": Color(0.55, 0.55, 0.6)},
 ]
 var schrein_tab := 0
 
@@ -17108,7 +17136,7 @@ func req_schrein_up() -> void:
 		return
 	var price := schrein_price()
 	if money < price:
-		_tell(_sender(), "Zu wenig Geld.")
+		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
 	prog.schrein = schrein_lvl() + 1
@@ -17185,7 +17213,7 @@ func _fill_schreinerei() -> void:
 
 
 # ---------------------------------------------------------------- v20: Lager & Basis
-const HELFER_NAMEN := ["Gustav", "Hilde", "Knut", "Frieda", "Bodo", "Lotte", "Ede", "Wilma", "Horst", "Trudi", "Kalle", "Rosi"]
+const HELFER_NAMEN := ["Gustav", "Hilde", "Knut", "Frieda", "Bodo", "Edda", "Ede", "Wilma", "Horst", "Trudi", "Kalle", "Rosi"]
 
 
 func _model_piece(type: int, n: Node3D, collide: bool) -> void:
@@ -17496,7 +17524,7 @@ func req_pot(i: int, action: String, what: String) -> void:
 			if p.s != "" or not PLANT.has(what):
 				return
 			if money < seed_price(what):
-				_tell(sender, "Zu wenig Geld für Samen.")
+				_tell(sender, geld_fehlt(seed_price(what)))
 				return
 			money -= seed_price(what)
 			ps[i] = {"s": what, "t": Time.get_unix_time_from_system(), "w": false}
@@ -19177,7 +19205,7 @@ func bell_fx(id: int, who: String) -> void:
 const LETTERS := [
 	["Fritz", "Lieber Holzfäller,\nich habe ein neues Lied gelernt. Naja, fast. Komm vorbei und wünsch dir was!\nIhr habt schon %s Bäume gefällt. Das hört man bis zu meinem Ast.\nDein Fritz"],
 	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer größer!\n%s Bäume, ich hab mitgezählt. Hau auf die weiche Stelle in der Rinde, dann geht es schneller.\nLumi"],
-	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Bruno und die Bande"],
+	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Zacke und die Bande"],
 	["Das Sägewerk", "Rechnung Nr. 4711\nGesägte Bäume bisher: %s\nZu zahlen: nichts. Weitermachen.\nMit freundlichen Sägespänen"],
 	["Paco", "SQUAAAK! Paco hier.\n%s Bäume! Paco will Kekse.\nPaco hat das Wort KEKS gelernt. KEKS. KEKS.\nPaco"],
 	["Oma Holzfäller", "Mein lieber Schatz,\nzieh dich warm an im Dschungel. Und iss genug Melonen!\n%s Bäume sagt man mir. Ich bin so stolz.\nDeine Oma"],
@@ -19754,7 +19782,7 @@ func req_rune(k: String) -> void:
 	var l := rune_lvl(k)
 	var price := rune_price(k)
 	if money < price:
-		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
+		_tell(sender, geld_fehlt(price))
 		return
 	if hat(sender, "harz") < RUNE_HARZ[l] or hat(sender, "juwel") < RUNE_JUWEL[l]:
 		_tell(sender, "Dir fehlen Zutaten: %d Harz%s." % [RUNE_HARZ[l], (" und %d Juwelen" % RUNE_JUWEL[l]) if RUNE_JUWEL[l] > 0 else ""])
@@ -20102,7 +20130,7 @@ func lava_bomb(target: Vector3) -> void:
 func _cap_note(what: String, lvl: int) -> bool:
 	if lvl < up_cap():
 		return false
-	guistil.kachel(overlay_body, "", guistil.GOLD, what, "Voll für diese Zone. In der nächsten Zone gibt es 5 neue Stufen." if unlocked_zone < MAX_ZONE else "Voll ausgebaut!", [], "card_max")
+	guistil.kachel(overlay_body, "", guistil.GOLD, what, "Voll für diese Zone. In der nächsten Zone gibt es %d neue Stufen." % UP_PER_ZONE if unlocked_zone < MAX_ZONE else "Voll ausgebaut!", [], "card_max")
 	return true
 
 

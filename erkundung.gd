@@ -404,7 +404,7 @@ func karte() -> void:
 	if _schaut(LOG_POS + Vector3(0, 1.5, 0), 5.5, 0.9):
 		st.fremd = [node.global_transform * (LOG_POS + Vector3(1.2, 2.0, -0.5)), main.icon_tex("item_karte"), logbuch_text()]
 	elif _schaut(Vector3(0, 2.0, 0), 8.5, 0.88):
-		var s := "[b]Expeditions-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Rohstoff-Regal.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
+		var s := "[b]Expeditions-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
 		if bf.spaeher_oben():
 			s += "\n[color=#2d6a1e]Ein Späher sitzt auf dem Ausguck: schneller und mehr Funde![/color]"
 		st.fremd = [node.global_position + Vector3(0, 3.6, 0), main.icon_tex("st_huette"), s]

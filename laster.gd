@@ -327,7 +327,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"aus":
-			return "[E] Aussteigen" + (("   ·   [Hupe], im Holzhof anhalten = abladen" if main.mobile else "   ·   WASD fahren, Leertaste hupen, im Holzhof anhalten = abladen") if fahrer == multiplayer.get_unique_id() else "")
+			return "[E] Aussteigen" + (("   ·   [Hupe], im Holzhof anhalten = abladen" if main.mobile else "   ·   [WASD] fahren, [Leertaste] hupen, im Holzhof anhalten = abladen") if fahrer == multiplayer.get_unique_id() else "")
 		"laden":
 			return "[E] Holz auf den Laster laden (%d / %d)" % [menge, KAP]
 	if fahrer == 0:
@@ -463,7 +463,7 @@ func besetzt(f: int, b: int) -> void:
 		ziel_pos = node.position
 		ziel_ry = node.rotation.y
 		main.play_sfx("kiste", node.position + Vector3(0, 1.5, 0), -8.0, 0.8)
-		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "WASD fahren, Leertaste hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
+		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "[WASD] fahren, [Leertaste] hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
 			lp.spring.spring_length = cam_alt[0]

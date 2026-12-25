@@ -232,7 +232,7 @@ func sperre(k: String) -> String:
 	if main.tool_ziel(main.tool_level) > main.up_cap():
 		return "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		return "Die Kettensäge baust du an der Säge-Werkbank in der Handwerker-Gasse."
+		return "Die Kettensäge baust du an der Kettensägen-Bank im Viertel Handwerk."
 	return ""
 
 
@@ -298,7 +298,7 @@ func starten(k: String) -> void:
 		main.play_sfx("klack", null, -10.0, 0.7)
 		return
 	if main.money < preis(k):
-		main.notify_local("Nicht genug Geld! Du brauchst %s." % main.fmt(preis(k)))
+		main.notify_local(main.geld_fehlt(preis(k)))
 		main.play_sfx("klack", null, -10.0, 0.7)
 		return
 	if main.upgf:

@@ -175,7 +175,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		if id == 0 or main._player(id) == null or (aufgegeben and i != sieger):
 			continue
 		if not fk.heute_frei(id, "duell", PREIS_MAX):
-			main._tell(id, "Heute gibt es am Duell-Platz nur noch Ruhm und Ehre.")
+			main._tell(id, "Heute gibt es beim Holzfäller-Duell nur noch Ruhm und Ehre.")
 			continue
 		if aufgegeben:  # gegen jemanden, der wegläuft, gibt es keinen Preis
 			continue
