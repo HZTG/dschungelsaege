@@ -21,7 +21,7 @@ const TORE := [
 	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],
 	["Spaß", "Lagerfeuer", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.GASSE_Z],
 	["Wohnen", "Lagerfeuer", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.GASSE_Z],
-]                       # im Norden steht das Expeditions-Tor
+]                       # im Norden steht das Erkundungs-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)
 var strecken: Array = []  # [von, bis, Breite] für die Karten

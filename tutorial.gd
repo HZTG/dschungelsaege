@@ -147,7 +147,7 @@ const BUCH := [
 	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Mess-Tafel."],
 	 ["Musikanten", "In jeder Zone einer, neben einem Trampelpfad. Kurz zuhören füllt das Liederbuch."],
 	 ["Wetter-Wette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
-	 ["Holzfäller-Duell", "Ab Zone 4. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
+	 ["Holzfäller-Duell", "Ab Zone 3. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
 	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
 	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."]],
 	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Hat der Baum Durst, dann gieß ihn, so wächst er. Biegen und Schneiden geht immer."],

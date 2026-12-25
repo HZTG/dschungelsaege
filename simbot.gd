@@ -555,7 +555,7 @@ func _optionen() -> Array:
 				o.append([main.stationen.ausbau_preis(st), func():
 					main.stationen.req_ausbau(st)
 					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)]), true])
-	if main.weapon_level < main.WEAPONS.size() and main.unlocked_zone >= int(main.WEAPONS[main.weapon_level].zone):
+	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
 			main.req_buy("weapon")
@@ -651,6 +651,8 @@ func _bericht() -> void:
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
 	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	print("SIMBOT TEILE runde=%d boni0=%.2f talent=%d schneide=%d level=%d axtlevel=%d wetz=%d fest=%.2f kraft=%d faeller=%d aexte=%.2f tiere=%.2f gesch=%.2f welt=%.2f feste=%.2f dorf=%.2f" % [main.season, float(main.prog.get("boni0", 1.0)), main.tal("axt"), main.u("schaerfe"), int(main.prog.get("lvl", 0)), int(main.prog.get("axe_lvl", 0)), main.zw_lvl("wetz"), main.perm_bonus(), main.ps(1, "kraft"), main.role_lvl(1, "faeller"), main.aexte.dmg_mult(1), main.tiere.dmg_mult(1), main.geschichten.dmg_mult(1), main.welt2.dmg_mult(1), main.feste.dmg_mult(1), main.dorf.dmg_mult(1)])
+	print("SIMBOT BONI h=%.0f zone=%d mal %.2f, Bäume mal %.2f" % [uhr / 3600.0, main.unlocked_zone, main.dauer_mult(1), main.boni_norm(main.unlocked_zone) * main.zaeh(main.unlocked_zone)])
 	hackzeit = 0.0
 	schlaege_liste.clear()
 	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])
