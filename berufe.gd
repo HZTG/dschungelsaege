@@ -351,7 +351,7 @@ func reif(e: Dictionary, jetzt: float) -> bool:
 
 func _slot_wahl(k: int) -> int:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var besetzt := {}
 	for j in main.workers.size():
 		if j != k and int(main.workers[j].state) in [30, 31]:
@@ -409,7 +409,7 @@ func _pflanzer(k: int, w: Dictionary, hw: Dictionary, delta: float, st: int) -> 
 func pflanz_arbeit(s: int, wer: String) -> String:
 	var b := beet()
 	var e: Dictionary = b[s]
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var was := ""
 	if reif(e, jetzt):
 		if bool(e.get("e", false)):
@@ -643,7 +643,7 @@ func _process(delta: float) -> void:
 
 func _beet_zeigen() -> void:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for i in setzlinge.size():
 		var mi: MeshInstance3D = setzlinge[i]
 		var e: Dictionary = b[i]
@@ -682,7 +682,7 @@ func _wer(b: String) -> String:
 
 func _karte() -> void:
 	var st = main.stationen
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if _schaut(bschule.global_position + Vector3(0, 0.5, 0), 6.0, 0.9):
 		var nw := 0
 		var ne := 0
@@ -730,7 +730,7 @@ func selbsttest() -> Array:
 	var b := pflanz_arbeit(1, "T")
 	if a != "edel-gepflanzt" or b != "gepflanzt" or main.regal.menge("samen") != 0:
 		f.append("pflanzen %s %s" % [a, b])
-	main.prog.bschule[0].t = Time.get_unix_time_from_system() - WACHS_EDEL - 1.0
+	main.prog.bschule[0].t = main.zeit() - WACHS_EDEL - 1.0
 	if pflanz_arbeit(0, "T") != "edel" or main.regal.menge("edelholz") != 1 or not beet()[0].is_empty():
 		f.append("ernten")
 	if pflanz_arbeit(1, "T") != "gegossen":
@@ -814,7 +814,7 @@ func posen(shot_posen: Array) -> void:
 		main._pose(main.helfer2.node.global_transform * Vector3(1.2, 0.5, -6.0), main.helfer2.node.global_transform * Vector3(1.2, 0.6, 0), -0.1)])
 	shot_posen.append(["baumschule", func():
 		var b := []
-		var jetzt := Time.get_unix_time_from_system()
+		var jetzt: float = main.zeit()
 		for i in 6:
 			b.append({"t": jetzt - [500.0, 200.0, 90.0, 400.0, 30.0, 300.0][i], "e": i % 2 == 0})
 		main.prog.bschule = b

@@ -77,22 +77,17 @@ func _zeit() -> void:
 
 
 ## Freie Lücke im Wald neben einem Weg: kein Baum, kein Ort eines anderen Moduls. Hängt nur von Zone und Nummer ab, alle rechnen dasselbe aus.
-## Rückgabe {p, ry (Vorderseite zum Weg)}. Es gibt immer einen Platz, frei < 0 heißt: zu eng (meldet der Selbsttest).
+## Rückgabe {p, ry (Vorderseite zum Weg)}. Es gibt immer einen Platz. Ob er noch frei ist, fragt der Selbsttest mit enge().
 func platz(z: int, r: float, nr := 0) -> Dictionary:
 	var key := Vector3i(z, int(r * 10.0), nr)
 	if _plaetze.has(key):
 		return _plaetze[key]
-	var meiden: Array = d.spaet._meiden(z) + d.ecken.kreise() + d.wald.kreise()
-	meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
-	for k in _plaetze:
-		meiden.append([_plaetze[k].p, k.y / 10.0 + 14.0])
+	var meiden := [] if FEST.has(z) else _meiden(z)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = z * 1000 + nr * 77 + 168
 	var best := {"frei": -99.0}
 	if FEST.has(z):
-		best = {"p": FEST[z], "frei": _luft(FEST[z], r)}
-		for m in meiden:
-			best.frei = minf(best.frei, main._flat(best.p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+		best = {"p": FEST[z]}
 	for i in 0 if FEST.has(z) else 4000:
 		var p: Vector3 = main._at_q(rng.randf() * TAU, lerpf(main.ZR[z - 1] + r + 4.0, main.ZR[z] - r - 4.0, rng.randf()))
 		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p) or d.bahn.frei_halten(p, r):
@@ -115,6 +110,24 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 	best["ry"] = a
 	_plaetze[key] = best
 	return best
+
+
+func _meiden(z: int) -> Array:
+	var meiden: Array = d.spaet._meiden(z) + d.ecken.kreise() + d.wald.kreise()
+	meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
+	for k in _plaetze:
+		if k.x != z:
+			meiden.append([_plaetze[k].p, k.y / 10.0 + 14.0])
+	return meiden
+
+
+## Wie viel Luft hat der festgeschriebene Platz noch (< 0 = zu eng)? Nur für den Selbsttest: die Orte ringsum auszurechnen hielt sonst
+## beim Laden einer großen Welt das Bild mehrere Sekunden an (Update 196)
+func enge(z: int, r: float) -> float:
+	var luft := _luft(FEST[z], r)
+	for m in _meiden(z):
+		luft = minf(luft, main._flat(FEST[z]).distance_to(main._flat(m[0])) - float(m[1]) - r)
+	return luft
 
 
 ## Luft bis zum nächsten Baum und zur nächsten Landmarke
@@ -226,7 +239,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = zone
 	main.money = geld
 	main.inv = inv
-	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, _plaetze[k].frei, _plaetze[k].p, _plaetze[k].ry]), f])
+	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, enge(k.x, k.y / 10.0), _plaetze[k].p, _plaetze[k].ry]), f])
 	return f
 
 

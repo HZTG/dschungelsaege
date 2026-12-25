@@ -144,7 +144,10 @@ func baue(k: String, n: Node3D, einfach := false) -> MeshInstance3D:
 func ort(d: Dictionary, k: String, st: int) -> Array:
 	var p: Dictionary = d.get("p", {})
 	if st >= 2 and p.has(k):
-		return ort_von(p[k], st)
+		var l: Array = p[k]
+		if k == "andenken" and l.size() == 2 and int(l[1]) == 2 and is_equal_approx(l[0], -0.4) and passt(d, k, _alt(k, st), st) == "":
+			l = _alt(k, st)  # Update 196: der feste Platz von früher war quer vor dem Fenster
+		return ort_von(l, st)
 	return main.haus.moebel_platz(k, st) if main.haus.MOEBEL.has(k) else []
 
 
@@ -167,7 +170,7 @@ func _alt(k: String, st: int) -> Array:
 	var o: Array = main.haus.moebel_platz(k, st)
 	if info(k)[4] != "w":
 		return [snappedf(o[0].x, 0.01), snappedf(o[0].z, 0.01), 0]
-	var wand: int = {"axtwand": 0, "trophaeen": 1, "andenken": 2, "zaehl": 3}[k]
+	var wand: int = {"axtwand": 0, "trophaeen": 1, "andenken": 1, "zaehl": 3}[k]
 	return [snappedf(o[0].x if wand < 2 else o[0].z, 0.01), wand]
 
 
@@ -528,6 +531,19 @@ func selbsttest() -> Array:
 		var ohne: Dictionary = d.call().duplicate(true)
 		if h.stufe(nm) != 3 or not o.is_empty() and k != "ofen" and k != "bett" and passt(ohne, k, ohne.p[k], 3) != "":
 			f.append("einrichten Blockhaus %s: %s" % [k, passt(ohne, k, ohne.p[k], 3)])
+	# Update 196: das Andenken-Regal hing früher vor dem Fenster und zieht neben die Tür um, wenn dort Platz ist
+	for st in [2, 3]:
+		var voll := {}
+		for k in main.haus.MOEBEL:
+			if st >= int(main.haus.MOEBEL[k][2]):
+				voll[k] = 1
+		if passt({"m": voll}, "andenken", _alt("andenken", st), st) != "":
+			f.append("einrichten Regal %d: %s" % [st, passt({"m": voll}, "andenken", _alt("andenken", st), st)])
+		var umzug: Dictionary = {"m": {"andenken": 1, "stuhl": 1}, "p": {"andenken": [-0.4, 2.0]}}
+		var neu: bool = ort(umzug, "andenken", st) == ort_von(_alt("andenken", st), st)
+		umzug.p["stuhl"] = [-1.3, 0.3 - main.haus.INNEN[st], 0]
+		if not neu or ort(umzug, "andenken", st) != ort_von([-0.4, 2], st):
+			f.append("einrichten Regal zieht nicht richtig um (Stufe %d)" % st)
 	# jedes Möbel passt irgendwo ins leere Haus, und der Blick findet immer einen Platz im Raum
 	for k in SACHEN:
 		var frei := false

@@ -59,8 +59,6 @@ func _ready() -> void:
 	haus.position = HAUS_POS
 	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
-	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.5, 0), haus, 70)
-	lbl.modulate = Color(1, 0.9, 0.6)
 	_build_eule()
 	_build_pfau()
 	_build_frogs()
@@ -389,7 +387,7 @@ func _build_ants() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = main.glb_mesh(GLB, "Ameise")
-	mm.instance_count = 36
+	mm.instance_count = 14  # mit Abstand, sonst sieht man nur einen schwarzen Streifen
 	ants.multimesh = mm
 	add_child(ants)
 	# Blatt-Haufen am Ende der Strasse

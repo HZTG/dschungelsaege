@@ -235,7 +235,7 @@ func beginnen(k: String, sek: float, wer: String) -> void:
 	if not main.prog.has("baustelle"):
 		main.prog["baustelle"] = {}
 	main.prog.baustelle[k] = [sek, sek, wer]
-	main._send_team(0, "%s lässt bauen: %s" % [wer, tr(titel(k))])
+	main._send_team(0, "%s lässt bauen: %s" % [wer, titel(k)])
 	los_fx.rpc(k)
 
 
@@ -289,10 +289,10 @@ func _fertigstellen(k: String) -> void:
 		main.stationen.migrieren()
 		main.prog.st_lvl[st] = n
 		main._fill_racks()
-		main._send_team(0, "%s ist jetzt Stufe %d!" % [tr(titel(k)), n])
+		main._send_team(0, "%s ist jetzt Stufe %d!" % [titel(k), n])
 	else:
 		main.prog.gebaut[k] = true
-		main._send_team(0, "Fertig gebaut: %s!" % tr(titel(k)))
+		main._send_team(0, "Fertig gebaut: %s!" % titel(k))
 	fertig_fx.rpc(k, n)
 
 

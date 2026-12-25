@@ -1,9 +1,9 @@
 extends "res://spassort.gd"
-## Update 170 "Auf Tour": An der Südstraße steht der bunte Bandwagen. Einmal am Tag fährt die Band zu jedem Rastlager (waldzonen.RAST) und spielt dort.
+## Update 170 "Auf Tour": An der Südstraße steht der bunte Bandwagen. Alle fünf Nächte im Camp fährt die Band zu jedem Rastlager (waldzonen.RAST) und spielt dort.
 ## Ablauf (der Host zählt, alle rechnen den Weg selbst): laden (10 s, hinten aufsteigen) -> hin -> spielt (zwei eigene Lieder) -> packen -> zurueck.
 ## Unterwegs schauen Bongo, Tiki und wer sonst dabei ist aus den Fenstern. Die Bühne hängt an dorf.anker, sie zieht mit um:
 ## Mitspiel-Platz, Podeste und Bandmitglieder (bandsuche.gd) sind also auch am Rastlager da. Der Konzert-Bogen bleibt im Camp.
-## Daten: main.prog.bandtour {tag, heute: [Zonen], n: {Zone: wie oft}}
+## Daten: main.prog.bandtour {l: {Zone: Camp-Tag vom letzten Mal}, n: {Zone: wie oft}}
 
 const PLATZ := AABB(Vector3(-3.3, 0, -1.1), Vector3(6.6, 3.2, 2.2))
 const RINGE := [30.0]
@@ -57,11 +57,11 @@ func faehrt() -> bool:
 
 func daten() -> Dictionary:
 	var d: Dictionary = main.prog.get("bandtour", {})
-	return d if str(d.get("tag", "")) == fk.heute() else {"tag": fk.heute(), "heute": [], "n": d.get("n", {})}
+	return {"l": d.get("l", {}), "n": d.get("n", {})}
 
 
-func heute_schon(z: int) -> bool:
-	return daten().heute.any(func(x): return int(x) == z)
+func war_erst(z: int) -> bool:
+	return fk.naechte(str(daten().l.get(str(z), ""))) > 0
 
 
 # ---------------------------------------------------------------- Weg und Bühne im Wald
@@ -206,8 +206,8 @@ func req_los(z: int) -> void:
 func hindernis(z: int) -> String:
 	if z > int(main.unlocked_zone):
 		return "Zone %d ist noch zu." % z
-	if heute_schon(z):
-		return "Dort hat die Band heute schon gespielt. Ab Mitternacht (echte Uhr) freuen sie sich wieder."
+	if war_erst(z):
+		return "Dort hat die Band gerade erst gespielt. " + fk.naechte_text(str(daten().l[str(z)]))
 	if main.prog.get("bandpause", false):
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.campfest.laeuft():
@@ -329,13 +329,14 @@ func _einpacken(fertig: bool) -> void:
 	main.stop_song.rpc()
 	if fertig:
 		var d := daten().duplicate(true)
-		d.heute.append(zone)
+		d.l[str(zone)] = fk.camp_tag()
 		d.n[str(zone)] = int(d.n.get(str(zone), 0)) + 1
 		main.prog["bandtour"] = d
 		var o := buehnen_ort(zone).origin
+		var voll: float = fk.tageslohn("tour%d" % zone)
 		for p in main.players_node.get_children():
 			if main._flat(p.global_position).distance_to(o) < 40.0:
-				var g: float = fk.preis(LOHN + 6.0 * guete)
+				var g: float = fk.preis(LOHN + 6.0 * guete) * voll
 				main.money += g
 				fk.buff(p.peer_id, "ohrwurm", 600.0)
 				main._tell(p.peer_id, "Die Leute vom Rastlager legen zusammen: %s für die Bandkasse." % main.fmt(g))
@@ -605,12 +606,20 @@ func selbsttest() -> Array:
 			f.append("bandtour Bühne steht im Rastlager %d: %s" % [z, str(rast)])
 	strecke = PackedVector3Array()
 	var sicher = main.prog.get("bandtour")
-	main.prog["bandtour"] = {"tag": fk.heute(), "heute": [5.0], "n": {"5": 1.0}}
-	if not heute_schon(5) or heute_schon(10):
-		f.append("bandtour heute")
-	main.prog["bandtour"] = {"tag": "gestern", "heute": [5.0], "n": {"5": 1.0}}
-	if heute_schon(5) or int(daten().n["5"]) != 1:
+	var kl = main.prog.get("klima", {}).duplicate()
+	main.prog["klima"] = {"tage": 40}
+	main.prog["bandtour"] = {"l": {"5": "c36"}, "n": {"5": 1.0}}
+	if not war_erst(5) or war_erst(10) or fk.naechte("c40") != 5 or fk.naechte("c41") != 0 or fk.naechte("2026-12-25") != 0:
+		f.append("bandtour gerade erst")
+	main.prog["klima"] = {"tage": 41}
+	var tl = main.prog.get("tageslohn")
+	main.prog.erase("tageslohn")
+	if fk.tageslohn("probe") != 1.0 or fk.tageslohn("probe") != 0.25:
+		f.append("tageslohn")
+	main.prog["tageslohn"] = tl if tl else {}
+	if war_erst(5) or int(daten().n["5"]) != 1:
 		f.append("bandtour gestern")
+	main.prog["klima"] = kl
 	f.append_array(_ablauf())
 	if sicher == null:
 		main.prog.erase("bandtour")
@@ -638,7 +647,7 @@ func _ablauf() -> Array:
 				main.juke.title = "x"
 				acc = 2.0
 			_host(0.1)
-		if war != ["laden", "hin", "spielt", "packen", "zurueck", ""] or not heute_schon(z) or not baeume.is_empty() or frei < baeume_in(buehnen_ort(z), FELD).size() or frei == 0:
+		if war != ["laden", "hin", "spielt", "packen", "zurueck", ""] or not war_erst(z) or not baeume.is_empty() or frei < baeume_in(buehnen_ort(z), FELD).size() or frei == 0:
 			f.append("bandtour Ablauf %d: %s, Bäume %d" % [z, str(war), frei])
 		print("BANDTOUR Zone %d: %d Bäume machen Platz" % [z, frei])
 	main.stop_song.rpc()

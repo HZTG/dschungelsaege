@@ -305,7 +305,7 @@ func _fertig(_wer: String) -> void:
 	f["t"] = 0.0
 	akt.e = 1
 	var g: float = n.lohn(LOHN)
-	main._send_team(0, "Im Wald: %s +%s Geld" % [tr(SZ[akt.id][5]), main.fmt(g)])
+	main._send_team(0, "Im Wald: %s +%s Geld" % [SZ[akt.id][5], main.fmt(g)])
 	alle("ende", [akt.id])
 	n.melden()
 	_spaeter(14.0, _weg_host)

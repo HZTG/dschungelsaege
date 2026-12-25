@@ -50,7 +50,7 @@ func lager_an() -> bool:
 
 ## Wie viele verschiedene Wege in den letzten 5 Minuten geliefert haben
 func vielfalt() -> int:
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var n := 0
 	var z: Dictionary = main.prog.get("hof", {}).get("zuletzt", {})
 	for q in z:
@@ -69,7 +69,7 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	if not multiplayer.is_server() or n <= 0:
 		return geld
 	var h := hof()
-	h.zuletzt[quelle] = Time.get_unix_time_from_system()
+	h.zuletzt[quelle] = main.zeit()
 	var rein := 0
 	if bool(h.lager) and quelle != "riese":  # Riesenstämme passen in kein Regal: die werden immer verkauft
 		rein = clampi(main.wood_cap() - main.wood_store, 0, n)
@@ -272,7 +272,7 @@ func _tafel() -> void:
 			summe += float(wg[q][1])
 	if wg.is_empty():
 		t += "noch nichts geliefert\n"
-	t += "Vielfalt: %d Wege  +%d %%" % [vielfalt(), int(round((vielfalt_mult() - 1.0) * 100.0))]
+	t += "Auf %d Arten geliefert: +%d %% Geld" % [vielfalt(), roundi((vielfalt_mult() - 1.0) * 100.0)] if vielfalt() > 1 else "Auf 2 Arten liefern: +5 % Geld"
 	tafel.text = t
 
 

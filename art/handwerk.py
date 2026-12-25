@@ -161,11 +161,11 @@ tafel = join(z, "ZunftTafel")
 # ---- Abzeichen (Schild am Outfit; Ursprung Mitte, Vorderseite +Y) und Embleme
 abz = join([prism([(-0.06, 0.07), (0.06, 0.07), (0.06, -0.01), (0, -0.075), (-0.06, -0.01)], 0.018, (0, 0, 0), MESS, plane='XZ')], "Abzeichen")
 em = {}
-em["faeller"] = join([box((0.012, 0.006, 0.09), (0, 0.012, 0), WD, rot=(0, a, 0)) for a in (0.7, -0.7)] +
-                     [box((0.035, 0.008, 0.022), (s_ * 0.026, 0.012, 0.03), STEEL, rot=(0, s_ * 0.7, 0)) for s_ in (-1, 1)], "Emblem_faeller")
+em["faeller"] = join([box((0.014, 0.008, 0.11), (0, 0.012, 0), WD, rot=(0, a, 0)) for a in (0.7, -0.7)] +
+                     [box((0.044, 0.016, 0.03), (s_ * 0.03, 0.014, 0.034), RED, rot=(0, s_ * 0.7, 0)) for s_ in (-1, 1)], "Emblem_faeller")
 em["traeger"] = join(stamm(0.08, (0, 0.014, 0.0), (0, math.pi / 2, 0), 0.018) + stamm(0.08, (0, 0.014, 0.034), (0, math.pi / 2, 0), 0.018), "Emblem_traeger")
-em["angler"] = join([ico(0.03, (0.0, 0.012, 0.0), GELB, 1, (1.4, 0.4, 0.7)),
-                     prism([(0.035, 0), (0.06, 0.022), (0.06, -0.022)], 0.008, (0, 0.012, 0), GELB, plane='XZ')], "Emblem_angler")
+em["angler"] = join([ico(0.036, (-0.006, 0.014, 0.0), GELB, 1, (1.3, 0.5, 0.75)), ico(0.006, (-0.03, 0.032, 0.008), KOHLE, 1),
+                     prism([(0.03, 0), (0.066, 0.03), (0.066, -0.03)], 0.012, (0, 0.012, 0), GELB, plane='XZ')], "Emblem_angler")
 em["koehler"] = join([ico(0.02, (x, 0.014, zz), KOHLE, 1) for (x, zz) in ((-0.02, -0.01), (0.02, -0.01), (0.0, 0.022))], "Emblem_koehler")
 
 # ---- Kettensägen-Pflege (Ursprung = Griff)

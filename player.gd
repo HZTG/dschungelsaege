@@ -698,7 +698,7 @@ func _update_visuals(delta: float) -> void:
 	if rk != shown_rune:
 		shown_rune = rk
 		for t in tools + view_tools:
-			main.rune_sockel(t, rk, rune_mats)  # Update 98: Runen als Steine in Fassungen am Axtkopf
+			main.rune_sockel(t, rk, rune_mats, peer_id)  # Update 98: Runen als Steine in Fassungen am Axtkopf
 	if not rune_mats.is_empty():  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
 		rune_lad = move_toward(rune_lad, 1.0 if chopping else 0.0, delta * (2.5 if chopping else 0.6))
 		main.rune_leuchten(rune_mats, rune_lad)

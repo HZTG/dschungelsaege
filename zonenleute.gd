@@ -63,15 +63,33 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
-## Steht hier ein Baum, auch wenn er gerade gefällt ist? Er wächst nach, und bei allen muss derselbe Ort herauskommen
-func _stamm(p: Vector3, r: float) -> bool:
-	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			for i in main.chunk_trees.get(k + Vector2i(dx, dz), PackedInt32Array()):
-				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main.tree_r(i):
-					return true
-	return false
+## Luft bis zum nächsten Stamm, auch wenn er gerade gefällt ist (über SICHT_MAX ist es egal, wie viel). Er wächst nach, und bei allen
+## muss derselbe Ort herauskommen
+func _stamm(p: Vector3) -> float:
+	var luft := SICHT_MAX
+	var weit: float = SICHT_MAX + main.zonen.BAUM_MAX_R
+	var q := Vector2(p.x, p.z)
+	for kx in range(floori((p.x - weit) / main.CHUNK), floori((p.x + weit) / main.CHUNK) + 1):
+		for kz in range(floori((p.z - weit) / main.CHUNK), floori((p.z + weit) / main.CHUNK) + 1):
+			for i in main.chunk_trees.get(Vector2i(kx, kz), PackedInt32Array()):
+				var d: float = main.t_pos[i].distance_squared_to(q)
+				if d < weit * weit:
+					luft = minf(luft, sqrt(d) - main.tree_r(i))
+	return luft
+
+
+## So viel Platz ist zwischen Weg und Figur bis zum nächsten Stamm. Unter SICHT_MIN reicht es nirgends, dann ist schon Schluss
+func _sicht(pt: Vector3, hin: Vector3, stellen: Array) -> float:
+	var luft := SICHT_MAX
+	for t in stellen:
+		luft = minf(luft, _stamm(pt + hin * t))
+		if luft < SICHT_MIN:
+			break
+	return luft
+
+
+const SICHT_MAX := 1.1
+const SICHT_MIN := 0.15
 
 
 func ort(z: int) -> Dictionary:
@@ -79,7 +97,9 @@ func ort(z: int) -> Dictionary:
 		return _orte[z]
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
-	for sicht in [1.1, 0.5, 0.15, 0.0] if z > 2 else [1.1, 0.75, 0.5, 0.3, 0.15, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
+	var luft := {}  # Update 196: jeder Platz wird für bis zu sechs Sichtweiten gefragt, die Suche hielt das Bild bis zu 3 Sekunden an
+	var geht := {}
+	for sicht in [SICHT_MAX, 0.5, SICHT_MIN, 0.0] if z > 2 else [SICHT_MAX, 0.75, 0.5, 0.3, SICHT_MIN, 0.0]:  # vv-mitte: zuerst Plätze, an denen kein Baum zwischen Weg und Figur steht und auch keiner dicht daneben
 		for f in [0.6, 0.5, 0.7, 0.4, 0.78, 0.32] + ([0.55, 0.65, 0.45, 0.35, 0.74, 0.28, 0.82, 0.24, 0.86, 0.2] if sicht > 0.0 else []):
 			for dk in main.TRAILS:
 				if da:
@@ -92,7 +112,17 @@ func ort(z: int) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for ab in [5.0, -5.0, 6.5, -6.5] + ([4.2, -4.2, 3.5, -3.5] if sicht > 0.0 else []):
 					var p: Vector3 = pt + quer * ab
-					if not da and (sicht == 0.0 or not ([0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28]).any(func(t): return _stamm(pt + quer * ab * t, sicht))) and _frei(p, 2.4 if sicht > 1.0 else 0.9 if sicht < 1.0 and z <= 2 else 1.3, z):
+					if da:
+						break
+					if sicht > 0.0:
+						if not luft.has(p):
+							luft[p] = _sicht(pt, quer * ab, [0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28])
+						if luft[p] < sicht:
+							continue
+					var r := 2.4 if sicht > 1.0 else 0.9 if sicht < 1.0 and z <= 2 else 1.3
+					if not geht.has([p, r]):
+						geht[[p, r]] = _frei(p, r, z)
+					if geht[[p, r]]:
 						da = true
 						o.p = p
 						o.ry = atan2(quer.x * signf(ab), quer.z * signf(ab))  # Blick zum Pfad
@@ -322,7 +352,7 @@ func _nahe_zonen() -> void:
 			gebaut.erase(z)
 		else:
 			_dinge(z)
-	if hier != letzte_zone:
+	if hier != letzte_zone and main._dist_c(pp) < main.ZR[main.MAX_ZONE]:  # Mine und Inseln liegen weit draußen, zone_at sagt dort 25
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[hier] = true
