@@ -11497,7 +11497,7 @@ func _selftest() -> void:
 		if di < 0:
 			fails.append("domino-suche")
 		else:
-			t_hp[dj] = minf(t_hp[dj], lim)
+			t_hp[dj] = minf(t_hp[dj], lim * 0.9)
 			t_state[di] = 1
 			var ddir := _flat(tree_pos(dj) - tree_pos(di)).normalized()
 			fell_tree.rpc(di, ddir)
