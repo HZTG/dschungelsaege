@@ -212,7 +212,9 @@ func _host() -> void:
 	_pruef(hoch[lina] > ku.OBEN - 1.0, "Host sieht Lina oben auf dem Turm (%.1f m)" % hoch[lina])
 	# Radio Wald
 	var sp: Node = fk.radiospur
-	sp._neu(4)
+	for i in 8:
+		if sp.akt().is_empty():
+			sp._neu(4)
 	_pruef(not sp.akt().is_empty() and int(sp.akt().h) == 0, "Rätsel ausgesucht %s" % [sp.akt()])
 	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -5.0)))
@@ -223,7 +225,9 @@ func _host() -> void:
 	_pruef(sp.akt().is_empty() and sp.st().da.has("4"), "Das Ei ist geschlüpft")
 	_einmal("Ei", geld, sp.LOHN)
 	for e in [[3, lina, "enten"], [5, ole, "uhr"]]:
-		sp._neu(e[0])
+		for i in 8:  # findet er keinen Platz, versucht er es im Spiel später noch einmal
+			if sp.akt().is_empty():
+				sp._neu(e[0])
 		_pruef(int(sp.akt().get("n", -1)) == e[0], "Rätsel %d" % e[0])
 		sp.gehoert()
 		geld = main.money
@@ -326,6 +330,10 @@ func _g_masken() -> void:
 	await _bis("Maske vom Gastgeber auf seinem Kopf", func(): return int(dorf.s.masken.get(1, -1)) == 1 and main._player(1).has_meta("maske199") and not dorf.teile.ma1.visible)
 	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"maske\", 2")
 	await _bis("Maske auf dem eigenen Kopf", func(): return int(dorf.s.masken.get(ich, -1)) == 2 and main.local_player.has_meta("maske199"))
+	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"haken\", 2")
+	await _bis("Maske hängt wieder", func(): return not dorf.s.masken.has(ich) and dorf.teile.ma2.visible)
+	await _druecke(_im_haus("m", Vector3(-0.4, 0, 0.7)), _punkt("m", dorf._haken(2)), "\"maske\", 2")
+	await _bis("Maske wieder auf", func(): return int(dorf.s.masken.get(ich, -1)) == 2)
 	dorf.req.rpc_id(1, "maske", 1)   # die hat schon der Gastgeber
 	await _warte(1.0)
 	_pruef(int(dorf.s.masken.get(ich, -1)) == 2 and int(dorf.s.masken.get(1, -1)) == 1, "eine Maske kann nur einer tragen")
