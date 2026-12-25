@@ -199,7 +199,7 @@ func _huelle() -> void:
 	# Suppenhaus: runder Boden, Wand aus schmalen Kisten, vorn die Tür
 	var cs := CollisionShape3D.new()
 	var zy := CylinderShape3D.new()
-	zy.radius = 3.3
+	zy.radius = 3.1   # genau bis zur Rampe, sonst bleibt man an der Kante hängen
 	zy.height = BODEN
 	cs.shape = zy
 	cs.position = HAEUSER.s[2] + Vector3(0, BODEN * 0.5, 0)
@@ -822,23 +822,31 @@ func _bewegen(wer: String, f: Dictionary, delta: float, t: float) -> void:
 func target(_p: Vector3) -> Array:
 	if innen == null or not innen.visible:
 		return []
-	if s.suppe != "" and fk.schaut(welt(haus("s", Vector3(0, BODEN + 0.9, 0.9))), 3.4, 0.8):
-		return ["suppe", 0]
+	# Körbe, Trommeln und Haken stehen dicht beieinander: es zählt, was man am genauesten ansieht
+	var l := []
+	var wer_ist := []
+	if s.suppe != "":
+		l.append([welt(haus("s", Vector3(0, BODEN + 0.9, 0.9))), 3.4, 0.8])
+		wer_ist.append(["suppe", 0])
 	for i in 4:
-		if s.suppe == "" and fk.schaut(welt(haus("s", _korb(i))), 2.4, 0.9):
-			return ["korb", i]
-		if fk.schaut(welt(haus("t", _trommel(i) + Vector3(0, 0.8, 0))), 2.6, 0.9):
-			return ["schlag", i]
+		if s.suppe == "":
+			l.append([welt(haus("s", _korb(i))), 2.4, 0.9])
+			wer_ist.append(["korb", i])
+		l.append([welt(haus("t", _trommel(i) + Vector3(0, 0.8, 0))), 2.6, 0.9])
+		wer_ist.append(["schlag", i])
 	for i in 6:
 		var wem: Variant = s.masken.find_key(i)
-		if (wem == null or int(wem) == ich_id()) and fk.schaut(welt(haus("m", _haken(i))), 3.0, 0.93):
-			return ["maske", i]
-	if fk.schaut(welt(haus("m", Vector3(2.3, BODEN + 1.5, -0.5))), 2.6, 0.88):
-		return ["spiegel", 0]
+		if wem == null or int(wem) == ich_id():
+			l.append([welt(haus("m", _haken(i))), 3.0, 0.93])
+			wer_ist.append(["maske", i])
+	l.append([welt(haus("m", Vector3(2.3, BODEN + 1.5, -0.5))), 2.6, 0.88])
+	wer_ist.append(["spiegel", 0])
 	for wer in leute:
-		if leute[wer].n.visible and fk.schaut(leute[wer].n.global_position + Vector3(0, 1.0, 0), 3.6, 0.8):
-			return ["leute", PLAN.keys().find(wer)]
-	return []
+		if leute[wer].n.visible:
+			l.append([leute[wer].n.global_position + Vector3(0, 1.0, 0), 3.6, 0.8])
+			wer_ist.append(["leute", PLAN.keys().find(wer)])
+	var k: int = main.interact.bester(l, fk)
+	return wer_ist[k] if k >= 0 else []
 
 
 func prompt(t: Array) -> String:

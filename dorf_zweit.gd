@@ -156,6 +156,7 @@ func _host() -> void:
 	var zq: Dictionary = main.prog.get_or_add("zq", {})
 	for z in range(1, 14):
 		zq[str(z)] = [1, 0, 0]
+	main.prog.get_or_add("spass169", {"da": [], "t": 0.0}).da.append("entdeckerwand")
 	fk.campbesuch.pause = 9999.0
 	fk.radiospur.tick = 1.0
 	await _alle_haeuser()
@@ -212,7 +213,7 @@ func _host() -> void:
 	var sp: Node = fk.radiospur
 	sp._neu(4)
 	_pruef(not sp.akt().is_empty() and int(sp.akt().h) == 0, "Rätsel ausgesucht %s" % [sp.akt()])
-	await _bis("Radio steht", func(): return fk.waldradio.ort_da())
+	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -5.0)))
 	await _dann(lina, "radio")
 	_pruef(int(sp.akt().h) == 1 and sp.GESCHICHTEN[4][2] in fk.waldradio.zeilen, "Radio lief einmal %s" % [sp.akt()])
@@ -388,7 +389,7 @@ func _g_rutschen() -> void:
 
 
 func _g_radio() -> void:
-	await _bis("Radio steht", func(): return fk.waldradio.ort_da())
+	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -3.0)))
 	_pruef(fk.radiospur.gebaut.is_empty(), "vor dem Rätsel steht noch nichts")
 	fk.waldradio.req_hoeren.rpc_id(1)
