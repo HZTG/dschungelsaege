@@ -12960,5 +12960,20 @@
 "Heute hat eine Wurzel nach dir gefragt. Ich habe gesagt: Der kommt wieder.": "A root asked about you today. I said: they will be back.",
 "Ich bin so alt, dass ich die Berge noch als Hügel kenne.": "I am so old that I remember the mountains as hills.",
 "Ein Baum fällt, ein Baum wächst. Und du stehst mitten drin.": "One tree falls, one tree grows. And you stand right in the middle.",
-"Der Wald träumt manchmal von dir. Meistens fegst du Sägespäne.": "The forest dreams of you sometimes. Mostly you are sweeping sawdust."
+"Der Wald träumt manchmal von dir. Meistens fegst du Sägespäne.": "The forest dreams of you sometimes. Mostly you are sweeping sawdust.",
+"%d Meter hoch geflogen": "Flew %d meters high",
+"%d Sekunden mit vollem Schwung": "%d seconds at full swing",
+"%d Kopf-Hüpfer am Stück": "%d head hops in a row",
+"%d nasse Treffer am Stück": "%d wet hits in a row",
+"%d Runden ohne Pause": "%d laps without a break",
+"%d Sekunden ganz oben": "%d seconds at the very top",
+"%d Siege am Stück": "%d wins in a row",
+"%d Runden in einer Fahrt": "%d turns in one ride",
+"%d Flüge am Stück": "%d flights in a row",
+"%d Tänze am Stück": "%d dances in a row",
+"Bronze": "Bronze",
+"Silber": "Silver",
+"Wer schafft\nden ersten?": "Who will set\nthe first one?",
+"%s: %s-Medaille für %s! +%s Geld": "%s: %s medal for %s! +%s money",
+"%s: neuer Rekord von %s!": "%s: new record by %s!"
 }

@@ -31,6 +31,7 @@ var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Ga
 var polaroid: Node
 var mitspieler: Node         # Update 159: Bilder-Wand und Hütten der Freunde
 var momente: Node      # Update 162: Bilder der besten Momente
+var spassrekorde: Node # Update 198: Rekorde der zwölf großen Spaß-Dinge
 var lustig: Node       # Quatsch-Medaillen
 var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
 var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
@@ -165,13 +166,14 @@ func _ready() -> void:
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
+			["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"], ["spassrekorde", "res://spassrekorde.gd", "SpassRekorde"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
 		n.set("fk", self)
 		add_child(n)
+		n.set_meta("wo", d[0])
 		set(d[0], n)
 		module.append(n)
 	sprechblasen = SPRECHBLASEN.new()
@@ -770,7 +772,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "museum", "aufstellen"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()
