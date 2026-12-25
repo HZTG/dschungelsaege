@@ -61,7 +61,7 @@ func _notification(was: int) -> void:
 
 func _process(delta: float) -> void:
 	acc += delta
-	if headless or acc < 0.4 or main.font_bold == null:
+	if headless or acc < (0.05 if main and main.mobile else 0.4) or main.font_bold == null:
 		return
 	acc = 0.0
 	var cam := get_viewport().get_camera_3d()
@@ -69,10 +69,21 @@ func _process(delta: float) -> void:
 		pruefen(cam.global_position)
 
 
+var achtel := 0
+
+
 func pruefen(von: Vector3, alle := false) -> void:
 	var rest: Array = []
 	var zeit := Time.get_ticks_usec()
-	for w in neu_da:
+	var dran := neu_da
+	var pflege := gruppen.duplicate()
+	if main.mobile and not alle:  # Runde 201: alle auf einmal hielten ein Handy 2,5-mal in der Sekunde 20 ms an. Jetzt je Schritt ein Achtel
+		var n := ceili(neu_da.size() / 8.0)
+		dran = neu_da.slice(0, n)
+		rest = neu_da.slice(n)
+		achtel = (achtel + 1) % 8
+		pflege = range(achtel, gruppen.size(), 8).map(func(i): return gruppen[i])
+	for w in dran:
 		var l: Label3D = w.get_ref()
 		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
 			l.font = main.font_bold
@@ -85,7 +96,7 @@ func pruefen(von: Vector3, alle := false) -> void:
 			continue
 		_aufnehmen(l)
 	neu_da = rest
-	for g in gruppen.duplicate():
+	for g in pflege:
 		if not is_instance_valid(g.eltern) or not g.alle.any(func(e): return is_instance_valid(e.l) and not e.l.is_queued_for_deletion()):
 			if is_instance_valid(g.papier):
 				g.papier.queue_free()

@@ -78,6 +78,9 @@ var nahe: Array[Teil] = []
 var nah_nr := 0
 var stoff_nr := 0
 var pause := 3.0
+var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
+var geholt_n := 0
+var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
 var eilig := false         # das Ladebild steht davor
@@ -98,7 +101,7 @@ func _process(delta: float) -> void:
 		return
 	pause -= delta
 	if pause <= 0.0:
-		pause = 5.0
+		pause = 20.0 if main.mobile else 5.0  # die Suche geht durch alle 16 000 Knoten
 		_runde()
 
 
@@ -167,11 +170,13 @@ func _runde() -> void:
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+	geholt.clear()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
 			for x in gruppen[g]:  # steht allein
 				if is_instance_valid(x):
 					_flach_machen(x)
+	geholt.clear()
 	baut = false
 
 
@@ -181,7 +186,7 @@ func _abraeumen() -> void:
 	for n in netze:
 		if n.an == 0:
 			leer[n] = true
-	if leer.is_empty():
+	if leer.size() < (12 if main.mobile else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
 		return
 	for t in teile:
 		if is_instance_valid(t.mi):
@@ -275,7 +280,9 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 func _schritt() -> int:
 	if eilig:
-		return SCHRITT_EILIG
+		return SCHRITT_EILIG * (3 if main.mobile else 1)
+	if main.mobile and not fertig:  # Runde 201: ohne die Netze zeichnet das Camp siebenmal so viel, also schnell fertig werden
+		return maxi(6000, int(get_process_delta_time() * 250000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
@@ -352,8 +359,13 @@ func sicht_mal(f: float) -> void:
 
 ## Fläche s eines Modells anhängen
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
-	var arr := mesh.surface_get_arrays(s)
-	while flaechen.has(a) and flaechen[a][0].size() > ECKEN_MAX:
+	var schluessel := [mesh, s]
+	if not geholt.has(schluessel):
+		geholt[schluessel] = mesh.surface_get_arrays(s)
+		geholt_n += 1
+	geholt_mal += 1
+	var arr: Array = geholt[schluessel]
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()
@@ -373,7 +385,7 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	f[3].append_array(nr)
 	var idx := PackedInt32Array()
 	if arr[Mesh.ARRAY_INDEX] != null:
-		idx = arr[Mesh.ARRAY_INDEX]
+		idx = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()  # sonst ändert das Umrechnen unten die gemerkte Fläche
 	if idx.is_empty():
 		idx = PackedInt32Array(range(ecken.size()))
 	if xf.basis.determinant() < 0.0:
@@ -657,9 +669,10 @@ func selbsttest() -> Array:
 	main.add_child(wurzel)
 	var mis := []
 	var rot: StandardMaterial3D = main._mat(Color(1, 0, 0))
+	var kiste := BoxMesh.new()
 	for i in 8:
 		var mi := MeshInstance3D.new()
-		mi.mesh = BoxMesh.new()
+		mi.mesh = kiste
 		mi.material_override = rot if i < 4 else main._mat(Color(0, 0, 1))
 		mi.position = Vector3(i * 1.5, 0, 0)
 		mi.rotation.y = i
@@ -668,6 +681,12 @@ func selbsttest() -> Array:
 	var n: Netz = await verschmelzen(mis)
 	if n == null or n.an != 8 or n.mesh.get_surface_count() != 1 or n.mesh.surface_get_array_len(0) != 8 * 24:
 		return ["netz"]
+	geholt.clear()
+	var ii: PackedInt32Array = n.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	for i in ii.size():
+		if ii[i] != ii[i % 36] + 24 * (i / 36):  # achtmal dieselbe gemerkte Fläche, jede mit ihren eigenen Ecken
+			f.append("gemerkte Fläche")
+			break
 	var an := func(i: int) -> bool: return n.bild.get_pixel(4, i).a > 0.5
 	wurzel.visible = false
 	_auffrischen()
