@@ -61,6 +61,16 @@ static func wolke_gross(s: float) -> float:
 	return lerpf(0.4, 5.5, smoothstep(0.0, T_STEIGT, s)) * (1.0 - smoothstep(T_ENDE - 6.0, T_ENDE, s))
 
 
+## Mit dem Stoff der Gebäude sähen Wolken aus wie Stein
+func _watte() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.emission_enabled = true
+	m.emission = Color(0.42, 0.44, 0.48)
+	return m
+
+
 func lauf(delta: float) -> void:
 	stoss = maxf(0.0, stoss - delta * 1.8)
 	for w in wolken:
@@ -76,7 +86,7 @@ func lauf(delta: float) -> void:
 		if not wolken_n.has(w[1]):
 			var m := MeshInstance3D.new()
 			m.mesh = main.glb_mesh(SB, "Wolke%d" % w[1])
-			m.material_override = main.zonen.blick_stoff
+			m.material_override = _watte()
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			main.add_child(m)
 			wolken_n[w[1]] = m
@@ -173,5 +183,5 @@ func posen() -> void:
 	pose("sb_wolke", Vector3(1.0, 0.5, -10.0), Vector3(0, 4.6, 0), 0.2, func():
 		main.prog["wolken"] = [0, 1, 2, 4, 5, 7]
 		wolken = [[2.4, 0]])
-	pose("sb_wolken", Vector3(3.0, 0.5, -16.0), Vector3(8, 21, 0), 0.75, func():
+	pose("sb_wolken", Vector3(6.0, 0.5, -44.0), Vector3(6, 24, 0), 0.5, func():
 		wolken = [[13.0, 0], [24.0, 4], [6.0, 1]])
