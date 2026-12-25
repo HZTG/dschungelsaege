@@ -1,0 +1,1579 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 195
+Bäume: 221935  ms: 5709
+Welt gebaut in 13718 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8533' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8534' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8535' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8536' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8537' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8532' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+WARNING: Adding 'LegL' as child to '@Node3D@8587' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8588' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8589' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8590' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8591' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8586' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+OFFEN Lumberjack92
+OFFEN Grandpa\'s job
+OFFEN Edda
+OFFEN Frieda
+OFFEN AFA-CAEA
+money after sell=114.0
+OFFEN Testb
+OFFEN Testc
+SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
+OFFEN KOPF WEG!
+OFFEN HIER ROLLT WER
+SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
+KAEFERRITT 269 m in 30 s
+WARNING: Adding 'LegL' as child to '@Node3D@20336' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@20337' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@20338' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@20339' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@20340' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@20335' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 2.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+OFFEN We are still waiting for someone.
+OFFEN In 46 seconds the majority decides.
+MEGAZEIT allein 34.6 Minuten { "1 tor": 2.8, "1 wurzel": 2.8, "1 lift": 1.0, "2 keil": 2.7, "2 bernstein": 2.3, "2 lift": 1.0, "3 balken": 2.3, "3 tier": 1.5, "3 lift": 1.0, "4 baum": 2.5, "4 stufe": 2.3, "4 lift": 1.0, "5 ast": 2.5, "5 lift": 0.5, "5 schau": 1.3, "6 wahl": 0.8, "7 kerbe": 2.7, "7 saege": 1.4, "7 spalt": 2.2 }
+MEGAZEIT zu viert 44 % davon
+SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z111 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z25 frei 5.0 Fehler: []
+OFFEN WALD-ENT
+OFFEN BOSS-ALARM
+OFFEN TEAM-COMBO!
+OFFEN Feierabend!
+OFFEN Die Helfer
+OFFEN Holzpreise:
+OFFEN Holzmarkt:
+OFFEN Auktion:
+OFFEN dem Affen das
+OFFEN kommen
+OFFEN jetzt Bäume in Zone
+OFFEN untoten Zwerg
+OFFEN Das Ereignis ist vorbei
+OFFEN kommt
+OFFEN Die Wetterglocke
+OFFEN läutet die Essensglocke
+OFFEN BÖRSEN-GLOCKE!
+OFFEN glüht ein Baum im Morgenrot
+OFFEN Da leuchtet eine Spur
+OFFEN klaut Holz am Lager
+OFFEN Der Meiler ist durch
+OFFEN Wunsch vom Zettelbaum
+OFFEN Turm-Rekord
+OFFEN NEU IM SAMMELBUCH
+OFFEN Zu viele Helfer
+OFFEN arbeitet etwas schneller
+OFFEN vom König
+OFFEN WÄCHTER-BAUM
+OFFEN macht Pause.
+OFFEN Die Jahreszeit wechselt
+OFFEN Im Beet wächst
+OFFEN FERTIG:
+OFFEN GESÄGT:
+OFFEN Das Feuer brennt
+OFFEN Pip
+OFFEN Round 1
+OFFEN trees
+JAHR Stellen: 351, im Camp 49
+INSEL Fehler: []
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 221935 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7873, 8: 26116, 12: 59707, 16: 100456, 20: 146642, 24: 198680 }
+ECKEN 50 Plätze, engster -0.1 m Luft, Fehler: []
+WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
+HIMMEL Fehler: []
+VERBORGEN 0: z3 frei 11.0, 1: z4 frei 15.8, 2: z5 frei 10.0, 3: z6 frei 15.0, 4: z2 frei 3.4, 5: z7 frei 5.8, 6: z9 frei 12.2, 7: z9 frei 8.7, 8: z10 frei 5.9, 9: z2 frei 1.6, 10: z4 frei 6.6, 11: z6 frei 5.4 Fehler: []
+OFFEN Bot
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+WARNING: Target object freed before starting, aborting Tweener.
+     at: start (scene/animation/tween.cpp:594)
+ZONEN127 orte { "fehler": 0, 25: 84, "kristall": 168, 23: 79, 22: 80, 21: 66, "nebel": 68, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 5, 4: 2, 2: 1, 3: 2, 5: 3 } ms 6399
+KLANG erzeugt in 540 ms
+KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
+KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
+KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
+KLANG hk_holz_1_0    0.30 s  spitze 0.48  rms -22.1 dB
+KLANG hk_holz_1_1    0.30 s  spitze 0.62  rms -20.2 dB
+KLANG hk_holz_1_2    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_2_0    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_2_1    0.30 s  spitze 0.62  rms -22.1 dB
+KLANG hk_holz_2_2    0.30 s  spitze 0.62  rms -23.1 dB
+KLANG hk_holz_3_0    0.30 s  spitze 0.61  rms -21.0 dB
+KLANG hk_holz_3_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_3_2    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_4_0    0.30 s  spitze 0.62  rms -22.2 dB
+KLANG hk_holz_4_1    0.30 s  spitze 0.62  rms -22.6 dB
+KLANG hk_holz_4_2    0.30 s  spitze 0.62  rms -22.0 dB
+KLANG hk_holz_5_0    0.30 s  spitze 0.62  rms -24.8 dB
+KLANG hk_holz_5_1    0.30 s  spitze 0.62  rms -24.4 dB
+KLANG hk_holz_5_2    0.30 s  spitze 0.62  rms -24.7 dB
+KLANG hk_holz_6_0    0.30 s  spitze 0.62  rms -24.5 dB
+KLANG hk_holz_6_1    0.30 s  spitze 0.62  rms -25.6 dB
+KLANG hk_holz_6_2    0.30 s  spitze 0.62  rms -26.0 dB
+KLANG hk_holz_7_0    0.30 s  spitze 0.62  rms -20.5 dB
+KLANG hk_holz_7_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_7_2    0.30 s  spitze 0.62  rms -19.9 dB
+KLANG hk_holz_8_0    0.30 s  spitze 0.62  rms -21.6 dB
+KLANG hk_holz_8_1    0.30 s  spitze 0.52  rms -22.4 dB
+KLANG hk_holz_8_2    0.30 s  spitze 0.62  rms -22.5 dB
+KLANG hk_holz_9_0    0.30 s  spitze 0.62  rms -18.5 dB
+KLANG hk_holz_9_1    0.30 s  spitze 0.52  rms -20.0 dB
+KLANG hk_holz_9_2    0.30 s  spitze 0.62  rms -18.8 dB
+KLANG hk_holz_10_0   0.30 s  spitze 0.62  rms -20.3 dB
+KLANG hk_holz_10_1   0.30 s  spitze 0.58  rms -20.4 dB
+KLANG hk_holz_10_2   0.30 s  spitze 0.60  rms -20.1 dB
+KLANG hk_holz_11_0   0.30 s  spitze 0.62  rms -23.6 dB
+KLANG hk_holz_11_1   0.30 s  spitze 0.62  rms -23.0 dB
+KLANG hk_holz_11_2   0.30 s  spitze 0.62  rms -23.8 dB
+KLANG hk_axt_0       0.34 s  spitze 0.35  rms -30.0 dB
+KLANG hk_axt_1       0.34 s  spitze 0.42  rms -33.1 dB
+KLANG hk_axt_2       0.34 s  spitze 0.42  rms -27.1 dB
+KLANG hk_axt_3       0.34 s  spitze 0.38  rms -28.6 dB
+KLANG hk_axt_4       0.34 s  spitze 0.42  rms -25.6 dB
+KLANG hk_axt_5       0.34 s  spitze 0.42  rms -27.0 dB
+KLANG hk_axt_6       0.34 s  spitze 0.42  rms -27.5 dB
+KLANG hk_axt_7       0.34 s  spitze 0.42  rms -25.4 dB
+KLANG hk_kern        0.42 s  spitze 0.60  rms -23.9 dB
+KLANG hk_krach_0     0.60 s  spitze 0.62  rms -20.1 dB
+KLANG hk_aechz_0     0.95 s  spitze 0.42  rms -21.3 dB
+KLANG hk_krach_1     0.60 s  spitze 0.62  rms -19.6 dB
+KLANG hk_aechz_1     0.95 s  spitze 0.42  rms -20.5 dB
+KLANG hk_sturz       1.10 s  spitze 0.30  rms -27.4 dB
+KLANG hk_rumms_0     0.55 s  spitze 0.50  rms -25.5 dB
+KLANG hk_rumms_1     0.95 s  spitze 0.70  rms -21.7 dB
+KLANG hk_rumms_2     1.50 s  spitze 0.85  rms -21.6 dB
+KLANG hk_auf         0.20 s  spitze 0.36  rms -25.1 dB
+KLANG hk_punkt       0.45 s  spitze 0.34  rms -22.8 dB
+KLANG st_hng         0.75 s  spitze 0.50  rms -17.6 dB
+KLANG st_hmpf        0.42 s  spitze 0.50  rms -17.5 dB
+KLANG st_ohh         2.10 s  spitze 0.50  rms -17.7 dB
+KLANG st_gaehn       2.10 s  spitze 0.50  rms -18.4 dB
+KLANG st_kicher      0.75 s  spitze 0.50  rms -20.2 dB
+KLANG st_wusch       0.40 s  spitze 0.45  rms -19.5 dB
+KLANG st_patsch      0.25 s  spitze 0.55  rms -25.1 dB
+KLANG hk_saege       1.00 s  spitze 0.42  rms -16.6 dB
+KLANG chop           0.34 s  spitze 0.60  rms -25.1 dB
+KLANG crit           0.42 s  spitze 0.66  rms -22.1 dB
+KLANG creak          0.95 s  spitze 0.42  rms -21.3 dB
+KLANG bett_blaetter  6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
+KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
+KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
+HACKSPASS dicke 451 reißen im Schnitt 0.30 junge mit, Funde 2265 von 221935 Bäumen
+HANDWERK selftest done
+WARNING: Adding 'LegL' as child to '@Node3D@37149' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37150' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37151' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37152' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37153' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37148' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"money":inf,"t":"x,nane"}
+   at: push_error (core/variant/variant_utility.cpp:1098)
+ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
+   at: _parse (core/io/config_file.cpp:303)
+WARNING: Adding 'LegL' as child to '@Node3D@37361' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37362' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37363' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37364' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37365' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37360' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+OFFEN Spieler
+OFFEN Minute
+WARNING: Adding 'LegL' as child to '@Node3D@37411' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37412' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37413' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37414' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37415' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37410' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@37462' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@37463' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@37464' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@37465' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@37466' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@37461' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
+SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
+SELFTEST welt6 geprüft (6 Teile)
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+INDUSTRIE selbsttest ok
+WERKBANK2 selbsttest ok
+SACHEN selbsttest ok
+WARNING: Adding 'LegL' as child to '@Node3D@39311' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@39312' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@39313' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@39314' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@39315' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@39310' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MORGENROT 259 von 221935 Bäumen an Tag 3, in 24 Zonen
+WIESEN 4927 Büschel in 24 Blöcken, 18.2 ms je Block, Vorarbeit höchstens 2.4 ms
+ZONENLEUTE Platzsuche 0 ms je Zone
+MUSIKANTEN 25 von 25 Plätzen gefunden
+MESSEN Platz nach 2 Bäumen
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
+WARNING: Adding 'LegL' as child to '@Node3D@45662' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@45663' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@45664' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@45665' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@45666' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@45661' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@45712' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@45713' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@45714' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@45715' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@45716' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@45711' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+OFFEN Test0
+OFFEN Test1
+OFFEN Test2
+OFFEN Test3
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.0, alle zehn 34 von 200
+TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [2, 5]
+RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.5, "nichts": -10.1666666666667 }
+OFFEN WALD-ENT
+OFFEN BOSS-ALARM
+OFFEN TEAM-COMBO!
+OFFEN Feierabend!
+OFFEN Die Helfer
+OFFEN Holzpreise:
+OFFEN Holzmarkt:
+OFFEN Auktion:
+OFFEN dem Affen das
+OFFEN kommen
+OFFEN jetzt Bäume in Zone
+OFFEN untoten Zwerg
+OFFEN Das Ereignis ist vorbei
+OFFEN kommt
+OFFEN Die Wetterglocke
+OFFEN läutet die Essensglocke
+OFFEN BÖRSEN-GLOCKE!
+OFFEN glüht ein Baum im Morgenrot
+OFFEN Da leuchtet eine Spur
+OFFEN klaut Holz am Lager
+OFFEN Der Meiler ist durch
+OFFEN Wunsch vom Zettelbaum
+OFFEN Turm-Rekord
+OFFEN NEU IM SAMMELBUCH
+OFFEN Zu viele Helfer
+OFFEN arbeitet etwas schneller
+OFFEN vom König
+OFFEN WÄCHTER-BAUM
+OFFEN macht Pause.
+OFFEN Die Jahreszeit wechselt
+OFFEN Im Beet wächst
+OFFEN FERTIG:
+OFFEN GESÄGT:
+OFFEN Das Feuer brennt
+OFFEN Pip
+EINFALL Platz WitzBaum (-130.2442, 0.0, 300.2108) Bäume 8
+EINFALL Platz SpiegelTeich (56.86507, 0.0, 449.982) Bäume 0
+EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
+DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
+OFFEN Grandpa\'s job
+OFFEN of 25 is open.
+OFFEN percent done
+OFFEN of 12 pages found
+OFFEN of 5 heart shards
+OFFEN Somewhere in zone 7.
+OFFEN Somewhere in zone 12.
+OFFEN Somewhere in zone 17.
+OFFEN Somewhere in zone 22.
+WARNING: Adding 'LegL' as child to '@Node3D@47865' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@47866' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@47867' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@47868' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@47869' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@47864' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+BANDTOUR Zone 5: Pfad [4, 183.243362426758, 10.9526977539062], Lager von der Bühne aus (-11.71065, 0.0, -0.958702), 90 s
+BANDTOUR Zone 10: Pfad [3, 573.630859375, 8.86310482025146], Lager von der Bühne aus (-9.616913, 0.0, 0.903381), 90 s
+BANDTOUR Zone 15: Pfad [6, 735.945861816406, 8.20572566986084], Lager von der Bühne aus (-8.973206, 0.0, 0.730225), 90 s
+BANDTOUR Zone 20: Pfad [6, 1249.86962890625, 5.6991138458252], Lager von der Bühne aus (-6.28772, 0.0, 1.537842), 90 s
+BANDTOUR Zone 5: 13 Bäume machen Platz
+BANDTOUR Zone 20: 1 Bäume machen Platz
+WARNING: Adding 'LegL' as child to '@Node3D@49434' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@49435' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@49436' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@49437' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@49438' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@49433' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 79.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+OFFEN Testhilde
+OFFEN Da vorne steht ein Turm voller Rinnen
+OFFEN höher als die Bäume.
+OFFEN Und oben ruft jemand
+OFFEN Achtung
+OFFEN ich komme!
+CAMPBESUCH hängen: []
+WALDWUNSCH krabbe Zone 15 frei 17.1 []
+WALDWUNSCH blechdrache Zone 16 frei 25.0 []
+WALDWUNSCH schaukelstuhl Zone 17 frei 25.0 []
+WALDWUNSCH kettenflieger Zone 19 frei 25.0 []
+WALDWUNSCH sumo Zone 21 frei 25.0 []
+WALDWUNSCH riesenrad Zone 22 frei 18.5 []
+WALDWUNSCH sternrakete Zone 23 frei 15.3 []
+WALDWUNSCH holzriese Zone 25 frei 25.0 []
+WUENSCHE ["ziel1 5.90 K", "ziel2 6.30 K", "ziel3 6.30 K", "tier_tukan 6.90 K", "tier_krokodil 6.90 K", "tier_affe 7.00 K", "tier_schildkroete 7.40 K", "seifenblasen 7.40 K", "regenbogen 7.90 K", "klopsine 7.90 K", "krabbe 3.40 K", "krabben_kinder 2.80 K", "krabben_hut 3.40 K", "blechdrache 3.90 K", "drachen_baby 4.10 K", "drachen_feuer 5.20 K", "schaukelstuhl 4.50 K", "riesen_katze 4.90 K", "riesen_lampe 4.90 K", "kettenflieger 6.50 K", "gluehglas 5.80 K", "pilz_kapelle 5.20 K", "sumo 6.40 K", "sumo_huhn 5.50 K", "blueten_kanone 10.0 K", "riesenrad 14.0 K", "rad_lichter 10.0 K", "rad_musik 11.9 K", "sternrakete 17.3 K", "feuer_stern 17.6 K", "feuer_kapi 17.6 K", "holzriese 30.2 K", "riese_hut 18.6 K", "riese_herz 18.6 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K", "64.1 K", "84.9 K", "112 K", "148 K", "196 K", "259 K", "343 K", "455 K", "602 K", "796 K", "1.05 Mio", "1.39 Mio"]
+OFFEN by Lumberjack92
+U125 SELBSTTEST 114 Module, Fehler: ["radiospur: kein Platz in Zone 12", "radiospur: kommt zweimal", "campbesuch: Mitbringsel nicht genau einmal"]
+OFFEN Mia
+TIPPS passend in Zone 1, 3, 8, 25: [118, 194, 244, 295]
+OFFEN Antwort
+OFFEN Wartet am Tor und will Teak.
+ZIELKARTE 177 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
+OFFEN Ruckler
+STEAM-TEXT "rauch" (deutsch) darf auf Steam nicht vorkommen.
+  Steht in:  campbesuch.gd Zeile 34
+  Satz:      "Der Rauch ist blau. Blau ist gut."
+  Zu tun:    In uebersetzung/harmlos.json eintragen:
+             "Der Rauch ist blau. Blau ist gut.": ["neuer deutscher Satz", "new English sentence"]
+  Oder das Wort ist hier harmlos: die Wendung klein geschrieben in harmlos_pruef.gd bei ERLAUBT eintragen.
+OFFEN ab 60
+OFFEN %% Geld!
+OFFEN %% Axt-Schaden je Stufe
+OFFEN der nach 40 Sekunden nachwächst.
+OFFEN ist 60%% so viel wert wie in deiner besten Zone.
+OFFEN (schon entdeckt
+OFFEN %% Geld)
+OFFEN Rückfall auf den festen Ort
+OFFEN Müll statt Antwort
+OFFEN <html>Bitte anmelden</html>
+OFFEN Datei liegt woanders
+OFFEN HTTP/1.1 %s
+OFFEN Content-Length
+OFFEN Connection
+OFFEN close
+OFFEN Not Found
+OFFEN ^(SCRIPT ERROR|USER ERROR|ERROR|CrashHandlerException|handle_crash|\\[\\d+\\]|\\s+at
+OFFEN U110CHECK stand
+OFFEN U110CHECK kurs
+OFFEN U110CHECK stand und kurs überlappen
+OFFEN U110CHECK platz stand
+OFFEN U110CHECK fertig
+OFFEN U163 KRUEMEL %s Abstand Dorf %.0f
+OFFEN ALLEZWEI %s %s %s
+OFFEN Gast %d
+OFFEN ALLEZWEI ENDE %s
+OFFEN FAIL %s
+OFFEN Zweiter mit dem Namen
+OFFEN Lina 2
+OFFEN Gast %d kommt nicht
+OFFEN Gast ist weg
+OFFEN macht nichts zäher
+OFFEN in der Nähe zählt
+OFFEN Fund für alle
+OFFEN Lied fertig
+OFFEN Gastgeber ist im Nebeltal
+OFFEN Gast bleibt im Camp
+OFFEN Gast kommt später dazu
+OFFEN Gast sagt Nein
+OFFEN Gast sagt Ja
+OFFEN neue Runde
+OFFEN ist noch da
+OFFEN Gast 1 fertig
+OFFEN Gast 2b fertig
+OFFEN Gast 2 fertig
+OFFEN Lina 3
+OFFEN Gastgeber wird gefragt
+OFFEN Gast 3 fertig
+OFFEN sind da
+OFFEN Frage zum Nebeltal
+OFFEN später
+OFFEN ANDENKEN steht bei %s
+OFFEN Drehung %.1f
+OFFEN AUSBAUPOSE Kamera-Blick %.2f s
+OFFEN Zug faehrt beim Aussteigen sofort weg
+OFFEN BAHNCHECK fertig treffer=
+OFFEN BAHN Anfänge
+OFFEN BAHN kein Weg nach
+OFFEN BAHN START := [%.2f
+OFFEN BAHN \"%s\",
+OFFEN # Zone %d
+OFFEN %d m vom Lager
+OFFEN BAHN fertig
+OFFEN BAHN ...
+OFFEN BANDZWEI %s wer=%s gesehen=%s tafel=%s
+OFFEN BANDZWEI Gast weg
+OFFEN wer=%s spiele=%s
+OFFEN BANDZWEI Host danach
+OFFEN wer=%s spielt=%s %s
+OFFEN %s Stimme %d Stufe %d
+OFFEN BAHN %-38s Stimme %d Noten je Stufe %s
+OFFEN LIED %-38s %3d s
+OFFEN BANDTOUR Zone %d
+OFFEN Pfad %s
+OFFEN der Bühne aus %s
+OFFEN %d Bäume machen Platz
+OFFEN Bautafeln %s
+OFFEN Tafeln neben einer Baustelle %s
+OFFEN zeigt %s
+OFFEN Satz zu Zone %d nennt %s nicht
+OFFEN verteilt die Bauplätze nicht %s
+OFFEN Satz zu Zone 4 stimmt nicht mehr (Fabrik
+OFFEN Waffe)
+OFFEN ohne Hafen
+OFFEN ohne Markt
+OFFEN ohne Teich
+OFFEN U123CHECK turm
+OFFEN U123CHECK wett
+OFFEN U123CHECK park
+OFFEN U123CHECK baum in
+OFFEN U123CHECK überlappt
+OFFEN U123CHECK platz turm
+OFFEN U123CHECK fertig
+OFFEN U120CHECK schule
+OFFEN U120CHECK done
+OFFEN schwächer%s
+OFFEN hilft %s %s
+OFFEN nur %s
+OFFEN zurück ins Fenster
+OFFEN TREE\'S A CROWD
+OFFEN Der Dschungel wächst ...
+OFFEN The jungle is growing ...
+OFFEN gerade %d
+OFFEN schief %d
+OFFEN Rand %d
+OFFEN Zufall %.1f
+OFFEN zehn %d
+OFFEN oben:
+OFFEN %d hin %.0f m
+OFFEN %d zurück %s
+OFFEN CAMPBESUCH hängen:
+OFFEN %s bei %s
+OFFEN ZFIGHT %s <-> %s y=%.3f bei %s
+OFFEN WEG %s durch %s tiefe %.2f bei %s
+OFFEN IN %s <-> %s tiefe %.2f bei %s
+OFFEN STAT %d Teile
+OFFEN %d Wegstücke
+OFFEN %d Kandidaten
+OFFEN [%s|%s %.1fx%.1fx%.1f @%s]
+OFFEN ZIELSONDE gewinner
+OFFEN ZIELSONDE blind
+OFFEN ZIELSONDE ohne Text
+OFFEN U114POSE fritz
+OFFEN Adrian
+OFFEN SUMMEN Ton %d
+OFFEN klingt %d
+OFFEN mal
+OFFEN neigt bis %.3f
+OFFEN GANSFUND ohne Grundstück
+OFFEN Meter:
+OFFEN U122CHECK posten
+OFFEN U122CHECK wegweiser
+OFFEN U122CHECK karawane
+OFFEN U122CHECK karawane baum
+OFFEN U122CHECK fertig treffer=
+OFFEN ECKEN %d Plätze
+OFFEN engster %.1f m Luft
+OFFEN Fehler
+OFFEN ECKCHECK %s %s %s
+OFFEN KLANGDUMP %d
+OFFEN Melodie \"%s\" %s %.1f dB bei %.1f s
+OFFEN Quellen %s
+OFFEN Lied zu dünn:
+OFFEN Einladen
+OFFEN für %s stimmt nicht
+OFFEN Internet-Code passt nicht
+OFFEN ist ohne Schalter an
+OFFEN Internet-Adresse falsch erkannt
+OFFEN Der Weg
+OFFEN Hier steht
+OFFEN Das ragt
+OFFEN Hier geht
+OFFEN U120CHECK tor-wertung
+OFFEN %s s lang
+OFFEN %sx Schaden
+OFFEN FAEHIG selbsttest
+OFFEN ohne Fenster
+OFFEN NICHT OFFEN
+OFFEN Lena
+OFFEN Timo
+OFFEN Von Oma
+OFFEN Mein lieber Schatz
+OFFEN vergiss die Mütze nicht!
+OFFEN Dabei war
+OFFEN große Karte
+OFFEN Meldung liegt über dem Fenster oder ragt hinaus
+OFFEN Fenster ragt aus dem Bild %s
+OFFEN Bild fehlt
+OFFEN FBILD %s
+OFFEN %dx%d
+OFFEN Wörter %d
+OFFEN kleinste Schrift %d
+OFFEN rollt %d
+OFFEN FORM %s | %s | %s
+OFFEN HALB VERDECKT \"%s\"
+OFFEN AUS DEM BILD \"%s\"
+OFFEN ABGESCHNITTEN \"%s\"
+OFFEN ÜBEREINANDER \"%s\" und \"%s\"
+OFFEN DECKT NICHT BIS ZUM BILDRAND %s
+OFFEN ZU KLEIN %.1f x %.1f mm \"%s\" %s
+OFFEN Siehst du den leuchtenden Platz vor der Bühne?
+OFFEN Stell dich drauf und drück [E].
+OFFEN Dann suchst du dir ein Instrument aus und spielst mit der Band!
+OFFEN Holzfäller-Lena
+OFFEN U121CHECK forst %s und %s überlappen
+OFFEN U121CHECK forst %s steht nicht im Zaun %s %s
+OFFEN U121CHECK forst Zaun schneidet %s
+OFFEN U121CHECK forst Zaun ragt aus dem Grundstück
+OFFEN Lina
+OFFEN Ole
+OFFEN Hannes
+OFFEN Mia
+OFFEN Jonas
+OFFEN U125 SELBSTTEST %d Module
+OFFEN Gebautes fehlt im Sammelbuch oder gibt Geld-Bonus
+OFFEN nimmt keine Tagebuch-Seite
+OFFEN will Helfer
+OFFEN die es nicht gibt
+OFFEN Erfolg Holz-Baron ist zu weit weg
+OFFEN Geld-Trick Zone %d %s
+OFFEN kostet %.2f
+OFFEN bringt %.2f
+OFFEN bringt zu viel
+OFFEN %.1f Stämme je Fang
+OFFEN Willi zahlt %.3f je Einsatz
+OFFEN %.1f Stämme
+OFFEN Tageszähler zählt nicht
+OFFEN Tageszähler nach der Camp-Nacht noch voll
+OFFEN U125CHECK platz
+OFFEN drin
+OFFEN Abstand Mitte
+OFFEN U125CHECK innen
+OFFEN U125CHECK fertig
+OFFEN Höhlenbild %d fehlt
+OFFEN MOMENT FEHLT
+OFFEN GAST sieht
+OFFEN Wege
+OFFEN GAST Form
+OFFEN GAST klettert
+OFFEN m hoch,
+OFFEN GAST hält sich
+OFFEN GAST danach
+OFFEN GAST weit weg
+OFFEN Form \'
+OFFEN \' Größe
+OFFEN Fenster %s ohne Bild oder Satz zu lang
+OFFEN item_%s
+OFFEN Looks %d %d
+OFFEN %s treffer bisher %d
+OFFEN fall nach %d Bildern
+OFFEN umgehauen %s
+OFFEN bild %d
+OFFEN HACKTON %.2f runde %d stufe %d
+OFFEN HACKTON %.2f fall
+OFFEN HACKTON %.2f ende
+OFFEN HACKSPASS dicke %d reißen im Schnitt %.2f junge mit
+OFFEN Funde %d
+OFFEN %d Bäumen
+OFFEN selftest done
+OFFEN U113CHECK koehlerei
+OFFEN U113CHECK zunft
+OFFEN U113CHECK platz koehlerei
+OFFEN U113CHECK done
+OFFEN MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB
+OFFEN MESS ende hoechstens=%.0f MB
+OFFEN MESS %s q%d aufrufe=%d dreiecke=%d objekte=%d knoten=%d skript_ms=%.1f speicher=%.0f bildspeicher=%.0f texturen=%.0f
+OFFEN %s \"%s\" %.0fm
+OFFEN %.0f hoch=%.2f
+OFFEN Stoff %s %s
+OFFEN %s [%s] %.0fm
+OFFEN Viele %s
+OFFEN der schläft
+OFFEN U121CHECK grund
+OFFEN U121CHECK grundstücke %d und %d überlappen
+OFFEN U121CHECK grund %d im Holzhof
+OFFEN U121CHECK grund %d
+OFFEN %d Bäume stehen drin
+OFFEN U121CHECK platz %d %s abst %.1f wertung %.0f
+OFFEN U121CHECK fertig
+OFFEN U121CHECK möbel %s in Stufe %d ragt aus dem Raum
+OFFEN U121CHECK möbel %s und %s überlappen (Stufe %d)
+OFFEN HIMMEL Fehler:
+OFFEN selbsttest
+OFFEN steckt in
+OFFEN U124CHECK fabrik
+OFFEN U124CHECK fertig
+OFFEN INSEL Fehler:
+OFFEN KOMBO z
+OFFEN nicht angehört
+OFFEN fünf Konzerte dieser Runde sind gespielt.
+OFFEN Adrian und Lotte
+OFFEN KUERBISBALL Affen gegen Affen
+OFFEN Tore in 8 Minuten:
+OFFEN LUECKEN %d Stellen
+OFFEN %d Bäume im Weg
+OFFEN %d Bäume insgesamt
+OFFEN Dschungelsäge Version
+OFFEN Tree\'s a Crowd
+OFFEN Welt gebaut in
+OFFEN Nachtmarkt Juwel
+OFFEN BAUMLISTE geschrieben
+OFFEN Player 1
+OFFEN Spieler 1
+OFFEN und [T]
+OFFEN [T] Holz und [E]
+OFFEN SELFTEST FAIL abgebrochen
+OFFEN siehe SCRIPT ERROR oben
+OFFEN wird in späten Zonen billiger
+OFFEN steht im Weg vom Start zum Feuer
+OFFEN BEUTE selbsttest [
+OFFEN ] aexte
+OFFEN SCHMIEDE2 selbsttest [
+OFFEN ] stufe
+OFFEN Name ohne Englisch:
+OFFEN Bauteil unsichtbar:
+OFFEN Bauteil ohne Bild:
+OFFEN steht an der Band
+OFFEN U107 fenster+fabrik+minikarte geprueft
+OFFEN gemalt=%d
+OFFEN geld +
+OFFEN SELFTEST %s %s id=%d players=%d money=%s tool=%d trees=%d alive=%d drops=%d specials=%d
+OFFEN U105POSE baum
+OFFEN U105POSE fenster
+OFFEN U114CHECK fertig
+OFFEN U106CHECK bank in
+OFFEN U106CHECK slot %d in %s
+OFFEN U106CHECK platz
+OFFEN U106CHECK done
+OFFEN U108CHECK platz
+OFFEN U112CHECK tafel
+OFFEN U112CHECK laster
+OFFEN U112CHECK platz tafel
+OFFEN U115CHECK platz
+OFFEN U115CHECK fertig
+OFFEN U126CHECK totem
+OFFEN U126CHECK fertig
+OFFEN U127 kein Ort fuer
+OFFEN U127CHECK orte
+OFFEN U105CHECK platz
+OFFEN U111CHECK fertig schmiede
+OFFEN U109CHECK ende
+OFFEN Treffer
+OFFEN ohne Weg:
+OFFEN U109CHECK laternen an Wegen
+OFFEN am Platz
+OFFEN U104CHECK platz
+OFFEN U103CHECK ende
+OFFEN U132POSE baum
+OFFEN waldbaum nah:
+OFFEN U102CHECK platz
+OFFEN U100CHECK platz
+OFFEN U95CHECK ende
+OFFEN U92 ritz lbl=
+OFFEN U91 stream laub=
+OFFEN U89WEG pos
+OFFEN U89WEG overlay
+OFFEN U89WEG zone
+OFFEN U89WEG uz
+OFFEN SWEEP station %s -> %s | %s
+OFFEN SWEEP fenster %s knoepfe=%d
+OFFEN SWEEP ENDE money=%s zone=%d
+OFFEN FERNE %s da=%s sichtbar=%s wo=%s gr=%s
+OFFEN U102CHECK
+OFFEN in
+OFFEN NEU IM SAMMELBUCH
+OFFEN im selben WLAN
+OFFEN können zu dir
+OFFEN Fällt
+OFFEN bringt
+OFFEN Eure Axt
+OFFEN verdient!
+OFFEN PFAD Stufe
+OFFEN fürs Album
+OFFEN zerlegt
+OFFEN geschafft:
+OFFEN geschafft
+OFFEN hat eine Tagebuch-Seite gefunden
+OFFEN Opas Axt:
+OFFEN hat sich
+OFFEN jetzt Bäume in Zone
+OFFEN und arbeitet etwas schneller
+OFFEN Das Luftschiff fliegt weiter
+OFFEN Aus dem Fund werden Axt-Splitter
+OFFEN lässt bauen:
+OFFEN Fritz spielt:
+OFFEN Feierabend!
+OFFEN Die Helfer
+OFFEN Das Ereignis ist vorbei
+OFFEN Samen!
+OFFEN Bring ihn
+OFFEN Ein Tukan sitzt
+OFFEN Ein Ferkel hat
+OFFEN Der Meiler ist durch
+OFFEN Wunsch vom Zettelbaum
+OFFEN Zu viele Helfer
+OFFEN vom König
+OFFEN Die Jahreszeit wechselt
+OFFEN Im Beet wächst
+OFFEN GESÄGT:
+OFFEN kommen
+OFFEN kommt
+OFFEN Die Wetterglocke
+OFFEN läutet die Essensglocke
+OFFEN Da leuchtet eine Spur
+OFFEN klaut Holz am Lager
+OFFEN Das Feuer brennt
+OFFEN Test
+OFFEN klaut
+OFFEN Du hast 3 Stämme
+OFFEN Du hast 14 Stämme
+OFFEN Horst fällt jetzt
+OFFEN Der WÄCHTER
+OFFEN ist gefallen
+OFFEN hat Mia ein Holz geklaut!
+OFFEN hat Tom ein Holz geklaut!
+OFFEN Kurz.
+OFFEN Und gut.
+OFFEN Wartet am Tor und will Teak.
+OFFEN Wartet am Tor.
+OFFEN das Foto-Haus
+OFFEN klemmt.
+OFFEN hat etwas gefunden
+OFFEN MESSEN Platz nach %d Bäumen
+OFFEN weitem
+OFFEN falscher Platz
+OFFEN %s sitzt nicht %s
+OFFEN fährt nicht mit
+OFFEN nicht ab
+OFFEN Fahrt hängt
+OFFEN %s Platz %d schief
+OFFEN MOEBELZWEI %s %s %s
+OFFEN MOEBELZWEI ENDE %s
+OFFEN vom Gast stand auch beim Host
+OFFEN vom Gastgeber steht noch
+OFFEN im Rucksack
+OFFEN ist
+OFFEN allein fertig
+OFFEN Probe %d
+OFFEN Probe 3
+OFFEN %d Bäumen an Tag 3
+OFFEN in %d Zonen
+OFFEN Plätzen gefunden
+OFFEN NETZWELT %d %s
+OFFEN versuch=%d
+OFFEN VERSUCH %d ging nicht
+OFFEN VERSUCH %d
+OFFEN STILL %d %s
+OFFEN WIEDER DA %s
+OFFEN WEG %s holz=%d
+OFFEN NEU %s
+OFFEN WILLKOMMEN bei %s
+OFFEN TSCHUESS
+OFFEN %s kopie=%s
+OFFEN GEHT bestaetigt=%d
+OFFEN Welt packen
+OFFEN KOPIE %d Bytes in %d Stücken an %d
+OFFEN Welt ablegen
+OFFEN ZU WEIT %s
+OFFEN Netzwelt
+OFFEN Merker fürs Wieder-Hinein
+OFFEN zu großes Stück angenommen
+OFFEN zu große Welt angenommen
+OFFEN Welt ohne Nummer
+OFFEN sicherer Ort zählt nicht
+OFFEN Nähe beim Host %s %s
+OFFEN Gnom zahlt %d ohne
+OFFEN %d mit Auftauchen
+OFFEN Takt der Kopien %s
+OFFEN tote Leitung bleibt
+OFFEN nach einer toten Leitung kommt niemand mehr herein
+OFFEN beim Laden %s %s %s
+OFFEN doppelt oder vom Gast vergessen
+OFFEN Gast geht mit Holz %s
+OFFEN Zum brummigen Waschbären
+OFFEN Adrians Holzcamp
+OFFEN PAUSETEST steht
+OFFEN PAUSETEST läuft wieder
+OFFEN Spieler
+OFFEN Dieses Teil fehlt im Steam-Paket (plattform.gd WEG)
+OFFEN PROBE GAST
+OFFEN PROBE ENDE Zone
+OFFEN PROBETEST %s hier=%s welt=%s zone=%d gesehen=%s ziel=%s
+OFFEN Spieler was
+OFFEN %d ping
+OFFEN %d pfiff
+OFFEN RODELN Bahn %.0f m
+OFFEN Fahrt %.1f s
+OFFEN höchstens %.1f m/s
+OFFEN Ende %s
+OFFEN ms
+OFFEN allein nicht zu schaffen
+OFFEN mit Mitspieler zählen die Medaillen zu zweit nicht
+OFFEN verbessern
+OFFEN dein
+OFFEN Ada
+OFFEN Bo
+OFFEN RUNDECHECK %s %s %s
+OFFEN JAHR Stellen
+OFFEN JAHRCHECK %d %s %s
+OFFEN RUNDEZWEI %s %s %s
+OFFEN RUNDEZWEI %s ENDE %s
+OFFEN Sieben
+OFFEN RUNDEZWEI Host
+OFFEN Gast ist da
+OFFEN %s gefunden durch den Gast
+OFFEN sieht den Baum reden:
+OFFEN %s beim Gast
+OFFEN Jahr %s
+OFFEN %d Gruppen
+OFFEN Name vom Lager
+OFFEN Altlager mittendrin ab=%d
+OFFEN Altlager gekratzt ab=%d %s
+OFFEN Altlager fertig ab=%d
+OFFEN mittendrin %d
+OFFEN fertig:
+OFFEN Kenner mittendrin Frage %d
+OFFEN Kenner falsch:
+OFFEN Kenner richtig %d
+OFFEN Kenner fertig
+OFFEN Geschenke im Rucksack %s
+OFFEN SACHEN selbsttest
+OFFEN U149 busch
+OFFEN SCHNEEBALL Vorsprung im Schnitt:
+OFFEN \"%s\" bei=%s pos=%.0f,%.1f,%.0f zeile=%.0fcm k=%.2f brett=%s art=%s
+OFFEN SCHRIFT versteckt
+OFFEN SCHRIFT mit %d %s
+OFFEN SCHRIFT %d %s
+OFFEN SCHRIFT fertig
+OFFEN & Tim
+OFFEN KAEFERRITT %.0f m in %.0f s
+OFFEN Klangstufen und Glocke
+OFFEN Klangstufen und Blüte
+OFFEN Außen herum und Glocke
+OFFEN Außen herum und Blüte
+OFFEN Ding!
+OFFEN Dong!
+OFFEN Vögel sind jetzt wach!
+OFFEN Ich habe eine Blume auf dem Kopf!
+OFFEN Karussell!
+OFFEN Mir ist ganz schwindelig!
+OFFEN Ich war im Himmel!
+OFFEN Dann war ich im Baum!
+OFFEN Ich bin Kuller.
+OFFEN Ich rolle für mein Leben gern.
+OFFEN Stell die Hebel anders
+OFFEN dann passiert unten etwas anderes!
+OFFEN Man darf die Weichen auch stellen
+OFFEN wenn ich schon rolle.
+OFFEN Mama sagt
+OFFEN ich soll lieber laufen.
+OFFEN ist langweilig.
+OFFEN Ihr kennt alle vier Wege
+OFFEN Kullers Turm!
+OFFEN +%s Geld.
+OFFEN Jetzt dürft ihr selbst hinunterrutschen.
+OFFEN Kullers Turm
+OFFEN Weg %d
+OFFEN Achtung!
+OFFEN Zu spät
+OFFEN er ist schon vorbei!
+OFFEN jetzt über die Klangstufen
+OFFEN jetzt außen herum
+OFFEN jetzt zur Glocke
+OFFEN jetzt in die Blüte
+OFFEN Kuller hochschicken
+OFFEN Selbst hinunterrutschen
+OFFEN MEGAZEIT allein %.1f Minuten %s
+OFFEN MEGAZEIT zu viert %.0f %% davon
+OFFEN %.2f Höhe %.1f Weite %.1f Korb %s
+OFFEN Höhe %.1f Tempo %.1f fällt=%s Blatt=%s
+OFFEN SPAET Trude
+OFFEN %.0f m Weg
+OFFEN engste Stelle %.1f m (%s)
+OFFEN SPAET Wal
+OFFEN tiefster Punkt über dem Wald %.1f m
+OFFEN bis %.0f m weit
+OFFEN SPAETZWEI %s %s %s
+OFFEN SPAETZWEI ENDE %s
+OFFEN Hier ist Radio Wald!
+OFFEN Duell-Platz steht
+OFFEN Gast hat nachgesehen
+OFFEN des Gastes
+OFFEN am Gürtel des Gastes
+OFFEN übt an der Bahn
+OFFEN Gast steht an der zweiten Bahn
+OFFEN Gast klatscht
+OFFEN Gast stellt sich an
+OFFEN Gast ist als Nächster dran
+OFFEN fängt eine Figur an
+OFFEN Gast schnitzt mit
+OFFEN Gast macht allein weiter
+OFFEN Nein vom Gast
+OFFEN bleibt nach einem Nein
+OFFEN geht
+OFFEN wenn keiner Ja sagt
+OFFEN Ein Ja zählt mehr als ein Nein
+OFFEN Gast hat alles gesehen
+OFFEN sitzt am Feuer %s
+OFFEN ist zerbrochen
+OFFEN Erzfels ist zerbrochen
+OFFEN wartet
+OFFEN Theater läuft
+OFFEN des Freundes brennt
+OFFEN Mess-Stamm mit Maßband
+OFFEN Liederwünsche %s
+OFFEN Wurzel-Schild
+OFFEN Uhr des Gastgebers %.1f
+OFFEN des Gastgebers %s
+OFFEN am Gürtel des Gastgebers
+OFFEN Gast übt mit
+OFFEN Auftritt läuft
+OFFEN Gast steht mit am Bock
+OFFEN KOPF WEG!
+OFFEN HIER ROLLT WER
+OFFEN Da vorne steht ein Turm voller Rinnen
+OFFEN höher als die Bäume.
+OFFEN Und oben ruft jemand
+OFFEN Achtung
+OFFEN ich komme!
+OFFEN SPAETBILD z%d%s zeichnen=%d davon eigen=%d
+OFFEN SPAETCHECK z%d %s %s
+OFFEN SPAETTREPPE z%d oben %.2f größter Sprung %.2f %s
+OFFEN Spielstand
+OFFEN Zahl ohne Wert (%s) nahe %s
+OFFEN Insel
+OFFEN (img)x (/img)
+OFFEN BLASEN %d da
+OFFEN Setzen %.2f ms
+OFFEN BLASEN Suchen %.2f ms alle 0,1 s
+OFFEN Labels %d
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN liegt bereit
+OFFEN %d Zeilen
+OFFEN Erste Fragen
+OFFEN Einstellung %s passt nicht
+OFFEN Auf die Plätze
+OFFEN Hau ruck
+OFFEN Siege
+OFFEN Bin gleich zurück
+OFFEN lass mir den dicken Baum!
+OFFEN Mega-Baum|letzten Zonen
+OFFEN Waldbahn|im Zug
+OFFEN Zonen?
+OFFEN Die erste Hecke
+OFFEN Kommt ein Update
+OFFEN %d gefunden
+OFFEN (?i)ab Zone (\\d+)
+OFFEN passend
+OFFEN Im Nest liegt ein silberner Löffel.
+OFFEN Die Vögel essen wohl Suppe.
+OFFEN Im Nest liegt Opas verlorener Hosenknopf.
+OFFEN Im Nest liegt eine kleine Glocke.
+OFFEN Sie klingelt noch.
+OFFEN TUTLAUF %5.0f s
+OFFEN Schritt %d/%d
+OFFEN Schritt %d (%s %s) geht nicht
+OFFEN Figur %s
+OFFEN Ziel %s
+OFFEN Lage %s
+OFFEN TUTLAUF OK in %d s
+OFFEN TUTLAUF FAIL
+OFFEN TUTFENSTER %5.0f s
+OFFEN TUTMELDUNG %5.0f s
+OFFEN %d warten
+OFFEN TUTLAUF
+OFFEN fängt an:
+OFFEN Mithämmern
+OFFEN Knopf angetippt:
+OFFEN [Benutzen]:
+OFFEN Lumis Tafel hat keine feste Textbreite
+OFFEN sie wird haushoch
+OFFEN FREDOKA (fonts)
+OFFEN GODOT ENGINE (godotengine.org/license)
+OFFEN THIRD-PARTY COMPONENTS OF GODOT ENGINE
+OFFEN License
+OFFEN SIL OPEN FONT LICENSE
+OFFEN Juan Linietsky
+OFFEN Mbed TLS
+OFFEN Trees a Crowd
+OFFEN z%d frei %.1f
+OFFEN VERBCHECK %s %s %s
+OFFEN VERBBILD %s zeichnen=%d
+OFFEN Weiterleiter gibt Anschluss %d
+OFFEN %s nach %d ms
+OFFEN Gast klopft:
+OFFEN Fenster zu
+OFFEN %d Spieler
+OFFEN Ort
+OFFEN Uhr im Spiel %.2f
+OFFEN Fenster
+OFFEN Knoten %d
+OFFEN liegende Stämme %d
+OFFEN vor %d s
+OFFEN Steht seit %d Sekunden
+OFFEN Speicher %d MB.
+OFFEN selbsttest ok
+OFFEN Stufen
+OFFEN WALDNEU %s Fehler
+OFFEN Anna stand heute 3 Mal
+OFFEN %s hat keinen Platz %s
+OFFEN %s steht falsch
+OFFEN %s hat einen Baum im Platz
+OFFEN %s steht auf einer Figur
+OFFEN WALDWUNSCH %s Zone %d frei %.1f %s
+OFFEN WALDCHECK %s %s %s %s %s
+OFFEN WALDZONEN Fehler:
+OFFEN SELFTEST welt6 geprüft (%d Teile)
+OFFEN fels
+OFFEN Weltkopie
+OFFEN Fortsetzung nicht erkannt
+OFFEN getrennte Stände nicht erkannt
+OFFEN Frage fehlt %s
+OFFEN Auswahl verliert einen Stand
+OFFEN eigene Kennung
+OFFEN fremd angenommen
+OFFEN eigene Fassung verdrängt %s
+OFFEN Müll angenommen
+OFFEN gute Welt abgelehnt
+OFFEN krumme Welt angenommen %s
+OFFEN WERKBANK2 selbsttest
+OFFEN %d Büschel in %d Blöcken
+OFFEN %.1f ms je Block
+OFFEN Vorarbeit höchstens %.1f ms
+OFFEN WILDLAUF warte hoehe %.2f (soll 2.8)
+OFFEN WILDLAUF tempel hoehe %.2f (soll 3.9)
+OFFEN Tom 2
+OFFEN Max 2
+OFFEN Wirt 2
+OFFEN %s findet keinen Platz
+OFFEN EINFALL Platz
+OFFEN BRETTCHECK %s %s
+OFFEN WUNDERBILD keine Stelle
+OFFEN WUNDERBILD z%d ziel=%s hinweis=%s
+OFFEN WUNDERBILD geweckt=%s aexte=%d
+OFFEN WUNSCHZWEI %s %s %s
+OFFEN WUNSCHZWEI ENDE %s
+OFFEN Teil %d kam nicht an
+OFFEN Teil %d
+OFFEN %.2f abgezogen
+OFFEN Preis %.2f
+OFFEN Teil %d nur einmal bezahlt
+OFFEN Teil %d gleicher Stand
+OFFEN Gast %s
+OFFEN Lieber ich
+OFFEN hast du jetzt endlich die große Säge?
+OFFEN ZIELKARTE %d Zustände
+OFFEN Arten %s
+OFFEN pro Stamm (vorher 25)
+OFFEN ZONEN127 orte
+OFFEN U127CHECK ort
+OFFEN trifft tor
+OFFEN ZONENBILD keine Stelle
+OFFEN ZAEHL z%02d draws=%d prims=%d objekte=%d
+OFFEN ZONENLEUTE Platzsuche %.0f ms je Zone
+OFFEN Test falsch
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Here I come!
+OFFEN Test0
+OFFEN Test1
+OFFEN Test2
+OFFEN Test3
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Here I come!
+OFFEN Test0
+OFFEN Test1
+OFFEN Test2
+OFFEN Test3
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Lumberjack92
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN TREE\'S A CROWD
+OFFEN Two\'s company
+OFFEN tree\'s a crowd
+OFFEN four\'s a forest.
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN AFA-CAEA
+OFFEN Testb
+OFFEN Testc
+OFFEN Here I come!
+OFFEN Test0
+OFFEN Test1
+OFFEN Test2
+OFFEN Test3
+OFFEN punsch
+OFFEN kapisatt
+OFFEN ohrwurm
+OFFEN fackel
+OFFEN griff
+OFFEN bonbon
+OFFEN handschlag
+OFFEN Gustav
+OFFEN Edda
+OFFEN Kalle
+OFFEN Frieda
+OFFEN Wilma
+FAEHIG selbsttest []
+OFFEN Sell everything
+OFFEN money
+OFFEN Grandpa\'s job
+U107 fenster+fabrik+minikarte geprueft, gemalt=365
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +278.27217000071 { "Bretter": 20, "Geld": 278.27217 }
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+OFFEN aus
+OFFEN LEVEL 3
+OFFEN Holzrausch
+OFFEN Gewitter
+OFFEN Meteorit
+OFFEN Erdbeben
+OFFEN Vulkanausbruch
+OFFEN Sonnenfinsternis
+OFFEN Affen-party
+OFFEN Dschungelregen
+OFFEN Gast Huette
+OFFEN Papiermuehle
+OFFEN Harzkueche
+OFFEN Wippe
+OFFEN Karussell
+PROBE ENDE Zone 2
+PROBE ENDE Zone 2
+OFFEN Testhilde
+WARNING: Adding 'LegL' as child to '@Node3D@79030' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@79031' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@79032' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@79033' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@79034' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@79029' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Attempt to call RPC with unknown peer ID: 76.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+NEBELTAL selbsttest ok, Stufen 5 Äxte 9
+SELFTEST FAIL ["radiospur: kein Platz in Zone 12", "radiospur: kommt zweimal", "campbesuch: Mitbringsel nicht genau einmal", "fingertext en.json: I hear a saw. It is singing a little off key.", "Steam-Text \'rauch\' in campbesuch.gd Zeile 34, Satz \'Der Rauch ist blau. Blau ist gut.\': in uebersetzung/harmlos.json eintragen", "neu.json: version, de und en mit je drei Zeilen bis 90 Zeichen"] id=1 players=1 money=1.01 Mio tool=0 trees=221935 alive=219986 drops=206 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 36 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 60 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=274
