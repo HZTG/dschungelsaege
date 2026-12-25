@@ -655,6 +655,7 @@ func _bericht() -> void:
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
 	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	print("SIMBOT TEILE runde=%d boni0=%.2f talent=%d schneide=%d level=%d axtlevel=%d wetz=%d fest=%.2f kraft=%d faeller=%d aexte=%.2f tiere=%.2f gesch=%.2f welt=%.2f feste=%.2f dorf=%.2f" % [main.season, float(main.prog.get("boni0", 1.0)), main.tal("axt"), main.u("schaerfe"), int(main.prog.get("lvl", 0)), int(main.prog.get("axe_lvl", 0)), main.zw_lvl("wetz"), main.perm_bonus(), main.ps(1, "kraft"), main.role_lvl(1, "faeller"), main.aexte.dmg_mult(1), main.tiere.dmg_mult(1), main.geschichten.dmg_mult(1), main.welt2.dmg_mult(1), main.feste.dmg_mult(1), main.dorf.dmg_mult(1)])
 	print("SIMBOT BONI h=%.0f zone=%d mal %.2f, Bäume mal %.2f" % [uhr / 3600.0, main.unlocked_zone, main.dauer_mult(1), main.boni_norm(main.unlocked_zone) * main.zaeh(main.unlocked_zone)])
 	hackzeit = 0.0
 	schlaege_liste.clear()
