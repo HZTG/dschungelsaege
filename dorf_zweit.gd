@@ -158,7 +158,7 @@ func _host() -> void:
 		zq[str(z)] = [1, 0, 0]
 	main.prog.get_or_add("spass169", {"da": [], "t": 0.0}).da.append("entdeckerwand")
 	fk.campbesuch.pause = 9999.0
-	fk.radiospur.tick = 1.0
+	fk.radiospur.such_ms = 1 << 60   # er sucht sich hier nichts selbst aus
 	await _alle_haeuser()
 	var dorf: Node = fk.inseldorf
 	var lina: int = await _dazu("a", "Lina", 1)
