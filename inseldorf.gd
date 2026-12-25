@@ -1004,6 +1004,24 @@ func posen() -> void:
 	bild.call("dorf_trommel", 0.5, haus("t", Vector3(-0.6, 0.6, -4.6)), haus("t", Vector3(0, BODEN + 1.2, 1)), func(): vor = [0, 1, 2, 3]; vor_ms = Time.get_ticks_msec() + 800)
 	bild.call("dorf_masken_aussen", 0.5, Vector3(2.0, 0.2, -6.5), Vector3(8.5, 2.6, -14.7))
 	bild.call("dorf_masken", 0.5, haus("m", Vector3(0.9, BODEN + 0.1, -2.3)), haus("m", Vector3(-0.3, BODEN + 1.4, 2.0)))
+	ma.shot_posen.append(["dorf_maske_auf", func():
+		var lp: Node3D = ma.local_player
+		var alt: Camera3D = lp.cam
+		ma._pose(welt(haus("m", Vector3(0.6, BODEN + 0.1, 0.6))), welt(haus("m", Vector3(0.6, BODEN + 1.4, -3))), 0.0)
+		lp.first_person = false
+		s.masken[1] = 1
+		_masken_zeigen()
+		var c := Camera3D.new()
+		ma.add_child(c)
+		c.global_position = welt(haus("m", Vector3(1.0, BODEN + 1.9, -1.4)))
+		c.look_at(lp.global_position + Vector3(0, 1.5, 0))
+		c.current = true
+		await get_tree().create_timer(2.0).timeout
+		get_tree().create_timer(3.0).timeout.connect(func():
+			alt.current = true
+			lp.first_person = true
+			s.masken = {}
+			c.queue_free())])
 	bild.call("dorf_leine", 0.32, Vector3(13.5, 0.2, 1.5), Vector3(18, 1.4, 6))
-	bild.call("dorf_abend", 0.76, FEUER + Vector3(4.6, 0.3, 5.0), FEUER + Vector3(-0.6, 1.2, -1.0))
+	bild.call("dorf_abend", 0.76, FEUER + Vector3(1.6, 0.3, 6.6), FEUER + Vector3(-0.4, 1.1, -1.0))
 	bild.call("dorf_nacht", 0.95, Vector3(8.5, 0.2, -4.5), Vector3(16, 3.2, -2))

@@ -317,7 +317,6 @@ func _leiste_bauen() -> void:
 	leiste.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	leiste.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	leiste.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	leiste.offset_bottom = -120.0
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.ui_root.add_child(leiste)
 	var v := VBoxContainer.new()
@@ -624,6 +623,8 @@ func _ich_tick() -> void:
 		weglegen()
 		return
 	leiste.visible = main.overlay_kind == ""
+	# schmales Handy, Tablet: über Joystick und [Weglegen]
+	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
 	if auf:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		if s != auf_schlag:

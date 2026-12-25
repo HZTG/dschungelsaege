@@ -454,7 +454,7 @@ func roden() -> void:
 	if not multiplayer.is_server() or node == null:
 		return
 	var ids := PackedInt32Array()
-	for e in belegt():
+	for e in belegt() + [[node, PLATZ.grow(5.0)]]:  # rund um den Turm Platz, sonst sieht man von oben nur Stämme
 		for i in baeume(e[0], e[1]):
 			if main.t_hp[i] >= main.tree_max_hp(i) - 0.01:  # an dem gerade jemand hackt, bleibt stehen
 				ids.append(i)
