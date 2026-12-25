@@ -1032,6 +1032,9 @@ func an_neuen(id: int) -> void:
 		hut_fx.rpc_id(id, o, int(geklaut[o]))
 	for s in staub_s:
 		staub_fx.rpc_id(id, s, int(staub_s[s]))
+	for s in tun:
+		if tun[s].art == "schau":  # wer gerade zuschaut, sitzt auch für den Neuen
+			schau_fx.rpc_id(id, s, -1)
 
 
 # ================================================================ Fenster: was machen wir zusammen?

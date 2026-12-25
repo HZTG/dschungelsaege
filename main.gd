@@ -548,7 +548,7 @@ var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
 var carry := {}             # peer -> Anzahl Staemme
-var carry_z := {}           # peer -> PackedByteArray Zonen der ersten 5 Staemme (Update 85)
+var carry_z := {}           # peer -> PackedByteArray Zonen der Staemme (Update 85)
 var carry_val := {}         # peer -> Wert im Rucksack
 var inv := {}               # peer -> {item: Anzahl} (nur Host)
 var my_inv := {}
@@ -803,6 +803,10 @@ func _ready() -> void:
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
 			add_child(bz)
+		elif arg == "--sonderzwei":  # Runde 201: Abstürze, Wiederkommen, alle drücken zugleich, Gastgeber hört auf
+			var sz: Node = load("res://sonder_zweit.gd").new()
+			sz.main = self
+			add_child(sz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -7339,7 +7343,8 @@ func _tell(peer: int, msg: String) -> void:
 
 ## Update 104: was jemand hat = Rucksack + Rohstoff-Regal (Team). nimm() nimmt erst aus dem Rucksack, dann aus dem Regal.
 func hat(peer: int, item: String) -> int:
-	return int(inv.get(peer, {}).get(item, 0)) + int(prog.get("regal", {}).get(item, 0))
+	var sack: Dictionary = my_inv if peer == _my_id() and not multiplayer.is_server() else inv.get(peer, {})  # inv kennt nur der Host, ein Gast sah in Laden, Flohmarkt und Wetter-Wette immer 0
+	return int(sack.get(item, 0)) + int(prog.get("regal", {}).get(item, 0))
 
 
 func nimm(peer: int, item: String, n: int) -> void:
@@ -7407,6 +7412,8 @@ func set_inv(items: Dictionary, buff_left: Dictionary) -> void:
 
 
 func _srv_buff(peer: int, b: String) -> bool:
+	if peer == _my_id() and not multiplayer.is_server():
+		return has_buff(b)  # buffs kennt nur der Host, beim Gast fehlten Essen und Laune im angezeigten Schaden
 	return Time.get_ticks_msec() / 1000.0 < float(buffs.get(peer, {}).get(b, 0.0))
 
 
@@ -8366,11 +8373,11 @@ func _migrate_zones_49() -> void:
 func _restore_inv(peer: int, pname: String) -> void:
 	netzwelt.mitnahme_geben(peer, pname)
 	var saved: Dictionary = Engine.get_meta("saved_inv", {})
-	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY and not inv.has(peer):
-		inv[peer] = {}
+	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY:
+		var sack: Dictionary = inv.get_or_add(peer, {})
 		for k in saved[pname]:
 			if ITEMS.has(k):
-				inv[peer][k] = int(saved[pname][k])
+				sack[k] = mini(int(sack.get(k, 0)) + int(saved[pname][k]), 999)  # dazu: gab es zwischen Verbinden und Namen schon ein Geschenk, ging sonst der ganze alte Rucksack verloren
 		saved.erase(pname)
 		_send_inv(peer)
 
@@ -9275,7 +9282,7 @@ func _set_carry_list(peer: int, lst: Array) -> void:
 	for l in lst:
 		v += float(l[1])
 	var zs := PackedByteArray()
-	for l in lst.slice(0, 5):
+	for l in lst:  # alle, sonst weiß ein Gast nicht, ob die Karawane eins davon kauft (kreise.gd)
 		zs.append(clampi(int(l[0]), 0, 255))
 	set_carry.rpc(peer, lst.size(), v, zs)
 	guete.carry_neu(peer, lst)  # Update 121
@@ -10977,6 +10984,30 @@ func _selftest() -> void:
 			if money <= m92b or not holz2.karre_liste.get(1, [1]).is_empty() or holz2.riesen.has(777):
 				fails.append("karre-verkauf")
 			holz2.req_karre(false)
+		# Runde 201: Freund 987 ist abgestürzt, sein Riesenstamm muss wieder frei sein
+		holz2.riese_neu(778, SPAWN + Vector3(30, 0, 30), 0.0, 1, 50.0)
+		holz2.riese_tr(778, [987], SPAWN + Vector3(30, 0, 30), 0.0, 0)
+		holz2._host_riesen(0.0)
+		if not holz2.riesen[778].tr.is_empty():
+			fails.append("holz2: Riesenstamm bleibt beim abgestürzten Träger")
+		holz2.karre_sync(987, SPAWN + Vector3(30, 0, 30), 0.0, true, PackedByteArray(), 778)
+		holz2.riesen[778].karre = 987
+		holz2._host_karren()
+		if holz2.karren.has(987) or int(holz2.riesen[778].karre) != 0:
+			fails.append("holz2: Riesenstamm bleibt auf der Schubkarre des abgestürzten Freundes")
+		holz2.riese_weg(778, false)
+		holz2.karren[1]["name"] = "Holzfaeller"
+		holz2._karren_zeigen(0.0)
+		if holz2.karren[1].name != _pname(1):
+			fails.append("holz2: Schubkarre zeigt den falschen Namen")
+		var gemerkt201: Dictionary = Engine.get_meta("saved_inv", {})
+		gemerkt201["Testfreund"] = {"stuhl": 3}
+		Engine.set_meta("saved_inv", gemerkt201)
+		inv[987] = {"banane": 1}   # ein Geschenk, bevor sein Name da ist
+		_restore_inv(987, "Testfreund")
+		if inv[987] != {"banane": 1, "stuhl": 3}:
+			fails.append("Rucksack beim Wiederkommen verloren: %s" % inv[987])
+		inv.erase(987)
 		var ri := -1
 		for k in t_pos.size():
 			if t_zone[k] == 1 and t_state[k] == 0:
