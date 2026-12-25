@@ -160,7 +160,7 @@ func _lupe(p: Node, delta: float) -> void:
 	lupe = move_toward(lupe, 1.0 if lupe_an() else 0.0, delta * 7.0)
 	if lupe <= 0.0 and alt <= 0.0:
 		return
-	var basis := float(main.cfg.fov)
+	var basis: float = p.sichtfeld()
 	p.cam.fov = lerpf(basis, basis / lupe_f, ease(lupe, -2.0))
 	if p.view_pivot:
 		p.view_pivot.visible = p.first_person and lupe < 0.5
