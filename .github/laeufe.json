@@ -1,1 +1,1 @@
-[{"name":"e","bild":true,"minuten":35,"args":"--host --deutsch --port=7106 --shot --nohud --campschau=schilder --posen=c_haus --wait=12"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]
+[{"name":"ueber","bild":false,"minuten":25,"args":"--host --shot --u109check --wait=1"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]

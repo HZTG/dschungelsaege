@@ -65,6 +65,7 @@ func _bauen(t: Dictionary, parent: Node3D, st: int) -> void:
 	dicht.position = Vector3(0.575, 1.08, 0)
 	dicht.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	dicht.visibility_range_end = 40.0
+	dicht.set_meta("darf_rein", true)
 	dicht.set_meta("perf", true)  # main nimmt kleinen Dingen sonst den Schatten weg, auch dem Türblatt
 	t.blatt.add_child(dicht)
 	t["klingel"] = fk.teil(n, "einrichtung", "Klingel", KLINGEL + Vector3(0, 0, -WAND[st] - (0.1 if st == 2 else 0.17)))
