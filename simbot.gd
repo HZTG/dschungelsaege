@@ -72,7 +72,9 @@ func _ready() -> void:
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
 		elif a.begins_with("--boni="):  # TEMP
-			main.boni_zone = Array(a.substr(7).split_floats(","))
+			main.boni_1 = Array(a.substr(7).split_floats(","))
+		elif a.begins_with("--bonj="):  # TEMP
+			main.boni_2 = Array(a.substr(7).split_floats(","))
 		elif a.begins_with("--zaeh="):  # TEMP
 			main.baum_zaeh = Array(a.substr(7).split_floats(","))
 		elif a.begins_with("--domino="):

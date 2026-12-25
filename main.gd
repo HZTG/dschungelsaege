@@ -1109,10 +1109,20 @@ func tool_norm(z: int) -> float:
 	return pow(TOOL_NEU, 0.6 * (clampi(z, 1, MAX_ZONE) - 1) + 0.2)
 
 
-## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen. In Runde 2 bringt man die meisten schon mit
-## (boni0), dort kommt je Zone weniger dazu. Ein Teil davon bleibt: BONI_BLEIBT war auch mit dem alten Deckel der Vorsprung.
-static var boni_zone := [1.13, 1.07]
+## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen (gemessen mit dem Prüf-Spieler). Ab Runde 2 bringt man
+## die meisten schon mit (boni0), dort kommt je Zone weniger dazu. Ein Teil bleibt als Vorsprung: BONI_BLEIBT war es auch mit dem alten Deckel.
+const BONI_Z := [1, 2, 3, 5, 8, 10, 13, 17, 20, 25]
+static var boni_1 := [1.0, 1.6, 2.2, 3.2, 4.5, 6.2, 9.0, 13.0, 14.5, 16.5]
+static var boni_2 := [1.0, 1.5, 2.0, 2.6, 3.0, 3.3, 3.6, 3.9, 4.1, 4.3]
 const BONI_BLEIBT := 1.5
+
+
+static func zwischen(zonen: Array, werte: Array, z: int) -> float:
+	for k in range(1, zonen.size()):
+		if z <= zonen[k]:
+			return lerpf(werte[k - 1], werte[k], inverse_lerp(zonen[k - 1], zonen[k], maxi(z, zonen[k - 1])))
+	return werte[-1]
+
 
 ## Selbsttest: was auf einer Verbesserung steht, kommt genau so beim Schaden an, auch wenn man schon viel hat
 func _schaden_pruef() -> Array:
@@ -1140,23 +1150,19 @@ func _schaden_pruef() -> Array:
 
 
 func boni_norm(z: int) -> float:
-	return pow(boni_zone[mini(season - 1, 1)], clampi(z, 1, MAX_ZONE) - 1) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
+	return zwischen(BONI_Z, boni_1 if season < 2 else boni_2, clampi(z, 1, MAX_ZONE)) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
 
 
 ## Der Teil von dauer_mult, der in die nächste Runde mitgeht (ohne Tiere, Feste und Tränke)
 func boni_fest() -> float:
-	return perm_bonus() * stufen_mult(KRAFT, ps(1, "kraft"))
+	return perm_bonus() * stufen_mult(KRAFT, ps(1, "kraft")) * stufen_mult(1.0, role_lvl(1, "faeller")) * aexte.dmg_mult(1)
 
 
-## Nur die Bäume, nicht Wächter und Steine: mit guter Axt fielen sie ab Stunde 3 nach 3 bis 4 Schlägen, zuletzt nach 1 bis 2
-static var baum_zaeh := [1.0, 1.0, 1.6, 2.0, 2.6]   # Zone 1, 2, 5, 20, 25
+## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
+static var baum_zaeh := [1.0, 1.0, 1.35, 1.5, 1.6, 2.5, 4.5]
 
 func zaeh(z: int) -> float:
-	const Z := [1, 2, 5, 20, 25]
-	for k in range(1, 5):
-		if z <= Z[k]:
-			return lerpf(baum_zaeh[k - 1], baum_zaeh[k], inverse_lerp(Z[k - 1], Z[k], maxi(z, Z[k - 1])))
-	return baum_zaeh[4]
+	return zwischen([1, 2, 5, 8, 20, 22, 25], baum_zaeh, z)
 
 
 var hp_alt := PackedFloat32Array()
@@ -8156,7 +8162,7 @@ func load_game() -> void:
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if season >= 2 and not prog.has("boni0"):
-		prog["boni0"] = boni_fest() / pow(boni_zone[1], unlocked_zone - 1)
+		prog["boni0"] = boni_fest() / zwischen(BONI_Z, boni_2, unlocked_zone)
 	boni_frisch()
 	if old_map:
 		_migrate_zones_49()
