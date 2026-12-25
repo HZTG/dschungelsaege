@@ -1,4 +1,1 @@
-[{"name":"kurz","bild":true,"minuten":20,"args":"--host --port=7001 --shot --lowq --wait=9000 --waldpruef=spaet,kurz"},
-{"name":"kz","bild":true,"minuten":25,"args":"--host --port=7001 --shot --lowq --mobile --handymess --messort=zone22,konzert"},
-{"name":"kall","bild":true,"minuten":25,"args":"--host --port=7001 --shot --lowq --mobile --handymess"},
-{"name":"wt4","bild":true,"minuten":25,"args":"--host --port=7001 --shot --lowq --nohud --waechterarten --posen=wa_trommel --wait=20"}]
+[{"name":"kurz","bild":true,"minuten":20,"args":"--host --port=7001 --shot --lowq --wait=9000 --waldpruef=spaet,kurz"},{"name":"wt5","bild":true,"minuten":20,"args":"--host --port=7001 --shot --lowq --nohud --waechterarten --posen=wa_trommel --wait=20"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7001 --selftest"}]

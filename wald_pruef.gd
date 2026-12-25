@@ -86,6 +86,46 @@ func flut(m: Vector3, weit: float, von: Array) -> Dictionary:
 					var strahl := PhysicsRayQueryParameters3D.create(Vector3(vor[v].x, o, vor[v].z), Vector3(vor[k].x, o, vor[k].z))
 					var runter := PhysicsRayQueryParameters3D.create(Vector3(vor[k].x, o, vor[k].z), vor[k] + Vector3(0, 0.2, 0))
 					print("WP kante ", vor[v] - m, " nach ", vor[k] - m, " wand ", not raum.intersect_ray(strahl).is_empty(), " drunter ", not raum.intersect_ray(runter).is_empty())
+	# echter Körper: kommt er mit Laufen und Springen aus jeder Falle heraus?
+	var k3 := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var kap := CapsuleShape3D.new()
+	kap.radius = 0.4
+	kap.height = 1.8
+	cs.shape = kap
+	cs.position.y = 0.9
+	k3.add_child(cs)
+	k3.collision_mask = main.local_player.collision_mask
+	k3.collision_layer = 0
+	k3.floor_max_angle = main.local_player.floor_max_angle
+	k3.floor_snap_length = main.local_player.floor_snap_length
+	main.add_child(k3)
+	var fest_ := 0
+	var probe := 0
+	for i in range(0, falle.size(), maxi(1, falle.size() / 40)):
+		var f0: Vector3 = falle[i]
+		var weit_ := 0.0
+		for r8 in 8:
+			k3.global_position = f0 + Vector3(0, 0.1, 0)
+			k3.velocity = Vector3.ZERO
+			for t in 90:
+				await get_tree().physics_frame
+				var dl := 1.0 / Engine.physics_ticks_per_second
+				var rr := Vector3(sin(r8 * TAU / 8), 0, cos(r8 * TAU / 8)) * 6.0
+				k3.velocity = Vector3(rr.x, k3.velocity.y - 20.0 * dl, rr.z)
+				if k3.is_on_floor():
+					k3.velocity.y = 6.2
+				k3.move_and_slide()
+			weit_ = maxf(weit_, Vector2(k3.global_position.x - f0.x, k3.global_position.z - f0.z).length())
+			if weit_ > 3.0:
+				break
+		probe += 1
+		if weit_ <= 3.0:
+			fest_ += 1
+			print("WP sitzt fest ", (f0 - m).snapped(Vector3.ONE * 0.1), " kommt nur %.1f m" % weit_)
+	k3.queue_free()
+	if probe:
+		print("WP koerper geprueft ", probe, " fest ", fest_)
 	return {"da": vor.values(), "falle": falle, "loch": loch}
 
 func hin(p: Vector3) -> void:
@@ -106,7 +146,7 @@ func platz(name_: String, p: Vector3, r: float, von: Array, ziel := true) -> voi
 	aus = [main.local_player.get_rid()]
 	for i in main.tree_bodies:
 		aus.append(main.tree_bodies[i].get_rid())
-	var e := flut(p, r + 12.0, von)
+	var e := await flut(p, r + 12.0, von)
 	var nah := 1e9
 	var keys := {}
 	var probe: Array = e.da.filter(func(q): return main._flat(q).distance_to(main._flat(p)) < maxf(r, 3.0) + 1.5)
