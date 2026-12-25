@@ -150,7 +150,7 @@ const BUCH := [
 	 ["Holzfäller-Duell", "Ab Zone 4. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
 	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
 	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."]],
-	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Einmal am Tag gießen, dann wächst er. Biegen und Schneiden geht immer."],
+	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Hat der Baum Durst, dann gieß ihn, so wächst er. Biegen und Schneiden geht immer."],
 	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
 	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Edelholz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
