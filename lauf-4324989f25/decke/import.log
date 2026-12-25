@@ -1691,59 +1691,6 @@ _update_scan_actions: begin: Scanning actions... steps: 1242
 	_update_scan_actions: step 1240: titel.jpg
 	_update_scan_actions: step 1241: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 5
-	reimport: step 0: Preparing files to reimport...
-	reimport: step 1: Preparing files to reimport...
-	reimport: step 2: Preparing files to reimport...
-	reimport: step 3: Preparing files to reimport...
-	reimport: step 4: Preparing files to reimport...
-	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
-	reimport: step 0: berg198.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 1: grotte198.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 2: platz.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 3: schau198.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 4: stube198.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 5: Finalizing Asset Import...
-reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 437
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
@@ -1839,10 +1786,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 91: festwiese.gd
 	update_script_paths_documentation: step 92: figuren.gd
 	update_script_paths_documentation: step 93: film.gd
-SCRIPT ERROR: Parse Error: Unexpected "VCS conflict marker" in class body.
-          at: GDScript::reload (res://finale.gd:454)
-ERROR: Failed to load script "res://finale.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 94: finale.gd
 	update_script_paths_documentation: step 95: fingertext.gd
 	update_script_paths_documentation: step 96: fingertext_lauf.gd
@@ -1957,14 +1900,6 @@ ERROR: Failed to load script "res://finale.gd" with error "Parse error".
 	update_script_paths_documentation: step 205: looks.gd
 	update_script_paths_documentation: step 206: luecken.gd
 	update_script_paths_documentation: step 207: lustig.gd
-SCRIPT ERROR: Parse Error: Could not resolve script "res://finale.gd".
-          at: GDScript::reload (res://main.gd:1607)
-SCRIPT ERROR: Parse Error: Could not preload resource script "res://waechter.gd".
-          at: GDScript::reload (res://main.gd:1643)
-SCRIPT ERROR: Parse Error: Could not resolve script "res://waechter.gd".
-          at: GDScript::reload (res://main.gd:1643)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 208: main.gd
 	update_script_paths_documentation: step 209: megafern.gd
 	update_script_paths_documentation: step 210: megagesicht.gd
@@ -2195,9 +2130,6 @@ ERROR: Failed to load script "res://main.gd" with error "Parse error".
 	update_script_paths_documentation: step 435: zwischen2.gd
 	update_script_paths_documentation: step 436: zwischen.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 5
-	reimport: step 0: Executing post-reimport operations...
-reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
