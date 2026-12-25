@@ -225,7 +225,6 @@ func check() -> void:
 	posten.zonen_bauen()
 	ww.zeigen()
 	await get_tree().create_timer(1.0).timeout
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var n := 0
 	for k in posten.knoten:
 		var nd: Node3D = posten.knoten[k].node
@@ -248,9 +247,11 @@ func check() -> void:
 	var kn: Node3D = karawane.node
 	karawane.zeit_force = 0.5
 	await get_tree().create_timer(0.5).timeout
-	for z in main.stationen._treffer(kn, alle, karawane.PLATZ):
-		print("U122CHECK karawane ", z.get_path(), " ", z.global_position)
-		n += 1
+	karawane._warten(karawane.phase())
+	for z in await load("res://campcheck.gd").pruef(main):  # Modell gegen Modell. Die große Kiste vorher fand vor allem ihr eigenes Schild
+		if "Kara" in z:
+			print("U122CHECK karawane ", z)
+			n += 1
 	for t in main.t_pos.size():
 		if main.t_state[t] == 0 and main.t_pos[t].distance_to(Vector2(kn.global_position.x, kn.global_position.z)) - main.tree_r(t) < 8.5:
 			print("U122CHECK karawane baum ", main.t_pos[t])

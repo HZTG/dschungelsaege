@@ -117,6 +117,7 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
+	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
 	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
 		tafel_rolle = ScrollContainer.new()
@@ -917,15 +918,18 @@ func posen() -> void:
 	main.update_neu = 159
 	main.update_url = "http://127.0.0.1:9/nichts"
 	update_frage()
+	var eigen := Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--fenster="))
 	if main.mobile:
-		main.get_window().size = Vector2i(1200, 540)
+		if not eigen:
+			main.get_window().size = Vector2i(1200, 540)
 		main.shot_posen.append(["handy_menue", func(): zeig("")])
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
 		_freunde_posen("handy_menue_freunde")
 		WAHL.posen(main, "handy_menue_welten")
 		return
-	main.get_window().size = Vector2i(1920, 1080)
+	if not eigen:
+		main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
