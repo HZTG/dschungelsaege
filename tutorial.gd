@@ -16,6 +16,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
 const FERTIG := 999
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
 const HANDY_LINKS := 124.0
@@ -223,6 +224,7 @@ var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
 var war_arm := false
+var leer_t := 0.0
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
 var step_t := 0.0
@@ -707,6 +709,21 @@ func _schritt_tick(delta: float) -> void:
 	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
 		_geschafft(i)
+		return
+	leer_t = leer_t + delta if _ohne_holz(bed) >= 0 else 0.0
+	if leer_t > LEER_S:
+		leer_t = 0.0
+		main.tut_flags.erase("felled")
+		setze(_ohne_holz(bed))
+
+
+## Spiel mitten in der Einführung beendet oder Holz weg: welcher Schritt holt neues? Sonst zeigt Lumi auf nichts. -1 = alles gut
+func _ohne_holz(bed: String) -> int:
+	if bed == "carry" and ziel_pos("stamm") == Vector3.INF:
+		return 0
+	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
+		return 1
+	return -1
 
 
 func _fuss() -> String:
@@ -1752,6 +1769,17 @@ func selbsttest() -> Array:
 	if not main.meld.verdeckt():
 		f.append("meldungen laufen in der Anfangs-Szene ungesehen durch")
 	main.anfang.phase = phase
+	var alt_c: int = main.carry.get(main._my_id(), 0)
+	var alt_d: Dictionary = main.drops
+	main.drops = {}
+	main.carry[main._my_id()] = 0
+	if _ohne_holz("carry") != 0 or _ohne_holz("sold") != 1:
+		f.append("Einführung ohne Holz hängt")
+	main.carry[main._my_id()] = 1
+	if _ohne_holz("sold") != -1:
+		f.append("Einführung geht trotz Holz zurück")
+	main.carry[main._my_id()] = alt_c
+	main.drops = alt_d
 	var ti := schritte.find_custom(func(x): return x[3] == "tool")
 	var alt_w := [main.money, main.tool_level, bau_k]
 	setze(ti)
