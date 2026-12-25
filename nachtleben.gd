@@ -56,6 +56,7 @@ func bauen() -> void:
 	if not headless:
 		for i in ARTEN.size():  # Falter im Kasten (oberes Fach), Godot -Z = Glasseite
 			var f: MeshInstance3D = cl.mi("Falter", kasten, Vector3(-0.6 + i * 0.24, 1.65, -0.05))
+			f.scale = Vector3.ONE * 0.85  # sonst berühren sich die Flügel, wenn sie nachts flattern
 			kasten_falter.append(f)
 		for i in PILZ_MAX:
 			var p: MeshInstance3D = cl.mi("Leuchtpilz", kasten, Vector3(-0.62 + i * 0.175, 0.93, 0.08 - (i % 2) * 0.14), i * 0.8)
@@ -252,7 +253,7 @@ func _process(_delta: float) -> void:
 			for i in sw.falter.size():
 				var f: Node3D = sw.falter[i]
 				var a: float = t * (1.3 + i * 0.21) + i * 1.7 + si
-				f.global_position = m + Vector3(cos(a) * (0.9 + 0.3 * sin(t + i)), sin(t * 2.3 + i) * 0.35, sin(a) * (0.9 + 0.3 * cos(t * 0.7 + i)))
+				f.global_position = m + Vector3(cos(a) * (0.9 + 0.3 * sin(t + i)), (i - 1) * 0.3 + sin(t * 2.3 + i) * 0.08, sin(a) * (0.9 + 0.3 * cos(t * 0.7 + i)))
 				f.rotation = Vector3(sin(t * 30.0 + i) * 0.6, -a, 0)  # Flügelschlag als Wackeln
 		for f in kasten_falter:
 			if f.material_override != main.funktionen.umriss():
