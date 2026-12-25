@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 		return
 	pause -= delta
 	if pause <= 0.0:
-		pause = 5.0
+		pause = 20.0 if main.mobile else 5.0  # die Suche geht durch alle 16 000 Knoten
 		_runde()
 
 
@@ -353,7 +353,7 @@ func sicht_mal(f: float) -> void:
 ## Fläche s eines Modells anhängen
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	var arr := mesh.surface_get_arrays(s)
-	while flaechen.has(a) and flaechen[a][0].size() > ECKEN_MAX:
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()

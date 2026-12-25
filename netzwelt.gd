@@ -56,6 +56,7 @@ var sende := {}                    # {roh, an, nr}
 var stueck_t := 0.0
 var kopie_ms := -999999
 var kopie_n := 0
+var speicher_n := 0                # wie oft schon gespeichert (Ruckel-Messung)
 var speicher_ms := 0.0             # so lange dauerte das letzte Speichern
 var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (Gast)
 var eilig := false

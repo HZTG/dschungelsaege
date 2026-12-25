@@ -8,6 +8,7 @@ var main: Node
 
 func messen() -> void:
 	main.cfg.auto_q = false
+	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
@@ -126,6 +127,11 @@ func _lauf() -> void:
 		var vor := Time.get_ticks_usec()
 		var start := vor
 		var speicher := OS.get_static_memory_usage()
+		var mal := [0, 0, 0]  # ab wann gemalt wird, Summe Malen, Summe Skripte
+		var ab_malen := func(): mal[0] = Time.get_ticks_usec()
+		var fertig := func(): mal[1] += Time.get_ticks_usec() - mal[0]
+		RenderingServer.frame_pre_draw.connect(ab_malen)
+		RenderingServer.frame_post_draw.connect(fertig)
 		while vor - start < 20000000:
 			await get_tree().process_frame
 			var jetzt := Time.get_ticks_usec()
@@ -140,15 +146,21 @@ func _lauf() -> void:
 				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
 					var t := Time.get_ticks_usec()
 					k[0]._process(dt)
+					if k[0] == main and main.mobile and main.get("tempo"):  # in Prüfläufen ruft main das nicht selbst
+						main.tempo.takten(dt)
 					t = Time.get_ticks_usec() - t
 					je[k[1]] = int(je.get(k[1], 0)) + t
 					summe[k[1]] = int(summe.get(k[1], 0)) + t
 			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0
+			mal[2] += skript * 1000.0
 			zeiten.append(dt * 1000.0)
 			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
 		for k in knoten:
 			if is_instance_valid(k[0]):
 				k[0].set_process(true)
+		RenderingServer.frame_pre_draw.disconnect(ab_malen)
+		RenderingServer.frame_post_draw.disconnect(fertig)
+		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])
 		zeiten = zeiten.slice(5)
 		spitzen = spitzen.slice(5)
 		var n := zeiten.size()
@@ -159,12 +171,20 @@ func _lauf() -> void:
 		for k in summe:
 			summe[k] /= n
 		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
-		print("MESSLAUFWER ", l[0], " ", _oben(summe, 14))
+		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
 		for s in spitzen.slice(0, 10):
 			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4)])
 	main.world_event = ""
+	main.save_game()
+	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
 	get_viewport().disable_3d = false
+
+
+func _dauer(c: Callable) -> float:
+	var t := Time.get_ticks_usec()
+	c.call()
+	return (Time.get_ticks_usec() - t) / 1000.0
 
 
 func _wer_zeichnet(wo: String) -> void:
@@ -291,7 +311,15 @@ func _wer_rechnet(wo: String) -> void:
 			for i in 20:
 				main.hud2.callv(fn, [0.016] if fn in ["_blick_namen", "_ruhig_tick"] else [])
 			teile[fn] = (Time.get_ticks_usec() - t) / 20
-	print("MESSHUD ", wo, " ", _oben(teile, 20))
+	for fn in ["_update_price_board", "_altar_tick", "_workers_visual", "_update_daylight", "_parrot_visuals", "_fish_tick", "_geheim_tick", "_camp2_tick", "_rollen_tick", "_posten_tick", "_squirrels_tick", "_erf_tick",
+		"_heat_tick", "_lan_tick", "_stream_chunks", "_update_bodies", "_footprints_tick", "_update_pings", "_animate_menu", "_animate_sloth", "_combo_tick", "_animate_fab", "_animate_ship", "_ents_anim", "_koenig_anim", "_band_anim",
+		"_radio_out_tick", "_jz_tick", "_insel_tick", "_mine_tick", "_server_tick", "_local_auto", "_update_hud", "_build_tick", "_feuer_flackern"]:
+		var arg: Array = [0.016] if main.get_method_argument_count(fn) > 0 else []
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			main.callv(fn, arg)
+		teile["m" + fn] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 40))
 	var summe := 0
 	for k in je:
 		summe += je[k]

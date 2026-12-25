@@ -315,8 +315,10 @@ func _malen() -> void:
 			r.position.y -= sin(h * PI) * 12.0
 		if i == wahl:
 			r = r.grow(3)
-		bar.draw_style_box(main.guistil.leiste_sb(i == wahl), r)
 		var voll: bool = i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i)))
+		if main.mobile and i > 0 and not voll and i != wahl:  # Runde 201: am Handy bleibt frei, was leer ist
+			continue
+		bar.draw_style_box(main.guistil.leiste_sb(i == wahl), r)
 		var bild := _bild(i)
 		if bild:
 			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if voll else Color(0.25, 0.22, 0.2, 0.55))

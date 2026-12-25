@@ -31,6 +31,9 @@ var balken: ProgressBar
 var strich: ColorRect
 var heute: Label           # Update 162: Ziel für heute, eine kleine Zeile (rueckkehr.kurz)
 var hopp: Tween
+const KLAPP_S := 12.0      # Runde 201: am Handy klappt die Karte zu, wenn das Ziel so lange dasselbe ist. Antippen klappt auf und zu
+var gleich_s := 0.0
+var zuletzt_ms := 0
 
 
 # ---------------------------------------------------------------- Rechnen
@@ -266,6 +269,21 @@ func bauen() -> void:
 	heute = _lbl(v, 16, Color(1, 0.9, 0.65))
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
+	if main.mobile:
+		kasten.mouse_filter = MOUSE_FILTER_STOP
+		kasten.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modulate.a > 0.5:
+				tippen())
+
+
+func tippen() -> void:
+	gleich_s = 0.0 if zu() else INF
+	_zeigen()
+
+
+## Zugeklappt: nur Bild, Ziel und Ort
+func zu() -> bool:
+	return main.mobile and gleich_s >= KLAPP_S and not (main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis)
 
 
 func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
@@ -283,6 +301,10 @@ func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
 func tick() -> void:
 	ziel = naechstes()
 	spar = sparen()
+	var jetzt := Time.get_ticks_msec()
+	if main.overlay_kind == "":
+		gleich_s += minf((jetzt - zuletzt_ms) / 1000.0, 1.0)
+	zuletzt_ms = jetzt
 	if kasten:
 		_zeigen()
 
@@ -295,10 +317,15 @@ func _zeigen() -> void:
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
 		wo = tr(ziel.ort) + ("  ·  " + tr("weit weg" if weit > 150 else ("nicht weit" if weit > 40 else "ganz nah")) if weit > DA else "  ·  " + tr("Du bist da!"))
+	if zu():
+		wo = wo.replace("  ·  ", " · ")
 	ort.text = wo
 	ort.visible = wo != ""
 	var ruhig: bool = m.hud2.ruhe()
-	text.visible = not ruhig
+	if ziel.id != kennung:
+		gleich_s = 0.0
+	var klein := zu()
+	text.visible = not ruhig and not klein
 	heute.text = m.funktionen.rueckkehr.kurz()
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
@@ -312,6 +339,14 @@ func _zeigen() -> void:
 		kauf.text = tr("Nebenbei zeigt dir Lumi etwas.")
 	elif kauf.visible:
 		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
+	if klein:
+		kauf.visible = false
+		spar_box.visible = false
+	if m.mobile:
+		kopf.autowrap_mode = TextServer.AUTOWRAP_OFF if klein else TextServer.AUTOWRAP_WORD_SMART  # aus = eine Zeile mit drei Punkten
+		bild.custom_minimum_size = Vector2.ONE * (34 if klein else 44)
+		kopf.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if klein else TextServer.OVERRUN_NO_TRIMMING
+		kasten.custom_minimum_size.x = 0.0 if klein else breite()
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
 		spar_lbl.text = tr("Du sparst für: %s" % spar.name)
