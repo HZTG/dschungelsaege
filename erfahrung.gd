@@ -3,7 +3,7 @@ extends "res://zielmodul.gd"
 ## an einem Spieltag kommt so höchstens TOPF vom Bedarf des Levels zusammen (fürs ganze Team, egal wie viele spielen).
 ## Unter dem Level-Balken steht, wofür die letzte Erfahrung kam. Daten: prog.neben {tag, n}.
 
-const TOPF := 0.0125
+const TOPF := 0.01
 const TOPF_MIN := 2
 ## Anteil vom Topf
 const ARTEN := {"lied": [0.5, "Lied gespielt"], "fisch": [0.25, "Fisch gefangen"], "hilfe": [0.5, "Jemandem geholfen"], "fund": [0.5, "Etwas entdeckt"]}
