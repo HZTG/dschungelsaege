@@ -96,7 +96,7 @@ func blockiert(nz: int) -> bool:
 
 
 func waechter_pos(nz: int) -> Vector3:
-	return main._at_q(-PI / 2.0, main.ZR[nz - 1] - 14.0) + Vector3(-15, 0, 0)  # neben dem Laternen-Weg
+	return main._at_q(-PI / 2.0, main.ZR[nz - 1] - 14.0) + Vector3(-10 if nz == 5 else -15, 0, 0)  # neben dem Laternen-Weg, vor Zone 5 parkt links ein Holz-Laster
 
 
 func _riese_id() -> int:

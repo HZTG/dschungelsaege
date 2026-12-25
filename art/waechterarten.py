@@ -35,6 +35,10 @@ for i in range(9): w = -44 + i * 11; l = 4.2 - abs(i - 4) * .6; n.rohr([P(w, 3.2
 for i in range(9): w = i * 40; n.rohr([P(w, 3.6, 17.6), P(w, 5.2, 19.2), P(w, 5.0, 21.5), P(w, 4.0, 23.6 + (i % 2) * 1.6)], [.75, .62, .45, .1], 7, bunt(RINDE2, HOLZ)); n.klump(P(w, 3.95, 23.8 + (i % 2) * 1.6), .5, glut(lin('7dff9a')))
 for w in (70, 110, 250, 290, 160, 200): busch(n, P(w, 4.4, 14.5), 2.3, 5, bunt(GRUEN, MOOS))
 fertig(n, "W_wurzel")
+n = neu(11); n.klump((0, 0, 1.55), .95, glut(lin('6dff8e')), 1.25, .12)                         # Knoten: Wurzeln halten ein leuchtendes Herz fest
+for i in range(6): w = i * 60; n.rohr([P(w, 2.3, -.1), P(w + 8, 1.5, .55), P(w + 30, 1.05, 1.5), P(w + 62, .8, 2.4), P(w + 100, .3, 3.2 + .3 * (i % 2))], [.2, .36, .3, .22, .04], 7, bunt(RINDE2, HOLZ))
+for i in range(5): n.rohr([P(i * 72 + 20, .9, .3), P(i * 72 + 34, 2.0, .5), P(i * 72 + 40, 3.0, .02)], [.3, .22, .04], 6, bunt(RINDE, RINDE2))
+fertig(n, "T_Knoten")
 
 # ---- 2 Panzerträger: gedrungen, Schildkrötenpanzer auf dem Rücken, kleiner runder Kopfbusch, Arme für den Schild
 n = neu(2); c = rillen(lin('6f7a48'), lin('808a55'), lin('5e6a3e')); stamm(n, ((0, 5.0), (2, 4.2), (6, 3.5), (9, 3.3), (13, 3.2), (15, 2.6), (16, 1.4)), c); wurzeln(n, 6, 4.0, 2.6, 1.3, bunt(lin('6f7a48')))
@@ -127,7 +131,7 @@ for i in range(11):
 for i in range(22): w = i * 51; r = 3.1 * (i % 5) / 4.4; l = 7.5 - r * 1.1 + random.uniform(-1, 1); p = P(w, r, 17.0); n.rohr([p, p + P(w, .9, l * .3), p + P(w + 30, .5, l * .65), p + P(w, .1, l)], [1.05, 1.15, .6, .03], 6, glut((lin('ff4a14'), lin('ff8a1e'), lin('ffc23a'))[i % 3]))
 for s in (-1, 1): n.rohr([(s * 3.0, 0, 12.4), (s * 4.8, 0, 12.8), (s * 5.2, 0, 14.6)], [.8, .8, .9], 9, bunt(STEIN2), False); n.loft([n.ring((s * 5.2, 0, 14.3), .72, 9)], glut(GLUT), True); arm(n, s, c, a=(3.2, .4, 6.6), b=(5.6, 1.4, 7.2), c=(6.2, 2.6, 9.6), d=.8)
 fertig(n, "W_hitzkopf")
-n = neu(81); n.loft([n.ring((0, 0, z), lambda i, r=r: r * (1.05 if i % 3 else .93), 18) for z, r in ((.0, 2.1), (.24, 2.0), (.26, 1.7), (.14, 1.6))], bunt(STEIN, STEIN2), False); n.loft([n.ring((0, 0, .16), 1.62, 18), n.ring((0, 0, .18), .9, 18)], lambda p: lin('3fa9e0') if p.length > 1.2 else lin('6cc6f0'), True)
+n = neu(81); n.loft([n.ring((0, 0, z), lambda i, r=r: r * (1.05 if i % 3 else .93), 18) for z, r in ((.0, 2.1), (.24, 2.0), (.26, 1.7), (.14, 1.6))], bunt(STEIN, STEIN2), False); n.loft([n.ring((0, 0, .16), 1.62, 18), n.ring((0, 0, .18), .9, 18)], lambda p: glut(lin('3fa9e0') if p.length > 1.2 else lin('6cc6f0')), True)
 for i in range(5): n.blatt(P(i * 72, 1.75, .2), P(i * 72 + 20, 1, 1.3), 1.5, .5, hell(GRUEN, random.uniform(.9, 1.1)), .2, .5, 2)
 fertig(n, "T_Pfuetze")
 n = neu(82)

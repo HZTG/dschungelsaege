@@ -112,7 +112,7 @@ func start(sid: int) -> bool:
 			o = _plaetze(s, fehlt, r + 6.0)
 			fehlt = 1
 		"hitzkopf":
-			o = _plaetze(s, 3, r + 9.0)
+			o = _plaetze(s, 3, r + 7.0)
 		"lichter":
 			o = _plaetze(s, 5, r + 5.5)
 			fehlt = 2 + anz
