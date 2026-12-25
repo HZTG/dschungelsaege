@@ -51,7 +51,11 @@ func heute() -> String:
 
 ## welt2.licht: zusätzlicher Dunst an Nebeltagen
 func dunst() -> float:
-	return 0.009 if heute() == "nebel" else 0.0
+	if heute() != "nebel":
+		return 0.0
+	var lp = main.local_player
+	var weit: float = main._flat(lp.global_position).distance_to(main._flat(main.CENTER)) if lp else 0.0
+	return 0.009 * lerpf(0.15, 1.0, smoothstep(65.0, 110.0, weit))  # im Camp bleiben die Schilder lesbar, dicht wird es erst im Wald
 
 
 # ---------------------------------------------------------------- Host
@@ -202,12 +206,12 @@ func bauen() -> void:
 	main.add_child(node)
 	fk.teil(node, "spassviertel", "WetterTafel", Vector3.ZERO)
 	for art in ARTEN:
-		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.45, -0.1), 0.0, 0.95)
-		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.45, -0.1), 0.0, 0.95)
+		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.37, -0.1), 0.0, 0.9)
+		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.37, -0.1), 0.0, 0.9)
 		a.visible = false
 		b.visible = false
 		symbole[art] = [a, b]
-	vorhang = fk.teil(node, GLB, "WetterVorhang", Vector3(0.67, 2.06, -0.17))
+	vorhang = fk.teil(node, GLB, "WetterVorhang", Vector3(-0.67, 2.06, -0.17))
 	hahn = fk.teil(node, GLB, "WetterHahn", Vector3(0, 3.5, 0))
 	zeiger = fk.teil(node, GLB, "WetterZeiger", Vector3(2.15, 1.36, -0.13))
 	fk.teil(node, GLB, "WetterLeiter", Vector3(-2.15, 0.83, -0.05))
@@ -215,9 +219,9 @@ func bauen() -> void:
 	var glas: MeshInstance3D = fk.rolle(node, 0.3, 0.95, Vector3(-2.15, 1.31, -0.05), Color.WHITE, 10)
 	glas.material_override = fk.glas()
 	glas.set_meta("eigen", true)
-	fk.schild(node, "HEUTE", Vector3(-0.67, 1.94, -0.1), 30, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "HEUTE", Vector3(0.67, 1.95, -0.1), 30, Color(0.3, 0.18, 0.08))
 	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
-	fk.schild(node, "MORGEN?", Vector3(0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
+	fk.schild(node, "MORGEN?", Vector3(-0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
 	fk.kollision(node, [[Vector3(3.2, 3.0, 0.3), Vector3(0, 1.5, 0)], [Vector3(0.7, 1.8, 0.7), Vector3(-2.15, 0.9, -0.05)], [Vector3(0.7, 1.8, 0.7), Vector3(2.15, 0.9, -0.05)]])
 	fk.verstecken(self)
 
@@ -252,7 +256,7 @@ func _process(delta: float) -> void:
 	if h == "sonne":
 		(symbole.sonne[0] as Node3D).rotation.z = sin(t * 0.8) * 0.25
 	elif h != "":
-		(symbole[h][0] as Node3D).position.x = -0.67 + sin(t * 1.4) * 0.04
+		(symbole[h][0] as Node3D).position.x = 0.67 + sin(t * 1.4) * 0.04
 	vorhang.rotation.x = sin(t * 1.1) * 0.03 - 0.03
 
 

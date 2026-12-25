@@ -274,7 +274,11 @@ func bauen() -> void:
 	fk.teil(node, "museum", "MuseumRegal", Vector3(0, 0, 4.48))  # Holz-Regale an der Rückwand
 	fk.teil(innen, "museum", "MuseumPult", Vector3(0, 0, 3.2))  # Pult des Kurators
 	fk.schild(node, "FOSSILIEN & STEINE", Vector3(-5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), PI / 2)
-	fk.schild(node, "MUSEUMS-FUNDE", Vector3(-5.64, 2.3, -1.3), 22, Color(0.3, 0.2, 0.1), PI / 2)  # über den ersten drei Stücken
+	var haenge := _brett(node, Vector3(2.3, 0.46, 0.08), RUND + Vector3(0, 3.0, 0), Color(0.36, 0.22, 0.12))  # hängt über den Baumstümpfen in der Mitte
+	for x in [-0.95, 0.95]:
+		_brett(haenge, Vector3(0.04, 1.2, 0.04), Vector3(x, 0.8, 0), Color(0.62, 0.5, 0.32))
+	for s in [-1, 1]:  # von beiden Seiten zu lesen
+		fk.schild(haenge, "MUSEUMS-FUNDE", Vector3(0, 0, 0.055 * s), 40, Color(0.3, 0.2, 0.1), PI if s < 0 else 0.0)
 	fk.schild(node, "FUNDSTÜCKE", Vector3(5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
 	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.63), 34, Color(0.3, 0.2, 0.1), PI)
 	var rund: StaticBody3D = fk.kollision(node, [])  # die Sockel als eine runde Säule: außen herum gehen
@@ -308,6 +312,16 @@ func bauen() -> void:
 		besucher.append(b)
 	_platz()
 	_auffrischen()
+
+
+func _brett(parent: Node3D, gr: Vector3, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = BoxMesh.new()
+	mi.mesh.size = gr
+	mi.position = pos
+	mi.material_override = fk.mat(c)
+	parent.add_child(mi)
+	return mi
 
 
 func _slots() -> void:

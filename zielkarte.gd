@@ -210,7 +210,7 @@ func bauen() -> void:
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color = Color(0.07, 0.06, 0.04, 0.82)
+	sb.bg_color = Color(0.07, 0.06, 0.04, 0.95)  # große Schilder dahinter scheinen sonst durch
 	sb.border_width_left = 6
 	sb.border_color = GOLD
 	kasten.add_theme_stylebox_override("panel", sb)
