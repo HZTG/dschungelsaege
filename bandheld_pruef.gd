@@ -1,6 +1,6 @@
 extends "res://bandheld.gd"
 ## Update 184: Selbsttest und Kontrollbilder zum Mitspielen. funktionen.gd lädt diese Datei, das Spiel selbst steht in bandheld.gd
-## --bandzwei (mit --host, mit Bild): startet ein zweites Spiel, das beitritt. Beide spielen von selbst ein Lied und schreiben BANDZWEI ins Protokoll
+## --bahnzwei (mit --host, mit Bild): startet ein zweites Spiel, das beitritt. Beide spielen von selbst ein Lied und schreiben BAHNZWEI ins Protokoll
 
 
 # ---------------------------------------------------------------- Prüfen, Bilder
@@ -243,7 +243,7 @@ func posen() -> void:
 
 func bauen() -> void:
 	super()
-	if "--bandzwei" in OS.get_cmdline_user_args():
+	if "--bahnzwei" in OS.get_cmdline_user_args():
 		_zu_zweit.call_deferred()
 
 
@@ -252,7 +252,7 @@ func _zu_zweit() -> void:
 	var warte := func(t: float): await get_tree().create_timer(t).timeout
 	if host:
 		await warte.call(8.0)
-		OS.create_process(OS.get_executable_path(), ["--rendering-driver", "opengl3", "--resolution", "480x270", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--lowq", "--bandzwei"])
+		OS.create_process(OS.get_executable_path(), ["--rendering-driver", "opengl3", "--resolution", "480x270", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--lowq", "--bahnzwei"])
 		while main.players_node.get_child_count() < 2:
 			await warte.call(1.0)
 	while main.local_player == null or not main.in_game:
@@ -287,14 +287,14 @@ func _zu_zweit() -> void:
 		for s in wer:
 			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
 				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
-	print("BANDZWEI %s wer=%s gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), str(gesehen), str(main.prog.get("bandheld", {}))])
+	print("BAHNZWEI %s wer=%s gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), str(gesehen), str(main.prog.get("bandheld", {}))])
 	await warte.call(4.0)
 	if not host:
 		req_weg.rpc_id(1)
 		await warte.call(2.0)
-		print("BANDZWEI Gast weg: wer=%s spiele=%s" % [str(wer), spiele])
+		print("BAHNZWEI Gast weg: wer=%s spiele=%s" % [str(wer), spiele])
 		get_tree().quit()
 		return
 	await warte.call(8.0)
-	print("BANDZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
+	print("BAHNZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
 	get_tree().quit()

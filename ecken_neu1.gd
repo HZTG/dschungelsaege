@@ -285,6 +285,16 @@ class Maulwurf extends "res://ecken_neu.gd":
 	var warte := 0.0
 	var hoch := 0.0
 
+	func _init() -> void:
+		wach = true
+
+	## Alle müssen dasselbe Loch kennen, auch wer später dazukommt, sonst tippt er immer daneben
+	func stand() -> Array:
+		return [loch]
+
+	func setze(d: Array) -> void:
+		loch = int(d[0])
+
 	func bauen() -> void:
 		teil("Rand3")
 		for i in LOCH.size():

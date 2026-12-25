@@ -183,6 +183,16 @@ func posen() -> void:
 		var p := punkt(meter())
 		main._pose(p + Vector3(0, 0.3, 11.0), p + Vector3(0, 1.0, 0), -0.1)
 		await get_tree().create_timer(3.0).timeout])
+	main.shot_posen.append(["trudetor", func():   # sie kommt gerade vom Lagerfeuer her
+		main.day_time = 0.45
+		main.unlocked_zone = maxi(main.unlocked_zone, 12)
+		main.prog["spaet"] = {"trude": 1}
+		fk.bandtour.stand("laden", 5, 0.0, [])
+		var p := punkt(meter())
+		main._pose(p + Vector3(3.0, 0.3, 12.0), p + Vector3(0, 1.0, 0), -0.1)
+		await get_tree().create_timer(3.0).timeout
+		fk.bandtour.seit = 0.0
+		alt = Vector3.INF])
 	main.shot_posen.append(["trudetour", func():
 		var t: Node = fk.bandtour
 		main.day_time = 0.45

@@ -318,7 +318,19 @@ class Turm extends "res://ecken_neu.gd":
 	var jubel := 0.0
 	var wurf: Array = []
 
+	func _init() -> void:
+		wach = true
+
+	func stand() -> Array:
+		return [hn]
+
+	func setze(d: Array) -> void:
+		hn = int(d[0])
+		if weg < 0.0:
+			n = hn
+
 	func bauen() -> void:
+		n = hn   # die anderen haben vielleicht schon gestapelt
 		teil("Rand2")
 		teil("TurmSockel", WO)
 		rohr(0.95, 1.6, WO)

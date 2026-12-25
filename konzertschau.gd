@@ -53,7 +53,7 @@ func stand(ph: String, k: int) -> void:
 		return
 	if schmuck.is_empty():
 		_schmuecken()
-	if ph == "vorband" and vor_z > 0:
+	if ph in ["vorband", "haupt"] and vor_z > 0 and gast.is_empty():  # im Hauptkonzert nur für den, der gerade erst dazukommt
 		_gast_kommt()
 	elif ph == "zugabe":
 		_gast_geht()

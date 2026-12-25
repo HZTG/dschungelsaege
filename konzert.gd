@@ -283,7 +283,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 			schau_zeigen(false)
 			leute_gehen()
 	if ph != "" and leute.is_empty():  # wer mitten im Konzert dazukommt, sieht den vollen Platz
-		leute_kommen(plaetze(12 if main.mobile else 26), bogen_xf(), feuer() + Vector3(-30, 0, 0))
+		leute_kommen(plaetze(12 if main.mobile else 26), leute_hin if ph == "vorband" else bogen_xf(), feuer() + Vector3(-30, 0, 0))
 
 
 func _sag(t: String) -> void:

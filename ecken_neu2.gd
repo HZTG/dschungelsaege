@@ -17,7 +17,19 @@ class BallonIgel extends "res://ecken_neu.gd":
 	var flug := -1.0
 	var druck := 0.0
 
+	func _init() -> void:
+		wach = true
+
+	func stand() -> Array:
+		return [hn]
+
+	func setze(d: Array) -> void:
+		hn = int(d[0])
+		if flug < 0.0:
+			n = hn
+
 	func bauen() -> void:
+		n = hn   # die anderen haben vielleicht schon gepumpt
 		teil("Rand2")
 		teil("IgelPodest", Vector3(0, 0, 0.8))
 		rohr(1.0, 0.42, Vector3(0, 0, 0.8))

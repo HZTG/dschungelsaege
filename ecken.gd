@@ -694,6 +694,13 @@ func selbsttest() -> Array:
 			f.append_array(_probe(n))
 			daten().f.erase(str(n.z))
 		abreissen(n.z)
+		if n.art in ["maulwurf", "ballonigel", "turm"]:   # wer später dazukommt, bekommt den Stand
+			n.setze([3])
+			errichten(n.z)
+			if n.stand() != [3] or n.art != "maulwurf" and n.n != 3:
+				f.append("ecken stand " + n.art)
+			n.setze([0])
+			abreissen(n.z)
 	if gebaut.size() != ARTEN.size():
 		f.append("ecken arten %d" % gebaut.size())
 	var g0: float = main.money
@@ -803,7 +810,7 @@ func _bild(art: String, teil: String) -> void:
 	else:
 		_vorbereiten()
 	main.open_overlay("")
-	main.day_time = 0.45
+	main.day_time = 0.92 if teil != "" and art in ["glas", "leuchtturm"] else 0.45   # was leuchtet, sieht man nachts
 	main.world_event = ""
 	d.klima.force = "trocken"
 	var n: Node = dinge.filter(func(e): return e.art == art)[0]
@@ -854,7 +861,7 @@ func _bild(art: String, teil: String) -> void:
 		n.fx(PROBE[art][0], PROBE[art][2])
 		if art == "riesenei":
 			daten().x[str(n.z)] = 3
-	await get_tree().create_timer(1.5 if art == "katapult" else (4.6 if art in ["uboot", "drache"] else 3.2)).timeout
+	await get_tree().create_timer(1.5 if art == "katapult" else (4.6 if art in ["uboot", "drache", "glas"] else 3.2)).timeout
 	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
 	if teil == "":
 		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-5.2, 0.4, -5.2), Vector3(10.4, 4.0, 10.4))):
