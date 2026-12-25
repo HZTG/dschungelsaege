@@ -1112,8 +1112,8 @@ func tool_norm(z: int) -> float:
 ## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen (gemessen mit dem Prüf-Spieler). Ab Runde 2 bringt man
 ## die meisten schon mit (boni0), dort kommt je Zone weniger dazu. Ein Teil bleibt als Vorsprung: BONI_BLEIBT war es auch mit dem alten Deckel.
 const BONI_Z := [1, 2, 3, 5, 8, 10, 13, 17, 20, 25]
-static var boni_1 := [1.0, 1.6, 2.2, 3.2, 4.5, 6.2, 9.0, 13.0, 14.5, 16.5]
-static var boni_2 := [1.0, 1.5, 2.0, 2.6, 3.0, 3.3, 3.6, 3.9, 4.1, 4.3]
+const BONI_1 := [1.0, 1.6, 2.2, 3.2, 4.5, 6.2, 9.0, 13.0, 14.5, 16.5]
+const BONI_2 := [1.2, 1.8, 2.4, 3.0, 3.4, 3.5, 3.6, 3.6, 3.7, 3.8]
 const BONI_BLEIBT := 1.5
 
 
@@ -1150,7 +1150,7 @@ func _schaden_pruef() -> Array:
 
 
 func boni_norm(z: int) -> float:
-	return zwischen(BONI_Z, boni_1 if season < 2 else boni_2, clampi(z, 1, MAX_ZONE)) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
+	return zwischen(BONI_Z, BONI_1 if season < 2 else BONI_2, clampi(z, 1, MAX_ZONE)) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
 
 
 ## Der Teil von dauer_mult, der in die nächste Runde mitgeht (ohne Tiere, Feste und Tränke)
@@ -1159,10 +1159,11 @@ func boni_fest() -> float:
 
 
 ## Nur die Bäume, nicht Wächter und Steine: ab Stunde 3 fielen sie nach 3 bis 4 Schlägen, zuletzt mit Opas fertiger Axt nach 1 bis 2
-static var baum_zaeh := [1.0, 1.0, 1.35, 1.5, 1.6, 2.5, 4.5]
+const ZAEH_Z := [1, 2, 5, 8, 11, 16, 20, 22, 25]
+const ZAEH := [1.0, 1.0, 1.4, 1.6, 2.0, 2.0, 1.75, 3.2, 6.0]
 
 func zaeh(z: int) -> float:
-	return zwischen([1, 2, 5, 8, 20, 22, 25], baum_zaeh, z)
+	return zwischen(ZAEH_Z, ZAEH, z)
 
 
 var hp_alt := PackedFloat32Array()
@@ -2248,10 +2249,10 @@ func stamm_geld(z: int, offen: int) -> float:
 	return zone_value(z) / geld_s() * geld_s(offen) * mastery_mult(z) * market_f(z) * sell_mult(_my_id()) * holzhof.vielfalt_mult()
 
 
-## Update 197: Geld je Stamm sinkt mit der Zone, alle Preise sinken noch mehr. Den Gewinn versteht man in Stämmen: so viele aus der besten
-## Zone kostet der nächste Rucksack, wenn "offen" die beste offene Zone ist
-func rucksack_staemme(offen: int) -> int:
-	return ceili(bag_price() / geld_s() * geld_s(offen) / stamm_geld(offen, offen))
+## Update 197: Geld je Stamm sinkt mit der Zone, alle Preise sinken noch mehr. Den Gewinn versteht man in Stämmen: was jetzt 100 Stämme
+## der besten Zone kostet, kostet nach der nächsten Zone nur noch so viele. Ohne Marktpreis, der wechselt ja ständig.
+func staemme_danach(z: int) -> int:
+	return ceili(100.0 * zone_value(z) * mastery_mult(z) / (zone_value(z + 1) * mastery_mult(z + 1)))
 
 
 static func staemme_text(n: int) -> String:
@@ -5493,7 +5494,7 @@ func _fill_overlay_inner() -> void:
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Der nächste Rucksack kostet statt %d Stämmen nur noch %d." % [ZONES[nz].wood, rucksack_staemme(unlocked_zone), rucksack_staemme(nz)], zone_kosten(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Was jetzt 100 Stämme kostet, kostet dann nur noch %d." % [ZONES[nz].wood, staemme_danach(unlocked_zone)], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
@@ -8162,7 +8163,7 @@ func load_game() -> void:
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if season >= 2 and not prog.has("boni0"):
-		prog["boni0"] = boni_fest() / zwischen(BONI_Z, boni_2, unlocked_zone)
+		prog["boni0"] = boni_fest() / zwischen(BONI_Z, BONI_2, unlocked_zone)
 	boni_frisch()
 	if old_map:
 		_migrate_zones_49()

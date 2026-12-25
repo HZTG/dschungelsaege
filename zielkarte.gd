@@ -342,14 +342,11 @@ func selbsttest() -> Array:
 	if m.unlocked_zone < m.MAX_ZONE:  # die Zahlen im Hecken-Fenster: danach zahlt der Verkauf genau das
 		var uz: int = m.unlocked_zone
 		var soll := [m.stamm_geld(uz, uz + 1), m.stamm_geld(uz + 1, uz + 1)]
-		for z in range(1, m.MAX_ZONE):  # Update 197: die Stämme im Hecken-Fenster stimmen und werden nie mehr
-			m.unlocked_zone = z
-			var bald: int = m.rucksack_staemme(z + 1)
-			if bald > m.rucksack_staemme(z):
-				f.append("zielkarte: Rucksack kostet nach Zone %d mehr Stämme" % z)
-			m.unlocked_zone = z + 1
-			if bald != ceili(m.bag_price() / m.stamm_geld(z + 1, z + 1)):
-				f.append("zielkarte: Stämme im Hecken-Fenster falsch, Zone %d" % z)
+		for z in range(1, m.MAX_ZONE):  # Update 197: das Beispiel im Hecken-Fenster, 100 Stämme jetzt sind genauso viel wie "danach"
+			var preis: float = 100.0 * m.stamm_geld(z, z) / m.market_f(z) / m.geld_s(z)
+			var soll_n := ceili(preis * m.geld_s(z + 1) / (m.stamm_geld(z + 1, z + 1) / m.market_f(z + 1)) - 0.0001)
+			if absi(m.staemme_danach(z) - soll_n) > 1 or soll_n >= 100:
+				f.append("zielkarte: Stämme im Hecken-Fenster, Zone %d: %d statt %d" % [z, m.staemme_danach(z), soll_n])
 		m.unlocked_zone = uz
 		m.unlocked_zone = uz + 1
 		if not is_equal_approx(soll[0], m.stamm_geld(uz, uz + 1)) or not is_equal_approx(soll[1], m.zone_value(uz + 1) * m.mastery_mult(uz + 1) * m.market_f(uz + 1) * m.sell_mult(me) * m.holzhof.vielfalt_mult()):
