@@ -30,7 +30,7 @@ const PLAN := {
 	"Palma": [[0.25, "kessel"], [0.69, "bank"], [0.86, "schlaf"]],
 	"Beni": [[0.25, "strand"], [0.36, "trommeln"], [0.68, "feuer"], [0.87, "schlaf"]],
 	"Mika": [[0.26, "leine"], [0.38, "masken"], [0.70, "tanz"], [0.85, "schlaf"]],
-	"Pepe": [[0.27, "toben"], [0.42, "zuschauen"], [0.54, "toben"], [0.70, "tanz"], [0.83, "schlaf"]]}
+	"Pepe": [[0.27, "toben"], [0.42, "zuschauen"], [0.54, "toben"], [0.705, "tanz"], [0.83, "schlaf"]]}
 const SAETZE := {
 	"Palma": {"kessel": ["Wirf ruhig etwas hinein! Schlimmer als gestern wird es nicht.", "Suppe ist, wenn alles sich im Topf verträgt."],
 		"bank": ["Setz dich! Das Feuer erzählt gleich etwas.", "Meine Suppe und dieses Feuer. Mehr braucht ein Abend nicht."], "": ["Ich muss mich beeilen, der Topf wartet nicht."]},
@@ -150,10 +150,9 @@ static func wo_ist(wer: String, dt: float) -> Array:
 			return [l[k - 1].lerp(l[k], rest / d), l[k], ""]
 		rest -= d
 	var st: String = pl[i][1]
-	var sek := dt * TAG_S
-	if st == "tanz" or st == "toben":
-		var a := sek * (0.6 if st == "tanz" else 0.55) + (PI if wer == "Pepe" else 0.0)
+	if st == "tanz" or st == "toben":  # im Kreis ums Feuer, vom Ende des Weges aus
 		var r := 2.0 if st == "tanz" else TOBEN_R
+		var a := (-PI / 4 if st == "tanz" else -PI / 2) + rest * (1.0 if st == "tanz" else 1.6) / r
 		return [FEUER + Vector3(cos(a), 0, sin(a)) * r, FEUER + Vector3(cos(a + 0.3), 0, sin(a + 0.3)) * r, st]
 	return [l[-1], blick(st), st]
 
@@ -739,7 +738,11 @@ func _bewegen(wer: String, f: Dictionary, delta: float, t: float) -> void:
 		return
 	var hin: Vector3 = o[0]
 	var alt: Vector3 = f.n.position
-	f.n.position = alt.lerp(hin, minf(1.0, delta * 6.0)) if alt.distance_to(hin) < 7.0 else hin
+	var fern := alt.distance_to(hin)
+	f.n.position = hin if fern > 25.0 else alt.lerp(hin, minf(1.0, delta * 6.0)) if fern < 1.0 else alt.move_toward(hin, delta * 6.0)
+	var vom_feuer: Vector3 = f.n.position - FEUER
+	if fern > 1.0 and vom_feuer.length() < 3.7 and hin.distance_to(FEUER) > 3.7:  # nach dem Fangen nicht quer durchs Feuer
+		f.n.position = FEUER + vom_feuer.normalized() * 3.7
 	var tempo := minf(1.0, alt.distance_to(f.n.position) / maxf(0.001, delta) / 1.4)
 	f.geh = lerpf(f.geh, tempo, minf(1.0, delta * 8.0))
 	var zu: Vector3 = o[1] - f.n.position
@@ -882,6 +885,11 @@ func selbsttest() -> Array:
 	var f := []
 	# Wege: niemand läuft durch Turm, Seilbahn, Schlafhaus oder Feuer, und jeder kommt überall an
 	var dicht := [[Vector3(-12, 0, 12), 3.2], [Vector3(10, 0, 8), 2.4], [SCHLAF, 3.0], [FEUER, 1.3]]
+	for i in 40:  # beim Tanzen tritt niemand dem anderen auf die Füße
+		var dt := 0.73 + i * 0.0024
+		if wo_ist("Mika", dt)[2] == "tanz" and wo_ist("Pepe", dt)[2] == "tanz" and wo_ist("Mika", dt)[0].distance_to(wo_ist("Pepe", dt)[0]) < 1.0:
+			f.append("inseldorf: Mika und Pepe tanzen ineinander")
+			break
 	for wer in PLAN:
 		var da := {}
 		for i in 1440:
