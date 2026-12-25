@@ -135,6 +135,7 @@ var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
 var rutsch_t := 0.0
 var rutsch_cd := 0.0
 var glider: Node3D
+var form := Vector3.ONE       # Update 199: lang, dick oder platt aus dem Spiegel-Haus
 var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
 var hook_pos := Vector3.ZERO
@@ -842,7 +843,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
-	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
 
@@ -987,7 +988,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25) * gr
+				model.scale = Vector3(1.25, 0.75, 1.25) * gr * form
 			air_t = 0.0
 
 

@@ -191,6 +191,7 @@ func _setzen(z: int, d: Array) -> void:
 ## ein Schritt ist geschafft
 func _weiter(s: int, z: int) -> void:
 	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
+	fk.erfahrung.geben(s, "hilfe")
 	if fertig(z):
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m
@@ -436,6 +437,7 @@ func _bewegen(z: int, delta: float) -> void:
 	var pp: Vector3 = main._flat(main.local_player.global_position)
 	var d: Vector3 = pp - ort(z).p
 	var k: Node3D = g.k
+	k.visible = not fk.campbesuch.bilder.has(z)  # ist gerade im Camp zu Besuch
 	if d.length() > 45.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001

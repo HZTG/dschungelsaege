@@ -13,6 +13,8 @@ extends Node
 ## je Zone die längste Strecke ohne etwas Neues ("SIMBOT LEER"). Der volle Weg läuft damit auf GitHub in einem Lauf.
 ## --simrunden=N: nach dem Mega-Baum beginnt er die nächste Runde und spielt weiter, bis Runde N eine Stunde alt ist. "SIMBOT RUNDE"
 ## zeigt je Runde, was vom Spielstand wieder von vorn anfängt, "SIMBOT STAND" ist der Spielstand am Ende der Runde und der Messung (gzip, base64).
+## --wurzelwaechter: alle Wächter kämpfen wie vor Update 199 (zum Vergleich der Kampf-Dauer).
+## --nebenbei: holt jeden Spieltag die ganze Erfahrung für Lieder, Fische und Hilfe dazu (der schnellste mögliche Fall).
 ## --simstand=res://datei.json fängt mit einem solchen Spielstand an.
 
 var main: Node
@@ -41,6 +43,7 @@ var spar_naechste := 600.0
 var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
+var waechter_ab := 0.0            # Uhr am Anfang des Kampfs
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
@@ -110,9 +113,14 @@ func _process(delta: float) -> void:
 		var preise: Array = _optionen().map(func(o): return float(o[0]))
 		preise.sort()
 		print("SIMBOT GELD %.2f Std Zone %d: %s da, %d Wünsche, der billigste %s, Level fehlt %d" % [uhr / 3600.0, main.unlocked_zone, main.fmt(main.money), preise.size(), main.fmt(preise[0]) if preise.size() > 0 else "keiner", main.lvl_fehlt(main.unlocked_zone + 1)])
+	if "--wurzelwaechter" in OS.get_cmdline_user_args():
+		main.waechter.trick.erzwungen = ["wurzel"]
 	if uhr >= nichts_naechste:
 		nichts_naechste = uhr + 60.0
 		_brett_kauf()
+		if "--nebenbei" in OS.get_cmdline_user_args():  # Update 199: jemand holt jeden Tag alles an Erfahrung neben dem Hacken
+			while main.funktionen.erfahrung.geben(1, "lied") > 0:
+				pass
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0
@@ -538,6 +546,7 @@ func _optionen() -> Array:
 		elif main.waechter.blockiert(nz):
 			if waechter_id < 0:  # Update 117: Wächter-Zonen kosten kein Geld, gleich hin
 				waechter_id = main.waechter._waechter_id()
+				waechter_ab = uhr
 		else:
 			o.append([main.zone_kosten(nz), func(): main.req_buy("zone")])
 	for k in main.UPGRADES:
@@ -610,9 +619,13 @@ func _waechter() -> void:
 	if waechter_id < 0 or not main.specials.has(waechter_id) or float(main.specials[waechter_id].hp) <= 0.0:
 		if waechter_id >= 0:
 			neu("Wächter")
-			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt" % [uhr / 3600.0, main.unlocked_zone + 1])
+			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
 		waechter_id = -1
 		zustand = "suchen"
+		return
+	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
+		warte += main.waechter.trick.bot_sekunden()
+		main.waechter.trick.schluss(true)
 		return
 	var ziel_id := waechter_id
 	var kn: Array = main.waechter.knoten_ids()  # Update 117: erst die Wurzel-Knoten, dann der Stamm
