@@ -92,6 +92,8 @@ func bauen(k: int) -> void:
 		body.add_child(cs)
 	var r := {"n": n, "stoffe": [], "ton": [], "ton_n": [], "olme": [], "rosen": [], "fest": 0, "hell": 1.0}
 	raum.append(r)
+	if not multiplayer.is_server():
+		req_fest.rpc_id(1, k)
 	if headless:
 		return
 	n.visible = false
@@ -332,14 +334,24 @@ func ton_fx(k: int, i: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func fest_fx(k: int) -> void:
+func fest_fx(k: int, rest := FEST_S) -> void:
 	if k < 0 or k >= raum.size():
 		return
-	raum[k].fest = Time.get_ticks_msec() + int(FEST_S * 1000.0)
-	if _hier() != k:
+	raum[k].fest = Time.get_ticks_msec() + int(rest * 1000.0)
+	if _hier() != k or rest < FEST_S:
 		return
 	main.play_sfx("fanfare", null, -9.0, 1.15)
 	main.notify_local("Die Grotte wacht auf! Schau dir die Wand über der Truhe an.")
+
+
+## Wer dazukommt, fragt nach, sobald die Grotte bei ihm steht, und sieht den Rest vom Fest
+@rpc("any_peer", "call_remote", "reliable")
+func req_fest(k: int) -> void:
+	if not multiplayer.is_server() or k < 0 or k >= raum.size():
+		return
+	var rest := (int(raum[k].fest) - Time.get_ticks_msec()) / 1000.0
+	if rest > 0.0:
+		fest_fx.rpc_id(multiplayer.get_remote_sender_id(), k, rest)
 
 
 func selbsttest() -> Array:
