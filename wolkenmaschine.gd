@@ -67,6 +67,8 @@ func _watte() -> StandardMaterial3D:
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.disable_fog = true  # sonst werden sie vor dem Himmel grau
+	m.albedo_color = Color(1.35, 1.35, 1.4)
 	return m
 
 
