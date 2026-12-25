@@ -54,7 +54,7 @@ const BAU := {
 	"wettbewerb": ["Wettbewerb", 6, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
 	"zeitung": ["Zeitung", 6, 0.12, ["Zeitung"], "Neues aus dem Camp"],
 	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
-	"expedition": ["Expeditions-Tor", 6, 0.25, ["ExpeditionsTor"], "Auf ins Nebeltal"],
+	"expedition": ["Erkundungs-Tor", 6, 0.25, ["ExpeditionsTor"], "Helfer auf Reise schicken"],
 	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
 	"harz": ["Harz-Küche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],

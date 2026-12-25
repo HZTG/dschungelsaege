@@ -470,7 +470,7 @@ var industrie: Node  # C-Liste: industrie.gd (Fabrik-Kette und Sägemühle sicht
 var stoerer: Node  # C7: stoerer.gd (Ferkel, Tukane, Affen-Bande)
 var totems: Node  # C7: totems.gd (Totem-Plätze mit Wirkung im Umkreis)
 var spiel: Node  # C7: spiel.gd (Glücksrad, Auktion mit Tieren, Holzfäller-Würfel)
-var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Expeditions-Tor)
+var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Erkundungs-Tor)
 var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärtnerei & Baumhaus, Kapi-Stall, Foto-Kamera)
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
@@ -9746,7 +9746,7 @@ func remove_special(id: int) -> void:
 		specials.erase(id)
 
 
-## Update 149: Wirbel im Teleporter-Ring und im Wächter-Tor (Fläche in der XY-Ebene)
+## Update 149: Wirbel im Teleporter-Ring und im Nebel-Tor (Fläche in der XY-Ebene)
 func wirbel_mat(dunkel: Color, mittel: Color, hell: Color, mitte: Vector2, weite: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/wirbel.gdshader")

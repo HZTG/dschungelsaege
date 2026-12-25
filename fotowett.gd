@@ -1,5 +1,5 @@
 extends "res://spassort.gd"
-## Update 168 Fotowettbewerb (v_44): Jede Spielwoche (sieben Tage) ein Thema, das beste Bild hängt groß neben dem Expeditions-Tor.
+## Update 168 Fotowettbewerb (v_44): Jede Spielwoche (sieben Tage) ein Thema, das beste Bild hängt groß neben dem Erkundungs-Tor.
 ## - Mitmachen: Kamera [P] wie immer. Passt ein Foto zum Thema, hängt es von selbst im Wettbewerb. Im Fenster tauscht man es aus.
 ## - Jury: Frieda mag viele Farben, Knut mag Licht und Schatten, Bobo mag nur Gelb. Sie schauen das echte Bild an (noten).
 ##   Freunde geben einander Herzen, jedes Herz zählt drei Punkte. Bobo macht auch selbst mit, meistens mit dem Daumen vor der Linse.

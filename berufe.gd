@@ -5,7 +5,7 @@ extends Node
 ##   Fäller -> im Wald abgesetzt, Träger -> am Rohstoff-Regal (Stämme sammeln + Edelholz zum Holzhof), Säger -> Sägebock
 ##   (helfer2.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
 ##   wächst sofort nach), Köhler-Gehilfe -> Kohlenmeiler (Holzkohle ins Regal), Späher -> Ausguck (Erkundungen schneller).
-## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Expeditions-Tor, Logbuch): erkundung.gd (berufe.erk).
+## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Erkundungs-Tor, Logbuch): erkundung.gd (berufe.erk).
 ## Daten: prog.hw[i].beruf, prog.bschule [6 x {t, e}], prog.meiler {p}, prog.bf_platz {ort: [x, z, ry]}.
 ## Zustände (workers[k].state): 20-24 Träger, 30-32 Pflanzer, 35-37 Köhler, 38-39 Späher, 40-45 Erkundung.
 

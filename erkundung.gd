@@ -1,5 +1,5 @@
 extends Node
-## Update 120 Erkundung (C-Liste): Am Camp-Rand steht das Expeditions-Tor mit einem Holz-Steg in den Dschungel,
+## Update 120 Erkundung (C-Liste): Am Camp-Rand steht das Erkundungs-Tor mit einem Holz-Steg in den Dschungel,
 ## daneben der Ausguck (Späher) und die Logbuch-Tafel. Man trägt einen Helfer zum Tor und drückt [E]: er schnallt den
 ## Rucksack um, läuft über den Steg in den Dschungel und verschwindet zwischen den Bäumen. Nach ein paar Minuten kommt
 ## er mit einem prallen Fund-Bündel zurück, winkt, bringt alles zum Rohstoff-Regal und lädt ab.
@@ -381,7 +381,7 @@ func req_karte() -> void:
 
 
 func logbuch_text() -> String:
-	var s := "[b]Expeditions-Logbuch[/b]  (%d Erkundungen)" % int(main.prog.get("ex_n", 0))
+	var s := "[b]Erkundungs-Logbuch[/b]  (%d Erkundungen)" % int(main.prog.get("ex_n", 0))
 	var jetzt := Time.get_unix_time_from_system()
 	for h in main.prog.get("hw", []):
 		if h.has("exp"):
@@ -404,7 +404,7 @@ func karte() -> void:
 	if _schaut(LOG_POS + Vector3(0, 1.5, 0), 5.5, 0.9):
 		st.fremd = [node.global_transform * (LOG_POS + Vector3(1.2, 2.0, -0.5)), main.icon_tex("item_karte"), logbuch_text()]
 	elif _schaut(Vector3(0, 2.0, 0), 8.5, 0.88):
-		var s := "[b]Expeditions-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
+		var s := "[b]Erkundungs-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
 		if bf.spaeher_oben():
 			s += "\n[color=#2d6a1e]Ein Späher sitzt auf dem Ausguck: schneller und mehr Funde![/color]"
 		st.fremd = [node.global_position + Vector3(0, 3.6, 0), main.icon_tex("st_huette"), s]
