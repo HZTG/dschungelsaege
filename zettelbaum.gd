@@ -258,8 +258,9 @@ func _gaeste_kommen(st: int) -> void:
 		main.chips(f.n.global_position + Vector3(0, 0.8, 0), Color(1.0, 0.9, 0.5), 12)
 		gaeste.append(f)
 		main.funktionen.karaoke.sagt(f, 2.4, g[3], 9.0)
-	for i in 6:
-		main._firework_launch(xf() * Vector3(sin(i * 1.05) * 7.5, 0.5, cos(i * 1.05) * 7.5))
+	for i in 4:
+		get_tree().create_timer(i * 1.4).timeout.connect(func():
+			main._firework_launch(xf() * Vector3([-8.0, 8.0, -5.0, 6.0][i], 0.5, 6.0)))
 	main.confetti_at(xf() * Vector3(0, 3.0, -5.0))
 	main.play_fanfare()
 	main.notify_local(DANK[st][3])
@@ -489,4 +490,4 @@ func bilder() -> Array:
 			fach()["dank"] = 3
 			await hin.call(Vector3(3.5, 0, -14.0), Vector3(0, 0, 0), 0.24)
 			_gaeste_kommen(2)
-			await get_tree().create_timer(1.5).timeout]]
+			await get_tree().create_timer(1.1).timeout]]

@@ -305,7 +305,7 @@ func req_kauf(k: String) -> void:
 		return
 	var p := preis(k)
 	if main.money < p:
-		main._tell(s, "Dafür fehlen noch %s." % main.fmt(p - main.money))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.money -= p
 	var wz: Dictionary = main.prog.get("wz", {})

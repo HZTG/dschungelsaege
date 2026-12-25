@@ -140,7 +140,7 @@ func _dorf() -> void:
 	berta.rotation.y = 0.0
 	for k in 5:
 		brote.append(_part(st, "Brot", Vector3(-0.7 + k * 0.35, 0.96, -0.05), randf_range(-0.3, 0.3)))
-	main._label("Berthas Brot", Vector3(0, 2.9, 0), st, 34).visibility_range_end = 30.0
+	main._label("Bertas Brot", Vector3(0, 2.9, 0), st, 34).visibility_range_end = 30.0
 	var bf := Node3D.new()
 	bf.name = "Post"
 	bf.position = POST_POS

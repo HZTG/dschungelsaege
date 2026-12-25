@@ -12,7 +12,7 @@ const TAKT := 5.0
 const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine Stelle, ziel genau dorthin."],
 	["st_muehle", "Holz", "Ist der Rucksack voll, bring das Holz zu einem grünen Kreis im Camp."],
 	["st_schmiede", "Axt", "In der Schmiede wird deine Axt besser. Das hilft am meisten."],
-	["t_zone", "Neue Zone", "Fällt den Wächter, sammelt Geld und öffnet die Hecke."],
+	["t_zone", "Neue Zone", "Fällt Bäume, bis euer Level reicht. Fällt dann den Wächter und öffnet die Hecke."],
 	["f_buch", "Verirrt?", "Die Karte oben rechts zeigt dir immer genau ein Ziel. Die Pfeile am Boden führen hin."]]
 
 var acc := 0.0
@@ -399,7 +399,7 @@ func selbsttest() -> Array:
 			arten[a] = true
 	if arten.size() < mini(5, bunte().size() + 1):
 		f.append("heute immer dasselbe %s" % [arten.keys()])
-	main.prog.heute["ziele"] = [["eck", 9999, 9998]]
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
 	_host()
 	if int(ziele()[0][1]) != wert("eck") + 1:
 		f.append("heute nach neuer Runde %s" % [ziele()])

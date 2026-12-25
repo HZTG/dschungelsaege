@@ -771,7 +771,7 @@ func _stufe(kind: String, icon: String, name: String, lv: int, cap: int, was: St
 	if mx > 0 and lv >= mx:
 		lock = "MAX"
 	elif lv >= cap:
-		lock = "Nächste Zone bringt 5 neue Stufen" if main.unlocked_zone < main.MAX_ZONE else "MAX"
+		lock = "Nächste Zone bringt %d neue Stufen" % main.UP_PER_ZONE if main.unlocked_zone < main.MAX_ZONE else "MAX"
 	return {"id": kind, "icon": icon, "name": name, "stufe": lv, "max": mx if mx > 0 else cap, "cap": cap, "effekt": was, "vorher": vorher, "nachher": nachher,
 		"lock": lock, "kann": main.money >= preis, "preis": main.fmt(preis), "kosten": [_geld(preis)], "fehlt": _fehlt(preis),
 		"kaufen": func(): main.req_buy.rpc_id(1, kind)}
@@ -784,7 +784,7 @@ func _werkzeug() -> Dictionary:
 	if e.lock == "" and main.tool_ziel(main.tool_level) > main.up_cap():  # der ganze Sprung muss in die Zone passen
 		e.lock = "%s gibt es in der nächsten Zone" % main.tool_kauf_name()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse!"
+		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk!"
 	if main.schmiede2:  # Update 106: an der Schmiede schmiedet man selbst (Esse, Amboss, Wasser, Schleifstein)
 		e.kaufen = func(): main.schmiede2.starten("tool")
 	return e
@@ -800,7 +800,8 @@ func _zone() -> Dictionary:
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)) + " Geld", "nachher": main.fmt(main.zone_value(nz)) + " Geld",
+		"effekt": ("Neue Holzart %s, dickere Bäume. Dann werden auch alle Preise kleiner und dein Geld ist mehr wert. So viel bringt ein Stamm:" if main.geld_s(nz) < main.geld_s(z) else "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:") % main.ZONES[nz].wood,
+		"vorher": main.fmt(main.stamm_geld(z, z)) + " Geld", "nachher": main.fmt(main.stamm_geld(nz, nz)) + " Geld",
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 

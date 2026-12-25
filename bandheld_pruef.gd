@@ -117,8 +117,9 @@ func posen() -> void:
 	for w in ["platz", "lieder"]:
 		ma.shot_posen.append(["bh_fenster" if w == "platz" else "bh_lieder", func():
 			ma._pose(ma.dorf.spot_pos(), ma.FIRE_POS, -0.1)
-			fenster = w
 			fk.zeig_fenster(self, ma.dorf.spot_pos())
+			fenster = w
+			ma._fill_overlay()
 			await get_tree().create_timer(1.2).timeout
 			fenster = "platz"])
 	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])

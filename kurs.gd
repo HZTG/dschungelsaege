@@ -53,7 +53,7 @@ func neues_angebot() -> void:
 	main.prog["kurs"] = {"z": z, "n": n}
 	main.sync_prog.rpc(main.prog)
 	if main.unlocked_zone >= 3:  # Update 178: mit einer Holzsorte gibt es nichts auszusuchen
-		main.notify.rpc("Holz-Kurs: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
+		main.notify.rpc("Holzpreise: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
 	ruf_fx.rpc()
 
 
@@ -336,7 +336,7 @@ func _schaut() -> bool:
 func _karte() -> void:
 	if main.stationen == null:
 		return
-	var s := "[b]Holz-Kurs[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
+	var s := "[b]Holzpreise[/b]  ·  Preis pro Stamm\nPreise steigen und fallen langsam. Wer viel von einer Sorte verkauft, drückt ihren Preis."
 	var tz := tages_zone()
 	if tz > 0:
 		s += "\nTagesangebot: [b]%s +%d %%[/b] bis morgen früh." % [main.ZONES[tz].wood, int(BONUS * 100)]
