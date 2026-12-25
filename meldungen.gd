@@ -12,6 +12,7 @@ const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
 const HANDY_MIN := 19
+const WAECHTER_NAH := 35.0
 const RAND_B := 400.0      # so breit höchstens am linken Rand
 const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
@@ -275,7 +276,15 @@ func _mitte_belegt() -> bool:
 	var lumi: bool = main.tutor != null and main.tutor.tafel != null and main.tutor.tafel.visible
 	var info: bool = main.stationen != null and main.stationen.karte != null and main.stationen.karte.visible
 	var tal: bool = main.waechter != null and main.waechter.hud != null and main.waechter.hud.visible
-	return lumi or info or tal or h.pill.visible or h.ring.visible
+	return lumi or info or tal or h.pill.visible or h.ring.visible or _waechter_nah()
+
+
+# ein Wächter steht oben in der Mitte: dort soll nichts vor seinem Gesicht liegen
+func _waechter_nah() -> bool:
+	if main.waechter == null or main.local_player == null:
+		return false
+	var wid: int = main.waechter._waechter_id()
+	return wid >= 0 and main.local_player.global_position.distance_to(main.specials[wid].pos) < WAECHTER_NAH
 
 
 func dauer() -> float:
@@ -390,7 +399,11 @@ func platz() -> Rect2:
 		var breit := RAND_B
 		if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
 			breit = minf(breit, main.tutor.tafel.position.x - sp.position.x - 10.0)
-		return Rect2(sp.position.x, sp.end.y + 8.0, breit, u.y * 0.3)
+		var oben_l := sp.end.y + 8.0
+		var mess: Label = main.komfort.ruckel.schild if main.komfort and main.komfort.ruckel else null
+		if mess and mess.visible:  # die Ruckel-Messung steht am selben Rand
+			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
+		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
 	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
 		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
 	var rechts: float = u.x - 16.0
@@ -608,7 +621,7 @@ func selbsttest() -> Array:
 func _rand_probe() -> Array:
 	var f := []
 	var h: Node = main.hud2
-	if h == null or h.pill == null or main.overlay_kind != "" or verdeckt():
+	if h == null or h.pill == null or main.overlay_kind != "" or verdeckt() or main.ui_root.size.x < 800.0:  # ohne Fenster ist das Handy-Bild winzig, dafür gibt es --formhud
 		return f
 	var merk: Array = [h.pill.visible, main.stats_panel.visible]
 	main.stats_panel.visible = true

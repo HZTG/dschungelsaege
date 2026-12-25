@@ -11,7 +11,8 @@ const GROESSER := 2.6      # so viel größer darf eine Schrift höchstens werde
 const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
-const SCHARF := 96         # Schriftgröße in Pixeln, damit nichts verwaschen ist
+const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
+const RAND := 8            # Randbreiten in diesen Stufen
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
@@ -132,10 +133,10 @@ func _aufnehmen(l: Label3D) -> void:
 ## Feine Buchstaben: große Schrift, kleine Pixel
 func _schaerfen(e: Dictionary, k: float) -> void:
 	var l: Label3D = e.l
-	var m := clampi(ceili(float(SCHARF) / e.fs), 1, 9)
-	l.font_size = e.fs * m
+	var m := maxf(float(SCHARF) / e.fs, 1.0)
+	l.font_size = roundi(e.fs * m)
 	l.pixel_size = e.ps * k / m
-	l.outline_size = mini(e.os * m, 40)
+	l.outline_size = 0 if e.os <= 0 else clampi(snappedi(roundi(e.os * m), RAND), RAND, 40)
 	l.width = e.w * m
 	l.line_spacing = e.ls * m
 	e.fs_an = l.font_size

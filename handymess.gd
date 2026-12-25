@@ -119,9 +119,32 @@ func _wer_zeichnet(wo: String) -> void:
 		k = k.rstrip("0123456789@")
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
+	_wer_schreibt(wo)
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
+
+
+## Jede Schriftgröße und jede Randbreite hält eigene Bilder ihrer Buchstaben: das sind schnell viele MB
+func _wer_schreibt(wo: String) -> void:
+	var je := {}
+	var summe := 0.0
+	var alle := {}
+	for l in main.find_children("*", "Label3D", true, false):
+		alle[l.font if l.font else ThemeDB.fallback_font] = 1
+	for f in [main.font_med, main.font_bold, ThemeDB.fallback_font] + alle.keys():
+		for r in f.get_rids():
+			for g in TextServerManager.get_primary_interface().font_get_size_cache_list(r):
+				var k := "%d:%s" % [r.get_id(), g]
+				if je.has(k):
+					continue
+				var mb := 0.0
+				for i in TextServerManager.get_primary_interface().font_get_texture_count(r, g):
+					var im: Image = TextServerManager.get_primary_interface().font_get_texture_image(r, g, i)
+					mb += im.get_data_size() / 1048576.0 if im else 0.0
+				je[k] = int(mb * 1000.0)
+				summe += mb
+	print("MESSSCHRIFT ", wo, " MB=%.1f sorten=%d (in KB) " % [summe, je.size()], _oben(je, 30))
 
 
 ## Was zeichnet einzeln, und warum steckt es in keinem Netz?
