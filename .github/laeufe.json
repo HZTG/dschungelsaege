@@ -1,1 +1,1 @@
-[{"name":"dorfzwei","bild":false,"minuten":14,"args":"--host --port=7000 --dorfzwei"}]
+[{"name":"dorfzwei","bild":false,"minuten":14,"args":"--host --port=7000 --dorfzwei"},{"name":"mobil","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --englisch --mobile"},{"name":"u122","bild":true,"minuten":14,"args":"--host --shot --u122check --wait=1"}]
