@@ -1014,6 +1014,9 @@ func posen() -> void:
 	bild.call("dorf_trommel", 0.5, haus("t", Vector3(-0.6, 0.6, -4.6)), haus("t", Vector3(0, BODEN + 1.2, 1)), func(): vor = [0, 1, 2, 3]; vor_ms = Time.get_ticks_msec() + 800)
 	bild.call("dorf_masken_aussen", 0.5, Vector3(2.0, 0.2, -6.5), Vector3(8.5, 2.6, -14.7))
 	bild.call("dorf_masken", 0.5, haus("m", Vector3(0.9, BODEN + 0.1, -2.3)), haus("m", Vector3(-0.3, BODEN + 1.4, 2.0)))
+	bild.call("dorf_haken", 0.5, haus("m", Vector3(-0.4, BODEN + 0.1, 0.5)), haus("m", _haken(2)), func():
+		s.masken[1] = 2
+		_masken_zeigen())
 	ma.shot_posen.append(["dorf_maske_auf", func():
 		var lp: Node3D = ma.local_player
 		var alt: Camera3D = lp.cam
