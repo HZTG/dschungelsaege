@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b20hj3ujlk5a2"
-path="res://.godot/imported/item_morgenholz.png-99df3edeef926413d5075f72d2c14388.ctex"
+uid="uid://du5a45gn746ps"
+path="res://.godot/imported/st_rad.png-0b6c8f8eb21c0a1257798685f615ceaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://icons/item_morgenholz.png"
-dest_files=["res://.godot/imported/item_morgenholz.png-99df3edeef926413d5075f72d2c14388.ctex"]
+source_file="res://icons/harmlos/st_rad.png"
+dest_files=["res://.godot/imported/st_rad.png-0b6c8f8eb21c0a1257798685f615ceaa.ctex"]
 
 [params]
 

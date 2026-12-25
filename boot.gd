@@ -1,10 +1,11 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 192  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 193  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))  # komfort.gd legt es wieder an: startet das Spiel damit nicht, gilt beim nächsten Mal wieder das normale Zeichnen
 	var pck := "user://update.pck"
 	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
 	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.

@@ -15,7 +15,7 @@ var headless := DisplayServer.get_name() == "headless"
 
 const PLATZ := AABB(Vector3(-6.3, 0.1, -7.0), Vector3(12.6, 4.6, 12.2))  # Haus + Platz vor dem Eingang (-Z)
 const SAMMLUNGEN := {
-	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "bernstein", "obsidian", "kristall", "eiskristall", "relikt"]},
+	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "relikt", "obsidian", "bernstein", "kristall", "eiskristall"]},
 	"fund": {"name": "Fundstücke", "stuecke": ["ente", "sporen", "goldpilz", "juwel", "seite"]},
 	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Glutholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Prismenholz", "Uraltholz"]},
 }
@@ -274,6 +274,7 @@ func bauen() -> void:
 	fk.teil(node, "museum", "MuseumRegal", Vector3(0, 0, 4.48))  # Holz-Regale an der Rückwand
 	fk.teil(innen, "museum", "MuseumPult", Vector3(0, 0, 3.2))  # Pult des Kurators
 	fk.schild(node, "FOSSILIEN & STEINE", Vector3(-5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), PI / 2)
+	fk.schild(node, "MUSEUMS-FUNDE", Vector3(-5.64, 2.3, -1.3), 22, Color(0.3, 0.2, 0.1), PI / 2)  # über den ersten drei Stücken
 	fk.schild(node, "FUNDSTÜCKE", Vector3(5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
 	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.63), 34, Color(0.3, 0.2, 0.1), PI)
 	var rund: StaticBody3D = fk.kollision(node, [])  # die Sockel als eine runde Säule: außen herum gehen
@@ -634,7 +635,7 @@ func posen() -> void:
 	var ma = main
 	var n: Node3D = node
 	ma.shot_posen.append(["museum", func():
-		ma.prog["museum"] = {"stuecke": ["fossil", "bernstein", "obsidian", "ente", "juwel"]}
+		ma.prog["museum"] = {"stuecke": ["fossil", "relikt", "obsidian", "bernstein", "ente", "juwel"]}
 		ma._pose(n.global_transform * Vector3(1.5, 0.5, -12.0), n.global_transform * Vector3(0, 2.0, 0), 0.0)])
 	ma.shot_posen.append(["museum_innen", func():
 		_sagen(besucher[0], "Schau mal, die Ente!")

@@ -85,7 +85,8 @@ static func stand(m: Node) -> void:
 	m.talents = {"axt": 4, "start": 1}
 	var ich: String = m._pname(1)
 	m.stats = {ich: {"holz": 4210, "baeume": 812, "gross": 21.4, "boss": 14, "geld": 3.1e6}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0, "boss": 9, "geld": 2.2e6}}
-	m.inv[1] = {"banane": 6, "kokos": 4, "melone": 3, "harz": 9, "juwel": 4, "pilz": 5, "fisch": 2, "grillfisch": 1, "tabak": 3, "gras": 2, "kohle": 3, "eisen": 6, "kupfer": 4, "gold": 1, "splitter": 14, "tisch": 1, "stuhl": 2, "morgenholz": 1}
+	m.prog["regal"] = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "eiskristall": 2, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
+	m.inv[1] = {"banane": 6, "kokos": 4, "melone": 3, "harz": 9, "juwel": 4, "pilz": 5, "fisch": 2, "grillfisch": 1, "tabak": 3, "gras": 2, "kohle": 3, "eisen": 6, "kupfer": 4, "gold": 1, "splitter": 14, "tisch": 1, "stuhl": 2, "edelholz": 1, "fossil": 1, "relikt": 1, "obsidian": 2}
 	var p: Dictionary = m.prog
 	p.merge({"upg": {"schaerfe": 5, "tempo": 2, "kritkraft": 1, "taschen": 4, "preis": 7, "laufen": 3}, "st_lvl": {"schmiede": 3, "rucksack": 2, "muehle": 2},
 		"streak": 3, "lvl": 9, "pst": {ich: {"kraft": 3, "tragen": 2, "tempo": 1}}, "axe_lvl": 4, "axe_xp": 30.0, "buch": [0, 1, 2], "erf": [m.ERFOLGE[0][0], m.ERFOLGE[2][0]],
@@ -245,6 +246,24 @@ static func liste(m: Node) -> Array:
 				await m.get_tree().create_timer(0.9).timeout, true])
 	for i in 5:
 		l.append(["buch_notiz%d" % i, func(): m.funktionen.notizbuch.auf(i), true])
+	for s in ["start", "besser", "fotos", "preise", "kurier", "heim", "lernen", "helfer", "befehle", "befehle_unten", "helfer8"]:  # Holztafel, jede Seite
+		l.append(["tafel_" + s, func():
+			var t: Node = m.holztafel
+			m._hw_ensure(8 if s == "helfer8" else 3)
+			if s == "kurier":
+				m._set_carry_list(1, [[8, 900.0, 1], [8, 900.0, 1], [7, 400.0, 1]])
+			if m.overlay_kind != "holztafel":
+				t.umschalten()
+			t.wer = str(m.prog.hw[0].n) if s.begins_with("befehle") else ""
+			t.gehe("" if s == "start" else ("helfer" if s in ["befehle", "befehle_unten", "helfer8"] else s))
+			t.lehrer_t = -1.0  # sonst geht nach zwei Sekunden das Fenster auf
+			await m.get_tree().create_timer(0.9).timeout
+			if t.rolle and s in ["befehle_unten", "helfer8"]:  # ganz unten, und dort bleibt es auch beim Auffrischen
+				t.rolle.scroll_vertical = 9999
+				var y: int = t.rolle.scroll_vertical
+				t.fuellen()
+				await m.get_tree().create_timer(0.3).timeout
+				print("TAFELROLLE ", s, " ", y, " ", t.rolle.scroll_vertical), true])
 	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node

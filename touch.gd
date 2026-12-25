@@ -50,6 +50,7 @@ var acc := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
 	draw.connect(_malen)
 
 
@@ -356,12 +357,14 @@ func _mehr_brett(n: int) -> Rect2:
 
 
 func _bauen() -> Array:
-	var l := [_axt("Bauen", "hammer", {"maus": MOUSE_BUTTON_LEFT}),
-		_k("weg", "ru", Vector2(-248, -176), 44, "Abbrechen" if main.foerder and main.foerder.start != Vector3.INF else "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
+	var ding: bool = main.build_ding != ""  # Update 194: ein Möbelstück aus dem Rucksack
+	var l := [_axt("Aufstellen" if ding else "Bauen", "hammer", {"maus": MOUSE_BUTTON_LEFT}),
+		_k("weg", "ru", Vector2(-248, -176), 44, "Abbrechen" if main.foerder and main.foerder.start != Vector3.INF else "Mitnehmen" if ding else "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
 		_k("drehen", "ru", Vector2(-76, -250), 44, "Umdrehen", "kn_drehen", {"taste": KEY_R}),
 		_k("springen", "ru", Vector2(-240, -62), 42, "Springen", "kn_springen", {"act": "jump"})]
-	l.append_array([_k("vor", "mu", Vector2(-60, -58), 42, "◀", "", {"maus": MOUSE_BUTTON_WHEEL_UP}), _k("nach", "mu", Vector2(60, -58), 42, "▶", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN}),
-		_k("fertig", "ro", Vector2(-62, 56), 42, "Fertig", "kn_fertig", {"act": "build"})])
+	if not ding:
+		l.append_array([_k("vor", "mu", Vector2(-60, -58), 42, "◀", "", {"maus": MOUSE_BUTTON_WHEEL_UP}), _k("nach", "mu", Vector2(60, -58), 42, "▶", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN})])
+	l.append_array([_k("fertig", "ro", Vector2(-62, 56), 42, "Fertig", "kn_fertig", {"act": "build"})])
 	return l
 
 

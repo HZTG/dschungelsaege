@@ -16,7 +16,7 @@ static func steam() -> bool:
 
 
 ## DIE EINE Stelle, die entscheidet, was dieser Spieler sieht (Adrian, 24.12.2026: "Nur für Steam austauschen"):
-## auf Steam Kaugummi statt Rauchzeug und Geschicklichkeit statt Automaten. Die Fassung der Freunde bleibt, wie sie ist.
+## auf Steam Kaugummi statt Rauchzeug und Geschicklichkeit statt Automaten, Rad und Würfeln. Die Fassung der Freunde bleibt, wie sie ist.
 ## Texte tauscht sprache.gd (uebersetzung/harmlos.json), Modelle main.glb_mesh, Bilder main.icon_tex. Ob es Einsätze gibt: halle.gratis().
 static var harmlos_an := steam()
 
@@ -35,6 +35,8 @@ const ERSATZ := {
 ## weg (addons/steam_paket), im Paket der Freunde ist alles wie immer
 const WEG := {
 	"res://models/halle.glb": ["Automat0", "Automat1", "Automat2", "Automat3", "Hebel", "Knopf0", "Knopf1", "Knopf2", "Chips0", "Chips1", "Chips2", "Fliege"],
+	"res://models/spiel.glb": ["RadScheibe", "RadZeiger", "WuerfelTisch", "Wuerfel", "Becher"],
+	"res://models/spassviertel.glb": ["RadGestell"],
 	"res://models/drehtisch.glb": ["Aschenbecher", "Blatt", "Deckel", "Feuerzeug", "Filter", "FilterKarte", "FilterRolle", "Glas", "Joint", "Lampe", "Papes", "Papier", "Pflanze", "Schale", "Tablett", "Tisch", "Wand", "Zigarette", "Zigarre"],
 	"res://models/rauchzeug.glb": ["Asche", "Glut", "JointEnde", "JointRumpf", "JointZipfel", "Rauchring", "ZigarreEnde", "ZigarreRumpf", "ZigEnde", "ZigRumpf"],
 }

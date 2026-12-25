@@ -35,6 +35,7 @@ var tisch: Node3D
 var willi: Dictionary
 var wuerfel: Array = []                   # 6 Würfel: 0-2 Spieler, 3-5 Willi
 var becher: Node3D
+var stand = preload("res://stand.gd").new()   # auf Steam statt Rad und Würfeln: Dosenwerfen und Balken-Turm
 var wuerfel_frei_ab := 0.0                # Host: Tisch belegt bis
 
 
@@ -60,6 +61,8 @@ func gratis_weg(peer: int, spiel: String) -> void:
 # ---------------------------------------------------------------- Bauen
 
 func bauen() -> void:
+	stand.main = main
+	stand.sp = self
 	_rad_bauen()
 	_auktion_bauen()
 	_tisch_bauen()
@@ -95,6 +98,10 @@ func feld_text(k: int) -> String:
 func _rad_bauen() -> void:
 	var st: Node3D = main.station_nodes.get("rad")
 	if st == null:
+		return
+	if main.PLATTFORM.harmlos():
+		main.wheel.visible = false
+		stand.bude_bauen(st)
 		return
 	scheibe = Node3D.new()
 	scheibe.position = Vector3(0, 3.6, -0.85)
@@ -199,16 +206,15 @@ func _tisch_bauen() -> void:
 	cs.position.y = 0.5
 	sb.add_child(cs)
 	tisch.add_child(sb)
+	if main.PLATTFORM.harmlos():
+		stand.turm_bauen(tisch)
+		willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs and not headless else {}
+		if not headless:
+			h._haengeschild("BALKEN-TURM", Color(1, 0.8, 0.35), TISCH + Vector3(0, 3.0, 0.6), 32)
+		return
 	if headless:
 		return
-	var platte: MeshInstance3D = _mi("WuerfelTisch", tisch)
-	if main.PLATTFORM.harmlos():  # helle Holzplatte statt grünem Filz
-		for i in platte.mesh.get_surface_count():
-			var m := platte.mesh.surface_get_material(i) as StandardMaterial3D
-			if m and m.resource_name == "Filz":
-				var hell: StandardMaterial3D = m.duplicate()
-				hell.albedo_color = Color(0.93, 0.78, 0.5)
-				platte.set_surface_override_material(i, hell)
+	_mi("WuerfelTisch", tisch)
 	for hp in [Vector3(0, 0, -1.25), Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)]:
 		_mi("Hocker", tisch, hp)
 	willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs else {}
@@ -238,6 +244,8 @@ func rad_feld(r: float) -> int:
 
 
 func rad_prompt() -> String:
+	if stand.da:
+		return stand.prompt(stand.DOSEN)
 	if gratis(multiplayer.get_unique_id(), "rad"):
 		return "[E] Glücksrad drehen: heute GRATIS!"
 	if main.halle.gratis():
@@ -479,6 +487,8 @@ func wuerfel_fx(peer: int, w: PackedByteArray, txt: String, gewonnen: bool) -> v
 
 
 func _satz() -> String:
+	if stand.da:
+		return ["Wer baut den höchsten Balken-Turm? Komm an den Tisch!", "Ruhige Hand, Holzfäller? Dann bau mit mir!", "Lass den Balken los, wenn er genau darüber hängt!"].pick_random()
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return "Heute ist deine erste Runde gratis! Komm an den Tisch!"
 	return ["Drei Würfel, höchste Summe gewinnt. Ein Pasch schlägt alles!", "Würfeln, Holzfäller? Ich hab Zeit.", "Wer gegen Willi würfelt, braucht starke Nerven!"].pick_random()
@@ -493,6 +503,8 @@ func target(p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
+	if stand.da:
+		return stand.prompt(stand.TURM)
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!"
 	if main.halle.gratis():
@@ -503,7 +515,21 @@ func prompt(_t: Array) -> String:
 func use(t: Array) -> void:
 	if not prompt(t).begins_with("[E]"):
 		return
-	req_wuerfeln.rpc_id(1)
+	if stand.da:
+		stand.druecken(stand.TURM)
+	else:
+		req_wuerfeln.rpc_id(1)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_stand(k: int, wert: Vector2) -> void:
+	if multiplayer.is_server():
+		stand.zug(k, main._sender(), wert)
+
+
+@rpc("authority", "call_local", "reliable")
+func stand_fx(k: int, peer: int, art: int, d: PackedFloat32Array, txt: String) -> void:
+	stand.fx(k, peer, art, d, txt)
 
 
 func _process(delta: float) -> void:
@@ -511,6 +537,7 @@ func _process(delta: float) -> void:
 		return
 	_rad_tick(delta)
 	_auktion_tick(delta)
+	stand.tick(delta)
 	if main.kurs and not willi.is_empty():
 		main.kurs.ausrufer_tick(willi, delta, _satz)
 
@@ -572,7 +599,7 @@ func selbsttest() -> Array:
 	main.money = alt_geld
 	main.inv[1] = alt_inv
 	main.halle.harm = harm
-	return f
+	return f + stand.selbsttest()
 
 
 func pruef() -> Array:
@@ -595,6 +622,8 @@ func pruef() -> Array:
 
 func posen() -> void:
 	var ma = main
+	if stand.da:
+		return   # Bilder dazu: harmlos_pruef.gd (--naschbild)
 	ma.shot_posen.append(["gluecksrad", func():
 		var st: Node3D = ma.station_nodes.rad
 		ma._pose(st.global_transform * Vector3(0.8, 0.5, -6.5), st.global_transform * Vector3(0, 3.4, 0), 0.05)

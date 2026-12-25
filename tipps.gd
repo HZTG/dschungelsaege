@@ -89,7 +89,6 @@ const TIPPS := {
 		"Tipp: Am Übungsstamm bei der Schmiede hackt dein Werkzeug gegen das nächste. So siehst du vor dem Kauf, was es bringt.",
 	],
 	"werkstatt": [
-		"Tipp: An der Werkbank bastelst du Schnitzmesser, Holzschuhe, Kiepe und Hocker. Schau sie an und drück [E].",
 		"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 		"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 	],
@@ -290,8 +289,9 @@ const TIPPS := {
 		"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
 	],
 	"platz": [
-		"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Schaukasten am Camp.",
-		"Tipp: Am Feuer stehen Lesepult (Tagebuch), Kartentisch (wo ist wer) und Team-Brett. Einfach hinschauen.",
+		"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Schaukasten in der Erinnerungs-Ecke am Lagerfeuer.",
+		"Tipp: Die Tafeln am Lagerfeuer stehen in vier Gruppen: Team-Wand, Aufgaben-Wand, Erinnerungs-Ecke und Post-Ecke. Die Schilder darüber zeigen dir, wo du bist.",
+		"Tipp: Hast du einen Stuhl, einen Tisch, ein Fass, eine Leiter oder eine Hängematte im Rucksack? Wähl das Stück im Rucksack aus und stell es im Camp auf.",
 	],
 }
 ## Tipps aus anderen Modulen stehen dort ohne Zone. Steht eine im Satz ("ab Zone 9"), gilt die, sonst dieses hier
