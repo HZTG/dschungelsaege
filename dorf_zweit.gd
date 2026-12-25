@@ -212,7 +212,9 @@ func _host() -> void:
 	_pruef(hoch[lina] > ku.OBEN - 1.0, "Host sieht Lina oben auf dem Turm (%.1f m)" % hoch[lina])
 	# Radio Wald
 	var sp: Node = fk.radiospur
-	sp._neu(4)
+	for i in 8:
+		if sp.akt().is_empty():
+			sp._neu(4)
 	_pruef(not sp.akt().is_empty() and int(sp.akt().h) == 0, "Rätsel ausgesucht %s" % [sp.akt()])
 	await _bis("Radio steht", func(): return fk.waldradio.node.visible)
 	await _setzen(fk.waldradio.node.to_global(Vector3(0, 0.2, -5.0)))
@@ -223,7 +225,9 @@ func _host() -> void:
 	_pruef(sp.akt().is_empty() and sp.st().da.has("4"), "Das Ei ist geschlüpft")
 	_einmal("Ei", geld, sp.LOHN)
 	for e in [[3, lina, "enten"], [5, ole, "uhr"]]:
-		sp._neu(e[0])
+		for i in 8:  # findet er keinen Platz, versucht er es im Spiel später noch einmal
+			if sp.akt().is_empty():
+				sp._neu(e[0])
 		_pruef(int(sp.akt().get("n", -1)) == e[0], "Rätsel %d" % e[0])
 		sp.gehoert()
 		geld = main.money

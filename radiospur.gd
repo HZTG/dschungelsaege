@@ -34,6 +34,7 @@ const KLANG := ["pop", "grunz", "bird", "schnatter", "kueken", "klingel", "rasch
 
 var gebaut := {}               # Nummer -> {n, sig, f: {Teile}, fertig, spruch}
 var tick := 0.0
+var such_ms := 0               # Host: vorher sucht er keinen Platz
 var pflege_t := -INF           # Host: wann zuletzt gestreichelt oder gegossen
 var getanzt := 0               # in diesem Takt schon gedrückt
 var lauf_p := {}               # Teil -> Vector3: wo Ferkel und Enten gerade gehen
@@ -105,7 +106,8 @@ func _host() -> void:
 	if not fk.waldradio.node.visible or tag < int(st().get("t", -99)) + TAGE:
 		return
 	var l := moeglich()
-	if not l.is_empty():
+	if not l.is_empty() and Time.get_ticks_msec() > such_ms:
+		such_ms = Time.get_ticks_msec() + 15000  # gerade alles zugewachsen: nicht jede Sekunde neu suchen
 		_neu(l.pick_random())
 
 
