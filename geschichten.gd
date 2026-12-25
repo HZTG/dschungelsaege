@@ -536,6 +536,9 @@ func fill_sterne() -> void:
 ## --selftest (Update 178): jede Art lässt sich schaffen, in Zone 1 kommt danach "Öffnet Zone 2", eine neue Zone fängt neu an
 func selbsttest_auftrag() -> Array:
 	var f := []
+	for k in BILD_TEXT.size():
+		if main.icon_tex("mal_%d" % k) == null:
+			f.append("Höhlenbild %d fehlt" % k)
 	var alt := [main.prog.get("quest", {}), main.prog.get("quests_done", 0), main.money, main.unlocked_zone]
 	main.unlocked_zone = 1
 	main.prog["quest"] = {"z": 1, "n": 0}  # alter Spielstand ohne "k"

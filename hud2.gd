@@ -743,7 +743,7 @@ func _blick_namen(delta: float) -> void:
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()
 			var gross: bool = lb.font_size >= 44
-			if d > (24.0 if gross else 10.0):
+			if d > (24.0 if gross else 10.0) or d < (4.0 if gross else 1.5):  # direkt davor wäre der Name riesig, dort sagt der Hinweis schon alles
 				continue
 			var dot := fw.dot(v / maxf(d, 0.01))
 			if (d > 2.5 or dot < 0.2) and dot < (0.93 if gross else 0.965):

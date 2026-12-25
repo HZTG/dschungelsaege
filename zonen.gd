@@ -1007,6 +1007,20 @@ func selbsttest() -> Array:
 	for z in range(1, 26):
 		if not LICHT.has(z):
 			f.append("zonen licht fehlt %d" % z)
+	var alt := [zone_jetzt, titel_z, titel_cd]
+	titel_cd = {}
+	zone_jetzt = 1
+	titel_z = 0
+	_zone_wechsel(1, false)
+	if not titel_cd.is_empty():
+		f.append("zonen: Titel im Camp")
+	_zone_wechsel(1, true)
+	_zone_wechsel(25, false)  # Insel
+	if titel_cd.keys() != [1] or zone_jetzt != 25:
+		f.append("zonen: Titel im Wald %s" % [titel_cd])
+	zone_jetzt = alt[0]
+	titel_z = alt[1]
+	titel_cd = alt[2]
 	if str(main.ZONES[13].name) != "Bambus-Schlucht" or str(main.ZONES[24].name) != "Kristall-Hain":
 		f.append("zonen namen")
 	# ein Baum steht nie in einem Ort

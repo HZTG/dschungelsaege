@@ -10980,6 +10980,17 @@ func _selftest() -> void:
 			for n in namen:
 				if not englisch.voll.has(n):
 					fails.append("Name ohne Englisch: " + n)
+		for i in PIECES.size():  # der Blumenkübel war bezahlt und unsichtbar
+			var teil := Node3D.new()
+			add_child(teil)
+			_build_piece(i, teil, true)
+			if teil.find_children("*", "MeshInstance3D", true, false).filter(func(e): return e.mesh != null).is_empty():
+				fails.append("Bauteil unsichtbar: " + str(PIECES[i].name))
+			if _teil_bild(i) == null:
+				fails.append("Bauteil ohne Bild: " + str(PIECES[i].name))
+			teil.free()
+		if hmarkt._an_der_band(hmarkt.bank_pos()):
+			fails.append("Bewerber-Bank steht an der Band")
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -17270,6 +17281,20 @@ var build_bar: HBoxContainer
 var build_bar_key := ""
 
 
+## Bild eines Bauteils. Teile ohne gerendertes Bild aus art/ hat bauteilbild.gd fotografiert (icons/pc_teil<Nummer>.png)
+func _teil_bild(t: int) -> Texture2D:
+	var ic: Texture2D = null
+	if PIECES[t].has("m"):
+		match PIECES[t].get("f", ""):
+			"":
+				ic = icon_tex("pc_" + str(PIECES[t].m).to_lower())
+			"moebel":
+				ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+			"werkstatt", "aexte":
+				ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+	return ic if ic else icon_tex("pc_teil%d" % t)
+
+
 func _build_bar_tick() -> void:
 	if build_bar == null:
 		build_bar = HBoxContainer.new()
@@ -17304,15 +17329,7 @@ func _build_bar_tick() -> void:
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		c.add_child(v)
-		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
-		if PIECES[t].get("f", "") == "moebel":
-			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
-		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
-			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
-		if ic == null:
-			ic = icon_tex("pc_teil%d" % t)  # aus --bauteilbilder
-		if build_ding != "":
-			ic = icon_tex("item_" + build_ding)
+		var ic := _teil_bild(t) if build_ding == "" else icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -18296,9 +18313,17 @@ func _draw_compass() -> void:
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	namen.sort_custom(func(p, q): return p[0] < q[0])
+	var links := 0.0  # zwischen Geld und Ziel-Karte bleiben, sonst steckt ein Name am Rand halb dahinter
+	var rechts := w
+	if hud2 and hud2.quests and hud2.quests.is_visible_in_tree() and stats_panel.is_visible_in_tree():
+		var geld := stats_panel.get_global_rect().end.x - compass.global_position.x + 8.0
+		var karte: float = hud2.quests.kasten.global_position.x - compass.global_position.x - 8.0
+		links = geld if geld > 0.0 and geld < w * 0.3 else 0.0
+		rechts = karte if karte < w and karte > w * 0.7 else w
 	for n in namen:
 		n.append(font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x)
-		n[1] = clampf(n[1], minf(n[5], w) * 0.5, w - minf(n[5], w) * 0.5)  # am Rand nicht hinter Ziel-Karte und Geld
+		var rand: float = minf(n[5], rechts - links) * 0.5
+		n[1] = clampf(n[1], links + rand, rechts - rand)
 	for i in namen_frei(namen.map(func(n): return [n[1], n[5]])):
 		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
