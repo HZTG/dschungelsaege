@@ -73,3 +73,14 @@ func schreiben() -> void:
 		if tex:
 			zettel[i].bild.pixel_size = 0.27 / tex.get_width()
 		zettel[i].l.text = t[i][1]
+
+
+## Selbsttest: auf der Wand steht genau das, was gerade zu tun ist
+func selbsttest() -> Array:
+	var alt = main.prog.get("auf")
+	main.prog["auf"] = [{"k": "holz", "z": 0, "n": 30, "have": 7}]
+	schreiben()
+	main.prog["auf"] = alt
+	var steht: String = zettel[0].l.text
+	schreiben()
+	return [] if steht.ends_with("7 / 30") and steht.length() > 8 else ["aufgabenzettel: '%s'" % steht]

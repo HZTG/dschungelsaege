@@ -249,7 +249,9 @@ const TIPPS := {
 		"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
 		"Tipp: In jeder Kammer in der Tiefe liegt eine verlorene Zwergensache. Sie kommen alle ins Regal bei Bruni.",
 		"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
+		"Tipp: Der Schnee-Berg auf den Inseln hat jetzt einen Wanderweg bis zur Gipfelglocke. Schau unterwegs genau ins Eis!",
 		"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
+		"Tipp: In der Grotte hinter dem Wasserfall steht ein Hörstein. Hör ihm zu und spiel die vier Töne nach!",
 	],
 	"harz": [
 		"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",

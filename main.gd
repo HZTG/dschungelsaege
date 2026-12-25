@@ -11722,6 +11722,7 @@ func _selftest() -> void:
 			w6f.append("spalt")
 		w6f.append_array(minen2.grotten.selbsttest())  # Runde 196
 		w6f.append_array(schneeberg.selbsttest())
+		w6f.append_array(auf_zettel.selbsttest())
 		# Update 69: Look setzen, ungueltigen Hut ablehnen
 		look.req_look("gang", 2)
 		look.req_look("hut", 999)
@@ -20908,6 +20909,7 @@ var rainbow: Node3D
 var rainbow_t := 0.0
 var last_event_seen := ""
 var auf_board: Node3D
+var auf_zettel: Node
 
 
 var jz_force := -1  # nur Screenshots
@@ -20942,6 +20944,7 @@ func _build_auftraege() -> void:
 	var zettel := preload("res://aufgabenzettel.gd").new()
 	zettel.main = self
 	auf_board.add_child(zettel)
+	auf_zettel = zettel
 
 
 ## Host: immer 3 offene Auftraege, Grossauftrag pro Tag, Pfad pro Jahreszeit
