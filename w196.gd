@@ -84,12 +84,7 @@ func posen(main) -> void:
 	for d in [2.2, 8.0]:
 		sp.append(["name_%d" % int(d), func():
 			m.open_overlay("")
-			var o := Vector3.ZERO
-			for l in m.get_tree().get_nodes_in_group("wname"):
-				if l is Label3D and "LAGER" in l.text.to_upper():
-					print("NAME ", l.text, " ", l.font_size, " ", l.global_position)
-					if o == Vector3.ZERO and "/" in l.text:
-						o = l.global_position
+			var o: Vector3 = m.station_nodes.truhe.get_node("rack_lbl").global_position
 			var zu: Vector3 = (m._flat(m.FIRE_POS) - o) * Vector3(1, 0, 1)
 			m._pose(o * Vector3(1, 0, 1) + zu.normalized() * d + Vector3(0, 0.3, 0), o, atan2(o.y - 1.8, d))
 			await w.call(2.0)])

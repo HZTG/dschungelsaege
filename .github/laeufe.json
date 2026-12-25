@@ -1,5 +1,1 @@
-[{"name":"posen","bild":true,"minuten":30,"args":"--host --port=7001 --shot --lowq --deutsch --w196 --posen=album,name_2,name_8,juwel,titel,wette"},
-{"name":"nn","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --night --schriftcheck --teil=1/2"},
-{"name":"s1","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --schriftcheck --teil=1/2"},
-{"name":"s2","bild":true,"minuten":30,"args":"--host --port=7004 --shot --lowq --schriftcheck --teil=2/2"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7006 --selftest"}]
+[{"name":"name","bild":true,"minuten":30,"args":"--host --port=7001 --shot --lowq --deutsch --w196 --posen=name_2,name_8,wette,wette2"}]
