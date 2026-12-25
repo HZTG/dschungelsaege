@@ -1170,6 +1170,11 @@ func _ich_posen(sp: Array, hin: Callable, am_baum: Vector3, am_weg: Vector3) -> 
 	sp.append(["hi_tablet", func():
 		m.get_window().size = Vector2i(1200, 900)
 		ich.call(am_baum, 0.0)])
+	sp.append(["hi_einst", func():
+		m.get_window().size = Vector2i(1200, 540)
+		ich.call(am_weg, 0.5)
+		m.einst_tab = 2
+		m.open_overlay("einstellungen")])
 	sp.append(["hi_zurueck", func(): m.get_window().size = Vector2i(1200, 540)])
 
 

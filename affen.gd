@@ -66,7 +66,7 @@ func kauf(s: int, tool: String, abstand := true) -> bool:
 	var p = main._player(s)
 	if abstand and (p == null or node == null or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 9.0):
 		return false
-	var preis: float = WZ[tool].preis * main.geld_s()
+	var preis: float = main.preis_heute(WZ[tool].preis)
 	if main.money < preis:
 		main._tell(s, "%s kostet %s. Ihr habt nur %s." % [WZ[tool].name, main.fmt(preis), main.fmt(main.money)])
 		return false
@@ -772,7 +772,7 @@ func prompt(t: Array) -> String:
 	var tool: String = t[1]
 	if hat(tool):
 		return "[E] %s in die Hand nehmen" % WZ[tool].name
-	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(WZ[tool].preis * main.geld_s())]
+	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(main.preis_heute(WZ[tool].preis))]
 
 
 func use(t: Array) -> void:
@@ -791,10 +791,10 @@ func _karte() -> void:
 	var s := "[b]Affen-Schreck[/b]  ·  tut keinem Affen weh"
 	if schaut_auf != "":
 		var w: Dictionary = WZ[schaut_auf]
-		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(w.preis * main.geld_s()), w.info]
+		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(main.preis_heute(w.preis)), w.info]
 	else:
 		for t in REIHE:
-			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis * main.geld_s())]
+			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(main.preis_heute(WZ[t].preis))]
 	s += "\n[color=#6b4a1e][N] wechselt, Rechtsklick benutzt.[/color]"
 	main.stationen.fremd = [node.global_transform * Vector3(-1.9, 2.0, 0), main.icon_tex("affe"), s]
 
@@ -808,9 +808,9 @@ func _satz() -> String:
 		return ["Na? Zittern die Affen schon?", "Nachschub Bananen? Die wachsen hier überall!", "Klong macht der Topf, weg sind die Affen!"].pick_random()
 	match str(fehlt.pick_random()):
 		"topf":
-			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(WZ.topf.preis * main.geld_s())
+			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(main.preis_heute(WZ.topf.preis))
 		"spritze":
-			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(WZ.spritze.preis * main.geld_s())
+			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(main.preis_heute(WZ.spritze.preis))
 	return "Bananen-Köder! Affen lieben Bananen mehr als Holz!"
 
 

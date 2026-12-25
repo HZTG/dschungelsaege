@@ -267,7 +267,7 @@ func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> void:
 
 func preis(k: String) -> float:
 	if k == "weapon":
-		return float(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price) * main.geld_s()
+		return main.preis_heute(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price)
 	return main.tool_price()
 
 

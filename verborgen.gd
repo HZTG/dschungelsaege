@@ -191,7 +191,7 @@ func geheimnisse() -> Array:
 
 ## Host: Geld für alle, so viel wie n Stämme von heute
 func geld(n: float) -> float:
-	var m: float = n * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var m: float = n * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	return m
 
