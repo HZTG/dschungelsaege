@@ -55,7 +55,11 @@ func punkt(m: float) -> Vector3:
 	if m >= 0.0:
 		return t.bei_m(m)
 	var h: Vector3 = t.strecke[0]
-	return h + Vector3(signf(main.CENTER.x - h.x) * -m, 0, 0)   # wartet neben dem Wagen
+	var zur: float = signf(main.CENTER.x - h.x)
+	if m >= -HINTER:
+		return h + Vector3(zur * -m, 0, 0)   # wartet neben dem Wagen
+	var k_ := -m - HINTER                  # vorher kommt sie die Straße vom Lagerfeuer her
+	return h + Vector3(zur * lerpf(HINTER, 5.0, minf(1.0, k_ / 6.0)), 0, -k_)
 
 
 func _bauen() -> void:
@@ -175,7 +179,7 @@ func posen() -> void:
 		main.unlocked_zone = maxi(main.unlocked_zone, 12)
 		main.prog["spaet"] = {"trude": 1}
 		fk.bandtour.stand("laden", 5, 0.0, [])
-		fk.bandtour.seit = fk.bandtour.LADEN_S * 0.72
+		fk.bandtour.seit = fk.bandtour.LADEN_S * 0.25
 		var p := punkt(meter())
 		main._pose(p + Vector3(0, 0.3, 11.0), p + Vector3(0, 1.0, 0), -0.1)
 		await get_tree().create_timer(3.0).timeout])
