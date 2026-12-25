@@ -874,7 +874,7 @@ func _pfahl_ort(z: int) -> Vector3:
 
 
 func _voll(e: Array) -> bool:
-	return Time.get_unix_time_from_system() >= float(e[2])
+	return main.zeit() >= float(e[2])
 
 
 ## Alle: Pfähle in der Nähe aufstellen, weit weg wieder abbauen
@@ -929,7 +929,7 @@ func req_beutel(k: String) -> void:
 		main._tell(s, "Der Beutel hängt zu hoch. Stell dich auf die Schultern eines Freundes!")
 		return
 	h = h.duplicate(true)
-	h[k][2] = int(Time.get_unix_time_from_system() + PFAHL_PAUSE)
+	h[k][2] = int(main.zeit() + PFAHL_PAUSE)
 	main.prog["hoch"] = h
 	var geld: float = main.zone_value(clampi(int(k), 1, main.MAX_ZONE)) * 12.0 * main.mill_mult()
 	main.money += geld

@@ -341,7 +341,7 @@ func _kauf(k: String) -> Array:
 
 func grund(t: Array) -> String:
 	var k: String = t[1]
-	return "%s: zu wenig Geld (%s / %s)" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(main.money), main.fmt(float(_kauf(k)[1]))]
+	return "%s: es fehlen noch %s Geld" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(float(_kauf(k)[1]) - main.money)]
 
 
 func prompt(t: Array) -> String:

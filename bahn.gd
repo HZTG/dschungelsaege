@@ -759,8 +759,8 @@ func _sitz_wechsel(k: int) -> void:
 		lp.yaw = cam_alt[2]
 		lp.pitch = -0.22
 		main.play_sfx("klack", x.origin, -4.0, 0.8)
-		main.notify_local(["Schieb den Joystick nach vorn zum Losfahren, zurück zum Bremsen." if main.mobile else "W fährt los, S bremst. Mit Linksklick schaufelst du Kohle, mit der Leertaste pfeifst du.",
-			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "Linksklick schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
+		main.notify_local(["Schieb den Joystick nach vorn zum Losfahren, zurück zum Bremsen." if main.mobile else "[W] fährt los, [S] bremst. Mit [Linksklick] schaufelst du Kohle, mit [Leertaste] pfeifst du.",
+			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "[Linksklick] schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
 		return
 	if cam_alt.size() > 1:
 		lp.spring.spring_length = cam_alt[0]
@@ -804,9 +804,9 @@ func prompt(t: Array) -> String:
 		"aus":
 			var teile := ["[E] Aussteigen"]
 			if not main.mobile:
-				teile += ["W fahren, S bremsen"] if mein_platz == 0 else []
-				teile += ["Linksklick Kohle schaufeln"] if mein_platz <= 2 else []
-				teile += ["Leertaste pfeifen"]
+				teile += ["[W] fahren, [S] bremsen"] if mein_platz == 0 else []
+				teile += ["[Linksklick] Kohle schaufeln"] if mein_platz <= 2 else []
+				teile += ["[Leertaste] pfeifen"]
 			teile += ["Dampf: %d %%" % roundi(dampf * 100.0)] if mein_platz <= 2 else []
 			return "   ·   ".join(teile.map(func(x): return tr(x)))
 		"holz":

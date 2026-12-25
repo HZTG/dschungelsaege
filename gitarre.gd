@@ -107,7 +107,7 @@ func kaufen(s: int) -> bool:
 	if hat(main._pname(s)):
 		return false
 	if main.money < p:
-		main._tell(s, "Dafür fehlen noch %s Geld. Oder spiel %d Lieder gut mit der Band mit!" % [main.fmt(p - main.money), ZIEL])
+		main._tell(s, "Es fehlen noch %s Geld. Oder spiel %d Lieder gut mit der Band mit!" % [main.fmt(p - main.money), ZIEL])
 		return false
 	main.money -= p
 	geben(s)
