@@ -47,7 +47,7 @@ func bauen() -> void:
 
 func sk() -> Dictionary:
 	if not main.prog.has("sk") or typeof(main.prog.sk) != TYPE_DICTIONARY:
-		main.prog["sk"] = {"kunden": {}, "da": "", "next": Time.get_unix_time_from_system() + 60.0}
+		main.prog["sk"] = {"kunden": {}, "da": "", "next": main.zeit() + 60.0}
 	return main.prog.sk
 
 
@@ -99,7 +99,7 @@ func _host_tick() -> void:
 	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
 		return
 	var d := sk()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if str(d.get("da", "")) == "":
 		if jetzt < float(d.get("next", 0.0)):
 			return
@@ -122,7 +122,7 @@ func _host_tick() -> void:
 
 func _weg(d: Dictionary) -> void:
 	d.da = ""
-	d.next = Time.get_unix_time_from_system() + randf_range(PAUSE[0], PAUSE[1])
+	d.next = main.zeit() + randf_range(PAUSE[0], PAUSE[1])
 	main.sync_prog.rpc(main.prog)
 
 

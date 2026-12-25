@@ -30,6 +30,7 @@ const DA_S := 420.0             # so lange wartet er auf eine Antwort
 const FRIST := 480.0            # so lange haben die Spiele Zeit, auf der Insel länger
 const FRIST_INSEL := 1200.0
 const FAELL_S := 180.0
+const NEIN_S := 30.0            # so lange kann nach einem Nein noch jemand Ja sagen
 const VORLAUF := 20.0           # Zeit, um zu den Bäumen zu laufen
 const TEMPO := 4.0
 const VOR := Vector3(-4.0, 0, 240.2)     # vor der Tafel, dort wartet er
@@ -56,6 +57,8 @@ var takte := {}                 # Nummer -> [letzter Baum (Sekunden), Abstand im
 var wuerfe := {}                # Nummer -> Punkte beim Axtwerfen
 var axt_bis := 0.0              # wer bis dahin nicht geworfen hat, zählt nicht mit
 var pruef := 0.0
+var nein := {}                  # Nummer -> möchte absagen
+var nein_t := 0.0
 var zwang := ""                 # Test: dieses Spiel kommt als Nächstes
 # Bild
 var truppe: Node3D
@@ -119,6 +122,12 @@ func im_spiel(i: int) -> bool:
 # ---------------------------------------------------------------- Host
 
 func _host(delta: float) -> void:
+	if not nein.is_empty():
+		nein_t -= delta
+		if not (phase == "da" or phase == "lauf" and _null() and not _spielt()):
+			nein.clear()   # es wird doch gespielt
+		elif nein_t <= 0.0 or main.players_node.get_children().all(func(p): return nein.has(p.peer_id)):
+			_weggeschickt()
 	match phase:
 		"":
 			pruef -= delta
@@ -210,14 +219,38 @@ func req_antwort(ja: bool) -> void:
 		if ja:
 			los(main._pname(s))
 		else:
-			main._send_team(0, "%s hat Kasimir abgesagt. Das ist nicht schlimm. Er kommt in ein paar Tagen wieder." % main._pname(s))
-			_stand("heim", art)
+			_nein(s)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func req_absagen() -> void:
 	if multiplayer.is_server() and phase == "lauf" and da(main._sender(), 12.0) and not _spielt() and _null():
+		_nein(main._sender())
+
+
+## Einer allein schickt Kasimir nicht weg: die anderen haben NEIN_S Sekunden, um doch zu spielen
+func _nein(s: int) -> void:
+	if nein.has(s):
+		return
+	if nein.is_empty():
+		nein_t = NEIN_S
+	nein[s] = main._pname(s)
+	if main.players_node.get_children().all(func(p): return nein.has(p.peer_id)):
+		_weggeschickt()
+	elif nein.size() == 1:
+		main._send_team(0, ("%s möchte heute nicht gegen Kasimir spielen. Wer doch will, sagt in 30 Sekunden Ja." if phase == "da" else "%s möchte Kasimir absagen. Wer spielen will, fängt in 30 Sekunden einfach an.") % nein[s])
+	else:
+		main._tell(s, "Gemerkt. Kasimir geht, wenn keiner spielen will.")
+
+
+func _weggeschickt() -> void:
+	var wer: String = nein.values()[0]
+	nein.clear()
+	if phase == "lauf":
 		absagen()
+		return
+	main._send_team(0, "%s hat Kasimir abgesagt. Das ist nicht schlimm. Er kommt in ein paar Tagen wieder." % wer)
+	_stand("heim", art)
 
 
 func _null() -> bool:
@@ -233,6 +266,7 @@ func los(wer: String) -> void:
 	var f := staerke()
 	punkte = [0.0, 0.0]
 	wuerfe = {}
+	nein.clear()
 	match art:
 		"faellen":       # so schnell wie ihr zuletzt, mal ein bisschen langsamer, mal ein bisschen schneller
 			soll = 0.0

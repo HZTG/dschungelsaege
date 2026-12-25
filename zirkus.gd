@@ -32,6 +32,7 @@ var stange: Node3D
 var tier: Node3D
 var koll: StaticBody3D
 var letzt_x := 0.0
+var klatscht := {}            # Spieler-Nummer -> seit wann (ms)
 
 
 func ich_dran() -> bool:
@@ -59,6 +60,14 @@ func req_auftritt(a: int) -> void:
 			main._tell(main._sender(), "Gerade tritt %s auf. Klatsch so lange mit!" % str(kuer.n))
 			return
 		los_fx.rpc(main._sender(), main._pname(main._sender()), a)
+
+
+## Zuschauer klatschen für den Künstler
+@rpc("any_peer", "call_local", "reliable")
+func req_klatschen() -> void:
+	var s: int = main._sender()
+	if multiplayer.is_server() and not kuer.is_empty() and int(kuer.p) != s and f.da(s, 14.0) and Time.get_ticks_msec() - int(klatscht.get(s, -9999)) > 600:
+		klatsch_fx.rpc(s)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -152,6 +161,19 @@ func schlag_fx(q: float) -> void:
 				tw.tween_callback(b.queue_free)
 		2:
 			_aus_dem_hut(gut)
+
+
+@rpc("authority", "call_local", "reliable")
+func klatsch_fx(s: int) -> void:
+	klatscht[s] = Time.get_ticks_msec()
+	var p = main._player(s)
+	if f.headless or p == null or not fk.nah(f.node, 40.0):
+		return
+	main.play_sfx("klatsch", p.global_position, 0.0, randf_range(0.95, 1.1))
+	main.float_text(p.global_position + Vector3(0, 2.3, 0), ["Bravo!", "Zugabe!", "Juhu!"].pick_random(), Color(1, 0.9, 0.5), 52)
+	main.chips(f.welt(steht() + Vector3(0, 2.4, 0)), Color(1, 0.6, 0.75), 10)   # Blüten für den Künstler
+	for l in leute:   # das Publikum klatscht mit
+		l["freut"] = maxf(float(l.get("freut", 0.0)), 1.0)
 
 
 func _aus_dem_hut(gut: bool) -> void:
@@ -338,6 +360,11 @@ func _wackel(t: float) -> float:
 
 
 func pose(p: Node3D) -> void:
+	var seit := (Time.get_ticks_msec() - int(klatscht.get(p.peer_id, -9999))) * 0.001
+	if seit < 1.2:
+		var zu := absf(sin(seit * 16.0)) * 0.55
+		p.arm_l.rotation = Vector3(1.5, 0, zu)
+		p.arm_r.rotation = Vector3(1.5, 0, -zu)
 	if kuer.is_empty() or int(kuer.p) != p.peer_id:
 		return
 	var t: float = f.t()
@@ -382,18 +409,22 @@ func malen(c: Control, g: Vector2, k: Node) -> void:
 # ---------------------------------------------------------------- Ziel und Fenster
 
 func target(_p: Vector3) -> Array:
+	if not kuer.is_empty():
+		return ["klatschen", 0] if fk.schaut(f.welt(steht() + Vector3(0, 1.3, 0)), 13.0, 0.8) else []
 	if fk.schaut(f.welt(KASSE + Vector3(0, 1.4, 0.4)), 4.2, 0.82) or fk.schaut(f.welt(Z0 + Vector3(0.75, 0.9, 0.2)), 3.0, 0.88):
 		return ["auftritt", 0]
 	return []
 
 
 func prompt(_z: Array) -> String:
-	return "[E] Im Zirkus auftreten" if kuer.is_empty() else "Gerade tritt %s auf" % str(kuer.n)
+	return "[E] Im Zirkus auftreten" if kuer.is_empty() else "[E] Klatschen für %s" % str(kuer.n)
 
 
 func use(_z: Array) -> void:
 	if kuer.is_empty():
 		f.auf()
+	else:
+		req_klatschen.rpc_id(1)
 
 
 func beste() -> String:

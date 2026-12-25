@@ -188,7 +188,7 @@ func _process(delta: float) -> void:
 
 func _host_tick(delta: float) -> void:
 	var hd: Dictionary = main.prog.get("haendler", {})
-	var now := Time.get_unix_time_from_system()
+	var now: float = main.zeit()
 	if not hd.is_empty() and now > float(hd.get("t", 0.0)):
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
@@ -220,7 +220,7 @@ func _haendler_kommt() -> void:
 	var p: Vector3 = spots[randi() % spots.size()]
 	var pool := range(ANGEBOTE.size())
 	pool.shuffle()
-	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": Time.get_unix_time_from_system() + H_DAUER, "k": {}}
+	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": main.zeit() + H_DAUER, "k": {}}
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!")
 
@@ -514,7 +514,7 @@ func fill_haendler() -> void:
 	if hd.is_empty():
 		g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Mo ist weitergezogen", "Er kommt bald wieder vorbei.", [], "card_off")
 		return
-	var left := maxi(0, int(float(hd.t) - Time.get_unix_time_from_system()))
+	var left := maxi(0, int(float(hd.t) - main.zeit()))
 	g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Noch %d:%02d Minuten" % [left / 60, left % 60], "\"Nur heute, nur hier, nur für dich, mein Freund!\"", [], "card_max")
 	var me: String = main._pname(multiplayer.get_unique_id())
 	for i in hd.o:

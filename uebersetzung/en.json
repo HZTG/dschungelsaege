@@ -12681,5 +12681,19 @@
 "Tipp: Möbel, die du im Camp aufstellst, können nur du und der Gastgeber wieder einpacken.": "Tip: Furniture you place in the camp can only be packed up by you and the host.",
 "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf.": "Every tree gives experience. Each new zone needs a level: zone 2 from level 2, then a zone every 2 levels. You chop open the first hedge in three pieces.",
 "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber.": "You can place the chair, table, barrel, ladder and hammock from your backpack in the camp. Only you and the host can pack them up.",
-"Letztes Mal ist das Spiel stehen geblieben. Den Bericht findest du unter Einstellungen, Komfort.": "The game froze last time. You find the report under Settings, Comfort."
+"Letztes Mal ist das Spiel stehen geblieben. Den Bericht findest du unter Einstellungen, Komfort.": "The game froze last time. You find the report under Settings, Comfort.",
+"Dieser Platz ist besetzt. Such dir einen anderen Baumstamm.": "This seat is taken. Find yourself another log.",
+"%s wartet schon auf einen Gegner. Geh an den zweiten Sägebock und mach mit!": "%s is already waiting for an opponent. Go to the second sawhorse and join in!",
+"Hier läuft gerade ein Duell mit %s. Danach bist du dran.": "There is a duel with %s going on right now. You are next.",
+"%s übt noch. Übt zusammen, gleich geht es los!": "%s is still practicing. Practice together, it starts soon!",
+"[E] Klatschen für %s": "[E] Clap for %s",
+"Gleich bist du dran. %s spielt noch.": "You are up soon. %s is still playing.",
+"Du bist als Nächster dran. Gleich geht es los!": "You are next. It starts soon!",
+"[E] Anstellen, %s ist gerade dran": "[E] Get in line, it is %s's turn right now",
+"%s möchte heute nicht gegen Kasimir spielen. Wer doch will, sagt in 30 Sekunden Ja.": "%s does not want to play against Kasimir today. If you want to, say yes within 30 seconds.",
+"%s möchte Kasimir absagen. Wer spielen will, fängt in 30 Sekunden einfach an.": "%s wants to call off Kasimir. If you want to play, just start within 30 seconds.",
+"Gemerkt. Kasimir geht, wenn keiner spielen will.": "Noted. Kasimir leaves if nobody wants to play.",
+"Hier schnitzen schon zwei.": "Two people are already carving here.",
+"[E] Mitschnitzen: %s, zusammen mit %s": "[E] Help carve: %s, together with %s",
+"%s haben im Skulpturen-Park zusammen einen %s geschnitzt: %s (Qualität %d)": "%s carved a %s together in the sculpture park: %s (quality %d)"
 }

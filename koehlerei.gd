@@ -76,7 +76,7 @@ func ofen_dauer(art: String) -> float:
 
 
 func jetzt() -> float:
-	return Time.get_unix_time_from_system()
+	return main.zeit()
 
 
 ## 0..1 wie weit ein Brand ist

@@ -776,6 +776,10 @@ func _ready() -> void:
 			var mz: Node = load("res://moebel_zweit.gd").new()
 			mz.main = self
 			add_child(mz)
+		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
+			var pz: Node = load("res://spaet_zweit.gd").new()
+			pz.main = self
+			add_child(pz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -6475,7 +6479,14 @@ func _on_peer_connected(id: int) -> void:
 		hmarkt.sync_traeger(id)
 	if welt6:
 		welt6.sync_neu(id)
-	sync_time.rpc_id(id, day_time)
+	if wz2:
+		wz2.fuer_neue(id)
+	if waechter:
+		waechter.fuer_neue(id)
+	if campleben:
+		campleben.teil("Feierabend").fuer_neue(id)
+	_sync_song_queue(id)
+	sync_time.rpc_id(id, day_time, zeit())
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
 	for r in temple_ready:
@@ -6642,8 +6653,18 @@ func notify(msg: String) -> void:
 
 
 @rpc("authority", "unreliable")
-func sync_time(t: float) -> void:
+func sync_time(t: float, uhr: float) -> void:
 	day_time = t
+	if absf(uhr - zeit()) > 1.0:
+		uhr_ab += uhr - zeit()
+
+
+var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
+
+
+## Echte Uhrzeit des Gastgebers. Was im Spielstand steht (Beete, Expeditionen), misst seine Uhr.
+func zeit() -> float:
+	return Time.get_unix_time_from_system() + uhr_ab
 
 
 @rpc("authority", "call_local", "reliable")
@@ -7709,7 +7730,7 @@ func _server_tick(delta: float) -> void:
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
-			sync_time.rpc(day_time)
+			sync_time.rpc(day_time, zeit())
 
 
 ## Update 158: Affen, die weit weg von allen Spielern sind, denken nur jeden 5. Schritt (dafür 5-mal so lang).
@@ -7983,7 +8004,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme()}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}}, true)}
 
 
 func load_game() -> void:
@@ -8571,7 +8592,7 @@ func req_remove_piece(id: int) -> void:
 	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
 		var wem := str(pieces[id].wer)  # Update 195: nur der Besitzer und der Gastgeber. Bei älteren Möbeln steht kein Name, die darf jeder einpacken
 		if _sender() != 1 and wem != "" and wem != _pname(_sender()):
-			_tell(_sender(), tr("Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken.") % wem)
+			_tell(_sender(), "Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken." % wem)
 			return
 		_give(_sender(), pieces[id].ding, 1)
 	else:
@@ -16668,11 +16689,15 @@ func _start_next_song() -> void:
 	_sync_song_queue()
 
 
-func _sync_song_queue() -> void:
+## id: nur an diesen Spieler (gerade dazugekommen), 0 = alle
+func _sync_song_queue(id := 0) -> void:
 	var v := []
 	for s in song_queue:
 		v.append([s.t, s.by])
-	sync_song_queue.rpc(v)
+	if id == 0:
+		sync_song_queue.rpc(v)
+	else:
+		sync_song_queue.rpc_id(id, v)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -17383,7 +17408,7 @@ func pot_prog(p: Dictionary) -> float:
 	if p.get("s", "") == "":
 		return 0.0
 	var grow: float = PLANT[p.s].grow * (0.6 if p.get("w", false) else 1.0)
-	return clampf((Time.get_unix_time_from_system() - float(p.t)) / grow, 0.0, 1.0)
+	return clampf((zeit() - float(p.t)) / grow, 0.0, 1.0)
 
 
 func _build_geheim() -> void:
@@ -19675,8 +19700,9 @@ func rune_spots(m: Mesh) -> Array:
 
 
 ## Update 101: Reihenfolge der Steine, selbst umgesteckt (cfg "rune_ord"), sonst RUNES-Reihenfolge
-func rune_reihe() -> Array:
-	var r: Array = cfg.get("rune_ord", [])
+## peer: Reihenfolge dieses Mitspielers, 0 = meine
+func rune_reihe(peer := 0) -> Array:
+	var r: Array = cfg.get("rune_ord", []) if peer in [0, _my_id()] else juwelen.reihen.get(peer, [])
 	var keys := RUNES.keys()
 	if r.size() != keys.size():
 		return keys
@@ -19687,7 +19713,7 @@ func rune_reihe() -> Array:
 
 
 ## Steine an ein Werkzeug setzen. mats: Material-Ablage des Besitzers (damit seine Steine beim Hacken allein aufleuchten).
-func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
+func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary, peer := 0) -> void:
 	var alt := t.get_node_or_null("Runen")
 	if alt:
 		alt.free()
@@ -19698,7 +19724,7 @@ func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
 	g.name = "Runen"
 	t.add_child(g)
 	var spots := rune_spots(t.mesh)
-	var keys := rune_reihe()
+	var keys := rune_reihe(peer)
 	for i in mini(keys.size(), spots.size()):
 		for seite in [1.0, -1.0]:
 			var n := Node3D.new()
