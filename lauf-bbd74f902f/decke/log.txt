@@ -1,0 +1,35 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://finale.gd".
+          at: GDScript::reload (res://main.gd:1607)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://finale.gd".
+          at: GDScript::reload (res://main.gd:1607)
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://waechter.gd".
+          at: GDScript::reload (res://main.gd:1643)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://waechter.gd".
+          at: GDScript::reload (res://main.gd:1643)
+ERROR: Failed to load script "res://main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
+HAENGT, Stapel 0: ['            stack_dump                              G         ']
+HAENGT, Stapel 1: ['            stack_dump                              G         ']
+HAENGT, Stapel 2: ['            stack_dump                              G         ']
+top - 13:00:16 up 6 min,  0 users,  load average: 0.02, 0.17, 0.12
+Threads:  12 total,   0 running,  12 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni, 94.2 id,  5.8 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15700.7 total,  11899.0 free,   1191.4 used,   2967.8 buff/cache     
+MiB Swap:   3072.0 total,   3072.0 free,      0.0 used.  14509.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2414 runner    20   0  931176 388464  65000 S   0.0   2.4   0:02.90 g
+   2417 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2418 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2419 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2420 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2421 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2422 runner    20   0  931176 388464  65000 S   0.0   2.4   0:01.00 g
+   2424 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.14 g
+   2425 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.56 g
+   2426 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.07 g
+   2427 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.00 g
+   2428 runner    20   0  931176 388464  65000 S   0.0   2.4   0:00.03 g
+FERTIG code=125 sekunden=346
