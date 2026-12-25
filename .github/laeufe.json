@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"spielt","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=buehne --posen=buehne_spielt"}]
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"spielt","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=buehne --posen=buehne_spielt,buehne_tag"}]
