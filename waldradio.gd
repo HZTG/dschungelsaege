@@ -113,6 +113,7 @@ func _host() -> void:
 	if node.visible and zeilen.is_empty() and main.day_time > ABEND and main.day_time < 0.9 and int(d.get("lief", -1)) != tag() and _zuhoerer():
 		d["lief"] = tag()
 		sendung.rpc(nachrichten(heute()))
+		fk.radiospur.gehoert()
 
 
 func _zuhoerer() -> bool:
@@ -153,6 +154,8 @@ func nachrichten(z: Dictionary) -> Array:
 		out.append(FUELL[1 + tag() % 2])
 	if fk.get("tagesding"):
 		out.append_array(fk.tagesding.radio())
+	if fk.get("radiospur"):
+		out.append_array(fk.radiospur.radio())  # Runde 196
 	out.append("Das war Radio Wald. Bleibt auf dem Ast!")
 	return out
 
@@ -161,6 +164,7 @@ func nachrichten(z: Dictionary) -> Array:
 func req_hoeren() -> void:
 	if multiplayer.is_server() and node.visible and zeilen.is_empty() and fk.steht_bei(main._sender(), node, 8.0):
 		sendung.rpc(nachrichten(heute()))
+		fk.radiospur.gehoert()
 
 
 @rpc("any_peer", "call_local", "reliable")

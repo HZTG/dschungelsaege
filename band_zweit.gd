@@ -249,6 +249,7 @@ func _orte(g: int) -> void:
 	main.season = 3   # neue Runde: andere große Orte
 	main._send_team(0, "")
 	await _bis("Runde 3 hat neue Orte", func(): return _platz("drache") >= 0 and _platz("klavier") >= 0, 20.0)
+	await _warte(8.0)   # ein paar besondere Orte fangen in der neuen Runde erst nach Sekunden wieder von vorne an
 	for art in [] if kurz else ["drache", "klavier"]:
 		await _ein_ort(g, art)
 	for art in ecken.NEU:   # für alle, die später kommen

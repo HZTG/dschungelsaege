@@ -30,7 +30,7 @@ const TIPPS := {
 		"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
 		"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
-		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
+		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
 		"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
 		"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
 		"Tipp: Vom Lagerfeuer gehen vier Straßen ab, die Ringgasse verbindet sie. Es gibt vier Viertel: Handwerk, Handel, Wohnen und Spaß. Vor jedem Gebäude steht ein Holzschild.",
@@ -157,9 +157,13 @@ const TIPPS := {
 		"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
 		"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 		"Tipp: Möbel, die du im Camp aufstellst, können nur du und der Gastgeber wieder einpacken.",
+		"Tipp: Mit jeder neuen Zone wird vieles billiger. Hast du kurz davor eingekauft, bekommst du den Unterschied zurück.",
 		"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
-		"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
-		"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
+		"Tipp: Der Wurzelkönig zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
+		"Tipp: Kein Wächter kämpft wie der vor ihm. Schaut hin, was sich bewegt oder leuchtet, dann wisst ihr, was gegen seinen Trick hilft.",
+		"Tipp: Die letzten Wächter können zwei Tricks. Sie machen sie immer abwechselnd.",
+		"Tipp: Habt ihr den Trick eines Wächters gelöst, schaut er kurz verdutzt. Dann trifft jeder Hieb besonders gut.",
+		"Tipp: Teilt euch beim Wurzelkönig auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
 	],
 	"gaertnerei": [
 		"Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.",
@@ -197,7 +201,7 @@ const TIPPS := {
 		"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
 	],
 	"duell": [
-		"Tipp: Beim Holzfäller-Duell (ab Zone 4) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
+		"Tipp: Beim Holzfäller-Duell (ab Zone 3) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
 	],
 	"halle": [
 		"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.",
@@ -229,7 +233,7 @@ const TIPPS := {
 		"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
 	],
 	"expedition": [
-		"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
+		"Tipp: Am Erkundungs-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
 	],
 	"flohmarkt": [
 		"Tipp: Der Affen-Flohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.",
@@ -243,7 +247,7 @@ const TIPPS := {
 		"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
 	],
 	"zeitung": [
-		"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
+		"Tipp: In der Dschungel-Zeitung (ab Zone 15) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
 	],
 	7: [
 		"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
@@ -282,13 +286,37 @@ const TIPPS := {
 	14: [
 		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 	],
+	15: [
+		"Tipp: Ab Zone 15 stehen im Wald große Dinge für viel Geld. Jedes hat seine eigenen Bau-Kapis. Hämmer am Brett mit [E] mit, dann werden sie viel schneller fertig.",
+	],
 	20: [
 		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid. Sie beginnt, sobald alle Freunde Ja gesagt haben.",
 		"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
 		"Tipp: Im Mega-Baum baut ihr auf jeder Etage einen Halt für den Korb-Aufzug. Wer abspringt, segelt sanft nach unten und fährt wieder hoch.",
 		"Tipp: Springe während der Fahrt im Korb-Aufzug, dann hält er auf der nächsten Etage an.",
 		"Tipp: Gefundene Herzsplitter passen in das Wurzeltor am Mega-Baum. Jeder Splitter öffnet sofort eine Wurzel.",
-		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+		"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. Für 3 Sterne hauen alle mit und ihr trödelt nicht. Am Denkmal steht, wie viele Stunden ihr habt.",
+	],
+	"kugelbahn": [
+		"Tipp: Auf der Kugelbahn spielt jede Kugel eine Zeile. Vier Kugeln spielen das ganze Lied.",
+	],
+	"wolken": [
+		"Tipp: Die Wolken-Maschine kann neun Formen. Schau nach oben, die Wolke zieht über das ganze Camp.",
+	],
+	"nussknacker": [
+		"Tipp: Der Nussknacker hat acht Überraschungen. Einer gibt ihm die Nuss, einer zieht am Hebel.",
+	],
+	"seifenblasen": [
+		"Tipp: In einer Riesen-Seifenblase hüpfst du bei jedem Schritt. Lauft gegeneinander, dann prallt ihr ab. Nach einer halben Minute macht es plopp.",
+	],
+	"spiegelhaus": [
+		"Tipp: Im Spiegel-Haus kannst du deine neue Form eine Minute lang mitnehmen. Alle anderen sehen sie auch.",
+	],
+	"minicamp": [
+		"Tipp: Tippst du im kleinen Camp ein Haus an, hüpft das echte. Wer gerade davor steht, erschrickt ein bisschen.",
+	],
+	"spieluhr": [
+		"Tipp: Auf der Riesen-Spieluhr tanzen Figuren mit euren Namen. Kurbelt viermal und setzt euch dazu.",
 	],
 	"waschbach": [
 		"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",

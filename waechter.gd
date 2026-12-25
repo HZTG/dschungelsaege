@@ -1,7 +1,7 @@
 extends Node
 ## Update 72: Waechter & Expedition. Ab Zone 3 bewacht ein uralter Waechter-Baum den Weg in die naechste Zone:
 ## erst wenn er faellt, kann man die Zone kaufen. Er wehrt sich (Wurzelwelle, Nuesse wie der Mega-Baum).
-## Nach 5 Waechtern oeffnet sich im Camp das Expeditions-Tor ins Nebeltal.
+## Nach 5 Waechtern oeffnet sich im Camp das Nebel-Tor ins Nebeltal.
 ## Update 116: das Nebeltal ist ein Lauf mit 5 Stufen in 15 Minuten. Jede Stufe: Nebelholz-Baeume faellen, dann in der
 ## Mitte eine von 3 leuchtenden Nebel-Karten nehmen (gilt bis zum Ende des Laufs). Stufe 5: der Nebel-Riese, dann die Truhe.
 ## Nichts ist gefaehrlich: laeuft die Zeit ab, geht es einfach zurueck ins Camp (ab Stufe 3 mit Trostpreis).
@@ -48,9 +48,15 @@ var tor_nebel: MeshInstance3D
 var steine: Array = []
 var truhe: Node3D
 var hud: Label
+var trick: Node                 # waechter_trick.gd: die zehn Wächter-Arten
 
 
 func _ready() -> void:
+	trick = preload("res://waechter_trick.gd").new()
+	trick.name = "Trick"
+	trick.main = main
+	trick.w = self
+	add_child(trick)
 	headless = DisplayServer.get_name() == "headless"
 	_boden()
 	if headless:
@@ -75,7 +81,7 @@ func _now() -> float:
 
 
 func anzahl() -> int:
-	if main.season >= 2:  # Steine und Expeditions-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
+	if main.season >= 2:  # Steine und Nebel-Tor bleiben, auch wenn die Wächter in der neuen Runde wieder dastehen
 		return main.MAX_ZONE - AB_ZONE + 1
 	return maxi(0, mini(int(main.prog.get("waechter", main.unlocked_zone)), main.MAX_ZONE) - AB_ZONE + 1)
 
@@ -162,6 +168,7 @@ func _host_tick(delta: float) -> void:
 			main._spawn_random_special("waechter", waechter_pos(nz))
 	_angriff(delta)
 	_schild(delta)
+	trick.host_tick(delta)
 	if exp_ende > 0.0 and _now() >= exp_ende:
 		_exp_schluss(false)
 
@@ -182,14 +189,16 @@ func _angriff(delta: float) -> void:
 	atk_acc = 0.0
 	atk_n += 1
 	var spots := []
-	if atk_n % 2 == 0:
+	var neck: Array = trick.ARTEN[trick.arten(int(s.zone))[0]].neck if s.type == "waechter" else ["welle", "nuss"]
+	var kind: String = neck[atk_n % neck.size()]
+	if kind in ["nuss", "eichel", "kohle"]:
 		for p in main.players_node.get_children():
 			var fp: Vector3 = main._flat(p.global_position)
 			if fp.distance_to(main._flat(s.pos)) < float(s.r) + 20.0:
 				spots.append(fp + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
 		for k in 3:
 			spots.append(main._around(s.pos, float(s.r) + randf_range(3.0, 12.0)))
-	angriff.rpc(id, "welle" if atk_n % 2 == 1 else "nuss", spots)
+	angriff.rpc(id, kind, spots)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -202,9 +211,11 @@ func angriff(id: int, kind: String, spots: Array) -> void:
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 40.0:
 			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!")
 		main.finale._start_welle(s)
+	elif kind == "puste":
+		trick.puste(s)
 	else:
 		for p in spots:
-			main.finale._drop_nuss(p)
+			main.finale._drop_nuss(p, {"eichel": "T_Eichel", "kohle": "T_Kohle"}.get(kind, ""))
 
 
 ## Aus main.req_chop_special: der Waechter ist gefallen
@@ -222,13 +233,14 @@ func on_fell(s: Dictionary, who: String) -> void:
 	main.book_add("waechter")
 	for kid in knoten_ids():  # Update 117: übrige Wurzel-Knoten verschwinden mit ihm
 		main.fell_special.rpc(kid, Vector3.FORWARD)
+	trick.ende()
 	if schild_an:
 		schild_fx.rpc(false)
 	if main.bauwerk and main.bauwerk.wett:
 		main.bauwerk.wett.team_add("waechter", 1.0)
 	var txt := "Der WÄCHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
-		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
+		txt += "  Das NEBEL-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
 		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
 	else:
@@ -290,7 +302,7 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"tor":
 			if anzahl() < EXP_NOETIG:
-				return "Expeditions-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
+				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			if exp_ende > 0.0:
 				return "[E] Ins Nebeltal springen"
 			return "[E] Expedition ins Nebeltal starten" if main.players_node.get_child_count() < 2 else "[E] Expedition ins Nebeltal starten (deine Freunde werden gefragt)"
@@ -815,8 +827,10 @@ func knoten_ids() -> Array:
 	return out
 
 
-func schild_mult(typ: String) -> float:
-	return SCHILD_MULT if typ == "waechter" and not knoten_ids().is_empty() else 1.0
+func schild_mult(typ: String, wer := 0) -> float:
+	if typ != "waechter":
+		return 1.0
+	return SCHILD_MULT if not trick.laeuft() and not knoten_ids().is_empty() else trick.mult(wer)
 
 
 func _schild(delta: float) -> void:
@@ -825,13 +839,14 @@ func _schild(delta: float) -> void:
 		schild_acc = 0.0
 		return
 	var s: Dictionary = main.specials[id]
-	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or not knoten_ids().is_empty():
+	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or trick.laeuft() or not knoten_ids().is_empty():
 		return
 	schild_acc += delta
 	if schild_acc < SCHILD_S:
 		return
 	schild_acc = 0.0
-	schild_hoch(id)
+	if not trick.start(id):
+		schild_hoch(id)
 
 
 func schild_hoch(id: int) -> void:
@@ -872,7 +887,9 @@ func _knoten_frei(p: Vector3) -> bool:
 	return true
 
 
-func on_knoten(s: Dictionary, who: String, sender: int) -> void:
+func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:
+	if trick.knospe(kid, s.pos):
+		return
 	var rest := knoten_ids().size()
 	main._server_spawn_drop(main._around(s.pos, 2.0), "harz", 0)
 	if rest > 0:
@@ -892,7 +909,9 @@ func fuer_neue(id: int) -> void:
 			var drin := _drin()
 			if exp_ende - _now() > 60.0 and main._player(id) and main._player(id).bekannt() and not im_tal(id) and not drin.is_empty():
 				_fragen(id, main._pname(drin[0].peer_id)))
-	if schild_an:
+	if trick.laeuft():
+		trick.fuer_neue(id)
+	elif schild_an:
 		schild_fx.rpc_id(id, true)
 
 
@@ -906,7 +925,7 @@ func schild_fx(an: bool) -> void:
 
 func _schild_vis() -> void:
 	var id := _waechter_id()
-	var zeigen := schild_an and id >= 0
+	var zeigen: bool = schild_an and id >= 0 and not trick.laeuft()
 	if not zeigen:
 		if schild_mesh:
 			schild_mesh.visible = false
@@ -949,6 +968,9 @@ func selbsttest_schild() -> String:
 		on_knoten(ks, "Test", 1)
 	if not knoten_ids().is_empty() or schild_mult("waechter") != 1.0:
 		return "schild weg"
+	var arten: String = trick.selbsttest(id)
+	if arten != "":
+		return arten
 	if main.zone_kosten(maxi(AB_ZONE, main.unlocked_zone + 1)) != 0.0:
 		return "zone kostet noch"
 	return ""

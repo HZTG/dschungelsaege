@@ -218,6 +218,7 @@ func _fertig() -> void:
 		var g: float = fk.preis(8.0 + 2.0 * schluss)
 		main.money += g
 		fk.buff(p.peer_id, "ohrwurm", 600.0)
+		fk.erfahrung.geben(p.peer_id, "lied")
 		main._tell(p.peer_id, "Die Leute jubeln und werfen Münzen: %s." % main.fmt(g))
 	stand.rpc("zugabe", 0.0, kap, stim, schluss)
 	fk.campfest.los.rpc("Zugabe! Alle tanzen mit.", true)

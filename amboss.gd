@@ -277,6 +277,8 @@ func sperre(k: String) -> String:
 			return "Alle Waffen sind geschmiedet."
 		if main.unlocked_zone < int(main.WEAPONS[main.weapon_level].zone):
 			return "%s ab Zone %d." % [main.WEAPONS[main.weapon_level].name, int(main.WEAPONS[main.weapon_level].zone)]
+		if main.weapon_level == 0 and main.baustellen.zonen_teil(int(main.WEAPONS[0].zone)) < main.baustellen.WAFFE_AB:
+			return "Das kommt bald. Fällt erst noch ein paar Bäume."
 		return ""
 	if main.tool_ziel(main.tool_level) > main.up_cap():
 		return "Für diese Zone fertig. In der nächsten Zone geht es weiter."

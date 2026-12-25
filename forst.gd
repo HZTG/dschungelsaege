@@ -216,7 +216,7 @@ func req_hack(id: int, crit: bool, perfekt: bool) -> void:
 		return
 	main.last_hit[s] = now
 	main.guete.schlag("f%d" % id, perfekt)
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
 	hp[id] = maxf(0.0, float(hp.get(id, max_hp(st))) - dmg)
 	if hp[id] > 0.0:
 		forst_fx.rpc(id, hp[id], false)
