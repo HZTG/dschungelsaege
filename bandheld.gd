@@ -939,14 +939,21 @@ func _lied_text(t: String) -> String:
 
 ## Alle Lieder auf einmal, ein Tipp auf eine Kachel genügt
 func _fill_lieder() -> void:
+	lieder_liste("Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.", wahl, func(i):
+		wahl = i
+		fenster = "platz"
+		main._fill_overlay())
+
+
+func lieder_liste(hinweis: String, jetzt_: int, nimm: Callable) -> void:
 	var g = main.guistil
 	var o: Control = main.overlay_body
 	main.overlay_title.text = "WELCHES LIED?"
-	g.hinweis(o, "Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.")
+	g.hinweis(o, hinweis)
 	var ra: GridContainer = g.raster(o)
 	var l := lieder()
 	for i in l.size():
-		var k: PanelContainer = g.kachel(ra, lied_bild(l[i]), g.GOLD, l[i], _lied_text(l[i]), [], "card_max" if i == wahl else "card")
+		var k: PanelContainer = g.kachel(ra, lied_bild(l[i]), g.GOLD, l[i], _lied_text(l[i]), [], "card_max" if i == jetzt_ else "card")
 		var b := Button.new()
 		b.name = "Lied%d" % i
 		b.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -958,10 +965,7 @@ func _fill_lieder() -> void:
 		hell.set_corner_radius_all(10)
 		hell.set_expand_margin_all(8)
 		b.add_theme_stylebox_override("hover", hell)
-		b.pressed.connect(func():
-			wahl = i
-			fenster = "platz"
-			main._fill_overlay())
+		b.pressed.connect(nimm.bind(i))
 		k.add_child(b)
 
 

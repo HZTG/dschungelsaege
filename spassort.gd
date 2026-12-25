@@ -25,15 +25,16 @@ const REIHE := [
 	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
+## Neue Zeilen immer hinten anfügen, band_offen() zählt die Zeilen.
 ## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
 const BAND := [
 	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
 	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
-	["waldlieder", 5, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],  # Update 198
 	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
 	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 	# Update 198
 	["wanderstempel", 5, "An euren geheimen Orten wohnt jetzt die Maus Mila. Geht noch einmal hin, sie hat einen Stempel für euch!"],
+	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
 	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen

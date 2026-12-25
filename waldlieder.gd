@@ -128,7 +128,7 @@ func _koecher() -> void:
 			continue
 		var k: Node3D = p.model.get_node_or_null("Notenkoecher")
 		if k == null and an:
-			k = fk.teil(p.model, GLBW, "Notenkoecher", Vector3(0.42, 0.62, 0.5))
+			k = fk.teil(p.model, GLBW, "Notenkoecher", Vector3(0.4, 0.62, 0.4))
 			k.name = "Notenkoecher"
 			k.rotation = Vector3(0.1, PI, -0.28)
 			k.visibility_range_end = 60.0
