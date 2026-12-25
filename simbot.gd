@@ -71,6 +71,10 @@ func _ready() -> void:
 			runden = int(a.substr(12))
 		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
 			main.beute.opa_kraft = float(a.substr(11))
+		elif a.begins_with("--boni="):  # TEMP
+			main.boni_zone = Array(a.substr(7).split_floats(","))
+		elif a.begins_with("--zaeh="):  # TEMP
+			main.baum_zaeh = Array(a.substr(7).split_floats(","))
 		elif a.begins_with("--domino="):
 			main.opa_domino = float(a.substr(9))
 
@@ -651,6 +655,7 @@ func _bericht() -> void:
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
 	print("SIMBOT HACKZEIT h=%.0f zone=%d %.2f Sekunden je Baum, Axt %d" % [uhr / 3600.0, main.unlocked_zone, hackzeit / maxf(1.0, schlaege_liste.size()), int(ax.get("m", -1))])
+	print("SIMBOT BONI h=%.0f zone=%d mal %.2f, Bäume mal %.2f" % [uhr / 3600.0, main.unlocked_zone, main.dauer_mult(1), main.boni_norm(main.unlocked_zone) * main.zaeh(main.unlocked_zone)])
 	hackzeit = 0.0
 	schlaege_liste.clear()
 	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])

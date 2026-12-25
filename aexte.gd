@@ -79,7 +79,7 @@ func _perk(peer: int, k: String) -> float:
 
 ## Schaden: +1 % je gesammelte Axt (Team) und der Bonus der eigenen Axt
 func dmg_mult(peer: int) -> float:
-	return (1.0 + 0.01 * owned().size()) * (1.0 + _perk(peer, "dmg"))
+	return main.stufen_mult(1.0, owned().size()) * (1.0 + _perk(peer, "dmg"))
 
 
 func krit_add(peer: int) -> float:

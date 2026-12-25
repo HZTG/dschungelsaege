@@ -92,7 +92,7 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		main.play_sfx("hk_punkt", pos, -5.0, main.COIN_SCALE[stufe])
 		if stau > 0.0:
 			zahl(pos + Vector3(0, 0.45, 0), ("KRITISCH! " if krit_n == 1 else "") + main.fmt(stau) + "!", KOMBO_FARBE[stufe / 2], 74 + 3 * stufe)
-	elif stau > 0.0 and not (main.gh and main.gh.probeschlag(pos, stau)):
+	elif stau > 0.0 and not (main.gh and main.gh.probeschlag(pos)):
 		zahl(pos + Vector3(0, 0.35, 0), main.fmt(stau), Color(1, 1, 1), 50)
 	stau = 0.0
 	if lp:

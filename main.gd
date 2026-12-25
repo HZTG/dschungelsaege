@@ -1062,7 +1062,7 @@ func tool_dmg() -> float:
 	return tool_dmg_fuer(_my_id())
 
 
-## Update 115: Grundschaden kommt von der eigenen Axt (beute.gd), dazu die gedeckelten Dauer-Boni.
+## Update 115: Grundschaden kommt von der eigenen Axt (beute.gd), dazu die Dauer-Boni.
 func tool_dmg_fuer(peer: int) -> float:
 	return beute.dmg(peer) * dauer_mult(peer) * tool_faktor(tool_level)
 
@@ -1070,7 +1070,6 @@ func tool_dmg_fuer(peer: int) -> float:
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
 ## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
-## Der Schaden davon zählt NICHT in den +60 %-Deckel, damit man jeden Sprung spürt.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
 const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
 const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusammen, etwas teurer
@@ -1101,6 +1100,71 @@ func tool_norm(z: int) -> float:
 	return pow(TOOL_NEU, 0.6 * (clampi(z, 1, MAX_ZONE) - 1) + 0.2)
 
 
+## Update 197: die Bäume werden so viel zäher, wie die Dauer-Boni auf dem Weg wachsen. In Runde 2 bringt man die meisten schon mit
+## (boni0), dort kommt je Zone weniger dazu. Ein Teil davon bleibt: BONI_BLEIBT war auch mit dem alten Deckel der Vorsprung.
+static var boni_zone := [1.13, 1.07]
+const BONI_BLEIBT := 1.5
+
+## Selbsttest: was auf einer Verbesserung steht, kommt genau so beim Schaden an, auch wenn man schon viel hat
+func _schaden_pruef() -> Array:
+	var f := []
+	var alt := prog.duplicate(true)
+	var tal_alt := talents.duplicate()
+	var wer := _pname(1)
+	prog["lvl"] = 30
+	prog["upg"] = {"schaerfe": 6}
+	prog["pst"] = {wer: {"kraft": 12}}
+	prog["axe_lvl"] = 9
+	for fall in [["schaerfe", UPGRADES.schaerfe[2], func(): prog.upg.schaerfe += 1], ["kraft", PSTATS[0][2], func(): prog.pst[wer].kraft += 1],
+			["axt-level", "+3 % Schaden", func(): prog.axe_lvl += 1], ["talent", TALENTS.axt.desc, func(): talents["axt"] = tal("axt") + 1]]:
+		var vor := tool_dmg()
+		fall[2].call()
+		var soll: float = gh.zahl(fall[1])[0]
+		var ist := (tool_dmg() / vor - 1.0) * 100.0
+		if absf(ist - soll) > 0.05:
+			f.append("schaden %s: steht %.1f, ist %.2f" % [fall[0], soll, ist])
+	if gh.gesamt([8.0, "%"], 3, "+8 % Schaden") != "+26 %" or stufen_prozent(8.0, 3) != 26:
+		f.append("schaden gesamt")
+	prog = alt
+	talents = tal_alt
+	return f
+
+
+func boni_norm(z: int) -> float:
+	return pow(boni_zone[mini(season - 1, 1)], clampi(z, 1, MAX_ZONE) - 1) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
+
+
+## Der Teil von dauer_mult, der in die nächste Runde mitgeht (ohne Tiere, Feste und Tränke)
+func boni_fest() -> float:
+	return perm_bonus() * stufen_mult(KRAFT, ps(1, "kraft"))
+
+
+## Nur die Bäume, nicht Wächter und Steine: mit guter Axt fielen sie ab Stunde 3 nach 3 bis 4 Schlägen, zuletzt nach 1 bis 2
+static var baum_zaeh := [1.0, 1.0, 1.6, 2.0, 2.6]   # Zone 1, 2, 5, 20, 25
+
+func zaeh(z: int) -> float:
+	const Z := [1, 2, 5, 20, 25]
+	for k in range(1, 5):
+		if z <= Z[k]:
+			return lerpf(baum_zaeh[k - 1], baum_zaeh[k], inverse_lerp(Z[k - 1], Z[k], maxi(z, Z[k - 1])))
+	return baum_zaeh[4]
+
+
+var hp_alt := PackedFloat32Array()
+
+## Der Spielstand ist da oder eine neue Runde: frische Bäume auf die neue Härte bringen, angehackte bleiben
+func boni_frisch() -> void:
+	var hp := _hp_tabelle()
+	if hp == hp_alt or hp_alt.is_empty():
+		hp_alt = hp
+		return
+	for i in t_pos.size():
+		var k := t_zone[i] * 3 + t_size[i]
+		if t_state[i] == 0 and t_hp[i] >= hp_alt[k] * 0.999:
+			t_hp[i] = hp[k]
+	hp_alt = hp
+
+
 ## Schaden nach dem nächsten Kauf (Anzeige)
 func tool_dmg_naechst() -> float:
 	return tool_dmg() * tool_faktor(tool_ziel(tool_level)) / tool_faktor(tool_level)
@@ -1115,18 +1179,25 @@ func tool_kauf_name() -> String:
 	return ("Neue Säge: " if td.get("saw", false) else "Neue Axt: ") + str(td.name)
 
 
-## Update 115: alle festen Boni (Werkzeug-Stufe, Talente, Kraft, Tiere, Feste ...) zusammen
-## geben höchstens +60 %. So bleibt ein Baum der eigenen Zone bei etwa 8-12 Schlägen;
-## schneller wird man über bessere Beute-Äxte und kurze Buffs, nicht über endlose Faktoren.
-const DAUER_MAX := 0.6
+## Update 197 (Adrian: "Viele Verbesserungen versprechen +8 % Schaden, du spürst aber fast nichts"): kein Deckel mehr. Jede Stufe macht
+## genau so viel, wie auf ihr steht, und zwar auf das, was man schon hat. Die Bäume werden im selben Maß zäher (boni_norm).
+static func stufen_mult(prozent: float, n: int) -> float:
+	return pow(1.0 + prozent * 0.01, n)
 
 
-func dauer_roh(peer: int) -> float:
-	return perm_bonus() * (1.0 + 0.05 * ps(peer, "kraft") + 0.01 * role_lvl(peer, "faeller")) * aexte.dmg_mult(peer) * tiere.dmg_mult(peer) * geschichten.dmg_mult(peer) * welt2.dmg_mult(peer) * feste.dmg_mult(peer) * dorf.dmg_mult(peer)
+## Dasselbe zum Anzeigen: 8 % und 3 Stufen sind zusammen 26 %
+static func stufen_prozent(prozent: float, n: int) -> int:
+	return roundi((stufen_mult(prozent, n) - 1.0) * 100.0)
 
 
+const KRAFT := 3.0       # % je Punkt
+const TALENT_AXT := 10.0
+const AXT_LEVEL := 3.0
+
+
+## Alles, was dauerhaft oder für ein paar Minuten auf den Schaden der Axt kommt
 func dauer_mult(peer: int) -> float:
-	return 1.0 + DAUER_MAX * (1.0 - 1.0 / maxf(1.0, dauer_roh(peer)))
+	return perm_bonus() * stufen_mult(KRAFT, ps(peer, "kraft")) * stufen_mult(1.0, role_lvl(peer, "faeller")) * aexte.dmg_mult(peer) * tiere.dmg_mult(peer) * geschichten.dmg_mult(peer) * welt2.dmg_mult(peer) * feste.dmg_mult(peer) * dorf.dmg_mult(peer)
 
 
 func perm_dmg_mult() -> float:
@@ -1134,7 +1205,7 @@ func perm_dmg_mult() -> float:
 
 
 func perm_bonus() -> float:
-	return (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
+	return stufen_mult(TALENT_AXT, tal("axt")) * stufen_mult(8.0, u("schaerfe")) * stufen_mult(1.0, int(prog.get("lvl", 0))) * stufen_mult(AXT_LEVEL, int(prog.get("axe_lvl", 0))) * stufen_mult(8.0, zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
 
 
 func tool_cd() -> float:
@@ -2188,7 +2259,11 @@ func hecke_teil() -> int:
 
 
 func zone_hp(z: int) -> float:
-	return zone_hp_roh(z) * tool_norm(z)
+	return zone_hp_roh(z) * tool_norm(z) * boni_norm(z)
+
+
+func baum_hp(z: int) -> float:
+	return zone_hp(z) * zaeh(z)
 
 
 ## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)
@@ -2659,6 +2734,7 @@ func _build_trees() -> void:
 	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
+		hp_alt = _hp_tabelle()
 	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
@@ -2688,6 +2764,7 @@ func _baumliste_lesen() -> bool:
 	t_state.resize(t_pos.size())
 	t_hp.resize(t_pos.size())
 	var hp := _hp_tabelle()
+	hp_alt = hp
 	for i in t_pos.size():
 		t_hp[i] = hp[t_zone[i] * 3 + t_size[i]]
 	return true
@@ -2698,7 +2775,7 @@ func _hp_tabelle() -> PackedFloat32Array:
 	var hp := PackedFloat32Array()
 	for z in MAX_ZONE + INSELN.size():
 		for s in 3:
-			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+			hp.append(baum_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
 	return hp
 
 
@@ -2794,7 +2871,7 @@ func tree_zone(i: int) -> int:
 
 
 func tree_max_hp(i: int) -> float:
-	return zone_hp(tree_zone(i)) * SIZE_HP[t_size[i]]
+	return baum_hp(tree_zone(i)) * SIZE_HP[t_size[i]]
 
 
 func tree_value(i: int) -> float:
@@ -6629,7 +6706,10 @@ func sync_team(data: Array, msg: String) -> void:
 			for k in data[15]:
 				if TALENTS.has(k):
 					talents[k] = clampi(int(data[15][k]), 0, int(TALENTS[k].max))
+		var runde_neu := season != maxi(1, int(data[16]))
 		season = maxi(1, int(data[16]))
+		if runde_neu:
+			boni_frisch()
 		season_earned = float(data[17])
 	if msg != "" and not _leise(msg) and not meld.aufheben(msg, [msg], true):
 		notify_local(msg)
@@ -6766,7 +6846,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	var tp := tree_pos(idx)
 	var a: Vector3 = tp + dir * (tree_r(idx) + 0.5)
 	var b: Vector3 = tp + dir * tree_h(idx)
-	var limit: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * dl)
+	var limit: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * dl) * zaeh(unlocked_zone)
 	var hit := []
 	var k0 := Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK))
 	for dx in range(-1, 2):
@@ -8019,6 +8099,10 @@ func load_game() -> void:
 		if data.prog.get("turm") is Dictionary:   # früher teilten sich Leuchtturm und Wackel-Turm einen Platz
 			data.prog["leuchtturm"] = data.prog.turm
 			data.prog.erase("turm")
+		if not data.prog.has("boni"):  # Update 197: 25 kleine Stufen sind jetzt 12, die man spürt
+			for d in [data.prog.get("upg", {})] + data.prog.get("upg_von", {}).values():
+				if d.has("schaerfe"):
+					d["schaerfe"] = ceili(int(d.schaerfe) * 12 / 25.0)
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
@@ -8026,6 +8110,9 @@ func load_game() -> void:
 		prog["waechter"] = unlocked_zone
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
+	if season >= 2 and not prog.has("boni0"):
+		prog["boni0"] = boni_fest() / pow(boni_zone[1], unlocked_zone - 1)
+	boni_frisch()
 	if old_map:
 		_migrate_zones_49()
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -9491,7 +9578,7 @@ func _animate_ship(delta: float) -> void:
 
 const PRESTIGE_ZONE := 7
 const TALENTS := {
-	"axt": {"name": "Scharfe Klinge", "desc": "+20 % Schaden", "max": 20},
+	"axt": {"name": "Scharfe Klinge", "desc": "+10 % Schaden", "max": 20},
 	"helfer": {"name": "Fleißige Helfer", "desc": "Helfer arbeiten 5 % schneller", "max": 5},  # Helfer-Plan: Nebenbonus
 	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Runde", "max": 10},
 	"rucksack": {"name": "Riesen-Rucksack", "desc": "+5 Plätze im Rucksack", "max": 10},
@@ -9588,6 +9675,7 @@ func req_prestige() -> void:
 	weapon_level = 0
 	won = false
 	prog["rxp"] = 0.0
+	prog["boni0"] = boni_fest()
 	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
@@ -9634,6 +9722,7 @@ func req_prestige() -> void:
 @rpc("authority", "call_local", "reliable")
 func new_season(s: int) -> void:
 	season = s
+	boni_frisch()
 	if overlay_kind == "ende":  # ein Freund hat schon auf "Neu starten" gedrückt
 		open_overlay("")
 	for i in t_pos.size():
@@ -11224,7 +11313,7 @@ func _selftest() -> void:
 		var dom_alt := u("domino")
 		prog["upg"] = prog.get("upg", {})
 		prog.upg["domino"] = 8
-		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8)
+		var lim: float = tool_dmg() / pow(beute.langsam(_my_id()), opa_domino) * (1.5 + 0.75 * 8) * zaeh(unlocked_zone)
 		for j in range(1, t_pos.size()):
 			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
 				var tp := tree_pos(j)
@@ -11789,6 +11878,7 @@ func _selftest() -> void:
 		# Update 81: Upgrade-Zahlen, Glueckskarten
 		if gh.zahl("+8 % Schaden") != [8.0, "%"] or gh.gesamt([8.0, "%"], 3) != "+24 %" or gh.gesamt([0.25, "x"], 2) != "+0.5x":
 			w6f.append("gh-zahl %s %s" % [gh.zahl("+8 % Schaden"), gh.gesamt([0.25, "x"], 2)])
+		w6f.append_array(_schaden_pruef())
 		for lz in range(2, MAX_ZONE + 1):  # Update 148: Holzlaster nie in einem Tempel
 			for lp148 in _truck_spots(lz):
 				if not _laster_frei(lp148, lz):
@@ -14189,7 +14279,7 @@ var my_combo_t := 0.0
 
 
 func _prog_default() -> Dictionary:
-	return {"book": {}, "quests": [], "qday": "", "streak": 0, "lday": "", "lager_v": LP.VERSION}
+	return {"book": {}, "quests": [], "qday": "", "streak": 0, "lday": "", "lager_v": LP.VERSION, "boni": 1}
 
 
 func _today() -> String:
@@ -14290,6 +14380,7 @@ func confetti_at(pos: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
 	prog = d
+	boni_frisch()
 	if Time.get_ticks_msec() - last_click_ms < 2500:
 		overlay_jetzt = true  # Antwort auf meinen Klick (z. B. Upgrade gekauft): neuen Preis gleich zeigen
 	if werkstatt:
@@ -15262,11 +15353,11 @@ func req_fish() -> void:
 const UPG_CATS := ["Werkzeug", "Sammeln", "Mühle", "Bewegung", "Boost", "Automatik", "Allgemein"]
 ## key: [Kategorie, Name, Effekt pro Stufe, Icon, Max, Grundpreis, Preisfaktor, ab Zone, Voraussetzung [key, Stufe] oder []]
 const UPGRADES := {
-	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 25, 80.0, 1.55, 1, []],
-	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 2]],
-	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 4]],
+	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 12, 150.0, 2.45, 1, []],
+	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 1]],
+	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 2]],
 	"combo": [0, "Combo-Meister", "Combo geht 5 % höher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
-	"domino": [0, "Domino-Kraft", "Fallende Bäume reißen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 3]],
+	"domino": [0, "Domino-Kraft", "Fallende Bäume reißen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 2]],
 	"taschen": [1, "Extra-Taschen", "+2 Plätze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
 	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
 	"glueck": [1, "Glücks-Bündel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
@@ -15802,7 +15893,7 @@ func _fill_inventar() -> void:
 
 ## [Schluessel, Name, Wirkung pro Punkt, Maximum]
 const PSTATS := [
-	["kraft", "Kraft", "+5 % Schaden", 30],
+	["kraft", "Kraft", "+3 % Schaden", 30],
 	["tragen", "Tragen", "+1 Platz im Rucksack", 30],
 	["tempo", "Tempo", "+3 % schneller laufen", 20],
 	["haendler", "Händler", "+3 % Geld beim Verkaufen", 30],

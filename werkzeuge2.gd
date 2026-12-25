@@ -337,7 +337,7 @@ func req_hack(i: int, crit: bool) -> void:
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
 		return
 	last_hit[s] = now
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
 	s_hp[i] = maxf(0.0, s_hp[i] - dmg)
 	if main.welt6:
 		main.welt6.hacke.xp_dazu(s, 1.0)  # Update 115: Steinbäume zählen für die Hacken-Stufe
@@ -546,7 +546,7 @@ func req_zug(idx: int, k: int) -> void:
 	srv_zug[s] = [idx, now]
 	srv_baum[idx] = [s, now]
 	var t: float = takt_srv(k)
-	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft")) * main.aexte.dmg_mult(s) * main.dorf.dmg_mult(s)
+	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx))
 	zug_fx.rpc(s, idx, helfer, freund, dmg)
 	main._damage_tree(s, idx, dmg, p.global_position)
 

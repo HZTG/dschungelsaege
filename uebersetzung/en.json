@@ -865,6 +865,8 @@
 "+6 % Holzpreis": "+6 % wood price",
 "+6 % Sprunghöhe": "+6 % jump height",
 "+8 % Schaden": "+8 % damage",
+"+3 % Schaden": "+3 % damage",
+"+10 % Schaden": "+10 % damage",
 "+8 %% Axt-Schaden je Stufe": "+8 %% axe damage per level",
 "+Glück": "+Luck",
 ", Holz geht ins Lager (%d / %d)": ", wood goes into the wood storage (%d / %d)",

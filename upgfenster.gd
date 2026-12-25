@@ -715,7 +715,7 @@ func _jetzt_danach(txt: String, stufe: int) -> Array:
 	var z: Array = main.gh.zahl(txt)
 	if z.is_empty():
 		return ["Stufe %d" % stufe, "Stufe %d" % (stufe + 1)]
-	return [main.gh.gesamt(z, stufe), main.gh.gesamt(z, stufe + 1)]
+	return [main.gh.gesamt(z, stufe, txt), main.gh.gesamt(z, stufe + 1, txt)]
 
 
 func _upgrade(k: String) -> Dictionary:
