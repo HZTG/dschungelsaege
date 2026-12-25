@@ -262,6 +262,7 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 	if stand_von(i) == 2:
 		return
 	daten().f[str(i)] = 2
+	daten().get_or_add("w", {})[str(i)] = d.klima.tage()  # Update 198: ab morgen wohnt hier Mila (wanderstempel.gd)
 	var art: String = dinge[i].art
 	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
 	main.money += m
