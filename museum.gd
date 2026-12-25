@@ -49,7 +49,9 @@ const FUNDE := {
 const ECKEN := {"eck_tuer": "kuckuck", "eck_gesicht": "gebiss", "eck_schatz": "kompass", "eck_wasserfall": "flasche", "eck_hohl": "muecke",
 	"eck_huegel": "fuss", "eck_unbekannt": "fuss", "eck_lager": "loeffel", "eck_ameisen": "loeffel", "eck_wanderer": "laterne", "eck_echo": "laterne",
 	"eck_papagei": "feder", "eck_bruecke": "saege", "eck_kegel": "helm", "eck_gold": "schuh", "eck_regenbogen": "schuh",
-	"eck_seerosen": "flasche", "eck_tiere": "fuss"}
+	"eck_seerosen": "flasche", "eck_tiere": "fuss",
+	"eck_huhnhaus": "feder", "eck_falter": "muecke", "eck_glas": "laterne", "eck_maulwurf": "helm", "eck_katapult": "loeffel", "eck_ballonigel": "gebiss", "eck_froschchor": "flasche", "eck_nachmacher": "gebiss",
+	"eck_windrad": "feder", "eck_schnecken": "fuss", "eck_schaukel": "schuh", "eck_elefant": "fuss", "eck_riesenei": "kompass", "eck_turm": "helm", "eck_karussell": "kuckuck"}
 const RUND := Vector3(0, 0, -0.7)      # Mitte der Sockel
 const RUND_R := 2.05
 const SCHILD_DREH := 0.62            # w_9: so weit drehen sich die Baumstümpfe zu dem, der davor steht (Bogenmaß)
