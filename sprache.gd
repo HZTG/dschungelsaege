@@ -158,6 +158,8 @@ const KNOPF := [
 	["", "", "(?i)left[- ]click(?=: (?:choose|pick) a song)", "[Use]"],
 	["", "", "mouse wheel button", "helper button"],
 	["Mit Linksklick suchst", "Mit [Benutzen] suchst", "(?i)with (?:a )?left[- ]click(?= you pick)", "With [Use]"],
+	["\\[W\\] fährt los, \\[S\\] bremst", "Joystick nach vorn fährt los, zurück bremst", "\\[W\\] drives off, \\[S\\] brakes", "Joystick forward drives off, back brakes"],
+	["\\[W\\] fahren, \\[S\\] bremsen", "Joystick: fahren und bremsen", "\\[W\\] drive, \\[S\\] brake", "Joystick: drive and brake"],
 	["mit \\[WASD\\]", "mit dem Joystick", "with \\[WASD\\]", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
 	["Schließen:?  (?:\\[E\\]|Esc  oder  \\[?E\\]?)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  \\[?E\\]?)", "$1"],

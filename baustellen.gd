@@ -41,7 +41,7 @@ const BAU := {
 	"duell": ["Holzfäller-Duell", 4, 0.15, ["DuellPlatz"], "Um die Wette sägen"],
 	"schreinerei": ["Schreinerei", 4, 0.55, ["schreinerei"], "Möbel für Kunden bauen"],
 	"natur": ["Natur-Ecke", 4, 0.25, ["NaturEcke"], "Bonsai und Blätter-Album"],
-	"trophaeen": ["Trophäen-Haus", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
+	"trophaeen": ["Trophäen", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
 	"waschbach": ["Waschbach", 4, 0.3, ["Waschbach"], "Goldstaub waschen"],
 	"schule": ["Helfer-Schule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],

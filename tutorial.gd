@@ -94,7 +94,7 @@ const BUCH := [
 	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe."],
 	 ["Wächter und Schild", "Der Wächter öffnet die Zone, kein Geld nötig. Bei Wurzel-Schild erst die leuchtenden Knoten zerschlagen."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
-	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
+	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Jedes gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte liegen unten in der Leiste auf [3] bis [9]. Zahl drücken nimmt eine in die Hand, [Linksklick] isst sie. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
@@ -172,7 +172,7 @@ const BUCH := [
 	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
 	 ["Wann fällt der Baum?", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
 	 ["Jede Zone ist anders", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
-	 ["Verzeichnis", "Bücher haben vorne ein Verzeichnis zum Anklicken."],
+	 ["Verzeichnis", "Bücher haben vorne ein Verzeichnis. Von dort springst du zu jedem Kapitel."],
 	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Anzeige."]],
 ]
 ## Update 151, nur am Handy: vier Schritte vorweg, ein eigener erster Baum-Satz und ein eigenes Kapitel vorne im Buch
@@ -1686,7 +1686,7 @@ func selbsttest() -> Array:
 			f.append("bed%d" % i)
 		if not str(d[2]) in ["", "baum", "dick", "stamm", "meinbaum"] and ziel_pos(str(d[2])) == Vector3.INF:
 			f.append("ziel%d %s" % [i, d[2]])
-		if d.size() > 5 and not str(d[5]) in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter"] and not main.baustellen.BAU.has(d[5]):
+		if d.size() > 5 and not str(d[5]) in ["fund", "werte", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter"] and not main.baustellen.BAU.has(d[5]):
 			f.append("auslöser%d" % i)
 	var saetze := []
 	for k in FRECH:
@@ -1734,7 +1734,7 @@ func selbsttest() -> Array:
 	if not fertig() or main.cfg.tutg.size() != 2:
 		f.append("hinweis überspringen")
 	alles = false
-	for k in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter", "lager"]:
+	for k in ["fund", "werte", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter", "lager"]:
 		_dran(k)
 	main.cfg.tut = alt
 	main.cfg.tutg = alt_g

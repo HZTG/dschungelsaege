@@ -4,48 +4,6 @@ extends RefCounted
 ## Dazu je Fenster eine Zeile FBILD: Größe, Wörter, kleinste Schrift, was abgeschnitten ist oder übersteht.
 
 static func posen(m: Node, args: PackedStringArray) -> void:
-	if "--b196" in args:
-		m.cfg.sprache = 1 if "--englisch" in args else 0
-		m.SPRACHE.setzen(int(m.cfg.sprache))
-		var fang := func(stueck: int, lvl: int, geld: float):
-			m.get_window().size = Vector2i(1600, 900)
-			m.day_time = 0.4
-			m.season = 1
-			m.unlocked_zone = 1
-			m.prog["lvl"] = lvl
-			m.prog["xp"] = 0.0
-			m.prog["hecke"] = stueck
-			m.money = geld
-			m.tutor.setze(99)
-			m.open_overlay("")
-			var w: Vector3 = m._polar(1, 0.4, 0.4)
-			m._pose(w, w + Vector3(3, 1.5, 0), -0.05)
-			await m.get_tree().create_timer(3.0).timeout
-		m.shot_posen.append(["x_baeume", func(): await fang.call(0, 0, 0.0)])
-		m.shot_posen.append(["x_hecke", func():
-			await fang.call(1, 9, 100.0)
-			await m.get_tree().create_timer(2.0).timeout])
-		m.shot_posen.append(["x_weg", func():
-			await fang.call(0, 9, 100.0)
-			m.unlocked_zone = 3
-			m.open_overlay("weg")
-			await m.get_tree().create_timer(1.2).timeout])
-		m.shot_posen.append(["x_tafel", func():
-			await fang.call(0, 2, 5000.0)
-			m.holztafel.umschalten()
-			await m.get_tree().create_timer(1.5).timeout])
-		for t in ["Früchte liegen", "Kurz drücken", "Bücher haben"]:
-			m.shot_posen.append(["x_buch%d" % m.shot_posen.size(), func():
-				m.open_overlay("")
-				m.tutor.oeffnen()
-				await m.get_tree().create_timer(0.5).timeout
-				for i in m.tutor.seiten.size():
-					if t in str(m.tutor.seiten[i]):
-						m.tutor.blaettern(i / m.tutor.auf_einmal() - m.tutor.spread)
-						print("B196 ", t, " ", i)
-						break
-				await m.get_tree().create_timer(1.0).timeout])
-		return
 	var nur := PackedStringArray()
 	var gr := Vector2i(1920, 1080)
 	for a in args:
