@@ -8,11 +8,11 @@ const ART := {2: "TorHolz", 3: "TorBruecke", 4: "TorHolz", 5: "TorStamm", 6: "To
 	12: "TorStamm", 13: "TorSchlucht", 14: "TorHolz", 15: "TorBruecke", 16: "TorSchlucht", 17: "TorStamm", 18: "TorSchlucht", 19: "TorStamm", 20: "TorBruecke",
 	21: "TorWurzel", 22: "TorWurzel", 23: "TorWurzel", 24: "TorWurzel", 25: "TorWurzel"}
 ## Die letzten zwei Plätze gehören der Tafel: für sie selbst und davor, damit kein Stamm in ihr oder vor der Schrift steht.
-## Je Eingang: Flügel [x der Angel, z, Größe], Schild [y, z], Tafel [x, z], Platz [[x, z, Radius]...], fest: Kisten [Größe, Mitte, Neigung]
+## Je Eingang: Flügel [x der Angel, z, Größe], Schild [y, z], h = z des Schilds hinten (sonst gespiegelt), Tafel [x, z], Platz [[x, z, Radius]...], fest: Kisten [Größe, Mitte, Neigung]
 const BAU := {
 	"TorHolz": {"f": [2.32, 0.0, Vector3(1, 1, 1)], "s": [5.62, -0.62], "t": [3.5, -3.0], "p": [[0, 0, 3.2], [4.7, 0, 3.0], [-4.7, 0, 3.0], [3.5, -3.0, 2.4], [3.0, -5.8, 1.6]],
 		"k": [[Vector3(1.0, 6, 1.0), Vector3(-2.85, 3, 0), 0], [Vector3(1.0, 6, 1.0), Vector3(2.85, 3, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(-4.4, 0.6, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(4.4, 0.6, 0), 0]]},
-	"TorSchlucht": {"f": [2.55, 0.0, Vector3(1.1, 1.05, 1)], "s": [6.7, -1.75], "t": [3.7, -5.4], "p": [[0, 0, 4.6], [4.4, 2, 3.2], [-4.4, 2, 3.2], [4.4, -2, 3.2], [-4.4, -2, 3.2], [3.7, -5.4, 2.4], [3.2, -8.2, 1.6]],
+	"TorSchlucht": {"f": [2.55, 0.0, Vector3(1.1, 1.05, 1)], "s": [6.7, -1.75], "h": 2.55, "t": [3.7, -5.4], "p": [[0, 0, 4.6], [4.4, 2, 3.2], [-4.4, 2, 3.2], [4.4, -2, 3.2], [-4.4, -2, 3.2], [3.7, -5.4, 2.4], [3.2, -8.2, 1.6]],
 		"k": [[Vector3(3.2, 7.4, 8.2), Vector3(-4.3, 3.7, 0), 0], [Vector3(3.2, 7.4, 8.2), Vector3(4.3, 3.7, 0), 0]]},
 	"TorBruecke": {"f": [2.35, 0.0, Vector3(1, 1, 1)], "s": [4.95, -0.6], "t": [3.4, -8.9], "p": [[0, 0, 3.2], [4.4, 0, 2.0], [-4.4, 0, 2.0], [0, -4.2, 4.2], [5.5, -4.2, 3.2], [-5.5, -4.2, 3.2], [9.5, -4.2, 2.9], [-9.5, -4.2, 2.9], [3.4, -8.9, 2.4], [2.9, -11.7, 1.6]],
 		"k": [[Vector3(0.7, 5.4, 0.7), Vector3(-2.78, 2.7, 0), 0], [Vector3(0.7, 5.4, 0.7), Vector3(2.78, 2.7, 0), 0], [Vector3(0.24, 2.0, 6.8), Vector3(-2.02, 0.8, -4.2), 0], [Vector3(0.24, 2.0, 6.8), Vector3(2.02, 0.8, -4.2), 0],
@@ -135,11 +135,11 @@ func bauen(z: int, k: int) -> void:
 		e.fluegel.append(angel)
 	tore[Vector2i(z, k)] = e
 	_stellen(e, 1.0 if e.offen else spalt(z))
-	var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.s[1]))
-	for hinten in [false, true]:  # hinten steht, wohin es zurück geht
+	for hinten in [false, true]:  # auf dem Heimweg läge der Querbalken vor der Schrift: hinten hängt ein eigenes Schild davor und sagt, wohin es zurück geht
+		var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.get("h", -b.s[1]) if hinten else b.s[1]), PI if hinten else 0.0)
 		var zz := z - 1 if hinten else z
-		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.28, 0.13 if hinten else -0.13), 62, hinten)
-		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, 0.13 if hinten else -0.13), 62, hinten, 4.1)
+		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.28, -0.13), 62)
+		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, -0.13), 62, false, 4.1)
 	var ta: MeshInstance3D = w.teil("RegelTafel", n, z, Vector3(b.t[0], 0, b.t[1]), 0.25)
 	ta.scale = Vector3.ONE * 1.3
 	var probe: Array = main.probe.tafel(z)  # Update 167
