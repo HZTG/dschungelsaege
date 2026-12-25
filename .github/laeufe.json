@@ -1,6 +1,8 @@
-[{"name":"konz","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=campfest,konzertschau,buehne"},
-{"name":"band","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=bandsuche,bandtour,trudeband,waldlieder,musikanten,klangholz,konzert"},
-{"name":"eck","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --nohud --wait=20 --ecken=huhnhaus,falter,glas,maulwurf,katapult,ballonigel,froschchor,nachmacher"},
-{"name":"eckb","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --nohud --wait=20 --ecken=windrad,schnecken,schaukel,elefant,riesenei,turm,karussell"},
-{"name":"orte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --wait=20 --spass=waldradio,radiospur,entdeckerwand,campbesuch,inseldorf"},
-{"name":"mobil","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --lowq --mobile --wait=20 --spass=campfest"}]
+[{"name":"rneu","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=campfest --posen=fest_rakete"},
+{"name":"ralt","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --fwalt --spass=campfest --posen=fest_rakete"},
+{"name":"rmob","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --mobile --spass=campfest --posen=fest_rakete"},
+{"name":"ks","bild":true,"minuten":25,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --spass=konzertschau,buehne --posen=ks_,buehne"},
+{"name":"bs","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --spass=bandsuche,bandheld --posen=bs_brett,bs_vorn,bs_haus0,bs_haus4,bh_fenster,bh_tafel"},
+{"name":"falter","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --nohud --ecken=falter --posen=eck_"},
+{"name":"kh","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --wait=15 --lowq --spass=klangholz,konzert --posen=kh_bank,kh_fenster,kz_fenster"},
+{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"}]

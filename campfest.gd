@@ -223,8 +223,8 @@ func posen() -> void:
 			_aufraeumen()
 			rest = 0.0
 			ma.day_time = 0.45 if nm == "tag" else 0.95
-			ma._pose(feuer + Vector3(-9.0, 0.3, 0), feuer + Vector3(6.0, 5.0, 0), 0.3)
+			fk.konzert._kamera(feuer + Vector3(-15.0, 2.2, 0), feuer + Vector3(12.0, 17.0, 0))
 			seed(5)
 			for i in 3:
-				ma._firework_launch(feuer + Vector3(16.0, 0, (i - 1) * 9.0))
-			await get_tree().create_timer(2.9).timeout])
+				ma._firework_launch(feuer + Vector3(22.0, 0, (i - 1) * 12.0))
+			await get_tree().create_timer(2.6).timeout])
