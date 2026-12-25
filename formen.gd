@@ -10,7 +10,7 @@ const FORMEN := {  # Name -> [Größe, Einstellung Anzeigen, Einstellung Fenster
 	"3840x2160": [Vector2i(3840, 2160), 1.0, 1.0], "klein": [Vector2i(1920, 1080), 0.7, 0.7], "gross": [Vector2i(1920, 1080), 1.6, 1.5],
 	"deckgross": [Vector2i(1280, 800), 1.6, 1.5], "breitgross": [Vector2i(2560, 1080), 1.6, 1.5]}
 ## Mit --mobile: die Handy-Formen 16:9 bis 21:9, dazu eins mit Kamera-Loch und runden Ecken. Gemessen wird auch, wie groß die Knöpfe sind
-const HANDYS := {"16zu9": Vector2i(1280, 720), "18zu9": Vector2i(1440, 720), "19zu9": Vector2i(1560, 720), "20zu9": Vector2i(1600, 720), "21zu9": Vector2i(1680, 720), "loch": Vector2i(1600, 720)}
+const HANDYS := {"16zu9": Vector2i(1280, 720), "18zu9": Vector2i(1440, 720), "19zu9": Vector2i(1560, 720), "20zu9": Vector2i(1600, 720), "21zu9": Vector2i(1680, 720), "loch": Vector2i(1600, 720), "4zu3": Vector2i(960, 720)}
 const HANDY_MM := 65.0       # so hoch ist das Bild, wenn man es quer hält
 const KNOPF_MM := 7.45
 

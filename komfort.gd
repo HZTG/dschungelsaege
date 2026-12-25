@@ -315,8 +315,10 @@ func gespeichert() -> void:
 		main.ui_root.add_child(save_lbl)
 	var mk: Control = main.minikarte.karte if main.minikarte else null
 	save_lbl.offset_top = mk.offset_top - 34.0 if mk and mk.visible else -100.0  # über der Minikarte
-	if main.mobile and main.overlay_kind != "":
-		save_lbl.offset_top = -152.0  # über der Knopf-Leiste der Bücher
+	if main.mobile:  # unten rechts liegt der Axt-Knopf: links unter den Joystick
+		save_lbl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		save_lbl.offset_left = 18.0
+		save_lbl.offset_top = -62.0
 	save_lbl.text = "Gespeichert ✓"
 	save_lbl.modulate.a = 1.0
 	var tw := save_lbl.create_tween()
