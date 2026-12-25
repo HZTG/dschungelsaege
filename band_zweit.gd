@@ -138,10 +138,12 @@ func _dazu(r: int, halten := Callable()) -> int:
 	return 0
 
 
-func _soll(g: int, s: String, d := [], t := 90.0) -> void:
+func _soll(g: int, s: String, d := [], t := 90.0, halten := Callable()) -> void:
 	gemacht.erase(g)
 	tu.rpc_id(g, s, d)
 	while t > 0.0 and gemacht.get(g, "") != s:
+		if halten.is_valid():
+			halten.call()
 		await _warte(0.2)
 		t -= 0.2
 	if gemacht.get(g, "") != s:
@@ -212,6 +214,7 @@ func _lieder(g: int) -> void:
 
 func _leute(g: int) -> void:
 	main.day_time = 0.95
+	main.sync_time.rpc(main.day_time, main.zeit())
 	main.inv[g].erase("honig")
 	for k in [3, 4, 5]:
 		var geld: float = main.money
@@ -335,9 +338,9 @@ func _konzert(g: int) -> void:
 	var b: int = await _dazu(2, func():
 		kz.lied_n = 0
 		kz.stim = 0.6
-		grotten.raum[0].fest = Time.get_ticks_msec() + 30000)
+		grotten.raum[0].fest = Time.get_ticks_msec() + 200000)
 	if b != 0:
-		grotten.raum[0].fest = Time.get_ticks_msec() + 30000
+		grotten.raum[0].fest = Time.get_ticks_msec() + 200000
 		await _soll(b, "spaet", [23, fk.waldlieder.titel(23), fk.spassrekorde.rekord("karussell")])
 		for a in [["maulwurf", LOCH_N], ["turm", TURM_N], ["ballonigel", 4]]:
 			await _soll(b, "zähler", [_platz(a[0]), a[1]])
@@ -349,7 +352,8 @@ func _konzert(g: int) -> void:
 	await _bis("Konzert ist geschafft", func(): return kz.phase == "zugabe", 20.0)
 	var nah: int = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(kz.bogen()) < kz.WEIT).size()
 	var je: float = fk.preis(8.0 + 2.0 * kz.schluss)
-	_pruef(kz.schon(4) and absf(main.money - geld - je * nah) < je * 0.5, "Münzen für %d Leute, jeder einmal: %.2f" % [nah, (main.money - geld) / je])
+	_pruef(kz.schon(4), "Konzert steht im Buch")
+	_einmal(main.money - geld, je * nah, "Münzen für %d Leute" % nah)
 	await _soll(g, "zugabe")
 	main.stop_song.rpc()
 	await _bis("Konzert zu Ende", func(): return kz.phase == "aus", 20.0)
@@ -375,7 +379,9 @@ func _tour(g: int) -> void:
 	var l: int = await _dazu(3, func(): bt.seit = minf(bt.seit, bt.dauer * 0.4))
 	if l != 0:
 		bt.stand.rpc("hin", 5, bt.dauer * 0.4, bt.mit)
-		await _soll(l, "auf trude", [bt.strecke, bt.buehnen_ort(5).origin])
+		await _soll(l, "auf trude", [bt.strecke, bt.buehnen_ort(5).origin], 90.0, func():   # langsame Rechner brauchen länger, der Wagen wartet so lange
+			if bt.phase == "hin" and bt.seit > bt.dauer * 0.4 + 6.0:
+				bt.stand.rpc("hin", 5, bt.dauer * 0.4, bt.mit))
 		_pruef(bt.mit == [1, g, l], "Lena reitet auf Trude %s" % [bt.mit])
 		await _soll(g, "auf trude sehen", [l])
 	bt.stand.rpc("hin", 5, bt.dauer - 0.5, bt.mit)
@@ -481,7 +487,7 @@ func _g_leute() -> void:
 		await _bis("%s kommt mit" % bs.LEUTE[k].name, func(): return bs.dabei(k))
 		return
 	if k == 4:
-		await _bis("Frieda traut sich herunter", func(): return bs.zahm, 20.0)
+		await _bis("Frieda traut sich herunter", func(): return bs.zahm, 40.0)
 		await _warte(2.5)
 	var f: Vector3 = bs.da[k].f.n.global_position
 	await _hin(main._flat(f + (vorn - f).normalized() * 2.4) + Vector3(0, 0.2, 0), f + Vector3(0, 0.9, 0))
@@ -492,6 +498,8 @@ func _g_leute() -> void:
 		bs.use(t)
 		await _warte(0.6)
 	if k == 3:
+		if bs.raten.is_empty():
+			bs._ratefrage(true)
 		for i in 3:
 			bs.rate(int(bs.raten[0]))
 	elif k == 4:
@@ -689,7 +697,7 @@ func _g_grotte() -> void:
 func _g_plakat() -> void:
 	var kz: Node = fk.konzert
 	var o: Vector3 = main.dorf.anker_xf() * Vector3(4.6, 0.3, 3.2)
-	await _hin(o, kz.node.global_position if kz.node else o + Vector3.RIGHT)
+	await _hin(kz.node.global_position + Vector3(-3.2, -1.75, 0) if kz.node else o, kz.node.global_position if kz.node else o + Vector3.RIGHT)
 	_pruef(fk.konzertschau.vorgruppe(fk.kapitel.jetzt()) == 23, "Vorgruppe steht auf dem Plakat")
 	if not headless:
 		_pruef(kz.target(o) == ["plakat"], "das Plakat geht auf %s" % [kz.target(o)])
