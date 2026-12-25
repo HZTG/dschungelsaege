@@ -1,1 +1,0 @@
-FERTIG code=abbruch vor dem Lauf
