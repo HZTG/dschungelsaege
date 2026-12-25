@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 194
-Bäume: 221968  ms: 4021
-Welt gebaut in 9284 ms
+Bäume: 221968  ms: 3030
+Welt gebaut in 7814 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8487' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8488' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -31,4 +31,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=38
+FERTIG code=0 sekunden=36
