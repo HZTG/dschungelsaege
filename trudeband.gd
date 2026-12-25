@@ -187,6 +187,7 @@ func posen() -> void:
 		main.day_time = 0.45
 		main.unlocked_zone = maxi(main.unlocked_zone, 12)
 		main.prog["spaet"] = {"trude": 1}
+		await get_tree().create_timer(20.0).timeout   # bis der Kapitel-Film vorbei ist
 		fk.bandtour.stand("laden", 5, 0.0, [])
 		var p := punkt(meter())
 		main._pose(p + Vector3(2.5, 0.3, 13.0), p + Vector3(0, 1.0, 0), -0.1)
