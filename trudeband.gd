@@ -189,7 +189,7 @@ func posen() -> void:
 		main.prog["spaet"] = {"trude": 1}
 		fk.bandtour.stand("laden", 5, 0.0, [])
 		var p := punkt(meter())
-		main._pose(p + Vector3(3.0, 0.3, 12.0), p + Vector3(0, 1.0, 0), -0.1)
+		main._pose(p + Vector3(2.5, 0.3, 13.0), p + Vector3(0, 1.0, 0), -0.1)
 		await get_tree().create_timer(3.0).timeout
 		fk.bandtour.seit = 0.0
 		alt = Vector3.INF])
