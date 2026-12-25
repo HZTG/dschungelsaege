@@ -247,9 +247,9 @@ func _process(delta: float) -> void:
 			_bewegen(i, gebaut[i], delta)
 
 
-## Steht hier etwas im Weg von Gras und Büschen? (funktionen.frei_halten)
-func frei(p: Vector3) -> bool:
-	return st().get("da", {}).values().any(func(e): return Vector2(p.x - float(e[0]), p.z - float(e[1])).length() < 1.6)
+## Steht hier etwas im Weg von Gras, Büschen und neuen Häusern? (funktionen.frei_halten, musikanten._frei)
+func frei(p: Vector3, r := 1.6) -> bool:
+	return (st().get("da", {}).values() + ([akt().o] if not akt().is_empty() else [])).any(func(e): return Vector2(p.x - float(e[0]), p.z - float(e[1])).length() < r)
 
 
 ## Was in der Nähe ist, wird gebaut, alles andere verschwindet

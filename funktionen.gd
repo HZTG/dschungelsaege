@@ -31,6 +31,7 @@ var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Ga
 var polaroid: Node
 var mitspieler: Node         # Update 159: Bilder-Wand und Hütten der Freunde
 var momente: Node      # Update 162: Bilder der besten Momente
+var spassrekorde: Node # Update 198: Rekorde der zwölf großen Spaß-Dinge
 var lustig: Node       # Quatsch-Medaillen
 var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
 var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
@@ -71,6 +72,11 @@ var konzert: Node           # einmal im Kapitel vor vollem Platz
 var bandsuche: Node         # drei Musiker im Wald überreden
 var spaetfenster: Node      # Update 180: Fenster der späten Orte
 var klangholz: Node         # Instrumente aus eigenem Holz
+var wanderstempel: Node    # Update 198: zurück zu gefundenen geheimen Orten
+var trudeband: Node        # Update 198: Schildkröte Trude trägt der Band die schweren Sachen
+var konzertschau: Node     # Update 198: jedes Konzert ist anders, Vorgruppe aus dem Wald
+var waldlieder: Node       # Update 198: Lieder aus dem Wald für die Band
+var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
 var bandtour: Node          # der Bandwagen fährt zu den Rastlagern
 var karaoke: Node           # Update 169 Spaß zusammen (Grundlage spassort.gd)
 var bowling: Node
@@ -144,7 +150,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["inseldorf", "campbesuch", "radiospur", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
@@ -165,17 +171,18 @@ func _ready() -> void:
 			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
-			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"],
+			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["andenken", "res://andenken.gd", "Andenken"], ["entdeckerwand", "res://entdeckerwand.gd", "EntdeckerWand"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["radiospur", "res://radiospur.gd", "RadioSpur"], ["campbesuch", "res://campbesuch.gd", "CampBesuch"], ["inseldorf", "res://inseldorf.gd", "InselDorfLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"],
+			["andenken", "res://andenken.gd", "Andenken"], ["entdeckerwand", "res://entdeckerwand.gd", "EntdeckerWand"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["radiospur", "res://radiospur.gd", "RadioSpur"], ["campbesuch", "res://campbesuch.gd", "CampBesuch"], ["inseldorf", "res://inseldorf.gd", "InselDorfLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["wuensche", "res://wuensche.gd", "Wuensche"], ["spassrekorde", "res://spassrekorde.gd", "SpassRekorde"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
 		n.set("fk", self)
 		add_child(n)
+		n.set_meta("wo", d[0])
 		set(d[0], n)
 		module.append(n)
 	sprechblasen = SPRECHBLASEN.new()
@@ -324,7 +331,15 @@ const SPASS_TIPPS := [
 	["konzert", "Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspiel-Platz gut trifft, holt den fünften Stern."],
 	["bandsuche", "Tipp: Dachs Dudo, Igel Ivo und Häsin Hanni üben im Wald. Geh der Musik nach, dann findest du sie."],
 	["klangholz", "Tipp: In der Klangwerkstatt klingt jedes Holz anders. Klopf erst an, bevor du baust."],
+	["klangholz", "Tipp: Deine Instrumente aus der Klangwerkstatt darfst du auch vor der Bühne nehmen. Dann spielst du damit in der Band."],
+	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 13 wieder auf den Zettel am Konzert-Bogen."],
+	["bandsuche", "Tipp: Dudo, Ivo und Hanni leihen dir vor der Bühne ihre Pauke, ihre Flöte und ihr Mikrofon."],
 	["bandtour", "Tipp: Auf dem Bandwagen ist hinten eine Bank. Zwei Leute können zum Rastlager mitfahren."],
+	["konzert", "Tipp: Für das große Konzert dürft ihr euch zwei Lieder aussuchen. Kennt ihr ein Lied aus dem Kapitel, kommt sein Musiker als Vorgruppe."],
+	["trudeband", "Tipp: Wenn die Band auf Tour geht, trägt Trude die Trommeln. Auf ihrem Rücken ist Platz für zwei."],
+	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],
+	["buehne", "Tipp: Jeder Stern an der Notenbahn und beim Konzert zählt für die Bühne. Fritz hängt bald etwas Neues an den Bogen."],
+	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
 ## Update 170: Tipps der Orte aus neuort.gd (erst wenn sie da sind)
@@ -802,7 +817,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "museum", "aufstellen"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

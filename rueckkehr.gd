@@ -328,7 +328,25 @@ func alles() -> Array:
 		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
 		["item_fossil", "Museum", fk.museum.gesamt(), _museum_alle(), "Bringt eure Funde zum Kurator."],
 		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return ([m.my_name] + m.stats.keys()).any(func(n): return m.geschichten.badge_has(b[0], str(n)))).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
-		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]]
+		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]] + neue()
+
+
+## Update 198: was es sonst noch zu entdecken gibt. Zeilen gehören hier unten hin, die Liste oben ist der alte Stand (_festhalten)
+func neue() -> Array:
+	var p: Dictionary = main.prog
+	var bl := 0  # das Blätter-Album hat jeder für sich, fürs Team zählt das vollste
+	for n in p.get("blatt", {}):
+		bl = maxi(bl, fk.natur.blaetter.zahl(n))
+	var ecken_n: int = main.draussen.ecken.plaetze().size()
+	return [["x_lichtung", "Geheime Orte", mini(ecken_n, maxi(main.draussen.ecken.zahl_gefunden(), int(p.get("eck", {}).get("best", 0)))), ecken_n, "Im Wald leuchtet ein Fragezeichen, wenn einer in der Nähe ist."],
+		["f_sprechen", "Geschichten der Zonen-Leute", range(1, main.MAX_ZONE + 1).filter(func(z): return fk.zonenleute.fertig(z)).size(), main.MAX_ZONE, "In jeder Zone braucht jemand Hilfe."],
+		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
+		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
+		["katze", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
+		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
+		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
+		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
+		["ww_sumo", "Bronze an den Spaß-Dingen", fk.spassrekorde.DINGE.keys().filter(func(wo): return fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size(), "Neben jedem großen Ding hängt eine Rekord-Tafel."]]
 
 
 func _museum_alle() -> int:
@@ -338,12 +356,26 @@ func _museum_alle() -> int:
 	return n
 
 
+## Wer die 100 Prozent einmal hatte, behält sie: Neues zum Entdecken nimmt niemandem etwas weg (prog.hundert, der Host merkt es sich)
 func prozent() -> float:
+	return 100.0 if int(main.prog.get("hundert", 0)) == 1 else _schnitt(alles())
+
+
+static func _schnitt(l: Array) -> float:
 	var s := 0.0
-	var l := alles()
 	for e in l:
 		s += clampf(float(e[2]) / maxf(1.0, float(e[3])), 0.0, 1.0)
 	return 100.0 * s / l.size()
+
+
+## Host: alte Spielstände zählen beim ersten Laden noch einmal nach der alten Liste, der verrückte Modus gab es auch nur mit 100 Prozent
+func _festhalten() -> void:
+	if int(main.prog.get("hundert", 0)) == 1:
+		return
+	var l := alles()
+	if not main.prog.has("hundert"):
+		l = l.slice(0, l.size() - neue().size())
+	main.prog["hundert"] = int(_schnitt(l) > 99.99 or main.draussen.insel.runde.wild())
 
 
 func inhalt(ob: Control) -> void:
@@ -379,11 +411,23 @@ func _process(delta: float) -> void:
 		return
 	acc = 0.0
 	daten("da")
+	_festhalten()
 	_host()
 
 
 func selbsttest() -> Array:
 	var f := []
+	var hundert: Variant = main.prog.get("hundert")  # Update 198: alte 100 Prozent bleiben, auch wenn die Liste wächst
+	main.prog["hundert"] = 1
+	if prozent() < 100.0 or neue().any(func(e): return int(e[3]) < 5):
+		f.append("rueckkehr 100 Prozent %s" % [neue()])
+	main.prog["hundert"] = 0
+	_festhalten()
+	if int(main.prog.hundert) != 0 or prozent() >= 100.0:
+		f.append("rueckkehr 100 Prozent zu früh")
+	main.prog.erase("hundert")
+	if hundert != null:
+		main.prog["hundert"] = hundert
 	var alt := [main.prog.get("heute", {}).duplicate(true), main.prog.get("da", {}).duplicate(true), main.unlocked_zone, main.stats.duplicate(true), main.money, fk.momente.liste().duplicate(true)]
 	main.unlocked_zone = 6
 	main.stats = {"Testhilde": {"baeume": 40}}

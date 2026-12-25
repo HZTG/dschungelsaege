@@ -307,6 +307,7 @@ func _innen() -> void:
 	# Maskenhaus
 	for i in 6:
 		teile["ma%d" % i] = _h("m", "Maske" + MASKEN[i][0], _haken(i))
+		teile["hk%d" % i] = fk.rolle(innen, 0.11, 0.16, haus("m", _haken(i) + Vector3(0, 0, 0.04)), Color(0.93, 0.72, 0.32), 10, Vector3(PI / 2, HAEUSER.m[3], 0))  # leerer Haken: nur er leuchtet beim Hinschauen
 	# Dorfplatz
 	fk.teil(innen, D, "DorfFeuer", FEUER)
 	for i in 4:
@@ -543,6 +544,7 @@ func stand(d: Dictionary, fang_alter: float) -> void:
 func _masken_zeigen() -> void:
 	for i in 6:
 		teile["ma%d" % i].visible = not i in s.masken.values()
+		teile["hk%d" % i].visible = i in s.masken.values()
 
 
 func _sagt(wer: String, text: String, sek := 4.5) -> void:

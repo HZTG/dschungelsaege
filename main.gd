@@ -787,6 +787,10 @@ func _ready() -> void:
 			var az: Node = load("res://alle_zweit.gd").new()
 			az.main = self
 			add_child(az)
+		elif arg == "--dorfzwei":  # Runde 196: Dorf, Kullers Turm, Rätsel aus dem Radio, Besuch und Wand mit zwei Gästen
+			var dz: Node = load("res://dorf_zweit.gd").new()
+			dz.main = self
+			add_child(dz)
 		elif arg == "--spaetzwei":  # wer später dazukommt, sieht, was schon läuft
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
