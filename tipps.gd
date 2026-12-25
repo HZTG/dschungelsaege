@@ -157,6 +157,7 @@ const TIPPS := {
 		"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
 		"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 		"Tipp: Möbel, die du im Camp aufstellst, können nur du und der Gastgeber wieder einpacken.",
+		"Tipp: Mit jeder neuen Zone wird vieles billiger. Hast du kurz davor eingekauft, bekommst du den Unterschied zurück.",
 		"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
 		"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
 		"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
@@ -279,6 +280,9 @@ const TIPPS := {
 	],
 	14: [
 		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
+	],
+	15: [
+		"Tipp: Ab Zone 15 stehen im Wald große Dinge für viel Geld. Jedes hat seine eigenen Bau-Kapis. Hämmer am Brett mit [E] mit, dann werden sie viel schneller fertig.",
 	],
 	20: [
 		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid.",

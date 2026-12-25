@@ -7524,6 +7524,7 @@ func req_buy(kind: String) -> void:
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
+	rueckgabe.neue_zone() if kind == "zone" else rueckgabe.kurz_vorher(kind, price)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
 	if not schmiede2.still:
@@ -8629,6 +8630,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 		_tell(sender, "%s kostet %s Geld." % [PIECES[type].name, fmt(geld)])
 		return
 	money -= geld
+	rueckgabe.kurz_vorher("deko", geld)
 	wood_store -= cost
 	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, clampf(snappedf(pos.y, 0.05), 0.0, 40.0), roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
 	next_piece += 1
@@ -9676,6 +9678,7 @@ func req_prestige() -> void:
 	won = false
 	prog["rxp"] = 0.0
 	prog["boni0"] = boni_fest()
+	rueckgabe.frisch = []
 	prog.erase("waechter")  # sonst wären alle Hecken bis Zone 25 sofort offen
 	double_until = 0.0
 	hain_open = false
@@ -15444,6 +15447,7 @@ func req_upg(k: String) -> void:
 		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
+	rueckgabe.kurz_vorher(rueckgabe.KARTE + k, price, rueckgabe.karte_danach(k))
 	if not prog.has("upg"):
 		prog.upg = {}
 	prog.upg[k] = u(k) + 1
@@ -17231,6 +17235,7 @@ func req_schrein_up() -> void:
 		_tell(_sender(), geld_fehlt(price))
 		return
 	money -= price
+	rueckgabe.kurz_vorher("schrein", price)
 	prog.schrein = schrein_lvl() + 1
 	_ensure_orders()
 	_send_team(0, "Schreinerei ist jetzt Stufe %d! Neue Möbel freigeschaltet." % schrein_lvl())

@@ -2,7 +2,8 @@ extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
 ## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in drei bis fünf Teilen: Nach jedem Teil hämmern die
-## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Stand: prog.wubau {teil: {id: n}, t: Rest in s}
+## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Wer mithämmert, macht es schneller.
+## Update 197: jedes Brett hat seine eigene Uhr. Stand: prog.wubau {teil: {id: n}, uhr: {wo: Rest in s}}
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
 
@@ -65,6 +66,8 @@ const GLANZ := {
 const GLANZ_TEILE := 4
 const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0, 0.3, 0.5), Color(0.3, 0.8, 0.25)]  # Runde 2 Gold, dann Eisblau, Rosa, Grün, wieder Gold
 const BAUZEIT := 720.0
+const SCHLAG := 2.0          # Sekunden, die ein Hammerschlag spart: allein ist ein Teil nach gut einer Minute fertig, zu zweit in der Hälfte
+const SCHLAG_MS := 200
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
@@ -77,6 +80,7 @@ var headless := DisplayServer.get_name() == "headless"
 var bretter := {}            # wo -> {n, id, name, wozu, preis}
 var takt := 0.0
 var hieb := 0.0
+var schlag_ms := {}          # Host: Spieler -> letzter Schlag, "ich" beim Spieler selbst
 var glanz_stoffe := {}       # wo -> Material für die Farbe obendrauf
 
 
@@ -144,9 +148,18 @@ func teile(id: String) -> int:
 	return int(main.prog.get("wubau", {}).get("teil", {}).get(id, 0))
 
 
-## Minuten, bis die Bau-Kapis das nächste Teil annehmen, 0 = jetzt
-func bau_min() -> int:
-	return ceili(float(main.prog.get("wubau", {}).get("t", 0.0)) / 60.0)
+## Sekunden, bis die Bau-Kapis an diesem Ort das nächste Teil annehmen, 0 = jetzt
+func rest(wo: String) -> float:
+	return float(main.prog.get("wubau", {}).get("uhr", {}).get(wo, 0.0))
+
+
+func bau_min(wo: String) -> int:
+	return ceili(rest(wo) / 60.0)
+
+
+## Ein Teil ist in Arbeit, hier kann man mithämmern
+func hilfe(id: String) -> bool:
+	return teile(id) > 0 and rest(eintrag(id)[3]) > 0.0
 
 
 ## Hier steht das Brett, vorne ist -Z
@@ -175,12 +188,12 @@ func karte() -> Array:
 
 ## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)
 func offen() -> Array:
-	return [] if bau_min() > 0 else orte().map(naechster).filter(func(id): return id != "")
+	return orte().filter(func(wo): return rest(wo) <= 0.0).map(naechster).filter(func(id): return id != "")
 
 
 func _process(delta: float) -> void:
 	takt -= delta
-	if main and main.in_game and bau_min() > 0:
+	if main and main.in_game and not main.prog.get("wubau", {}).get("uhr", {}).is_empty():
 		_bauen(delta)
 	if takt > 0.0 or main == null or not main.in_game or main.local_player == null or main.draussen == null:
 		return
@@ -196,7 +209,7 @@ func _process(delta: float) -> void:
 		if da and not bretter.has(wo):
 			_brett(wo, id)
 		if da and bretter[wo].has("preis"):
-			var warten := bau_min()
+			var warten := bau_min(wo)
 			bretter[wo].preis.modulate = Color(1.0, 0.95, 0.8) if warten > 0 else Color(0.78, 1.0, 0.5) if main.money >= preis(id) else Color(1.0, 0.74, 0.45)
 			main.baustellen._text(bretter[wo].preis, _preis_text(id, warten), 1.5, 0.36)
 			if bretter[wo].has("kapi"):
@@ -211,16 +224,21 @@ func _preis_text(id: String, warten: int) -> String:
 
 ## Die Bau-Kapis arbeiten: Zeit läuft, der Hammer schlägt. Beim Host ruft am Ende jemand, dass es weitergeht.
 func _bauen(delta: float) -> void:
-	var w: Dictionary = main.prog.wubau
-	w["t"] = maxf(0.0, float(w.t) - delta)
-	if float(w.t) <= 0.0 and multiplayer.is_server():
+	var uhr: Dictionary = main.prog.wubau.uhr
+	var fertig := []
+	for wo in uhr.keys():
+		uhr[wo] = float(uhr[wo]) - delta
+		if uhr[wo] <= 0.0:
+			uhr.erase(wo)
+			fertig.append(naechster(wo))
+	if not fertig.is_empty() and multiplayer.is_server():
 		main.sync_prog.rpc(main.prog)
-		for id in offen():
-			if teile(id) > 0:
+		for id in fertig:
+			if id != "" and teile(id) > 0:
 				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(eintrag(id)[0]), teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
-		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
+		if rest(wo) <= 0.0 or not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
 			continue
 		var k: Node3D = bretter[wo].kapi
 		var x := fmod(hieb, 0.9) / 0.9
@@ -253,7 +271,7 @@ func _brett(wo: String, id: String) -> void:
 	fk.kiste(n, Vector3(1.36, 0.92, 0.02), Vector3(0, 1.37, 0.0), Color(0.33, 0.2, 0.1))  # Update 195: Rückwand, sonst laufen helle Lücken durch die Schrift
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
 	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
-	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min()), Vector3(0, 1.06, -0.115), 1.5, 0.36)
+	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min(wo)), Vector3(0, 1.06, -0.115), 1.5, 0.36)
 
 
 ## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
@@ -321,8 +339,9 @@ func req_kaufen(id: String) -> void:
 	var p = main._player(s)
 	if p == null or main._flat(p.global_position).distance_to(main._flat(ort(eintrag(id)[3]).origin)) > REICH:
 		return
-	if bau_min() > 0:
-		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
+	var warten := bau_min(eintrag(id)[3])
+	if warten > 0:
+		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % warten)
 		return
 	if main.money < preis(id):
 		main._tell(s, main.geld_fehlt(preis(id)))
@@ -334,7 +353,8 @@ func req_kaufen(id: String) -> void:
 func kaufen(id: String, wer: String) -> void:
 	main.money -= preis(id)
 	var w: Dictionary = main.prog.get_or_add("wubau", {})
-	w["t"] = BAUZEIT
+	w.erase("t")  # bis Update 196 gab es nur eine Uhr für alle
+	w.get_or_add("uhr", {})[eintrag(id)[3]] = BAUZEIT
 	var n := teile(id) + 1
 	w.get_or_add("teil", {})[id] = n
 	if n < alle_teile(id):
@@ -414,13 +434,49 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	if bau_min() > 0:
-		return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
+	var warten := bau_min(eintrag(t[0])[3])
+	if hilfe(t[0]):
+		return "[E] Mithämmern   (%s: noch %d Min)" % [tr(eintrag(t[0])[0]), warten]
+	if warten > 0:
+		return "Die Bau-Kapis arbeiten noch %d Minuten." % warten
 	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(eintrag(t[0])[0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
 
 
 func use(t: Array) -> void:
-	req_kaufen.rpc_id(1, t[0])
+	if not hilfe(t[0]):
+		req_kaufen.rpc_id(1, t[0])
+		return
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - int(schlag_ms.get("ich", 0)) < SCHLAG_MS:
+		return
+	schlag_ms["ich"] = jetzt
+	req_hau.rpc_id(1, t[0])
+	main.local_player.hammer_t = 0.35
+	var o: Vector3 = ort(eintrag(t[0])[3]) * Vector3(0, 1.3, -0.2)
+	main.play_sfx("hammer", o, -9.0, randf_range(0.9, 1.2))
+	main.chips(o, Color(0.85, 0.68, 0.42), 6)
+
+
+## Ein Hammerschlag am Brett, auch von mehreren zugleich
+@rpc("any_peer", "call_local", "unreliable")
+func req_hau(id: String) -> void:
+	if not multiplayer.is_server() or not gibt_es(id) or not hilfe(id):
+		return
+	var wo: String = eintrag(id)[3]
+	var s: int = main._sender()
+	var p = main._player(s)
+	var jetzt := Time.get_ticks_msec()
+	if p == null or jetzt - int(schlag_ms.get(s, 0)) < SCHLAG_MS or main._flat(p.global_position).distance_to(main._flat(ort(wo).origin)) > REICH:
+		return
+	schlag_ms[s] = jetzt
+	main.prog.wubau.uhr[wo] = maxf(0.01, rest(wo) - SCHLAG)  # fertig macht es _bauen
+	stand.rpc(wo, rest(wo))
+
+
+@rpc("authority", "call_remote", "unreliable")
+func stand(wo: String, r: float) -> void:
+	if rest(wo) > 0.0:
+		main.prog.wubau.uhr[wo] = r
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -459,17 +515,39 @@ func selbsttest() -> Array:
 			req_kaufen(id)
 			main.money += preis(id)
 			req_kaufen(id)  # die Bau-Kapis arbeiten noch
-			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or not offen().is_empty() or bau_min() != 12:
+			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or id in offen() or bau_min(wo) != 12:
 				f.append("wunsch %s Teil %d" % [id, n + 1])
 			_bauen(BAUZEIT)
-			if bau_min() > 0 or not id in offen():
+			if bau_min(wo) > 0 or not id in offen():
 				f.append("wunsch %s baut nicht weiter" % id)
 		main.money = preis(id) + 5.0
 		req_kaufen(id)
-		main.prog.get("wubau", {})["t"] = 0.0
+		main.prog.get("wubau", {}).get("uhr", {}).clear()
 		req_kaufen(id)
 		if not hat(id) or absf(main.money - 5.0) > 0.01:
 			f.append("wunsch %s kauft falsch, übrig %.1f" % [id, main.money])
+	# Zwei Bretter zugleich, und mithämmern spart Zeit nur an dem einen
+	main.prog.erase("wubau")
+	main.prog.erase("wuensche")
+	main.money = 1.0e30
+	kaufen("krabbe", "Test")
+	if "krabbe" in offen() or not "sumo" in offen():
+		f.append("wunsch: ein Brett hält die anderen auf")
+	kaufen("sumo", "Test")
+	lp.global_position = ort("krabbe") * Vector3(0, 0.1, -1.5)
+	schlag_ms = {}
+	req_hau("krabbe")
+	req_hau("krabbe")  # zu schnell
+	req_hau("sumo")    # zu weit weg
+	if absf(rest("krabbe") - (BAUZEIT - SCHLAG)) > 0.01 or rest("sumo") != BAUZEIT or not prompt(["krabbe"]).begins_with("[E] Mit"):
+		f.append("wunsch: Hammer %s" % [main.prog.wubau])
+	_bauen(BAUZEIT - SCHLAG)
+	if rest("krabbe") > 0.0 or absf(rest("sumo") - SCHLAG) > 0.01:
+		f.append("wunsch: Uhren laufen falsch %s" % [main.prog.wubau])
+	main.prog.erase("wubau")
+	main.prog.erase("wuensche")
+	for id in LISTE:
+		_merken(id)
 	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 26).map(func(q): return main.fmt(main.zone_preis_fest(q))))
 	if not offen().is_empty():
 		f.append("wunsch bleibt offen %s" % [offen()])
@@ -521,7 +599,7 @@ func posen() -> void:
 			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
 			main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
 			main.prog["wuensche"] = {}
-			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "t": 480.0}
+			main.prog["wubau"] = {"teil": {naechster(wo): 1}, "uhr": {wo: 480.0}}
 			for i in 2:
 				main._pose(ort(wo) * Vector3(1.0, 0.2, -4.5), ort(wo) * Vector3(1.0, 1.2, 0), 0.05)
 				main.zonen.sofort(ort(wo).origin)
@@ -550,7 +628,7 @@ func posen() -> void:
 			for id in LISTE:
 				main.prog.wuensche[id] = true
 			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2}
-			main.prog["wubau"] = {"teil": {} if wo == "elefant" else {"glanz_" + wo: 2}, "t": 0.0}
+			main.prog["wubau"] = {"teil": {} if wo == "elefant" else {"glanz_" + wo: 2}}
 			if CAMP.has(wo) and fk.get(wo).node == null:
 				fk.get(wo).errichten(false)
 			var o := ort(wo)
