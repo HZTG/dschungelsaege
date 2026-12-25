@@ -1,7 +1,7 @@
 // Update 195: bemalt ein großes Spaß-Ding ab Runde 2 von unten nach oben (wuensche.gd). Liegt als zweite Schicht über dem Ding, Farben und
-// Muster darunter bleiben zu sehen.
+// Muster darunter bleiben zu sehen. cull_disabled: manche Modelle (Elefant, Karussell-Tiere) haben umgedrehte Flächen.
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_never, diffuse_lambert_wrap, specular_disabled, shadows_disabled;
+render_mode blend_mix, cull_disabled, depth_draw_never, diffuse_lambert_wrap, specular_disabled, shadows_disabled;
 
 uniform vec4 neu : source_color = vec4(1.0);
 uniform vec4 alt : source_color = vec4(0.0);
