@@ -163,7 +163,7 @@ for s, n_ in ((-1, "KullerArmL"), (1, "KullerArmR")):
 neu([loft_z([(0.17, 0.27, 0.27, 0.27, 0.0), (0.3, 0.255, 0.25, 0.26, 0.0), (0.4, 0.15, 0.15, 0.15, 0.0), (0.42, 0.02, 0.02, 0.02, 0.0)], GOLD, 12), loft_z([(0.15, 0.31, 0.33, 0.3, 0.0), (0.19, 0.3, 0.32, 0.29, 0.0)], GOLD, 12), form(stern(0.09), 0.05, (0, 0.27, 0.29), CREME)], "KullerHelm")
 # Korb-Aufzug vorn, Seil hängt am Ausleger
 neu([dreh([(0.32, 0), (0.46, 0.12), (0.52, 0.42), (0.5, 0.45)], STR2, 10, deckel=False), rohr([(cos(a) * 0.52, sin(a) * 0.52, 0.44) for a in [k * tau / 10 for k in range(11)]], 0.045, WD, 5, False)] + [balken((cos(a) * 0.5, sin(a) * 0.5, 0.45), (0, 0, 1.7), 0.02, SEIL, 4) for a in (0.5, 2.6, 4.7)], "KbKorb")
-neu([rohr([P(0, 1.6, 12.6), P(0, 2.6, 13.6), P(0, 3.45, 13.75)], [0.2, 0.15, 0.1], LOG, 7), dreh([(0.22, -0.05), (0.16, 0), (0.22, 0.05)], WD, 10, (0, 0, 0))] , "KbAusleger")
+neu([rohr([P(0, 1.6, 12.3), P(0, 3.0, 14.0), P(0, 5.15, 14.4)], [0.24, 0.18, 0.11], LOG, 7), dreh([(0.22, -0.05), (0.16, 0), (0.22, 0.05)], WD, 10, (0, 0, 0))] , "KbAusleger")
 teile["KbAusleger"].data.transform(Matrix.Identity(4))
 # Pult vorn: Schale für die Kugel, zwei Hebel mit Bildern, Tafel mit vier Feldern
 p = [box((2.7, 0.5, 0.12), (0, 0, 0.95), WM, 0.03), box((2.5, 0.12, 0.7), (0, 0.0, 0.55), WD, 0.02)] + [rohr([(x, 0, 0), (x * 0.97, 0, 0.95)], [0.12, 0.09], LOG, 7) for x in (-1.15, 1.15)]
