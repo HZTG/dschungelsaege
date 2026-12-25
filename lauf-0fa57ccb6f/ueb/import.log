@@ -1708,7 +1708,6 @@ reimport: begin: (Re)Importing Assets steps: 29
 	reimport: step 9: pc_teil30.png
 	reimport: step 10: pc_teil29.png
 	reimport: step 11: pc_teil28.png
-	reimport: step 12: pc_teil27.png
 	reimport: step 13: pc_teil15.png
 	reimport: step 14: pc_teil14.png
 	reimport: step 15: pc_teil13.png
@@ -1727,7 +1726,7 @@ reimport: begin: (Re)Importing Assets steps: 29
 	reimport: step 28: pc_teil0.png
 	reimport: step 29: Finalizing Asset Import...
 reimport: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 429
+update_script_paths_documentation: begin: Updating scripts documentation steps: 430
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
 	update_script_paths_documentation: step 2: noten.gd
@@ -2051,61 +2050,61 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 320: spaet_schmiede.gd
 	update_script_paths_documentation: step 321: spaet_trude.gd
 	update_script_paths_documentation: step 322: spaet_wal.gd
-	update_script_paths_documentation: step 323: spassort.gd
-	update_script_paths_documentation: step 324: speicher.gd
-	update_script_paths_documentation: step 325: spiegelteich.gd
-	update_script_paths_documentation: step 326: spiel6.gd
-	update_script_paths_documentation: step 327: spiel.gd
-	update_script_paths_documentation: step 328: sprache.gd
-	update_script_paths_documentation: step 329: sprechblasen.gd
-	update_script_paths_documentation: step 330: stammkunden.gd
-	update_script_paths_documentation: step 331: stand.gd
-	update_script_paths_documentation: step 332: startmenu.gd
-	update_script_paths_documentation: step 333: stationen.gd
-	update_script_paths_documentation: step 334: sternhimmel.gd
-	update_script_paths_documentation: step 335: sternrakete.gd
-	update_script_paths_documentation: step 336: sternwarte.gd
-	update_script_paths_documentation: step 337: stoerer.gd
-	update_script_paths_documentation: step 338: sturbaum.gd
-	update_script_paths_documentation: step 339: sumo.gd
-	update_script_paths_documentation: step 340: tagesding.gd
-	update_script_paths_documentation: step 341: talentbaum.gd
-	update_script_paths_documentation: step 342: tauziehen.gd
-	update_script_paths_documentation: step 343: taverne.gd
-	update_script_paths_documentation: step 344: team.gd
-	update_script_paths_documentation: step 345: teamtag.gd
-	update_script_paths_documentation: step 346: tempel.gd
-	update_script_paths_documentation: step 347: tiefe.gd
-	update_script_paths_documentation: step 348: tierbuch.gd
-	update_script_paths_documentation: step 349: tiere.gd
-	update_script_paths_documentation: step 350: tierfigur.gd
-	update_script_paths_documentation: step 351: tierfutter.gd
-	update_script_paths_documentation: step 352: tierhof.gd
-	update_script_paths_documentation: step 353: tierlehre.gd
-	update_script_paths_documentation: step 354: tipps.gd
-	update_script_paths_documentation: step 355: totems.gd
-	update_script_paths_documentation: step 356: touch.gd
-	update_script_paths_documentation: step 357: trampolin.gd
-	update_script_paths_documentation: step 358: trupp.gd
-	update_script_paths_documentation: step 359: tutlauf.gd
-	update_script_paths_documentation: step 360: tutorial.gd
-	update_script_paths_documentation: step 361: ueberspiel.gd
-	update_script_paths_documentation: step 362: ui_seele.gd
-	update_script_paths_documentation: step 363: ui_werte.gd
-	update_script_paths_documentation: step 364: umzug.gd
-	update_script_paths_documentation: step 365: unterholz.gd
-	update_script_paths_documentation: step 366: updatepruef.gd
-	update_script_paths_documentation: step 367: upgfenster.gd
-	update_script_paths_documentation: step 368: verborgen.gd
-	update_script_paths_documentation: step 369: verb_ding.gd
-	update_script_paths_documentation: step 370: verb_dorf.gd
-	update_script_paths_documentation: step 371: verb_karte.gd
-	update_script_paths_documentation: step 372: verb_labyrinth.gd
-	update_script_paths_documentation: step 373: verb_tuer.gd
-	update_script_paths_documentation: step 374: verb_wurzel.gd
-	update_script_paths_documentation: step 375: vermittlung.gd
-	update_script_paths_documentation: step 376: viertel.gd
-	update_script_paths_documentation: step 377: w196.gd
+	update_script_paths_documentation: step 323: spaet_zweit.gd
+	update_script_paths_documentation: step 324: spassort.gd
+	update_script_paths_documentation: step 325: speicher.gd
+	update_script_paths_documentation: step 326: spiegelteich.gd
+	update_script_paths_documentation: step 327: spiel6.gd
+	update_script_paths_documentation: step 328: spiel.gd
+	update_script_paths_documentation: step 329: sprache.gd
+	update_script_paths_documentation: step 330: sprechblasen.gd
+	update_script_paths_documentation: step 331: stammkunden.gd
+	update_script_paths_documentation: step 332: stand.gd
+	update_script_paths_documentation: step 333: startmenu.gd
+	update_script_paths_documentation: step 334: stationen.gd
+	update_script_paths_documentation: step 335: sternhimmel.gd
+	update_script_paths_documentation: step 336: sternrakete.gd
+	update_script_paths_documentation: step 337: sternwarte.gd
+	update_script_paths_documentation: step 338: stoerer.gd
+	update_script_paths_documentation: step 339: sturbaum.gd
+	update_script_paths_documentation: step 340: sumo.gd
+	update_script_paths_documentation: step 341: tagesding.gd
+	update_script_paths_documentation: step 342: talentbaum.gd
+	update_script_paths_documentation: step 343: tauziehen.gd
+	update_script_paths_documentation: step 344: taverne.gd
+	update_script_paths_documentation: step 345: team.gd
+	update_script_paths_documentation: step 346: teamtag.gd
+	update_script_paths_documentation: step 347: tempel.gd
+	update_script_paths_documentation: step 348: tiefe.gd
+	update_script_paths_documentation: step 349: tierbuch.gd
+	update_script_paths_documentation: step 350: tiere.gd
+	update_script_paths_documentation: step 351: tierfigur.gd
+	update_script_paths_documentation: step 352: tierfutter.gd
+	update_script_paths_documentation: step 353: tierhof.gd
+	update_script_paths_documentation: step 354: tierlehre.gd
+	update_script_paths_documentation: step 355: tipps.gd
+	update_script_paths_documentation: step 356: totems.gd
+	update_script_paths_documentation: step 357: touch.gd
+	update_script_paths_documentation: step 358: trampolin.gd
+	update_script_paths_documentation: step 359: trupp.gd
+	update_script_paths_documentation: step 360: tutlauf.gd
+	update_script_paths_documentation: step 361: tutorial.gd
+	update_script_paths_documentation: step 362: ueberspiel.gd
+	update_script_paths_documentation: step 363: ui_seele.gd
+	update_script_paths_documentation: step 364: ui_werte.gd
+	update_script_paths_documentation: step 365: umzug.gd
+	update_script_paths_documentation: step 366: unterholz.gd
+	update_script_paths_documentation: step 367: updatepruef.gd
+	update_script_paths_documentation: step 368: upgfenster.gd
+	update_script_paths_documentation: step 369: verborgen.gd
+	update_script_paths_documentation: step 370: verb_ding.gd
+	update_script_paths_documentation: step 371: verb_dorf.gd
+	update_script_paths_documentation: step 372: verb_karte.gd
+	update_script_paths_documentation: step 373: verb_labyrinth.gd
+	update_script_paths_documentation: step 374: verb_tuer.gd
+	update_script_paths_documentation: step 375: verb_wurzel.gd
+	update_script_paths_documentation: step 376: vermittlung.gd
+	update_script_paths_documentation: step 377: viertel.gd
 	update_script_paths_documentation: step 378: wachhund.gd
 	update_script_paths_documentation: step 379: waechter.gd
 	update_script_paths_documentation: step 380: waldding.gd
