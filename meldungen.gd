@@ -343,7 +343,7 @@ func _ort() -> void:
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
-	return main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
 
 
 ## Update 178: der Platz für Meldungen. Nie hinter oder über einem Fenster, Lumis Tafel oder der Ziel-Karte.

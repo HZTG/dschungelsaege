@@ -22714,7 +22714,7 @@ func perf_tune() -> void:
 	if perf_laeuft or (not in_game and players_node == null):
 		return
 	perf_laeuft = true
-	var ende := Time.get_ticks_usec() + 1500
+	var ende := Time.get_ticks_usec() + perf_us
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if not is_instance_valid(c) or c == players_node or c is Camera3D:
@@ -22725,7 +22725,7 @@ func perf_tune() -> void:
 				await get_tree().process_frame
 				if not is_inside_tree():  # inzwischen zurück ins Menü
 					return
-				ende = Time.get_ticks_usec() + 1500
+				ende = Time.get_ticks_usec() + perf_us
 			var alt = st.pop_back()
 			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
@@ -22776,6 +22776,7 @@ func perf_tune() -> void:
 
 
 var perf_laeuft := false
+var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter dem Ladebild mehr (menues.ladebild)
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
 var perf_q := -1
 

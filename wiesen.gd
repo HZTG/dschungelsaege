@@ -90,7 +90,10 @@ func _process(delta: float) -> void:
 				best = d
 				wahl = k
 	if best * ch < SICHT + ch:
-		arbeit = _anfang(wahl)
+		if main.unterholz.bereit(wahl):  # Update 196: die Orte ringsum erst stückweise ausrechnen, das hielt das Bild sonst sekundenlang an
+			arbeit = _anfang(wahl)
+		else:
+			tick = 0.0
 	for k in bloecke.keys():
 		if (Vector2(k) + Vector2(0.5, 0.5)).distance_to(c) > BLOECKE + 2.5:
 			_weg(k)

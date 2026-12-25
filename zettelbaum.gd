@@ -297,8 +297,8 @@ func spuerbar() -> Array:
 func selbsttest() -> Array:
 	var f := []
 	var o: Dictionary = n.platz(ZONE, R)
-	if float(o.frei) < 0.0 or main.zone_at(o.p) != ZONE:
-		f.append("zettel platz %.1f" % o.frei)
+	if n.enge(ZONE, R) < 0.0 or main.zone_at(o.p) != ZONE:
+		f.append("zettel platz %.1f" % n.enge(ZONE, R))
 	_neuer_tag()
 	if wuensche().size() != 3:
 		f.append("zettel drei Wünsche")
