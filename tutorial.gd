@@ -91,7 +91,7 @@ const BUCH := [
 	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
 	 ["Axt-Ständer", "[E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
-	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe."],
+	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe. Wer nicht mitwill, bleibt im Camp."],
 	 ["Wächter und Schild", "Der Wächter öffnet die Zone, kein Geld nötig. Bei Wurzel-Schild erst die leuchtenden Knoten zerschlagen."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
 	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Jedes gibt allen eine Axt-Truhe."],
@@ -657,6 +657,11 @@ func _alles_weg() -> void:
 			c.visible = false
 
 
+## An Esse und Amboss läge Lumis Tafel genau auf der Glut
+func _schmiedet() -> bool:
+	return main.schmiede2 != null and main.schmiede2.aktiv()
+
+
 func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = schritte[i]
@@ -678,7 +683,7 @@ func _schritt_tick(delta: float) -> void:
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
 	main.tut_fee.visible = true
-	tafel.visible = main.overlay_kind == ""
+	tafel.visible = main.overlay_kind == "" and not _schmiedet()
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
@@ -816,7 +821,7 @@ func _bau_tick(delta: float) -> void:
 	step_t += delta
 	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
 	main.tut_fee.visible = true
-	tafel.visible = main.overlay_kind == ""
+	tafel.visible = main.overlay_kind == "" and not _schmiedet()
 	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
 	_lumi_fliegen(delta)
 	_spur(delta)
@@ -1033,7 +1038,7 @@ func _fertig_tick(delta: float) -> void:
 	main.tut_fee.visible = true
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
-	var tisch: bool = main.mobile and main.touch.am_tisch()  # sie wartet, bis man fertig gespielt hat
+	var tisch: bool = _schmiedet() or (main.mobile and main.touch.am_tisch())  # sie wartet, bis man fertig gespielt hat
 	talk_t -= 0.0 if tisch else delta
 	if main.mobile and not tisch and talk_t < 4.0 and not main.interact.ziel.is_empty():
 		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel

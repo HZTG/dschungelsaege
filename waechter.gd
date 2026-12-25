@@ -16,6 +16,7 @@ const TOR_POS := Vector3(-31, 0, 181)  # eigene kleine Lichtung nordwestlich vom
 const EXP_POS := Vector3(-3000, 0, 0)   # weit weg von der Karte, eigener Boden
 const EXP_R := 70.0
 const EXP_SEK := 900.0
+const JE_TAG := 3               # so oft darf jeder am Tag mit. Geld und Holz gibt es fürs Team auch nur bei den ersten drei
 const EXP_N := 4                # Nebelholz-Baeume auf Stufe 1 (dann je Stufe einer mehr)
 const STUFEN := 5               # Stufe 5 = Nebel-Riese
 const KARTE_POS := [Vector3(-5.5, 0, 7.0), Vector3(0, 0, 8.5), Vector3(5.5, 0, 7.0)]  # relativ zu EXP_POS
@@ -36,6 +37,8 @@ var atk_n := 0
 var spawn_acc := 0.0
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
+var dabei: Array = []           # Host: Namen, die in diesem Lauf schon drin waren
+var mit_geld := true            # Host: einer der ersten drei Läufe heute
 var stufe := 0                  # Host + Clients: Stufe des laufenden Nebeltal-Laufs (0 = keiner)
 var wahl: Array = []            # Karten, die gerade in der Mitte stehen
 var karten: Array = []          # schon genommene Karten in diesem Lauf
@@ -237,9 +240,10 @@ func on_fell(s: Dictionary, who: String) -> void:
 ## Aus main.req_chop_special: ein Nebelholz-Baum im Nebeltal
 func on_nebel(s: Dictionary, who: String) -> void:
 	var z: int = main.unlocked_zone
-	for k in 6 * (1 + n_karte("regen")):
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "holz", main.zone_value(z) * 8.0, z)
-	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
+	if mit_geld:
+		for k in 6 * (1 + n_karte("regen")):
+			main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "holz", main.zone_value(z) * 8.0, z)
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	var rest := _nebel_rest()
 	if rest > 0:
 		main._send_team(0, "%s fällt ein NEBELHOLZ! Noch %d auf Stufe %d." % [who, rest, stufe])
@@ -254,10 +258,11 @@ func on_nebel(s: Dictionary, who: String) -> void:
 ## Aus main.req_chop_special: der Nebel-Riese auf Stufe 5
 func on_riese(s: Dictionary, who: String) -> void:
 	var z: int = main.unlocked_zone
-	for k in 16 * (1 + n_karte("regen")):
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 8.0, z)
-	for k in 2:
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
+	if mit_geld:
+		for k in 16 * (1 + n_karte("regen")):
+			main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 8.0, z)
+		for k in 2:
+			main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
 	main.book_add("nebelriese")
 	main._send_team(0, "Der NEBEL-RIESE fällt! Letzter Schlag: %s. Die Truhe in der Mitte ist offen!" % who)
 	exp_stand.rpc(exp_ende, true)
@@ -286,7 +291,9 @@ func prompt(t: Array) -> String:
 		"tor":
 			if anzahl() < EXP_NOETIG:
 				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
-			return "[E] Expedition ins Nebeltal starten (alle kommen mit)" if exp_ende <= 0.0 else "[E] Ins Nebeltal springen"
+			if exp_ende > 0.0:
+				return "[E] Ins Nebeltal springen"
+			return "[E] Expedition ins Nebeltal starten" if main.players_node.get_child_count() < 2 else "[E] Expedition ins Nebeltal starten (deine Freunde werden gefragt)"
 		"truhe":
 			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
 		"karte":
@@ -303,7 +310,7 @@ func use(t: Array) -> void:
 			if anzahl() < EXP_NOETIG:
 				return
 			if exp_ende > 0.0:
-				main.teleport_to(EXP_POS + Vector3(0, 1, EXP_R - 10.0))
+				req_rein.rpc_id(1)
 			else:
 				req_start.rpc_id(1)
 		"truhe":
@@ -321,12 +328,15 @@ func req_start() -> void:
 		return
 	var s: int = main._sender()
 	var tag: int = main.echter_tag()
-	var heute: int = int(main.prog.get("exp_heute", 0)) if int(main.prog.get("exp_tag", -1)) == tag else 0
-	if heute >= 3:
-		main._tell(s, "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Ab Mitternacht (echte Uhr) wieder!")
+	if int(main.prog.get("exp_tag", -1)) != tag:
+		main.prog["exp_tag"] = tag
+		main.prog["exp_heute"] = 0
+		main.prog["exp_wer"] = {}
+	dabei = []
+	if not _zaehlen(s):
 		return
-	main.prog["exp_heute"] = heute + 1
-	main.prog["exp_tag"] = tag
+	mit_geld = int(main.prog.get("exp_heute", 0)) < JE_TAG  # mehr Freunde heißt mehr Läufe, aber nicht mehr Geld
+	main.prog["exp_heute"] = int(main.prog.get("exp_heute", 0)) + 1
 	exp_ende = _now() + EXP_SEK
 	stufe = 1
 	karten = []
@@ -336,10 +346,57 @@ func req_start() -> void:
 	exp_stand.rpc(exp_ende, false)
 	_lauf_sync()
 	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese." % main._pname(s))
+	if not mit_geld:
+		main._send_team(0, "Geld und Holz aus dem Nebeltal habt ihr heute schon dreimal geholt. Die Truhe ist trotzdem für jeden voll, der mitkommt.")
+	rein.rpc_id(s)
+	for p in main.players_node.get_children():
+		if p.peer_id != s and p.bekannt():
+			_fragen(p.peer_id, main._pname(s))
 
 
-func _spieler_faktor() -> float:
-	return 1.0 + 0.5 * (main.players_node.get_child_count() - 1)
+## Host: jeder darf JE_TAG mal am Tag mit, egal wie oft die anderen gehen. In einem Lauf zählt es nur einmal
+func _zaehlen(s: int) -> bool:
+	var nm: String = main._pname(s)
+	if nm in dabei:
+		return true
+	var wer: Dictionary = main.prog.get_or_add("exp_wer", {})
+	if int(wer.get(nm, 0)) >= JE_TAG:
+		main._tell(s, "Du warst heute schon dreimal im Nebeltal. Ab Mitternacht (echte Uhr) darfst du wieder hinein!")
+		return false
+	wer[nm] = int(wer.get(nm, 0)) + 1
+	dabei.append(nm)
+	return true
+
+
+## Host: kommst du mit? Wer heute schon dreimal war, wird nicht gefragt
+func _fragen(id: int, wer: String) -> void:
+	if int(main.prog.get("exp_wer", {}).get(main._pname(id), 0)) < JE_TAG:
+		main.frage.stellen.rpc_id(id, "nebel", wer, "")
+
+
+## Einer will zu den anderen ins Nebeltal: gleich am Anfang oder später
+@rpc("any_peer", "call_local", "reliable")
+func req_rein() -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	if exp_ende <= 0.0:
+		main._tell(s, "Die Expedition ist schon vorbei.")
+	elif _zaehlen(s):
+		main.sync_prog.rpc(main.prog)
+		rein.rpc_id(s)
+
+
+@rpc("authority", "call_local", "reliable")
+func rein() -> void:
+	if main.local_player:
+		main.teleport_to(EXP_POS + Vector3(randf_range(-3, 3), 1, EXP_R - 10.0))
+		main.play_sfx("fanfare")
+
+
+## Host: wer war dabei und ist noch da? Die bekommen, was in der Truhe liegt
+func _drin() -> Array:
+	return main.players_node.get_children().filter(func(p): return main._pname(p.peer_id) in dabei and im_tal(p.peer_id))
 
 
 func _stufe_spawn() -> void:
@@ -347,11 +404,11 @@ func _stufe_spawn() -> void:
 	if stufe >= STUFEN:
 		var rid: int = main.next_special
 		main.next_special += 1
-		var rmx: float = main.zone_hp(z) * 30.0 * _spieler_faktor()
+		var rmx: float = main.zone_hp(z) * 30.0
 		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
 		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
-	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe) * _spieler_faktor()
+	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe)
 	var belegt: Array = []
 	for k in baeume_fuer(stufe):
 		var p := _tal_spot(belegt)
@@ -428,14 +485,10 @@ func lauf_stand(st: int, w: Array, k: Array) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func exp_stand(ende: float, auf: bool) -> void:
-	var neu := exp_ende <= 0.0 and ende > 0.0
-	if multiplayer.is_server():
-		neu = ende > 0.0 and not auf
 	exp_ende = ende
 	truhe_auf = auf
-	if neu and main.local_player:
-		main.teleport_to(EXP_POS + Vector3(randf_range(-3, 3), 1, EXP_R - 10.0))
-		main.play_sfx("fanfare")
+	if ende <= 0.0:
+		main.frage.weg("nebel")
 	if ende <= 0.0 and main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(EXP_POS)) < EXP_R + 30.0:
 		main.teleport_to(TOR_POS + Vector3(randf_range(-2, 2), 1, 5))
 
@@ -448,29 +501,29 @@ func req_truhe() -> void:
 
 
 func _exp_schluss(geschafft: bool) -> void:
+	var drin := _drin()   # solange der Lauf noch zählt
 	for id in main.specials.keys():
 		if main.specials[id].type in ["nebel", "nebelriese"]:
 			main.fell_special.rpc(id, Vector3.FORWARD)
 	exp_ende = 0.0
 	if geschafft:
-		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult()
+		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult() if mit_geld else 0.0
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
 		var s_min := mini(2 + n_karte("glueck"), 4)
-		for p in main.players_node.get_children():
-			var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
+		for p in drin:
+			var pid: int = p.peer_id
 			main._give(pid, "juwel", 2)
 			main._give(pid, "gold", 1 + n_karte("gold"))
 			main.beute.truhe(pid, p.global_position, s_min)  # jede Nebel-Truhe gibt jedem eine Axt (ab Selten, mit Glückspilz besser)
 		main.book_add("expedition")
 		if main.bauwerk and main.bauwerk.wett:
 			main.bauwerk.wett.team_add("nebeltal", 1.0)  # Update 117: Wochen-Ziel
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
 	elif stufe >= 3:
-		for p in main.players_node.get_children():
-			var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
-			main.beute.truhe(pid, p.global_position, 1)
-		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht: jeder bekommt eine Axt als Trostpreis!" % stufe)
+		for p in drin:
+			main.beute.truhe(p.peer_id, p.global_position, 1)
+		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht: Wer dabei war, bekommt eine Axt als Trostpreis!" % stufe)
 	else:
 		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht. Nächstes Mal schneller!" % stufe)
 	stufe = 0
@@ -676,7 +729,17 @@ func selbsttest_lauf() -> String:
 	if exp_ende > 0.0:
 		_exp_schluss(false)
 	main.prog["exp_heute"] = 0
+	var gast: Node3D = main._spawn_player(76)  # ein Freund, der im Camp bleibt
+	gast.set_meta("drin", true)
+	gast.roh_name = "Lina"
+	gast.player_name = "Lina"
 	req_start()
+	var gast_ort: Vector3 = gast.global_position
+	var allein := im_tal(76) or dabei != [main._pname(1)]
+	exp_stand(exp_ende, false)
+	gast.free()
+	if allein or gast_ort.distance_to(EXP_POS) < EXP_R:
+		return "freund mitgerissen %s" % [dabei]
 	if stufe != 1 or _nebel_rest() != baeume_fuer(1) or exp_ende <= 0.0:
 		return "start stufe=%d rest=%d" % [stufe, _nebel_rest()]
 	me.global_position = EXP_POS + Vector3(0, 1, 10)
@@ -713,6 +776,20 @@ func selbsttest_lauf() -> String:
 		return "ende stufe=%d" % stufe
 	if int(main.beute.daten(main._pname(1)).n) <= a0:
 		return "keine axt"
+	# Drei Mal am Tag je Spieler. Geht dann ein anderer, gibt es kein Geld mehr
+	main.prog["exp_wer"] = {main._pname(1): JE_TAG}
+	req_start()
+	if exp_ende > 0.0:
+		return "viertes Mal"
+	main.prog["exp_wer"] = {}
+	main.prog["exp_heute"] = JE_TAG
+	req_start()
+	m0 = main.money
+	me.global_position = EXP_POS + Vector3(0, 1, 10)
+	_exp_schluss(true)
+	if mit_geld or main.money != m0:
+		return "vierter Lauf zahlt"
+	main.prog["exp_heute"] = 0
 	me.global_position = alt_pos
 	print("NEBELTAL selbsttest ok, Stufen ", STUFEN, " Äxte ", main.beute.aexte_von(main._pname(1)).size())
 	return ""
@@ -759,7 +836,7 @@ func _schild(delta: float) -> void:
 
 func schild_hoch(id: int) -> void:
 	var s: Dictionary = main.specials[id]
-	var n := 2 + mini(main.players_node.get_child_count() - 1, 2)
+	var n: int = 1 + mini(main.funktionen.team.quatsch.hier(s.pos), 3)
 	var z: int = maxi(1, int(s.zone))
 	var mx: float = main.zone_hp(z) * 0.5
 	var a0 := randf() * TAU
@@ -806,8 +883,15 @@ func on_knoten(s: Dictionary, who: String, sender: int) -> void:
 	main._send_team(0, "Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!")
 
 
-## Host: wer dazukommt, sieht den Wurzel-Schild
+## Host: wer dazukommt, sieht den Wurzel-Schild und den Lauf im Nebeltal und darf noch mit
 func fuer_neue(id: int) -> void:
+	if exp_ende > 0.0:
+		lauf_stand.rpc_id(id, stufe, wahl, karten)
+		exp_stand.rpc_id(id, exp_ende, truhe_auf)
+		get_tree().create_timer(12.0).timeout.connect(func():   # erst soll er sich umsehen können
+			var drin := _drin()
+			if exp_ende - _now() > 60.0 and main._player(id) and main._player(id).bekannt() and not im_tal(id) and not drin.is_empty():
+				_fragen(id, main._pname(drin[0].peer_id)))
 	if schild_an:
 		schild_fx.rpc_id(id, true)
 
