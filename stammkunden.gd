@@ -21,8 +21,8 @@ const KUNDEN := {
 		["Mast! Ein Boot ohne Mast ist eine Badewanne. %s, bitte!", "Der Mast steht. Ich hab ihn schon dreimal umarmt."],
 		["Ruder und Bänke fehlen noch. Wieder %s?", "Das Boot heißt jetzt Holzwurm. Nach dir. Ehrlich!"],
 		["Letzter Besuch! Für die Kiste mit Geschenken: %s.", "Ich segle los! Ich schick dir eine Postkarte. Freunde für immer!"]]},
-	"bruno": {"name": "Imker Bruno", "c": Color(0.95, 0.8, 0.3), "kap": [
-		["Summ, summ. Ich bin Bruno. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
+	"bruno": {"name": "Imker Moritz", "c": Color(0.95, 0.8, 0.3), "kap": [
+		["Summ, summ. Ich bin Moritz. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
 		["Die Königin will einen Balkon. Aus %s. Sie ist anspruchsvoll.", "Balkon fertig. Die Königin hat gewinkt. Mit allen sechs Beinen."],
 		["Zweites Haus! Die Bienen haben Freunde mitgebracht. %s?", "Jetzt summt es doppelt so laut. Das ist Musik!"],
 		["Ich bau einen Honig-Stand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],

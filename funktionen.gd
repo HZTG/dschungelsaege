@@ -338,7 +338,7 @@ const NEUORT_TIPPS := [
 	["karussell", "Tipp: Schiebt das Tier-Karussell zusammen an, dann dreht es sich viel schneller."],
 	["klausi", "Tipp: Klopft alle zugleich auf Klausis Rippen, dann hüpft ihm vor Freude der Kopf davon."],
 	["elefant", "Tipp: Vorne auf dem Riesen-Elefanten lenkst du den Rüssel mit deinem Blick."],
-	["krabbe", "Tipp: Klappert alle zugleich mit Bertas Scheren, dann tanzt sie. Allein geht es auch, drücke dreimal schnell."],
+	["krabbe", "Tipp: Klappert alle zugleich mit Ottilies Scheren, dann tanzt sie. Allein geht es auch, drücke dreimal schnell."],
 	["blechdrache", "Tipp: Je mehr Freunde auf Funki mit den Flügeln schlagen, desto schneller steigt er. Wer unten bleibt, tritt den Blasebalg."],
 	["schaukelstuhl", "Tipp: Gib dem Riesen-Schaukelstuhl Schwung, wenn er gerade unten durchschwingt. Dann schaukelt er am weitesten."],
 	["kettenflieger", "Tipp: Schiebt den Pilz-Kettenflieger zusammen an, dann fliegen die Sitze weit nach außen."],

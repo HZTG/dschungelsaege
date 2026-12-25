@@ -755,7 +755,7 @@ func prompt(t: Array) -> String:
 			if gratis():
 				return ["[E] Hebel ziehen, das kostet nichts", "[E] Mischen lassen", "[E] Eine Zahl aufdecken"][spiel]
 			if main.money < bet(lvl[i]):
-				return "Zu wenig Geld für den Einsatz: %s" % main.fmt(bet(lvl[i]))
+				return main.geld_fehlt(bet(lvl[i]))
 			return ["[E] Hebel ziehen: %s", "[E] Mischen lassen: %s", "[E] Karte ziehen: %s"][spiel] % main.fmt(bet(lvl[i]))
 		10:
 			return "[E] Die nächste Karte ist höher" if int(hl_local.card) < 14 else "Höher als A geht nicht"

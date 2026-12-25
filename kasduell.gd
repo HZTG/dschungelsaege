@@ -12,7 +12,7 @@ const G := "kasduell"
 ## Spiel: [Name, Herausforderung, wie es geht, Modul, das gerade laufen kann]
 const ARTEN := {
 	"bowling": ["Bowling", "Ich habe geübt. Mit Melonen. Heute räume ich alle Fässer ab!", "Spielt eine Runde Bowling. Kasimir wirft mit. Bei mehreren zählt euer Durchschnitt.", "bowling"],
-	"duell": ["Holzfäller-Duell", "Ich säge jetzt selbst! Meine Axt hat sogar einen Namen. Sie heißt Brigitte.", "Tretet am Duell-Platz gegen ihn an. Wer zuerst zwei Duelle gewinnt, ist besser. Ihr dürft euch abwechseln.", "duell"],
+	"duell": ["Holzfäller-Duell", "Ich säge jetzt selbst! Meine Axt hat sogar einen Namen. Sie heißt Brigitte.", "Tretet beim Holzfäller-Duell gegen ihn an. Wer zuerst zwei Duelle gewinnt, ist besser. Ihr dürft euch abwechseln.", "duell"],
 	"faellen": ["Wettfällen", "Drei Minuten, viele Bäume. Meine Leute und ich sägen schneller als ihr gucken könnt!", "Fällt drei Minuten lang Bäume, egal wo. Alle eure Bäume zählen zusammen.", ""],
 	"axt": ["Axtwerfen", "Ich treffe immer die Mitte. Man muss nur wissen, wo die Mitte ist.", "Jeder wirft einmal fünf Äxte auf dem Festplatz. Bei mehreren zählt euer Durchschnitt.", ""],
 	"kuerbisball": ["Kürbis-Fußball", "Ich stehe im Tor. Da bleibt die Frisur sitzen.", "Spielt alle zusammen für Blau. Kasimir und seine Leute sind Rot.", "kuerbisball"],

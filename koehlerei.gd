@@ -228,7 +228,7 @@ func _srv_tick() -> void:
 	if str(d.m.s) == "brennt" and fortschritt(d.m, meiler_dauer()) >= 1.0:
 		d.m.s = "fertig"
 		neu = true
-		main.notify.rpc("Der Meiler ist durch! Der Rauch ist bläulich. Am Köhlerplatz [E] aufbrechen.")
+		main.notify.rpc("Der Meiler ist durch! Der Rauch ist bläulich. In der Köhlerei [E] aufbrechen.")
 	for art in ["kohle", "ziegel"]:
 		if str(d.o.s) == art and fortschritt(d.o, ofen_dauer(art)) >= 1.0:
 			d.o.s = "fertig_" + art
