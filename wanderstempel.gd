@@ -3,7 +3,7 @@ extends "res://spassort.gd"
 ## die Maus Mila in einem Stumpf mit Buch und Dach. Mit [E] kommt sie heraus, stempelt den Ort ab und malt dafür ein neues Fragezeichen auf die
 ## Karte: so führt jeder alte Ort zu einem neuen. Jeder Ort hat einen Stempel je Runde. Bei 5, 15 und 30 Stempeln bekommt das Team einen
 ## Wanderstab, der am Rücken steckt und jedes Mal schöner wird. Kein Einkommen, nur drei kleine Geschenke.
-## Host entscheidet. Daten: main.prog.stempel {n: alle Stempel, p: [Plätze in dieser Runde], r: Runde}
+## Host entscheidet. Daten: main.prog.wanderst {n: alle Stempel, p: [Plätze in dieser Runde], r: Runde}
 
 const GLBS := "stempel"
 const ORT := Vector3(2.1, 0.0, -7.7)      # vorn neben dem Weg zum Ort, außerhalb vom Platz selbst
@@ -35,7 +35,7 @@ func _ecken() -> Node:
 
 
 func daten() -> Dictionary:
-	return main.prog.get("stempel", {})
+	return main.prog.get("wanderst", {})
 
 
 func zahl() -> int:
@@ -177,7 +177,7 @@ func req(i: int) -> void:
 	var vorher := stufe()
 	d.p = d.p + [i]
 	d.n += 1
-	main.prog["stempel"] = d
+	main.prog["wanderst"] = d
 	var z := _neues_ziel(i)
 	stempeln.rpc(i, main._pname(s), z, d.n)
 	if stufe() > vorher:
@@ -242,9 +242,9 @@ func selbsttest() -> Array:
 	var e := _ecken()
 	if e.dinge.size() < 6:
 		return ["wanderstempel ohne Orte"]
-	var alt := [main.prog.get("stempel"), main.prog.get("eck", {}).duplicate(true), main.prog.get("spass169", {}).duplicate(true), main.money, main.local_player.global_position, main.unlocked_zone]
+	var alt := [main.prog.get("wanderst"), main.prog.get("eck", {}).duplicate(true), main.prog.get("spass169", {}).duplicate(true), main.money, main.local_player.global_position, main.unlocked_zone]
 	main.unlocked_zone = 6
-	main.prog.erase("stempel")
+	main.prog.erase("wanderst")
 	main.prog["spass169"] = {"da": [], "t": 0.0}
 	var d: Dictionary = e.daten()
 	d["f"] = {"0": 2, "1": 2, "2": 2, "3": 2, "4": 2}
@@ -259,9 +259,11 @@ func selbsttest() -> Array:
 	req(1)
 	if zahl() != 1 or not hat(0) or hat(1) or steht(4) or not steht(3):
 		f.append("wanderstempel zählt falsch %s" % daten())
+	if main.prog.get("stempel") is Dictionary:
+		f.append("wanderstempel nimmt der Stempelkarte vom Auftragsbrett den Platz weg")
 	if e.zahl_gefunden() != 5 or not d.f.values().any(func(v): return int(v) == 1):
 		f.append("wanderstempel zeigt keinen neuen Ort")
-	main.prog.stempel.n = 4
+	main.prog.wanderst.n = 4
 	var geld: float = main.money
 	main.local_player.global_position = _xf(1).origin
 	req(1)
@@ -271,7 +273,7 @@ func selbsttest() -> Array:
 		var o: Vector3 = _xf(i).origin
 		if main._flat(o).distance_to(main._flat(e.dinge[i].xf().origin)) < e.R + 0.2 or main._on_trail(o, 0.4):
 			f.append("wanderstempel Pult %d steht im Weg" % i)
-	for a in [["stempel", alt[0]], ["eck", alt[1]], ["spass169", alt[2]]]:
+	for a in [["wanderst", alt[0]], ["eck", alt[1]], ["spass169", alt[2]]]:
 		if a[1] == null:
 			main.prog.erase(a[0])
 		else:
@@ -286,7 +288,7 @@ func posen() -> void:
 	main.shot_posen.append(["wanderstempel", func():
 		main.unlocked_zone = 12
 		main.day_time = 0.42
-		main.prog["stempel"] = {"n": 15, "p": [], "r": int(main.season)}
+		main.prog["wanderst"] = {"n": 15, "p": [], "r": int(main.season)}
 		var i := 6
 		_ecken().daten().f[str(i)] = 2
 		main.prog["spass169"] = {"da": ["wanderstempel"], "t": 0.0}
@@ -299,7 +301,7 @@ func posen() -> void:
 		stempeln(i, "Mia", 8, 3)
 		await get_tree().create_timer(2.4).timeout])
 	main.shot_posen.append(["wanderstab", func():
-		main.prog["stempel"] = {"n": 30, "p": [], "r": int(main.season)}
+		main.prog["wanderst"] = {"n": 30, "p": [], "r": int(main.season)}
 		var x := _xf(6)
 		main._pose(x * Vector3(0.4, 0.1, -4.6), x * Vector3(0, 1.1, 0), 0.0)
 		for k in 2:

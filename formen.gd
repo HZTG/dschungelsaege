@@ -230,3 +230,25 @@ func hud_posen() -> void:
 			for k in ["speed", "power", "monkey", "sell", "pilz"]:
 				main.my_buffs[k] = Time.get_ticks_msec() + 900000
 			await main.get_tree().create_timer(0.5).timeout])
+	for p in ["zone", "tafel", "klein"]:  # Update 200: Ding im Blick, Lumi spricht, und dazu kommt noch eine Meldung
+		main.shot_posen.append(["hud_blick_" + p, func():
+			main.open_overlay("")
+			main.build_mode = false
+			main.my_buffs.clear()
+			main.meld.jetzt = {}
+			main.meld.schlange = []
+			main.meld.oft = {}
+			main.tutor.talk_t = 0.0
+			var ln: Node3D = main.laster.node
+			main._pose(ln.global_transform * Vector3(-4.6, 0.5, 1.0), ln.global_transform * Vector3(0, 1.0, 1.0), -0.1)
+			await main.get_tree().create_timer(5.0).timeout  # der Name der Zone ist vorbei
+			if p != "klein":
+				main.tutor.sagen("Unter [Mehr] liegt [Was ist das?]. Damit tippst du auf einen Baum und liest, was es ist.")
+				main.tutor.talk_t = 60.0
+			if p == "zone":
+				main.meld.zone("VULKAN-HANG", "Heißes Holz: Fällt zwei Bäume nacheinander, dann gibt jeder vierte einen Stamm mehr.")
+			elif p == "tafel":
+				main.meld.gross("ENTDECKT: DER BAUM, DER EUCH KENNT", "Holzfäller-Lena hat den Ort gefunden. +12.4 Mio Geld", "12 von 50 geheimen Orten gefunden", main.meld.GOLD, "t_zone")
+			else:
+				main.meld.sofort("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter.")
+			await main.get_tree().create_timer(0.8).timeout])
