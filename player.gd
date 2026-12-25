@@ -939,7 +939,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		var weit := clampf(schlag_cd / 0.36, 0.55, 1.0)  # flinke Äxte schlagen kürzer
 		aus = maxf(hub, 0.0) * weit
 		rein = maxf(-hub, 0.0) * weit
-		view_pivot.rotation.x = rx + aus * 0.55 - rein * 0.95
+		view_pivot.rotation.x = rx + aus * 0.55 - rein * (0.62 if main.mobile else 0.95)  # Handy: sonst liegt der Arm quer im Bild
 		view_pivot.rotation.z = -aus * 0.3 + rein * 0.42
 	elif chopping:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))

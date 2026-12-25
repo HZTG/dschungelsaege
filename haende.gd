@@ -63,7 +63,7 @@ func _aermel(hand: Mesh) -> ArrayMesh:
 		for i in 2:  # Plaid und PlaidDark, die ersten beiden Farben der Hand
 			var st := SurfaceTool.new()
 			for k in [1.0, 2.0]:
-				st.append_from(hand, i, Transform3D(Basis.IDENTITY, Vector3(0, 0, k)))
+				st.append_from(hand, i, Transform3D(Basis.from_scale(Vector3(1.0 - 0.14 * k, 1.0 - 0.14 * k, 1.0)), Vector3(0, 0, k)))
 			st.set_material(hand.surface_get_material(i))
 			st.commit(aermel)
 	return aermel
