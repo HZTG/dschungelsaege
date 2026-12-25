@@ -94,7 +94,7 @@ func req_gelesen(i: int) -> void:
 	var d: Dictionary = main.prog.get("opaspur", {})
 	d[str(i)] = main._pname(s)
 	main.prog["opaspur"] = d
-	var m: float = 10.0 * main.zone_value(ZONEN[i]) * main.mill_mult()
+	var m: float = 10.0 * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	main._send_team(0, "%s hat eine alte Spur im Wald gefunden (%d von %d). +%s Geld" % [main._pname(s), anzahl(), ZONEN.size(), main.fmt(m)])
 

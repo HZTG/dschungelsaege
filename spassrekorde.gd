@@ -173,7 +173,7 @@ func _ende(wo: String) -> void:
 	daten("spassrek")[wo] = [wert, l.wer]
 	var neu := _stufe(wo, wert)
 	if neu > vorher:
-		var g: float = main.zone_value(main.unlocked_zone) * 6.0 * (neu - vorher) * main.mill_mult()
+		var g: float = main.zone_value(main.unlocked_zone) * 6.0 * (neu - vorher) * main.lohn_mult()
 		main.money += g
 		main._send_team(0, "%s: %s-Medaille für %s! +%s Geld" % [DINGE[wo][6], MEDAILLEN[neu - 1], l.wer, main.fmt(g)])
 	elif vorher > 0:

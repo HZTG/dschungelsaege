@@ -352,7 +352,7 @@ func _entdecken() -> void:
 		s.e[str(z)] = 1
 		main.funktionen.erfahrung.geben(p.peer_id, "fund")
 		main.sync_prog.rpc(main.prog)
-		var m: float = ENTDECKT * main.zone_value(zn(z)) * main.mill_mult()
+		var m: float = ENTDECKT * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 		main.money += m
 		main._send_team(0, "%s hat etwas entdeckt: %s! +%s Geld" % [p.player_name, DINGE[z][1], main.fmt(m)])
 		fx.rpc(z, "entdeckt", [])
@@ -508,7 +508,7 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	fk.heute_plus(s, key)
 	if item != "" and float(main.ITEMS[item].sell) > 500.0 and randf() > 0.15:  # jeden Camp-Tag eine Gabe: das Kostbare bleibt selten
 		item = "harz"
-	var m: float = geld * main.zone_value(zn(z)) * main.mill_mult()
+	var m: float = geld * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	if item != "":
 		main._give(s, item, n)

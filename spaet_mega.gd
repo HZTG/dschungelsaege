@@ -453,7 +453,7 @@ func weiter_() -> bool:
 
 
 func _lohn() -> void:
-	var g: float = 48.0 * main.zone_value(main.MAX_ZONE) * main.mill_mult()
+	var g: float = 48.0 * main.zone_value(main.MAX_ZONE) * main.lohn_mult()
 	main.money += g
 	for p in main.players_node.get_children():
 		if main._flat(p.global_position).distance_to(mitte()) < WAHL_NAH:

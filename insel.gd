@@ -115,7 +115,7 @@ func sync() -> void:
 
 ## Kleine Belohnung fürs Team, in Stämmen der besten Zone
 func geld(n: float) -> float:
-	var m: float = n * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var m: float = n * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	main.money += m
 	main._send_team(0, "")
 	return m

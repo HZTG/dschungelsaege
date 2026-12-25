@@ -121,7 +121,7 @@ func geschafft() -> void:
 
 func bitte(p: int, was: String, _i: int) -> void:
 	if was == "herz" and offen() and not gefunden() and bei(p, welt(kammer_l * Vector3(0, 0, -1.4)), 6.0):
-		welt_().gefunden_von(kapitel(), p, LOHN_HERZ * main.zone_value(z % 100) * main.mill_mult())
+		welt_().gefunden_von(kapitel(), p, LOHN_HERZ * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult())
 
 
 func stand() -> Array:

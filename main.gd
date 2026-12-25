@@ -1167,6 +1167,38 @@ func _schaden_pruef() -> Array:
 	return f
 
 
+## Selbsttest: kein Preis ist geschenkt, der Lohn wächst in Runde 2 mit den Preisen, und nichts behält das Leben aus der alten Runde
+func _runden_zahlen_pruef() -> Array:
+	var f := []
+	var alt := [unlocked_zone, season, mill_level, prog.get("boni0")]
+	season = 1
+	for z in [1, 5, 10, 15, 20, 25]:
+		unlocked_zone = z
+		mill_level = up_cap()
+		for p in [250.0, HAIN_PRICE, FAB_PRICE, WEAPONS[0].price, PIECES[WERK_T + 10].geld]:
+			if preis_heute(p) < 1.0 or fmt(preis_heute(p)) == "0":
+				f.append("preis %s in zone %d" % [p, z])
+		if draussen.posten.preis(3) < 1.0 or wz2.preis("spitz") < 1.0 or absf(lohn_mult() - mill_mult()) > 0.001:
+			f.append("preis alt zone %d" % z)
+	season = 1
+	boni_frisch()
+	forst.hp[0] = 1.0e18
+	season = 3
+	prog["boni0"] = 30.0
+	boni_frisch()
+	if absf(lohn_mult() / mill_mult() - RUNDE.preis(3)) > 0.001 or not forst.hp.is_empty() or absf(ore_hp[1] / ore_max(1) - 1.0) > 0.001 or absf(wz2.s_hp[1] / wz2.s_max(1) - 1.0) > 0.001:
+		f.append("runde 3: lohn %.1f forst %s erz %.2f stein %.2f" % [lohn_mult() / mill_mult(), forst.hp, ore_hp[1] / ore_max(1), wz2.s_hp[1] / wz2.s_max(1)])
+	unlocked_zone = alt[0]
+	season = alt[1]
+	mill_level = alt[2]
+	if alt[3] == null:
+		prog.erase("boni0")
+	else:
+		prog["boni0"] = alt[3]
+	boni_frisch()
+	return f
+
+
 func boni_norm(z: int) -> float:
 	return zwischen(BONI_Z, BONI_1 if season < 2 else BONI_2, clampi(z, 1, MAX_ZONE)) * maxf(1.0, float(prog.get("boni0", 1.0)) / BONI_BLEIBT)
 
@@ -1185,6 +1217,7 @@ func zaeh(z: int) -> float:
 
 
 var hp_alt := PackedFloat32Array()
+var boni_alt := 1.0
 
 ## Der Spielstand ist da oder eine neue Runde: frische Bäume auf die neue Härte bringen, angehackte bleiben
 func boni_frisch() -> void:
@@ -1196,6 +1229,15 @@ func boni_frisch() -> void:
 		var k := t_zone[i] * 3 + t_size[i]
 		if t_state[i] == 0 and t_hp[i] >= hp_alt[k] * 0.999:
 			t_hp[i] = hp[k]
+	if boni_norm(1) != boni_alt:  # nicht bei jeder neuen Zone, Angehacktes bleibt
+		boni_alt = boni_norm(1)
+		for i in ore_hp.size():  # Erz und Steinbäume auch, sonst hatten sie in Runde 2 nur noch ein Fünftel oder das Doppelte
+			if ore_state[i] == 0:
+				ore_hp[i] = ore_max(i)
+		if wz2:
+			wz2.frisch()
+	if forst:
+		forst.hp.clear()  # leer heißt voll: ein Forst-Baum aus Zone 25 wäre in der neuen Runde nicht mehr zu fällen
 	hp_alt = hp
 
 
@@ -1281,6 +1323,11 @@ func mill_mult() -> float:
 	return mill_mult_at(mill_level)
 
 
+## Für jeden Lohn (Wächter, Aufträge, Funde ...). Ab Runde 2 wächst er wie die Preise, sonst ist er weniger wert als ein einziger Stamm
+func lohn_mult() -> float:
+	return mill_mult() * RUNDE.preis(season)
+
+
 ## Update 38 (Adrian: endloses Hochstufen ist Quatsch): kleine feste Schritte, +20 % pro Stufe
 func mill_mult_at(lvl: int) -> float:
 	return (1.0 + 0.2 * lvl) * (1.0 + 0.06 * u("preis"))
@@ -1327,7 +1374,7 @@ func magnet_r() -> float:
 
 
 func magnet_price() -> float:
-	return 250.0 * pow(2.6, magnet_level) * geld_s()
+	return preis_heute(250.0 * pow(2.6, magnet_level))
 
 
 func item_value(key: String) -> float:
@@ -2256,6 +2303,13 @@ func geld_s(z := 0) -> float:  # 0 = beste offene Zone
 	if z <= 0:
 		z = unlocked_zone
 	return pow(GELD_S, clampi(z - 2, 0, SPAET_AB - 2)) * pow(GELD_SPAET, maxi(0, z - SPAET_AB))
+
+
+## Fester Preis im Geld von heute. Was man liegen lässt, wird mit jeder Zone billiger, aber nie geschenkt (früher stand da "<0.01 Geld")
+const PREIS_BODEN := 5.0  # Stämme
+
+func preis_heute(p: float) -> float:
+	return maxf(p * geld_s(), PREIS_BODEN * zone_value(unlocked_zone) * mill_mult())
 
 
 func zq(z: int) -> float:
@@ -3620,7 +3674,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			book_add("goldbaum")
 			prog_event("special", 1.0)
 		"boss":
-			var bonus := zone_value(z) * 80.0 * mill_mult()
+			var bonus := zone_value(z) * 80.0 * lohn_mult()
 			money += bonus
 			for k in 25:
 				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
@@ -3630,7 +3684,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			book_add("boss_%d" % s.boss)
 			prog_event("special", 1.0)
 		"ent":
-			var eb := zone_value(z) * 50.0 * mill_mult()
+			var eb := zone_value(z) * 50.0 * lohn_mult()
 			money += eb
 			for k in 18:
 				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
@@ -5546,7 +5600,7 @@ func _fill_overlay_inner() -> void:
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
 			else:
-				_shop_row("Ewigen Hain freischalten", "Bambus wächst hier nach 40 Sekunden nach.", HAIN_PRICE * geld_s(), "hain")
+				_shop_row("Ewigen Hain freischalten", "Bambus wächst hier nach 40 Sekunden nach.", preis_heute(HAIN_PRICE), "hain")
 
 
 func _fill_truhe() -> void:
@@ -5611,7 +5665,7 @@ func _fill_schmiede() -> void:
 	for i in WEAPONS.size():
 		var w: Dictionary = WEAPONS[i]
 		if weapon_level == i and schmiede2.sperre("weapon") == "":
-			_shop_row(w.name, "Schaden %d, trifft bis %d m weit" % [int(w.dmg), int(w.range)], w.price * geld_s(), "weapon")
+			_shop_row(w.name, "Schaden %d, trifft bis %d m weit" % [int(w.dmg), int(w.range)], preis_heute(w.price), "weapon")
 		elif weapon_level == i:
 			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, schmiede2.sperre("weapon"), [], "card_off")
 		elif weapon_level == i + 1:
@@ -7026,7 +7080,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v * guete.MULT[gq[i]], tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx], gq[i])
 	faehig.nach_fall(idx, chopper, val * n, tp + dir * 1.5 + Vector3(0, 0.6, 0))  # Update 149: Rinden-Presse, Setzling
 	if t_zone[idx] > 0 and randf() < 0.005 * u("goldnase"):  # Update 51: Muenzregen
-		var gn := val * 20.0
+		var gn := val * 20.0 * lohn_mult()
 		money += gn
 		leben.coin_rain.rpc(tp + dir * h * 0.5 + Vector3(0, 1, 0), gn)
 	if t_zone[idx] > MAX_ZONE and randf() < INSEL_ITEM_CHANCE:  # Update 43: Insel-Fund
@@ -7574,12 +7628,12 @@ func req_buy(kind: String) -> void:
 		"hain":
 			if hain_open or unlocked_zone < 4:
 				return
-			price = HAIN_PRICE * geld_s()
+			price = preis_heute(HAIN_PRICE)
 			what = "den Ewigen Hain"
 		"weapon":
 			if schmiede2.sperre("weapon") != "":
 				return
-			price = WEAPONS[weapon_level].price * geld_s()
+			price = preis_heute(WEAPONS[weapon_level].price)
 			what = WEAPONS[weapon_level].name
 		"dorf":
 			if dorf_lvl() >= DORF.size():
@@ -7827,7 +7881,7 @@ func req_temple(i: int) -> void:
 		_give(sender, "gold", 1)
 		msg = "eine Goldene Frucht"
 	else:
-		var g := zone_value(zone) * 30.0 * mill_mult()
+		var g := zone_value(unlocked_zone) * 30.0 * lohn_mult()
 		money += g
 		msg = "%s Gold-Münzen" % fmt(g)
 	_send_team(0, "%s hat im Tempel %s gefunden!" % [p.player_name, msg])
@@ -8099,7 +8153,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 		m.hat = funktionen.affenbande.traegt_hut(i)
 		_server_spawn_drop(m.pos + Vector3(1, 0, 0), "gold" if randf() < (0.1 if kg_gunst() >= 3 else 0.05) else "banane", 0)
 		if m.gold:  # Update 40: Goldaffe laesst Muenzen regnen
-			var gb := zone_value(m.zone) * 8.0 * mill_mult()
+			var gb := zone_value(unlocked_zone) * 8.0 * lohn_mult()
 			money += gb
 			_server_spawn_drop(m.pos + Vector3(-1, 0, 0), "gold", 0)
 			notify.rpc("%s hat den GOLDAFFEN erwischt! +%s Geld!" % [p.player_name, fmt(gb)])
@@ -8181,7 +8235,7 @@ func spielstand() -> Dictionary:
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
-		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
+		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
 		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand()}, true)}
 
 
@@ -8223,6 +8277,7 @@ func load_game() -> void:
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
+		prog.streak = int(data.prog.get("streak", 0))  # aus der Datei kommt eine Kommazahl, die Serie fing darum jeden Tag wieder bei 1 an
 	rueckgabe.laden(prog.get("frisch"))
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
@@ -8239,6 +8294,14 @@ func load_game() -> void:
 		lplan.nach_umbau()
 	if typeof(data.get("fab_lvl")) == TYPE_ARRAY:
 		sync_fab({"open": bool(data.get("fab_open", false)), "lvl": data.fab_lvl, "helper": data.get("fab_helper", fab_helper), "power": data.get("fab_power", 0), "lager": data.get("fab_lager", 0)})
+	if data.get("fab_ware") is Dictionary:  # was gerade in den Maschinen steckt
+		for k in fab:
+			var w = data.fab_ware.get(k)
+			if fab[k] is Array:
+				if w is Array and w.size() == 2:
+					fab[k] = [int(w[0]), float(w[1])]
+			elif w is float or w is int:
+				fab[k] = int(w)
 	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
 		market = data.market.duplicate()
 	if int(data.get("trees", -1)) in [t_pos.size(), trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
@@ -8547,8 +8610,13 @@ var build_ok := false
 var ghost_mats := []
 
 
+## Deko kostet Geld, alles andere nur Holz
+func piece_geld(t: int) -> float:
+	return preis_heute(PIECES[t].geld) if PIECES[t].has("geld") else 0.0
+
+
 func basis_preis() -> float:
-	return BASE_LEVELS[base_level].money * geld_s() * helfer2.rabatt()
+	return preis_heute(BASE_LEVELS[base_level].money) * helfer2.rabatt()
 
 
 func base_bonus() -> float:
@@ -8738,7 +8806,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if wood_store < cost:
 		_tell(sender, "Zu wenig Holz im Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
-	var geld: float = PIECES[type].get("geld", 0.0) * geld_s()  # Update 59: Deko-Shop
+	var geld: float = piece_geld(type)  # Update 59: Deko-Shop
 	if money < geld:
 		_tell(sender, "%s kostet %s Geld." % [PIECES[type].name, fmt(geld)])
 		return
@@ -8982,8 +9050,8 @@ func _build_tick() -> void:
 		why = can_place(avail[build_sel], p, build_rot)
 	if why == "" and build_ding == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 		why = "Zu wenig Holz im Holzlager"
-	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
-		why = geld_fehlt(float(PIECES[avail[build_sel]].geld) * geld_s())
+	if why == "" and money < piece_geld(avail[build_sel]):
+		why = geld_fehlt(piece_geld(avail[build_sel]))
 	build_ok = why == ""
 	build_ghost.position = p
 	build_ghost.rotation.y = build_rot
@@ -9124,11 +9192,11 @@ func lager_cap() -> int:
 
 
 func lager_price() -> float:
-	return 8000.0 * pow(3.0, fab_lager) * geld_s()
+	return preis_heute(8000.0 * pow(3.0, fab_lager))
 
 
 func machine_price(i: int) -> float:
-	return MACHINES[i].price * pow(2.3, fab_lvl[i]) * geld_s()
+	return preis_heute(MACHINES[i].price * pow(2.3, fab_lvl[i]))
 
 
 func machine_speed(i: int) -> float:
@@ -9138,7 +9206,7 @@ func machine_speed(i: int) -> float:
 
 
 func fab_helper_price(i: int) -> float:
-	return MACHINES[i].price * 4.0 * geld_s()
+	return preis_heute(MACHINES[i].price * 4.0)
 
 
 func market_f(z: int) -> float:
@@ -9509,13 +9577,13 @@ func req_fab_deposit() -> void:
 func fab_buy(kind: String) -> Array:
 	## Preis und Text fuer req_buy
 	if kind == "fabrik":
-		return [FAB_PRICE * geld_s(), "das Fabrik-Gelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
+		return [preis_heute(FAB_PRICE), "das Fabrik-Gelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
 	if not fab_open:
 		return []
 	if kind == "lager":
 		return [lager_price(), "ein größeres Lagerhaus"]
 	if kind == "strom":
-		return [POWER[fab_power + 1].price * geld_s(), POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
+		return [preis_heute(POWER[fab_power + 1].price), POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
 	if kind.begins_with("masch"):
 		var i := int(kind.trim_prefix("masch"))
 		if i >= 0 and i < MACHINES.size():
@@ -9594,7 +9662,7 @@ func _ship_tick(delta: float) -> void:
 		if ship.left <= 0.0 or ship.got >= ship.want:
 			var done: bool = ship.got >= ship.want
 			if done:
-				var jackpot: float = float(ship.paid) * 0.5 + zone_value(unlocked_zone) * 20.0
+				var jackpot: float = float(ship.paid) * 0.5 + zone_value(unlocked_zone) * 20.0 * lohn_mult()
 				money += jackpot
 				notify.rpc("Auftrag erfüllt! Das Luftschiff zahlt %s Bonus." % fmt(jackpot))
 				_server_spawn_drop(st_ort("hafen", Vector3(0, 0, -5)), "gold", 0)
@@ -9851,7 +9919,7 @@ func new_season(s: int) -> void:
 	if overlay_kind == "ende":  # ein Freund hat schon auf "Neu starten" gedrückt
 		open_overlay("")
 	for i in t_pos.size():
-		if t_state[i] != 0 or t_hp[i] < tree_max_hp(i):
+		if t_state[i] != 0 or absf(t_hp[i] / tree_max_hp(i) - 1.0) > 0.001:  # auch zu viel: ein angehackter Hain-Baum aus Zone 25
 			t_state[i] = 0
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
@@ -11369,8 +11437,11 @@ func _selftest() -> void:
 			req_ship_deliver()
 			if int(ship.got) != 2 or money <= sm or carry.get(1, 0) != 1:
 				fails.append("schiff-liefern")
+		prog.streak = 3
+		fab.brett = [7, 21.5]
 		save_game()
 		var saved_money := money
+		fab.brett = [0, 0.0]
 		money = 0
 		t_state[idx] = 0
 		load_game()
@@ -11380,6 +11451,9 @@ func _selftest() -> void:
 			fails.append("speichern-basis")
 		if fab_lvl[0] != 1 or not fab_open:
 			fails.append("speichern-fabrik")
+		if int(prog.streak) != 3 or fab.brett != [7, 21.5]:
+			fails.append("speichern: Serie %s, Bretter %s" % [prog.streak, fab.brett])
+		fab.brett = [0, 0.0]
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
 		# Version 9: Prestige
 		var wood_before := wood_store
@@ -11788,7 +11862,7 @@ func _selftest() -> void:
 			wf.append("stapeln %s %s" % [can_place(WERK_T + 5, wkp), str(_pieces_data().back())])
 		var mb3 := money
 		req_place(WERK_T + 10, wkp + Vector3(0, 3.0, 1.5), 0.0)  # Gartenzwerg aus dem Deko-Shop, auch oben
-		if absf(money - (mb3 - 4000.0 * geld_s())) > 0.01:
+		if absf(money - (mb3 - preis_heute(4000.0))) > 0.01:
 			wf.append("deko %s" % fmt(money))
 		werkstatt.req_rest("ausgeruht")
 		if werkstatt.rest_mult(1) != 1.10:
@@ -12052,6 +12126,7 @@ func _selftest() -> void:
 		if gh.zahl("+8 % Schaden") != [8.0, "%"] or gh.gesamt([8.0, "%"], 3) != "+24 %" or gh.gesamt([0.25, "x"], 2) != "+0.5x":
 			w6f.append("gh-zahl %s %s" % [gh.zahl("+8 % Schaden"), gh.gesamt([0.25, "x"], 2)])
 		w6f.append_array(_schaden_pruef())
+		w6f.append_array(_runden_zahlen_pruef())
 		for lz in range(2, MAX_ZONE + 1):  # Update 148: Holzlaster nie in einem Tempel
 			for lp148 in _truck_spots(lz):
 				if not _laster_frei(lp148, lz):
@@ -14593,7 +14668,7 @@ func _prog_day_check() -> void:
 		prog.streak = (int(prog.streak) + 1) if prog.lday == yesterday else 1
 		prog.lday = today
 		var day := (int(prog.streak) - 1) % 7 + 1
-		var gift := zone_value(unlocked_zone) * 4.0 * day * mill_mult()
+		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
 		for peer in _all_peers():
@@ -14617,12 +14692,12 @@ func _new_quests() -> Array:
 	for k in keys.slice(0, 3):
 		var goal: float = QUEST_TYPES[k].base * (1.0 + 0.15 * unlocked_zone)
 		if k == "geld":
-			goal = zone_value(unlocked_zone) * 400.0 * mill_mult()
+			goal = zone_value(unlocked_zone) * 400.0 * lohn_mult()
 		elif k == "special":
 			goal = 1.0
 		goal = ceilf(goal)
 		out.append({"type": k, "goal": goal, "have": 0.0, "claimed": false,
-			"reward": zone_value(unlocked_zone) * 10.0 * mill_mult()})
+			"reward": zone_value(unlocked_zone) * 10.0 * lohn_mult()})
 	return out
 
 
@@ -15192,7 +15267,7 @@ func papagei_lvl() -> int:
 
 
 func papagei_price() -> float:
-	return 1500.0 * pow(12.0, papagei_lvl()) * geld_s()
+	return preis_heute(1500.0 * pow(12.0, papagei_lvl()))
 
 
 func parrot_interval(lvl: int) -> float:
@@ -15515,7 +15590,7 @@ func req_fish() -> void:
 	for e in FISH_TABLE:
 		if e[0] == f:
 			mult = e[2]
-	var bonus := zone_value(unlocked_zone) * mult * mill_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
+	var bonus := zone_value(unlocked_zone) * mult * lohn_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
 	money += bonus
 	book_add("item_" + f)
 	_give(sender, f, 1)
@@ -15750,7 +15825,7 @@ func _add_xp(amount: float) -> bool:
 		prog.xp = float(prog.xp) - xp_need(lv)
 		lv += 1
 		up = true
-		var gift := zone_value(unlocked_zone) * 20.0 * mill_mult()  # Update 115: kleines Geschenk, Geld ist nicht mehr der Antrieb
+		var gift := zone_value(unlocked_zone) * 20.0 * lohn_mult()  # Update 115: kleines Geschenk, Geld ist nicht mehr der Antrieb
 		money += gift
 		var extra := ""
 		if (lv + 1) % 5 == 0:
@@ -17322,7 +17397,7 @@ func schrein_lvl() -> int:
 
 
 func schrein_price() -> float:
-	return 4000.0 * pow(9.0, schrein_lvl() - 1) * geld_s()
+	return preis_heute(4000.0 * pow(9.0, schrein_lvl() - 1))
 
 
 func kunde_lvl(k: int) -> int:
@@ -17637,7 +17712,7 @@ func _build_bar_tick() -> void:
 		if idx < 0 or idx >= avail.size():
 			continue
 		var t: int = avail[idx]
-		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
+		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= piece_geld(t) else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		var v := VBoxContainer.new()
@@ -17652,7 +17727,7 @@ func _build_bar_tick() -> void:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			v.add_child(tr)
 		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
-		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld * geld_s())]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
+		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(piece_geld(t))]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
 		if build_ding != "":
 			l.text = tr(PIECES[t].name) + "\n" + tr("Noch %d") % int(my_inv.get(build_ding, 0))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -18378,7 +18453,7 @@ func _open_kiste(sender: int) -> void:
 	var r := randf()
 	var msg := ""
 	if r < 0.45:
-		var v := zone_value(unlocked_zone) * 30.0 * mill_mult()
+		var v := zone_value(unlocked_zone) * 30.0 * lohn_mult()
 		money += v
 		msg = "%s Geld" % fmt(v)
 	elif r < 0.75:
@@ -18506,7 +18581,7 @@ func _erf_tick(delta: float) -> void:
 			continue
 		done.append(e[0])
 		prog.erf = done
-		var v := zone_value(unlocked_zone) * 15.0 * mill_mult()  # v29: vorher 150, zu viel am Anfang
+		var v := zone_value(unlocked_zone) * 15.0 * lohn_mult()  # v29: vorher 150, zu viel am Anfang
 		money += v
 		_send_team(0, "ERFOLG: %s!  +%s" % [e[1], fmt(v)])
 		funktionen.momente.merken(e[1], 0.5)
@@ -19691,7 +19766,7 @@ func dorf_lvl() -> int:
 
 
 func dorf_price() -> float:
-	return DORF[mini(dorf_lvl(), DORF.size() - 1)].price * geld_s()
+	return preis_heute(DORF[mini(dorf_lvl(), DORF.size() - 1)].price)
 
 
 ## Host: Helfer-Daten (Name, XP, Laune, Aufgabe) pro sichtbarem Helfer
@@ -21226,8 +21301,8 @@ func auftrag_text(a: Dictionary) -> String:
 func auftrag_lohn(a: Dictionary) -> float:
 	var ruhm: float = funktionen.kapitel.ruhm_lohn() if funktionen else 1.0  # Update 162: Berühmte bekommen bessere Aufträge
 	if a.k == "holz":
-		return zone_value(int(a.z)) * int(a.n) * 3.0 * mill_mult() * ruhm
-	return zone_value(unlocked_zone) * int(a.n) * 6.0 * mill_mult() * ruhm
+		return zone_value(unlocked_zone) * int(a.n) * 3.0 * lohn_mult() * ruhm  # nicht der Wert von a.z: ein liegen gebliebener Zettel aus Zone 1 brachte in Zone 25 nichts
+	return zone_value(unlocked_zone) * int(a.n) * 6.0 * lohn_mult() * ruhm
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -21269,7 +21344,7 @@ func req_auftrag(i: int) -> void:
 	var msg := "Auftrag erledigt: %s! +%s Geld und ein Stempel (%d/%d)." % [auftrag_text(a), fmt(lohn), int(prog.stempel), STEMPEL_MAX]
 	if int(prog.stempel) >= STEMPEL_MAX:
 		prog.stempel = 0
-		var karte := zone_value(unlocked_zone) * 120.0 * mill_mult()
+		var karte := zone_value(unlocked_zone) * 120.0 * lohn_mult()
 		money += karte
 		_give(sender, "kiste", 1)
 		_give(sender, "juwel", 1)
@@ -21287,7 +21362,7 @@ func _auf_event(kind: String, amount: float) -> void:
 		prog.gross.have = int(prog.gross.have) + int(amount)
 		if int(prog.gross.have) >= int(prog.gross.n):
 			prog.gross.done = true
-			var b := zone_value(unlocked_zone) * 250.0 * mill_mult()
+			var b := zone_value(unlocked_zone) * 250.0 * lohn_mult()
 			money += b
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "kiste", 1)
@@ -21316,7 +21391,7 @@ func _pfad_add(pts: float) -> void:
 		changed = true
 		var what := ""
 		if r[0] == "geld":
-			var g := zone_value(unlocked_zone) * float(r[1]) * mill_mult()
+			var g := zone_value(unlocked_zone) * float(r[1]) * lohn_mult()
 			money += g
 			what = "%s Geld" % fmt(g)
 		else:
@@ -21895,8 +21970,8 @@ func req_insel(what: String) -> void:
 	if not prog.get("book", {}).has(what):
 		book_add(what)
 		if what == "aussicht":
-			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
-			_tell(s, "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
+			money += 40.0 * zone_value(unlocked_zone) * lohn_mult()
+			_tell(s, "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * lohn_mult()))
 
 
 func _insel_tick(delta: float) -> void:
