@@ -33,6 +33,7 @@ const BAND := [
 	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 	# Update 198
 	["wanderstempel", 5, "An euren geheimen Orten wohnt jetzt die Maus Mila. Geht noch einmal hin, sie hat einen Stempel für euch!"],
+	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
