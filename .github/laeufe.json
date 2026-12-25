@@ -1,0 +1,6 @@
+[{"name":"posen","bild":true,"minuten":30,"args":"--host --port=7001 --shot --lowq --deutsch --w196 --wait=8"},
+{"name":"opa","bild":true,"minuten":25,"args":"--host --port=7002 --shot --lowq --deutsch --camp0 --anfangbild --posen=anfang_opa,anfang_film"},
+{"name":"s1","bild":true,"minuten":30,"args":"--host --port=7003 --shot --lowq --schriftcheck --teil=1/4"},
+{"name":"s2","bild":true,"minuten":30,"args":"--host --port=7004 --shot --lowq --schriftcheck --teil=2/4"},
+{"name":"s3","bild":true,"minuten":30,"args":"--host --port=7005 --shot --lowq --schriftcheck --teil=3/4"},
+{"name":"s4","bild":true,"minuten":30,"args":"--host --port=7006 --shot --lowq --schriftcheck --teil=4/4"}]

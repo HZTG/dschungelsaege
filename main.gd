@@ -14114,6 +14114,8 @@ func _shot() -> void:
 			return
 	if handwerk:
 		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
+	if "--w196" in args:
+		load("res://w196.gd").new().posen(self)  # NUR PRUEF
 	for ap in args:  # --posen=wunder,ruhm: nur diese Bilder
 		if ap.begins_with("--posen="):
 			var nur_p := Array(ap.get_slice("=", 1).split(","))
