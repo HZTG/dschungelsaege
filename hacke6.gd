@@ -399,7 +399,7 @@ func eintraege() -> Array:
 		out.append({"id": "h_" + k, "icon": u.icon, "name": u.name, "stufe": s, "max": int(u.max), "effekt": "%s pro Stufe" % u.txt,
 			"farbe": Color(0.85, 0.6, 0.35), "lock": lock, "kann": kann, "preis": "%d %s + %s" % [int(ek[1]), main.ITEMS[ek[0]].name, main.fmt(p)],
 			"vorher": main.upgf._jetzt_danach(u.txt, s)[0], "nachher": main.upgf._jetzt_danach(u.txt, s)[1],
-			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.fen_takt.reicht(p)]],
 			"fehlt": "" if kann else ("Es fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 			"kaufen": func(): req_upg.rpc_id(1, k)})
 	return out

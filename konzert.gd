@@ -4,7 +4,8 @@ extends "res://spassort.gd"
 ## - Vorband: drei Affen mit Banjo und Trommeln, mutig und schief. Fritz' Band hört zu.
 ## - Hauptkonzert: zwei eigene Lieder aus dem Karaoke. Wer mitspielt (Mitspiel-Platz oder Instrument), macht die Stimmung besser, zuhören reicht auch.
 ## - Zugabe mit Raketen. Fünf Sterne unter dem Bogen zeigen die Stimmung, bei guter Stimmung tanzt der Wald (waldtanz.gd).
-## Das Publikum (leute_*) nutzt auch bandtour.gd. Daten: main.prog.konzert {s: {Kapitel: [Sterne, Namen]}, hin: Kapitel mit Hinweis}
+## Das Publikum (leute_*) nutzt auch bandtour.gd. Daten: main.prog.konzert {s: {Kapitel: [Sterne, Namen]}, hin: Kapitel mit Hinweis,
+## r: Runde, zu der s gehört, alt: {Runde: Sterne zusammen}}
 
 const PLATZ := AABB(Vector3(-0.6, -0.8, -0.2), Vector3(1.2, 1.6, 0.4))
 const RINGE := [14.0]
@@ -43,6 +44,21 @@ func offen() -> bool:
 
 func daten() -> Dictionary:
 	return main.prog.get("konzert", {})
+
+
+## Host: jede neue Runde hängt wieder fünf neue Plakate auf. Die Sterne von früher bleiben als Summe stehen
+func _neue_runde() -> void:
+	var d: Dictionary = main.prog.get("konzert", {})
+	if d.is_empty() or int(d.get("r", 1)) == int(main.season):
+		return
+	var summe := 0
+	for k in d.get("s", {}):
+		summe += int(d.s[k][0])
+	var alt: Dictionary = d.get("alt", {})
+	if summe > 0:
+		alt[str(int(d.get("r", 1)))] = summe
+	main.prog["konzert"] = {"s": {}, "hin": -1, "r": int(main.season), "alt": alt}
+	main.sync_prog.rpc(main.prog)
 
 
 func schon(k: int) -> bool:
@@ -91,7 +107,7 @@ func req_start() -> void:
 ## Warum geht es gerade nicht? "" = es geht
 func hindernis() -> String:
 	if schon(fk.kapitel.jetzt()):
-		return "In diesem Kapitel habt ihr schon gespielt. Im nächsten Kapitel hängt ein neues Plakat."
+		return "In diesem Kapitel habt ihr schon gespielt. Im nächsten Kapitel hängt ein neues Plakat." if fk.kapitel.jetzt() < 4 else "Alle fünf Konzerte dieser Runde sind gespielt. In der nächsten Runde hängen neue Plakate."
 	if main.band_pause():
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.karaoke.phase != "":
@@ -112,6 +128,7 @@ func _spiele(i: int) -> void:
 
 func _host(delta: float) -> void:
 	if phase == "":
+		_neue_runde()
 		_plakat_hinweis(delta)
 		return
 	if main.band_pause():
@@ -184,7 +201,7 @@ func _fertig() -> void:
 	schluss = zahl(stim)
 	var nah_: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(bogen()) < WEIT)
 	var namen := " und ".join(nah_.map(func(p): return main._pname(p.peer_id)))
-	var d: Dictionary = main.prog.get_or_add("konzert", {})
+	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
 	d.get_or_add("s", {})[str(kap)] = [schluss, namen]
 	for p in nah_:
 		var g: float = fk.preis(8.0 + 2.0 * schluss)
@@ -205,7 +222,7 @@ func _plakat_hinweis(delta: float) -> void:
 		return
 	hin_t = 0.0
 	var k: int = fk.kapitel.jetzt()
-	var d: Dictionary = main.prog.get_or_add("konzert", {})
+	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
 	if int(d.get("hin", -1)) == k:
 		return
 	var erst := not d.has("hin")
@@ -562,6 +579,8 @@ func fill() -> void:
 	for i in LIEDER.size():
 		if d.has(str(i)):
 			alt += ("\n" if alt != "" else "") + tr("Kapitel %d: [b]%d von 5 Sternen[/b] mit %s" % [i + 1, int(d[str(i)][0]), g.roh(str(d[str(i)][1]))])
+	for r in daten().get("alt", {}):
+		alt += ("\n" if alt != "" else "") + tr("Runde %d: zusammen %d von 25 Sternen") % [int(r), int(daten().alt[r])]
 	g.kachel(ra, "f_pokal", Color(0.95, 0.6, 0.35), "Eure Konzerte", alt if alt != "" else tr("Noch keins. Das erste wird unvergesslich."), [])
 	if nein != "":
 		g.hinweis(body, nein)
@@ -593,6 +612,16 @@ func selbsttest() -> Array:
 	main.prog["konzert"] = {"s": {str(fk.kapitel.jetzt()): [4, "A"]}}
 	if hindernis() == "":
 		f.append("konzert zweimal im Kapitel")
+	var runde: int = main.season  # Update 196: neue Runde, neue Plakate
+	main.prog["konzert"] = {"s": {"0": [4, "A"], "3": [5, "A"]}, "hin": 3}
+	main.season = 1
+	_neue_runde()
+	var bleibt := schon(0)
+	main.season = 2
+	_neue_runde()
+	if not bleibt or schon(0) or schon(3) or int(daten().alt.get("1", 0)) != 9 or int(daten().r) != 2:
+		f.append("konzert neue Runde %s" % str(daten()))
+	main.season = runde
 	main.prog["konzert"] = {}
 	if hindernis() != "" and fk.karaoke.phase == "" and not fk.campfest.laeuft() and not (fk.get("bandtour") and fk.bandtour.unterwegs()):
 		f.append("konzert geht nicht: " + hindernis())

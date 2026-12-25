@@ -23,6 +23,19 @@ const ARTEN := {
 	"stiefel": ["[E] An der Stiefelblume riechen", "Sie riecht nach Fuß. Aber nach einem netten Fuß.", "stiefel", 1],
 	"laterne": ["[E] Die tanzende Laterne fangen", "Hab dich! Die Glühwürmchen darin üben für den Abendtanz.", "kokos", 1],
 }
+## Art: [Radio Wald sagt morgens (davor steht der Ort), was beim nächsten Mal passiert (reihum), Meldung für den Finder]
+const SAETZE := {
+	"huhn": ["Dort sitzt ein Huhn auf etwas, das glänzt.", ["Gack! Es brütet weiter. Schokolade braucht Zeit.", "Das Huhn schaut dich an. Du hast das Ei nie gesehen."], "Das Huhn schenkt dir etwas, damit du nichts verrätst."],
+	"kokos": ["Dort steht ein Mann aus Kokosnüssen und wartet auf Besuch.", ["Er hat sich wieder zusammengesetzt. Fast richtig.", "Diesmal war es kein Händedruck. Es war ein Handklau."], "Der Kokosmann lässt dir ein Stück von sich da."],
+	"affe": ["Dort schläft jemand und schnarcht lauter als meine Musik.", ["Fünf Minuten noch! Dann noch einmal fünf.", "Jetzt hat er vergessen, wie der Traum ausging."], "Der Schläfer teilt sein Frühstück mit dir."],
+	"pilz": ["Dort ist über Nacht ein Pilz gewachsen, so groß wie ein Tisch.", ["Boing! Der Pilz kichert. Oder war das dein Bauch?", "Boing! Höher geht es nur mit Anlauf."], "Unter dem Riesen stand noch ein kleiner Pilz für dich."],
+	"paket": ["Dort hüpft ein Paket. Ich habe es nicht bestellt.", ["Der Frosch will zurück. Er sagt, hier ist die Post zu laut.", "Quak! Der Absender ist unbekannt verzogen."], "Im Paket lag noch etwas zum Naschen."],
+	"ente": ["Dort sitzt eine Ente, so groß wie ein Schwein. Bitte freundlich grüßen.", ["Quaaak! Rührt euch!", "Quaaak! Deine Stiefel sind nicht geputzt, Oberförster."], "Die Ente ist zufrieden mit dir. Das gibt eine Belohnung."],
+	"turm": ["Dort steht ein Turm aus Kisten. Ganz oben sitzt ein Huhn.", ["Er stand schon wieder. Jetzt liegt er schon wieder.", "Das Huhn findet, das war Absicht."], "In einer Kiste war sogar noch etwas drin."],
+	"boss": ["Dort wartet ein furchtbar gefährlicher Baum. Sagt jedenfalls ein Affe.", ["Buh! Der Affe übt noch.", "Der Baum fällt um, und der Affe ruft: Baum fällt!"], "Der Affe gibt dir etwas, weil du so mutig warst."],
+	"stiefel": ["Dort blüht eine Blume. Sie wächst aus einem Stiefel.", ["Heute riecht sie nach Regen und ein wenig nach Käse.", "Hatschi! Die Blume wünscht dir Gesundheit."], "Neben der Blume stand noch der zweite Stiefel."],
+	"laterne": ["Dort tanzt eine Laterne ganz allein.", ["Eins, zwei, Wiegeschritt! Sie führt.", "Fast! Sie war schneller als du."], "Die Glühwürmchen bedanken sich für den Tanz."],
+}
 
 var dn: Node3D               # das Ding von heute
 var teile := {}
@@ -30,6 +43,7 @@ var art := ""
 var stand := ""
 var zeit := -1.0             # läuft gerade die Vorstellung? Sekunden seit [E]
 var acc := 0.0
+var mal := 0                 # so oft hat heute schon jemand [E] gedrückt
 var letzt_ms := {}
 
 
@@ -48,6 +62,17 @@ func ort() -> Vector3:
 
 func _da() -> bool:
 	return ARTEN.has(str(st().get("art", ""))) and int(st().get("tag", -1)) == tag()
+
+
+## Was Radio Wald heute darüber sagt ([] = heute nichts oder schon gefunden)
+func radio() -> Array:
+	return [] if wo() == "" else ["Etwas Komisches steht heute hier: %s." % wo(), SAETZE[str(st().art)][0]]
+
+
+## Beim ersten [E] der Hauptsatz, danach die anderen reihum
+func satz() -> String:
+	var alle_: Array = [ARTEN[art][1]] + SAETZE[art][1]
+	return alle_[mal % alle_.size()]
 
 
 ## Für Radio Wald: in der Nähe von was? ("" = heute nichts oder schon gefunden)
@@ -141,14 +166,15 @@ func los_fx(s: int, neu: bool) -> void:
 	var a: Array = ARTEN[art]
 	var o := dn.global_position
 	main.play_sfx({"huhn": "huhn", "pilz": "boing", "paket": "pop", "turm": "kiste", "boss": "kicher", "laterne": "funkeln", "affe": "kicher"}.get(art, "pop"), o, 0.0)
-	main.float_text(o + Vector3(0, 2.6, 0), a[1], Color(1, 0.92, 0.6), 44)
+	main.float_text(o + Vector3(0, 2.6, 0), satz(), Color(1, 0.92, 0.6), 44)
+	mal += 1
 	var p = main._player(s)
 	if art == "pilz" and p and p.is_local():
 		p.velocity.y = 11.0
 	if neu:
 		main.confetti_at(o + Vector3(0, 1.5, 0))
 		if s == main._my_id():
-			main.notify_local("Kleine Überraschung gefunden: %d x %s." % [int(a[3]), main.ITEMS[a[2]].name])
+			main.notify_local(main.tr(SAETZE[art][2]) + "  " + main.tr("+%d x %s" % [int(a[3]), main.ITEMS[a[2]].name]))
 
 
 # ---------------------------------------------------------------- Bild
@@ -191,6 +217,7 @@ func _abgleich() -> void:
 
 func _bauen() -> void:
 	art = str(st().art)
+	mal = 0
 	dn = Node3D.new()
 	dn.name = "Tagesding"
 	main.add_child(dn)
@@ -361,6 +388,17 @@ func selbsttest() -> Array:
 	for a in ARTEN:
 		if not main.ITEMS.has(ARTEN[a][2]):
 			f.append("tagesding belohnung " + a)
+	var texte := []
+	for a in ARTEN:
+		art = a
+		mal = 0
+		for i in 3:
+			texte.append(satz())
+			mal += 1
+		texte.append_array([SAETZE[a][0], SAETZE[a][2]])
+	mal = 0
+	if texte.any(func(t): return texte.count(t) > 1):
+		f.append("tagesding: gleiche Sätze")
 	var alt = main.prog.get("tagding")
 	var uz: int = main.unlocked_zone
 	var kl = main.prog.get("klima", {}).duplicate()

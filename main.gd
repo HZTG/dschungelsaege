@@ -665,6 +665,7 @@ var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
 var overlay_kind := ""
 var overlay_acc := 0.0
+var fen_takt = preload("res://fenstertakt.gd").new()  # Runde 196: baut offene Fenster nur neu, wenn sich etwas ändert
 var aim_text := ""
 var aim_info := {}  # Update 84: Ziel unterm Fadenkreuz fuer den Lebensring (hud2.gd)
 var hud2: Node
@@ -702,6 +703,7 @@ var join_token := 0
 
 
 func _ready() -> void:
+	fen_takt.main = self
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -5117,7 +5119,9 @@ func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
 	b.disabled = not enabled
 	b.custom_minimum_size = Vector2(130, 0)
 	b.pressed.connect(cb)
-	b.pressed.connect(func(): play_sfx("pop", null, -8.0, 1.3))
+	b.pressed.connect(func():
+		last_click_ms = Time.get_ticks_msec()  # auch mit Tastatur oder Controller gedrückt
+		play_sfx("pop", null, -8.0, 1.3))
 	parent.add_child(b)
 	return b
 
@@ -5137,6 +5141,7 @@ func _overlay_ruhig() -> bool:
 
 
 func _fill_overlay() -> void:
+	fen_takt.beginnt()
 	var scroll_y := overlay_scroll.scroll_vertical if overlay_scroll else 0
 	overlay_help.text = ""
 	_fill_overlay_inner()
@@ -5621,8 +5626,9 @@ func _process(delta: float) -> void:
 		overlay_acc = 0.0
 		_fill_overlay()
 	elif overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
+		var sofort := overlay_acc > 50.0  # overlay_auffrischen
 		overlay_acc = 0.0
-		_fill_overlay()
+		fen_takt.tick(sofort)
 
 
 func _my_id() -> int:
@@ -6599,8 +6605,10 @@ func _send_team(to: int, msg: String) -> void:
 func sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
-	if msg != "":
-		overlay_jetzt = true  # etwas wurde gekauft oder ist passiert: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt
+	if msg != "" and Time.get_ticks_msec() - last_click_ms < 2500:
+		overlay_jetzt = true  # Antwort auf meinen Klick: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt (Käufe von anderen: buy_fx)
+	elif msg != "":
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)
 	money = float(data[0])
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
@@ -8141,6 +8149,10 @@ func _check_update(sofort := true) -> void:
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
 		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
+		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
+			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
+		return
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -9874,7 +9886,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -9924,11 +9936,18 @@ func _load_settings() -> void:
 
 var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
 var aq_n := 0
+var aq_gut := 0             # so oft lief es schon 10 s lang flüssig, seit die Grafik einfacher ist
+const AQ_GUT := 30          # fünf Minuten
 
 
 ## Läuft das Spiel 10 s lang zu langsam, geht die Grafik eine Stufe runter. Wer selbst eine Stufe wählt, behält sie (cfg.auto_q).
+## Update 196: läuft es danach fünf Minuten lang flüssig, geht sie eine Stufe zurück, höchstens bis zum Start-Wert. Wird es damit wieder
+## zu langsam, bleibt sie für immer unten (cfg.auto_q_hoch: 0 = noch nie erhöht, 1 = erhöht, 2 = ging nicht gut), sonst springt sie hin und her.
 func _auto_quali(delta: float, aktiv: bool) -> void:
-	if not cfg.auto_q or int(cfg.quality) <= 0:
+	if not cfg.auto_q or (netze and not netze.fertig):  # solange die Welt noch aufgeräumt wird, sagt das Tempo nichts
+		return
+	var hoch: bool = int(cfg.quality) < (1 if mobile else 2) and int(cfg.auto_q_hoch) < 2
+	if int(cfg.quality) <= 0 and not hoch:
 		return
 	aq_t += delta
 	if aq_t < 0.0:
@@ -9947,13 +9966,23 @@ func _auto_quali(delta: float, aktiv: bool) -> void:
 	aq_t = 0.0
 	aq_n = 0
 	if fps >= soll:
+		if hoch and fps >= minf(soll * 1.3, (int(cfg.fps) if int(cfg.fps) > 0 else 60) * 0.95):
+			aq_gut += 1
+		if aq_gut < AQ_GUT:
+			return
+		aq_gut = 0
+		cfg.auto_q_hoch = 1
+		_set_cfg("quality", int(cfg.quality) + 1)
+		notify_local("Das Spiel läuft jetzt flüssig. Die Grafik ist wieder schöner.")
+		return
+	aq_gut = 0
+	if int(cfg.quality) <= 0:
 		return
 	aq_t = -5.0
+	if int(cfg.auto_q_hoch) == 1:
+		cfg.auto_q_hoch = 2
 	_set_cfg("quality", int(cfg.quality) - 1)
-	if not cfg.auto_q_gesagt:
-		cfg.auto_q_gesagt = true
-		_save_settings()
-		notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
+	notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
 
 
 func _save_settings() -> void:
@@ -11000,7 +11029,20 @@ func _selftest() -> void:
 				if int(cfg.quality) < (stufen.back() if stufen else 2):
 					break
 			stufen.append(int(cfg.quality))
+		# Update 196: runter, nach fünf flüssigen Minuten einmal hoch, nach dem zweiten Rückfall nie mehr
+		cfg.merge({"quality": 2, "auto_q": true, "auto_q_hoch": 0, "fps": 60}, true)
+		aq_gut = 0
+		var verlauf := []
+		for x in [[0.05, 11.0], [1.0 / 60.0, 280.0], [1.0 / 60.0, 40.0], [0.05, 12.0], [1.0 / 60.0, 900.0]]:
+			aq_t = minf(aq_t, 0.0)
+			aq_n = 0
+			for bild in int(x[1] / x[0]):
+				_auto_quali(x[0], true)
+			verlauf.append(int(cfg.quality))
+		if verlauf != ([1, 1, 1, 0, 1] if mobile else [1, 1, 2, 1, 1]):
+			fails.append("auto-grafik hoch " + str(verlauf))
 		cfg.merge(alt_cfg, true)
+		aq_gut = 0
 		aq_t = -30.0
 		_apply_settings()
 		_save_settings()
@@ -11063,6 +11105,7 @@ func _selftest() -> void:
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
+			fen_takt.selbsttest(fails)
 			for ort in upgf.ORTE:
 				open_overlay(ort)
 				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 2:
@@ -14337,7 +14380,7 @@ func sync_prog(d: Dictionary) -> void:
 	if geschichten:
 		geschichten.refresh()
 	if overlay_kind in ["opa", "tierhaus", "inventar", "fritz"] or (overlay_kind == "aexte" and aexte.forge_id < 0):
-		overlay_auffrischen()  # Sync kommt oft: nicht sofort unter der Maus umbauen
+		fen_takt.pause = minf(fen_takt.pause, fen_takt.kosten)  # Sync kommt oft: teure Fenster nicht jedes Mal umbauen
 	_geheim_visual()
 	_wappen_visual()
 
@@ -15619,7 +15662,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
 	"fiete": "Er zahlt den doppelten Preis für Fische.",
-	"bonsai": "Jeden Tag gießen, dann wächst er.",
+	"bonsai": "Hat er Durst, dann gieß ihn. So wächst er.",
 	"zonenquest": "Hilf den Leuten im Wald, dann gibt es ein Dankeschön.",
 	"fk_WetterWette": "Rate das Wetter von morgen.",
 	"fk_Wunschbrunnen": "Drei gleiche Bilder = großer Gewinn.",
@@ -16854,7 +16897,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, tr(d.t), tr(d.wie), knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, d.t, d.wie, knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
 			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
 				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)
@@ -16893,7 +16936,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
-	guistil.kachel(parent, "radio" if btn == "Abspielen" else "band", guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
+	guistil.kachel(parent, "radio" if btn == "Abspielen" else funktionen.bandheld.lied_bild(title), guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
 
 
 ## Update 41: Radio fuer alle. Wer ein Lied startet, schickt die Datei an den Host, der Host an alle,
@@ -22785,7 +22828,7 @@ func perf_tune() -> void:
 	if perf_laeuft or (not in_game and players_node == null):
 		return
 	perf_laeuft = true
-	var ende := Time.get_ticks_usec() + 1500
+	var ende := Time.get_ticks_usec() + perf_us
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if not is_instance_valid(c) or c == players_node or c is Camera3D:
@@ -22796,7 +22839,7 @@ func perf_tune() -> void:
 				await get_tree().process_frame
 				if not is_inside_tree():  # inzwischen zurück ins Menü
 					return
-				ende = Time.get_ticks_usec() + 1500
+				ende = Time.get_ticks_usec() + perf_us
 			var alt = st.pop_back()
 			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
@@ -22847,6 +22890,7 @@ func perf_tune() -> void:
 
 
 var perf_laeuft := false
+var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter dem Ladebild mehr (menues.ladebild)
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
 var perf_q := -1
 

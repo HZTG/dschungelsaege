@@ -71,7 +71,9 @@ static func spielen(main: Node, pfad: String) -> void:
 		main.menues.ladebild()
 		await main.get_tree().process_frame
 		await main.get_tree().process_frame
-	main._host(true)
+	await main._host(true)
+	if not main.in_game and main.menues:  # hat nicht geklappt, der Grund steht im Menü
+		main.menues.lade_weg()
 
 
 static func offene_frage(main: Node) -> void:
