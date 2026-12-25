@@ -12,6 +12,7 @@ const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
 const HANDY_MIN := 19
+const RAND_B := 400.0      # so breit höchstens am linken Rand
 const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
 const AUS := 0.3
@@ -52,6 +53,7 @@ var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe,
 var jetzt := {}            # was gerade zu sehen ist
 var alter := 0.0
 var fuell_platz := Rect2()
+var seite := false         # Update 200: oben oder in der Mitte steht schon etwas, diese Meldung bleibt klein am linken Rand
 var karte: PanelContainer
 var sb: StyleBoxFlat
 var bild: TextureRect
@@ -259,9 +261,21 @@ func _satz() -> String:
 	return jetzt.get("stuecke", [jetzt.text])[jetzt.teil]
 
 
-## Unterkante der Karte (für die Baum-Leiste darunter), 0 = nichts zu sehen
+## Unterkante der Karte in der Mitte (für die Baum-Leiste darunter), 0 = nichts zu sehen
 func unten() -> float:
-	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible else 0.0
+	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible and not seite else 0.0
+
+
+## Update 200 (Adrian: "Popups klein, am Rand, nie im Weg, nie zwei übereinander"): Spricht Lumi, schaut man ein Ding an oder hackt man,
+## gehört die Mitte dem. Fenster und Spieltische haben ihren eigenen Streifen.
+func _mitte_belegt() -> bool:
+	var h: Node = main.hud2
+	if main.overlay_kind != "" or h == null or h.pill == null or not main.stats_panel.visible or (main.mobile and main.bauwerk and main.bauwerk.park.schnitzt):
+		return false
+	var lumi: bool = main.tutor != null and main.tutor.tafel != null and main.tutor.tafel.visible
+	var info: bool = main.stationen != null and main.stationen.karte != null and main.stationen.karte.visible
+	var tal: bool = main.waechter != null and main.waechter.hud != null and main.waechter.hud.visible
+	return lumi or info or tal or h.pill.visible or h.ring.visible
 
 
 func dauer() -> float:
@@ -326,6 +340,7 @@ func _naechste() -> void:
 		schlange.erase(d)
 		jetzt = d
 		alter = 0.0
+		seite = false
 		if karte == null:
 			_bauen()
 		_fuellen()
@@ -338,6 +353,7 @@ func _naechste() -> void:
 
 
 func _ort() -> void:
+	seite = seite or _mitte_belegt()  # einmal am Rand, bleibt sie dort und springt nicht zurück
 	karte.reset_size()
 	karte.scale = Vector2.ONE * (main.hud2.lesbar() if main.hud2 else 1.0)
 	if fuell_platz != platz():  # ein Fenster ging auf oder zu: Text neu umbrechen
@@ -346,12 +362,16 @@ func _ort() -> void:
 	var r := platz()
 	karte.scale *= minf(1.0, minf(r.size.x / (karte.size.x * karte.scale.x), r.size.y / (karte.size.y * karte.scale.y)))
 	var b := karte.size.x * karte.scale.x
-	karte.position = Vector2(roundf(clampf((main.ui_root.size.x - b) * 0.5, r.position.x, r.end.x - b)), r.position.y)
+	karte.position = Vector2(r.position.x if _am_rand() else roundf(clampf((main.ui_root.size.x - b) * 0.5, r.position.x, r.end.x - b)), r.position.y)
 
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
 	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+
+
+func _am_rand() -> bool:
+	return seite and main.overlay_kind == "" and main.stats_panel != null and main.stats_panel.visible and not (main.mobile and main.touch and (main.touch.mehr or main.touch.am_tisch()))
 
 
 ## Update 178: der Platz für Meldungen. Nie hinter oder über einem Fenster, Lumis Tafel oder der Ziel-Karte.
@@ -365,6 +385,12 @@ func platz() -> Rect2:
 		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
 	if main.mobile and main.touch and main.touch.am_tisch():  # schmal über den Kompass, zwischen Geld und Knöpfen
 		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
+	if _am_rand():  # unter Geld und Rucksack, am Handy über dem Joystick
+		var sp: Rect2 = main.stats_panel.get_global_rect()
+		var breit := RAND_B
+		if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
+			breit = minf(breit, main.tutor.tafel.position.x - sp.position.x - 10.0)
+		return Rect2(sp.position.x, sp.end.y + 8.0, breit, u.y * 0.3)
 	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
 		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
 	var rechts: float = u.x - 16.0
@@ -414,7 +440,7 @@ func _bauen() -> void:
 
 ## Am Handy ist der Bildschirm klein: dort alles ein wenig größer
 func _gr(gr: int) -> int:
-	return int(gr * 1.1) if main.mobile else gr
+	return int(gr * (0.9 if _am_rand() else 1.0) * (1.1 if main.mobile else 1.0))
 
 
 ## Runde 196: am Handy höchstens zwei Zeilen (kleine Meldung) oder Überschrift und eine Zeile (Tafel). Ein langer Satz wird dafür etwas kleiner
@@ -449,12 +475,12 @@ func _zeile(v: Node, gr: int, farbe: Color) -> Label:
 func _breite() -> float:
 	var r := platz()
 	var innen: float = r.size.x / (main.hud2.lesbar() if main.hud2 else 1.0) - 90.0
-	return maxf(innen, 240.0) if r.size.y < STREIFEN else clampf(innen, 240.0, 640.0)
+	return maxf(innen, 240.0) if r.size.y < STREIFEN else clampf(innen, 200.0 if _am_rand() else 240.0, 640.0)
 
 
 func _fuellen() -> void:
 	fuell_platz = platz()
-	var ort: bool = jetzt.art == "zone"
+	var ort: bool = jetzt.art == "zone" and not _am_rand()  # groß und ohne Tafel nur, wenn die Mitte frei ist
 	jetzt.stuecke = _stuecke()
 	var tafel: bool = main.mobile and jetzt.art == "gross"
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
@@ -570,10 +596,39 @@ func selbsttest() -> Array:
 		jetzt = {"art": "gross", "titel": "ZIEL", "text": "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "zeile": "+5 Geld"}
 		if _stuecke().size() < 2 or not "5" in _stuecke()[-1] or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
 			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
+	f.append_array(_rand_probe())
 	f.append_array(_see_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
+	return f
+
+
+## Update 200: sieht man etwas an, liegt die Meldung am Rand und auf nichts anderem
+func _rand_probe() -> Array:
+	var f := []
+	var h: Node = main.hud2
+	if h == null or h.pill == null or main.overlay_kind != "" or verdeckt():
+		return f
+	var merk: Array = [h.pill.visible, main.stats_panel.visible]
+	main.stats_panel.visible = true
+	h.pill.visible = true
+	jetzt = {}
+	schlange = []
+	zone("VULKAN-HANG", "Heißes Holz: Fällt zwei Bäume nacheinander, dann gibt jeder vierte einen Stamm mehr.")
+	_naechste()
+	var r := Rect2(karte.position, karte.size * karte.scale)
+	for c: Control in [main.stats_panel, h.quests.kasten, main.tutor.tafel if main.tutor else null, main.compass]:
+		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(r):
+			f.append("meldungen: am Rand liegt sie auf %s" % c.name)
+	if not seite or r.end.x > main.ui_root.size.x * 0.42 or r.end.y > main.ui_root.size.y * 0.6 or unten() != 0.0:
+		f.append("meldungen: nicht am Rand %s" % r)
+	seite = false
+	h.pill.visible = merk[0]
+	main.stats_panel.visible = merk[1]
+	karte.visible = false
+	jetzt = {}
+	schlange = []
 	return f
 
 
