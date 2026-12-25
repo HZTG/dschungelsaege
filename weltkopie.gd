@@ -35,6 +35,7 @@ static var FORM := {
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
 	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "n": {"*": 0}},
+	"exp_wer": {"*": 0}, "runde_zeit": {"*": 0}, "geraete": {"*": [["", ""]]},
 	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}}},
 	"beute": {"*": {"a": [{"id": 0, "m": 24, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }

@@ -151,8 +151,8 @@ func bitte(p: int, was: String, i: int) -> void:
 		var m: float = 60.0 * main.zone_value(z) * main.mill_mult()
 		main.money += m
 		_merken(a)
-		main._give(p, "harz", 2)
-		main._send_team(0, "Das Ahorn-Sägewerk läuft wieder! +%s Geld fürs Team" % main.fmt(m))
+		main._give_alle({"harz": 2})
+		main._send_team(0, "%s hat den Hebel umgelegt. Das Ahorn-Sägewerk läuft wieder! +%s Geld und 2 Harz für jeden." % [main._pname(p), main.fmt(m)])
 		sp.fx.rpc(z, "laeuft", [])
 	elif was == "saegen" and int(a[3]) == 1 and bei(p, welt(EINSATZ), 7.0):
 		_saegen(p)
