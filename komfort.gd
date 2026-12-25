@@ -40,6 +40,7 @@ var hilfe_lbl: Label
 var save_lbl: Label
 var ruckel: Node               # Update 158: Ruckel-Messung (F9)
 var haenger: Node              # Update 168: wo ein neuer Spieler hängen bleibt (nur auf diesem Gerät)
+var hund: Node                 # Update 195: schreibt auf, was los war, wenn das Spiel stehen bleibt
 var last_kind := ""
 var voice := ""
 var stimme_in := 0             # Sprache der Stimme
@@ -56,6 +57,10 @@ func _ready() -> void:
 	haenger.name = "Haenger"
 	haenger.main = main
 	add_child(haenger)
+	hund = preload("res://wachhund.gd").new()
+	hund.name = "Wachhund"
+	hund.main = main
+	add_child(hund)
 
 
 ## Handy: Manche Grafikkarten ziehen riesige Flächen durchs Bild. Dann hilft die ältere Art zu zeichnen (OpenGL statt Vulkan).
@@ -327,9 +332,11 @@ func settings_tab(k: Node) -> void:
 	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
 		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
-		if main.in_game:
-			main._btn(k, "Ruckel-Messung beenden (F9)" if ruckel.an else "Ruckel-Messung starten (F9)", true, func():
-				ruckel.schalten(not ruckel.an)
-				main.open_overlay(""))
+	if main.in_game:
+		var was := ["Ruckel-Messung starten", "Ruckel-Messung beenden"] if main.mobile else ["Ruckel-Messung starten (F9)", "Ruckel-Messung beenden (F9)"]
+		main._btn(k, was[1] if ruckel.an else was[0], true, func():
+			ruckel.schalten(not ruckel.an)
+			main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
+	hund.settings(k)
 	haenger.settings(k)

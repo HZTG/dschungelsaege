@@ -358,6 +358,8 @@ func _seite(v: VBoxContainer, stelle: int) -> void:
 
 
 func _text(parent: Node, s: String, gr: int, col := INK, fett := false, mitte := true) -> Label:
+	if main.mobile and gr < 30:  # Update 195: am Handy war die kleine Schrift nur gut einen Millimeter hoch. Die Seiten rollen, Platz ist da
+		gr = 27 if gr < 24 else 30
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 60

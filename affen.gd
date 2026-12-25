@@ -529,6 +529,8 @@ func _process(delta: float) -> void:
 	schaut_auf = _schaut()
 	if schaut_auf != "" or _schaut_stand():
 		_karte()
+		if not verkaeufer.is_empty():  # Update 195: die Info-Tafel lag über der Sprechblase
+			(verkaeufer.blase as Label3D).visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

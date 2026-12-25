@@ -2172,7 +2172,14 @@ const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Pr
 
 
 func zone_kosten(z: int) -> float:
-	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
+	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE / HECKE_TEILE if z == 2 else 1.0)
+
+
+## Update 195: die erste Hecke zahlt man in Stücken, sonst spart man 10 bis 16 Minuten am Stück. zone_kosten(2) ist der Preis für ein Stück.
+const HECKE_TEILE := 3
+
+func hecke_teil() -> int:
+	return int(prog.get("hecke", 0)) if unlocked_zone == 1 else 0
 
 
 func zone_hp(z: int) -> float:
@@ -5855,6 +5862,8 @@ func _interact_prompt() -> String:
 				return "[E] Hecke aufschlagen: Zone %d (der Wächter ist gefallen)" % wz
 			if money < zone_kosten(wz):
 				return "Hecke zu Zone %d: es fehlen noch %s   [E] Infos" % [wz, fmt(zone_kosten(wz) - money)]
+			if wz == 2:
+				return "[E] Hecke aufschlagen, Stück %d von %d: %s Geld" % [hecke_teil() + 1, HECKE_TEILE, fmt(zone_kosten(wz))]
 			return "[E] Hecke aufschlagen: Zone %d für %s" % [wz, fmt(zone_kosten(wz))]
 		"hain":
 			return "[E] Ewiger Hain"
@@ -7337,6 +7346,13 @@ func req_buy(kind: String) -> void:
 				return
 			price = zone_kosten(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
+			if unlocked_zone == 1 and hecke_teil() < HECKE_TEILE - 1 and money >= price:
+				money -= price
+				prog["hecke"] = hecke_teil() + 1
+				sync_prog.rpc(prog)
+				_send_team(0, "%s hat ein Stück der Hecke weggeschlagen: %d von %d. Das Tor geht schon einen Spalt auf!" % [who, hecke_teil(), HECKE_TEILE])
+				hecke_fx.rpc()
+				return
 		"magnet":
 			if magnet_level >= mini(10, up_cap()):
 				return
@@ -7401,6 +7417,7 @@ func req_buy(kind: String) -> void:
 		"zone":
 			geschichten.auftrag("zone", 1)  # Update 178: Opas letzter Auftrag in Zone 1
 			unlocked_zone += 1
+			prog.erase("hecke")
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
@@ -7447,6 +7464,15 @@ func req_buy(kind: String) -> void:
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
+
+
+@rpc("authority", "call_local", "reliable")
+func hecke_fx() -> void:
+	overlay_jetzt = true
+	_hud_punch()
+	if local_player and zone_at(local_player.global_position) <= 2:
+		play_sfx("chop", null, -2.0, 0.8)
+		play_sfx("buy", null, -4.0, 1.0)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -8518,7 +8544,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func add_piece(id: int, type: int, pos: Vector3, rot: float, ding := "") -> void:
+func add_piece(id: int, type: int, pos: Vector3, rot: float, ding := "", wer := "") -> void:
 	if pieces.has(id) or type < 0 or type >= PIECES.size():
 		return
 	var n := _new_piece_node(type, pos, rot, true)
@@ -8529,6 +8555,7 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float, ding := "") -> void
 	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
 	if ding != "":  # Update 194: ein Möbelstück aus dem Rucksack (aufstellen.gd)
 		pieces[id]["ding"] = ding
+		pieces[id]["wer"] = wer
 	next_piece = maxi(next_piece, id + 1)
 	if type == RACK_T or (foerder and type == foerder.lager_t()):
 		_fill_racks.call_deferred()
@@ -8542,6 +8569,10 @@ func req_remove_piece(id: int) -> void:
 	if not multiplayer.is_server() or not pieces.has(id):
 		return
 	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
+		var wem := str(pieces[id].wer)  # Update 195: nur der Besitzer und der Gastgeber. Bei älteren Möbeln steht kein Name, die darf jeder einpacken
+		if _sender() != 1 and wem != "" and wem != _pname(_sender()):
+			_tell(_sender(), tr("Das gehört %s. Nur der Besitzer oder der Gastgeber kann es einpacken.") % wem)
+			return
 		_give(_sender(), pieces[id].ding, 1)
 	else:
 		wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
@@ -8568,14 +8599,14 @@ func sync_pieces(data: Array) -> void:
 	pieces.clear()
 	for d in data:
 		if typeof(d) == TYPE_ARRAY and d.size() >= 5:
-			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]), str(d[6]) if d.size() > 6 and funktionen.aufstellen.MOEBEL.has(str(d[6])) else "")
+			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]), str(d[6]) if d.size() > 6 and funktionen.aufstellen.MOEBEL.has(str(d[6])) else "", str(d[7]) if d.size() > 7 else "")
 
 
 func _pieces_data() -> Array:
 	var out := []
 	for id in pieces:
 		var p: Dictionary = pieces[id]
-		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)] + ([p.ding] if p.has("ding") else []))
+		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)] + ([p.ding, p.wer] if p.has("ding") else []))
 	return out
 
 
@@ -10657,7 +10688,16 @@ func _selftest() -> void:
 		money = 1000
 		money = zone_kosten(unlocked_zone + 1) + 10.0
 		prog["lvl"] = maxi(int(prog.get("lvl", 0)), lvl_fuer_zone(unlocked_zone + 1) - 1)  # Update 115: Zone braucht Level
-		req_buy("zone")
+		prog.erase("hecke")
+		for teil in HECKE_TEILE:  # Update 195: die erste Hecke in Stücken
+			if unlocked_zone != 1 or hecke_teil() != teil:
+				fails.append("hecke Teil %d" % teil)
+			money = zone_kosten(2) - 1.0
+			req_buy("zone")
+			if hecke_teil() != teil:
+				fails.append("hecke Teil %d ohne Geld" % teil)
+			money = zone_kosten(2) + 10.0
+			req_buy("zone")
 		if unlocked_zone != 2 or built_zone != 2:
 			fails.append("zone")
 		# Update 95: Station ausbauen + Upgrade-Grenze
@@ -10847,6 +10887,7 @@ func _selftest() -> void:
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
+		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")

@@ -79,6 +79,8 @@ func naechstes() -> Dictionary:
 		if not m.probe.gesehen():
 			return _z("probe", "t_zone", "Geh zum Tor von Zone %d" % nz, "Dort wartet etwas Großes auf euch. Drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	elif not ende and lf <= 0 and not waechter and m.money >= m.zone_kosten(nz):
+		if nz == 2 and m.hecke_teil() < m.HECKE_TEILE - 1:  # Update 195
+			return _z("zone", "t_zone", tr("Schlag die Hecke auf: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]), "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 		return _z("zone", "t_zone", "Öffne Zone %d" % nz, "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
@@ -180,7 +182,7 @@ func sparen() -> Dictionary:
 		return merk
 	var nz: int = m.unlocked_zone + 1
 	if nz <= m.probe.grenze() and m.lvl_fehlt(nz) <= 0 and not m.waechter.blockiert(nz) and m.zone_kosten(nz) > m.money:
-		return {"name": tr("Zone %d" % nz) + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
+		return {"name": tr("Hecke, Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else tr("Zone %d" % nz) + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
 	var klein := {}
 	for e in m.raten.liste:
 		if e.preis <= m.money:

@@ -47,6 +47,23 @@ const LISTE := {
 	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
 	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 }
+## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
+## Jede Runde hat eine eigene Farbe. Wo: [Name, ab Zone, Preis, wo, wozu, Bild], die Nummer ist "glanz_" + wo. Stand: prog.wuglanz {wo: Runde}
+const GLANZ := {
+	"wippe": ["Glanz für die Wippe", 12, 0.65, "wippe", "Jede Runde bekommt sie eine neue Farbe", "wd_klops"],
+	"karussell": ["Glanz fürs Karussell", 13, 0.4, "karussell", "Jede Runde bekommt es eine neue Farbe", "wd_tier2"],
+	"elefant": ["Glanz für den Elefanten", 14, 0.25, "elefant", "Jede Runde bekommt er eine neue Farbe", "wd_elefant"],
+	"krabbe": ["Glanz für Berta", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
+	"blechdrache": ["Glanz für Funki", 16, 0.14, "blechdrache", "Jede Runde bekommt er eine neue Farbe", "ww_drache"],
+	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 17, 0.12, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
+	"kettenflieger": ["Glanz für den Kettenflieger", 19, 0.1, "kettenflieger", "Jede Runde bekommt er eine neue Farbe", "ww_flieger"],
+	"sumo": ["Glanz für die Sumo-Kapis", 21, 0.07, "sumo", "Jede Runde bekommen sie eine neue Farbe", "ww_sumo"],
+	"riesenrad": ["Glanz fürs Riesenrad", 22, 0.07, "riesenrad", "Jede Runde bekommt es eine neue Farbe", "ww_rad"],
+	"sternrakete": ["Glanz für die Rakete", 23, 0.065, "sternrakete", "Jede Runde bekommt sie eine neue Farbe", "ww_rakete"],
+	"holzriese": ["Glanz für Hugo", 25, 0.065, "holzriese", "Jede Runde bekommt er eine neue Farbe", "ww_riese"],
+}
+const GLANZ_TEILE := 4
+const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0, 0.3, 0.5), Color(0.3, 0.8, 0.25)]  # Runde 2 Gold, dann Eisblau, Rosa, Grün, wieder Gold
 const BAUZEIT := 720.0
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
@@ -60,19 +77,36 @@ var headless := DisplayServer.get_name() == "headless"
 var bretter := {}            # wo -> {n, id, name, wozu, preis}
 var takt := 0.0
 var hieb := 0.0
+var glanz_stoffe := {}       # wo -> Material für die Farbe obendrauf
 
 
 func bauen() -> void:
 	pass
 
 
+## Zeile aus LISTE oder GLANZ
+static func eintrag(id: String) -> Array:
+	return GLANZ[id.trim_prefix("glanz_")] if id.begins_with("glanz_") else LISTE[id]
+
+
+static func gibt_es(id: String) -> bool:
+	return LISTE.has(id) or id.begins_with("glanz_") and GLANZ.has(id.trim_prefix("glanz_"))
+
+
+## In dieser Runde schon fertig bemalt?
+func glanz_fertig(wo: String) -> bool:
+	return int(main.prog.get("wuglanz", {}).get(wo, 1)) >= main.season
+
+
 func hat(id: String) -> bool:
+	if id.begins_with("glanz_"):
+		return glanz_fertig(id.trim_prefix("glanz_"))
 	return main.prog.get("wuensche", {}).has(id)
 
 
 ## Was man jetzt bezahlt: ein Teil vom ganzen Ding
 func preis(id: String) -> float:
-	return maxf(100.0, snappedf(main.zone_preis_fest(LISTE[id][1]) * float(LISTE[id][2]) / alle_teile(id), 100.0))
+	return maxf(100.0, snappedf(main.zone_preis_fest(eintrag(id)[1]) * float(eintrag(id)[2]) / alle_teile(id), 100.0))
 
 
 ## Steht das große Stück schon, zu dem die Wünsche gehören?
@@ -89,15 +123,18 @@ func naechster(wo: String) -> String:
 	for id in LISTE:
 		if LISTE[id][3] == wo and not hat(id):
 			return id if _dran(id) else ""
-	return ""
+	var g := "glanz_" + wo
+	return g if GLANZ.has(wo) and main.season >= 2 and not glanz_fertig(wo) and _dran(g) else ""
 
 
 func _dran(id: String) -> bool:
-	return main.unlocked_zone >= int(LISTE[id][1])
+	return main.unlocked_zone >= int(eintrag(id)[1])
 
 
 ## In so viele Teile ist das Ding geteilt: Je länger man in der Zone bleibt, desto mehr. So reichen die Wünsche bis zur nächsten Zone.
 func alle_teile(id: String) -> int:
+	if id.begins_with("glanz_"):
+		return GLANZ_TEILE
 	var z := int(LISTE[id][1])
 	return 3 if z < 15 or z > 21 else 4 if z < 20 else 5
 
@@ -148,6 +185,8 @@ func _process(delta: float) -> void:
 	if takt > 0.0 or main == null or not main.in_game or main.local_player == null or main.draussen == null:
 		return
 	takt = 0.5
+	if not headless:
+		_bemalen()
 	for wo in orte():
 		var id := naechster(wo)
 		var da: bool = id != "" and main._flat(main.local_player.global_position).distance_to(main._flat(ort(wo).origin)) < NAH
@@ -178,7 +217,7 @@ func _bauen(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 		for id in offen():
 			if teile(id) > 0:
-				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(LISTE[id][0]), teile(id) + 1, alle_teile(id)])
+				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [tr(eintrag(id)[0]), teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
 		if not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
@@ -198,7 +237,7 @@ func _brett(wo: String, id: String) -> void:
 	main.add_child(n)
 	n.global_transform = ort(wo)
 	bretter[wo] = {"n": n, "id": id, "teile": teile(id)}
-	var e: Array = LISTE[id]
+	var e: Array = eintrag(id)
 	main.baustellen._klotz(n, Vector3(1.9, 2.2, 0.35), Vector3(0, 1.1, 0))
 	if WALD.has(wo) and id == wo:
 		_plane(wo, n)
@@ -275,11 +314,11 @@ func _stueck(eltern: Node3D, glb: String, mesh: String) -> MeshInstance3D:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_kaufen(id: String) -> void:
-	if not multiplayer.is_server() or not LISTE.has(id) or naechster(LISTE[id][3]) != id:
+	if not multiplayer.is_server() or not gibt_es(id) or naechster(eintrag(id)[3]) != id:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
-	if p == null or main._flat(p.global_position).distance_to(main._flat(ort(LISTE[id][3]).origin)) > REICH:
+	if p == null or main._flat(p.global_position).distance_to(main._flat(ort(eintrag(id)[3]).origin)) > REICH:
 		return
 	if bau_min() > 0:
 		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min())
@@ -299,14 +338,50 @@ func kaufen(id: String, wer: String) -> void:
 	w.get_or_add("teil", {})[id] = n
 	if n < alle_teile(id):
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(LISTE[id][0])])
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), tr(eintrag(id)[0])])
 		los.rpc(id)
 		return
 	w.teil.erase(id)
-	main.prog.get_or_add("wuensche", {})[id] = true
+	_merken(id)
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(LISTE[id][0])])
+	main._send_team(0, "%s hat etwas für alle gekauft: %s!" % [wer, tr(eintrag(id)[0])])
 	da.rpc(id)
+
+
+func _merken(id: String) -> void:
+	if id.begins_with("glanz_"):
+		main.prog.get_or_add("wuglanz", {})[id.trim_prefix("glanz_")] = main.season
+	else:
+		main.prog.get_or_add("wuensche", {})[id] = true
+
+
+## Die Farbe obendrauf: unten schon die Farbe dieser Runde, darüber noch die der letzten Bemalung
+func _bemalen() -> void:
+	for wo in GLANZ:
+		var alt := int(main.prog.get("wuglanz", {}).get(wo, 1))
+		var n := teile("glanz_" + wo)
+		if alt < 2 and n == 0:
+			continue
+		var node = fk.get(wo).node
+		if node == null or not is_instance_valid(node):
+			continue
+		if not glanz_stoffe.has(wo):
+			glanz_stoffe[wo] = ShaderMaterial.new()
+			glanz_stoffe[wo].shader = preload("res://shaders/glanz.gdshader")
+		var st: ShaderMaterial = glanz_stoffe[wo]
+		var hoch := 0.0
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			if not mi.visible or mi.mesh == null or mi.material_overlay != null and mi.material_overlay != st:
+				continue
+			mi.material_overlay = st
+			hoch = maxf(hoch, (mi.global_transform * mi.get_aabb()).end.y - node.global_position.y)
+		st.set_shader_parameter("neu", glanz_farbe(main.season if n > 0 else alt))
+		st.set_shader_parameter("alt", glanz_farbe(alt) if alt >= 2 else Color(0, 0, 0, 0))
+		st.set_shader_parameter("grenze", node.global_position.y + (hoch * n / GLANZ_TEILE if n > 0 else 999.0))
+
+
+static func glanz_farbe(runde: int) -> Color:
+	return GLANZ_FARBEN[maxi(0, runde - 2) % GLANZ_FARBEN.size()]
 
 
 @rpc("authority", "call_local", "reliable")
@@ -314,18 +389,18 @@ func los(id: String) -> void:
 	takt = 0.0
 	if headless:
 		return
-	var o := ort(LISTE[id][3]).origin
+	var o := ort(eintrag(id)[3]).origin
 	main.play_sfx("kasse", o)
 	main.confetti_at(o + Vector3(0, 2.4, 0))
 
 
 @rpc("authority", "call_local", "reliable")
 func da(id: String) -> void:
-	main.prog.get_or_add("wuensche", {})[id] = true
+	_merken(id)
 	takt = 0.0
 	if headless:
 		return
-	var o := ort(LISTE[id][3]).origin
+	var o := ort(eintrag(id)[3]).origin
 	main.play_sfx("kasse", o)
 	main.play_sfx("fanfare", o, -6.0)
 	main.confetti_at(o + Vector3(0, 2.4, 0))
@@ -340,7 +415,7 @@ func target(_p: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	if bau_min() > 0:
 		return "Die Bau-Kapis arbeiten noch %d Minuten." % bau_min()
-	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(LISTE[t[0]][0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
+	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(eintrag(t[0])[0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
 
 
 func use(t: Array) -> void:
@@ -352,7 +427,7 @@ func use(t: Array) -> void:
 func selbsttest() -> Array:
 	var f := []
 	var lp = main.local_player
-	var merk := [lp.global_position, main.money, main.prog.get("wuensche"), main.unlocked_zone, main.prog.get("spaet", {}).duplicate(true), main.prog.get("wubau")]
+	var merk := [lp.global_position, main.money, main.prog.get("wuensche"), main.unlocked_zone, main.prog.get("spaet", {}).duplicate(true), main.prog.get("wubau"), main.prog.get("wuglanz")]
 	main.prog.erase("wubau")
 	main.prog.erase("wuensche")
 	main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1
@@ -397,6 +472,28 @@ func selbsttest() -> Array:
 	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 26).map(func(q): return main.fmt(main.zone_preis_fest(q))))
 	if not offen().is_empty():
 		f.append("wunsch bleibt offen %s" % [offen()])
+	var runde: int = main.season
+	main.season = 2
+	main.prog.erase("wuglanz")
+	for wo in GLANZ:
+		var id: String = "glanz_" + wo
+		if naechster(wo) != id or main.icon_tex(eintrag(id)[5]) == null:
+			f.append("glanz %s ist nicht dran" % wo)
+		lp.global_position = ort(wo) * Vector3(0, 0.1, -1.5)
+		for n in GLANZ_TEILE:
+			main.money = preis(id) + 5.0
+			req_kaufen(id)
+			_bauen(BAUZEIT)
+		if not glanz_fertig(wo) or naechster(wo) != "" or absf(main.money - 5.0) > 0.01:
+			f.append("glanz %s wird nicht fertig" % wo)
+	main.season = 3
+	if naechster("krabbe") != "glanz_krabbe" or glanz_farbe(3) == glanz_farbe(2):
+		f.append("glanz: Runde 3 malt nicht neu")
+	main.season = runde
+	if merk[6] == null:
+		main.prog.erase("wuglanz")
+	else:
+		main.prog["wuglanz"] = merk[6]
 	lp.global_position = merk[0]
 	main.money = merk[1]
 	main.prog.erase("wuensche")
@@ -431,3 +528,19 @@ func posen() -> void:
 			if bretter.has(wo):
 				for t in main.stationen._treffer(bretter[wo].n, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(1.1, 0.2, -0.7), Vector3(1.4, 1.6, 1.3))):
 					print("BRETTCHECK %s %s" % [wo, t.get_path()])])
+	for wo in GLANZ:  # Update 195: zur Hälfte bemalt
+		main.shot_posen.append(["glanz_" + wo, func():
+			main.unlocked_zone = main.MAX_ZONE
+			main.day_time = 0.42
+			main.season = 3 if wo == "riesenrad" else 2
+			main.prog["wuensche"] = {}
+			for id in LISTE:
+				main.prog.wuensche[id] = true
+			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2}
+			main.prog["wubau"] = {"teil": {} if wo == "elefant" else {"glanz_" + wo: 2}, "t": 0.0}
+			var o := ort(wo)
+			var r: float = WALD[wo][1] if WALD.has(wo) else 5.0
+			for i in 3:
+				main._pose(o * Vector3(1.0, 0.4, -r * 1.3), o * Vector3(r * 0.42, r * 0.4, r * 0.5), 0.05)
+				main.zonen.sofort(o.origin)
+				await get_tree().create_timer(1.5).timeout])
