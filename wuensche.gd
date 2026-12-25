@@ -529,6 +529,18 @@ func posen() -> void:
 			if bretter.has(wo):
 				for t in main.stationen._treffer(bretter[wo].n, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(1.1, 0.2, -0.7), Vector3(1.4, 1.6, 1.3))):
 					print("BRETTCHECK %s %s" % [wo, t.get_path()])])
+	main.shot_posen.append(["hecke", func():  # Update 195: zwei von drei Stücken der ersten Hecke
+		main.unlocked_zone = 1
+		main.day_time = 0.42
+		main.prog["lvl"] = 3
+		main.prog["waechter"] = main.MAX_ZONE
+		main.prog["hecke"] = 2
+		main.money = 5000.0
+		var t: Transform3D = main.draussen.wald.tor.ort(2, 0)
+		for i in 3:
+			main._pose(t * Vector3(0.6, 0.4, 4.6), t * Vector3(0, 1.8, 0), 0.1)
+			main.zonen.sofort(t.origin)
+			await get_tree().create_timer(1.5).timeout])
 	for wo in GLANZ:  # Update 195: zur Hälfte bemalt
 		main.shot_posen.append(["glanz_" + wo, func():
 			main.unlocked_zone = main.MAX_ZONE
@@ -544,6 +556,10 @@ func posen() -> void:
 			var o := ort(wo)
 			var r: float = WALD[wo][1] if WALD.has(wo) else 5.0
 			for i in 3:
-				main._pose(o * Vector3(1.0, 0.4, -r * 1.3), o * Vector3(r * 0.42, r * 0.4, r * 0.5), 0.05)
+				if CAMP.has(wo):
+					var nx: Transform3D = fk.get(wo).node.global_transform
+					main._pose(nx * (Vector3(6.5, 0.5, -9.0) if wo != "wippe" else Vector3(-1.0, 0.5, -12.5)), nx * Vector3(0, 2.5 if wo != "wippe" else 1.0, 0), 0.12)
+				else:
+					main._pose(o * Vector3(1.0, 0.4, -r * 1.3), o * Vector3(r * 0.42, r * 0.4, r * 0.5), 0.05)
 				main.zonen.sofort(o.origin)
 				await get_tree().create_timer(1.5).timeout])
