@@ -84,6 +84,7 @@ void vertex() {
 }
 
 void fragment() {
+#ifndef FERN  // wie laub.gdshader
 	if (mob_fade == 2) {
 		vec3 wo = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 fig = INV_VIEW_MATRIX[3].xyz - INV_VIEW_MATRIX[2].xyz * MOB_WEIT;
@@ -92,6 +93,7 @@ void fragment() {
 			discard;
 		}
 	}
+#endif
 	int art = int(round(cust.r * 16.0));
 	float q = length(lpos.xz);
 	float ang = atan(lpos.z, lpos.x);

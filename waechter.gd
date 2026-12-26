@@ -224,7 +224,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var z: int = int(s.zone)
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
-	var g: float = main.zone_value(z) * 60.0 * main.mill_mult()
+	var g: float = main.zone_value(z) * 60.0 * main.lohn_mult()
 	main.money += g
 	for k in 20:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
@@ -520,7 +520,7 @@ func _exp_schluss(geschafft: bool) -> void:
 			main.fell_special.rpc(id, Vector3.FORWARD)
 	exp_ende = 0.0
 	if geschafft:
-		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult() if mit_geld else 0.0
+		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.lohn_mult() if mit_geld else 0.0
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
 		var s_min := mini(2 + n_karte("glueck"), 4)
@@ -885,7 +885,8 @@ func _knoten_frei(p: Vector3) -> bool:
 	for id in knoten_ids():
 		if main._flat(main.specials[id].pos).distance_to(p) < 2.5:
 			return false
-	return true
+	# Runde 201: vor Zone 5 steckte eine Trommel des Schnarchers hinter dem Holzlaster
+	return not main._truck_spots(clampi(main.zone_at(p), 1, main.MAX_ZONE)).any(func(t): return main._flat(t).distance_to(main._flat(p)) < 6.5)
 
 
 func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:

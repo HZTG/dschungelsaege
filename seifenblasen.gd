@@ -133,7 +133,7 @@ func passiert(was: String, d: Array) -> void:
 	blasen.erase(s)
 	var p: Node3D = main._player(s)
 	if p and not headless:
-		main.play_sfx("plopp", p.global_position, 2.0, 0.8)
+		main.play_sfx("pop", p.global_position, 2.0, 0.8)
 		main.chips(p.global_position + Vector3(0, 1.2, 0), Color(0.75, 0.92, 1.0), 24)
 		main.float_text(p.global_position + Vector3(0, 2.8, 0), "PLOPP!", Color(0.8, 0.95, 1.0), 52)
 

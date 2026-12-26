@@ -837,7 +837,7 @@ func posen_spass(namen: PackedStringArray) -> void:
 
 
 func preis(f: float) -> float:
-	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return f * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 func heute() -> String:

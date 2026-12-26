@@ -213,6 +213,7 @@ func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 
 const LADE_RUHIG := 8        # so viele flüssige Bilder hintereinander, dann ist die Welt da
 const LADE_MAX_MS := 20000    # dann geht es auf jeden Fall los
+const LADE_MAX_HANDY := 60000 # Runde 201: ein Handy rechnet fünfmal so lange. Wird die Welt nicht fertig, ruckelt es danach minutenlang
 const LADE_TEST_MS := 2500   # Testläufe und Kontrollbilder zählen ihre Sekunden ab dem Start
 
 var lade_ebene: CanvasLayer
@@ -292,7 +293,7 @@ func ladebild() -> void:
 		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
 			await get_tree().create_timer(1.0).timeout
 		_welt_aufraeumen()
-		while not (main.netze.fertig or main.netze.aus) and Time.get_ticks_msec() - ab < LADE_MAX_MS - 6000:
+		while not (main.netze.fertig or main.netze.aus) and Time.get_ticks_msec() - ab < (LADE_MAX_HANDY if main.mobile else LADE_MAX_MS) - 6000:
 			await _lade_bild(85.0)
 		main.perf_us = 1500
 		main.netze.eilig = false
@@ -330,6 +331,8 @@ func _lade_bild(ziel: float) -> int:
 
 ## Wartet, bis LADE_RUHIG Bilder hintereinander ohne Ruckler kamen (auch ein langsames Handy wird so fertig)
 func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
+	if main.mobile and hoechstens == LADE_MAX_MS:
+		hoechstens = LADE_MAX_HANDY
 	var ruhig := 0
 	var vor := 0
 	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < hoechstens:
@@ -340,9 +343,17 @@ func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
 
 ## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
 func _welt_aufraeumen() -> void:
+	if main.mobile:  # was sonst mitten im Laufen lädt und das Bild anhält
+		for pfad in ["ecken198", "runden", "winter", "spezial"]:
+			main.glb_mesh("res://models/%s.glb" % pfad, "")
+			await get_tree().process_frame
+		for z in range(maxi(1, main.unlocked_zone - 2), mini(main.MAX_ZONE, main.unlocked_zone + 1) + 1):
+			if main.funktionen:
+				main.funktionen.zonenleute.ort(z)
+			await get_tree().process_frame
 	while main.perf_laeuft:
 		await get_tree().process_frame
-	main.perf_us = 14000
+	main.perf_us = 40000 if main.mobile else 14000  # am Handy zählt, dass es fertig wird
 	await main.perf_tune()
 	main.perf_us = 1500
 	await main.netze.laden()

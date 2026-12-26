@@ -7,6 +7,7 @@ extends Node
 const LP := preload("res://lagerplan.gd")
 const R := 2.0             # Radius der Scheibe
 const SICHT := 70.0
+const LKW_VOR := Vector3(0, 0, 5.9)   # so weit liegt der Kreis vor dem Laster
 const FARBE := {"geld": Color(0.35, 0.95, 0.35), "lager": Color(0.35, 0.7, 1.0), "gold": Color(1.0, 0.8, 0.25), "bau": Color(1.0, 0.58, 0.22)}
 const PFEILE := 9
 const PFEIL_AB := 1.9
@@ -80,7 +81,7 @@ func orte(p: Vector3) -> Array:
 		for i in main._truck_spots(z).size():
 			var q: Vector3 = main._truck_spots(z)[i]
 			if main._flat(q).distance_to(main._flat(p)) < SICHT + 10.0 or i == 0:
-				out.append(_kreis("lkw%d_%d" % [z, i], main._flat(q) + Vector3(0, 0, 5.9), PI, "geld", "VERKAUFEN", 0.35, ladung, _verkaufen))
+				out.append(_kreis("lkw%d_%d" % [z, i], main._flat(q) + LKW_VOR, PI, "geld", "VERKAUFEN", 0.35, ladung, _verkaufen))
 	var kw = main.draussen.karawane if main.draussen else null
 	if kw and kw.balken and kw.offen():
 		out.append(_vor("karawane", Transform3D(Basis(Vector3.UP, kw.node.global_rotation.y), kw.balken.global_position), 1.8, "geld", "DOPPELT", 0.6, _wunschholz, func(): kw.req_ankauf.rpc_id(1)))
@@ -122,7 +123,7 @@ func _karre_voll() -> bool:
 ## Karawane kauft nur ihre Wunsch-Sorte (doppelter Preis)
 func _wunschholz() -> bool:
 	var wz: int = main.draussen.karawane.wunsch_zone()
-	return main.carry_list.get(main._my_id(), []).any(func(l): return int(l[0]) == wz)
+	return wz in main.carry_z.get(main._my_id(), PackedByteArray())  # carry_list kennt nur der Host, bei einem Gast ging der Kreis nie los
 
 
 func _verkaufen() -> void:
@@ -254,14 +255,21 @@ func _teil(n: Node3D, mesh: Mesh, m: Material, pos: Vector3) -> void:
 	n.add_child(mi)
 
 
+## Mitte des nächsten Kreises, der mein Holz jetzt kauft (Pfeile am Boden und Ziel-Karte zeigen auf denselben), INF = keiner
+func verkauf(p: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for k in liste:
+		if k.art == "geld" and k.id != "hafen" and (k.id != "karawane" or k.kann.call()) and (k.pos as Vector3).distance_to(p) < best.distance_to(p):
+			best = k.pos
+	return best
+
+
 ## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis
 func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	var ziel := Vector3.INF
 	var wahl: bool = main.funktionen and main.funktionen.campmitte and not main.funktionen.campmitte.wunsch.is_empty()  # selbst gewählt geht vor
 	if draussen and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
-		for k in liste:
-			if k.art == "geld" and k.id != "hafen" and (k.pos as Vector3).distance_to(p) < ziel.distance_to(p):
-				ziel = k.pos
+		ziel = verkauf(p)
 	var gold: bool = ziel == Vector3.INF and draussen and main.overlay_kind == ""
 	if gold:  # Update 155: im Camp zur empfohlenen Verbesserung, sobald das Geld reicht
 		ziel = main.raten.weg_ziel(p)
@@ -341,6 +349,12 @@ func selbsttest() -> Array:
 		var vor: float = main.money
 		main.local_player.global_position = k.pos + Vector3(0, 0.5, 0)
 		k.tun.call()
+		if id == "muehle":
+			var alt_l := liste
+			liste = [k]
+			if main.hud2.abgabe(k.pos + Vector3(1, 0, 1)).distance_to(k.pos) > R:
+				f.append("Ziel-Karte zeigt neben den Kreis zum Verkaufen")
+			liste = alt_l
 		if main.carry.get(me, 0) != 0 or (id == "truhe" and main.wood_store != 2) or (id != "truhe" and main.money <= vor):
 			f.append("kreis %s nimmt nichts: holz %d lager %d geld %.1f" % [id, main.carry.get(me, 0), main.wood_store, main.money - vor])
 		main.wood_store = lager

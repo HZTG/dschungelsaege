@@ -223,7 +223,7 @@ func quest_satz(q: Dictionary) -> String:
 func badge_has(id: String, name: String) -> bool:
 	match id:
 		"anfang":
-			return main.unlocked_zone >= 2
+			return main.unlocked_zone >= 2 or main.season >= 2
 		"kapitel":
 			return _list("kapitel", name).size() >= KAPITEL.size()
 		"bilder":
@@ -272,7 +272,7 @@ func auftrag(art: String, n: int) -> void:
 	q.n = maxi(alt, n) if art == "combo" else alt + n
 	main.prog["quest"] = q
 	if int(q.n) >= quest_need(q):
-		var m: float = main.zone_value(int(q.z)) * 60.0 * main.mill_mult()
+		var m: float = main.zone_value(int(q.z)) * 60.0 * main.lohn_mult()
 		main.money += m
 		main.prog["quests_done"] = int(main.prog.get("quests_done", 0)) + 1
 		main.prog["quest"] = {"z": int(q.z), "n": 0, "k": int(q.get("k", 0)) + 1}
@@ -329,7 +329,7 @@ func req_bild(k: int) -> void:
 		return
 	l.append(k)
 	main.prog["bilder"] = l
-	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.mill_mult()
+	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.lohn_mult()
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
@@ -350,7 +350,7 @@ func req_schatz(k: int) -> void:
 		return
 	l.append(k)
 	main.prog["schaetze"] = l
-	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.mill_mult()
+	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.lohn_mult()
 	main.money += m
 	main._give_alle({"juwel": 2, "gold": 1})
 	main.sync_prog.rpc(main.prog)
@@ -383,7 +383,7 @@ func req_stern(i: int) -> void:
 		return
 	l.append(i)
 	main.prog["sternbilder"] = l
-	var m: float = main.zone_value(main.unlocked_zone) * 30.0 * main.mill_mult()
+	var m: float = main.zone_value(main.unlocked_zone) * 30.0 * main.lohn_mult()
 	main.money += m
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s hat ein Sternbild entdeckt: %s (%d/%d)! +%s Geld." % [main._pname(s), STERNBILDER[i].name, l.size(), STERNBILDER.size(), main.fmt(m)])
@@ -479,7 +479,7 @@ func fill_opa() -> void:
 			var k: PanelContainer = g.kachel(body, "tool0", main.guistil.GOLD, quest_satz(q), main.ZONES[z].name if z < main.ZONES.size() else "", [])
 			g.balken(g.spalte(k), int(q.n), quest_need(q), "%d / %d" % [int(q.n), quest_need(q)])
 			var ra: GridContainer = g.raster(body)
-			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(main.zone_value(z) * 60.0 * main.mill_mult()), [])
+			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(main.zone_value(z) * 60.0 * main.lohn_mult()), [])
 			g.kachel(ra, "auftrag", main.guistil.GOLD, "%d Aufträge geschafft" % int(main.prog.get("quests_done", 0)), "Danach denkt sich Opa etwas Neues aus.", [])
 			g.hinweis(body, "Was das ganze Team macht, zählt mit.")
 		2:

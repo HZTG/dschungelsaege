@@ -148,7 +148,7 @@ func bitte(p: int, was: String, i: int) -> void:
 				return
 	elif was == "hebel" and int(a[3]) == 0 and a.slice(0, 3).all(func(x): return int(x) == 2) and bei(p, welt(HEBEL), 6.0):
 		a[3] = 1
-		var m: float = 60.0 * main.zone_value(z) * main.mill_mult()
+		var m: float = 60.0 * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 		main.money += m
 		_merken(a)
 		main._give_alle({"harz": 2})

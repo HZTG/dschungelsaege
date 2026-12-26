@@ -335,7 +335,7 @@ func _heute_wert() -> float:
 
 
 func _lohn(mal: float, satz: String, s: int) -> void:
-	var g: float = mal * _heute_wert() * main.zone_value(1) * main.mill_mult()
+	var g: float = mal * _heute_wert() * main.zone_value(1) * main.lohn_mult()
 	main.money += g
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, satz % [main._pname(s), main.fmt(g)])
@@ -409,7 +409,7 @@ func selbsttest() -> Array:
 	var g: float = main.money
 	bitte_("opa")
 	bitte_("opa")
-	if not main.prog.has("opastumpf") or not is_equal_approx(main.money - g, 12.0 * main.zone_value(maxi(1, main.unlocked_zone)) * main.mill_mult()):
+	if not main.prog.has("opastumpf") or not is_equal_approx(main.money - g, 12.0 * main.zone_value(maxi(1, main.unlocked_zone)) * main.lohn_mult()):
 		f.append("opas stumpf lohn %s" % (main.money - g))
 	var b: int = main.t_zone.find(1)
 	var war: int = main.t_state[b]

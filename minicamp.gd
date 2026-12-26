@@ -122,7 +122,7 @@ func passiert(was: String, d: Array) -> void:
 	var nm: String = d[0]
 	pause = PAUSE
 	hopser[nm] = 0.0
-	ton("hop", Vector3(0, TISCH, 0), -2.0, 1.4)
+	ton("pop", Vector3(0, TISCH, 0), -2.0, 1.4)
 	if headless:
 		return
 	var o: Vector3 = main.LP.ort(nm)
