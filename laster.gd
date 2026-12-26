@@ -8,8 +8,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/handel.glb"  # Update 149: art/handel.py
-const PLATZ := AABB(Vector3(-1.7, 0.1, -4.4), Vector3(3.4, 3.7, 8.8))
-const KAP := 40                 # Stämme auf der Ladefläche
+const PLATZ := AABB(Vector3(-1.7, 0.1, -4.4), Vector3(3.4, 4.0, 8.8))
 const V_VOR := 16.0
 const V_ZURUECK := 6.0
 const GAS := 7.0
@@ -25,7 +24,7 @@ const HOF_R := 12.0
 var node: Node3D
 var body: AnimatableBody3D
 var raeder: Array = []
-var stamm_nodes: Array = []
+var staemme: MultiMeshInstance3D
 var motor: AudioStreamPlayer3D
 var hupe: AudioStreamWAV
 var fahrer := 0
@@ -86,19 +85,12 @@ func bauen() -> void:
 		body.add_child(cs)
 	menge = ladung().size()
 	if not headless:
-		for k in 14:  # Stämme der Länge nach: Lagen mit 4, 3, 4, 3
-			var lage := 0 if k < 4 else (1 if k < 7 else (2 if k < 11 else 3))
-			var start: int = [0, 4, 7, 11][lage]
-			var anz := 4 if lage % 2 == 0 else 3
-			var l := MeshInstance3D.new()
-			l.mesh = main.log_mesh
-			l.material_override = main.log_mat
-			l.rotation.x = PI / 2
-			l.scale = Vector3(1, 2.6, 1)
-			l.position = Vector3((k - start - (anz - 1) * 0.5) * 0.54, 1.33 + lage * 0.43, 1.55)
-			l.visible = false
-			node.add_child(l)
-			stamm_nodes.append(l)
+		staemme = MultiMeshInstance3D.new()
+		staemme.multimesh = MultiMesh.new()
+		staemme.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		staemme.multimesh.mesh = main.log_mesh
+		staemme.material_override = main.log_mat
+		node.add_child(staemme)
 		motor = AudioStreamPlayer3D.new()
 		motor.stream = main.sfx["l_motor"]
 		motor.unit_size = 6.0
@@ -108,7 +100,6 @@ func bauen() -> void:
 	_platz()
 	ziel_pos = node.position
 	ziel_ry = node.rotation.y
-	_stapel()
 
 
 ## Parkplatz neben dem Holzhof (nichts darf ineinander stecken). Nur solange noch keiner gefahren ist.
@@ -205,9 +196,13 @@ func _nah(lp) -> bool:
 
 
 func _stapel() -> void:
-	var n := ceili(float(menge) / KAP * stamm_nodes.size())
-	for k in stamm_nodes.size():
-		(stamm_nodes[k] as Node3D).visible = k < n
+	if staemme == null:
+		return
+	var alle: Array[Transform3D] = main.funktionen.fuhrpark.laster_stapel()
+	var n := mini(ceili(float(menge) / main.funktionen.fuhrpark.platz("laster") * alle.size()), alle.size())
+	staemme.multimesh.instance_count = n
+	for k in n:
+		staemme.multimesh.set_instance_transform(k, alle[k])
 
 
 # ---------------------------------------------------------------- Fahren (nur beim Fahrer, aus player._local_move)
@@ -316,8 +311,8 @@ func target(pos: Vector3) -> Array:
 	if fahrer == me or beifahrer == me:
 		return ["laster", "aus"]
 	var pp: Vector3 = main._flat(pos)
-	if main.carry.get(me, 0) > 0 and pp.distance_to(main._flat(node.global_transform * HINTEN)) < 3.2:
-		return ["laster", "laden"]
+	if pp.distance_to(main._flat(node.global_transform * HINTEN)) < 3.2:
+		return ["laster", "laden" if main.carry.get(me, 0) > 0 else "ausbau"]
 	for t in TUER:
 		if pp.distance_to(main._flat(node.global_transform * t)) < 2.2:
 			return ["laster", "ein"]
@@ -329,7 +324,9 @@ func prompt(t: Array) -> String:
 		"aus":
 			return "[E] Aussteigen" + (("   ·   [Hupe], im Holzhof anhalten = abladen" if main.mobile else "   ·   [WASD] fahren, [Leertaste] hupen, im Holzhof anhalten = abladen") if fahrer == multiplayer.get_unique_id() else "")
 		"laden":
-			return "[E] Holz auf den Laster laden (%d / %d)" % [menge, KAP]
+			return "[E] Holz auf den Laster laden (%d / %d)" % [menge, main.funktionen.fuhrpark.platz("laster")]
+		"ausbau":
+			return "[E] Holzlaster ausbauen   (%d / %d)" % [menge, main.funktionen.fuhrpark.platz("laster")]
 	if fahrer == 0:
 		return "[E] Einsteigen und fahren"
 	return "[E] Als Beifahrer mitfahren" if beifahrer == 0 else "Der Laster ist voll besetzt"
@@ -341,6 +338,8 @@ func use(t: Array) -> void:
 			req_aussteigen.rpc_id(1)
 		"laden":
 			req_aufladen.rpc_id(1)
+		"ausbau":
+			main.funktionen.oeffnen(main.funktionen.fuhrpark, node.global_position)
 		_:
 			req_einsteigen.rpc_id(1)
 
@@ -349,8 +348,8 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Holzlaster[/b]  ·  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, KAP]
-	s += "Vorne einsteigen, hinten Holz aus dem Rucksack aufladen.\nIm Holzhof anhalten: der Laster lädt von selbst ab."
+	var s := "[b]Holzlaster[/b]  ·  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, main.funktionen.fuhrpark.platz("laster")]
+	s += "Vorne einsteigen, hinten Holz aus dem Rucksack aufladen.\nOhne Holz auf dem Rücken baust du ihn hinten aus.\nIm Holzhof anhalten: der Laster lädt von selbst ab."
 	if fahrer != 0:
 		s += "\n[color=#6b4a1e]Am Steuer: [b]%s[/b][/color]" % main._pname(fahrer)
 	st.fremd = [node.global_transform * Vector3(-2.0, 3.6, 0), main.icon_tex("st_truhe"), s]
@@ -405,17 +404,19 @@ func req_aufladen() -> void:
 
 func _aufladen(s: int) -> void:
 	var lst: Array = main.carry_list.get(s, [])
-	var platz := KAP - ladung().size()
+	var platz: int = main.funktionen.fuhrpark.platz("laster") - ladung().size()
 	if lst.is_empty():
 		return
 	if platz <= 0:
-		main._tell(s, "Der Laster ist voll (%d Stämme). Fahrt ihn zum Holzhof!" % KAP)
+		main._tell(s, "Der Laster ist voll (%d Stämme). Fahrt ihn zum Holzhof!" % main.funktionen.fuhrpark.platz("laster"))
 		return
 	var l: Array = ladung().duplicate()
 	l.append_array(lst.slice(0, platz))
 	main.prog["laster"] = l
 	main._set_carry_list(s, lst.slice(platz))
 	ladung_fx.rpc(l.size(), mini(lst.size(), platz))
+	if lst.size() >= platz:
+		main.funktionen.fuhrpark.war_voll("laster")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -485,7 +486,7 @@ func ladung_fx(n: int, dazu: int) -> void:
 		main.play_sfx("kiste", p, -7.0, 0.9)
 		main.chips(p, Color(0.6, 0.4, 0.22), 8)
 		if _nah(main.local_player):
-			main.float_text(p + Vector3(0, 1.2, 0), "+%d auf dem Laster (%d / %d)" % [dazu, n, KAP], Color(0.95, 0.75, 0.4), 60)
+			main.float_text(p + Vector3(0, 1.2, 0), "+%d auf dem Laster (%d / %d)" % [dazu, n, main.funktionen.fuhrpark.platz("laster")], Color(0.95, 0.75, 0.4), 60)
 
 
 ## Host: einem Neuen den Stand schicken
