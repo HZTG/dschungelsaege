@@ -13835,6 +13835,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if "--bildmess" in args:
+		var bm: Node = load("res://bildmess.gd").new()
+		bm.main = self
+		add_child(bm)
+		shot_posen.push_front(["bildmess", bm.messen])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")
