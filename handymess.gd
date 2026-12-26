@@ -239,6 +239,20 @@ func _physik(wo: String) -> void:
 			await get_tree().process_frame
 			k += 1
 		n.append(k)
+	var laufen := main.find_children("*", "", true, false).filter(func(x): return x.can_process() and (x.is_processing() or x.is_processing_internal()))
+	var arten := {}
+	for x in laufen:
+		var k: String = (x.get_script() as Script).resource_path.get_file() if x.get_script() else x.get_class()
+		arten[k] = int(arten.get(k, 0)) + 1
+	main.process_mode = Node.PROCESS_MODE_DISABLED  # was dann noch bleibt: Bewegungen (Tween), Zeitgeber, Godot selbst
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var ab2 := Time.get_ticks_usec()
+	var still := 0
+	while Time.get_ticks_usec() - ab2 < 3000000:
+		await get_tree().process_frame
+		still += 1
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+	print("MESSKNOTEN %s rechnen: %d, Bild ohne alle Knoten %.2f ms, Bewegungen %d, %s" % [wo, laufen.size(), 3000.0 / still, get_tree().get_processed_tweens().size(), _oben(arten, 25)])
 	Engine.physics_ticks_per_second = takt
 	Engine.max_fps = fps
 	get_viewport().disable_3d = false

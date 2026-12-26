@@ -24,6 +24,7 @@ static func waermen(main: Node) -> void:
 	var alt: Camera3D = main.get_viewport().get_camera_3d()
 	if alt == null:
 		return
+	var ab := Time.get_ticks_msec()
 	var k := Camera3D.new()
 	k.fov = 65.0
 	k.far = alt.far
@@ -44,6 +45,7 @@ static func waermen(main: Node) -> void:
 	for n in probe:
 		if is_instance_valid(n):
 			n.queue_free()
+	print("Vorgewärmt in ", Time.get_ticks_msec() - ab, " ms")
 
 
 ## Was beim Laden noch nirgends steht: Bäume von ganz nah, Späne, Zahlen, die weiche Stelle am Stamm
