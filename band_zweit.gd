@@ -211,7 +211,7 @@ func _wunsch(g: int) -> void:
 	var geld: float = main.money
 	await _soll(g, "wunsch", [int(l[1][0]), str(l[1][1])])
 	_pruef(fk.wunschabend.da_liste() == [int(l[1][0])] and int(fk.wunschabend.daten().froh) == 1, "das Geschenk steht: %s" % [fk.wunschabend.daten()])
-	_einmal(main.money - geld, fk.preis(fk.bandhut.wert(0.9, main.MAX_ZONE, 0, 0, 1)), "Trinkgeld")
+	_einmal(main.money - geld, fk.preis(fk.bandhut.wert(0.9, main.MAX_ZONE, 0, 0, 1)) * main.draussen.insel.runde.tempo(), "Trinkgeld")
 	fk.bandheld.weg(g)
 	main.stop_song.rpc()
 	main.day_time = 0.4
