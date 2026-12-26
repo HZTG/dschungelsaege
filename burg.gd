@@ -213,7 +213,7 @@ static func richtung(w: float, neig: float) -> Vector3:
 
 ## [Ritter oder -1, Sekunden bis zum Einschlag]
 func treffer(i: int, v: Vector3) -> Array:
-	# nur wer in den nächsten drei Sekunden auf dem Feld ist: mit allen 46 stockte das Handy als Host bei jedem Schuss
+	# nur wer in den nächsten drei Sekunden auf dem Feld ist: alle 46 kosten den Host 4 ms je Schuss (am PC gemessen)
 	var offen := nummern().filter(func(n): return not um.has(n) and not vor.has(n) and (n >= 100 or absf(kampf - LAEUTEN - n * TAKTE - 2.5) < 6.0))
 	var t := 0.0
 	while t < 3.0:
@@ -543,6 +543,8 @@ func posen() -> void:
 		bild("burg_%d" % n, Vector3(7.5, 0.3, -14.5), Vector3(0, 3.0, 2), 0.0, nur.bind(n))
 	bild("burg_fertig", Vector3(3.0, 0.3, -16.0), Vector3(0, 4.0, 2), 0.12)
 	bild("burg_schuetze", Vector3(-3.4, 3.2, 3.4), Vector3(-3.4, 2.6, -8), 0.0, func():
+		if main.mobile:  # am Handy aus der Sicht von oben
+			main.sicht_oben(true)
 		kampf = 52.0
 		_setz_mich(1, -0.25)
 		await get_tree().create_timer(0.7).timeout)

@@ -656,9 +656,14 @@ func _wald(lp: Node, pos: Vector3) -> Dictionary:
 
 # ---------------------------------------------------------------- Hinweis
 
+## tr("[E] ...") nennt am Handy schon "[Benutzen]", am PC die umgelegte Taste. Ohne "[E]" gälte das Ziel als gesperrt, und Drücken täte nichts
+func mit_taste(s: String) -> String:
+	return s.replace(tr("[E]"), "[E]")
+
+
 ## Text zum Ziel. Ein Ziel ohne Text gibt es nicht: geht es gerade nicht, steht der Grund da (ohne "[E]").
 func hinweis() -> String:
-	text = main._interact_prompt()
+	text = mit_taste(main._interact_prompt())
 	an_ms = Time.get_ticks_msec()
 	an_ort = main.local_player.global_position if main.local_player else Vector3.INF
 	if ziel.is_empty():
