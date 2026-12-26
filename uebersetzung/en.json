@@ -13844,10 +13844,8 @@
 "%s\nPlatz %d → [color=#2f7a1f][b]%d[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager": "%s\nRoom %d → [color=#2f7a1f][b]%d[/b][/color]\nPlus [color=%s][b]%d wood[/b][/color] from the wood storage",
 "Was bringen deine Helfer hierher?": "What do your helpers bring here?",
 "Sie verkaufen alles Holz.": "They sell all wood.",
-"Den anderen Stamm verkaufen sie.": "They sell the other log.",
-"Danach verkaufen sie wieder.": "After that they sell again.",
 "Holzlager ausbauen": "Upgrade wood storage",
 "Platz für mehr Stämme": "Room for more logs",
-"Ausgewählt": "Selected",
-"Auswählen": "Select"
+"Den anderen Stamm verkaufen sie. Ist das Lager voll, verkaufen sie alles.": "They sell the other log. When the storage is full, they sell everything.",
+"Ist das Lager voll, verkaufen sie wieder.": "When the storage is full, they sell again."
 }

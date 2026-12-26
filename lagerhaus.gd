@@ -145,9 +145,9 @@ func bauen() -> void:
 		fk.teil(n, GLB, "LagerStufe%d" % i, Vector3.ZERO)
 		teile[i].append(n)
 		if i == 3:
-			haken = fk.teil(n, GLB, "LagerHaken", Vector3(0, 3.5, -1.35))
+			haken = fk.teil(n, GLB, "LagerHaken", Vector3(0, 2.8, -1.35))
 		elif i == 4:
-			zeiger = fk.teil(n, GLB, "LagerZeiger", Vector3(2.27, 0.6, -1.35))
+			zeiger = fk.teil(n, GLB, "LagerZeiger", Vector3(2.1, 0.6, -1.57))
 	auffrischen()
 
 
@@ -155,6 +155,9 @@ func auffrischen() -> void:
 	for i in teile.size():
 		for t in teile[i]:
 			t.visible = i <= stufe()
+	var lb: Node3D = main.station_nodes.truhe.get_node_or_null("rack_lbl")
+	if lb:
+		lb.position = Vector3(0, 2.45, -1.7)  # vor den Stämmen
 	set_process(haken != null and stufe() >= 3)
 
 
@@ -163,10 +166,10 @@ func _process(_delta: float) -> void:
 	if haken == null or main.local_player == null or main.local_player.global_position.distance_squared_to(haken.global_position) > 1600.0:
 		return
 	var z := Time.get_ticks_msec() / 1000.0
-	haken.position.x = sin(z * 0.35) * 1.2
+	haken.position.x = sin(z * 0.35) * 1.0
 	haken.rotation.x = sin(z * 1.3) * 0.05
 	if stufe() >= 4:
-		zeiger.position.y = move_toward(zeiger.position.y, 0.6 + 2.3 * voll(), 0.02)
+		zeiger.position.y = move_toward(zeiger.position.y, 0.6 + 1.8 * voll(), 0.02)
 
 
 func voll() -> float:
@@ -178,7 +181,7 @@ func stapel(wie_voll: float, camp := true) -> Array[Transform3D]:
 	var alle: Array[Transform3D] = []
 	var st := stufe() if camp else 0  # selbst gebaute Lager wachsen nicht mit
 	var lage := Basis(Vector3(0, 0, 1), PI / 2.0) * Basis.from_scale(Vector3(1, 2.0, 1))
-	for i in 25 if st == 0 else 30:
+	for i in 30 if st == 1 else 25:
 		alle.append(Transform3D(lage, Vector3(_wackel(i), 0.55 + i / 5 * 0.36, -0.72 + i % 5 * 0.36 + (0.18 if i / 5 % 2 else 0.0) - (0.09 if st > 0 else 0.0))))
 	if st >= 2:  # das hohe Gestell dahinter
 		for i in 32:
@@ -207,11 +210,8 @@ func fenster(body: Node) -> void:
 			"%s\nPlatz %d → [color=#2f7a1f][b]%d[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [tr(NEU[i]), main.wood_cap(), main.wood_cap() - platz() + PLATZ[i], "#2f7a1f" if holz else "#9a3b1e", HOLZ[i]],
 			[["Ausbauen" if warum == "" else warum, warum == "" and holz, _ausbauen, preis()]], "card" if warum == "" else "card_off", stufe(), true)
 	g.leiste(body, "Was bringen deine Helfer hierher?")
-	var r: GridContainer = g.raster(body)
-	for w in WAHL.size():
-		var an := w == helfer()
-		g.kachel(r, "helfer%d" % w, g.GOLD, WAHL[w], ["Sie verkaufen alles Holz.", "Den anderen Stamm verkaufen sie.", "Danach verkaufen sie wieder."][w],
-			[["Ausgewählt" if an else "Auswählen", not an, func(): req_helfer.rpc_id(1, w)]], "card_max" if an else "card")
+	g.reiter(body, WAHL, helfer(), func(w: int): req_helfer.rpc_id(1, w))
+	g.absatz(body, ["Sie verkaufen alles Holz.", "Den anderen Stamm verkaufen sie. Ist das Lager voll, verkaufen sie alles.", "Ist das Lager voll, verkaufen sie wieder."][helfer()])
 
 
 func _ausbauen() -> void:
@@ -277,7 +277,9 @@ func posen() -> void:
 			main.wood_store = int(main.wood_cap() * [0.5, 0.8, 0.9, 1.0, 0.65, 1.0][i])
 			auffrischen()
 			main._fill_racks()
-			main._pose(sn.global_transform * Vector3(-1.6, 0.6, -6.5), sn.global_transform * Vector3(0.2, 1.7, 0), 0.0)])
+			if zeiger:
+				zeiger.position.y = 0.6 + 1.8 * voll()
+			main._pose(sn.global_transform * Vector3(-0.9, 0.5, -5.4), sn.global_transform * Vector3(0.1, 1.7, 0), 0.05)])
 	main.shot_posen.append(["lager_fenster", func():
 		main.prog["lager"] = {"st": 2}
 		main.wood_store = 270
