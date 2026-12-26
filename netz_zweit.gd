@@ -108,8 +108,7 @@ func _host() -> void:
 	await _bis("Ben kommt von selbst wieder", func(): return _nr("Ben") != 0, 90.0)
 	await _warte(3.0)
 	_pruef(main._flat(main._player(_nr("Ben")).global_position).distance_to(main._flat(w.EXP_POS)) > 200.0, "Ben steht im Camp und nicht allein im leeren Nebeltal")
-	var sicht205 = await _sieht(ada, LEUCHTET % [_nr("Ben"), 1])
-	_pruef(main._player(_nr("Ben")).has_node("Leuchten") and str(sicht205) == "true", "Ben leuchtet nach dem Wiederkommen weiter: Ada sieht %s, Wirkungen %s" % [sicht205, main.buffs.get(_nr("Ben"))])
+	_pruef(main._player(_nr("Ben")).has_node("Leuchten") and await _sieht(ada, LEUCHTET % [_nr("Ben"), _nr("Ben")]) == true, "Ben leuchtet nach dem Wiederkommen weiter, auch bei Ada")
 	# Der Gastgeber steht zu lange: beide warten nicht ewig und kommen wieder
 	await _warte(4.0)
 	var alt := [_nr("Ada"), _nr("Ben")]
