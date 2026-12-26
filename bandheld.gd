@@ -349,7 +349,8 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 		return
 	var vorn: bool = l.is_empty() or int(l[0][2]) < punkte
 	l = l.filter(func(e): return e[0] != nm)
-	l.append([nm, BN.Lauf.sterne_fuer(float(treffer) / n), clampi(punkte, 0, 9999999), instr])
+	# mehr Scheiben geben mehr Punkte, aber oft weniger Sterne: verdiente Sterne bleiben
+	l.append([nm, maxi(BN.Lauf.sterne_fuer(float(treffer) / n), int(alt[0][1]) if not alt.is_empty() else 0), clampi(punkte, 0, 9999999), instr])
 	l.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
 	alle[titel] = l.slice(0, BESTE)
 	main.prog["bandheld"] = alle
