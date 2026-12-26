@@ -20,6 +20,7 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var lagerhaus: Node
+var fuhrpark: Node
 var fotos: Node
 var badehaus: Node
 var wetterhaus: Node
@@ -167,7 +168,7 @@ const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", 
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["mitspieler", "res://mitspieler.gd", "Mitspieler"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["lagerhaus", "res://lagerhaus.gd", "LagerHaus"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["lagerhaus", "res://lagerhaus.gd", "LagerHaus"], ["fuhrpark", "res://fuhrpark.gd", "Fuhrpark"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"], ["tiefe", "res://tiefe.gd", "Tiefe"], ["opaaxt", "res://opaaxt.gd", "OpasAxtStufen"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
@@ -826,7 +827,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

@@ -87,6 +87,11 @@ func _stationen() -> void:
 	pos = _station("truhe")
 	if pos != Vector3.INF and lh.sperre() == "" and main.wood_store >= lh.HOLZ[lh.stufe() + 1] and lh.voll() > 0.7:  # Update 203
 		_dazu("lager%d" % lh.stufe(), "st_holzlager", "Holzlager ausbauen", "Platz für mehr Stämme", lh.preis(), "Holzlager", pos)
+	var fp = main.funktionen.fuhrpark
+	if pos != Vector3.INF and fp.empfehlen("karre"):
+		_dazu("karre%d" % fp.stufe("karre"), "st_karre", "Schubkarre ausbauen", "Platz für mehr Stämme", fp.preis("karre"), "Holzlager", pos)
+	if fp.empfehlen("laster"):
+		_dazu("laster%d" % fp.stufe("laster"), "st_laster", "Holzlaster ausbauen", "Platz für mehr Stämme", fp.preis("laster"), "Hinten am Holzlaster", main._flat(main.laster.node.global_transform * main.laster.HINTEN))
 	pos = _station("erfinder")
 	if pos == Vector3.INF:
 		return
