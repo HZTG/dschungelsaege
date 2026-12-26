@@ -15,6 +15,7 @@ const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
+const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
 var main: Node
@@ -127,7 +128,7 @@ func aufloesung() -> float:
 	var q := clampi(int(main.cfg.quality), 0, 3)
 	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
 	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
-	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 1.0)
+	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 0.99)  # nie genau 1, das braucht andere Zeichen-Formen (handyformen.gd)
 
 
 ## So weit stehen Bäume
@@ -198,16 +199,19 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 	if not teilen:
 		return
 	var halb: float = main.CHUNK * 0.5
+	var oben: bool = main.leaf_shader.get_shader_parameter("mob_fade") == 2  # von oben ist rund um die Figur alles offen, auch die Stämme
+	var grenze := NAH if oben else NAH_HINTEN
 	for key in main.chunk_vis:
 		var ck: Dictionary = main.chunk_vis[key]
 		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
-		var ist: bool = weg.length() > NAH
-		if ck.get("fern", false) == ist:
+		var ist: bool = weg.length() > grenze
+		var stand := [ist, ist or not oben]  # Laub, Rinde: ohne discard?
+		if ck.get("fern") == stand:
 			continue
-		ck["fern"] = ist
+		ck["fern"] = stand
 		for mmi: MultiMeshInstance3D in ck.inst:
 			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
-			mmi.material_override = (st[1] if rinde else st[0]) if ist else (main.bark_shader if rinde else main.leaf_shader)
+			mmi.material_override = st[int(rinde)] if stand[int(rinde)] else (main.bark_shader if rinde else main.leaf_shader)
 
 
 ## Kontrollbilder (--handybild)
@@ -223,6 +227,19 @@ func posen() -> void:
 		ru.schalten(true)
 		await main.get_tree().create_timer(4.0).timeout
 		ru.schalten(false)])
+	for w in ["ich", "dritte", "oben", "camp_oben", "schmiede", "insel", "mine"]:
+		main.shot_posen.append(["h202_" + w, func():
+			main.open_overlay("")
+			var lp: Node3D = main.local_player
+			main.sicht_oben(w.ends_with("oben"))
+			if lp.first_person != (w == "ich"):
+				lp._toggle_view() if lp.has_method("_toggle_view") else lp.set("first_person", w == "ich")
+			var sm: Node3D = main.station_nodes.schmiede
+			var orte := {"camp_oben": main.CENTER + Vector3(4, 0, 4), "schmiede": sm.global_transform * Vector3(0, 0, -5), "insel": main.DOCK_END + Vector3(0, 0, -2), "mine": main.mine_door() + main.mine_dir() * 4.0}
+			main.teleport_to(orte.get(w, main._flat(main._at_q(0.6, (main.ZR[0] + main.ZR[1]) * 0.5))))
+			if w == "schmiede":
+				lp.yaw = PI
+			await main.get_tree().create_timer(3.0).timeout])
 	main.shot_posen.append(["h202_test", func():
 		main.open_overlay("")
 		await main.komfort.handytest.starten()
@@ -268,6 +285,6 @@ func selbsttest() -> Array:
 	_neu(-8.0)
 	main._apply_settings()
 	main._save_settings()
-	if not _stoffe().is_empty() and not main.leaf_shader.shader.code.contains("#ifndef FERN"):
+	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f

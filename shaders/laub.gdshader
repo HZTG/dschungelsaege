@@ -24,6 +24,12 @@ varying vec3 wnrm;
 varying vec3 rund;
 varying vec4 cust;
 varying float seed;
+#ifdef HANDY  // Runde 202 (handytempo.gd): was je Baum oder je Ecke gleich ist, rechnet am Handy die Ecke und nicht jeder Bildpunkt
+varying vec3 grund;
+varying vec4 bluete;   // Farbe, a = Menge
+varying vec3 rand;     // x = Leuchten der Leucht-Teile, y = Leuchten im Blatt, z = Schnee
+varying vec3 flach_n;
+#endif
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -47,6 +53,15 @@ void vertex() {
 	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w;
 	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);
 	rund = normalize(vec3(VERTEX.x, VERTEX.y + 0.35, VERTEX.z));
+#ifdef HANDY
+	float leer = step(cust.g, -0.5);
+	grund = COLOR.rgb * mix(vec3(1.0), tint.rgb, step(0.5, COLOR.a) * (1.0 - leer)) * vec3(0.92 + 0.16 * seed, 0.95 + 0.1 * fract(seed * 7.3), 0.9 + 0.12 * fract(seed * 3.1));
+	bluete.rgb = cust.b > 0.0 ? 0.62 + 0.38 * cos(TAU * (cust.a + vec3(0.0, 0.33, 0.67))) : mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.9), step(0.95, seed));
+	bluete.a = max(cust.b, step(0.9, seed) * step(cust.r, 0.01));
+	rand = vec3((1.0 - step(0.5, COLOR.a)) * max(cust.g, 0.0) * mix(1.5, 0.5, tag), max(cust.g, 0.0) * 0.6 * step(0.8, cust.r), leer);
+	flach_n = (VIEW_MATRIX * vec4(wnrm, 0.0)).xyz;
+	rund = (VIEW_MATRIX * vec4(rund, 0.0)).xyz;
+#endif
 }
 
 void fragment() {
@@ -61,6 +76,24 @@ void fragment() {
 		}
 	}
 #endif
+#ifdef HANDY
+	float seite = FRONT_FACING ? 1.0 : -1.0;
+	vec3 a = abs(wnrm);
+	vec2 uv = a.y > max(a.x, a.z) ? wpos.xz : (a.x > a.z ? vec2(wpos.z, -wpos.y) : vec2(wpos.x, -wpos.y));
+	vec4 t = texture(laube, vec3(uv / KACHEL + seed, round(cust.r * 8.0)));
+	vec3 base = grund;
+	vec3 col = base * t.rgb * (0.97 + 0.15 * wnrm.y * seite);
+	col = t.a * bluete.a >= 0.5 ? bluete.rgb * (0.55 + 0.45 * t.r) : col;
+	if (rand.z > 0.5 && wnrm.y * seite + (hash(floor(uv * 3.0)) - 0.5) * 0.5 > 0.42) { col = vec3(0.93, 0.96, 1.0) * (0.86 + 0.14 * t.r); }
+	if (holzwelt.w > 0.0) {
+		col = aus_holz(col, wpos, wnrm);
+		base = aus_holz(base, wpos, wnrm);
+	}
+	ALBEDO = col;
+	NORMAL = normalize(mix(flach_n * seite, rund, 0.55));
+	BACKLIGHT = base * 0.45;
+	EMISSION = col * mix(0.04, 0.16, tag) + base * (rand.x + t.a * rand.y);
+#else
 	vec3 n = normalize(wnrm) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 a = abs(n);
 	vec2 uv = a.y > max(a.x, a.z) ? wpos.xz : (a.x > a.z ? vec2(wpos.z, -wpos.y) : vec2(wpos.x, -wpos.y));
@@ -81,4 +114,5 @@ void fragment() {
 	BACKLIGHT = base * 0.45;  // Licht scheint durch die Blätter
 	float leucht = 1.0 - step(0.5, COLOR.a);
 	EMISSION = col * mix(0.04, 0.16, tag) + base * (leucht * max(cust.g, 0.0) * mix(1.5, 0.5, tag)) + base * t.a * max(cust.g, 0.0) * 0.6 * step(0.8, cust.r);
+#endif
 }

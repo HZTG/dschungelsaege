@@ -103,6 +103,7 @@ func _bauen(cam: Camera3D) -> void:
 	rig.add_child(frucht)
 	var gold: StandardMaterial3D = main._mat(Color(1.0, 0.8, 0.25))
 	gold.metallic = 0.8
+	main.metall_handy(gold)
 	for i in 4:
 		var m := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
