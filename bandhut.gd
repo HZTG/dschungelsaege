@@ -7,8 +7,11 @@ extends "res://spassort.gd"
 
 const G204 := "res://models/wunsch204.glb"
 const ORT := Vector3(4.5, 0, 0.1)          # vom Anker der Bühne aus, +X zeigt zur Band
-const LOHN := 2.6                          # Stämme für ein fehlerfreies Lied (etwa eine Minute), Zone 1
-const JE_ZONE_MEHR := 0.0                  # so viel mehr Stämme je Zone
+## [Zone, Stämme für ein fehlerfreies Lied], dazwischen gerade Linie. Ein Lied dauert mit Pause gut 69 Sekunden
+const LOHN := [[1, 3.0], [2, 5.0], [3, 12.0], [5, 33.0], [8, 50.0], [18, 50.0], [20, 65.0], [25, 120.0]]
+## Gemessen mit --simbot (Runde 204): so viele Stämme je Minute bringt Holzfällen in der besten Zone. Ein Lied soll höchstens ein Drittel davon bringen
+const HOLZ := {2: 14.2, 3: 45.4, 5: 113.8, 7: 153.2, 9: 219.0, 11: 243.1, 13: 135.4, 15: 255.0, 17: 161.2, 18: 165.6, 19: 170.2, 20: 291.0, 22: 319.4, 24: 425.1, 25: 831.0}
+const LIED_MIN := 69.0 / 60.0
 const STERN := [0.1, 0.3, 0.55, 0.8, 1.0]  # Anteil bei 1 bis 5 Sternen
 const GLEICH := [1.0, 0.6, 0.3, 0.1]       # dasselbe Lied am selben Camp-Tag noch einmal
 const VOLL_BIS := 5                        # so viele Lieder am Camp-Tag zählen ganz, danach wird es weniger
@@ -32,9 +35,16 @@ func _tag() -> int:
 
 # ---------------------------------------------------------------- Host
 
+static func lohn(zone: int) -> float:
+	for i in range(1, LOHN.size()):
+		if zone <= LOHN[i][0]:
+			return remap(zone, LOHN[i - 1][0], LOHN[i][0], LOHN[i - 1][1], LOHN[i][1])
+	return LOHN[-1][1]
+
+
 ## In Stämmen der besten Zone: q = getroffen 0..1, gleich = so oft gab es das Lied heute schon, heute = Lieder heute, mit = Leute an den Bahnen
 static func wert(q: float, zone: int, gleich: int, heute: int, mit: int, ganz := true) -> float:
-	var w: float = (LOHN + JE_ZONE_MEHR * (zone - 1)) * STERN[preload("res://bandnoten.gd").Lauf.sterne_fuer(q) - 1]
+	var w: float = lohn(zone) * STERN[preload("res://bandnoten.gd").Lauf.sterne_fuer(q) - 1]
 	w *= GLEICH[mini(gleich, GLEICH.size() - 1)] * pow(MUEDE, maxi(0, heute - VOLL_BIS + 1))
 	w *= (1.0 + TEAM * (maxi(1, mit) - 1)) / maxi(1, mit)
 	return w * (1.0 if ganz else 0.5)
@@ -46,7 +56,7 @@ func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int
 		return
 	var q := float(treffer) / n
 	var gleich: int = fk.heute_n(s, "hut" + titel)
-	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz))
+	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz)) * main.draussen.insel.runde.tempo()  # ab Runde 2 bringt auch jeder Stamm mehr
 	main.money += geld
 	fk.heute_plus(s, "hut" + titel)
 	fk.heute_plus(s, "bandhut")
@@ -187,7 +197,7 @@ func selbsttest() -> Array:
 	main.prog.erase("tag_limit")
 	main.prog.erase("bandhut")
 	var s: int = main._my_id()
-	var preis1: float = fk.preis(1.0)
+	var preis1: float = fk.preis(1.0) * main.draussen.insel.runde.tempo()
 	var spiele := func(titel: String, tr_: int, mit := 1) -> float:
 		var vor: float = main.money
 		trinkgeld(s, titel, tr_, 100, true, mit)
@@ -196,7 +206,7 @@ func selbsttest() -> Array:
 	var nochmal: float = spiele.call("A", 100)
 	var anderes: float = spiele.call("B", 100)
 	var schlecht: float = spiele.call("C", 20)
-	if absf(gut - LOHN - JE_ZONE_MEHR * (int(main.unlocked_zone) - 1)) > 0.01 or nochmal > gut * 0.65 or absf(anderes - gut) > 0.01 or schlecht > gut * 0.2 or schlecht <= 0.0:
+	if absf(gut - lohn(int(main.unlocked_zone))) > 0.01 or nochmal > gut * 0.65 or absf(anderes - gut) > 0.01 or schlecht > gut * 0.2 or schlecht <= 0.0:
 		f.append("bandhut Geld %.2f, noch einmal %.2f, anderes %.2f, schlecht %.2f" % [gut, nochmal, anderes, schlecht])
 	var viel := gut + nochmal + anderes + schlecht
 	for i in 20:   # ein ganzer Camp-Tag nur Musik, lauter verschiedene Lieder
@@ -212,6 +222,10 @@ func selbsttest() -> Array:
 		f.append("bandhut %d Kleinigkeiten" % gaben)
 	if wert(1.0, 9, 0, 0, 5) * 5.0 > wert(1.0, 9, 0, 0, 1) * 3.5 or wert(1.0, 9, 0, 0, 5) >= wert(1.0, 9, 0, 0, 1):
 		f.append("bandhut zu fünft zu viel")
+	for z in HOLZ:
+		var teil: float = wert(1.0, z, 0, 0, 1) / LIED_MIN / HOLZ[z]
+		if teil > 0.34 or teil < 0.08:
+			f.append("bandhut Zone %d bringt %.2f vom Holzfällen" % [z, teil])
 	main.money = alt[0]
 	main.inv = alt[3]
 	for a in [["tag_limit", alt[1]], ["bandhut", alt[2]]]:
@@ -239,6 +253,6 @@ func posen() -> void:
 		wurf(5, true)
 		await get_tree().create_timer(0.9).timeout])
 	main.shot_posen.append(["bandhut_nah", func():
-		fk.konzert._kamera(hut.global_position + Vector3(2.0, 1.9, 1.7), hut.global_position + Vector3(-0.6, 0.9, 0))
+		fk.konzert._kamera(hut.global_position + Vector3(-1.9, 1.7, 1.5), hut.global_position + Vector3(0, 0.8, 0))
 		wurf(5, true)
 		await get_tree().create_timer(0.9).timeout])
