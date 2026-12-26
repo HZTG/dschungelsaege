@@ -10,6 +10,7 @@ const BREIT := 58.0
 const HOCH := 54.0
 const NAME_MS := 2200
 const PAUSE_MS := 450
+const NOCHMAL_MS := 600
 const ESSEN := ["kokos", "melone", "banane", "honig", "grillfisch", "gold", "pilz", "goldpilz"]
 const ESSEN_MS := 1200     # so lange dauert das Abbeißen (haende.ESS_DAUER)
 
@@ -42,10 +43,42 @@ func bauen() -> void:
 		passt.call()
 
 
-## Handy: so groß, wie zwischen Joystick und Knöpfen Platz ist
+## Handy: nur belegte Plätze, so groß, wie zwischen Joystick und Knöpfen Platz ist
+var plaetze := range(FELDER)
+var finger := -1           # liegt auf der Leiste
+var ruhe_bis := 0          # ms: gleich nach dem Finger rückt noch nichts, der zweite Tipp trifft dasselbe Feld
+
+
+static func mass(breit: float, n: int) -> float:
+	return clampf((breit - 770.0) / (n * BREIT), 0.85, 1.45)
+
+
+func voll(i: int) -> bool:
+	return i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i)))
+
+
+## Beim Aufheben und Verbrauchen rückt nichts, solange der Finger darauf liegt
+func ruht() -> bool:
+	return finger >= 0 or Time.get_ticks_msec() < ruhe_bis
+
+
 func anpassen() -> void:
-	bar.pivot_offset = Vector2(FELDER * BREIT * 0.5, HOCH)
-	bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 770.0) / (FELDER * BREIT), 0.85, 1.25)
+	if not ruht():
+		plaetze = range(FELDER).filter(voll)
+	var halb := plaetze.size() * BREIT * 0.5
+	bar.offset_left = -halb
+	bar.offset_right = halb
+	bar.pivot_offset = Vector2(halb, HOCH)
+	bar.scale = Vector2.ONE * mass(main.ui_root.size.x, plaetze.size())
+
+
+## touch.gd meldet jeden Finger
+func beruehrt(e: InputEventScreenTouch) -> void:
+	if e.pressed and bar.is_visible_in_tree() and bar.get_global_rect().has_point(e.position):
+		finger = e.index
+	elif not e.pressed and e.index == finger:
+		finger = -1
+		ruhe_bis = Time.get_ticks_msec() + NOCHMAL_MS
 
 
 # ---------------------------------------------------------------- Belegung
@@ -157,7 +190,7 @@ func waehlen(i: int, taste_nochmal := false) -> void:
 func rad(schritt: int) -> void:
 	for n in range(1, FELDER + 1):
 		var i := posmod(wahl + schritt * n, FELDER)
-		if i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i))):
+		if voll(i):
 			waehlen(i)
 			return
 
@@ -206,7 +239,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _klick(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		waehlen(clampi(int(e.position.x / BREIT), 0, FELDER - 1), main.mobile)
+		waehlen(plaetze[clampi(int(e.position.x / BREIT), 0, plaetze.size() - 1)], main.mobile)
 		bar.accept_event()
 
 
@@ -274,7 +307,8 @@ func _modell(an: Node3D, k: String, pos: Vector3, gr: float, dreh: Vector3) -> v
 # ---------------------------------------------------------------- Zeichnen
 
 func feld(i: int) -> Rect2:
-	return Rect2(i * BREIT + 2, 0, BREIT - 4, HOCH)
+	var n := plaetze.find(i)
+	return Rect2(n * BREIT + 2, 0, BREIT - 4, HOCH) if n >= 0 else Rect2()
 
 
 ## [Titel, Text] fürs Erklär-Kärtchen (hud2.gd), wenn die Maus drüber ist
@@ -308,22 +342,22 @@ func _bild(i: int) -> Texture2D:
 func _malen() -> void:
 	var f: Font = main.font_bold
 	var jetzt := Time.get_ticks_msec()
-	for i in FELDER:
+	for i in plaetze:
 		var r := feld(i)
 		var h := float(jetzt - int(huepfer.get(i, -9999))) / 350.0
-		if h < 1.0:
+		if h < 1.0 and finger < 0:
 			r.position.y -= sin(h * PI) * 12.0
 		if i == wahl:
 			r = r.grow(3)
 		bar.draw_style_box(main.guistil.leiste_sb(i == wahl), r)
-		var voll: bool = i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i)))
+		var belegt := voll(i)
 		var bild := _bild(i)
 		if bild:
-			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if voll else Color(0.25, 0.22, 0.2, 0.55))
+			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if belegt else Color(0.25, 0.22, 0.2, 0.55))
 		if not main.mobile:  # am Handy tippt man das Feld an
 			bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
 			bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
-		if i >= ERSTE and voll and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
+		if i >= ERSTE and belegt and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
 			var br: float = (r.size.x - 14.0) * main.rauchen.rest(main._my_id())
 			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, r.size.x - 14, 4), Color(0.1, 0.05, 0.02, 0.7))
 			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, br, 4), Color(0.97, 0.95, 0.88))
@@ -343,8 +377,8 @@ func _malen() -> void:
 		var pos := Vector2(-150, -14)
 		if main.mobile and main.faehig.slots.keys().any(func(s): return main.faehig.stufe(s) > 0):
 			pos.y -= (main.faehig.FINGER + 12.0) / bar.scale.y  # über den Fähigkeiten
-		bar.draw_string_outline(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, 8, Color(0.08, 0.04, 0.02, a))
-		bar.draw_string(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, Color(1, 0.96, 0.85, a))
+		bar.draw_string_outline(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x + 300, 18, 8, Color(0.08, 0.04, 0.02, a))
+		bar.draw_string(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x + 300, 18, Color(1, 0.96, 0.85, a))
 
 
 # ---------------------------------------------------------------- Prüfen (main.selftest)
@@ -370,6 +404,26 @@ func selbsttest() -> Array:
 	_process(0.0)
 	if wahl != 0:
 		f.append("leiste-leer")
+	# Handy: nur Belegtes, und unter dem Finger rückt nichts
+	if main.mobile:
+		main.my_inv = {"kokos": 2}
+		main.cfg.leiste = ["", "kokos", "zigarre", "", "", "", ""]
+		finger = -1
+		ruhe_bis = 0
+		anpassen()
+		if not plaetze.has(ERSTE + 1) or plaetze.has(ERSTE) or plaetze.has(ERSTE + 2):
+			f.append("leiste-belegt %s" % [plaetze])
+		var vorher := plaetze.duplicate()
+		var ort := bar.position
+		finger = 1
+		main.my_inv = {"kokos": 2, "zigarre": 1}
+		anpassen()
+		if plaetze != vorher or bar.position != ort:
+			f.append("leiste-springt")
+		finger = -1
+		anpassen()
+		if not plaetze.has(ERSTE + 2):
+			f.append("leiste-neu")
 	main.my_inv = inv0
 	main.cfg.leiste = cfg0
 	main._save_settings()

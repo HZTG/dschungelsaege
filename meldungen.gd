@@ -12,30 +12,32 @@ const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
 const HANDY_MIN := 19
+const WAECHTER_NAH := 35.0
+const RAND_B := 400.0      # so breit höchstens am linken Rand
 const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
 
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
-const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
+const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
-const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
+const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holz-Bank:", "Holz-Güte:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuch-Seite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axt-Splitter",
 	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
-	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
+	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: "]
 const BEI_PAUSE := 180.0
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSEN-GLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
 ## Update 188: auf See und auf der Winterinsel ist das Camp weit weg. Was dort passiert, wartet, bis man zurück ist.
-const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
+const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
 	"DIE WALDBAHN FÄHRT!", "FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "DIE BIBER HABEN GEBAUT", "DAS CAMP HAT GEWÄHLT", "REGENZEIT", "TROCKENZEIT", "EIN NEUER FREUND"]
 ## das ist bald vorbei: später sagt es nur noch, wer schnell zurück ist
 const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holzpreise:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
@@ -43,6 +45,21 @@ const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-E
 	"HOLZRAUSCH", "GOLDREGEN", "GEWITTER", "METEORIT", "ERDBEBEN", "VULKANAUSBRUCH", "NEBELTAG", "SONNENFINSTERNIS", "AFFEN-PARTY", "DSCHUNGELREGEN"]
 const FERN_EIGEN := ["WINTERINSEL", "Schiff", "Pinguin", "Hauke", "Riesentanne", "Das Feuer brennt", "Pip"]  # das gehört zur Reise
 const KURZ_S := 60.0
+
+## Runde 201: nach einer neuen Zone kamen 15 Meldungen in einer Minute. Wächter und nächster Schritt kommen sofort, das hier
+## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
+const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSS-ALARM", "Folge dem bunten Vogel!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
+const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
+	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Ein Glühwürmchen fliegt"]
+const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt
+const NACH_ABSTAND := 30.0
+const NACH_KURZ_S := 90.0
+const NACH_LANG_S := 420.0
+
+var zone_alt := 0
+var verteilt_bis := 0.0
+var nach_ab := 0.0
+var nach: Array = []       # [{rang, a, zeit}] kommt später dran
 
 var post: Array = []       # [{art, a, zeit, kurz}] wartet aufs Heimkommen
 var heim := 0.0            # so lange ist man schon zurück
@@ -52,6 +69,7 @@ var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe,
 var jetzt := {}            # was gerade zu sehen ist
 var alter := 0.0
 var fuell_platz := Rect2()
+var seite := false         # Update 200: oben oder in der Mitte steht schon etwas, diese Meldung bleibt klein am linken Rand
 var karte: PanelContainer
 var sb: StyleBoxFlat
 var bild: TextureRect
@@ -141,8 +159,40 @@ func _beiwerk() -> String:
 	return t
 
 
+func _zone_merken() -> void:
+	var z: int = main.unlocked_zone
+	if z > zone_alt and zone_alt > 0 and zeit > 5.0:
+		verteilt_bis = zeit + NACH_DAUER
+		nach_ab = zeit + NACH_ABSTAND
+	zone_alt = z
+
+
+## Gerade ging eine Zone auf und das hier hat Zeit? Dann kommt es später dran (true). a = was später gezeigt wird
+func _spaeter(t: String, a: Array) -> bool:
+	_zone_merken()
+	if zeit >= verteilt_bis:
+		return false
+	var rang: int = (NACH_KURZ + NACH_ZONE).find_custom(func(s): return s in t or tr(s) in t)
+	if rang < 0:
+		return false
+	nach = nach.filter(func(d): return d.a != a)
+	nach.append({"rang": rang, "a": a, "zeit": zeit})
+	return true
+
+
+## Das Nützlichste, was jetzt dran ist ([] = nichts). Veraltetes fällt weg
+func _nach() -> Array:
+	nach = nach.filter(func(d): return zeit - float(d.zeit) < (NACH_KURZ_S if d.rang < NACH_KURZ.size() else NACH_LANG_S))
+	if nach.is_empty() or zeit < nach_ab:
+		return []
+	var best: Dictionary = nach.reduce(func(x, y): return y if y.rang < x.rang else x)
+	nach.erase(best)
+	nach_ab = zeit + NACH_ABSTAND
+	return best.a
+
+
 func klein(t: String) -> void:
-	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _gebremst(t):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
 
@@ -204,8 +254,12 @@ func _post(delta: float) -> void:
 
 
 func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
-	if aufheben(t, [t, unter, z, farbe, icon, ton]):
+	if aufheben(t, [t, unter, z, farbe, icon, ton]) or _spaeter(t, [t, unter, z, farbe, icon, ton]):
 		return
+	_gross(t, unter, z, farbe, icon, ton)
+
+
+func _gross(t: String, unter: String, z: String, farbe: Color, icon: String, ton: String) -> void:
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
 
@@ -259,9 +313,29 @@ func _satz() -> String:
 	return jetzt.get("stuecke", [jetzt.text])[jetzt.teil]
 
 
-## Unterkante der Karte (für die Baum-Leiste darunter), 0 = nichts zu sehen
+## Unterkante der Karte in der Mitte (für die Baum-Leiste darunter), 0 = nichts zu sehen
 func unten() -> float:
-	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible else 0.0
+	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible and not seite else 0.0
+
+
+## Update 200 (Adrian: "Popups klein, am Rand, nie im Weg, nie zwei übereinander"): Spricht Lumi, schaut man ein Ding an oder hackt man,
+## gehört die Mitte dem. Fenster und Spieltische haben ihren eigenen Streifen.
+func _mitte_belegt() -> bool:
+	var h: Node = main.hud2
+	if main.overlay_kind != "" or h == null or h.pill == null or not main.stats_panel.visible or (main.mobile and main.bauwerk and main.bauwerk.park.schnitzt):
+		return false
+	var lumi: bool = main.tutor != null and main.tutor.tafel != null and main.tutor.tafel.visible
+	var info: bool = main.stationen != null and main.stationen.karte != null and main.stationen.karte.visible
+	var tal: bool = main.waechter != null and main.waechter.hud != null and main.waechter.hud.visible
+	return lumi or info or tal or h.pill.visible or h.ring.visible or _waechter_nah()
+
+
+# ein Wächter steht oben in der Mitte: dort soll nichts vor seinem Gesicht liegen
+func _waechter_nah() -> bool:
+	if main.waechter == null or main.local_player == null:
+		return false
+	var wid: int = main.waechter._waechter_id()
+	return wid >= 0 and main.local_player.global_position.distance_to(main.specials[wid].pos) < WAECHTER_NAH
 
 
 func dauer() -> float:
@@ -277,15 +351,22 @@ func _process(delta: float) -> void:
 		return
 	if not main.in_game:
 		jetzt = {}
+		zone_alt = 0
 		if karte:
 			karte.visible = false
 		return
 	zeit += delta
+	_zone_merken()
 	if not post.is_empty():
 		_post(delta)
 	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
-		var b := _beiwerk()
-		if b != "":
+		var n := _nach() if not verdeckt() else []
+		var b := _beiwerk() if nach.is_empty() and n.is_empty() else ""
+		if n.size() == 1:
+			_klein(n[0])
+		elif not n.is_empty():
+			_gross.callv(n)
+		elif b != "":
 			_klein(b)
 	if Input.is_action_pressed("interact"):
 		e_ms = Time.get_ticks_msec()
@@ -326,6 +407,7 @@ func _naechste() -> void:
 		schlange.erase(d)
 		jetzt = d
 		alter = 0.0
+		seite = false
 		if karte == null:
 			_bauen()
 		_fuellen()
@@ -338,6 +420,7 @@ func _naechste() -> void:
 
 
 func _ort() -> void:
+	seite = seite or _mitte_belegt()  # einmal am Rand, bleibt sie dort und springt nicht zurück
 	karte.reset_size()
 	karte.scale = Vector2.ONE * (main.hud2.lesbar() if main.hud2 else 1.0)
 	if fuell_platz != platz():  # ein Fenster ging auf oder zu: Text neu umbrechen
@@ -346,12 +429,16 @@ func _ort() -> void:
 	var r := platz()
 	karte.scale *= minf(1.0, minf(r.size.x / (karte.size.x * karte.scale.x), r.size.y / (karte.size.y * karte.scale.y)))
 	var b := karte.size.x * karte.scale.x
-	karte.position = Vector2(roundf(clampf((main.ui_root.size.x - b) * 0.5, r.position.x, r.end.x - b)), r.position.y)
+	karte.position = Vector2(r.position.x if _am_rand() else roundf(clampf((main.ui_root.size.x - b) * 0.5, r.position.x, r.end.x - b)), r.position.y)
 
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
-	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or main.film.an or main.anfang.aktiv() or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+
+
+func _am_rand() -> bool:
+	return seite and main.overlay_kind == "" and main.stats_panel != null and main.stats_panel.visible and not (main.mobile and main.touch and (main.touch.mehr or main.touch.am_tisch()))
 
 
 ## Update 178: der Platz für Meldungen. Nie hinter oder über einem Fenster, Lumis Tafel oder der Ziel-Karte.
@@ -365,6 +452,16 @@ func platz() -> Rect2:
 		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
 	if main.mobile and main.touch and main.touch.am_tisch():  # schmal über den Kompass, zwischen Geld und Knöpfen
 		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
+	if _am_rand():  # unter Geld und Rucksack, am Handy über dem Joystick
+		var sp: Rect2 = main.stats_panel.get_global_rect()
+		var breit := RAND_B
+		if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
+			breit = minf(breit, main.tutor.tafel.position.x - sp.position.x - 10.0)
+		var oben_l := sp.end.y + 8.0
+		var mess: Label = main.komfort.ruckel.schild if main.komfort and main.komfort.ruckel else null
+		if mess and mess.visible:  # die Ruckel-Messung steht am selben Rand
+			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
+		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
 	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
 		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
 	var rechts: float = u.x - 16.0
@@ -414,7 +511,7 @@ func _bauen() -> void:
 
 ## Am Handy ist der Bildschirm klein: dort alles ein wenig größer
 func _gr(gr: int) -> int:
-	return int(gr * 1.1) if main.mobile else gr
+	return int(gr * (0.9 if _am_rand() else 1.0) * (1.1 if main.mobile else 1.0))
 
 
 ## Runde 196: am Handy höchstens zwei Zeilen (kleine Meldung) oder Überschrift und eine Zeile (Tafel). Ein langer Satz wird dafür etwas kleiner
@@ -449,12 +546,12 @@ func _zeile(v: Node, gr: int, farbe: Color) -> Label:
 func _breite() -> float:
 	var r := platz()
 	var innen: float = r.size.x / (main.hud2.lesbar() if main.hud2 else 1.0) - 90.0
-	return maxf(innen, 240.0) if r.size.y < STREIFEN else clampf(innen, 240.0, 640.0)
+	return maxf(innen, 240.0) if r.size.y < STREIFEN else clampf(innen, 200.0 if _am_rand() else 240.0, 640.0)
 
 
 func _fuellen() -> void:
 	fuell_platz = platz()
-	var ort: bool = jetzt.art == "zone"
+	var ort: bool = jetzt.art == "zone" and not _am_rand()  # groß und ohne Tafel nur, wenn die Mitte frei ist
 	jetzt.stuecke = _stuecke()
 	var tafel: bool = main.mobile and jetzt.art == "gross"
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
@@ -486,6 +583,7 @@ func selbsttest() -> Array:
 	var tut: int = int(main.cfg.get("tut", 0))
 	main.cfg.tut = 0
 	klein("NEUER REKORD!  Test")
+	klein("Neu im Sammelbuch: Test")
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
 	main.cfg.tut = tut
@@ -570,10 +668,40 @@ func selbsttest() -> Array:
 		jetzt = {"art": "gross", "titel": "ZIEL", "text": "Ihr habt alle Aufgaben erledigt. Um Mitternacht (echte Uhr) gibt es neue.", "zeile": "+5 Geld"}
 		if _stuecke().size() < 2 or not "5" in _stuecke()[-1] or karte and _passt(text, "Wartet am Tor. ".repeat(20), _gr(22), 2) != HANDY_MIN:
 			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
+	f.append_array(_rand_probe())
 	f.append_array(_see_probe())
+	f.append_array(_zonen_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
+	return f
+
+
+## Update 200: sieht man etwas an, liegt die Meldung am Rand und auf nichts anderem
+func _rand_probe() -> Array:
+	var f := []
+	var h: Node = main.hud2
+	if h == null or h.pill == null or main.overlay_kind != "" or verdeckt() or main.ui_root.size.x < 800.0:  # ohne Fenster ist das Handy-Bild winzig, dafür gibt es --formhud
+		return f
+	var merk: Array = [h.pill.visible, main.stats_panel.visible]
+	main.stats_panel.visible = true
+	h.pill.visible = true
+	jetzt = {}
+	schlange = []
+	zone("VULKAN-HANG", "Heißes Holz: Fällt zwei Bäume nacheinander, dann gibt jeder vierte einen Stamm mehr.")
+	_naechste()
+	var r := Rect2(karte.position, karte.size * karte.scale)
+	for c: Control in [main.stats_panel, h.quests.kasten, main.tutor.tafel if main.tutor else null, main.compass]:
+		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(r):
+			f.append("meldungen: am Rand liegt sie auf %s" % c.name)
+	if not seite or r.end.x > main.ui_root.size.x * 0.42 or r.end.y > main.ui_root.size.y * 0.6 or unten() != 0.0:
+		f.append("meldungen: nicht am Rand %s" % r)
+	seite = false
+	h.pill.visible = merk[0]
+	main.stats_panel.visible = merk[1]
+	karte.visible = false
+	jetzt = {}
+	schlange = []
 	return f
 
 
@@ -609,4 +737,42 @@ func _see_probe() -> Array:
 	zeit = alt[3]
 	schlange = alt[4]
 	main.messages.assign(alt[5])
+	return f
+
+
+## Runde 201: Zone 2 geht auf. Der Wächter kommt sofort, der Rest einzeln mit Abstand, das Nützlichste zuerst, Vorbeies gar nicht
+func _zonen_probe() -> Array:
+	var alt := [schlange, zeit, zone_alt, verteilt_bis, nach_ab, nach, bei, wartet, main.unlocked_zone]
+	schlange = []
+	nach = []
+	zeit = 1000.0
+	verteilt_bis = 0.0
+	zone_alt = 1
+	main.unlocked_zone = 2
+	klein("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
+	gross("NEUER BAUPLATZ: TEST", "")
+	klein("Was war das? Ein kleiner Gnom kichert im Gebüsch... Fang ihn!")
+	klein("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).")
+	var f := [] if schlange.size() == 1 and "WÄCHTER" in schlange[0].text and nach.size() == 3 else ["meldungen: neue Zone, sofort kommt %s" % [schlange]]
+	var folge := [_nach()]
+	zeit += NACH_KURZ_S + 1.0
+	for i in 2:
+		folge.append(_nach())
+		folge.append(_nach())
+		zeit += NACH_ABSTAND
+	if folge.map(func(a): return "" if a.is_empty() else str(a[0]).left(9)) != ["", "NEUER BAU", "", "Auf der W", ""]:
+		f.append("meldungen: neue Zone, danach falsch verteilt %s" % [folge])
+	zeit += NACH_DAUER
+	klein("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
+	if not nach.is_empty() or schlange.size() != 2:
+		f.append("meldungen: wartet auch lange nach der neuen Zone")
+	schlange = alt[0]
+	zeit = alt[1]
+	zone_alt = alt[2]
+	verteilt_bis = alt[3]
+	nach_ab = alt[4]
+	nach = alt[5]
+	bei = alt[6]
+	wartet = alt[7]
+	main.unlocked_zone = alt[8]
 	return f

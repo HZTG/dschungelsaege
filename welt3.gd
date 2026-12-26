@@ -329,7 +329,7 @@ func req_laub(k: Vector2i) -> void:
 		main.welt6.kisten.schluessel_geben(s, 1, p)
 		return
 	if r < 0.45:
-		var geld: float = main.zone_value(main.zone_at(p)) * 4.0
+		var geld: float = main.zone_value(main.unlocked_zone) * 4.0 * main.lohn_mult()
 		main.money += geld
 		main._tell(s, "Im Laub lag ein verlorener Geldbeutel: +%s!" % main.fmt(geld))
 	elif r < 0.8:
@@ -413,7 +413,7 @@ func req_spreng(i: int) -> void:
 		return
 	main.t_state[i] = 2
 	weg_fx.rpc(i)
-	var geld: float = main.tree_value(i) * 1.5
+	var geld: float = main.zone_value(main.unlocked_zone) * 1.5 * main.lohn_mult()
 	main.money += geld
 	if randf() < 0.12:
 		main._give(s, "bernstein", 1)

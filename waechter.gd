@@ -30,7 +30,7 @@ const KARTEN := {
 	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
 }
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
-const STEIN_POS := Vector3(-35, 0, 187)
+const STEIN_POS := Vector3(-31, 0, 188)  # vor dem Tor, die Steine stehen links und rechts davon
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -46,6 +46,7 @@ var karte_nodes: Array = []
 var karte_sig := ""
 var tor_nebel: MeshInstance3D
 var steine: Array = []
+var stein_rune: BaseMaterial3D
 var truhe: Node3D
 var hud: Label
 var trick: Node                 # waechter_trick.gd: die zehn Wächter-Arten
@@ -223,7 +224,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var z: int = int(s.zone)
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
-	var g: float = main.zone_value(z) * 60.0 * main.mill_mult()
+	var g: float = main.zone_value(z) * 60.0 * main.lohn_mult()
 	main.money += g
 	for k in 20:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
@@ -519,7 +520,7 @@ func _exp_schluss(geschafft: bool) -> void:
 			main.fell_special.rpc(id, Vector3.FORWARD)
 	exp_ende = 0.0
 	if geschafft:
-		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult() if mit_geld else 0.0
+		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.lohn_mult() if mit_geld else 0.0
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
 		var s_min := mini(2 + n_karte("glueck"), 4)
@@ -706,11 +707,19 @@ func _vis() -> void:
 		if tor_nebel.visible:
 			tor_nebel.scale = Vector3(1.0 + 0.03 * sin(Time.get_ticks_msec() * 0.003), 1, 1)
 	var n := mini(anzahl(), 24)
-	while steine.size() < n:  # ein Waechter-Stein pro gefallenem Waechter, in Reihen neben dem Tor
+	while steine.size() < n:  # ein Waechter-Stein pro gefallenem Waechter, abwechselnd links und rechts vom Tor, von vorn nach hinten. Alle in einem Haufen steckten im Schild und in Bäumen
 		var k := steine.size()
 		var m := MeshInstance3D.new()
 		m.mesh = main.glb_mesh(GLB, "WStein")
-		m.position = STEIN_POS + Vector3(-(k % 6) * 1.3, 0, (k / 6) * 1.4)
+		var seite := -1.0 if k % 2 == 0 else 1.0
+		m.position = STEIN_POS + Vector3(seite * (5.2 + (k / 2 % 2) * 1.3), 0, -(k / 4) * 1.4)
+		for i in m.mesh.get_surface_count():  # die Rune soll blau leuchten und nicht weiß wie ein Bildschirm
+			var st := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if st and st.emission_enabled:
+				if stein_rune == null:
+					stein_rune = st.duplicate()
+					stein_rune.emission_energy_multiplier *= 0.3
+				m.set_surface_override_material(i, stein_rune)
 		m.rotation.y = PI
 		main.add_child(m)
 		steine.append(m)
@@ -876,7 +885,8 @@ func _knoten_frei(p: Vector3) -> bool:
 	for id in knoten_ids():
 		if main._flat(main.specials[id].pos).distance_to(p) < 2.5:
 			return false
-	return true
+	# Runde 201: vor Zone 5 steckte eine Trommel des Schnarchers hinter dem Holzlaster
+	return not main._truck_spots(clampi(main.zone_at(p), 1, main.MAX_ZONE)).any(func(t): return main._flat(t).distance_to(main._flat(p)) < 6.5)
 
 
 func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:

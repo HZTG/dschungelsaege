@@ -183,7 +183,7 @@ func _bau() -> void:
 		uhr.modulate.a = 0.0
 		m.info_label.offset_right = -18
 		m.info_label.offset_top = 96
-		m.info_label.add_theme_font_size_override("font_size", 16)
+		m.info_label.add_theme_font_size_override("font_size", 20)
 		quests.offset_top = 124
 	leiste = Control.new()
 	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -259,7 +259,7 @@ func _bau() -> void:
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = not main.mobile and t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
@@ -299,6 +299,10 @@ var leiste_a := 1.0
 
 func _geld_tick() -> void:
 	var m = main
+	if m.unlocked_zone < 2 and not m.tut_flags.get("sold", false):  # Runde 201: das Tagesgeschenk am Anfang ist kein Verdienst
+		last_money = m.money
+		rate_lbl.text = ""
+		return
 	if last_money < 0.0:
 		last_money = m.money
 	if m.money > last_money:
@@ -384,6 +388,8 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
+	if m.mobile and m.tutor and m.tutor.tafel.visible:
+		neu = ""  # sonst läuft das Feld am Handy unter Lumis Tafel
 	var satz: String = tr(neu) + "!" if neu != "" else ""
 	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
 		satz = tr("[Alt] halten: was ist das?")
@@ -522,11 +528,14 @@ func _ziel_tick() -> void:
 
 func abgabe(pp: Vector3) -> Vector3:
 	var m = main
-	var best: Vector3 = m.station_pos.get("muehle", m.SPAWN)
+	var best: Vector3 = m.kreise.verkauf(m._flat(pp)) if m.kreise else Vector3.INF  # in den Kreis, nicht hinter den Stand: dort stand "Du bist da!" und nichts passierte
+	if best == Vector3.INF:
+		best = m.station_pos.get("muehle", m.SPAWN)
 	var bd: float = m._flat(pp).distance_to(m._flat(best))
 	for z in range(2, m.unlocked_zone + 1):
-		for p in m._truck_spots(z):
-			var d: float = m._flat(pp).distance_to(m._flat(p))
+		for q in m._truck_spots(z):
+			var p: Vector3 = m._flat(q) + m.kreise.LKW_VOR
+			var d: float = m._flat(pp).distance_to(p)
 			if d < bd:
 				bd = d
 				best = p
@@ -657,9 +666,10 @@ func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
 	var it: Node = m.interact
-	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
+	var frage: bool = m.touch != null and m.touch.erklaert  # [Was ist das?]: dort steht schon die Erklärung
+	if frage or m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
-		m.prompt_label.visible = true
+		m.prompt_label.visible = not frage
 		return
 	pill.visible = true
 	m.prompt_label.visible = false

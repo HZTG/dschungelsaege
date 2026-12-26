@@ -339,6 +339,7 @@ const SPASS_TIPPS := [
 	["bandsuche", "Tipp: Dachs Dudo, Igel Ivo und Häsin Hanni üben im Wald. Geh der Musik nach, dann findest du sie."],
 	["klangholz", "Tipp: In der Klangwerkstatt klingt jedes Holz anders. Klopf erst an, bevor du baust."],
 	["klangholz", "Tipp: Deine Instrumente aus der Klangwerkstatt darfst du auch vor der Bühne nehmen. Dann spielst du damit in der Band."],
+	["bandsuche", "Tipp: Der Zettel von Fritz am Konzert-Bogen und die Fenster vor der Bühne zeigen immer, was die Band als Nächstes braucht."],
 	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 13 wieder auf den Zettel am Konzert-Bogen."],
 	["bandsuche", "Tipp: Dudo, Ivo und Hanni leihen dir vor der Bühne ihre Pauke, ihre Flöte und ihr Mikrofon."],
 	["bandtour", "Tipp: Auf dem Bandwagen ist hinten eine Bank. Zwei Leute können zum Rastlager mitfahren."],
@@ -836,7 +837,7 @@ func posen_spass(namen: PackedStringArray) -> void:
 
 
 func preis(f: float) -> float:
-	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return f * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 func heute() -> String:

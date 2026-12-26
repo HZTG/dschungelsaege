@@ -274,7 +274,7 @@ func target(pos: Vector3) -> Array:
 
 
 func preis(f: float) -> float:
-	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return f * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 ## Ohne Einsätze (Steam) steht vorher am Stand, was in der Kiste ist: jede Marktnacht etwas anderes. Sonst "": Überraschung
@@ -479,6 +479,10 @@ func _spot_bauen() -> void:
 	ms.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ms.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ms.albedo_color = Color(1, 0.85, 0.4, 0.12)
+	# aus der Nähe unsichtbar: wer dort steht und mitspielt, hatte sonst einen gelben Schleier vor den Augen
+	ms.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	ms.distance_fade_min_distance = 2.0
+	ms.distance_fade_max_distance = 5.0
 	strahl.material_override = ms
 	strahl.position.y = 1.6
 	strahl.set_meta("darf_rein", true)  # Lichtkegel, kein Ding (--u109check)

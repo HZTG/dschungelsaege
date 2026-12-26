@@ -421,7 +421,7 @@ func aus(geschafft: bool) -> void:
 	verdutzt = VERDUTZT_S if geschafft else 0.0
 	_abbauen()
 	if not w.headless:
-		main.play_sfx("perfekt" if geschafft else "gaehnt")
+		main.play_sfx("perfekt" if geschafft else "st_gaehn")
 
 
 @rpc("authority", "call_local", "reliable")
@@ -454,7 +454,7 @@ func puste(s: Dictionary) -> void:
 	var f: Node3D = s.face
 	if lp and main._flat(lp.global_position).distance_to(main._flat(s.pos)) < 40.0:
 		main.notify_local("Der Wächter holt tief Luft! Geh neben ihn, sonst pustet er dich weg.")
-	main.play_sfx("wind", s.pos + Vector3(0, 6, 0), 2.0, 0.8)
+	main.play_sfx("z_wind", s.pos + Vector3(0, 6, 0), 2.0, 0.8)
 	var mund: Node3D = f.get_node_or_null("mouth")
 	if mund:
 		var tw := create_tween()
@@ -508,6 +508,10 @@ func _aufbauen() -> void:
 				cs.position.y = TROMMEL_H / 2.0
 				k.add_child(cs)
 				tr_.add_child(k)
+				tr_.rotation.y = atan2(o.x - s.pos.x, o.z - s.pos.z) + PI  # der Mast mit dem Wimpel steht außen, sonst verschwindet er vor dem Stamm
+				var wi := _ding("T_Wimpel")   # Runde 201: von weitem zu sehen, auch hinter Büschen
+				teile.pop_back()
+				wi.reparent(tr_, false)
 		"eicheln":
 			for o in orte:
 				_ding("T_Eichel", s.pos)
@@ -607,6 +611,7 @@ func _bild(s: Dictionary, delta: float) -> void:
 			for i in teile.size():
 				teile[i].rotation.z = 0.0 if i in x else 0.05 * sin(zeit * 11.0 + i)
 				teile[i].scale = Vector3.ONE * (0.8 if i in x else 1.0)
+				teile[i].get_child(1).visible = not i in x
 			var g := 0.5 + 0.5 * sin(zeit * 1.6)
 			ring[0].position = s.face.global_position + s.node.global_basis * Vector3(0.6, -1.4, -1.0 - g)
 			ring[0].scale = Vector3.ONE * (0.3 + 1.1 * g)
@@ -683,6 +688,8 @@ func selbsttest(sid: int) -> String:
 		if a.any(func(b): return b in letzte) or a.size() != (2 if z >= 20 else 1):
 			return "plan %d" % z
 		letzte = a
+	if w._knoten_frei(main._truck_spots(4)[0] + Vector3(5.0, 0, 0)):
+		return "Trommel hinter dem Holzlaster"
 	var lp: Node3D = main.local_player
 	var her: Vector3 = lp.global_position
 	var s: Dictionary = main.specials[sid]

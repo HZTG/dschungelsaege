@@ -57,7 +57,7 @@ func hat(k: String) -> bool:
 
 
 func preis(k: String) -> float:
-	return main.zone_price(3) * 0.4 if k == "spitz" else main.zone_price(5) * 0.4
+	return main.zone_preis_fest(3 if k == "spitz" else 5) * 0.4
 
 
 func ab_zone(k: String) -> int:
@@ -90,6 +90,14 @@ func stein_zone(i: int) -> int:
 
 func s_max(i: int) -> float:
 	return main.zone_hp(stein_zone(i)) * 3.0
+
+
+## main.boni_frisch: die Härte hat sich geändert (Laden, neue Runde)
+func frisch() -> void:
+	for i in s_hp.size():
+		if not s_tot[i]:
+			s_hp[i] = s_max(i)
+			steine[i]["hp"] = s_hp[i]
 
 
 func info(i: int) -> Dictionary:
@@ -667,7 +675,7 @@ func _saegen_anim(delta: float) -> void:
 			for t in pl.tools:
 				(t as Node3D).visible = false
 			if pl.is_local() and pl.view_pivot:
-				pl.view_pivot.position.z = -0.65 - (1.0 - nah) * 0.22
+				pl.view_pivot.position.z = pl.vm_ort.z - (1.0 - nah) * 0.22
 				pl.view_pivot.rotation.x = 0.15 + nah * 0.25
 				for t in pl.view_tools:
 					(t as Node3D).visible = false

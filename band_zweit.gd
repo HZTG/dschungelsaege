@@ -262,7 +262,7 @@ func _ein_ort(g: int, art: String) -> void:
 	if i < 0:
 		print("BANDZWEI Host nicht geprüft: %s hat in dieser Welt keinen Platz" % art)
 		return
-	var soll: float = ecken.LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var soll: float = ecken.LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	var geld: float = main.money
 	await _soll(g, "ort", [i, art])
 	await _bis("%s in Zone %d entdeckt" % [art, ecken.ort(i).z], func(): return ecken.stand_von(i) == 2, 5.0)
@@ -272,9 +272,9 @@ func _ein_ort(g: int, art: String) -> void:
 
 ## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) oder eine Tagesaufgabe der Zunft (25 oder 50)
 func _einmal(plus: float, soll: float, was: String) -> void:
-	var stamm: float = main.zone_value(main.unlocked_zone)
+	var stamm: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	var gut := false
-	for q in [0.0, 12.0 * main.mill_mult()]:
+	for q in [0.0, 12.0]:
 		for u in [0.0, 25.0, 50.0]:
 			gut = gut or absf(plus - (q + u) * stamm - soll) < soll * 0.1
 	_pruef(gut, "%s: genau einmal belohnt (%.2f)" % [was, plus / soll])
@@ -286,7 +286,7 @@ func _stempel(g: int) -> void:
 		i = _platz("drache")
 	ecken.daten().f[str(i)] = 2
 	ecken.daten().get_or_add("w", {})[str(i)] = -1
-	main.prog["stempel"] = {"n": 4, "p": [], "r": 3}
+	main.prog["wanderst"] = {"n": 4, "p": [], "r": 3}
 	for j in ecken.dinge.size():   # ein Ort bleibt unbekannt
 		if ecken.stand_von(j) == 0:
 			ecken.daten().f[str(j)] = 2

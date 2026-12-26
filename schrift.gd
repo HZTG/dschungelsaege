@@ -11,7 +11,8 @@ const GROESSER := 2.6      # so viel größer darf eine Schrift höchstens werde
 const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
-const SCHARF := 96         # Schriftgröße in Pixeln, damit nichts verwaschen ist
+const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
+const RAND := 8            # Randbreiten in diesen Stufen
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
@@ -60,7 +61,7 @@ func _notification(was: int) -> void:
 
 func _process(delta: float) -> void:
 	acc += delta
-	if headless or acc < 0.4 or main.font_bold == null:
+	if headless or acc < (0.05 if main and main.mobile else 0.4) or main.font_bold == null:
 		return
 	acc = 0.0
 	var cam := get_viewport().get_camera_3d()
@@ -68,10 +69,21 @@ func _process(delta: float) -> void:
 		pruefen(cam.global_position)
 
 
+var achtel := 0
+
+
 func pruefen(von: Vector3, alle := false) -> void:
 	var rest: Array = []
 	var zeit := Time.get_ticks_usec()
-	for w in neu_da:
+	var dran := neu_da
+	var pflege := gruppen.duplicate()
+	if main.mobile and not alle:  # Runde 201: alle auf einmal hielten ein Handy 2,5-mal in der Sekunde 20 ms an. Jetzt je Schritt ein Achtel
+		var n := ceili(neu_da.size() / 8.0)
+		dran = neu_da.slice(0, n)
+		rest = neu_da.slice(n)
+		achtel = (achtel + 1) % 8
+		pflege = range(achtel, gruppen.size(), 8).map(func(i): return gruppen[i])
+	for w in dran:
 		var l: Label3D = w.get_ref()
 		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
 			l.font = main.font_bold
@@ -84,7 +96,7 @@ func pruefen(von: Vector3, alle := false) -> void:
 			continue
 		_aufnehmen(l)
 	neu_da = rest
-	for g in gruppen.duplicate():
+	for g in pflege:
 		if not is_instance_valid(g.eltern) or not g.alle.any(func(e): return is_instance_valid(e.l) and not e.l.is_queued_for_deletion()):
 			if is_instance_valid(g.papier):
 				g.papier.queue_free()
@@ -132,10 +144,10 @@ func _aufnehmen(l: Label3D) -> void:
 ## Feine Buchstaben: große Schrift, kleine Pixel
 func _schaerfen(e: Dictionary, k: float) -> void:
 	var l: Label3D = e.l
-	var m := clampi(ceili(float(SCHARF) / e.fs), 1, 9)
-	l.font_size = e.fs * m
+	var m := maxf(float(SCHARF) / e.fs, 1.0)
+	l.font_size = roundi(e.fs * m)
 	l.pixel_size = e.ps * k / m
-	l.outline_size = mini(e.os * m, 40)
+	l.outline_size = 0 if e.os <= 0 else clampi(snappedi(roundi(e.os * m), RAND), RAND, 40)
 	l.width = e.w * m
 	l.line_spacing = e.ls * m
 	e.fs_an = l.font_size

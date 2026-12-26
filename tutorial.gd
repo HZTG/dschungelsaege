@@ -16,11 +16,13 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
 const FERTIG := 999
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
 const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 124.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
+const ARM_SATZ := "Für die Axt fehlt noch Geld. Fäll Bäume und verkauf das Holz!"
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Gut zu wissen"]
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
@@ -62,7 +64,7 @@ const FRECH := {
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
 const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
-const PFEIL_H := {"baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
+const PFEIL_H := {"schmiede": 1.2, "baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
@@ -123,7 +125,7 @@ const BUCH := [
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
-	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter."],
+	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch, dann regelt es das Spiel selbst."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
 	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
@@ -181,14 +183,14 @@ const HANDY_SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.", "", "laufen", "folgen"],
 	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
 	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
-	[0, "Tipp oben auf [Von oben]. Mit [Normal] schaust du wieder wie vorher.", "", "sicht", "folgen"],
-	[0, "Jetzt hau den Baum um: Halt rechts den Axt-Knopf gedrückt.", "baum", "felled", "hacken"],
+	[0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen"],
+	[0, "Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
 ]
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
-	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm."],
-	["Axt-Knopf", "Der große Knopf rechts. Halt ihn gedrückt, dann hackst du. Wisch dabei mit demselben Finger, dann zielst du."],
-	["Benutzen-Knopf", "Er leuchtet, wenn vor dir etwas ist: reden, kaufen, bauen, aufheben."],
-	["Normal und von oben", "Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst."],
+	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
+	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn kurz an, dann hackst du weiter, bis der Baum fällt oder du weggehst. Du kannst ihn auch halten und dabei wischen."],
+	["Benutzen-Knopf", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
+	["Drei Ansichten", "Der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst. Deine Wahl bleibt gemerkt."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
 	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
 	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
@@ -217,10 +219,12 @@ var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
 var ab_yaw := 0.0          # Handy: Blick, Ort und Ansicht, als der Schritt anfing
-var ab_oben := false
+var ab_sicht := 0
 var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
+var war_arm := false
+var leer_t := 0.0
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
 var step_t := 0.0
@@ -261,6 +265,8 @@ var l_gewunken := false
 var aktiv := false
 var halter: Node3D
 var handy_blatt: Panel     # nur am Handy: die eine große Seite
+var handy_vb: VBoxContainer
+var handy_fuss: Control
 var vp_l: SubViewport
 var vp_r: SubViewport
 var q_l: MeshInstance3D
@@ -663,6 +669,15 @@ func _schmiedet() -> bool:
 	return main.schmiede2 != null and main.schmiede2.aktiv()
 
 
+## Die Axt ist noch zu teuer: erst fällen und verkaufen. So lange zeigt die Ziel-Karte das große Ziel und den Preis.
+func arm() -> bool:
+	return not fertig() and bau_k == "" and str(schritte[schritt()][3]) == "tool" and main.tool_level < 1 and main.money < main.tool_price()
+
+
+func _satz() -> String:
+	return ARM_SATZ if arm() else str(schritte[schritt()][1])
+
+
 func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = schritte[i]
@@ -671,16 +686,17 @@ func _schritt_tick(delta: float) -> void:
 	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
 		_bau_tick(delta)
 		return
-	if shown != i:
+	if shown != i or war_arm != arm():
 		shown = i
+		war_arm = arm()
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
 		ziel_t = 0.0
 		ab_yaw = main.local_player.yaw
 		ab_ort = main.local_player.global_position
-		ab_oben = bool(main.cfg.oben)
-		_sagen(d[1], _fuss())
+		ab_sicht = main.touch.ansicht() if main.touch else 0
+		_sagen(_satz(), _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
 	main.tut_fee.visible = true
@@ -688,11 +704,26 @@ func _schritt_tick(delta: float) -> void:
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
-		ziel = ziel_pos(str(d[2]))
+		ziel = ziel_pos(str(d[2])) if not war_arm else Vector3.INF
 	_lumi_fliegen(delta)
 	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
 		_geschafft(i)
+		return
+	leer_t = leer_t + delta if _ohne_holz(bed) >= 0 else 0.0
+	if leer_t > LEER_S:
+		leer_t = 0.0
+		main.tut_flags.erase("felled")
+		setze(_ohne_holz(bed))
+
+
+## Spiel mitten in der Einführung beendet oder Holz weg: welcher Schritt holt neues? Sonst zeigt Lumi auf nichts. -1 = alles gut
+func _ohne_holz(bed: String) -> int:
+	if bed == "carry" and ziel_pos("stamm") == Vector3.INF:
+		return 0
+	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
+		return 1
+	return -1
 
 
 func _fuss() -> String:
@@ -759,7 +790,7 @@ func _frech_tick(delta: float) -> void:
 	if frech_t > 0.0:
 		frech_t -= delta
 		if frech_t <= 0.0 and not fertig():  # wieder der Satz zum Schritt
-			_sagen(bau_satz if bau_k != "" else str(schritte[schritt()][1]), _fuss())
+			_sagen(bau_satz if bau_k != "" else _satz(), _fuss())
 	frech_ab -= delta
 	if int(main.cfg.tut) == AUS or main.film.an or main.overlay_kind != "":
 		return
@@ -841,7 +872,7 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"schauen":  # von oben schaut man ohne Wischen
 			return lp.mob or absf(angle_difference(lp.yaw, ab_yaw)) > 0.5
 		"sicht":
-			return bool(main.cfg.oben) != ab_oben
+			return main.touch != null and main.touch.ansicht() != ab_sicht
 		"felled":
 			return main.tut_flags.get("felled", false)
 		"dick":
@@ -903,6 +934,9 @@ func ziel_pos(k: String) -> Vector3:
 			return best
 		"karre":
 			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
+			if main.schmiede2 and main.schmiede2.st:
+				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
 		"holzhof":
 			return main.holzhof.node.global_position if main.holzhof and main.holzhof.node else Vector3.INF
 		"hebel":
@@ -948,7 +982,7 @@ func _schwebe_h(k: String) -> float:
 	match k:
 		"baum", "dick":
 			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
-		"hebel", "stamm", "buch":
+		"hebel", "stamm", "buch", "schmiede":
 			return 1.8
 		"meinbaum", "talent":
 			return 6.0
@@ -1485,6 +1519,7 @@ func _handy_bauen() -> void:
 	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
 	main.im_rand(layer).add_child(handy_blatt)
 	var box: HBoxContainer = main.guistil.fuss(layer)
+	handy_fuss = box.get_parent()
 	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
 		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(180, 56)
 	spread = clampi(spread, 0, max_spread())
@@ -1500,6 +1535,7 @@ func _handy_seite() -> void:
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_theme_constant_override("separation", 10)
 	handy_blatt.add_child(vb)
+	handy_vb = vb
 	if not seiten[spread].has("inhalt"):
 		_inhalt(vb, spread)
 		var nr := _lbl(vb, "- %d -" % (spread + 1), 24, Color(0.4, 0.28, 0.14), false, true)
@@ -1608,10 +1644,21 @@ func blaettern(d: int) -> void:
 		_tex(q_r, vp_r.get_texture()))
 
 
+## Die Seite endet immer über der Knopfleiste, auch bei großer Anzeige. Reicht der Platz nicht, wird der Inhalt kleiner
+func _handy_passen() -> void:
+	handy_blatt.size.y = handy_fuss.position.y + handy_fuss.size.y * (1.0 - handy_fuss.scale.y) - 10.0 - handy_blatt.position.y
+	var platz := handy_blatt.size - Vector2(68, 36)
+	var k := minf(1.0, platz.y / handy_vb.get_combined_minimum_size().y)
+	handy_vb.scale = Vector2.ONE * k
+	handy_vb.size = platz / k
+
+
 func _buch_tick() -> void:
 	if main.overlay_kind != "tippbuch":
 		_buch_zu()
 		return
+	if handy_blatt:
+		_handy_passen()
 	if layer and handy_blatt == null:  # aktuelles Kapitel im Knopf markieren
 		var k := -1
 		var s := spread * 2 + 1
@@ -1717,6 +1764,36 @@ func selbsttest() -> Array:
 	main.tut_flags["felled"] = true
 	if not _erfuellt("felled", "baum") or will_e():
 		f.append("schritt0")
+	var phase: String = main.anfang.phase
+	main.anfang.phase = "film"
+	if not main.meld.verdeckt():
+		f.append("meldungen laufen in der Anfangs-Szene ungesehen durch")
+	main.anfang.phase = phase
+	var alt_c: int = main.carry.get(main._my_id(), 0)
+	var alt_d: Dictionary = main.drops
+	main.drops = {}
+	main.carry[main._my_id()] = 0
+	if _ohne_holz("carry") != 0 or _ohne_holz("sold") != 1:
+		f.append("Einführung ohne Holz hängt")
+	main.carry[main._my_id()] = 1
+	if _ohne_holz("sold") != -1:
+		f.append("Einführung geht trotz Holz zurück")
+	main.carry[main._my_id()] = alt_c
+	main.drops = alt_d
+	var ti := schritte.find_custom(func(x): return x[3] == "tool")
+	var alt_w := [main.money, main.tool_level, bau_k]
+	setze(ti)
+	bau_k = ""
+	main.tool_level = 0
+	main.money = main.tool_price() - 1.0
+	if not arm() or not main.hud2.quests._lumi(self).is_empty() or main.hud2.quests.sparen().get("ort", "") != "Schmiede":
+		f.append("Lumi schickt ohne Geld an den Amboss")
+	main.money += 1.0
+	if arm() or main.hud2.quests._lumi(self).is_empty():
+		f.append("Lumi schickt mit Geld nicht an den Amboss")
+	main.money = alt_w[0]
+	main.tool_level = alt_w[1]
+	bau_k = alt_w[2]
 	setze(basis - 1)
 	step_t = 0.0
 	weiter = true
@@ -1760,8 +1837,10 @@ func selbsttest() -> Array:
 		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
 		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
-			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			handy_blatt.size.x = 1062.0  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			var leiste := func(oben: float) -> void: handy_fuss.position.y = oben - handy_fuss.size.y * (1.0 - handy_fuss.scale.y)
 			for i in seiten.size():
+				leiste.call(handy_blatt.position.y + 569.0)
 				spread = i
 				_handy_seite()
 				for t in 3:
@@ -1769,6 +1848,10 @@ func selbsttest() -> Array:
 				var vb: Control = handy_blatt.get_child(handy_blatt.get_child_count() - 1)
 				if vb.get_combined_minimum_size().y > handy_blatt.size.y - 36.0:
 					f.append("tipps-buch: Seite %d ist %d zu hoch" % [i + 1, vb.get_combined_minimum_size().y - handy_blatt.size.y + 36.0])
+				leiste.call(handy_blatt.position.y + 400.0)  # größte Anzeige: kleiner statt unter der Leiste
+				_handy_passen()
+				if handy_blatt.size.y != 390.0 or vb.get_combined_minimum_size().y * vb.scale.y > 355.0:
+					f.append("tipps-buch: Seite %d liegt unter der Leiste" % [i + 1])
 		for tp in WO:
 			if not main.LP.PLAN.has(WO[tp]) or not buch.any(func(kp): return kp.any(func(t): return t[0] == tp)):
 				f.append("tipps-buch: Ort von %s fehlt" % tp)

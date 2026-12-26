@@ -527,6 +527,8 @@ func _lat_ok(p: Vector3, cw) -> bool:
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
+	if p.distance_to(main.LP.ort("auktion") + Vector3(0, 0, -4.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
+		return false
 	for l in laternen_weg + laternen_fest:
 		if (l as Transform3D).origin.distance_to(p) < 6.0:
 			return false

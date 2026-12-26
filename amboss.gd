@@ -22,6 +22,7 @@ const PERFEKT := 0.07
 const GUT := 0.16
 const REICH := 3.6
 const BLICK := 0.9
+const REICH_ZU := 2.0       # "Wurfbeil ab Zone 4" nur direkt davor
 # Station-lokale Punkte (Godot), passend zu art/stationen2.py (Blender (x, y, z) = Godot (x, z, -y))
 const P_GLUT := Vector3(2.85, 1.33, -0.3)
 const P_AMBOSS := Vector3(2.45, 1.49, 2.85)   # Oberseite Amboss
@@ -267,7 +268,7 @@ func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> void:
 
 func preis(k: String) -> float:
 	if k == "weapon":
-		return float(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price) * main.geld_s()
+		return main.preis_heute(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price)
 	return main.tool_price()
 
 
@@ -529,7 +530,7 @@ func _process(delta: float) -> void:
 	ziel = ""
 	if headless or main.local_player == null:
 		return
-	var b: int = main.interact.bester([[st.global_transform * P_AMBOSS, REICH, BLICK], [st.global_transform * P_GLUT, REICH, BLICK]], self)
+	var b: int = main.interact.bester([[st.global_transform * P_AMBOSS, REICH, BLICK], [st.global_transform * P_GLUT, REICH if sperre("weapon") == "" else REICH_ZU, BLICK]], self)
 	if b >= 0:
 		ziel = ["tool", "weapon"][b]
 	if ziel != "":

@@ -66,7 +66,7 @@ func add(wo, key, opts := {}) -> Dictionary:
 
 
 func _spot(key, wo, opts := {}) -> Dictionary:
-	var s := {"key": key, "wo": wo, "node": wo if wo is Node3D else opts.get("node"), "prio": opts.get("prio", 0), "strahl": opts.get("strahl", false), "yaw": opts.get("yaw", 0.0)}
+	var s := {"key": key, "wo": wo, "node": wo if wo is Node3D else opts.get("node"), "prio": opts.get("prio", 0), "strahl": opts.get("strahl", false), "drin": opts.get("drin", false), "yaw": opts.get("yaw", 0.0)}
 	if opts.has("gr") or not wo is Node3D:
 		var g: Vector3 = opts.get("gr", Vector3(1.6, 2.0, 1.6))
 		s.box = AABB(Vector3(-g.x * 0.5, 0, -g.z * 0.5), g)
@@ -297,7 +297,7 @@ func _punkte_wesen() -> void:
 				_p(["freund", "raus" if raus else "schubs", int(str(p.name))], p, 2.4, mensch, 2 if raus else -1, {"strahl": not raus})
 	for c in main.cats:
 		_p(["katze", c], c.node, 2.6, Vector3(0.7, 0.6, 0.7), -1, {"strahl": true})
-	if main.tutor and main.lumi_near():
+	if main.tutor and main.lumi_near() and (main.tutor.fertig() or main.tutor.will_e()):  # sonst stand da "[E] Weiter", obwohl erst der Baum fallen muss
 		_p(["lumi"], main.tut_fee, 4.5, Vector3(0.8, 0.8, 0.8), -2)
 	var ti: Node = main.tiere
 	if ti:
@@ -453,7 +453,7 @@ func blick(p: Vector3, wer: Object = null) -> float:
 		var alt: Array = merk_wer.get(wer, [-1, p, 9.0])
 		if alt[0] != Engine.get_process_frames() or w < alt[2]:
 			merk_wer[wer] = [Engine.get_process_frames(), p, w]
-	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else 1.0) / d)))) - w * 0.001
+	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else (1.5 if main.mobile else 1.0)) / d)))) - w * 0.001
 
 
 ## Von mehreren Punkten [Ort, Reichweite, Kosinus] der, den man am genauesten ansieht, -1 = keiner
@@ -543,7 +543,15 @@ func _kandidaten(pos: Vector3) -> Array:
 			out.append(k)
 	if main.baustellen and not main.baustellen.zu_flaechen.is_empty():  # Update 149: leerer Bauplatz, dort gibt es nur die Bautafel
 		out = out.filter(func(k): return str(k.key[0]) == "bst" or k.p == Vector3.INF or not main.baustellen.zu_bei(k.p))
+	var bau := fest.filter(func(s): return s.drin and im_bau(s.key, pos))
+	if not bau.is_empty():  # Update 201: in der Baustelle zählt nur die Baustelle, nicht was hinter der Wand liegt
+		out = out.filter(func(k): return k.key == bau[0].key or k.p == Vector3.INF)
 	return out
+
+
+## Steht pos in der Baustelle key, die gerade gebaut wird?
+func im_bau(key, pos: Vector3) -> bool:
+	return key is Array and str(key[0]) == "bst" and fest.any(func(s): return s.drin and s.key is Array and s.key == key and _da(s.wo) and s.box.has_point(s.wo.global_transform.affine_inverse() * (pos + Vector3.UP)))
 
 
 ## Hotspot bewerten: {} = zu weit weg oder nicht im Blick
@@ -633,7 +641,7 @@ func _wald(lp: Node, pos: Vector3) -> Dictionary:
 	var hit: Dictionary = lp._aim(4.0)
 	if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
 		var i: int = hit.collider.get_meta("tree_index")
-		if main.holz2 and main.holz2.darf_ritzen(i, pos):
+		if main.holz2 and not main.meld._lernt() and main.holz2.darf_ritzen(i, pos):  # Runde 201: in der Einführung lenkt es ab
 			return {"key": ["h2", "ritzen", i], "p": hit.position, "kreuz": true}
 	var fw := richtung() if not lp.mob else (richtung() + Vector3(0, -0.6, 0)).normalized()
 	if main.welt3 and fw.y < -0.05:

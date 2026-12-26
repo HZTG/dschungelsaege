@@ -331,7 +331,7 @@ func fx(was: String, d: Array) -> void:
 			ton("creak", welt(Vector3(0, DECK, 0)), 2.0, 0.6)
 			ton("ratter", welt(RAD), -6.0, 0.8)
 		"log":
-			ton("plopp", welt(FASS + Vector3(0, 1, 0)), 0.0)
+			ton("pop", welt(FASS + Vector3(0, 1, 0)), 0.0)
 			if node:
 				zeigen()
 			if d[0] == main._my_id() and not headless:

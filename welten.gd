@@ -39,6 +39,11 @@ func welt_name() -> String:
 	return n if n != "" else NAME_OHNE
 
 
+## Ohne eigenen Namen steht der Name in der Sprache des Spielers da (Eingabefelder übersetzt Godot nicht)
+func gezeigter_name() -> String:
+	return welt_name() if welt_name() != NAME_OHNE else tr(NAME_OHNE)
+
+
 ## Nur der Gastgeber. Auch für die Anfangs-Szene: main.welten.benennen("Affenfels")
 func benennen(t: String) -> bool:
 	var n := SPEICHER.name_ordnen(t)
@@ -103,7 +108,7 @@ func _schreiben() -> void:
 		return
 	if tafeln.is_empty():
 		_bauen()
-	var n := welt_name() if welt_name() != NAME_OHNE else tr(NAME_OHNE)
+	var n := gezeigter_name()
 	var breit: float = main.font_bold.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
 	for l in tafeln:
 		l.text = main.SPRACHE.verdecken(n)
