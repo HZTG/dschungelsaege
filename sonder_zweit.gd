@@ -136,6 +136,14 @@ func _gleichzeitig() -> void:
 	await _tu(alle, str(main.get_path_to(main.laster)), "req_einsteigen", [], main._flat(main.laster.node.global_position) + Vector3(3.0, 0.3, 0))
 	_pruef(main.laster.fahrer != 0 and main.laster.beifahrer != 0 and main.laster.fahrer != main.laster.beifahrer, "vier steigen in den Laster, zwei passen hinein: %d %d" % [main.laster.fahrer, main.laster.beifahrer])
 	await _tu(alle, str(main.get_path_to(main.laster)), "req_aussteigen")
+	var fp: Node = main.funktionen.fuhrpark  # Update 203
+	main.wood_store = fp.holz("laster") + 1
+	main.money = fp.preis("laster") + 1.0
+	await _tu(alle, str(main.get_path_to(fp)), "req_ausbau", ["laster"])
+	_pruef(fp.stufe("laster") == 1 and main.wood_store == 1 and main.money >= 0.0, "vier bauen den Laster aus, bezahlt wird einmal: Stufe %d, %d Holz" % [fp.stufe("laster"), main.wood_store])
+	for g in alle.slice(1):
+		var st = await _sieht(g, "[main.funktionen.fuhrpark.platz(\"laster\"), main.funktionen.fuhrpark.platz(\"karre\")]")
+		_pruef(st == [fp.platz("laster"), fp.platz("karre")], "%s sieht die Stufe vom Laster: %s" % [main._pname(g), st])
 
 
 ## Wie viel schickt der Host je Gast, und wie lange rechnet er an einem Bild?
@@ -208,6 +216,8 @@ func _wieder_da() -> void:
 	var ada: int = await _dazu("ada", "Ada", 1)
 	if ada == 0:
 		return
+	var platz_da = await _sieht(ada, "main.funktionen.fuhrpark.platz(\"laster\")")
+	_pruef(platz_da == main.funktionen.fuhrpark.platz("laster"), "wer neu dazukommt, sieht die Stufe vom Laster: %s" % platz_da)
 	await _warte(6.0)
 	_pruef(main._pname(ada) == "Ada" and int(main.inv.get(ada, {}).get("stuhl", 0)) == 3, "Ada hat ihren Namen und ihren Rucksack wieder")
 	var s = await _sieht(ada, "[main.my_name, main.my_inv.get(\"stuhl\", 0), main.carry.get(ich, 0), main.money, main.unlocked_zone, main.bag_level, main.u(\"taschen\")]")
