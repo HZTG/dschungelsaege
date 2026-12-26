@@ -325,6 +325,8 @@ func _sonder() -> Array:
 			was.append(["namen_aus", "Namen aus", aus.call("m_Namen")])
 		return _reihe(was)
 	var funk: Node = m.funktionen
+	if funk and m.draussen and m.draussen.spaet.fahrt_z == funk.burg.z and funk.burg.gaeste.get(ich, 9) < 4:  # Riesen-Schleuder: auf dem großen Knopf schießen und dabei zielen
+		return [{"statt": "axt", "text": "Schießen", "bild": "schleuder", "act": "interact"}, {"statt": "springen", "text": "Absteigen"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if funk and funk.campmusik.ich >= 0:  # Instrument in der Hand: die bunten Felder brauchen den Platz
 		return [{"statt": "benutzen", "text": "Weglegen"}, {"weg": ["axt", "springen", "schleichen"]}, ruhe]
 	if funk and funk.team:

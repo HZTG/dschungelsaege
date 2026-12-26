@@ -36,6 +36,7 @@ var fluegel: Array = []
 var glocke_n: Node3D
 var ring: MeshInstance3D
 var funken: CPUParticles3D
+var war_oben := false        # Handy: an der Schleuder kurz von hinten statt von oben
 
 
 func _init() -> void:
@@ -115,6 +116,7 @@ func _gang() -> void:
 
 
 func _weg() -> void:
+	_sicht(false)
 	ritter_n = {}
 	zapfen_n = []
 	fluegel = []
@@ -211,19 +213,31 @@ static func richtung(w: float, neig: float) -> Vector3:
 
 ## [Ritter oder -1, Sekunden bis zum Einschlag]
 func treffer(i: int, v: Vector3) -> Array:
+	# nur wer in den nächsten drei Sekunden auf dem Feld ist: mit allen 46 stockte das Handy als Host bei jedem Schuss
+	var offen := nummern().filter(func(n): return not um.has(n) and not vor.has(n) and (n >= 100 or absf(kampf - LAEUTEN - n * TAKTE - 2.5) < 6.0))
 	var t := 0.0
 	while t < 3.0:
 		t += 1.0 / 60.0
 		var p := flug(i, v, t)
 		if p.y < 0.1:
 			return [-1, t]
-		for n in nummern():
-			if um.has(n) or vor.has(n):
-				continue
+		for n in offen:
 			var r := ritter(n, kampf + t)
 			if r != Vector3.INF and p.distance_to(r + Vector3(0, 0.95, 0)) < TREFF:
 				return [n, t]
 	return [-1, t]
+
+
+## Handy: von oben lässt sich der Blick nicht drehen, also auch nicht zielen
+func _sicht(sitzt: bool) -> void:
+	var lp = main.local_player
+	if sitzt and lp.mob:
+		war_oben = true
+		lp.sicht_oben(false)
+	elif war_oben and not sitzt:
+		war_oben = false
+		if main.von_oben():
+			lp.sicht_oben(true)
 
 
 func _mein_blick() -> Vector3:
@@ -331,6 +345,7 @@ func setze(d: Array) -> void:
 
 func _nah(delta: float) -> void:
 	var sitzt: bool = gaeste.get(main._my_id(), 9) < 4 and sp().fahrt_z == z
+	_sicht(sitzt)
 	for n in ritter_n.keys():
 		if not n in nummern() or ritter(n, kampf) == Vector3.INF or um.get(n, 0.0) >= FALLT:
 			ritter_n[n].queue_free()
@@ -410,7 +425,7 @@ func prompt(p: Array) -> String:
 		"laeuten":
 			return "[E] Zur Zapfenschlacht läuten"
 		"schuss":
-			return "[E] Zapfen schießen. Springen: absteigen" if kampf < 0.0 else tr("[E] Schießen!   %d getroffen, noch %d s") % [punkte, maxi(0, int(DAUER - kampf))]
+			return ("[E] Zapfen schießen" if main.mobile else "[E] Zapfen schießen. Springen: absteigen") if kampf < 0.0 else tr("[E] Schießen!   %d getroffen, noch %d s") % [punkte, maxi(0, int(DAUER - kampf))]
 		"raus":
 			return "[E] Vom Thron aufstehen"
 	return ""
@@ -458,6 +473,19 @@ func _pruef() -> Array:
 	req("laeuten", 0)
 	if gaeste.get(1, -1) != 0 or kampf != 0.0:
 		return f + ["burg Glocke läutet nicht"]
+	var lp = main.local_player
+	if main.touch:  # Handy, von oben: an der Schleuder von hinten, damit man zielen kann, danach wieder wie vorher. Schießen liegt auf dem großen Knopf
+		var war: bool = lp.mob
+		var oben: bool = main.cfg.oben
+		main.cfg.oben = true
+		lp.sicht_oben(true)
+		_sicht(true)
+		var zielt: bool = not lp.mob
+		_sicht(false)
+		if not zielt or not lp.mob or not main.touch._sonder().any(func(k): return k.get("text", "") == "Schießen"):
+			f.append("burg Handy zielt nicht")
+		main.cfg.oben = oben
+		lp.sicht_oben(war)
 	var alt := punkte
 	letzter.clear()
 	req("schuss", 40004000)  # noch kein Ritter da: daneben
