@@ -164,7 +164,7 @@ func req_trinken(i: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func leucht_fx(s: int, sek: float) -> void:
 	var p = main._player(s)
-	if headless or p == null:
+	if p == null:
 		return
 	var alt: Node = p.get_node_or_null("Leuchten")
 	if alt:
