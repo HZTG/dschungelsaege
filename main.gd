@@ -3243,6 +3243,7 @@ func _block_bauen() -> void:
 
 const PLANT_R := 130.0
 const HANDYFORMEN := preload("res://handyformen.gd")
+var formen_handy := HANDYFORMEN.new()
 
 
 func _drop_far_chunks(cp: Vector3) -> void:
@@ -5311,6 +5312,8 @@ func _row(parent: Node) -> HBoxContainer:
 func _on_node_added(n: Node) -> void:
 	if mobile and n is Node3D:
 		perf_neu.append(n)
+		if n is OmniLight3D:
+			formen_handy.lampen.append(n)
 	elif mobile and n is SubViewport:
 		HANDYFORMEN.ansicht.call_deferred(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
@@ -5407,7 +5410,7 @@ func _fill_overlay() -> void:
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
-	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel"]
+	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel", "handytest"]
 	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
 		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
@@ -5515,11 +5518,11 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "inventar":
 		_fill_inventar()
 		return
-	if overlay_kind == "ruckel":
+	if overlay_kind in ["ruckel", "handytest"]:
 		var rk := VBoxContainer.new()
 		rk.add_theme_constant_override("separation", 6)
 		_card(overlay_body).add_child(rk)
-		komfort.ruckel.karte(rk)
+		komfort.get(overlay_kind).karte(rk)
 		return
 	if overlay_kind == "einstellungen":
 		_fill_settings()
@@ -5870,6 +5873,8 @@ func _process(delta: float) -> void:
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	var acam := get_viewport().get_camera_3d()
+	if mobile and acam:
+		formen_handy.lampen_takt(acam.global_position)
 	affen_bild += 1
 	for m in monkeys:  # Update 129: weit weg nicht animieren, mittel nur jedes 3. Bild (75 Affen kosteten jedes Bild fast 1 ms)
 		var ad: float = acam.global_position.distance_to(m.vis.global_position) if acam and is_instance_valid(m.vis) and m.vis.is_inside_tree() else 0.0
@@ -10804,6 +10809,7 @@ func _fill_settings() -> void:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
+					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
@@ -11462,6 +11468,7 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
+			fails.append_array(HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -11503,6 +11510,7 @@ func _selftest() -> void:
 		fails.append_array(hud2.quests.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.ruckel.selbsttest())
+		fails.append_array(komfort.handytest.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
 		fails.append_array(HARMLOS_PRUEF.pruefen(self))
@@ -16147,7 +16155,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",

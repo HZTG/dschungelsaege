@@ -90,7 +90,7 @@ var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_nam
 
 
 func _process(delta: float) -> void:
-	if not teile.is_empty():
+	if not teile.is_empty() and (not main.mobile or Engine.get_process_frames() % 2 == 0):  # Handy: jedes zweite Bild genügt, es war das Zweitteuerste im Camp
 		_pruefen()
 	for i in mini(PRO_BILD_FLACH, flache.size()):
 		flach_nr = (flach_nr + 1) % flache.size()
@@ -483,14 +483,14 @@ func _flach(mesh: Mesh, mats: Array) -> Netz:
 
 
 ## Runde 202: Jede Fläche aus dem Grafikchip zu holen hält das Bild an, bis er mit allem fertig ist, was noch wartet. Ein Modell aus zehn Farben
-## stand am Handy so lange still wie zehn Bilder. Mitten im Spiel darum höchstens eine Fläche je Bild.
+## stand am Handy so lange still wie zehn Bilder. Mitten im Spiel darum nur eine alle 0,2 Sekunden.
 func _holen(mesh: Mesh) -> void:
 	if not main.mobile or not fertig:
 		return
 	for s in mesh.get_surface_count():
 		if not geholt.has([mesh, s]):
 			_geholt(mesh, s)
-			await get_tree().process_frame
+			await get_tree().create_timer(0.2).timeout
 
 
 ## Runde 202: hinter dem Ladebild bleibt alles bis zum Schluss gemerkt, die zweite Runde fragt fast dieselben Flächen

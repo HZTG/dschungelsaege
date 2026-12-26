@@ -39,6 +39,7 @@ var hilfe: PanelContainer
 var hilfe_lbl: Label
 var save_lbl: Label
 var ruckel: Node               # Update 158: Ruckel-Messung (F9)
+var handytest: Node            # Runde 202: probiert selbst durch, was am Handy bremst
 var haenger: Node              # Update 168: wo ein neuer Spieler hängen bleibt (nur auf diesem Gerät)
 var hund: Node                 # Update 195: schreibt auf, was los war, wenn das Spiel stehen bleibt
 var last_kind := ""
@@ -53,6 +54,10 @@ func _ready() -> void:
 	ruckel.name = "Ruckel"
 	ruckel.main = main
 	add_child(ruckel)
+	handytest = preload("res://handytest.gd").new()
+	handytest.name = "Handytest"
+	handytest.main = main
+	add_child(handytest)
 	haenger = preload("res://haenger.gd").new()
 	haenger.name = "Haenger"
 	haenger.main = main

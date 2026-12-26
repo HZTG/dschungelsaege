@@ -125,7 +125,7 @@ const BUCH := [
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
-	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch, dann regelt es das Spiel selbst."],
+	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handy-Test darunter findet in 40 Sekunden, was bremst."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
 	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],

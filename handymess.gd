@@ -120,6 +120,8 @@ func _formen() -> void:
 		if n is GeometryInstance3D or n is SubViewport:
 			var k := "%s/%s" % [n.get_parent().name.rstrip("0123456789@"), n.name.rstrip("0123456789@")]
 			dazu[k] = int(dazu.get(k, 0)) + 1)
+	var gesehen := {}
+	_formen_stoffe(gesehen)
 	for wo in teile:
 		if not _dran(wo):
 			continue
@@ -138,8 +140,38 @@ func _formen() -> void:
 		var neu := _formen_zahl()
 		for i in 5:
 			neu[i] -= stand[i]
-		print("MESSFORMEN %s %s längstes %d ms bilder %d, Flächen geholt %d, dazu: %s" % [wo, neu, lang / 1000, n, main.netze.geholt_n, _oben(dazu, 12) if neu[2] + neu[3] > 0 else ""])
+		print("MESSFORMEN %s %s längstes %d ms bilder %d, Physik %.2f ms, Flächen geholt %d, dazu: %s" % [wo, neu, lang / 1000, n, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, main.netze.geholt_n, _oben(dazu, 12) if neu[2] + neu[3] > 0 else ""])
+		var li := [0, 0, 0, 0]
+		for l in main.find_children("*", "OmniLight3D", true, false):
+			li[0] += 1
+			if l.is_visible_in_tree():
+				li[1] += 1
+				li[2] += 1 if l.light_energy < 0.01 else 0
+				li[3] += 1 if not l.distance_fade_enabled or l.global_position.distance_to(get_viewport().get_camera_3d().global_position) < l.distance_fade_begin + l.distance_fade_length else 0
+		print("MESSLICHT %s Lampen %d, an %d, davon ohne Kraft %d, nah genug %d" % [wo, li[0], li[1], li[2], li[3]])
+		for k in _formen_stoffe(gesehen):
+			print("MESSSTOFF ", wo, " ", k)
 	print("MESSFORMEN Ende ", _formen_zahl(), " geholt %d in %d ms" % [main.netze.geholt_n, main.netze.geholt_us / 1000])
+
+
+## Welche Paare aus Stoff-Art und Ecken-Format stehen jetzt in der Welt und vorher noch nicht?
+func _formen_stoffe(gesehen: Dictionary) -> Array:
+	var neu := []
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var me: Mesh = g.mesh if g is MeshInstance3D or g is CPUParticles3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
+		for s in me.get_surface_count() if me else 0:
+			var m: Material = g.material_override if g.material_override else (g.get_active_material(s) if g is MeshInstance3D else me.surface_get_material(s))
+			var k := "leer"
+			if m is ShaderMaterial:
+				k = m.shader.resource_path + "#%d" % (m.shader.code.hash() if m.shader.resource_path == "" else 0)
+			elif m is BaseMaterial3D:
+				k = str([m.transparency, m.shading_mode, m.cull_mode, m.diffuse_mode, m.specular_mode, m.blend_mode, m.depth_draw_mode, m.no_depth_test, m.emission_enabled, m.uv1_triplanar, m.uv1_world_triplanar, m.texture_filter, m.billboard_mode,
+					m.distance_fade_mode, m.vertex_color_use_as_albedo, m.vertex_color_is_srgb, m.rim_enabled, m.grow, m.proximity_fade_enabled, m.normal_enabled, m.shadow_to_opacity, m.next_pass != null, m.billboard_keep_scale])
+			k += " f%d" % (me.surface_get_format(s) & 0xfff if me is ArrayMesh else -1) + (" Haut" if g is MeshInstance3D and g.skin else "")
+			if not gesehen.has(k):
+				gesehen[k] = true
+				neu.append("%s: %s/%s" % [k, g.get_parent().name, g.name])
+	return neu
 
 
 func _formen_zahl() -> Array:
@@ -187,8 +219,31 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+	await _physik(wo)
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Wie lange dauert ein Physik-Schritt? Gleich lang zählen, wie viele Bilder kommen, mit 60 und mit 5 Schritten je Sekunde
+func _physik(wo: String) -> void:
+	var fps := Engine.max_fps
+	var takt := Engine.physics_ticks_per_second
+	Engine.max_fps = 0
+	get_viewport().disable_3d = true
+	var n := []
+	for hz in [60, 5]:
+		Engine.physics_ticks_per_second = hz
+		var ab := Time.get_ticks_usec()
+		var k := 0
+		while Time.get_ticks_usec() - ab < 4000000:
+			await get_tree().process_frame
+			k += 1
+		n.append(k)
+	Engine.physics_ticks_per_second = takt
+	Engine.max_fps = fps
+	get_viewport().disable_3d = false
+	var bild := 44000.0 / (12.0 * float(n[1]) - float(n[0]))  # Zeit eines Bildes ohne Physik (zwei Gleichungen: n0 * bild + 240 Schritte = n1 * bild + 20 Schritte = 4000 ms)
+	print("MESSPHYSIK %s Schritt %.2f ms, Bild ohne Physik %.2f ms, bewegte Körper %d, Paare %d" % [wo, (4000.0 - float(n[0]) * bild) / 240.0, bild, Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)])
 
 
 ## Runde 201: durch den Wald laufen, ohne 3D-Bild. So dauert ein Bild nur so lange, wie der Prozessor rechnet: Schnitt, langsamstes von
