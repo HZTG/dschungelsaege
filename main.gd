@@ -7053,8 +7053,8 @@ func notify(msg: String) -> void:
 func sync_time(t: float, uhr: float) -> void:
 	day_time = t
 	# Runde 203: Unterwegs oder hinter dem Ladebild wird eine Meldung nur älter. Die frischeste der letzten acht stimmt also am besten
-	uhr_proben = (uhr_proben + [uhr - Time.get_unix_time_from_system()]).slice(-8)
-	uhr_ab = uhr_proben.max()
+	if absf(uhr - zeit()) > 1.0:
+		uhr_ab += uhr - zeit()
 
 
 var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
