@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 200
-Bäume: 221935  ms: 7059
-Welt gebaut in 14607 ms
+Bäume: 221935  ms: 3314
+Welt gebaut in 8697 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -30,18 +30,18 @@ WARNING: Adding 'Torso' as child to '@Node3D@8614' will make owner 'holzfaeller'
 DORFZWEI Host ok   das Dorf steht
 DORFZWEI Host ok   Haus s: hinein, steht auf 0.70 m (-14.47502, 0.70024, 0.685425)
 DORFZWEI Host ok   Haus s: die Wand hält (2.6 m von der Mitte)
-DORFZWEI Host ok   Haus s: wieder hinaus (-9.846382, 0.000253, 0.023926)
-DORFZWEI Host ok   Haus t: hinein, steht auf 0.70 m (-8.002109, 0.700031, -13.42432)
+DORFZWEI Host ok   Haus s: wieder hinaus (-9.845876, -0.000717, 0.023804)
+DORFZWEI Host ok   Haus t: hinein, steht auf 0.70 m (-8.002082, 0.699967, -13.42419)
 DORFZWEI Host ok   Haus t: die Wand hält (2.8 m von der Mitte)
-DORFZWEI Host ok   Haus t: wieder hinaus (-5.573694, 0.000178, -9.315063)
+DORFZWEI Host ok   Haus t: wieder hinaus (-5.573542, 0.000211, -9.314819)
 DORFZWEI Host ok   Haus m: hinein, steht auf 0.70 m (8.064254, 0.70028, -15.00012)
 DORFZWEI Host ok   Haus m: die Wand hält (2.1 m von der Mitte)
-DORFZWEI Host ok   Haus m: wieder hinaus (5.423971, 0.000131, -9.40686)
+DORFZWEI Host ok   Haus m: wieder hinaus (5.42431, 0.000292, -9.407471)
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 200
-Bäume: 221935  ms: 7321
-Welt gebaut in 15729 ms
+Bäume: 221935  ms: 3485
+Welt gebaut in 8948 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -66,17 +66,11 @@ WARNING: Adding 'Head' as child to '@Node3D@8623' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8618' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12814' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@12892' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12815' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@12893' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12816' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12817' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12818' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12813' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@12894' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegL' as child to '@Node3D@8692' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
@@ -89,6 +83,12 @@ WARNING: Adding 'ArmR' as child to '@Node3D@8695' will make owner 'holzfaeller' 
 WARNING: Adding 'Head' as child to '@Node3D@8696' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8691' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@12895' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@12896' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@12891' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 DORFZWEI Gast 1 ok   das Dorf steht
 DORFZWEI Gast 1 ok   Haus s: hinein, steht auf 0.70 m (-14.46265, 0.700943, 0.796265)
@@ -130,13 +130,13 @@ DORFZWEI Gast 1 ok   [E] "maske", 2: ["fk", &"InselDorfLogik", "maske", 2] [E] M
 DORFZWEI Gast 1 ok   Maske wieder auf
 DORFZWEI Gast 1 ok   eine Maske kann nur einer tragen
 DORFZWEI Host ok   Schritt masken
-DORFZWEI Host ok   jeder hat seine Maske { 1: 1, 1229482549: 2 }
+DORFZWEI Host ok   jeder hat seine Maske { 1: 1, 99364675: 2 }
 DORFZWEI Host ok   nur leere Haken haben einen Knopf
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 200
-Bäume: 221935  ms: 8537
-Welt gebaut in 17627 ms
+Bäume: 221935  ms: 3869
+Welt gebaut in 9540 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -149,41 +149,39 @@ WARNING: Adding 'Head' as child to '@Node3D@8565' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8560' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@13037' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@13038' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@13039' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegL' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'ArmL' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@13040' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner befoWARNING: Adding 'ArmR' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforrehand.
-ehand.
-     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Head' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@13041' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8618' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@13036' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@13114' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12976' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@13115' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12977' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@13116' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12978' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@13151' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12979' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@13152' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12980' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@13153' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12975' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@13117' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@13118' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@13113' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@13154' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@13155' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegL' as child to '@Node3D@8692' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
@@ -191,33 +189,35 @@ WARNING: Adding 'LegR' as child to '@Node3D@8693' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'ArmL' as child to '@Node3D@8694' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@13150' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'ArmR' as child to '@Node3D@8695' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Head' as child to '@Node3D@8696' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8691' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@9214' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@9224' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@9215' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9225' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@9216' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9226' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@9217' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9227' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@9218' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9228' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@9213' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9223' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 DORFZWEI Gast 2 ok   das Dorf steht
-DORFZWEI Gast 2 ok   zwei Haken sind leer { 1: 1, 1229482549: 2 }
+DORFZWEI Gast 2 ok   zwei Haken sind leer { 1: 1, 99364675: 2 }
 DORFZWEI Gast 2 ok   beide Masken sitzen auf Köpfen
 DORFZWEI Gast 2 ok   eine Zutat im Topf [1]
 DORFZWEI Gast 2 ok   was das Team schon hat { "da": 1, "suppe": ["03"], "gift": ["trommel"], "masken": [1, 2] }
 DORFZWEI Gast 2 ok   Pepe rennt
 DORFZWEI Gast 2 ok   drei von vier Wegen auf Kullers Tafel
 DORFZWEI Host ok   Schritt da
-DORFZWEI Host ok   Pepe rennt bei beiden am selben Ort (0.5 m)
+DORFZWEI Host ok   Pepe rennt bei beiden am selben Ort (2.5 m)
 DORFZWEI Gast 2 ok   Pepe ist gefangen
 DORFZWEI Host ok   Schritt fangen
 DORFZWEI Host ok   Ole hat Pepe gefangen {  }
@@ -235,7 +235,7 @@ DORFZWEI Gast 1 ok   Tafel voll, goldener Helm
 DORFZWEI Gast 1 ok   Kuller wartet wieder
 DORFZWEI Host ok   Schritt kuller
 DORFZWEI Host ok   alle vier Wege [0, 1, 2, 3]
-DORFZWEI Host FEHLT Kuller: genau einmal Geld (40.0, soll 25.0)
+DORFZWEI Host ok   Kuller: genau einmal Geld (25.0, soll 25.0)
 DORFZWEI Gast 1 ok   [E] "selbst": ["c3", Spaet:<Node#109857212459>, 111, "selbst", 0] [E] Selbst hinunterrutschen
 DORFZWEI Gast 1 ok   der Gastgeber lässt mich rutschen
 DORFZWEI Gast 1 ok   oben auf dem Turm 12.8 m, der Korb fährt mit bis 11.9 m
@@ -248,23 +248,23 @@ DORFZWEI Gast 1 ok   Bahn ist auch hier frei
 DORFZWEI Gast 2 ok   Bahn ist auch hier frei
 DORFZWEI Host ok   beide: hin1
 DORFZWEI Host ok   beide: zug1
-DORFZWEI Host ok   Druck 1 zugleich: nur einer ist auf der Bahn, Kuller 2.3, belegt 0.0, es rutschen 0
-DORFZWEI Host ok   Druck 1 zugleich: beide Gäste sehen dasselbe [[true, false, false], [true, false, false]]
+DORFZWEI Host ok   Druck 1 zugleich: nur einer ist auf der Bahn, Kuller -1.0, belegt 17.0, es rutschen 1
+DORFZWEI Host ok   Druck 1 zugleich: beide Gäste sehen dasselbe [[false, true, true], [false, true, false]]
 DORFZWEI Host ok   Bahn wieder frei
-DORFZWEI Gast 2 ok   Bahn ist auch hier frei
 DORFZWEI Gast 1 ok   Bahn ist auch hier frei
+DORFZWEI Gast 2 ok   Bahn ist auch hier frei
 DORFZWEI Host ok   beide: hin2
 DORFZWEI Host ok   beide: zug2
-DORFZWEI Host ok   Druck 2 zugleich: nur einer ist auf der Bahn, Kuller -1.0, belegt 16.9, es rutschen 1
-DORFZWEI Host ok   Druck 2 zugleich: beide Gäste sehen dasselbe [[false, true, false], [false, true, true]]
+DORFZWEI Host ok   Druck 2 zugleich: nur einer ist auf der Bahn, Kuller -1.0, belegt 17.2, es rutschen 1
+DORFZWEI Host ok   Druck 2 zugleich: beide Gäste sehen dasselbe [[false, true, true], [false, true, false]]
 DORFZWEI Host ok   Bahn wieder frei
-DORFZWEI Host ok   Rätsel ausgesucht { "n": 4, "h": 0, "o": [433.1, 444.8, -0.41], "q": [], "s": [0, 0, 0, 0] }
+DORFZWEI Host ok   Rätsel ausgesucht { "n": 4, "h": 0, "o": [436.3, 460.4, -0.17], "q": [], "s": [0, 0, 0, 0] }
 DORFZWEI Host ok   Radio steht
 DORFZWEI Gast 1 ok   Radio steht
 DORFZWEI Gast 1 ok   vor dem Rätsel steht noch nichts
 DORFZWEI Gast 1 ok   das Rätsel kommt im Radio
 DORFZWEI Host ok   Schritt radio
-DORFZWEI Host ok   Radio lief einmal { "n": 4, "h": 1, "o": [433.1, 444.8, -0.41], "q": [], "s": [0, 0, 0, 0] }
+DORFZWEI Host ok   Radio lief einmal { "n": 4, "h": 1, "o": [436.3, 460.4, -0.17], "q": [], "s": [0, 0, 0, 0] }
 DORFZWEI Gast 1 ok   Rätsel 4 ist aufgebaut
 DORFZWEI Gast 1 ok   [E] "tun", 4: ["fk", &"RadioSpur", "tun", 4, 0] [E] Das Ei streicheln
 DORFZWEI Gast 1 ok   Trudes Kind ist da und bleibt
@@ -303,8 +303,6 @@ DORFZWEI Gast 1 ok   [E] CampBesuch", 6: ["fk", &"CampBesuch", 6] [E] Talk to Bo
 DORFZWEI Gast 1 ok   steht einmal auf der Liste { "Lina": [6] }
 DORFZWEI Host ok   Schritt besuch
 DORFZWEI Host ok   Mitbringsel genau einmal für Lina
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 DORFZWEI Gast 2 ok   Besuch ist da
 DORFZWEI Gast 2 ok   [E] CampBesuch", 6: ["fk", &"CampBesuch", 6] [E] Talk to Boatbuilder Tamo
 DORFZWEI Gast 2 ok   [E] CampBesuch", 6: ["fk", &"CampBesuch", 6] [E] Talk to Boatbuilder Tamo
@@ -329,7 +327,7 @@ DORFZWEI Host ok   Ole sieht dieselbe Wand
 DORFZWEI Gast 1 ok   alles gemacht
 DORFZWEI Gast 2 ok   alles gemacht
 DORFZWEI Host ok   beide Gäste fertig
-DORFZWEI ENDE FAIL ["Kuller: genau einmal Geld (40.0, soll 25.0)"]
+DORFZWEI ENDE OK
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
