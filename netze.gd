@@ -131,7 +131,7 @@ func laden() -> void:
 ## Neue feste Teile suchen, was seit RUHE Sekunden still steht, kommt ins Netz seines Felds
 func _runde() -> void:
 	baut = true
-	_abraeumen()
+	await _abraeumen()
 	var ende := Time.get_ticks_usec() + _schritt()
 	var gruppen := {}
 	var jetzt := Time.get_ticks_msec() / 1000.0
@@ -181,25 +181,32 @@ func _runde() -> void:
 
 
 ## Netze, deren Teile es alle nicht mehr gibt (Tore werden nur in der Nähe gebaut)
-func _abraeumen() -> void:
+func _abraeumen(alle := false) -> void:
 	var leer := {}
 	for n in netze:
 		if n.an == 0:
 			leer[n] = true
-	if leer.size() < (12 if main.mobile else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
+	if leer.size() < (12 if main.mobile and not alle else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
 		return
 	for t in teile:
 		if is_instance_valid(t.mi):
 			leer.erase(t.netz)
 	if leer.is_empty():
 		return
+	var ende := Time.get_ticks_usec() + _schritt()  # Runde 201: verteilt, auf einmal hielt es das Bild am Handy an
 	var bleibt := func(t: Teil) -> bool: return not leer.has(t.netz)
 	teile.assign(teile.filter(bleibt))
 	nahe.assign(nahe.filter(bleibt))
-	for m in stoffe:
+	for m in stoffe.keys():
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
 		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
 	for id in teil_zu.keys():
-		if leer.has(teil_zu[id].netz):
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
+		if teil_zu.has(id) and leer.has(teil_zu[id].netz):
 			teil_zu.erase(id)
 	for n in leer:
 		netze.erase(n)
@@ -719,7 +726,7 @@ func selbsttest() -> Array:
 	_pruefen(true)
 	if n.an != 0:
 		f.append("weg")
-	_abraeumen()
+	await _abraeumen(true)
 	if n in netze or teile.any(func(x): return x.netz == n):
 		f.append("abraeumen")
 	_pruefen(true)

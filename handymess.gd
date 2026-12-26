@@ -14,6 +14,21 @@ func messen() -> void:
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
+		main.unlocked_zone = 11
+		for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
+			await _warte(1.0)
+			var t := Time.get_ticks_usec()
+			var platz: Vector3 = main._besonderer_platz(9, 6.0)
+			var t2 := Time.get_ticks_usec()
+			var id: int = main._spawn_random_special(typ, platz)
+			var t3 := Time.get_ticks_usec()
+			main._besonderer_frei(platz, 6.0, 9)
+			print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+			t = Time.get_ticks_usec()
+			main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
+			t2 = Time.get_ticks_usec()
+			main.notify("Probe %s" % typ)
+			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 		return
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
@@ -119,6 +134,7 @@ func _lauf() -> void:
 		main._pose(ab, mitte + Vector3(0, 1, 0), 0.0)
 		main.zonen.sofort(ab)
 		await _warte(12.0)
+		main.open_overlay("")
 		get_viewport().disable_3d = true
 		if main.mobile:
 			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden

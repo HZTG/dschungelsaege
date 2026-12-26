@@ -2792,6 +2792,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 					mix_mesh(c.mesh)
 		root.free()
 		_glb_cache[path] = d
+	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
+		return null
 	if path == "res://models/werkzeug.glb" and not _glb_cache[path].has(node_name):
 		return glb_mesh("res://models/waffen2.glb", node_name)  # Update 85: Holzfaeller-Waffen liegen in art/waffen2.py
 	return _glb_cache[path][node_name]
@@ -3740,6 +3742,7 @@ func _around(p: Vector3, r: float) -> Vector3:
 
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
+	_vorrat_tick(delta)
 	gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
 	if unlocked_zone >= 2:  # Update 178: am Anfang kann man mit Bossen und Juwelenbäumen noch nichts anfangen
 		boss_acc -= delta
@@ -3788,9 +3791,9 @@ func _specials_tick(delta: float) -> void:
 
 ## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
-func _besonderer_platz(ab: int, luft: float) -> Vector3:
+func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
 	var pos := Vector3.ZERO
-	for versuch in 60:
+	for versuch in versuche:
 		var z := randi_range(ab, unlocked_zone)
 		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 		if zonen:
@@ -3798,6 +3801,31 @@ func _besonderer_platz(ab: int, luft: float) -> Vector3:
 		if _besonderer_frei(pos, luft, z):
 			break
 	return pos
+
+
+## Runde 201: 60 Versuche auf einmal hielten das Bild an (hier bis 260 ms, am Handy mehr). Darum sucht das Spiel vorher einen Platz auf
+## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
+func _vorrat_tick(delta: float) -> void:
+	vorrat_t += delta
+	if vorrat_t < 0.5 or vorrat != Vector3.INF:
+		return
+	vorrat_t = 0.0
+	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
+	if _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):
+		vorrat = pos
+
+
+func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
+	var pos := vorrat
+	vorrat = Vector3.INF
+	if pos != Vector3.INF and luft <= VORRAT_LUFT and zone_at(pos) >= ab and zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, luft, zone_at(pos)):
+		return pos
+	return _besonderer_platz(ab, luft)
+
+
+const VORRAT_LUFT := 12.0
+var vorrat := Vector3.INF
+var vorrat_t := 0.0
 
 
 func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
@@ -3812,7 +3840,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
 	if near == Vector3.INF:
-		pos = _besonderer_platz(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
+		pos = _vorrat_nehmen(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
 	elif zonen:
 		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var z := zone_at(pos)
@@ -5273,6 +5301,8 @@ func _row(parent: Node) -> HBoxContainer:
 
 ## Update 39: Knoepfe loesen schon beim Druecken aus (nicht erst beim Loslassen), damit kein Klick verloren geht
 func _on_node_added(n: Node) -> void:
+	if mobile and n is Node3D:
+		perf_neu.append(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
@@ -11714,6 +11744,12 @@ func _selftest() -> void:
 		var fplatz := range(40).map(func(_i): return _besonderer_platz(1, 4.0))
 		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
 			fails.append("besonderer Baum findet keinen freien Platz")
+		vorrat = Vector3.INF
+		for i in 60:
+			_vorrat_tick(0.6)
+		var vp := vorrat
+		if vp == Vector3.INF or _vorrat_nehmen(1, 6.0) != vp or vorrat != Vector3.INF or _vorrat_nehmen(1, 6.0) == vp:
+			fails.append("besonderer Baum: Platz auf Vorrat")
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout
@@ -23242,6 +23278,11 @@ func perf_tune() -> void:
 		return
 	perf_laeuft = true
 	var ende := Time.get_ticks_usec() + perf_us
+	if mobile and perf_ganz:
+		await _perf_neue()
+		perf_laeuft = false
+		return
+	perf_neu.clear()  # der erste Durchgang geht durch alles
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if not is_instance_valid(c) or c == players_node or c is Camera3D:
@@ -23257,51 +23298,83 @@ func perf_tune() -> void:
 			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
 			var x: Node = alt
-			if x is MeshInstance3D:
-				var mi := x as MeshInstance3D
-				mi.set_meta("perf", true)
-				if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
-					mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
-				if mi.mesh and mi.visibility_range_end <= 0.0:
-					var a := mi.get_aabb()
-					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
-					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
-					if gr < PERF_KLEIN:
-						mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
-						mi.visibility_range_end_margin = 8.0
-						if gr < PERF_MITTEL:
-							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-					elif mobile and gr < PERF_GROSS:
-						mi.visibility_range_end = PERF_SICHT_GROSS  # Dächer, Wände, Zäune: dahinter steht am Handy schon der Wald im Dunst
-						mi.visibility_range_end_margin = 8.0
-				if mobile:
-					_perf_sicht(mi)
-				_perf_teilen(mi)
-			elif x is OmniLight3D or x is SpotLight3D:
-				var li := x as Light3D
-				li.set_meta("perf", true)
-				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
-					li.distance_fade_enabled = true
-					li.distance_fade_begin = (18.0 if int(cfg.quality) > 0 else 11.0) if mobile else 30.0
-					li.distance_fade_length = (6.0 if int(cfg.quality) > 0 else 4.0) if mobile else 10.0
-					li.distance_fade_shadow = 20.0
-			elif x is Label3D or x is Sprite3D:
-				var s3 := x as GeometryInstance3D
-				s3.set_meta("perf", true)
-				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * (130.0 if mobile else 200.0) * weit)  # Handy: mit weniger Bildpunkten schon früher
-				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
-					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
-			elif x is CPUParticles3D:
-				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
-					x.set_meta("perf", true)
-					x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
+			_perf_knoten(x, weit)
 			st.append_array(x.get_children())
 	perf_laeuft = false
+	perf_ganz = true
 
 
+## Ein Knoten aus perf_tune: Sichtweite, Schatten, gleiche Stoffe teilen
+func _perf_knoten(x: Node, weit: float) -> void:
+	if x is MeshInstance3D:
+		var mi := x as MeshInstance3D
+		mi.set_meta("perf", true)
+		if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
+			mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
+		if mi.mesh and mi.visibility_range_end <= 0.0:
+			var a := mi.get_aabb()
+			var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
+			var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
+			if gr < PERF_KLEIN:
+				mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
+				mi.visibility_range_end_margin = 8.0
+				if gr < PERF_MITTEL:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif mobile and gr < PERF_GROSS:
+				mi.visibility_range_end = PERF_SICHT_GROSS  # Dächer, Wände, Zäune: dahinter steht am Handy schon der Wald im Dunst
+				mi.visibility_range_end_margin = 8.0
+		if mobile:
+			_perf_sicht(mi)
+		_perf_teilen(mi)
+	elif x is OmniLight3D or x is SpotLight3D:
+		var li := x as Light3D
+		li.set_meta("perf", true)
+		if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
+			li.distance_fade_enabled = true
+			li.distance_fade_begin = (18.0 if int(cfg.quality) > 0 else 11.0) if mobile else 30.0
+			li.distance_fade_length = (6.0 if int(cfg.quality) > 0 else 4.0) if mobile else 10.0
+			li.distance_fade_shadow = 20.0
+	elif x is Label3D or x is Sprite3D:
+		var s3 := x as GeometryInstance3D
+		s3.set_meta("perf", true)
+		s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
+			s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * (130.0 if mobile else 200.0) * weit)  # Handy: mit weniger Bildpunkten schon früher
+		elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
+			s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
+	elif x is CPUParticles3D:
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
+			x.set_meta("perf", true)
+			x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
+
+
+## Runde 201: Am Handy nicht alle 10 Sekunden durch 16 000 Knoten gehen, sondern nur durch die, die seitdem dazukamen
+func _perf_neue() -> void:
+	var neu := perf_neu
+	perf_neu = []
+	var ende := Time.get_ticks_usec() + 300
+	while not neu.is_empty():  # von hinten: Kinder vor ihren Eltern, denn unter einem fertigen Knoten bleibt alles, wie es ist
+		if Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+			ende = Time.get_ticks_usec() + 300
+		var n = neu.pop_back()
+		if is_instance_valid(n) and n.is_inside_tree() and not _perf_fremd(n):
+			_perf_knoten(n, 0.65)
+
+
+func _perf_fremd(n: Node) -> bool:
+	while n and n != self:
+		if n.has_meta("perf") or n == players_node or n is Camera3D:
+			return true
+		n = n.get_parent()
+	return n == null
+
+
+var perf_neu: Array = []     # Handy: was seit dem letzten perf_tune dazukam
+var perf_ganz := false       # einmal ganz durch
 var perf_laeuft := false
 var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter dem Ladebild mehr (menues.ladebild)
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
