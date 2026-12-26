@@ -612,7 +612,7 @@ func _optionen() -> Array:
 	return o
 
 
-## Helfer verteilen wie ein Spieler: 0-2 Fäller in der aktuellen Zone, 3 Säger, 4 Erkundung, 5 Träger, 6 Fahrer
+## Helfer verteilen wie ein Spieler: 0-1 Fäller in der aktuellen Zone, 2 Fahrer, 3 Säger, 4 Erkundung, 5 Träger
 func _helfer_jobs() -> void:
 	var hw: Array = main.prog.get("hw", [])
 	var z := _zone()
@@ -621,7 +621,10 @@ func _helfer_jobs() -> void:
 		var h: Dictionary = hw[k]
 		if h.has("exp"):
 			continue
-		if k <= 2:
+		if k == 2 and main.unlocked_zone >= 2 and main.baustellen.steht("holzhof"):  # Update 204: der dritte fährt den Holzlaster
+			if main.hw_job(h) != "fahrer":
+				main.berufe.setzen(k, "fahrer")
+		elif k <= 2:
 			var post: Vector3 = main._hw_post(h)
 			var leer: bool = post != Vector3.INF and main._worker_find_tree_r(post, main.POST_R) < 0  # Ecke leer gefällt: weitertragen
 			if (post == Vector3.INF or leer or main.zone_at(post) != z) and l.size() > 0:
@@ -637,8 +640,6 @@ func _helfer_jobs() -> void:
 			main.hmarkt.traeger.erase(k)
 		elif k == 5 and main.hw_job(h) != "traeger":
 			main.berufe.setzen(k, "traeger")
-		elif k == 6 and main.hw_job(h) != "fahrer" and main.unlocked_zone >= 2 and main.baustellen.steht("holzhof"):  # Update 204
-			main.berufe.setzen(k, "fahrer")
 
 
 func _waechter() -> void:
