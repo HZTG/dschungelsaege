@@ -1815,7 +1815,24 @@ _update_scan_actions: begin: Scanning actions... steps: 1334
 	_update_scan_actions: step 1332: titel.jpg
 	_update_scan_actions: step 1333: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 469
+reimport: begin: (Re)Importing Assets steps: 1
+	reimport: step 0: Preparing files to reimport...
+	reimport: step 0: Executing pre-reimport operations...
+preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
+	preload_reimporting_scene: step 0: Analyzing scene [empty]
+	preload_reimporting_scene: step 1: Preparation done.
+preload_reimporting_scene: end
+	reimport: step 0: waechterarten.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 1: Finalizing Asset Import...
+reimport: end
+update_script_paths_documentation: begin: Updating scripts documentation steps: 470
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
 	update_script_paths_documentation: step 2: noten.gd
@@ -2072,76 +2089,76 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 253: natur.gd
 	update_script_paths_documentation: step 254: netze.gd
 	update_script_paths_documentation: step 255: netzwelt.gd
-	update_script_paths_documentation: step 256: neuling.gd
-	update_script_paths_documentation: step 257: neuort.gd
-	update_script_paths_documentation: step 258: notizbuch.gd
-	update_script_paths_documentation: step 259: nussknacker.gd
-	update_script_paths_documentation: step 260: opaaxt.gd
-	update_script_paths_documentation: step 261: opafotos.gd
-	update_script_paths_documentation: step 262: opaknips.gd
-	update_script_paths_documentation: step 263: opaspur.gd
-	update_script_paths_documentation: step 264: ort7.gd
-	update_script_paths_documentation: step 265: orte6.gd
-	update_script_paths_documentation: step 266: pakete.gd
-	update_script_paths_documentation: step 267: papier.gd
-	update_script_paths_documentation: step 268: pause.gd
-	update_script_paths_documentation: step 269: pech.gd
-	update_script_paths_documentation: step 270: plattform.gd
-	update_script_paths_documentation: step 271: player.gd
-	update_script_paths_documentation: step 272: polaroid.gd
-	update_script_paths_documentation: step 273: posten.gd
-	update_script_paths_documentation: step 274: probe.gd
-	update_script_paths_documentation: step 275: quatsch.gd
-	update_script_paths_documentation: step 276: radiospur.gd
-	update_script_paths_documentation: step 277: rangtafel.gd
-	update_script_paths_documentation: step 278: raten.gd
-	update_script_paths_documentation: step 279: rathaus.gd
-	update_script_paths_documentation: step 280: rauch.gd
-	update_script_paths_documentation: step 281: rauchen.gd
-	update_script_paths_documentation: step 282: regal.gd
-	update_script_paths_documentation: step 283: riesen.gd
-	update_script_paths_documentation: step 284: riesenkunst.gd
-	update_script_paths_documentation: step 285: riesenrad.gd
-	update_script_paths_documentation: step 286: ritz6.gd
-	update_script_paths_documentation: step 287: rivale.gd
-	update_script_paths_documentation: step 288: rodeln.gd
-	update_script_paths_documentation: step 289: roll3d.gd
-	update_script_paths_documentation: step 290: roll.gd
-	update_script_paths_documentation: step 291: ruckel.gd
-	update_script_paths_documentation: step 292: rucksack3d.gd
-	update_script_paths_documentation: step 293: rueckblick.gd
-	update_script_paths_documentation: step 294: rueckgabe.gd
-	update_script_paths_documentation: step 295: rueckkehr.gd
-	update_script_paths_documentation: step 296: rueckspulen.gd
-	update_script_paths_documentation: step 297: ruhebank.gd
-	update_script_paths_documentation: step 298: ruhm.gd
-	update_script_paths_documentation: step 299: runde.gd
-	update_script_paths_documentation: step 300: runde_basis.gd
-	update_script_paths_documentation: step 301: runde_chor.gd
-	update_script_paths_documentation: step 302: runde_erinnern.gd
-	update_script_paths_documentation: step 303: runde_gedaechtnis.gd
-	update_script_paths_documentation: step 304: runde_gross.gd
-	update_script_paths_documentation: step 305: runde_jahr.gd
-	update_script_paths_documentation: step 306: runde_orte.gd
-	update_script_paths_documentation: step 307: runde_story.gd
-	update_script_paths_documentation: step 308: runde_tempo.gd
-	update_script_paths_documentation: step 309: runde_zweit.gd
-	update_script_paths_documentation: step 310: sachen.gd
-	update_script_paths_documentation: step 311: saegebau.gd
-	update_script_paths_documentation: step 312: sammler.gd
-	update_script_paths_documentation: step 313: schaukelstuhl.gd
-	update_script_paths_documentation: step 314: schilder.gd
-	update_script_paths_documentation: step 315: schildinsel.gd
-	update_script_paths_documentation: step 316: schleichen.gd
-	update_script_paths_documentation: step 317: schleife.gd
-	update_script_paths_documentation: step 318: schneeball.gd
-	update_script_paths_documentation: step 319: schneeberg.gd
-	update_script_paths_documentation: step 320: schrift.gd
-	update_script_paths_documentation: step 321: schwein.gd
-	update_script_paths_documentation: step 322: seefische.gd
-	update_script_paths_documentation: step 323: seifenblasen.gd
-	update_script_paths_documentation: step 324: simbot.gd
-	update_script_paths_documentation: step 325: skulpturen.gd
+	update_script_paths_documentation: step 256: neuort.gd
+	update_script_paths_documentation: step 257: notizbuch.gd
+	update_script_paths_documentation: step 258: nussknacker.gd
+	update_script_paths_documentation: step 259: opaaxt.gd
+	update_script_paths_documentation: step 260: opafotos.gd
+	update_script_paths_documentation: step 261: opaknips.gd
+	update_script_paths_documentation: step 262: opaspur.gd
+	update_script_paths_documentation: step 263: ort7.gd
+	update_script_paths_documentation: step 264: orte6.gd
+	update_script_paths_documentation: step 265: pakete.gd
+	update_script_paths_documentation: step 266: papier.gd
+	update_script_paths_documentation: step 267: pause.gd
+	update_script_paths_documentation: step 268: pech.gd
+	update_script_paths_documentation: step 269: plattform.gd
+	update_script_paths_documentation: step 270: player.gd
+	update_script_paths_documentation: step 271: polaroid.gd
+	update_script_paths_documentation: step 272: posten.gd
+	update_script_paths_documentation: step 273: probe.gd
+	update_script_paths_documentation: step 274: quatsch.gd
+	update_script_paths_documentation: step 275: radiospur.gd
+	update_script_paths_documentation: step 276: rangtafel.gd
+	update_script_paths_documentation: step 277: raten.gd
+	update_script_paths_documentation: step 278: rathaus.gd
+	update_script_paths_documentation: step 279: rauch.gd
+	update_script_paths_documentation: step 280: rauchen.gd
+	update_script_paths_documentation: step 281: regal.gd
+	update_script_paths_documentation: step 282: riesen.gd
+	update_script_paths_documentation: step 283: riesenkunst.gd
+	update_script_paths_documentation: step 284: riesenrad.gd
+	update_script_paths_documentation: step 285: ritz6.gd
+	update_script_paths_documentation: step 286: rivale.gd
+	update_script_paths_documentation: step 287: rodeln.gd
+	update_script_paths_documentation: step 288: roll3d.gd
+	update_script_paths_documentation: step 289: roll.gd
+	update_script_paths_documentation: step 290: ruckel.gd
+	update_script_paths_documentation: step 291: rucksack3d.gd
+	update_script_paths_documentation: step 292: rueckblick.gd
+	update_script_paths_documentation: step 293: rueckgabe.gd
+	update_script_paths_documentation: step 294: rueckkehr.gd
+	update_script_paths_documentation: step 295: rueckspulen.gd
+	update_script_paths_documentation: step 296: ruhebank.gd
+	update_script_paths_documentation: step 297: ruhm.gd
+	update_script_paths_documentation: step 298: runde.gd
+	update_script_paths_documentation: step 299: runde_basis.gd
+	update_script_paths_documentation: step 300: runde_chor.gd
+	update_script_paths_documentation: step 301: runde_erinnern.gd
+	update_script_paths_documentation: step 302: runde_gedaechtnis.gd
+	update_script_paths_documentation: step 303: runde_gross.gd
+	update_script_paths_documentation: step 304: runde_jahr.gd
+	update_script_paths_documentation: step 305: runde_orte.gd
+	update_script_paths_documentation: step 306: runde_story.gd
+	update_script_paths_documentation: step 307: runde_tempo.gd
+	update_script_paths_documentation: step 308: runde_zweit.gd
+	update_script_paths_documentation: step 309: sachen.gd
+	update_script_paths_documentation: step 310: saegebau.gd
+	update_script_paths_documentation: step 311: sammler.gd
+	update_script_paths_documentation: step 312: schaukelstuhl.gd
+	update_script_paths_documentation: step 313: schilder.gd
+	update_script_paths_documentation: step 314: schildinsel.gd
+	update_script_paths_documentation: step 315: schleichen.gd
+	update_script_paths_documentation: step 316: schleife.gd
+	update_script_paths_documentation: step 317: schneeball.gd
+	update_script_paths_documentation: step 318: schneeberg.gd
+	update_script_paths_documentation: step 319: schrift.gd
+	update_script_paths_documentation: step 320: schwein.gd
+	update_script_paths_documentation: step 321: seefische.gd
+	update_script_paths_documentation: step 322: seifenblasen.gd
+	update_script_paths_documentation: step 323: simbot.gd
+	update_script_paths_documentation: step 324: skulpturen.gd
+	update_script_paths_documentation: step 325: sonder_zweit.gd
 	update_script_paths_documentation: step 326: spaetbau.gd
 	update_script_paths_documentation: step 327: spaetzonen.gd
 	update_script_paths_documentation: step 328: spaet_banane.gd
@@ -2286,6 +2303,9 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 467: zwischen2.gd
 	update_script_paths_documentation: step 468: zwischen.gd
 update_script_paths_documentation: end
+reimport: begin: (Re)Importing Assets steps: 1
+	reimport: step 0: Executing post-reimport operations...
+reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
