@@ -197,7 +197,7 @@ func _radio(delta: float) -> void:
 
 ## Erstes Mal bei der Band: kurzer Hinweis, nach 20 s Zuhören ein Sammelbuch-Eintrag (der Host trägt ein)
 func _zuhoeren(delta: float) -> void:
-	if not hinweis_da:
+	if not hinweis_da and not main.meld._lernt():  # der erste Baum geht vor
 		hinweis_da = true
 		main.notify_local("Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt.")
 	gehoert += delta
