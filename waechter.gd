@@ -177,7 +177,7 @@ func _host_tick(delta: float) -> void:
 	trick.host_tick(delta)
 	if wartet() and exp_ende <= 0.0 and not wartet_gesagt and main.local_player:
 		wartet_gesagt = true
-		main._send_team(0, _wartet_text())
+		main._send_team(0, "Eure Expedition wartet auf euch: Am Nebel-Tor geht es auf Stufe %d weiter." % int(main.prog.nebel_lauf.st))
 	if exp_ende > 0.0 and _now() >= exp_ende:
 		_exp_schluss(false)
 
@@ -421,10 +421,6 @@ func wartet() -> bool:
 	return not main.prog.get("nebel_lauf", {}).is_empty()
 
 
-func _wartet_text() -> String:
-	return "Eure Expedition wartet auf euch: Am Nebel-Tor geht es auf Stufe %d weiter." % int(main.prog.nebel_lauf.st)
-
-
 ## Host, für den Spielstand (prog.nebel_lauf): der laufende Lauf. Die Zeit steht, bis jemand wieder durchs Tor geht
 func lauf_sichern() -> Dictionary:
 	if exp_ende <= 0.0:
@@ -470,9 +466,9 @@ func _zaehlen(s: int) -> bool:
 	return true
 
 
-## Host: kommst du mit? Wer heute schon dreimal war, wird nicht gefragt, außer er gehört schon zu diesem Lauf
+## Host: kommst du mit? Wer heute schon dreimal war, wird nicht gefragt
 func _fragen(id: int, wer: String) -> void:
-	if main._pname(id) in dabei or int(main.prog.get("exp_wer", {}).get(main._pname(id), 0)) < JE_TAG:
+	if int(main.prog.get("exp_wer", {}).get(main._pname(id), 0)) < JE_TAG:
 		main.frage.stellen.rpc_id(id, "nebel", wer, "")
 
 
@@ -1001,8 +997,6 @@ func fuer_neue(id: int) -> void:
 			var drin := _drin()
 			if exp_ende - _now() > 60.0 and main._player(id) and main._player(id).bekannt() and not im_tal(id) and not drin.is_empty():
 				_fragen(id, main._pname(drin[0].peer_id)))
-	elif wartet():   # allen anderen hat es der Gastgeber gleich nach dem Laden gesagt
-		main._tell(id, _wartet_text())
 	if trick.laeuft():
 		trick.fuer_neue(id)
 	elif schild_an:

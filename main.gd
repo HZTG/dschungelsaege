@@ -7008,8 +7008,6 @@ func req_hello(v: int, pname: String) -> void:
 	p.set_meta("drin", true)
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
-	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
-		waechter.exp_stand.rpc_id(id, 0.0, false)
 
 
 @rpc("authority", "reliable")
@@ -10104,8 +10102,6 @@ func neue_runde_los() -> void:
 	var got := blades_now()
 	if not won or got <= 0:
 		return
-	if waechter.exp_ende > 0.0:   # gleich sind alle besonderen Bäume weg, auch die im Nebeltal: der Lauf hinge bis zum Ende der Zeit fest
-		waechter._exp_schluss(false)
 	blades += got
 	season += 1
 	# Basis, Truhe, Trophaeen, Fabrik-Gelaende und Talente bleiben. Alles andere startet neu.
