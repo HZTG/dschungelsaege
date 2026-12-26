@@ -48,12 +48,13 @@ const LISTE := {
 	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
 	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
 	# Runde 204: das große Sparziel ab Runde 2 (burg.gd). Ein Abschnitt nach dem anderen, von Zone 5 bis 21
-	"burg": ["Holzburg", 5, 2.0, "burg", "Zuerst das Tor und die Palisaden", "ww_burg"],
-	"burg_turm": ["Zwei Wachtürme", 8, 1.4, "burg", "Mit Dach und Fahne, links und rechts vom Tor", "ww_burg"],
-	"burg_gang": ["Wehrgang", 10, 0.9, "burg", "Eine Treppe führt hinauf auf die Mauer", "ww_burg"],
-	"burg_saal": ["Rittersaal", 13, 0.4, "burg", "Mit zwei Thronen für euch", "ww_burg"],
-	"burg_schleuder": ["Riesen-Schleudern", 17, 0.15, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
-	"burg_drache": ["Holzdrache Fauchi", 21, 0.1, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
+	# Preise nach dem Prüf-Spieler: In Runde 2 liegen in Zone 9 bis 15 rund 14 bis 32 Mio herum, danach 1 bis 10 Mio. Die Burg nimmt zusammen etwa 37 Mio
+	"burg": ["Holzburg", 5, 300.0, "burg", "Zuerst das Tor und die Palisaden", "ww_burg"],
+	"burg_turm": ["Zwei Wachtürme", 8, 740.0, "burg", "Mit Dach und Fahne, links und rechts vom Tor", "ww_burg"],
+	"burg_gang": ["Wehrgang", 10, 530.0, "burg", "Eine Treppe führt hinauf auf die Mauer", "ww_burg"],
+	"burg_saal": ["Rittersaal", 13, 190.0, "burg", "Mit zwei Thronen für euch", "ww_burg"],
+	"burg_schleuder": ["Riesen-Schleudern", 17, 33.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
+	"burg_drache": ["Holzdrache Fauchi", 21, 20.0, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
 const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
 ## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
