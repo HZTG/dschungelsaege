@@ -176,10 +176,9 @@ func _doppelt(was: String) -> bool:
 @rpc("authority", "call_local", "reliable")
 func leucht_fx(s: int, sek: float) -> void:
 	var p = main._player(s)
-	if p:
-		p.set_meta("leuchtet", true)
-	if headless or p == null:
+	if p == null:
 		return
+	p.set_meta("leuchtet", true)
 	var alt: Node = p.get_node_or_null("Leuchten")
 	if alt:
 		alt.free()

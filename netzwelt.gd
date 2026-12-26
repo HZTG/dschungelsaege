@@ -379,7 +379,8 @@ func _stille(mp: MultiplayerPeer) -> void:
 			continue
 		if p.gesagt != ich_lade_:
 			p.gesagt = ich_lade_
-			ich_lade.rpc_id(p.peer_id, lade_geduld(ladezeit()) if ich_lade_ else 0.0)
+			# richtet das Handy erst noch die Grafik ein, sagt das letzte Mal nichts
+			ich_lade.rpc_id(p.peer_id, lade_geduld(0.0 if main.HANDYFORMEN.erster_start(main) else ladezeit()) if ich_lade_ else 0.0)
 		if p.stille <= (p.geduld if p.laedt else STILL_WEG):
 			continue
 		_sag("STILL %d seit %.1f s" % [p.peer_id, p.stille])
@@ -401,16 +402,23 @@ static func ladezeit() -> float:
 func _lade_messen() -> void:
 	var jetzt_ := Time.get_ticks_msec()
 	if main.menues and is_instance_valid(main.menues.lade_ebene):
-		if lade_uhr > 0:
-			lade_still = maxf(lade_still, (jetzt_ - lade_uhr) / 1000.0)
+		var still := (jetzt_ - lade_uhr) / 1000.0 if lade_uhr > 0 else 0.0
+		if still > lade_still:
+			lade_still = still
+			if lade_geduld(still) > LADE_KURZ and still > ladezeit():   # gleich merken: flog er deswegen raus, warten sie beim nächsten Versuch länger
+				_ladezeit_merken(still)
 		lade_uhr = jetzt_
 	elif lade_uhr > 0:
 		if main.in_game:   # abgebrochen zählt nicht
-			var f := FileAccess.open(LADEZEIT, FileAccess.WRITE)
-			if f:
-				f.store_string("%.2f" % maxf(0.1, lade_still))
+			_ladezeit_merken(maxf(0.1, lade_still))
 		lade_uhr = 0
 		lade_still = 0.0
+
+
+func _ladezeit_merken(sek: float) -> void:
+	var f := FileAccess.open(LADEZEIT, FileAccess.WRITE)
+	if f:
+		f.store_string("%.2f" % sek)
 
 
 ## Solange jemand lädt (am Handy bis zu 30 Sekunden am Stück) oder sein Handy das Spiel anhält, antwortet er nicht und fliegt trotzdem nicht raus
@@ -604,6 +612,8 @@ func mitnahme_geben(id: int, name: String) -> void:
 		main.buffs[id] = main.buffs.get(id, {})
 		for b in d.wirkung:
 			main.buffs[id][b] = Time.get_ticks_msec() / 1000.0 + float(d.wirkung[b])
+		if d.wirkung.has("leucht"):   # das Licht hing an seiner alten Figur
+			main.funktionen.taverne.leucht_fx.rpc(id, float(d.wirkung.leucht))
 		main._send_inv(id)
 
 
