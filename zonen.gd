@@ -907,8 +907,8 @@ func licht(day: float) -> void:
 
 ## Update 188: vor dem Alten Baum lichtet sich der Nebel, damit man sein Gesicht gut sieht. 1 = voller Nebel
 func _lichtung() -> float:
-	if zone_jetzt == 20 and main.draussen:   # Update 205: vom Holzwal aus sah man nur weiße Kronen
-		return main.draussen.spaet.dinge[20].klar()
+	if ueber_kronen > 0.0:
+		return 1.0 - ueber_kronen
 	if zone_jetzt != 17 or main.draussen == null:
 		return 1.0
 	var b: Node3D = main.draussen.spaet.dinge[17].node
@@ -926,7 +926,7 @@ func licht_ziel(dt: float) -> void:
 	if li.is_empty():
 		return
 	var k := minf(1.0, dt * 0.35) if w > 0.3 else 1.0
-	ueber_kronen = move_toward(ueber_kronen, 1.0 - main.draussen.spaet.dinge[20].klar() if zone_jetzt == 20 and main.draussen else 0.0, dt * 0.3)
+	ueber_kronen = move_toward(ueber_kronen, 1.0 - main.draussen.spaet.dinge[20].klar() if main.draussen else 0.0, dt * 0.3)
 	s_fog = s_fog.lerp(li[0], k)
 	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)

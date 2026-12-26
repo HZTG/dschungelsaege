@@ -32,7 +32,7 @@ static func erster_start(main: Node) -> bool:
 ## Update 205: nicht jede Version bringt neue Shader. Sind sie, der Treiber und das Godot dieselben, liegen die Formen noch gespeichert da
 static func abdruck() -> String:
 	var t := "%s|%s|%s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
-	var namen := Array(DirAccess.get_files_at("res://shaders")).map(func(n): return n.trim_suffix(".remap")).filter(func(n): return n.ends_with(".gdshader"))
+	var namen := Array(DirAccess.get_files_at("res://shaders")).map(func(n): return n.trim_suffix(".remap")).filter(func(n): return n.ends_with(".gdshader") or n.ends_with(".gdshaderinc"))
 	namen.sort()
 	for n in namen:
 		t += load("res://shaders/" + n).code
