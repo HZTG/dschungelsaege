@@ -17,6 +17,7 @@ const WEIT := 34.0
 const LIEDER := [[0, 2], [1, 0], [2, 1], [0, 1], [2, 0]]   # je Kapitel zwei Lieder aus karaoke.gd, wenn niemand andere aussucht
 const ZUGABE := 3
 const ACHTEL_MS := 230
+const LIED_AUS := 100000000   # ms weit hinter jedem Lied-Ende: war es beim Speichern gerade vorbei, bleibt es vorbei
 ## Die Vorband: Zahl = Taste auf dem Banjo (campmusik.NOTEN), x = daneben, - = Pause
 const VOR := "0 2 4 2 5 4 2 - 0 2 4 2 x - - - 1 3 5 3 6 5 3 - 7 5 4 2 0 - x - 0 2 4 2 5 4 2 - 4 5 4 2 1 1 x x 0 - - - x - - - 7 6 5 4 3 2 1 0 - - - - - - x -"
 const TEXT := {"einlass": "Die Leute kommen!", "vorband": "Die Vorband: %s", "haupt": "Fritz' Dschungel-Band", "zugabe": "Zugabe!", "aus": "Das war schön!"}
@@ -108,6 +109,34 @@ func req_start(a := -1, b := -1) -> void:
 	stand.rpc("einlass", 0.0, kap, stim, 0)
 
 
+## Runde 203, für den Spielstand (prog.konzert_lauf): wo das Konzert gerade ist
+func sichern() -> Dictionary:
+	if phase == "":
+		return main.prog.get("konzert_lauf", {})   # gerade geladen, es geht gleich weiter
+	var laeuft_: bool = main.juke.playing and main.juke.title == titel_soll
+	return {"ph": phase, "seit": seit, "stim": stim, "kap": kap, "n": lied_n, "lieder": programm, "pause": maxf(0.0, pause),
+		"ms": maxi(0, main.juke.jetzt()) if laeuft_ else LIED_AUS, "schluss": schluss}
+
+
+## Host: nach dem Laden geht das Konzert an derselben Stelle weiter
+func _weiterspielen() -> void:
+	var d: Dictionary = main.prog.konzert_lauf
+	main.prog.erase("konzert_lauf")
+	var ph := str(d.get("ph", ""))
+	if not ph in TEXT or not offen():
+		return
+	lied_n = int(d.get("n", 0))
+	programm = _programm(clampi(int(d.kap), 0, LIEDER.size() - 1), d.lieder.map(func(i): return int(i)))
+	main.stop_song.rpc()
+	stand.rpc(ph, float(d.seit), int(d.kap), float(d.stim), int(d.schluss))
+	pause = float(d.pause)
+	if ph == "haupt" and pause <= 0.0:
+		_spiele(programm[mini(lied_n, 1)], int(d.ms))
+	elif ph == "zugabe":
+		fk.campfest.los.rpc("Zugabe! Alle tanzen mit.", true)
+		_spiele(main.juke.SONGS.size() + ZUGABE, int(d.ms))
+
+
 ## Warum geht es gerade nicht? "" = es geht
 func hindernis() -> String:
 	if schon(fk.kapitel.jetzt()):
@@ -130,14 +159,18 @@ func _programm(k: int, wahl_: Array) -> Array:
 
 
 ## i: Nummer in bandheld.lieder()
-func _spiele(i: int) -> void:
+func _spiele(i: int, ab := 0) -> void:
 	titel_soll = str(fk.bandheld.lieder()[i])
 	pause = 0.0
 	acc = -2.0
-	main.play_song_z.rpc(titel_soll, main.juke.SATZ.packen(fk.bandheld.BN.laenger(fk.bandheld._noten(i))), "Fritz", 0)
+	main.play_song_z.rpc(titel_soll, main.juke.SATZ.packen(fk.bandheld.BN.laenger(fk.bandheld._noten(i))), "Fritz", ab)
 
 
 func _host(delta: float) -> void:
+	if phase == "" and main.prog.has("konzert_lauf"):
+		if not (main.menues and is_instance_valid(main.menues.lade_ebene)):   # hinter dem Ladebild hört es keiner
+			_weiterspielen()
+		return
 	if phase == "":
 		_neue_runde()
 		_plakat_hinweis(delta)
@@ -693,9 +726,39 @@ func _ablauf() -> Array:
 	var f := []
 	if war != ["einlass", "vorband", "haupt", "zugabe", "aus", ""] or not schon(0) or lied_n != 2:
 		f.append("konzert Ablauf %s, Lieder %d, %s" % [str(war), lied_n, str(daten())])
+	f.append_array(_ablauf_laden())
 	main.stop_song.rpc()
 	fk.campfest.rest = 0.0
 	main.money = geld
+	return f
+
+
+## Mitten in jeder Phase speichern und laden: gleiche Phase, gleiches Lied an derselben Stelle
+func _ablauf_laden() -> Array:
+	var f := []
+	for w in [["einlass", 9.0, 0, 0.0], ["vorband", 12.0, 0, 0.0], ["haupt", 40.0, 0, 0.0], ["haupt", 90.0, 1, 0.0], ["haupt", 60.0, 1, 2.0], ["zugabe", 5.0, 2, 0.0], ["aus", 3.0, 2, 0.0]]:
+		main.stop_song.rpc()
+		programm = [1, 2]
+		stand.rpc(w[0], w[1], 0, 0.55, 3)
+		lied_n = w[2]
+		pause = w[3]
+		if w[0] in ["haupt", "zugabe"] and pause <= 0.0:
+			var i: int = programm[lied_n] if w[0] == "haupt" else main.juke.SONGS.size() + ZUGABE
+			_spiele(i, 8000)
+		var lied: String = main.juke.title
+		var d: Dictionary = JSON.parse_string(JSON.stringify(sichern()))
+		if not main.netzwelt.KOPIE._passt({"konzert_lauf": d}, main.netzwelt.KOPIE.FORM):
+			f.append("konzert %s: Kopie für Freunde passt nicht %s" % [w, d])
+		main.stop_song.rpc()
+		stand.rpc("", 0.0, 0, 0.0, 0)
+		lied_n = 0
+		programm = [0, 0]
+		main.prog["konzert_lauf"] = d
+		_host(0.01)
+		if phase != w[0] or absf(seit - w[1]) > 0.5 or lied_n != w[2] or absf(pause - w[3]) > 0.1 or absf(stim - 0.55) > 0.01 or programm != [1, 2] \
+				or main.juke.title != lied or lied != "" and absi(main.juke.jetzt() - 8000) > 700 or main.prog.has("konzert_lauf"):
+			f.append("konzert nach dem Laden: %s statt %s, Lied %s statt %s bei %d" % [[phase, seit, lied_n, pause, stim, programm], w, main.juke.title, lied, main.juke.jetzt()])
+	stand.rpc("", 0.0, 0, 0.0, 0)
 	return f
 
 
