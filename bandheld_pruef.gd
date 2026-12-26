@@ -6,6 +6,7 @@ extends "res://bandheld.gd"
 # ---------------------------------------------------------------- Prüfen, Bilder
 
 func selbsttest() -> Array:
+	_probe206()
 	var f := []
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
@@ -300,3 +301,56 @@ func _zu_zweit() -> void:
 	await warte.call(8.0)
 	print("BAHNZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
 	get_tree().quit()
+
+
+## Probe 206: Noten je Instrument und Stufe, gleiche Bahnen, Rekord mit weniger Sternen
+func _probe206() -> void:
+	seed(5)
+	var weniger := {}
+	var n_ := {}
+	for i in lieder().size():
+		var lied: Dictionary = SATZ.satz(SATZ.auspacken(SATZ.packen(BN.laenger(_noten(i)))))
+		var je := []
+		var bilder := {}
+		for w in INSTR.keys() + [10, 11, 12, 13, 14, 15, BN.HOLZ + 1, BN.HOLZ + 12]:
+			var z := []
+			var b2 := BN.bahn(lied, w, 2)
+			var schl := str(b2.map(func(e): return [e[0], e[1], e[2], e[4]]))
+			bilder[schl] = bilder.get(schl, []) + [w]
+			for st in 4:
+				z.append(BN.bahn(lied, w, st).size())
+			je.append([w, z])
+		print("P206 ", lieder()[i], " ", int(lied.ende) / 1000, "s ", je, " GLEICH ", bilder.values())
+		for st in 3:
+			for q in [0.9, 0.85, 0.8]:
+				for v in 40:
+					var a := _wuerfel(BN.bahn(lied, SATZ.FRITZ, st), 0.97)
+					var b := _wuerfel(BN.bahn(lied, SATZ.FRITZ, st + 1), q)
+					var k := "%d->%d %.2f" % [st, st + 1, q]
+					n_[k] = n_.get(k, 0) + 1
+					if a[0] == 5 and b[1] > a[1] and b[0] < 5:
+						weniger[k] = weniger.get(k, 0) + 1
+	print("P206 WENIGER ", weniger, " VON ", n_)
+	var prog1: Dictionary = main.prog.duplicate(true)
+	var geld1: float = main.money
+	main.prog.erase("bandheld")
+	var s: int = main._my_id()
+	ergebnis(s, "Probe", SATZ.FRITZ, 95, 100, 40, 14000, true)
+	print("P206 TAFEL vorher ", bestenliste("Probe"), " Sterne ", fk.buehne.sterne())
+	ergebnis(s, "Probe", SATZ.FRITZ, 100, 150, 40, 16000, true)
+	print("P206 TAFEL nachher ", bestenliste("Probe"), " Sterne ", fk.buehne.sterne())
+	main.prog = prog1
+	main.money = geld1
+
+
+## Trifft im Schnitt q, Fehler einzeln verteilt: [Sterne, Punkte]
+func _wuerfel(b: Array, q: float) -> Array:
+	var l := BN.Lauf.new(b.duplicate(true))
+	for e in b:
+		if randf() < q:
+			var d: float = randf_range(0.0, 90.0)
+			l.druck(e[1], e[0] + d)
+			if e[4] >= 0:
+				l.druck(e[4], e[0] + d)
+		l.lauf(e[0] + 141.0)
+	return [l.sterne(), l.punkte]
