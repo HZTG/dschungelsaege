@@ -123,7 +123,7 @@ func _weiterspielen() -> void:
 	var d: Dictionary = main.prog.konzert_lauf
 	main.prog.erase("konzert_lauf")
 	var ph := str(d.get("ph", ""))
-	if not ph in TEXT or not offen():
+	if not ph in TEXT:
 		return
 	lied_n = int(d.get("n", 0))
 	programm = _programm(clampi(int(d.kap), 0, LIEDER.size() - 1), d.lieder.map(func(i): return int(i)))

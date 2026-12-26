@@ -100,9 +100,48 @@ func _host() -> void:
 	ben = _nr("Ben")
 	var sicht = await _sieht(ben, "main.players_node.get_child_count()")
 	_pruef(str(sicht) == "2", "Ben sieht Ada auch nicht mehr (%s Figuren)" % sicht)
+	await _neu_laden()
 	for g in pid:
 		if g != ada and OS.is_process_running(pid[g]):
 			OS.kill(pid[g])
+
+
+## Mitten im Wächter-Kampf und mitten im Konzert ins Menü und die Welt neu laden. Ben kommt von selbst zurück und sieht dasselbe
+func _neu_laden() -> void:
+	main.funktionen.orte_alle = true
+	var w: Node = main.waechter
+	await _bis("der Wächter steht", func(): return w._waechter_id() >= 0)
+	var s: Dictionary = main.specials[w._waechter_id()]
+	s.hp = s.max * 0.35
+	main.local_player.global_position = s.pos + Vector3(0, 1, 7)
+	w.trick.erzwungen = ["lichter"]
+	w.trick.start(w._waechter_id())
+	var war := [w.trick.art, w.trick.n, w.trick.orte.size()]
+	var k: Node = main.funktionen.konzert
+	k.kap = 0
+	k.programm = [1, 2]
+	k.stand.rpc("haupt", 50.0, 0, 0.6, 0)
+	k.lied_n = 1
+	k._spiele(2, 20000)
+	await _warte(3.0)
+	var lied: String = main.juke.title
+	main._show_menu("", true)
+	await _neues_menue()
+	main._host(true)
+	await _bis("die Welt ist neu geladen", func(): return main.in_game and main.local_player != null and main.funktionen != null, 60.0)
+	main.funktionen.orte_alle = true
+	w = main.waechter
+	k = main.funktionen.konzert
+	await _bis("Wächter und Konzert sind wieder da", func(): return w._waechter_id() >= 0 and k.phase != "")
+	s = main.specials.get(w._waechter_id(), {"hp": 0.0, "max": 1.0})
+	_pruef(absf(s.hp / s.max - 0.35) < 0.01 and [w.trick.art, w.trick.n, w.trick.orte.size()] == war, "der Wächter hat %.0f %% Leben, Trick %s (vorher %s)" % [100.0 * s.hp / s.max, [w.trick.art, w.trick.n, w.trick.orte.size()], war])
+	_pruef(k.phase == "haupt" and k.lied_n == 1 and k.stim > 0.5 and main.juke.title == lied and main.juke.playing and main.juke.jetzt() > 22000 and main.juke.jetzt() < 45000,
+		"das Konzert geht weiter: %s, Lied %d %s bei %.0f s, Stimmung %.2f" % [k.phase, k.lied_n + 1, main.juke.title, main.juke.jetzt() / 1000.0, k.stim])
+	await _bis("Ben ist auch wieder da", func(): return _nr("Ben") != 0, 90.0)
+	await _warte(4.0)
+	ben = _nr("Ben")
+	var b = await _sieht(ben, "[main.specials[main.waechter._waechter_id()].hp / main.specials[main.waechter._waechter_id()].max, main.waechter.trick.art, main.funktionen.konzert.phase, main.juke.title]")
+	_pruef(b is Array and absf(b[0] - 0.35) < 0.01 and b.slice(1) == ["lichter", "haupt", lied], "Ben sieht dasselbe: %s" % [b])
 
 
 func _uhr(ada: int) -> void:
@@ -126,5 +165,4 @@ func _uhr(ada: int) -> void:
 
 func _gast() -> void:
 	hier_bin_ich.rpc_id(1, OS.get_process_id())
-	while true:   # der Host beendet uns
-		await _warte(1.0)
+	await _warte(900.0)   # sonst beendet uns der Host
