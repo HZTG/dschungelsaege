@@ -186,6 +186,8 @@ func _host() -> void:
 		return
 	await _lieder(g)
 	await _leute(g)
+	await _wunsch(g)
+	await _entdeckungen(g)
 	await _instrument(g)
 	await _orte(g)
 	await _stempel(g)
@@ -193,6 +195,37 @@ func _host() -> void:
 	await _berg(g)
 	await _konzert(g)
 	await _tour(g)
+
+
+## Runde 204: Wunsch-Abend und Trinkgeld. Der Gast sucht sich den zweiten Wunsch aus und spielt ihn
+func _wunsch(g: int) -> void:
+	main.prog.spass169.da.append("wunschabend")
+	main.day_time = 0.76
+	main.sync_time.rpc(main.day_time, main.zeit())
+	main.stop_song.rpc()
+	fk.wunschabend.beginnen(fk.campleute.nacht())
+	var l: Array = fk.wunschabend.wuensche()
+	_pruef(l.size() == 3, "drei Gäste wünschen sich etwas")
+	if l.size() != 3:
+		return
+	var geld: float = main.money
+	await _soll(g, "wunsch", [int(l[1][0]), str(l[1][1])])
+	_pruef(fk.wunschabend.da_liste() == [int(l[1][0])] and int(fk.wunschabend.daten().froh) == 1, "das Geschenk steht: %s" % [fk.wunschabend.daten()])
+	_einmal(main.money - geld, fk.preis(fk.bandhut.wert(0.9, main.MAX_ZONE, 0, 0, 1)), "Trinkgeld")
+	fk.bandheld.weg(g)
+	main.stop_song.rpc()
+	main.day_time = 0.4
+	main.sync_time.rpc(main.day_time, main.zeit())
+
+
+## Runde 204: was der Gast an den drei neuen Entdeckungen tut, kommt beim Gastgeber an
+func _entdeckungen(g: int) -> void:
+	var sp: Node = main.draussen.spaet
+	await _soll(g, "kalle", [], 30.0)
+	await _bis("Kalle hat die Farbe vom Gast", func(): return sp.dinge[15].folge == [1] or 1 in sp.dinge[15].folge, 5.0)
+	await _soll(g, "vogel", [], 30.0)
+	await _soll(g, "hannes", [], 30.0)
+	_pruef(Time.get_ticks_msec() < sp.dinge[124].oben[2], "der Gast hat an Hannes gezogen")
 
 
 func _platz(art: String) -> int:
@@ -537,6 +570,62 @@ func _honig() -> void:
 	gib_honig.rpc_id(1)
 
 
+func _g_wunsch() -> void:
+	var wa: Node = fk.wunschabend
+	await _am_feuer(Vector3(-6, 0, 1))
+	await _bis("der Wunsch-Abend ist angekommen", func(): return wa.aktiv() and wa.wer_will(dat[1]) == wa.GAESTE[dat[0]][1])
+	await _bis_sicht("drei Gäste mit Schildern", func(): return wa.gaeste.size() == 3 and wa.gaeste.all(func(x): return x.da and x.schild.visible), 25.0)
+	await _foto("wunsch")
+	if not headless:
+		var o: Vector3 = wa.gaeste[1].f.n.global_position
+		await _hin(o + Vector3(-2.2, 0.3, 0.3), o + Vector3(0, 1.4, 0))
+		_pruef(wa.target(o) == ["gast", dat[0]] and main.tr(dat[1]) in wa.prompt(["gast", dat[0]]), "[E] geht auf %s" % [wa.target(o)])
+	await _am_feuer(Vector3(-2, 0, 1))
+	wa.use(["gast", dat[0]])
+	_pruef(main.overlay.visible and str(fk.bandheld.lieder()[fk.bandheld.wahl]) == dat[1], "das Fenster zeigt sein Lied")
+	await _warte(1.0)
+	main.open_overlay("")
+	fk.bandheld.req_platz.rpc_id(1, 0, 0, fk.bandheld.wahl, false)
+	await _bis("das gewünschte Lied läuft", func(): return main.juke.playing and main.juke.title == dat[1], 20.0)
+	await _bis_sicht("der Hut steht vor der Bühne", func(): return fk.bandhut.hut != null and fk.bandhut.hut.is_visible_in_tree())
+	await _warte(2.0)
+	fk.bandheld.req_ergebnis.rpc_id(1, 90, 100, 20, 900, true)
+	await _bis("das Geschenk ist angekommen", func(): return wa.da_liste() == [dat[0]] and wa.wer_will(dat[1]) == "", 6.0)
+	await _bis_sicht("das Geschenk steht am Bogen, das Schild ist weg", func(): return wa.dinge.has(dat[0]) and wa.gaeste.size() == 3 and not wa.gaeste[1].schild.visible)
+	wa.req.rpc_id(1, "stups", dat[0])
+	await _bis_sicht("das Geschenk tanzt nach dem Anstupsen", func(): return wa.dinge[dat[0]].t > 0.0, 5.0)
+	await _foto("wunsch_danach")
+
+
+func _g_kalle() -> void:
+	var k: Node = main.draussen.spaet.dinge[15]
+	var o: Vector3 = k.welt(k.P(k.TRITTE[1], k.TRITT_R))
+	await _hin(o + Vector3(0, 0.4, 0), k.mitte() + Vector3(0, 3, 0))
+	await _bis("Kalle nimmt die Farbe an", func(): return 1 in k.folge, 8.0)
+	await _foto("kalle")
+
+
+func _g_vogel() -> void:
+	var v: Node = main.draussen.spaet.dinge[118]
+	await _hin(v.welt(v.RAD + Vector3(0, -1.2, 0)), v.welt(v.RAD + Vector3(0, 0, -9)))
+	for i in 8:
+		main.draussen.spaet.req.rpc_id(1, 118, "lauf", 40)
+		await _warte(0.4)
+	await _bis("der Flattervogel kommt in Schwung", func(): return v.schwung > 0.05, 6.0)
+	await _foto("vogel")
+
+
+func _g_hannes() -> void:
+	var h: Node = main.draussen.spaet.dinge[124]
+	var o: Vector3 = h._punkt(2)
+	await _hin(h.welt(Vector3(h.SEILE[2][1], 0.4, h.SEIL_Z - 2.0)), o)
+	if not headless:
+		_pruef(h.target() == ["zug", 2], "[E] geht auf das gelbe Seil: %s" % [h.target()])
+	h.use(["zug", 2])
+	await _bis("das Bein ist oben", func(): return Time.get_ticks_msec() < h.oben[2], 5.0)
+	await _foto("hannes")
+
+
 func _g_instrument() -> void:
 	await _hin(main.dorf.spot_pos() + Vector3(0, 0.3, 0), fk.konzert.bogen() + Vector3(0, 1.5, 0))
 	_pruef(fk.bandheld.instrumente().has(dat[0]), "Instrument %d steht zur Wahl" % dat[0])
@@ -748,6 +837,7 @@ func _g_spaet() -> void:
 	_pruef(int(main.minen2.grotten.raum[0].fest) > Time.get_ticks_msec(), "Grotten-Fest läuft noch")
 	_pruef(fk.buehne.stufe() == 6 and fk.waldlieder.gebracht() == [23] and [3, 4, 5].all(func(k): return fk.bandsuche.dabei(k)), "Bühne, Lied und Bandmitglieder")
 	_pruef(fk.bandheld.wer.get(1, [0])[0] == 15, "Gastgeber hat die Tuba")
+	_pruef(fk.wunschabend.da_liste().size() == 1, "das Geschenk vom Wunsch-Abend")
 	_pruef(fk.wanderstempel.zahl() == 5 and fk.spassrekorde.rekord("karussell") == dat[2], "Stempel und Rekorde")
 	await _am_feuer(Vector3(-7, 0, 1))
 	await _bis("hört das Lied mit", func(): return main.juke.playing and main.juke.title == dat[1], 20.0)

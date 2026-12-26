@@ -309,7 +309,7 @@ func _host(delta: float) -> void:
 	if pause_t > PAUSE_S:
 		pause_t = 0.0
 		if main.song_queue.is_empty():
-			_spiel_lied(-1)
+			_spiel_lied(fk.wunschabend.als_naechstes())
 		else:
 			main._start_next_song()
 
@@ -332,6 +332,8 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if n < 8 or treffer < 0 or treffer > n or titel == "":
 		return
 	main.dorf.lohn(s, treffer, n, beste)
+	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size())
+	fk.wunschabend.gespielt(s, titel, treffer, n, ganz)
 	if not ganz or treffer * 2 < n:
 		return
 	fk.campleute.ohrwurm_neu(titel)
@@ -905,7 +907,9 @@ func _fill_platz() -> void:
 	fk.bandsuche.ziel_kachel(o)
 	if wer.is_empty() and not fremd():
 		if wahl < 0 and not laeuft:
-			wahl = randi() % l.size()
+			wahl = fk.wunschabend.als_naechstes()
+			if wahl < 0:
+				wahl = randi() % l.size()
 		var t: String = main.juke.title if wahl < 0 else l[wahl]
 		g.kachel(o, lied_bild(t), g.GOLD, t, "Läuft gerade." if wahl < 0 else _lied_text(t), [["Lied aussuchen", true, func():
 			fenster = "lieder"
@@ -931,6 +935,9 @@ func _fill_platz() -> void:
 ## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist
 func _lied_text(t: String) -> String:
 	var top := bestenliste(t)
+	var wunsch: String = fk.wunschabend.wer_will(t)
+	if wunsch != "":
+		return tr("%s wünscht sich heute dieses Lied.") % tr(wunsch)
 	if top.is_empty():
 		return "Hier steht noch niemand auf der Tafel."
 	for e in top:
