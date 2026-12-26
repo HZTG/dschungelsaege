@@ -68,18 +68,13 @@ var masse := {}                # Name -> AABB
 func bauen() -> void:
 	if main.viertel:
 		main.viertel.laternen_neu()
-	if not stellen.is_empty():  # im fertigen Spiel sind die Plätze schon gesucht (main._orte_listen)
-		var da := stellen
-		stellen = []
-		for s in da:
-			_merken(s[0], s[1], s[2], _mass(s[0]))
-	else:
-		for k in DINGE:
-			for d in DINGE[k]:
-				_stellen(k, d)
+	for k in DINGE:
+		for d in DINGE[k]:
+			_stellen(k, d)
 	for f in FAHNEN:
 		_fahne(f)
 	_kollision()
+	main._zm("cs _kollision()")
 	if "--u109check" in OS.get_cmdline_user_args():  # die Prüfung (campcheck.gd, ohne Bild) braucht jedes Ding für sich
 		for s in stellen:
 			var mi := MeshInstance3D.new()
@@ -91,23 +86,41 @@ func bauen() -> void:
 	if headless:
 		return
 	matt = StandardMaterial3D.new()
+	main._zm("cs matt = StandardMaterial3D.new()")
 	matt.vertex_color_use_as_albedo = true
+	main._zm("cs matt.vertex_color_use_as_albedo = true")
 	matt.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	main._zm("cs matt.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT")
 	matt.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	main._zm("cs matt.specular_mode = BaseMaterial3D.SPECULAR_DISAB")
 	bretter = matt.duplicate()
+	main._zm("cs bretter = matt.duplicate()")
 	bretter.albedo_texture = load("res://textures/mix_planken.png")
+	main._zm("cs bretter.albedo_texture = load(res://textures/mix_")
 	bretter.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	main._zm("cs bretter.texture_filter = BaseMaterial3D.TEXTURE_FI")
 	bretter.uv1_triplanar = true
+	main._zm("cs bretter.uv1_triplanar = true")
 	bretter.uv1_scale = Vector3.ONE * 0.5
+	main._zm("cs bretter.uv1_scale = Vector3.ONE * 0.5")
 	_dinge_bauen()
+	main._zm("cs _dinge_bauen()")
 	_wegrand()
+	main._zm("cs _wegrand()")
 	_fahnen_bauen()
+	main._zm("cs _fahnen_bauen()")
 	_ketten()
+	main._zm("cs _ketten()")
 	_huehner_bauen()
+	main._zm("cs _huehner_bauen()")
 	rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.8, 1.0, 1.0, 0.15)
+	main._zm("cs rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6")
 	main.add_child(rauch)
+	main._zm("cs main.add_child(rauch)")
 	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3.8, 10.6, 5.4)  # Mitte vom krummen Schornstein
+	main._zm("cs rauch.position = LP.ort(Taverne) + Basis(Vector3")
 	licht_neu()
+	main._zm("cs licht_neu()")
 
 
 # ---------------------------------------------------------------- Plätze

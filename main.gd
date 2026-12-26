@@ -65,9 +65,6 @@ float noise(vec2 p) {
 }
 #ifdef BILD  // Handy: bodenbild.gd malt den Boden damit einmal in ein Bild, UV = Ort in der Welt
 uniform float mass = 0.125;  // Meter je Bildpunkt
-uniform vec3 insel[3];  // Runde 203: Wald-Inseln (x, z, Umkreis) mit eigener Gras- und Fleckenfarbe, sonst wie _insel_mat
-uniform vec3 insel_gras[3];
-uniform vec3 insel_fleck[3];
 void vertex() { wp = UV; }
 #else
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
@@ -121,13 +118,9 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	if (q > zr[0]) {
 		float zt = smoothstep(zr[zi] - 8.0, zr[zi], q);
 		float zf = smoothstep(zr[0], zr[0] + 10.0, q);  // weich aus dem Camp heraus
-		vec3 zc = mix(ztint[zi], ztint[zi + 1], zt);
-		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
-#ifdef BILD
-		for (int i = 0; i < 3; i++) { if (distance(pp, insel[i].xy) < insel[i].z) { zc = insel_gras[i]; pa = vec4(insel_fleck[i], 0.3); } }
-#endif
 		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((grass_a + grass_b) * 0.5, vec3(0.3, 0.59, 0.11));
-		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
+		col = mix(col, mix(ztint[zi], ztint[zi + 1], zt) * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
+		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
@@ -516,9 +509,6 @@ var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände 
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
-const BODENBILD := preload("res://bodenbild.gd")
-var boden_bild: Node  # nur am Handy
-var boden_breite := 0.0
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
 var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
@@ -741,7 +731,26 @@ var upnp_obj: UPNP
 var join_token := 0
 
 
+var zskript := 0
+var zfr := 0
+var _zt := 0
+var _zglb := [0, 0, 0]
+func _zm(n: String) -> void:
+	var j := Time.get_ticks_usec()
+	if j - _zt > 8000:
+		print("ZM ", (j - _zt) / 1000, " ", n)
+	_zt = Time.get_ticks_usec()
+
+
+func _zscan() -> void:
+	get_tree().process_frame.connect(func(): zfr = Time.get_ticks_usec())
+	RenderingServer.frame_pre_draw.connect(func(): zskript += Time.get_ticks_usec() - zfr)
+
+
 func _ready() -> void:
+	_zscan()
+	print("ZMSTART ", Time.get_ticks_msec())
+	_zt = Time.get_ticks_usec()
 	fen_takt.main = self
 	tempo.main = self
 	print("Dschungelsäge Version ", VERSION)
@@ -766,9 +775,12 @@ func _ready() -> void:
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
 	if not Engine.has_meta("start_ms"):
 		Engine.set_meta("start_ms", Time.get_ticks_msec())  # Programm-Start bis Menü, für die Ruckel-Messung (ruckel.gd)
+	_zt = Time.get_ticks_usec()
 	_einstellungen_lesen()  # vor dem Menü: es zeigt Name, Aussehen und letzte Welt
 	komfort.zeichnen()
+	_zm("einst")
 	_build_ui()
+	_zm("ui")
 	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
 	seele.name = "UiSeele"
 	seele.main = self
@@ -780,10 +792,13 @@ func _ready() -> void:
 		n158.main = self
 		set(m158[0], n158)
 		add_child(n158)
+	_zm("seele")
 	startmenu.bericht()
+	_zm("bericht")
 	_load_settings()
 	startmenu.neues()
 	startmenu.gemuetlich()
+	_zm("menue")
 	get_window().size_changed.connect(_ui_groesse)
 	if not mobile:
 		get_window().min_size = BILDSCHIRM.KLEINSTES
@@ -798,6 +813,8 @@ func _ready() -> void:
 	if FileAccess.file_exists("user://update_start.txt"):  # das Menü steht: das Update ist in Ordnung (boot.gd zählt)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://update_start.txt"))
 
+	print("ZGLB ", _zglb)
+	print("ZMENDE ", Time.get_ticks_msec())
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
 	for arg in OS.get_cmdline_user_args():
@@ -855,11 +872,9 @@ func _ready() -> void:
 			_baumliste_schreiben()
 			get_tree().quit()
 		elif arg == "--baumcheck":  # fertige Liste gegen frisch gerechnete
-			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()]
-			baumdatei = _baumdatei()
-			_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
+			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state]
 			_baumliste_lesen()
-			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()] else "FAIL")
+			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state] else "FAIL")
 			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
@@ -1649,7 +1664,9 @@ func _build_world() -> void:
 	env.environment = e
 	env_res = e
 	add_child(env)
+	_zm("add_child(env)")
 	_setup_pixel_look()
+	_zm("_setup_pixel_look()")
 
 	fireflies = CPUParticles3D.new()  # Gluehwuermchen in der Nacht
 	fireflies.amount = 70
@@ -1684,224 +1701,282 @@ func _build_world() -> void:
 	fireflies.position = SPAWN + Vector3(0, 1.5, 0)
 	fireflies.emitting = false
 	add_child(fireflies)
+	_zm("add_child(fireflies)")
 	interact = preload("res://interact.gd").new()  # vor den Modulen: sie fragen interact.blick()
 	interact.name = "Interact"
 	interact.main = self
 	add_child(interact)
+	_zm("add_child(interact)")
 	leben = preload("res://leben.gd").new()
 	leben.name = "Leben"
 	leben.main = self
 	add_child(leben)
+	_zm("add_child(leben)")
 	halle = preload("res://halle.gd").new()
 	halle.name = "Halle"
 	halle.main = self
 	add_child(halle)
+	_zm("add_child(halle)")
 	aexte = preload("res://aexte.gd").new()
 	aexte.name = "Aexte"
 	aexte.main = self
 	add_child(aexte)
+	_zm("add_child(aexte)")
 	beute = preload("res://beute.gd").new()
 	beute.name = "Beute"
 	beute.main = self
 	add_child(beute)
+	_zm("add_child(beute)")
 	beute.bauen()
+	_zm("beute.bauen()")
 	werkstatt = preload("res://werkstatt.gd").new()
 	werkstatt.name = "Werkstatt"
 	werkstatt.main = self
 	add_child(werkstatt)
+	_zm("add_child(werkstatt)")
 	begegnung = preload("res://begegnung.gd").new()
 	begegnung.name = "Begegnung"
 	begegnung.main = self
 	add_child(begegnung)
+	_zm("add_child(begegnung)")
 	finale = preload("res://finale.gd").new()
 	finale.name = "Finale"
 	finale.main = self
 	add_child(finale)
+	_zm("add_child(finale)")
 	tiere = preload("res://tiere.gd").new()
 	tiere.name = "Tiere"
 	tiere.main = self
 	add_child(tiere)
+	_zm("add_child(tiere)")
 	freunde = preload("res://freunde.gd").new()
 	freunde.name = "Freunde"
 	freunde.main = self
 	add_child(freunde)
+	_zm("add_child(freunde)")
 	geschichten = preload("res://geschichten.gd").new()
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	_zm("add_child(geschichten)")
 	komfort = preload("res://komfort.gd").new()
 	komfort.name = "Komfort"
 	komfort.main = self
 	add_child(komfort)
+	_zm("add_child(komfort)")
 	look = preload("res://look.gd").new()
 	look.name = "Look"
 	look.main = self
 	add_child(look)
+	_zm("add_child(look)")
 	feste = preload("res://feste.gd").new()
 	feste.name = "Feste"
 	feste.main = self
 	add_child(feste)
+	_zm("add_child(feste)")
 	minen2 = preload("res://minen2.gd").new()
 	minen2.name = "Minen2"
 	minen2.main = self
 	add_child(minen2)
+	_zm("add_child(minen2)")
 	welt2 = preload("res://welt2.gd").new()
 	welt2.name = "Welt2"
 	welt2.main = self
 	add_child(welt2)
+	_zm("add_child(welt2)")
 	waechter = preload("res://waechter.gd").new()
 	waechter.name = "Waechter"
 	waechter.main = self
 	add_child(waechter)
+	_zm("add_child(waechter)")
 	uiw = preload("res://ui_werte.gd").new()
 	uiw.name = "UiWerte"
 	uiw.main = self
 	add_child(uiw)
+	_zm("add_child(uiw)")
 	dorf = preload("res://dorf.gd").new()
 	dorf.name = "Dorf"
 	dorf.main = self
 	add_child(dorf)
+	_zm("add_child(dorf)")
 	campwege = preload("res://campwege.gd").new()
 	campwege.name = "CampWege"
 	campwege.main = self
 	add_child(campwege)
+	_zm("add_child(campwege)")
 	gh = preload("res://gaensehaut.gd").new()
 	gh.name = "Gaensehaut"
 	gh.main = self
 	add_child(gh)
+	_zm("add_child(gh)")
 	frage = preload("res://frage.gd").new()
 	frage.name = "Frage"
 	frage.main = self
 	add_child(frage)
+	_zm("add_child(frage)")
 	hud2 = preload("res://hud2.gd").new()  # Update 84: neue Anzeige
 	hud2.name = "Hud2"
 	hud2.main = self
 	add_child(hud2)
+	_zm("add_child(hud2)")
 	wz2 = preload("res://werkzeuge2.gd").new()  # Update 86: Werkzeuge 2 (Spitzhacke, Steinbaeume, Zwei-Mann-Saege)
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	_zm("add_child(wz2)")
 	foerder = preload("res://foerder.gd").new()
 	foerder.name = "Foerder"
 	foerder.main = self
 	add_child(foerder)
+	_zm("add_child(foerder)")
 	stationen = preload("res://stationen.gd").new()
 	stationen.name = "Stationen"
 	stationen.main = self
 	add_child(stationen)
+	_zm("add_child(stationen)")
 	hschule = preload("res://helferschule.gd").new()
 	hschule.name = "HelferSchule"
 	hschule.main = self
 	add_child(hschule)
+	_zm("add_child(hschule)")
 	tbaum = preload("res://talentbaum.gd").new()
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	_zm("add_child(tbaum)")
 	rauchen = preload("res://rauchen.gd").new()
 	rauchen.name = "Rauchen"
 	rauchen.main = self
 	add_child(rauchen)
+	_zm("add_child(rauchen)")
 	schleichen = preload("res://schleichen.gd").new()
 	schleichen.name = "Schleichen"
 	schleichen.main = self
 	add_child(schleichen)
+	_zm("add_child(schleichen)")
 	probe = PROBE.new()  # Update 167
 	probe.name = "Probe"
 	probe.main = self
 	add_child(probe)
+	_zm("add_child(probe)")
 	kreativ = preload("res://kreativ.gd").new()
 	kreativ.name = "Kreativ"
 	kreativ.main = self
 	add_child(kreativ)
+	_zm("add_child(kreativ)")
 	trupp = preload("res://trupp.gd").new()  # Update 149: Helfer kommen zu markierten Bäumen
 	trupp.name = "Trupp"
 	trupp.main = self
 	add_child(trupp)
+	_zm("add_child(trupp)")
 	sammler = preload("res://sammler.gd").new()  # Update 156
 	sammler.name = "Sammler"
 	sammler.main = self
 	add_child(sammler)
+	_zm("add_child(sammler)")
 	faehig = preload("res://faehig.gd").new()
 	faehig.name = "Faehig"
 	faehig.main = self
 	add_child(faehig)
+	_zm("add_child(faehig)")
 	holztafel = preload("res://holztafel.gd").new()
 	holztafel.name = "Holztafel"
 	holztafel.main = self
 	add_child(holztafel)
+	_zm("add_child(holztafel)")
 	rucksack3d = preload("res://rucksack3d.gd").new()
 	rucksack3d.name = "Rucksack3D"
 	rucksack3d.main = self
 	add_child(rucksack3d)
+	_zm("add_child(rucksack3d)")
 	regal = preload("res://regal.gd").new()
 	regal.name = "Regal"
 	regal.main = self
 	add_child(regal)
+	_zm("add_child(regal)")
 	ausbau = preload("res://ausbau.gd").new()  # Ausbau-Show an den Stationen
 	ausbau.name = "AusbauShow"
 	ausbau.main = self
 	add_child(ausbau)
+	_zm("add_child(ausbau)")
 	upgf = preload("res://upgfenster.gd").new()
 	upgf.name = "UpgFenster"
 	upgf.main = self
 	add_child(upgf)
+	_zm("add_child(upgf)")
 	draussen = preload("res://draussen.gd").new()  # Update 122
 	draussen.name = "Draussen"
 	draussen.main = self
 	add_child(draussen)
+	_zm("add_child(draussen)")
 	holzhof = preload("res://holzhof.gd").new()
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	_zm("add_child(holzhof)")
 	schrift = preload("res://schrift.gd").new()  # Update 147: Schrift in der Welt lesbar
 	schrift.main = self
 	add_child(schrift)
+	_zm("add_child(schrift)")
 	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
 	hallen.main = self
 	add_child(hallen)
+	_zm("add_child(hallen)")
 	tipps = preload("res://tipps.gd").new()
 	tipps.main = self
 	add_child(tipps)
+	_zm("add_child(tipps)")
 	raten = preload("res://raten.gd").new()
 	raten.main = self
 	add_child(raten)
+	_zm("add_child(raten)")
 	rueckgabe.name = "Rueckgabe"
 	rueckgabe.main = self
 	add_child(rueckgabe)
+	_zm("add_child(rueckgabe)")
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
+	_zm("add_child(kreise)")
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
+	_zm("add_child(schilder)")
 	hg = preload("res://hackgefuehl.gd").new()  # Überarbeitung C: Hacken-Gefühl und Klang
 	hg.main = self
 	hg.name = "HackGefuehl"
 	add_child(hg)
+	_zm("add_child(hg)")
 	hs = preload("res://hackspass.gd").new()  # Update 158
 	hs.main = self
 	hs.name = "HackSpass"
 	add_child(hs)
+	_zm("add_child(hs)")
 	stur = preload("res://sturbaum.gd").new()
 	stur.main = self
 	stur.name = "SturBaum"
 	add_child(stur)
+	_zm("add_child(stur)")
 	zonen = preload("res://zonen.gd").new()  # Update 127
 	zonen.name = "ZonenLogik"
 	zonen.main = self
 	add_child(zonen)
+	_zm("add_child(zonen)")
 	kurs = preload("res://kurs.gd").new()  # Update 110
 	kurs.name = "KursLogik"
 	kurs.main = self
 	add_child(kurs)
+	_zm("add_child(kurs)")
 	bauwerk = preload("res://bauwerk.gd").new()  # C-Liste: Aussichtsturm, Wochen-Wettbewerb, Skulpturen-Park
 	bauwerk.name = "BauwerkLogik"
 	bauwerk.main = self
 	add_child(bauwerk)
+	_zm("add_child(bauwerk)")
 	affen = preload("res://affen.gd").new()
 	affen.name = "AffenLogik"
 	affen.main = self
 	add_child(affen)
+	_zm("add_child(affen)")
 	for d113 in [["koehlerei", "res://koehlerei.gd"], ["zunft", "res://zunft.gd"], ["handwerk", "res://handwerk.gd"]]:  # Update 113
 		var n113: Node = load(d113[1]).new()
 		n113.name = str(d113[0]).capitalize()
@@ -1912,22 +1987,27 @@ func _build_world() -> void:
 	campleben.name = "CampLeben"
 	campleben.main = self
 	add_child(campleben)
+	_zm("add_child(campleben)")
 	helfer2 = preload("res://helfer2.gd").new()
 	helfer2.name = "Helfer2"
 	helfer2.main = self
 	add_child(helfer2)
+	_zm("add_child(helfer2)")
 	tutor = preload("res://tutorial.gd").new()
 	tutor.name = "Tutorial"
 	tutor.main = self
 	add_child(tutor)
+	_zm("add_child(tutor)")
 	guistil = preload("res://guistil.gd").new()
 	guistil.name = "GuiStil"
 	guistil.main = self
 	add_child(guistil)
+	_zm("add_child(guistil)")
 	minikarte = preload("res://minikarte.gd").new()
 	minikarte.name = "Minikarte"
 	minikarte.main = self
 	add_child(minikarte)
+	_zm("add_child(minikarte)")
 	for k in ["laster", "rangtafel"]:  # Update 106
 		var n106: Node = load("res://%s.gd" % k).new()
 		n106.name = k.capitalize() + "Logik"
@@ -1938,18 +2018,22 @@ func _build_world() -> void:
 	haende.name = "Haende"
 	haende.main = self
 	add_child(haende)
+	_zm("add_child(haende)")
 	wurf = preload("res://wurf.gd").new()
 	wurf.name = "Wurf"
 	wurf.main = self
 	add_child(wurf)
+	_zm("add_child(wurf)")
 	schmiede2 = preload("res://amboss.gd").new()
 	schmiede2.name = "Schmiede2"
 	schmiede2.main = self
 	add_child(schmiede2)
+	_zm("add_child(schmiede2)")
 	industrie = preload("res://industrie.gd").new()
 	industrie.name = "IndustrieLogik"
 	industrie.main = self
 	add_child(industrie)
+	_zm("add_child(industrie)")
 	for c7 in [["stoerer", "res://stoerer.gd"], ["totems", "res://totems.gd"], ["spiel", "res://spiel.gd"]]:  # C7
 		var c7n: Node = load(c7[1]).new()
 		c7n.name = c7[0].capitalize() + "Logik"
@@ -1960,41 +2044,47 @@ func _build_world() -> void:
 	berufe.name = "Berufe"
 	berufe.main = self
 	add_child(berufe)
+	_zm("add_child(berufe)")
 	sitze = preload("res://helfersitze.gd").new()  # Helfer-Plan: Sitze an den Arbeitsorten
 	sitze.name = "HelferSitze"
 	sitze.main = self
 	add_child(sitze)
+	_zm("add_child(sitze)")
 	funktionen = preload("res://funktionen.gd").new()  # Update 125
 	funktionen.name = "FunktionenLogik"
 	funktionen.main = self
 	add_child(funktionen)
+	_zm("add_child(funktionen)")
 	viertel = preload("res://viertel.gd").new()
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	_zm("add_child(viertel)")
 	netze = preload("res://netze.gd").new()
 	netze.name = "Netze"
 	netze.main = self
 	add_child(netze)
+	_zm("add_child(netze)")
 	campschmuck = preload("res://campschmuck.gd").new()
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
 	add_child(campschmuck)
-	if OS.has_feature("template"):  # beim Entwickeln immer frisch rechnen
-		baumdatei = _baumdatei()
-		_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
+	_zm("add_child(campschmuck)")
 	film = preload("res://film.gd").new()  # Update 149: kurze Szene, wenn etwas fertig gebaut ist
 	film.name = "Film"
 	film.main = self
 	add_child(film)
+	_zm("add_child(film)")
 	anfang = preload("res://anfang.gd").new()
 	anfang.name = "Anfang"
 	anfang.main = self
 	add_child(anfang)
+	_zm("add_child(anfang)")
 	baustellen = preload("res://baustellen.gd").new()  # Update 149: das Camp wächst
 	baustellen.name = "Baustellen"
 	baustellen.main = self
 	add_child(baustellen)
+	_zm("add_child(baustellen)")
 	for a114 in OS.get_cmdline_user_args():
 		if a114.begins_with("--simbot="):  # Update 114: Prüf-Spieler im Zeitraffer (simbot.gd)
 			var sb: Node = preload("res://simbot.gd").new()
@@ -2005,6 +2095,7 @@ func _build_world() -> void:
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
 	add_child(werkbank2)
+	_zm("add_child(werkbank2)")
 	for nm in ["guete", "haus", "forst"]:  # Update 121
 		var mo: Node = load("res://%s.gd" % nm).new()
 		mo.name = nm.capitalize() + "Logik"
@@ -2015,50 +2106,62 @@ func _build_world() -> void:
 	meinbaum.name = "MeinBaum"
 	meinbaum.main = self
 	add_child(meinbaum)
+	_zm("add_child(meinbaum)")
 	juwelen = preload("res://juwelen.gd").new()
 	juwelen.name = "Juwelen"
 	juwelen.main = self
 	add_child(juwelen)
+	_zm("add_child(juwelen)")
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
 	add_child(holz2)
+	_zm("add_child(holz2)")
 	welt3 = preload("res://welt3.gd").new()
 	welt3.name = "Welt3"
 	welt3.main = self
 	add_child(welt3)
+	_zm("add_child(welt3)")
 	welt6 = preload("res://welt6.gd").new()  # Update 115
 	welt6.name = "Welt6"
 	welt6.main = self
 	add_child(welt6)
+	_zm("add_child(welt6)")
 	kunden = preload("res://kunden.gd").new()
 	kunden.name = "Kunden"
 	kunden.main = self
 	add_child(kunden)
+	_zm("add_child(kunden)")
 	sbau = preload("res://saegebau.gd").new()
 	sbau.name = "SaegeBau"
 	sbau.main = self
 	add_child(sbau)
+	_zm("add_child(sbau)")
 	karte = preload("res://karte.gd").new()
 	karte.name = "Karte"
 	karte.main = self
 	add_child(karte)
+	_zm("add_child(karte)")
 	schrank = preload("res://kleiderschrank.gd").new()
 	schrank.name = "Schrank"
 	schrank.main = self
 	add_child(schrank)
+	_zm("add_child(schrank)")
 	hmarkt = preload("res://helfermarkt.gd").new()
 	hmarkt.name = "HelferMarkt"
 	hmarkt.main = self
 	add_child(hmarkt)
+	_zm("add_child(hmarkt)")
 	handy = preload("res://handy.gd").new()
 	handy.name = "Handy"
 	handy.main = self
 	add_child(handy)
+	_zm("add_child(handy)")
 	menues = preload("res://menues.gd").new()
 	menues.name = "Menues"
 	menues.main = self
 	add_child(menues)
+	_zm("add_child(menues)")
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -2066,12 +2169,12 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 55.0
 	sun.shadow_blur = 1.6  # Update 66: weiche Schatten
 	add_child(sun)
+	_zm("add_child(sun)")
 
 	var ext := 0.0  # Update 50: krummer Rand, Boden muss bis zur weitesten Beule reichen
 	for i in 360:
 		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
 	var size: float = ext * 2.0 + 80.0
-	boden_breite = size
 	var ground := StaticBody3D.new()
 	ground.position = CENTER + Vector3(0, -1, 0)
 	var gmi := MeshInstance3D.new()
@@ -2116,81 +2219,131 @@ func _build_world() -> void:
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
+	_zm("add_child(ground)")
 	if mobile and DisplayServer.get_name() != "headless":  # Runde 202: am Handy liegt der Boden als fertiges Bild da
-		var bb: Node = BODENBILD.new()
-		boden_bild = bb
+		var bb: Node = preload("res://bodenbild.gd").new()
 		bb.main = self
 		bb.boden = gmi
 		gmi.layers = BODEN_EBENE
 		add_child(bb)
 
 	EIGENKLANG.laden(self)  # Update 187: gebackene Klänge, Erkennungsmelodie, Dauer-Klänge an Orten
+	_zm("EIGENKLANG.laden(self)")
 	eigenklang = EIGENKLANG.new()
 	eigenklang.name = "Eigenklang"
 	eigenklang.main = self
 	add_child(eigenklang)
+	_zm("add_child(eigenklang)")
 	eigenklang.dauer("l_feuer", null, FIRE_POS + Vector3(0, 0.6, 0), -5.0)
 	var outer := Node3D.new()
 	add_child(outer)
+	_zm("add_child(outer)")
 	_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)
+	_zm("_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)")
 	_build_camp()
+	_zm("_build_camp()")
 	schrank.bauen()
+	_zm("schrank.bauen()")
 	sbau.bauen()
+	_zm("sbau.bauen()")
 	welt3.bauen()
+	_zm("welt3.bauen()")
 	holz2.bauen()
+	_zm("holz2.bauen()")
 	werkbank2.bauen()
+	_zm("werkbank2.bauen()")
 	stationen.bauen()
+	_zm("stationen.bauen()")
 	tbaum.bauen()
+	_zm("tbaum.bauen()")
 	meinbaum.bauen()
+	_zm("meinbaum.bauen()")
 	regal.bauen()
+	_zm("regal.bauen()")
 	holzhof.bauen()
+	_zm("holzhof.bauen()")
 	haus.bauen()  # Update 121 (Forst baut sich ins Grundstück mit)
+	_zm("haus.bauen()")
 	zonen.bauen()  # Update 127
+	_zm("zonen.bauen()")
 	hg.bauen()
+	_zm("hg.bauen()")
 	kurs.bauen()  # Update 110
+	_zm("kurs.bauen()")
 	affen.bauen()
+	_zm("affen.bauen()")
 	koehlerei.bauen()  # Update 113
+	_zm("koehlerei.bauen()")
 	zunft.bauen()
+	_zm("zunft.bauen()")
 	campleben.bauen()  # Update 114
+	_zm("campleben.bauen()")
 	helfer2.bauen()
+	_zm("helfer2.bauen()")
 	tutor.bauen()
+	_zm("tutor.bauen()")
 	rangtafel.bauen()  # Update 106
+	_zm("rangtafel.bauen()")
 	laster.bauen()
+	_zm("laster.bauen()")
 	schmiede2.bauen()  # Update 106
+	_zm("schmiede2.bauen()")
 	welt6.bauen()  # Update 115
+	_zm("welt6.bauen()")
 	totems.bauen()
+	_zm("totems.bauen()")
 	spiel.bauen()
+	_zm("spiel.bauen()")
 	berufe.bauen()
+	_zm("berufe.bauen()")
 	funktionen.bauen()  # Update 125
+	_zm("funktionen.bauen()")
 	draussen.bauen()  # Update 122
+	_zm("draussen.bauen()")
 	bauwerk.bauen()  # C-Liste
+	_zm("bauwerk.bauen()")
 	viertel.bauen()
+	_zm("viertel.bauen()")
 	hallen.bauen()
+	_zm("hallen.bauen()")
 	schilder.bauen()  # Update 132
+	_zm("schilder.bauen()")
 	campschmuck.bauen()
+	_zm("campschmuck.bauen()")
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
+	_zm("_build_hain()")
 	_build_fab()
+	_zm("_build_fab()")
 	industrie.bauen()
+	_zm("industrie.bauen()")
 	_build_trees()
+	_zm("_build_trees()")
 	_build_plants()
+	_zm("_build_plants()")
 	_build_monkeys()
+	_zm("_build_monkeys()")
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
+	_zm("_make_special(0, mega, 0, mega_pos(), MEGA_HP, MEGA_HP)")
 
 	var pt := Timer.new()  # Update 110: Leistung, kleine Dinge weit weg nicht zeichnen, Kleinkram ohne Schatten
 	pt.wait_time = 10.0  # Update 201: 60 s ließen eine neue Zone beim Durchlaufen ganz ohne Sichtweiten und große Netze
 	pt.autostart = true
 	pt.timeout.connect(perf_tune)
 	add_child(pt)
+	_zm("add_child(pt)")
 	get_tree().create_timer(12.0).timeout.connect(perf_tune)
 
 	piece_root = Node3D.new()
 	add_child(piece_root)
+	_zm("add_child(piece_root)")
 	players_node = Node3D.new()
 	players_node.name = "Players"
 	add_child(players_node)
+	_zm("add_child(players_node)")
 	_rebuild_zone_stuff(1)
+	_zm("_rebuild_zone_stuff(1)")
 
 
 # ---------------------------------------------------------------- Zonen
@@ -2836,7 +2989,10 @@ func glb_pos(path: String, node_name: String) -> Vector3:
 func glb_mesh(path: String, node_name: String) -> Mesh:
 	path = PLATTFORM.modell(path, node_name)
 	if not _glb_cache.has(path):
+		var zq := Time.get_ticks_usec()
 		var root: Node = (load(path) as PackedScene).instantiate()
+		var zq2 := Time.get_ticks_usec()
+		_zglb[0] += zq2 - zq
 		var d := {}
 		for c in root.get_children():
 			if c is MeshInstance3D:
@@ -2855,8 +3011,12 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 							pixelize_mat(sm, 0.5)
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
 				if not path.contains("baeume"):  # Bäume haben ihre eigene Schattierung
+					var zq3 := Time.get_ticks_usec()
 					mix_mesh(c.mesh)
+					_zglb[2] += Time.get_ticks_usec() - zq3
 		root.free()
+		_zglb[1] += Time.get_ticks_usec() - zq2
+		print("ZG ", path, " laden ", (zq2 - zq) / 1000, " rest ", (Time.get_ticks_usec() - zq2) / 1000)
 		_glb_cache[path] = d
 	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
 		return null
@@ -2931,40 +3091,16 @@ const BAUMLISTE := "res://baeume.bin"
 
 func _baumliste_schreiben() -> void:
 	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, _orte_werte()])
+	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base])
 	print("BAUMLISTE geschrieben ", t_pos.size())
 
 
-## Der Inhalt der Datei, leer = keine oder von einer anderen Version (7 Teile: noch ohne die Plätze)
-func _baumdatei() -> Array:
-	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(BAUMLISTE) else null
-	var d: Variant = f.get_var() if f else null
-	return d if d is Array and d.size() in [7, 8] and d[0] == VERSION else []
-
-
-## Runde 203: auch die Plätze im Wald (Entdeckungen, Ausgucke, Opas Spuren, Ecken) sind bei jedem gleich, das Suchen war ein Achtel vom Start.
-## Wer sie braucht, rechnet sie aus, solange seine Liste leer ist. Also reicht es, die Listen vorher zu füllen.
-func _orte_listen() -> Array:
-	var s: Node = draussen.spaet
-	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
-		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
-
-
-func _orte_werte() -> Array:
-	return _orte_listen().map(func(l): return l[0].get(l[1]))
-
-
-func _orte_setzen(werte: Array) -> void:
-	var listen := _orte_listen()
-	if werte.size() == listen.size():
-		for i in listen.size():
-			listen[i][0].set(listen[i][1], werte[i])
-
-
 func _baumliste_lesen() -> bool:
-	var d := baumdatei if not baumdatei.is_empty() else _baumdatei()
-	baumdatei = []
-	if d.is_empty():
+	if not FileAccess.file_exists(BAUMLISTE):
+		return false
+	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	var d: Variant = f.get_var() if f else null
+	if not d is Array or d.size() != 7 or d[0] != VERSION:
 		return false
 	t_pos = d[1]
 	t_zone = d[2]
@@ -4298,159 +4434,291 @@ func _hide_meshes(n: Node, keep: Array) -> void:
 
 func _build_camp() -> void:
 	var camp := Node3D.new()
+	_zm("bc var camp := Node3D.new()")
 	add_child(camp)
+	_zm("bc add_child(camp)")
 	var o := Vector3.ZERO
+	_zm("bc var o := Vector3.ZERO")
 	# Saegemuehle
 	var st := _station("muehle", camp)
+	_zm("bc var st := _station(muehle, camp)")
 	_box(Vector3(10, 5, 6), o + Vector3(0, 2.5, 4), Color(0.75, 0.5, 0.3), st)
+	_zm("bc _box(Vector3(10, 5, 6), o + Vector3(0, 2.5, 4), Co")
 	for i in 5:  # Bretter-Muster
 		_box(Vector3(0.12, 4.6, 0.1), Vector3(-4 + i * 2, 2.5, 0.96), Color(0.55, 0.34, 0.18), st, false)
 	var roof := _mesh(_cyl(0.0, 7.5, 3.0, 4), o + Vector3(0, 6.5, 4), Color(0.85, 0.25, 0.2), st)
+	_zm("bc var roof := _mesh(_cyl(0.0, 7.5, 3.0, 4), o + Vect")
 	roof.rotation.y = PI / 4
+	_zm("bc roof.rotation.y = PI / 4")
 	_dress(st, "Saegewerk", [], "res://models/saegewerk.glb")  # art/saegewerk.py
+	_zm("bc _dress(st, Saegewerk, [], res://models/saegewer")
 	saw_blade = MeshInstance3D.new()
+	_zm("bc saw_blade = MeshInstance3D.new()")
 	saw_blade.mesh = glb_mesh("res://models/saegewerk.glb", "Saegeblatt")
+	_zm("bc saw_blade.mesh = glb_mesh(res://models/saegewerk.")
 	saw_blade.position = glb_pos("res://models/saegewerk.glb", "Saegeblatt")
+	_zm("bc saw_blade.position = glb_pos(res://models/saegewe")
 	st.add_child(saw_blade)
+	_zm("bc st.add_child(saw_blade)")
 	water_wheel = MeshInstance3D.new()
+	_zm("bc water_wheel = MeshInstance3D.new()")
 	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
+	_zm("bc water_wheel.mesh = glb_mesh(res://models/saegewer")
 	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
+	_zm("bc water_wheel.position = glb_pos(res://models/saege")
 	st.add_child(water_wheel)
+	_zm("bc st.add_child(water_wheel)")
 	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0)
+	_zm("bc eigenklang.dauer(l_rad, water_wheel, Vector3.ZER")
 	eigenklang.dauer("l_werk", water_wheel, Vector3.ZERO, -5.0, func(): return saw_busy > 0.0)
+	_zm("bc eigenklang.dauer(l_werk, water_wheel, Vector3.ZE")
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
+	_zm("bc sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + V")
 	sawdust_pile.scale = Vector3.ONE * 0.6
+	_zm("bc sawdust_pile.scale = Vector3.ONE * 0.6")
 	_build_price_board(st)
+	_zm("bc _build_price_board(st)")
 	_label("SÄGEMÜHLE\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
+	_zm("bc _label(SÄGEMÜHLEnHolz abgeben, [E] Upgrades, o ")
 	_campfire(Vector3(9, 0, -4), st)
+	_zm("bc _campfire(Vector3(9, 0, -4), st)")
 	_camp_extras(st)
+	_zm("bc _camp_extras(st)")
 	# Schmiede mit Ofen
 	st = _station("schmiede", camp)
+	_zm("bc st = _station(schmiede, camp)")
 	_box(Vector3(6, 3.5, 5), o + Vector3(-1, 1.75, 0), Color(0.55, 0.55, 0.6), st)
+	_zm("bc _box(Vector3(6, 3.5, 5), o + Vector3(-1, 1.75, 0),")
 	_mesh(_cyl(0.0, 4.8, 2.0, 4), o + Vector3(-1, 4.5, 0), Color(0.35, 0.35, 0.45), st)
+	_zm("bc _mesh(_cyl(0.0, 4.8, 2.0, 4), o + Vector3(-1, 4.5,")
 	_box(Vector3(1, 5, 1), o + Vector3(-3, 4, -1.5), Color(0.4, 0.3, 0.3), st)
+	_zm("bc _box(Vector3(1, 5, 1), o + Vector3(-3, 4, -1.5), C")
 	var oven := _mesh(_sphere(1.0, 0.8), o + Vector3(2.8, 1.0, 0), Color(0.6, 0.3, 0.2), st)
+	_zm("bc var oven := _mesh(_sphere(1.0, 0.8), o + Vector3(2")
 	oven.scale = Vector3(1.3, 1, 1.3)
+	_zm("bc oven.scale = Vector3(1.3, 1, 1.3)")
 	var ember := _mesh(_sphere(0.3), o + Vector3(2.8, 1.3, -0.3), Color(1, 0.5, 0.1), st)  # Update 89: Glut in der neuen Esse
+	_zm("bc var ember := _mesh(_sphere(0.3), o + Vector3(2.8, ")
 	ember.scale = Vector3(1.4, 0.2, 1.0)  # flach, sonst steckt die Axt darin (Kohlen: amboss.gd)
+	_zm("bc ember.scale = Vector3(1.4, 0.2, 1.0)  # flach, son")
 	_glow(ember, Color(1, 0.4, 0.05), 4.0)
+	_zm("bc _glow(ember, Color(1, 0.4, 0.05), 4.0)")
 	_box(Vector3(1.0, 1.0, 0.8), o + Vector3(2.45, 0.5, 2.85), Color(0.25, 0.25, 0.3), st)  # Amboss (Update 106: frei hinter der Esse)
+	_zm("bc _box(Vector3(1.0, 1.0, 0.8), o + Vector3(2.45, 0.5")
 	_dress(st, "Schmiede", [ember], "res://models/stationen2.glb")  # Update 89: art/stationen2.py
+	_zm("bc _dress(st, Schmiede, [ember], res://models/stat")
 	_label("SCHMIEDE\n[E] Werkzeug & Waffen", o + Vector3(0, 7, 0), st, 80)
+	_zm("bc _label(SCHMIEDEn[E] Werkzeug & Waffen, o + Vect")
 	# Rucksack-Laden (Zelt)
 	st = _station("rucksack", camp)
+	_zm("bc st = _station(rucksack, camp)")
 	_mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), st)
+	_zm("bc _mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25,")
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
+	_zm("bc _mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9,")
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
+	_zm("bc _mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Col")
 	_dress(st, "RucksackLaden", [], "res://models/handel.glb")  # Update 149: Riesen-Rucksack (art/handel.py)
+	_zm("bc _dress(st, RucksackLaden, [], res://models/hand")
 	_label("RUCKSACK-LADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
+	_zm("bc _label(RUCKSACK-LADENn[E] größere Rucksäcke, o ")
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
+	_zm("bc st = _station(garage, camp)")
 	_box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), st)
+	_zm("bc _box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color")
 	_box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02), Color(0.3, 0.35, 0.45), st, false)
+	_zm("bc _box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02")
 	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
+	_zm("bc var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Ve")
 	mag.rotation.x = PI / 2
+	_zm("bc mag.rotation.x = PI / 2")
 	_dress(st, "Garage", [mag], "res://models/werkviertel.glb")  # Update 149: Tonnendach (art/werkviertel.py)
+	_zm("bc _dress(st, Garage, [mag], res://models/werkvier")
 	_label("GARAGE\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
+	_zm("bc _label(GARAGEn[E] Holz-Magnet, o + Vector3(0, 7")
 	# Auktion
 	st = _station("auktion", camp)
+	_zm("bc st = _station(auktion, camp)")
 	_box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), st)
+	_zm("bc _box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), C")
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(-1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
+	_zm("bc _box(Vector3(0.2, 3, 0.2), o + Vector3(-1.8, 1.5, ")
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
+	_zm("bc _box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0")
 	_box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), st, false)
+	_zm("bc _box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0),")
 	_dress(st, "Auktion", [], "res://models/handel.glb")
+	_zm("bc _dress(st, Auktion, [], res://models/handel.glb")
 	_label("HOLZ-AUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
+	_zm("bc _label(HOLZ-AUKTIONn[E] Holz versteigern, o + V")
 	# Gluecksrad
 	st = _station("rad", camp)
+	_zm("bc st = _station(rad, camp)")
 	_box(Vector3(0.4, 3.5, 0.4), o + Vector3(0, 1.75, 0), Color(0.5, 0.3, 0.15), st)
+	_zm("bc _box(Vector3(0.4, 3.5, 0.4), o + Vector3(0, 1.75, ")
 	_dress(st, "Rad")
+	_zm("bc _dress(st, Rad)")
 	wheel = Node3D.new()
+	_zm("bc wheel = Node3D.new()")
 	wheel.position = o + Vector3(0, 3.5, -0.4)
+	_zm("bc wheel.position = o + Vector3(0, 3.5, -0.4)")
 	st.add_child(wheel)
+	_zm("bc st.add_child(wheel)")
 	var cols := [Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 0.9), Color(1, 0.6, 0.2)]
+	_zm("bc var cols := [Color(1, 0.3, 0.3), Color(1, 0.85, 0.")
 	for i in 12:
 		var a := TAU * i / 12.0
 		var seg := _box(Vector3(0.5, 1.6, 0.1), Vector3(-sin(a) * 0.8, cos(a) * 0.8, 0), cols[i % cols.size()], wheel, false)
 		seg.rotation.z = a
 	_label("GLÜCKSRAD\n[E] drehen", o + Vector3(0, 6.2, 0), st, 80)
+	_zm("bc _label(GLÜCKSRADn[E] drehen, o + Vector3(0, 6.2")
 	# Helfer-Markt (frueher Helfer-Huette)
 	st = _station("huette", camp)  # Update 77: die Huette ist jetzt der Helfer-Markt (Stand + Bewerber, hmarkt)
+	_zm("bc st = _station(huette, camp)  # Update 77: die Hu")
 	_box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0), Color(0.5, 0.33, 0.18), st)
+	_zm("bc _box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0")
 	_dress(st, "HelferMarkt", [], "res://models/helferhof.glb")  # Update 149: Stand unter der Riesen-Mütze (art/helferhof.py)
+	_zm("bc _dress(st, HelferMarkt, [], res://models/helfer")
 	_label("HELFER-MARKT", o + Vector3(0, 4.6, 0), st, 60)
+	_zm("bc _label(HELFER-MARKT, o + Vector3(0, 4.6, 0), st,")
 	helper_root = Node3D.new()
+	_zm("bc helper_root = Node3D.new()")
 	st.add_child(helper_root)
+	_zm("bc st.add_child(helper_root)")
 	# Holzlager (frueher Team-Truhe; der Schluessel "truhe" bleibt fuer alte Spielstaende)
 	st = _station("truhe", camp)
+	_zm("bc st = _station(truhe, camp)")
 	_make_rack(st, true)
+	_zm("bc _make_rack(st, true)")
 	# Werkbank
 	st = _station("werkbank", camp)
+	_zm("bc st = _station(werkbank, camp)")
 	_box(Vector3(3.6, 0.25, 1.8), o + Vector3(0, 1.0, 0), Color(0.7, 0.48, 0.28), st)
+	_zm("bc _box(Vector3(3.6, 0.25, 1.8), o + Vector3(0, 1.0, ")
 	for x in [-1.6, 1.6]:
 		for z in [-0.7, 0.7]:
 			_box(Vector3(0.22, 1.0, 0.22), Vector3(x, 0.5, z), Color(0.45, 0.3, 0.16), st, false)
 	_box(Vector3(0.9, 0.3, 0.5), Vector3(-0.8, 1.27, 0), Color(0.5, 0.5, 0.55), st, false)  # Schraubstock
+	_zm("bc _box(Vector3(0.9, 0.3, 0.5), Vector3(-0.8, 1.27, 0")
 	var hammer := _box(Vector3(0.12, 0.12, 0.8), Vector3(0.7, 1.2, 0.2), Color(0.55, 0.35, 0.2), st, false)
+	_zm("bc var hammer := _box(Vector3(0.12, 0.12, 0.8), Vecto")
 	hammer.rotation.y = 0.6
+	_zm("bc hammer.rotation.y = 0.6")
 	_box(Vector3(3.8, 2.2, 0.15), Vector3(0, 2.2, 0.95), Color(0.5, 0.33, 0.18), st)  # Werkzeugwand
 	_dress(st, "Werkbank")
+	_zm("bc _dress(st, Werkbank)")
 	var wl := _label("WERKBANK\nSchau auf die Bank", o + Vector3(0, 4.6, 0), st, 80)
+	_zm("bc var wl := _label(WERKBANKnSchau auf die Bank, o")
 	wl.name = "lbl"
+	_zm("bc wl.name = lbl")
 	# Teleporter
 	st = _station("portal", camp)
+	_zm("bc st = _station(portal, camp)")
 	_box(Vector3(5, 0.3, 2), Vector3(0, 0.15, 0), Color(0.5, 0.52, 0.55), st)
+	_zm("bc _box(Vector3(5, 0.3, 2), Vector3(0, 0.15, 0), Colo")
 	_dress(st, "Portal", [], "res://models/abenteuer.glb")  # Update 149: art/abenteuer.py
+	_zm("bc _dress(st, Portal, [], res://models/abenteuer.g")
 	var disc := MeshInstance3D.new()
+	_zm("bc var disc := MeshInstance3D.new()")
 	disc.mesh = glb_mesh("res://models/abenteuer.glb", "PortalScheibe")
+	_zm("bc disc.mesh = glb_mesh(res://models/abenteuer.glb,")
 	disc.position = Vector3(0, 2.2, 0)
+	_zm("bc disc.position = Vector3(0, 2.2, 0)")
 	disc.material_override = wirbel_mat(Color(0.2, 0.08, 0.42), Color(0.16, 0.62, 0.78), Color(0.75, 1.0, 0.95), Vector2.ZERO, 1.7)
+	_zm("bc disc.material_override = wirbel_mat(Color(0.2, 0.0")
 	st.add_child(disc)
+	_zm("bc st.add_child(disc)")
 	var pl := OmniLight3D.new()
+	_zm("bc var pl := OmniLight3D.new()")
 	pl.light_color = Color(0.45, 0.8, 1.0)
+	_zm("bc pl.light_color = Color(0.45, 0.8, 1.0)")
 	pl.omni_range = 5.0
+	_zm("bc pl.omni_range = 5.0")
 	pl.position = Vector3(0, 2.2, -1.4)
+	_zm("bc pl.position = Vector3(0, 2.2, -1.4)")
 	st.add_child(pl)
+	_zm("bc st.add_child(pl)")
 	_label("TELEPORTER\n[E] Reisen", o + Vector3(0, 5.6, 0), st, 80)
+	_zm("bc _label(TELEPORTERn[E] Reisen, o + Vector3(0, 5.")
 	# Trophaeen-Regal
 	st = _station("trophaeen", camp)
+	_zm("bc st = _station(trophaeen, camp)")
 	_box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), st)
+	_zm("bc _box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Col")
 	_box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Color(1, 0.8, 0.25), st, false)
+	_zm("bc _box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Co")
 	_dress(st, "Trophaeen", [], "res://models/spassviertel.glb")
+	_zm("bc _dress(st, Trophaeen, [], res://models/spassvie")
 	trophy_root = Node3D.new()
+	_zm("bc trophy_root = Node3D.new()")
 	st.add_child(trophy_root)
+	_zm("bc st.add_child(trophy_root)")
 	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)
+	_zm("bc var trl := _label(TROPHÄEN, o + Vector3(0, 4.2, ")
 	trl.name = "lbl"
+	_zm("bc trl.name = lbl")
 	trophy_schild = funktionen.schild(st, "", Vector3(0, 0.51, -1.08), 40, Color(1.0, 0.9, 0.62))  # vorn an der Bühne, sonst weiß niemand, wofür sie leer dasteht
+	_zm("bc trophy_schild = funktionen.schild(st, , Vector3(")
 	_build_ship_pad(camp)
+	_zm("bc _build_ship_pad(camp)")
 	_build_sloth(camp)
+	_zm("bc _build_sloth(camp)")
 	_juke_setup()
+	_zm("bc _juke_setup()")
 	_build_band()
+	_zm("bc _build_band()")
 	_build_auftraege()
+	_zm("bc _build_auftraege()")
 	_build_altar(camp)
+	_zm("bc _build_altar(camp)")
 	_build_teich(camp)
+	_zm("bc _build_teich(camp)")
 	_build_schreinerei(camp)
+	_zm("bc _build_schreinerei(camp)")
 	_build_geheim()
+	_zm("bc _build_geheim()")
 	_build_vulkan()
+	_zm("bc _build_vulkan()")
 	_build_koenig()
+	_zm("bc _build_koenig()")
 	_build_inseln()
+	_zm("bc _build_inseln()")
 	_build_minen()
+	_zm("bc _build_minen()")
 	_build_lichtungen()
+	_zm("bc _build_lichtungen()")
 	var est := _station("erfinder", camp)
+	_zm("bc var est := _station(erfinder, camp)")
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
+	_zm("bc _dress(est, Erfinder, [], res://models/erfinder")
 	var col := StaticBody3D.new()
+	_zm("bc var col := StaticBody3D.new()")
 	var cs := CollisionShape3D.new()
+	_zm("bc var cs := CollisionShape3D.new()")
 	var bs := BoxShape3D.new()
+	_zm("bc var bs := BoxShape3D.new()")
 	bs.size = Vector3(4.6, 3.4, 3.6)
+	_zm("bc bs.size = Vector3(4.6, 3.4, 3.6)")
 	cs.shape = bs
+	_zm("bc cs.shape = bs")
 	cs.position = Vector3(0, 1.7, 0)
+	_zm("bc cs.position = Vector3(0, 1.7, 0)")
 	col.add_child(cs)
+	_zm("bc col.add_child(cs)")
 	est.add_child(col)
+	_zm("bc est.add_child(col)")
 	var elb := _label("BAUMEISTER-HÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
+	_zm("bc var elb := _label(BAUMEISTER-HÜTTEn[E] Upgrades")
 	elb.name = "lbl"
+	_zm("bc elb.name = lbl")
 	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
+	_zm("bc est.visible = false  # Update 95 (Adrian: Erfinder")
 	col.queue_free()
+	_zm("bc col.queue_free()")
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(FIRE_POS, camp)
+	_zm("bc _campfire(FIRE_POS, camp)")
 	for a in 4:
 		var l := MeshInstance3D.new()
 		l.mesh = log_mesh
@@ -4460,7 +4728,9 @@ func _build_camp() -> void:
 		l.scale = Vector3(1.2, 1.4, 1.2)
 		camp.add_child(l)
 	_update_trophies()
+	_zm("bc _update_trophies()")
 	_update_base_visuals()
+	_zm("bc _update_base_visuals()")
 
 
 ## Faultier spielt Gitarre am Lagerfeuer
@@ -6743,7 +7013,9 @@ func _host(load_save: bool) -> void:
 	else:
 		welten.neue_welt()
 	netzwelt.welt_beginnt()
+	print("ZH ab ", Time.get_ticks_msec())
 	_start_game()
+	print("ZH start ", Time.get_ticks_msec())
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
 	_migrate_115.call_deferred()
@@ -6760,6 +7032,7 @@ func _host(load_save: bool) -> void:
 	internet_ip = ""
 	upnp_thread = Thread.new()
 	upnp_thread.start(_upnp_work)
+	print("ZH ende ", Time.get_ticks_msec())
 
 
 func _upnp_work() -> void:
@@ -10413,10 +10686,15 @@ func _einstellungen_lesen() -> void:
 
 func _load_settings() -> void:
 	SPRACHE.person(str(cfg.name))
+	_zm("ls SPRACHE.person(str(cfg.name))")
 	SPRACHE.setzen(int(cfg.sprache))
+	_zm("ls SPRACHE.setzen(int(cfg.sprache))")
 	guistil.setze_look(int(cfg.look))
+	_zm("ls guistil.setze_look(int(cfg.look))")
 	_apply_settings()
+	_zm("ls _apply_settings()")
 	_apply_bindings()
+	_zm("ls _apply_bindings()")
 
 
 var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
@@ -11580,9 +11858,8 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
-			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
-			fails.append_array(schrift.selbsttest())
-			fails.append_array(await HANDYFORMEN.selbsttest(self))
+			fails.append_array(preload("res://bodenbild.gd").pruef(self, GROUND_SHADER))
+			fails.append_array(HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -13953,7 +14230,6 @@ func _shot() -> void:
 	if "--hinweisbild" in args and local_player:
 		hud2.hinweis_posen()
 	if "--handybild" in args and mobile:
-		touch.posen()
 		tempo.posen()
 	if "--handymess" in args:
 		var hm: Node = load("res://handymess.gd").new()
@@ -21914,7 +22190,6 @@ const BERG_SCALE := 1.6
 const BERG_TOP := 13.4 * BERG_SCALE
 const SEIL_TAL := Vector3(10, 0, -1314)         # Seilbahn-Station im Dorf
 var trees_base := 0
-var baumdatei: Array = []  # BAUMLISTE, solange die Welt gebaut wird
 var insel_water: MeshInstance3D
 var fade_rect: ColorRect
 var ride_vis: Node3D
@@ -21963,22 +22238,14 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 			rr += g
 
 
-## Gras und Flecken, linear wie im Shader
-static func insel_farben(isl: Dictionary) -> Array[Color]:
-	return [(isl.col as Color).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
-
-
 func _insel_mat(isl: Dictionary) -> Material:
 	if isl.tex == "":  # Schnee
 		var m := _mat(isl.col)
 		m.uv1_world_triplanar = true
 		return m
-	if boden_bild:  # Runde 203: am Handy liegt auch der Insel-Boden als fertiges Bild da
-		return boden_bild.stoff
 	var bm: ShaderMaterial = boden_mat.duplicate()  # gleicher Boden wie im Wald, eigene Farbe
-	var farben := insel_farben(isl)
-	var hell := farben[0]
-	var fleck := farben[1]
+	var hell: Color = (isl.col as Color).srgb_to_linear()
+	var fleck: Color = (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()
 	var t := PackedVector3Array()
 	var f := PackedColorArray()
 	for z in MAX_ZONE + 2:

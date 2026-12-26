@@ -268,8 +268,6 @@ func ladebild() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
-	if main.HANDYFORMEN.erster_start(main):
-		l.text = "Einmalige Vorbereitung für diese Version: Dein Handy richtet die Grafik ein. Beim nächsten Mal geht es schneller."
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 900.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -291,23 +289,24 @@ func ladebild() -> void:
 			if not is_instance_valid(cl):
 				return
 		ab = Time.get_ticks_msec()
-		main.netze.speicher_lesen()
-		if main.mobile:  # Runde 203: ruhig muss es erst am Ende sein, bis dahin zählt jede Sekunde
-			for i in 3:
-				await _lade_bild(45.0)
-		else:
-			await _lade_ruhig(ab, 45.0)
+		var zz := func(n: String): print("ZL ", Time.get_ticks_msec() - ab, " ", n, " bilder ", Engine.get_process_frames(), " skript ", main.zskript / 1000, " ", range(5).map(func(i): return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS + i)))
+		zz.call("ab")
+		await _lade_ruhig(ab, 45.0)
+		zz.call("ruhig1")
 		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
 			await get_tree().create_timer(1.0).timeout
-		_welt_aufraeumen()
+		_welt_aufraeumen(zz)
 		while not (main.netze.fertig or main.netze.aus) and Time.get_ticks_msec() - ab < (LADE_MAX_HANDY if main.mobile else LADE_MAX_MS) - 6000:
 			await _lade_bild(85.0)
+		zz.call("aufgeraeumt")
 		main.perf_us = 1500
 		main.netze.eilig = false
 		get_viewport().disable_3d = false
 		if main.mobile:
 			await main.HANDYFORMEN.waermen(main)
+		zz.call("gewaermt")
 		await _lade_ruhig(ab, 100.0)
+		zz.call("ruhig2")
 	else:
 		await _lade_ruhig(ab, 100.0, LADE_TEST_MS)
 	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
@@ -351,22 +350,22 @@ func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
 
 
 ## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
-func _welt_aufraeumen() -> void:
+func _welt_aufraeumen(zz: Callable) -> void:
 	if main.mobile:  # was sonst mitten im Laufen lädt und das Bild anhält
+		for pfad in ["ecken198", "runden", "winter", "spezial"]:
+			main.glb_mesh("res://models/%s.glb" % pfad, "")
+			await get_tree().process_frame
+		zz.call("glb")
 		for z in range(maxi(1, main.unlocked_zone - 2), mini(main.MAX_ZONE, main.unlocked_zone + 1) + 1):
 			if main.funktionen:
 				main.funktionen.zonenleute.ort(z)
 			await get_tree().process_frame
+	zz.call("orte")
 	while main.perf_laeuft:
 		await get_tree().process_frame
-	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else 14000  # am Handy zählt, dass es fertig wird
+	main.perf_us = 40000 if main.mobile else 14000  # am Handy zählt, dass es fertig wird
+	zz.call("perf frei")
 	await main.perf_tune()
+	zz.call("perf")
 	main.perf_us = 1500
-	await main.netze.laden(_modelle if main.mobile else Callable())
-
-
-## Handy: Modelle, die sonst mitten im Laufen laden und das Bild anhalten
-func _modelle() -> void:
-	for pfad in ["ecken198", "runden", "winter", "spezial"]:
-		main.glb_mesh("res://models/%s.glb" % pfad, "")
-		await get_tree().process_frame
+	await main.netze.laden()

@@ -78,9 +78,6 @@ func _ready() -> void:
 		m.shader = Shader.new()
 		m.shader.code = bild_shader(main.GROUND_SHADER)
 		m.set_shader_parameter("mass", welt_m / FERN_N if f else NAH_M / N)
-		var inseln := inseln_werte(main)
-		for w in inseln:
-			m.set_shader_parameter(w, inseln[w])
 		ma.material = m
 		sv.add_child(ma)
 		bilder.append([sv, ma])
@@ -90,18 +87,6 @@ func _ready() -> void:
 	stoff.set_shader_parameter("camp", quelle.get_shader_parameter("camp"))
 	stoff.set_shader_parameter("welt", Vector3(main.CENTER.x, main.CENTER.z, welt_m))
 	boden.material_override = stoff
-
-
-## Runde 203: die Wald-Inseln liegen im selben Bild. 6 m Rand, damit das grobe Bild am Ufer nicht den Boden daneben einmischt
-static func inseln_werte(main_: Node) -> Dictionary:
-	var w := {"insel": PackedVector3Array(), "insel_gras": PackedVector3Array(), "insel_fleck": PackedVector3Array()}
-	for isl in main_.INSELN:
-		if isl.tex != "":  # der Schnee-Berg hat seinen eigenen Stoff
-			var c: Array[Color] = main_.insel_farben(isl)
-			w.insel.append(Vector3(isl.pos.x, isl.pos.z, isl.r + 6.0))
-			w.insel_gras.append(Vector3(c[0].r, c[0].g, c[0].b))
-			w.insel_fleck.append(Vector3(c[1].r, c[1].g, c[1].b))
-	return w
 
 
 static func bild_shader(code: String) -> String:
@@ -195,10 +180,6 @@ static func pruef(main_: Node, code: String) -> Array:
 	var s := bild_shader(code)
 	if not s.contains("canvas_item") or not s.contains("blend_disabled") or not code.contains("#ifdef BILD"):
 		f.append("bodenbild: Shader nicht umgebaut")
-	var iw := inseln_werte(main_)
-	var halb: float = main_.INSELN.reduce(func(a, i): return maxf(a, maxf(absf(i.pos.x - main_.CENTER.x), absf(i.pos.z - main_.CENTER.z)) + i.r), 0.0)
-	if iw.insel.size() != 3 or not s.contains("insel_gras") or iw.insel_gras[0] == iw.insel_gras[1] or halb > main_.boden_breite / 2.0:
-		f.append("bodenbild: Inseln nicht im Bild (%d, %.0f m von %.0f m)" % [iw.insel.size(), halb, main_.boden_breite / 2.0])
 	for p in [Vector3.ZERO, Vector3(-17, 0, 300.5), Vector3(1400, 5, -900)]:
 		var r := _rand(ecke(p))
 		if p.x - r.x < 112.0 or r.z - p.x < 112.0 or p.z - r.y < 112.0 or r.w - p.z < 112.0 or _kacheln(ecke(p)).size() != 64:
