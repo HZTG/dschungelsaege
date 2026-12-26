@@ -588,6 +588,15 @@ func _optionen() -> Array:
 				o.append([fp.preis(k), func():
 					fp.req_ausbau(k)
 					neu("%s %d" % [k, fp.stufe(k)]), true])
+	for h in [main.funktionen.badehaus.stufen, main.funktionen.taverne.stufen]:  # Update 204
+		if h.sperre() != "":
+			continue
+		if main.wood_store < h.HOLZ[h.stufe() + 1]:
+			lager_noetig = maxi(lager_noetig, h.HOLZ[h.stufe() + 1] - main.wood_store)
+		else:
+			o.append([h.preis(), func():
+				h.req_ausbau()
+				neu("%s Stufe %d" % [h.titel, h.stufe()]), true])
 	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():

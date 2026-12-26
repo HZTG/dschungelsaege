@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 202  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 203  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -65,6 +65,9 @@ float noise(vec2 p) {
 }
 #ifdef BILD  // Handy: bodenbild.gd malt den Boden damit einmal in ein Bild, UV = Ort in der Welt
 uniform float mass = 0.125;  // Meter je Bildpunkt
+uniform vec3 insel[3];  // Runde 203: Wald-Inseln (x, z, Umkreis) mit eigener Gras- und Fleckenfarbe, sonst wie _insel_mat
+uniform vec3 insel_gras[3];
+uniform vec3 insel_fleck[3];
 void vertex() { wp = UV; }
 #else
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
@@ -85,7 +88,13 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	vec2 fl = vec2(pp.x * 0.8 + pp.y * 0.6, (pp.y * 0.8 - pp.x * 0.6) * 3.5);
 	float n = noise(pp * 0.04) * 0.45 + noise(pp * 0.17) * 0.25 + noise(fl * 0.5) * 0.2 + noise(pp * 0.8) * 0.1;
 	n = floor(n * 5.0 + hash(floor(pp * 3.0)) * 0.55) / 5.0;  // Pixelart: harte Farbstufen + Krisseln
-	vec3 col = mix(grass_a, grass_b, n);
+	vec3 ga = grass_a;
+	vec3 gb = grass_b;
+#ifdef BILD  // die Insel-Stoffe (_insel_mat) sind Kopien, und in einer Kopie rechnet Godot die Vorgabe-Farben nicht um: helleres Gras mit weniger Kontrast
+	int hier = -1;
+	for (int i = 0; i < 3; i++) { if (distance(pp, insel[i].xy) < insel[i].z) { hier = i; ga = pow(ga, vec3(0.4545)); gb = pow(gb, vec3(0.4545)); } }
+#endif
+	vec3 col = mix(ga, gb, n);
 	// verschiedene Farbtoene: trockene, gelbliche Flecken und satte, blaeuliche Senken
 	float hue = noise(pp * 0.025 + 13.7);
 	col = mix(col, col * vec3(1.18, 1.08, 0.72), smoothstep(0.62, 0.8, hue) * 0.7);
@@ -118,9 +127,13 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	if (q > zr[0]) {
 		float zt = smoothstep(zr[zi] - 8.0, zr[zi], q);
 		float zf = smoothstep(zr[0], zr[0] + 10.0, q);  // weich aus dem Camp heraus
-		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((grass_a + grass_b) * 0.5, vec3(0.3, 0.59, 0.11));
-		col = mix(col, mix(ztint[zi], ztint[zi + 1], zt) * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
+		vec3 zc = mix(ztint[zi], ztint[zi + 1], zt);
 		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
+#ifdef BILD
+		if (hier >= 0) { zc = insel_gras[hier]; pa = vec4(insel_fleck[hier], 0.3); }
+#endif
+		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((ga + gb) * 0.5, vec3(0.3, 0.59, 0.11));
+		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
@@ -509,6 +522,9 @@ var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände 
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
+const BODENBILD := preload("res://bodenbild.gd")
+var boden_bild: Node  # nur am Handy
+var boden_breite := 0.0
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
 var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
@@ -853,9 +869,11 @@ func _ready() -> void:
 			_baumliste_schreiben()
 			get_tree().quit()
 		elif arg == "--baumcheck":  # fertige Liste gegen frisch gerechnete
-			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state]
+			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()]
+			baumdatei = _baumdatei()
+			_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 			_baumliste_lesen()
-			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state] else "FAIL")
+			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()] else "FAIL")
 			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
@@ -1121,7 +1139,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0) * (1.2 if has_buff("hopser") else 1.0)  # Update 204: Hüpf-Brause
 
 
 func tool_stand() -> String:
@@ -1976,6 +1994,9 @@ func _build_world() -> void:
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
 	add_child(campschmuck)
+	if OS.has_feature("template"):  # beim Entwickeln immer frisch rechnen
+		baumdatei = _baumdatei()
+		_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 	film = preload("res://film.gd").new()  # Update 149: kurze Szene, wenn etwas fertig gebaut ist
 	film.name = "Film"
 	film.main = self
@@ -2064,6 +2085,7 @@ func _build_world() -> void:
 	for i in 360:
 		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
 	var size: float = ext * 2.0 + 80.0
+	boden_breite = size
 	var ground := StaticBody3D.new()
 	ground.position = CENTER + Vector3(0, -1, 0)
 	var gmi := MeshInstance3D.new()
@@ -2109,7 +2131,8 @@ func _build_world() -> void:
 	ground.add_child(gmi)
 	add_child(ground)
 	if mobile and DisplayServer.get_name() != "headless":  # Runde 202: am Handy liegt der Boden als fertiges Bild da
-		var bb: Node = preload("res://bodenbild.gd").new()
+		var bb: Node = BODENBILD.new()
+		boden_bild = bb
 		bb.main = self
 		bb.boden = gmi
 		gmi.layers = BODEN_EBENE
@@ -2922,16 +2945,40 @@ const BAUMLISTE := "res://baeume.bin"
 
 func _baumliste_schreiben() -> void:
 	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base])
+	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, _orte_werte()])
 	print("BAUMLISTE geschrieben ", t_pos.size())
 
 
-func _baumliste_lesen() -> bool:
-	if not FileAccess.file_exists(BAUMLISTE):
-		return false
-	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+## Der Inhalt der Datei, leer = keine oder von einer anderen Version (7 Teile: noch ohne die Plätze)
+func _baumdatei() -> Array:
+	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(BAUMLISTE) else null
 	var d: Variant = f.get_var() if f else null
-	if not d is Array or d.size() != 7 or d[0] != VERSION:
+	return d if d is Array and d.size() in [7, 8] and d[0] == VERSION else []
+
+
+## Runde 203: auch die Plätze im Wald (Entdeckungen, Ausgucke, Opas Spuren, Ecken) sind bei jedem gleich, das Suchen war ein Achtel vom Start.
+## Wer sie braucht, rechnet sie aus, solange seine Liste leer ist. Also reicht es, die Listen vorher zu füllen.
+func _orte_listen() -> Array:
+	var s: Node = draussen.spaet
+	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
+		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
+
+
+func _orte_werte() -> Array:
+	return _orte_listen().map(func(l): return l[0].get(l[1]))
+
+
+func _orte_setzen(werte: Array) -> void:
+	var listen := _orte_listen()
+	if werte.size() == listen.size():
+		for i in listen.size():
+			listen[i][0].set(listen[i][1], werte[i])
+
+
+func _baumliste_lesen() -> bool:
+	var d := baumdatei if not baumdatei.is_empty() else _baumdatei()
+	baumdatei = []
+	if d.is_empty():
 		return false
 	t_pos = d[1]
 	t_zone = d[2]
@@ -11552,8 +11599,9 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
-			fails.append_array(preload("res://bodenbild.gd").pruef(self, GROUND_SHADER))
-			fails.append_array(HANDYFORMEN.selbsttest(self))
+			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
+			fails.append_array(schrift.selbsttest())
+			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -21898,6 +21946,7 @@ const BERG_SCALE := 1.6
 const BERG_TOP := 13.4 * BERG_SCALE
 const SEIL_TAL := Vector3(10, 0, -1314)         # Seilbahn-Station im Dorf
 var trees_base := 0
+var baumdatei: Array = []  # BAUMLISTE, solange die Welt gebaut wird
 var insel_water: MeshInstance3D
 var fade_rect: ColorRect
 var ride_vis: Node3D
@@ -21946,14 +21995,22 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 			rr += g
 
 
+## Gras und Flecken, linear wie im Shader
+static func insel_farben(isl: Dictionary) -> Array[Color]:
+	return [(isl.col as Color).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
+
+
 func _insel_mat(isl: Dictionary) -> Material:
 	if isl.tex == "":  # Schnee
 		var m := _mat(isl.col)
 		m.uv1_world_triplanar = true
 		return m
+	if boden_bild:  # Runde 203: am Handy liegt auch der Insel-Boden als fertiges Bild da
+		return boden_bild.stoff
 	var bm: ShaderMaterial = boden_mat.duplicate()  # gleicher Boden wie im Wald, eigene Farbe
-	var hell: Color = (isl.col as Color).srgb_to_linear()
-	var fleck: Color = (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()
+	var farben := insel_farben(isl)
+	var hell := farben[0]
+	var fleck := farben[1]
 	var t := PackedVector3Array()
 	var f := PackedColorArray()
 	for z in MAX_ZONE + 2:
