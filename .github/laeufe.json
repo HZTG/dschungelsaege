@@ -1,1 +1,1 @@
-[{"name":"bild","bild":true,"minuten":18,"args":"--host --port=7000 --shot --mobile --handybild --posen=h202_ich,h202_dritte,h202_oben,h202_camp_oben,h202_schmiede,h202_insel,h202_mine"},{"name":"formen","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --mobile --handymess --formen --rendering-method mobile"}]
+[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"r2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=26 --simrunden=3 --simstand=res://r1test.json"}]

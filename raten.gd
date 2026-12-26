@@ -83,6 +83,10 @@ func _stationen() -> void:
 		_dazu("magnet%d" % main.magnet_level, "au_magnet", "Holz-Magnet", "Zieht Holz von weiter weg an", main.magnet_price(), "Garage", pos)
 	if pos != Vector3.INF and main.papagei_lvl() < main.PARROT_MAX:
 		_dazu("papagei%d" % main.papagei_lvl(), "papagei", "Papagei Paco", "Holt öfter Holz für dich", main.papagei_price(), "Garage", pos)
+	var lh = main.funktionen.lagerhaus
+	pos = _station("truhe")
+	if pos != Vector3.INF and lh.sperre() == "" and main.wood_store >= lh.HOLZ[lh.stufe() + 1] and lh.voll() > 0.7:  # Update 203
+		_dazu("lager%d" % lh.stufe(), "st_holzlager", "Holzlager ausbauen", "Platz für mehr Stämme", lh.preis(), "Holzlager", pos)
 	pos = _station("erfinder")
 	if pos == Vector3.INF:
 		return
