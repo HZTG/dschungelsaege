@@ -485,7 +485,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, st: int) -> void:
 			arm.rotation.x = -1.2 if st == 52 else sin(v.t) * 0.4
 		return
 	var L = main.laster
-	n.global_position = L.node.global_transform * (L.helfer_sitz() + Vector3(0, 0.08, 0))
+	n.global_position = L.node.global_transform * (L.helfer_sitz() + Vector3(0, 0.5, 0))
 	n.rotation = L.node.rotation
 	if arm:  # Hände am Lenkrad, wer in der Nähe steht, dem winkt er
 		var lp = main.local_player
@@ -494,6 +494,54 @@ func visual(vi: int, v: Dictionary, n: Node3D, st: int) -> void:
 
 
 # ---------------------------------------------------------------- Prüfen
+
+## Kontrollbilder (--shot --fahrerbild): parken, laden, fahren, abladen. von und auf sind vom Laster aus gesehen
+func posen() -> void:
+	var L = main.laster
+	var bild := func(nm: String, phase: int, s: float, n: int, von: Vector3, auf_: Vector3, tun := Callable()):
+		main.shot_posen.append([nm, func():
+			main.unlocked_zone = 6
+			main.day_time = 0.4
+			main.world_event = ""
+			main.baustellen.alle = true
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}
+			main.prog.hw = [{"n": "Kurt", "xp": 0.0, "mood": 100.0, "task": "faellen", "tr": "flink", "k": 0, "beruf": "fahrer"}]
+			L.spur = []
+			main.prog["fahrer"] = {"ph": phase, "s": s, "bruch": 6, "wald": range(14).map(func(_i): return [2, 5.0])}
+			main.prog["laster"] = range(n).map(func(_i): return [2, 5.0, 0, "h"])
+			_platz_machen()
+			main.laster.ladung_fx(n, 0)
+			L.stellen(WEG.ort(s), 0.0, 1.0)
+			var x := WEG.ort(s)
+			main._pose(x * von, x * auf_, 0.0)
+			main.zonen.sofort(x.origin)
+			main.build_all_near(x.origin)
+			await get_tree().create_timer(1.5).timeout
+			if phase in [LADEN, PARKT]:
+				L.helfer = -1
+				main.workers[0].pos = x * Vector3(-2.6, 0, -1.0)
+			else:
+				L.helfer = 0
+			main.workers[0].state = 50
+			t = 0.0
+			L.stellen(WEG.ort(s), 0.0, 1.0)
+			d().ph = phase
+			d().s = s
+			if tun.is_valid():
+				tun.call()
+			x = WEG.ort(s)
+			main._pose(x * von, x * auf_, 0.0)
+			await get_tree().create_timer(1.2).timeout])
+	bild.call("fahrer_parkt", PARKT, 0.0, 0, Vector3(-7.5, 0.3, -8.0), Vector3(0, 1.6, 0))
+	bild.call("fahrer_laedt", LADEN, float(WEG.laden), 7, Vector3(-9.0, 0.6, 7.5), Vector3(-1.5, 1.4, 0))
+	bild.call("fahrer_ladeplatz", LADEN, float(WEG.laden), 7, Vector3(-3.5, 0.6, 9.0), Vector3(-8.0, 1.0, 0))
+	bild.call("fahrer_faehrt", HEIM, 575.0, 14, Vector3(3.2, 0.4, -15.0), Vector3(0, 1.6, -3.0), func():
+		var p: Node3D = main._spawn_player(2)
+		p.player_name = "Mia"
+		L.hinten = [2])
+	bild.call("fahrer_laedt_ab", ABLADEN, float(WEG.abladen), 20, Vector3(-4.5, 0.5, -11.0), Vector3(0, 1.8, 0))
+
+
 
 func selbsttest() -> Array:
 	var f := []
@@ -581,6 +629,13 @@ func selbsttest() -> Array:
 			break
 	if not L.spur.is_empty() or L.node.position.distance_to(WEG.ort(100.0).origin) > 1.0:
 		f.append("fahrer findet nicht zurück %s" % L.node.position)
+	# Gespeichert mitten in der Fahrt: nach dem Laden steht er wieder genau dort
+	main.prog["fahrer"] = JSON.parse_string(JSON.stringify({"ph": HEIM, "s": 500.0, "bruch": 0, "wald": [[2, 5.0]]}))
+	L.stellen(WEG.ort(0), 0.0, 1.0)
+	saison = -1
+	_host(0.0)
+	if L.node.position.distance_to(WEG.ort(500.0).origin) > 0.05 or not unterwegs(0) or am_platz != 1:
+		f.append("fahrer nach dem Laden %s" % L.node.position)
 	# Abends fährt er nicht mehr los, sondern geht ans Feuer
 	_heim()
 	main.day_time = 0.75

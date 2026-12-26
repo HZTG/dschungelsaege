@@ -13059,6 +13059,8 @@ func _shot() -> void:
 		berufe.posen(shot_posen)
 	if "--u120check" in args and berufe:
 		await berufe.check()
+	if "--fahrerbild" in args and local_player and berufe:
+		berufe.fahrer.posen()
 	if "--fahrercheck" in args and berufe:  # Runde 204: steht etwas auf dem Weg vom Laster?
 		await berufe.fahrer.check()
 	if "--u106check" in args and helfer2:
@@ -14773,6 +14775,9 @@ func _shot() -> void:
 		formen.hud_posen()
 	if formen:
 		formen.teilen()
+	for a in args:
+		if a.begins_with("--posen="):  # Runde 204: nur diese Bilder
+			shot_posen = shot_posen.filter(func(q): return q[0] in a.trim_prefix("--posen=").split(","))
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
