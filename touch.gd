@@ -1231,6 +1231,7 @@ func _steuer_test() -> Array:
 		await warte.call(0.5)
 		if not m.aim_info.get("near", false):
 			f.append("touch: Zielmagnet findet den Baum nicht (Ansicht %d, Abstand %.1f, Ziel %s, lebt %s, Auto-Baum %d)" % [n, lp.global_position.distance_to(m.tree_pos(bi)), m.aim_info, m.t_hp[bi] > 0.0, bi])
+		m.t_hp[bi] = 1.0e6   # noch einmal: ein angehauener Baum kann inzwischen geheilt sein, dann fällt er mitten in der Prüfung
 		await _tippe("axt")
 		var vor: float = m.t_hp[bi]
 		await warte.call(1.2)
