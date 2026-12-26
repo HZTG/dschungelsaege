@@ -20,6 +20,7 @@ var halb := false              # "jeden zweiten": war der letzte Stamm fürs Lag
 var teile: Array = []          # je Stufe die Teile im Camp
 var haken: Node3D
 var zeiger: Node3D
+var gezeigt := -1              # Stufe, die gerade zu sehen ist
 
 
 func stand() -> Dictionary:
@@ -152,18 +153,21 @@ func bauen() -> void:
 
 
 func auffrischen() -> void:
+	gezeigt = stufe()
 	for i in teile.size():
 		for t in teile[i]:
 			t.visible = i <= stufe()
 	var lb: Node3D = main.station_nodes.truhe.get_node_or_null("rack_lbl")
 	if lb:
 		lb.position = Vector3(0, 2.45, -1.7)  # vor den Stämmen
-	set_process(haken != null and stufe() >= 3)
 
 
 ## Der Haken fährt langsam hin und her, der Zeiger zeigt den Füllstand
 func _process(_delta: float) -> void:
-	if haken == null or main.local_player == null or main.local_player.global_position.distance_squared_to(haken.global_position) > 1600.0:
+	if not teile.is_empty() and gezeigt != stufe():  # Update 204: nach dem Laden und bei Gästen kommt der Stand erst nach dem Bauen
+		auffrischen()
+		main._fill_racks()
+	if haken == null or stufe() < 3 or main.local_player == null or main.local_player.global_position.distance_squared_to(haken.global_position) > 1600.0:
 		return
 	var z := Time.get_ticks_msec() / 1000.0
 	haken.position.x = sin(z * 0.35) * 1.0
@@ -243,6 +247,11 @@ func selbsttest() -> Array:
 	req_ausbau()
 	if stufe() != PLATZ.size() - 1:
 		f.append("lagerhaus über die letzte Stufe")
+	main.prog["lager"] = {"st": 2}  # wie nach dem Laden: nur der Stand ändert sich
+	_process(0.0)
+	if gezeigt != 2:
+		f.append("lagerhaus zeigt nach dem Laden Stufe %d" % gezeigt)
+	main.prog["lager"] = {"st": PLATZ.size() - 1}
 	main.prog.erase("hof")
 	var ort := ablage()
 	var ganz := 0.0  # vier Stämme verkauft, samt Vielfalt-Bonus

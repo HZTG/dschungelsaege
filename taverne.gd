@@ -5,6 +5,9 @@ extends Node
 ## - Gäste an den Stehtischen: tagsüber wenige, abends ist es voll, Musik spielt, alle wippen im Takt, Lichter brennen.
 ## - Dorf-Aufträge: drei Gäste haben kleine Wünsche (bringen, fotografieren, spenden, Kapi füttern, ernten).
 ##   Erledigt gibt es Geld und Ruf. Je 5 Ruf halten die Getränke 10 % länger (bis +50 %).
+## Update 204: 5 Ausbau-Stufen (hausstufen.gd), man baut bei Bruno aus. Jede bringt mehr Gäste, 10 % längere Getränke und etwas zum Anfassen:
+## 1 Saft-Theke mit Hüpf-Brause und Stammtisch, 2 Balkon und Glocke (Runde für alle), 3 Maibaum mit Laternen und Glüh-Limo,
+## 4 Turm mit Kuckucks-Uhr (zeigt die Zeit im Camp, das Seil macht Musik an), 5 Gold und ein Freigetränk am Tag vom goldenen Zapfhahn.
 ## Daten: main.prog.taverne {ruf, tag, auftraege: [{gast, art, was, n, fertig}]}.
 
 var main: Node
@@ -16,7 +19,16 @@ const DRINKS := [
 	{"key": "punsch", "name": "Kokos-Punsch", "info": "+12 % Schaden", "preis": 4.0, "sek": 900.0, "frucht": "Kokos"},
 	{"key": "limo", "name": "Bananen-Limo", "info": "+12 % schneller laufen", "preis": 4.0, "sek": 900.0, "frucht": "Banane"},
 	{"key": "spezial", "name": "Wirts-Spezial", "info": "+10 % Schaden und Tempo, nur abends", "preis": 9.0, "sek": 1500.0, "frucht": "Melone"},
+	{"key": "hopser", "name": "Hüpf-Brause", "info": "+20 % höher springen", "preis": 5.0, "sek": 900.0, "frucht": "Banane", "st": 1, "ort": Vector3(-4.5, 1.1, -2.75)},
+	{"key": "leucht", "name": "Glüh-Limo", "info": "Du leuchtest im Dunkeln", "preis": 5.0, "sek": 900.0, "frucht": "GoldFrucht", "st": 3, "ort": Vector3(-4.5, 1.1, -3.85)},
 ]
+const RUNDE := 4.0                          # Preis je Spieler für die Runde für alle
+const FEIER := 40.0                         # so lange feiern alle nach dem Seil der Kuckucks-Uhr
+const GLOCKE := Vector3(-0.3, 2.74, -0.35)
+const SEIL := Vector3(-4.9, 1.25, 0.74)
+const UHR := Vector3(-4.15, 5.35, 0.78)
+const KUCKUCK := Vector3(-4.15, 6.42, 1.0)
+const HAHN := Vector3(3.0, 1.3, -2.5)
 const TRESEN := Vector3(-2.4, 0, -1.6)
 const WIRT := Vector3(-2.4, 0, -0.75)
 const TISCHE := [Vector3(1.6, 0, -3.0), Vector3(-1.4, 0, -5.4), Vector3(2.4, 0, -6.6)]
@@ -26,6 +38,11 @@ const RIESENKRUG := Vector3(3.0, 0, -1.05)  # steht rechts neben der Tür
 const TOR := Vector3(0, 0, -8.95)
 const NAMEN := ["Horst", "Hilde", "Pablo", "Greta", "Kalle", "Mia", "Udo", "Irma"]
 const FIGUREN := [["kunden", "Kunde0"], ["helfer", "Helfer1"], ["kunden", "Kunde1"], ["helfer", "Helfer4"], ["kunden", "Kunde3"], ["helfer", "Helfer6"], ["kunden", "Kunde4"], ["helfer", "Helfer2"]]
+## Gäste, die mit den Stufen dazukommen: [Datei, Teil, Ort, schaut nach (Grad), Stufe]
+const MEHR := [["helfer", "Helfer0", Vector3(3.3, 0, -3.5), -90.0, 1], ["kunden", "Kunde2", Vector3(4.8, 0, -4.2), 90.0, 1], ["helfer", "Helfer3", Vector3(3.3, 0, -4.8), -90.0, 1],
+	["kunden", "Kunde1", Vector3(-3.0, 3.0, 0.25), 15.0, 2], ["helfer", "Helfer7", Vector3(-1.2, 3.0, 0.25), 0.0, 2], ["kunden", "Kunde3", Vector3(0.5, 3.0, 0.25), -15.0, 2],
+	["helfer", "Helfer6", Vector3(-1.9, 0, -7.2), 90.0, 4], ["kunden", "Kunde0", Vector3(-2.5, 0, -8.5), 150.0, 4]]
+const Stufen := preload("res://hausstufen.gd")
 const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3, 6], "pilz": [2, 4], "fisch": [1, 3]}
 const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleiter-Tier"}
 const AUFTRAG_ARTEN := ["bring", "bring", "foto", "spende", "kapi", "ernte"]
@@ -44,6 +61,25 @@ var platziert := 0
 var takt_t := 0.0
 var takt_i := 0
 var sig := ""
+var stufen: Stufen
+var glocke: Node3D
+var zeiger: Node3D
+var kuckuck: Node3D
+var kuckuck_t := 0.0          # so lange schaut er noch heraus
+var feier_t := 0.0            # nach dem Seil: Musik und volles Haus, auch am Tag
+var uhr_frei := 0.0           # Host
+var zeit_alt := -1.0
+var leuchter: Array = []      # Lichter an Spielern mit Glüh-Limo
+
+
+func _ready() -> void:
+	stufen = Stufen.new(self, "taverne", "Taverne", "pc_taverne", [0, 40, 100, 220, 450, 900], [3, 4, 7, 10, 14, 18], ["",
+		"Eine Saft-Theke mit Hüpf-Brause und ein langer Stammtisch",
+		"Ein Balkon mit Gästen und eine Glocke: Runde für alle!",
+		"Ein Maibaum mit bunten Laternen, dazu Glüh-Limo",
+		"Ein Turm mit Kuckucks-Uhr. Zieh am Seil!",
+		"Gold am Krug und am Turm, dazu jeden Tag ein Getränk umsonst"])
+	add_child(stufen)
 
 
 func tav() -> Dictionary:
@@ -63,7 +99,7 @@ func ruf() -> int:
 
 
 func dauer_mult() -> float:
-	return 1.0 + 0.1 * mini(5, ruf() / RUF_JE)
+	return 1.0 + 0.1 * mini(5, ruf() / RUF_JE) + 0.1 * stufen.stufe()
 
 
 func neuer_auftrag(gast: int) -> Dictionary:
@@ -106,6 +142,8 @@ func req_trinken(i: int) -> void:
 		return
 	var s: int = main._sender()
 	var d: Dictionary = DRINKS[i]
+	if stufen.stufe() < int(d.get("st", 0)):
+		return
 	if d.key == "spezial" and not fk.abend():
 		main._tell(s, "Bruno: \"Das Spezial gibt es erst abends. Komm wieder, wenn die Lichter brennen!\"")
 		return
@@ -118,6 +156,123 @@ func req_trinken(i: int) -> void:
 	fk.buff(s, d.key, sek)
 	main._tell(s, "Bruno: \"Zum Wohl!\"  %s: %s für %d Minuten." % [d.name, d.info, int(round(sek / 60.0))])
 	trinken_fx.rpc(s, i)
+	if d.key == "leucht":
+		leucht_fx.rpc(s, sek)
+
+
+## Glüh-Limo: ein kleines Licht am Spieler, alle sehen es
+@rpc("authority", "call_local", "reliable")
+func leucht_fx(s: int, sek: float) -> void:
+	var p = main._player(s)
+	if headless or p == null:
+		return
+	var alt: Node = p.get_node_or_null("Leuchten")
+	if alt:
+		alt.free()
+	var l := OmniLight3D.new()
+	l.name = "Leuchten"
+	l.light_color = Color(0.75, 1.0, 0.45)
+	l.light_energy = 1.6
+	l.omni_range = 7.0
+	l.position = Vector3(0, 1.3, 0)
+	l.visible = fk.abend()
+	p.add_child(l)
+	leuchter.append(l)
+	l.create_tween().tween_callback(l.queue_free).set_delay(sek)
+	main.play_sfx("funkeln", p.global_position, -6.0)
+
+
+## Host: steht der Spieler wirklich in der Taverne?
+func _hier(s: int) -> bool:
+	var p = main._player(s)
+	return node != null and p != null and main._flat(p.global_position).distance_to(main._flat(node.global_position)) < 16.0
+
+
+## Stufe 2: die Glocke. Einer zahlt, alle Spieler bekommen einen Kokos-Punsch
+@rpc("any_peer", "call_local", "reliable")
+func req_runde() -> void:
+	var s: int = main._sender()
+	if not multiplayer.is_server() or stufen.stufe() < 2 or not _hier(s):
+		return
+	var p := runde_preis()
+	if main.money < p:
+		main._tell(s, main.geld_fehlt(p))
+		return
+	main.money -= p
+	for q in main.players_node.get_children():
+		fk.buff(int(str(q.name)), "punsch", float(DRINKS[0].sek) * dauer_mult())
+	if fk.heute_frei(s, "runde", 1):  # der Ruf steigt nur einmal am Camp-Tag
+		fk.heute_plus(s, "runde")
+		tav().ruf = ruf() + 1
+	main._send_team(0, "%s gibt eine Runde aus: Kokos-Punsch für alle!" % main._pname(s))
+	runde_fx.rpc()
+
+
+func runde_preis() -> float:
+	return fk.preis(RUNDE) * main.players_node.get_child_count()
+
+
+@rpc("authority", "call_local", "reliable")
+func runde_fx() -> void:
+	if headless or node == null:
+		return
+	glocke.set_meta("t", 2.5)
+	main.play_sfx("glocke", glocke.global_position, -4.0)
+	main.confetti_at(node.global_transform * Vector3(-0.3, 3.0, -3.5))
+	for g in [wirt] + gaeste:
+		if (g.n as Node3D).visible:
+			_sagen(g, ["Prost!", "Hoch die Krüge!", "Auf die Holzfäller!"][randi() % 3])
+	main.play_sfx("applaus", node.global_transform * Vector3(0, 1.5, -4.0), -8.0)
+
+
+## Stufe 4: am Seil ziehen. Der Kuckuck kommt heraus, die Musik spielt, alle feiern
+@rpc("any_peer", "call_local", "reliable")
+func req_uhr() -> void:
+	var jetzt := Time.get_ticks_msec() * 0.001
+	if not multiplayer.is_server() or stufen.stufe() < 4 or jetzt < uhr_frei or not _hier(main._sender()):
+		return
+	uhr_frei = jetzt + FEIER * 0.5
+	uhr_fx.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func uhr_fx() -> void:
+	feier_t = FEIER
+	_kuckuck_raus()
+	if not headless and node:
+		main.float_text(node.global_transform * (KUCKUCK + Vector3(0, 0.6, -0.8)), "Kuckuck! Musik!", Color(1, 0.85, 0.4), 60)
+
+
+func _kuckuck_raus() -> void:
+	kuckuck_t = 3.2
+	if node and fk.nah(node, 40.0):
+		main.play_sfx("kuckuck", node.global_transform * KUCKUCK, -3.0)
+
+
+## Stufe 5: einmal am Camp-Tag schenkt der goldene Zapfhahn jedem ein Wirts-Spezial, auch am Tag
+@rpc("any_peer", "call_local", "reliable")
+func req_zapfen() -> void:
+	var s: int = main._sender()
+	if not multiplayer.is_server() or stufen.stufe() < 5 or not _hier(s):
+		return
+	if not fk.heute_frei(s, "zapfhahn", 1):
+		main._tell(s, "Der goldene Zapfhahn gibt dir nach der nächsten Nacht wieder etwas aus.")
+		return
+	fk.heute_plus(s, "zapfhahn")
+	var sek: float = float(DRINKS[2].sek) * dauer_mult()
+	fk.buff(s, "spezial", sek)
+	main._tell(s, "Frisch gezapft und geschenkt!  %s: %d Minuten." % [DRINKS[2].name, int(round(sek / 60.0))])
+	main.sync_prog.rpc(main.prog)
+	zapf_fx.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func zapf_fx() -> void:
+	if headless or node == null:
+		return
+	var o: Vector3 = node.global_transform * HAHN
+	main.play_sfx("schluck", o, -2.0)
+	main.chips(o + Vector3(0, 0.2, 0), Color(1, 0.8, 0.3), 14)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -226,7 +381,7 @@ func bauen() -> void:
 	innen.position.y = 0.06
 	node.add_child(innen)
 	fk.teil(innen, GLB, "TavTheke", TRESEN)
-	for i in DRINKS.size():
+	for i in 3:
 		var d := Node3D.new()
 		d.position = TRESEN + Vector3(-1.2 + i * 1.2, 1.18, -0.1)
 		innen.add_child(d)
@@ -235,6 +390,16 @@ func bauen() -> void:
 		drinks_n.append(d)
 		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.47), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
+	for i in range(3, DRINKS.size()):  # stehen auf der Saft-Theke, schauen nach rechts
+		var d := Node3D.new()
+		d.position = DRINKS[i].ort
+		d.rotation.y = -PI / 2.0
+		innen.add_child(d)
+		fk.teil(d, "werkstatt", "Fass", Vector3.ZERO, 0.0, 0.42)
+		fk.teil(d, "fruechte", DRINKS[i].frucht, Vector3(0, 0.42, 0), 0.4, 0.32)
+		fk.schild(d, DRINKS[i].name.to_upper(), Vector3(0, -0.42, -0.39), 24, Color(0.3, 0.18, 0.08))
+		drinks_n.append(d)
+		stufen.teile[DRINKS[i].st].append(d)
 	fk.teil(innen, GLB, "TavTor", TOR)  # Bogen über dem Eingang
 	fk.schild(innen, "TAVERNE ZUM DICKEN STAMM", TOR + Vector3(0, 2.74, -0.1), 40, Color(0.3, 0.18, 0.08))
 	for tp in TISCHE:  # Fass-Tische mit Krügen
@@ -268,7 +433,42 @@ func bauen() -> void:
 		g["i"] = i
 		g["ry"] = ry
 		gaeste.append(g)
+	for i in MEHR.size():
+		var m: Array = MEHR[i]
+		var g := _figur(m[0], m[1], m[2], deg_to_rad(m[3]))
+		g["i"] = 8 + i
+		g["ry"] = deg_to_rad(m[3])
+		g["st"] = m[4]
+		(g.k as MeshInstance3D).visibility_range_end = 45.0
+		if int(m[4]) == 2:
+			fk.teil(g.n, GLB, "TavKrug", Vector3(0.38, 0.88, -0.1))
+		gaeste.append(g)
+	_ausbauten()
 	_platz()
+
+
+## Update 204: was mit den Stufen dazukommt
+func _ausbauten() -> void:
+	for i in range(1, 6):
+		stufen.teil(i, "TavStufe%d" % i)
+	glocke = stufen.teil(2, "TavGlocke", GLOCKE)
+	zeiger = stufen.teil(4, "TavZeiger", UHR)
+	kuckuck = stufen.teil(4, "TavKuckuck", KUCKUCK)
+	var licht := OmniLight3D.new()  # die bunten Laternen
+	licht.position = Vector3(0.45, 4.2, -4.5)
+	licht.light_color = Color(1.0, 0.72, 0.5)
+	licht.omni_range = 9.0
+	licht.light_energy = 1.6
+	licht.visible = false
+	node.add_child(licht)
+	licht.set_meta("st", 3)
+	lichter.append(licht)
+	stufen.kollision(1, [[Vector3(0.72, 1.1, 2.3), Vector3(-4.5, 0.55, -3.3)], [Vector3(0.74, 1.2, 2.66), Vector3(4.05, 0.6, -4.15)], [Vector3(0.3, 4.8, 0.3), Vector3(4.15, 2.4, -5.75)]])
+	stufen.kollision(2, [[Vector3(0.26, 2.9, 0.26), Vector3(-3.55, 1.45, -0.24)], [Vector3(0.26, 2.9, 0.26), Vector3(1.05, 1.45, -0.24)], [Vector3(4.8, 0.2, 1.4), Vector3(-1.25, 2.95, 0.35)]])
+	stufen.kollision(3, [[Vector3(0.4, 5.0, 0.4), Vector3(0.45, 2.5, -4.5)], [Vector3(0.2, 3.0, 0.2), Vector3(4.8, 1.5, -2.75)]])
+	stufen.kollision(4, [[Vector3(1.9, 7.0, 1.9), Vector3(-4.15, 3.5, 1.9)]])
+	stufen.kollision(5, [[Vector3(0.7, 0.85, 0.7), Vector3(3.0, 0.42, -2.67)]])
+	stufen.auffrischen()
 
 
 func _figur(glb: String, mesh: String, pos: Vector3, ry: float) -> Dictionary:
@@ -291,11 +491,16 @@ func _platz() -> void:
 	fk.platz(node, PLATZ, [26.0, 30.0, 34.0, 38.0, 43.0, 48.0, 54.0], platziert >= 2)
 
 
-## Wie viele Gäste sind gerade da? Abends voll
-func gaeste_da() -> int:
-	if fk.abend():
-		return gaeste.size()
-	return 3 + mini(2, ruf() / RUF_JE)
+## Volles Haus: abends und wenn jemand am Seil der Kuckucks-Uhr gezogen hat
+func voll() -> bool:
+	return fk.abend() or feier_t > 0.0
+
+
+func gast_da(g: Dictionary) -> bool:
+	var st := int(g.get("st", 0))
+	if st > stufen.stufe():
+		return false
+	return voll() or (int(g.i) % 2 == 0 if st > 0 else int(g.i) < 3 + mini(2, ruf() / RUF_JE))
 
 
 func _process(delta: float) -> void:
@@ -308,14 +513,22 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server() and fk.naechte(str(main.prog.get("taverne", {}).get("tag", ""))) == 0 and platziert > 0:
 		tav()
 		main.sync_prog.rpc(main.prog)
-	if headless or not fk.nah(node, 50.0):
+	feier_t = maxf(0.0, feier_t - delta)
+	if headless:
 		return
-	var abends = fk.abend()
-	var da := gaeste_da()
+	if fk.ort_auf == self and main.overlay_kind == "ort7" and not fk.nah(node, 13.0):
+		main.open_overlay("")  # weggegangen
+	leuchter = leuchter.filter(func(l): return is_instance_valid(l))
+	for l in leuchter:
+		l.visible = fk.abend()
+	if not fk.nah(node, 50.0):
+		return
+	var abends := voll()
 	for g in gaeste:
-		(g.n as Node3D).visible = int(g.i) < da
+		(g.n as Node3D).visible = gast_da(g)
 	for l in lichter:
-		(l as OmniLight3D).visible = abends
+		(l as OmniLight3D).visible = fk.abend() and stufen.stufe() >= int(l.get_meta("st", 0))
+	_uhr_takt(delta)
 	musiker.n.visible = abends
 	# Musik: abends, wenn man in der Nähe ist
 	if abends and fk.nah(node, 26.0):
@@ -343,13 +556,36 @@ func _process(delta: float) -> void:
 		_karte(ziel)
 
 
-## Was schaut der eigene Spieler an? ["drink", i] / ["gast", i] / ["wirt"] / []
+## Glocke schwingt, die Uhr zeigt die Zeit im Camp (oben Mittag, unten Mitternacht). Mittags und um Mitternacht kommt der Kuckuck von allein
+func _uhr_takt(delta: float) -> void:
+	var gt := maxf(0.0, float(glocke.get_meta("t", 0.0)) - delta)
+	glocke.set_meta("t", gt)
+	if not glocke.has_meta("show_tw"):
+		glocke.rotation.z = sin(gt * 14.0) * 0.12 * gt
+	if stufen.stufe() < 4 or zeiger.has_meta("show_tw"):
+		return
+	var z := float(main.day_time)
+	zeiger.rotation.z = (z - 0.5) * TAU
+	if zeit_alt > 0.48 and zeit_alt < 0.5 and z >= 0.5 and z < 0.52 or zeit_alt > 0.98 and z < 0.02:
+		_kuckuck_raus()
+	zeit_alt = z
+	kuckuck_t = maxf(0.0, kuckuck_t - delta)
+	var raus := 0.75 if kuckuck_t > 0.0 else 0.0
+	kuckuck.position.z = move_toward(kuckuck.position.z, KUCKUCK.z - raus, delta * 3.0)
+	kuckuck.rotation.x = sin(kuckuck_t * 9.0) * 0.25 if kuckuck_t > 0.0 else 0.0
+
+
+## Was schaut der eigene Spieler an? ["drink", i] / ["gast", i] / ["wirt"] / ["glocke"] / ["seil"] / ["hahn"] / []
 func _ziel() -> Array:
 	if node == null:
 		return []
-	var dr: int = main.interact.bester(drinks_n.map(func(n): return [n.global_position + Vector3(0, 0.2, 0), 3.2, 0.96]))
+	var dr: int = main.interact.bester(drinks_n.map(func(n): return [n.global_position + Vector3(0, 0.2, 0), 3.2 if n.visible else 0.0, 0.96]))
 	if dr >= 0:
 		return ["drink", dr]
+	var extra := [["glocke", GLOCKE - Vector3(0, 0.7, 0), 4.0, 2], ["seil", SEIL, 5.5, 4], ["hahn", HAHN, 3.4, 5]].filter(func(e): return stufen.stufe() >= int(e[3]))
+	var ex: int = main.interact.bester(extra.map(func(e): return [node.global_transform * (e[1] as Vector3), e[2], 0.95]))
+	if ex >= 0:
+		return [extra[ex][0]]
 	if fk.schaut(node.global_transform * (WIRT + Vector3(0, 1.3, 0)), 3.6, 0.9):
 		return ["wirt"]
 	var da := gaeste.filter(func(g): return int(g.i) < 3 and (g.n as Node3D).visible)
@@ -365,16 +601,22 @@ func auftrag_von(gast: int) -> Dictionary:
 
 
 func target(_pos: Vector3) -> Array:
-	var z := _ziel()
-	if z.is_empty() or z[0] == "wirt":
-		return []
-	return z
+	return _ziel()
 
 
 func prompt(t: Array) -> String:
 	if t[0] == "drink":
 		var d: Dictionary = DRINKS[int(t[1])]
 		return "[E] %s trinken (%s)" % [d.name, main.fmt(fk.preis(float(d.preis)))]
+	match str(t[0]):
+		"wirt":
+			return "[E] Mit Bruno reden" if stufen.hoechste() else "[E] Taverne ausbauen"
+		"glocke":
+			return "[E] Runde für alle (%s)" % main.fmt(runde_preis())
+		"seil":
+			return "[E] Am Seil ziehen"
+		"hahn":
+			return "[E] Gratis zapfen"
 	var a := auftrag_von(int(t[1]))
 	if a.is_empty() or bool(a.fertig):
 		return "[E] Mit %s reden" % NAMEN[int(t[1])]
@@ -385,6 +627,20 @@ func use(t: Array) -> void:
 	if t[0] == "drink":
 		req_trinken.rpc_id(1, int(t[1]))
 		return
+	match str(t[0]):
+		"wirt":
+			fk.ort_auf = self
+			main.open_overlay("ort7")
+			return
+		"glocke":
+			req_runde.rpc_id(1)
+			return
+		"seil":
+			req_uhr.rpc_id(1)
+			return
+		"hahn":
+			req_zapfen.rpc_id(1)
+			return
 	var gi := int(t[1])
 	var a := auftrag_von(gi)
 	if a.is_empty() or bool(a.fertig):
@@ -392,6 +648,11 @@ func use(t: Array) -> void:
 		return
 	_sagen(gaeste[gi], auftrag_text(a))
 	req_auftrag.rpc_id(1, gi)
+
+
+## Fenster bei Bruno (main: Overlay "ort7")
+func fuellen() -> void:
+	stufen.fenster(tr("Jede Stufe bringt mehr Gäste. Getränke halten jetzt +%d %% länger.") % roundi((dauer_mult() - 1.0) * 100.0))
 
 
 func _karte(z: Array) -> void:
@@ -403,6 +664,8 @@ func _karte(z: Array) -> void:
 		if d.key == "spezial" and not fk.abend():
 			s += "\n[color=#b23c17]Erst abends![/color]"
 		wp = (drinks_n[int(z[1])] as Node3D).global_position + Vector3(0, 1.0, 0)
+	elif z[0] in ["glocke", "seil", "hahn"]:
+		return  # der Satz am Fadenkreuz reicht
 	elif z[0] == "wirt":
 		s = "[b]Wirt Bruno[/b]  ·  Taverne zum Dicken Stamm\nRuf: [b]%d[/b]  ·  Getränke halten +%d %% länger\nAbends ist es voll, mit Musik und Wirts-Spezial." % [ruf(), int(round((dauer_mult() - 1.0) * 100.0))]
 		s += "\n[color=#6b4a1e]Dorf-Aufträge haben die Gäste an den Tischen.[/color]"
@@ -451,8 +714,23 @@ func selbsttest() -> Array:
 	if rest < 14.0 * 60.0:
 		f.append("taverne punsch zu kurz %.0f" % rest)
 	t.ruf = 25
-	if absf(dauer_mult() - 1.5) > 0.001:
+	if absf(dauer_mult() - 1.5 - 0.1 * stufen.stufe()) > 0.001:
 		f.append("taverne ruf %.2f" % dauer_mult())
+	t.ruf = 0
+	var tl = main.prog.get("tag_limit")
+	main.prog.erase("tag_limit")
+	req_trinken(3)
+	if main._srv_buff(1, "hopser") and stufen.stufe() < 1:
+		f.append("taverne brause ohne theke")
+	var platz_alt: Vector3 = main._player(1).global_position
+	main._player(1).global_position = node.global_position
+	f.append_array(stufen.selbsttest(_stufe_test))
+	main._player(1).global_position = platz_alt
+	if tl == null:
+		main.prog.erase("tag_limit")
+	else:
+		main.prog["tag_limit"] = tl
+	feier_t = 0.0
 	main.buffs[1] = bz_alt
 	main.inv[1] = inv_alt
 	main.money = geld
@@ -460,6 +738,52 @@ func selbsttest() -> Array:
 		main.prog.erase("taverne")
 	else:
 		main.prog["taverne"] = alt
+	return f
+
+
+## Nach jeder Stufe: bringt sie wirklich, was im Fenster steht?
+func _stufe_test(i: int) -> Array:
+	var f := []
+	if absf(dauer_mult() - 1.0 - 0.1 * i - 0.1 * mini(5, ruf() / RUF_JE)) > 0.001:
+		f.append("taverne stufe %d dauer %.2f" % [i, dauer_mult()])
+	main.buffs[1] = {}
+	main.money = 1e12
+	match i:
+		1:
+			var vor: float = main.sprung_wunder()
+			req_trinken(3)
+			main.my_buffs = {"hopser": Time.get_ticks_msec() + 9000}
+			if not main._srv_buff(1, "hopser") or main.sprung_wunder() < vor * 1.19:
+				f.append("taverne hüpf-brause")
+			main.my_buffs = {}
+			req_runde()
+			if main._srv_buff(1, "punsch"):
+				f.append("taverne runde ohne glocke")
+		2:
+			var r := ruf()
+			req_runde()
+			req_runde()
+			if not main._srv_buff(1, "punsch") or ruf() != r + 1:
+				f.append("taverne runde: ruf %d nach %d" % [ruf(), r])
+		3:
+			req_trinken(4)
+			if not main._srv_buff(1, "leucht"):
+				f.append("taverne glüh-limo")
+			req_uhr()
+			if feier_t > 0.0:
+				f.append("taverne feier ohne turm")
+		4:
+			uhr_frei = 0.0
+			req_uhr()
+			if feier_t <= 0.0 or not gaeste.all(func(g): return gast_da(g)):
+				f.append("taverne feier")
+		5:
+			req_zapfen()
+			var voll_: bool = main._srv_buff(1, "spezial")
+			main.buffs[1] = {}
+			req_zapfen()
+			if not voll_ or main._srv_buff(1, "spezial"):
+				f.append("taverne zapfhahn")
 	return f
 
 
@@ -481,3 +805,28 @@ func posen() -> void:
 		ma.day_time = 0.82
 		_sagen(wirt, "Zum Wohl!")
 		ma._pose(n.global_transform * Vector3(-2.4, 0.5, -4.2), n.global_transform * (TRESEN + Vector3(0, 1.3, 0)), -0.1)])
+	for i in 6:
+		for nacht in [false, true]:
+			ma.shot_posen.append(["tav_%d%s" % [i, "_nacht" if nacht else ""], func():
+				ma.open_overlay("")
+				ma.day_time = 0.8 if nacht else 0.42
+				ma.prog["hausst"] = {"taverne": i, "badehaus": mini(i, 4)}
+				stufen.auffrischen()
+				ma._pose(n.global_transform * Vector3(-1.2, 3.6, -13.0), n.global_transform * Vector3(0, 3.2, -1.0), 0.0)])
+	for e in [["tav_theke", Vector3(-1.2, 0.3, -4.0), Vector3(-4.5, 1.3, -3.2)], ["tav_balkon", Vector3(0.6, 0.3, -7.6), Vector3(-1.6, 2.8, 0)], ["tav_uhr", Vector3(-3.6, 0.3, -5.6), Vector3(-4.0, 4.2, 1.0)], ["tav_hahn", Vector3(1.6, 0.3, -6.2), Vector3(3.1, 2.6, -1.5)], ["tav_seite", Vector3(-9.5, 1.5, -6.0), Vector3(-3.0, 3.5, 0.5)]]:
+		ma.shot_posen.append([e[0], func():
+			ma.day_time = 0.45
+			ma.prog["hausst"] = {"taverne": 5}
+			stufen.auffrischen()
+			kuckuck_t = 60.0
+			ma._pose(n.global_transform * (e[1] as Vector3), n.global_transform * (e[2] as Vector3), 0.0)])
+	ma.shot_posen.append(["tav_fenster", func():
+		ma.prog["hausst"] = {"taverne": 2}
+		ma.prog["lager"] = {"st": 3}
+		stufen.auffrischen()
+		ma.money = 1e9
+		ma.wood_store = 300
+		ma.unlocked_zone = 12
+		fk.ort_auf = self
+		ma._pose(n.global_transform * Vector3(-2.4, 0.5, -4.2), n.global_transform * (TRESEN + Vector3(0, 1.3, 0)), -0.1)
+		ma.open_overlay("ort7")])

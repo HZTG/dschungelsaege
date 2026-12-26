@@ -87,6 +87,10 @@ func _stationen() -> void:
 	pos = _station("truhe")
 	if pos != Vector3.INF and lh.sperre() == "" and main.wood_store >= lh.HOLZ[lh.stufe() + 1] and lh.voll() > 0.7:  # Update 203
 		_dazu("lager%d" % lh.stufe(), "st_holzlager", "Holzlager ausbauen", "Platz für mehr Stämme", lh.preis(), "Holzlager", pos)
+	for m in [main.funktionen.badehaus, main.funktionen.taverne]:  # Update 204
+		var h: Node = m.stufen
+		if m.node and h.sperre() == "" and main.wood_store >= h.HOLZ[h.stufe() + 1]:
+			_dazu("haus_%s%d" % [h.key, h.stufe()], h.icon, "%s ausbauen" % h.titel, h.NEU[h.stufe() + 1], h.preis(), h.titel, m.node.global_position, FAST_SO_GUT)
 	pos = _station("erfinder")
 	if pos == Vector3.INF:
 		return
