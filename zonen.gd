@@ -895,8 +895,8 @@ func licht(day: float) -> void:
 	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.7, 1.0, day), w)
 	main.sun.light_color = main.sun.light_color * Color.WHITE.lerp(s_sun, w)
 	if ueber_kronen > 0.0:  # das Licht ist für unten im Schatten gemacht, oben brannten die Kronen weiß aus
-		e.ambient_light_energy *= lerpf(1.0, 0.45, ueber_kronen)
-		main.sun.light_energy *= lerpf(1.0, 0.5, ueber_kronen)
+		e.ambient_light_energy *= lerpf(1.0, 0.3, ueber_kronen)
+		main.sun.light_energy *= lerpf(1.0, 0.38, ueber_kronen)
 	if nebel_vol:  # Wolkenwald: echtes Nebel-Volumen (nur mit volumetrischem Nebel, Qualität Mittel/Hoch)
 		var dicht := w * clampf((s_extra - 0.01) / 0.012, 0.0, 1.0)
 		nebel_vol.visible = e.volumetric_fog_enabled and dicht > 0.01 and main.local_player != null
