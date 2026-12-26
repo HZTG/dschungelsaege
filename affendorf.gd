@@ -100,29 +100,6 @@ var _krumm := Vector3.INF
 func verlaufen() -> Vector3:
 	if _krumm == Vector3.INF:
 		_krumm = w(Vector3(0, 0, 34))
-		main._zm("vk0")
-		var s = main.draussen.spaet
-		for z in s.DINGE:
-			s.ort(z)
-			main._zm("vk ding %d" % z)
-		main.draussen.wald.tor.kreise()
-		main._zm("vk tor")
-		main.draussen.wald.ausguck.kreise()
-		main._zm("vk ausguck")
-		s.opa.kreise()
-		main._zm("vk opa")
-		s.nest.kreise()
-		main._zm("vk nest")
-		s.dinge[6].ziel_orte()
-		main._zm("vk ziel6")
-		s.wald_orte()
-		main._zm("vk waldorte")
-		main.draussen.bahn.kreise()
-		main._zm("vk bahn")
-		main.draussen.ecken.plaetze()
-		main._zm("vk ecken")
-		main.draussen.verborgen.plaetze()
-		main._zm("vk verborgen")
 		for k in 40:
 			var a := 0.55 + 0.045 * k
 			var p: Vector3 = main._at_q(main.trail_angle(0, 170.0) + a, 181.0)
@@ -171,23 +148,14 @@ func hut_auf(kopf: Node3D, mesh: Mesh) -> MeshInstance3D:
 
 func bauen() -> void:
 	node = Node3D.new()
-	main._zm("affendorf 149")
 	node.name = "AffenDorf"
-	main._zm("affendorf 150")
 	node.set_meta("fest", true)  # bleibt immer stehen: netze.gd darf es auch außerhalb des Camps verschmelzen
-	main._zm("affendorf 151")
 	node.position = ORT
-	main._zm("affendorf 152")
 	node.rotation.y = DREH
-	main._zm("affendorf 153")
 	main.add_child(node)
-	main._zm("affendorf 154")
 	teil(node, "Versteck", VERSTECK)
-	main._zm("affendorf 155")
 	teil(node, "VersteckDach", VERSTECK)
-	main._zm("affendorf 156")
 	teil(node, "Unordnung", VERSTECK + Vector3(0, 0.07, -0.2))
-	main._zm("affendorf 157")
 	for i in 3:
 		beuten.append(teil(node, "Beute%d" % i, BEUTE + Vector3(0, 0.06, 0.35 * i), -0.25))
 	for i in 2:
@@ -200,80 +168,49 @@ func bauen() -> void:
 		wiegen[i].add_child(bk)
 		hut_auf(bk, main.glb_mesh(GLB, "BabyMuetze")).position.y = 0.4
 	teil(node, "Leine", Vector3(-0.3, 0.05, 9.2))
-	main._zm("affendorf 169")
 	teil(node, "BaumhausBaum", BAUM, -PI / 2)
-	main._zm("affendorf 170")
 	truemmer = teil(node, "BaumhausKaputt", BAUM, -PI / 2)
-	main._zm("affendorf 171")
 	for i in 4:
 		teile.append(teil(node, "BaumhausTeil%d" % i, BAUM, -PI / 2))
 	for l in LAGER:
 		lager.append(teil(node, l[0], l[1], l[2]))
 	rad = teil(lager[2], "LagerRad", Vector3(-0.1, 0.95, 0))
-	main._zm("affendorf 176")
 	fluegel = teil(lager[4], "LagerFluegel", Vector3(0.1, 2.38, -0.78))
-	main._zm("affendorf 177")
 	teil(node, "QuatschRegal", REGAL, PI + 0.78)
-	main._zm("affendorf 178")
 	for i in 8:
 		var b := Basis(Vector3.UP, 0.78)
 		var qh := teil(node, "Quatsch%d" % i, REGAL + b * Vector3(1.05 - 0.7 * (i % 4), 0.7 if i > 3 else 1.48, 0), 0.78)
 		qh.scale = Vector3.ONE * 0.9
 		regal.append(qh)
 	teil(node, "Hackklotz", Vector3(3.3, 0, -3.9))
-	main._zm("affendorf 184")
 	var sch := Node3D.new()  # krummes Schild am Eingang
-	main._zm("affendorf 185")
 	sch.position = Vector3(-2.6, 0, -11.0)
-	main._zm("affendorf 186")
 	sch.rotation.y = 0.35
-	main._zm("affendorf 187")
 	node.add_child(sch)
-	main._zm("affendorf 188")
 	fk.rolle(sch, 0.07, 1.7, Vector3(0, 0.85, 0), Color(0.42, 0.29, 0.19), 7, Vector3(0, 0, 0.09))
-	main._zm("affendorf 189")
 	fk.kiste(sch, Vector3(1.7, 0.5, 0.07), Vector3(-0.05, 1.6, -0.09), Color(0.74, 0.53, 0.32), Vector3(0, 0, -0.12))
-	main._zm("affendorf 190")
 	var s: Label3D = fk.schild(sch, "AFFENDROF", Vector3(-0.05, 1.6, -0.135), 62, Color(0.3, 0.16, 0.06))
-	main._zm("affendorf 191")
 	s.rotation.z = 0.12
-	main._zm("affendorf 192")
 	fk.kollision(node, [[Vector3(1.0, 5.0, 1.0), BAUM + Vector3(0, 2.5, 0)], [Vector3(3.0, 1.5, 0.4), REGAL + Vector3(0, 0.75, 0)], [Vector3(1.0, 3.4, 5.0), VERSTECK + Vector3(-3.4, 1.7, 0.4)],
 		[Vector3(1.0, 3.4, 5.0), VERSTECK + Vector3(3.4, 1.7, 0.4)], [Vector3(6.0, 3.4, 1.0), VERSTECK + Vector3(0, 1.7, 2.9)]])
 	figur["balduin"] = affe("Balduin (baut alles schief)", Vector3(-5.2, 0, 0.6), -PI / 2, 8)
-	main._zm("affendorf 195")
 	figur["mama"] = affe("Mama Mimi", MAMA, 0.0, 10)
-	main._zm("affendorf 196")
 	figur["hinz"] = affe("Hinz", STREIT + Vector3(-0.62, 0, 0), -PI / 2, -1)
-	main._zm("affendorf 197")
 	figur["kunz"] = affe("Kunz", STREIT + Vector3(0.62, 0, 0), PI / 2, -1)
-	main._zm("affendorf 198")
 	figur["trudi"] = affe("Trudi (tauscht alles)", BEUTE + Vector3(-0.1, 0, -1.15), 0.0, 7)
-	main._zm("affendorf 199")
 	figur["hacki"] = affe("Hacki (will Holzfäller werden)", Vector3(3.3, 0, -3.1), 0.0, -1)
-	main._zm("affendorf 200")
 	figur["kruemel"] = affe("Krümel", KRUEMEL, 0.0, -1, 0.55)
-	main._zm("affendorf 201")
 	hut_auf(figur.kruemel.f.kopf, main.glb_mesh(GLB, "BabyMuetze")).scale = Vector3.ONE * 1.12
-	main._zm("affendorf 202")
 	var stock := teil(figur.hacki.f.arm_r, "Stock")
-	main._zm("affendorf 203")
 	stock.position = figur.hacki.f.hand + Vector3(0, -0.05, -0.25)
-	main._zm("affendorf 204")
 	stock.rotation = Vector3(-1.2, 0, 0)
-	main._zm("affendorf 205")
 	var hm: Node3D = main._monkey_hat(figur.hacki.f.kopf)
-	main._zm("affendorf 206")
 	hm.visible = true
-	main._zm("affendorf 207")
 	for k in ["hinz", "kunz"]:
 		figur[k].f["hut"] = hut_auf(figur[k].f.kopf, main.glb_mesh("res://models/look.glb", "Hut0" if k == "hinz" else "Hut1"))
 	streit_hut = hut_auf(node, main.glb_mesh("res://models/look.glb", "Hut0"))
-	main._zm("affendorf 210")
 	zweiter_hut = hut_auf(node, main.glb_mesh("res://models/look.glb", "Hut1"))
-	main._zm("affendorf 211")
 	_spur_bauen()
-	main._zm("affendorf 212")
 	if not multiplayer.peer_connected.is_connected(neu_dabei):
 		multiplayer.peer_connected.connect(neu_dabei)
 

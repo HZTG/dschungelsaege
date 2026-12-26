@@ -107,15 +107,11 @@ func _ready() -> void:
 
 
 func _teil(pfad: String, n: String) -> Node:
-	var zq := Time.get_ticks_usec()
-	var zs = load(pfad)
-	var zq2 := Time.get_ticks_usec()
-	var t: Node = zs.new()
+	var t: Node = load(pfad).new()
 	t.name = n
 	t.set("main", main)
 	t.set("d", self)
 	add_child(t)
-	print("ZF ", n, " laden ", (zq2 - zq) / 1000, " rest ", (Time.get_ticks_usec() - zq2) / 1000)
 	return t
 
 

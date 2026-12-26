@@ -13,6 +13,7 @@ const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
 const SCHRITT_EILIG := 14000  # hinter dem Ladebild
+const SCHRITT_EILIG_HANDY := 90000  # Runde 203: jedes Bild dazwischen kostet am Handy selbst 20 ms und mehr, für den Balken genügen 8 je Sekunde
 const RUHE := 4.0          # so lange muss ein Teil still stehen
 const RUHE_EILIG := 1.0
 const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu PRO_BILD_NAH von denen, die man gut sieht
@@ -90,6 +91,8 @@ var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_nam
 
 
 func _process(delta: float) -> void:
+	if fertig and speicher_auftrag >= 0 and WorkerThreadPool.is_task_completed(speicher_auftrag):
+		_speicher_da()
 	if not teile.is_empty() and (not main.mobile or Engine.get_process_frames() % 2 == 0):  # Handy: jedes zweite Bild genügt, es war das Zweitteuerste im Camp
 		_pruefen()
 	for i in mini(PRO_BILD_FLACH, flache.size()):
@@ -107,28 +110,31 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	_speicher_da()
 	for n in netze:
 		RenderingServer.free_rid(n.inst)
 	netze.clear()
 
 
 ## Hinter dem Ladebild alles auf einmal (menues.ladebild). Was sich danach doch bewegt, zeichnet wieder selbst
-func laden() -> void:
+## nebenbei: was in der Sekunde läuft, in der alles still stehen muss
+func laden(nebenbei := Callable()) -> void:
 	if aus or fertig:
 		return
 	eilig = true
-	print("ZN ab ", Time.get_ticks_msec())
 	while baut:
-		await _zwart()
-	print("ZN frei ", Time.get_ticks_msec())
+		await get_tree().process_frame
+	_speicher_da()
 	await _runde()
-	print("ZN runde1 ", Time.get_ticks_msec(), " teile ", teile.size(), " netze ", netze.size(), " geholt ", geholt_n, " us ", geholt_us, " flache ", flache.size(), " bilder ", Engine.get_process_frames(), " ", zart, " skript ", main.zskript, " warten ", zw, " flaeche ", zfl)
-	await get_tree().create_timer(RUHE_EILIG).timeout
-	print("ZN pause ", Time.get_ticks_msec())
+	var ruhe := get_tree().create_timer(RUHE_EILIG)
+	if nebenbei.is_valid():
+		await nebenbei.call()
+	if ruhe.time_left > 0.0:
+		await ruhe.timeout
 	if not baut:
 		await _runde()
-	print("ZN runde2 ", Time.get_ticks_msec(), " teile ", teile.size(), " netze ", netze.size(), " geholt ", geholt_n, " us ", geholt_us, " flache ", flache.size(), " bilder ", Engine.get_process_frames(), " ", zart, " skript ", main.zskript, " warten ", zw, " flaeche ", zfl)
 	eilig = false
+	_speicher_schreiben()
 	_vergessen()
 	fertig = true
 
@@ -146,7 +152,7 @@ func _runde() -> void:
 	st.erase(main.players_node)
 	while not st.is_empty():
 		if Time.get_ticks_usec() > ende:
-			await _zwart()
+			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		var x = st.pop_back()
 		if is_instance_valid(x) and x is MultiMeshInstance3D and x.is_inside_tree():
@@ -193,7 +199,7 @@ func _runde() -> void:
 			if is_instance_valid(x):
 				await _flach_ruhig(x)
 			if Time.get_ticks_usec() > ende:
-				await _zwart()
+				await get_tree().process_frame
 				ende = Time.get_ticks_usec() + _schritt()
 	_vergessen()
 	baut = false
@@ -218,12 +224,12 @@ func _abraeumen(alle := false) -> void:
 	nahe.assign(nahe.filter(bleibt))
 	for m in stoffe.keys():
 		if main.mobile and not alle and Time.get_ticks_usec() > ende:
-			await _zwart()
+			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
 	for id in teil_zu.keys():
 		if main.mobile and not alle and Time.get_ticks_usec() > ende:
-			await _zwart()
+			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		if teil_zu.has(id) and leer.has(teil_zu[id].netz):
 			teil_zu.erase(id)
@@ -307,7 +313,7 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 func _schritt() -> int:
 	if eilig:
-		return SCHRITT_EILIG * (3 if main.mobile else 1)
+		return SCHRITT_EILIG_HANDY if main.mobile else SCHRITT_EILIG
 	if main.mobile and not fertig:  # Runde 201: ohne die Netze zeichnet das Camp siebenmal so viel, also schnell fertig werden
 		return maxi(6000, int(get_process_delta_time() * 250000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
@@ -342,7 +348,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 			await _holen(t.mesh)
 		for s in t.mesh.get_surface_count():
 			if verteilt and Time.get_ticks_usec() > ende:
-				await _zwart()
+				await get_tree().process_frame
 				ende = Time.get_ticks_usec() + _schritt()
 			var ma: StandardMaterial3D = mi.get_active_material(s) if is_instance_valid(mi) and mi.mesh == t.mesh else null
 			if ma == null:
@@ -353,8 +359,9 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		if t.zeilen.size() == t.mesh.get_surface_count():
 			neue.append(t)
 	for a in flaechen:
-		if verteilt:
-			await _zwart()
+		if verteilt and (not eilig or not main.mobile or Time.get_ticks_usec() > ende):
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
 		_netz_flaeche(netz, a, flaechen[a])
 	neue.assign(neue.filter(func(t): return is_instance_valid(t.mi) and t.mi.is_inside_tree()))
 	if neue.is_empty():
@@ -387,18 +394,8 @@ func sicht_mal(f: float) -> void:
 
 
 ## Fläche s eines Modells anhängen
-var zw := [0, 0]
-func _zwart() -> void:
-	var t := Time.get_ticks_usec()
-	await get_tree().process_frame
-	zw[0] += 1
-	zw[1] += Time.get_ticks_usec() - t
-
-
-var zfl := 0
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	geholt_mal += 1
-	var zz0 := Time.get_ticks_usec()
 	var arr := _geholt(mesh, s)
 	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
 		a += "|"
@@ -431,7 +428,6 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	var inv := xf.affine_inverse()
 	for r in 3:
 		netz.bild.set_pixel(r, zeile, Color(inv.basis.x[r], inv.basis.y[r], inv.basis.z[r], inv.origin[r]))
-	zfl += Time.get_ticks_usec() - zz0
 
 
 func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
@@ -516,18 +512,98 @@ func _vergessen() -> void:
 		geholt.clear()
 
 
-var zart := {}
 func _geholt(mesh: Mesh, s: int) -> Array:
 	var schluessel := [mesh, s]
 	if not geholt.has(schluessel):
+		var alt: Array = gespeichert.get(_name(mesh, s), [])
+		if not alt.is_empty() and _passt(alt, mesh, s):
+			geholt[schluessel] = alt
+			return alt
 		var t0 := Time.get_ticks_usec()
 		geholt[schluessel] = mesh.surface_get_arrays(s)
-		var zk := "prim" if mesh is PrimitiveMesh else ("pfad" if mesh.resource_path != "" else "lauf")
-		zart[zk] = zart.get(zk, 0) + 1
-		zart[zk + "ecken"] = zart.get(zk + "ecken", 0) + geholt[schluessel][0].size()
 		geholt_us += Time.get_ticks_usec() - t0
 		geholt_n += 1
 	return geholt[schluessel]
+
+
+# ---------------------------------------------------------------- Runde 203: die Flächen der Modelle merken (nur Handy)
+
+## Beim Laden holt sich das Spiel über 3000 Flächen aus dem Grafikchip zurück, und jede hält ihn dreimal an (Ecken, Farben, Dreiecke). Dieselben
+## Flächen stehen beim nächsten Mal in einer Datei. Sie gilt für eine Version, der erste Start nach einem Update schreibt sie neu.
+const SPEICHER := "user://flaechen_%d.bin"
+const SPEICHER_NEU_AB := 100  # so viele neue Flächen, dann lohnt Schreiben
+var gespeichert := {}         # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
+var speicher_auftrag := -1    # WorkerThreadPool
+var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
+
+
+static func _name(mesh: Mesh, s: int) -> String:
+	return "%s|%d" % [mesh.resource_path, s] if mesh.resource_path.begins_with("res://") else ""
+
+
+static func _passt(alt: Array, mesh: Mesh, s: int) -> bool:
+	return mesh is ArrayMesh and alt.size() == Mesh.ARRAY_MAX and alt[Mesh.ARRAY_VERTEX].size() == mesh.surface_get_array_len(s) \
+		and (alt[Mesh.ARRAY_INDEX].size() if alt[Mesh.ARRAY_INDEX] != null else 0) == mesh.surface_get_array_index_len(s)
+
+
+## Gleich wenn das Ladebild kommt (menues.ladebild): bis die Netze dran sind, ist alles da
+func speicher_lesen() -> void:
+	if speicher_an and not aus and not fertig and speicher_auftrag < 0:
+		var ziel := gespeichert
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_lesen.bind(SPEICHER % main.VERSION, ziel), false, "Flächen lesen")
+
+
+static func _datei_lesen(pfad: String, ziel: Dictionary) -> void:
+	var f := FileAccess.open_compressed(pfad, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(pfad) else null
+	while f and f.get_position() < f.get_length():
+		var d: Variant = f.get_var()
+		if not d is Array or d.size() != 5:  # abgeschnitten oder kaputt: der Rest kommt wieder aus dem Grafikchip
+			break
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = d[1]
+		arr[Mesh.ARRAY_NORMAL] = d[2]
+		arr[Mesh.ARRAY_COLOR] = d[3]
+		arr[Mesh.ARRAY_INDEX] = d[4]
+		ziel[d[0]] = arr
+
+
+func _speicher_da() -> void:
+	if speicher_auftrag >= 0:
+		WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
+		speicher_auftrag = -1
+
+
+func _speicher_schreiben() -> void:
+	if not speicher_an:
+		return
+	var neue := 0
+	for k in geholt:
+		var n := _name(k[0], k[1])
+		if n != "" and k[0] is ArrayMesh and geholt[k][Mesh.ARRAY_NORMAL] != null and not is_same(gespeichert.get(n), geholt[k]):
+			gespeichert[n] = geholt[k]
+			neue += 1
+	if neue >= SPEICHER_NEU_AB:
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert), false, "Flächen merken")
+	gespeichert = {}
+
+
+## Erst in eine zweite Datei: bricht das Spiel dabei ab, bleibt keine halbe liegen
+static func _datei_schreiben(pfad: String, was: Dictionary) -> void:
+	var f := FileAccess.open_compressed(pfad + ".neu", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	for n in was:
+		var a: Array = was[n]
+		f.store_var([n, a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_COLOR], a[Mesh.ARRAY_INDEX]])
+	var gut := f.get_error() == OK
+	f.close()
+	var dir := DirAccess.open(pfad.get_base_dir())
+	for alt in dir.get_files() if dir else PackedStringArray():
+		if alt.begins_with("flaechen_") and not alt.ends_with(".neu"):  # die von der alten Version
+			dir.remove(alt)
+	if gut and dir:
+		dir.rename(pfad.get_file() + ".neu", pfad.get_file())
 
 
 func _flach_ruhig(mi: MeshInstance3D) -> void:
@@ -808,6 +884,7 @@ func selbsttest() -> Array:
 		f.append("abraeumen")
 	_pruefen(true)
 	f.append_array(_flach_test())
+	f.append_array(_speicher_test())
 	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
 	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":
@@ -843,4 +920,34 @@ func _flach_test() -> Array:
 		if flache.size() != vor or int(flach_von[mi.get_instance_id()]) != 1:
 			f.append("flach zurück")
 	mi.free()
+	return f
+
+
+## Schreiben und wieder lesen gibt dieselben Flächen, eine kaputte Datei wirft nichts um
+func _speicher_test() -> Array:
+	var f := []
+	var pfad := "user://probe203/flaechen_1.bin"
+	DirAccess.make_dir_recursive_absolute(pfad.get_base_dir())
+	var a := BoxMesh.new().get_mesh_arrays()
+	var b := a.duplicate(true)
+	b[Mesh.ARRAY_COLOR] = PackedColorArray([Color.RED])
+	_datei_schreiben(pfad, {"a|0": a, "b|1": b})
+	var da := {}
+	_datei_lesen(pfad, da)
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	if da.size() != 2 or da["a|0"][Mesh.ARRAY_VERTEX] != a[Mesh.ARRAY_VERTEX] or da["b|1"][Mesh.ARRAY_COLOR] != b[Mesh.ARRAY_COLOR] or da["a|0"][Mesh.ARRAY_INDEX] != a[Mesh.ARRAY_INDEX]:
+		f.append("flächen: gelesen ist nicht geschrieben")
+	b[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO])
+	if _passt(b, me, 0) or _name(me, 0) != "":
+		f.append("flächen: fremde Fläche genommen")
+	var h := FileAccess.open(pfad, FileAccess.WRITE)
+	h.store_string("kaputt")
+	h.close()
+	da = {}
+	_datei_lesen(pfad, da)
+	if not da.is_empty():
+		f.append("flächen: kaputte Datei gelesen")
+	DirAccess.remove_absolute(pfad)
+	DirAccess.remove_absolute(pfad.get_base_dir())
 	return f
