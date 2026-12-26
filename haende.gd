@@ -48,7 +48,25 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	mi.mesh = main.glb_mesh(HANDS, "HandGriff" if griff else "HandOffen")
 	mi.visible = false
 	parent.add_child(mi)
+	if main.mobile:  # die Hand ist dort weiter weg vom Auge: der Ärmel muss bis aus dem Bild reichen
+		var arm := MeshInstance3D.new()
+		arm.mesh = _aermel(mi.mesh)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(arm)
 	return mi
+
+
+var aermel: ArrayMesh
+func _aermel(hand: Mesh) -> ArrayMesh:
+	if aermel == null:
+		aermel = ArrayMesh.new()
+		for i in 2:  # Plaid und PlaidDark, die ersten beiden Farben der Hand
+			var st := SurfaceTool.new()
+			for k in [1.0, 2.0]:
+				st.append_from(hand, i, Transform3D(Basis.from_scale(Vector3(1.0 - 0.14 * k, 1.0 - 0.14 * k, 1.0)), Vector3(0, 0, k)))
+			st.set_material(hand.surface_get_material(i))
+			st.commit(aermel)
+	return aermel
 
 
 func _bauen(cam: Camera3D) -> void:
@@ -163,6 +181,8 @@ func essen(item: String) -> void:
 ## Host -> Käufer: Münzen aus der Hand geben, Ware nehmen
 @rpc("authority", "call_local", "reliable")
 func kauf(_kind: String) -> void:
+	if main.touch:
+		main.touch.spueren("kauf")
 	if headless or (main.schmiede2 and main.schmiede2.aktiv()):
 		return
 	var cam := _ego()
@@ -399,7 +419,7 @@ func _tragen(bob: float) -> void:
 			var tief := clampf(int(main.carry.get(me, 0)) / 10.0, 0.0, 1.0) * 0.04
 			var zs: PackedByteArray = main.carry_z.get(me, PackedByteArray())
 			var dreh := Basis.from_euler(Vector3(0.16, -0.14, 0.0))
-			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42)
+			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42) + (Vector3(0.13, 0, -0.2) if main.mobile else Vector3.ZERO)  # am Handy nicht unter dem Joystick
 			_zeige(stamm, p, dreh * Basis.from_euler(Vector3(-PI / 2, 0.0, 0.0)) * Basis.from_scale(Vector3(0.34, 0.62, 0.34)))
 			stamm.material_override = main.guete.mat(zs[0] if zs.size() > 0 and zs[0] > 0 else main.unlocked_zone, main.guete.q_von(me, 0))
 			_zeige(l_offen, p + dreh * Vector3(-0.02, 0.1, -0.24), dreh * hand_basis(Basis.from_euler(Vector3(0.0, -0.5, -0.4)), true))

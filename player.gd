@@ -56,6 +56,7 @@ var _vm_t := 0.0
 var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
 const VM_WARTEN := 2.0
+var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -314,14 +315,16 @@ func _ready() -> void:
 		cam = Camera3D.new()
 		cam.current = true
 		cam.far = 400.0
-		cam.fov = float(main.cfg.fov)
+		cam.fov = sichtfeld()
 		spring.add_child(cam)
 		if main.mobile:
 			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
 		schild.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
-		view_pivot.position = Vector3(0.38, -0.42, -0.65)
+		if main.mobile:
+			vm_ort = Vector3(0.31, -0.42, -0.85)
+		view_pivot.position = vm_ort
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
 		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
@@ -433,11 +436,21 @@ func sicht_oben(an: bool) -> void:
 	spring.position.x = 0.0 if an else 0.9 * zoom_k()
 	spring.spring_length = (MOB_DIST if an else 5.0) * zoom_k()
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
-	cam.fov = MOB_FOV if an else float(main.cfg.fov)
+	cam.fov = sichtfeld()
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
 		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
 	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
+
+
+## Sichtfeld der Kamera. Lange Handys: in der Ich-Sicht so breit wie auf einem 16-zu-9-Bild, sonst zieht es die Ränder in die Länge
+func sichtfeld() -> float:
+	if mob:
+		return MOB_FOV
+	var g: Vector2 = main.get_window().size
+	if not main.mobile or not first_person or g.x * 9.0 <= g.y * 16.0:
+		return float(main.cfg.fov)
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(float(main.cfg.fov)) * 0.5) * g.y * 16.0 / (g.x * 9.0)))
 
 
 ## Auge und Blick der Figur
@@ -455,6 +468,7 @@ func toggle_view() -> void:
 	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
+	cam.fov = sichtfeld()
 	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
 
 
@@ -598,15 +612,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			klick[a] = Time.get_ticks_msec()
 			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and main.steuert() and not mob:
-		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
+		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
+		if main.mobile:  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
+			pivot.rotation = Vector3(pitch, yaw, 0)
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
-		toggle_view()
+		if main.touch:
+			main.touch.ansicht_weiter()
+		else:
+			toggle_view()
 	elif event.is_action_pressed("mount"):
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
@@ -622,8 +641,13 @@ func _physics_process(delta: float) -> void:
 	squash_t = max(0.0, squash_t - delta)
 	if is_local():
 		schleicht = main.schleichen.will(self)
+		tick_vor = global_position
+		if weich_an:
+			pivot.position = pivot_fest
 		_local_move(delta)
+		pivot_fest = pivot.position
 		_local_chop(delta)
+		_weiter_pruefen(delta)
 		if weak and main.film and main.film.an:
 			weak.visible = false  # keine Zeichen am Baum, solange eine Szene läuft
 		_local_shoot(delta)
@@ -643,6 +667,44 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 	if cam:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
+
+
+## Handy: Das Bild kommt nicht im gleichen Takt wie das Rechnen (60 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
+## vor allem bei 25 bis 50 Bildern. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd).
+var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
+var pivot_fest := Vector3.ZERO
+var weich_an := false
+func weich() -> void:
+	var weg := tick_vor - global_position
+	weich_an = weg.length_squared() < 1.0 and is_physics_processing()  # weiter = versetzt worden
+	var o := weg * (1.0 - Engine.get_physics_interpolation_fraction()) if weich_an else Vector3.ZERO
+	if weich_an:
+		pivot.position = pivot_fest + (o if first_person else Vector3(o.x, 0, o.z))
+	model.position.x = o.x
+	model.position.z = o.z
+
+
+## Handy: Kurz auf die Axt getippt, dann hackt sie von allein weiter, bis der Baum fällt oder man weggeht oder wegschaut
+const WEITER_SEK := 0.35
+var weiter := false
+var weiter_key := ""
+var weiter_t := 0.0
+func weiter_hacken() -> void:
+	weiter = main.aim_info.get("near", false) and _axt_frei()
+	weiter_key = str(main.aim_info.get("key", ""))
+	weiter_t = 0.0
+
+
+func _weiter_pruefen(delta: float) -> void:
+	if not weiter:
+		return
+	weiter_t = 0.0 if main.aim_info.get("near", false) else weiter_t + delta
+	var key: String = str(main.aim_info.get("key", weiter_key))
+	if key != weiter_key:  # daneben steht ein anderer Baum: nur hinüber, solange der erste noch steht
+		weiter = key_is_tree(weiter_key) and main.tree_info(int(weiter_key.substr(1))).get("alive", false)
+		weiter_key = key
+	if weiter_t > WEITER_SEK or not _playing() or not _axt_frei():
+		weiter = false
 
 
 ## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
@@ -877,7 +939,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		var weit := clampf(schlag_cd / 0.36, 0.55, 1.0)  # flinke Äxte schlagen kürzer
 		aus = maxf(hub, 0.0) * weit
 		rein = maxf(-hub, 0.0) * weit
-		view_pivot.rotation.x = rx + aus * 0.55 - rein * 0.95
+		view_pivot.rotation.x = rx + aus * 0.55 - rein * (0.62 if main.mobile else 0.95)  # Handy: sonst liegt der Arm quer im Bild
 		view_pivot.rotation.z = -aus * 0.3 + rein * 0.42
 	elif chopping:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))
@@ -897,9 +959,9 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		side = sin(walk_t) * 0.012
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
-	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
-	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
+	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
@@ -1143,9 +1205,10 @@ func _playing() -> bool:
 	return main.steuert() or has_meta("reel")
 
 
-func _aim(length: float) -> Dictionary:
-	var from := blick().origin
-	var to := from - blick().basis.z * (spring.spring_length + length)
+func _aim(length: float, neben := Vector2.ZERO) -> Dictionary:
+	var auge := blick()
+	var from := auge.origin
+	var to := from + auge.basis * Vector3(neben.x, neben.y, -1.0).normalized() * (spring.spring_length + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
 		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -length)
@@ -1196,6 +1259,26 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
+const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id"]
+const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
+
+
+func _in_reichweite(hit: Dictionary) -> bool:
+	var c: Object = hit.get("collider")
+	return c != null and is_instance_valid(c) and main._flat(hit.position).distance_to(main._flat(global_position)) < REACH and HACKBAR.any(func(m): return c.has_meta(m))
+
+
+## Handy: Mit dem Finger zielt man ungenau. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
+func _magnet(hit: Dictionary) -> Dictionary:
+	if not main.mobile or mob or _in_reichweite(hit):
+		return hit
+	for m: Vector2 in MAGNET:
+		var h := _aim(8.0, m * (1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
+		if _in_reichweite(h):
+			return h
+	return hit
+
+
 ## Von oben kann man nicht genau zielen: der nächste Affe vor der Figur, -1 = keiner
 func affe_vorn(weit: float) -> int:
 	var wahl := -1
@@ -1217,12 +1300,12 @@ func _local_chop(delta: float) -> void:
 	if main.anfang and main.anfang.saegt:  # Update 158: Szene der ersten Kettensäge
 		chopping = true
 		return
-	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and _axt_frei()
+	chopping = (weiter or _gedrueckt("chop")) and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
 	if chopping and chop_timer <= 0.0:
 		klick.erase("chop")
-	var hit := _aim(MOB_REACH if mob else 8.0)
+	var hit := _magnet(_aim(MOB_REACH if mob else 8.0))
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
@@ -1328,7 +1411,7 @@ func _local_chop(delta: float) -> void:
 		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
 			main.wz2.klonk(hit.position)
 			return
-		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (1.4 if main.mobile and not mob else 1.0) * (2.2 if main.has_buff("joint") else 1.0)
 		if not crit and key_is_tree(key) and main.funktionen.opaaxt.spuert(player_name):  # Update 163: Opas Axt Stufe 5 findet sie von selbst
 			crit = true
 			hit.position = weak_pos
@@ -1340,7 +1423,7 @@ func _local_chop(delta: float) -> void:
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 			return
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
-		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
+		if key.begins_with("t") and not crit and not perfect and not mob and not weiter and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
 			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
