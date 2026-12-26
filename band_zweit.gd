@@ -211,7 +211,8 @@ func _wunsch(g: int) -> void:
 	var geld: float = main.money
 	await _soll(g, "wunsch", [int(l[1][0]), str(l[1][1])])
 	_pruef(fk.wunschabend.da_liste() == [int(l[1][0])] and int(fk.wunschabend.daten().froh) == 1, "das Geschenk steht: %s" % [fk.wunschabend.daten()])
-	_einmal(main.money - geld, fk.preis(fk.bandhut.wert(0.9, main.MAX_ZONE, 0, 0, 1)) * main.draussen.insel.runde.tempo(), "Trinkgeld")
+	var trink: float = fk.preis(fk.bandhut.wert(0.9, main.MAX_ZONE, 0, 0, 1)) * main.draussen.insel.runde.tempo()   # ein Ziel für heute kann dazukommen
+	_pruef(fk.heute_n(g, "bandhut") == 1 and main.money - geld >= trink * 0.95 and main.money - geld < trink * 1.9, "Trinkgeld genau einmal (%.2f)" % ((main.money - geld) / trink))
 	fk.bandheld.weg(g)
 	main.stop_song.rpc()
 	main.day_time = 0.4
@@ -607,7 +608,7 @@ func _g_kalle() -> void:
 
 func _g_vogel() -> void:
 	var v: Node = main.draussen.spaet.dinge[118]
-	await _hin(v.welt(v.RAD + Vector3(0, -1.2, 0)), v.welt(v.RAD + Vector3(0, 0, -9)))
+	await _hin(v.welt(Vector3(v.RAD.x - 2.6, 0.4, v.RAD.z)), v.welt(v.RAD))   # neben dem Rad: im Rad meldet physik() das echte Tempo
 	for i in 8:
 		main.draussen.spaet.req.rpc_id(1, 118, "lauf", 40)
 		await _warte(0.4)
