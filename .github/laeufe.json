@@ -1,6 +1,1 @@
-[{"name":"pc","bild":true,"minuten":35,"args":"--host --port=7000 --deutsch --anfang --neuling=60 --tempo=4 --maxb=90"},
-{"name":"anders","bild":true,"minuten":30,"args":"--host --port=7000 --englisch --anfang --f4 --esc --schnellzu --neuling=40 --tempo=4 --maxb=60"},
-{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},
-{"name":"selfa","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --mobile"},
-{"name":"tuta","bild":false,"minuten":14,"args":"--host --port=7000 --mobile --tutlauf"},
-{"name":"ueber","bild":false,"minuten":14,"args":"--shot --u109check --wait=1"}]
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --mobile"},{"name":"tuta","bild":false,"minuten":14,"args":"--host --port=7000 --mobile --tutlauf"},{"name":"ueber","bild":false,"minuten":14,"args":"--shot --u109check --wait=1"}]

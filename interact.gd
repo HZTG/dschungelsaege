@@ -453,7 +453,7 @@ func blick(p: Vector3, wer: Object = null) -> float:
 		var alt: Array = merk_wer.get(wer, [-1, p, 9.0])
 		if alt[0] != Engine.get_process_frames() or w < alt[2]:
 			merk_wer[wer] = [Engine.get_process_frames(), p, w]
-	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else 1.0) / d)))) - w * 0.001
+	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else (1.5 if main.mobile else 1.0)) / d)))) - w * 0.001
 
 
 ## Von mehreren Punkten [Ort, Reichweite, Kosinus] der, den man am genauesten ansieht, -1 = keiner
