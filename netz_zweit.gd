@@ -3,11 +3,16 @@ extends "res://sonder_zweit.gd"
 ## Ben lädt 20 s ohne Antwort, hakt, geht am Handy in den Hintergrund und fliegt nie raus. Wer wirklich weg ist, ist es nach 8 s (NETZZWEI ...).
 
 const LAHM_S := 20.0
+const STAND_S := 12.0          # so lange stand Bens Spiel beim letzten Laden
 const WEG_S := 10.0            # so lange darf es dauern, bis ein Absturz auffällt
+
+const LEUCHTET := "main._player(%d).has_node(\"Leuchten\") and main._player(%d).has_node(\"Leuchten\")"
+const TOR := "main.waechter.use([\"waechter\", \"tor\"])"
 
 var text := ""                 # die Zeile im Erkundungs-Logbuch
 var wechsel := 0.0             # wann sie zuletzt umsprang
 var still_max := 0.0           # Host: so lange war Ben höchstens still
+var geduld := 0.0              # Host: so lange hätte er beim Laden auf Ben gewartet
 var ben := 0
 
 
@@ -25,11 +30,13 @@ func _process(_d: float) -> void:
 		main = get_tree().current_scene
 		if main and main.get("name_edit") and rolle > 0:
 			main.name_edit.text = ["", "Ada", "Ben"][rolle]   # sonst heißt er im neuen Menü irgendwie
+	if rolle == 2 and main and main.get("menues") and not has_meta("geladen") and not is_instance_valid(main.menues.lade_ebene):   # das Ladebild steht schon vor dem Verbinden
+		main.menues.lade_ebene = CanvasLayer.new()
+		main.netzwelt._ladezeit_merken(STAND_S)
 	if main == null or not main.get("in_game") or main.local_player == null:
 		return
 	if rolle == 2 and not has_meta("geladen") and main.players_node.get_child_count() > 1:   # wie ein langsames Handy hinter dem Ladebild
 		set_meta("geladen", true)
-		main.menues.lade_ebene = CanvasLayer.new()
 		await _warte(0.5)
 		OS.delay_msec(int(LAHM_S * 1000.0))
 		main.menues.lade_ebene.free()
@@ -43,6 +50,8 @@ func _process(_d: float) -> void:
 	var p = main._player(ben) if ben != 0 else null
 	if p:
 		still_max = maxf(still_max, p.stille)
+		if p.laedt:
+			geduld = p.geduld
 
 
 func schlaf(sek: float, hinten: bool) -> void:
@@ -62,31 +71,44 @@ func _weg_nach(id: int, was: String) -> void:
 
 func _host() -> void:
 	fk = main.funktionen
-	main.unlocked_zone = 6
+	main.unlocked_zone = 7   # fünf Wächter sind gefallen, das Nebel-Tor ist offen
 	main._send_team(0, "")
 	var ada: int = await _dazu("ada", "Ada", 1)
 	if ada == 0:
 		return
 	await _bis("Ada ist bereit", func(): return pid.has(ada) and not main._player(ada).laedt, 30.0)
 	await _uhr(ada)
+	for id in [1, ada]:
+		fk.buff(id, "leucht", 900.0)
 	# Ben lädt lange
 	ben = await _dazu("ben", "Ben", 2)
 	if ben == 0:
 		return
 	await _bis("Ben hat fertig geladen", func(): return pid.has(ben) and main._player(ben) != null and not main._player(ben).laedt, LAHM_S + 40.0)
 	_pruef(still_max > LAHM_S * 0.7 and _nr("Ben") == ben, "Ben war beim Laden %.0f s still und ist noch da" % still_max)
+	_pruef(is_equal_approx(geduld, main.netzwelt.lade_geduld(STAND_S)), "Ben hat gesagt, wie lange er beim Laden braucht: %.0f s Geduld" % geduld)
 	var ab = await _sieht(ben, "main.uhr_ab")
 	_pruef(ab is float and absf(ab) < 0.15, "Bens Uhr stimmt nach dem Laden auf %s s" % ab)
+	_pruef(await _sieht(ben, LEUCHTET % [1, ada]) == true, "Ben kommt später dazu und sieht den Gastgeber und Ada leuchten")
 	for w in [[2.0, false, "hakt 2 s"], [5.0, false, "hakt 5 s"], [20.0, true, "ist 20 s im Hintergrund"]]:
 		still_max = 0.0
 		await _sieht(ben, "schlaf(%f, %s)" % [w[0], str(w[1])])
 		await _warte(w[0] - 9.0 if w[0] > 10.0 else 1.0)
 		await _bis("Ben %s und antwortet wieder" % w[2], func(): return main._player(ben) != null and main._player(ben).stille < 1.0 and not main._player(ben).laedt, 10.0)
 		_pruef(_nr("Ben") == ben and still_max > w[0] * 0.6, "Ben %s und bleibt (still %.1f s)" % [w[2], still_max])
-	# Ben steht zu lange: er fliegt raus und kommt von selbst wieder
+	# Ben steht zu lange: er fliegt raus und kommt von selbst wieder. Der Lauf im Nebeltal ist inzwischen vorbei
+	var w: Node = main.waechter
+	fk.buff(ben, "leucht", 900.0)
+	w.req_start()
+	await _sieht(ben, TOR)
+	await _bis("Ben ist im Nebeltal", func(): return w.im_tal(ben))
 	auftrag.rpc_id(ben, "schlaf(14.0, false)")
 	await _weg_nach(ben, "Host merkt, dass Bens Spiel steht")
+	w._exp_schluss(false)
 	await _bis("Ben kommt von selbst wieder", func(): return _nr("Ben") != 0, 90.0)
+	await _warte(3.0)
+	_pruef(main._flat(main._player(_nr("Ben")).global_position).distance_to(main._flat(w.EXP_POS)) > 200.0, "Ben steht im Camp und nicht allein im leeren Nebeltal")
+	_pruef(main._player(_nr("Ben")).has_node("Leuchten") and await _sieht(ada, LEUCHTET % [_nr("Ben"), _nr("Ben")]) == true, "Ben leuchtet nach dem Wiederkommen weiter, auch bei Ada")
 	# Der Gastgeber steht zu lange: beide warten nicht ewig und kommen wieder
 	await _warte(4.0)
 	var alt := [_nr("Ada"), _nr("Ben")]
@@ -110,6 +132,17 @@ func _host() -> void:
 func _neu_laden() -> void:
 	main.prog.get_or_add("spass169", {"da": [], "t": 0}).da.append(main.funktionen.konzert.BAND[0][0])   # der Bogen steht
 	var w: Node = main.waechter
+	# Auf Stufe 2 im Nebeltal, einer der Bäume ist schon weg
+	w.req_start()
+	w.karten = ["klinge"]
+	for id in main.specials.keys():
+		if main.specials[id].type == "nebel":
+			main.fell_special.rpc(id, Vector3.FORWARD)
+	w.stufe = 2
+	w._stufe_spawn()
+	main.fell_special.rpc(main.next_special - 1, Vector3.FORWARD)
+	var lauf_war := [2, w.baeume_fuer(2) - 1, ["klinge"]]
+	main.prog.exp_wer[main.my_name] = w.JE_TAG   # es war sein dritter Lauf heute
 	await _bis("der Wächter steht", func(): return w._waechter_id() >= 0)
 	var s: Dictionary = main.specials[w._waechter_id()]
 	s.hp = s.max * 0.35
@@ -144,6 +177,18 @@ func _neu_laden() -> void:
 	ben = _nr("Ben")
 	var b = await _sieht(ben, "[main.specials[main.waechter._waechter_id()].hp / main.specials[main.waechter._waechter_id()].max, main.waechter.trick.art, main.funktionen.konzert.phase, main.juke.title]")
 	_pruef(b is Array and absf(b[0] - 0.35) < 0.01 and b.slice(1) == ["lichter", "haupt", lied], "Ben sieht dasselbe: %s" % [b])
+	# Nicht der Gastgeber, der den Lauf angefangen hat, sondern Ben geht als Erster weiter
+	b = await _sieht(ben, "[main.waechter.wartet(), main.waechter.prompt([\"waechter\", \"tor\"])]")
+	_pruef(w.wartet() and w.exp_ende <= 0.0 and b is Array and b[0] and "2" in b[1], "der Lauf wartet am Nebel-Tor, auch für Ben: %s" % [b])
+	_pruef(main._player(1).has_node("Leuchten") and await _sieht(ben, LEUCHTET % [1, 1]) == true, "der Gastgeber leuchtet nach dem Laden weiter, auch bei Ben")
+	await _sieht(ben, TOR)
+	await _bis("Ben ist wieder im Nebeltal, der Gastgeber noch nicht", func(): return w.im_tal(ben) and not w.im_tal(1))
+	_pruef([w.stufe, w._nebel_rest(), w.karten] == lauf_war and not w.wartet(), "der Lauf geht weiter: %s, vorher %s" % [[w.stufe, w._nebel_rest(), w.karten], lauf_war])
+	b = await _sieht(ben, "[main.waechter.stufe, main.waechter._nebel_rest(), main.waechter.karten, main.waechter.wartet(), main.waechter.exp_ende > 0.0]")
+	_pruef(b == lauf_war + [false, true], "Ben sieht denselben Lauf: %s" % [b])
+	_pruef(main.frage.fragen.any(func(f): return f[0] == "nebel"), "der Gastgeber wird gefragt, obwohl er heute schon dreimal war: er gehört zum Lauf")
+	w.use(["waechter", "tor"])
+	await _bis("der Gastgeber darf auch wieder hinein", func(): return w.im_tal(1))
 
 
 ## Hört der Gastgeber auf, kommt ein Gast nicht von selbst wieder: er tippt im Menü auf seinen Freund

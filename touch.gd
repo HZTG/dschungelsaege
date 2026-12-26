@@ -221,6 +221,8 @@ func _spiel() -> Array:
 		_k("tafel", "ro", _oben(2), 36, "Tafel", "ht_tafel", {"act": "holztafel"}),
 		_k("karte", "ro", _oben(3), 36, "Karte", "ht_karte", {"act": "weltkarte"}),
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]
+	if _eigene_kamera():  # am Steuer rutschte die Kamera damit in die eigene Figur
+		l.pop_back()
 	l[0]["hell"] = m.local_player.weiter
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
 		l.append(_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
@@ -325,6 +327,8 @@ func _sonder() -> Array:
 			was.append(["namen_aus", "Namen aus", aus.call("m_Namen")])
 		return _reihe(was)
 	var funk: Node = m.funktionen
+	if funk and m.draussen and m.draussen.spaet.fahrt_z == funk.burg.z and funk.burg.gaeste.get(ich, 9) < 4:  # Riesen-Schleuder: auf dem großen Knopf schießen und dabei zielen
+		return [{"statt": "axt", "text": "Schießen", "bild": "schleuder", "act": "interact"}, {"statt": "springen", "text": "Absteigen"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if funk and funk.campmusik.ich >= 0:  # Instrument in der Hand: die bunten Felder brauchen den Platz
 		return [{"statt": "benutzen", "text": "Weglegen"}, {"weg": ["axt", "springen", "schleichen"]}, ruhe]
 	if funk and funk.team:
@@ -609,7 +613,7 @@ func _pille_bei(p: Vector2) -> Dictionary:
 	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position):
 		return {}
 	for b in knoepfe:
-		if b.id == "benutzen":
+		if b.id == "benutzen" or b.get("act", "") == "interact":  # in kleinen Spielen liegt es auf dem großen Knopf
 			return b.merged({"blick": true})  # wischen dreht trotzdem den Blick
 	return {}
 
@@ -1336,6 +1340,9 @@ func selbsttest() -> Array:
 	await warte.call(0.3)
 	if lage() != "spiel":
 		return ["touch: Lage %s statt spiel" % lage()]
+	var reden: String = main.interact.mit_taste(tr("[E] Mit %s reden") % "Opa")
+	if not reden.begins_with("[E]"):
+		f.append("touch: übersetzter Hinweis gilt als gesperrt: " + reden)
 	# laufen, umschauen und hacken gleichzeitig mit drei Fingern
 	var ab: Vector3 = lp.global_position
 	var y0: float = lp.yaw

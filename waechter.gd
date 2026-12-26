@@ -37,6 +37,7 @@ var atk_n := 0
 var spawn_acc := 0.0
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
+var wartet_gesagt := false      # Host
 var dabei: Array = []           # Host: Namen, die in diesem Lauf schon drin waren
 var mit_geld := true            # Host: einer der ersten drei Läufe heute
 var stufe := 0                  # Host + Clients: Stufe des laufenden Nebeltal-Laufs (0 = keiner)
@@ -174,6 +175,9 @@ func _host_tick(delta: float) -> void:
 	_angriff(delta)
 	_schild(delta)
 	trick.host_tick(delta)
+	if wartet() and exp_ende <= 0.0 and not wartet_gesagt and main.local_player:
+		wartet_gesagt = true
+		main._send_team(0, _wartet_text())
 	if exp_ende > 0.0 and _now() >= exp_ende:
 		_exp_schluss(false)
 
@@ -343,6 +347,8 @@ func prompt(t: Array) -> String:
 				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			if exp_ende > 0.0:
 				return "[E] Ins Nebeltal springen"
+			if wartet():
+				return tr("[E] Zurück ins Nebeltal (weiter auf Stufe %d)") % int(main.prog.nebel_lauf.st)
 			return "[E] Expedition ins Nebeltal starten" if main.players_node.get_child_count() < 2 else "[E] Expedition ins Nebeltal starten (deine Freunde werden gefragt)"
 		"truhe":
 			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
@@ -382,26 +388,72 @@ func req_start() -> void:
 		main.prog["exp_tag"] = tag
 		main.prog["exp_heute"] = 0
 		main.prog["exp_wer"] = {}
-	dabei = []
+	var weiter := wartet()
+	dabei = main.prog.nebel_lauf.da.duplicate() if weiter else []
 	if not _zaehlen(s):
 		return
-	mit_geld = int(main.prog.get("exp_heute", 0)) < JE_TAG  # mehr Freunde heißt mehr Läufe, aber nicht mehr Geld
-	main.prog["exp_heute"] = int(main.prog.get("exp_heute", 0)) + 1
-	exp_ende = _now() + EXP_SEK
-	stufe = 1
-	karten = []
-	wahl = []
-	_stufe_spawn()
+	if not weiter:
+		mit_geld = int(main.prog.get("exp_heute", 0)) < JE_TAG  # mehr Freunde heißt mehr Läufe, aber nicht mehr Geld
+		main.prog["exp_heute"] = int(main.prog.get("exp_heute", 0)) + 1
+	if weiter:
+		_lauf_laden(main.prog.nebel_lauf)
+		main.prog.erase("nebel_lauf")
+	else:
+		exp_ende = _now() + EXP_SEK
+		stufe = 1
+		karten = []
+		wahl = []
+		_stufe_spawn()
 	main.sync_prog.rpc(main.prog)
-	exp_stand.rpc(exp_ende, false)
+	exp_stand.rpc(exp_ende, truhe_auf)
 	_lauf_sync()
-	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese." % main._pname(s))
-	if not mit_geld:
+	main._send_team(0, "%s geht zurück ins Nebeltal! Der Lauf geht auf Stufe %d weiter." % [main._pname(s), stufe] if weiter else "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese." % main._pname(s))
+	if not mit_geld and not weiter:
 		main._send_team(0, "Geld und Holz aus dem Nebeltal habt ihr heute schon dreimal geholt. Die Truhe ist trotzdem für jeden voll, der mitkommt.")
 	rein.rpc_id(s)
 	for p in main.players_node.get_children():
 		if p.peer_id != s and p.bekannt():
 			_fragen(p.peer_id, main._pname(s))
+
+
+## Ein Lauf vom letzten Mal wartet am Nebel-Tor (alle, prog kommt über sync_prog)
+func wartet() -> bool:
+	return not main.prog.get("nebel_lauf", {}).is_empty()
+
+
+func _wartet_text() -> String:
+	return "Eure Expedition wartet auf euch: Am Nebel-Tor geht es auf Stufe %d weiter." % int(main.prog.nebel_lauf.st)
+
+
+## Host, für den Spielstand (prog.nebel_lauf): der laufende Lauf. Die Zeit steht, bis jemand wieder durchs Tor geht
+func lauf_sichern() -> Dictionary:
+	if exp_ende <= 0.0:
+		return main.prog.get("nebel_lauf", {})   # wartet noch
+	var b := []
+	for id in main.specials:
+		var s: Dictionary = main.specials[id]
+		if s.type in ["nebel", "nebelriese"] and float(s.hp) > 0.0:
+			b.append([s.pos.x, s.pos.z, float(s.hp) / float(s.max)])
+	return {"rest": maxf(60.0, exp_ende - _now()), "st": stufe, "wahl": wahl, "k": karten, "auf": int(truhe_auf), "geld": int(mit_geld), "da": dabei, "b": b}
+
+
+func _lauf_laden(d: Dictionary) -> void:
+	exp_ende = _now() + float(d.rest)
+	stufe = clampi(int(d.st), 1, STUFEN)
+	wahl = d.wahl.filter(func(k): return KARTEN.has(k))
+	karten = d.k.filter(func(k): return KARTEN.has(k))
+	truhe_auf = int(d.auf) == 1
+	mit_geld = int(d.geld) == 1
+	var mx := _leben()
+	for q in d.b:
+		main.spawn_special.rpc(main.next_special, "nebelriese" if stufe >= STUFEN else "nebel", 0, Vector3(q[0], EXP_POS.y, q[1]), mx, mx * clampf(float(q[2]), 0.01, 1.0))
+		main.next_special += 1
+	if d.b.is_empty() and wahl.is_empty() and not truhe_auf:
+		_stufe_spawn()
+
+
+func _leben() -> float:
+	return main.zone_hp(main.unlocked_zone) * (30.0 if stufe >= STUFEN else 1.6 + 0.5 * stufe)
 
 
 ## Host: jeder darf JE_TAG mal am Tag mit, egal wie oft die anderen gehen. In einem Lauf zählt es nur einmal
@@ -418,9 +470,9 @@ func _zaehlen(s: int) -> bool:
 	return true
 
 
-## Host: kommst du mit? Wer heute schon dreimal war, wird nicht gefragt
+## Host: kommst du mit? Wer heute schon dreimal war, wird nicht gefragt, außer er gehört schon zu diesem Lauf
 func _fragen(id: int, wer: String) -> void:
-	if int(main.prog.get("exp_wer", {}).get(main._pname(id), 0)) < JE_TAG:
+	if main._pname(id) in dabei or int(main.prog.get("exp_wer", {}).get(main._pname(id), 0)) < JE_TAG:
 		main.frage.stellen.rpc_id(id, "nebel", wer, "")
 
 
@@ -450,15 +502,13 @@ func _drin() -> Array:
 
 
 func _stufe_spawn() -> void:
-	var z: int = main.unlocked_zone
+	var mx := _leben()
 	if stufe >= STUFEN:
 		var rid: int = main.next_special
 		main.next_special += 1
-		var rmx: float = main.zone_hp(z) * 30.0
-		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
+		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), mx, mx)
 		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
-	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe)
 	var belegt: Array = []
 	for k in baeume_fuer(stufe):
 		var p := _tal_spot(belegt)
@@ -829,6 +879,9 @@ func selbsttest_lauf() -> String:
 		return "truhe zu"
 	var m0: float = main.money
 	var a0 := int(main.beute.daten(main._pname(1)).n)
+	var lade := _selbsttest_lauf_laden()
+	if lade != "":
+		return lade
 	req_truhe()
 	if stufe != 0 or exp_ende > 0.0 or main.money <= m0 or not karten.is_empty():
 		return "ende stufe=%d" % stufe
@@ -948,6 +1001,8 @@ func fuer_neue(id: int) -> void:
 			var drin := _drin()
 			if exp_ende - _now() > 60.0 and main._player(id) and main._player(id).bekannt() and not im_tal(id) and not drin.is_empty():
 				_fragen(id, main._pname(drin[0].peer_id)))
+	elif wartet():   # allen anderen hat es der Gastgeber gleich nach dem Laden gesagt
+		main._tell(id, _wartet_text())
 	if trick.laeuft():
 		trick.fuer_neue(id)
 	elif schild_an:
@@ -1015,6 +1070,49 @@ func selbsttest_schild() -> String:
 		return laden_
 	if main.zone_kosten(maxi(AB_ZONE, main.unlocked_zone + 1)) != 0.0:
 		return "zone kostet noch"
+	return ""
+
+
+## Selbsttest: den Lauf auf jeder Stufe speichern und laden, zuletzt mit offener Truhe (so bleibt er stehen)
+func _selbsttest_lauf_laden() -> String:
+	var war_k := karten.duplicate()
+	for st in [2, STUFEN, 0]:
+		if st > 0:
+			truhe_auf = false
+			stufe = st
+			_stufe_spawn()
+			for id in main.specials:
+				if main.specials[id].type in ["nebel", "nebelriese"]:
+					main.specials[id].hp = main.specials[id].max * 0.5
+		else:
+			truhe_auf = true
+			stufe = STUFEN
+		var soll := [stufe, _nebel_rest(), _riese_id() >= 0, truhe_auf, dabei.duplicate(), war_k]
+		var heute := int(main.prog.exp_heute)
+		var rest := exp_ende - _now()
+		var d: Dictionary = JSON.parse_string(JSON.stringify(lauf_sichern()))
+		if not main.netzwelt.KOPIE._passt({"nebel_lauf": d}, main.netzwelt.KOPIE.FORM):
+			return "nebel laden: Kopie für Freunde passt nicht %s" % d
+		for id in main.specials.keys():
+			if main.specials[id].type in ["nebel", "nebelriese"]:
+				main.fell_special(id, Vector3.FORWARD)
+		exp_ende = 0.0
+		stufe = 0
+		karten = []
+		dabei = []
+		truhe_auf = false
+		main.prog["nebel_lauf"] = d
+		if lauf_sichern() != d:
+			return "nebel laden: wartet nicht"
+		req_start()
+		var ist := [stufe, _nebel_rest(), _riese_id() >= 0, truhe_auf, dabei, karten]
+		if ist != soll or absf(exp_ende - _now() - maxf(60.0, rest)) > 2.0 or wartet() or int(main.prog.exp_heute) != heute:
+			return "nebel laden Stufe %d: %s statt %s" % [st, ist, soll]
+		for id in main.specials.keys():
+			if main.specials[id].type in ["nebel", "nebelriese"]:
+				if absf(main.specials[id].hp / main.specials[id].max - 0.5) > 0.01:
+					return "nebel laden Leben"
+				main.fell_special(id, Vector3.FORWARD)
 	return ""
 
 

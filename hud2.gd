@@ -673,7 +673,8 @@ func _pill_tick() -> void:
 		return
 	pill.visible = true
 	m.prompt_label.visible = false
-	pill_taste.visible = p.begins_with("[E]")
+	var schuss: bool = it.ziel[-1] is String and it.ziel[-1] == "schuss"
+	pill_taste.visible = p.begins_with("[E]") and not (schuss and m.mobile)  # dort heißt der große Knopf selbst "Schießen"
 	if not m.mobile:
 		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
@@ -702,6 +703,8 @@ func _pill_tick() -> void:
 			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
+	if schuss:
+		ort = Vector2(mitte.x, 0)  # an der Schleuder der Holzburg liegt das Feld rund ums Fadenkreuz: Treffer und Zeit stehen oben
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	ort = ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90))  # erst ins Bild, dann den Karten ausweichen
 	var karte: Control = m.stationen.karte if m.stationen else null
