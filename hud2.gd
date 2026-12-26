@@ -524,11 +524,14 @@ func _ziel_tick() -> void:
 
 func abgabe(pp: Vector3) -> Vector3:
 	var m = main
-	var best: Vector3 = m.station_pos.get("muehle", m.SPAWN)
+	var best: Vector3 = m.kreise.verkauf(m._flat(pp)) if m.kreise else Vector3.INF  # in den Kreis, nicht hinter den Stand: dort stand "Du bist da!" und nichts passierte
+	if best == Vector3.INF:
+		best = m.station_pos.get("muehle", m.SPAWN)
 	var bd: float = m._flat(pp).distance_to(m._flat(best))
 	for z in range(2, m.unlocked_zone + 1):
-		for p in m._truck_spots(z):
-			var d: float = m._flat(pp).distance_to(m._flat(p))
+		for q in m._truck_spots(z):
+			var p: Vector3 = m._flat(q) + m.kreise.LKW_VOR
+			var d: float = m._flat(pp).distance_to(p)
 			if d < bd:
 				bd = d
 				best = p

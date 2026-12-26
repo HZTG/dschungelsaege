@@ -20,24 +20,24 @@ const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
 
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
-const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
+const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
-const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
+const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holz-Bank:", "Holz-Güte:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuch-Seite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axt-Splitter",
 	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
-	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
+	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: "]
 const BEI_PAUSE := 180.0
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSEN-GLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
 ## Update 188: auf See und auf der Winterinsel ist das Camp weit weg. Was dort passiert, wartet, bis man zurück ist.
-const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
+const CAMP := ["Affen-König", "Der Meiler ist durch", "Wunsch vom Zettelbaum", "Turm-Rekord", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Zu viele Helfer", "arbeitet etwas schneller", "Das Camp wächst", "Geschenk vom König", "WÄCHTER-BAUM", "macht Pause.", "Die Jahreszeit wechselt", "Im Beet wächst",
 	"DIE WALDBAHN FÄHRT!", "FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "DIE BIBER HABEN GEBAUT", "DAS CAMP HAT GEWÄHLT", "REGENZEIT", "TROCKENZEIT", "EIN NEUER FREUND"]
 ## das ist bald vorbei: später sagt es nur noch, wer schnell zurück ist
 const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-ENT", "BOSS-ALARM", "GRUFT DER ZWERGE", "TEAM-COMBO!", "Feierabend! Die Helfer", "Holzpreise:", "Holzmarkt:", "Auktion:", "Der Affe ", "Ein Affe hat", "einen Affen K.O.",
@@ -376,7 +376,7 @@ func _ort() -> void:
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
-	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or main.film.an or main.anfang.aktiv() or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
 
 
 func _am_rand() -> bool:
@@ -525,6 +525,7 @@ func selbsttest() -> Array:
 	var tut: int = int(main.cfg.get("tut", 0))
 	main.cfg.tut = 0
 	klein("NEUER REKORD!  Test")
+	klein("Neu im Sammelbuch: Test")
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
 	main.cfg.tut = tut

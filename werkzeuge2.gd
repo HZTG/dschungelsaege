@@ -675,7 +675,7 @@ func _saegen_anim(delta: float) -> void:
 			for t in pl.tools:
 				(t as Node3D).visible = false
 			if pl.is_local() and pl.view_pivot:
-				pl.view_pivot.position.z = -0.65 - (1.0 - nah) * 0.22
+				pl.view_pivot.position.z = pl.vm_ort.z - (1.0 - nah) * 0.22
 				pl.view_pivot.rotation.x = 0.15 + nah * 0.25
 				for t in pl.view_tools:
 					(t as Node3D).visible = false

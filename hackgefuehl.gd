@@ -67,6 +67,8 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 	if jetzt - letzt_ms < FX_MS and not (crit and jetzt - krit_ms > 350):
 		return
 	letzt_ms = jetzt
+	if main.touch:
+		main.touch.spueren("punkt" if crit else "treffer")
 	var tempo := _tempo(main.tool_cd())
 	aus = aus.normalized() if aus.length() > 0.05 else Vector3.BACK
 	splitter(pos, aus, _rinde(baum, c), _innen(baum, c), crit)
