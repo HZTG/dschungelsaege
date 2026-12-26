@@ -1,6 +1,6 @@
 extends Node
 ## Runde 202 (--host --shot --mobile --bildmess, mit --rendering-method mobile): was kosten die Bildpunkte? An festen Orten eines nach dem anderen
-## abschalten und die Zeichen-Zeit vergleichen. Auf dem Prüf-Rechner rechnet der Prozessor das Bild: die Zahlen taugen nur zum Vergleichen, nie als Handy-Zeit.
+## abschalten und die Rechenzeit vergleichen. Auf dem Prüf-Rechner rechnet der Prozessor das Bild: die Zahlen taugen nur zum Vergleichen, nie als Handy-Zeit.
 ## --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
 
 var main: Node
@@ -21,8 +21,7 @@ func messen() -> void:
 	main.cfg.spar = 0
 	main.cfg.quality = stufe
 	main._apply_settings()
-	main.get_viewport().scaling_3d_scale = 1.0
-	RenderingServer.viewport_set_measure_render_time(main.get_viewport().get_viewport_rid(), true)
+	main.get_viewport().scaling_3d_scale = 1.5
 	while not Engine.has_meta("lade_ms") and not main.netze.fertig:
 		await get_tree().process_frame
 	await _warte(20.0)
@@ -72,8 +71,9 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 	await _warte(1.0)
 	main._update_daylight()
 	get_tree().paused = true
-	var ganz := await _zeit()
-	print("BILDMESS %s alles %.1f ms, Aufrufe %d" % [wo, ganz, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var ganz: Array = await _zeit()
+	print("BILDMESS %s alles: Bildpunkte %.1f ms, Rest %.1f ms, Aufrufe %d, Dreiecke %d" % [wo, ganz[0], ganz[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png("user://bildmess_%s.png" % wo)
 	if kurz:
 		return
@@ -84,12 +84,12 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 			w[0].set(w[1], w[2])
 		if s[0] == "netze":
 			_netze(false)
-		var t := await _zeit()
-		print("BILDMESS %s ohne %s: %.1f ms, spart %.0f %%" % [wo, s[0], t, 100.0 * (1.0 - t / ganz)])
+		var t: Array = await _zeit()
+		print("BILDMESS %s ohne %s: Bildpunkte %.1f ms (%.0f %% weniger), Rest %.1f ms" % [wo, s[0], t[0], 100.0 * (1.0 - t[0] / ganz[0]), t[1]])
 		_netze(true)
 		for w in alt:
 			w[0].set(w[1], w[2])
-	print("BILDMESS %s noch einmal alles %.1f ms" % [wo, await _zeit()])
+	print("BILDMESS %s noch einmal alles %s" % [wo, await _zeit()])
 
 
 func _netze(an: bool) -> void:
@@ -97,15 +97,29 @@ func _netze(an: bool) -> void:
 		RenderingServer.instance_set_visible(n.inst, an and n.an > 0)
 
 
-func _zeit() -> float:
-	var rid: RID = main.get_viewport().get_viewport_rid()
-	for i in 3:
-		await get_tree().process_frame
-	var beste := INF
-	for i in 5:
-		await get_tree().process_frame
-		beste = minf(beste, RenderingServer.viewport_get_measured_render_time_gpu(rid))
-	return beste
+## [nur die Bildpunkte, der Rest (Ecken, Schatten)] in ms bei 1920 x 861: zweimal messen, mit vollen und mit einem Viertel der Bildpunkte
+func _zeit() -> Array:
+	var t := []
+	for g in [1.5, 0.75]:
+		main.get_viewport().scaling_3d_scale = g
+		for i in 12:  # neue Shader-Fassungen werden nebenher übersetzt
+			await get_tree().process_frame
+		var beste := INF
+		for k in 2:
+			var ab := _rechenzeit()
+			for i in 6:
+				await get_tree().process_frame
+			beste = minf(beste, (_rechenzeit() - ab) / 6.0)
+		t.append(beste)
+	var p: float = (t[0] - t[1]) * 4.0 / 3.0
+	return [p, t[0] - p]
+
+
+## Rechenzeit aller Kerne in ms: anders als die Uhr stört es nicht, wenn auf dem Rechner noch anderes läuft
+func _rechenzeit() -> float:
+	var f := FileAccess.open("/proc/self/stat", FileAccess.READ)
+	var w := f.get_line().get_slice(") ", 1).split(" ")
+	return (float(w[11]) + float(w[12])) * 10.0
 
 
 func _weg(l: Array) -> Array:
@@ -128,7 +142,7 @@ func _schritte() -> Array:
 	var grau := StandardMaterial3D.new()
 	grau.albedo_color = Color(0.3, 0.5, 0.2)
 	grau.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	var boden: Array = alle.call("MeshInstance3D").filter(func(x): return x.material_override == main.boden_mat)
+	var boden: Array = alle.call("MeshInstance3D").filter(func(x): return x.material_override == main.boden_mat or x.get_parent() is StaticBody3D and x.mesh and x.mesh.get_aabb().size.x > 1500.0)
 	var baeume := []
 	for k in main.chunk_vis:
 		baeume.append_array(main.chunk_vis[k].inst)
@@ -145,6 +159,8 @@ func _schritte() -> Array:
 		["Lampen", func(): return _weg(alle.call("OmniLight3D") + alle.call("SpotLight3D"))],
 		["Glow", func(): return [[e, "glow_enabled", false]]],
 		["Dunst", func(): return [[e, "fog_enabled", false]]],
+		["Himmels-Spiegelung", func(): return [[e, "reflected_light_source", Environment.REFLECTION_SOURCE_DISABLED]]],
+		["Himmels-Licht", func(): return [[e, "ambient_light_source", Environment.AMBIENT_SOURCE_COLOR]]],
 		["Farbstil", func(): return [[e, "adjustment_enabled", false], [e, "tonemap_mode", 0]]],
 		["FXAA", func(): return [[vp, "screen_space_aa", 0]]],
 		["Durchsichtiges", func(): return _weg(alle.call("GeometryInstance3D").filter(_klar))],
