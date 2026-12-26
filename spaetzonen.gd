@@ -14,6 +14,9 @@ extends Node
 ##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
+##   15 Chamäleon Kalle      spaet_kalle.gd    vier Trittsteine malen ihn an, mit allen Farben wird er ein Regenbogen (Runde 204)
+##   18 Flattervogel Flori   spaet_vogel.gd    im Laufrad rennen, dann schlägt er mit den Flügeln, und der Wind hebt euch hoch (Runde 204)
+##   24 Hampelmann Hannes    spaet_hannes.gd   an vier Seilen ziehen und seine Haltung von der Tafel nachmachen (Runde 204)
 ## Plätze hängen nur von der Karte ab (alle sehen dasselbe). Dort wachsen von Anfang an keine Bäume (draussen.frei_halten).
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
@@ -42,9 +45,12 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
+	15: ["spaet_kalle", "Chamäleon Kalle", 11.5, "MAL MICH\nBUNT AN", "Lumi: Da vorne sitzt jemand auf dem Stamm. Oder ist das ein Blatt? Ein sehr großes Blatt mit Augen!"],  # Runde 204
+	118: ["spaet_vogel", "Flattervogel Flori", 11.0, "HIER WIRD\nGERANNT", "Lumi: Spürst du den Wind? Da drüben sitzt ein Vogel aus Brettern, größer als eine Hütte!"],
+	124: ["spaet_hannes", "Hampelmann Hannes", 9.5, "BITTE\nDARAN ZIEHEN", "Lumi: Da hinten hängt ein riesiger Mann am Seil und lacht. Komm, wir ziehen einmal!"],
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
-const NEU := [3, 5, 6, 111]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
+const NEU := [3, 5, 6, 111, 15, 118, 124]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig

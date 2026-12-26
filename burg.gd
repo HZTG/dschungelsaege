@@ -6,7 +6,7 @@ extends "res://waldwunsch.gd"
 ## jeden Schuss einmal aus. Gewonnen wird nichts außer dem Rekord auf der Tafel (spassrekorde.gd).
 
 const BURG := "res://models/burg.glb"
-const SCHLEUDER_X := [-5.0, -2.0, 2.0, 5.0]
+const SCHLEUDER_X := [-5.3, -3.4, 3.4, 5.3]
 const GANG := 3.0            # Höhe vom Wehrgang
 const GLOCKE := Vector3(0, 3.0, 1.9)
 const BAHNEN := [[-3.6, 9.9], [-6.1, 9.4], [-8.6, 7.6]]  # [z, halbe Breite]: hier rollen die Ritter von Zelt zu Zelt
@@ -69,7 +69,7 @@ func _ort() -> void:
 		stueck("BurgSaal")
 		fk.kollision(node, [[Vector3(6.6, 0.16, 3.0), Vector3(0, 0.08, 7.9)], [Vector3(6.4, 3.0, 0.2), Vector3(0, 1.6, 9.2)], [Vector3(1.1, 0.7, 1.0), Vector3(-0.95, 0.5, 8.65)],
 			[Vector3(1.1, 0.7, 1.0), Vector3(0.95, 0.5, 8.65)], [Vector3(0.4, 3.3, 0.4), Vector3(-3.1, 1.65, 6.55)], [Vector3(0.4, 3.3, 0.4), Vector3(3.1, 1.65, 6.55)],
-			[Vector3(0.7, 1.0, 0.7), Vector3(2.55, 0.5, 7.0)]])
+			[Vector3(0.7, 1.0, 0.7), Vector3(2.55, 0.5, 7.0)], [Vector3(7.3, 1.6, 2.4), Vector3(0, 4.1, 7.9)]])  # Dach: hält auch die Kamera draußen
 	if hat("burg_schleuder"):
 		for x in SCHLEUDER_X:
 			stueck("BurgSchleuder", Vector3(x, GANG, 1.75))
@@ -95,13 +95,14 @@ func _ort() -> void:
 		node.add_child(ring)
 	if hat("burg_drache"):
 		stueck("BurgDrache")
-		kopf_n = stueck("DracheKopf", Vector3(0, 8.6, 5.9))
-		fluegel = [stueck("DracheFluegelR", Vector3(0.5, 6.6, 7.8)), stueck("DracheFluegelL", Vector3(-0.5, 6.6, 7.8))]
+		kopf_n = stueck("DracheKopf", Vector3(0, 10.4, 5.55))
+		fluegel = [stueck("DracheFluegelR", Vector3(0.7, 7.3, 7.8)), stueck("DracheFluegelL", Vector3(-0.7, 7.3, 7.8))]
 		stueck("BurgGlockenbock", GLOCKE)
 		glocke_n = stueck("BurgGlocke", GLOCKE + Vector3(0, 1.75, 0))
+		kiste(Vector3(2.6, 3.4, 2.6), Vector3(0, 6.6, 7.6))
 		kiste(Vector3(1.4, 1.9, 0.3), GLOCKE + Vector3(0, 0.95, 0))
-		funken = wolke(Color(1.0, 0.62, 0.15), 120, 1.1, Vector3(0, -0.5, -1.0) * 12.0, 0.3, 0.2, 3.0)
-		funken.position = Vector3(0, 8.5, 4.6)
+		funken = wolke(Color(1.0, 0.62, 0.15), 120, 1.1, Vector3(0, -0.75, -1.0) * 13.0, 0.3, 0.2, 3.0)
+		funken.position = Vector3(0, 10.2, 3.9)
 		funken.spread = 34.0
 
 
@@ -512,7 +513,11 @@ func posen() -> void:
 		await get_tree().create_timer(0.6).timeout
 	for n in [1, 3, 4]:
 		bild("burg_%d" % n, Vector3(7.5, 0.3, -14.5), Vector3(0, 3.0, 2), 0.0, nur.bind(n))
-	bild("burg_fertig", Vector3(8.5, 0.3, -14.5), Vector3(0, 4.0, 2), 0.05)
+	bild("burg_fertig", Vector3(3.0, 0.3, -16.0), Vector3(0, 4.0, 2), 0.12)
+	bild("burg_schuetze", Vector3(-3.4, 3.2, 3.4), Vector3(-3.4, 2.6, -8), 0.0, func():
+		kampf = 52.0
+		_setz_mich(1, -0.25)
+		await get_tree().create_timer(0.7).timeout)
 	bild("burg_hof", Vector3(5.5, 0.3, 4.6), Vector3(-2.5, 1.6, 6.5), 0.0, func(): freunde([4, 5]))
 	bild("burg_schlacht", Vector3(9.0, 0.3, -11.5), Vector3(-1, 2.6, 0), 0.0, func():
 		freunde([0, 1, 2, 3])
@@ -520,13 +525,8 @@ func posen() -> void:
 		passiert("schuss", [1, richtung(0.2, -0.2), -1, 1.4])
 		passiert("schuss", [2, richtung(-0.3, -0.3), -1, 1.4])
 		await get_tree().create_timer(0.4).timeout)
-	bild("burg_schuetze", Vector3(-2, 3.2, 3.4), Vector3(-2, 2.6, -8), 0.0, func():
-		kampf = 52.0
-		_setz_mich(1, -0.25)
-		await get_tree().create_timer(0.7).timeout)
 	bild("burg_feuer", Vector3(3.5, 0.3, -13.0), Vector3(0, 5.0, 3), 0.1, func():
 		freunde([0, 1, 2, 3])
 		kampf = 60.0
 		passiert("feuer", [nummern().filter(func(n): return ritter(n, 60.0) != Vector3.INF)])
 		await get_tree().create_timer(0.6).timeout)
-	bild_plane("burg_plane", {"teil": {"burg": 1}, "uhr": {"burg": 400.0}})

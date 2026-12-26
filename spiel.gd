@@ -119,7 +119,7 @@ func _rad_bauen() -> void:
 		piv.rotation.z = -k * TAU / FELDER.size()
 		scheibe.add_child(piv)
 		var c := Color(1, 1, 1) if FELDER[k] != "Niete" else Color(0.9, 0.9, 0.85)
-		_schrift(feld_text(k), piv, Vector3(0, 0.85, -0.075), 34 if feld_text(k).length() > 2 else 60, c)
+		_schrift(feld_text(k), piv, Vector3(0, 0.85, -0.075), 34 if feld_text(k).length() > 2 else 60, c).set_meta("schrift_eng", true)
 	zeiger = Node3D.new()
 	zeiger.position = Vector3(0, 5.04, -0.98)
 	st.add_child(zeiger)

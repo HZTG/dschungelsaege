@@ -60,7 +60,7 @@ o = [klotz(0.32, 0.14, 2.7, -6.5 + i * 0.342, 2.93, 2.65, HELL if i % 2 else HOL
 o += [balken((-6.6, 2.72, z), (6.6, 2.72, z), 0.14, RINDE) for z in (1.6, 3.75)]
 o += [cyl(0.17, 2.6, B(x, 1.3, z), RINDE, 7) for x in (-6.3, -2.6, 2.6, 6.3) for z in (1.75, 3.75)]
 for i in range(13):  # Zinnen, vor den Schleudern niedriger
-    x = -6.24 + i * 1.04; tief = min(abs(abs(x) - 5.0), abs(abs(x) - 2.0)) < 0.75
+    x = -6.24 + i * 1.04; tief = min(abs(abs(x) - 5.3), abs(abs(x) - 3.4)) < 0.75
     o += [klotz(0.92, 0.5 if tief else 1.1, 0.2, x, 3.25 if tief else 3.55, 1.32, HOLZ, 0.04)]
 o += [balken((-5.3, 3.95, 3.95), (6.6, 3.95, 3.95), 0.07, HOLZ), balken((-5.3, 3.5, 3.95), (6.6, 3.5, 3.95), 0.05, HOLZ)] + [cyl(0.08, 1.0, B(-5.3 + i * 1.7, 3.5, 3.95), RINDE, 6) for i in range(8)]
 o += [klotz(1.3, 0.14, 1.4, -5.95, 2.93, 4.7, HOLZ, 0.02)] + [cyl(0.14, 2.86, B(x, 1.43, 5.25), RINDE, 7) for x in (-6.45, -5.45)]
@@ -101,21 +101,21 @@ N([ico(0.36, B(0, 0.36, 0), RUEBE, 2, (1, 1, 1.05)), ico(0.33, B(0, 0.28, 0), WE
 N([ico(0.17, (0, 0, 0), RINDE, 1, (0.85, 0.85, 1.3)), ico(0.12, (0, 0, 0.12), DUNKEL, 1, (0.9, 0.9, 1.0))], "BurgZapfen")
 
 # 6 ---------------------------------------------------------------- Holzdrache auf dem Dach (Körper), Kopf und Flügel einzeln, Glocke
-weg = [(3.6, 3.95, 9.3), (3.3, 4.7, 8.6), (2.6, 5.15, 8.1), (1.7, 5.45, 7.9), (0.8, 5.75, 7.9), (0, 6.0, 7.7), (0, 6.5, 7.0), (0, 7.2, 6.55), (0, 7.9, 6.4), (0, 8.45, 6.1)]
-dick = [0.12, 0.25, 0.42, 0.62, 0.82, 0.95, 0.78, 0.55, 0.44, 0.42]
+weg = [(3.75, 4.35, 9.0), (3.5, 4.95, 8.5), (2.9, 5.4, 8.1), (2.1, 5.75, 7.9), (1.1, 6.1, 7.9), (0, 6.5, 7.7), (0, 7.3, 6.9), (0, 8.35, 6.4), (0, 9.35, 6.2), (0, 10.2, 5.8)]
+dick = [0.14, 0.3, 0.52, 0.8, 1.08, 1.28, 1.05, 0.76, 0.6, 0.56]
 o = []
 for i, ((x, y, z), r) in enumerate(zip(weg, dick)):
     o += [ico(r, B(x, y, z), GRUEN if i % 2 else GRUEN2, 2 if r > 0.4 else 1)]
     if i: o += [balken(weg[i - 1], weg[i], min(r, dick[i - 1]) * 0.93, GRUEN, 9)]
     if i > 1: o += [cyl(0.17, 0.5, B(x, y + r * 0.95, z + (0.35 if i > 6 else 0.05)), GELB, 4, r2=0.02, rot=(-0.5 if i > 6 else 0, 0, 0))]
-o += [ico(0.62, B(0, 6.15, 7.05), BAUCH, 2, (0.95, 0.9, 1.15)), cyl(0.3, 0.5, B(3.72, 3.75, 9.42), ROT, 4, r2=0.02, rot=(math.pi, 0, 0))]
-for s in (-1, 1): o += [ico(0.42, B(s * 0.85, 5.35, 7.3), GRUEN2, 1, (0.8, 1.2, 1.1)), balken((s * 0.85, 5.3, 7.2), (s * 0.95, 4.55, 6.85), 0.2, GRUEN2), ico(0.27, B(s * 0.95, 4.5, 6.75), GRUEN, 1, (1, 1.4, 0.7))]
+o += [ico(0.86, B(0, 6.8, 6.75), BAUCH, 2, (0.95, 0.9, 1.15)), cyl(0.3, 0.5, B(3.82, 4.1, 9.15), ROT, 4, r2=0.02, rot=(math.pi, 0, 0))]
+for s in (-1, 1): o += [ico(0.56, B(s * 1.1, 5.7, 7.2), GRUEN2, 1, (0.8, 1.2, 1.1)), balken((s * 1.1, 5.6, 7.1), (s * 1.2, 4.2, 6.5), 0.27, GRUEN2), ico(0.36, B(s * 1.2, 3.95, 6.4), GRUEN, 1, (1, 1.4, 0.7))]
 N(o, "BurgDrache")
 o = [ico(0.55, B(0, 0.1, -0.1), GRUEN, 2, (0.95, 1.1, 0.9)), klotz(0.66, 0.36, 0.95, 0, 0.06, -0.8, GRUEN, 0.12), klotz(0.56, 0.14, 0.85, 0, -0.32, -0.72, GRUEN2, 0.05, rot=(-0.22, 0, 0)), klotz(0.46, 0.06, 0.7, 0, -0.18, -0.72, ROT, 0.0, rot=(-0.12, 0, 0))]
 for s in (-1, 1):
     o += [ico(0.17, B(s * 0.3, 0.42, -0.4), WEISS, 2), ico(0.09, B(s * 0.33, 0.45, -0.53), DUNKEL, 1), klotz(0.32, 0.09, 0.3, s * 0.3, 0.6, -0.4, GRUEN2, 0.02, rot=(0, s * 0.25, 0)), ico(0.09, B(s * 0.17, 0.26, -1.22), GRUEN2)]
     o += [balken((s * 0.28, 0.5, 0.05), (s * 0.45, 0.95, 0.45), 0.11, GELB, 6), balken((s * 0.45, 0.95, 0.45), (s * 0.4, 1.3, 0.5), 0.07, GELB, 6)] + [cyl(0.06, 0.18, B(s * 0.24, -0.18, z), WEISS, 4, r2=0.01, rot=(math.pi, 0, 0)) for z in (-0.65, -0.9, -1.15)]
-N(o, "DracheKopf")
+k = join(o, "DracheKopf"); k.scale = (1.35, 1.35, 1.35); N([k], "DracheKopf")
 for name, s in (("DracheFluegelR", 1), ("DracheFluegelL", -1)):
     f = [(0, 0), (1.5, 1.35), (3.4, 1.5)]
     o = [balken((s * f[i][0], f[i][1], 0), (s * f[i + 1][0], f[i + 1][1], 0), 0.12, GRUEN2) for i in (0, 1)]
@@ -125,7 +125,7 @@ for name, s in (("DracheFluegelR", 1), ("DracheFluegelL", -1)):
         me = bpy.data.meshes.new("haut"); fl = [(1, i, i + 1) for i in range(2, 8)] + [(1, 8, 0)]
         me.from_pydata([B(s * x, y + dy, z) for x, y, z in pts], [], [f if (dy == 0.0) == (s > 0) else f[::-1] for f in fl]); me.update()
         q = bpy.data.objects.new("haut", me); bpy.context.collection.objects.link(q); me.materials.append(BAUCH); o.append(q)
-    N(o, name)
+    k = join(o, name); k.scale = (1.3, 1.3, 1.3); N([k], name)
 N([cyl(0.09, 1.9, B(x, 0.95, 0), RINDE, 7) for x in (-0.55, 0.55)] + [balken((-0.7, 1.85, 0), (0.7, 1.85, 0), 0.1, HOLZ)] + [klotz(0.24, 0.12, 0.6, x, 0.06, 0, HOLZ, 0.02) for x in (-0.55, 0.55)], "BurgGlockenbock")
 N([cyl(0.36, 0.5, B(0, -0.45, 0), GELB, 10, r2=0.18), cyl(0.42, 0.1, B(0, -0.7, 0), GELB, 10), ico(0.18, B(0, -0.2, 0), GELB), ico(0.1, B(0, -0.8, 0), DUNKEL), cyl(0.03, 0.2, B(0, -0.05, 0), DUNKEL, 5)], "BurgGlocke")
 
@@ -134,8 +134,8 @@ print("Dreiecke", {k.name: sum(len(p.vertices) - 2 for p in k.data.polygons) for
 def setz(name, x=0, y=0, z=0, ry=0.0):
     k = next(q for q in out if q.name == name).copy(); bpy.context.scene.collection.objects.link(k)
     k.matrix_world = Matrix.Translation(B(x, y, z)) @ Matrix.Rotation(ry, 4, 'Z'); return k
-alles = [setz(n) for n in ("BurgMauer", "BurgGang", "BurgSaal", "BurgDrache")] + [setz("BurgTurm", s * 8.0, 0, 1.0) for s in (-1, 1)] + [setz("BurgSchleuder", x, 3.0, 1.75) for x in (-5.0, -2.0, 2.0, 5.0)]
-alles += [setz("DracheKopf", 0, 8.6, 5.9), setz("DracheFluegelR", 0.5, 6.6, 7.8), setz("DracheFluegelL", -0.5, 6.6, 7.8), setz("BurgGlockenbock", 0, 3, 1.9), setz("BurgGlocke", 0, 4.75, 1.9)]
+alles = [setz(n) for n in ("BurgMauer", "BurgGang", "BurgSaal", "BurgDrache")] + [setz("BurgTurm", s * 8.0, 0, 1.0) for s in (-1, 1)] + [setz("BurgSchleuder", x, 3.0, 1.75) for x in (-5.3, -3.4, 3.4, 5.3)]
+alles += [setz("DracheKopf", 0, 10.4, 5.55), setz("DracheFluegelR", 0.7, 7.3, 7.8), setz("DracheFluegelL", -0.7, 7.3, 7.8), setz("BurgGlockenbock", 0, 3, 1.9), setz("BurgGlocke", 0, 4.75, 1.9)]
 ziel = sys.argv[1] if len(sys.argv) > 1 else None
 if ziel:
     render_icon(os.path.join(ziel, "burg_vorn.png"), alles, 900, cam_dir=(.7, 1.5, .7))
