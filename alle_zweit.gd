@@ -165,8 +165,12 @@ func _host() -> void:
 	_pruef(main.season == s0, "nach dem Nein geht es normal weiter")
 	main.frage.pause_bis = 0
 	weiter.rpc_id(gast, "ja")
+	w.exp_ende = w._now() + 500.0   # Runde 205: mitten in einem Lauf im Nebeltal
+	w.stufe = 1
+	w._stufe_spawn()
 	main.frage.neue_runde(1)
 	await _bis("Gast sagt Ja, neue Runde", func(): return main.season == s0 + 1)
+	_pruef(w.exp_ende <= 0.0 and w._nebel_rest() == 0, "der Lauf im Nebeltal hört mit der alten Runde auf und hängt nicht ohne Bäume fest")
 	_pruef(int(main.inv[gast].get("stuhl", 0)) == 1, "Stuhl ist noch da")
 	weiter.rpc_id(gast, "ende")
 	await _bis("Gast 1 fertig", func(): return fertig == 1, 60.0)

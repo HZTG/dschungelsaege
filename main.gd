@@ -7008,6 +7008,8 @@ func req_hello(v: int, pname: String) -> void:
 	p.set_meta("drin", true)
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
+	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
+		waechter.exp_stand.rpc_id(id, 0.0, false)
 
 
 @rpc("authority", "reliable")
@@ -10102,6 +10104,9 @@ func neue_runde_los() -> void:
 	var got := blades_now()
 	if not won or got <= 0:
 		return
+	if waechter.exp_ende > 0.0:  # die Bäume verschwinden unten, sonst liefe im Nebeltal ein leerer Lauf weiter
+		waechter._exp_schluss(false)
+	prog.erase("nebel_lauf")  # ein wartender Lauf gehört zur alten Runde, seine Bäume wären jetzt geschenkt
 	blades += got
 	season += 1
 	# Basis, Truhe, Trophaeen, Fabrik-Gelaende und Talente bleiben. Alles andere startet neu.
@@ -11792,7 +11797,10 @@ func _selftest() -> void:
 		won = true
 		overlay_kind = "ende"
 		prog.auf = [{"k": "holz", "z": MAX_ZONE, "n": 4, "have": 0}]
+		waechter.exp_ende = zeit() + 500.0  # einer ist noch im Nebeltal
 		req_prestige()
+		if waechter.exp_ende > 0.0:
+			fails.append("neue runde: das leere Nebeltal läuft weiter")
 		if prog.auf.size() != 3 or prog.auf.any(func(a): return int(a.get("z", 0)) > 1) or beute._axt_geld(MAX_ZONE) > 100.0 or prog.has("waechter"):
 			fails.append("neue runde: %s, Axt %s" % [prog.auf, beute._axt_geld(MAX_ZONE)])
 		if season >= 2 and beute.axt_dmg(opa_k) > zone_hp(2):  # die Axt aus Zone 25 fällte in Runde 2 alles beim ersten Schlag
