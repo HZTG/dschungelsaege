@@ -298,6 +298,8 @@ func ladebild() -> void:
 		main.perf_us = 1500
 		main.netze.eilig = false
 		get_viewport().disable_3d = false
+		if main.mobile:
+			await main.HANDYFORMEN.waermen(main)
 		await _lade_ruhig(ab, 100.0)
 	else:
 		await _lade_ruhig(ab, 100.0, LADE_TEST_MS)

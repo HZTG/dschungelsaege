@@ -2800,13 +2800,12 @@ func mix_mesh(me: Mesh) -> void:
 		am.surface_set_material(si, sm)
 
 
-## Handy: Metall lebt von der Himmels-Spiegelung, die es dort nicht gibt, und wäre schwarz. Also fast matt und etwas dunkler
+## Handy: Metall lebt von der Himmels-Spiegelung, die es dort nicht gibt, und wäre schwarz. Also fast matt
 func metall_handy(m: Material) -> void:
 	if mobile and m is StandardMaterial3D and m.metallic > METALL_HANDY + 0.01:  # der Stoff merkt sich 0.15 ungenau: ohne Abstand würde er bei jedem Durchgang dunkler
 		m.metallic = METALL_HANDY
 		var c: Color = m.albedo_color
-		var stahl: bool = c.b > c.r  # blaue Klingen gedeckt wie vorher, Gold bleibt warm
-		m.albedo_color = Color((c.lerp(Color(c.v, c.v, c.v) * 0.45, 0.35) if stahl else c) * (0.6 if stahl else 0.85), c.a)
+		m.albedo_color = Color(c.lerp(Color(0.35, 0.5, 0.68), 0.35), c.a) if c.b > c.r else Color(c * 0.85, c.a)  # Stahl nimmt die Himmelsfarbe an, Gold bleibt warm
 
 
 const METALL_HANDY := 0.15
@@ -3301,6 +3300,8 @@ func _block_bauen() -> void:
 
 
 const PLANT_R := 130.0
+const HANDYFORMEN := preload("res://handyformen.gd")
+var formen_handy := HANDYFORMEN.new()
 
 
 func _drop_far_chunks(cp: Vector3) -> void:
@@ -5379,6 +5380,10 @@ func _row(parent: Node) -> HBoxContainer:
 func _on_node_added(n: Node) -> void:
 	if mobile and n is Node3D:
 		perf_neu.append(n)
+		if n is OmniLight3D:
+			formen_handy.lampen.append(n)
+	elif mobile and n is SubViewport:
+		HANDYFORMEN.ansicht.call_deferred(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
@@ -5936,6 +5941,8 @@ func _process(delta: float) -> void:
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	var acam := get_viewport().get_camera_3d()
+	if mobile and acam:
+		formen_handy.lampen_takt(acam.global_position)
 	affen_bild += 1
 	for m in monkeys:  # Update 129: weit weg nicht animieren, mittel nur jedes 3. Bild (75 Affen kosteten jedes Bild fast 1 ms)
 		var ad: float = acam.global_position.distance_to(m.vis.global_position) if acam and is_instance_valid(m.vis) and m.vis.is_inside_tree() else 0.0
@@ -11536,6 +11543,7 @@ func _selftest() -> void:
 		if mobile:
 			fails.append_array(tempo.selbsttest())
 			fails.append_array(preload("res://bodenbild.gd").pruef(self, GROUND_SHADER))
+			fails.append_array(HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
