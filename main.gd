@@ -88,7 +88,13 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	vec2 fl = vec2(pp.x * 0.8 + pp.y * 0.6, (pp.y * 0.8 - pp.x * 0.6) * 3.5);
 	float n = noise(pp * 0.04) * 0.45 + noise(pp * 0.17) * 0.25 + noise(fl * 0.5) * 0.2 + noise(pp * 0.8) * 0.1;
 	n = floor(n * 5.0 + hash(floor(pp * 3.0)) * 0.55) / 5.0;  // Pixelart: harte Farbstufen + Krisseln
-	vec3 col = mix(grass_a, grass_b, n);
+	vec3 ga = grass_a;
+	vec3 gb = grass_b;
+#ifdef BILD  // die Insel-Stoffe (_insel_mat) sind Kopien, und in einer Kopie rechnet Godot die Vorgabe-Farben nicht um: helleres Gras mit weniger Kontrast
+	int hier = -1;
+	for (int i = 0; i < 3; i++) { if (distance(pp, insel[i].xy) < insel[i].z) { hier = i; ga = pow(ga, vec3(0.4545)); gb = pow(gb, vec3(0.4545)); } }
+#endif
+	vec3 col = mix(ga, gb, n);
 	// verschiedene Farbtoene: trockene, gelbliche Flecken und satte, blaeuliche Senken
 	float hue = noise(pp * 0.025 + 13.7);
 	col = mix(col, col * vec3(1.18, 1.08, 0.72), smoothstep(0.62, 0.8, hue) * 0.7);
@@ -124,9 +130,9 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		vec3 zc = mix(ztint[zi], ztint[zi + 1], zt);
 		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
 #ifdef BILD
-		for (int i = 0; i < 3; i++) { if (distance(pp, insel[i].xy) < insel[i].z) { zc = insel_gras[i]; pa = vec4(insel_fleck[i], 0.3); } }
+		if (hier >= 0) { zc = insel_gras[hier]; pa = vec4(insel_fleck[hier], 0.3); }
 #endif
-		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((grass_a + grass_b) * 0.5, vec3(0.3, 0.59, 0.11));
+		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((ga + gb) * 0.5, vec3(0.3, 0.59, 0.11));
 		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
