@@ -184,6 +184,7 @@ func _absturz() -> void:
 	await _tu([cleo], weg, "req_anpacken", [9002], main._flat(h2.riesen[9002].pos) + Vector3(0.5, 0.3, 0))
 	main._give(ada, "stuhl", 3)
 	main.buffs.get_or_add(ada, {})["monkey"] = 1e9   # kein Affe klaut ihr hier einen Stamm
+	main.stoerer.aus = true   # auch kein Störer
 	main._set_carry_list(ada, [[3, 10.0, 1], [2, 5.0, 1]])
 	_pruef(int(h2.riesen[9001].karre) == ada and h2.riesen[9002].tr == [ben, cleo], "Ada schiebt einen Riesenstamm, Ben und Cleo tragen einen: %d %s" % [h2.riesen[9001].karre, h2.riesen[9002].tr])
 	await _schild(cleo, ada)

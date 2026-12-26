@@ -309,7 +309,7 @@ func posen() -> void:
 		await main.get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["karre_schieben", func():
 		h.karre_liste[1] = range(40).map(func(x): return [1 + x % 4, 10.0])
-		main._pose(main._at_q(0.3, 20.0) + Vector3(0, 0.3, 0), main._at_q(0.3, 40.0), -0.1)
+		main._pose(h.stand_pos() + Vector3(3.0, 0.3, -7.0), h.stand_pos() + Vector3(-20, 0, -7.0), -0.1)
 		h.karren[1].push = true
 		h._karre_senden(1)
 		if main.local_player.first_person:
@@ -321,8 +321,8 @@ func posen() -> void:
 	main.shot_posen.append(["helfer_kiste", func():
 		h.karren[1].push = false
 		main.prog.hw = [{"n": "Kurt", "k": 0, "xp": 0.0, "mood": 100.0, "task": "", "tr": "flink"}]
-		var ort: Vector3 = main._at_q(0.3, 24.0)
-		var vor: Vector3 = (main._at_q(0.3, 60.0) - ort).normalized()
+		var ort: Vector3 = h.stand_pos() + Vector3(4.0, 0, -7.0)
+		var vor := Vector3.LEFT
 		main.workers = [{"kind": 0, "pos": ort, "yaw": 0.0, "state": 6, "tree": -1, "t": 0.0, "sector": 0.0, "drop": -1, "samm": {"ziel": -2, "holz": ["harz", "juwel", "eisen", "kristall"], "t": 0.0, "roh": true, "hin": ort + vor * 40.0}}]
 		main._pose(ort + vor * 8.0 + Vector3(1.5, 0.3, 0), ort + vor * 5.0 + Vector3(0, 1.0, 0), -0.1)
 		await main.get_tree().create_timer(1.0).timeout
@@ -331,14 +331,17 @@ func posen() -> void:
 			main._server_spawn_drop(ort, ["harz", "juwel", "eisen", "kristall"][i], 0)
 			main.sammler.nehmen_fx(id, 0, i)
 		await main.get_tree().create_timer(0.5).timeout
-		var hn: Node3D = main.worker_vis[0].node
-		var blick := -hn.global_basis.z
-		main._pose(hn.global_position + blick * 3.6 + hn.global_basis.x * 1.2 + Vector3(0, 0.3, 0), hn.global_position + blick * 1.2 + Vector3(0, 0.9, 0), -0.15)])
+		var hn: Node3D = main.worker_vis[0].node.duplicate()  # steht still, der echte läuft weiter
+		main.add_child(hn)
+		hn.global_position = ort
+		hn.rotation.y = 0.0
+		main._pose(ort + Vector3(1.6, 0.4, -2.6), ort + Vector3(0, 1.0, 0), -0.1)])
 	main.shot_posen.append(["fuhrpark_laster", func():
 		h.karre_liste[1] = []
 		h.karren[1].push = false
 		h._karre_senden(1)
 		main.prog["fuhrpark"] = {"karre": 1, "laster": 1}
+		main.laster.ladung_fx(platz("laster"), 0)
 		main.wood_store = 270
 		main.money = 1e9
 		main.unlocked_zone = 6
