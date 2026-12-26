@@ -40,7 +40,7 @@ const RUHIG := ["axtwurf", "haken", "helfer", "stamm", "waffe"]
 const WORTE := ["Kaufen", "Verkaufen", "Reden", "Aufheben", "Einsteigen", "Aussteigen", "Öffnen", "Lesen", "Ansehen", "Streicheln", "Hinsetzen", "Nehmen", "Einlagern", "Abladen", "Hochklettern", "Klettern", "Runterklettern", "Läuten", "Drehen",
 	"Bauen", "Ausbauen", "Weiterbauen", "Mithämmern", "Hämmern", "Pflanzen", "Ernten", "Gießen", "Füttern", "Spielen", "Mitspielen", "Schieben", "Absetzen", "Abstellen", "Anpacken", "Ziehen", "Packen", "Laden", "Wecken", "Schnitzen", "Schmieden",
 	"Pflegen", "Verbessern", "Anzünden", "Handeln", "Plaudern", "Zuhören", "Anklopfen", "Klingeln", "Winken", "Zurückwinken", "Tanzen", "Klatschen", "Schauen", "Rutschen", "Werfen", "Fangen", "Pumpen", "Kurbeln", "Mitkurbeln", "Reisen",
-	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren"]
+	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren", "Schießen"]
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
 var main: Node
@@ -311,7 +311,7 @@ func _sonder() -> Array:
 	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
 	if sp:
 		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
-	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
+	if m.laster and m.laster.platz_von(ich) >= 0:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
 		var heizt: bool = m.draussen.bahn.platz_von(ich) < 3
@@ -526,7 +526,7 @@ func _sicht_folgen() -> void:
 ## Am Steuer steht die Kamera hinter dem Laster, am Fernrohr im Rohr
 func _eigene_kamera() -> bool:
 	var m = main
-	return (m.laster and m._my_id() in [m.laster.fahrer, m.laster.beifahrer]) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
+	return (m.laster and m.laster.platz_von(m._my_id()) >= 0) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
 
 
 ## Vor einem Automaten oder Tisch: dort hängen Schilder, die nichts verdecken darf (meldungen.gd, tutorial.gd)
@@ -1231,6 +1231,7 @@ func _steuer_test() -> Array:
 		await warte.call(0.5)
 		if not m.aim_info.get("near", false):
 			f.append("touch: Zielmagnet findet den Baum nicht (Ansicht %d, Abstand %.1f, Ziel %s, lebt %s, Auto-Baum %d)" % [n, lp.global_position.distance_to(m.tree_pos(bi)), m.aim_info, m.t_hp[bi] > 0.0, bi])
+		m.t_hp[bi] = 1.0e6   # noch einmal: ein angehauener Baum kann inzwischen geheilt sein, dann fällt er mitten in der Prüfung
 		await _tippe("axt")
 		var vor: float = m.t_hp[bi]
 		await warte.call(1.2)

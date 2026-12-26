@@ -68,8 +68,10 @@ func selbsttest() -> Array:
 	var l := bestenliste(t)
 	if l.size() != 2 or int(l[0][2]) != 8000 or int(l[0][1]) != 5 or int(l[1][2]) != 5000 or int(l[1][1]) != 4:
 		f.append("bandheld: Tafel %s" % str(l))
-	if main.money != geld:
-		f.append("bandheld: gibt Geld")
+	var trink: float = (main.money - geld) / fk.preis(fk.bandhut.lohn(main.unlocked_zone)) / main.draussen.insel.runde.tempo()  # Runde 204: Trinkgeld, aber wenig
+	main.money = geld
+	if trink < 0.5 or trink > 3.0:
+		f.append("bandheld: Trinkgeld %.2f" % trink)
 	weg(77)
 	var holz: Variant = main.prog.get("klangholz")  # Update 198: ein selbst gebautes Instrument
 	main.prog["klangholz"] = []

@@ -292,8 +292,13 @@ func _feierabend() -> void:
 	main._host(true)
 	await _bis("der Gastgeber ist wieder in seiner Welt", func(): return main.in_game and main.local_player != null, 30.0)
 	_pruef(absf(main.money - geld) < 1.0, "sein Geld ist noch da: %.1f" % main.money)
-	await _bis("Ada und Cleo sind von selbst durchs Menü zurückgekommen", func(): return _nr("Ada") != 0 and _nr("Cleo") != 0, 120.0)
-	_pruef(int(main.inv.get(_nr("Ada"), {}).get("stuhl", 0)) == 3, "Ada hat nach dem Speichern und Laden noch alles")
+	var war := {}   # Wer zufrieden ist, geht. Auf langsamen Rechnern ist der eine schon weg, wenn der andere kommt
+	await _bis("Ada und Cleo sind von selbst durchs Menü zurückgekommen", func():
+		for n in ["Ada", "Cleo"]:
+			if _nr(n) != 0:
+				war[n] = maxi(int(war.get(n, 0)), int(main.inv.get(_nr(n), {}).get("stuhl", 0)))
+		return war.size() == 2, 120.0)
+	_pruef(int(war.get("Ada", 0)) == 3, "Ada hat nach dem Speichern und Laden noch alles")
 	await _bis("beide sind zufrieden", func(): return fertig == 2, 30.0)
 
 

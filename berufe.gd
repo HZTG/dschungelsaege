@@ -3,7 +3,7 @@ extends Node
 ## Die Berufs-Tafel ist weg. Jeder Arbeitsort hat sichtbare Sitze (helfersitze.gd), man sieht den Beruf an Hut und
 ## Werkzeug auf dem Rücken:
 ##   Fäller -> im Wald abgesetzt, Träger -> am Rohstoff-Regal (Stämme sammeln + Edelholz zum Holzhof), Säger -> Sägebock
-##   (helfer2.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
+##   (helfer2.gd), Fahrer -> Holzlaster (fahrer.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
 ##   wächst sofort nach), Köhler-Gehilfe -> Kohlenmeiler (Holzkohle ins Regal), Späher -> Ausguck (Erkundungen schneller).
 ## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Erkundungs-Tor, Logbuch): erkundung.gd (berufe.erk).
 ## Daten: prog.hw[i].beruf, prog.bschule [6 x {t, e}], prog.meiler {p}, prog.bf_platz {ort: [x, z, ry]}.
@@ -11,6 +11,7 @@ extends Node
 
 var main: Node
 var erk: Node
+var fahrer: Node
 var headless := DisplayServer.get_name() == "headless"
 const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
@@ -22,6 +23,7 @@ const INFO := {
 	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
 	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Regal Rohstoffe."},
 	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},
+	"fahrer": {"name": "Fahrer", "ort": "am Holzlaster", "text": "Holt mit dem Laster Holz vom Ladeplatz im Wald und bringt es zum Holzhof. Hinten könnt ihr mitfahren."},
 	"": {"name": "Ohne Arbeit", "ort": "am Feuer", "text": "Wartet am Feuer, bis du ihn an einen Arbeitsort trägst."},
 }
 const JOBS := ["traeger", "pflanzer", "koehler", "spaeher"]  # Berufe mit eigener Zustandsmaschine
@@ -79,6 +81,11 @@ func bauen() -> void:
 	erk.bf = self
 	add_child(erk)
 	erk.bauen()
+	fahrer = preload("res://fahrer.gd").new()
+	fahrer.name = "Fahrer"
+	fahrer.main = main
+	add_child(fahrer)
+	fahrer.bauen()
 	_platz_alle()
 
 
@@ -247,6 +254,8 @@ func beruf_fx(k: int) -> void:
 ## true = dieser Helfer ist hier versorgt (main überspringt seine eigene Logik)
 func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 	if erk.tick(k, w, hw, delta):
+		return true
+	if fahrer.tick(k, w, hw, delta):
 		return true
 	var b := beruf(hw)
 	var st := int(w.state)
@@ -527,6 +536,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 	if edel:
 		edel.visible = st == 22
 	erk.visual(vi, v, n, delta, st)
+	fahrer.visual(vi, v, n, st)
 	if st < 20 or st > 39:
 		return
 	var arm: Node3D = v.arm
@@ -706,7 +716,7 @@ func selbsttest() -> Array:
 	var f := []
 	if bschule == null or meiler == null or erk.node == null:
 		return ["orte"]
-	for nm in ["Hut_faeller", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
+	for nm in ["Hut_faeller", "Hut_fahrer", "Ruecken_fahrer", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
 		if not main._glb_cache.get(GLB, {}).has(nm):
 			f.append("modell %s" % nm)
 	var hw_alt: Array = main.prog.hw.duplicate(true)
@@ -782,6 +792,7 @@ func selbsttest() -> Array:
 		f.append("nachtruhe %d" % int(ws.state))
 	main.day_time = dt_alt
 	f.append_array(erk.selbsttest())
+	f.append_array(fahrer.selbsttest())
 	main.prog.hw = hw_alt
 	main.prog.regal = regal_alt
 	main.prog.erase("bschule")

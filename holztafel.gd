@@ -745,7 +745,7 @@ func _befehle(b: VBoxContainer, i: int) -> void:
 	g.add_theme_constant_override("v_separation", 10)
 	b.add_child(g)
 	var job: String = main.hw_job(h)
-	for a in ["traeger", "saeger", "pflanzer", "koehler", "spaeher"]:
+	for a in ["traeger", "saeger", "pflanzer", "koehler", "spaeher", "fahrer"]:
 		var frei: bool = main.sitze.ort(a) != null and main.sitze.frei(a, i)
 		var kn := _knopf(g, main.berufe.name_von(a), frei and job != a, befehl.call(a))
 		if job == a:
@@ -1063,7 +1063,7 @@ func _heim_grund() -> String:
 	var lp = main.local_player
 	if lp == null:
 		return ""
-	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and (main.laster.fahrer == lp.peer_id or main.laster.beifahrer == lp.peer_id)) or (main.draussen and main.draussen.bahn.platz_von(lp.peer_id) >= 0):
+	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and main.laster.platz_von(lp.peer_id) >= 0) or (main.draussen and main.draussen.bahn.platz_von(lp.peer_id) >= 0):
 		return "Steig erst ab."
 	match main.haende._trage_zustand():
 		"riese":
