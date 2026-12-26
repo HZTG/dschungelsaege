@@ -68,9 +68,15 @@ var masse := {}                # Name -> AABB
 func bauen() -> void:
 	if main.viertel:
 		main.viertel.laternen_neu()
-	for k in DINGE:
-		for d in DINGE[k]:
-			_stellen(k, d)
+	if not stellen.is_empty():  # im fertigen Spiel sind die Plätze schon gesucht (main._orte_listen)
+		var da := stellen
+		stellen = []
+		for s in da:
+			_merken(s[0], s[1], s[2], _mass(s[0]))
+	else:
+		for k in DINGE:
+			for d in DINGE[k]:
+				_stellen(k, d)
 	for f in FAHNEN:
 		_fahne(f)
 	_kollision()

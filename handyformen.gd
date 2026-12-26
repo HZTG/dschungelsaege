@@ -18,9 +18,51 @@ static func ansicht(v) -> void:
 	v.msaa_3d = Viewport.MSAA_DISABLED
 
 
+## Runde 203: Zeichnen allein genügt nicht. Godot gibt die fertigen Formen nur in Auftrag und nimmt so lange eine langsame Ersatz-Form. Beim ersten Start
+## einer Version (neue Shader, alle Formen fehlen) wurden Hunderte davon erst nach dem Ladebild fertig, und so lange ruckelte es. Darum jetzt: warten, bis
+## alle gebaut sind, und beim ersten Mal auch das ansehen, was sonst später kommt (Schatten an und aus, Weg in Zone 1). Danach liegen sie gespeichert da.
+const MERKER := "user://formen.txt"
+const WARTEN_MAX_MS := 90000
+
+
+static func erster_start(main: Node) -> bool:
+	return main.mobile and (FileAccess.get_file_as_string(MERKER) if FileAccess.file_exists(MERKER) else "") != str(main.VERSION)
+
+
+static func _gemerkt(main: Node) -> void:
+	var f := FileAccess.open(MERKER, FileAccess.WRITE)
+	if f:
+		f.store_string(str(main.VERSION))
+
+
+static func _nichts() -> void:
+	pass
+
+
+## Godot baut die Formen der Reihe nach nebenbei. Eine leere Aufgabe hinten angestellt ist erst dran, wenn alle davor vergeben sind
+static func abwarten(main: Node, hoechstens := WARTEN_MAX_MS) -> bool:
+	var ab := Time.get_ticks_msec()
+	var nr_ := WorkerThreadPool.add_task(_nichts, false, "Formen abwarten")
+	while not WorkerThreadPool.is_task_completed(nr_):
+		if Time.get_ticks_msec() - ab > hoechstens:
+			_abholen(main.get_tree(), nr_)
+			return false
+		await main.get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(nr_)
+	return true
+
+
+## Zu lange gewartet: das Spiel geht los, die Aufgabe wird trotzdem noch abgeholt
+static func _abholen(baum: SceneTree, nr_: int) -> void:
+	while not WorkerThreadPool.is_task_completed(nr_):
+		await baum.process_frame
+	WorkerThreadPool.wait_for_task_completion(nr_)
+
+
 ## Hinter dem Ladebild (menues.ladebild): einmal ringsum schauen und zeigen, was sonst erst später kommt. Was dabei neu ist, übersetzt Godot jetzt.
 ## Die Stoffe stehen nirgends in einer Liste: gezeichnet wird, was in der Welt steht, also auch jeder neue Stoff.
 static func waermen(main: Node) -> void:
+	var erster := erster_start(main)
 	var alt: Camera3D = main.get_viewport().get_camera_3d()
 	if alt == null:
 		return
@@ -32,11 +74,26 @@ static func waermen(main: Node) -> void:
 	main.add_child(k)
 	k.make_current()
 	var probe := _spaeter(main, alt.global_position - alt.global_basis.z * 5.0)
-	for ort: Vector3 in [alt.global_position, main.CENTER + Vector3(0, 2.5, 0)]:
-		for i in 4:
-			k.global_transform = Transform3D(Basis(Vector3.UP, alt.global_rotation.y + i * PI / 2.0), ort)
-			await main.get_tree().process_frame
-			await main.get_tree().process_frame
+	var orte := [alt.global_position, main.CENTER + Vector3(0, 2.5, 0)]
+	var gier := alt.global_rotation.y
+	if erster:
+		var weg: Array = main.zonen.bild_pose(1, "weg")
+		orte.append_array([weg[0] + Vector3(0, 1.6, 0)] if not weg.is_empty() else [])
+	await _umsehen(main, k, orte, gier)
+	if erster:  # die Automatik schaltet den Schatten im Spiel um: dann braucht jede Fläche andere Formen
+		var schatten: bool = main.sun.shadow_enabled
+		var gras: bool = main.plants_root.visible if main.plants_root else false
+		main.sun.shadow_enabled = not schatten
+		if main.plants_root:
+			main.plants_root.visible = not schatten
+		await _umsehen(main, k, orte, gier)
+		main.sun.shadow_enabled = schatten
+		if main.plants_root:
+			main.plants_root.visible = gras
+	var alle: bool = await abwarten(main)
+	if erster and alle:  # was dabei fertig wurde, zieht noch die letzten nach
+		await _umsehen(main, k, orte, gier)
+		alle = await abwarten(main)
 	if is_instance_valid(alt):
 		alt.make_current()
 	k.queue_free()
@@ -45,7 +102,17 @@ static func waermen(main: Node) -> void:
 	for n in probe:
 		if is_instance_valid(n):
 			n.queue_free()
-	print("Vorgewärmt in ", Time.get_ticks_msec() - ab, " ms")
+	if alle:
+		_gemerkt(main)
+	print("Vorgewärmt in ", Time.get_ticks_msec() - ab, " ms", " (erster Start dieser Version)" if erster else "", "" if alle else ", nicht alles fertig")
+
+
+static func _umsehen(main: Node, k: Camera3D, orte: Array, gier: float) -> void:
+	for ort: Vector3 in orte:
+		for i in 4:
+			k.global_transform = Transform3D(Basis(Vector3.UP, gier + i * PI / 2.0), ort)
+			await main.get_tree().process_frame
+			await main.get_tree().process_frame
 
 
 ## Was beim Laden noch nirgends steht: Bäume von ganz nah, Späne, Zahlen, die weiche Stelle am Stamm
@@ -133,6 +200,19 @@ static func selbsttest(main: Node) -> Array:
 	h.lampen_takt(da)
 	if not h.lampen.is_empty():
 		f.append("handyformen Lampe weg")
+	var alt := FileAccess.get_file_as_string(MERKER) if FileAccess.file_exists(MERKER) else ""
+	_gemerkt(main)
+	var danach := erster_start(main)
+	var m := FileAccess.open(MERKER, FileAccess.WRITE)
+	m.store_string(str(main.VERSION - 1))
+	m.close()
+	if danach or erster_start(main) != main.mobile:  # nur am Handy, und nach jedem Update genau einmal
+		f.append("handyformen erster Start %s" % danach)
+	m = FileAccess.open(MERKER, FileAccess.WRITE)
+	m.store_string(alt)
+	m.close()
+	if not await abwarten(main, 20000):
+		f.append("handyformen Warten")
 	var c := ConfigFile.new()  # beide Wege (user://grafik.cfg und neue Handy-Datei) müssen dasselbe sagen
 	var p := ConfigFile.new()
 	if c.parse(VORGABE) != OK or c.get_section_keys("rendering").size() != 2:

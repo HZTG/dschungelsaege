@@ -18,7 +18,6 @@ const TURM_RISIKO := 0.018                  # pro Stamm ueber TURM_SICHER
 const TURM_BONUS := 0.05                    # +5 % Verkaufswert je Stamm im Turm
 const TAFEL_OFF := Vector3(1.6, 0, 1.95)  # hinter dem Podest, links davon stand sie in der Schreinerei
 const STAND_OFF := Vector3(4.5, 0, 4.0)     # Karren-Stand neben dem Holzlager
-const KARRE_CAP := 12
 const RIESE_CHANCE := 0.22
 const RIESE_WERT := 8.0
 const RIESE_LEBEN := 600.0
@@ -65,7 +64,7 @@ func stand_ry() -> float:
 
 
 func park_pos(slot: int) -> Vector3:
-	return stand_pos() + Basis(Vector3.UP, stand_ry()) * Vector3(slot * 1.4 - 2.1, 0, 0)
+	return stand_pos() + Basis(Vector3.UP, stand_ry()) * Vector3(slot * 1.6 - 2.1, 0, 0)  # Update 203: die breiteste Karre misst 1,54 m
 
 
 func bauen() -> void:
@@ -143,7 +142,7 @@ func speed_mult() -> float:
 	if not k.is_empty() and k.push:
 		if int(k.riese) >= 0:
 			return 0.6
-		return 0.9 - 0.15 * float(k.zs.size()) / KARRE_CAP
+		return 0.9 - 0.15 * float(k.zs.size()) / main.funktionen.fuhrpark.platz("karre")
 	for id in riesen:
 		var tr: Array = riesen[id].tr
 		if tr.has(me):
@@ -491,7 +490,7 @@ func _riese_lage(r: Dictionary) -> Array:
 		var k: Dictionary = karren.get(int(r.karre), {})
 		if not k.is_empty():
 			var kf := Vector3(-sin(k.yaw), 0, -cos(k.yaw))
-			return [k.pos + Vector3(0, 1.25, 0), kf, false]
+			return [k.pos + Vector3(0, main.funktionen.fuhrpark.riese_hoch(), 0), kf, false]
 	if tr.size() >= 2:
 		var a = main._player(tr[0])
 		var b = main._player(tr[1])
@@ -688,7 +687,7 @@ func karre_sync(pid: int, pos: Vector3, yaw: float, push: bool, zs: PackedByteAr
 		if not headless:
 			var root := Node3D.new()
 			var mi := MeshInstance3D.new()
-			mi.mesh = main.glb_mesh(GLB, "Schubkarre")
+			mi.mesh = main.funktionen.fuhrpark.karre_mesh()
 			mi.name = "Karre"
 			root.add_child(mi)
 			var logs := Node3D.new()
@@ -728,14 +727,16 @@ func _karre_ladung(k: Dictionary, neu: bool) -> void:
 		return
 	for c in k.logs.get_children():
 		c.queue_free()
-	var plaetze := [Vector3(-0.27, 0.68, 0.1), Vector3(0, 0.68, 0.1), Vector3(0.27, 0.68, 0.1), Vector3(-0.14, 0.92, 0.1), Vector3(0.14, 0.92, 0.1), Vector3(0, 1.15, 0.1)]
-	for i in mini(k.zs.size(), plaetze.size()):
+	var plaetze: Array[Transform3D] = main.funktionen.fuhrpark.karre_stapel()
+	k.schild.position.y = plaetze[-1].origin.y + 0.45
+	var sicht := mini(ceili(float(k.zs.size()) / main.funktionen.fuhrpark.platz("karre") * plaetze.size()), plaetze.size())
+	if int(k.riese) >= 0:  # unter dem Riesenstamm sieht man nur, was tiefer liegt als die Wände
+		sicht = mini(sicht, plaetze.filter(func(t): return t.origin.y + 0.14 < main.funktionen.fuhrpark.riese_hoch() - 0.6).size())
+	for i in sicht:
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.log_mesh
-		mi.material_override = main.log_mat_z(int(k.zs[i]) if k.zs[i] > 0 else 1)
-		mi.scale = Vector3(0.75, 0.68, 0.75)
-		mi.rotation.x = PI / 2
-		mi.position = plaetze[i]
+		mi.material_override = main.log_mat_z(maxi(1, k.zs[i * k.zs.size() / sicht]))
+		mi.transform = plaetze[i]
 		k.logs.add_child(mi)
 	if neu and k.node:
 		main._clack(k.node.global_position + Vector3(0, 0.8, 0), 0.7)
@@ -782,7 +783,7 @@ func _karre_lokal(lp: Node3D, delta: float) -> void:
 	last_yaw = y
 	var v: Vector3 = lp.velocity
 	v.y = 0.0
-	if k.zs.size() >= 6 and rate > 4.5 and v.length() > 3.0:
+	if k.zs.size() * 2 >= main.funktionen.fuhrpark.platz("karre") and rate > 4.5 and v.length() > 3.0:
 		dreh += delta
 		var mi: Node3D = k.node.get_node("Karre") if k.node else null
 		if mi:
@@ -795,7 +796,7 @@ func _karre_lokal(lp: Node3D, delta: float) -> void:
 	if v.length() > 2.0 and randf() < delta * 1.5:
 		main.play_sfx("rumpel", k.node.global_position if k.node else null, -10.0, randf_range(0.9, 1.2))
 	lade_acc -= delta
-	if lade_acc > 0.0 or k.zs.size() >= KARRE_CAP:
+	if lade_acc > 0.0 or k.zs.size() >= main.funktionen.fuhrpark.platz("karre"):
 		return
 	lade_acc = 0.15
 	var kp: Vector3 = main._flat(lp.global_position) + _fwd(lp) * 1.45
@@ -857,7 +858,7 @@ func req_karre_lade(id: int) -> void:
 		return
 	var lst: Array = karre_liste.get(s, [])
 	var kp: Vector3 = main._flat(p.global_position) + _fwd(p) * 1.45
-	if lst.size() >= KARRE_CAP or main._flat(main.drops[id].node.global_position).distance_to(kp) > 3.5:
+	if lst.size() >= main.funktionen.fuhrpark.platz("karre") or main._flat(main.drops[id].node.global_position).distance_to(kp) > 3.5:
 		return
 	lst.append([int(main.drop_zone.get(id, 0)), float(main.drop_val.get(id, 10.0))])
 	karre_liste[s] = lst
@@ -865,6 +866,8 @@ func req_karre_lade(id: int) -> void:
 	main.drop_zone.erase(id)
 	main.remove_drop.rpc(id)
 	_karre_senden(s)
+	if lst.size() >= main.funktionen.fuhrpark.platz("karre"):
+		main.funktionen.fuhrpark.war_voll("karre")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -895,7 +898,7 @@ func req_kippen() -> void:
 		return
 	var k: Dictionary = karren[s]
 	var lst: Array = karre_liste.get(s, [])
-	if lst.size() < 6:
+	if lst.size() * 2 < main.funktionen.fuhrpark.platz("karre"):
 		return
 	var kp: Vector3 = main._flat(p.global_position) + _fwd(p) * 1.45
 	for l in lst:
@@ -1197,7 +1200,7 @@ func prompt(t: Array) -> String:
 		"trichter":
 			return "[E] Schubkarre in den Trichter kippen  (%d Stämme aufs Fließband)" % karren.get(me, {}).get("zs", []).size()
 		"abstellen":
-			return "[E] Schubkarre abstellen  (%d/%d Stämme, langsam um die Kurven!)" % [karren.get(me, {}).get("zs", []).size(), KARRE_CAP]
+			return "[E] Schubkarre abstellen  (%d/%d Stämme, langsam um die Kurven!)" % [karren.get(me, {}).get("zs", []).size(), main.funktionen.fuhrpark.platz("karre")]
 		"loslassen":
 			return "[E] Riesenstamm absetzen" + ("" if riesen.get(t[2], {}).get("tr", []).size() >= 2 else "  (allein ist er schwer: hol einen Freund!)")
 		"anpacken":

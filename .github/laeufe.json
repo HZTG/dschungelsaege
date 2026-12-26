@@ -1,1 +1,1 @@
-[{"name":"bild","bild":true,"minuten":16,"args":"--host --port=7000 --shot --u125 --posen=lager_1,lager_3,lager_5,lager_fenster"},{"name":"handy","bild":true,"minuten":16,"args":"--host --port=7000 --shot --mobile --handybild --posen=h202_ich,h202_schmiede,h202_camp_oben,h202_test,h202_insel"}]
+[{"name":"r2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=26 --simrunden=3 --simstand=res://r1test.json"}]

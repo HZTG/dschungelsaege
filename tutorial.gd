@@ -104,8 +104,9 @@ const BUCH := [
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Ohne Holz auf dem Rücken baust du es mit [E] aus und sagst den Helfern, wie viel sie herbringen. Daneben räumt [E] Harz, Erze und Juwelen fürs Team ein."],
-	 ["Schubkarre", "Vorn im Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
+	 ["Schubkarre", "Sie steht bei den Schubkarren. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Größer baust du sie im Fenster vom Holzlager."],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
+	 ["Holzlaster", "Er parkt am Holzhof. Hinten lädst du mit [E] Holz auf. Ohne Holz auf dem Rücken baust du ihn dort aus."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
 	 ["Wackel-Turm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
@@ -121,7 +122,7 @@ const BUCH := [
 	 ["Helfer-Level", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
 	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
 	 ["Pfeifen [U]", "Kurz drücken: Du pfeifst, und deine Freunde sehen, wo du bist. Lange halten: Du rufst deine Helfer. Jedes Mal wechselt der Ruf zwischen mitkommen, warten und heimgehen."],
-	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst. Nachts schlafen sie am Feuer."]],
+	 ["Nur ein Bonus", "Helfer bringen etwas extra: Holz vom Boden, und Harz oder Erze, die du liegen lässt, räumen sie ins Regal. Das meiste machst du selbst."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
@@ -197,7 +198,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
+const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
 	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
