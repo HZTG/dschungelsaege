@@ -170,9 +170,13 @@ func _lauf() -> void:
 				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
 					var t := Time.get_ticks_usec()
 					k[0]._process(dt)
-					if k[0] == main and main.mobile and main.get("tempo"):  # in Prüfläufen ruft main das nicht selbst
-						main.tempo.takten(dt)
 					t = Time.get_ticks_usec() - t
+					if k[0] == main and main.mobile and main.get("tempo"):  # in Prüfläufen ruft main das nicht selbst
+						var tt := Time.get_ticks_usec()
+						main.tempo.takten(dt)
+						tt = Time.get_ticks_usec() - tt
+						je["handytempo.gd"] = tt
+						summe["handytempo.gd"] = int(summe.get("handytempo.gd", 0)) + tt
 					je[k[1]] = int(je.get(k[1], 0)) + t
 					summe[k[1]] = int(summe.get(k[1], 0)) + t
 			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0

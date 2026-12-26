@@ -7238,6 +7238,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
+		if touch:
+			touch.spueren("baum")
 		if t_size[idx] == 2:
 			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
@@ -10238,7 +10240,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var tempo: RefCounted = preload("res://handytempo.gd").new()  # Runde 201: Automatik am Handy
 const SPRACHE := preload("res://sprache.gd")
@@ -10413,7 +10415,7 @@ func _apply_settings() -> void:
 			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
 	_kompass_groesse()
 	if local_player and is_instance_valid(local_player) and local_player.cam:
-		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
+		local_player.cam.fov = local_player.sichtfeld()
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
@@ -10433,6 +10435,8 @@ const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur ne
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	if mobile and local_player and is_instance_valid(local_player) and local_player.cam:  # Klapp-Handy auf- oder zugemacht
+		local_player.cam.fov = local_player.sichtfeld()
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -10828,7 +10832,10 @@ func _fill_settings() -> void:
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
-			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			_settings_slider(g, "Wisch-Tempo" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			if mobile:
+				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
+				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
 			_settings_check(g, "Kurze Filme beim Bauen", "filme")
 			if mobile:
 				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
@@ -22149,7 +22156,7 @@ func _insel_tick(delta: float) -> void:
 	if not in_game or local_player == null or not is_instance_valid(local_player):
 		return
 	if ride_kind == "floss" and is_instance_valid(ride_vis):
-		ride_vis.global_position = local_player.global_position + ride_off
+		ride_vis.global_position = local_player.global_position + (Vector3(0.0, -0.22, 1.7) if local_player.first_person else ride_off)  # Ich-Sicht: vorne am Bug, sonst hängt das Segel vor den Augen
 		ride_vis.rotation.z = sin(Time.get_ticks_msec() * 0.003) * 0.04
 	elif ride_kind == "seil" and is_instance_valid(rolle):
 		rolle.global_position = local_player.global_position + Vector3(0, 3.0, 0)

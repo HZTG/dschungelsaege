@@ -176,6 +176,13 @@ func _runde() -> void:
 			for x in gruppen[g]:  # steht allein
 				if is_instance_valid(x):
 					_flach_machen(x)
+	if main.mobile:  # Runde 201: am Handy sieht man sich von hinten, jeder Spieler kostete über 50 Zeichen-Aufrufe
+		for x in main.players_node.find_children("*", "MeshInstance3D", true, false):
+			if is_instance_valid(x):
+				_flach_machen(x)
+			if Time.get_ticks_usec() > ende:
+				await get_tree().process_frame
+				ende = Time.get_ticks_usec() + _schritt()
 	geholt.clear()
 	baut = false
 

@@ -99,6 +99,7 @@ func _process(delta: float) -> void:
 		acc = 1.0
 		ort = _ort()
 	acc -= delta
+	schild.visible = main.overlay_kind == "" and main.funktionen.campmusik.ich < 0  # läge sonst halb unter Fenstern und den Feldern der Instrumente
 	rest -= delta / maxf(Engine.time_scale, 0.01)
 	if main.mobile and rest <= 0.0:
 		schalten(false)

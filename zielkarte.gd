@@ -162,7 +162,7 @@ func _lumi(tut: Node) -> Dictionary:
 		return {}
 	var s: Array = tut.schritte[i]
 	var bed := str(s[3])
-	if bed == "zeit":
+	if bed == "zeit" or tut.arm():
 		return {}  # Lumi erzählt nur etwas, zu tun ist nichts: hier bleibt das Hauptziel stehen
 	if tut.bau_k != "":
 		var k: String = tut.bau_k
@@ -187,6 +187,8 @@ func sparen() -> Dictionary:
 	var tut: Node = m.tutor
 	if tut and not tut.fertig() and tut.bau_k != "" and not m.baustellen.offen().has(tut.bau_k) and m.money < m.baustellen.preis(tut.bau_k):
 		return {"name": m.baustellen.titel(tut.bau_k), "preis": m.baustellen.preis(tut.bau_k), "ort": "Bautafel"}
+	if tut and tut.arm():
+		return {"name": "Axt: %s" % m.tool_kauf_name(), "preis": m.tool_price(), "ort": "Schmiede"}
 	var merk: Dictionary = m.funktionen.gepaeck.sparziel()
 	if not merk.is_empty():
 		return merk
@@ -330,7 +332,7 @@ func _zeigen() -> void:
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
-	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
+	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
 	var kann := leisten() if not lernt and not ruhig else {}
 	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
 	kauf.visible = lumi or not kann.is_empty()
