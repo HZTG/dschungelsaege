@@ -16,7 +16,7 @@ const RAND := 8            # Randbreiten in diesen Stufen
 # Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
 # fast ganz, helle Schrift hat einen dickeren dunklen Rand (dunkle nicht: fetter liefen die Buchstaben zusammen). Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
 const FUELLT := Vector2(0.84, 0.8)         # so viel vom Brett nimmt die Schrift höchstens ein (breit, hoch)
-const FUELLT_HANDY := Vector2(0.94, 0.9)
+const FUELLT_HANDY := Vector2(0.9, 0.88)
 const GROESSER_HANDY := 4.0
 const GROESSER_HELL := 1.5                 # helle Schrift auf dunklem Brett (nur Handy): sie sitzt schon, wo sie soll
 var neu_da: Array = []
