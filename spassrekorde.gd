@@ -19,6 +19,7 @@ const DINGE := {
 	"riesenrad": ["runden", "%d Runden in einer Fahrt", 1, 3, 6, 0.0, "Goldenes Riesenrad"],
 	"sternrakete": ["kette", "%d Flüge am Stück", 1, 3, 5, 75.0, "Rakete Sternschnuppe"],
 	"holzriese": ["kette", "%d Tänze am Stück", 1, 3, 6, 40.0, "Holzriese Hugo"],
+	"burg": ["hoch", "%d Ritter in einer Zapfenschlacht", 10, 25, 40, 0.0, "Holzburg"],
 }
 const MEDAILLEN := ["Bronze", "Silber", "Gold"]
 ## Tafel neben den Dingen im Camp (lokal): [Ort, Drehung]. Draußen steht sie gegenüber vom Holzbrett.
@@ -137,6 +138,9 @@ func ereignis(wo: String, was: String, d: Array) -> void:
 		"holzriese_glied":
 			if d[1]:
 				_zaehlen(wo, m, 1.0)
+		"burg_ende":
+			if int(d[0]) > 0:
+				_zaehlen(wo, m, float(d[0]))
 		"sumo_sieg":
 			if m.gaeste.values().any(func(i): return int(i) / 2 == int(d[0])):
 				_zaehlen(wo, m, 1.0)

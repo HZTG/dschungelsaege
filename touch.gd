@@ -40,7 +40,7 @@ const RUHIG := ["axtwurf", "haken", "helfer", "stamm", "waffe"]
 const WORTE := ["Kaufen", "Verkaufen", "Reden", "Aufheben", "Einsteigen", "Aussteigen", "Öffnen", "Lesen", "Ansehen", "Streicheln", "Hinsetzen", "Nehmen", "Einlagern", "Abladen", "Hochklettern", "Klettern", "Runterklettern", "Läuten", "Drehen",
 	"Bauen", "Ausbauen", "Weiterbauen", "Mithämmern", "Hämmern", "Pflanzen", "Ernten", "Gießen", "Füttern", "Spielen", "Mitspielen", "Schieben", "Absetzen", "Abstellen", "Anpacken", "Ziehen", "Packen", "Laden", "Wecken", "Schnitzen", "Schmieden",
 	"Pflegen", "Verbessern", "Anzünden", "Handeln", "Plaudern", "Zuhören", "Anklopfen", "Klingeln", "Winken", "Zurückwinken", "Tanzen", "Klatschen", "Schauen", "Rutschen", "Werfen", "Fangen", "Pumpen", "Kurbeln", "Mitkurbeln", "Reisen",
-	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren"]
+	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren", "Schießen"]
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
 var main: Node

@@ -7,7 +7,7 @@ extends "res://mitfahrt.gd"
 const WALD := "res://models/waldwunsch.glb"
 ## Name des Moduls in funktionen.gd = Wunsch -> [Zone, Radius]. Neue Dinge nur hinten anhängen, sonst rücken die alten Plätze.
 const PLAETZE := {"krabbe": [15, 8.5], "blechdrache": [16, 8.5], "schaukelstuhl": [17, 8.5], "kettenflieger": [19, 10.0], "sumo": [21, 8.0],
-	"riesenrad": [22, 12.5], "sternrakete": [23, 7.5], "holzriese": [25, 8.0]}
+	"riesenrad": [22, 12.5], "sternrakete": [23, 7.5], "holzriese": [25, 8.0], "burg": [5, 13.0]}
 const SICHT := 170.0
 const NAHE_BEI := 110.0
 

@@ -401,7 +401,7 @@ func prompt(t: Array) -> String:
 		"hinten":
 			return "[E] Hinten auf dem Holz mitfahren" if hinten.size() < LADEFLAECHE.size() else "Hinten ist kein Platz mehr"
 	if fahrer == 0:
-		return "[E] Einsteigen und fahren" if helfer < 0 else "[E] Ans Steuer setzen, %s rutscht zur Seite" % main.berufe.fahrer.wer()
+		return "[E] Einsteigen und fahren" if helfer < 0 else "[E] Einsteigen und fahren, %s rutscht zur Seite" % main.berufe.fahrer.wer()
 	return "[E] Als Beifahrer mitfahren" if beifahrer == 0 else "Der Laster ist voll besetzt"
 
 
