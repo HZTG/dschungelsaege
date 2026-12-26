@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 202
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221935  ms: 6750
-Welt gebaut in 17773 ms
+Bäume: 221935  ms: 4510
+Welt gebaut in 11681 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9924' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9925' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -57,14 +57,6 @@ WARNING: Adding 'Head' as child to '@Node3D@9992' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@9987' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -590,8 +582,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 1 "Wo ist die Nuss?/Einsatz  50" bei=Halle/@Node3D@60/@MeshInstance3D@218/@Label3D@220 pos=36,2.1,255 zeile=9cm k=1.00 brett=- art=eigen
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -625,7 +615,6 @@ SCHRIFT versteckt "♪ MITSPIELEN ♪" bei=BuehnenAnker/@Node3D@623/@Label3D@626
 SCHRIFT versteckt "Ronny" bei=@Node3D@559/@Label3D@564 pos=5,2.6,273 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Cousine Fine" bei=@Node3D@569/@Label3D@572 pos=10,2.4,267 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Bertas Brot" bei=Brot/@Label3D@584 pos=-56,2.9,278 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "✉" bei=Post/@Label3D@586 pos=6,2.1,259 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Tee" bei=@Node3D@596/@Label3D@603 pos=54,2.7,341 zeile=17cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Sternstaub" bei=@Node3D@605/@Label3D@612 pos=76,2.7,341 zeile=17cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Wunder-Kisten" bei=@Node3D@614/@Label3D@621 pos=65,2.7,322 zeile=17cm k=1.00 brett=- art=kamera
@@ -637,7 +626,7 @@ SCHRIFT 7 "???" bei=@Node3D@2624/station_muehle/@Node3D@2638/@Label3D@ pos=25,1.
 SCHRIFT versteckt "SÄGEMÜHLE" bei=@Node3D@2624/station_muehle/@Label3D@2683 pos=18,8.6,291 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "SCHMIEDE" bei=@Node3D@2624/station_schmiede/@Label3D@2708 pos=19,7.0,279 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "RUCKSACK-LADEN" bei=@Node3D@2624/station_rucksack/@Label3D@2713 pos=-31,6.5,278 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT 8 "RUCKSACK-LADEN/★☆☆☆☆" bei=@Node3D@2624/station_rucksack/StDeko/Wand/Schild pos=-26,2.6,280 zeile=20cm k=0.97 brett=2.08x0.62 art=brett 0.47
+SCHRIFT 8 "RUCKSACK-LADEN/★☆☆☆☆" bei=@Node3D@2624/station_rucksack/StDeko/Wand/Schild pos=-26,2.6,280 zeile=23cm k=1.08 brett=2.08x0.62 art=brett 0.47
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -652,11 +641,17 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT versteckt "GLÜCKSRAD" bei=@Node3D@2624/station_rad/@Label3D@2746 pos=56,6.2,246 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT 11 "JACKPOT/x20" bei=@Node3D@2624/station_rad/@Node3D@5728/@Node3D@5731 pos=56,4.5,245 zeile=17cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "HELFER-MARKT" bei=@Node3D@2624/station_huette/@Label3D@2751 pos=6,4.6,308 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "WERKBANK  (Camp: Hütte)/Schau auf die Bank" bei=@Node3D@2624/station_werkbank/lbl pos=55,4.6,293 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT 12 "CAMP" bei=@Node3D@2624/station_werkbank/@Node3D@4469/@Label3 pos=53,2.5,292 zeile=19cm k=0.80 brett=2.31x0.30 art=papier
+SCHRIFT 12 "CAMP" bei=@Node3D@2624/station_werkbank/@Node3D@4469/@Label3 pos=53,2.5,292 zeile=22cm k=0.90 brett=2.31x0.30 art=papier
 SCHRIFT versteckt "TELEPORTER" bei=@Node3D@2624/station_portal/@Label3D@2776 pos=6,5.6,233 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "TROPHÄEN/0 Bossbäume: +0% Geld" bei=@Node3D@2624/station_trophaeen/lbl pos=31,4.2,264 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "LUFTSCHIFF-LANDEPLATZ" bei=@Node3D@2624/station_hafen/lbl pos=-23,3.0,308 zeile=30cm k=1.00 brett=- art=kamera
@@ -670,7 +665,7 @@ SCHRIFT 14 "0/2" bei=@Node3D@2624/station_erfinder/Tisch_schmiede/@Node pos=26,0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 15 "0/3" bei=@Node3D@2624/station_erfinder/Tisch_schmiede/@Node pos=25,0.4,310 zeile=8cm k=1.00 brett=- art=hell
-SCHRIFT 16 "GARAGE/★☆☆☆☆" bei=@Node3D@2624/station_erfinder/Tisch_garage/@Label3 pos=25,1.0,309 zeile=6cm k=0.93 brett=0.60x0.18 art=brett 0.48
+SCHRIFT 16 "GARAGE/★☆☆☆☆" bei=@Node3D@2624/station_erfinder/Tisch_garage/@Label3 pos=25,1.0,309 zeile=7cm k=1.05 brett=0.60x0.18 art=brett 0.48
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -682,7 +677,6 @@ SCHRIFT versteckt "Radio" bei=@Node3D@2820/@Label3D@2826 pos=11,2.6,274 zeile=15
 SCHRIFT versteckt "Bongo" bei=@Node3D@2827/@Label3D@2837 pos=6,2.2,271 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Team-Wappen" bei=@Node3D@2838/@Label3D@2841 pos=5,7.0,286 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Tiki" bei=@Node3D@2842/@Label3D@2860 pos=4,2.1,266 zeile=15cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Quaki" bei=@Node3D@2846/@Label3D@2866 pos=4,2.1,274 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Rosi" bei=@Node3D@2850/@Label3D@2874 pos=5,2.7,267 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "AUFTRAGSBRETT" bei=Aufgaben/@Label3D@2878 pos=-7,3.6,259 zeile=20cm k=1.00 brett=- art=kamera
 SCHRIFT 17 "Großauftrag/0 / 50" bei=Aufgaben/@Node3D@2879/@Node3D@2889/@Label3D@2891 pos=-7,1.3,260 zeile=9cm k=1.00 brett=- art=eigen
@@ -698,7 +692,7 @@ SCHRIFT versteckt "ETAGE 3: LAVA- UND KRISTALLHÖHLE" bei=@Label3D@4185 pos=4600
 SCHRIFT versteckt "GRUFT DER ZWERGE" bei=@Label3D@4296 pos=4600,7.4,-23 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "KLEIDERSCHRANK" bei=Kleiderschrank/@Label3D@4424 pos=-46,4.3,264 zeile=22cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "KETTENSÄGEN-BANK" bei=SaegeBank/@Label3D@4440 pos=43,3.3,292 zeile=22cm k=1.00 brett=- art=kamera
-SCHRIFT 18 "WACKEL-TURM/Jetzt: 0 Stämme  (x1.00)/Rekord: 0" bei=@Node3D@4446/@MeshInstance3D@4449/@Label3D@4450 pos=58,1.9,278 zeile=14cm k=0.86 brett=1.76x0.83 art=papier
+SCHRIFT 18 "WACKEL-TURM/Jetzt: 0 Stämme  (x1.00)/Rekord: 0" bei=@Node3D@4446/@MeshInstance3D@4449/@Label3D@4450 pos=58,1.9,278 zeile=15cm k=0.96 brett=1.76x0.83 art=papier
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -706,17 +700,18 @@ ERROR: Condition "f.is_null()" is true.
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT versteckt "TALENT-BAUM/0 Punkte frei" bei=@Node3D@4714/@Label3D@4742 pos=-3,1.1,235 zeile=15cm k=1.00 brett=- art=papier
-SCHRIFT 19 "Freier Platz/für einen Freund" bei=MeinBaum2/@Label3D@4832 pos=-26,0.9,235 zeile=10cm k=0.70 brett=1.34x0.31 art=brett 0.40
-SCHRIFT 20 "leer" bei=Grundstueck1/@Node3D@5047/@Node3D@5054/@MeshInstan pos=-37,0.4,246 zeile=10cm k=1.86 brett=0.30x0.16 art=papier
-SCHRIFT 21 "leer" bei=Grundstueck1/@Node3D@5047/@Node3D@5074/@MeshInstan pos=-37,0.4,251 zeile=10cm k=1.86 brett=0.30x0.16 art=papier
-SCHRIFT versteckt "Tagesangebot! Bambus heute +25 %! 8.2 pro Stamm!" bei=HolzKurs/@Node3D@5208/@Label3D@5211 pos=-37,2.7,277 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT 19 "Freier Platz/für einen Freund" bei=MeinBaum2/@Label3D@4832 pos=-26,0.9,235 zeile=11cm k=0.79 brett=1.34x0.31 art=brett 0.40
+SCHRIFT 20 "leer" bei=Grundstueck1/@Node3D@5047/@Node3D@5054/@MeshInstan pos=-37,0.4,246 zeile=12cm k=2.10 brett=0.30x0.16 art=papier
+SCHRIFT 21 "leer" bei=Grundstueck1/@Node3D@5047/@Node3D@5074/@MeshInstan pos=-37,0.4,251 zeile=12cm k=2.10 brett=0.30x0.16 art=papier
 SCHRIFT 22 "HEUTE/Gefällt: 0 Bäume/Verdient: 24/Am Feuer: noch keiner/Au" bei=Kreidetafel/@Label3D@5278 pos=-4,1.3,282 zeile=10cm k=1.00 brett=- art=hell
-SCHRIFT versteckt "NACHT-SAMMLUNG" bei=Schaukasten/@Label3D@5289 pos=5,2.0,282 zeile=11cm k=0.83 brett=1.36x0.16 art=brett 0.44
+SCHRIFT versteckt "NACHT-SAMMLUNG" bei=Schaukasten/@Label3D@5289 pos=5,2.0,282 zeile=12cm k=0.93 brett=1.36x0.16 art=brett 0.44
 SCHRIFT versteckt "BLEIBT" bei=Abschiedstafel/@Label3D@5336 pos=5,2.3,216 zeile=13cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "GEHT WEG" bei=Abschiedstafel/@Label3D@5337 pos=5,2.3,218 zeile=13cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "Goldene Sägeblätter (+10 % Geld je Blatt)/Camp, Holzlager, T" bei=Abschiedstafel/@Label3D@5338 pos=5,1.4,216 zeile=10cm k=1.00 brett=- art=eigen
 SCHRIFT versteckt "Geld (Start-Geld bleibt)/Werkzeug, Rucksack, Sägemühle/Zonen" bei=Abschiedstafel/@Label3D@5339 pos=5,1.4,218 zeile=10cm k=1.00 brett=- art=eigen
 SCHRIFT 23 "Noch niemand. Fällt Bäume!" bei=Rangtafel/@MeshInstance3D@5399/@Label3D@5413 pos=20,2.4,263 zeile=20cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 24 "POKALE" bei=Rangtafel/@MeshInstance3D@5400/@Label3D@5443 pos=16,2.3,263 zeile=24cm k=1.00 brett=- art=eigen
@@ -733,10 +728,10 @@ SCHRIFT mit 24 "Der/Allergrößte" bei=Rangtafel/@MeshInstance3D@5400/@Label3D@5
 SCHRIFT 28 "Legende 0 / 12/Erfolge 0 / 19" bei=Lesepult/@Node3D@5656/@Label3D@5657 pos=3,1.3,282 zeile=6cm k=1.00 brett=- art=papier
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHRIFT 29 "Noch/frei" bei=TeamBrett/@Label3D@5679 pos=-8,2.1,280 zeile=25cm k=1.44 brett=0.67x1.03 art=brett 0.37
-SCHRIFT 30 "LOGBUCH" bei=ExpeditionsTor/@Label3D@5843 pos=4,2.3,206 zeile=16cm k=1.46 brett=1.15x0.25 art=papier
-SCHRIFT 31 "???" bei=Museum/@Node3D@5864/@Label3D@5896 pos=44,0.5,249 zeile=13cm k=0.92 brett=5.70x0.30 art=brett 0.33
-SCHRIFT 32 "???" bei=Museum/@Node3D@5864/@Label3D@5917 pos=51,0.5,251 zeile=14cm k=0.96 brett=5.70x0.30 art=brett 0.33
+SCHRIFT 29 "Noch/frei" bei=TeamBrett/@Label3D@5679 pos=-8,2.1,280 zeile=28cm k=1.61 brett=0.67x1.03 art=brett 0.37
+SCHRIFT 30 "LOGBUCH" bei=ExpeditionsTor/@Label3D@5843 pos=4,2.3,206 zeile=18cm k=1.64 brett=1.15x0.25 art=papier
+SCHRIFT 31 "???" bei=Museum/@Node3D@5864/@Label3D@5917 pos=51,0.5,250 zeile=15cm k=1.07 brett=5.70x0.30 art=brett 0.33
+SCHRIFT 32 "???" bei=Museum/@Node3D@5864/@Label3D@5927 pos=51,0.5,254 zeile=15cm k=1.07 brett=5.70x0.30 art=brett 0.33
 SCHRIFT 33 "???" bei=Museum/@Node3D@5864/@Node3D@6014/@Label3D@6018 pos=50,0.6,250 zeile=9cm k=1.00 brett=- art=eigen
 SCHRIFT mit 33 "Liegt noch irgendwo im Wald, ab Zone 12." bei=Museum/@Node3D@5864/@Node3D@6014/@Label3D@6019 pos=50,0.5,250 zeile=5cm k=1.00 brett=- art=eigen
 SCHRIFT 34 "0 Bäume" bei=BilderWand/@Node3D@6051/@Label3D@6055 pos=-11,1.7,277 zeile=9cm k=1.00 brett=- art=eigen
@@ -744,16 +739,16 @@ SCHRIFT 35 "Wer kommt noch?" bei=BilderWand/@Node3D@6081/@Label3D@6084 pos=-11,0
 SCHRIFT mit 35 "Hier ist Platz." bei=BilderWand/@Node3D@6081/@Label3D@6085 pos=-11,0.5,276 zeile=9cm k=1.00 brett=- art=eigen
 SCHRIFT 36 "Platz für/einen Freund" bei=FreundeHuetten/@Node3D@6109/@MeshInstance3D@6110/@ pos=-39,1.1,305 zeile=11cm k=1.00 brett=- art=eigen
 SCHRIFT 37 "Platz für/einen Freund" bei=FreundeHuetten/@Node3D@6119/@MeshInstance3D@6120/@ pos=-43,1.1,306 zeile=11cm k=1.00 brett=- art=eigen
-SCHRIFT 38 "FOTO-WAND" bei=FotoWand/@Label3D@6358 pos=12,3.2,233 zeile=26cm k=1.43 brett=2.96x0.39 art=brett 0.53
+SCHRIFT 38 "FOTO-WAND" bei=FotoWand/@Label3D@6358 pos=12,3.2,233 zeile=29cm k=1.61 brett=2.96x0.39 art=brett 0.53
 SCHRIFT 39 "Ein Foto vom/Wasserfall" bei=FotoWand/@Node3D@6641/@Label3D@6398 pos=12,1.0,233 zeile=7cm k=1.00 brett=- art=eigen
-SCHRIFT 40 "HEUTE" bei=WetterWette/@Label3D@6449 pos=43,1.8,233 zeile=28cm k=2.08 brett=1.06x0.98 art=brett 0.31
-SCHRIFT 41 "WUNSCHBRUNNEN" bei=Wunschbrunnen/@Label3D@6464 pos=-7,2.6,248 zeile=14cm k=1.01 brett=2.01x0.21 art=brett 0.39
-SCHRIFT 42 "20" bei=MessTafel/@Label3D@6577 pos=59,1.6,277 zeile=8cm k=0.70 brett=0.20x0.12 art=papier
+SCHRIFT 40 "HEUTE" bei=WetterWette/@Label3D@6449 pos=43,1.8,233 zeile=31cm k=2.33 brett=1.06x0.98 art=brett 0.31
+SCHRIFT 41 "WUNSCHBRUNNEN" bei=Wunschbrunnen/@Label3D@6464 pos=-7,2.6,248 zeile=15cm k=1.14 brett=2.01x0.21 art=brett 0.39
+SCHRIFT 42 "20" bei=MessTafel/@Label3D@6577 pos=59,1.6,277 zeile=9cm k=0.78 brett=0.20x0.12 art=papier
 SCHRIFT versteckt "Übungsstamm" bei=Uebungsstamm/@Label3D@6598 pos=12,2.8,280 zeile=15cm k=1.00 brett=- art=kamera
-SCHRIFT 43 "ERINNERUNGS-ECKE" bei=TafelErinnerung/@Node3D@6699/@Label3D@6700 pos=6,4.0,282 zeile=24cm k=0.91 brett=2.67x0.42 art=brett 0.37
+SCHRIFT 43 "ERINNERUNGS-ECKE" bei=TafelErinnerung/@Node3D@6699/@Label3D@6700 pos=6,4.0,282 zeile=27cm k=1.02 brett=2.67x0.42 art=brett 0.37
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHRIFT 44 "POST-ECKE" bei=TafelPost/@Node3D@6706/@Label3D@6707 pos=7,3.5,259 zeile=33cm k=1.25 brett=2.67x0.50 art=brett 0.37
+SCHRIFT 44 "POST-ECKE" bei=TafelPost/@Node3D@6706/@Label3D@6707 pos=7,3.5,259 zeile=37cm k=1.41 brett=2.67x0.50 art=brett 0.37
 SCHRIFT versteckt "AFFENDROF" bei=AffenDorf/@Node3D@6793/@Label3D@6796 pos=149,1.6,363 zeile=28cm k=1.00 brett=- art=papier
 SCHRIFT versteckt "Balduin (baut alles schief)" bei=AffenDorf/@Node3D@6803/@Label3D@6814 pos=153,2.0,374 zeile=15cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Mama Mimi" bei=AffenDorf/@Node3D@6815/@Label3D@6826 pos=159,2.0,377 zeile=15cm k=1.00 brett=- art=kamera
@@ -773,7 +768,7 @@ SCHRIFT versteckt "Vorband:/Drei Affen/und ein Banjo" bei=KonzertBogen/KonzertPl
 SCHRIFT versteckt "Klangwerkstatt" bei=Klangwerkstatt/@Label3D@7226 pos=0,-57.6,-1 zeile=20cm k=1.00 brett=- art=papier
 SCHRIFT versteckt "Dschungel-Band" bei=BandwagenFahrt/@Label3D@7232 pos=-1,2.2,-0 zeile=13cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "Dschungel-Band" bei=BandwagenFahrt/@Label3D@7233 pos=1,2.2,-0 zeile=13cm k=1.00 brett=- art=hell
-SCHRIFT 45 "Nach Kapitel 3" bei=KapitelPlatz/@Node3D@7259/@Label3D@12056 pos=-6,1.1,334 zeile=14cm k=1.17 brett=0.86x0.42 art=brett 0.50
+SCHRIFT 45 "Nach Kapitel 3" bei=KapitelPlatz/@Node3D@7259/@Label3D@12071 pos=-6,1.1,334 zeile=15cm k=1.32 brett=0.86x0.42 art=brett 0.50
 SCHRIFT versteckt "OPAS FOTOS" bei=ErinnerungsEcke/@Label3D@7282 pos=1,-56.9,-0 zeile=20cm k=1.00 brett=- art=papier
 SCHRIFT versteckt "?" bei=ErinnerungsEcke/@Node3D@7283/@Label3D@7287 pos=2,-57.9,-0 zeile=36cm k=1.00 brett=- art=papier
 SCHRIFT versteckt "?" bei=ErinnerungsEcke/@Node3D@7288/@Label3D@7292 pos=1,-57.9,-0 zeile=36cm k=1.00 brett=- art=papier
@@ -786,8 +781,8 @@ SCHRIFT versteckt "ZEITKAPSELN" bei=Zeitkapsel/@Label3D@7354 pos=0,-58.6,1 zeile
 SCHRIFT versteckt "In zehn Tagen wieder ausgraben" bei=Zeitkapsel/@Label3D@7355 pos=0,-58.8,1 zeile=9cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "PACKTISCH" bei=Packtisch/@Label3D@7399 pos=0,-59.4,-0 zeile=15cm k=1.00 brett=- art=hell
 SCHRIFT versteckt "Hier abstellen/▼" bei=@Label3D@7402 pos=0,0.0,0 zeile=27cm k=1.00 brett=- art=kamera
-SCHRIFT 46 "Abschnitt 1 / 8: Fundament/Stämme  0 / 60/Bonus jetzt: +0 % " bei=AussichtsTurm/@Label3D@7618 pos=19,1.7,189 zeile=18cm k=2.05 brett=2.52x1.58 art=brett 0.31
-SCHRIFT mit 46 "AUSSICHTSTURM" bei=AussichtsTurm/@Label3D@7619 pos=19,2.7,189 zeile=22cm k=1.12 brett=2.52x0.34 art=papier
+SCHRIFT 46 "Abschnitt 1 / 8: Fundament/Stämme  0 / 60/Bonus jetzt: +0 % " bei=AussichtsTurm/@Label3D@7618 pos=19,1.7,189 zeile=20cm k=2.30 brett=2.52x1.58 art=brett 0.31
+SCHRIFT mit 46 "AUSSICHTSTURM" bei=AussichtsTurm/@Label3D@7619 pos=19,2.7,189 zeile=25cm k=1.26 brett=2.52x0.34 art=papier
 SCHRIFT 47 "Harz, Kohle und Erz ablegen" bei=Hallenbau_Lagerhalle/@Label3D@7837 pos=36,3.0,275 zeile=23cm k=1.00 brett=- art=eigen
 SCHRIFT 48 "Brot macht dich stärker" bei=Hallenbau_Markthalle/@Label3D@7857 pos=-56,3.0,275 zeile=23cm k=1.00 brett=- art=eigen
 SCHRIFT versteckt "TEMPEL" bei=Tempel/@Label3D@7968 pos=77,4.9,175 zeile=30cm k=1.00 brett=- art=kamera
@@ -804,156 +799,156 @@ SCHRIFT versteckt "BAUPLATZ/Trocken-Ofen" bei=@Node3D@8072/@Node3D@8127/@Label3D
 SCHRIFT versteckt "BAUPLATZ/Schreinerei" bei=@Node3D@8072/@Node3D@8128/@Label3D@8177 pos=98,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "BAUPLATZ/Verkaufskiste" bei=@Node3D@8072/@Node3D@8129/@Label3D@8179 pos=103,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "TRICHTER/Holz hier abwerfen" bei=@Node3D@8072/@Node3D@8130/@Label3D@8139 pos=81,4.6,270 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8329/@Node3D@8318/@Label3D@8327 pos=90,1.9,275 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8329/@Label3D@8334 pos=89,1.3,275 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8346/@Node3D@8335/@Label3D@8344 pos=-62,1.9,231 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8346/@Label3D@8351 pos=-62,1.3,231 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8363/@Node3D@8352/@Label3D@8361 pos=-22,1.9,340 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8363/@Label3D@8368 pos=-22,1.3,340 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8380/@Node3D@8369/@Label3D@8378 pos=-121,1.9,265 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8380/@Label3D@8385 pos=-121,1.3,265 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8397/@Node3D@8386/@Label3D@8395 pos=-32,1.9,378 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8397/@Label3D@8402 pos=-32,1.3,377 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8414/@Node3D@8403/@Label3D@8412 pos=81,1.9,345 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8414/@Label3D@8419 pos=81,1.3,345 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8431/@Node3D@8420/@Label3D@8429 pos=114,1.9,160 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8431/@Label3D@8436 pos=114,1.3,160 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8448/@Node3D@8437/@Label3D@8446 pos=100,1.9,158 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8448/@Label3D@8453 pos=100,1.3,158 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8465/@Node3D@8454/@Label3D@8463 pos=-14,1.9,134 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8465/@Label3D@8470 pos=-14,1.3,134 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8482/@Node3D@8471/@Label3D@8480 pos=127,1.9,85 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8482/@Label3D@8487 pos=127,1.3,85 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8499/@Node3D@8488/@Label3D@8497 pos=9,1.9,439 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8499/@Label3D@8504 pos=9,1.3,439 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8516/@Node3D@8505/@Label3D@8514 pos=-25,1.9,104 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8516/@Label3D@8521 pos=-26,1.3,104 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8533/@Node3D@8522/@Label3D@8531 pos=158,1.9,460 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8533/@Label3D@8538 pos=158,1.3,460 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8550/@Node3D@8539/@Label3D@8548 pos=9,1.9,63 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8550/@Label3D@8555 pos=10,1.3,62 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8567/@Node3D@8556/@Label3D@8565 pos=175,1.9,303 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8567/@Label3D@8572 pos=175,1.3,303 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8584/@Node3D@8573/@Label3D@8582 pos=-205,1.9,132 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8584/@Label3D@8589 pos=-204,1.3,132 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8601/@Node3D@8590/@Label3D@8599 pos=244,1.9,167 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8601/@Label3D@8606 pos=245,1.3,167 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8618/@Node3D@8607/@Label3D@8616 pos=209,1.9,318 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8618/@Label3D@8623 pos=209,1.3,318 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8635/@Node3D@8624/@Label3D@8633 pos=-312,1.9,155 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8635/@Label3D@8640 pos=-311,1.3,156 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8652/@Node3D@8641/@Label3D@8650 pos=75,1.9,-10 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8652/@Label3D@8657 pos=75,1.3,-10 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8669/@Node3D@8658/@Label3D@8667 pos=157,1.9,565 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8669/@Label3D@8674 pos=157,1.3,565 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8686/@Node3D@8675/@Label3D@8684 pos=289,1.9,435 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8686/@Label3D@8691 pos=289,1.3,434 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8703/@Node3D@8692/@Label3D@8701 pos=223,1.9,606 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8703/@Label3D@8708 pos=223,1.3,607 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8720/@Node3D@8709/@Label3D@8718 pos=-443,1.9,292 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8720/@Label3D@8725 pos=-443,1.3,292 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8737/@Node3D@8726/@Label3D@8735 pos=46,1.9,-140 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8737/@Label3D@8742 pos=47,1.3,-140 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8754/@Node3D@8743/@Label3D@8752 pos=235,1.9,638 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8754/@Label3D@8759 pos=236,1.3,637 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8771/@Node3D@8760/@Label3D@8769 pos=-56,1.9,681 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8771/@Label3D@8776 pos=-56,1.3,682 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8788/@Node3D@8777/@Label3D@8786 pos=-445,1.9,106 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8788/@Label3D@8793 pos=-444,1.3,105 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8805/@Node3D@8794/@Label3D@8803 pos=178,1.9,746 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8805/@Label3D@8810 pos=178,1.3,746 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8822/@Node3D@8811/@Label3D@8820 pos=-49,1.9,752 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8822/@Label3D@8827 pos=-49,1.3,752 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8839/@Node3D@8828/@Label3D@8837 pos=109,1.9,-226 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8839/@Label3D@8844 pos=110,1.3,-225 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8856/@Node3D@8845/@Label3D@8854 pos=136,1.9,-165 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8856/@Label3D@8861 pos=136,1.3,-165 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8873/@Node3D@8862/@Label3D@8871 pos=-38,1.9,760 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8873/@Label3D@8878 pos=-37,1.3,760 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8890/@Node3D@8879/@Label3D@8888 pos=-139,1.9,854 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8890/@Label3D@8895 pos=-139,1.3,854 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8907/@Node3D@8896/@Label3D@8905 pos=489,1.9,-167 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8907/@Label3D@8912 pos=489,1.3,-168 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8924/@Node3D@8913/@Label3D@8922 pos=9,1.9,792 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8924/@Label3D@8929 pos=9,1.3,792 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8941/@Node3D@8930/@Label3D@8939 pos=318,1.9,855 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8941/@Label3D@8946 pos=318,1.3,855 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8958/@Node3D@8947/@Label3D@8956 pos=567,1.9,604 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8958/@Label3D@8963 pos=567,1.3,604 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8975/@Node3D@8964/@Label3D@8973 pos=-86,1.9,-336 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8975/@Label3D@8980 pos=-86,1.3,-337 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@8992/@Node3D@8981/@Label3D@8990 pos=545,1.9,262 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8992/@Label3D@8997 pos=545,1.3,262 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9009/@Node3D@8998/@Label3D@9007 pos=-682,1.9,424 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9009/@Label3D@9014 pos=-681,1.3,424 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9026/@Node3D@9015/@Label3D@9024 pos=-29,1.9,980 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9026/@Label3D@9031 pos=-30,1.3,980 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9043/@Node3D@9032/@Label3D@9041 pos=-542,1.9,-69 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9043/@Label3D@9048 pos=-542,1.3,-68 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9060/@Node3D@9049/@Label3D@9058 pos=686,1.9,-407 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9060/@Label3D@9065 pos=686,1.3,-408 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9077/@Node3D@9066/@Label3D@9075 pos=692,1.9,16 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9077/@Label3D@9082 pos=692,1.3,16 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9094/@Node3D@9083/@Label3D@9092 pos=347,1.9,1070 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9094/@Label3D@9099 pos=347,1.3,1070 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9111/@Node3D@9100/@Label3D@9109 pos=615,1.9,329 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9111/@Label3D@9116 pos=615,1.3,328 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9128/@Node3D@9117/@Label3D@9126 pos=-607,1.9,-70 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9128/@Label3D@9133 pos=-607,1.3,-70 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9145/@Node3D@9134/@Label3D@9143 pos=674,1.9,263 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9145/@Label3D@9150 pos=674,1.3,263 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9162/@Node3D@9151/@Label3D@9160 pos=-705,1.9,-113 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9162/@Label3D@9167 pos=-704,1.3,-112 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9179/@Node3D@9168/@Label3D@9177 pos=98,1.9,1134 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9179/@Label3D@9184 pos=98,1.3,1134 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9196/@Node3D@9185/@Label3D@9194 pos=-739,1.9,741 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9196/@Label3D@9201 pos=-739,1.3,741 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9213/@Node3D@9202/@Label3D@9211 pos=790,1.9,176 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9213/@Label3D@9218 pos=789,1.3,176 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9230/@Node3D@9219/@Label3D@9228 pos=806,1.9,-55 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9230/@Label3D@9235 pos=805,1.3,-55 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9247/@Node3D@9236/@Label3D@9245 pos=-436,1.9,1031 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9247/@Label3D@9252 pos=-436,1.3,1031 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9264/@Node3D@9253/@Label3D@9262 pos=-552,1.9,-536 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9264/@Label3D@9269 pos=-552,1.3,-537 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9281/@Node3D@9270/@Label3D@9279 pos=-123,1.9,-713 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9281/@Label3D@9286 pos=-123,1.3,-713 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9298/@Node3D@9287/@Label3D@9296 pos=-668,1.9,832 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9298/@Label3D@9303 pos=-668,1.3,832 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9315/@Node3D@9304/@Label3D@9313 pos=-318,1.9,-656 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9315/@Label3D@9320 pos=-318,1.3,-656 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9332/@Node3D@9321/@Label3D@9330 pos=-26,1.9,-764 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9332/@Label3D@9337 pos=-26,1.3,-764 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9349/@Node3D@9338/@Label3D@9347 pos=-336,1.9,-746 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9349/@Label3D@9354 pos=-335,1.3,-746 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9366/@Node3D@9355/@Label3D@9364 pos=23,1.9,1479 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9366/@Label3D@9371 pos=23,1.3,1479 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9383/@Node3D@9372/@Label3D@9381 pos=-1306,1.9,692 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9383/@Label3D@9388 pos=-1306,1.3,692 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9400/@Node3D@9389/@Label3D@9398 pos=508,1.9,1497 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9400/@Label3D@9405 pos=507,1.3,1498 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9417/@Node3D@9406/@Label3D@9415 pos=-271,1.9,-819 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9417/@Label3D@9422 pos=-271,1.3,-820 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9434/@Node3D@9423/@Label3D@9432 pos=1156,1.9,877 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9434/@Label3D@9439 pos=1156,1.3,877 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9451/@Node3D@9440/@Label3D@9449 pos=1074,1.9,-250 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9451/@Label3D@9456 pos=1074,1.3,-250 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9468/@Node3D@9457/@Label3D@9466 pos=-708,1.9,1013 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9468/@Label3D@9473 pos=-709,1.3,1013 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9485/@Node3D@9474/@Label3D@9483 pos=-1449,1.9,190 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9485/@Label3D@9490 pos=-1449,1.3,190 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9502/@Node3D@9491/@Label3D@9500 pos=-769,1.9,1020 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9502/@Label3D@9507 pos=-769,1.3,1021 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9519/@Node3D@9508/@Label3D@9517 pos=-250,1.9,-1039 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9519/@Label3D@9524 pos=-250,1.3,-1039 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9536/@Node3D@9525/@Label3D@9534 pos=-1025,1.9,-468 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9536/@Label3D@9541 pos=-1024,1.3,-468 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9553/@Node3D@9542/@Label3D@9551 pos=-978,1.9,-831 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9553/@Label3D@9558 pos=-978,1.3,-831 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9570/@Node3D@9559/@Label3D@9568 pos=-1574,1.9,302 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9570/@Label3D@9575 pos=-1575,1.3,302 zeile=26cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "* * *" bei=@StaticBody3D@9587/@Node3D@9576/@Label3D@9585 pos=-1039,1.9,-699 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9587/@Label3D@9592 pos=-1039,1.3,-698 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8329/@Node3D@8318/@Label3D@8327 pos=78,1.9,275 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8329/@Label3D@8334 pos=78,1.3,276 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8346/@Node3D@8335/@Label3D@8344 pos=-70,1.9,250 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8346/@Label3D@8351 pos=-71,1.3,251 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8363/@Node3D@8352/@Label3D@8361 pos=-45,1.9,340 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8363/@Label3D@8368 pos=-44,1.3,339 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8380/@Node3D@8369/@Label3D@8378 pos=-121,1.9,266 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8380/@Label3D@8385 pos=-121,1.3,266 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8397/@Node3D@8386/@Label3D@8395 pos=22,1.9,377 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8397/@Label3D@8402 pos=21,1.3,377 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8414/@Node3D@8403/@Label3D@8412 pos=79,1.9,348 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8414/@Label3D@8419 pos=79,1.3,348 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8431/@Node3D@8420/@Label3D@8429 pos=97,1.9,154 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8431/@Label3D@8436 pos=97,1.3,154 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8448/@Node3D@8437/@Label3D@8446 pos=93,1.9,149 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8448/@Label3D@8453 pos=93,1.3,149 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8465/@Node3D@8454/@Label3D@8463 pos=-57,1.9,134 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8465/@Label3D@8470 pos=-57,1.3,134 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8482/@Node3D@8471/@Label3D@8480 pos=138,1.9,110 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8482/@Label3D@8487 pos=138,1.3,110 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8499/@Node3D@8488/@Label3D@8497 pos=22,1.9,455 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8499/@Label3D@8504 pos=21,1.3,455 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8516/@Node3D@8505/@Label3D@8514 pos=-63,1.9,95 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8516/@Label3D@8521 pos=-63,1.3,95 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8533/@Node3D@8522/@Label3D@8531 pos=163,1.9,422 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8533/@Label3D@8538 pos=163,1.3,422 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8550/@Node3D@8539/@Label3D@8548 pos=-9,1.9,69 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8550/@Label3D@8555 pos=-9,1.3,69 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8567/@Node3D@8556/@Label3D@8565 pos=163,1.9,288 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8567/@Label3D@8572 pos=163,1.3,287 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8584/@Node3D@8573/@Label3D@8582 pos=-169,1.9,98 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8584/@Label3D@8589 pos=-169,1.3,98 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8601/@Node3D@8590/@Label3D@8599 pos=245,1.9,187 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8601/@Label3D@8606 pos=246,1.3,187 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8618/@Node3D@8607/@Label3D@8616 pos=210,1.9,330 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8618/@Label3D@8623 pos=210,1.3,330 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8635/@Node3D@8624/@Label3D@8633 pos=-305,1.9,152 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8635/@Label3D@8640 pos=-306,1.3,153 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8652/@Node3D@8641/@Label3D@8650 pos=21,1.9,-35 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8652/@Label3D@8657 pos=21,1.3,-35 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8669/@Node3D@8658/@Label3D@8667 pos=79,1.9,572 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8669/@Label3D@8674 pos=79,1.3,571 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8686/@Node3D@8675/@Label3D@8684 pos=324,1.9,420 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8686/@Label3D@8691 pos=324,1.3,420 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8703/@Node3D@8692/@Label3D@8701 pos=244,1.9,591 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8703/@Label3D@8708 pos=244,1.3,591 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8720/@Node3D@8709/@Label3D@8718 pos=-458,1.9,305 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8720/@Label3D@8725 pos=-458,1.3,305 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8737/@Node3D@8726/@Label3D@8735 pos=31,1.9,-128 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8737/@Label3D@8742 pos=30,1.3,-127 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8754/@Node3D@8743/@Label3D@8752 pos=222,1.9,663 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8754/@Label3D@8759 pos=222,1.3,663 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8771/@Node3D@8760/@Label3D@8769 pos=-27,1.9,680 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8771/@Label3D@8776 pos=-27,1.3,680 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8788/@Node3D@8777/@Label3D@8786 pos=-469,1.9,141 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8788/@Label3D@8793 pos=-469,1.3,141 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8805/@Node3D@8794/@Label3D@8803 pos=149,1.9,696 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8805/@Label3D@8810 pos=148,1.3,696 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8822/@Node3D@8811/@Label3D@8820 pos=-75,1.9,719 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8822/@Label3D@8827 pos=-75,1.3,719 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8839/@Node3D@8828/@Label3D@8837 pos=104,1.9,-200 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8839/@Label3D@8844 pos=103,1.3,-200 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8856/@Node3D@8845/@Label3D@8854 pos=130,1.9,-186 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8856/@Label3D@8861 pos=130,1.3,-186 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8873/@Node3D@8862/@Label3D@8871 pos=-33,1.9,763 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8873/@Label3D@8878 pos=-33,1.3,763 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8890/@Node3D@8879/@Label3D@8888 pos=-180,1.9,857 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8890/@Label3D@8895 pos=-180,1.3,858 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8907/@Node3D@8896/@Label3D@8905 pos=492,1.9,-162 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8907/@Label3D@8912 pos=492,1.3,-162 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8924/@Node3D@8913/@Label3D@8922 pos=47,1.9,778 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8924/@Label3D@8929 pos=47,1.3,778 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8941/@Node3D@8930/@Label3D@8939 pos=327,1.9,846 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8941/@Label3D@8946 pos=327,1.3,846 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8958/@Node3D@8947/@Label3D@8956 pos=563,1.9,642 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8958/@Label3D@8963 pos=563,1.3,642 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8975/@Node3D@8964/@Label3D@8973 pos=-66,1.9,-358 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8975/@Label3D@8980 pos=-66,1.3,-358 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8992/@Node3D@8981/@Label3D@8990 pos=541,1.9,267 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8992/@Label3D@8997 pos=541,1.3,267 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9009/@Node3D@8998/@Label3D@9007 pos=-674,1.9,433 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9009/@Label3D@9014 pos=-674,1.3,433 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9026/@Node3D@9015/@Label3D@9024 pos=-8,1.9,974 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9026/@Label3D@9031 pos=-8,1.3,975 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9043/@Node3D@9032/@Label3D@9041 pos=-553,1.9,-69 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9043/@Label3D@9048 pos=-553,1.3,-69 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9060/@Node3D@9049/@Label3D@9058 pos=663,1.9,-445 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9060/@Label3D@9065 pos=663,1.3,-446 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9077/@Node3D@9066/@Label3D@9075 pos=662,1.9,27 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9077/@Label3D@9082 pos=662,1.3,28 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9094/@Node3D@9083/@Label3D@9092 pos=299,1.9,1085 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9094/@Label3D@9099 pos=299,1.3,1085 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9111/@Node3D@9100/@Label3D@9109 pos=613,1.9,342 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9111/@Label3D@9116 pos=614,1.3,342 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9128/@Node3D@9117/@Label3D@9126 pos=-597,1.9,-98 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9128/@Label3D@9133 pos=-597,1.3,-99 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9145/@Node3D@9134/@Label3D@9143 pos=695,1.9,213 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9145/@Label3D@9150 pos=695,1.3,213 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9162/@Node3D@9151/@Label3D@9160 pos=-691,1.9,-128 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9162/@Label3D@9167 pos=-691,1.3,-129 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9179/@Node3D@9168/@Label3D@9177 pos=79,1.9,1144 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9179/@Label3D@9184 pos=79,1.3,1145 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9196/@Node3D@9185/@Label3D@9194 pos=-750,1.9,752 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9196/@Label3D@9201 pos=-751,1.3,752 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9213/@Node3D@9202/@Label3D@9211 pos=775,1.9,158 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9213/@Label3D@9218 pos=776,1.3,158 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9230/@Node3D@9219/@Label3D@9228 pos=835,1.9,-67 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9230/@Label3D@9235 pos=835,1.3,-67 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9247/@Node3D@9236/@Label3D@9245 pos=-421,1.9,1018 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9247/@Label3D@9252 pos=-421,1.3,1018 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9264/@Node3D@9253/@Label3D@9262 pos=-573,1.9,-556 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9264/@Label3D@9269 pos=-573,1.3,-556 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9281/@Node3D@9270/@Label3D@9279 pos=-140,1.9,-700 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9281/@Label3D@9286 pos=-140,1.3,-700 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9298/@Node3D@9287/@Label3D@9296 pos=-643,1.9,873 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9298/@Label3D@9303 pos=-643,1.3,873 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9315/@Node3D@9304/@Label3D@9313 pos=-329,1.9,-654 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9315/@Label3D@9320 pos=-329,1.3,-655 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9332/@Node3D@9321/@Label3D@9330 pos=-5,1.9,-820 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9332/@Label3D@9337 pos=-6,1.3,-820 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9349/@Node3D@9338/@Label3D@9347 pos=-298,1.9,-778 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9349/@Label3D@9354 pos=-297,1.3,-778 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9366/@Node3D@9355/@Label3D@9364 pos=43,1.9,1519 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9366/@Label3D@9371 pos=42,1.3,1519 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9383/@Node3D@9372/@Label3D@9381 pos=-1303,1.9,682 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9383/@Label3D@9388 pos=-1303,1.3,683 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9400/@Node3D@9389/@Label3D@9398 pos=507,1.9,1490 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9400/@Label3D@9405 pos=507,1.3,1490 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9417/@Node3D@9406/@Label3D@9415 pos=-271,1.9,-831 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9417/@Label3D@9422 pos=-271,1.3,-831 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9434/@Node3D@9423/@Label3D@9432 pos=1155,1.9,846 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9434/@Label3D@9439 pos=1155,1.3,846 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9451/@Node3D@9440/@Label3D@9449 pos=1083,1.9,-266 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9451/@Label3D@9456 pos=1083,1.3,-266 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9468/@Node3D@9457/@Label3D@9466 pos=-701,1.9,973 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9468/@Label3D@9473 pos=-701,1.3,974 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9485/@Node3D@9474/@Label3D@9483 pos=-1407,1.9,195 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9485/@Label3D@9490 pos=-1407,1.3,195 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9502/@Node3D@9491/@Label3D@9500 pos=-771,1.9,1023 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9502/@Label3D@9507 pos=-771,1.3,1023 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9519/@Node3D@9508/@Label3D@9517 pos=-207,1.9,-1050 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9519/@Label3D@9524 pos=-207,1.3,-1050 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9536/@Node3D@9525/@Label3D@9534 pos=-1035,1.9,-484 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9536/@Label3D@9541 pos=-1035,1.3,-484 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9553/@Node3D@9542/@Label3D@9551 pos=-990,1.9,-827 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9553/@Label3D@9558 pos=-990,1.3,-827 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9570/@Node3D@9559/@Label3D@9568 pos=-1597,1.9,342 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9570/@Label3D@9575 pos=-1597,1.3,342 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@9587/@Node3D@9576/@Label3D@9585 pos=-1029,1.9,-689 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@9587/@Label3D@9592 pos=-1029,1.3,-689 zeile=26cm k=1.00 brett=- art=kamera
 SCHRIFT 49 "MEGA-BAUM/[||||||||||||||||||||]  2.00 Bio" bei=@Node3D@9593/@Label3D@9610 pos=0,30.0,-1159 zeile=32cm k=1.00 brett=- art=kamera
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -961,7 +956,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHRIFT versteckt "Level 1  Holzfäller58/« Grünschnabel »" bei=Players/1/@Node3D@10034/@Label3D@10035 pos=-0,2.9,279 zeile=22cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "Level 1  Holzfäller58/« Grünschnabel »" bei=Players/1/@Node3D@10034/@Label3D@10035 pos=2,2.9,277 zeile=22cm k=1.00 brett=- art=eigen
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@9613/@Label3D@9750 pos=98,7.0,290 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@9613/@Label3D@9751 pos=60,7.0,361 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@9613/@Label3D@9752 pos=-20,7.0,371 zeile=30cm k=1.00 brett=- art=kamera
@@ -974,44 +969,42 @@ SCHRIFT versteckt "FESTPLATZ" bei=@Label3D@10137 pos=65,5.5,328 zeile=30cm k=1.0
 SCHRIFT versteckt "WEIHNACHTEN" bei=@Label3D@10158 pos=65,7.0,345 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "GEHEIME GROTTE" bei=@Label3D@10239 pos=4000,5.2,591 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "GEHEIME GROTTE" bei=@Label3D@10321 pos=4300,5.2,591 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT 50 "HIER GILT" bei=Tor2_0/@MeshInstance3D@10668/@Label3D@10669 pos=95,2.3,301 zeile=17cm k=0.94 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 51 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_0/@MeshInstance3D@10668/@Label3D@10670 pos=95,1.8,301 zeile=15cm k=0.94 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 52 "Baumschule" bei=@Label3D@10725 pos=-4,1.2,319 zeile=26cm k=1.00 brett=- art=eigen
-SCHRIFT 53 "Baumschule" bei=@Label3D@10726 pos=-4,1.2,319 zeile=26cm k=1.00 brett=- art=eigen
-SCHRIFT 54 "Holz-Laster" bei=@Label3D@10729 pos=-30,1.2,296 zeile=26cm k=1.00 brett=- art=eigen
-SCHRIFT 55 "Holz-Laster" bei=@Label3D@10730 pos=-30,1.2,296 zeile=26cm k=1.00 brett=- art=eigen
-SCHRIFT 56 "Angelteich" bei=@Label3D@10743 pos=30,1.2,236 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 57 "Angelteich" bei=@Label3D@10744 pos=30,1.2,236 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 58 "Natur-Ecke" bei=@Label3D@10753 pos=-59,1.2,266 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT versteckt "Wilma/Fleißig/150" bei=BewerberBank/@Node3D@12195/@Label3D@12198 pos=-2,2.3,264 zeile=13cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Trudi/Stark/150" bei=BewerberBank/@Node3D@12199/@Label3D@12202 pos=-3,2.3,264 zeile=13cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Hilde/Flink/150" bei=BewerberBank/@Node3D@12203/@Label3D@12206 pos=-4,2.3,265 zeile=13cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11792 pos=-39,5.2,403 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11793 pos=-165,5.2,376 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11794 pos=-364,5.2,184 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11795 pos=-182,5.2,-19 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11796 pos=76,5.2,-213 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11797 pos=548,5.2,-192 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11798 pos=580,5.2,290 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11799 pos=632,5.2,918 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11800 pos=28,5.2,1333 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11801 pos=-574,5.2,947 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11802 pos=-1457,5.2,472 zeile=17cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Spitzhacke/ab Zone 3" bei=@Node3D@11803/@Label3D@11806 pos=36,2.8,293 zeile=15cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Zwei-Mann-Säge/ab Zone 5" bei=@Node3D@11803/@Label3D@11808 pos=34,2.1,293 zeile=15cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "WERKZEUG-WAND" bei=@Node3D@11803/@Label3D@11809 pos=35,2.6,293 zeile=20cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Schubkarre von Holzfäller58" bei=@Node3D@11940/@Label3D@11939 pos=28,1.5,278 zeile=20cm k=1.00 brett=- art=kamera
-SCHRIFT 59 "BAMBUS-LICHTUNG" bei=Tor2_1/@MeshInstance3D@11973/@Label3D@11975 pos=32,5.4,370 zeile=45cm k=1.00 brett=- art=hell
-SCHRIFT 60 "ZONE 2" bei=Tor2_2/@MeshInstance3D@12090/@Label3D@12091 pos=-44,5.9,361 zeile=45cm k=1.00 brett=- art=hell
-SCHRIFT 61 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_2/@MeshInstance3D@12096/@Label3D@12098 pos=-40,1.8,360 zeile=15cm k=0.94 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 62 "HIER GILT" bei=Tor2_3/@MeshInstance3D@12163/@Label3D@12164 pos=-101,2.3,293 zeile=17cm k=0.94 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 63 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_3/@MeshInstance3D@12163/@Label3D@12165 pos=-101,1.8,293 zeile=15cm k=0.94 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 64 "KIEFERNHAIN" bei=Tor2_6/@MeshInstance3D@12235/@Label3D@12237 pos=81,5.4,203 zeile=45cm k=1.00 brett=- art=hell
-SCHRIFT versteckt "Kapitän Krumm" bei=@Node3D@12369/@Label3D@12371 pos=46,2.2,273 zeile=22cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Baron von Ast" bei=@Node3D@12374/@Label3D@12376 pos=48,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Schmied Konrad" bei=@Node3D@12378/@Label3D@12380 pos=50,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Oma Erna" bei=@Node3D@12382/@Label3D@12384 pos=52,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
-SCHRIFT fertig 65
+SCHRIFT 50 "HIER GILT" bei=Tor2_0/@MeshInstance3D@10668/@Label3D@10669 pos=95,2.3,301 zeile=19cm k=1.05 brett=1.73x0.93 art=brett 0.37
+SCHRIFT 51 "Baumschule" bei=@Label3D@10725 pos=-4,1.2,319 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 52 "Baumschule" bei=@Label3D@10726 pos=-4,1.2,319 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 53 "Holz-Laster" bei=@Label3D@10729 pos=-30,1.2,296 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 54 "Holz-Laster" bei=@Label3D@10730 pos=-30,1.2,296 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 55 "Angelteich" bei=@Label3D@10743 pos=30,1.2,236 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 56 "Angelteich" bei=@Label3D@10744 pos=30,1.2,236 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 57 "Natur-Ecke" bei=@Label3D@10753 pos=-59,1.2,266 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "Bodo/Träumer/150" bei=BewerberBank/@Node3D@12188/@Label3D@12191 pos=-2,2.3,264 zeile=13cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Knut/Fleißig/150" bei=BewerberBank/@Node3D@12192/@Label3D@12195 pos=-3,2.3,264 zeile=13cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "★ Kalle/Stark/240" bei=BewerberBank/@Node3D@12196/@Label3D@12199 pos=-4,2.3,265 zeile=13cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11790 pos=-39,5.2,403 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11791 pos=-165,5.2,376 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11792 pos=-364,5.2,184 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11793 pos=-182,5.2,-19 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11794 pos=76,5.2,-213 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11795 pos=548,5.2,-192 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11796 pos=580,5.2,290 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11797 pos=632,5.2,918 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11798 pos=28,5.2,1333 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11799 pos=-574,5.2,947 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Versteinerter Wald/nur mit Spitzhacke" bei=@Label3D@11800 pos=-1457,5.2,472 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Spitzhacke/ab Zone 3" bei=@Node3D@11801/@Label3D@11804 pos=36,2.8,293 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Zwei-Mann-Säge/ab Zone 5" bei=@Node3D@11801/@Label3D@11806 pos=34,2.1,293 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "WERKZEUG-WAND" bei=@Node3D@11801/@Label3D@11807 pos=35,2.6,293 zeile=20cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Schubkarre von Holzfäller58" bei=@Node3D@11970/@Label3D@11969 pos=28,1.5,278 zeile=20cm k=1.00 brett=- art=kamera
+SCHRIFT 58 "BAMBUS-LICHTUNG" bei=Tor2_1/@MeshInstance3D@12003/@Label3D@12005 pos=32,5.4,370 zeile=45cm k=1.00 brett=- art=hell
+SCHRIFT 59 "ZONE 2" bei=Tor2_2/@MeshInstance3D@12102/@Label3D@12103 pos=-44,5.9,361 zeile=45cm k=1.00 brett=- art=hell
+SCHRIFT 60 "HIER GILT" bei=Tor2_3/@MeshInstance3D@12159/@Label3D@12160 pos=-101,2.3,293 zeile=19cm k=1.05 brett=1.73x0.93 art=brett 0.37
+SCHRIFT 61 "KIEFERNHAIN" bei=Tor2_6/@MeshInstance3D@12232/@Label3D@12234 pos=81,5.4,203 zeile=45cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "Kapitän Krumm" bei=@Node3D@12390/@Label3D@12392 pos=46,2.2,273 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Oma Erna" bei=@Node3D@12395/@Label3D@12397 pos=48,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Schmied Konrad" bei=@Node3D@12399/@Label3D@12401 pos=50,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Baron von Ast" bei=@Node3D@12403/@Label3D@12405 pos=52,2.2,274 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "*gähn*" bei=@Label3D@12455 pos=2,3.8,277 zeile=24cm k=1.00 brett=- art=kamera
+SCHRIFT fertig 62
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 8 shaders of type SceneShaderGLES3 were never freed
@@ -1059,4 +1052,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=117
+FERTIG code=0 sekunden=94
