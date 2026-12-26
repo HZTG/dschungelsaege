@@ -1,0 +1,474 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 201
+Bäume: 221935  ms: 4487
+Welt gebaut in 11864 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8563' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8564' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8565' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8566' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8616' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8617' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8618' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8615' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BANDZWEI Host ok   alle neuen Orte sind verteilt
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 201
+Bäume: 221935  ms: 4635
+Welt gebaut in 11941 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8563' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8564' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8565' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8566' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@11940' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@11941' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@11942' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@11943' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@11944' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@11939' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8693' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8694' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8695' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8696' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8697' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8692' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BANDZWEI Host ok   Mia ist da
+BANDZWEI Host ok   Fritz baut das erste Teil an
+BANDZWEI Mia ok   erstes Teil der Bühne ist angekommen
+BANDZWEI Host ok   die Bühne ist fertig
+BANDZWEI Mia ok   die Bühne ist fertig
+BANDZWEI Host ok   Mia bringt der Band ein Lied
+BANDZWEI Mia ok   kennt das neue Lied
+BANDZWEI Mia ok   hört das neue Lied
+BANDZWEI Mia ok   Olli kommt mit
+BANDZWEI Host ok   Olli ist in der Band
+BANDZWEI Host ok   Olli: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   Frieda kommt mit
+BANDZWEI Host ok   Frieda ist in der Band
+BANDZWEI Host ok   Frieda: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   Basti kommt mit
+BANDZWEI Host ok   Basti ist in der Band
+BANDZWEI Host ok   Basti: genau einmal belohnt (1.00)
+BANDZWEI Host ok   Basti nimmt nur ein Glas Honig
+BANDZWEI Mia ok   Instrument 15 steht zur Wahl
+BANDZWEI Mia ok   hat das Instrument
+BANDZWEI Host ok   Mia spielt Tuba
+BANDZWEI Mia ok   hat die Hände frei
+BANDZWEI Host ok   Mia legt es wieder hin
+BANDZWEI Mia ok   Instrument 104 steht zur Wahl
+BANDZWEI Mia ok   hat das Instrument
+BANDZWEI Host ok   Mia spielt Horn made of Rubber Tree
+BANDZWEI Mia ok   hat die Hände frei
+BANDZWEI Host ok   Mia legt es wieder hin
+BANDZWEI Mia ok   huhnhaus steht auch hier auf Platz 36
+BANDZWEI Mia ok   huhnhaus ist auch hier entdeckt
+BANDZWEI Host ok   huhnhaus in Zone 19 entdeckt
+BANDZWEI Host ok   huhnhaus: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   falter steht auch hier auf Platz 44
+BANDZWEI Mia ok   falter ist auch hier entdeckt
+BANDZWEI Host ok   falter in Zone 23 entdeckt
+BANDZWEI Host ok   falter: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   glas steht auch hier auf Platz 47
+BANDZWEI Mia ok   glas ist auch hier entdeckt
+BANDZWEI Host ok   glas in Zone 24 entdeckt
+BANDZWEI Host ok   glas: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   maulwurf steht auch hier auf Platz 21
+BANDZWEI Mia ok   kennt das Loch vom Maulwurf
+BANDZWEI Mia ok   maulwurf ist auch hier entdeckt
+BANDZWEI Host ok   maulwurf in Zone 11 entdeckt
+BANDZWEI Host ok   maulwurf: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   katapult steht auch hier auf Platz 49
+BANDZWEI Mia ok   katapult ist auch hier entdeckt
+BANDZWEI Host ok   katapult in Zone 25 entdeckt
+BANDZWEI Host ok   katapult: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   ballonigel steht auch hier auf Platz 35
+BANDZWEI Mia ok   ballonigel ist auch hier entdeckt
+BANDZWEI Host ok   ballonigel in Zone 18 entdeckt
+BANDZWEI Host ok   ballonigel: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   froschchor steht auch hier auf Platz 26
+BANDZWEI Mia ok   froschchor ist auch hier entdeckt
+BANDZWEI Host ok   froschchor in Zone 14 entdeckt
+BANDZWEI Host ok   froschchor: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   nachmacher steht auch hier auf Platz 24
+BANDZWEI Mia ok   nachmacher ist auch hier entdeckt
+BANDZWEI Host ok   nachmacher in Zone 13 entdeckt
+BANDZWEI Host ok   nachmacher: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   windrad steht auch hier auf Platz 28
+BANDZWEI Mia ok   windrad ist auch hier entdeckt
+BANDZWEI Host ok   windrad in Zone 15 entdeckt
+BANDZWEI Host ok   windrad: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   schnecken steht auch hier auf Platz 41
+BANDZWEI Mia ok   schnecken ist auch hier entdeckt
+BANDZWEI Host ok   schnecken in Zone 21 entdeckt
+BANDZWEI Host ok   schnecken: genau einmal belohnt (2.50)
+BANDZWEI Mia ok   schaukel steht auch hier auf Platz 25
+BANDZWEI Mia ok   schaukel ist auch hier entdeckt
+BANDZWEI Host ok   schaukel in Zone 13 entdeckt
+BANDZWEI Host ok   schaukel: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   elefant steht auch hier auf Platz 30
+BANDZWEI Mia ok   elefant ist auch hier entdeckt
+BANDZWEI Host ok   elefant in Zone 16 entdeckt
+BANDZWEI Host ok   elefant: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   riesenei steht auch hier auf Platz 38
+BANDZWEI Mia ok   riesenei ist auch hier entdeckt
+BANDZWEI Host ok   riesenei in Zone 20 entdeckt
+BANDZWEI Host ok   riesenei: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   turm steht auch hier auf Platz 23
+BANDZWEI Mia ok   turm ist auch hier entdeckt
+BANDZWEI Host ok   turm in Zone 12 entdeckt
+BANDZWEI Host ok   turm: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   karussell steht auch hier auf Platz 43
+BANDZWEI Mia ok   karussell ist auch hier entdeckt
+BANDZWEI Host ok   karussell in Zone 22 entdeckt
+BANDZWEI Host ok   karussell: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   leuchtturm steht auch hier auf Platz 34
+BANDZWEI Mia ok   leuchtturm ist auch hier entdeckt
+BANDZWEI Host ok   leuchtturm in Zone 18 entdeckt
+BANDZWEI Host ok   leuchtturm: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   uboot steht auch hier auf Platz 42
+BANDZWEI Mia ok   uboot ist auch hier entdeckt
+BANDZWEI Host ok   uboot in Zone 22 entdeckt
+BANDZWEI Host ok   uboot: genau einmal belohnt (1.00)
+BANDZWEI Host ok   Runde 3 hat neue Orte
+BANDZWEI Mia ok   drache steht auch hier auf Platz 34
+BANDZWEI Mia ok   drache ist auch hier entdeckt
+BANDZWEI Host ok   drache in Zone 18 entdeckt
+BANDZWEI Host ok   drache: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   klavier steht auch hier auf Platz 42
+BANDZWEI Mia ok   klavier ist auch hier entdeckt
+BANDZWEI Host ok   klavier in Zone 22 entdeckt
+BANDZWEI Host ok   klavier: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   fünf Stempel
+BANDZWEI Mia ok   derselbe Ort geht nur einmal
+BANDZWEI Mia ok   neues Fragezeichen auf der Karte
+BANDZWEI Host ok   ein Stempel, auch wenn man dreimal drückt
+BANDZWEI Host ok   Wanderstab: genau einmal belohnt (3.50)
+BANDZWEI Host ok   Mila zeigt den letzten unbekannten Ort
+BANDZWEI Host ok   Karussell steht
+BANDZWEI Mia ok   Karussell steht auch hier
+BANDZWEI Mia ok   sitzt auf dem Kapi
+BANDZWEI Mia ok   ist abgestiegen
+BANDZWEI Host ok   Rekord zählt
+BANDZWEI Host ok   Mia steht auf der Tafel
+BANDZWEI Host ok   Bronze: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   der Rekord steht auch hier: 20
+BANDZWEI Mia ok   kann ans Eis klopfen
+BANDZWEI Mia ok   hat den Eiskristall in der Tasche
+BANDZWEI Host ok   Mammut-Dame: ein Eiskristall, auch beim zweiten Klopfen
+BANDZWEI Mia ok   Hörstein 0
+BANDZWEI Mia ok   die Grotte 0 wacht auf
+BANDZWEI Mia ok   Hörstein 0
+BANDZWEI Mia ok   die Grotte 0 wacht auf
+BANDZWEI Host ok   Grotte 0: ein bernstein, auch beim zweiten Mal
+BANDZWEI Mia ok   Hörstein 1
+BANDZWEI Mia ok   die Grotte 1 wacht auf
+BANDZWEI Mia ok   Hörstein 1
+BANDZWEI Mia ok   die Grotte 1 wacht auf
+BANDZWEI Host ok   Grotte 1: ein bernstein, auch beim zweiten Mal
+BANDZWEI Mia ok   Vorgruppe steht auf dem Plakat
+BANDZWEI Mia ok   Konzert fängt an
+BANDZWEI Host ok   Mia lädt ein und sucht das Lied aus dem Wald aus: einlass [14, 10]
+BANDZWEI Host ok   Vorgruppe aus dem Wald
+BANDZWEI Mia ok   Vorgruppe
+BANDZWEI Host ok   Hauptkonzert
+BANDZWEI Host ok   Gastgeber spielt Tuba mit
+BANDZWEI Mia ok   hört das ausgesuchte Lied
+BANDZWEI Mia ok   Gastgeber hat die Tuba
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 201
+Bäume: 221935  ms: 5361
+Welt gebaut in 13168 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8563' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8564' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8565' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8566' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@12668' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner befoWARNING: Adding 'Head' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforrehand.
+ehand.
+     at: add_child (scene/main/node.cpp:1664)
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@12669' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@12670' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@12671' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@12672' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@12667' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@27214' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@27215' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@27216' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@27217' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@27218' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@27213' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8693' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8694' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8695' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8696' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8697' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8692' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@9220' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9221' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9222' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9223' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9224' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9219' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BANDZWEI Host ok   Ben ist da
+BANDZWEI Ben ok   Konzert läuft schon: haupt, Vorgruppe 23
+BANDZWEI Ben ok   Grotten-Fest läuft noch
+BANDZWEI Ben ok   Bühne, Lied und Bandmitglieder
+BANDZWEI Ben ok   Gastgeber hat die Tuba
+BANDZWEI Ben ok   Stempel und Rekorde
+BANDZWEI Ben ok   hört das Lied mit
+BANDZWEI Ben ok   maulwurf: Stand 3
+BANDZWEI Ben ok   turm: Stand 5
+BANDZWEI Ben ok   ballonigel: Stand 4
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+BANDZWEI Host ok   Konzert ist geschafft
+BANDZWEI Host ok   Konzert steht im Buch
+BANDZWEI Host ok   Münzen für 2 Leute: genau einmal belohnt (1.00)
+BANDZWEI Mia ok   Zugabe
+BANDZWEI Mia ok   Sterne vom Konzert
+BANDZWEI Host ok   Konzert zu Ende
+BANDZWEI Host ok   Platz ist leer
+BANDZWEI Mia ok   Konzert ist auch hier vorbei
+BANDZWEI Mia ok   es geht los
+BANDZWEI Host ok   Mia schickt die Band los, Trude kommt mit: laden
+BANDZWEI Mia ok   vier Plätze, zwei davon auf Trude
+BANDZWEI Mia ok   sitzt hinten
+BANDZWEI Host ok   zwei sitzen hinten am Wagen [1, 1439046276]
+BANDZWEI Host ok   die Band fährt
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 201
+Bäume: 221935  ms: 4966
+Welt gebaut in 13425 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8563' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8564' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8565' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8566' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@13516' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@13517' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@13518' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@13519' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@13520' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@13515' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8693' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8694' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8695' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8696' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8697' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8692' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@28123' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@28124' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@28125' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@28126' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@28127' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@28122' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@9220' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9221' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9222' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9223' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9224' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9219' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BANDZWEI Host ok   Lena ist da
+BANDZWEI Lena ok   die Band ist unterwegs, Trude auch
+BANDZWEI Lena ok   die Band fährt hier denselben Weg
+BANDZWEI Lena ok   sitzt auf Trude
+BANDZWEI Lena ok   in Zone 11 ist Trudes Platz leer
+BANDZWEI Host ok   Lena reitet auf Trude [1, 1439046276, 346618626]
+BANDZWEI Host ok   angekommen
+BANDZWEI Host ok   alle sind abgestiegen
+BANDZWEI Mia ok   die Band spielt am Rastlager
+BANDZWEI Mia ok   hört die Band
+BANDZWEI Lena ok   die Band spielt am Rastlager
+BANDZWEI Lena ok   hört die Band
+BANDZWEI Host ok   Auftritt fertig
+BANDZWEI Host ok   Kasse für 3 Leute einmal: 1263
+BANDZWEI Host ok   wieder daheim
+BANDZWEI Mia ok   die Band ist wieder da
+BANDZWEI Host ok   beide sind fertig
+BANDZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=356
