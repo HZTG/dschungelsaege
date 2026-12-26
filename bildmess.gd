@@ -1,7 +1,7 @@
 extends Node
 ## Runde 202 (--host --shot --mobile --bildmess, mit --rendering-method mobile): was kosten die Bildpunkte? An festen Orten eines nach dem anderen
 ## abschalten und die Rechenzeit vergleichen. Auf dem Prüf-Rechner rechnet der Prozessor das Bild: die Zahlen taugen nur zum Vergleichen, nie als Handy-Zeit.
-## --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
+## --messnur=Boden,Lampen = nur diese Schritte. --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
 
 var main: Node
 var nur: PackedStringArray = []
@@ -158,6 +158,7 @@ func _schritte() -> Array:
 		baeume.append_array(main.chunk_vis[k].inst)
 	return [
 		["Boden-Muster", func(): return boden.map(func(x): return [x, "material_override", grau])],
+		["Boden-Rechnen", func(): return boden.map(func(x): return [x, "material_override", main.boden_mat])],
 		["Boden", func(): return _weg(boden)],
 		["Baum-Stoffe", func(): return baeume.map(func(x): return [x, "material_override", grau])],
 		["Baeume", func(): return _weg(baeume)],
@@ -166,6 +167,10 @@ func _schritte() -> Array:
 		["Himmel", func(): return [[e, "background_mode", Environment.BG_COLOR]]],
 		["Schatten", func(): return [[main.sun, "shadow_enabled", false]]],
 		["zweite Schatten-Stufe", func(): return [[main.sun, "directional_shadow_mode", DirectionalLight3D.SHADOW_ORTHOGONAL]]],
+		["Schatten der Baeume", func(): return baeume.map(func(x): return [x, "cast_shadow", 0])],
+		["Schatten der Baeume ab Block 2", func(): return baeume.filter(func(x): return x.material_override in main.tempo.fern).map(func(x): return [x, "cast_shadow", 0])],
+		["nahe Baum-Stoffe", func(): return baeume.map(func(x): return [x, "material_override", {main.leaf_shader: main.tempo.fern[0], main.bark_shader: main.tempo.fern[1]}.get(x.material_override, x.material_override)])],
+		["Schatten ab 25 m", func(): return [[main.sun, "directional_shadow_max_distance", 25.0]]],
 		["Lampen", func(): return _weg(alle.call("OmniLight3D") + alle.call("SpotLight3D"))],
 		["Glow", func(): return [[e, "glow_enabled", false]]],
 		["Dunst", func(): return [[e, "fog_enabled", false]]],
