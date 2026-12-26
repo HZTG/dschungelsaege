@@ -286,7 +286,8 @@ func _kacheln() -> void:
 func _shader(a: String) -> Shader:
 	if not shader_zu.has(a):
 		var s := Shader.new()
-		s.code = (load("res://shaders/netz.gdshader") as Shader).code.replace("cull_disabled, diffuse_lambert_wrap, specular_disabled", a)
+		var quelle: Shader = load("res://shaders/netz.gdshader")
+		s.code = (main.handy_shader(quelle) if main.mobile else quelle).code.replace("cull_disabled, diffuse_lambert_wrap, specular_disabled", a)
 		shader_zu[a] = s
 	return shader_zu[a]
 

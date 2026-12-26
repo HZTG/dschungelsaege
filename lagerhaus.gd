@@ -211,7 +211,7 @@ func fenster(body: Node) -> void:
 			[["Ausbauen" if warum == "" else warum, warum == "" and holz, _ausbauen, preis()]], "card" if warum == "" else "card_off", stufe(), true)
 	g.leiste(body, "Was bringen deine Helfer hierher?")
 	g.reiter(body, WAHL, helfer(), func(w: int): req_helfer.rpc_id(1, w))
-	g.absatz(body, ["Sie verkaufen alles Holz.", "Den anderen Stamm verkaufen sie. Ist das Lager voll, verkaufen sie alles.", "Ist das Lager voll, verkaufen sie wieder."][helfer()])
+	g.absatz(g.blatt(body), ["Sie verkaufen alles Holz.", "Den anderen Stamm verkaufen sie. Ist das Lager voll, verkaufen sie alles.", "Ist das Lager voll, verkaufen sie wieder."][helfer()])
 
 
 func _ausbauen() -> void:
