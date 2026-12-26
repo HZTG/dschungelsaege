@@ -1,1 +1,1 @@
-[{"name": "dorf0", "bild": false, "minuten": 14, "args": "--host --port=7000 --dorfzwei"}, {"name": "dorf1", "bild": false, "minuten": 14, "args": "--host --port=7000 --dorfzwei"}, {"name": "dorf2", "bild": false, "minuten": 14, "args": "--host --port=7000 --dorfzwei"}, {"name": "dorf3", "bild": false, "minuten": 14, "args": "--host --port=7000 --dorfzwei"}, {"name": "self", "bild": false, "minuten": 12, "args": "--host --port=7000 --selftest"}]
+[{"name":"bild","bild":true,"minuten":16,"args":"--shot --mobile --lowq --handybild --posen=h202_test,h201_grafik"}]
