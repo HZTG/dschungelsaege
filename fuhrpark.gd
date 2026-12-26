@@ -309,7 +309,7 @@ func posen() -> void:
 		await main.get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["karre_schieben", func():
 		h.karre_liste[1] = range(40).map(func(x): return [1 + x % 4, 10.0])
-		main._pose(main._at_q(0.3, 20.0) + Vector3(0, 0.3, 0), main._at_q(0.3, 40.0), -0.1)
+		main._pose(h.stand_pos() + Vector3(3.0, 0.3, -7.0), h.stand_pos() + Vector3(-20, 0, -7.0), -0.1)
 		h.karren[1].push = true
 		h._karre_senden(1)
 		if main.local_player.first_person:
@@ -321,8 +321,8 @@ func posen() -> void:
 	main.shot_posen.append(["helfer_kiste", func():
 		h.karren[1].push = false
 		main.prog.hw = [{"n": "Kurt", "k": 0, "xp": 0.0, "mood": 100.0, "task": "", "tr": "flink"}]
-		var ort: Vector3 = main._at_q(0.3, 24.0)
-		var vor: Vector3 = (main._at_q(0.3, 60.0) - ort).normalized()
+		var ort: Vector3 = h.stand_pos() + Vector3(4.0, 0, -7.0)
+		var vor := Vector3.LEFT
 		main.workers = [{"kind": 0, "pos": ort, "yaw": 0.0, "state": 6, "tree": -1, "t": 0.0, "sector": 0.0, "drop": -1, "samm": {"ziel": -2, "holz": ["harz", "juwel", "eisen", "kristall"], "t": 0.0, "roh": true, "hin": ort + vor * 40.0}}]
 		main._pose(ort + vor * 8.0 + Vector3(1.5, 0.3, 0), ort + vor * 5.0 + Vector3(0, 1.0, 0), -0.1)
 		await main.get_tree().create_timer(1.0).timeout
