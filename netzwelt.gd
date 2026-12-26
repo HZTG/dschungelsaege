@@ -10,7 +10,8 @@ const KOPIE := preload("res://weltkopie.gd")
 const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
 const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
-const STILL_WEG := 15.0            # so lange kommt nichts mehr von einem Mitspieler, dann wird seine Figur weggeräumt (ENet allein braucht rund 40 Sekunden)
+const STILL_WEG := 8.0             # so lange kommt nichts mehr von einem Mitspieler, dann ist er weg. Kurze Haker am Handy dauern bis 2 Sekunden
+const LADE_WEG := 45.0             # solange er lädt oder sein Handy das Spiel anhält (ich_lade)
 const GEDULD_MS := 60000           # ENet wirft sonst schon raus, wenn dasselbe Paket ein paarmal verloren geht. Ob jemand wirklich weg ist, merkt _stille
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
@@ -362,22 +363,45 @@ func _marke_lesen() -> Dictionary:
 	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
 
 
-## Wer still ist, bekommt von ENet nur noch 10 statt 60 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
-## Der Host achtet auf alle, ein Gast nur auf den Host. Danach geht alles den gewohnten Weg (gast_weg, getrennt).
+## Runde 203: Wer spielt, schickt 20-mal pro Sekunde seinen Ort. Kommt STILL_WEG lang gar nichts, ist er weg, und wir trennen selbst:
+## ENet fragt immer seltener nach und merkte es erst nach 20 bis 30 Sekunden. Der Host achtet auf alle, ein Gast nur auf den Host.
+## Danach geht alles den gewohnten Weg (gast_weg, getrennt), auch von selbst wieder hinein.
 func _stille(mp: MultiplayerPeer) -> void:
 	if not mp is ENetMultiplayerPeer:
 		return
+	var ich_lade_ := is_instance_valid(main.menues.lade_ebene) if main.menues else false
 	for p in main.players_node.get_children():
-		var lange: bool = p.stille > STILL_WEG
-		if lange == p.has_meta("still") or p.is_local() or not multiplayer.is_server() and p.peer_id != 1 or not p.peer_id in multiplayer.get_peers():
+		if p.is_local() or not multiplayer.is_server() and p.peer_id != 1 or not p.peer_id in multiplayer.get_peers():
 			continue
-		if lange:
-			p.set_meta("still", true)
-			mp.get_peer(p.peer_id).set_timeout(32, 5000, 10000)
-		else:
-			p.remove_meta("still")
-			mp.get_peer(p.peer_id).set_timeout(1024, GEDULD_MS, GEDULD_MS)
-		_sag("STILL %d %s" % [p.peer_id, lange])
+		if p.gesagt != ich_lade_:
+			p.gesagt = ich_lade_
+			ich_lade.rpc_id(p.peer_id, ich_lade_)
+		if p.stille <= (LADE_WEG if p.laedt else STILL_WEG):
+			continue
+		_sag("STILL %d seit %.1f s" % [p.peer_id, p.stille])
+		if not multiplayer.is_server():
+			mp.close()   # meldet server_disconnected, dann getrennt()
+			return
+		leitung_kappen(mp, p.peer_id)
+
+
+## Solange jemand lädt (am Handy bis zu 30 Sekunden am Stück) oder sein Handy das Spiel anhält, antwortet er nicht und fliegt trotzdem nicht raus
+@rpc("any_peer", "reliable")
+func ich_lade(ja: bool) -> void:
+	var p = main._player(multiplayer.get_remote_sender_id())
+	if p:
+		p.laedt = ja
+		p.stille = minf(p.stille, 0.0)
+		_sag("LAEDT %d %s" % [p.peer_id, ja])
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_PAUSED and main.in_game and multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		for p in main.players_node.get_children():
+			if p.peer_id in multiplayer.get_peers() and (multiplayer.is_server() or p.peer_id == 1):
+				p.gesagt = true   # danach sagt _stille von selbst wieder Bescheid
+				ich_lade.rpc_id(p.peer_id, true)
+		multiplayer.multiplayer_peer.host.flush()
 
 
 # ---------------------------------------------------------------- Host: wer kommt, wer geht
