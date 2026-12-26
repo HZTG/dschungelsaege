@@ -123,7 +123,7 @@ func _karre_voll() -> bool:
 ## Karawane kauft nur ihre Wunsch-Sorte (doppelter Preis)
 func _wunschholz() -> bool:
 	var wz: int = main.draussen.karawane.wunsch_zone()
-	return main.carry_list.get(main._my_id(), []).any(func(l): return int(l[0]) == wz)
+	return wz in main.carry_z.get(main._my_id(), PackedByteArray())  # carry_list kennt nur der Host, bei einem Gast ging der Kreis nie los
 
 
 func _verkaufen() -> void:

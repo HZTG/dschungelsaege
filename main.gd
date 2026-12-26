@@ -548,7 +548,7 @@ var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
 var carry := {}             # peer -> Anzahl Staemme
-var carry_z := {}           # peer -> PackedByteArray Zonen der ersten 5 Staemme (Update 85)
+var carry_z := {}           # peer -> PackedByteArray Zonen der Staemme (Update 85)
 var carry_val := {}         # peer -> Wert im Rucksack
 var inv := {}               # peer -> {item: Anzahl} (nur Host)
 var my_inv := {}
@@ -803,6 +803,10 @@ func _ready() -> void:
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
 			add_child(bz)
+		elif arg == "--sonderzwei":  # Runde 201: Abstürze, Wiederkommen, alle drücken zugleich, Gastgeber hört auf
+			var sz: Node = load("res://sonder_zweit.gd").new()
+			sz.main = self
+			add_child(sz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -2118,7 +2122,7 @@ func _build_world() -> void:
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
 	var pt := Timer.new()  # Update 110: Leistung, kleine Dinge weit weg nicht zeichnen, Kleinkram ohne Schatten
-	pt.wait_time = 60.0
+	pt.wait_time = 10.0  # Update 201: 60 s ließen eine neue Zone beim Durchlaufen ganz ohne Sichtweiten und große Netze
 	pt.autostart = true
 	pt.timeout.connect(perf_tune)
 	add_child(pt)
@@ -3766,15 +3770,36 @@ func _specials_tick(delta: float) -> void:
 				set_special_hp.rpc(id, s.hp)
 
 
+## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
+## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
+func _besonderer_platz(ab: int, luft: float) -> Vector3:
+	var pos := Vector3.ZERO
+	for versuch in 60:
+		var z := randi_range(ab, unlocked_zone)
+		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
+		if zonen:
+			pos = zonen.weg_vom_ort(pos, luft)
+		if _besonderer_frei(pos, luft, z):
+			break
+	return pos
+
+
+func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
+	if zone_at(pos) != z or im_meer(pos) or draussen == null or draussen.frei_halten(pos):
+		return false
+	var leute: Vector3 = funktionen.zonenleute.ort(z).p if funktionen else Vector3.INF
+	return draussen.spaet._meiden(z).all(func(m): return _flat(pos).distance_to(_flat(m[0])) > float(m[1]) * 0.8 + luft) and _flat(pos).distance_to(leute) > luft + 1.5
+
+
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
-	var z := randi_range(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), unlocked_zone)
-	var pos := _polar(z, randf() * TAU, randf_range(0.25, 0.75))
-	if near != Vector3.INF:
-		pos = near
-		z = zone_at(pos)
 	var r := _special_size(type).x
-	if zonen:
-		pos = zonen.weg_vom_ort(pos, r + (7.0 if type == "boss" else 3.0))  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
+	var luft := r + (7.0 if type == "boss" else 3.0)
+	var pos := near
+	if near == Vector3.INF:
+		pos = _besonderer_platz(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
+	elif zonen:
+		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
+	var z := zone_at(pos)
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
@@ -7155,6 +7180,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
+		if touch:
+			touch.spueren("baum")
 		if t_size[idx] == 2:
 			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
@@ -7339,7 +7366,8 @@ func _tell(peer: int, msg: String) -> void:
 
 ## Update 104: was jemand hat = Rucksack + Rohstoff-Regal (Team). nimm() nimmt erst aus dem Rucksack, dann aus dem Regal.
 func hat(peer: int, item: String) -> int:
-	return int(inv.get(peer, {}).get(item, 0)) + int(prog.get("regal", {}).get(item, 0))
+	var sack: Dictionary = my_inv if peer == _my_id() and not multiplayer.is_server() else inv.get(peer, {})  # inv kennt nur der Host, ein Gast sah in Laden, Flohmarkt und Wetter-Wette immer 0
+	return int(sack.get(item, 0)) + int(prog.get("regal", {}).get(item, 0))
 
 
 func nimm(peer: int, item: String, n: int) -> void:
@@ -7407,6 +7435,8 @@ func set_inv(items: Dictionary, buff_left: Dictionary) -> void:
 
 
 func _srv_buff(peer: int, b: String) -> bool:
+	if peer == _my_id() and not multiplayer.is_server():
+		return has_buff(b)  # buffs kennt nur der Host, beim Gast fehlten Essen und Laune im angezeigten Schaden
 	return Time.get_ticks_msec() / 1000.0 < float(buffs.get(peer, {}).get(b, 0.0))
 
 
@@ -8366,11 +8396,11 @@ func _migrate_zones_49() -> void:
 func _restore_inv(peer: int, pname: String) -> void:
 	netzwelt.mitnahme_geben(peer, pname)
 	var saved: Dictionary = Engine.get_meta("saved_inv", {})
-	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY and not inv.has(peer):
-		inv[peer] = {}
+	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY:
+		var sack: Dictionary = inv.get_or_add(peer, {})
 		for k in saved[pname]:
 			if ITEMS.has(k):
-				inv[peer][k] = int(saved[pname][k])
+				sack[k] = mini(int(sack.get(k, 0)) + int(saved[pname][k]), 999)  # dazu: gab es zwischen Verbinden und Namen schon ein Geschenk, ging sonst der ganze alte Rucksack verloren
 		saved.erase(pname)
 		_send_inv(peer)
 
@@ -9275,7 +9305,7 @@ func _set_carry_list(peer: int, lst: Array) -> void:
 	for l in lst:
 		v += float(l[1])
 	var zs := PackedByteArray()
-	for l in lst.slice(0, 5):
+	for l in lst:  # alle, sonst weiß ein Gast nicht, ob die Karawane eins davon kauft (kreise.gd)
 		zs.append(clampi(int(l[0]), 0, 255))
 	set_carry.rpc(peer, lst.size(), v, zs)
 	guete.carry_neu(peer, lst)  # Update 121
@@ -10151,7 +10181,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -10321,7 +10351,7 @@ func _apply_settings() -> void:
 			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
 	_kompass_groesse()
 	if local_player and is_instance_valid(local_player) and local_player.cam:
-		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
+		local_player.cam.fov = local_player.sichtfeld()
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
@@ -10341,6 +10371,8 @@ const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur ne
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	if mobile and local_player and is_instance_valid(local_player) and local_player.cam:  # Klapp-Handy auf- oder zugemacht
+		local_player.cam.fov = local_player.sichtfeld()
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -10725,7 +10757,10 @@ func _fill_settings() -> void:
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
-			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			_settings_slider(g, "Wisch-Tempo" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			if mobile:
+				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
+				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
 			_settings_check(g, "Kurze Filme beim Bauen", "filme")
 			if mobile:
 				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
@@ -10977,6 +11012,30 @@ func _selftest() -> void:
 			if money <= m92b or not holz2.karre_liste.get(1, [1]).is_empty() or holz2.riesen.has(777):
 				fails.append("karre-verkauf")
 			holz2.req_karre(false)
+		# Runde 201: Freund 987 ist abgestürzt, sein Riesenstamm muss wieder frei sein
+		holz2.riese_neu(778, SPAWN + Vector3(30, 0, 30), 0.0, 1, 50.0)
+		holz2.riese_tr(778, [987], SPAWN + Vector3(30, 0, 30), 0.0, 0)
+		holz2._host_riesen(0.0)
+		if not holz2.riesen[778].tr.is_empty():
+			fails.append("holz2: Riesenstamm bleibt beim abgestürzten Träger")
+		holz2.karre_sync(987, SPAWN + Vector3(30, 0, 30), 0.0, true, PackedByteArray(), 778)
+		holz2.riesen[778].karre = 987
+		holz2._host_karren()
+		if holz2.karren.has(987) or int(holz2.riesen[778].karre) != 0:
+			fails.append("holz2: Riesenstamm bleibt auf der Schubkarre des abgestürzten Freundes")
+		holz2.riese_weg(778, false)
+		holz2.karren[1]["name"] = "Holzfaeller"
+		holz2._karren_zeigen(0.0)
+		if holz2.karren[1].name != _pname(1):
+			fails.append("holz2: Schubkarre zeigt den falschen Namen")
+		var gemerkt201: Dictionary = Engine.get_meta("saved_inv", {})
+		gemerkt201["Testfreund"] = {"stuhl": 3}
+		Engine.set_meta("saved_inv", gemerkt201)
+		inv[987] = {"banane": 1}   # ein Geschenk, bevor sein Name da ist
+		_restore_inv(987, "Testfreund")
+		if inv[987] != {"banane": 1, "stuhl": 3}:
+			fails.append("Rucksack beim Wiederkommen verloren: %s" % inv[987])
+		inv.erase(987)
 		var ri := -1
 		for k in t_pos.size():
 			if t_zone[k] == 1 and t_state[k] == 0:
@@ -11609,6 +11668,12 @@ func _selftest() -> void:
 			if t_state[dj] == 0:
 				fails.append("domino")
 		prog.upg["domino"] = dom_alt
+		for fp: Vector3 in [_truck_spots(1)[0], draussen.posten.spot(1).pos, funktionen.zonenleute.ort(1).p]:  # Runde 201: Goldbaum im Laster
+			if _besonderer_frei(fp, 4.0, 1):
+				fails.append("besonderer Baum darf in %s stehen" % fp)
+		var fplatz := range(40).map(func(_i): return _besonderer_platz(1, 4.0))
+		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
+			fails.append("besonderer Baum findet keinen freien Platz")
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout
@@ -22007,7 +22072,7 @@ func _insel_tick(delta: float) -> void:
 	if not in_game or local_player == null or not is_instance_valid(local_player):
 		return
 	if ride_kind == "floss" and is_instance_valid(ride_vis):
-		ride_vis.global_position = local_player.global_position + ride_off
+		ride_vis.global_position = local_player.global_position + (Vector3(0.0, -0.22, 1.7) if local_player.first_person else ride_off)  # Ich-Sicht: vorne am Bug, sonst hängt das Segel vor den Augen
 		ride_vis.rotation.z = sin(Time.get_ticks_msec() * 0.003) * 0.04
 	elif ride_kind == "seil" and is_instance_valid(rolle):
 		rolle.global_position = local_player.global_position + Vector3(0, 3.0, 0)

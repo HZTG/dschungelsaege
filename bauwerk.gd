@@ -886,7 +886,7 @@ func _fernrohr(delta: float) -> void:
 		return
 	if rohr_an and (lp.global_position.distance_to(rohr_pos) > 1.2 or main.overlay_kind != ""):
 		rohr_an = false
-	var basis := float(main.cfg.fov)
+	var basis: float = lp.sichtfeld()
 	if rohr_an:
 		rohr_zoom = true
 		lp.cam.fov = lerpf(lp.cam.fov, basis / 5.0, minf(1.0, delta * 4.0))
