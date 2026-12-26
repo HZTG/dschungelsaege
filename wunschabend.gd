@@ -25,7 +25,7 @@ const GAESTE := [
 const RUFE := ["Spielt ihr mein Lied?", "Bitte, bitte, mein Lieblingslied!", "Kennt ihr das? Das ist so schön!", "Ein Wunsch! Ich habe einen Wunsch!"]
 const NOCHMAL := "Das war schön! Spielt ihr es noch einmal?"
 ## Wo die Geschenke am Bogen stehen (Koordinaten des Bogens, -Z zeigt zum Feuer) und welcher Ton zum Anstupsen gehört
-const ORTE := [Vector3(0, 6.0, -0.55), Vector3(-5.0, 0, -0.9), Vector3(4.9, 0, -0.9), Vector3(-5.9, 0, 0.1), Vector3(5.8, 0, 0.0), Vector3(-6.7, 0, -0.9), Vector3(6.6, 0, -1.0), Vector3(5.3, 0, 1.0)]
+const ORTE := [Vector3(0, 3.12, -0.45), Vector3(-5.1, 0, -0.4), Vector3(4.9, 0, -0.9), Vector3(-6.2, 0, 0.1), Vector3(5.8, 0, 0.0), Vector3(-6.7, 0, -0.9), Vector3(6.6, 0, -1.0), Vector3(5.3, 0, 1.0)]
 const TOENE := ["funkeln", "schelle", "pfiff", "klopf", "ticktack", "blubber", "ratter", "quak"]
 
 var acc := 0.0
@@ -259,7 +259,7 @@ func _gast(i: int, titel: String, ziel: Vector3, frisch: bool, k: int) -> void:
 	var f: Dictionary = FIG.bauen(main, main, w[0], fk.konzert.feuer() + Vector3(-30.0 - k * 1.3, 0, 0) if frisch else ziel, -PI / 2, w[3], w[2])
 	f.n.set_meta("darf_rein", true)
 	f["klatsch"] = 0.0
-	var hoch: float = 0.92 if w[0] == "holz" else 0.6
+	var hoch: float = 1.35 if w[0] == "holz" else 0.6
 	var s := Node3D.new()
 	s.position = Vector3(0.3, hoch, -0.42)
 	s.rotation.x = 0.08
@@ -294,11 +294,12 @@ func _teil(nm: String, eltern: Node, pos := Vector3.ZERO, ry := 0.0) -> MeshInst
 	return fk.bandhut._teil(nm, eltern, pos, ry)
 
 
-## Drei Plätze vor der Bühne, auf denen sie niemandem in der Notenbahn stehen
+## Drei Plätze vor der Bühne, auf denen sie niemandem in der Notenbahn stehen und keinem Dorfbewohner auf den Füßen
 func plaetze() -> Array:
+	var leute := main.get_children().filter(func(n): return n is Node3D and n.visible and n.position.distance_to(main.FIRE_POS) < 16.0).map(func(n): return main._flat(n.position))
 	var out := []
 	for p in fk.bandhut.plaetze():
-		if out.all(func(q): return q.distance_to(p) > 2.6):
+		if out.all(func(q): return q.distance_to(p) > 2.6) and leute.all(func(q): return q.distance_to(p) > 1.3):
 			out.append(p)
 		if out.size() == JE_ABEND:
 			break
@@ -566,7 +567,10 @@ func posen() -> void:
 	ma.shot_posen.append(["wunsch_gaeste", func():
 		await vor.call([])
 		var p: Vector3 = plaetze()[0]
-		fk.konzert._kamera(p + Vector3(-6.5, 2.4, 1.0), p + Vector3(1.0, 1.6, 0))
+		var q: Vector3 = p + (fk.konzert.feuer() - p).normalized() * 4.6
+		fk.konzert._kamera(q + Vector3(0, 2.2, 0), p + Vector3(0, 1.4, 0))
+		for g in gaeste:
+			print("WUNSCHPLATZ ", g.f.n.position - fk.konzert.feuer())
 		await get_tree().create_timer(1.6).timeout])
 	ma.shot_posen.append(["wunsch_alle", func():
 		await vor.call(range(8))
@@ -578,6 +582,9 @@ func posen() -> void:
 			var o: Vector3 = b.global_transform * Vector3(q[1], 0, 0)
 			fk.konzert._kamera(o + Vector3(-4.2, 2.0, 0), o + Vector3(0, 0.5, 0))
 			await get_tree().create_timer(1.0).timeout])
+	ma.shot_posen.append(["wunsch_kugel", func():
+		fk.konzert._kamera(fk.konzert.feuer() + Vector3(0.5, 2.6, 0.3), fk.konzert.feuer() + Vector3(8.0, 2.7, 0))
+		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["wunsch_oben", func():
 		var f: Vector3 = fk.konzert.feuer()
 		fk.konzert._kamera(f + Vector3(2.0, 21.0, 0.01), f + Vector3(2.0, 0, 0))
@@ -586,7 +593,7 @@ func posen() -> void:
 		_froh(wuensche()[0], ma._my_id())
 		_stellen()
 		var p: Vector3 = plaetze()[0]
-		fk.konzert._kamera(p + Vector3(-4.0, 2.0, 1.0), p + Vector3(1.0, 1.3, 0))
+		fk.konzert._kamera(p + (fk.konzert.feuer() - p).normalized() * 3.4 + Vector3(0, 1.9, 0), p + Vector3(0, 1.3, 0))
 		await get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["wunsch_fenster", func():
 		fk.zeig_fenster(fk.bandheld, ma.dorf.spot_pos())

@@ -6,7 +6,7 @@ extends "res://spassort.gd"
 ## Daten: main.prog.bandhut [Camp-Tag, Lieder heute]
 
 const G204 := "res://models/wunsch204.glb"
-const ORT := Vector3(2.7, 0, 0.0)          # vom Anker der Bühne aus, +X zeigt zur Band
+const ORT := Vector3(4.5, 0, 0.1)          # vom Anker der Bühne aus, +X zeigt zur Band
 const LOHN := 2.6                          # Stämme für ein fehlerfreies Lied (etwa eine Minute), Zone 1
 const JE_ZONE_MEHR := 0.0                  # so viel mehr Stämme je Zone
 const STERN := [0.1, 0.3, 0.55, 0.8, 1.0]  # Anteil bei 1 bis 5 Sternen
@@ -237,4 +237,8 @@ func posen() -> void:
 		ko._kamera(ko.feuer() + Vector3(-0.6, 2.3, -3.4), hut.global_position + Vector3(0, 0.7, 0))
 		await get_tree().create_timer(2.0).timeout
 		wurf(5, true)
-		await get_tree().create_timer(1.1).timeout])
+		await get_tree().create_timer(0.9).timeout])
+	main.shot_posen.append(["bandhut_nah", func():
+		fk.konzert._kamera(hut.global_position + Vector3(2.0, 1.9, 1.7), hut.global_position + Vector3(-0.6, 0.9, 0))
+		wurf(5, true)
+		await get_tree().create_timer(0.9).timeout])
