@@ -195,12 +195,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 221935  ms: 4216
+Bäume: 221935  ms: 3282
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 15385 ms
+Welt gebaut in 11902 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9910' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9911' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -331,30 +331,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-BILDMESS campmitte alles: Bildpunkte 880.0 ms, Rest 560.0 ms, Aufrufe 663, Dreiecke 717697
-BILDMESS campmitte ohne Boden-Muster: Bildpunkte 786.7 ms (11 % weniger), Rest 550.0 ms
-BILDMESS campmitte ohne Boden: Bildpunkte 708.9 ms (19 % weniger), Rest 557.8 ms
-BILDMESS campmitte ohne Baum-Stoffe: Bildpunkte 926.7 ms (-5 % weniger), Rest 495.0 ms
-BILDMESS campmitte ohne Baeume: Bildpunkte 884.4 ms (-1 % weniger), Rest 505.6 ms
-BILDMESS campmitte ohne netze: Bildpunkte 906.7 ms (-3 % weniger), Rest 551.7 ms
-BILDMESS campmitte ohne Pflanzen: Bildpunkte 871.1 ms (1 % weniger), Rest 527.2 ms
-BILDMESS campmitte ohne Himmel: Bildpunkte 757.8 ms (14 % weniger), Rest 715.6 ms
-BILDMESS campmitte ohne Schatten: Bildpunkte 944.4 ms (-7 % weniger), Rest 477.2 ms
-BILDMESS campmitte ohne zweite Schatten-Stufe: Bildpunkte 1153.3 ms (-31 % weniger), Rest 680.0 ms
-BILDMESS campmitte ohne Lampen: Bildpunkte 820.0 ms (7 % weniger), Rest 583.3 ms
-BILDMESS campmitte ohne Glow: Bildpunkte 780.0 ms (11 % weniger), Rest 486.7 ms
-BILDMESS campmitte ohne Dunst: Bildpunkte 1153.3 ms (-31 % weniger), Rest 650.0 ms
-BILDMESS campmitte ohne Himmels-Spiegelung: Bildpunkte 668.9 ms (24 % weniger), Rest 504.4 ms
-BILDMESS campmitte ohne Himmels-Licht: Bildpunkte 1155.6 ms (-31 % weniger), Rest 537.8 ms
-BILDMESS campmitte ohne Farbstil: Bildpunkte 764.4 ms (13 % weniger), Rest 533.9 ms
-BILDMESS campmitte ohne FXAA: Bildpunkte 842.2 ms (4 % weniger), Rest 479.4 ms
-BILDMESS campmitte ohne Durchsichtiges: Bildpunkte 824.4 ms (6 % weniger), Rest 518.9 ms
-BILDMESS campmitte ohne Teilchen: Bildpunkte 795.6 ms (10 % weniger), Rest 512.8 ms
-BILDMESS campmitte ohne Schrift: Bildpunkte 780.0 ms (11 % weniger), Rest 510.0 ms
-BILDMESS campmitte ohne Anzeige: Bildpunkte 802.2 ms (9 % weniger), Rest 517.8 ms
-BILDMESS campmitte ohne Licht ganz: Bildpunkte 657.8 ms (25 % weniger), Rest 607.2 ms
-BILDMESS campmitte ohne 3D ganz: Bildpunkte -22.2 ms (103 % weniger), Rest 38.9 ms
-BILDMESS campmitte noch einmal alles [853.333333333333, 503.333333333333]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+BILDMESS zone11 Netze 154, davon zu sehen 141, fertig true
+BILDMESS zone11 alles: Bildpunkte 544.4 ms, Rest 805.6 ms, Aufrufe 261, Dreiecke 456285
 BILDMESS ende
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
@@ -381,4 +363,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=577
+FERTIG code=0 sekunden=204
