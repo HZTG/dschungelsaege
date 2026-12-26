@@ -1,0 +1,1468 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 200
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 221935  ms: 4177
+Welt gebaut in 10824 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9908' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9909' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9910' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9911' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9912' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9907' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@9972' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9973' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9974' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9975' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9976' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9971' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_runde
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_wirt
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_nebel
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_geraet
+WARNING: Adding 'LegL' as child to '@Node3D@12628' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@12629' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@12630' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@12631' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@12632' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@12627' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_kapitel
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP frage_denkmal
+MESS start_ms=16326 lade_ms=13932 speicher=534 MB hoechstens=544 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q1 aufrufe=441 dreiecke=557502 objekte=811 knoten=16351 skript_ms=305.5 speicher=605 bildspeicher=288 texturen=133
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q0 aufrufe=242 dreiecke=240139 objekte=530 knoten=16328 skript_ms=152.6 speicher=605 bildspeicher=287 texturen=133
+MESSSCHRIFT zone1 MB=79.9 sorten=156 (in KB) 1155346202624:(96, 0) 2000, 687194767361:(120, 0) 2000, 687194767361:(96, 34) 2000, 687194767361:(96, 14) 2000, 687194767361:(96, 0) 2000, 687194767361:(150, 25) 2000, 687194767361:(150, 0) 2000, 1155346202624:(128, 40) 2000, 1155346202624:(128, 0) 2000, 1155346202624:(128, 24) 2000, 1155346202624:(96, 14) 2000, 1155346202624:(150, 0) 2000, 1155346202624:(150, 25) 2000, 1155346202624:(96, 34) 2000, 1155346202624:(120, 0) 2000, 1155346202624:(96, 20) 2000, 1155346202624:(128, 32) 2000, 1155346202624:(90, 0) 2000, 1155346202624:(90, 18) 2000, 1155346202624:(96, 28) 2000, 687194767361:(90, 0) 2000, 687194767361:(96, 20) 2000, 687194767361:(90, 18) 2000, 1155346202624:(52, 0) 500, 1155346202624:(58, 0) 500, 687194767361:(80, 0) 500, 687194767361:(60, 10) 500, 687194767361:(48, 0) 500, 1155346202624:(66, 0) 500, 1155346202624:(76, 0) 500
+MESSNETZ zone1 netze=198 teile=2220 lose=44
+MESSWARUM zone1 16 waldzonen:TorBruecke [Stoff ShaderMa ] 48m
+MESSWARUM zone1 10 waldzonen:TorFluegel [allein] 48m
+MESSWARUM zone1 5 waldzonen:RegelTafel [allein] 40m
+MESSWARUM zone1 4 welt3:Laub2 [allein] 6m
+MESSWARUM zone1 4 sturbaum:FundAxt [allein] 37m
+MESSWARUM zone1 4 sturbaum:FundFlasche [allein] 35m
+MESSWARUM zone1 4 waldzonen:TorSchild [allein] 48m
+MESSWARUM zone1 4 waldzonen:TorSchild [allein] 49m
+MESSWARUM zone1 2 Schild "ZONE 3" 48m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "FERN HOLLOW" 47m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 2" 49m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "PINE GROVE" 49m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "Stay in one sp" 19m von 50 hoch=0.15
+MESSWARUM zone1 2 Schild "HIER GILT" 19m von 50 hoch=0.16
+MESSWARUM zone1 2 Schild "BAMBOO CLEARIN" 23m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 1" 23m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "PINE GROVE" 21m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 2" 21m von 50 hoch=0.45
+MESSWARUM zone1 2 Name "Kalle (steals " 11m von 13 hoch=0.15
+MESSWARUM zone1 2 affe:AffeSchwanz [allein] 11m
+MESSWARUM zone1 2 affe:AffeBeinR [allein] 11m
+MESSWARUM zone1 2 affe:AffeBeinL [allein] 11m
+MESSWARUM zone1 2 affe:AffeArmR [allein] 11m
+MESSWARUM zone1 2 affe:AffeArmL [allein] 11m
+MESSWARUM zone1 2 Schild "HIER GILT" 39m von 50 hoch=0.18
+MESSWARUM zone1 2 Schild "Young trees ar" 39m von 50 hoch=0.16
+MESSWARUM zone1 1 Kreis_lkw2_0/CylinderMesh [Stoff ShaderMa ] 59m
+MESSWARUM zone1 1 Kreis_lkw2_0/PlaneMesh [Stoff ShaderMa ] 59m
+MESSWARUM zone1 1 ecken:Huegel [Stoff ShaderMa ] 64m
+MESSWARUM zone1 1 blickfang:Holzlaster [Stoff ShaderMa ] 105m
+MESSWARUM zone1 1 blickfang:Holzlaster [Stoff ShaderMa ] 80m
+MESSWARUM zone1 1 blickfang:Holzlaster [Stoff ShaderMa ] 54m
+MESSWARUM zone1 1 Viele @MultiMeshInstance3D@6878
+MESSWARUM zone1 1 blickfang:Blick3 [Stoff ShaderMa ] 72m
+MESSWARUM zone1 1 Viele Leben/@MultiMeshInstance3D@30
+MESSBILD zone1 { "MultiMeshInstance3D": 2, "MeshInstance3D": 98, "Label3D": 13 } Tor3_0/@MeshInstance3D 35, @StaticBody3D@8313/@Node3D 28, @MeshInstance3D 12, Tor2_0/@Node3D 10, Tor3_0/@Node3D 10, Tor2_0/@MeshInstance3D 6, Totem0/@MeshInstance3D 3, @Node3D@15478/@MeshInstance3D 3, Leben/@MultiMeshInstance3D 1, ZonenLandschaft/@Node3D 1, @MultiMeshInstance3D 1, Eck5/@Node3D 1, Kreis_lkw2_0/KreisLaub 1, Kreis_lkw2_0/@MeshInstance3D 1
+MESSHUD zone1 m_update_price_board 285, m_server_tick 93, _ziel_tick 87, _blick_namen 56, m_mine_tick 37, m_update_daylight 32, m_update_hud 31, m_stream_chunks 12, m_update_bodies 10, m_local_auto 10, m_heat_tick 6, m_geheim_tick 4, m_animate_ship 3, _geld_tick 3, m_squirrels_tick 3, _ruhig_tick 3, m_koenig_anim 2, m_footprints_tick 2, m_camp2_tick 2, _code_zeile 1, m_band_anim 1, _pill_tick 1, m_radio_out_tick 0, m_jz_tick 0, m_insel_tick 0, m_feuer_flackern 0, m_build_tick 0, m_ents_anim 0, m_animate_fab 0, m_combo_tick 0, m_animate_sloth 0, m_animate_menu 0, m_update_pings 0, m_lan_tick 0, m_erf_tick 0, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, m_parrot_visuals 0, m_workers_visual 0
+MESSSKRIPT zone1 us=2217 main.gd 461, netze.gd 156, jukebox.gd 135, hud2.gd 95, meinbaum.gd 93, spaetzonen.gd 64, schrift.gd 56, P:player.gd 53, dorf.gd 50, wettbewerb.gd 45, leben.gd 41, wetterhaus.gd 33, helfermarkt.gd 31, posten.gd 30, kreise.gd 30, ecken.gd 28, koehlerei.gd 28, camptiere.gd 26, kunden.gd 24, bauwerk.gd 23, schleichen.gd 23, tutorial.gd 22, holz2.gd 21, feierabend.gd 21, talentbaum.gd 20, halle.gd 18, campleute.gd 17, zonen.gd 16, faehig.gd 16, affen.gd 16
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone11 q1 aufrufe=382 dreiecke=428753 objekte=670 knoten=16023 skript_ms=321.1 speicher=605 bildspeicher=291 texturen=133
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone11 q0 aufrufe=236 dreiecke=146622 objekte=613 knoten=16025 skript_ms=182.8 speicher=607 bildspeicher=293 texturen=133
+MESSSCHRIFT zone11 MB=79.9 sorten=156 (in KB) 1155346202624:(96, 0) 2000, 687194767361:(120, 0) 2000, 687194767361:(96, 34) 2000, 687194767361:(96, 14) 2000, 687194767361:(96, 0) 2000, 687194767361:(150, 25) 2000, 687194767361:(150, 0) 2000, 1155346202624:(128, 40) 2000, 1155346202624:(128, 0) 2000, 1155346202624:(128, 24) 2000, 1155346202624:(96, 14) 2000, 1155346202624:(150, 0) 2000, 1155346202624:(150, 25) 2000, 1155346202624:(96, 34) 2000, 1155346202624:(120, 0) 2000, 1155346202624:(96, 20) 2000, 1155346202624:(128, 32) 2000, 1155346202624:(90, 0) 2000, 1155346202624:(90, 18) 2000, 1155346202624:(96, 28) 2000, 687194767361:(90, 0) 2000, 687194767361:(96, 20) 2000, 687194767361:(90, 18) 2000, 1155346202624:(52, 0) 500, 1155346202624:(58, 0) 500, 687194767361:(80, 0) 500, 687194767361:(60, 10) 500, 687194767361:(48, 0) 500, 1155346202624:(66, 0) 500, 1155346202624:(76, 0) 500
+MESSNETZ zone11 netze=209 teile=2727 lose=33
+MESSWARUM zone11 10 waldzonen:TorFluegel [allein] 60m
+MESSWARUM zone11 10 waldzonen:TorFluegel [allein] 21m
+MESSWARUM zone11 9 waldzonen:TorStamm [allein] 25m
+MESSWARUM zone11 7 fuehlen:Eichhoernchen [neu] 22m
+MESSWARUM zone11 6 waldzonen:TorSchlucht [allein] 60m
+MESSWARUM zone11 5 waldzonen:RegelTafel [allein] 54m
+MESSWARUM zone11 5 waldzonen:RegelTafel [allein] 18m
+MESSWARUM zone11 4 waldzonen:TorSchild [allein] 63m
+MESSWARUM zone11 4 waldzonen:TorSchild [allein] 58m
+MESSWARUM zone11 4 waldzonen:TorSchild [allein] 30m
+MESSWARUM zone11 4 waldzonen:TorSchild [allein] 20m
+MESSWARUM zone11 2 zonen:Bach [Stoff ShaderMa ] 97m
+MESSWARUM zone11 2 Schild "Ebony loves th" 18m von 50 hoch=0.15
+MESSWARUM zone11 2 Schild "HIER GILT" 18m von 50 hoch=0.17
+MESSWARUM zone11 2 Schild "LIANA THICKET" 30m von 50 hoch=0.45
+MESSWARUM zone11 2 Schild "ZONE 11" 30m von 50 hoch=0.45
+MESSWARUM zone11 2 Schild "EBONY HEIGHTS" 20m von 50 hoch=0.45
+MESSWARUM zone11 2 Schild "ZONE 12" 20m von 50 hoch=0.45
+MESSWARUM zone11 2 welt3:Schlamm [nicht fest] 46m
+MESSWARUM zone11 1 Schild "PSSST!/LEISE S" 20m von 120 hoch=0.21
+MESSWARUM zone11 1 letzte:OSpur [Stoff ShaderMa ] 51m
+MESSWARUM zone11 1 Schild "PSSST!/LEISE S" 19m von 120 hoch=0.21
+MESSWARUM zone11 1 letzte:OSpur2 [Stoff ShaderMa ] 51m
+MESSWARUM zone11 1 CPUParticles3D @Node3D@20735/@CPUParticles3D@20740
+MESSWARUM zone11 1 spaetzonen:Schild [Stoff ShaderMa ] 20m
+MESSWARUM zone11 1 @Node3D@20702/ArrayMesh [Stoff ShaderMa ] 20m
+MESSWARUM zone11 1 ecken198:KarussellFuss [nicht fest] 111m
+MESSWARUM zone11 1 blickfang:Holzlaster [Stoff ShaderMa ] 105m
+MESSWARUM zone11 1 Viele @MultiMeshInstance3D@7523
+MESSBILD zone11 { "MeshInstance3D": 109, "Label3D": 8, "CPUParticles3D": 1 } Tor12_0/@MeshInstance3D 28, Eck26/@MeshInstance3D 23, Tor13_0/@MeshInstance3D 19, ZonenLandschaft/@Node3D 11, Tor12_0/@Node3D 10, Tor13_0/@Node3D 10, @MeshInstance3D 9, @Node3D@20702/@MeshInstance3D 2, @Node3D@20702/@Label3D 2, @Node3D@20735/@MeshInstance3D 2, @Node3D@15478/@MeshInstance3D 1, @Node3D@20735/@CPUParticles3D 1
+MESSHUD zone11 m_update_price_board 278, _ziel_tick 89, m_server_tick 85, m_mine_tick 37, _blick_namen 36, m_update_daylight 33, m_update_hud 32, m_local_auto 13, m_stream_chunks 12, m_update_bodies 9, m_squirrels_tick 8, m_heat_tick 6, m_animate_ship 3, m_geheim_tick 3, _ruhig_tick 3, m_koenig_anim 2, m_camp2_tick 1, _pill_tick 1, m_band_anim 1, _erklaeren 1, m_footprints_tick 1, m_insel_tick 0, m_jz_tick 0, m_radio_out_tick 0, m_build_tick 0, m_ents_anim 0, m_feuer_flackern 0, m_animate_fab 0, m_combo_tick 0, m_animate_sloth 0, m_animate_menu 0, m_update_pings 0, m_lan_tick 0, m_erf_tick 0, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, m_parrot_visuals 0, m_workers_visual 0, m_altar_tick 0
+MESSSKRIPT zone11 us=1979 main.gd 357, netze.gd 131, raten.gd 119, hud2.gd 84, schrift.gd 78, kreise.gd 58, P:player.gd 54, dorf.gd 45, spaetzonen.gd 43, leben.gd 38, wettbewerb.gd 38, posten.gd 29, kunden.gd 27, helfermarkt.gd 27, meinbaum.gd 26, koehlerei.gd 25, tutorial.gd 24, holz2.gd 21, camptiere.gd 20, waldneu.gd 19, feierabend.gd 19, talentbaum.gd 19, zonenleute.gd 17, affen.gd 17, ecken.gd 17, wuensche.gd 17, zonen.gd 17, welt2.gd 16, tiere.gd 14, faehig.gd 14
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone22 q1 aufrufe=290 dreiecke=223245 objekte=579 knoten=16051 skript_ms=259.3 speicher=610 bildspeicher=296 texturen=133
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone22 q0 aufrufe=278 dreiecke=67759 objekte=567 knoten=16084 skript_ms=67.1 speicher=610 bildspeicher=295 texturen=133
+MESSSCHRIFT zone22 MB=79.9 sorten=156 (in KB) 1155346202624:(96, 0) 2000, 687194767361:(120, 0) 2000, 687194767361:(96, 34) 2000, 687194767361:(96, 14) 2000, 687194767361:(96, 0) 2000, 687194767361:(150, 25) 2000, 687194767361:(150, 0) 2000, 1155346202624:(128, 40) 2000, 1155346202624:(128, 0) 2000, 1155346202624:(128, 24) 2000, 1155346202624:(96, 14) 2000, 1155346202624:(150, 0) 2000, 1155346202624:(150, 25) 2000, 1155346202624:(96, 34) 2000, 1155346202624:(120, 0) 2000, 1155346202624:(96, 20) 2000, 1155346202624:(128, 32) 2000, 1155346202624:(90, 0) 2000, 1155346202624:(90, 18) 2000, 1155346202624:(96, 28) 2000, 687194767361:(90, 0) 2000, 687194767361:(96, 20) 2000, 687194767361:(90, 18) 2000, 1155346202624:(52, 0) 500, 1155346202624:(58, 0) 500, 687194767361:(80, 0) 500, 687194767361:(60, 10) 500, 687194767361:(48, 0) 500, 1155346202624:(66, 0) 500, 1155346202624:(76, 0) 500
+MESSNETZ zone22 netze=209 teile=2727 lose=37
+MESSWARUM zone22 12 fuehlen:Vogel [neu] 121m
+MESSWARUM zone22 10 waldzonen:TorFluegel [allein] 41m
+MESSWARUM zone22 8 fuehlen:Fluegel [neu] 121m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 116m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 118m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 119m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 125m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 123m
+MESSWARUM zone22 6 fuehlen:Vogel [neu] 124m
+MESSWARUM zone22 5 waldzonen:TorFluegel [allein] 100m
+MESSWARUM zone22 5 waldzonen:TorFluegel [allein] 101m
+MESSWARUM zone22 5 waldzonen:TorWurzel [allein] 100m
+MESSWARUM zone22 5 waldzonen:TorWurzel [allein] 41m
+MESSWARUM zone22 5 waldzonen:RegelTafel [allein] 38m
+MESSWARUM zone22 5 waldzonen:RegelTafel [allein] 97m
+MESSWARUM zone22 4 waldzonen:TorSchild [allein] 40m
+MESSWARUM zone22 4 waldzonen:TorSchild [allein] 42m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 116m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 118m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 119m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 123m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 124m
+MESSWARUM zone22 4 fuehlen:Fluegel [neu] 125m
+MESSWARUM zone22 4 waldzonen:TorSchild [allein] 102m
+MESSWARUM zone22 4 waldzonen:TorSchild [allein] 99m
+MESSWARUM zone22 2 Schild "FEUER AUS?/MAC" 78m von 120 hoch=0.21
+MESSWARUM zone22 2 Schild "Starlight: at " 37m von 50 hoch=0.15
+MESSWARUM zone22 2 waldzonen:TorSchmuck24 [allein] 100m
+MESSWARUM zone22 2 @Node3D@10393/QuadMesh [Stoff ShaderMa ] 21m
+MESSWARUM zone22 2 Schild "ZONE 23" 40m von 50 hoch=0.45
+MESSWARUM zone22 2 Schild "STAR FOREST" 40m von 50 hoch=0.45
+MESSWARUM zone22 2 Schild "ZONE 22" 42m von 50 hoch=0.45
+MESSWARUM zone22 2 Schild "GOLDEN GROVE" 42m von 50 hoch=0.45
+MESSWARUM zone22 2 Schild "HIER GILT" 38m von 50 hoch=0.16
+MESSWARUM zone22 1 waldzonen:TorSchmuck23 [allein] 41m
+MESSWARUM zone22 1 spaetzonen:Schild [Stoff ShaderMa ] 78m
+MESSWARUM zone22 1 @Node3D@22033/ArrayMesh [Stoff ShaderMa ] 78m
+MESSWARUM zone22 1 CPUParticles3D Spaet123/@CPUParticles3D@22020
+MESSWARUM zone22 1 letzte:Esse [Stoff ShaderMa ] 69m
+MESSWARUM zone22 1 letzte:SchmiedePlatz [Stoff ShaderMa ] 71m
+MESSWARUM zone22 1 blickfang:Holzlaster [Stoff ShaderMa ] 62m
+MESSWARUM zone22 1 Viele Leben/@MultiMeshInstance3D@30
+MESSBILD zone22 { "MeshInstance3D": 180, "CPUParticles3D": 1, "Label3D": 8 } Leben/@Node3D 80, Tor23_0/@MeshInstance3D 25, ZonenLandschaft/@Node3D 20, Tor24_0/@MeshInstance3D 20, Eck45/@MeshInstance3D 14, Tor23_0/@Node3D 10, Tor24_0/@Node3D 10, @Node3D@10393/@MeshInstance3D 2, Spaet123/@MeshInstance3D 2, @Node3D@22033/@MeshInstance3D 2, @Node3D@22033/@Label3D 2, @Node3D@15478/@MeshInstance3D 1, Spaet123/@CPUParticles3D 1
+MESSHUD zone22 m_update_price_board 286, _ziel_tick 85, m_server_tick 75, _blick_namen 48, m_mine_tick 38, m_update_daylight 33, m_update_hud 31, m_local_auto 15, m_stream_chunks 12, m_squirrels_tick 12, m_heat_tick 6, m_animate_ship 3, m_geheim_tick 3, _ruhig_tick 3, m_koenig_anim 2, m_update_bodies 2, m_camp2_tick 1, m_band_anim 1, _pill_tick 1, m_footprints_tick 1, m_jz_tick 0, m_insel_tick 0, m_radio_out_tick 0, m_ents_anim 0, m_build_tick 0, m_feuer_flackern 0, m_animate_fab 0, m_combo_tick 0, m_animate_sloth 0, m_animate_menu 0, m_update_pings 0, m_lan_tick 0, m_erf_tick 0, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, m_parrot_visuals 0, m_workers_visual 0, m_altar_tick 0, _ring_tick 0
+MESSSKRIPT zone22 us=2078 main.gd 340, rueckkehr.gd 198, netze.gd 126, raten.gd 106, spaetzonen.gd 64, kreise.gd 59, tiere.gd 57, P:player.gd 55, schrift.gd 48, dorf.gd 48, hud2.gd 44, wettbewerb.gd 41, leben.gd 35, ecken.gd 30, helfermarkt.gd 29, kunden.gd 27, posten.gd 27, koehlerei.gd 26, meinbaum.gd 23, holz2.gd 23, tutorial.gd 23, schleichen.gd 22, welt3.gd 21, camptiere.gd 20, feierabend.gd 19, talentbaum.gd 18, waldneu.gd 17, zonen.gd 16, welt2.gd 15, wuensche.gd 15
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS konzert q1 aufrufe=1206 dreiecke=874676 objekte=1540 knoten=16118 skript_ms=225.6 speicher=612 bildspeicher=295 texturen=133
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MESS konzert q0 aufrufe=774 dreiecke=509616 objekte=1189 knoten=16119 skript_ms=129.5 speicher=612 bildspeicher=294 texturen=133
+MESSSCHRIFT konzert MB=79.9 sorten=156 (in KB) 1155346202624:(96, 0) 2000, 687194767361:(120, 0) 2000, 687194767361:(96, 34) 2000, 687194767361:(96, 14) 2000, 687194767361:(96, 0) 2000, 687194767361:(150, 25) 2000, 687194767361:(150, 0) 2000, 1155346202624:(128, 40) 2000, 1155346202624:(128, 0) 2000, 1155346202624:(128, 24) 2000, 1155346202624:(96, 14) 2000, 1155346202624:(150, 0) 2000, 1155346202624:(150, 25) 2000, 1155346202624:(96, 34) 2000, 1155346202624:(120, 0) 2000, 1155346202624:(96, 20) 2000, 1155346202624:(128, 32) 2000, 1155346202624:(90, 0) 2000, 1155346202624:(90, 18) 2000, 1155346202624:(96, 28) 2000, 687194767361:(90, 0) 2000, 687194767361:(96, 20) 2000, 687194767361:(90, 18) 2000, 1155346202624:(52, 0) 500, 1155346202624:(58, 0) 500, 687194767361:(80, 0) 500, 687194767361:(60, 10) 500, 687194767361:(48, 0) 500, 1155346202624:(66, 0) 500, 1155346202624:(76, 0) 500
+MESSNETZ konzert netze=209 teile=2727 lose=555
+MESSWARUM konzert 12 waldzonen:Ausguck [allein] 93m
+MESSWARUM konzert 10 holzfaeller:Head [neu] 9m
+MESSWARUM konzert 10 waldzonen:TorFluegel [allein] 111m
+MESSWARUM konzert 10 waldzonen:TorFluegel [allein] 117m
+MESSWARUM konzert 6 waldzonen:TorHolz [allein] 109m
+MESSWARUM konzert 6 waldzonen:TorHolz [allein] 117m
+MESSWARUM konzert 6 waldzonen:TorHolz [allein] 111m
+MESSWARUM konzert 6 Viele welt149:Band
+MESSWARUM konzert 6 einfall168:Kapitel2 [neu] 9m
+MESSWARUM konzert 6 holzfaeller:Torso [neu] 9m
+MESSWARUM konzert 6 ecken:Rinde [Stoff ShaderMa ] 106m
+MESSWARUM konzert 5 holzfaeller:LegR [neu] 9m
+MESSWARUM konzert 5 waldzonen:RegelTafel [allein] 108m
+MESSWARUM konzert 5 holzfaeller:LegL [neu] 9m
+MESSWARUM konzert 5 waldzonen:RegelTafel [allein] 114m
+MESSWARUM konzert 5 einfall168:Kapitel1 [neu] 9m
+MESSWARUM konzert 5 einfall168:Kapitel4 [neu] 9m
+MESSWARUM konzert 5 waldzonen:RegelTafel [allein] 107m
+MESSWARUM konzert 5 waldzonen:TorFluegel [allein] 110m
+MESSWARUM konzert 5 waldzonen:TorFluegel [allein] 109m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 110m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 109m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 111m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 112m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 116m
+MESSWARUM konzert 4 waldzonen:TorSchild [allein] 118m
+MESSWARUM konzert 4 werkzeug:Tool0 [neu] 9m
+MESSWARUM konzert 4 CPUParticles3D @Node3D@2618/station_schmiede/@CPUPartic
+MESSWARUM konzert 3 Viele Laternen
+MESSWARUM konzert 3 werkhallen:HallenBlatt [allein] 50m
+MESSWARUM konzert 3 CPUParticles3D @Node3D@2618/@Node3D@4395/@CPUParticles3
+MESSWARUM konzert 3 dorf:Marimba [lose] 16m
+MESSWARUM konzert 3 einfall168:Kapitel0 [neu] 9m
+MESSWARUM konzert 2 Schild "AUFGABEN-WAND" 16m von 17 hoch=0.20
+MESSWARUM konzert 2 einfall168:Kapitel3 [neu] 9m
+MESSWARUM konzert 2 Schild "ERINNERUNGS-EC" 17m von 23 hoch=0.27
+MESSWARUM konzert 2 Players/BoxMesh [neu] 9m
+MESSWARUM konzert 2 Schild "Level 1  Holzf" 9m von 0 hoch=0.22
+MESSWARUM konzert 2 Schild "POST-ECKE" 23m von 28 hoch=0.33
+MESSWARUM konzert 2 @Node3D@10396/QuadMesh [Stoff ShaderMa ] 19m
+MESSWARUM konzert 2 holzfaeller:ArmL [neu] 8m
+MESSWARUM konzert 2 Viele waldzonen:Trieb
+MESSWARUM konzert 2 VorherHeute/QuadMesh [Stoff Standard ] 17m
+MESSWARUM konzert 2 holzfaeller:ArmR [Stoff Standard ] 29m
+MESSWARUM konzert 2 holzfaeller:ArmL [Stoff Standard ] 28m
+MESSWARUM konzert 2 affe:AffeArmR [lose] 31m
+MESSWARUM konzert 2 affe:AffeArmL [lose] 31m
+MESSWARUM konzert 2 holzfaeller:ArmR [neu] 9m
+MESSWARUM konzert 2 Schild "noch/keiner" 63m von 70 hoch=0.22
+MESSWARUM konzert 2 Schild "Wer wird es?" 62m von 70 hoch=0.10
+MESSWARUM konzert 2 welt6:KartenPin [lose] 13m
+MESSWARUM konzert 2 Schild "noch/keiner" 64m von 70 hoch=0.22
+MESSWARUM konzert 2 Schild "noch/keiner" 66m von 70 hoch=0.22
+MESSWARUM konzert 2 Schild "noch/keiner" 65m von 70 hoch=0.22
+MESSWARUM konzert 2 Lichterketten/ArrayMesh [nicht fest] 276m
+MESSWARUM konzert 2 Schild "GLÜCKS-HALLE" 51m von 76 hoch=0.90
+MESSWARUM konzert 2 Name "GESCHENKE-BAUM" 24m von 32 hoch=0.30
+MESSWARUM konzert 2 Name "Opa Ewald" 10m von 13 hoch=0.19
+MESSWARUM konzert 2 Name "♪ MITSPIELEN ♪" 7m von 40 hoch=0.22
+MESSWARUM konzert 2 Schild "Fritz' Dschung" 18m von 45 hoch=0.37
+MESSWARUM konzert 2 BuehnenAnker/BoxMesh [allein] 17m
+MESSWARUM konzert 2 Name "Ronny" 13m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "Cousine Fine" 17m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "✉" 23m von 32 hoch=0.30
+MESSWARUM konzert 2 Schild "HOLZPREISE" 40m von 43 hoch=0.51
+MESSWARUM konzert 2 Name "SCHMIEDE" 29m von 32 hoch=0.30
+MESSWARUM konzert 2 Name "Radio" 20m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "Bongo" 15m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "Tiki" 16m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "Quaki" 11m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "Rosi" 16m von 25 hoch=0.15
+MESSWARUM konzert 2 Name "AUFTRAGSBRETT" 17m von 40 hoch=0.20
+MESSWARUM konzert 2 helfer:Gesicht0_froh [allein] 12m
+MESSWARUM konzert 2 helfer:Gesicht2_froh [allein] 13m
+MESSWARUM konzert 2 helfer:Gesicht3_froh [allein] 14m
+MESSWARUM konzert 2 Schild "Geschenke-Baum" 26m von 30 hoch=0.27
+MESSWARUM konzert 2 Schild "RUHMESHALLE" 62m von 70 hoch=0.22
+MESSWARUM konzert 2 CampDeko_spass_0/ArrayMesh [nicht fest] 276m
+MESSWARUM konzert 2 CampDeko_spass_1/ArrayMesh [nicht fest] 276m
+MESSWARUM konzert 2 klapperklaus:Arm [Stoff ShaderMa ] 7m
+MESSWARUM konzert 2 klapperklaus:Bein [Stoff ShaderMa ] 6m
+MESSWARUM konzert 2 klapperklaus:Schwanz [Stoff ShaderMa ] 5m
+MESSWARUM konzert 2 Viele Schilder
+MESSWARUM konzert 1 Viele @MultiMeshInstance3D@14813
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14423
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14360
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14300
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14253
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14166
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14138
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@14070
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@13938
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@13888
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@13858
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@12864
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@12852
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@12840
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@12826
+MESSWARUM konzert 1 klapperklaus:Rippe5 [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 klapperklaus:Rippe6 [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 klapperklaus:Rippe7 [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 klapperklaus:Schaedel [Stoff ShaderMa ] 7m
+MESSWARUM konzert 1 klapperklaus:Kiefer [Stoff ShaderMa ] 7m
+MESSWARUM konzert 1 klapperklaus:Schwanz [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 Schild "REKORD" 5m von 45 hoch=0.10
+MESSWARUM konzert 1 Schild "Wer schafft/de" 5m von 45 hoch=0.12
+MESSWARUM konzert 1 Schild "1" 5m von 45 hoch=0.10
+MESSWARUM konzert 1 Schild "3" 5m von 45 hoch=0.10
+MESSWARUM konzert 1 Schild "6" 5m von 45 hoch=0.10
+MESSWARUM konzert 1 Kreis_truhe/PlaneMesh [Stoff ShaderMa ] 52m
+MESSWARUM konzert 1 Kreis_truhe/CylinderMesh [Stoff ShaderMa ] 51m
+MESSWARUM konzert 1 ecken:Lager [Stoff ShaderMa ] 102m
+MESSWARUM konzert 1 ecken:SchaelBock [Stoff ShaderMa ] 106m
+MESSWARUM konzert 1 CPUParticles3D Eck1/@CPUParticles3D@23022
+MESSWARUM konzert 1 ecken:TierPlatz [Stoff ShaderMa ] 127m
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@23357
+MESSWARUM konzert 1 Schild "WETTERSTATION" 63m von 70 hoch=0.15
+MESSWARUM konzert 1 Schild "JETZT" 62m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "BALD" 62m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "MORGEN" 63m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "EREIGNIS" 64m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "noch/keiner" 60m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "Längste/Combo" 60m von 70 hoch=0.06
+MESSWARUM konzert 1 Schild "noch/keiner" 61m von 70 hoch=0.11
+MESSWARUM konzert 1 Schild "Größter/Domino" 61m von 70 hoch=0.12
+MESSWARUM konzert 1 Schild "Bester/Verkauf" 62m von 70 hoch=0.12
+MESSWARUM konzert 1 Schild "Größter/Baum" 64m von 70 hoch=0.12
+MESSWARUM konzert 1 Schild "Meiste/Bäume" 65m von 70 hoch=0.12
+MESSWARUM konzert 1 Schild "Meistes/Holz" 66m von 70 hoch=0.12
+MESSWARUM konzert 1 klapperklaus:Rueckgrat [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 klapperklaus:Rippe0 [Stoff ShaderMa ] 7m
+MESSWARUM konzert 1 klapperklaus:Rippe1 [Stoff ShaderMa ] 7m
+MESSWARUM konzert 1 klapperklaus:Rippe2 [Stoff ShaderMa ] 7m
+MESSWARUM konzert 1 klapperklaus:Rippe3 [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 klapperklaus:Rippe4 [Stoff ShaderMa ] 6m
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5161
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5162
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5163
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5164
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5165
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5166
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5167
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5168
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5169
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5170
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5171
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5172
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5173
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5174
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5175
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5176
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5177
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5178
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5179
+MESSWARUM konzert 1 Schild "0 / 10" 14m von 19 hoch=0.22
+MESSWARUM konzert 1 Schild "?" 52m von 61 hoch=0.72
+MESSWARUM konzert 1 BuehnenAnker/CylinderMesh [Stoff Standard durchsichtig] 7m
+MESSWARUM konzert 1 BuehnenAnker/CylinderMesh [Stoff Standard durchsichtig] 6m
+MESSWARUM konzert 1 @StaticBody3D@664/ArrayMesh [Stoff ShaderMa ] 11m
+MESSWARUM konzert 1 abenteuer:PortalScheibe [Stoff ShaderMa ] 46m
+MESSWARUM konzert 1 Sprite3D Aufgaben/@Node3D@2873/@Node3D@2874/@Spri
+MESSWARUM konzert 1 Schild "Bamboo/0 / 5" 16m von 25 hoch=0.09
+MESSWARUM konzert 1 Sprite3D Aufgaben/@Node3D@2873/@Node3D@2877/@Spri
+MESSWARUM konzert 1 Schild "Bamboo/0 / 7" 17m von 25 hoch=0.09
+MESSWARUM konzert 1 Sprite3D Aufgaben/@Node3D@2873/@Node3D@2880/@Spri
+MESSWARUM konzert 1 Schild "Coconuts/0 / 3" 17m von 25 hoch=0.09
+MESSWARUM konzert 1 Sprite3D Aufgaben/@Node3D@2873/@Node3D@2883/@Spri
+MESSWARUM konzert 1 Schild "Big job/0 / 50" 16m von 25 hoch=0.09
+MESSWARUM konzert 1 Sprite3D Aufgaben/@Node3D@2873/@Node3D@2886/@Spri
+MESSWARUM konzert 1 Schild "Spring/0 / 10" 17m von 25 hoch=0.09
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@4438
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5158
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5159
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5160
+MESSWARUM konzert 1 Viele Wegrand_gras_spass
+MESSWARUM konzert 1 Viele Wegrand_rosa_spass
+MESSWARUM konzert 1 Viele Wegrand_weiss_spass
+MESSWARUM konzert 1 Viele Wegrand_steinB_spass
+MESSWARUM konzert 1 Viele Wegrand_gelb_spass
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@7931
+MESSWARUM konzert 1 Viele welt149:ZaunFabrik
+MESSWARUM konzert 1 Players/CylinderMesh [neu] 9m
+MESSWARUM konzert 1 Schild "Lagerfeuer" 25m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Handwerk & Spa" 25m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Lagerfeuer" 23m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Abenteuer" 23m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Lagerfeuer" 39m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Spaß" 39m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Lagerfeuer" 36m von 45 hoch=0.54
+MESSWARUM konzert 1 Schild "Wohnen" 36m von 45 hoch=0.54
+MESSWARUM konzert 1 CPUParticles3D @Node3D@10769/@CPUParticles3D@10774
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@11999
+MESSWARUM konzert 1 Schild "Our Camp" 80m von 114 hoch=1.34
+MESSWARUM konzert 1 Schild "Our Camp" 79m von 114 hoch=1.34
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5180
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5181
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5182
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5183
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5184
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5185
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5186
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5187
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5188
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5189
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5190
+MESSWARUM konzert 1 CPUParticles3D @CPUParticles3D@5191
+MESSWARUM konzert 1 Viele @MultiMeshInstance3D@5192
+MESSWARUM konzert 1 campleben:SchaukastenGlas [Stoff Standard durchsichtig] 15m
+MESSWARUM konzert 1 museum:VitrineGlas [Stoff Standard durchsichtig] 57m
+MESSWARUM konzert 1 DuellPlatz/CylinderMesh [Stoff ShaderMa ] 29m
+MESSWARUM konzert 1 Schild "WERKSTATT" 57m von 60 hoch=0.95
+MESSWARUM konzert 1 Schild "HOLZLAGER" 45m von 60 hoch=0.95
+MESSWARUM konzert 1 Viele Schild-Wimpel
+MESSWARUM konzert 1 Viele Wegrand_steinA_spass
+MESSBILD konzert { "Label3D": 75, "MeshInstance3D": 516, "CPUParticles3D": 61, "Sprite3D": 5, "MultiMeshInstance3D": 45 } Players/ 59, @CPUParticles3D 52, BewerberBank/@Node3D 47, @Node3D@2618/@Node3D 30, DuellPlatz/@Node3D 25, @Node3D@2618/station_schmiede 24, @Node3D@8056/@MultiMeshInstance3D 24, Geschichten/@Node3D 21, @Node3D@2618/station_teich 20, @Node3D@2618/station_muehle 19, Tor2_5/@MeshInstance3D 19, Tor2_0/@MeshInstance3D 19, Tor2_6/@MeshInstance3D 19, @MeshInstance3D 18, Klausi/@Node3D 18, @Node3D@2840/@Node3D 16, Ruhmeshalle/@Label3D 14, Ausguck/@MeshInstance3D 12, Tor2_6/@Node3D 10, Aufgaben/@Node3D 10, Tor2_5/@Node3D 10, Tor2_0/@Node3D 10, @Node3D@2821/@Node3D 10, Wetterstation/@Label3D 9, Wunschbrunnen/@MeshInstance3D 9
+MESSHUD konzert m_update_price_board 282, _ziel_tick 90, m_server_tick 86, _blick_namen 60, m_band_anim 58, m_update_hud 37, m_mine_tick 36, m_update_daylight 29, m_local_auto 18, m_stream_chunks 12, m_altar_tick 10, m_heat_tick 6, m_animate_ship 3, m_geheim_tick 3, _ruhig_tick 3, m_koenig_anim 2, _pill_tick 1, m_camp2_tick 1, m_squirrels_tick 1, _erklaeren 1, m_update_bodies 1, m_footprints_tick 1, m_insel_tick 0, m_jz_tick 0, m_radio_out_tick 0, m_build_tick 0, m_ents_anim 0, m_feuer_flackern 0, m_animate_fab 0, m_combo_tick 0, m_animate_sloth 0, m_animate_menu 0, m_update_pings 0, m_lan_tick 0, m_erf_tick 0, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, m_parrot_visuals 0, m_workers_visual 0
+MESSSKRIPT konzert us=2458 main.gd 470, netze.gd 372, meinbaum.gd 99, schrift.gd 76, campschmuck.gd 73, hud2.gd 60, P:player.gd 55, dorf.gd 48, wettbewerb.gd 45, spaetzonen.gd 43, leben.gd 38, kreise.gd 35, camptiere.gd 35, ecken.gd 32, helfermarkt.gd 30, posten.gd 29, koehlerei.gd 28, tutorial.gd 27, schleichen.gd 24, holz2.gd 24, bauwerk.gd 24, kunden.gd 23, taverne.gd 23, talentbaum.gd 21, feierabend.gd 20, halle.gd 19, wunder.gd 18, zonen.gd 18, faehig.gd 17, welt2.gd 16
+MESS ende hoechstens=677 MB
+SNAP mess
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 36 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 20 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 105: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 106: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 99: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 102: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 103: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 142: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 144: leaked 10924 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 145: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 178: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 204: leaked 1404 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 184: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 418: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 419: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 420: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 421: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 816: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 860: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 31 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=405
