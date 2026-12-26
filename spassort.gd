@@ -38,6 +38,7 @@ const BAND := [
 	["trudeband", 11, "Schildkröte Trude mag eure Musik. Auf der nächsten Tour trägt sie der Band die schweren Sachen!"],
 	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
 	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
+	["wunschabend", 5, "An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!"],  # Runde 204
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 202  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 203  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -845,6 +845,10 @@ func _ready() -> void:
 			var pz: Node = load("res://spaet_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--burgzwei":  # Runde 204: Helfer-Laster und Holzburg zu zweit
+			var pz: Node = load("res://burg_zweit.gd").new()
+			pz.main = self
+			add_child(pz)
 		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
@@ -1135,7 +1139,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0) * (1.2 if has_buff("hopser") else 1.0)  # Update 204: Hüpf-Brause
 
 
 func tool_stand() -> String:
@@ -13103,6 +13107,10 @@ func _shot() -> void:
 		berufe.posen(shot_posen)
 	if "--u120check" in args and berufe:
 		await berufe.check()
+	if "--fahrerbild" in args and local_player and berufe:
+		berufe.fahrer.posen()
+	if "--fahrercheck" in args and berufe:  # Runde 204: steht etwas auf dem Weg vom Laster?
+		await berufe.fahrer.check()
 	if "--u106check" in args and helfer2:
 		await get_tree().create_timer(10.0).timeout
 		for z in helfer2.pruef():
@@ -14815,6 +14823,9 @@ func _shot() -> void:
 		formen.hud_posen()
 	if formen:
 		formen.teilen()
+	for a in args:
+		if a.begins_with("--posen="):  # Runde 204: nur diese Bilder
+			shot_posen = shot_posen.filter(func(q): return q[0] in a.trim_prefix("--posen=").split(","))
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		if formen:  # statt eines Bildes: Schrift auf allen Bildschirm-Formen nachmessen
@@ -16950,6 +16961,8 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if berufe.fahrer.unterwegs(k) and berufe.tick(k, w, hw, delta):  # Runde 204: erst heimfahren, dann hört er wieder auf andere
+			continue
 		if trupp.tick(k, w, hw, delta):  # Update 149: hackt an einem markierten Baum mit
 			continue
 		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
@@ -17045,6 +17058,9 @@ func _workers_tick(delta: float) -> void:
 					continue
 				w.erase("tz")
 				if _worker_walk(w, w.goal, delta, POST_SPEED):
+					if berufe.fahrer.annehmen(w):  # Runde 204: das Geld kommt, wenn der Laster damit am Holzhof ist
+						w.state = 0
+						continue
 					var got: float = holzhof.ankunft(1, 1, float(w.val) * mill_mult() * money_mult(), "helfer", w.goal)  # Update 105
 					money += got
 					prog["post_earned"] = float(prog.get("post_earned", 0.0)) + got
@@ -23290,7 +23306,7 @@ func _hw_delivery(from: Vector3) -> Vector3:
 			if d < bd:
 				bd = d
 				best = _flat(sp)
-	return best
+	return berufe.fahrer.naeher(from, best)
 
 
 @rpc("any_peer", "call_local", "reliable")

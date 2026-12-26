@@ -588,6 +588,15 @@ func _optionen() -> Array:
 				o.append([fp.preis(k), func():
 					fp.req_ausbau(k)
 					neu("%s %d" % [k, fp.stufe(k)]), true])
+	for h in [main.funktionen.badehaus.stufen, main.funktionen.taverne.stufen]:  # Update 204
+		if h.sperre() != "":
+			continue
+		if main.wood_store < h.HOLZ[h.stufe() + 1]:
+			lager_noetig = maxi(lager_noetig, h.HOLZ[h.stufe() + 1] - main.wood_store)
+		else:
+			o.append([h.preis(), func():
+				h.req_ausbau()
+				neu("%s Stufe %d" % [h.titel, h.stufe()]), true])
 	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
@@ -612,7 +621,7 @@ func _optionen() -> Array:
 	return o
 
 
-## Helfer verteilen wie ein Spieler: 0-2 Fäller in der aktuellen Zone, 3 Säger, 4 Erkundung, 5 Träger
+## Helfer verteilen wie ein Spieler: 0-1 Fäller in der aktuellen Zone, 2 Fahrer, 3 Säger, 4 Erkundung, 5 Träger
 func _helfer_jobs() -> void:
 	var hw: Array = main.prog.get("hw", [])
 	var z := _zone()
@@ -621,7 +630,10 @@ func _helfer_jobs() -> void:
 		var h: Dictionary = hw[k]
 		if h.has("exp"):
 			continue
-		if k <= 2:
+		if k == 2 and main.unlocked_zone >= 2 and main.baustellen.steht("holzhof"):  # Update 204: der dritte fährt den Holzlaster
+			if main.hw_job(h) != "fahrer":
+				main.berufe.setzen(k, "fahrer")
+		elif k <= 2:
 			var post: Vector3 = main._hw_post(h)
 			var leer: bool = post != Vector3.INF and main._worker_find_tree_r(post, main.POST_R) < 0  # Ecke leer gefällt: weitertragen
 			if (post == Vector3.INF or leer or main.zone_at(post) != z) and l.size() > 0:

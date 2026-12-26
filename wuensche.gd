@@ -47,7 +47,16 @@ const LISTE := {
 	"holzriese": ["Holzriese Hugo", 25, 0.065, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
 	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
 	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
+	# Runde 204: das große Sparziel ab Runde 2 (burg.gd). Ein Abschnitt nach dem anderen, von Zone 5 bis 21
+	# Preise nach dem Prüf-Spieler: Runde 2 bringt rund 144 Mio, in Zone 9 bis 15 liegen 14 bis 32 Mio herum, am Ende bleiben 11 Mio. Die Burg nimmt etwa 18 Mio
+	"burg": ["Holzburg", 5, 200.0, "burg", "Zuerst das Tor und die Palisaden", "ww_burg"],
+	"burg_turm": ["Zwei Wachtürme", 8, 400.0, "burg", "Mit Dach und Fahne, links und rechts vom Tor", "ww_burg"],
+	"burg_gang": ["Wehrgang", 10, 300.0, "burg", "Eine Treppe führt hinauf auf die Mauer", "ww_burg"],
+	"burg_saal": ["Rittersaal", 13, 100.0, "burg", "Mit zwei Thronen für euch", "ww_burg"],
+	"burg_schleuder": ["Riesen-Schleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
+	"burg_drache": ["Holzdrache Fauchi", 21, 8.0, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
+const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
 ## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
 ## Jede Runde hat eine eigene Farbe. Wo: [Name, ab Zone, Preis, wo, wozu, Bild], die Nummer ist "glanz_" + wo. Stand: prog.wuglanz {wo: Runde}
 const GLANZ := {
@@ -133,7 +142,7 @@ func naechster(wo: String) -> String:
 
 
 func _dran(id: String) -> bool:
-	return main.unlocked_zone >= int(eintrag(id)[1])
+	return main.unlocked_zone >= int(eintrag(id)[1]) and (main.season >= BURG_AB or eintrag(id)[3] != "burg")
 
 
 ## In so viele Teile ist das Ding geteilt: Je länger man in der Zone bleibt, desto mehr. So reichen die Wünsche bis zur nächsten Zone.
@@ -184,7 +193,7 @@ func ortsname(wo: String) -> String:
 
 ## Für die Weltkarte: [Ort, Name, Bild, gekauft]
 func karte() -> Array:
-	return WALD.keys().filter(func(wo): return int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo)).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
+	return WALD.keys().filter(func(wo): return int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo) and (main.season >= BURG_AB or wo != "burg")).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
 
 
 ## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)
@@ -513,6 +522,11 @@ func selbsttest() -> Array:
 	if not offen().is_empty():
 		f.append("wunsch zu früh %s" % [offen()])
 	main.unlocked_zone = main.MAX_ZONE
+	var runde: int = main.season
+	main.season = 1
+	if "burg" in offen():
+		f.append("wunsch: Holzburg schon in Runde 1")
+	main.season = 2
 	for id in LISTE:
 		var wo: String = LISTE[id][3]
 		if naechster(wo) != id:
@@ -567,9 +581,9 @@ func selbsttest() -> Array:
 	for id in LISTE:
 		_merken(id)
 	print("WUENSCHE ", LISTE.keys().map(func(id): return "%s %s" % [id, main.fmt(preis(id))]), " Zonen-Preise ", range(6, 26).map(func(q): return main.fmt(main.zone_preis_fest(q))))
+	main.season = 1
 	if not offen().is_empty():
 		f.append("wunsch bleibt offen %s" % [offen()])
-	var runde: int = main.season
 	main.season = 2
 	main.prog.erase("wuglanz")
 	for wo in GLANZ:

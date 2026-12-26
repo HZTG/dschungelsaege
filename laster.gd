@@ -17,6 +17,8 @@ const LENK := 1.3
 const SITZ := [Vector3(-0.55, 1.03, -1.75), Vector3(0.55, 1.03, -1.75)]  # Fahrer, Beifahrer
 const TUER := [Vector3(-2.2, 0, -2.0), Vector3(2.2, 0, -2.0)]
 const HINTEN := Vector3(0, 0, 4.6)
+const LADEFLAECHE := [Vector3(-0.55, 0, 0.6), Vector3(0.55, 0, 0.6), Vector3(0, 0, 2.2)]  # Runde 204: Plätze hinten (oben auf dem Holz)
+const BODEN := 1.1             # Höhe der Ladefläche
 const RAEDER := [Vector3(-1.3, 0.55, -3.35), Vector3(1.3, 0.55, -3.35), Vector3(-1.3, 0.55, 1.8), Vector3(1.3, 0.55, 1.8), Vector3(-1.3, 0.55, 2.9), Vector3(1.3, 0.55, 2.9)]
 const AUSPUFF := Vector3(1.15, 3.9, -0.85)
 const HOF_R := 12.0
@@ -29,6 +31,9 @@ var motor: AudioStreamPlayer3D
 var hupe: AudioStreamWAV
 var fahrer := 0
 var beifahrer := 0
+var hinten: Array = []          # Runde 204: wer auf der Ladefläche mitfährt
+var helfer := -1                # Nummer des Helfers im Laster (Beruf Fahrer, fahrer.gd), -1 = keiner
+var spur: Array = []            # Host: [x, z, Drehung] seit ein Spieler losgefahren ist. Auf ihr bringt der Helfer den Laster zurück
 var menge := 0                  # Stämme auf der Ladefläche (alle)
 var speed := 0.0
 var lenk := 0.0
@@ -145,30 +150,30 @@ func _process(delta: float) -> void:
 		platziert += 1
 		_platz()
 	var me := multiplayer.get_unique_id()
-	if fahrer != me:  # Zuschauer: weich hinterher
+	if fahrer != me and not (helfer >= 0 and fahrer == 0 and multiplayer.is_server()):  # Zuschauer: weich hinterher. Fährt der Helfer, stellt ihn der Host selbst (stellen)
 		if node.position.distance_to(ziel_pos) > 20.0:
 			node.position = ziel_pos
 		var alt := node.position
 		node.position = node.position.lerp(ziel_pos, minf(1.0, delta * 10.0))
 		node.rotation.y = lerp_angle(node.rotation.y, ziel_ry, minf(1.0, delta * 10.0))
-		if fahrer != 0:
+		if faehrt():
 			speed = lerpf(speed, (node.position - alt).dot(-node.global_basis.z) / maxf(delta, 0.001), minf(1.0, delta * 5.0))
 		else:
 			speed = 0.0
-	for pid in [fahrer, beifahrer]:  # Fahrer und Beifahrer sitzen fest im Fahrerhaus
+	for pid in [fahrer, beifahrer] + hinten:  # alle sitzen fest auf ihrem Platz
 		if pid != 0 and pid != me:
 			var p = main._player(pid)
 			if p:
-				p.global_position = node.global_transform * SITZ[0 if pid == fahrer else 1]
+				p.global_position = node.global_transform * sitz(platz_von(pid))
 				p.yaw = node.rotation.y
 	if multiplayer.is_server():
 		check_t -= delta
 		if check_t <= 0.0:
 			check_t = 1.0
-			if (fahrer != 0 and main._player(fahrer) == null) or (beifahrer != 0 and main._player(beifahrer) == null):  # weg vom Spiel
-				fahrer = fahrer if main._player(fahrer) else 0
-				beifahrer = beifahrer if main._player(beifahrer) else 0
-				besetzt.rpc(fahrer, beifahrer)
+			if ([fahrer, beifahrer] + hinten).any(func(i): return i != 0 and main._player(i) == null):  # weg vom Spiel
+				besetzt.rpc(fahrer if main._player(fahrer) else 0, beifahrer if main._player(beifahrer) else 0, hinten.filter(func(i): return main._player(i) != null))
+	if multiplayer.is_server() and fahrer != 0:
+		_spur_merken()
 	if headless:
 		return
 	for i in raeder.size():
@@ -176,7 +181,7 @@ func _process(delta: float) -> void:
 		r.rotation.x -= speed * delta / 0.55
 		if i < 2:
 			r.rotation.y = lerpf(r.rotation.y, lenk * 0.45, minf(1.0, delta * 8.0))
-	if fahrer != 0:
+	if faehrt():
 		if not motor.playing:
 			motor.play()
 		motor.pitch_scale = 0.75 + absf(speed) / V_VOR * 0.9
@@ -187,8 +192,60 @@ func _process(delta: float) -> void:
 			main.chips(node.global_transform * AUSPUFF, Color(0.35, 0.35, 0.38), 2)
 	elif motor.playing:
 		motor.stop()
-	if _nah(main.local_player) and fahrer != me:
+	if _nah(main.local_player) and platz_von(me) < 0:
 		_karte()
+
+
+## Sitzt jemand am Steuer?
+func faehrt() -> bool:
+	return fahrer != 0 or helfer >= 0
+
+
+## 0 = Fahrer, 1 = Beifahrer, 2 bis 4 = Ladefläche, -1 = nicht im Laster
+func platz_von(id: int) -> int:
+	return -1 if id == 0 else 0 if id == fahrer else 1 if id == beifahrer else 2 + hinten.find(id) if id in hinten else -1
+
+
+func sitz(i: int) -> Vector3:
+	if i < 2:
+		return SITZ[i]
+	var h := BODEN
+	if menge > 0:
+		var alle: Array = main.funktionen.fuhrpark.laster_stapel()
+		h = alle[clampi(ceili(float(menge) / main.funktionen.fuhrpark.platz("laster") * alle.size()), 1, alle.size()) - 1].origin.y + 0.22
+	return LADEFLAECHE[(i - 2) % LADEFLAECHE.size()] + Vector3(0, h, 0)
+
+
+## Der Helfer sitzt am Steuer, neben dem Spieler oder hinten
+func helfer_sitz() -> Vector3:
+	return sitz(0 if fahrer == 0 else 1 if beifahrer == 0 else 2 + LADEFLAECHE.size() - 1)
+
+
+## Host: der Helfer fährt, v = Tempo mit Vorzeichen
+func stellen(t: Transform3D, v: float, delta: float) -> void:
+	node.position = t.origin
+	node.rotation = Vector3(0, t.basis.get_euler().y, 0)
+	ziel_pos = node.position
+	ziel_ry = node.rotation.y
+	speed = v
+	bewegt = true
+	send_t -= delta
+	if send_t <= 0.0:
+		send_t = 0.05 if absf(v) > 0.05 else 1.0
+		pos_sync.rpc(node.position, node.rotation.y)
+
+
+## Host: Spur des Spielers. Kreuzt er sie, fällt der Umweg weg
+func _spur_merken() -> void:
+	var p := ziel_pos if fahrer != multiplayer.get_unique_id() else node.position
+	var w := ziel_ry if fahrer != multiplayer.get_unique_id() else node.rotation.y
+	if not spur.is_empty() and Vector2(p.x - spur[-1][0], p.z - spur[-1][1]).length() < 0.8 and absf(wrapf(w - spur[-1][2], -PI, PI)) < 0.12:
+		return
+	for i in spur.size() - 6:
+		if Vector2(p.x - spur[i][0], p.z - spur[i][1]).length() < 0.8 and absf(wrapf(w - spur[i][2], -PI, PI)) < 0.15:
+			spur.resize(i + 1)
+			break
+	spur.append([p.x, p.z, w])
 
 
 func _nah(lp) -> bool:
@@ -210,13 +267,13 @@ func _stapel() -> void:
 ## true = der Spieler sitzt im Laster (dann bewegt player.gd ihn nicht selbst)
 func faehrt_mich(p, delta: float) -> bool:
 	var me := multiplayer.get_unique_id()
-	if node == null or (fahrer != me and beifahrer != me) or me == 0:
+	if node == null or platz_von(me) < 0:
 		return false
 	if fahrer == me:
 		_fahren(p, delta)
 	p.velocity = Vector3.ZERO
 	p.riding = false
-	p.global_position = node.global_transform * SITZ[0 if fahrer == me else 1]
+	p.global_position = node.global_transform * sitz(platz_von(me))
 	p.yaw = lerp_angle(p.yaw, node.rotation.y, minf(1.0, delta * 2.5))  # Kamera kommt von selbst hinter den Laster
 	p.pivot.rotation = Vector3(p.pitch, p.yaw, 0)
 	return true
@@ -261,14 +318,24 @@ func _fahren(p, delta: float) -> void:
 		req_abladen.rpc_id(1)
 
 
+## Wie weit ist p von der Karosserie weg (0 = drin)?
+func _abstand(p: Vector3) -> float:
+	var l := node.global_transform.affine_inverse() * p
+	return Vector2(maxf(absf(l.x) - 1.35, 0.0), maxf(absf(l.z) - 4.1, 0.0)).length()
+
+
 ## Steht da was (Baum, Haus, Mauer)? Spieler zählen nicht.
 func _stoesst(neu: Vector3) -> bool:
+	return steckt(Transform3D(node.global_basis, neu))
+
+
+func steckt(t: Transform3D) -> bool:
 	var space := node.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(2.9, 3.55, 7.8)  # Update 203: bis über die Bügel, damit er nirgends hineinragt
 	q.shape = bs
-	q.transform = Transform3D(node.global_basis, neu + node.global_basis * Vector3(0, 2.225, 0.15))
+	q.transform = t * Transform3D(Basis(), Vector3(0, 2.225, 0.15))
 	q.exclude = [body.get_rid()]
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")
@@ -289,8 +356,12 @@ func pos_sync(p: Vector3, ry: float) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func hupe_fx() -> void:
-	var s: int = main._sender()
-	if headless or node == null or s != fahrer:
+	if main._sender() == fahrer:
+		hupen()
+
+
+func hupen() -> void:
+	if headless or node == null:
 		return
 	var a := AudioStreamPlayer3D.new()
 	a.stream = main.sfx["hupe"]
@@ -308,11 +379,11 @@ func target(pos: Vector3) -> Array:
 	if node == null:
 		return []
 	var me := multiplayer.get_unique_id()
-	if fahrer == me or beifahrer == me:
+	if platz_von(me) >= 0:
 		return ["laster", "aus"]
 	var pp: Vector3 = main._flat(pos)
 	if pp.distance_to(main._flat(node.global_transform * HINTEN)) < 3.2:
-		return ["laster", "laden" if main.carry.get(me, 0) > 0 else "ausbau"]
+		return ["laster", "laden" if main.carry.get(me, 0) > 0 else "hinten" if faehrt() else "ausbau"]
 	for t in TUER:
 		if pp.distance_to(main._flat(node.global_transform * t)) < 2.2:
 			return ["laster", "ein"]
@@ -327,8 +398,10 @@ func prompt(t: Array) -> String:
 			return "[E] Holz auf den Laster laden (%d / %d)" % [menge, main.funktionen.fuhrpark.platz("laster")]
 		"ausbau":
 			return "[E] Holzlaster ausbauen   (%d / %d)" % [menge, main.funktionen.fuhrpark.platz("laster")]
+		"hinten":
+			return "[E] Hinten auf dem Holz mitfahren" if hinten.size() < LADEFLAECHE.size() else "Hinten ist kein Platz mehr"
 	if fahrer == 0:
-		return "[E] Einsteigen und fahren"
+		return "[E] Einsteigen und fahren" if helfer < 0 else "[E] Einsteigen und fahren, %s rutscht zur Seite" % main.berufe.fahrer.wer()
 	return "[E] Als Beifahrer mitfahren" if beifahrer == 0 else "Der Laster ist voll besetzt"
 
 
@@ -340,6 +413,8 @@ func use(t: Array) -> void:
 			req_aufladen.rpc_id(1)
 		"ausbau":
 			main.funktionen.oeffnen(main.funktionen.fuhrpark, node.global_position)
+		"hinten":
+			req_hinten.rpc_id(1)
 		_:
 			req_einsteigen.rpc_id(1)
 
@@ -352,6 +427,8 @@ func _karte() -> void:
 	s += "Vorne einsteigen, hinten Holz aus dem Rucksack aufladen.\nOhne Holz auf dem Rücken baust du ihn hinten aus.\nIm Holzhof anhalten: der Laster lädt von selbst ab."
 	if fahrer != 0:
 		s += "\n[color=#6b4a1e]Am Steuer: [b]%s[/b][/color]" % main._pname(fahrer)
+	else:
+		s += main.berufe.fahrer.karte()
 	st.fremd = [node.global_transform * Vector3(-2.0, 3.6, 0), main.icon_tex("st_truhe"), s]
 
 
@@ -363,7 +440,7 @@ func req_einsteigen() -> void:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
-	if p == null or s == fahrer or s == beifahrer or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 7.0:
+	if p == null or platz_von(s) >= 0 or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 7.0:
 		return
 	if fahrer == 0:
 		fahrer = s
@@ -372,9 +449,23 @@ func req_einsteigen() -> void:
 	else:
 		main._tell(s, "Der Laster ist schon voll besetzt.")
 		return
+	if s == fahrer:
+		_spur_merken()
 	if s == fahrer and main.carry.get(s, 0) > 0:
 		_aufladen(s)  # wer mit vollem Rucksack einsteigt, wirft das Holz gleich hinten drauf
-	besetzt.rpc(fahrer, beifahrer)
+	besetzt.rpc(fahrer, beifahrer, hinten)
+
+
+## Runde 204: oben auf dem Holz mitfahren, während ein Helfer oder ein Freund fährt
+@rpc("any_peer", "call_local", "reliable")
+func req_hinten() -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var p = main._player(s)
+	if p == null or platz_von(s) >= 0 or not faehrt() or hinten.size() >= LADEFLAECHE.size() or main._flat(p.global_position).distance_to(main._flat(node.global_transform * HINTEN)) > 6.0:
+		return
+	besetzt.rpc(fahrer, beifahrer, hinten + [s])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -386,9 +477,9 @@ func req_aussteigen() -> void:
 		fahrer = 0
 	elif s == beifahrer:
 		beifahrer = 0
-	else:
+	elif not s in hinten:
 		return
-	besetzt.rpc(fahrer, beifahrer)
+	besetzt.rpc(fahrer, beifahrer, hinten.filter(func(i): return i != s))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -440,13 +531,15 @@ func req_abladen() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func besetzt(f: int, b: int) -> void:
+func besetzt(f: int, b: int, h: Array = []) -> void:
 	var me := multiplayer.get_unique_id()
-	var war := fahrer == me or beifahrer == me
+	var vorher := platz_von(me)
+	var war := vorher >= 0
 	var vorher_f := fahrer
 	fahrer = f
 	beifahrer = b
-	var ist := fahrer == me or beifahrer == me
+	hinten = h
+	var ist := platz_von(me) >= 0
 	var lp = main.local_player
 	if fahrer != 0 and fahrer != vorher_f and fahrer != me:
 		speed = 0.0
@@ -470,9 +563,10 @@ func besetzt(f: int, b: int) -> void:
 			lp.spring.spring_length = cam_alt[0]
 			lp.spring.position.x = cam_alt[1]
 		lp.spring.remove_excluded_object(body.get_rid())
-		lp.global_position = node.global_transform * TUER[0 if vorher_f == me else 1] + Vector3(0, 0.3, 0)
+		lp.global_position = node.global_transform * (TUER[vorher] if vorher < 2 else HINTEN) + Vector3(0, 0.3, 0)
 		lp.velocity = Vector3.ZERO
-		pos_sync.rpc(node.position, node.rotation.y)  # letzte Stelle für alle
+		if vorher == 0:
+			pos_sync.rpc(node.position, node.rotation.y)  # letzte Stelle für alle
 
 
 @rpc("authority", "call_local", "reliable")
@@ -493,7 +587,8 @@ func ladung_fx(n: int, dazu: int) -> void:
 func an_neuen(id: int) -> void:
 	if node == null:
 		return
-	besetzt.rpc_id(id, fahrer, beifahrer)
+	besetzt.rpc_id(id, fahrer, beifahrer, hinten)
+	main.berufe.fahrer.an_neuen(id)
 	ladung_fx.rpc_id(id, ladung().size(), 0)
 	if bewegt:
 		pos_sync.rpc_id(id, node.position, node.rotation.y)

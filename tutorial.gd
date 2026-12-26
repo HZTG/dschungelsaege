@@ -106,7 +106,7 @@ const BUCH := [
 	 ["Holzlager", "[E] hebt Stämme auf. Ohne Holz auf dem Rücken baust du es mit [E] aus und sagst den Helfern, wie viel sie herbringen. Daneben räumt [E] Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Sie steht bei den Schubkarren. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Größer baust du sie im Fenster vom Holzlager."],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
-	 ["Holzlaster", "Er parkt am Holzhof. Hinten lädst du mit [E] Holz auf. Ohne Holz auf dem Rücken baust du ihn dort aus."],
+	 ["Holzlaster", "Er parkt am Holzhof. Hinten lädst du mit [E] Holz auf. Ohne Holz auf dem Rücken baust du ihn dort aus. Trägst du einen Helfer hin, fährt er für euch."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
 	 ["Wackel-Turm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
@@ -142,7 +142,8 @@ const BUCH := [
 	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Team-Wand, Aufgaben-Wand, Erinnerungs-Ecke und Post-Ecke. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
-	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
+	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
+	 ["Taverne", "Ab Zone 3. Bruno verkauft Getränke, die lange helfen. Schau ihn an und drück [E], dann baust du die Taverne aus: mehr Gäste, mehr Getränke, eine Glocke und eine Kuckucks-Uhr."],
 	 ["Papier und Zeitung", "Ab Zone 5 und 15. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
 	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
 	 ["Ruhmeshalle", "Ab Zone 11. Eure Rekorde als Figuren. Wer einen bricht, wird berühmt."],
@@ -199,7 +200,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
 const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
-	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
+	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
 var schritte: Array = SCHRITTE

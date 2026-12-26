@@ -348,7 +348,7 @@ func neue() -> Array:
 		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
 		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
 		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
-		["ww_sumo", "Bronze an den Spaß-Dingen", fk.spassrekorde.DINGE.keys().filter(func(wo): return fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size(), "Neben jedem großen Ding hängt eine Rekord-Tafel."]]
+		["ww_sumo", "Bronze an den Spaß-Dingen", fk.spassrekorde.DINGE.keys().filter(func(wo): return wo != "burg" and fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size() - 1, "Neben jedem großen Ding hängt eine Rekord-Tafel."]]
 
 
 func _museum_alle() -> int:

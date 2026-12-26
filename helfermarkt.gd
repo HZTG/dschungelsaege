@@ -490,6 +490,9 @@ func req_heben(i: int) -> void:
 	var p = main._player(s)
 	if i < crew().size() and crew()[i].has("exp"):
 		return
+	if main.berufe.fahrer.unterwegs(i):
+		main._tell(s, "Er ist mit dem Laster unterwegs. Warte, bis er wieder parkt.")
+		return
 	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 4.0:
 		return
 	var w: Dictionary = main.workers[i]
