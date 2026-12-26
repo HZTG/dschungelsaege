@@ -101,6 +101,7 @@ var idle_next := 6.0
 const NICKT := 4.0             # so lange kommt nichts von einem Mitspieler, dann nickt seine Figur ein
 var stille := -1.0             # Mitspieler: Sekunden seit seiner letzten Nachricht, -1 = es kam noch keine
 var laedt := true              # Mitspieler: lädt noch oder liegt am Handy im Hintergrund, dann darf er lange still sein (netzwelt.ich_lade)
+var geduld := 45.0             # und zwar so viele Sekunden, das sagt sein Rechner selbst (netzwelt.lade_geduld)
 var gesagt := true             # Mitspieler: das weiß er zuletzt von mir
 var air_t := 0.0
 var air_jump := true          # Update 51: Doppelsprung

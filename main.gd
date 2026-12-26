@@ -8472,7 +8472,7 @@ func spielstand() -> Dictionary:
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
 		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
-			"waechter_kampf": waechter.sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
+			"waechter_kampf": waechter.sichern() if waechter else {}, "nebel_lauf": waechter.lauf_sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
 func load_game() -> void:

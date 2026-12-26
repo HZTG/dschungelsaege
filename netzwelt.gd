@@ -11,7 +11,9 @@ const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
 const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
 const STILL_WEG := 8.0             # so lange kommt nichts mehr von einem Mitspieler, dann ist er weg. Kurze Haker am Handy dauern bis 2 Sekunden
-const LADE_WEG := 45.0             # solange er lädt oder sein Handy das Spiel anhält (ich_lade)
+const LADE_WEG := 45.0             # solange er zum ersten Mal lädt oder sein Handy das Spiel anhält (ich_lade)
+const LADE_KURZ := 12.0            # kürzer wird es auch auf einem schnellen Rechner nicht
+const LADEZEIT := "user://ladezeit.txt"  # der längste Stillstand beim letzten Laden in Sekunden
 const GEDULD_MS := 60000           # ENet wirft sonst schon raus, wenn dasselbe Paket ein paarmal verloren geht. Ob jemand wirklich weg ist, merkt _stille
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
@@ -42,6 +44,8 @@ var wieder := {}                   # läuft gerade ein Wieder-Hinein: {code, n, 
 var warten := false
 var warte_t := 0.0
 var gezeigt := -1
+var lade_uhr := 0                  # letztes Bild beim Laden (ms), 0 = lädt nicht
+var lade_still := 0.0              # längster Stillstand bisher
 var selbst := false                # die Meldung kommt von hier, nicht von einladen.gd
 var empfang := {}
 var angekommen := {}               # fertig empfangen, wartet aufs Prüfen
@@ -375,8 +379,8 @@ func _stille(mp: MultiplayerPeer) -> void:
 			continue
 		if p.gesagt != ich_lade_:
 			p.gesagt = ich_lade_
-			ich_lade.rpc_id(p.peer_id, ich_lade_)
-		if p.stille <= (LADE_WEG if p.laedt else STILL_WEG):
+			ich_lade.rpc_id(p.peer_id, lade_geduld(ladezeit()) if ich_lade_ else 0.0)
+		if p.stille <= (p.geduld if p.laedt else STILL_WEG):
 			continue
 		_sag("STILL %d seit %.1f s" % [p.peer_id, p.stille])
 		if not multiplayer.is_server():
@@ -385,12 +389,38 @@ func _stille(mp: MultiplayerPeer) -> void:
 		leitung_kappen(mp, p.peer_id)
 
 
+## Jeder Rechner weiß vom letzten Mal, wie lange er beim Laden am Stück steht. Doppelt so lange plus etwas Luft warten die anderen
+static func lade_geduld(steht: float) -> float:
+	return LADE_WEG if steht <= 0.0 else clampf(steht * 2.0 + 4.0, LADE_KURZ, LADE_WEG)
+
+
+static func ladezeit() -> float:
+	return FileAccess.get_file_as_string(LADEZEIT).to_float() if FileAccess.file_exists(LADEZEIT) else 0.0
+
+
+func _lade_messen() -> void:
+	var jetzt_ := Time.get_ticks_msec()
+	if main.menues and is_instance_valid(main.menues.lade_ebene):
+		if lade_uhr > 0:
+			lade_still = maxf(lade_still, (jetzt_ - lade_uhr) / 1000.0)
+		lade_uhr = jetzt_
+	elif lade_uhr > 0:
+		if main.in_game:   # abgebrochen zählt nicht
+			var f := FileAccess.open(LADEZEIT, FileAccess.WRITE)
+			if f:
+				f.store_string("%.2f" % maxf(0.1, lade_still))
+		lade_uhr = 0
+		lade_still = 0.0
+
+
 ## Solange jemand lädt (am Handy bis zu 30 Sekunden am Stück) oder sein Handy das Spiel anhält, antwortet er nicht und fliegt trotzdem nicht raus
 @rpc("any_peer", "reliable")
-func ich_lade(ja: bool) -> void:
+func ich_lade(sek: float) -> void:
+	var ja := sek > 0.0
 	var p = main._player(multiplayer.get_remote_sender_id())
 	if p:
 		p.laedt = ja
+		p.geduld = clampf(sek, LADE_KURZ, LADE_WEG)
 		p.stille = minf(p.stille, 0.0)
 		_sag("LAEDT %d %s" % [p.peer_id, ja])
 
@@ -400,7 +430,7 @@ func _notification(was: int) -> void:
 		for p in main.players_node.get_children():
 			if p.peer_id in multiplayer.get_peers() and (multiplayer.is_server() or p.peer_id == 1):
 				p.gesagt = true   # danach sagt _stille von selbst wieder Bescheid
-				ich_lade.rpc_id(p.peer_id, true)
+				ich_lade.rpc_id(p.peer_id, LADE_WEG)
 		multiplayer.multiplayer_peer.host.flush()
 
 
@@ -811,6 +841,7 @@ func _hinstellen(pos: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	_lade_messen()
 	if Time.get_ticks_msec() < platz_bis and main.in_game and main.local_player and main.local_player.position.y < platz.y - 0.5 \
 			and main._flat(main.local_player.position).distance_to(main._flat(platz)) < 3.0:
 		main.local_player.position.y = platz.y + 0.3
@@ -934,6 +965,8 @@ func _spuren(delta: float) -> void:
 
 func selbsttest() -> Array:
 	var f := KOPIE.selbsttest()
+	if [0.0, 1.0, 9.0, 40.0].map(lade_geduld) != [LADE_WEG, LADE_KURZ, 22.0, LADE_WEG]:
+		f.append("Netzwelt: Geduld beim Laden")
 	_marke_schreiben("ABC-234", 999)
 	var m := _marke_lesen()
 	if m.get("code", "") != "ABC-234" or int(m.get("v", 0)) != 999 or FileAccess.file_exists(MARKE):

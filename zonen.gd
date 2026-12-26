@@ -903,6 +903,8 @@ func licht(day: float) -> void:
 
 ## Update 188: vor dem Alten Baum lichtet sich der Nebel, damit man sein Gesicht gut sieht. 1 = voller Nebel
 func _lichtung() -> float:
+	if zone_jetzt == 20 and main.draussen:   # Update 205: vom Holzwal aus sah man nur weiße Kronen
+		return main.draussen.spaet.dinge[20].klar()
 	if zone_jetzt != 17 or main.draussen == null:
 		return 1.0
 	var b: Node3D = main.draussen.spaet.dinge[17].node
