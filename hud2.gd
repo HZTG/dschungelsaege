@@ -299,6 +299,10 @@ var leiste_a := 1.0
 
 func _geld_tick() -> void:
 	var m = main
+	if m.unlocked_zone < 2 and not m.tut_flags.get("sold", false):  # Runde 201: das Tagesgeschenk am Anfang ist kein Verdienst
+		last_money = m.money
+		rate_lbl.text = ""
+		return
 	if last_money < 0.0:
 		last_money = m.money
 	if m.money > last_money:

@@ -106,7 +106,7 @@ func _erster_affe() -> void:
 	var a: Dictionary = main.prog.get("anfang", {})
 	var nest: Node = main.draussen.spaet.nest
 	var zweiter: bool = a.get("affe", false) and nest.sucht()  # Zone 1, Minute 16: der Dieb, der zu seinem Nest läuft
-	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or main.anfangs_ruhe() or phase != "" or not main.tutor.fertig():
 		return
 	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
 		a["affe"] = true
@@ -824,7 +824,8 @@ func selbsttest() -> Array:
 func _affe_test() -> Array:
 	var lp = main.local_player
 	var me: int = main._my_id()
-	var alt := [main.prog.get("anfang"), main.unlocked_zone, int(main.cfg.tut), lp.global_position, main.day_time, main.monkeys.map(func(m): return [m.state, m.pos, m.hold, m.victim]), main.carry.get(me, 0)]
+	var alt := [main.prog.get("anfang"), main.unlocked_zone, int(main.cfg.tut), lp.global_position, main.day_time, main.monkeys.map(func(m): return [m.state, m.pos, m.hold, m.victim]), main.carry.get(me, 0), main.prog.get("spielzeit", 0.0)]
+	main.prog["spielzeit"] = 60.0
 	main.prog["anfang"] = {"da": [], "offen": true}
 	main.unlocked_zone = 1
 	main.tutor.setze(999)
@@ -836,6 +837,14 @@ func _affe_test() -> Array:
 	affe_t = 0.0
 	main.carry[me] = 0
 	_erster_affe()
+	main.carry[me] = 3
+	_erster_affe()  # Runde 201: die ersten zehn Minuten bleibt er weg, der Goldbaum auch
+	var gold: float = main.gold_acc
+	main._specials_tick(0.01)
+	var gold_ruht: bool = main.gold_acc == gold
+	main.prog["spielzeit"] = main.ANFANGS_RUHE
+	main.carry[me] = 0
+	_erster_affe()
 	var ohne: int = jagt.call()
 	main.carry[me] = 3
 	_erster_affe()
@@ -845,7 +854,7 @@ func _affe_test() -> Array:
 	main.monkeys[0].merge({"hold": false, "state": "wander"}, true)
 	affe_t = 0.0
 	_erster_affe()
-	var f := [] if [ohne, mit, jagt.call()] == [0, 1, 0] else ["anfang: erster Affe %s" % [[ohne, mit, jagt.call()]]]
+	var f := [] if gold_ruht and [ohne, mit, jagt.call()] == [0, 1, 0] else ["anfang: erster Affe %s, Goldbaum ruht %s" % [[ohne, mit, jagt.call()], gold_ruht]]
 	if alt[0] == null:
 		main.prog.erase("anfang")
 	else:
@@ -858,6 +867,7 @@ func _affe_test() -> Array:
 		var a: Array = alt[5][i]
 		main.monkeys[i].merge({"state": a[0], "pos": a[1], "hold": a[2], "victim": a[3]}, true)
 	main.carry[me] = alt[6]
+	main.prog["spielzeit"] = alt[7]
 	affe_t = AFFE_AB
 	return f
 

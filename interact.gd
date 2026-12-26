@@ -641,7 +641,7 @@ func _wald(lp: Node, pos: Vector3) -> Dictionary:
 	var hit: Dictionary = lp._aim(4.0)
 	if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
 		var i: int = hit.collider.get_meta("tree_index")
-		if main.holz2 and main.holz2.darf_ritzen(i, pos):
+		if main.holz2 and not main.meld._lernt() and main.holz2.darf_ritzen(i, pos):  # Runde 201: in der Einführung lenkt es ab
 			return {"key": ["h2", "ritzen", i], "p": hit.position, "kreuz": true}
 	var fw := richtung() if not lp.mob else (richtung() + Vector3(0, -0.6, 0)).normalized()
 	if main.welt3 and fw.y < -0.05:
