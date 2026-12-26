@@ -166,12 +166,49 @@ func _host_tick(delta: float) -> void:
 		spawn_acc = 4.0
 		var nz: int = main.unlocked_zone + 1
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
-			main._spawn_random_special("waechter", waechter_pos(nz))
+			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
+	var wid := _waechter_id()
+	if wid >= 0 and main.specials[wid].has("wartet") and not trick._leute(main.specials[wid], 40.0).is_empty():
+		main.specials[wid].erase("wartet")
+		main.specials[wid].last = Time.get_ticks_msec()
 	_angriff(delta)
 	_schild(delta)
 	trick.host_tick(delta)
 	if exp_ende > 0.0 and _now() >= exp_ende:
 		_exp_schluss(false)
+
+
+## Runde 203, für den Spielstand (prog.waechter_kampf): wie viel Leben er noch hat (0 bis 1), der laufende Trick oder Schild, wann der nächste kommt
+func sichern() -> Dictionary:
+	var id := _waechter_id()
+	if id < 0:
+		return main.prog.get("waechter_kampf", {})   # gerade geladen, er steht noch nicht
+	var s: Dictionary = main.specials[id]
+	return {"z": int(s.zone) + 1, "hp": float(s.hp) / float(s.max), "acc": schild_acc, "knoten": knoten_ids().map(func(k):
+		var kn: Dictionary = main.specials[k]
+		return [kn.pos.x, kn.pos.y, kn.pos.z, float(kn.hp) / float(kn.max), int(kn.boss)])}.merged(trick.sichern(knoten_ids()))
+
+
+## Host: nach dem Laden geht der Kampf dort weiter, wo er war. Er heilt nicht und spielt nichts aus, bis wieder jemand vor ihm steht
+func _weiterkaempfen(id: int, nz: int) -> void:
+	var k: Dictionary = main.prog.get("waechter_kampf", {})
+	main.prog.erase("waechter_kampf")
+	if int(k.get("z", 0)) != nz or float(k.get("hp", 0.0)) <= 0.0:
+		return
+	var s: Dictionary = main.specials[id]
+	s["wartet"] = true
+	main.spawn_special.rpc(id, "waechter", 0, s.pos, s.max, s.max * minf(1.0, float(k.hp)))
+	schild_acc = float(k.get("acc", 0.0))
+	var mx: float = main.zone_hp(maxi(1, int(s.zone)))
+	var neu := []
+	for kn in k.get("knoten", []):
+		var voll := mx * (0.6 if int(kn[4]) == 1 else 0.5)
+		neu.append(main.next_special)
+		main.spawn_special.rpc(main.next_special, "knoten", int(kn[4]), Vector3(kn[0], kn[1], kn[2]), voll, voll * float(kn[3]))
+		main.next_special += 1
+	trick.laden(id, k, neu)
+	if not trick.laeuft() and not neu.is_empty():
+		schild_fx.rpc(true)
 
 
 func _angriff(delta: float) -> void:
@@ -973,6 +1010,73 @@ func selbsttest_schild() -> String:
 	var arten: String = trick.selbsttest(id)
 	if arten != "":
 		return arten
+	var laden_ := _selbsttest_laden()
+	if laden_ != "":
+		return laden_
 	if main.zone_kosten(maxi(AB_ZONE, main.unlocked_zone + 1)) != 0.0:
 		return "zone kostet noch"
 	return ""
+
+
+## Selbsttest: jeden Trick und den Wurzel-Schild speichern, neu laden und zu Ende bringen. Ohne die Angaben (alter Stand) steht er mit vollem Leben da
+func _selbsttest_laden() -> String:
+	var her: Vector3 = main.local_player.global_position
+	var fehler := ""
+	for a in trick.ARTEN.keys() + ["alt"]:
+		var id := _waechter_id()
+		var s: Dictionary = main.specials[id]
+		main.local_player.global_position = s.pos + Vector3(0, 1, 7)
+		trick.erzwungen = [a] if a != "alt" else []
+		trick.zuletzt = {}
+		s.hp = s.max * 0.4
+		if a == "wurzel":
+			schild_hoch(id)
+		elif a != "alt":
+			trick.start(id)
+		var war := [trick.art, trick.n, trick.orte.size(), knoten_ids().size()]
+		var k: Dictionary = JSON.parse_string(JSON.stringify(sichern()))
+		if not main.netzwelt.KOPIE._passt({"waechter_kampf": k}, main.netzwelt.KOPIE.FORM):
+			fehler = "%s: Kopie für Freunde passt nicht %s" % [a, k]
+		for weg in knoten_ids() + [id]:
+			main.fell_special(weg, Vector3.FORWARD)
+		trick.ende()
+		schild_an = false
+		trick.verdutzt = 0.0
+		if a != "alt":
+			main.prog["waechter_kampf"] = k
+		main.local_player.global_position = s.pos + Vector3(300, 1, 0)
+		spawn_acc = 0.0
+		_host_tick(0.01)
+		id = _waechter_id()
+		if id < 0:
+			return "%s: nach dem Laden steht keiner da" % a
+		s = main.specials[id]
+		if a == "alt":
+			if s.hp != s.max or s.has("wartet"):
+				fehler = "alter Stand: Leben %.2f" % (s.hp / s.max)
+			break
+		if absf(s.hp / s.max - 0.4) > 0.001 or [trick.art, trick.n, trick.orte.size(), knoten_ids().size()] != war or schild_an != (war[0] != "" or war[3] > 0) or main.prog.has("waechter_kampf"):
+			fehler = "%s nach dem Laden: Leben %.2f, %s statt %s" % [a, s.hp / s.max, [trick.art, trick.n, trick.orte.size(), knoten_ids().size()], war]
+		trick._process(60.0)
+		trick.host_tick(60.0)
+		if trick.art != war[0]:
+			fehler = "%s wartet nicht, bis jemand da ist" % a
+		main.local_player.global_position = s.pos + Vector3(0, 1, 7)
+		_host_tick(0.01)
+		if s.has("wartet"):
+			fehler = "%s wartet immer noch" % a
+		for schritt in 80:
+			if trick.art == "":
+				break
+			trick._vormachen(s, main.local_player)
+			trick.t += 0.3
+			trick.host_tick(0.3)
+		if trick.art != "" or a != "wurzel" and war[0] != "" and trick.verdutzt <= 0.0:
+			fehler = "%s geht nach dem Laden nicht auf" % a
+		if fehler != "":
+			break
+	trick.erzwungen = []
+	trick.n_trick = 0
+	trick.verdutzt = 0.0
+	main.local_player.global_position = her
+	return fehler

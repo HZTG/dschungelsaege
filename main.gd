@@ -837,6 +837,10 @@ func _ready() -> void:
 			var sz: Node = load("res://sonder_zweit.gd").new()
 			sz.main = self
 			add_child(sz)
+		elif arg == "--netzzwei":  # Runde 203: Uhr, langsames Laden, kurze Haker und Abstürze zu zweit
+			var nz: Node = load("res://netz_zweit.gd").new()
+			nz.main = self
+			add_child(nz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -3851,7 +3855,7 @@ func _specials_tick(delta: float) -> void:
 		var now := Time.get_ticks_msec()
 		for id in specials:
 			var s: Dictionary = specials[id]
-			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000:
+			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000 and not s.has("wartet"):
 				s.hp = minf(s.max, s.hp + s.max * 0.02)
 				set_special_hp.rpc(id, s.hp)
 
@@ -7048,11 +7052,14 @@ func notify(msg: String) -> void:
 @rpc("authority", "unreliable")
 func sync_time(t: float, uhr: float) -> void:
 	day_time = t
-	if absf(uhr - zeit()) > 1.0:
-		uhr_ab += uhr - zeit()
+	# Runde 203: Unterwegs oder hinter dem Ladebild wird eine Meldung nur älter. Die frischeste der letzten acht stimmt also am besten
+	uhr_proben = (uhr_proben + [uhr - Time.get_unix_time_from_system()]).slice(-8)
+	uhr_ab = uhr_proben.max()
 
 
 var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
+var uhr_proben := []
+var uhr_takt := 0
 
 
 ## Echte Uhrzeit des Gastgebers. Was im Spielstand steht (Beete, Expeditionen), misst seine Uhr.
@@ -8136,7 +8143,8 @@ func _server_tick(delta: float) -> void:
 			pos.append(m.pos)
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
-		if Engine.get_process_frames() % 30 == 0:
+		uhr_takt += 1
+		if uhr_takt % 10 == 0:   # nicht nach Bildern zählen: zusammen mit dem Affen-Takt konnte das je nach Bildrate ausfallen
 			sync_time.rpc(day_time, zeit())
 
 
@@ -8412,7 +8420,8 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand()}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
+			"waechter_kampf": waechter.sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
 func load_game() -> void:
@@ -12340,6 +12349,7 @@ func _selftest() -> void:
 			var sch117: String = waechter.selbsttest_schild()  # Update 117: Wurzel-Schild, Zone ohne Geld
 			if sch117 != "":
 				w6f.append("schild " + sch117)
+			wid72 = waechter._waechter_id()   # nach dem Laden steht dort ein neuer
 			waechter.on_fell(specials[wid72], "Test")
 			fell_special.rpc(wid72, Vector3.FORWARD)
 			if waechter.blockiert(wz72 + 1):
