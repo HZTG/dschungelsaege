@@ -455,7 +455,7 @@ func req(was: String, i: int) -> void:
 				s.fang = {"n": 0, "w": atan2(o.z, o.x), "ri": 1, "v": 5.6}
 				_senden()
 		"erwischt":
-			if s.fang.is_empty() or _fang_t() < 0.8 or not _bei(peer, fang_ort(_fang_t()), 4.0):
+			if s.fang.is_empty() or _fang_t() < 0.8 or not _bei(peer, fang_ort(_fang_t()), 4.0 + float(s.fang.v)):  # eine Sekunde Verzögerung im Netz ist erlaubt, sonst fängt ein Freund mit lahmer Leitung ihn nie
 				return
 			var o := fang_ort(_fang_t()) - FEUER
 			s.fang = {"n": int(s.fang.n) + 1, "w": atan2(o.z, o.x), "ri": -int(s.fang.ri), "v": float(s.fang.v) + 0.7}
