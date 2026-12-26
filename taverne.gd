@@ -710,7 +710,7 @@ func _karte(z: Array) -> void:
 		if a.is_empty():
 			s += "Hat gerade keinen Wunsch."
 		elif bool(a.fertig):
-			s += "Erledigt! " + fk.naechte_text(str(main.prog.get("taverne", {}).get("tag", "")))
+			s += tr("Erledigt!") + " " + fk.naechte_text(str(main.prog.get("taverne", {}).get("tag", "")))
 		else:
 			s += "%s\nLohn: [b]%s[/b] und +1 Ruf" % [auftrag_text(a), main.fmt(lohn(a))]
 		wp = (gaeste[int(z[1])].n as Node3D).global_position + Vector3(0, 2.4, 0)
