@@ -68,6 +68,7 @@ var kuckuck: Node3D
 var kuckuck_t := 0.0          # so lange schaut er noch heraus
 var feier_t := 0.0            # nach dem Seil: Musik und volles Haus, auch am Tag
 var uhr_frei := 0.0           # Host
+var bezahlt := {}             # Host: was gerade bezahlt wurde -> bis wann (ms) zählt es nicht noch einmal
 var zeit_alt := -1.0
 var leuchter: Array = []      # Lichter an Spielern mit Glüh-Limo
 
@@ -151,6 +152,8 @@ func req_trinken(i: int) -> void:
 	if main.money < p:
 		main._tell(s, "Bruno: \"%s kostet %s.\"" % [d.name, main.fmt(p)])
 		return
+	if _doppelt("%d|%s" % [s, d.key]):
+		return
 	main.money -= p
 	var sek: float = float(d.sek) * dauer_mult()
 	fk.buff(s, d.key, sek)
@@ -160,10 +163,21 @@ func req_trinken(i: int) -> void:
 		leucht_fx.rpc(s, sek)
 
 
+## Host: zweimal schnell [E] kostete doppelt und brachte nichts dazu, ein Getränk hält ja nie länger als eines
+func _doppelt(was: String) -> bool:
+	var jetzt := Time.get_ticks_msec()
+	if jetzt < int(bezahlt.get(was, 0)):
+		return true
+	bezahlt[was] = jetzt + 1500
+	return false
+
+
 ## Glüh-Limo: ein kleines Licht am Spieler, alle sehen es
 @rpc("authority", "call_local", "reliable")
 func leucht_fx(s: int, sek: float) -> void:
 	var p = main._player(s)
+	if p:
+		p.set_meta("leuchtet", true)
 	if headless or p == null:
 		return
 	var alt: Node = p.get_node_or_null("Leuchten")
@@ -189,6 +203,14 @@ func fuer_neue(id: int) -> void:
 			leucht_fx.rpc_id(id, s, float(main.buffs[s].leucht) - Time.get_ticks_msec() / 1000.0)
 
 
+## Host: nach dem Laden oder Wiederkommen läuft die Glüh-Limo weiter, seine Figur ist aber neu und noch dunkel
+func _nachleuchten() -> void:
+	for s in main.buffs:
+		var p = main._player(s)
+		if p and not p.has_meta("leuchtet") and main._srv_buff(s, "leucht"):
+			leucht_fx.rpc(s, float(main.buffs[s].leucht) - Time.get_ticks_msec() / 1000.0)
+
+
 ## Host: steht der Spieler wirklich in der Taverne?
 func _hier(s: int) -> bool:
 	var p = main._player(s)
@@ -204,6 +226,8 @@ func req_runde() -> void:
 	var p := runde_preis()
 	if main.money < p:
 		main._tell(s, main.geld_fehlt(p))
+		return
+	if _doppelt("runde"):
 		return
 	main.money -= p
 	for q in main.players_node.get_children():
@@ -521,6 +545,8 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server() and fk.naechte(str(main.prog.get("taverne", {}).get("tag", ""))) == 0 and platziert > 0:
 		tav()
 		main.sync_prog.rpc(main.prog)
+	if multiplayer.is_server():
+		_nachleuchten()
 	feier_t = maxf(0.0, feier_t - delta)
 	if headless:
 		return
@@ -770,12 +796,20 @@ func _stufe_test(i: int) -> Array:
 		2:
 			var r := ruf()
 			req_runde()
+			var rest: float = main.money
+			req_runde()
+			if main.money != rest:
+				f.append("taverne runde doppelt bezahlt")
+			bezahlt = {}
 			req_runde()
 			if not main._srv_buff(1, "punsch") or ruf() != r + 1:
 				f.append("taverne runde: ruf %d nach %d" % [ruf(), r])
 		3:
 			req_trinken(4)
-			if not main._srv_buff(1, "leucht"):
+			var figur = main._player(1)
+			figur.remove_meta("leuchtet")  # wie nach dem Laden: die Wirkung läuft, die Figur ist neu
+			_nachleuchten()
+			if not main._srv_buff(1, "leucht") or not figur.has_meta("leuchtet"):
 				f.append("taverne glüh-limo")
 			req_uhr()
 			if feier_t > 0.0:
