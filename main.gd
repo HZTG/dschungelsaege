@@ -13055,6 +13055,8 @@ func _shot() -> void:
 		berufe.posen(shot_posen)
 	if "--u120check" in args and berufe:
 		await berufe.check()
+	if "--fahrercheck" in args and berufe:  # Runde 204: steht etwas auf dem Weg vom Laster?
+		await berufe.fahrer.check()
 	if "--u106check" in args and helfer2:
 		await get_tree().create_timer(10.0).timeout
 		for z in helfer2.pruef():
@@ -16902,6 +16904,8 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if berufe.fahrer.unterwegs(k) and berufe.tick(k, w, hw, delta):  # Runde 204: erst heimfahren, dann hört er wieder auf andere
+			continue
 		if trupp.tick(k, w, hw, delta):  # Update 149: hackt an einem markierten Baum mit
 			continue
 		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
@@ -16997,6 +17001,9 @@ func _workers_tick(delta: float) -> void:
 					continue
 				w.erase("tz")
 				if _worker_walk(w, w.goal, delta, POST_SPEED):
+					if berufe.fahrer.annehmen(w):  # Runde 204: das Geld kommt, wenn der Laster damit am Holzhof ist
+						w.state = 0
+						continue
 					var got: float = holzhof.ankunft(1, 1, float(w.val) * mill_mult() * money_mult(), "helfer", w.goal)  # Update 105
 					money += got
 					prog["post_earned"] = float(prog.get("post_earned", 0.0)) + got
@@ -23233,7 +23240,7 @@ func _hw_delivery(from: Vector3) -> Vector3:
 			if d < bd:
 				bd = d
 				best = _flat(sp)
-	return best
+	return berufe.fahrer.naeher(from, best)
 
 
 @rpc("any_peer", "call_local", "reliable")

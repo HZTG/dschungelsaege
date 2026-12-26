@@ -612,7 +612,7 @@ func _optionen() -> Array:
 	return o
 
 
-## Helfer verteilen wie ein Spieler: 0-2 Fäller in der aktuellen Zone, 3 Säger, 4 Erkundung, 5 Träger
+## Helfer verteilen wie ein Spieler: 0-2 Fäller in der aktuellen Zone, 3 Säger, 4 Erkundung, 5 Träger, 6 Fahrer
 func _helfer_jobs() -> void:
 	var hw: Array = main.prog.get("hw", [])
 	var z := _zone()
@@ -637,6 +637,8 @@ func _helfer_jobs() -> void:
 			main.hmarkt.traeger.erase(k)
 		elif k == 5 and main.hw_job(h) != "traeger":
 			main.berufe.setzen(k, "traeger")
+		elif k == 6 and main.hw_job(h) != "fahrer" and main.unlocked_zone >= 2 and main.baustellen.steht("holzhof"):  # Update 204
+			main.berufe.setzen(k, "fahrer")
 
 
 func _waechter() -> void:

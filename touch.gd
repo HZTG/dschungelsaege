@@ -311,7 +311,7 @@ func _sonder() -> Array:
 	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
 	if sp:
 		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
-	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
+	if m.laster and m.laster.platz_von(ich) >= 0:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
 		var heizt: bool = m.draussen.bahn.platz_von(ich) < 3
@@ -526,7 +526,7 @@ func _sicht_folgen() -> void:
 ## Am Steuer steht die Kamera hinter dem Laster, am Fernrohr im Rohr
 func _eigene_kamera() -> bool:
 	var m = main
-	return (m.laster and m._my_id() in [m.laster.fahrer, m.laster.beifahrer]) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
+	return (m.laster and m.laster.platz_von(m._my_id()) >= 0) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
 
 
 ## Vor einem Automaten oder Tisch: dort hängen Schilder, die nichts verdecken darf (meldungen.gd, tutorial.gd)
