@@ -1135,7 +1135,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0) * (1.2 if has_buff("hopser") else 1.0)  # Update 204: Hüpf-Brause
 
 
 func tool_stand() -> String:

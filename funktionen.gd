@@ -155,9 +155,9 @@ var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer finde
 var _mats := {}
 
 const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
-	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm", "zusammen": "Zusammen stark", "handschlag": "Handschlag"}
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm", "zusammen": "Zusammen stark", "handschlag": "Handschlag", "hopser": "Hüpf-Brause", "leucht": "Glüh-Limo"}
 const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
-	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
+	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne",

@@ -102,6 +102,7 @@ func _host() -> void:
 		return
 	await _warte(6.0)
 	await _gleichzeitig()
+	await _haeuser()
 	await _leitung()
 	await _absturz()
 	await _wieder_da()
@@ -144,6 +145,45 @@ func _gleichzeitig() -> void:
 	for g in alle.slice(1):
 		var st = await _sieht(g, "[main.funktionen.fuhrpark.platz(\"laster\"), main.funktionen.fuhrpark.platz(\"karre\")]")
 		_pruef(st == [fp.platz("laster"), fp.platz("karre")], "%s sieht die Stufe vom Laster: %s" % [main._pname(g), st])
+
+
+## Update 204: Gäste bauen Taverne und Badehaus aus, baden, läuten und ziehen am Seil
+func _haeuser() -> void:
+	var alle := [1] + Array(multiplayer.get_peers())
+	var ada := _nr("Ada")
+	var ben := _nr("Ben")
+	var tav: Node = fk.taverne
+	var bad: Node = fk.badehaus
+	main.prog["lager"] = {"st": 5}
+	for m in [tav, bad]:
+		var st: Node = m.stufen
+		main.prog.get_or_add("hausst", {})[st.key] = 0
+		main.wood_store = st.HOLZ[1]
+		main.money = st.preis()
+		await _tu(alle, str(main.get_path_to(st)), "req_ausbau")
+		_pruef(st.stufe() == 1 and main.money < 1.0 and main.wood_store == 0, "vier bauen %s zugleich aus, bezahlt wird eine Stufe: %d" % [st.titel, st.stufe()])
+		var z = await _sieht(ada, "[fk.%s.stufen.stufe(), fk.%s.stufen.gezeigt]" % [st.key, st.key])
+		_pruef(z == [1, 1], "Ada sieht %s auf Stufe 1: %s" % [st.titel, z])
+	main.prog.hausst = {"taverne": 5, "badehaus": 4}
+	main.sync_prog.rpc(main.prog)
+	var vorn: Vector3 = bad.node.global_transform * Vector3(0, 0.3, -4.2)
+	los.rpc_id(ada, str(main.get_path_to(bad)), "req_dusche", [0], vorn)
+	await _tu([ben], str(main.get_path_to(bad)), "req_dusche", [1], vorn)
+	_pruef(bad.wer == [ada, ben] and bad.lauf.all(func(x): return x > 0.0), "Ada duscht, Ben sitzt zugleich in der Wanne: %s" % [bad.wer])
+	await _warte(5.0)
+	var sauber = await _sieht(ben, "main.has_buff('sauber')")   # das Baden selbst läuft ohne Fenster nicht, das Aussteigen prüft der Selbsttest
+	_pruef(sauber == true, "Ben ist nach der Wanne sauber")
+	main.money = 1e12
+	var platz: Vector3 = tav.node.global_transform * Vector3(-0.3, 0.3, -3.6)
+	await _tu([ada], str(main.get_path_to(tav)), "req_runde", [], platz)
+	var trinkt = await _sieht(ben, "main.has_buff('punsch')")
+	_pruef(trinkt == true, "Ada gibt eine Runde aus, auch Ben bekommt ein Getränk")
+	await _tu([ben], str(main.get_path_to(tav)), "req_uhr", [], platz)
+	var feiert = await _sieht(ada, "fk.taverne.feier_t > 0.0")
+	_pruef(feiert == true, "Ben zieht am Seil, auch bei Ada wird gefeiert")
+	await _tu([ada], str(main.get_path_to(tav)), "req_trinken", [4], platz)
+	_pruef(main.buffs.get(ada, {}).has("leucht"), "Ada trinkt Glüh-Limo")
+	main.money = 500.0
 
 
 ## Wie viel schickt der Host je Gast, und wie lange rechnet er an einem Bild?
@@ -223,6 +263,8 @@ func _wieder_da() -> void:
 	_pruef(main._pname(ada) == "Ada" and int(main.inv.get(ada, {}).get("stuhl", 0)) == 3, "Ada hat ihren Namen und ihren Rucksack wieder")
 	var s = await _sieht(ada, "[main.my_name, main.my_inv.get(\"stuhl\", 0), main.carry.get(ich, 0), main.money, main.unlocked_zone, main.bag_level, main.u(\"taschen\")]")
 	_pruef(s is Array and s.slice(0, 3) == ["Ada", 3, 2] and absf(s[3] - main.money) < 1.0 and s.slice(4) == [15, main.bag_level, main.u("taschen")], "Ada sieht ihre Sachen und den Stand der Welt: %s" % [s])
+	s = await _sieht(ada, "[fk.taverne.stufen.gezeigt, fk.badehaus.stufen.gezeigt]")
+	_pruef(s == [5, 4], "Ada sieht nach dem Wiederkommen alle Stufen von Taverne und Badehaus: %s" % [s])
 	s = await _sieht(ada, "main.holz2.riesen[9001].tr")
 	_pruef(s == [cleo], "Ada sieht, wer den Riesenstamm trägt: %s" % [s])
 	s = await _sieht(ada, "fk.team.quatsch.tun.get(%d, {}).get(\"art\", \"\")" % cleo)
