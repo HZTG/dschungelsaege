@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 202
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221935  ms: 3450
-Welt gebaut in 9787 ms
+Bäume: 221935  ms: 4480
+Welt gebaut in 11260 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9924' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9925' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -57,20 +57,6 @@ WARNING: Adding 'Head' as child to '@Node3D@9992' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@9987' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -608,6 +594,10 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 1 "Affen-Hütchen" bei=Halle/@Node3D@60/@Label3D@202 pos=35,2.6,255 zeile=34cm k=1.40 brett=2.41x0.46 art=hell
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -662,12 +652,18 @@ SCHRIFT 17 "0/0" bei=@Node3D@2624/station_erfinder/Tisch_werkbank/@Node pos=25,0
 SCHRIFT 18 "0/0" bei=@Node3D@2624/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,309 zeile=8cm k=1.00 brett=- art=hell
 SCHRIFT 19 "0/0" bei=@Node3D@2624/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,309 zeile=8cm k=1.00 brett=- art=hell
 SCHRIFT 20 "0/0" bei=@Node3D@2624/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,307 zeile=8cm k=1.00 brett=- art=hell
-SCHRIFT 21 "Bambus/0 / 8" bei=Aufgaben/@Node3D@2879/@Node3D@2880/@Label3D@2882 pos=-7,1.9,260 zeile=9cm k=1.00 brett=- art=eigen
+SCHRIFT 21 "Bananen/0 / 4" bei=Aufgaben/@Node3D@2879/@Node3D@2880/@Label3D@2882 pos=-7,1.9,260 zeile=9cm k=1.00 brett=- art=eigen
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHRIFT 22 "Bambus/0 / 9" bei=Aufgaben/@Node3D@2879/@Node3D@2886/@Label3D@2888 pos=-6,2.0,259 zeile=9cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 22 "Bambus/0 / 8" bei=Aufgaben/@Node3D@2879/@Node3D@2886/@Label3D@2888 pos=-6,2.0,259 zeile=9cm k=1.00 brett=- art=eigen
 SCHRIFT 23 "MUSEUMS-FUNDE" bei=RohstoffRegal/@Label3D@4883 pos=36,0.9,277 zeile=9cm k=1.00 brett=- art=hell
 SCHRIFT 24 "leer" bei=Grundstueck0/@Node3D@5010/@Node3D@5017/@MeshInstan pos=-16,0.4,246 zeile=12cm k=2.10 brett=0.30x0.16 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 25 "leer" bei=Grundstueck0/@Node3D@5010/@Node3D@5042/@MeshInstan pos=-13,0.4,251 zeile=12cm k=2.10 brett=0.30x0.16 art=papier
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -678,11 +674,15 @@ SCHRIFT 29 "ANGLER/noch/frei" bei=ZunftTafel/@Label3D@5273 pos=-6,1.4,313 zeile=
 SCHRIFT 30 "Diese Falter fliegen nachts um die Lichter." bei=Schaukasten/@Label3D@5304 pos=5,1.7,282 zeile=8cm k=1.44 brett=1.56x1.00 art=hell
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 31 "Diese Pilze leuchten nachts im Wald." bei=Schaukasten/@Label3D@5305 pos=5,1.0,282 zeile=8cm k=1.44 brett=1.56x1.00 art=hell
 SCHRIFT 32 "Holz" bei=Rangtafel/@MeshInstance3D@5399/@Label3D@5409 pos=21,2.7,263 zeile=15cm k=1.00 brett=- art=eigen
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 33 "Tief im/Dschungel" bei=Rangtafel/@MeshInstance3D@5400/@Label3D@5464 pos=15,0.8,263 zeile=9cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -748,29 +748,24 @@ SCHRIFT 71 "Wohnen" bei=CampPlatz/@Node3D@10593/@Label3D@10603 pos=-5,4.3,240 ze
 SCHRIFT 72 "ZONE 2" bei=Tor2_0/@MeshInstance3D@10662/@Label3D@10663 pos=95,5.9,305 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
 SCHRIFT 73 "ZONE 1" bei=Tor2_0/@MeshInstance3D@10665/@Label3D@10666 pos=97,5.9,306 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
 SCHRIFT 74 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_0/@MeshInstance3D@10668/@Label3D@10670 pos=95,1.7,301 zeile=17cm k=1.05 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 75 "VERKAUFEN" bei=Kreis_hof/@Label3D@10708 pos=-18,0.1,273 zeile=56cm k=1.00 brett=- art=eigen
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHRIFT 76 "Glücksrad" bei=@Label3D@10735 pos=58,1.2,244 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 77 "Glücksrad" bei=@Label3D@10736 pos=58,1.2,244 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 78 "Ur-Altar" bei=@Label3D@10741 pos=4,1.2,220 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 79 "Ur-Altar" bei=@Label3D@10742 pos=4,1.2,220 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 80 "Nebel-Tor" bei=@Label3D@10743 pos=-38,1.2,190 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 81 "Sternwarte" bei=@Label3D@10745 pos=-14,1.2,186 zeile=27cm k=1.00 brett=- art=eigen
-SCHRIFT 82 "ZONE 1" bei=Tor2_1/@MeshInstance3D@11975/@Label3D@11976 pos=32,5.9,370 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 83 "KIEFERNHAIN" bei=Tor2_3/@MeshInstance3D@12150/@Label3D@12152 pos=-104,5.4,290 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 84 "ZONE 1" bei=Tor2_3/@MeshInstance3D@12153/@Label3D@12154 pos=-105,5.9,290 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 85 "ZONE 2" bei=Tor2_4/@MeshInstance3D@12170/@Label3D@12171 pos=-68,5.9,196 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 86 "ZONE 1" bei=Tor2_5/@MeshInstance3D@12212/@Label3D@12213 pos=10,5.9,166 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT mit 86 "BAMBUS-LICHTUNG" bei=Tor2_5/@MeshInstance3D@12212/@Label3D@12214 pos=10,5.4,166 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 87 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_5/@MeshInstance3D@12215/@Label3D@12217 pos=6,1.7,169 zeile=17cm k=1.05 brett=1.73x0.93 art=brett 0.37
-SCHRIFT 88 "ZONE 2" bei=Tor2_6/@MeshInstance3D@12233/@Label3D@12234 pos=81,5.9,203 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 89 "ZONE 1" bei=Tor2_6/@MeshInstance3D@12236/@Label3D@12237 pos=82,5.9,202 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT mit 89 "BAMBUS-LICHTUNG" bei=Tor2_6/@MeshInstance3D@12236/@Label3D@12238 pos=82,5.4,202 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 90 "ZONE 2" bei=Tor3_0/@MeshInstance3D@12262/@Label3D@12263 pos=120,5.2,319 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT mit 90 "KIEFERNHAIN" bei=Tor3_0/@MeshInstance3D@12262/@Label3D@12264 pos=120,4.7,319 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
-SCHRIFT 91 "HIER GILT" bei=Tor3_0/@MeshInstance3D@12265/@Label3D@12266 pos=113,2.3,311 zeile=19cm k=1.05 brett=1.73x0.93 art=brett 0.37
-SCHRIFT fertig 92
+SCHRIFT 75 "VERKAUFEN" bei=Kreis_hof/@Label3D@10733 pos=-18,0.1,273 zeile=56cm k=1.00 brett=- art=eigen
+SCHRIFT 76 "Glücksrad" bei=@Label3D@10760 pos=58,1.2,244 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 77 "Glücksrad" bei=@Label3D@10761 pos=58,1.2,244 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 78 "Ur-Altar" bei=@Label3D@10766 pos=4,1.2,220 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 79 "Ur-Altar" bei=@Label3D@10767 pos=4,1.2,220 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 80 "Nebel-Tor" bei=@Label3D@10768 pos=-38,1.2,190 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 81 "Sternwarte" bei=@Label3D@10770 pos=-14,1.2,186 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 82 "ZONE 1" bei=Tor2_1/@MeshInstance3D@12021/@Label3D@12022 pos=32,5.9,370 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 83 "KIEFERNHAIN" bei=Tor2_3/@MeshInstance3D@12168/@Label3D@12170 pos=-104,5.4,290 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 84 "ZONE 1" bei=Tor2_3/@MeshInstance3D@12171/@Label3D@12172 pos=-105,5.9,290 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 85 "ZONE 2" bei=Tor2_4/@MeshInstance3D@12189/@Label3D@12190 pos=-68,5.9,196 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 86 "ZONE 1" bei=Tor2_5/@MeshInstance3D@12225/@Label3D@12226 pos=10,5.9,166 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT mit 86 "BAMBUS-LICHTUNG" bei=Tor2_5/@MeshInstance3D@12225/@Label3D@12227 pos=10,5.4,166 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 87 "Bleib an einer Stelle: Jeder fünfte Baum gleich nebenan gibt" bei=Tor2_5/@MeshInstance3D@12228/@Label3D@12230 pos=6,1.7,169 zeile=17cm k=1.05 brett=1.73x0.93 art=brett 0.37
+SCHRIFT 88 "ZONE 2" bei=Tor2_6/@MeshInstance3D@12251/@Label3D@12252 pos=81,5.9,203 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT 89 "ZONE 1" bei=Tor2_6/@MeshInstance3D@12254/@Label3D@12255 pos=82,5.9,202 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT mit 89 "BAMBUS-LICHTUNG" bei=Tor2_6/@MeshInstance3D@12254/@Label3D@12256 pos=82,5.4,202 zeile=45cm k=1.00 brett=4.08x1.01 art=hell
+SCHRIFT fertig 90
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 8 shaders of type SceneShaderGLES3 were never freed
@@ -818,4 +813,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=85
+FERTIG code=0 sekunden=92
