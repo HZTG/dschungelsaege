@@ -112,6 +112,7 @@ var s_fog := Color(0.62, 0.78, 0.82)
 var s_amb := Color(0.95, 0.85, 0.66)
 var s_sun := Color.WHITE
 var s_extra := 0.0
+var ueber_kronen := 0.0        # 1 = auf dem Holzwal in der Luft
 var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
@@ -893,6 +894,9 @@ func licht(day: float) -> void:
 	e.ambient_light_color = e.ambient_light_color.lerp(s_amb.lerp(Color(0.62, 0.7, 1.0), 0.5 * (1.0 - day)), w)
 	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.7, 1.0, day), w)
 	main.sun.light_color = main.sun.light_color * Color.WHITE.lerp(s_sun, w)
+	if ueber_kronen > 0.0:  # das Licht ist für unten im Schatten gemacht, oben brannten die Kronen weiß aus
+		e.ambient_light_energy *= lerpf(1.0, 0.45, ueber_kronen)
+		main.sun.light_energy *= lerpf(1.0, 0.5, ueber_kronen)
 	if nebel_vol:  # Wolkenwald: echtes Nebel-Volumen (nur mit volumetrischem Nebel, Qualität Mittel/Hoch)
 		var dicht := w * clampf((s_extra - 0.01) / 0.012, 0.0, 1.0)
 		nebel_vol.visible = e.volumetric_fog_enabled and dicht > 0.01 and main.local_player != null
@@ -922,6 +926,7 @@ func licht_ziel(dt: float) -> void:
 	if li.is_empty():
 		return
 	var k := minf(1.0, dt * 0.35) if w > 0.3 else 1.0
+	ueber_kronen = move_toward(ueber_kronen, 1.0 - main.draussen.spaet.dinge[20].klar() if zone_jetzt == 20 and main.draussen else 0.0, dt * 0.3)
 	s_fog = s_fog.lerp(li[0], k)
 	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
