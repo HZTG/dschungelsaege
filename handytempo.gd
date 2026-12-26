@@ -1,6 +1,7 @@
 extends RefCounted
 ## Runde 201 (Adrian: "das es aufhört zu laggen"): alles, was am Handy die Bildrate hält. Am PC tut es nichts.
 ## - Automatik: läuft es zu langsam, sinkt nach drei Sekunden die Auflösung der Welt (Schrift bleibt scharf) und ein wenig die Sichtweite.
+## - Runde 202: auch wer eine Stufe selbst wählt, bekommt bei Bedarf weniger Bildpunkte. Nur die Stufe bleibt dann seine.
 ##   Hoch geht es erst nach einer ruhigen Minute. Wird es davon wieder zu langsam, wartet der nächste Versuch viermal so lange.
 ## - Ferne Bäume zeichnen ohne "discard": sonst rechnet der Handy-Grafikchip jedes verdeckte Blatt mit aus.
 
@@ -22,6 +23,7 @@ var t := -8.0             # nach dem Einsteigen erst fertig laden lassen
 var zeit := 0.0
 var bilder := 0
 var ruhig := 0.0
+var gesagt := false
 var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
@@ -53,8 +55,6 @@ func waehlen(i: int) -> void:
 # ---------------------------------------------------------------- Automatik
 
 func tick(delta: float, aktiv: bool) -> void:
-	if not main.cfg.auto_q:
-		return
 	if not aktiv:
 		_neu(-2.0)
 		return
@@ -88,20 +88,23 @@ func _runter(viel: bool) -> void:
 	if seit_hoch < warte:  # der letzte Versuch nach oben war zu viel
 		warte = minf(warte * 4.0, RUHE_MAX)
 	seit_hoch = INF
-	if int(main.cfg.quality) > 0:
+	if main.cfg.auto_q and int(main.cfg.quality) > 0:
 		if int(main.cfg.auto_q_hoch) == 1:
 			main.cfg.auto_q_hoch = 2
 		_setze(0 if viel else maxi(0, int(main.cfg.quality) - 1), 0)
 	elif int(main.cfg.spar) < AUFL.size() - 1:
-		_setze(0, mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
+		_setze(int(main.cfg.quality), mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
+	elif viel and not main.cfg.auto_q and not gesagt:
+		gesagt = true
+		main.notify_local("Es ruckelt? Stell die Grafik in den Einstellungen auf Automatisch.")
 
 
 func _hoch() -> void:
 	if int(main.cfg.spar) > 0:
 		if ruhig >= warte:
 			seit_hoch = 0.0
-			_setze(0, int(main.cfg.spar) - 1)
-	elif int(main.cfg.quality) == 0 and int(main.cfg.auto_q_hoch) < 2 and ruhig >= STUFE_RUHE:
+			_setze(int(main.cfg.quality), int(main.cfg.spar) - 1)
+	elif main.cfg.auto_q and int(main.cfg.quality) == 0 and int(main.cfg.auto_q_hoch) < 2 and ruhig >= STUFE_RUHE:
 		main.cfg.auto_q_hoch = 1
 		seit_hoch = 0.0
 		_setze(1, 0)
@@ -158,7 +161,7 @@ func takten(delta: float) -> void:
 			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
 				n.set_process(false)
 				gebremst.append([n, 0.0])
-	var jedes := 1 if int(main.cfg.quality) > 0 else (3 if int(main.cfg.spar) >= 3 else 2)
+	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
@@ -224,6 +227,10 @@ func posen() -> void:
 		ru.schalten(true)
 		await main.get_tree().create_timer(4.0).timeout
 		ru.schalten(false)])
+	main.shot_posen.append(["h202_test", func():
+		main.open_overlay("")
+		await main.komfort.handytest.starten()
+		print(main.komfort.handytest.text())])
 	main.shot_posen.append(["h201_ziel_zu", func():
 		main.open_overlay("")
 		main.hud2.quests.gleich_s = INF])
@@ -258,7 +265,7 @@ func selbsttest() -> Array:
 	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
 		f.append("handytempo: ein Hänger senkt die Grafik")
 	waehlen(3)
-	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 0] or auto_name() != 3:
+	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")
 	main.cfg.merge(alt, true)
 	warte = RUHE
