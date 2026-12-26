@@ -706,12 +706,14 @@ var join_token := 0
 
 func _ready() -> void:
 	fen_takt.main = self
+	tempo.main = self
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	SPRACHE.finger = mobile
 	if mobile:
 		Engine.physics_ticks_per_second = 60
+		Engine.max_physics_steps_per_frame = 3  # sonst rechnet ein langsames Bild bis zu acht Schritte nach und wird noch langsamer
 		if not OS.has_feature("mobile"):
 			Input.emulate_touch_from_mouse = true  # Handy-Ansicht am PC ausprobieren
 	_setup_input()
@@ -2791,6 +2793,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 					mix_mesh(c.mesh)
 		root.free()
 		_glb_cache[path] = d
+	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
+		return null
 	if path == "res://models/werkzeug.glb" and not _glb_cache[path].has(node_name):
 		return glb_mesh("res://models/waffen2.glb", node_name)  # Update 85: Holzfaeller-Waffen liegen in art/waffen2.py
 	return _glb_cache[path][node_name]
@@ -3117,7 +3121,7 @@ func _tree_xf(i: int, ck: Dictionary) -> void:
 		mm.set_instance_color(j, teile[k][2])
 		mm.set_instance_custom_data(j, teile[k][3])
 
-func _build_chunk(key: Vector2i) -> void:
+func _build_chunk(key: Vector2i, ganz := true) -> void:
 	var ids: PackedInt32Array = chunk_trees[key]
 	var n := {}  # Form -> Anzahl: nur die Formen, die hier wirklich stehen
 	var platz := {}
@@ -3134,9 +3138,12 @@ func _build_chunk(key: Vector2i) -> void:
 		add_child(mmi)
 		ck.mm[form] = mmi.multimesh
 		ck.inst.append(mmi)
+	chunk_vis[key] = ck
+	if mobile and not ganz:  # Runde 201: ein Block auf einmal hielt ein Handy 15 ms an, _block_bauen stellt die Bäume nach und nach hinein
+		wald_rest = [key, ck, ids, 0]
+		return
 	for i in ids:
 		_tree_xf(i, ck)
-	chunk_vis[key] = ck
 
 
 func _baum_mmi(form: String, n: int) -> MultiMeshInstance3D:
@@ -3166,10 +3173,14 @@ func _stream_chunks(delta: float) -> void:
 	chunk_acc -= delta
 	if chunk_acc > 0.0:
 		_block_bauen()
+		if mobile:
+			tempo.baeume(Vector3.ZERO, false)
 		return
 	chunk_acc = 0.15
 	var cam := get_viewport().get_camera_3d()
 	var cp: Vector3 = cam.global_position if cam else (local_player.global_position if local_player else SPAWN)
+	if mobile:
+		tempo.baeume(cp, true)
 	var c := Vector2i(floori(cp.x / CHUNK), floori(cp.z / CHUNK))
 	var rad := int(ceil((vis_r + 20.0) / CHUNK))
 	var todo := []
@@ -3185,7 +3196,7 @@ func _stream_chunks(delta: float) -> void:
 	pflanz_todo = []
 	_drop_far_chunks(cp)
 	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
-	if unterholz == null:
+	if unterholz == null or not plants_root.visible:  # Runde 201: auf der einfachsten Stufe unsichtbar, vorher wurden sie trotzdem gebaut
 		return
 	var prad := int(ceil(PLANT_R / CHUNK))
 	var ptodo := []
@@ -3202,16 +3213,23 @@ func _stream_chunks(delta: float) -> void:
 
 
 var block_todo := []
+var wald_rest := []  # Handy: [Block, chunk_vis-Eintrag, Bäume, so viele stehen schon]
 var pflanz_todo := []
 
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
 	var ende := Time.get_ticks_usec() + 3000
 	while Time.get_ticks_usec() < ende and not pflanz_baut:
-		if not block_todo.is_empty():
+		if not wald_rest.is_empty():
+			if chunk_vis.get(wald_rest[0]) != wald_rest[1] or wald_rest[3] >= wald_rest[2].size():  # inzwischen weggeräumt, oder fertig
+				wald_rest = []
+				continue
+			_tree_xf(wald_rest[2][wald_rest[3]], wald_rest[1])
+			wald_rest[3] += 1
+		elif not block_todo.is_empty():
 			var k: Vector2i = block_todo.pop_front()[1]
 			if not chunk_vis.has(k):
-				_build_chunk(k)
+				_build_chunk(k, false)
 		elif not pflanz_todo.is_empty():
 			if not unterholz.bereit(pflanz_todo[0][1]):  # erst die Landmarken ringsum suchen, im nächsten Bild weiter
 				return
@@ -3730,6 +3748,7 @@ func anfangs_ruhe() -> bool:
 
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
+	_vorrat_tick(delta)
 	if not anfangs_ruhe():
 		gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
 	if unlocked_zone >= 2:  # Update 178: am Anfang kann man mit Bossen und Juwelenbäumen noch nichts anfangen
@@ -3779,9 +3798,9 @@ func _specials_tick(delta: float) -> void:
 
 ## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
-func _besonderer_platz(ab: int, luft: float) -> Vector3:
+func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
 	var pos := Vector3.ZERO
-	for versuch in 60:
+	for versuch in versuche:
 		var z := randi_range(ab, unlocked_zone)
 		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 		if zonen:
@@ -3789,6 +3808,31 @@ func _besonderer_platz(ab: int, luft: float) -> Vector3:
 		if _besonderer_frei(pos, luft, z):
 			break
 	return pos
+
+
+## Runde 201: 60 Versuche auf einmal hielten das Bild an (hier bis 260 ms, am Handy mehr). Darum sucht das Spiel vorher einen Platz auf
+## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
+func _vorrat_tick(delta: float) -> void:
+	vorrat_t += delta
+	if vorrat_t < 0.5 or vorrat != Vector3.INF:
+		return
+	vorrat_t = 0.0
+	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
+	if _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):
+		vorrat = pos
+
+
+func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
+	var pos := vorrat
+	vorrat = Vector3.INF
+	if pos != Vector3.INF and luft <= VORRAT_LUFT and zone_at(pos) >= ab and zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, luft, zone_at(pos)):
+		return pos
+	return _besonderer_platz(ab, luft)
+
+
+const VORRAT_LUFT := 12.0
+var vorrat := Vector3.INF
+var vorrat_t := 0.0
 
 
 func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
@@ -3803,7 +3847,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
 	if near == Vector3.INF:
-		pos = _besonderer_platz(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
+		pos = _vorrat_nehmen(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
 	elif zonen:
 		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var z := zone_at(pos)
@@ -5264,6 +5308,8 @@ func _row(parent: Node) -> HBoxContainer:
 
 ## Update 39: Knoepfe loesen schon beim Druecken aus (nicht erst beim Loslassen), damit kein Klick verloren geht
 func _on_node_added(n: Node) -> void:
+	if mobile and n is Node3D:
+		perf_neu.append(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
@@ -5358,7 +5404,7 @@ func _fill_overlay() -> void:
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
-	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar"]
+	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel"]
 	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
 		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
@@ -5465,6 +5511,12 @@ func _fill_overlay_inner() -> void:
 		return
 	if overlay_kind == "inventar":
 		_fill_inventar()
+		return
+	if overlay_kind == "ruckel":
+		var rk := VBoxContainer.new()
+		rk.add_theme_constant_override("separation", 6)
+		_card(overlay_body).add_child(rk)
+		komfort.ruckel.karte(rk)
 		return
 	if overlay_kind == "einstellungen":
 		_fill_settings()
@@ -5781,12 +5833,16 @@ func _process(delta: float) -> void:
 	if in_game:
 		_workers_visual(get_process_delta_time())
 	licht_dt += delta
-	if licht_dt >= (0.25 if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > 0.001:  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+	if licht_dt >= ((0.25 if int(cfg.quality) > 0 else 1.0) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > 0.001:  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
-		_auto_quali(delta, get_window().has_focus())
+		if mobile:
+			tempo.takten(delta)
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+		else:
+			_auto_quali(delta, get_window().has_focus())
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
@@ -5795,7 +5851,7 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if compass and in_game:
+	if compass and in_game and (not mobile or Engine.get_process_frames() % 2 == 0):
 		compass.queue_redraw()
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -5907,6 +5963,8 @@ func _update_hud(delta: float) -> void:
 		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
+	if mobile:  # Runde 201: auf dem kleinen Bild nur das Nötigste, dafür größer. Name der Zone und Wetter stehen auf der Karte
+		info = "Zone %d · %s" % [unlocked_zone, _clock().left(5)] + ("   ·   %d FPS" % Engine.get_frames_per_second() if cfg.show_fps else "")
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
 		if not mobile:
 			_kompass_groesse()
@@ -8249,6 +8307,7 @@ func save_game() -> bool:
 	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
+	netzwelt.speicher_n += 1
 	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	netzwelt.gespeichert(text)
 	if komfort and in_game:
@@ -10188,8 +10247,9 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
+var tempo: RefCounted = preload("res://handytempo.gd").new()  # Runde 201: Automatik am Handy
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const UEBER := preload("res://ueberspiel.gd")
@@ -10204,7 +10264,8 @@ var outline_mi: MeshInstance3D
 func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
-		cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9}, true)
+		cfg.merge(tempo.start_werte(), true)
+		cfg.kompass = 0.9
 	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
@@ -10215,9 +10276,11 @@ func _einstellungen_lesen() -> void:
 		if not cf.has_section_key("einstellungen", "umgebung"):  # hing früher am Effekte-Regler: klingt nach dem Update wie vorher
 			cfg.umgebung = cfg.sfx
 		if mobile and not cf.has_section_key("einstellungen", "oben"):  # alte Handy-Version: ihre Größen passen nicht mehr
-			cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
+			cfg.merge({"kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
 		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
+		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
+			cfg.merge(tempo.start_werte(), true)
 	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
 	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -10248,7 +10311,7 @@ const AQ_GUT := 30          # fünf Minuten
 func _auto_quali(delta: float, aktiv: bool) -> void:
 	if not cfg.auto_q or (netze and not netze.fertig):  # solange die Welt noch aufgeräumt wird, sagt das Tempo nichts
 		return
-	var hoch: bool = int(cfg.quality) < (1 if mobile else 2) and int(cfg.auto_q_hoch) < 2
+	var hoch: bool = int(cfg.quality) < 2 and int(cfg.auto_q_hoch) < 2
 	if int(cfg.quality) <= 0 and not hoch:
 		return
 	aq_t += delta
@@ -10262,7 +10325,7 @@ func _auto_quali(delta: float, aktiv: bool) -> void:
 	if aq_t < 10.0:
 		return
 	var fps := aq_n / aq_t
-	var soll := 40.0 if mobile else 45.0
+	var soll := 45.0
 	if int(cfg.fps) > 0:
 		soll = minf(soll, int(cfg.fps) * 0.8)
 	aq_t = 0.0
@@ -10312,17 +10375,18 @@ func _apply_settings() -> void:
 	Engine.max_fps = int(cfg.fps)
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
+		var takt := DisplayServer.VSYNC_ENABLED if cfg.vsync or OS.has_feature("mobile") else DisplayServer.VSYNC_DISABLED  # Handy: Bilder im Takt der Anzeige, sonst zittert es
+		if DisplayServer.window_get_vsync_mode() != takt:
+			DisplayServer.window_set_vsync_mode(takt)
 		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
 			BILDSCHIRM.setzen(bool(cfg.vollbild))
-	vis_r = clampf(float(cfg.view), 60.0, 300.0) * (0.75 if mobile and int(cfg.quality) <= 0 else 1.0)
-	for key in chunk_vis:
-		for mmi in chunk_vis[key].inst:
-			mmi.visibility_range_end = vis_r
-	if mobile and wall_holder:  # die Hecken
-		for h in wall_holder.get_children():
-			if h is MultiMeshInstance3D:
-				h.visibility_range_end = vis_r + 40.0
+	if mobile:
+		tempo.sicht()
+	else:
+		vis_r = clampf(float(cfg.view), 60.0, 300.0)
+		for key in chunk_vis:
+			for mmi in chunk_vis[key].inst:
+				mmi.visibility_range_end = vis_r
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
@@ -10339,7 +10403,7 @@ func _apply_settings() -> void:
 	var scharf := clampf(float(cfg.schaerfe), 50.0, 100.0) / 100.0  # selbst gewählte Auflösung der 3D-Welt, Schrift bleibt scharf
 	vp.scaling_3d_scale = (1.0 / ps) if ps > 1 else (0.75 if q == 0 else 1.0) * scharf
 	if mobile and ps == 1:  # Handys haben mehr Bildpunkte, als man sieht: weniger rechnen, die Anzeige bleibt scharf
-		vp.scaling_3d_scale = [0.5, 0.65, 0.8, 1.0][q] * scharf
+		vp.scaling_3d_scale = tempo.aufloesung()
 	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	if pixel_rect:
@@ -10731,12 +10795,19 @@ func _fill_settings() -> void:
 	_card(overlay_body).add_child(g)
 	match einst_tab:
 		0:
+			if mobile:  # Runde 201: das Wichtigste zuerst, am Handy sieht man nur drei Zeilen
+				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
+				if in_game:
+					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
+						open_overlay("")
+						komfort.ruckel.schalten(not komfort.ruckel.an))
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
-			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
-				cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
-				_set_cfg("quality", i))
+			if not mobile:
+				_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
+					cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
+					_set_cfg("quality", i))
 			_settings_slider(g, "Auflösung der Welt", "schaerfe", 50, 100, 5, " %")
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
@@ -10747,13 +10818,17 @@ func _fill_settings() -> void:
 					komfort.zeichnen())
 				guistil.absatz(g, "Das gilt, sobald du das Spiel neu startest.")
 			var fps_names := []
-			for f in FPS_CHOICES:
+			var fps_wahl: Array = [30, 60, 120] if mobile else FPS_CHOICES
+			for f in fps_wahl:
 				fps_names.append("Ohne Grenze" if f == 0 else ("30 FPS, spart Akku" if f == 30 and mobile else "%d FPS" % f))
-			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
+			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, fps_wahl.find(int(cfg.fps))), func(i: int): _set_cfg("fps", fps_wahl[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
 				_settings_check(g, "Vollbild", "vollbild")
-			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
+			if mobile:
+				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Grafik auf Automatisch oder Flüssig. Hilft das nicht, miss eine Minute und schick uns ein Foto vom Ergebnis.")
+			else:
+				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
@@ -11373,7 +11448,7 @@ func _selftest() -> void:
 			for bild in int(x[1] / x[0]):
 				_auto_quali(x[0], true)
 			verlauf.append(int(cfg.quality))
-		if verlauf != ([1, 1, 1, 0, 1] if mobile else [1, 1, 2, 1, 1]):
+		if verlauf != [1, 1, 2, 1, 1]:
 			fails.append("auto-grafik hoch " + str(verlauf))
 		cfg.merge(alt_cfg, true)
 		aq_gut = 0
@@ -11382,6 +11457,8 @@ func _selftest() -> void:
 		_save_settings()
 		if stufen != [2, 1, 1]:
 			fails.append("auto-grafik " + str(stufen))
+		if mobile:
+			fails.append_array(tempo.selbsttest())
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -11682,6 +11759,12 @@ func _selftest() -> void:
 		var fplatz := range(40).map(func(_i): return _besonderer_platz(1, 4.0))
 		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
 			fails.append("besonderer Baum findet keinen freien Platz")
+		vorrat = Vector3.INF
+		for i in 60:
+			_vorrat_tick(0.6)
+		var vp := vorrat
+		if vp == Vector3.INF or _vorrat_nehmen(1, 6.0) != vp or vorrat != Vector3.INF or _vorrat_nehmen(1, 6.0) == vp:
+			fails.append("besonderer Baum: Platz auf Vorrat")
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout
@@ -13746,6 +13829,7 @@ func _shot() -> void:
 		hud2.hinweis_posen()
 	if "--handybild" in args and mobile:
 		touch.posen()
+		tempo.posen()
 	if "--handymess" in args:
 		var hm: Node = load("res://handymess.gd").new()
 		hm.main = self
@@ -15101,7 +15185,7 @@ func lightning(pos: Vector3) -> void:
 func _event_visuals() -> void:
 	if rain == null:
 		rain = CPUParticles3D.new()
-		rain.amount = 700
+		rain.amount = 300 if mobile else 700  # jeder Tropfen wird auf dem Prozessor gerechnet
 		rain.lifetime = 0.95
 		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		rain.emission_box_extents = Vector3(16, 3, 16)
@@ -16060,7 +16144,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -23210,6 +23294,11 @@ func perf_tune() -> void:
 		return
 	perf_laeuft = true
 	var ende := Time.get_ticks_usec() + perf_us
+	if mobile and perf_ganz:
+		await _perf_neue()
+		perf_laeuft = false
+		return
+	perf_neu.clear()  # der erste Durchgang geht durch alles
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if not is_instance_valid(c) or c == players_node or c is Camera3D:
@@ -23225,51 +23314,83 @@ func perf_tune() -> void:
 			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
 			var x: Node = alt
-			if x is MeshInstance3D:
-				var mi := x as MeshInstance3D
-				mi.set_meta("perf", true)
-				if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
-					mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
-				if mi.mesh and mi.visibility_range_end <= 0.0:
-					var a := mi.get_aabb()
-					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
-					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
-					if gr < PERF_KLEIN:
-						mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
-						mi.visibility_range_end_margin = 8.0
-						if gr < PERF_MITTEL:
-							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-					elif mobile and gr < PERF_GROSS:
-						mi.visibility_range_end = PERF_SICHT_GROSS  # Dächer, Wände, Zäune: dahinter steht am Handy schon der Wald im Dunst
-						mi.visibility_range_end_margin = 8.0
-				if mobile:
-					_perf_sicht(mi)
-				_perf_teilen(mi)
-			elif x is OmniLight3D or x is SpotLight3D:
-				var li := x as Light3D
-				li.set_meta("perf", true)
-				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
-					li.distance_fade_enabled = true
-					li.distance_fade_begin = 18.0 if mobile else 30.0
-					li.distance_fade_length = 6.0 if mobile else 10.0
-					li.distance_fade_shadow = 20.0
-			elif x is Label3D or x is Sprite3D:
-				var s3 := x as GeometryInstance3D
-				s3.set_meta("perf", true)
-				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 200.0 * weit)
-				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
-					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
-			elif x is CPUParticles3D:
-				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
-					x.set_meta("perf", true)
-					x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
+			_perf_knoten(x, weit)
 			st.append_array(x.get_children())
 	perf_laeuft = false
+	perf_ganz = true
 
 
+## Ein Knoten aus perf_tune: Sichtweite, Schatten, gleiche Stoffe teilen
+func _perf_knoten(x: Node, weit: float) -> void:
+	if x is MeshInstance3D:
+		var mi := x as MeshInstance3D
+		mi.set_meta("perf", true)
+		if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
+			mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
+		if mi.mesh and mi.visibility_range_end <= 0.0:
+			var a := mi.get_aabb()
+			var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
+			var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
+			if gr < PERF_KLEIN:
+				mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
+				mi.visibility_range_end_margin = 8.0
+				if gr < PERF_MITTEL:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif mobile and gr < PERF_GROSS:
+				mi.visibility_range_end = PERF_SICHT_GROSS  # Dächer, Wände, Zäune: dahinter steht am Handy schon der Wald im Dunst
+				mi.visibility_range_end_margin = 8.0
+		if mobile:
+			_perf_sicht(mi)
+		_perf_teilen(mi)
+	elif x is OmniLight3D or x is SpotLight3D:
+		var li := x as Light3D
+		li.set_meta("perf", true)
+		if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
+			li.distance_fade_enabled = true
+			li.distance_fade_begin = (18.0 if int(cfg.quality) > 0 else 11.0) if mobile else 30.0
+			li.distance_fade_length = (6.0 if int(cfg.quality) > 0 else 4.0) if mobile else 10.0
+			li.distance_fade_shadow = 20.0
+	elif x is Label3D or x is Sprite3D:
+		var s3 := x as GeometryInstance3D
+		s3.set_meta("perf", true)
+		s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
+			s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * (130.0 if mobile else 200.0) * weit)  # Handy: mit weniger Bildpunkten schon früher
+		elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
+			s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
+	elif x is CPUParticles3D:
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
+			x.set_meta("perf", true)
+			x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
+
+
+## Runde 201: Am Handy nicht alle 10 Sekunden durch 16 000 Knoten gehen, sondern nur durch die, die seitdem dazukamen
+func _perf_neue() -> void:
+	var neu := perf_neu
+	perf_neu = []
+	var ende := Time.get_ticks_usec() + 300
+	while not neu.is_empty():  # von hinten: Kinder vor ihren Eltern, denn unter einem fertigen Knoten bleibt alles, wie es ist
+		if Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+			ende = Time.get_ticks_usec() + 300
+		var n = neu.pop_back()
+		if is_instance_valid(n) and n.is_inside_tree() and not _perf_fremd(n):
+			_perf_knoten(n, 0.65)
+
+
+func _perf_fremd(n: Node) -> bool:
+	while n and n != self:
+		if n.has_meta("perf") or n == players_node or n is Camera3D:
+			return true
+		n = n.get_parent()
+	return n == null
+
+
+var perf_neu: Array = []     # Handy: was seit dem letzten perf_tune dazukam
+var perf_ganz := false       # einmal ganz durch
 var perf_laeuft := false
 var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter dem Ladebild mehr (menues.ladebild)
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel

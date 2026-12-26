@@ -3,7 +3,7 @@ extends RefCounted
 ## Gemessen mit dem Prüf-Spieler (--simrunden): ohne diese Regeln war Runde 2 nach fünf Stunden vorbei, das Ziel sind 10 bis 14.
 ## Runden-Level: fängt in jeder Runde bei 1 an und öffnet die Hecken. Das Holzfäller-Level bleibt, daran hängen die Werte-Punkte.
 
-const ERFAHRUNG := 1.25       # so viel mehr als das Holzfäller-Level braucht das Runden-Level in Runde 2
+const ERFAHRUNG := 0.95       # so viel vom Bedarf des Holzfäller-Levels braucht das Runden-Level in Runde 2. Mit den mitgebrachten Äxten und Punkten gemessen: 1.25 waren 18 Stunden
 const ERFAHRUNG_MEHR := 0.05  # und so viel kommt in jeder weiteren Runde dazu, damit keine schneller ist als die davor
 const PREIS := 20             # Axt, Rucksack, Mühle, Upgrades: Runde 2 mal 20, Runde 3 mal 40. Die goldenen Blätter wachsen genauso
 
