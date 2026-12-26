@@ -358,6 +358,7 @@ func auftrag_fx(gast: int) -> void:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Taverne"
+	node.set_meta("camp_ding", true)  # campcheck: ein Ding, auch wenn es voll ausgebaut breiter ist
 	main.add_child(node)
 	var haus := Node3D.new()  # art/spassviertel.py: krummes Haus mit Riesen-Bierkrug davor
 	node.add_child(haus)
@@ -813,7 +814,7 @@ func posen() -> void:
 				ma.prog["hausst"] = {"taverne": i, "badehaus": mini(i, 4)}
 				stufen.auffrischen()
 				ma._pose(n.global_transform * Vector3(-1.2, 3.6, -13.0), n.global_transform * Vector3(0, 3.2, -1.0), 0.0)])
-	for e in [["tav_theke", Vector3(-1.2, 0.3, -4.0), Vector3(-4.5, 1.3, -3.2)], ["tav_balkon", Vector3(0.6, 0.3, -7.6), Vector3(-1.6, 2.8, 0)], ["tav_uhr", Vector3(-3.6, 0.3, -5.6), Vector3(-4.0, 4.2, 1.0)], ["tav_hahn", Vector3(1.6, 0.3, -6.2), Vector3(3.1, 2.6, -1.5)], ["tav_seite", Vector3(-9.5, 1.5, -6.0), Vector3(-3.0, 3.5, 0.5)]]:
+	for e in [["tav_theke", Vector3(-1.2, 0.3, -4.0), Vector3(-4.5, 1.3, -3.2)], ["tav_balkon", Vector3(0.6, 0.3, -7.6), Vector3(-1.6, 2.8, 0)], ["tav_uhr", Vector3(-3.0, 0.3, -3.6), Vector3(-4.1, 4.6, 1.0)], ["tav_hahn", Vector3(1.0, 0.3, -5.4), Vector3(3.1, 2.2, -1.5)], ["tav_tisch", Vector3(0.6, 0.6, -8.0), Vector3(4.0, 1.4, -4.4)], ["tav_oben", Vector3(-0.5, 6.0, -11.0), Vector3(0, 2.0, -2.0)], ["tav_seite", Vector3(-7.0, 5.0, -10.0), Vector3(-3.0, 3.5, 0.5)]]:
 		ma.shot_posen.append([e[0], func():
 			ma.day_time = 0.45
 			ma.prog["hausst"] = {"taverne": 5}

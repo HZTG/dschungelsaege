@@ -154,8 +154,8 @@ func _haeuser() -> void:
 		main.money = st.preis()
 		await _tu(alle, str(main.get_path_to(st)), "req_ausbau")
 		_pruef(st.stufe() == 1 and main.money < 1.0 and main.wood_store == 0, "vier bauen %s zugleich aus, bezahlt wird eine Stufe: %d" % [st.titel, st.stufe()])
-		var z = await _sieht(ada, "[fk.%s.stufen.stufe(), fk.%s.stufen.teile[1][0].visible, fk.%s.stufen.teile[2][0].visible]" % [st.key, st.key, st.key])
-		_pruef(z == [1, true, false], "Ada sieht %s auf Stufe 1: %s" % [st.titel, z])
+		var z = await _sieht(ada, "[fk.%s.stufen.stufe(), fk.%s.stufen.gezeigt]" % [st.key, st.key])
+		_pruef(z == [1, 1], "Ada sieht %s auf Stufe 1: %s" % [st.titel, z])
 	main.prog.hausst = {"taverne": 5, "badehaus": 4}
 	main.sync_prog.rpc(main.prog)
 	var vorn: Vector3 = bad.node.global_transform * Vector3(0, 0.3, -4.2)
