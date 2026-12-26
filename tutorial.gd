@@ -103,7 +103,7 @@ const BUCH := [
 	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
-	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Regal Rohstoffe: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
+	 ["Holzlager", "[E] hebt Stämme auf. Ohne Holz auf dem Rücken baust du es mit [E] aus und sagst den Helfern, wie viel sie herbringen. Daneben räumt [E] Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Vorn im Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],

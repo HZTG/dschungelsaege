@@ -227,6 +227,19 @@ func posen() -> void:
 		ru.schalten(true)
 		await main.get_tree().create_timer(4.0).timeout
 		ru.schalten(false)])
+	for w in ["ich", "dritte", "oben", "camp_oben", "schmiede", "insel", "mine"]:
+		main.shot_posen.append(["h202_" + w, func():
+			main.open_overlay("")
+			var lp: Node3D = main.local_player
+			main.sicht_oben(w.ends_with("oben"))
+			if lp.first_person != (w == "ich"):
+				lp._toggle_view() if lp.has_method("_toggle_view") else lp.set("first_person", w == "ich")
+			var sm: Node3D = main.station_nodes.schmiede
+			var orte := {"camp_oben": main.CENTER + Vector3(4, 0, 4), "schmiede": sm.global_transform * Vector3(0, 0, -5), "insel": main.DOCK_END + Vector3(0, 0, -2), "mine": main.mine_door() + main.mine_dir() * 4.0}
+			main.teleport_to(orte.get(w, main._flat(main._at_q(0.6, (main.ZR[0] + main.ZR[1]) * 0.5))))
+			if w == "schmiede":
+				lp.yaw = PI
+			await main.get_tree().create_timer(3.0).timeout])
 	main.shot_posen.append(["h202_test", func():
 		main.open_overlay("")
 		await main.komfort.handytest.starten()
