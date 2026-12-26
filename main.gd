@@ -3242,6 +3242,7 @@ func _block_bauen() -> void:
 
 
 const PLANT_R := 130.0
+const HANDYFORMEN := preload("res://handyformen.gd")
 
 
 func _drop_far_chunks(cp: Vector3) -> void:
@@ -5310,6 +5311,8 @@ func _row(parent: Node) -> HBoxContainer:
 func _on_node_added(n: Node) -> void:
 	if mobile and n is Node3D:
 		perf_neu.append(n)
+	elif mobile and n is SubViewport:
+		HANDYFORMEN.ansicht.call_deferred(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:

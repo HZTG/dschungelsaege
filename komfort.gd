@@ -71,7 +71,9 @@ func zeichnen() -> void:
 		if f:
 			f.store_string("[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\nrenderer/rendering_method.mobile=\"gl_compatibility\"\n")
 	elif main.mobile:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))
+		var f := FileAccess.open("user://grafik.cfg", FileAccess.WRITE)
+		if f:
+			f.store_string(main.HANDYFORMEN.VORGABE)
 
 
 func cfg(k: String, d: Variant) -> Variant:

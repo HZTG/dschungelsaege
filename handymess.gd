@@ -10,6 +10,9 @@ func messen() -> void:
 	main.cfg.auto_q = false
 	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
+	if "--formen" in OS.get_cmdline_user_args():
+		await _formen()
+		return
 	if "--ladetest" in OS.get_cmdline_user_args():
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
@@ -71,6 +74,76 @@ func messen() -> void:
 	if _dran("lauf"):
 		await _lauf()
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
+
+
+## Runde 202 (--handymess --formen --ladetest, mit --rendering-method mobile): wie viele Zeichen-Formen übersetzt Godot noch mitten im Spiel?
+## Reihenfolge: Anzeige, Modell, Fläche (nebenbei), Zeichnen (hält das Bild an), Feinschliff (nebenbei)
+func _formen() -> void:
+	var stand := _formen_zahl()
+	print("MESSFORMEN Laden ", stand, " lade_ms=", Engine.get_meta("lade_ms", 0), " start_ms=", Engine.get_meta("start_ms", 0))
+	while not Engine.has_meta("lade_ms"):
+		await get_tree().process_frame
+	main.cfg.quality = 2
+	main._apply_settings()
+	var sp: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var z1: Array = main.zonen.bild_pose(1, "weg")
+	var wald: Vector3 = z1[0]
+	var baum: int = main._trees_near(wald, 40.0)[0]
+	var vor_baum: Vector3 = main.tree_pos(baum) + Vector3(0, 0.5, 2.5 + main.tree_r(baum))
+	var teile := {"camp": func(): main._pose(sp, main.CENTER, 0.0),
+		"camp_drehen": func(): main._pose(sp, sp * 2.0 - main.CENTER, 0.0),
+		"camp_mitte": func(): main._pose(main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(20, 0, 0), 0.0),
+		"camp_mitte2": func(): main._pose(main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(-20, 0, 0), 0.0),
+		"kochen": func(): main._pose(main.FIRE_POS * Vector3(1, 0, 1) + Vector3(-6, 1, 6), main.FIRE_POS, 0.0),
+		"zone1": func(): main._pose(wald + Vector3(0, 0.1, 0), z1[1], 0.0),
+		"hacken": func():
+			main._pose(vor_baum, main.tree_pos(baum), 0.0)
+			main.req_chop(baum, true, true),
+		"baumfall": func(): main.fell_tree(baum, Vector3(1, 0, 0)),
+		"blase": func(): main.funktionen.blase(main.local_player, 2.2).text = "Hallo!",
+		"werkstatt": func(): main.open_overlay("schreinerei"),
+		"rucksack": func(): main.open_overlay("tasche"),
+		"zu": func(): main.open_overlay(""),
+		"regen": func(): main.set_event("regen", 60.0),
+		"nacht": func():
+			main.set_event("", 0.0)
+			main.day_time = 0.98,
+		"nacht_camp": func(): main._pose(sp, main.CENTER, 0.0),
+		"waechter": func():
+			main.day_time = 0.45
+			main.unlocked_zone = 11
+			var wp: Vector3 = main.waechter.waechter_pos(12)
+			main._spawn_random_special("waechter", wp)
+			main._pose(wp + (main._flat(main.CENTER) - wp).normalized() * 16.0 + Vector3(0, 1, 0), wp, 0.0)}
+	var dazu := {}
+	get_tree().node_added.connect(func(n: Node):
+		if n is GeometryInstance3D or n is SubViewport:
+			var k := "%s/%s" % [n.get_parent().name.rstrip("0123456789@"), n.name.rstrip("0123456789@")]
+			dazu[k] = int(dazu.get(k, 0)) + 1)
+	for wo in teile:
+		if not _dran(wo):
+			continue
+		stand = _formen_zahl()
+		dazu.clear()
+		var lang := 0
+		teile[wo].call()
+		var ab := Time.get_ticks_msec()
+		var n := 0
+		var vor := Time.get_ticks_usec()
+		while n < 10 or Time.get_ticks_msec() - ab < 4000:
+			await get_tree().process_frame
+			n += 1
+			lang = maxi(lang, Time.get_ticks_usec() - vor)
+			vor = Time.get_ticks_usec()
+		var neu := _formen_zahl()
+		for i in 5:
+			neu[i] -= stand[i]
+		print("MESSFORMEN %s %s längstes %d ms bilder %d, Flächen geholt %d, dazu: %s" % [wo, neu, lang / 1000, n, main.netze.geholt_n, _oben(dazu, 12) if neu[2] + neu[3] > 0 else ""])
+	print("MESSFORMEN Ende ", _formen_zahl(), " geholt %d in %d ms" % [main.netze.geholt_n, main.netze.geholt_us / 1000])
+
+
+func _formen_zahl() -> Array:
+	return range(5).map(func(i): return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS + i))
 
 
 ## ohne 3D-Bild: sonst braucht der Prüf-Rechner Minuten, bis perf_tune und netze.gd fertig sind
