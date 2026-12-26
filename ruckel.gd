@@ -178,6 +178,7 @@ func bericht() -> String:
 		"%s, %s, %d x %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size.x, get_window().size.y],
 		"%s %s, %s, %s" % [OS.get_name(), OS.get_version(), OS.get_model_name(), RenderingServer.get_current_rendering_method()],  # Update 195: welches Handy
 		tr("Grafik-Stufe %d, höchstens %d Bilder pro Sekunde" % [int(main.cfg.quality), Engine.max_fps]),
+		einstellung() + ", " + tr("Skripte %d ms") % skript_ms,
 		tr("Im Schnitt %d Bilder pro Sekunde. 99 von 100 Bildern brauchten höchstens %d ms." % [bilder / sek, grenze(0.99)]),
 		tr("Letztes Bild: Prozessor %.1f ms, Grafikkarte %.1f ms, %d Zeichen-Aufrufe, %d Knoten" % [RenderingServer.viewport_get_measured_render_time_cpu(v), RenderingServer.viewport_get_measured_render_time_gpu(v), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])])
 	z.append(tr("Start bis zum Menü: %.1f Sekunden. Welt laden: %.1f Sekunden" % [int(Engine.get_meta("start_ms", 0)) / 1000.0, int(Engine.get_meta("lade_ms", 0)) / 1000.0]))
@@ -216,10 +217,13 @@ func zeilen() -> Array:
 		z.append(["Alle Hänger", ", ".join(gr.map(func(x): return "%d x %s" % [gruende[x], tr(x)]))])
 	z.append(["Ein Bild gerade", tr("Skripte %d ms, Zeichnen vorbereiten %.1f ms, Grafikchip %.1f ms, %d Zeichen-Aufrufe" % [skript_ms, RenderingServer.viewport_get_measured_render_time_cpu(v),
 		RenderingServer.viewport_get_measured_render_time_gpu(v), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])])
-	var stufe: int = main.tempo.auto_name()
-	z.append(["Einstellungen", "%s %s, %d %%, %d m, %d FPS" % [tr(main.tempo.NAMEN[mini(int(main.cfg.quality), 2) + 1]), "(" + tr("Automatisch") + " %d)" % int(main.cfg.spar) if stufe == 0 else "",
-		roundi(get_viewport().scaling_3d_scale * 100.0), roundi(main.vis_r), int(main.cfg.fps)]])
+	z.append(["Einstellungen", einstellung()])
 	return z
+
+
+func einstellung() -> String:
+	return "%s %s, %d %%, %d m, %d FPS" % [tr(main.tempo.NAMEN[mini(int(main.cfg.quality), 2) + 1]), "(" + tr("Automatisch") + " %d)" % int(main.cfg.spar) if main.cfg.auto_q else "",
+		roundi(get_viewport().scaling_3d_scale * 100.0), roundi(main.vis_r), int(main.cfg.fps)]
 
 
 ## für --selftest

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Runde 201 (Adrian: "das es aufhört zu laggen"): alles, was am Handy die Bildrate hält. Am PC tut es nichts.
 ## - Automatik: läuft es zu langsam, sinkt nach drei Sekunden die Auflösung der Welt (Schrift bleibt scharf) und ein wenig die Sichtweite.
+## - Runde 202: auch wer eine Stufe selbst wählt, bekommt bei Bedarf weniger Bildpunkte. Nur die Stufe bleibt dann seine.
 ##   Hoch geht es erst nach einer ruhigen Minute. Wird es davon wieder zu langsam, wartet der nächste Versuch viermal so lange.
 ## - Ferne Bäume zeichnen ohne "discard": sonst rechnet der Handy-Grafikchip jedes verdeckte Blatt mit aus.
 
@@ -14,6 +15,7 @@ const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
+const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
 var main: Node
@@ -21,6 +23,7 @@ var t := -8.0             # nach dem Einsteigen erst fertig laden lassen
 var zeit := 0.0
 var bilder := 0
 var ruhig := 0.0
+var gesagt := false
 var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
@@ -52,8 +55,6 @@ func waehlen(i: int) -> void:
 # ---------------------------------------------------------------- Automatik
 
 func tick(delta: float, aktiv: bool) -> void:
-	if not main.cfg.auto_q:
-		return
 	if not aktiv:
 		_neu(-2.0)
 		return
@@ -87,20 +88,23 @@ func _runter(viel: bool) -> void:
 	if seit_hoch < warte:  # der letzte Versuch nach oben war zu viel
 		warte = minf(warte * 4.0, RUHE_MAX)
 	seit_hoch = INF
-	if int(main.cfg.quality) > 0:
+	if main.cfg.auto_q and int(main.cfg.quality) > 0:
 		if int(main.cfg.auto_q_hoch) == 1:
 			main.cfg.auto_q_hoch = 2
 		_setze(0 if viel else maxi(0, int(main.cfg.quality) - 1), 0)
 	elif int(main.cfg.spar) < AUFL.size() - 1:
-		_setze(0, mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
+		_setze(int(main.cfg.quality), mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
+	elif viel and not main.cfg.auto_q and not gesagt:
+		gesagt = true
+		main.notify_local("Es ruckelt? Stell die Grafik in den Einstellungen auf Automatisch.")
 
 
 func _hoch() -> void:
 	if int(main.cfg.spar) > 0:
 		if ruhig >= warte:
 			seit_hoch = 0.0
-			_setze(0, int(main.cfg.spar) - 1)
-	elif int(main.cfg.quality) == 0 and int(main.cfg.auto_q_hoch) < 2 and ruhig >= STUFE_RUHE:
+			_setze(int(main.cfg.quality), int(main.cfg.spar) - 1)
+	elif main.cfg.auto_q and int(main.cfg.quality) == 0 and int(main.cfg.auto_q_hoch) < 2 and ruhig >= STUFE_RUHE:
 		main.cfg.auto_q_hoch = 1
 		seit_hoch = 0.0
 		_setze(1, 0)
@@ -124,7 +128,7 @@ func aufloesung() -> float:
 	var q := clampi(int(main.cfg.quality), 0, 3)
 	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
 	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
-	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 1.0)
+	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 0.99)  # nie genau 1, das braucht andere Zeichen-Formen (handyformen.gd)
 
 
 ## So weit stehen Bäume
@@ -157,7 +161,7 @@ func takten(delta: float) -> void:
 			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
 				n.set_process(false)
 				gebremst.append([n, 0.0])
-	var jedes := 1 if int(main.cfg.quality) > 0 else (3 if int(main.cfg.spar) >= 3 else 2)
+	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
@@ -195,16 +199,19 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 	if not teilen:
 		return
 	var halb: float = main.CHUNK * 0.5
+	var oben: bool = main.leaf_shader.get_shader_parameter("mob_fade") == 2  # von oben ist rund um die Figur alles offen, auch die Stämme
+	var grenze := NAH if oben else NAH_HINTEN
 	for key in main.chunk_vis:
 		var ck: Dictionary = main.chunk_vis[key]
 		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
-		var ist: bool = weg.length() > NAH
-		if ck.get("fern", false) == ist:
+		var ist: bool = weg.length() > grenze
+		var stand := [ist, ist or not oben]  # Laub, Rinde: ohne discard?
+		if ck.get("fern") == stand:
 			continue
-		ck["fern"] = ist
+		ck["fern"] = stand
 		for mmi: MultiMeshInstance3D in ck.inst:
 			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
-			mmi.material_override = (st[1] if rinde else st[0]) if ist else (main.bark_shader if rinde else main.leaf_shader)
+			mmi.material_override = st[int(rinde)] if stand[int(rinde)] else (main.bark_shader if rinde else main.leaf_shader)
 
 
 ## Kontrollbilder (--handybild)
@@ -220,6 +227,23 @@ func posen() -> void:
 		ru.schalten(true)
 		await main.get_tree().create_timer(4.0).timeout
 		ru.schalten(false)])
+	for w in ["ich", "dritte", "oben", "camp_oben", "schmiede", "insel", "mine"]:
+		main.shot_posen.append(["h202_" + w, func():
+			main.open_overlay("")
+			var lp: Node3D = main.local_player
+			main.sicht_oben(w.ends_with("oben"))
+			if lp.first_person != (w == "ich"):
+				lp._toggle_view() if lp.has_method("_toggle_view") else lp.set("first_person", w == "ich")
+			var sm: Node3D = main.station_nodes.schmiede
+			var orte := {"camp_oben": main.CENTER + Vector3(4, 0, 4), "schmiede": sm.global_transform * Vector3(0, 0, -5), "insel": main.DOCK_END + Vector3(0, 0, -2), "mine": main.mine_door() + main.mine_dir() * 4.0}
+			main.teleport_to(orte.get(w, main._flat(main._at_q(0.6, (main.ZR[0] + main.ZR[1]) * 0.5))))
+			if w == "schmiede":
+				lp.yaw = PI
+			await main.get_tree().create_timer(3.0).timeout])
+	main.shot_posen.append(["h202_test", func():
+		main.open_overlay("")
+		await main.komfort.handytest.starten()
+		print(main.komfort.handytest.text())])
 	main.shot_posen.append(["h201_ziel_zu", func():
 		main.open_overlay("")
 		main.hud2.quests.gleich_s = INF])
@@ -254,13 +278,13 @@ func selbsttest() -> Array:
 	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
 		f.append("handytempo: ein Hänger senkt die Grafik")
 	waehlen(3)
-	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 0] or auto_name() != 3:
+	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")
 	main.cfg.merge(alt, true)
 	warte = RUHE
 	_neu(-8.0)
 	main._apply_settings()
 	main._save_settings()
-	if not _stoffe().is_empty() and not main.leaf_shader.shader.code.contains("#ifndef FERN"):
+	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f
