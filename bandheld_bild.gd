@@ -53,6 +53,13 @@ func ergebnis(l: RefCounted, titel: String, rekord: bool) -> void:
 	b.main.play_sfx("buy" if l.sterne() >= 4 else "ping", null, -6.0)
 
 
+## Der Host hat gerechnet (bandhut.gd): was in den Hut geflogen ist
+func trinkgeld(t: String, warum: String) -> void:
+	karte["geld"] = t
+	karte["warum"] = warum
+	karte_t = maxf(karte_t, KARTE_S - 1.0)
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
@@ -169,7 +176,7 @@ func _ueben(g: Vector2) -> void:
 
 func _karte(g: Vector2) -> void:
 	var auf := minf(1.0, (KARTE_S - karte_t) * 4.0) * minf(1.0, karte_t * 4.0)
-	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262)
+	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262 + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0))
 	draw_style_box(b.main.guistil.brett(), r)
 	var mx := g.x * 0.5
 	var y := r.position.y
@@ -179,4 +186,10 @@ func _karte(g: Vector2) -> void:
 		_stern(Vector2(mx - 132 + i * 66, y + 96), 30 if da else 25, GOLD if da else Color(0.35, 0.22, 0.12))
 	_text(tr("%s Punkte") % b.punkte_text(karte.p), Vector2(mx, y + 168), 34, GOLD, true)
 	_text(tr("%d von 100 Scheiben getroffen, %d am Stück") % [karte.q, karte.s], Vector2(mx, y + 200), 18, CREME, true)
+	if karte.has("geld"):
+		_text(karte.geld, Vector2(mx, y + 234), 24, GOLD, true)
+		y += 34
+	if karte.get("warum", "") != "":
+		_text(karte.warum, Vector2(mx, y + 230), 16, CREME, true)
+		y += 24
 	_text(tr("Das ist dein bestes Mal!") if karte.rek else tr("Gleich kommt das nächste Lied."), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6) if karte.rek else CREME, true)
