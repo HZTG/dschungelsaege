@@ -1068,6 +1068,7 @@ func schwert_mesh() -> ArrayMesh:
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.85, 0.9, 1.0)
 	steel.metallic = 1.0
+	metall_handy(steel)
 	steel.roughness = 0.2
 	steel.emission_enabled = true
 	steel.emission = Color(0.25, 0.35, 0.6)
@@ -2799,6 +2800,15 @@ func mix_mesh(me: Mesh) -> void:
 		am.surface_set_material(si, sm)
 
 
+## Handy: Metall lebt von der Himmels-Spiegelung, die es dort nicht gibt, und wäre schwarz. Also fast matt, vom Himmel bläulich
+func metall_handy(m: Material) -> void:
+	if mobile and m is StandardMaterial3D and m.metallic > METALL_HANDY:
+		m.metallic = METALL_HANDY
+		m.albedo_color *= Color(0.72, 0.86, 1.05)
+
+
+const METALL_HANDY := 0.15
+
 ## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
 func glb_pos(path: String, node_name: String) -> Vector3:
 	glb_mesh(path, node_name)
@@ -2822,6 +2832,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 					elif sm and sm.resource_name != "White":
 						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP  # Update 130: weiche gemalte Schattenseite statt harter Comic-Stufe
 						sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED if sm.metallic < 0.5 else BaseMaterial3D.SPECULAR_SCHLICK_GGX
+						metall_handy(sm)
 						if not sm.emission_enabled:
 							pixelize_mat(sm, 0.5)
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
@@ -10452,7 +10463,7 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 25.0 if mobile else 40.0, 45.0, 90.0][q]
+		sun.directional_shadow_max_distance = ([0.0, 25.0, 30.0, 50.0] if mobile else [0.0, 40.0, 45.0, 90.0])[q]  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
@@ -23409,6 +23420,8 @@ func _perf_knoten(x: Node, weit: float) -> void:
 				mi.visibility_range_end_margin = 8.0
 		if mobile:
 			_perf_sicht(mi)
+			for s in mi.get_surface_override_material_count():
+				metall_handy(mi.get_active_material(s))
 		_perf_teilen(mi)
 	elif x is OmniLight3D or x is SpotLight3D:
 		var li := x as Light3D

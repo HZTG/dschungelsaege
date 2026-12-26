@@ -196,17 +196,19 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 	if not teilen:
 		return
 	var halb: float = main.CHUNK * 0.5
-	var grenze := NAH if main.leaf_shader.get_shader_parameter("mob_fade") == 2 else NAH_HINTEN  # von oben ist rund um die Figur alles offen
+	var oben: bool = main.leaf_shader.get_shader_parameter("mob_fade") == 2  # von oben ist rund um die Figur alles offen, auch die Stämme
+	var grenze := NAH if oben else NAH_HINTEN
 	for key in main.chunk_vis:
 		var ck: Dictionary = main.chunk_vis[key]
 		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
 		var ist: bool = weg.length() > grenze
-		if ck.get("fern", false) == ist:
+		var stand := [ist, ist or not oben]  # Laub, Rinde: ohne discard?
+		if ck.get("fern") == stand:
 			continue
-		ck["fern"] = ist
+		ck["fern"] = stand
 		for mmi: MultiMeshInstance3D in ck.inst:
 			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
-			mmi.material_override = (st[1] if rinde else st[0]) if ist else (main.bark_shader if rinde else main.leaf_shader)
+			mmi.material_override = st[int(rinde)] if stand[int(rinde)] else (main.bark_shader if rinde else main.leaf_shader)
 
 
 ## Kontrollbilder (--handybild)

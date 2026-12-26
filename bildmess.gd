@@ -78,7 +78,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 	main._update_daylight()
 	get_tree().paused = true
 	var ganz: Array = await _zeit()
-	print("BILDMESS %s Netze %d, davon zu sehen %d, fertig %s" % [wo, main.netze.netze.size(), main.netze.netze.filter(func(n): return n.an > 0).size(), main.netze.fertig])
+	print("BILDMESS %s Netze %d, davon zu sehen %d, Arten %s, fertig %s" % [wo, main.netze.netze.size(), main.netze.netze.filter(func(n): return n.an > 0).size(), main.netze.shader_zu.keys(), main.netze.fertig])
 	print("BILDMESS %s alles: Bildpunkte %.1f ms, Rest %.1f ms, Aufrufe %d, Dreiecke %d" % [wo, ganz[0], ganz[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png("user://bildmess_%s.png" % wo)
