@@ -47,7 +47,7 @@ jobs:
             curl -sSfL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
             unzip -q /tmp/g.zip -d /tmp/g && mv /tmp/g/Godot_v4.4.1-stable_linux.x86_64 ~/godot/g
           fi
-          if [ "$BILD" = "true" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 mesa-vulkan-drivers > /dev/null; fi
+          if [ "$BILD" = "true" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 > /dev/null; fi
           timeout 900 ~/godot/g --headless --path . --import > /tmp/import.log 2>&1 || true
       - name: Lauf
         run: |
@@ -55,12 +55,12 @@ jobs:
           read -ra A <<< "$ARGS"
           s=$(date +%s); code=0
           if [ "$BILD" = "true" ]; then
-            timeout $((MINUTEN*60)) env VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/g --rendering-method mobile --rendering-driver vulkan --resolution 1280x574 --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
+            timeout $((MINUTEN*60)) xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/g --rendering-driver opengl3 --resolution 960x540 --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
           else
             timeout $((MINUTEN*60)) ~/godot/g --headless --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
           fi
           echo "FERTIG code=$code sekunden=$(( $(date +%s) - s ))" >> /tmp/aus/log.txt
-          cp "$XDG_DATA_HOME"/godot/app_userdata/*/{snap,bildmess}_*.png /tmp/aus/ 2>/dev/null || true
+          cp "$XDG_DATA_HOME"/godot/app_userdata/*/snap_*.png /tmp/aus/ 2>/dev/null || true
       - name: Ergebnis zurückgeben (hängt an ergebnis/... an, überschreibt und löscht keine Zweige)
         if: always()
         env:
