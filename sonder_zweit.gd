@@ -4,7 +4,7 @@ extends "res://alle_zweit.gd"
 ## Neue Fälle: der Host lässt einen Gast mit _tu etwas tun und fragt ihn mit _sieht, was er sieht.
 
 const GAESTE := {"Ada": 1, "Ben": 2, "Cleo": 3}
-const ABSTURZ_S := 75.0        # so lange darf es dauern, bis der Host einen Absturz merkt (netzwelt.GEDULD_MS)
+const ABSTURZ_S := 12.0        # so lange darf es dauern, bis der Host einen Absturz merkt (netzwelt.STILL_WEG)
 const KB_MAX := 60.0           # Kilobyte je Sekunde und Gast, die der Host höchstens senden darf
 
 var fk: Node
