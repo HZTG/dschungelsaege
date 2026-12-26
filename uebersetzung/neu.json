@@ -1,13 +1,13 @@
 {
- "version": 202,
+ "version": 203,
  "de": [
-  "Handy: Camp und Wald laufen leichter, und Neues lädt schon hinter dem Ladebild.",
-  "Handy-Test in den Einstellungen: findet in 40 Sekunden selbst, was bremst.",
-  "Holzlager: in 5 Stufen ausbauen, und deine Helfer tragen Stämme selbst hinein."
+  "Schubkarre und Holzlaster ausbauen: bis zu 40 und 130 Stämme auf einmal.",
+  "Helfer räumen Harz, Erze und Kristalle ins Regal. Schilder am Handy sind größer.",
+  "Wächter-Kampf und Konzert gehen nach dem Laden genau dort weiter."
  ],
  "en": [
-  "Phone: camp and forest run lighter, and new things load behind the loading screen.",
-  "Phone test in the settings: finds out by itself in 40 seconds what slows you down.",
-  "Wood store: upgrade it in 5 levels, and your helpers carry logs in by themselves."
+  "Upgrade the wheelbarrow and the wood truck: up to 40 and 130 logs at once.",
+  "Helpers put resin, ores and crystals on the shelf. Bigger signs on the phone.",
+  "After loading, guardian fights and concerts go on exactly where they stopped."
  ]
 }
