@@ -7,7 +7,7 @@ extends Node
 
 var main: Node
 ## Beruf -> [Sitze, Reichweite zum Absetzen (m)]
-const ORTE := {"saeger": [2, 4.2], "pflanzer": [2, 4.0], "koehler": [1, 4.0], "spaeher": [1, 3.2], "traeger": [1, 3.6]}
+const ORTE := {"saeger": [2, 4.2], "pflanzer": [2, 4.0], "koehler": [1, 4.0], "spaeher": [1, 3.2], "traeger": [1, 3.6], "fahrer": [1, 6.0]}
 const PFLOCK_BOX := AABB(Vector3(-0.4, 0.05, -0.4), Vector3(0.8, 1.35, 0.8))
 const HOLZ := Color(0.5, 0.33, 0.18)
 
@@ -30,6 +30,8 @@ func ort(b: String) -> Node3D:
 			return bf.erk.ausguck if bf and bf.erk else null
 		"traeger":
 			return main.regal.node if main.regal else null
+		"fahrer":  # der Parkplatz, nicht der Laster: der fährt weg
+			return bf.fahrer.stand if bf and bf.fahrer and main.baustellen.steht("holzhof") else null
 	return null
 
 
@@ -62,6 +64,9 @@ func _meiden(b: String) -> Array:
 		"traeger":
 			out.append(main.berufe._regal_vorn())
 			out.append(main.berufe._regal_vorn() + Vector3(1.2, 0, 0))
+		"fahrer":  # Türen, Heck und die Ausfahrt bleiben frei
+			for p in main.laster.TUER + [main.laster.HINTEN, Vector3(0, 0, -5.0)]:
+				out.append(n.global_transform * p)
 	return out
 
 

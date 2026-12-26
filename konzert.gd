@@ -534,7 +534,8 @@ func _process(delta: float) -> void:
 	if phase == "":
 		if not leute.is_empty() and not (fk.get("bandtour") and fk.bandtour.unterwegs()):
 			seit += delta
-			leute_tick(delta, 0.0, true)
+			var hoert: bool = fk.bandhut.da and main.juke.playing  # Runde 204: Zuhörer vom Mitspielen wippen mit
+			leute_tick(delta, 0.45 if hoert else 0.0, not hoert)
 		return
 	schau_zeigen(main.local_player.global_position.distance_to(feuer()) < 30.0 and main.dorf.modus == "" and fk.campmusik.ich < 0, 560.0, 96.0)
 	leute_tick(delta, stim, not main.juke.playing)

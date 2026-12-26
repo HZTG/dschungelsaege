@@ -566,6 +566,8 @@ func voll() -> void:
 	for k in main.TALENTS:
 		main.talents[k] = int(main.TALENTS[k].max)
 	main.welt6.hacke.daten()["upg"] = {"spitze": 3, "nase": 1, "funke": 2, "spuerer": 4}
+	main.prog["lager"] = {"st": 5}
+	main.prog["hausst"] = {"taverne": 5, "badehaus": 4}  # Update 204
 	main.stationen.auffrischen()
 	abgleich(false)
 
