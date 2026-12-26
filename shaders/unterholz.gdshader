@@ -26,16 +26,24 @@ void vertex() {
 	if (distance(o.xz, frei.xy) < frei.z) {
 		VERTEX = vec3(0.0, -3.0, 0.0);
 	}
+#ifdef HANDY
+	if (distance(o + vec3(0.0, 0.3, 0.0), CAMERA_POSITION_WORLD) < 1.4) {
+		VERTEX = vec3(0.0, -3.0, 0.0);
+	}
+#endif
 	ln = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
+#ifndef HANDY  // ohne discard spart sich der Grafikchip alles Verdeckte, am Handy ist das Gras vor der Kamera schon weggelassen (vertex)
 	if (clamp((length(VERTEX) - 0.7) / 1.1, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
 		discard;  // keine Kollision: direkt vor der Kamera sieht man durch
 	}
+#endif
 	vec3 n = ln * (FRONT_FACING ? 1.0 : -1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, vec3(0.0, 1.0, 0.0), 0.6), 0.0)).xyz);  // weiches Licht von oben
-	vec3 f = aus_holz(farbe, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, n);
+	vec3 f = farbe;
+	if (holzwelt.w > 0.0) { f = aus_holz(farbe, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, n); }
 	ALBEDO = f;
 	BACKLIGHT = f * 0.3;
 	EMISSION = glanz * mix(2.2, 0.9, tag) + f * mix(0.03, 0.12, tag);

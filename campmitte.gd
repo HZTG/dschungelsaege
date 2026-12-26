@@ -418,7 +418,7 @@ func _takt() -> void:
 		wunsch = {}
 	heute_t -= 0.5
 	if heute_t <= 0.0 and (orte.VorherHeute as Node3D).visible and fk.nah(orte.VorherHeute, 14.0):
-		heute_t = HEUTE_TAKT
+		heute_t = HEUTE_TAKT if not main.mobile else INF  # Handy: das ganze Camp noch einmal zeichnen hält das Bild an. Das Fenster malt selbst neu
 		kamera.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

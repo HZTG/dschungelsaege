@@ -152,7 +152,7 @@ func _host() -> void:
 	main.prog["inseln"] = true
 	for e in [["dorf199", {}], ["besuch", {}], ["spur", {}]]:
 		main.prog[e[0]] = e[1]
-	main.prog["spaet"] = {"kuller": [0, 1, 2], "e": {"8": 1, "11": 1, "12": 1}}
+	main.prog["spaet"] = {"kuller": [0, 1, 2], "e": {"8": 1, "11": 1, "12": 1, "111": 1}}  # 111: der Lohn fürs Entdecken des Turms kam mal vor, mal nach dem Merken des Geldes
 	var zq: Dictionary = main.prog.get_or_add("zq", {})
 	for z in range(1, 14):
 		zq[str(z)] = [1, 0, 0]

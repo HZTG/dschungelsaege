@@ -31,9 +31,14 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef HANDY  // Runde 202: nur die Kachel der Seite, die am meisten zählt, statt immer drei
+	vec2 ort = gewicht.y > max(gewicht.x, gewicht.z) ? stelle.xz : (gewicht.x > gewicht.z ? stelle.zy * vec2(-1.0, 1.0) : stelle.xy);
+	vec3 t = textureLod(kacheln, vec3(ort, farbe.a), 0.0).rgb;
+#else
 	vec3 t = texture(kacheln, vec3(stelle.xy, farbe.a)).rgb * gewicht.z;
 	t += texture(kacheln, vec3(stelle.xz, farbe.a)).rgb * gewicht.y;
 	t += texture(kacheln, vec3(stelle.zy * vec2(-1.0, 1.0), farbe.a)).rgb * gewicht.x;
+#endif
 	ALBEDO = farbe.rgb * t * mix(vec3(1.0), COLOR.rgb, licht.a);
 	ROUGHNESS = stoff.r;
 	METALLIC = stoff.g;
