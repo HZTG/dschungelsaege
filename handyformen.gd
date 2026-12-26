@@ -30,19 +30,113 @@ static func waermen(main: Node) -> void:
 	k.cull_mask = alt.cull_mask
 	main.add_child(k)
 	k.make_current()
+	var probe := _spaeter(main, alt.global_position - alt.global_basis.z * 5.0)
 	for ort: Vector3 in [alt.global_position, main.CENTER + Vector3(0, 2.5, 0)]:
 		for i in 4:
 			k.global_transform = Transform3D(Basis(Vector3.UP, alt.global_rotation.y + i * PI / 2.0), ort)
-			if i == 0:
-				_effekte(main, ort - k.global_basis.z * 4.0)
 			await main.get_tree().process_frame
 			await main.get_tree().process_frame
 	if is_instance_valid(alt):
 		alt.make_current()
 	k.queue_free()
+	if is_instance_valid(main.local_player):
+		main.local_player._hide_weak()
+	for n in probe:
+		if is_instance_valid(n):
+			n.queue_free()
 
 
-static func _effekte(main: Node, p: Vector3) -> void:
+## Was beim Laden noch nirgends steht: Bäume von ganz nah, Späne, Zahlen, die weiche Stelle am Stamm
+static func _spaeter(main: Node, p: Vector3) -> Array:
+	var probe := []
+	for form in [main.BAUM[1][0], main.BAUM[1][2]]:
+		var mmi: MultiMeshInstance3D = main._baum_mmi(form, 1)
+		mmi.multimesh.set_instance_transform(0, Transform3D(Basis(), p))
+		main.add_child(mmi)
+		probe.append(mmi)
 	main.chips(p, Color(0.6, 0.4, 0.2), 4)
-	main.hg.treffer(p, true, 1.0, Color(0.6, 0.4, 0.2), 2)
-	main.hg.aufprall(p, Vector3(1, 0, 0), 4.0, 0.3, 1, Color(0.3, 0.6, 0.2))
+	main.hg.zahl(p, "1", Color.WHITE, 50)
+	main.local_player._place_weak({"pos": p, "r": 0.3, "h": 4.0})
+	return probe
+
+
+# ---------------------------------------------------------------- Lampen
+
+var lampen: Array = []  # alle OmniLight3D (main._on_node_added)
+var dunkel: Array = []  # davon die ohne Kraft, die passt jedes Bild auf
+var nr := 0
+const LAMPEN_JE_BILD := 8
+
+
+## Godot rechnet an jeder Fläche bis zu acht Lampen, auch die ohne Kraft und die längst ausgeblendeten, und übersetzt für jede Anzahl eine eigene
+## Form. Solche Lampen schaltet nur der RenderingServer ab. Der Knoten bleibt, wie er ist, im Bild ändert sich nichts.
+func lampen_takt(kamera: Vector3) -> void:
+	for i in range(dunkel.size() - 1, -1, -1):
+		if not is_instance_valid(dunkel[i]) or dunkel[i].light_energy > 0.001:
+			if is_instance_valid(dunkel[i]):
+				_lampe(dunkel[i], kamera)
+			dunkel.remove_at(i)
+	for i in mini(LAMPEN_JE_BILD, lampen.size()):
+		nr = (nr + 1) % lampen.size()
+		var l = lampen[nr]
+		if not is_instance_valid(l):
+			lampen[nr] = lampen[-1]
+			lampen.pop_back()
+			if lampen.is_empty():
+				return
+		elif l.is_inside_tree() and l.is_visible_in_tree():
+			_lampe(l, kamera)
+			if l.light_energy <= 0.001 and not dunkel.has(l):
+				dunkel.append(l)
+
+
+func _lampe(l: OmniLight3D, kamera: Vector3) -> void:
+	RenderingServer.instance_set_visible(l.get_instance(), l.is_visible_in_tree() and leuchtet(l, kamera))
+
+
+## 4 m Vorsprung: bis alle wieder dran waren, ist man ein Stück gelaufen
+static func leuchtet(l: OmniLight3D, kamera: Vector3) -> bool:
+	return l.light_energy > 0.001 and (not l.distance_fade_enabled or l.global_position.distance_to(kamera) < l.distance_fade_begin + l.distance_fade_length + 4.0)
+
+
+static func selbsttest(main: Node) -> Array:
+	var f := []
+	var erwartet := {true: [Viewport.MSAA_DISABLED, 1.4], false: [Viewport.MSAA_DISABLED, 1.001]}
+	for glatt in erwartet:
+		var v := SubViewport.new()
+		v.msaa_3d = Viewport.MSAA_4X if glatt else Viewport.MSAA_DISABLED
+		ansicht(v)
+		if v.msaa_3d != erwartet[glatt][0] or absf(v.scaling_3d_scale - erwartet[glatt][1]) > 0.0001:
+			f.append("handyformen Ansicht %s" % glatt)
+		v.free()
+	var h = main.HANDYFORMEN.new()
+	var l := OmniLight3D.new()
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 10.0
+	l.distance_fade_length = 5.0
+	main.add_child(l)
+	var da: Vector3 = l.global_position
+	if not leuchtet(l, da) or not leuchtet(l, da + Vector3(18, 0, 0)) or leuchtet(l, da + Vector3(20, 0, 0)):
+		f.append("handyformen Lampe Weite")
+	l.light_energy = 0.0
+	h.lampen.append(l)
+	h.lampen_takt(da)
+	h.lampen_takt(da)
+	var merkt: bool = h.dunkel == [l]
+	l.light_energy = 1.0
+	h.lampen_takt(da)
+	if leuchtet(l, da) != true or not merkt or not h.dunkel.is_empty() or not l.visible:
+		f.append("handyformen Lampe ohne Kraft")
+	l.free()
+	h.lampen_takt(da)
+	if not h.lampen.is_empty():
+		f.append("handyformen Lampe weg")
+	var c := ConfigFile.new()  # beide Wege (user://grafik.cfg und neue Handy-Datei) müssen dasselbe sagen
+	var p := ConfigFile.new()
+	if c.parse(VORGABE) != OK or c.get_section_keys("rendering").size() != 2:
+		f.append("handyformen Vorgabe")
+	elif p.load("res://project.godot") == OK:  # in der fertigen Handy-Datei liegt project.godot nicht als Text
+		for k in c.get_section_keys("rendering"):
+			if p.get_value("rendering", k + ".mobile") != c.get_value("rendering", k):
+				f.append("handyformen project.godot " + k)
+	return f

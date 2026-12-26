@@ -90,7 +90,7 @@ var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_nam
 
 
 func _process(delta: float) -> void:
-	if not teile.is_empty():
+	if not teile.is_empty() and (not main.mobile or Engine.get_process_frames() % 2 == 0):  # Handy: jedes zweite Bild genügt, es war das Zweitteuerste im Camp
 		_pruefen()
 	for i in mini(PRO_BILD_FLACH, flache.size()):
 		flach_nr = (flach_nr + 1) % flache.size()
