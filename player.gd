@@ -56,6 +56,7 @@ var _vm_t := 0.0
 var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
 const VM_WARTEN := 2.0
+var hand: MeshInstance3D
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
 var chop_timer := 0.0
@@ -327,7 +328,7 @@ func _ready() -> void:
 		view_pivot.position = vm_ort
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
-		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
+		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
 		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
 		hand.position = Vector3(0.035, -0.02, 0.085)
@@ -962,6 +963,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
 	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
+	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7))
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)

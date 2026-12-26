@@ -578,6 +578,7 @@ func loslassen() -> void:
 		if f.art == "knopf":
 			_druck(f.b, false)
 	finger.clear()
+	main.hotbar.finger = -1
 	for id in gehalten:
 		_druck(gehalten[id], false)
 	gehalten.clear()
@@ -619,6 +620,8 @@ func _joy_feld(p: Vector2) -> bool:
 
 ## true = gehört uns. Unsere Ebene liegt im Baum hinter dem Spiel, deshalb kommt jeder Finger zuerst hier an
 func eingabe(e: InputEvent) -> bool:
+	if e is InputEventScreenTouch and main.hotbar.bar:
+		main.hotbar.beruehrt(e)
 	if not visible:
 		return false
 	if e is InputEventMouse and e.device == TIPP:
@@ -1540,10 +1543,13 @@ func selbsttest() -> Array:
 				_ueberdeckt("%s %d%%" % [wo, gr], l, f)
 				if wo == "spiel":
 					_ueberdeckt("affen %d%%" % gr, l.filter(func(b): return b.id != "waffe") + _daumen([_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {})]), f)
-					var breite: float = main.hotbar.FELDER * main.hotbar.BREIT * clampf((g.x - 770.0) / (main.hotbar.FELDER * main.hotbar.BREIT), 0.85, 1.25)
-					for b in l:  # die Leiste unten bleibt frei
-						if _flaeche(b).intersects(Rect2((g.x - breite) * 0.5, g.y - 78.0, breite, 78.0)):
-							f.append("touch %d%% %d: %s liegt auf der Leiste" % [gr, g.x, b.id])
+					for n in range(1, main.hotbar.FELDER + 1):  # die Leiste unten bleibt frei
+						var mass: float = main.hotbar.mass(g.x, n)
+						var breite: float = n * main.hotbar.BREIT * mass
+						var hoch: float = main.hotbar.HOCH * mass + 12.0
+						for b in l:
+							if _flaeche(b).intersects(Rect2((g.x - breite) * 0.5, g.y - hoch, breite, hoch)):
+								f.append("touch %d%% %d: %s liegt auf der Leiste (%d)" % [gr, g.x, b.id, n])
 	main.cfg.knopf = knopf
 	main.prog = prog0
 	main.unlocked_zone = zone0

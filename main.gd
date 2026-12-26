@@ -2122,7 +2122,7 @@ func _build_world() -> void:
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
 	var pt := Timer.new()  # Update 110: Leistung, kleine Dinge weit weg nicht zeichnen, Kleinkram ohne Schatten
-	pt.wait_time = 60.0
+	pt.wait_time = 10.0  # Update 201: 60 s ließen eine neue Zone beim Durchlaufen ganz ohne Sichtweiten und große Netze
 	pt.autostart = true
 	pt.timeout.connect(perf_tune)
 	add_child(pt)
@@ -3770,15 +3770,36 @@ func _specials_tick(delta: float) -> void:
 				set_special_hp.rpc(id, s.hp)
 
 
+## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
+## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
+func _besonderer_platz(ab: int, luft: float) -> Vector3:
+	var pos := Vector3.ZERO
+	for versuch in 60:
+		var z := randi_range(ab, unlocked_zone)
+		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
+		if zonen:
+			pos = zonen.weg_vom_ort(pos, luft)
+		if _besonderer_frei(pos, luft, z):
+			break
+	return pos
+
+
+func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
+	if zone_at(pos) != z or im_meer(pos) or draussen == null or draussen.frei_halten(pos):
+		return false
+	var leute: Vector3 = funktionen.zonenleute.ort(z).p if funktionen else Vector3.INF
+	return draussen.spaet._meiden(z).all(func(m): return _flat(pos).distance_to(_flat(m[0])) > float(m[1]) * 0.8 + luft) and _flat(pos).distance_to(leute) > luft + 1.5
+
+
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
-	var z := randi_range(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), unlocked_zone)
-	var pos := _polar(z, randf() * TAU, randf_range(0.25, 0.75))
-	if near != Vector3.INF:
-		pos = near
-		z = zone_at(pos)
 	var r := _special_size(type).x
-	if zonen:
-		pos = zonen.weg_vom_ort(pos, r + (7.0 if type == "boss" else 3.0))  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
+	var luft := r + (7.0 if type == "boss" else 3.0)
+	var pos := near
+	if near == Vector3.INF:
+		pos = _besonderer_platz(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
+	elif zonen:
+		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
+	var z := zone_at(pos)
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
@@ -11647,6 +11668,12 @@ func _selftest() -> void:
 			if t_state[dj] == 0:
 				fails.append("domino")
 		prog.upg["domino"] = dom_alt
+		for fp: Vector3 in [_truck_spots(1)[0], draussen.posten.spot(1).pos, funktionen.zonenleute.ort(1).p]:  # Runde 201: Goldbaum im Laster
+			if _besonderer_frei(fp, 4.0, 1):
+				fails.append("besonderer Baum darf in %s stehen" % fp)
+		var fplatz := range(40).map(func(_i): return _besonderer_platz(1, 4.0))
+		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
+			fails.append("besonderer Baum findet keinen freien Platz")
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout
