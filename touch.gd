@@ -924,6 +924,26 @@ func posen() -> void:
 		m.cfg.sprache = 0
 		m.SPRACHE.setzen(0)
 	var sp: Array = m.shot_posen
+	sp.append(["qq_buch", func():
+		ansicht_setzen(0)
+		for e in m.book_entries().slice(0, 30):
+			m.prog.book[e[0]] = 1
+		m.inv_tab = 3
+		m.open_overlay("inventar")
+		await get_tree().create_timer(1.0).timeout
+		var zellen: Array = m.overlay_body.find_children("*", "PanelContainer", true, false).filter(func(c): return c.tooltip_text != "")
+		var z: Control = zellen[3]
+		var o: Vector2 = z.get_global_rect().get_center()
+		print("QQ zellen=%d ort=%s fenster=%s name=%s" % [zellen.size(), o, get_viewport_rect().size, z.tooltip_text])
+		for an in [true, false]:
+			var e := InputEventScreenTouch.new()
+			e.position = get_viewport().get_screen_transform() * o
+			e.pressed = an
+			Input.parse_input_event(e)
+			await get_tree().create_timer(0.15).timeout
+		await get_tree().create_timer(2.0).timeout
+		print("QQ schildchen=", get_tree().root.find_children("*", "PopupPanel", true, false).size(), " ", get_tree().root.get_children(true).map(func(c): return c.get_class()))
+		m.open_overlay("inventar") if m.overlay_kind == "" else null])
 	var lp = m.local_player
 	m.weapon_level = 3
 	m.unlocked_zone = 6
