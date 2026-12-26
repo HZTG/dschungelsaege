@@ -13,6 +13,11 @@ const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
 const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
 const RAND := 8            # Randbreiten in diesen Stufen
+# Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
+# fast ganz und ist fetter. Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
+const FUELLT := Vector2(0.84, 0.8)         # so viel vom Brett nimmt die Schrift höchstens ein (breit, hoch)
+const FUELLT_HANDY := Vector2(0.94, 0.9)
+const GROESSER_HANDY := 4.0
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
@@ -119,10 +124,15 @@ func _aufnehmen(l: Label3D) -> void:
 		if l.outline_size < l.font_size / 6:
 			l.outline_modulate = Color(0.13, 0.07, 0.03)
 			e.os = maxi(5, l.font_size / 5)
+		if main.mobile:
+			e.os = maxi(e.os, l.font_size * 5 / 16)
 	else:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
 		e.os = 0
+		if main.mobile:  # Rand in der Farbe der Schrift: fette Buchstaben
+			e.os = l.font_size / 8
+			l.outline_modulate = l.modulate
 		if not b.is_empty() and _kontrast(b.licht, l.modulate) >= KONTRAST:  # ohne Zettel hält ein heller Saum die Schrift nachts und im Schatten lesbar
 			e.os = l.font_size / 4
 			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
@@ -230,6 +240,22 @@ func _teilen(g: Dictionary, b: Rect2, kasten: Rect2) -> Rect2:
 	return b
 
 
+static func _groesse(brett: Vector2, text: Vector2, handy: bool) -> float:
+	var f := brett * (FUELLT_HANDY if handy else FUELLT) / text
+	return minf(minf(f.x, f.y), GROESSER_HANDY if handy else GROESSER)
+
+
+static func selbsttest() -> Array:
+	var f := []
+	for t: Vector2 in [Vector2(1.0, 0.1), Vector2(0.3, 0.6), Vector2(3.0, 0.4), Vector2(0.05, 0.02)]:
+		var brett := Vector2(1.2, 0.5)
+		var pc := t * _groesse(brett, t, false)
+		var am := t * _groesse(brett, t, true)
+		if am.x > brett.x or am.y > brett.y or am.x <= pc.x or pc.x > brett.x * 0.841 or pc.y > brett.y * 0.801:
+			f.append("schrift: %s passt nicht aufs Brett (PC %s, Handy %s)" % [t, pc, am])
+	return f
+
+
 func _einpassen(g: Dictionary) -> void:
 	if g.hell:
 		return
@@ -246,7 +272,7 @@ func _einpassen(g: Dictionary) -> void:
 	var b := Rect2()
 	if not g.brett.is_empty():
 		b = _teilen(g, g.brett.rect, kasten)
-		k = minf(minf(b.size.x * 0.84 / kasten.size.x, b.size.y * 0.8 / kasten.size.y), GROESSER)
+		k = _groesse(b.size, kasten.size, main.mobile)
 	if k < KLEINER:  # Brett viel zu klein (Balken, Kante): eigenes Schildchen davor
 		k = 1.0
 	elif b.has_area():
