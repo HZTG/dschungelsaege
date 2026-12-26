@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 202  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 203  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -1135,7 +1135,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0) * (1.2 if has_buff("hopser") else 1.0)  # Update 204: Hüpf-Brause
 
 
 func tool_stand() -> String:

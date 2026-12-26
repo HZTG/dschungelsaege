@@ -1230,7 +1230,7 @@ func _steuer_test() -> Array:
 		ansicht_setzen(n)
 		await warte.call(0.5)
 		if not m.aim_info.get("near", false):
-			f.append("touch: Zielmagnet findet den Baum nicht (Ansicht %d)" % n)
+			f.append("touch: Zielmagnet findet den Baum nicht (Ansicht %d, Abstand %.1f, Ziel %s, lebt %s, Auto-Baum %d)" % [n, lp.global_position.distance_to(m.tree_pos(bi)), m.aim_info, m.t_hp[bi] > 0.0, bi])
 		await _tippe("axt")
 		var vor: float = m.t_hp[bi]
 		await warte.call(1.2)

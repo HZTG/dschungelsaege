@@ -92,6 +92,10 @@ func _stationen() -> void:
 		_dazu("karre%d" % fp.stufe("karre"), "st_karre", "Schubkarre ausbauen", "Platz für mehr Stämme", fp.preis("karre"), "Holzlager", pos)
 	if fp.empfehlen("laster"):
 		_dazu("laster%d" % fp.stufe("laster"), "st_laster", "Holzlaster ausbauen", "Platz für mehr Stämme", fp.preis("laster"), "Hinten am Holzlaster", main._flat(main.laster.node.global_transform * main.laster.HINTEN))
+	for m in [main.funktionen.badehaus, main.funktionen.taverne]:  # Update 204
+		var h: Node = m.stufen
+		if m.node and h.sperre() == "" and main.wood_store >= h.HOLZ[h.stufe() + 1]:
+			_dazu("haus_%s%d" % [h.key, h.stufe()], h.icon, "%s ausbauen" % h.titel, h.NEU[h.stufe() + 1], h.preis(), h.titel, m.node.global_position, FAST_SO_GUT)
 	pos = _station("erfinder")
 	if pos == Vector3.INF:
 		return
