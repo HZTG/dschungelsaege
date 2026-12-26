@@ -76,6 +76,8 @@ const TIPPS := {
 	"lager": [
 		"Tipp: Neben dem Holzlager steht das Regal Rohstoffe. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 		"Tipp: Vorn im Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
+		"Tipp: Ist die Schubkarre oft voll? Im Fenster vom Holzlager baust du sie in 4 Stufen größer. Das gilt für die Karren vom ganzen Team.",
+		"Tipp: Lässt du Harz, Erze oder Juwelen liegen, tragen freie Helfer sie nach einer Weile ins Regal Rohstoffe.",
 	],
 	"muehle": [
 		"Tipp: Die Sägemühle wächst mit ihrer Stufe: größeres Sägeblatt, große Schutzhaube und ein zweites Wasserrad.",
@@ -133,6 +135,7 @@ const TIPPS := {
 		"Tipp: Im Holzhof kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm), gibt es bis +30 % Vielfalt-Bonus.",
 		"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 		"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit [WASD] fahren. Im Holzhof anhalten, dann lädt er ab.",
+		"Tipp: Stell dich ohne Holz hinter den Holzlaster und drück [E]. Dort baust du ihn in 4 Stufen aus, bis 130 Stämme daraufpassen.",
 		"Tipp: Stammkunden wie Mara, Moritz und Lotte warten am Holzhof-Tor auf eine bestimmte Holzsorte. Bring sie hin und drück [E]: doppelter Preis und ein neues Kapitel ihrer Geschichte.",
 	],
 	"huette": [

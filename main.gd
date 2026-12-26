@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 201  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 202  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -65,6 +65,9 @@ float noise(vec2 p) {
 }
 #ifdef BILD  // Handy: bodenbild.gd malt den Boden damit einmal in ein Bild, UV = Ort in der Welt
 uniform float mass = 0.125;  // Meter je Bildpunkt
+uniform vec3 insel[3];  // Runde 203: Wald-Inseln (x, z, Umkreis) mit eigener Gras- und Fleckenfarbe, sonst wie _insel_mat
+uniform vec3 insel_gras[3];
+uniform vec3 insel_fleck[3];
 void vertex() { wp = UV; }
 #else
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
@@ -85,7 +88,13 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	vec2 fl = vec2(pp.x * 0.8 + pp.y * 0.6, (pp.y * 0.8 - pp.x * 0.6) * 3.5);
 	float n = noise(pp * 0.04) * 0.45 + noise(pp * 0.17) * 0.25 + noise(fl * 0.5) * 0.2 + noise(pp * 0.8) * 0.1;
 	n = floor(n * 5.0 + hash(floor(pp * 3.0)) * 0.55) / 5.0;  // Pixelart: harte Farbstufen + Krisseln
-	vec3 col = mix(grass_a, grass_b, n);
+	vec3 ga = grass_a;
+	vec3 gb = grass_b;
+#ifdef BILD  // die Insel-Stoffe (_insel_mat) sind Kopien, und in einer Kopie rechnet Godot die Vorgabe-Farben nicht um: helleres Gras mit weniger Kontrast
+	int hier = -1;
+	for (int i = 0; i < 3; i++) { if (distance(pp, insel[i].xy) < insel[i].z) { hier = i; ga = pow(ga, vec3(0.4545)); gb = pow(gb, vec3(0.4545)); } }
+#endif
+	vec3 col = mix(ga, gb, n);
 	// verschiedene Farbtoene: trockene, gelbliche Flecken und satte, blaeuliche Senken
 	float hue = noise(pp * 0.025 + 13.7);
 	col = mix(col, col * vec3(1.18, 1.08, 0.72), smoothstep(0.62, 0.8, hue) * 0.7);
@@ -118,9 +127,13 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 	if (q > zr[0]) {
 		float zt = smoothstep(zr[zi] - 8.0, zr[zi], q);
 		float zf = smoothstep(zr[0], zr[0] + 10.0, q);  // weich aus dem Camp heraus
-		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((grass_a + grass_b) * 0.5, vec3(0.3, 0.59, 0.11));
-		col = mix(col, mix(ztint[zi], ztint[zi + 1], zt) * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
+		vec3 zc = mix(ztint[zi], ztint[zi + 1], zt);
 		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
+#ifdef BILD
+		if (hier >= 0) { zc = insel_gras[hier]; pa = vec4(insel_fleck[hier], 0.3); }
+#endif
+		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((ga + gb) * 0.5, vec3(0.3, 0.59, 0.11));
+		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
@@ -509,6 +522,9 @@ var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände 
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
+const BODENBILD := preload("res://bodenbild.gd")
+var boden_bild: Node  # nur am Handy
+var boden_breite := 0.0
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
 var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
@@ -837,6 +853,10 @@ func _ready() -> void:
 			var sz: Node = load("res://sonder_zweit.gd").new()
 			sz.main = self
 			add_child(sz)
+		elif arg == "--netzzwei":  # Runde 203: Uhr, langsames Laden, kurze Haker und Abstürze zu zweit
+			var nz: Node = load("res://netz_zweit.gd").new()
+			nz.main = self
+			add_child(nz)
 		elif arg == "--wunschzwei":  # Wünsche zu zweit bezahlen
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
@@ -845,9 +865,11 @@ func _ready() -> void:
 			_baumliste_schreiben()
 			get_tree().quit()
 		elif arg == "--baumcheck":  # fertige Liste gegen frisch gerechnete
-			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state]
+			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()]
+			baumdatei = _baumdatei()
+			_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 			_baumliste_lesen()
-			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state] else "FAIL")
+			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()] else "FAIL")
 			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
@@ -1968,6 +1990,9 @@ func _build_world() -> void:
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
 	add_child(campschmuck)
+	if OS.has_feature("template"):  # beim Entwickeln immer frisch rechnen
+		baumdatei = _baumdatei()
+		_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 	film = preload("res://film.gd").new()  # Update 149: kurze Szene, wenn etwas fertig gebaut ist
 	film.name = "Film"
 	film.main = self
@@ -2056,6 +2081,7 @@ func _build_world() -> void:
 	for i in 360:
 		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
 	var size: float = ext * 2.0 + 80.0
+	boden_breite = size
 	var ground := StaticBody3D.new()
 	ground.position = CENTER + Vector3(0, -1, 0)
 	var gmi := MeshInstance3D.new()
@@ -2101,7 +2127,8 @@ func _build_world() -> void:
 	ground.add_child(gmi)
 	add_child(ground)
 	if mobile and DisplayServer.get_name() != "headless":  # Runde 202: am Handy liegt der Boden als fertiges Bild da
-		var bb: Node = preload("res://bodenbild.gd").new()
+		var bb: Node = BODENBILD.new()
+		boden_bild = bb
 		bb.main = self
 		bb.boden = gmi
 		gmi.layers = BODEN_EBENE
@@ -2914,16 +2941,40 @@ const BAUMLISTE := "res://baeume.bin"
 
 func _baumliste_schreiben() -> void:
 	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base])
+	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, _orte_werte()])
 	print("BAUMLISTE geschrieben ", t_pos.size())
 
 
-func _baumliste_lesen() -> bool:
-	if not FileAccess.file_exists(BAUMLISTE):
-		return false
-	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+## Der Inhalt der Datei, leer = keine oder von einer anderen Version (7 Teile: noch ohne die Plätze)
+func _baumdatei() -> Array:
+	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(BAUMLISTE) else null
 	var d: Variant = f.get_var() if f else null
-	if not d is Array or d.size() != 7 or d[0] != VERSION:
+	return d if d is Array and d.size() in [7, 8] and d[0] == VERSION else []
+
+
+## Runde 203: auch die Plätze im Wald (Entdeckungen, Ausgucke, Opas Spuren, Ecken) sind bei jedem gleich, das Suchen war ein Achtel vom Start.
+## Wer sie braucht, rechnet sie aus, solange seine Liste leer ist. Also reicht es, die Listen vorher zu füllen.
+func _orte_listen() -> Array:
+	var s: Node = draussen.spaet
+	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
+		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
+
+
+func _orte_werte() -> Array:
+	return _orte_listen().map(func(l): return l[0].get(l[1]))
+
+
+func _orte_setzen(werte: Array) -> void:
+	var listen := _orte_listen()
+	if werte.size() == listen.size():
+		for i in listen.size():
+			listen[i][0].set(listen[i][1], werte[i])
+
+
+func _baumliste_lesen() -> bool:
+	var d := baumdatei if not baumdatei.is_empty() else _baumdatei()
+	baumdatei = []
+	if d.is_empty():
 		return false
 	t_pos = d[1]
 	t_zone = d[2]
@@ -3851,7 +3902,7 @@ func _specials_tick(delta: float) -> void:
 		var now := Time.get_ticks_msec()
 		for id in specials:
 			var s: Dictionary = specials[id]
-			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000:
+			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000 and not s.has("wartet"):
 				s.hp = minf(s.max, s.hp + s.max * 0.02)
 				set_special_hp.rpc(id, s.hp)
 
@@ -7048,11 +7099,14 @@ func notify(msg: String) -> void:
 @rpc("authority", "unreliable")
 func sync_time(t: float, uhr: float) -> void:
 	day_time = t
-	if absf(uhr - zeit()) > 1.0:
-		uhr_ab += uhr - zeit()
+	# Runde 203: Unterwegs oder hinter dem Ladebild wird eine Meldung nur älter. Die frischeste der letzten acht stimmt also am besten
+	uhr_proben = (uhr_proben + [uhr - Time.get_unix_time_from_system()]).slice(-8)
+	uhr_ab = uhr_proben.max()
 
 
 var uhr_ab := 0.0   # so weit geht die Uhr des Gastgebers anders als meine
+var uhr_proben := []
+var uhr_takt := 0
 
 
 ## Echte Uhrzeit des Gastgebers. Was im Spielstand steht (Beete, Expeditionen), misst seine Uhr.
@@ -8136,7 +8190,8 @@ func _server_tick(delta: float) -> void:
 			pos.append(m.pos)
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
-		if Engine.get_process_frames() % 30 == 0:
+		uhr_takt += 1
+		if uhr_takt % 10 == 0:   # nicht nach Bildern zählen: zusammen mit dem Affen-Takt konnte das je nach Bildrate ausfallen
 			sync_time.rpc(day_time, zeit())
 
 
@@ -8412,7 +8467,8 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand()}, true)}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
+			"waechter_kampf": waechter.sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
 func load_game() -> void:
@@ -11539,8 +11595,9 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
-			fails.append_array(preload("res://bodenbild.gd").pruef(self, GROUND_SHADER))
-			fails.append_array(HANDYFORMEN.selbsttest(self))
+			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
+			fails.append_array(schrift.selbsttest())
+			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -12340,6 +12397,7 @@ func _selftest() -> void:
 			var sch117: String = waechter.selbsttest_schild()  # Update 117: Wurzel-Schild, Zone ohne Geld
 			if sch117 != "":
 				w6f.append("schild " + sch117)
+			wid72 = waechter._waechter_id()   # nach dem Laden steht dort ein neuer
 			waechter.on_fell(specials[wid72], "Test")
 			fell_special.rpc(wid72, Vector3.FORWARD)
 			if waechter.blockiert(wz72 + 1):
@@ -16232,7 +16290,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -21872,6 +21930,7 @@ const BERG_SCALE := 1.6
 const BERG_TOP := 13.4 * BERG_SCALE
 const SEIL_TAL := Vector3(10, 0, -1314)         # Seilbahn-Station im Dorf
 var trees_base := 0
+var baumdatei: Array = []  # BAUMLISTE, solange die Welt gebaut wird
 var insel_water: MeshInstance3D
 var fade_rect: ColorRect
 var ride_vis: Node3D
@@ -21920,14 +21979,22 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 			rr += g
 
 
+## Gras und Flecken, linear wie im Shader
+static func insel_farben(isl: Dictionary) -> Array[Color]:
+	return [(isl.col as Color).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
+
+
 func _insel_mat(isl: Dictionary) -> Material:
 	if isl.tex == "":  # Schnee
 		var m := _mat(isl.col)
 		m.uv1_world_triplanar = true
 		return m
+	if boden_bild:  # Runde 203: am Handy liegt auch der Insel-Boden als fertiges Bild da
+		return boden_bild.stoff
 	var bm: ShaderMaterial = boden_mat.duplicate()  # gleicher Boden wie im Wald, eigene Farbe
-	var hell: Color = (isl.col as Color).srgb_to_linear()
-	var fleck: Color = (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()
+	var farben := insel_farben(isl)
+	var hell := farben[0]
+	var fleck := farben[1]
 	var t := PackedVector3Array()
 	var f := PackedColorArray()
 	for z in MAX_ZONE + 2:
