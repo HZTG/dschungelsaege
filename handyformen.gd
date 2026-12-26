@@ -26,13 +26,23 @@ const WARTEN_MAX_MS := 90000
 
 
 static func erster_start(main: Node) -> bool:
-	return main.mobile and (FileAccess.get_file_as_string(MERKER) if FileAccess.file_exists(MERKER) else "") != str(main.VERSION)
+	return main.mobile and (FileAccess.get_file_as_string(MERKER) if FileAccess.file_exists(MERKER) else "") != abdruck()
+
+
+## Update 205: nicht jede Version bringt neue Shader. Sind sie, der Treiber und das Godot dieselben, liegen die Formen noch gespeichert da
+static func abdruck() -> String:
+	var t := "%s|%s|%s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+	var namen := Array(DirAccess.get_files_at("res://shaders")).map(func(n): return n.trim_suffix(".remap")).filter(func(n): return n.ends_with(".gdshader"))
+	namen.sort()
+	for n in namen:
+		t += load("res://shaders/" + n).code
+	return t.md5_text()
 
 
 static func _gemerkt(main: Node) -> void:
 	var f := FileAccess.open(MERKER, FileAccess.WRITE)
 	if f:
-		f.store_string(str(main.VERSION))
+		f.store_string(abdruck())
 
 
 static func _nichts() -> void:
@@ -79,6 +89,9 @@ static func waermen(main: Node) -> void:
 	if erster:
 		var weg: Array = main.zonen.bild_pose(1, "weg")
 		orte.append_array([weg[0] + Vector3(0, 1.6, 0)] if not weg.is_empty() else [])
+		if main.unlocked_zone > 1:  # und die Zone, in der er gerade fällt
+			weg = main.zonen.bild_pose(main.unlocked_zone, "weg")
+			orte.append_array([weg[0] + Vector3(0, 1.6, 0)] if not weg.is_empty() else [])
 	await _umsehen(main, k, orte, gier)
 	if erster:  # die Automatik schaltet den Schatten im Spiel um: dann braucht jede Fläche andere Formen
 		var schatten: bool = main.sun.shadow_enabled
@@ -204,9 +217,9 @@ static func selbsttest(main: Node) -> Array:
 	_gemerkt(main)
 	var danach := erster_start(main)
 	var m := FileAccess.open(MERKER, FileAccess.WRITE)
-	m.store_string(str(main.VERSION - 1))
+	m.store_string("alt")
 	m.close()
-	if danach or erster_start(main) != main.mobile:  # nur am Handy, und nach jedem Update genau einmal
+	if danach or erster_start(main) != main.mobile:  # nur am Handy, und für jede neue Grafik genau einmal
 		f.append("handyformen erster Start %s" % danach)
 	m = FileAccess.open(MERKER, FileAccess.WRITE)
 	m.store_string(alt)

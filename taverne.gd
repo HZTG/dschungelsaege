@@ -182,6 +182,13 @@ func leucht_fx(s: int, sek: float) -> void:
 	main.play_sfx("funkeln", p.global_position, -6.0)
 
 
+## Host (funktionen.an_neuen): wer dazukommt, sieht das Leuchten der anderen für den Rest der Zeit
+func fuer_neue(id: int) -> void:
+	for s in main.buffs:
+		if main._srv_buff(s, "leucht"):
+			leucht_fx.rpc_id(id, s, float(main.buffs[s].leucht) - Time.get_ticks_msec() / 1000.0)
+
+
 ## Host: steht der Spieler wirklich in der Taverne?
 func _hier(s: int) -> bool:
 	var p = main._player(s)

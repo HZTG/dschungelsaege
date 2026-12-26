@@ -26,6 +26,8 @@ const RUFE := ["Spielt ihr mein Lied?", "Bitte, bitte, mein Lieblingslied!", "Ke
 const NOCHMAL := "Das war schön! Spielt ihr es noch einmal?"
 ## Wo die Geschenke am Bogen stehen (Koordinaten des Bogens, -Z zeigt zum Feuer) und welcher Ton zum Anstupsen gehört
 const ORTE := [Vector3(0, 3.12, -0.45), Vector3(-5.1, 0, -0.4), Vector3(4.9, 0, -0.9), Vector3(-6.2, 0, 0.1), Vector3(5.8, 0, 0.0), Vector3(-6.7, 0, -0.9), Vector3(6.6, 0, -1.0), Vector3(5.3, 0, 1.0)]
+## Update 205: auf Baumstümpfen, sonst verdecken die Musiker von vorne das meiste
+const STUMPF := [0.0, 1.5, 1.7, 1.3, 1.2, 0.35, 0.5, 1.9]
 const TOENE := ["funkeln", "schelle", "pfiff", "klopf", "ticktack", "blubber", "ratter", "quak"]
 
 var acc := 0.0
@@ -371,7 +373,7 @@ func _buehne() -> void:
 func _ding(i: int) -> void:
 	var n := Node3D.new()
 	n.name = "Geschenk%d" % i
-	n.position = ORTE[i]
+	n.position = ORTE[i] + Vector3(0, STUMPF[i], 0)
 	b.add_child(n)
 	if i > 0:
 		n.rotation.y = -signf(ORTE[i].x) * -0.35
@@ -399,7 +401,14 @@ func _ding(i: int) -> void:
 			t = [_teil("Trommelfrosch", n), _teil("FroschArm", n, Vector3(-0.25, 0.42, -0.1)), _teil("FroschArm", n, Vector3(0.25, 0.42, -0.1))]
 			t[2].scale.x = -1.0
 	if i > 0:
-		fk.kollision(n, [[Vector3(0.6, 1.0, 0.6), Vector3(0, 0.5, 0)]])
+		var hoch: float = STUMPF[i]
+		for q in [[main._cyl(0.36, 0.46, hoch, 9), -0.5 * hoch, Color(0.42, 0.26, 0.14)], [main._cyl(0.33, 0.33, 0.03, 9), -0.01, Color(0.78, 0.58, 0.34)]]:
+			var m := MeshInstance3D.new()
+			m.mesh = q[0]
+			m.material_override = main._mat(q[2])
+			m.position.y = q[1]
+			n.add_child(m)
+		fk.kollision(n, [[Vector3(0.7, 1.0 + hoch, 0.7), Vector3(0, 0.5 - 0.5 * hoch, 0)]])
 	dinge[i] = {"n": n, "teile": t, "t": 0.0}
 
 
@@ -577,6 +586,12 @@ func posen() -> void:
 		fk.konzert._kamera(fk.konzert.feuer() + Vector3(-5.5, 3.4, 0.4), fk.konzert.feuer() + Vector3(8.0, 2.4, 0))
 		fk.bandheld._spiel_lied(2)
 		await get_tree().create_timer(6.0).timeout])
+	for q in [["wunsch_vorn_l", 3.2], ["wunsch_vorn", 0.0], ["wunsch_vorn_r", -3.2]]:
+		ma.shot_posen.append([q[0], func():
+			var bo: Vector3 = fk.konzert.bogen_xf()
+			var vorn: Vector3 = (fk.konzert.feuer() - bo).normalized()
+			fk.konzert._kamera(fk.konzert.feuer() + vorn * 1.5 + vorn.cross(Vector3.UP) * q[1] + Vector3(0, 1.75, 0), bo + Vector3(0, 1.6, 0))
+			await get_tree().create_timer(1.0).timeout])
 	for q in [["wunsch_links", 5.6], ["wunsch_rechts", -5.6]]:
 		ma.shot_posen.append([q[0], func():
 			var o: Vector3 = b.global_transform * Vector3(q[1], 0, 0)

@@ -163,6 +163,11 @@ func fahrt(_t: float) -> Vector3:
 	return xf() * _lage(zust, t) * sitz(int(sitze.get(main._my_id(), 0)))
 
 
+## Oben auf dem Wal lichtet sich der Nebel (zonen._lichtung): 1 = voller Nebel
+func klar() -> float:
+	return 1.0 if sp.fahrt_z != z or zust != "flug" else 0.0
+
+
 func fahrt_ende() -> void:
 	main.local_player.global_position = welt(Vector3(5.6, 0.3, -1.0))
 
