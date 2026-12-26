@@ -106,13 +106,14 @@ func _host() -> void:
 			OS.kill(pid[g])
 
 
-## Mitten im Wächter-Kampf und mitten im Konzert ins Menü und die Welt neu laden. Ben kommt von selbst zurück und sieht dasselbe
+## Mitten im Wächter-Kampf und mitten im Konzert ins Menü und die Welt neu laden. Ben kommt zurück und sieht dasselbe
 func _neu_laden() -> void:
-	main.funktionen.orte_alle = true
+	main.prog.get_or_add("spass169", {"da": [], "t": 0}).da.append(main.funktionen.konzert.BAND[0][0])   # der Bogen steht
 	var w: Node = main.waechter
 	await _bis("der Wächter steht", func(): return w._waechter_id() >= 0)
 	var s: Dictionary = main.specials[w._waechter_id()]
 	s.hp = s.max * 0.35
+	s.last = Time.get_ticks_msec()   # sonst heilt er schon
 	main.local_player.global_position = s.pos + Vector3(0, 1, 7)
 	w.trick.erzwungen = ["lichter"]
 	w.trick.start(w._waechter_id())
@@ -125,11 +126,12 @@ func _neu_laden() -> void:
 	k._spiele(2, 20000)
 	await _warte(3.0)
 	var lied: String = main.juke.title
+	rein_nach_ende.rpc()
+	await _warte(0.5)
 	main._show_menu("", true)
 	await _neues_menue()
 	main._host(true)
 	await _bis("die Welt ist neu geladen", func(): return main.in_game and main.local_player != null and main.funktionen != null, 60.0)
-	main.funktionen.orte_alle = true
 	w = main.waechter
 	k = main.funktionen.konzert
 	await _bis("Wächter und Konzert sind wieder da", func(): return w._waechter_id() >= 0 and k.phase != "")
@@ -142,6 +144,14 @@ func _neu_laden() -> void:
 	ben = _nr("Ben")
 	var b = await _sieht(ben, "[main.specials[main.waechter._waechter_id()].hp / main.specials[main.waechter._waechter_id()].max, main.waechter.trick.art, main.funktionen.konzert.phase, main.juke.title]")
 	_pruef(b is Array and absf(b[0] - 0.35) < 0.01 and b.slice(1) == ["lichter", "haupt", lied], "Ben sieht dasselbe: %s" % [b])
+
+
+## Hört der Gastgeber auf, kommt ein Gast nicht von selbst wieder: er tippt im Menü auf seinen Freund
+@rpc("authority", "reliable")
+func rein_nach_ende() -> void:
+	await _neues_menue()
+	await _warte(20.0)
+	main.einladen.beitreten("127.0.0.1")
 
 
 func _uhr(ada: int) -> void:
