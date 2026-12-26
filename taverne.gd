@@ -358,6 +358,7 @@ func auftrag_fx(gast: int) -> void:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Taverne"
+	node.set_meta("camp_ding", true)  # campcheck: ein Ding, auch wenn es voll ausgebaut breiter ist
 	main.add_child(node)
 	var haus := Node3D.new()  # art/spassviertel.py: krummes Haus mit Riesen-Bierkrug davor
 	node.add_child(haus)
@@ -463,7 +464,7 @@ func _ausbauten() -> void:
 	node.add_child(licht)
 	licht.set_meta("st", 3)
 	lichter.append(licht)
-	stufen.kollision(1, [[Vector3(0.72, 1.1, 2.3), Vector3(-4.5, 0.55, -3.3)], [Vector3(0.74, 1.2, 2.66), Vector3(4.05, 0.6, -4.15)]])
+	stufen.kollision(1, [[Vector3(0.72, 1.1, 2.3), Vector3(-4.5, 0.55, -3.3)], [Vector3(0.74, 1.2, 2.66), Vector3(4.05, 0.6, -4.15)], [Vector3(0.3, 4.8, 0.3), Vector3(4.15, 2.4, -5.75)]])
 	stufen.kollision(2, [[Vector3(0.26, 2.9, 0.26), Vector3(-3.55, 1.45, -0.24)], [Vector3(0.26, 2.9, 0.26), Vector3(1.05, 1.45, -0.24)], [Vector3(4.8, 0.2, 1.4), Vector3(-1.25, 2.95, 0.35)]])
 	stufen.kollision(3, [[Vector3(0.4, 5.0, 0.4), Vector3(0.45, 2.5, -4.5)], [Vector3(0.2, 3.0, 0.2), Vector3(4.8, 1.5, -2.75)]])
 	stufen.kollision(4, [[Vector3(1.9, 7.0, 1.9), Vector3(-4.15, 3.5, 1.9)]])
@@ -566,7 +567,7 @@ func _uhr_takt(delta: float) -> void:
 		return
 	var z := float(main.day_time)
 	zeiger.rotation.z = (z - 0.5) * TAU
-	if zeit_alt >= 0.0 and (zeit_alt < 0.5 and z >= 0.5 or z < zeit_alt - 0.5) and absf(z - zeit_alt) < 0.02 or zeit_alt > 0.98 and z < 0.02:
+	if zeit_alt > 0.48 and zeit_alt < 0.5 and z >= 0.5 and z < 0.52 or zeit_alt > 0.98 and z < 0.02:
 		_kuckuck_raus()
 	zeit_alt = z
 	kuckuck_t = maxf(0.0, kuckuck_t - delta)
@@ -812,8 +813,8 @@ func posen() -> void:
 				ma.day_time = 0.8 if nacht else 0.42
 				ma.prog["hausst"] = {"taverne": i, "badehaus": mini(i, 4)}
 				stufen.auffrischen()
-				ma._pose(n.global_transform * Vector3(-2.5, 0.8, -15.5), n.global_transform * Vector3(0, 3.0, -1.0), 0.05)])
-	for e in [["tav_theke", Vector3(-1.2, 0.3, -4.0), Vector3(-4.5, 1.3, -3.2)], ["tav_balkon", Vector3(0.6, 0.3, -7.6), Vector3(-1.6, 2.8, 0)], ["tav_uhr", Vector3(-3.6, 0.3, -5.6), Vector3(-4.0, 4.2, 1.0)], ["tav_hahn", Vector3(1.6, 0.3, -6.2), Vector3(3.1, 2.6, -1.5)], ["tav_seite", Vector3(-9.5, 1.5, -6.0), Vector3(-3.0, 3.5, 0.5)]]:
+				ma._pose(n.global_transform * Vector3(-1.2, 3.6, -13.0), n.global_transform * Vector3(0, 3.2, -1.0), 0.0)])
+	for e in [["tav_theke", Vector3(-1.2, 0.3, -4.0), Vector3(-4.5, 1.3, -3.2)], ["tav_balkon", Vector3(0.6, 0.3, -7.6), Vector3(-1.6, 2.8, 0)], ["tav_uhr", Vector3(-3.0, 0.3, -3.6), Vector3(-4.1, 4.6, 1.0)], ["tav_hahn", Vector3(1.0, 0.3, -5.4), Vector3(3.1, 2.2, -1.5)], ["tav_tisch", Vector3(0.6, 0.6, -8.0), Vector3(4.0, 1.4, -4.4)], ["tav_oben", Vector3(-0.5, 6.0, -11.0), Vector3(0, 2.0, -2.0)], ["tav_seite", Vector3(-7.0, 5.0, -10.0), Vector3(-3.0, 3.5, 0.5)]]:
 		ma.shot_posen.append([e[0], func():
 			ma.day_time = 0.45
 			ma.prog["hausst"] = {"taverne": 5}
@@ -822,6 +823,7 @@ func posen() -> void:
 			ma._pose(n.global_transform * (e[1] as Vector3), n.global_transform * (e[2] as Vector3), 0.0)])
 	ma.shot_posen.append(["tav_fenster", func():
 		ma.prog["hausst"] = {"taverne": 2}
+		ma.prog["lager"] = {"st": 3}
 		stufen.auffrischen()
 		ma.money = 1e9
 		ma.wood_store = 300

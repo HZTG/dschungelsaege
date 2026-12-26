@@ -206,6 +206,10 @@ func selbsttest(tun: Callable) -> Array:
 	req_ausbau()
 	if stufe() != HOLZ.size() - 1:
 		f.append("%s über die letzte stufe" % key)
+	main.prog["hausst"] = {key: 1}  # wie nach dem Laden oder beim Gast: nur der Stand ändert sich
+	_process(0.0)
+	if not teile[1][0].visible or teile[2][0].visible:
+		f.append("%s zeigt nach dem laden die falsche stufe" % key)
 	for k in [["hausst", war[0]], ["lager", war[4]]]:
 		if k[1] == null:
 			main.prog.erase(k[0])

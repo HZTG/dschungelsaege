@@ -460,6 +460,7 @@ func posen() -> void:
 		strahl_t = 60.0)
 	pose("bad_fenster", Vector3(1.6, 0.3, -5.6), Vector3(2.0, 1.4, -1.8), 0.0, func():
 		main.prog["hausst"] = {"badehaus": 1}
+		main.prog["lager"] = {"st": 3}
 		stufen.auffrischen()
 		main.money = 1e9
 		main.wood_store = 300

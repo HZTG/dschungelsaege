@@ -1,6 +1,1 @@
-[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
-{"name":"bt","bild":true,"minuten":35,"args":"--host --port=7001 --shot --nohud --u125 --posen=tav_ --wait=1"},
-{"name":"bb","bild":true,"minuten":35,"args":"--host --port=7002 --shot --nohud --orte7 --u125 --posen=bad_ --wait=1"},
-{"name":"ueb","bild":true,"minuten":25,"args":"--host --port=7003 --shot --u109check --wait=1"},
-{"name":"u125","bild":true,"minuten":25,"args":"--host --port=7004 --shot --orte7 --u125check --wait=1"},
-{"name":"sim","bild":false,"minuten":60,"args":"--host --port=7005 --simbot=40"}]
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --mobile"},{"name":"steam","bild":false,"minuten":14,"args":"--host --port=7000 --selftest --steam"},{"name":"sonderzwei","bild":false,"minuten":16,"args":"--host --port=7000 --sonderzwei"},{"name":"ueberalle","bild":false,"minuten":16,"args":"--shot --u109check --u122check --wait=1 --ausbauvoll"}]

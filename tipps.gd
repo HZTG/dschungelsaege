@@ -125,6 +125,8 @@ const TIPPS := {
 	],
 	"badehaus": [
 		"Tipp: Ab Zone 2 steht ein Badehaus im Camp. Bäume fällen macht schmutzig, duschen macht flink: +10 % Lauf-Tempo.",
+		"Tipp: Am Badehaus hängt eine Tafel mit dem Bauplan. [E] baut es aus: zweite Wanne, Dampfbad, Riesen-Ente. Nach jeder Stufe bleibst du länger sauber.",
+		"Tipp: Zieh die Kette der Riesen-Ente auf dem Badehaus ruhig öfter. Beim fünften Mal passiert etwas.",
 	],
 	"fotowand": [
 		"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand.",
@@ -178,6 +180,8 @@ const TIPPS := {
 	"taverne": [
 		"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
 		"Tipp: Die Gäste in der Taverne haben kleine Dorf-Aufträge. Erledigt gibt es Geld und Ruf, und mit Ruf halten die Getränke länger.",
+		"Tipp: Bruno baut die Taverne mit euch aus. Schau ihn an und drück [E]. Jede Stufe bringt mehr Gäste und alle Getränke halten länger.",
+		"Tipp: Die Kuckucks-Uhr an der Taverne geht richtig: oben ist Mittag, unten Mitternacht. Zieh am Seil, dann wird gefeiert.",
 	],
 	"tierhaus": [
 		"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",

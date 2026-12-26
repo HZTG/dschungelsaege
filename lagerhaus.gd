@@ -247,6 +247,11 @@ func selbsttest() -> Array:
 	req_ausbau()
 	if stufe() != PLATZ.size() - 1:
 		f.append("lagerhaus über die letzte Stufe")
+	main.prog["lager"] = {"st": 2}  # wie nach dem Laden: nur der Stand ändert sich
+	_process(0.0)
+	if gezeigt != 2:
+		f.append("lagerhaus zeigt nach dem Laden Stufe %d" % gezeigt)
+	main.prog["lager"] = {"st": PLATZ.size() - 1}
 	main.prog.erase("hof")
 	var ort := ablage()
 	var ganz := 0.0  # vier Stämme verkauft, samt Vielfalt-Bonus
