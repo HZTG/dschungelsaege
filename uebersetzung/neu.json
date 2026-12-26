@@ -1,13 +1,13 @@
 {
- "version": 200,
+ "version": 201,
  "de": [
-  "Ab Runde 2 fällt nicht mehr jeder Baum beim ersten Schlag. Eure Äxte wachsen wieder mit.",
-  "Band: keine weißen Riesen-Kugeln mehr, und du siehst, was ihr als Nächstes braucht.",
-  "Meldungen liegen nicht mehr übereinander, und das Spiel braucht weniger Speicher."
+  "Handy: läuft flüssiger, und die Ruckel-Messung zeigt dir, wo es noch hängt.",
+  "Handy: neue Ich-Sicht, und einmal auf die Axt tippen hackt weiter, bis der Baum fällt.",
+  "Runde 2 und Freunde: Belohnungen lohnen sich wieder, kein Rucksack geht mehr verloren."
  ],
  "en": [
-  "From round 2 on, trees no longer fall in one hit. Your axes grow with you again.",
-  "Band: no more giant white balls, and you can see what the band needs next.",
-  "Messages no longer overlap, and the game needs less memory."
+  "Phone: runs smoother, and the stutter check shows you where it still hangs.",
+  "Phone: new first-person view, and one tap on the axe keeps chopping until the tree falls.",
+  "Round 2 and friends: rewards are worth it again, and no backpack gets lost."
  ]
 }

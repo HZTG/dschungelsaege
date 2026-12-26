@@ -8,7 +8,28 @@ var main: Node
 
 func messen() -> void:
 	main.cfg.auto_q = false
+	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
+	if "--ladetest" in OS.get_cmdline_user_args():
+		while not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
+		main.unlocked_zone = 11
+		for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
+			await _warte(1.0)
+			var t := Time.get_ticks_usec()
+			var platz: Vector3 = main._besonderer_platz(9, 6.0)
+			var t2 := Time.get_ticks_usec()
+			var id: int = main._spawn_random_special(typ, platz)
+			var t3 := Time.get_ticks_usec()
+			main._besonderer_frei(platz, 6.0, 9)
+			print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+			t = Time.get_ticks_usec()
+			main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
+			t2 = Time.get_ticks_usec()
+			main.notify("Probe %s" % typ)
+			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
+		return
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
@@ -46,6 +67,9 @@ func messen() -> void:
 		dr.insel.daten().teil = 5
 		var m: Vector3 = preload("res://insel_ort.gd").M
 		await _ort("winterinsel", m + Vector3(5, 0.3, 30), m + Vector3(-2, 0, -20))
+	main.unlocked_zone = 25
+	if _dran("lauf"):
+		await _lauf()
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
 
 
@@ -92,6 +116,113 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Runde 201: durch den Wald laufen, ohne 3D-Bild. So dauert ein Bild nur so lange, wie der Prozessor rechnet: Schnitt, langsamstes von
+## hundert, die längsten einzelnen und wer dabei gerechnet hat. Am Handy etwa mal vier bis sechs.
+func _lauf() -> void:
+	main.cfg.quality = 0 if main.mobile else 2
+	main._apply_settings()
+	Engine.max_fps = 0
+	for l in [["camp", 0, 0.45, ""], ["zone1", 1, 0.45, ""], ["zone11", 11, 0.45, ""], ["zone22", 22, 0.45, ""], ["nacht11", 11, 0.98, ""], ["regen11", 11, 0.45, "regen"]]:
+		var b: Array = main.zonen.bild_pose(maxi(1, l[1]), "weg")
+		var ab: Vector3 = (main.SPAWN if l[1] == 0 else b[0]) + Vector3(0, 0.5, 0)
+		var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+		main.day_time = l[2]
+		main.world_event = l[3]
+		main.event_left = 999.0 if l[3] != "" else 0.0
+		main._pose(ab, mitte + Vector3(0, 1, 0), 0.0)
+		main.zonen.sofort(ab)
+		await _warte(12.0)
+		main.open_overlay("")
+		get_viewport().disable_3d = true
+		if main.mobile:
+			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+		var stand := {}
+		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
+		for n: Node in [main] + main.find_children("*", "", true, false):
+			if n != self and n.get_script() and n.is_processing() and n.has_method("_process"):
+				n.set_process(false)
+				knoten.append([n, (n.get_script() as Script).resource_path.get_file()])
+		var zeiten: Array = []
+		var summe := {}
+		var spitzen: Array = []
+		var weg := 0.0
+		var vor := Time.get_ticks_usec()
+		var start := vor
+		var speicher := OS.get_static_memory_usage()
+		var mal := [0, 0, 0]  # ab wann gemalt wird, Summe Malen, Summe Skripte
+		var ab_malen := func(): mal[0] = Time.get_ticks_usec()
+		var fertig := func(): mal[1] += Time.get_ticks_usec() - mal[0]
+		RenderingServer.frame_pre_draw.connect(ab_malen)
+		RenderingServer.frame_post_draw.connect(fertig)
+		while vor - start < 20000000:
+			await get_tree().process_frame
+			var jetzt := Time.get_ticks_usec()
+			var dt := (jetzt - vor) / 1000000.0
+			vor = jetzt
+			weg += minf(dt, 0.05) * 8.0
+			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+			main.local_player.position = mitte + r
+			main.local_player.yaw = atan2(-r.z, r.x) + PI
+			var je := {}
+			for k in knoten:
+				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
+					var t := Time.get_ticks_usec()
+					k[0]._process(dt)
+					t = Time.get_ticks_usec() - t
+					if k[0] == main and main.mobile and main.get("tempo"):  # in Prüfläufen ruft main das nicht selbst
+						var tt := Time.get_ticks_usec()
+						main.tempo.takten(dt)
+						tt = Time.get_ticks_usec() - tt
+						je["handytempo.gd"] = tt
+						summe["handytempo.gd"] = int(summe.get("handytempo.gd", 0)) + tt
+					je[k[1]] = int(je.get(k[1], 0)) + t
+					summe[k[1]] = int(summe.get(k[1], 0)) + t
+			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0
+			mal[2] += skript * 1000.0
+			zeiten.append(dt * 1000.0)
+			var neu := {"event": main.world_event, "besondere": main.specials.size(), "chunks": main.chunk_vis.size(), "gespeichert": main.netzwelt.speicher_ms, "meldung": str(main.meld.jetzt.get("text", "")), "fenster": main.fen_takt.neubauten,
+				"modelle": main._glb_cache.keys()}
+			var was := []
+			for k in neu:
+				if stand.has(k) and str(stand[k]) != str(neu[k]):
+					was.append(k if k != "modelle" else "modelle " + str(neu[k].filter(func(x): return not x in stand[k])))
+			stand = neu
+			je["neu: " + str(was)] = 1
+			if skript > 8.0:
+				print("MESSGRUND %s %.1fs %.1f ms %s %s" % [l[0], (jetzt - start) / 1000000.0, skript, _oben(je, 2), was])
+			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
+		for k in knoten:
+			if is_instance_valid(k[0]):
+				k[0].set_process(true)
+		RenderingServer.frame_pre_draw.disconnect(ab_malen)
+		RenderingServer.frame_post_draw.disconnect(fertig)
+		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])
+		zeiten = zeiten.slice(5)
+		spitzen = spitzen.slice(5)
+		var n := zeiten.size()
+		var ges := 0.0
+		for z in zeiten:
+			ges += z
+		zeiten.sort()
+		for k in summe:
+			summe[k] /= n
+		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
+		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
+		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
+		for s in spitzen.slice(0, 10):
+			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4)])
+	main.world_event = ""
+	main.save_game()
+	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
+	get_viewport().disable_3d = false
+
+
+func _dauer(c: Callable) -> float:
+	var t := Time.get_ticks_usec()
+	c.call()
+	return (Time.get_ticks_usec() - t) / 1000.0
 
 
 func _wer_zeichnet(wo: String) -> void:
@@ -218,7 +349,15 @@ func _wer_rechnet(wo: String) -> void:
 			for i in 20:
 				main.hud2.callv(fn, [0.016] if fn in ["_blick_namen", "_ruhig_tick"] else [])
 			teile[fn] = (Time.get_ticks_usec() - t) / 20
-	print("MESSHUD ", wo, " ", _oben(teile, 20))
+	for fn in ["_update_price_board", "_altar_tick", "_workers_visual", "_update_daylight", "_parrot_visuals", "_fish_tick", "_geheim_tick", "_camp2_tick", "_rollen_tick", "_posten_tick", "_squirrels_tick", "_erf_tick",
+		"_heat_tick", "_lan_tick", "_stream_chunks", "_update_bodies", "_footprints_tick", "_update_pings", "_animate_menu", "_animate_sloth", "_combo_tick", "_animate_fab", "_animate_ship", "_ents_anim", "_koenig_anim", "_band_anim",
+		"_radio_out_tick", "_jz_tick", "_insel_tick", "_mine_tick", "_server_tick", "_local_auto", "_update_hud", "_build_tick", "_feuer_flackern"]:
+		var arg: Array = [0.016] if main.get_method_argument_count(fn) > 0 else []
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			main.callv(fn, arg)
+		teile["m" + fn] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 40))
 	var summe := 0
 	for k in je:
 		summe += je[k]

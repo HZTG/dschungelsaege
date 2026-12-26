@@ -1,0 +1,266 @@
+extends RefCounted
+## Runde 201 (Adrian: "das es aufhört zu laggen"): alles, was am Handy die Bildrate hält. Am PC tut es nichts.
+## - Automatik: läuft es zu langsam, sinkt nach drei Sekunden die Auflösung der Welt (Schrift bleibt scharf) und ein wenig die Sichtweite.
+##   Hoch geht es erst nach einer ruhigen Minute. Wird es davon wieder zu langsam, wartet der nächste Versuch viermal so lange.
+## - Ferne Bäume zeichnen ohne "discard": sonst rechnet der Handy-Grafikchip jedes verdeckte Blatt mit aus.
+
+const FENSTER := 3.0
+const AUFL := [1.0, 0.85, 0.72, 0.6]
+const WEIT := [1.0, 0.95, 0.88, 0.8]
+const AUFL_STUFE := [0.5, 0.65, 0.8, 1.0]      # Anteil der echten Bildpunkte je Grafik-Stufe ...
+const ZEILEN := [540.0, 700.0, 860.0, 1080.0]  # ... aber nie mehr Zeilen als so
+const RUHE := 60.0
+const RUHE_MAX := 960.0
+const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
+const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
+const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
+const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
+
+var main: Node
+var t := -8.0             # nach dem Einsteigen erst fertig laden lassen
+var zeit := 0.0
+var bilder := 0
+var ruhig := 0.0
+var warte := RUHE
+var seit_hoch := INF
+var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
+var bild_nr := 0
+var fern: Array = []      # [Laub, Rinde] ohne discard
+
+
+## Start-Werte, wenn noch nichts gespeichert ist oder nur etwas von vor Runde 201
+func start_werte() -> Dictionary:
+	return {"quality": 0, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "view": 100.0, "fps": 60, "schaerfe": 100.0, "pixel": 0}
+
+
+func auto_name() -> int:
+	return 0 if main.cfg.auto_q else mini(int(main.cfg.quality), 2) + 1
+
+
+func waehlen(i: int) -> void:
+	main.cfg.auto_q = i == 0
+	main.cfg.auto_q_hoch = 0
+	main.cfg.spar = 0
+	warte = RUHE
+	ruhig = 0.0
+	if i > 0:  # bei "Automatisch" bleibt die Stufe und passt sich von dort an
+		main.cfg.quality = i - 1
+	main._apply_settings()
+	main._save_settings()
+
+
+# ---------------------------------------------------------------- Automatik
+
+func tick(delta: float, aktiv: bool) -> void:
+	if not main.cfg.auto_q:
+		return
+	if not aktiv:
+		_neu(-2.0)
+		return
+	t += delta
+	if t < 0.0:
+		return
+	zeit += minf(delta, 0.1)  # ein einzelner langer Hänger ist kein Dauer-Lag
+	bilder += 1
+	if zeit < FENSTER:
+		return
+	var fps := bilder / zeit
+	var dauer := zeit
+	_neu(0.0)
+	seit_hoch += dauer
+	var grenze := float(mini(int(main.cfg.fps), 60) if int(main.cfg.fps) > 0 else 60)
+	if fps < grenze * 0.85:
+		_runter(fps < grenze * 0.5)
+	elif fps >= grenze * 0.95:
+		ruhig += dauer
+		_hoch()
+
+
+func _neu(ab: float) -> void:
+	t = ab
+	zeit = 0.0
+	bilder = 0
+
+
+func _runter(viel: bool) -> void:
+	ruhig = 0.0
+	if seit_hoch < warte:  # der letzte Versuch nach oben war zu viel
+		warte = minf(warte * 4.0, RUHE_MAX)
+	seit_hoch = INF
+	if int(main.cfg.quality) > 0:
+		if int(main.cfg.auto_q_hoch) == 1:
+			main.cfg.auto_q_hoch = 2
+		_setze(0 if viel else maxi(0, int(main.cfg.quality) - 1), 0)
+	elif int(main.cfg.spar) < AUFL.size() - 1:
+		_setze(0, mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
+
+
+func _hoch() -> void:
+	if int(main.cfg.spar) > 0:
+		if ruhig >= warte:
+			seit_hoch = 0.0
+			_setze(0, int(main.cfg.spar) - 1)
+	elif int(main.cfg.quality) == 0 and int(main.cfg.auto_q_hoch) < 2 and ruhig >= STUFE_RUHE:
+		main.cfg.auto_q_hoch = 1
+		seit_hoch = 0.0
+		_setze(1, 0)
+
+
+func _setze(q: int, spar: int) -> void:
+	ruhig = 0.0
+	_neu(-1.0)
+	var alt: int = int(main.cfg.quality)
+	main.cfg.quality = q
+	main.cfg.spar = spar
+	if q != alt:
+		main._apply_settings()
+	else:
+		sicht()
+		main.get_viewport().scaling_3d_scale = aufloesung()
+	main._save_settings()
+
+
+func aufloesung() -> float:
+	var q := clampi(int(main.cfg.quality), 0, 3)
+	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
+	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
+	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 1.0)
+
+
+## So weit stehen Bäume
+func sicht() -> void:
+	main.vis_r = clampf(float(main.cfg.view), 60.0, 300.0) * (0.75 if int(main.cfg.quality) <= 0 else 1.0) * WEIT[clampi(int(main.cfg.spar), 0, 3)]
+	for key in main.chunk_vis:
+		for mmi in main.chunk_vis[key].inst:
+			mmi.visibility_range_end = main.vis_r
+	if main.wall_holder:  # die Hecken
+		for h in main.wall_holder.get_children():
+			if h is MultiMeshInstance3D:
+				h.visibility_range_end = main.vis_r + 40.0
+
+
+# ---------------------------------------------------------------- Nebensachen seltener
+
+## Was im Camp nebenher lebt, rechnet auf der einfachsten Stufe nur jedes zweite Bild (ganz unten jedes dritte), immer reihum. Nichts davon hat
+## mit Laufen, Hacken oder Zielen zu tun.
+const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
+	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+
+
+var gesucht := false
+
+
+func takten(delta: float) -> void:
+	if not gesucht:
+		gesucht = true
+		for n: Node in main.find_children("*", "", true, false):
+			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
+				n.set_process(false)
+				gebremst.append([n, 0.0])
+	var jedes := 1 if int(main.cfg.quality) > 0 else (3 if int(main.cfg.spar) >= 3 else 2)
+	bild_nr += 1
+	for i in gebremst.size():
+		var g: Array = gebremst[i]
+		g[1] += delta
+		if (i + bild_nr) % jedes == 0:
+			if is_instance_valid(g[0]) and g[0].can_process():
+				g[0]._process(g[1])
+			g[1] = 0.0
+
+
+# ---------------------------------------------------------------- Ferne Bäume
+
+func _stoffe() -> Array:
+	if fern.is_empty() and main.leaf_shader:
+		for m: ShaderMaterial in [main.leaf_shader, main.bark_shader]:
+			var sh := Shader.new()
+			sh.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define FERN")
+			var neu := ShaderMaterial.new()
+			neu.shader = sh
+			fern.append(neu)
+	return fern
+
+
+## Aus main._stream_chunks: jedes Bild die Farben und den Wind der echten Stoffe übernehmen, alle 0,15 s nah und fern neu aufteilen
+func baeume(cp: Vector3, teilen: bool) -> void:
+	var st := _stoffe()
+	if st.is_empty():
+		return
+	for k in 2:
+		var echt: ShaderMaterial = [main.leaf_shader, main.bark_shader][k]
+		for w in WERTE[k]:
+			var v = echt.get_shader_parameter(w)
+			if v != st[k].get_shader_parameter(w):
+				st[k].set_shader_parameter(w, v)
+	if not teilen:
+		return
+	var halb: float = main.CHUNK * 0.5
+	for key in main.chunk_vis:
+		var ck: Dictionary = main.chunk_vis[key]
+		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
+		var ist: bool = weg.length() > NAH
+		if ck.get("fern", false) == ist:
+			continue
+		ck["fern"] = ist
+		for mmi: MultiMeshInstance3D in ck.inst:
+			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
+			mmi.material_override = (st[1] if rinde else st[0]) if ist else (main.bark_shader if rinde else main.leaf_shader)
+
+
+## Kontrollbilder (--handybild)
+func posen() -> void:
+	var weg: Vector3 = main.station_pos.muehle + Vector3(4, 0.6, 8.5)
+	main.shot_posen.append(["h201_grafik", func():
+		main._pose(weg, weg + Vector3(-3, 0, -6), -0.1)
+		main.einst_tab = 0
+		main.open_overlay("einstellungen")])
+	main.shot_posen.append(["h201_ruckel", func():
+		var ru: Node = main.komfort.ruckel
+		main.open_overlay("")
+		ru.schalten(true)
+		await main.get_tree().create_timer(4.0).timeout
+		ru.schalten(false)])
+	main.shot_posen.append(["h201_ziel_zu", func():
+		main.open_overlay("")
+		main.hud2.quests.gleich_s = INF])
+	main.shot_posen.append(["h201_ziel_auf", func(): main.hud2.quests.tippen()])
+
+
+# ---------------------------------------------------------------- Prüfung
+
+func selbsttest() -> Array:
+	var f := []
+	var alt: Dictionary = main.cfg.duplicate()
+	main.cfg.merge(start_werte(), true)
+	_neu(0.0)
+	warte = RUHE
+	ruhig = 0.0
+	seit_hoch = INF
+	var lauf := func(schritt: float, sekunden: float) -> Array:
+		_neu(0.0)
+		for i in int(sekunden / schritt):
+			tick(schritt, true)
+		return [int(main.cfg.quality), int(main.cfg.spar)]
+	var ist := [lauf.call(1.0 / 40.0, 3.5), lauf.call(1.0 / 60.0, 30.0), lauf.call(1.0 / 60.0, 45.0), lauf.call(1.0 / 40.0, 5.0), lauf.call(1.0 / 60.0, 100.0), lauf.call(1.0 / 20.0, 12.0),
+		lauf.call(1.0 / 60.0, 3400.0)]
+	if ist != [[0, 1], [0, 1], [0, 0], [0, 1], [0, 1], [0, 3], [1, 0]]:
+		f.append("handytempo Automatik " + str(ist))
+	if lauf.call(1.0 / 20.0, 4.0) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
+		f.append("handytempo springt hin und her")
+	_neu(0.0)
+	tick(2.0, true)  # ein einzelner Hänger
+	for i in 200:
+		tick(1.0 / 60.0, true)
+	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
+		f.append("handytempo: ein Hänger senkt die Grafik")
+	waehlen(3)
+	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 0] or auto_name() != 3:
+		f.append("handytempo: selbst gewählt bleibt nicht")
+	main.cfg.merge(alt, true)
+	warte = RUHE
+	_neu(-8.0)
+	main._apply_settings()
+	main._save_settings()
+	if not _stoffe().is_empty() and not main.leaf_shader.shader.code.contains("#ifndef FERN"):
+		f.append("handytempo: Laub ohne FERN-Schalter")
+	return f
