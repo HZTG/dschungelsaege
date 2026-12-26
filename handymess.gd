@@ -120,6 +120,8 @@ func _formen() -> void:
 		if n is GeometryInstance3D or n is SubViewport:
 			var k := "%s/%s" % [n.get_parent().name.rstrip("0123456789@"), n.name.rstrip("0123456789@")]
 			dazu[k] = int(dazu.get(k, 0)) + 1)
+	var gesehen := {}
+	_formen_stoffe(gesehen)
 	for wo in teile:
 		if not _dran(wo):
 			continue
@@ -139,7 +141,37 @@ func _formen() -> void:
 		for i in 5:
 			neu[i] -= stand[i]
 		print("MESSFORMEN %s %s längstes %d ms bilder %d, Flächen geholt %d, dazu: %s" % [wo, neu, lang / 1000, n, main.netze.geholt_n, _oben(dazu, 12) if neu[2] + neu[3] > 0 else ""])
+		var li := [0, 0, 0, 0]
+		for l in main.find_children("*", "OmniLight3D", true, false):
+			li[0] += 1
+			if l.is_visible_in_tree():
+				li[1] += 1
+				li[2] += 1 if l.light_energy < 0.01 else 0
+				li[3] += 1 if not l.distance_fade_enabled or l.global_position.distance_to(get_viewport().get_camera_3d().global_position) < l.distance_fade_begin + l.distance_fade_length else 0
+		print("MESSLICHT %s Lampen %d, an %d, davon ohne Kraft %d, nah genug %d" % [wo, li[0], li[1], li[2], li[3]])
+		for k in _formen_stoffe(gesehen):
+			print("MESSSTOFF ", wo, " ", k)
 	print("MESSFORMEN Ende ", _formen_zahl(), " geholt %d in %d ms" % [main.netze.geholt_n, main.netze.geholt_us / 1000])
+
+
+## Welche Paare aus Stoff-Art und Ecken-Format stehen jetzt in der Welt und vorher noch nicht?
+func _formen_stoffe(gesehen: Dictionary) -> Array:
+	var neu := []
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var me: Mesh = g.mesh if g is MeshInstance3D or g is CPUParticles3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
+		for s in me.get_surface_count() if me else 0:
+			var m: Material = g.material_override if g.material_override else (g.get_active_material(s) if g is MeshInstance3D else me.surface_get_material(s))
+			var k := "leer"
+			if m is ShaderMaterial:
+				k = m.shader.resource_path + "#%d" % (m.shader.code.hash() if m.shader.resource_path == "" else 0)
+			elif m is BaseMaterial3D:
+				k = str([m.transparency, m.shading_mode, m.cull_mode, m.diffuse_mode, m.specular_mode, m.blend_mode, m.depth_draw_mode, m.no_depth_test, m.emission_enabled, m.uv1_triplanar, m.uv1_world_triplanar, m.texture_filter, m.billboard_mode,
+					m.distance_fade_mode, m.vertex_color_use_as_albedo, m.vertex_color_is_srgb, m.rim_enabled, m.grow, m.proximity_fade_enabled, m.normal_enabled, m.shadow_to_opacity, m.next_pass != null, m.billboard_keep_scale])
+			k += " f%d" % (me.surface_get_format(s) & 0xfff if me is ArrayMesh else -1) + (" Haut" if g is MeshInstance3D and g.skin else "")
+			if not gesehen.has(k):
+				gesehen[k] = true
+				neu.append("%s: %s/%s" % [k, g.get_parent().name, g.name])
+	return neu
 
 
 func _formen_zahl() -> Array:
