@@ -2802,7 +2802,7 @@ func mix_mesh(me: Mesh) -> void:
 
 ## Handy: Metall lebt von der Himmels-Spiegelung, die es dort nicht gibt, und wäre schwarz. Also fast matt und etwas dunkler
 func metall_handy(m: Material) -> void:
-	if mobile and m is StandardMaterial3D and m.metallic > METALL_HANDY:
+	if mobile and m is StandardMaterial3D and m.metallic > METALL_HANDY + 0.01:  # der Stoff merkt sich 0.15 ungenau: ohne Abstand würde er bei jedem Durchgang dunkler
 		m.metallic = METALL_HANDY
 		var c: Color = m.albedo_color
 		var stahl: bool = c.b > c.r  # blaue Klingen gedeckt wie vorher, Gold bleibt warm
