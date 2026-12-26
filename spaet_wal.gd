@@ -281,3 +281,6 @@ func _mitflug() -> void:
 	sp.losfahren(z, 60.0)
 	main.local_player.yaw = (xf() * _lage(zust, t + 1.2)).basis.get_euler().y
 	main.local_player.pitch = -0.2
+	main.zonen.licht_ziel(5.0)   # das Licht folgt sonst über Sekunden
+	main.zonen.licht_ziel(5.0)
+	main.env_res.fog_density = 0.0062
