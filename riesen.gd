@@ -147,7 +147,7 @@ func gefallen(idx: int) -> void:
 	d["r"] = r
 	main.prog["wald"] = d
 	main.sync_prog.rpc(main.prog)
-	var m: float = LOHN * main.zone_value(z) * main.mill_mult()
+	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	main._send_team(0, "%s hat %s zu Fall gebracht! +%s Geld" % [wer, LEUTE[z][0], main.fmt(m)])
 

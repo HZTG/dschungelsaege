@@ -68,6 +68,12 @@ fertig(n, "W_trommel")
 n = neu(31); prof = ((.0, 1.35), (.12, 1.6), (.42, 1.75), (.5, 1.8), (.56, 1.7)); n.loft([n.ring((0, 0, z), r, 16) for z, r in prof], bunt(ROT, lin('b8402f')), False); n.loft([n.ring((0, 0, .53), 1.68, 16), n.ring((0, 0, .56), .7, 16)], CREME, True)
 for i in range(12): stange(n, P(i * 30, 1.8, .5), P(i * 30 + 15, 1.5, .06), .05, GOLD, 4)
 fertig(n, "T_Trommel")
+n = neu(33)                                                                 # Runde 201: Mast mit Wimpel und zwei gekreuzten Schlägeln, sonst sieht man die flache Trommel hinter Büschen nicht
+for i in range(7): stange(n, (0, 2.0, i * .62), (0, 2.0, (i + 1) * .62), .13, (ROT, CREME)[i % 2], 7)
+n.kugel((0, 2.0, 4.5), .3, 8, 6, GOLD)
+n.loft([[Vector((x, 2.0 + d, z)) for d, z in ((-.05, 4.2 - .75 * x / 2.3), (.05, 4.2 - .75 * x / 2.3), (.05, 2.7 + .75 * x / 2.3), (-.05, 2.7 + .75 * x / 2.3))] for x in (.1, 1.2, 2.3)], lambda p: hell(GOLD if p.x > 1.2 else ROT, 1), True, True)
+for s in (-1, 1): stange(n, (s * -.75, 1.85, 1.5), (s * .75, 1.8, 3.0), .1, HELL); n.kugel((s * .85, 1.8, 3.1), .3, 8, 6, CREME)
+fertig(n, "T_Wimpel")
 n = neu(32); n.kugel((0, 0, 0), 1.0, 14, 9, lin('bfe9ff')); fertig(n, "T_Blase")
 
 # ---- 4 Hamsterbacke: dicke Backen, Eichelhut, buschiger Eichhörnchen-Schweif, Vorratsloch
@@ -177,7 +183,7 @@ if len(sys.argv) > 1:
     ges = {1: gesicht(), 1.5: gesicht(1.5)}
     for a in ("wurzel panzer trommel eicheln starr wolke versteck hitzkopf lichter sterne").split():
         if len(sys.argv) > 2 and a not in sys.argv[2:]: continue
-        t = [(out["W_" + a], EINS), (ges[1.5 if a == "starr" else 1], EINS)] + {"panzer": [(out["T_Schild"], T((0, 5.2, 0)))], "trommel": [(out["T_Trommel"], T((-5, 8, 0))), (out["T_Trommel"], T((5, 9, 0)))], "eicheln": [(out["T_Eichel"], T((x, 9, 0))) for x in (-4, 0, 4)], "wolke": [], "versteck": [(out["T_Knospe"], T((x, 9, 0))) for x in (-5, 5)],
+        t = [(out["W_" + a], EINS), (ges[1.5 if a == "starr" else 1], EINS)] + {"panzer": [(out["T_Schild"], T((0, 5.2, 0)))], "trommel": [(out["T_Trommel"], T((-5, 8, 0))), (out["T_Trommel"], T((5, 9, 0))), (out["T_Wimpel"], T((-5, 8, 0))), (out["T_Wimpel"], T((5, 9, 0)))], "eicheln": [(out["T_Eichel"], T((x, 9, 0))) for x in (-4, 0, 4)], "wolke": [], "versteck": [(out["T_Knospe"], T((x, 9, 0))) for x in (-5, 5)],
             "hitzkopf": [(out["T_Pfuetze"], T((-7, 8, 0))), (out["T_Glut"], EINS)], "lichter": [(out["T_Platte"], T((x, 9, 0))) for x in (-5, 0, 5)], "sterne": [(out["T_Kreis"], T((-6, 9, 0))), (out["T_Stern"], T((-6, 9, 5)))]}.get(a, [])
         objs = []
         for o, xf in t: k = o.copy(); bpy.context.scene.collection.objects.link(k); k.matrix_world = xf; objs.append(k)

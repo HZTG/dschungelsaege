@@ -153,7 +153,7 @@ func offen() -> int:
 
 
 func ruhm_punkte() -> int:
-	return main.prog.get("erf", []).size() + main.prog.get("lustig", []).size() + fertig() * 4 + int(main.unlocked_zone) / 3
+	return main.prog.get("erf", []).size() + main.prog.get("lustig", []).size() + fertig() * 4 + (int(main.unlocked_zone) if main.season < 2 else int(main.MAX_ZONE)) / 3  # in der neuen Runde verliert man keinen Ruhm
 
 
 func ruhm() -> int:
@@ -180,7 +180,7 @@ func tempo_mult() -> float:
 
 
 func umbau_preis() -> float:
-	return UMBAU_S * main.geld_s()
+	return main.preis_heute(UMBAU_S)
 
 
 # ---------------------------------------------------------------- Host
@@ -218,7 +218,7 @@ func _host(d: float) -> void:
 ## Host: Kapitel k (0 bis 4) ist zu Ende
 func _schaffen(k: int) -> void:
 	main.prog.kap["n"] = k + 1
-	var g: float = main.zone_value(clampi(5 * (k + 1), main.unlocked_zone, main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	var g: float = main.zone_value(clampi(5 * (k + 1), main.unlocked_zone, main.MAX_ZONE)) * 40.0 * main.lohn_mult()
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
@@ -241,7 +241,7 @@ func neue_runde() -> void:
 ## Host: Kapitel k in einer späteren Runde. Es schaltet nichts mehr frei, aber es gibt wieder Geld und ein Fest
 func _nochmal(k: int) -> void:
 	main.prog.kap["r"] = k + 1
-	var g: float = main.zone_value(clampi(5 * (k + 1), main.unlocked_zone, main.MAX_ZONE)) * 40.0 * main.mill_mult()
+	var g: float = main.zone_value(clampi(5 * (k + 1), main.unlocked_zone, main.MAX_ZONE)) * 40.0 * main.lohn_mult()
 	main.money += g
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	nochmal_fx.rpc(k)

@@ -343,6 +343,14 @@ func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
 
 ## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
 func _welt_aufraeumen() -> void:
+	if main.mobile:  # was sonst mitten im Laufen lädt und das Bild anhält
+		for pfad in ["ecken198", "runden", "winter", "spezial"]:
+			main.glb_mesh("res://models/%s.glb" % pfad, "")
+			await get_tree().process_frame
+		for z in range(maxi(1, main.unlocked_zone - 2), mini(main.MAX_ZONE, main.unlocked_zone + 1) + 1):
+			if main.funktionen:
+				main.funktionen.zonenleute.ort(z)
+			await get_tree().process_frame
 	while main.perf_laeuft:
 		await get_tree().process_frame
 	main.perf_us = 40000 if main.mobile else 14000  # am Handy zählt, dass es fertig wird

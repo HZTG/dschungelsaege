@@ -121,7 +121,7 @@ func kosten(i: int) -> Array:
 	var s := stufe(i)
 	if s >= 3:
 		return []
-	return [STAEMME[s], main.zone_value(int(PLAETZE[i][0])) * GELD_F[s]]
+	return [STAEMME[s], main.zone_value(main.unlocked_zone) * GELD_F[s]]
 
 
 func schnitzen(s: int, i: int, abstand := true) -> bool:

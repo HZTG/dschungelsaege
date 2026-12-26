@@ -192,9 +192,9 @@ func bericht() -> String:
 func karte(k: Node) -> void:
 	var g: Node = main.guistil
 	main.overlay_title.text = "RUCKEL-MESSUNG"
-	main.overlay_help.text = "Mach ein Foto von dieser Karte und schick es uns. Der ganze Bericht ist auch kopiert."
+	main.overlay_help.text = "Mach ein Foto von dieser Karte und schick es uns."
 	for z in zeilen():
-		g.absatz(k, "[b]%s:[/b] %s" % [tr(z[0]), z[1]], 22)
+		g.absatz(k, "[b]%s:[/b] %s" % [tr(z[0]), z[1]], 20)
 	main._btn(k, "Noch einmal messen", true, func():
 		main.open_overlay("")
 		schalten(true))
@@ -204,7 +204,7 @@ func zeilen() -> Array:
 	var v := get_viewport().get_viewport_rid()
 	var z := []
 	z.append(["Gerät", "%s, %s %s, Version %d" % [OS.get_model_name(), OS.get_name(), OS.get_version(), main.VERSION]])
-	z.append(["Grafikchip", "%s (%s), %d x %d" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size.x, get_window().size.y]])
+	z.append(["Grafikchip", "%s, %d x %d" % [RenderingServer.get_video_adapter_name(), get_window().size.x, get_window().size.y]])
 	z.append(["Bilder pro Sekunde", tr("%d im Schnitt, 99 von 100 Bildern in höchstens %d ms" % [bilder / maxi(1, (vor - ab) / 1000000), grenze(0.99)])])
 	if ruckler.is_empty():
 		z.append(["Längster Hänger", tr("Kein einziger Ruckler.")])
