@@ -9445,8 +9445,6 @@ func sync_market(m: Array, h: Array) -> void:
 
 
 func _set_carry_list(peer: int, lst: Array) -> void:
-	if "--sonderzwei" in OS.get_cmdline_user_args():
-		print("SONDERPROBE ", _pname(peer), " ", lst.size(), " ", get_stack())
 	carry_list[peer] = lst
 	var v := 0.0
 	for l in lst:

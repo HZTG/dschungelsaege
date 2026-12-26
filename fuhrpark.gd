@@ -331,9 +331,11 @@ func posen() -> void:
 			main._server_spawn_drop(ort, ["harz", "juwel", "eisen", "kristall"][i], 0)
 			main.sammler.nehmen_fx(id, 0, i)
 		await main.get_tree().create_timer(0.5).timeout
-		var hn: Node3D = main.worker_vis[0].node
-		var blick := -hn.global_basis.z
-		main._pose(hn.global_position + blick * 3.6 + hn.global_basis.x * 1.2 + Vector3(0, 0.3, 0), hn.global_position + blick * 1.2 + Vector3(0, 0.9, 0), -0.15)])
+		var hn: Node3D = main.worker_vis[0].node.duplicate()  # steht still, der echte läuft weiter
+		main.add_child(hn)
+		hn.global_position = ort
+		hn.rotation.y = 0.0
+		main._pose(ort + Vector3(1.6, 0.4, -2.6), ort + Vector3(0, 1.0, 0), -0.1)])
 	main.shot_posen.append(["fuhrpark_laster", func():
 		h.karre_liste[1] = []
 		h.karren[1].push = false
