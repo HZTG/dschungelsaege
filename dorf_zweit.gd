@@ -150,6 +150,7 @@ func _host() -> void:
 	_bereit()
 	main.unlocked_zone = 16
 	main.prog["inseln"] = true
+	main.prog.get_or_add("museum", {})["funde"] = fk.museum.FUNDE.keys()  # sonst gibt ein zufälliger Fund mitten in der Prüfung auch Geld
 	for e in [["dorf199", {}], ["besuch", {}], ["spur", {}]]:
 		main.prog[e[0]] = e[1]
 	main.prog["spaet"] = {"kuller": [0, 1, 2], "e": {"8": 1, "11": 1, "12": 1}}
