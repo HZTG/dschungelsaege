@@ -50,6 +50,7 @@ void vertex() {
 }
 
 void fragment() {
+#ifndef FERN  // ferne Bäume am Handy (handytempo.gd): ohne discard spart sich der Grafikchip alles Verdeckte
 	if (mob_fade % 2 == 1 && clamp((length(VERTEX) - (mob_fade == 3 ? 3.6 : 1.5)) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
 		discard;
 	}
@@ -59,6 +60,7 @@ void fragment() {
 			discard;
 		}
 	}
+#endif
 	vec3 n = normalize(wnrm) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 a = abs(n);
 	vec2 uv = a.y > max(a.x, a.z) ? wpos.xz : (a.x > a.z ? vec2(wpos.z, -wpos.y) : vec2(wpos.x, -wpos.y));

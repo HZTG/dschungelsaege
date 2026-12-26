@@ -56,7 +56,7 @@ func wiese(p: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
-	if headless or natur.node == null or not main.in_game or main.plants_root == null:
+	if headless or natur.node == null or not main.in_game or main.plants_root == null or not main.plants_root.visible:
 		return
 	if not arbeit.is_empty():  # ein Block entsteht über mehrere Bilder verteilt
 		var bis := Time.get_ticks_usec() + clampi(int(delta * 80000.0), BUDGET_US, 60000)  # langsame Bilder dürfen mehr schaffen

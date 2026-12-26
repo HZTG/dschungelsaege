@@ -183,7 +183,7 @@ func _bau() -> void:
 		uhr.modulate.a = 0.0
 		m.info_label.offset_right = -18
 		m.info_label.offset_top = 96
-		m.info_label.add_theme_font_size_override("font_size", 16)
+		m.info_label.add_theme_font_size_override("font_size", 20)
 		quests.offset_top = 124
 	leiste = Control.new()
 	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -259,7 +259,7 @@ func _bau() -> void:
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = not main.mobile and t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
@@ -299,6 +299,10 @@ var leiste_a := 1.0
 
 func _geld_tick() -> void:
 	var m = main
+	if m.unlocked_zone < 2 and not m.tut_flags.get("sold", false):  # Runde 201: das Tagesgeschenk am Anfang ist kein Verdienst
+		last_money = m.money
+		rate_lbl.text = ""
+		return
 	if last_money < 0.0:
 		last_money = m.money
 	if m.money > last_money:
