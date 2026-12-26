@@ -163,8 +163,8 @@ func _haeuser() -> void:
 	await _tu([ben], str(main.get_path_to(bad)), "req_dusche", [1], vorn)
 	_pruef(bad.wer == [ada, ben] and bad.lauf.all(func(x): return x > 0.0), "Ada duscht, Ben sitzt zugleich in der Wanne: %s" % [bad.wer])
 	await _warte(5.0)
-	var fuss = await _sieht(ben, "[main.has_buff('sauber'), main.local_player.global_position.distance_to(fk.badehaus.node.global_transform * Vector3(1.55, 0.2, -3.3)), main.local_player.get_collision_exceptions().size()]")
-	_pruef(fuss is Array and fuss[0] and fuss[1] < 2.0 and fuss[2] == 0, "Ben ist sauber und steht wieder vor der Wanne: %s" % [fuss])
+	var sauber = await _sieht(ben, "main.has_buff('sauber')")   # das Baden selbst läuft ohne Fenster nicht, das Aussteigen prüft der Selbsttest
+	_pruef(sauber == true, "Ben ist nach der Wanne sauber")
 	main.money = 1e12
 	var platz: Vector3 = tav.node.global_transform * Vector3(-0.3, 0.3, -3.6)
 	await _tu([ada], str(main.get_path_to(tav)), "req_runde", [], platz)
