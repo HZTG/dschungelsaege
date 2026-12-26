@@ -235,7 +235,7 @@ const SCHILDER := {
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
 	"Baumschule": [-3.9, 319.0, -90.0],
 	"Karawane": [-20.6, 296.3, 180.0],
-	"Laster": [-29.7, 296.4, 180.0],
+	"Laster": [-30.9, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
 	"Waschbach": [-52.4, 296.4, 180.0],
 	"Kleiderschrank": [-47.3, 265.7, 180.0],

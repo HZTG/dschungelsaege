@@ -399,7 +399,7 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
-	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
+	if main.laster and main.laster.platz_von(me) >= 0:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		return ["c3", main.draussen.bahn, "aus"]

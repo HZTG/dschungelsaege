@@ -136,6 +136,8 @@ const TIPPS := {
 		"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 		"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit [WASD] fahren. Im Holzhof anhalten, dann lädt er ab.",
 		"Tipp: Stell dich ohne Holz hinter den Holzlaster und drück [E]. Dort baust du ihn in 4 Stufen aus, bis 130 Stämme daraufpassen.",
+		"Tipp: Trag einen Helfer zum Holzlaster, dann wird er Fahrer. Er holt Holz vom Ladeplatz im Wald und bringt es zum Holzhof.",
+		"Tipp: Fährt ein Helfer den Holzlaster, dann drück hinten [E]. So fährst du oben auf dem Holz mit.",
 		"Tipp: Stammkunden wie Mara, Moritz und Lotte warten am Holzhof-Tor auf eine bestimmte Holzsorte. Bring sie hin und drück [E]: doppelter Preis und ein neues Kapitel ihrer Geschichte.",
 	],
 	"huette": [
@@ -145,7 +147,7 @@ const TIPPS := {
 		"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
 		"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
 		"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
-		"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
+		"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher, Holzlaster = Fahrer.",
 		"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
 	],
 	"schrank": [
@@ -353,6 +355,7 @@ func passend() -> Array:
 			andere += x.TIPPS
 		if m.season >= 2:  # Update 181
 			andere += preload("res://runde_orte.gd").TIPPS
+			andere.append("Tipp: Ab Runde 2 baut ihr neben einem Waldweg in Zone 5 zusammen eine Holzburg. Sie wächst in sechs Abschnitten, das Holzbrett zeigt den nächsten.")
 	out.append_array(andere.filter(func(t): return m.unlocked_zone >= ab_zone(t)))
 	if m.unlocked_zone > 1:
 		out = out.filter(func(t): return not "Die erste Hecke" in t)
