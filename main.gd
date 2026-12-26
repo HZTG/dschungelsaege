@@ -12349,6 +12349,7 @@ func _selftest() -> void:
 			var sch117: String = waechter.selbsttest_schild()  # Update 117: Wurzel-Schild, Zone ohne Geld
 			if sch117 != "":
 				w6f.append("schild " + sch117)
+			wid72 = waechter._waechter_id()   # nach dem Laden steht dort ein neuer
 			waechter.on_fell(specials[wid72], "Test")
 			fell_special.rpc(wid72, Vector3.FORWARD)
 			if waechter.blockiert(wz72 + 1):
