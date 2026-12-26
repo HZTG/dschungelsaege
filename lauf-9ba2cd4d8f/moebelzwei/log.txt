@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 204
-Bäume: 221893  ms: 4479
-Welt gebaut in 10744 ms
+Bäume: 221893  ms: 3388
+Welt gebaut in 9253 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -30,8 +30,8 @@ WARNING: Adding 'Torso' as child to '@Node3D@8675' will make owner 'holzfaeller'
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 204
-Bäume: 221893  ms: 4773
-Welt gebaut in 11286 ms
+Bäume: 221893  ms: 3539
+Welt gebaut in 9785 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -56,11 +56,17 @@ WARNING: Adding 'Head' as child to '@Node3D@8684' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8679' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@11957' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@9802' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@11958' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9803' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@11959' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9804' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9805' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9806' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9801' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegL' as child to '@Node3D@8753' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
@@ -74,29 +80,15 @@ WARNING: Adding 'Head' as child to '@Node3D@8757' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8752' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@11960' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@11961' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@11956' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WUNSCHZWEI Gast ok   Teil 1 ist dran
-WUNSCHZWEI Host ok   Teil 1: 3400.00 abgezogen, Preis 3400.00
-WUNSCHZWEI Host ok   Teil 1 nur einmal bezahlt
-WUNSCHZWEI Gast ok   Teil 1 gleicher Stand: Gast [1, false, 12, 1046752.22, []], Host [1, false, 12, 1046752.22, []]
-WUNSCHZWEI Gast ok   Mithämmern: 717.9 vorher, 711.0 nachher
-WUNSCHZWEI Gast ok   Teil 2 ist dran
-WUNSCHZWEI Host ok   Teil 2: 3400.00 abgezogen, Preis 3400.00
-WUNSCHZWEI Host ok   Teil 2 nur einmal bezahlt
-WUNSCHZWEI Gast ok   Teil 2 gleicher Stand: Gast [2, false, 12, 1043352.22, []], Host [2, false, 12, 1043352.22, []]
-WUNSCHZWEI Gast ok   Teil 3 ist dran
-WUNSCHZWEI Host ok   Teil 3: 3400.00 abgezogen, Preis 3400.00
-WUNSCHZWEI Host ok   Teil 3 nur einmal bezahlt
-WUNSCHZWEI Gast ok   Teil 3 gleicher Stand: Gast [3, false, 12, 1039952.22, []], Host [3, false, 12, 1039952.22, []]
-WUNSCHZWEI Gast ok   Teil 4 ist dran
-WUNSCHZWEI Host ok   Teil 4: 3400.00 abgezogen, Preis 3400.00
-WUNSCHZWEI Host ok   Teil 4 nur einmal bezahlt
-WUNSCHZWEI Gast ok   Teil 4 gleicher Stand: Gast [0, true, 12, 1036552.22, []], Host [0, true, 12, 1036552.22, []]
+MOEBELZWEI Gast ok   Stuhl im Rucksack
+MOEBELZWEI Gast ok   nur der Stuhl steht zur Wahl
+MOEBELZWEI Gast ok   ein Stuhl steht, keiner mehr im Rucksack
+MOEBELZWEI Gast ok   Aufstellen ist von allein fertig
+MOEBELZWEI Gast ok   eingepackt, genau ein Stuhl im Rucksack
+MOEBELZWEI Host ok   Stuhl vom Gast stand auch beim Host
+MOEBELZWEI Host ok   Fass vom Gastgeber steht noch
+MOEBELZWEI Host ok   am Ende wieder im Rucksack, Holz gleich
+MOEBELZWEI ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
@@ -110,8 +102,6 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-WUNSCHZWEI Host ok   Gast hat alles gesehen
-WUNSCHZWEI ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
@@ -125,4 +115,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=66
+FERTIG code=0 sekunden=51
