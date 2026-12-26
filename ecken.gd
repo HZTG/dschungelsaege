@@ -423,7 +423,7 @@ func _nah_sehen() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func neu_fx() -> void:
-	if headless or hinweis:
+	if headless or hinweis or main.meld._lernt():  # beim ersten Lernen spricht nur Lumi, der Satz kommt beim nächsten Fund
 		return
 	hinweis = true  # einmal je Spielrunde reicht, danach sieht man es auf der Karte
 	main.notify_local("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
