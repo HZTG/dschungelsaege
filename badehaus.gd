@@ -413,6 +413,15 @@ func _stufe_test(i: int) -> Array:
 			zu_ = zu_ and lauf[0] <= 0.0
 			if not zu_ or lauf[1] <= 0.0:
 				f.append("badehaus zweite wanne")
+			var lp = main.local_player
+			if lp:  # wer aus der Wanne steigt, steht davor und stößt wieder an sie an
+				lp.add_collision_exception_with(wanne_koerper)
+				lp.global_position = welt(ORTE[1])
+				wer[1] = main._my_id()
+				lauf[1] = 0.0
+				_baden(1, 0.1)
+				if lp.global_position.distance_to(welt(Vector3(1.55, 0.2, -3.3))) > 0.1 or wanne_koerper in lp.get_collision_exceptions():
+					f.append("badehaus aussteigen")
 			lauf = [0.0, 0.0]
 			wer = [0, 0]
 			main.wood_store = 1
