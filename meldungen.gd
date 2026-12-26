@@ -46,6 +46,21 @@ const CAMP_KURZ := ["Luftschiff", "GOLDBAUM", "GOLDAFFE", "JUWELENBAUM", "WALD-E
 const FERN_EIGEN := ["WINTERINSEL", "Schiff", "Pinguin", "Hauke", "Riesentanne", "Das Feuer brennt", "Pip"]  # das gehört zur Reise
 const KURZ_S := 60.0
 
+## Runde 201: nach einer neuen Zone kamen 15 Meldungen in einer Minute. Wächter und nächster Schritt kommen sofort, das hier
+## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
+const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSS-ALARM", "Folge dem bunten Vogel!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
+const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
+	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Ein Glühwürmchen fliegt"]
+const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt
+const NACH_ABSTAND := 30.0
+const NACH_KURZ_S := 90.0
+const NACH_LANG_S := 420.0
+
+var zone_alt := 0
+var verteilt_bis := 0.0
+var nach_ab := 0.0
+var nach: Array = []       # [{rang, a, zeit}] kommt später dran
+
 var post: Array = []       # [{art, a, zeit, kurz}] wartet aufs Heimkommen
 var heim := 0.0            # so lange ist man schon zurück
 
@@ -144,8 +159,40 @@ func _beiwerk() -> String:
 	return t
 
 
+func _zone_merken() -> void:
+	var z: int = main.unlocked_zone
+	if z > zone_alt and zone_alt > 0 and zeit > 5.0:
+		verteilt_bis = zeit + NACH_DAUER
+		nach_ab = zeit + NACH_ABSTAND
+	zone_alt = z
+
+
+## Gerade ging eine Zone auf und das hier hat Zeit? Dann kommt es später dran (true). a = was später gezeigt wird
+func _spaeter(t: String, a: Array) -> bool:
+	_zone_merken()
+	if zeit >= verteilt_bis:
+		return false
+	var rang: int = (NACH_KURZ + NACH_ZONE).find_custom(func(s): return s in t or tr(s) in t)
+	if rang < 0:
+		return false
+	nach = nach.filter(func(d): return d.a != a)
+	nach.append({"rang": rang, "a": a, "zeit": zeit})
+	return true
+
+
+## Das Nützlichste, was jetzt dran ist ([] = nichts). Veraltetes fällt weg
+func _nach() -> Array:
+	nach = nach.filter(func(d): return zeit - float(d.zeit) < (NACH_KURZ_S if d.rang < NACH_KURZ.size() else NACH_LANG_S))
+	if nach.is_empty() or zeit < nach_ab:
+		return []
+	var best: Dictionary = nach.reduce(func(x, y): return y if y.rang < x.rang else x)
+	nach.erase(best)
+	nach_ab = zeit + NACH_ABSTAND
+	return best.a
+
+
 func klein(t: String) -> void:
-	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _gebremst(t):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
 
@@ -207,8 +254,12 @@ func _post(delta: float) -> void:
 
 
 func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
-	if aufheben(t, [t, unter, z, farbe, icon, ton]):
+	if aufheben(t, [t, unter, z, farbe, icon, ton]) or _spaeter(t, [t, unter, z, farbe, icon, ton]):
 		return
+	_gross(t, unter, z, farbe, icon, ton)
+
+
+func _gross(t: String, unter: String, z: String, farbe: Color, icon: String, ton: String) -> void:
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
 
@@ -300,15 +351,22 @@ func _process(delta: float) -> void:
 		return
 	if not main.in_game:
 		jetzt = {}
+		zone_alt = 0
 		if karte:
 			karte.visible = false
 		return
 	zeit += delta
+	_zone_merken()
 	if not post.is_empty():
 		_post(delta)
 	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
-		var b := _beiwerk()
-		if b != "":
+		var n := _nach() if not verdeckt() else []
+		var b := _beiwerk() if nach.is_empty() and n.is_empty() else ""
+		if n.size() == 1:
+			_klein(n[0])
+		elif not n.is_empty():
+			_gross.callv(n)
+		elif b != "":
 			_klein(b)
 	if Input.is_action_pressed("interact"):
 		e_ms = Time.get_ticks_msec()
@@ -612,6 +670,7 @@ func selbsttest() -> Array:
 			f.append("meldungen: Tafel am Handy zu groß %s" % [_stuecke()])
 	f.append_array(_rand_probe())
 	f.append_array(_see_probe())
+	f.append_array(_zonen_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
@@ -678,4 +737,42 @@ func _see_probe() -> Array:
 	zeit = alt[3]
 	schlange = alt[4]
 	main.messages.assign(alt[5])
+	return f
+
+
+## Runde 201: Zone 2 geht auf. Der Wächter kommt sofort, der Rest einzeln mit Abstand, das Nützlichste zuerst, Vorbeies gar nicht
+func _zonen_probe() -> Array:
+	var alt := [schlange, zeit, zone_alt, verteilt_bis, nach_ab, nach, bei, wartet, main.unlocked_zone]
+	schlange = []
+	nach = []
+	zeit = 1000.0
+	verteilt_bis = 0.0
+	zone_alt = 1
+	main.unlocked_zone = 2
+	klein("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
+	gross("NEUER BAUPLATZ: TEST", "")
+	klein("Was war das? Ein kleiner Gnom kichert im Gebüsch... Fang ihn!")
+	klein("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).")
+	var f := [] if schlange.size() == 1 and "WÄCHTER" in schlange[0].text and nach.size() == 3 else ["meldungen: neue Zone, sofort kommt %s" % [schlange]]
+	var folge := [_nach()]
+	zeit += NACH_KURZ_S + 1.0
+	for i in 2:
+		folge.append(_nach())
+		folge.append(_nach())
+		zeit += NACH_ABSTAND
+	if folge.map(func(a): return "" if a.is_empty() else str(a[0]).left(9)) != ["", "NEUER BAU", "", "Auf der W", ""]:
+		f.append("meldungen: neue Zone, danach falsch verteilt %s" % [folge])
+	zeit += NACH_DAUER
+	klein("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
+	if not nach.is_empty() or schlange.size() != 2:
+		f.append("meldungen: wartet auch lange nach der neuen Zone")
+	schlange = alt[0]
+	zeit = alt[1]
+	zone_alt = alt[2]
+	verteilt_bis = alt[3]
+	nach_ab = alt[4]
+	nach = alt[5]
+	bei = alt[6]
+	wartet = alt[7]
+	main.unlocked_zone = alt[8]
 	return f

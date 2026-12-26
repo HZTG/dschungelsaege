@@ -575,6 +575,7 @@ var baum_mesh := {}                  # Form-Name -> Mesh (art/baeume.py)
 var tree_shapes := {}                # "r,h" -> CylinderShape3D
 var specials := {}                   # id -> Gold-, Boss- oder Mega-Baum
 var next_special := 1
+const ANFANGS_RUHE := 600.0
 var gold_acc := 60.0
 var boss_acc := 240.0
 var juwel_acc := 300.0
@@ -3722,9 +3723,15 @@ func _around(p: Vector3, r: float) -> Vector3:
 	return p + Vector3(cos(a) * d, 0, sin(a) * d)
 
 
+## Runde 201: die ersten zehn Minuten einer neuen Welt kommen weder Goldbaum noch Dieb, auch wenn man Lumi überspringt
+func anfangs_ruhe() -> bool:
+	return unlocked_zone < 2 and float(prog.get("spielzeit", 0.0)) < ANFANGS_RUHE
+
+
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
-	gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
+	if not anfangs_ruhe():
+		gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
 	if unlocked_zone >= 2:  # Update 178: am Anfang kann man mit Bossen und Juwelenbäumen noch nichts anfangen
 		boss_acc -= delta
 	heal_acc -= delta
@@ -8047,7 +8054,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var a := randf() * TAU
 				m.target = m.pos + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 20.0)
 				m.timer = randf_range(4.0, 10.0)
-			if m.cd <= 0.0 and not m.hold:
+			if m.cd <= 0.0 and not m.hold and not anfangs_ruhe():
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
@@ -10874,6 +10881,7 @@ func _selftest() -> void:
 			fails.append("verkaufen")
 		print("money after sell=", money)
 		_set_carry_list(1, [[1, 10.0], [1, 10.0]])
+		prog["spielzeit"] = maxf(float(prog.get("spielzeit", 0.0)), ANFANGS_RUHE)
 		monkeys[0].cd = 0.0
 		monkeys[0].state = "wander"
 		var mzb := _zone_band(monkeys[0].zone)
@@ -15027,7 +15035,8 @@ func _event_tick(delta: float) -> void:
 			var mp := _polar(mz, randf() * TAU, randf_range(0.3, 0.7))
 			mp = draussen.himmel.einschlag(mp)  # Update 171: manchmal bleibt ein Sternstein im Krater liegen
 			meteor_fx.rpc(mp, 2.2)
-			_spawn_random_special("gold", draussen.himmel.goldbaum(mp))
+			if not anfangs_ruhe():
+				_spawn_random_special("gold", draussen.himmel.goldbaum(mp))
 		"regen":
 			event_fx_acc = 2.0
 			var ppos := _flat(pl.global_position) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14))
