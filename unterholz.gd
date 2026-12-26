@@ -136,7 +136,7 @@ var _tab := {}
 func _init(m: Node) -> void:
 	main = m
 	stoff = ShaderMaterial.new()
-	stoff.shader = preload("res://shaders/unterholz.gdshader")
+	stoff.shader = main.handy_shader(preload("res://shaders/unterholz.gdshader")) if main.mobile else preload("res://shaders/unterholz.gdshader")
 
 
 ## alle Pflanzen einer Zone: [Modell, Dichte, Farben, Größe, Sichtweite, Wiesen-Faktor]

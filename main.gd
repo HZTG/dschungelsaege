@@ -63,7 +63,12 @@ float noise(vec2 p) {
 	vec2 u = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
+#ifdef BILD  // Handy: bodenbild.gd malt den Boden damit einmal in ein Bild, UV = Ort in der Welt
+uniform float mass = 0.125;  // Meter je Bildpunkt
+void vertex() { wp = UV; }
+#else
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
+#endif
 // Update 50: gleiche Formel wie _warp/_dist_c in main.gd (krumme Zonenraender)
 float zone_q(vec2 rel) {
 	float d = length(rel);
@@ -72,9 +77,10 @@ float zone_q(vec2 rel) {
 	float amp = smoothstep(zr[0] + 10.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
 	return d * (1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0)));
 }
-void fragment() {
-	vec2 wq = wp;
-	vec2 pp = (floor(wp * 8.0) + 0.5) / 8.0;  // Update 51: 8 Texel pro Meter (vorher 6), scharf
+vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle weit weg (ohne Fugen)
+	float weit_hell = 1.0;
+	vec2 wq = ort;
+	vec2 pp = (floor(ort * 8.0) + 0.5) / 8.0;  // Update 51: 8 Texel pro Meter (vorher 6), scharf
 	// Halme "fliessen" im Wind: Rauschen in eine Richtung gestreckt
 	vec2 fl = vec2(pp.x * 0.8 + pp.y * 0.6, (pp.y * 0.8 - pp.x * 0.6) * 3.5);
 	float n = noise(pp * 0.04) * 0.45 + noise(pp * 0.17) * 0.25 + noise(fl * 0.5) * 0.2 + noise(pp * 0.8) * 0.1;
@@ -149,7 +155,6 @@ void fragment() {
 		vec2 zq = vec2(sq.x / stein.x + (platz ? 0.0 : hash(vec2(reihe, 3.0)) * 0.7), sq.y / stein.y);
 		vec2 zi2 = floor(zq);
 		vec2 zf2 = fract(zq);
-		float nah = 1.0 - smoothstep(0.06, 0.3, length(fwidth(wp)));  // weit weg keine Fugen: flimmert nicht
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
 			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
@@ -163,6 +168,12 @@ void fragment() {
 		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
+#ifdef BILD
+		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 81.0) {
+			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str));
+			weit_hell = clamp(dot(fern, vec3(1.0)) / max(dot(weg, vec3(1.0)), 0.01), 0.1, 1.9);
+		}
+#endif
 		// Update 159: bunte Randsteine, jede Straßenseite in der Farbe ihres Viertels
 		if (d > 14.2 && d < 69.0 && lm.r > 0.5 && lm.r < 0.62) {
 			float lauf = (rel.x + rel.y) / 0.62;
@@ -177,12 +188,28 @@ void fragment() {
 		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
+	return vec4(col, weit_hell);
+}
+#ifdef BILD
+void fragment() {
+	vec4 f = boden_farbe(wp, 1.0);
+	if (mass > 0.2) {  // das grobe Bild für die Ferne: Mittel aus sechzehn Stellen
+		f = vec4(0.0);
+		for (int i = 0; i < 16; i++) { f += boden_farbe(wp + (vec2(float(i % 4), float(i / 4)) - 1.5) * mass * 0.25, 0.0) / 16.0; }
+	}
+	COLOR = vec4(sqrt(f.rgb), f.a * 0.5);  // Wurzel: dunkle Farben behalten ihre Stufen
+}
+#else
+void fragment() {
+	float d = length((floor(wp * 8.0) + 0.5) / 8.0 - camp);
+	vec3 col = boden_farbe(wp, 1.0 - smoothstep(0.06, 0.3, length(fwidth(wp)))).rgb;  // weit weg keine Fugen: flimmert nicht
 	col = aus_holz(col, vec3(wp.x, 0.0, wp.y), vec3(0.0, 1.0, 0.0));
 	ALBEDO = col;
 	EMISSION = col * 0.05;  // Boden bleibt unter den Kronen lesbar
-	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION += col * vec3(1.0, 0.6, 0.27) * texture(licht, (wq - camp) / lager_m + 0.5).r * nacht; }
+	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION += col * vec3(1.0, 0.6, 0.27) * texture(licht, (wp - camp) / lager_m + 0.5).r * nacht; }
 	ROUGHNESS = 1.0;
 }
+#endif
 """
 ## Grafik: Boden je Zone [Grasfarbe, Fleckenfarbe, Fleckenanteil 0..1], Index = Zone (0 = Camp)
 const ZONE_GROUND := [
@@ -2069,6 +2096,11 @@ func _build_world() -> void:
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
+	if mobile and DisplayServer.get_name() != "headless":  # Runde 202: am Handy liegt der Boden als fertiges Bild da
+		var bb: Node = preload("res://bodenbild.gd").new()
+		bb.main = self
+		bb.boden = gmi
+		add_child(bb)
 
 	EIGENKLANG.laden(self)  # Update 187: gebackene Klänge, Erkennungsmelodie, Dauer-Klänge an Orten
 	eigenklang = EIGENKLANG.new()
@@ -2814,6 +2846,13 @@ func _tree_mat(tex: String, scale: float) -> StandardMaterial3D:
 	return m
 
 
+## Handy: dieselbe Datei mit "#define HANDY"
+static func handy_shader(s: Shader) -> Shader:
+	var neu := Shader.new()
+	neu.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define HANDY")
+	return neu
+
+
 ## Kachel-Streifen (art/baum_texturen.py) in Ebenen schneiden: ein Material für alle Rinden, eins für alles Laub
 func _ebenen(pfad: String) -> Texture2DArray:
 	var im: Image = (load(pfad) as Texture2D).get_image()
@@ -2844,6 +2883,9 @@ func _build_trees() -> void:
 	bark_shader = ShaderMaterial.new()  # Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
 	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
+	if mobile:  # Runde 202: gleiche Bilder mit weniger Rechnen je Bildpunkt
+		for m: ShaderMaterial in [leaf_shader, bark_shader]:
+			m.shader = handy_shader(m.shader)
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
 		hp_alt = _hp_tabelle()
@@ -11459,6 +11501,7 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
+			fails.append_array(preload("res://bodenbild.gd").pruef(GROUND_SHADER))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -13835,6 +13878,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if "--bildmess" in args:
+		var bm: Node = load("res://bildmess.gd").new()
+		bm.main = self
+		add_child(bm)
+		shot_posen.push_front(["bildmess", bm.messen])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")

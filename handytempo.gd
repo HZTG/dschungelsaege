@@ -14,6 +14,7 @@ const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
+const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
 var main: Node
@@ -195,10 +196,11 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 	if not teilen:
 		return
 	var halb: float = main.CHUNK * 0.5
+	var grenze := NAH if main.leaf_shader.get_shader_parameter("mob_fade") == 2 else NAH_HINTEN  # von oben ist rund um die Figur alles offen
 	for key in main.chunk_vis:
 		var ck: Dictionary = main.chunk_vis[key]
 		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
-		var ist: bool = weg.length() > NAH
+		var ist: bool = weg.length() > grenze
 		if ck.get("fern", false) == ist:
 			continue
 		ck["fern"] = ist
@@ -261,6 +263,6 @@ func selbsttest() -> Array:
 	_neu(-8.0)
 	main._apply_settings()
 	main._save_settings()
-	if not _stoffe().is_empty() and not main.leaf_shader.shader.code.contains("#ifndef FERN"):
+	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f
