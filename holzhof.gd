@@ -72,12 +72,15 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	h.zuletzt[quelle] = main.zeit()
 	var rein := 0
 	if bool(h.lager) and quelle != "riese":  # Riesenstämme passen in kein Regal: die werden immer verkauft
-		rein = clampi(main.wood_cap() - main.wood_store, 0, n)
-		if rein > 0:
-			main.wood_store += rein
-			main._fill_racks()
-			if quelle != "band" and quelle != "helfer":
-				main._tell(s, "Holzhof: %d Stämme eingelagert (Holzlager %d / %d). Der Hebel am Tor steht auf EINLAGERN." % [rein, main.wood_store, main.wood_cap()])
+		rein = n
+	elif quelle == "helfer":
+		rein = main.funktionen.lagerhaus.anteil(n)  # Update 203
+	rein = clampi(main.wood_cap() - main.wood_store, 0, rein)
+	if rein > 0:
+		main.wood_store += rein
+		main._fill_racks()
+		if quelle != "band" and quelle != "helfer":
+			main._tell(s, "Holzhof: %d Stämme eingelagert (Holzlager %d / %d). Der Hebel am Tor steht auf EINLAGERN." % [rein, main.wood_store, main.wood_cap()])
 	var bezahlt: float = geld * float(n - rein) / float(n) * vielfalt_mult()
 	if main.welt6 and n > rein:
 		bezahlt *= main.welt6.spiel.windrad_mult()  # Update 115: Windrad an der Mühle bei Böen
@@ -94,11 +97,12 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 func ankunft_fx(von: Vector3, n: int, geld: float, rein: int) -> void:
 	if headless or node == null or main.local_player == null:
 		return
-	if main.local_player.global_position.distance_to(node.global_position) > 70.0:
+	if minf(main.local_player.global_position.distance_to(node.global_position), main.local_player.global_position.distance_to(main.station_pos.get("truhe", von))) > 70.0:
 		stapel = mini(STAPEL_MAX, stapel + n)
 		return
 	zeiger_ziel = clampf(log(geld + 1.0) / log(10.0) / 7.0, 0.08, 1.0)
-	if main._flat(von).distance_to(main._flat(node.global_position)) > 35.0:
+	var am_lager: bool = main._flat(von).distance_to(main._flat(main.station_pos.get("truhe", von))) < 8.0
+	if not am_lager and main._flat(von).distance_to(main._flat(node.global_position)) > 35.0:
 		von = node.global_transform * Vector3(0, 4.0, -7.0)  # von weit weg: kommt durchs Tor
 	for i in n:
 		var l := MeshInstance3D.new()
@@ -123,7 +127,7 @@ func ankunft_fx(von: Vector3, n: int, geld: float, rein: int) -> void:
 				stapel = mini(STAPEL_MAX, stapel + 1)
 				main.play_sfx("kiste", ziel, -12.0, 0.8 + randf() * 0.3))
 	if rein > 0:
-		main.float_text(node.global_position + Vector3(0, 3.8, 0), "+%d ins Lager" % rein, Color(0.5, 0.75, 1.0), 70)
+		main.float_text(main.station_pos.truhe + Vector3(0, 3.2, -1.4) if am_lager else node.global_position + Vector3(0, 3.8, 0), "+%d ins Lager" % rein, Color(0.5, 0.75, 1.0), 70)
 
 
 func bauen() -> void:

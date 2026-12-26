@@ -3242,6 +3242,8 @@ func _block_bauen() -> void:
 
 
 const PLANT_R := 130.0
+const HANDYFORMEN := preload("res://handyformen.gd")
+var formen_handy := HANDYFORMEN.new()
 
 
 func _drop_far_chunks(cp: Vector3) -> void:
@@ -5310,6 +5312,10 @@ func _row(parent: Node) -> HBoxContainer:
 func _on_node_added(n: Node) -> void:
 	if mobile and n is Node3D:
 		perf_neu.append(n)
+		if n is OmniLight3D:
+			formen_handy.lampen.append(n)
+	elif mobile and n is SubViewport:
+		HANDYFORMEN.ansicht.call_deferred(n)
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
@@ -5689,9 +5695,7 @@ func _fill_overlay_inner() -> void:
 
 func _fill_truhe() -> void:
 	overlay_title.text = "HOLZLAGER"
-	var n: int = carry.get(_my_id(), 0)
-	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz im Holzlager" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
-	guistil.kachel(overlay_body, "st_rucksack", guistil.GOLD, "%d Holz im Rucksack" % n, "Jeder Stamm zählt 1, egal aus welcher Zone.", [["Einlagern", n > 0, func(): req_store.rpc_id(1)]], "card" if n > 0 else "card_off", -1, true)
+	funktionen.lagerhaus.fenster(overlay_body)
 
 
 func _fill_werkbank() -> void:
@@ -5867,6 +5871,8 @@ func _process(delta: float) -> void:
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	var acam := get_viewport().get_camera_3d()
+	if mobile and acam:
+		formen_handy.lampen_takt(acam.global_position)
 	affen_bild += 1
 	for m in monkeys:  # Update 129: weit weg nicht animieren, mittel nur jedes 3. Bild (75 Affen kosteten jedes Bild fast 1 ms)
 		var ad: float = acam.global_position.distance_to(m.vis.global_position) if acam and is_instance_valid(m.vis) and m.vis.is_inside_tree() else 0.0
@@ -6185,7 +6191,7 @@ func _interact_prompt() -> String:
 		"fritz":
 			return "[E] Fritz: Lied wünschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
 		"truhe":
-			return "[E] Stämme einlagern   (Holzlager %d / %d)" % [wood_store, wood_cap()]
+			return ("[E] Stämme einlagern   (Holzlager %d / %d)" if carry.get(_my_id(), 0) > 0 else "[E] Holzlager ausbauen   (%d / %d)") % [wood_store, wood_cap()]
 		"portal":
 			return "[E] Teleporter"
 		"fabrik":
@@ -6469,12 +6475,12 @@ func _interact() -> void:
 			begegnung.use(t)
 		"floss", "turm", "seilbahn":
 			_insel_use(t)
-		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
+		"truhe":  # mit Stämmen: direkt reinlegen, sonst das Fenster (Update 203)
 			if carry.get(_my_id(), 0) > 0:
 				req_store.rpc_id(1)
 				play_sfx("chop", null, -6.0, 0.8)
 			else:
-				notify_local("Holzlager: %d / %d Stämme. Hack Bäume und leg die Stämme mit [E] hier rein." % [wood_store, wood_cap()])
+				open_overlay("truhe")
 		_:
 			open_overlay(t[0])
 
@@ -8691,7 +8697,6 @@ const BEET_TIME := 240.0
 var beet_t := {}  # Host: Bauteil-ID -> Zeit der letzten Ernte
 const RACK_T := 15        # Bauteil-Index des Holzlagers
 const RACK_CAP := 30      # Staemme pro gebautem Holzlager
-const MAIN_RACK_CAP := 40 # das Holzlager im Lager
 const BASE_LEVELS := [
 	{"name": "Hütte", "radius": 70.0, "bonus": 0.0, "wood": 0, "money": 0.0},
 	{"name": "Festung", "radius": 90.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
@@ -9010,7 +9015,7 @@ func req_store() -> void:
 		return
 	var put := mini(n, wood_cap() - wood_store)
 	if put <= 0:
-		_tell(sender, "Alle Holzlager sind voll (%d / %d). Bau mit [B] ein neues Holzlager!" % [wood_store, wood_cap()])
+		_tell(sender, "Das Holzlager ist voll (%d / %d). Bau es mit [E] aus!" % [wood_store, wood_cap()])
 		return
 	wood_store += put
 	var lst: Array = carry_list.get(sender, []).duplicate()
@@ -11460,6 +11465,7 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
+			fails.append_array(HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -16626,7 +16632,7 @@ func wood_cap() -> int:
 			n += BIG_RACK_CAP / RACK_CAP
 		elif foerder and int(pieces[id].type) == foerder.lager_t():
 			n += foerder.LAGER_PLUS
-	return MAIN_RACK_CAP + RACK_CAP * n
+	return funktionen.lagerhaus.platz() + RACK_CAP * n
 
 
 func _near_rack(p: Vector3, d: float) -> bool:
@@ -16670,7 +16676,7 @@ func _fill_racks() -> void:
 	var racks := []
 	var tr: Node3D = station_nodes.get("truhe")
 	if tr:
-		racks.append([tr, MAIN_RACK_CAP])
+		racks.append([tr, funktionen.lagerhaus.platz()])
 	for id in pieces:
 		if int(pieces[id].type) == RACK_T and is_instance_valid(pieces[id].get("node")):
 			racks.append([pieces[id].node, RACK_CAP])
@@ -16689,22 +16695,19 @@ func _fill_racks() -> void:
 		var lg := node.get_node_or_null("rack_logs") as Node3D
 		if lg == null:
 			continue
-		var want := int(ceil(25.0 * have / float(cap)))  # max. 25 sichtbare Staemme (5 Lagen)
-		if lg.get_child_count() == want:
-			continue
-		for c in lg.get_children():
-			c.queue_free()
-		for i in want:
-			var layer := i / 5
-			var k := i % 5
-			var l := MeshInstance3D.new()
-			l.mesh = log_mesh
-			l.material_override = log_mat
-			l.rotation.z = PI / 2
-			l.rotation.x = randf_range(-0.03, 0.03)
-			l.scale = Vector3(1, 2.0, 1)
-			l.position = Vector3(randf_range(-0.08, 0.08), 0.55 + layer * 0.36, -0.72 + k * 0.36 + (0.18 if layer % 2 else 0.0))
-			lg.add_child(l)
+		var lagen: Array[Transform3D] = funktionen.lagerhaus.stapel(have / float(cap), node == tr)
+		var mm := lg.get_child(0) as MultiMeshInstance3D if lg.get_child_count() > 0 else null
+		if mm == null:  # Update 203: alle Stämme in einem Rutsch gezeichnet
+			mm = MultiMeshInstance3D.new()
+			mm.multimesh = MultiMesh.new()
+			mm.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			mm.multimesh.mesh = log_mesh
+			mm.material_override = log_mat
+			lg.add_child(mm)
+		if mm.multimesh.instance_count != lagen.size():
+			mm.multimesh.instance_count = lagen.size()
+			for i in lagen.size():
+				mm.multimesh.set_instance_transform(i, lagen[i])
 
 
 # ---------------------------------------------------------------- v15: Saegewerk-Animation beim Verkaufen
@@ -16894,7 +16897,7 @@ func _workers_tick(delta: float) -> void:
 					w.state = 4
 			7:  # Update 54: Stamm vom Posten abliefern
 				if not w.has("tz"):
-					w.tz = foerder.helfer_ziel(w.pos, w.goal) if foerder else -1
+					w.tz = foerder.helfer_ziel(w.pos, w.goal) if foerder and not funktionen.lagerhaus.will() else -1
 				var tz7 := int(w.tz)
 				if tz7 >= 0 and pieces.has(tz7):  # Update 93: aufs Band statt selbst verkaufen
 					if _worker_walk(w, foerder.trichter_pos(tz7), delta, POST_SPEED):
@@ -23132,7 +23135,7 @@ func _worker_find_tree_r(near: Vector3, r: float) -> int:
 
 ## Naechster Abgabe-Punkt: Saegewerk oder ein Laster in einer offenen Zone
 func _hw_delivery(from: Vector3) -> Vector3:
-	var best: Vector3 = _flat(station_pos.muehle)
+	var best: Vector3 = funktionen.lagerhaus.ablage() if funktionen.lagerhaus.will() else _flat(station_pos.muehle)
 	var bd := _flat(from).distance_to(best)
 	for z in range(2, mini(unlocked_zone, MAX_ZONE) + 1):
 		for sp in _truck_spots(z):
@@ -23167,7 +23170,7 @@ func req_hw_post(k: int, pos: Vector3) -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func post_fx(pos: Vector3, amount: float) -> void:
-	if DisplayServer.get_name() == "headless" or local_player == null or local_player.global_position.distance_to(pos) > 60.0:
+	if DisplayServer.get_name() == "headless" or amount <= 0.0 or local_player == null or local_player.global_position.distance_to(pos) > 60.0:
 		return
 	play_sfx("coin", pos + Vector3(0, 1, 0), -8.0, 1.3)
 	float_text(pos + Vector3(0, 2.5, 0), "+" + fmt(amount), Color(1, 0.85, 0.3), 48)

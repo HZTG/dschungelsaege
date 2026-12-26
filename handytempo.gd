@@ -127,7 +127,7 @@ func aufloesung() -> float:
 	var q := clampi(int(main.cfg.quality), 0, 3)
 	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
 	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
-	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 1.0)
+	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 0.99)  # nie genau 1, das braucht andere Zeichen-Formen (handyformen.gd)
 
 
 ## So weit stehen Bäume

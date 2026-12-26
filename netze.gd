@@ -80,6 +80,7 @@ var stoff_nr := 0
 var pause := 3.0
 var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
 var geholt_n := 0
+var geholt_us := 0
 var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
@@ -89,7 +90,7 @@ var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_nam
 
 
 func _process(delta: float) -> void:
-	if not teile.is_empty():
+	if not teile.is_empty() and (not main.mobile or Engine.get_process_frames() % 2 == 0):  # Handy: jedes zweite Bild genügt, es war das Zweitteuerste im Camp
 		_pruefen()
 	for i in mini(PRO_BILD_FLACH, flache.size()):
 		flach_nr = (flach_nr + 1) % flache.size()
@@ -123,6 +124,7 @@ func laden() -> void:
 	if not baut:
 		await _runde()
 	eilig = false
+	_vergessen()
 	fertig = true
 
 
@@ -143,7 +145,10 @@ func _runde() -> void:
 			ende = Time.get_ticks_usec() + _schritt()
 		var x = st.pop_back()
 		if is_instance_valid(x) and x is MultiMeshInstance3D and x.is_inside_tree():
-			_vielfach(x)
+			if x.multimesh and x.multimesh.mesh and x.material_override == null and x.multimesh.mesh.get_surface_count() >= FLACH_AB and not vielfach_zu.has(x.get_instance_id()):
+				await _holen(x.multimesh.mesh)
+			if is_instance_valid(x):
+				_vielfach(x)
 			continue
 		if not is_instance_valid(x) or x is CanvasLayer or x is Control or x is Skeleton3D or x.has_meta("baustelle"):
 			continue
@@ -156,34 +161,36 @@ func _runde() -> void:
 			continue
 		if teil_zu.has(id):
 			if teil_zu[id].lose:
-				_flach_machen(x)
+				await _flach_ruhig(x)
 			continue
 		if not _fest(x):
 			kandidaten.erase(id)
-			_flach_machen(x)
+			await _flach_ruhig(x)
 			continue
 		var k = kandidaten.get(id)
 		if k == null or k[0] != x.global_transform or k[1] != x.mesh:
 			if k:  # bewegt sich
-				_flach_machen(x)
+				await _flach_ruhig(x)
+				if not is_instance_valid(x):
+					continue
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
-	geholt.clear()
+	_vergessen()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
 			for x in gruppen[g]:  # steht allein
 				if is_instance_valid(x):
-					_flach_machen(x)
+					await _flach_ruhig(x)
 	if main.mobile:  # Runde 201: am Handy sieht man sich von hinten, jeder Spieler kostete über 50 Zeichen-Aufrufe
 		for x in main.players_node.find_children("*", "MeshInstance3D", true, false):
 			if is_instance_valid(x):
-				_flach_machen(x)
+				await _flach_ruhig(x)
 			if Time.get_ticks_usec() > ende:
 				await get_tree().process_frame
 				ende = Time.get_ticks_usec() + _schritt()
-	geholt.clear()
+	_vergessen()
 	baut = false
 
 
@@ -325,6 +332,8 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		t.mesh = mi.mesh
 		t.mat = mi.material_override
 		var xf := Transform3D(t.xf.basis, t.xf.origin - mitte)
+		if verteilt:
+			await _holen(t.mesh)
 		for s in t.mesh.get_surface_count():
 			if verteilt and Time.get_ticks_usec() > ende:
 				await get_tree().process_frame
@@ -373,12 +382,8 @@ func sicht_mal(f: float) -> void:
 
 ## Fläche s eines Modells anhängen
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
-	var schluessel := [mesh, s]
-	if not geholt.has(schluessel):
-		geholt[schluessel] = mesh.surface_get_arrays(s)
-		geholt_n += 1
 	geholt_mal += 1
-	var arr: Array = geholt[schluessel]
+	var arr := _geholt(mesh, s)
 	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
@@ -471,24 +476,68 @@ func _flach(mesh: Mesh, mats: Array) -> Netz:
 	for a in flaechen:
 		_netz_flaeche(netz, a, flaechen[a])
 	for s in extra:
-		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(s))
+		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(mesh, s))
 		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, mats[s])
 	flach_zu[key] = netz
 	return netz
 
 
-func _flach_machen(mi: MeshInstance3D) -> void:
+## Runde 202: Jede Fläche aus dem Grafikchip zu holen hält das Bild an, bis er mit allem fertig ist, was noch wartet. Ein Modell aus zehn Farben
+## stand am Handy so lange still wie zehn Bilder. Mitten im Spiel darum nur eine alle 0,2 Sekunden.
+func _holen(mesh: Mesh) -> void:
+	if not main.mobile or not fertig:
+		return
+	for s in mesh.get_surface_count():
+		if not geholt.has([mesh, s]):
+			_geholt(mesh, s)
+			await get_tree().create_timer(0.2).timeout
+
+
+## Runde 202: hinter dem Ladebild bleibt alles bis zum Schluss gemerkt, die zweite Runde fragt fast dieselben Flächen
+func _vergessen() -> void:
+	if not eilig:
+		geholt.clear()
+
+
+func _geholt(mesh: Mesh, s: int) -> Array:
+	var schluessel := [mesh, s]
+	if not geholt.has(schluessel):
+		var t0 := Time.get_ticks_usec()
+		geholt[schluessel] = mesh.surface_get_arrays(s)
+		geholt_us += Time.get_ticks_usec() - t0
+		geholt_n += 1
+	return geholt[schluessel]
+
+
+func _flach_ruhig(mi: MeshInstance3D) -> void:
+	if main.mobile and fertig and _flach_geht(mi) and not flach_zu.has([mi.mesh, _stoffe_von(mi)]):
+		await _holen(mi.mesh)
+	if is_instance_valid(mi) and mi.is_inside_tree():
+		_flach_machen(mi)
+
+
+func _stoffe_von(mi: MeshInstance3D) -> Array:
+	return range(mi.mesh.get_surface_count()).map(func(s): return mi.get_active_material(s))
+
+
+func _flach_geht(mi: MeshInstance3D) -> bool:
 	var id := mi.get_instance_id()
 	var mesh := mi.mesh as ArrayMesh
 	if mesh == null or mesh.get_surface_count() < FLACH_AB or int(flach_von.get(id, 0)) < 0 or int(flach_von.get(id, 0)) > ZAPPEL or mi.has_meta("eigen"):
-		return
-	if mi.skin != null or mesh.get_blend_shape_count() > 0 or mi.material_override != null or not _unberuehrt(mi) or not mi.is_visible_in_tree() \
-			or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+		return false
+	return mi.skin == null and mesh.get_blend_shape_count() == 0 and mi.material_override == null and _unberuehrt(mi) and mi.is_visible_in_tree() \
+			and mi.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+
+func _flach_machen(mi: MeshInstance3D) -> void:
+	var id := mi.get_instance_id()
+	var mesh := mi.mesh as ArrayMesh
+	if not _flach_geht(mi):
 		return
 	var f := Flach.new()
 	f.mi = mi
 	f.mesh = mesh
-	f.stoffe = range(mesh.get_surface_count()).map(func(s): return mi.get_active_material(s))
+	f.stoffe = _stoffe_von(mi)
 	var netz := _flach(mesh, f.stoffe)
 	if netz == null:
 		flach_von[id] = ZAPPEL + 1
