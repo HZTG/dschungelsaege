@@ -571,6 +571,14 @@ func _optionen() -> Array:
 				o.append([main.stationen.ausbau_preis(st), func():
 					main.stationen.req_ausbau(st)
 					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)]), true])
+	var lh = main.funktionen.lagerhaus
+	if lh.sperre() == "":
+		if main.wood_store < lh.HOLZ[lh.stufe() + 1]:
+			lager_noetig = maxi(lager_noetig, lh.HOLZ[lh.stufe() + 1] - main.wood_store)
+		else:
+			o.append([lh.preis(), func():
+				lh.req_ausbau()
+				neu("Holzlager %d" % lh.stufe()), true])
 	if main.schmiede2.sperre("weapon") == "":
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
