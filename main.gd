@@ -631,7 +631,7 @@ var players_node: Node3D
 var sun: DirectionalLight3D
 var env_res: Environment
 var sawdust_pile: MeshInstance3D
-var foot_pool: Array = []  # v30 Fussspuren (Decals, reihum wiederverwendet)
+var foot_pool: Array = []  # v30 Fussspuren (Decals, am Handy Sprite3D, reihum wiederverwendet)
 var foot_i := 0
 var foot_last := {}
 var sky_res: SkyProxy  # v30: eigener Himmels-Shader, Felder wie beim alten ProceduralSkyMaterial
@@ -1586,7 +1586,7 @@ func _build_world() -> void:
 	var sky := Sky.new()
 	sky_res = SkyProxy.new()
 	sky_res.mat = ShaderMaterial.new()
-	sky_res.mat.shader = load("res://shaders/himmel.gdshader")
+	sky_res.mat.shader = handy_shader(load("res://shaders/himmel.gdshader")) if mobile else load("res://shaders/himmel.gdshader")
 	sky.sky_material = sky_res.mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
@@ -1617,7 +1617,10 @@ func _build_world() -> void:
 	e.fog_enabled = true
 	e.fog_density = 0.0042
 	e.fog_sky_affect = 0.25
-	e.fog_aerial_perspective = 0.35
+	e.fog_aerial_perspective = DUNST_HIMMEL
+	if mobile:  # Runde 202: beides las in jedem Bildpunkt das Himmelsbild. Die Spiegelung sieht man auf den matten Stoffen kaum, die Dunst-Farbe mischt _update_daylight
+		e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		e.fog_aerial_perspective = 0.0
 	e.volumetric_fog_density = 0.0022  # v30: Sonnenstrahlen durch die Baeume (nur Mittel/Hoch)
 	e.volumetric_fog_albedo = Color(0.95, 0.92, 0.85)
 	e.volumetric_fog_anisotropy = 0.7
@@ -2100,6 +2103,7 @@ func _build_world() -> void:
 		var bb: Node = preload("res://bodenbild.gd").new()
 		bb.main = self
 		bb.boden = gmi
+		gmi.layers = BODEN_EBENE
 		add_child(bb)
 
 	EIGENKLANG.laden(self)  # Update 187: gebackene Klänge, Erkennungsmelodie, Dauer-Klänge an Orten
@@ -2849,7 +2853,7 @@ func _tree_mat(tex: String, scale: float) -> StandardMaterial3D:
 ## Handy: dieselbe Datei mit "#define HANDY"
 static func handy_shader(s: Shader) -> Shader:
 	var neu := Shader.new()
-	neu.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define HANDY")
+	neu.code = s.code.insert(s.code.find(";", s.code.find("shader_type")) + 1, "\n#define HANDY")
 	return neu
 
 
@@ -4513,11 +4517,21 @@ func _footprints_tick() -> void:
 	if foot_pool.is_empty():
 		var tex := _foot_tex()
 		for i in 48:
-			var d := Decal.new()
-			d.texture_albedo = tex
-			d.size = Vector3(0.32, 0.6, 0.6)
+			var d: Node3D
+			if mobile:  # Runde 202: Decals rechnen am Handy in jedem Bildpunkt des ganzen Bodens mit, ein flaches Bildchen nur dort, wo es liegt
+				d = Sprite3D.new()
+				d.texture = tex
+				d.axis = Vector3.AXIS_Y
+				d.pixel_size = 0.01
+				d.visibility_range_end = 25.0
+				d.set_meta("perf", true)
+				d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				d = Decal.new()
+				d.texture_albedo = tex
+				d.size = Vector3(0.32, 0.6, 0.6)
+				d.cull_mask = 1
 			d.visible = false
-			d.cull_mask = 1
 			add_child(d)
 			foot_pool.append(d)
 	for p in players_node.get_children():
@@ -4531,7 +4545,7 @@ func _footprints_tick() -> void:
 		foot_last[id] = p.global_position
 		var dir: Vector3 = (p.global_position - last).normalized()
 		var side := Vector3(-dir.z, 0, dir.x) * (0.17 if foot_i % 2 == 0 else -0.17)
-		var d: Decal = foot_pool[foot_i % foot_pool.size()]
+		var d: Node3D = foot_pool[foot_i % foot_pool.size()]
 		foot_i += 1
 		d.visible = true
 		d.global_position = p.global_position + side + Vector3(0, 0.05, 0)
@@ -6071,6 +6085,8 @@ func _feuer_flackern() -> void:
 			l.light_energy = lerpf(4.0, 1.0, licht_hell) * flicker
 
 
+const DUNST_HIMMEL := 0.35  # so viel Himmelsfarbe steckt im Dunst
+
 func _update_daylight() -> void:
 	licht_tag = day_time
 	var sun_h := -cos(day_time * TAU)
@@ -6081,6 +6097,8 @@ func _update_daylight() -> void:
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
 	sky_res.tag = day
+	if mobile:
+		sky_res.zeit = Time.get_ticks_msec() * 0.001
 	sky_res.sky_top_color = Color(0.05, 0.08, 0.24).lerp(Color(0.22, 0.5, 0.95), day)
 	sky_res.sky_horizon_color = Color(0.18, 0.2, 0.44).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
@@ -6101,6 +6119,8 @@ func _update_daylight() -> void:
 	Rauch.licht(day)
 	campschmuck.licht(day)
 	_event_visuals()
+	if mobile:
+		env_res.fog_light_color = env_res.fog_light_color.lerp(sky_res.sky_horizon_color, DUNST_HIMMEL)
 	if is_night() != was_night:
 		was_night = is_night()
 		for l in get_tree().get_nodes_in_group("night_lights"):
@@ -11501,7 +11521,7 @@ func _selftest() -> void:
 			fails.append("auto-grafik " + str(stufen))
 		if mobile:
 			fails.append_array(tempo.selbsttest())
-			fails.append_array(preload("res://bodenbild.gd").pruef(GROUND_SHADER))
+			fails.append_array(preload("res://bodenbild.gd").pruef(self, GROUND_SHADER))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -23398,6 +23418,8 @@ func _perf_knoten(x: Node, weit: float) -> void:
 			li.distance_fade_begin = (18.0 if int(cfg.quality) > 0 else 11.0) if mobile else 30.0
 			li.distance_fade_length = (6.0 if int(cfg.quality) > 0 else 4.0) if mobile else 10.0
 			li.distance_fade_shadow = 20.0
+		if mobile:
+			li.light_cull_mask &= ~BODEN_EBENE
 	elif x is Label3D or x is Sprite3D:
 		var s3 := x as GeometryInstance3D
 		s3.set_meta("perf", true)
@@ -23444,6 +23466,10 @@ var perf_us := 1500          # so lange darf perf_tune je Bild rechnen, hinter d
 var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
 var perf_q := -1
 
+
+## Handy: Der Boden ist ein einziges Netz und nimmt höchstens acht Lampen an, irgendwelche aus der ganzen Welt, und rechnet sie in jedem Bildpunkt.
+## Er liegt darum auf einer eigenen Ebene, die Lampen auslassen. Den Schein am Boden malt ohnehin das Licht-Bild (campschmuck.licht_neu)
+const BODEN_EBENE := 1 << 18
 
 ## Handy: Sichtweite passend zur Grafik-Stufe
 func _perf_sicht(mi: GeometryInstance3D) -> void:

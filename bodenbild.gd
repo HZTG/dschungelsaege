@@ -163,9 +163,13 @@ func _malen(b: Array, offen: Array, je: int, wo: Callable) -> void:
 	b[0].render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-## Selbsttest: Umbau des Shaders greift, das Fenster liegt immer um die Kamera
-static func pruef(code: String) -> Array:
+## Selbsttest: Handy-Fassungen da, Umbau des Shaders greift, das Fenster liegt immer um die Kamera
+static func pruef(main_: Node, code: String) -> Array:
 	var f := []
+	for n in ["laub", "rinde", "netz", "unterholz", "himmel"]:  # die billigen Handy-Fassungen
+		var h: String = main_.handy_shader(load("res://shaders/%s.gdshader" % n)).code
+		if not h.contains(";\n#define HANDY") or not (h.contains("#ifdef HANDY") or h.contains("#ifndef HANDY")):
+			f.append("Handy-Fassung fehlt: " + n)
 	var s := bild_shader(code)
 	if not s.contains("canvas_item") or not s.contains("blend_disabled") or not code.contains("#ifdef BILD"):
 		f.append("bodenbild: Shader nicht umgebaut")

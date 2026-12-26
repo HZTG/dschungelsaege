@@ -1,11 +1,12 @@
 extends Node
 ## Runde 202 (--host --shot --mobile --bildmess, mit --rendering-method mobile): was kosten die Bildpunkte? An festen Orten eines nach dem anderen
 ## abschalten und die Rechenzeit vergleichen. Auf dem Prüf-Rechner rechnet der Prozessor das Bild: die Zahlen taugen nur zum Vergleichen, nie als Handy-Zeit.
-## --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
+## --messnur=Boden,Lampen = nur diese Schritte. --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
 
 var main: Node
 var nur: PackedStringArray = []
 var kurz := false
+var schritte: PackedStringArray = []
 var stufe := 2
 
 
@@ -15,6 +16,8 @@ func messen() -> void:
 			nur = a.substr(10).split(",")
 		elif a.begins_with("--stufe="):
 			stufe = int(a.substr(8))
+		elif a.begins_with("--messnur="):
+			schritte = a.substr(10).split(",")
 	kurz = "--messkurz" in OS.get_cmdline_user_args()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	main.cfg.auto_q = false
@@ -22,9 +25,12 @@ func messen() -> void:
 	main.cfg.quality = stufe
 	main._apply_settings()
 	main.get_viewport().scaling_3d_scale = 1.5
-	while not Engine.has_meta("lade_ms") and not main.netze.fertig:
+	await _warte(8.0)
+	while not main.perf_ganz:  # die verschmolzenen Bauten (netze.gd) gehören dazu
 		await get_tree().process_frame
-	await _warte(20.0)
+	get_viewport().disable_3d = true
+	await main.netze.laden()
+	await _warte(5.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("campmitte", c, c + Vector3(20, 0, 0))
@@ -72,12 +78,15 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 	main._update_daylight()
 	get_tree().paused = true
 	var ganz: Array = await _zeit()
+	print("BILDMESS %s Netze %d, davon zu sehen %d, fertig %s" % [wo, main.netze.netze.size(), main.netze.netze.filter(func(n): return n.an > 0).size(), main.netze.fertig])
 	print("BILDMESS %s alles: Bildpunkte %.1f ms, Rest %.1f ms, Aufrufe %d, Dreiecke %d" % [wo, ganz[0], ganz[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png("user://bildmess_%s.png" % wo)
 	if kurz:
 		return
 	for s in _schritte():
+		if not schritte.is_empty() and not s[0].replace(" ", "_") in schritte:
+			continue
 		var alt := []
 		for w in s[1].call():
 			alt.append([w[0], w[1], w[0].get(w[1])])
@@ -85,7 +94,8 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 		if s[0] == "netze":
 			_netze(false)
 		var t: Array = await _zeit()
-		print("BILDMESS %s ohne %s: Bildpunkte %.1f ms (%.0f %% weniger), Rest %.1f ms" % [wo, s[0], t[0], 100.0 * (1.0 - t[0] / ganz[0]), t[1]])
+		print("BILDMESS %s ohne %s: Bildpunkte %.1f ms (%.0f %% weniger), Rest %.1f ms, Aufrufe %d" % [wo, s[0], t[0], 100.0 * (1.0 - t[0] / ganz[0]), t[1],
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		_netze(true)
 		for w in alt:
 			w[0].set(w[1], w[2])
@@ -157,6 +167,10 @@ func _schritte() -> Array:
 		["Himmel", func(): return [[e, "background_mode", Environment.BG_COLOR]]],
 		["Schatten", func(): return [[main.sun, "shadow_enabled", false]]],
 		["zweite Schatten-Stufe", func(): return [[main.sun, "directional_shadow_mode", DirectionalLight3D.SHADOW_ORTHOGONAL]]],
+		["Schatten der Baeume", func(): return baeume.map(func(x): return [x, "cast_shadow", 0])],
+		["Schatten der Baeume ab Block 2", func(): return baeume.filter(func(x): return x.material_override in main.tempo.fern).map(func(x): return [x, "cast_shadow", 0])],
+		["nahe Baum-Stoffe", func(): return baeume.map(func(x): return [x, "material_override", {main.leaf_shader: main.tempo.fern[0], main.bark_shader: main.tempo.fern[1]}.get(x.material_override, x.material_override)])],
+		["Schatten ab 25 m", func(): return [[main.sun, "directional_shadow_max_distance", 25.0]]],
 		["Lampen", func(): return _weg(alle.call("OmniLight3D") + alle.call("SpotLight3D"))],
 		["Glow", func(): return [[e, "glow_enabled", false]]],
 		["Dunst", func(): return [[e, "fog_enabled", false]]],
@@ -169,5 +183,8 @@ func _schritte() -> Array:
 		["Schrift", func(): return _weg(alle.call("Label3D") + alle.call("Sprite3D"))],
 		["Anzeige", func(): return [[main.ui_root, "visible", false]]],
 		["Licht ganz", func(): return [[vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED]]],
+		["alles in der Welt", func(): return [[main.local_player.cam, "cull_mask", 0]]],
+		["Welt, Himmel und Nachbilder", func(): return [[main.local_player.cam, "cull_mask", 0], [e, "background_mode", Environment.BG_COLOR], [e, "glow_enabled", false], [e, "adjustment_enabled", false],
+			[e, "tonemap_mode", 0], [vp, "screen_space_aa", 0], [main.sun, "shadow_enabled", false]]],
 		["3D ganz", func(): return [[vp, "disable_3d", true]]],
 	]

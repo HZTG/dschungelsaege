@@ -9,6 +9,11 @@ uniform sampler2D sky_cover : source_color, filter_nearest;
 uniform vec4 sky_cover_modulate = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float cloud_cover = 0.58;
 uniform float cloud_speed = 1.0;
+#ifdef HANDY  // mit TIME rechnet Godot die Umgebung aus dem Himmel in jedem Bild neu, so nur bei jedem Licht-Schritt (main._update_daylight)
+uniform float zeit = 0.0;
+#else
+#define zeit TIME
+#endif
 uniform float tag = 1.0;  // 0 = Nacht, 1 = Tag (main._update_daylight)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -60,7 +65,7 @@ void sky() {
 	if (h > 0.0 && !AT_CUBEMAP_PASS) {
 		float az = atan(d.x, d.z);
 		float el = asin(clamp(h, 0.0, 1.0));
-		float t = TIME * 0.00045 * cloud_speed;
+		float t = zeit * 0.00045 * cloud_speed;
 		vec4 w = wolke(az, el, 0.0, 6.0, 0.58, 0.85, t);
 		vec4 w2 = wolke(az, el, 1.0, 9.0, 0.34, 0.7, t * 0.8);
 		vec4 w3 = wolke(az, el, 2.0, 15.0, 0.12, 0.42, t * 0.6);
