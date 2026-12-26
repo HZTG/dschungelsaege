@@ -1,0 +1,1051 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 202
+Bäume: 221935  ms: 5477
+Welt gebaut in 13493 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8579' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8580' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8581' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8582' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8583' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8578' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8633' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8634' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8635' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8636' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8637' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8632' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 4 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT NEU 0.08 Std Zone 1: Upgrade Feiner Schliff (nach 1 min)
+SIMBOT NEU 0.15 Std Zone 1: Holzlager 1 (nach 4 min)
+SIMBOT NEU 0.15 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT NEU 0.15 Std Zone 1: Upgrade Schneller Schwung (nach 0 min)
+SIMBOT GELD 0.17 Std Zone 1: 15 da, 14 Wünsche, der billigste 492, Level fehlt 1
+SIMBOT NEU 0.22 Std Zone 1: Upgrade Lernfähig (nach 4 min)
+SIMBOT NEU 0.27 Std Zone 1: Upgrade Sprungfedern (nach 3 min)
+SIMBOT NEU 0.27 Std Zone 1: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT NEU 0.29 Std Zone 1: Upgrade Angel-Ruhe (nach 1 min)
+SIMBOT NEU 0.33 Std Zone 1: Hecke (nach 2 min)
+SIMBOT GELD 0.33 Std Zone 1: 290 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+SIMBOT NEU 0.38 Std Zone 1: Hecke (nach 3 min)
+SIMBOT NEU 0.41 Std Zone 2: Hecke (nach 2 min)
+SIMBOT NEU 0.41 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.41 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.41 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT NEU 0.44 Std Zone 2: karre 1 (nach 2 min)
+SIMBOT NEU 0.47 Std Zone 2: Stahlaxt (nach 2 min)
+SIMBOT GELD 0.50 Std Zone 2: 3.21 K da, 14 Wünsche, der billigste 900, Level fehlt 2
+SIMBOT NEU 0.52 Std Zone 2: Ausbau trophaeen 2 (nach 3 min)
+SIMBOT NEU 0.61 Std Zone 2: Upgrade Lange Wirkung (nach 5 min)
+SIMBOT GELD 0.67 Std Zone 2: 695 da, 20 Wünsche, der billigste 1.47 K, Level fehlt 1
+SIMBOT NEU 0.67 Std Zone 2: Ausbau werkbank 2 (nach 4 min)
+SIMBOT NEU 0.74 Std Zone 2: Ausbau huette 2 (nach 4 min)
+SIMBOT NEU 0.74 Std Zone 2: Upgrade Wucht-Treffer (nach 0 min)
+SIMBOT NEU 0.74 Std Zone 2: Upgrade Rückenwind (nach 0 min)
+SIMBOT NEU 0.82 Std Zone 2: Reihe ringe (nach 5 min)
+SIMBOT GELD 0.83 Std Zone 2: 1.58 K da, 20 Wünsche, der billigste 1.71 K, Level fehlt 1
+SIMBOT NEU 0.84 Std Zone 2: Ausbau garage 2 (nach 1 min)
+SIMBOT NEU 0.92 Std Zone 2: Ausbau muehle 2 (nach 5 min)
+SIMBOT NEU 0.96 Std Zone 2: Upgrade Gute Laune (nach 2 min)
+SIMBOT NEU 0.96 Std Zone 2: Upgrade Nachtzuschlag (nach 0 min)
+SIMBOT GELD 1.00 Std Zone 2: 844 da, 25 Wünsche, der billigste 2.28 K, Level fehlt 1
+SIMBOT axt=Selten z2 +2
+SIMBOT h=1 zone=2 lvl=2 geld=844 werkzeug=5 Stahlaxt rucksack=25 muehle=6 helfer=3 baeume=409 schlaege/baum=5.1 verkauf/min=551 sonst/min=375
+SIMBOT VERDIENT h=1 gesamt=24009 preis1=38.93
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=16 verkauf/min=551 sonst/min=375 anteil=1.7% ["faeller L4", "faeller L4", "faeller L2"]
+SIMBOT HACKZEIT h=1 zone=2 2.05 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=10 wetz=0 fest=1.73 kraft=3 faeller=10 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.08, Bäume mal 1.60
+MESS alt 1.323 neu 1.308 max alt 2.13 neu 2.05
+SIMBOT SONST h=1 6x 2.00 K, 4x 750, 1x 2.50 K, 1x 650, 1x 500, 2x 250
+SIMBOT TECHNIK h=1 knoten=10228 verwaist=1 objekte=25929 dateien=5553 speicher=429.0 MB stand=13 KB in 1.7 ms
+SIMBOT NEU 1.01 Std Zone 2: Ausbau rucksack 2 (nach 3 min)
+SIMBOT NEU 1.15 Std Zone 2: Fund Wurzelbogen (nach 8 min)
+SIMBOT NEU 1.16 Std Zone 2: Wächter (nach 1 min)
+SIMBOT 1.16 Std: Wächter vor Zone 3 gefällt nach 293 s
+SIMBOT NEU 1.16 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 1.16 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 29)
+SIMBOT NEU 1.16 Std Zone 3: Reihe karaoke (nach 0 min)
+SIMBOT GELD 1.17 Std Zone 3: 11.3 K da, 31 Wünsche, der billigste 320, Level fehlt 2
+SIMBOT NEU 1.18 Std Zone 3: Reihe freund (nach 1 min)
+SIMBOT NEU 1.18 Std Zone 3: Ausbau schmiede 2 (nach 0 min)
+SIMBOT NEU 1.18 Std Zone 3: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT NEU 1.18 Std Zone 3: Upgrade Domino-Kraft (nach 0 min)
+SIMBOT NEU 1.18 Std Zone 3: Upgrade Super-Magnet (nach 0 min)
+SIMBOT NEU 1.18 Std Zone 3: Upgrade Glücks-Bündel (nach 0 min)
+SIMBOT NEU 1.24 Std Zone 3: Upgrade Trupp-Geduld (nach 3 min)
+SIMBOT NEU 1.29 Std Zone 3: laster 1 (nach 3 min)
+SIMBOT GELD 1.33 Std Zone 3: 325 da, 34 Wünsche, der billigste 1.29 K, Level fehlt 2
+SIMBOT NEU 1.37 Std Zone 3: Upgrade Setzling (nach 5 min)
+SIMBOT NEU 1.37 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT NEU 1.41 Std Zone 3: Upgrade Feilscher (nach 3 min)
+SIMBOT NEU 1.46 Std Zone 3: Upgrade Trupp-Kraft (nach 3 min)
+SIMBOT NEU 1.46 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT NEU 1.49 Std Zone 3: Reihe witzbaum (nach 2 min)
+SIMBOT GELD 1.50 Std Zone 3: 2.33 K da, 30 Wünsche, der billigste 1.75 K, Level fehlt 2
+SIMBOT NEU 1.53 Std Zone 3: Holzlager 2 (nach 2 min)
+SIMBOT NEU 1.63 Std Zone 3: Upgrade Langer Atem (nach 6 min)
+SIMBOT NEU 1.63 Std Zone 3: Upgrade Doppelsprung (nach 0 min)
+SIMBOT GELD 1.67 Std Zone 3: 1.88 K da, 27 Wünsche, der billigste 1.94 K, Level fehlt 1
+SIMBOT NEU 1.77 Std Zone 3: Fund Klapper-Klaus (nach 8 min)
+SIMBOT NEU 1.77 Std Zone 3: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT NEU 1.77 Std Zone 3: Upgrade Treue Kunden (nach 0 min)
+SIMBOT NEU 1.83 Std Zone 3: Reihe notizbuch (nach 4 min)
+SIMBOT GELD 1.83 Std Zone 3: 121 da, 23 Wünsche, der billigste 2.72 K, Level fehlt 1
+SIMBOT NEU 1.88 Std Zone 3: Transport kapi (nach 3 min)
+SIMBOT NEU 1.91 Std Zone 3: Reihe spur (nach 2 min)
+SIMBOT GELD 2.00 Std Zone 3: 2.35 K da, 21 Wünsche, der billigste 3.80 K, Level fehlt 1
+SIMBOT axt=Selten z3 +5
+SIMBOT h=2 zone=3 lvl=4 geld=2.35 K werkzeug=8 Stahlaxt rucksack=40 muehle=9 helfer=3 baeume=433 schlaege/baum=5.0 verkauf/min=1.80 K sonst/min=410
+SIMBOT VERDIENT h=2 gesamt=43516 preis1=39.69
+SIMBOT HELFER h=2 zone=3 crew=3 helfer/min=53 verkauf/min=1.80 K sonst/min=410 anteil=2.4% ["faeller L5", "faeller L5", "faeller L4"]
+SIMBOT HACKZEIT h=2 zone=3 1.83 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=4 axtlevel=13 wetz=0 fest=2.25 kraft=5 faeller=14 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=2 zone=3 mal 2.99, Bäume mal 2.49
+MESS alt 1.375 neu 1.362 max alt 1.99 neu 1.98
+SIMBOT SONST h=2 4x 2.00 K, 1x 8.00 K, 1x 2.50 K, 2x 600, 1x 1.00 K, 2x 450
+SIMBOT TECHNIK h=2 knoten=10532 verwaist=1 objekte=26325 dateien=5554 speicher=431.4 MB stand=19 KB in 2.1 ms
+SIMBOT WUCHS h=2 meldungen.oft 325>625, prog.upg 162>339, prog.upg_von 179>356, prog.fk_platz 232>344, prog.momente 132>216, prog.book 225>301, prog.him 0>60, main.tree_bodies 74>125, prog.bew 2>50, prog.verb 0>47, rueckgabe.frisch 22>62, main.tree_hitter 9>45, hackspass.weich 48>81, prog.spass169 39>72, main.drops 87>119, main.drop_val 87>119, main.drop_zone 87>119, prog.rek 77>107, prog.musiker 54>81, prog.hoch 40>61, prog.erf 28>44, prog.museum 29>39, prog.wetterstation 25>35
+SIMBOT NEU 2.04 Std Zone 3: Fund Alter Drachen (nach 8 min)
+SIMBOT NEU 2.06 Std Zone 3: Wächter (nach 1 min)
+SIMBOT 2.06 Std: Wächter vor Zone 4 gefällt nach 149 s
+SIMBOT NEU 2.06 Std Zone 4: Zone 4 (nach 0 min)
+SIMBOT ZONE 4 nach 2.06 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 40)
+SIMBOT NEU 2.06 Std Zone 4: Reihe pilze (nach 0 min)
+SIMBOT NEU 2.08 Std Zone 4: Reihe tierhof (nach 1 min)
+SIMBOT NEU 2.09 Std Zone 4: karre 2 (nach 1 min)
+SIMBOT NEU 2.09 Std Zone 4: Bartaxt (nach 0 min)
+SIMBOT NEU 2.09 Std Zone 4: Upgrade Zielauge (nach 0 min)
+SIMBOT NEU 2.09 Std Zone 4: Waffe Wurfbeil (nach 0 min)
+SIMBOT NEU 2.09 Std Zone 4: Upgrade Goldnase (nach 0 min)
+SIMBOT NEU 2.09 Std Zone 4: Upgrade Flinker Paco (nach 0 min)
+SIMBOT NEU 2.13 Std Zone 4: Upgrade Rinden-Presse (nach 2 min)
+SIMBOT GELD 2.17 Std Zone 4: 3.42 K da, 16 Wünsche, der billigste 2.51 K, Level fehlt 2
+SIMBOT NEU 2.20 Std Zone 4: Reihe entdeckerwand (nach 4 min)
+SIMBOT NEU 2.20 Std Zone 4: Upgrade Wetter-Magie (nach 0 min)
+SIMBOT NEU 2.26 Std Zone 4: Transport gleiter (nach 3 min)
+SIMBOT GELD 2.33 Std Zone 4: 5.39 K da, 10 Wünsche, der billigste 4.91 K, Level fehlt 2
+SIMBOT NEU 2.35 Std Zone 4: Upgrade Holz-Bank (nach 5 min)
+SIMBOT NEU 2.35 Std Zone 4: Reihe zettel (nach 0 min)
+SIMBOT NEU 2.48 Std Zone 4: Fund Flasche im Brunnen (nach 8 min)
+SIMBOT GELD 2.50 Std Zone 4: 7.74 K da, 6 Wünsche, der billigste 12.5 K, Level fehlt 1
+SIMBOT NEU 2.53 Std Zone 4: Reihe konzert (nach 3 min)
+SIMBOT NEU 2.66 Std Zone 4: Wächter (nach 8 min)
+SIMBOT 2.66 Std: Wächter vor Zone 5 gefällt nach 165 s
+SIMBOT NEU 2.66 Std Zone 5: Zone 5 (nach 0 min)
+SIMBOT ZONE 5 nach 2.66 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 48)
+SIMBOT NEU 2.66 Std Zone 5: Reihe bienen (nach 0 min)
+SIMBOT GELD 2.67 Std Zone 5: 68.2 K da, 8 Wünsche, der billigste 484, Level fehlt 2
+SIMBOT NEU 2.68 Std Zone 5: Opas Axt Stufe 2 (nach 1 min)
+SIMBOT NEU 2.68 Std Zone 5: Ausbau schmiede 3 (nach 0 min)
+SIMBOT NEU 2.68 Std Zone 5: Kristallaxt (nach 0 min)
+SIMBOT NEU 2.77 Std Zone 5: Reihe fotos (nach 5 min)
+SIMBOT GELD 2.83 Std Zone 5: 2.92 K da, 3 Wünsche, der billigste 10.3 K, Level fehlt 2
+SIMBOT NEU 2.87 Std Zone 5: Reihe bowling (nach 6 min)
+SIMBOT NEU 2.99 Std Zone 5: Ausbau rucksack 3 (nach 7 min)
+SIMBOT GELD 3.00 Std Zone 5: 1.39 K da, 4 Wünsche, der billigste 6.35 K, Level fehlt 2
+SIMBOT axt=Selten z5 +5
+SIMBOT h=3 zone=5 lvl=7 geld=1.39 K werkzeug=15 Kristallaxt rucksack=60 muehle=15 helfer=3 baeume=427 schlaege/baum=4.1 verkauf/min=3.14 K sonst/min=2.02 K
+SIMBOT VERDIENT h=3 gesamt=104222 preis1=27.59
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=113 verkauf/min=3.14 K sonst/min=2.02 K anteil=2.2% ["faeller L7", "faeller L7", "faeller L6"]
+SIMBOT HACKZEIT h=3 zone=5 1.29 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=7 axtlevel=15 wetz=0 fest=3.09 kraft=8 faeller=17 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=3 zone=5 mal 4.64, Bäume mal 4.48
+MESS alt 1.682 neu 1.644 max alt 2.51 neu 2.40
+SIMBOT SONST h=3 1x 50.0 K, 1x 25.0 K, 10x 2.00 K, 2x 2.50 K, 1x 4.50 K, 2x 1.50 K
+SIMBOT TECHNIK h=3 knoten=11089 verwaist=1 objekte=27264 dateien=5730 speicher=444.2 MB stand=21 KB in 2.2 ms
+SIMBOT WUCHS h=3 meldungen.oft 325>966, prog.upg_von 179>425, prog.upg 162>408, prog.fk_platz 232>457, main.drop_zone 87>292, main.drop_val 87>292, main.drops 87>292, prog.wn 12>158, prog.momente 132>261, prog.book 225>349, stationen._tc_g 256>355, prog.bew 2>99, zonen._roh_cache 64>145, prog.musiker 54>132, zonen._site_cache 59>131, prog.spass169 39>108, hackspass.weich 48>116, prog.him 0>60, prog.hoch 40>98, main.tree_bodies 74>129, sammler.seit 1>52, prog.verb 0>47, prog.eier 0>47, prog.rek 77>108, prog.mast 17>41
+SIMBOT NEU 3.09 Std Zone 5: Ausbau muehle 3 (nach 6 min)
+SIMBOT GELD 3.17 Std Zone 5: 7.48 K da, 5 Wünsche, der billigste 9.64 K, Level fehlt 1
+SIMBOT NEU 3.20 Std Zone 5: Reihe ruhebank (nach 7 min)
+SIMBOT NEU 3.29 Std Zone 5: Wächter (nach 5 min)
+SIMBOT 3.29 Std: Wächter vor Zone 6 gefällt nach 106 s
+SIMBOT NEU 3.29 Std Zone 6: Zone 6 (nach 0 min)
+SIMBOT ZONE 6 nach 3.29 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 62)
+SIMBOT NEU 3.31 Std Zone 6: laster 2 (nach 1 min)
+SIMBOT NEU 3.31 Std Zone 6: Waffe Flößerhaken (nach 0 min)
+SIMBOT NEU 3.31 Std Zone 6: Transport haken (nach 0 min)
+SIMBOT NEU 3.32 Std Zone 6: Reihe zucht (nach 0 min)
+SIMBOT GELD 3.33 Std Zone 6: 5.50 K da, 3 Wünsche, der billigste 8.52 K, Level fehlt 2
+SIMBOT NEU 3.42 Std Zone 6: Ausbau garage 3 (nach 6 min)
+SIMBOT GELD 3.50 Std Zone 6: 12.7 K da, 2 Wünsche, der billigste 53.3 K, Level fehlt 1
+SIMBOT NEU 3.53 Std Zone 6: Reihe bandsuche (nach 7 min)
+SIMBOT NEU 3.56 Std Zone 6: Ausbau werkbank 3 (nach 2 min)
+SIMBOT NEU 3.64 Std Zone 6: Ausbau huette 3 (nach 5 min)
+SIMBOT GELD 3.67 Std Zone 6: 41.1 K da, 2 Wünsche, der billigste 53.3 K, Level fehlt 0
+SIMBOT NEU 3.70 Std Zone 6: Wächter (nach 4 min)
+SIMBOT 3.70 Std: Wächter vor Zone 7 gefällt nach 138 s
+SIMBOT NEU 3.71 Std Zone 7: Zone 7 (nach 0 min)
+SIMBOT ZONE 7 nach 3.71 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 66)
+SIMBOT NEU 3.71 Std Zone 7: Reihe riesenkunst (nach 0 min)
+SIMBOT NEU 3.73 Std Zone 7: Wunsch ziel1 1 (nach 1 min)
+SIMBOT NEU 3.74 Std Zone 7: Lava-Axt (nach 1 min)
+SIMBOT GELD 3.83 Std Zone 7: 42.4 K da, 2 Wünsche, der billigste 3.10 K, Level fehlt 2
+SIMBOT NEU 3.84 Std Zone 7: Ausbau trophaeen 3 (nach 6 min)
+SIMBOT NEU 3.87 Std Zone 7: Reihe teamtag (nach 2 min)
+SIMBOT NEU 3.91 Std Zone 7: Transport kapi (nach 3 min)
+SIMBOT NEU 3.95 Std Zone 7: Wunsch ziel1 2 (nach 2 min)
+SIMBOT GELD 4.00 Std Zone 7: 4.47 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT axt=Selten z7 +5
+SIMBOT h=4 zone=7 lvl=12 geld=4.47 K werkzeug=20 Lava-Axt rucksack=77 muehle=21 helfer=4 baeume=519 schlaege/baum=3.9 verkauf/min=3.12 K sonst/min=2.08 K
+SIMBOT VERDIENT h=4 gesamt=244437 preis1=20.37
+SIMBOT HELFER h=4 zone=7 crew=4 helfer/min=213 verkauf/min=3.12 K sonst/min=2.08 K anteil=4.1% ["faeller L8", "faeller L8", "faeller L7", "saeger L4"]
+SIMBOT HACKZEIT h=4 zone=7 0.99 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=12 axtlevel=16 wetz=0 fest=3.35 kraft=13 faeller=21 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=4 zone=7 mal 6.06, Bäume mal 6.24
+MESS alt 1.735 neu 1.669 max alt 2.47 neu 2.35
+SIMBOT SONST h=4 1x 30.0 K, 11x 1.50 K, 1x 15.0 K, 8x 1.00 K, 12x 550, 11x 450
+SIMBOT TECHNIK h=4 knoten=11615 verwaist=1 objekte=28010 dateien=5787 speicher=449.6 MB stand=27 KB in 2.7 ms
+SIMBOT WUCHS h=4 meldungen.oft 325>1213, stationen._tc_c 1931>2597, stationen._tc_b 1931>2597, stationen._tc_m 1931>2597, main.drop_zone 87>465, main.drop_val 87>465, main.drops 87>465, prog.fk_platz 232>528, prog.upg_von 179>425, prog.upg 162>408, prog.momente 132>374, prog.book 225>400, stationen._tc_g 256>420, prog.wn 12>160, hackspass.weich 48>187, sammler.seit 1>138, prog.musiker 54>184, zonen._roh_cache 64>174, prog.spass169 39>141, prog.hoch 40>139, zonen._site_cache 59>157, prog.zucht 0>87, main.tree_hitter 9>84, guete.drop_q 2>73, prog.him 0>60
+SIMBOT NEU 4.01 Std Zone 7: karre 3 (nach 4 min)
+SIMBOT NEU 4.14 Std Zone 7: Wächter (nach 8 min)
+SIMBOT 4.14 Std: Wächter vor Zone 8 gefällt nach 133 s
+SIMBOT NEU 4.14 Std Zone 8: Zone 8 (nach 0 min)
+SIMBOT ZONE 8 nach 4.14 Std (lvl 13, werkzeug 20 Lava-Axt, rucksack 77)
+SIMBOT NEU 4.14 Std Zone 8: Reihe laden (nach 0 min)
+SIMBOT NEU 4.15 Std Zone 8: Wunsch ziel1 0 (nach 0 min)
+SIMBOT GELD 4.17 Std Zone 8: 42.8 K da, 5 Wünsche, der billigste 898, Level fehlt 2
+SIMBOT NEU 4.20 Std Zone 8: Waffe Keil-Armbrust (nach 3 min)
+SIMBOT NEU 4.26 Std Zone 8: Reihe flasche (nach 4 min)
+SIMBOT NEU 4.30 Std Zone 8: Holzlager 3 (nach 3 min)
+SIMBOT GELD 4.33 Std Zone 8: 30.9 K da, 1 Wünsche, der billigste 134 K, Level fehlt 2
+SIMBOT NEU 4.35 Std Zone 8: Wunsch ziel2 1 (nach 3 min)
+SIMBOT NEU 4.48 Std Zone 8: Reihe rivale (nach 8 min)
+SIMBOT GELD 4.50 Std Zone 8: 78.9 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 4.55 Std Zone 8: Wunsch ziel2 2 (nach 4 min)
+SIMBOT NEU 4.57 Std Zone 8: Ausbau schmiede 4 (nach 1 min)
+SIMBOT NEU 4.59 Std Zone 8: Reihe klangholz (nach 1 min)
+SIMBOT NEU 4.65 Std Zone 8: Wächter (nach 4 min)
+SIMBOT 4.65 Std: Wächter vor Zone 9 gefällt nach 126 s
+SIMBOT NEU 4.66 Std Zone 9: Zone 9 (nach 0 min)
+SIMBOT ZONE 9 nach 4.66 Std (lvl 15, werkzeug 23 Lava-Axt, rucksack 81)
+SIMBOT GELD 4.67 Std Zone 9: 81.8 K da, 6 Wünsche, der billigste 1.10 K, Level fehlt 2
+SIMBOT NEU 4.67 Std Zone 9: Wunsch tier_tukan 1 (nach 1 min)
+SIMBOT NEU 4.70 Std Zone 9: Wikinger-Donneraxt (nach 2 min)
+SIMBOT NEU 4.70 Std Zone 9: Waffe Harz-Spritze (nach 0 min)
+SIMBOT NEU 4.75 Std Zone 9: Wunsch ziel2 0 (nach 3 min)
+SIMBOT NEU 4.81 Std Zone 9: Reihe festwiese (nach 4 min)
+SIMBOT GELD 4.83 Std Zone 9: 69.2 K da, 1 Wünsche, der billigste 134 K, Level fehlt 2
+SIMBOT NEU 4.83 Std Zone 9: Ausbau rucksack 4 (nach 1 min)
+SIMBOT NEU 4.87 Std Zone 9: Wunsch tier_tukan 2 (nach 2 min)
+SIMBOT NEU 4.93 Std Zone 9: Reihe auftrag (nach 3 min)
+SIMBOT NEU 4.95 Std Zone 9: Wunsch ziel3 1 (nach 2 min)
+SIMBOT GELD 5.00 Std Zone 9: 65.9 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT axt=Selten z9 +5
+SIMBOT h=5 zone=9 lvl=16 geld=65.9 K werkzeug=25 Wikinger-Donneraxt rucksack=97 muehle=27 helfer=4 baeume=488 schlaege/baum=3.8 verkauf/min=2.58 K sonst/min=1.27 K
+SIMBOT VERDIENT h=5 gesamt=474094 preis1=11.78
+SIMBOT HELFER h=5 zone=9 crew=4 helfer/min=245 verkauf/min=2.58 K sonst/min=1.27 K anteil=6.4% ["faeller L10", "faeller L9", "faeller L9", "saeger L8"]
+SIMBOT HACKZEIT h=5 zone=9 0.95 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=16 axtlevel=17 wetz=0 fest=4.18 kraft=16 faeller=23 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=5 zone=9 mal 8.44, Bäume mal 9.27
+MESS alt 1.384 neu 1.330 max alt 2.62 neu 2.49
+SIMBOT SONST h=5 13x 950, 9x 700, 16x 350, 7x 800, 28x 150, 4x 1.00 K
+SIMBOT TECHNIK h=5 knoten=12046 verwaist=1 objekte=28825 dateien=5937 speicher=459.7 MB stand=33 KB in 3.0 ms
+SIMBOT WUCHS h=5 meldungen.oft 325>1431, stationen._tc_c 1931>2693, stationen._tc_b 1931>2693, stationen._tc_m 1931>2693, prog.fk_platz 232>648, main.drops 87>468, main.drop_val 87>468, main.drop_zone 87>468, prog.momente 132>425, sammler.seit 1>261, prog.upg 162>412, prog.upg_von 179>429, prog.book 225>465, prog.musiker 54>237, zonen._roh_cache 64>217, prog.wn 12>161, guete.drop_q 2>141, prog.hoch 40>178, prog.spass169 39>173, zonen._site_cache 59>187, stationen._tc_g 256>366, main.tree_hitter 9>114, prog.spur 0>103, prog.wubau 0>98, prog.bew 2>97
+SIMBOT NEU 5.07 Std Zone 9: Wunsch tier_tukan 0 (nach 7 min)
+SIMBOT NEU 5.14 Std Zone 9: Reihe biber (nach 4 min)
+SIMBOT NEU 5.15 Std Zone 9: Wunsch ziel3 2 (nach 1 min)
+SIMBOT GELD 5.17 Std Zone 9: 81.0 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 5.17 Std Zone 9: Ausbau muehle 4 (nach 1 min)
+SIMBOT NEU 5.24 Std Zone 9: Wächter (nach 4 min)
+SIMBOT 5.24 Std: Wächter vor Zone 10 gefällt nach 118 s
+SIMBOT NEU 5.25 Std Zone 10: Zone 10 (nach 0 min)
+SIMBOT ZONE 10 nach 5.25 Std (lvl 17, werkzeug 25 Wikinger-Donneraxt, rucksack 95)
+SIMBOT NEU 5.26 Std Zone 10: Reihe spiegelteich (nach 1 min)
+SIMBOT NEU 5.27 Std Zone 10: Wunsch tier_krokodil 1 (nach 1 min)
+SIMBOT NEU 5.33 Std Zone 10: Opas Axt Stufe 3 (nach 4 min)
+SIMBOT NEU 5.33 Std Zone 10: Mond-Sichelaxt (nach 0 min)
+SIMBOT GELD 5.33 Std Zone 10: 11.8 K da, 2 Wünsche, der billigste 24.3 K, Level fehlt 2
+SIMBOT NEU 5.35 Std Zone 10: Wunsch ziel3 0 (nach 1 min)
+SIMBOT NEU 5.47 Std Zone 10: Wunsch tier_krokodil 2 (nach 7 min)
+SIMBOT GELD 5.50 Std Zone 10: 1.70 K da, 2 Wünsche, der billigste 24.3 K, Level fehlt 2
+SIMBOT NEU 5.59 Std Zone 10: Reihe bandtour (nach 7 min)
+SIMBOT NEU 5.60 Std Zone 10: Ausbau garage 4 (nach 0 min)
+SIMBOT GELD 5.67 Std Zone 10: 49.6 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT NEU 5.67 Std Zone 10: Wunsch tier_krokodil 0 (nach 5 min)
+SIMBOT NEU 5.71 Std Zone 10: Ausbau werkbank 4 (nach 2 min)
+SIMBOT NEU 5.82 Std Zone 10: Wächter (nach 7 min)
+SIMBOT 5.82 Std: Wächter vor Zone 11 gefällt nach 146 s
+SIMBOT NEU 5.82 Std Zone 11: Zone 11 (nach 0 min)
+SIMBOT ZONE 11 nach 5.82 Std (lvl 19, werkzeug 30 Mond-Sichelaxt, rucksack 103)
+SIMBOT NEU 5.82 Std Zone 11: Reihe rathaus (nach 0 min)
+SIMBOT NEU 5.82 Std Zone 11: Wunsch seifenblasen 1 (nach 0 min)
+SIMBOT GELD 5.83 Std Zone 11: 145 K da, 4 Wünsche, der billigste 3.67 K, Level fehlt 2
+SIMBOT NEU 5.87 Std Zone 11: Wunsch tier_affe 1 (nach 3 min)
+SIMBOT NEU 5.97 Std Zone 11: Ausbau huette 4 (nach 6 min)
+SIMBOT GELD 6.00 Std Zone 11: 67.5 K da, 2 Wünsche, der billigste 107 K, Level fehlt 2
+SIMBOT axt=Episch z11 +5
+SIMBOT h=6 zone=11 lvl=19 geld=67.5 K werkzeug=30 Mond-Sichelaxt rucksack=107 muehle=33 helfer=5 baeume=316 schlaege/baum=3.6 verkauf/min=4.13 K sonst/min=2.02 K
+SIMBOT VERDIENT h=6 gesamt=736576 preis1=16.99
+SIMBOT HELFER h=6 zone=11 crew=5 helfer/min=451 verkauf/min=4.13 K sonst/min=2.02 K anteil=7.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", " L1"]
+SIMBOT HACKZEIT h=6 zone=11 0.99 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=19 axtlevel=18 wetz=0 fest=4.44 kraft=20 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=6 zone=11 mal 11.11, Bäume mal 14.27
+MESS alt 2.100 neu 1.994 max alt 3.67 neu 3.38
+SIMBOT SONST h=6 17x 1.00 K, 1x 15.0 K, 16x 800, 28x 350, 1x 8.00 K, 6x 950
+SIMBOT TECHNIK h=6 knoten=12347 verwaist=1 objekte=29423 dateien=6010 speicher=464.9 MB stand=41 KB in 3.4 ms
+SIMBOT WUCHS h=6 meldungen.oft 325>1625, stationen._tc_src 3494>4646, stationen._tc_c 1931>2808, stationen._tc_b 1931>2808, stationen._tc_m 1931>2808, prog.fk_platz 232>725, prog.momente 132>590, main.drops 87>478, main.drop_val 87>478, main.drop_zone 87>478, prog.ruhm 0>337, sammler.seit 1>289, prog.book 225>507, prog.upg 162>413, prog.upg_von 179>430, prog.musiker 54>294, prog.hw 341>546, zonen._roh_cache 64>252, prog.hoch 40>222, main.tree_hitter 9>178, zonen._site_cache 59>219, prog.spass169 39>199, guete.drop_q 2>152, prog.wn 12>161, prog.wubau 0>105
+SIMBOT NEU 6.02 Std Zone 11: Wunsch seifenblasen 2 (nach 3 min)
+SIMBOT NEU 6.07 Std Zone 11: Wunsch tier_affe 2 (nach 3 min)
+SIMBOT NEU 6.14 Std Zone 11: Transport kapi (nach 4 min)
+SIMBOT GELD 6.17 Std Zone 11: 8.83 K da, 1 Wünsche, der billigste 107 K, Level fehlt 1
+SIMBOT NEU 6.20 Std Zone 11: laster 3 (nach 4 min)
+SIMBOT NEU 6.22 Std Zone 11: Wunsch seifenblasen 0 (nach 1 min)
+SIMBOT NEU 6.27 Std Zone 11: Wunsch tier_affe 0 (nach 3 min)
+SIMBOT GELD 6.33 Std Zone 11: 55.0 K da, 1 Wünsche, der billigste 107 K, Level fehlt 1
+SIMBOT NEU 6.41 Std Zone 11: Fund Schildkröte Trude (nach 8 min)
+SIMBOT NEU 6.47 Std Zone 11: Wunsch tier_schildkroete 1 (nach 4 min)
+SIMBOT GELD 6.50 Std Zone 11: 65.0 K da, 1 Wünsche, der billigste 107 K, Level fehlt 1
+SIMBOT NEU 6.61 Std Zone 11: Fund Kullers Turm (nach 8 min)
+SIMBOT NEU 6.65 Std Zone 11: Ausbau trophaeen 4 (nach 3 min)
+SIMBOT GELD 6.67 Std Zone 11: 8.83 K da, 0 Wünsche, der billigste keiner, Level fehlt 1
+SIMBOT NEU 6.68 Std Zone 11: Wunsch tier_schildkroete 2 (nach 1 min)
+SIMBOT NEU 6.81 Std Zone 11: Wächter (nach 8 min)
+SIMBOT 6.81 Std: Wächter vor Zone 12 gefällt nach 142 s
+SIMBOT NEU 6.81 Std Zone 12: Zone 12 (nach 0 min)
+SIMBOT ZONE 12 nach 6.81 Std (lvl 21, werkzeug 33 Mond-Sichelaxt, rucksack 111)
+SIMBOT 6.8 Std: Kettensäge gebaut (ohne Teile-Suche)
+SIMBOT GELD 6.83 Std Zone 12: 7.59 K da, 7 Wünsche, der billigste 1.05 K, Level fehlt 2
+SIMBOT NEU 6.86 Std Zone 12: Upgrade Schneller Kopf (nach 3 min)
+SIMBOT NEU 6.89 Std Zone 12: Wunsch tier_schildkroete 0 (nach 2 min)
+SIMBOT NEU 6.96 Std Zone 12: Wunsch regenbogen 1 (nach 4 min)
+SIMBOT NEU 6.96 Std Zone 12: Wunsch klopsine 1 (nach 0 min)
+SIMBOT NEU 6.96 Std Zone 12: Fähigkeit Erdstampfer 1 (nach 0 min)
+SIMBOT GELD 7.00 Std Zone 12: 3.17 K da, 3 Wünsche, der billigste 16.1 K, Level fehlt 2
+SIMBOT axt=Episch z12 +5
+SIMBOT h=7 zone=12 lvl=21 geld=3.17 K werkzeug=33 Mond-Sichelaxt rucksack=115 muehle=33 helfer=5 baeume=400 schlaege/baum=3.4 verkauf/min=3.90 K sonst/min=1.38 K
+SIMBOT VERDIENT h=7 gesamt=890495 preis1=17.28
+SIMBOT HELFER h=7 zone=12 crew=5 helfer/min=380 verkauf/min=3.90 K sonst/min=1.38 K anteil=7.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT HACKZEIT h=7 zone=12 1.03 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=21 axtlevel=18 wetz=0 fest=4.53 kraft=22 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=7 zone=12 mal 12.02, Bäume mal 16.13
+MESS alt 2.350 neu 2.249 max alt 3.31 neu 3.11
+SIMBOT SONST h=7 30x 1.00 K, 27x 400, 20x 350, 25x 200, 10x 300, 19x 150
+SIMBOT TECHNIK h=7 knoten=12567 verwaist=1 objekte=29807 dateien=6060 speicher=468.9 MB stand=47 KB in 3.7 ms
+SIMBOT WUCHS h=7 meldungen.oft 325>1744, stationen._tc_src 3494>4644, stationen._tc_c 1931>2768, stationen._tc_b 1931>2768, stationen._tc_m 1931>2768, prog.fk_platz 232>725, prog.momente 132>590, main.drops 87>464, main.drop_val 87>464, main.drop_zone 87>464, prog.ruhm 0>359, prog.book 225>519, prog.musiker 54>320, prog.upg 162>423, prog.upg_von 179>440, zonen._roh_cache 64>281, prog.hw 341>546, prog.hoch 40>244, sammler.seit 1>195, zonen._site_cache 59>242, prog.spass169 39>198, prog.wn 12>161, prog.wuensche 0>141, prog.bew 2>141, stationen._tc_g 256>394
+SIMBOT NEU 7.08 Std Zone 12: karre 4 (nach 7 min)
+SIMBOT NEU 7.16 Std Zone 12: Wunsch regenbogen 2 (nach 5 min)
+SIMBOT GELD 7.17 Std Zone 12: 9.84 K da, 3 Wünsche, der billigste 7.90 K, Level fehlt 1
+SIMBOT NEU 7.18 Std Zone 12: Wunsch klopsine 2 (nach 1 min)
+SIMBOT NEU 7.31 Std Zone 12: Fund Klopfender Knoten (nach 8 min)
+SIMBOT GELD 7.33 Std Zone 12: 9.94 K da, 2 Wünsche, der billigste 61.1 K, Level fehlt 1
+SIMBOT NEU 7.36 Std Zone 12: Wunsch regenbogen 0 (nach 3 min)
+SIMBOT NEU 7.40 Std Zone 12: Wunsch klopsine 0 (nach 3 min)
+SIMBOT NEU 7.47 Std Zone 12: Wächter (nach 4 min)
+SIMBOT 7.47 Std: Wächter vor Zone 13 gefällt nach 177 s
+SIMBOT NEU 7.47 Std Zone 13: Zone 13 (nach 0 min)
+SIMBOT ZONE 13 nach 7.47 Std (lvl 23, werkzeug 33 Mond-Sichelaxt, rucksack 119)
+SIMBOT NEU 7.47 Std Zone 13: Reihe zwischen (nach 0 min)
+SIMBOT GELD 7.50 Std Zone 13: 54.4 K da, 4 Wünsche, der billigste 12.2 K, Level fehlt 2
+SIMBOT NEU 7.60 Std Zone 13: Fund Schlafender Riese (nach 8 min)
+SIMBOT NEU 7.62 Std Zone 13: Zwischenhalt loch (nach 1 min)
+SIMBOT GELD 7.67 Std Zone 13: 86.9 K da, 4 Wünsche, der billigste 22.6 K, Level fehlt 2
+SIMBOT NEU 7.68 Std Zone 13: Waffe Stamm-Kanone (nach 3 min)
+SIMBOT NEU 7.76 Std Zone 13: Holzlager 4 (nach 5 min)
+SIMBOT NEU 7.78 Std Zone 13: Zwischenhalt raetsel (nach 1 min)
+SIMBOT GELD 7.83 Std Zone 13: 60.1 K da, 2 Wünsche, der billigste 30.0 K, Level fehlt 2
+SIMBOT NEU 7.87 Std Zone 13: Kettensäge (nach 5 min)
+SIMBOT NEU 7.98 Std Zone 13: Zwischenhalt turm (nach 7 min)
+SIMBOT GELD 8.00 Std Zone 13: 8.50 K da, 3 Wünsche, der billigste 60.6 K, Level fehlt 1
+SIMBOT axt=Episch z13 +5
+SIMBOT h=8 zone=13 lvl=24 geld=8.50 K werkzeug=35 Kettensäge rucksack=125 muehle=36 helfer=5 baeume=531 schlaege/baum=3.3 verkauf/min=2.57 K sonst/min=2.73 K
+SIMBOT VERDIENT h=8 gesamt=1039397 preis1=18.98
+SIMBOT HELFER h=8 zone=13 crew=5 helfer/min=397 verkauf/min=2.57 K sonst/min=2.73 K anteil=7.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT HACKZEIT h=8 zone=13 0.99 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=24 axtlevel=19 wetz=0 fest=4.81 kraft=24 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=8 zone=13 mal 13.53, Bäume mal 18.00
+MESS alt 1.158 neu 1.162 max alt 1.40 neu 1.40
+SIMBOT SONST h=8 1x 45.0 K, 1x 20.0 K, 15x 1.00 K, 36x 400, 39x 200, 9x 750
+SIMBOT TECHNIK h=8 knoten=12731 verwaist=1 objekte=30196 dateien=6175 speicher=472.4 MB stand=53 KB in 3.9 ms
+SIMBOT WUCHS h=8 meldungen.oft 325>1867, stationen._tc_src 3494>4726, stationen._tc_c 1931>2837, stationen._tc_b 1931>2837, stationen._tc_m 1931>2837, prog.momente 132>633, prog.fk_platz 232>725, prog.ruhm 0>381, main.drops 87>464, main.drop_val 87>464, main.drop_zone 87>464, prog.book 225>543, prog.musiker 54>348, sammler.seit 1>279, prog.upg 162>423, prog.upg_von 179>440, zonen._roh_cache 64>309, prog.hoch 40>265, zonen._site_cache 59>268, prog.hw 341>546, prog.wn 12>213, prog.wuensche 0>175, prog.spass169 39>199, guete.drop_q 2>157, main.tree_hitter 9>164
+SIMBOT NEU 8.11 Std Zone 13: Fund Ecke 13 a (nach 8 min)
+SIMBOT GELD 8.17 Std Zone 13: 50.1 K da, 3 Wünsche, der billigste 60.6 K, Level fehlt 1
+SIMBOT NEU 8.17 Std Zone 13: Fähigkeit Erdstampfer 2 (nach 3 min)
+SIMBOT NEU 8.30 Std Zone 13: Fund Ecke 13 b (nach 8 min)
+SIMBOT GELD 8.33 Std Zone 13: 92.4 K da, 2 Wünsche, der billigste 104 K, Level fehlt 0
+SIMBOT NEU 8.35 Std Zone 13: Wächter (nach 3 min)
+SIMBOT 8.35 Std: Wächter vor Zone 14 gefällt nach 212 s
+SIMBOT NEU 8.35 Std Zone 14: Zone 14 (nach 0 min)
+SIMBOT ZONE 14 nach 8.35 Std (lvl 25, werkzeug 35 Kettensäge, rucksack 123)
+SIMBOT NEU 8.48 Std Zone 14: Zwischenhalt laub (nach 7 min)
+SIMBOT GELD 8.50 Std Zone 14: 36.9 K da, 2 Wünsche, der billigste 69.5 K, Level fehlt 2
+SIMBOT NEU 8.59 Std Zone 14: Zwischenhalt ei (nach 7 min)
+SIMBOT NEU 8.65 Std Zone 14: Wunder 14 (nach 4 min)
+SIMBOT WUNDER 14 wach nach 8.65 Std
+SIMBOT GELD 8.67 Std Zone 14: 48.4 K da, 2 Wünsche, der billigste 128 K, Level fehlt 2
+SIMBOT NEU 8.73 Std Zone 14: Ausbau schmiede 5 (nach 5 min)
+SIMBOT GELD 8.83 Std Zone 14: 9.54 K da, 3 Wünsche, der billigste 96.2 K, Level fehlt 1
+SIMBOT NEU 8.87 Std Zone 14: Fund Ahorn-Sägewerk (nach 8 min)
+SIMBOT NEU 8.88 Std Zone 14: Zwischenhalt hut (nach 1 min)
+SIMBOT GELD 9.00 Std Zone 14: 20.0 K da, 3 Wünsche, der billigste 96.2 K, Level fehlt 1
+SIMBOT axt=Episch z14 +5
+SIMBOT h=9 zone=14 lvl=26 geld=20.0 K werkzeug=35 Kettensäge rucksack=131 muehle=40 helfer=5 baeume=389 schlaege/baum=3.3 verkauf/min=5.96 K sonst/min=2.50 K
+SIMBOT VERDIENT h=9 gesamt=1223597 preis1=21.19
+SIMBOT HELFER h=9 zone=14 crew=5 helfer/min=510 verkauf/min=5.96 K sonst/min=2.50 K anteil=6.0% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT HACKZEIT h=9 zone=14 0.96 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=26 axtlevel=19 wetz=0 fest=5.72 kraft=27 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=9 zone=14 mal 17.60, Bäume mal 20.00
+MESS alt 1.624 neu 1.576 max alt 2.92 neu 2.77
+SIMBOT SONST h=9 1x 40.0 K, 21x 1.00 K, 27x 450, 10x 800, 5x 1.50 K, 14x 500
+SIMBOT TECHNIK h=9 knoten=12938 verwaist=1 objekte=30643 dateien=6299 speicher=479.6 MB stand=56 KB in 3.9 ms
+SIMBOT WUCHS h=9 meldungen.oft 325>1993, stationen._tc_src 3494>4756, stationen._tc_c 1931>2831, stationen._tc_b 1931>2831, stationen._tc_m 1931>2831, prog.momente 132>633, prog.fk_platz 232>725, prog.ruhm 0>435, main.drops 87>452, main.drop_val 87>452, main.drop_zone 87>452, sammler.seit 1>336, prog.book 225>555, prog.musiker 54>374, prog.upg 162>425, prog.upg_von 179>442, zonen._roh_cache 64>324, prog.hoch 40>287, zonen._site_cache 59>283, prog.wn 12>232, guete.drop_q 2>221, prog.hw 341>557, prog.wuensche 0>175, prog.spass169 39>199, prog.bew 2>141
+SIMBOT NEU 9.01 Std Zone 14: Fund Ecke 14 a (nach 8 min)
+SIMBOT NEU 9.11 Std Zone 14: Wächter (nach 6 min)
+SIMBOT 9.11 Std: Wächter vor Zone 15 gefällt nach 222 s
+SIMBOT NEU 9.11 Std Zone 15: Zone 15 (nach 0 min)
+SIMBOT ZONE 15 nach 9.11 Std (lvl 27, werkzeug 35 Kettensäge, rucksack 131)
+SIMBOT NEU 9.11 Std Zone 15: Reihe bad (nach 0 min)
+SIMBOT NEU 9.12 Std Zone 15: Wunsch krabbe 1 (nach 0 min)
+SIMBOT GELD 9.17 Std Zone 15: 31.3 K da, 5 Wünsche, der billigste 18.6 K, Level fehlt 2
+SIMBOT NEU 9.23 Std Zone 15: Zwischenhalt chor (nach 6 min)
+SIMBOT NEU 9.27 Std Zone 15: Fähigkeit Holz-Sog 1 (nach 3 min)
+SIMBOT NEU 9.32 Std Zone 15: Wunsch krabbe 2 (nach 3 min)
+SIMBOT GELD 9.33 Std Zone 15: 7.61 K da, 4 Wünsche, der billigste 25.3 K, Level fehlt 2
+SIMBOT NEU 9.43 Std Zone 15: Zwischenhalt stiefel (nach 7 min)
+SIMBOT GELD 9.50 Std Zone 15: 75.9 K da, 9 Wünsche, der billigste 32.1 K, Level fehlt 2
+SIMBOT NEU 9.52 Std Zone 15: Wunsch krabbe 3 (nach 5 min)
+SIMBOT NEU 9.55 Std Zone 15: Wunder 15 (nach 2 min)
+SIMBOT WUNDER 15 wach nach 9.55 Std
+SIMBOT NEU 9.55 Std Zone 15: Ausbau rucksack 5 (nach 0 min)
+SIMBOT GELD 9.67 Std Zone 15: 77.0 K da, 4 Wünsche, der billigste 63.0 K, Level fehlt 1
+SIMBOT NEU 9.69 Std Zone 15: Fund Ecke 15 a (nach 8 min)
+SIMBOT NEU 9.72 Std Zone 15: Wunsch krabbe 0 (nach 2 min)
+SIMBOT GELD 9.83 Std Zone 15: 93.4 K da, 4 Wünsche, der billigste 63.0 K, Level fehlt 1
+SIMBOT NEU 9.84 Std Zone 15: Zwischenhalt zaehl (nach 7 min)
+SIMBOT NEU 9.91 Std Zone 15: Fähigkeit Erdstampfer 3 (nach 4 min)
+SIMBOT NEU 9.91 Std Zone 15: Fähigkeit Holz-Sog 2 (nach 0 min)
+SIMBOT NEU 9.92 Std Zone 15: Wunsch krabben_kinder 1 (nach 0 min)
+SIMBOT GELD 10.00 Std Zone 15: 15.6 K da, 2 Wünsche, der billigste 63.0 K, Level fehlt 1
+SIMBOT axt=Episch z15 +5
+SIMBOT h=10 zone=15 lvl=28 geld=15.6 K werkzeug=35 Kettensäge rucksack=147 muehle=40 helfer=5 baeume=369 schlaege/baum=3.5 verkauf/min=5.50 K sonst/min=1.88 K
+SIMBOT VERDIENT h=10 gesamt=1384882 preis1=21.57
+SIMBOT HELFER h=10 zone=15 crew=5 helfer/min=549 verkauf/min=5.50 K sonst/min=1.88 K anteil=7.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=10 zone=15 0.99 Sekunden je Baum, Axt 22
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=28 axtlevel=20 wetz=0 fest=6.01 kraft=29 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=10 zone=15 mal 19.61, Bäume mal 22.00
+MESS alt 1.953 neu 1.863 max alt 2.33 neu 2.21
+SIMBOT SONST h=10 28x 1.00 K, 29x 500, 8x 1.50 K, 25x 250, 10x 450, 6x 700
+SIMBOT TECHNIK h=10 knoten=13128 verwaist=1 objekte=30960 dateien=6299 speicher=483.4 MB stand=63 KB in 4.4 ms
+SIMBOT WUCHS h=10 meldungen.oft 325>2106, stationen._tc_src 3494>4798, stationen._tc_c 1931>2898, stationen._tc_b 1931>2898, stationen._tc_m 1931>2898, prog.zeitung 0>832, prog.momente 132>730, prog.fk_platz 232>725, prog.ruhm 0>436, main.drops 87>451, main.drop_val 87>451, main.drop_zone 87>451, prog.book 225>582, prog.musiker 54>402, zonen._roh_cache 64>336, prog.hoch 40>308, prog.upg 162>427, prog.upg_von 179>444, sammler.seit 1>266, prog.wn 12>257, zonen._site_cache 59>295, prog.hw 341>559, prog.wuensche 0>189, main.tree_hitter 9>185, prog.spass169 39>199
+SIMBOT NEU 10.05 Std Zone 15: Fund Ecke 15 b (nach 8 min)
+SIMBOT NEU 10.12 Std Zone 15: Wunsch krabben_kinder 2 (nach 4 min)
+SIMBOT GELD 10.17 Std Zone 15: 27.9 K da, 2 Wünsche, der billigste 63.0 K, Level fehlt 1
+SIMBOT NEU 10.25 Std Zone 15: Fund Leute 15 (nach 8 min)
+SIMBOT NEU 10.27 Std Zone 15: Wächter (nach 1 min)
+SIMBOT 10.27 Std: Wächter vor Zone 16 gefällt nach 227 s
+SIMBOT NEU 10.27 Std Zone 16: Zone 16 (nach 0 min)
+SIMBOT ZONE 16 nach 10.27 Std (lvl 29, werkzeug 35 Kettensäge, rucksack 147)
+SIMBOT NEU 10.27 Std Zone 16: Wunsch blechdrache 1 (nach 0 min)
+SIMBOT NEU 10.32 Std Zone 16: Wunsch krabben_kinder 3 (nach 3 min)
+SIMBOT GELD 10.33 Std Zone 16: 32.6 K da, 4 Wünsche, der billigste 22.9 K, Level fehlt 2
+SIMBOT NEU 10.34 Std Zone 16: Opas Axt Stufe 4 (nach 1 min)
+SIMBOT NEU 10.34 Std Zone 16: Fähigkeit Holzfäller-Wut 1 (nach 0 min)
+SIMBOT NEU 10.47 Std Zone 16: Fund Geysir-Floß (nach 8 min)
+SIMBOT NEU 10.47 Std Zone 16: Wunsch blechdrache 2 (nach 0 min)
+SIMBOT GELD 10.50 Std Zone 16: 18.7 K da, 3 Wünsche, der billigste 31.1 K, Level fehlt 2
+SIMBOT NEU 10.52 Std Zone 16: Wunsch krabben_kinder 0 (nach 3 min)
+SIMBOT NEU 10.66 Std Zone 16: Fund Ecke 16 a (nach 8 min)
+SIMBOT GELD 10.67 Std Zone 16: 29.8 K da, 3 Wünsche, der billigste 31.1 K, Level fehlt 2
+SIMBOT NEU 10.67 Std Zone 16: Zwischenhalt grill (nach 1 min)
+SIMBOT NEU 10.67 Std Zone 16: Wunsch blechdrache 3 (nach 0 min)
+SIMBOT NEU 10.72 Std Zone 16: Wunsch krabben_hut 1 (nach 3 min)
+SIMBOT NEU 10.74 Std Zone 16: Turbo-Säge (nach 1 min)
+SIMBOT GELD 10.83 Std Zone 16: 29.2 K da, 3 Wünsche, der billigste 42.4 K, Level fehlt 2
+SIMBOT NEU 10.87 Std Zone 16: Fund Ecke 16 b (nach 8 min)
+SIMBOT NEU 10.87 Std Zone 16: Wunsch blechdrache 0 (nach 0 min)
+SIMBOT NEU 10.89 Std Zone 16: laster 4 (nach 1 min)
+SIMBOT NEU 10.92 Std Zone 16: Wunsch krabben_hut 2 (nach 2 min)
+SIMBOT GELD 11.00 Std Zone 16: 8.93 K da, 2 Wünsche, der billigste 143 K, Level fehlt 2
+SIMBOT axt=Episch z16 +5
+SIMBOT h=11 zone=16 lvl=29 geld=8.93 K werkzeug=40 Turbo-Säge rucksack=153 muehle=45 helfer=5 baeume=329 schlaege/baum=3.9 verkauf/min=8.69 K sonst/min=1.04 K
+SIMBOT VERDIENT h=11 gesamt=1447525 preis1=24.38
+SIMBOT HELFER h=11 zone=16 crew=5 helfer/min=274 verkauf/min=8.69 K sonst/min=1.04 K anteil=2.8% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=11 zone=16 0.93 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=29 axtlevel=20 wetz=0 fest=6.07 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=11 zone=16 mal 20.40, Bäume mal 24.00
+MESS alt 2.440 neu 2.315 max alt 2.50 neu 2.37
+SIMBOT SONST h=11 26x 500, 18x 450, 13x 400, 8x 550, 14x 300, 11x 350
+SIMBOT TECHNIK h=11 knoten=13180 verwaist=1 objekte=31126 dateien=6299 speicher=484.6 MB stand=65 KB in 4.3 ms
+SIMBOT WUCHS h=11 meldungen.oft 325>2224, stationen._tc_src 3494>4844, prog.zeitung 0>1099, stationen._tc_c 1931>2880, stationen._tc_b 1931>2880, stationen._tc_m 1931>2880, prog.momente 132>844, prog.fk_platz 232>725, prog.ruhm 0>470, prog.book 225>612, main.drops 87>464, main.drop_val 87>464, main.drop_zone 87>464, prog.musiker 54>430, zonen._roh_cache 64>356, prog.hoch 40>331, prog.upg 162>427, prog.upg_von 179>444, prog.wn 12>265, zonen._site_cache 59>310, prog.wuensche 0>230, prog.hw 341>559, sammler.seit 1>177, stationen._tc_g 256>431, prog.spass169 39>199
+SIMBOT NEU 11.03 Std Zone 16: Zwischenhalt frosch (nach 6 min)
+SIMBOT NEU 11.11 Std Zone 16: Wunder 16 (nach 5 min)
+SIMBOT WUNDER 16 wach nach 11.11 Std
+SIMBOT NEU 11.13 Std Zone 16: Wunsch krabben_hut 3 (nach 1 min)
+SIMBOT GELD 11.17 Std Zone 16: 25.6 K da, 2 Wünsche, der billigste 143 K, Level fehlt 2
+SIMBOT NEU 11.26 Std Zone 16: Fund Leute 16 (nach 8 min)
+SIMBOT NEU 11.29 Std Zone 16: Zwischenhalt nuss (nach 2 min)
+SIMBOT NEU 11.33 Std Zone 16: Wunsch krabben_hut 0 (nach 2 min)
+SIMBOT GELD 11.33 Std Zone 16: 129 K da, 3 Wünsche, der billigste 140 K, Level fehlt 1
+SIMBOT NEU 11.46 Std Zone 16: Fund Musikant 16 (nach 8 min)
+SIMBOT GELD 11.50 Std Zone 16: 161 K da, 3 Wünsche, der billigste 140 K, Level fehlt 1
+SIMBOT NEU 11.53 Std Zone 16: Fähigkeit Holzfäller-Wut 2 (nach 4 min)
+SIMBOT NEU 11.61 Std Zone 16: Wächter (nach 5 min)
+SIMBOT 11.61 Std: Wächter vor Zone 17 gefällt nach 191 s
+SIMBOT NEU 11.61 Std Zone 17: Zone 17 (nach 0 min)
+SIMBOT ZONE 17 nach 11.61 Std (lvl 31, werkzeug 40 Turbo-Säge, rucksack 153)
+SIMBOT NEU 11.63 Std Zone 17: Wunsch drachen_baby 1 (nach 1 min)
+SIMBOT NEU 11.64 Std Zone 17: Wunsch schaukelstuhl 1 (nach 1 min)
+SIMBOT GELD 11.67 Std Zone 17: 112 K da, 3 Wünsche, der billigste 28.2 K, Level fehlt 2
+SIMBOT NEU 11.78 Std Zone 17: Fund Müde Wurzel (nach 8 min)
+SIMBOT NEU 11.80 Std Zone 17: Zwischenhalt asche (nach 1 min)
+SIMBOT NEU 11.83 Std Zone 17: Wunsch drachen_baby 2 (nach 2 min)
+SIMBOT GELD 11.83 Std Zone 17: 60.8 K da, 3 Wünsche, der billigste 52.2 K, Level fehlt 2
+SIMBOT NEU 11.84 Std Zone 17: Wunsch schaukelstuhl 2 (nach 1 min)
+SIMBOT NEU 11.98 Std Zone 17: Fund Flüster-Baum (nach 8 min)
+SIMBOT NEU 12.00 Std Zone 17: Ausbau muehle 5 (nach 1 min)
+SIMBOT GELD 12.00 Std Zone 17: 5.19 K da, 4 Wünsche, der billigste 5.39 K, Level fehlt 2
+SIMBOT axt=Episch z17 +5
+SIMBOT h=12 zone=17 lvl=31 geld=5.19 K werkzeug=40 Turbo-Säge rucksack=161 muehle=46 helfer=5 baeume=317 schlaege/baum=4.0 verkauf/min=4.68 K sonst/min=3.81 K
+SIMBOT VERDIENT h=12 gesamt=1683506 preis1=29.04
+SIMBOT HELFER h=12 zone=17 crew=5 helfer/min=819 verkauf/min=4.68 K sonst/min=3.81 K anteil=9.7% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=12 zone=17 0.90 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=31 axtlevel=21 wetz=0 fest=6.38 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=12 zone=17 mal 21.44, Bäume mal 25.19
+MESS alt 1.880 neu 1.407 max alt 4.99 neu 2.96
+SIMBOT SONST h=12 1x 75.0 K, 29x 1.00 K, 39x 550, 14x 1.50 K, 32x 300, 12x 600
+SIMBOT TECHNIK h=12 knoten=13332 verwaist=1 objekte=31424 dateien=6321 speicher=487.6 MB stand=69 KB in 4.4 ms
+SIMBOT WUCHS h=12 meldungen.oft 325>2329, stationen._tc_src 3494>4863, prog.zeitung 0>1135, stationen._tc_c 1931>2906, stationen._tc_b 1931>2906, stationen._tc_m 1931>2906, prog.momente 132>844, prog.ruhm 0>526, prog.fk_platz 232>725, prog.musiker 54>458, prog.book 225>624, main.drop_zone 87>471, main.drop_val 87>471, main.drops 87>471, sammler.seit 1>318, zonen._roh_cache 64>380, prog.hoch 40>354, prog.wn 12>295, prog.upg 162>429, prog.upg_von 179>446, zonen._site_cache 59>325, prog.wuensche 0>249, prog.hw 341>560, guete.drop_q 2>192, prog.spass169 39>199
+SIMBOT NEU 12.03 Std Zone 17: Wunsch drachen_baby 3 (nach 2 min)
+SIMBOT NEU 12.05 Std Zone 17: Wunsch schaukelstuhl 3 (nach 1 min)
+SIMBOT NEU 12.15 Std Zone 17: Wunder 17 (nach 6 min)
+SIMBOT WUNDER 17 wach nach 12.15 Std
+SIMBOT NEU 12.15 Std Zone 17: Laser-Säge (nach 0 min)
+SIMBOT GELD 12.17 Std Zone 17: 3.39 K da, 3 Wünsche, der billigste 95.7 K, Level fehlt 1
+SIMBOT NEU 12.23 Std Zone 17: Wunsch drachen_baby 0 (nach 5 min)
+SIMBOT NEU 12.25 Std Zone 17: Wunsch schaukelstuhl 0 (nach 1 min)
+SIMBOT GELD 12.33 Std Zone 17: 18.1 K da, 3 Wünsche, der billigste 95.7 K, Level fehlt 1
+SIMBOT NEU 12.38 Std Zone 17: Fund Ecke 17 a (nach 8 min)
+SIMBOT NEU 12.38 Std Zone 17: Zwischenhalt spur (nach 0 min)
+SIMBOT NEU 12.49 Std Zone 17: Zwischenhalt blumen (nach 6 min)
+SIMBOT GELD 12.50 Std Zone 17: 44.9 K da, 3 Wünsche, der billigste 95.7 K, Level fehlt 1
+SIMBOT NEU 12.62 Std Zone 17: Fund Ecke 17 b (nach 8 min)
+SIMBOT GELD 12.67 Std Zone 17: 95.9 K da, 3 Wünsche, der billigste 130 K, Level fehlt 0
+SIMBOT NEU 12.71 Std Zone 17: Wächter (nach 5 min)
+SIMBOT 12.71 Std: Wächter vor Zone 18 gefällt nach 255 s
+SIMBOT NEU 12.71 Std Zone 18: Zone 18 (nach 0 min)
+SIMBOT ZONE 18 nach 12.71 Std (lvl 33, werkzeug 45 Laser-Säge, rucksack 159)
+SIMBOT NEU 12.71 Std Zone 18: Wunsch riesen_katze 1 (nach 0 min)
+SIMBOT GELD 12.83 Std Zone 18: 83.2 K da, 5 Wünsche, der billigste 63.8 K, Level fehlt 2
+SIMBOT NEU 12.84 Std Zone 18: Zwischenhalt klang (nach 7 min)
+SIMBOT NEU 12.92 Std Zone 18: Wunsch riesen_katze 2 (nach 5 min)
+SIMBOT GELD 13.00 Std Zone 18: 107 K da, 9 Wünsche, der billigste 32.1 K, Level fehlt 2
+SIMBOT axt=Episch z18 +5
+SIMBOT h=13 zone=18 lvl=33 geld=107 K werkzeug=45 Laser-Säge rucksack=165 muehle=47 helfer=5 baeume=269 schlaege/baum=3.5 verkauf/min=4.99 K sonst/min=3.26 K
+SIMBOT VERDIENT h=13 gesamt=1852949 preis1=30.13
+SIMBOT HELFER h=13 zone=18 crew=5 helfer/min=799 verkauf/min=4.99 K sonst/min=3.26 K anteil=9.7% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=13 zone=18 0.79 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=33 axtlevel=21 wetz=0 fest=6.51 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=13 zone=18 mal 21.87, Bäume mal 25.31
+MESS alt 1.827 neu 1.755 max alt 2.72 neu 2.57
+SIMBOT SONST h=13 1x 50.0 K, 33x 1.50 K, 25x 650, 27x 350, 4x 2.00 K, 5x 1.00 K
+SIMBOT TECHNIK h=13 knoten=13630 verwaist=1 objekte=31883 dateien=6354 speicher=489.6 MB stand=76 KB in 4.8 ms
+SIMBOT WUCHS h=13 meldungen.oft 325>2407, stationen._tc_src 3494>4894, prog.zeitung 0>1199, stationen._tc_c 1931>2895, stationen._tc_b 1931>2895, stationen._tc_m 1931>2895, prog.momente 132>844, prog.ruhm 0>526, prog.fk_platz 232>725, prog.musiker 54>487, prog.book 225>636, main.drop_zone 87>495, main.drop_val 87>495, main.drops 87>495, sammler.seit 1>362, zonen._roh_cache 64>402, prog.hoch 40>376, prog.wn 12>321, prog.wuensche 0>290, zonen._site_cache 59>337, prog.upg 162>429, prog.upg_von 179>446, prog.hw 341>561, guete.drop_q 2>216, prog.beute 149>317
+SIMBOT NEU 13.05 Std Zone 18: Fund Funkel-Grotte (nach 8 min)
+SIMBOT NEU 13.09 Std Zone 18: Ausbau garage 5 (nach 3 min)
+SIMBOT NEU 13.09 Std Zone 18: Fähigkeit Wirbelwind 1 (nach 0 min)
+SIMBOT NEU 13.12 Std Zone 18: Wunsch riesen_katze 3 (nach 1 min)
+SIMBOT GELD 13.17 Std Zone 18: 48.4 K da, 4 Wünsche, der billigste 63.8 K, Level fehlt 2
+SIMBOT NEU 13.23 Std Zone 18: Zwischenhalt licht (nach 7 min)
+SIMBOT NEU 13.32 Std Zone 18: Wunsch riesen_katze 0 (nach 5 min)
+SIMBOT GELD 13.33 Std Zone 18: 10.2 K da, 5 Wünsche, der billigste 64.4 K, Level fehlt 1
+SIMBOT NEU 13.41 Std Zone 18: Wunder 18 (nach 6 min)
+SIMBOT WUNDER 18 wach nach 13.41 Std
+SIMBOT GELD 13.50 Std Zone 18: 157 K da, 4 Wünsche, der billigste 86.8 K, Level fehlt 1
+SIMBOT NEU 13.52 Std Zone 18: Wunsch riesen_lampe 1 (nach 6 min)
+SIMBOT NEU 13.65 Std Zone 18: Zwischenhalt stein (nach 8 min)
+SIMBOT GELD 13.67 Std Zone 18: 108 K da, 4 Wünsche, der billigste 117 K, Level fehlt 1
+SIMBOT NEU 13.72 Std Zone 18: Wunsch riesen_lampe 2 (nach 4 min)
+SIMBOT GELD 13.83 Std Zone 18: 160 K da, 4 Wünsche, der billigste 160 K, Level fehlt 1
+SIMBOT NEU 13.85 Std Zone 18: Fund Ecke 18 a (nach 8 min)
+SIMBOT NEU 13.93 Std Zone 18: Wächter (nach 5 min)
+SIMBOT 13.93 Std: Wächter vor Zone 19 gefällt nach 298 s
+SIMBOT NEU 13.93 Std Zone 19: Zone 19 (nach 0 min)
+SIMBOT ZONE 19 nach 13.93 Std (lvl 35, werkzeug 45 Laser-Säge, rucksack 167)
+SIMBOT NEU 13.94 Std Zone 19: Wunsch drachen_feuer 1 (nach 0 min)
+SIMBOT NEU 13.95 Std Zone 19: Wunsch riesen_lampe 3 (nach 1 min)
+SIMBOT NEU 13.97 Std Zone 19: Wunsch kettenflieger 1 (nach 1 min)
+SIMBOT GELD 14.00 Std Zone 19: 229 K da, 6 Wünsche, der billigste 40.8 K, Level fehlt 2
+SIMBOT axt=Episch z18 +5
+SIMBOT h=14 zone=19 lvl=35 geld=229 K werkzeug=45 Laser-Säge rucksack=165 muehle=50 helfer=5 baeume=266 schlaege/baum=3.6 verkauf/min=5.52 K sonst/min=5.28 K
+SIMBOT VERDIENT h=14 gesamt=2131098 preis1=32.43
+SIMBOT HELFER h=14 zone=19 crew=5 helfer/min=1.37 K verkauf/min=5.52 K sonst/min=5.28 K anteil=12.7% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=14 zone=19 0.80 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=35 axtlevel=21 wetz=0 fest=6.64 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=14 zone=19 mal 22.31, Bäume mal 25.38
+MESS alt 0.975 neu 0.975 max alt 1.04 neu 1.04
+SIMBOT SONST h=14 51x 1.50 K, 1x 60.0 K, 1x 50.0 K, 31x 700, 19x 1.00 K, 8x 2.00 K
+SIMBOT TECHNIK h=14 knoten=13851 verwaist=1 objekte=32225 dateien=6354 speicher=492.3 MB stand=79 KB in 4.9 ms
+SIMBOT WUCHS h=14 meldungen.oft 325>2479, stationen._tc_src 3494>4923, prog.zeitung 0>1178, stationen._tc_c 1931>2906, stationen._tc_b 1931>2906, stationen._tc_m 1931>2906, prog.momente 132>844, prog.ruhm 0>526, prog.fk_platz 232>725, prog.musiker 54>515, prog.book 225>655, main.drops 87>494, main.drop_val 87>494, main.drop_zone 87>494, zonen._roh_cache 64>436, prog.hoch 40>398, prog.wn 12>336, prog.wuensche 0>310, zonen._site_cache 59>361, sammler.seit 1>279, prog.upg 162>429, prog.upg_von 179>446, prog.exlog 0>229, prog.hw 341>550, prog.wubau 0>167
+SIMBOT NEU 14.07 Std Zone 19: Ausbau werkbank 5 (nach 6 min)
+SIMBOT NEU 14.07 Std Zone 19: Waffe Sägen-Werfer (nach 0 min)
+SIMBOT NEU 14.14 Std Zone 19: Wunsch drachen_feuer 2 (nach 4 min)
+SIMBOT NEU 14.15 Std Zone 19: Wunsch riesen_lampe 0 (nach 1 min)
+SIMBOT GELD 14.17 Std Zone 19: 32.3 K da, 5 Wünsche, der billigste 78.6 K, Level fehlt 2
+SIMBOT NEU 14.17 Std Zone 19: Wunsch kettenflieger 2 (nach 1 min)
+SIMBOT NEU 14.30 Std Zone 19: Fund Mondtheater (nach 8 min)
+SIMBOT NEU 14.33 Std Zone 19: Quanten-Säge (nach 1 min)
+SIMBOT GELD 14.33 Std Zone 19: 104 K da, 4 Wünsche, der billigste 106 K, Level fehlt 2
+SIMBOT NEU 14.34 Std Zone 19: Wunsch drachen_feuer 3 (nach 1 min)
+SIMBOT NEU 14.37 Std Zone 19: Wunsch kettenflieger 3 (nach 2 min)
+SIMBOT NEU 14.49 Std Zone 19: Zwischenhalt affen (nach 7 min)
+SIMBOT GELD 14.50 Std Zone 19: 122 K da, 4 Wünsche, der billigste 106 K, Level fehlt 2
+SIMBOT NEU 14.54 Std Zone 19: Wunsch drachen_feuer 0 (nach 3 min)
+SIMBOT NEU 14.57 Std Zone 19: Wunsch kettenflieger 0 (nach 2 min)
+SIMBOT GELD 14.67 Std Zone 19: 16.8 K da, 4 Wünsche, der billigste 145 K, Level fehlt 2
+SIMBOT NEU 14.69 Std Zone 19: Zwischenhalt rennen (nach 7 min)
+SIMBOT NEU 14.73 Std Zone 19: Wunder 19 (nach 2 min)
+SIMBOT WUNDER 19 wach nach 14.73 Std
+SIMBOT NEU 14.73 Std Zone 19: Fähigkeit Erdstampfer 4 (nach 0 min)
+SIMBOT NEU 14.77 Std Zone 19: Wunsch gluehglas 1 (nach 3 min)
+SIMBOT GELD 14.83 Std Zone 19: 85.8 K da, 4 Wünsche, der billigste 145 K, Level fehlt 1
+SIMBOT NEU 14.88 Std Zone 19: Zwischenhalt kitz (nach 6 min)
+SIMBOT NEU 14.97 Std Zone 19: Wunsch gluehglas 2 (nach 6 min)
+SIMBOT GELD 15.00 Std Zone 19: 114 K da, 4 Wünsche, der billigste 145 K, Level fehlt 1
+SIMBOT axt=Episch z19 +5
+SIMBOT h=15 zone=19 lvl=36 geld=114 K werkzeug=50 Quanten-Säge rucksack=171 muehle=52 helfer=5 baeume=346 schlaege/baum=3.6 verkauf/min=12.1 K sonst/min=2.40 K
+SIMBOT VERDIENT h=15 gesamt=2385997 preis1=33.61
+SIMBOT HELFER h=15 zone=19 crew=5 helfer/min=661 verkauf/min=12.1 K sonst/min=2.40 K anteil=4.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3"]
+SIMBOT HACKZEIT h=15 zone=19 0.81 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=36 axtlevel=21 wetz=0 fest=6.70 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=15 zone=19 mal 22.53, Bäume mal 25.38
+MESS alt 3.023 neu 2.651 max alt 3.52 neu 2.86
+SIMBOT SONST h=15 34x 1.50 K, 18x 750, 6x 2.00 K, 9x 1.00 K, 7x 800, 5x 850
+SIMBOT TECHNIK h=15 knoten=13748 verwaist=1 objekte=32179 dateien=6401 speicher=493.9 MB stand=83 KB in 5.1 ms
+SIMBOT WUCHS h=15 meldungen.oft 325>2567, stationen._tc_src 3494>4923, prog.zeitung 0>1321, stationen._tc_c 1931>2906, stationen._tc_b 1931>2906, stationen._tc_m 1931>2906, prog.momente 132>844, prog.ruhm 0>526, prog.fk_platz 232>725, prog.musiker 54>515, prog.book 225>679, prog.wuensche 0>372, zonen._roh_cache 64>436, main.drop_zone 87>449, main.drop_val 87>449, main.drops 87>449, prog.hoch 40>398, prog.wn 12>360, zonen._site_cache 59>361, sammler.seit 1>286, prog.upg 162>431, prog.upg_von 179>448, prog.exlog 0>229, prog.hw 341>561, guete.drop_q 2>203
+SIMBOT NEU 15.11 Std Zone 19: Fund Ecke 19 a (nach 8 min)
+SIMBOT NEU 15.15 Std Zone 19: Fähigkeit Holz-Sog 3 (nach 3 min)
+SIMBOT GELD 15.17 Std Zone 19: 190 K da, 4 Wünsche, der billigste 197 K, Level fehlt 1
+SIMBOT NEU 15.17 Std Zone 19: Wunsch gluehglas 3 (nach 2 min)
+SIMBOT NEU 15.31 Std Zone 19: Fund Ecke 19 b (nach 8 min)
+SIMBOT GELD 15.33 Std Zone 19: 234 K da, 6 Wünsche, der billigste 32.1 K, Level fehlt 1
+SIMBOT NEU 15.37 Std Zone 19: Wunsch gluehglas 0 (nach 4 min)
+SIMBOT NEU 15.39 Std Zone 19: Ausbau huette 5 (nach 1 min)
+SIMBOT GELD 15.50 Std Zone 19: 192 K da, 4 Wünsche, der billigste 197 K, Level fehlt 1
+SIMBOT NEU 15.52 Std Zone 19: Fund Leute 19 (nach 8 min)
+SIMBOT NEU 15.65 Std Zone 19: Fund Musikant 19 (nach 8 min)
+SIMBOT GELD 15.67 Std Zone 19: 222 K da, 4 Wünsche, der billigste 197 K, Level fehlt 0
+SIMBOT NEU 15.70 Std Zone 19: Wächter (nach 3 min)
+SIMBOT 15.70 Std: Wächter vor Zone 20 gefällt nach 280 s
+SIMBOT NEU 15.71 Std Zone 20: Zone 20 (nach 0 min)
+SIMBOT ZONE 20 nach 15.71 Std (lvl 37, werkzeug 50 Quanten-Säge, rucksack 171)
+SIMBOT NEU 15.71 Std Zone 20: Wunsch pilz_kapelle 1 (nach 0 min)
+SIMBOT GELD 15.83 Std Zone 20: 237 K da, 6 Wünsche, der billigste 52.9 K, Level fehlt 2
+SIMBOT NEU 15.84 Std Zone 20: Fund Holzwal (nach 8 min)
+SIMBOT NEU 15.84 Std Zone 20: Fähigkeit Abprall-Axt 1 (nach 0 min)
+SIMBOT NEU 15.91 Std Zone 20: Wunsch pilz_kapelle 2 (nach 4 min)
+SIMBOT GELD 16.00 Std Zone 20: 11.6 K da, 5 Wünsche, der billigste 97.8 K, Level fehlt 2
+SIMBOT axt=Episch z20 +5
+SIMBOT h=16 zone=20 lvl=37 geld=11.6 K werkzeug=50 Quanten-Säge rucksack=177 muehle=54 helfer=6 baeume=275 schlaege/baum=3.2 verkauf/min=10.3 K sonst/min=3.30 K
+SIMBOT VERDIENT h=16 gesamt=2633422 preis1=35.40
+SIMBOT HELFER h=16 zone=20 crew=6 helfer/min=979 verkauf/min=10.3 K sonst/min=3.30 K anteil=7.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L3", "traeger L3"]
+SIMBOT HACKZEIT h=16 zone=20 0.71 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=37 axtlevel=22 wetz=0 fest=6.97 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=16 zone=20 mal 23.44, Bäume mal 25.38
+MESS alt 1.584 neu 1.530 max alt 2.53 neu 2.39
+SIMBOT SONST h=16 63x 1.50 K, 18x 800, 6x 2.00 K, 15x 750, 9x 1.00 K, 8x 500
+SIMBOT TECHNIK h=16 knoten=14108 verwaist=1 objekte=32735 dateien=6401 speicher=498.4 MB stand=86 KB in 5.0 ms
+SIMBOT WUCHS h=16 meldungen.oft 325>2636, stationen._tc_src 3494>4962, prog.zeitung 0>1384, stationen._tc_c 1931>2949, stationen._tc_b 1931>2949, stationen._tc_m 1931>2949, prog.momente 132>893, prog.ruhm 0>525, prog.fk_platz 232>725, prog.musiker 54>544, prog.book 225>691, zonen._roh_cache 64>475, main.drops 87>497, main.drop_val 87>497, main.drop_zone 87>497, prog.wuensche 0>389, prog.hoch 40>420, prog.wn 12>361, zonen._site_cache 59>390, prog.hw 341>661, sammler.seit 1>300, prog.upg_von 179>449, prog.upg 162>432, prog.exlog 0>229, guete.drop_q 2>182
+SIMBOT NEU 16.04 Std Zone 20: Fund Ecke 20 a (nach 8 min)
+SIMBOT NEU 16.06 Std Zone 20: Zwischenhalt wolke (nach 1 min)
+SIMBOT NEU 16.11 Std Zone 20: Wunsch pilz_kapelle 3 (nach 3 min)
+SIMBOT GELD 16.17 Std Zone 20: 235 K da, 4 Wünsche, der billigste 179 K, Level fehlt 2
+SIMBOT NEU 16.22 Std Zone 20: Zwischenhalt glocken (nach 6 min)
+SIMBOT NEU 16.31 Std Zone 20: Wunsch pilz_kapelle 4 (nach 6 min)
+SIMBOT GELD 16.33 Std Zone 20: 286 K da, 5 Wünsche, der billigste 179 K, Level fehlt 1
+SIMBOT NEU 16.38 Std Zone 20: Wunder 20 (nach 4 min)
+SIMBOT WUNDER 20 wach nach 16.38 Std
+SIMBOT NEU 16.38 Std Zone 20: Ausbau trophaeen 5 (nach 0 min)
+SIMBOT GELD 16.50 Std Zone 20: 242 K da, 5 Wünsche, der billigste 179 K, Level fehlt 1
+SIMBOT NEU 16.50 Std Zone 20: Zwischenhalt eule (nach 7 min)
+SIMBOT NEU 16.51 Std Zone 20: Wunsch pilz_kapelle 0 (nach 0 min)
+SIMBOT NEU 16.57 Std Zone 20: Fähigkeit Wirbelwind 2 (nach 4 min)
+SIMBOT GELD 16.67 Std Zone 20: 168 K da, 4 Wünsche, der billigste 187 K, Level fehlt 1
+SIMBOT NEU 16.71 Std Zone 20: Fund Ecke 20 b (nach 8 min)
+SIMBOT GELD 16.83 Std Zone 20: 81.2 K da, 5 Wünsche, der billigste 243 K, Level fehlt 0
+SIMBOT NEU 16.84 Std Zone 20: Fund Leute 20 (nach 8 min)
+SIMBOT NEU 16.91 Std Zone 20: Wächter (nach 4 min)
+SIMBOT 16.91 Std: Wächter vor Zone 21 gefällt nach 304 s
+SIMBOT NEU 16.91 Std Zone 21: Zone 21 (nach 0 min)
+SIMBOT ZONE 21 nach 16.91 Std (lvl 39, werkzeug 53 Quanten-Säge, rucksack 179)
+SIMBOT NEU 16.91 Std Zone 21: Wunsch sumo 1 (nach 0 min)
+SIMBOT GELD 17.00 Std Zone 21: 193 K da, 6 Wünsche, der billigste 65.2 K, Level fehlt 2
+SIMBOT axt=Episch z20 +5
+SIMBOT h=17 zone=21 lvl=39 geld=193 K werkzeug=53 Quanten-Säge rucksack=179 muehle=56 helfer=6 baeume=225 schlaege/baum=3.4 verkauf/min=14.0 K sonst/min=6.04 K
+SIMBOT VERDIENT h=17 gesamt=3054022 preis1=37.25
+SIMBOT HELFER h=17 zone=21 crew=6 helfer/min=1.28 K verkauf/min=14.0 K sonst/min=6.04 K anteil=6.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", " L4", "traeger L6"]
+SIMBOT HACKZEIT h=17 zone=21 0.77 Sekunden je Baum, Axt 23
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=39 axtlevel=22 wetz=0 fest=7.11 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=17 zone=21 mal 23.91, Bäume mal 39.86
+MESS alt 3.340 neu 3.082 max alt 4.35 neu 3.94
+SIMBOT SONST h=17 1x 95.0 K, 62x 1.50 K, 1x 50.0 K, 24x 800, 8x 2.00 K, 11x 1.00 K
+SIMBOT TECHNIK h=17 knoten=14335 verwaist=1 objekte=33101 dateien=6401 speicher=499.1 MB stand=88 KB in 5.4 ms
+SIMBOT WUCHS h=17 meldungen.oft 325>2715, stationen._tc_src 3494>4992, prog.zeitung 0>1384, stationen._tc_c 1931>2923, stationen._tc_b 1931>2923, stationen._tc_m 1931>2923, prog.momente 132>1007, prog.ruhm 0>525, prog.musiker 54>571, prog.fk_platz 232>725, prog.book 225>703, zonen._roh_cache 64>541, prog.wuensche 0>409, main.drop_zone 87>490, main.drop_val 87>490, main.drops 87>490, prog.hoch 40>442, zonen._site_cache 59>435, prog.wn 12>386, prog.exlog 0>350, sammler.seit 1>327, prog.hw 341>639, prog.upg 162>433, prog.upg_von 179>450, guete.drop_q 2>194
+SIMBOT NEU 17.04 Std Zone 21: Zwischenhalt hase (nach 7 min)
+SIMBOT NEU 17.11 Std Zone 21: Wunsch sumo 2 (nach 5 min)
+SIMBOT NEU 17.13 Std Zone 21: Plasma-Säge (nach 1 min)
+SIMBOT NEU 17.14 Std Zone 21: Große Knospe [1, 0] (nach 1 min)
+SIMBOT GELD 17.17 Std Zone 21: 159 K da, 5 Wünsche, der billigste 162 K, Level fehlt 2
+SIMBOT NEU 17.22 Std Zone 21: Große Knospe [2, 0] (nach 5 min)
+SIMBOT NEU 17.24 Std Zone 21: Zwischenhalt torte (nach 1 min)
+SIMBOT NEU 17.31 Std Zone 21: Wunsch sumo 3 (nach 4 min)
+SIMBOT GELD 17.33 Std Zone 21: 67.4 K da, 6 Wünsche, der billigste 220 K, Level fehlt 1
+SIMBOT NEU 17.42 Std Zone 21: Zwischenhalt lampen (nach 6 min)
+SIMBOT NEU 17.45 Std Zone 21: Große Knospe [3, 0] (nach 2 min)
+SIMBOT NEU 17.48 Std Zone 21: Wunder 21 (nach 2 min)
+SIMBOT WUNDER 21 wach nach 17.48 Std
+SIMBOT GELD 17.50 Std Zone 21: 205 K da, 6 Wünsche, der billigste 300 K, Level fehlt 1
+SIMBOT NEU 17.52 Std Zone 21: Wunsch sumo 4 (nach 2 min)
+SIMBOT NEU 17.65 Std Zone 21: Fund Ecke 21 a (nach 8 min)
+SIMBOT GELD 17.67 Std Zone 21: 242 K da, 6 Wünsche, der billigste 300 K, Level fehlt 1
+SIMBOT NEU 17.72 Std Zone 21: Wunsch sumo 0 (nach 4 min)
+SIMBOT NEU 17.81 Std Zone 21: Wächter (nach 5 min)
+SIMBOT 17.81 Std: Wächter vor Zone 22 gefällt nach 440 s
+SIMBOT NEU 17.81 Std Zone 22: Zone 22 (nach 0 min)
+SIMBOT ZONE 22 nach 17.81 Std (lvl 41, werkzeug 55 Plasma-Säge, rucksack 185)
+SIMBOT NEU 17.82 Std Zone 22: Wunsch riesenrad 1 (nach 1 min)
+SIMBOT GELD 17.83 Std Zone 22: 266 K da, 8 Wünsche, der billigste 80.3 K, Level fehlt 2
+SIMBOT NEU 17.92 Std Zone 22: Wunsch sumo_huhn 1 (nach 6 min)
+SIMBOT NEU 17.97 Std Zone 22: Opas Axt Stufe 5 (nach 3 min)
+SIMBOT GELD 18.00 Std Zone 22: 96.0 K da, 8 Wünsche, der billigste 147 K, Level fehlt 2
+SIMBOT axt=Legendär z22 +5
+SIMBOT h=18 zone=22 lvl=41 geld=96.0 K werkzeug=55 Plasma-Säge rucksack=187 muehle=59 helfer=6 baeume=305 schlaege/baum=3.7 verkauf/min=12.7 K sonst/min=4.71 K
+SIMBOT VERDIENT h=18 gesamt=3435576 preis1=39.76
+SIMBOT HELFER h=18 zone=22 crew=6 helfer/min=1.88 K verkauf/min=12.7 K sonst/min=4.71 K anteil=10.8% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L4", "traeger L8"]
+SIMBOT HACKZEIT h=18 zone=22 0.84 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=41 axtlevel=22 wetz=0 fest=7.26 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=18 zone=22 mal 24.39, Bäume mal 55.08
+MESS alt 2.047 neu 1.967 max alt 3.20 neu 3.02
+SIMBOT SONST h=18 67x 1.50 K, 9x 2.50 K, 25x 850, 12x 1.00 K, 6x 2.00 K, 15x 800
+SIMBOT TECHNIK h=18 knoten=14572 verwaist=1 objekte=33484 dateien=6401 speicher=501.1 MB stand=93 KB in 5.7 ms
+SIMBOT WUCHS h=18 meldungen.oft 325>2804, stationen._tc_src 3494>5027, prog.zeitung 0>1358, stationen._tc_c 1931>2983, stationen._tc_b 1931>2983, stationen._tc_m 1931>2983, prog.momente 132>1007, prog.ruhm 0>547, prog.musiker 54>600, zonen._roh_cache 64>567, prog.fk_platz 232>725, prog.book 225>715, prog.hoch 40>466, prog.wuensche 0>421, prog.wn 12>410, zonen._site_cache 59>457, main.drops 87>443, main.drop_val 87>443, main.drop_zone 87>443, prog.exlog 0>350, prog.hw 341>672, sammler.seit 1>322, prog.upg_von 179>450, prog.upg 162>433, prog.mast 17>189
+SIMBOT NEU 18.02 Std Zone 22: Wunsch riesenrad 2 (nach 3 min)
+SIMBOT NEU 18.12 Std Zone 22: Wunsch sumo_huhn 2 (nach 6 min)
+SIMBOT GELD 18.17 Std Zone 22: 97.3 K da, 8 Wünsche, der billigste 147 K, Level fehlt 2
+SIMBOT NEU 18.22 Std Zone 22: Wunsch riesenrad 0 (nach 6 min)
+SIMBOT NEU 18.25 Std Zone 22: Goldkäfer [1, 0] (nach 2 min)
+SIMBOT NEU 18.32 Std Zone 22: Wunsch sumo_huhn 3 (nach 4 min)
+SIMBOT GELD 18.33 Std Zone 22: 226 K da, 8 Wünsche, der billigste 200 K, Level fehlt 1
+SIMBOT NEU 18.42 Std Zone 22: Wunsch rad_lichter 1 (nach 6 min)
+SIMBOT NEU 18.47 Std Zone 22: Goldkäfer [2, 0] (nach 3 min)
+SIMBOT GELD 18.50 Std Zone 22: 258 K da, 8 Wünsche, der billigste 200 K, Level fehlt 1
+SIMBOT NEU 18.52 Std Zone 22: Wunsch sumo_huhn 4 (nach 3 min)
+SIMBOT NEU 18.62 Std Zone 22: Wunsch rad_lichter 2 (nach 6 min)
+SIMBOT GELD 18.67 Std Zone 22: 274 K da, 8 Wünsche, der billigste 200 K, Level fehlt 1
+SIMBOT NEU 18.75 Std Zone 22: Fund Wurzelturm (nach 8 min)
+SIMBOT NEU 18.76 Std Zone 22: Wächter (nach 0 min)
+SIMBOT 18.76 Std: Wächter vor Zone 23 gefällt nach 299 s
+SIMBOT NEU 18.76 Std Zone 23: Zwischenhalt trommeln (nach 0 min)
+SIMBOT NEU 18.76 Std Zone 23: Zone 23 (nach 0 min)
+SIMBOT ZONE 23 nach 18.76 Std (lvl 43, werkzeug 55 Plasma-Säge, rucksack 189)
+SIMBOT NEU 18.77 Std Zone 23: Wunsch sumo_huhn 0 (nach 1 min)
+SIMBOT NEU 18.79 Std Zone 23: Wunsch sternrakete 1 (nach 1 min)
+SIMBOT NEU 18.82 Std Zone 23: Wunsch rad_lichter 0 (nach 2 min)
+SIMBOT GELD 18.83 Std Zone 23: 266 K da, 9 Wünsche, der billigste 98.1 K, Level fehlt 2
+SIMBOT NEU 18.89 Std Zone 23: Wunder 22 (nach 4 min)
+SIMBOT WUNDER 22 wach nach 18.89 Std
+SIMBOT NEU 18.89 Std Zone 23: Donner-Säge (nach 0 min)
+SIMBOT NEU 18.95 Std Zone 23: Goldkäfer [3, 0] (nach 4 min)
+SIMBOT NEU 18.97 Std Zone 23: Wunsch blueten_kanone 1 (nach 1 min)
+SIMBOT NEU 18.99 Std Zone 23: Wunsch sternrakete 2 (nach 1 min)
+SIMBOT GELD 19.00 Std Zone 23: 40.3 K da, 9 Wünsche, der billigste 134 K, Level fehlt 2
+SIMBOT axt=Legendär z23 +5
+SIMBOT h=19 zone=23 lvl=43 geld=40.3 K werkzeug=60 Donner-Säge rucksack=191 muehle=62 helfer=6 baeume=342 schlaege/baum=2.1 verkauf/min=12.2 K sonst/min=3.54 K
+SIMBOT VERDIENT h=19 gesamt=3740463 preis1=42.36
+SIMBOT HELFER h=19 zone=23 crew=6 helfer/min=1.11 K verkauf/min=12.2 K sonst/min=3.54 K anteil=7.1% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L4", "traeger L9"]
+SIMBOT HACKZEIT h=19 zone=23 0.47 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=43 axtlevel=22 wetz=0 fest=7.40 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=19 zone=23 mal 24.88, Bäume mal 109.90
+MESS alt 1.844 neu 1.772 max alt 2.75 neu 2.60
+SIMBOT SONST h=19 59x 1.50 K, 17x 1.00 K, 15x 900, 5x 2.50 K, 9x 850, 17x 450
+SIMBOT TECHNIK h=19 knoten=14835 verwaist=1 objekte=33900 dateien=6401 speicher=504.5 MB stand=99 KB in 5.9 ms
+SIMBOT WUCHS h=19 meldungen.oft 325>2870, stationen._tc_src 3494>5149, prog.zeitung 0>1352, stationen._tc_c 1931>3084, stationen._tc_b 1931>3084, stationen._tc_m 1931>3084, prog.momente 132>1007, prog.musiker 54>628, prog.ruhm 0>547, zonen._roh_cache 64>591, prog.book 225>727, prog.fk_platz 232>725, prog.wuensche 0>474, prog.hoch 40>489, zonen._site_cache 59>472, prog.wn 12>420, main.drop_zone 87>494, main.drop_val 87>494, main.drops 87>494, sammler.seit 1>380, prog.exlog 0>350, prog.hw 341>661, prog.upg 162>433, prog.upg_von 179>450, guete.drop_q 2>262
+SIMBOT NEU 19.02 Std Zone 23: Wunsch rad_musik 1 (nach 2 min)
+SIMBOT NEU 19.07 Std Zone 23: Sternen-Schmiede [1, 0] (nach 3 min)
+SIMBOT NEU 19.10 Std Zone 23: Holzlager 5 (nach 1 min)
+SIMBOT NEU 19.14 Std Zone 23: Zwischenhalt stern (nach 2 min)
+SIMBOT GELD 19.17 Std Zone 23: 76.4 K da, 9 Wünsche, der billigste 134 K, Level fehlt 2
+SIMBOT NEU 19.17 Std Zone 23: Wunsch blueten_kanone 2 (nach 2 min)
+SIMBOT NEU 19.19 Std Zone 23: Wunsch sternrakete 0 (nach 1 min)
+SIMBOT NEU 19.22 Std Zone 23: Wunsch rad_musik 2 (nach 2 min)
+SIMBOT NEU 19.26 Std Zone 23: Wunder 23 (nach 2 min)
+SIMBOT WUNDER 23 wach nach 19.26 Std
+SIMBOT NEU 19.26 Std Zone 23: Fähigkeit Riesen-Axt 1 (nach 0 min)
+SIMBOT NEU 19.29 Std Zone 23: Sternen-Schmiede [2, 0] (nach 2 min)
+SIMBOT GELD 19.33 Std Zone 23: 181 K da, 9 Wünsche, der billigste 181 K, Level fehlt 1
+SIMBOT NEU 19.38 Std Zone 23: Zwischenhalt mond (nach 5 min)
+SIMBOT NEU 19.41 Std Zone 23: Wunsch blueten_kanone 0 (nach 2 min)
+SIMBOT NEU 19.42 Std Zone 23: Wunsch rad_musik 0 (nach 1 min)
+SIMBOT NEU 19.49 Std Zone 23: Sternen-Schmiede [3, 0] (nach 4 min)
+SIMBOT GELD 19.50 Std Zone 23: 61.2 K da, 9 Wünsche, der billigste 183 K, Level fehlt 1
+SIMBOT NEU 19.53 Std Zone 23: Zwischenhalt schlaf (nach 2 min)
+SIMBOT NEU 19.54 Std Zone 23: Fähigkeit Holz-Sog 4 (nach 1 min)
+SIMBOT NEU 19.65 Std Zone 23: Zwischenhalt fisch (nach 6 min)
+SIMBOT GELD 19.67 Std Zone 23: 79.5 K da, 8 Wünsche, der billigste 246 K, Level fehlt 1
+SIMBOT NEU 19.78 Std Zone 23: Fund Schlafende Inseln (nach 8 min)
+SIMBOT GELD 19.83 Std Zone 23: 119 K da, 8 Wünsche, der billigste 246 K, Level fehlt 0
+SIMBOT NEU 19.85 Std Zone 23: Wächter (nach 4 min)
+SIMBOT 19.85 Std: Wächter vor Zone 24 gefällt nach 363 s
+SIMBOT NEU 19.85 Std Zone 24: Zwischenhalt taler (nach 0 min)
+SIMBOT NEU 19.85 Std Zone 24: Zone 24 (nach 0 min)
+SIMBOT ZONE 24 nach 19.85 Std (lvl 45, werkzeug 60 Donner-Säge, rucksack 195)
+SIMBOT NEU 19.86 Std Zone 24: Wunsch feuer_stern 1 (nach 0 min)
+SIMBOT NEU 19.99 Std Zone 24: Fund Ecke 24 a (nach 8 min)
+SIMBOT GELD 20.00 Std Zone 24: 131 K da, 9 Wünsche, der billigste 120 K, Level fehlt 2
+SIMBOT axt=Legendär z24 +5
+SIMBOT h=20 zone=24 lvl=45 geld=131 K werkzeug=60 Donner-Säge rucksack=197 muehle=63 helfer=6 baeume=413 schlaege/baum=2.5 verkauf/min=18.6 K sonst/min=5.53 K
+SIMBOT VERDIENT h=20 gesamt=4150242 preis1=43.75
+SIMBOT HELFER h=20 zone=24 crew=6 helfer/min=2.60 K verkauf/min=18.6 K sonst/min=5.53 K anteil=10.7% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L4", "traeger L10"]
+SIMBOT HACKZEIT h=20 zone=24 0.56 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=45 axtlevel=22 wetz=0 fest=7.55 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=20 zone=24 mal 25.38, Bäume mal 144.90
+MESS alt 2.052 neu 1.967 max alt 2.87 neu 2.71
+SIMBOT SONST h=20 61x 1.50 K, 15x 2.50 K, 35x 1.00 K, 34x 950, 14x 900, 6x 2.00 K
+SIMBOT TECHNIK h=20 knoten=15044 verwaist=1 objekte=34259 dateien=6401 speicher=505.1 MB stand=103 KB in 5.8 ms
+SIMBOT WUCHS h=20 meldungen.oft 325>2960, stationen._tc_src 3494>5166, prog.zeitung 0>1358, stationen._tc_c 1931>3063, stationen._tc_b 1931>3063, stationen._tc_m 1931>3063, prog.momente 132>1007, prog.musiker 54>658, zonen._roh_cache 64>614, prog.ruhm 0>548, prog.wuensche 0>532, prog.book 225>739, prog.fk_platz 232>725, prog.hoch 40>511, prog.wn 12>461, zonen._site_cache 59>485, main.drops 87>481, main.drop_zone 87>481, main.drop_val 87>481, prog.exlog 0>350, prog.hw 341>661, prog.upg 162>433, prog.upg_von 179>450, sammler.seit 1>271, guete.drop_q 2>204
+SIMBOT NEU 20.01 Std Zone 24: Zwischenhalt prisma (nach 1 min)
+SIMBOT NEU 20.06 Std Zone 24: Wunsch feuer_stern 2 (nach 3 min)
+SIMBOT NEU 20.08 Std Zone 24: Kristall-Orgel [1, 0] (nach 1 min)
+SIMBOT GELD 20.17 Std Zone 24: 133 K da, 9 Wünsche, der billigste 223 K, Level fehlt 2
+SIMBOT NEU 20.18 Std Zone 24: Zwischenhalt spross (nach 6 min)
+SIMBOT NEU 20.25 Std Zone 24: Kristall-Orgel [2, 0] (nach 4 min)
+SIMBOT NEU 20.26 Std Zone 24: Wunsch feuer_stern 0 (nach 0 min)
+SIMBOT NEU 20.29 Std Zone 24: Wunder 24 (nach 2 min)
+SIMBOT WUNDER 24 wach nach 20.29 Std
+SIMBOT GELD 20.33 Std Zone 24: 158 K da, 9 Wünsche, der billigste 223 K, Level fehlt 2
+SIMBOT NEU 20.40 Std Zone 24: Zwischenhalt wicht (nach 7 min)
+SIMBOT NEU 20.46 Std Zone 24: Wunsch feuer_kapi 1 (nach 3 min)
+SIMBOT NEU 20.49 Std Zone 24: Kristall-Orgel [3, 0] (nach 2 min)
+SIMBOT GELD 20.50 Std Zone 24: 154 K da, 9 Wünsche, der billigste 225 K, Level fehlt 2
+SIMBOT NEU 20.63 Std Zone 24: Fund Ecke 24 b (nach 8 min)
+SIMBOT NEU 20.66 Std Zone 24: Wunsch feuer_kapi 2 (nach 2 min)
+SIMBOT GELD 20.67 Std Zone 24: 202 K da, 9 Wünsche, der billigste 225 K, Level fehlt 2
+SIMBOT NEU 20.73 Std Zone 24: Sternen-Säge (nach 4 min)
+SIMBOT GELD 20.83 Std Zone 24: 227 K da, 8 Wünsche, der billigste 304 K, Level fehlt 1
+SIMBOT NEU 20.86 Std Zone 24: Wunsch feuer_kapi 0 (nach 8 min)
+SIMBOT NEU 20.97 Std Zone 24: Fähigkeit Holzfäller-Wut 3 (nach 6 min)
+SIMBOT GELD 21.00 Std Zone 24: 451 K da, 8 Wünsche, der billigste 304 K, Level fehlt 1
+SIMBOT axt=Legendär z24 +5
+SIMBOT h=21 zone=24 lvl=46 geld=451 K werkzeug=65 Sternen-Säge rucksack=203 muehle=66 helfer=6 baeume=607 schlaege/baum=2.6 verkauf/min=36.5 K sonst/min=5.32 K
+SIMBOT VERDIENT h=21 gesamt=4640498 preis1=45.68
+SIMBOT HELFER h=21 zone=24 crew=6 helfer/min=2.02 K verkauf/min=36.5 K sonst/min=5.32 K anteil=4.8% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L4", "traeger L10"]
+SIMBOT HACKZEIT h=21 zone=24 0.59 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=46 axtlevel=23 wetz=0 fest=7.85 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=21 zone=24 mal 26.41, Bäume mal 144.90
+MESS alt 2.453 neu 2.332 max alt 3.18 neu 3.01
+SIMBOT SONST h=21 66x 1.50 K, 47x 1.00 K, 11x 2.50 K, 13x 2.00 K, 4x 3.50 K, 57x 200
+SIMBOT TECHNIK h=21 knoten=15023 verwaist=1 objekte=34386 dateien=6543 speicher=512.4 MB stand=106 KB in 6.3 ms
+SIMBOT WUCHS h=21 meldungen.oft 325>3017, stationen._tc_src 3494>5166, prog.zeitung 0>1397, stationen._tc_c 1931>3063, stationen._tc_b 1931>3063, stationen._tc_m 1931>3063, prog.momente 132>1007, prog.musiker 54>658, prog.wuensche 0>569, zonen._roh_cache 64>614, prog.ruhm 0>548, prog.book 225>739, prog.fk_platz 232>725, prog.exlog 0>485, prog.wn 12>487, prog.hoch 40>511, zonen._site_cache 59>485, main.drops 87>467, main.drop_val 87>467, main.drop_zone 87>467, prog.hw 341>684, sammler.seit 1>326, prog.upg_von 179>450, prog.upg 162>433, guete.drop_q 2>236
+SIMBOT NEU 21.10 Std Zone 24: Fund Leute 24 (nach 8 min)
+SIMBOT NEU 21.12 Std Zone 24: Fähigkeit Abprall-Axt 2 (nach 1 min)
+SIMBOT GELD 21.17 Std Zone 24: 539 K da, 8 Wünsche, der billigste 413 K, Level fehlt 1
+SIMBOT NEU 21.25 Std Zone 24: Fund Musikant 24 (nach 8 min)
+SIMBOT NEU 21.27 Std Zone 24: Wächter (nach 2 min)
+SIMBOT 21.27 Std: Wächter vor Zone 25 gefällt nach 366 s
+SIMBOT NEU 21.28 Std Zone 25: Zone 25 (nach 0 min)
+SIMBOT ZONE 25 nach 21.28 Std (lvl 47, werkzeug 65 Sternen-Säge, rucksack 201)
+SIMBOT NEU 21.28 Std Zone 25: Wunsch holzriese 1 (nach 0 min)
+SIMBOT GELD 21.33 Std Zone 25: 694 K da, 9 Wünsche, der billigste 150 K, Level fehlt 2
+SIMBOT NEU 21.41 Std Zone 25: Fund Ecke 25 a (nach 8 min)
+SIMBOT NEU 21.48 Std Zone 25: Wunsch holzriese 2 (nach 4 min)
+SIMBOT NEU 21.50 Std Zone 25: Lager am Mega-Baum [1, 0] (nach 1 min)
+SIMBOT GELD 21.50 Std Zone 25: 716 K da, 9 Wünsche, der billigste 150 K, Level fehlt 2
+SIMBOT NEU 21.57 Std Zone 25: Lager am Mega-Baum [2, 0] (nach 4 min)
+SIMBOT NEU 21.65 Std Zone 25: Wunder 25 (nach 5 min)
+SIMBOT WUNDER 25 wach nach 21.65 Std
+SIMBOT NEU 21.65 Std Zone 25: Fähigkeit Holzfäller-Wut 4 (nach 0 min)
+SIMBOT GELD 21.67 Std Zone 25: 80.5 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 21.68 Std Zone 25: Wunsch holzriese 0 (nach 2 min)
+SIMBOT NEU 21.73 Std Zone 25: Lager am Mega-Baum [3, 1] (nach 3 min)
+SIMBOT GELD 21.83 Std Zone 25: 92.6 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 21.83 Std Zone 25: Lager am Mega-Baum [3, 2] (nach 6 min)
+SIMBOT NEU 21.88 Std Zone 25: Wunsch riese_hut 1 (nach 3 min)
+SIMBOT NEU 21.94 Std Zone 25: Lager am Mega-Baum [3, 3] (nach 4 min)
+SIMBOT GELD 22.00 Std Zone 25: 100 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT axt=Legendär z25 +5
+SIMBOT h=22 zone=25 lvl=47 geld=100 K werkzeug=65 Sternen-Säge rucksack=207 muehle=70 helfer=6 baeume=298 schlaege/baum=2.9 verkauf/min=40.8 K sonst/min=7.78 K
+SIMBOT VERDIENT h=22 gesamt=4951996 preis1=49.10
+SIMBOT HELFER h=22 zone=25 crew=6 helfer/min=2.05 K verkauf/min=40.8 K sonst/min=7.78 K anteil=4.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L4", "traeger L10"]
+SIMBOT HACKZEIT h=22 zone=25 0.65 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=12 level=47 axtlevel=23 wetz=0 fest=7.93 kraft=30 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=22 zone=25 mal 26.67, Bäume mal 181.50
+MESS alt 2.253 neu 2.151 max alt 2.89 neu 2.73
+SIMBOT SONST h=22 1x 150 K, 42x 2.00 K, 44x 1.50 K, 42x 1.00 K, 10x 3.00 K, 9x 2.50 K
+SIMBOT TECHNIK h=22 knoten=13142 verwaist=1 objekte=30695 dateien=6543 speicher=505.0 MB stand=110 KB in 6.1 ms
+SIMBOT WUCHS h=22 meldungen.oft 325>3075, stationen._tc_src 3494>5190, prog.zeitung 0>1403, stationen._tc_c 1931>3076, stationen._tc_b 1931>3076, stationen._tc_m 1931>3076, prog.momente 132>1007, prog.musiker 54>686, zonen._roh_cache 64>652, prog.wuensche 0>586, prog.ruhm 0>548, prog.book 225>751, prog.hoch 40>535, prog.fk_platz 232>725, prog.exlog 0>485, prog.wn 12>487, zonen._site_cache 59>512, prog.hw 341>660, main.drops 87>388, main.drop_val 87>388, main.drop_zone 87>388, prog.upg_von 179>450, prog.upg 162>433, prog.wunder 0>205, prog.mast 17>217
+SIMBOT NEU 22.02 Std Zone 25: Lager am Mega-Baum [3, 4] (nach 5 min)
+SIMBOT NEU 22.08 Std Zone 25: Wunsch riese_hut 2 (nach 4 min)
+SIMBOT NEU 22.13 Std Zone 25: Lager am Mega-Baum [3, 5] (nach 3 min)
+SIMBOT GELD 22.17 Std Zone 25: 106 K da, 8 Wünsche, der billigste 509 K, Level fehlt 2
+SIMBOT NEU 22.19 Std Zone 25: Lager am Mega-Baum [3, 6] (nach 4 min)
+SIMBOT NEU 22.21 Std Zone 25: Lager am Mega-Baum [3, 7] (nach 1 min)
+SIMBOT NEU 22.28 Std Zone 25: Wunsch riese_hut 0 (nach 4 min)
+SIMBOT NEU 22.32 Std Zone 25: Lager am Mega-Baum [3, 8] (nach 2 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 3.1670140817203, 2: 3.95100628370384, 3: 5.15717706765766, 4: 4.40055374728787, 5: 12.6985000083402, 6: 8.40184847806995, 7: 5.91844504267625, 8: 12.0342119266911, 9: 7.02285501653678, 10: 7.02153802878947, 11: 12.0391012586035, 12: 8.95678140194559, 13: 14.6973709950534, 14: 13.0788101455772, 15: 13.4034200705357, 16: 12.0530312755493, 17: 20.9617637872343, 18: 10.6937489732975, 19: 12.0500289259229, 20: 15.2934879246111, 21: 12.0397097041765, 22: 6.03043967441639, 23: 7.25250450859118, 24: 12.83847451028, 25: 12.0592100797299 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 1.57500379932166, 2: 3.76619767163242, 3: 4.27581257144428, 4: 2.94936623592421, 5: 12.6468363012671, 6: 7.54818276293884, 7: 5.03789905452077, 8: 11.0338416710803, 9: 6.02118551290726, 10: 6.02174822305357, 11: 11.036767916122, 12: 6.12118833922013, 13: 14.4539639898047, 14: 12.3809867051014, 15: 11.0416975348092, 16: 11.0477956243268, 17: 20.0708989774346, 18: 9.0250381141291, 19: 11.036917551491, 20: 9.40249371414769, 21: 11.0344626848575, 22: 5.02862640986107, 23: 11.8142293546599, 24: 11.0400040535562, 25: 11.0567779320918 }
+SIMBOT LEER Zone 1: 4 min zwischen Start und Upgrade Extra-Taschen
+SIMBOT LEER Zone 2: 8 min zwischen Ausbau rucksack 2 und Fund Wurzelbogen
+SIMBOT LEER Zone 3: 8 min zwischen Reihe spur und Fund Alter Drachen
+SIMBOT LEER Zone 4: 8 min zwischen Reihe zettel und Fund Flasche im Brunnen
+SIMBOT LEER Zone 5: 7 min zwischen Reihe bowling und Ausbau rucksack 3
+SIMBOT LEER Zone 6: 7 min zwischen Ausbau garage 3 und Reihe bandsuche
+SIMBOT LEER Zone 7: 8 min zwischen karre 3 und Wächter
+SIMBOT LEER Zone 8: 8 min zwischen Wunsch ziel2 1 und Reihe rivale
+SIMBOT LEER Zone 9: 7 min zwischen Wunsch ziel3 1 und Wunsch tier_tukan 0
+SIMBOT LEER Zone 10: 7 min zwischen Wunsch tier_krokodil 2 und Reihe bandtour
+SIMBOT LEER Zone 11: 8 min zwischen Wunsch tier_schildkroete 1 und Fund Kullers Turm
+SIMBOT LEER Zone 12: 8 min zwischen Wunsch klopsine 2 und Fund Klopfender Knoten
+SIMBOT LEER Zone 13: 8 min zwischen Fähigkeit Erdstampfer 2 und Fund Ecke 13 b
+SIMBOT LEER Zone 14: 8 min zwischen Zwischenhalt hut und Fund Ecke 14 a
+SIMBOT LEER Zone 15: 8 min zwischen Wunsch krabben_kinder 2 und Fund Leute 15
+SIMBOT LEER Zone 16: 8 min zwischen Wunsch krabben_hut 3 und Fund Leute 16
+SIMBOT LEER Zone 17: 8 min zwischen Wunsch schaukelstuhl 2 und Fund Flüster-Baum
+SIMBOT LEER Zone 18: 8 min zwischen Wunsch riesen_katze 2 und Fund Funkel-Grotte
+SIMBOT LEER Zone 19: 8 min zwischen Wunsch gluehglas 3 und Fund Ecke 19 b
+SIMBOT LEER Zone 20: 8 min zwischen Fähigkeit Wirbelwind 2 und Fund Ecke 20 b
+SIMBOT LEER Zone 21: 8 min zwischen Wunsch sumo 4 und Fund Ecke 21 a
+SIMBOT LEER Zone 22: 8 min zwischen Wunsch rad_lichter 2 und Fund Wurzelturm
+SIMBOT LEER Zone 23: 8 min zwischen Zwischenhalt fisch und Fund Schlafende Inseln
+SIMBOT LEER Zone 24: 8 min zwischen Fähigkeit Abprall-Axt 2 und Fund Musikant 24
+SIMBOT LEER Zone 25: 8 min zwischen Wunsch holzriese 1 und Fund Ecke 25 a
+SIMBOT RUNDE 1 WEG z2 0.4, z3 1.2, z4 2.1, z5 2.7, z6 3.3, z7 3.7, z8 4.1, z9 4.7, z10 5.2, z11 5.8, z12 6.8, z13 7.5, z14 8.4, z15 9.1, z16 10.3, z17 11.6, z18 12.7, z19 13.9, z20 15.7, z21 16.9, z22 17.8, z23 18.8, z24 19.9, z25 21.3 Mega-Baum gefallen nach 22.3 Std
+SIMBOT RUNDE 1 INHALT Kapitel 5, Wächter 25, Szenen 36, Leute fertig 0, Ereignisse { "21": [3, 0], "22": [3, 0], "123": [3, 0], "24": [3, 0], "25": [3, 0] }, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT STAND 1 113022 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
+SIMBOT RUNDE 2 beginnt: 0 Geld, 39 Blätter, Zone 1, Level 48. Neu angefangen: ["welt", &"hw", "beute", "saison_s", "mw", "eck", "kap", &"bew_t", "runde_zeit", &"upg", &"upg_von", "waechter", "spaet", "zeitung", "mf", "runde"]
+SIMBOT RUNDE 2 Baum der Fähigkeiten: { "axt": 3, "start": 3, "helfer": 3, "rucksack": 3, "krit": 2, "gold": 2, "magnet": 2, "zone": 2, "offline": 2 }
+SIMBOT RUNDE 2 behält: ["book", "quests", "qday", "lday", "wirt", "v115", "pfad", &"auf", &"gross", "st_lvl", "w6", "wald", "kurs", "koehl", "feier", "leute", "gebaut", "baustelle", "haus", &"bank_platz", "spass169", "bauwerk", "sk", &"h2_platz", &"bf_platz", "wetter", "floh", "klatsch", "gansfund", "hoch", "campfilm", "waldradio", &"bew", "spielzeit", "wett", "da", "heute", &"orders", "affendorf", &"earned", &"rek", &"axe_xp", "tageslohn", "taverne", "musiker", &"mast", "quest", &"xp", &"rol", "zunft", "fk_platz", &"erf", "momente", &"pst", "bart", "blatt", "hof", "tag_limit", "meister", "r170", "wn", "quests_done", "nacht", "post_earned", "klima", "lager", "museum", "tapir", "tagding", "fuhrpark", "wetterstation", "haendler", &"buch", &"regal", "verb", "him", "eier", "bau", "ww", "konzert", &"geheim_hint", "zq", "neben", "zucht", "bandsuche", "wubau", "spur", "wuensche", "rival", "bahn", "leuchtturm", "fest170", "ruhm", "rathaus", "saege", "wunder", &"exlog", "andenken", &"inseln", "denkmal", "dorf199"]
+SIMBOT GELD 22.33 Std Zone 1: 3.60 K da, 22 Wünsche, der billigste 150, Level fehlt 1
+SIMBOT NEU 22.36 Std Zone 1: Upgrade Extra-Taschen (nach 2 min)
+SIMBOT NEU 22.36 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT NEU 22.36 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT NEU 22.36 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT NEU 22.41 Std Zone 1: Upgrade Schneller Schwung (nach 3 min)
+SIMBOT NEU 22.44 Std Zone 1: Upgrade Lernfähig (nach 2 min)
+SIMBOT NEU 22.44 Std Zone 1: Upgrade Sprungfedern (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 1: Hecke (nach 2 min)
+SIMBOT NEU 22.48 Std Zone 1: Hecke (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 2: Hecke (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 2: Stahlaxt (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 2: Upgrade Angel-Ruhe (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 2: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT NEU 22.48 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 22.48 Std (lvl 47, werkzeug 5 Stahlaxt, rucksack 56)
+SIMBOT GELD 22.50 Std Zone 2: 4.05 K da, 29 Wünsche, der billigste 18.4 K, Level fehlt 2
+SIMBOT NEU 22.54 Std Zone 2: Upgrade Lange Wirkung (nach 3 min)
+SIMBOT NEU 22.54 Std Zone 2: Upgrade Wucht-Treffer (nach 0 min)
+SIMBOT NEU 22.54 Std Zone 2: Upgrade Rückenwind (nach 0 min)
+SIMBOT NEU 22.58 Std Zone 2: Upgrade Gute Laune (nach 3 min)
+SIMBOT NEU 22.58 Std Zone 2: Upgrade Nachtzuschlag (nach 0 min)
+SIMBOT NEU 22.63 Std Zone 2: Upgrade Domino-Kraft (nach 3 min)
+SIMBOT NEU 22.63 Std Zone 2: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT NEU 22.63 Std Zone 2: Upgrade Super-Magnet (nach 0 min)
+SIMBOT GELD 22.67 Std Zone 2: 142 K da, 32 Wünsche, der billigste 60.0 K, Level fehlt 1
+SIMBOT NEU 22.69 Std Zone 2: Upgrade Glücks-Bündel (nach 3 min)
+SIMBOT NEU 22.69 Std Zone 2: Upgrade Trupp-Geduld (nach 0 min)
+SIMBOT NEU 22.73 Std Zone 2: Upgrade Setzling (nach 3 min)
+SIMBOT NEU 22.73 Std Zone 2: Upgrade Affenfreund (nach 0 min)
+SIMBOT NEU 22.78 Std Zone 2: Upgrade Feilscher (nach 2 min)
+SIMBOT NEU 22.78 Std Zone 2: Upgrade Trupp-Kraft (nach 0 min)
+SIMBOT NEU 22.78 Std Zone 2: Upgrade Combo-Meister (nach 0 min)
+SIMBOT GELD 22.83 Std Zone 2: 129 K da, 33 Wünsche, der billigste 117 K, Level fehlt 1
+SIMBOT NEU 22.90 Std Zone 2: Wächter (nach 7 min)
+SIMBOT 22.90 Std: Wächter vor Zone 3 gefällt nach 121 s
+SIMBOT NEU 22.90 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 22.90 Std (lvl 48, werkzeug 5 Stahlaxt, rucksack 62)
+SIMBOT NEU 22.91 Std Zone 3: Upgrade Langer Atem (nach 1 min)
+SIMBOT NEU 22.91 Std Zone 3: Upgrade Doppelsprung (nach 0 min)
+SIMBOT NEU 22.91 Std Zone 3: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT NEU 22.91 Std Zone 3: Upgrade Treue Kunden (nach 0 min)
+SIMBOT NEU 22.91 Std Zone 3: Upgrade Zielauge (nach 0 min)
+SIMBOT NEU 22.95 Std Zone 3: Upgrade Goldnase (nach 2 min)
+SIMBOT GELD 23.00 Std Zone 3: 114 K da, 32 Wünsche, der billigste 111 K, Level fehlt 2
+SIMBOT axt=Legendär z25 +5
+SIMBOT h=23 zone=3 lvl=48 geld=114 K werkzeug=8 Stahlaxt rucksack=72 muehle=9 helfer=3 baeume=374 schlaege/baum=1.3 verkauf/min=75.9 K sonst/min=140 K
+SIMBOT VERDIENT h=23 gesamt=11674028 preis1=822.48
+SIMBOT HELFER h=23 zone=3 crew=3 helfer/min=664 verkauf/min=75.9 K sonst/min=140 K anteil=0.3% ["faeller L3", "faeller L3", "faeller L4"]
+SIMBOT HACKZEIT h=23 zone=3 0.48 Sekunden je Baum, Axt 24
+SIMBOT TEILE runde=2 boni0=9.81 talent=3 schneide=6 level=48 axtlevel=23 wetz=0 fest=6.72 kraft=30 faeller=25 aexte=1.01 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=23 zone=3 mal 22.82, Bäume mal 17.78
+MESS alt 1.534 neu 1.492 max alt 2.46 neu 2.10
+SIMBOT SONST h=23 1x 6.00 Mio, 1x 1.50 Mio, 10x 50.0 K, 2x 55.0 K, 24x 2.00 K, 1x 45.0 K
+SIMBOT TECHNIK h=23 knoten=11706 verwaist=1 objekte=29044 dateien=6548 speicher=489.0 MB stand=27 KB in 3.4 ms
+SIMBOT WUCHS h=23 meldungen.oft 325>3204, stationen._tc_src 3494>5012, prog.zeitung 0>1348, prog.momente 132>1200, stationen._tc_c 1931>2853, stationen._tc_b 1931>2853, stationen._tc_m 1931>2853, prog.musiker 54>686, prog.wuensche 0>603, zonen._roh_cache 64>652, prog.ruhm 0>549, prog.book 225>763, prog.hoch 40>535, prog.fk_platz 232>725, prog.exlog 0>485, prog.wn 12>487, zonen._site_cache 59>512, prog.runde 0>292, prog.wunder 0>205, prog.mast 17>217, prog.upg_von 179>379, prog.upg 162>362, prog.blatt 32>209, prog.bandsuche 0>167, hackspass.fund_weg 2>166
+SIMBOT NEU 23.01 Std Zone 3: Upgrade Flinker Paco (nach 4 min)
+SIMBOT NEU 23.05 Std Zone 3: Upgrade Rinden-Presse (nach 3 min)
+SIMBOT GELD 23.17 Std Zone 3: 98.9 K da, 32 Wünsche, der billigste 167 K, Level fehlt 1
+SIMBOT NEU 23.19 Std Zone 3: Fund Ecke 3 a (nach 8 min)
+SIMBOT NEU 23.21 Std Zone 3: Wächter (nach 2 min)
+SIMBOT 23.21 Std: Wächter vor Zone 4 gefällt nach 154 s
+SIMBOT NEU 23.21 Std Zone 4: Zone 4 (nach 0 min)
+SIMBOT ZONE 4 nach 23.21 Std (lvl 48, werkzeug 8 Stahlaxt, rucksack 76)
+SIMBOT NEU 23.24 Std Zone 4: Waffe Wurfbeil (nach 2 min)
+SIMBOT NEU 23.24 Std Zone 4: Bartaxt (nach 0 min)
+SIMBOT NEU 23.24 Std Zone 4: Upgrade Wetter-Magie (nach 0 min)
+SIMBOT NEU 23.24 Std Zone 4: Upgrade Holz-Bank (nach 0 min)
+SIMBOT NEU 23.32 Std Zone 4: Ende der Messung (nach 5 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 4.86296853003563, 2: 3.46376973055497, 3: 3.5678465772408, 4: 3.63565092896558 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 2.15459674576317, 2: 2.24640473633335, 3: 1.24132502552093, 4: 0.74404807251194 }
+SIMBOT LEER Zone 1: 3 min zwischen Upgrade Flinke Stiefel und Upgrade Schneller Schwung
+SIMBOT LEER Zone 2: 7 min zwischen Upgrade Combo-Meister und Wächter
+SIMBOT LEER Zone 3: 8 min zwischen Upgrade Rinden-Presse und Fund Ecke 3 a
+SIMBOT LEER Zone 4: 5 min zwischen Upgrade Holz-Bank und Ende der Messung
+SIMBOT RUNDE 2 WEG z2 0.2, z3 0.6, z4 0.9 Mega-Baum steht nach 1.0 Std
+SIMBOT RUNDE 2 INHALT Kapitel 0, Wächter 4, Szenen 36, Leute fertig 0, Ereignisse { "21": [3, 0], "22": [3, 0], "123": [3, 0], "24": [3, 0], "25": [2, 0] }, Jahr glocken, Orte ["kaugummi z4", "rad z9", "zapf1 z2", "zapf2 z5", "zapf3 z8", "zapf4 z12", "altlager z3", "museum z7", "kenner z11", "leuchtturm z18", "uboot z22"], fehlen [], Insel 0
+SIMBOT STAND 2 28919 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
+SIMBOT KAUFPAUSE Zone 1: 5 min bis Upgrade Extra-Taschen
+SIMBOT KAUFPAUSE Zone 2: 14 min bis Ausbau trophaeen 2
+SIMBOT KAUFPAUSE Zone 3: 10 min bis Upgrade Langer Atem
+SIMBOT KAUFPAUSE Zone 4: 12 min bis Upgrade Zielauge
+SIMBOT KAUFPAUSE Zone 5: 20 min bis Ausbau schmiede 3
+SIMBOT KAUFPAUSE Zone 6: 13 min bis Waffe Flößerhaken
+SIMBOT KAUFPAUSE Zone 7: 7 min bis Ausbau trophaeen 3
+SIMBOT KAUFPAUSE Zone 8: 12 min bis Wunsch ziel1 0
+SIMBOT KAUFPAUSE Zone 9: 7 min bis Wunsch tier_tukan 0
+SIMBOT KAUFPAUSE Zone 10: 8 min bis Ausbau garage 4
+SIMBOT KAUFPAUSE Zone 11: 12 min bis Wunsch tier_schildkroete 1
+SIMBOT KAUFPAUSE Zone 12: 12 min bis Wunsch regenbogen 2
+SIMBOT KAUFPAUSE Zone 13: 29 min bis Fähigkeit Erdstampfer 2
+SIMBOT KAUFPAUSE Zone 14: 34 min bis Ausbau schmiede 5
+SIMBOT KAUFPAUSE Zone 15: 23 min bis Wunsch krabbe 1
+SIMBOT KAUFPAUSE Zone 16: 12 min bis Wunsch krabben_hut 0
+SIMBOT KAUFPAUSE Zone 17: 11 min bis Wunsch drachen_baby 0
+SIMBOT KAUFPAUSE Zone 18: 28 min bis Wunsch riesen_katze 1
+SIMBOT KAUFPAUSE Zone 19: 13 min bis Wunsch drachen_feuer 1
+SIMBOT KAUFPAUSE Zone 20: 19 min bis Wunsch pilz_kapelle 1
+SIMBOT KAUFPAUSE Zone 21: 20 min bis Wunsch sumo 1
+SIMBOT KAUFPAUSE Zone 22: 6 min bis Wunsch riesenrad 2
+SIMBOT KAUFPAUSE Zone 23: 9 min bis Wunsch sumo_huhn 0
+SIMBOT KAUFPAUSE Zone 24: 19 min bis Wunsch feuer_stern 1
+SIMBOT KAUFPAUSE Zone 25: 12 min bis Wunsch riese_hut 0
+SIMBOT WUNDER 12 von 12 wach, Bäume { "14": 300, "15": 300, "16": 300, "17": 300, "18": 300, "19": 300, "20": 300, "21": 300, "22": 300, "23": 150, "24": 150, "25": 150 }
+SIMBOT MELDUNGEN je 10 min: [14, 12, 12, 9, 10, 14, 19, 17, 9, 8, 7, 8, 23, 14, 8, 15, 8, 9, 10, 22, 11, 12, 14, 11, 16, 9, 13, 17, 11, 14, 10, 16, 12, 9, 22, 9, 12, 10, 8, 7, 12, 8, 10, 6, 18, 8, 8, 9, 6, 7, 12, 7, 15, 9, 16, 8, 8, 9, 8, 5, 8, 18, 7, 6, 13, 10, 8, 8, 4, 17, 10, 9, 11, 11, 8, 5, 12, 7, 9, 10, 5, 7, 8, 14, 12, 9, 8, 9, 9, 7, 8, 7, 9, 5, 13, 7, 10, 10, 5, 13, 8, 18, 13, 10, 11, 7, 10, 8, 10, 13, 7, 8, 17, 13, 11, 14, 13, 8, 5, 12, 11, 12, 9, 7, 6, 9, 5, 11, 8, 7, 11, 8, 9, 46, 20, 7, 8, 21, 6, 17]
+SIMBOT WEG z2 22.5, z3 22.9, z4 23.2 
+SIMBOT ERFOLGE 15 von 19, offen: boss1, licht5, basis3, team
+SIMBOT ende nach 23.3 Std (205679 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 7 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 18 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=2808
