@@ -170,6 +170,11 @@ static func pruef(main_: Node, code: String) -> Array:
 		var h: String = main_.handy_shader(load("res://shaders/%s.gdshader" % n)).code
 		if not h.contains(";\n#define HANDY") or not (h.contains("#ifdef HANDY") or h.contains("#ifndef HANDY")):
 			f.append("Handy-Fassung fehlt: " + n)
+	var gold := StandardMaterial3D.new()
+	gold.metallic = 0.8
+	main_.metall_handy(gold)
+	if gold.metallic > 0.2:
+		f.append("Metall am Handy schwarz")
 	var s := bild_shader(code)
 	if not s.contains("canvas_item") or not s.contains("blend_disabled") or not code.contains("#ifdef BILD"):
 		f.append("bodenbild: Shader nicht umgebaut")

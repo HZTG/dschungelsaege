@@ -1068,6 +1068,7 @@ func schwert_mesh() -> ArrayMesh:
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.85, 0.9, 1.0)
 	steel.metallic = 1.0
+	metall_handy(steel)
 	steel.roughness = 0.2
 	steel.emission_enabled = true
 	steel.emission = Color(0.25, 0.35, 0.6)
@@ -2799,6 +2800,15 @@ func mix_mesh(me: Mesh) -> void:
 		am.surface_set_material(si, sm)
 
 
+## Handy: Metall lebt von der Himmels-Spiegelung, die es dort nicht gibt, und wäre schwarz. Also fast matt, vom Himmel bläulich
+func metall_handy(m: Material) -> void:
+	if mobile and m is StandardMaterial3D and m.metallic > METALL_HANDY:
+		m.metallic = METALL_HANDY
+		m.albedo_color *= Color(0.72, 0.86, 1.05)
+
+
+const METALL_HANDY := 0.15
+
 ## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
 func glb_pos(path: String, node_name: String) -> Vector3:
 	glb_mesh(path, node_name)
@@ -2822,6 +2832,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 					elif sm and sm.resource_name != "White":
 						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP  # Update 130: weiche gemalte Schattenseite statt harter Comic-Stufe
 						sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED if sm.metallic < 0.5 else BaseMaterial3D.SPECULAR_SCHLICK_GGX
+						metall_handy(sm)
 						if not sm.emission_enabled:
 							pixelize_mat(sm, 0.5)
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
@@ -5460,7 +5471,7 @@ func _fill_overlay() -> void:
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
-	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel"]
+	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar", "ruckel", "handytest"]
 	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
 		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
@@ -5568,11 +5579,11 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "inventar":
 		_fill_inventar()
 		return
-	if overlay_kind == "ruckel":
+	if overlay_kind in ["ruckel", "handytest"]:
 		var rk := VBoxContainer.new()
 		rk.add_theme_constant_override("separation", 6)
 		_card(overlay_body).add_child(rk)
-		komfort.ruckel.karte(rk)
+		komfort.get(overlay_kind).karte(rk)
 		return
 	if overlay_kind == "einstellungen":
 		_fill_settings()
@@ -10452,7 +10463,7 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 25.0 if mobile else 40.0, 45.0, 90.0][q]
+		sun.directional_shadow_max_distance = ([0.0, 25.0, 30.0, 50.0] if mobile else [0.0, 40.0, 45.0, 90.0])[q]  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
@@ -10863,6 +10874,7 @@ func _fill_settings() -> void:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
+					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
@@ -11563,6 +11575,7 @@ func _selftest() -> void:
 		fails.append_array(hud2.quests.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.ruckel.selbsttest())
+		fails.append_array(komfort.handytest.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
 		fails.append_array(HARMLOS_PRUEF.pruefen(self))
@@ -16212,7 +16225,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -23409,6 +23422,8 @@ func _perf_knoten(x: Node, weit: float) -> void:
 				mi.visibility_range_end_margin = 8.0
 		if mobile:
 			_perf_sicht(mi)
+			for s in mi.get_surface_override_material_count():
+				metall_handy(mi.get_active_material(s))
 		_perf_teilen(mi)
 	elif x is OmniLight3D or x is SpotLight3D:
 		var li := x as Light3D
