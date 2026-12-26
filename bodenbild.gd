@@ -173,7 +173,9 @@ static func pruef(main_: Node, code: String) -> Array:
 	var gold := StandardMaterial3D.new()
 	gold.metallic = 0.8
 	main_.metall_handy(gold)
-	if gold.metallic > 0.2:
+	var einmal := gold.albedo_color
+	main_.metall_handy(gold)
+	if gold.metallic > 0.2 or gold.albedo_color != einmal or einmal.v < 0.5:
 		f.append("Metall am Handy schwarz")
 	var s := bild_shader(code)
 	if not s.contains("canvas_item") or not s.contains("blend_disabled") or not code.contains("#ifdef BILD"):
