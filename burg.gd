@@ -530,4 +530,3 @@ func posen() -> void:
 		kampf = 60.0
 		passiert("feuer", [nummern().filter(func(n): return ritter(n, 60.0) != Vector3.INF)])
 		await get_tree().create_timer(0.6).timeout)
-	bild_plane("burg_plane", {"teil": {"burg": 1}, "uhr": {"burg": 400.0}})
