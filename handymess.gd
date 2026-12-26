@@ -79,6 +79,8 @@ func messen() -> void:
 ## Runde 202 (--handymess --formen --ladetest, mit --rendering-method mobile): wie viele Zeichen-Formen übersetzt Godot noch mitten im Spiel?
 ## Reihenfolge: Anzeige, Modell, Fläche (nebenbei), Zeichnen (hält das Bild an), Feinschliff (nebenbei)
 func _formen() -> void:
+	if int(ProjectSettings.get_setting_with_override("rendering/anti_aliasing/quality/msaa_3d")) != 0:  # am PC fehlt user://grafik.cfg beim ersten Lauf in einem neuen Ordner
+		print("MESSFORMEN UNGÜLTIG: Godot übersetzt für Kantenglättung vor, das Handy zeichnet ohne. Mit demselben Datenordner noch einmal starten.")
 	var stand := _formen_zahl()
 	print("MESSFORMEN Laden ", stand, " lade_ms=", Engine.get_meta("lade_ms", 0), " start_ms=", Engine.get_meta("start_ms", 0))
 	while not Engine.has_meta("lade_ms"):

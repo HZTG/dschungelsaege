@@ -13,6 +13,12 @@ const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
 const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
 const RAND := 8            # Randbreiten in diesen Stufen
+# Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
+# fast ganz, helle Schrift hat einen dickeren dunklen Rand (dunkle nicht: fetter liefen die Buchstaben zusammen). Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
+const FUELLT := Vector2(0.84, 0.8)         # so viel vom Brett nimmt die Schrift höchstens ein (breit, hoch)
+const FUELLT_HANDY := Vector2(0.9, 0.88)
+const GROESSER_HANDY := 4.0
+const GROESSER_HELL := 1.5                 # helle Schrift auf dunklem Brett (nur Handy): sie sitzt schon, wo sie soll
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
@@ -113,12 +119,14 @@ func _meins(l: Label3D) -> bool:
 func _aufnehmen(l: Label3D) -> void:
 	l.set_meta("schrift_frei", true)
 	var hell := l.modulate.get_luminance() > 0.5
-	var b := {} if hell else _brett(l)
+	var b := {} if hell and not main.mobile else _brett(l)
 	var e := {"l": l, "pos": l.position, "fs": l.font_size, "ps": l.pixel_size, "os": l.outline_size, "w": l.width, "ls": l.line_spacing, "txt": "\n"}
 	if hell:
 		if l.outline_size < l.font_size / 6:
 			l.outline_modulate = Color(0.13, 0.07, 0.03)
 			e.os = maxi(5, l.font_size / 5)
+		if main.mobile:
+			e.os = maxi(e.os, l.font_size * 5 / 16)
 	else:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
@@ -127,7 +135,7 @@ func _aufnehmen(l: Label3D) -> void:
 			e.os = l.font_size / 4
 			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
-		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
+		if hell == g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)
 			var r := Rect2(b.rect.position + Vector2(v.x, v.y), b.rect.size)
 			if absf(b.z + v.z - g.brett.z) < 0.03 and r.get_center().distance_to(g.brett.rect.get_center()) < 0.12:
@@ -230,8 +238,24 @@ func _teilen(g: Dictionary, b: Rect2, kasten: Rect2) -> Rect2:
 	return b
 
 
+static func _groesse(brett: Vector2, text: Vector2, handy: bool) -> float:
+	var f := brett * (FUELLT_HANDY if handy else FUELLT) / text
+	return minf(minf(f.x, f.y), GROESSER_HANDY if handy else GROESSER)
+
+
+static func selbsttest() -> Array:
+	var f := []
+	for t: Vector2 in [Vector2(1.0, 0.1), Vector2(0.3, 0.6), Vector2(3.0, 0.4), Vector2(0.05, 0.02)]:
+		var brett := Vector2(1.2, 0.5)
+		var pc := t * _groesse(brett, t, false)
+		var am := t * _groesse(brett, t, true)
+		if am.x > brett.x or am.y > brett.y or am.x <= pc.x or pc.x > brett.x * 0.841 or pc.y > brett.y * 0.801:
+			f.append("schrift: %s passt nicht aufs Brett (PC %s, Handy %s)" % [t, pc, am])
+	return f
+
+
 func _einpassen(g: Dictionary) -> void:
-	if g.hell:
+	if g.hell and g.brett.is_empty():
 		return
 	var inhalt := _inhalt(g, g.null_pos)
 	var voll: Array = inhalt[0]
@@ -246,7 +270,14 @@ func _einpassen(g: Dictionary) -> void:
 	var b := Rect2()
 	if not g.brett.is_empty():
 		b = _teilen(g, g.brett.rect, kasten)
-		k = minf(minf(b.size.x * 0.84 / kasten.size.x, b.size.y * 0.8 / kasten.size.y), GROESSER)
+		k = _groesse(b.size, kasten.size, main.mobile)
+	if g.hell:
+		k = 1.0 if voll[0][0].l.has_meta("schrift_eng") else minf(k, GROESSER_HELL)  # Glücksrad: die Felder sind Keile, nicht rechteckig
+		if k <= 1.0:  # neuer, längerer Text: zurück, wie es gebaut wurde
+			for p in voll:
+				_schaerfen(p[0], 1.0)
+				p[0].l.position = p[0].pos
+			return
 	if k < KLEINER:  # Brett viel zu klein (Balken, Kante): eigenes Schildchen davor
 		k = 1.0
 	elif b.has_area():
@@ -268,7 +299,9 @@ func _einpassen(g: Dictionary) -> void:
 		_schaerfen(e, k)
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
-		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
+		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, p[1].z if g.hell else z + 0.022)
+	if g.hell:
+		return
 	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
 		if is_instance_valid(g.papier):
 			g.papier.queue_free()

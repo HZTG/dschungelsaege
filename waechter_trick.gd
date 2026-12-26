@@ -232,6 +232,8 @@ func host_tick(delta: float) -> void:
 		ende()
 		return
 	var s: Dictionary = main.specials[id]
+	if s.has("wartet"):
+		return
 	var da := _leute(s, 40.0)
 	if t > DAUER:
 		schluss(false)
@@ -366,6 +368,37 @@ func knospe(kid: int, wo: Vector3) -> bool:
 	else:
 		blitz.rpc(wo, "Leer! Hier kichert niemand.", "ente")
 	return true
+
+
+## Für waechter.sichern(). ids = seine Knoten und Knospen in der Reihe, wie sie gespeichert werden
+func sichern(ids: Array) -> Dictionary:
+	var d := {"n": n_trick}
+	if art != "" and main.specials.has(id):
+		d.merge({"art": art, "t": t, "fehlt": n, "weg": weg, "orte": orte.map(func(o): return [o.x, o.y, o.z]),
+			"x": [ids.find(int(x[0]))] if art == "versteck" else [] if art == "hitzkopf" else x})   # nass ist nach dem Laden keiner mehr
+	return d
+
+
+## Nach dem Laden: ids = die neuen Nummern der Knoten
+func laden(sid: int, k: Dictionary, ids: Array) -> void:
+	n_trick = int(k.get("n", 0))
+	var a := str(k.get("art", ""))
+	if a == "wurzel" or not ARTEN.has(a):
+		return
+	var o: Array = k.orte.map(func(p): return Vector3(p[0], p[1], p[2]))
+	var y: Array = k.x if a in ["panzer", "sterne"] else k.x.map(func(i): return int(i))   # aus der Datei kommen Kommazahlen
+	if a == "versteck":
+		if y[0] < 0 or y[0] >= ids.size():
+			return
+		y = [ids[y[0]]]
+	tipp_da = false
+	wink = {}
+	still = -1.6
+	ruhe = {}
+	mess = 0.0
+	weg = float(k.weg)
+	fell = o.map(func(p): return _boden(p, main.specials[sid].pos.y).y + TROMMEL_H)
+	stand.rpc(sid, a, float(k.t), o, int(k.fehlt), y)
 
 
 func fuer_neue(peer: int) -> void:
@@ -541,7 +574,7 @@ func _abbauen() -> void:
 func _process(delta: float) -> void:
 	if main == null or not main.in_game:
 		return
-	if art != "":
+	if art != "" and not main.specials.get(id, {}).has("wartet"):
 		t += delta
 	verdutzt = maxf(0.0, verdutzt - delta)
 	if w.headless:

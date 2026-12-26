@@ -209,6 +209,7 @@ func fenster(body: Node) -> void:
 		g.kachel(body, "st_holzlager", g.GOLD, "Ausbauen auf Stufe %d" % i,
 			"%s\nPlatz %d → [color=#2f7a1f][b]%d[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [tr(NEU[i]), main.wood_cap(), main.wood_cap() - platz() + PLATZ[i], "#2f7a1f" if holz else "#9a3b1e", HOLZ[i]],
 			[["Ausbauen" if warum == "" else warum, warum == "" and holz, _ausbauen, preis()]], "card" if warum == "" else "card_off", stufe(), true)
+	fk.fuhrpark.kachel(body, "karre")
 	g.leiste(body, "Was bringen deine Helfer hierher?")
 	g.reiter(body, WAHL, helfer(), func(w: int): req_helfer.rpc_id(1, w))
 	g.absatz(g.blatt(body), ["Sie verkaufen alles Holz.", "Den anderen Stamm verkaufen sie. Ist das Lager voll, verkaufen sie alles.", "Ist das Lager voll, verkaufen sie wieder."][helfer()])
