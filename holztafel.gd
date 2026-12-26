@@ -1277,10 +1277,9 @@ func selbsttest() -> Array:
 	if not main.carry_list.get(1, []).is_empty() or lohn <= 0.0 or lohn > voll * 0.75 + 0.01:
 		f.append("kurier %.2f von %.2f" % [lohn, voll])
 	main._set_carry_list(1, [[1, 10.0, 1]])
-	var m1: float = main.money
-	req_kurier(_start_ort())
-	await get_tree().create_timer(LAUF + 0.8).timeout
-	if main.carry_list.get(1, []).size() != 1 or main.money > m1 + 0.001 * voll and main.carry_list.get(1, []).is_empty():
+	var pause_vor := pausen.duplicate()
+	req_kurier(_start_ort())  # ein angenommener Ruf setzt die Pause neu; Holz zählen geht nicht, im Wald hebt man nebenbei auf
+	if pause_vor.is_empty() or pausen != pause_vor:
 		f.append("kurier-pause")
 	main._set_carry_list(1, [])
 	# Befehle

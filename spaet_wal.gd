@@ -163,6 +163,11 @@ func fahrt(_t: float) -> Vector3:
 	return xf() * _lage(zust, t) * sitz(int(sitze.get(main._my_id(), 0)))
 
 
+## Oben auf dem Wal lichtet sich der Nebel (zonen._lichtung): 1 = voller Nebel
+func klar() -> float:
+	return 1.0 if sp.fahrt_z != z or zust != "flug" else 0.0
+
+
 func fahrt_ende() -> void:
 	main.local_player.global_position = welt(Vector3(5.6, 0.3, -1.0))
 
@@ -276,3 +281,6 @@ func _mitflug() -> void:
 	sp.losfahren(z, 60.0)
 	main.local_player.yaw = (xf() * _lage(zust, t + 1.2)).basis.get_euler().y
 	main.local_player.pitch = -0.2
+	main.zonen.licht_ziel(5.0)   # das Licht folgt sonst über Sekunden
+	main.zonen.licht_ziel(5.0)
+	main.env_res.fog_density = 0.0062
