@@ -266,9 +266,9 @@ func _stoesst(neu: Vector3) -> bool:
 	var space := node.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(2.6, 2.6, 7.6)
+	bs.size = Vector3(2.9, 3.55, 7.8)  # Update 203: bis über die Bügel, damit er nirgends hineinragt
 	q.shape = bs
-	q.transform = Transform3D(node.global_basis, neu + node.global_basis * Vector3(0, 1.75, 0.15))
+	q.transform = Transform3D(node.global_basis, neu + node.global_basis * Vector3(0, 2.225, 0.15))
 	q.exclude = [body.get_rid()]
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")

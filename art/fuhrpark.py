@@ -2,7 +2,7 @@
 # Blender: z oben, vorne = +Y (im Spiel -z). Die Plätze der Stämme stehen in fuhrpark.gd (KARRE_LAGE, LASTER_LAGE).
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lib import *
+from rund_kit import *
 reset()
 D = os.path.dirname(os.path.abspath(__file__))
 IRON = mat("Iron", (0.28, 0.28, 0.31), 0.8, 0.4); GOLD = mat("GoldKnauf", (1.0, 0.76, 0.24), 0.4, 0.4); STEEL = mat("Stahl", (0.75, 0.77, 0.8), 0.9, 0.25)
@@ -61,7 +61,7 @@ karre("Karre4", 0.56, 1.8, 0.8, RED, LANG, g)
 
 # ---- Laster (art/handel.py): Ladefläche oben z 1.08, Rungen bei x 1.3, y -3.6 -2.3 -1.0 0.3, bisher 2.5 hoch
 RUNGEN = (-3.6, -2.3, -1.0, 0.3)
-def teil(p, name): out.append(join(p, name))
+def teil(p, name): out.append(farben_in_ecken(join(p, name)))  # Farbe wie der Laster selbst
 # 1: höhere Rungen mit Längsholz, höhere Stirnwand
 p = [box((2.3, 0.1, 0.72), (0, 0.78, 3.0), LACK, 0.02)] + [box((0.1, 0.14, 0.8), (x, 0.78, 3.0), CREAM, 0.02) for x in (-0.9, 0, 0.9)]
 for s in (-1, 1):

@@ -64,7 +64,7 @@ func stand_ry() -> float:
 
 
 func park_pos(slot: int) -> Vector3:
-	return stand_pos() + Basis(Vector3.UP, stand_ry()) * Vector3(slot * 1.4 - 2.1, 0, 0)
+	return stand_pos() + Basis(Vector3.UP, stand_ry()) * Vector3(slot * 1.6 - 2.1, 0, 0)  # Update 203: die breiteste Karre misst 1,54 m
 
 
 func bauen() -> void:

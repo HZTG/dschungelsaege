@@ -20,7 +20,7 @@ const LASTER_LAGE := [[[4, 3, 4, 3], 1.0, 0.54, 0.43], [[4, 3, 4, 3, 4], 1.0, 0.
 var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
-var gezeigt := {"karre": 0, "laster": 0}
+var gezeigt := {"karre": 0, "laster": 0, "lager": 0}
 var teile: Array = []          # Laster: je Stufe das Teil, das dazukommt
 
 
@@ -126,9 +126,11 @@ func bauen() -> void:
 
 ## Stufen an den Fahrzeugen zeigen (nach Kauf, Laden und Beitritt)
 func zeigen() -> void:
-	gezeigt = {"karre": stufe("karre"), "laster": stufe("laster")}
+	gezeigt = {"karre": stufe("karre"), "laster": stufe("laster"), "lager": main.funktionen.lagerhaus.stufe()}
 	if headless:
 		return
+	main.funktionen.lagerhaus.auffrischen()
+	main._fill_racks()
 	for i in range(1, teile.size()):
 		teile[i].visible = i <= gezeigt.laster
 	main.laster._stapel()
@@ -139,7 +141,7 @@ func zeigen() -> void:
 
 
 func _process(_delta: float) -> void:
-	if main.in_game and (gezeigt.karre != stufe("karre") or gezeigt.laster != stufe("laster")):  # der Stand kam erst nach dem Aufbauen (geladen oder beigetreten)
+	if main.in_game and (gezeigt.karre != stufe("karre") or gezeigt.laster != stufe("laster") or gezeigt.lager != main.funktionen.lagerhaus.stufe()):  # der Stand kam erst nach dem Aufbauen (geladen oder beigetreten)
 		zeigen()
 
 
@@ -226,6 +228,8 @@ func selbsttest() -> Array:
 			if stufe(k) != i or platz(k) != e.platz[i] or main.wood_store != 1 or main.money > 1.1:
 				f.append("fuhrpark %s stufe %d: %d, %d Holz" % [k, i, stufe(k), main.wood_store])
 			f.append_array(_liegt(k))
+			if k == "karre" and karre_mesh().get_aabb().size.x > main.holz2.park_pos(0).distance_to(main.holz2.park_pos(1)):
+				f.append("fuhrpark karre stufe %d: am Unterstand stecken die Karren ineinander" % i)
 		req_ausbau(k)
 		if stufe(k) != e.platz.size() - 1:
 			f.append("fuhrpark %s über die letzte Stufe" % k)
@@ -278,7 +282,7 @@ func posen() -> void:
 				zeigen()
 				h.karre_liste[1] = range(platz("karre") if voll else 0).map(func(x): return [1 + x % 4, 10.0])
 				h._karre_senden(1)
-				var ort: Vector3 = main._at_q(0.3, 20.0)
+				var ort: Vector3 = h.stand_pos() + Vector3(0, 0, -7.0)
 				h.karren[1].pos = ort
 				h.karren[1].yaw = 0.0
 				main._pose(ort + Vector3(-2.0, 0.6, -2.6), ort + Vector3(0, 0.75, -0.2), -0.25)
@@ -291,16 +295,19 @@ func posen() -> void:
 	main.shot_posen.append(["karren_stand", func():
 		main.prog["fuhrpark"] = {"karre": 4, "laster": 4}
 		h.karre_liste[1] = []
+		h._karre_senden(1)
 		h.karren[1].pos = h.park_pos(0)
 		h.karren[1].yaw = h.stand_ry() + PI
-		for i in 3:
-			h.karre_sync(900 + i, h.park_pos(i + 1), h.stand_ry() + PI, false, PackedByteArray(range(40).map(func(_x): return 1)), -1)
+		for i in 3:  # die Karren von drei Mitspielern
+			var mi := MeshInstance3D.new()
+			mi.mesh = karre_mesh()
+			main.add_child(mi)
+			mi.position = h.park_pos(i + 1)
+			mi.rotation.y = h.stand_ry() + PI
 		zeigen()
 		main._pose(h.stand_pos() + Vector3(1.0, 0.8, -6.0), h.stand_pos() + Vector3(0, 0.8, 0), -0.1)
 		await main.get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["karre_schieben", func():
-		for i in 3:
-			h.karre_weg(900 + i)
 		h.karre_liste[1] = range(40).map(func(x): return [1 + x % 4, 10.0])
 		main._pose(main._at_q(0.3, 20.0) + Vector3(0, 0.3, 0), main._at_q(0.3, 40.0), -0.1)
 		h.karren[1].push = true
@@ -311,6 +318,22 @@ func posen() -> void:
 	main.shot_posen.append(["karre_ich", func():
 		main.local_player.toggle_view()
 		await main.get_tree().create_timer(0.8).timeout])
+	main.shot_posen.append(["helfer_kiste", func():
+		h.karren[1].push = false
+		main.prog.hw = [{"n": "Kurt", "k": 0, "xp": 0.0, "mood": 100.0, "task": "", "tr": "flink"}]
+		var ort: Vector3 = main._at_q(0.3, 24.0)
+		var vor: Vector3 = (main._at_q(0.3, 60.0) - ort).normalized()
+		main.workers = [{"kind": 0, "pos": ort, "yaw": 0.0, "state": 6, "tree": -1, "t": 0.0, "sector": 0.0, "drop": -1, "samm": {"ziel": -2, "holz": ["harz", "juwel", "eisen", "kristall"], "t": 0.0, "roh": true, "hin": ort + vor * 40.0}}]
+		main._pose(ort + vor * 8.0 + Vector3(1.5, 0.3, 0), ort + vor * 5.0 + Vector3(0, 1.0, 0), -0.1)
+		await main.get_tree().create_timer(1.0).timeout
+		for i in 4:
+			var id: int = main.next_drop_id
+			main._server_spawn_drop(ort, ["harz", "juwel", "eisen", "kristall"][i], 0)
+			main.sammler.nehmen_fx(id, 0, i)
+		await main.get_tree().create_timer(0.5).timeout
+		var hn: Node3D = main.worker_vis[0].node
+		var blick := -hn.global_basis.z
+		main._pose(hn.global_position + blick * 3.6 + hn.global_basis.x * 1.2 + Vector3(0, 0.3, 0), hn.global_position + blick * 1.2 + Vector3(0, 0.9, 0), -0.15)])
 	main.shot_posen.append(["fuhrpark_laster", func():
 		h.karre_liste[1] = []
 		h.karren[1].push = false

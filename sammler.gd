@@ -294,6 +294,8 @@ func _test_roh(ort: Vector3) -> Array:
 	var lp: Node3D = main.local_player
 	var regal_war: Dictionary = main.prog.get("regal", {}).duplicate()
 	var buch_war: Dictionary = main.prog.get("book", {}).duplicate()
+	var liegt_war: Dictionary = main.drops  # was in der Prüfwelt sonst noch liegt, zählt hier nicht mit
+	main.drops = {}
 	var ids := []
 	for e in [["harz", ort], ["juwel", ort + Vector3(2, 0, 0)], ["kristall", ort + Vector3(0, 0, 3)], ["banane", ort], ["eisen", Vector3(main.CAVE_X, 0, 0)]]:
 		ids.append(main.next_drop_id)
@@ -326,6 +328,7 @@ func _test_roh(ort: Vector3) -> Array:
 	for id in ids:
 		if main.drops.has(id):
 			main.remove_drop.rpc(id)
+	main.drops = liegt_war
 	main.prog.regal = regal_war
 	main.prog.book = buch_war
 	return f
