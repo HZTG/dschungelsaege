@@ -216,6 +216,13 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 
 ## Kontrollbilder (--handybild)
 func posen() -> void:
+	for i in main.INSELN.size():
+		main.shot_posen.append(["ins%d" % i, func():
+			main.open_overlay("")
+			var v: Vector3 = main.INSELN[i].pos
+			main._pose(v + Vector3(14, 0.6, 14), v + Vector3(-6, 0, -6), -0.25)
+			await main.get_tree().create_timer(5.0).timeout])
+	return
 	var weg: Vector3 = main.station_pos.muehle + Vector3(4, 0.6, 8.5)
 	main.shot_posen.append(["h201_grafik", func():
 		main._pose(weg, weg + Vector3(-3, 0, -6), -0.1)

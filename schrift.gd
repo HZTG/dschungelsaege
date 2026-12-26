@@ -275,7 +275,8 @@ func _einpassen(g: Dictionary) -> void:
 		b = _teilen(g, g.brett.rect, kasten)
 		k = _groesse(b.size, kasten.size, main.mobile)
 	if g.hell:
-		k = minf(k, GROESSER_HELL)
+		var rund := gruppen.any(func(h): return h.eltern == g.eltern and not (h.basis as Basis).is_equal_approx(g.basis))  # Glücksrad: die Felder sind Keile, da ist kein Platz
+		k = 1.0 if rund else minf(k, GROESSER_HELL)
 		if k <= 1.0:  # neuer, längerer Text: zurück, wie es gebaut wurde
 			for p in voll:
 				_schaerfen(p[0], 1.0)

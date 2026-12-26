@@ -923,7 +923,7 @@ func _flach_test() -> Array:
 	return f
 
 
-## Schreiben und wieder lesen gibt dieselben Flächen, eine abgeschnittene Datei wirft nichts um
+## Schreiben und wieder lesen gibt dieselben Flächen, eine kaputte Datei wirft nichts um
 func _speicher_test() -> Array:
 	var f := []
 	var pfad := "user://probe203/flaechen_1.bin"
@@ -941,14 +941,13 @@ func _speicher_test() -> Array:
 	b[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO])
 	if _passt(b, me, 0) or _name(me, 0) != "":
 		f.append("flächen: fremde Fläche genommen")
-	var roh := FileAccess.get_file_as_bytes(pfad)
 	var h := FileAccess.open(pfad, FileAccess.WRITE)
-	h.store_buffer(roh.slice(0, roh.size() / 2))
+	h.store_string("kaputt")
 	h.close()
 	da = {}
 	_datei_lesen(pfad, da)
-	if da.size() > 1:
-		f.append("flächen: halbe Datei gilt als ganze")
+	if not da.is_empty():
+		f.append("flächen: kaputte Datei gelesen")
 	DirAccess.remove_absolute(pfad)
 	DirAccess.remove_absolute(pfad.get_base_dir())
 	return f

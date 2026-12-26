@@ -197,7 +197,7 @@ static func pruef(main_: Node, code: String) -> Array:
 		f.append("bodenbild: Shader nicht umgebaut")
 	var iw := inseln_werte(main_)
 	var halb: float = main_.INSELN.reduce(func(a, i): return maxf(a, maxf(absf(i.pos.x - main_.CENTER.x), absf(i.pos.z - main_.CENTER.z)) + i.r), 0.0)
-	if iw.insel.size() != 3 or not s.contains("insel[3]") or iw.insel_gras[0] == iw.insel_gras[1] or halb > main_.boden_breite / 2.0:
+	if iw.insel.size() != 3 or not s.contains("insel_gras") or iw.insel_gras[0] == iw.insel_gras[1] or halb > main_.boden_breite / 2.0:
 		f.append("bodenbild: Inseln nicht im Bild (%d, %.0f m von %.0f m)" % [iw.insel.size(), halb, main_.boden_breite / 2.0])
 	for p in [Vector3.ZERO, Vector3(-17, 0, 300.5), Vector3(1400, 5, -900)]:
 		var r := _rand(ecke(p))

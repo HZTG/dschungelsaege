@@ -1968,9 +1968,6 @@ func _build_world() -> void:
 	funktionen.name = "FunktionenLogik"
 	funktionen.main = self
 	add_child(funktionen)
-	if OS.has_feature("template"):  # beim Entwickeln immer frisch rechnen
-		baumdatei = _baumdatei()
-		_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 	viertel = preload("res://viertel.gd").new()
 	viertel.name = "Viertel"
 	viertel.main = self
@@ -1983,6 +1980,9 @@ func _build_world() -> void:
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
 	add_child(campschmuck)
+	if OS.has_feature("template"):  # beim Entwickeln immer frisch rechnen
+		baumdatei = _baumdatei()
+		_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 	film = preload("res://film.gd").new()  # Update 149: kurze Szene, wenn etwas fertig gebaut ist
 	film.name = "Film"
 	film.main = self
@@ -2947,7 +2947,7 @@ func _baumdatei() -> Array:
 func _orte_listen() -> Array:
 	var s: Node = draussen.spaet
 	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
-		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"]]
+		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
 
 
 func _orte_werte() -> Array:
