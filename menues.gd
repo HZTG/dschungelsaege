@@ -268,6 +268,8 @@ func ladebild() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
+	if main.HANDYFORMEN.erster_start(main):
+		l.text = "Einmalige Vorbereitung für diese Version: Dein Handy richtet die Grafik ein. Beim nächsten Mal geht es schneller."
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 900.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

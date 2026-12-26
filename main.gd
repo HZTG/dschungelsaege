@@ -11582,7 +11582,7 @@ func _selftest() -> void:
 			fails.append_array(tempo.selbsttest())
 			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
 			fails.append_array(schrift.selbsttest())
-			fails.append_array(HANDYFORMEN.selbsttest(self))
+			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()

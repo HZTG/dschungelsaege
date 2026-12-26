@@ -18,6 +18,7 @@ const RAND := 8            # Randbreiten in diesen Stufen
 const FUELLT := Vector2(0.84, 0.8)         # so viel vom Brett nimmt die Schrift höchstens ein (breit, hoch)
 const FUELLT_HANDY := Vector2(0.94, 0.9)
 const GROESSER_HANDY := 4.0
+const GROESSER_HELL := 1.5                 # helle Schrift auf dunklem Brett (nur Handy): sie sitzt schon, wo sie soll
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
@@ -118,7 +119,7 @@ func _meins(l: Label3D) -> bool:
 func _aufnehmen(l: Label3D) -> void:
 	l.set_meta("schrift_frei", true)
 	var hell := l.modulate.get_luminance() > 0.5
-	var b := {} if hell else _brett(l)
+	var b := {} if hell and not main.mobile else _brett(l)
 	var e := {"l": l, "pos": l.position, "fs": l.font_size, "ps": l.pixel_size, "os": l.outline_size, "w": l.width, "ls": l.line_spacing, "txt": "\n"}
 	if hell:
 		if l.outline_size < l.font_size / 6:
@@ -137,7 +138,7 @@ func _aufnehmen(l: Label3D) -> void:
 			e.os = l.font_size / 4
 			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
-		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
+		if hell == g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)
 			var r := Rect2(b.rect.position + Vector2(v.x, v.y), b.rect.size)
 			if absf(b.z + v.z - g.brett.z) < 0.03 and r.get_center().distance_to(g.brett.rect.get_center()) < 0.12:
@@ -257,7 +258,7 @@ static func selbsttest() -> Array:
 
 
 func _einpassen(g: Dictionary) -> void:
-	if g.hell:
+	if g.hell and g.brett.is_empty():
 		return
 	var inhalt := _inhalt(g, g.null_pos)
 	var voll: Array = inhalt[0]
@@ -273,6 +274,13 @@ func _einpassen(g: Dictionary) -> void:
 	if not g.brett.is_empty():
 		b = _teilen(g, g.brett.rect, kasten)
 		k = _groesse(b.size, kasten.size, main.mobile)
+	if g.hell:
+		k = minf(k, GROESSER_HELL)
+		if k <= 1.0:  # neuer, längerer Text: zurück, wie es gebaut wurde
+			for p in voll:
+				_schaerfen(p[0], 1.0)
+				p[0].l.position = p[0].pos
+			return
 	if k < KLEINER:  # Brett viel zu klein (Balken, Kante): eigenes Schildchen davor
 		k = 1.0
 	elif b.has_area():
@@ -294,7 +302,9 @@ func _einpassen(g: Dictionary) -> void:
 		_schaerfen(e, k)
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
-		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
+		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, p[1].z if g.hell else z + 0.022)
+	if g.hell:
+		return
 	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
 		if is_instance_valid(g.papier):
 			g.papier.queue_free()
