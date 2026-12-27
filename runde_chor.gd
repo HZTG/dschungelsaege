@@ -196,7 +196,7 @@ func fenster(body: Node) -> void:
 	var j: String = runde.wuchs.jahr()
 	if j != "":
 		g.kachel(r, "eck_jahr_" + j, g.GOLD, runde.wuchs.ARTEN[j][0], runde.wuchs.ARTEN[j][1], [])
-	for p in O.plan(main.season):
+	for p in O.jetzt(main):
 		if O.ist_kette(p[0]):
 			continue
 		if runde.hier_gefunden(p[0]):

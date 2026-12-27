@@ -21,7 +21,7 @@ static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 static var FORM := {
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
 	"spaet": {"kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
-	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
+	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1, "orte": [["", 25]]},
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
 	"eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
 	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},

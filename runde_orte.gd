@@ -5,11 +5,13 @@ extends RefCounted
 const GLB := "res://models/runden.glb"
 const GROSS := ["kaugummi", "rad", "rakete", "theater", "klang", "nuss"]
 const KETTEN := ["zapf", "suppe", "loch"]
-const GROSS_ZONEN := [4, 9, 15]
-const KETTEN_ZONEN := [2, 5, 8, 12]
+## Runde 207: Neues gibt es jetzt über die ganze Runde verteilt. Wer noch in einer Runde von davor steckt, behält deren Zonen (ALT)
+const GROSS_ZONEN := [5, 11, 17]
+const KETTEN_ZONEN := [2, 8, 14, 20]
 ## Drei Orte, die sich an die Runde davor erinnern (runde_erinnern.gd). Jede Runde in anderen Zonen
 const ERINNERN := ["altlager", "museum", "kenner"]
-const ERINNERN_ZONEN := [[3, 7, 11], [6, 10, 13], [3, 10, 14]]
+const ERINNERN_ZONEN := [[3, 9, 16], [4, 12, 24], [3, 10, 16]]
+const ALT := [[4, 9, 15], [2, 5, 8, 12], [[3, 7, 11], [6, 10, 13], [3, 10, 14]]]
 ## Update 198: weit hinten steht in jeder neuen Runde auch etwas Neues (ecken_neu4.gd)
 const SPAET := ["leuchtturm", "uboot", "drache", "klavier"]
 const SPAET_ZONEN := [18, 22]
@@ -35,24 +37,34 @@ const TIPPS := [
 
 
 ## [[Art, Zone]] für diese Runde. In Runde 1 leer
-static func plan(runde: int) -> Array:
+static func plan(runde: int, alt := false) -> Array:
 	var aus := []
 	if runde < 2:
 		return aus
+	var zonen: Array = ALT if alt else [GROSS_ZONEN, KETTEN_ZONEN, ERINNERN_ZONEN]
 	for i in gross(runde).size():
-		aus.append([gross(runde)[i], GROSS_ZONEN[i]])
-	for i in KETTEN_ZONEN.size():
-		aus.append(["%s%d" % [kette(runde), i + 1], KETTEN_ZONEN[i]])
+		aus.append([gross(runde)[i], zonen[0][i]])
+	for i in 4:
+		aus.append(["%s%d" % [kette(runde), i + 1], zonen[1][i]])
 	for i in ERINNERN.size():
-		aus.append([ERINNERN[(i + runde - 2) % 3], ERINNERN_ZONEN[(runde - 2) % 3][i]])
+		aus.append([ERINNERN[(i + runde - 2) % 3], zonen[2][(runde - 2) % 3][i]])
 	for i in SPAET_ZONEN.size():  # Runde 2 und 3 je zwei neue, danach tauschen sie die Zonen
 		aus.append([SPAET[((runde - 2) * 2 + (i + (runde - 2) / 2) % 2) % SPAET.size()], SPAET_ZONEN[i]])
 	return aus
 
 
-## In welcher Zone steht das in dieser Runde? 0 = gar nicht
-static func zone_von(art: String, runde: int) -> int:
-	for p in plan(runde):
+## Was in der laufenden Runde gilt: beim Start aufgeschrieben (prog.runde.orte), so verschiebt ein Update später nichts mehr.
+## Steht dort nichts, hat die Runde vor Runde 207 angefangen
+static func jetzt(main: Node) -> Array:
+	var r = main.prog.get("runde")
+	if r is Dictionary and r.has("orte") and int(r.get("nr", 0)) == main.season:
+		return r.orte.map(func(e): return [str(e[0]), int(e[1])])
+	return plan(main.season, true)
+
+
+## In welcher Zone steht das? 0 = gar nicht
+static func zone_von(art: String, orte: Array) -> int:
+	for p in orte:
 		if p[0] == art:
 			return p[1]
 	return 0
@@ -75,9 +87,9 @@ static func ist_kette(art: String) -> bool:
 
 
 ## Setzt die Dinge der Runde auf Plätze, ohne die seltenen Orte zu verdrängen
-static func legen(arten: PackedStringArray, runde: int, je_zone: int, selten: Array) -> PackedStringArray:
+static func legen(arten: PackedStringArray, orte: Array, je_zone: int, selten: Array) -> PackedStringArray:
 	var aus := arten.duplicate()
-	for e in plan(runde):
+	for e in orte:
 		var ab: int = (int(e[1]) - 1) * je_zone
 		var frei := range(ab, aus.size()).filter(func(i): return not aus[i] in selten and not NAMEN.has(aus[i]))
 		if frei[0] >= ab + je_zone:  # beide Plätze sind selten: das Gold zieht um, Chor und Opa nennen ja diese Zone
