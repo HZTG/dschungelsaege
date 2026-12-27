@@ -588,6 +588,7 @@ var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
 var helpers: Array = [0, 0, 0, 0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
 var helper_root: Node3D           # sichtbare Helfer im Camp
+var auktion_offen := 0.0    # Host: verkauft, aber der Hammer fällt erst noch
 var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
@@ -7120,6 +7121,7 @@ func req_hello(v: int, pname: String) -> void:
 	p.set_meta("drin", true)
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
+	_tagesgabe(id)
 	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
 		waechter.exp_stand.rpc_id(id, 0.0, false)
 
@@ -8129,7 +8131,9 @@ func req_auction() -> void:
 		mult = 0.95 + 0.2 * clampf(n / float(maxi(1, bag_cap(sender))), 0.0, 1.0)
 	if spiel:
 		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
+	auktion_offen += val * mult  # wird mitgespeichert, falls das Spiel vor dem Hammer zugeht
 	await get_tree().create_timer(6.0).timeout
+	auktion_offen = maxf(0.0, auktion_offen - val * mult)
 	if not in_game:
 		return
 	money += val * mult
@@ -8580,7 +8584,7 @@ func spielstand() -> Dictionary:
 		if t_zone[fi] != 0 and t_zone[fi] <= MAX_ZONE:
 			felled.append(fi)
 		fi = t_state.find(1, fi + 1)
-	return {"version": 4, "map": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+	return {"version": 4, "map": 2, "money": money + auktion_offen, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
@@ -8591,6 +8595,7 @@ func spielstand() -> Dictionary:
 
 
 func load_game() -> void:
+	auktion_offen = 0.0
 	var gelesen: Dictionary = SPEICHER.lesen(save_path)
 	SPEICHER.aufraeumen(save_path)
 	var data: Dictionary = gelesen.daten
@@ -10264,6 +10269,8 @@ func neue_runde_los() -> void:
 	drop_zone.clear()
 	for peer in carry_list.keys():
 		_set_carry_list(peer, [])
+	holz2.neue_runde()
+	laster.neue_runde()
 	ship = {}
 	sync_ship.rpc(ship)
 	grossmomente.beenden()  # sonst stehen die Bäume mitten im Moment wieder da
@@ -10519,7 +10526,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10566,6 +10573,7 @@ func _einstellungen_lesen() -> void:
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 		if not mobile and not cf.has_section_key("einstellungen", "sens_fest"):  # bis 209 hing das Maus-Tempo an der Bildschirm-Größe: fühlt sich nach dem Update gleich an
 			var schirm := Vector2(DisplayServer.screen_get_size()) * (1.0 if cfg.vollbild else 0.8)
+			cfg.sens_pad = cfg.sens  # der rechte Stick hing nie daran
 			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
@@ -11000,6 +11008,8 @@ func _apply_bindings() -> void:
 	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z], ["holztafel", KEY_Y], ["ab_stampf", KEY_QUOTELEFT], ["ab_wut", KEY_0], ["ab_riese", KEY_MINUS], ["schleichen", KEY_CTRL]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
 		if not cfg.keys.has(neu[0]) and "k:%d" % neu[1] in cfg.keys.values():
 			InputMap.action_erase_events(neu[0])
+	if not cfg.keys.has("drehen") and cfg.keys.keys().any(func(a): return cfg.keys[a] == "k:%d" % KEY_R and not str(a).begins_with("ab_")):  # sonst dreht seine Bauen-Taste nur noch
+		InputMap.action_erase_events("drehen")
 	for action in cfg.keys:
 		if not InputMap.has_action(action):
 			continue
@@ -11226,6 +11236,8 @@ func _fill_settings() -> void:
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Wisch-Tempo" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			if not mobile and not Input.get_connected_joypads().is_empty():
+				_settings_slider(g, "Tempo rechter Stick", "sens_pad", 0.2, 3.0, 0.05, "x")
 			if not mobile:
 				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
@@ -11284,7 +11296,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "maus_um", "zoom", "knopf", "vibr",
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -15339,18 +15351,29 @@ func _prog_day_check() -> void:
 	var today := _today()
 	_ensure_orders()
 	if prog.lday != today:
-		var yesterday := Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+		var yesterday := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_system()) + int(Time.get_time_zone_from_system().bias) * 60 - 86400)  # Ortszeit wie _today()
 		prog.streak = (int(prog.streak) + 1) if prog.lday == yesterday else 1
 		prog.lday = today
 		var day := (int(prog.streak) - 1) % 7 + 1
 		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
+		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": []}
 		for peer in _all_peers():
-			_give(peer, item, 1 if day < 7 else 2)
+			_tagesgabe(peer)
 		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
+
+
+## Host: der Tages-Gegenstand für einen Spieler, auch wer später am Tag dazukommt, genau einmal
+func _tagesgabe(peer: int) -> void:
+	var g: Dictionary = prog.get("tagesgabe", {})
+	var wer := _pname(peer)
+	if g.is_empty() or g.tag != _today() or wer in g.wer or not ITEMS.has(g.ding):
+		return
+	prog["tagesgabe"] = g.merged({"wer": g.wer + [wer]}, true)
+	_give(peer, g.ding, int(g.n))
 
 
 func _all_peers() -> Array:

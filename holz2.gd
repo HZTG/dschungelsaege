@@ -1279,3 +1279,22 @@ func sync_neu(id: int) -> void:
 func start_host() -> void:
 	ritz_alle(main.prog.get("ritz", {}))
 	_turm_senden()
+
+
+## Host, neue Runde: Holz aus der alten Runde wäre jetzt ein Vermögen wert (Karren, Riesenstämme, Gepäck von Freunden, die weg sind)
+func neue_runde() -> void:
+	for pid in karren:
+		karre_liste.erase(pid)
+		karren[pid].riese = -1
+		_karre_senden(pid)
+	karre_liste.clear()
+	for id in riesen.keys():
+		riese_weg.rpc(id, false)
+	var weg := {}
+	for nm in main.prog.get("mitnahme", {}):
+		var d: Dictionary = main.prog.mitnahme[nm].duplicate()
+		d.erase("sack")
+		d.erase("karre")
+		if not d.is_empty():
+			weg[nm] = d
+	main.prog["mitnahme"] = weg

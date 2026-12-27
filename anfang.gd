@@ -504,28 +504,31 @@ func _opa_arm(arm: float, axt: float, griff := 0.0) -> void:
 	a.position = opa.hand + Vector3(0, 0, -0.03) - a.basis.y * griff
 
 
+var opa_zu := []  # Host: zu diesen Spielern ist Opa gerade unterwegs
+
+
 ## Host (beute.on_fell): dein erster dicker Baum liegt. Opa bringt seine Axt.
 func dick(sender: int, idx: int) -> void:
 	if main.t_size[idx] != 2:
 		return
 	var d: Dictionary = main.beute.daten(main._pname(sender))
-	if d.get("opa", false):
+	if d.get("opa", false) or sender in opa_zu:
 		return
-	d["opa"] = true
+	opa_zu.append(sender)  # gemerkt wird erst die Übergabe: geht das Spiel vorher zu, kommt er beim nächsten dicken Baum
 	if main.prog.has("anfang"):
 		main.prog.anfang["offen"] = false
 	var warte := maxf(BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
 	opa_frei = Time.get_ticks_msec() + int((warte + OPA_WEG + 1.0) * 1000.0)
 	await get_tree().create_timer(warte).timeout
 	if not main.in_game:
+		opa_zu.erase(sender)
 		return
 	opa_kommt.rpc(sender, main.tree_pos(idx))
 	await get_tree().create_timer(GABE).timeout
-	if not main.in_game:
+	opa_zu.erase(sender)
+	if not main.in_game or main._player(sender) == null:  # inzwischen gegangen: beim nächsten dicken Baum
 		return
-	if main._player(sender) == null:  # inzwischen gegangen: beim nächsten dicken Baum
-		d.erase("opa")
-		return
+	d["opa"] = true
 	main.beute.opas_axt(sender)
 
 
