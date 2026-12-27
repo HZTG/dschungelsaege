@@ -1,1 +1,1 @@
-[{"name":"r2","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=26 --simrunden=3 --simstand=res://r1test.json"}]
+[{"name":"buch","bild":true,"minuten":20,"args":"--host --shot --spass=sammelbuch --posen=sammelbuch,sammelbuch_fehlt --nohud"},{"name":"buchh","bild":true,"minuten":20,"args":"--host --mobile --shot --handybild --spass=sammelbuch --posen=sammelbuch,sammelbuch_fehlt"}]

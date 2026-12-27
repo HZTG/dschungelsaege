@@ -28,6 +28,8 @@ const TIPPS := {
 		"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 		"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 		"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
+		"Tipp: Im Rucksack-Fenster gibt es ein Sammelbuch. Fehlt dir etwas, dann steht dort, wo du suchen musst.",
+		"Tipp: Für viele Ausbauten brauchst du auch Holz im Lager. Trag Stämme in den Kreis vor dem Holzlager, die Ziel-Karte sagt dir, wie viel noch fehlt.",
 		"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
