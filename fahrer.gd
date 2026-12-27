@@ -572,6 +572,12 @@ func selbsttest() -> Array:
 	main.local_player.global_position = Vector3(-20, 0, 262)
 	_platz_machen()
 	d().wald = [[2, 50.0], [2, 50.0]]
+	var affe: Node3D = main.monkeys[0].node
+	var affe_alt := affe.position
+	affe.position = WEG.ort(60.0).origin   # Affen auf dem Weg halten ihn nicht auf
+	PhysicsServer3D.body_set_state(affe.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, affe.global_transform)
+	if L.steckt(WEG.ort(60.0)):
+		f.append("fahrer hängt an einem Affen: %s" % L.im_weg)
 	var phasen := []
 	var m0: float = main.money
 	var meist := 0
@@ -602,7 +608,8 @@ func selbsttest() -> Array:
 	if meist != 1 + BRUCH + 2 or not L.ladung().is_empty() or main.money <= m0 or not d().wald.is_empty():
 		f.append("fahrer ladung %d, Rest %d, %s Geld" % [meist, L.ladung().size(), main.fmt(main.money - m0)])
 	if L.node.position.distance_to(stand.position) > 0.1 or L.helfer >= 0 or sek > FAHRT + RUHE:
-		f.append("fahrer heim %s nach %.0f s" % [L.node.position, sek])
+		f.append("fahrer heim %s nach %.0f s, im Weg: %s, frei %s, steht %s" % [L.node.position, sek, L.im_weg, frei, _steht_wer(WEG.ort(minf(float(d().s) + 6.0, WEG.n() - 1)))])
+	affe.position = affe_alt
 	print("FAHRER Runde in %.0f s, %d Stämme, %s Geld" % [sek, meist, main.fmt(main.money - m0)])
 	# Spieler hat Vorrang, danach bringt er den Laster auf der Spur zurück
 	d().ph = HIN

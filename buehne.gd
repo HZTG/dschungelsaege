@@ -63,7 +63,7 @@ func satz() -> String:
 	var st := stufe()
 	if st >= TEILE.size():
 		return tr("Eure Bühne ist fertig: %d Band-Sterne!") % sterne()
-	return tr("Eure Band hat %d Sterne. Bei %d baut Fritz an der Bühne weiter.") % [sterne(), maxi(int(TEILE[st][0]), sterne())]
+	return tr("Eure Band hat %d Sterne. Bei %d baut Fritz an der Bühne weiter.") % [sterne(), maxi(int(TEILE[st][0]), sterne())] + (" " + fk.waldlieder.vorschau() if fk.waldlieder.vorschau() != "" else "")
 
 
 # ---------------------------------------------------------------- Host

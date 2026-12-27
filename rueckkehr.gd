@@ -343,6 +343,7 @@ func neue() -> Array:
 	return [["x_lichtung", "Geheime Orte", mini(ecken_n, maxi(main.draussen.ecken.zahl_gefunden(), int(p.get("eck", {}).get("best", 0)))), ecken_n, "Im Wald leuchtet ein Fragezeichen, wenn einer in der Nähe ist."],
 		["f_sprechen", "Geschichten der Zonen-Leute", range(1, main.MAX_ZONE + 1).filter(func(z): return fk.zonenleute.fertig(z)).size(), main.MAX_ZONE, "In jeder Zone braucht jemand Hilfe."],
 		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
+		["mu_trommel", "Band", fk.bandbuch.geschafft()[0], fk.bandbuch.geschafft()[1], "Spielt jedes Lied mit mindestens drei Sternen. Im Band-Buch neben der Bühne steht, was fehlt."],
 		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
 		["katze", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
 		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
