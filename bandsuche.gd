@@ -790,6 +790,8 @@ func naechstes() -> Array:
 		return [tr("Der Bandwagen ist bereit. Fahrt mit der Band zu einem Rastlager im Wald."), fk.bandtour.node.global_position]
 	if fk.buehne.offen() and fk.buehne.stufe() < fk.buehne.TEILE.size():
 		return [fk.buehne.satz(), Vector3.INF]
+	if fk.buehne.stufe() >= fk.buehne.TEILE.size() and not fk.bandbuch.naechstes().is_empty():  # Runde 207: das Buch führt weiter
+		return fk.bandbuch.naechstes()
 	return [tr("Öffnet die nächste Zone. Dort spielt jemand ein neues Lied.") if z < main.MAX_ZONE else tr("Eure Band kann jetzt alles. Spielt einfach, worauf ihr Lust habt."), Vector3.INF]
 
 

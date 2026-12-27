@@ -184,8 +184,8 @@ func _bauen() -> void:
 	if main.mobile:  # links läuft der Daumen
 		knopf.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		knopf.offset_left = -90
-		knopf.offset_top = 215
-		knopf.offset_bottom = 265
+		knopf.offset_top = 262  # unter der Sprechblase der Fee
+		knopf.offset_bottom = 312
 	knopf.pressed.connect(func(): req_zurueck.rpc_id(1))
 	main.ui_root.add_child(knopf)
 

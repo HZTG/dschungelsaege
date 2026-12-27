@@ -165,13 +165,18 @@ func _wald_neu() -> void:
 	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m, "best": maxi(e.zahl_gefunden(), int(e.daten().get("best", 0)))}
 	d().nr = main.season
 	d().v = 2
+	d().orte = Orte.plan(main.season)
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
-		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
+		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr." if saison < 5 else "Der Wald hat sich verändert! Irgendwo steht wieder etwas Großes. Der Runden-Chor am Platz weiß mehr.")
 	await get_tree().create_timer(14.0).timeout
 	if main.in_game and main.season == saison:
 		wuchs.ansagen()
+	await get_tree().create_timer(16.0).timeout
+	var freunde: int = range(1, main.MAX_ZONE + 1).filter(main.funktionen.zonenleute.ruft).size() if main.in_game and main.season == saison else 0
+	if freunde > 0:
+		main._send_team(0, "Post für euch! %d alte Freunde brauchen euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz." % freunde)
 
 
 ## Host: in Update 179 stand hier noch eine Kuckucksuhr. Wer sie gefunden hat, behält sein Andenken als Kaugummi-Gustav
@@ -193,6 +198,7 @@ func _nachholen() -> void:
 			e.daten().x.erase(str(i))
 	d().nr = main.season
 	d().v = 2
+	d().erase("orte")
 	insel.sync()
 
 
@@ -559,6 +565,14 @@ func _selbsttest_wald() -> Array:
 	e.daten().f["3"] = 2
 	main.season = 2
 	neu()
+	if Orte.jetzt(main) != Orte.plan(2) or Orte.zone_von("zapf4", Orte.jetzt(main)) != 20:
+		f.append("runde orte aufgeschrieben")
+	d().erase("orte")  # so sieht eine Runde aus, die vor dem Update angefangen hat: alles bleibt, wo es war
+	if Orte.zone_von("zapf4", Orte.jetzt(main)) != 12 or Orte.plan(2, true).map(func(p): return p[0]) != Orte.plan(2).map(func(p): return p[0]):
+		f.append("runde alte orte")
+	d().orte = JSON.parse_string(JSON.stringify(Orte.plan(2)))
+	if Orte.jetzt(main) != Orte.plan(2):
+		f.append("runde orte geladen")
 	if int(d().alt["1"].n) != 1 or e.zahl_gefunden() != 0 or e.marken().size() != 1 or int(d().nr) != 2:
 		f.append("runde wald neu %s" % [d()])
 	for r in [2, 3, 4]:
@@ -575,9 +589,9 @@ func _selbsttest_wald() -> Array:
 	e._abraeumen()
 	main.prog["eck"] = {"s": 5, "f": {}, "x": {}, "m": []}
 	d().nr = 0
+	main.season = 2
 	var i: int = Array(e.mischen(5, 2)).find("kaugummi")
 	e.daten().f = {str(i): 2, "49": 2}
-	main.season = 2
 	_nachholen()
 	d().andenken = ["rad", "uhr"]
 	d().alt = {"1": {"n": 3}, "2": {"was": ["uhr"]}}
