@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 206  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 207  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -5951,6 +5951,18 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
+		if mobile:
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+		else:
+			_auto_quali(delta, get_window().has_focus())
+	_band_anim(delta)
+	var ruhe: RefCounted = funktionen.bandheld.ruhe if funktionen else null
+	if ruhe:  # Runde 208: solange ich in der Band spiele, kommt der Rest nur ab und zu dran
+		delta = ruhe.main_dran(delta)
+		if delta < 0.0:
+			return
+	var band_ruhe: bool = ruhe != null and ruhe.an
 	price_acc += delta
 	if price_acc > 1.0:
 		price_acc = 0.0
@@ -5965,16 +5977,12 @@ func _process(delta: float) -> void:
 	if in_game:
 		_workers_visual(get_process_delta_time())
 	licht_dt += delta
-	if licht_dt >= ((0.25 if int(cfg.quality) > 0 else 1.0) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > 0.001:  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else 1.0) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
-	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
-		if mobile:
-			tempo.takten(delta)
-			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
-		else:
-			_auto_quali(delta, get_window().has_focus())
+	if mobile and in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		tempo.takten(delta)
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
@@ -5983,12 +5991,13 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if compass and in_game and (not mobile or Engine.get_process_frames() % 2 == 0):
+	if compass and in_game and not band_ruhe and (not mobile or Engine.get_process_frames() % 2 == 0):
 		compass.queue_redraw()
 	_heat_tick(delta)
 	_lan_tick(delta)
-	_stream_chunks(delta)
-	_update_bodies(delta)
+	if not band_ruhe:
+		_stream_chunks(delta)
+		_update_bodies(delta)
 	_footprints_tick()
 	_update_pings()
 	_animate_menu(delta)
@@ -6016,7 +6025,6 @@ func _process(delta: float) -> void:
 			_animate_monkey(m, delta)
 	_ents_anim(delta)
 	_koenig_anim(delta)
-	_band_anim(delta)
 	_radio_out_tick()
 	_jz_tick(delta)
 	_insel_tick(delta)
@@ -6030,7 +6038,7 @@ func _process(delta: float) -> void:
 		event_left = maxf(0.0, event_left - delta)
 	_local_auto(delta)
 	hud_acc += delta
-	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
+	if not band_ruhe and (not mobile or hud_acc >= 0.05):  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
 		_update_hud(hud_acc)
 		hud_acc = 0.0
 	overlay_acc += delta
@@ -8152,7 +8160,7 @@ func sync_temples(r: PackedByteArray) -> void:
 
 func _server_tick(delta: float) -> void:
 	autosave_acc += delta
-	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()):
+	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()) and not funktionen.bandheld.ruhe.wartet(autosave_acc):
 		autosave_acc = 0.0
 		save_game()
 	if double_until > 0.0:
@@ -10501,6 +10509,10 @@ func _auto_quali(delta: float, aktiv: bool) -> void:
 	notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
 
 
+func schatten_weit() -> float:
+	return ([0.0, 25.0, 30.0, 50.0] if mobile else [0.0, 40.0, 45.0, 90.0])[int(cfg.quality)]
+
+
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
@@ -10541,7 +10553,7 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = ([0.0, 25.0, 30.0, 50.0] if mobile else [0.0, 40.0, 45.0, 90.0])[q]  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
+		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
@@ -16276,7 +16288,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17521,7 +17533,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for e in juke.lib:
 				var ent: Dictionary = e
-				var sub: String = str(ent.get("k", ""))
+				var sub: String = funktionen.waldlieder.bibliothek(str(ent.t), str(ent.get("k", "")))
 				if juke.has_file(str(ent.get("f", ""))):
 					var fp: String = juke.DIR + str(ent.f).get_file()
 					_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))

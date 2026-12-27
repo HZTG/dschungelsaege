@@ -31,7 +31,7 @@ func selbsttest() -> Array:
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
-	for z in range(1, 26):  # Update 198
+	for z in fk.waldlieder.ALLE_LIEDER:  # Update 198 aus dem Wald, Runde 207 dazu Fritz' Shanty
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
@@ -94,6 +94,24 @@ func selbsttest() -> Array:
 	var l := bestenliste(t)
 	if l.size() != 2 or int(l[0][2]) != 8000 or int(l[0][1]) != 5 or int(l[1][2]) != 5000 or int(l[1][1]) != 4:
 		f.append("bandheld: Tafel %s" % str(l))
+	ergebnis(77, t, SATZ.TIKI, 80, 100, 90, 9000, true)
+	ergebnis(77, t, SATZ.FRITZ, 100, 100, 100, 7000, true)   # Runde 208: weniger Punkte, mehr Sterne: beides bleibt
+	ergebnis(ich, t, SATZ.FRITZ, 100, 100, 100, 100, true)
+	l = bestenliste(t)
+	if int(l[0][2]) != 9000 or int(l[0][1]) != 5 or int(l[1][2]) != 5000 or int(l[1][1]) != 5:
+		f.append("bandheld: Sterne verloren %s" % str(l))
+	var hak := BN.Lauf.new([[1000, 0, 0, false, -1, 60, 100, false], [1300, 1, 0, false, -1, 60, 100, false]])
+	hak.lauf(980.0)   # dann hängt das Bild 380 ms, beide Finger waren trotzdem richtig
+	if hak.druck(0, 1360.0)[0] != "perfekt" or hak.druck(1, 1360.0)[0] != "perfekt" or not hak.lauf(1360.0).is_empty() or hak.druck(0, 1362.0)[0] != "leer":
+		f.append("bandheld: ein Haken kostet Treffer")
+	var vor: int = main.juke.jetzt()
+	var schl: int = main.juke.start_ms
+	bahnen[77] = {"l": null, "key": schl}
+	verschieben(5000)
+	if absi(main.juke.jetzt() - vor + 5000) > 60 or bahnen[77].key != schl + 5000 or int(lied_da[1]) != schl + 5000:
+		f.append("bandheld: nach der Pause springt das Lied")
+	verschieben(-5000)
+	bahnen.erase(77)
 	var trink: float = (main.money - geld) / fk.preis(fk.bandhut.lohn(main.unlocked_zone)) / main.draussen.insel.runde.tempo()  # Runde 204: Trinkgeld, aber wenig
 	main.money = geld
 	if trink < 0.5 or trink > 3.0:
@@ -327,6 +345,12 @@ func _zu_zweit() -> void:
 			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
 				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
 	print("BAHNZWEI %s wer=%s Zauber=%d Bilder=%d gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), zauber.n, zauber.bilder.size(), str(gesehen), str(main.prog.get("bandheld", {}))])
+	var war := str(lied_da[0])  # Runde 207: der Gast drückt "Noch einmal", beide hören dasselbe Lied und lesen seinen Namen
+	await warte.call(1.6)
+	if not host:
+		fk.bandwahl.druecken(0)
+	await warte.call(2.4)
+	print("BAHNZWEI %s nochmal=%s Satz=%s" % ["Host" if host else "Gast", main.juke.playing and main.juke.title == war, fk.bandwahl.text])
 	await warte.call(4.0)
 	if not host:
 		req_weg.rpc_id(1)

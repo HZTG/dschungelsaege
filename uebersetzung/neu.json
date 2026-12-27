@@ -1,13 +1,7 @@
-{
- "version": 206,
- "de": [
-  "Band- und Spaß-Sachen kommen jetzt auch noch, wenn das Rathaus schon steht.",
-  "Vor der Bühne könnt ihr einen bunten Tanzboden mit Glitzerkugel bauen.",
-  "Große Konzerte gibt es immer wieder, und alle Freunde werden dazu eingeladen."
- ],
- "en": [
-  "Band and fun things now keep coming after the town hall has been built.",
-  "You can build a colourful dance floor with a mirror ball in front of the stage.",
-  "Big concerts now come back again and again, and all your friends get invited."
- ]
-}
+{"version": 208,
+ "de": ["In der Band hat jetzt die Bühne Vorrang: weniger Ruckeln, und kein Treffer geht verloren.",
+        "Am Handy läuft der Wald flüssiger. Nach einem Anruf geht das Lied dort weiter, wo du warst.",
+        "Fünf Sterne bleiben immer. Zu dritt klappt der Band-Zauber, auch wenn einer übt."],
+ "en": ["In the band the stage now comes first: less stutter, and no hit gets lost.",
+        "On the phone the forest runs smoother. After a call the song goes on where you were.",
+        "Five stars always stay. With three players band magic works even if one is learning."]}
