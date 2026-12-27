@@ -1206,6 +1206,32 @@ func sofort(p: Vector3) -> void:
 
 
 func posen() -> void:
+	if OS.has_environment("PROBE"):
+		var b0 := bild_pose(1, "weg")
+		var e0: Environment = main.env_res
+		var reset := func():
+			main.sun.visible = true
+			e0.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+			e0.fog_enabled = true
+			e0.adjustment_enabled = true
+			e0.tonemap_mode = Environment.TONE_MAPPER_AGX
+		var faelle := {"alles": func(): pass, "ohnesonne": func(): main.sun.visible = false, "ohneamb": func(): e0.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED,
+			"ohnefog": func(): e0.fog_enabled = false, "ohneadj": func(): e0.adjustment_enabled = false, "linear": func():
+				e0.adjustment_enabled = false
+				e0.tonemap_mode = Environment.TONE_MAPPER_LINEAR, "nackt": func():
+				e0.adjustment_enabled = false
+				e0.fog_enabled = false
+				e0.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+				e0.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED, "nacktamb": func():
+				e0.adjustment_enabled = false
+				e0.fog_enabled = false
+				e0.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+				main.sun.visible = false}
+		for f in faelle:
+			main.shot_posen.append(["p_" + f, func():
+				await _bild(b0)
+				reset.call()
+				faelle[f].call()])
 	if "--feuerbild" in OS.get_cmdline_user_args():
 		main.shot_posen.append(["feuer", _bild.bind([main.FIRE_POS + Vector3(3.6, 0, 3.0), main.FIRE_POS])])
 		var vd: Vector3 = main._flat(main.CENTER - main.VULKAN_POS).normalized()
