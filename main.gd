@@ -3265,7 +3265,7 @@ func tree_teile(i: int) -> Array:
 	var h := tree_h(i)
 	var p := tree_pos(i)
 	var rot := Basis(Vector3.UP, t_rot[i])
-	var cols := _tree_colors(i)
+	var cols: Array = _tree_colors(i).map(func(c): return c.srgb_to_linear())  # Farben je Instanz rechnet Godot nicht selbst um, sonst wirken sie blass
 	if t_state[i] > 1:
 		return []
 	if t_state[i] == 1:
