@@ -221,6 +221,7 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server() and main.juke.playing and not b.wer.is_empty():
 		_neues_lied()
 	if headless or not b.spiele or not b.ruhe.an:
+		karten.clear()  # sonst steht die alte Karte beim nächsten Lied noch da
 		return
 	_bauen()
 	var ba = b.bahnen.get(main._my_id())

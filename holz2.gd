@@ -947,13 +947,16 @@ func req_karre_verkauf() -> void:
 	if lst.is_empty() and rid < 0:
 		return
 	var raw := 0.0
+	var riese := 0.0
 	for l in lst:
 		raw += float(l[1]) * main.market_f(int(l[0]))
 	if rid >= 0 and riesen.has(rid):
-		raw += float(riesen[rid].val) * main.market_f(int(riesen[rid].zone))
+		riese = float(riesen[rid].val) * main.market_f(int(riesen[rid].zone))
 		riese_weg.rpc(rid, true)
 	karren[s].riese = -1
-	var earned: float = main.holzhof.ankunft(s, maxi(1, lst.size()), raw * main.sell_mult(s), "karre", main._player(s).global_position if main._player(s) else main.station_pos.muehle)  # Update 105
+	var earned: float = main.holzhof.ankunft(s, lst.size(), raw * main.sell_mult(s), "karre", p.global_position) if not lst.is_empty() else 0.0  # Update 105
+	if riese > 0.0:  # einzeln: der Riesenstamm wird auch verkauft, wenn der Hebel auf EINLAGERN steht
+		earned += main.holzhof.ankunft(s, 1, riese * main.sell_mult(s), "riese", p.global_position)
 	main.money += earned
 	main._stat(s, "geld", earned)
 	main._stat(s, "holz", lst.size())
@@ -1279,3 +1282,29 @@ func sync_neu(id: int) -> void:
 func start_host() -> void:
 	ritz_alle(main.prog.get("ritz", {}))
 	_turm_senden()
+
+
+## Host, neue Runde: Holz aus der alten Runde wäre jetzt ein Vermögen wert (Karren, Riesenstämme, Gepäck von Freunden, die weg sind)
+func neue_runde() -> void:
+	for pid in karren:
+		karre_liste.erase(pid)
+		karren[pid].riese = -1
+		_karre_senden(pid)
+	karre_liste.clear()
+	main.prog["turm"] = []
+	_turm_senden()
+	if int(main.prog.get("nest", {}).get("n", 0)) > 0:
+		main.prog.nest["n"] = 0
+	for m in main.monkeys:  # auch geklautes Holz
+		m.hold = false
+		m["nest"] = false
+	for id in riesen.keys():
+		riese_weg.rpc(id, false)
+	var weg := {}
+	for nm in main.prog.get("mitnahme", {}):
+		var d: Dictionary = main.prog.mitnahme[nm].duplicate()
+		d.erase("sack")
+		d.erase("karre")
+		if not d.is_empty():
+			weg[nm] = d
+	main.prog["mitnahme"] = weg

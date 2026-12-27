@@ -304,6 +304,7 @@ func _fest_vis(t: float, delta: float) -> void:
 				var sm := StandardMaterial3D.new()
 				sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+				main.nah_ausblenden(sm)
 				sn.material_override = sm
 				sn.position = FEST + Vector3(0, 12, 2)
 				main.add_child(sn)

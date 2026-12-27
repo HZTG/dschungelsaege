@@ -12,6 +12,7 @@ var logs: Control
 var buffs: Control
 var quests: Control         # zielkarte.gd: das eine nächste Ziel und wofür man spart
 var ring: Control
+var ring_sb: StyleBoxFlat
 var kreuz: Control
 var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
 var pill: HBoxContainer
@@ -51,6 +52,7 @@ const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg n
 const LEISTE_B := 74.0
 const CODE_S := 180.0       # so lange nach dem Start steht der Freunde-Code im Bild
 const LEISTE_S := 300.0     # so lange bleibt die Leiste unten links auch im Wald da
+const LOGS_B := 180.0       # so breit sind Rucksack- und Level-Balken
 const NACH_S := 8.0         # so lange bleiben Rucksack, Level und Leiste nach einer Änderung noch stehen
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
@@ -133,6 +135,11 @@ func _bau() -> void:
 		m.ui_root.move_child(root, m.overlay_layer.get_index())  # Fenster liegen darueber
 	# Geld pro Minute neben dem Geld
 	rate_lbl = m._lbl(m.money_label.get_parent(), 20, GRUEN)
+	if not m.mobile:
+		m.stats_panel.custom_minimum_size.x = 370.0  # immer gleich breit, sonst zuckt es bei jeder Zahl
+		m.bag_bar.custom_minimum_size.x = LOGS_B
+		m.xp_bar.custom_minimum_size.x = LOGS_B
+	m.stats_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	m.money_label.add_theme_font_size_override("font_size", 38)
 	m.hud_coin.custom_minimum_size = Vector2(40, 40)
 	m.bag_lbl.add_theme_font_size_override("font_size", 20)
@@ -164,19 +171,25 @@ func _bau() -> void:
 	quests.bauen()
 	quests.offset_left = -14
 	quests.offset_right = -14
-	quests.offset_top = 66
-	# Uhr oben rechts
+	quests.offset_top = 60
+	quests.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Uhr oben rechts, im selben Kästchen wie Ort und Zeit (info_label)
 	uhr = Control.new()
 	uhr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	uhr.offset_left = -58
-	uhr.offset_right = -14
-	uhr.offset_top = 12
-	uhr.offset_bottom = 56
+	uhr.offset_left = -54
+	uhr.offset_right = -20
+	uhr.offset_top = 13
+	uhr.offset_bottom = 47
 	uhr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	uhr.draw.connect(_uhr_draw)
 	root.add_child(uhr)
-	m.info_label.offset_right = -66
-	m.info_label.offset_top = 19
+	m.info_label.offset_right = -14
+	m.info_label.offset_top = 10
+	if not m.mobile:
+		var ks: StyleBoxFlat = m.hud_sb(6)
+		ks.content_margin_left = 14
+		ks.content_margin_right = 46
+		m.info_label.add_theme_stylebox_override("normal", ks)
 	m.info_label.modulate.a = 1.0
 	m.info_label.add_theme_font_size_override("font_size", 21)
 	if m.mobile:  # oben rechts ist die Knopf-Reihe (touch.gd): Uhrzeit und Aufgaben rutschen darunter
@@ -192,6 +205,7 @@ func _bau() -> void:
 	leiste.offset_top = -92
 	leiste.offset_bottom = -10
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leiste.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	leiste.draw.connect(_leiste_draw)
 	leiste.modulate.a = 0.0 if m.mobile else 1.0  # am Handy gibt es dafür Knöpfe (touch.gd)
 	root.add_child(leiste)
@@ -205,11 +219,13 @@ func _bau() -> void:
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	ring.offset_left = -130
-	ring.offset_right = 130
+	ring.offset_left = -160
+	ring.offset_right = 160
 	ring.offset_top = 144 if m.mobile else 58  # Handy: unter den Meldungen
-	ring.offset_bottom = ring.offset_top + 32
+	ring.offset_bottom = ring.offset_top + 50
+	ring.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_sb = m.hud_sb()
 	ring.draw.connect(_ring_draw)
 	root.add_child(ring)
 	# kleines gezeichnetes Fadenkreuz statt "+" (haengt am alten Label, damit Ein-/Ausblenden gleich bleibt)
@@ -225,9 +241,7 @@ func _bau() -> void:
 	pill = HBoxContainer.new()
 	pill.add_theme_constant_override("separation", 8)
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var grund_sb := StyleBoxFlat.new()  # dunkler Grund: über Laub und Brettern gut lesbar
-	grund_sb.bg_color = Color(0.09, 0.06, 0.04, 0.72)
-	grund_sb.set_corner_radius_all(9)
+	var grund_sb: StyleBoxFlat = m.hud_sb()  # dunkler Grund: über Laub und Brettern gut lesbar
 	pill.draw.connect(func(): pill.draw_style_box(grund_sb, Rect2(Vector2.ZERO, pill.size).grow_individual(9, 5, 9, 5)))
 	root.add_child(pill)
 	var kp := PanelContainer.new()
@@ -287,7 +301,7 @@ func _ruhig_tick(dt: float) -> void:
 	m.bag_bar.get_parent().visible = _neulich("holz", n, dt) or n > 0 or auf
 	m.xp_bar.get_parent().visible = _neulich("level", [m.prog.get("lvl", 0), m.prog.get("xp", 0.0)], dt) or auf
 	if not m.mobile and m.local_player:
-		var im_camp: bool = m.zone_at(m.local_player.global_position) == 0
+		var im_camp: bool = m._dist_c(m.local_player.global_position) < m.ZR[0]  # zone_at() kennt kein Camp, dort verschwand die Leiste nach fünf Minuten auch
 		var da: bool = _neulich("fenster", auf, dt) or auf or im_camp or t0 < LEISTE_S or not m.cfg.tafel_auf
 		leiste_a = 1.0 if da else 0.0
 
@@ -327,8 +341,8 @@ func _logs_draw() -> void:
 	if cap > 14:
 		logs.custom_minimum_size.x = 0
 		return
-	var w := 15.0
 	var gap := 3.0
+	var w := 15.0 if m.mobile else LOGS_B / cap - gap
 	logs.custom_minimum_size.x = cap * (w + gap)
 	var voll := n >= cap
 	var puls := 0.5 + 0.5 * sin(t0 * 8.0) if voll else 0.0
@@ -365,13 +379,17 @@ func _aktive_buffs() -> Array:
 	return a
 
 
+var alt_ms := 0
+var alt_bekannt := false   # hat in diesem Spiel schon einmal [Alt] gehalten
+
+
 func _buffs_draw() -> void:
 	var m = main
 	var a := _aktive_buffs()
 	var extra := []
 	if m.is_night():
 		extra.append("Nachtschicht +50 %")
-	buffs.custom_minimum_size.y = (38.0 if not a.is_empty() else 0.0) + (18.0 if not extra.is_empty() else 0.0)
+	buffs.custom_minimum_size.y = (38.0 if not a.is_empty() else 0.0) + (20.0 if not extra.is_empty() else 0.0)
 	var x := 17.0
 	var now := Time.get_ticks_msec()
 	var neu := ""
@@ -381,7 +399,7 @@ func _buffs_draw() -> void:
 		buffs.draw_arc(c, 15.0, -PI / 2, -PI / 2 + TAU * float(e[1]), 32, GOLD, 3.0, true)
 		var tex: Texture2D = m.icon_tex(str(BUFF_ICON.get(e[0], m.funktionen.buff_icon(e[0]) if m.funktionen else "")))
 		if tex:
-			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
+			m.guistil.bild_eng(buffs, tex, Rect2(c - Vector2(10, 10), Vector2(20, 20)))
 		else:
 			var nm: String = buff_name(e[0])
 			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
@@ -391,15 +409,17 @@ func _buffs_draw() -> void:
 	if m.mobile and m.tutor and m.tutor.tafel.visible:
 		neu = ""  # sonst läuft das Feld am Handy unter Lumis Tafel
 	var satz: String = tr(neu) + "!" if neu != "" else ""
-	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
-		satz = tr("[Alt] halten: was ist das?")
-		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
-	# so breit ist das Feld, sonst läuft der Satz hinaus
-	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else x - 17.0  # auch ohne Text: die Tafel ist nie schmaler als ihre Symbole
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		alt_ms = now + 8000
+	elif not a.is_empty() and not m.mobile and not alt_bekannt and now < alt_ms:  # nur kurz nach einer neuen Wirkung und nur, bis man es einmal getan hat
+		satz = tr("[Alt]: Was ist das?")
+		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.88, 0.85))
+	# so breit ist das Feld, sonst läuft der Satz hinaus
+	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 6.0 if satz != "" else x - 17.0  # auch ohne Text: die Tafel ist nie schmaler als ihre Symbole
+	if neu != "":
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 15), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.75, 0.85, 1.0))
 
 
 func buff_name(b: String) -> String:
@@ -473,6 +493,7 @@ func _erklaeren() -> void:
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
 	if alt and not maus_frei and main.steuert():
 		maus_frei = true
+		alt_bekannt = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif maus_frei and not alt:
 		maus_frei = false
@@ -509,9 +530,9 @@ func _karte_zeigen(was: Array, wo: Vector2) -> void:
 
 # ---------------------------------------------------------------- Ziel
 
-## Im kleinen Fenster (1280x720) wäre die Schrift sonst nur noch 12 Pixel hoch: das Wichtigste bleibt lesbar groß
+## Kleines Fenster und Anzeige ganz klein gestellt: das Wichtigste bleibt lesbar (im normalen kleinen Fenster hilft schon main._ui_groesse)
 func lesbar() -> float:
-	return 1.0 if main.mobile else clampf(0.85 / main.get_window().content_scale_factor, 1.0, 1.3)
+	return 1.0 if main.mobile else clampf(0.7 / main.get_window().content_scale_factor, 1.0, 1.3)
 
 
 func _ziel_tick() -> void:
@@ -552,7 +573,7 @@ func abgabe(pp: Vector3) -> Vector3:
 func mauer(pp: Vector3) -> Vector3:
 	var m = main
 	var d: Vector3 = pp - m.CENTER
-	return m._at_q(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
+	return m.grenze(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
 
 
 # ---------------------------------------------------------------- Fadenkreuz
@@ -591,27 +612,32 @@ func _ring_draw() -> void:
 	if inf.is_empty():
 		return
 	var w := ring.size.x
-	var h := ring.size.y
 	var frac := clampf(float(inf.hp) / maxf(1.0, float(inf.max)), 0.0, 1.0)
 	var col := Color(0.45, 0.95, 0.4).lerp(Color(1, 0.35, 0.25), 1.0 - frac)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.05, 0.04, 0.6)
-	sb.set_corner_radius_all(8)
-	ring.draw_style_box(sb, Rect2(Vector2.ZERO, Vector2(w, h)))
+	ring.draw_style_box(ring_sb, Rect2(Vector2.ZERO, ring.size))
 	var k: String = str(inf.get("key", "t"))
 	var icon := "tool%d" % m.tool_m(m.tool_tier())
 	if (k.begins_with("o") or k.begins_with("z")) and m.wz2 and m.wz2.hat("spitz"):
 		icon = "wz_spitzhacke"
 	var tex: Texture2D = m.icon_tex(icon)
 	if tex:
-		ring.draw_texture_rect(tex, Rect2(Vector2(6, 4), Vector2(24, 24)), false)
-	var bar := Rect2(36, 11, w - 84, 10)
-	ring.draw_rect(bar.grow(2), Color(0, 0, 0, 0.55))
+		m.guistil.bild_eng(ring, tex, Rect2(10, 9, 32, 32))
+	# Name und Leben stehen zusammen hier, unter dem Fadenkreuz nur noch, was man tun soll
+	var stand: String = "%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)]
+	var sb: float = m.font_bold.get_string_size(stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	ring.draw_string(m.font_bold, Vector2(w - 12.0 - sb, 22), stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.85))
+	var name: String = m.tr(str(inf.get("name", "")).get_slice("  (", 0))  # "(Wächter der Zone 4)" passt nicht hinein und steht über seinem Kopf
+	var platz := w - 72.0 - sb
+	var gr := 17
+	while gr > 12 and m.font_bold.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > platz:
+		gr -= 1
+	ring.draw_string(m.font_bold, Vector2(50, 22), name, HORIZONTAL_ALIGNMENT_LEFT, platz, gr, GOLD)
+	var bar := Rect2(50, 31, w - 62, 9)
+	ring.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
 	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
 	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, 3)), Color(1, 1, 1, 0.25))
-	ring.draw_string(m.font_bold, Vector2(w - 44, 21), "%d%%" % int(round(frac * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, 40, 14, Color.WHITE)
 	if not bool(inf.get("near", true)):
-		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
+		ring.draw_rect(bar.grow(2), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
 ## Mitte der Pille, notfalls unter Lumis Tafel geschoben
@@ -755,13 +781,8 @@ func _leiste_draw() -> void:
 		leiste.draw_style_box(main.guistil.leiste_sb(neu), feld)
 		var bild: Texture2D = main.icon_tex(e[1])
 		if bild:
-			leiste.draw_texture_rect(bild, Rect2(feld.position + Vector2(8, 7), Vector2(43, 43)), false)
-		var taste: String = main._bind_text(e[0]).get_slice(" / ", 0)
-		var gr := 15 if taste.length() < 4 else 12
-		var tb := f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 11.0
-		var kappe := Rect2(feld.position + Vector2(-4, -5), Vector2(maxf(tb, 21.0), 20))
-		leiste.draw_style_box(main.guistil.taste_sb(), kappe)
-		schrift.call(Vector2(kappe.position.x, kappe.position.y + 14), taste, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
+			main.guistil.bild_eng(leiste, bild, Rect2(feld.position + Vector2(8, 7), Vector2(42, 42)))
+		main.guistil.kappe(leiste, feld.position + Vector2(-4, -5), main._bind_text(e[0]).get_slice(" / ", 0))
 		schrift.call(Vector2(x - 8, 78), tr(e[2]), LEISTE_B, 15, GOLD if neu else Color(1, 0.96, 0.85), 5)
 		var geht: int = main.raten.moeglich() if i == 0 else 0
 		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
@@ -776,19 +797,18 @@ func _leiste_draw() -> void:
 func _uhr_draw() -> void:
 	var m = main
 	var c := uhr.size * 0.5
-	var r := 20.0
-	uhr.draw_circle(c, r + 2, Color(0, 0, 0, 0.5))
+	var r := c.x - 2.0
 	# obere Haelfte Himmel: Sonne laeuft am Tag ueber den Bogen, nachts der Mond
 	var a := PI + TAU * fmod(m.day_time + 0.75, 1.0)
 	var tag: bool = not m.is_night()
 	uhr.draw_circle(c, r, Color(0.45, 0.72, 0.95) if tag else Color(0.1, 0.14, 0.32))
 	uhr.draw_rect(Rect2(c.x - r, c.y + 2, r * 2, r - 2), Color(0.3, 0.55, 0.22) if tag else Color(0.08, 0.18, 0.1))
-	var sp := c + Vector2(cos(a), sin(a)) * (r - 7)
+	var sp := c + Vector2(cos(a), sin(a)) * r * 0.62
 	if tag:
-		uhr.draw_circle(sp, 6.0, Color(1, 0.86, 0.3))
+		uhr.draw_circle(sp, r * 0.32, Color(1, 0.86, 0.3), true, -1.0, true)
 	else:
-		uhr.draw_circle(sp, 5.5, Color(0.95, 0.95, 0.85))
-		uhr.draw_circle(sp + Vector2(2.5, -1.5), 4.5, Color(0.1, 0.14, 0.32))
+		uhr.draw_circle(sp, r * 0.32, Color(0.95, 0.95, 0.85), true, -1.0, true)
+		uhr.draw_circle(sp + Vector2(r * 0.14, -r * 0.08), r * 0.26, Color(0.1, 0.14, 0.32), true, -1.0, true)
 	uhr.draw_arc(c, r + 1, 0, TAU, 40, Color(1, 0.9, 0.6, 0.6), 2.0, true)
 
 

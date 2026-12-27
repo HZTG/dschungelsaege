@@ -3,7 +3,7 @@ extends Node
 ## Kleine Zeile (main.notify_local), große Tafel (main.show_banner, gaensehaut.banner) und Zonen-Titel (zonen.gd) teilen sich
 ## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
 
-const Y := 74.0            # unter den Namen am Kompass
+const Y := 80.0            # unter den Namen am Kompass
 const STREIFEN := 66.0     # so viel lassen alle Fenster oben frei
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
@@ -72,6 +72,7 @@ var fuell_platz := Rect2()
 var seite := false         # Update 200: oben oder in der Mitte steht schon etwas, diese Meldung bleibt klein am linken Rand
 var karte: PanelContainer
 var sb: StyleBoxFlat
+var rand: Color
 var bild: TextureRect
 var titel: Label
 var text: Label
@@ -358,13 +359,15 @@ func _process(delta: float) -> void:
 	if main == null or main.ui_root == null:
 		return
 	if not main.in_game:
-		jetzt = {}
 		zone_alt = 0
-		if karte:
-			karte.visible = false
-		return
-	zeit += delta
-	_zone_merken()
+		if main.overlay_kind == "":
+			jetzt = {}
+			if karte:
+				karte.visible = false
+			return
+	else:
+		zeit += delta
+		_zone_merken()
 	if not post.is_empty():
 		_post(delta)
 	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
@@ -489,12 +492,11 @@ func platz() -> Rect2:
 func _bauen() -> void:
 	karte = PanelContainer.new()
 	karte.name = "Meldung"
-	sb = StyleBoxFlat.new()
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(8)
+	sb = main.hud_sb(8)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
-	sb.border_width_bottom = 3
+	rand = sb.border_color
+	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	karte.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -563,8 +565,8 @@ func _fuellen() -> void:
 	var ort: bool = jetzt.art == "zone" and not _am_rand()  # groß und ohne Tafel nur, wenn die Mitte frei ist
 	jetzt.stuecke = _stuecke()
 	var tafel: bool = main.mobile and jetzt.art == "gross"
-	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
-	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
+	sb.bg_color.a = 0.0 if ort else 0.9
+	sb.border_color = Color(rand, 0.0 if ort else 1.0)
 	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
 	bild.visible = bild.texture != null
 	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
@@ -575,6 +577,7 @@ func _fuellen() -> void:
 			t += "  x%d" % jetzt.n
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		l.text = t
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _am_rand() else HORIZONTAL_ALIGNMENT_CENTER
 		var gr: int = e[2] if ort else _passt(l, t, e[2], 2 if jetzt.art == "klein" else 1)
 		l.add_theme_font_size_override("font_size", gr)
 		l.visible = t != ""

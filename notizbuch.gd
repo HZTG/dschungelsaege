@@ -106,8 +106,8 @@ func _balken(s: Control, y: float, teil: float) -> void:
 func _ziel(s: Control) -> void:
 	_kopf(s, "Aufgaben")
 	var z: Dictionary = main.hud2.quests.naechstes()
-	_buch().text(s, z.titel, Rect2(40, 90, 520, 84), 34, Color(0.25, 0.15, 0.06), true)
-	_buch().text(s, z.text, Rect2(46, 176, 508, 112), 28, BRAUN)
+	var titel: Label = _buch().text(s, z.titel, Rect2(40, 84, 520, 0), 34, Color(0.25, 0.15, 0.06), true)
+	_buch().text(s, z.text, Rect2(46, 88 + titel.get_minimum_size().y, 508, 0), 26, BRAUN)  # direkt unter der Überschrift, sonst läuft langer Text in "Ziel für heute"
 	_buch().text(s, "Ziel für heute", Rect2(40, 300, 520, 40), 30, ROT, true)
 	_ziele(s, 352.0, fk.rueckkehr.ziele().slice(0, 3))
 

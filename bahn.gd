@@ -223,6 +223,9 @@ func _abgleich() -> void:
 		zug.setze_aktiv(n > 0)
 		if n == 0 and mein_platz >= 0:
 			_sitz_wechsel(-1)
+		if n == 0 and multiplayer.is_server() and not plaetze.is_empty():  # neue Runde: sonst sitzt er für die anderen weiter im Zug
+			plaetze.clear()
+			besetzt.rpc(plaetze)
 		_gleise_zeigen()
 	while gleise.size() < teil and gleise.size() < T.stuecke.size():
 		_gleis(gleise.size())
