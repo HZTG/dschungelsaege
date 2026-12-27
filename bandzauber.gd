@@ -1,6 +1,6 @@
 extends Node
 ## Runde 207: Band-Zauber. Die goldenen Stellen liegen auf jeder Notenbahn zur selben Zeit im Lied (bandnoten.stellen). Trifft jeder Mitspieler
-## dieselbe goldene Stelle, spannt sich ein leuchtendes Band von Bahn zu Bahn und auf die Bühne. Nach vier Stellen brennt das Harz bei allen.
+## dieselbe goldene Stelle (ab drei Leuten darf einer fehlen), spannt sich ein leuchtendes Band von Bahn zu Bahn und auf die Bühne. Nach vier Stellen brennt das Harz bei allen.
 ## Jeder Rechner sagt dem Host, was der eigene Spieler geschafft hat (req_stelle), der Host zählt und sagt es allen (stelle).
 ## Dazu sieht jeder seine Mitspieler live in kleinen Bildern (malen, aus bandheld_bild.gd).
 ## Hängt unter bandheld.gd (b). anteil() macht das Trinkgeld zusammen so gut wie allein (bandhut.gd).
@@ -12,7 +12,7 @@ const TEIL := 0.6               # so viel einer goldenen Stelle muss man treffen
 const BAND_MS := 2800
 const ZU_SPAET := 4000          # so lange nach dem Ende einer Stelle zählt der Host noch (Internet, Vorlauf beim Hören)
 const BILD_PX := 160
-enum {LEER, GETROFFEN}
+enum {LEER, GETROFFEN, DANEBEN}
 
 var main: Node
 var fk: Node
@@ -23,6 +23,9 @@ var feuer_bis := 0
 var band: MeshInstance3D
 var stoff: StandardMaterial3D
 var bilder := {}                # Mitspieler -> {vp, cam}
+var bild_ms := 0
+var bild_i := 0
+var gold_bis := {}              # Mitspieler -> so lange leuchtet sein Bild: er hat gerade eine goldene Scheibe getroffen
 # ich
 var key := -1
 var orte := []                  # [[von, bis], ...]
@@ -92,8 +95,7 @@ func pruefen(l: RefCounted, lied: int, t: float) -> void:
 			req_stelle.rpc_id(1, k, GETROFFEN)
 		elif t > orte[k][1] + 200.0:
 			gemeldet[k] = true
-			if da == 0:  # mein Instrument hat hier Pause: ich halte niemanden auf
-				req_stelle.rpc_id(1, k, LEER)
+			req_stelle.rpc_id(1, k, LEER if da == 0 else DANEBEN)  # LEER: mein Instrument hat hier Pause, ich halte niemanden auf
 
 
 # ---------------------------------------------------------------- Host
@@ -110,9 +112,11 @@ func melden(s: int, k: int, was: int, t: int) -> void:
 	var alle: Array = BN.stellen(main.juke.lied.schlag)
 	if k < 0 or k >= alle.size() or t < alle[k][0] - 1000 or t > alle[k][1] + ZU_SPAET:
 		return
-	stand.get_or_add(k, {})[s] = GETROFFEN if was == GETROFFEN else LEER
+	stand.get_or_add(k, {})[s] = clampi(was, LEER, DANEBEN)
 	var mit: Array = b.wer.keys()
 	if mit.any(func(x): return not stand[k].has(x)) or mit.filter(func(x): return stand[k][x] == GETROFFEN).size() < 2:
+		return
+	if mit.filter(func(x): return stand[k][x] == DANEBEN).size() > (1 if mit.size() > 2 else 0):  # Runde 208: ab drei Leuten darf einer danebenhauen
 		return
 	fertig[k] = true
 	stelle.rpc(n + 1)
@@ -197,7 +201,7 @@ func _band() -> void:
 
 # ---------------------------------------------------------------- Mitspieler sehen
 
-## Für jeden Mitspieler eine kleine Kamera vor seinem Gesicht. Sie sieht nur drei Meter weit, das kostet auch am Handy fast nichts
+## Für jeden Mitspieler eine kleine Kamera vor seinem Gesicht. Sie sieht nur drei Meter weit
 func _bilder() -> void:
 	var ich: int = main._my_id()
 	for s in bilder.keys():
@@ -216,13 +220,19 @@ func _bilder() -> void:
 		var m: Basis = p.model.global_basis.orthonormalized()
 		c.global_position = p.global_position + m * Vector3(-0.6, 1.6, -2.3)  # auf der Seite ohne Notenbahn
 		c.look_at(p.global_position + Vector3(0, 1.2, 0))
+	# Runde 208: jedes Bild malte die Bühne noch einmal, zu fünft kostete das am Handy die Hälfte der Zeit. Jetzt reihum, am Handy jedes zehnmal je Sekunde
+	var jetzt := Time.get_ticks_msec()
+	if not bilder.is_empty() and jetzt - bild_ms >= (100 if main.mobile else 33) / bilder.size():
+		bild_ms = jetzt
+		bild_i = (bild_i + 1) % bilder.size()
+		bilder.values()[bild_i].vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _kamera() -> Dictionary:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(BILD_PX, BILD_PX)
 	vp.positional_shadow_atlas_size = 0
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(vp)
 	var c := Camera3D.new()
 	c.fov = 36.0
@@ -249,15 +259,16 @@ func malen(a: Control, x: float, y: float, breit: float) -> void:
 	var i := 0
 	for s in bilder:
 		var r := Rect2(x + breit - (i + 1) * g - i * 14.0, y, g, g)
-		if an:
+		var gold: bool = an or jetzt < int(gold_bis.get(s, 0))
+		if gold:
 			r = r.grow(3.0 + 3.0 * sin(jetzt * 0.012))
-		a.draw_rect(r.grow(4.0), a.GOLD if an else Color(0.25, 0.14, 0.06))
+		a.draw_rect(r.grow(4.0), a.GOLD if gold else Color(0.25, 0.14, 0.06))
 		a.draw_texture_rect(bilder[s].vp.get_texture(), r, false)
 		i += 1
 	var voll: int = VOLL if jetzt < feuer_bis else n % VOLL
 	for k in VOLL:
-		a._stern(Vector2(x + breit - 100.0 + k * 28.0, y + g + 26.0), 11.0, a.GOLD if k < voll else Color(0.35, 0.22, 0.12))
-	a._text(tr("Band-Zauber"), Vector2(x + breit - 128.0 - a.b.main.font_bold.get_string_size(tr("Band-Zauber"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, y + g + 32.0), 18, a.CREME)
+		a._stern(Vector2(x + breit - 110.0 + k * 28.0, y - 32.0), 11.0, a.GOLD if k < voll else Color(0.35, 0.22, 0.12))
+	a._text(tr("Band-Zauber"), Vector2(x + 24.0, y - 26.0), 18, a.CREME)
 
 
 # ---------------------------------------------------------------- Prüfen (aus bandheld_pruef.selbsttest, ich und 77 stehen an der Bahn, ein Lied läuft)
@@ -280,6 +291,13 @@ func selbsttest(ich: int, gast: int) -> Array:
 	melden(gast, 1, LEER, o[1][1])  # nur einer hat etwas getroffen
 	if n != 1:
 		f.append("bandzauber: %d statt 1" % n)
+	b.wer[78] = b.wer[gast]   # Runde 208: zu dritt darf einer danebenhauen, zu zweit nicht
+	for x in [[ich, GETROFFEN], [gast, GETROFFEN], [78, DANEBEN]]:
+		melden(x[0], 1, x[1], o[1][1])
+	b.wer.erase(78)
+	if n != 2:
+		f.append("bandzauber: zu dritt %d statt 2" % n)
+	n = 1
 	b.fest_bis = 0
 	for k in [2, 3, 4]:
 		for s in [ich, gast]:

@@ -121,7 +121,7 @@ func feier(nm: String, g: int) -> void:
 ## Neues Schmuckstück groß an der Ecke der Ergebnis-Karte (bandheld_bild._karte)
 func auf_karte(c: Control, r: Rect2) -> void:
 	var g: int = c.karte.schmuck
-	var m := Vector2(r.end.x + 8.0, r.position.y + 52.0)
+	var m := Vector2(r.end.x + 66.0, r.position.y + 52.0)
 	var gr := 118.0 + 8.0 * sin(c.seit * 4.0)
 	c.draw_circle(m, 74.0, Color(0.2, 0.11, 0.05))
 	c.draw_circle(m, 68.0, Color(0.98, 0.9, 0.7))

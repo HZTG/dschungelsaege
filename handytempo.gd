@@ -15,6 +15,7 @@ const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
+const SCHATTEN_WEIT := [22.0, 13.0]            # Runde 208: Blöcke dahinter werfen keinen Schatten (im Wald ein Viertel der Zeit), die zweite Zahl, wenn es trotzdem zu langsam ist
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
@@ -205,11 +206,14 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 		var ck: Dictionary = main.chunk_vis[key]
 		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
 		var ist: bool = weg.length() > grenze
-		var stand := [ist, ist or not oben]  # Laub, Rinde: ohne discard?
+		var stand := [ist, ist or not oben, weg.length() > SCHATTEN_WEIT[int(int(main.cfg.spar) > 1)]]  # Laub, Rinde: ohne discard? Ohne Schatten?
 		if ck.get("fern") == stand:
 			continue
 		ck["fern"] = stand
 		for mmi: MultiMeshInstance3D in ck.inst:
+			if not mmi.has_meta("schatten"):
+				mmi.set_meta("schatten", mmi.cast_shadow)
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if stand[2] else mmi.get_meta("schatten")
 			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
 			mmi.material_override = st[int(rinde)] if stand[int(rinde)] else (main.bark_shader if rinde else main.leaf_shader)
 
