@@ -320,7 +320,10 @@ func _starr(s: Dictionary, delta: float) -> void:
 		return
 	mess = 0.25
 	var jetzt := Time.get_ticks_msec()
-	for p in _leute(s, 16.0):
+	var nah := _leute(s, 16.0)
+	if nah.is_empty():  # Runde 210: weglaufen zählt nicht als Stillstehen
+		still = minf(still, -1.2)
+	for p in nah:
 		var alt: Vector3 = ruhe.get(p.peer_id, p.global_position)
 		ruhe[p.peer_id] = p.global_position
 		if t > 1.8 and (alt.distance_to(p.global_position) > 0.35 or jetzt - int(zuletzt.get(p.peer_id, 0)) < 300):
