@@ -254,7 +254,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _klick(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and bar.modulate.a > 0.0:
 		_tipp(e.position.x)
 		bar.accept_event()
 

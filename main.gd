@@ -15049,6 +15049,13 @@ func _shot() -> void:
 			await formen.pruefe(po[0])
 			continue
 		await get_tree().create_timer(1.2).timeout
+		if touch and "--fingermess" in args:  # Runde 210: lässt sich am Handy alles antippen, was man sieht?
+			for loch in [50.0, 0.0]:
+				rand_setzen(Vector2(loch, 0), Vector2.ZERO)
+				await get_tree().create_timer(0.4).timeout
+				for z in touch._tippbare_messen(po[0]):
+					print("FINGER ", z)
+			print("FINGER fertig ", po[0], " ", touch.lage())
 		var im := get_viewport().get_texture().get_image()
 		if im:
 			im.save_png("user://snap_%s.png" % po[0])
