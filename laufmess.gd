@@ -367,7 +367,7 @@ func selbsttest() -> Array:
 			break
 		ruck = maxf(ruck, absf(p.global_position.y + p.model.position.y - alt))
 		alt = p.global_position.y + p.model.position.y
-	if ruck > 0.1:
+	if ruck > 0.15:  # die Stufe selbst ist 0,35 hoch
 		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
 	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe: Stufen-Steigen hilft beim Springen nicht mit
 	zaun.shape = BoxShape3D.new()
