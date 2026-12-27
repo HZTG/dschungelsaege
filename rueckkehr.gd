@@ -497,7 +497,7 @@ func neue() -> Array:
 		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
 		["mu_trommel", "Band", fk.bandbuch.geschafft()[0], fk.bandbuch.geschafft()[1], "Spielt jedes Lied mit mindestens drei Sternen. Im Band-Buch neben der Bühne steht, was fehlt."],
 		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
-		["katze", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
+		["eck_tiere", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
 		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
 		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
 		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
@@ -630,6 +630,9 @@ func selbsttest() -> Array:
 		f.append("zurueck %s" % [gruss])
 	f.append_array(_nochnie_test())
 	var pz := prozent()
+	for e in alles():
+		if main.icon_tex(e[0]) == null:
+			f.append("rueckkehr Bild fehlt %s" % e[0])
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
 	var war := [main.prog.get("erf", []), main.prog.get("lustig", [])]
