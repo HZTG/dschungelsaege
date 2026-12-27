@@ -364,6 +364,7 @@ func bilder() -> Array:
 
 
 func posen() -> void:
+	fk.kapitel.set_process(false)   # sonst feiert jedes Bild erst ein Kapitel
 	for b in bilder():
 		main.shot_posen.append([b[0], func():
 			main.unlocked_zone = maxi(main.unlocked_zone, wild)

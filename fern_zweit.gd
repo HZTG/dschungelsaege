@@ -121,7 +121,7 @@ func _popcorn(m: Node) -> void:
 		_hin(m, m.bahn(i)[0])
 		await _warte(0.7)
 	await _warte(1.0)
-	_pruef(m.los < 0.0 and main.buffs.get(multiplayer.get_unique_id(), {}).has("hopser"), "alle Popcorn gefangen, der Gast hüpft: %s" % [main.buffs])
+	_pruef(m.los < 0.0 and main.has_buff("hopser"), "alle Popcorn gefangen, der Gast hüpft")
 	await _gleich(m, "Popcorn")
 
 
