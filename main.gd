@@ -14015,6 +14015,8 @@ func _shot() -> void:
 			funktionen.bandheld.bahnen[_my_id()].l.gold = 12])
 		q208.append(["tanz", sm.boden])
 		shot_posen = q208
+		if "--s208weg" in args:
+			shot_posen = [["weg", sm.weg_test]]
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
