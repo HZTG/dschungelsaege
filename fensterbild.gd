@@ -351,14 +351,18 @@ static func _echt(m: Node, k: String, wo: Callable) -> void:
 	m.day_time = 0.5
 	m._pose(wo.call() + Vector3(0, 0.5, 3), wo.call(), 0.0)
 	m.funktionen.karaoke.alle = true  # sonst kommen die Orte erst nach und nach (spassort.gd REIHE)
-	for i in 40:
+	if k == "drachen":  # er hängt oben auf dem fertigen Turm
+		m.prog["bauwerk"] = {"stufe": 9, "holz": 0, "brett": 0, "kohle": 0, "saege": 0, "bau": 0.0, "wer": {}}
+	for i in 160:
 		await warte.call(0.25)
 		if wo.call().length() > 5.0 and (not "node" in m.funktionen.get(k) or m.funktionen.get(k).node == null or m.funktionen.get(k).node.visible):
 			break
 	var z: Vector3 = wo.call()
 	var genau := false
+	var boden: Vector3 = z - Vector3(0, 0.9, 0) if k == "drachen" else m._flat(z)
+	var weit := 1.6 if k == "drachen" else 2.6
 	for a in 16:  # ringsum, bis der Hinweis zu diesem Ding kommt
-		m._pose(m._flat(z) + Vector3(sin(a * TAU / 16.0) * 2.6, 0.5, cos(a * TAU / 16.0) * 2.6), z, 0.0)
+		m._pose(boden + Vector3(sin(a * TAU / 16.0) * weit, 0.5, cos(a * TAU / 16.0) * weit), z, 0.0)
 		for i in 2:
 			await warte.call(0.15)
 			var v: Vector3 = z - lp.cam.global_position
@@ -384,14 +388,28 @@ static func _echt(m: Node, k: String, wo: Callable) -> void:
 		await warte.call(0.25)
 	if k == "flagge":
 		await warte.call(0.5)
-		for b: Button in m.overlay_body.find_children("*", "Button", true, false):
-			if b.text.contains("Flagge malen"):
-				m.overlay_scroll.ensure_control_visible(b)
-				await warte.call(0.3)
-				for an in [true, false]:
-					_finger(m, b.get_global_rect().get_center(), an)
-					await warte.call(0.2)
-				break
+		for i in 3:
+			for b: Button in m.overlay_body.find_children("*", "Button", true, false):
+				if m.overlay_kind == "wappen" and b.text.contains("Flagge malen"):
+					for an in [true, false]:
+						_finger(m, b.get_global_rect().get_center(), an)
+						await warte.call(0.2)
+					await warte.call(0.6)
+					break
+	if k == "gitarre":  # gekauft liegt sie in der Leiste, dort in die Hand nehmen und spielen
+		await warte.call(0.8)
+		m._pose(m._flat(z) + Vector3(0, 0.5, 8), z + Vector3(0, 0, 20), 0.0)
+		m.hotbar.waehlen(m.hotbar.platz_von("gitarre"))
+		await warte.call(0.8)
+		for an in [true, false]:
+			if m.mobile:
+				for b in m.touch.knoepfe:
+					if b.get("act", "") == "chop":
+						_finger(m, m.touch.position + b.p, an)
+			else:
+				_finger(m, m.ui_root.size * 0.5, an)
+			await warte.call(0.25)
+		await warte.call(0.4)
 	print("ECHT %s hinweis=%s '%s' offen=%s Dinge=%d" % [k, genau, satz, m.overlay_kind, m.overlay_body.get_child_count()])
 
 
