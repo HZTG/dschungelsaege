@@ -254,7 +254,7 @@ func fill() -> void:
 	if fk.waldlieder.vorschau() != "":
 		g.hinweis(o, tr("Graue Lieder kann die Band noch nicht.") + " " + fk.waldlieder.vorschau())
 	var kann: Array = fk.bandheld.lieder()
-	var ra: GridContainer = g.raster(o)
+	var ra: GridContainer = g.raster(o, 1)  # fünf Liednamen untereinander, keiner bricht um
 	for i in GRUPPEN.size():
 		var z := []
 		for t in titel(i):
