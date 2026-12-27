@@ -746,7 +746,8 @@ func _karte_zeigen() -> void:
 		frei_ab = 60.0
 	elif platz_.y < frei_ab and frei_ab + gr.y > unten:  # am Handy ist rechts kein Platz mehr: links daneben
 		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - main.ui_root.global_position.x - gr.x - 12.0, maxf(main.info_label.get_rect().end.y, main.meld.unten()) + 8.0)  # unter Uhrzeit und Meldung
-		frei_ab = 60.0
+		var lumi: Control = main.tutor.tafel if main.tutor else null
+		frei_ab = lumi.get_rect().end.y + 8.0 if lumi and lumi.visible else 60.0  # Runde 210: Lumis Tafel lag halb auf dem Preis
 	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
 	if Rect2(karte.position, gr).intersects(_hinweis_rect()):  # Update 195: der [E]-Hinweis ist wichtiger, die Tafel kommt, sobald die Meldung oben weg ist
 		karte.visible = false
