@@ -256,7 +256,7 @@ func zeige(k: String) -> void:
 func _process(_delta: float) -> void:
 	if main == null or bar == null:
 		return
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and not (main.mobile and main.touch and main.touch.am_tisch())  # Glücks-Halle am Handy: dort liegen die Knöpfe vom Tisch
 	if not main.in_game or main.players_node == null:
 		return
 	if wahl >= ERSTE and not da(item(wahl)) and Time.get_ticks_msec() > frei_ab:
