@@ -31,35 +31,31 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 209
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221893  ms: 11202
-Welt gebaut in 21284 ms
-WARNING: Adding 'LegL' as child to '@Node3D@10004' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 221893  ms: 9141
+Welt gebaut in 17867 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9984' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10005' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9985' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10006' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9986' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10007' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9987' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10008' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9988' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10003' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9983' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
-     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
-WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
-     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-WARNING: Adding 'LegL' as child to '@Node3D@10068' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@10048' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10069' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10049' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10070' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10050' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10051' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10052' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10067' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10047' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -615,19 +611,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD einstellungen-1  1252x787  Wörter 47  kleinste Schrift 16  rollt 2  
+FBILD einstellungen-1  1299x596  Wörter 43  kleinste Schrift 17  rollt 0  umlaut? 'Steuerung'
 SNAP f_einstellungen-1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -635,43 +619,31 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD einstellungen0  1252x996  Wörter 98  kleinste Schrift 16  rollt 195  umlaut? 'Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD einstellungen0  1299x606  Wörter 90  kleinste Schrift 16  rollt 284  umlaut? 'Steuerung'
 SNAP f_einstellungen0
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD einstellungen1  1288x996  Wörter 93  kleinste Schrift 16  rollt 130  
+FBILD einstellungen1  1299x606  Wörter 85  kleinste Schrift 16  rollt 216  umlaut? 'Steuerung'
 SNAP f_einstellungen1
-FBILD einstellungen2  1252x627  Wörter 25  kleinste Schrift 16  rollt 0  
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD einstellungen2  1299x462  Wörter 29  kleinste Schrift 18  rollt 0  umlaut? 'Steuerung'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SNAP f_einstellungen2
-FBILD einstellungen3  1252x996  Wörter 57  kleinste Schrift 16  rollt 86  
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD einstellungen3  1299x606  Wörter 58  kleinste Schrift 16  rollt 108  umlaut? 'Steuerung'
 SNAP f_einstellungen3
-FBILD einstellungen4  1252x996  Wörter 86  kleinste Schrift 16  rollt 156  umlaut? 'Kurze Filme beim Bauen'
+FBILD einstellungen4  1299x606  Wörter 86  kleinste Schrift 17  rollt 134  umlaut? 'Steuerung' | umlaut? 'Kurze Filme beim Bauen'
 SNAP f_einstellungen4
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD einstellungen5  1464x996  Wörter 193  kleinste Schrift 16  rollt 873  umlaut? 'Klick auf eine Taste und drück dann die neue. Esc bricht ab.' | umlaut? 'Bauen'
+FBILD einstellungen5  1299x346  Wörter 92  kleinste Schrift 17  rollt 0  umlaut? 'Steuerung' | umlaut? 'Links ziehen: laufen, ganz weit ziehen heißt rennen Rechts w'
 SNAP f_einstellungen5
-FBILD einstellungen6  1252x996  Wörter 132  kleinste Schrift 16  rollt 124  umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD einstellungen6  1299x606  Wörter 127  kleinste Schrift 17  rollt 67  umlaut? 'Steuerung' | umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
 SNAP f_einstellungen6
-FBILD einstellungen_lizenz  1252x996  Wörter 132  kleinste Schrift 16  rollt 554  umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
+FBILD einstellungen_lizenz  1299x606  Wörter 127  kleinste Schrift 17  rollt 337  umlaut? 'Steuerung' | umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
 SNAP f_einstellungen_lizenz
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -679,7 +651,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD einstellungen_liste  1252x996  Wörter 98  kleinste Schrift 16  rollt 195  umlaut? 'Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite'
+FBILD einstellungen_liste  1299x606  Wörter 90  kleinste Schrift 16  rollt 284  umlaut? 'Steuerung'
 SNAP f_einstellungen_liste
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -704,15 +676,15 @@ ERROR: Texture with GL ID of 126: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 143: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 145: leaked 10924 bytes.
+ERROR: Texture with GL ID of 149: leaked 10924 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 146: leaked 21844 bytes.
+ERROR: Texture with GL ID of 150: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 179: leaked 63 bytes.
+ERROR: Texture with GL ID of 183: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 207: leaked 1404 bytes.
+ERROR: Texture with GL ID of 211: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 185: leaked 63 bytes.
+ERROR: Texture with GL ID of 189: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -724,4 +696,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=160
+FERTIG code=0 sekunden=124
