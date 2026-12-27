@@ -360,7 +360,7 @@
 "   froh: +2 %% Geld!": "   happy: +2 %% money!",
 "   traurig: Fähigkeit nur halb so stark!": "   sad: ability only half as strong!",
 "   ·   %d FPS": "   ·   %d FPS",
-"   ·   %d Spieler": "   ·   %d players",
+"%d Spieler": "%d players",
 "   ·   Mausrad: Seite %d/%d": "   ·   Mouse wheel: page %d/%d",
 "  %s ist jetzt Stammkunde Stufe %d (+10 %% Belohnung).": "  %s is now a regular, level %d (+10 %% reward).",
 "  (%d / %d Erfahrung)": "  (%d / %d experience)",
