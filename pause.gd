@@ -322,6 +322,7 @@ func selbsttest() -> Array:
 	main.faehig.bereit_ms["ab_sog"] = t_an + 20000
 	main.waechter.exp_ende = main.waechter._now() + 500.0
 	uhr_ms = t_an
+	main.meld.sofort("Code kopiert")
 	for i in 40:
 		await get_tree().process_frame
 	OS.delay_msec(80)
@@ -335,6 +336,8 @@ func selbsttest() -> Array:
 	main.buffs = merk[1]
 	main.faehig.bereit_ms = merk[2]
 	main.waechter.exp_ende = merk[3]
+	if main.meld.jetzt.get("text", "") != "Code kopiert" or main.meld.alter < 0.08 or not main.meld.karte.visible:  # Runde 211: Antworten auf Knöpfe kommen auch in der Pause
+		f.append("pause: Meldung steht still %s %s" % [main.meld.jetzt, main.meld.alter])
 	if wecker[0] or main.autosave_acc != t0 or main.day_time != tag:
 		f.append("pause-steht %s %s" % [wecker, main.autosave_acc - t0])
 	var gast: Node = main._spawn_player(99)  # jemand kommt dazu: läuft weiter, auch mit offenem Fenster

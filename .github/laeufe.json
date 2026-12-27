@@ -1,4 +1,5 @@
 [
-{"name":"wiederm","bild":true,"minuten":25,"args":"--mobile --ladetest --wieder=1"},
+{"name":"sonder","bild":false,"minuten":25,"args":"--host --port=7000 --sonderzwei"},
+{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --deutsch --fensterbild=einst"},
 {"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
 {"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]
