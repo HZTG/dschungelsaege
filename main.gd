@@ -10564,7 +10564,8 @@ func _apply_settings() -> void:
 	if sun:
 		sun.shadow_enabled = q > 0
 		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		# Runde 210: am Handy eine Schatten-Karte statt zwei. Die erste reichte nur 3 m weit (davor steht die Figur gar nicht) und zeichnete alles doppelt, jetzt gehört die ganze Karte einer
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 or mobile else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2 and not mobile
