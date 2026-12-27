@@ -153,9 +153,7 @@ func _schmuck() -> void:
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		mt.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # nah an der Kamera wären es große helle Vierecke
-		mt.distance_fade_min_distance = 1.5
-		mt.distance_fade_max_distance = 4.0
+		main.nah_ausblenden(mt)
 		luft.material_override = mt
 		luft.position = main._flat(main.FIRE_POS) + Vector3(0, 7.5, 0)
 		main.add_child(luft)
