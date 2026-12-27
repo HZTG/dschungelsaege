@@ -11010,7 +11010,7 @@ func _tasten_test() -> Array:
 	if _tasten_code("inventory") != ["k:%d" % KEY_TAB]:
 		f.append("t-zweite weg %s" % [_tasten_code("inventory")])
 	_taste_setzen("drehen", "k:%d" % KEY_F10)
-	if SPRACHE.tasten_text("[R] drehen   [R] Look") != "[F10] drehen   [R] Look" or _tasten_code("ab_abprall") != ["k:%d" % KEY_R]:
+	if SPRACHE.tasten_text("[R] drehen   [R] Look") != "[%s] drehen   [R] Look" % "F10" or _tasten_code("ab_abprall") != ["k:%d" % KEY_R]:
 		f.append("t-drehen " + SPRACHE.tasten_text("[R] drehen   [R] Look"))
 	_taste_setzen("drehen", "k:%d" % KEY_R)
 	_taste_setzen("drehen", "k:%d" % KEY_V)

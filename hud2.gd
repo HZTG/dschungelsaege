@@ -48,7 +48,7 @@ const BUFF_TEXT := {"speed": "Du läufst 60 % schneller.", "power": "Deine Schl�
 ## [Taste (Aktion), Bild, Name]: Adrian "man soll so icons haben, dass man weiß, dass das Handy existiert"
 const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
 const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg nach Hause und mehr.", "Alles, was du dabei hast.", "Der ganze Dschungel von oben.", "Was gerade zu tun ist.", "Mit der alten Kamera Fotos machen."]
-const LEISTE_B := 66.0
+const LEISTE_B := 74.0
 const CODE_S := 180.0       # so lange nach dem Start steht der Freunde-Code im Bild
 const LEISTE_S := 300.0     # so lange bleibt die Leiste unten links auch im Wald da
 const NACH_S := 8.0         # so lange bleiben Rucksack, Level und Leiste nach einer Änderung noch stehen
@@ -447,7 +447,7 @@ func _unter_maus() -> Array:
 	if leiste and leiste.is_visible_in_tree() and not main.mobile:
 		var q := _zeiger(leiste)
 		for i in LEISTE.size():
-			if Rect2(i * LEISTE_B, 6, LEISTE_B - 8, 56).has_point(q):
+			if Rect2(i * LEISTE_B, 6, 58, 56).has_point(q):
 				return [LEISTE[i][2], LEISTE_TEXT[i]]
 	for k in main.faehig.slots:
 		var pc: Control = main.faehig.slots[k].panel
@@ -520,6 +520,7 @@ func _ziel_tick() -> void:
 	if leiste.scale != gr:  # wächst von unten links; die Zeile mit dem Code rückt mit
 		leiste.pivot_offset = Vector2(0, leiste.size.y)
 		leiste.scale = gr
+		leiste.queue_redraw()
 		if not main.mobile:
 			code_lbl.offset_top = -44 - 82 * gr.y
 			code_lbl.offset_bottom = code_lbl.offset_top + 26
@@ -738,12 +739,19 @@ func _pill_tick() -> void:
 
 func _leiste_draw() -> void:
 	var f: Font = main.font_bold
+	var g := leiste.scale.x  # in kleinen Fenstern ist die Leiste größer: Schrift gleich in der echten Größe malen, gestreckt wird sie matschig
+	var schrift := func(pos: Vector2, text: String, breit: float, gross: int, farbe: Color, rand := 0) -> void:
+		leiste.draw_set_transform(pos, 0.0, Vector2.ONE / g)
+		if rand > 0:
+			leiste.draw_string_outline(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_CENTER, breit * g, roundi(gross * g), rand, Color(0, 0, 0, 0.9))
+		leiste.draw_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_CENTER, breit * g, roundi(gross * g), farbe)
+		leiste.draw_set_transform(Vector2.ZERO)
 	for i in LEISTE.size():
 		var e: Array = LEISTE[i]
 		var neu: bool = i == 0 and not main.cfg.tafel_auf  # die Holztafel hüpft und leuchtet, bis man sie einmal offen hatte
 		var x := i * LEISTE_B
 		var hopp := absf(sin(t0 * 3.2)) * 6.0 if neu else 0.0
-		var feld := Rect2(x, 6 - hopp, LEISTE_B - 8, 56)
+		var feld := Rect2(x, 6 - hopp, 58, 56)
 		leiste.draw_style_box(main.guistil.leiste_sb(neu), feld)
 		var bild: Texture2D = main.icon_tex(e[1])
 		if bild:
@@ -753,16 +761,14 @@ func _leiste_draw() -> void:
 		var tb := f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 11.0
 		var kappe := Rect2(feld.position + Vector2(-4, -5), Vector2(maxf(tb, 21.0), 20))
 		leiste.draw_style_box(main.guistil.taste_sb(), kappe)
-		leiste.draw_string(f, Vector2(kappe.position.x, kappe.position.y + 14), taste, HORIZONTAL_ALIGNMENT_CENTER, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
-		var unten := Vector2(x - 4, 78)
-		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
-		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
+		schrift.call(Vector2(kappe.position.x, kappe.position.y + 14), taste, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
+		schrift.call(Vector2(x - 8, 78), tr(e[2]), LEISTE_B, 15, GOLD if neu else Color(1, 0.96, 0.85), 5)
 		var geht: int = main.raten.moeglich() if i == 0 else 0
 		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
 			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
 			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))
 			leiste.draw_circle(mitte, 11.0, Color(0.24, 0.6, 0.2))
-			leiste.draw_string(f, mitte + Vector2(-13, 5), str(mini(geht, 99)), HORIZONTAL_ALIGNMENT_CENTER, 26, 14, Color.WHITE)
+			schrift.call(mitte + Vector2(-13, 5), str(mini(geht, 99)), 26, 14, Color.WHITE)
 
 
 # ---------------------------------------------------------------- Uhr
