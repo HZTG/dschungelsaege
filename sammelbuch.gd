@@ -209,5 +209,11 @@ func posen() -> void:
 		await get_tree().create_timer(0.9).timeout
 		main.overlay_scroll.scroll_vertical = rollen
 	main.shot_posen.append(["sammelbuch", auf.bind("holz_21")])
+	main.shot_posen.append(["sternwarte_da", func():
+		main.prog["sternbilder"] = [0, 1, 3]
+		main.geschichten.warte._aussuchen(1, true, [])
+		main.open_overlay("sterne")
+		main.overlay_layer.visible = true
+		await get_tree().create_timer(0.9).timeout])
 	main.shot_posen.append(["sammelbuch_leer", auf.bind("")])
 	main.shot_posen.append(["sammelbuch_fehlt", auf.bind("grotte", 300)])

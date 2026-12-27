@@ -357,6 +357,7 @@ func _zeigen() -> void:
 	if not spar.is_empty():
 		var holz: bool = m.raten.nur_holz(spar, m.money)
 		spar_lbl.text = m.raten.holz_satz(spar) if holz else tr("Du sparst für: %s" % spar.name) + ("\n" + tr("Dazu fehlen noch %d Holz im Lager.") % spar.fehlt if int(spar.get("fehlt", 0)) > 0 else "")
+		spar_lbl.visible = ziel.id != "voll_lager"  # dann steht der Satz schon oben
 		spar_geld.text = tr("%d von %d Holz") % [m.wood_store, spar.holz] if holz else tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
 		balken.value = clampf(m.wood_store / float(spar.holz) if holz else m.money / maxf(1.0, spar.preis), 0.0, 1.0)
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
@@ -542,6 +543,8 @@ func posen(liste: Array) -> void:
 			m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
 			await get_tree().create_timer(1.0).timeout])
 	liste.append(["lagerholz_tafel", func():
+		m.raten.liste = m.raten.liste.filter(func(e): return e.fehlt > 0)
+		m.raten.acc = -99.0
 		m.holztafel.umschalten()
 		m.holztafel.gehe("besser")
 		await get_tree().create_timer(0.8).timeout])
