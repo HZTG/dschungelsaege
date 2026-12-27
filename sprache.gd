@@ -175,6 +175,7 @@ const KNOPF := [
 	["\\[Mausrad\\] Teil wählen", "[◀] [▶] Teil wählen", "\\[Mouse wheel\\] (?:pick|choose) part", "[◀] [▶] pick part"],
 	["\\[Linksklick\\] bauen", "[Bauen] bauen", "\\[Left click\\] build", "[Build] build"],
 	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Remove] take down"],
+	["\\[B\\] beendet", "Mit [Fertig] hörst du auf", "\\[B\\] to finish", "Press [Done] to stop"],
 	["\\[B\\] (fertig|beendet)", "[Fertig] Bauen beenden", "\\[B\\] (?:to )?(done|end|finish)", "[Done] stop building"],
 	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Remove]"],
 	["(?:Rechtsklick bricht|Waffen-Knopf bricht) ab", "[Abbrechen] bricht ab", "", ""],

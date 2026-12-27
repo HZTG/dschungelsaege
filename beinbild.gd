@@ -33,6 +33,9 @@ func b(nm: String, f: Callable, von := Vector3(2.9, 1.1, -0.9)) -> void:
 		await get_tree().create_timer(0.7).timeout
 		m.ui_root.visible = false
 		c.make_current()
+		if p == lp and lp.first_person:
+			lp.toggle_view()
+			c.make_current()
 		print("BEIN ", nm, " l ", p.leg_l.rotation.x, " arm ", p.arm_l.rotation.x, " idle ", p.idle_kind, " modell_y ", p.model.position.y, " fuss ", p.global_position, " sitz ", m.funktionen.team.sitz(-1))])
 func posen(main_) -> void:
 	m = main_
@@ -100,7 +103,7 @@ func posen(main_) -> void:
 	for n in ["karussell", "schaukelstuhl", "elefant", "wippe", "klausi"]:
 		b("spass_" + n, func(): return await _spass(fk.get(n)))
 	for q in [["rutsche", "spaet_rutsche"], ["banane2", "spaet_banane"], ["wal", "spaet_wal"], ["kaefer", "spaet_kaefer"]]:
-		b(q[0], func(): return await _spaet_n(q[1]))
+		b(q[0], func(): return await _spaet_n(q[1]), Vector3(1.6, 2.3, -2.2))
 	b("schlitten", func():
 		var r = fk.rodeln
 		await r.insel.ort._pose(Vector3(8.5, 0.4, -20), Vector3(0, 0, -72), 0.16)
@@ -160,7 +163,14 @@ func _spaet(z: int) -> Node3D:
 	elif n.get("gaeste") != null:
 		n.gaeste[2] = 0
 	elif n.get("sitze") != null:
-		n._stell("wartet", 3.0) if datei_wal(n) else n._stell(3)
+		if datei_wal(n):
+			n._stell("wartet", 3.0)
+		else:
+			n._stell(3)
+			n.halt = true
+			n.zust = "rennt"
+			n.duck = 1.0
+			n.m_ = 100.0
 		n.sitze[2] = 1
 	return p
 func datei_wal(n) -> bool:

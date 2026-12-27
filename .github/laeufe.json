@@ -1,4 +1,1 @@
-[{"name":"e1","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_laster,b_laster_hinten,b_laster_vorn,b_laster_fahrt,b_bahn0,b_bahn3,b_br_bank,b_br_schaukel"},
-{"name":"e2","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_wippe_team,b_barbier,b_stuhl_haus,b_haus_stuhl,b_spass_schaukelstuhl,b_spass_elefant,b_spass_wippe"},
-{"name":"e3","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_rutsche,b_banane2,b_wal,b_kaefer,b_schlitten,b_floss,b_lore"},
-{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
+[{"name":"f1","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_laster_vorn,b_laster,b_br_bank,b_br_schaukel,b_wal,b_kaefer,b_schlitten,b_rutsche"}]

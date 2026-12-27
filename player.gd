@@ -918,9 +918,8 @@ func _update_visuals(delta: float) -> void:
 	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 		leg_l.rotation.x = 1.25
 		leg_r.rotation.x = 1.25
-	if im_laster == 0:  # Hände ans Lenkrad
+	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
 		arm_l.rotation.x = 1.2
-		arm_r.rotation.x = 1.2
 	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
 		model.position.y = -0.42
 	if gliding:  # Arme hoch an den Gleiter
