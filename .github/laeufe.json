@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":10,"args":"--host --port=7000 --selftest"}]
+[{"name":"wippe","bild":true,"minuten":6,"args":"--host --port=7000 --shot --u161 --deutsch --lowq --nohud --posen=u161_wippe,u161_barbier"}]
