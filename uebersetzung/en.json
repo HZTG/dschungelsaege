@@ -14039,5 +14039,16 @@
 "Hampelmann Hannes": "Hannes the Jumping Jack",
 "BITTE\nDARAN ZIEHEN": "PLEASE\nPULL HERE",
 "Lumi: Da hinten hängt ein riesiger Mann am Seil und lacht. Komm, wir ziehen einmal!": "Lumi: Back there a giant man hangs on a rope and laughs. Come on, let's pull once!",
-"An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!": "On some evenings guests now come to the stage and wish for songs. Play them, they bring rare gifts!"
+"An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!": "On some evenings guests now come to the stage and wish for songs. Play them, they bring rare gifts!",
+"Noch einmal": "Once more",
+"Überrasch uns": "Surprise us",
+"%s sucht gerade ein Lied aus.": "%s is choosing a song.",
+"%s sucht gerade ein Lied aus ...": "%s is choosing a song ...",
+"%s will das Lied noch einmal spielen.": "%s wants to play the song again.",
+"%s hat ausgesucht: %s": "%s has chosen: %s",
+"%s will eine Überraschung.": "%s wants a surprise.",
+"Gleich kommt der Wunsch von %s: %s": "Coming up, %s's wish: %s",
+"Gleich kommt ein Lied, das sich ein Gast wünscht.": "Coming up: a song a guest wishes for.",
+"Gleich kommt das nächste Lied von selbst.": "The next song starts by itself in a moment.",
+"Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt.": "Tip: After every song with the band there are three buttons: Once more, Choose or Surprise us. Whoever presses first decides."
 }

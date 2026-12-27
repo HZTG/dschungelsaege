@@ -5,7 +5,7 @@ extends Control
 const CREME := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.82, 0.3)
 const RUF := [Color(1.0, 0.85, 0.3), Color(0.75, 1.0, 0.6), Color(1.0, 0.6, 0.45)]
-const KARTE_S := 6.5
+const KARTE_S := 11.0        # so lange wie die drei Knöpfe von bandwahl.gd
 
 var b: Node                 # bandheld.gd
 var ruf := ""
@@ -106,10 +106,16 @@ func _draw() -> void:
 		_text(tr(ruf), Vector2(g.x * 0.5, g.y * 0.6 - (0.6 - minf(ruf_t, 0.6)) * 40.0), 40 if ruf.length() < 12 else 27, c, true)
 	if gross_t > 0.0 and karte.has("mal"):
 		_text(tr(gross) % karte.mal, Vector2(g.x * 0.5, g.y * 0.2), 36, Color(GOLD, minf(1.0, gross_t * 3.0)), true)
+	var wahl: Node = b.fk.bandwahl
+	var unten := g.y * 0.24
 	if karte_t > 0.0 and karte.has("titel"):
-		_karte(g)
-	elif l == null and b.ueb == null:
+		unten = _karte(g)
+	elif l == null and b.ueb == null and not wahl.da():
 		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
+	if wahl.da():
+		wahl.zeichnen(self, Vector2(g.x * 0.5, unten))
+	elif wahl.text_t > 0.0 and wahl.text != "":
+		_text(wahl.text, Vector2(g.x * 0.5, g.y * 0.24), 28, Color(GOLD, minf(1.0, wahl.text_t * 3.0)), true)
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
 		_text(hilfe, Vector2(g.x * 0.5, g.y - 14.0), 17, Color(CREME, 0.85), true)
@@ -174,9 +180,10 @@ func _ueben(g: Vector2) -> void:
 	_text(b.BAHN.TASTEN[s], m + Vector2(0, 20), int(56 * gr), c, true)
 
 
-func _karte(g: Vector2) -> void:
+## Gibt zurück, wo die Karte unten aufhört
+func _karte(g: Vector2) -> float:
 	var auf := minf(1.0, (KARTE_S - karte_t) * 4.0) * minf(1.0, karte_t * 4.0)
-	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262 + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0))
+	var r := Rect2(g.x * 0.5 - 230, g.y * 0.2 - 40 * (1.0 - auf), 460, (254 if karte.rek else 222) + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0))
 	draw_style_box(b.main.guistil.brett(), r)
 	var mx := g.x * 0.5
 	var y := r.position.y
@@ -192,4 +199,6 @@ func _karte(g: Vector2) -> void:
 	if karte.get("warum", "") != "":
 		_text(karte.warum, Vector2(mx, y + 230), 16, CREME, true)
 		y += 24
-	_text(tr("Das ist dein bestes Mal!") if karte.rek else tr("Gleich kommt das nächste Lied."), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6) if karte.rek else CREME, true)
+	if karte.rek:
+		_text(tr("Das ist dein bestes Mal!"), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6), true)
+	return r.end.y

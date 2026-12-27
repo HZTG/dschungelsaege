@@ -1,0 +1,1 @@
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"bahnzwei","bild":true,"minuten":12,"args":"--host --port=7000 --bahnzwei"},{"name":"bilder","bild":true,"minuten":14,"args":"--shot --spass=bandwahl --wait=1"},{"name":"handy","bild":true,"minuten":14,"args":"--shot --spass=bandwahl --wait=1 --mobile"}]
