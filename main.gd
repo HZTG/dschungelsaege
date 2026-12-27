@@ -875,6 +875,11 @@ func _ready() -> void:
 			_baumliste_lesen()
 			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()] else "FAIL")
 			get_tree().quit()
+		elif arg == "--wegcheck":  # Runde 209: kleinste freie Breite der Trampelpfade je Zone
+			var wf := preload("res://wegfrei.gd").messen(self)
+			for wz in range(1, MAX_ZONE + 1):
+				print("WEGCHECK Zone %d  Stämme %.1f m  Wurzeln %.1f m" % [wz, wf[wz][0], wf[wz][1]])
+			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
 			get_tree().quit()
@@ -2962,10 +2967,11 @@ func _baumdatei() -> Array:
 func _orte_listen() -> Array:
 	var s: Node = draussen.spaet
 	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
-		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
+		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"], [draussen.blick, "_orte"]]
 
 
 func _orte_werte() -> Array:
+	draussen.blick.orte()  # sucht erst, wenn alle Bäume stehen
 	return _orte_listen().map(func(l): return l[0].get(l[1]))
 
 
@@ -3041,6 +3047,7 @@ func _baeume_rechnen() -> void:
 			zz += 2.6
 		x += 2.6
 	trees_base = t_pos.size()
+	preload("res://wegfrei.gd").raeumen(self)
 	_insel_trees(rng)
 
 
@@ -13056,6 +13063,9 @@ func _shot() -> void:
 	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
 		if a_neu.begins_with("--waldneu") and local_player and draussen:
 			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
+	for a_wb in args:  # Runde 209: --wegblick oder --wegblick=21,25 oder --wegblick=weg,12
+		if a_wb.begins_with("--wegblick") and local_player and draussen:
+			draussen.blick.posen(a_wb.trim_prefix("--wegblick").trim_prefix("=").split(",", false))
 	if "--himmel" in args and local_player and draussen:
 		draussen.himmel.posen()
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
