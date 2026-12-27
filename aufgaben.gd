@@ -60,8 +60,8 @@ func gross() -> Dictionary:
 		z["text"] = "Geh zur Hecke und drück [E]." if m.money >= preis else "Verkauf dein Holz und heb das Geld für die Hecke auf."
 		if nz == 2:
 			z.text = tr("Hecke, Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) + ". " + tr(z.text)
-		if preis > 0.0:
-			z["balken"] = [m.money, preis, tr("%s von %s Geld" % [m.fmt(minf(m.money, preis)), m.fmt(preis)])]
+		var lv: int = m.lvl_fuer_zone(nz)
+		z["balken"] = [minf(m.money, preis), preis, tr("%s von %s Geld" % [m.fmt(minf(m.money, preis)), m.fmt(preis)])] if preis > 0.0 else [1.0, 1.0, tr("Level %d von %d" % [lv, lv])]
 	return z
 
 
@@ -207,7 +207,7 @@ func _gross_test() -> Array:
 	mm.wunsch = {"id": "test", "icon": "sz_6", "name": "Test", "preis": 1.0, "pos": Vector3.ZERO, "ort": "Camp"}
 	m.carry[m._my_id()] = 9999
 	for c in [[1, 1, 0, 1, 0.0, false, "Öffne Zone 2", "Level 1 von 2"], [1, 1, 9, 1, 0.0, false, "Öffne Zone 2", " K "], [9, 1, 0, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
-			[9, 1, 99, 9, 0.0, false, "Öffne Zone 10", "Wächter: noch 100 %"], [9, 1, 99, 10, 0.0, false, "Öffne Zone 10", ""], [9, 2, 99, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
+			[9, 1, 99, 9, 0.0, false, "Öffne Zone 10", "Wächter: noch 100 %"], [9, 1, 99, 10, 0.0, false, "Öffne Zone 10", "Level 18 von 18"], [9, 2, 99, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
 			[25, 1, 99, 25, 0.0, false, "Auf zum Mega-Baum", "/ 10"], [25, 2, 99, 25, 0.0, true, "Starte eine neue Runde", ""]]:
 		m.unlocked_zone = c[0]
 		m.season = c[1]
@@ -216,7 +216,7 @@ func _gross_test() -> Array:
 		m.won = c[5]
 		var z := gross()
 		var b: Array = z.get("balken", [0.0, 1.0, ""])
-		if z.titel != c[6] or str(z.text) == "" or m.icon_tex(z.icon) == null or b[2].is_empty() != c[7].is_empty() or not tr(c[7]) in b[2] or b[0] < 0.0 or b[0] >= b[1]:
+		if z.titel != c[6] or str(z.text) == "" or m.icon_tex(z.icon) == null or z.has("balken") == (c[7] == "") or c[7] != "" and not tr(c[7]) in b[2] or b[0] < 0.0 or (b[0] >= b[1]) != (c[3] > c[0]):
 			f.append("aufgaben großes Ziel %s -> %s" % [c, z])
 	m.unlocked_zone = alt[0]
 	m.season = alt[1]
