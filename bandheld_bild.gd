@@ -111,6 +111,7 @@ func _draw() -> void:
 		_ueben(g)
 	elif l:
 		_punkte(l, g, 110.0 if b.main.mobile else 18.0)
+		b.fk.banddschungel.karte(self, 110.0 if b.main.mobile else 18.0, 232.0)
 	_band(g)
 	if ruf_t > 0.0:
 		var c: Color = RUF[ruf_i]

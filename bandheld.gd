@@ -389,6 +389,8 @@ func verschieben(ms: int) -> void:
 		zauber.key += ms
 	if lied_da[1] == alt:
 		lied_da[1] += ms
+	if fk.banddschungel.host_key == alt:
+		fk.banddschungel.host_key += ms
 	for d in [gezaehlt, fk.gitarre.gezaehlt]:
 		for k in d:
 			if d[k] == alt:
