@@ -222,6 +222,8 @@ func _pfuetzen(pp: Vector3) -> void:
 func selbsttest() -> Array:
 	var f := []
 	var alt = main.prog.get("klima")
+	if not main.ist_wasser(Color(0.65, 0.88, 1.0)) or not main.ist_wasser(Color(0.95, 0.98, 1.0)) or main.ist_wasser(Color(0.7, 0.5, 0.3)) or main.ist_wasser(Color.WHITE):
+		f.append("Tropfen oder Späne verwechselt")
 	main.prog["klima"] = {"tage": 2}
 	if zeit() != "regen" or nass_mult("laster") != NASS or nass_mult("rucksack") != 1.0 or wachs_mult() != WACHS_REGEN or extra_platz() != 0:
 		f.append("klima regen")
