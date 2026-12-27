@@ -1,1 +1,1 @@
-[{"name":"werk","bild":true,"minuten":25,"args":"--host --port=7000 --shot --campschau=handwerk --ausbauvoll --posen=h_werkbank"},{"name":"schmuck","bild":true,"minuten":25,"args":"--host --port=7000 --shot --mobile --handybild --spass=bandheld,bandwahl,bandbuch --posen=bh_platz,bh_fenster,bh_bahn,bh_anfang,bh_harz"}]
+[{"name":"werk","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --wait=10 --campschau=handwerk --ausbauvoll"}]
