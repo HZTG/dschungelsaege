@@ -110,6 +110,8 @@ func breitbild() -> bool:
 
 
 func breite() -> float:
+	if breitbild() and main.overlay_kind == "einstellungen":  # so breit, dass zwei Spalten passen; links bleibt Platz für Zurück
+		return clampf(main.ui_root.size.x - 240.0, BREITE_HANDY, 1320.0)
 	return BREITE_HANDY if breitbild() else BREITE
 
 
@@ -273,6 +275,16 @@ func kachel_sb(style := "card") -> StyleBoxFlat:
 	return sb
 
 
+## Kleines Bild aus einer Form: innen(q von 0 bis 1) sagt, wie viele Punkte q vom Rand weg ist (unter 0 = außen). Zwei Punkte Rand
+func _malen(gr: Vector2i, innen: Callable, farbe: Color, rand: Color) -> ImageTexture:
+	var img := Image.create(gr.x, gr.y, false, Image.FORMAT_RGBA8)
+	for y in gr.y:
+		for x in gr.x:
+			var d: float = innen.call(Vector2(x + 0.5, y + 0.5) / Vector2(gr))
+			img.set_pixel(x, y, Color(rand.lerp(farbe, clampf(d - 2.5, 0.0, 1.0)), clampf(d, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
 ## Theme nur für das Fenster: Knöpfe mit Sockel, beim Drücken sinkt der Knopf 4 px ein
 func stil_theme() -> Theme:
 	if theme:
@@ -367,6 +379,34 @@ func stil_theme() -> Theme:
 		var ob: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88) if s == "normal" else Color(1.0, 0.9, 0.62), Color(0.36, 0.22, 0.1), 5)
 		ob.content_margin_right = 40
 		th.set_stylebox(s, "OptionButton", ob)
+	# Runde 211: Pfeil, Griff und aufgeklappte Liste waren fast unsichtbar oder blieben im grauen Godot-Aussehen
+	th.set_icon("arrow", "OptionButton", _malen(Vector2i(24, 16), func(q: Vector2) -> float: return (1.0 - absf(q.x * 2.0 - 1.0) - q.y) * 9.0, INK, INK))
+	th.set_constant("arrow_margin", "OptionButton", 14)
+	var griff := _malen(Vector2i(30, 30), func(q: Vector2) -> float: return (0.5 - q.distance_to(Vector2(0.5, 0.5))) * 30.0, Color(1, 0.97, 0.86), Color(0.25, 0.14, 0.06))
+	for s in ["grabber", "grabber_highlight"]:
+		th.set_icon(s, "HSlider", griff)
+	var liste: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88), Color(0.36, 0.22, 0.1), 3)
+	liste.set_content_margin_all(8)
+	th.set_stylebox("panel", "PopupMenu", liste)
+	var drauf := StyleBoxFlat.new()
+	drauf.bg_color = Color(1.0, 0.82, 0.42)
+	drauf.set_corner_radius_all(6)
+	th.set_stylebox("hover", "PopupMenu", drauf)
+	for c in ["font_color", "font_hover_color"]:
+		th.set_color(c, "PopupMenu", INK)
+	th.set_font("font", "PopupMenu", main.font_med)
+	th.set_font_size("font_size", "PopupMenu", 22 if main.mobile else 19)
+	th.set_constant("v_separation", "PopupMenu", 48 if main.mobile else 12)  # am Handy muss jede Zeile einen Finger breit sein
+	# Was man selbst getippt hat, ist hell; nur die Vorgabe ("z. B. ...") bleibt blass
+	th.set_color("font_color", "LineEdit", Color(1, 0.96, 0.86))
+	th.set_color("font_placeholder_color", "LineEdit", Color(1, 0.96, 0.86, 0.45))
+	# Los = der eine Knopf, um den es geht. Offen = seine Tafel ist gerade auf
+	for x in [["LosKnopf", Color(0.55, 0.8, 0.32), Color(0.14, 0.26, 0.05), Color(0.08, 0.2, 0.03)], ["OffenKnopf", Color(1.0, 0.95, 0.8), Color(0.32, 0.16, 0.04), INK]]:
+		th.set_type_variation(x[0], "Button")
+		for s in [["normal", x[1], 8], ["hover", x[1].lightened(0.25), 8], ["pressed", x[1].darkened(0.12), 4], ["hover_pressed", x[1].darkened(0.12), 4]]:
+			th.set_stylebox(s[0], x[0], knopf.call(s[1], x[2], s[2]))
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			th.set_color(c, x[0], x[3])
 	theme = th
 	_knoepfe = {"normal": n, "hover": h, "pressed": p}
 	_faerben()

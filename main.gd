@@ -705,6 +705,7 @@ var overlay: PanelContainer
 var overlay_title: Label
 var overlay_icon: TextureRect
 var overlay_scroll: ScrollContainer
+var overlay_kopf: VBoxContainer   # steht über der Liste und rollt nicht mit (Reiter der Einstellungen). Am Handy oben in der Kopfzeile
 var overlay_money: HBoxContainer
 var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
@@ -873,6 +874,14 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
+			var sp: Node = load("res://schalter_pruef.gd").new()
+			sp.main = self
+			add_child(sp)
+		elif arg.begins_with("--wieder="):  # Runde 211: Menü -> Welt -> Menü, wächst dabei etwas?
+			var wp: Node = load("res://wieder_pruef.gd").new()
+			wp.mal = int(arg.get_slice("=", 1))
+			get_tree().root.add_child.call_deferred(wp)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -5284,6 +5293,10 @@ func _build_ui() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
+	overlay_kopf = VBoxContainer.new()
+	overlay_kopf.visible = false
+	overlay_kopf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_kopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overlay_money = HBoxContainer.new()
 	overlay_money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(overlay_money)
@@ -5297,6 +5310,8 @@ func _build_ui() -> void:
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
 	xb.theme_type_variation = "GhostButton"
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.set_meta("finger", FINGER_ENG)
 	xb.custom_minimum_size = Vector2(46, 46)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
@@ -5306,6 +5321,9 @@ func _build_ui() -> void:
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overlay_help.custom_minimum_size = Vector2(580, 0)
+	(head if mobile else ov).add_child(overlay_kopf)
+	if mobile:
+		head.move_child(overlay_kopf, xb.get_index())
 	overlay_scroll = ScrollContainer.new()  # lange Fenster (Inventar) scrollen statt aus dem Bild zu ragen
 	overlay_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ov.add_child(overlay_scroll)
@@ -5406,9 +5424,17 @@ func _show_menu(msg: String, gewollt := false) -> void:
 	if netzwelt.geht_gerade:
 		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
+	if not in_game and not gewollt and msg != "":  # Beitreten ging nicht, das Menü steht noch: nicht die ganze Welt neu bauen (stand am Handy lange still)
+		join_token += 1
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		startmenu.zeig("freunde")
+		startmenu._stand(msg, false)
+		return
 	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if not await netzwelt.geht() and in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
+	if menues:
+		await menues.zurueckbild()
 	in_game = false
 	multiplayer.multiplayer_peer = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -5597,7 +5623,13 @@ func _fill_overlay() -> void:
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
 	overlay_help.visible = overlay_help.text != ""
+	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
+	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
+		for c in overlay_kopf.get_parent().get_children():
+			if c != overlay_kopf and not c is Button and not c.is_ancestor_of(overlay_money):
+				c.visible = not overlay_kopf.visible
 	if guistil:
+		guistil.glaetten(overlay_kopf)
 		guistil.glaetten(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
@@ -5679,9 +5711,10 @@ func _fill_ende() -> void:
 func _fill_overlay_inner() -> void:
 	if funktionen:
 		funktionen.sammelbuch.weg()
-	for c in overlay_body.get_children():
-		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
-		c.queue_free()
+	for oben in [overlay_kopf, overlay_body]:
+		for c in oben.get_children():
+			oben.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
+			c.queue_free()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT:
 		return
 	if upgf and upgf.hat(overlay_kind):  # Update 105
@@ -6163,7 +6196,7 @@ func _update_hud(delta: float) -> void:
 			_kompass_groesse()
 		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
-			info = _clock()
+			info = _clock() if not cfg.show_fps else "%s   ·   %d FPS" % [_clock().left(5), Engine.get_frames_per_second()]  # Runde 211: hier fielen die FPS weg, der Schalter tat am PC nichts
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
@@ -6810,7 +6843,7 @@ func _host(load_save: bool) -> void:
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
-		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
+		menu_status.text = "Deine Welt geht gerade nicht auf. Ist das Spiel noch in einem anderen Fenster offen? Mach es dort zu und versuch es noch einmal."
 		return
 	multiplayer.multiplayer_peer = peer
 	einladen.anbieten(peer)
@@ -8692,24 +8725,25 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
-func _check_update(sofort := true) -> void:
+## Gibt die neueste Nummer zurück, 0 = keiner hat geantwortet (offline)
+func _check_update(sofort := true) -> int:
 	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
-		return
+		return 0
 	var da: Dictionary = await ABLAGE.suchen(self)
 	var latest: int = da.get("version", 0)
 	if latest <= VERSION:  # auch 0: offline oder kein Update-Server, einfach weiterspielen
-		return
+		return latest
 	var neu := latest > update_neu
 	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = da.pck
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
-		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+		return latest  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
 		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
 			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
-		return
+		return latest
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -8719,6 +8753,7 @@ func _check_update(sofort := true) -> void:
 		notify_local("Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu." % latest)
 		if overlay_kind == "einstellungen":
 			_fill_overlay()
+	return latest
 
 
 func _upd_status(t: String) -> void:
@@ -10497,6 +10532,10 @@ func _einstellungen_lesen() -> void:
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge(tempo.start_werte(), true)
 		cfg.kompass = 0.9
+	cfg_anfang = preload("res://minikarte.gd").DEF.duplicate()
+	cfg_anfang.merge(cfg.duplicate(true))
+	if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		cfg_anfang.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
 	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
@@ -10516,8 +10555,7 @@ func _einstellungen_lesen() -> void:
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
 	else:
-		if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
-			cfg.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
+		cfg.quality = cfg_anfang.quality
 		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 			cfg.sprache = 1
 	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -10776,7 +10814,7 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	s.max_value = hi
 	s.step = step
 	s.value = float(cfg[k])
-	s.custom_minimum_size = Vector2(290, 30)
+	s.custom_minimum_size = Vector2(240 if mobile else 290, 30)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(s)
 	var val := _lbl(r, 18, INK)
@@ -10806,8 +10844,12 @@ func _settings_zeile(parent: Node, text: String) -> HBoxContainer:
 	r.custom_minimum_size.y = 46
 	var l := _lbl(r, 18, INK)
 	l.text = text
-	l.custom_minimum_size.x = 280
+	l.custom_minimum_size.x = 150 if mobile else 280
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if mobile:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return r
 
 
@@ -10868,10 +10910,12 @@ func _settings_option(parent: Node, text: String, items: Array, current: int, cb
 	for it in items:
 		o.add_item(str(it))
 	o.selected = current
-	o.custom_minimum_size = Vector2(384, 0)
+	o.custom_minimum_size = Vector2(300 if mobile else 384, 0)
 	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
+	# Die Liste ist ein eigenes Fenster und wächst nicht mit dem Holzfenster mit
+	o.get_popup().about_to_popup.connect(func(): o.get_popup().add_theme_font_size_override("font_size", maxi(19, roundi(18.0 * guistil.groesse()))))
 
 
 func _settings_check(parent: Node, text: String, k: String) -> void:
@@ -10906,6 +10950,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
+const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
 
@@ -11092,31 +11137,34 @@ func _fill_settings() -> void:
 	einst_tab = maxi(einst_tab, -vorn)
 	if vorn:
 		namen.push_front("Menü")
-	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
+	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
+		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
 		overlay_title.text = "PAUSE" if pause.allein() else "MENÜ"
-		pause.fenster(overlay_body)
+		_menue_knoepfe()  # zuerst: am Handy lagen Weiterspielen und Beenden unter dem Rand
 		_invite_row(overlay_body)
-		_menue_knoepfe()
+		pause.fenster(overlay_body)
 		return
-	var g := VBoxContainer.new()
-	g.add_theme_constant_override("separation", 10)
+	var g := GridContainer.new()
+	g.columns = 2 if guistil.breite() >= EINST_ZWEI and einst_tab < 5 else 1  # Handy quer: zwei Einstellungen nebeneinander
+	g.add_theme_constant_override("h_separation", 30)
+	g.add_theme_constant_override("v_separation", 4 if mobile else 10)
+	if einst_tab == 3:
+		_look_wahl(_card(overlay_body) if mobile else g)
 	_card(overlay_body).add_child(g)
 	match einst_tab:
 		0:
-			if mobile:  # Runde 201: das Wichtigste zuerst, am Handy sieht man nur drei Zeilen
+			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), _sprache)
+			if mobile:  # Runde 201: das Wichtigste zuerst
 				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
 				if in_game:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
 					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
-			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
-				_set_cfg("sprache", i)
-				SPRACHE.setzen(i))
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
 				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
@@ -11162,13 +11210,9 @@ func _fill_settings() -> void:
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
 				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
-			_settings_check(g, "Kurze Filme beim Bauen", "filme")
-			if mobile:
-				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
-			_look_wahl(g)
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
@@ -11189,35 +11233,99 @@ func _fill_settings() -> void:
 		6:
 			g.get_parent().queue_free()  # die Seite legt ihre Blätter selbst an
 			UEBER.fuellen(self, overlay_body)
+	if einst_tab < 5:
+		_anfang_knopf()
 	if not vorn:
 		_menue_knoepfe()
 
 
+func _sprache(i: int) -> void:
+	_set_cfg("sprache", i)
+	SPRACHE.setzen(i)
+	if not in_game:
+		startmenu.zeig(startmenu.seite)
+		startmenu._weiter_neu()
+	if overlay_kind == "einstellungen":
+		_fill_overlay()
+
+
+## Zeigt die andere Sprache in ihrem eigenen Namen, so findet ihn auch, wer die jetzige nicht lesen kann
+func sprache_knopf(parent: Node) -> Button:
+	var b := _btn(parent, "", true, func(): pass)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var zeig := func(): b.text = "Deutsch" if int(cfg.sprache) == 1 else "English"
+	zeig.call()
+	b.pressed.connect(func():
+		_sprache(1 - int(cfg.sprache))
+		if is_instance_valid(b):
+			zeig.call())
+	return b
+
+
+## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "maus_um", "zoom", "knopf", "vibr",
+	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
+var cfg_anfang := {}
+
+
+func einst_anfang() -> void:
+	for k in EINST_WERTE:
+		if cfg_anfang.has(k):
+			cfg[k] = cfg_anfang[k]
+	_tasten_zurueck()
+	_apply_settings()
+	if komfort:
+		komfort.zeichnen()
+	_save_settings()
+	_fill_overlay()
+
+
+func _anfang_knopf() -> void:
+	var b := _btn(overlay_body, "Alle Einstellungen wie am Anfang", true, func(): pass)
+	b.theme_type_variation = "GhostButton"
+	b.pressed.connect(func():
+		if b.has_meta("sicher"):
+			einst_anfang()
+			return
+		b.set_meta("sicher", true)
+		b.text = "Wirklich? Deine Welten, Freunde, dein Name und dein Aussehen bleiben."
+		await get_tree().create_timer(4.0, true, false, true).timeout
+		if is_instance_valid(b):
+			b.remove_meta("sicher")
+			b.text = "Alle Einstellungen wie am Anfang")
+
+
 func _menue_knoepfe() -> void:
-	var r := GridContainer.new()
-	r.columns = 3
-	r.add_theme_constant_override("h_separation", 10)
-	r.add_theme_constant_override("v_separation", 10)
+	if in_game and update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
+		_btn(overlay_body, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
 	if in_game:
-		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
+		_btn(r, "Weiterspielen", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
 		if multiplayer.is_server():
 			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
-			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
-		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
-			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		elif not PROBE.ist() and not PLATTFORM.steam():
-			_btn(r, "Update suchen", true, func():
-				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
-				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
+			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
+		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true))).theme_type_variation = "GhostButton"
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _spiel_aus())
+	_btn(r, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
-			(b as Button).theme_type_variation = "GhostButton"
+
+
+## Antwortet auf dem Knopf selbst
+func _update_suchen_knopf(parent: Node) -> void:
+	if update_neu > VERSION or PROBE.ist() or PLATTFORM.steam():
+		return
+	var su := _btn(parent, "Update suchen", true, func(): pass)
+	su.pressed.connect(func():
+		su.disabled = true
+		su.text = "Ich suche ..."
+		var da := await _check_update(false)
+		if is_instance_valid(su):  # gibt es ein neues, hat sich das Fenster schon neu gebaut
+			su.disabled = false
+			su.text = "Keine Verbindung" if da == 0 else "Alles neu" if da <= VERSION else "Update suchen")
 
 
 func _klang_test() -> Array:
