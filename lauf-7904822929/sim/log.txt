@@ -1,0 +1,258 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 209
+Bäume: 221893  ms: 9355
+Welt gebaut in 15766 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8644' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8645' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8646' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8647' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8648' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8643' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8698' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8699' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8700' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8701' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8702' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8697' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 4 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT NEU 0.09 Std Zone 1: Upgrade Feiner Schliff (nach 1 min)
+SIMBOT NEU 0.16 Std Zone 1: Holzlager 1 (nach 4 min)
+SIMBOT GELD 0.17 Std Zone 1: 54 da, 13 Wünsche, der billigste 270, Level fehlt 1
+SIMBOT NEU 0.22 Std Zone 1: Upgrade Flinke Stiefel (nach 3 min)
+SIMBOT NEU 0.28 Std Zone 1: Upgrade Schneller Schwung (nach 4 min)
+SIMBOT GELD 0.33 Std Zone 1: 607 da, 13 Wünsche, der billigste 570, Level fehlt 1
+SIMBOT NEU 0.38 Std Zone 1: Hecke (nach 6 min)
+SIMBOT NEU 0.47 Std Zone 1: Hecke (nach 5 min)
+SIMBOT GELD 0.50 Std Zone 1: 79 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+SIMBOT NEU 0.56 Std Zone 2: Hecke (nach 5 min)
+SIMBOT NEU 0.56 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.56 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 19)
+SIMBOT NEU 0.56 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT NEU 0.63 Std Zone 2: karre 1 (nach 4 min)
+SIMBOT GELD 0.67 Std Zone 2: 828 da, 18 Wünsche, der billigste 600, Level fehlt 2
+SIMBOT NEU 0.67 Std Zone 2: Stahlaxt (nach 2 min)
+SIMBOT NEU 0.67 Std Zone 2: Upgrade Lernfähig (nach 0 min)
+SIMBOT NEU 0.74 Std Zone 2: Ausbau trophaeen 2 (nach 4 min)
+SIMBOT NEU 0.78 Std Zone 2: Upgrade Sprungfedern (nach 2 min)
+SIMBOT NEU 0.78 Std Zone 2: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT NEU 0.78 Std Zone 2: Upgrade Angel-Ruhe (nach 0 min)
+SIMBOT NEU 0.81 Std Zone 2: Reihe ringe (nach 1 min)
+SIMBOT GELD 0.83 Std Zone 2: 749 da, 15 Wünsche, der billigste 1.08 K, Level fehlt 1
+SIMBOT NEU 0.86 Std Zone 2: Ausbau huette 2 (nach 3 min)
+SIMBOT NEU 0.95 Std Zone 2: Ausbau schmiede 2 (nach 6 min)
+SIMBOT NEU 0.95 Std Zone 2: Upgrade Lange Wirkung (nach 0 min)
+SIMBOT GELD 1.00 Std Zone 2: 247 da, 21 Wünsche, der billigste 1.47 K, Level fehlt 1
+SIMBOT axt=Selten z2 +3
+SIMBOT h=1 zone=2 lvl=2 geld=247 werkzeug=5 Stahlaxt rucksack=25 muehle=5 helfer=3 baeume=386 schlaege/baum=6.1 verkauf/min=290 sonst/min=305
+SIMBOT MENGE h=1 zone=2 baeume=462 holz=431 gross=431/960 pfad=398 von 1400
+SIMBOT VERDIENT h=1 gesamt=21288 preis1=33.89
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=5.9 verkauf/min=290 sonst/min=305 anteil=1.0% ["faeller L4", "faeller L4", "fahrer L1"]
+SIMBOT HACKZEIT h=1 zone=2 2.58 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=11 wetz=0 fest=1.78 kraft=3 faeller=9 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.13, Bäume mal 1.60
+MESS alt 1.325 neu 1.334 max alt 1.88 neu 1.85
+SIMBOT SONST h=1 1x 6.00 K, 1x 5.50 K, 1x 1.50 K, 2x 500, 2x 350, 1x 700
+SIMBOT TECHNIK h=1 knoten=10521 verwaist=1 objekte=26473 dateien=5639 speicher=439.5 MB stand=12 KB in 1.3 ms
+SIMBOT NEU 1.02 Std Zone 2: Ausbau werkbank 2 (nach 4 min)
+SIMBOT NEU 1.10 Std Zone 2: Upgrade Wucht-Treffer (nach 5 min)
+SIMBOT NEU 1.10 Std Zone 2: Upgrade Rückenwind (nach 0 min)
+SIMBOT NEU 1.16 Std Zone 2: Reihe freund (nach 4 min)
+SIMBOT GELD 1.17 Std Zone 2: 39 da, 26 Wünsche, der billigste 1.53 K, Level fehlt 1
+SIMBOT NEU 1.18 Std Zone 2: Ausbau garage 2 (nach 1 min)
+SIMBOT NEU 1.22 Std Zone 2: Ausbau rucksack 2 (nach 3 min)
+SIMBOT NEU 1.31 Std Zone 2: Wächter (nach 5 min)
+SIMBOT 1.31 Std: Wächter vor Zone 3 gefällt nach 199 s
+SIMBOT NEU 1.31 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 1.31 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 27)
+SIMBOT NEU 1.31 Std Zone 3: Reihe karaoke (nach 0 min)
+SIMBOT GELD 1.33 Std Zone 3: 7.90 K da, 30 Wünsche, der billigste 320, Level fehlt 2
+SIMBOT NEU 1.34 Std Zone 3: Badehaus Stufe 1 (nach 2 min)
+SIMBOT NEU 1.34 Std Zone 3: Upgrade Gute Laune (nach 0 min)
+SIMBOT NEU 1.34 Std Zone 3: Upgrade Nachtzuschlag (nach 0 min)
+SIMBOT NEU 1.44 Std Zone 3: laster 1 (nach 6 min)
+SIMBOT NEU 1.49 Std Zone 3: Upgrade Domino-Kraft (nach 3 min)
+SIMBOT NEU 1.49 Std Zone 3: Upgrade Super-Magnet (nach 0 min)
+SIMBOT NEU 1.49 Std Zone 3: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT GELD 1.50 Std Zone 3: 888 da, 30 Wünsche, der billigste 990, Level fehlt 2
+SIMBOT NEU 1.57 Std Zone 3: Ausbau muehle 2 (nach 4 min)
+SIMBOT NEU 1.57 Std Zone 3: Upgrade Glücks-Bündel (nach 0 min)
+SIMBOT NEU 1.61 Std Zone 3: Upgrade Trupp-Geduld (nach 3 min)
+SIMBOT NEU 1.64 Std Zone 3: Reihe witzbaum (nach 1 min)
+SIMBOT GELD 1.67 Std Zone 3: 8.22 K da, 34 Wünsche, der billigste 1.27 K, Level fehlt 2
+SIMBOT NEU 1.68 Std Zone 3: Upgrade Setzling (nach 3 min)
+SIMBOT NEU 1.68 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT NEU 1.73 Std Zone 3: Holzlager 2 (nach 3 min)
+SIMBOT NEU 1.78 Std Zone 3: Upgrade Feilscher (nach 3 min)
+SIMBOT NEU 1.78 Std Zone 3: Upgrade Trupp-Kraft (nach 0 min)
+SIMBOT NEU 1.78 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT GELD 1.83 Std Zone 3: 1.14 K da, 29 Wünsche, der billigste 1.86 K, Level fehlt 1
+SIMBOT NEU 1.87 Std Zone 3: Reihe spur (nach 5 min)
+SIMBOT NEU 1.89 Std Zone 3: Upgrade Langer Atem (nach 1 min)
+SIMBOT NEU 1.94 Std Zone 3: Upgrade Doppelsprung (nach 3 min)
+SIMBOT NEU 1.97 Std Zone 3: Reihe notizbuch (nach 2 min)
+SIMBOT GELD 2.00 Std Zone 3: 1.87 K da, 27 Wünsche, der billigste 2.00 K, Level fehlt 1
+SIMBOT axt=Selten z3 +5
+SIMBOT h=2 zone=3 lvl=4 geld=1.87 K werkzeug=5 Stahlaxt rucksack=37 muehle=9 helfer=3 baeume=421 schlaege/baum=6.2 verkauf/min=900 sonst/min=409
+SIMBOT MENGE h=2 zone=3 baeume=968 holz=825 gross=825/960 pfad=822 von 1400
+SIMBOT VERDIENT h=2 gesamt=45480 preis1=38.26
+SIMBOT HELFER h=2 zone=3 crew=3 helfer/min=56 verkauf/min=900 sonst/min=409 anteil=4.3% ["faeller L6", "faeller L5", "fahrer L3"]
+SIMBOT HACKZEIT h=2 zone=3 2.31 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=4 axtlevel=14 wetz=0 fest=2.31 kraft=5 faeller=14 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=2 zone=3 mal 3.08, Bäume mal 2.49
+MESS alt 1.462 neu 1.432 max alt 2.53 neu 2.40
+SIMBOT SONST h=2 1x 6.00 K, 1x 5.50 K, 1x 4.50 K, 1x 2.00 K, 1x 1.00 K, 3x 300
+SIMBOT TECHNIK h=2 knoten=10784 verwaist=1 objekte=26835 dateien=5640 speicher=444.0 MB stand=18 KB in 1.7 ms
+SIMBOT WUCHS h=2 meldungen.oft 308>613, prog.upg_von 129>331, prog.upg 112>314, main.drop_zone 85>234, main.drop_val 85>234, main.drops 85>234, prog.book 167>289, prog.fk_platz 232>344, prog.verb 0>47, prog.wn 12>56, hackspass.weich 43>78, prog.spass169 39>72, rueckgabe.frisch 18>51, prog.rek 77>107, prog.musiker 54>81, prog.hoch 40>61, prog.wetterstation 22>35, prog.museum 29>39
+SIMBOT NEU 2.06 Std Zone 3: Wächter (nach 5 min)
+SIMBOT 2.06 Std: Wächter vor Zone 4 gefällt nach 190 s
+SIMBOT NEU 2.06 Std Zone 4: Zone 4 (nach 0 min)
+SIMBOT ZONE 4 nach 2.06 Std (lvl 5, werkzeug 5 Stahlaxt, rucksack 37)
+SIMBOT NEU 2.06 Std Zone 4: Reihe pilze (nach 0 min)
+SIMBOT NEU 2.09 Std Zone 4: Reihe tierhof (nach 2 min)
+SIMBOT NEU 2.10 Std Zone 4: Taverne Stufe 1 (nach 1 min)
+SIMBOT NEU 2.10 Std Zone 4: Bartaxt (nach 0 min)
+SIMBOT NEU 2.10 Std Zone 4: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT NEU 2.10 Std Zone 4: Upgrade Treue Kunden (nach 0 min)
+SIMBOT NEU 2.14 Std Zone 4: Upgrade Zielauge (nach 2 min)
+SIMBOT NEU 2.14 Std Zone 4: Waffe Wurfbeil (nach 0 min)
+SIMBOT NEU 2.14 Std Zone 4: Upgrade Goldnase (nach 0 min)
+SIMBOT GELD 2.17 Std Zone 4: 296 da, 20 Wünsche, der billigste 1.67 K, Level fehlt 2
+SIMBOT NEU 2.21 Std Zone 4: karre 2 (nach 4 min)
+SIMBOT NEU 2.26 Std Zone 4: Upgrade Flinker Paco (nach 3 min)
+SIMBOT NEU 2.26 Std Zone 4: Upgrade Rinden-Presse (nach 0 min)
+SIMBOT NEU 2.29 Std Zone 4: Reihe zettel (nach 2 min)
+SIMBOT NEU 2.30 Std Zone 4: Transport kapi (nach 1 min)
+SIMBOT NEU 2.30 Std Zone 4: Upgrade Wetter-Magie (nach 0 min)
+SIMBOT NEU 2.31 Std Zone 4: Reihe entdeckerwand (nach 0 min)
+SIMBOT GELD 2.33 Std Zone 4: 6.83 K da, 14 Wünsche, der billigste 3.79 K, Level fehlt 2
+SIMBOT NEU 2.37 Std Zone 4: Transport gleiter (nach 4 min)
+SIMBOT GELD 2.50 Std Zone 4: 3.14 K da, 10 Wünsche, der billigste 5.12 K, Level fehlt 1
+SIMBOT NEU 2.50 Std Zone 4: Upgrade Holz-Bank (nach 8 min)
+SIMBOT NEU 2.64 Std Zone 4: Fund Flasche im Brunnen (nach 8 min)
+SIMBOT NEU 2.64 Std Zone 4: Reihe konzert (nach 0 min)
+SIMBOT GELD 2.67 Std Zone 4: 3.76 K da, 5 Wünsche, der billigste 21.3 K, Level fehlt 1
+SIMBOT NEU 2.70 Std Zone 4: Reihe fotos (nach 3 min)
+SIMBOT NEU 2.71 Std Zone 4: Wächter (nach 1 min)
+SIMBOT 2.71 Std: Wächter vor Zone 5 gefällt nach 140 s
+SIMBOT NEU 2.71 Std Zone 5: Zone 5 (nach 0 min)
+SIMBOT ZONE 5 nach 2.71 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 48)
+SIMBOT NEU 2.75 Std Zone 5: Opas Axt Stufe 2 (nach 2 min)
+SIMBOT NEU 2.75 Std Zone 5: Kristallaxt (nach 0 min)
+SIMBOT NEU 2.76 Std Zone 5: Reihe bienen (nach 0 min)
+SIMBOT GELD 2.83 Std Zone 5: 25.1 K da, 1 Wünsche, der billigste 73.6 K, Level fehlt 2
+SIMBOT NEU 2.89 Std Zone 5: Fund Bananenschiff (nach 8 min)
+SIMBOT NEU 2.96 Std Zone 5: Ausbau schmiede 3 (nach 4 min)
+SIMBOT NEU 2.97 Std Zone 5: Reihe bowling (nach 1 min)
+SIMBOT GELD 3.00 Std Zone 5: 19.8 K da, 1 Wünsche, der billigste 73.6 K, Level fehlt 2
+SIMBOT axt=Selten z5 +5
+SIMBOT h=3 zone=5 lvl=7 geld=19.8 K werkzeug=15 Kristallaxt rucksack=52 muehle=15 helfer=3 baeume=401 schlaege/baum=4.6 verkauf/min=3.66 K sonst/min=2.36 K
+SIMBOT MENGE h=3 zone=5 baeume=1540 holz=1562 gross=98/1600 pfad=1320 von 1400
+SIMBOT VERDIENT h=3 gesamt=122053 preis1=27.59
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=92 verkauf/min=3.66 K sonst/min=2.36 K anteil=1.5% ["faeller L7", "faeller L7", "fahrer L4"]
+SIMBOT HACKZEIT h=3 zone=5 1.47 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=7 axtlevel=16 wetz=0 fest=3.18 kraft=8 faeller=17 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=3 zone=5 mal 4.78, Bäume mal 4.48
+MESS alt 1.628 neu 1.566 max alt 3.17 neu 3.04
+SIMBOT SONST h=3 1x 80.0 K, 1x 10.0 K, 1x 9.50 K, 1x 6.00 K, 1x 5.50 K, 1x 4.00 K
+SIMBOT TECHNIK h=3 knoten=11224 verwaist=1 objekte=27658 dateien=5817 speicher=454.9 MB stand=21 KB in 1.8 ms
+SIMBOT WUCHS h=3 meldungen.oft 308>986, prog.upg_von 129>424, prog.upg 112>407, main.drop_zone 85>360, main.drop_val 85>360, main.drops 85>360, prog.fk_platz 232>457, prog.book 167>351, prog.wn 12>160, prog.momente 132>261, stationen._tc_g 265>366, prog.musiker 54>132, prog.spass169 39>108, hackspass.weich 43>112, zonen._roh_cache 63>130, zonen._site_cache 58>116, prog.hoch 40>98, prog.verb 0>47, prog.eier 0>47, prog.bew 2>47, sammler.seit 1>38, prog.rek 77>108, prog.museum 29>57, prog.erf 28>52, prog.mast 17>40
+SIMBOT NEU 3.07 Std Zone 5: Ausbau rucksack 3 (nach 6 min)
+SIMBOT GELD 3.17 Std Zone 5: 19.2 K da, 3 Wünsche, der billigste 20.3 K, Level fehlt 1
+SIMBOT NEU 3.20 Std Zone 5: Fund Elsternnest (nach 8 min)
+SIMBOT NEU 3.23 Std Zone 5: Ausbau muehle 3 (nach 1 min)
+SIMBOT NEU 3.27 Std Zone 5: Wächter (nach 3 min)
+SIMBOT 3.27 Std: Wächter vor Zone 6 gefällt nach 91 s
+SIMBOT NEU 3.27 Std Zone 6: Zone 6 (nach 0 min)
+SIMBOT ZONE 6 nach 3.27 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 62)
+SIMBOT NEU 3.27 Std Zone 6: Reihe zucht (nach 0 min)
+SIMBOT NEU 3.30 Std Zone 6: Waffe Flößerhaken (nach 1 min)
+SIMBOT NEU 3.30 Std Zone 6: Transport haken (nach 0 min)
+SIMBOT GELD 3.33 Std Zone 6: 28.3 K da, 2 Wünsche, der billigste 53.3 K, Level fehlt 2
+SIMBOT NEU 3.34 Std Zone 6: Badehaus Stufe 2 (nach 2 min)
+SIMBOT NEU 3.39 Std Zone 6: Reihe ruhebank (nach 3 min)
+SIMBOT NEU 3.42 Std Zone 6: Ausbau garage 3 (nach 2 min)
+SIMBOT GELD 3.50 Std Zone 6: 76.7 K da, 2 Wünsche, der billigste 53.3 K, Level fehlt 1
+SIMBOT NEU 3.50 Std Zone 6: Transport kapi (nach 5 min)
+SIMBOT NEU 3.55 Std Zone 6: laster 2 (nach 3 min)
+SIMBOT NEU 3.63 Std Zone 6: Wächter (nach 5 min)
+SIMBOT 3.63 Std: Wächter vor Zone 7 gefällt nach 138 s
+SIMBOT NEU 3.63 Std Zone 7: Zone 7 (nach 0 min)
+SIMBOT ZONE 7 nach 3.63 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 69)
+SIMBOT NEU 3.63 Std Zone 7: Reihe riesenkunst (nach 0 min)
+SIMBOT NEU 3.65 Std Zone 7: Wunsch tanzboden 1 (nach 1 min)
+SIMBOT NEU 3.66 Std Zone 7: Wunsch ziel1 1 (nach 1 min)
+SIMBOT GELD 3.67 Std Zone 7: 72.9 K da, 8 Wünsche, der billigste 731, Level fehlt 2
+SIMBOT NEU 3.71 Std Zone 7: Taverne Stufe 2 (nach 3 min)
+SIMBOT NEU 3.71 Std Zone 7: Lava-Axt (nach 0 min)
+SIMBOT NEU 3.75 Std Zone 7: Reihe bandsuche (nach 2 min)
+SIMBOT NEU 3.76 Std Zone 7: Ausbau werkbank 3 (nach 1 min)
+SIMBOT GELD 3.83 Std Zone 7: 75.2 K da, 1 Wünsche, der billigste 134 K, Level fehlt 2
+SIMBOT NEU 3.85 Std Zone 7: Wunsch tanzboden 2 (nach 5 min)
+SIMBOT NEU 3.87 Std Zone 7: Wunsch ziel1 2 (nach 1 min)
+SIMBOT NEU 3.94 Std Zone 7: Ausbau huette 3 (nach 4 min)
+SIMBOT GELD 4.00 Std Zone 7: 106 K da, 1 Wünsche, der billigste 134 K, Level fehlt 1
+SIMBOT axt=Selten z7 +5
+SIMBOT h=4 zone=7 lvl=12 geld=106 K werkzeug=20 Lava-Axt rucksack=77 muehle=21 helfer=4 baeume=520 schlaege/baum=3.9 verkauf/min=4.23 K sonst/min=3.01 K
+SIMBOT MENGE h=4 zone=7 baeume=2543 holz=2290 gross=826/1600 pfad=742 von 3400
+SIMBOT VERDIENT h=4 gesamt=288431 preis1=20.37
+SIMBOT HELFER h=4 zone=7 crew=4 helfer/min=218 verkauf/min=4.23 K sonst/min=3.01 K anteil=3.0% ["faeller L8", "faeller L8", "fahrer L4", "saeger L1"]
+SIMBOT HACKZEIT h=4 zone=7 0.98 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=12 axtlevel=17 wetz=0 fest=3.45 kraft=13 faeller=20 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=4 zone=7 mal 6.18, Bäume mal 6.24
+MESS alt 1.720 neu 1.656 max alt 2.46 neu 2.34
+SIMBOT SONST h=4 1x 50.0 K, 1x 35.0 K, 2x 5.00 K, 3x 3.00 K, 8x 900, 2x 3.50 K
+SIMBOT TECHNIK h=4 knoten=11552 verwaist=1 objekte=28165 dateien=5874 speicher=460.4 MB stand=25 KB in 2.1 ms
+SIMBOT WUCHS h=4 meldungen.oft 308>1244, stationen._tc_c 1960>2580, stationen._tc_b 1960>2580, stationen._tc_m 1960>2580, main.drop_zone 85>473, main.drop_val 85>473, main.drops 85>473, prog.upg 112>408, prog.upg_von 129>425, prog.book 167>449, prog.fk_platz 232>493, prog.momente 132>374, sammler.seit 1>163, prog.wn 12>161, stationen._tc_g 265>409, hackspass.weich 43>183, prog.musiker 54>184, zonen._roh_cache 63>167, prog.hoch 40>139, prog.wubau 0>97, prog.spass169 39>131, zonen._site_cache 58>148, prog.zucht 0>87, guete.drop_q 0>84, prog.bandsuche 0>60
+SIMBOT NEU 4.00 Std Zone 7: Ende der Messung (nach 4 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 5.40425031655229, 2: 5.34224742117218, 3: 6.52811611108881, 4: 4.1424330020317, 5: 12.5357185840133, 6: 5.14252783190941, 7: 5.39785456103803 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 5.25723096489513, 2: 4.37018811123653, 3: 5.55692378342751, 4: 3.43803987881417, 5: 11.5562436248837, 6: 2.63493442993771, 7: 4.39743435567546 }
+SIMBOT LEER Zone 1: 6 min zwischen Upgrade Schneller Schwung und Hecke
+SIMBOT LEER Zone 2: 6 min zwischen Ausbau huette 2 und Ausbau schmiede 2
+SIMBOT LEER Zone 3: 6 min zwischen Upgrade Nachtzuschlag und laster 1
+SIMBOT LEER Zone 4: 8 min zwischen Upgrade Holz-Bank und Fund Flasche im Brunnen
+SIMBOT LEER Zone 5: 8 min zwischen Ausbau rucksack 3 und Fund Elsternnest
+SIMBOT LEER Zone 6: 5 min zwischen Ausbau garage 3 und Transport kapi
+SIMBOT LEER Zone 7: 5 min zwischen Ausbau werkbank 3 und Wunsch tanzboden 2
+SIMBOT RUNDE 1 WEG z2 0.6, z3 1.3, z4 2.1, z5 2.7, z6 3.3, z7 3.6 Mega-Baum steht nach 4.0 Std
+SIMBOT RUNDE 1 INHALT Kapitel 1, Wächter 7, Szenen 0, Leute fertig 0, Ereignisse <null>, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT KAUFPAUSE Zone 1: 8 min bis Upgrade Flinke Stiefel
+SIMBOT KAUFPAUSE Zone 2: 24 min bis Upgrade Lernfähig
+SIMBOT KAUFPAUSE Zone 3: 9 min bis Upgrade Domino-Kraft
+SIMBOT KAUFPAUSE Zone 4: 10 min bis Upgrade Goldene Ernte
+SIMBOT KAUFPAUSE Zone 5: 27 min bis Ausbau schmiede 3
+SIMBOT KAUFPAUSE Zone 6: 8 min bis Ausbau garage 3
+SIMBOT KAUFPAUSE Zone 7: 9 min bis Wunsch tanzboden 1
+SIMBOT WUNDER 0 von 12 wach, Bäume {  }
+SIMBOT MELDUNGEN je 10 min: [9, 13, 10, 9, 15, 8, 7, 25, 16, 8, 6, 7, 31, 13, 11, 7, 15, 9, 11, 24, 10, 17, 10, 11, 0]
+SIMBOT WEG z2 0.6, z3 1.3, z4 2.1, z5 2.7, z6 3.3, z7 3.6 
+SIMBOT ERFOLGE 6 von 19, offen: baum10k, boss1, zone6, zone10, mio, mrd, blatt, licht5, seiten, helfer20, basis3, team, mega
+SIMBOT ende nach 4.0 Std (34810 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 26 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=438
