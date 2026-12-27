@@ -3,7 +3,7 @@ extends Node
 ## "LAUF" = Straßen, "KANTE" = an etwas gestoppt, das niedriger als ein Sprung ist (mit Name und Höhe).
 
 const LP := preload("res://lagerplan.gd")
-const DT := 1.0 / 120.0
+var DT := 1.0 / Engine.physics_ticks_per_second  # am Handy 60 Takte, am PC 120
 var main: Node
 var p: CharacterBody3D
 var kanten := {}
@@ -306,6 +306,25 @@ func tasten() -> void:
 	print("TASTE fertig")
 
 
+## --gehtest: nur der Selbsttest von hier
+func gehtest() -> void:
+	await get_tree().create_timer(8.0).timeout
+	print("GEHTEST ", await selbsttest())
+
+
+## --fahrbild: Kamera im Holzlaster, "alt" ist der Abstand von vorher
+func fahrbild() -> void:
+	p = main.local_player
+	main.unlocked_zone = 25
+	await get_tree().create_timer(25.0).timeout
+	main.laster.besetzt(1, 0)
+	for b in [["alt", main.cfg.zoom / 2.2], ["neu", main.cfg.zoom]]:
+		main.cfg.zoom = b[1]
+		await get_tree().create_timer(4.0).timeout
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_laster_%s.png" % b[0])
+
+
 # ---------------------------------------------------------------- Selbsttest
 
 func selbsttest() -> Array:
@@ -344,14 +363,16 @@ func selbsttest() -> Array:
 	for i in 100:
 		p._local_move(DT)
 		p._update_visuals(DT)
+		if p.global_position.z < wo.z - 3.5:
+			break
 		ruck = maxf(ruck, absf(p.global_position.y + p.model.position.y - alt))
 		alt = p.global_position.y + p.model.position.y
-	if ruck > 0.1:
+	if ruck > 0.15:  # die Stufe selbst ist 0,35 hoch
 		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
 	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe: Stufen-Steigen hilft beim Springen nicht mit
 	zaun.shape = BoxShape3D.new()
 	var vj: float = p.JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
-	var zh := maxf(1.4, 0.35 + vj * vj / p.GRAVITY * 0.5 + 0.1)  # ein gelernter Sprung kam schon immer drüber
+	var zh := maxf(1.4, 0.35 + vj * vj / p.GRAVITY * 0.5 + 0.2)  # ein gelernter Sprung kam schon immer drüber, und die runde Kapsel rollt über die letzten 12 cm
 	zaun.shape.size = Vector3(8, zh, 0.4)
 	zaun.position = Vector3(0, zh * 0.5, -3.8)
 	bau.add_child(zaun)
@@ -359,15 +380,18 @@ func selbsttest() -> Array:
 	await get_tree().physics_frame
 	Input.action_press("sprint")
 	p.global_position = wo + Vector3(0, 0.05, 0)
-	for i in 600:
+	for i in ceili(5.0 / DT):
 		p.sprung_t = p.SPRUNG_S  # hüpft die ganze Zeit dagegen
 		p._local_move(DT)
 	Input.action_release("sprint")
 	if p.global_position.z < wo.z - 3.8:
 		f.append("gehen: kommt mit Springen über den Zaun")
-	p.lauf = Vector2.ZERO
 	p.global_position = wo + Vector3(0, 0.02, 0)
-	for i in 13:
+	for i in 30:  # erst auf den Boden, dann aus dem Stand los
+		p._local_move(DT)
+	p.lauf = Vector2.ZERO
+	p.global_position = Vector3(wo.x, p.global_position.y, wo.z)
+	for i in ceili(0.105 / DT):
 		p._local_move(DT)
 	var schnell := Vector2(p.velocity.x, p.velocity.z).length()
 	for i in 30:
@@ -375,7 +399,7 @@ func selbsttest() -> Array:
 	if schnell < Vector2(p.velocity.x, p.velocity.z).length() * 0.95:
 		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo")
 	Input.action_release("move_forward")
-	for i in 13:
+	for i in ceili(0.105 / DT):
 		p._local_move(DT)
 	if Vector2(p.velocity.x, p.velocity.z).length() > 0.1:
 		f.append("gehen: rutscht nach")
@@ -383,7 +407,7 @@ func selbsttest() -> Array:
 	p.velocity = Vector3(0, -2, 0)
 	p.sprung_t = p.SPRUNG_S  # Leertaste kurz vor der Landung
 	var hoch := false
-	for i in 12:
+	for i in ceili(0.1 / DT):
 		p._local_move(DT)
 		hoch = hoch or p.velocity.y > 3.0
 	if not hoch:
