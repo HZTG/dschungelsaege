@@ -229,6 +229,7 @@ func block(key: Vector2i, schritt := 0) -> Array:  # schritt: so viele Mikroseku
 			ende = Time.get_ticks_usec() + schritt
 		var t: Array = teile[modell]
 		var mi := feld(main.glb_mesh(GLB, modell), t[0], t[1], t[2])
+		mi.set_meta("form", modell)  # handytempo.gd tauscht sie weiter hinten gegen modell + "Weit"
 		main.plants_root.add_child(mi)
 		out.append(mi)
 	return out

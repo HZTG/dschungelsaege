@@ -2931,6 +2931,8 @@ func _build_trees() -> void:
 	for z in BAUM.size():
 		for k in [0, 2]:
 			baum_mesh[BAUM[z][k]] = glb_mesh("res://models/baeume.glb", BAUM[z][k])  # Blender: art/baeume.py
+			if mobile:
+				baum_mesh[BAUM[z][k] + "Weit"] = glb_mesh("res://models/baeume.glb", BAUM[z][k] + "Weit")  # für ferne Blöcke (handytempo.gd)
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
 	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
@@ -9248,6 +9250,8 @@ func toggle_build(ding := "") -> void:
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
+	if not build_mode and meld:
+		meld.zurueckziehen("BAU-MODUS:")
 	if build_mode:
 		open_overlay("")
 		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
@@ -10562,7 +10566,8 @@ func _apply_settings() -> void:
 	if sun:
 		sun.shadow_enabled = q > 0
 		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		# Runde 210: am Handy eine Schatten-Karte statt zwei. Die erste reichte nur 3 m weit (davor steht die Figur gar nicht) und zeichnete alles doppelt, jetzt gehört die ganze Karte einer
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 or mobile else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2 and not mobile
