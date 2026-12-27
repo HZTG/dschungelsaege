@@ -1293,6 +1293,11 @@ func neue_runde() -> void:
 	karre_liste.clear()
 	main.prog["turm"] = []
 	_turm_senden()
+	if int(main.prog.get("nest", {}).get("n", 0)) > 0:
+		main.prog.nest["n"] = 0
+	for m in main.monkeys:  # auch geklautes Holz
+		m.hold = false
+		m["nest"] = false
 	for id in riesen.keys():
 		riese_weg.rpc(id, false)
 	var weg := {}

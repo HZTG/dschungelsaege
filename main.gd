@@ -10273,6 +10273,7 @@ func neue_runde_los() -> void:
 	drop_zone.clear()
 	for peer in carry_list.keys():
 		_set_carry_list(peer, [])
+	stoerer.alle.clear()  # ihre Beute auch
 	holz2.neue_runde()
 	laster.neue_runde()
 	ship = {}
@@ -18058,11 +18059,11 @@ func req_moebel(item: String) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_deliver(oi: int) -> void:
+func req_deliver(oi: int, ding := "") -> void:
 	if not multiplayer.is_server():
 		return
 	_ensure_orders()
-	if oi < 0 or oi >= prog.orders.size():
+	if oi < 0 or oi >= prog.orders.size() or (ding != "" and str(prog.orders[oi].i) != ding):  # die Liste ist inzwischen verrutscht
 		return
 	var sender := _sender()
 	var o: Dictionary = prog.orders[oi]
@@ -18171,7 +18172,7 @@ func _fill_schreinerei() -> void:
 		var have := int(my_inv.get(o.i, 0))
 		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), sache(o.i, int(o.n))],
 			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
-			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
+			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi, str(o.i))]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
 	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")
 

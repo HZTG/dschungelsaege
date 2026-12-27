@@ -110,6 +110,7 @@ func tun(s: int, was: String) -> void:
 				main._send_inv(s)
 			if n > 0:
 				weiter(s, n)
+				main.sync_prog.rpc(main.prog)  # sein Holz ist weg, also sieht er auch die neue Zahl
 		"zeigen":
 			if i >= SCHRITTE.size() or int(d.n) < int(SCHRITTE[i][1]):
 				return
