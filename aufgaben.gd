@@ -67,9 +67,8 @@ func gross() -> Dictionary:
 
 ## 0 = die Zone ging gerade auf, 1 = das Level reicht für die nächste
 func _level_teil(nz: int) -> float:
-	if main.season < 2:
-		return clampf(main.baustellen.zonen_teil(nz - 1), 0.0, 1.0)
-	return clampf(inverse_lerp(main.runden_xp(main.lvl_fuer_zone(nz - 1)), main.runden_xp(main.lvl_fuer_zone(nz)), float(main.prog.get("rxp", 0.0))), 0.0, 1.0)
+	var ist: float = float(main.prog.get("rxp", 0.0)) if main.season >= 2 else main.runden_xp(main.weg_level()) + float(main.prog.get("xp", 0.0))
+	return clampf(inverse_lerp(main.runden_xp(main.lvl_fuer_zone(nz - 1)), main.runden_xp(main.lvl_fuer_zone(nz)), ist), 0.0, 1.0)
 
 
 func _mega() -> Dictionary:
@@ -207,8 +206,8 @@ func _gross_test() -> Array:
 		p[k] = m.prog.get(k)
 	mm.wunsch = {"id": "test", "icon": "sz_6", "name": "Test", "preis": 1.0, "pos": Vector3.ZERO, "ort": "Camp"}
 	m.carry[m._my_id()] = 9999
-	for c in [[1, 1, 0, 1, 0.0, false, "Öffne Zone 2", "Level 1 von 2"], [1, 1, 9, 1, 0.0, false, "Öffne Zone 2", "Geld"], [9, 1, 0, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
-			[9, 1, 99, 9, 0.0, false, "Öffne Zone 10", "Wächter"], [9, 1, 99, 10, 0.0, false, "Öffne Zone 10", ""], [9, 2, 99, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
+	for c in [[1, 1, 0, 1, 0.0, false, "Öffne Zone 2", "Level 1 von 2"], [1, 1, 9, 1, 0.0, false, "Öffne Zone 2", " K "], [9, 1, 0, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
+			[9, 1, 99, 9, 0.0, false, "Öffne Zone 10", "Wächter: noch 100 %"], [9, 1, 99, 10, 0.0, false, "Öffne Zone 10", ""], [9, 2, 99, 9, 0.0, false, "Öffne Zone 10", "Level 1 von 18"],
 			[25, 1, 99, 25, 0.0, false, "Auf zum Mega-Baum", "/ 10"], [25, 2, 99, 25, 0.0, true, "Starte eine neue Runde", ""]]:
 		m.unlocked_zone = c[0]
 		m.season = c[1]
@@ -217,7 +216,7 @@ func _gross_test() -> Array:
 		m.won = c[5]
 		var z := gross()
 		var b: Array = z.get("balken", [0.0, 1.0, ""])
-		if z.titel != c[6] or str(z.text) == "" or m.icon_tex(z.icon) == null or b[2].is_empty() != c[7].is_empty() or not c[7] in b[2] or b[0] < 0.0 or b[0] > b[1]:
+		if z.titel != c[6] or str(z.text) == "" or m.icon_tex(z.icon) == null or b[2].is_empty() != c[7].is_empty() or not tr(c[7]) in b[2] or b[0] < 0.0 or b[0] >= b[1]:
 			f.append("aufgaben großes Ziel %s -> %s" % [c, z])
 	m.unlocked_zone = alt[0]
 	m.season = alt[1]
@@ -246,12 +245,14 @@ func posen() -> void:
 		main.open_overlay(art)
 		await get_tree().create_timer(0.8).timeout
 		main.overlay_scroll.scroll_vertical = y
-	main.shot_posen.append(["auf_oben", func(): await auf.call("inventar", 0)])
-	main.shot_posen.append(["auf_runde2", func():
+	main.shot_posen.append(["auf_oben", func():
 		main.season = 2
 		main.prog["rxp"] = lerpf(main.runden_xp(main.lvl_fuer_zone(main.unlocked_zone)), main.runden_xp(main.lvl_fuer_zone(main.unlocked_zone + 1)), 0.4)
-		await auf.call("inventar", 0)
-		main.season = 1])
+		await auf.call("inventar", 0)])
+	main.shot_posen.append(["auf_runde1", func():
+		main.season = 1
+		main.prog.merge({"lvl": 2 * main.unlocked_zone - 2, "xp": 0.0}, true)
+		await auf.call("inventar", 0)])
 	main.shot_posen.append(["auf_mitte", func(): await auf.call("inventar", 420)])
 	main.shot_posen.append(["auf_unten", func(): await auf.call("inventar", 9999)])
 	main.shot_posen.append(["auf_karte", func():
