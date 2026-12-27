@@ -9,6 +9,7 @@ extends Node
 ## einer je Farbe (Flach). Auch das nur im RenderingServer, mi.mesh bleibt.
 
 const FELD := 24.0
+const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feldern, das spart Zeichen-Aufrufe
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
@@ -20,6 +21,7 @@ const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu 
 const PRO_BILD_NAH := 12
 const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
+const ECKEN_LADEN := 48000 # Handy hinter dem Ladebild: da ruckelt nichts, und jedes Stück ist später ein Zeichen-Aufruf
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
@@ -189,7 +191,9 @@ func _runde() -> void:
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+			var weit: float = _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end
+			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
+			gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
@@ -374,6 +378,9 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
 	netz.sicht = vor.visibility_range_end
 	netz.rand = vor.visibility_range_end_margin
+	for t in neue:  # am Handy liegen ähnliche Sichtweiten in einem Netz (_klasse): die weiteste gilt
+		netz.sicht = maxf(netz.sicht, t.mi.visibility_range_end)
+		netz.rand = maxf(netz.rand, t.mi.visibility_range_end_margin)
 	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
@@ -381,6 +388,15 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		_aufnehmen(t)
 	_auffrischen()
 	return netz
+
+
+## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+func _klasse(weit: float) -> float:
+	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
+	for k in [30.0, 61.0, 120.0]:
+		if w > 0.0 and w <= k:
+			return k
+	return 0.0 if w <= 0.0 else 999.0
 
 
 func _sicht(netz: Netz) -> void:
@@ -399,7 +415,7 @@ func sicht_mal(f: float) -> void:
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	geholt_mal += 1
 	var arr := _geholt(mesh, s)
-	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else 3000)):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()

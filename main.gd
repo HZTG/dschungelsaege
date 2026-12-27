@@ -6187,7 +6187,7 @@ func _update_hud(delta: float) -> void:
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
-		ziel_takt = ZIEL_TAKT
+		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis()
 		if neu != prompt_label.text:
@@ -10660,6 +10660,8 @@ func _apply_settings() -> void:
 		vp.scaling_3d_scale = tempo.aufloesung()
 	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if mobile:
+		tempo.nachbild()
 	if pixel_rect:
 		pixel_rect.visible = ps > 1
 		(pixel_rect.material as ShaderMaterial).set_shader_parameter("pixel_size", float(ps))
