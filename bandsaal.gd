@@ -13,7 +13,7 @@ const GROSS := 9.5                    # größer ist es ein Haus, eine Straße o
 const NACHT := Color(0.05, 0.075, 0.19)
 const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
 const STADT := ["BewerberBank", "Geschichten", "GitarrenStand", "Ableger"]  # Runde 210: stand nah am Feuer, gehört aber zur Stadt (100 Zeichen-Aufrufe)
-const HANDY_TANZ := 4                 # am Handy tanzen im Saal nur so viele aus dem Camp mit: jeder kostet 30 Zeichen-Aufrufe
+const HANDY_TANZ := 2                 # am Handy tanzen im Saal nur so viele aus dem Camp mit: jeder kostet 30 Zeichen-Aufrufe
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
