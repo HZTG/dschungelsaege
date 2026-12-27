@@ -30,6 +30,8 @@ const TIPPS := [
 	"Tipp: Ab Runde 2 könnt ihr die großen Spaß-Sachen neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
 	"Tipp: Auch ganz hinten im Wald steht in jeder neuen Runde etwas anderes. Schau in Zone 18 und in Zone 22 nach.",
+	"Tipp: Knospe, Goldkäfer, Sternen-Schmiede und Kristall-Orgel haben in jeder neuen Runde noch einmal etwas für euch zu tun, und zwar etwas ganz anderes als beim ersten Mal.",
+	"Tipp: Ab Runde 2 melden sich alte Freunde aus Zone 13 bis 25 und brauchen euch noch einmal. Wer es ist und in welcher Zone, steht beim Runden-Chor am Platz.",
 	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
 	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
 	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",

@@ -187,7 +187,7 @@ func wd_bauen() -> void:
 	st.albedo_color = Color(0.86, 0.88, 0.95)
 	st.roughness = 1.0
 	st.emission_enabled = true
-	st.emission = Color(1.0, 0.7, 0.15)
+	st.emission = Color(1.0, 0.5, 0.06)
 	m.material = st
 	for e in [[Vector3.ZERO, 1.0], [Vector3(0.42, 0.24, -0.1), 0.55], [Vector3(-0.34, -0.2, -0.26), 0.5], [Vector3(0.05, 0.42, 0.24), 0.46]]:  # Beulen, die mit jedem Schlag kleiner werden
 		var mi := MeshInstance3D.new()
@@ -203,8 +203,9 @@ func wd_bild(delta: float) -> void:
 	mond_p = fmod(mond_p + delta / maxf(1.5, 2.6 - 0.12 * wd_zahl(0)), 1.0)
 	var glut := smoothstep(HEISS_AB - 0.12, HEISS_AB, mond_p) * (1.0 - smoothstep(0.96, 1.0, mond_p))
 	var kern: MeshInstance3D = mond.get_child(0)
-	kern.mesh.material.emission_energy_multiplier = 0.05 + 1.5 * glut
-	mond_licht.light_energy = 3.5 * glut
+	kern.mesh.material.emission_energy_multiplier = 0.04 + 0.55 * glut
+	kern.mesh.material.albedo_color = Color(0.62, 0.66, 0.76).lerp(Color(1.0, 0.62, 0.16), glut)
+	mond_licht.light_energy = 1.0 * glut
 	mond.scale = Vector3.ONE * (1.0 + 0.12 * glut - 0.3 * sin(clampf(tut_t / 0.35, 0.0, 1.0) * PI))
 	mond.rotation.y += delta * 0.5
 	for i in range(1, mond.get_child_count()):
@@ -666,6 +667,8 @@ func bilder() -> Array:
 		zeigen()
 		wd_zeigen(0.0)
 		mond_p = 0.62
+		await get_tree().create_timer(0.1).timeout], ["_kalt", 0.0, Vector3(-4.4, 0.2, -6.6), MOND + Vector3(0, 1.6, 0), 0.0, func():
+		mond_p = 0.05
 		await get_tree().create_timer(0.1).timeout], ["_zier", 0.45, Vector3(0, 0.0, -9.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
 		_stell(3)
 		stern_z = "liegt"

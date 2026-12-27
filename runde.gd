@@ -173,6 +173,10 @@ func _wald_neu() -> void:
 	await get_tree().create_timer(14.0).timeout
 	if main.in_game and main.season == saison:
 		wuchs.ansagen()
+	await get_tree().create_timer(16.0).timeout
+	var freunde: int = range(1, main.MAX_ZONE + 1).filter(main.funktionen.zonenleute.ruft).size() if main.in_game and main.season == saison else 0
+	if freunde > 0:
+		main._send_team(0, "Post für euch! %d alte Freunde brauchen euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz." % freunde)
 
 
 ## Host: in Update 179 stand hier noch eine Kuckucksuhr. Wer sie gefunden hat, behält sein Andenken als Kaugummi-Gustav
