@@ -2,6 +2,7 @@ extends "res://spassort.gd"
 ## Update 206: Die Tanzfläche vor der Bühne (campmusik.TANZ) kann man ausbauen, zwei Wünsche in wuensche.gd: der bunte Boden leuchtet im Takt,
 ## und darüber dreht sich die Glitzerkugel. Beides ist nur zum Spaß. Gebaut wird aus einer Fläche und wenigen einfachen Teilen.
 
+const PLATZ := AABB(Vector3(-2.9, 0, -3.2), Vector3(5.8, 4.6, 6.0))
 const R := 2.6
 const HOCH := 0.05
 const KUGEL_Y := 3.7
@@ -149,10 +150,15 @@ func posen() -> void:
 		fk.campmusik.tanz_n = 6
 		main.local_player.global_position = node.global_position + Vector3(0.7, 0.2, 0.7)
 		await get_tree().create_timer(3.0).timeout
-		fk.konzert._kamera(node.global_position + Vector3(-5.2, 3.1, 4.6), node.global_position + Vector3(1.5, 1.1, 0))
+		fk.konzert._kamera(node.global_position + Vector3(4.4, 2.6, 5.2), node.global_position + Vector3(-0.3, 1.7, -0.6))
 		await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["tanzboden_tag", func():
 		main.day_time = 0.42
 		main.prog.get_or_add("wuensche", {}).merge({"tanzboden": true, "glitzerkugel": true})
-		fk.konzert._kamera(node.global_position + Vector3(-5.5, 4.5, -5.5), node.global_position + Vector3(1.0, 1.0, 0))
+		fk.konzert._kamera(node.global_position + Vector3(5.0, 3.6, 4.0), node.global_position + Vector3(0, 1.5, 0))
 		await get_tree().create_timer(2.0).timeout])
+	main.shot_posen.append(["tanzboden_oben", func():
+		main.prog["wuensche"] = {"tanzboden": true}
+		main.unlocked_zone = 8
+		fk.konzert._kamera(node.global_position + Vector3(3.0, 9.0, 5.0), node.global_position + Vector3(-1.0, 0, 0))
+		await get_tree().create_timer(3.0).timeout])
