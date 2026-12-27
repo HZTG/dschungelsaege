@@ -6186,7 +6186,8 @@ func _update_hud(delta: float) -> void:
 			_kompass_groesse()
 		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - (24.0 if mobile else 78.0)  # am PC ist links und rechts der Rahmen und die kleine Sonne dabei
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
-			info = _clock()
+			info = _clock() if mobile else "%s · %s" % [_wo_text(), _clock().left(9)]  # lieber ohne Wetter als ohne Ort
+			info = info.trim_prefix(" · ")
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
@@ -19125,10 +19126,6 @@ func _draw_compass() -> void:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
 		if x >= 0.0:
 			compass.draw_line(Vector2(x, h - 6 * k), Vector2(x, h - 1), Color(0.8, 0.7, 0.5), maxf(1.0, k))
-	for d in [["N", 0.0], ["NO", -PI / 4], ["O", -PI / 2], ["SO", -PI * 0.75], ["S", PI], ["SW", PI * 0.75], ["W", PI / 2], ["NW", PI / 4]]:
-		var x := _compass_x(d[1], yaw, w)
-		if x >= 13.0 * k and x <= w - 13.0 * k:  # am Rand hing der Buchstabe halb aus dem Kasten
-			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)]]
 	if unlocked_zone >= 20:  # Runde 209: vorher kommt da niemand hin
@@ -19184,6 +19181,11 @@ func _draw_compass() -> void:
 				namen.append([-1.0, x, m[1], mc, int(14 * k)])
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
+	# nach den Punkten, sonst verdeckt das Ziel das N
+	for d in [["N", 0.0], ["NO", -PI / 4], ["O", -PI / 2], ["SO", -PI * 0.75], ["S", PI], ["SW", PI * 0.75], ["W", PI / 2], ["NW", PI / 4]]:
+		var x := _compass_x(d[1], yaw, w)
+		if x >= 13.0 * k and x <= w - 13.0 * k:  # am Rand hing der Buchstabe halb aus dem Kasten
+			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	namen.sort_custom(func(p, q): return p[0] < q[0])
 	var links := 0.0  # zwischen Geld und Ziel-Karte bleiben, sonst steckt ein Name am Rand halb dahinter
 	var rechts := w

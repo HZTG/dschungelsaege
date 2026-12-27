@@ -52,7 +52,7 @@ const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg n
 const LEISTE_B := 74.0
 const CODE_S := 180.0       # so lange nach dem Start steht der Freunde-Code im Bild
 const LEISTE_S := 300.0     # so lange bleibt die Leiste unten links auch im Wald da
-const LOGS_B := 196.0       # so breit sind Rucksack- und Level-Balken
+const LOGS_B := 180.0       # so breit sind Rucksack- und Level-Balken
 const NACH_S := 8.0         # so lange bleiben Rucksack, Level und Leiste nach einer Änderung noch stehen
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
@@ -136,7 +136,7 @@ func _bau() -> void:
 	# Geld pro Minute neben dem Geld
 	rate_lbl = m._lbl(m.money_label.get_parent(), 20, GRUEN)
 	if not m.mobile:
-		m.stats_panel.custom_minimum_size.x = 300.0  # immer gleich breit, sonst zuckt es bei jeder Zahl
+		m.stats_panel.custom_minimum_size.x = 370.0  # immer gleich breit, sonst zuckt es bei jeder Zahl
 		m.bag_bar.custom_minimum_size.x = LOGS_B
 		m.xp_bar.custom_minimum_size.x = LOGS_B
 	m.stats_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -626,7 +626,7 @@ func _ring_draw() -> void:
 	var stand: String = "%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)]
 	var sb: float = m.font_bold.get_string_size(stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	ring.draw_string(m.font_bold, Vector2(w - 12.0 - sb, 22), stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.85))
-	var name: String = m.tr(str(inf.get("name", "")))
+	var name: String = m.tr(str(inf.get("name", "")).get_slice("  (", 0))  # "(Wächter der Zone 4)" passt nicht hinein und steht über seinem Kopf
 	var platz := w - 72.0 - sb
 	var gr := 17
 	while gr > 12 and m.font_bold.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > platz:
