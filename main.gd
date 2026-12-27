@@ -2931,6 +2931,8 @@ func _build_trees() -> void:
 	for z in BAUM.size():
 		for k in [0, 2]:
 			baum_mesh[BAUM[z][k]] = glb_mesh("res://models/baeume.glb", BAUM[z][k])  # Blender: art/baeume.py
+			if mobile:
+				baum_mesh[BAUM[z][k] + "Weit"] = glb_mesh("res://models/baeume.glb", BAUM[z][k] + "Weit")  # für ferne Blöcke (handytempo.gd)
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
 	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
