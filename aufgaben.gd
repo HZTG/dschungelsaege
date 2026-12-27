@@ -211,10 +211,13 @@ func selbsttest() -> Array:
 	if _steht("GeschenkeBaum") and (not "Dein Geschenk von heute" in vorher or "Dein Geschenk von heute" in nachher) or "Holzkohle ist fertig" in nachher:
 		f.append("aufgaben Camp %s -> %s" % [vorher, nachher])
 	f.append_array(_gross_test())
+	var steht_alles: bool = main.baustellen.alle
+	main.baustellen.alle = false  # sonst fehlen in der Vorschau alle Gebäude
 	for z in range(2, main.MAX_ZONE + 1):
 		for e in neues(z):
 			if main.icon_tex(e[0]) == null or str(e[1]) == "":
 				f.append("aufgaben Vorschau Zone %d: %s" % [z, e])
+	main.baustellen.alle = steht_alles
 	main.inv_tab = 2
 	main.open_overlay("inventar")
 	if main.overlay_body.get_child_count() < 9:
