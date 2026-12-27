@@ -1,1 +1,12 @@
-[{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":15,"args":"--host --port=7000 --selftest --mobile"},{"name":"sim","bild":false,"minuten":40,"args":"--host --port=7000 --simbot=4"}]
+[{"name":"fruehde","bild":true,"minuten":40,"args":"--host --port=7000 --shot --fensterbild --fbfrueh=2"},
+{"name":"fruehen","bild":true,"minuten":40,"args":"--host --port=7000 --shot --fensterbild --fbfrueh=1 --englisch --fbklein"},
+{"name":"startpc","bild":true,"minuten":40,"args":"--host --port=7000 --shot --startbild --deutsch --lowq"},
+{"name":"anfang","bild":true,"minuten":40,"args":"--host --port=7000 --shot --camp0 --anfangbild --deutsch --lowq"},
+{"name":"camp0","bild":true,"minuten":30,"args":"--host --port=7000 --shot --camp0 --deutsch"},
+{"name":"menupc","bild":true,"minuten":20,"args":"--shot --menuebild"},
+{"name":"menuhandy","bild":true,"minuten":20,"args":"--shot --menuebild --mobile --englisch"},
+{"name":"handy","bild":true,"minuten":45,"args":"--host --port=7000 --shot --mobile --handybild"},
+{"name":"tuthandy","bild":true,"minuten":50,"args":"--host --port=7000 --mobile --tutlauf --tutbild --lowq"},
+{"name":"handyfen","bild":true,"minuten":40,"args":"--host --port=7000 --shot --mobile --fensterbild --fbfrueh=3 --fbgr=1200x540"},
+{"name":"mobself","bild":false,"minuten":20,"args":"--host --port=7000 --mobile --selftest"},
+{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"}]

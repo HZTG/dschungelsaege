@@ -421,6 +421,10 @@ func auffrischen() -> void:
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
 				gl.set_meta("glut", true)
+				var feuer: CPUParticles3D = main.Rauch.flammen(4, 0.24, 0.05)  # Runde 210: im Ofen flackert es (vorher ein weißes Rechteck)
+				feuer.position = Vector3(0, 0.33, -0.33)
+				feuer.visibility_range_end = 14.0
+				n.add_child(feuer)
 				var licht := OmniLight3D.new()  # der Ofen macht die Stube warm und hell
 				licht.position = Vector3(0, 1.7, -0.9)
 				licht.light_color = Color(1.0, 0.8, 0.55)
@@ -586,8 +590,8 @@ func _fenster(g: Dictionary) -> void:
 			var m := StandardMaterial3D.new()
 			m.albedo_color = [Color(0.2, 0.27, 0.33), Color(0.62, 0.82, 0.95), Color(1.0, 0.8, 0.42)][lage]
 			m.emission_enabled = lage > 0
-			m.emission = Color(1.0, 0.62, 0.2) if hell else Color(0.5, 0.75, 0.95)
-			m.emission_energy_multiplier = 2.2 if hell else 0.35
+			m.emission = Color(1.0, 0.42, 0.09) if hell else Color(0.5, 0.75, 0.95)
+			m.emission_energy_multiplier = 1.2 if hell else 0.35
 			hm.set_surface_override_material(i, m)
 			if hell and not hm.has_node("Schein"):
 				var l := OmniLight3D.new()  # warmer Schein vor der Haustür, die Fenster sind an den Seiten

@@ -352,7 +352,7 @@ func hinstellen() -> void:
 func _input(e: InputEvent) -> void:
 	if hand == "" or main.overlay_kind != "" or not main.steuert() or not main.local_player._playing() or (main.mobile and e is InputEventMouse and e.device != main.touch.GERAET):
 		return
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_R:
+	if e.is_action_pressed("drehen"):
 		drehen()
 	elif e.is_action_pressed("chop"):
 		hinstellen()

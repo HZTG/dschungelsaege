@@ -8,7 +8,8 @@ const FALTEN := 5
 const LEINE := 7
 const FLUG_S := 11.0
 const PAPIER := Vector3(0, 0.5, 0)
-const GR := 1.25
+const GR_VOGEL := 1.8
+const GR_FORM := [1.25, 1.25, 1.6, 1.8, 1.8]  # je öfter gefaltet, desto kleiner das Modell
 const RUNDE_R := 6.5
 
 var form: Array = []
@@ -30,11 +31,11 @@ func aufbau() -> void:
 	saeule(2.6, 0.42)
 	form = []
 	for i in FALTEN:
-		var p := fern("Falt%d" % i, PAPIER, null, GR)
+		var p := fern("Falt%d" % i, PAPIER, null, GR_FORM[i])
 		p.visible = false
 		form.append(p)
 	gezeigt = -1
-	vogel = _kranich(drin, GR)
+	vogel = _kranich(drin, GR_VOGEL)
 	vogel.visible = false
 	kleine = []
 	for i in LEINE:
@@ -75,9 +76,10 @@ func bild(delta: float) -> void:
 			form[i].visible = i == soll
 		if soll >= 0:
 			var p: Node3D = form[soll]
-			p.scale = Vector3(0.05, GR, GR)
+			var g: float = GR_FORM[soll]
+			p.scale = Vector3(0.05, g, g)
 			var tw := p.create_tween()
-			tw.tween_property(p, "scale", Vector3.ONE * GR, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(p, "scale", Vector3.ONE * g, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		gezeigt = soll
 	if soll >= 0:
 		form[soll].position.y = PAPIER.y + 0.04 + 0.03 * sin(uhr * 2.0)
@@ -193,7 +195,7 @@ func bilder() -> Array:
 			merke("f", 3)
 			merke("n", 4)
 			await get_tree().create_timer(0.8).timeout],
-		["kranich", Vector3(3.4, 0.3, -8.4), Vector3(0, 3.0, 0), 0.45, func():
+		["kranich", Vector3(2.6, 0.3, -7.0), Vector3(0, 3.0, 0), 0.45, func():
 			flug = 0.0
 			vogel.position = PAPIER
 			await get_tree().create_timer(2.5).timeout]]

@@ -305,6 +305,14 @@ func _dazu(d: Dictionary) -> void:
 		schlange.erase(gleiche[0])
 
 
+## Runde 210: der Satz gilt nicht mehr (Bau-Modus schon wieder aus)
+func zurueckziehen(anfang: String) -> void:
+	schlange = schlange.filter(func(d): return not d.text.begins_with(anfang))
+	if str(jetzt.get("text", "")).begins_with(anfang):
+		alter = maxf(alter, dauer())
+		jetzt.teil = jetzt.stuecke.size() - 1
+
+
 func frei() -> bool:
 	return jetzt.is_empty()
 
@@ -454,6 +462,7 @@ func platz() -> Rect2:
 		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
 	if _am_rand():  # unter Geld und Rucksack, am Handy über dem Joystick
 		var sp: Rect2 = main.stats_panel.get_global_rect()
+		sp.position -= main.ui_root.global_position
 		var breit := RAND_B
 		if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
 			breit = minf(breit, main.tutor.tafel.position.x - sp.position.x - 10.0)
@@ -463,7 +472,7 @@ func platz() -> Rect2:
 			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
 		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
 	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
-		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
+		links = maxf(links, main.stats_panel.get_global_rect().end.x - main.ui_root.global_position.x + 10.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
 		rechts = main.holztafel.wurzel.position.x - 12.0
@@ -580,6 +589,11 @@ func selbsttest() -> Array:
 	var alt := [schlange, jetzt]
 	schlange = []
 	jetzt = {}
+	schlange = [{"text": "BAU-MODUS: Test"}, {"text": "Anderes"}]
+	zurueckziehen("BAU-MODUS:")
+	if schlange != [{"text": "Anderes"}]:
+		f.append("meldungen: zurückziehen %s" % str(schlange))
+	schlange = []
 	var tut: int = int(main.cfg.get("tut", 0))
 	main.cfg.tut = 0
 	klein("NEUER REKORD!  Test")
@@ -692,7 +706,7 @@ func _rand_probe() -> Array:
 	_naechste()
 	var r := Rect2(karte.position, karte.size * karte.scale)
 	for c: Control in [main.stats_panel, h.quests.kasten, main.tutor.tafel if main.tutor else null, main.compass]:
-		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(r):
+		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(Rect2(r.position + main.ui_root.global_position, r.size)):
 			f.append("meldungen: am Rand liegt sie auf %s" % c.name)
 	if not seite or r.end.x > main.ui_root.size.x * 0.42 or r.end.y > main.ui_root.size.y * 0.6 or unten() != 0.0:
 		f.append("meldungen: nicht am Rand %s" % r)

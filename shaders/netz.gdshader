@@ -22,8 +22,7 @@ void vertex() {
 	vec4 r2 = texelFetch(daten, ivec2(2, z), 0);
 	vec4 p = vec4(VERTEX, 1.0);
 	stelle = vec3(dot(r0, p), dot(r1, p), dot(r2, p)) * texelFetch(daten, ivec2(6, z), 0).xyz * vec3(1.0, -1.0, 1.0);
-	mat3 lage = inverse(mat3(r0.xyz, r1.xyz, r2.xyz)); // Zeilen als Spalten: gleich die Transponierte
-	gewicht = abs(normalize(lage * NORMAL));
+	gewicht = abs(vec3(dot(cross(r1.xyz, r2.xyz), NORMAL), dot(cross(r2.xyz, r0.xyz), NORMAL), dot(cross(r0.xyz, r1.xyz), NORMAL))); // Umkehr-Transponierte bis auf den Faktor, der gleich wegfällt
 	gewicht /= dot(gewicht, vec3(1.0));
 	if (stoff.a < 0.5) {
 		VERTEX = vec3(0.0); // versteckt: alle Ecken auf einem Punkt
