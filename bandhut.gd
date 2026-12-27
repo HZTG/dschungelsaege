@@ -18,6 +18,7 @@ const GLEICH := [1.0, 0.6, 0.3, 0.1]       # dasselbe Lied am selben Camp-Tag no
 const VOLL_BIS := 5                        # so viele Lieder am Camp-Tag zählen ganz, danach wird es weniger
 const MUEDE := 0.8
 const TEAM := 0.6                          # jeder weitere Mitspieler bringt der Kasse nur noch so viel dazu
+const ZUSAMMEN := 1.05                     # mit dem ganzen Band-Zauber, gemessen an einem allein
 const HAUFEN := [1, 5, 12]                 # Lieder am Tag, ab denen der Haufen wächst
 const GABE_JEDE := 4                       # jedes vierte gute Lied am Tag wirft jemand eine Kleinigkeit
 const GABEN := ["banane", "kokos", "melone", "honig"]
@@ -51,6 +52,11 @@ static func wert(q: float, zone: int, gleich: int, heute: int, mit: int, ganz :=
 	return w * (1.0 if ganz else 0.5)
 
 
+## Runde 207: Mit dem Band-Zauber (bandzauber.gd, anteil 0..1) bekommt jeder zusammen ein klein wenig mehr als allein, ohne ihn bleibt es bei TEAM
+static func zauber_mal(mit: int, anteil: float) -> float:
+	return lerpf(1.0, ZUSAMMEN * mit / (1.0 + TEAM * (mit - 1)), anteil) if mit > 1 else 1.0
+
+
 ## Aus bandheld.ergebnis: ein Lied ist gespielt
 func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int, stufe := 0) -> void:
 	if not multiplayer.is_server() or n < 8 or treffer < 0 or treffer > n:
@@ -58,6 +64,7 @@ func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int
 	var q := float(treffer) / n
 	var gleich: int = fk.heute_n(s, "hut" + titel)
 	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz, stufe)) * main.draussen.insel.runde.tempo()  # ab Runde 2 bringt auch jeder Stamm mehr
+	geld *= zauber_mal(mit, fk.bandheld.zauber.anteil())
 	main.money += geld
 	fk.heute_plus(s, "hut" + titel)
 	fk.heute_plus(s, "bandhut")
@@ -85,7 +92,7 @@ func bekommen(geld: float, gabe: String, gleich: int) -> void:
 	if gabe != "":
 		t += tr(" und %s") % tr(main.ITEMS[gabe].name)
 	if fk.bandheld.anzeige and fk.bandheld.spiele:
-		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else "")
+		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else (tr("Euer Band-Zauber hat mehr Trinkgeld gebracht.") if fk.bandheld.wer.size() > 1 and fk.bandheld.zauber.n >= fk.bandheld.zauber.VOLL else ""))
 	else:
 		main.notify_local(t)
 

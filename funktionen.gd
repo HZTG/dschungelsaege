@@ -355,6 +355,8 @@ const SPASS_TIPPS := [
 	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],
 	["buehne", "Tipp: Jeder Stern an der Notenbahn und beim Konzert zählt für die Bühne. Fritz hängt bald etwas Neues an den Bogen."],
 	["bandheld", "Tipp: Spielst du mit der Band, werfen die Leute Münzen in den Hut vor der Bühne. Wer gut trifft, bekommt mehr, und verschiedene Lieder lohnen sich."],
+	["klangholz", "Tipp: Jedes Instrument spielt sich vor der Bühne anders. Die Harfe läuft über alle Saiten, das Horn hält lange Töne. Probier sie alle aus."],
+	["bandheld", "Tipp: Spielt ihr zusammen in der Band, trefft dieselbe goldene Stelle. Nach vier Mal brennt das Harz bei allen, und das Trinkgeld wird mehr."],
 	["wunschabend", "Tipp: Hält abends jemand vor der Bühne ein Schild hoch? Geh hin und spiel sein Lied. Ab drei Sternen schenkt er euch etwas für die Bühne."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
