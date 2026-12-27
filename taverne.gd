@@ -200,6 +200,14 @@ func fuer_neue(id: int) -> void:
 	for s in main.buffs:
 		if main._srv_buff(s, "leucht"):
 			leucht_fx.rpc_id(id, s, float(main.buffs[s].leucht) - Time.get_ticks_msec() / 1000.0)
+	if feier_t > 0.0:
+		feier_weiter.rpc_id(id, feier_t)
+
+
+## Das Fest an der Kuckucks-Uhr läuft schon: der Neue feiert den Rest mit
+@rpc("authority", "call_remote", "reliable")
+func feier_weiter(sek: float) -> void:
+	feier_t = clampf(sek, 0.0, FEIER)
 
 
 ## Host: nach dem Laden oder Wiederkommen läuft die Glüh-Limo weiter, seine Figur ist aber neu und noch dunkel

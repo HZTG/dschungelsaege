@@ -927,6 +927,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_fenster_merken()
 	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
@@ -959,6 +960,7 @@ func _setup_input() -> void:
 	_add_keys("schleichen", [KEY_CTRL])  # halten (schleichen.gd); kreativ.gd nutzt Strg nur beim Fliegen
 	_add_keys("ab_wirbel", [KEY_Z])  # liegt auf deutschen Tastaturen auf [Y]
 	_add_keys("ab_abprall", [KEY_R])
+	_add_keys("drehen", [KEY_R])  # beim Bauen und Möbel-Hinstellen; dort geht keine Fähigkeit
 	_add_keys("ab_sog", [KEY_F])
 	_add_keys("ab_stampf", [KEY_QUOTELEFT])  # die Taste links neben der 1 (deutsch: ^)
 	_add_keys("ab_wut", [KEY_0])
@@ -1701,17 +1703,25 @@ func _build_world() -> void:
 	fireflies.initial_velocity_min = 0.1
 	fireflies.initial_velocity_max = 0.5
 	fireflies.local_coords = false
-	var fm := SphereMesh.new()
-	fm.radius = 0.05
-	fm.height = 0.1
-	fm.radial_segments = 6
-	fm.rings = 3
+	var fm := QuadMesh.new()  # Runde 210: weicher Lichtpunkt statt eckigem Klotz, dicht vor der Kamera durchsichtig
+	fm.size = Vector2(0.3, 0.3)
+	var punkt := GradientTexture2D.new()
+	punkt.width = 32
+	punkt.height = 32
+	punkt.fill = GradientTexture2D.FILL_RADIAL
+	punkt.fill_from = Vector2(0.5, 0.5)
+	punkt.fill_to = Vector2(1.0, 0.5)
+	punkt.gradient = Gradient.new()
+	punkt.gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.35, 1.0])
+	punkt.gradient.colors = PackedColorArray([Color(1, 1, 0.75), Color(0.9, 1, 0.45), Color(0.6, 0.85, 0.2, 0.35), Color(0.4, 0.7, 0.1, 0)])
 	var fmat := StandardMaterial3D.new()
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fmat.albedo_color = Color(0.8, 1, 0.35)
-	fmat.emission_enabled = true
-	fmat.emission = Color(0.7, 1, 0.3)
-	fmat.emission_energy_multiplier = 4.0
+	fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	fmat.albedo_texture = punkt
+	fmat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	fmat.distance_fade_min_distance = 1.0
+	fmat.distance_fade_max_distance = 3.0
 	fm.material = fmat
 	fireflies.mesh = fm
 	var fc := Curve.new()
@@ -2743,14 +2753,14 @@ func _build_hain() -> void:
 ## Zaun rund um ein Quadrat (halbe Kante h) aus 2-m-Stücken in einem MultiMesh; ohne = Seite, die offen bleibt (0 vorn, 1 rechts, 2 hinten, 3 links)
 func _zaun_reihe(stueck: String, mitte: Vector3, h: float, parent: Node, ohne := -1) -> void:
 	var n := roundi(h)
-	var xf: Array[Transform3D] = []
-	for s in 4:
+	for s in 4:  # je Seite ein Stück: sonst zeichnet das Handy immer alle vier (22 000 Dreiecke)
 		if s == ohne:
 			continue
+		var xf: Array[Transform3D] = []
 		var b := Basis(Vector3.UP, -PI / 2.0 * s)
 		for k in n:
 			xf.append(Transform3D(b * Basis.from_scale(Vector3(h / n, 1, 1)), mitte + b * Vector3(-h + (k + 0.5) * 2.0 * h / n, 0, -h)))
-	_multi(glb_mesh(WELT149, stueck), xf, parent)
+		_multi(glb_mesh(WELT149, stueck), xf, parent)
 
 
 func _multi(mesh: Mesh, xf: Array[Transform3D], parent: Node) -> void:
@@ -2950,6 +2960,8 @@ func _build_trees() -> void:
 	for z in BAUM.size():
 		for k in [0, 2]:
 			baum_mesh[BAUM[z][k]] = glb_mesh("res://models/baeume.glb", BAUM[z][k])  # Blender: art/baeume.py
+			if mobile:
+				baum_mesh[BAUM[z][k] + "Weit"] = glb_mesh("res://models/baeume.glb", BAUM[z][k] + "Weit")  # für ferne Blöcke (handytempo.gd)
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
 	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
@@ -4113,6 +4125,7 @@ var chips_pool: Array = []
 var chips_i := 0
 var chips_mats := {}
 var chips_mesh: BoxMesh
+var tropf_mesh: SphereMesh
 const CHIPS_N := 14
 
 func chips(pos: Vector3, c: Color, amount := 10) -> void:
@@ -4121,9 +4134,15 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 	if chips_mesh == null:
 		chips_mesh = BoxMesh.new()
 		chips_mesh.size = Vector3(0.12, 0.06, 0.18)
+		tropf_mesh = SphereMesh.new()
+		tropf_mesh.radius = 0.05
+		tropf_mesh.height = 0.17
+		tropf_mesh.radial_segments = 5
+		tropf_mesh.rings = 2
+	var nass := ist_wasser(c)
 	var key := c.to_html()
 	if not chips_mats.has(key):
-		chips_mats[key] = _mat(c.lightened(0.15))
+		chips_mats[key] = _mat(Color.from_hsv(c.h, minf(1.0, c.s * 1.5), c.v) if nass else c.lightened(0.15))
 	var p: CPUParticles3D
 	if chips_pool.size() < CHIPS_N:
 		p = CPUParticles3D.new()
@@ -4136,8 +4155,7 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 		p.initial_velocity_min = 3.0
 		p.initial_velocity_max = 6.0
 		p.gravity = Vector3(0, -14, 0)
-		p.angular_velocity_min = -400.0
-		p.angular_velocity_max = 400.0
+		p.scale_amount_curve = _chips_kurve()
 		p.set_meta("perf", true)
 		add_child(p)
 		chips_pool.append(p)
@@ -4149,8 +4167,26 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 			return
 	p.amount = clampi(amount, 1, 40)
 	p.material_override = chips_mats[key]
+	p.mesh = tropf_mesh if nass else chips_mesh
+	p.particle_flag_align_y = nass  # Tropfen fliegen mit der Spitze voran, Späne wirbeln
+	p.angular_velocity_max = 0.0 if nass else 400.0
+	p.angular_velocity_min = -p.angular_velocity_max
 	p.global_position = pos
 	p.restart()
+
+
+## Runde 210: Wasser und Schnee spritzen als Tropfen statt als Holzspäne (hellblau bis weiß, an der Farbe erkannt)
+static func ist_wasser(c: Color) -> bool:
+	return c.b > 0.9 and c.b >= c.g and c.g >= c.r and c.b > c.r + 0.04
+
+
+## Späne und Tropfen werden am Ende klein, statt auf einmal weg zu sein
+static func _chips_kurve() -> Curve:
+	var k := Curve.new()
+	k.add_point(Vector2(0, 1))
+	k.add_point(Vector2(0.6, 1))
+	k.add_point(Vector2(1, 0.1))
+	return k
 
 
 ## Zahl fliegt hoch und verblasst (Vorrat in hackgefuehl.gd)
@@ -9268,6 +9304,8 @@ func toggle_build(ding := "") -> void:
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
+	if not build_mode and meld:
+		meld.zurueckziehen("BAU-MODUS:")
 	if build_mode:
 		open_overlay("")
 		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
@@ -9404,10 +9442,9 @@ func _build_input(event: InputEvent) -> bool:
 				elif not hit.is_empty() and welt6:
 					welt6.bau.abbauen_bei(hit.position)  # Update 115: Baustelle abbauen
 				return true
-	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_R:
-			build_rot = fmod(build_rot + PI / 4.0, TAU)
-			return true
+	elif event.is_action_pressed("drehen"):
+		build_rot = fmod(build_rot + PI / 4.0, TAU)
+		return true
 	return false
 
 
@@ -10441,7 +10478,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10592,7 +10629,7 @@ func _apply_settings() -> void:
 		if DisplayServer.window_get_vsync_mode() != takt:
 			DisplayServer.window_set_vsync_mode(takt)
 		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
-			BILDSCHIRM.setzen(bool(cfg.vollbild))
+			BILDSCHIRM.setzen(bool(cfg.vollbild), cfg.fenster)
 	if mobile:
 		tempo.sicht()
 	else:
@@ -10604,7 +10641,8 @@ func _apply_settings() -> void:
 	if sun:
 		sun.shadow_enabled = q > 0
 		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		# Runde 210: am Handy eine Schatten-Karte statt zwei. Die erste reichte nur 3 m weit (davor steht die Figur gar nicht) und zeichnete alles doppelt, jetzt gehört die ganze Karte einer
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 or mobile else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if not mobile:  # Ultra: doppelt so feine Schatten mit weicherem Rand, sonst wären sie auf 90 m gröber als auf Hoch
 		RenderingServer.directional_shadow_atlas_set_size(8192 if q == 3 else 4096, true)
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if q == 3 else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
@@ -10720,7 +10758,19 @@ func _pixel_size() -> int:
 	return maxi(1, roundi(get_viewport().get_visible_rect().size.y / rows))
 
 
+## Wie groß und wo das Fenster gerade ist, wenn man es selbst gezogen hat
+func _fenster_merken() -> void:
+	if mobile or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
+		return
+	var neu = BILDSCHIRM.lage()
+	if neu != null and neu != cfg.fenster:
+		cfg.fenster = neu
+		_save_settings()
+
+
 func _set_cfg(k: String, v) -> void:
+	if k == "vollbild":
+		_fenster_merken()
 	cfg[k] = v
 	_apply_settings()
 	_save_settings()
@@ -10858,7 +10908,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
@@ -10919,7 +10969,7 @@ func _apply_bindings() -> void:
 ## So heißen die Tasten in den Texten ("Drück [T]")
 const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
 	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
-	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop", "Rechtsklick": "shoot", "Mausrad-Klick": "ping"}
+	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop", "Rechtsklick": "shoot", "R": "drehen", "Mausrad-Klick": "ping"}
 
 
 ## Welche davon hier anders heißen: selbst umbelegt oder eine andere Tastatur (auf der englischen liegt die Holztafel auf Y)
@@ -10959,6 +11009,13 @@ func _tasten_test() -> Array:
 	_taste_setzen("werte", "k:%d" % KEY_I)
 	if _tasten_code("inventory") != ["k:%d" % KEY_TAB]:
 		f.append("t-zweite weg %s" % [_tasten_code("inventory")])
+	_taste_setzen("drehen", "k:%d" % KEY_F10)
+	if SPRACHE.tasten_text("[R] drehen   [R] Look") != "[F10] drehen   [R] Look" or _tasten_code("ab_abprall") != ["k:%d" % KEY_R]:
+		f.append("t-drehen " + SPRACHE.tasten_text("[R] drehen   [R] Look"))
+	_taste_setzen("drehen", "k:%d" % KEY_R)
+	_taste_setzen("drehen", "k:%d" % KEY_V)
+	if _tasten_code("view") != ["k:%d" % KEY_R] or _tasten_code("ab_abprall") != ["k:%d" % KEY_V]:
+		f.append("t-drehen geteilt %s %s" % [_tasten_code("view"), _tasten_code("ab_abprall")])
 	InputMap.action_erase_events("mount")  # ohne eigene Taste: die andere Sache geht leer aus, nie liegen zwei auf einer
 	_taste_setzen("mount", "k:%d" % KEY_T)
 	if _tasten_code("mount") != ["k:%d" % KEY_T] or not _tasten_code("team").is_empty():
@@ -10978,15 +11035,23 @@ func _tasten_code(action: String) -> Array:
 			.map(func(e): return "k:%d" % e.physical_keycode if e is InputEventKey else "m:%d" % e.button_index)
 
 
+## Drehen und eine Fähigkeit dürfen auf derselben Taste liegen: beim Bauen ruhen die Fähigkeiten
+func _taste_teilbar(a: String, b: String) -> bool:
+	return "drehen" in [a, b] and (a + b).contains("ab_")
+
+
 ## Neue Taste für eine Sache. Lag dort schon etwas anderes, tauschen die beiden ihren Platz
 func _taste_setzen(action: String, code: String) -> void:
 	var alt := _tasten_code(action)
 	for p in BIND_NAMES:
 		var bleibt := _tasten_code(p[0])
-		if p[0] == action or not code in bleibt:
+		if p[0] == action or not code in bleibt or _taste_teilbar(action, p[0]):
 			continue
 		bleibt.erase(code)  # Rucksack liegt auf Tab und I: wer das I nimmt, lässt ihm Tab
 		cfg.keys[p[0]] = (bleibt + alt + [KEINE_TASTE])[0]
+		for q in BIND_NAMES:  # wer sich die alte Taste mit der Sache teilte, zieht mit um
+			if q[0] != action and cfg.keys[p[0]] in alt and cfg.keys[p[0]] in _tasten_code(q[0]) and not _taste_teilbar(p[0], q[0]):
+				cfg.keys[q[0]] = code
 	cfg.keys[action] = code
 	_apply_bindings()
 
@@ -12660,6 +12725,9 @@ func _selftest_robust() -> Array:
 	_wieder_da()
 	if Engine.max_fps != _fps_grenze(DisplayServer.screen_get_refresh_rate()):
 		f.append("robust: Bildrate nach dem Minimieren")
+	var schirm := [Rect2i(0, 0, 1920, 1040)]
+	if not BILDSCHIRM.passt([100, 100, 1400, 800], schirm) or BILDSCHIRM.passt([2000, 100, 1400, 800], schirm) or BILDSCHIRM.passt([0, 0, 2560, 1400], schirm) or BILDSCHIRM.passt([], schirm):
+		f.append("robust: gemerktes Fenster")
 	open_overlay("team")
 	if not _menue_zu() or overlay_kind != "":
 		f.append("robust: Esc im Hauptmenü schließt das Fenster nicht")
@@ -13272,7 +13340,8 @@ func _shot() -> void:
 					print("U106CHECK slot %d in %s" % [i, mi.get_path()])
 		print("U106CHECK platz ", helfer2.node.global_position, " markt ", station_nodes.huette.global_position, " bank ", hmarkt.bank.global_position)
 		print("U106CHECK done")
-	frage.posen()
+	if "--posen=frage" in " ".join(args):  # ihr Fenster und der zweite Spieler standen sonst in allen Bildern danach
+		frage.posen()
 	if "--startbild" in args and local_player and tutor:
 		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
@@ -21650,10 +21719,13 @@ func _ensure_auftraege() -> void:
 		return
 	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	for i in auf.size():
-		if auf[i].k == "holz" and int(auf[i].z) < unlocked_zone - AUF_ALT and int(auf[i].have) == 0:  # so weit geht niemand mehr zurück
-			auf[i] = _new_auftrag()
+		if auf[i].k != "holz" or int(auf[i].have) > 0:
+			continue
+		var doppelt: bool = unlocked_zone > AUF_ALT and auf.slice(0, i).any(func(a): return a.k == "holz" and int(a.z) == int(auf[i].z))  # hing schon, als es nur Bambus gab
+		if doppelt or int(auf[i].z) < unlocked_zone - AUF_ALT:  # so weit geht niemand mehr zurück
+			auf[i] = _new_auftrag(auf)
 	while auf.size() < 3:
-		auf.append(_new_auftrag())
+		auf.append(_new_auftrag(auf))
 	prog.auf = auf
 	var today := _today()
 	var g: Dictionary = prog.get("gross", {})
@@ -21688,6 +21760,13 @@ func _auftraege_selbsttest() -> Array:
 	_ensure_auftraege()
 	if prog.auf.size() != 3 or int(prog.auf[0].get("z", 10)) < 8 or int(prog.auf[1].z) != 3 or int(prog.auf[2].n) != 9:
 		f.append("lieferungen %s" % [prog.auf])
+	for _i in 30:
+		prog.auf = [{"k": "holz", "z": 9, "n": 4, "have": 0}, {"k": "holz", "z": 9, "n": 5, "have": 0}] if _i % 2 else []
+		_ensure_auftraege()
+		var holz: Array = prog.auf.filter(func(a): return a.k == "holz").map(func(a): return int(a.z))
+		if holz.any(func(z): return holz.count(z) > 1 or z < 8 or z > 10):
+			f.append("lieferungen wollen dasselbe Holz %s" % [holz])
+			break
 	if int(prog.gross.n) != 120 or int(prog.gross.have) != 60 or prog.pfad.has("s") or int(prog.pfad.got) != 1:
 		f.append("laufender Grossauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
 	_pfad_add(10.0)
@@ -21704,11 +21783,13 @@ func _auftraege_selbsttest() -> Array:
 	return f
 
 
-func _new_auftrag() -> Dictionary:
+## Runde 210: jede Lieferung will ein anderes Holz als die, die schon hängen (in Zone 1 und 2 gibt es dafür zu wenig Sorten)
+func _new_auftrag(da: Array) -> Dictionary:
 	if randf() < 0.6:
-		var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
-		return {"k": "holz", "z": z, "n": randi_range(4, 9), "have": 0}
-	return {"k": "item", "i": AUF_ITEMS[randi() % AUF_ITEMS.size()], "n": randi_range(2, 5), "have": 0}
+		var alle := range(maxi(1, unlocked_zone - 2), unlocked_zone + 1)
+		var frei := alle.filter(func(z): return not da.any(func(a): return a.k == "holz" and int(a.z) == z))
+		return {"k": "holz", "z": (alle if frei.is_empty() else frei).pick_random(), "n": randi_range(4, 9), "have": 0}
+	return {"k": "item", "i": AUF_ITEMS.filter(func(x): return x != "fisch" or baustellen.steht("teich")).pick_random(), "n": randi_range(2, 5), "have": 0}
 
 
 func auftrag_text(a: Dictionary) -> String:
@@ -21758,7 +21839,8 @@ func req_auftrag(i: int) -> void:
 		return
 	var lohn := auftrag_lohn(a)
 	money += lohn
-	prog.auf[i] = _new_auftrag()
+	prog.auf.remove_at(i)  # der fertige zählt nicht mehr als "hängt schon"
+	prog.auf.insert(i, _new_auftrag(prog.auf))
 	prog.stempel = int(prog.get("stempel", 0)) + 1
 	var msg := "Auftrag erledigt: %s! +%s Geld und ein Stempel (%d/%d)." % [auftrag_text(a), fmt(lohn), int(prog.stempel), STEMPEL_MAX]
 	if int(prog.stempel) >= STEMPEL_MAX:
@@ -23571,6 +23653,10 @@ func _perf_knoten(x: Node, weit: float) -> void:
 	if x is MeshInstance3D:
 		var mi := x as MeshInstance3D
 		mi.set_meta("perf", true)
+		if mobile and mi.mesh is SphereMesh and mi.mesh.radial_segments == 64:  # Runde 210: ohne Angabe hat jede Kugel 4224 Dreiecke, auch eine Murmel
+			var fein := 16 if mi.mesh.radius * mi.global_basis.get_scale().x < 0.3 else 28
+			mi.mesh.radial_segments = fein
+			mi.mesh.rings = fein / 2
 		if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
 			mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
 		if mi.mesh and mi.visibility_range_end <= 0.0:

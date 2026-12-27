@@ -395,7 +395,7 @@ func _buffs_draw() -> void:
 		satz = tr("[Alt] halten: was ist das?")
 		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
 	# so breit ist das Feld, sonst läuft der Satz hinaus
-	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else 0.0
+	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else x - 17.0  # auch ohne Text: die Tafel ist nie schmaler als ihre Symbole
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
@@ -517,6 +517,12 @@ func lesbar() -> float:
 func _ziel_tick() -> void:
 	var gr := Vector2.ONE * lesbar()
 	quests.scale = gr
+	if leiste.scale != gr:  # wächst von unten links; die Zeile mit dem Code rückt mit
+		leiste.pivot_offset = Vector2(0, leiste.size.y)
+		leiste.scale = gr
+		if not main.mobile:
+			code_lbl.offset_top = -44 - 82 * gr.y
+			code_lbl.offset_bottom = code_lbl.offset_top + 26
 	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
 	var bunt: bool = main.mobile and main.funktionen != null and main.funktionen.campmusik.ich >= 0  # Instrument: die bunten Felder brauchen den Platz
 	quests.modulate.a = 0.0 if tisch or bunt else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter

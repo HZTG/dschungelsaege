@@ -53,7 +53,8 @@ func _vollbild() -> void:
 	var cf := ConfigFile.new()
 	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
 	var bs = load("res://bildschirm.gd")
-	bs.setzen(bs.vollbild_gewollt(cf))
+	var fenster = cf.get_value("einstellungen", "fenster", [])
+	bs.setzen(bs.vollbild_gewollt(cf), fenster if fenster is Array else [])
 	for i in 5:  # das Laden danach hält das Spiel an: vorher muss die neue Größe überall angekommen sein
 		await get_tree().process_frame
 

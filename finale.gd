@@ -46,10 +46,10 @@ func _ready() -> void:
 	if headless:
 		return
 	glas_an = StandardMaterial3D.new()
-	glas_an.albedo_color = Color(1.0, 0.85, 0.5)
+	glas_an.albedo_color = Color(1.0, 0.7, 0.3)
 	glas_an.emission_enabled = true
-	glas_an.emission = Color(1.0, 0.62, 0.22)
-	glas_an.emission_energy_multiplier = 3.0
+	glas_an.emission = Color(1.0, 0.42, 0.09)
+	glas_an.emission_energy_multiplier = 1.4
 	glas_aus = StandardMaterial3D.new()
 	glas_aus.albedo_color = Color(0.25, 0.24, 0.22)
 	glas_aus.roughness = 0.3

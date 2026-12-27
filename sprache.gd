@@ -71,6 +71,8 @@ static func tasten_text(s: String) -> String:
 			gr += 1
 		var t: String = m.get_string(gr)
 		t = {"space": "Leertaste", "ctrl": "Strg", "left click": "Linksklick", "right click": "Rechtsklick", "middle click": "Mausrad-Klick", "mouse wheel click": "Mausrad-Klick"}.get(t.to_lower().replace("-c", " c"), t)
+		if t == "R" and not s.substr(m.get_end(), 8).to_lower().strip_edges().split(" ")[0] in ["drehen", "rotate", "turn"]:  # Look und Aufnehmen liegen fest auf R
+			continue
 		if not tasten.has(t) or (foto and t in ["Q", "E"]):
 			continue
 		var n: String = tasten[t]
