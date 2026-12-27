@@ -1,0 +1,108 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 209
+Bäume: 221893  ms: 13938
+Welt gebaut in 22344 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8625' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8675' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8676' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8677' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8678' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8679' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8674' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ZAUN 0 hoch 1.50: x 0.00 y 0.14 z -0.17 v (0.0, 5.5, -10.5) stufe -0.03
+ZAUN 10 hoch 1.50: x 0.00 y 0.94 z -1.92 v (0.0, 4.166668, -10.5) stufe -0.01
+ZAUN 20 hoch 1.50: x 0.00 y 1.59 z -3.65 v (0.0, 5.5, -10.5) stufe -0.00
+ZAUN 30 hoch 1.50: x 0.00 y 2.38 z -5.40 v (0.0, 4.166668, -10.5) stufe -0.00
+ZAUN 40 hoch 1.50: x 0.00 y 2.95 z -7.15 v (0.0, 2.833334, -10.5) stufe -0.00
+ZAUN 50 hoch 1.50: x 0.00 y 3.30 z -8.90 v (0.0, 1.5, -10.5) stufe -0.00
+ZAUN 60 hoch 1.50: x 0.00 y 3.43 z -10.65 v (0.0, 0.166666, -10.5) stufe -0.00
+ZAUN 70 hoch 1.50: x 0.00 y 3.34 z -12.40 v (0.0, -1.166667, -10.5) stufe -0.00
+ZAUN 80 hoch 1.50: x 0.00 y 3.02 z -14.15 v (0.0, -2.5, -10.5) stufe -0.00
+ZAUN 90 hoch 1.50: x 0.00 y 2.48 z -15.90 v (0.0, -3.833335, -10.5) stufe -0.00
+ZAUN 100 hoch 1.50: x 0.00 y 1.72 z -17.65 v (0.0, -5.166667, -10.5) stufe -0.00
+ZAUN 110 hoch 1.50: x 0.00 y 0.74 z -19.40 v (0.0, -6.5, -10.5) stufe -0.00
+ZAUN 120 hoch 1.50: x 0.00 y -0.47 z -21.15 v (0.0, -7.833332, -10.5) stufe -0.00
+ZAUN 130 hoch 1.50: x 0.00 y -1.90 z -22.90 v (0.0, -9.166664, -10.5) stufe -0.00
+ZAUN 140 hoch 1.50: x 0.00 y -3.55 z -24.65 v (0.0, -10.5, -10.5) stufe -0.00
+ZAUN 150 hoch 1.50: x 0.00 y -5.42 z -26.40 v (0.0, -11.83333, -10.5) stufe -0.00
+ZAUN 160 hoch 1.50: x 0.00 y -7.51 z -28.15 v (0.0, -13.16666, -10.5) stufe -0.00
+ZAUN 170 hoch 1.50: x 0.00 y -9.83 z -29.90 v (0.0, -14.49999, -10.5) stufe -0.00
+ZAUN 180 hoch 1.50: x 0.00 y -12.37 z -31.65 v (0.0, -15.83332, -10.5) stufe -0.00
+ZAUN 190 hoch 1.50: x 0.00 y -15.13 z -33.40 v (0.0, -17.16666, -10.5) stufe -0.00
+ZAUN 200 hoch 1.50: x 0.00 y -18.11 z -35.15 v (0.0, -18.49999, -10.5) stufe -0.00
+ZAUN 210 hoch 1.50: x 0.00 y -21.32 z -36.90 v (0.0, -19.83332, -10.5) stufe -0.00
+ZAUN 220 hoch 1.50: x 0.00 y -24.75 z -38.65 v (0.0, -21.16665, -10.5) stufe -0.00
+ZAUN 230 hoch 1.50: x 0.00 y -28.40 z -40.40 v (0.0, -22.49998, -10.5) stufe -0.00
+ZAUN 240 hoch 1.50: x 0.00 y -32.27 z -42.15 v (0.0, -23.83332, -10.5) stufe -0.00
+ZAUN 250 hoch 1.50: x 0.00 y -36.36 z -43.90 v (0.0, -25.16665, -10.5) stufe -0.00
+ZAUN 260 hoch 1.50: x 0.00 y -40.68 z -45.65 v (0.0, -26.49998, -10.5) stufe -0.00
+ZAUN 270 hoch 1.50: x 0.00 y -45.22 z -47.40 v (0.0, -27.83331, -10.5) stufe -0.00
+ZAUN 280 hoch 1.50: x 0.00 y -49.98 z -49.15 v (0.0, -29.16665, -10.5) stufe -0.00
+ZAUN 290 hoch 1.50: x 0.00 y -54.96 z -50.90 v (0.0, -30.49998, -10.5) stufe -0.00
+ZAUN 300 hoch 1.50: x 0.00 y -60.17 z -52.65 v (0.0, -31.83331, -10.5) stufe -0.00
+ZAUN 310 hoch 1.50: x 0.00 y -65.60 z -54.40 v (0.0, -33.16666, -10.5) stufe -0.00
+ZAUN 320 hoch 1.50: x 0.00 y -71.25 z -56.15 v (0.0, -34.50001, -10.5) stufe -0.00
+ZAUN 330 hoch 1.50: x 0.00 y -77.12 z -57.90 v (0.0, -35.83336, -10.5) stufe -0.00
+ZAUN 340 hoch 1.50: x 0.00 y -83.21 z -59.65 v (0.0, -37.16671, -10.5) stufe -0.00
+ZAUN 350 hoch 1.50: x 0.00 y -89.53 z -61.40 v (0.0, -38.50006, -10.5) stufe -0.00
+ZAUN 360 hoch 1.50: x 0.00 y -89.36 z -63.15 v (0.0, 4.566668, -10.5) stufe -0.00
+ZAUN 370 hoch 1.50: x 0.00 y -88.72 z -64.90 v (0.0, 3.233334, -10.5) stufe -0.00
+ZAUN 380 hoch 1.50: x 0.00 y -88.31 z -66.65 v (0.0, 1.9, -10.5) stufe -0.00
+ZAUN 390 hoch 1.50: x 0.00 y -88.11 z -68.40 v (0.0, 0.566666, -10.5) stufe -0.00
+ZAUN 400 hoch 1.50: x 0.00 y -88.14 z -70.15 v (0.0, -0.766667, -10.5) stufe -0.00
+ZAUN 410 hoch 1.50: x 0.00 y -88.39 z -71.90 v (0.0, -2.1, -10.5) stufe -0.00
+ZAUN 420 hoch 1.50: x 0.00 y -88.86 z -73.65 v (0.0, -3.433335, -10.5) stufe -0.00
+ZAUN 430 hoch 1.50: x 0.00 y -89.56 z -75.40 v (0.0, -4.766668, -10.5) stufe -0.00
+ZAUN 440 hoch 1.50: x 0.00 y -89.74 z -77.15 v (0.0, 5.233334, -10.5) stufe -0.00
+ZAUN 450 hoch 1.50: x 0.00 y -88.99 z -78.90 v (0.0, 3.900001, -10.5) stufe -0.00
+ZAUN 460 hoch 1.50: x 0.00 y -88.47 z -80.65 v (0.0, 2.566667, -10.5) stufe -0.00
+ZAUN 470 hoch 1.50: x 0.00 y -88.16 z -82.40 v (0.0, 1.233333, -10.5) stufe -0.00
+ZAUN 480 hoch 1.50: x 0.00 y -88.08 z -84.15 v (0.0, -0.1, -10.5) stufe -0.00
+ZAUN 490 hoch 1.50: x 0.00 y -88.22 z -85.90 v (0.0, -1.433334, -10.5) stufe -0.00
+ZAUN 500 hoch 1.50: x 0.00 y -88.58 z -87.65 v (0.0, -2.766667, -10.5) stufe -0.00
+ZAUN 510 hoch 1.50: x 0.00 y -89.16 z -89.40 v (0.0, -4.100002, -10.5) stufe -0.00
+ZAUN 520 hoch 1.50: x 0.00 y -89.97 z -91.15 v (0.0, -5.433334, -10.5) stufe -0.00
+ZAUN 530 hoch 1.50: x 0.00 y -89.26 z -92.90 v (0.0, 4.433334, -10.5) stufe -0.00
+ZAUN 540 hoch 1.50: x 0.00 y -88.64 z -94.65 v (0.0, 3.100001, -10.5) stufe -0.00
+ZAUN 550 hoch 1.50: x 0.00 y -88.24 z -96.40 v (0.0, 1.766666, -10.5) stufe -0.00
+ZAUN 560 hoch 1.50: x 0.00 y -88.07 z -98.15 v (0.0, 0.433333, -10.5) stufe -0.00
+ZAUN 570 hoch 1.50: x 0.00 y -88.12 z -99.90 v (0.0, -0.9, -10.5) stufe -0.00
+ZAUN 580 hoch 1.50: x 0.00 y -88.39 z -101.65 v (0.0, -2.233334, -10.5) stufe -0.00
+ZAUN 590 hoch 1.50: x 0.00 y -88.89 z -103.40 v (0.0, -3.566668, -10.5) stufe -0.00
+GEHTEST ["gehen: kommt mit Springen über den Zaun"]
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 26 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=42
