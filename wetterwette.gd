@@ -103,6 +103,12 @@ func neuer_tag(tag: int) -> Array:
 
 
 func _auszahlen(gestern: Array) -> void:
+	var da: Array = main.players_node.get_children().map(func(p): return main._pname(int(str(p.name))))
+	for e in gestern:
+		if e[2] and str(e[3]) != "" and not e[0] in da:  # nicht da: sein Gewinn wartet
+			var o: Dictionary = main.prog["wetter"].get("offen", {})
+			o[e[0]] = str(e[3])
+			main.prog["wetter"]["offen"] = o
 	for p in main.players_node.get_children():
 		var id := int(str(p.name))
 		for e in gestern:
@@ -124,6 +130,18 @@ func _auszahlen(gestern: Array) -> void:
 			else:
 				main._tell(id, "Wetter-Wette: Du hast %s getippt, es gibt %s. Platsch!" % [NAME[e[1]], NAME[heute()]])
 			ergebnis_fx.rpc(id, e[2])
+
+
+## Host, aus main.req_hello: er hatte richtig getippt, war beim Auszahlen aber nicht da
+func abholen(id: int) -> void:
+	var o: Dictionary = main.prog.get("wetter", {}).get("offen", {})
+	var nm: String = main._pname(id)
+	if not o.has(nm):
+		return
+	var fr: String = o[nm]
+	o.erase(nm)
+	main._give(id, fr, 3)
+	main._tell(id, "Wetter-Wette: Du hattest richtig getippt! Du bekommst %d × %s." % [3, main.sache(fr, 3)])
 
 
 @rpc("any_peer", "call_local", "reliable")

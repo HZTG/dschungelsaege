@@ -1234,6 +1234,9 @@ func _bild(b: Array) -> void:
 	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 	main.unlocked_zone = 25
 	main.day_time = 0.97 if "--nacht" in args else 0.45
+	for x in args:  # --jz=0..3: Jahreszeit
+		if x.begins_with("--jz="):
+			main.jz_force = int(x.substr(5))
 	main.draussen.klima.force = "regen" if "--regenbild" in args else "trocken"
 	main.world_event = "regen" if "--regenbild" in args else ""
 	main.event_left = 999.0

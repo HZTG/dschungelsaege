@@ -18,6 +18,7 @@ const GR := 1.45
 var kolben := 0
 var los := -1.0               # uhr, als der dritte Kolben drin war (-1 = Ruhe)
 var saat := 0
+var runde := 0               # Host: für diese Runde gilt der Stand
 var gegessen: Array = []      # Nummern
 var esser := {}               # Host: Spieler -> 1
 var berg: Node3D
@@ -89,6 +90,10 @@ func bild(delta: float) -> void:
 
 
 func host(delta: float) -> void:
+	if runde != int(main.season):  # neue Runde: der Vulkan fängt von vorn an
+		if runde > 0 and (kolben > 0 or los >= 0.0):
+			melde("stand", [0, -1.0, 0, []])
+		runde = int(main.season)
 	if los < 0.0:
 		return
 	var t := uhr - los

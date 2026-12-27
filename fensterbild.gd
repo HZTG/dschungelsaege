@@ -168,6 +168,15 @@ static func liste(m: Node) -> Array:
 		await _vor(m, "einstellungen")
 		await m.get_tree().create_timer(0.5).timeout
 		m.overlay_scroll.scroll_vertical = 9999])
+	l.append(["einstellungen_nachfrage", func():  # Alles wie am Anfang, einmal gedrückt
+		m.einst_tab = 2
+		await _vor(m, "einstellungen")
+		m.overlay_body.get_child(-1).pressed.emit()])
+	l.append(["einstellungen_liste", func():  # Auswahl aufgeklappt
+		m.einst_tab = 0
+		await _vor(m, "einstellungen")
+		await m.get_tree().create_timer(0.5).timeout
+		m.overlay_body.find_children("*", "OptionButton", true, false)[0].show_popup()])
 	for i in 3:
 		l.append(["upgbaum%d" % i, auf.call("upgbaum", func(): m.upgf.tab = i)])
 	for k in ["altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke"]:

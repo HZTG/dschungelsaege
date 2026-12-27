@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 209  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 210  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -588,6 +588,7 @@ var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
 var helpers: Array = [0, 0, 0, 0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
 var helper_root: Node3D           # sichtbare Helfer im Camp
+var auktion_offen := 0.0    # Host: verkauft, aber der Hammer fällt erst noch
 var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
@@ -706,6 +707,7 @@ var overlay: PanelContainer
 var overlay_title: Label
 var overlay_icon: TextureRect
 var overlay_scroll: ScrollContainer
+var overlay_kopf: VBoxContainer   # steht über der Liste und rollt nicht mit (Reiter der Einstellungen). Am Handy oben in der Kopfzeile
 var overlay_money: HBoxContainer
 var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
@@ -751,6 +753,8 @@ var join_token := 0
 func _ready() -> void:
 	fen_takt.main = self
 	tempo.main = self
+	tempo.saum.main = self
+	tempo.saum.tempo = tempo
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -874,6 +878,14 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
+			var sp: Node = load("res://schalter_pruef.gd").new()
+			sp.main = self
+			add_child(sp)
+		elif arg.begins_with("--wieder="):  # Runde 211: Menü -> Welt -> Menü, wächst dabei etwas?
+			var wp: Node = load("res://wieder_pruef.gd").new()
+			wp.mal = int(arg.get_slice("=", 1))
+			get_tree().root.add_child.call_deferred(wp)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -1022,6 +1034,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE or event.is_action_pressed("interact") and overlay_kind != "") and _menue_zu():
 			get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and (event.meta_pressed or event.alt_pressed and event.keycode in [KEY_TAB, KEY_F4]):
+		return  # Alt+Tab, Alt+F4 und die Windows-Taste gehören dem Rechner, nicht dem Rucksack
 	if _build_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1073,13 +1087,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		else:
 			_interact()
-	elif (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+	elif (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
 		if overlay_kind != "":
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
 			if not mobile:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif fish_state != "":  # Esc legt zuerst weg, was man gerade in der Hand hat, erst dann kommt die Pause
+			fish_stop("")
+		elif funktionen and funktionen.campmusik.ich >= 0:
+			funktionen.campmusik.weglegen()
 		else:
 			einst_tab = -1  # Update 158: Esc zeigt zuerst die Pause
 			open_overlay("einstellungen")
@@ -1525,6 +1543,24 @@ func is_night() -> bool:
 
 
 # ---------------------------------------------------------------- Welt-Bausteine
+
+## Teilchen rund um den Spieler: direkt vor dem Auge wäre jedes ein großes Viereck
+static func nah_ausblenden(m: StandardMaterial3D) -> void:
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 1.5
+	m.distance_fade_max_distance = 4.0
+
+
+## Laub im Wind und Konfetti. Ohne Umrechnung der Farben und mit Glanz war es am echten Bildschirm fast weiß, die Rückseite hellblau vom Himmel
+static func blatt_stoff() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	nah_ausblenden(m)
+	return m
+
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -2126,7 +2162,7 @@ func _build_world() -> void:
 
 	var ext := 0.0  # Update 50: krummer Rand, Boden muss bis zur weitesten Beule reichen
 	for i in 360:
-		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
+		ext = maxf(ext, _eucl_c(grenze(TAU * i / 360.0, ZR[MAX_ZONE])))
 	var size: float = ext * 2.0 + 80.0
 	boden_breite = size
 	var ground := StaticBody3D.new()
@@ -2269,7 +2305,7 @@ func _boden_mesh(size: float) -> ArrayMesh:
 	var h := size / 2.0
 	var rand := PackedVector2Array([Vector2(-h, -h), Vector2(-MEER_X, -h)])
 	for k in 61:
-		var p := _at_q(-PI / 2.0 + lerpf(-0.42, 0.42, k / 60.0), ZR[MAX_ZONE] + 2.0) - CENTER
+		var p := grenze(-PI / 2.0 + lerpf(-0.42, 0.42, k / 60.0), ZR[MAX_ZONE] + 2.0) - CENTER
 		if absf(p.x) < MEER_X:
 			if rand.size() == 2:
 				rand.append(Vector2(-MEER_X, p.z))
@@ -2305,14 +2341,24 @@ func _warp(a: float, d: float) -> float:
 	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
 
 
-## Mit 3 Schritten steht die Welt (Bäume, Hecken): außen liegt das bis zu 75 m neben dem, was _dist_c dort misst. Wer danach wieder mit _dist_c rechnet, nimmt GENAU
-const GENAU := 20
-
-## Weltpunkt in Richtung a mit Zonen-Abstand q
-func _at_q(a: float, q: float, schritte := 3) -> Vector3:
+## Weltpunkt in Richtung a, ungefähr beim Zonen-Abstand q (außen bis zu 60 m daneben). Nach diesem Maß stehen Bäume und Plätze,
+## es bleibt deshalb, wie es ist: sonst bekämen alle Bäume neue Nummern (Netz, Spielstand). Für Ränder: grenze()
+func _at_q(a: float, q: float) -> Vector3:
 	var d := q
-	for k in schritte:
+	for k in 3:
 		d = q / _warp(a, d)
+	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
+
+
+## Runde 211: der Weltpunkt in Richtung a, an dem _dist_c genau q ist. Hecke, Schilder, Karten, [E] und Reviere nehmen alle diesen,
+## dann passen sie zu Toren, Laster und Zonen-Anzeige, die mit _dist_c rechnen. Aitken: jede Runde vervielfacht die Genauigkeit.
+func grenze(a: float, q: float) -> Vector3:
+	var d := q
+	for k in 4:
+		var d1 := q / _warp(a, d)
+		var d2 := q / _warp(a, d1)
+		var n := d2 - 2.0 * d1 + d
+		d = d - (d1 - d) * (d1 - d) / n if absf(n) > 0.000001 else d2
 	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
 
 
@@ -2631,7 +2677,7 @@ func _rebuild_zone_stuff(uz: int) -> void:
 		for k in nl:
 			var a := k * TAU / nl + 0.2
 			var r: float = ZR[uz] - 1.6
-			var lp := _at_q(a, r)
+			var lp := grenze(a, r)
 			_label("ZONE %d: %s\nGESPERRT   [E] Weg freischlagen" % [uz + 1, ZONES[uz + 1].name.to_upper()],
 				lp + Vector3(0, 7, 0), wall_holder, 90)
 	truck_holder = Node3D.new()
@@ -2647,10 +2693,8 @@ const HECKE_BLOCK := 12  # Stücke zu 6 m
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
-	var n := int(TAU * r / 6.0)
-	var pts := []
-	for i in n + 1:
-		pts.append(_at_q(TAU * i / n, r))
+	var stellen: Array = preload("res://zonentor.gd").hecke(self, r, draussen.wald.tor if draussen else null)
+	var n := stellen.size()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1, 7, 1.6)
 	var mm := MultiMesh.new()
@@ -2659,8 +2703,8 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	mm.instance_count = n
 	var body := StaticBody3D.new()
 	for i in n:
-		var p0: Vector3 = pts[i]
-		var p1: Vector3 = pts[i + 1]
+		var p0: Vector3 = stellen[i][0]
+		var p1: Vector3 = stellen[i][1]
 		var seg := p0.distance_to(p1) + 0.5
 		var dir := (p1 - p0).normalized()
 		var xf := Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)), (p0 + p1) * 0.5 + Vector3(0, 3.5, 0))
@@ -2697,15 +2741,15 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		return
 	var stuecke := {}  # [Block, Variante] -> Lagen: in Blöcken, sonst zeichnet die Karte immer den ganzen Ring (6 Millionen Dreiecke, auch hinter dem Rücken)
 	for i in n:
-		var p0: Vector3 = pts[i]
-		var p1: Vector3 = pts[i + 1]
+		if stellen[i][2]:  # Update 160: hier steht ein Tor (zonentor.gd)
+			continue
+		var p0: Vector3 = stellen[i][0]
+		var p1: Vector3 = stellen[i][1]
 		var dir := (p1 - p0).normalized()
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
 		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
-	if draussen:  # Update 160: wo ein Waldweg durchgeht, steht ein Tor in der Lücke (zonentor.gd)
-		_hecke_luecken(stuecke, draussen.wald.tor.luecken(r))
 	for b in stuecke:
 		var vm := MultiMesh.new()
 		vm.transform_format = MultiMesh.TRANSFORM_3D
@@ -2719,34 +2763,6 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		if mobile:
 			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
-
-
-## Hecke an den Toren öffnen: Stücke im Weg fallen weg, je Seite füllt ein passend langes den Rest bis zum Tor
-const TOR_HALB := 4.6
-func _hecke_luecken(stuecke: Dictionary, tore: Array) -> void:
-	for p in tore:
-		var links := -TOR_HALB
-		var rechts := TOR_HALB
-		var quer := Vector3.ZERO
-		var wo: Array = []
-		for b in stuecke:
-			stuecke[b] = stuecke[b].filter(func(x: Transform3D):
-				if _flat(x.origin).distance_to(p) > TOR_HALB + 3.2:
-					return true
-				wo.append([b, x])
-				return false)
-		for e in wo:
-			var lx: Vector3 = (e[1] as Transform3D).basis.x
-			if quer == Vector3.ZERO:
-				quer = lx.normalized()
-			var s: float = _flat(e[1].origin - p).dot(quer)
-			links = minf(links, s - lx.length() * 3.0)
-			rechts = maxf(rechts, s + lx.length() * 3.0)
-		for sl in [[links, -TOR_HALB], [TOR_HALB, rechts]]:
-			var lang: float = sl[1] - sl[0]
-			if lang > 0.4 and not wo.is_empty():
-				var q: Vector3 = p + quer * (sl[0] + sl[1]) * 0.5
-				stuecke[wo[0][0]].append(Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)) * Basis.from_scale(Vector3(lang / 6.0, 1, 1)), Vector3(q.x, -0.25, q.z)))
 
 
 func _build_hain() -> void:
@@ -3091,6 +3107,7 @@ func _baeume_rechnen() -> void:
 	trees_base = t_pos.size()
 	preload("res://wegfrei.gd").raeumen(self)
 	_insel_trees(rng)
+	preload("res://wegfrei.gd").rand_fuellen(self)  # ganz ans Ende: alle anderen behalten ihre Nummer
 
 
 func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
@@ -3254,7 +3271,7 @@ func tree_teile(i: int) -> Array:
 	var h := tree_h(i)
 	var p := tree_pos(i)
 	var rot := Basis(Vector3.UP, t_rot[i])
-	var cols := _tree_colors(i)
+	var cols: Array = _tree_colors(i).map(func(c): return c.srgb_to_linear())  # Farben je Instanz rechnet Godot nicht selbst um, sonst wirken sie blass
 	if t_state[i] > 1:
 		return []
 	if t_state[i] == 1:
@@ -3325,6 +3342,8 @@ func _set_tree_visual(i: int) -> void:
 	var key := _chunk_of(i)
 	if chunk_vis.has(key):
 		_tree_xf(i, chunk_vis[key])
+	if mobile:
+		tempo.saum.weg(key)
 
 ## Baum federt, wenn man draufhaut (hackgefuehl.gd)
 func wobble_tree(i: int) -> void:
@@ -3436,6 +3455,8 @@ func build_all_near(p: Vector3) -> void:
 			var k := c + Vector2i(dx, dz)
 			if chunk_trees.has(k) and not chunk_vis.has(k):
 				_build_chunk(k)
+	if mobile:
+		tempo.saum.tick(p, true)
 
 
 ## Nur Baeume in der Naehe des eigenen Spielers bekommen eine Kollision
@@ -5307,6 +5328,10 @@ func _build_ui() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
+	overlay_kopf = VBoxContainer.new()
+	overlay_kopf.visible = false
+	overlay_kopf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_kopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overlay_money = HBoxContainer.new()
 	overlay_money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(overlay_money)
@@ -5321,6 +5346,8 @@ func _build_ui() -> void:
 	xb.text = "✕"
 	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
 	xb.theme_type_variation = "GhostButton"
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.set_meta("finger", FINGER_ENG)
 	xb.custom_minimum_size = Vector2(46, 46)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
@@ -5330,6 +5357,9 @@ func _build_ui() -> void:
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overlay_help.custom_minimum_size = Vector2(580, 0)
+	(head if mobile else ov).add_child(overlay_kopf)
+	if mobile:
+		head.move_child(overlay_kopf, xb.get_index())
 	overlay_scroll = ScrollContainer.new()  # lange Fenster (Inventar) scrollen statt aus dem Bild zu ragen
 	overlay_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ov.add_child(overlay_scroll)
@@ -5430,9 +5460,17 @@ func _show_menu(msg: String, gewollt := false) -> void:
 	if netzwelt.geht_gerade:
 		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
+	if not in_game and not gewollt and msg != "":  # Beitreten ging nicht, das Menü steht noch: nicht die ganze Welt neu bauen (stand am Handy lange still)
+		join_token += 1
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		startmenu.zeig("freunde")
+		startmenu._stand(msg, false)
+		return
 	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if not await netzwelt.geht() and in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
+	if menues:
+		await menues.zurueckbild()
 	in_game = false
 	multiplayer.multiplayer_peer = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -5621,7 +5659,13 @@ func _fill_overlay() -> void:
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
 	overlay_help.visible = overlay_help.text != ""
+	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
+	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
+		for c in overlay_kopf.get_parent().get_children():
+			if c != overlay_kopf and not c is Button and not c.is_ancestor_of(overlay_money):
+				c.visible = not overlay_kopf.visible
 	if guistil:
+		guistil.glaetten(overlay_kopf)
 		guistil.glaetten(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
@@ -5703,9 +5747,10 @@ func _fill_ende() -> void:
 func _fill_overlay_inner() -> void:
 	if funktionen:
 		funktionen.sammelbuch.weg()
-	for c in overlay_body.get_children():
-		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
-		c.queue_free()
+	for oben in [overlay_kopf, overlay_body]:
+		for c in oben.get_children():
+			oben.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
+			c.queue_free()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT:
 		return
 	if upgf and upgf.hat(overlay_kind):  # Update 105
@@ -6187,8 +6232,11 @@ func _update_hud(delta: float) -> void:
 			_kompass_groesse()
 		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - (24.0 if mobile else 78.0)  # am PC ist links und rechts der Rahmen und die kleine Sonne dabei
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
-			info = _clock() if mobile else "%s · %s" % [_wo_text(), _clock().left(9)]  # lieber ohne Wetter als ohne Ort
-			info = info.trim_prefix(" · ")
+			if cfg.show_fps:  # Runde 211: hier fielen die FPS weg, der Schalter tat am PC nichts
+				info = "%s   ·   %d FPS" % [_clock().left(5), Engine.get_frames_per_second()]
+			else:
+				info = _clock() if mobile else "%s · %s" % [_wo_text(), _clock().left(9)]  # lieber ohne Wetter als ohne Ort
+				info = info.trim_prefix(" · ")
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
@@ -6842,7 +6890,7 @@ func _host(load_save: bool) -> void:
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
-		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
+		menu_status.text = "Deine Welt geht gerade nicht auf. Ist das Spiel noch in einem anderen Fenster offen? Mach es dort zu und versuch es noch einmal."
 		return
 	multiplayer.multiplayer_peer = peer
 	einladen.anbieten(peer)
@@ -7104,6 +7152,8 @@ func req_hello(v: int, pname: String) -> void:
 	p.set_meta("drin", true)
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
+	_tagesgabe(id)
+	funktionen.wetterwette.abholen(id)
 	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
 		waechter.exp_stand.rpc_id(id, 0.0, false)
 
@@ -8113,7 +8163,9 @@ func req_auction() -> void:
 		mult = 0.95 + 0.2 * clampf(n / float(maxi(1, bag_cap(sender))), 0.0, 1.0)
 	if spiel:
 		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
+	auktion_offen += val * mult  # wird mitgespeichert, falls das Spiel vor dem Hammer zugeht
 	await get_tree().create_timer(6.0).timeout
+	auktion_offen = maxf(0.0, auktion_offen - val * mult)
 	if not in_game:
 		return
 	money += val * mult
@@ -8411,7 +8463,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
 	if heimweg:
 		speed = 11.0
-		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0), GENAU) + Vector3(0, m.pos.y, 0)
+		m.target = grenze(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
@@ -8419,7 +8471,7 @@ func _monkey_step(i: int, dt: float) -> void:
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
 	mq = _dist_c(m.pos)
 	if not heimweg and (mq < bb.x or mq > bb.y):
-		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y), GENAU) + Vector3(0, m.pos.y, 0)
+		m.pos = grenze(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
@@ -8564,7 +8616,7 @@ func spielstand() -> Dictionary:
 		if t_zone[fi] != 0 and t_zone[fi] <= MAX_ZONE:
 			felled.append(fi)
 		fi = t_state.find(1, fi + 1)
-	return {"version": 4, "map": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+	return {"version": 4, "map": 2, "money": money + auktion_offen, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
@@ -8575,6 +8627,7 @@ func spielstand() -> Dictionary:
 
 
 func load_game() -> void:
+	auktion_offen = 0.0
 	var gelesen: Dictionary = SPEICHER.lesen(save_path)
 	SPEICHER.aufraeumen(save_path)
 	var data: Dictionary = gelesen.daten
@@ -8624,6 +8677,9 @@ func load_game() -> void:
 	rueckgabe.laden(prog.get("frisch"))
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
+	for k in ["peer", "peer2"]:  # beim Speichern wurde noch geschnitzt: jetzt steht niemand am Bock
+		if prog.get("park", {}).get("bock", {}).has(k):
+			prog.park.bock[k] = 0
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if season >= 2 and not prog.has("boni0"):
@@ -8647,7 +8703,10 @@ func load_game() -> void:
 				fab[k] = int(w)
 	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
 		market = data.market.duplicate()
-	if int(data.get("trees", -1)) in [t_pos.size(), trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
+	var ohne_rand := t_zone.size()  # so viele Bäume hatte ein Spielstand bis Update 210 (wegfrei.rand_fuellen)
+	while ohne_rand > 0 and t_zone[ohne_rand - 1] <= MAX_ZONE:
+		ohne_rand -= 1
+	if int(data.get("trees", -1)) in [t_pos.size(), ohne_rand, trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
 		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
 		for i in felled:
 			if i >= 0 and i < t_pos.size():
@@ -8721,24 +8780,25 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
-func _check_update(sofort := true) -> void:
+## Gibt die neueste Nummer zurück, 0 = keiner hat geantwortet (offline)
+func _check_update(sofort := true) -> int:
 	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
-		return
+		return 0
 	var da: Dictionary = await ABLAGE.suchen(self)
 	var latest: int = da.get("version", 0)
 	if latest <= VERSION:  # auch 0: offline oder kein Update-Server, einfach weiterspielen
-		return
+		return latest
 	var neu := latest > update_neu
 	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = da.pck
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
-		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+		return latest  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
 		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
 			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
-		return
+		return latest
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -8748,6 +8808,7 @@ func _check_update(sofort := true) -> void:
 		notify_local("Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu." % latest)
 		if overlay_kind == "einstellungen":
 			_fill_overlay()
+	return latest
 
 
 func _upd_status(t: String) -> void:
@@ -9319,7 +9380,24 @@ func _update_base_visuals() -> void:
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
 
+## Vor dem Bauen: Kamera, Angel, Säge und Instrument weglegen. false: man sitzt gerade in einem Fahrzeug
+func _haende_frei() -> bool:
+	if local_player == null or funktionen == null:
+		return true
+	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0:
+		notify_local("Steig zuerst aus, dann kannst du bauen.")
+		return false
+	if fish_state != "":
+		fish_stop("")
+	funktionen.fotos._hoch(false)
+	funktionen.campmusik.weglegen()
+	wz2.stop()
+	return true
+
+
 func toggle_build(ding := "") -> void:
+	if not build_mode and not _haende_frei():
+		return
 	build_mode = not build_mode
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
@@ -10243,6 +10321,9 @@ func neue_runde_los() -> void:
 	drop_zone.clear()
 	for peer in carry_list.keys():
 		_set_carry_list(peer, [])
+	stoerer.alle.clear()  # ihre Beute auch
+	holz2.neue_runde()
+	laster.neue_runde()
 	ship = {}
 	sync_ship.rpc(ship)
 	grossmomente.beenden()  # sonst stehen die Bäume mitten im Moment wieder da
@@ -10498,7 +10579,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10526,6 +10607,10 @@ func _einstellungen_lesen() -> void:
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge(tempo.start_werte(), true)
 		cfg.kompass = 0.9
+	cfg_anfang = preload("res://minikarte.gd").DEF.duplicate()
+	cfg_anfang.merge(cfg.duplicate(true))
+	if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		cfg_anfang.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
 	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
@@ -10541,12 +10626,12 @@ func _einstellungen_lesen() -> void:
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 		if not mobile and not cf.has_section_key("einstellungen", "sens_fest"):  # bis 209 hing das Maus-Tempo an der Bildschirm-Größe: fühlt sich nach dem Update gleich an
 			var schirm := Vector2(DisplayServer.screen_get_size()) * (1.0 if cfg.vollbild else 0.8)
+			cfg.sens_pad = cfg.sens  # der rechte Stick hing nie daran
 			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
 	else:
-		if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
-			cfg.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
+		cfg.quality = cfg_anfang.quality
 		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 			cfg.sprache = 1
 	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -10811,7 +10896,7 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	s.max_value = hi
 	s.step = step
 	s.value = float(cfg[k])
-	s.custom_minimum_size = Vector2(290, 30)
+	s.custom_minimum_size = Vector2(240 if mobile else 290, 30)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(s)
 	var val := _lbl(r, 18, INK)
@@ -10841,8 +10926,12 @@ func _settings_zeile(parent: Node, text: String) -> HBoxContainer:
 	r.custom_minimum_size.y = 46
 	var l := _lbl(r, 18, INK)
 	l.text = text
-	l.custom_minimum_size.x = 280
+	l.custom_minimum_size.x = 150 if mobile else 280
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if mobile:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return r
 
 
@@ -10903,10 +10992,12 @@ func _settings_option(parent: Node, text: String, items: Array, current: int, cb
 	for it in items:
 		o.add_item(str(it))
 	o.selected = current
-	o.custom_minimum_size = Vector2(384, 0)
+	o.custom_minimum_size = Vector2(300 if mobile else 384, 0)
 	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
+	# Die Liste ist ein eigenes Fenster und wächst nicht mit dem Holzfenster mit
+	o.get_popup().about_to_popup.connect(func(): o.get_popup().add_theme_font_size_override("font_size", maxi(19, roundi(18.0 * guistil.groesse()))))
 
 
 func _settings_check(parent: Node, text: String, k: String) -> void:
@@ -10941,6 +11032,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
+const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
 
@@ -10969,6 +11061,8 @@ func _apply_bindings() -> void:
 	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z], ["holztafel", KEY_Y], ["ab_stampf", KEY_QUOTELEFT], ["ab_wut", KEY_0], ["ab_riese", KEY_MINUS], ["schleichen", KEY_CTRL]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
 		if not cfg.keys.has(neu[0]) and "k:%d" % neu[1] in cfg.keys.values():
 			InputMap.action_erase_events(neu[0])
+	if not cfg.keys.has("drehen") and cfg.keys.keys().any(func(a): return cfg.keys[a] == "k:%d" % KEY_R and not str(a).begins_with("ab_")):  # sonst dreht seine Bauen-Taste nur noch
+		InputMap.action_erase_events("drehen")
 	for action in cfg.keys:
 		if not InputMap.has_action(action):
 			continue
@@ -11127,31 +11221,34 @@ func _fill_settings() -> void:
 	einst_tab = maxi(einst_tab, -vorn)
 	if vorn:
 		namen.push_front("Menü")
-	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
+	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
+		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
 		overlay_title.text = "PAUSE" if pause.allein() else "MENÜ"
-		pause.fenster(overlay_body)
+		_menue_knoepfe()  # zuerst: am Handy lagen Weiterspielen und Beenden unter dem Rand
 		_invite_row(overlay_body)
-		_menue_knoepfe()
+		pause.fenster(overlay_body)
 		return
-	var g := VBoxContainer.new()
-	g.add_theme_constant_override("separation", 10)
+	var g := GridContainer.new()
+	g.columns = 2 if guistil.breite() >= EINST_ZWEI and einst_tab < 5 else 1  # Handy quer: zwei Einstellungen nebeneinander
+	g.add_theme_constant_override("h_separation", 30)
+	g.add_theme_constant_override("v_separation", 4 if mobile else 10)
+	if einst_tab == 3:
+		_look_wahl(_card(overlay_body) if mobile else g)
 	_card(overlay_body).add_child(g)
 	match einst_tab:
 		0:
-			if mobile:  # Runde 201: das Wichtigste zuerst, am Handy sieht man nur drei Zeilen
+			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), _sprache)
+			if mobile:  # Runde 201: das Wichtigste zuerst
 				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
 				if in_game:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
 					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
-			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
-				_set_cfg("sprache", i)
-				SPRACHE.setzen(i))
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
 				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
@@ -11192,18 +11289,16 @@ func _fill_settings() -> void:
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Wisch-Tempo" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			if not mobile and not Input.get_connected_joypads().is_empty():
+				_settings_slider(g, "Tempo rechter Stick", "sens_pad", 0.2, 3.0, 0.05, "x")
 			if not mobile:
 				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
 				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
-			_settings_check(g, "Kurze Filme beim Bauen", "filme")
-			if mobile:
-				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
-			_look_wahl(g)
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
@@ -11224,35 +11319,99 @@ func _fill_settings() -> void:
 		6:
 			g.get_parent().queue_free()  # die Seite legt ihre Blätter selbst an
 			UEBER.fuellen(self, overlay_body)
+	if einst_tab < 5:
+		_anfang_knopf()
 	if not vorn:
 		_menue_knoepfe()
 
 
+func _sprache(i: int) -> void:
+	_set_cfg("sprache", i)
+	SPRACHE.setzen(i)
+	if not in_game:
+		startmenu.zeig(startmenu.seite)
+		startmenu._weiter_neu()
+	if overlay_kind == "einstellungen":
+		_fill_overlay()
+
+
+## Zeigt die andere Sprache in ihrem eigenen Namen, so findet ihn auch, wer die jetzige nicht lesen kann
+func sprache_knopf(parent: Node) -> Button:
+	var b := _btn(parent, "", true, func(): pass)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var zeig := func(): b.text = "Deutsch" if int(cfg.sprache) == 1 else "English"
+	zeig.call()
+	b.pressed.connect(func():
+		_sprache(1 - int(cfg.sprache))
+		if is_instance_valid(b):
+			zeig.call())
+	return b
+
+
+## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr",
+	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
+var cfg_anfang := {}
+
+
+func einst_anfang() -> void:
+	for k in EINST_WERTE:
+		if cfg_anfang.has(k):
+			cfg[k] = cfg_anfang[k]
+	_tasten_zurueck()
+	_apply_settings()
+	if komfort:
+		komfort.zeichnen()
+	_save_settings()
+	_fill_overlay()
+
+
+func _anfang_knopf() -> void:
+	var b := _btn(overlay_body, "Alle Einstellungen wie am Anfang", true, func(): pass)
+	b.theme_type_variation = "GhostButton"
+	b.pressed.connect(func():
+		if b.has_meta("sicher"):
+			einst_anfang()
+			return
+		b.set_meta("sicher", true)
+		b.text = "Wirklich? Deine Welten, Freunde, dein Name und dein Aussehen bleiben."
+		await get_tree().create_timer(4.0, true, false, true).timeout
+		if is_instance_valid(b):
+			b.remove_meta("sicher")
+			b.text = "Alle Einstellungen wie am Anfang")
+
+
 func _menue_knoepfe() -> void:
-	var r := GridContainer.new()
-	r.columns = 3
-	r.add_theme_constant_override("h_separation", 10)
-	r.add_theme_constant_override("v_separation", 10)
+	if in_game and update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
+		_btn(overlay_body, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
 	if in_game:
-		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
+		_btn(r, "Weiterspielen", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
 		if multiplayer.is_server():
 			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
-			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
-		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
-			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		elif not PROBE.ist() and not PLATTFORM.steam():
-			_btn(r, "Update suchen", true, func():
-				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
-				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
+			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
+		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true))).theme_type_variation = "GhostButton"
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _spiel_aus())
+	_btn(r, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
-			(b as Button).theme_type_variation = "GhostButton"
+
+
+## Antwortet auf dem Knopf selbst
+func _update_suchen_knopf(parent: Node) -> void:
+	if update_neu > VERSION or PROBE.ist() or PLATTFORM.steam():
+		return
+	var su := _btn(parent, "Update suchen", true, func(): pass)
+	su.pressed.connect(func():
+		su.disabled = true
+		su.text = "Ich suche ..."
+		var da := await _check_update(false)
+		if is_instance_valid(su):  # gibt es ein neues, hat sich das Fenster schon neu gebaut
+			su.disabled = false
+			su.text = "Keine Verbindung" if da == 0 else "Alles neu" if da <= VERSION else "Update suchen")
 
 
 func _klang_test() -> Array:
@@ -11710,6 +11869,11 @@ func _selftest() -> void:
 			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
+		var geh: Node = load("res://laufmess.gd").new()  # Runde 211: Stufen, Anlaufen, Sprung, Tasten hinter Fenstern
+		geh.main = self
+		add_child(geh)
+		fails.append_array(await geh.selbsttest())
+		geh.queue_free()
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
@@ -14042,7 +14206,7 @@ func _shot() -> void:
 				await get_tree().create_timer(0.6).timeout
 		if ar == "--u89weg" and local_player:  # Test: an der Hecke stehen, [E], Weg kaufen
 			money = zone_price(unlocked_zone + 1) * 2.0
-			var wp: Vector3 = _at_q(1.0, ZR[unlocked_zone] - 1.6)
+			var wp: Vector3 = grenze(1.0, ZR[unlocked_zone] - 1.6)
 			local_player.position = wp + Vector3(0, 1, 0)
 			await get_tree().create_timer(1.0).timeout
 			print("U89WEG pos ", local_player.global_position, " dist ", _dist_c(_flat(local_player.global_position)), " ZR ", ZR[unlocked_zone], " target ", _interact_target(), " prompt ", prompt_label.text)
@@ -14056,7 +14220,7 @@ func _shot() -> void:
 				_rebuild_zone_stuff(uz)
 				var bad := 0
 				for ai in 72:
-					var qp: Vector3 = _at_q(ai * TAU / 72.0, ZR[uz] - 1.6)
+					var qp: Vector3 = grenze(ai * TAU / 72.0, ZR[uz] - 1.6)
 					local_player.global_position = qp + Vector3(0, 1, 0)
 					var it: Array = _interact_target()
 					if it.is_empty() or it[0] != "weg":
@@ -14225,6 +14389,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if ("--laufmess" in args or "--tastmess" in args or "--fahrbild" in args or "--gehtest" in args) and local_player:
+		var lm: Node = load("res://laufmess.gd").new()
+		lm.main = self
+		add_child(lm)
+		shot_posen.push_front(["laufmess", lm.tasten if "--tastmess" in args else lm.fahrbild if "--fahrbild" in args else lm.gehtest if "--gehtest" in args else lm.messen])
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
@@ -15204,11 +15373,12 @@ func confetti_at(pos: Vector3) -> void:
 	var m := BoxMesh.new()
 	m.size = Vector3(0.12, 0.12, 0.02)
 	c.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
+	var mat := blatt_stoff()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	c.material_override = mat
 	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT  # jedes Stück eine klare Farbe, gemischt wurde es grau
+	g.offsets = PackedFloat32Array([0.0, 0.33, 0.66])
 	g.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 1)])
 	c.color_initial_ramp = g
 	c.position = pos
@@ -15245,18 +15415,29 @@ func _prog_day_check() -> void:
 	var today := _today()
 	_ensure_orders()
 	if prog.lday != today:
-		var yesterday := Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+		var yesterday := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_system()) + int(Time.get_time_zone_from_system().bias) * 60 - 86400)  # Ortszeit wie _today()
 		prog.streak = (int(prog.streak) + 1) if prog.lday == yesterday else 1
 		prog.lday = today
 		var day := (int(prog.streak) - 1) % 7 + 1
 		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
+		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": []}
 		for peer in _all_peers():
-			_give(peer, item, 1 if day < 7 else 2)
+			_tagesgabe(peer)
 		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
+
+
+## Host: der Tages-Gegenstand für einen Spieler, auch wer später am Tag dazukommt, genau einmal
+func _tagesgabe(peer: int) -> void:
+	var g: Dictionary = prog.get("tagesgabe", {})
+	var wer := _pname(peer)
+	if g.is_empty() or g.tag != _today() or wer in g.wer or not ITEMS.has(g.ding):
+		return
+	prog["tagesgabe"] = g.merged({"wer": g.wer + [wer]}, true)
+	_give(peer, g.ding, int(g.n))
 
 
 func _all_peers() -> Array:
@@ -15595,6 +15776,8 @@ func _goldregen_visuals(on: bool) -> void:
 		lm.emission_energy_multiplier = 0.55
 		lm.metallic = 0.6
 		lm.roughness = 0.25
+		nah_ausblenden(lm)
+		lm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER  # die Blätter sind schon ausgestanzt
 		leaves.material_override = lm
 		leaves.amount = 320
 		leaves.lifetime = 7.0
@@ -15632,6 +15815,7 @@ func _goldregen_visuals(on: bool) -> void:
 		sm.vertex_color_use_as_albedo = true
 		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		nah_ausblenden(sm)
 		spark.material_override = sm
 		spark.amount = 160
 		spark.lifetime = 1.6
@@ -17937,11 +18121,11 @@ func req_moebel(item: String) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_deliver(oi: int) -> void:
+func req_deliver(oi: int, ding := "") -> void:
 	if not multiplayer.is_server():
 		return
 	_ensure_orders()
-	if oi < 0 or oi >= prog.orders.size():
+	if oi < 0 or oi >= prog.orders.size() or (ding != "" and str(prog.orders[oi].i) != ding):  # die Liste ist inzwischen verrutscht
 		return
 	var sender := _sender()
 	var o: Dictionary = prog.orders[oi]
@@ -18050,7 +18234,7 @@ func _fill_schreinerei() -> void:
 		var have := int(my_inv.get(o.i, 0))
 		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), sache(o.i, int(o.n))],
 			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
-			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
+			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi, str(o.i))]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
 	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")
 
@@ -19225,7 +19409,7 @@ func _draw_map(mv: Control) -> void:
 	var c := mv.size * 0.5
 	var ext := 0.0
 	for k in 96:
-		ext = maxf(ext, _eucl_c(_at_q(TAU * k / 96.0, ZR[MAX_ZONE])))
+		ext = maxf(ext, _eucl_c(grenze(TAU * k / 96.0, ZR[MAX_ZONE])))
 	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / ext
 	var paper := PackedVector2Array()  # Update 69: Karte als altes Papier mit Knicken und Kaffeeflecken
 	for k in 48:
@@ -19244,7 +19428,7 @@ func _draw_map(mv: Control) -> void:
 			col = ZONES[i].leaf.lerp(Color(0.62, 0.53, 0.38), 0.8).darkened(0.05 * (i % 2))
 		var poly := PackedVector2Array()
 		for k in 128:
-			var wp := _at_q(TAU * k / 128.0, float(ZR[i]))
+			var wp := grenze(TAU * k / 128.0, float(ZR[i]))
 			poly.append(c + Vector2(wp.x - CENTER.x, wp.z - CENTER.z) * s)
 		mv.draw_colored_polygon(poly, col)
 		poly.append(poly[0])

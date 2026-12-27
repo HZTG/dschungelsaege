@@ -429,6 +429,8 @@ func ich_lade(sek: float, handy := false) -> void:
 	if p:
 		if handy or (not ja and p.handy_weg):  # Runde 209: ein Gast sagt es nur dem Host, der sagt es allen. Der Host selbst sagt es jedem
 			p.handy_weg = handy
+			if handy and multiplayer.is_server():  # auf ihn wartet die Glanzstelle nicht mehr
+				main.funktionen.bandheld.zauber.einer_weniger()
 			var satz := ("%s hat das Handy kurz weggelegt." if handy else "%s ist wieder am Handy.") % p.player_name
 			if multiplayer.is_server():
 				main.notify.rpc(satz)
