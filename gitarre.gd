@@ -505,15 +505,6 @@ func arme(p: Node) -> void:
 	g.visible = da
 	if not da:
 		return
-	var st: int = fk.bandbuch.stuecke(p.player_name).size()  # Runde 207: Schmuck aus dem Band-Buch, am selben Platz wie an Fritz' Gitarre
-	if int(g.get_meta("schmuck", 0)) != st:
-		g.set_meta("schmuck", st)
-		for c in g.get_children():
-			c.queue_free()
-		var h := Node3D.new()
-		h.transform = Transform3D(Basis(Vector3.BACK, NEIGUNG), SITZ).affine_inverse()
-		g.add_child(h)
-		fk.bandbuch.schmuck(h, 0, p.player_name)
 	var vorn: bool = in_der_hand(p.peer_id) and not main.schleichen.haelt(p.peer_id) and not p.gliding and not p.chopping and p.hammer_t <= 0.0 and not (p.is_local() and main.build_mode)
 	if vorn != bool(p.get_meta("gitarre_vorn", false)):
 		p.set_meta("gitarre_vorn", vorn)

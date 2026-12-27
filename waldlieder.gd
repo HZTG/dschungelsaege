@@ -2,10 +2,7 @@ extends "res://spassort.gd"
 ## Update 198 Waldlieder: Wer im Wald ein Lied lernt (musikanten.gd), trägt die Noten in einem Köcher am Rücken. Kommt man damit zur Bühne,
 ## fliegt ein Notenblatt an die Leine über dem Konzert-Bogen, und die Band spielt das Lied zum ersten Mal. Danach gehört es zu ihren Liedern:
 ## in der Notenbahn, bei Wünschen und beim Konzert (bandheld.lieder()). Immer nur ein Blatt auf einmal, mit Pause dazwischen.
-## Runde 207: Wer im Wald an einem Musiker vorbeiläuft, bekommt sein Lied trotzdem. Mit jedem fertigen Teil der Bühne (buehne.gd) holt Fritz
-## vier Lieder aus seiner Noten-Kiste, mit dem letzten Teil den Rest. Das sind dieselben 25 Lieder wie im Wald und in seiner Bibliothek
-## (lieder/, dort spielt er sie auf Wunsch nur vor), dazu sein eigener Shanty, der bekommt die Nummer 0.
-## Host entscheidet. Daten: main.prog.waldlied {g: [Zonen in der Reihenfolge, wie sie kamen], b: so viele Bühnen-Teile brachten schon Lieder}
+## Host entscheidet. Daten: main.prog.waldlied {g: [Zonen in der Reihenfolge, wie sie kamen]}
 
 const GLBW := "waldlieder"
 const MU := preload("res://musikanten.gd")
@@ -17,10 +14,6 @@ const FLUG_S := 2.2
 const LEINEN := [[-2.55, 5.72], [2.55, 5.72], [-2.55, 5.02], [2.55, 5.02]]     # Mitte je Leine am Bogen
 const JE := 7                  # Blätter je Leine, das letzte Viertel hat nur vier
 const VORN := -0.3
-const SHANTY := "Holzfäller-Shanty (Fritz)"
-const ALLE_LIEDER := 26
-const JE_TEIL := 4             # so viele Lieder bringt ein Teil der Bühne
-const KISTE_NAH := 26.0
 
 var b: Node3D
 var blaetter := {}             # Zone -> {n, t, von}
@@ -30,7 +23,7 @@ var kommt := []                # Host: [Zone, Name, Zeit bis zum ersten Ton]
 
 
 func offen() -> bool:
-	return alle or not gebracht().is_empty() or "waldlieder" in main.prog.get("spass169", {}).get("da", [])
+	return alle or "waldlieder" in main.prog.get("spass169", {}).get("da", [])
 
 
 func bereit() -> bool:
@@ -48,69 +41,11 @@ func unterwegs() -> Array:
 
 
 static func titel(z: int) -> String:
-	return str(MU.LEUTE[z][5]) if z > 0 else SHANTY
-
-
-## Nummer eines Liedes aus dem Wald oder aus Fritz' Kiste, sonst -1
-static func nummer(t: String) -> int:
-	for z in ALLE_LIEDER:
-		if titel(z) == t:
-			return z
-	return -1
-
-
-# ---------------------------------------------------------------- Fritz' Noten-Kiste
-
-## So viele Teile der Bühne haben ihre Lieder schon gebracht
-func kiste_n() -> int:
-	return int(main.prog.get("waldlied", {}).get("b", 0))
-
-
-## Die Lieder zum k-ten Teil der Bühne (0 = das nächste, das noch keine gebracht hat). Was gerade jemand im Wald gelernt hat, bringt er selbst
-func kiste(k := 0) -> Array:
-	var da := gebracht() + unterwegs()
-	var rest := range(ALLE_LIEDER).filter(func(z): return not z in da)
-	return rest.slice(k * JE_TEIL) if kiste_n() + k >= fk.buehne.TEILE.size() - 1 else rest.slice(k * JE_TEIL, (k + 1) * JE_TEIL)
-
-
-static func namen(l: Array) -> String:
-	return ", ".join(l.map(func(z): return "„%s“" % TranslationServer.translate(titel(z))))
-
-
-## Was die Band als Nächstes lernt, als Satz ("" = sie kann alle)
-func vorschau() -> String:
-	var st: int = fk.buehne.stufe()
-	var l := kiste(maxi(0, st - kiste_n()))
-	if l.is_empty() or st >= fk.buehne.TEILE.size():
-		return ""
-	return tr("Mit dem nächsten Teil der Bühne lernt die Band: %s.") % namen(l) if fk.buehne.offen() else tr("Ab Zone 8 baut Fritz die Bühne aus. Dann lernt die Band zuerst: %s.") % namen(l)
-
-
-## Woher ein Lied kommt, das die Band noch nicht kann
-func woher(z: int) -> String:
-	if z in unterwegs():
-		return tr("Ihr habt die Noten schon dabei. Stellt euch vor die Bühne.")
-	var teil := ""
-	for k in fk.buehne.TEILE.size() - kiste_n():
-		if z in kiste(k):
-			var t: Array = fk.buehne.TEILE[kiste_n() + k]
-			teil = tr("Kommt mit „%s“ an der Bühne (%d Band-Sterne).") % [tr(t[1]), t[0]]
-			break
-	return teil if z == 0 else teil + " " + tr("Oder lern es in Zone %d bei %s.") % [z, tr(MU.LEUTE[z][4])]
-
-
-## In Fritz' Bibliothek unter jedem Lied (main.lieder_liste)
-func bibliothek(t: String, k: String) -> String:
-	var z := nummer(t)
-	if z < 0:
-		return k
-	return tr(k) + ". " + (tr("Die Band kann es, ihr könnt es mitspielen.") if z in gebracht() else tr("Fritz spielt es euch vor. Zum Mitspielen lernt die Band es noch."))
+	return str(MU.LEUTE[z][5])
 
 
 ## Die Melodie aus dem Wald in einer Lage, die jedes Instrument spielen kann, dazu der Takt. Bass, Akkorde und Trommeln macht bandsatz.gd
 static func noten(z: int) -> PackedInt32Array:
-	if z == 0:
-		return _shanty()
 	var roh: Array = MU.NOTEN[z]
 	var hoch := []
 	for i in roh.size() / 3:
@@ -131,15 +66,6 @@ static func noten(z: int) -> PackedInt32Array:
 	return out
 
 
-## Den Shanty gibt es nur als Datei. Eine Oktave höher, dann liegt er in der Lage der anderen Lieder
-static func _shanty() -> PackedInt32Array:
-	var d := BS.lesen(FileAccess.get_file_as_bytes("res://lieder/Holzfaeller_Shanty_Fritz.mid"))
-	for i in d.size() / 3:
-		if d[i * 3] & BS.META == 0:
-			d[i * 3] = (d[i * 3] & 127) + 12
-	return d
-
-
 
 # ---------------------------------------------------------------- Host
 
@@ -153,11 +79,7 @@ func _host(delta: float) -> void:
 				main.play_song_z.rpc(titel(k[0]), main.juke.SATZ.packen(fk.bandheld.BN.laenger(noten(k[0]))), k[1], 0)
 		return
 	warte -= delta
-	if warte > 0.0 or not frei():
-		return
-	if unterwegs().is_empty():
-		if kiste_n() < fk.buehne.stufe() and main.players_node.get_children().any(func(p): return main._flat(p.global_position).distance_to(main.FIRE_POS) < KISTE_NAH):
-			kiste_auf()
+	if warte > 0.0 or unterwegs().is_empty() or not frei():
 		return
 	for p in main.players_node.get_children():
 		if main._flat(p.global_position).distance_to(main.FIRE_POS) < NAH:
@@ -172,26 +94,12 @@ func frei() -> bool:
 
 func bringen(p: Node3D) -> void:
 	var z: int = unterwegs()[0]
-	main.prog["waldlied"] = {"g": gebracht() + [z], "b": kiste_n()}
+	main.prog["waldlied"] = {"g": gebracht() + [z]}
 	warte = PAUSE
 	kommt = [z, p.player_name, FLUG_S + 0.8]
 	main.sync_prog.rpc(main.prog)
 	flug.rpc(z, p.global_position + Vector3(0, 1.4, 0))
 	main._send_team(0, "%s bringt der Band ein Lied aus dem Wald: \"%s\". Jetzt kann sie es auch!" % [p.player_name, titel(z)])
-
-
-## Ein Teil der Bühne ist fertig: Fritz holt die nächsten Lieder aus der Kiste, die Band spielt das erste gleich vor
-func kiste_auf() -> void:
-	var neu := kiste()
-	main.prog["waldlied"] = {"g": gebracht() + neu, "b": kiste_n() + 1}
-	main.sync_prog.rpc(main.prog)
-	if neu.is_empty():
-		return
-	warte = PAUSE
-	kommt = [neu[0], "Fritz", FLUG_S + 0.8]
-	main._send_team(0, "Fritz hat Noten aus seiner Kiste geholt! Die Band kann jetzt auch: %s" % ", ".join(neu.map(func(z): return titel(z))))
-	for z in neu:
-		flug.rpc(z, main.sloth.global_position + Vector3(0, 1.4, 0))
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -278,10 +186,10 @@ func _blatt(z: int, i: int) -> void:
 ## Ein Blatt fliegt vom Rücken an die Leine
 @rpc("authority", "call_local", "reliable")
 func flug(z: int, von: Vector3) -> void:
-	if headless or z < 0 or z >= ALLE_LIEDER:
+	if headless or not MU.LEUTE.has(z):
 		return
 	if not z in gebracht():
-		main.prog["waldlied"] = {"g": gebracht() + [z], "b": kiste_n()}
+		main.prog["waldlied"] = {"g": gebracht() + [z]}
 	if blaetter.has(z):
 		return
 	_leine()
@@ -319,8 +227,7 @@ func _bewegen(delta: float) -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	var alt := [main.prog.get("waldlied"), main.prog.get("lieder"), warte, kommt, main.local_player.global_position, main.prog.get("buehne")]
-	main.prog["buehne"] = {"st": 0, "t": 0.0}
+	var alt := [main.prog.get("waldlied"), main.prog.get("lieder"), warte, kommt, main.local_player.global_position]
 	main.prog["lieder"] = [3, 7]
 	main.prog.erase("waldlied")
 	var vorher: int = fk.bandheld.lieder().size()
@@ -342,11 +249,10 @@ func selbsttest() -> Array:
 			f.append("waldlieder nicht bei der Band")
 	else:
 		print("WALDLIEDER: Band hatte keine Zeit, Bringen nicht geprüft")
-	f.append_array(_kiste_test())
-	for z in ALLE_LIEDER:
-		if main.icon_tex("lied_w%d" % z) == null or platz_von(z).y < 4.6:
+	for z in range(1, 26):
+		if main.icon_tex("lied_w%d" % z) == null or platz_von(z - 1).y < 4.6:
 			f.append("waldlieder Bild %d" % z)
-	for a in [["waldlied", alt[0]], ["lieder", alt[1]], ["buehne", alt[5]]]:
+	for a in [["waldlied", alt[0]], ["lieder", alt[1]]]:
 		if a[1] == null:
 			main.prog.erase(a[0])
 		else:
@@ -357,46 +263,7 @@ func selbsttest() -> Array:
 	return f
 
 
-## Alle 26 Lieder kommen genau einmal, auch wenn einige schon aus dem Wald da sind, und die Bibliothek passt dazu
-func _kiste_test() -> Array:
-	var f := []
-	if not alle:
-		main.prog["lieder"] = [3, 7]
-		main.prog["waldlied"] = {"g": [3]}   # 7 trägt noch jemand im Köcher
-		var ansage := []
-		for st in fk.buehne.TEILE.size():
-			main.prog["buehne"] = {"st": st, "t": 0.0}
-			ansage = kiste()
-			if st < fk.buehne.TEILE.size() - 1 and (ansage.size() != JE_TEIL or not tr(titel(ansage[0])) in vorschau()):
-				f.append("waldlieder Vorschau Teil %d: %s" % [st, vorschau()])
-			main.prog.buehne.st = st + 1
-			kiste_auf()
-			if gebracht().slice(-ansage.size()) != ansage or kiste_n() != st + 1:
-				f.append("waldlieder Teil %d bringt %s statt %s" % [st, gebracht(), ansage])
-		kommt = []
-		var g := gebracht()
-		g.sort()
-		if g != range(ALLE_LIEDER).filter(func(z): return z != 7) or vorschau() != "" or "%" in woher(7):
-			f.append("waldlieder: nach der ganzen Bühne fehlen Lieder %s" % [g])
-	main.juke.fetch_library()
-	var wo: Array = main.juke.lib.map(func(e): return nummer(str(e.t)))
-	wo.sort()
-	if wo != range(ALLE_LIEDER) or noten(0).size() < 100:
-		f.append("waldlieder: Bibliothek und Band haben nicht dieselben Lieder %s" % [wo])
-	return f
-
-
 func posen() -> void:
-	main.shot_posen.append(["kiste", func():
-		main.day_time = 0.42
-		main.prog["lieder"] = [3, 7]
-		main.prog["waldlied"] = {"g": [3, 7, 1, 2, 5], "b": 1}
-		warte = 999.0
-		main._pose(main.FIRE_POS + Vector3(-1.0, 0.2, 3.2), main.FIRE_POS + Vector3(8.3, 3.4, 0), 0.0)
-		takt = 1.0
-		await get_tree().create_timer(1.5).timeout
-		kiste_auf()
-		await get_tree().create_timer(1.2).timeout])
 	main.shot_posen.append(["waldlied", func():
 		main.day_time = 0.42
 		main.prog["lieder"] = range(1, 26)
