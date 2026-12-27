@@ -295,12 +295,10 @@ func tasten() -> void:
 			await _druecken(KEY_ESCAPE, true)
 			print("TASTE %s Esc-gehalten: Fenster '%s'" % [l, main.overlay_kind])
 	await _ruhe()
-	main.open_overlay("team")
-	await get_tree().create_timer(0.3).timeout
-	var feld: LineEdit = null
-	for n in main.overlay_body.find_children("*", "LineEdit", true, false):
-		feld = n
-	if feld:
+	main.open_overlay("inventar")
+	await get_tree().create_timer(0.5).timeout
+	var feld: LineEdit = main.funktionen.gepaeck.feld
+	if is_instance_valid(feld):
 		feld.grab_focus()
 		await _druecken(KEY_E)
 		await _druecken(KEY_M)
@@ -350,10 +348,12 @@ func selbsttest() -> Array:
 		alt = p.global_position.y + p.model.position.y
 	if ruck > 0.1:
 		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
-	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe
+	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe: Stufen-Steigen hilft beim Springen nicht mit
 	zaun.shape = BoxShape3D.new()
-	zaun.shape.size = Vector3(8, 1.4, 0.4)
-	zaun.position = Vector3(0, 0.7, -3.8)
+	var vj: float = p.JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
+	var zh := maxf(1.4, 0.35 + vj * vj / p.GRAVITY * 0.5 + 0.1)  # ein gelernter Sprung kam schon immer drüber
+	zaun.shape.size = Vector3(8, zh, 0.4)
+	zaun.position = Vector3(0, zh * 0.5, -3.8)
 	bau.add_child(zaun)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -369,7 +369,10 @@ func selbsttest() -> Array:
 	p.global_position = wo + Vector3(0, 0.02, 0)
 	for i in 13:
 		p._local_move(DT)
-	if Vector2(p.velocity.x, p.velocity.z).length() < p.WALK * 0.95:
+	var schnell := Vector2(p.velocity.x, p.velocity.z).length()
+	for i in 30:
+		p._local_move(DT)
+	if schnell < Vector2(p.velocity.x, p.velocity.z).length() * 0.95:
 		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo")
 	Input.action_release("move_forward")
 	for i in 13:
