@@ -271,7 +271,7 @@ func bauen() -> void:
 	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	spar_geld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heute = _lbl(v, 16, Color(1, 0.9, 0.65))
+	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65))
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 	if main.mobile:
@@ -331,10 +331,10 @@ func _zeigen() -> void:
 		gleich_s = 0.0
 	var klein := zu()
 	text.visible = not ruhig and not klein
-	heute.text = m.funktionen.rueckkehr.kurz()
+	heute.text = m.funktionen.rueckkehr.kurz(klein)
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
-	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
+	heute.visible = heute.text != "" and not ruhig and not lernt
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
 	var kann := leisten() if not lernt and not ruhig else {}
 	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
@@ -371,7 +371,22 @@ func _zeigen() -> void:
 		hopp.tween_property(kasten, "scale", Vector2.ONE * 1.06, 0.12)
 		hopp.tween_property(kasten, "scale", Vector2.ONE, 0.2)
 	kasten.reset_size()
+	if heute.visible and m.mobile and not klein and not _passt():  # der Satz ist lang und die Knöpfe darunter sind groß: dann nur, wie viele
+		heute.text = m.funktionen.rueckkehr.kurz(true)
+		kasten.reset_size()
+		if not _passt():
+			heute.visible = false
+			kasten.reset_size()
 	kasten.position = Vector2(-kasten.size.x, 0)
+
+
+## Am Handy: endet die Karte über allen Knöpfen, die unter ihr liegen?
+func _passt() -> bool:
+	if main.touch == null:
+		return true
+	var links := global_position.x - kasten.size.x
+	var unten := global_position.y + kasten.size.y
+	return not main.touch.knoepfe.any(func(b): return b.p.x + b.r > links and b.p.y > global_position.y and b.p.y - b.r - 4.0 < unten)
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)

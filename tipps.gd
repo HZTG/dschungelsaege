@@ -32,6 +32,7 @@ const TIPPS := {
 		"Tipp: Für viele Ausbauten brauchst du auch Holz im Lager. Trag Stämme in den Kreis vor dem Holzlager, die Ziel-Karte sagt dir, wie viel noch fehlt.",
 		"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
+		"Tipp: Unter Aufgaben [L] steht alles, was gerade zu tun ist, und was im Camp auf dich wartet. Den Lohn für euer Ziel für heute bekommt ihr sofort.",
 		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
 		"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
 		"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
@@ -221,7 +222,7 @@ const TIPPS := {
 		"Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!",
 	],
 	"schule": [
-		"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Tafel Zünfte stehen deine Tagesaufgaben.",
+		"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Tafel Zünfte steht, was du für deine Rollen tun kannst.",
 		"Tipp: Pflanzer machen aus Samen Edel-Setzlinge, Träger bringen das Edelholz zum Holzhof. 4 Karten-Schnipsel ergeben am Logbuch eine Schatzkarte.",
 	],
 	"trophaeen": [
