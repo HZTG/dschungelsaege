@@ -163,6 +163,12 @@ func posen() -> void:
 			ma._fill_overlay()
 			await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])
+	for w in [102, 104, 109, 107]:  # Runde 207: Harfe, Horn, Klavier und Flöte aus eigenem Holz
+		ma.shot_posen.append(["ba_%d" % w, func():
+			ma.prog["klangholz"] = [2, 4, 7, 9]
+			for s in wer.keys():
+				weg(s)
+			await _szene(w, 15200.0)])
 	ma.shot_posen.append(["bh_anfang", func():
 		bild_t = 1500.0
 		bahnen[ma._my_id()].l = BN.Lauf.new(BN.bahn(ma.juke.lied, SATZ.FRITZ, 2))
@@ -308,10 +314,12 @@ func _zu_zweit() -> void:
 			var e: Array = b.l.noten[i]
 			if e[0] > t:
 				break
-			if b.l.st[i] == 0 and t - e[0] < 135.0:
+			if b.l.st[i] == 0:  # genau auf den Ton, auch wenn der Prüf-Rechner nur wenige Bilder in der Sekunde schafft
+				bild_t = e[0]
 				druck(e[1], true)
 				if e[4] >= 0:
 					druck(e[4], true)
+				bild_t = -1.0
 		harz()
 		if anzeige.karte_t > 0.0 and not gesehen.has("karte"):
 			gesehen["karte"] = [anzeige.karte.st, anzeige.karte.p, anzeige.karte.q]

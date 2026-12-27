@@ -27,6 +27,7 @@ var bilder := {}                # Mitspieler -> {vp, cam}
 var key := -1
 var orte := []                  # [[von, bis], ...]
 var gemeldet := {}
+var erklaert := false
 # Host
 var stand := {}                 # Stelle -> {Spieler: LEER oder GETROFFEN}
 var fertig := {}
@@ -56,7 +57,7 @@ func anteil() -> float:
 
 # ---------------------------------------------------------------- Mein Teil
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if main == null or b.headless or not main.in_game:
 		return
 	_bilder()
@@ -64,6 +65,10 @@ func _process(delta: float) -> void:
 	var ba = b.bahnen.get(main._my_id())
 	if ba == null or ba.l == null or ba.fertig or b.ueb or b.wer.size() < 2 or main.juke.lied.is_empty():
 		return
+	if not erklaert and b.anzeige.art_t <= 0.0:
+		erklaert = true
+		b.anzeige.art = "Trefft zusammen die goldenen Scheiben. Dann zaubert eure Band!"
+		b.anzeige.art_t = b.anzeige.ART_S
 	pruefen(ba.l, ba.key, b.meine_zeit())
 
 
@@ -209,7 +214,7 @@ func _bilder() -> void:
 			bilder[s] = _kamera()
 		var c: Camera3D = bilder[s].cam
 		var m: Basis = p.model.global_basis.orthonormalized()
-		c.global_position = p.global_position + m * Vector3(0.75, 1.65, -2.3)
+		c.global_position = p.global_position + m * Vector3(-0.6, 1.6, -2.3)  # auf der Seite ohne Notenbahn
 		c.look_at(p.global_position + Vector3(0, 1.2, 0))
 
 
@@ -220,7 +225,7 @@ func _kamera() -> Dictionary:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
 	var c := Camera3D.new()
-	c.fov = 42.0
+	c.fov = 36.0
 	c.far = 3.3
 	c.set_cull_mask_value(fk.SPRECH_EBENE, false)
 	var e := Environment.new()
@@ -239,10 +244,10 @@ func _kamera() -> Dictionary:
 func malen(a: Control, x: float, y: float, breit: float) -> void:
 	var jetzt := Time.get_ticks_msec()
 	var an: bool = jetzt < an_bis
-	var g := minf(84.0, (breit - 8.0 * (bilder.size() - 1)) / maxi(1, bilder.size()))
+	var g := minf(84.0, (breit - 14.0 * (bilder.size() - 1)) / maxi(1, bilder.size()))
 	var i := 0
 	for s in bilder:
-		var r := Rect2(x + breit - (i + 1) * g - i * 8.0, y, g, g)
+		var r := Rect2(x + breit - (i + 1) * g - i * 14.0, y, g, g)
 		if an:
 			r = r.grow(3.0 + 3.0 * sin(jetzt * 0.012))
 		a.draw_rect(r.grow(4.0), a.GOLD if an else Color(0.25, 0.14, 0.06))
@@ -302,14 +307,13 @@ func posen() -> void:
 		await get_tree().create_timer(0.5).timeout])
 	main.shot_posen.append(["bz_feuer", func():
 		stelle(4)
+		an_bis += 60000
+		feuer_bis = an_bis
 		await get_tree().create_timer(0.6).timeout])
 	main.shot_posen.append(["bz_seite", func():
 		b.ebene.visible = false
-		var alt: Transform3D = b.cam.global_transform
 		b.cam.global_position = main.dorf.anker_xf() * Vector3(-13.0, 4.2, 5.5)
 		b.cam.look_at(main.dorf.anker_xf() * Vector3(-2.0, 0.9, -0.8))
 		stelle(8)
-		await get_tree().create_timer(0.5).timeout
-		b.ebene.visible = true
-		await get_tree().process_frame
-		b.cam.global_transform = alt])
+		an_bis += 60000
+		await get_tree().create_timer(0.5).timeout])
