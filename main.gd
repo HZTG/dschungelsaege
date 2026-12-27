@@ -14013,7 +14013,7 @@ func _shot() -> void:
 		q208.append(["s208_rand", func():
 			rand_setzen(Vector2(60, 0), Vector2(0, 0))
 			funktionen.bandheld.bahnen[_my_id()].l.gold = 12])
-		q208.append(["tanz", sm.boden])
+		pass
 		shot_posen = q208
 		if "--s208weg" in args:
 			shot_posen = [["weg", sm.weg_test]]
