@@ -58,11 +58,10 @@ func _suche(z: int, k: int, meiden: Array) -> Array:
 	var wenig := INF
 	for i in 50:
 		var q := mitte + (i / 2 + 1) * (1.0 if i % 2 else -1.0)
-		var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-		var weg: Vector3 = main._at_q(a, q)
+		var weg := WF.auf_pfad(main, k, q)
 		var quer: Array = WF.quer(main, weg)
 		for seite in [1.0, -1.0]:
-			var p: Vector3 = weg + quer[1] * (seite * (R + 2.4) - quer[0])
+			var p: Vector3 = weg + quer[1] * (seite * (R + 2.4))
 			if main.zone_at(p) != z or not _platz(p, z, meiden):
 				continue
 			var n := im_platz(p, z).size()
@@ -268,7 +267,7 @@ func selbsttest() -> Array:
 	for i in orte().size():
 		var o: Array = _orte[i]
 		je[o[2]] = je.get(o[2], 0) + 1
-		if main.zone_at(o[0]) != o[2] or not im_platz(o[0], o[2]).is_empty() or absf(WF.quer(main, o[0])[0]) < R + 2.0:
+		if not o[0].is_finite() or main.zone_at(o[0]) != o[2] or not im_platz(o[0], o[2]).is_empty() or absf(WF.quer(main, o[0])[0]) < R + 2.0:
 			f.append("wegblick %d steht falsch" % i)
 	for z in ZONEN:
 		if je.get(z, 0) < 6:
@@ -315,13 +314,7 @@ func _bild_blick(z: int, tag: float, weit: float, nr: int) -> void:
 
 func _bild_weg(z: int, tag: float, k: int) -> void:
 	var q: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.3)
-	var a := []
-	for r in [q, q + 6.0]:
-		a.append(main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, r), r))), r))
-	for j in 2:
-		var w: Array = WF.quer(main, a[j])
-		a[j] -= w[1] * w[0]
-	await _hin(z, tag, a[0], a[1])
+	await _hin(z, tag, WF.auf_pfad(main, k, q), WF.auf_pfad(main, k, q + 6.0))
 
 
 func _hin(z: int, tag: float, p: Vector3, ziel: Vector3) -> void:

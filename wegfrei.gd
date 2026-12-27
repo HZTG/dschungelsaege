@@ -13,17 +13,27 @@ const FUSS := 1.5           # die Wurzeln sind bis zu so viel breiter als der St
 static func quer(main: Node, p: Vector3) -> Array:
 	var r: float = main._eucl_c(p)
 	var a := atan2(p.z - main.CENTER.z, p.x - main.CENTER.x)
-	var best := [INF, Vector3.ZERO, Vector3.ZERO]
+	var best := [1e9, Vector3.ZERO, Vector3.ZERO]
 	for k in main.TRAILS:
 		var bogen: float = wrapf(a - main.trail_angle(k, r), -PI, PI) * r
-		if absf(bogen) > 40.0:
-			continue
 		var steig: float = r * (main.trail_angle(k, r + 0.5) - main.trail_angle(k, r - 0.5))
 		var ab := bogen / sqrt(1.0 + steig * steig)
 		if absf(ab) < absf(best[0]):
 			var n := (Vector3(-sin(a), 0, cos(a)) - steig * Vector3(cos(a), 0, sin(a))).normalized()
 			best = [ab, n, Vector3(-n.z, 0, n.x)]
 	return best
+
+
+## Punkt genau auf dem Pfad k, etwa bei Zonen-Maß r (wie main.ZR)
+static func auf_pfad(main: Node, k: int, r: float) -> Vector3:
+	var a: float = main.trail_angle(k, r)
+	for i in 3:
+		a = main.trail_angle(k, main._eucl_c(main._at_q(a, r)))
+	var p: Vector3 = main._at_q(a, r)
+	for i in 2:
+		var q := quer(main, p)
+		p -= q[1] * q[0]
+	return p
 
 
 static func raeumen(main: Node) -> void:
