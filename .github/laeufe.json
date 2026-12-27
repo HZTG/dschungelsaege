@@ -1,11 +1,6 @@
 [
-{"name":"mhd","bild":true,"minuten":25,"args":"--mobile --shot --deutsch --menuebild --fenster=1428x640 --posen=handy_menue_freunde_netz,handy_menue_freunde_fehler,handy_menue_umzug,handy_menue_tasten,handy_menue_welt"},
-{"name":"mhden","bild":true,"minuten":25,"args":"--mobile --shot --englisch --menuebild --fenster=1428x640 --posen=handy_menue,handy_menue_freunde_netz"},
-{"name":"epcen","bild":true,"minuten":35,"args":"--host --port=7000 --shot --englisch --fensterbild=einst"},
-{"name":"ehden","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --englisch --fensterbild=einst --fbgr=1428x640"},
-{"name":"wieder","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
-{"name":"wiederm","bild":true,"minuten":25,"args":"--mobile --ladetest --wieder=2"},
+{"name":"neu","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
+{"name":"alt","bild":true,"minuten":25,"args":"--ladetest --wieder=2 --ladealt"},
 {"name":"netz","bild":false,"minuten":25,"args":"--host --port=7000 --netzzwei"},
-{"name":"sonder","bild":false,"minuten":25,"args":"--host --port=7000 --sonderzwei"},
 {"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
 {"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]
