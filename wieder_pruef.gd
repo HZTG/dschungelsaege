@@ -7,6 +7,8 @@ var mal := 3
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	await _warte(func(): return _main() and _main().is_node_ready())
+	await _falscher_code()
 	for i in mal:
 		await _warte(func(): return _main() and not _main().in_game and _main().is_node_ready())
 		await get_tree().create_timer(2.0, true, false, true).timeout
@@ -25,6 +27,17 @@ func _ready() -> void:
 		_druck("ZURUECK", i, Time.get_ticks_msec() - t)
 	print("WIEDER FERTIG")
 	get_tree().quit()
+
+
+## Beitreten, wo keiner ist: der Grund steht groß auf der Freunde-Tafel, und das Menü ist noch dasselbe
+func _falscher_code() -> void:
+	var m := _main()
+	m.startmenu.zeig("freunde")
+	var t := Time.get_ticks_msec()
+	m.einladen.beitreten("127.0.0.1")
+	var lief: bool = m.startmenu.stopp.visible
+	await _warte(func(): return _main() != m or not m.startmenu.stopp.visible)
+	print("WIEDER JOIN %s nach %d ms: %s" % ["OK" if lief and _main() == m and m.startmenu.seite == "freunde" and not m.in_game and m.startmenu.stand_text.text != "" else "FAIL", Time.get_ticks_msec() - t, m.startmenu.stand_text.text])
 
 
 func _main() -> Node:

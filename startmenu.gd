@@ -206,7 +206,8 @@ func zeig(s: String) -> void:
 func _passen() -> void:
 	await get_tree().process_frame
 	if tafel_rolle:
-		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - 128.0)
+		var rest := tafel.get_combined_minimum_size().y - tafel_rolle.get_combined_minimum_size().y  # Rahmen und Kopf
+		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - tafel.position.y * 2.0 - rest)
 	tafel.reset_size()
 
 
@@ -852,7 +853,7 @@ func _tasten(v: VBoxContainer) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 440
 	if not main.mobile:
-		_knopf(v, "Tasten ändern", 20, 54, func():
+		_knopf(v, "Belegung ändern", 20, 54, func():
 			zeig("")
 			main.einst_tab = 5
 			main.open_overlay("einstellungen"))

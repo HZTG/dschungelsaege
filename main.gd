@@ -5431,7 +5431,7 @@ func _show_menu(msg: String, gewollt := false) -> void:
 	if netzwelt.geht_gerade:
 		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
-	if not in_game and not gewollt:  # Beitreten ging nicht, das Menü steht noch: nicht die ganze Welt neu bauen (stand am Handy lange still)
+	if not in_game and not gewollt and msg != "":  # Beitreten ging nicht, das Menü steht noch: nicht die ganze Welt neu bauen (stand am Handy lange still)
 		join_token += 1
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 		startmenu.zeig("freunde")
@@ -10904,6 +10904,8 @@ func _settings_option(parent: Node, text: String, items: Array, current: int, cb
 	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
+	# Die Liste ist ein eigenes Fenster und wächst nicht mit dem Holzfenster mit
+	o.get_popup().about_to_popup.connect(func(): o.get_popup().add_theme_font_size_override("font_size", maxi(19, roundi(18.0 * guistil.groesse()))))
 
 
 func _settings_check(parent: Node, text: String, k: String) -> void:
