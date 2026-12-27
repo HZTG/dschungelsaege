@@ -326,6 +326,18 @@ func _lauf() -> void:
 						fl = g.mesh.get_surface_count()
 					var k := "%s %s" % [n.name, n.get_script().resource_path.get_file() if n.get_script() else ""]
 					gr[k] = [gr.get(k, [0, 0, 0])[0] + 1, gr.get(k, [0, 0, 0])[1] + fl, main.dorf.anker_xf().affine_inverse() * n.global_position if n is Node3D else 0]
+			for k in gr.keys():
+				if gr[k][1] < 14:
+					gr.erase(k)
+			for top in main.get_children():
+				if top is Node3D:
+					for ch in top.get_children():
+						var su := 0
+						for g in ch.find_children("*", "MeshInstance3D", true, false) + ([ch] if ch is MeshInstance3D else []):
+							if g.layers & held.ruhe.saal.BIT and g.is_visible_in_tree() and g.mesh:
+								su += g.mesh.get_surface_count()
+						if su > 1:
+							print("MESSKIND %s / %s %s %d  %s" % [top.name, ch.name, ch.get_script().resource_path.get_file() if ch.get_script() else "", su, main.dorf.anker_xf().affine_inverse() * ch.global_position if ch is Node3D else ""])
 			var ks := gr.keys()
 			ks.sort_custom(func(x, y): return gr[x][1] > gr[y][1])
 			for k in ks.slice(0, 45):

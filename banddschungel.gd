@@ -264,7 +264,7 @@ func _bauen() -> void:
 	licht = ShaderMaterial.new()
 	licht.shader = preload("res://shaders/bandlicht.gdshader")
 	hl.material_override = licht
-	hl.custom_aabb = AABB(Vector3(-26, 0, -26), Vector3(52, 20, 52))
+	hl.custom_aabb = AABB(Vector3(-26, 0, -26), Vector3(52, 22, 52))
 	wurzel.add_child(hl)
 	for g: GeometryInstance3D in wurzel.find_children("*", "GeometryInstance3D", true, false):
 		g.layers = saal.BIT
@@ -286,7 +286,7 @@ static func _himmel() -> ArrayMesh:
 		var x := i / 40.0
 		var w := deg_to_rad(lerpf(-85.0, 85.0, x))
 		for y in 2:
-			v.append(Vector3(cos(w) * 25.0, 4.0 + 13.0 * y, sin(w) * 25.0))
+			v.append(Vector3(cos(w) * 25.0, 5.0 + 15.0 * y, sin(w) * 25.0))
 			uv.append(Vector2(x, y))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -325,7 +325,7 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 			stoffe[i].set_shader_parameter("takt", takt)
 			stoffe[i].set_shader_parameter("wild", 1.5 if harz else 1.0)
 		var auf := 0.1 if fposmod(jetzt * 0.29 + i * 0.37, 1.0) < 0.045 else 1.0   # blinzeln
-		augen.multimesh.set_instance_transform(i, Transform3D(dreh * Basis.from_scale(Vector3(1.25, 1.25 * auf, 1.25)) if not an else Basis.from_scale(Vector3.ONE * 0.001), p + dreh * Vector3(0.12 * sin(jetzt * 0.6 + i * 2.0), 1.75 + 0.35 * (i % 3), 0.5)))
+		augen.multimesh.set_instance_transform(i, Transform3D(dreh * Basis.from_scale(Vector3(1.5, 1.5 * auf, 1.5)) if not an else Basis.from_scale(Vector3.ONE * 0.001), p + dreh * Vector3(0.12 * sin(jetzt * 0.6 + i * 2.0), 1.75 + 0.35 * (i % 3), 0.5)))
 	var ziel: float = 0.14 if l == null else (1.0 if harz else 0.2 + 0.09 * (l.mal() - 1))
 	kraft = lerpf(kraft, ziel, 1.0 - exp(-1.6 * delta))
 	var f: Array = FARBEN[posmod(str(juke.title).hash(), FARBEN.size())]
