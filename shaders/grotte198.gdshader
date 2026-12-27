@@ -30,8 +30,8 @@ vec3 felsen(vec3 c, vec3 p, float oben) {
 		}
 	}
 	float kante = d2 - d1;
-	vec3 platte = c * (0.86 + 0.34 * nr) * (kante < 0.045 ? 0.5 : (kante < 0.11 ? 1.14 : 1.0));
-	vec3 o = mix(c * (0.8 + 0.4 * rausch(q * 1.3)), platte, oben);
+	vec3 platte = c * (1.0 + 0.55 * nr) * (kante < 0.045 ? 0.5 : (kante < 0.11 ? 1.14 : 1.0));
+	vec3 o = mix(c * (0.85 + 0.4 * rausch(q * 1.3)), platte, oben);
 	float m = rausch(q * vec3(0.42, 0.8, 0.42) + 3.0) * 0.72 + rausch(q * 2.6) * 0.28 + 0.1 * (1.0 - smoothstep(0.0, 0.12, kante)) * oben - 0.12 * max(q.y, 0.0);
 	return m > 0.6 ? moos * (m > 0.68 ? 0.85 : 0.6) : o;
 }

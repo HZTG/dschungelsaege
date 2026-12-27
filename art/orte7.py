@@ -350,18 +350,19 @@ for i in range(8):  # roter Laeufer
 fertig(b, "Ruhmeshalle")
 # goldene Statue: der Held aus holzfaeller.py (gleicher Baukasten), ganz aus Gold: hebt die Axt, die andere Faust in der Hüfte
 import figur_kit as fk
-GHELL = mat("GoldStatueHell", (1.0, 0.86, 0.42), 0.35, 0.35); GMITT = mat("GoldStatueMitte", (0.98, 0.7, 0.2), 0.35, 0.35); GDUNK = mat("GoldStatueDunkel", (0.74, 0.46, 0.11), 0.35, 0.4)
+def gold(n, c): return mat("GoldStatue" + n, c, 0.3, 0.35, emit=tuple(0.17 * x ** 2.2 for x in c))  # leuchtet etwas: in der Halle ist es schattig
+GHELL = gold("Hell", (1.0, 0.89, 0.52)); GHEMD = gold("Hemd", (1.0, 0.76, 0.24)); GMITT = gold("Mitte", (0.95, 0.63, 0.15)); GDUNK = gold("Dunkel", (0.6, 0.33, 0.07))
 MATS.update({n: GHELL for n in ("EyeWhite", "Tooth")}); MATS.update({n: GDUNK for n in ("Pupil", "Mouth", "Sole", "Leather")}); MATS.update({n: GMITT for n in ("LipsWange", "Boot")})
 f = fk.Figur(0.95, schulter=0.33, brust=0.35, taille=0.26, huefte=0.26, tief=1.12, arm=1.12, bein=1.05)
 fk.beine(f, GMITT, stulpe=GHELL)
-fk.rumpf(f, GOLD, GMITT, GDUNK, GHELL)
+fk.rumpf(f, GHEMD, GMITT, GDUNK, GHELL)
 f.add("Torso", *fk.traeger(f, GDUNK)); f.add("Torso", *fk.knoepfe(f, GHELL, (0.8, 0.94, 1.08)))
 fk.kopf(f, GHELL, haar=GDUNK, haarstil="muetze", bart=GDUNK, bart2=GMITT, bartstil="voll", blick="gerade", mund="keiner", kinn=1.15)
-f.add("Head", *fk.muetze(GOLD, GHELL, GHELL))
+f.add("Head", *fk.muetze(GHEMD, GHELL, GHELL))
 def arm(side, ellbogen, faust, zug):
     """Arm mit Ellbogen: Ärmel bis zum Umschlag, Unterarm, Faust. zug = Richtung der Finger"""
     s = Vector(f.schulter(side)); e = Vector(ellbogen); h = Vector(faust); u = e.lerp(h, 0.18)
-    k = [fk.loft_pfad([(s + Vector((-side * 0.1, 0, 0.0)), 0.07, 0.08), (s, 0.118, 0.12), (s.lerp(e, 0.55), 0.108, 0.108), (e, 0.108, 0.108), (u, 0.112, 0.112)], GOLD, 8),
+    k = [fk.loft_pfad([(s + Vector((-side * 0.1, 0, 0.0)), 0.07, 0.08), (s, 0.118, 0.12), (s.lerp(e, 0.55), 0.108, 0.108), (e, 0.108, 0.108), (u, 0.112, 0.112)], GHEMD, 8),
          fk.loft_pfad([(e.lerp(h, 0.12), 0.126, 0.126), (e.lerp(h, 0.3), 0.122, 0.122)], GHELL, 8),
          fk.loft_pfad([(e, 0.08, 0.08), (e.lerp(h, 0.5), 0.1, 0.1), (h, 0.075, 0.075)], GHELL, 8), fk.kugel(h, 0.135, GHELL, 1.0, 1.0, 1.1)]
     q = Vector(zug).normalized() * 0.1
