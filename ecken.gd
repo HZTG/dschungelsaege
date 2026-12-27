@@ -181,7 +181,7 @@ func mischen(saat: int, runde := 1, neu := []) -> PackedStringArray:
 	aus[rng.randi_range(4, 11) * JE_ZONE + 1] = "unbekannt"           # Zone 5 bis 12: die Spuren laufen vier Zonen
 	aus[rng.randi_range(1, 3) * JE_ZONE] = "regenbogen"               # Zone 2 bis 4
 	aus[rng.randi_range(20, 24) * JE_ZONE] = "regenbogen"             # Zone 21 bis 25
-	aus = Orte.legen(aus, runde, JE_ZONE, SELTEN)
+	aus = Orte.legen(aus, Orte.jetzt(main) if runde == main.season else Orte.plan(runde), JE_ZONE, SELTEN)
 	var arten := NEU.duplicate()   # Zone 11 bis 25: jede neue Art genau einmal
 	for j in range(arten.size() - 1, 0, -1):
 		var t := rng.randi_range(0, j)
@@ -847,7 +847,7 @@ func _vorbereiten() -> void:
 func _bild(art: String, teil: String) -> void:
 	if art in Orte.SPAET:   # erst ab Runde 2
 		main.unlocked_zone = 25
-		main.season = 2 if Orte.zone_von(art, 2) > 0 else 3
+		main.season = 2 if Orte.zone_von(art, Orte.plan(2)) > 0 else 3
 		main.prog["eck"] = {"s": 160}
 		daten()["n"] = neue_plaetze(160, main.season)
 		aufstellen(160)

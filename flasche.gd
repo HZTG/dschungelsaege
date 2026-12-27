@@ -213,7 +213,7 @@ func fill() -> void:
 			g.knopf(r, "Neue Flasche", true, _blatt.bind(-1))
 		return
 	g.hinweis(body, "Schreib etwas auf den Zettel. Wer die Flasche findet, weiß keiner. Die Antwort dauert zwei Tage.")
-	var ra: GridContainer = g.raster(body, 1)
+	var ra: GridContainer = g.raster(body, 3 if g.breitbild() else 1)
 	for i in FRAGEN.size():
 		g.knopf(ra, FRAGEN[i], ph() == "", func():
 			req_werfen.rpc_id(1, i)

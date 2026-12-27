@@ -280,8 +280,10 @@ func suchen(k: String) -> void:
 func fuehren(e: Dictionary) -> void:
 	var stopp: bool = wunsch.get("id", "") == e.id
 	wunsch = {} if stopp else e.duplicate()
-	such = "" if stopp else str(e.ort)
-	such_ort = main._flat(e.pos)
+	if int(wunsch.get("fehlt", 0)) > 0:  # Update 207: erst muss Holz ins Lager
+		wunsch.merge({"ort": "Holzlager", "pos": main.kreise.lager()}, true)
+	such = "" if stopp else str(wunsch.ort)
+	such_ort = main._flat(e.pos if stopp else wunsch.pos)
 	main.notify_local("Alles klar, keine Pfeile mehr." if stopp else "Folge den gelben Pfeilen: %s." % tr(such))
 
 
@@ -551,7 +553,7 @@ func selbsttest() -> Array:
 	main.raten.rechnen()
 	for e in main.raten.liste.slice(0, 3):  # Verbessern antippen: Pfeile an, noch mal antippen: Pfeile aus
 		fuehren(e)
-		if ziel(LP.MITTE + Vector3(300, 0, 0)) != main._flat(e.pos) or not str(main.hud2.quests.naechstes().id) in ["wunsch_" + e.id, "lumi"] and main.tutor.fertig():
+		if ziel(LP.MITTE + Vector3(300, 0, 0)) != main._flat(wunsch.pos) or not str(main.hud2.quests.naechstes().id) in ["wunsch_" + e.id, "lumi"] and main.tutor.fertig():
 			f.append("fuehren %s" % e.id)
 		fuehren(e)
 		if such != "" or not wunsch.is_empty():

@@ -16,13 +16,15 @@ const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 1.8, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 1.5, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
 	"ziel3": ["Riesen-Trommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"tanzboden": ["Bunter Tanzboden", 7, 0.5, "tanzboden", "Er leuchtet im Takt vor der Bühne", "mu_banjo"],
+	"glitzerkugel": ["Glitzerkugel", 8, 0.45, "tanzboden", "Sie dreht sich über dem Tanzboden", "mu_banjo"],
 	"tier_tukan": ["Holz-Tukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
 	"tier_krokodil": ["Holz-Krokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holz-Affe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
 	"tier_schildkroete": ["Holz-Schildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
 	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
-	"regenbogen": ["Regenbogen", 12, 0.65, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
-	"klopsine": ["Klopsine", 12, 0.65, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
+	"regenbogen": ["Regenbogen", 14, 0.25, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
+	"klopsine": ["Klopsine", 13, 0.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
 	"krabbe": ["Krabbe Ottilie", 15, 0.16, "krabbe", "Sie trägt euch seitwärts im Kreis herum", "ww_krabbe"],
 	"krabben_kinder": ["Ottilies Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
 	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Ottilie richtig vornehm aus", "ww_krabbe"],
@@ -42,19 +44,19 @@ const LISTE := {
 	"rad_lichter": ["Bunte Lampen", 22, 0.05, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
 	"rad_musik": ["Leierkasten mit Affe", 23, 0.045, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
 	"sternrakete": ["Rakete Sternschnuppe", 23, 0.065, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
-	"feuer_stern": ["Stern-Feuerwerk", 24, 0.05, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_stern": ["Stern-Feuerwerk", 23, 0.05, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
 	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.05, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
 	"holzriese": ["Holzriese Hugo", 25, 0.065, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
 	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
 	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
-	# Runde 204: das große Sparziel ab Runde 2 (burg.gd). Ein Abschnitt nach dem anderen, von Zone 5 bis 21
+	# Runde 204: das große Sparziel ab Runde 2 (burg.gd). Ein Abschnitt nach dem anderen, von Zone 5 bis 20
 	# Preise nach dem Prüf-Spieler: Runde 2 bringt rund 144 Mio, in Zone 9 bis 15 liegen 14 bis 32 Mio herum, am Ende bleiben 11 Mio. Die Burg nimmt etwa 18 Mio
 	"burg": ["Holzburg", 5, 200.0, "burg", "Zuerst das Tor und die Palisaden", "ww_burg"],
 	"burg_turm": ["Zwei Wachtürme", 8, 400.0, "burg", "Mit Dach und Fahne, links und rechts vom Tor", "ww_burg"],
 	"burg_gang": ["Wehrgang", 10, 300.0, "burg", "Eine Treppe führt hinauf auf die Mauer", "ww_burg"],
 	"burg_saal": ["Rittersaal", 13, 100.0, "burg", "Mit zwei Thronen für euch", "ww_burg"],
 	"burg_schleuder": ["Riesen-Schleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
-	"burg_drache": ["Holzdrache Fauchi", 21, 8.0, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
+	"burg_drache": ["Holzdrache Fauchi", 20, 8.6, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
 const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
 ## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
@@ -65,7 +67,7 @@ const GLANZ := {
 	"elefant": ["Glanz für den Elefanten", 14, 0.25, "elefant", "Jede Runde bekommt er eine neue Farbe", "wd_elefant"],
 	"krabbe": ["Glanz für Ottilie", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
 	"blechdrache": ["Glanz für Funki", 16, 0.14, "blechdrache", "Jede Runde bekommt er eine neue Farbe", "ww_drache"],
-	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 17, 0.12, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
+	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 18, 0.1, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
 	"kettenflieger": ["Glanz für den Kettenflieger", 19, 0.1, "kettenflieger", "Jede Runde bekommt er eine neue Farbe", "ww_flieger"],
 	"sumo": ["Glanz für die Sumo-Kapis", 21, 0.07, "sumo", "Jede Runde bekommen sie eine neue Farbe", "ww_sumo"],
 	"riesenrad": ["Glanz fürs Riesenrad", 22, 0.07, "riesenrad", "Jede Runde bekommt es eine neue Farbe", "ww_rad"],
@@ -78,11 +80,11 @@ const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0,
 const BAUZEIT := 720.0
 const SCHLAG := 2.0          # Sekunden, die ein Hammerschlag spart: allein ist ein Teil nach gut einer Minute fertig, zu zweit in der Hälfte
 const SCHLAG_MS := 200
-const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe"}
+const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe", "tanzboden": "Tanzplatz vor der Bühne"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
 ## Wo das Brett im Camp steht: [Platz neben dem Ding (lokal), Drehung]
-const CAMP := {"karussell": [Vector3(5.0, 0, -5.4), 0.0], "elefant": [Vector3(2.9, 0, -3.6), 0.0], "wippe": [Vector3(-5.2, 0, -4.4), 0.0]}
+const CAMP := {"karussell": [Vector3(5.0, 0, -5.4), 0.0], "elefant": [Vector3(2.9, 0, -3.6), 0.0], "wippe": [Vector3(-5.2, 0, -4.4), 0.0], "tanzboden": [Vector3(-3.9, 0, 0), -PI / 2]}
 
 var main: Node
 var fk: Node
@@ -127,6 +129,8 @@ func preis(id: String) -> float:
 func steht(wo: String) -> bool:
 	if WALD.has(wo):
 		return main.draussen.spaet.wald_orte().has(wo)
+	if wo == "tanzboden":  # die Tanzfläche war schon immer da
+		return fk.tanzboden.node != null
 	return main.draussen.spaet.entdeckt(6) if wo == "schiff" else main.baustellen.steht(wo) and fk.get(wo).node != null
 
 
@@ -663,7 +667,7 @@ func posen() -> void:
 				main.prog.wuensche[id] = true
 			main.prog["wuglanz"] = {"riesenrad": 2, "elefant": 2, "karussell": 2}
 			main.prog["wubau"] = {"teil": {} if wo in ["elefant", "karussell"] else {"glanz_" + wo: 2}}
-			if CAMP.has(wo) and fk.get(wo).node == null:
+			if CAMP.has(wo) and fk.get(wo).node == null:  # nie der Tanzboden, der steht immer
 				fk.get(wo).errichten(false)
 			var o := ort(wo)
 			var r: float = WALD[wo][1] if WALD.has(wo) else 5.0

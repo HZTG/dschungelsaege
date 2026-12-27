@@ -5,16 +5,40 @@ extends "res://bandheld.gd"
 
 # ---------------------------------------------------------------- Prüfen, Bilder
 
+const ART_PRUEF := preload("res://bandart_pruef.gd")
+
+
+## --bandarten: alle Lieder, die es im Spiel gibt, mal alle Instrumente mal alle Stufen
+func _arten() -> void:
+	await get_tree().create_timer(3.0).timeout
+	var l := []
+	for i in lieder().size():
+		l.append([lieder()[i], _noten(i)])
+	for z in range(1, 26):
+		l.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
+	for d in DirAccess.get_files_at("res://lieder"):
+		if d.ends_with(".mid"):
+			l.append([d, SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/" + d))])
+	var f: Array = ART_PRUEF.pruefen(l, true)
+	print("BANDARTEN %d Lieder %s" % [l.size(), "OK" if f.is_empty() else "FAIL %d" % f.size()])
+	for x in f.slice(0, 40):
+		print("BANDARTEN ", x)
+	get_tree().quit()
+
+
 func selbsttest() -> Array:
-	_probe206()
 	var f := []
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
-	for z in range(1, 26):  # Update 198
+	for z in fk.waldlieder.ALLE_LIEDER:  # Update 198 aus dem Wald, Runde 207 dazu Fritz' Shanty
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
+	f.append_array(ART_PRUEF.pruefen([dazu[0], dazu[-1]]))  # Runde 207: alle Instrumente, --bandarten nimmt alle Lieder
+	for w in instrumente().keys() + range(BN.HOLZ + 1, BN.HOLZ + fk.klangholz.N + 1):
+		if ART_PRUEF.ART.satz(w) == "":
+			f.append("bandart %d hat keinen Satz" % w)
 	f.append_array(BN.selbsttest(INSTR.keys() + [10, 11, 12, BN.HOLZ + 1], false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
 	zupf_lied = [-1, 0, 0]
@@ -54,6 +78,7 @@ func selbsttest() -> Array:
 	main.juke.play(lieder()[2], main.juke.daten)
 	if wer[77][3] != 0:
 		f.append("bandheld: neues Lied ab %d" % wer[77][3])
+	f.append_array(zauber.selbsttest(ich, 77))
 	bahnen[77] = {"l": BN.Lauf.new(BN.bahn(main.juke.lied, SATZ.TIKI, 1))}
 	if stimme(SATZ.TIKI) != 1 or stimme(SATZ.RONNY) != 0:
 		f.append("bandheld: Stimme %d %d" % [stimme(SATZ.TIKI), stimme(SATZ.RONNY)])
@@ -138,6 +163,12 @@ func posen() -> void:
 			ma._fill_overlay()
 			await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])
+	for w in [102, 104, 109, 107]:  # Runde 207: Harfe, Horn, Klavier und Flöte aus eigenem Holz
+		ma.shot_posen.append(["ba_%d" % w, func():
+			ma.prog["klangholz"] = [2, 4, 7, 9]
+			for s in wer.keys():
+				weg(s)
+			await _szene(w, 15200.0)])
 	ma.shot_posen.append(["bh_anfang", func():
 		bild_t = 1500.0
 		bahnen[ma._my_id()].l = BN.Lauf.new(BN.bahn(ma.juke.lied, SATZ.FRITZ, 2))
@@ -175,6 +206,7 @@ func posen() -> void:
 			pkt[g[0]] = [3150 + k * 820, 7]
 			k += 1
 		await get_tree().create_timer(1.2).timeout])
+	zauber.posen()
 	ma.shot_posen.append(["bh_fuenf", func():  # alle Plätze besetzt
 		var k := 0
 		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
@@ -246,6 +278,8 @@ func posen() -> void:
 
 func bauen() -> void:
 	super()
+	if "--bandarten" in OS.get_cmdline_user_args():
+		_arten.call_deferred()
 	if "--bahnzwei" in OS.get_cmdline_user_args():
 		_zu_zweit.call_deferred()
 
@@ -280,17 +314,25 @@ func _zu_zweit() -> void:
 			var e: Array = b.l.noten[i]
 			if e[0] > t:
 				break
-			if b.l.st[i] == 0 and t - e[0] < 135.0:
+			if b.l.st[i] == 0:  # genau auf den Ton, auch wenn der Prüf-Rechner nur wenige Bilder in der Sekunde schafft
+				bild_t = e[0]
 				druck(e[1], true)
 				if e[4] >= 0:
 					druck(e[4], true)
+				bild_t = -1.0
 		harz()
 		if anzeige.karte_t > 0.0 and not gesehen.has("karte"):
 			gesehen["karte"] = [anzeige.karte.st, anzeige.karte.p, anzeige.karte.q]
 		for s in wer:
 			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
 				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
-	print("BAHNZWEI %s wer=%s gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), str(gesehen), str(main.prog.get("bandheld", {}))])
+	print("BAHNZWEI %s wer=%s Zauber=%d Bilder=%d gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), zauber.n, zauber.bilder.size(), str(gesehen), str(main.prog.get("bandheld", {}))])
+	var war := str(lied_da[0])  # Runde 207: der Gast drückt "Noch einmal", beide hören dasselbe Lied und lesen seinen Namen
+	await warte.call(1.6)
+	if not host:
+		fk.bandwahl.druecken(0)
+	await warte.call(2.4)
+	print("BAHNZWEI %s nochmal=%s Satz=%s" % ["Host" if host else "Gast", main.juke.playing and main.juke.title == war, fk.bandwahl.text])
 	await warte.call(4.0)
 	if not host:
 		req_weg.rpc_id(1)
@@ -301,56 +343,3 @@ func _zu_zweit() -> void:
 	await warte.call(8.0)
 	print("BAHNZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
 	get_tree().quit()
-
-
-## Probe 206: Noten je Instrument und Stufe, gleiche Bahnen, Rekord mit weniger Sternen
-func _probe206() -> void:
-	seed(5)
-	var weniger := {}
-	var n_ := {}
-	for i in lieder().size():
-		var lied: Dictionary = SATZ.satz(SATZ.auspacken(SATZ.packen(BN.laenger(_noten(i)))))
-		var je := []
-		var bilder := {}
-		for w in INSTR.keys() + [10, 11, 12, 13, 14, 15, BN.HOLZ + 1, BN.HOLZ + 12]:
-			var z := []
-			var b2 := BN.bahn(lied, w, 2)
-			var schl := str(b2.map(func(e): return [e[0], e[1], e[2], e[4]]))
-			bilder[schl] = bilder.get(schl, []) + [w]
-			for st in 4:
-				z.append(BN.bahn(lied, w, st).size())
-			je.append([w, z])
-		print("P206 ", lieder()[i], " ", int(lied.ende) / 1000, "s ", je, " GLEICH ", bilder.values())
-		for st in 3:
-			for q in [0.9, 0.85, 0.8]:
-				for v in 40:
-					var a := _wuerfel(BN.bahn(lied, SATZ.FRITZ, st), 0.97)
-					var b := _wuerfel(BN.bahn(lied, SATZ.FRITZ, st + 1), q)
-					var k := "%d->%d %.2f" % [st, st + 1, q]
-					n_[k] = n_.get(k, 0) + 1
-					if a[0] == 5 and b[1] > a[1] and b[0] < 5:
-						weniger[k] = weniger.get(k, 0) + 1
-	print("P206 WENIGER ", weniger, " VON ", n_)
-	var prog1: Dictionary = main.prog.duplicate(true)
-	var geld1: float = main.money
-	main.prog.erase("bandheld")
-	var s: int = main._my_id()
-	ergebnis(s, "Probe", SATZ.FRITZ, 95, 100, 40, 14000, true)
-	print("P206 TAFEL vorher ", bestenliste("Probe"), " Sterne ", fk.buehne.sterne())
-	ergebnis(s, "Probe", SATZ.FRITZ, 100, 150, 40, 16000, true)
-	print("P206 TAFEL nachher ", bestenliste("Probe"), " Sterne ", fk.buehne.sterne())
-	main.prog = prog1
-	main.money = geld1
-
-
-## Trifft im Schnitt q, Fehler einzeln verteilt: [Sterne, Punkte]
-func _wuerfel(b: Array, q: float) -> Array:
-	var l := BN.Lauf.new(b.duplicate(true))
-	for e in b:
-		if randf() < q:
-			var d: float = randf_range(0.0, 90.0)
-			l.druck(e[1], e[0] + d)
-			if e[4] >= 0:
-				l.druck(e[4], e[0] + d)
-		l.lauf(e[0] + 141.0)
-	return [l.sterne(), l.punkte]
