@@ -69,7 +69,7 @@ func fuellen(o: VBoxContainer) -> void:
 	_kopf(liste)
 	var grid := GridContainer.new()
 	var feld := FELD_HANDY if main.mobile else FELD
-	grid.columns = int((g.BREITE - 104.0 + ABSTAND) / (feld + ABSTAND))
+	grid.columns = int((g.breite() - 124.0 + ABSTAND) / (feld + ABSTAND))
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("h_separation", ABSTAND)
 	grid.add_theme_constant_override("v_separation", ABSTAND)

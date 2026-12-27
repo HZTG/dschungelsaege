@@ -15,6 +15,8 @@ const GRUEN := Color(0.2, 0.5, 0.13)
 const ROT := Color(0.62, 0.22, 0.1)
 const MUENZE := preload("res://ui/coin.png")
 const BREITE := 780.0          # alte Fenster werden breiter (Adrian: "größer")
+const BREITE_HANDY := 1080.0   # Update 207: am Handy quer war die halbe Breite leer, dafür musste man viel rollen
+const KACHEL_BREIT := 320.0    # drei davon passen dann nebeneinander
 
 var theme: Theme
 var _brett: StyleBoxTexture
@@ -51,7 +53,6 @@ func _umbauen() -> void:
 	for typ in ["Button", "SmallButton", "GhostButton", "TabButton", "AnKnopf", "AusKnopf"]:
 		th.set_font("font", typ, schrift_fett)
 	ov.theme = th
-	ov.custom_minimum_size.x = BREITE
 	ov.set_meta("guistil", true)
 	# Kopf: Icon in ein Achteck-Medaillon, Titel auf eine Holz-Plakette, Geld auf ein Schild
 	var head: Control = m.overlay_icon.get_parent()
@@ -93,10 +94,28 @@ func _umbauen() -> void:
 	hb.set_border_width_all(0)
 	hb.border_width_left = 5
 	m.overlay_help.add_theme_stylebox_override("normal", hb)
-	m.overlay_help.custom_minimum_size.x = BREITE - 80.0
+	_breite_setzen()
 	m.overlay_help.add_theme_font_size_override("font_size", 18)
 	ov.resized.connect(func(): ov.pivot_offset = Vector2(ov.size.x, ov.size.y * 0.5))
-	m.ui_root.resized.connect(func(): if m.overlay_kind != "": m._fit_overlay.call_deferred())
+	m.ui_root.resized.connect(func():
+		if m.overlay_kind != "" and ov.custom_minimum_size.x != breite():  # Klapp-Handy: andere Spalten
+			m._fill_overlay()
+		elif m.overlay_kind != "":
+			m._fit_overlay.call_deferred())
+
+
+## Handy quer (ab 16:9): die Fenster nutzen die Breite. PC und Tablet bleiben, wie sie sind
+func breit() -> bool:
+	return main.mobile and main.ui_root.size.x >= main.ui_root.size.y * 1.6
+
+
+func breite() -> float:
+	return BREITE_HANDY if breit() else BREITE
+
+
+func _breite_setzen() -> void:
+	main.overlay.custom_minimum_size.x = breite()
+	main.overlay_help.custom_minimum_size.x = breite() - 80.0
 
 
 func _scharf(f: Font) -> Font:
@@ -115,11 +134,12 @@ func fett() -> Font:
 func groesse() -> float:
 	var m = main
 	var g: float = m.menu_s() * maxf(1.0, m.ui_root.size.y / 720.0)
-	return clampf(minf(g, (m.ui_root.size.x - 36.0) / maxf(m.overlay.get_combined_minimum_size().x, BREITE)), 0.35, 6.0)
+	return clampf(minf(g, (m.ui_root.size.x - 36.0) / maxf(m.overlay.get_combined_minimum_size().x, breite())), 0.35, 6.0)
 
 
 ## Größe und Schrift-Schärfe ans Bild anpassen (main._fit_overlay)
 func anpassen() -> float:
+	_breite_setzen()
 	_titel_einpassen()
 	var g := groesse()
 	var fein := ceilf(g * main.get_window().content_scale_factor * 2.0) * 0.5
@@ -133,7 +153,7 @@ func anpassen() -> float:
 func _titel_einpassen() -> void:
 	var l: Label = main.overlay_title
 	var b: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-	l.add_theme_font_size_override("font_size", clampi(int(34.0 * 400.0 / maxf(b, 1.0)), 22, 34))
+	l.add_theme_font_size_override("font_size", clampi(int(34.0 * (breite() - 380.0) / maxf(b, 1.0)), 22, 34))
 
 
 ## Nach jedem Füllen: macht aus allen Fenstern eine Familie. Keine Schrift unter 16, scharfe Schrift, Bilder auf Papier im Medaillon.
@@ -461,7 +481,7 @@ func _label(parent: Node, text: String, gr: int, col: Color, fett := false) -> L
 func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: String, knoepfe: Array, style := "card", stufe := -1, breit := false) -> PanelContainer:
 	var k := PanelContainer.new()
 	k.add_theme_stylebox_override("panel", kachel_sb(style))
-	k.custom_minimum_size = Vector2(340, 0)
+	k.custom_minimum_size = Vector2(KACHEL_BREIT if breit() else 340.0, 0)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.set_meta("parch", true)
 	parent.add_child(k)
@@ -650,10 +670,10 @@ func balken(parent: Node, wert: float, voll: float, text := "", farbe := Color(0
 		_label(r, text, 17, INK, true)
 
 
-## Zwei-Spalten-Raster für Kacheln
-func raster(parent: Node, spalten := 2) -> GridContainer:
+## Raster für Kacheln: zwei Spalten, am Handy quer drei
+func raster(parent: Node, spalten := 0) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = spalten
+	g.columns = spalten if spalten > 0 else (3 if breit() else 2)
 	g.add_theme_constant_override("h_separation", 12)
 	g.add_theme_constant_override("v_separation", 12)
 	parent.add_child(g)
