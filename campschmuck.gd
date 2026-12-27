@@ -261,6 +261,8 @@ func _dinge_bauen() -> void:
 		main.add_child(mi)
 
 
+const GRAS_FELD := 28.0
+
 ## Grasbüschel, Blumen und Steine an Wegrändern und Hauswänden: nimmt der Kante die Härte
 func _wegrand() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -282,6 +284,8 @@ func _wegrand() -> void:
 			art = "steinA" if w > 0.93 else ("steinB" if w > 0.86 else ["gelb", "rosa", "weiss"][int(absf(p.x * 0.11 + p.z * 0.07)) % 3])  # Blumen wachsen in Farb-Gruppen
 		var gr := rng.randf_range(0.85, 1.5) if art == "gras" else rng.randf_range(0.8, 1.2)
 		var key: String = art + "|" + LP.viertel_bei(p)
+		if main.mobile and art == "gras":  # Runde 210: 1800 Büschel lagen in vier Stücken und wurden am Handy immer alle gezeichnet, auch von Zone 1 aus
+			key += "|%d|%d" % [floori((p.x - LP.MITTE.x) / GRAS_FELD), floori((p.z - LP.MITTE.z) / GRAS_FELD)]
 		if not je.has(key):
 			je[key] = []
 		je[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * gr), p))
@@ -318,6 +322,8 @@ func _wegrand() -> void:
 				mm.set_instance_color(i, [Color(0.36, 0.6, 0.22), Color(0.46, 0.68, 0.26), Color(0.3, 0.52, 0.2)][i % 3])
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if key.count("|") > 1:
+			mmi.visibility_range_end = 60.0
 		main.add_child(mmi)
 
 

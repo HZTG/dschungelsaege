@@ -6,6 +6,7 @@ extends RefCounted
 ## - Ferne Bäume zeichnen ohne "discard": sonst rechnet der Handy-Grafikchip jedes verdeckte Blatt mit aus.
 
 const FENSTER := 3.0
+const EILIG := 1.5   # Runde 210: unter 30 Bildern wird nicht so lange überlegt
 const AUFL := [1.0, 0.85, 0.72, 0.6]
 const WEIT := [1.0, 0.95, 0.88, 0.8]
 const AUFL_STUFE := [0.5, 0.65, 0.8, 1.0]      # Anteil der echten Bildpunkte je Grafik-Stufe ...
@@ -16,6 +17,8 @@ const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
 const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter werfen keinen Schatten (im Wald ein Viertel der Zeit), die zweite Zahl, wenn es trotzdem zu langsam ist
+const WEIT_AB := 18.0                          # Runde 210: Blöcke dahinter zeichnen die Formen "...Weit" (art/baeume.py): gleicher Umriss, ein Drittel bis die Hälfte der Dreiecke
+const WEIT_AB_UNTEN := 18.0                    # dasselbe fürs Unterholz (art/unterholz.py)
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
@@ -64,7 +67,7 @@ func tick(delta: float, aktiv: bool) -> void:
 		return
 	zeit += minf(delta, 0.1)  # ein einzelner langer Hänger ist kein Dauer-Lag
 	bilder += 1
-	if zeit < FENSTER:
+	if zeit < (EILIG if bilder < zeit * 30.0 else FENSTER):
 		return
 	var fps := bilder / zeit
 	var dauer := zeit
@@ -122,6 +125,7 @@ func _setze(q: int, spar: int) -> void:
 	else:
 		sicht()
 		main.get_viewport().scaling_3d_scale = aufloesung()
+		nachbild()
 	main._save_settings()
 
 
@@ -130,6 +134,14 @@ func aufloesung() -> float:
 	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
 	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
 	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 0.99)  # nie genau 1, das braucht andere Zeichen-Formen (handyformen.gd)
+
+
+## Leuchten und Kantenglättung gehen über jeden Bildpunkt der Anzeige, auch bei kleiner Auflösung der Welt. Bei "Schön" gehen sie als Erstes, bevor es unscharf wird
+func nachbild() -> void:
+	var gut: bool = int(main.cfg.quality) >= 2
+	if main.env_res:
+		main.env_res.glow_enabled = gut and int(main.cfg.spar) < 2
+	main.get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if gut and int(main.cfg.spar) == 0 and main._pixel_size() == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
 ## So weit stehen Bäume
@@ -150,6 +162,9 @@ func sicht() -> void:
 ## mit Laufen, Hacken oder Zielen zu tun.
 const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
 	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
+const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck"]
+const CAMP_WEIT := 130.0
 
 
 var gesucht := false
@@ -161,13 +176,14 @@ func takten(delta: float) -> void:
 		for n: Node in main.find_children("*", "", true, false):
 			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
 				n.set_process(false)
-				gebremst.append([n, 0.0])
+				gebremst.append([n, 0.0, (n.get_script() as Script).resource_path.get_file().get_basename() in NUR_CAMP])
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
+	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
 		g[1] += delta
-		if (i + bild_nr) % jedes == 0:
+		if g[1] >= 0.1 if weg and g[2] else (i + bild_nr) % jedes == 0:
 			if is_instance_valid(g[0]) and g[0].can_process():
 				g[0]._process(g[1])
 			g[1] = 0.0
@@ -199,23 +215,52 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 				st[k].set_shader_parameter(w, v)
 	if not teilen:
 		return
-	var halb: float = main.CHUNK * 0.5
+	if main.plants_root and main.plants_root.visible:
+		_pflanzen(cp)
 	var oben: bool = main.leaf_shader.get_shader_parameter("mob_fade") == 2  # von oben ist rund um die Figur alles offen, auch die Stämme
 	var grenze := NAH if oben else NAH_HINTEN
 	for key in main.chunk_vis:
 		var ck: Dictionary = main.chunk_vis[key]
-		var weg := Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
+		var weg := _weg(key, cp)
 		var ist: bool = weg.length() > grenze
-		var stand := [ist, ist or not oben, weg.length() > SCHATTEN_WEIT[int(int(main.cfg.spar) > 1)]]  # Laub, Rinde: ohne discard? Ohne Schatten?
-		if ck.get("fern") == stand:
+		var stand := [ist, ist or not oben, weg.length() > SCHATTEN_WEIT[int(int(main.cfg.spar) > 1)], false]  # Laub, Rinde: ohne discard? Ohne Schatten? Einfache Form?
+		var alt: Array = ck.get("fern", [false, false, false, false])
+		stand[3] = weg.length() > WEIT_AB - (4.0 if alt[3] else 0.0)  # 4 m Spiel, sonst wechselt es an der Grenze hin und her
+		if ck.has("fern") and alt == stand:
 			continue
 		ck["fern"] = stand
+		if alt[3] != stand[3]:
+			for form in ck.mm:
+				ck.mm[form].mesh = main.baum_mesh[form + "Weit"] if stand[3] else main.baum_mesh[form]
 		for mmi: MultiMeshInstance3D in ck.inst:
 			if not mmi.has_meta("schatten"):
 				mmi.set_meta("schatten", mmi.cast_shadow)
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if stand[2] else mmi.get_meta("schatten")
 			var rinde: bool = mmi.material_override == main.bark_shader or mmi.material_override == st[1]
 			mmi.material_override = st[int(rinde)] if stand[int(rinde)] else (main.bark_shader if rinde else main.leaf_shader)
+
+
+## Vom Blick bis zum Rand eines Blocks
+func _weg(key: Vector2i, cp: Vector3) -> Vector2:
+	var halb: float = main.CHUNK * 0.5
+	return Vector2(maxf(0.0, absf((key.x + 0.5) * main.CHUNK - cp.x) - halb), maxf(0.0, absf((key.y + 0.5) * main.CHUNK - cp.z) - halb))
+
+
+func _pflanzen(cp: Vector3) -> void:
+	for key in main.plant_vis:
+		var block: Array = main.plant_vis[key]
+		if block.is_empty():
+			continue
+		var war: bool = block[0].has_meta("weit")
+		var ist := _weg(key, cp).length() > WEIT_AB_UNTEN - (3.0 if war else 0.0)
+		if ist == war:
+			continue
+		for mmi: MultiMeshInstance3D in block:
+			if ist:
+				mmi.set_meta("weit", true)
+			else:
+				mmi.remove_meta("weit")
+			mmi.multimesh.mesh = main.glb_mesh(main.unterholz.GLB, mmi.get_meta("form") + ("Weit" if ist else ""))
 
 
 ## Kontrollbilder (--handybild)
@@ -273,7 +318,7 @@ func selbsttest() -> Array:
 		lauf.call(1.0 / 60.0, 3400.0)]
 	if ist != [[0, 1], [0, 1], [0, 0], [0, 1], [0, 1], [0, 3], [1, 0]]:
 		f.append("handytempo Automatik " + str(ist))
-	if lauf.call(1.0 / 20.0, 4.0) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
+	if lauf.call(1.0 / 20.0, 2.4) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
 		f.append("handytempo springt hin und her")
 	_neu(0.0)
 	tick(2.0, true)  # ein einzelner Hänger
@@ -282,6 +327,9 @@ func selbsttest() -> Array:
 	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
 		f.append("handytempo: ein Hänger senkt die Grafik")
 	waehlen(3)
+	if lauf.call(1.0 / 15.0, 4.6) != [2, 3] or main.env_res and main.env_res.glow_enabled:
+		f.append("handytempo: bei 15 Bildern zu langsam %s" % str([main.cfg.quality, main.cfg.spar]))
+	waehlen(3)
 	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")
 	main.cfg.merge(alt, true)
@@ -289,6 +337,9 @@ func selbsttest() -> Array:
 	_neu(-8.0)
 	main._apply_settings()
 	main._save_settings()
+	for form in main.baum_mesh.keys():
+		if not form.ends_with("Weit") and (not main.baum_mesh.has(form + "Weit") or main.baum_mesh[form + "Weit"] == null):
+			f.append("handytempo: keine Form für die Ferne: " + form)
 	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f
