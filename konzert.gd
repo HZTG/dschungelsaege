@@ -70,6 +70,21 @@ func schon(k: int) -> bool:
 	return daten().get("s", {}).has(str(k))
 
 
+## Update 206: Ist das Konzert vom Kapitel gespielt, gibt es alle paar Camp-Nächte einen Zugabe-Abend: eins der gespielten Feste noch einmal, reihum
+func zugabe_abend() -> bool:
+	return schon(fk.kapitel.jetzt())
+
+
+## Welches der fünf Feste ist als Nächstes dran?
+func thema() -> int:
+	var k: int = fk.kapitel.jetzt()
+	if not schon(k):
+		return k
+	var da: Array = daten().s.keys().map(func(x): return int(x))
+	da.sort()
+	return da[int(daten().get("zn", 0)) % da.size()]
+
+
 static func zahl(s: float) -> int:
 	return clampi(ceili(s * 5.0), 1, 5)
 
@@ -102,7 +117,7 @@ func req_start(a := -1, b := -1) -> void:
 	if nein != "":
 		main._tell(s, nein)
 		return
-	kap = fk.kapitel.jetzt()
+	kap = thema()
 	stim = 0.1
 	lied_n = 0
 	programm = _programm(kap, [a, b])
@@ -143,8 +158,8 @@ func _weiterspielen() -> void:
 
 ## Warum geht es gerade nicht? "" = es geht
 func hindernis() -> String:
-	if schon(fk.kapitel.jetzt()):
-		return "In diesem Kapitel habt ihr schon gespielt. Im nächsten Kapitel hängt ein neues Plakat." if fk.kapitel.jetzt() < 4 else "Alle fünf Konzerte dieser Runde sind gespielt. In der nächsten Runde hängen neue Plakate."
+	if zugabe_abend() and fk.naechte(str(daten().get("zug", ""))) > 0:
+		return tr("Die Band ruht sich vom letzten Konzert aus.") + " " + tr(fk.naechte_text(str(daten().zug)))
 	if main.band_pause():
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.karaoke.phase != "":
@@ -250,9 +265,15 @@ func _fertig() -> void:
 	var nah_: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(bogen()) < WEIT)
 	var namen := " und ".join(nah_.map(func(p): return main._pname(p.peer_id)))
 	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
-	d.get_or_add("s", {})[str(kap)] = [schluss, namen]
+	var frueher: Array = d.get_or_add("s", {}).get(str(kap), [])
+	if frueher.is_empty() or int(frueher[0]) < schluss:   # beim Zugabe-Abend zählt das bessere Mal
+		d.s[str(kap)] = [schluss, namen]
+	if not frueher.is_empty():
+		d["zn"] = int(d.get("zn", 0)) + 1
+	d["zug"] = "c%d" % main.draussen.klima.tage()
+	d["zh"] = 0
 	for p in nah_:
-		var g: float = fk.preis(8.0 + 2.0 * schluss)
+		var g: float = fk.preis((8.0 + 2.0 * schluss) * (1.0 if frueher.is_empty() else 0.5))
 		main.money += g
 		fk.buff(p.peer_id, "ohrwurm", 600.0)
 		fk.erfahrung.geben(p.peer_id, "lied")
@@ -272,6 +293,9 @@ func _plakat_hinweis(delta: float) -> void:
 	hin_t = 0.0
 	var k: int = fk.kapitel.jetzt()
 	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
+	if schon(k) and d.has("zug") and int(d.get("zh", 0)) == 0 and hindernis() == "":
+		d["zh"] = 1
+		main._send_team(0, "Die Leute rufen nach einer Zugabe! Am Konzert-Bogen könnt ihr wieder ein großes Konzert geben.")
 	if int(d.get("hin", -1)) == k:
 		return
 	var erst := not d.has("hin")
@@ -626,8 +650,8 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "DAS GROSSE KONZERT"
-	g.hinweis(body, "Einmal in jedem Kapitel spielt ihr vor vollem Platz. Wer mitspielt, macht die Stimmung besser. Zuhören ist auch schön.")
-	var k: int = fk.kapitel.jetzt()
+	g.hinweis(body, "Heute ist Zugabe-Abend: ein Fest von früher noch einmal. Schafft ihr mehr Sterne, zählen die neuen." if zugabe_abend() else "In jedem Kapitel gibt es ein neues Fest vor vollem Platz. Danach ruft euch das Publikum alle paar Nächte zur Zugabe.")
+	var k: int = thema()
 	if liste >= 0:
 		var nr_ := liste
 		fk.bandheld.lieder_liste("Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.", _programm(k, wunsch)[nr_], func(i):
@@ -686,8 +710,12 @@ func selbsttest() -> Array:
 	var war_pause = main.prog.get("bandpause", false)
 	main.prog["bandpause"] = false
 	main.prog["konzert"] = {"s": {str(fk.kapitel.jetzt()): [4, "A"]}}
+	main.prog.konzert["zug"] = "c%d" % main.draussen.klima.tage()
 	if hindernis() == "":
-		f.append("konzert zweimal im Kapitel")
+		f.append("konzert zweimal am selben Abend")
+	main.prog.konzert["zug"] = "c%d" % (main.draussen.klima.tage() - fk.FRISCH)
+	if thema() != fk.kapitel.jetzt() or fk.naechte(str(daten().zug)) > 0:
+		f.append("konzert Zugabe-Abend kommt nicht")
 	var runde: int = main.season  # Update 196: neue Runde, neue Plakate
 	main.prog["konzert"] = {"s": {"0": [4, "A"], "3": [5, "A"]}, "hin": 3}
 	main.season = 1
