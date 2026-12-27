@@ -339,7 +339,7 @@ func _werfen(i: int, yaw: float) -> void:
 func _im_revier(m: Dictionary, ort: Vector3) -> Vector3:
 	var bb: Vector2 = main._zone_band(m.zone)
 	var q: float = main._dist_c(ort)
-	return ort if q >= bb.x and q <= bb.y else main._flat(main._at_q(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3)))
+	return ort if q >= bb.x and q <= bb.y else main._flat(main._at_q(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3), main.GENAU))
 
 
 ## Nächster echter Busch im Unterholz (3 m), INF = keiner
@@ -1269,6 +1269,19 @@ func selbsttest() -> Array:
 	bb = main._zone_band(m.zone)
 	if main._dist_c(m.pos) < bb.x - 0.1 or main._dist_c(m.pos) > bb.y + 0.1:
 		f.append("affe findet nicht heim")
+	for z in [2, 14, 24]:  # Runde 210: am Rand der Zone hielt ihn die ungenaue Umrechnung fest, bis zu 75 m daneben
+		m.zone = z
+		bb = main._zone_band(z)
+		for k in 24:
+			m.state = "wander"
+			m.hold = true  # sonst schläft er nachts ein
+			m.heim = 0.0
+			m.pos = main._at_q(k * TAU / 24.0, bb.y + 90.0)
+			m.target = m.pos
+			main._monkey_step(i, 0.05)
+			if main._dist_c(m.pos) > bb.y + 0.1 or main._dist_c(m.pos) < bb.x - 0.1:
+				f.append("affe hängt am Rand von Zone %d fest: %.1f, erlaubt %s" % [z, main._dist_c(m.pos), bb])
+				break
 	griffe.clear()
 	for x in 2:
 		_aufraeumen([m, o][x])

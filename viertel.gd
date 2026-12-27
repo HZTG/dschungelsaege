@@ -25,9 +25,10 @@ var weg_stand := 0
 var weg_baeume := PackedInt32Array()
 var laternen_fest: Array = []   # Transform3D (Welt) der Laternen im Viertel
 var laternen_weg: Array = []    # an den Camp-Wegen (folgen den Wegen)
-var lat_mm: MultiMeshInstance3D
+var lat_mms := {}  # Viertel -> Laternen dort. Eine für alle hieße: alle zeichnen, auch die hinter einem
 var lat_mesh: ArrayMesh
 var glas: StandardMaterial3D
+var kerze: StandardMaterial3D   # Flamme in den Laternen
 var fenster: StandardMaterial3D
 var lichter: Array = []
 var schwarm: GPUParticles3D
@@ -65,11 +66,14 @@ func bauen() -> void:
 	var raus: Vector3 = (mitte - main.CENTER).normalized()
 	node.rotation.y = atan2(raus.x, raus.z)  # lokal +Z zeigt vom Camp weg, das Tor liegt bei -Z
 	glas = StandardMaterial3D.new()
-	glas.albedo_color = Color(1, 0.82, 0.45)
+	glas.albedo_color = Color(1, 0.66, 0.26)
 	glas.emission_enabled = true
-	glas.emission = Color(1, 0.68, 0.28)
+	glas.emission = Color(1.0, 0.4, 0.08)  # Runde 210: Bernstein, die helle Flamme sitzt davor
 	glas.emission_energy_multiplier = 0.3
 	fenster = glas.duplicate()
+	kerze = glas.duplicate()
+	kerze.albedo_color = Color(1.0, 0.9, 0.55)
+	kerze.emission = Color(1.0, 0.72, 0.3)
 	_boden()
 	_zaun()
 	_tor()
@@ -87,11 +91,15 @@ func bauen() -> void:
 	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.6, 0, 3.0), Vector3(6.6, 0, 3.0), Vector3(-HX + 1.0, 0, -6.0), Vector3(HX - 1.0, 0, -7.6)]:
 		laternen_fest.append(node.global_transform * Transform3D(Basis(), lp))
 	_laternen_mesh()
-	lat_mm = MultiMeshInstance3D.new()
-	lat_mm.name = "Laternen"
-	lat_mm.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
-	lat_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	main.add_child(lat_mm)
+	for v in ["handwerk", "handel", "spass", "wohnen"]:
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Laternen_" + v
+		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if main.mobile:
+			mi.visibility_range_end = 110.0
+		main.add_child(mi)
+		lat_mms[v] = mi
 	_laternen_setzen()
 	_schild_bauplatz()
 	if not headless:
@@ -475,19 +483,25 @@ func _laternen_mesh() -> void:
 	for c in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
 		t.append([_kiste(Vector3(0.04, 0.33, 0.04)), _xf(c * 0.155 + Vector3(0, 2.115, 0)), m])
 	t.append([_kiste(Vector3(0.25, 0.3, 0.25)), _xf(Vector3(0, 2.1, 0)), glas])
+	for i in 4:  # Runde 210: auf jeder Seite Fensterkreuz und Flamme, sonst ist das Glas nachts nur ein helles Quadrat
+		var dreh := Basis(Vector3.UP, i * PI / 2)
+		t.append([_kiste(Vector3(0.25, 0.022, 0.015)), Transform3D(dreh, dreh * Vector3(0, 2.2, 0.13)), m])
+		t.append([_zyl(0.05, 0.13, 4, 0.0), Transform3D(dreh * Basis.from_scale(Vector3(1, 1, 0.25)), dreh * Vector3(0, 2.09, 0.126)), kerze])
+		t.append([_kiste(Vector3(0.05, 0.05, 0.02)), Transform3D(dreh, dreh * Vector3(0, 2.0, 0.126)), m])
 	lat_mesh = _verschmelzen(t)
 
 
 func _laternen_setzen() -> void:
-	var alle: Array = laternen_fest + laternen_weg
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = lat_mesh
-	mm.instance_count = alle.size()
-	for i in alle.size():
-		mm.set_instance_transform(i, alle[i])
-	lat_mm.multimesh = mm
-	lat_mm.set_meta("xfs", alle)
+	for v in lat_mms:
+		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return preload("res://lagerplan.gd").viertel_bei(xf.origin) == v)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = lat_mesh
+		mm.instance_count = hier.size()
+		for i in hier.size():
+			mm.set_instance_transform(i, hier[i])
+		lat_mms[v].multimesh = mm
+		lat_mms[v].set_meta("xfs", hier)
 
 
 ## Update 109 (Adrian: "Laternen, mehr Wege"): an jedem Camp-Weg alle ~9 m eine Laterne, abwechselnd links/rechts,
@@ -676,7 +690,8 @@ func _process(delta: float) -> void:
 	if flacker <= 0.0 and main.is_night():
 		flacker = 0.09
 		var f := 0.85 + 0.25 * sin(Time.get_ticks_msec() * 0.013) * sin(Time.get_ticks_msec() * 0.0071)
-		glas.emission_energy_multiplier = 2.4 * f  # Kerzen flackern alle gleich: eine Zahl, ein Material
+		glas.emission_energy_multiplier = 0.8 * f  # Kerzen flackern alle gleich: eine Zahl, ein Material
+		kerze.emission_energy_multiplier = 2.0 * f
 		for l in lichter:
 			(l as OmniLight3D).light_energy = 1.15 * f
 
@@ -685,7 +700,8 @@ func _nacht() -> void:
 	var nacht: bool = main.is_night()
 	if not nacht:
 		glas.emission_energy_multiplier = 0.3
-	fenster.emission_energy_multiplier = 1.8 if nacht else 0.15
+		kerze.emission_energy_multiplier = 0.3
+	fenster.emission_energy_multiplier = 1.1 if nacht else 0.15
 	if schwarm:
 		schwarm.emitting = nacht
 	if lichter.is_empty():

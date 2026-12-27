@@ -139,7 +139,7 @@ fertig(n, "SchafGehege")
 n = neu(203); stange(n, (0, 0, 0), (0, 0, 1.35), .07, HOLZ, 6); brett(n, (0, .06, 1.2), X, HOCH, (1.5, .75, .08), lin('e8cf98')); fertig(n, "SchafSchild")
 
 # ---------------------------------------------------------------- 21 Falt-Kranich
-PA, PB = lin('ffffff'), lin('ff8fb0'); PM = lin('f2576f')
+PA, PB = lin('ffffff'), lin('ff8fb0'); PM = lin('f2576f'); PB2 = lin('e0355f')  # Unterseite des fertigen Kranichs: kräftiger, sonst verschwindet er im rosa Nebel
 def papier(n, pts, z=0.0, f=PA, u=PB, muster=True):
     """dünnes Blatt aus Punkten (x, y, z), oben f, unten u, mit roten Tupfen"""
     v = [Vector((p[0], p[1], (p[2] if len(p) > 2 else 0) + z)) for p in pts]; m = sum(v, Vector()) / len(v)
@@ -162,15 +162,15 @@ n = neu(215); papier(n, [(0, -1.5, .5), (.4, 0, .2), (0, .5), (-.4, 0, .2)]); pa
 n = neu(216)                                         # fertiger Kranich: Leib, Hals, Schwanz
 o, ul, ur, h = Vector((0, 0, .75)), Vector((-.42, 0, .2)), Vector((.42, 0, .2)), Vector((0, 0, -.05))
 v, hi = Vector((0, .95, .1)), Vector((0, -.95, .1))
-for a, b, c, f in ((o, v, ur, PA), (o, ul, v, PA), (o, ur, hi, PA), (o, hi, ul, PA), (h, ur, v, PB), (h, v, ul, PB), (h, hi, ur, PB), (h, ul, hi, PB)): n.tri(a, b, c, f)
-def spitz(a, b, br, f): a, b = Vector(a), Vector(b); g = X * br; k = HOCH * br * .8; n.tri(a - g, b, a + k, f); n.tri(a + k, b, a + g, f); n.tri(a - g, a + g, b, PB)
+for a, b, c, f in ((o, v, ur, PA), (o, ul, v, PA), (o, ur, hi, PA), (o, hi, ul, PA), (h, ur, v, PB2), (h, v, ul, PB2), (h, hi, ur, PB2), (h, ul, hi, PB2)): n.tri(a, b, c, f)
+def spitz(a, b, br, f): a, b = Vector(a), Vector(b); g = X * br; k = HOCH * br * .8; n.tri(a - g, b, a + k, f); n.tri(a + k, b, a + g, f); n.tri(a - g, a + g, b, PB2)
 spitz((0, .75, .12), (0, 1.75, 1.35), .17, PA); spitz((0, 1.68, 1.22), (0, 2.3, 1.05), .1, PM); spitz((0, -.75, .12), (0, -2.1, 1.0), .2, PA)
 for s in (-1, 1): n.kugel((s * .06, 1.86, 1.27), .045, 5, 3, DUNKEL)
 for y in (-.4, .0, .4): n.klump((0, y, .74 - abs(y) * .5), .07, PM)
 fertig(n, "KranichLeib")
 n = neu(217)                                         # rechter Flügel, Drehpunkt am Leib
 a, b, c, d = Vector((0, .55, 0)), Vector((0, -.55, 0)), Vector((2.5, -.35, .1)), Vector((1.2, .55, .06))
-for p, q, r in ((a, b, d), (b, c, d)): n.tri(p, q, r, PA); n.tri(p - HOCH * .02, r - HOCH * .02, q - HOCH * .02, PB)
+for p, q, r in ((a, b, d), (b, c, d)): n.tri(p, q, r, PA); n.tri(p - HOCH * .02, r - HOCH * .02, q - HOCH * .02, PB2)
 for t in (.3, .5, .7): m = Vector((2.5 * t, -.1, .1)); e = Vector((.1, 0, 0)); g = Vector((0, .1, 0)); n.viereck(m - e, m - g, m + e, m + g, PM)
 fertig(n, "KranichFluegel")
 

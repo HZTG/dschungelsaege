@@ -188,9 +188,11 @@ func _punkte_camp(pos: Vector3) -> void:
 		for sp in main._truck_spots(z):
 			_p(["portal"], main._flat(sp), 7.0, Vector3(3.2, 3.4, 8.2))
 		_p(["lichtung", z], main._flat(main.lichtung_pos(z)), 5.5, Vector3(3, 2.4, 3))
-	if main.unlocked_zone < main.MAX_ZONE and absf(main._dist_c(main._flat(pos)) - main.ZR[main.unlocked_zone]) < 8.0:
+	if main.unlocked_zone < main.MAX_ZONE:
 		var d: Vector3 = main._flat(pos) - main.CENTER
-		_p(["weg"], main._flat(main._at_q(atan2(d.z, d.x), main.ZR[main.unlocked_zone])), 7.0, Vector3(9, 5, 3), 0, {"yaw": atan2(d.x, d.z)})
+		var hecke: Vector3 = main._flat(main._at_q(atan2(d.z, d.x), main.ZR[main.unlocked_zone]))  # Runde 210: ab Zone 20 steht sie stellenweise weit neben _dist_c, dort kam kein [E]
+		if hecke.distance_to(main._flat(pos)) < 12.0:
+			_p(["weg"], hecke, 7.0, Vector3(9, 5, 3), 0, {"yaw": atan2(d.x, d.z)})
 
 
 func _punkte_module() -> void:
@@ -889,6 +891,17 @@ func selftest(fails: Array) -> void:
 		fails.append("interact_kegel %s" % str(ziel))
 	fest.erase(hinten)
 	fest.erase(seite)
+	var frei: int = main.unlocked_zone
+	main.unlocked_zone = 22
+	for i in 90:  # Runde 210: rundherum an jeder Stelle der Hecke gibt es das [E]
+		nah_ort = main._at_q(i * TAU / 90.0, main.ZR[22]) + (main.CENTER - main._at_q(i * TAU / 90.0, main.ZR[22])).normalized() * 2.5
+		nah = []
+		_punkte_camp(nah_ort)
+		if not nah.any(func(s): return s.key is Array and s.key == ["weg"]):
+			fails.append("interact_hecke %d" % (i * 4))
+			break
+	main.unlocked_zone = frei
+	nah_ms = -9999
 	for i in 60:  # Kombo-Punkt: immer auf dem Teil des Stamms, den man vom Spieler aus sieht
 		var info := {"pos": Vector3(900, 0, 900), "r": 0.4 + (i % 6) * 0.5, "h": 12.0}
 		lp.global_position = info.pos + Vector3(info.r + 0.45 + (i % 4) * 1.2, 0, 0).rotated(Vector3.UP, i * 0.7)

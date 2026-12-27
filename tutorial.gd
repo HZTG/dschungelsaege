@@ -96,7 +96,7 @@ const BUCH := [
 	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe. Wer nicht mitwill, bleibt im Camp."],
 	 ["Wächter und ihre Tricks", "Der Wächter öffnet die Zone, kein Geld nötig. Es gibt zehn Arten, und jede macht mitten im Kampf ihren Stamm mit einem anderen Trick zu. Schau hin, was sich bewegt oder leuchtet. Dann weißt du, was hilft."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
-	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Jedes gibt allen eine Axt-Truhe."],
+	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Die Tafel könnt ihr ab Zone 12 bauen. Jedes Ziel gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte liegen unten in der Leiste auf [3] bis [9]. Zahl drücken nimmt eine in die Hand, [Linksklick] isst sie. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],

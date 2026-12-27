@@ -9,6 +9,7 @@ extends Node
 ## einer je Farbe (Flach). Auch das nur im RenderingServer, mi.mesh bleibt.
 
 const FELD := 24.0
+const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feldern, das spart Zeichen-Aufrufe
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
@@ -20,6 +21,7 @@ const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu 
 const PRO_BILD_NAH := 12
 const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
+const ECKEN_LADEN := 48000 # Handy hinter dem Ladebild: da ruckelt nichts, und jedes Stück ist später ein Zeichen-Aufruf
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
@@ -101,7 +103,7 @@ func _process(delta: float) -> void:
 			_flach_weg(flach_nr)
 			if flache.is_empty():
 				break
-	if aus or baut or main == null or not main.in_game or main.perf_laeuft:
+	if aus or baut or main == null or not main.in_game or main.perf_laeuft or (fertig and main.funktionen and main.funktionen.bandheld.ruhe.an):  # Runde 210: im Lied nicht, die Suche hielt das Bild 20 ms an
 		return
 	pause -= delta
 	if pause <= 0.0:
@@ -133,6 +135,8 @@ func laden(nebenbei := Callable()) -> void:
 		await ruhe.timeout
 	if not baut:
 		await _runde()
+	if main.funktionen:
+		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
 	eilig = false
 	_speicher_schreiben()
 	_vergessen()
@@ -187,7 +191,9 @@ func _runde() -> void:
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+			var weit: float = _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end
+			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
+			gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
@@ -372,6 +378,9 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
 	netz.sicht = vor.visibility_range_end
 	netz.rand = vor.visibility_range_end_margin
+	for t in neue:  # am Handy liegen ähnliche Sichtweiten in einem Netz (_klasse): die weiteste gilt
+		netz.sicht = maxf(netz.sicht, t.mi.visibility_range_end)
+		netz.rand = maxf(netz.rand, t.mi.visibility_range_end_margin)
 	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
@@ -379,6 +388,15 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		_aufnehmen(t)
 	_auffrischen()
 	return netz
+
+
+## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+func _klasse(weit: float) -> float:
+	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
+	for k in [30.0, 61.0, 120.0]:
+		if w > 0.0 and w <= k:
+			return k
+	return 0.0 if w <= 0.0 else 999.0
 
 
 func _sicht(netz: Netz) -> void:
@@ -397,7 +415,7 @@ func sicht_mal(f: float) -> void:
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	geholt_mal += 1
 	var arr := _geholt(mesh, s)
-	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if eilig or not main.mobile else 3000):
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else 3000)):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()
@@ -463,34 +481,55 @@ func _vielfach(mmi: MultiMeshInstance3D) -> void:
 
 ## Das Modell mit möglichst einer Fläche. Was nicht hineinpasst (Wasser, Glas), hängt mit seinem eigenen Material hinten dran.
 func _flach(mesh: Mesh, mats: Array) -> Netz:
-	var key := [mesh, mats]
+	return _buendeln([mesh, mats], range(mats.size()).map(func(s): return [mesh, s, mats[s], Transform3D()]))
+
+
+## Runde 210: ein Modell für Teile, die ihre Farben behalten (Notenbahn). Ohne Bild oder wenn es nicht lohnt, bleibt es das alte
+func flach(mesh: Mesh) -> Mesh:
+	var n: Netz = null if aus or mesh == null else _flach(mesh, range(mesh.get_surface_count()).map(func(s): return mesh.surface_get_material(s)))
+	return n.mesh if n else mesh
+
+
+## Runde 210: mehrere Modelle, die immer zusammen bleiben, in einem. stuecke: [[Modell, Lage], ...], null = lohnt nicht
+func buendel(name: String, stuecke: Array) -> Mesh:
+	var fl := []
+	for t in stuecke:
+		for s in t[0].get_surface_count():
+			fl.append([t[0], s, t[0].surface_get_material(s), t[1]])
+	var n: Netz = null if aus else _buendeln(name, fl)
+	return n.mesh if n else null
+
+
+## fl: [[Modell, Fläche, Material, Lage], ...]
+func _buendeln(key: Variant, fl: Array) -> Netz:
 	if flach_zu.has(key) or flach_zu.size() >= FLACH_MAX:
 		return flach_zu.get(key)
 	flach_zu[key] = null
 	var netz := Netz.new()
-	netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
+	netz.bild = Image.create(SPALTEN, maxi(1, fl.size()), false, Image.FORMAT_RGBAF)
 	var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
 	t.netz = netz
 	var flaechen := {}
 	var extra := []
-	for s in mats.size():
-		if mesh is ArrayMesh and mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+	for i in fl.size():
+		var mesh: Mesh = fl[i][0]
+		if mesh is ArrayMesh and mesh.surface_get_primitive_type(fl[i][1]) != Mesh.PRIMITIVE_TRIANGLES:
 			return null
-		if art(mats[s]) == "":
-			extra.append(s)
+		if art(fl[i][2]) == "":
+			extra.append(fl[i])
 			continue
-		_flaeche(netz, flaechen, mesh, s, art(mats[s]), Transform3D(), s)
-		t.zeilen.append([s, mats[s]])
-	if flaechen.size() + extra.size() > mats.size() - 2:
+		_flaeche(netz, flaechen, mesh, fl[i][1], art(fl[i][2]), fl[i][3], i)
+		t.zeilen.append([i, fl[i][2]])
+	if flaechen.size() + extra.size() > fl.size() - 2 or extra.any(func(e): return e[3] != Transform3D()):
 		return null
 	for z in t.zeilen:
 		_nutzen(t, z)
 		_zeile(t, z)
 	for a in flaechen:
 		_netz_flaeche(netz, a, flaechen[a])
-	for s in extra:
-		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(mesh, s))
-		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, mats[s])
+	for e in extra:
+		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(e[0], e[1]))
+		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, e[2])
 	flach_zu[key] = netz
 	return netz
 
@@ -920,6 +959,10 @@ func _flach_test() -> Array:
 		if flache.size() != vor or int(flach_von[mi.get_instance_id()]) != 1:
 			f.append("flach zurück")
 	mi.free()
+	var zwei: Netz = _buendeln("Probe", [Transform3D(), Transform3D(Basis(), Vector3(5, 0, 0))].map(func(x): return range(3).map(func(s): return [me, s, me.surface_get_material(s), x])).reduce(func(a, b): return a + b))
+	if zwei == null or zwei.mesh.get_surface_count() != 1 or not is_equal_approx(zwei.mesh.get_aabb().size.x, 6.0) or _buendeln("Probe", []) != zwei:
+		f.append("Bündel aus zwei Modellen")
+	flach_zu.erase("Probe")
 	return f
 
 

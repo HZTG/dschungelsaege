@@ -140,7 +140,7 @@ func _faden() -> void:
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	if cam == null or cam.is_position_behind(anker):
 		return
-	var sp: Vector2 = cam.unproject_position(anker)
+	var sp: Vector2 = cam.unproject_position(anker) - main.ui_root.global_position
 	var r := Rect2(panel.position, panel.size * panel.scale)
 	var von := Vector2(r.position.x if sp.x < r.get_center().x else r.end.x, clampf(sp.y, r.position.y + 30.0, r.end.y - 30.0))
 	linie.draw_line(von, sp, Color(0.22, 0.12, 0.05), 6.0, true)
@@ -196,7 +196,7 @@ func _folgen(delta: float) -> void:
 		return
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
 	if not cam.is_position_behind(anker):
-		var sp: Vector2 = cam.unproject_position(anker)
+		var sp: Vector2 = cam.unproject_position(anker) - main.ui_root.global_position
 		ziel = Vector2(sp.x + 90.0, sp.y - groesse.y * 0.5)
 		if ziel.x + groesse.x > main.ui_root.size.x - 16.0:
 			ziel.x = sp.x - 90.0 - groesse.x
@@ -262,6 +262,8 @@ func fuellen() -> void:
 	if eintraege.size() > 1:
 		_auswahl(eintraege, e)
 	_karte(e, eintraege)
+	if art == "weg" and main.unlocked_zone < main.MAX_ZONE:
+		main.funktionen.aufgaben.vorschau(main.guistil.blatt(inhalt), main.unlocked_zone + 1)
 	var fuss := HBoxContainer.new()  # unten wie in allen Fenstern: rechts, wie man es schließt
 	inhalt.add_child(fuss)
 	if mehr_text != "":
