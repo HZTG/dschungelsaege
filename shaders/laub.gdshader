@@ -36,7 +36,7 @@ varying vec3 flach_n;
 vec3 jahr(vec4 h) {
 	vec3 j = h.g > 0.01 ? vec3(1.0) : tint.rgb;
 	if (abs(h.r - 0.125) < 0.05) { j = mix(j, vec3(1.0), 0.75); }
-	if (abs(h.r - 0.25) < 0.05) { j.r = min(j.r, j.g * 1.7); }
+	if (abs(h.r - 0.25) < 0.05) { j.r = min(j.r, j.g * 1.3); }
 	return j;
 }
 

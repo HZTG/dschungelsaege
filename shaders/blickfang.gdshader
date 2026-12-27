@@ -31,5 +31,5 @@ void fragment() {
 	ALBEDO = mix(col, COLOR.rgb, g);
 	EMISSION = col * mix(0.05, 0.14, tag) + COLOR.rgb * g * mix(1.9, 1.0, tag) * (0.85 + 0.15 * sin(TIME * 1.6 + lp.y));
 	// w_5: heller Lichtrand, damit besondere Dinge sich vom Wald in ihrer eigenen Farbe abheben
-	EMISSION += mix(col, vec3(1.0, 0.95, 0.82), 0.3) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * mix(0.18, 0.5, tag);
+	EMISSION += vec3(1.0, 0.95, 0.82) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * mix(0.18, 0.5, tag);
 }
