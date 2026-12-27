@@ -67,7 +67,7 @@ func _notification(was: int) -> void:
 
 func _process(delta: float) -> void:
 	acc += delta
-	if headless or acc < (0.05 if main and main.mobile else 0.4) or main.font_bold == null:
+	if headless or acc < (0.1 if main and main.mobile else 0.4) or main.font_bold == null:
 		return
 	acc = 0.0
 	var cam := get_viewport().get_camera_3d()
