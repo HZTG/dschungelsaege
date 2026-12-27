@@ -1,1 +1,1 @@
-[{"name":"wippe","bild":true,"minuten":6,"args":"--host --port=7000 --shot --u161 --deutsch --lowq --nohud --posen=u161_wippe,u161_barbier"}]
+[{"name":"g1","bild":true,"minuten":9,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_br_bank,b_br_schaukel,b_schlitten,b_laster_vorn"},{"name":"g2","bild":true,"minuten":9,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_wal,b_kaefer,b_banane2"}]
