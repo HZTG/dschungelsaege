@@ -703,6 +703,9 @@ func _saege_weg(idx: int) -> void:
 
 ## Selbsttest (Host, aus handwerk.selftest): allein langsam, zu zweit abwechselnd schneller, doppelt ziehen geht nicht
 func selbsttest() -> String:
+	for t in range(1, main.TOOL_TIERS.size()):  # Runde 210: jede Stufe hat ihre Zier für die Axt in der Hand (player.gd stufen_zier)
+		if main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % t) == null:
+			return "Zier für Stufe %d fehlt" % t
 	var wz: Dictionary = main.prog.get("wz", {})
 	var hatte := hat("zms")
 	wz["zms"] = true

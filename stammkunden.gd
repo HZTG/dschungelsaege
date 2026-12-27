@@ -115,6 +115,8 @@ func _host_tick() -> void:
 		d.merge({"da": wahl, "zone": z, "n": MENGE[mini(st, 4)], "got": 0, "bis": jetzt + BLEIBT, "satz": mini(st, 4)}, true)
 		main.sync_prog.rpc(main.prog)
 		main._send_team(0, "%s wartet am Holzhof-Tor und will %s." % [KUNDEN[wahl].name, _holz(z)])
+	elif int(d.get("zone", 1)) > main.unlocked_zone:  # neue Runde: dieses Holz bekäme jetzt niemand
+		_weg(d)
 	elif jetzt > float(d.get("bis", 0.0)):
 		main._send_team(0, "%s musste los und kommt später wieder." % KUNDEN[str(d.da)].name)
 		_weg(d)
@@ -360,6 +362,12 @@ func selbsttest(fails: Array) -> void:
 	if str(d.da) == "" or int(d.n) != MENGE[0]:
 		fails.append("sk ankunft")
 		return
+	d.zone = main.unlocked_zone + 1
+	_host_tick()
+	if str(d.da) != "":
+		fails.append("sk will Holz aus einer Zone, die noch zu ist")
+	d.next = 0.0
+	_host_tick()
 	var z := int(d.zone)
 	var p: Node3D = main._player(1)
 	var carry_alt: Array = main.carry_list.get(1, []).duplicate()

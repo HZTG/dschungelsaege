@@ -76,6 +76,7 @@ static var LIED := {
 const LIED_WIEDER := 380.0           # Sekunden Ruhe dazwischen: der Wald soll klingen, nicht das Radio
 
 const STRAHLEN := 9
+const STRAHLEN_HANDY := 6  # Runde 210: dazu schmaler und etwas heller. Jeder Strahl geht über das ganze Bild, und das Handy zahlt jeden Bildpunkt
 const TRIEBE := 120
 const TRIEB_R := 20.0
 
@@ -332,7 +333,7 @@ func wetter_kraft(z: int) -> float:
 func _strahlen_bauen() -> void:
 	strahl_mat = ShaderMaterial.new()
 	strahl_mat.shader = preload("res://shaders/lichtstrahl.gdshader")
-	strahlen = _multi(QuadMesh.new(), STRAHLEN, false)
+	strahlen = _multi(QuadMesh.new(), STRAHLEN_HANDY if main.mobile else STRAHLEN, false)
 	strahlen.material_override = strahl_mat
 
 
@@ -394,7 +395,7 @@ func _wetter_takt(z: int) -> void:
 func _strahl_legen(pp: Vector3, z: int) -> void:
 	var li: Array = main.zonen.LICHT.get(z, [])
 	var hell: float = clampf(main.licht_hell * 1.2 - 0.2, 0.0, 1.0) * (0.0 if li.is_empty() or main.draussen.klima.regnet() or main.world_event == "gewitter" else 1.0) * (1.0 - sturm)
-	strahl_mat.set_shader_parameter("hell", hell * (0.2 if z in [7, 20, 21, 22] else 0.13))
+	strahl_mat.set_shader_parameter("hell", hell * (0.2 if z in [7, 20, 21, 22] else 0.13) * (1.25 if main.mobile else 1.0))
 	strahlen.visible = hell > 0.01
 	if hell <= 0.01:
 		return
@@ -402,7 +403,7 @@ func _strahl_legen(pp: Vector3, z: int) -> void:
 	a.y = maxf(a.y, 0.65)
 	strahl_mat.set_shader_parameter("achse", a.normalized())
 	strahl_mat.set_shader_parameter("farbe", li[4])
-	strahl_i = (strahl_i + 1) % STRAHLEN
+	strahl_i = (strahl_i + 1) % strahlen.multimesh.instance_count
 	var alt: Transform3D = strahlen.multimesh.get_instance_transform(strahl_i)
 	if alt.origin.distance_to(main._flat(pp)) < 30.0:
 		return
@@ -410,7 +411,7 @@ func _strahl_legen(pp: Vector3, z: int) -> void:
 		var w := randf() * TAU
 		var p: Vector3 = main._flat(pp) + Vector3(cos(w), 0, sin(w)) * randf_range(10.0, 26.0)
 		if main.zone_at(p) == z and not main._tree_near(p, 1.0):
-			strahlen.multimesh.set_instance_transform(strahl_i, Transform3D(Basis.from_scale(Vector3(randf_range(0.9, 2.4), randf_range(13.0, 18.0), 1)), p))
+			strahlen.multimesh.set_instance_transform(strahl_i, Transform3D(Basis.from_scale(Vector3(randf_range(0.9, 2.4) * (0.65 if main.mobile else 1.0), randf_range(13.0, 18.0), 1)), p))
 			return
 
 

@@ -408,6 +408,25 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+const OPA_OBEN := [0.95, 0.95, 1.0, 1.0, 0.86]  # Stielende von Opas Axt 1..5, die gefundenen enden bei 0.76 (ab 17 mit Dorn 0.9)
+## Runde 210: Opas Axt oder eine gefundene bleibt in der Hand, auch wenn das Team ein besseres Werkzeug schmiedet.
+## Damit man die neue Stufe sieht, sitzt oben auf dem Stiel eine eigene Zier (Stufe1..14, art/werkzeuge.py).
+func stufen_zier(tier: int) -> void:
+	for a in [sammel, vsammel]:
+		if a == null:
+			continue
+		var z: MeshInstance3D = a.get_node_or_null("Zier")
+		if z == null:
+			z = MeshInstance3D.new()
+			z.name = "Zier"
+			a.add_child(z)
+		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
+		if z.visible:
+			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
+			var opa := shown_sammel - 20
+			z.position.y = OPA_OBEN[opa] if opa >= 0 else (0.9 if shown_sammel >= 17 else 0.76)
+
+
 func _apply_skin(i: int) -> void:
 	i = clampi(i, 0, main.SKINS.size() - 1)
 	if i == skin:
@@ -453,9 +472,17 @@ func sichtfeld() -> float:
 	if mob:
 		return MOB_FOV
 	var g: Vector2 = main.get_window().size
-	if not main.mobile or not first_person or g.x * 9.0 <= g.y * 16.0:
+	if not main.mobile:
+		return breit(float(main.cfg.fov), g.x / maxf(1.0, g.y))
+	if not first_person or g.x * 9.0 <= g.y * 16.0:
 		return float(main.cfg.fov)
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(float(main.cfg.fov)) * 0.5) * g.y * 16.0 / (g.x * 9.0)))
+
+
+## Doppelt breite Bildschirme (32 zu 9): seitlich höchstens SEITE Grad, sonst zieht es alles am Rand in die Länge
+const SEITE := 126.0
+static func breit(fov: float, form: float) -> float:
+	return minf(fov, rad_to_deg(2.0 * atan(tan(deg_to_rad(SEITE * 0.5)) / form))) if form > 2.4 else fov
 
 
 ## Auge und Blick der Figur
@@ -618,10 +645,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and main.steuert() and not mob:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
-		yaw -= event.relative.x * sens
-		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-		if main.mobile:  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
-			pivot.rotation = Vector3(pitch, yaw, 0)
+		var weg: Vector2 = main.maus_weg(event)
+		yaw -= weg.x * sens
+		pitch = clamp(pitch - weg.y * sens, -1.3, 0.9)
+		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
@@ -674,8 +701,8 @@ func _physics_process(delta: float) -> void:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
 
 
-## Handy: Das Bild kommt nicht im gleichen Takt wie das Rechnen (60 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
-## vor allem bei 25 bis 50 Bildern. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd).
+## Das Bild kommt nicht im gleichen Takt wie das Rechnen (Handy 60, PC 120 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
+## am Handy bei 25 bis 50 Bildern, am PC bei 75, 144 oder 165. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd, komfort.gd).
 var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
 var pivot_fest := Vector3.ZERO
 var weich_an := false
@@ -735,6 +762,7 @@ func _update_visuals(delta: float) -> void:
 	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
+		stufen_zier(tier)
 		for i in tools.size():
 			tools[i].visible = i == tier and not hammer.visible and shown_sammel < 0
 			if view_tools.size() > i:
@@ -752,6 +780,7 @@ func _update_visuals(delta: float) -> void:
 			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
+			stufen_zier(tier)
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible
