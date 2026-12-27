@@ -6,6 +6,8 @@ extends RefCounted
 
 const WEIT := 40.0           # so weit sieht man: bis zu den Sternen vom Saal
 const TAKT := [3, 6]         # PC, Handy
+const WENIG := 5             # Runde 210: diese noch so viel seltener. Sie rechnen nur Schrift, Anzeigen und Lampen aus, die im Saal niemand sieht
+const WENIG_DATEI := ["schrift.gd", "hud2.gd", "raten.gd", "campschmuck.gd", "meinbaum.gd", "kreise.gd"]
 const HIMMEL_S := 5.0        # so selten rechnet der Himmel neu
 const SPEICHERN_MAX := 330.0  # länger wartet das Speichern auch auf ein Lied nicht (Sekunden)
 const IMMER := [  # dazu alles, was mit "band" anfängt
@@ -15,7 +17,7 @@ var main: Node
 var an := false
 var himmel: Environment
 var saal := preload("res://bandsaal.gd").new()
-var langsam: Array = []   # [Knoten, Zeit seit dem letzten Mal]
+var langsam: Array = []   # [Knoten, Zeit seit dem letzten Mal, jedes wievielte Bild]
 var nr := 0
 var rest := 0.0
 
@@ -30,13 +32,14 @@ func start(cam: Camera3D) -> void:
 	if main.mobile:
 		Engine.physics_ticks_per_second = 30
 	langsam = []
+	var takt: int = TAKT[int(main.mobile)]
 	for n: Node in main.find_children("*", "", true, false):
 		if not n.get_script() or not n.is_processing() or not n.has_method("_process") or n.process_mode == Node.PROCESS_MODE_ALWAYS:  # was in der Pause läuft, darf nicht an der Band hängen
 			continue
 		var datei: String = (n.get_script() as Script).resource_path.get_file()
 		if not datei.begins_with("band") and not datei in IMMER:
 			n.set_process(false)
-			langsam.append([n, 0.0])
+			langsam.append([n, 0.0, takt * WENIG if datei in WENIG_DATEI else takt])
 
 
 func ende() -> void:
@@ -57,12 +60,11 @@ func tick(delta: float) -> void:
 	if not an:
 		return
 	saal.tick(delta)
-	var takt: int = TAKT[int(main.mobile)]
 	nr += 1
 	for i in langsam.size():
 		var g: Array = langsam[i]
 		g[1] += delta
-		if (i + nr) % takt == 0:
+		if (i + nr) % g[2] == 0:
 			if is_instance_valid(g[0]) and g[0].is_inside_tree() and g[0].can_process():
 				g[0]._process(g[1])
 			g[1] = 0.0

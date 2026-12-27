@@ -6,6 +6,7 @@ const CREME := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.82, 0.3)
 const RUF := [Color(1.0, 0.85, 0.3), Color(0.75, 1.0, 0.6), Color(1.0, 0.6, 0.45)]
 const ART_S := 7.0
+const HANDY_MALEN_S := 0.03  # Runde 210: am Handy genügt es 30-mal in der Sekunde, das Malen der Schrift ist dort das Teuerste an der Band
 const KARTE_S := 11.0        # so lange wie die drei Knöpfe von bandwahl.gd
 
 var b: Node                 # bandheld.gd
@@ -19,6 +20,7 @@ var karte_t := 0.0
 var seit := 0.0
 var art := ""               # Runde 207: was an diesem Instrument besonders ist (bandart.gd)
 var art_t := 0.0
+var mal_t := 0.0
 
 
 func _ready() -> void:
@@ -72,7 +74,10 @@ func _process(delta: float) -> void:
 	karte_t = maxf(0.0, karte_t - delta)
 	if b and b.ueb == null:
 		art_t = maxf(0.0, art_t - delta)
-	queue_redraw()
+	mal_t -= delta
+	if mal_t <= 0.0 or b == null or not b.main.mobile:
+		mal_t = HANDY_MALEN_S
+		queue_redraw()
 
 
 func _text(t: String, p: Vector2, gr: int, c: Color, mitte := false) -> void:
