@@ -52,7 +52,9 @@ func _process(_delta: float) -> void:
 		setzen(not an)
 	if not an:
 		return
+	var echt := (Time.get_ticks_msec() - uhr_ms) / 1000.0
 	_fristen()
+	main.meld._process(minf(echt, 0.1))  # Runde 211: Antworten auf Knöpfe ("Code kopiert") stehen sonst still wie die Welt
 	if Engine.time_scale != 0.0:  # eine Zeitlupe ging in der Pause zu Ende
 		tempo = Engine.time_scale
 		Engine.time_scale = 0.0
@@ -137,7 +139,7 @@ func fenster(body: Node) -> void:
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 12)
 	g.add_child(oben)
-	var l: Label = main.guistil._label(oben, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
+	var l: Label = main.guistil._label(oben if main.mobile else g, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main._btn(oben, "Ich stecke fest", true, feststecken)
@@ -149,6 +151,12 @@ func fenster(body: Node) -> void:
 		await main.absturz.melden()
 		if is_instance_valid(hin):
 			hin.visible = true)
+	main._update_suchen_knopf(oben)
+	main.sprache_knopf(oben)
+	if not main.mobile:  # das Fenster ist am PC schmaler: Satz oben, darunter die Knöpfe über die ganze Breite
+		g.move_child(l, 0)
+		for b in oben.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()
@@ -192,6 +200,9 @@ func feststecken() -> void:
 		await get_tree().create_timer(0.4).timeout  # erst sagt der Gastgeber, dass der Sitz frei ist
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		main.draussen.bahn.req_aus.rpc_id(1)
+		await get_tree().create_timer(0.4).timeout
+	if main.funktionen.team.quatsch.traeger_von(me) != 0:  # huckepack: sonst hängt er gleich wieder oben
+		main.funktionen.team.quatsch.req_quatsch.rpc_id(1, "runter", 0)
 		await get_tree().create_timer(0.4).timeout
 	var ort := weg_bei(lp.global_position)
 	lp.ride_t = -1.0
@@ -259,6 +270,55 @@ func _frei(q: Vector3) -> bool:
 
 # ---------------------------------------------------------------- Prüfen (main --selftest, Host, allein)
 
+## Runde 211: jeden Schalter, Schieber und jede Auswahl auf allen Seiten einmal verstellen. Kommt es in cfg an und steht es danach in der Datei?
+func _regler_pruef() -> Array:
+	var f := []
+	var alt: Dictionary = main.cfg.duplicate(true)
+	var tab: int = main.einst_tab
+	for t in 5:
+		var i := 0
+		while true:
+			main.einst_tab = t
+			main._fill_overlay()  # manche Auswahl baut die Seite neu
+			var da: Array = main.overlay_body.find_children("*", "Control", true, false).filter(func(n): return n is HSlider or n is OptionButton or n is Button and n.toggle_mode and n.theme_type_variation in ["AnKnopf", "AusKnopf"])
+			if i >= da.size():
+				break
+			var r: Control = da[i]
+			i += 1
+			var name_: String = "Seite %d %s" % [t, r.get_parent().find_children("*", "Label", true, false).map(func(l): return l.text)]
+			var vor: Dictionary = main.cfg.duplicate(true)
+			if r is HSlider:
+				r.value = r.min_value if r.value > r.min_value else r.max_value
+			elif r is OptionButton:
+				r.item_selected.emit((r.selected + 1) % r.item_count)
+			else:
+				r.button_pressed = not r.button_pressed
+			var neu: Array = vor.keys().filter(func(k): return main.cfg[k] != vor[k])
+			var cf := ConfigFile.new()
+			main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH)
+			if neu.is_empty() or neu.any(func(k): return cf.get_value("einstellungen", k, null) != main.cfg[k]):
+				f.append("regler %s: %s" % [name_, neu])
+		if i < 2:
+			f.append("regler Seite %d ist leer" % t)
+	# Alles wie am Anfang: die Einstellungen ja, Name, Aussehen, Sprache und Gemerktes nein
+	var bleibt := {"name": "Prüfer", "skin": 2, "look": 1, "sprache": 1, "merk": {"x": 1}, "tut": 3, "toene": {"pop": "gut"}}
+	main.cfg.merge(bleibt.merged({"vol": 5.0, "keys": {"springen": [KEY_P]}, "farb": 2}), true)
+	var karte := [main.save_path, main.einladen.gemerkt.duplicate(true)]
+	main.einst_anfang()
+	for k in main.EINST_WERTE:
+		if not main.cfg.has(k) or main.cfg[k] != main.cfg_anfang.get(k):
+			f.append("anfang: %s ist %s" % [k, main.cfg.get(k)])
+	if not main.cfg.keys.is_empty() or bleibt.keys().any(func(k): return main.cfg[k] != bleibt[k]) or karte != [main.save_path, main.einladen.gemerkt]:
+		f.append("anfang: zu viel oder zu wenig zurückgestellt")
+	main.cfg.merge(alt, true)
+	main._load_settings()
+	main._save_settings()
+	main.einst_tab = tab
+	main._fill_overlay()
+	await get_tree().process_frame
+	return f
+
+
 func selbsttest() -> Array:
 	var f := []
 	var lp = main.local_player
@@ -280,6 +340,7 @@ func selbsttest() -> Array:
 	main.faehig.bereit_ms["ab_sog"] = t_an + 20000
 	main.waechter.exp_ende = main.waechter._now() + 500.0
 	uhr_ms = t_an
+	main.meld.sofort("Code kopiert")
 	for i in 40:
 		await get_tree().process_frame
 	OS.delay_msec(80)
@@ -293,6 +354,8 @@ func selbsttest() -> Array:
 	main.buffs = merk[1]
 	main.faehig.bereit_ms = merk[2]
 	main.waechter.exp_ende = merk[3]
+	if main.meld.jetzt.get("text", "") != "Code kopiert" or main.meld.alter < 0.08 or not main.meld.karte.visible:  # Runde 211: Antworten auf Knöpfe kommen auch in der Pause
+		f.append("pause: Meldung steht still %s %s" % [main.meld.jetzt, main.meld.alter])
 	if wecker[0] or main.autosave_acc != t0 or main.day_time != tag:
 		f.append("pause-steht %s %s" % [wecker, main.autosave_acc - t0])
 	var gast: Node = main._spawn_player(99)  # jemand kommt dazu: läuft weiter, auch mit offenem Fenster
@@ -305,6 +368,7 @@ func selbsttest() -> Array:
 	await get_tree().process_frame
 	if not an:
 		f.append("pause-wieder-allein")
+	f.append_array(await _regler_pruef())
 	main.open_overlay("")
 	await get_tree().process_frame
 	await get_tree().process_frame

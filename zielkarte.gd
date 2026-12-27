@@ -3,7 +3,7 @@ extends Control
 ## EINE große Karte oben rechts. Oben genau ein nächstes Ziel mit Ort und Entfernung, darunter wofür man gerade spart mit Balken.
 ## naechstes() und sparen() rechnen nur, _zeigen() füllt die einmal gebaute Karte. hud2.gd ruft tick() 2,5-mal pro Sekunde.
 
-const BREITE := 380.0
+const BREITE := 360.0
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
@@ -142,8 +142,8 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
-		if not m.geschichten.quest_zu_zone(q):
-			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
+			was = tr("Opas Auftrag:") + " " + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
@@ -222,9 +222,7 @@ func bauen() -> void:
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color = Color(0.07, 0.06, 0.04, 0.95)  # große Schilder dahinter scheinen sonst durch
-	sb.border_width_left = 6
-	sb.border_color = GOLD
+	sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
 	kasten.add_theme_stylebox_override("panel", sb)
 	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
@@ -235,7 +233,7 @@ func bauen() -> void:
 	h.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(h)
 	bild = TextureRect.new()
-	bild.custom_minimum_size = Vector2.ONE * (44 if main.mobile else 60)
+	bild.custom_minimum_size = Vector2.ONE * (44 if main.mobile else 52)
 	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bild.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -244,14 +242,15 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
-	kopf = _lbl(vt, 21 if main.mobile else 25, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
+	kopf = _lbl(vt, 21 if main.mobile else 23, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
 	ort = _lbl(vt, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
 	strich = ColorRect.new()
 	strich.color = Color(1, 0.9, 0.6, 0.25)
 	strich.custom_minimum_size.y = 2
 	v.add_child(strich)
-	kauf = _lbl(v, 20 if main.mobile else 17, Color(0.65, 1.0, 0.5))
+	if main.mobile:
+		kauf = _lbl(v, 20, Color(0.65, 1.0, 0.5))
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
@@ -260,19 +259,21 @@ func bauen() -> void:
 	balken.show_percentage = false
 	balken.max_value = 1.0
 	balken.step = 0.0
-	balken.custom_minimum_size.y = 26
-	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0, 0, 0, 0.6)]]:
+	balken.custom_minimum_size.y = 26 if main.mobile else 22
+	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0.27, 0.18, 0.1)]]:  # auch leer als Balken zu erkennen
 		var b := StyleBoxFlat.new()
 		b.bg_color = e[1]
 		b.set_corner_radius_all(5)
 		balken.add_theme_stylebox_override(e[0], b)
 	spar_box.add_child(balken)
-	spar_geld = main._lbl(balken, 18, Color.WHITE)
+	spar_geld = main._lbl(balken, 18 if main.mobile else 16, Color.WHITE)
 	spar_geld.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	spar_geld.add_theme_font_override("font", main.font_bold)
 	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	spar_geld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if not main.mobile:  # am PC eine kleine Zeile unter dem Sparziel
+		kauf = _lbl(v, 16, Color(0.65, 1.0, 0.5))
 	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65))
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
@@ -339,13 +340,16 @@ func _zeigen() -> void:
 	heute.visible = heute.text != "" and not ruhig and not lernt
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
 	var kann := leisten() if not lernt and not ruhig else {}
-	var lumi: bool = m.tutor != null and m.tutor.hinweis >= 0
+	var lumi: bool = m.mobile and m.tutor != null and m.tutor.hinweis >= 0  # am PC steht Lumis Tafel groß daneben
 	kauf.visible = lumi or not kann.is_empty()
 	spar_box.visible = spar_box.visible and not (m.mobile and kauf.visible)  # beides zusammen reicht am Handy bis unter den Waffen-Knopf
 	if lumi:
 		kauf.text = tr("Nebenbei zeigt dir Lumi etwas.")
 	elif kauf.visible:
-		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
+		var name := tr(kann.name)
+		if not m.mobile:  # "Neue Axt: Wikinger-Donneraxt" -> "Neue Axt", so bleibt es eine Zeile
+			name = name.get_slice(": ", 0)
+		kauf.text = tr("Schon bezahlbar: %s") % name + " (" + tr(kann.ort) + ")"
 	if klein:
 		kauf.visible = false
 		spar_box.visible = false

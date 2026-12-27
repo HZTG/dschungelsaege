@@ -179,7 +179,7 @@ func _host_tick(delta: float) -> void:
 		wartet_gesagt = true
 		main._send_team(0, _wartet_text())
 	if exp_ende > 0.0 and _now() >= exp_ende:
-		_exp_schluss(false)
+		_exp_schluss(truhe_auf)  # Riese besiegt, aber keiner war an der Truhe: es zählt trotzdem
 
 
 ## Runde 203, für den Spielstand (prog.waechter_kampf): wie viel Leben er noch hat (0 bis 1), der laufende Trick oder Schild, wann der nächste kommt

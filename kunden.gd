@@ -93,7 +93,7 @@ func _abgleich() -> void:
 			_geliefert(f, int(o.got) - int(f.got))
 		f.got = int(o.got)
 	for key in figs.keys():
-		if not da.has(key) and figs[key].zustand != "geht":
+		if not da.has(key) and not figs[key].zustand in ["jubel", "geht"]:
 			_fertig(figs[key])
 
 
@@ -303,7 +303,7 @@ func use(t: Array) -> void:
 	if _habe(f.i) <= 0:
 		_sag(f, "Hast du schon was für mich? Die Werkbank steht in der Schreinerei!")
 		return
-	main.req_deliver.rpc_id(1, int(f.oi))
+	main.req_deliver.rpc_id(1, int(f.oi), str(f.i))
 
 
 func _habe(item: String) -> int:

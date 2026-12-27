@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 	if not main.mobile and p and is_instance_valid(p):
 		p.weich()
 	if p and is_instance_valid(p) and p.spring and not p.mob and not p.first_person:
-		p.spring.spring_length = minf(lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)) * p.zoom_k(), minf(1.0, delta * 10.0)), p.arm_max())
+		p.spring.spring_length = p.arm_laenge(float(cfg("zoom", 5.0)) * p.zoom_k(), delta)
 	_lupe(p, delta)
 
 
@@ -340,6 +340,9 @@ func settings_tab(k: Node) -> void:
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
 	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
+	main._settings_check(k, "Kurze Filme beim Bauen", "filme")
+	if main.mobile:
+		main._settings_check(k, "Kurze Runden mit Baum-Ziel", "runden")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
@@ -350,4 +353,4 @@ func settings_tab(k: Node) -> void:
 			ruckel.schalten(not ruckel.an)
 			main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
-	haenger.settings(k)
+	haenger.settings(main.guistil.blatt(main.overlay_body) if main.mobile else k)

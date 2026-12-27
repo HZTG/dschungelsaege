@@ -462,6 +462,9 @@ func lauf(delta: float) -> void:
 			misch_t = -1.0
 	if zust == "wartet":
 		wart -= delta
+		for s in sitze.keys():  # gegangen: sonst rennt er leer los
+			if main._player(s) == null:
+				sitze.erase(s)
 		if wart <= 0.0 and multiplayer.is_server():
 			sp.fx.rpc(z, "w_los" if not sitze.is_empty() else "w_ende", [sitze])
 	elif zust == "rennt":

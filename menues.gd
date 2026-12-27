@@ -292,11 +292,8 @@ func ladebild() -> void:
 				return
 		ab = Time.get_ticks_msec()
 		main.netze.speicher_lesen()
-		if main.mobile:  # Runde 203: ruhig muss es erst am Ende sein, bis dahin zählt jede Sekunde
-			for i in 3:
-				await _lade_bild(45.0)
-		else:
-			await _lade_ruhig(ab, 45.0)
+		for i in 3:  # Runde 203: ruhig muss es erst am Ende sein, bis dahin zählt jede Sekunde
+			await _lade_bild(45.0)
 		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
 			await get_tree().create_timer(1.0).timeout
 		_welt_aufraeumen()
@@ -314,6 +311,31 @@ func ladebild() -> void:
 	var tw := bg.create_tween()
 	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)
+
+
+## Zurück ins Hauptmenü: die Welt wird neu gebaut, das Bild steht so lange still. Dann lieber das Titelbild als ein eingefrorenes Spiel
+func zurueckbild() -> void:
+	if headless:
+		return
+	var cl := CanvasLayer.new()
+	cl.layer = 130
+	cl.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(cl)
+	var titel := TextureRect.new()
+	titel.texture = load("res://ui/titel.jpg")
+	titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	titel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(titel)
+	var l: Label = main._lbl(titel, roundi(get_viewport().get_visible_rect().size.y * 0.045), Color(1, 0.95, 0.85))
+	l.text = "Das Hauptmenü kommt gleich ..."
+	l.add_theme_constant_override("outline_size", 14)
+	l.add_theme_color_override("font_outline_color", Color(0.16, 0.08, 0.03))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -get_viewport().get_visible_rect().size.y * 0.12
+	for i in 3:  # erst wenn das Bild wirklich zu sehen ist
+		await get_tree().process_frame
 
 
 var lade_balken: ProgressBar
@@ -357,9 +379,9 @@ func _welt_aufraeumen() -> void:
 			if main.funktionen:
 				main.funktionen.zonenleute.ort(z)
 			await get_tree().process_frame
+	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else main.netze.SCHRITT_EILIG  # vor dem Warten: ein Durchgang aus dem Menü läuft sonst mit 1,5 ms je Bild zu Ende
 	while main.perf_laeuft:
 		await get_tree().process_frame
-	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else 14000  # am Handy zählt, dass es fertig wird
 	await main.perf_tune()
 	main.perf_us = 1500
 	await main.netze.laden(_modelle if main.mobile else Callable())

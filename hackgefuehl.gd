@@ -196,6 +196,7 @@ var spaene_i := 0
 func _stoff() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true  # Späne und Laub in den gleichen Farben wie der Baum
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -691,6 +692,8 @@ func zahl(pos: Vector3, text: String, c: Color, size: int) -> void:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
 		l.outline_size = 14
+		if main.font_bold:  # Runde 211: hier stand die Schrift vom Rechner statt die vom Spiel
+			l.font = main.font_bold
 		main.add_child(l)
 		z_l.append(l)
 		z_t.append(0.0)
@@ -706,6 +709,9 @@ func zahl(pos: Vector3, text: String, c: Color, size: int) -> void:
 	l.scale = Vector3.ONE * 0.3
 	l.visible = true
 	z_t[z_i] = 0.0
+	var lp: Node3D = main.local_player
+	if lp and lp.first_person and Vector2(pos.x - lp.global_position.x, pos.z - lp.global_position.z).length() < 0.6:
+		pos = lp.cam.global_transform * Vector3(0, 0.35, -3.2)  # über dem eigenen Kopf sieht man in der Ich-Sicht nichts
 	z_pos[z_i] = pos + Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))
 	l.global_position = z_pos[z_i]
 

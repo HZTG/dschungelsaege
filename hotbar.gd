@@ -34,12 +34,13 @@ func bauen() -> void:
 	bar.offset_top = -HOCH - 12
 	bar.offset_bottom = -12
 	bar.visible = false
+	bar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # verkleinerte Bilder waren sonst körnig
 	bar.draw.connect(_malen)
 	bar.gui_input.connect(_klick)
 	main.ui_root.add_child(bar)
 	if not main.mobile:  # am PC: zwischen die Tasten unten links und die Minikarte
 		bar.pivot_offset = Vector2(FELDER * BREIT * 0.5, HOCH)
-		var passt := func(): bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 716.0) / (FELDER * BREIT), 0.6, 1.0)
+		var passt := func(): bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 768.0) / (FELDER * BREIT), 0.6, 1.0)
 		main.ui_root.resized.connect(passt)
 		passt.call()
 
@@ -172,6 +173,8 @@ func item_dran() -> String:
 
 ## Taste 1 bis 9. true = war für die Leiste
 func taste(event: InputEvent) -> bool:
+	if main.overlay_kind != "" or main.build_mode:  # hinter dem Fenster oder mit dem Hammer in der Hand wechselt man nichts heimlich
+		return false
 	if main.funktionen and main.funktionen.gitarre.taste(event):
 		return true
 	for i in FELDER:
@@ -365,14 +368,13 @@ func _malen() -> void:
 			r.position.y -= sin(h * PI) * 12.0
 		if i == wahl:
 			r = r.grow(3)
-		bar.draw_style_box(main.guistil.leiste_sb(i == wahl), r)
 		var belegt := voll(i)
+		bar.draw_style_box(main.guistil.leiste_sb(i == wahl) if belegt or i == wahl else main.guistil.leer_sb(), r)
 		var bild := _bild(i)
 		if bild:
-			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if belegt else Color(0.25, 0.22, 0.2, 0.55))
-		if not main.mobile:  # am Handy tippt man das Feld an
-			bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
-			bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
+			main.guistil.bild_eng(bar, bild, r.grow(-8.0), Color.WHITE if belegt else Color(0.4, 0.36, 0.32, 0.45))
+		if not main.mobile and belegt:  # am Handy tippt man das Feld an
+			main.guistil.kappe(bar, r.position + Vector2(-4, -5), str(i + 1))
 		if i >= ERSTE and belegt and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
 			var br: float = (r.size.x - 14.0) * main.rauchen.rest(main._my_id())
 			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, r.size.x - 14, 4), Color(0.1, 0.05, 0.02, 0.7))
