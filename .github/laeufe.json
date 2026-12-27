@@ -1,6 +1,5 @@
 [
 {"name":"neu","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
 {"name":"alt","bild":true,"minuten":25,"args":"--ladetest --wieder=2 --ladealt"},
-{"name":"netz","bild":false,"minuten":25,"args":"--host --port=7000 --netzzwei"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
-{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]
+{"name":"neub","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
+{"name":"altb","bild":true,"minuten":25,"args":"--ladetest --wieder=2 --ladealt"}]

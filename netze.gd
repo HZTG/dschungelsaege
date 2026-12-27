@@ -365,7 +365,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		if t.zeilen.size() == t.mesh.get_surface_count():
 			neue.append(t)
 	for a in flaechen:
-		if verteilt and (not eilig or not main.mobile or Time.get_ticks_usec() > ende):
+		if verteilt and (not eilig or ("--ladealt" in OS.get_cmdline_user_args()) or Time.get_ticks_usec() > ende):
 			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		_netz_flaeche(netz, a, flaechen[a])
