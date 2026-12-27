@@ -6169,7 +6169,7 @@ func _update_hud(delta: float) -> void:
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
-		ziel_takt = ZIEL_TAKT
+		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis()
 		if neu != prompt_label.text:

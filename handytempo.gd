@@ -162,6 +162,9 @@ func sicht() -> void:
 ## mit Laufen, Hacken oder Zielen zu tun.
 const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
 	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
+const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck"]
+const CAMP_WEIT := 130.0
 
 
 var gesucht := false
@@ -173,13 +176,14 @@ func takten(delta: float) -> void:
 		for n: Node in main.find_children("*", "", true, false):
 			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
 				n.set_process(false)
-				gebremst.append([n, 0.0])
+				gebremst.append([n, 0.0, (n.get_script() as Script).resource_path.get_file().get_basename() in NUR_CAMP])
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
+	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
 		g[1] += delta
-		if (i + bild_nr) % jedes == 0:
+		if g[1] >= 0.1 if weg and g[2] else (i + bild_nr) % jedes == 0:
 			if is_instance_valid(g[0]) and g[0].can_process():
 				g[0]._process(g[1])
 			g[1] = 0.0
