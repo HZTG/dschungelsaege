@@ -1,1 +1,1 @@
-[{"name":"g1","bild":true,"minuten":9,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_br_bank,b_br_schaukel,b_schlitten,b_laster_vorn"},{"name":"g2","bild":true,"minuten":9,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_wal,b_kaefer,b_banane2"}]
+[{"name":"h1","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_schlitten,b_laster,b_laster_vorn"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"}]
