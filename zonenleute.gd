@@ -4,12 +4,16 @@ extends Node
 ## bei der Figur brennt für immer eine Laterne. Aufgestellte Sachen (Vogelhäuser, Laternen, Schilder) bleiben stehen.
 ## Plätze werden gesucht (natürliche Lücken zwischen den Bäumen), es wird nichts gerodet. Gebaut wird nur in der Nähe.
 ## Daten: main.prog.zq {"<zone>": [Schritt, Anzahl, Bits der erledigten Dinge]}
+## Runde 207, alte Freunde: ab Runde 2 stehen in main.prog.zf {"<zone>": [wie oben]} drei oder vier Leute, die noch eine kurze neue Aufgabe
+## haben (zonentexte.FREUNDE). Sie kommt dran, sobald die eigene Geschichte fertig ist. Jede neue Runde fängt zf neu an, zq bleibt.
 
 var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
 const LEUTE: Array = preload("res://zonentexte.gd").LEUTE
+const FREUNDE: Dictionary = preload("res://zonentexte.gd").FREUNDE
+const WECHSEL: Array = preload("res://zonentexte.gd").WECHSEL
 const PLAUSCH: Dictionary = preload("res://zonenplausch.gd").PLAUSCH
 const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
@@ -37,15 +41,67 @@ func fertig(z: int) -> bool:
 	return int(daten(z)[0]) >= LEUTE[z].s.size()
 
 
+## Dieser Freund hat in dieser Runde eine neue Aufgabe (offen oder schon geschafft) und seine erste Geschichte ist fertig
+func freund(z: int) -> bool:
+	return fertig(z) and FREUNDE.has(z) and main.prog.get("zf", {}).has(str(z))
+
+
+## Er wartet gerade auf Hilfe
+func ruft(z: int) -> bool:
+	return freund(z) and not zu_ende(z)
+
+
+## Was gerade gilt: seine Geschichte oder die neue Aufgabe
+func texte(z: int) -> Dictionary:
+	return FREUNDE[z] if freund(z) else LEUTE[z]
+
+
+func stand(z: int) -> Array:
+	return main.prog.zf[str(z)] if freund(z) else daten(z)
+
+
+func zu_ende(z: int) -> bool:
+	return int(stand(z)[0]) >= texte(z).s.size()
+
+
+## Host: neue Runde, andere Leute melden sich
+func neue_runde() -> void:
+	main.prog["zf"] = {}
+	if main.season >= 2:
+		for z in WECHSEL[(main.season - 2) % WECHSEL.size()]:
+			main.prog.zf[str(z)] = [0, 0, 0]
+
+
+## Wo die Sachen für diesen Schritt liegen. Die neue Aufgabe hat eigene Stellen, an den alten stehen noch Laternen und Schilder
+func stellen(z: int) -> Array:
+	return freund_orte(z) if freund(z) else ort(z).d
+
+
+func freund_orte(z: int) -> Array:
+	var o := ort(z)
+	if not o.has("f"):
+		o["f"] = []
+		var rng := RandomNumberGenerator.new()
+		rng.seed = z * 131 + 7
+		for v in 400:
+			if o.f.size() >= 4:
+				break
+			var w := rng.randf() * TAU
+			var p: Vector3 = o.p + Vector3(cos(w), 0, sin(w)) * rng.randf_range(12.0, 30.0 + v * 0.06)
+			if _frei(p, 0.6, z) and (o.f + o.d).all(func(x): return p.distance_to(x) > 5.0):
+				o.f.append(p)
+	return o.f
+
+
 ## Geschichte fertig: das Dankeschön, danach bei jedem Besuch der nächste Satz
 func danach(z: int) -> String:
 	var n: int = besuche.get(z, 0) % (PLAUSCH[z].size() + 1)
-	return LEUTE[z].dank if n == 0 else PLAUSCH[z][n - 1]
+	return texte(z).dank if n == 0 else PLAUSCH[z][n - 1]
 
 
 ## aktueller Schritt [Art, Werte, Text] oder []
 func schritt(z: int) -> Array:
-	return [] if fertig(z) else LEUTE[z].s[int(daten(z)[0])]
+	return [] if zu_ende(z) else texte(z).s[int(stand(z)[0])]
 
 
 func _art(z: int) -> String:
@@ -163,14 +219,14 @@ func frei_halten(p: Vector3) -> bool:
 
 ## Wo geht es weiter? Der Vogel fliegt voraus
 func _zeig_naechstes(z: int) -> void:
-	var o := ort(z)
 	var best := Vector3.INF
 	if _art(z) == "orte":
+		var d := stellen(z)
 		for i in int(schritt(z)[1].n):
-			if int(daten(z)[2]) & (1 << i) == 0 and i < o.d.size() and (best == Vector3.INF or main._flat(main.local_player.global_position).distance_to(o.d[i]) < main._flat(main.local_player.global_position).distance_to(best)):
-				best = o.d[i]
+			if int(stand(z)[2]) & (1 << i) == 0 and i < d.size() and (best == Vector3.INF or main._flat(main.local_player.global_position).distance_to(d[i]) < main._flat(main.local_player.global_position).distance_to(best)):
+				best = d[i]
 	elif _art(z) == "rennen":
-		best = o.z
+		best = ort(z).z
 	if best != Vector3.INF:
 		fk.wegvogel.zeig(best)
 
@@ -183,6 +239,9 @@ func _nah(s: int, p: Vector3, r: float) -> bool:
 
 
 func _setzen(z: int, d: Array) -> void:
+	if freund(z):
+		main.prog.zf[str(z)] = d
+		return
 	var q: Dictionary = main.prog.get("zq", {})
 	q[str(z)] = d
 	main.prog["zq"] = q
@@ -190,31 +249,38 @@ func _setzen(z: int, d: Array) -> void:
 
 ## ein Schritt ist geschafft
 func _weiter(s: int, z: int) -> void:
-	_setzen(z, [int(daten(z)[0]) + 1, 0, 0])
+	var neu := freund(z)
+	_setzen(z, [int(stand(z)[0]) + 1, 0, 0])
 	fk.erfahrung.geben(s, "hilfe")
-	if fertig(z):
+	if neu and zu_ende(z):
+		var m: float = main.zone_value(int(main.unlocked_zone)) * GELD * main.lohn_mult()
+		var l: Array = FREUNDE[z].lohn
+		main.money += m
+		main._give_alle({l[0]: l[1]})
+		main._send_team(0, "%s lacht wieder, dank %s! +%s Geld und %d %s für jeden." % [LEUTE[z].n, main._pname(s), main.fmt(m), l[1], main.sache(l[0], l[1])])
+	elif not neu and fertig(z):
 		var m: float = main.zone_value(int(main.unlocked_zone)) * GELD * main.lohn_mult()
 		main.money += m
 		main._give_alle({"harz": 2})
 		main._send_team(0, "%s ist glücklich, dank %s! Geschichte von Zone %d geschafft: +%s Geld und 2 Harz für jeden." % [LEUTE[z].n, main._pname(s), z, main.fmt(m)])
 	main.sync_prog.rpc(main.prog)
-	schritt_fx.rpc(z)
+	schritt_fx.rpc(z, neu)
 
 
 @rpc("authority", "call_local", "reliable")
-func schritt_fx(z: int) -> void:
+func schritt_fx(z: int, ein_freund: bool) -> void:
 	if headless or not gebaut.has(z):
 		return
 	var p: Vector3 = ort(z).p + Vector3(0, 2.0, 0)
 	main.chips(p, Color(1, 0.85, 0.3), 18)
 	main.play_sfx("klingel", p, -2.0, 1.2)
-	_sagen(z, LEUTE[z].dank if fertig(z) else schritt(z)[2])
+	_sagen(z, LEUTE[z].dank if not ein_freund and fertig(z) else texte(z).dank if zu_ende(z) else schritt(z)[2])
 
 
 ## Mit der Figur reden: Zeit, Sachen abgeben, Blatt zeigen, Rätsel, Lauf starten
 @rpc("any_peer", "call_local", "reliable")
 func req_reden(z: int, antwort: int) -> void:
-	if not multiplayer.is_server() or z < 1 or z > mini(main.unlocked_zone, LEUTE.size() - 1) or fertig(z):
+	if not multiplayer.is_server() or z < 1 or z > mini(main.unlocked_zone, LEUTE.size() - 1) or zu_ende(z):
 		return
 	var s: int = main._sender()
 	if not _nah(s, ort(z).p, 8.0):
@@ -255,12 +321,13 @@ func req_ding(z: int, i: int) -> void:
 		return
 	var s: int = main._sender()
 	var n := int(schritt(z)[1].n)
-	var d := daten(z)
-	if i < 0 or i >= mini(n, ort(z).d.size()) or int(d[2]) & (1 << i) or not _nah(s, ort(z).d[i], 6.0):
+	var d := stand(z)
+	var wo := stellen(z)
+	if i < 0 or i >= mini(n, wo.size()) or int(d[2]) & (1 << i) or not _nah(s, wo[i], 6.0):
 		return
 	_setzen(z, [int(d[0]), int(d[1]) + 1, int(d[2]) | (1 << i)])
-	ding_fx.rpc(ort(z).d[i])
-	if int(d[1]) + 1 >= mini(n, ort(z).d.size()):
+	ding_fx.rpc(wo[i])
+	if int(d[1]) + 1 >= mini(n, wo.size()):
 		main._tell(s, "Alle erledigt! %s freut sich." % LEUTE[z].n)
 		_weiter(s, z)
 	else:
@@ -300,6 +367,9 @@ func ereignis(s: int, art: String) -> void:
 
 
 func _host_tick(delta: float) -> void:
+	if main.season >= 2 and not main.prog.has("zf"):  # Spielstand von vor Runde 207, mitten in einer Runde
+		neue_runde()
+		main.sync_prog.rpc(main.prog)
 	for s in laeufe.keys():
 		var z: int = laeufe[s][0]
 		laeufe[s][1] = float(laeufe[s][1]) - delta
@@ -343,7 +413,7 @@ func _process(delta: float) -> void:
 		_bewegen(z, delta)
 	var t := target(Vector3.ZERO)
 	if not t.is_empty() and t[0] == "reden":
-		fk.karte(ort(t[1]).p + Vector3(0, 2.7, 0), "pc_beet", "[b]%s[/b]\n%s" % [LEUTE[t[1]].n, "Geschichte geschafft" if fertig(t[1]) else "Schritt %d von %d" % [int(daten(t[1])[0]) + 1, LEUTE[t[1]].s.size()]])
+		fk.karte(ort(t[1]).p + Vector3(0, 2.7, 0), "pc_beet", "[b]%s[/b]\n%s" % [LEUTE[t[1]].n, ("Wieder glücklich" if freund(t[1]) else "Geschichte geschafft") if zu_ende(t[1]) else "Schritt %d von %d" % [int(stand(t[1])[0]) + 1, texte(t[1]).s.size()]])
 
 
 func _nahe_zonen() -> void:
@@ -363,10 +433,14 @@ func _nahe_zonen() -> void:
 			_dinge(z)
 	if hier != letzte_zone and main._dist_c(pp) < main.ZR[main.MAX_ZONE]:  # Mine und Inseln liegen weit draußen, zone_at sagt dort 25
 		letzte_zone = hier
-		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
-			gezeigt[hier] = true
+		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not zu_ende(hier) and not gezeigt.has([hier, main.season]) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
+			gezeigt[[hier, main.season]] = true
 			fk.wegvogel.zeig(ort(hier).p)
-			main.notify_local("%s wartet hier auf dich. Folge dem bunten Vogel!" % LEUTE[hier].n)
+			if freund(hier):
+				main.play_sfx("klingel", null, -4.0, 1.1)
+				main.notify_local(tr(FREUNDE[hier].ruf) + " " + tr("Folge dem bunten Vogel!"))
+			else:
+				main.notify_local("%s wartet hier auf dich. Folge dem bunten Vogel!" % LEUTE[hier].n)
 
 
 func _figur(z: int) -> void:
@@ -403,7 +477,7 @@ func _sagen(z: int, text: String) -> void:
 func _dinge(z: int) -> void:
 	var g: Dictionary = gebaut[z]
 	(g.licht as OmniLight3D).light_energy = 1.6 if main.is_night() else 0.5
-	var sig := str(daten(z))
+	var sig := str([daten(z), stand(z)])
 	if sig == g.sig:
 		return
 	g.sig = sig
@@ -411,18 +485,24 @@ func _dinge(z: int) -> void:
 	for d in g.dinge:
 		d.queue_free()
 	g.dinge = []
-	var o := ort(z)
-	for s in LEUTE[z].s.size():
-		var st: Array = LEUTE[z].s[s]
-		var jetzt: bool = int(daten(z)[0]) == s
+	_dinge_von(z, LEUTE[z].s, daten(z), ort(z).d)
+	if freund(z):
+		_dinge_von(z, FREUNDE[z].s, stand(z), freund_orte(z))
+
+
+func _dinge_von(z: int, schritte: Array, d: Array, wo: Array) -> void:
+	var g: Dictionary = gebaut[z]
+	for s in schritte.size():
+		var st: Array = schritte[s]
+		var jetzt: bool = int(d[0]) == s
 		if st[0] == "orte":
 			var gesetzt: bool = st[1].get("setzen", false)
-			for i in mini(int(st[1].n), o.d.size()):
-				var weg: bool = int(daten(z)[0]) > s or (jetzt and int(daten(z)[2]) & (1 << i) != 0)
+			for i in mini(int(st[1].n), wo.size()):
+				var weg: bool = int(d[0]) > s or (jetzt and int(d[2]) & (1 << i) != 0)
 				if (weg and gesetzt) or (jetzt and not weg):
-					_ding(g, st[1].m if weg or not gesetzt else "Erdhaufen", o.d[i], i, not gesetzt)
+					_ding(g, st[1].m if weg or not gesetzt else "Erdhaufen", wo[i], i, not gesetzt)
 		elif st[0] == "rennen" and jetzt:
-			_ding(g, "Rennfahne", o.z, 0, false)
+			_ding(g, "Rennfahne", ort(z).z, 0, false)
 
 
 func _ding(g: Dictionary, mesh: String, p: Vector3, i: int, lebt: bool) -> void:
@@ -444,13 +524,13 @@ func _bewegen(z: int, delta: float) -> void:
 	var nah := d.length() < 11.0
 	k.rotation.y = lerp_angle(k.rotation.y, atan2(-d.x, -d.z) if nah else float(ort(z).ry), minf(1.0, delta * 4.0))
 	k.scale.y = 1.0 + sin(t * 2.0 + z) * 0.012
-	var winkt: bool = nah and (float(g.ruf) > 3.0 or not fertig(z)) and d.length() > 3.0
+	var winkt: bool = nah and (float(g.ruf) > 3.0 or not zu_ende(z)) and d.length() > 3.0
 	(g.arm as Node3D).rotation.z = lerpf((g.arm as Node3D).rotation.z, 2.5 + sin(t * 8.0) * 0.35 if winkt else 0.06 + sin(t * 1.5) * 0.05, minf(1.0, delta * 8.0))
 	if nah and not g.gegruesst:
 		g.gegruesst = true
-		if fertig(z):
+		if zu_ende(z):
 			besuche[z] = int(besuche.get(z, absi(main.funktionen.camp_tag().hash()))) + 1  # neuer Tag, anderer Anfang
-		_sagen(z, danach(z) if fertig(z) else LEUTE[z].g)
+		_sagen(z, danach(z) if zu_ende(z) else texte(z).g)
 	elif d.length() > 30.0:
 		g.gegruesst = false
 	g.ruf = maxf(0.0, float(g.ruf) - delta)
@@ -470,8 +550,9 @@ func target(_pos: Vector3) -> Array:
 		if fk.schaut(o.p + Vector3(0, 1.0, 0), 4.0, 0.8):
 			return ["reden", z]
 		if _art(z) == "orte":
-			for i in mini(int(schritt(z)[1].n), o.d.size()):
-				if int(daten(z)[2]) & (1 << i) == 0 and fk.schaut(o.d[i] + Vector3(0, 0.3, 0), 3.4, 0.72):
+			var d := stellen(z)
+			for i in mini(int(schritt(z)[1].n), d.size()):
+				if int(stand(z)[2]) & (1 << i) == 0 and fk.schaut(d[i] + Vector3(0, 0.3, 0), 3.4, 0.72):
 					return ["ding", z, i]
 	return []
 
@@ -490,8 +571,8 @@ func use(t: Array) -> void:
 
 
 func _aufgabe(z: int, i: int) -> String:
-	var w: Dictionary = LEUTE[z].s[i][1]
-	match str(LEUTE[z].s[i][0]):
+	var w: Dictionary = texte(z).s[i][1]
+	match str(texte(z).s[i][0]):
 		"reden":
 			return "Bei Nacht wiederkommen" if w.wann == "nacht" else "Bei Sonnenaufgang wiederkommen"
 		"orte":
@@ -518,16 +599,20 @@ func fenster(o: Control) -> void:
 		return
 	main.overlay_title.text = str(LEUTE[z].n).to_upper()
 	var c: VBoxContainer = g.blatt(o, "card_max")
-	g.absatz(c, "\"%s\"" % (danach(z) if fertig(z) else schritt(z)[2]), 20)
-	if not fertig(z):
+	g.absatz(c, "\"%s\"" % (danach(z) if zu_ende(z) else schritt(z)[2]), 20)
+	if not zu_ende(z):
 		_tun(c, z)
 	g.leiste(o, "Aufgaben in Zone %d" % z)
 	c = g.blatt(o)
-	for i in LEUTE[z].s.size():
-		var nr := int(daten(z)[0])
+	for i in texte(z).s.size():
+		var nr := int(stand(z)[0])
 		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.5, 0.42, 0.32)), i == nr)
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
+	if freund(z):
+		var l: Array = FREUNDE[z].lohn
+		g.kachel(o, "item_" + l[0], main.guistil.GOLD, "Geschafft!" if zu_ende(z) else "Belohnung am Ende", "Danke, dass du noch einmal gekommen bist." if zu_ende(z) else "Geld und %d %s" % [l[1], main.sache(l[0], l[1])], [])
+		return
 	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Harz", [])
 
 
@@ -545,7 +630,7 @@ func _tun(c: Control, z: int) -> void:
 			main._btn(c, "Da bin ich!" if ok else ("Es ist noch hell" if w.wann == "nacht" else "Erst bei Sonnenaufgang"), ok, func(): req_reden.rpc_id(1, z, -1))
 		"orte":
 			_zeig_naechstes(z)
-			hin.call("Erledigt: %d von %d.  Draußen zeigt dir ein bunter Vogel das nächste." % [int(daten(z)[1]), int(w.n)])
+			hin.call("Erledigt: %d von %d.  Draußen zeigt dir ein bunter Vogel das nächste." % [int(stand(z)[1]), int(w.n)])
 		"rennen":
 			hin.call("Ein bunter Vogel fliegt voraus bis zur roten Fahne.")
 			main._btn(c, "Auf die Plätze, los!", true, func():
@@ -564,7 +649,7 @@ func _tun(c: Control, z: int) -> void:
 			for i in w.a.size():
 				main._btn(c, str(w.a[i]), true, func(): req_reden.rpc_id(1, z, i))
 		"foto":
-			hin.call(_aufgabe(z, int(daten(z)[0])))
+			hin.call(_aufgabe(z, int(stand(z)[0])))
 		"dick":
 			hin.call("Dicke Bäume heißen auch so, wenn du sie anschaust.")
 		"tanz":
@@ -604,73 +689,111 @@ func selbsttest() -> Array:
 	for z in range(1, LEUTE.size()):  # jede Geschichte einmal ganz durchspielen
 		if LEUTE[z].s.size() < 3 or LEUTE[z].s.size() > 4:
 			f.append("zq%d schritte" % z)
-		for i in LEUTE[z].s.size():
-			var st := schritt(z)
-			var w: Dictionary = st[1]
-			pl.global_position = ort(z).p
-			match str(st[0]):
-				"reden":
-					main.day_time = 0.6
-					req_reden(z, -1)
-					if int(daten(z)[0]) != i:
-						f.append("zq%d zu früh" % z)
-					main.day_time = 0.95 if w.wann == "nacht" else 0.3
-					req_reden(z, -1)
-				"orte":
-					for k in int(w.n):
-						pl.global_position = ort(z).d[k]
-						req_ding(z, k)
-						req_ding(z, k)
-				"foto":
-					ereignis(1, "foto_" + str(w.motiv[0]))
-				"bring":
-					main.inv[1] = {}
-					req_reden(z, -1)
-					if int(daten(z)[0]) != i or not main.ITEMS.has(w.item):
-						f.append("zq%d geschenkt" % z)
-					main.inv[1] = {w.item: int(w.n)}
-					req_reden(z, -1)
-				"blatt":
-					main.prog["blatt"][main._pname(1)] = {str(z): 1}
-					req_reden(z, -1)
-				"dick":
-					for t in main.t_pos.size():
-						if main.t_zone[t] == z and main.t_size[t] == 2:
-							on_fell(1, t)
-							break
-				"raetsel":
-					req_reden(z, (int(w.r) + 1) % 3)
-					if int(daten(z)[0]) != i:
-						f.append("zq%d falsch geraten" % z)
-					req_reden(z, int(w.r))
-				"rennen":
-					req_reden(z, -1)
-					pl.global_position = ort(z).z
-					_host_tick(0.1)
-				"tanz":
-					var gibt := false
-					for e in main.EMOTES:
-						gibt = gibt or e[1] == w.e
-					if not gibt:
-						f.append("zq%d geste %s" % [z, w.e])
-					pl.emote_kind = w.e
-					pl.emote_t = 1.0
-					_host_tick(0.1)
-					pl.emote_t = 0.0
-			if int(daten(z)[0]) != i + 1:
-				f.append("zq%d hängt bei %d %s" % [z, i, st[0]])
-				break
+		f.append_array(_durchspielen(z))
+	var zf = main.prog.get("zf")
+	var saison: int = main.season
+	var dran := []
+	for runde in [2, 3, 4, 5]:  # alte Freunde: in vier Runden kommt jeder aus Zone 13 bis 25 genau einmal dran
+		main.season = runde
+		neue_runde()
+		main.prog["zf"] = JSON.parse_string(JSON.stringify(main.prog.zf))
+		var n := range(1, LEUTE.size()).filter(ruft)
+		dran.append_array(n)
+		if n.size() < 3 or n.size() > 4:
+			f.append("freunde Runde %d: %s" % [runde, n])
+		for z in n:
+			if freund_orte(z).size() < 4 or not main.ITEMS.has(FREUNDE[z].lohn[0]):
+				f.append("freund %d plätze %d" % [z, freund_orte(z).size()])
+			f.append_array(_durchspielen(z))
+			if ruft(z) or not fertig(z) or main.hat(1, FREUNDE[z].lohn[0]) < int(FREUNDE[z].lohn[1]) or danach(z) == "":
+				f.append("freund %d ende" % z)
+	dran.sort()
+	if dran != range(13, 26):
+		f.append("freunde dran %s" % [dran])
+	main.season = 1
+	neue_runde()
+	if range(1, LEUTE.size()).any(freund):
+		f.append("freunde schon in Runde 1")
+	main.season = saison
+	if zf == null:
+		main.prog.erase("zf")
+	else:
+		main.prog["zf"] = zf
 	pl.global_position = pos0
 	main.day_time = tag
 	main.unlocked_zone = uz
 	main.money = geld
 	main.inv[1] = inv_alt
 	laeufe.clear()
+	besuche.clear()
 	for e in [["zq", alt], ["blatt", bl]]:
 		if e[1] == null:
 			main.prog.erase(e[0])
 		else:
 			main.prog[e[0]] = e[1]
+	return f
+
+
+## Alle Schritte, die gerade offen sind, wie ein Spieler
+func _durchspielen(z: int) -> Array:
+	var f := []
+	var pl: Node3D = main._player(1)
+	for i in texte(z).s.size():
+		var st := schritt(z)
+		var w: Dictionary = st[1]
+		pl.global_position = ort(z).p
+		match str(st[0]):
+			"reden":
+				main.day_time = 0.6
+				req_reden(z, -1)
+				if int(stand(z)[0]) != i:
+					f.append("zq%d zu früh" % z)
+				main.day_time = 0.95 if w.wann == "nacht" else 0.3
+				req_reden(z, -1)
+			"orte":
+				for k in int(w.n):
+					pl.global_position = stellen(z)[k]
+					req_ding(z, k)
+					req_ding(z, k)
+			"foto":
+				ereignis(1, "foto_" + str(w.motiv[0]))
+			"bring":
+				main.inv[1] = {}
+				req_reden(z, -1)
+				if int(stand(z)[0]) != i or not main.ITEMS.has(w.item):
+					f.append("zq%d geschenkt" % z)
+				main.inv[1] = {w.item: int(w.n)}
+				req_reden(z, -1)
+			"blatt":
+				main.prog["blatt"][main._pname(1)] = {str(z): 1}
+				req_reden(z, -1)
+			"dick":
+				for t in main.t_pos.size():
+					if main.t_zone[t] == z and main.t_size[t] == 2:
+						on_fell(1, t)
+						break
+			"raetsel":
+				req_reden(z, (int(w.r) + 1) % 3)
+				if int(stand(z)[0]) != i:
+					f.append("zq%d falsch geraten" % z)
+				req_reden(z, int(w.r))
+			"rennen":
+				req_reden(z, -1)
+				pl.global_position = ort(z).z
+				_host_tick(0.1)
+			"tanz":
+				var gibt := false
+				for e in main.EMOTES:
+					gibt = gibt or e[1] == w.e
+				if not gibt:
+					f.append("zq%d geste %s" % [z, w.e])
+				pl.emote_kind = w.e
+				pl.emote_t = 1.0
+				_host_tick(0.1)
+				pl.emote_t = 0.0
+		if int(stand(z)[0]) != i + 1:
+			f.append("zq%d hängt bei %d %s" % [z, i, st[0]])
+			break
 	return f
 
 
@@ -704,6 +827,27 @@ func posen() -> void:
 		ma._pose(o.p + v * 4.0 + Vector3(0, 0.2, 0), o.p, -0.12)
 		await get_tree().create_timer(2.0).timeout
 		use(["reden", 5])
+		await get_tree().create_timer(1.0).timeout])
+	for z in [20, 13]:
+		ma.shot_posen.append(["leute_freund%d" % z, func():
+			ma.open_overlay("")
+			ma.unlocked_zone = 25
+			ma.season = 2
+			ma.day_time = 0.45
+			ma.prog["zq"] = {str(z): [9, 0, 0]}
+			ma.prog["zf"] = {str(z): [0, 0, 0]}
+			var o := ort(z)
+			var v := Vector3(-sin(o.ry), 0, -cos(o.ry))
+			ma._pose(o.p + v * 4.2 + Vector3(0, 0.2, 0), o.p, -0.12)
+			ma.build_all_near(o.p)
+			await get_tree().create_timer(3.0).timeout])
+	ma.shot_posen.append(["leute_freund_ding", func():
+		var p: Vector3 = freund_orte(13)[0]
+		ma._pose(p + (ort(13).p - p).normalized() * 3.0 + Vector3(0, 0.3, 0), p, -0.3)
+		ma.build_all_near(p)
+		await get_tree().create_timer(3.0).timeout])
+	ma.shot_posen.append(["leute_freund_fenster", func():
+		use(["reden", 13])
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["leute_zu", func(): ma.open_overlay("")])
 	ma.shot_posen.append(["leute_reihe", func():  # alle 25 nebeneinander (nur Kontrollbild)

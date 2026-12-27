@@ -219,6 +219,14 @@ func fenster(body: Node) -> void:
 	g.hinweis(body, "%d von %d geheimen Orten in dieser Runde gefunden." % [e.zahl_gefunden(), e.plaetze().size()])
 	if main.season < 2:
 		return
+	var zl: Node = main.funktionen.zonenleute
+	var freunde: Array = main.prog.get("zf", {}).keys().map(func(k): return int(k)).filter(zl.freund)
+	if not freunde.is_empty():  # Runde 207
+		g.leiste(body, "Alte Freunde melden sich")
+		r = g.raster(body)
+		for z in freunde:
+			var da: bool = zl.zu_ende(z)
+			g.kachel(r, "zl_%d" % z, g.GOLD if da else Color(0.6, 0.55, 0.45), ("✓ " if da else "") + tr(zl.LEUTE[z].n), "Ihr habt geholfen. Jetzt ist die Welt wieder in Ordnung." if da else "Braucht euch in Zone %d noch einmal." % z, [], "card_max" if da else "card")
 	g.leiste(body, "Geschaffte Runden")
 	r = g.raster(body)
 	for i in range(main.season - 1, 0, -1):
