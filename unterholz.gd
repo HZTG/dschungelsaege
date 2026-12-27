@@ -254,6 +254,8 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 		if main.funktionen and z < main.funktionen.zonenleute.LEUTE.size():  # vv-mitte: kein Busch vor der Figur am Weg
 			var o: Dictionary = main.funktionen.zonenleute.ort(z)
 			alle.append_array([[o.p, 1.6], [o.p + Basis(Vector3.UP, o.ry) * Vector3(0, 0, -2.4), 1.8]])
+			if main.funktionen.zonenleute.FREUNDE.has(z):  # Runde 207: kein Fels auf den Suchplätzen der alten Freunde
+				alle.append_array(main.funktionen.zonenleute.freund_orte(z).map(func(p): return [p, 2.2]))
 		if main.draussen and z >= main.draussen.posten.AB_ZONE:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	if main.draussen:  # Update 149

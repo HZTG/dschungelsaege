@@ -431,7 +431,7 @@ func selbsttest() -> Array:
 
 
 func bilder() -> Array:
-	return [["_nach", 0.86, P(8, 7.6, 0.6), Vector3(0, 3.4, 0), 0.1, func():
+	return [["_nach", 0.86, P(6, 11.0, 0.3), Vector3(0, 3.0, 0), 0.08, func():
 		_stell(3)
 		gross = 0.0
 		daten()["wd"] = {"24": [WD_NOETIG, [1, 0]]}
