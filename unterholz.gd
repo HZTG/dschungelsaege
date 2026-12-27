@@ -290,7 +290,8 @@ func _auf_pfad(p: Vector3, pfade: Array, w: float) -> bool:
 	var r: float = main._eucl_c(p)
 	var a := atan2(p.z - main.CENTER.z, p.x - main.CENTER.x)
 	for k in pfade:
-		if absf(wrapf(a - main.trail_angle(k, r), -PI, PI)) * r < w:
+		var steig: float = r * (main.trail_angle(k, r + 0.5) - main.trail_angle(k, r - 0.5))  # weit draußen laufen die Pfade schräg: quer messen (wegfrei.gd)
+		if absf(wrapf(a - main.trail_angle(k, r), -PI, PI)) * r < w * sqrt(1.0 + steig * steig):
 			return true
 	return false
 
