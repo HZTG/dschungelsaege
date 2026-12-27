@@ -1,7 +1,4 @@
 [
-{"name":"ehd","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst --fbgr=1428x640"},
-{"name":"etab","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst,erfinder --fbgr=1280x960"},
-{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --englisch --fensterbild=einst"},
 {"name":"schpc","bild":true,"minuten":25,"args":"--host --port=7000 --schalter"},
 {"name":"schhd","bild":true,"minuten":25,"args":"--host --port=7000 --schalter --mobile"},
 {"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},

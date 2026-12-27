@@ -6215,7 +6215,7 @@ func _update_hud(delta: float) -> void:
 			_kompass_groesse()
 		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
-			info = _clock()
+			info = _clock() if not cfg.show_fps else "%s   ·   %d FPS" % [_clock().left(5), Engine.get_frames_per_second()]  # Runde 211: hier fielen die FPS weg, der Schalter tat am PC nichts
 	info_label.text = info
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
