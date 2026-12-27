@@ -14669,7 +14669,7 @@ func _shot() -> void:
 			elif a == "--u42menu":
 				_ensure_auftraege()
 				prog.stempel = 7
-				prog.pfad.p = 95.0
+				prog.pfad.p = 4.6 * int(prog.pfad.s)
 				prog.pfad.got = 4
 				prog.gross.have = 37
 				inv[1] = {"fisch": 2, "harz": 4, "kokos": 3}
@@ -20864,7 +20864,7 @@ func _migrate_115() -> void:
 		return
 	prog["v115"] = true
 	var pf: Dictionary = prog.get("pfad", {})
-	if not pf.has("got") or not pf.has("jid"):
+	if not pf.is_empty() and (not pf.has("got") or not pf.has("jid")):  # ohne Pfad legt _ensure_auftraege einen neuen an
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
 	var alt := int(prog.get("lvl", 0))
 	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)

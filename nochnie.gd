@@ -7,7 +7,7 @@ const LP := preload("res://lagerplan.gd")
 const ZAHL := 3
 
 
-## [Schlüssel, Bild, Titel, wo es ist, geht das jetzt?, schon gemacht?, Ort in der Welt (INF = überall)]
+## [Schlüssel, Bild, Titel, wo es ist, geht das jetzt?, schon gemacht?, Ort in der Welt (INF = steht noch nicht)]
 static func alle(m: Node) -> Array:
 	var p: Dictionary = m.prog
 	var fk: Node = m.funktionen
@@ -15,14 +15,16 @@ static func alle(m: Node) -> Array:
 	var war := func(k: String) -> bool: return not p.get(k, {}).is_empty()
 	var turm: Dictionary = p.get("bauwerk", {})
 	var foto: Dictionary = p.get("fotowett", {})
+	var mus: Array = fk.musikanten.orte().values()
+	var mu := Vector3.INF if mus.is_empty() else Vector3(mus[0][0], 0, mus[0][1])
 	var a := [
 		["band", "mu_banjo", "Mit der Band spielen", "Vor der Bühne am Lagerfeuer leuchtet ein Platz. Stell dich drauf.", true, war.call("bandheld") or int(p.get("bandlieder", 0)) > 0, fk.bandheld.tafel.global_position if fk.bandheld.tafel else m.FIRE_POS],
 		["stockbrot", "w_feuer", "Stockbrot rösten", "Setz dich abends zwischen die Sitzstämme am Lagerfeuer.", true, war.call("stammplatz"), m.FIRE_POS],
-		["turm", "eck_turm", "Am Aussichtsturm bauen", "Er steht am Rand vom Camp. Bring Stämme zur Bautafel.", true, int(turm.get("stufe", 0)) > 0 or int(turm.get("holz", 0)) > 0, LP.ort("AussichtsTurm")],
+		["turm", "pc_ausguck", "Am Aussichtsturm bauen", "Er steht am Rand vom Camp. Bring Stämme zur Bautafel.", true, int(turm.get("stufe", 0)) > 0 or int(turm.get("holz", 0)) > 0, LP.ort("AussichtsTurm")],
 		["haus", "st2_werkstatt", "Ein eigenes Haus bauen", "Dein Grundstück liegt im Viertel Wohnen. Lade Stämme am Holzstapel ab.", true, p.get("haus", {}).values().any(func(h): return int(h.get("st", 0)) > 0 or int(h.get("holz", 0)) > 0), LP.ort("Grundstueck%d" % maxi(0, m.haus.namen().find(fk.ich())))],
-		["lieder", "mu_trommel", "Einem Musikanten zuhören", "In jeder Zone sitzt einer neben einem Weg. Folge der Musik.", not fk.musikanten.orte().is_empty(), war.call("lieder"), Vector3.INF],
-		["leute", "f_sprechen", "Jemandem im Wald helfen", "In jeder Zone wartet jemand neben einem Weg auf euch.", true, p.get("zq", {}).values().any(func(q): return int(q[0]) > 0), Vector3.INF],
-		["bilder", "f_hoehle", "Eine Höhlenmalerei finden", "Sie sind auf den geheimen Lichtungen im Wald. Die erste liegt in Zone 2.", z >= 2, war.call("bilder"), Vector3.INF],
+		["lieder", "mu_trommel", "Einem Musikanten zuhören", "In jeder Zone sitzt einer neben einem Weg. Folge der Musik.", not fk.musikanten.orte().is_empty(), war.call("lieder"), mu],
+		["leute", "f_sprechen", "Jemandem im Wald helfen", "In jeder Zone wartet jemand neben einem Weg auf euch.", true, p.get("zq", {}).values().any(func(q): return int(q[0]) > 0), fk.zonenleute.ort(1).p],
+		["bilder", "f_hoehle", "Eine Höhlenmalerei finden", "Sie sind auf den geheimen Lichtungen im Wald. Die erste liegt in Zone 2.", z >= 2, war.call("bilder"), m.geschichten.bild_pos(0)],
 		["axtwurf", "wurfbeil", "Äxte auf die Scheibe werfen", "Der Festplatz liegt südöstlich vom Camp, am Rundweg.", z >= 2, war.call("axtwurf"), m.feste.wurf_pos()],
 		["fotos", "ht_foto", "Ein Foto aufhängen", "Die Foto-Wand steht im Viertel Spaß & Feierabend.", m.baustellen.steht("fotowand"), war.call("fotowand"), LP.ort("FotoWand")],
 		["angeln", "item_fisch", "Einen Fisch angeln", "Der Angelteich liegt im Viertel Spaß & Feierabend.", m.baustellen.steht("teich"), m.FISH_TABLE.any(func(f): return p.get("book", {}).has("item_" + str(f[0]))), LP.ort("teich")],
