@@ -697,6 +697,14 @@ func _bericht() -> void:
 	var jobs := []
 	for h in main.prog.get("hw", []):
 		jobs.append("%s L%d" % [main.hw_job(h) if not h.has("exp") else "erkundung", main.hw_lvl(h)])
+	var menge: Dictionary = main.stats.get(main._pname(1), {})
+	var gr: Dictionary = main.prog.get("gross", {})
+	var pfa: Dictionary = main.prog.get("pfad", {})
+	print("SIMBOT MENGE h=%.0f zone=%d baeume=%d holz=%d gross=%d/%d pfad=%.0f von %d" % [uhr / 3600.0, main.unlocked_zone, int(menge.get("baeume", 0)), int(menge.get("holz", 0)),
+		int(gr.get("have", 0)), int(gr.get("n", 0)), float(pfa.get("p", 0.0)), 10 * int(pfa.get("s", main.PFAD_STEP))])
+	gr["day"] = ""  # Runde 209: im Zeitraffer wird es nie Mitternacht, hier gibt es jede Stunde einen neuen Tag
+	pfa["jid"] = -1
+	main._ensure_auftraege()
 	print("SIMBOT VERDIENT h=%.0f gesamt=%.0f preis1=%.2f" % [uhr / 3600.0, float(main.prog.get("earned", 0.0)), main.funktionen.preis(1.0)])
 	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])

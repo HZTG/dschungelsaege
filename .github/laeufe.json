@@ -1,1 +1,1 @@
-[{"name":"tour","bild":true,"minuten":20,"args":"--host --port=7000 --shot --mobile --handybild --spass=bandtour,bandheld --posen=bt_auftritt,bh_bahn,bh_anfang,bh_harz,bh_zusammen"},{"name":"pc","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=bandheld --posen=bh_platz,bh_fenster,bh_bahn,bh_anfang,bh_harz,bh_eigen,bh_seite"}]
+[{"name":"brett","bild":true,"minuten":20,"args":"--host --port=7000 --shot --mobile --handybild --posen=brett"},{"name":"wblick","bild":true,"minuten":20,"args":"--host --port=7000 --shot --wegblick=21,23,24"}]
