@@ -1,6 +1,6 @@
 extends RefCounted
 ## Kontrollbilder für den PC (--shot --pcbild): dieselben Blicke auf vielen Bildschirm-Formen. --pcgr=3840x2160,5120x1440 nur diese,
-## --pcwas=camp,karte nur diese Blicke. Dateien: snap_pc_<Breite>x<Höhe>_<Blick>.png
+## --pcwas=camp,karte nur diese Blicke, --pcrand=60 wie mit Kamera-Loch links (mit --mobile). Dateien: snap_pc_<Breite>x<Höhe>_<Blick>.png
 
 const GROESSEN := ["1280x720", "1920x1080", "2560x1440", "3840x2160", "1920x1200", "2560x1080", "3440x1440", "5120x1440"]
 
@@ -8,11 +8,14 @@ const GROESSEN := ["1280x720", "1920x1080", "2560x1440", "3840x2160", "1920x1200
 static func posen(m: Node, args: PackedStringArray) -> void:
 	var groessen := Array(GROESSEN)
 	var was := []
+	var rand := 0.0
 	for a in args:
 		if a.begins_with("--pcgr="):
 			groessen = Array(a.get_slice("=", 1).split(","))
 		elif a.begins_with("--pcwas="):
 			was = Array(a.get_slice("=", 1).split(","))
+		elif a.begins_with("--pcrand="):
+			rand = float(a.get_slice("=", 1))
 	var auf := func(kind: String, vorher := Callable()) -> Callable:
 		return func():
 			if vorher.is_valid():
@@ -55,5 +58,7 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 					m.cfg.quality = 2
 					m._apply_settings()
 				await m.get_tree().create_timer(0.3).timeout
+				if rand > 0.0:
+					m.rand_setzen(Vector2(rand, 0), Vector2(0, 0))
 				await (blicke[b] as Callable).call()
 				await m.get_tree().create_timer(1.5).timeout])
