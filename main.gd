@@ -5562,6 +5562,8 @@ func _parch_text(n: Node, on_card: bool) -> void:
 
 
 func _fit_overlay() -> void:
+	if guistil:
+		guistil.spalten_einpassen()
 	var ms := overlay_body.get_combined_minimum_size()
 	var g: float = guistil.anpassen() if guistil else menu_s()
 	var rest: float = overlay.get_combined_minimum_size().y - overlay_scroll.get_combined_minimum_size().y  # Kopf, Hilfe-Satz, Rahmen
