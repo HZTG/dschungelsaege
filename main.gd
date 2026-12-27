@@ -927,6 +927,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_fenster_merken()
 	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
@@ -959,6 +960,7 @@ func _setup_input() -> void:
 	_add_keys("schleichen", [KEY_CTRL])  # halten (schleichen.gd); kreativ.gd nutzt Strg nur beim Fliegen
 	_add_keys("ab_wirbel", [KEY_Z])  # liegt auf deutschen Tastaturen auf [Y]
 	_add_keys("ab_abprall", [KEY_R])
+	_add_keys("drehen", [KEY_R])  # beim Bauen und Möbel-Hinstellen; dort geht keine Fähigkeit
 	_add_keys("ab_sog", [KEY_F])
 	_add_keys("ab_stampf", [KEY_QUOTELEFT])  # die Taste links neben der 1 (deutsch: ^)
 	_add_keys("ab_wut", [KEY_0])
@@ -9440,10 +9442,9 @@ func _build_input(event: InputEvent) -> bool:
 				elif not hit.is_empty() and welt6:
 					welt6.bau.abbauen_bei(hit.position)  # Update 115: Baustelle abbauen
 				return true
-	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_R:
-			build_rot = fmod(build_rot + PI / 4.0, TAU)
-			return true
+	elif event.is_action_pressed("drehen"):
+		build_rot = fmod(build_rot + PI / 4.0, TAU)
+		return true
 	return false
 
 
@@ -10477,7 +10478,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10628,7 +10629,7 @@ func _apply_settings() -> void:
 		if DisplayServer.window_get_vsync_mode() != takt:
 			DisplayServer.window_set_vsync_mode(takt)
 		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
-			BILDSCHIRM.setzen(bool(cfg.vollbild))
+			BILDSCHIRM.setzen(bool(cfg.vollbild), cfg.fenster)
 	if mobile:
 		tempo.sicht()
 	else:
@@ -10759,7 +10760,19 @@ func _pixel_size() -> int:
 	return maxi(1, roundi(get_viewport().get_visible_rect().size.y / rows))
 
 
+## Wie groß und wo das Fenster gerade ist, wenn man es selbst gezogen hat
+func _fenster_merken() -> void:
+	if mobile or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
+		return
+	var neu = BILDSCHIRM.lage()
+	if neu != null and neu != cfg.fenster:
+		cfg.fenster = neu
+		_save_settings()
+
+
 func _set_cfg(k: String, v) -> void:
+	if k == "vollbild":
+		_fenster_merken()
 	cfg[k] = v
 	_apply_settings()
 	_save_settings()
@@ -10897,7 +10910,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
@@ -10958,7 +10971,7 @@ func _apply_bindings() -> void:
 ## So heißen die Tasten in den Texten ("Drück [T]")
 const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
 	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
-	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop", "Rechtsklick": "shoot", "Mausrad-Klick": "ping"}
+	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop", "Rechtsklick": "shoot", "R": "drehen", "Mausrad-Klick": "ping"}
 
 
 ## Welche davon hier anders heißen: selbst umbelegt oder eine andere Tastatur (auf der englischen liegt die Holztafel auf Y)
@@ -10998,6 +11011,13 @@ func _tasten_test() -> Array:
 	_taste_setzen("werte", "k:%d" % KEY_I)
 	if _tasten_code("inventory") != ["k:%d" % KEY_TAB]:
 		f.append("t-zweite weg %s" % [_tasten_code("inventory")])
+	_taste_setzen("drehen", "k:%d" % KEY_F10)
+	if SPRACHE.tasten_text("[R] drehen   [R] Look") != "[%s] drehen   [R] Look" % "F10" or _tasten_code("ab_abprall") != ["k:%d" % KEY_R]:
+		f.append("t-drehen " + SPRACHE.tasten_text("[R] drehen   [R] Look"))
+	_taste_setzen("drehen", "k:%d" % KEY_R)
+	_taste_setzen("drehen", "k:%d" % KEY_V)
+	if _tasten_code("view") != ["k:%d" % KEY_R] or _tasten_code("ab_abprall") != ["k:%d" % KEY_V]:
+		f.append("t-drehen geteilt %s %s" % [_tasten_code("view"), _tasten_code("ab_abprall")])
 	InputMap.action_erase_events("mount")  # ohne eigene Taste: die andere Sache geht leer aus, nie liegen zwei auf einer
 	_taste_setzen("mount", "k:%d" % KEY_T)
 	if _tasten_code("mount") != ["k:%d" % KEY_T] or not _tasten_code("team").is_empty():
@@ -11017,15 +11037,23 @@ func _tasten_code(action: String) -> Array:
 			.map(func(e): return "k:%d" % e.physical_keycode if e is InputEventKey else "m:%d" % e.button_index)
 
 
+## Drehen und eine Fähigkeit dürfen auf derselben Taste liegen: beim Bauen ruhen die Fähigkeiten
+func _taste_teilbar(a: String, b: String) -> bool:
+	return "drehen" in [a, b] and (a + b).contains("ab_")
+
+
 ## Neue Taste für eine Sache. Lag dort schon etwas anderes, tauschen die beiden ihren Platz
 func _taste_setzen(action: String, code: String) -> void:
 	var alt := _tasten_code(action)
 	for p in BIND_NAMES:
 		var bleibt := _tasten_code(p[0])
-		if p[0] == action or not code in bleibt:
+		if p[0] == action or not code in bleibt or _taste_teilbar(action, p[0]):
 			continue
 		bleibt.erase(code)  # Rucksack liegt auf Tab und I: wer das I nimmt, lässt ihm Tab
 		cfg.keys[p[0]] = (bleibt + alt + [KEINE_TASTE])[0]
+		for q in BIND_NAMES:  # wer sich die alte Taste mit der Sache teilte, zieht mit um
+			if q[0] != action and cfg.keys[p[0]] in alt and cfg.keys[p[0]] in _tasten_code(q[0]) and not _taste_teilbar(p[0], q[0]):
+				cfg.keys[q[0]] = code
 	cfg.keys[action] = code
 	_apply_bindings()
 
@@ -12699,6 +12727,9 @@ func _selftest_robust() -> Array:
 	_wieder_da()
 	if Engine.max_fps != _fps_grenze(DisplayServer.screen_get_refresh_rate()):
 		f.append("robust: Bildrate nach dem Minimieren")
+	var schirm := [Rect2i(0, 0, 1920, 1040)]
+	if not BILDSCHIRM.passt([100, 100, 1400, 800], schirm) or BILDSCHIRM.passt([2000, 100, 1400, 800], schirm) or BILDSCHIRM.passt([0, 0, 2560, 1400], schirm) or BILDSCHIRM.passt([], schirm):
+		f.append("robust: gemerktes Fenster")
 	open_overlay("team")
 	if not _menue_zu() or overlay_kind != "":
 		f.append("robust: Esc im Hauptmenü schließt das Fenster nicht")
