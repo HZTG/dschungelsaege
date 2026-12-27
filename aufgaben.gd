@@ -31,7 +31,7 @@ func _gross(ob: Control) -> void:
 
 
 ## Runde 210: wofür sich die nächste Zone lohnt, als Bilderreihe. Auch im Fenster an der Hecke
-const VORSCHAU := 6
+const VORSCHAU := 5  # so viele passen in eine Reihe
 
 func neues(nz: int) -> Array:
 	if nz > main.MAX_ZONE or nz > main.probe.grenze():
