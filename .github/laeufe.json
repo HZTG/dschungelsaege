@@ -1,0 +1,1 @@
+[{"name":"buchm","bild":true,"minuten":14,"args":"--host --port=7000 --shot --mobile --fenster=1200x540 --spass=sammelbuch --fensterbild=sterne --posen=sammelbuch,sterne"},{"name":"buchp","bild":true,"minuten":14,"args":"--host --port=7000 --shot --fenster=1280x720 --spass=sammelbuch --fensterbild=sterne --posen=sammelbuch,sterne --englisch"}]
