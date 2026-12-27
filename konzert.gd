@@ -13,6 +13,7 @@ const PLAKAT := Vector3(3.7, 1.75, -0.5)       # am Bogen, an der Säule neben d
 const EINLASS_S := 22.0
 const VOR_S := 25.0             # so lange spielen die Affen, die Musiker aus dem Wald so lange wie ihr Lied (konzertschau.gd)
 const AUS_S := 12.0
+const RUF := 90.0               # wer näher ist, hört Fritz rufen (_sag), alle anderen werden gefragt
 const WEIT := 34.0
 const LIEDER := [[0, 2], [1, 0], [2, 1], [0, 1], [2, 0]]   # je Kapitel zwei Lieder aus karaoke.gd, wenn niemand andere aussucht
 const ZUGABE := 3
@@ -107,6 +108,9 @@ func req_start(a := -1, b := -1) -> void:
 	programm = _programm(kap, [a, b])
 	main.stop_song.rpc()
 	stand.rpc("einlass", 0.0, kap, stim, 0)
+	for p in main.players_node.get_children():   # wer im Wald ist, soll es nicht verpassen: so ein Konzert gibt es selten
+		if p.peer_id != s and p.global_position.distance_to(feuer()) >= RUF:
+			main.frage.stellen.rpc_id(p.peer_id, "konzert", main._pname(s), "")
 
 
 ## Runde 203, für den Spielstand (prog.konzert_lauf): wo das Konzert gerade ist
@@ -314,6 +318,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 		"aus":
 			klatschen()
 		"":
+			main.frage.weg("konzert")
 			schau_zeigen(false)
 			leute_gehen()
 	if ph != "" and leute.is_empty():  # wer mitten im Konzert dazukommt, sieht den vollen Platz
@@ -321,7 +326,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 
 
 func _sag(t: String) -> void:
-	if main.local_player and main.local_player.global_position.distance_to(feuer()) < 90.0:
+	if main.local_player and main.local_player.global_position.distance_to(feuer()) < RUF:
 		main.notify_local(t)
 
 

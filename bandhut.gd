@@ -13,6 +13,7 @@ const LOHN := [[1, 3.0], [2, 5.0], [3, 12.0], [5, 33.0], [8, 50.0], [18, 50.0], 
 const HOLZ := {2: 14.2, 3: 45.4, 5: 113.8, 7: 153.2, 9: 219.0, 11: 243.1, 13: 135.4, 15: 255.0, 17: 161.2, 18: 165.6, 19: 170.2, 20: 291.0, 22: 319.4, 24: 425.1, 25: 831.0}
 const LIED_MIN := 69.0 / 60.0
 const STERN := [0.1, 0.3, 0.55, 0.8, 1.0]  # Anteil bei 1 bis 5 Sternen
+const STUFE := [1.0, 1.25, 1.35, 1.45]     # vollere Bahn: vier Sterne dort bringen so viel wie fünf auf der leichten
 const GLEICH := [1.0, 0.6, 0.3, 0.1]       # dasselbe Lied am selben Camp-Tag noch einmal
 const VOLL_BIS := 5                        # so viele Lieder am Camp-Tag zählen ganz, danach wird es weniger
 const MUEDE := 0.8
@@ -42,21 +43,21 @@ static func lohn(zone: int) -> float:
 	return LOHN[-1][1]
 
 
-## In Stämmen der besten Zone: q = getroffen 0..1, gleich = so oft gab es das Lied heute schon, heute = Lieder heute, mit = Leute an den Bahnen
-static func wert(q: float, zone: int, gleich: int, heute: int, mit: int, ganz := true) -> float:
-	var w: float = lohn(zone) * STERN[preload("res://bandnoten.gd").Lauf.sterne_fuer(q) - 1]
+## In Stämmen der besten Zone: q = getroffen 0..1, gleich = so oft gab es das Lied heute schon, heute = Lieder heute, mit = Leute an den Bahnen, stufe = wie voll die Bahn war
+static func wert(q: float, zone: int, gleich: int, heute: int, mit: int, ganz := true, stufe := 0) -> float:
+	var w: float = lohn(zone) * STERN[preload("res://bandnoten.gd").Lauf.sterne_fuer(q) - 1] * STUFE[clampi(stufe, 0, STUFE.size() - 1)]
 	w *= GLEICH[mini(gleich, GLEICH.size() - 1)] * pow(MUEDE, maxi(0, heute - VOLL_BIS + 1))
 	w *= (1.0 + TEAM * (maxi(1, mit) - 1)) / maxi(1, mit)
 	return w * (1.0 if ganz else 0.5)
 
 
 ## Aus bandheld.ergebnis: ein Lied ist gespielt
-func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int) -> void:
+func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int, stufe := 0) -> void:
 	if not multiplayer.is_server() or n < 8 or treffer < 0 or treffer > n:
 		return
 	var q := float(treffer) / n
 	var gleich: int = fk.heute_n(s, "hut" + titel)
-	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz)) * main.draussen.insel.runde.tempo()  # ab Runde 2 bringt auch jeder Stamm mehr
+	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz, stufe)) * main.draussen.insel.runde.tempo()  # ab Runde 2 bringt auch jeder Stamm mehr
 	main.money += geld
 	fk.heute_plus(s, "hut" + titel)
 	fk.heute_plus(s, "bandhut")
@@ -222,6 +223,8 @@ func selbsttest() -> Array:
 		f.append("bandhut %d Kleinigkeiten" % gaben)
 	if wert(1.0, 9, 0, 0, 5) * 5.0 > wert(1.0, 9, 0, 0, 1) * 3.5 or wert(1.0, 9, 0, 0, 5) >= wert(1.0, 9, 0, 0, 1):
 		f.append("bandhut zu fünft zu viel")
+	if wert(0.85, 9, 0, 0, 1, true, 1) < wert(1.0, 9, 0, 0, 1) * 0.99 or STUFE.size() != preload("res://bandnoten.gd").STUFEN:
+		f.append("bandhut schwerer bringt weniger")
 	for z in HOLZ:
 		var teil: float = wert(1.0, z, 0, 0, 1) / LIED_MIN / HOLZ[z]
 		if teil > 0.34 or teil < 0.08:

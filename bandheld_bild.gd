@@ -176,7 +176,7 @@ func _ueben(g: Vector2) -> void:
 
 func _karte(g: Vector2) -> void:
 	var auf := minf(1.0, (KARTE_S - karte_t) * 4.0) * minf(1.0, karte_t * 4.0)
-	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262 + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0))
+	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262 + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0) + (26 if karte.has("stufe") else 0))
 	draw_style_box(b.main.guistil.brett(), r)
 	var mx := g.x * 0.5
 	var y := r.position.y
@@ -192,4 +192,7 @@ func _karte(g: Vector2) -> void:
 	if karte.get("warum", "") != "":
 		_text(karte.warum, Vector2(mx, y + 230), 16, CREME, true)
 		y += 24
+	if karte.has("stufe"):
+		_text(tr(karte.stufe), Vector2(mx, y + 230), 16, Color(0.75, 1.0, 0.6), true)
+		y += 26
 	_text(tr("Das ist dein bestes Mal!") if karte.rek else tr("Gleich kommt das nächste Lied."), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6) if karte.rek else CREME, true)
