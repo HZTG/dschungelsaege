@@ -12,6 +12,8 @@ const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazuko
 const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
 const NACHT := Color(0.05, 0.075, 0.19)
 const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
+const STADT := ["BewerberBank", "Geschichten", "GitarrenStand", "Ableger"]  # Runde 210: stand nah am Feuer, gehört aber zur Stadt (100 Zeichen-Aufrufe)
+const HANDY_TANZ := 2                 # am Handy tanzen im Saal nur so viele aus dem Camp mit: jeder kostet 30 Zeichen-Aufrufe
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
@@ -54,10 +56,11 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	liste = []
 	draussen = {}
-	var band := [] if main.dorf.daheim() else _band()
+	var daheim: bool = main.dorf.daheim()
+	var band := _stadt() if daheim else _band()
 	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
 		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
-			if not band.is_empty() and not band.any(func(n): return n == g or n.is_ancestor_of(g)):
+			if band.any(func(n): return n == g or n.is_ancestor_of(g)) == daheim:
 				draussen[g] = true
 			_pruefen(g)
 			liste.append(g)
@@ -77,6 +80,10 @@ func _band() -> Array:
 	var fk: Node = main.funktionen
 	return ([main.sloth, main.dorf.fine, main.dorf.ronny, main.dorf.anker, main.players_node, main.jukebox if "jukebox" in main else null] + main.band.values() + main.dorf.podeste.values()
 			+ fk.bandsuche.oben.filter(func(f): return not f.is_empty()).map(func(f): return f.wurzel)).filter(func(n): return n is Node)
+
+
+func _stadt() -> Array:
+	return STADT.map(func(k): return main.find_child(k, true, false)).filter(func(n): return n != null)
 
 
 func _bauen() -> void:
@@ -156,6 +163,8 @@ func gehoert(g: GeometryInstance3D) -> bool:
 		return true
 	if draussen.has(g) or main.local_player and main.local_player.is_ancestor_of(g):
 		return false   # die eigene Figur stand immer vor der Bahn
+	if main.mobile and main.funktionen.campmusik.taenzer.slice(HANDY_TANZ).any(func(f): return f.n.is_ancestor_of(g)):
+		return false
 	var b: AABB = g.global_transform * g.get_aabb()
 	var fuss := _fuss(g, b.get_center())
 	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH:
@@ -197,6 +206,10 @@ func selbsttest() -> Array:
 		f.append("bandsaal: Fritz fehlt")
 	if main.local_player and da.call(main.local_player) > 0:
 		f.append("bandsaal: die eigene Figur steht im Bild")
+	for k in STADT:
+		var n := main.find_child(k, true, false)
+		if n and da.call(n) > 0:
+			f.append("bandsaal: %s steht im Saal" % k)
 	var alle: int = da.call(main)
 	if alle > 1500:
 		f.append("bandsaal: zu viel im Saal (%d)" % alle)
