@@ -41,7 +41,7 @@ const WOHER := {
 	"obsidian": ["Fliegt aus dem Vulkan.", "vulkan", "Der Kurator im Museum möchte einen."],
 	"pilz": ["Wächst nach Regen im Wald.", ""], "goldpilz": ["Wächst ganz selten im Wald.", ""], "harz": ["Tropft beim Hacken manchmal aus dem Baum.", "", "Daraus kocht die Harz-Küche Fackeln und Leim."],
 	"seite": ["Fällt manchmal aus einem Baum.", "", "Lies sie im Buch."],
-	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Bekommst du bei den Musikanten im Wald.", ""],
+	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Sie steht neben der Bühne am Lagerfeuer.", "feuer"],
 	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"]}
 
 var tab := 0
@@ -359,7 +359,7 @@ func _malen() -> void:
 	else:
 		var l := sortiert(tab)
 		if l.is_empty():
-			main.guistil.kachel(links, "item_banane", main.guistil.GOLD, "Hier ist noch nichts", "Früchte fallen aus Baumkronen. Fische gibt es am Angelteich.", [], "card_off")
+			main.guistil.kachel(links, "item_banane", main.guistil.GOLD, "Hier ist noch nichts", "Früchte fallen aus Baumkronen. Fische gibt es am Angelteich." if main.baustellen.steht("teich") else "Früchte fallen aus Baumkronen.", [], "card_off")
 		else:
 			if not gewaehlt in l:
 				gewaehlt = l[0]
