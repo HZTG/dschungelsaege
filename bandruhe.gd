@@ -4,13 +4,13 @@ extends RefCounted
 ## - Alles, was nicht zur Band gehört, rechnet reihum nur jedes TAKT-te Bild, dann mit der ganzen Zeit seit dem letzten Mal: auch beim Host bleibt nichts stehen.
 ## - Gespeichert wird erst nach dem Lied.
 
-const WEIT := [42.0, 30.0]    # PC, Handy: so weit sieht man
+const WEIT := [44.0, 36.0]    # PC, Handy: so weit sieht man
 const SCHATTEN := 14.0       # Handy: weiter weg werfen Dinge keinen Schatten
 const TAKT := [3, 6]         # PC, Handy
 const HIMMEL_S := 5.0        # so selten rechnet der Himmel neu
 const SPEICHERN_MAX := 330.0  # länger wartet das Speichern auch auf ein Lied nicht (Sekunden)
 const IMMER := [  # dazu alles, was mit "band" anfängt
-	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "handytest.gd", "wachhund.gd", ""]
+	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "handytest.gd", "wachhund.gd", "menues.gd", "einladen.gd", ""]
 
 var main: Node
 var an := false
@@ -26,8 +26,8 @@ func start(cam: Camera3D) -> void:
 	cam.far = weit
 	himmel = main.env_res.duplicate()
 	himmel.fog_mode = Environment.FOG_MODE_DEPTH
-	himmel.fog_depth_begin = weit * 0.45
-	himmel.fog_depth_end = weit * 0.95
+	himmel.fog_depth_begin = weit * 0.68
+	himmel.fog_depth_end = weit * 0.98
 	himmel.fog_density = 1.0
 	himmel.volumetric_fog_enabled = false
 	cam.environment = himmel
@@ -37,7 +37,7 @@ func start(cam: Camera3D) -> void:
 		main.sun.directional_shadow_max_distance = minf(main.schatten_weit(), SCHATTEN)
 	langsam = []
 	for n: Node in main.find_children("*", "", true, false):
-		if not n.get_script() or not n.is_processing() or not n.has_method("_process"):
+		if not n.get_script() or not n.is_processing() or not n.has_method("_process") or n.process_mode == Node.PROCESS_MODE_ALWAYS:  # was in der Pause läuft, darf nicht an der Band hängen
 			continue
 		var datei: String = (n.get_script() as Script).resource_path.get_file()
 		if not datei.begins_with("band") and not datei in IMMER:
@@ -89,9 +89,9 @@ func wartet(seit: float) -> bool:
 	return an and main.juke.playing and not main.juke.auto and seit < SPEICHERN_MAX
 
 
-## Der Dunst endet genau in der Farbe des Himmels am Horizont
+## Der Dunst endet in der Farbe des Himmels dicht über dem Horizont, da stehen die Dächer
 func _farben() -> void:
-	himmel.fog_light_color = main.sky_res.sky_horizon_color
+	himmel.fog_light_color = main.sky_res.sky_horizon_color.lerp(main.sky_res.sky_top_color, 0.3)
 	himmel.fog_light_energy = main.env_res.background_energy_multiplier
 	himmel.fog_sky_affect = 0.0
 	himmel.background_energy_multiplier = main.env_res.background_energy_multiplier
