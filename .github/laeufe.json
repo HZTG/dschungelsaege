@@ -1,0 +1,1 @@
+[{"name":"a","bild":true,"minuten":25,"args":"--host --port=7000 --fernzwei --z=2,9"},{"name":"b","bild":true,"minuten":25,"args":"--host --port=7000 --fernzwei --z=10,17"},{"name":"c","bild":true,"minuten":25,"args":"--host --port=7000 --fernzwei --z=18,25"}]
