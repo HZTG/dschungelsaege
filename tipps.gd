@@ -63,6 +63,7 @@ const TIPPS := {
 		"Tipp: Geschenke ([T] Team) landen verpackt unterm Geschenke-Baum. Dort gibt es auch jeden Tag ein Tages-Geschenk für dich!",
 		"Tipp: Freund platt oder festgesteckt? Stell dich hin und drück [E]: rausziehen! Sonst kannst du ihn sanft schubsen.",
 		"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.",
+		"Tipp: Großauftrag und Jahreszeiten-Pfad am Auftragsbrett laufen über viele Stunden. Sie bleiben, bis ihr fertig seid.",
 		"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
 		"Tipp: Abends am Lagerfeuer hinsetzen ([E] zwischen den Sitzstämmen). Stockbrot rösten, Feierabend machen: am nächsten Tag gibt es mehr Geld fürs Team.",
 		"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",

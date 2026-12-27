@@ -14669,7 +14669,7 @@ func _shot() -> void:
 			elif a == "--u42menu":
 				_ensure_auftraege()
 				prog.stempel = 7
-				prog.pfad.p = 95.0
+				prog.pfad.p = 4.6 * int(prog.pfad.s)
 				prog.pfad.got = 4
 				prog.gross.have = 37
 				inv[1] = {"fisch": 2, "harz": 4, "kokos": 3}
@@ -15143,8 +15143,8 @@ func _combo_hit(peer: int, now: int) -> float:
 	c[1] = now
 	combo[peer] = c
 	_record("combo", float(c[0]), peer)
-	geschichten.auftrag("combo", int(c[0]))
 	if int(c[0]) >= 5:
+		geschichten.auftrag("combo", 1)
 		if peer == 1:
 			show_combo(int(c[0]))
 		else:
@@ -20864,7 +20864,7 @@ func _migrate_115() -> void:
 		return
 	prog["v115"] = true
 	var pf: Dictionary = prog.get("pfad", {})
-	if not pf.has("got") or not pf.has("jid"):
+	if not pf.is_empty() and (not pf.has("got") or not pf.has("jid")):  # ohne Pfad legt _ensure_auftraege einen neuen an
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
 	var alt := int(prog.get("lvl", 0))
 	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)
@@ -21627,9 +21627,9 @@ func _ensure_auftraege() -> void:
 	sync_prog.rpc(prog)
 
 
-## So viele Staemme will der Grossauftrag
+## So viele Staemme will der Grossauftrag. Der Pruef-Spieler verkauft allein in Zone 3 etwa 450 je Stunde, in Zone 10 etwa 700, in Zone 20 etwa 350
 static func gross_menge(z: int) -> int:
-	return 300 + 320 * z
+	return 800 + 160 * z
 
 
 ## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad
