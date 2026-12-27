@@ -106,6 +106,8 @@ func _hoch(an: bool) -> void:
 		return
 	if an and main.build_mode:
 		main.toggle_build()  # Kamera hoch heißt Hammer weg
+	if an:
+		main.funktionen.campmusik.weglegen()  # [R] und [1] gehören jetzt der Kamera
 	oben = an
 	oben_t = 0.0
 	if an:

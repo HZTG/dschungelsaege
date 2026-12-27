@@ -8,7 +8,7 @@ const JUMP := 5.5
 const GRAVITY := 16.0
 const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
 var hub_t := 0.0
-const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen
+const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
 const ANLAUF_LUFT := 0.22    # in der Luft lenkt man etwas weicher
 const SPRUNG_S := 0.12       # Leertaste kurz vor der Landung zählt noch
 const KANTE_S := 0.1         # und auch kurz nach dem Schritt über eine Kante
@@ -542,6 +542,8 @@ func kamera_normal() -> void:
 var arm_eng := false
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
+	if "--altkam" in OS.get_cmdline_user_args():
+		return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * 10.0)), arm_max())
 	var frei := spring.get_hit_length()
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true
@@ -1194,7 +1196,7 @@ func _local_move(delta: float) -> void:
 		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
 	var boden := is_on_floor()
 	var soll := Vector2(dir.x, dir.z) * speed
-	lauf = lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
 	velocity.x = lauf.x + push.x
 	velocity.z = lauf.y + push.z
 	boden_t = KANTE_S if boden else boden_t - delta
@@ -1301,6 +1303,8 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.funktionen and main.funktionen.bandheld.spiele:
+		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
