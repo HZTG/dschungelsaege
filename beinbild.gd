@@ -33,28 +33,31 @@ func b(nm: String, f: Callable, von := Vector3(2.9, 1.1, -0.9)) -> void:
 		await get_tree().create_timer(0.7).timeout
 		m.ui_root.visible = false
 		c.make_current()
-		print("BEIN ", nm, " l ", p.leg_l.rotation.x, " arm ", p.arm_l.rotation.x, " idle ", p.idle_kind)])
+		print("BEIN ", nm, " l ", p.leg_l.rotation.x, " arm ", p.arm_l.rotation.x, " idle ", p.idle_kind, " modell_y ", p.model.position.y, " fuss ", p.global_position, " sitz ", m.funktionen.team.sitz(-1))])
 func posen(main_) -> void:
 	m = main_
 	lp = m.local_player
 	var fk = m.funktionen
 	var sp = m.draussen.spaet
 	m.unlocked_zone = 25
+	m._spawn_player(2)
+	m._spawn_player(3)
 	for a in lp.REITTIERE:
 		b(a, func():
+			lp.idle_next = 99.0
 			m.prog.kapi = 1
 			lp.position = m.CENTER + Vector3(0, 1, 16)
 			lp.reittier = a
 			lp.riding = true, Vector3(3.6, 1.0, -0.9))
 	b("laster", func():
+		m.unlocked_zone = 25
 		lp.reittier = "kapi"
 		m.laster.hinten = [3]
-		m._spawn_player(2)
-		m._spawn_player(3)
 		m.laster.besetzt(m._my_id(), 2, [3])
 		m.laster.hinten = [3])
 	b("laster_hinten", func():
-		return m._player(3))
+		return m._player(3), Vector3(1.5, 1.2, -2.6))
+	b("laster_vorn", func(): pass, Vector3(0.9, 1.5, -2.6))
 	b("laster_fahrt", func():
 		m.laster.speed = 6.0
 		m.laster.hinten = [3]
@@ -67,15 +70,15 @@ func posen(main_) -> void:
 			m.draussen.bahn.s = 250.0
 			m.draussen.bahn.besetzt({k: 1})
 			m.build_all_near(m.draussen.bahn.zug.wagen_xf(0).origin)
-			await get_tree().create_timer(1.5).timeout)
+			await get_tree().create_timer(1.5).timeout, Vector3(1.4, 1.9, -1.9))
 	b("stuhl_haus", func():
 		m.draussen.bahn.besetzt({})
 		m.prog["haus"] = {"Lina": fk.einrichten.probe()}
 		await get_tree().create_timer(1.5).timeout
 		print("MOEBEL ", m.haus.grund[0].moebel.keys())
-		_haus("sofa"))
+		_haus("sofa"), Vector3(0.8, 0.8, -1.9))
 	for mo in ["bank", "stuhl", "schaukelstuhl", "pferd", "hocker"]:
-		b("haus_" + mo, func(): _haus(mo))
+		b("haus_" + mo, func(): _haus(mo), Vector3(0.8, 0.8, -1.9))
 	b("lagerfeuer", func():
 		fk.hausbesuch.aufstehen()
 		fk.hausbesuch.sitzt = {}
@@ -88,12 +91,12 @@ func posen(main_) -> void:
 	b("wippe_team", func():
 		var p = m._player(2)
 		fk.team.wippe = [2, 3]
-		return p)
+		return p, Vector3(-2.9, 1.3, -0.9))
 	b("barbier", func():
 		fk.team.wippe = [0, 0]
 		fk.team.stuhl = 2
 		m._player(2).global_position = fk.team.welt(fk.team.STUHL + Vector3(0, 0.05, 0.05))
-		return m._player(2))
+		return m._player(2), Vector3(-2.9, 1.1, -0.9))
 	for n in ["karussell", "schaukelstuhl", "elefant", "wippe", "klausi"]:
 		b("spass_" + n, func(): return await _spass(fk.get(n)))
 	for q in [["rutsche", "spaet_rutsche"], ["banane2", "spaet_banane"], ["wal", "spaet_wal"], ["kaefer", "spaet_kaefer"]]:
@@ -123,7 +126,7 @@ func _brett(art: String) -> void:
 	print("BRETT ", b_)
 	if b_ == null:
 		return
-	b_._daten().p["BauGasse"] = [art, 99]
+	b_._daten().p["BauGasse"] = [art, b_.brauch(art), "x"]
 	b_._auffrischen()
 	await get_tree().create_timer(0.5).timeout
 	lp.global_position = b_._sitz("BauGasse")
@@ -135,7 +138,8 @@ func _spass(n) -> Node3D:
 		ding.errichten(false)
 	m.unlocked_zone = 25
 	m._pose(ding.welt(Vector3(0, 0.5, -8)), ding.welt(Vector3(0, 1, 0)), 0.0)
-	return ding.freunde([0, 1])[0]
+	ding.gaeste = {2: 0, 3: 1}
+	return m._player(2)
 func _spaet_n(datei: String) -> Node3D:
 	var sp = m.draussen.spaet
 	for z in sp.dinge:
