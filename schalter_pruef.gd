@@ -4,7 +4,7 @@ extends Node
 ## Druckt SCHALTER-Zeilen und legt je Bild-Schalter snap_schalter_NAME.png ab: links vorher, rechts nachher.
 
 ## [Name, Wert davor, Wert danach, nur "pc" oder "handy" ("" = beide), Ausschnitt des Bildes, auf den es ankommt (sonst das ganze)]
-const BILDER := [["view", 60.0, 300.0, "pc"], ["fov", 60.0, 100.0, ""], ["pixel", 0, 3, ""], ["quality", 2, 0, ""],
+const BILDER := [["fov", 60.0, 100.0, ""], ["pixel", 0, 3, ""], ["quality", 2, 0, ""],
 	["hud", 0.7, 1.4, ""], ["kompass", 0.8, 2.0, "", Rect2(0.2, 0, 0.6, 0.08)], ["farb", 0, 2, ""], ["minikarte", true, false, "pc", Rect2(0.86, 0.76, 0.13, 0.22)], ["show_fps", false, true, "pc", Rect2(0.85, 0.01, 0.12, 0.05)], ["knopf", 80.0, 130.0, "handy"], ["zoom", 2.5, 8.0, ""]]
 const WARTE := 2.5
 const MAL := 1.5
@@ -52,6 +52,13 @@ func _ready() -> void:
 	if not main.mobile:  # weniger Auflösung sieht man an den feinen Kanten, nicht an den Farben
 		if not p.first_person:
 			p.toggle_view()
+		var formen := []  # im Wald verdecken die nahen Bäume die fernen: zählen, was gezeichnet wird
+		for w in [60.0, 300.0, 60.0]:
+			main._set_cfg("view", w)
+			await _s(WARTE)
+			formen.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)
+		_sag("view", formen[1] > maxf(formen[0], formen[2]) * 1.2, "%.0f Tausend Dreiecke bei 60 m, %.0f bei 300 m, wieder 60 m: %.0f" % formen)
+		main._set_cfg("view", main.cfg_anfang.view)
 		var fein := []
 		for w in [100.0, 50.0, 100.0]:
 			main._set_cfg("schaerfe", w)
@@ -77,14 +84,14 @@ func _ready() -> void:
 	_sag("shake", stark[0] > 0.5 and stark[1] < 0.5, "Wackeln %.2f, aus %.2f" % stark)
 	get_viewport().disable_3d = true
 	var bilder := []
-	for w in [30, 120]:
+	for w in [15, 120]:
 		main._set_cfg("fps", w)
 		await _s(1.0)
 		var ab := Engine.get_process_frames()
 		await _s(3.0)
 		bilder.append((Engine.get_process_frames() - ab) / 3.0)
 	get_viewport().disable_3d = false
-	_sag("fps", bilder[0] < 33.0 and bilder[1] > bilder[0] * 1.2, "Bilder je Sekunde bei 30: %.0f, bei 120: %.0f" % bilder)
+	_sag("fps", bilder[0] < 17.0 and bilder[1] > bilder[0] * 1.2, "Bilder je Sekunde bei 15: %.0f, bei 120: %.0f" % bilder)
 	if not main.mobile:
 		var weg := []
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
