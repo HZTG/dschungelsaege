@@ -13,6 +13,7 @@ var an := false
 var erlaubt := OS.get_cmdline_user_args().is_empty()  # Testläufe sollen nie stehen bleiben
 var tempo := 1.0           # time_scale vor der Pause (Zeitlupe)
 var lan_ms := 0
+var weg := false            # Handy: gerade in einer anderen App
 var uhr_ms := 0            # bis hierhin sind die Fristen schon verschoben
 
 
@@ -25,6 +26,17 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	setzen(false)
+
+
+## Runde 208: Anruf oder andere App am Handy. Das Spiel bekommt dann keine Bilder mehr, die Uhr läuft aber weiter
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_PAUSED and main and main.in_game and allein() and not an:
+		weg = true
+		uhr_ms = Time.get_ticks_msec()
+	elif was == NOTIFICATION_APPLICATION_RESUMED and weg:
+		weg = false
+		if main.in_game and not an:
+			_fristen()
 
 
 func soll() -> bool:
@@ -81,6 +93,8 @@ func _fristen() -> void:
 		for k in d:
 			d[k] += ms
 	main.handwerk.axt_cd_ms += ms
+	if main.funktionen and main.juke:
+		main.funktionen.bandheld.verschieben(ms)
 	if main.waechter.exp_ende > 0.0:
 		main.waechter.exp_ende += ms / 1000.0
 

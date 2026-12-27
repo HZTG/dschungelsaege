@@ -41,6 +41,7 @@ var pkt := {}                # Spieler-Nummer -> [Punkte, Serie] im laufenden Li
 var bahnen := {}             # Spieler-Nummer -> {n: Bahn, l: Lauf, key: Lied, fertig}
 var spiele := false          # ich stehe an einer Bahn
 var aus_t := 0.0
+var ruhe := preload("res://bandruhe.gd").new()  # Runde 208: beim Spielen gehört der Rechner der Band
 var zauber: Node             # Runde 207: goldene Stellen zusammen treffen (bandzauber.gd)
 var cam: Camera3D
 var ebene: CanvasLayer
@@ -73,6 +74,7 @@ var frag_t := 4.0            # Gast: so lange nach dem Laden fragt er einmal nac
 
 func bauen() -> void:
 	main.juke.los_gehts.connect(_lied_beginnt)
+	ruhe.main = main
 	zauber = ZAUBER.new()
 	zauber.name = "Zauber"
 	zauber.main = main
@@ -359,18 +361,43 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	var l: Array = alle.get(titel, [])
 	var nm: String = main._pname(s)
 	var alt: Array = l.filter(func(e): return e[0] == nm)
-	if not alt.is_empty() and int(alt[0][2]) >= punkte:
-		return
+	var st: int = BN.Lauf.sterne_fuer(float(treffer) / n)
+	if not alt.is_empty() and int(alt[0][2]) >= punkte:  # Runde 208: mehr Sterne zählen auch, wenn ein anderes Instrument weniger Punkte gibt
+		if int(alt[0][1]) >= st:
+			return
+		punkte = int(alt[0][2])
+		instr = int(alt[0][3])
 	var vorn: bool = l.is_empty() or int(l[0][2]) < punkte
 	l = l.filter(func(e): return e[0] != nm)
 	# mehr Scheiben geben mehr Punkte, aber oft weniger Sterne: verdiente Sterne bleiben
-	l.append([nm, maxi(BN.Lauf.sterne_fuer(float(treffer) / n), int(alt[0][1]) if not alt.is_empty() else 0), clampi(punkte, 0, 9999999), instr])
+	l.append([nm, maxi(st, int(alt[0][1]) if not alt.is_empty() else 0), clampi(punkte, 0, 9999999), instr])
 	l.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
 	alle[titel] = l.slice(0, BESTE)
 	main.prog["bandheld"] = alle
 	main.sync_prog.rpc(main.prog)
 	if vorn:
 		main._send_team(0, "%s steht bei \"%s\" jetzt ganz oben auf der Tafel an der Bühne!" % [nm, titel])
+
+
+## Runde 208: die Welt stand still (Esc-Fenster, Anruf am Handy). Das Lied geht da weiter, wo es war
+func verschieben(ms: int) -> void:
+	var alt: int = main.juke.start_ms
+	main.juke.start_ms += ms
+	if zauber.key == alt:
+		zauber.key += ms
+	if lied_da[1] == alt:
+		lied_da[1] += ms
+	for d in [gezaehlt, fk.gitarre.gezaehlt]:
+		for k in d:
+			if d[k] == alt:
+				d[k] += ms
+	for b in bahnen.values():
+		if b.key == alt:
+			b.key += ms
+	for d in fk.gitarre.spieler.values():
+		d.start += ms
+	zupf_lied[1] += ms
+	zupf_lied[2] += ms
 
 
 ## Das Laden dauert, so lange lag das Lied beim Neuen zurück: einmal nachfragen und gleichziehen
@@ -488,6 +515,8 @@ func fest(s: int) -> void:
 
 func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 	var n: Node3D = bahnen[s].n
+	if e[3]:
+		zauber.gold_bis[s] = Time.get_ticks_msec() + 900
 	n.treffer(e[1], genau, e[3])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
@@ -540,11 +569,12 @@ func _anfangen() -> void:
 		anzeige = ANZEIGE.new()
 		anzeige.b = self
 		main.im_rand(ebene).add_child(anzeige)
-	cam.far = lp.cam.far
 	cam.attributes = lp.cam.attributes
 	cam.global_position = xf * KAMERA
 	cam.look_at(xf * BLICK)
 	cam.make_current()
+	if not "--ohne-bandruhe" in OS.get_cmdline_user_args():
+		ruhe.start(cam)
 	ebene.visible = true
 	anzeige.neu()
 	anzeige.art = preload("res://bandart.gd").satz(wer[main._my_id()][0])
@@ -555,6 +585,7 @@ func _anfangen() -> void:
 
 func _aufhoeren() -> void:
 	spiele = false
+	ruhe.ende()
 	ueb = null
 	aus_t = 0.35  # die Taste zum Aufhören soll nicht gleich das Nächste benutzen
 	main.ui_root.visible = true
@@ -738,6 +769,7 @@ func _process(delta: float) -> void:
 		_bahn_tick(s, delta)
 	if not wer.is_empty() and main.juke.playing:
 		_vorzaehlen()
+	ruhe.tick(delta)
 	acc -= delta
 	if acc <= 0.0:
 		acc = 1.0

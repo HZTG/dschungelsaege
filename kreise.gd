@@ -288,7 +288,7 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 		if not an:
 			return
 		_pfeile_bauen()
-	pfeile.visible = an
+	pfeile.visible = an and not main.funktionen.bandheld.spiele
 	if not an:
 		return
 	pf_mat.albedo_color = Color(1.0, 0.8, 0.25) if gold else Color(0.6, 1.0, 0.45)

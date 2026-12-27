@@ -33,6 +33,12 @@ func messen() -> void:
 			main.notify("Probe %s" % typ)
 			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 		return
+	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _warte(15.0)
+		await _lauf()
+		return
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
@@ -268,7 +274,9 @@ func _lauf() -> void:
 	main.cfg.quality = 0 if main.mobile else 2
 	main._apply_settings()
 	Engine.max_fps = 0
-	for l in [["camp", 0, 0.45, ""], ["zone1", 1, 0.45, ""], ["zone11", 11, 0.45, ""], ["zone22", 22, 0.45, ""], ["nacht11", 11, 0.98, ""], ["regen11", 11, 0.45, "regen"]]:
+	for l in [["band_frueher", 0, 0.74, ""], ["band", 0, 0.74, ""], ["camp", 0, 0.45, ""], ["zone1", 1, 0.45, ""], ["zone11", 11, 0.45, ""], ["zone22", 22, 0.45, ""], ["nacht11", 11, 0.98, ""], ["regen11", 11, 0.45, "regen"]]:
+		if not _dran(l[0]):
+			continue
 		var b: Array = main.zonen.bild_pose(maxi(1, l[1]), "weg")
 		var ab: Vector3 = (main.SPAWN if l[1] == 0 else b[0]) + Vector3(0, 0.5, 0)
 		var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
@@ -279,6 +287,24 @@ func _lauf() -> void:
 		main.zonen.sofort(ab)
 		await _warte(12.0)
 		main.open_overlay("")
+		var held: Node = main.funktionen.bandheld
+		var band: bool = l[0].begins_with("band")
+		if band:  # Runde 208: mit und ohne bandruhe.gd
+			print("MESSBAND beginnt, Pause %s, Fremd %s" % [main.band_pause(), held.fremd()])
+			await held._szene(0, 1000.0)
+			print("MESSBAND spielt ", main.juke.title)
+			held.bild_t = -1.0
+			if l[0] == "band_frueher":
+				held.ruhe.ende()
+				held.cam.environment = null
+				held.cam.far = main.local_player.cam.far
+			await _warte(2.0)
+			var ruf := 0
+			for i in TAKTE:
+				await get_tree().process_frame
+				ruf += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("MESSBAND %s aufrufe=%d dreiecke=%d" % [l[0], ruf / TAKTE, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
 		get_viewport().disable_3d = true
 		if main.mobile:
 			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
@@ -307,8 +333,9 @@ func _lauf() -> void:
 			vor = jetzt
 			weg += minf(dt, 0.05) * 8.0
 			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
-			main.local_player.position = mitte + r
-			main.local_player.yaw = atan2(-r.z, r.x) + PI
+			if not band:
+				main.local_player.position = mitte + r
+				main.local_player.yaw = atan2(-r.z, r.x) + PI
 			var je := {}
 			for k in knoten:
 				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
@@ -340,6 +367,8 @@ func _lauf() -> void:
 		for k in knoten:
 			if is_instance_valid(k[0]):
 				k[0].set_process(true)
+		if band:
+			held.weg(main._my_id())
 		RenderingServer.frame_pre_draw.disconnect(ab_malen)
 		RenderingServer.frame_post_draw.disconnect(fertig)
 		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])

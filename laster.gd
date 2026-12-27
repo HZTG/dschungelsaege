@@ -340,6 +340,7 @@ func steckt(t: Transform3D) -> bool:
 	q.shape = bs
 	q.transform = t * Transform3D(Basis(), Vector3(0, 2.225, 0.15))
 	q.exclude = [body.get_rid()]
+	q.collision_mask = 1  # Affen (Schicht 2) sind keine Mauer: sonst bleibt er vor einem stehen, der auf dem Weg hockt
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")
 		if co and not (co is CharacterBody3D) and not (co is Area3D):
