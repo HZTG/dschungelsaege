@@ -8,6 +8,7 @@ extends Node
 const SATZ := preload("res://bandsatz.gd")
 const BN := preload("res://bandnoten.gd")
 const BAHN := preload("res://bandbahn.gd")
+const ZAUBER := preload("res://bandzauber.gd")
 const ANZEIGE := preload("res://bandheld_bild.gd")
 const PLATZ := AABB(Vector3(-0.8, 0, -0.3), Vector3(1.6, 2.6, 0.6))
 ## Musiker aus bandsatz.gd -> [Instrument, Bild, wer es sonst spielt]
@@ -40,6 +41,7 @@ var pkt := {}                # Spieler-Nummer -> [Punkte, Serie] im laufenden Li
 var bahnen := {}             # Spieler-Nummer -> {n: Bahn, l: Lauf, key: Lied, fertig}
 var spiele := false          # ich stehe an einer Bahn
 var aus_t := 0.0
+var zauber: Node             # Runde 207: goldene Stellen zusammen treffen (bandzauber.gd)
 var cam: Camera3D
 var ebene: CanvasLayer
 var anzeige: Control
@@ -71,6 +73,12 @@ var frag_t := 4.0            # Gast: so lange nach dem Laden fragt er einmal nac
 
 func bauen() -> void:
 	main.juke.los_gehts.connect(_lied_beginnt)
+	zauber = ZAUBER.new()
+	zauber.name = "Zauber"
+	zauber.main = main
+	zauber.fk = fk
+	zauber.b = self
+	add_child(zauber)
 
 
 func ort(spur: int) -> Transform3D:
@@ -184,6 +192,7 @@ func _spiel_lied(i: int, s := 1) -> void:
 
 func _lied_beginnt() -> void:
 	pkt.clear()
+	zauber.neu()
 	zaehl_i = 0
 	if main.juke.auto:
 		return
@@ -317,6 +326,7 @@ func _host(delta: float) -> void:
 func fuer_neue(id: int) -> void:
 	if not wer.is_empty():
 		stand.rpc_id(id, wer)
+		zauber.fuer_neue(id)
 
 
 @rpc("any_peer", "call_local", "reliable")

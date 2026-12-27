@@ -167,6 +167,7 @@ func _band(g: Vector2) -> void:
 		_text(nm, Vector2(x + 24, y + 28), mini(18, int(18.0 * 142.0 / maxf(1.0, breit))), CREME)  # lange Namen kleiner statt abgeschnitten
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
+	b.zauber.malen(self, x, 88.0 + b.wer.size() * 27, 278.0)
 	_text(tr("Eure Band: %s") % b.punkte_text(summe), Vector2(x + 24, 46), 20, GOLD)
 
 
