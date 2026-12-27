@@ -102,6 +102,14 @@ func selbsttest() -> Array:
 	l = bestenliste(t)
 	if int(l[0][2]) != 9000 or int(l[0][1]) != 5 or int(l[1][2]) != 5000 or int(l[1][1]) != 5:
 		f.append("bandheld: Sterne verloren %s" % str(l))
+	for k in 7:   # Runde 210: auf der Tafel stehen fünf, gemerkt werden alle; ein eigenes Instrument (104) darf die Weltkopie nicht ungültig machen
+		gast.player_name = "Gast %d" % k
+		ergebnis(77, t, BN.HOLZ + 4, 60, 100, 9, 100 + k, true)
+	if bestenliste(t).size() != 9:
+		f.append("bandheld: der Achtbeste verliert seine Sterne (%d)" % bestenliste(t).size())
+	var kopie := preload("res://weltkopie.gd")
+	if not kopie._passt(main.prog.bandheld, kopie.FORM.bandheld):
+		f.append("bandheld: Bestenliste passt nicht in die Weltkopie")
 	var hak := BN.Lauf.new([[1000, 0, 0, false, -1, 60, 100, false], [1300, 1, 0, false, -1, 60, 100, false]])
 	hak.lauf(980.0)   # dann hängt das Bild 380 ms, beide Finger waren trotzdem richtig
 	if hak.druck(0, 1360.0)[0] != "perfekt" or hak.druck(1, 1360.0)[0] != "perfekt" or not hak.lauf(1360.0).is_empty() or hak.druck(0, 1362.0)[0] != "leer":
@@ -333,6 +341,8 @@ func _zu_zweit() -> void:
 		OS.create_process(OS.get_executable_path(), ["--rendering-driver", "opengl3", "--resolution", "480x270", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--lowq", "--bahnzwei"])
 		while main.players_node.get_child_count() < 2:
 			await warte.call(1.0)
+	else:
+		multiplayer.server_disconnected.connect(get_tree().quit)   # sonst baut der Gast das Hauptmenü auf, während der Prüf-Rechner ihm das Fenster schließt
 	while main.local_player == null or not main.in_game:
 		await warte.call(1.0)
 	await warte.call(12.0)
@@ -381,6 +391,9 @@ func _zu_zweit() -> void:
 		print("BAHNZWEI Gast weg: wer=%s spiele=%s" % [str(wer), spiele])
 		get_tree().quit()
 		return
-	await warte.call(8.0)
+	for i in 40:   # der Gast ist langsamer: erst aufhören, wenn er fertig ist
+		if main.players_node.get_child_count() < 2:
+			break
+		await warte.call(1.0)
 	print("BAHNZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
 	get_tree().quit()

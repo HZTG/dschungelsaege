@@ -24,13 +24,15 @@ const TIERE := [
 	["Flamingo", "Spiel mit, wenn die Band auf Tour im Wald ist.", 45.0, Vector3(0.3, 0.6, 1)],
 	["Schildkröte", "Deine Serie ist weg? Triff danach 20 Scheiben nacheinander.", -78.0, Vector3(0.2, 1, 0)],
 ]
-const R := 11.6                 # so weit von der Saalmitte, der Rand der Bühne ist bei 10.9
+const R := 11.9                 # so weit von der Saalmitte, der Rand der Bühne ist bei 10.9
 const TIEF := -0.6              # dort liegt der Waldboden
-const GROSS := 1.12
+const GROSS := 1.35
 const TOUR_ENG := 0.72          # auf Tour steht die Kamera näher an der Band
 const WARM := 12                # so viele Treffer braucht es, wenn das Mitspielen allein zählt
 const RISS := 10                # ab dieser Serie tut es weh, wenn sie reißt
 const KARTE_S := 3.6
+const FARBEN := [[Color(0.25, 1.0, 0.55), Color(0.55, 0.25, 1.0)], [Color(1.0, 0.45, 0.65), Color(0.5, 0.2, 0.9)], [Color(1.0, 0.7, 0.25), Color(0.95, 0.2, 0.45)],
+	[Color(0.3, 1.0, 0.9), Color(0.2, 0.5, 1.0)], [Color(0.85, 1.0, 0.35), Color(0.1, 0.8, 0.6)], [Color(0.9, 0.5, 1.0), Color(0.2, 0.7, 1.0)]]   # Nordlicht unten und oben, jedes Lied hat eines
 const BUCH := 99                # diese Seite im Band-Buch gehört dem Publikum (bandbuch.seite)
 
 var da: Array = []              # wer in diesem Lied schon tanzt (alle Rechner)
@@ -326,10 +328,10 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 		augen.multimesh.set_instance_transform(i, Transform3D(dreh * Basis.from_scale(Vector3(1.25, 1.25 * auf, 1.25)) if not an else Basis.from_scale(Vector3.ONE * 0.001), p + dreh * Vector3(0.12 * sin(jetzt * 0.6 + i * 2.0), 1.75 + 0.35 * (i % 3), 0.5)))
 	var ziel: float = 0.14 if l == null else (1.0 if harz else 0.2 + 0.09 * (l.mal() - 1))
 	kraft = lerpf(kraft, ziel, 1.0 - exp(-1.6 * delta))
-	var f := fposmod(str(juke.title).hash() * 0.000731, 1.0)
+	var f: Array = FARBEN[posmod(str(juke.title).hash(), FARBEN.size())]
 	licht.set_shader_parameter("kraft", kraft * (1.0 if main.mobile else 0.8))
-	licht.set_shader_parameter("unten", Color.from_hsv(f, 0.75, 1.0))
-	licht.set_shader_parameter("oben", Color.from_hsv(fposmod(f + 0.22, 1.0), 0.8, 0.9))
+	licht.set_shader_parameter("unten", f[0])
+	licht.set_shader_parameter("oben", f[1])
 
 
 ## Aus bandheld_bild.gd, unter dem Punkte-Brett: wer gerade gekommen ist
@@ -342,7 +344,7 @@ func karte(a: Control, x: float, y: float) -> void:
 	a.draw_style_box(main.guistil.brett(), r)
 	a.draw_texture_rect(main.icon_tex("bd_%d" % k[0]), Rect2(r.position + Vector2(14, 10), Vector2(72, 72)), false)
 	a._text(tr(TIERE[k[0]][0]), r.position + Vector2(96, 42), 22, a.CREME)
-	a._text(tr("Neu im Band-Buch!") if k[1] else tr("tanzt mit!"), r.position + Vector2(96, 68), 16, a.GOLD)
+	a._text(tr("Neu im Band-Buch!") if k[1] else tr("tanzt mit!"), r.position + Vector2(96, 68), 15, a.GOLD)
 
 
 # ---------------------------------------------------------------- Seite im Band-Buch
@@ -503,6 +505,7 @@ func posen() -> void:
 		main._fill_overlay()
 		await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["bd_seite", func():
+		fk.zeig_fenster(fk.bandbuch, main.dorf.spot_pos())
 		fk.bandbuch.seite = BUCH
 		main._fill_overlay()
 		await get_tree().create_timer(1.0).timeout])

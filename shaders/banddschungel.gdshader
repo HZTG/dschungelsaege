@@ -27,6 +27,7 @@ void vertex() {
 void fragment() {
 	float m = hash(floor(lp * 16.0)) * 0.55 + hash(floor(lp * vec3(5.0, 8.0, 5.0)) + 3.0) * 0.45;
 	vec3 c = pow(COLOR.rgb, vec3(0.78)) * (0.88 + 0.2 * floor(m * 4.0) / 3.0);
-	ALBEDO = c;
-	EMISSION = c * 0.16 + COLOR.rgb * step(COLOR.a, 0.5) * 1.6 + c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.6;
+	float glut = step(COLOR.a, 0.5);
+	ALBEDO = c * (1.0 - glut);
+	EMISSION = mix(c * 0.16, vec3(0.85, 0.52, 0.08), glut) + c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.6 * (1.0 - glut);
 }

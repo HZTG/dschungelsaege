@@ -303,6 +303,16 @@ func selbsttest(ich: int, gast: int) -> Array:
 	b.wer.erase(78)
 	if n != 2:
 		f.append("bandzauber: zu dritt %d statt 2" % n)
+	b.wer[78] = b.wer[gast]   # Runde 210: einer von drei hat sein Handy weggelegt, die anderen zaubern weiter
+	main._player(gast).handy_weg = true
+	for x in [ich, 78]:
+		melden(x, 2, GETROFFEN, o[2][1])
+	main._player(gast).handy_weg = false
+	b.wer.erase(78)
+	if n != 3:
+		f.append("bandzauber: ein weggelegtes Handy hält alle auf (%d)" % n)
+	fertig.erase(2)
+	stand.erase(2)
 	n = 1
 	b.fest_bis = 0
 	for k in [2, 3, 4]:
