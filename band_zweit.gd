@@ -181,9 +181,14 @@ func _host() -> void:
 	if _platz("turm") >= 0:
 		ecken.dinge[_platz("turm")].hn = TURM_N
 	fk.waldlieder.warte = 9999.0
+	if "--sim" in OS.get_cmdline_user_args():
+		_sim()
+		return
 	var g: int = await _dazu(1)
 	if g == 0:
 		return
+	await _probe(g)
+	return
 	await _lieder(g)
 	await _leute(g)
 	await _wunsch(g)
@@ -935,3 +940,182 @@ func _g_spielt() -> void:
 func _g_daheim() -> void:
 	await _bis("die Band ist wieder da", func(): return fk.bandtour.phase == "" and not fk.trudeband.dabei())
 	await _bis_sicht("Trude ist nach Hause gegangen", func(): return fk.trudeband.k == null)
+
+
+func _sim() -> void:
+	var b: Node = fk.bandheld
+	var BN = b.BN
+	var SATZ = b.SATZ
+	seed(7)
+	var instr := [0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 101, 104, 109, 111, 117, 122]
+	var lieder := []
+	for i in 14:
+		lieder.append([b.lieder()[i], SATZ.satz(SATZ.auspacken(SATZ.packen(BN.laenger(b._noten(i)))))])
+	for st in [0, 1, 2]:
+		var paare := 0
+		var weg := 0
+		var bei := {}
+		var mehr := {}
+		for x in lieder:
+			var vier := {}
+			var funf := {}
+			for w in instr:
+				var bahn: Array = BN.bahn(x[1], w, st)
+				var a = _spiel(BN, bahn, 0.87)
+				var c = _spiel(BN, bahn, 0.96)
+				vier[w] = a
+				funf[w] = c
+				bei.get_or_add(w, []).append(int(c[0]))
+			for v in instr:
+				for f in instr:
+					if v != f and vier[v][1] == 4 and funf[f][1] == 5:
+						paare += 1
+						if vier[v][0] >= funf[f][0]:
+							weg += 1
+							mehr[f] = int(mehr.get(f, 0)) + 1
+		print("PROBE Stufe %d: 4 Sterne auf Instrument A, danach 5 Sterne auf B: %d von %d Paaren gehen verloren, je B: %s" % [st, weg, paare, mehr])
+		for w in bei:
+			print("PROBE   Instrument %d fehlerarm im Mittel %d Punkte" % [w, bei[w].reduce(func(x, y): return x + y) / bei[w].size()])
+	for st in [0, 1]:
+		for q in [0.7, 0.8, 0.9]:
+			for mit in [2, 3, 4, 5]:
+				var ok := 0
+				var okm := 0
+				var summe := 0
+				for n in 280:
+					var lied: Dictionary = lieder[n % 14][1]
+					var o: Array = BN.stellen(lied.schlag)
+					var alle := 0
+					var fast := 0
+					var bahnen := []
+					for k in mit:
+						bahnen.append(BN.bahn(lied, [0, 1, 2, 3, 4][k], st) if n < 14 else _cache["%d_%d_%d" % [n % 14, k, st]])
+						if n < 14:
+							_cache["%d_%d_%d" % [n, k, st]] = bahnen[-1]
+					for e in o:
+						var gut := 0
+						var leer := 0
+						for k in mit:
+							var da := 0
+							var tr := 0
+							for nn in bahnen[k]:
+								if nn[0] >= e[0] and nn[0] < e[1]:
+									da += 1
+									tr += int(randf() < q)
+							if da == 0:
+								leer += 1
+							elif tr >= ceili(da * 0.6):
+								gut += 1
+						if gut + leer == mit and gut >= 2:
+							alle += 1
+						if gut + leer >= mit - 1 and gut >= 2:
+							fast += 1
+					summe += alle
+					ok += int(alle >= 4)
+					okm += int(fast >= 4)
+				print("PROBE Zauber Stufe %d, jeder trifft %d%%, zu %d: im Mittel %.1f Stellen, Harz bei allen in %d%% der Lieder, wenn einer patzen darf %d%%" % [st, int(q * 100), mit, summe / 280.0, ok * 100 / 280, okm * 100 / 280])
+	print("PROBE Stellen je Lied: %s" % [lieder.map(func(x): return BN.stellen(x[1].schlag).size())])
+
+
+var _cache := {}
+
+
+func _spiel(BN, bahn: Array, q: float) -> Array:
+	var l = BN.Lauf.new(bahn.duplicate(true))
+	var i := 0
+	var t := 0.0
+	while not bahn.is_empty() and t < bahn[-1][0] + bahn[-1][2] + 500.0:
+		while i < bahn.size() and bahn[i][0] <= t:
+			for s in l.haelt.keys():
+				l.los(s)
+			if randf() < q:
+				var v := 0.0 if randf() < 0.6 else 80.0
+				l.druck(bahn[i][1], bahn[i][0] + v)
+				if bahn[i][4] >= 0:
+					l.druck(bahn[i][4], bahn[i][0] + v)
+			i += 1
+		if l.harz_voll(t):
+			l.zuenden(t)
+		l.lauf(t)
+		t += 16.0
+	return [l.punkte, l.sterne()]
+
+
+func _probe(g: int) -> void:
+	var b: Node = fk.bandheld
+	main.prog["klangholz"] = [4, 11]
+	main.prog["bandheld"] = {}
+	main.sync_prog.rpc(main.prog)
+	await _warte(1.0)
+	main.local_player.global_position = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
+	await _soll(g, "instrument", [104], 60.0)
+	_pruef(b.platz_geben(1, 0, 0, -1, false), "Host spielt mit")
+	await _soll(g, "spielen")
+	var t: String = fk.bandbuch.titel(1)[0]
+	b.ergebnis(g, t, 0, 85, 100, 20, 9000, true)
+	b.ergebnis(g, t, 104, 100, 100, 100, 7000, true)
+	print("PROBE erst 85 von 100 mit 9000 Punkten, dann 100 von 100 mit 7000: in der Tafel steht ", b.bestenliste(t), ", im Band-Buch ", fk.bandbuch.sterne("Mia", t), " Sterne")
+	for x in fk.bandbuch.titel(0):
+		b.ergebnis(g, x, 104, 100, 100, 100, 5000, true)
+	await _bis("Mia hat Schmuck beim Host", func(): return fk.bandbuch.stuecke("Mia") == [0], 5.0)
+	await _soll(g, "schmuck", [0])
+	await _bis_sicht("Schmuck an Mias Instrument beim Host", func(): return main._player(g).model.get_node_or_null("BandInstrument/Schmuckband") != null, 5.0)
+	fk.bandheld.zauber.stelle.rpc(3)
+	var r: int = await _dazu(2)
+	if r != 0:
+		await _soll(r, "schmuck fremd", [g])
+		await _soll(r, "instrument", [111], 60.0)
+		await _soll(r, "bahn sehen")
+		await _soll(g, "bild", ["drei"])
+		_pruef(b.wer.size() == 3, "drei spielen")
+		# Ben spielt nicht: kein Zauber mehr moeglich
+		var o: Array = b.BN.stellen(main.juke.lied.schlag)
+		b.zauber.neu()
+		for k in o.size():
+			for s in [1, g]:
+				b.zauber.melden(s, k, 1, o[k][1])
+		print("PROBE Mia und der Host treffen alle %d goldenen Stellen, Ben keine: %d Mal Zauber" % [o.size(), b.zauber.n])
+		await _soll(r, "leg hin")
+	await _soll(g, "leg hin")
+	b.weg(1)
+	main.stop_song.rpc()
+	main.prog["waldlied"] = {"g": [23], "b": 0}
+	main.prog["buehne"] = {"st": 1, "t": 0.0}
+	main.sync_prog.rpc(main.prog)
+	main.local_player.global_position = main._flat(main.FIRE_POS) + Vector3(-4, 0.3, 2)
+	fk.waldlieder.warte = 0.0
+	await _bis("Noten-Kiste geht auf", func(): return fk.waldlieder.kiste_n() == 1 and fk.waldlieder.gebracht().size() == 5, 30.0)
+	await _soll(g, "kiste", [fk.waldlieder.gebracht()])
+	if r != 0:
+		await _soll(r, "kiste", [fk.waldlieder.gebracht()])
+
+
+func _g_schmuck() -> void:
+	await _bis("hat den Schmuck im Buch", func(): return fk.bandbuch.stuecke("Mia") == [int(dat[0])])
+	await _bis_sicht("Schmuck am eigenen Instrument", func(): return main.local_player.model.get_node_or_null("BandInstrument/Schmuckband") != null)
+	print("PROBE Mia Karte: ", fk.bandheld.anzeige.karte if fk.bandheld.anzeige else null)
+	await _foto("schmuck")
+
+
+func _g_schmuck_fremd() -> void:
+	await _bis("Ben kennt Mias Schmuck", func(): return fk.bandbuch.stuecke("Mia") == [0])
+	await _bis("Ben sieht zwei an der Bahn", func(): return fk.bandheld.wer.size() == 2)
+	print("PROBE Ben: Zauber-Stellen ", fk.bandheld.zauber.n, " wer ", fk.bandheld.wer, " bandwahl.da ", fk.bandwahl.da())
+	await _bis_sicht("Mias Schmuck", func(): return main._player(dat[0]) and main._player(dat[0]).model.get_node_or_null("BandInstrument/Schmuckband") != null)
+
+
+func _g_bahn_sehen() -> void:
+	await _bis_sicht("die eigene Bahn", func(): return fk.bandheld.spiele, 20.0)
+	await _warte(3.0)
+	await _foto("ben_drei")
+
+
+func _g_bild() -> void:
+	await _foto(dat[0])
+
+
+func _g_kiste() -> void:
+	await _bis("dieselben Lieder", func(): return fk.waldlieder.gebracht() == dat[0].map(func(z): return int(z)), 8.0)
+	await _bis("hoert das erste neue Lied", func(): return main.juke.playing and main.juke.title == fk.waldlieder.titel(int(dat[0][1])), 15.0)
+	await _bis_sicht("Blaetter haengen", func(): return dat[0].all(func(z): return fk.waldlieder.blaetter.has(int(z))), 8.0)
+	await _foto("kiste")

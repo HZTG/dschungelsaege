@@ -24,7 +24,8 @@ var schaut := false              # Kamera steht draußen, Fernrohr folgt den Ste
 var zeit := 0.0
 var ziel_dreh := 0.0
 var ziel_kipp := RUHE_KIPP
-var geschafft := -1              # gerade fertig gezeichnetes Sternbild (Anzeige), -1 = keins
+var geschafft := -1              # fertig gezeichnetes oder unten angetipptes Sternbild (Anzeige), -1 = keins
+var dran := -1                   # Update 207: unten ausgesucht, das wird jetzt gezeichnet
 
 
 func _ready() -> void:
@@ -149,6 +150,7 @@ func durchschauen() -> void:
 	if schaut or headless:
 		return
 	geschafft = -1
+	dran = -1
 	schaut = true
 	zeit = 1.7
 	if kamera == null:
@@ -179,15 +181,15 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 	var body: VBoxContainer = main.overlay_body
 	var found: Array = main.prog.get("sternbilder", [])
 	main.overlay_title.text = "STERNWARTE  %d / %d" % [maxi(found.size(), 0), bilder.size()]
-	var i := geschafft
+	var i := dran if geschafft < 0 and not dran in found else geschafft
 	if i < 0:
 		for k in bilder.size():
 			if not k in found:
 				i = k
 				break
 	if i < 0:
-		g.kachel(body, "f_stern", g.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel.", [], "card_max")
-		_leiste(body, bilder, found)
+		g.kachel(body, "f_stern", g.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel. Klick unten auf ein Bild, dann siehst du es groß.", [], "card_max")
+		_leiste(body, bilder, found, wahl)
 		return
 	g.leiste(body, "Sternbild: %s" % main.tr(bilder[i].name))
 	var h: Control = Himmel.new()
@@ -205,7 +207,7 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 			main._fill_overlay())
 	else:
 		g.hinweis(body, "Falscher Stern? Dann fängst du wieder bei 1 an.")
-	_leiste(body, bilder, found)
+	_leiste(body, bilder, found, wahl)
 
 
 func _stern(k: int, i: int, punkte: Array, wahl: Array) -> void:
@@ -224,20 +226,33 @@ func _stern(k: int, i: int, punkte: Array, wahl: Array) -> void:
 	main._fill_overlay()
 
 
-## Reihe mit allen Sternbildern: gefundene golden, der Rest noch blass
-func _leiste(body: VBoxContainer, bilder: Array, found: Array) -> void:
+## Reihe mit allen Sternbildern: gefundene golden, der Rest noch blass. Update 207: Antippen zeigt es oben groß mit Namen,
+## ein blasses kann man dann gleich zeichnen
+func _leiste(body: VBoxContainer, bilder: Array, found: Array, wahl: Array) -> void:
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 8)
 	body.add_child(r)
 	for k in bilder.size():
+		var da: bool = k in found or k == geschafft
+		var b: Button = main._btn(r, "", true, func(): _aussuchen(k, da, wahl))
+		b.custom_minimum_size = Vector2(96, 62)
+		b.set_meta("finger", main.FINGER_ENG)
+		b.tooltip_text = bilder[k].name if da else "Noch nicht gefunden"
 		var h: Control = Himmel.new()
 		h.klein = true
-		h.bekannt = k in found or k == geschafft
+		h.bekannt = da
 		h.punkte = bilder[k].p
-		h.custom_minimum_size = Vector2(96, 62)
-		h.tooltip_text = bilder[k].name if h.bekannt else "Noch nicht gefunden"
-		r.add_child(h)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+
+
+func _aussuchen(k: int, da: bool, wahl: Array) -> void:
+	geschafft = k if da else -1
+	dran = k
+	wahl.clear()
+	main._fill_overlay()
 
 
 # ---------------------------------------------------------------- Prüfen

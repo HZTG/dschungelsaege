@@ -1,13 +1,7 @@
-{
- "version": 205,
- "de": [
-  "Nebeltal: Hört ihr mittendrin auf, geht der Lauf beim nächsten Mal dort weiter.",
-  "Runde 2 geht etwas schneller. Die Geschenke auf der Bühne sieht man jetzt gut.",
-  "Handy: Viele Hinweise, die grau waren, gehen jetzt. Der Start ist ruhiger."
- ],
- "en": [
-  "Misty Valley: if you stop halfway, the run goes on there next time.",
-  "Round 2 is a bit faster. The gifts on the stage are easy to see now.",
-  "Phone: many hints that were greyed out work now. Starting up is calmer."
- ]
-}
+{"version": 207,
+ "de": ["Band: Jedes Instrument spielt sich anders. Trefft die goldenen Scheiben zusammen!",
+        "Nach dem Lied wählt ihr selbst. Im Band-Buch an der Bühne gibt es Schmuck fürs Instrument.",
+        "Ab Runde 2 melden sich alte Freunde, und hinten gibt es neue Aufgaben."],
+ "en": ["Band: every instrument plays differently. Hit the golden discs together!",
+        "You choose what comes after a song. The band book by the stage has charms to earn.",
+        "From round 2 on old friends write to you, and the far zones have new tasks."]}

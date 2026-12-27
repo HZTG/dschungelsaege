@@ -30,6 +30,10 @@ var strahl: Array = []
 var bogen: Array = []
 var schmuck := {}            # Spieler -> [Knoten, Restzeit]
 var force := -1              # nur Bilder und Prüfung
+## Runde 207, neue Runde: beim Niesen sind fünf Samen davongeflogen. Jeden muss man zweimal fangen, beim ersten Mal hüpft er kichernd auf den Waldweg
+const SAMEN := 5
+const SAMEN_WEG := [-20.0, -11.0, 9.0, 15.0, 22.0]   # Meter auf dem Waldweg, vor und hinter der Knospe
+var samen: Array = []
 
 
 func kapitel() -> Array:
@@ -212,11 +216,124 @@ func kapitel_fx(k: int) -> void:
 		ton("sz_stern", mitte(), 0.0, 0.8)
 		return
 	gross = STURM
+	laeuft = -1
 	ton("pusten", mitte(), 6.0, 0.6)
 	ton("sz_stern", mitte(), 6.0)
 	main._shake_near(mitte(), 0.8, 40.0)
 	main.confetti_at(welt(Vector3(0, 6, 0)))
 	main.notify_local("Der Blütenwind trägt euch! Lauft herum und schwebt.")
+
+
+# ---------------------------------------------------------------- Runde 207: Samen fangen
+
+func wende() -> Array:
+	return ["Die Knospe hat geniest, und fünf Samen sind weggeflogen. Fangt sie wieder ein!", "Alle Samen sind wieder da. Die Knospe niest vor Freude!", "honig", 3]
+
+
+func wd_start() -> Array:
+	return [0, 0, 0, 0, 0]
+
+
+func wd_punkt() -> Vector3:
+	for i in SAMEN:
+		if wd_zahl(i) < 2:
+			return hier(samen_ort(i))
+	return punkt()
+
+
+## Wo Samen i schwebt: erst rund um die Knospe, nach dem ersten Fangen über dem Waldweg
+func samen_ort(i: int) -> Vector3:
+	if wd_zahl(i) < 1:
+		return welt(P(30.0 + 72.0 * i, 8.2, 1.5))
+	var o: Dictionary = sp.ort(z)
+	var r: float = main._eucl_c(o.weg) + SAMEN_WEG[i]
+	var a: float = main.trail_angle(o.k, r)
+	return main.CENTER + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 1.5, 0)
+
+
+func wd_bauen() -> void:
+	samen = []
+	for i in SAMEN:
+		var n := Node3D.new()
+		wd_n.add_child(n)
+		n.global_position = samen_ort(i)
+		_kugel(n, Vector3.ZERO, Vector3(0.2, 0.3, 0.2), Color(0.5, 0.3, 0.14))
+		_kugel(n, Vector3(0, 0.38, 0), Vector3(0.05, 0.5, 0.05), Color(0.85, 0.9, 0.7))
+		for k in 8:
+			var w := TAU * k / 8.0
+			var b := _kugel(n, Vector3(cos(w) * 0.26, 0.72, sin(w) * 0.26), Vector3(0.1, 0.5, 0.1), Color(1.0, 0.86, 0.93))
+			b.rotation = Vector3(sin(w) * 0.9, 0, -cos(w) * 0.9)
+		for s in [-1.0, 1.0]:  # zwei Augen: er lacht dich aus
+			_kugel(n, Vector3(0.07 * s, 0.03, -0.09), Vector3(0.05, 0.07, 0.04), Color(0.05, 0.04, 0.04))
+		licht(Vector3(0, 0.4, 0), Color(1.0, 0.75, 0.88), 5.0, 1.6, true, n)
+		samen.append(n)
+
+
+func _kugel(n: Node3D, p: Vector3, gr: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.5
+	m.height = 1.0
+	m.radial_segments = 8
+	m.rings = 4
+	var st := StandardMaterial3D.new()
+	st.albedo_color = c
+	st.roughness = 1.0
+	m.material = st
+	mi.mesh = m
+	mi.position = p
+	mi.scale = gr
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(mi)
+	return mi
+
+
+func wd_bild(delta: float) -> void:
+	for i in samen.size():
+		var n: Node3D = samen[i]
+		n.visible = wd_zahl(i) < 2
+		var hin := samen_ort(i) + Vector3(0.5 * sin(uhr * 0.7 + i), 0.25 * sin(uhr * 1.9 + i * 2.0), 0.5 * cos(uhr * 0.6 + i))
+		n.global_position = n.global_position.lerp(hin, minf(1.0, delta * 1.8))
+		if main.local_player:
+			var zu: Vector3 = main.local_player.global_position - n.global_position
+			n.rotation = Vector3(0.12 * sin(uhr * 2.3 + i), atan2(-zu.x, -zu.z), 0.15 * sin(uhr * 1.7 + i))
+
+
+func wd_target() -> Array:
+	for i in SAMEN:
+		if wd_zahl(i) < 2 and schaut(samen_ort(i), 4.2, 0.6):
+			return ["n_fang", i * 10 + wd_zahl(i)]
+	return []
+
+
+func wd_satz(_t: Array) -> String:
+	return "[E] Den Samen fangen (%d von %d sind wieder da)" % [range(SAMEN).filter(func(i): return wd_zahl(i) >= 2).size(), SAMEN]
+
+
+## i = Samen * 10 + wie oft er schon gefangen war: drücken zwei zugleich, zählt es nur einmal
+func wd_bitte(p: int, was: String, i: int) -> void:
+	var s := i / 10
+	if was != "n_fang" or i < 0 or s >= SAMEN or wd_zahl(s) != i % 10 or i % 10 > 1 or not bei(p, samen_ort(s), 7.0) or wd_zu_schnell(p):
+		return
+	var o := samen_ort(s)
+	var zahlen := range(SAMEN).map(func(k): return wd_zahl(k) + int(k == s))
+	if zahlen.min() >= 2:
+		wd_fertig(p)
+		return
+	wd_setze(zahlen)
+	sp.fx.rpc(z, "n_fang", [o, zahlen[s], p])
+
+
+func wd_spielen() -> void:
+	for mal in 2:
+		for i in SAMEN:
+			var o := samen_ort(i)
+			if mal == 1 and (main.zone_at(o) != zn() or not main._on_trail(o, 1.5)):
+				return
+			main.local_player.global_position = o
+			srv.clear()
+			bitte(1, "n_fang", i * 10 + mal)
+			bitte(1, "n_fang", i * 10 + mal)
 
 
 # ---------------------------------------------------------------- Update 180: je Wetter anders
@@ -322,6 +439,13 @@ func wieder_bitte(p: int, was: String, _i: int) -> void:
 
 
 func wieder_fx(was: String, d: Array) -> void:
+	if was == "n_fang":
+		ton("kicher" if int(d[1]) == 1 else "perfekt", d[0], 0.0, 1.3)
+		if node:
+			main.chips(d[0], Color(1.0, 0.8, 0.9), 22)
+			if int(d[1]) == 1 and int(d[2]) == main._my_id():
+				main.notify_local("Hihi! Der Samen ist dir aus der Hand gehüpft. Jetzt schwebt er über dem Waldweg.")
+		return
 	var o := welt(Vector3(0, 3.0, 0))
 	if was == "w_kitzel":
 		kitzel = int(d[0])
@@ -404,7 +528,12 @@ func _wetter_pose(a: int) -> void:
 
 
 func bilder() -> Array:
-	return [["_regen", 0.45, P(12, 15.0, 0.6), Vector3(0, 3.0, 0), 0.02, _wetter_pose.bind(1)], ["_nacht", 0.02, P(18, 13.5, 0.6), Vector3(0, 3.0, 0), 0.02, _wetter_pose.bind(2)],
+	return [["_samen", 0.45, P(20, 13.5, 0.3), P(30, 8.2, 1.4), 0.05, func():
+		_stell(3)
+		gross = 0.0
+		daten()["wd"] = {"21": [WD_NOETIG, [0, 0, 1, 0, 1]]}
+		zeigen()
+		await get_tree().create_timer(1.0).timeout], ["_regen", 0.45, P(12, 15.0, 0.6), Vector3(0, 3.0, 0), 0.02, _wetter_pose.bind(1)], ["_nacht", 0.02, P(18, 13.5, 0.6), Vector3(0, 3.0, 0), 0.02, _wetter_pose.bind(2)],
 		["_bogen", 0.45, P(14, 17.0, 0.6), Vector3(0, 5.0, 0), 0.12, _wetter_pose.bind(3)], ["", 0.45, P(8, 12.5, 0.2), Vector3(0, 3.4, 0), 0.1, _stell.bind(0)], ["_auf", 0.45, P(8, 14.5, 0.6), Vector3(0, 3.0, 0), 0.0, _stell.bind(3)]]
 
 

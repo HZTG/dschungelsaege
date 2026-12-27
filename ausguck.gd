@@ -80,7 +80,7 @@ func bauen() -> void:
 		ziel("riese%d" % z, "Da hinten schläft ein berühmter Riese!", func(): return w.riesen.ort(z) if z <= int(main.unlocked_zone) and not w.riesen.besiegt(z) else Vector3.INF)
 	for z in main.funktionen.zonenleute.LEUTE.size():
 		if z >= 1:
-			ziel("leute%d" % z, "Da hinten wartet jemand auf dich!", func(): return main.funktionen.zonenleute.ort(z).p if z <= int(main.unlocked_zone) and int(main.funktionen.zonenleute.daten(z)[0]) == 0 else Vector3.INF)
+			ziel("leute%d" % z, "Da hinten wartet jemand auf dich!", func(): return main.funktionen.zonenleute.ort(z).p if z <= int(main.unlocked_zone) and (int(main.funktionen.zonenleute.daten(z)[0]) == 0 or main.funktionen.zonenleute.ruft(z)) else Vector3.INF)
 
 
 ## [[id, Weltpunkt]...] rund um den Ausguck, das Nächste zuerst
