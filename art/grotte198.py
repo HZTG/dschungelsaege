@@ -1,6 +1,6 @@
 # Runde 196, Punkt 162: die geheimen Grotten hinter den Wasserfällen. Zwei Räume mit eigenem Gesicht, beide mit versunkenem Teich,
 # Glühwürmchen-Fäden an der Decke und fünf Klangdingen am Ufer. 0 = Lichterbaum (Türkis), 1 = Kristallorgel (Violett).
-# Alpha 0 = leuchtet (shaders/grotte198.gdshader). Aufruf: python art/grotte198.py [Vorschau-Ordner] -> models/grotte198.glb
+# Alpha 0 = leuchtet, 0.8 = Fels mit Platten, Rissen und Moos (malt shaders/grotte198.gdshader). Aufruf: python art/grotte198.py [Vorschau-Ordner] -> models/grotte198.glb
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit183 import *
@@ -18,14 +18,16 @@ def schale(k):
     fb = [moos, moos, sand, hell(sand, .7), hell(sand, .8), sand, mitte, mitte, mitte]
     for a, b, c in zip(boden, boden[1:], fb):
         for i in range(N):
-            j = (i + 1) % N; cc = moos if c is mitte and random.random() < .3 else c
-            n.viereck(a[i], b[i], b[j], a[j], hell(cc, random.uniform(.88, 1.1)))
+            j = (i + 1) % N; fels = c is mitte
+            if fels: random.random()  # hier wurde früher je Viereck gewürfelt: so bleibt jede Ecke (und damit die Lauffläche) an ihrem Platz
+            v = random.uniform(.88, 1.1); n.viereck(a[i], b[i], b[j], a[j], (*c, .8) if fels else hell(c, v))
     wand = [boden[-1], ring(R0 + .1, .9, 1.4, .15), ring(R0 - .1, 2.0, 1.3, .2), ring(R0 + .35, 2.7, 1.2, .2), ring(R0 - .5, 3.9, 1.5, .25), ring(R0 - .9, 4.6, 1.2, .25), ring(R0 - 2.6, 6.1, 1.3, .3), ring(R0 - 5.2, 7.5, 1.1, .3), ring(R0 - 8.0, 8.4, .8, .25), ring(2.2, 8.9, .5, .1), ring(1.9, 11.5, .3)]
     fw = [hell(mitte, .85), dunkel, hell(mitte, 1.15), dunkel, hell(mitte, 1.05), hoch, hell(hoch, .95), hoch, dunkel, hell(mitte, 1.3)]
     for a, b, c in zip(wand, wand[1:], fw):
         for i in range(N):
-            j = (i + 1) % N; cc = moos if a[i].z < 1.2 and random.random() < .28 else c
-            n.viereck(a[i], b[i], b[j], a[j], hell(cc, random.uniform(.84, 1.14)))
+            j = (i + 1) % N; unten = a[i].z < 1.2
+            if unten: random.random()
+            v = hell(c, random.uniform(.84, 1.14)); n.viereck(a[i], b[i], b[j], a[j], (*v, .8) if unten else v)
     n.loft([ring(2.0, 11.4)], glut(lin("fff2c8")), True)  # Tageslicht oben im Schacht
     for _ in range(46):  # Tropfsteine an der Decke, nie über dem Licht
         w = random.uniform(0, 360); r = random.uniform(3.4, 10.6); h = 8.7 - 3.6 * (r / 11) ** 2.2
@@ -41,6 +43,25 @@ def schale(k):
     for i in range(16):
         n.klump(P(random.uniform(0, 360), random.uniform(1.9, 4.4), -.42), random.uniform(.1, .22), hell(sand, random.uniform(.7, 1.1)), .6)
     fertig(n, "GSchale%d" % k)
+
+
+def boden(k):
+    """Kleinkram auf dem Fels, nur fürs Auge (wassergrotte.gd: keine Kollision): flache Platten, Kiesel, Moospolster. Der Weg vom Ausgang bleibt frei."""
+    n = neu(170 + k); stein, moos = ((lin("3f6b72"), lin("4f9a5c")), (lin("6b4b85"), lin("8c5aa0")))[k]
+    def platz(a, b):
+        while True:
+            w = random.uniform(0, 360); r = random.uniform(a, b)
+            if not (156 < w < 204): return w, r
+    for _ in range(26):
+        w, r = platz(5.9, 10.6); g = random.uniform(.3, .75); ecken = random.randint(5, 7); d = random.random() * TAU; f = [random.uniform(.72, 1.1) for _ in range(ecken)]; m = P(w, r, 0)
+        n.loft([[m + Vector((math.cos(i / ecken * TAU + d) * g * f[i] * v, math.sin(i / ecken * TAU + d) * g * f[i] * v, h)) for i in range(ecken)] for v, h in ((1.0, -.02), (.9, .085 + .03 * g))], hell(stein, random.uniform(.85, 1.3)))
+    for _ in range(9):
+        w, r = platz(6.0, 10.4)
+        for _ in range(random.randint(3, 6)): n.klump(P(w, r, .05) + Vector((random.uniform(-.4, .4), random.uniform(-.4, .4), 0)), random.uniform(.05, .13), hell(stein, random.uniform(.8, 1.5)), .7)
+    for _ in range(16):
+        w, r = platz(5.8, 10.8)
+        for _ in range(random.randint(2, 4)): n.klump(P(w, r, .03) + Vector((random.uniform(-.35, .35), random.uniform(-.35, .35), 0)), random.uniform(.14, .32), hell(moos, random.uniform(.6, 1.05)), .4)
+    fertig(n, "GBoden%d" % k)
 
 
 def faeden(k):
@@ -162,7 +183,7 @@ def bild(k):
     fertig(n, "GBild%d" % k)
 
 
-for k in (0, 1): schale(k); faeden(k); ton(k); bild(k)
+for k in (0, 1): schale(k); faeden(k); ton(k); bild(k); boden(k)
 lichterbaum(); orgel(); rest()
 print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()))
 raus(os.path.join(D, "..", "models", "grotte198.glb"), list(out.values()))
