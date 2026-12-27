@@ -32,7 +32,7 @@ func _ort() -> void:
 	kiste(Vector3(4.6, 0.85, 4.6), Vector3(0, 0.45, 0))
 	kiste(Vector3(5.9, 0.85, 2.4), Vector3(0, 0.45, 0))
 	kiste(Vector3(2.4, 0.85, 5.9), Vector3(0, 0.45, 0))
-	schild("UNSER CAMP", Vector3(0, 3.2, -3.97), 44, Color(1, 0.94, 0.78))
+	schild("UNSER CAMP", Vector3(0, 3.55, -3.62), 44, Color(1, 0.94, 0.78))
 	_haeuser()
 
 

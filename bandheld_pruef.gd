@@ -118,15 +118,6 @@ func selbsttest() -> Array:
 	main.money = geld
 	if trink < 0.5 or trink > 3.0:
 		f.append("bandheld: Trinkgeld %.2f" % trink)
-	for k in 7:   # Runde 210: auf der Tafel stehen fünf, gemerkt werden alle; ein eigenes Instrument (104) darf die Weltkopie nicht ungültig machen
-		gast.player_name = "Gast %d" % k
-		ergebnis(77, t, BN.HOLZ + 4, 60, 100, 9, 100 + k, true)
-	if bestenliste(t).size() != 9:
-		f.append("bandheld: der Achtbeste verliert seine Sterne (%d)" % bestenliste(t).size())
-	var kopie := preload("res://weltkopie.gd")
-	if not kopie._passt(main.prog.bandheld, kopie.FORM.bandheld):
-		f.append("bandheld: Bestenliste passt nicht in die Weltkopie")
-	main.money = geld
 	weg(77)
 	var holz: Variant = main.prog.get("klangholz")  # Update 198: ein selbst gebautes Instrument
 	main.prog["klangholz"] = []
@@ -252,11 +243,6 @@ func posen() -> void:
 			pkt[203 + k] = [2200 - k * 700, 3]
 			k += 1
 		await get_tree().create_timer(1.2).timeout])
-	ma.shot_posen.append(["bh_tour", shot_tour])
-	ma.shot_posen.append(["bh_tour_danach", func():  # gleich danach steht man im Wald, alles ist wieder da
-		weg(ma._my_id())
-		await get_tree().create_timer(1.2).timeout
-		fk.bandtour.stand("", 5, 0.0, [])])
 	ma.shot_posen.append(["bh_eigen", func():  # Update 198: Pauke, Mikrofon und ein Horn aus eigenem Holz
 		for s in wer.keys():
 			weg(s)
@@ -311,26 +297,6 @@ func posen() -> void:
 		await get_tree().create_timer(2.6).timeout])
 
 
-## Runde 210: am Rastlager, die Band ist auf Tour
-func shot_tour() -> void:
-	var ma = main
-	for s in wer.keys():
-		weg(s)
-	var bt: Node = fk.bandtour
-	ma.unlocked_zone = maxi(ma.unlocked_zone, 6)
-	bt.stand("laden", 5, 0.0, [])
-	bt._platz_machen()
-	bt._ankommen()
-	bt.pause = 999.0
-	ma.zonen.sofort(bt.buehnen_ort(5).origin)
-	ma.local_player.global_position = ma.dorf.spot_pos()
-	_spiel_lied(2)
-	await get_tree().create_timer(3.0).timeout
-	platz_geben(ma._my_id(), SATZ.FRITZ, 2, -1, false)
-	wer[ma._my_id()][3] = 0
-	await get_tree().create_timer(9.0).timeout
-
-
 func bauen() -> void:
 	super()
 	if "--bandarten" in OS.get_cmdline_user_args():
@@ -347,8 +313,6 @@ func _zu_zweit() -> void:
 		OS.create_process(OS.get_executable_path(), ["--rendering-driver", "opengl3", "--resolution", "480x270", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--lowq", "--bahnzwei"])
 		while main.players_node.get_child_count() < 2:
 			await warte.call(1.0)
-	else:
-		multiplayer.server_disconnected.connect(get_tree().quit)   # sonst baut der Gast das Hauptmenü auf, während der Prüf-Rechner ihm das Fenster schließt
 	while main.local_player == null or not main.in_game:
 		await warte.call(1.0)
 	await warte.call(12.0)
@@ -384,7 +348,6 @@ func _zu_zweit() -> void:
 			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
 				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
 	print("BAHNZWEI %s wer=%s Zauber=%d Bilder=%d gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), zauber.n, zauber.bilder.size(), str(gesehen), str(main.prog.get("bandheld", {}))])
-	print("BAHNZWEI %s Tiere=%s kennt=%s" % ["Host" if host else "Gast", fk.banddschungel.da, main.prog.get("banddschungel", {})])
 	var war := str(lied_da[0])  # Runde 207: der Gast drückt "Noch einmal", beide hören dasselbe Lied und lesen seinen Namen
 	await warte.call(1.6)
 	if not host:
@@ -398,9 +361,6 @@ func _zu_zweit() -> void:
 		print("BAHNZWEI Gast weg: wer=%s spiele=%s" % [str(wer), spiele])
 		get_tree().quit()
 		return
-	for i in 40:   # der Gast ist langsamer: erst aufhören, wenn er fertig ist
-		if main.players_node.get_child_count() < 2:
-			break
-		await warte.call(1.0)
+	await warte.call(8.0)
 	print("BAHNZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
 	get_tree().quit()

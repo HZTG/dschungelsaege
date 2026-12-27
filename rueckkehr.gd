@@ -197,26 +197,26 @@ func _satz(z: Array) -> String:
 		"special":
 			return "Fällt einen Goldbaum oder Bossbaum"
 		"zone":
-			return "Öffnet Zone %d" % int(z[1])
+			return tr("Öffnet Zone %d" % int(z[1]))
 		"baum":
-			return "Fällt %d Bäume" % (int(z[1]) - int(z[2]))
+			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
 		"eck":
-			return "Findet einen geheimen Ort"
+			return tr("Findet einen geheimen Ort")
 		"besuch":
-			return "Besucht drei geheime Orte wieder"
+			return tr("Besucht drei geheime Orte wieder")
 		"zettel":
-			return "Erfüllt zwei Wünsche vom Zettelbaum"
+			return tr("Erfüllt zwei Wünsche vom Zettelbaum")
 		"taverne":
-			return "Bringt zwei Bestellungen in die Taverne"
+			return tr("Bringt zwei Bestellungen in die Taverne")
 		"lied":
-			return "Spielt drei Lieder mit der Band"
+			return tr("Spielt drei Lieder mit der Band")
 		"tour":
-			return "Fahrt mit dem Band-Wagen in den Wald"
+			return tr("Fahrt mit dem Band-Wagen in den Wald")
 		"konzert":
-			return "Gebt ein großes Konzert"
+			return tr("Gebt ein großes Konzert")
 		"museum":
-			return "Bringt zwei neue Stücke ins Museum"
-	return "Holt zwei Erfolge oder Medaillen"
+			return tr("Bringt zwei neue Stücke ins Museum")
+	return tr("Holt zwei Erfolge oder Medaillen")
 
 
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
@@ -321,9 +321,6 @@ func _host() -> void:
 		if not geschafft(z) and wert(z[0]) < float(z[2]):
 			z[1] = float(z[1]) - float(z[2]) + wert(z[0])
 			z[2] = wert(z[0])
-	for id in da.keys():  # wer gegangen ist, hält die neuen Ziele um Mitternacht nicht auf
-		if main._player(id) == null:
-			da.erase(id)
 	_besuche(h)
 	_auszahlen()  # vor dem Tageswechsel, sonst ginge Lohn verloren
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
@@ -446,8 +443,6 @@ func _nochnie(ob: Control) -> void:
 func heute_kachel(ob: Control) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
-		g.leiste(ob, "Ziel für heute")
-		g.kachel(ob, "fee", g.GOLD, "Erst zeigt euch Lumi alles", "Danach steht hier jeden Tag ein neues Ziel.", [])
 		return
 	g.leiste(ob, tr("Ziel für heute") + "  ·  " + tr("%d von %d geschafft" % [fertige(), ziele().size()]))
 	var r: GridContainer = g.raster(ob)

@@ -242,9 +242,6 @@ func stern_text(n: int) -> String:
 func fill() -> void:
 	var ich: String = fk.ich()
 	main.overlay_title.text = "BAND-BUCH"
-	if seite == fk.banddschungel.BUCH:
-		fk.banddschungel.seite()
-		return
 	if seite >= 0:
 		_fill_gruppe(ich)
 		return
@@ -253,7 +250,6 @@ func fill() -> void:
 	var meine := stuecke(ich)
 	var k: PanelContainer = g.kachel(o, "f_stern", g.GOLD, "Deine Band-Sterne", "Spielst du alle fünf Lieder auf einer Seite mit fünf Sternen, bekommt dein Instrument ein Schmuckstück.", [], "card_max")
 	g.balken(g.spalte(k), summe(ich), alle_titel().size() * VOLL, "%d / %d" % [summe(ich), alle_titel().size() * VOLL])
-	fk.banddschungel.kachel(o)
 	fk.bandsuche.ziel_kachel(o)
 	if fk.waldlieder.vorschau() != "":
 		g.hinweis(o, tr("Graue Lieder kann die Band noch nicht.") + " " + fk.waldlieder.vorschau())

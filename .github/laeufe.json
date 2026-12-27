@@ -1,1 +1,1 @@
-[{"name":"messband","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --handymess --mobile --posen=mess --bandmess --messort=band"},{"name":"augen","bild":true,"minuten":20,"args":"--host --port=7000 --shot --mobile --lowq --spass=banddschungel --posen=bd_augen,bd_alle,bd_tour"},{"name":"pc","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=banddschungel --posen=bd_augen,bd_alle"}]
+[{"name":"messband","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --handymess --mobile --posen=mess --bandmess --messort=band"}]

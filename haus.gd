@@ -421,10 +421,6 @@ func auffrischen() -> void:
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
 				gl.set_meta("glut", true)
-				var feuer: CPUParticles3D = main.Rauch.flammen(4, 0.24, 0.05)  # Runde 210: im Ofen flackert es (vorher ein weißes Rechteck)
-				feuer.position = Vector3(0, 0.33, -0.33)
-				feuer.visibility_range_end = 14.0
-				n.add_child(feuer)
 				var licht := OmniLight3D.new()  # der Ofen macht die Stube warm und hell
 				licht.position = Vector3(0, 1.7, -0.9)
 				licht.light_color = Color(1.0, 0.8, 0.55)

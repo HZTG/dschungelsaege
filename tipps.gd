@@ -301,23 +301,10 @@ const TIPPS := {
 	14: [
 		"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 	],
-	12: [
-		"Tipp: In Zone 12 hört man ein Klopfen aus einem Eisblock. Hackt ihn auf, da wartet jemand!",
-	],
-	16: [
-		"Tipp: Der kleine Vulkan in Zone 16 mag Mais. Lauft danach herum und fangt das Popcorn, am besten zu mehreren.",
-	],
-	19: [
-		"Tipp: Kitzle den Pilz in Zone 19 und stell dich vor ihn. Dann fliegst du weit und leuchtest eine Weile.",
-	],
-	21: [
-		"Tipp: Der gefaltete Kranich in Zone 21 kennt geheime Orte, die ihr noch nicht gefunden habt.",
-	],
 	15: [
 		"Tipp: Ab Zone 15 stehen im Wald große Dinge für viel Geld. Jedes hat seine eigenen Bau-Kapis. Hämmer am Brett mit [E] mit, dann werden sie viel schneller fertig.",
 	],
 	20: [
-		"Tipp: Die Wolkenschafe in Zone 20 laufen vor dir weg. Geh um sie herum, dann rennen sie von selbst ins Gehege.",
 		"Tipp: In den Zonen 21 bis 25 steht neben den Trampelpfaden etwas zum Anschauen. Der goldene Pfau schlägt ein Rad, wenn du zu ihm gehst.",
 		"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid. Sie beginnt, sobald alle Freunde Ja gesagt haben.",
 		"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",

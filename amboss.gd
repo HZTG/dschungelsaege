@@ -113,12 +113,6 @@ func bauen() -> void:
 	Rauch.rauchen(dampf, Color(0.92, 0.94, 0.96, 0.6), 0.45)
 	if headless:
 		return
-	var feuer: CPUParticles3D = main.Rauch.flammen(9, 1.25, 0.1)  # Runde 210: im Tor lodert es (vorher weiße Zacken)
-	feuer.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	feuer.emission_box_extents = Vector3(0.8, 0.04, 0.08)
-	feuer.position = Vector3(-1.2, 0.95, -1.95)
-	feuer.visibility_range_end = 90.0
-	st.add_child(feuer)
 	szene = Node3D.new()
 	szene.name = "AmbossSzene"
 	szene.visible = false

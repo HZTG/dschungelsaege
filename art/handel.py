@@ -14,7 +14,7 @@ PAPIER = mat("Papier", (0.96, 0.9, 0.74)); TINTE = mat("Tinte", (0.17, 0.14, 0.1
 CREME = mat("StoffCreme", (0.98, 0.92, 0.76)); ROT = mat("StoffRot", (0.86, 0.23, 0.18)); ORANGE = mat("StoffOrange", (0.96, 0.52, 0.14)); GELB = mat("StoffGelb", (1.0, 0.79, 0.22))
 GRUEN = mat("StoffGruen", (0.3, 0.64, 0.32)); BLAU = mat("StoffBlau", (0.2, 0.47, 0.8)); LILA = mat("StoffLila", (0.55, 0.31, 0.68)); TUERKIS = mat("StoffTuerkis", (0.13, 0.65, 0.64)); PINK = mat("StoffPink", (0.93, 0.42, 0.56))
 LEDER = mat("Leder", (0.64, 0.4, 0.22)); LEDERH = mat("LederHell", (0.72, 0.43, 0.2)); DUNKEL = mat("Innen", (0.24, 0.16, 0.12))
-LICHT = mat("Laternenlicht", (1.0, 0.8, 0.42), emit=(1.0, 0.66, 0.28)); GLUT = mat("Glut", (1.0, 0.38, 0.06), emit=(0.42, 0.11, 0.01))
+LICHT = mat("Laternenlicht", (1.0, 0.8, 0.42), emit=(1.0, 0.66, 0.28)); GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.36, 0.05))
 LAUB = mat("LeafGreen", (0.36, 0.64, 0.26)); LAUBD = mat("LeafDark", (0.22, 0.46, 0.22)); SEIL = mat("Strick", (0.82, 0.68, 0.44))
 BUNT = [ROT, GELB, TUERKIS, ORANGE, BLAU, PINK]
 P = {}

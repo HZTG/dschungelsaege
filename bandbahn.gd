@@ -7,10 +7,8 @@ const SAITE := [-0.57, -0.19, 0.19, 0.57]
 const LINIE := 0.55         # so weit vom Rand liegen die Knöpfe
 const HINTEN := 4.45
 const VOR_MS := 1750.0      # so lange ist eine Note unterwegs
-const GLB := "res://models/bandheld.glb"
 const HOCH := 0.72
 const NEIGUNG := 0.1047     # 6 Grad
-const BUENDE := 9            # so viele Schläge sieht man höchstens
 const FARBEN := [Color(0.62, 0.4, 0.88), Color(0.16, 0.74, 0.72), Color(0.98, 0.48, 0.4), Color(0.68, 0.84, 0.24)]
 const GOLD := Color(1.0, 0.8, 0.25)
 const TASTEN := ["D", "F", "J", "K"]
@@ -28,49 +26,20 @@ var harz: Node3D
 var harz_licht: OmniLight3D
 var schild: Label3D
 var noten := {}              # Nummer -> {n, streif}
-var buende: Array = []        # MultiMesh: alle Schläge, die Einsen
+var buende: Array = []
 var stern_t := 0.0
 
 
-## Runde 210: was sich nie einzeln bewegt, ist ein Modell. Vorher kostete die Bahn am Handy 80 Zeichen-Aufrufe
-static func stuecke() -> Array:
-	return [["Hals", Transform3D()], ["Boecke", _hals_lage().affine_inverse()]] + range(4).map(func(k): return ["Fassung%d" % k, Transform3D(Basis(), Vector3(SAITE[k], 0.0, -LINIE))])
-
-
-static func _hals_lage() -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT, NEIGUNG), Vector3(0, HOCH, 0))
-
-
-static func _gestell(m: Node) -> Mesh:
-	return m.netze.buendel("notenbahn", stuecke().map(func(t): return [m.glb_mesh(GLB, t[0]), t[1]]))
-
-
-## Hinter dem Ladebild (bandsaal.vorab)
-static func vorab(m: Node) -> void:
-	_gestell(m)
-	for t in ["Glas", "Scheibe0", "Scheibe1", "Scheibe2", "Scheibe3", "Gold0", "Gold1", "Gold2", "Gold3"]:
-		m.netze.flach(m.glb_mesh(GLB, t))
-
-
-func _teil(p: Node3D, t: String, wo: Vector3) -> void:
-	var mi: MeshInstance3D = fk.teil(p, "bandheld", t, wo)
-	mi.mesh = main.netze.flach(mi.mesh)
-
-
 func bauen(eigen: bool) -> void:
+	fk.teil(self, "bandheld", "Boecke", Vector3.ZERO)
 	hals = Node3D.new()
-	hals.transform = _hals_lage()
+	hals.position.y = HOCH
+	hals.rotation.x = NEIGUNG
 	add_child(hals)
-	var gestell := _gestell(main)
-	if gestell:
-		var mi := MeshInstance3D.new()
-		mi.mesh = gestell
-		hals.add_child(mi)
-	else:
-		for t in stuecke():
-			fk.teil(hals, "bandheld", t[0], Vector3.ZERO).transform = t[1]
+	fk.teil(hals, "bandheld", "Hals", Vector3.ZERO)
 	for k in 4:
 		var o := Vector3(SAITE[k], 0.0, -LINIE)
+		fk.teil(hals, "bandheld", "Fassung%d" % k, o)
 		var kn: Node3D = fk.teil(hals, "bandheld", "Knopf%d" % k, o)
 		knopf.append(kn)
 		if eigen and not main.mobile:
@@ -93,21 +62,15 @@ func bauen(eigen: bool) -> void:
 	gl.material_override = schein
 	gl.position = Vector3(0, 0.01, -HINTEN * 0.5)
 	hals.add_child(gl)
-	for t in ["Bund", "BundEins"]:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = main.glb_mesh(GLB, t)
-		mm.instance_count = BUENDE
-		mm.visible_instance_count = 0
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.custom_aabb = AABB(Vector3(-1, -0.1, -HINTEN - 0.5), Vector3(2, 0.4, HINTEN + 1.0))
-		hals.add_child(mi)
-		buende.append(mm)
+	for i in 9:
+		var b: Node3D = fk.teil(hals, "bandheld", "Bund", Vector3.ZERO)
+		var e: Node3D = fk.teil(b, "bandheld", "BundEins", Vector3.ZERO)
+		b.visible = false
+		buende.append([b, e])
 	var glas := Node3D.new()
 	glas.position = Vector3(1.06, 0.72, -0.35)
 	add_child(glas)
-	_teil(glas, "Glas", Vector3.ZERO)
+	fk.teil(glas, "bandheld", "Glas", Vector3.ZERO)
 	fk.rolle(glas, 0.05, 0.4, Vector3(0, -0.52, 0), Color(0.33, 0.2, 0.12))
 	harz = fk.teil(glas, "bandheld", "Harz", Vector3(0, 0.03, 0))
 	harz.scale.y = 0.02
@@ -209,7 +172,7 @@ func _note(e: Array) -> Node3D:
 	hals.add_child(n)
 	for s in [e[1], e[4]]:
 		if s >= 0:
-			_teil(n, ("Gold%d" if e[3] else "Scheibe%d") % s, Vector3(SAITE[s], 0, 0))
+			fk.teil(n, "bandheld", ("Gold%d" if e[3] else "Scheibe%d") % s, Vector3(SAITE[s], 0, 0))
 	if e[4] >= 0:
 		fk.kiste(n, Vector3(absf(SAITE[e[1]] - SAITE[e[4]]), 0.03, 0.05), Vector3((SAITE[e[1]] + SAITE[e[4]]) * 0.5, 0.035, 0), Color(0.93, 0.78, 0.55))
 	if e[2] > 0:
@@ -233,18 +196,13 @@ func _buende(t: float, sch: PackedInt32Array) -> void:
 	var n := sch.size() / 4
 	if n > 0:
 		i = preload("res://bandsatz.gd").schlag_nr(sch, int(t))
-	var da := 0
-	var eins := 0
-	for j in range(i, mini(i + BUENDE, n)):
-		if sch[j * 4] - t < VOR_MS and sch[j * 4] - t > -200.0:
-			var wo := Transform3D(Basis(), Vector3(0, 0.012, weit(sch[j * 4], t)))
-			buende[0].set_instance_transform(da, wo)
-			da += 1
-			if sch[j * 4 + 2] == 1:
-				buende[1].set_instance_transform(eins, wo)
-				eins += 1
-	buende[0].visible_instance_count = da
-	buende[1].visible_instance_count = eins
+	for k in buende.size():
+		var j := i + k
+		var da: bool = j < n and sch[j * 4] - t < VOR_MS and sch[j * 4] - t > -200.0
+		buende[k][0].visible = da
+		if da:
+			buende[k][0].position = Vector3(0, 0.012, weit(sch[j * 4], t))
+			buende[k][1].visible = sch[j * 4 + 2] == 1
 
 
 func leeren() -> void:

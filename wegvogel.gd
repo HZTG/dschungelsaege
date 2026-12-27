@@ -73,14 +73,14 @@ func _vogel_bauen() -> void:
 	vogel.name = "WegVogel"
 	vogel.scale = Vector3.ONE * 2.4
 	main.add_child(vogel)
-	for k in 3:  # Runde 210: eigenes buntes Modell mit Laterne (art/wegvogel.py), die leuchtet auch nachts
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh("res://models/wegvogel.glb", "Vogel" if k == 0 else "Fluegel")
-		mi.material_override = main.zonen.blick_stoff
+	var farbe: StandardMaterial3D = main._mat(Color(1.0, 0.42, 0.12))
+	farbe.emission_enabled = true  # auch nachts und im dunklen Wald zu sehen
+	farbe.emission = Color(0.55, 0.2, 0.05)
+	for k in 3:
+		var mi: MeshInstance3D = fk.teil(vogel, "team", "Vogel" if k == 0 else "VogelFluegel", Vector3.ZERO)
+		mi.material_override = farbe
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		vogel.add_child(mi)
 		if k > 0:
-			mi.position = Vector3(0.08 if k == 1 else -0.08, 0.07, 0.0)
 			fluegel.append(mi)
 	fluegel[1].scale.x = -1.0
 
@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 	vogel.global_position = vor.lerp(soll, minf(1.0, delta * 2.2))
 	if vogel.global_position.distance_squared_to(vor) > 0.0001:
 		vogel.look_at(vogel.global_position * 2.0 - vor, Vector3.UP)
-	var schlag := 0.15 + sin(t * 11.0) * 0.75
+	var schlag := sin(t * 15.0) * 0.8
 	fluegel[0].rotation.z = schlag
 	fluegel[1].rotation.z = -schlag
 
@@ -129,9 +129,6 @@ func selbsttest() -> Array:
 	hof.node.visible = sicht
 	if modul != "" or main._flat(ziel).distance_to(main._flat(hof.node.global_position)) > 0.1:
 		f.append("wegvogel: fliegt nicht zum neuen Ort")
-	for nm in ["Vogel", "Fluegel"]:
-		if main.glb_mesh("res://models/wegvogel.glb", nm) == null:
-			f.append("wegvogel: Modell %s fehlt" % nm)
 	aus()
 	ziel = alt[0]
 	t = alt[1]

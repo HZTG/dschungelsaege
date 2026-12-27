@@ -4,7 +4,6 @@ extends RefCounted
 ## die Notenbahnen und den Saal (art/konzertsaal209.py). Die Stadt, der Wald, der Himmel und die eigene Figur sind auf dieser Ebene nicht dabei.
 
 const GLB := "konzertsaal209"
-const TEILE := ["Boden", "Wald", "Lampen", "Sterne"]
 const EBENE := 16
 const BIT := 1 << (EBENE - 1)
 const MITTE := Vector3(-1.5, 0.0, 0)  # vom Lagerfeuer aus, +X = zur Band
@@ -13,12 +12,8 @@ const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazuko
 const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
 const NACHT := Color(0.05, 0.075, 0.19)
 const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
-const STADT := ["BewerberBank", "Geschichten", "GitarrenStand", "Ableger"]  # Runde 210: stand nah am Feuer, gehört aber zur Stadt (100 Zeichen-Aufrufe)
-const HANDY_TANZ := 2                 # am Handy tanzen im Saal nur so viele aus dem Camp mit: jeder kostet 30 Zeichen-Aufrufe
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
-
-const LEUTE_S := 0.3                  # Mitspieler und Zuhörer öfter: sonst hing das Instrument kurz ohne seinen Spieler in der Luft
 
 var main: Node
 var an := false
@@ -26,12 +21,8 @@ var saal: Node3D
 var licht: DirectionalLight3D
 var liste: Array = []
 var stelle := 0
-var leute_t := 0.0
-var flach_warten: Array = []          # Runde 210: gezeichnet wird jede Figur mit einer Fläche statt einer je Farbe (netze.gd)
-var flach_baut := false
 var innen: Transform3D
 var bogen: Node3D
-var draussen := {}                    # Runde 210, auf Tour: was dort schon im Wald stand und nicht zur Band gehört
 var masken := {}                      # Kamera -> wie sie vorher war
 
 
@@ -58,44 +49,19 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	umwelt.ambient_light_energy = 1.15
 	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	liste = []
-	draussen = {}
-	var daheim: bool = main.dorf.daheim()
-	var band := _stadt() if daheim else _band()
 	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
 		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
-			if band.any(func(n): return n == g or n.is_ancestor_of(g)) == daheim:
-				draussen[g] = true
 			_pruefen(g)
 			liste.append(g)
-	for n in _leute():   # wer noch weit weg ist, kommt vielleicht gleich angelaufen
-		liste.append_array(n.find_children("*", "GeometryInstance3D", true, false))
 	main.get_tree().node_added.connect(_dazu)
-
-
-## Mitspieler und Zuhörer: sie bewegen sich
-func _leute() -> Array:
-	return main.players_node.get_children().filter(func(p): return p != main.local_player) + main.funktionen.konzert.leute.map(func(f): return f.n)
-
-
-## Runde 210: Auf Tour steht die Bühne mitten im Wald, und das Publikum steht dort, wo hier die Kamera und die Notenbahn sind.
-## Dort kommt darum nur mit, was zur Band gehört.
-func _band() -> Array:
-	var fk: Node = main.funktionen
-	return ([main.sloth, main.dorf.fine, main.dorf.ronny, main.dorf.anker, main.players_node, main.jukebox if "jukebox" in main else null] + main.band.values() + main.dorf.podeste.values()
-			+ fk.bandsuche.oben.filter(func(f): return not f.is_empty()).map(func(f): return f.wurzel)).filter(func(n): return n is Node)
-
-
-func _stadt() -> Array:
-	return STADT.map(func(k): return main.find_child(k, true, false)).filter(func(n): return n != null)
 
 
 func _bauen() -> void:
 	saal = Node3D.new()
 	saal.name = "Konzertsaal"
 	main.add_child(saal)
-	for t in TEILE:
+	for t in ["Boden", "Wald", "Lampen", "Sterne"]:
 		var mi: MeshInstance3D = main.funktionen.teil(saal, GLB, t, Vector3.ZERO)
-		mi.mesh = main.netze.flach(mi.mesh)
 		mi.layers = BIT
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	licht = DirectionalLight3D.new()
@@ -116,11 +82,7 @@ func ende() -> void:
 	for g in liste:
 		if is_instance_valid(g):
 			g.layers &= ~BIT
-			var t = main.netze.teil_zu.get(g.get_instance_id())
-			if t and not t.lose:
-				main.netze._selbst(t, false)  # Runde 210: sonst zeichnete es sich nach dem Lied doppelt, selbst und im großen Netz
 	liste = []
-	flach_warten = []
 	for c in masken:
 		c.cull_mask = masken[c]
 	saal.visible = false
@@ -131,14 +93,6 @@ func ende() -> void:
 func tick(delta: float) -> void:
 	if not an or liste.is_empty():
 		return
-	if not flach_baut and not flach_warten.is_empty():
-		_flach_naechstes()
-	leute_t += delta
-	if leute_t > LEUTE_S:
-		leute_t = 0.0
-		for n in _leute():
-			for g in n.find_children("*", "GeometryInstance3D", true, false):
-				_pruefen(g)
 	for i in mini(liste.size(), ceili(liste.size() * delta / RUNDE_S)):
 		stelle = (stelle + 1) % liste.size()
 		if is_instance_valid(liste[stelle]):
@@ -159,33 +113,9 @@ func _neu(g: Variant) -> void:
 		_pruefen(g)
 
 
-## Hinter dem Ladebild (netze.laden): alles, was im Saal steht, bekommt sein Modell mit einer Fläche. Im Lied hielte das jedes Mal das Bild an
-func vorab() -> void:
-	if main.dorf == null or main.dorf.anker == null:
-		return
-	preload("res://bandbahn.gd").vorab(main)
-	for t in TEILE:
-		main.netze.flach(main.glb_mesh("res://models/%s.glb" % GLB, t))
-	innen = main.dorf.anker_xf().affine_inverse()
-	for g: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
-		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and gehoert(g):
-			main.netze._flach_machen(g)
-
-
-## Was erst im Lied kommt (Tänzer, Mitspieler): eins nach dem anderen
-func _flach_naechstes() -> void:
-	flach_baut = true
-	var g = flach_warten.pop_back()
-	if is_instance_valid(g):
-		await main.netze._flach_ruhig(g)
-	flach_baut = false
-
-
 func _pruefen(g: GeometryInstance3D) -> void:
 	if gehoert(g):
 		g.layers |= BIT
-		if g is MeshInstance3D and not main.netze.aus and main.netze._flach_geht(g) and not g in flach_warten:
-			flach_warten.append(g)
 	else:
 		g.layers &= ~BIT
 
@@ -195,10 +125,8 @@ func gehoert(g: GeometryInstance3D) -> bool:
 		return false   # Sprechblasen bleiben draußen
 	if bogen != null and bogen.is_ancestor_of(g) or _bahn(g):
 		return true
-	if draussen.has(g) or main.local_player and main.local_player.is_ancestor_of(g):
+	if main.local_player and main.local_player.is_ancestor_of(g):
 		return false   # die eigene Figur stand immer vor der Bahn
-	if main.mobile and main.funktionen.campmusik.taenzer.slice(HANDY_TANZ).any(func(f): return f.n.is_ancestor_of(g)):
-		return false
 	var b: AABB = g.global_transform * g.get_aabb()
 	var fuss := _fuss(g, b.get_center())
 	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH:
@@ -240,24 +168,9 @@ func selbsttest() -> Array:
 		f.append("bandsaal: Fritz fehlt")
 	if main.local_player and da.call(main.local_player) > 0:
 		f.append("bandsaal: die eigene Figur steht im Bild")
-	for k in STADT:
-		var n := main.find_child(k, true, false)
-		if n and da.call(n) > 0:
-			f.append("bandsaal: %s steht im Saal" % k)
 	var alle: int = da.call(main)
 	if alle > 1500:
 		f.append("bandsaal: zu viel im Saal (%d)" % alle)
-	var gast: Node3D = main._spawn_player(78)   # Runde 210: jemand kommt mitten im Lied von weit her dazu
-	gast.global_position = main.dorf.anker_xf() * Vector3(-60, 0, 0)
-	ende()
-	start(cam, Environment.new())
-	var weit: int = da.call(gast)
-	gast.global_position = main.dorf.anker_xf() * Vector3(-4, 0, 3)
-	tick(LEUTE_S + 0.1)
-	if weit != 0 or da.call(gast) == 0:
-		f.append("bandsaal: wer dazukommt, ist unsichtbar (%d, %d)" % [weit, da.call(gast)])
-	gast.get_parent().remove_child(gast)
-	gast.queue_free()
 	ende()
 	saal.visible = false
 	if cam.cull_mask != maske or not main.sun.visible or da.call(main) != saal.find_children("*", "MeshInstance3D", true, false).size():

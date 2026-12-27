@@ -17,7 +17,7 @@ CANV = mat("Zeltplane", (0.78, 0.66, 0.42)); CANV2 = mat("ZeltplaneDunkel", (0.6
 IRON = mat("IronDark", (0.3, 0.3, 0.33), 0.6, 0.5); STONE = mat("Stein", (0.55, 0.55, 0.52)); RED = mat("DeckeRot", (0.72, 0.22, 0.18))
 WOOL = mat("Wolle", (0.9, 0.86, 0.74)); GLASS = mat("Fenster", (0.55, 0.75, 0.85), 0.2, 0.2); CHALK = mat("Kreide", (0.95, 0.95, 0.9))
 GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.8, 0.3); SILVER = mat("Silber", (0.78, 0.8, 0.84), 0.8, 0.3)
-GLUT = mat("Glut", (1.0, 0.38, 0.06), emit=(0.42, 0.11, 0.01))
+GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.4, 0.05))
 SOIL = mat("Erde", (0.55, 0.37, 0.23)); SOILW = mat("ErdeNass", (0.33, 0.21, 0.13)); LEAF = mat("Leaf", (0.3, 0.6, 0.25))
 LEAF2 = mat("LeafDark", (0.2, 0.45, 0.18)); LEAFG = mat("LeafGold", (0.75, 0.72, 0.22)); WATER = mat("Wasser", (0.3, 0.55, 0.75), 0.1, 0.2)
 out = []

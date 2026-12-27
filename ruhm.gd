@@ -43,12 +43,6 @@ func _ort() -> void:
 		tafeln[KEYS[i]] = l
 		schild(NAMEN[KEYS[i]].replace(" ", "\n"), Vector3(x, 0.86, 1.10), 14)
 	laterne(Vector3(0, 3.5, 0.3), 8.0)
-	if not headless:
-		for s in [-1, 1]:  # Runde 210: in den Schalen brennt ein echtes Feuer statt eines weißen Klumpens
-			var f: CPUParticles3D = main.Rauch.flammen(5, 0.62, 0.1)
-			f.position = Vector3(s * 1.8, 0.92, -2.72)
-			f.visibility_range_end = 60.0
-			node.add_child(f)
 	statue = teil("RuhmStatue", Vector3(0, 1.05, -0.55))
 	st_name = schild("", Vector3(0, 0.72, -1.365), 22, Color(1, 0.9, 0.62))
 	fk.kollision(node, [[Vector3(8.4, 0.32, 5.2), Vector3(0, 0.16, 0)], [Vector3(3.0, 0.16, 0.5), Vector3(0, 0.08, -2.72)], [Vector3(7.8, 3.6, 0.36), Vector3(0, 2.0, 2.2)], [Vector3(0.36, 3.6, 1.8), Vector3(-3.8, 2.0, 1.3)], [Vector3(0.36, 3.6, 1.8), Vector3(3.8, 2.0, 1.3)],

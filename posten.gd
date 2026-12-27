@@ -140,6 +140,7 @@ func _aussehen() -> void:
 		if s >= 1:
 			d.teil("PostenZelt", n, ZELT).set_meta("neu", 1)
 			d.teil("PostenFeuer", n, FEUER)
+			kn.flamme = d.teil("PostenFlamme", n, FEUER)
 			if z in d.wald.RAST:  # Bank, Laterne und eine Fahne, die man von weitem sieht
 				d.wald.teil("RastEcke", n, z, RAST)
 				kn.fahne = d.wald.teil("RastFahne", n, z, RAST + Vector3(1.45, 5.7, 0.4))
@@ -147,10 +148,6 @@ func _aussehen() -> void:
 			d.teil("PostenKiste", n, KISTE).set_meta("neu", 1)
 			d.schild("VERKAUF", n, KISTE + Vector3(0, 1.58, 0.36), 26, Color(0.3, 0.16, 0.06), PI)
 			if not d.headless():
-				kn.flamme = main.Rauch.flammen(6 if main.mobile else 10, 0.85, 0.2)  # Runde 210: dieselben Flammen wie im Camp statt weißer Kegel
-				kn.flamme.position = FEUER + Vector3(0, 0.28, 0)
-				kn.flamme.visibility_range_end = 70.0
-				n.add_child(kn.flamme)
 				var l := OmniLight3D.new()
 				l.light_color = Color(1.0, 0.6, 0.25)
 				l.omni_range = 7.0
@@ -233,11 +230,10 @@ func _process(delta: float) -> void:
 	for z in knoten:
 		var kn: Dictionary = knoten[z]
 		if kn.node.global_position.distance_to(lp) > 70.0:
-			if is_instance_valid(kn.get("flamme")):
-				kn.flamme.emitting = false
 			continue
 		if kn.get("flamme") and is_instance_valid(kn.flamme):
-			kn.flamme.emitting = true
+			kn.flamme.scale = Vector3(1, 0.85 + 0.25 * sin(flacker * 9.0 + z) * sin(flacker * 5.3), 1)
+			kn.flamme.rotation.y += delta * 1.5
 			if kn.get("fahne") and is_instance_valid(kn.fahne):
 				kn.fahne.rotation = Vector3(0, 0.6 + 0.35 * sin(flacker * 1.3), 0.06 * sin(flacker * 3.7))
 			if kn.get("licht") and is_instance_valid(kn.licht):

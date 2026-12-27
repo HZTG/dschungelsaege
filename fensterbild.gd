@@ -20,9 +20,6 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 	if not "--englisch" in args:
 		m.cfg.sprache = 0  # die Test-Rechner sind englisch
 		m.SPRACHE.setzen(0)
-	for a in args:
-		if a.begins_with("--fbfrueh="):  # so wie in den ersten Stunden: --fbfrueh=2 steht in Zone 2
-			frueh = int(a.get_slice("=", 1))
 	stand(m)
 	for a in args:
 		if a.begins_with("--platzbild="):  # jede Station aus der Nähe, zum Beispiel --platzbild=0-28
@@ -67,32 +64,8 @@ static func _plaetze(m: Node, gr: Vector2i, namen: Array) -> void:
 			print("PLATZ ", k, " schild=", e[5], " ziel=", m.interact.ziel, " text=", m.aim_label.text if m.aim_label.visible else "")])
 
 
-## Neuer Spielstand in Zone 1 bis 5: wenig Geld, kaum Sachen
-static var frueh := 0
-static func _stand_frueh(m: Node) -> void:
-	m.unlocked_zone = frueh
-	m.season = 1
-	m.money = m.zone_value(frueh) * 60.0
-	m.wood_store = 25
-	m.tool_level = 4 * frueh - 2
-	m.bag_level = 2 * frueh - 1
-	m.mill_level = frueh - 1
-	m.stats = {m._pname(1): {"holz": 260 * frueh, "baeume": 45 * frueh, "gross": 6.0, "boss": 0, "geld": m.money * 4.0}}
-	m.inv[1] = {"banane": 2, "harz": 3, "kokos": 1}
-	m.prog.merge({"lvl": 2 * frueh - 2, "xp": 5.0, "waechter": frueh, "streak": 1}, true)
-	m.baustellen.alle = false
-	m.prog["gebaut"] = {}
-	for k in m.baustellen.BAU:
-		if int(m.baustellen.BAU[k][1]) <= frueh:
-			m.prog.gebaut[k] = true
-	m._send_inv(1)
-
-
 ## Spielstand Mitte: Zone 8, etwas Geld, von allem etwas dabei
 static func stand(m: Node) -> void:
-	if frueh > 0:
-		_stand_frueh(m)
-		return
 	m.unlocked_zone = 8
 	m.money = 2.4e5
 	m.wood_store = 260

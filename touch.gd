@@ -1695,8 +1695,6 @@ func _spiele_test() -> Array:
 		elif not await _tippe("halle3") or h.lvl[au] != 2:
 			f.append("touch halle: Einsatz groß geht nicht (Ziel %s, steht %s)" % [str(m.interact.ziel), str(h.hall.to_local(lp.global_position))])
 		f.append_array(_frei_test("automat"))
-		if m.hotbar.bar.visible:
-			f.append("touch halle: die Leiste liegt unter den Knöpfen")
 		if not await _tippe("halle0") or not h.busy.has(au):
 			f.append("touch halle: Hebel geht nicht")
 		h.busy.clear()

@@ -503,7 +503,6 @@ func umgezogen(alt: String, neu: String) -> void:
 	if geheim.has(alt):
 		geheim[neu] = geheim[alt]
 		geheim.erase(alt)
-	main.waechter.dabei = main.waechter.dabei.map(func(n): return neu if n == alt else n)   # derselbe Lauf im Nebeltal zählt nicht noch einmal
 	main.sync_prog.rpc(main.prog)
 	main.sync_stats.rpc(main.stats)
 

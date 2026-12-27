@@ -51,14 +51,14 @@ const STERNBILDER := [
 	{"name": "Die Eule", "p": [[0.4, 0.3], [0.6, 0.3], [0.68, 0.55], [0.5, 0.8], [0.32, 0.55]]},
 	{"name": "Der Mega-Baum", "p": [[0.5, 0.9], [0.5, 0.6], [0.3, 0.45], [0.5, 0.15], [0.7, 0.45], [0.5, 0.6]]},
 ]
-## Update 178: Opa will nicht immer dasselbe. [Art, Anzahl, mehr je Zone, Satz, wie das geht]. Reihum, in jeder Zone von vorn
+## Update 178: Opa will nicht immer dasselbe. [Art, Anzahl, mehr je Zone, Satz]. Reihum, in jeder Zone von vorn
 const AUFTRAEGE := [
-	["baum", 15, 2, "Fällt %d Bäume in Zone %d.", "Auch umgeworfene Bäume zählen."],
-	["weich", 25, 0, "Trefft %d Mal die weiche Stelle in der Rinde.", "Sie leuchtet am Stamm. Ziel genau dorthin."],
-	["holz", 40, 10, "Liefert %d Stämme ab.", "Verkauft das Holz in einem grünen Kreis."],
-	["dick", 3, 0, "Fällt %d dicke Bäume.", "Das sind die mit dem breitesten Stamm."],
-	["combo", 40, 0, "Trefft %d Mal, während die Combo läuft.", "Hack ohne Pause weiter. Nach fünf Treffern steht die Combo auf dem Bildschirm."],
-	["domino", 2, 0, "Werft %d Bäume mit einem anderen Baum um.", "Fällt dicke Bäume. Manchmal reißt einer junge Bäume mit um."],
+	["baum", 15, 2, "Fällt %d Bäume in Zone %d."],
+	["weich", 25, 0, "Trefft %d Mal die weiche Stelle in der Rinde."],
+	["holz", 40, 10, "Liefert %d Stämme ab."],
+	["dick", 3, 0, "Fällt %d dicke Bäume."],
+	["combo", 40, 0, "Trefft %d Mal, während die Combo läuft."],
+	["domino", 2, 0, "Werft %d Bäume mit einem anderen Baum um."],
 ]
 const MAL := 3               # Runde 209: ab Zone 2 dreifache Menge und dreifacher Lohn, sonst kam alle fünf Minuten ein neuer Auftrag. In Zone 1 soll der erste Lohn schnell kommen
 const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
@@ -209,7 +209,7 @@ func quest() -> Dictionary:
 
 func _auftrag_neu(z: int, k: int) -> Dictionary:
 	var q := {"z": z, "n": 0, "k": k}
-	var mal := 1 if z == 1 or quest_art({"k": k})[0] == "domino" else MAL  # Runde 210: nur jeder vierte dicke Baum reißt einen mit, sechs dauerten ewig
+	var mal := 1 if z == 1 else MAL
 	return q.merged({"soll": _menge(q) * mal, "mal": mal})
 
 
@@ -239,10 +239,6 @@ func quest_satz(q: Dictionary) -> String:
 		return tr("Öffnet Zone 2. Ich will wissen, was dahinter liegt!")
 	var a := quest_art(q)
 	return tr(str(a[3]) % ([quest_need(q), int(q.z)] if a[0] == "baum" else [quest_need(q)]))
-
-
-func quest_hilfe(q: Dictionary) -> String:
-	return "" if quest_zu_zone(q) else str(quest_art(q)[4])
 
 
 func badge_has(id: String, name: String) -> bool:
@@ -500,7 +496,8 @@ func fill_opa() -> void:
 					req_kapitel.rpc_id(1, i)
 		1:
 			var q := quest()
-			var k: PanelContainer = g.kachel(body, "tool0", main.guistil.GOLD, quest_satz(q), quest_hilfe(q), [])
+			var z := int(q.z)
+			var k: PanelContainer = g.kachel(body, "tool0", main.guistil.GOLD, quest_satz(q), main.ZONES[z].name if z < main.ZONES.size() else "", [])
 			g.balken(g.spalte(k), int(q.n), quest_need(q), "%d / %d" % [int(q.n), quest_need(q)])
 			var ra: GridContainer = g.raster(body)
 			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(quest_lohn(q)), [])
@@ -581,9 +578,6 @@ func selbsttest_auftrag() -> Array:
 	main.unlocked_zone = 2
 	if quest() != {"z": 2, "n": 0, "k": 0, "soll": 57, "mal": 3} or quest_zu_zone({"z": 2, "k": 99}):
 		f.append("auftrag neue Zone %s" % [quest()])
-	for k in AUFTRAEGE.size():  # Runde 210: jeder Auftrag sagt, wie er geht, und der schwerste bleibt klein
-		if quest_hilfe({"z": 2, "k": k}) == "" or (AUFTRAEGE[k][0] == "domino" and _auftrag_neu(2, k).soll != 2):
-			f.append("auftrag Hilfe oder Menge %s" % [_auftrag_neu(2, k)])
 	# Runde 209: Angefangenes bleibt beim Öffnen einer Zone, alte Spielstände behalten Menge und Lohn, eine neue Runde fängt neu an
 	for x in [[{"z": 2, "n": 5, "k": 0, "soll": 57, "mal": 3}, 3, {"z": 3, "n": 5, "k": 0, "soll": 57, "mal": 3}], [{"z": 2, "n": 7, "k": 2}, 2, {"z": 2, "n": 7, "k": 2, "soll": 60, "mal": 1}],
 			[{"z": 2, "n": 30, "k": 4}, 2, {"z": 2, "n": 30, "k": 4, "soll": 40, "mal": 1}], [{"z": 9, "n": 5, "k": 1, "soll": 75, "mal": 3}, 1, {"z": 1, "n": 0, "k": 0, "soll": 17, "mal": 1}]]:
