@@ -3,7 +3,7 @@ extends Node
 ## "LAUF" = Straßen, "KANTE" = an etwas gestoppt, das niedriger als ein Sprung ist (mit Name und Höhe).
 
 const LP := preload("res://lagerplan.gd")
-const DT := 1.0 / 120.0
+var DT := 1.0 / Engine.physics_ticks_per_second  # am Handy 60 Takte, am PC 120
 var main: Node
 var p: CharacterBody3D
 var kanten := {}
@@ -365,10 +365,7 @@ func selbsttest() -> Array:
 		p._update_visuals(DT)
 		if p.global_position.z < wo.z - 3.5:
 			break
-		var sprung := absf(p.global_position.y + p.model.position.y - alt)
-		if sprung > 0.1 and "--gehtest" in OS.get_cmdline_user_args():
-			print("RUCK %d: %.3f, y %.3f, Bild %.3f, stufe %.3f, z %.3f" % [i, sprung, p.global_position.y - wo.y, p.model.position.y, p.stufe_y, p.global_position.z - wo.z])
-		ruck = maxf(ruck, sprung)
+		ruck = maxf(ruck, absf(p.global_position.y + p.model.position.y - alt))
 		alt = p.global_position.y + p.model.position.y
 	if ruck > 0.1:
 		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
@@ -383,11 +380,9 @@ func selbsttest() -> Array:
 	await get_tree().physics_frame
 	Input.action_press("sprint")
 	p.global_position = wo + Vector3(0, 0.05, 0)
-	for i in 600:
+	for i in ceili(5.0 / DT):
 		p.sprung_t = p.SPRUNG_S  # hüpft die ganze Zeit dagegen
 		p._local_move(DT)
-		if "--gehtest" in OS.get_cmdline_user_args() and i % 10 == 0:
-			print("ZAUN %d hoch %.2f: x %.2f y %.2f z %.2f v %s stufe %.2f" % [i, zh, p.global_position.x - wo.x, p.global_position.y - wo.y, p.global_position.z - wo.z, p.velocity, p.stufe_y])
 	Input.action_release("sprint")
 	if p.global_position.z < wo.z - 3.8:
 		f.append("gehen: kommt mit Springen über den Zaun")
@@ -396,7 +391,7 @@ func selbsttest() -> Array:
 		p._local_move(DT)
 	p.lauf = Vector2.ZERO
 	p.global_position = Vector3(wo.x, p.global_position.y, wo.z)
-	for i in 13:
+	for i in ceili(0.105 / DT):
 		p._local_move(DT)
 	var schnell := Vector2(p.velocity.x, p.velocity.z).length()
 	for i in 30:
@@ -404,7 +399,7 @@ func selbsttest() -> Array:
 	if schnell < Vector2(p.velocity.x, p.velocity.z).length() * 0.95:
 		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo")
 	Input.action_release("move_forward")
-	for i in 13:
+	for i in ceili(0.105 / DT):
 		p._local_move(DT)
 	if Vector2(p.velocity.x, p.velocity.z).length() > 0.1:
 		f.append("gehen: rutscht nach")
@@ -412,7 +407,7 @@ func selbsttest() -> Array:
 	p.velocity = Vector3(0, -2, 0)
 	p.sprung_t = p.SPRUNG_S  # Leertaste kurz vor der Landung
 	var hoch := false
-	for i in 12:
+	for i in ceili(0.1 / DT):
 		p._local_move(DT)
 		hoch = hoch or p.velocity.y > 3.0
 	if not hoch:
