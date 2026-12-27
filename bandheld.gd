@@ -804,13 +804,15 @@ func arme(p: Node) -> bool:
 				eig.visible = true
 		return false
 	var w: int = wer[p.peer_id][0]
-	if alt == null or int(alt.get_meta("w")) != w:
+	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
+	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
 		alt = _instrument(w)
 		alt.name = "BandInstrument"
-		alt.set_meta("w", w)
+		alt.set_meta("w", art)
+		fk.bandbuch.schmuck(alt, w, p.player_name)
 		p.model.add_child(alt)
 		var eig = p.model.get_node_or_null("EigeneGitarre")
 		if eig:
