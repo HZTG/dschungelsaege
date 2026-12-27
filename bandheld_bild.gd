@@ -136,7 +136,8 @@ func _draw() -> void:
 
 
 func _punkte(l: RefCounted, g: Vector2, x: float) -> void:
-	draw_style_box(b.main.guistil.brett(), Rect2(x, 14, 262, 168))
+	var da: Array = b.fk.bandbuch.stuecke(b.fk.ich())  # Runde 209: mein Schmuck unter den Sternen
+	draw_style_box(b.main.guistil.brett(), Rect2(x, 14, 262, 168 if da.is_empty() else 208))
 	var titel: String = tr(str(b.bahnen[b.main._my_id()].titel))
 	if titel.length() > 32:
 		titel = titel.left(31) + "…"
@@ -149,6 +150,8 @@ func _punkte(l: RefCounted, g: Vector2, x: float) -> void:
 	var n: int = l.sterne_fuer(l.treffer / vorbei) if l.treffer + l.daneben > 5 else 0
 	for i in 5:
 		_stern(Vector2(x + 38 + i * 34, 146), 14, GOLD if i < n else Color(0.35, 0.22, 0.12))
+	for i in da.size():
+		draw_texture_rect(b.main.icon_tex("bb_%d" % da[i]), Rect2(x + 22 + i * minf(38.0, 218.0 / da.size()), 166, 34, 34), false)
 	var t: float = b.meine_zeit()
 	if l.harz_voll(t):
 		var puls := 0.75 + 0.25 * sin(seit * 9.0)

@@ -562,6 +562,9 @@ func _besser(b: VBoxContainer) -> void:
 		g.size_flags_horizontal = Control.SIZE_SHRINK_END
 		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_weg_knopf(p, e)
+	var mehr: int = main.raten.liste.size() - BESSER_ZEILEN
+	if mehr > 0:
+		_text(b, "und %d weitere" % mehr if mehr > 1 else "und eine weitere", 24)
 
 
 ## Update 176: die ganze Zeile ist ein Knopf und führt hin

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 207  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 208  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -874,6 +874,12 @@ func _ready() -> void:
 			_orte_setzen(baumdatei[7] if baumdatei.size() == 8 else [])
 			_baumliste_lesen()
 			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state, _orte_werte()] else "FAIL")
+			get_tree().quit()
+		elif arg == "--wegcheck":  # Runde 209: kleinste freie Breite der Trampelpfade je Zone
+			var wf := preload("res://wegfrei.gd").messen(self)
+			for wz in range(1, MAX_ZONE + 1):
+				print("WEGCHECK Zone %d  Stämme %.1f m  Wurzeln %.1f m" % [wz, wf[wz][0], wf[wz][1]])
+			draussen.blick.selbsttest()
 			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
@@ -2962,7 +2968,7 @@ func _baumdatei() -> Array:
 func _orte_listen() -> Array:
 	var s: Node = draussen.spaet
 	return [[s, "_orte"], [s, "_wald"], [s, "_felder"], [s.opa, "orte"], [s.nest, "orte"], [s.dinge[6], "_orte"], [draussen.wald.ausguck, "_orte"], [draussen.ecken, "_plaetze"],
-		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"]]
+		[draussen.ecken, "_felder"], [draussen.verborgen, "_plaetze"], [draussen.verborgen, "_felder"], [funktionen.affendorf, "_krumm"], [campschmuck, "stellen"], [draussen.blick, "_orte"]]
 
 
 func _orte_werte() -> Array:
@@ -3041,6 +3047,7 @@ func _baeume_rechnen() -> void:
 			zz += 2.6
 		x += 2.6
 	trees_base = t_pos.size()
+	preload("res://wegfrei.gd").raeumen(self)
 	_insel_trees(rng)
 
 
@@ -7918,6 +7925,7 @@ func req_buy(kind: String) -> void:
 			geschichten.auftrag("zone", 1)  # Update 178: Opas letzter Auftrag in Zone 1
 			unlocked_zone += 1
 			prog.erase("hecke")
+			_ensure_auftraege()  # Runde 209: zu alte Lieferungen gegen passende tauschen
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
@@ -11866,19 +11874,12 @@ func _selftest() -> void:
 			if k101 == "" or not gesperrt or stationen.cap(k101) <= 0 or stationen.noetig(k101) < 2:
 				fails.append("kette %s" % k101)
 			prog.st_lvl[st101] = lv_alt
-		# Version 10: Sammelbuch, Tagesaufgaben, Combo
+		# Version 10: Sammelbuch, Combo
 		var bsize: int = prog.book.size()
 		book_add("affe")
 		book_add("affe")
 		if prog.book.size() != bsize + 1 and not (bsize > 0 and prog.book.has("affe")):
 			fails.append("sammelbuch")
-		prog.quests = _new_quests()
-		var q0: Dictionary = prog.quests[0]
-		prog_event(q0.type, q0.goal + 5.0)
-		var m_before := money
-		req_claim_quest(0)
-		if not q0.claimed or money <= m_before:
-			fails.append("aufgabe")
 		var t0 := Time.get_ticks_msec()
 		combo.erase(1)
 		var c1 := _combo_hit(1, t0)
@@ -11980,6 +11981,7 @@ func _selftest() -> void:
 			inv_after += int(inv.get(1, {}).get(f[0], 0))
 		if inv_after != inv_before + 1 and int(inv.get(1, {}).get("ente", 0)) == 0:  # Gummi-Ente steht nicht in FISH_TABLE
 			fails.append("angeln %d %d" % [inv_before, inv_after])
+		fails.append_array(_auftraege_selbsttest())
 		_ensure_auftraege()  # Update 42: Lieferung abgeben gibt Stempel und verbraucht die Sachen
 		prog.auf[0] = {"k": "item", "i": "harz", "n": 2, "have": 0}
 		prog.stempel = 0
@@ -12314,7 +12316,7 @@ func _selftest() -> void:
 			fails.append("freunde %s" % str(fr2))
 		# Update 64: Geschichten & Geheimnisse
 		var gf := []
-		prog["quest"] = {"z": unlocked_zone, "n": geschichten.quest_need({"z": unlocked_zone, "k": 0}) - 1, "k": 0}
+		prog["quest"] = {"z": unlocked_zone, "n": 14 + 2 * unlocked_zone, "k": 0}  # alter Spielstand: 15 + 2 je Zone
 		var qd0 := int(prog.get("quests_done", 0))
 		geschichten.on_fell(unlocked_zone)
 		if int(prog.get("quests_done", 0)) != qd0 + 1:
@@ -13056,6 +13058,9 @@ func _shot() -> void:
 	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
 		if a_neu.begins_with("--waldneu") and local_player and draussen:
 			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
+	for a_wb in args:  # Runde 209: --wegblick oder --wegblick=21,25 oder --wegblick=weg,12
+		if a_wb.begins_with("--wegblick") and local_player and draussen:
+			draussen.blick.posen(a_wb.trim_prefix("--wegblick").trim_prefix("=").split(",", false))
 	if "--himmel" in args and local_player and draussen:
 		draussen.himmel.posen()
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
@@ -14667,7 +14672,7 @@ func _shot() -> void:
 			elif a == "--u42menu":
 				_ensure_auftraege()
 				prog.stempel = 7
-				prog.pfad.p = 95.0
+				prog.pfad.p = 4.6 * int(prog.pfad.s)
 				prog.pfad.got = 4
 				prog.gross.have = 37
 				inv[1] = {"fisch": 2, "harz": 4, "kokos": 3}
@@ -14886,16 +14891,9 @@ func _make_helper(kind: int) -> Node3D:
 	return n
 
 
-# ---------------------------------------------------------------- Sammelbuch, Tagesaufgaben, Login-Bonus, Combo
+# ---------------------------------------------------------------- Sammelbuch, Login-Bonus, Combo
 # Alles host-seitig im Team-Spielstand ("prog"). Das Sammelbuch bleibt auch nach dem Prestige.
 
-const QUEST_TYPES := {
-	"baeume": {"text": "Fälle %d Bäume", "base": 60.0},
-	"holz": {"text": "Liefere %d Holz ab", "base": 120.0},
-	"affen": {"text": "Hau %d Affen K.O.", "base": 4.0},
-	"geld": {"text": "Verdiene %s Geld", "base": 0.0},
-	"special": {"text": "Fälle %d Gold- oder Bossbaum", "base": 1.0},
-}
 const STREAK_GIFTS := ["", "kokos", "melone", "kokos", "banane", "melone", "juwel", "gold"]
 var prog := {}
 var combo := {}  # peer -> [anzahl, letzter_treffer_ms]
@@ -14905,7 +14903,7 @@ var my_combo_t := 0.0
 
 
 func _prog_default() -> Dictionary:
-	return {"book": {}, "quests": [], "qday": "", "streak": 0, "lday": "", "lager_v": LP.VERSION, "boni": 1}
+	return {"book": {}, "streak": 0, "lday": "", "lager_v": LP.VERSION, "boni": 1}
 
 
 func _today() -> String:
@@ -15024,14 +15022,11 @@ func sync_prog(d: Dictionary) -> void:
 	_wappen_visual()
 
 
-## Host: einmal pro Kalendertag neue Aufgaben + Login-Bonus mit Serie
+## Host: einmal pro Kalendertag Login-Bonus mit Serie
 func _prog_day_check() -> void:
 	if not in_game or not multiplayer.is_server():
 		return
 	var today := _today()
-	if prog.qday != today:
-		prog.qday = today
-		prog.quests = _new_quests()
 	_ensure_orders()
 	if prog.lday != today:
 		var yesterday := Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
@@ -15055,27 +15050,6 @@ func _all_peers() -> Array:
 	return out
 
 
-func _new_quests() -> Array:
-	var keys := QUEST_TYPES.keys()
-	keys.shuffle()
-	var out := []
-	for k in keys.slice(0, 3):
-		var goal: float = QUEST_TYPES[k].base * (1.0 + 0.15 * unlocked_zone)
-		if k == "geld":
-			goal = zone_value(unlocked_zone) * 400.0 * lohn_mult()
-		elif k == "special":
-			goal = 1.0
-		goal = ceilf(goal)
-		out.append({"type": k, "goal": goal, "have": 0.0, "claimed": false,
-			"reward": zone_value(unlocked_zone) * 10.0 * lohn_mult()})
-	return out
-
-
-func quest_text(q: Dictionary) -> String:
-	var t: String = QUEST_TYPES[q.type].text
-	return t % (fmt(q.goal) if q.type == "geld" else int(q.goal))
-
-
 func prog_event(kind: String, amount: float) -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
@@ -15089,36 +15063,10 @@ func prog_event(kind: String, amount: float) -> void:
 		changed = _add_xp(amount * (1.0 + 0.1 * u("xp")))  # Update 115: 1 XP je Baum, nicht mehr mal Zone
 	elif kind == "geld":
 		changed = _milestone_check(amount)
-	for q in prog.get("quests", []):
-		if q.type == kind and q.have < q.goal:
-			q.have = minf(q.goal, q.have + amount)
-			changed = true
-			if q.have >= q.goal:
-				notify.rpc("AUFGABE GESCHAFFT: %s! Hol dir die Belohnung im Rucksack [Tab]." % quest_text(q))
-				play_fanfare.rpc()
+	if funktionen and funktionen.rueckkehr.zaehlen(kind, amount):  # Ziel für heute
+		changed = true
 	if changed and (kind != "geld" or Engine.get_process_frames() % 60 == 0):
 		sync_prog.rpc(prog)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_claim_quest(i: int) -> void:
-	if not multiplayer.is_server() or i < 0 or i >= prog.get("quests", []).size():
-		return
-	var q: Dictionary = prog.quests[i]
-	if q.claimed or q.have < q.goal:
-		return
-	q.claimed = true
-	money += float(q.reward)
-	var all_done := true
-	for o in prog.quests:
-		all_done = all_done and o.claimed
-	if all_done:  # alle drei: Bonus-Truhe
-		for peer in _all_peers():
-			_give(peer, "gold", 1)
-		_send_team(0, "Alle Tagesaufgaben geschafft! +%s Geld und eine Goldene Frucht für jeden!" % fmt(float(q.reward)))
-	else:
-		_send_team(0, "Aufgabe abgeholt: +%s Geld!" % fmt(float(q.reward)))
-	sync_prog.rpc(prog)
 
 
 ## Combo: wer schnell hintereinander trifft, haut staerker (bis +50 %)
@@ -15141,8 +15089,8 @@ func _combo_hit(peer: int, now: int) -> float:
 	c[1] = now
 	combo[peer] = c
 	_record("combo", float(c[0]), peer)
-	geschichten.auftrag("combo", int(c[0]))
 	if int(c[0]) >= 5:
+		geschichten.auftrag("combo", 1)
 		if peer == 1:
 			show_combo(int(c[0]))
 		else:
@@ -15181,29 +15129,6 @@ func _combo_tick(delta: float) -> void:
 			combo_label.modulate.a = clampf(my_combo_t / 0.5, 0.0, 1.0)  # läuft sichtbar aus
 		if my_combo_t <= 0.0 and combo_label:
 			combo_label.visible = false
-
-
-## Inventar-Teil: Tagesaufgaben + Sammelbuch
-func _fill_prog(parent: Node, part := "") -> void:
-	if part != "buch":
-		_fill_quests(parent)
-	if part != "aufgaben":
-		funktionen.sammelbuch.fuellen(parent)
-
-
-func _fill_quests(parent: Node) -> void:
-	guistil.leiste(parent, "Tagesaufgaben  ·  %d Tage am Stück" % int(prog.get("streak", 0)))
-	var qs: Array = prog.get("quests", [])
-	if qs.is_empty():
-		guistil.kachel(parent, "auftrag", guistil.GOLD, "Heute alles geschafft", "Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", [])
-	const BILD := {"baeume": "tool0", "holz": "st_holzlager", "affen": "affe", "geld": "item_gold", "special": "st_gbaum"}
-	for i in qs.size():
-		var q: Dictionary = qs[i]
-		var fertig: bool = q.have >= q.goal
-		var stand := "%s / %s" % [fmt(q.have) if q.type == "geld" else str(int(q.have)), fmt(q.goal) if q.type == "geld" else str(int(q.goal))]
-		var k: PanelContainer = guistil.kachel(parent, BILD.get(q.type, "auftrag"), guistil.GOLD, quest_text(q), "Belohnung: [b]%s Geld[/b]" % fmt(float(q.reward)),
-			[["Schon abgeholt" if q.claimed else "Abholen", fertig and not q.claimed, func(): req_claim_quest.rpc_id(1, i)]], "card_max" if fertig and not q.claimed else ("card_off" if q.claimed else "card"), -1, true)
-		guistil.balken(guistil.spalte(k), float(q.have), float(q.goal), stand)
 
 
 # ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
@@ -16477,9 +16402,9 @@ func _fill_inventar() -> void:
 		1:
 			uiw.fill_werte()
 		2:
-			_fill_prog(overlay_body, "aufgaben")
+			funktionen.aufgaben.fuellen(overlay_body)
 		3:
-			_fill_prog(overlay_body, "buch")
+			funktionen.sammelbuch.fuellen(overlay_body)
 
 
 # ---------------------------------------------------------------- v17: eigene Werte (jeder levelt seinen eigenen Weg)
@@ -18986,7 +18911,11 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	var me: Vector3 = local_player.global_position
-	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
+	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)]]
+	if unlocked_zone >= 20:  # Runde 209: vorher kommt da niemand hin
+		marks.append([mega_pos(), "Mega", Color(1, 0.4, 0.3)])
+	if unlocked_zone >= VULKAN_ZONE:
+		marks.append([VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)])
 	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
 		marks.clear()
 	var mb = meinbaum.mein_pos() if meinbaum else null
@@ -20862,7 +20791,7 @@ func _migrate_115() -> void:
 		return
 	prog["v115"] = true
 	var pf: Dictionary = prog.get("pfad", {})
-	if not pf.has("got") or not pf.has("jid"):
+	if not pf.is_empty() and (not pf.has("got") or not pf.has("jid")):  # ohne Pfad legt _ensure_auftraege einen neuen an
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
 	var alt := int(prog.get("lvl", 0))
 	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)
@@ -21555,7 +21484,8 @@ const JZ_SECS := 6 * 3600
 const JZ_NAMES := ["Frühling", "Sommer", "Herbst", "Winter"]
 const JZ_BONUS := ["Pfad-Punkte x1,5", "Gummi-Enten beim Angeln dreimal so oft", "Holz bringt 10 % mehr Geld", "Mehr Sternschnuppen am Himmel"]
 const JZ_TINT := [Color(0.95, 1.15, 0.8), Color(1, 1, 1), Color(2.2, 0.85, 0.3), Color(2.0, 1.55, 2.3)]
-const PFAD_STEP := 20.0
+const PFAD_STEP := 20.0    # Pfade aus Spielständen vor Runde 209, neue: siehe _ensure_auftraege
+const AUF_ALT := 2         # so viele Zonen darf das Holz einer Lieferung hinter der besten offenen Zone liegen
 const PFAD := [["kokos", 2], ["harz", 3], ["geld", 20], ["melone", 2], ["kiste", 1], ["juwel", 1], ["geld", 60], ["obsidian", 1], ["gold", 1], ["kiste", 3]]
 var jz_shown := -1
 var star_acc := 20.0
@@ -21601,21 +21531,65 @@ func _build_auftraege() -> void:
 	auf_zettel = zettel
 
 
-## Host: immer 3 offene Auftraege, Grossauftrag pro Tag, Pfad pro Jahreszeit
+## Host: immer 3 offene Auftraege. Runde 209: Grossauftrag und Pfad wachsen mit der besten offenen Zone und tragen viele Stunden. Sie bleiben,
+## bis sie geschafft sind, erst danach bringt der naechste Tag oder die naechste Jahreszeit einen neuen. Laufende behalten ihre Groesse.
 func _ensure_auftraege() -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
 	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
+	for i in auf.size():
+		if auf[i].k == "holz" and int(auf[i].z) < unlocked_zone - AUF_ALT and int(auf[i].have) == 0:  # so weit geht niemand mehr zurück
+			auf[i] = _new_auftrag()
 	while auf.size() < 3:
 		auf.append(_new_auftrag())
 	prog.auf = auf
 	var today := _today()
-	if str(prog.get("gross", {}).get("day", "")) != today:
-		prog.gross = {"day": today, "n": 40 + 10 * mini(unlocked_zone, 8), "have": 0, "done": false}
+	var g: Dictionary = prog.get("gross", {})
+	if g.is_empty() or bool(g.done) and str(g.day) != today:
+		prog.gross = {"day": today, "n": gross_menge(unlocked_zone), "have": 0, "done": false}
 	var jid := int(Time.get_unix_time_from_system() / JZ_SECS)
-	if int(prog.get("pfad", {}).get("jid", -1)) != jid or not prog.pfad.has("got"):
-		prog.pfad = {"jid": jid, "p": 0.0, "got": 0}
+	var pf: Dictionary = prog.get("pfad", {})
+	if not pf.has("got") or int(pf.got) >= PFAD.size() and int(pf.get("jid", -1)) != jid:
+		prog.pfad = {"jid": jid, "p": 0.0, "got": 0, "s": pfad_stufe(unlocked_zone)}
 	sync_prog.rpc(prog)
+
+
+## So viele Staemme will der Grossauftrag. Der Pruef-Spieler verkauft allein in Zone 3 etwa 450 je Stunde, in Zone 10 etwa 700, in Zone 20 etwa 350
+static func gross_menge(z: int) -> int:
+	return 800 + 160 * z
+
+
+## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad
+static func pfad_stufe(z: int) -> int:
+	return 100 + 40 * z
+
+
+## --selftest (Runde 209): zu altes Holz fliegt vom Brett, Angefangenes bleibt, laufende Aufträge alter Spielstände behalten ihre Größe
+func _auftraege_selbsttest() -> Array:
+	var f := []
+	var alt := [prog, unlocked_zone]
+	prog = prog.duplicate(true)
+	unlocked_zone = 10
+	prog.auf = [{"k": "holz", "z": 7, "n": 4, "have": 0}, {"k": "holz", "z": 3, "n": 9, "have": 1}, {"k": "holz", "z": 8, "n": 9, "have": 0}]
+	prog.gross = {"day": "2020-01-01", "n": 120, "have": 60, "done": false}
+	prog.pfad = {"jid": 5, "p": 30.0, "got": 1}
+	_ensure_auftraege()
+	if prog.auf.size() != 3 or int(prog.auf[0].get("z", 10)) < 8 or int(prog.auf[1].z) != 3 or int(prog.auf[2].n) != 9:
+		f.append("lieferungen %s" % [prog.auf])
+	if int(prog.gross.n) != 120 or int(prog.gross.have) != 60 or prog.pfad.has("s") or int(prog.pfad.got) != 1:
+		f.append("laufender Grossauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
+	_pfad_add(10.0)
+	if int(prog.pfad.got) != 2:
+		f.append("alter Pfad braucht jetzt mehr Punkte %s" % prog.pfad)
+	prog.gross.done = true
+	prog.pfad.got = PFAD.size()
+	_ensure_auftraege()
+	if int(prog.gross.n) != gross_menge(10) or int(prog.pfad.get("s", 0)) != pfad_stufe(10):
+		f.append("neuer Grossauftrag oder Pfad %s %s" % [prog.gross, prog.pfad])
+	prog = alt[0]
+	unlocked_zone = alt[1]
+	sync_prog.rpc(prog)
+	return f
 
 
 func _new_auftrag() -> Dictionary:
@@ -21695,7 +21669,7 @@ func _auf_event(kind: String, amount: float) -> void:
 		prog.gross.have = int(prog.gross.have) + int(amount)
 		if int(prog.gross.have) >= int(prog.gross.n):
 			prog.gross.done = true
-			var b := zone_value(unlocked_zone) * 250.0 * lohn_mult()
+			var b := zone_value(unlocked_zone) * maxf(250.0, int(prog.gross.n) * 0.1) * lohn_mult()
 			money += b
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "kiste", 1)
@@ -21718,13 +21692,14 @@ func _pfad_add(pts: float) -> void:
 	var pf: Dictionary = prog.pfad
 	pf.p = float(pf.p) + pts * (1.5 if jahreszeit() == 0 else 1.0)
 	var changed := false
-	while int(pf.got) < PFAD.size() and float(pf.p) >= PFAD_STEP * (int(pf.got) + 1):
+	var stufe := float(pf.get("s", PFAD_STEP))
+	while int(pf.got) < PFAD.size() and float(pf.p) >= stufe * (int(pf.got) + 1):
 		var r: Array = PFAD[int(pf.got)]
 		pf.got = int(pf.got) + 1
 		changed = true
 		var what := ""
 		if r[0] == "geld":
-			var g := zone_value(unlocked_zone) * float(r[1]) * lohn_mult()
+			var g := zone_value(unlocked_zone) * float(r[1]) * maxf(1.0, stufe / PFAD_STEP * 0.25) * lohn_mult()
 			money += g
 			what = "%s Geld" % fmt(g)
 		else:
@@ -21751,7 +21726,7 @@ func _fill_auftraege() -> void:
 	var st := int(prog.get("stempel", 0))
 	guistil.kachel(ra, "auftrag", guistil.GOLD, "Stempelkarte", "[b]%s%s[/b]\nVoll gibt es Geld, Kiste und Juwel." % ["●".repeat(st), "○".repeat(STEMPEL_MAX - st)], [])
 	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
-	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme:", [], "card_max" if bool(g.done) else "card")
+	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme. Lasst euch Zeit, er bleibt hängen, bis ihr fertig seid.", [], "card_max" if bool(g.done) else "card")
 	if not bool(g.done):
 		guistil.balken(guistil.spalte(gk), float(g.have), float(g.n), "%d / %d" % [mini(int(g.have), int(g.n)), int(g.n)])
 	# Jahreszeiten-Pfad
@@ -21769,7 +21744,11 @@ func _fill_auftraege() -> void:
 		tr.modulate = Color.WHITE if k < got else Color(0.75, 0.72, 0.68, 0.6)
 		pr.add_child(tr)
 	if got < PFAD.size():
-		guistil.balken(v, float(pf.p) - got * PFAD_STEP, PFAD_STEP, "%d / %d Punkte" % [int(pf.p) - got * int(PFAD_STEP), int(PFAD_STEP)], Color(0.95, 0.68, 0.22))
+		var stufe := float(pf.get("s", PFAD_STEP))
+		guistil.balken(v, float(pf.p) - got * stufe, stufe, "%d / %d Punkte" % [int(pf.p) - got * int(stufe), int(stufe)], Color(0.95, 0.68, 0.22))
+		guistil.absatz(v, "Der Pfad bleibt, bis ihr alle zehn Stufen geschafft habt.", 16)
+	else:
+		guistil.absatz(v, "Alles geschafft! Mit der nächsten Jahreszeit beginnt ein neuer Pfad.", 16)
 	guistil.absatz(v, "Baum 1  ·  Fisch 2  ·  Affe 3  ·  Auftrag 10  ·  Spezialbaum 15 Punkte", 16)
 
 

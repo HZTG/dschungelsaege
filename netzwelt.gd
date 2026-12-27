@@ -423,10 +423,17 @@ func _ladezeit_merken(sek: float) -> void:
 
 ## Solange jemand lädt (am Handy bis zu 30 Sekunden am Stück) oder sein Handy das Spiel anhält, antwortet er nicht und fliegt trotzdem nicht raus
 @rpc("any_peer", "reliable")
-func ich_lade(sek: float) -> void:
+func ich_lade(sek: float, handy := false) -> void:
 	var ja := sek > 0.0
 	var p = main._player(multiplayer.get_remote_sender_id())
 	if p:
+		if handy or (not ja and p.handy_weg):  # Runde 209: ein Gast sagt es nur dem Host, der sagt es allen. Der Host selbst sagt es jedem
+			p.handy_weg = handy
+			var satz := ("%s hat das Handy kurz weggelegt." if handy else "%s ist wieder am Handy.") % p.player_name
+			if multiplayer.is_server():
+				main.notify.rpc(satz)
+			else:
+				main.notify_local(satz)
 		p.laedt = ja
 		p.geduld = clampf(sek, LADE_KURZ, LADE_WEG)
 		p.stille = minf(p.stille, 0.0)
@@ -438,7 +445,7 @@ func _notification(was: int) -> void:
 		for p in main.players_node.get_children():
 			if p.peer_id in multiplayer.get_peers() and (multiplayer.is_server() or p.peer_id == 1):
 				p.gesagt = true   # danach sagt _stille von selbst wieder Bescheid
-				ich_lade.rpc_id(p.peer_id, LADE_WEG)
+				ich_lade.rpc_id(p.peer_id, LADE_WEG, true)
 		multiplayer.multiplayer_peer.host.flush()
 
 

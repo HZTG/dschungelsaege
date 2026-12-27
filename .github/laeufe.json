@@ -1,1 +1,1 @@
-[{"name":"wald","bild":true,"minuten":25,"args":"--host --port=7000 --shot --mobile --posen=bildmess --bildmess --messort=wald1,zone1,zone11 --messkurz"}]
+[{"name":"bot1","bild":false,"minuten":110,"args":"--host --port=7000 --simbot=32 --echt"},{"name":"r2","bild":false,"minuten":70,"args":"--host --port=7000 --simbot=26 --simrunden=3 --simstand=res://r1test.json"}]

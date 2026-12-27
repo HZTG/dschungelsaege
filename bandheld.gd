@@ -46,6 +46,7 @@ var zauber: Node             # Runde 207: goldene Stellen zusammen treffen (band
 var cam: Camera3D
 var ebene: CanvasLayer
 var anzeige: Control
+var blende: ColorRect        # Runde 209: kurz dunkel, dann steht man im Konzertsaal
 var war_oben := false
 var war_ego := false
 var ueb: RefCounted = null   # Üben vor dem ersten Lied
@@ -569,6 +570,13 @@ func _anfangen() -> void:
 		anzeige = ANZEIGE.new()
 		anzeige.b = self
 		main.im_rand(ebene).add_child(anzeige)
+		var vorn := CanvasLayer.new()
+		vorn.layer = 4
+		add_child(vorn)
+		blende = ColorRect.new()
+		blende.set_anchors_preset(Control.PRESET_FULL_RECT)
+		blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vorn.add_child(blende)
 	cam.attributes = lp.cam.attributes
 	cam.global_position = xf * KAMERA
 	cam.look_at(xf * BLICK)
@@ -581,6 +589,12 @@ func _anfangen() -> void:
 	anzeige.art_t = anzeige.ART_S
 	main.ui_root.visible = false
 	main.play_sfx("ping")
+	_abdunkeln()
+
+
+func _abdunkeln() -> void:
+	blende.color = ruhe.saal.NACHT
+	blende.create_tween().tween_property(blende, "color:a", 0.0, 0.7).set_delay(0.12)
 
 
 func _aufhoeren() -> void:
@@ -591,6 +605,7 @@ func _aufhoeren() -> void:
 	main.ui_root.visible = true
 	if ebene:
 		ebene.visible = false
+		_abdunkeln()
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp):
 		return

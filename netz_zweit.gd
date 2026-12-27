@@ -95,6 +95,8 @@ func _host() -> void:
 		await _sieht(ben, "schlaf(%f, %s)" % [w[0], str(w[1])])
 		await _warte(w[0] - 9.0 if w[0] > 10.0 else 1.0)
 		await _bis("Ben %s und antwortet wieder" % w[2], func(): return main._player(ben) != null and main._player(ben).stille < 1.0 and not main._player(ben).laedt, 10.0)
+		if w[1]:
+			_pruef(main.messages.any(func(m): return "Ben hat das Handy" in str(m[0]) or "Ben ist wieder am Handy" in str(m[0])) and not main._player(ben).handy_weg, "Der Host liest, dass Bens Handy weg war")
 		_pruef(_nr("Ben") == ben and still_max > w[0] * 0.6, "Ben %s und bleibt (still %.1f s)" % [w[2], still_max])
 	# Ben steht zu lange: er fliegt raus und kommt von selbst wieder. Der Lauf im Nebeltal ist inzwischen vorbei
 	var w: Node = main.waechter

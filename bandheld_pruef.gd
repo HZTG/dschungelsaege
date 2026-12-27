@@ -41,6 +41,8 @@ func selbsttest() -> Array:
 			f.append("bandart %d hat keinen Satz" % w)
 	f.append_array(BN.selbsttest(INSTR.keys() + [10, 11, 12, BN.HOLZ + 1], false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
+	ruhe.saal.main = main
+	f.append_array(ruhe.saal.selbsttest())
 	zupf_lied = [-1, 0, 0]
 	var z1 := zupf_wahl(1000)
 	var z2 := zupf_wahl(9000)
@@ -194,6 +196,7 @@ func posen() -> void:
 		_vor(ma._my_id(), 1500.0)
 		anzeige.wort("Perfekt!", 0)])
 	ma.shot_posen.append(["bh_harz", func():
+		ma.prog["bandbuch"] = {"s": {fk.ich(): [0, 1, 2, 4, 6]}}  # Runde 209: Schmuck auf dem Punkte-Brett
 		bild_t = 15200.0
 		_vor(ma._my_id(), bild_t)
 		var l: RefCounted = bahnen[ma._my_id()].l
