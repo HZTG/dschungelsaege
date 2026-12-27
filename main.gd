@@ -753,6 +753,8 @@ var join_token := 0
 func _ready() -> void:
 	fen_takt.main = self
 	tempo.main = self
+	tempo.saum.main = self
+	tempo.saum.tempo = tempo
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -1032,6 +1034,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE or event.is_action_pressed("interact") and overlay_kind != "") and _menue_zu():
 			get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and (event.meta_pressed or event.alt_pressed and event.keycode in [KEY_TAB, KEY_F4]):
+		return  # Alt+Tab, Alt+F4 und die Windows-Taste gehören dem Rechner, nicht dem Rucksack
 	if _build_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1083,13 +1087,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		else:
 			_interact()
-	elif (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+	elif (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
 		if overlay_kind != "":
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
 			if not mobile:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif fish_state != "":  # Esc legt zuerst weg, was man gerade in der Hand hat, erst dann kommt die Pause
+			fish_stop("")
+		elif funktionen and funktionen.campmusik.ich >= 0:
+			funktionen.campmusik.weglegen()
 		else:
 			einst_tab = -1  # Update 158: Esc zeigt zuerst die Pause
 			open_overlay("einstellungen")
@@ -1535,6 +1543,24 @@ func is_night() -> bool:
 
 
 # ---------------------------------------------------------------- Welt-Bausteine
+
+## Teilchen rund um den Spieler: direkt vor dem Auge wäre jedes ein großes Viereck
+static func nah_ausblenden(m: StandardMaterial3D) -> void:
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 1.5
+	m.distance_fade_max_distance = 4.0
+
+
+## Laub im Wind und Konfetti. Ohne Umrechnung der Farben und mit Glanz war es am echten Bildschirm fast weiß, die Rückseite hellblau vom Himmel
+static func blatt_stoff() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	nah_ausblenden(m)
+	return m
+
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -3245,7 +3271,7 @@ func tree_teile(i: int) -> Array:
 	var h := tree_h(i)
 	var p := tree_pos(i)
 	var rot := Basis(Vector3.UP, t_rot[i])
-	var cols := _tree_colors(i)
+	var cols: Array = _tree_colors(i).map(func(c): return c.srgb_to_linear())  # Farben je Instanz rechnet Godot nicht selbst um, sonst wirken sie blass
 	if t_state[i] > 1:
 		return []
 	if t_state[i] == 1:
@@ -3316,6 +3342,8 @@ func _set_tree_visual(i: int) -> void:
 	var key := _chunk_of(i)
 	if chunk_vis.has(key):
 		_tree_xf(i, chunk_vis[key])
+	if mobile:
+		tempo.saum.weg(key)
 
 ## Baum federt, wenn man draufhaut (hackgefuehl.gd)
 func wobble_tree(i: int) -> void:
@@ -3427,6 +3455,8 @@ func build_all_near(p: Vector3) -> void:
 			var k := c + Vector2i(dx, dz)
 			if chunk_trees.has(k) and not chunk_vis.has(k):
 				_build_chunk(k)
+	if mobile:
+		tempo.saum.tick(p, true)
 
 
 ## Nur Baeume in der Naehe des eigenen Spielers bekommen eine Kollision
@@ -7122,6 +7152,7 @@ func req_hello(v: int, pname: String) -> void:
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
 	_tagesgabe(id)
+	funktionen.wetterwette.abholen(id)
 	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
 		waechter.exp_stand.rpc_id(id, 0.0, false)
 
@@ -9348,7 +9379,24 @@ func _update_base_visuals() -> void:
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
 
+## Vor dem Bauen: Kamera, Angel, Säge und Instrument weglegen. false: man sitzt gerade in einem Fahrzeug
+func _haende_frei() -> bool:
+	if local_player == null or funktionen == null:
+		return true
+	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0:
+		notify_local("Steig zuerst aus, dann kannst du bauen.")
+		return false
+	if fish_state != "":
+		fish_stop("")
+	funktionen.fotos._hoch(false)
+	funktionen.campmusik.weglegen()
+	wz2.stop()
+	return true
+
+
 func toggle_build(ding := "") -> void:
+	if not build_mode and not _haende_frei():
+		return
 	build_mode = not build_mode
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
@@ -10272,6 +10320,7 @@ func neue_runde_los() -> void:
 	drop_zone.clear()
 	for peer in carry_list.keys():
 		_set_carry_list(peer, [])
+	stoerer.alle.clear()  # ihre Beute auch
 	holz2.neue_runde()
 	laster.neue_runde()
 	ship = {}
@@ -11819,6 +11868,11 @@ func _selftest() -> void:
 			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
+		var geh: Node = load("res://laufmess.gd").new()  # Runde 211: Stufen, Anlaufen, Sprung, Tasten hinter Fenstern
+		geh.main = self
+		add_child(geh)
+		fails.append_array(await geh.selbsttest())
+		geh.queue_free()
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
@@ -14334,6 +14388,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if ("--laufmess" in args or "--tastmess" in args or "--fahrbild" in args or "--gehtest" in args) and local_player:
+		var lm: Node = load("res://laufmess.gd").new()
+		lm.main = self
+		add_child(lm)
+		shot_posen.push_front(["laufmess", lm.tasten if "--tastmess" in args else lm.fahrbild if "--fahrbild" in args else lm.gehtest if "--gehtest" in args else lm.messen])
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
@@ -15313,11 +15372,12 @@ func confetti_at(pos: Vector3) -> void:
 	var m := BoxMesh.new()
 	m.size = Vector3(0.12, 0.12, 0.02)
 	c.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
+	var mat := blatt_stoff()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	c.material_override = mat
 	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT  # jedes Stück eine klare Farbe, gemischt wurde es grau
+	g.offsets = PackedFloat32Array([0.0, 0.33, 0.66])
 	g.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 1)])
 	c.color_initial_ramp = g
 	c.position = pos
@@ -15715,6 +15775,8 @@ func _goldregen_visuals(on: bool) -> void:
 		lm.emission_energy_multiplier = 0.55
 		lm.metallic = 0.6
 		lm.roughness = 0.25
+		nah_ausblenden(lm)
+		lm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER  # die Blätter sind schon ausgestanzt
 		leaves.material_override = lm
 		leaves.amount = 320
 		leaves.lifetime = 7.0
@@ -15752,6 +15814,7 @@ func _goldregen_visuals(on: bool) -> void:
 		sm.vertex_color_use_as_albedo = true
 		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		nah_ausblenden(sm)
 		spark.material_override = sm
 		spark.amount = 160
 		spark.lifetime = 1.6
@@ -18057,11 +18120,11 @@ func req_moebel(item: String) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_deliver(oi: int) -> void:
+func req_deliver(oi: int, ding := "") -> void:
 	if not multiplayer.is_server():
 		return
 	_ensure_orders()
-	if oi < 0 or oi >= prog.orders.size():
+	if oi < 0 or oi >= prog.orders.size() or (ding != "" and str(prog.orders[oi].i) != ding):  # die Liste ist inzwischen verrutscht
 		return
 	var sender := _sender()
 	var o: Dictionary = prog.orders[oi]
@@ -18170,7 +18233,7 @@ func _fill_schreinerei() -> void:
 		var have := int(my_inv.get(o.i, 0))
 		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), sache(o.i, int(o.n))],
 			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
-			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
+			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi, str(o.i))]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
 	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")
 

@@ -955,6 +955,9 @@ func req_hut_start(lvl: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not hut.is_empty() and not hut.has(s):
+		main._tell(s, "Der Tisch ist gerade besetzt.")
+		return
 	if not hut.is_empty() or hut_sperre > Time.get_ticks_msec() or not _near(s, HUT_POS - Vector3(0, 0, 1.2), 3.5):
 		return
 	var b := 0.0 if lvl < 0 else bet(lvl)
@@ -1067,6 +1070,9 @@ func req_hl_start(lvl: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not hl.is_empty() and not hl.has(s):
+		main._tell(s, "Der Tisch ist gerade besetzt.")
+		return
 	if not hl.is_empty() or not _near(s, HL_POS - Vector3(0, 0, 1.2), 3.5):
 		return
 	var b := 0.0 if lvl < 0 else bet(lvl)

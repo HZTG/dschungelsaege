@@ -8,6 +8,15 @@ const JUMP := 5.5
 const GRAVITY := 16.0
 const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
 var hub_t := 0.0
+const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
+const ANLAUF_LUFT := 0.22    # in der Luft lenkt man etwas weicher
+const SPRUNG_S := 0.12       # Leertaste kurz vor der Landung zählt noch
+const KANTE_S := 0.1         # und auch kurz nach dem Schritt über eine Kante
+const STUFE := 0.4           # so hohe Stufen geht man einfach hoch
+var lauf := Vector2.ZERO     # eigenes Tempo am Boden, ohne Schubser
+var sprung_t := 0.0
+var boden_t := 0.0
+var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
@@ -512,6 +521,36 @@ func laub_fade() -> int:
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
+## In Laster, Waldbahn und Bandwagen steht die Kamera weiter weg, sonst sieht man nur Blech
+func _fahrt_weit() -> float:
+	if main.laster and main.laster.platz_von(peer_id) >= 0:
+		return 2.2
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return 1.5
+	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
+		return 1.4
+	return 1.0
+
+
+## Nach einer Fahrt: Kamera dahin, wo sie bei dieser Ansicht hingehört. Man kann unterwegs auf die Ich-Sicht gewechselt haben
+func kamera_normal() -> void:
+	spring.spring_length = 0.0 if first_person else (MOB_DIST if mob else 5.0) * zoom_k()
+	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
+
+
+## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
+var arm_eng := false
+func arm_laenge(ziel: float, delta: float) -> float:
+	ziel *= _fahrt_weit()
+	var frei := spring.get_hit_length()
+	if frei < spring.spring_length - 0.05:
+		arm_eng = true
+		spring.spring_length = frei + 0.25
+	elif arm_eng and spring.spring_length > ziel - 0.1:
+		arm_eng = false
+	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+
+
 func arm_max() -> float:
 	return (pivot.position.y - KAM_BODEN * gr) / sin(pitch) if pitch > 0.05 else 99.0
 
@@ -651,14 +690,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event.is_action_pressed("view"):
+	elif event.is_action_pressed("view") and _playing():
 		if main.touch:
 			main.touch.ansicht_weiter()
 		else:
 			toggle_view()
-	elif event.is_action_pressed("mount"):
+	elif event.is_action_pressed("mount") and _playing():
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
@@ -830,7 +867,7 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = s * 0.8
 		leg_r.rotation.x = -s * 0.8
 		arm_l.rotation.x = -s * 0.7
-		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
+		model.position.y = ride_y + stufe_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
 			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
@@ -1165,8 +1202,13 @@ func _local_move(delta: float) -> void:
 	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
 	if main.draussen and is_local():
 		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
-	velocity.x = dir.x * speed + push.x
-	velocity.z = dir.z * speed + push.z
+	var boden := is_on_floor()
+	var soll := Vector2(dir.x, dir.z) * speed
+	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	velocity.x = lauf.x + push.x
+	velocity.z = lauf.y + push.z
+	boden_t = KANTE_S if boden else boden_t - delta
+	sprung_t = SPRUNG_S if Input.is_action_just_pressed("jump") and _playing() else sprung_t - delta
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
 	gliding = false
 	if hook_t > 0.0:  # Enterhaken zieht dich hin
@@ -1176,9 +1218,11 @@ func _local_move(delta: float) -> void:
 		if to.length() < 1.6 or hook_t <= 0.0:
 			hook_t = 0.0
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
-	elif is_on_floor():
+	elif boden or boden_t > 0.0 and sprung_t > 0.0 and velocity.y <= 0.0:
 		air_jump = true
-		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
+		if sprung_t > 0.0 and squash_t <= 0.0 and _playing():
+			sprung_t = 0.0
+			boden_t = 0.0
 			if riding and reittier == "troedel":
 				_rutschen()
 			else:
@@ -1187,6 +1231,7 @@ func _local_move(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
+			sprung_t = 0.0
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
@@ -1203,17 +1248,38 @@ func _local_move(delta: float) -> void:
 	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
+	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
+	pivot.position.y += stufe_y
 	var vorher := global_position
 	move_and_slide()
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
+	if boden and hook_t <= 0.0:
+		_stufe_hoch(dir)
 	_nicht_hochheben(delta)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
+
+
+## Bordstein, Podest, Türschwelle: über alles, was niedriger als das Knie ist, geht man einfach drüber, statt davor stehen zu bleiben.
+func _stufe_hoch(dir: Vector3) -> void:
+	if auge_k < 1.0 or velocity.y > 0.1 or dir.length_squared() < 0.04 or not is_on_wall() or get_wall_normal().dot(dir) > -0.3 * dir.length():
+		return
+	var hoch := Vector3(0, STUFE, 0)
+	var vor := dir.normalized() * 0.18  # so weit, dass die runde Kapsel oben wirklich steht und nicht zurückrutscht
+	var k := KinematicCollision3D.new()
+	if test_move(global_transform, hoch) or test_move(global_transform.translated(hoch), vor) or not test_move(global_transform.translated(hoch + vor), -hoch, k):
+		return
+	var h := STUFE + k.get_travel().y
+	if h < 0.03 or k.get_normal().y < 0.7 or k.get_collider() is CharacterBody3D:
+		return
+	global_position += vor + Vector3(0, h, 0)
+	stufe_y -= h
+	tick_vor.y += h  # sonst nickt das Bild in der Ich-Sicht (weich)
 
 
 ## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.
@@ -1245,6 +1311,8 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.funktionen and main.funktionen.bandheld.spiele:
+		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
@@ -1313,12 +1381,12 @@ func _in_reichweite(hit: Dictionary) -> bool:
 	return c != null and is_instance_valid(c) and main._flat(hit.position).distance_to(main._flat(global_position)) < REACH and HACKBAR.any(func(m): return c.has_meta(m))
 
 
-## Handy: Mit dem Finger zielt man ungenau. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
+## Mit dem Finger zielt man ungenau, am PC in der Ich-Sicht geht der Hieb an dünnen Stämmen vorbei. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
 func _magnet(hit: Dictionary) -> Dictionary:
-	if not main.mobile or mob or _in_reichweite(hit):
+	if mob or not main.mobile and not first_person or _in_reichweite(hit):
 		return hit
 	for m: Vector2 in MAGNET:
-		var h := _aim(8.0, m * (1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
+		var h := _aim(8.0, m * (0.6 if not main.mobile else 1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
 		if _in_reichweite(h):
 			return h
 	return hit

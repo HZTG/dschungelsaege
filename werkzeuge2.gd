@@ -476,7 +476,8 @@ func _saeg_tick(delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if saegt < 0:
 		return
-	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E and hakt <= 0.0 and phase > 1.0):
+	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("interact") and phase > 1.0:
+		get_viewport().set_input_as_handled()  # sonst setzt [E] die Säge gleich wieder an, und Esc macht noch die Pause auf
 		stop()
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

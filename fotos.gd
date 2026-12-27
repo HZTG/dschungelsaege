@@ -104,6 +104,10 @@ func _hoch(an: bool) -> void:
 	var lp = main.local_player
 	if lp == null or an == oben:
 		return
+	if an and main.build_mode:
+		main.toggle_build()  # Kamera hoch heißt Hammer weg
+	if an:
+		main.funktionen.campmusik.weglegen()  # [R] und [1] gehören jetzt der Kamera
 	oben = an
 	oben_t = 0.0
 	if an:
@@ -266,7 +270,7 @@ func _input(event: InputEvent) -> void:
 					pose_nr = posmod(pose_nr + (1 if event.physical_keycode == KEY_E else -1), POSEN.size())
 					_pose_melden(pose_nr)
 			_:
-				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
+				weg = event.physical_keycode >= KEY_2 and event.physical_keycode <= KEY_9 or modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB]
 	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
 		var weg_maus: Vector2 = main.maus_weg(event)
@@ -281,7 +285,7 @@ func _input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_ausloesen()
 	else:
-		weg = false
+		weg = event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]  # sonst wechselt das Rad hinter dem Sucher die Sache in der Hand
 	if weg:
 		oben_t = 0.0
 		get_viewport().set_input_as_handled()

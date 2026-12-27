@@ -565,8 +565,7 @@ func besetzt(f: int, b: int, h: Array = []) -> void:
 		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "[WASD] fahren, [Leertaste] hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
-			lp.spring.spring_length = cam_alt[0]
-			lp.spring.position.x = cam_alt[1]
+			lp.kamera_normal()
 		lp.spring.remove_excluded_object(body.get_rid())
 		lp.global_position = node.global_transform * (TUER[vorher] if vorher < 2 else HINTEN) + Vector3(0, 0.3, 0)
 		lp.velocity = Vector3.ZERO

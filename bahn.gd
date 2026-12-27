@@ -223,6 +223,9 @@ func _abgleich() -> void:
 		zug.setze_aktiv(n > 0)
 		if n == 0 and mein_platz >= 0:
 			_sitz_wechsel(-1)
+		if n == 0 and multiplayer.is_server() and not plaetze.is_empty():  # neue Runde: sonst sitzt er für die anderen weiter im Zug
+			plaetze.clear()
+			besetzt.rpc(plaetze)
 		_gleise_zeigen()
 	while gleise.size() < teil and gleise.size() < T.stuecke.size():
 		_gleis(gleise.size())
@@ -763,8 +766,7 @@ func _sitz_wechsel(k: int) -> void:
 			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "[Linksklick] schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
 		return
 	if cam_alt.size() > 1:
-		lp.spring.spring_length = cam_alt[0]
-		lp.spring.position.x = cam_alt[1]
+		lp.kamera_normal()
 	for b in zug.koerper:
 		lp.spring.remove_excluded_object(b.get_rid())
 	var w: Transform3D = zug.wagen_xf(PLAETZE[alt][0])

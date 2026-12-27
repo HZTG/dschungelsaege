@@ -144,7 +144,7 @@ func fliege(p: Node, delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if p._playing() else Vector2.ZERO
 	var v := Basis.from_euler(Vector3(p.pitch, p.yaw, 0)) * Vector3(input.x, 0, input.y)
 	if p._playing():
-		v.y += float(Input.is_action_pressed("jump")) - float(Input.is_physical_key_pressed(KEY_CTRL))
+		v.y += float(Input.is_action_pressed("jump")) - float(Input.is_action_pressed("schleichen"))
 	p.global_position += v * TEMPO * (SCHNELL if Input.is_action_pressed("sprint") else 1.0) * delta
 	p.global_position.y = maxf(p.global_position.y, 0.1)
 	p.velocity = Vector3.ZERO

@@ -33,6 +33,7 @@ var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
 var bild_nr := 0
 var fern: Array = []      # [Laub, Rinde] ohne discard
+var saum := preload("res://waldsaum.gd").new()
 
 
 ## Start-Werte, wenn noch nichts gespeichert ist oder nur etwas von vor Runde 201
@@ -150,6 +151,7 @@ func sicht() -> void:
 	for key in main.chunk_vis:
 		for mmi in main.chunk_vis[key].inst:
 			mmi.visibility_range_end = main.vis_r
+	saum.sicht()
 	if main.wall_holder:  # die Hecken
 		for h in main.wall_holder.get_children():
 			if h is MultiMeshInstance3D:
@@ -215,6 +217,7 @@ func baeume(cp: Vector3, teilen: bool) -> void:
 				st[k].set_shader_parameter(w, v)
 	if not teilen:
 		return
+	saum.tick(cp)
 	if main.plants_root and main.plants_root.visible:
 		_pflanzen(cp)
 	var oben: bool = main.leaf_shader.get_shader_parameter("mob_fade") == 2  # von oben ist rund um die Figur alles offen, auch die Stämme
@@ -265,8 +268,12 @@ func _pflanzen(cp: Vector3) -> void:
 
 ## Kontrollbilder (--handybild)
 func posen() -> void:
+	var schmiede_zu := func():  # h198_glut hält das Schmieden an, sonst zeigt jedes Bild danach nur die Glut
+		main.schmiede2.frei = false
+		main.schmiede2._ende()
 	var weg: Vector3 = main.station_pos.muehle + Vector3(4, 0.6, 8.5)
 	main.shot_posen.append(["h201_grafik", func():
+		schmiede_zu.call()
 		main._pose(weg, weg + Vector3(-3, 0, -6), -0.1)
 		main.einst_tab = 0
 		main.open_overlay("einstellungen")])
@@ -278,6 +285,7 @@ func posen() -> void:
 		ru.schalten(false)])
 	for w in ["ich", "dritte", "oben", "camp_oben", "schmiede", "insel", "mine"]:
 		main.shot_posen.append(["h202_" + w, func():
+			schmiede_zu.call()
 			main.open_overlay("")
 			var lp: Node3D = main.local_player
 			main.sicht_oben(w.ends_with("oben"))
@@ -337,6 +345,8 @@ func selbsttest() -> Array:
 	_neu(-8.0)
 	main._apply_settings()
 	main._save_settings()
+	if main.mobile:
+		f.append_array(saum.selbsttest())
 	for form in main.baum_mesh.keys():
 		if not form.ends_with("Weit") and (not main.baum_mesh.has(form + "Weit") or main.baum_mesh[form + "Weit"] == null):
 			f.append("handytempo: keine Form für die Ferne: " + form)

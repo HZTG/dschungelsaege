@@ -240,8 +240,8 @@ func wd_nach(_p: int) -> void:
 			darf[q] = true
 			wer.append(q)
 	geschlagen = {}
-	if not wer.is_empty() and stern_z == "":
-		sp.fx.rpc(z, "w_fertig", [wer])
+	if not wer.is_empty():
+		sp.fx.rpc(z, "w_fertig", [wer, stern_z != ""])  # ein gerufener Stern bleibt dabei liegen
 
 
 func wd_spielen() -> void:
@@ -431,8 +431,9 @@ func wieder_fx(was: String, d: Array) -> void:
 			if node:
 				griff_fx(hiebe, 2)
 		"w_fertig":
-			stern_z = ""
-			hiebe = 0
+			if d.size() < 2 or not d[1]:
+				stern_z = ""
+				hiebe = 0
 			gross = 14.0
 			ton("sz_stern", mitte(), 6.0, 0.7)
 			if main._my_id() in d[0]:

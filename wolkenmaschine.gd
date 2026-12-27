@@ -114,6 +114,8 @@ func wunsch(s: int, was: String, _i: int) -> void:
 		fx.rpc("luft", [luft + 1])
 		return
 	var frei: Array = range(FORMEN.size()).filter(func(i): return not wolken.any(func(w): return w[1] == i))
+	if frei.is_empty():  # alle neun am Himmel: die alte Wolke dieser Form macht Platz
+		frei = range(FORMEN.size())
 	var neue: Array = frei.filter(func(i): return not i in hatten())
 	var form: int = (neue if not neue.is_empty() else frei).pick_random()
 	if not neue.is_empty():

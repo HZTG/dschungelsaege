@@ -79,11 +79,7 @@ func bauen() -> void:
 	boe_fx.scale_amount_max = 1.2
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.16, 0.1)
-	var lm := StandardMaterial3D.new()
-	lm.albedo_color = Color(0.85, 0.55, 0.2)
-	lm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	lm.vertex_color_use_as_albedo = true
-	qm.material = lm
+	qm.material = main.blatt_stoff()
 	boe_fx.mesh = qm
 	var gr := Gradient.new()
 	gr.set_color(0, Color(0.95, 0.6, 0.2))

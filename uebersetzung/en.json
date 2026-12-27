@@ -5939,6 +5939,7 @@
 "Der Affen-Kurier hat kein Holz gefunden.": "The monkey courier found no wood.",
 "%s: Der Affen-Kurier hat %d Holz geholt: +%s Geld": "%s: The monkey courier picked up %d wood: +%s money",
 "Steig erst ab.": "Get off first.",
+"Steig zuerst aus, dann kannst du bauen.": "Get out first, then you can build.",
 "Leg erst den Riesenstamm ab.": "Put down the giant log first.",
 "Stell erst die Karre ab.": "Park the cart first.",
 "Zurück ans Lagerfeuer": "Back to the campfire",
@@ -12609,6 +12610,7 @@
 "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber.": "You can place the chair, table, barrel, ladder and hammock from your backpack in the camp. Only you and the host can pack them up.",
 "Letztes Mal ist das Spiel stehen geblieben. Den Bericht findest du unter Einstellungen, Komfort.": "The game froze last time. You find the report under Settings, Comfort.",
 "   ·   [WASD] fahren, [Leertaste] hupen, im Holzhof anhalten = abladen": "   ·   [WASD] drive, [Space] honk, stop at the Lumber Yard = unload",
+"[WASD] fahren, [Leertaste] hupen, im Holzhof anhalten = abladen": "[WASD] drive, [Space] honk, stop at the Lumber Yard = unload",
 "[WASD] fahren, [Leertaste] hupen, [E] aussteigen. Im Holzhof anhalten = abladen.": "[WASD] drive, [Space] honk, [E] get out. Stop at the Lumber Yard = unload.",
 "[W] fährt los, [S] bremst. Mit [Linksklick] schaufelst du Kohle, mit [Leertaste] pfeifst du.": "[W] drives off, [S] brakes. [Left click] shovels coal, [Space] blows the whistle.",
 "[Linksklick] schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug.": "[Left click] shovels coal. The more steam, the faster the train goes.",
@@ -14782,5 +14784,7 @@
 "Das Hauptmenü kommt gleich ...": "The main menu is coming ...",
 "Deine Welt geht gerade nicht auf. Ist das Spiel noch in einem anderen Fenster offen? Mach es dort zu und versuch es noch einmal.": "Your world won't open right now. Is the game still open in another window? Close it there and try again.",
 "Tempo rechter Stick": "Right stick speed",
-"Deine Axt ist schon mindestens so gut. Du behältst dein Material, probier es ruhig nochmal!": "Your axe is already at least that good. You keep your materials, feel free to try again!"
+"Deine Axt ist schon mindestens so gut. Du behältst dein Material, probier es ruhig nochmal!": "Your axe is already at least that good. You keep your materials, feel free to try again!",
+"Der Tisch ist gerade besetzt.": "The table is taken right now.",
+"Wetter-Wette: Du hattest richtig getippt! Du bekommst %d × %s.": "Weather bet: your guess was right! You get %d × %s."
 }
