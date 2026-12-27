@@ -4,7 +4,7 @@ extends RefCounted
 ## - Alles, was nicht zur Band gehört, rechnet reihum nur jedes TAKT-te Bild, dann mit der ganzen Zeit seit dem letzten Mal: auch beim Host bleibt nichts stehen.
 ## - Gespeichert wird erst nach dem Lied.
 
-const WEIT := [42.0, 30.0]    # PC, Handy: so weit sieht man
+const WEIT := [44.0, 36.0]    # PC, Handy: so weit sieht man
 const SCHATTEN := 14.0       # Handy: weiter weg werfen Dinge keinen Schatten
 const TAKT := [3, 6]         # PC, Handy
 const HIMMEL_S := 5.0        # so selten rechnet der Himmel neu
@@ -26,8 +26,8 @@ func start(cam: Camera3D) -> void:
 	cam.far = weit
 	himmel = main.env_res.duplicate()
 	himmel.fog_mode = Environment.FOG_MODE_DEPTH
-	himmel.fog_depth_begin = weit * 0.45
-	himmel.fog_depth_end = weit * 0.95
+	himmel.fog_depth_begin = weit * 0.68
+	himmel.fog_depth_end = weit * 0.98
 	himmel.fog_density = 1.0
 	himmel.volumetric_fog_enabled = false
 	cam.environment = himmel
@@ -89,9 +89,9 @@ func wartet(seit: float) -> bool:
 	return an and main.juke.playing and not main.juke.auto and seit < SPEICHERN_MAX
 
 
-## Der Dunst endet genau in der Farbe des Himmels am Horizont
+## Der Dunst endet in der Farbe des Himmels dicht über dem Horizont, da stehen die Dächer
 func _farben() -> void:
-	himmel.fog_light_color = main.sky_res.sky_horizon_color
+	himmel.fog_light_color = main.sky_res.sky_horizon_color.lerp(main.sky_res.sky_top_color, 0.3)
 	himmel.fog_light_energy = main.env_res.background_energy_multiplier
 	himmel.fog_sky_affect = 0.0
 	himmel.background_energy_multiplier = main.env_res.background_energy_multiplier
