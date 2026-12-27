@@ -47,8 +47,9 @@ func messen() -> void:
 	await _warte(45.0)
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("camp_mitte", c, c + Vector3(20, 0, 0))
+	await _ort("camp_rand", c + Vector3(0, 0, 44), c)
 	await _ort("fabrik", main.FAB_POS + Vector3(-13, 1, 15), main.FAB_POS + Vector3(0, 3, 0))
-	for z in [1, 5, 11, 13, 22, 25]:
+	for z in [1, 5, 6, 11, 12, 13, 21, 22, 25]:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
@@ -209,7 +210,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
 	main.zonen.sofort(p)
-	for q in ([1, 0] if main.mobile else [2]):
+	for q in ([2, 1, 0] if main.mobile else [2]):
 		main.cfg.quality = q
 		main._apply_settings()
 		await _warte(20.0 if q > 0 else 2.0)
@@ -227,9 +228,50 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		_anteile(wo, q)
 	await _physik(wo)
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Welt und Schatten getrennt, dazu wie viele durchsichtige Flächen im Bild stehen und wie viel vom Bild sie höchstens bedecken
+func _anteile(wo: String, q: int) -> void:
+	var vp := get_viewport().get_viewport_rid()
+	var z := []
+	for art in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		for was in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
+			z.append(RenderingServer.viewport_get_render_info(vp, art, was))
+	var cam := get_viewport().get_camera_3d()
+	var bild := get_viewport().get_visible_rect().size
+	var klar := {}
+	var flaeche := 0.0
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree() or not _durchsichtig(g):
+			continue
+		var kasten := g.global_transform * g.get_aabb()
+		var weit := cam.global_position.distance_to(g.global_position)
+		if (g.visibility_range_end > 0.0 and weit > g.visibility_range_end) or not cam.is_position_in_frustum(kasten.get_center()):
+			continue
+		var r := Rect2(cam.unproject_position(kasten.get_center()), Vector2.ZERO)
+		for i in 8:
+			if not cam.is_position_behind(kasten.get_endpoint(i)):
+				r = r.expand(cam.unproject_position(kasten.get_endpoint(i)))
+		var teil := r.intersection(Rect2(Vector2.ZERO, bild)).get_area() / bild.x / bild.y
+		flaeche += teil
+		var k := str(main.get_path_to(g)).left(40).rstrip("0123456789@")
+		klar[k] = int(klar.get(k, 0)) + maxi(1, int(teil * 1000.0))
+	print("MESSANTEIL %s q%d welt=%d/%d schatten=%d/%d durchsichtig=%d bedeckt=%.2f (in Tausendstel) %s" % [wo, q, z[0], z[1], z[2], z[3], klar.size(), flaeche, _oben(klar, 10)])
+
+
+func _durchsichtig(g: GeometryInstance3D) -> bool:
+	if g is Label3D or g is Sprite3D:
+		return true
+	var m: Material = g.material_override
+	if m == null and g is MeshInstance3D and g.mesh and g.mesh.get_surface_count() > 0:
+		m = g.get_active_material(0)
+	if m is StandardMaterial3D:
+		return m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
 
 
 ## Wie lange dauert ein Physik-Schritt? Gleich lang zählen, wie viele Bilder kommen, mit 60 und mit 5 Schritten je Sekunde
