@@ -10,7 +10,7 @@ func selbsttest() -> Array:
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
-	for z in range(1, 26):  # Update 198
+	for z in fk.waldlieder.ALLE_LIEDER:  # Update 198 aus dem Wald, Runde 207 dazu Fritz' Shanty
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")

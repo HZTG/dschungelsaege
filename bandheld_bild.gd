@@ -201,4 +201,6 @@ func _karte(g: Vector2) -> float:
 		y += 24
 	if karte.rek:
 		_text(tr("Das ist dein bestes Mal!"), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6), true)
+	if karte.has("schmuck"):
+		b.fk.bandbuch.auf_karte(self, r)
 	return r.end.y
