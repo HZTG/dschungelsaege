@@ -350,8 +350,8 @@ for i in range(8):  # roter Laeufer
 fertig(b, "Ruhmeshalle")
 # goldene Statue: der Held aus holzfaeller.py (gleicher Baukasten), ganz aus Gold: hebt die Axt, die andere Faust in der Hüfte
 import figur_kit as fk
-def gold(n, c): return mat("GoldStatue" + n, c, 0.3, 0.35, emit=tuple(0.17 * x ** 2.2 for x in c))  # leuchtet etwas: in der Halle ist es schattig
-GHELL = gold("Hell", (1.0, 0.89, 0.52)); GHEMD = gold("Hemd", (1.0, 0.76, 0.24)); GMITT = gold("Mitte", (0.95, 0.63, 0.15)); GDUNK = gold("Dunkel", (0.6, 0.33, 0.07))
+def gold(n, c): return mat("GoldStatue" + n, c, 0.3, 0.35, emit=tuple(0.1 * x ** 2.2 for x in c))  # leuchtet etwas: in der Halle ist es schattig
+GHELL = gold("Hell", (1.0, 0.85, 0.4)); GHEMD = gold("Hemd", (1.0, 0.72, 0.17)); GMITT = gold("Mitte", (0.95, 0.63, 0.15)); GDUNK = gold("Dunkel", (0.6, 0.33, 0.07))
 MATS.update({n: GHELL for n in ("EyeWhite", "Tooth")}); MATS.update({n: GDUNK for n in ("Pupil", "Mouth", "Sole", "Leather")}); MATS.update({n: GMITT for n in ("LipsWange", "Boot")})
 f = fk.Figur(0.95, schulter=0.33, brust=0.35, taille=0.26, huefte=0.26, tief=1.12, arm=1.12, bein=1.05)
 fk.beine(f, GMITT, stulpe=GHELL)
