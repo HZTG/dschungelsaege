@@ -242,10 +242,11 @@ static func liste(m: Node) -> Array:
 	for w in ["zettel", "kiste", "barbier", "griff", "foto", "freund", "ende"]:
 		l.append(["zusammen_" + w, func():
 			if w == "ende":
-				fk.team.rueck.stand = fk.team.rueck.probe() if fk.team.rueck.has_method("probe") else {}
+				fk.team.rueck.stand = fk.team.rueck.rechnen()
+			fk.team.freund = m._my_id()
 			fk.team.zeig(w)])
 	for w in ["ins_schiff", "ins_fiete", "kreativ", "eckbrief"]:
-		l.append([w, auf.call(w)])
+		l.append([w, auf.call(w, func(): m.draussen.ecken.brief = load("res://ecken_spur.gd").Lager.BRIEFE[0])])
 	for k in ["wunder"]:
 		l.append(["ort_" + k, func(): fk.get(k).auf()])
 	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"] and fk.get(x) != null and _eigenes(fk.get(x))):  # die haben kein eigenes Fenster
@@ -254,6 +255,8 @@ static func liste(m: Node) -> Array:
 				fk.musikanten.fenster_z = 3
 			if k == "flohmarkt" and fk.flohmarkt.daten().get("waren", []).is_empty():
 				fk.flohmarkt.neue_waren(1)
+			if k == "fotowett":  # vorher sagt der Rahmen am Tor nichts
+				m.prog["fotowett"] = {"w": fk.fotowett.woche(), "ein": [], "herz": {}, "sieg": []}
 			fk.oeffnen(fk.get(k), m.local_player.global_position + Vector3(0, 0, -4))])
 	# Bücher, Infokarten in der Welt, Hilfe-Tafel
 	l.append(["buch_blaetter", func():
@@ -347,7 +350,11 @@ static func _echt(m: Node, k: String, wo: Callable) -> void:
 	m.funktionen.orte_alle = true
 	m.day_time = 0.5
 	m._pose(wo.call() + Vector3(0, 0.5, 3), wo.call(), 0.0)
-	await warte.call(0.5)
+	m.funktionen.karaoke.alle = true  # sonst kommen die Orte erst nach und nach (spassort.gd REIHE)
+	for i in 40:
+		await warte.call(0.25)
+		if wo.call().length() > 5.0 and (not "node" in m.funktionen.get(k) or m.funktionen.get(k).node == null or m.funktionen.get(k).node.visible):
+			break
 	var z: Vector3 = wo.call()
 	var genau := false
 	for a in 16:  # ringsum, bis der Hinweis zu diesem Ding kommt
@@ -378,7 +385,7 @@ static func _echt(m: Node, k: String, wo: Callable) -> void:
 	if k == "flagge":
 		await warte.call(0.5)
 		for b: Button in m.overlay_body.find_children("*", "Button", true, false):
-			if b.text == "Eigene Flagge malen":
+			if b.text.contains("Flagge malen"):
 				m.overlay_scroll.ensure_control_visible(b)
 				await warte.call(0.3)
 				for an in [true, false]:
@@ -422,7 +429,7 @@ static func pruefen(m: Node, name: String) -> void:
 		print("FBILD ", name, " Meldung liegt über dem Fenster oder ragt hinaus ", karte.get_global_rect(), r)
 	var schirm: Vector2 = m.ui_root.size
 	var f := []
-	if wurzel == m.overlay and m.overlay_body.get_child_count() == 0:
+	if wurzel == m.overlay and m.overlay_layer.visible and m.overlay_body.get_child_count() == 0:
 		f.append("LEER")
 	if r.position.x < -1 or r.position.y < -1 or r.end.x > schirm.x + 1 or r.end.y > schirm.y + 1:
 		f.append("Fenster ragt aus dem Bild %s" % r)

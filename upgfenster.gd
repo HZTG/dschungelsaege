@@ -365,6 +365,7 @@ func _kopf() -> HBoxContainer:
 	gl.text = geld_text()
 	_fett(gl)
 	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
+	zu.add_theme_font_size_override("font_size", 44 if main.mobile else 28)
 	zu.theme_type_variation = "GhostButton"
 	zu.custom_minimum_size = Vector2(46, 46)
 	zu.set_meta("finger", KNOPF)
