@@ -9,6 +9,8 @@ extends "res://zielmodul.gd"
 
 const PAUSE_S := 1800
 const LANG_S := 14 * 86400
+const NEUES_S := 3 * 3600         # Runde 209: ab so viel Pause drei Dinge zum Ausprobieren (nochnie.gd)
+const NOCHNIE := preload("res://nochnie.gd")
 const TAKT := 5.0
 ## Kleine Ziele: Menge in Zone 0, wächst mit der Zone. Gezählt wird ab dem Morgen (zaehlen, aus main.prog_event)
 const KLEIN := {"baeume": 60.0, "holz": 120.0, "affen": 4.0, "geld": 0.0, "special": 1.0}
@@ -360,7 +362,7 @@ func _willkommen(peer: int, nm: String) -> void:
 	if not alt.is_empty():
 		var weg := int(Time.get_unix_time_from_system()) - int(alt.get("t", 0))
 		if weg > PAUSE_S:
-			zuletzt.rpc_id(peer, {"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm)})
+			zuletzt.rpc_id(peer, {"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm), "neu": NOCHNIE.wahl(main) if weg >= NEUES_S else []})
 	buch[nm] = {"t": int(Time.get_unix_time_from_system()), "a": zahlen(nm), "e": zahlen(nm)}
 
 
@@ -405,6 +407,7 @@ func fill() -> void:
 	if t.is_empty():
 		t.append(tr("Letztes Mal hast du dich nur ein bisschen umgeschaut."))
 	g.kachel(ob, "x_lichtung", g.GOLD, tr("Du warst %s weg.") % dauer_text(weg), "\n".join(t), [], "card_max")
+	_nochnie(ob)
 	var mom: Array = fk.momente.liste().filter(func(m): return fk.momente.bild(int(m.id)) != null)
 	if not mom.is_empty():
 		g.leiste(ob, "Eure letzten Momente")
@@ -420,6 +423,21 @@ func fill() -> void:
 	var z: Dictionary = main.hud2.quests.naechstes()
 	g.kachel(ob, z.icon, g.GOLD, tr(z.titel), tr(z.text), [["Los geht's!", true, func(): main.open_overlay("")]], "card", -1, true)
 	heute_kachel(ob)
+
+
+## Drei Dinge, die es schon gibt und die diese Welt noch nie gemacht hat
+func _nochnie(ob: Control) -> void:
+	var keys: Array = gruss.get("neu", [])
+	if keys.is_empty():
+		return
+	var g: Node = main.guistil
+	g.leiste(ob, "Das habt ihr noch nie ausprobiert")
+	var r: GridContainer = g.raster(ob, 3)
+	for e in NOCHNIE.alle(main).filter(func(x): return x[0] in keys):
+		var ort: Vector3 = e[6]
+		g.kachel(r, e[1], g.GOLD, e[2], e[3], [["Zeig mir den Weg", true, func():
+			main.open_overlay("")
+			fk.wegvogel.zeig(ort)]] if ort != Vector3.INF else [])
 
 
 func heute_kachel(ob: Control) -> void:
@@ -605,6 +623,7 @@ func selbsttest() -> Array:
 	_willkommen(1, "Testhilde")
 	if int(gruss.get("weg", 0)) < 3 * 86400 or dauer_text(int(gruss.weg)) != tr("%d Tage" % 3) or int(main.prog.da.Testhilde.a.b) != main.stats.Testhilde.baeume:
 		f.append("zurueck %s" % [gruss])
+	f.append_array(_nochnie_test())
 	var pz := prozent()
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
@@ -677,7 +696,41 @@ func _lohn_test() -> Array:
 	return f
 
 
+## Nach langer Pause höchstens drei Dinge, nur Erreichbares, nie schon Gemachtes. Kurze Pause: keine
+func _nochnie_test() -> Array:
+	var f := []
+	var alt := [main.prog, main.unlocked_zone]
+	main.prog = main.prog.duplicate(true)
+	for z in [1, 3, 25]:
+		main.unlocked_zone = z
+		for k in ["bandheld", "bandlieder", "stammplatz", "lieder", "axtwurf", "klangholz"]:
+			main.prog.erase(k)
+		var l: Array = NOCHNIE.alle(main)
+		var w: Array = NOCHNIE.wahl(main)
+		if w.size() != NOCHNIE.ZAHL or l.any(func(e): return e[0] in w and (not e[4] or e[5])):
+			f.append("nochnie Zone %d: %s" % [z, w])
+		if z == 1 and l.any(func(e): return e[4] and e[0] in ["axtwurf", "bilder"]):
+			f.append("nochnie zeigt in Zone 1 schon Zone 2")
+		for e in l:
+			if main.icon_tex(e[1]) == null:
+				f.append("nochnie ohne Bild: %s" % e[1])
+	main.prog["bandlieder"] = 1
+	main.prog["lieder"] = [1]
+	if NOCHNIE.alle(main).any(func(e): return e[0] in ["band", "lieder"] and not e[5]):
+		f.append("nochnie zeigt Gemachtes")
+	main.prog["da"] = {"Testhilde": {"t": int(Time.get_unix_time_from_system()) - 3600}}
+	_willkommen(1, "Testhilde")
+	if gruss.neu != []:
+		f.append("nochnie nach einer Stunde")
+	main.prog = alt[0]
+	main.unlocked_zone = alt[1]
+	return f
+
+
 func posen() -> void:
+	main.shot_posen.append(["ziel_nochnie", func():
+		gruss = {"weg": 9 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}, "neu": NOCHNIE.wahl(main)}
+		main.open_overlay("fk_Rueckkehr")])
 	main.shot_posen.append(["ziel_zurueck", func():
 		gruss = {"weg": 20 * 86400, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}}
 		main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
