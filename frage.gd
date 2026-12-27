@@ -68,6 +68,9 @@ func antworten(ja: bool) -> void:
 		"nebel":
 			if ja:
 				main.waechter.req_rein.rpc_id(1)
+		"konzert":
+			if ja:
+				main.holztafel.ans_feuer()
 		"geraet":
 			for p in main.players_node.get_children():
 				if ja and p.player_name == f[1]:
@@ -181,6 +184,7 @@ func fill() -> void:
 		"runde": ["ur_blatt", "Neue Runde?", "%s möchte die neue Runde starten. Camp, Truhe, Trophäen, Talente und goldene Blätter bleiben. Geld, Werkzeug, Zonen, Helfer und Maschinen fangen neu an. Es geht erst los, wenn alle Ja sagen." % wer, "Ja, neue Runde", "Nein, noch bleiben"],
 		"wirt": ["ur_blatt", "Neue Runde trotzdem starten?", "Es fehlt noch die Antwort von: %s. Du bist der Gastgeber und darfst entscheiden." % wer, "Trotzdem starten", "Lieber warten"],
 		"nebel": ["x_waechter", "Kommst du mit ins Nebeltal?", "%s ist im Nebeltal. Du kannst mitkommen oder in Ruhe weiterspielen. Durch das Nebel-Tor im Camp kommst du auch später noch dazu." % wer, "Ja, ich komme mit", "Nein, ich bleibe hier"],
+		"konzert": ["mu_banjo", "Kommst du mit zum Konzert?", "%s hat alle zum großen Konzert eingeladen. In einer Minute spielt ihr. Sagst du Ja, stehst du gleich am Lagerfeuer." % wer, "Ja, ich komme mit", "Nein, ich bleibe hier"],
 		"geraet": ["helfer0", "Kennst du diesen Freund?", "%s ist mit einem neuen Gerät da. Ist das %s von früher? Dann bekommt er seine Sachen zurück. Sag nur Ja, wenn du sicher bist." % [wer, g.roh(f[2])], "Ja, das ist er", "Nein, jemand anderes"]}[f[0]]
 	g.kachel(body, texte[0], g.GOLD, texte[1], texte[2], [[texte[3], true, antworten.bind(true)], [texte[4], true, antworten.bind(false)]], "card_max", -1, true)
 
@@ -189,7 +193,7 @@ func fill() -> void:
 
 ## Kontrollbilder (--shot --posen=frage)
 func posen() -> void:
-	for f in [["runde", "Lina", ""], ["wirt", "Lina, Ole", ""], ["nebel", "Lina", ""], ["geraet", "Lina 2", "Lina"]]:
+	for f in [["runde", "Lina", ""], ["wirt", "Lina, Ole", ""], ["nebel", "Lina", ""], ["konzert", "Lina", ""], ["geraet", "Lina 2", "Lina"]]:
 		main.shot_posen.append(["frage_" + f[0], func():
 			fragen = [f]
 			main.open_overlay("frage")])

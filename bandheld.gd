@@ -332,7 +332,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if n < 8 or treffer < 0 or treffer > n or titel == "":
 		return
 	main.dorf.lohn(s, treffer, n, beste)
-	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size())
+	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size(), int(wer[s][2]) if wer.has(s) else 0)
 	fk.wunschabend.gespielt(s, titel, treffer, n, ganz)
 	if not ganz or treffer * 2 < n:
 		return
@@ -349,7 +349,8 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 		return
 	var vorn: bool = l.is_empty() or int(l[0][2]) < punkte
 	l = l.filter(func(e): return e[0] != nm)
-	l.append([nm, BN.Lauf.sterne_fuer(float(treffer) / n), clampi(punkte, 0, 9999999), instr])
+	# mehr Scheiben geben mehr Punkte, aber oft weniger Sterne: verdiente Sterne bleiben
+	l.append([nm, maxi(BN.Lauf.sterne_fuer(float(treffer) / n), int(alt[0][1]) if not alt.is_empty() else 0), clampi(punkte, 0, 9999999), instr])
 	l.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
 	alle[titel] = l.slice(0, BESTE)
 	main.prog["bandheld"] = alle
@@ -692,6 +693,7 @@ func _abrechnen(b: Dictionary) -> void:
 	var st: int = int(main.cfg.get("band_stufe", 0))
 	var neu := clampi(st + (1 if l.quote() >= 0.9 else (-1 if l.quote() < 0.6 else 0)), 0, BN.STUFEN - 1)
 	if neu != st:  # die Bahn wird von selbst voller oder leerer, ohne dass man etwas einstellt
+		anzeige.karte["stufe"] = "Du bist gut! Jetzt kommen mehr Scheiben und mehr Trinkgeld." if neu > st else "Jetzt kommen etwas weniger Scheiben."
 		main.cfg["band_stufe"] = neu
 		main._save_settings()
 		req_stufe.rpc_id(1, neu)
