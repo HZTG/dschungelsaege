@@ -122,7 +122,7 @@ func _draw() -> void:
 		_karte(g)
 	elif l == null and b.ueb == null:
 		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
-	if art_t > 0.0 and b.ueb == null and karte_t <= 0.0:
+	if art_t > 0.0 and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
 		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")

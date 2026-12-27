@@ -226,6 +226,7 @@ func _kamera() -> Dictionary:
 	add_child(vp)
 	var c := Camera3D.new()
 	c.fov = 36.0
+	c.near = 1.4  # wer davor vorbeiläuft, stört nicht
 	c.far = 3.3
 	c.set_cull_mask_value(fk.SPRECH_EBENE, false)
 	var e := Environment.new()
@@ -310,10 +311,3 @@ func posen() -> void:
 		an_bis += 60000
 		feuer_bis = an_bis
 		await get_tree().create_timer(0.6).timeout])
-	main.shot_posen.append(["bz_seite", func():
-		b.ebene.visible = false
-		b.cam.global_position = main.dorf.anker_xf() * Vector3(-13.0, 4.2, 5.5)
-		b.cam.look_at(main.dorf.anker_xf() * Vector3(-2.0, 0.9, -0.8))
-		stelle(8)
-		an_bis += 60000
-		await get_tree().create_timer(0.5).timeout])

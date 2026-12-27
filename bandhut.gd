@@ -91,7 +91,7 @@ func bekommen(geld: float, gabe: String, gleich: int) -> void:
 	if gabe != "":
 		t += tr(" und %s") % tr(main.ITEMS[gabe].name)
 	if fk.bandheld.anzeige and fk.bandheld.spiele:
-		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else (tr("Euer Band-Zauber hat mehr Trinkgeld gebracht.") if fk.bandheld.zauber.n >= fk.bandheld.zauber.VOLL else ""))
+		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else (tr("Euer Band-Zauber hat mehr Trinkgeld gebracht.") if fk.bandheld.wer.size() > 1 and fk.bandheld.zauber.n >= fk.bandheld.zauber.VOLL else ""))
 	else:
 		main.notify_local(t)
 
