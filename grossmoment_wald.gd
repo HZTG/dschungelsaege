@@ -530,7 +530,7 @@ class Baum extends "res://grossmoment.gd":
 				if z[3] != 0 and pl == null:
 					z[3] = 0
 					sende()
-				if z[5] > GEDULD:  # niemand hilft: dann bückt er sich eben selbst
+				if z[3] == 0 and z[5] > GEDULD:  # niemand hilft: dann bückt er sich eben selbst
 					alle("zurueck", [z[2], 0])
 					z[2] = -1
 					z[3] = 0

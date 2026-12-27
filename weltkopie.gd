@@ -30,9 +30,10 @@ static var FORM := {
 	"heute": {"d": 0, "ziele": [["", 0, 0]], "n": {"*": 0}, "da": [""], "besuch": [0]}, "quests": [{"type": "", "goal": 0, "have": 0, "reward": 0}],
 	"bandheld": {"*": [["", 5, 0, 125]]}, "klangholz": [25], "bandtour": {"n": {"*": 0}, "l": {"*": ""}}, "bandbuch": {"s": {"*": [7]}}, "banddschungel": {"*": [11]}, "waldlied": {"g": [25], "b": 6}, "wunschabend": {"n": 0, "g": [[7, "", 1]], "da": [7], "froh": 0}, "bandhut": [0, 0], "tageslohn": {"tag": "", "da": [""]}, "konzert": {"s": {"*": [5, ""]}, "hin": 5, "r": 0, "zug": "", "zn": 0, "zh": 0, "alt": {"*": 25}}, "konzert_lauf": {"ph": "", "seit": 0, "stim": 1, "kap": 4, "n": 2, "lieder": [0, 0], "pause": 0, "ms": 0, "schluss": 5},
 	"nebel_lauf": {"rest": 0, "st": 5, "wahl": [""], "k": [""], "auf": 1, "geld": 1, "da": [""], "b": [[0, 0, 1]]},
-	"waechter_kampf": {"z": 25, "hp": 1, "acc": 0, "n": 0, "art": "", "t": 0, "fehlt": 0, "weg": 0, "orte": [[0, 0, 0]], "x": [0], "knoten": [[0, 0, 0, 1, 1]]}, "bandsuche": {"da": [2], "aus": [2], "o": {"*": [0, 0, 0]}},
+	"waechter_kampf": {"z": 25, "hp": 1, "acc": 0, "n": 0, "art": "", "t": 0, "fehlt": 0, "weg": 0, "orte": [[0, 0, 0]], "x": [0], "knoten": [[0, 0, 0, 1, 1]]}, "bandsuche": {"da": [5], "aus": [5], "o": {"*": [0, 0, 0]}},
 	"teamtag": {"team": {"*": 1}, "z": [[0], [0]], "n": [0, 0], "schief": [0, 0], "deko": [0, 0], "siege": [0, 0]},
 	"auftrag": {"ph": "", "l": [["", 0, [0]]], "rat": {"*": {"*": 0}}, "ende": [["", 0, 0, 0]]},
+	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""]},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
@@ -389,7 +390,7 @@ static func selbsttest() -> Array:
 			[packen(_probe({}, 1.0)), id, _sha(packen(_probe({}, 1.0)))], [bombe, id, _sha(bombe)]]:
 		if ablegen(x[0], x[1], x[2], []) != "schlecht":
 			f.append("Weltkopie: Müll angenommen")
-	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}}, FORM):
+	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}, "bandsuche": {"da": range(load("res://bandsuche.gd").LEUTE.size())}, "tagesgabe": {"tag": "2026-12-24", "ding": "kokos", "n": 2, "wer": ["Tom"]}}, FORM):
 		f.append("Weltkopie: gute Welt abgelehnt")
 	for x in [{"insel": {"feuer": 5}}, {"insel": {"teil": 99}}, {"insel": {"licht": [1]}}, {"runde": []}, {"stuehle": {"Tom": [1]}}, {"eigene_lieder": [{"n": [60, 2e9, 1]}]}, {"begl": {"Tom": 5}}, {"moosi": {"n": NAN}}, {"tiefe": {"k": []}}, {"beute": {"Tom": {"a": [{"m": 99}]}}}]:
 		if _passt(x, FORM):

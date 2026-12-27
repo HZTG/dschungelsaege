@@ -181,10 +181,13 @@ func req_schmied(id: int, score: float) -> void:
 		if int(inv.get(k, 0)) < int(cost[k]):
 			main._tell(s, "Dir fehlt Material: %s" % cost_text(cost))
 			return
+	var q := 1.4 if score >= 0.85 else (1.2 if score >= 0.6 else 1.0)
+	if has(id) and quality(id) >= q:
+		main._tell(s, "Deine Axt ist schon mindestens so gut. Du behältst dein Material, probier es ruhig nochmal!")
+		return
 	for k in cost:
 		inv[k] = int(inv[k]) - int(cost[k])
 	main._send_inv(s)
-	var q := 1.4 if score >= 0.85 else (1.2 if score >= 0.6 else 1.0)
 	grant(id, q, main._pname(s))
 
 

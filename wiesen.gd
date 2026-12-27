@@ -202,7 +202,7 @@ func selbsttest() -> Array:
 	var k := 0
 	var vor := 0
 	for w in 24:  # rund um die Grenze von Zone 2 zu 3
-		var p: Vector3 = main._at_q(w * TAU / 24.0, main.ZR[2])
+		var p: Vector3 = main.grenze(w * TAU / 24.0, main.ZR[2])
 		var a0 := Time.get_ticks_usec()
 		var job := _anfang(Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK)))
 		vor = maxi(vor, Time.get_ticks_usec() - a0)
@@ -219,7 +219,7 @@ func selbsttest() -> Array:
 	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, us / 1000.0 / k, vor / 1000.0])
 	if n < 300:
 		f.append("wiesen zu leer %d" % n)
-	if wiese(main._at_q(0.3, main.ZR[4])):
+	if wiese(main.grenze(0.3, main.ZR[4])):
 		f.append("wiese in der hecke")
 	main.unlocked_zone = alt
 	return f

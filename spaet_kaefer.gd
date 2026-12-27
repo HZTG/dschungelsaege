@@ -462,6 +462,9 @@ func lauf(delta: float) -> void:
 			misch_t = -1.0
 	if zust == "wartet":
 		wart -= delta
+		for s in sitze.keys():  # gegangen: sonst rennt er leer los
+			if main._player(s) == null:
+				sitze.erase(s)
 		if wart <= 0.0 and multiplayer.is_server():
 			sp.fx.rpc(z, "w_los" if not sitze.is_empty() else "w_ende", [sitze])
 	elif zust == "rennt":
@@ -707,8 +710,8 @@ func _ritt_pose() -> void:
 	for i in 2:
 		var f: Dictionary = fi.bauen(main, k_.n, "holz", SITZE[i + 1], 0.0, i * 3)
 		f.n.scale = Vector3.ONE / KLEIN
-		f.bein_l.rotation.x = -1.25
-		f.bein_r.rotation.x = -1.25
+		f.bein_l.rotation.x = 1.25
+		f.bein_r.rotation.x = 1.25
 	var v := bei_m(118.0) - bei_m(114.0)
 	main._pose(bei_m(110.5) + v.cross(Vector3.UP).normalized() * 1.7 + Vector3(0, 0.6, 0), bei_m(100.0), 0.05)
 	await get_tree().create_timer(0.35).timeout

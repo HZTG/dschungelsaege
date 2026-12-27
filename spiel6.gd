@@ -166,10 +166,7 @@ func blaetter(pos: Vector3, vel: Vector3, n: int, dauer: float, farbe := Color(0
 	p.explosiveness = 0.85
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.18, 0.11)
-	var lm := StandardMaterial3D.new()
-	lm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	lm.vertex_color_use_as_albedo = true
-	qm.material = lm
+	qm.material = main.blatt_stoff()
 	p.mesh = qm
 	if farbe.a > 0.0:
 		p.color = farbe

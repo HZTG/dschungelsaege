@@ -13,7 +13,7 @@ const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feld
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
-const SCHRITT_EILIG := 14000  # hinter dem Ladebild
+const SCHRITT_EILIG := 45000  # hinter dem Ladebild. Runde 211: 14 ms warteten mehr auf das nächste Bild, als sie rechneten; so bewegt sich der Balken noch 15-mal je Sekunde
 const SCHRITT_EILIG_HANDY := 90000  # Runde 203: jedes Bild dazwischen kostet am Handy selbst 20 ms und mehr, für den Balken genügen 8 je Sekunde
 const RUHE := 4.0          # so lange muss ein Teil still stehen
 const RUHE_EILIG := 1.0
@@ -365,7 +365,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		if t.zeilen.size() == t.mesh.get_surface_count():
 			neue.append(t)
 	for a in flaechen:
-		if verteilt and (not eilig or not main.mobile or Time.get_ticks_usec() > ende):
+		if verteilt and (not eilig or Time.get_ticks_usec() > ende):
 			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		_netz_flaeche(netz, a, flaechen[a])
