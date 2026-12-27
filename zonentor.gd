@@ -97,17 +97,18 @@ static func hecke(m: Node, r: float, tor: Node) -> Array:
 		for i in n:
 			if pts[i].distance_squared_to(x.origin) < pts[i0].distance_squared_to(x.origin):
 				i0 = i
-		var a := i0
-		var b := i0
-		while i0 - a < 24 and absf((hin * pts[a]).x) < frei:
-			a -= 1
-		while b - i0 < 24 and absf((hin * pts[b % n]).x) < frei:
+		var a := 1  # so viele Punkte zurück, bis die Hecke rechts neben dem Tor ist (x zeigt gegen den Lauf der Hecke), und vor bis links davon
+		while a < 24 and (hin * pts[i0 - a]).x < frei:
+			a += 1
+		var b := 1
+		while b < 24 and -(hin * pts[(i0 + b) % n]).x < frei:
 			b += 1
-		var s := signf((hin * pts[a]).x)
+		a = i0 - (a if a < 24 else 9)  # Weg 6 vor Zone 16 läuft 100 m fast auf der Grenze: dort kreuzt die Hecke ihn erst hinter dem Tor
+		b = i0 + (b if b < 24 else 9)
 		var tuer := float(BAU[ART[z]].f[1])
-		var neu := _stuecke(pts[a], x * Vector3(frei * s, 0, 0)) + _stuecke(x * Vector3(frei * s, 0, 0), x * Vector3(HECKE_TOR * s, 0, 0))
-		neu.append([x * Vector3(HECKE_TOR * s, 0, tuer), x * Vector3(-HECKE_TOR * s, 0, tuer), true])
-		neu += _stuecke(x * Vector3(-HECKE_TOR * s, 0, 0), x * Vector3(-frei * s, 0, 0)) + _stuecke(x * Vector3(-frei * s, 0, 0), pts[b % n])
+		var neu := _stuecke(pts[a], x * Vector3(frei, 0, 0)) + _stuecke(x * Vector3(frei, 0, 0), x * Vector3(HECKE_TOR, 0, 0))
+		neu.append([x * Vector3(HECKE_TOR, 0, tuer), x * Vector3(-HECKE_TOR, 0, tuer), true])
+		neu += _stuecke(x * Vector3(-HECKE_TOR, 0, 0), x * Vector3(-frei, 0, 0)) + _stuecke(x * Vector3(-frei, 0, 0), pts[b % n])
 		biegen[posmod(a, n)] = [b, neu]
 	var aus := []
 	var i := 0
