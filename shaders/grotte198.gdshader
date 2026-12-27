@@ -5,7 +5,7 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform float glut = 1.0;
 uniform float takt = 1.0;
 uniform float phase = 0.0;
-uniform vec3 moos : source_color = vec3(0.31, 0.6, 0.36);
+uniform vec3 moos = vec3(0.076, 0.328, 0.107);  // lineare Werte wie COLOR
 varying vec3 lp;
 varying vec3 ln;
 float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -33,7 +33,7 @@ vec3 felsen(vec3 c, vec3 p, float oben) {
 	vec3 platte = c * (0.86 + 0.34 * nr) * (kante < 0.045 ? 0.5 : (kante < 0.11 ? 1.14 : 1.0));
 	vec3 o = mix(c * (0.8 + 0.4 * rausch(q * 1.3)), platte, oben);
 	float m = rausch(q * vec3(0.42, 0.8, 0.42) + 3.0) * 0.72 + rausch(q * 2.6) * 0.28 + 0.1 * (1.0 - smoothstep(0.0, 0.12, kante)) * oben - 0.12 * max(q.y, 0.0);
-	return m > 0.6 ? moos * (m > 0.68 ? 0.95 : 0.7) : o;
+	return m > 0.6 ? moos * (m > 0.68 ? 0.85 : 0.6) : o;
 }
 
 void vertex() { lp = VERTEX; ln = NORMAL; }
