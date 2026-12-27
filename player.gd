@@ -8,6 +8,15 @@ const JUMP := 5.5
 const GRAVITY := 16.0
 const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
 var hub_t := 0.0
+const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
+const ANLAUF_LUFT := 0.22    # in der Luft lenkt man etwas weicher
+const SPRUNG_S := 0.12       # Leertaste kurz vor der Landung zählt noch
+const KANTE_S := 0.1         # und auch kurz nach dem Schritt über eine Kante
+const STUFE := 0.4           # so hohe Stufen geht man einfach hoch
+var lauf := Vector2.ZERO     # eigenes Tempo am Boden, ohne Schubser
+var sprung_t := 0.0
+var boden_t := 0.0
+var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
@@ -472,9 +481,17 @@ func sichtfeld() -> float:
 	if mob:
 		return MOB_FOV
 	var g: Vector2 = main.get_window().size
-	if not main.mobile or not first_person or g.x * 9.0 <= g.y * 16.0:
+	if not main.mobile:
+		return breit(float(main.cfg.fov), g.x / maxf(1.0, g.y))
+	if not first_person or g.x * 9.0 <= g.y * 16.0:
 		return float(main.cfg.fov)
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(float(main.cfg.fov)) * 0.5) * g.y * 16.0 / (g.x * 9.0)))
+
+
+## Doppelt breite Bildschirme (32 zu 9): seitlich höchstens SEITE Grad, sonst zieht es alles am Rand in die Länge
+const SEITE := 126.0
+static func breit(fov: float, form: float) -> float:
+	return minf(fov, rad_to_deg(2.0 * atan(tan(deg_to_rad(SEITE * 0.5)) / form))) if form > 2.4 else fov
 
 
 ## Auge und Blick der Figur
@@ -504,6 +521,36 @@ func laub_fade() -> int:
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
+## In Laster, Waldbahn und Bandwagen steht die Kamera weiter weg, sonst sieht man nur Blech
+func _fahrt_weit() -> float:
+	if main.laster and main.laster.platz_von(peer_id) >= 0:
+		return 2.2
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return 1.5
+	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
+		return 1.4
+	return 1.0
+
+
+## Nach einer Fahrt: Kamera dahin, wo sie bei dieser Ansicht hingehört. Man kann unterwegs auf die Ich-Sicht gewechselt haben
+func kamera_normal() -> void:
+	spring.spring_length = 0.0 if first_person else (MOB_DIST if mob else 5.0) * zoom_k()
+	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
+
+
+## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
+var arm_eng := false
+func arm_laenge(ziel: float, delta: float) -> float:
+	ziel *= _fahrt_weit()
+	var frei := spring.get_hit_length()
+	if frei < spring.spring_length - 0.05:
+		arm_eng = true
+		spring.spring_length = frei + 0.25
+	elif arm_eng and spring.spring_length > ziel - 0.1:
+		arm_eng = false
+	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+
+
 func arm_max() -> float:
 	return (pivot.position.y - KAM_BODEN * gr) / sin(pitch) if pitch > 0.05 else 99.0
 
@@ -637,20 +684,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and main.steuert() and not mob:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
-		yaw -= event.relative.x * sens
-		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-		if main.mobile:  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
-			pivot.rotation = Vector3(pitch, yaw, 0)
+		var weg: Vector2 = main.maus_weg(event)
+		yaw -= weg.x * sens
+		pitch = clamp(pitch - weg.y * sens, -1.3, 0.9)
+		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event.is_action_pressed("view"):
+	elif event.is_action_pressed("view") and _playing():
 		if main.touch:
 			main.touch.ansicht_weiter()
 		else:
 			toggle_view()
-	elif event.is_action_pressed("mount"):
+	elif event.is_action_pressed("mount") and _playing():
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
@@ -693,8 +738,8 @@ func _physics_process(delta: float) -> void:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
 
 
-## Handy: Das Bild kommt nicht im gleichen Takt wie das Rechnen (60 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
-## vor allem bei 25 bis 50 Bildern. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd).
+## Das Bild kommt nicht im gleichen Takt wie das Rechnen (Handy 60, PC 120 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
+## am Handy bei 25 bis 50 Bildern, am PC bei 75, 144 oder 165. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd, komfort.gd).
 var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
 var pivot_fest := Vector3.ZERO
 var weich_an := false
@@ -734,6 +779,11 @@ func _weiter_pruefen(delta: float) -> void:
 ## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
 func schlaeft() -> bool:
 	return stille > NICKT
+
+
+## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
+func _faehrt_mit() -> bool:
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
 
 
 func _update_visuals(delta: float) -> void:
@@ -807,8 +857,9 @@ func _update_visuals(delta: float) -> void:
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
-	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
-		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
+	if _faehrt_mit():
+		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -816,7 +867,7 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = s * 0.8
 		leg_r.rotation.x = -s * 0.8
 		arm_l.rotation.x = -s * 0.7
-		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
+		model.position.y = ride_y + stufe_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
 			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
@@ -894,16 +945,20 @@ func _update_visuals(delta: float) -> void:
 		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
 		if kapi:
 			kapi.position.y = (model.position.y - ride_y) * 0.4
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
+	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
+		arm_l.rotation.x = 1.2
+	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
+		model.position.y = -0.42
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -941,7 +996,7 @@ func _update_visuals(delta: float) -> void:
 ## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
 ## Rein fürs Auge, der Schlag selbst rechnet woanders
 func _werkzeug_tief(delta: float, tut_was: bool) -> float:
-	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	var vor_was: bool = bool(main.aim_info.get("near", false)) or (main.aim_info.is_empty() and main.aim_text != "")
 	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
 	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
 	return smoothstep(0.0, 1.0, _vm_tief)
@@ -992,7 +1047,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -1016,9 +1071,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 				pool = ["sitzen"]
 			idle_kind = pool[randi() % pool.size()]
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
@@ -1047,8 +1102,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
 			hx = -0.2
 		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
-			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.45, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.35, w)
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, 1.45, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
 			model.position.y = lerpf(model.position.y, -0.46, w)
@@ -1088,7 +1143,7 @@ func cheer() -> void:
 func _local_move(delta: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
-		var ps: float = 2.6 * float(main.cfg.sens) * delta
+		var ps: float = 2.6 * float(main.cfg.sens_pad) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
@@ -1147,8 +1202,13 @@ func _local_move(delta: float) -> void:
 	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
 	if main.draussen and is_local():
 		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
-	velocity.x = dir.x * speed + push.x
-	velocity.z = dir.z * speed + push.z
+	var boden := is_on_floor()
+	var soll := Vector2(dir.x, dir.z) * speed
+	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	velocity.x = lauf.x + push.x
+	velocity.z = lauf.y + push.z
+	boden_t = KANTE_S if boden else boden_t - delta
+	sprung_t = SPRUNG_S if Input.is_action_just_pressed("jump") and _playing() else sprung_t - delta
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
 	gliding = false
 	if hook_t > 0.0:  # Enterhaken zieht dich hin
@@ -1158,9 +1218,11 @@ func _local_move(delta: float) -> void:
 		if to.length() < 1.6 or hook_t <= 0.0:
 			hook_t = 0.0
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
-	elif is_on_floor():
+	elif boden or boden_t > 0.0 and sprung_t > 0.0 and velocity.y <= 0.0:
 		air_jump = true
-		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
+		if sprung_t > 0.0 and squash_t <= 0.0 and _playing():
+			sprung_t = 0.0
+			boden_t = 0.0
 			if riding and reittier == "troedel":
 				_rutschen()
 			else:
@@ -1169,6 +1231,7 @@ func _local_move(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
+			sprung_t = 0.0
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
@@ -1185,17 +1248,38 @@ func _local_move(delta: float) -> void:
 	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
+	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
+	pivot.position.y += stufe_y
 	var vorher := global_position
 	move_and_slide()
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
+	if boden and hook_t <= 0.0:
+		_stufe_hoch(dir)
 	_nicht_hochheben(delta)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
+
+
+## Bordstein, Podest, Türschwelle: über alles, was niedriger als das Knie ist, geht man einfach drüber, statt davor stehen zu bleiben.
+func _stufe_hoch(dir: Vector3) -> void:
+	if auge_k < 1.0 or velocity.y > 0.1 or dir.length_squared() < 0.04 or not is_on_wall() or get_wall_normal().dot(dir) > -0.3 * dir.length():
+		return
+	var hoch := Vector3(0, STUFE, 0)
+	var vor := dir.normalized() * 0.18  # so weit, dass die runde Kapsel oben wirklich steht und nicht zurückrutscht
+	var k := KinematicCollision3D.new()
+	if test_move(global_transform, hoch) or test_move(global_transform.translated(hoch), vor) or not test_move(global_transform.translated(hoch + vor), -hoch, k):
+		return
+	var h := STUFE + k.get_travel().y
+	if h < 0.03 or k.get_normal().y < 0.7 or k.get_collider() is CharacterBody3D:
+		return
+	global_position += vor + Vector3(0, h, 0)
+	stufe_y -= h
+	tick_vor.y += h  # sonst nickt das Bild in der Ich-Sicht (weich)
 
 
 ## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.
@@ -1227,6 +1311,8 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.funktionen and main.funktionen.bandheld.spiele:
+		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
@@ -1295,12 +1381,12 @@ func _in_reichweite(hit: Dictionary) -> bool:
 	return c != null and is_instance_valid(c) and main._flat(hit.position).distance_to(main._flat(global_position)) < REACH and HACKBAR.any(func(m): return c.has_meta(m))
 
 
-## Handy: Mit dem Finger zielt man ungenau. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
+## Mit dem Finger zielt man ungenau, am PC in der Ich-Sicht geht der Hieb an dünnen Stämmen vorbei. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
 func _magnet(hit: Dictionary) -> Dictionary:
-	if not main.mobile or mob or _in_reichweite(hit):
+	if mob or not main.mobile and not first_person or _in_reichweite(hit):
 		return hit
 	for m: Vector2 in MAGNET:
-		var h := _aim(8.0, m * (1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
+		var h := _aim(8.0, m * (0.6 if not main.mobile else 1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
 		if _in_reichweite(h):
 			return h
 	return hit
@@ -1396,8 +1482,8 @@ func _local_chop(delta: float) -> void:
 		return
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
 	if not info.locked:
-		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
-	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
+		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near, "name": info.name}  # Update 84: Lebensring ums Fadenkreuz
+	main.aim_text = str(info.name) if info.locked else ("" if near else "Näher ran!")  # Name und Leben zeigt die Leiste oben (hud2._ring_draw)
 	if main.funktionen and main.funktionen.fotos.oben:
 		main.aim_text = ""  # Update 132: freie Sicht im Sucher
 	if info.get("hard", "") != "":

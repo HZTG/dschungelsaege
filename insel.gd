@@ -461,7 +461,9 @@ func req_los(hin: bool) -> void:
 			da = da or p.peer_id == s
 	if da:
 		if hin:
-			auf_reise = wer
+			for x in wer:  # wer schon unterwegs ist, entdeckt sie trotzdem
+				if not x in auf_reise:
+					auf_reise.append(x)
 		los.rpc(wer, hin, DAUER_KURZ if int(st("da")) == 1 else DAUER)
 
 

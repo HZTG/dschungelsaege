@@ -22,7 +22,7 @@ var drin: Node3D              # alles Sichtbare, nur in der Nähe
 var uhr := 1000.0          # nicht 0: wer dazukommt, rechnet Startzeiten zurück, und unter 0 hieße "läuft nicht"
 var such_t := 0.0
 var ruf_t := 0.0
-var gerufen := false
+var gerufen := 0              # in dieser Runde
 var ms := {}                  # Host: Spieler -> letzter Griff (ms)
 var _blase: Label3D
 var _blase_t := 0.0
@@ -88,7 +88,13 @@ func merke(k: String, v: int) -> void:
 	if int(f.get(art, {}).get("r", 0)) != int(main.season):
 		f[art] = {"r": int(main.season)}
 	f[art][k] = v
-	main.sync_prog.rpc(main.prog)
+	gemerkt.rpc(f[art])
+
+
+## Nur dieser Ort: Momos Eis bekommt zu viert acht Hiebe je Sekunde, der ganze Stand wäre dafür viel zu groß
+@rpc("authority", "call_remote", "reliable")
+func gemerkt(d: Dictionary) -> void:
+	main.prog.get_or_add("fern", {})[art] = d
 
 
 func entdeckt() -> bool:
@@ -176,7 +182,7 @@ func fund_fx() -> void:
 
 ## Ist in der Zone sonst alles gefunden, macht Lumi neugierig
 func _rufen(delta: float) -> void:
-	if gerufen or entdeckt():
+	if gerufen == int(main.season) or entdeckt():
 		return
 	var pp: Vector3 = main.local_player.global_position
 	if main.cave_of(pp) >= 0 or main.zone_at(pp) != wild:
@@ -186,7 +192,7 @@ func _rufen(delta: float) -> void:
 	var fertig: bool = sp.DINGE.keys().all(func(z): return z >= 200 or sp.zn(z) != wild or sp.entdeckt(z))
 	if ruf_t < (RUF_NACH if fertig else RUF_SPAET) or fk.wegvogel.ziel != Vector3.INF:
 		return
-	gerufen = true
+	gerufen = int(main.season)
 	fk.wegvogel.zeig(node.position)
 	main.notify_local(tr(ruf) + " " + tr("Folge dem bunten Vogel!"))
 	main.play_sfx("funkeln", null, -4.0)

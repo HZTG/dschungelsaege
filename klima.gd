@@ -98,14 +98,11 @@ func bauen() -> void:
 	pf_mat = StandardMaterial3D.new()
 	pf_mat.albedo_color = Color(0.32, 0.42, 0.5, 0.85)
 	pf_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	pf_mat.roughness = 0.05
 	pf_mat.metallic = 0.3
-	var cm := CylinderMesh.new()
-	cm.radial_segments = 7
-	cm.rings = 0
-	cm.height = 0.02
-	cm.top_radius = 1.0
-	cm.bottom_radius = 1.0
+	pf_mat.vertex_color_use_as_albedo = true
+	var cm := _pfuetzen_netz()
 	for i in 36:
 		var mi := MeshInstance3D.new()
 		mi.mesh = cm
@@ -197,6 +194,22 @@ func _blaetter() -> void:
 
 
 ## Pfützen streamen: feste Plätze je 16-m-Feld um den Spieler, Größe wächst mit dem Regen
+## Runde 210: ungleicher Rand, der ins Gras ausläuft. Das gleichmäßige Siebeneck sah im dunklen Wald wie eine Platte aus
+func _pfuetzen_netz() -> ArrayMesh:
+	const RAND := [1.0, 0.82, 0.95, 0.68, 0.86, 1.05, 0.78, 0.98, 0.72, 0.9, 1.08, 0.8]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var punkt := func(i: int, f: float, deck: float):
+		var a := TAU * i / RAND.size()
+		st.set_color(Color(1, 1, 1, deck))
+		st.add_vertex(Vector3(cos(a), 0, sin(a)) * RAND[i % RAND.size()] * f)
+	for i in RAND.size():
+		for e in [[i, 0.0, 1.0], [i, 0.8, 0.9], [i + 1, 0.8, 0.9], [i, 0.8, 0.9], [i, 1.0, 0.0], [i + 1, 1.0, 0.0], [i, 0.8, 0.9], [i + 1, 1.0, 0.0], [i + 1, 0.8, 0.9]]:
+			punkt.call(e[0], e[1], e[2])
+	return st.commit()
+
+
 func _pfuetzen(pp: Vector3) -> void:
 	var c := Vector2i(floori(pp.x / 16.0), floori(pp.z / 16.0))
 	var i := 0

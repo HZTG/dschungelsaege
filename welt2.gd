@@ -181,13 +181,26 @@ func _tau(pp: Vector3, draussen: bool, dt: float) -> void:
 		tau.gravity = Vector3.ZERO
 		tau.initial_velocity_max = 0.0
 		var qm := QuadMesh.new()
-		qm.size = Vector2(0.07, 0.07)
+		qm.size = Vector2(0.1, 0.1)
 		tau.mesh = qm
+		var rund := GradientTexture2D.new()  # runde Tropfen: als Vierecke sahen sie am ersten Morgen aus wie Bildfehler
+		rund.width = 32
+		rund.height = 32
+		rund.fill = GradientTexture2D.FILL_RADIAL
+		rund.fill_from = Vector2(0.5, 0.5)
+		rund.fill_to = Vector2(1.0, 0.5)
+		rund.gradient = Gradient.new()
+		rund.gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		rund.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0)])
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		m.vertex_color_use_as_albedo = true
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_texture = rund
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # nichts klebt vor der Kamera
+		m.distance_fade_min_distance = 1.0
+		m.distance_fade_max_distance = 3.0
 		tau.material_override = m
 		var g := Gradient.new()
 		g.set_color(0, Color(0.8, 0.95, 1.0, 0.0))

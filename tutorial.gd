@@ -83,7 +83,7 @@ const BUCH := [
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
 	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
-	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!"],
+	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter! Und wer danach noch weiter dreht, schießt ihn bis zu den Sternen."],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
@@ -547,7 +547,7 @@ func _tafel_tick(delta: float) -> void:
 			tafel_text.visible_characters += maxi(1, int(delta * 40.0))
 			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
 				tafel_text.visible_ratio = 1.0
-	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	var oben: float = main.compass.offset_bottom + (9.0 if main.mobile else 6.0 + 0.75 * main.compass.size.y) if main.compass else 58.0
 	if main.mobile:
 		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
 	if not main.mobile and main.hud2.quests:  # große Anzeige oder 4:3: schmaler, sonst liegt sie auf der Ziel-Karte

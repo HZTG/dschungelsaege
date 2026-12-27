@@ -25,7 +25,7 @@ var weg_stand := 0
 var weg_baeume := PackedInt32Array()
 var laternen_fest: Array = []   # Transform3D (Welt) der Laternen im Viertel
 var laternen_weg: Array = []    # an den Camp-Wegen (folgen den Wegen)
-var lat_mm: MultiMeshInstance3D
+var lat_mms := {}  # Viertel -> Laternen dort. Eine für alle hieße: alle zeichnen, auch die hinter einem
 var lat_mesh: ArrayMesh
 var glas: StandardMaterial3D
 var kerze: StandardMaterial3D   # Flamme in den Laternen
@@ -91,11 +91,15 @@ func bauen() -> void:
 	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.6, 0, 3.0), Vector3(6.6, 0, 3.0), Vector3(-HX + 1.0, 0, -6.0), Vector3(HX - 1.0, 0, -7.6)]:
 		laternen_fest.append(node.global_transform * Transform3D(Basis(), lp))
 	_laternen_mesh()
-	lat_mm = MultiMeshInstance3D.new()
-	lat_mm.name = "Laternen"
-	lat_mm.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
-	lat_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	main.add_child(lat_mm)
+	for v in ["handwerk", "handel", "spass", "wohnen"]:
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Laternen_" + v
+		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if main.mobile:
+			mi.visibility_range_end = 110.0
+		main.add_child(mi)
+		lat_mms[v] = mi
 	_laternen_setzen()
 	_schild_bauplatz()
 	if not headless:
@@ -488,15 +492,16 @@ func _laternen_mesh() -> void:
 
 
 func _laternen_setzen() -> void:
-	var alle: Array = laternen_fest + laternen_weg
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = lat_mesh
-	mm.instance_count = alle.size()
-	for i in alle.size():
-		mm.set_instance_transform(i, alle[i])
-	lat_mm.multimesh = mm
-	lat_mm.set_meta("xfs", alle)
+	for v in lat_mms:
+		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return preload("res://lagerplan.gd").viertel_bei(xf.origin) == v)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = lat_mesh
+		mm.instance_count = hier.size()
+		for i in hier.size():
+			mm.set_instance_transform(i, hier[i])
+		lat_mms[v].multimesh = mm
+		lat_mms[v].set_meta("xfs", hier)
 
 
 ## Update 109 (Adrian: "Laternen, mehr Wege"): an jedem Camp-Weg alle ~9 m eine Laterne, abwechselnd links/rechts,
@@ -575,18 +580,9 @@ func _schwarm() -> void:
 	gt.gradient = g
 	pm.color_ramp = gt
 	schwarm.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.08, 0.08)
-	var qm := StandardMaterial3D.new()
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.vertex_color_use_as_albedo = true
-	qm.albedo_color = Color(0.8, 1.0, 0.4)
-	qm.emission_enabled = true
-	qm.emission = Color(0.7, 1.0, 0.3)
-	qm.emission_energy_multiplier = 3.0
-	q.material = qm
+	var q: QuadMesh = main.fireflies.mesh.duplicate()  # dieselben weichen Lichtpunkte wie im Wald, vorher waren es eckige Klötze
+	q.material = q.material.duplicate()
+	q.material.vertex_color_use_as_albedo = true  # fürs Ein- und Ausblenden
 	schwarm.draw_pass_1 = q
 	schwarm.emitting = false
 	main.add_child(schwarm)

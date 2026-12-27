@@ -3,7 +3,7 @@ extends Node
 ## Kleine Zeile (main.notify_local), große Tafel (main.show_banner, gaensehaut.banner) und Zonen-Titel (zonen.gd) teilen sich
 ## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
 
-const Y := 74.0            # unter den Namen am Kompass
+const Y := 80.0            # unter den Namen am Kompass
 const STREIFEN := 66.0     # so viel lassen alle Fenster oben frei
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
@@ -72,6 +72,7 @@ var fuell_platz := Rect2()
 var seite := false         # Update 200: oben oder in der Mitte steht schon etwas, diese Meldung bleibt klein am linken Rand
 var karte: PanelContainer
 var sb: StyleBoxFlat
+var rand: Color
 var bild: TextureRect
 var titel: Label
 var text: Label
@@ -358,13 +359,15 @@ func _process(delta: float) -> void:
 	if main == null or main.ui_root == null:
 		return
 	if not main.in_game:
-		jetzt = {}
 		zone_alt = 0
-		if karte:
-			karte.visible = false
-		return
-	zeit += delta
-	_zone_merken()
+		if main.overlay_kind == "":
+			jetzt = {}
+			if karte:
+				karte.visible = false
+			return
+	else:
+		zeit += delta
+		_zone_merken()
 	if not post.is_empty():
 		_post(delta)
 	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
@@ -462,6 +465,7 @@ func platz() -> Rect2:
 		return Rect2(u.x * 0.28, 4.0, u.x * 0.36, STREIFEN - 8.0)
 	if _am_rand():  # unter Geld und Rucksack, am Handy über dem Joystick
 		var sp: Rect2 = main.stats_panel.get_global_rect()
+		sp.position -= main.ui_root.global_position
 		var breit := RAND_B
 		if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
 			breit = minf(breit, main.tutor.tafel.position.x - sp.position.x - 10.0)
@@ -471,7 +475,7 @@ func platz() -> Rect2:
 			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
 		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
 	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
-		links = maxf(links, main.stats_panel.get_global_rect().end.x + 10.0)
+		links = maxf(links, main.stats_panel.get_global_rect().end.x - main.ui_root.global_position.x + 10.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
 		rechts = main.holztafel.wurzel.position.x - 12.0
@@ -488,12 +492,11 @@ func platz() -> Rect2:
 func _bauen() -> void:
 	karte = PanelContainer.new()
 	karte.name = "Meldung"
-	sb = StyleBoxFlat.new()
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(8)
+	sb = main.hud_sb(8)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
-	sb.border_width_bottom = 3
+	rand = sb.border_color
+	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	karte.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -562,8 +565,8 @@ func _fuellen() -> void:
 	var ort: bool = jetzt.art == "zone" and not _am_rand()  # groß und ohne Tafel nur, wenn die Mitte frei ist
 	jetzt.stuecke = _stuecke()
 	var tafel: bool = main.mobile and jetzt.art == "gross"
-	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
-	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
+	sb.bg_color.a = 0.0 if ort else 0.9
+	sb.border_color = Color(rand, 0.0 if ort else 1.0)
 	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
 	bild.visible = bild.texture != null
 	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
@@ -574,6 +577,7 @@ func _fuellen() -> void:
 			t += "  x%d" % jetzt.n
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		l.text = t
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _am_rand() else HORIZONTAL_ALIGNMENT_CENTER
 		var gr: int = e[2] if ort else _passt(l, t, e[2], 2 if jetzt.art == "klein" else 1)
 		l.add_theme_font_size_override("font_size", gr)
 		l.visible = t != ""
@@ -705,7 +709,7 @@ func _rand_probe() -> Array:
 	_naechste()
 	var r := Rect2(karte.position, karte.size * karte.scale)
 	for c: Control in [main.stats_panel, h.quests.kasten, main.tutor.tafel if main.tutor else null, main.compass]:
-		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(r):
+		if c and c.is_visible_in_tree() and c.get_global_rect().grow(-1.0).intersects(Rect2(r.position + main.ui_root.global_position, r.size)):
 			f.append("meldungen: am Rand liegt sie auf %s" % c.name)
 	if not seite or r.end.x > main.ui_root.size.x * 0.42 or r.end.y > main.ui_root.size.y * 0.6 or unten() != 0.0:
 		f.append("meldungen: nicht am Rand %s" % r)

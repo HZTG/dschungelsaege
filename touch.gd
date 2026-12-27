@@ -237,7 +237,7 @@ func _spiel() -> Array:
 	if not m.aim_info.is_empty() and not m.prog.get("hw", []).is_empty():
 		l.append(_k("helfer", "ru", Vector2(-262, -308), 34, "Helfer", "helfer0", {"act": "ping"}))
 	if m.unlocked_zone >= 2:
-		l.append(_k("axtwurf", "ru", Vector2(-374, -160), 34, "Axtwurf", "ab_abprall", {"act": "werfen", "blass": m.aim_text == "" and not affe}))
+		l.append(_k("axtwurf", "ru", Vector2(-374, -160), 34, "Axtwurf", "ab_abprall", {"act": "werfen", "blass": m.aim_text == "" and m.aim_info.is_empty() and not affe}))
 	if m.has_gear("haken"):
 		l.append(_k("haken", "ru", Vector2(-354, -252), 34, "Haken", "st_haken", {"act": "haken", "blass": true}))
 	if m.funktionen and m.funktionen.gitarre.frei:
@@ -318,7 +318,7 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
 	if sp:
-		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if m.laster and m.laster.platz_von(ich) >= 0:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
@@ -616,7 +616,7 @@ func _knopf_bei(p: Vector2) -> Dictionary:
 ## Der Hinweis "Benutzen ..." über dem Ding sieht aus wie ein Knopf (Adrian: "Kann ich nicht drücken"), also ist er auch einer
 func _pille_bei(p: Vector2) -> Dictionary:
 	var pille: Control = main.hud2.pill if main.hud2 else null
-	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position):
+	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position) or _anzeige_bei(p + position):  # hinter den Noten verdeckt: [Aufnehmen] legte das Instrument weg
 		return {}
 	for b in knoepfe:
 		if b.id == "benutzen" or b.get("act", "") == "interact":  # in kleinen Spielen liegt es auf dem großen Knopf
@@ -624,8 +624,154 @@ func _pille_bei(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Voll belegte Leiste: die Axt ganz links muss reagieren, auch knapp daneben, und darf keine Figur loslaufen lassen
+func _leiste_pruefen() -> Array:
+	var f := []
+	var hb: Node = main.hotbar
+	var alt := [hb.wahl, hb.plaetze, hb.bar.visible, hb.bar.modulate.a, letzte_lage]
+	letzte_lage = "spiel"
+	hb.plaetze = range(hb.FELDER)
+	hb.finger = 99  # so bleibt sie voll
+	hb.anpassen()
+	hb.bar.visible = true
+	hb.bar.modulate.a = 1.0
+	var r: Rect2 = hb.bar.get_global_rect()
+	for wo in [r.position + Vector2(20, 20), r.position + Vector2(-8, 20), Vector2(r.position.x + 20, r.end.y + 8)]:
+		hb.wahl = 2
+		_tipp(0, wo, true)
+		if hb.wahl != 0 or joy != Vector2.ZERO or finger.get(0, {}).get("art", "") != "leiste":
+			f.append("touch: Axt in der Leiste reagiert nicht %s in %s (%d, %s)" % [wo, r, hb.wahl, finger.get(0, {}).get("art", "")])
+		_wisch(0, wo, Vector2(4, 0))
+		_tipp(0, wo, false)
+	if not _joy_feld(r.position + Vector2(20, 20) - position):
+		print("LEISTE: die Axt lag hier gar nicht im Joystick-Feld ", size)
+	loslassen()
+	hb.wahl = alt[0]
+	hb.plaetze = alt[1]
+	hb.bar.visible = alt[2]
+	hb.bar.modulate.a = alt[3]
+	letzte_lage = alt[4]
+	hb.anpassen()
+	return f
+
+
+## Alles zum Antippen, das gerade zu sehen ist, reagiert auf den Finger: kein Joystick, kein Knopf darauf, groß genug, ganz im Bild
+func _tippbare_messen(wo: String) -> Array:
+	var f := []
+	var alle := []
+	_tippbar(main.ui_root, func(c: Control):
+		alle.append(c)
+		return false)
+	var bild := Rect2(position, size)
+	knoepfe = _liste(letzte_lage)
+	for c: Control in alle:
+		var r := c.get_global_rect()
+		var rollt: Node = c.get_parent()
+		while rollt and not rollt is ScrollContainer:
+			rollt = rollt.get_parent()
+		if rollt and not (rollt as Control).get_global_rect().encloses(r):
+			continue  # gerade weggerollt
+		var name_c := "%s: %s %s" % [wo, str(c.get("text")) if c is Button else str(c.name), r]
+		if minf(r.size.x, r.size.y) < 48.0:
+			f.append("touch %s zu klein" % name_c)
+		if not bild.grow(1.0).encloses(r):
+			f.append("touch %s ragt aus dem Bild" % name_c)
+		for p: Vector2 in [r.get_center(), r.position + r.size * 0.2, r.position + r.size * 0.8]:
+			var b := _knopf_bei(p - position)
+			var oben := _anzeige_bei(p)
+			if not b.is_empty():
+				f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
+			elif oben != c and not c.is_ancestor_of(oben):
+				f.append("touch %s liegt unter %s" % [name_c, oben])
+			elif c != main.hotbar.bar and _darf_laufen() and not _finger_kommt_an(p):
+				f.append("touch %s: der Finger kommt nicht an" % name_c)
+	return f
+
+
+## Aufsetzen und etwas wackeln: der Finger bleibt bei der Anzeige
+func _finger_kommt_an(p: Vector2) -> bool:
+	var e := InputEventScreenTouch.new()
+	e.position = p
+	e.pressed = true
+	var weg := eingabe(e)
+	var z := InputEventScreenDrag.new()
+	z.position = p + Vector2(3, 0)
+	z.relative = Vector2(3, 0)
+	eingabe(z)
+	weg = weg or finger.get(0, {}).get("art", "") == "joy"
+	e.pressed = false
+	eingabe(e)
+	return not weg
+
+
+## Adrian konnte die Axt nicht antippen, weil der Joystick den Finger nahm: dasselbe für Noten, Fähigkeiten und Karten am Rand
+func _anzeigen_pruefen() -> Array:
+	var f := []
+	var musik: Node = main.funktionen.campmusik
+	var fa: Node = main.faehig
+	var alt := [letzte_lage, musik.ich, main.prog.duplicate()]
+	letzte_lage = "spiel"
+	if fa.bar == null:  # ohne Bildschirm baut sie sich nicht
+		fa._leiste_bauen()
+	for k in fa.LISTE.keys():
+		main.prog[k] = 1
+	for mit in [false, true]:
+		musik.ich = 0 if mit else -1
+		if mit:
+			musik._leiste_zeigen()
+		_anzeigen("spiel")
+		fa._leiste()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var hinten: Control = main.hud2.pill  # der Hinweis steht oft hinter den Noten
+		var war := [hinten.visible, hinten.global_position]
+		if mit:
+			hinten.visible = true
+			hinten.global_position = musik.tasten[4].global_position
+		f.append_array(_tippbare_messen("Instrument" if mit else "Fähigkeiten"))
+		hinten.visible = war[0]
+		hinten.global_position = war[1]
+	for an in [true, false]:  # ganzer Weg wie am Handy: das tiefe C ganz links klingt
+		var e := InputEventScreenTouch.new()
+		e.position = musik.tasten[0].get_global_rect().get_center() * main.get_window().content_scale_factor
+		e.pressed = an
+		Input.parse_input_event(e)
+		await get_tree().create_timer(0.1).timeout
+		if musik.an.has(0) != an:
+			f.append("touch Instrument: Note C antippen, klingt %s" % musik.an.has(0))
+	musik.leiste.visible = false
+	musik.ich = alt[1]
+	main.prog = alt[2]
+	fa._leiste()
+	letzte_lage = alt[0]
+	_anzeigen(letzte_lage)
+	return f
+
+
+## Voll belegt ragt die Leiste links ins Feld des Joysticks, genau dort liegt die Axt (Adrian: "nicht ordentlich auf die Axt drücken")
+func _leiste_bei(p: Vector2) -> bool:
+	return letzte_lage == "spiel" and not mehr and main.hotbar.trifft(p + position) and _anzeige_bei(p + position) in [null, main.hotbar.bar]
+
+
 func _joy_feld(p: Vector2) -> bool:
 	return _darf_laufen() and p.x < size.x * 0.4 and p.y > size.y * 0.25
+
+
+## Was zum Antippen liegt unter diesem Punkt? Knöpfe und alles, was auf gui_input hört (Fähigkeiten, Noten, Karten am Rand)
+func _anzeige_bei(p: Vector2) -> Control:
+	return _tippbar(main.ui_root, func(c: Control): return c.get_global_rect().has_point(p))
+
+
+## Das oberste sichtbare Ding zum Antippen, das passt
+func _tippbar(c: Node, passt: Callable) -> Control:
+	if c is CanvasItem and (not c.visible or c.modulate.a < 0.05):
+		return null
+	for i in range(c.get_child_count() - 1, -1, -1):
+		var g := _tippbar(c.get_child(i), passt)
+		if g:
+			return g
+	var hoert: bool = c is Control and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and ((c is BaseButton and not c.disabled) or c.gui_input.has_connections())
+	return c if hoert and passt.call(c) else null
 
 
 ## true = gehört uns. Unsere Ebene liegt im Baum hinter dem Spiel, deshalb kommt jeder Finger zuerst hier an
@@ -641,7 +787,7 @@ func eingabe(e: InputEvent) -> bool:
 			return true  # beim Umschauen darf die nachgemachte Maus nicht auch noch drehen oder knipsen
 		if e is InputEventMouseButton:
 			if e.pressed:
-				maus_weg = not _knopf_bei(e.position - position).is_empty() or _joy_feld(e.position - position)
+				maus_weg = not _knopf_bei(e.position - position).is_empty() or _leiste_bei(e.position - position) or (_joy_feld(e.position - position) and _anzeige_bei(e.position) == null)
 				return maus_weg
 			var war := maus_weg
 			maus_weg = false
@@ -659,7 +805,7 @@ func eingabe(e: InputEvent) -> bool:
 			if weg.length() > JOY_R * MIT:  # der Kreis kommt mit, sonst müsste man für die Gegenrichtung weit zurück
 				joy_mitte = joy_ort - weg.normalized() * JOY_R * MIT
 			_joy_setzen((joy_ort - joy_mitte) / JOY_R)
-		elif f.art == "blick" or f.b.has("blick"):
+		elif f.art == "blick" or f.get("b", {}).has("blick"):
 			_blick(_wisch_weg(f, e.relative, Time.get_ticks_usec()))
 			if f.has("weg"):
 				f.weg += e.relative.length()
@@ -690,10 +836,16 @@ func _an(i: int, p: Vector2) -> bool:
 			mehr = false
 		acc = 0.0
 		return true
+	if _leiste_bei(p):
+		finger[i] = {"art": "leiste"}
+		main.hotbar.tippen(p + position)
+		return true
 	if mehr:
 		mehr = false
 		acc = 0.0
-	if _joy_start(i, p):
+	if _joy_feld(p) and _anzeige_bei(p + position):  # Note, Fähigkeit: gehört der Anzeige, auch wenn der Finger wackelt
+		finger[i] = {"art": "anzeige"}
+	elif _joy_start(i, p):
 		return true
 	if erklaert and letzte_lage == "spiel":
 		erklaer_ort = p + position
@@ -824,26 +976,63 @@ func _malen() -> void:
 	elif _darf_laufen():
 		var tippt := finger.values().any(func(f): return f.art == "joy")
 		var c := joy_mitte if tippt else Vector2(170, size.y - 160)
-		draw_circle(c, JOY_R, HOLZ)
-		draw_arc(c, JOY_R, 0, TAU, 40, RAND, 3.0, true)
+		_scheibe(c, JOY_R, HOLZ, RAND, 3.0)
 		var k := c + (joy_ort - joy_mitte).limit_length(JOY_R) if tippt else c
-		draw_circle(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8))
+		_scheibe(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8), Color.TRANSPARENT, 0.0)
 	for b in knoepfe:
 		var an: bool = gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)
 		var blass: bool = b.get("blass", false) and not an
 		if b.has("kachel"):
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
 		else:
-			draw_circle(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)))
+			_scheibe(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)), Color.TRANSPARENT, 0.0)
 			if b.has("farbe"):
-				draw_circle(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62))
-			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0, true)
-		_inhalt(b, 0.55 if blass else 1.0)
+				_scheibe(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62), Color.TRANSPARENT, 0.0)
+			_scheibe(b.p, b.r, Color.TRANSPARENT, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0)
+	if not ecken.is_empty():  # Runde 210: alle Kreise in einem Zeichen-Aufruf statt zwei je Knopf
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), range(ecken.size()), ecken, eckfarben)
+		ecken = PackedVector2Array()
+		eckfarben = PackedColorArray()
+	for b in knoepfe:
+		_inhalt(b, 0.55 if b.get("blass", false) and not (gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)) else 1.0)
 	var schreibt := _schreibfeld()
 	if schreibt != "":
 		var brett := Rect2(size.x * 0.2, 8, size.x * 0.6, 56)
 		draw_style_box(main.guistil.brett(), brett)
 		draw_string(main.font_bold, brett.position + Vector2(16, 38), schreibt, HORIZONTAL_ALIGNMENT_CENTER, brett.size.x - 32, 26, Color(1, 0.96, 0.86))
+
+
+var ecken := PackedVector2Array()
+var eckfarben := PackedColorArray()
+var ringe := {}          # [r, dick, Farbe] -> [Ecken um 0, Farben]
+
+## Kreis mit Rand (durchsichtige Farbe = ohne) zum Sammeln, außen ein Bildpunkt weich wie bei draw_arc
+func _scheibe(c: Vector2, r: float, innen: Color, rand: Color, dick: float) -> void:
+	for k in [[r, 0.0, innen], [r, dick, rand]]:
+		if k[2].a <= 0.0:
+			continue
+		if ringe.size() > 200:
+			ringe.clear()
+		if not ringe.has(k):
+			ringe[k] = _ring(k[0], k[1], k[2])
+		ecken.append_array(Transform2D(0.0, c) * (ringe[k][0] as PackedVector2Array))
+		eckfarben.append_array(ringe[k][1])
+
+
+func _ring(r: float, dick: float, f: Color) -> Array:
+	const N := 40
+	var leer := Color(f, 0.0)
+	var a := r - dick * 0.5
+	var z := r + dick * 0.5
+	var p := PackedVector2Array()
+	var farben := PackedColorArray()
+	for g in [[0.0, r, f, f]] if dick <= 0.0 else [[a - 1.0, a, leer, f], [a, z, f, f], [z, z + 1.0, f, leer]]:
+		for i in N:
+			var u := Vector2.from_angle(TAU * i / N)
+			var v := Vector2.from_angle(TAU * (i + 1) / N)
+			p.append_array([u * g[0], u * g[1], v * g[1], u * g[0], v * g[1], v * g[0]])
+			farben.append_array([g[2], g[3], g[3], g[2], g[3], g[2]])
+	return [p, farben]
 
 
 ## Schildchen mit der Aufschrift: am Knopf unten auf dem Rand, auf der Kachel unten drin. Leer, wenn es keins gibt
@@ -1432,6 +1621,8 @@ func selbsttest() -> Array:
 	position = platz
 	if joy != Vector2.ZERO:
 		f.append("touch: Joystick bleibt hängen")
+	f.append_array(_leiste_pruefen())
+	f.append_array(await _anzeigen_pruefen())
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
 	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis

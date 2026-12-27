@@ -12,9 +12,15 @@ const TEMPO := 0.42          # Schleichen: Anteil vom Gehen
 const NAH := 2.9             # so nah muss man zum Zugreifen sein
 const HALTEN_S := 0.28       # [E] so lange halten = Schwanz packen
 const ZIEH_MAX := 14.0       # danach windet er sich raus
-const SCHWUNG_MAX := 9.0      # danach fliegt er von selbst los
+const SCHWUNG_MAX := 13.0     # danach fliegt er von selbst los
 const SCHWUNG_VOLL := 1.6    # bis hier flacher Wurf (4,5 bis 14 m), genau auf Diebe
 const SCHWUNG_WEIT := 6.5    # so lange laden = 100 Meter, im hohen Bogen über die Bäume
+const SCHWUNG_ORBIT := 9.5    # noch länger = er fliegt bis zu den Sternen
+const ORBIT_FLUG := 2.6       # s, bis er nur noch ein Punkt ist, dann blitzt der Stern
+const ORBIT_STERN := 1.0
+const ORBIT_FALL := 5.2       # ab hier schwebt er am Schirm zurück
+const ORBIT_DA := 11.0
+const ORBIT_M := 48.0         # so weit weg blitzt es (er wird unterwegs klein, das sieht aus wie Kilometer)
 const WEIT := Vector2(4.5, 14.0)
 const WEIT_MAX := 100.0
 const HEIM_S := 30.0         # so lange darf er nach einem weiten Wurf nach Hause laufen
@@ -28,6 +34,8 @@ const HALT := ["zieh", "schwung"]
 const PROTEST := ["He! Mein Schwanz!", "Loslassen!", "Das sag ich dem König!", "Ich bin kein Rucksack!", "Uh uh UH!", "Hilfe! Ein Bart!", "Nicht so schnell!"]
 const SCHIMPF := ["Unverschämtheit!", "Das gibt Ärger!", "Ich hab ZWEI Sterne gesehen!", "Nochmal! Äh, ich meine: Frechheit!", "Mein armer Po!", "Warte nur, bis du schläfst!"]
 const TASCHEN := ["Hä? Wo ist mein ...", "DIEB! Dieb!", "Das war MEINS! Fast.", "Beklaut! Ich! Ein Profi!"]
+const ORBIT_RUF := ["Uuuaaaaaaaaah!", "Ich komm wiiieder!", "Grüßt mir die Bananen!", "Warum immer iiiich?"]
+const ORBIT_DAHEIM := ["Da oben gibt es KEINE Bananen!", "Von oben seid ihr alle winzig!", "Nochmal! Äh, ich meine: Frechheit!", "Ich hab den Mond gestreift!"]
 const JOB := ["He! Ich bin im Dienst!", "Finger weg, ich hab einen Vertrag!", "Am Schwanz ziehen kostet extra.", "Psst, der Chef guckt.", "Such dir einen Affen ohne Beruf!", "Das melde ich der Affen-Gewerkschaft!"]
 
 var main: Node
@@ -50,6 +58,9 @@ var deckel := PackedVector2Array()
 var blasen: Array = []       # [Label3D, bis ms, Knoten]
 var sterne: Array = []       # Node3D mit 4 Sternen
 var ego: Dictionary = {}
+var blitz: Node3D            # der Stern am Himmel
+var pitch_soll := INF         # so hat der Orbit-Wurf meinen Blick zuletzt gestellt, INF = gar nicht
+var pitch_vor := 0.0
 var kraft: Control           # Anzeige beim Schleudern: so weit fliegt er
 var halt := false            # nur Kontrollbilder: Ablauf anhalten
 var duck := false            # nur Kontrollbilder: schleichen ohne Taste
@@ -312,6 +323,11 @@ func _werfen(i: int, yaw: float) -> void:
 	var weit := wurfweite(g.t)
 	var hoch := weit > WEIT.y + 0.1
 	var von: Vector3 = main._flat(p.global_position)
+	if g.t >= SCHWUNG_ORBIT:
+		var da: Vector3 = main.wurf._ziel(p, vor * 9.0, true)  # hier kommt er wieder herunter
+		orbit_fx.rpc(i, g.peer, yaw, (da if da != Vector3.INF else von + vor * 1.2) + Vector3(0, main.monkeys[i].get("boden", 0.0), 0))
+		main._send_team(0, "%s hat einen Affen bis zu den Sternen geschleudert!" % main._pname(g.peer))
+		return
 	var ziel: Vector3 = von + vor * weit
 	var dieb := -1
 	for j in main.monkeys.size():  # ein Dieb ungefähr in der Richtung: genau auf ihn
@@ -339,7 +355,7 @@ func _werfen(i: int, yaw: float) -> void:
 func _im_revier(m: Dictionary, ort: Vector3) -> Vector3:
 	var bb: Vector2 = main._zone_band(m.zone)
 	var q: float = main._dist_c(ort)
-	return ort if q >= bb.x and q <= bb.y else main._flat(main._at_q(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3)))
+	return ort if q >= bb.x and q <= bb.y else main._flat(main.grenze(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3)))
 
 
 ## Nächster echter Busch im Unterholz (3 m), INF = keiner
@@ -406,6 +422,10 @@ func _host(dt: float) -> void:
 					if g.peer != 0 and meter > 20.0:
 						main._tell(g.peer, "Weitwurf! Der Affe ist %d Meter weit geflogen." % int(round(meter)))
 					start_fx.rpc(i, "busch" if g.busch else "sitz", g.peer, g.nach)
+					return
+			"orbit":
+				if g.t >= ORBIT_DA:
+					start_fx.rpc(i, "sitz", g.peer, g.nach)
 					return
 			_:
 				if g.t < DAUER[g.ph]:
@@ -491,11 +511,40 @@ func klau_fx(i: int, peer: int, was: String) -> void:
 	main.float_text(p.global_position + Vector3(0, 2.6, 0), {"holz": "Holz zurückgeholt!", "banane": "+1 Banane", "geld": "Klimper!"}.get(was, ""), Color(1, 0.88, 0.3), 62)
 
 
+## Bis zu den Sternen: schräg hoch, immer kleiner, am Ende blitzt es. Später schwebt er an einem Schirm aus Blättern zurück.
+@rpc("authority", "call_local", "reliable")
+func orbit_fx(i: int, peer: int, yaw: float, nach: Vector3) -> void:
+	if i < 0 or i >= main.monkeys.size() or not nach.is_finite():
+		return
+	var g := _griff(i, "orbit", peer)
+	g.von = main.monkeys[i].pos
+	g.nach = nach
+	g.boden = nach.y
+	g.himmel = g.von + Basis(Vector3.UP, yaw) * Vector3(0, 0.6, -0.8) * ORBIT_M
+	g.schritt = 0
+	if headless:
+		return
+	var lp = main.local_player
+	if main.von_oben() and lp:  # von oben sieht man keinen Himmel: er fliegt in die Ecke vom Bild
+		var bild: Vector2 = lp.cam.get_viewport().get_visible_rect().size
+		g.himmel = lp.cam.project_position(bild * Vector2(0.68, 0.2), 12.0)
+	elif lp and peer == lp.peer_id:
+		pitch_vor = lp.pitch
+		pitch_soll = lp.pitch
+	main.play_sfx("bumm", g.von, 0.0, 1.2)
+	main.play_sfx("huiii", g.von, 3.0, 1.35)
+	main.chips(main._flat(g.von) + Vector3(0, nach.y + 0.2, 0), Color(0.72, 0.62, 0.46), 30)
+	main._shake_near(g.von, 0.5, 14.0)
+	_sagen(i, ORBIT_RUF[(i + int(Time.get_ticks_msec() / 1000.0)) % ORBIT_RUF.size()], ORBIT_FLUG)
+
+
 @rpc("authority", "call_local", "reliable")
 func ende_fx(i: int) -> void:
 	if griffe.has(i):
 		if griffe[i].has("stern"):
 			griffe[i].stern.visible = false
+		if griffe[i].get("schritt", 0) == 1:
+			blitz.visible = false
 		griffe.erase(i)
 		_aufraeumen(main.monkeys[i])
 
@@ -513,6 +562,8 @@ func _griff(i: int, ph: String, peer: int) -> Dictionary:
 		griffe[i] = {"boden": main.monkeys[i].pos.y, "winkel": 0.0, "lieg": 0.0, "ruf": 1.8, "staub": 0.0, "nach": Vector3.ZERO, "von": Vector3.ZERO, "dauer": 1.0, "kraft": 0.0, "busch": false, "letzt": Vector3.INF, "yaw": main.monkeys[i].node.rotation.y}
 		main.monkeys[i].node.collision_layer = 0  # beim Werfen nicht im Weg
 	var g: Dictionary = griffe[i]
+	_schirm_weg(main.monkeys[i])
+	main.monkeys[i].vis.visible = true
 	if main.begegnung.cur.get("node") == main.monkeys[i].node:  # wollte gerade noch ein High Five
 		main.begegnung._end()
 	if ph == "schwung":
@@ -527,6 +578,8 @@ func _griff(i: int, ph: String, peer: int) -> Dictionary:
 
 
 func _aufraeumen(m: Dictionary) -> void:
+	_schirm_weg(m)
+	m.vis.visible = true
 	m.node.collision_layer = 2
 	m.vis.transform = Transform3D.IDENTITY
 	for pn in m.parts:
@@ -564,9 +617,14 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 			if p == null:
 				return
 			var vorher := int(g.winkel / TAU)
-			g.winkel += (lerpf(4.0, 12.5, smoothstep(0.0, SCHWUNG_VOLL, g.t)) + 7.0 * smoothstep(SCHWUNG_VOLL, SCHWUNG_WEIT, g.t)) * delta
+			g.winkel += (lerpf(4.0, 12.5, smoothstep(0.0, SCHWUNG_VOLL, g.t)) + 7.0 * smoothstep(SCHWUNG_VOLL, SCHWUNG_WEIT, g.t) + 7.0 * smoothstep(SCHWUNG_WEIT, SCHWUNG_ORBIT, g.t)) * delta
 			if int(g.winkel / TAU) != vorher and not headless:  # Sausen, wird mit der Weite höher
-				main.play_sfx("wusch", m.pos, -7.0, lerpf(0.8, 1.7, wurfweite(g.t) / WEIT_MAX))
+				main.play_sfx("wusch", m.pos, -7.0, lerpf(0.8, 1.7, wurfweite(g.t) / WEIT_MAX) + 0.5 * orbit_teil(g.t))
+				if orbit_teil(g.t) > 0.3:  # der Wirbel reißt Staub hoch
+					main.chips(p.global_position + Vector3(cos(g.winkel), 0.1, sin(g.winkel)) * 1.2, Color(0.72, 0.62, 0.46), 3)
+			if not headless and g.t >= SCHWUNG_ORBIT and g.t - delta < SCHWUNG_ORBIT:  # jetzt loslassen!
+				main.play_sfx("funkeln", m.pos, 0.0, 1.3)
+				_sagen(i, "Mir wird schleeecht!", 2.0)
 			var weit := lerpf(LEINE, 1.75, smoothstep(0.0, 0.4, g.t))
 			var hoch: float = lerpf(0.4, 1.15, smoothstep(0.0, 0.5, g.t)) + sin(g.winkel) * 0.12
 			var raus := Vector3(cos(g.winkel), 0, sin(g.winkel))
@@ -579,6 +637,19 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 			m.pos = g.von.lerp(g.nach, u) + Vector3(0, 4.0 * gipfel * u * (1.0 - u), 0)
 			if main._flat(w).length() > 0.1:
 				g.yaw = atan2(-w.x, -w.z)
+		"orbit":
+			if g.t < ORBIT_FALL:
+				m.pos = g.von.lerp(g.himmel, clampf(g.t / ORBIT_FLUG, 0.0, 1.0))
+				var hin: Vector3 = g.himmel - g.von
+				g.yaw = atan2(-hin.x, -hin.z)
+			else:  # pendelt am Schirm herunter
+				var rest: float = 1.0 - clampf((g.t - ORBIT_FALL) / (ORBIT_DA - ORBIT_FALL), 0.0, 1.0)
+				m.pos = g.nach + Vector3(sin(g.t * 1.7) * 1.6 * rest, 24.0 * rest, cos(g.t * 1.3) * 0.8 * rest)
+				if p != null:
+					var her: Vector3 = p.global_position - m.pos
+					g.yaw = lerp_angle(g.yaw, atan2(-her.x, -her.z), minf(1.0, delta * 3.0))
+			if not headless:
+				_orbit_bild(i, g, m, delta)
 		_:
 			if p != null and not g.ph == "busch":  # schaut den Frechdachs an
 				var zu: Vector3 = p.global_position - m.pos
@@ -586,6 +657,107 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 	m.target = m.pos
 	m.node.global_position = m.pos
 	m.node.rotation.y = g.yaw
+
+
+## 0 bis 1: wie weit zwischen 100 Metern und den Sternen
+static func orbit_teil(t: float) -> float:
+	return clampf((t - SCHWUNG_WEIT) / (SCHWUNG_ORBIT - SCHWUNG_WEIT), 0.0, 1.0)
+
+
+func _orbit_bild(i: int, g: Dictionary, m: Dictionary, delta: float) -> void:
+	var s: float = g.t - ORBIT_FLUG
+	m.vis.visible = s < 0.0 or g.t >= ORBIT_FALL
+	if s < 0.0 and g.t < 0.7 and int(g.t * 14.0) != int((g.t - delta) * 14.0):  # Wölkchen hinterher
+		main.chips(m.pos, Color(0.95, 0.94, 0.9), 3)
+	if s >= 0.0 and s < ORBIT_STERN:
+		if g.schritt == 0:
+			g.schritt = 1
+			main.play_sfx("pling", null, 0.0, 1.9)
+			main.play_sfx("funkeln", null, -4.0, 1.5)
+		_blitzen(g.himmel, s / ORBIT_STERN)
+	elif g.schritt == 1:
+		g.schritt = 2
+		blitz.visible = false
+	if g.t >= ORBIT_FALL and g.schritt < 3:
+		g.schritt = 3
+		var sch := MeshInstance3D.new()
+		sch.mesh = main.glb_mesh("res://models/runden.glb", "RaketeSchirm")
+		sch.scale = Vector3.ONE * 0.42
+		sch.position.y = 1.0
+		m.node.add_child(sch)
+		m.schirm = sch
+		main.play_sfx("wusch", m.pos, -4.0, 0.7)
+	elif g.schritt == 3 and g.t > ORBIT_DA - 3.2:
+		g.schritt = 4
+		_sagen(i, ORBIT_DAHEIM[(i + int(Time.get_ticks_msec() / 1000.0)) % ORBIT_DAHEIM.size()], 3.0)
+	var lp = main.local_player
+	if lp == null or g.peer != lp.peer_id or pitch_soll == INF:
+		return
+	if absf(lp.pitch - pitch_soll) > 0.004 or s > ORBIT_STERN + 1.5:  # schaut selbst woanders hin
+		pitch_soll = INF
+		return
+	lp.pitch = move_toward(lp.pitch, maxf(pitch_vor, 0.42) if s < ORBIT_STERN else pitch_vor, delta * 0.8)
+	pitch_soll = lp.pitch
+
+
+func _schirm_weg(m: Dictionary) -> void:
+	if m.has("schirm"):
+		m.schirm.queue_free()
+		m.erase("schirm")
+
+
+## Ein Funkeln am Himmel wie von einem Stern: springt auf, dreht sich, blitzt kurz nach und ist weg. u 0 bis 1
+func _blitzen(ort: Vector3, u: float) -> void:
+	if blitz == null:
+		blitz = Node3D.new()
+		for teil in [[1.0, 0.17, Color(1.0, 0.99, 0.9)], [0.62, 0.3, Color(1.0, 0.82, 0.35)]]:  # langer Vierzack, dazwischen ein kurzer
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for k in 8:
+				for w in [-1, k, k + 1]:
+					var r: float = 0.0 if w < 0 else (teil[0] if w % 2 == 0 else teil[1] * teil[0])
+					st.add_vertex(Vector3(cos(w * TAU / 8.0), sin(w * TAU / 8.0), 0) * r)
+			var mi := MeshInstance3D.new()
+			mi.mesh = st.commit()
+			mi.rotation.z = 0.0 if teil[0] == 1.0 else PI / 4.0
+			mi.position.z = 0.0 if teil[0] == 1.0 else -0.01
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_color = teil[2]
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.no_depth_test = true  # auch durch ein Blätterdach zu sehen
+			mat.disable_fog = true
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # sonst malt der Schein darüber
+			mat.render_priority = 10 if teil[0] == 1.0 else 9
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			blitz.add_child(mi)
+		var glut := MeshInstance3D.new()  # weicher Schein dahinter
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE * 2.2
+		var bild := GradientTexture2D.new()
+		bild.fill = GradientTexture2D.FILL_RADIAL
+		bild.fill_from = Vector2(0.5, 0.5)
+		bild.fill_to = Vector2(1.0, 0.5)
+		bild.gradient = Gradient.new()
+		bild.gradient.colors = PackedColorArray([Color(1, 0.95, 0.7, 0.75), Color(1, 0.9, 0.5, 0.0)])
+		var mg: StandardMaterial3D = (blitz.get_child(0) as MeshInstance3D).material_override.duplicate()
+		mg.albedo_color = Color.WHITE
+		mg.albedo_texture = bild
+		mg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mg.render_priority = 8
+		quad.material = mg
+		glut.mesh = quad
+		glut.position.z = -0.02
+		glut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		blitz.add_child(glut)
+		main.add_child(blitz)
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var gross := sin(minf(u / 0.7, 1.0) * PI) + 0.35 * sin(clampf((u - 0.7) / 0.3, 0.0, 1.0) * PI)
+	blitz.visible = gross > 0.01
+	blitz.global_transform = Transform3D(cam.global_basis.orthonormalized() * Basis(Vector3.BACK, u * 1.6) * Basis.from_scale(Vector3.ONE * maxf(gross, 0.01) * cam.global_position.distance_to(ort) * 0.15), ort)
 
 
 func _process(delta: float) -> void:
@@ -691,6 +863,14 @@ func anim(m: Dictionary, delta: float) -> bool:
 			var u: float = clampf(t / g.dauer, 0.0, 1.0)
 			_legen(m.vis, -PI / 2 - u * TAU * (0.75 if not g.busch else 1.25), 0.0, sin(t * 9.0) * 0.3, lerpf(0.0, 0.5, u))
 			_glieder(pa, Vector3(z * 1.4, 0, -1.3), Vector3(-z * 1.4, 0, 1.3), z, -z, Vector3(0.2, z * 0.3, 0))
+		"orbit":
+			if t < ORBIT_FALL:
+				_legen(m.vis, -PI / 2 - t * 9.0, 0.0, sin(t * 9.0) * 0.4, 0.5)
+				m.vis.scale = Vector3.ONE * lerpf(1.0, 0.08, smoothstep(0.15, 1.0, t / ORBIT_FLUG))
+				_glieder(pa, Vector3(z * 1.4, 0, -1.3), Vector3(-z * 1.4, 0, 1.3), z, -z, Vector3(0.2, z * 0.3, 0))
+			else:  # hält sich an den Leinen fest und baumelt
+				_legen(m.vis, 0.0, 0.0, sin(t * 1.7) * 0.22, 0.8)
+				_glieder(pa, Vector3(-2.7, 0, 0.35), Vector3(-2.7, 0, -0.35), sin(t * 3.0) * 0.4, -sin(t * 3.0) * 0.4, Vector3(0.25, sin(t * 1.1) * 0.6, 0))
 		"busch":  # kopfüber, die Beine strampeln raus; dann ploppt er hoch und sitzt
 			if t < 1.45:
 				_legen(m.vis, PI, 0.0, sin(t * 10.0) * 0.14, 0.62)
@@ -984,7 +1164,18 @@ func _kraft_malen() -> void:
 	kraft.draw_rect(Rect2(feld.position, Vector2(feld.size.x * u, feld.size.y)), Color(0.45, 0.78, 0.3).lerp(Color(1, 0.75, 0.15), smoothstep(0.1, 0.6, u)).lerp(Color(1, 0.36, 0.14), smoothstep(0.7, 1.0, u)))
 	for k in [25, 50, 75]:
 		kraft.draw_line(feld.position + Vector2(k * 3.0, 0), feld.position + Vector2(k * 3.0, feld.size.y), Color(0.2, 0.11, 0.05, 0.6), 2.0)
-	var text := "%d m" % int(round(weit))
+	var o := orbit_teil(griffe[i].t)
+	if o > 0.0:  # zweite Runde: über 100 Meter hinaus wird es Nacht im Balken, bis die Sterne da sind
+		var voll := o >= 1.0
+		var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.018)
+		kraft.draw_rect(Rect2(feld.position, Vector2(feld.size.x * o, feld.size.y)), Color(0.98, 0.66, 0.1).lerp(Color(1.0, 0.86, 0.4), puls) if voll else Color(0.2, 0.18, 0.5))
+		for k in 7:
+			var st := feld.position + Vector2(20 + k * 43.0, 13 + (6 if k % 2 else -6))
+			if st.x < feld.position.x + feld.size.x * o:
+				kraft.draw_circle(st, 2.0 + puls, Color(1, 0.95, 0.7))
+		if voll:
+			kraft.draw_rect(feld.grow(5.0 + 3.0 * puls), Color(1, 0.86, 0.35), false, 3.0)
+	var text := "%d m" % int(round(weit)) if o <= 0.0 else (tr("Zu den Sternen! Loslassen!") if o >= 1.0 else tr("Weiter! Weiter!"))
 	kraft.draw_string_outline(main.font_bold, Vector2(-150, 83), text, HORIZONTAL_ALIGNMENT_CENTER, 300, 22, 8, Color(0.16, 0.08, 0.03))
 	kraft.draw_string(main.font_bold, Vector2(-150, 83), text, HORIZONTAL_ALIGNMENT_CENTER, 300, 22, Color(1, 0.97, 0.88))
 
@@ -1116,6 +1307,18 @@ func posen() -> void:
 		flug_fx(0, 1, lp.position + Vector3(0, -0.3, 95), 4.6, 1.0, false)
 		griffe[0].von = lp.position + Vector3(0, 1, 1)
 		griffe[0].t = 0.5])
+	ma.shot_posen.append(["a_schwung_orbit", func():
+		var x: Array = await los.call(true, 4.2)
+		ph.call(0, "schwung", 1, x[0].position + Vector3(0, 0, 1), SCHWUNG_ORBIT + 0.2).winkel = 1.5])
+	for o in [["a_orbit_los", 0.25], ["a_orbit_hoch", 0.9], ["a_orbit_stern", ORBIT_FLUG + 0.35], ["a_orbit_schirm", ORBIT_DA - 1.7]]:
+		ma.shot_posen.append([o[0], func():
+			await los.call(true, 0.0)
+			lp.position += Vector3(0, 0, 13)  # hinter dem Tor, freier Himmel
+			lp.pitch = 0.36 if o[1] > 8.0 else 0.42
+			orbit_fx(0, 1, lp.yaw, lp.position + Vector3(0, -0.3, 9.0))
+			griffe[0].von = lp.position + Vector3(0, 1, 1)
+			griffe[0].himmel = griffe[0].von + Vector3(0, 0.6, 0.8) * ORBIT_M
+			griffe[0].t = o[1]])
 	ma.shot_posen.append(["a_flug", func():
 		var x: Array = await los.call(false, 3.4)
 		flug_fx(0, 2, x[0].position + Vector3(-6, -0.3, 3), 1.0, 0.7, false)
@@ -1259,16 +1462,52 @@ func selbsttest() -> Array:
 		f.append("affe weitwurf zu flach %.1f" % m.pos.y)
 	m.pos = griffe[i].nach
 	ende_fx(i)
+	m.state = "wander"  # noch länger geladen: bis zu den Sternen, danach kommt er am Schirm zurück
+	m.pos = pos + Vector3(0, 0, 1.5)
+	lp.global_position = pos + Vector3(0, 0.1, 0)
+	req_griff(i)
+	griffe[i].t = 1.0
+	req_schwung()
+	griffe[i].t = SCHWUNG_ORBIT
+	req_werfen(0.0)
+	if griffe[i].ph != "orbit":
+		f.append("affe orbit %s" % griffe[i].ph)
+	else:
+		_bewegen(i, griffe[i], ORBIT_FLUG)
+		if m.pos.y < 25.0:
+			f.append("affe orbit zu niedrig %.1f" % m.pos.y)
+		_bewegen(i, griffe[i], ORBIT_DA - ORBIT_FLUG)
+		_host(0.0)
+		if griffe[i].ph != "sitz" or main._flat(m.pos).distance_to(pos) > 14.0 or m.pos.y > 1.5 or m.has("schirm"):
+			f.append("affe kommt nicht aus dem orbit zurück %s %s" % [griffe[i].ph, m.pos - pos])
+	m.pos = pos + weg.normalized() * flog
+	ende_fx(i)
 	m.state = "wander"
 	m.heim = HEIM_S
 	main._monkey_step(i, 0.05)
 	if main._flat(m.pos).distance_to(pos) < flog - 3.0:
 		f.append("affe springt nach dem weitwurf zurück")
+	var uhrzeit: float = main.day_time
+	main.day_time = 0.9  # Runde 210: auch nachts läuft er erst heim
 	for k in 600:
 		main._monkey_step(i, 0.05)
+	main.day_time = uhrzeit
 	bb = main._zone_band(m.zone)
 	if main._dist_c(m.pos) < bb.x - 0.1 or main._dist_c(m.pos) > bb.y + 0.1:
 		f.append("affe findet nicht heim")
+	for z in [2, 14, 24]:  # Runde 210: am Rand der Zone hielt ihn die ungenaue Umrechnung fest, bis zu 75 m daneben
+		m.zone = z
+		bb = main._zone_band(z)
+		for k in 24:
+			m.state = "wander"
+			m.hold = true  # sonst schläft er nachts ein
+			m.heim = 0.0
+			m.pos = main._at_q(k * TAU / 24.0, bb.y + 90.0)
+			m.target = m.pos
+			main._monkey_step(i, 0.05)
+			if main._dist_c(m.pos) > bb.y + 0.1 or main._dist_c(m.pos) < bb.x - 0.1:
+				f.append("affe hängt am Rand von Zone %d fest: %.1f, erlaubt %s" % [z, main._dist_c(m.pos), bb])
+				break
 	griffe.clear()
 	for x in 2:
 		_aufraeumen([m, o][x])
