@@ -15143,8 +15143,8 @@ func _combo_hit(peer: int, now: int) -> float:
 	c[1] = now
 	combo[peer] = c
 	_record("combo", float(c[0]), peer)
-	geschichten.auftrag("combo", int(c[0]))
 	if int(c[0]) >= 5:
+		geschichten.auftrag("combo", 1)
 		if peer == 1:
 			show_combo(int(c[0]))
 		else:
@@ -21627,9 +21627,9 @@ func _ensure_auftraege() -> void:
 	sync_prog.rpc(prog)
 
 
-## So viele Staemme will der Grossauftrag
+## So viele Staemme will der Grossauftrag. Der Pruef-Spieler verkauft allein in Zone 3 etwa 450 je Stunde, in Zone 10 etwa 700, in Zone 20 etwa 350
 static func gross_menge(z: int) -> int:
-	return 300 + 320 * z
+	return 800 + 160 * z
 
 
 ## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad

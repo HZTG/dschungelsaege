@@ -57,10 +57,9 @@ const AUFTRAEGE := [
 	["weich", 25, 0, "Trefft %d Mal die weiche Stelle in der Rinde."],
 	["holz", 40, 10, "Liefert %d Stämme ab."],
 	["dick", 3, 0, "Fällt %d dicke Bäume."],
-	["combo", 1, 0, "Schafft %d Serien. Eine Serie sind 40 Treffer ohne lange Pause."],
+	["combo", 40, 0, "Trefft %d Mal, während die Combo läuft."],
 	["domino", 2, 0, "Werft %d Bäume mit einem anderen Baum um."],
 ]
-const SERIE := 40
 const MAL := 3               # Runde 209: ab Zone 2 dreifache Menge und dreifacher Lohn, sonst kam alle fünf Minuten ein neuer Auftrag. In Zone 1 soll der erste Lohn schnell kommen
 const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
 	["bilder", "Höhlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjäger", "Alle 8 Schätze ausgegraben"],
@@ -201,8 +200,8 @@ func quest() -> Dictionary:
 	var z: int = main.unlocked_zone
 	if q.is_empty() or int(q.z) > z or int(q.z) != z and (int(q.n) == 0 or quest_zu_zone(q)):  # Update 178: neue Zone, neuer Auftrag (vorher schickte er einen zurück). Kleinere Zone = neue Runde
 		return _auftrag_neu(z, 0)
-	if not q.has("soll"):  # Spielstand vor Runde 209: Angefangenes behält Menge und Lohn. Eine Serie zählte dort ihre Treffer, sie fängt neu an
-		if int(q.n) == 0 or quest_art(q)[0] == "combo":
+	if not q.has("soll"):  # Spielstand vor Runde 209: Angefangenes behält Menge und Lohn
+		if int(q.n) == 0:
 			return _auftrag_neu(z, int(q.get("k", 0)))
 		q = q.merged({"soll": _menge(q), "mal": 1})
 	return q if int(q.z) == z else q.merged({"z": z}, true)
@@ -239,8 +238,6 @@ func quest_satz(q: Dictionary) -> String:
 	if quest_zu_zone(q):
 		return tr("Öffnet Zone 2. Ich will wissen, was dahinter liegt!")
 	var a := quest_art(q)
-	if a[0] == "combo" and quest_need(q) == 1:
-		return tr("Schafft eine Serie: 40 Treffer ohne lange Pause.")
 	return tr(str(a[3]) % ([quest_need(q), int(q.z)] if a[0] == "baum" else [quest_need(q)]))
 
 
@@ -285,17 +282,13 @@ func on_fell(zone: int, dick := false, umgeworfen := false) -> void:
 		auftrag("domino", 1)
 
 
-## Host: etwas ist passiert. Zählt nur, wenn Opa gerade genau das will ("combo": n ist die ganze Serie)
+## Host: etwas ist passiert. Zählt nur, wenn Opa gerade genau das will ("combo": jeder Treffer, solange die Combo angezeigt wird)
 func auftrag(art: String, n: int) -> void:
 	if not multiplayer.is_server() or main.prog.is_empty():
 		return
 	var q := quest()
 	if art != ("zone" if quest_zu_zone(q) else str(quest_art(q)[0])):
 		return
-	if art == "combo":
-		if n % SERIE != 0:
-			return
-		n = 1
 	var alt := int(q.n)
 	q.n = alt + n
 	main.prog["quest"] = q
@@ -576,7 +569,7 @@ func selbsttest_auftrag() -> Array:
 		auftrag("quatsch", 999)
 		if quest_satz(quest()).contains("%"):
 			f.append("auftrag satz %s" % a[0])
-		auftrag(a[0], SERIE if a[0] == "combo" else quest_need(quest()))
+		auftrag(a[0], quest_need(quest()))
 		if int(quest().get("k", 0)) != k + 1:
 			f.append("auftrag %s nicht geschafft" % a[0])
 	if not quest_zu_zone(quest()):
@@ -587,7 +580,7 @@ func selbsttest_auftrag() -> Array:
 		f.append("auftrag neue Zone %s" % [quest()])
 	# Runde 209: Angefangenes bleibt beim Öffnen einer Zone, alte Spielstände behalten Menge und Lohn, eine neue Runde fängt neu an
 	for x in [[{"z": 2, "n": 5, "k": 0, "soll": 57, "mal": 3}, 3, {"z": 3, "n": 5, "k": 0, "soll": 57, "mal": 3}], [{"z": 2, "n": 7, "k": 2}, 2, {"z": 2, "n": 7, "k": 2, "soll": 60, "mal": 1}],
-			[{"z": 2, "n": 30, "k": 4}, 2, {"z": 2, "n": 0, "k": 4, "soll": 3, "mal": 3}], [{"z": 9, "n": 5, "k": 1, "soll": 75, "mal": 3}, 1, {"z": 1, "n": 0, "k": 0, "soll": 17, "mal": 1}]]:
+			[{"z": 2, "n": 30, "k": 4}, 2, {"z": 2, "n": 30, "k": 4, "soll": 40, "mal": 1}], [{"z": 9, "n": 5, "k": 1, "soll": 75, "mal": 3}, 1, {"z": 1, "n": 0, "k": 0, "soll": 17, "mal": 1}]]:
 		main.prog["quest"] = x[0]
 		main.unlocked_zone = x[1]
 		if quest() != x[2]:
