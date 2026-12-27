@@ -6,6 +6,7 @@ const CREME := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.82, 0.3)
 const RUF := [Color(1.0, 0.85, 0.3), Color(0.75, 1.0, 0.6), Color(1.0, 0.6, 0.45)]
 const KARTE_S := 6.5
+const ART_S := 7.0
 
 var b: Node                 # bandheld.gd
 var ruf := ""
@@ -16,6 +17,8 @@ var gross_t := 0.0
 var karte := {}
 var karte_t := 0.0
 var seit := 0.0
+var art := ""               # Runde 207: was an diesem Instrument besonders ist (bandart.gd)
+var art_t := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +70,8 @@ func _process(delta: float) -> void:
 	ruf_t = maxf(0.0, ruf_t - delta)
 	gross_t = maxf(0.0, gross_t - delta)
 	karte_t = maxf(0.0, karte_t - delta)
+	if b and b.ueb == null:
+		art_t = maxf(0.0, art_t - delta)
 	queue_redraw()
 
 
@@ -76,6 +81,13 @@ func _text(t: String, p: Vector2, gr: int, c: Color, mitte := false) -> void:
 		p.x -= f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x * 0.5
 	draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, maxi(4, gr / 5), Color(0.12, 0.06, 0.02, c.a))
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, c)
+
+
+func _absatz(t: String, mitte: Vector2, breit: float, gr: int, c: Color) -> void:
+	var f: Font = b.main.font_bold
+	var p := mitte - Vector2(breit * 0.5, 0)
+	draw_multiline_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, breit, gr, -1, 5, Color(0.12, 0.06, 0.02, c.a))
+	draw_multiline_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, breit, gr, -1, c)
 
 
 func _stern(m: Vector2, r: float, c: Color) -> void:
@@ -110,6 +122,8 @@ func _draw() -> void:
 		_karte(g)
 	elif l == null and b.ueb == null:
 		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
+	if art_t > 0.0 and b.ueb == null and karte_t <= 0.0:
+		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
 		_text(hilfe, Vector2(g.x * 0.5, g.y - 14.0), 17, Color(CREME, 0.85), true)

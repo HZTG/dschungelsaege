@@ -533,6 +533,8 @@ func _anfangen() -> void:
 	cam.make_current()
 	ebene.visible = true
 	anzeige.neu()
+	anzeige.art = preload("res://bandart.gd").satz(wer[main._my_id()][0])
+	anzeige.art_t = anzeige.ART_S
 	main.ui_root.visible = false
 	main.play_sfx("ping")
 
@@ -928,7 +930,7 @@ func _fill_platz() -> void:
 			if wer[s][0] == w:
 				da = main._pname(s)
 		var i: Array = mit[w]
-		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else ("%s macht dir Platz." % i[2] if i[2] != "" else "Selbst gebaut in der Klangwerkstatt."), [["Nehmen", da == "", func():
+		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else preload("res://bandart.gd").satz(w), [["Nehmen", da == "", func():
 			main.open_overlay("")
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
 

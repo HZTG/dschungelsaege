@@ -4,6 +4,7 @@ extends RefCounted
 ## Lauf:    ein Spieler auf seiner Bahn. Rechnet nur, zeigt nichts (bandbahn.gd) und spielt nichts (bandheld.gd), deshalb leicht zu prüfen.
 
 const SATZ := preload("res://bandsatz.gd")
+const ART := preload("res://bandart.gd")
 const ABSTAND := [640, 430, 290, 200]   # so weit liegen zwei Noten je Stufe mindestens auseinander (ms)
 const STUFEN := 4
 const ZUGLEICH := 60        # so nah beieinander ist ein Anschlag
@@ -47,21 +48,31 @@ static func laenger(data: PackedInt32Array) -> PackedInt32Array:
 static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 	if lied.is_empty():
 		return []
-	var roh := _anschlaege(lied, wer)
-	roh = _pausen_fuellen(roh, lied)
-	var wahl := _ausduennen(roh, lied.schlag, ABSTAND[clampi(stufe, 0, STUFEN - 1)])
-	var saiten := _saiten(wahl, wer)
+	var art: Dictionary = ART.fuer(wer)
+	var gap: int = ABSTAND[clampi(stufe, 0, STUFEN - 1)]
+	var roh := _pausen_fuellen(_anschlaege(lied, wer), lied)
+	var norm := _ausduennen(roh, lied.schlag, gap).size()
+	var wahl: Array = ART.waehlen(art, ART.laeufe(lied) if art.get("akk", false) else roh, lied.schlag, gap, norm, _ausduennen)
+	var saiten: PackedInt32Array = ART.saiten(art, wahl, _saiten(wahl, wer), lied)
+	if art.get("akk", false):
+		ART.toene(wahl, saiten, lied)
 	var out := []
+	var seit := 9
+	var frei: int = ART.doppel_frei(art, stufe, DOPPEL_FREI)
 	for i in wahl.size():
 		var a: Dictionary = wahl[i]
 		var vor: int = a.t - wahl[i - 1].t if i > 0 else 99999
 		var nach: int = wahl[i + 1].t - a.t if i + 1 < wahl.size() else 99999
-		var halt := mini(a.d - 80, nach - 260) if a.d >= HALTEN_AB and MIT.get(wer, wer) != SATZ.BONGO else 0
+		var halt: int = ART.halten(art, a.d, nach - 260, i, HALTEN_AB)
 		var zwei := -1
-		if stufe > 0 and a.gewicht >= (3.0 if stufe < 3 else 2.0) and vor >= DOPPEL_FREI and nach >= DOPPEL_FREI and (stufe > 1 or i % 2 == 0):
-			zwei = (saiten[i] + 2) % 4
+		seit += 1
+		if mini(vor, nach) >= frei and ART.doppelt(art, a.gewicht, clampi(stufe, 0, STUFEN - 1), seit):
+			seit = 0
+			zwei = ART.partner(art, saiten[i])
 			halt = 0
-		out.append([a.t, saiten[i], halt if halt >= HALTEN_MIN else 0, false, zwei, a.n, a.d, a.get("frei", false)])
+		if halt < HALTEN_MIN:
+			halt = 0
+		out.append([a.t, saiten[i], halt, false, zwei, a.n, maxi(a.d, halt), a.get("frei", false)])
 	out = out.filter(func(e): return e[0] >= ab)
 	for i in out.size():
 		out[i][3] = i % GOLD_ALLE >= GOLD_AB and i % GOLD_ALLE < GOLD_AB + GOLD_N
@@ -366,7 +377,7 @@ static func selbsttest(stimmen: Array, mehr := false, dazu := []) -> Array:
 				var name_ := "%s Stimme %d Stufe %d" % [x[0], w, stufe]
 				f.append_array(pruefe_bahn(name_, b, stufe))
 				zahlen.append(b.size())
-				if b.size() < 8 or b.size() < alt:
+				if b.size() < 8 or b.size() < alt * 0.8:  # mit langen Tönen ist auf schweren Stufen auch einmal etwas weniger los
 					f.append("bandheld %s nur %d Noten (vorher %d)" % [name_, b.size(), alt])
 				alt = b.size()
 				if stufe in [0, 3] and not b.is_empty():

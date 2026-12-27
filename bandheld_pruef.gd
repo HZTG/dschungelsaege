@@ -5,6 +5,27 @@ extends "res://bandheld.gd"
 
 # ---------------------------------------------------------------- Prüfen, Bilder
 
+const ART_PRUEF := preload("res://bandart_pruef.gd")
+
+
+## --bandarten: alle Lieder, die es im Spiel gibt, mal alle Instrumente mal alle Stufen
+func _arten() -> void:
+	await get_tree().create_timer(3.0).timeout
+	var l := []
+	for i in lieder().size():
+		l.append([lieder()[i], _noten(i)])
+	for z in range(1, 26):
+		l.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
+	for d in DirAccess.get_files_at("res://lieder"):
+		if d.ends_with(".mid"):
+			l.append([d, SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/" + d))])
+	var f: Array = ART_PRUEF.pruefen(l, true)
+	print("BANDARTEN %d Lieder %s" % [l.size(), "OK" if f.is_empty() else "FAIL %d" % f.size()])
+	for x in f.slice(0, 40):
+		print("BANDARTEN ", x)
+	get_tree().quit()
+
+
 func selbsttest() -> Array:
 	var f := []
 	var dazu := []
@@ -14,6 +35,10 @@ func selbsttest() -> Array:
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
+	f.append_array(ART_PRUEF.pruefen([dazu[0], dazu[-1]]))  # Runde 207: alle Instrumente, --bandarten nimmt alle Lieder
+	for w in instrumente().keys() + range(BN.HOLZ + 1, BN.HOLZ + fk.klangholz.N + 1):
+		if ART_PRUEF.ART.satz(w) == "":
+			f.append("bandart %d hat keinen Satz" % w)
 	f.append_array(BN.selbsttest(INSTR.keys() + [10, 11, 12, BN.HOLZ + 1], false, dazu))
 	f.append_array(preload("res://bandtakt.gd").selbsttest())
 	zupf_lied = [-1, 0, 0]
@@ -245,6 +270,8 @@ func posen() -> void:
 
 func bauen() -> void:
 	super()
+	if "--bandarten" in OS.get_cmdline_user_args():
+		_arten.call_deferred()
 	if "--bahnzwei" in OS.get_cmdline_user_args():
 		_zu_zweit.call_deferred()
 
