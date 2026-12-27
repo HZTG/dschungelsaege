@@ -716,7 +716,7 @@ func selbsttest() -> Array:
 				f.append("wald tor %d,%d liegt falsch" % [z, k])
 			if x.origin.distance_to(main.finale.lantern_pos(z)) < 4.5:
 				f.append("wald laterne im tor %d,%d" % [z, k])
-	f.append_array(pruef_tore())
+	f.append_array(pruef_tore() + tor.pruef_hecke())
 	if not main.prog.get("wald", {}).has("b"):
 		main.prog["wald"] = {"b": riesen.suchen()}
 	riesen.setzen()

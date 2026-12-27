@@ -293,7 +293,7 @@ func _fahren(p, delta: float) -> void:
 	node.rotation.y += lenk * LENK * clampf(speed / 6.0, -1.0, 1.0) * delta
 	var neu: Vector3 = node.position + (-node.global_basis.z) * speed * delta
 	neu.y = 0.0
-	if absf(speed) > 0.05 and (_stoesst(neu) or main._dist_c(neu) > float(main.ZR[main.unlocked_zone]) - 4.0):
+	if absf(speed) > 0.05 and _stoesst(neu):  # auch die Hecke und ein Tor, das noch zu ist
 		if absf(speed) > 4.0:
 			main.play_sfx("kiste", node.position + Vector3(0, 1, 0), -6.0, 0.8)
 			p.shake(0.3)
