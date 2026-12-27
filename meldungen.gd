@@ -305,6 +305,14 @@ func _dazu(d: Dictionary) -> void:
 		schlange.erase(gleiche[0])
 
 
+## Runde 210: der Satz gilt nicht mehr (Bau-Modus schon wieder aus)
+func zurueckziehen(anfang: String) -> void:
+	schlange = schlange.filter(func(d): return not d.text.begins_with(anfang))
+	if str(jetzt.get("text", "")).begins_with(anfang):
+		alter = maxf(alter, dauer())
+		jetzt.teil = jetzt.stuecke.size() - 1
+
+
 func frei() -> bool:
 	return jetzt.is_empty()
 
@@ -581,6 +589,11 @@ func selbsttest() -> Array:
 	var alt := [schlange, jetzt]
 	schlange = []
 	jetzt = {}
+	schlange = [{"text": "BAU-MODUS: Test"}, {"text": "Anderes"}]
+	zurueckziehen("BAU-MODUS:")
+	if schlange != [{"text": "Anderes"}]:
+		f.append("meldungen: zurückziehen %s" % str(schlange))
+	schlange = []
 	var tut: int = int(main.cfg.get("tut", 0))
 	main.cfg.tut = 0
 	klein("NEUER REKORD!  Test")

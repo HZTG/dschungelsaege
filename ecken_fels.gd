@@ -149,6 +149,7 @@ class Bruecke extends "res://ecke.gd":
 		band(PackedVector3Array([Vector3(-5.2, 0.0, -7.5), Vector3(-5.2, 3.03, -4.1), Vector3(-5.2, 3.03, -3.6)]), PackedVector3Array([Vector3(-3.6, 0.0, -7.5), Vector3(-3.6, 3.03, -4.1), Vector3(-3.6, 3.03, -3.6)]))
 		stamm = gelenk(FUSS)
 		teil("Kippstamm", Vector3.ZERO, 0.0, stamm)
+		stamm.set_meta("darf_rein", true)  # wurzelt im Rand der Schlucht (--u109check)
 		steht = rohr(0.55, 4.0, FUSS)
 		weg = kiste(Vector3(7.6, 0.4, 1.0), Vector3(0.6, 3.25, 0))
 		kipp = 1.0 if x() > 0 else 0.0
