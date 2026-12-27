@@ -31,31 +31,31 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 209
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221893  ms: 11277
-Welt gebaut in 21548 ms
-WARNING: Adding 'LegL' as child to '@Node3D@9980' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 221893  ms: 9230
+Welt gebaut in 17226 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9974' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@9981' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9975' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@9982' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9976' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@9983' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9977' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@9984' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9978' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@9979' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9973' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@10044' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@10038' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10045' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10039' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10046' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10040' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10047' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10041' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10048' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10042' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10043' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10037' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -581,17 +581,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=28685 lade_ms=18670 speicher=531 MB hoechstens=535 MB
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=23036 lade_ms=16602 speicher=529 MB hoechstens=535 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -651,66 +641,43 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 MESSBAND spielt Der Specht hat Schluckauf
-MESSBAND band aufrufe=131 dreiecke=35407
-MESSGRUPPE alles 130, ohne Knoten 60, Knoten 92
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESSGRUPPE 16 @Node3D@559/@Node3D (1 Knoten)
-MESSGRUPPE 16 @Node3D@2827/@Node3D (7 Knoten)
-MESSGRUPPE 10 @Node3D@559/@MeshInstance3D (2 Knoten)
-MESSGRUPPE 7 Konzertsaal/@MeshInstance3D (4 Knoten)
-MESSGRUPPE 6 @Node3D@2850/@Label3D (1 Knoten)
-MESSGRUPPE 5 Konzertsaal/Publikum (3 Knoten)
-MESSGRUPPE 3 BuehnenAnker/KonzertBogen (2 Knoten)
-MESSGRUPPE 2 BuehnenAnker/@MeshInstance3D (1 Knoten)
-MESSGRUPPE 2 @Node3D@2846/@MeshInstance3D (1 Knoten)
-MESSGRUND band 3.2s 8.7 ms bandheld_pruef.gd 8244, main.gd 147 []
-MESSRUHE bahn 149, saal 138, schrift.gd 77, hud2.gd 71, raten.gd 44, campschmuck.gd 37, meinbaum.gd 36, taverne.gd 34, ecken.gd 32, dorf.gd 30, camptiere.gd 30, kreise.gd 28, leben.gd 27, schleichen.gd 26, tutorial.gd 23, affen.gd 23, helfermarkt.gd 23, halle.gd 22, wettbewerb.gd 22, zonen.gd 21, bauwerk.gd 21, kunden.gd 20, netze.gd 19, koehlerei.gd 19, welt3.gd 19 flach 182 langsam 293 liste 827
+MESSBAND band aufrufe=327 dreiecke=39184
+MESSGRUPPE alles 331, ohne Knoten 68, Knoten 121
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESSGRUPPE 48 @Node3D@559/@MeshInstance3D (2 Knoten)
+MESSGRUPPE 38 BuehnenAnker/@MeshInstance3D (1 Knoten)
+MESSGRUPPE 36 BuehnenAnker/GitarrenStand (5 Knoten)
+MESSGRUPPE 22 Geschichten/@Node3D (2 Knoten)
+MESSGRUPPE 17 BuehnenAnker/KonzertBogen (2 Knoten)
+MESSGRUPPE 11 Ableger/@MeshInstance3D (6 Knoten)
+MESSGRUPPE 9 @Node3D@2624/@MeshInstance3D (4 Knoten)
+MESSGRUPPE 8 BewerberBank/@Node3D (9 Knoten)
+MESSGRUPPE 8 @Node3D@2842/@Node3D (4 Knoten)
+MESSGRUPPE 5 Bahn (30 Knoten)
+MESSGRUPPE 5 @Node3D@2846/@MeshInstance3D (1 Knoten)
+MESSGRUPPE 3 @MeshInstance3D (6 Knoten)
+MESSGRUPPE 3 @Node3D@2846/@Label3D (1 Knoten)
+MESSGRUND band 14.7s 13.4 ms bandheld_pruef.gd 7226, main.gd 5199 []
+MESSTEILE band je Bild: Skripte 2.59 ms, Malen der Anzeige 7.37 ms
+MESSLAUF band bild_ms=12.18 p99=19.2 laengstes=49.9 ueber12ms=752 bilder=1637 speicher+14 MB
+MESSLAUFWER band bandheld_pruef.gd 1729, main.gd 469, campmusik.gd 122, jukebox.gd 96, bandzauber.gd 19, wachhund.gd 18, bandbuch.gd 12, musikanten.gd 9, bandtour.gd 9, bandsuche.gd 8, handytempo.gd 7, bandwahl.gd 7, bandhut.gd 5, bandheld_bild.gd 4, pause.gd 4,  2
+MESSSPITZE band 49.9 ms bei 5.3s, Skripte davon 2.5: bandheld_pruef.gd 1892, main.gd 264, campmusik.gd 118, jukebox.gd 62
+MESSSPITZE band 46.6 ms bei 2.1s, Skripte davon 2.2: bandheld_pruef.gd 1640, main.gd 244, campmusik.gd 111, jukebox.gd 20
+MESSSPITZE band 26.6 ms bei 14.7s, Skripte davon 13.4: bandheld_pruef.gd 7226, main.gd 5199, campmusik.gd 364, bandzauber.gd 160
+MESSSPITZE band 21.6 ms bei 8.2s, Skripte davon 2.0: bandheld_pruef.gd 1393, main.gd 256, campmusik.gd 137, jukebox.gd 30
+MESSSPITZE band 21.0 ms bei 5.1s, Skripte davon 3.7: bandheld_pruef.gd 1897, main.gd 1470, campmusik.gd 119, jukebox.gd 36
+MESSSPITZE band 20.8 ms bei 5.9s, Skripte davon 3.7: bandheld_pruef.gd 1986, main.gd 1392, campmusik.gd 125, jukebox.gd 34
+MESSSPITZE band 20.6 ms bei 4.1s, Skripte davon 2.0: bandheld_pruef.gd 1342, main.gd 319, campmusik.gd 124, jukebox.gd 35
+MESSSPITZE band 20.6 ms bei 18.1s, Skripte davon 5.3: bandheld_pruef.gd 2639, main.gd 2149, campmusik.gd 175, jukebox.gd 27
+MESSSPITZE band 20.3 ms bei 3.1s, Skripte davon 2.0: bandheld_pruef.gd 1400, main.gd 294, campmusik.gd 143, jukebox.gd 34
+MESSSPITZE band 19.9 ms bei 8.4s, Skripte davon 4.7: jukebox.gd 2120, bandheld_pruef.gd 1862, main.gd 358, campmusik.gd 152
+MESSSPEICHER 2.1 ms, aufheben 0.3 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -727,21 +694,40 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESSDANACH aufrufe 521
-MESSTEILE band je Bild: Skripte 2.28 ms, Malen der Anzeige 17.47 ms
-MESSLAUF band bild_ms=12.71 p99=19.8 laengstes=24.9 ueber12ms=930 bilder=1569 speicher+12 MB
-MESSLAUFWER band bandheld_pruef.gd 1522, main.gd 370, jukebox.gd 95, campmusik.gd 88, banddschungel.gd 83, bandzauber.gd 13, wachhund.gd 12, bandbuch.gd 10, musikanten.gd 6, bandtour.gd 5, handytempo.gd 4, bandsuche.gd 4, bandwahl.gd 4, bandhut.gd 3, bandheld_bild.gd 3, pause.gd 2,  1
-MESSSPITZE band 24.9 ms bei 6.8s, Skripte davon 5.2: bandheld_pruef.gd 2545, main.gd 2234, campmusik.gd 111, banddschungel.gd 109
-MESSSPITZE band 24.2 ms bei 3.2s, Skripte davon 8.7: bandheld_pruef.gd 8244, main.gd 147, banddschungel.gd 85, campmusik.gd 76
-MESSSPITZE band 23.7 ms bei 3.6s, Skripte davon 1.6: bandheld_pruef.gd 1161, main.gd 171, campmusik.gd 87, banddschungel.gd 81
-MESSSPITZE band 23.1 ms bei 3.2s, Skripte davon 3.5: bandheld_pruef.gd 3080, main.gd 162, banddschungel.gd 87, campmusik.gd 84
-MESSSPITZE band 22.2 ms bei 12.3s, Skripte davon 2.3: bandheld_pruef.gd 1863, main.gd 160, campmusik.gd 83, banddschungel.gd 79
-MESSSPITZE band 21.6 ms bei 7.0s, Skripte davon 3.7: bandheld_pruef.gd 3241, main.gd 198, banddschungel.gd 89, campmusik.gd 85
-MESSSPITZE band 21.2 ms bei 3.3s, Skripte davon 4.0: bandheld_pruef.gd 2132, main.gd 1548, campmusik.gd 93, banddschungel.gd 92
-MESSSPITZE band 21.1 ms bei 5.6s, Skripte davon 4.8: jukebox.gd 1708, bandheld_pruef.gd 1583, main.gd 1190, campmusik.gd 167
-MESSSPITZE band 20.7 ms bei 3.6s, Skripte davon 3.5: main.gd 1616, bandheld_pruef.gd 1536, campmusik.gd 94, banddschungel.gd 79
-MESSSPITZE band 20.5 ms bei 4.5s, Skripte davon 3.3: bandheld_pruef.gd 1732, main.gd 1313, banddschungel.gd 81, campmusik.gd 80
-MESSSPEICHER 2.0 ms, aufheben 0.3 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SNAP mess
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -756,25 +742,27 @@ ERROR: Texture with GL ID of 106: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 99: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 103: leaked 4095 bytes.
+ERROR: Texture with GL ID of 102: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 108: leaked 4095 bytes.
+ERROR: Texture with GL ID of 104: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 121: leaked 294904 bytes.
+ERROR: Texture with GL ID of 120: leaked 294904 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 126: leaked 4095 bytes.
+ERROR: Texture with GL ID of 125: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 143: leaked 3564 bytes.
+ERROR: Texture with GL ID of 142: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 149: leaked 10924 bytes.
+ERROR: Texture with GL ID of 148: leaked 10924 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 150: leaked 21844 bytes.
+ERROR: Texture with GL ID of 149: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 183: leaked 63 bytes.
+ERROR: Texture with GL ID of 182: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 209: leaked 1404 bytes.
+ERROR: Texture with GL ID of 208: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 189: leaked 63 bytes.
+ERROR: Texture with GL ID of 188: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 472: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 473: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -782,9 +770,7 @@ ERROR: Texture with GL ID of 474: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 475: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 476: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 492: leaked 63 bytes.
+ERROR: Texture with GL ID of 479: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -796,4 +782,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=196
+FERTIG code=0 sekunden=171
