@@ -28,7 +28,7 @@ const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70
 const HUHN_N := 7
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb",
 	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow",
-	"Lamp", "Lampe", "LampenLicht", "LampFenster", "WarmLampe", "WarmGlow", "KerzeLicht", "KerzeGlow", "LagerLicht", "LichtGelb", "LichtBirne", "FlammeGelb", "GlasWarm"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
+	"Lamp", "Lampe", "LampenLicht", "LampFenster", "WarmLampe", "WarmGlow", "KerzeLicht", "KerzeGlow", "LagerLicht", "LichtGelb", "LichtBirne", "FlammeGelb", "GlasWarm", "LampeRot"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
 const TAG_E := 0.5
 const NACHT_E := 1.3
 ## Runde 210: ein tiefes Orange, das hell gerechnet warmgelb wird. Vorher Gelb mal 2.6, das brannte zu weißen Quadraten aus

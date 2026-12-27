@@ -408,6 +408,7 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+const OPA_OBEN := [0.95, 0.95, 1.0, 1.0, 0.86]  # Stielende von Opas Axt 1..5, die gefundenen enden bei 0.76 (ab 17 mit Dorn 0.9)
 ## Runde 210: Opas Axt oder eine gefundene bleibt in der Hand, auch wenn das Team ein besseres Werkzeug schmiedet.
 ## Damit man die neue Stufe sieht, sitzt oben auf dem Stiel eine eigene Zier (Stufe1..14, art/werkzeuge.py).
 func stufen_zier(tier: int) -> void:
@@ -422,16 +423,8 @@ func stufen_zier(tier: int) -> void:
 		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
 		if z.visible:
 			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
-			z.position = _stiel_oben(a.mesh)
-
-
-## Oberes Ende des Stiels (Stiel entlang +Y), das Blatt daneben zählt nicht
-static func _stiel_oben(m: Mesh) -> Vector3:
-	var oben := 0.6
-	for v in m.get_faces():
-		if absf(v.x) < 0.07 and absf(v.z) < 0.07:
-			oben = maxf(oben, v.y)
-	return Vector3(0, oben, 0)
+			var opa := shown_sammel - 20
+			z.position.y = OPA_OBEN[opa] if opa >= 0 else (0.9 if shown_sammel >= 17 else 0.76)
 
 
 func _apply_skin(i: int) -> void:
