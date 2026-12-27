@@ -10,8 +10,8 @@ func zeit() -> float:
 	var w := f.get_line().get_slice(") ", 1).split(" ")
 	return (float(w[11]) + float(w[12])) * 10.0
 
-func bild(n := 12) -> float:
-	for i in 5:
+func bild(n := 5) -> float:
+	for i in 3:
 		await get_tree().process_frame
 	var ab := zeit()
 	for i in n:
@@ -25,7 +25,7 @@ func ri(v: Viewport) -> Array:
 func band(wo: String) -> void:
 	var fk: Node = main.funktionen
 	var z: Node = fk.bandheld.zauber
-	for q in [0, 2]:
+	for q in [2]:
 		main.cfg.auto_q = false
 		main.cfg.spar = 0
 		main.cfg.quality = q
@@ -35,7 +35,7 @@ func band(wo: String) -> void:
 		await get_tree().create_timer(1.0).timeout
 		var an: float = await bild()
 		var haupt := ri(get_viewport())
-		var je := z.bilder.values().map(func(v): return ri(v.vp))
+		var je: Array = z.bilder.values().map(func(v): return ri(v.vp))
 		for v in z.bilder.values():
 			v.vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		var aus: float = await bild()
@@ -57,7 +57,7 @@ func band(wo: String) -> void:
 func boden() -> void:
 	main.cfg.auto_q = false
 	var t: Node = main.funktionen.tanzboden
-	for q in [0, 2]:
+	for q in [2]:
 		main.cfg.quality = q
 		main._apply_settings()
 		main._pose(t.node.global_position + Vector3(4.4, 0.5, 5.2), t.node.global_position, -0.25)
@@ -66,7 +66,7 @@ func boden() -> void:
 			t._aufbauen(n)
 			t.hatte = n
 			t.set_process(n > 0)
-			var ms: float = await bild(20)
+			var ms: float = await bild(6)
 			print("S208 tanzboden q%d stufe=%d ms %.0f %s" % [q, n, ms, ri(get_viewport())])
 
 

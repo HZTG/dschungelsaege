@@ -14006,7 +14006,7 @@ func _shot() -> void:
 		get_window().size = Vector2i(1200, 540)
 		var q208: Array = []
 		for po in shot_posen:
-			if po[0] in ["bh_bahn", "bh_harz", "bh_zusammen", "bh_fuenf"]:
+			if po[0] in ["bh_bahn", "bh_zusammen", "bh_fuenf"]:
 				q208.append(po)
 			if po[0] in ["bh_bahn", "bh_zusammen", "bh_fuenf"]:
 				q208.append(["m_" + po[0], sm.band.bind(po[0])])
