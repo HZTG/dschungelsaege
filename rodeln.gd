@@ -13,7 +13,7 @@ const FUSS := 34.0                      # Radius vom Berg
 const GIPFEL := 5.0                     # oben flach
 const HOCH := 20.0
 const LIFT := Vector3(-9, 0, -40.5)     # hier stehen die Schlitten
-const SITZ := Vector3(0, -0.3, 0)       # so tief sitzt die Figur im Schlitten
+const SITZ := Vector3(0, -0.1, 0)       # so tief sitzt die Figur im Schlitten (Hüfte 0,45, Bretter 0,34)
 const BAHN_B := 1.85                    # so weit kann man zur Seite
 const GLOCKEN := 14
 const MAENNER := 6
@@ -612,8 +612,8 @@ func _andere(delta: float, t: float) -> void:
 			if phase == "fahrt" and fmod(t + k * 0.07, 0.16) < delta:
 				main.chips(p.global_position - b * Vector3(0, 0, -0.9), Color(0.92, 0.97, 1.0), 5)
 		n.transform = Transform3D(b, o)
-		p.leg_l.rotation.x = -1.35
-		p.leg_r.rotation.x = -1.35
+		p.leg_l.rotation.x = 1.35
+		p.leg_r.rotation.x = 1.35
 		p.arm_l.rotation = Vector3(1.0, 0, 0) if phase != "fahrt" else Vector3(1.1 + sin(t * 7.0) * 0.1, 0, 0)
 		p.arm_r.rotation = p.arm_l.rotation
 

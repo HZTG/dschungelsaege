@@ -201,7 +201,7 @@ func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
-	copy.transform = Transform3D.IDENTITY
+	copy.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)  # zuerst das Gesicht, die Kamera steht hinter dem Rücken
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)

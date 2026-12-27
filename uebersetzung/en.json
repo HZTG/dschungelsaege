@@ -475,6 +475,7 @@
 "%d Pkt": "%d pts",
 "%d Plätze mehr": "%d more slots",
 "%d Punkte": "%d points",
+"1 Punkt": "1 point",
 "%d Schläge": "%d hits",
 "Hier liegt noch etwas": "Something is still buried here",
 "%d Seiten fehlen noch": "%d pages still missing",
@@ -2625,7 +2626,7 @@
 "HOLZFÄLLER-VIERTEL": "LUMBERJACK QUARTER",
 "HOLZFÄLLER-WÜRFEL": "LUMBERJACK DICE",
 "HOLZHOF": "LUMBER YARD",
-"HOLZLAGER  %d / %d": "WOOD STORE  %d / %d",
+"HOLZLAGER  %d / %d": "WOOD STORAGE  %d / %d",
 "HOLZLASTER\nHolz hier abgeben": "LOG TRUCK\nDrop off wood here",
 "HOLZPREISE": "WOOD PRICES",
 "HOLZRAUSCH": "WOOD RUSH",
@@ -5870,7 +5871,7 @@
 "Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.": "This is where you drop off your wood. Chop a few trees first, then run into the circle again.",
 "\nab Zone %d": "\nfrom zone %d",
 "WERKSTATT": "WORKSHOP",
-"HOLZLAGER": "WOOD STORE",
+"HOLZLAGER": "WOOD STORAGE",
 "MARKTHALLE": "MARKET HALL",
 "WERKBANK": "WORKBENCH",
 "SCHUBKARREN": "WHEELBARROWS",
@@ -14755,5 +14756,9 @@
 "Fällt dicke Bäume. Manchmal reißt einer junge Bäume mit um.": "Chop thick trees. Sometimes one takes young trees down with it.",
 "Sie steht neben der Bühne am Lagerfeuer.": "It stands next to the stage at the campfire.",
 "Früchte fallen aus Baumkronen.": "Fruit falls from the treetops.",
-"Das ist neu in Zone %d:": "New in zone %d:"
+"Das ist neu in Zone %d:": "New in zone %d:",
+"seltene": "rare",
+"epische": "epic",
+"legendäre": "legendary",
+"Pilze": "Mushrooms"
 }

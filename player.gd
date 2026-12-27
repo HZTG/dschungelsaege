@@ -744,6 +744,11 @@ func schlaeft() -> bool:
 	return stille > NICKT
 
 
+## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
+func _faehrt_mit() -> bool:
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
+
+
 func _update_visuals(delta: float) -> void:
 	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
 	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
@@ -815,8 +820,9 @@ func _update_visuals(delta: float) -> void:
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
-	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
-		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
+	if _faehrt_mit():
+		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -902,16 +908,20 @@ func _update_visuals(delta: float) -> void:
 		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
 		if kapi:
 			kapi.position.y = (model.position.y - ride_y) * 0.4
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
+	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
+		arm_l.rotation.x = 1.2
+	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
+		model.position.y = -0.42
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -1000,7 +1010,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -1024,9 +1034,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 				pool = ["sitzen"]
 			idle_kind = pool[randi() % pool.size()]
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
@@ -1055,8 +1065,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
 			hx = -0.2
 		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
-			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.45, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.35, w)
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, 1.45, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
 			model.position.y = lerpf(model.position.y, -0.46, w)

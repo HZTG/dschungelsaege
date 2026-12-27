@@ -767,9 +767,9 @@ func _talent(k: String) -> Dictionary:
 		lock = "Erst %s lernen" % main.TALENTS[main.TALENT_REQ[k]].name
 	var kosten: int = main.talent_cost(k)
 	var jd := _jetzt_danach(t.desc, main.tal(k))
-	return {"id": "t_" + k, "vorher": jd[0], "nachher": jd[1], "kosten": [[main.icon_tex("ur_blatt"), "%d Punkte" % kosten, main.talent_points() >= kosten]], "knopf": "LERNEN",
+	return {"id": "t_" + k, "vorher": jd[0], "nachher": jd[1], "kosten": [[main.icon_tex("ur_blatt"), ("1 Punkt" if kosten == 1 else "%d Punkte" % kosten), main.talent_points() >= kosten]], "knopf": "LERNEN",
 		"statt": "t_" + str(main.TALENT_REQ.get(k, "")), "icon": main.TALENT_ICON[k], "name": t.name, "stufe": main.tal(k), "max": int(t.max), "effekt": "%s pro Stufe" % t.desc,
-		"farbe": Color(1.0, 0.78, 0.2), "lock": lock, "kann": main.talent_points() >= kosten, "preis": "%d Punkte" % kosten,
+		"farbe": Color(1.0, 0.78, 0.2), "lock": lock, "kann": main.talent_points() >= kosten, "preis": ("1 Punkt" if kosten == 1 else "%d Punkte" % kosten),
 		"fehlt": "" if main.talent_points() >= kosten else "Zu wenig Punkte", "kaufen": func(): main.req_talent.rpc_id(1, k)}
 
 

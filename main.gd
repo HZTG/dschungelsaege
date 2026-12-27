@@ -869,6 +869,10 @@ func _ready() -> void:
 			var fz: Node = load("res://fern_zweit.gd").new()
 			fz.main = self
 			add_child(fz)
+		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
+			var kz: Node = load("res://koop_zweit.gd").new()
+			kz.main = self
+			add_child(kz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -2297,10 +2301,13 @@ func _warp(a: float, d: float) -> float:
 	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
 
 
+## Mit 3 Schritten steht die Welt (Bäume, Hecken): außen liegt das bis zu 75 m neben dem, was _dist_c dort misst. Wer danach wieder mit _dist_c rechnet, nimmt GENAU
+const GENAU := 20
+
 ## Weltpunkt in Richtung a mit Zonen-Abstand q
-func _at_q(a: float, q: float) -> Vector3:
+func _at_q(a: float, q: float, schritte := 3) -> Vector3:
 	var d := q
-	for k in 3:
+	for k in schritte:
 		d = q / _warp(a, d)
 	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
 
@@ -8323,7 +8330,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				m.cd = 3.0
 			return
 		"wander":
-			if is_night() and not m.hold:
+			if is_night() and not m.hold and float(m.get("heim", 0.0)) <= 0.0:  # weit geworfen: erst nach Hause, sonst schlief er in der fremden Zone ein
 				m.state = "sleep"
 				return
 			if m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0:
@@ -8391,7 +8398,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
 	if heimweg:
 		speed = 11.0
-		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
+		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0), GENAU) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
@@ -8399,7 +8406,7 @@ func _monkey_step(i: int, dt: float) -> void:
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
 	mq = _dist_c(m.pos)
 	if not heimweg and (mq < bb.x or mq > bb.y):
-		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
+		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y), GENAU) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
@@ -15045,6 +15052,13 @@ func _shot() -> void:
 			await formen.pruefe(po[0])
 			continue
 		await get_tree().create_timer(1.2).timeout
+		if touch and "--fingermess" in args:  # Runde 210: lässt sich am Handy alles antippen, was man sieht?
+			for loch in [50.0, 0.0]:
+				rand_setzen(Vector2(loch, 0), Vector2.ZERO)
+				await get_tree().create_timer(0.4).timeout
+				for z in touch._tippbare_messen(po[0]):
+					print("FINGER ", z)
+			print("FINGER fertig ", po[0], " ", touch.lage())
 		var im := get_viewport().get_texture().get_image()
 		if im:
 			im.save_png("user://snap_%s.png" % po[0])
