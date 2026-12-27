@@ -6,6 +6,7 @@ extends RefCounted
 ## - Ferne Bäume zeichnen ohne "discard": sonst rechnet der Handy-Grafikchip jedes verdeckte Blatt mit aus.
 
 const FENSTER := 3.0
+const EILIG := 1.5   # Runde 210: unter 30 Bildern wird nicht so lange überlegt
 const AUFL := [1.0, 0.85, 0.72, 0.6]
 const WEIT := [1.0, 0.95, 0.88, 0.8]
 const AUFL_STUFE := [0.5, 0.65, 0.8, 1.0]      # Anteil der echten Bildpunkte je Grafik-Stufe ...
@@ -66,7 +67,7 @@ func tick(delta: float, aktiv: bool) -> void:
 		return
 	zeit += minf(delta, 0.1)  # ein einzelner langer Hänger ist kein Dauer-Lag
 	bilder += 1
-	if zeit < FENSTER:
+	if zeit < (EILIG if bilder < zeit * 30.0 else FENSTER):
 		return
 	var fps := bilder / zeit
 	var dauer := zeit
@@ -124,6 +125,7 @@ func _setze(q: int, spar: int) -> void:
 	else:
 		sicht()
 		main.get_viewport().scaling_3d_scale = aufloesung()
+		nachbild()
 	main._save_settings()
 
 
@@ -132,6 +134,14 @@ func aufloesung() -> float:
 	var hoehe := maxf(1.0, minf(main.get_window().size.x, main.get_window().size.y))
 	var scharf := clampf(float(main.cfg.schaerfe), 50.0, 100.0) / 100.0
 	return clampf(minf(AUFL_STUFE[q], ZEILEN[q] / hoehe) * scharf * AUFL[clampi(int(main.cfg.spar), 0, 3)], 0.25, 0.99)  # nie genau 1, das braucht andere Zeichen-Formen (handyformen.gd)
+
+
+## Leuchten und Kantenglättung gehen über jeden Bildpunkt der Anzeige, auch bei kleiner Auflösung der Welt. Bei "Schön" gehen sie als Erstes, bevor es unscharf wird
+func nachbild() -> void:
+	var gut: bool = int(main.cfg.quality) >= 2
+	if main.env_res:
+		main.env_res.glow_enabled = gut and int(main.cfg.spar) < 2
+	main.get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if gut and int(main.cfg.spar) == 0 and main._pixel_size() == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
 ## So weit stehen Bäume
@@ -304,7 +314,7 @@ func selbsttest() -> Array:
 		lauf.call(1.0 / 60.0, 3400.0)]
 	if ist != [[0, 1], [0, 1], [0, 0], [0, 1], [0, 1], [0, 3], [1, 0]]:
 		f.append("handytempo Automatik " + str(ist))
-	if lauf.call(1.0 / 20.0, 4.0) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
+	if lauf.call(1.0 / 20.0, 2.4) != [0, 0] or lauf.call(1.0 / 60.0, 900.0) != [0, 0]:
 		f.append("handytempo springt hin und her")
 	_neu(0.0)
 	tick(2.0, true)  # ein einzelner Hänger
@@ -312,6 +322,9 @@ func selbsttest() -> Array:
 		tick(1.0 / 60.0, true)
 	if [int(main.cfg.quality), int(main.cfg.spar)] != [0, 0]:
 		f.append("handytempo: ein Hänger senkt die Grafik")
+	waehlen(3)
+	if lauf.call(1.0 / 15.0, 4.6) != [2, 3] or main.env_res and main.env_res.glow_enabled:
+		f.append("handytempo: bei 15 Bildern zu langsam %s" % str([main.cfg.quality, main.cfg.spar]))
 	waehlen(3)
 	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")

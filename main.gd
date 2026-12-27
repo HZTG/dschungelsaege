@@ -10618,6 +10618,8 @@ func _apply_settings() -> void:
 		vp.scaling_3d_scale = tempo.aufloesung()
 	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if mobile:
+		tempo.nachbild()
 	if pixel_rect:
 		pixel_rect.visible = ps > 1
 		(pixel_rect.material as ShaderMaterial).set_shader_parameter("pixel_size", float(ps))
