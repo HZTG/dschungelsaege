@@ -166,16 +166,7 @@ func _brett_kauf() -> void:
 			break
 	var preise: Array = _optionen().map(func(o): return float(o[0])).filter(func(x): return x > 0.0)
 	if not preise.is_empty() and main.money < preise.min():
-		var min_ := (uhr - nichts_t) / 60.0
-		if min_ >= 5.0:  # TEMP210
-			var nm := {"axt": main.tool_price(), "bag": main.bag_price(), "mill": main.mill_price()}
-			for k in main.UPGRADES:
-				if main.upg_lock(k) == "":
-					nm[k] = main.upg_price(k)
-			var sp: Array = preise.duplicate()
-			sp.sort()
-			print("SIMBOT KNAPP %.2f Std Zone %d seit %.1f min: %s da, lvl fehlt %d, cap %d tool %d bag %d mill %d, preise %s, namen %s" % [uhr / 3600.0, main.unlocked_zone, min_, main.fmt(main.money), main.lvl_fehlt(main.unlocked_zone + 1), main.up_cap(), main.tool_level, main.bag_level, main.mill_level, sp.slice(0, 6), nm])
-		nichts[main.unlocked_zone] = maxf(float(nichts.get(main.unlocked_zone, 0.0)), min_)
+		nichts[main.unlocked_zone] = maxf(float(nichts.get(main.unlocked_zone, 0.0)), (uhr - nichts_t) / 60.0)
 	else:
 		nichts_t = uhr
 
@@ -473,6 +464,7 @@ func _verkaufen() -> void:
 	warte += bd / _tempo() + 4.0
 	_spieler().global_position = best + Vector3(0, 1, 0)
 	lager_dran = not lager_dran
+	print("SIMBOT LADUNG %.2f Std Zone %d: %d Stämme %s, Lager braucht %d, Geld %s" % [uhr / 3600.0, main.unlocked_zone, int(main.carry.get(1, 0)), "INS LAGER" if lager_noetig > 0 and lager_dran else "verkauft", lager_noetig, main.fmt(main.money)])  # TEMP210
 	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
 		main.wood_store += int(main.carry.get(1, 0))
 		lager_noetig -= int(main.carry.get(1, 0))

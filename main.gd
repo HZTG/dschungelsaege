@@ -21545,9 +21545,9 @@ func _ensure_auftraege() -> void:
 	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	for i in auf.size():
 		if auf[i].k == "holz" and int(auf[i].z) < unlocked_zone - AUF_ALT and int(auf[i].have) == 0:  # so weit geht niemand mehr zurück
-			auf[i] = _new_auftrag()
+			auf[i] = _new_auftrag(auf)
 	while auf.size() < 3:
-		auf.append(_new_auftrag())
+		auf.append(_new_auftrag(auf))
 	prog.auf = auf
 	var today := _today()
 	var g: Dictionary = prog.get("gross", {})
@@ -21582,6 +21582,13 @@ func _auftraege_selbsttest() -> Array:
 	_ensure_auftraege()
 	if prog.auf.size() != 3 or int(prog.auf[0].get("z", 10)) < 8 or int(prog.auf[1].z) != 3 or int(prog.auf[2].n) != 9:
 		f.append("lieferungen %s" % [prog.auf])
+	for _i in 30:
+		prog.auf = []
+		_ensure_auftraege()
+		var holz: Array = prog.auf.filter(func(a): return a.k == "holz").map(func(a): return int(a.z))
+		if holz.any(func(z): return holz.count(z) > 1 or z < 8 or z > 10):
+			f.append("lieferungen wollen dasselbe Holz %s" % [holz])
+			break
 	if int(prog.gross.n) != 120 or int(prog.gross.have) != 60 or prog.pfad.has("s") or int(prog.pfad.got) != 1:
 		f.append("laufender Grossauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
 	_pfad_add(10.0)
@@ -21598,11 +21605,13 @@ func _auftraege_selbsttest() -> Array:
 	return f
 
 
-func _new_auftrag() -> Dictionary:
+## Runde 210: jede Lieferung will ein anderes Holz als die, die schon hängen (in Zone 1 und 2 gibt es dafür zu wenig Sorten)
+func _new_auftrag(da: Array) -> Dictionary:
 	if randf() < 0.6:
-		var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
-		return {"k": "holz", "z": z, "n": randi_range(4, 9), "have": 0}
-	return {"k": "item", "i": AUF_ITEMS[randi() % AUF_ITEMS.size()], "n": randi_range(2, 5), "have": 0}
+		var alle := range(maxi(1, unlocked_zone - 2), unlocked_zone + 1)
+		var frei := alle.filter(func(z): return not da.any(func(a): return a.k == "holz" and int(a.z) == z))
+		return {"k": "holz", "z": (alle if frei.is_empty() else frei).pick_random(), "n": randi_range(4, 9), "have": 0}
+	return {"k": "item", "i": AUF_ITEMS.filter(func(x): return x != "fisch" or baustellen.steht("teich")).pick_random(), "n": randi_range(2, 5), "have": 0}
 
 
 func auftrag_text(a: Dictionary) -> String:
@@ -21652,7 +21661,8 @@ func req_auftrag(i: int) -> void:
 		return
 	var lohn := auftrag_lohn(a)
 	money += lohn
-	prog.auf[i] = _new_auftrag()
+	prog.auf.remove_at(i)  # der fertige zählt nicht mehr als "hängt schon"
+	prog.auf.insert(i, _new_auftrag(prog.auf))
 	prog.stempel = int(prog.get("stempel", 0)) + 1
 	var msg := "Auftrag erledigt: %s! +%s Geld und ein Stempel (%d/%d)." % [auftrag_text(a), fmt(lohn), int(prog.stempel), STEMPEL_MAX]
 	if int(prog.stempel) >= STEMPEL_MAX:
