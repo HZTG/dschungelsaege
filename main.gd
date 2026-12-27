@@ -5319,6 +5319,7 @@ func _build_ui() -> void:
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
+	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
 	xb.theme_type_variation = "GhostButton"
 	xb.custom_minimum_size = Vector2(46, 46)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
