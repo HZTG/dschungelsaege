@@ -16,7 +16,8 @@ def e(r, g, b): return (r, g, b, 1.0)  # eigene Farbe
 def lin(r, g, b): return e(*[c ** 2.2 for c in (r, g, b)])
 STIEL = lin(0.4, 0.58, 0.24); HOLZ = lin(0.46, 0.33, 0.22); HOLZH = lin(0.62, 0.46, 0.3); CREME = lin(0.95, 0.9, 0.78)
 def w(a, r=1.0, h=0.0): return Vector((math.cos(a) * r, math.sin(a) * r, h))
-def fertig(z, name): out.append(z.obj(name, W))
+def fertig(z, name):  # Update 210: was keiner sieht, bleibt weg. "...Weit" ist dieselbe Form mit weniger Dreiecken für weiter hinten (unterholz.gd, nur Handy)
+    z.innen_weg(-0.35); out.append(z.obj(name, W)); out.append(z.obj_weit(name + "Weit", W, -0.35))
 def laub(n, m): return t(0.5 + 0.35 * min(max(m.z / 0.9, 0), 1) + 0.15 * max(n.z, 0) + random.uniform(-0.05, 0.05), 0.04)
 
 
@@ -25,7 +26,8 @@ z = Netz()
 for i in range(13):
     a = i * 2.399; r = 0.2 * math.sqrt(i / 13); p = w(a, r); h = random.uniform(0.28, 0.6); o = w(a + 1.4 + random.random(), 0.028)
     m = p + w(a, 0.08 + r * 0.3, h * 0.6); s = p + w(a, 0.24 + r * 0.6, h)
-    z.viereck(p - o, p + o, m + o * 0.8, m - o * 0.8, t(0.5)); z.tri(m - o * 0.8, m + o * 0.8, s, t(random.uniform(0.8, 1.0), 0.05))
+    z.fein = True; z.viereck(p - o, p + o, m + o * 0.8, m - o * 0.8, t(0.5)); z.tri(m - o * 0.8, m + o * 0.8, s, t(random.uniform(0.8, 1.0), 0.05)); z.fein = False
+    z.weit.append((p - o * 1.4, p + o * 1.4, s, t(0.66, 0.02)))
 fertig(z, "Gras")
 # ---- Farn: gebogene Wedel mit gezacktem Rand
 z = Netz()
@@ -35,10 +37,12 @@ for i in range(9):
     for k in range(6):
         s = k / 5; b = 0.17 * math.sin(min(1, s * 1.9 + 0.12) * math.pi / 2) * (1 - s ** 2.2)
         if alt is not None:
-            v = 0.55 + 0.4 * s
+            v = 0.55 + 0.4 * s; z.fein = True
             for sd, vv in ((1, v), (-1, v * 0.8)):
                 z.tri(alt, m, alt + q * sd * b * 1.25 + d * 0.13 + Vector((0, 0, -b * 0.3)), t(vv, 0.05))
                 z.tri(alt.lerp(m, 0.5), m, alt.lerp(m, 0.5) + q * sd * b * 1.1 + d * 0.13 + Vector((0, 0, -b * 0.3)), t(vv * 0.9, 0.05))
+                z.weit.append((alt, m, alt.lerp(m, 0.3) + q * sd * b * 1.2 + d * 0.13 + Vector((0, 0, -b * 0.3)), t(vv * 0.96, 0.05)))
+            z.fein = False
         alt = m.copy(); m = m + d * l / 5; d = (d + Vector((0, 0, -0.33))).normalized()
 fertig(z, "Farn")
 # ---- Busch: Klumpen mit Blattspitzen und Blüten-Tupfen
@@ -100,7 +104,11 @@ fertig(z, "Orchidee")
 def pilz(name, glanz):
     z = Netz()
     for (x, y, s) in [(0, 0, 1.0), (0.2, 0.1, 0.62), (-0.14, 0.17, 0.46)]:
-        st = lin(0.8, 0.84, 1.0) if glanz else CREME
+        st = lin(0.8, 0.84, 1.0) if glanz else CREME; g = Netz()
+        g.loft([g.ring((x, y, 0), 0.07 * s, 3), g.ring((x, y, 0.3 * s), 0.045 * s, 3)], st, False)
+        g.loft([g.ring((x, y, h * s), r * s, 6) for r, h in [(0.17, 0.28), (0.2, 0.33), (0.14, 0.43)]], lambda m: t(0.7 + 0.3 * min(1, (m.z / s - 0.28) / 0.16)))
+        g.loft([g.ring((x, y, 0.3 * s), 0.05 * s, 6), g.ring((x, y, 0.28 * s), 0.17 * s, 6)], (0.8, 0.9, 1.0, G) if glanz else lin(0.78, 0.66, 0.52), False)
+        z.weit += g.weit; z.fein = True
         z.loft([z.ring((x, y, 0), 0.07 * s, 6), z.ring((x, y, 0.3 * s), 0.045 * s, 6)], st, False)
         prof = [(0.17, 0.28), (0.2, 0.33), (0.15, 0.42), (0.06, 0.47)]
         z.loft([z.ring((x, y, h * s), r * s, 8) for r, h in prof], lambda m: t(0.7 + 0.3 * min(1, (m.z / s - 0.28) / 0.16)))
@@ -109,6 +117,8 @@ def pilz(name, glanz):
             a = k * 2.4; r = 0.06 + 0.02 * k; m = Vector((x, y, 0)) + w(a, r * s, (0.475 - 1.6 * r * r * 1.6) * s); ri = z.ring(m, 0.024 * s, 4, achse=w(a, 0.6, 1))
             c = (0.85, 1.0, 1.0, G) if glanz else CREME
             z.tri(ri[0], ri[1], ri[2], c); z.tri(ri[0], ri[2], ri[3], c)
+            if k < 3 and s > 0.6: z.weit.append((ri[0], ri[1], ri[2] * 0.5 + ri[3] * 0.5, c))
+        z.fein = False
     fertig(z, name)
 pilz("Pilz", False); pilz("Leuchtpilz", True)
 
@@ -207,7 +217,9 @@ for i in range(3):
     c = pfad[-1] + w(a, mx, 0.12)     # Mitte der Schnecke
     for k in range(13):
         b = math.pi - k / 12 * TAU * 1.45; r = mx * (1 - k / 12 * 0.78); pfad.append(c + w(a, math.cos(b) * r, math.sin(b) * r))
-    z.rohr(pfad, [0.055 - 0.035 * k / 17 for k in range(18)], 5, lambda m: t(0.62 + 0.3 * min(1, m.z / 1.9), 0.04))
+    dick = [0.055 - 0.035 * k / 17 for k in range(18)]; farbe = lambda m: t(0.62 + 0.3 * min(1, m.z / 1.9), 0.04)
+    z.fein = True; z.rohr(pfad, dick, 5, farbe); z.fein = False
+    teil = [0, 2, 4] + list(range(6, 18, 2)) + [17]; g = Netz(); g.rohr([pfad[k] for k in teil], [dick[k] * 1.1 for k in teil], 3, farbe, False); z.weit += g.weit
     for k in (1, 2, 3, 4):
         z.blatt(pfad[k], w(a + 1.7 * k, 1, 0.35), 0.34, 0.15, t(0.8 + 0.05 * k, 0.05), 0.25, 0.8, 1)
     for k in (3, 6):

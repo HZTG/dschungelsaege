@@ -2736,14 +2736,14 @@ func _build_hain() -> void:
 ## Zaun rund um ein Quadrat (halbe Kante h) aus 2-m-Stücken in einem MultiMesh; ohne = Seite, die offen bleibt (0 vorn, 1 rechts, 2 hinten, 3 links)
 func _zaun_reihe(stueck: String, mitte: Vector3, h: float, parent: Node, ohne := -1) -> void:
 	var n := roundi(h)
-	var xf: Array[Transform3D] = []
-	for s in 4:
+	for s in 4:  # je Seite ein Stück: sonst zeichnet das Handy immer alle vier (22 000 Dreiecke)
 		if s == ohne:
 			continue
+		var xf: Array[Transform3D] = []
 		var b := Basis(Vector3.UP, -PI / 2.0 * s)
 		for k in n:
 			xf.append(Transform3D(b * Basis.from_scale(Vector3(h / n, 1, 1)), mitte + b * Vector3(-h + (k + 0.5) * 2.0 * h / n, 0, -h)))
-	_multi(glb_mesh(WELT149, stueck), xf, parent)
+		_multi(glb_mesh(WELT149, stueck), xf, parent)
 
 
 func _multi(mesh: Mesh, xf: Array[Transform3D], parent: Node) -> void:
@@ -2943,6 +2943,8 @@ func _build_trees() -> void:
 	for z in BAUM.size():
 		for k in [0, 2]:
 			baum_mesh[BAUM[z][k]] = glb_mesh("res://models/baeume.glb", BAUM[z][k])  # Blender: art/baeume.py
+			if mobile:
+				baum_mesh[BAUM[z][k] + "Weit"] = glb_mesh("res://models/baeume.glb", BAUM[z][k] + "Weit")  # für ferne Blöcke (handytempo.gd)
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
 	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
@@ -9284,6 +9286,8 @@ func toggle_build(ding := "") -> void:
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
+	if not build_mode and meld:
+		meld.zurueckziehen("BAU-MODUS:")
 	if build_mode:
 		open_overlay("")
 		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
@@ -10598,7 +10602,8 @@ func _apply_settings() -> void:
 	if sun:
 		sun.shadow_enabled = q > 0
 		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		# Runde 210: am Handy eine Schatten-Karte statt zwei. Die erste reichte nur 3 m weit (davor steht die Figur gar nicht) und zeichnete alles doppelt, jetzt gehört die ganze Karte einer
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 or mobile else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2 and not mobile
@@ -23498,6 +23503,10 @@ func _perf_knoten(x: Node, weit: float) -> void:
 	if x is MeshInstance3D:
 		var mi := x as MeshInstance3D
 		mi.set_meta("perf", true)
+		if mobile and mi.mesh is SphereMesh and mi.mesh.radial_segments == 64:  # Runde 210: ohne Angabe hat jede Kugel 4224 Dreiecke, auch eine Murmel
+			var fein := 16 if mi.mesh.radius * mi.global_basis.get_scale().x < 0.3 else 28
+			mi.mesh.radial_segments = fein
+			mi.mesh.rings = fein / 2
 		if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
 			mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
 		if mi.mesh and mi.visibility_range_end <= 0.0:

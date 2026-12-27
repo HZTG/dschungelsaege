@@ -298,7 +298,7 @@ func fill() -> void:
 			main._fill_overlay())
 		auf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if sucht:
-			ob.add_child(feld)
+			oben.add_child(feld)  # daneben statt darunter: sonst bleibt nur eine halbe Reihe Sachen im Bild
 		else:
 			feld.free()
 	else:
@@ -320,6 +320,7 @@ func fill() -> void:
 	var vk: Button = g.knopf(oben, tr("Alles verkaufen: %s Geld") % main.fmt(v[1]), int(v[0]) > 0, func(): main.uiw.req_alles.rpc_id(1, _behalten()))
 	vk.tooltip_text = tr("Was ein Schloss hat, behältst du.")
 	vk.custom_minimum_size.x = 260
+	vk.visible = not (main.mobile and sucht)
 	if sucht or not main.mobile:
 		g.reiter(ob, REITER, tab, func(i: int):
 			tab = i
