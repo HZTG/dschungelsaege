@@ -15,14 +15,18 @@ const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht de
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
+const LEUTE_S := 0.3                  # Mitspieler und Zuhörer öfter: sonst hing das Instrument kurz ohne seinen Spieler in der Luft
+
 var main: Node
 var an := false
 var saal: Node3D
 var licht: DirectionalLight3D
 var liste: Array = []
 var stelle := 0
+var leute_t := 0.0
 var innen: Transform3D
 var bogen: Node3D
+var draussen := {}                    # Runde 210, auf Tour: was dort schon im Wald stand und nicht zur Band gehört
 var masken := {}                      # Kamera -> wie sie vorher war
 
 
@@ -49,11 +53,30 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	umwelt.ambient_light_energy = 1.15
 	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	liste = []
+	draussen = {}
+	var band := [] if main.dorf.daheim() else _band()
 	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
 		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
+			if not band.is_empty() and not band.any(func(n): return n == g or n.is_ancestor_of(g)):
+				draussen[g] = true
 			_pruefen(g)
 			liste.append(g)
+	for n in _leute():   # wer noch weit weg ist, kommt vielleicht gleich angelaufen
+		liste.append_array(n.find_children("*", "GeometryInstance3D", true, false))
 	main.get_tree().node_added.connect(_dazu)
+
+
+## Mitspieler und Zuhörer: sie bewegen sich
+func _leute() -> Array:
+	return main.players_node.get_children().filter(func(p): return p != main.local_player) + main.funktionen.konzert.leute.map(func(f): return f.n)
+
+
+## Runde 210: Auf Tour steht die Bühne mitten im Wald, und das Publikum steht dort, wo hier die Kamera und die Notenbahn sind.
+## Dort kommt darum nur mit, was zur Band gehört.
+func _band() -> Array:
+	var fk: Node = main.funktionen
+	return ([main.sloth, main.dorf.fine, main.dorf.ronny, main.dorf.anker, main.players_node, main.jukebox if "jukebox" in main else null] + main.band.values() + main.dorf.podeste.values()
+			+ fk.bandsuche.oben.filter(func(f): return not f.is_empty()).map(func(f): return f.wurzel)).filter(func(n): return n is Node)
 
 
 func _bauen() -> void:
@@ -93,6 +116,12 @@ func ende() -> void:
 func tick(delta: float) -> void:
 	if not an or liste.is_empty():
 		return
+	leute_t += delta
+	if leute_t > LEUTE_S:
+		leute_t = 0.0
+		for n in _leute():
+			for g in n.find_children("*", "GeometryInstance3D", true, false):
+				_pruefen(g)
 	for i in mini(liste.size(), ceili(liste.size() * delta / RUNDE_S)):
 		stelle = (stelle + 1) % liste.size()
 		if is_instance_valid(liste[stelle]):
@@ -125,7 +154,7 @@ func gehoert(g: GeometryInstance3D) -> bool:
 		return false   # Sprechblasen bleiben draußen
 	if bogen != null and bogen.is_ancestor_of(g) or _bahn(g):
 		return true
-	if main.local_player and main.local_player.is_ancestor_of(g):
+	if draussen.has(g) or main.local_player and main.local_player.is_ancestor_of(g):
 		return false   # die eigene Figur stand immer vor der Bahn
 	var b: AABB = g.global_transform * g.get_aabb()
 	var fuss := _fuss(g, b.get_center())
@@ -171,6 +200,17 @@ func selbsttest() -> Array:
 	var alle: int = da.call(main)
 	if alle > 1500:
 		f.append("bandsaal: zu viel im Saal (%d)" % alle)
+	var gast: Node3D = main._spawn_player(78)   # Runde 210: jemand kommt mitten im Lied von weit her dazu
+	gast.global_position = main.dorf.anker_xf() * Vector3(-60, 0, 0)
+	ende()
+	start(cam, Environment.new())
+	var weit: int = da.call(gast)
+	gast.global_position = main.dorf.anker_xf() * Vector3(-4, 0, 3)
+	tick(LEUTE_S + 0.1)
+	if weit != 0 or da.call(gast) == 0:
+		f.append("bandsaal: wer dazukommt, ist unsichtbar (%d, %d)" % [weit, da.call(gast)])
+	gast.get_parent().remove_child(gast)
+	gast.queue_free()
 	ende()
 	saal.visible = false
 	if cam.cull_mask != maske or not main.sun.visible or da.call(main) != saal.find_children("*", "MeshInstance3D", true, false).size():
