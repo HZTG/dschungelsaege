@@ -59,7 +59,7 @@ func bauen() -> void:
 	lampen = StandardMaterial3D.new()
 	lampen.albedo_color = Color(1, 0.85, 0.55)
 	lampen.emission_enabled = true
-	lampen.emission = Color(1, 0.7, 0.3)
+	lampen.emission = Color(1, 0.42, 0.09)
 	lampen.emission_energy_multiplier = 0.2
 	for i in 11:
 		var l := MeshInstance3D.new()
@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		var nacht: bool = main.is_night()
 		schein.visible = nacht and fk.nah(f.node, 30.0)
-		lampen.emission_energy_multiplier = 2.6 if nacht else 0.2
+		lampen.emission_energy_multiplier = 1.3 if nacht else 0.2
 		var l: Array = f.liste()
 		var id := int(l[-1].id) if not l.is_empty() else 0
 		if id != neueste:

@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	for l in lichter:
 		(l as OmniLight3D).visible = nacht
 	for m in gluehen:
-		(m as StandardMaterial3D).emission_energy_multiplier = 2.2 if nacht else 0.3
+		(m as StandardMaterial3D).emission_energy_multiplier = 1.1 if nacht else 0.3
 
 
 func _mat(c: Color) -> StandardMaterial3D:
@@ -85,9 +85,9 @@ func _bauen() -> void:
 	for t in TORE:
 		_tor(root, mitte, t)
 	var glas := StandardMaterial3D.new()
-	glas.albedo_color = Color(1, 0.8, 0.4)
+	glas.albedo_color = Color(1, 0.7, 0.3)
 	glas.emission_enabled = true
-	glas.emission = Color(1, 0.7, 0.3)
+	glas.emission = Color(1.0, 0.42, 0.09)
 	gluehen.append(glas)
 	var lmesh: Mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
 	for p in platz_laternen():  # Laternen am Platzrand zwischen den Toren
