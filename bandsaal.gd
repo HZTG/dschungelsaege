@@ -18,6 +18,8 @@ const HANDY_TANZ := 2                 # am Handy tanzen im Saal nur so viele aus
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
+const JE_BILD := 12                   # so viele Teile von Leuten, die gerade laufen
+const LEUTE_WARTEN := 300
 const LEUTE_S := 0.3                  # Mitspieler und Zuhörer öfter: sonst hing das Instrument kurz ohne seinen Spieler in der Luft
 
 var main: Node
@@ -28,6 +30,8 @@ var liste: Array = []
 var stelle := 0
 var leute_nr := 0
 var leute_ort := {}                   # Figur -> wo sie beim letzten Nachsehen stand
+var leute_teile: Array = []
+var teil_ort := {}                    # Nummer vom Teil -> wo es beim letzten Nachsehen war
 var flach_warten: Array = []          # Runde 210: gezeichnet wird jede Figur mit einer Fläche statt einer je Farbe (netze.gd)
 var flach_baut := false
 var innen: Transform3D
@@ -60,12 +64,16 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	liste = []
 	leute_ort = {}
+	leute_teile = []
+	teil_ort = {}
 	draussen = {}
 	var daheim: bool = main.dorf.daheim()
-	var band := _stadt() if daheim else _band()
+	var stadt := _stadt()
+	var band := _band()
 	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
 		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
-			if band.any(func(n): return n == g or n.is_ancestor_of(g)) == daheim:
+			var in_ihr := func(n): return n == g or n.is_ancestor_of(g)
+			if stadt.any(in_ihr) or not daheim and not band.any(in_ihr):
 				draussen[g] = true
 			_pruefen(g)
 			if not draussen.has(g) and not (main.local_player and main.local_player.is_ancestor_of(g)):  # die kommen nie dazu
@@ -134,18 +142,25 @@ func tick(delta: float) -> void:
 	if not flach_baut and not flach_warten.is_empty():
 		_flach_naechstes()
 	var leute := _leute()
-	for i in mini(leute.size(), ceili(leute.size() * delta / LEUTE_S)):  # Runde 210: reihum, alle auf einmal hielten das Bild bis zu 9 ms an
+	for i in mini(leute.size(), ceili(leute.size() * delta / LEUTE_S)):  # Runde 210: reihum und in Stücken, alle auf einmal hielten das Bild bis zu 9 ms an
 		leute_nr = (leute_nr + 1) % leute.size()
 		var n: Node3D = leute[leute_nr]
 		if n.global_position.distance_squared_to(leute_ort.get(n, Vector3.INF)) < 0.001:
 			continue   # sitzt noch da, wo es saß
-		leute_ort[n] = n.global_position
-		for g in n.find_children("*", "GeometryInstance3D", true, false):
+		if leute_teile.size() < LEUTE_WARTEN:
+			leute_ort[n] = n.global_position
+			leute_teile.append_array(n.find_children("*", "GeometryInstance3D", true, false))
+	for i in mini(leute_teile.size(), JE_BILD):
+		var g = leute_teile.pop_back()
+		if is_instance_valid(g):
 			_pruefen(g)
 	for i in mini(liste.size(), ceili(liste.size() * delta / RUNDE_S)):
 		stelle = (stelle + 1) % liste.size()
-		if is_instance_valid(liste[stelle]) and not _steht(liste[stelle]):
-			_pruefen(liste[stelle])
+		var g = liste[stelle]
+		if not is_instance_valid(g) or not g.is_inside_tree() or g.global_position.distance_squared_to(teil_ort.get(g.get_instance_id(), Vector3.INF)) < 0.0025:
+			continue   # Runde 210: was sich nicht rührt, muss man nicht noch einmal ausrechnen
+		teil_ort[g.get_instance_id()] = g.global_position
+		_pruefen(g)
 	if stelle == 0:
 		liste = liste.filter(func(g): return is_instance_valid(g))
 
@@ -269,7 +284,8 @@ func selbsttest() -> Array:
 	start(cam, Environment.new())
 	var weit: int = da.call(gast)
 	gast.global_position = main.dorf.anker_xf() * Vector3(-4, 0, 3)
-	tick(LEUTE_S + 0.1)
+	for i in 40:
+		tick(LEUTE_S)
 	if weit != 0 or da.call(gast) == 0:
 		f.append("bandsaal: wer dazukommt, ist unsichtbar (%d, %d)" % [weit, da.call(gast)])
 	gast.get_parent().remove_child(gast)

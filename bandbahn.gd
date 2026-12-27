@@ -76,6 +76,7 @@ func bauen(eigen: bool) -> void:
 		if eigen and not main.mobile:
 			var l: Label3D = fk.schild(kn, TASTEN[k], Vector3(0, 0.098, 0.0), 44, Color(0.25, 0.14, 0.06), 0.0)
 			l.rotation.x = -PI / 2.0
+			l.set_meta("schrift_frei", true)  # Runde 210: sonst klebt schrift.gd nach kurzer Zeit ein weißes Kärtchen auf jeden Knopf
 		var st := MeshInstance3D.new()
 		var bx := BoxMesh.new()
 		bx.size = Vector3(0.3, 0.004, HINTEN - 0.1)
