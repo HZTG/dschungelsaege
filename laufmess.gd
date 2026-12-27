@@ -300,3 +300,90 @@ func tasten() -> void:
 		await _druecken(KEY_M)
 		print("TASTE textfeld: '%s' Fenster '%s' schreibt %s" % [feld.text, main.overlay_kind, feld.is_editing()])
 	print("TASTE fertig")
+
+
+# ---------------------------------------------------------------- Selbsttest
+
+func selbsttest() -> Array:
+	var f := []
+	p = main.local_player
+	var ort0 := p.global_position
+	var yaw0: float = p.yaw
+	var meta0 := p.has_meta("reel")
+	p.set_meta("reel", true)
+	p.set_physics_process(false)
+	var wo := Vector3(0, 90, 0) + ort0
+	var bau := StaticBody3D.new()
+	for k in [[Vector3(8, 1, 8), Vector3(0, -0.5, 0)], [Vector3(8, 0.35, 2), Vector3(0, 0.175, -3)], [Vector3(8, 0.7, 2), Vector3(0, 0.35, 3)]]:
+		var form := CollisionShape3D.new()
+		form.shape = BoxShape3D.new()
+		form.shape.size = k[0]
+		form.position = k[1]
+		bau.add_child(form)
+	main.add_child(bau)
+	bau.global_position = wo
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("sprint")
+	Input.action_press("move_forward")
+	_lauf(wo + Vector3(0, 0.05, 0), Vector3.FORWARD, 2.6)
+	if absf(p.global_position.y - wo.y - 0.35) > 0.1:
+		f.append("gehen: kommt die Stufe nicht hoch (%.2f)" % (p.global_position.y - wo.y))
+	_lauf(wo + Vector3(0, 0.05, 0), Vector3.BACK, 2.6)
+	if p.global_position.y - wo.y > 0.1:
+		f.append("gehen: läuft über eine hohe Kiste (%.2f)" % (p.global_position.y - wo.y))
+	p.lauf = Vector2.ZERO
+	p.global_position = wo + Vector3(0, 0.02, 0)
+	p.yaw = 0.0
+	for i in 13:
+		p._local_move(DT)
+	if Vector2(p.velocity.x, p.velocity.z).length() < p.WALK * 0.95:
+		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo")
+	Input.action_release("move_forward")
+	for i in 13:
+		p._local_move(DT)
+	if Vector2(p.velocity.x, p.velocity.z).length() > 0.1:
+		f.append("gehen: rutscht nach")
+	p.global_position = wo + Vector3(0, 0.08, 0)
+	p.velocity = Vector3(0, -2, 0)
+	p.sprung_t = p.SPRUNG_S  # Leertaste kurz vor der Landung
+	var hoch := false
+	for i in 12:
+		p._local_move(DT)
+		hoch = hoch or p.velocity.y > 3.0
+	if not hoch:
+		f.append("gehen: Sprung kurz vor der Landung geht verloren")
+	bau.queue_free()
+	p.global_position = ort0
+	p.velocity = Vector3.ZERO
+	p.yaw = yaw0
+	p.set_physics_process(true)
+	if not meta0:
+		p.remove_meta("reel")
+	if not main.mobile:
+		f.append_array(_fenster_tasten())
+	return f
+
+
+## Mit offenem Fenster ändert keine Spieltaste die Figur, und gehaltenes Esc klappt nicht auf und zu
+func _fenster_tasten() -> Array:
+	var f := []
+	main.open_overlay("team")
+	var e := InputEventKey.new()
+	e.pressed = true
+	for t in [KEY_V, KEY_H]:
+		e.physical_keycode = t
+		var vor := [p.first_person, p.riding]
+		p._unhandled_input(e)
+		if [p.first_person, p.riding] != vor:
+			f.append("tasten: %s wirkt hinter dem Fenster" % OS.get_keycode_string(t))
+	e.physical_keycode = KEY_ESCAPE
+	e.echo = true
+	main._unhandled_input(e)
+	if main.overlay_kind != "team":
+		f.append("tasten: gehaltenes Esc macht das Fenster zu")
+	e.echo = false
+	main._unhandled_input(e)
+	if main.overlay_kind != "":
+		f.append("tasten: Esc macht das Fenster nicht zu")
+	return f

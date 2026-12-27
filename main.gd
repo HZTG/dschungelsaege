@@ -11697,6 +11697,11 @@ func _selftest() -> void:
 			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
+		var geh: Node = load("res://laufmess.gd").new()  # Runde 211: Stufen, Anlaufen, Sprung, Tasten hinter Fenstern
+		geh.main = self
+		add_child(geh)
+		fails.append_array(await geh.selbsttest())
+		geh.queue_free()
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
