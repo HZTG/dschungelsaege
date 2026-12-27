@@ -1682,17 +1682,25 @@ func _build_world() -> void:
 	fireflies.initial_velocity_min = 0.1
 	fireflies.initial_velocity_max = 0.5
 	fireflies.local_coords = false
-	var fm := SphereMesh.new()
-	fm.radius = 0.05
-	fm.height = 0.1
-	fm.radial_segments = 6
-	fm.rings = 3
+	var fm := QuadMesh.new()  # Runde 210: weicher Lichtpunkt statt eckigem Klotz, dicht vor der Kamera durchsichtig
+	fm.size = Vector2(0.3, 0.3)
+	var punkt := GradientTexture2D.new()
+	punkt.width = 32
+	punkt.height = 32
+	punkt.fill = GradientTexture2D.FILL_RADIAL
+	punkt.fill_from = Vector2(0.5, 0.5)
+	punkt.fill_to = Vector2(1.0, 0.5)
+	punkt.gradient = Gradient.new()
+	punkt.gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.35, 1.0])
+	punkt.gradient.colors = PackedColorArray([Color(1, 1, 0.75), Color(0.9, 1, 0.45), Color(0.6, 0.85, 0.2, 0.35), Color(0.4, 0.7, 0.1, 0)])
 	var fmat := StandardMaterial3D.new()
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fmat.albedo_color = Color(0.8, 1, 0.35)
-	fmat.emission_enabled = true
-	fmat.emission = Color(0.7, 1, 0.3)
-	fmat.emission_energy_multiplier = 4.0
+	fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	fmat.albedo_texture = punkt
+	fmat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	fmat.distance_fade_min_distance = 1.0
+	fmat.distance_fade_max_distance = 3.0
 	fm.material = fmat
 	fireflies.mesh = fm
 	var fc := Curve.new()
@@ -4094,6 +4102,7 @@ var chips_pool: Array = []
 var chips_i := 0
 var chips_mats := {}
 var chips_mesh: BoxMesh
+var tropf_mesh: SphereMesh
 const CHIPS_N := 14
 
 func chips(pos: Vector3, c: Color, amount := 10) -> void:
@@ -4102,9 +4111,15 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 	if chips_mesh == null:
 		chips_mesh = BoxMesh.new()
 		chips_mesh.size = Vector3(0.12, 0.06, 0.18)
+		tropf_mesh = SphereMesh.new()
+		tropf_mesh.radius = 0.05
+		tropf_mesh.height = 0.17
+		tropf_mesh.radial_segments = 5
+		tropf_mesh.rings = 2
+	var nass := ist_wasser(c)
 	var key := c.to_html()
 	if not chips_mats.has(key):
-		chips_mats[key] = _mat(c.lightened(0.15))
+		chips_mats[key] = _mat(Color.from_hsv(c.h, minf(1.0, c.s * 1.5), c.v) if nass else c.lightened(0.15))
 	var p: CPUParticles3D
 	if chips_pool.size() < CHIPS_N:
 		p = CPUParticles3D.new()
@@ -4117,8 +4132,7 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 		p.initial_velocity_min = 3.0
 		p.initial_velocity_max = 6.0
 		p.gravity = Vector3(0, -14, 0)
-		p.angular_velocity_min = -400.0
-		p.angular_velocity_max = 400.0
+		p.scale_amount_curve = _chips_kurve()
 		p.set_meta("perf", true)
 		add_child(p)
 		chips_pool.append(p)
@@ -4130,8 +4144,26 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 			return
 	p.amount = clampi(amount, 1, 40)
 	p.material_override = chips_mats[key]
+	p.mesh = tropf_mesh if nass else chips_mesh
+	p.particle_flag_align_y = nass  # Tropfen fliegen mit der Spitze voran, Späne wirbeln
+	p.angular_velocity_max = 0.0 if nass else 400.0
+	p.angular_velocity_min = -p.angular_velocity_max
 	p.global_position = pos
 	p.restart()
+
+
+## Runde 210: Wasser und Schnee spritzen als Tropfen statt als Holzspäne (hellblau bis weiß, an der Farbe erkannt)
+static func ist_wasser(c: Color) -> bool:
+	return c.b > 0.9 and c.b >= c.g and c.g >= c.r and c.b > c.r + 0.04
+
+
+## Späne und Tropfen werden am Ende klein, statt auf einmal weg zu sein
+static func _chips_kurve() -> Curve:
+	var k := Curve.new()
+	k.add_point(Vector2(0, 1))
+	k.add_point(Vector2(0.6, 1))
+	k.add_point(Vector2(1, 0.1))
+	return k
 
 
 ## Zahl fliegt hoch und verblasst (Vorrat in hackgefuehl.gd)

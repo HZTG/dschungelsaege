@@ -32,10 +32,11 @@ varying vec3 flach_n;
 #endif
 
 // Jahreszeit je Laub (h = INSTANCE_CUSTOM): Bambus, Farn und Banane (Ebene 2) werden höchstens grüngelb, nie orange.
-// Leuchtende Bäume (Kristall, Mondpilz, Glut, Stern) kennen keinen Herbst, sie behalten ihre Farbe.
+// Nadeln (Ebene 1) färben sich kaum. Leuchtende Bäume (Kristall, Mondpilz, Glut, Stern) kennen keinen Herbst, sie behalten ihre Farbe.
 vec3 jahr(vec4 h) {
 	vec3 j = h.g > 0.01 ? vec3(1.0) : tint.rgb;
-	if (abs(h.r - 0.25) < 0.05) { j.r = min(j.r, j.g * 2.2); }
+	if (abs(h.r - 0.125) < 0.05) { j = mix(j, vec3(1.0), 0.75); }
+	if (abs(h.r - 0.25) < 0.05) { j.r = min(j.r, j.g * 1.7); }
 	return j;
 }
 

@@ -129,6 +129,9 @@ func selbsttest() -> Array:
 	hof.node.visible = sicht
 	if modul != "" or main._flat(ziel).distance_to(main._flat(hof.node.global_position)) > 0.1:
 		f.append("wegvogel: fliegt nicht zum neuen Ort")
+	for nm in ["Vogel", "Fluegel"]:
+		if main.glb_mesh("res://models/wegvogel.glb", nm) == null:
+			f.append("wegvogel: Modell %s fehlt" % nm)
 	aus()
 	ziel = alt[0]
 	t = alt[1]
