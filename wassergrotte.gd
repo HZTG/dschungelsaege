@@ -12,6 +12,7 @@ const TON_R := 6.2
 const STIMMUNG := [0.75, 0.84, 1.0, 1.125, 1.335]
 const FEST_S := 32.0
 const FARBE := [Color(0.45, 1.0, 0.9), Color(0.85, 0.55, 1.0)]
+const MOOS := [Color(0.31, 0.6, 0.36), Color(0.55, 0.35, 0.63)]
 const STRAHL := """
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
@@ -97,6 +98,8 @@ func bauen(k: int) -> void:
 	if headless:
 		return
 	n.visible = false
+	fels.set_shader_parameter("moos", MOOS[k])
+	_teil(n, "GBoden%d" % k, Vector3.ZERO, 0.0, fels)  # flache Steine und Moos auf dem Boden
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1960 + k
 	for g in 3:
