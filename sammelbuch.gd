@@ -75,7 +75,7 @@ func fuellen(o: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", ABSTAND)
 	main._card(o).add_child(grid)
 	rand.clear()
-	for e in liste:
+	for e in liste.filter(func(x): return hat(x[0])) + liste.filter(func(x): return not hat(x[0])):  # Gefundenes zuerst, am Anfang sah man nur Fragezeichen
 		_feld(grid, e, feld)
 	zeigen(gewaehlt)
 	g.glaetten(fest)
@@ -180,6 +180,8 @@ func selbsttest() -> Array:
 	if fest == null or rand.size() != main.book_entries().size():
 		f.append("sammelbuch: Fenster leer")
 	else:
+		if rand.keys()[0] != "holz_3":
+			f.append("sammelbuch: Gefundenes steht nicht oben")
 		zeigen("holz_3")
 		if name_.text != main.ZONES[3].wood or bild.texture != main.icon_tex("ha_3"):
 			f.append("sammelbuch: Antippen zeigt %s" % name_.text)

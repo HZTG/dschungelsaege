@@ -181,6 +181,7 @@ for i in range(36): bahn_(tuple(P(i * 10, 2.83))[:2], tuple(P(i * 10 + 10, 2.83)
 scheibe(n, .81, .5, 16, W)
 for w in range(30, 390, 60): stange(n, P(w, 3.5, .02), P(w, 3.35, 3.3), .09, HOLZ); n.kugel(P(w, 3.35, 3.35), .14, 7, 4, GOLD)
 dach(n, 3.4, 4.9, 3.75, 18, GRUEN, CREME, .3); n.kugel((0, 0, 4.95), .2, 8, 5, GOLD)
+brett(n, (0, 3.88, 3.2), X, Z, (1.9, .5, .07), HOLZ); brett(n, (0, 3.93, 3.2), X, Z, (1.74, .36, .05), DUNKEL)  # Schild vor der Dachkante, die Schrift steckte im Stoff
 fertig(n, "MiniTisch")
 def haus(nr, w, d):
     n = neu(71 + nr); brett(n, (0, 0, .07), X, Y, (.3, .22, .14), w)
