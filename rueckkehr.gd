@@ -595,7 +595,7 @@ func selbsttest() -> Array:
 			f.append("heute %s nach %s" % [ziele(), war_])
 		for a in jetzt:
 			arten[a] = true
-	if arten.size() < 5 + mini(5, bunte().size() + 1):
+	if arten.size() < 4 + mini(5, bunte().size() + 1):  # in der Probe gibt es "baeume" nie (Zone steht)
 		f.append("heute immer dasselbe %s" % [arten.keys()])
 	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
 	_host()
