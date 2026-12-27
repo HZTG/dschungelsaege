@@ -400,8 +400,9 @@ static func _echt(m: Node, k: String, wo: Callable) -> void:
 		for i in 3:
 			for b: Button in m.overlay_body.find_children("*", "Button", true, false):
 				if m.overlay_kind == "wappen" and b.text.contains("Flagge malen"):
+					var mitte := b.get_global_rect().get_center()  # vorher merken: das neue Fenster löscht den Knopf
 					for an in [true, false]:
-						_finger(m, b.get_global_rect().get_center(), an)
+						_finger(m, mitte, an)
 						await warte.call(0.2)
 					await warte.call(0.6)
 					break
