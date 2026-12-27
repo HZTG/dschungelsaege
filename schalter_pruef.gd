@@ -3,9 +3,9 @@ extends Node
 ## verstellt, dazwischen ein Foto oder eine Messung. Bild-Schalter müssen das Bild deutlich mehr ändern als das bloße Warten (Wind, Licht).
 ## Druckt SCHALTER-Zeilen und legt je Bild-Schalter snap_schalter_NAME.png ab: links vorher, rechts nachher.
 
-## [Name, Wert davor, Wert danach, nur "pc" oder "handy" ("" = beide)]
+## [Name, Wert davor, Wert danach, nur "pc" oder "handy" ("" = beide), Ausschnitt des Bildes, auf den es ankommt (sonst das ganze)]
 const BILDER := [["view", 60.0, 300.0, "pc"], ["fov", 60.0, 100.0, ""], ["pixel", 0, 3, ""], ["schaerfe", 100.0, 50.0, "pc"], ["quality", 2, 0, ""],
-	["hud", 0.7, 1.4, ""], ["kompass", 0.8, 2.0, ""], ["farb", 0, 2, ""], ["minikarte", true, false, "pc"], ["show_fps", false, true, "pc"], ["knopf", 80.0, 130.0, "handy"], ["zoom", 2.5, 8.0, ""]]
+	["hud", 0.7, 1.4, ""], ["kompass", 0.8, 2.0, "", Rect2(0.2, 0, 0.6, 0.08)], ["farb", 0, 2, ""], ["minikarte", true, false, "pc", Rect2(0.86, 0.76, 0.13, 0.22)], ["show_fps", false, true, "pc", Rect2(0.85, 0.01, 0.12, 0.05)], ["knopf", 80.0, 130.0, "handy"], ["zoom", 2.5, 8.0, ""]]
 const WARTE := 2.5
 const MAL := 1.5
 
@@ -37,11 +37,12 @@ func _ready() -> void:
 		await _s(WARTE)
 		var a := await _foto()
 		await _s(WARTE)
-		var ruhe := _anders(a, await _foto())
+		var wo: Rect2 = b[4] if b.size() > 4 else Rect2(0, 0, 1, 1)
+		var ruhe := _anders(a, await _foto(), wo)
 		main._set_cfg(b[0], b[2])
 		await _s(WARTE)
 		var z := await _foto()
-		var neu := _anders(a, z)
+		var neu := _anders(a, z, wo)
 		_sag(b[0], neu > ruhe * MAL and neu > 0.0004, "Bild %.4f anders, ohne Verstellen %.4f" % [neu, ruhe])
 		var beide := Image.create(a.get_width() * 2, a.get_height(), false, Image.FORMAT_RGB8)
 		beide.blit_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), Vector2i.ZERO)
@@ -106,21 +107,23 @@ func _foto() -> Image:
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
-	im.resize(800, 800 * im.get_height() / im.get_width(), Image.INTERPOLATE_LANCZOS)
 	return im
 
 
 ## Mittlerer Unterschied je Bildpunkt, 0 bis 1
-func _anders(a: Image, b: Image) -> float:
-	return float(a.compute_image_metrics(b, false).mean) / 255.0
+func _anders(a: Image, b: Image, wo: Rect2) -> float:
+	var r := Rect2i(wo.position * Vector2(a.get_size()), wo.size * Vector2(a.get_size()))
+	return float(a.get_region(r).compute_image_metrics(b.get_region(r), false).mean) / 255.0
 
 
 func _pegel() -> float:
 	var hoch := -200.0
+	var lang: Array = main.sfx.keys().filter(func(k): return not k in main.UMGEBUNG and not k.begins_with("bett_") and not k.begins_with("l_"))
+	lang.sort_custom(func(a, b): return main.sfx[a].get_length() > main.sfx[b].get_length())  # kurze Töne sind vorbei, bevor ein langsames Bild hinhört
 	for i in 5:
-		main.play_sfx("pop", null, 15.0)
+		main.play_sfx(lang[i], null, 10.0)
 		var t := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t < 200:
+		while Time.get_ticks_msec() - t < 600:
 			hoch = maxf(hoch, AudioServer.get_bus_peak_volume_left_db(0, 0))
 			await get_tree().process_frame
 	return hoch
