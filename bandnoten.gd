@@ -12,9 +12,9 @@ const HALTEN_AB := 620      # so lange Töne hält man
 const HALTEN_MIN := 420
 const LUECKE := 5000        # hat die Stimme länger Pause, spielt man die Melodie mit
 const DOPPEL_FREI := 380    # vor und nach einer Doppelnote
-const GOLD_ALLE := 28       # je 28 Noten sind sechs golden
-const GOLD_AB := 14
-const GOLD_N := 6
+const GOLD_AB := 5000        # Runde 207: goldene Stellen liegen bei allen Instrumenten zur selben Zeit: ab hier (ms), so lange, mit so viel Pause
+const GOLD_LANG := 1800
+const GOLD_PAUSE := 6000
 ## Update 198: wer nicht im Satz steht, aber mitspielt. Ab DAZU die Leute aus bandsuche.gd (Dudo, Ivo, Hanni ...), ab HOLZ + Zone ein Instrument
 ## aus der Klangwerkstatt. Ihre Bahn kommt aus der Stimme eines anderen: Dudo schlägt mit Bongo, die anderen spielen an der Melodie entlang
 const DAZU := 10
@@ -74,8 +74,29 @@ static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 			halt = 0
 		out.append([a.t, saiten[i], halt, false, zwei, a.n, maxi(a.d, halt), a.get("frei", false)])
 	out = out.filter(func(e): return e[0] >= ab)
-	for i in out.size():
-		out[i][3] = i % GOLD_ALLE >= GOLD_AB and i % GOLD_ALLE < GOLD_AB + GOLD_N
+	for o in stellen(lied.schlag):
+		for e in out:
+			e[3] = e[3] or e[0] >= o[0] and e[0] < o[1]
+	return out
+
+
+## Goldene Stellen im Lied: [[von, bis], ...], immer ganze Takte
+static func stellen(sch: PackedInt32Array) -> Array:
+	var out := []
+	var von := -1
+	var frei := GOLD_AB
+	var eins := 0
+	for i in sch.size() / 4:
+		var t := sch[i * 4]
+		if sch[i * 4 + 2] != 1 and t - eins < 4000:
+			continue
+		eins = t
+		if von >= 0 and t - von >= GOLD_LANG:
+			out.append([von - 40, t - 40])
+			frei = t + GOLD_PAUSE
+			von = -1
+		if von < 0 and t >= frei:
+			von = t
 	return out
 
 
@@ -194,7 +215,8 @@ class Lauf:
 	const FENSTER := 140.0
 	const PERFEKT := 55.0
 	const DOPPEL := 110.0       # so weit dürfen die zwei Finger einer Doppelnote auseinander sein
-	const GOLD_VOLL := 12
+	const GOLD_VOLL := 12       # so viele goldene Scheiben füllen das Glas, bei wenigen Scheiben (Horn) die Hälfte von allen
+	var glas := GOLD_VOLL
 	const HARZ_MS := 10000.0
 	var noten: Array = []
 	var st := PackedByteArray()  # je Note: 0 offen, 1 getroffen, 2 vorbei
@@ -215,6 +237,7 @@ class Lauf:
 	func _init(n: Array) -> void:
 		noten = n
 		st.resize(n.size())
+		glas = clampi(n.filter(func(e): return e[3]).size() / 2, 4, GOLD_VOLL)
 
 	func mal() -> int:
 		return clampi(1 + serie / 10, 1, 4)
@@ -223,10 +246,10 @@ class Lauf:
 		return t < harz_bis
 
 	func harz_voll(t: float) -> bool:
-		return gold >= GOLD_VOLL and not harz(t)
+		return gold >= glas and not harz(t)
 
 	func fuellung(t: float) -> float:
-		return clampf((harz_bis - t) / HARZ_MS, 0.0, 1.0) if harz(t) else minf(1.0, gold / float(GOLD_VOLL))
+		return clampf((harz_bis - t) / HARZ_MS, 0.0, 1.0) if harz(t) else minf(1.0, gold / float(glas))
 
 	func zuenden(t: float) -> bool:
 		if not harz_voll(t):

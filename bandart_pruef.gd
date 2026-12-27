@@ -18,6 +18,9 @@ static func pruefen(lieder: Array, zeigen := false) -> Array:
 	for x in lieder:
 		var lied: Dictionary = SATZ.satz(SATZ.auspacken(SATZ.packen(BN.laenger(x[1]))))
 		var alt := {}
+		var gold: Array = BN.stellen(lied.schlag)
+		if gold.size() < 5:
+			f.append("bandart %s hat nur %d goldene Stellen" % [x[0], gold.size()])
 		for stufe in BN.STUFEN:
 			var bilder := {}
 			for w in ART.ART:
@@ -25,6 +28,9 @@ static func pruefen(lieder: Array, zeigen := false) -> Array:
 				var nm := "%s Instrument %d Stufe %d" % [x[0], w, stufe]
 				f.append_array(_eine(nm, b, lied, w, stufe, int(alt.get(w, 0))))
 				alt[w] = b.size()
+				var stumm := gold.filter(func(o): return not b.any(func(e): return e[3] and e[0] >= o[0] and e[0] < o[1])).size()
+				if stumm * 3 > gold.size():
+					f.append("bandart %s hat an %d von %d goldenen Stellen nichts" % [nm, stumm, gold.size()])
 				_zaehlen(summe, w, b, lied, _norm(lied, w, stufe) if zeigen else 1)
 				var bild := {}
 				for e in b:
