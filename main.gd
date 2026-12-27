@@ -21544,7 +21544,10 @@ func _ensure_auftraege() -> void:
 		return
 	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
 	for i in auf.size():
-		if auf[i].k == "holz" and int(auf[i].z) < unlocked_zone - AUF_ALT and int(auf[i].have) == 0:  # so weit geht niemand mehr zurück
+		if auf[i].k != "holz" or int(auf[i].have) > 0:
+			continue
+		var doppelt: bool = unlocked_zone > AUF_ALT and auf.slice(0, i).any(func(a): return a.k == "holz" and int(a.z) == int(auf[i].z))  # hing schon, als es nur Bambus gab
+		if doppelt or int(auf[i].z) < unlocked_zone - AUF_ALT:  # so weit geht niemand mehr zurück
 			auf[i] = _new_auftrag(auf)
 	while auf.size() < 3:
 		auf.append(_new_auftrag(auf))
@@ -21583,7 +21586,7 @@ func _auftraege_selbsttest() -> Array:
 	if prog.auf.size() != 3 or int(prog.auf[0].get("z", 10)) < 8 or int(prog.auf[1].z) != 3 or int(prog.auf[2].n) != 9:
 		f.append("lieferungen %s" % [prog.auf])
 	for _i in 30:
-		prog.auf = []
+		prog.auf = [{"k": "holz", "z": 9, "n": 4, "have": 0}, {"k": "holz", "z": 9, "n": 5, "have": 0}] if _i % 2 else []
 		_ensure_auftraege()
 		var holz: Array = prog.auf.filter(func(a): return a.k == "holz").map(func(a): return int(a.z))
 		if holz.any(func(z): return holz.count(z) > 1 or z < 8 or z > 10):
