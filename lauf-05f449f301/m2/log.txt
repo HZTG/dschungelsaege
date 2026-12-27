@@ -31,35 +31,31 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 209
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221893  ms: 13727
-Welt gebaut in 22657 ms
-WARNING: Adding 'LegL' as child to '@Node3D@9999' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 221893  ms: 9117
+Welt gebaut in 16477 ms
+WARNING: Adding 'LegL' as child to '@Node3D@9980' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10000' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@9981' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10001' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@9982' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10002' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@9983' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10003' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@9984' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@9998' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@9979' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
-     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
-WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
-     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-WARNING: Adding 'LegL' as child to '@Node3D@10063' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@10044' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10064' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10045' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10065' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10046' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10066' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10047' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10067' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10048' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10062' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10043' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -623,21 +619,190 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-U109CHECK STAT 2864 Teile, 0 Wegstücke, 21 Kandidaten
-U109CHECK ende 0 Treffer, ohne Weg: []
-U109CHECK laternen an Wegen 94 am Platz 6
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z14 draws=259 prims=70505 objekte=296
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP z14_weg
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z14 draws=578 prims=174119 objekte=609
+SNAP z14_wald
+ZAEHL z14 draws=127 prims=32094 objekte=164
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP z14_blick
+ZAEHL z16 draws=103 prims=37165 objekte=140
+SNAP z16_weg
+ZAEHL z16 draws=196 prims=62148 objekte=233
+SNAP z16_wald
+ZAEHL z16 draws=70 prims=29645 objekte=107
+SNAP z16_blick
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z18 draws=77 prims=15653 objekte=114
+SNAP z18_weg
+ZAEHL z18 draws=121 prims=67583 objekte=158
+SNAP z18_wald
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z18 draws=91 prims=39240 objekte=130
+SNAP z18_blick
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z20 draws=215 prims=52270 objekte=252
+SNAP z20_weg
+ZAEHL z20 draws=109 prims=40163 objekte=146
+SNAP z20_wald
+ZAEHL z20 draws=157 prims=126343 objekte=194
+SNAP z20_blick
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z21 draws=142 prims=47418 objekte=179
+SNAP z21_weg
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z21 draws=95 prims=78907 objekte=132
+SNAP z21_wald
+ZAEHL z21 draws=70 prims=24465 objekte=107
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP z21_blick
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z23 draws=179 prims=225013 objekte=216
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP z23_weg
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z23 draws=73 prims=33247 objekte=110
+SNAP z23_wald
+ZAEHL z23 draws=121 prims=26812 objekte=158
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP z23_blick
+ZAEHL z25 draws=93 prims=176889 objekte=130
+SNAP z25_weg
+ZAEHL z25 draws=110 prims=133043 objekte=147
+SNAP z25_wald
+ZAEHL z25 draws=78 prims=119650 objekte=115
+SNAP z25_blick
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 9 shaders of type SceneShaderGLES3 were never freed
+ERROR: 5 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 36 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 9 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 20 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 16 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 105: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 107: leaked 12280 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 99: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -651,36 +816,26 @@ ERROR: Texture with GL ID of 126: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 143: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 145: leaked 10924 bytes.
+ERROR: Texture with GL ID of 149: leaked 10924 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 146: leaked 21844 bytes.
+ERROR: Texture with GL ID of 150: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 179: leaked 63 bytes.
+ERROR: Texture with GL ID of 183: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 204: leaked 1404 bytes.
+ERROR: Texture with GL ID of 209: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 285: leaked 63 bytes.
+ERROR: Texture with GL ID of 189: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 392: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 393: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 425: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 426: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 427: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 428: leaked 63 bytes.
+ERROR: Texture with GL ID of 413: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 192 resources still in use at exit (run with --verbose for details).
+ERROR: 31 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=268
+FERTIG code=0 sekunden=180
