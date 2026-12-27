@@ -36,7 +36,7 @@ N(s, "Boden")
 
 # Wald: drei Reihen, hinten dunkler, vorn grüner
 s = []
-for reihe, (r, n, h0, h1) in enumerate(((21.0, 26, 8.0, 11.0), (17.0, 22, 5.5, 8.5), (13.6, 24, 1.2, 2.2))):
+for reihe, (r, n, h0, h1) in enumerate(((21.0, 30, 5.5, 8.0), (17.0, 22, 3.2, 5.4), (13.6, 24, 1.2, 2.2))):
     for i in range(n):
         w = (i + random.uniform(-0.3, 0.3)) / n * tau
         x, y, _ = rund(w, r + random.uniform(-0.7, 0.7)); h = random.uniform(h0, h1); g = FERN[reihe]

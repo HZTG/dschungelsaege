@@ -11,6 +11,7 @@ const NAH := 8.8                      # so weit um die Mitte kommt mit, was da i
 const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazukommen
 const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
 const NACHT := Color(0.05, 0.075, 0.19)
+const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
@@ -39,7 +40,7 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	masken = {cam: cam.cull_mask}
 	cam.cull_mask = BIT
 	umwelt.background_mode = Environment.BG_COLOR
-	umwelt.background_color = NACHT
+	umwelt.background_color = NACHT if main.mobile else NACHT_PC
 	umwelt.background_energy_multiplier = 1.0
 	umwelt.fog_enabled = false
 	umwelt.volumetric_fog_enabled = false
@@ -153,3 +154,26 @@ func _bahn(g: Node) -> bool:
 		if is_instance_valid(b.n) and b.n.is_ancestor_of(g):
 			return true
 	return false
+
+
+func selbsttest() -> Array:
+	var f := []
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	var maske := cam.cull_mask
+	start(cam, Environment.new())
+	var da := func(n: Node) -> int:
+		return n.find_children("*", "GeometryInstance3D", true, false).filter(func(g): return g.layers & BIT).size()
+	if da.call(main.sloth) == 0:
+		f.append("bandsaal: Fritz fehlt")
+	if main.local_player and da.call(main.local_player) > 0:
+		f.append("bandsaal: die eigene Figur steht im Bild")
+	var alle: int = da.call(main)
+	if alle > 1500:
+		f.append("bandsaal: zu viel im Saal (%d)" % alle)
+	ende()
+	saal.visible = false
+	if cam.cull_mask != maske or not main.sun.visible or da.call(main) != saal.find_children("*", "MeshInstance3D", true, false).size():
+		f.append("bandsaal: nach dem Lied ist nicht alles wie vorher (%d)" % da.call(main))
+	cam.queue_free()
+	return f
