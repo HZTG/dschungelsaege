@@ -98,8 +98,9 @@ const LICHT := {
 	24: [Color(0.86, 0.84, 1.0), 0.005, Color(0.94, 0.94, 1.0), 0.95, Color(0.97, 0.96, 1.0)],
 	25: [Color(0.5, 0.36, 0.66), 0.01, Color(0.9, 0.84, 1.0), 1.15, Color(0.96, 0.9, 1.0)],
 }
-## Runde 209: dunkle Rinde und dunkler Boden schluckten nachts fast alles Licht, dort ist das Schattenlicht nachts stärker
-const NACHT := {9: 1.25, 12: 1.9, 16: 1.8, 17: 1.3, 23: 1.4}
+## Runde 209: dunkle Rinde und dunkler Boden schluckten nachts fast alles Licht, dort ist das Schattenlicht nachts stärker.
+## Die Zahlen gelten für OpenGL (alte Grafikkarten), Vulkan zeigt die Nacht viel heller und braucht nur ein Viertel davon
+const NACHT := {9: 1.3, 12: 2.2, 16: 2.2, 17: 1.4, 23: 1.6}
 const KLING := [1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0]  # Kristall-Hieb: pentatonisch nach oben
 
 var root: Node3D
@@ -934,7 +935,7 @@ func licht_ziel(dt: float) -> void:
 	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
 	s_hell = lerpf(s_hell, li[3], k)
-	s_nacht = lerpf(s_nacht, 1.0 if li == WINTER else NACHT.get(zone_jetzt, 1.0), k)
+	s_nacht = lerpf(s_nacht, 1.0 if li == WINTER else lerpf(1.0, NACHT.get(zone_jetzt, 1.0), 1.0 if main.netze.opengl else 0.25), k)
 	s_sun = s_sun.lerp(li[4], k)
 
 
