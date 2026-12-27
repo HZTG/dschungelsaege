@@ -705,6 +705,7 @@ var overlay: PanelContainer
 var overlay_title: Label
 var overlay_icon: TextureRect
 var overlay_scroll: ScrollContainer
+var overlay_kopf: VBoxContainer   # steht über der Liste und rollt nicht mit (Reiter der Einstellungen). Am Handy oben in der Kopfzeile
 var overlay_money: HBoxContainer
 var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
@@ -873,6 +874,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
+			var sp: Node = load("res://schalter_pruef.gd").new()
+			sp.main = self
+			add_child(sp)
 		elif arg.begins_with("--wieder="):  # Runde 211: Menü -> Welt -> Menü, wächst dabei etwas?
 			var wp: Node = load("res://wieder_pruef.gd").new()
 			wp.mal = int(arg.get_slice("=", 1))
@@ -5307,6 +5312,10 @@ func _build_ui() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
+	overlay_kopf = VBoxContainer.new()
+	overlay_kopf.visible = false
+	overlay_kopf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_kopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overlay_money = HBoxContainer.new()
 	overlay_money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(overlay_money)
@@ -5331,6 +5340,9 @@ func _build_ui() -> void:
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overlay_help.custom_minimum_size = Vector2(580, 0)
+	(head if mobile else ov).add_child(overlay_kopf)
+	if mobile:
+		head.move_child(overlay_kopf, xb.get_index())
 	overlay_scroll = ScrollContainer.new()  # lange Fenster (Inventar) scrollen statt aus dem Bild zu ragen
 	overlay_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ov.add_child(overlay_scroll)
@@ -5630,7 +5642,13 @@ func _fill_overlay() -> void:
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
 	overlay_help.visible = overlay_help.text != ""
+	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
+	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
+		for c in overlay_kopf.get_parent().get_children():
+			if c != overlay_kopf and not c is Button and not c.is_ancestor_of(overlay_money):
+				c.visible = not overlay_kopf.visible
 	if guistil:
+		guistil.glaetten(overlay_kopf)
 		guistil.glaetten(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
@@ -5712,9 +5730,10 @@ func _fill_ende() -> void:
 func _fill_overlay_inner() -> void:
 	if funktionen:
 		funktionen.sammelbuch.weg()
-	for c in overlay_body.get_children():
-		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
-		c.queue_free()
+	for oben in [overlay_kopf, overlay_body]:
+		for c in oben.get_children():
+			oben.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
+			c.queue_free()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT:
 		return
 	if upgf and upgf.hat(overlay_kind):  # Update 105
@@ -10529,6 +10548,10 @@ func _einstellungen_lesen() -> void:
 	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
 		cfg.merge(tempo.start_werte(), true)
 		cfg.kompass = 0.9
+	cfg_anfang = preload("res://minikarte.gd").DEF.duplicate()
+	cfg_anfang.merge(cfg.duplicate(true))
+	if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		cfg_anfang.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
 	if SPEICHER.cfg_lesen(cf, SETTINGS_PATH):
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
@@ -10548,8 +10571,7 @@ func _einstellungen_lesen() -> void:
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
 	else:
-		if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
-			cfg.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
+		cfg.quality = cfg_anfang.quality
 		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 			cfg.sprache = 1
 	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -10808,7 +10830,7 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	s.max_value = hi
 	s.step = step
 	s.value = float(cfg[k])
-	s.custom_minimum_size = Vector2(290, 30)
+	s.custom_minimum_size = Vector2(240 if mobile else 290, 30)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(s)
 	var val := _lbl(r, 18, INK)
@@ -10838,8 +10860,12 @@ func _settings_zeile(parent: Node, text: String) -> HBoxContainer:
 	r.custom_minimum_size.y = 46
 	var l := _lbl(r, 18, INK)
 	l.text = text
-	l.custom_minimum_size.x = 280
+	l.custom_minimum_size.x = 150 if mobile else 280
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if mobile:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return r
 
 
@@ -10900,7 +10926,7 @@ func _settings_option(parent: Node, text: String, items: Array, current: int, cb
 	for it in items:
 		o.add_item(str(it))
 	o.selected = current
-	o.custom_minimum_size = Vector2(384, 0)
+	o.custom_minimum_size = Vector2(300 if mobile else 384, 0)
 	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
@@ -10940,6 +10966,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
+const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
 
@@ -11126,8 +11153,9 @@ func _fill_settings() -> void:
 	einst_tab = maxi(einst_tab, -vorn)
 	if vorn:
 		namen.push_front("Menü")
-	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
+	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
+		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
@@ -11136,21 +11164,23 @@ func _fill_settings() -> void:
 		_invite_row(overlay_body)
 		pause.fenster(overlay_body)
 		return
-	var g := VBoxContainer.new()
-	g.add_theme_constant_override("separation", 10)
+	var g := GridContainer.new()
+	g.columns = 2 if guistil.breite() >= EINST_ZWEI and einst_tab < 5 else 1  # Handy quer: zwei Einstellungen nebeneinander
+	g.add_theme_constant_override("h_separation", 30)
+	g.add_theme_constant_override("v_separation", 4 if mobile else 10)
+	if einst_tab == 3:
+		_look_wahl(_card(overlay_body) if mobile else g)
 	_card(overlay_body).add_child(g)
 	match einst_tab:
 		0:
-			if mobile:  # Runde 201: das Wichtigste zuerst, am Handy sieht man nur drei Zeilen
+			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), _sprache)
+			if mobile:  # Runde 201: das Wichtigste zuerst
 				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
 				if in_game:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
 					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
-			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
-				_set_cfg("sprache", i)
-				SPRACHE.setzen(i))
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
 				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
@@ -11199,7 +11229,6 @@ func _fill_settings() -> void:
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
-			_look_wahl(g)
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
@@ -11220,8 +11249,66 @@ func _fill_settings() -> void:
 		6:
 			g.get_parent().queue_free()  # die Seite legt ihre Blätter selbst an
 			UEBER.fuellen(self, overlay_body)
+	if einst_tab < 5:
+		_anfang_knopf()
 	if not vorn:
 		_menue_knoepfe()
+
+
+func _sprache(i: int) -> void:
+	_set_cfg("sprache", i)
+	SPRACHE.setzen(i)
+	if not in_game:
+		startmenu.zeig(startmenu.seite)
+		startmenu._weiter_neu()
+	if overlay_kind == "einstellungen":
+		_fill_overlay()
+
+
+## Zeigt die andere Sprache in ihrem eigenen Namen, so findet ihn auch, wer die jetzige nicht lesen kann
+func sprache_knopf(parent: Node) -> Button:
+	var b := _btn(parent, "", true, func(): pass)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var zeig := func(): b.text = "Deutsch" if int(cfg.sprache) == 1 else "English"
+	zeig.call()
+	b.pressed.connect(func():
+		_sprache(1 - int(cfg.sprache))
+		if is_instance_valid(b):
+			zeig.call())
+	return b
+
+
+## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "maus_um", "zoom", "knopf", "vibr",
+	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
+var cfg_anfang := {}
+
+
+func einst_anfang() -> void:
+	for k in EINST_WERTE:
+		if cfg_anfang.has(k):
+			cfg[k] = cfg_anfang[k]
+	_tasten_zurueck()
+	_apply_settings()
+	if komfort:
+		komfort.zeichnen()
+	_save_settings()
+	_fill_overlay()
+
+
+func _anfang_knopf() -> void:
+	var b := _btn(overlay_body, "Alle Einstellungen wie am Anfang", true, func(): pass)
+	b.theme_type_variation = "GhostButton"
+	b.pressed.connect(func():
+		if b.has_meta("sicher"):
+			einst_anfang()
+			return
+		b.set_meta("sicher", true)
+		b.text = "Wirklich? Deine Welten, Freunde, dein Name und dein Aussehen bleiben."
+		await get_tree().create_timer(4.0, true, false, true).timeout
+		if is_instance_valid(b):
+			b.remove_meta("sicher")
+			b.text = "Alle Einstellungen wie am Anfang")
 
 
 func _menue_knoepfe() -> void:

@@ -110,6 +110,8 @@ func breitbild() -> bool:
 
 
 func breite() -> float:
+	if breitbild() and main.overlay_kind == "einstellungen":  # so breit, dass zwei Spalten passen; links bleibt Platz für Zurück
+		return clampf(main.ui_root.size.x - 240.0, BREITE_HANDY, 1320.0)
 	return BREITE_HANDY if breitbild() else BREITE
 
 
