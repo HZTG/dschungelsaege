@@ -329,6 +329,9 @@ func _stoesst(neu: Vector3) -> bool:
 	return steckt(Transform3D(node.global_basis, neu))
 
 
+var im_weg := ""   # woran er zuletzt hing (für die Prüfung)
+
+
 func steckt(t: Transform3D) -> bool:
 	var space := node.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -340,7 +343,7 @@ func steckt(t: Transform3D) -> bool:
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")
 		if co and not (co is CharacterBody3D) and not (co is Area3D):
-			if main.headless: print("STECKT ", co.get_path(), " ", co.global_position, " an ", t.origin)
+			im_weg = "%s %s" % [co.get_path(), co.global_position]
 			return true
 	return false
 
