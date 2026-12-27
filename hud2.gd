@@ -689,17 +689,16 @@ func _pill_tick() -> void:
 	var cam: Camera3D = m.local_player.cam if m.local_player else null
 	var ort := mitte + Vector2(44.0 + pill.size.x * 0.5, 0)  # Ziel ohne Ort: neben dem Fadenkreuz
 	if wo != Vector3.INF and cam and not cam.is_position_behind(wo):
-		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
+		ort = cam.unproject_position(wo) - root.global_position - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
 		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
 		if blasen:
-			var mal: Vector2 = bild / Vector2(cam.get_viewport().get_visible_rect().size)
 			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
 			for l in blasen.schilder:
 				var r: Rect2 = blasen.schrift_rect(cam, l)
 				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
-					felder.append(Rect2(r.position * mal, r.size * mal))
+					felder.append(Rect2(r.position - root.global_position, r.size))
 			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
