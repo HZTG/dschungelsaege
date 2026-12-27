@@ -52,7 +52,9 @@ func _process(_delta: float) -> void:
 		setzen(not an)
 	if not an:
 		return
+	var echt := (Time.get_ticks_msec() - uhr_ms) / 1000.0
 	_fristen()
+	main.meld._process(minf(echt, 0.1))  # Runde 211: Antworten auf Knöpfe ("Code kopiert") stehen sonst still wie die Welt
 	if Engine.time_scale != 0.0:  # eine Zeitlupe ging in der Pause zu Ende
 		tempo = Engine.time_scale
 		Engine.time_scale = 0.0
@@ -149,6 +151,7 @@ func fenster(body: Node) -> void:
 		await main.absturz.melden()
 		if is_instance_valid(hin):
 			hin.visible = true)
+	main._update_suchen_knopf(oben)
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()
@@ -259,6 +262,45 @@ func _frei(q: Vector3) -> bool:
 
 # ---------------------------------------------------------------- Prüfen (main --selftest, Host, allein)
 
+## Runde 211: jeden Schalter, Schieber und jede Auswahl auf allen Seiten einmal verstellen. Kommt es in cfg an und steht es danach in der Datei?
+func _regler_pruef() -> Array:
+	var f := []
+	var alt: Dictionary = main.cfg.duplicate(true)
+	var tab: int = main.einst_tab
+	for t in 5:
+		var i := 0
+		while true:
+			main.einst_tab = t
+			main._fill_overlay()  # manche Auswahl baut die Seite neu
+			var da: Array = main.overlay_body.find_children("*", "Control", true, false).filter(func(n): return n is HSlider or n is OptionButton or n is Button and n.toggle_mode and n.theme_type_variation in ["AnKnopf", "AusKnopf"])
+			if i >= da.size():
+				break
+			var r: Control = da[i]
+			i += 1
+			var name_: String = "Seite %d %s" % [t, r.get_parent().find_children("*", "Label", true, false).map(func(l): return l.text)]
+			var vor: Dictionary = main.cfg.duplicate(true)
+			if r is HSlider:
+				r.value = r.min_value if r.value > r.min_value else r.max_value
+			elif r is OptionButton:
+				r.item_selected.emit((r.selected + 1) % r.item_count)
+			else:
+				r.button_pressed = not r.button_pressed
+			var neu: Array = vor.keys().filter(func(k): return main.cfg[k] != vor[k])
+			var cf := ConfigFile.new()
+			main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH)
+			if neu.is_empty() or neu.any(func(k): return cf.get_value("einstellungen", k, null) != main.cfg[k]):
+				f.append("regler %s: %s" % [name_, neu])
+		if i < 2:
+			f.append("regler Seite %d ist leer" % t)
+	main.cfg.merge(alt, true)
+	main._load_settings()
+	main._save_settings()
+	main.einst_tab = tab
+	main._fill_overlay()
+	await get_tree().process_frame
+	return f
+
+
 func selbsttest() -> Array:
 	var f := []
 	var lp = main.local_player
@@ -305,6 +347,7 @@ func selbsttest() -> Array:
 	await get_tree().process_frame
 	if not an:
 		f.append("pause-wieder-allein")
+	f.append_array(await _regler_pruef())
 	main.open_overlay("")
 	await get_tree().process_frame
 	await get_tree().process_frame

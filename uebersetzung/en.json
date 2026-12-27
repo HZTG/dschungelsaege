@@ -14759,5 +14759,13 @@
 "seltene": "rare",
 "epische": "epic",
 "legendäre": "legendary",
-"Pilze": "Mushrooms"
+"Pilze": "Mushrooms",
+"Ich suche ...": "Searching ...",
+"Keine Verbindung": "No connection",
+"Alles neu": "Up to date",
+"Belegung ändern": "Change controls",
+"Löschen?": "Delete?",
+"gerade nicht da": "not there right now",
+"Das Hauptmenü kommt gleich ...": "The main menu is coming ...",
+"Deine Welt geht gerade nicht auf. Ist das Spiel noch in einem anderen Fenster offen? Mach es dort zu und versuch es noch einmal.": "Your world won't open right now. Is the game still open in another window? Close it there and try again."
 }

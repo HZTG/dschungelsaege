@@ -873,6 +873,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg.begins_with("--wieder="):  # Runde 211: Menü -> Welt -> Menü, wächst dabei etwas?
+			var wp: Node = load("res://wieder_pruef.gd").new()
+			wp.mal = int(arg.get_slice("=", 1))
+			get_tree().root.add_child.call_deferred(wp)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -5316,6 +5320,8 @@ func _build_ui() -> void:
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
 	xb.theme_type_variation = "GhostButton"
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.set_meta("finger", FINGER_ENG)
 	xb.custom_minimum_size = Vector2(46, 46)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
@@ -5425,9 +5431,17 @@ func _show_menu(msg: String, gewollt := false) -> void:
 	if netzwelt.geht_gerade:
 		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
+	if not in_game and not gewollt and msg != "":  # Beitreten ging nicht, das Menü steht noch: nicht die ganze Welt neu bauen (stand am Handy lange still)
+		join_token += 1
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		startmenu.zeig("freunde")
+		startmenu._stand(msg, false)
+		return
 	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if not await netzwelt.geht() and in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
+	if menues:
+		await menues.zurueckbild()
 	in_game = false
 	multiplayer.multiplayer_peer = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -6829,7 +6843,7 @@ func _host(load_save: bool) -> void:
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
-		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
+		menu_status.text = "Deine Welt geht gerade nicht auf. Ist das Spiel noch in einem anderen Fenster offen? Mach es dort zu und versuch es noch einmal."
 		return
 	multiplayer.multiplayer_peer = peer
 	einladen.anbieten(peer)
@@ -8708,24 +8722,25 @@ var update_liegt := 0    # fertig geladen und geprüft, wartet auf den Neustart
 ## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
-func _check_update(sofort := true) -> void:
+## Gibt die neueste Nummer zurück, 0 = keiner hat geantwortet (offline)
+func _check_update(sofort := true) -> int:
 	if PROBE.ist() or PLATTFORM.steam():  # Update 167: sonst würde aus der Probe das ganze Spiel. Bei Steam macht das Steam
-		return
+		return 0
 	var da: Dictionary = await ABLAGE.suchen(self)
 	var latest: int = da.get("version", 0)
 	if latest <= VERSION:  # auch 0: offline oder kein Update-Server, einfach weiterspielen
-		return
+		return latest
 	var neu := latest > update_neu
 	sofort = sofort and not in_game and not oeffnet  # die Antwort kam erst, als er schon in seiner Welt war
 	update_neu = latest
 	update_url = da.pck
 	if sofort and FileAccess.file_exists("user://update.pck") and FileAccess.get_file_as_string("user://update_version.txt").to_int() == latest \
 			and Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://update.pck") < 600.0:
-		return  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
+		return latest  # gerade eingesetzt und trotzdem noch alt: der Server hinkt nach, sonst startet das Spiel immer wieder neu
 	if FileAccess.file_exists("user://update_kaputt.txt") and FileAccess.get_file_as_string("user://update_kaputt.txt").to_int() == latest:
 		if sofort:  # Update 196: startete hier nicht (boot.gd). Erst das nächste lädt wieder von selbst, dieses nur noch auf Knopfdruck
 			_upd_status("Update %d wollte bei dir nicht starten. Du spielst mit Version %d weiter, bis das nächste Update da ist." % [latest, VERSION])
-		return
+		return latest
 	if sofort:
 		if mobile and int(cfg.upd_handy) != 1:
 			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
@@ -8735,6 +8750,7 @@ func _check_update(sofort := true) -> void:
 		notify_local("Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu." % latest)
 		if overlay_kind == "einstellungen":
 			_fill_overlay()
+	return latest
 
 
 func _upd_status(t: String) -> void:
@@ -10888,6 +10904,8 @@ func _settings_option(parent: Node, text: String, items: Array, current: int, cb
 	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
+	# Die Liste ist ein eigenes Fenster und wächst nicht mit dem Holzfenster mit
+	o.get_popup().about_to_popup.connect(func(): o.get_popup().add_theme_font_size_override("font_size", maxi(19, roundi(18.0 * guistil.groesse()))))
 
 
 func _settings_check(parent: Node, text: String, k: String) -> void:
@@ -11114,9 +11132,9 @@ func _fill_settings() -> void:
 		_fill_overlay())
 	if einst_tab < 0:
 		overlay_title.text = "PAUSE" if pause.allein() else "MENÜ"
-		pause.fenster(overlay_body)
+		_menue_knoepfe()  # zuerst: am Handy lagen Weiterspielen und Beenden unter dem Rand
 		_invite_row(overlay_body)
-		_menue_knoepfe()
+		pause.fenster(overlay_body)
 		return
 	var g := VBoxContainer.new()
 	g.add_theme_constant_override("separation", 10)
@@ -11178,9 +11196,6 @@ func _fill_settings() -> void:
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
 				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
-			_settings_check(g, "Kurze Filme beim Bauen", "filme")
-			if mobile:
-				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
@@ -11210,30 +11225,36 @@ func _fill_settings() -> void:
 
 
 func _menue_knoepfe() -> void:
-	var r := GridContainer.new()
-	r.columns = 3
-	r.add_theme_constant_override("h_separation", 10)
-	r.add_theme_constant_override("v_separation", 10)
+	if in_game and update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
+		_btn(overlay_body, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
 	if in_game:
-		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
+		_btn(r, "Weiterspielen", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
 		if multiplayer.is_server():
 			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
-			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
-		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
-			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		elif not PROBE.ist() and not PLATTFORM.steam():
-			_btn(r, "Update suchen", true, func():
-				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
-				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
+			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
+		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true))).theme_type_variation = "GhostButton"
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _spiel_aus())
+	_btn(r, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
-			(b as Button).theme_type_variation = "GhostButton"
+
+
+## Antwortet auf dem Knopf selbst
+func _update_suchen_knopf(parent: Node) -> void:
+	if update_neu > VERSION or PROBE.ist() or PLATTFORM.steam():
+		return
+	var su := _btn(parent, "Update suchen", true, func(): pass)
+	su.pressed.connect(func():
+		su.disabled = true
+		su.text = "Ich suche ..."
+		var da := await _check_update(false)
+		if is_instance_valid(su):  # gibt es ein neues, hat sich das Fenster schon neu gebaut
+			su.disabled = false
+			su.text = "Keine Verbindung" if da == 0 else "Alles neu" if da <= VERSION else "Update suchen")
 
 
 func _klang_test() -> Array:

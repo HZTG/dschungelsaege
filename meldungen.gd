@@ -358,13 +358,15 @@ func _process(delta: float) -> void:
 	if main == null or main.ui_root == null:
 		return
 	if not main.in_game:
-		jetzt = {}
 		zone_alt = 0
-		if karte:
-			karte.visible = false
-		return
-	zeit += delta
-	_zone_merken()
+		if main.overlay_kind == "":
+			jetzt = {}
+			if karte:
+				karte.visible = false
+			return
+	else:
+		zeit += delta
+		_zone_merken()
 	if not post.is_empty():
 		_post(delta)
 	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():

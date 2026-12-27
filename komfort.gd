@@ -340,6 +340,9 @@ func settings_tab(k: Node) -> void:
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
 	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
+	main._settings_check(k, "Kurze Filme beim Bauen", "filme")
+	if main.mobile:
+		main._settings_check(k, "Kurze Runden mit Baum-Ziel", "runden")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
