@@ -33,6 +33,13 @@ var stern_n: Node3D
 var flug := 0.0
 var traegt := {}             # Spieler -> [Nummer, [Knoten]]
 var zier_t := 0.0
+## Runde 207, neue Runde: dem Mond ist ein Stück abgebrochen. Man schmiedet es wieder rund, aber nur wenn es golden glüht, zählt der Schlag
+const MOND := Vector3(-3.4, 0, -1.9)   # ein zweiter kleiner Amboss
+const MOND_HIEBE := 8
+var mond: Node3D
+var mond_licht: OmniLight3D
+var mond_p := 0.0            # läuft im Kreis: 0 bis 1, ab HEISS_AB glüht er
+const HEISS_AB := 0.6
 
 
 func kapitel() -> Array:
@@ -149,6 +156,106 @@ func kapitel_fx(k: int) -> void:
 			gross = REGEN
 			ton("sz_stern", mitte(), 6.0, 0.7)
 			main.confetti_at(welt(AMBOSS + Vector3(0, 2, 0)))
+
+
+# ---------------------------------------------------------------- Runde 207: das Stück vom Mond
+
+func wende() -> Array:
+	return ["Dem Mond ist ein Stück abgebrochen! Schmiedet es glatt. Schlagt nur zu, wenn es golden glüht.", "Das Mondstück ist wieder rund. Der ganze Himmel feiert!", "bernstein", 2]
+
+
+func wd_punkt() -> Vector3:
+	return MOND + Vector3(0, 1.4, 0)
+
+
+func _heiss() -> bool:
+	return mond_p >= HEISS_AB
+
+
+func wd_bauen() -> void:
+	lteil("SternAmboss", MOND, PI, wd_n)
+	rohr(0.85, 1.4, MOND, wd_n)
+	mond = Node3D.new()
+	mond.position = MOND + Vector3(0, 2.05, 0)
+	wd_n.add_child(mond)
+	var m := SphereMesh.new()
+	m.radius = 0.5
+	m.height = 1.0
+	m.radial_segments = 12
+	m.rings = 6
+	var st := StandardMaterial3D.new()
+	st.albedo_color = Color(0.86, 0.88, 0.95)
+	st.roughness = 1.0
+	st.emission_enabled = true
+	st.emission = Color(1.0, 0.7, 0.15)
+	m.material = st
+	for e in [[Vector3.ZERO, 1.0], [Vector3(0.42, 0.24, -0.1), 0.55], [Vector3(-0.34, -0.2, -0.26), 0.5], [Vector3(0.05, 0.42, 0.24), 0.46]]:  # Beulen, die mit jedem Schlag kleiner werden
+		var mi := MeshInstance3D.new()
+		mi.mesh = m
+		mi.position = e[0]
+		mi.scale = Vector3.ONE * float(e[1])
+		mi.set_meta("p", e[0])
+		mond.add_child(mi)
+	mond_licht = licht(MOND + Vector3(0, 2.4, -0.7), Color(1.0, 0.78, 0.3), 8.0, 0.0, true, wd_n)
+
+
+func wd_bild(delta: float) -> void:
+	mond_p = fmod(mond_p + delta / maxf(1.5, 2.6 - 0.12 * wd_zahl(0)), 1.0)
+	var glut := smoothstep(HEISS_AB - 0.12, HEISS_AB, mond_p) * (1.0 - smoothstep(0.96, 1.0, mond_p))
+	var kern: MeshInstance3D = mond.get_child(0)
+	kern.mesh.material.emission_energy_multiplier = 0.05 + 1.5 * glut
+	mond_licht.light_energy = 3.5 * glut
+	mond.scale = Vector3.ONE * (1.0 + 0.12 * glut - 0.3 * sin(clampf(tut_t / 0.35, 0.0, 1.0) * PI))
+	mond.rotation.y += delta * 0.5
+	for i in range(1, mond.get_child_count()):
+		mond.get_child(i).position = Vector3(mond.get_child(i).get_meta("p")) * (1.0 - 0.8 * wd_zahl(0) / float(MOND_HIEBE))
+
+
+func wd_target() -> Array:
+	return ["n_mond", int(_heiss())] if schaut(welt(MOND + Vector3(0, 1.4, 0)), 3.6, 0.6) else []
+
+
+func wd_satz(t: Array) -> String:
+	return "[E] JETZT zuschlagen! (%d von %d)" % [wd_zahl(0), MOND_HIEBE] if int(t[1]) == 1 else "Warte, bis es golden glüht. (%d von %d)" % [wd_zahl(0), MOND_HIEBE]
+
+
+func wd_bitte(p: int, was: String, i: int) -> void:
+	if was != "n_mond" or not bei(p, welt(MOND + Vector3(0, 1.4, 0)), REICH + 3.0) or wd_zu_schnell(p):
+		return
+	geschlagen[p] = true
+	if i == 1 and wd_zahl(0) + 1 >= MOND_HIEBE:
+		wd_fertig(p)
+		return
+	if i == 1:
+		wd_setze([wd_zahl(0) + 1])
+	sp.fx.rpc(z, "n_mond", [i, p])
+
+
+## Wer mitgeschlagen hat, darf sich gleich ein Zierteil aussuchen, auch wenn er heute schon eins hat
+func wd_nach(_p: int) -> void:
+	var wer := []
+	for q in geschlagen:
+		if main._player(q) != null and zier_von(main._pname(q)).get("da", []).size() < ZIER.size():
+			darf[q] = true
+			wer.append(q)
+	geschlagen = {}
+	if not wer.is_empty() and stern_z == "":
+		sp.fx.rpc(z, "w_fertig", [wer])
+
+
+func wd_spielen() -> void:
+	main.local_player.global_position = welt(MOND + Vector3(0, 0.5, -1.8))
+	srv.clear()
+	bitte(1, "n_mond", 0)  # kalt: zählt nicht
+	if wd_zahl(0) != 0:
+		return
+	for k in MOND_HIEBE:
+		srv.clear()
+		bitte(1, "n_mond", 1)
+	if not ich_darf:
+		setze_er(0, 0)
+	ich_darf = false
+	darf = {}
 
 
 # ---------------------------------------------------------------- Update 180: Sterne rufen und schmieden
@@ -289,6 +396,16 @@ func _merken(p: int, i: int, neu: bool) -> void:
 
 func wieder_fx(was: String, d: Array) -> void:
 	match was:
+		"n_mond":
+			var heiss := int(d[0]) == 1
+			ton("amboss", welt(MOND), 3.0 if heiss else -4.0, 0.9 + 0.05 * wd_zahl(0) if heiss else 0.5)
+			if int(d[1]) == main._my_id() and heiss:
+				mond_p = 0.0
+			if node:
+				tut_t = 0.35
+				main.chips(welt(MOND + Vector3(0, 2.0, 0)), Color(1.0, 0.85, 0.4) if heiss else Color(0.6, 0.65, 0.75), 24 if heiss else 6)
+			if not heiss and int(d[1]) == main._my_id() and not headless:
+				main.notify_local("Klonk! Das Mondstück ist noch kalt. Warte, bis es golden glüht.")
 		"w_ruf":
 			stern_z = "faellt"
 			stern_o = d[0]
@@ -541,7 +658,15 @@ func _zier_pose() -> void:
 
 
 func bilder() -> Array:
-	return [["_zier", 0.45, Vector3(0, 0.0, -9.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
+	return [["_mond", 0.0, Vector3(-4.4, 0.2, -6.6), MOND + Vector3(0, 1.6, 0), 0.0, func():
+		_stell(3)
+		gross = 0.0
+		stern_z = ""
+		daten()["wd"] = {"123": [WD_NOETIG, [3]]}
+		zeigen()
+		wd_zeigen(0.0)
+		mond_p = 0.62
+		await get_tree().create_timer(0.1).timeout], ["_zier", 0.45, Vector3(0, 0.0, -9.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
 		_stell(3)
 		stern_z = "liegt"
 		ruhe = RUHE_S

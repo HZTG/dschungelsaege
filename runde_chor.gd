@@ -211,6 +211,11 @@ func fenster(body: Node) -> void:
 		teile += int(runde.hier_gefunden(k + str(i + 1)))
 	g.kachel(r, "eck_%s%d" % [k, 4 if teile == 4 else 1] if teile > 0 else "f_buch", g.GOLD if teile == 4 else Color(0.6, 0.55, 0.45), tr(O.KETTEN_NAMEN[k]) if teile > 0 else "Eine kleine Geschichte",
 		"%d von 4 Teilen gefunden." % teile if teile > 0 else "Sie fängt in Zone 2 an und zieht durch vier Zonen.", [], "card_max" if teile == 4 else "card")
+	var sp: Node = main.draussen.spaet
+	for z in sp.EREIGNISSE:  # Runde 207: sie gehen in jeder neuen Runde noch einmal auf
+		if main.season >= 2 and main.prog.get("spaet", {}).get("wd", {}).has(str(z)):
+			var offen: bool = int(sp.dinge[z].wd()[0]) >= 0
+			g.kachel(r, "sz_%d" % z, Color(0.6, 0.55, 0.45) if offen else g.GOLD, ("" if offen else "✓ ") + tr(sp.DINGE[z][1]), "In Zone %d hat sich etwas Neues getan. Fällt dort Bäume, dann geht es los." % sp.zn(z) if offen else "Geschafft! In der nächsten Runde passiert hier wieder etwas.", [], "card" if offen else "card_max")
 	g.hinweis(body, "%d von %d geheimen Orten in dieser Runde gefunden." % [e.zahl_gefunden(), e.plaetze().size()])
 	if main.season < 2:
 		return

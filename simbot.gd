@@ -379,12 +379,13 @@ func _suchen() -> void:
 	for k in main.draussen.spaet.EREIGNISSE:  # Update 165: große Ereignisse und der lange Mega-Baum
 		if main.draussen.spaet.zn(k) <= main.unlocked_zone and not main.won:
 			var dg: Node = main.draussen.spaet.dinge[k]
-			var alt := [dg.kap(), dg.s() if k == 25 else 0]
+			var alt := [dg.kap(), dg.s() if k == 25 else 0, dg.wd()[0]]
 			var sek: float = dg.bot()
 			if sek > 0.0:
 				warte += sek
-				if alt != [dg.kap(), dg.s() if k == 25 else 0]:
-					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], str([dg.kap(), dg.s() if k == 25 else 0])])
+				var nun := [dg.kap(), dg.s() if k == 25 else 0, dg.wd()[0]]
+				if alt != nun:
+					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], nun])
 				return
 	var zh: Node = main.draussen.neu.teile.zwischen  # vv-spaet: die kleinen Szenen in Zone 16 bis 20
 	var zh_id: String = zh.akt.get("id", "")
