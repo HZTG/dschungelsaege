@@ -122,12 +122,13 @@ func _popcorn() -> void:
 	await _warte(1.0)
 	var s = await _sieht(cleo, "[fk.fern_popcorn.kolben, fk.fern_popcorn.saat, fk.fern_popcorn.gegessen, fk.fern_popcorn.uhr - fk.fern_popcorn.los, fk.fern_popcorn.los >= 0.0]")
 	_pruef(s is Array and s[0] == m.kolben and s[1] == m.saat and s[2] == m.gegessen and s[4], "Cleo sieht denselben Regen: %s, Host %s seit %.1f s" % [s, [m.kolben, m.saat, m.gegessen], m.uhr - m.los])
+	var ada_auch: bool = m.esser.has(wer[0])   # manche fallen neben den Korb, wo sie steht
 	for i in m.ZAHL:
 		if m.los >= 0.0 and not i in m.gegessen:
 			await _sieht(cleo, "main.local_player.set(\"global_position\", %s)" % var_to_str(m.wo(m.bahn(i)[0] + Vector3(0, 0.3, 0))))
 			await _bis("Cleo fängt Nummer %d" % i, func(): return i in m.gegessen or m.los < 0.0, 3.0)
 	await _warte(0.5)
-	_pruef(m.los < 0.0 and m.kolben == 0 and main._srv_buff(cleo, "hopser") and not main._srv_buff(wer[0], "hopser"), "Cleo hat mitgegessen und hüpft, Ada nicht")
+	_pruef(m.los < 0.0 and m.kolben == 0 and main._srv_buff(cleo, "hopser") and main._srv_buff(wer[0], "hopser") == ada_auch, "Cleo hat mitgegessen und hüpft, Ada %s" % ("auch" if ada_auch else "nicht"))
 	for g in [wer[0], cleo]:
 		s = await _sieht(g, "[fk.fern_popcorn.kolben, fk.fern_popcorn.los, fk.fern_popcorn.gegessen]")
 		_pruef(s == [0, -1.0, []], "bei %s ist der Vulkan wieder hungrig: %s" % [main._pname(g), s])

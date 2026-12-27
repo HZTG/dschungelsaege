@@ -289,7 +289,6 @@ func weg(s: int) -> void:
 	if uebt == s:
 		uebt = 0
 	stand.rpc(neu)
-	zauber.einer_weniger()
 	if neu.is_empty() and not main.juke.playing:
 		main._start_next_song()
 
@@ -410,7 +409,6 @@ func verschieben(ms: int) -> void:
 func req_takt() -> void:
 	if not multiplayer.is_server():
 		return
-	zauber.fuer_neue(multiplayer.get_remote_sender_id())   # beim Laden fing das Lied für ihn erst nach dem Zählen an
 	if main.juke.playing and not main.juke.auto:
 		takt.rpc_id(multiplayer.get_remote_sender_id(), main.juke.title, main.juke.jetzt())
 	elif zupf_lied[0] >= 0:

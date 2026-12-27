@@ -88,13 +88,7 @@ func merke(k: String, v: int) -> void:
 	if int(f.get(art, {}).get("r", 0)) != int(main.season):
 		f[art] = {"r": int(main.season)}
 	f[art][k] = v
-	gemerkt.rpc(f[art])
-
-
-## Nur dieser Ort: Momos Eis bekommt zu viert acht Hiebe je Sekunde, der ganze Stand wäre dafür viel zu groß
-@rpc("authority", "call_remote", "reliable")
-func gemerkt(d: Dictionary) -> void:
-	main.prog.get_or_add("fern", {})[art] = d
+	main.sync_prog.rpc(main.prog)
 
 
 func entdeckt() -> bool:
