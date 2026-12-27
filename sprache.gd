@@ -48,7 +48,7 @@ static func setzen(i: int) -> void:
 ## Steht im Text "[E]" und liegt Benutzen auf F, zeigt das Spiel "[F]" (main._andere_tasten)
 static var tasten := {}
 static var tasten_da := {}   # schon getauschte Texte: ein Label mit tr(...) fragt noch einmal
-static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b")
+static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b|\\b(Linksklick|Rechtsklick|Mausrad-Klick|(?:[Ll]eft|[Rr]ight|[Mm]iddle|[Mm]ouse wheel)[ -]click)\\b")
 
 
 static func tasten_setzen(neu: Dictionary, i: int) -> void:
@@ -60,14 +60,17 @@ static func tasten_setzen(neu: Dictionary, i: int) -> void:
 
 
 static func tasten_text(s: String) -> String:
-	if tasten_da.has(s) or not ("[" in s or " N" in s):
+	if tasten_da.has(s) or not ("[" in s or " N" in s or "lick" in s):
 		return s
 	var foto := "Pose" in s or "pose" in s or "Selfie" in s   # dort sind Q und E fest
 	var aus := ""
 	var ab := 0
 	for m in tasten_re.search_all(s):
-		var gr := 2 if m.get_start(2) >= 0 else 1
-		var t: String = {"Space": "Leertaste", "Ctrl": "Strg", "Left click": "Linksklick", "left click": "Linksklick"}.get(m.get_string(gr), m.get_string(gr))
+		var gr := 1
+		while m.get_start(gr) < 0:
+			gr += 1
+		var t: String = m.get_string(gr)
+		t = {"space": "Leertaste", "ctrl": "Strg", "left click": "Linksklick", "right click": "Rechtsklick", "middle click": "Mausrad-Klick", "mouse wheel click": "Mausrad-Klick"}.get(t.to_lower().replace("-c", " c"), t)
 		if not tasten.has(t) or (foto and t in ["Q", "E"]):
 			continue
 		var n: String = tasten[t]

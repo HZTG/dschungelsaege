@@ -901,6 +901,10 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_OUT] and not mobile:
 		hintergrund = what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		maus_war = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		if not hintergrund and maus_holen and in_game and overlay_kind == "":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		maus_holen = false
 		AudioServer.set_bus_mute(0, float(cfg.vol) <= 0.1 or hintergrund and bool(cfg.stumm_hg))
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
 		if startmenu and startmenu.seite != "":
@@ -925,6 +929,8 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if speicher_auftrag >= 0:
+		WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
 	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
@@ -4181,8 +4187,8 @@ func _coins_fly(n: int) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0))
-	var to := hud_coin.global_position + hud_coin.size * 0.5
+	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0)) - ui_root.global_position
+	var to := hud_coin.global_position - ui_root.global_position + hud_coin.size * 0.5
 	for i in n:
 		var c := TextureRect.new()
 		c.texture = hud_coin.texture
@@ -5967,6 +5973,7 @@ func _process(delta: float) -> void:
 			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
+	_maus_in_ruhe()
 	_band_anim(delta)
 	var ruhe: RefCounted = funktionen.bandheld.ruhe if funktionen else null
 	if ruhe:  # Runde 208: solange ich in der Band spiele, kommt der Rest nur ab und zu dran
@@ -8174,7 +8181,9 @@ func _server_tick(delta: float) -> void:
 	autosave_acc += delta
 	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()) and not funktionen.bandheld.ruhe.wartet(autosave_acc):
 		autosave_acc = 0.0
-		save_game()
+		save_game(true)
+	if speicher_auftrag >= 0 and WorkerThreadPool.is_task_completed(speicher_auftrag):
+		_speichern_fertig()
 	if double_until > 0.0:
 		double_until = maxf(0.0, double_until - delta)
 		if double_until == 0.0:
@@ -8463,18 +8472,46 @@ func _old_weapon(data: Dictionary) -> int:
 	return 3 if int(data.get("version", 0)) < 4 and w >= 2 else w
 
 
-## true = der Stand liegt sicher auf der Platte
-func save_game() -> bool:
+var speicher_auftrag := -1       # Neben-Thread: das Speichern zwischendurch schreibt gerade
+var speicher_text := ""
+var speicher_ok := true
+
+
+## Das Schreiben, das nebenbei läuft, zu Ende bringen
+func _speichern_fertig() -> void:
+	if speicher_auftrag < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
+	speicher_auftrag = -1
+	_gespeichert(speicher_ok, speicher_text)
+	speicher_text = ""
+
+
+## true = der Stand liegt sicher auf der Platte. nebenbei: das Schreiben und Nachlesen hält das Bild nicht an, das Ergebnis kommt mit
+## _speichern_fertig(). Jedes andere Speichern wartet darauf, es schreiben also nie zwei zugleich.
+func save_game(nebenbei := false) -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
+	_speichern_fertig()
 	var t0 := Time.get_ticks_usec()
 	netzwelt.vor_speichern()
 	var text := SPEICHER.als_text(spielstand())
-	if not SPEICHER.schreiben(save_path, text):
+	if nebenbei:
+		speicher_text = text
+		var pfad := save_path
+		speicher_auftrag = WorkerThreadPool.add_task(func(): speicher_ok = SPEICHER.schreiben(pfad, text), false, "Speichern")
+		netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		return true
+	var ok := SPEICHER.schreiben(save_path, text)
+	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	return _gespeichert(ok, text)
+
+
+func _gespeichert(ok: bool, text: String) -> bool:
+	if not ok:
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
 	netzwelt.speicher_n += 1
-	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
@@ -9352,9 +9389,12 @@ func _avail_pieces() -> Array:
 func _build_input(event: InputEvent) -> bool:
 	if not build_mode or not steuert() or (mobile and event is InputEventMouse and event.device != touch.GERAET):  # am Handy bauen nur die Knöpfe, nicht jedes Tippen
 		return false
-	if event is InputEventMouseButton and event.pressed:
+	var knopf: int = event.button_index if event is InputEventMouseButton and event.pressed else 0
+	if not mobile and knopf != MOUSE_BUTTON_WHEEL_UP and knopf != MOUSE_BUTTON_WHEEL_DOWN:  # wer Hacken und Waffe umlegt, baut damit auch
+		knopf = MOUSE_BUTTON_LEFT if event.is_action_pressed("chop") else MOUSE_BUTTON_RIGHT if event.is_action_pressed("shoot") else 0
+	if knopf != 0:
 		var avail := _avail_pieces()
-		match event.button_index:
+		match knopf:
 			MOUSE_BUTTON_WHEEL_UP:
 				build_sel = (build_sel + avail.size() - 1) % avail.size()
 				return true
@@ -10417,9 +10457,22 @@ func talent_open(k: String) -> bool:
 
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
-const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber gezeichnet. Für schwache Rechner.",
+	"Schatten in der Nähe, Gras und Leuchten. Für Laptops ohne eigene Grafikkarte.",
+	"Dazu Dunst zwischen den Bäumen, weichere Schatten in den Ecken und glatte Kanten.",
+	"Dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
+const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "maus_fest": true, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
+var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
+var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
+
+
+## Welt fertig geladen, während man im Browser ist: das Spiel zieht einem dort nicht die Maus weg
+func _maus_in_ruhe() -> void:
+	if hintergrund and not maus_war and not mobile and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		maus_holen = true
 var tempo: RefCounted = preload("res://handytempo.gd").new()  # Runde 201: Automatik am Handy
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
@@ -10450,10 +10503,16 @@ func _einstellungen_lesen() -> void:
 			cfg.merge({"kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
 		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
+		if not mobile and not cf.has_section_key("einstellungen", "maus_fest"):  # bis 209 hing das Maus-Tempo an der Bildschirm-Größe: fühlt sich nach dem Update gleich an
+			var schirm := Vector2(DisplayServer.screen_get_size()) * (1.0 if cfg.vollbild else 0.8)
+			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
-	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
-		cfg.sprache = 1
+	else:
+		if not mobile and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+			cfg.quality = 1  # keine eigene Grafikkarte: gleich passend anfangen, die Automatik geht höher, wenn es flüssig läuft
+		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
+			cfg.sprache = 1
 	if "--streamer" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.streamer = true
 	if "--englisch" in OS.get_cmdline_user_args():
@@ -10547,7 +10606,7 @@ func _apply_settings() -> void:
 	for b in [JUKE.band_bus(), JUKE.radio_bus()]:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(b), mu <= 0.001)
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(mu, 0.001)))
-	Engine.max_fps = int(cfg.fps)
+	Engine.max_fps = _fps_grenze(DisplayServer.screen_get_refresh_rate())
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		var takt := DisplayServer.VSYNC_ENABLED if cfg.vsync or OS.has_feature("mobile") else DisplayServer.VSYNC_DISABLED  # Handy: Bilder im Takt der Anzeige, sonst zittert es
@@ -10567,6 +10626,9 @@ func _apply_settings() -> void:
 		sun.shadow_enabled = q > 0
 		sun.directional_shadow_max_distance = schatten_weit()  # Handy: im Wald war die Schatten-Karte so teuer wie das halbe Bild
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if not mobile:  # Ultra: doppelt so feine Schatten mit weicherem Rand, sonst wären sie auf 90 m gröber als auf Hoch
+		RenderingServer.directional_shadow_atlas_set_size(8192 if q == 3 else 4096, true)
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if q == 3 else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2 and not mobile
@@ -10609,16 +10671,34 @@ func _minimiert() -> void:
 
 
 func _wieder_da() -> void:
-	Engine.max_fps = int(cfg.fps)
+	Engine.max_fps = _fps_grenze(DisplayServer.screen_get_refresh_rate())
+
+
+## VSync zeichnet im Takt des Bildschirms. Eine Grenze knapp darunter (120 auf 144 Hz) würde jedes sechste Bild doppelt zeigen
+func _fps_grenze(hz: float) -> int:
+	var n := int(cfg.fps)
+	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
 
 
 const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
 
+const BREIT_HOECHSTENS := 2.4      # 21 zu 9 (3440x1440) füllt die Anzeige noch ganz
+
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
-	if mobile and local_player and is_instance_valid(local_player) and local_player.cam:  # Klapp-Handy auf- oder zugemacht
+	if not mobile and ui_root:  # doppelt breite Bildschirme (32 zu 9): Anzeigen und Fenster bleiben im mittleren Teil, sonst muss man den Kopf drehen
+		var rand := Vector2(maxf(0.0, (w.x - w.y * BREIT_HOECHSTENS) * 0.5), 0.0)
+		rand_setzen(rand, rand)
+	if local_player and is_instance_valid(local_player) and local_player.cam:  # Klapp-Handy auf- oder zugemacht, Fenster am PC breiter gezogen
 		local_player.cam.fov = local_player.sichtfeld()
+
+
+## So weit ging die Maus wirklich. event.relative ist durch die Größe der Anzeigen geteilt: auf 4K drehte man sich nur halb so schnell.
+func maus_weg(e: InputEventMouseMotion) -> Vector2:
+	if mobile:
+		return e.relative
+	return e.screen_relative * Vector2(1.0, -1.0 if cfg.maus_um else 1.0)
 
 
 static func ui_faktor(w: Vector2) -> float:
@@ -10843,6 +10923,9 @@ func _apply_bindings() -> void:
 		elif code.begins_with("m:"):
 			ev = InputEventMouseButton.new()
 			ev.button_index = int(code.substr(2))
+		elif code == KEINE_TASTE:
+			InputMap.action_erase_events(action)
+			continue
 		else:
 			continue
 		InputMap.action_erase_events(action)
@@ -10857,7 +10940,7 @@ func _apply_bindings() -> void:
 ## So heißen die Tasten in den Texten ("Drück [T]")
 const TASTEN_TEXT := {"E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "T": "team", "B": "build", "P": "photo", "X": "werfen", "J": "tagebuch", "Z": "holztafel", "Y": "holztafel",
 	"K": "juwelen", "H": "mount", "G": "haken", "V": "view", "O": "werte", "L": "aufgaben", "U": "pfeifen", "C": "lupe", "N": "affensache", "F1": "hud_weg", "F2": "copy_ip", "F4": "tut_skip", "Alt": "namen",
-	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop"}
+	"Strg": "schleichen", "Leertaste": "jump", "^": "ab_stampf", "0": "ab_wut", "ß": "ab_riese", "W": "move_forward", "S": "move_back", "Linksklick": "chop", "Rechtsklick": "shoot", "Mausrad-Klick": "ping"}
 
 
 ## Welche davon hier anders heißen: selbst umbelegt oder eine andere Tastatur (auf der englischen liegt die Holztafel auf Y)
@@ -10889,6 +10972,18 @@ func _tasten_test() -> Array:
 	var lauf: String = SPRACHE.tasten_text("[%s] [%s] [%s]" % ["0", "WASD", "W"])
 	if lauf != "[%s] [%s] [%s]" % ["F9", "IASD", "I"]:
 		f.append("t-lauf " + lauf)
+	cfg.keys = {"shoot": "k:%d" % KEY_F10}
+	_apply_bindings()
+	if SPRACHE.tasten_text("Rechtsklick: benutzen. Right-click") != "F10: benutzen. F10" or SPRACHE.tasten_text("Linksklick hackt") != "Linksklick hackt":
+		f.append("t-klick " + SPRACHE.tasten_text("Rechtsklick: benutzen. Right-click"))
+	_tasten_zurueck()
+	_taste_setzen("werte", "k:%d" % KEY_I)
+	if _tasten_code("inventory") != ["k:%d" % KEY_TAB]:
+		f.append("t-zweite Taste weg %s" % [_tasten_code("inventory")])
+	InputMap.action_erase_events("mount")  # ohne eigene Taste: die andere Sache geht leer aus, nie liegen zwei auf einer
+	_taste_setzen("mount", "k:%d" % KEY_T)
+	if _tasten_code("mount") != ["k:%d" % KEY_T] or not _tasten_code("team").is_empty():
+		f.append("t-doppelt %s" % [_tasten_code("team")])
 	_tasten_zurueck()
 	if _bind_text("interact") != "E" or not _bind_text("inventory").begins_with("Tab"):
 		f.append("t-zurck" + _bind_text("inventory"))
@@ -10896,6 +10991,8 @@ func _tasten_test() -> Array:
 	_apply_bindings()
 	return f
 
+
+const KEINE_TASTE := "-"
 
 func _tasten_code(action: String) -> Array:
 	return InputMap.action_get_events(action).filter(func(e): return e is InputEventKey or e is InputEventMouseButton) \
@@ -10906,8 +11003,11 @@ func _tasten_code(action: String) -> Array:
 func _taste_setzen(action: String, code: String) -> void:
 	var alt := _tasten_code(action)
 	for p in BIND_NAMES:
-		if p[0] != action and not alt.is_empty() and code in _tasten_code(p[0]):
-			cfg.keys[p[0]] = alt[0]
+		var bleibt := _tasten_code(p[0])
+		if p[0] == action or not code in bleibt:
+			continue
+		bleibt.erase(code)  # Rucksack liegt auf Tab und I: wer das I nimmt, lässt ihm Tab
+		cfg.keys[p[0]] = (bleibt + alt + [KEINE_TASTE])[0]
 	cfg.keys[action] = code
 	_apply_bindings()
 
@@ -10981,9 +11081,13 @@ func _fill_settings() -> void:
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
 			if not mobile:
-				_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
-					cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
-					_set_cfg("quality", i))
+				var q := clampi(int(cfg.quality), 0, 3)
+				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
+					cfg.auto_q = i == 0  # wer selbst wählt, behält seine Wahl
+					cfg.auto_q_hoch = 0
+					_set_cfg("quality", mini(q, 2) if i == 0 else i - 1)
+					_fill_overlay())
+				guistil.absatz(g, tr(QUALITY_TEXT[q]) + (" " + tr("Läuft es zu langsam, geht das Spiel von selbst eine Stufe herunter.") if cfg.auto_q else ""))
 			_settings_slider(g, "Auflösung der Welt", "schaerfe", 50, 100, 5, " %")
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
@@ -10999,12 +11103,12 @@ func _fill_settings() -> void:
 				fps_names.append("Ohne Grenze" if f == 0 else ("30 FPS, spart Akku" if f == 30 and mobile else "%d FPS" % f))
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, fps_wahl.find(int(cfg.fps))), func(i: int): _set_cfg("fps", fps_wahl[i]))
 			if not mobile:
-				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
+				_settings_check(g, "Ruhiges Bild, reißt nicht auseinander (VSync)", "vsync")
 				_settings_check(g, "Vollbild", "vollbild")
 			if mobile:
 				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Grafik auf Automatisch oder Flüssig. Hilft das nicht, miss eine Minute und schick uns ein Foto vom Ergebnis.")
 			else:
-				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
+				guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m. Reißt das Bild beim Umschauen? Schalte Ruhiges Bild ein.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
@@ -11016,6 +11120,8 @@ func _fill_settings() -> void:
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Wisch-Tempo" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			if not mobile:
+				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
 				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
@@ -12573,8 +12679,33 @@ func _selftest_robust() -> Array:
 		f.append("robust: Fenster beliebig klein")
 	Engine.max_fps = 7
 	_wieder_da()
-	if Engine.max_fps != int(cfg.fps):
+	if Engine.max_fps != _fps_grenze(DisplayServer.screen_get_refresh_rate()):
 		f.append("robust: Bildrate nach dem Minimieren")
+	if not mobile:
+		var alt := [cfg.vsync, cfg.fps, cfg.maus_um]
+		cfg.merge({"vsync": true, "fps": 120, "maus_um": false}, true)
+		var maus := InputEventMouseMotion.new()
+		maus.relative = Vector2(10, 10)
+		maus.screen_relative = Vector2(10, 10)
+		maus = maus.xformed_by(Transform2D().scaled(Vector2(0.5, 0.5)))  # so kommt es auf 4K an
+		if maus_weg(maus) != Vector2(10, 10):
+			f.append("robust: Maus-Tempo hängt am Bildschirm %s" % maus_weg(maus))
+		cfg.maus_um = true
+		if maus_weg(maus) != Vector2(10, -10) or _fps_grenze(144.0) != 144 or _fps_grenze(60.0) != 120:
+			f.append("robust: Maus umdrehen oder Bild-Grenze %d" % _fps_grenze(144.0))
+		cfg.fps = 60
+		if _fps_grenze(144.0) != 60:
+			f.append("robust: selbst gewählte Bild-Grenze gilt nicht")
+		cfg.merge({"vsync": alt[0], "fps": alt[1], "maus_um": alt[2]}, true)
+	if multiplayer.is_server() and not kreativ.an:
+		var n0: int = netzwelt.speicher_n
+		if not save_game(true) or speicher_auftrag < 0:
+			f.append("robust: Speichern läuft nicht nebenbei")
+		var neben_ms: float = netzwelt.speicher_ms
+		save_game()  # wartet auf das erste
+		print("SPEICHERN hält das Bild %.1f ms an, nebenbei %.1f ms" % [netzwelt.speicher_ms, neben_ms])
+		if speicher_auftrag >= 0 or netzwelt.speicher_n != n0 + 2 or SPEICHER.lesen(save_path).daten.is_empty():
+			f.append("robust: zweimal Speichern %d" % (netzwelt.speicher_n - n0))
 	return f
 
 
@@ -19237,7 +19368,7 @@ func _sicherer_rand() -> void:
 
 func rand_setzen(lo: Vector2, ru: Vector2) -> void:
 	var f: float = get_window().content_scale_factor
-	for c: Control in [ui_root, touch] + get_tree().get_nodes_in_group("rand"):
+	for c: Control in ([ui_root, touch] if touch else [ui_root]) + get_tree().get_nodes_in_group("rand"):
 		c.offset_left = lo.x / f
 		c.offset_top = lo.y / f
 		c.offset_right = -ru.x / f
