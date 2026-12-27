@@ -67,7 +67,7 @@ static func raeumen(main: Node) -> void:
 				break
 		_setzen(main, i, neu[0], neu[1])
 	for o in main.draussen.blick.orte():  # Platz für den Blickfang: diese Bäume ziehen in die nächste Lücke um
-		for i in main.draussen.blick.im_platz(o[0], o[2]):
+		for i in main.draussen.blick.im_platz(o):
 			_umziehen(main, i)
 
 
@@ -97,7 +97,7 @@ static func _passt(main: Node, i: int, c: Vector3, z: int, s: int, soll: float) 
 			for j in main.chunk_trees.get(key + Vector2i(dx, dz), []):
 				if j != i and main.t_pos[j].distance_to(Vector2(c.x, c.z)) < r + main._base_r(main.t_zone[j]) * main.SIZE_R[main.t_size[j]] + 0.1:
 					return false
-	return not main._blocked(c, z) and not main.draussen.frei_halten(c)
+	return not main._blocked(c, z) and not main.draussen.frei_halten(c) and not main.draussen.blick.frei_halten(c, r * 1.25)
 
 
 static func _setzen(main: Node, i: int, p: Vector3, s: int) -> void:

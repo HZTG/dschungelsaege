@@ -879,6 +879,7 @@ func _ready() -> void:
 			var wf := preload("res://wegfrei.gd").messen(self)
 			for wz in range(1, MAX_ZONE + 1):
 				print("WEGCHECK Zone %d  Stämme %.1f m  Wurzeln %.1f m" % [wz, wf[wz][0], wf[wz][1]])
+			draussen.blick.selbsttest()
 			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()

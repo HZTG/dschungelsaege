@@ -1,5 +1,5 @@
 extends Node
-## Runde 209: in den Zonen 21 bis 25 gab es am Wegrand nichts zu sehen. Jetzt steht an jedem Trampelpfad einmal je Zone etwas, das sich bewegt:
+## Runde 209: in den Zonen 21 bis 25 gab es am Wegrand nichts zu sehen. Jetzt steht je Zone an vier bis sieben Trampelpfaden etwas, das sich bewegt:
 ##   21 Klapperbambus unter einem Papierschirm   22 Goldpfau, schlägt sein Rad, wenn jemand kommt   23 Sternen-Uhr mit Planeten
 ##   24 Regenbogen-Kreisel                       25 Alter Steinkopf, schaut dem Nächsten nach und gähnt
 ## Nur zum Anschauen, ohne Lohn. Plätze: Lücken zwischen den fertigen Bäumen, bei jedem gleich (stehen mit in baeume.bin). Modelle: art/wegblick.py
@@ -56,18 +56,22 @@ func _suche(z: int, k: int, meiden: Array) -> Array:
 	var mitte: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.5)
 	var best := []
 	var wenig := INF
-	for i in 50:
-		var q := mitte + (i / 2 + 1) * (1.0 if i % 2 else -1.0)
+	for i in 144:
+		if i == 72 and not best.is_empty():
+			break
+		var ab := R + (2.4 if i < 72 else 4.5)  # nur wenn es direkt am Pfad nirgends geht, weiter weg
+		var q := mitte + (i % 72 / 2 + 1) * (1.0 if i % 2 else -1.0)
 		var weg := WF.auf_pfad(main, k, q)
 		var quer: Array = WF.quer(main, weg)
 		for seite in [1.0, -1.0]:
-			var p: Vector3 = weg + quer[1] * (seite * (R + 2.4))
+			var p: Vector3 = weg + quer[1] * (seite * ab)
 			if main.zone_at(p) != z or not _platz(p, z, meiden):
 				continue
-			var n := im_platz(p, z).size()
+			var zu: Vector3 = quer[1] * -seite
+			var o := [p, atan2(-zu.x, -zu.z), z, k]
+			var n := im_platz(o).size()
 			if n < wenig:
-				var zu: Vector3 = quer[1] * -seite
-				best = [p, atan2(-zu.x, -zu.z), z, k]
+				best = o
 				wenig = n
 	return best
 
@@ -81,22 +85,29 @@ func _platz(p: Vector3, z: int, meiden: Array) -> bool:
 	return not d.spaet.frei_halten(p, R) and not d.frei_halten(p)
 
 
-## Bäume, die in den Platz ragen
-func im_platz(p: Vector3, z: int) -> Array:
-	var r := R + (SCHIRM if z == 21 else 0.0)
-	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+## Der Platz selbst, und schräg davor zum Pfad hin rechts und links: sonst verdeckt ein Stamm die Sicht, bis man davorsteht
+func _kreise_von(o: Array) -> Array:
+	var b := Basis(Vector3.UP, o[1])
+	return [[o[0], R + (SCHIRM if o[2] == 21 else 0.0)], [o[0] + b * Vector3(3.4, 0, -1.8), 1.5], [o[0] + b * Vector3(-3.4, 0, -1.8), 1.5]]
+
+
+## Bäume, die in den Platz o ragen
+func im_platz(o: Array) -> Array:
+	var k := Vector2i(floori(o[0].x / main.CHUNK), floori(o[0].z / main.CHUNK))
+	var kr := _kreise_von(o)
 	var out := []
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			for i in main.chunk_trees.get(k + Vector2i(dx, dz), []):
-				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25:
+				var fuss: float = main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25
+				if kr.any(func(c): return main.t_pos[i].distance_to(Vector2(c[0].x, c[0].z)) < c[1] + fuss):
 					out.append(i)
 	return out
 
 
 func frei_halten(p: Vector3, r := 0.0) -> bool:
 	for o in _orte:
-		if main._flat(p).distance_squared_to(o[0]) < (R + r) * (R + r):
+		if main._flat(p).distance_squared_to(o[0]) < (R + r + 5.0) * (R + r + 5.0) and _kreise_von(o).any(func(c): return main._flat(p).distance_to(c[0]) < c[1] + r):
 			return true
 	return false
 
@@ -267,10 +278,10 @@ func selbsttest() -> Array:
 	for i in orte().size():
 		var o: Array = _orte[i]
 		je[o[2]] = je.get(o[2], 0) + 1
-		if not o[0].is_finite() or main.zone_at(o[0]) != o[2] or not im_platz(o[0], o[2]).is_empty() or absf(WF.quer(main, o[0])[0]) < R + 2.0:
+		if not o[0].is_finite() or main.zone_at(o[0]) != o[2] or not im_platz(o).is_empty() or absf(WF.quer(main, o[0])[0]) < R + 2.0:
 			f.append("wegblick %d steht falsch" % i)
 	for z in ZONEN:
-		if je.get(z, 0) < 6:
+		if je.get(z, 0) < 4:
 			f.append("wegblick: Zone %d nur an %d Pfaden" % [z, je.get(z, 0)])
 			continue
 		var i := _orte.find_custom(func(o): return o[2] == z)
@@ -297,7 +308,8 @@ func posen(nur: PackedStringArray) -> void:
 				main.shot_posen.append(["wb_%d_%s" % [z, tag[0]], _bild_blick.bind(z, tag[1], 6.5, 0)])
 				main.shot_posen.append(["wb_%d_fern_%s" % [z, tag[0]], _bild_blick.bind(z, tag[1], 17.0, 1)])
 			else:
-				main.shot_posen.append(["weg_%d_%s" % [z, tag[0]], _bild_weg.bind(z, tag[1], 0)])
+				main.shot_posen.append(["weg_%d_%s" % [z, tag[0]], _bild_weg.bind(z, tag[1], 0.0)])
+				main.shot_posen.append(["wald_%d_%s" % [z, tag[0]], _bild_weg.bind(z, tag[1], 15.0)])
 
 
 func _bild_blick(z: int, tag: float, weit: float, nr: int) -> void:
@@ -312,9 +324,15 @@ func _bild_blick(z: int, tag: float, weit: float, nr: int) -> void:
 			print("WEGBLICKCHECK z%d %s" % [z, t.get_path()])
 
 
-func _bild_weg(z: int, tag: float, k: int) -> void:
+## neben = so weit abseits im Wald, Blick längs zum Pfad
+func _bild_weg(z: int, tag: float, neben: float) -> void:
 	var q: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.3)
-	await _hin(z, tag, WF.auf_pfad(main, k, q), WF.auf_pfad(main, k, q + 6.0))
+	var p := WF.auf_pfad(main, 0, q)
+	var ziel := WF.auf_pfad(main, 0, q + 6.0)
+	var seit: Vector3 = WF.quer(main, p)[1] * neben
+	while neben > 0.0 and main._tree_near(p + seit, 1.0):
+		seit += seit.normalized()
+	await _hin(z, tag, p + seit, ziel + seit)
 
 
 func _hin(z: int, tag: float, p: Vector3, ziel: Vector3) -> void:

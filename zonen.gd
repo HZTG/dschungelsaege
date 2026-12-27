@@ -98,6 +98,8 @@ const LICHT := {
 	24: [Color(0.86, 0.84, 1.0), 0.005, Color(0.94, 0.94, 1.0), 0.95, Color(0.97, 0.96, 1.0)],
 	25: [Color(0.5, 0.36, 0.66), 0.01, Color(0.9, 0.84, 1.0), 1.15, Color(0.96, 0.9, 1.0)],
 }
+## Runde 209: dunkle Rinde und dunkler Boden schluckten nachts fast alles Licht, dort ist das Schattenlicht nachts stärker
+const NACHT := {9: 1.25, 12: 1.9, 16: 1.8, 17: 1.3, 23: 1.4}
 const KLING := [1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0]  # Kristall-Hieb: pentatonisch nach oben
 
 var root: Node3D
@@ -114,6 +116,7 @@ var s_sun := Color.WHITE
 var s_extra := 0.0
 var ueber_kronen := 0.0        # 1 = auf dem Holzwal in der Luft
 var s_hell := 0.95
+var s_nacht := 1.0
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
 var titel_z := 0       # Zone, deren Titel zuletzt dran war (0 = Camp, Insel, Mine)
@@ -892,7 +895,7 @@ func licht(day: float) -> void:
 	e.fog_light_color = e.fog_light_color.lerp(s_fog.lerp(Color(0.5, 0.6, 1.0), 0.35 * (1.0 - day)) * lerpf(0.26, 1.0, day), 0.75 * w)
 	e.ambient_light_sky_contribution = lerpf(e.ambient_light_sky_contribution, 0.3, w)
 	e.ambient_light_color = e.ambient_light_color.lerp(s_amb.lerp(Color(0.62, 0.7, 1.0), 0.5 * (1.0 - day)), w)
-	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.7, 1.0, day), w)
+	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.7 * s_nacht, 1.0, day), w)
 	main.sun.light_color = main.sun.light_color * Color.WHITE.lerp(s_sun, w)
 	if ueber_kronen > 0.0:  # das Licht ist für unten im Schatten gemacht, oben brannten die Kronen weiß aus
 		e.ambient_light_energy *= lerpf(1.0, 0.3, ueber_kronen)
@@ -931,6 +934,7 @@ func licht_ziel(dt: float) -> void:
 	s_extra = lerpf(s_extra, li[1] * _lichtung(), k)
 	s_amb = s_amb.lerp(li[2], k)
 	s_hell = lerpf(s_hell, li[3], k)
+	s_nacht = lerpf(s_nacht, 1.0 if li == WINTER else NACHT.get(zone_jetzt, 1.0), k)
 	s_sun = s_sun.lerp(li[4], k)
 
 
