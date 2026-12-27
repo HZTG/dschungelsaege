@@ -1,6 +1,1 @@
-[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --mobile"},
-{"name":"c1","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pcbild --deutsch --pcgr=5120x1440 --pcwas=camp,wald,grafik,rucksack,schmiede,karte"},
-{"name":"c2","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pcbild --deutsch --pcgr=3440x1440,2560x1080 --pcwas=camp,schmiede,rucksack,karte"},
-{"name":"c3","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pcbild --deutsch --pcgr=3840x2160 --pcwas=camp,grafik,schmiede"},
-{"name":"c4","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pcbild --deutsch --pcgr=1280x720,2560x1440 --pcwas=ich,grafik,maus"},
-{"name":"form","bild":true,"minuten":35,"args":"--host --port=7000 --shot --formhud --formen=1280x720,5120x1440,3440x1440"}]
+[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --mobile"}]

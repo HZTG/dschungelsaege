@@ -907,9 +907,7 @@ func _notification(what: int) -> void:
 		maus_holen = false
 		AudioServer.set_bus_mute(0, float(cfg.vol) <= 0.1 or hintergrund and bool(cfg.stumm_hg))
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
-		if startmenu and startmenu.seite != "":
-			startmenu.zeig("")
-		else:
+		if not _menue_zu():
 			get_tree().quit()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
 		for an in [true, false]:
@@ -929,8 +927,6 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
-	if speicher_auftrag >= 0:
-		WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
 	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
@@ -1003,8 +999,21 @@ func _add_keys(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, ev)
 
 
+## Hauptmenü: schließt das Fenster oder die Tafel, die offen ist. false: es war nichts offen
+func _menue_zu() -> bool:
+	if overlay_kind != "":
+		open_overlay("")
+	elif startmenu and startmenu.seite != "":
+		startmenu.zeig("")
+	else:
+		return false
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not in_game:
+		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE or event.is_action_pressed("interact") and overlay_kind != "") and _menue_zu():
+			get_viewport().set_input_as_handled()
 		return
 	if _build_input(event):
 		get_viewport().set_input_as_handled()
@@ -8181,9 +8190,7 @@ func _server_tick(delta: float) -> void:
 	autosave_acc += delta
 	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()) and not funktionen.bandheld.ruhe.wartet(autosave_acc):
 		autosave_acc = 0.0
-		save_game(true)
-	if speicher_auftrag >= 0 and WorkerThreadPool.is_task_completed(speicher_auftrag):
-		_speichern_fertig()
+		save_game()
 	if double_until > 0.0:
 		double_until = maxf(0.0, double_until - delta)
 		if double_until == 0.0:
@@ -8472,46 +8479,18 @@ func _old_weapon(data: Dictionary) -> int:
 	return 3 if int(data.get("version", 0)) < 4 and w >= 2 else w
 
 
-var speicher_auftrag := -1       # Neben-Thread: das Speichern zwischendurch schreibt gerade
-var speicher_text := ""
-var speicher_ok := true
-
-
-## Das Schreiben, das nebenbei läuft, zu Ende bringen
-func _speichern_fertig() -> void:
-	if speicher_auftrag < 0:
-		return
-	WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
-	speicher_auftrag = -1
-	_gespeichert(speicher_ok, speicher_text)
-	speicher_text = ""
-
-
-## true = der Stand liegt sicher auf der Platte. nebenbei: das Schreiben und Nachlesen hält das Bild nicht an, das Ergebnis kommt mit
-## _speichern_fertig(). Jedes andere Speichern wartet darauf, es schreiben also nie zwei zugleich.
-func save_game(nebenbei := false) -> bool:
+## true = der Stand liegt sicher auf der Platte
+func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
-	_speichern_fertig()
 	var t0 := Time.get_ticks_usec()
 	netzwelt.vor_speichern()
 	var text := SPEICHER.als_text(spielstand())
-	if nebenbei:
-		speicher_text = text
-		var pfad := save_path
-		speicher_auftrag = WorkerThreadPool.add_task(func(): speicher_ok = SPEICHER.schreiben(pfad, text), false, "Speichern")
-		netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
-		return true
-	var ok := SPEICHER.schreiben(save_path, text)
-	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
-	return _gespeichert(ok, text)
-
-
-func _gespeichert(ok: bool, text: String) -> bool:
-	if not ok:
+	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
 	netzwelt.speicher_n += 1
+	netzwelt.speicher_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
@@ -10459,10 +10438,10 @@ const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber gezeichnet. Für schwache Rechner.",
 	"Schatten in der Nähe, Gras und Leuchten. Für Laptops ohne eigene Grafikkarte.",
-	"Dazu Dunst zwischen den Bäumen, weichere Schatten in den Ecken und glatte Kanten.",
-	"Dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
+	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
+	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "maus_fest": true, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "maus_um": false, "sens_fest": true, "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10503,7 +10482,7 @@ func _einstellungen_lesen() -> void:
 			cfg.merge({"kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
 		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
-		if not mobile and not cf.has_section_key("einstellungen", "maus_fest"):  # bis 209 hing das Maus-Tempo an der Bildschirm-Größe: fühlt sich nach dem Update gleich an
+		if not mobile and not cf.has_section_key("einstellungen", "sens_fest"):  # bis 209 hing das Maus-Tempo an der Bildschirm-Größe: fühlt sich nach dem Update gleich an
 			var schirm := Vector2(DisplayServer.screen_get_size()) * (1.0 if cfg.vollbild else 0.8)
 			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
@@ -10979,7 +10958,7 @@ func _tasten_test() -> Array:
 	_tasten_zurueck()
 	_taste_setzen("werte", "k:%d" % KEY_I)
 	if _tasten_code("inventory") != ["k:%d" % KEY_TAB]:
-		f.append("t-zweite Taste weg %s" % [_tasten_code("inventory")])
+		f.append("t-zweite weg %s" % [_tasten_code("inventory")])
 	InputMap.action_erase_events("mount")  # ohne eigene Taste: die andere Sache geht leer aus, nie liegen zwei auf einer
 	_taste_setzen("mount", "k:%d" % KEY_T)
 	if _tasten_code("mount") != ["k:%d" % KEY_T] or not _tasten_code("team").is_empty():
@@ -12681,6 +12660,9 @@ func _selftest_robust() -> Array:
 	_wieder_da()
 	if Engine.max_fps != _fps_grenze(DisplayServer.screen_get_refresh_rate()):
 		f.append("robust: Bildrate nach dem Minimieren")
+	open_overlay("team")
+	if not _menue_zu() or overlay_kind != "":
+		f.append("robust: Esc im Hauptmenü schließt das Fenster nicht")
 	if not mobile:
 		var alt := [cfg.vsync, cfg.fps, cfg.maus_um]
 		cfg.merge({"vsync": true, "fps": 120, "maus_um": false}, true)
@@ -12689,23 +12671,14 @@ func _selftest_robust() -> Array:
 		maus.screen_relative = Vector2(10, 10)
 		maus = maus.xformed_by(Transform2D().scaled(Vector2(0.5, 0.5)))  # so kommt es auf 4K an
 		if maus_weg(maus) != Vector2(10, 10):
-			f.append("robust: Maus-Tempo hängt am Bildschirm %s" % maus_weg(maus))
+			f.append("robust: Dreh-Tempo hängt am Bildschirm %s" % maus_weg(maus))
 		cfg.maus_um = true
 		if maus_weg(maus) != Vector2(10, -10) or _fps_grenze(144.0) != 144 or _fps_grenze(60.0) != 120:
-			f.append("robust: Maus umdrehen oder Bild-Grenze %d" % _fps_grenze(144.0))
+			f.append("robust: Blick umdrehen oder Bild-Grenze %d" % _fps_grenze(144.0))
 		cfg.fps = 60
 		if _fps_grenze(144.0) != 60:
 			f.append("robust: selbst gewählte Bild-Grenze gilt nicht")
 		cfg.merge({"vsync": alt[0], "fps": alt[1], "maus_um": alt[2]}, true)
-	if multiplayer.is_server() and not kreativ.an:
-		var n0: int = netzwelt.speicher_n
-		if not save_game(true) or speicher_auftrag < 0:
-			f.append("robust: Speichern läuft nicht nebenbei")
-		var neben_ms: float = netzwelt.speicher_ms
-		save_game()  # wartet auf das erste
-		print("SPEICHERN hält das Bild %.1f ms an, nebenbei %.1f ms" % [netzwelt.speicher_ms, neben_ms])
-		if speicher_auftrag >= 0 or netzwelt.speicher_n != n0 + 2 or SPEICHER.lesen(save_path).daten.is_empty():
-			f.append("robust: zweimal Speichern %d" % (netzwelt.speicher_n - n0))
 	return f
 
 
