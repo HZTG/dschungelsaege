@@ -14,6 +14,13 @@ var skript_ms := 0        # so lange rechneten die Skripte im letzten Bild
 var letzter: Node
 
 
+func _exit_tree() -> void:  # mitten im Test ins Menü: sonst bliebe die Welt ohne Licht
+	if laeuft:
+		get_viewport().debug_draw = Viewport.DEBUG_DRAW_DISABLED
+
+
+
+
 func _ready() -> void:
 	process_priority = -99999
 	letzter = main.komfort.ruckel.Letzter.new()
