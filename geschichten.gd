@@ -57,9 +57,11 @@ const AUFTRAEGE := [
 	["weich", 25, 0, "Trefft %d Mal die weiche Stelle in der Rinde."],
 	["holz", 40, 10, "Liefert %d Stämme ab."],
 	["dick", 3, 0, "Fällt %d dicke Bäume."],
-	["combo", 40, 0, "Trefft %d Mal hintereinander ohne lange Pause."],
+	["combo", 1, 0, "Schafft %d Serien. Eine Serie sind 40 Treffer ohne lange Pause."],
 	["domino", 2, 0, "Werft %d Bäume mit einem anderen Baum um."],
 ]
+const SERIE := 40
+const MAL := 3               # Runde 209: ab Zone 2 dreifache Menge und dreifacher Lohn, sonst kam alle fünf Minuten ein neuer Auftrag. In Zone 1 soll der erste Lohn schnell kommen
 const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
 	["bilder", "Höhlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjäger", "Alle 8 Schätze ausgegraben"],
 	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftrags-Held", "10 Aufträge von Opa geschafft"],
@@ -193,11 +195,27 @@ func _list(key: String, name: String) -> Array:
 	return main.prog.get(key, {}).get(name, [])
 
 
+## {z Zone, n geschafft, k wievielter, soll Menge, mal Lohn}. Ein angefangener Auftrag zieht mit Menge und Stand in die neue Zone mit
 func quest() -> Dictionary:
 	var q: Dictionary = main.prog.get("quest", {})
-	if q.is_empty() or int(q.z) != main.unlocked_zone:  # Update 178: neue Zone, neuer Auftrag (vorher schickte er einen zurück)
-		q = {"z": main.unlocked_zone, "n": 0, "k": 0}
-	return q
+	var z: int = main.unlocked_zone
+	if q.is_empty() or int(q.z) > z or int(q.z) != z and (int(q.n) == 0 or quest_zu_zone(q)):  # Update 178: neue Zone, neuer Auftrag (vorher schickte er einen zurück). Kleinere Zone = neue Runde
+		return _auftrag_neu(z, 0)
+	if not q.has("soll"):  # Spielstand vor Runde 209: Angefangenes behält Menge und Lohn. Eine Serie zählte dort ihre Treffer, sie fängt neu an
+		if int(q.n) == 0 or quest_art(q)[0] == "combo":
+			return _auftrag_neu(z, int(q.get("k", 0)))
+		q = q.merged({"soll": _menge(q), "mal": 1})
+	return q if int(q.z) == z else q.merged({"z": z}, true)
+
+
+func _auftrag_neu(z: int, k: int) -> Dictionary:
+	var q := {"z": z, "n": 0, "k": k}
+	var mal := 1 if z == 1 else MAL
+	return q.merged({"soll": _menge(q) * mal, "mal": mal})
+
+
+func _menge(q: Dictionary) -> int:
+	return int(quest_art(q)[1]) + int(quest_art(q)[2]) * int(q.z)
 
 
 ## In Zone 1 ist nach allen Arten Schluss, dann will Opa Zone 2 sehen
@@ -210,13 +228,19 @@ func quest_art(q: Dictionary) -> Array:
 
 
 func quest_need(q: Dictionary) -> int:
-	return 1 if quest_zu_zone(q) else int(quest_art(q)[1]) + int(quest_art(q)[2]) * int(q.z)
+	return 1 if quest_zu_zone(q) else int(q.soll)
+
+
+func quest_lohn(q: Dictionary) -> float:
+	return main.zone_value(int(q.z)) * 60.0 * int(q.mal) * main.lohn_mult()
 
 
 func quest_satz(q: Dictionary) -> String:
 	if quest_zu_zone(q):
 		return tr("Öffnet Zone 2. Ich will wissen, was dahinter liegt!")
 	var a := quest_art(q)
+	if a[0] == "combo" and quest_need(q) == 1:
+		return tr("Schafft eine Serie: 40 Treffer ohne lange Pause.")
 	return tr(str(a[3]) % ([quest_need(q), int(q.z)] if a[0] == "baum" else [quest_need(q)]))
 
 
@@ -268,17 +292,21 @@ func auftrag(art: String, n: int) -> void:
 	var q := quest()
 	if art != ("zone" if quest_zu_zone(q) else str(quest_art(q)[0])):
 		return
+	if art == "combo":
+		if n % SERIE != 0:
+			return
+		n = 1
 	var alt := int(q.n)
-	q.n = maxi(alt, n) if art == "combo" else alt + n
+	q.n = alt + n
 	main.prog["quest"] = q
 	if int(q.n) >= quest_need(q):
-		var m: float = main.zone_value(int(q.z)) * 60.0 * main.lohn_mult()
+		var m := quest_lohn(q)
 		main.money += m
 		main.prog["quests_done"] = int(main.prog.get("quests_done", 0)) + 1
-		main.prog["quest"] = {"z": int(q.z), "n": 0, "k": int(q.get("k", 0)) + 1}
+		main.prog["quest"] = _auftrag_neu(int(q.z), int(q.get("k", 0)) + 1)
 		main._send_team(0, "Opas Auftrag geschafft! +%s Geld. Opa hat schon den nächsten." % main.fmt(m))
 		main.sync_prog.rpc(main.prog)
-	elif int(q.n) / 5 != alt / 5:
+	elif quest_need(q) < 20 or int(q.n) / 5 != alt / 5:
 		main.sync_prog.rpc(main.prog)
 
 
@@ -479,7 +507,7 @@ func fill_opa() -> void:
 			var k: PanelContainer = g.kachel(body, "tool0", main.guistil.GOLD, quest_satz(q), main.ZONES[z].name if z < main.ZONES.size() else "", [])
 			g.balken(g.spalte(k), int(q.n), quest_need(q), "%d / %d" % [int(q.n), quest_need(q)])
 			var ra: GridContainer = g.raster(body)
-			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(main.zone_value(z) * 60.0 * main.lohn_mult()), [])
+			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(quest_lohn(q)), [])
 			g.kachel(ra, "auftrag", main.guistil.GOLD, "%d Aufträge geschafft" % int(main.prog.get("quests_done", 0)), "Danach denkt sich Opa etwas Neues aus.", [])
 			g.hinweis(body, "Was das ganze Team macht, zählt mit.")
 		2:
@@ -541,20 +569,29 @@ func selbsttest_auftrag() -> Array:
 	var alt := [main.prog.get("quest", {}), main.prog.get("quests_done", 0), main.money, main.unlocked_zone]
 	main.unlocked_zone = 1
 	main.prog["quest"] = {"z": 1, "n": 0}  # alter Spielstand ohne "k"
+	if quest_need(quest()) != 17 or quest_lohn(quest()) != main.zone_value(1) * 60.0 * main.lohn_mult():
+		f.append("auftrag Zone 1 %s" % [quest()])
 	for a in AUFTRAEGE:
 		var k := int(quest().get("k", 0))
 		auftrag("quatsch", 999)
 		if quest_satz(quest()).contains("%"):
 			f.append("auftrag satz %s" % a[0])
-		auftrag(a[0], quest_need(quest()))
+		auftrag(a[0], SERIE if a[0] == "combo" else quest_need(quest()))
 		if int(quest().get("k", 0)) != k + 1:
 			f.append("auftrag %s nicht geschafft" % a[0])
 	if not quest_zu_zone(quest()):
 		f.append("auftrag nach allen Arten will Opa Zone 2 sehen")
 	auftrag("zone", 1)
 	main.unlocked_zone = 2
-	if quest() != {"z": 2, "n": 0, "k": 0} or quest_zu_zone({"z": 2, "k": 99}):
-		f.append("auftrag neue Zone")
+	if quest() != {"z": 2, "n": 0, "k": 0, "soll": 57, "mal": 3} or quest_zu_zone({"z": 2, "k": 99}):
+		f.append("auftrag neue Zone %s" % [quest()])
+	# Runde 209: Angefangenes bleibt beim Öffnen einer Zone, alte Spielstände behalten Menge und Lohn, eine neue Runde fängt neu an
+	for x in [[{"z": 2, "n": 5, "k": 0, "soll": 57, "mal": 3}, 3, {"z": 3, "n": 5, "k": 0, "soll": 57, "mal": 3}], [{"z": 2, "n": 7, "k": 2}, 2, {"z": 2, "n": 7, "k": 2, "soll": 60, "mal": 1}],
+			[{"z": 2, "n": 30, "k": 4}, 2, {"z": 2, "n": 0, "k": 4, "soll": 3, "mal": 3}], [{"z": 9, "n": 5, "k": 1, "soll": 75, "mal": 3}, 1, {"z": 1, "n": 0, "k": 0, "soll": 17, "mal": 1}]]:
+		main.prog["quest"] = x[0]
+		main.unlocked_zone = x[1]
+		if quest() != x[2]:
+			f.append("auftrag Übergang %s statt %s" % [quest(), x[2]])
 	main.prog["quest"] = alt[0]
 	main.prog["quests_done"] = alt[1]
 	main.money = alt[2]
