@@ -98,6 +98,7 @@ func _host() -> void:
 				var d: Dictionary = main.prog.get("bandbuch", {"s": {}}).duplicate(true)
 				d.s[nm] = stuecke(nm) + [g]
 				main.prog["bandbuch"] = d
+				main.sync_prog.rpc(main.prog)
 				main._send_team(0, "%s hat fünf Sterne bei allen fünf Liedern! Am Instrument hängt jetzt: %s" % [nm, GRUPPEN[g][1]])
 				feier.rpc(nm, g)
 				return
@@ -329,7 +330,9 @@ func posen() -> void:
 	var b: Node = fk.bandheld
 	main.shot_posen.append(["bb_pult", func():
 		main.day_time = 0.42
+		_leeren()
 		_beispiel()
+		await get_tree().create_timer(0.6).timeout
 		_bauen()
 		blatt_t = BLATT_S - 0.8
 		var o: Transform3D = pult.global_transform
@@ -346,32 +349,61 @@ func posen() -> void:
 			seite = s
 			main._fill_overlay()
 			await get_tree().create_timer(1.2).timeout])
+	var c := Camera3D.new()
+	c.fov = 42.0
 	var satz_: Array = [[0, 3, 1, 4], [2, 10, 11, 12], [13, 15, 104, 109]]
 	for r in satz_.size():
 		main.shot_posen.append(["bb_schmuck%d" % r, func():
 			main.prog["klangholz"] = [4, 9]
 			main.prog["bandsuche"] = {"da": [0, 1, 2, 3, 4, 5]}
 			main.prog["bandbuch"] = {"s": {}}
-			for s in b.wer.keys():
-				b.weg(s)
+			_leeren()
 			b._spiel_lied(2)
+			var alle := []
 			for k in 4:
 				var id := 220 + r * 10 + k
 				var p: Node3D = main._spawn_player(id)
 				p.player_name = ["Mia", "Ben", "Lena", "Tom"][k]
 				main.prog.bandbuch.s[p.player_name] = range(GRUPPEN.size()) if k != 1 else [1, 3, 6]
-				p.global_position = main.dorf.spot_pos()
 				b.wer[id] = [satz_[r][k], k, 1, 0]
-				for i in 3:
-					await get_tree().process_frame
-				p.global_position = main.dorf.spot_pos() + Vector3(2.0, 0.05, -2.6 + k * 1.75)
-				p.target_pos = p.global_position
-				p.model.rotation.y = PI / 2
-			b.ort(0)
-			var c := Camera3D.new()
-			main.add_child(c)
-			c.fov = 50.0
-			c.global_position = main.dorf.spot_pos() + Vector3(-3.6, 1.9, 0.0)
-			c.look_at(main.dorf.spot_pos() + Vector3(2.0, 0.95, 0.0))
+				alle.append(p)
+			var auf: Vector3 = main.FIRE_POS + Vector3(-14, 0, 60)
+			if c.get_parent() == null:
+				main.add_child(c)
+			main.ui_root.visible = false
+			main._pose(main._flat(auf + Vector3(0, 0, 6)), auf, 0.0)
 			c.make_current()
-			await get_tree().create_timer(1.4).timeout])
+			for i in 90:
+				for k in 4:
+					alle[k].global_position = main._flat(auf + Vector3(k * 1.5 - 2.25, 0, 0)) + Vector3(0, 0.05, 0)
+					alle[k].target_pos = alle[k].global_position
+					alle[k].model.global_rotation = Vector3.ZERO
+				c.global_position = main._flat(auf) + Vector3(0, 1.7, -4.6)
+				c.look_at(main._flat(auf) + Vector3(0, 0.95, 0))
+				await get_tree().process_frame])
+	main.shot_posen.append(["bb_gitarre", func():
+		_leeren()
+		main.prog["bandbuch"] = {"s": {fk.ich(): range(GRUPPEN.size())}}
+		fk.gitarre._merken(fk.ich(), true, 3)
+		main.hotbar.inventar(main.my_inv, {})
+		var lp = main.local_player
+		main._pose(main.FIRE_POS + Vector3(-14, 0, 60), main.FIRE_POS + Vector3(-14, 0, 80), 0.0)
+		main.hotbar.wahl = main.hotbar.platz_von(fk.gitarre.ITEM)
+		if lp.first_person:
+			lp.toggle_view()
+		await get_tree().create_timer(0.8).timeout
+		c.make_current()
+		for i in 40:
+			c.global_position = lp.global_position + lp.model.global_basis * Vector3(0.6, 1.5, -2.6)
+			c.look_at(lp.global_position + Vector3(0, 1.05, 0))
+			await get_tree().process_frame])
+
+
+## Vorher stand noch jemand für ein Bild an der Notenbahn
+func _leeren() -> void:
+	for s in fk.bandheld.wer.keys():
+		fk.bandheld.weg(s)
+	for p in main.players_node.get_children():
+		if p.peer_id >= 200:
+			p.queue_free()
+	main.juke.stop()

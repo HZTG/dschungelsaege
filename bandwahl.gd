@@ -108,10 +108,18 @@ func gewaehlt(s: int, was: int, titel: String) -> void:
 			text = tr("%s will eine Überraschung.") % nm
 	text_t = TEXT_S
 	if sucht == main._my_id() and fk.bandheld.spiele:
-		liste = true
+		_liste_zeigen(true)
 		main.open_overlay("fk_" + str(name))
 	else:
 		main.play_sfx("ping", null, -8.0, 1.2)
+
+
+## An der Notenbahn sind die Fenster sonst ausgeblendet (bandheld._los), für die Lieder-Liste tauschen Fenster und Bahn-Anzeige den Platz
+func _liste_zeigen(an: bool) -> void:
+	liste = an
+	if fk.bandheld.spiele and fk.bandheld.ebene:
+		main.ui_root.visible = an
+		fk.bandheld.ebene.visible = not an
 
 
 func druecken(i: int) -> bool:
@@ -150,7 +158,7 @@ func _process(delta: float) -> void:
 	if sucht != 0 and main.juke.playing:
 		sucht = 0
 	if liste and (main.overlay_kind != "fk_" + str(name) or not an):
-		liste = false
+		_liste_zeigen(false)
 		if main.overlay_kind == "fk_" + str(name):
 			main.open_overlay("")
 		elif an and sucht == main._my_id():
@@ -161,7 +169,7 @@ func _process(delta: float) -> void:
 
 func fill() -> void:
 	fk.bandheld.lieder_liste("Tipp auf das Lied, das ihr spielen wollt." if main.mobile else "Klick auf das Lied, das ihr spielen wollt.", -1, func(i):
-		liste = false
+		_liste_zeigen(false)
 		req.rpc_id(1, AUSSUCHEN, str(fk.bandheld.lieder()[i]))
 		main.open_overlay(""))
 

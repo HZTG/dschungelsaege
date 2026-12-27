@@ -184,8 +184,8 @@ func bringen(p: Node3D) -> void:
 func kiste_auf() -> void:
 	var neu := kiste()
 	main.prog["waldlied"] = {"g": gebracht() + neu, "b": kiste_n() + 1}
+	main.sync_prog.rpc(main.prog)
 	if neu.is_empty():
-		main.sync_prog.rpc(main.prog)
 		return
 	warte = PAUSE
 	kommt = [neu[0], "Fritz", FLUG_S + 0.8]
