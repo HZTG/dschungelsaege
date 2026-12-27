@@ -261,7 +261,7 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 	var box := _aabb(sn)
 	var c := box.get_center()
 	var kandidaten := []
-	for abst in [1.4, 2.6, 4.0]:
+	for abst in [1.4, 2.6, 4.0, 5.2]:
 		var seiten := [[Vector3(box.end.x + abst, 0, c.z), -PI / 2], [Vector3(box.position.x - abst, 0, c.z), PI / 2],
 			[Vector3(c.x, 0, box.end.z + abst), PI], [Vector3(c.x, 0, box.position.z - abst), 0.0]]
 		for sd in seiten:
@@ -279,6 +279,8 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 				treffer += 10
 		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
 			treffer += 3
+		if platz == DEKO_PLATZ and _in_halle(n.global_position):  # Runde 209: der Turm-Anbau der Werkbank ragte durchs Hallendach und verdeckte ihr Schild
+			treffer += 50
 		if treffer < best:
 			best = treffer
 			wahl = k
@@ -286,6 +288,11 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 			break
 	n.position = wahl[0]
 	n.rotation.y = wahl[1]
+
+
+## In einer Halle, oder da, wo später die Wolken-Maschine gleich daneben steht
+func _in_halle(p: Vector3) -> bool:
+	return main.LP.HALLEN.values().any(func(h): return main.LP._drin(h, p, 1.5)) or main.LP._drin(main.LP.PLAN["WolkenMaschine"], p, 1.5)
 
 
 func neu_platzieren() -> void:
