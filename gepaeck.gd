@@ -41,7 +41,7 @@ const WOHER := {
 	"obsidian": ["Fliegt aus dem Vulkan.", "vulkan", "Der Kurator im Museum möchte einen."],
 	"pilz": ["Wächst nach Regen im Wald.", ""], "goldpilz": ["Wächst ganz selten im Wald.", ""], "harz": ["Tropft beim Hacken manchmal aus dem Baum.", "", "Daraus kocht die Harz-Küche Fackeln und Leim."],
 	"seite": ["Fällt manchmal aus einem Baum.", "", "Lies sie im Buch."],
-	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Bekommst du bei den Musikanten im Wald.", ""],
+	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Sie steht neben der Bühne am Lagerfeuer.", "feuer"],
 	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"]}
 
 var tab := 0
@@ -196,8 +196,16 @@ func sparziel() -> Dictionary:
 	return {}
 
 
+## Runde 210: ohne eigenes Bild sah jedes Gebäude im Sammelbuch aus wie der Helfer-Markt
+const BAU_BILD := {"lager": "st_holzlager", "holzhof": "st_laster", "platz": "auftrag", "badehaus": "ein_zuber", "fotowand": "ht_foto", "freunde": "wk_zelt", "garage": "st_werkstatt",
+	"wetter": "wetter_sonne", "markthalle": "st_auktion", "gaertnerei": "pc_beet", "wette": "wetter_regen", "duell": "wz_zms", "natur": "ein_farn", "waschbach": "waschbaer", "schule": "helfer3",
+	"hafen": "x_schiff", "koehler": "item_kohle", "karawane": "haendler", "papier": "f_brief", "museum": "eck_museum", "wettbewerb": "f_pokal", "zeitung": "f_buch", "flohmarkt": "kram_teekanne",
+	"expedition": "f_karten", "skulptur": "fig_baer", "harz": "item_harz", "brunnen": "t_gold", "leuchtturm": "eck_leuchtturm", "ruhm": "f_wappen", "wippe": "wd_wippe", "karussell": "wd_karussell",
+	"klausi": "skelettzwerg", "elefant": "wd_elefant", "wunder": "wu_14", "kugelbahn": "sb_kugel", "wolken": "sb_wolke", "nussknacker": "sb_nuss", "seifenblasen": "sb_seife",
+	"spiegelhaus": "sb_spiegel", "minicamp": "sb_mini", "spieluhr": "sb_uhr"}
+
 func bild_bau(id: String) -> String:
-	for k in ["st_" + id, "pc_" + id, "st_" + str(main.baustellen.BAU[id][3][0]), "x_" + id]:
+	for k in [BAU_BILD.get(id, ""), "st_" + id, "pc_" + id, "st_" + str(main.baustellen.BAU[id][3][0]), "x_" + id]:
 		if main.icon_tex(k):
 			return k
 	return "st_huette"
@@ -360,7 +368,7 @@ func _malen() -> void:
 	else:
 		var l := sortiert(tab)
 		if l.is_empty():
-			main.guistil.kachel(links, "item_banane", main.guistil.GOLD, "Hier ist noch nichts", "Früchte fallen aus Baumkronen. Fische gibt es am Angelteich.", [], "card_off")
+			main.guistil.kachel(links, "item_banane", main.guistil.GOLD, "Hier ist noch nichts", "Früchte fallen aus Baumkronen. Fische gibt es am Angelteich." if main.baustellen.steht("teich") else "Früchte fallen aus Baumkronen.", [], "card_off")
 		else:
 			if not gewaehlt in l:
 				gewaehlt = l[0]

@@ -1,6 +1,6 @@
 # Update 122 (C-Liste): Außenposten, Wegweiser-Netz, Händler-Karawane.
 # Teile (Ursprung = Boden-Mitte, Vorderseite = Blender +Y = Godot -Z):
-#  Außenposten: PostenBauplatz, PostenZelt, PostenFeuer, PostenFlamme (flackert), PostenKiste, PostenStapel, PostenDach
+#  Außenposten: PostenBauplatz, PostenZelt, PostenFeuer, PostenKiste, PostenStapel, PostenDach
 #  Wegweiser:   WegPfosten, WegArm (zeigt nach +X, Ursprung am Pfosten), Gondel (Korb, Ursprung = Korb-Boden), GondelRolle
 #  Karawane:    EselKoerper, EselBein, LamaKoerper, LamaBein (Ursprung Hüfte oben), Last (Packtaschen + Bündel),
 #               StandGestell, StandDach (Ursprung oben), StandKisten, WaageBalken (Ursprung Drehpunkt), WaageSchale
@@ -13,7 +13,7 @@ WL = mat("WoodLight", (0.74, 0.52, 0.31)); WD = mat("WoodDark", (0.46, 0.29, 0.1
 CANV = mat("Zeltplane", (0.78, 0.7, 0.5)); CANV2 = mat("ZeltplaneDunkel", (0.6, 0.52, 0.36))
 ROPE = mat("Seil", (0.85, 0.76, 0.52)); STONE = mat("Stein", (0.52, 0.5, 0.47)); STONE2 = mat("SteinDunkel", (0.38, 0.37, 0.35))
 ASH = mat("Asche", (0.22, 0.2, 0.19)); IRON = mat("IronDark", (0.3, 0.3, 0.33), 0.6, 0.5)
-FIRE = mat("Flamme", (1.0, 0.55, 0.12), emit=(1.0, 0.45, 0.08)); FIRE2 = mat("FlammeGelb", (1.0, 0.85, 0.3), emit=(1.0, 0.8, 0.25))
+FIRE2 = mat("FlammeGelb", (1.0, 0.85, 0.3), emit=(1.0, 0.8, 0.25))
 RED = mat("Markise", (0.78, 0.22, 0.14)); CREAM = mat("Creme", (0.93, 0.86, 0.68)); TEAL = mat("Tuerkis", (0.2, 0.55, 0.55))
 ROOF = mat("RoofGreen", (0.32, 0.6, 0.3)); ROOF2 = mat("RoofGreenDark", (0.24, 0.45, 0.22))
 GREY = mat("Eselgrau", (0.55, 0.53, 0.5)); GREYD = mat("EselDunkel", (0.33, 0.31, 0.3)); BELLY = mat("EselBauch", (0.82, 0.8, 0.76))
@@ -31,8 +31,16 @@ for a, b in (((-3.6, -3.6), (3.6, -3.6)), ((3.6, -3.6), (3.6, 3.6)), ((3.6, 3.6)
     dx, dy = b[0] - a[0], b[1] - a[1]
     r.append(box((math.hypot(dx, dy), 0.03, 0.03), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.55), ROPE, rot=(0, 0, math.atan2(dy, dx))))
 # Schild "Bauplatz" vorne links
-r.append(box((0.14, 0.14, 1.5), (-2.2, 3.9, 0.75), WD, 0.02))
-r.append(box((1.5, 0.08, 0.7), (-2.2, 3.98, 1.3), WL, 0.02))
+for x in (-2.75, -1.65):  # Runde 210: zwei Pfosten, Bretter, Leisten hinten, Dächlein. Vorher ein glatter Kasten, von hinten leer
+    r.append(box((0.13, 0.13, 1.85), (x, 3.88, 0.92), WD, 0.02))
+for i in range(3):
+    r.append(box((1.56 - 0.06 * (i % 2), 0.07, 0.235), (-2.2 + 0.03 * (i - 1), 3.98, 1.06 + i * 0.245), WL if i % 2 else WM, 0.015))
+for x in (-2.45, -1.95):
+    r.append(box((0.1, 0.05, 0.72), (x, 3.925, 1.3), WD, 0.01))
+for s_ in (-1, 1):
+    r.append(box((1.0, 0.42, 0.06), (-2.2 + s_ * 0.44, 3.92, 1.86), RED if s_ > 0 else CANV, 0.01, rot=(0, s_ * 0.32, 0)))
+r += [ico(0.17, (-1.38, 3.88, 0.17), BLANK2, 1, (1, 1.15, 0.85)), cyl(0.25, 0.035, (-1.38, 3.9, 0.1), BLANK2, 9)]  # Bauhelm liegt am Pfosten
+r += [box((0.07, 0.07, 0.75), (-3.0, 3.95, 0.4), WM, 0.01, rot=(0.12, 0.22, 0)), box((0.36, 0.13, 0.15), (-3.09, 3.99, 0.78), GREYD, 0.02, rot=(0.12, 0.22, 0))]  # Hammer lehnt am Schild
 # ein paar Bretter und Pflöcke liegen bereit
 for i in range(4):
     r.append(box((2.2, 0.28, 0.06), (1.2, -1.0 + i * 0.05, 0.04 + i * 0.065), WL if i % 2 else WM, 0.01, rot=(0, 0, 0.05 * i)))
@@ -72,8 +80,6 @@ for i in range(4):
 for x in (-1.6, 1.6):
     r.append(cyl(0.2, 1.3, (x, 0.2, 0.2), WM, 7, rot=(math.pi / 2, 0, 0)))
 out.append(join(r, "PostenFeuer"))
-out.append(join([cyl(0.32, 0.6, (0, 0, 0.3), FIRE, 5, r2=0.0), cyl(0.2, 0.45, (0.08, 0.05, 0.22), FIRE2, 5, r2=0.0),
-                 cyl(0.16, 0.38, (-0.12, -0.06, 0.19), FIRE2, 5, r2=0.0)], "PostenFlamme"))
 
 # Verkaufskiste: Kiste mit Schlitz, Schild-Brett, Münz-Rutsche
 r = []

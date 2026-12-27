@@ -187,7 +187,7 @@ func _runde() -> void:
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
@@ -372,6 +372,9 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
 	netz.sicht = vor.visibility_range_end
 	netz.rand = vor.visibility_range_end_margin
+	for t in neue:  # am Handy liegen ähnliche Sichtweiten in einem Netz (_klasse): die weiteste gilt
+		netz.sicht = maxf(netz.sicht, t.mi.visibility_range_end)
+		netz.rand = maxf(netz.rand, t.mi.visibility_range_end_margin)
 	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
@@ -379,6 +382,15 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		_aufnehmen(t)
 	_auffrischen()
 	return netz
+
+
+## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+func _klasse(weit: float) -> float:
+	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
+	for k in [30.0, 61.0, 120.0]:
+		if w > 0.0 and w <= k:
+			return k
+	return 0.0 if w <= 0.0 else 999.0
 
 
 func _sicht(netz: Netz) -> void:

@@ -824,26 +824,61 @@ func _malen() -> void:
 	elif _darf_laufen():
 		var tippt := finger.values().any(func(f): return f.art == "joy")
 		var c := joy_mitte if tippt else Vector2(170, size.y - 160)
-		draw_circle(c, JOY_R, HOLZ)
-		draw_arc(c, JOY_R, 0, TAU, 40, RAND, 3.0, true)
+		_scheibe(c, JOY_R, HOLZ, RAND, 3.0)
 		var k := c + (joy_ort - joy_mitte).limit_length(JOY_R) if tippt else c
-		draw_circle(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8))
+		_scheibe(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8), Color.TRANSPARENT, 0.0)
 	for b in knoepfe:
 		var an: bool = gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)
 		var blass: bool = b.get("blass", false) and not an
 		if b.has("kachel"):
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
 		else:
-			draw_circle(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)))
+			_scheibe(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)), Color.TRANSPARENT, 0.0)
 			if b.has("farbe"):
-				draw_circle(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62))
-			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0, true)
-		_inhalt(b, 0.55 if blass else 1.0)
+				_scheibe(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62), Color.TRANSPARENT, 0.0)
+			_scheibe(b.p, b.r, Color.TRANSPARENT, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0)
+	if not ecken.is_empty():  # Runde 210: alle Kreise in einem Zeichen-Aufruf statt zwei je Knopf
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), range(ecken.size()), ecken, eckfarben)
+		ecken = PackedVector2Array()
+		eckfarben = PackedColorArray()
+	for b in knoepfe:
+		_inhalt(b, 0.55 if b.get("blass", false) and not (gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)) else 1.0)
 	var schreibt := _schreibfeld()
 	if schreibt != "":
 		var brett := Rect2(size.x * 0.2, 8, size.x * 0.6, 56)
 		draw_style_box(main.guistil.brett(), brett)
 		draw_string(main.font_bold, brett.position + Vector2(16, 38), schreibt, HORIZONTAL_ALIGNMENT_CENTER, brett.size.x - 32, 26, Color(1, 0.96, 0.86))
+
+
+var ecken := PackedVector2Array()
+var eckfarben := PackedColorArray()
+var ringe := {}          # [r, dick, Farbe] -> [Ecken um 0, Farben]
+
+## Kreis mit Rand (durchsichtige Farbe = ohne) zum Sammeln, außen ein Bildpunkt weich wie bei draw_arc
+func _scheibe(c: Vector2, r: float, innen: Color, rand: Color, dick: float) -> void:
+	for k in [[r, 0.0, innen], [r, dick, rand]]:
+		if k[2].a <= 0.0:
+			continue
+		if not ringe.has(k):
+			ringe[k] = _ring(k[0], k[1], k[2])
+		ecken.append_array(Transform2D(0.0, c) * (ringe[k][0] as PackedVector2Array))
+		eckfarben.append_array(ringe[k][1])
+
+
+func _ring(r: float, dick: float, f: Color) -> Array:
+	const N := 40
+	var leer := Color(f, 0.0)
+	var a := r - dick * 0.5
+	var z := r + dick * 0.5
+	var p := PackedVector2Array()
+	var farben := PackedColorArray()
+	for g in [[0.0, r, f, f]] if dick <= 0.0 else [[a - 1.0, a, leer, f], [a, z, f, f], [z, z + 1.0, f, leer]]:
+		for i in N:
+			var u := Vector2.from_angle(TAU * i / N)
+			var v := Vector2.from_angle(TAU * (i + 1) / N)
+			p.append_array([u * g[0], u * g[1], v * g[1], u * g[0], v * g[1], v * g[0]])
+			farben.append_array([g[2], g[3], g[3], g[2], g[3], g[2]])
+	return [p, farben]
 
 
 ## Schildchen mit der Aufschrift: am Knopf unten auf dem Rand, auf der Kachel unten drin. Leer, wenn es keins gibt

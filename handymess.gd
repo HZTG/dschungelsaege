@@ -231,8 +231,10 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 		_anteile(wo, q)
 		if q == 2:
 			_dreiecke(wo, q)
+			await _aufrufe(wo)
 	if "--weitbild" in OS.get_cmdline_user_args():
 		await _weitbild(wo)
+		_wer_rechnet(wo)
 		return
 	await _physik(wo)
 	_wer_zeichnet(wo)
@@ -262,6 +264,7 @@ func _weitbild(wo: String) -> void:
 	main.ui_root.visible = true
 
 
+## Achtung: Godot 4.4 zählt bei Vielfach-Modellen mit vereinfachten Stufen (fast alle Bäume) nur EIN Stück. Ehrlich ist _dreiecke
 ## Welt und Schatten getrennt, dazu wie viele durchsichtige Flächen im Bild stehen und wie viel vom Bild sie höchstens bedecken
 func _anteile(wo: String, q: int) -> void:
 	var vp := get_viewport().get_viewport_rid()
@@ -349,6 +352,70 @@ func _dreiecke(wo: String, q: int) -> void:
 		if w < INF and (n.sicht <= 0.0 or w < n.sicht):
 			je["Netz bis %.0f m" % n.sicht] = int(je.get("Netz bis %.0f m" % n.sicht, 0)) + drin
 	print("MESSDREIECK %s q%d %s" % [wo, q, _oben(je, 30)])
+
+
+## Wer braucht die Zeichen-Aufrufe? Welt nach Herkunft, dann die Anzeige: jedes Teil einmal aus und zählen, was fehlt
+func _aufrufe(wo: String) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var ebenen := cam.get_frustum()
+	var je := {}
+	var arten := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var kasten := g.global_transform * g.get_aabb()
+		if not g.is_visible_in_tree() or (g is CPUParticles3D and not g.emitting) or (g.visibility_range_end > 0.0 and cam.global_position.distance_to(kasten.get_center()) > g.visibility_range_end) or ebenen.any(func(e): return e.distance_to(kasten.get_support(-e.normal)) > 0.0):
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if t and not t.lose:
+			continue
+		var m: Mesh = g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else (g.mesh if g is MeshInstance3D or g is CPUParticles3D else null)
+		var flach: bool = main.netze.flach_von.get(g.get_instance_id(), 0) == -1 or main.netze.vielfach_zu.has(g.get_instance_id())
+		var n := 1 if m == null or flach else m.get_surface_count()
+		var name := ""
+		for d in main._glb_cache if m else {}:
+			for x in main._glb_cache[d]:
+				if main._glb_cache[d][x] is Mesh and main._glb_cache[d][x] == m:
+					name = ":" + x
+		var von: Node = g
+		while von.get_parent() != main and str(von.name).begins_with("@"):
+			von = von.get_parent()
+			if von.get_script():
+				name += "<" + (von.get_script() as Script).resource_path.get_file()
+		for k in [[je, "%s%s" % [str(von.name).rstrip("0123456789@") if g is Label3D or name == "" or not str(von.name).begins_with("@") else "", name]], [arten, g.get_class()]]:
+			k[0][k[1]] = int(k[0].get(k[1], 0)) + n
+	var netz := {}
+	for n in main.netze.netze:
+		if n.an == 0:
+			continue
+		var mitte := INF
+		for t in main.netze.teile:
+			if t.netz == n and is_instance_valid(t.mi):
+				var o: Vector3 = main._flat(t.mi.global_position)  # Näherung: das erste Teil, nicht genau die Mitte
+				var k := AABB(n.mesh.get_aabb().position + o, n.mesh.get_aabb().size)
+				if not ebenen.any(func(e): return e.distance_to(k.get_support(-e.normal)) > 0.0):
+					mitte = cam.global_position.distance_to(k.get_center())
+				break
+		if mitte < INF and (n.sicht <= 0.0 or mitte < n.sicht):
+			for i in n.mesh.get_surface_count():
+				var k := "bis %.0f %s" % [n.sicht, n.mesh.surface_get_material(i).shader.code.get_slice("depth_draw_opaque,", 1).get_slice(";", 0)]
+				netz[k] = int(netz.get(k, 0)) + 1
+	print("MESSRUF %s Netze %d Flächen: %s" % [wo, netz.values().reduce(func(x, y): return x + y, 0), _oben(netz, 30)])
+	print("MESSRUF %s Arten %s | %s" % [wo, _oben(arten, 9), _oben(je, 90)])
+	var zahl := func() -> int:
+		for i in 3:
+			await get_tree().process_frame
+		return RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	var alle: int = await zahl.call()
+	var ui := {}
+	for l: Node in get_tree().root.find_children("*", "CanvasLayer", true, false) + [main.ui_root]:
+		for c in l.get_children():
+			if c is CanvasItem and c.is_visible_in_tree() and c.modulate.a > 0.0:
+				var a: float = c.modulate.a
+				c.modulate.a = 0.0
+				var weniger: int = alle - await zahl.call()
+				c.modulate.a = a
+				if weniger != 0:
+					ui["%s/%s %s" % [l.name, c.name, c.get_script().resource_path.get_file() if c.get_script() else c.get_class()]] = weniger
+	print("MESSRUF %s Anzeige %d %s" % [wo, alle, _oben(ui, 60)])
 
 
 func _durchsichtig(g: GeometryInstance3D) -> bool:
@@ -654,12 +721,25 @@ func _wer_rechnet(wo: String) -> void:
 			teile[fn] = (Time.get_ticks_usec() - t) / 20
 	for fn in ["_update_price_board", "_altar_tick", "_workers_visual", "_update_daylight", "_parrot_visuals", "_fish_tick", "_geheim_tick", "_camp2_tick", "_rollen_tick", "_posten_tick", "_squirrels_tick", "_erf_tick",
 		"_heat_tick", "_lan_tick", "_stream_chunks", "_update_bodies", "_footprints_tick", "_update_pings", "_animate_menu", "_animate_sloth", "_combo_tick", "_animate_fab", "_animate_ship", "_ents_anim", "_koenig_anim", "_band_anim",
-		"_radio_out_tick", "_jz_tick", "_insel_tick", "_mine_tick", "_server_tick", "_local_auto", "_update_hud", "_build_tick", "_feuer_flackern"]:
+		"_radio_out_tick", "_jz_tick", "_insel_tick", "_mine_tick", "_server_tick", "_local_auto", "_update_hud", "_update_goal", "bag_cap", "mill_mult", "money_mult", "_clock", "is_night", "_build_bar_tick", "_build_tick", "_feuer_flackern"]:
 		var arg: Array = [0.016] if main.get_method_argument_count(fn) > 0 else []
 		var t := Time.get_ticks_usec()
 		for i in 20:
 			main.callv(fn, arg)
 		teile["m" + fn] = (Time.get_ticks_usec() - t) / 20
+	var cam := get_viewport().get_camera_3d().global_position
+	var kleine := {"lampen": func(): main.formen_handy.lampen_takt(cam),
+		"affen": func():
+			for m in main.monkeys:
+				if is_instance_valid(m.vis) and m.vis.global_position.distance_to(cam) < 25.0:
+					main._animate_monkey(m, 0.016),
+		"hinweis": main.interact.hinweis,
+		"schriftbreite": func(): main.info_label.get_theme_font("font").get_string_size("Zone 5 · 12:33", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)}
+	for k in kleine:
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			kleine[k].call()
+		teile[k] = (Time.get_ticks_usec() - t) / 20
 	print("MESSHUD ", wo, " ", _oben(teile, 40))
 	var summe := 0
 	for k in je:
