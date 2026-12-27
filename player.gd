@@ -815,8 +815,9 @@ func _update_visuals(delta: float) -> void:
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
-	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
-		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var im_laster: bool = main.laster != null and main.laster.platz_von(peer_id) >= 0
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0 or im_laster or ride_t >= 0.0:
+		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -909,7 +910,7 @@ func _update_visuals(delta: float) -> void:
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 		leg_l.rotation.x = 1.25
 		leg_r.rotation.x = 1.25
 	if gliding:  # Arme hoch an den Gleiter

@@ -1,1 +1,1 @@
-[{"name":"nacht","bild":true,"minuten":8,"args":"--host --port=7000 --shot --campschau=nacht --posen=nacht_platz,nacht_str0 --deutsch"}]
+[{"name":"bein","bild":true,"minuten":12,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud"}]

@@ -830,7 +830,7 @@ func _leiste_bauen() -> void:
 		pc.pivot_offset = Vector2(SLOT, SLOT) * 0.5
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP if main.mobile else Control.MOUSE_FILTER_IGNORE
 		pc.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and bar.modulate.a > 0.0:  # am Handy manchmal nur durchsichtig (touch.gd)
 				druecken(k))
 		bar.add_child(pc)
 		var ic := TextureRect.new()
