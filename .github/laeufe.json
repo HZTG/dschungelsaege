@@ -1,0 +1,8 @@
+[
+{"name":"mpc","bild":true,"minuten":25,"args":"--shot --deutsch --menuebild"},
+{"name":"mpcen","bild":true,"minuten":25,"args":"--shot --englisch --menuebild"},
+{"name":"mhd","bild":true,"minuten":25,"args":"--mobile --shot --deutsch --menuebild --fenster=1428x640"},
+{"name":"mhden","bild":true,"minuten":25,"args":"--mobile --shot --englisch --menuebild --fenster=1428x640"},
+{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --deutsch --fensterbild=einst --pausebild"},
+{"name":"epcen","bild":true,"minuten":35,"args":"--host --port=7000 --shot --englisch --fensterbild=einst"},
+{"name":"ehd","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst --fbgr=1428x640"}]
