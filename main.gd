@@ -869,6 +869,10 @@ func _ready() -> void:
 			var fz: Node = load("res://fern_zweit.gd").new()
 			fz.main = self
 			add_child(fz)
+		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
+			var kz: Node = load("res://koop_zweit.gd").new()
+			kz.main = self
+			add_child(kz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
