@@ -190,6 +190,8 @@ func sparen() -> Dictionary:
 	var tut: Node = m.tutor
 	if tut and not tut.fertig() and tut.bau_k != "" and not m.baustellen.offen().has(tut.bau_k) and m.money < m.baustellen.preis(tut.bau_k):
 		return {"name": m.baustellen.titel(tut.bau_k), "preis": m.baustellen.preis(tut.bau_k), "ort": "Bautafel"}
+	if tut and not tut.fertig() and tut.bau_k != "" and tut.schritt() < tut.basis:
+		return {}  # das Geld reicht für Lumis Gebäude: beim ersten Mal nicht gleich "Du sparst für" etwas anderes daneben
 	if tut and tut.arm():
 		return {"name": "Axt: %s" % m.tool_kauf_name(), "preis": m.tool_price(), "ort": "Schmiede"}
 	var merk: Dictionary = m.funktionen.gepaeck.sparziel()

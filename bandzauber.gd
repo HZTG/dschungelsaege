@@ -113,13 +113,33 @@ func melden(s: int, k: int, was: int, t: int) -> void:
 	if k < 0 or k >= alle.size() or t < alle[k][0] - 1000 or t > alle[k][1] + ZU_SPAET:
 		return
 	stand.get_or_add(k, {})[s] = clampi(was, LEER, DANEBEN)
-	var mit: Array = b.wer.keys()
+	_zaehlen(k)
+
+
+## Geht jemand mitten in einer goldenen Stelle weg, warten die anderen nicht mehr auf ihn
+func einer_weniger() -> void:
+	if not main.juke.playing or main.juke.lied.is_empty():
+		return
+	var alle: Array = BN.stellen(main.juke.lied.schlag)
+	for k in stand:
+		if not fertig.has(k) and k < alle.size() and main.juke.jetzt() < alle[k][1] + ZU_SPAET:
+			_zaehlen(k)
+
+
+func _zaehlen(k: int) -> void:
+	var mit: Array = b.wer.keys().filter(func(x): return stand[k].has(x) or not _handy_weg(x))
 	if mit.any(func(x): return not stand[k].has(x)) or mit.filter(func(x): return stand[k][x] == GETROFFEN).size() < 2:
 		return
 	if mit.filter(func(x): return stand[k][x] == DANEBEN).size() > (1 if mit.size() > 2 else 0):  # Runde 208: ab drei Leuten darf einer danebenhauen
 		return
 	fertig[k] = true
 	stelle.rpc(n + 1)
+
+
+## Wer sein Handy kurz weggelegt hat, meldet nichts: auf ihn warten die anderen nicht
+func _handy_weg(s: int) -> bool:
+	var p = main._player(s)
+	return p != null and p.handy_weg
 
 
 # ---------------------------------------------------------------- Alle
@@ -297,6 +317,28 @@ func selbsttest(ich: int, gast: int) -> Array:
 	b.wer.erase(78)
 	if n != 2:
 		f.append("bandzauber: zu dritt %d statt 2" % n)
+	b.wer[78] = b.wer[gast]   # Runde 210: einer von drei hat sein Handy weggelegt, die anderen zaubern weiter
+	main._player(gast).handy_weg = true
+	for x in [ich, 78]:
+		melden(x, 2, GETROFFEN, o[2][1])
+	main._player(gast).handy_weg = false
+	b.wer.erase(78)
+	if n != 3:
+		f.append("bandzauber: ein weggelegtes Handy hält alle auf (%d)" % n)
+	fertig.erase(2)
+	stand.erase(2)
+	b.wer[78] = b.wer[gast]   # der Dritte geht mitten in der goldenen Stelle weg
+	var beginn: int = main.juke.start_ms
+	main.juke.start_ms = Time.get_ticks_msec() - int(o[2][1])
+	for x in [ich, gast]:
+		melden(x, 2, GETROFFEN, o[2][1])
+	b.wer.erase(78)
+	einer_weniger()
+	main.juke.start_ms = beginn
+	if n != 4:
+		f.append("bandzauber: wer weggeht, hält alle auf (%d)" % n)
+	fertig.erase(2)
+	stand.erase(2)
 	n = 1
 	b.fest_bis = 0
 	for k in [2, 3, 4]:

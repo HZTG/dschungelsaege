@@ -197,26 +197,26 @@ func _satz(z: Array) -> String:
 		"special":
 			return "Fällt einen Goldbaum oder Bossbaum"
 		"zone":
-			return tr("Öffnet Zone %d" % int(z[1]))
+			return "Öffnet Zone %d" % int(z[1])
 		"baum":
-			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
+			return "Fällt %d Bäume" % (int(z[1]) - int(z[2]))
 		"eck":
-			return tr("Findet einen geheimen Ort")
+			return "Findet einen geheimen Ort"
 		"besuch":
-			return tr("Besucht drei geheime Orte wieder")
+			return "Besucht drei geheime Orte wieder"
 		"zettel":
-			return tr("Erfüllt zwei Wünsche vom Zettelbaum")
+			return "Erfüllt zwei Wünsche vom Zettelbaum"
 		"taverne":
-			return tr("Bringt zwei Bestellungen in die Taverne")
+			return "Bringt zwei Bestellungen in die Taverne"
 		"lied":
-			return tr("Spielt drei Lieder mit der Band")
+			return "Spielt drei Lieder mit der Band"
 		"tour":
-			return tr("Fahrt mit dem Band-Wagen in den Wald")
+			return "Fahrt mit dem Band-Wagen in den Wald"
 		"konzert":
-			return tr("Gebt ein großes Konzert")
+			return "Gebt ein großes Konzert"
 		"museum":
-			return tr("Bringt zwei neue Stücke ins Museum")
-	return tr("Holt zwei Erfolge oder Medaillen")
+			return "Bringt zwei neue Stücke ins Museum"
+	return "Holt zwei Erfolge oder Medaillen"
 
 
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
@@ -321,6 +321,9 @@ func _host() -> void:
 		if not geschafft(z) and wert(z[0]) < float(z[2]):
 			z[1] = float(z[1]) - float(z[2]) + wert(z[0])
 			z[2] = wert(z[0])
+	for id in da.keys():  # wer gegangen ist, hält die neuen Ziele um Mitternacht nicht auf
+		if main._player(id) == null:
+			da.erase(id)
 	_besuche(h)
 	_auszahlen()  # vor dem Tageswechsel, sonst ginge Lohn verloren
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
@@ -443,6 +446,8 @@ func _nochnie(ob: Control) -> void:
 func heute_kachel(ob: Control) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
+		g.leiste(ob, "Ziel für heute")
+		g.kachel(ob, "fee", g.GOLD, "Erst zeigt euch Lumi alles", "Danach steht hier jeden Tag ein neues Ziel.", [])
 		return
 	g.leiste(ob, tr("Ziel für heute") + "  ·  " + tr("%d von %d geschafft" % [fertige(), ziele().size()]))
 	var r: GridContainer = g.raster(ob)
@@ -492,7 +497,7 @@ func neue() -> Array:
 		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
 		["mu_trommel", "Band", fk.bandbuch.geschafft()[0], fk.bandbuch.geschafft()[1], "Spielt jedes Lied mit mindestens drei Sternen. Im Band-Buch neben der Bühne steht, was fehlt."],
 		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
-		["katze", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
+		["eck_tiere", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
 		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
 		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
 		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
@@ -595,7 +600,7 @@ func selbsttest() -> Array:
 			f.append("heute %s nach %s" % [ziele(), war_])
 		for a in jetzt:
 			arten[a] = true
-	if arten.size() < 5 + mini(5, bunte().size() + 1):
+	if arten.size() < 4 + mini(5, bunte().size() + 1):  # in der Probe gibt es "baeume" nie (Zone steht)
 		f.append("heute immer dasselbe %s" % [arten.keys()])
 	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
 	_host()

@@ -152,10 +152,9 @@ func _process(delta: float) -> void:
 		seit += delta
 	elif seit > 0.0:
 		seit = 0.0
-		sucht = 0
 		if fk.bandheld.anzeige:  # das nächste Lied kommt schon: die Karte geht zur Seite
 			fk.bandheld.anzeige.karte_t = minf(fk.bandheld.anzeige.karte_t, 0.25)
-	if sucht != 0 and main.juke.playing:
+	if sucht != 0 and (main.juke.playing or not fk.bandheld.wer.has(sucht)):   # auch beim Host, der selbst nicht mitspielt: sonst wartet die Band nicht
 		sucht = 0
 	if liste and (main.overlay_kind != "fk_" + str(name) or not an):
 		_liste_zeigen(false)
@@ -235,6 +234,10 @@ func selbsttest() -> Array:
 	main.juke.daten = b._noten(5)
 	if not waehlen(ich, AUSSUCHEN, "") or sucht != ich or frist() != SUCH_S:
 		f.append("bandwahl: Aussuchen fängt nicht an")
+	_process(0.1)
+	_process(0.1)
+	if not b.spiele and sucht != ich:
+		f.append("bandwahl: der Host spielt nicht mit und vergisst, wer aussucht")
 	if waehlen(78, NOCHMAL, "") or main.juke.playing:
 		f.append("bandwahl: der Zweite redet dazwischen")
 	if not waehlen(ich, ZURUECK, "") or sucht != 0 or frist() != FRIST:

@@ -193,11 +193,26 @@ static func _ego(main: Node) -> void:
 	var hin := func() -> void:
 		main.day_time = 0.45
 		main._pose(main.CENTER + Vector3(6, 0.5, 6), main.CENTER + Vector3(0, 1.0, 0), 0.0)
-	for t in [0, 10, 20, 30]:
-		sp.append(["ego_axt%02d" % t, func():
-			hin.call()
-			main.tool_level = mini(t, main.TOOL_TIERS.size() - 1)
-			await main.get_tree().create_timer(1.5).timeout])
+	# Runde 210: ohne gefundene Axt sieht man das Werkzeug jeder Stufe (vorher lag Opas Axt darüber), danach Opas Axt mit der Zier der Stufe
+	var zeig := func(tier: int, opa: int):
+		main.beute.daten(main._pname(1))["eq"] = -1
+		main.prog.erase("axt_eq")
+		if opa >= 0:
+			main.prog["beute"][main._pname(1)] = {"a": [{"id": 1, "m": 20 + opa, "s": 2, "z": 1, "st": 0, "t": {}}], "eq": 1, "n": 2}
+		main.tool_level = tier * 5
+		hin.call()
+		var lp = main.local_player
+		lp.set_process(true)
+		await main.get_tree().create_timer(0.8).timeout
+		lp.set_process(false)
+		lp.hub = 0.0 if main.saege_hand(main._pname(1)) else -0.8
+		for i in 20:
+			lp._viewmodel(0.05, 0.0, true, main.saege_hand(main._pname(1)))
+		await main.get_tree().create_timer(0.2).timeout
+	for t in main.TOOL_TIERS.size():
+		sp.append(["ego_stufe%02d" % t, zeig.bind(t, -1)])
+	for i in 5:
+		sp.append(["ego_opa%d" % i, zeig.bind([1, 3, 5, 8, 13][i], i)])
 	sp.append(["ego_schlag", func():
 		var lp = main.local_player
 		lp.set_process(false)

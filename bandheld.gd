@@ -3,7 +3,7 @@ extends Node
 ## (bandbahn.gd). Die Noten kommen aus der echten Stimme dieses Musikers im laufenden Lied (bandnoten.gd). Treffer: die Stimme ist voll da,
 ## daneben: sie setzt kurz aus. Bis zu fünf Leute gleichzeitig, jeder mit eigenem Instrument.
 ## Der Host vergibt die Plätze (stand) und lässt Lieder spielen, solange jemand mitspielt. Was einer trifft, sagt er den anderen selbst (tat).
-## Gemerkt: main.prog.bandheld {Lied: [[Name, Sterne, Punkte, Instrument], ...]}, die besten fünf je Lied (Holztafel an der Bühne).
+## Gemerkt: main.prog.bandheld {Lied: [[Name, Sterne, Punkte, Instrument], ...]}, die Besten vorn. Auf der Holztafel stehen fünf je Lied, das Band-Buch braucht alle.
 
 const SATZ := preload("res://bandsatz.gd")
 const BN := preload("res://bandnoten.gd")
@@ -27,7 +27,8 @@ const PAD := {JOY_BUTTON_X: 0, JOY_BUTTON_A: 1, JOY_BUTTON_B: 2, JOY_BUTTON_Y: 3
 const VORLAUF := 2300       # so viel später fängt ein Lied an, wenn jemand an der Bahn steht (ms)
 const PAUSE_S := 7.0        # zwischen zwei Liedern
 const UEBEN_MAX := 60.0
-const BESTE := 5
+const BESTE := 5            # so viele stehen auf der Tafel
+const MERKEN := 40         # so viele Namen je Lied werden gemerkt: jeder behält seine Sterne im Band-Buch
 const MAX_LIEDER := 80
 const TAFEL := Vector3(-10.9, 0, -2.3)     # Holztafel mit den Besten, neben den Bahnen
 enum {PERFEKT, GUT, DANEBEN, HARZ, LOS}
@@ -288,6 +289,7 @@ func weg(s: int) -> void:
 	if uebt == s:
 		uebt = 0
 	stand.rpc(neu)
+	zauber.einer_weniger()
 	if neu.is_empty() and not main.juke.playing:
 		main._start_next_song()
 
@@ -373,7 +375,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	# mehr Scheiben geben mehr Punkte, aber oft weniger Sterne: verdiente Sterne bleiben
 	l.append([nm, maxi(st, int(alt[0][1]) if not alt.is_empty() else 0), clampi(punkte, 0, 9999999), instr])
 	l.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
-	alle[titel] = l.slice(0, BESTE)
+	alle[titel] = l.slice(0, MERKEN)
 	main.prog["bandheld"] = alle
 	main.sync_prog.rpc(main.prog)
 	if vorn:
@@ -388,6 +390,8 @@ func verschieben(ms: int) -> void:
 		zauber.key += ms
 	if lied_da[1] == alt:
 		lied_da[1] += ms
+	if fk.banddschungel.host_key == alt:
+		fk.banddschungel.host_key += ms
 	for d in [gezaehlt, fk.gitarre.gezaehlt]:
 		for k in d:
 			if d[k] == alt:
@@ -406,6 +410,7 @@ func verschieben(ms: int) -> void:
 func req_takt() -> void:
 	if not multiplayer.is_server():
 		return
+	zauber.fuer_neue(multiplayer.get_remote_sender_id())   # beim Laden fing das Lied für ihn erst nach dem Zählen an
 	if main.juke.playing and not main.juke.auto:
 		takt.rpc_id(multiplayer.get_remote_sender_id(), main.juke.title, main.juke.jetzt())
 	elif zupf_lied[0] >= 0:
@@ -415,7 +420,13 @@ func req_takt() -> void:
 @rpc("authority", "call_remote", "reliable")
 func takt(titel: String, ms: int) -> void:
 	if main.juke.playing and main.juke.title == titel and absi(main.juke.jetzt() - ms) > 150:
-		main.juke.start_ms = Time.get_ticks_msec() - ms
+		verschieben(main.juke.jetzt() - ms)  # mitsamt der eigenen Bahn: sonst finge sie mitten im Lied neu an
+
+
+## Handy wieder da: das Lied lief bei den anderen weiter, die eigene Uhr blieb vielleicht stehen
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_RESUMED and main and main.in_game and not multiplayer.is_server():
+		frag_t = 1.0
 
 
 ## Fritz zupft von selbst, sobald jemand in der Nähe ist. Der Host sagt, was: dann hören alle, die bei ihm stehen, dasselbe Lied
@@ -1064,7 +1075,7 @@ func _fill_tafel() -> void:
 	var ra: GridContainer = g.raster(o)
 	for t in alle:
 		var z := []
-		for k in alle[t].size():
+		for k in mini(BESTE, alle[t].size()):
 			var e: Array = alle[t][k]
 			z.append("%d. %s   %s   %s" % [k + 1, g.roh(str(e[0])), "★".repeat(int(e[1])), punkte_text(int(e[2]))])
 		g.kachel(ra, lied_bild(str(t)), g.GOLD, str(t), "\n".join(z), [])
@@ -1088,7 +1099,7 @@ func _tafel_tick() -> void:
 	var t := "Die Besten\n\nHier ist noch Platz\nfür deinen Namen."
 	if titel != "":
 		t = titel + "\n"
-		for e in bestenliste(titel):
+		for e in bestenliste(titel).slice(0, BESTE):
 			t += "\n%s  %s" % [str(e[0]).left(12), "★".repeat(int(e[1]))]
 	if tafel_text.text != t:
 		tafel_text.text = t

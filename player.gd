@@ -408,6 +408,25 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+const OPA_OBEN := [0.95, 0.95, 1.0, 1.0, 0.86]  # Stielende von Opas Axt 1..5, die gefundenen enden bei 0.76 (ab 17 mit Dorn 0.9)
+## Runde 210: Opas Axt oder eine gefundene bleibt in der Hand, auch wenn das Team ein besseres Werkzeug schmiedet.
+## Damit man die neue Stufe sieht, sitzt oben auf dem Stiel eine eigene Zier (Stufe1..14, art/werkzeuge.py).
+func stufen_zier(tier: int) -> void:
+	for a in [sammel, vsammel]:
+		if a == null:
+			continue
+		var z: MeshInstance3D = a.get_node_or_null("Zier")
+		if z == null:
+			z = MeshInstance3D.new()
+			z.name = "Zier"
+			a.add_child(z)
+		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
+		if z.visible:
+			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
+			var opa := shown_sammel - 20
+			z.position.y = OPA_OBEN[opa] if opa >= 0 else (0.9 if shown_sammel >= 17 else 0.76)
+
+
 func _apply_skin(i: int) -> void:
 	i = clampi(i, 0, main.SKINS.size() - 1)
 	if i == skin:
@@ -453,9 +472,17 @@ func sichtfeld() -> float:
 	if mob:
 		return MOB_FOV
 	var g: Vector2 = main.get_window().size
-	if not main.mobile or not first_person or g.x * 9.0 <= g.y * 16.0:
+	if not main.mobile:
+		return breit(float(main.cfg.fov), g.x / maxf(1.0, g.y))
+	if not first_person or g.x * 9.0 <= g.y * 16.0:
 		return float(main.cfg.fov)
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(float(main.cfg.fov)) * 0.5) * g.y * 16.0 / (g.x * 9.0)))
+
+
+## Doppelt breite Bildschirme (32 zu 9): seitlich höchstens SEITE Grad, sonst zieht es alles am Rand in die Länge
+const SEITE := 126.0
+static func breit(fov: float, form: float) -> float:
+	return minf(fov, rad_to_deg(2.0 * atan(tan(deg_to_rad(SEITE * 0.5)) / form))) if form > 2.4 else fov
 
 
 ## Auge und Blick der Figur
@@ -618,10 +645,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and main.steuert() and not mob:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
-		yaw -= event.relative.x * sens
-		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-		if main.mobile:  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
-			pivot.rotation = Vector3(pitch, yaw, 0)
+		var weg: Vector2 = main.maus_weg(event)
+		yaw -= weg.x * sens
+		pitch = clamp(pitch - weg.y * sens, -1.3, 0.9)
+		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
@@ -674,8 +701,8 @@ func _physics_process(delta: float) -> void:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
 
 
-## Handy: Das Bild kommt nicht im gleichen Takt wie das Rechnen (60 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
-## vor allem bei 25 bis 50 Bildern. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd).
+## Das Bild kommt nicht im gleichen Takt wie das Rechnen (Handy 60, PC 120 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
+## am Handy bei 25 bis 50 Bildern, am PC bei 75, 144 oder 165. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd, komfort.gd).
 var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
 var pivot_fest := Vector3.ZERO
 var weich_an := false
@@ -717,6 +744,11 @@ func schlaeft() -> bool:
 	return stille > NICKT
 
 
+## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
+func _faehrt_mit() -> bool:
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
+
+
 func _update_visuals(delta: float) -> void:
 	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
 	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
@@ -735,6 +767,7 @@ func _update_visuals(delta: float) -> void:
 	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
+		stufen_zier(tier)
 		for i in tools.size():
 			tools[i].visible = i == tier and not hammer.visible and shown_sammel < 0
 			if view_tools.size() > i:
@@ -752,6 +785,7 @@ func _update_visuals(delta: float) -> void:
 			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
+			stufen_zier(tier)
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible
@@ -786,8 +820,9 @@ func _update_visuals(delta: float) -> void:
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
-	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
-		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
+	if _faehrt_mit():
+		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -873,16 +908,20 @@ func _update_visuals(delta: float) -> void:
 		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
 		if kapi:
 			kapi.position.y = (model.position.y - ride_y) * 0.4
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
+	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
+		arm_l.rotation.x = 1.2
+	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
+		model.position.y = -0.42
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -971,7 +1010,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -995,9 +1034,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 				pool = ["sitzen"]
 			idle_kind = pool[randi() % pool.size()]
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
@@ -1026,8 +1065,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
 			hx = -0.2
 		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
-			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.45, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.35, w)
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, 1.45, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
 			model.position.y = lerpf(model.position.y, -0.46, w)

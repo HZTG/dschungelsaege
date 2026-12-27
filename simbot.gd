@@ -60,6 +60,7 @@ var kauf_leer := {}       # Zone -> [Minuten ohne Kauf, danach]
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
 var bilder := 0
+var opa_bis := 0.0         # so lange ist er mit Opas Aufgaben beschäftigt und verkauft nichts
 var gross := {}           # Länge aller Listen nach der ersten Stunde (technik)
 var runden := 1            # --simrunden
 var ab := 0.0             # uhr am Anfang dieser Runde
@@ -149,7 +150,7 @@ func _process(delta: float) -> void:
 
 ## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Holzbrett bezahlt man, sobald es geht, der Weg zählt mit 30 s.
 func _brett_kauf() -> void:
-	if zustand == "waechter":  # der Kampf zählt nicht als Warten
+	if zustand == "waechter" or uhr < opa_bis:  # der Kampf und Opas Aufgaben zählen nicht als Warten
 		nichts_t = uhr
 		spar_t = minf(uhr, spar_t + 60.0)
 		return
@@ -737,6 +738,7 @@ func _aexte() -> void:
 	if os >= 1 and os < ox.ST.size() and main.unlocked_zone > int(ox.ST[os].ab):
 		ox.machen(pn)
 		warte += 600.0
+		opa_bis = uhr + warte
 		neu("Opas Axt Stufe %d" % ox.stufe(pn))
 	var best: Dictionary = liste[0]
 	for a in liste:

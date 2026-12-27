@@ -1,1 +1,1 @@
-[{"name":"brett","bild":true,"minuten":20,"args":"--host --port=7000 --shot --mobile --handybild --posen=brett"},{"name":"wblick","bild":true,"minuten":20,"args":"--host --port=7000 --shot --wegblick=21,23,24"}]
+[{"name":"burgzwei","bild":false,"minuten":18,"args":"--host --port=7000 --burgzwei"},{"name":"burgzwei2","bild":false,"minuten":18,"args":"--host --port=7000 --burgzwei"},{"name":"netzzwei","bild":false,"minuten":16,"args":"--host --port=7000 --netzzwei"}]

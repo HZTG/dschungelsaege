@@ -48,7 +48,7 @@ static func setzen(i: int) -> void:
 ## Steht im Text "[E]" und liegt Benutzen auf F, zeigt das Spiel "[F]" (main._andere_tasten)
 static var tasten := {}
 static var tasten_da := {}   # schon getauschte Texte: ein Label mit tr(...) fragt noch einmal
-static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b")
+static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b|\\b(Linksklick|Rechtsklick|Mausrad-Klick|(?:[Ll]eft|[Rr]ight|[Mm]iddle|[Mm]ouse wheel)[ -]click)\\b")
 
 
 static func tasten_setzen(neu: Dictionary, i: int) -> void:
@@ -60,14 +60,19 @@ static func tasten_setzen(neu: Dictionary, i: int) -> void:
 
 
 static func tasten_text(s: String) -> String:
-	if tasten_da.has(s) or not ("[" in s or " N" in s):
+	if tasten_da.has(s) or not ("[" in s or " N" in s or "lick" in s):
 		return s
 	var foto := "Pose" in s or "pose" in s or "Selfie" in s   # dort sind Q und E fest
 	var aus := ""
 	var ab := 0
 	for m in tasten_re.search_all(s):
-		var gr := 2 if m.get_start(2) >= 0 else 1
-		var t: String = {"Space": "Leertaste", "Ctrl": "Strg", "Left click": "Linksklick", "left click": "Linksklick"}.get(m.get_string(gr), m.get_string(gr))
+		var gr := 1
+		while m.get_start(gr) < 0:
+			gr += 1
+		var t: String = m.get_string(gr)
+		t = {"space": "Leertaste", "ctrl": "Strg", "left click": "Linksklick", "right click": "Rechtsklick", "middle click": "Mausrad-Klick", "mouse wheel click": "Mausrad-Klick"}.get(t.to_lower().replace("-c", " c"), t)
+		if t == "R" and not s.substr(m.get_end(), 8).to_lower().strip_edges().split(" ")[0] in ["drehen", "rotate", "turn"]:  # Look und Aufnehmen liegen fest auf R
+			continue
 		if not tasten.has(t) or (foto and t in ["Q", "E"]):
 			continue
 		var n: String = tasten[t]
@@ -170,6 +175,7 @@ const KNOPF := [
 	["\\[Mausrad\\] Teil wählen", "[◀] [▶] Teil wählen", "\\[Mouse wheel\\] (?:pick|choose) part", "[◀] [▶] pick part"],
 	["\\[Linksklick\\] bauen", "[Bauen] bauen", "\\[Left click\\] build", "[Build] build"],
 	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Remove] take down"],
+	["\\[B\\] beendet", "Mit [Fertig] hörst du auf", "\\[B\\] to finish", "Press [Done] to stop"],
 	["\\[B\\] (fertig|beendet)", "[Fertig] Bauen beenden", "\\[B\\] (?:to )?(done|end|finish)", "[Done] stop building"],
 	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Remove]"],
 	["(?:Rechtsklick bricht|Waffen-Knopf bricht) ab", "[Abbrechen] bricht ab", "", ""],

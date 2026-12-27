@@ -269,8 +269,9 @@ func _input(event: InputEvent) -> void:
 				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
 	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
-		f_yaw -= event.relative.x * e
-		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
+		var weg_maus: Vector2 = main.maus_weg(event)
+		f_yaw -= weg_maus.x * e
+		f_pitch = clampf(f_pitch - weg_maus.y * e, -1.2, 0.5 if modus == 1 else 0.3)
 	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -560,7 +561,7 @@ func _album_seite(s: Control, i: int) -> void:
 				req_bild.rpc_id(1, id)
 		var z := int(e.get("z", 0))
 		var unter := "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""]
-		var breit: float = main.font_med.get_string_size(tr(unter), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var breit: float = pap.get_theme_font("font", "Label").get_string_size(tr(unter), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		b.text(pap, unter, Rect2(10, 278, 466, 34), clampi(int(22.0 * 455.0 / maxf(breit, 1.0)), 13, 22))  # immer eine Zeile, sonst rutscht der Rest unter das Papier
 
 
