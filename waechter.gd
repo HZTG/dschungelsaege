@@ -620,7 +620,9 @@ func _exp_schluss(geschafft: bool) -> void:
 		main.book_add("expedition")
 		if main.bauwerk and main.bauwerk.wett:
 			main.bauwerk.wett.team_add("nebeltal", 1.0)  # Update 117: Wochen-Ziel
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
+		var fund := [1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"]
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % ([main.fmt(g)] + fund) if mit_geld
+			else "EXPEDITION GESCHAFFT! Die Nebel-Truhe: 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % fund)
 	elif stufe >= 3:
 		for p in drin:
 			main.beute.truhe(p.peer_id, p.global_position, 1)

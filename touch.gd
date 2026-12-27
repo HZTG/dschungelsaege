@@ -624,6 +624,41 @@ func _pille_bei(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Voll belegte Leiste: die Axt ganz links muss reagieren, auch knapp daneben, und darf keine Figur loslaufen lassen
+func _leiste_pruefen() -> Array:
+	var f := []
+	var hb: Node = main.hotbar
+	var alt := [hb.wahl, hb.plaetze, hb.bar.visible, hb.bar.modulate.a, letzte_lage]
+	letzte_lage = "spiel"
+	hb.plaetze = range(hb.FELDER)
+	hb.finger = 99  # so bleibt sie voll
+	hb.anpassen()
+	hb.bar.visible = true
+	hb.bar.modulate.a = 1.0
+	var r: Rect2 = hb.bar.get_global_rect()
+	for wo in [r.position + Vector2(20, 20), r.position + Vector2(-8, 20), Vector2(r.position.x + 20, r.end.y + 8)]:
+		hb.wahl = 2
+		_tipp(0, wo, true)
+		if hb.wahl != 0 or joy != Vector2.ZERO or finger.get(0, {}).get("art", "") != "leiste":
+			f.append("touch: Axt in der Leiste reagiert nicht %s in %s (%d, %s)" % [wo, r, hb.wahl, finger.get(0, {}).get("art", "")])
+		_tipp(0, wo, false)
+	if not _joy_feld(r.position + Vector2(20, 20) - position):
+		print("LEISTE: die Axt lag hier gar nicht im Joystick-Feld ", size)
+	loslassen()
+	hb.wahl = alt[0]
+	hb.plaetze = alt[1]
+	hb.bar.visible = alt[2]
+	hb.bar.modulate.a = alt[3]
+	letzte_lage = alt[4]
+	hb.anpassen()
+	return f
+
+
+## Voll belegt ragt die Leiste links ins Feld des Joysticks, genau dort liegt die Axt (Adrian: "nicht ordentlich auf die Axt drücken")
+func _leiste_bei(p: Vector2) -> bool:
+	return letzte_lage == "spiel" and not mehr and main.hotbar.trifft(p + position)
+
+
 func _joy_feld(p: Vector2) -> bool:
 	return _darf_laufen() and p.x < size.x * 0.4 and p.y > size.y * 0.25
 
@@ -641,7 +676,7 @@ func eingabe(e: InputEvent) -> bool:
 			return true  # beim Umschauen darf die nachgemachte Maus nicht auch noch drehen oder knipsen
 		if e is InputEventMouseButton:
 			if e.pressed:
-				maus_weg = not _knopf_bei(e.position - position).is_empty() or _joy_feld(e.position - position)
+				maus_weg = not _knopf_bei(e.position - position).is_empty() or _leiste_bei(e.position - position) or _joy_feld(e.position - position)
 				return maus_weg
 			var war := maus_weg
 			maus_weg = false
@@ -689,6 +724,10 @@ func _an(i: int, p: Vector2) -> bool:
 		if b.has("zu"):
 			mehr = false
 		acc = 0.0
+		return true
+	if _leiste_bei(p):
+		finger[i] = {"art": "leiste"}
+		main.hotbar.tippen(p + position)
 		return true
 	if mehr:
 		mehr = false
@@ -824,26 +863,63 @@ func _malen() -> void:
 	elif _darf_laufen():
 		var tippt := finger.values().any(func(f): return f.art == "joy")
 		var c := joy_mitte if tippt else Vector2(170, size.y - 160)
-		draw_circle(c, JOY_R, HOLZ)
-		draw_arc(c, JOY_R, 0, TAU, 40, RAND, 3.0, true)
+		_scheibe(c, JOY_R, HOLZ, RAND, 3.0)
 		var k := c + (joy_ort - joy_mitte).limit_length(JOY_R) if tippt else c
-		draw_circle(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8))
+		_scheibe(k, 36, AN if Input.is_action_pressed("sprint") else Color(0.95, 0.88, 0.72, 0.8), Color.TRANSPARENT, 0.0)
 	for b in knoepfe:
 		var an: bool = gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)
 		var blass: bool = b.get("blass", false) and not an
 		if b.has("kachel"):
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
 		else:
-			draw_circle(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)))
+			_scheibe(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)), Color.TRANSPARENT, 0.0)
 			if b.has("farbe"):
-				draw_circle(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62))
-			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0, true)
-		_inhalt(b, 0.55 if blass else 1.0)
+				_scheibe(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62), Color.TRANSPARENT, 0.0)
+			_scheibe(b.p, b.r, Color.TRANSPARENT, AN if an else Color(RAND, 0.4 if blass else RAND.a), 5.0 if an else 3.0)
+	if not ecken.is_empty():  # Runde 210: alle Kreise in einem Zeichen-Aufruf statt zwei je Knopf
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), range(ecken.size()), ecken, eckfarben)
+		ecken = PackedVector2Array()
+		eckfarben = PackedColorArray()
+	for b in knoepfe:
+		_inhalt(b, 0.55 if b.get("blass", false) and not (gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)) else 1.0)
 	var schreibt := _schreibfeld()
 	if schreibt != "":
 		var brett := Rect2(size.x * 0.2, 8, size.x * 0.6, 56)
 		draw_style_box(main.guistil.brett(), brett)
 		draw_string(main.font_bold, brett.position + Vector2(16, 38), schreibt, HORIZONTAL_ALIGNMENT_CENTER, brett.size.x - 32, 26, Color(1, 0.96, 0.86))
+
+
+var ecken := PackedVector2Array()
+var eckfarben := PackedColorArray()
+var ringe := {}          # [r, dick, Farbe] -> [Ecken um 0, Farben]
+
+## Kreis mit Rand (durchsichtige Farbe = ohne) zum Sammeln, außen ein Bildpunkt weich wie bei draw_arc
+func _scheibe(c: Vector2, r: float, innen: Color, rand: Color, dick: float) -> void:
+	for k in [[r, 0.0, innen], [r, dick, rand]]:
+		if k[2].a <= 0.0:
+			continue
+		if ringe.size() > 200:
+			ringe.clear()
+		if not ringe.has(k):
+			ringe[k] = _ring(k[0], k[1], k[2])
+		ecken.append_array(Transform2D(0.0, c) * (ringe[k][0] as PackedVector2Array))
+		eckfarben.append_array(ringe[k][1])
+
+
+func _ring(r: float, dick: float, f: Color) -> Array:
+	const N := 40
+	var leer := Color(f, 0.0)
+	var a := r - dick * 0.5
+	var z := r + dick * 0.5
+	var p := PackedVector2Array()
+	var farben := PackedColorArray()
+	for g in [[0.0, r, f, f]] if dick <= 0.0 else [[a - 1.0, a, leer, f], [a, z, f, f], [z, z + 1.0, f, leer]]:
+		for i in N:
+			var u := Vector2.from_angle(TAU * i / N)
+			var v := Vector2.from_angle(TAU * (i + 1) / N)
+			p.append_array([u * g[0], u * g[1], v * g[1], u * g[0], v * g[1], v * g[0]])
+			farben.append_array([g[2], g[3], g[3], g[2], g[3], g[2]])
+	return [p, farben]
 
 
 ## Schildchen mit der Aufschrift: am Knopf unten auf dem Rand, auf der Kachel unten drin. Leer, wenn es keins gibt
@@ -1432,6 +1508,7 @@ func selbsttest() -> Array:
 	position = platz
 	if joy != Vector2.ZERO:
 		f.append("touch: Joystick bleibt hängen")
+	f.append_array(_leiste_pruefen())
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
 	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis

@@ -1,1 +1,1 @@
-[{"name":"messband","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --handymess --mobile --posen=mess --bandmess --messort=band"},{"name":"vorab","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --handymess --mobile --posen=mess --bandmess --messort=band --vorabprobe"}]
+[{"name":"koop","bild":false,"minuten":20,"args":"--host --port=7000 --koopzwei"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"}]

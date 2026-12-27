@@ -8,6 +8,7 @@ const FELDER := 9
 const ERSTE := 2           # ab hier Sachen
 const BREIT := 58.0
 const HOCH := 54.0
+const RAND := 12.0         # so weit daneben zählt ein Finger noch
 const NAME_MS := 2200
 const PAUSE_MS := 450
 const NOCHMAL_MS := 600
@@ -72,9 +73,22 @@ func anpassen() -> void:
 	bar.scale = Vector2.ONE * mass(main.ui_root.size.x, plaetze.size())
 
 
+## Ein Daumen trifft ungenau: ringsum zählt etwas Rand mit, nach unten alles bis zur Kante
+func trifft(p: Vector2) -> bool:
+	return bar != null and bar.is_visible_in_tree() and bar.modulate.a > 0.0 and bar.get_global_rect().grow_individual(RAND, RAND, RAND, 60).has_point(p)
+
+
+func tippen(p: Vector2) -> void:
+	_tipp((bar.get_global_transform().affine_inverse() * p).x)
+
+
+func _tipp(x: float) -> void:
+	waehlen(plaetze[clampi(int(x / BREIT), 0, plaetze.size() - 1)], main.mobile)
+
+
 ## touch.gd meldet jeden Finger
 func beruehrt(e: InputEventScreenTouch) -> void:
-	if e.pressed and bar.is_visible_in_tree() and bar.get_global_rect().has_point(e.position):
+	if e.pressed and trifft(e.position):
 		finger = e.index
 	elif not e.pressed and e.index == finger:
 		finger = -1
@@ -179,6 +193,8 @@ func waehlen(i: int, taste_nochmal := false) -> void:
 			main.affen.wechseln()
 		elif i >= ERSTE:
 			benutzen()
+		elif i == 0 and main.mobile and main.local_player:  # wie der große Knopf: hackt von allein weiter
+			main.local_player.weiter_hacken()
 		return
 	wahl = i
 	name_bis = Time.get_ticks_msec() + NAME_MS
@@ -239,7 +255,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _klick(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		waehlen(plaetze[clampi(int(e.position.x / BREIT), 0, plaetze.size() - 1)], main.mobile)
+		_tipp(e.position.x)
 		bar.accept_event()
 
 

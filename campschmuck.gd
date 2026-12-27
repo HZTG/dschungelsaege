@@ -27,9 +27,12 @@ const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.
 const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb",
-	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
+	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow",
+	"Lamp", "Lampe", "LampenLicht", "LampFenster", "WarmLampe", "WarmGlow", "KerzeLicht", "KerzeGlow", "LagerLicht", "LichtGelb", "LichtBirne", "FlammeGelb", "GlasWarm", "LampeRot"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
 const TAG_E := 0.5
-const NACHT_E := 2.6
+const NACHT_E := 1.3
+## Runde 210: ein tiefes Orange, das hell gerechnet warmgelb wird. Vorher Gelb mal 2.6, das brannte zu weißen Quadraten aus
+const GLUT := Color(1.0, 0.42, 0.09)
 const FAHNE_SHADER := "shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 varying vec3 farbe;
@@ -429,7 +432,7 @@ func _ketten() -> void:
 	hell.resource_name = "Lichterkette"
 	hell.albedo_color = Color(1.0, 0.82, 0.5)
 	hell.emission_enabled = true
-	hell.emission = Color(1.0, 0.66, 0.28)
+	hell.emission = GLUT
 	lampen.append(hell)
 	kabel.set_material(dunkel)
 	birnen.set_material(hell)
@@ -560,6 +563,9 @@ func _lampen_suchen() -> void:
 				var m: StandardMaterial3D = me.surface_get_material(i) as StandardMaterial3D
 				if m and m.emission_enabled and m.resource_name in LAMPEN and not m in lampen:
 					lampen.append(m)
+					if m.albedo_color.r > m.albedo_color.b * 1.3:  # bunte Birnen behalten ihre Farbe
+						m.emission = GLUT * maxf(m.emission.r, 0.5)
+						m.albedo_color = m.albedo_color.lerp(Color(1.0, 0.62, 0.22), 0.6)
 	nacht = -1.0
 
 
