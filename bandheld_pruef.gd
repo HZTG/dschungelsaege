@@ -243,6 +243,26 @@ func posen() -> void:
 			pkt[203 + k] = [2200 - k * 700, 3]
 			k += 1
 		await get_tree().create_timer(1.2).timeout])
+	ma.shot_posen.append(["bh_tour", func():  # Runde 210: am Rastlager, die Band ist auf Tour
+		for s in wer.keys():
+			weg(s)
+		var bt: Node = fk.bandtour
+		ma.unlocked_zone = maxi(ma.unlocked_zone, 6)
+		bt.stand("laden", 5, 0.0, [])
+		bt._platz_machen()
+		bt._ankommen()
+		bt.pause = 999.0
+		ma.zonen.sofort(bt.buehnen_ort(5).origin)
+		ma.local_player.global_position = ma.dorf.spot_pos()
+		_spiel_lied(2)
+		await get_tree().create_timer(3.0).timeout
+		platz_geben(ma._my_id(), SATZ.FRITZ, 2, -1, false)
+		wer[ma._my_id()][3] = 0
+		await get_tree().create_timer(9.0).timeout])
+	ma.shot_posen.append(["bh_tour_danach", func():  # gleich danach steht man im Wald, alles ist wieder da
+		weg(ma._my_id())
+		await get_tree().create_timer(1.2).timeout
+		fk.bandtour.stand("", 5, 0.0, [])])
 	ma.shot_posen.append(["bh_eigen", func():  # Update 198: Pauke, Mikrofon und ein Horn aus eigenem Holz
 		for s in wer.keys():
 			weg(s)

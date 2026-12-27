@@ -321,6 +321,9 @@ func _host() -> void:
 		if not geschafft(z) and wert(z[0]) < float(z[2]):
 			z[1] = float(z[1]) - float(z[2]) + wert(z[0])
 			z[2] = wert(z[0])
+	for id in da.keys():  # wer gegangen ist, hält die neuen Ziele um Mitternacht nicht auf
+		if main._player(id) == null:
+			da.erase(id)
 	_besuche(h)
 	_auszahlen()  # vor dem Tageswechsel, sonst ginge Lohn verloren
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):

@@ -113,13 +113,19 @@ func melden(s: int, k: int, was: int, t: int) -> void:
 	if k < 0 or k >= alle.size() or t < alle[k][0] - 1000 or t > alle[k][1] + ZU_SPAET:
 		return
 	stand.get_or_add(k, {})[s] = clampi(was, LEER, DANEBEN)
-	var mit: Array = b.wer.keys()
+	var mit: Array = b.wer.keys().filter(func(x): return x == s or not _handy_weg(x))
 	if mit.any(func(x): return not stand[k].has(x)) or mit.filter(func(x): return stand[k][x] == GETROFFEN).size() < 2:
 		return
 	if mit.filter(func(x): return stand[k][x] == DANEBEN).size() > (1 if mit.size() > 2 else 0):  # Runde 208: ab drei Leuten darf einer danebenhauen
 		return
 	fertig[k] = true
 	stelle.rpc(n + 1)
+
+
+## Wer sein Handy kurz weggelegt hat, meldet nichts: auf ihn warten die anderen nicht
+func _handy_weg(s: int) -> bool:
+	var p = main._player(s)
+	return p != null and p.handy_weg
 
 
 # ---------------------------------------------------------------- Alle
