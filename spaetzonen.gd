@@ -266,7 +266,7 @@ func _feld_dazu(c: Array) -> void:
 
 ## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r)
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r) or (d.blick != null and d.blick.frei_halten(p, r))
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
@@ -285,7 +285,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R]) + wald_orte().keys().map(func(k): return [wald_orte()[k].p, float(WALDWUNSCH[k][1]) + 0.5])
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise() + dinge[6].ziel_orte().map(func(p): return [p, dinge[6].ZIEL_R]) + wald_orte().keys().map(func(k): return [wald_orte()[k].p, float(WALDWUNSCH[k][1]) + 0.5]) + (d.blick.kreise() if d.blick else [])
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
