@@ -35,6 +35,10 @@ static func _ruhe(m: Node, gr: Vector2i, anz: float, spr: int) -> void:
 	m.day_time = 0.45
 	m.set_event("", 0.0)
 	m.cfg.tut = 999
+	m.cfg.tutg = range(200)
+	m.tutor.setze(999)
+	m.film.an = false
+	m.funktionen.kapitel.set_process(false)  # sonst läuft der Film vom Ende eines Kapitels
 	m.cfg.tafel_auf = true
 	m.unlocked_zone = 9
 	m.money = 1.284e6
@@ -112,7 +116,8 @@ static func _lagen(m: Node) -> Dictionary:
 			await warte.call(2.0)
 			m.hud2.fake_aim = true
 			m.show_combo(12)
-			m.get_tree().create_timer(1.0).timeout.connect(func(): m.hit_fx(m.tree_pos(i) + Vector3(0, 1.3, m.tree_r(i)), true, 48200.0, Color(0.6, 0.4, 0.2), 3)),
+			for w in 4:
+				m.get_tree().create_timer(0.7 + w * 0.12).timeout.connect(func(): m.hit_fx(m.tree_pos(i) + Vector3(0, 1.3, m.tree_r(i)), true, 48200.0, Color(0.6, 0.4, 0.2), 3)),
 		"kampf": func():
 			for k in m.faehig.LISTE:
 				m.prog[k] = 2
@@ -128,11 +133,14 @@ static func _lagen(m: Node) -> Dictionary:
 			await warte.call(1.0)
 			m.carry[1] = 0
 			m.money += 12400.0
-			m.sold_fx(12400.0)
-			await warte.call(0.3),
+			m.get_tree().create_timer(0.9).timeout.connect(func(): m.sold_fx(12400.0)),
 		"laden": func():
 			m._pose(m.station_nodes.schmiede.global_transform * Vector3(2.5, 0.5, 4.9), m.station_nodes.schmiede.global_transform * m.schmiede2.P_AMBOSS, -0.5)
 			await warte.call(2.5),
+		"tisch": func():  # Kärtchen am Ausbau-Tisch
+			var t: Node3D = m.stationen.tische.values()[0].node
+			m._pose(t.global_transform * Vector3(0, 0.3, -2.4), t.global_position, -0.25)
+			await warte.call(2.0),
 		"nacht": func():
 			camp.call()
 			m.day_time = 0.95

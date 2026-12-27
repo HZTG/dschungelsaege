@@ -547,7 +547,7 @@ func _tafel_tick(delta: float) -> void:
 			tafel_text.visible_characters += maxi(1, int(delta * 40.0))
 			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
 				tafel_text.visible_ratio = 1.0
-	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	var oben: float = main.compass.offset_bottom + (9.0 if main.mobile else 6.0 + 0.75 * main.compass.size.y) if main.compass else 58.0
 	if main.mobile:
 		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
 	if not main.mobile and main.hud2.quests:  # große Anzeige oder 4:3: schmaler, sonst liegt sie auf der Ziel-Karte

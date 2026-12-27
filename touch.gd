@@ -237,7 +237,7 @@ func _spiel() -> Array:
 	if not m.aim_info.is_empty() and not m.prog.get("hw", []).is_empty():
 		l.append(_k("helfer", "ru", Vector2(-262, -308), 34, "Helfer", "helfer0", {"act": "ping"}))
 	if m.unlocked_zone >= 2:
-		l.append(_k("axtwurf", "ru", Vector2(-374, -160), 34, "Axtwurf", "ab_abprall", {"act": "werfen", "blass": m.aim_text == "" and not affe}))
+		l.append(_k("axtwurf", "ru", Vector2(-374, -160), 34, "Axtwurf", "ab_abprall", {"act": "werfen", "blass": m.aim_text == "" and m.aim_info.is_empty() and not affe}))
 	if m.has_gear("haken"):
 		l.append(_k("haken", "ru", Vector2(-354, -252), 34, "Haken", "st_haken", {"act": "haken", "blass": true}))
 	if m.funktionen and m.funktionen.gitarre.frei:
