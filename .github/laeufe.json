@@ -1,1 +1,1 @@
-[{"name":"boden","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=tanzboden,wuensche --posen=tanzboden,tanzboden_tag,brett_tanzboden"},{"name":"frage","bild":true,"minuten":20,"args":"--host --port=7000 --shot --posen=frage_konzert"},{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"}]
+[{"name":"boden","bild":true,"minuten":20,"args":"--host --port=7000 --shot --nohud --spass=tanzboden --posen=tanzboden,tanzboden_tag,tanzboden_oben"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
