@@ -2971,7 +2971,6 @@ func _orte_listen() -> Array:
 
 
 func _orte_werte() -> Array:
-	draussen.blick.orte()  # sucht erst, wenn alle Bäume stehen
 	return _orte_listen().map(func(l): return l[0].get(l[1]))
 
 

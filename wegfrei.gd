@@ -56,6 +56,21 @@ static func raeumen(main: Node) -> void:
 				neu = [gut, s]
 				break
 		_setzen(main, i, neu[0], neu[1])
+	for o in main.draussen.blick.orte():  # Platz für den Blickfang: diese Bäume ziehen in die nächste Lücke um
+		for i in main.draussen.blick.im_platz(o[0], o[2]):
+			_umziehen(main, i)
+
+
+static func _umziehen(main: Node, i: int) -> void:
+	var z: int = main.t_zone[i]
+	var p: Vector3 = main.tree_pos(i)
+	for ring in range(1, 80):
+		for s in range(main.t_size[i], -1, -1):
+			for w in 24:
+				var c := p + Vector3(cos(w * TAU / 24.0), 0, sin(w * TAU / 24.0)) * ring
+				if main.zone_at(c) == z and _passt(main, i, c, z, s, _soll(main, z, s)):
+					_setzen(main, i, c, s)
+					return
 
 
 static func _soll(main: Node, z: int, s: int) -> float:

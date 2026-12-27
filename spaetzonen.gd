@@ -266,7 +266,7 @@ func _feld_dazu(c: Array) -> void:
 
 ## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r)
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r) or (d.blick != null and d.blick.frei_halten(p, r))
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen

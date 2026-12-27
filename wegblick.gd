@@ -7,7 +7,9 @@ extends Node
 const GLB := "res://models/wegblick.glb"
 const WF := preload("res://wegfrei.gd")
 const ZONEN := [21, 22, 23, 24, 25]
-const R := 2.2              # Platz des Modells
+const GROSS := 1.3          # neben den Riesenstämmen wirkten die Modelle winzig
+const R := 2.2 * GROSS      # Platz des Modells
+const SCHIRM := 0.7         # so weit ragt der Papierschirm (21) oben darüber hinaus
 const SICHT := 110.0
 const NAH := 60.0           # so nah bewegt es sich
 const TEILE := {            # [Teil, Lage]
@@ -30,14 +32,17 @@ var takt := 0.0
 var uhr := 0.0
 
 
-## Einmal gesucht, nachdem alle Bäume und alle anderen Orte stehen
+## Einmal gesucht, direkt nach dem Pflanzen (wegfrei.raeumen rückt dann die paar Bäume beiseite, die dort noch stehen)
 func orte() -> Array:
 	if not _orte.is_empty():
 		return _orte
 	var neu := []
 	for z in ZONEN:
 		var meiden: Array = d.spaet._meiden(z) + d.spaet.kreise()
-		meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
+		for y in [z, z + 1]:
+			if d.wald.tor.ART.has(y):
+				for t in main.TRAILS:
+					meiden.append([d.wald.tor.ort(y, t).origin, 11.0])
 		for k in main.TRAILS:
 			var o := _suche(z, k, meiden)
 			if not o.is_empty():
@@ -46,43 +51,58 @@ func orte() -> Array:
 	return _orte
 
 
-## Von der Mitte der Zone nach beiden Seiten, so nah am Pfad wie möglich
+## Von der Mitte der Zone nach beiden Seiten: die Stelle neben dem Pfad, an der die wenigsten Bäume stehen
 func _suche(z: int, k: int, meiden: Array) -> Array:
 	var mitte: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.5)
-	for weit in [2.4, 3.6]:
-		for i in 60:
-			var q := mitte + (i / 2 + 1) * (1.0 if i % 2 else -1.0)
-			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-			var weg: Vector3 = main._at_q(a, q)
-			var quer: Array = WF.quer(main, weg)
-			for seite in [1.0, -1.0]:
-				var p: Vector3 = weg + quer[1] * (seite * (R + weit) - quer[0])
-				if main.zone_at(p) == z and _platz(p, z, meiden):
-					var zu: Vector3 = quer[1] * -seite
-					return [p, atan2(-zu.x, -zu.z), z, k]
-	return []
+	var best := []
+	var wenig := INF
+	for i in 50:
+		var q := mitte + (i / 2 + 1) * (1.0 if i % 2 else -1.0)
+		var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
+		var weg: Vector3 = main._at_q(a, q)
+		var quer: Array = WF.quer(main, weg)
+		for seite in [1.0, -1.0]:
+			var p: Vector3 = weg + quer[1] * (seite * (R + 2.4) - quer[0])
+			if main.zone_at(p) != z or not _platz(p, z, meiden):
+				continue
+			var n := im_platz(p, z).size()
+			if n < wenig:
+				var zu: Vector3 = quer[1] * -seite
+				best = [p, atan2(-zu.x, -zu.z), z, k]
+				wenig = n
+	return best
 
 
 func _platz(p: Vector3, z: int, meiden: Array) -> bool:
-	if absf(WF.quer(main, p)[0]) < R + 2.2 or main._blocked(p, z) or not _ohne_baum(p):
+	if absf(WF.quer(main, p)[0]) < R + 2.2 or main._blocked(p, z):
 		return false
 	for m in meiden:
 		if main._flat(p).distance_to(main._flat(m[0])) < float(m[1]) + R + 0.5:
 			return false
-	return not d.spaet.frei_halten(p, R) and not d.frei_halten(p) and d.neu._luft(p, R) >= 0.2  # zuletzt: rechnet die Landschaft ringsum aus
+	return not d.spaet.frei_halten(p, R) and not d.frei_halten(p)
 
 
-func _ohne_baum(p: Vector3) -> bool:
+## Bäume, die in den Platz ragen
+func im_platz(p: Vector3, z: int) -> Array:
+	var r := R + (SCHIRM if z == 21 else 0.0)
 	var k := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	var out := []
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			for i in main.chunk_trees.get(k + Vector2i(dx, dz), []):
-				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < R + main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25:
-					return false
-	return true
+				if main.t_pos[i].distance_to(Vector2(p.x, p.z)) < r + main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25:
+					out.append(i)
+	return out
 
 
-## [Mitte, Radius] für das Unterholz (spaetzonen.kreise). Leer, solange noch nicht gesucht wurde
+func frei_halten(p: Vector3, r := 0.0) -> bool:
+	for o in _orte:
+		if main._flat(p).distance_squared_to(o[0]) < (R + r) * (R + r):
+			return true
+	return false
+
+
+## [Mitte, Radius] für das Unterholz (spaetzonen.kreise)
 func kreise() -> Array:
 	return _orte.map(func(o): return [o[0], R])
 
@@ -122,8 +142,7 @@ func bauen(i: int) -> void:
 	var o: Array = _orte[i]
 	var n := Node3D.new()
 	n.name = "Wegblick%d" % i
-	n.position = o[0]
-	n.rotation.y = o[1]
+	n.transform = Transform3D(Basis(Vector3.UP, o[1]).scaled(Vector3.ONE * GROSS), o[0])
 	main.add_child(n)
 	knoten[i] = n
 	for t in TEILE[o[2]]:
@@ -145,11 +164,13 @@ func bauen(i: int) -> void:
 		rad.custom_aabb = AABB(Vector3(-2.3, -1.0, -0.5), Vector3(4.6, 3.4, 1.0))
 		n.add_child(rad)
 		_rad(rad, 0.0)
-	var sb := StaticBody3D.new()
+	var sb := StaticBody3D.new()  # eigener Knoten, weil Kollisionen nicht skaliert sein dürfen
+	sb.top_level = true
+	sb.position = o[0]
 	var cs := CollisionShape3D.new()
 	var form := CylinderShape3D.new()
-	form.radius = FEST[o[2]][0]
-	form.height = FEST[o[2]][1]
+	form.radius = FEST[o[2]][0] * GROSS
+	form.height = FEST[o[2]][1] * GROSS
 	cs.shape = form
 	cs.position.y = form.height * 0.5
 	sb.add_child(cs)
@@ -247,10 +268,10 @@ func selbsttest() -> Array:
 	for i in orte().size():
 		var o: Array = _orte[i]
 		je[o[2]] = je.get(o[2], 0) + 1
-		if main.zone_at(o[0]) != o[2] or not _ohne_baum(o[0]) or absf(WF.quer(main, o[0])[0]) < R + 2.0:
+		if main.zone_at(o[0]) != o[2] or not im_platz(o[0], o[2]).is_empty() or absf(WF.quer(main, o[0])[0]) < R + 2.0:
 			f.append("wegblick %d steht falsch" % i)
 	for z in ZONEN:
-		if je.get(z, 0) < 4:
+		if je.get(z, 0) < 6:
 			f.append("wegblick: Zone %d nur an %d Pfaden" % [z, je.get(z, 0)])
 			continue
 		var i := _orte.find_custom(func(o): return o[2] == z)
