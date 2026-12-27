@@ -215,7 +215,7 @@ func selbsttest() -> Array:
 	main.baustellen.alle = false  # sonst fehlen in der Vorschau alle Gebäude
 	for z in range(2, main.MAX_ZONE + 1):
 		for e in neues(z):
-			if main.icon_tex(e[0]) == null or str(e[1]) == "":
+			if main.icon_tex(e[0]) == null or str(e[1]) == "" or (e[0] == "st_huette" and e[1] != "Helfer-Markt"):
 				f.append("aufgaben Vorschau Zone %d: %s" % [z, e])
 	main.baustellen.alle = steht_alles
 	main.inv_tab = 2
