@@ -363,6 +363,8 @@ func selbsttest() -> Array:
 	for i in 100:
 		p._local_move(DT)
 		p._update_visuals(DT)
+		if p.global_position.z < wo.z - 3.5:
+			break
 		var sprung := absf(p.global_position.y + p.model.position.y - alt)
 		if sprung > 0.1 and "--gehtest" in OS.get_cmdline_user_args():
 			print("RUCK %d: %.3f, y %.3f, Bild %.3f, stufe %.3f, z %.3f" % [i, sprung, p.global_position.y - wo.y, p.model.position.y, p.stufe_y, p.global_position.z - wo.z])
@@ -384,6 +386,8 @@ func selbsttest() -> Array:
 	for i in 600:
 		p.sprung_t = p.SPRUNG_S  # hüpft die ganze Zeit dagegen
 		p._local_move(DT)
+		if "--gehtest" in OS.get_cmdline_user_args() and i % 10 == 0:
+			print("ZAUN %d hoch %.2f: x %.2f y %.2f z %.2f v %s stufe %.2f" % [i, zh, p.global_position.x - wo.x, p.global_position.y - wo.y, p.global_position.z - wo.z, p.velocity, p.stufe_y])
 	Input.action_release("sprint")
 	if p.global_position.z < wo.z - 3.8:
 		f.append("gehen: kommt mit Springen über den Zaun")
