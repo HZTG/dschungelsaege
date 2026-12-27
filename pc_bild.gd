@@ -24,6 +24,10 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 	var blicke := {
 		"camp": func(): m._pose(m.SPAWN + Vector3(0, 1, 0), m.CENTER, -0.05),
 		"wald": wald,
+		"ultra": func():
+			wald.call()
+			m.cfg.quality = 3
+			m._apply_settings(),
 		"ich": func():
 			wald.call()
 			m.local_player.toggle_view(),
@@ -47,6 +51,9 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 					m.local_player.toggle_view()
 				m.open_overlay("")
 				m.unlocked_zone = 8
+				if m.cfg.quality != 2:
+					m.cfg.quality = 2
+					m._apply_settings()
 				await m.get_tree().create_timer(0.3).timeout
 				await (blicke[b] as Callable).call()
 				await m.get_tree().create_timer(1.5).timeout])
