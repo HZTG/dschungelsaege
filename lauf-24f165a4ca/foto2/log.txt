@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 205
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221893  ms: 3308
-Welt gebaut in 9357 ms
+Bäume: 221893  ms: 7168
+Welt gebaut in 16220 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9974' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9975' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -597,33 +597,32 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD inventar1  1396x705  Wörter 144  kleinste Schrift 17  rollt 365  Fenster ragt aus dem Bild [P: (4.0, 66.0), S: (1396.0, 705.0)] | umlaut? 'Tipp unten auf +. Jedes Team-Level gibt 1 neuen Punkt.'
+FORMFERTIG f_inventar1 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD inventar2  780x379  Wörter 23  kleinste Schrift 17  rollt -1  umlaut? 'Um Mitternacht (echte Uhr) gibt es neue Aufgaben.'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_inventar2 0
-FBILD einstellungen0  869x606  Wörter 86  kleinste Schrift 16  rollt 793  umlaut? 'Steuerung'
-FORMFERTIG f_einstellungen0 0
-FBILD einstellungen3  869x606  Wörter 54  kleinste Schrift 16  rollt 416  umlaut? 'Steuerung'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_einstellungen3 0
-FBILD einstellungen6  869x606  Wörter 128  kleinste Schrift 17  rollt 235  umlaut? 'Steuerung' | umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
-FORMFERTIG f_einstellungen6 0
+FBILD einstellungen-1  1080x606  Wörter 43  kleinste Schrift 17  rollt 200  umlaut? 'Steuerung'
+FORMFERTIG f_einstellungen-1 0
+FBILD einstellungen2  1080x606  Wörter 35  kleinste Schrift 18  rollt 286  umlaut? 'Steuerung' | umlaut? 'Kurze Filme beim Bauen'
+FORMFERTIG f_einstellungen2 0
+FBILD einstellungen5  1080x450  Wörter 93  kleinste Schrift 17  rollt 0  umlaut? 'Steuerung' | umlaut? 'Links ziehen: laufen, ganz weit ziehen heißt rennen Rechts w'
+FORMFERTIG f_einstellungen5 0
+FBILD upgbaum0  720x604  Wörter 47  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_upgbaum0 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD upgbaum1  693x604  Wörter 54  kleinste Schrift 16  rollt 0  umlaut? 'Rucksack-Laden ausbauen' | umlaut? 'AUSBAUEN'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_upgbaum1 0
-FBILD schmiede  674x604  Wörter 45  kleinste Schrift 16  rollt 0  umlaut? 'Schmiede ausbauen' | umlaut? 'Noch zu teuer'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -658,8 +657,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_schmiede 0
-FBILD garage  702x604  Wörter 24  kleinste Schrift 16  rollt 0  
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -690,28 +687,18 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_garage 0
-FBILD hacke  764x518  Wörter 38  kleinste Schrift 16  rollt 0  
+FBILD altar  897x604  Wörter 43  kleinste Schrift 16  rollt 0  umlaut? 'Neue Runde und Sonderregeln  ▸'
+FORMFERTIG f_altar 0
+FBILD muehle  702x604  Wörter 19  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_muehle 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_hacke 0
-FBILD mehr_schmiede  792x606  Wörter 130  kleinste Schrift 17  rollt 610  umlaut? 'Voll für diese Zone. In der nächsten Zone gibt es 3 neue Stu'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_mehr_schmiede 0
-FBILD fabrik  1072x606  Wörter 115  kleinste Schrift 16  rollt 693  umlaut? 'Bauen  26' | umlaut? 'Ausbauen  26'
-FORMFERTIG f_fabrik 0
-FBILD brief  780x435  Wörter 51  kleinste Schrift 16  rollt 0  umlaut? 'Jeden Tag kommt ein neuer Brief.' | umlaut? 'Lieber Holzfäller, ich habe ein neues Lied gelernt. Naja, fa' | umlaut? 'Um Mitternacht (echte Uhr) bringt der Tukan einen neuen Brie'
-FORMFERTIG f_brief 0
-FBILD wappen  1196x518  Wörter 13  kleinste Schrift 17  rollt 0  
-FORMFERTIG f_wappen 0
-FBILD zwerge  829x606  Wörter 82  kleinste Schrift 17  rollt 98  umlaut? 'Fallende Bäume quetschen dich kaum noch 15 Eisenerz (du hast'
-FORMFERTIG f_zwerge 0
-FBILD tierhaus  862x606  Wörter 193  kleinste Schrift 16  rollt 779  umlaut? 'Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz' | umlaut? '○ Ameisen-Straße anschauen'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -720,9 +707,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_tierhaus 0
-FBILD schnitzen  780x606  Wörter 77  kleinste Schrift 17  rollt 256  
-FORMFERTIG f_schnitzen 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -735,9 +719,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD truhe  780x606  Wörter 91  kleinste Schrift 17  rollt 128  umlaut? 'Holz lagern. Das braucht ihr zum Bauen.' | umlaut? 'Damit baut ihr: im Bau-Modus [Mehr > Bauen], an der Werkbank' | umlaut? 'Ausbauen auf Stufe 1' | umlaut? 'Ausbauen  460' | umlaut? 'Schubkarre ausbauen auf Stufe 1' | umlaut? 'Ausbauen  387'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD hain  732x441  Wörter 26  kleinste Schrift 17  rollt 0  
+FORMFERTIG f_hain 0
+FBILD mehr_altar  1080x606  Wörter 238  kleinste Schrift 16  rollt 1000  umlaut? 'NEUE RUNDE' | umlaut? 'Ihr bekommt jetzt 8 neue Blätter' | umlaut? 'NEUE RUNDE STARTEN  (+8 Blätter)' | umlaut? 'Die neue Runde geht schneller: Holz bringt das Anderthalbfac'
+FORMFERTIG f_mehr_altar 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -746,28 +733,47 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD mehr_garage  1080x606  Wörter 81  kleinste Schrift 17  rollt 224  
+FORMFERTIG f_mehr_garage 0
+FBILD erfinder  1080x606  Wörter 87  kleinste Schrift 17  rollt 154  
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_truhe 0
-FBILD huette  780x606  Wörter 114  kleinste Schrift 16  rollt 222  umlaut? 'Mehr Plätze: Helfer-Markt in der Baumeister-Hütte ausbauen.' | umlaut? 'Laune kommt am Feuer doppelt so schnell zurück. Gute Laune m' | umlaut? 'Entlassen: zur Bank am Lagerfeuer tragen und [E] drücken.'
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_erfinder 0
+FBILD koenig  1080x606  Wörter 81  kleinste Schrift 17  rollt 244  umlaut? 'Mach ihm Geschenke, dann klauen seine Affen weniger.' | umlaut? 'Er ist beleidigt. Seine Affen klauen öfter! Affen lassen euc'
+FORMFERTIG f_koenig 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD mine  1080x606  Wörter 51  kleinste Schrift 17  rollt 56  
+FORMFERTIG f_mine 0
+FBILD denkmal  1080x467  Wörter 43  kleinste Schrift 17  rollt 0  umlaut? '1. Mega-Baum geschafft 2. Alle haben mitgehauen 3. Diese Run'
+FORMFERTIG f_denkmal 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD sterne  1080x586  Wörter 30  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_sterne 0
+FBILD fiete  1080x606  Wörter 64  kleinste Schrift 17  rollt 63  
+FORMFERTIG f_fiete 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD portal  1080x578  Wörter 34  kleinste Schrift 17  rollt 0  
+FORMFERTIG f_portal 0
+FBILD weltkarte große Karte
+FORMFERTIG f_weltkarte 0
+FBILD hafen  1080x406  Wörter 47  kleinste Schrift 17  rollt 0  
+FORMFERTIG f_hafen 0
+FBILD tagebuch0  1080x436  Wörter 50  kleinste Schrift 17  rollt 0  
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -782,6 +788,9 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_tagebuch0 0
+FBILD tagebuch3  1080x606  Wörter 291  kleinste Schrift 17  rollt 950  umlaut? 'Opa sitzt am Lagerfeuer und hat immer Arbeit.' | Bild fehlt
+FORMFERTIG f_tagebuch3 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -794,33 +803,14 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_huette 0
-FBILD beute  930x606  Wörter 74  kleinste Schrift 16  rollt 200  
-FORMFERTIG f_beute 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD hafen_leer  882x298  Wörter 29  kleinste Schrift 17  rollt 0  
-FORMFERTIG f_hafen_leer 0
-FBILD tagebuch1  780x606  Wörter 137  kleinste Schrift 17  rollt 829  umlaut? 'WAS BAUEN WIR INS CAMP?' | umlaut? 'EUER RUHM'
-FORMFERTIG f_tagebuch1 0
-FBILD tagebuch4  988x606  Wörter 76  kleinste Schrift 17  rollt 642  umlaut? 'Neuere'
-FORMFERTIG f_tagebuch4 0
-FBILD aexte0  780x606  Wörter 175  kleinste Schrift 17  rollt 1423  umlaut? 'Legendär: beim Start einer neuen Runde am Ur-Altar'
-FORMFERTIG f_aexte0 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD aexte_takt  780x606  Wörter 41  kleinste Schrift 17  rollt 9  
-FORMFERTIG f_aexte_takt 0
-FBILD geheim2  780x606  Wörter 93  kleinste Schrift 17  rollt 600  umlaut? 'Riesiges Feuerwerk für alle! (selten knallt es in der Hand) '
-FORMFERTIG f_geheim2 0
-FBILD opa0  780x606  Wörter 181  kleinste Schrift 17  rollt 402  umlaut? 'Lagerfeuer' | umlaut? 'Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatt'
-FORMFERTIG f_opa0 0
-FBILD opa1  780x522  Wörter 50  kleinste Schrift 16  rollt 0  umlaut? 'Lagerfeuer' | umlaut? 'Danach denkt sich Opa etwas Neues aus.'
-FORMFERTIG f_opa1 0
-FBILD opa2  780x606  Wörter 76  kleinste Schrift 16  rollt 256  umlaut? 'Lagerfeuer'
-FORMFERTIG f_opa2 0
-FBILD opa3  780x386  Wörter 34  kleinste Schrift 17  rollt 0  umlaut? 'Lagerfeuer' | umlaut? 'Geschichten gibt es, wenn es dunkel ist und das Feuer kniste'
-FORMFERTIG f_opa3 0
+FBILD schreinerei0  1080x606  Wörter 118  kleinste Schrift 16  rollt 648  umlaut? 'Möbel bauen' | umlaut? 'Bauen  6 Holz' | umlaut? 'Bauen  5 Holz' | umlaut? 'Bauen  12 Holz' | umlaut? 'Bauen  8 Holz' | umlaut? 'Bauen  9 Holz' | umlaut? 'Bauen  10 Holz' | umlaut? 'Neue Möbel und größere Aufträge.' | umlaut? 'Ausbauen  26'
+FORMFERTIG f_schreinerei0 0
+FBILD aexte1  1080x606  Wörter 184  kleinste Schrift 16  rollt 745  
+FORMFERTIG f_aexte1 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -829,19 +819,20 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD geheim1  1080x606  Wörter 75  kleinste Schrift 16  rollt 396  
+FORMFERTIG f_geheim1 0
+FBILD team0  1080x606  Wörter 81  kleinste Schrift 17  rollt 460  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'An. Freunde dürfen dir den Hut klauen, dich schubsen und auf' | umlaut? 'EUER HANDSCHLAG'
+FORMFERTIG f_team0 0
+FBILD team1  1080x386  Wörter 26  kleinste Schrift 17  rollt 0  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+FORMFERTIG f_team1 0
+FBILD team2  1080x386  Wörter 26  kleinste Schrift 17  rollt 0  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'Zum Zuschauen muss ein Freund im Spiel sein.'
+FORMFERTIG f_team2 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD look2  796x606  Wörter 37  kleinste Schrift 17  rollt 380  
-FORMFERTIG f_look2 0
-FBILD karten  780x514  Wörter 23  kleinste Schrift 17  rollt 0  
-FORMFERTIG f_karten 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD ort_papier  787x606  Wörter 78  kleinste Schrift 17  rollt 150  
-FORMFERTIG f_ort_papier 0
-FBILD ort_zeitung  842x520  Wörter 46  kleinste Schrift 17  rollt 0  
-FORMFERTIG f_ort_zeitung 0
-FBILD musik_stand  780x606  Wörter 63  kleinste Schrift 16  rollt 213  
+FBILD team3  1080x606  Wörter 68  kleinste Schrift 16  rollt 25  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+FORMFERTIG f_team3 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -850,78 +841,21 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_musik_stand 0
-FBILD platz_suchen  859x606  Wörter 198  kleinste Schrift 16  rollt 1522  umlaut? 'Abenteuer' | umlaut? 'Lagerfeuer' | umlaut? 'Neue Werkzeuge kaufen' | umlaut? 'Basteln und Camp ausbauen' | umlaut? 'Teile einbauen' | umlaut? 'Holz zum Bauen ablegen' | umlaut? 'Möbel für Kunden bauen'
-FORMFERTIG f_platz_suchen 0
-FBILD leute_brett  780x516  Wörter 65  kleinste Schrift 16  rollt 0  umlaut? 'Fritz hat gestern 14 Stunden geschlafen. Neuer Rekord.'
-FORMFERTIG f_leute_brett 0
-FBILD zusammen_kiste  874x606  Wörter 56  kleinste Schrift 16  rollt 4  
-FORMFERTIG f_zusammen_kiste 0
-FBILD zusammen_foto  780x446  Wörter 43  kleinste Schrift 17  rollt 0  
-FORMFERTIG f_zusammen_foto 0
-FBILD ins_schiff  780x606  Wörter 34  kleinste Schrift 17  rollt 80  umlaut? 'EUER SCHIFF'
-FORMFERTIG f_ins_schiff 0
-FBILD eckbrief  780x298  Wörter 10  kleinste Schrift 18  rollt 0  
-FORMFERTIG f_eckbrief 0
-FBILD fk_brunnen  786x606  Wörter 85  kleinste Schrift 16  rollt 108  
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_fk_brunnen 0
-FBILD fk_musikanten  796x606  Wörter 64  kleinste Schrift 17  rollt 162  umlaut? 'von Zupf-Zoe'
-FORMFERTIG f_fk_musikanten 0
-FBILD fk_kapitel  780x606  Wörter 152  kleinste Schrift 17  rollt 895  umlaut? 'So ist euer Camp gewachsen' | umlaut? 'WAS BAUEN WIR INS CAMP?' | umlaut? 'EUER RUHM'
-FORMFERTIG f_fk_kapitel 0
-FBILD fk_entdeckerwand  798x606  Wörter 140  kleinste Schrift 16  rollt 364  
-FORMFERTIG f_fk_entdeckerwand 0
-FBILD fk_karaoke  817x606  Wörter 74  kleinste Schrift 16  rollt 5  umlaut? 'KARAOKE AM FEUER' | umlaut? 'Ruhig und warm. Schön, wenn das Feuer knistert.'
-FORMFERTIG f_fk_karaoke 0
-FBILD fk_auftrag  823x325  Wörter 40  kleinste Schrift 16  rollt 0  
-FORMFERTIG f_fk_auftrag 0
-FBILD fk_flagge  1114x606  Wörter 18  kleinste Schrift 20  rollt 76  
-FORMFERTIG f_fk_flagge 0
-FBILD fk_schneeball  780x154  Wörter 5  kleinste Schrift 20  rollt 0  
-FORMFERTIG f_fk_schneeball 0
-FBILD fk_bandsuche  813x606  Wörter 117  kleinste Schrift 16  rollt 70  
-FORMFERTIG f_fk_bandsuche 0
-FBILD fk_wanderstempel  813x154  Wörter 6  kleinste Schrift 20  rollt 0  
-FORMFERTIG f_fk_wanderstempel 0
-FBILD fk_trudeband  808x154  Wörter 6  kleinste Schrift 20  rollt 0  
-FORMFERTIG f_fk_trudeband 0
-FBILD fk_wunschabend  813x154  Wörter 6  kleinste Schrift 20  rollt 0  
-FORMFERTIG f_fk_wunschabend 0
-FBILD fk_flasche  780x606  Wörter 45  kleinste Schrift 16  rollt 104  umlaut? 'Schreib etwas auf den Zettel. Wer die Flasche findet, weiß k'
-FORMFERTIG f_fk_flasche 0
-FBILD buch_blaetter  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_buch_blaetter 0
-FBILD buch_tipps_0  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORM f_buch_tipps_0 | AUS DEM BILD "Zieh links mit dem Daumen, dann läufst du. Z" | 4zu3
-FORM f_buch_tipps_0 | AUS DEM BILD "Wisch rechts mit dem Daumen über den Bildsch" | 4zu3
-FORMFERTIG f_buch_tipps_0 2
-FBILD buch_tipps_3  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_buch_tipps_3 0
-FBILD buch_notiz2  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_buch_notiz2 0
+FBILD look1  1080x606  Wörter 25  kleinste Schrift 17  rollt 96  
+FORMFERTIG f_look1 0
+FBILD look4  1080x606  Wörter 34  kleinste Schrift 17  rollt 12  
+FORMFERTIG f_look4 0
+FBILD ort_harzkueche  1080x606  Wörter 94  kleinste Schrift 17  rollt 220  
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD tafel_start Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.1613), S: (516.0, 78.0)][P: (352.0, 132.0), S: (780.0, 650.0)]
-FBILD tafel_start  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_tafel_start 0
-FBILD tafel_preise Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.0), S: (516.0, 79.0)][P: (352.0, 132.0), S: (780.0, 650.0)]
-FBILD tafel_preise  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_tafel_preise 0
-FBILD tafel_lernen Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.0), S: (516.0, 79.0)][P: (352.0, 132.0), S: (780.0, 650.0)]
-FBILD tafel_lernen  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG f_tafel_lernen 0
-TAFELROLLE befehle_unten 567 567
-FBILD tafel_befehle_unten Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.0), S: (516.0, 79.0)][P: (352.0, 132.0), S: (780.0, 650.0)]
-FBILD tafel_befehle_unten  780x650  Wörter 0  kleinste Schrift 99  rollt 60  Fenster ragt aus dem Bild [P: (352.0, 132.0), S: (780.0, 650.0)]
-FORMFERTIG f_tafel_befehle_unten 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -932,6 +866,9 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_ort_harzkueche 0
+FBILD ort_wetterhaus  1080x486  Wörter 61  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_ort_wetterhaus 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -942,59 +879,279 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD welt_regal ohne Fenster
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORM f_welt_regal | AUS DEM BILD "Zirkus Zappo wartet auf dich" | alle
-FORMFERTIG f_welt_regal 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD zonenquest_raetsel  1080x545  Wörter 57  kleinste Schrift 17  rollt 0  
+FORMFERTIG f_zonenquest_raetsel 0
+FBILD musik_lieder  1080x606  Wörter 99  kleinste Schrift 16  rollt 432  umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+FORMFERTIG f_musik_lieder 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FBILD welt_affen ohne Fenster
-FORM f_welt_affen | AUS DEM BILD "Zirkus Zappo wartet auf dich" | alle
-FORMFERTIG f_welt_affen 1
-FORMFERTIG frage_wirt 0
-WARNING: Adding 'LegL' as child to '@Node3D@25661' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@25662' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@25663' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@25664' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@25665' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@25660' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 77.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-FORMFERTIG frage_kapitel 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD platz_bilder  1080x502  Wörter 22  kleinste Schrift 17  rollt 0  umlaut? 'Der erste Tag: ein Feuer, ein Zelt und lauter leere Bauplätz' | umlaut? 'Heute steht hier euer Camp.'
+FORMFERTIG f_platz_bilder 0
+FBILD zusammen_zettel  1080x606  Wörter 28  kleinste Schrift 17  rollt 154  umlaut? 'NEUER ZETTEL'
+FORMFERTIG f_zusammen_zettel 0
+FBILD zusammen_griff  1080x606  Wörter 41  kleinste Schrift 16  rollt 429  umlaut? 'Blaue Perlenkette'
+FORMFERTIG f_zusammen_griff 0
+FBILD zusammen_ende  1080x218  Wörter 14  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_zusammen_ende 0
+FBILD kreativ  1080x395  Wörter 36  kleinste Schrift 17  rollt 0  umlaut? 'Bauen und ausprobieren, ohne dass etwas verloren geht.'
+FORMFERTIG f_kreativ 0
+FBILD fk_wetterwette  1080x606  Wörter 72  kleinste Schrift 16  rollt 254  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_fk_wetterwette 0
+FBILD fk_flohmarkt  1080x606  Wörter 68  kleinste Schrift 17  rollt 620  
+FORMFERTIG f_fk_flohmarkt 0
+FBILD fk_gitarre  1080x606  Wörter 146  kleinste Schrift 17  rollt 785  umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+FORMFERTIG f_fk_gitarre 0
+FBILD fk_andenken  1080x154  Wörter 5  kleinste Schrift 20  rollt 0  
+FORMFERTIG f_fk_andenken 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD fk_pakete  1080x298  Wörter 26  kleinste Schrift 17  rollt 0  
+FORMFERTIG f_fk_pakete 0
+FBILD fk_teamtag  1080x325  Wörter 57  kleinste Schrift 16  rollt 0  umlaut? 'Jeder Baum, den ihr fällt, legt einen Stamm auf den Stapel e'
+FORMFERTIG f_fk_teamtag 0
+FBILD fk_fotowett  1080x567  Wörter 54  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_fk_fotowett 0
+FBILD fk_rodeln  1080x154  Wörter 4  kleinste Schrift 20  rollt 0  
+FORMFERTIG f_fk_rodeln 0
+FBILD fk_konzert  1080x513  Wörter 60  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_fk_konzert 0
+FBILD fk_bandtour  1080x606  Wörter 69  kleinste Schrift 16  rollt 4  umlaut? 'Wohin soll es gehen? Zwei Leute dürfen hinten mitfahren. Bis'
+FORMFERTIG f_fk_bandtour 0
+FBILD fk_konzertschau  1080x154  Wörter 8  kleinste Schrift 20  rollt 0  
+FORMFERTIG f_fk_konzertschau 0
+FBILD fk_bandhut  1080x154  Wörter 8  kleinste Schrift 20  rollt 0  
+FORMFERTIG f_fk_bandhut 0
+FBILD fk_spiegelteich  1080x154  Wörter 8  kleinste Schrift 20  rollt 0  
+FORMFERTIG f_fk_spiegelteich 0
+FBILD fk_ruhebank  1080x558  Wörter 54  kleinste Schrift 16  rollt 0  
+FORMFERTIG f_fk_ruhebank 0
+FBILD buch_tipps  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORMFERTIG f_buch_tipps 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD buch_tipps_2  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_buch_tipps_2 0
+FBILD buch_notiz1  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_buch_notiz1 0
+FBILD buch_notiz4  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_buch_notiz4 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD tafel_fotos Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.1613), S: (516.0, 78.0)][P: (226.0, 92.0), S: (1080.0, 558.0)]
+FBILD tafel_fotos  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_tafel_fotos 0
+FBILD tafel_heim Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.0), S: (516.0, 78.0)][P: (226.0, 92.0), S: (1080.0, 558.0)]
+FBILD tafel_heim  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_tafel_heim 0
+FBILD tafel_befehle Meldung liegt über dem Fenster oder ragt hinaus [P: (174.0, 125.0), S: (516.0, 78.0)][P: (226.0, 92.0), S: (1080.0, 558.0)]
+FBILD tafel_befehle  1080x558  Wörter 0  kleinste Schrift 99  rollt 0  Fenster ragt aus dem Bild [P: (226.0, 92.0), S: (1080.0, 558.0)]
+FORMFERTIG f_tafel_befehle 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_holzhof ohne Fenster
+FORM f_welt_holzhof | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG f_welt_holzhof 1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_zunft ohne Fenster
+FORM f_welt_zunft | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORM f_welt_zunft | HALB VERDECKT "Zünfte / deine Karriere / Fäller: Lehrling 0" von @CanvasLayer@9809/@Control@9810/@PanelContainer@10821 | 20zu9
+FORMFERTIG f_welt_zunft 2
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM kapitel_anfang | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG kapitel_anfang 1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM kapitel_nacht | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG kapitel_nacht 1
+FORMFERTIG sammelbuch 0
+FORMFERTIG sammelbuch_fehlt 0
+FORMFERTIG frage_nebel 0
+FORMFERTIG frage_denkmal 0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM hinweis | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG hinweis 1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FORM lagerholz0 | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG lagerholz0 1
+FORM titel | AUS DEM BILD "Baron von Ast wartet auf dich" | 20zu9
+FORMFERTIG titel 1
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 5 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 28 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 20 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 17 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 15 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 105: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
@@ -1017,17 +1174,13 @@ ERROR: Texture with GL ID of 149: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 182: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 208: leaked 1404 bytes.
+ERROR: Texture with GL ID of 207: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 188: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 923: leaked 63 bytes.
+ERROR: Texture with GL ID of 380: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 982: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 983: leaked 63 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 991: leaked 63 bytes.
+ERROR: Texture with GL ID of 381: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -1039,4 +1192,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=428
+FERTIG code=0 sekunden=423
