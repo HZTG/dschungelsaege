@@ -8,6 +8,8 @@ const EG := "einfall168"
 var wild := 0
 var radius := 3.0
 var titel := ""
+var such_ab := 0              # ms: vorher sucht der Host nicht noch einmal nach einem Platz
+var gerodet := 0             # in dieser Runde sind die Bäume auf dem Platz weg
 
 
 func _init_name(nm: String) -> void:
@@ -22,6 +24,9 @@ func ort_da() -> bool:
 	if node == null or not main.in_game or main.prog.is_empty():
 		return false
 	if node.visible:
+		if gerodet != int(main.season) and multiplayer.is_server():  # Runde 210: zur neuen Runde wächst der ganze Wald nach, auch mitten auf dem Platz
+			gerodet = int(main.season)
+			fk._roden(node, get("PLATZ"))
 		return true
 	if not offen() or not _finden():
 		return false
@@ -29,6 +34,7 @@ func ort_da() -> bool:
 	node.position = Vector3(float(f[0]), 0, float(f[1]))
 	node.rotation.y = float(f[2])
 	if multiplayer.is_server():
+		gerodet = int(main.season)
 		fk._roden(node, get("PLATZ"))
 	node.visible = true
 	fk.pflanzen_neu(node.position)
@@ -41,10 +47,11 @@ func _finden() -> bool:
 	var f: Array = fp.get(str(node.name), [])
 	if f.size() == 4 and not (multiplayer.is_server() and (main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius) or Vector3(f[0], 0, f[1]).distance_to(main._flat(fk.zonenleute.ort(wild).p)) < radius + 2.0)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke, seit vv-kauf auch neben der Figur der Zone
 		return true
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or Time.get_ticks_msec() < such_ab:
 		return false
 	var o := suche(wild, radius)
 	if o.is_empty():
+		such_ab = Time.get_ticks_msec() + 60000
 		return false
 	fp[str(node.name)] = [snappedf(o.p.x, 0.01), snappedf(o.p.z, 0.01), snappedf(o.ry, 0.0001), 113]
 	main.sync_prog.rpc(main.prog)

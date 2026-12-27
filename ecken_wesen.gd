@@ -122,7 +122,8 @@ class Ameisen extends "res://ecke.gd":
 class Tiere extends "res://ecke.gd":
 	const HEIM := [Vector3(-2.2, 0, 1.6), Vector3(1.4, 0, 2.6), Vector3(2.6, 0, 0.2), Vector3(-0.4, 0, 3.4)]
 	const VERSTECK := [Vector3(-5.6, 0, 2.6), Vector3(3.2, 0, 5.4), Vector3(5.8, 0, 1.4), Vector3(-1.8, 0, 6.0)]
-	var kitze: Array = []     # [Knoten, steht, liegt]
+	const HUEFTE := [Vector3(-0.14, 0.42, -0.22), Vector3(0.14, 0.42, 0.25), Vector3(0.14, 0.42, -0.22), Vector3(-0.14, 0.42, 0.25)]  # immer zwei schräg gegenüber laufen zusammen
+	var kitze: Array = []     # [Knoten, steht, liegt, vier Beine]
 	var letzt := Vector3.ZERO
 	var ruhe := 0.0
 	var angst := 0.0
@@ -138,7 +139,10 @@ class Tiere extends "res://ecke.gd":
 			var a := teil("Kitz", Vector3.ZERO, 0.0, n)
 			var b := teil("KitzLiegt", Vector3.ZERO, 0.0, n)
 			b.visible = false
-			kitze.append([n, a, b])
+			var beine := HUEFTE.map(func(h): return teil("KitzBein", h, 0.0, a))
+			for x in beine:
+				x.visibility_range_end = 40.0
+			kitze.append([n, a, b, beine])
 
 	func nah(delta: float) -> void:
 		var l := ich()
@@ -172,7 +176,7 @@ class Tiere extends "res://ecke.gd":
 			var geht: bool = w.length() > 0.15
 			if geht:
 				n.position += w.normalized() * minf(w.length(), tempo * delta)
-				n.position.y = 0.16 * absf(sin(uhr * tempo * 3.0 + i))
+				n.position.y = 0.05 * absf(sin(uhr * tempo * 3.0 + i))
 				n.rotation.y = lerp_angle(n.rotation.y, atan2(-w.x, -w.z), minf(1.0, delta * 8.0))
 			else:
 				n.position.y = 0.0
@@ -183,6 +187,10 @@ class Tiere extends "res://ecke.gd":
 			var liegt: bool = not geht and angst <= 0.0 and ruhe > 6.0
 			kitze[i][2].visible = liegt
 			kitze[i][1].visible = not liegt
+			for b in 4:
+				kitze[i][3][b].rotation.x = sin(uhr * tempo * 3.0 + i + (PI if b > 1 else 0.0)) * 0.6 if geht else 0.0
+			# schnuppern, wenn es steht: mal rechts, mal links am Boden
+			kitze[i][1].rotation.x = 0.0 if geht else -0.12 * maxf(0.0, sin(uhr * 0.9 + i * 2.1))
 		if nah_bei > 0 and not gemeldet:
 			gemeldet = true
 			will("freund")

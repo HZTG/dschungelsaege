@@ -101,7 +101,7 @@ func _process(delta: float) -> void:
 			_flach_weg(flach_nr)
 			if flache.is_empty():
 				break
-	if aus or baut or main == null or not main.in_game or main.perf_laeuft:
+	if aus or baut or main == null or not main.in_game or main.perf_laeuft or (fertig and main.funktionen and main.funktionen.bandheld.ruhe.an):  # Runde 210: im Lied nicht, die Suche hielt das Bild 20 ms an
 		return
 	pause -= delta
 	if pause <= 0.0:
@@ -133,6 +133,8 @@ func laden(nebenbei := Callable()) -> void:
 		await ruhe.timeout
 	if not baut:
 		await _runde()
+	if main.funktionen:
+		main.funktionen.bandheld.ruhe.saal.vorab()  # Runde 210: sonst stünde das Bild beim ersten Lied
 	eilig = false
 	_speicher_schreiben()
 	_vergessen()
@@ -463,34 +465,55 @@ func _vielfach(mmi: MultiMeshInstance3D) -> void:
 
 ## Das Modell mit möglichst einer Fläche. Was nicht hineinpasst (Wasser, Glas), hängt mit seinem eigenen Material hinten dran.
 func _flach(mesh: Mesh, mats: Array) -> Netz:
-	var key := [mesh, mats]
+	return _buendeln([mesh, mats], range(mats.size()).map(func(s): return [mesh, s, mats[s], Transform3D()]))
+
+
+## Runde 210: ein Modell für Teile, die ihre Farben behalten (Notenbahn). Ohne Bild oder wenn es nicht lohnt, bleibt es das alte
+func flach(mesh: Mesh) -> Mesh:
+	var n: Netz = null if aus or mesh == null else _flach(mesh, range(mesh.get_surface_count()).map(func(s): return mesh.surface_get_material(s)))
+	return n.mesh if n else mesh
+
+
+## Runde 210: mehrere Modelle, die immer zusammen bleiben, in einem. stuecke: [[Modell, Lage], ...], null = lohnt nicht
+func buendel(name: String, stuecke: Array) -> Mesh:
+	var fl := []
+	for t in stuecke:
+		for s in t[0].get_surface_count():
+			fl.append([t[0], s, t[0].surface_get_material(s), t[1]])
+	var n: Netz = null if aus else _buendeln(name, fl)
+	return n.mesh if n else null
+
+
+## fl: [[Modell, Fläche, Material, Lage], ...]
+func _buendeln(key: Variant, fl: Array) -> Netz:
 	if flach_zu.has(key) or flach_zu.size() >= FLACH_MAX:
 		return flach_zu.get(key)
 	flach_zu[key] = null
 	var netz := Netz.new()
-	netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
+	netz.bild = Image.create(SPALTEN, maxi(1, fl.size()), false, Image.FORMAT_RGBAF)
 	var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
 	t.netz = netz
 	var flaechen := {}
 	var extra := []
-	for s in mats.size():
-		if mesh is ArrayMesh and mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+	for i in fl.size():
+		var mesh: Mesh = fl[i][0]
+		if mesh is ArrayMesh and mesh.surface_get_primitive_type(fl[i][1]) != Mesh.PRIMITIVE_TRIANGLES:
 			return null
-		if art(mats[s]) == "":
-			extra.append(s)
+		if art(fl[i][2]) == "":
+			extra.append(fl[i])
 			continue
-		_flaeche(netz, flaechen, mesh, s, art(mats[s]), Transform3D(), s)
-		t.zeilen.append([s, mats[s]])
-	if flaechen.size() + extra.size() > mats.size() - 2:
+		_flaeche(netz, flaechen, mesh, fl[i][1], art(fl[i][2]), fl[i][3], i)
+		t.zeilen.append([i, fl[i][2]])
+	if flaechen.size() + extra.size() > fl.size() - 2 or extra.any(func(e): return e[3] != Transform3D()):
 		return null
 	for z in t.zeilen:
 		_nutzen(t, z)
 		_zeile(t, z)
 	for a in flaechen:
 		_netz_flaeche(netz, a, flaechen[a])
-	for s in extra:
-		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(mesh, s))
-		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, mats[s])
+	for e in extra:
+		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(e[0], e[1]))
+		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, e[2])
 	flach_zu[key] = netz
 	return netz
 
@@ -920,6 +943,10 @@ func _flach_test() -> Array:
 		if flache.size() != vor or int(flach_von[mi.get_instance_id()]) != 1:
 			f.append("flach zurück")
 	mi.free()
+	var zwei: Netz = _buendeln("Probe", [Transform3D(), Transform3D(Basis(), Vector3(5, 0, 0))].map(func(x): return range(3).map(func(s): return [me, s, me.surface_get_material(s), x])).reduce(func(a, b): return a + b))
+	if zwei == null or zwei.mesh.get_surface_count() != 1 or not is_equal_approx(zwei.mesh.get_aabb().size.x, 6.0) or _buendeln("Probe", []) != zwei:
+		f.append("Bündel aus zwei Modellen")
+	flach_zu.erase("Probe")
 	return f
 
 

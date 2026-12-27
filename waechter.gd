@@ -217,12 +217,13 @@ func _weiterkaempfen(id: int, nz: int) -> void:
 
 func _angriff(delta: float) -> void:
 	var id := _waechter_id()
-	if id < 0:
-		id = _riese_id()  # Update 116: der Nebel-Riese wehrt sich genauso (Wurzelwelle, Nüsse, tut nicht weh)
+	var rid := _riese_id()  # Update 116: der Nebel-Riese wehrt sich genauso (Wurzelwelle, Nüsse, tut nicht weh)
+	if rid >= 0 and (id < 0 or int(main.specials[rid].get("last", 0)) > int(main.specials[id].get("last", 0))):  # Runde 210: fast immer steht nebenbei noch ein Wächter im Wald, dann wehrte sich der Riese nie
+		id = rid
 	if id < 0:
 		return
 	var s: Dictionary = main.specials[id]
-	if float(s.hp) <= 0.0 or trick.laeuft() or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000:  # im Trick neckt er nicht: Stillstehen und Pusten geht nicht zugleich
+	if float(s.hp) <= 0.0 or (id != rid and trick.laeuft()) or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000:  # im Trick neckt er nicht: Stillstehen und Pusten geht nicht zugleich
 		atk_acc = 0.0
 		return
 	atk_acc += delta
@@ -251,7 +252,7 @@ func angriff(id: int, kind: String, spots: Array) -> void:
 	main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 3.0, 0.5)
 	if kind == "welle":
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 40.0:
-			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!")
+			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!" if s.type == "waechter" else "Der Nebel-Riese wehrt sich: WURZELWELLE! Spring drüber!")
 		main.finale._start_welle(s)
 	elif kind == "puste":
 		trick.puste(s)
@@ -873,6 +874,19 @@ func selbsttest_lauf() -> String:
 	if rid < 0 or _nebel_rest() != 0:
 		return "riese fehlt"
 	var rs: Dictionary = main.specials[rid]
+	var wache: int = -1
+	if _waechter_id() < 0:   # Runde 210: im Wald steht nebenbei ein Wächter, trotzdem wehrt sich der Riese
+		wache = main.next_special
+		main.next_special += 1
+		main.spawn_special.rpc(wache, "waechter", 0, waechter_pos(10), 9.0, 9.0)
+	var alt_n := atk_n
+	rs["last"] = Time.get_ticks_msec()
+	atk_acc = ATTACK_S
+	_angriff(0.1)
+	if wache >= 0:
+		main.fell_special.rpc(wache, Vector3.FORWARD)
+	if atk_n != alt_n + 1:
+		return "riese wehrt sich nicht"
 	main.fell_special.rpc(rid, Vector3.FORWARD)
 	on_riese(rs, "Test")
 	if not truhe_auf:
