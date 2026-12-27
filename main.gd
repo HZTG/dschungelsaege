@@ -9250,6 +9250,8 @@ func toggle_build(ding := "") -> void:
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
+	if not build_mode and meld:
+		meld.zurueckziehen("BAU-MODUS:")
 	if build_mode:
 		open_overlay("")
 		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
