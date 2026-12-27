@@ -269,8 +269,9 @@ func _input(event: InputEvent) -> void:
 				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
 	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
-		f_yaw -= event.relative.x * e
-		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
+		var weg_maus: Vector2 = main.maus_weg(event)
+		f_yaw -= weg_maus.x * e
+		f_pitch = clampf(f_pitch - weg_maus.y * e, -1.2, 0.5 if modus == 1 else 0.3)
 	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
