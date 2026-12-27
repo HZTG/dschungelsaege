@@ -1,0 +1,1 @@
+[{"name":"orbit","bild":true,"minuten":9,"args":"--host --port=7000 --shot --u149affe --lowq --posen=a_schwung_voll,a_schwung_orbit,a_orbit_los,a_orbit_hoch,a_orbit_stern,a_orbit_schirm"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":12,"args":"--host --port=7000 --mobile --selftest"}]
