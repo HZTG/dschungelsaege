@@ -1,1 +1,1 @@
-[{"name":"epb","bild":true,"minuten":18,"args":"--host --port=7000 --shot --fensterbild=echt_flagge --fbecht"},{"name":"self","bild":false,"minuten":18,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":18,"args":"--host --port=7000 --mobile --selftest"}]
+[{"name":"selfm","bild":false,"minuten":18,"args":"--host --port=7000 --mobile --selftest"},{"name":"selfmb","bild":false,"minuten":18,"args":"--host --port=7000 --mobile --selftest"}]
