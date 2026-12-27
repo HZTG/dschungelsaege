@@ -143,14 +143,14 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 			col = m.ZONES[i].leaf.lerp(PAPIER.darkened(0.12), 0.82)
 		var poly := PackedVector2Array()
 		for q in 360:
-			poly.append(zu.call(m._at_q(TAU * q / 360.0, float(m.ZR[i]))))
+			poly.append(zu.call(m.grenze(TAU * q / 360.0, float(m.ZR[i]))))
 		c.draw_colored_polygon(poly, col)
 		poly.append(poly[0])
 		c.draw_polyline(poly, Color(TINTE, 0.6), maxf(2.0, 0.5 * k))
 		c.draw_polyline(poly, Color(TINTE, 0.18), maxf(6.0, 1.6 * k))
 	var camp := PackedVector2Array()
 	for q in 180:
-		camp.append(zu.call(m._at_q(TAU * q / 180.0, float(m.ZR[0]))))
+		camp.append(zu.call(m.grenze(TAU * q / 180.0, float(m.ZR[0]))))
 	c.draw_colored_polygon(camp, Color(0.72, 0.74, 0.48))
 	camp.append(camp[0])
 	c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
@@ -602,7 +602,7 @@ func _malen() -> void:
 		for i in range(m.MAX_ZONE, 0, -1):
 			var poly := PackedVector2Array()
 			for k in 120:
-				poly.append(_s(m._at_q(TAU * k / 120.0, float(m.ZR[i]))))
+				poly.append(_s(m.grenze(TAU * k / 120.0, float(m.ZR[i]))))
 			blatt.draw_colored_polygon(poly, m.ZONES[i].leaf.lerp(PAPIER, 0.5))
 	# Zonen-Namen auf ihrem Ring (Norden)
 	for i in range(1, m.MAX_ZONE + 1):

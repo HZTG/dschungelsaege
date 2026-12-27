@@ -552,7 +552,7 @@ func abgabe(pp: Vector3) -> Vector3:
 func mauer(pp: Vector3) -> Vector3:
 	var m = main
 	var d: Vector3 = pp - m.CENTER
-	return m._at_q(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
+	return m.grenze(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
 
 
 # ---------------------------------------------------------------- Fadenkreuz

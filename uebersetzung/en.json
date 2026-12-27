@@ -6229,7 +6229,7 @@
 "Rauchen": "Smoking",
 "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke.": "Pick a cigarette, joint or cigar in the bar at the bottom. The first click lights it, every further click is a puff. Holding makes a thick cloud.",
 "Schleichen [Strg]": "Sneaking [Ctrl]",
-"Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!": "Hold [Ctrl] and sneak up on a monkey. [E] picks its pockets, holding [E] grabs it by the tail. Then hold the left mouse button to swing it and let go to throw. The longer you hold, the farther it flies: up to 100 meters!",
+"Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter! Und wer danach noch weiter dreht, schießt ihn bis zu den Sternen.": "Hold [Ctrl] and sneak up on a monkey. [E] picks its pockets, holding [E] grabs it by the tail. Then hold the left mouse button to swing it and let go to throw. The longer you hold, the farther it flies: up to 100 meters! Keep spinning after that and it goes all the way to the stars.",
 "Tipp: Der Riesen-Rucksack neben dem Holzhof ist der Rucksack-Laden: Geh einfach durch die Vordertasche hinein!": "Tip: The giant backpack next to the lumber yard is the backpack shop: just walk in through its front pocket!",
 "Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt.": "Fritz's band is playing!  Everyone has their own part: Tiki plays the flute, Rosi sings, Ronny plucks the bass, Bongo drums and Quaki shakes.",
 "Gitarre": "Guitar",
@@ -14760,5 +14760,16 @@
 "seltene": "rare",
 "epische": "epic",
 "legendäre": "legendary",
-"Pilze": "Mushrooms"
+"Pilze": "Mushrooms",
+"Uuuaaaaaaaaah!": "Waaaaaaaaaah!",
+"Ich komm wiiieder!": "I'll be baaaack!",
+"Grüßt mir die Bananen!": "Say hi to the bananas!",
+"Warum immer iiiich?": "Why always meeee?",
+"Da oben gibt es KEINE Bananen!": "There are NO bananas up there!",
+"Von oben seid ihr alle winzig!": "You all look tiny from up there!",
+"Ich hab den Mond gestreift!": "I brushed the moon!",
+"Mir wird schleeecht!": "I feel siiiick!",
+"Zu den Sternen! Loslassen!": "To the stars! Let go!",
+"Weiter! Weiter!": "Keep going!",
+"%s hat einen Affen bis zu den Sternen geschleudert!": "%s flung a monkey all the way to the stars!"
 }

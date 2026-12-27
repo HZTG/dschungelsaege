@@ -291,8 +291,8 @@ func _malen() -> void:
 		for k in 24:
 			if k % 2 == 1:
 				continue
-			var q1: Vector2 = auf.call(m._at_q(a0 - spanne + spanne * 2.0 * k / 24.0, float(m.ZR[i])))
-			var q2: Vector2 = auf.call(m._at_q(a0 - spanne + spanne * 2.0 * (k + 1) / 24.0, float(m.ZR[i])))
+			var q1: Vector2 = auf.call(m.grenze(a0 - spanne + spanne * 2.0 * k / 24.0, float(m.ZR[i])))
+			var q2: Vector2 = auf.call(m.grenze(a0 - spanne + spanne * 2.0 * (k + 1) / 24.0, float(m.ZR[i])))
 			if q1.distance_to(c) < rin and q2.distance_to(c) < rin:
 				karte.draw_line(q1, q2, Color(0.15, 0.1, 0.05, 0.45), 2.0)
 	# Bäume in der Nähe

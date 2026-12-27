@@ -83,6 +83,40 @@ static func _umziehen(main: Node, i: int) -> void:
 					return
 
 
+## Runde 211: main._at_q trifft außen den Zonenrand nicht genau, dort blieben Streifen von bis zu 60 m ohne Baum. Wo sein Raster nicht
+## hinkommt, wachsen hier die fehlenden Bäume, so dicht wie überall sonst.
+static func rand_fuellen(main: Node) -> void:
+	const WINKEL := 1440
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 211
+	var luecken := FastNoiseLite.new()  # wie in main._baeume_rechnen
+	luecken.seed = 4
+	luecken.frequency = 0.035
+	for z in range(1, main.MAX_ZONE + 1):
+		var innen := PackedFloat32Array()  # von hier ...
+		var aussen := PackedFloat32Array()  # ... bis hier stehen schon welche
+		for w in WINKEL:
+			innen.append(main._dist_c(main._at_q(w * TAU / WINKEL, main.ZR[z - 1])))
+			aussen.append(main._dist_c(main._at_q(w * TAU / WINKEL, main.ZR[z])))
+		var g: float = maxf(2.3, main._base_r(z) * main.SIZE_R[2] * 2.0 + 1.2)
+		var rr: float = main.ZR[z - 1] + g * 0.5
+		while rr < main.ZR[z]:
+			var n := int(TAU * rr / g)
+			for k in n:
+				var a := TAU * k / n
+				var w := int(a / TAU * WINKEL)
+				if rr > innen[w] and rr < aussen[w]:
+					continue
+				var p: Vector3 = main.grenze(a, rr)
+				var roll := rng.randf()
+				if roll < 0.06 or luecken.get_noise_2d(p.x, p.z) > 0.5 or main._meadow(p):
+					continue
+				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
+				if _passt(main, -1, p, z, s, _soll(main, z, s)):
+					main._add_tree(p, z, s, rng.randf() * TAU)
+			rr += g
+
+
 static func _soll(main: Node, z: int, s: int) -> float:
 	return main._base_r(z) * main.SIZE_R[s] * FUSS + FREI
 
