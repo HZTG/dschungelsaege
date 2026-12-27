@@ -79,12 +79,75 @@ func kreise() -> Array:
 	return a
 
 
-## Lücken der Hecke am Rand von Zone z (main._build_wall): Mitten der Tore
-func luecken(r: float) -> Array:
-	var z: int = main.ZR.find(r) + 1
-	if not ART.has(z):
-		return []
-	return range(main.TRAILS).map(func(k): return ort(z, k).origin)
+const HECKE_TOR := 4.6       # so weit links und rechts der Tormitte fängt die Hecke an
+const HECKE_FREI := 6.5      # und so weit läuft sie erst gerade zur Seite: davor stehen Tafel, Steine und der Weg
+
+## Runde 211: die Hecke am Zonen-Abstand r als Stücke [von, bis, im Tor?]. Sie folgt dem krummen Rand und biegt an jedem Tor so ab, dass sie
+## an seinen Pfosten endet. Viele Wege gehen schräg über den Rand, dort lief sie sonst mitten durch das Tor und ließ daneben Löcher.
+static func hecke(m: Node, r: float, tor: Node) -> Array:
+	var n := int(TAU * r / 6.0)
+	var pts := range(n).map(func(i): return m.grenze(TAU * i / n - 0.15, r))  # Anfang zwischen zwei Wegen
+	var z: int = m.ZR.find(r) + 1
+	var biegen := {}  # Nummer des letzten Punkts davor -> [Nummer des ersten danach, Stücke]
+	for k in m.TRAILS if tor and ART.has(z) else 0:
+		var x: Transform3D = tor.ort(z, k)
+		var hin := x.affine_inverse()
+		var frei := HECKE_FREI if ART[z] != "TorBruecke" else 11.0  # der Bach ist breiter
+		var i0 := 0
+		for i in n:
+			if pts[i].distance_squared_to(x.origin) < pts[i0].distance_squared_to(x.origin):
+				i0 = i
+		var a := i0
+		var b := i0
+		while i0 - a < 24 and absf((hin * pts[a]).x) < frei:
+			a -= 1
+		while b - i0 < 24 and absf((hin * pts[b % n]).x) < frei:
+			b += 1
+		var s := signf((hin * pts[a]).x)
+		var tuer := float(BAU[ART[z]].f[1])
+		var neu := _stuecke(pts[a], x * Vector3(frei * s, 0, 0)) + _stuecke(x * Vector3(frei * s, 0, 0), x * Vector3(HECKE_TOR * s, 0, 0))
+		neu.append([x * Vector3(HECKE_TOR * s, 0, tuer), x * Vector3(-HECKE_TOR * s, 0, tuer), true])
+		neu += _stuecke(x * Vector3(-HECKE_TOR * s, 0, 0), x * Vector3(-frei * s, 0, 0)) + _stuecke(x * Vector3(-frei * s, 0, 0), pts[b % n])
+		biegen[posmod(a, n)] = [b, neu]
+	var aus := []
+	var i := 0
+	while i < n:
+		if biegen.has(i):
+			aus += biegen[i][1]
+			i = biegen[i][0]
+		else:
+			aus.append([pts[i], pts[(i + 1) % n], false])
+			i += 1
+	return aus
+
+
+static func _stuecke(von: Vector3, bis: Vector3) -> Array:
+	var n := maxi(1, roundi(von.distance_to(bis) / 6.0))
+	return range(n).map(func(i): return [von.lerp(bis, float(i) / n), von.lerp(bis, float(i + 1) / n), false])
+
+
+## Runde 211: die Hecke steht rundherum genau auf der Zonengrenze, hat keine Lücke und läuft durch kein Tor
+func pruef_hecke() -> Array:
+	var f := []
+	for z in range(1, main.MAX_ZONE):
+		var h := hecke(main, main.ZR[z], self)
+		for i in h.size():
+			var p: Vector3 = h[i][0]
+			if p.distance_to(h[i - 1][1]) > (4.0 if h[i][2] or h[i - 1][2] else 0.01):
+				f.append("hecke %d offen bei %s" % [z, p])
+			var am_tor := false
+			for k in main.TRAILS:
+				var x := ort(z + 1, k)
+				if x.origin.distance_to(p) > 160.0:
+					continue
+				am_tor = true
+				for j in 5:
+					var l: Vector3 = x.affine_inverse() * p.lerp(h[i][1], j / 4.0)
+					if not h[i][2] and absf(l.x) < 4.0 and l.z > -14.0 and l.z < 8.0:
+						f.append("hecke %d im tor %d bei %s" % [z, k, l])
+			if not am_tor and absf(main._dist_c(p) - main.ZR[z]) > 0.1:
+				f.append("hecke %d neben der grenze: %.1f" % [z, main._dist_c(p) - main.ZR[z]])
+	return f
 
 
 # ---------------------------------------------------------------- Bauen, nur in der Nähe

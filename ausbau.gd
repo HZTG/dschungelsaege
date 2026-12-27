@@ -265,12 +265,12 @@ func _hecke_kippt(z: int) -> void:
 	var zu: Vector3 = main._flat(lp.global_position - main.CENTER)
 	var a := atan2(zu.z, zu.x)
 	var r: float = main.ZR[z - 1]
-	var mitte: Vector3 = main._at_q(a, r)
+	var mitte: Vector3 = main.grenze(a, r)
 	if mitte.distance_to(main._flat(lp.global_position)) > SICHT:
 		return
 	var aus := Vector3(cos(a), 0, sin(a))
 	for i in 3:
-		var mi := _mi(main.glb_mesh("res://models/hecke.glb", "Hecke%d" % i), main, main._at_q(a + (i - 1) * 6.0 / r, r) + Vector3(0, -0.25, 0), atan2(-aus.x, -aus.z))
+		var mi := _mi(main.glb_mesh("res://models/hecke.glb", "Hecke%d" % i), main, main.grenze(a + (i - 1) * 6.0 / r, r) + Vector3(0, -0.25, 0), atan2(-aus.x, -aus.z))
 		var tw := mi.create_tween()
 		tw.tween_interval(0.12 * i)
 		tw.tween_property(mi, "rotation:x", -PI * 0.5, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

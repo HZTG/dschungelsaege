@@ -2122,7 +2122,7 @@ func _build_world() -> void:
 
 	var ext := 0.0  # Update 50: krummer Rand, Boden muss bis zur weitesten Beule reichen
 	for i in 360:
-		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
+		ext = maxf(ext, _eucl_c(grenze(TAU * i / 360.0, ZR[MAX_ZONE])))
 	var size: float = ext * 2.0 + 80.0
 	boden_breite = size
 	var ground := StaticBody3D.new()
@@ -2265,7 +2265,7 @@ func _boden_mesh(size: float) -> ArrayMesh:
 	var h := size / 2.0
 	var rand := PackedVector2Array([Vector2(-h, -h), Vector2(-MEER_X, -h)])
 	for k in 61:
-		var p := _at_q(-PI / 2.0 + lerpf(-0.42, 0.42, k / 60.0), ZR[MAX_ZONE] + 2.0) - CENTER
+		var p := grenze(-PI / 2.0 + lerpf(-0.42, 0.42, k / 60.0), ZR[MAX_ZONE] + 2.0) - CENTER
 		if absf(p.x) < MEER_X:
 			if rand.size() == 2:
 				rand.append(Vector2(-MEER_X, p.z))
@@ -2301,14 +2301,24 @@ func _warp(a: float, d: float) -> float:
 	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
 
 
-## Mit 3 Schritten steht die Welt (Bäume, Hecken): außen liegt das bis zu 75 m neben dem, was _dist_c dort misst. Wer danach wieder mit _dist_c rechnet, nimmt GENAU
-const GENAU := 20
-
-## Weltpunkt in Richtung a mit Zonen-Abstand q
-func _at_q(a: float, q: float, schritte := 3) -> Vector3:
+## Weltpunkt in Richtung a, ungefähr beim Zonen-Abstand q (außen bis zu 60 m daneben). Nach diesem Maß stehen Bäume und Plätze,
+## es bleibt deshalb, wie es ist: sonst bekämen alle Bäume neue Nummern (Netz, Spielstand). Für Ränder: grenze()
+func _at_q(a: float, q: float) -> Vector3:
 	var d := q
-	for k in schritte:
+	for k in 3:
 		d = q / _warp(a, d)
+	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
+
+
+## Runde 211: der Weltpunkt in Richtung a, an dem _dist_c genau q ist. Hecke, Schilder, Karten, [E] und Reviere nehmen alle diesen,
+## dann passen sie zu Toren, Laster und Zonen-Anzeige, die mit _dist_c rechnen. Aitken: jede Runde vervielfacht die Genauigkeit.
+func grenze(a: float, q: float) -> Vector3:
+	var d := q
+	for k in 4:
+		var d1 := q / _warp(a, d)
+		var d2 := q / _warp(a, d1)
+		var n := d2 - 2.0 * d1 + d
+		d = d - (d1 - d) * (d1 - d) / n if absf(n) > 0.000001 else d2
 	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
 
 
@@ -2627,7 +2637,7 @@ func _rebuild_zone_stuff(uz: int) -> void:
 		for k in nl:
 			var a := k * TAU / nl + 0.2
 			var r: float = ZR[uz] - 1.6
-			var lp := _at_q(a, r)
+			var lp := grenze(a, r)
 			_label("ZONE %d: %s\nGESPERRT   [E] Weg freischlagen" % [uz + 1, ZONES[uz + 1].name.to_upper()],
 				lp + Vector3(0, 7, 0), wall_holder, 90)
 	truck_holder = Node3D.new()
@@ -2643,10 +2653,8 @@ const HECKE_BLOCK := 12  # Stücke zu 6 m
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
-	var n := int(TAU * r / 6.0)
-	var pts := []
-	for i in n + 1:
-		pts.append(_at_q(TAU * i / n, r))
+	var stellen: Array = preload("res://zonentor.gd").hecke(self, r, draussen.wald.tor if draussen else null)
+	var n := stellen.size()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1, 7, 1.6)
 	var mm := MultiMesh.new()
@@ -2655,8 +2663,8 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	mm.instance_count = n
 	var body := StaticBody3D.new()
 	for i in n:
-		var p0: Vector3 = pts[i]
-		var p1: Vector3 = pts[i + 1]
+		var p0: Vector3 = stellen[i][0]
+		var p1: Vector3 = stellen[i][1]
 		var seg := p0.distance_to(p1) + 0.5
 		var dir := (p1 - p0).normalized()
 		var xf := Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)), (p0 + p1) * 0.5 + Vector3(0, 3.5, 0))
@@ -2693,15 +2701,15 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		return
 	var stuecke := {}  # [Block, Variante] -> Lagen: in Blöcken, sonst zeichnet die Karte immer den ganzen Ring (6 Millionen Dreiecke, auch hinter dem Rücken)
 	for i in n:
-		var p0: Vector3 = pts[i]
-		var p1: Vector3 = pts[i + 1]
+		if stellen[i][2]:  # Update 160: hier steht ein Tor (zonentor.gd)
+			continue
+		var p0: Vector3 = stellen[i][0]
+		var p1: Vector3 = stellen[i][1]
 		var dir := (p1 - p0).normalized()
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
 		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
-	if draussen:  # Update 160: wo ein Waldweg durchgeht, steht ein Tor in der Lücke (zonentor.gd)
-		_hecke_luecken(stuecke, draussen.wald.tor.luecken(r))
 	for b in stuecke:
 		var vm := MultiMesh.new()
 		vm.transform_format = MultiMesh.TRANSFORM_3D
@@ -2715,34 +2723,6 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		if mobile:
 			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
-
-
-## Hecke an den Toren öffnen: Stücke im Weg fallen weg, je Seite füllt ein passend langes den Rest bis zum Tor
-const TOR_HALB := 4.6
-func _hecke_luecken(stuecke: Dictionary, tore: Array) -> void:
-	for p in tore:
-		var links := -TOR_HALB
-		var rechts := TOR_HALB
-		var quer := Vector3.ZERO
-		var wo: Array = []
-		for b in stuecke:
-			stuecke[b] = stuecke[b].filter(func(x: Transform3D):
-				if _flat(x.origin).distance_to(p) > TOR_HALB + 3.2:
-					return true
-				wo.append([b, x])
-				return false)
-		for e in wo:
-			var lx: Vector3 = (e[1] as Transform3D).basis.x
-			if quer == Vector3.ZERO:
-				quer = lx.normalized()
-			var s: float = _flat(e[1].origin - p).dot(quer)
-			links = minf(links, s - lx.length() * 3.0)
-			rechts = maxf(rechts, s + lx.length() * 3.0)
-		for sl in [[links, -TOR_HALB], [TOR_HALB, rechts]]:
-			var lang: float = sl[1] - sl[0]
-			if lang > 0.4 and not wo.is_empty():
-				var q: Vector3 = p + quer * (sl[0] + sl[1]) * 0.5
-				stuecke[wo[0][0]].append(Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)) * Basis.from_scale(Vector3(lang / 6.0, 1, 1)), Vector3(q.x, -0.25, q.z)))
 
 
 func _build_hain() -> void:
@@ -3087,6 +3067,7 @@ func _baeume_rechnen() -> void:
 	trees_base = t_pos.size()
 	preload("res://wegfrei.gd").raeumen(self)
 	_insel_trees(rng)
+	preload("res://wegfrei.gd").rand_fuellen(self)  # ganz ans Ende: alle anderen behalten ihre Nummer
 
 
 func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
@@ -8398,7 +8379,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
 	if heimweg:
 		speed = 11.0
-		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0), GENAU) + Vector3(0, m.pos.y, 0)
+		m.target = grenze(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
@@ -8406,7 +8387,7 @@ func _monkey_step(i: int, dt: float) -> void:
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
 	mq = _dist_c(m.pos)
 	if not heimweg and (mq < bb.x or mq > bb.y):
-		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y), GENAU) + Vector3(0, m.pos.y, 0)
+		m.pos = grenze(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
@@ -8634,7 +8615,10 @@ func load_game() -> void:
 				fab[k] = int(w)
 	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
 		market = data.market.duplicate()
-	if int(data.get("trees", -1)) in [t_pos.size(), trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
+	var ohne_rand := t_zone.size()  # so viele Bäume hatte ein Spielstand bis Update 210 (wegfrei.rand_fuellen)
+	while ohne_rand > 0 and t_zone[ohne_rand - 1] <= MAX_ZONE:
+		ohne_rand -= 1
+	if int(data.get("trees", -1)) in [t_pos.size(), ohne_rand, trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
 		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
 		for i in felled:
 			if i >= 0 and i < t_pos.size():
@@ -14021,7 +14005,7 @@ func _shot() -> void:
 				await get_tree().create_timer(0.6).timeout
 		if ar == "--u89weg" and local_player:  # Test: an der Hecke stehen, [E], Weg kaufen
 			money = zone_price(unlocked_zone + 1) * 2.0
-			var wp: Vector3 = _at_q(1.0, ZR[unlocked_zone] - 1.6)
+			var wp: Vector3 = grenze(1.0, ZR[unlocked_zone] - 1.6)
 			local_player.position = wp + Vector3(0, 1, 0)
 			await get_tree().create_timer(1.0).timeout
 			print("U89WEG pos ", local_player.global_position, " dist ", _dist_c(_flat(local_player.global_position)), " ZR ", ZR[unlocked_zone], " target ", _interact_target(), " prompt ", prompt_label.text)
@@ -14035,7 +14019,7 @@ func _shot() -> void:
 				_rebuild_zone_stuff(uz)
 				var bad := 0
 				for ai in 72:
-					var qp: Vector3 = _at_q(ai * TAU / 72.0, ZR[uz] - 1.6)
+					var qp: Vector3 = grenze(ai * TAU / 72.0, ZR[uz] - 1.6)
 					local_player.global_position = qp + Vector3(0, 1, 0)
 					var it: Array = _interact_target()
 					if it.is_empty() or it[0] != "weg":
@@ -19199,7 +19183,7 @@ func _draw_map(mv: Control) -> void:
 	var c := mv.size * 0.5
 	var ext := 0.0
 	for k in 96:
-		ext = maxf(ext, _eucl_c(_at_q(TAU * k / 96.0, ZR[MAX_ZONE])))
+		ext = maxf(ext, _eucl_c(grenze(TAU * k / 96.0, ZR[MAX_ZONE])))
 	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / ext
 	var paper := PackedVector2Array()  # Update 69: Karte als altes Papier mit Knicken und Kaffeeflecken
 	for k in 48:
@@ -19218,7 +19202,7 @@ func _draw_map(mv: Control) -> void:
 			col = ZONES[i].leaf.lerp(Color(0.62, 0.53, 0.38), 0.8).darkened(0.05 * (i % 2))
 		var poly := PackedVector2Array()
 		for k in 128:
-			var wp := _at_q(TAU * k / 128.0, float(ZR[i]))
+			var wp := grenze(TAU * k / 128.0, float(ZR[i]))
 			poly.append(c + Vector2(wp.x - CENTER.x, wp.z - CENTER.z) * s)
 		mv.draw_colored_polygon(poly, col)
 		poly.append(poly[0])

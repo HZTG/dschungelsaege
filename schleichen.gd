@@ -339,7 +339,7 @@ func _werfen(i: int, yaw: float) -> void:
 func _im_revier(m: Dictionary, ort: Vector3) -> Vector3:
 	var bb: Vector2 = main._zone_band(m.zone)
 	var q: float = main._dist_c(ort)
-	return ort if q >= bb.x and q <= bb.y else main._flat(main._at_q(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3), main.GENAU))
+	return ort if q >= bb.x and q <= bb.y else main._flat(main.grenze(atan2(ort.z - main.CENTER.z, ort.x - main.CENTER.x), clampf(q, bb.x + 0.3, bb.y - 0.3)))
 
 
 ## Nächster echter Busch im Unterholz (3 m), INF = keiner
