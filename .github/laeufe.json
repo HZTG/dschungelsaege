@@ -1,1 +1,1 @@
-[{"name":"werk","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --wait=10 --campschau=handwerk --ausbauvoll"}]
+[{"name":"werk","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --wait=30 --campschau=handwerk --ausbauvoll --posen=h_werkbank"}]

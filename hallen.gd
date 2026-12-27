@@ -27,11 +27,11 @@ var windsack: Node3D
 
 
 func bauen() -> void:
-	get_tree().create_timer(50.0).timeout.connect(func():
+	get_tree().create_timer(16.0).timeout.connect(func():
 		for m in main.find_children("*", "MeshInstance3D", true, false):
 			if m.mesh == null: continue
 			var b: AABB = m.global_transform * m.get_aabb()
-			if b.size.x < 12.0 and b.intersects(AABB(Vector3(47, 1.5, 283), Vector3(9, 3, 8))): print("NAH ", main.get_path_to(m), " ", b, m.is_visible_in_tree(), " ", m.mesh.resource_path, m.mesh.resource_name))
+			if b.size.x < 12.0 and b.intersects(AABB(Vector3(47, 2.0, 295.5), Vector3(7, 3, 6))): print("NAH ", main.get_path_to(m), " ", b, m.is_visible_in_tree(), " ", m.mesh.resource_path, m.mesh.resource_name))
 	for h in LP.HALLEN:
 		var e: Array = LP.HALLEN[h]
 		var n := Node3D.new()
