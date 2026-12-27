@@ -34,6 +34,16 @@ var obst: Node3D
 var sockel: CollisionShape3D
 var gefallen := 0
 var baum_t := 0.0
+## Runde 207, neue Runde: der Goldkäfer spielt das Becher-Spiel. Er legt seine Goldkugel unter eine von drei Schalen und vertauscht sie
+const BECHER := [Vector3(-1.9, 0, -7.4), Vector3(0, 0, -7.4), Vector3(1.9, 0, -7.4)]
+const TREFFER := 3
+const VOR_S := 1.6           # so lange sieht man die Kugel
+const AUF_S := 2.4           # so lange bleibt aufgedeckt
+var schalen: Array = []
+var kugel: Node3D
+var misch_t := -1.0          # Sekunden seit dem Anfang, -1 = es wird nicht gemischt
+var auf_t := 0.0
+var auf_d := [0, 0]          # [aufgedeckter Platz, wo die Kugel lag]
 
 
 func kapitel() -> Array:
@@ -180,6 +190,8 @@ func griff_fx(n: int, k: int) -> void:
 
 
 func kapitel_fx(k: int) -> void:
+	if zust != "":  # er trägt gerade jemanden
+		return
 	ton("kiste", mitte(), -3.0, 0.7)
 	for i in 6:
 		main.chips(welt(P(60 * i, 3.0, 1.2)), Color(0.55, 0.38, 0.22), 18)
@@ -188,6 +200,211 @@ func kapitel_fx(k: int) -> void:
 		gross = LAUF
 		k_.lider.visible = false
 		ton("sz_horn", mitte(), 6.0, 1.5)
+
+
+# ---------------------------------------------------------------- Runde 207: das Becher-Spiel
+
+func wende() -> Array:
+	return ["Der Goldkäfer will spielen! Er versteckt seine Goldkugel unter einer Schale. Passt gut auf!", "Dreimal richtig! Der Goldkäfer rennt vor Freude eine Runde.", "bernstein", 2]
+
+
+## [Treffer, Zahl für das Mischen, 0 = er wartet auf euch]
+func wd_start() -> Array:
+	return [0, 0]
+
+
+func wd_punkt() -> Vector3:
+	return BECHER[1] + Vector3(0, 0.6, 0)
+
+
+func _tausch_s() -> float:
+	return maxf(0.34, 0.62 - 0.07 * wd_zahl(0) - 0.03 * mini(main.season - 2, 4))
+
+
+## [Anfangsplatz der Kugel, [[Platz a, Platz b], ...]], bei allen gleich
+func _mischung() -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = wd_zahl(1)
+	var l := []
+	for i in 4 + 2 * wd_zahl(0):
+		var a := rng.randi_range(0, 2)
+		l.append([a, (a + rng.randi_range(1, 2)) % 3])
+	return [rng.randi_range(0, 2), l]
+
+
+## Wo liegt die Kugel nach dem Mischen?
+func _kugel_platz() -> int:
+	var m := _mischung()
+	var p: int = m[0]
+	for t in m[1]:
+		p = t[1] if p == t[0] else t[0] if p == t[1] else p
+	return p
+
+
+func _misch_ende() -> float:
+	return VOR_S + _tausch_s() * (4 + 2 * wd_zahl(0)) + 0.3
+
+
+func _ruhig() -> bool:
+	return zust == "" and weg_t < 0.0 and misch_t < 0.0 and auf_t <= 0.0
+
+
+func wd_nachspiel() -> bool:
+	return auf_t > 0.0
+
+
+func wd_bauen() -> void:
+	schalen = []
+	for i in 3:
+		var g := Node3D.new()
+		wd_n.add_child(g)
+		var s: Node3D = main.funktionen.teil(g, "orte180", "Schale", Vector3(0, 0.6, 0))
+		s.rotation.x = PI
+		s.scale = Vector3(0.95, 1.95, 0.95)
+		schalen.append(g)
+	var mi := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.24
+	m.height = 0.48
+	m.radial_segments = 10
+	m.rings = 5
+	var st := StandardMaterial3D.new()
+	st.albedo_color = Color(1.0, 0.76, 0.15)
+	st.metallic = 0.5
+	st.roughness = 0.35
+	st.emission_enabled = true
+	st.emission = Color(0.5, 0.33, 0.04)
+	m.material = st
+	mi.mesh = m
+	wd_n.add_child(mi)
+	kugel = mi
+
+
+## Schalen und Kugel stehen nur nach Zeit und Mischzahl: bei allen gleich
+func wd_bild(_delta: float) -> void:
+	wd_n.visible = zust == "" and weg_t < 0.0
+	var wo_ := [BECHER[0], BECHER[1], BECHER[2]]   # Platz jeder Schale
+	var hoch := [0.0, 0.0, 0.0]
+	var k := -1                                     # über dieser Stelle liegt die Kugel sichtbar
+	if auf_t > 0.0:
+		var t := smoothstep(0.0, 0.35, AUF_S - auf_t) * smoothstep(0.0, 0.3, auf_t)
+		hoch[auf_d[0]] = t
+		if auf_d[1] != auf_d[0]:  # daneben: gleich danach zeigt er, wo sie wirklich war
+			hoch[auf_d[1]] = smoothstep(0.9, 1.25, AUF_S - auf_t) * smoothstep(0.0, 0.3, auf_t)
+		k = auf_d[1]
+	elif misch_t >= 0.0:
+		var m := _mischung()
+		if misch_t < VOR_S:
+			k = m[0]
+			hoch[k] = smoothstep(0.0, 0.3, misch_t) * (1.0 - smoothstep(VOR_S - 0.4, VOR_S, misch_t))
+		var auf := [0, 1, 2]   # Platz -> welche Schale dort steht
+		var n := (misch_t - VOR_S) / _tausch_s()
+		var i := 0
+		while i < m[1].size() and n >= i + 1.0:
+			var h: int = auf[m[1][i][0]]
+			auf[m[1][i][0]] = auf[m[1][i][1]]
+			auf[m[1][i][1]] = h
+			i += 1
+		for p in 3:
+			wo_[auf[p]] = BECHER[p]
+		if i < m[1].size() and n > i:  # diese beiden rutschen gerade im Bogen aneinander vorbei
+			var von: Vector3 = BECHER[m[1][i][0]]
+			var nach: Vector3 = BECHER[m[1][i][1]]
+			var x := smoothstep(0.0, 1.0, n - i)
+			var bogen := Vector3(0, 0, 0.95 * sin(x * PI))
+			wo_[auf[m[1][i][0]]] = von.lerp(nach, x) + bogen
+			wo_[auf[m[1][i][1]]] = nach.lerp(von, x) - bogen
+	for i in 3:
+		schalen[i].position = wo_[i] + Vector3(0, 0.95 * hoch[i], 0.25 * hoch[i])
+		schalen[i].rotation.x = -0.55 * hoch[i]
+	kugel.visible = k >= 0
+	if k >= 0:
+		kugel.position = BECHER[k] + Vector3(0, 0.26, 0)
+
+
+func wd_target() -> Array:
+	if not _ruhig():
+		return []
+	if wd_zahl(1) == 0:
+		return ["n_misch"] if schaut(welt(BECHER[1] + Vector3(0, 0.4, 0)), 5.0, 0.6) else []
+	var best := -1
+	var gut := 0.72
+	for i in 3:
+		var p := welt(BECHER[i] + Vector3(0, 0.35, 0))
+		if schaut(p, 5.0, gut):
+			gut = main.interact.blick(p, sp.d)
+			best = i
+	return [] if best < 0 else ["n_wahl", best]
+
+
+func wd_satz(t: Array) -> String:
+	return "[E] Mit dem Goldkäfer spielen (%d von %d richtig)" % [wd_zahl(0), TREFFER] if t[0] == "n_misch" else "[E] Diese Schale aufdecken: Liegt hier die Goldkugel?"
+
+
+func wd_bitte(p: int, was: String, i: int) -> void:
+	if not _ruhig() or not bei(p, welt(BECHER[1]), 9.0) or wd_zu_schnell(p):
+		return
+	if was == "n_misch" and wd_zahl(1) == 0:
+		wd_setze([wd_zahl(0), randi_range(1, 1000000)])
+		sp.fx.rpc(z, "n_misch", [])
+	elif was == "n_wahl" and wd_zahl(1) > 0 and i >= 0 and i < 3:
+		var dort := _kugel_platz()
+		var n := wd_zahl(0) + int(i == dort)
+		sp.fx.rpc(z, "n_auf", [i, dort, n])
+		if n < TREFFER:
+			wd_setze([n, 0])
+			return
+		await get_tree().create_timer(AUF_S - 0.3).timeout  # erst die Kugel anschauen, dann rennt er los
+		if main.in_game and wd_da():
+			wd_fertig(p)
+
+
+func wd_fx(was: String, d: Array) -> void:
+	if was == "n_misch":
+		misch_t = 0.0
+		ton("schnurr", mitte(), 2.0, 0.8)
+		return
+	auf_t = AUF_S
+	auf_d = [int(d[0]), int(d[1])]
+	misch_t = -1.0
+	var gut: bool = d[0] == d[1]
+	ton("perfekt" if gut else "kicher", welt(BECHER[int(d[0])]), 2.0)
+	if node == null or headless:
+		return
+	if gut:
+		main.chips(welt(BECHER[int(d[0])] + Vector3(0, 0.6, 0)), Color(1.0, 0.85, 0.35), 30)
+	if main._flat(main.local_player.global_position).distance_to(mitte()) < 16.0:
+		main.notify_local("Richtig! Da ist die Goldkugel. %d von %d." % [int(d[2]), TREFFER] if gut else "Leer! Der Goldkäfer kichert. Schau noch einmal genau hin.")
+
+
+func wd_nach(p: int) -> void:
+	if zust == "":
+		nach_kapitel(3, p)
+
+
+func wd_spielen() -> void:
+	weg_t = -1.0
+	main.local_player.global_position = welt(BECHER[1] + Vector3(0, 0.3, -2.0))
+	for k in TREFFER + 1:  # einmal daneben, dann dreimal richtig
+		srv.clear()
+		bitte(1, "n_misch", 0)
+		srv.clear()
+		bitte(1, "n_wahl", 0)  # noch wird gemischt
+		if wd_zahl(1) == 0 or auf_t > 0.0:
+			return
+		lauf(_misch_ende() + 0.1)
+		wd_bild(0.1)
+		srv.clear()
+		if k == TREFFER:
+			wd_fertig(1)
+			break
+		bitte(1, "n_wahl", (_kugel_platz() + int(k == 0)) % 3)
+		if wd_zahl(0) != k:
+			return
+		wd_bild(0.1)
+		lauf(AUF_S + 0.1)
+	auf_t = 0.0
+	weg_t = -1.0
 
 
 # ---------------------------------------------------------------- Update 180: füttern und reiten
@@ -238,6 +455,11 @@ func ritt_x() -> Transform3D:
 
 func lauf(delta: float) -> void:
 	duck = move_toward(duck, 1.0 if zust == "rennt" else 0.0, delta * 1.4)
+	auf_t = maxf(0.0, auf_t - delta)
+	if misch_t >= 0.0:
+		misch_t += delta
+		if misch_t > _misch_ende():
+			misch_t = -1.0
 	if zust == "wartet":
 		wart -= delta
 		if wart <= 0.0 and multiplayer.is_server():
@@ -363,6 +585,9 @@ func wieder_bitte(p: int, was: String, _i: int) -> void:
 
 
 func wieder_fx(was: String, d: Array) -> void:
+	if was.begins_with("n_"):
+		wd_fx(was, d)
+		return
 	match was:
 		"w_satt":
 			zust = "wartet"
@@ -456,7 +681,15 @@ func selbsttest() -> Array:
 
 
 func bilder() -> Array:
-	return [["_satt", 0.45, P(-38, 9.5, 0.3), Vector3(0, 1.2, -2), 0.05, func():
+	return [["_becher", 0.45, Vector3(0.8, 0.3, -11.6), Vector3(0, 0.9, -7.0), 0.0, func():
+		_stell(3)
+		daten()["wd"] = {"22": [WD_NOETIG, [1, 0]]}
+		zeigen()
+		auf_d = [2, 0]
+		auf_t = AUF_S
+		wd_zeigen(0.0)
+		set_process(false)
+		await get_tree().create_timer(0.05).timeout], ["_satt", 0.45, P(-38, 9.5, 0.3), Vector3(0, 1.2, -2), 0.05, func():
 		_stell(3)
 		zust = "wartet"
 		wart = WART_S

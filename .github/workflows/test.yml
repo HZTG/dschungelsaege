@@ -57,7 +57,9 @@ jobs:
           if [ "$BILD" = "true" ]; then
             timeout $((MINUTEN*60)) xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/g --rendering-driver opengl3 --resolution 960x540 --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
           else
-            timeout $((MINUTEN*60)) ~/godot/g --headless --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
+            sudo apt-get install -y -qq gdb > /dev/null 2>&1 || true
+            timeout $((MINUTEN*60)) python3 .github/waechter.py 300 /tmp/aus/log.txt 6107 -- ~/godot/g --headless --path . -- "${A[@]}" > /tmp/haengt.txt 2>&1 || code=$?
+            cat /tmp/haengt.txt >> /tmp/aus/log.txt
           fi
           echo "FERTIG code=$code sekunden=$(( $(date +%s) - s ))" >> /tmp/aus/log.txt
           cp "$XDG_DATA_HOME"/godot/app_userdata/*/snap_*.png /tmp/aus/ 2>/dev/null || true

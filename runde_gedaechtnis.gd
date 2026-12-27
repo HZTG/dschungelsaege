@@ -73,5 +73,5 @@ static func opa(main: Node, n: int) -> String:
 	for t in [["altlager", "Im Wald steht noch euer altes Lager, irgendwo in Zone %d. Das Moos wohnt jetzt drin."],
 			["museum", "Die Affen haben euren Kram eingesammelt. In Zone %d zeigen sie ihn her und nennen es Museum. Ich nenne es Diebstahl."],
 			["kenner", "In Zone %d steht ein Baum, der sich alles merkt. Lügt ihn nicht an. Er wirft mit Eicheln."]]:
-		l.append(t[1] % O.zone_von(t[0], main.season))
+		l.append(t[1] % O.zone_von(t[0], O.jetzt(main)))
 	return l[posmod(n - int(e.tag), l.size())]

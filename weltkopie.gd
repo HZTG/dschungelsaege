@@ -20,10 +20,10 @@ const WER := "user://netz_wer.txt"
 static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 static var FORM := {
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
-	"spaet": {"kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
-	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
+	"spaet": {"wd": {"*": [0, [0]]}, "kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
+	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1, "orte": [["", 25]]},
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
-	"eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
+	"zf": {"*": [0, 0, 0]}, "eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
 	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},
 	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "kasi": {"w": 0, "l": 0, "hut": "", "tag": 0, "zul": [""], "st": {"*": 0}}, "tauziehen": {"w": 0, "l": 0},
 	"bandheld": {"*": [["", 5, 0, 6]]}, "klangholz": [25], "bandtour": {"n": {"*": 0}, "l": {"*": ""}}, "wunschabend": {"n": 0, "g": [[7, "", 1]], "da": [7], "froh": 0}, "bandhut": [0, 0], "tageslohn": {"tag": "", "da": [""]}, "konzert": {"s": {"*": [5, ""]}, "hin": 5, "r": 0, "zug": "", "zn": 0, "zh": 0, "alt": {"*": 25}}, "konzert_lauf": {"ph": "", "seit": 0, "stim": 1, "kap": 4, "n": 2, "lieder": [0, 0], "pause": 0, "ms": 0, "schluss": 5},
