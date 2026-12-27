@@ -71,7 +71,7 @@ const TIPPS := {
 		"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 		"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
 		"Tipp: F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
-		"Tipp: Vor der Bühne leuchtet ein Platz. Stell dich drauf, such dir ein Instrument aus und spiel mit der Band!",
+		"Tipp: Vor der Bühne leuchtet ein Platz. Stell dich drauf, such dir ein Instrument aus, und schon spielst du mit der Band im Nachtdschungel!",
 	],
 	"erfinder": [
 		"Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
