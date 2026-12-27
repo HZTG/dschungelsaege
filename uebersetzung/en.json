@@ -14065,5 +14065,11 @@
 "Setzt sich manchmal auf die Bank am Lagerfeuer. Stell ihn dort ein.": "Sometimes sits down on the bench by the campfire. Hire them there.",
 "Such dir unten ein Bild aus": "Pick a picture below",
 "Du kennst den ganzen Himmel. Klick unten auf ein Bild, dann siehst du es groß.": "You know the whole sky. Click a picture below to see it big.",
-"Tipp: Im Rucksack-Fenster gibt es ein Sammelbuch. Fehlt dir etwas, dann steht dort, wo du suchen musst.": "Tip: The backpack window has a collection book. If you are missing something, it tells you where to look."
+"Tipp: Im Rucksack-Fenster gibt es ein Sammelbuch. Fehlt dir etwas, dann steht dort, wo du suchen musst.": "Tip: The backpack window has a collection book. If you are missing something, it tells you where to look.",
+"Bring noch %d Holz ins Lager, dann kannst du die %s ausbauen.": "Put %d more wood in the wood storage, then you can upgrade the %s.",
+"Bring noch %d Holz ins Lager, dann kannst du den %s ausbauen.": "Put %d more wood in the wood storage, then you can upgrade the %s.",
+"Bring noch %d Holz ins Lager, dann kannst du das %s ausbauen.": "Put %d more wood in the wood storage, then you can upgrade the %s.",
+"Dazu fehlen noch %d Holz im Lager.": "You also need %d more wood in the wood storage.",
+"%d von %d Holz": "%d of %d wood",
+"Tipp: Für viele Ausbauten brauchst du auch Holz im Lager. Trag Stämme in den Kreis vor dem Holzlager, die Ziel-Karte sagt dir, wie viel noch fehlt.": "Tip: Many upgrades also need wood in the wood storage. Carry logs into the circle in front of it, the goal card tells you how much is missing."
 }

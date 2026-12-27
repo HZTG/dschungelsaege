@@ -271,7 +271,7 @@ func _signatur() -> String:
 		"":
 			s += str(main.raten.moeglich()) + "p%d" % main.pstat_free(main._my_id()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
 		"besser":
-			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return e.id))
+			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return [e.id, e.fehlt]))
 		"helfer":
 			for i in main.prog.get("hw", []).size():
 				var h: Dictionary = main.prog.hw[i]
@@ -556,7 +556,7 @@ func _besser(b: VBoxContainer) -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(v)
 		_text(v, e.name, 25, INK, true, false)
-		_text(v, "Pfeile sind an. Noch mal drücken: aus" if laeuft else "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
+		_text(v, "Pfeile sind an. Noch mal drücken: aus" if laeuft else main.raten.holz_satz(e) if e.fehlt > 0 else "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
 		var g := _text(h, main.fmt(e.preis), 27, GRUEN if e.geht else INK, true, false)
 		g.autowrap_mode = TextServer.AUTOWRAP_OFF
 		g.size_flags_horizontal = Control.SIZE_SHRINK_END
