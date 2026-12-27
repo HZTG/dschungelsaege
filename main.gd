@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 205  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 207  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -2422,6 +2422,7 @@ func zone_preis_fest(z: int) -> float:
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
+const WAECHTER_ANFANG := {2: 0.67, 3: 0.8, 4: 0.85}  # Update 206: die ersten drei dauerten am längsten (260, 205 und 200 s, alle danach 95 bis 158)
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -3970,7 +3971,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -5562,6 +5563,8 @@ func _parch_text(n: Node, on_card: bool) -> void:
 
 
 func _fit_overlay() -> void:
+	if guistil:
+		guistil.spalten_einpassen()
 	var ms := overlay_body.get_combined_minimum_size()
 	var g: float = guistil.anpassen() if guistil else menu_s()
 	var rest: float = overlay.get_combined_minimum_size().y - overlay_scroll.get_combined_minimum_size().y  # Kopf, Hilfe-Satz, Rahmen
@@ -5624,6 +5627,8 @@ func _fill_ende() -> void:
 
 
 func _fill_overlay_inner() -> void:
+	if funktionen:
+		funktionen.sammelbuch.weg()
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
@@ -10155,6 +10160,8 @@ func neue_runde_los() -> void:
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	draussen.megawelt.neue_runde()
 	funktionen.kapitel.neue_runde()
+	draussen.spaet.wenden()
+	funktionen.zonenleute.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	_ensure_auftraege()
@@ -13992,6 +13999,22 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if "--s208" in args:
+		var sm: Node = load("res://s208c.gd").new()
+		sm.main = self
+		add_child(sm)
+		get_window().size = Vector2i(1200, 540)
+		var q208: Array = []
+		for po in shot_posen:
+			if po[0] in ["bh_bahn", "bh_harz", "bh_zusammen", "bh_fuenf"]:
+				q208.append(po)
+			if po[0] in ["bh_bahn", "bh_zusammen", "bh_fuenf"]:
+				q208.append(["m_" + po[0], sm.band.bind(po[0])])
+		q208.append(["s208_rand", func():
+			rand_setzen(Vector2(60, 0), Vector2(0, 0))
+			funktionen.bandheld.bahnen[_my_id()].l.gold = 12])
+		q208.append(["tanz", sm.boden])
+		shot_posen = q208
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
@@ -14897,7 +14920,7 @@ func _today() -> String:
 func book_entries() -> Array:
 	var out := []
 	for z in range(1, ZONES.size()):
-		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z > MAX_ZONE else "tool0"])
+		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z == MAX_ZONE + 1 else "ha_%d" % z])
 	out.append(["inseln", "Mit dem Floß zu den Inseln", "floss"])
 	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
 	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
@@ -15169,7 +15192,7 @@ func _fill_prog(parent: Node, part := "") -> void:
 	if part != "buch":
 		_fill_quests(parent)
 	if part != "aufgaben":
-		_fill_book(parent)
+		funktionen.sammelbuch.fuellen(parent)
 
 
 func _fill_quests(parent: Node) -> void:
@@ -15185,46 +15208,6 @@ func _fill_quests(parent: Node) -> void:
 		var k: PanelContainer = guistil.kachel(parent, BILD.get(q.type, "auftrag"), guistil.GOLD, quest_text(q), "Belohnung: [b]%s Geld[/b]" % fmt(float(q.reward)),
 			[["Schon abgeholt" if q.claimed else "Abholen", fertig and not q.claimed, func(): req_claim_quest.rpc_id(1, i)]], "card_max" if fertig and not q.claimed else ("card_off" if q.claimed else "card"), -1, true)
 		guistil.balken(guistil.spalte(k), float(q.have), float(q.goal), stand)
-
-
-func _fill_book(parent: Node) -> void:
-	var entries := book_entries()
-	var n: int = prog.get("book", {}).size()
-	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (book_bonus() * 2), [])
-	guistil.balken(guistil.spalte(kopf), n, entries.size())
-	var papier_ := _card(parent)
-	var grid := GridContainer.new()
-	grid.columns = 11
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	papier_.add_child(grid)
-	for e in entries:
-		var found: bool = prog.get("book", {}).has(e[0])
-		var cell := PanelContainer.new()
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(1, 0.8, 0.3) if found else Color(0.5, 0.4, 0.28, 0.3)
-		st.border_color = Color(0.36, 0.22, 0.1, 1.0 if found else 0.35)
-		st.set_border_width_all(2)
-		st.set_corner_radius_all(8)
-		st.corner_detail = 1
-		st.set_content_margin_all(4)
-		cell.add_theme_stylebox_override("panel", st)
-		cell.custom_minimum_size = Vector2(53, 53)
-		cell.tooltip_text = e[1] if found else "Noch nicht gefunden"
-		grid.add_child(cell)
-		var tex := icon_tex(e[2]) if e[2] != "" else null
-		if found and tex:
-			var tr := TextureRect.new()
-			tr.texture = tex
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.set_meta("med", true)
-			cell.add_child(tr)
-		else:
-			var l := _lbl(cell, 20, INK if found else Color(0.36, 0.25, 0.14, 0.5))
-			l.text = e[1].left(2) if found else "?"
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guistil.hinweis(parent, "Maus auf ein Bild: so heißt der Fund.")
 
 
 # ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
@@ -16106,7 +16089,7 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
-const XP_GLATT := {39: 1.1, 40: 1.1, 41: 0.7, 42: 0.7, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben
+const XP_GLATT := {3: 0.76, 4: 0.76, 39: 1.1, 40: 1.1, 41: 0.7, 42: 0.7, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang
 
 
 func xp_need(lv: int) -> float:
@@ -16309,7 +16292,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17554,7 +17537,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for e in juke.lib:
 				var ent: Dictionary = e
-				var sub: String = str(ent.get("k", ""))
+				var sub: String = funktionen.waldlieder.bibliothek(str(ent.t), str(ent.get("k", "")))
 				if juke.has_file(str(ent.get("f", ""))):
 					var fp: String = juke.DIR + str(ent.f).get_file()
 					_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))

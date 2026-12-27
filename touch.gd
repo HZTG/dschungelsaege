@@ -107,6 +107,12 @@ func _liste(wo: String) -> Array:
 			return _foto()
 		"band":  # Update 184: vier große bunte Felder, für jeden Daumen zwei
 			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})]
+			if main.funktionen.bandwahl.da():  # Runde 207: zwischen zwei Liedern drei große Tasten statt der Felder
+				if main.funktionen.bandwahl.bereit_zum_druecken():
+					for i in 3:
+						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
+						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
+				return l
 			for i in 4:
 				var ecke := "lu" if i < 2 else "ru"
 				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
@@ -924,26 +930,6 @@ func posen() -> void:
 		m.cfg.sprache = 0
 		m.SPRACHE.setzen(0)
 	var sp: Array = m.shot_posen
-	sp.append(["qq_buch", func():
-		ansicht_setzen(0)
-		for e in m.book_entries().slice(0, 30):
-			m.prog.book[e[0]] = 1
-		m.inv_tab = 3
-		m.open_overlay("inventar")
-		await get_tree().create_timer(1.0).timeout
-		var zellen: Array = m.overlay_body.find_children("*", "PanelContainer", true, false).filter(func(c): return c.tooltip_text != "")
-		var z: Control = zellen[3]
-		var o: Vector2 = z.get_global_rect().get_center()
-		print("QQ zellen=%d ort=%s fenster=%s name=%s" % [zellen.size(), o, get_viewport_rect().size, z.tooltip_text])
-		for an in [true, false]:
-			var e := InputEventScreenTouch.new()
-			e.position = get_viewport().get_screen_transform() * o
-			e.pressed = an
-			Input.parse_input_event(e)
-			await get_tree().create_timer(0.15).timeout
-		await get_tree().create_timer(2.0).timeout
-		print("QQ schildchen=", get_tree().root.find_children("*", "PopupPanel", true, false).size(), " ", get_tree().root.get_children(true).map(func(c): return c.get_class()))
-		m.open_overlay("inventar") if m.overlay_kind == "" else null])
 	var lp = m.local_player
 	m.weapon_level = 3
 	m.unlocked_zone = 6
@@ -1677,10 +1663,19 @@ func _spiele_test() -> Array:
 	harz.gold = harz.GOLD_VOLL
 	bh.bahnen[m._my_id()] = {"l": harz}
 	bh.spiele = true
+	var lied_da: Array = bh.lied_da
+	bh.lied_da = ["", 0]
 	var band: Array = _liste(lage())
 	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
 		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
 	f.append_array(_frei_test("band"))
+	if not m.juke.playing and not bh.fremd():  # Runde 207: nach dem Lied drei große Tasten
+		bh.lied_da = ["Prüfung", 1]
+		m.funktionen.bandwahl.seit = 2.0
+		if _liste(lage()).filter(func(b): return str(b.id).begins_with("wahl") and b.kachel.y >= 100).size() != 3:
+			f.append("touch band: die drei Knöpfe nach dem Lied fehlen")
+		f.append_array(_frei_test("bandwahl"))
+	bh.lied_da = lied_da
 	bh.spiele = false
 	bh.bahnen.erase(m._my_id())
 	# Glücks-Halle, in beiden Ansichten
