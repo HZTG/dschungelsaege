@@ -214,6 +214,7 @@ static func _saiten(l: Array, wer: int) -> PackedInt32Array:
 class Lauf:
 	const FENSTER := 140.0
 	const PERFEKT := 55.0
+	const HAKEN := 400.0        # so lange darf ein Bild hängen, ohne dass ein Treffer verloren geht
 	const DOPPEL := 110.0       # so weit dürfen die zwei Finger einer Doppelnote auseinander sein
 	const GOLD_VOLL := 12       # so viele goldene Scheiben füllen das Glas, bei wenigen Scheiben (Horn) die Hälfte von allen
 	var glas := GOLD_VOLL
@@ -262,11 +263,13 @@ class Lauf:
 	func druck(s: int, t: float) -> Array:
 		var best := -1
 		var bd := FENSTER + 0.01
+		var ab := clampf(t_alt, t - HAKEN, t)  # Runde 208: der Finger kam irgendwann seit dem letzten Bild. Hakt das Bild, zählt trotzdem der richtige Moment
 		for i in range(i0, noten.size()):
 			if noten[i][0] - t > FENSTER:
 				break
-			if st[i] == 0 and (noten[i][1] == s or noten[i][4] == s) and not (halb.has(i) and halb[i][0] == s) and absf(noten[i][0] - t) < bd:
-				bd = absf(noten[i][0] - t)
+			var d := maxf(maxf(ab - noten[i][0], noten[i][0] - t), 0.0)
+			if st[i] == 0 and (noten[i][1] == s or noten[i][4] == s) and not (halb.has(i) and halb[i][0] == s) and d < bd:
+				bd = d
 				best = i
 		if best < 0:
 			serie = 0

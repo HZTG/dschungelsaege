@@ -117,7 +117,7 @@ func _liste(wo: String) -> Array:
 				var ecke := "lu" if i < 2 else "ru"
 				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
 			if main.funktionen.bandheld.harz_da():
-				l.append(_k("harz", "ru", Vector2(-92, -346), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
 			return l
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),

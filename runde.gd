@@ -175,7 +175,9 @@ func _wald_neu() -> void:
 		wuchs.ansagen()
 	await get_tree().create_timer(16.0).timeout
 	var freunde: int = range(1, main.MAX_ZONE + 1).filter(main.funktionen.zonenleute.ruft).size() if main.in_game and main.season == saison else 0
-	if freunde > 0:
+	if freunde == 1:
+		main._send_team(0, "Post für euch! Ein alter Freund braucht euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz.")
+	elif freunde > 1:
 		main._send_team(0, "Post für euch! %d alte Freunde brauchen euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz." % freunde)
 
 
