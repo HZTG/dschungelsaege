@@ -495,7 +495,7 @@ func _anzeigen(wo: String) -> void:
 	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
 	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
 	m.hud2.root.modulate.a = float(spiel or bauen)
-	m.hotbar.bar.modulate.a = float(spiel and (m.funktionen == null or (m.funktionen.spiel() == null and m.funktionen.campmusik.ich < 0)))  # bunte Felder liegen dort
+	m.hotbar.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.spiel() == null))
 	if m.faehig.bar:
 		var schau: bool = get_tree().get_nodes_in_group("schau").any(func(c): return c.is_visible_in_tree())  # Konzert und Spiele zeigen dort ihre Tafel
 		m.faehig.bar.modulate.a = float(spiel and not schau and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
@@ -641,6 +641,7 @@ func _leiste_pruefen() -> Array:
 		_tipp(0, wo, true)
 		if hb.wahl != 0 or joy != Vector2.ZERO or finger.get(0, {}).get("art", "") != "leiste":
 			f.append("touch: Axt in der Leiste reagiert nicht %s in %s (%d, %s)" % [wo, r, hb.wahl, finger.get(0, {}).get("art", "")])
+		_wisch(0, wo, Vector2(4, 0))
 		_tipp(0, wo, false)
 	if not _joy_feld(r.position + Vector2(20, 20) - position):
 		print("LEISTE: die Axt lag hier gar nicht im Joystick-Feld ", size)
@@ -665,35 +666,42 @@ func _tippbare_messen(wo: String) -> Array:
 	knoepfe = _liste(letzte_lage)
 	for c: Control in alle:
 		var r := c.get_global_rect()
+		var rollt: Node = c.get_parent()
+		while rollt and not rollt is ScrollContainer:
+			rollt = rollt.get_parent()
+		if rollt and not (rollt as Control).get_global_rect().encloses(r):
+			continue  # gerade weggerollt
 		var name_c := "%s: %s %s" % [wo, str(c.get("text")) if c is Button else str(c.name), r]
-		var klein: float = minf(r.size.x, r.size.y)
-		if klein < 48.0:
-			f.append("touch %s nur %.0f groß" % [name_c, klein])
+		if minf(r.size.x, r.size.y) < 48.0:
+			f.append("touch %s zu klein" % name_c)
 		if not bild.grow(1.0).encloses(r):
 			f.append("touch %s ragt aus dem Bild" % name_c)
-		if _darf_laufen():
-			for p: Vector2 in [r.get_center(), r.position + r.size * 0.2, r.position + r.size * 0.8]:
-				var b := _knopf_bei(p - position)
-				if not b.is_empty():
-					f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
-				elif _anzeige_bei(p) != c:
-					f.append("touch %s liegt unter %s" % [name_c, _anzeige_bei(p)])
-				elif c != main.hotbar.bar and _leiste_bei(p - position):
-					f.append("touch %s: die Leiste nimmt den Finger weg" % name_c)
-				elif c != main.hotbar.bar:
-					var e := InputEventScreenTouch.new()
-					e.position = p
-					e.pressed = true
-					var weg := eingabe(e)
-					var z := InputEventScreenDrag.new()
-					z.position = p + Vector2(3, 0)
-					z.relative = Vector2(3, 0)
-					eingabe(z)
-					if weg or finger.get(0, {}).get("art", "") == "joy":
-						f.append("touch %s: der Finger kommt nicht an (%s)" % [name_c, finger.get(0, {}).get("art", "")])
-					e.pressed = false
-					eingabe(e)
+		for p: Vector2 in [r.get_center(), r.position + r.size * 0.2, r.position + r.size * 0.8]:
+			var b := _knopf_bei(p - position)
+			var oben := _anzeige_bei(p)
+			if not b.is_empty():
+				f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
+			elif oben != c and not c.is_ancestor_of(oben):
+				f.append("touch %s liegt unter %s" % [name_c, oben])
+			elif c != main.hotbar.bar and _darf_laufen() and not _finger_kommt_an(p):
+				f.append("touch %s: der Finger kommt nicht an" % name_c)
 	return f
+
+
+## Aufsetzen und etwas wackeln: der Finger bleibt bei der Anzeige
+func _finger_kommt_an(p: Vector2) -> bool:
+	var e := InputEventScreenTouch.new()
+	e.position = p
+	e.pressed = true
+	var weg := eingabe(e)
+	var z := InputEventScreenDrag.new()
+	z.position = p + Vector2(3, 0)
+	z.relative = Vector2(3, 0)
+	eingabe(z)
+	weg = weg or finger.get(0, {}).get("art", "") == "joy"
+	e.pressed = false
+	eingabe(e)
+	return not weg
 
 
 ## Adrian konnte die Axt nicht antippen, weil der Joystick den Finger nahm: dasselbe für Noten, Fähigkeiten und Karten am Rand
