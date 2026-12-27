@@ -152,6 +152,7 @@ func tat(s: int, _i: int) -> void:
 		merke("n", x("n") + 1)
 		melde("hieb")
 		if frei():
+			frei_ab = uhr + 3.0   # hacken mehrere, kommt gleich noch ein Hieb: Momo soll sich erst freischütteln
 			main._send_team(0, "Momo ist frei! Das Mammutkind war sehr lange im Eis. Kraul es am Rüssel, dann pustet es dich hoch.")
 			lohn(leute(12.0), "splitter", 4, "Momo bedankt sich mit einem nassen Rüsselkuss.")
 		return
