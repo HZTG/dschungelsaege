@@ -1,1 +1,1 @@
-[{"name":"koop","bild":false,"minuten":20,"args":"--host --port=7000 --koopzwei"}]
+[{"name":"koop","bild":false,"minuten":20,"args":"--host --port=7000 --koopzwei"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"mobil","bild":false,"minuten":20,"args":"--host --port=7000 --mobile --selftest"},{"name":"bilder","bild":true,"minuten":25,"args":"--host --port=7000 --mobile --shot --spass=bandheld --posen=bh_zusammen,bh_fuenf,bz_band,bw_sucht,bh_tour"},{"name":"bahn","bild":true,"minuten":25,"args":"--host --port=7000 --bahnzwei"}]
