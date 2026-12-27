@@ -318,7 +318,7 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
 	if sp:
-		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if m.laster and m.laster.platz_von(ich) >= 0:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
@@ -616,7 +616,7 @@ func _knopf_bei(p: Vector2) -> Dictionary:
 ## Der Hinweis "Benutzen ..." über dem Ding sieht aus wie ein Knopf (Adrian: "Kann ich nicht drücken"), also ist er auch einer
 func _pille_bei(p: Vector2) -> Dictionary:
 	var pille: Control = main.hud2.pill if main.hud2 else null
-	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position):
+	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position) or _anzeige_bei(p + position):  # hinter den Noten verdeckt: [Aufnehmen] legte das Instrument weg
 		return {}
 	for b in knoepfe:
 		if b.id == "benutzen" or b.get("act", "") == "interact":  # in kleinen Spielen liegt es auf dem großen Knopf
@@ -723,7 +723,22 @@ func _anzeigen_pruefen() -> Array:
 		fa._leiste()
 		await get_tree().process_frame
 		await get_tree().process_frame
+		var hinten: Control = main.hud2.pill  # der Hinweis steht oft hinter den Noten
+		var war := [hinten.visible, hinten.global_position]
+		if mit:
+			hinten.visible = true
+			hinten.global_position = musik.tasten[4].global_position
 		f.append_array(_tippbare_messen("Instrument" if mit else "Fähigkeiten"))
+		hinten.visible = war[0]
+		hinten.global_position = war[1]
+	for an in [true, false]:  # ganzer Weg wie am Handy: das tiefe C ganz links klingt
+		var e := InputEventScreenTouch.new()
+		e.position = musik.tasten[0].get_global_rect().get_center() * main.get_window().content_scale_factor
+		e.pressed = an
+		Input.parse_input_event(e)
+		await get_tree().create_timer(0.1).timeout
+		if musik.an.has(0) != an:
+			f.append("touch Instrument: Note C antippen, klingt %s" % musik.an.has(0))
 	musik.leiste.visible = false
 	musik.ich = alt[1]
 	main.prog = alt[2]
