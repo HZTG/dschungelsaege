@@ -10,7 +10,7 @@ const TAKT := [3, 6]         # PC, Handy
 const HIMMEL_S := 5.0        # so selten rechnet der Himmel neu
 const SPEICHERN_MAX := 330.0  # länger wartet das Speichern auch auf ein Lied nicht (Sekunden)
 const IMMER := [  # dazu alles, was mit "band" anfängt
-	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "handytest.gd", "wachhund.gd", ""]
+	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "handytest.gd", "wachhund.gd", "menues.gd", "einladen.gd", ""]
 
 var main: Node
 var an := false
@@ -37,7 +37,7 @@ func start(cam: Camera3D) -> void:
 		main.sun.directional_shadow_max_distance = minf(main.schatten_weit(), SCHATTEN)
 	langsam = []
 	for n: Node in main.find_children("*", "", true, false):
-		if not n.get_script() or not n.is_processing() or not n.has_method("_process"):
+		if not n.get_script() or not n.is_processing() or not n.has_method("_process") or n.process_mode == Node.PROCESS_MODE_ALWAYS:  # was in der Pause läuft, darf nicht an der Band hängen
 			continue
 		var datei: String = (n.get_script() as Script).resource_path.get_file()
 		if not datei.begins_with("band") and not datei in IMMER:
