@@ -859,6 +859,8 @@ func _scheibe(c: Vector2, r: float, innen: Color, rand: Color, dick: float) -> v
 	for k in [[r, 0.0, innen], [r, dick, rand]]:
 		if k[2].a <= 0.0:
 			continue
+		if ringe.size() > 200:
+			ringe.clear()
 		if not ringe.has(k):
 			ringe[k] = _ring(k[0], k[1], k[2])
 		ecken.append_array(Transform2D(0.0, c) * (ringe[k][0] as PackedVector2Array))
