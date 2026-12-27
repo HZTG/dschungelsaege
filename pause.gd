@@ -139,7 +139,7 @@ func fenster(body: Node) -> void:
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 12)
 	g.add_child(oben)
-	var l: Label = main.guistil._label(oben, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
+	var l: Label = main.guistil._label(oben if main.mobile else g, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main._btn(oben, "Ich stecke fest", true, feststecken)
@@ -153,6 +153,10 @@ func fenster(body: Node) -> void:
 			hin.visible = true)
 	main._update_suchen_knopf(oben)
 	main.sprache_knopf(oben)
+	if not main.mobile:  # das Fenster ist am PC schmaler: Satz oben, darunter die Knöpfe über die ganze Breite
+		g.move_child(l, 0)
+		for b in oben.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()

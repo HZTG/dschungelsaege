@@ -17,11 +17,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	while not main.in_game or main.local_player == null:
 		await get_tree().process_frame
-	await _s(25.0)
+	while is_instance_valid(main.menues.lade_ebene):
+		await get_tree().process_frame
+	await _s(5.0)
 	main.open_overlay("")
 	main.cfg.auto_q = false
 	var p: Node3D = main.local_player
-	p.position = main.SPAWN
+	main.cfg.umgebung = 0.0
+	p.position = main._polar(1, 1.0, 0.5) + Vector3.UP  # im Wald laufen keine Tiere durchs Bild
+	var weg_v: Vector3 = p.position - main.CENTER
+	p.yaw = atan2(-weg_v.x, -weg_v.z)
+	await _s(3.0)
 	for b in BILDER:
 		if b[3] != "" and (b[3] == "handy") != main.mobile:
 			continue
@@ -47,7 +53,7 @@ func _ready() -> void:
 		var laut := []
 		for w in [100.0, 0.0]:
 			main._set_cfg(k, w)
-			await _s(1.0)
+			await _s(3.0)
 			laut.append(await _pegel())
 		main._set_cfg(k, 100.0)
 		_sag(k, laut[0] > laut[1] + 6.0, "Ton %.0f dB, auf 0 gestellt %.0f dB" % laut)
@@ -55,6 +61,7 @@ func _ready() -> void:
 	for w in [true, false]:
 		main._set_cfg("shake", w)
 		await _s(1.0)
+		p.shake_amt = 0.0
 		p.shake(1.0)
 		stark.append(p.shake_amt)
 	_sag("shake", stark[0] > 0.5 and stark[1] < 0.5, "Wackeln %.2f, aus %.2f" % stark)
@@ -111,7 +118,7 @@ func _anders(a: Image, b: Image) -> float:
 func _pegel() -> float:
 	var hoch := -200.0
 	for i in 5:
-		main.play_sfx("pop")
+		main.play_sfx("pop", null, 15.0)
 		var t := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t < 200:
 			hoch = maxf(hoch, AudioServer.get_bus_peak_volume_left_db(0, 0))

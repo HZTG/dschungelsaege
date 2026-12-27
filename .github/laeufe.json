@@ -1,9 +1,7 @@
 [
 {"name":"ehd","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst --fbgr=1428x640"},
-{"name":"ehden","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --englisch --fensterbild=einst --fbgr=1520x684"},
-{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --deutsch --fensterbild=einst,erfinder"},
-{"name":"mhd","bild":true,"minuten":25,"args":"--mobile --shot --deutsch --menuebild --fenster=1428x640 --posen=handy_menue,handy_menue_welten"},
-{"name":"mpc","bild":true,"minuten":25,"args":"--shot --englisch --menuebild --posen=menue_start"},
+{"name":"etab","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst,erfinder --fbgr=1280x960"},
+{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --englisch --fensterbild=einst"},
 {"name":"schpc","bild":true,"minuten":25,"args":"--host --port=7000 --schalter"},
 {"name":"schhd","bild":true,"minuten":25,"args":"--host --port=7000 --schalter --mobile"},
 {"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},

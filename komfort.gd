@@ -353,4 +353,4 @@ func settings_tab(k: Node) -> void:
 			ruckel.schalten(not ruckel.an)
 			main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
-	haenger.settings(k)
+	haenger.settings(main.guistil.blatt(main.overlay_body) if main.mobile else k)
