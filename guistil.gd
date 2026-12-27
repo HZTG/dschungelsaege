@@ -552,7 +552,8 @@ func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: Strin
 	if text != "":
 		absatz(v, text)
 	if not knoepfe.is_empty():
-		var r: BoxContainer = VBoxContainer.new() if breit else HBoxContainer.new()
+		var stapel: bool = breit and not (main.mobile and knoepfe.size() == 2)  # am Handy sind Knöpfe so hoch, dass zwei übereinander das halbe Fenster füllen
+		var r: BoxContainer = VBoxContainer.new() if stapel else HBoxContainer.new()
 		r.add_theme_constant_override("separation", 8)
 		r.alignment = BoxContainer.ALIGNMENT_CENTER
 		(h if breit else v).add_child(r)
