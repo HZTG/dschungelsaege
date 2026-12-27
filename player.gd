@@ -1024,9 +1024,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 				pool = ["sitzen"]
 			idle_kind = pool[randi() % pool.size()]
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
