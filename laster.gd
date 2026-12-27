@@ -340,6 +340,7 @@ func steckt(t: Transform3D) -> bool:
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")
 		if co and not (co is CharacterBody3D) and not (co is Area3D):
+			if main.headless: print("STECKT ", co.get_path(), " ", co.global_position, " an ", t.origin)
 			return true
 	return false
 

@@ -1127,6 +1127,14 @@ func _heim_tick(delta: float) -> void:
 	heim_lbl.visible = false
 	heim_lbl.text = ""
 	heim_bis = _jetzt() + HEIM_PAUSE
+	ans_feuer()
+
+
+## Sofort ans Lagerfeuer, auch für die Einladung zum Konzert (frage.gd)
+func ans_feuer() -> void:
+	if _heim_grund() != "":
+		main.notify_local(_heim_grund())
+		return
 	main._fade(func():
 		main.teleport_to(main._flat(main.SPAWN))  # hier starten alle: der Platz vor dem Feuer ist immer frei
 		main.local_player.yaw = main._yaw_to(main.SPAWN, main.FIRE_POS))

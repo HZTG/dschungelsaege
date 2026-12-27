@@ -48,6 +48,7 @@ const TIPPS := {
 		"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
 		"Tipp: Unter Einstellungen, Klang kannst du jeden Klang einzeln anhören und leiser stellen oder ganz ausschalten.",
 		"Tipp: Hör auf deine Schritte. Im Camp klingt Erde, auf dem Steg Holz und in der Höhle Stein.",
+		"Tipp: Triffst du mit der Band fast alles, wird die Bahn voller. Dann gibt es auch mehr Trinkgeld.",
 		"Tipp: Fritz und seine Band spielen zehn eigene Lieder. Das erste kennst du schon aus dem Startmenü.",
 		"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
 		"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
