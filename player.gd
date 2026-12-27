@@ -408,6 +408,32 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+## Runde 210: Opas Axt oder eine gefundene bleibt in der Hand, auch wenn das Team ein besseres Werkzeug schmiedet.
+## Damit man die neue Stufe sieht, sitzt oben auf dem Stiel eine eigene Zier (Stufe1..14, art/werkzeuge.py).
+func stufen_zier(tier: int) -> void:
+	for a in [sammel, vsammel]:
+		if a == null:
+			continue
+		var z: MeshInstance3D = a.get_node_or_null("Zier")
+		if z == null:
+			z = MeshInstance3D.new()
+			z.name = "Zier"
+			a.add_child(z)
+		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
+		if z.visible:
+			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
+			z.position = _stiel_oben(a.mesh)
+
+
+## Oberes Ende des Stiels (Stiel entlang +Y), das Blatt daneben zählt nicht
+static func _stiel_oben(m: Mesh) -> Vector3:
+	var oben := 0.6
+	for v in m.get_faces():
+		if absf(v.x) < 0.07 and absf(v.z) < 0.07:
+			oben = maxf(oben, v.y)
+	return Vector3(0, oben, 0)
+
+
 func _apply_skin(i: int) -> void:
 	i = clampi(i, 0, main.SKINS.size() - 1)
 	if i == skin:
@@ -735,6 +761,7 @@ func _update_visuals(delta: float) -> void:
 	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
+		stufen_zier(tier)
 		for i in tools.size():
 			tools[i].visible = i == tier and not hammer.visible and shown_sammel < 0
 			if view_tools.size() > i:
@@ -752,6 +779,7 @@ func _update_visuals(delta: float) -> void:
 			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
+			stufen_zier(tier)
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible

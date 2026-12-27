@@ -865,6 +865,10 @@ func _ready() -> void:
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
 			add_child(wz)
+		elif arg == "--fernzwei":  # Runde 210: die neuen Orte im Wald zu zweit
+			var fz: Node = load("res://fern_zweit.gd").new()
+			fz.main = self
+			add_child(fz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
@@ -18726,6 +18730,8 @@ func _found_page(sender: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func page_fx(n: int) -> void:
+	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
+	funktionen.notizbuch.letzte = 4
 	show_banner("TAGEBUCH-SEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
