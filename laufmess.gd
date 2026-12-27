@@ -17,8 +17,9 @@ func messen() -> void:
 	p.set_meta("reel", true)
 	p.set_physics_process(false)
 	Input.action_press("move_forward")
-	await _strassen()
-	await _raster()
+	if not "--nurkamera" in OS.get_cmdline_user_args():
+		await _strassen()
+		await _raster()
 	p.set_physics_process(true)
 	await _kamera()
 	Input.action_release("move_forward")
