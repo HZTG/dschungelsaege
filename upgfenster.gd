@@ -262,6 +262,8 @@ func fuellen() -> void:
 	if eintraege.size() > 1:
 		_auswahl(eintraege, e)
 	_karte(e, eintraege)
+	if art == "weg" and main.unlocked_zone < main.MAX_ZONE:
+		main.funktionen.aufgaben.vorschau(main.guistil.blatt(inhalt), main.unlocked_zone + 1)
 	var fuss := HBoxContainer.new()  # unten wie in allen Fenstern: rechts, wie man es schließt
 	inhalt.add_child(fuss)
 	if mehr_text != "":

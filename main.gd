@@ -18697,6 +18697,8 @@ func _found_page(sender: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func page_fx(n: int) -> void:
+	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
+	funktionen.notizbuch.letzte = 4
 	show_banner("TAGEBUCH-SEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
