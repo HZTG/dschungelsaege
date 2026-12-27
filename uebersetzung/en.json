@@ -14050,5 +14050,14 @@
 "Gleich kommt der Wunsch von %s: %s": "Coming up, %s's wish: %s",
 "Gleich kommt ein Lied, das sich ein Gast wünscht.": "Coming up: a song a guest wishes for.",
 "Gleich kommt das nächste Lied von selbst.": "The next song starts by itself in a moment.",
-"Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt.": "Tip: After every song with the band there are three buttons: Once more, Choose or Surprise us. Whoever presses first decides."
+"Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt.": "Tip: After every song with the band there are three buttons: Once more, Choose or Surprise us. Whoever presses first decides.",
+"Mit dem nächsten Teil der Bühne lernt die Band: %s.": "With the next part of the stage the band learns: %s.",
+"Ab Zone 8 baut Fritz die Bühne aus. Dann lernt die Band zuerst: %s.": "From zone 8 on, Fritz builds up the stage. Then the band first learns: %s.",
+"Ihr habt die Noten schon dabei. Stellt euch vor die Bühne.": "You already carry the sheet music. Stand in front of the stage.",
+"Kommt mit „%s“ an der Bühne (%d Band-Sterne).": "Comes with \"%s\" at the stage (%d band stars).",
+"Oder lern es in Zone %d bei %s.": "Or learn it in zone %d from %s.",
+"Die Band kann es, ihr könnt es mitspielen.": "The band knows it, you can play along.",
+"Fritz spielt es euch vor. Zum Mitspielen lernt die Band es noch.": "Fritz plays it for you. The band still has to learn it before you can play along.",
+"Fritz hat Noten aus seiner Kiste geholt! Die Band kann jetzt auch: %s": "Fritz fetched sheet music from his box! The band can now also play: %s",
+"Tipp: Mit jedem neuen Teil der Bühne holt Fritz vier Lieder aus seiner Noten-Kiste. Danach könnt ihr sie mitspielen.": "Tip: With each new part of the stage, Fritz takes four songs out of his sheet music box. After that you can play along."
 }

@@ -17554,7 +17554,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for e in juke.lib:
 				var ent: Dictionary = e
-				var sub: String = str(ent.get("k", ""))
+				var sub: String = funktionen.waldlieder.bibliothek(str(ent.t), str(ent.get("k", "")))
 				if juke.has_file(str(ent.get("f", ""))):
 					var fp: String = juke.DIR + str(ent.f).get_file()
 					_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))

@@ -150,9 +150,10 @@ func lieder() -> Array:
 
 ## Jedes Lied hat sein eigenes Bild (art/liedbilder196.py), Lieder aus eigenen Dateien bekommen eins der Instrumente
 func lied_bild(t: String) -> String:
+	var z: int = fk.waldlieder.nummer(t)
+	if z >= 0:
+		return "lied_w%d" % z
 	var i := lieder().find(t)
-	if i >= FEST:
-		return "lied_w%d" % fk.waldlieder.gebracht()[i - FEST]
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
@@ -965,6 +966,8 @@ func lieder_liste(hinweis: String, jetzt_: int, nimm: Callable) -> void:
 	var o: Control = main.overlay_body
 	main.overlay_title.text = "WELCHES LIED?"
 	g.hinweis(o, hinweis)
+	if fk.waldlieder.vorschau() != "":
+		g.hinweis(o, fk.waldlieder.vorschau())
 	var ra: GridContainer = g.raster(o)
 	var l := lieder()
 	for i in l.size():
