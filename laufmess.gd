@@ -332,9 +332,35 @@ func selbsttest() -> Array:
 	_lauf(wo + Vector3(0, 0.05, 0), Vector3.BACK, 2.6)
 	if p.global_position.y - wo.y > 0.1:
 		f.append("gehen: läuft über eine hohe Kiste (%.2f)" % (p.global_position.y - wo.y))
+	p.global_position = wo + Vector3(0, 0.05, 0)  # wie weit springt das Bild der Figur beim Hochsteigen in einem Takt?
+	p.yaw = 0.0
+	p._update_visuals(DT)
+	var ruck := 0.0
+	var alt: float = p.global_position.y + p.model.position.y
+	for i in 100:
+		p._local_move(DT)
+		p._update_visuals(DT)
+		ruck = maxf(ruck, absf(p.global_position.y + p.model.position.y - alt))
+		alt = p.global_position.y + p.model.position.y
+	if ruck > 0.1:
+		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
+	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe
+	zaun.shape = BoxShape3D.new()
+	zaun.shape.size = Vector3(8, 1.4, 0.4)
+	zaun.position = Vector3(0, 0.7, -3.8)
+	bau.add_child(zaun)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_press("sprint")
+	p.global_position = wo + Vector3(0, 0.05, 0)
+	for i in 600:
+		p.sprung_t = p.SPRUNG_S  # hüpft die ganze Zeit dagegen
+		p._local_move(DT)
+	Input.action_release("sprint")
+	if p.global_position.z < wo.z - 3.8:
+		f.append("gehen: kommt mit Springen über den Zaun")
 	p.lauf = Vector2.ZERO
 	p.global_position = wo + Vector3(0, 0.02, 0)
-	p.yaw = 0.0
 	for i in 13:
 		p._local_move(DT)
 	if Vector2(p.velocity.x, p.velocity.z).length() < p.WALK * 0.95:
