@@ -7,6 +7,7 @@ const PLATZ := AABB(Vector3(-5.0, 0, -5.5), Vector3(10.0, 6.0, 10.5))
 const JE := 3
 const STUECKE := 6
 const GR := 1.15
+const AXT_S := 0.5              # so schnell schlägt die Axt aufs Eis
 const NACKEN := Vector3(0, 2.45, -1.15)
 const PUST_WO := Vector3(0, 0, -5.0)
 const PUST_R := 2.8
@@ -19,6 +20,7 @@ var kopf: Node3D
 var ohren: Array = []
 var ruessel: Array = []
 var leib: Node3D
+var axt_t := 0.0
 var los_n := 0                 # so viele Stücke sind hier schon ab
 var pust := -1.0
 var schuettel := 0.0
@@ -80,6 +82,10 @@ func bild(delta: float) -> void:
 			e.visible = true
 			e.transform = Transform3D(Basis().scaled(Vector3.ONE * GR), Vector3.ZERO)
 	var wach := frei()
+	axt_t = maxf(0.0, axt_t - delta)
+	if not wach and axt_t <= 0.0 and main.local_player.chopping and not target(Vector3.ZERO).is_empty():   # die Axt geht auch, nicht nur [E]
+		axt_t = AXT_S
+		will()
 	var hin := naechster()
 	if hin != Vector3.INF:
 		var w := clampf(atan2(-hin.x, -(hin.z - NACKEN.z)), -0.7, 0.7)
