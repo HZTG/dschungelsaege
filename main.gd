@@ -15211,6 +15211,8 @@ func confetti_at(pos: Vector3) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	c.material_override = mat
 	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT  # jedes Stück eine klare Farbe, gemischt wurde es grau
+	g.offsets = PackedFloat32Array([0.0, 0.33, 0.66])
 	g.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 1)])
 	c.color_initial_ramp = g
 	c.position = pos
