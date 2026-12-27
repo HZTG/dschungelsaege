@@ -324,7 +324,7 @@ static func _erlaubt(mi: Node, mn: String) -> bool:
 ## Ding (Gruppe) + Teil: Knoten, Mesh-Name aus der GLB, Größe, Mitte des Dings
 static func _name(main: Node, t: Dictionary) -> String:
 	var sz: Vector3 = (t.welt as AABB).size
-	return "[%s|%s %.1fx%.1fx%.1f @%s]" % [str(main.get_path_to(t.g)).right(40), t.name, sz.x, sz.y, sz.z, _p((t.gw as AABB).get_center())]
+	return str(t.mi.get_path()) + "[%s|%s %.1fx%.1fx%.1f @%s]" % [str(main.get_path_to(t.g)).right(40), t.name, sz.x, sz.y, sz.z, _p((t.gw as AABB).get_center())]
 
 
 static func _p(v: Vector3) -> String:
