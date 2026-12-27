@@ -495,6 +495,9 @@ func posen() -> void:
 		karten = [[IGEL, true, 6.0]]
 		await zeig.call([IGEL, FUCHS, FAULTIER], 15200.0, false)])
 	main.shot_posen.append(["bd_alle", func(): await zeig.call(range(TIERE.size()), 15200.0, true)])
+	main.shot_posen.append(["bd_tour", func():
+		await b.shot_tour()
+		await zeig.call(range(TIERE.size()), 15200.0, true)])
 	main.shot_posen.append(["bd_buch", func():
 		main.prog["banddschungel"] = {fk.ich(): [IGEL, FUCHS, PFAU, FAULTIER, KROKODIL]}
 		b.weg(main._my_id())
