@@ -72,7 +72,7 @@ func war_voll(k: String) -> void:
 
 
 func empfehlen(k: String) -> bool:
-	return sperre(k) == "" and int(stand().get("voll_" + k, -1)) == stufe(k) and main.wood_store >= holz(k)
+	return sperre(k) == "" and int(stand().get("voll_" + k, -1)) == stufe(k)
 
 
 @rpc("any_peer", "call_local", "reliable")

@@ -316,6 +316,9 @@ func _process(delta: float) -> void:
 		takt = 0.5
 		if host:
 			_entdecken()
+			if main.season >= 2 and not main.prog.get("spaet", {}).has("wd"):  # Spielstand von vor Runde 207, mitten in einer Runde
+				wenden()
+				main.sync_prog.rpc(main.prog)
 		_strom()
 		_hinweis()
 	if host:
@@ -332,6 +335,8 @@ func _process(delta: float) -> void:
 	for z in dinge:
 		if dinge[z].node:
 			dinge[z].nah(delta)
+			if z in EREIGNISSE:
+				dinge[z].wd_zeigen(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -537,6 +542,15 @@ func losfahren(z: int, sek: float) -> void:
 
 func fahrt_pos(t: float) -> Vector3:
 	return _wer(fahrt_z).fahrt(t) if _wer(fahrt_z) else main.local_player.global_position
+
+
+## Host, neue Runde: Ereignisse, die ihr schon ganz geschafft habt, gehen mit einer neuen Aufgabe wieder auf
+func wenden() -> void:
+	var wd := {}
+	for k in EREIGNISSE:
+		if dinge[k].fertig() and not dinge[k].wende().is_empty():
+			wd[str(k)] = [0, dinge[k].wd_start()]
+	main.prog.get_or_add("spaet", {})["wd"] = wd
 
 
 ## Alle, aus main.new_season: die späten Zonen sind wieder zu und rechnen nicht weiter. Wer auf Käfer oder Wal sitzt, hinge sonst dort fest

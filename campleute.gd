@@ -139,7 +139,7 @@ func hinweise() -> Array:
 		if not k in main.prog.get("schaetze", []):
 			h.append(["Neben einem gemalten Felsen liegt etwas in der Erde. Schaut euch das Bild genau an.", g.bild_pos(int(k))])
 	for z in range(1, mini(main.unlocked_zone, fk.zonenleute.LEUTE.size() - 1) + 1):
-		if not fk.zonenleute.fertig(z):
+		if not fk.zonenleute.zu_ende(z):
 			h.append(["In der Zone %s wartet %s. Geht mal hin, bevor der noch Moos ansetzt." % [main.ZONES[z].name, fk.zonenleute.LEUTE[z].n], fk.zonenleute.ort(z).p])
 	for z in range(1, mini(main.unlocked_zone, 25) + 1):
 		if not z in fk.musikanten.lieder():
