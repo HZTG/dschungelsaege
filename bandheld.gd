@@ -150,9 +150,10 @@ func lieder() -> Array:
 
 ## Jedes Lied hat sein eigenes Bild (art/liedbilder196.py), Lieder aus eigenen Dateien bekommen eins der Instrumente
 func lied_bild(t: String) -> String:
+	var z: int = fk.waldlieder.nummer(t)
+	if z >= 0:
+		return "lied_w%d" % z
 	var i := lieder().find(t)
-	if i >= FEST:
-		return "lied_w%d" % fk.waldlieder.gebracht()[i - FEST]
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
@@ -176,9 +177,7 @@ func fremd() -> bool:
 func _spiel_lied(i: int, s := 1) -> void:
 	var l := lieder()
 	if i < 0 or i >= l.size():
-		i = randi() % l.size()
-		if l[i] == lied_da[0]:
-			i = (i + 1) % l.size()
+		i = fk.bandwahl.zufall()
 	main.play_song_z.rpc(l[i], SATZ.packen(BN.laenger(_noten(i))), main._pname(s), 0)
 
 
@@ -306,12 +305,17 @@ func _host(delta: float) -> void:
 		pause_t = 0.0
 		return
 	pause_t += delta
-	if pause_t > PAUSE_S:
+	if pause_t > fk.bandwahl.frist():
 		pause_t = 0.0
-		if main.song_queue.is_empty():
-			_spiel_lied(fk.wunschabend.als_naechstes())
-		else:
-			main._start_next_song()
+		weiter()
+
+
+## Das Nächste: erst Fritz' Wunschliste, dann ein Gast vom Wunsch-Abend, sonst eine Überraschung
+func weiter(s := 1) -> void:
+	if main.song_queue.is_empty():
+		_spiel_lied(fk.wunschabend.als_naechstes(), s)
+	else:
+		main._start_next_song()
 
 
 func fuer_neue(id: int) -> void:
@@ -605,7 +609,9 @@ func _input(e: InputEvent) -> void:
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is LineEdit or fo is TextEdit:
 		return
-	if e is InputEventKey:
+	if fk.bandwahl.eingabe(e):
+		pass
+	elif e is InputEventKey:
 		var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
 		if c >= KEY_F1 and c <= KEY_F12:
 			return
@@ -798,13 +804,15 @@ func arme(p: Node) -> bool:
 				eig.visible = true
 		return false
 	var w: int = wer[p.peer_id][0]
-	if alt == null or int(alt.get_meta("w")) != w:
+	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
+	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
 		alt = _instrument(w)
 		alt.name = "BandInstrument"
-		alt.set_meta("w", w)
+		alt.set_meta("w", art)
+		fk.bandbuch.schmuck(alt, w, p.player_name)
 		p.model.add_child(alt)
 		var eig = p.model.get_node_or_null("EigeneGitarre")
 		if eig:
@@ -910,7 +918,7 @@ func _fill_platz() -> void:
 		if wahl < 0 and not laeuft:
 			wahl = fk.wunschabend.als_naechstes()
 			if wahl < 0:
-				wahl = randi() % l.size()
+				wahl = fk.bandwahl.zufall()
 		var t: String = main.juke.title if wahl < 0 else l[wahl]
 		g.kachel(o, lied_bild(t), g.GOLD, t, "Läuft gerade." if wahl < 0 else _lied_text(t), [["Lied aussuchen", true, func():
 			fenster = "lieder"
@@ -960,6 +968,8 @@ func lieder_liste(hinweis: String, jetzt_: int, nimm: Callable) -> void:
 	var o: Control = main.overlay_body
 	main.overlay_title.text = "WELCHES LIED?"
 	g.hinweis(o, hinweis)
+	if fk.waldlieder.vorschau() != "":
+		g.hinweis(o, fk.waldlieder.vorschau())
 	var ra: GridContainer = g.raster(o)
 	var l := lieder()
 	for i in l.size():

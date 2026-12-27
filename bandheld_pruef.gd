@@ -10,7 +10,7 @@ func selbsttest() -> Array:
 	var dazu := []
 	for i in range(main.juke.SONGS.size(), lieder().size()):
 		dazu.append([lieder()[i], _noten(i)])
-	for z in range(1, 26):  # Update 198
+	for z in fk.waldlieder.ALLE_LIEDER:  # Update 198 aus dem Wald, Runde 207 dazu Fritz' Shanty
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
@@ -290,6 +290,12 @@ func _zu_zweit() -> void:
 			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
 				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
 	print("BAHNZWEI %s wer=%s gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), str(gesehen), str(main.prog.get("bandheld", {}))])
+	var war := str(lied_da[0])  # Runde 207: der Gast drückt "Noch einmal", beide hören dasselbe Lied und lesen seinen Namen
+	await warte.call(1.6)
+	if not host:
+		fk.bandwahl.druecken(0)
+	await warte.call(2.4)
+	print("BAHNZWEI %s nochmal=%s Satz=%s" % ["Host" if host else "Gast", main.juke.playing and main.juke.title == war, fk.bandwahl.text])
 	await warte.call(4.0)
 	if not host:
 		req_weg.rpc_id(1)
