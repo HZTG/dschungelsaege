@@ -1938,7 +1938,6 @@ reimport: begin: (Re)Importing Assets steps: 4
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: handy.png
 	reimport: step 1: hinten.png
-	reimport: step 2: vorn.png
 	reimport: step 3: icon.png
 	reimport: step 4: Finalizing Asset Import...
 reimport: end
