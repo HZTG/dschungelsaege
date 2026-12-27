@@ -385,21 +385,36 @@ func ab_zone(t: String) -> int:
 	return z
 
 
-## Der nächste, reihum über alle, jeder Rechner merkt sich seine Stelle (cfg.tipp_nr)
-func naechster() -> String:
-	var l := passend()
-	var nr := int(main.cfg.get("tipp_nr", randi() % 1000)) + 7  # 7 Schritte weiter: nicht dreimal hintereinander dasselbe Thema
-	main.cfg["tipp_nr"] = nr
-	return l[nr % l.size()]
+## Ab welcher Zone ein Tipp gilt, egal aus welchem Modul er kommt
+func zone_von(t: String) -> int:
+	for k in TIPPS:
+		if t in TIPPS[k]:
+			return k if k is int else int(main.baustellen.BAU[k][1])
+	return ab_zone(t)
+
+
+## Der nächste. Zuerst die ungesehenen aus den letzten drei Zonen, dann die übrigen ungesehenen, dann von vorn.
+## Jeder Rechner merkt sich, was er schon gezeigt hat (cfg.tipp_da)
+func naechster(laenge := 9999) -> String:
+	var l := passend().filter(func(t): return t.length() < laenge)
+	var da: Array = main.cfg.get("tipp_da", []).duplicate()
+	var offen := l.filter(func(t): return not _kurz(t) in da)
+	if offen.is_empty():
+		da = da.filter(func(k): return not k in l.map(_kurz))
+		offen = l
+	var neu := offen.filter(func(t): return zone_von(t) > main.unlocked_zone - 3)
+	var t: String = (offen if neu.is_empty() else neu).pick_random()
+	main.cfg["tipp_da"] = da + [_kurz(t)]
+	return t
+
+
+func _kurz(t: String) -> String:
+	return t.md5_text().left(8)
 
 
 ## Das Ladebild ist nur zwei Sekunden da: dort nur kurze Sätze
 func fuers_laden() -> String:
-	for i in 20:
-		var t := naechster()
-		if t.length() < 130:
-			return t
-	return naechster()
+	return naechster(130)
 
 
 func _process(delta: float) -> void:
@@ -423,6 +438,7 @@ func selbsttest() -> Array:
 	var f := []
 	var m = main
 	var uz: int = m.unlocked_zone
+	var da: Array = m.cfg.get("tipp_da", [])
 	for k in TIPPS:
 		if k is String and not m.baustellen.BAU.has(k):
 			f.append("tipps: kein Gebäude %s" % k)
@@ -439,8 +455,17 @@ func selbsttest() -> Array:
 				f.append("tipps: Zone %d zeigt \"%s\"" % [z, t.left(60)])
 			if t.contains("%d") or not (t.begins_with("Tipp: ") or t.begins_with("Psst... ")):
 				f.append("tipps: Satz \"%s\"" % t.left(60))
+		m.cfg["tipp_da"] = []
+		var frisch := l.filter(func(t): return zone_von(t) > z - 3).size()
+		for i in l.size():
+			if (zone_von(naechster()) > z - 3) != (i < frisch):
+				f.append("tipps: Zone %d, der %d. Tipp kommt nicht in der Reihenfolge neu vor alt" % [z, i + 1])
+				break
+		if m.cfg.tipp_da.size() != l.size():
+			f.append("tipps: Zone %d wiederholt sich zu früh" % z)
 	if n[0] < 25 or n[0] >= n[1] or n[1] >= n[2] or n[2] >= n[3]:
 		f.append("tipps: Anzahl %s" % [n])
+	m.cfg["tipp_da"] = da
 	m.unlocked_zone = uz
 	print("TIPPS passend in Zone 1, 3, 8, 25: %s" % [n])
 	return f

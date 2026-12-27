@@ -276,6 +276,7 @@ static func _b198(main: Node, bild: Callable) -> void:
 		var fest := func(an: bool): main.minen2.grotten.raum[k].fest = Time.get_ticks_msec() + 60000 if an else 0
 		bild.call("grotte%d" % k, g + Vector3(-0.8, 2.2, 8.0), g + Vector3(0, 1.6, -4), fest.bind(false))
 		bild.call("grotte%d_seite" % k, g + Vector3(-6.4, 1.8, 2.0), g + Vector3(4, 1.2, -3), fest.bind(false))
+		bild.call("grotte%d_boden" % k, g + Vector3(-7.4, 1.9, 5.6), g + Vector3(-8.0, 0, -1.5), fest.bind(false))
 		bild.call("grotte%d_fest" % k, g + Vector3(0.8, 2.2, 8.0), g + Vector3(0, 2.2, -5), fest.bind(true))
 	var b: Vector3 = main.INSELN[3].pos
 	var zu: Vector3 = main._flat(main.INSELN[0].pos - b).normalized()

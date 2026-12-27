@@ -15,7 +15,7 @@ const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
-const SCHATTEN_WEIT := [22.0, 13.0]            # Runde 208: Blöcke dahinter werfen keinen Schatten (im Wald ein Viertel der Zeit), die zweite Zahl, wenn es trotzdem zu langsam ist
+const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter werfen keinen Schatten (im Wald ein Viertel der Zeit), die zweite Zahl, wenn es trotzdem zu langsam ist
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
 const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
 
