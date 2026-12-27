@@ -947,13 +947,16 @@ func req_karre_verkauf() -> void:
 	if lst.is_empty() and rid < 0:
 		return
 	var raw := 0.0
+	var riese := 0.0
 	for l in lst:
 		raw += float(l[1]) * main.market_f(int(l[0]))
 	if rid >= 0 and riesen.has(rid):
-		raw += float(riesen[rid].val) * main.market_f(int(riesen[rid].zone))
+		riese = float(riesen[rid].val) * main.market_f(int(riesen[rid].zone))
 		riese_weg.rpc(rid, true)
 	karren[s].riese = -1
-	var earned: float = main.holzhof.ankunft(s, maxi(1, lst.size()), raw * main.sell_mult(s), "karre", main._player(s).global_position if main._player(s) else main.station_pos.muehle)  # Update 105
+	var earned: float = main.holzhof.ankunft(s, lst.size(), raw * main.sell_mult(s), "karre", p.global_position) if not lst.is_empty() else 0.0  # Update 105
+	if riese > 0.0:  # einzeln: der Riesenstamm wird auch verkauft, wenn der Hebel auf EINLAGERN steht
+		earned += main.holzhof.ankunft(s, 1, riese * main.sell_mult(s), "riese", p.global_position)
 	main.money += earned
 	main._stat(s, "geld", earned)
 	main._stat(s, "holz", lst.size())
@@ -1288,6 +1291,8 @@ func neue_runde() -> void:
 		karren[pid].riese = -1
 		_karre_senden(pid)
 	karre_liste.clear()
+	main.prog["turm"] = []
+	_turm_senden()
 	for id in riesen.keys():
 		riese_weg.rpc(id, false)
 	var weg := {}

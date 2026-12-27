@@ -8645,6 +8645,9 @@ func load_game() -> void:
 	rueckgabe.laden(prog.get("frisch"))
 	if int(prog.get("waechter", 0)) > unlocked_zone + 1 and not kreativ.an:  # neue Runde von früher: da blieben alle Wächter weg
 		prog["waechter"] = unlocked_zone
+	for k in ["peer", "peer2"]:  # beim Speichern wurde noch geschnitzt: jetzt steht niemand am Bock
+		if prog.get("park", {}).get("bock", {}).has(k):
+			prog.park.bock[k] = 0
 	if season >= 2 and not prog.has("rxp"):  # mitten in einer Runde von früher: es fehlt nur, was die nächste Zone braucht
 		prog["rxp"] = runden_xp(lvl_fuer_zone(unlocked_zone))
 	if season >= 2 and not prog.has("boni0"):

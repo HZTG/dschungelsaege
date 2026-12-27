@@ -81,6 +81,9 @@ func lauf(delta: float) -> void:
 		"kommt":
 			_neu("wartet")
 		"wartet":
+			for s in sitze.keys():  # gegangen: sonst fliegt er leer
+				if main._player(s) == null:
+					sitze.erase(s)
 			_neu("flug" if not sitze.is_empty() else "heim")
 		"flug":
 			for s in sitze:
