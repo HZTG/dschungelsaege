@@ -160,8 +160,6 @@ func _rufen(s: int, i: int) -> void:
 	if i == FUCHS and stuecke(main._pname(s)).size() >= TIERE.size():
 		wer = range(TIERE.size())
 	wer = wer.filter(func(x): return not x in da)
-	if wer.is_empty():
-		return
 	var d: Dictionary = main.prog.get("banddschungel", {}).duplicate(true)
 	var neu := []
 	for p in b.wer:
@@ -172,7 +170,8 @@ func _rufen(s: int, i: int) -> void:
 	if not neu.is_empty():
 		main.prog["banddschungel"] = d
 		main.sync_prog.rpc(main.prog)
-	kommt.rpc(wer, neu)
+	if not wer.is_empty() or not neu.is_empty():
+		kommt.rpc(wer if not wer.is_empty() else [i], neu)
 
 
 ## Mit jedem Lied fängt es von vorn an
@@ -196,6 +195,7 @@ func stand(l: Array) -> void:
 ## neu: diese Spieler sehen das Tier zum ersten Mal
 @rpc("authority", "call_local", "reliable")
 func kommt(l: Array, neu: Array) -> void:
+	var frisch: bool = l.any(func(x): return not int(x) in da)
 	for x in l:
 		var i := clampi(int(x), 0, TIERE.size() - 1)
 		if not i in da:
@@ -203,6 +203,8 @@ func kommt(l: Array, neu: Array) -> void:
 	if headless or not fk.bandheld.spiele or wurzel == null:
 		return
 	var erstes: bool = main._my_id() in neu
+	if not frisch and not erstes:
+		return
 	karten.append([int(l[0]), erstes, KARTE_S])
 	main.play_sfx("fanfare" if erstes else "ping", main.drum_p, -5.0 if erstes else -3.0)
 	for i in l:
@@ -225,7 +227,7 @@ func _process(delta: float) -> void:
 	var l: RefCounted = ba.l if ba and not b.ueb else null
 	if l and not ba.fertig:
 		for i in pruefen(l, b.meine_zeit(), b.wer.get(main._my_id(), [0])[0]):
-			if not i in da:
+			if not i in da or not i in stuecke(fk.ich()):   # tanzt es schon, will ich es trotzdem kennenlernen
 				req_kommt.rpc_id(1, i)
 	if not karten.is_empty():
 		karten[0][2] -= delta
@@ -463,6 +465,10 @@ func _probe_host(f: Array) -> void:
 	_rufen(ich, 99)
 	if da != [IGEL] or stuecke(main._pname(ich)) != [IGEL]:
 		f.append("banddschungel: Igel falsch %s %s" % [da, main.prog.get("banddschungel")])
+	main.prog.erase("banddschungel")   # wer später einsteigt, lernt auch kennen, was schon tanzt
+	_rufen(ich, IGEL)
+	if da != [IGEL] or stuecke(main._pname(ich)) != [IGEL]:
+		f.append("banddschungel: Nachzügler lernt den Igel nicht kennen")
 	main.prog["banddschungel"][main._pname(ich)] = range(TIERE.size())
 	_rufen(ich, FUCHS)
 	if _einmal(da) != TIERE.size() or da.size() != TIERE.size():

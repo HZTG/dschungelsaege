@@ -304,45 +304,6 @@ func _lauf() -> void:
 				await get_tree().process_frame
 				ruf += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("MESSBAND %s aufrufe=%d dreiecke=%d" % [l[0], ruf / TAKTE, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
-			#TMP
-			var vp := get_viewport().get_viewport_rid()
-			var bd: Node = main.funktionen.banddschungel
-			for art in ["wie es ist", "alle Tiere", "ohne Publikum"]:
-				bd.wurzel.visible = art != "ohne Publikum"
-				bd.da = range(12) if art == "alle Tiere" else []
-				await _warte(1.5)
-				var z := []
-				for ty in 3:
-					z.append(RenderingServer.viewport_get_render_info(vp, ty, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
-				print("MESSBAND %s: Bild %d, Schatten %d, Anzeige %d, alles %d" % [art, z[0], z[1], z[2], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-			var gr := {}
-			for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
-				if g.layers & held.ruhe.saal.BIT and g.is_visible_in_tree():
-					var n: Node = g
-					while n.get_parent() != main and n.get_parent() != main.dorf.anker and n.get_parent() != null and n.get_parent().get_parent() != null:
-						n = n.get_parent()
-					var fl := 1
-					if g is MeshInstance3D and g.mesh:
-						fl = g.mesh.get_surface_count()
-					var k := "%s %s" % [n.name, n.get_script().resource_path.get_file() if n.get_script() else ""]
-					gr[k] = [gr.get(k, [0, 0, 0])[0] + 1, gr.get(k, [0, 0, 0])[1] + fl, main.dorf.anker_xf().affine_inverse() * n.global_position if n is Node3D else 0]
-			for k in gr.keys():
-				if gr[k][1] < 14:
-					gr.erase(k)
-			for top in main.get_children():
-				if top is Node3D:
-					for ch in top.get_children():
-						var su := 0
-						for g in ch.find_children("*", "MeshInstance3D", true, false) + ([ch] if ch is MeshInstance3D else []):
-							if g.layers & held.ruhe.saal.BIT and g.is_visible_in_tree() and g.mesh:
-								su += g.mesh.get_surface_count()
-						if su > 1:
-							print("MESSKIND %s / %s %s %d  %s" % [top.name, ch.name, ch.get_script().resource_path.get_file() if ch.get_script() else "", su, main.dorf.anker_xf().affine_inverse() * ch.global_position if ch is Node3D else ""])
-			var ks := gr.keys()
-			ks.sort_custom(func(x, y): return gr[x][1] > gr[y][1])
-			for k in ks.slice(0, 45):
-				print("MESSTEIL %s %s" % [k, gr[k]])
-			#TMPENDE
 			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
 		get_viewport().disable_3d = true
 		if main.mobile:
