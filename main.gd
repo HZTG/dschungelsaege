@@ -10158,6 +10158,8 @@ func neue_runde_los() -> void:
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	draussen.megawelt.neue_runde()
 	funktionen.kapitel.neue_runde()
+	draussen.spaet.wenden()
+	funktionen.zonenleute.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	_ensure_auftraege()
