@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 209
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 221893  ms: 9327
-Welt gebaut in 17342 ms
+Bäume: 221893  ms: 11429
+Welt gebaut in 22092 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9980' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9981' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -581,9 +581,10 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=23404 lade_ms=15832 speicher=527 MB hoechstens=532 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_stand spiel
+SNAP gitarre_stand
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -624,6 +625,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_buehne spiel
+SNAP gitarre_buehne
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -670,6 +673,10 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_ich0 spiel
+SNAP gitarre_ich0
+FINGER fertig gitarre_ich1 spiel
+SNAP gitarre_ich1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -722,6 +729,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_vorn spiel
+SNAP gitarre_vorn
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -734,6 +743,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_links spiel
+SNAP gitarre_links
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -742,10 +753,18 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_rechts spiel
+SNAP gitarre_rechts
+FINGER fertig gitarre_laufen spiel
+SNAP gitarre_laufen
+FINGER fertig gitarre_ruecken spiel
+SNAP gitarre_ruecken
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig gitarre_holz spiel
+SNAP gitarre_holz
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -756,6 +775,22 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER touch gitarre_fenster: Spielen [P: (263.8889, 1281.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (939.8889, 1060.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (601.8889, 1071.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (263.8889, 1060.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (939.8889, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (601.8889, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (263.8889, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (264.0, 1281.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (940.0, 1060.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (602.0, 1071.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (264.0, 1060.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (940.0, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (602.0, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER touch gitarre_fenster: Spielen [P: (264.0, 810.0), S: (206.0, 96.0)] ragt aus dem Bild
+FINGER fertig gitarre_fenster fenster
+SNAP gitarre_fenster
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -804,6 +839,10 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FINGER fertig band_ronny spiel
+SNAP band_ronny
+FINGER fertig band_bongo spiel
+SNAP band_bongo
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -812,177 +851,15 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_mitte q2 aufrufe=738 dreiecke=678528 objekte=1046 knoten=16325 skript_ms=246.5 speicher=620 bildspeicher=323 texturen=168
-MESSANTEIL camp_mitte q2 welt=659/489227 schatten=0/180481 durchsichtig=36 bedeckt=0.06 (in Tausendstel) Ruhmeshalle/@Label3D 14, @Node3D@2624/station_teich/@MeshInstance 13, Halle/@Node3D@60/@MeshInstance3D 9, Leben/EntenSockel/@Label3D 7, BuehnenAnker/KonzertBogen/@Label3D 6, Halle/@Node3D@60/@Label3D 3, Koehlerplatz/@CPUParticles3D 3, CampPlatz/@Node3D@10526/@Label3D 3, @Node3D@2624/station_schmiede/@CPUPartic 3, Museum/@Node3D@5852/Glas 2
-MESSDREIECK camp_mitte q2 Netz bis 154 m 146807, Wald Laub 999 m 82212, Netz bis 84 m 33776, Netz bis 64 m 30894, welt149:ZaunFabrik 100 m 22344, Netz bis 32 m 18506, Wald Rinde 999 m 13950, Netz bis 266 m 13680, stationen2:Schmiede 20 m 12092, Netz bis 0 m 11604, CampDeko_spass_ 10162, CampDeko_handwerk_ 8408, Taverne/@Node3D@6131/@Node3D 6944, saegewerk:Saegewerk 20 m 6100, Netz bis 136 m 5994, teich:Teich 60 m 5736, Wegrand_gras_spass_0_- 5616, Wegrand_gras_handwerk_0_ 5343, welt149:Band 80 m 4992, Lichterketten 4572, Pflanzen 4112, Wegrand_gras_spass_1_- 3783, Tor3_0/@MeshInstance3D 3764, Laternen_handwerk 3360, Spaet3/@Node3D@17614/@MeshIn 3187, blickfang:Holzlaster 120 m 3060, Eck1/@MeshInstance3D 2986, Laternen_spass 2760, Wegrand_gelb_spass 2628, Wegrand_gelb_handwerk 2628
-MESSRUF camp_mitte Netze 229 Flächen: bis 154  cull_disabled, diffuse_lambert_wrap, specular_disabled 86, bis 64  cull_disabled, diffuse_lambert_wrap, specular_disabled 33, bis 32  cull_disabled, diffuse_lambert_wrap, specular_disabled 15, bis 84  cull_disabled, diffuse_lambert_wrap, specular_disabled 14, bis 154  cull_back, diffuse_lambert_wrap, specular_disabled 10, bis 84  cull_back, diffuse_burley, specular_disabled 10, bis 266  cull_disabled, diffuse_lambert_wrap, specular_disabled 9, bis 64  cull_back, diffuse_lambert_wrap, specular_disabled 8, bis 136  cull_disabled, diffuse_lambert_wrap, specular_disabled 6, bis 0  cull_disabled, diffuse_lambert_wrap, specular_disabled 6, bis 154  cull_back, diffuse_burley, specular_disabled 4, bis 154  cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx 4, bis 84  cull_back, diffuse_burley, specular_schlick_ggx 3, bis 84  cull_back, diffuse_lambert_wrap, specular_disabled 3, bis 32  cull_back, diffuse_burley, specular_disabled 3, bis 364  cull_disabled, diffuse_lambert_wrap, specular_disabled 2, bis 32  cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx 2, bis 32  cull_back, diffuse_lambert_wrap, specular_disabled 2, bis 64  cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx 2, bis 32  cull_back, diffuse_burley, specular_schlick_ggx 1, bis 0  cull_back, diffuse_lambert_wrap, specular_disabled 1, bis 64  cull_back, diffuse_burley, specular_schlick_ggx 1, bis 64  cull_back, diffuse_burley, specular_disabled 1, bis 136  cull_back, diffuse_burley, specular_disabled 1, bis 136  cull_back, diffuse_lambert_wrap, specular_disabled 1, bis 126  cull_disabled, diffuse_lambert_wrap, specular_disabled 1
-MESSRUF camp_mitte Arten MeshInstance3D 175, MultiMeshInstance3D 77, Label3D 46, CPUParticles3D 5 | Halle<halle.gd 21, Ruhmeshalle 16, @Node3D 9, :KroneBambusWeit 7, :KroneRundWeit 7, Museum:Fund_schuh 6, Halle:Knopf0<halle.gd 6, :Band 6, :StammBambusWeit 6, station_schmiede 5, :Holzlaster 5, Rangtafel:PokalBaum_Gold 4, :KroneTanneWeit 4, :StammWurzelWeit 4, CampDeko_handwerk_ 4, CampDeko_spass_ 4, :BuschWeit 3, Laternen_handwerk 3, Rangtafel:PokalAxt_Gold 3, Rangtafel:PokalAxt_Bronze 3, Rangtafel:PokalAxt_Silber 3, Laternen_spass 3, :ZaunFabrik 3, EntenSockel<entensockel.gd 3, Rangtafel:PokalCup_Bronze 2, Rangtafel:PokalBaum_Bronze 2, Rangtafel:PokalBaum_Silber 2, station_muehle 2, Rangtafel:PokalBlatt_Gold 2, Rangtafel:PokalKrone_Bronze 2, Rangtafel:PokalKrone_Silber 2, Rangtafel:PokalKrone_Gold 2, Rangtafel:PokalBlatt_Silber 2, Rangtafel:PokalCup_Gold 2, Glas:VitrineGlas 2, Uebungsstamm 2, :WArm 2, Schilder 2, Spaet:Bein 2, KreisLaub 2, CampPlatz 2, Wegrand_gras_handwerk_0_ 2, Wegrand_gras_spass_0_- 2, :Gras 2, Lichterketten 2, station_werkbank:WbP0_0 2, station_erfinder:ArmL 2, station_erfinder:ArmR 2, :AffeArmL 2, :AffeArmR 2, :AffeSchwanz 2, Rangtafel 2, Eck:EchoKiefer 2, CampName 2, :RosiSchnabel 2, Gerda:Gans 1, Kreis_truhe 1, :Kunde1 1, Kreis_muehle 1, Spaet:Schaedel 1, :Kunde5 1, Spieluhr:UhrKasten 1, WolkenMaschine 1, RiesenElefant:ElefantLeib 1, RiesenElefant:ElefantKopf 1, @MeshInstance3D 1, :SAxt2<player.gd 1, <player.gd 1, :FarnWeit 1, :FelsWeit 1, :MargeriteWeit 1, :SchoesslingeWeit 1, Spaet:Tafel 1, RiesenElefant:Wasserfass 1, :Schild 1, WolkenMaschine:WolkenKessel 1, Spieluhr:UhrDeckel 1, Tor3_:TorBruecke 1, Spieluhr:UhrScheibe 1, Spieluhr:UhrKurbel 1, Eck:EchoR 1, Eck:EchoL 1, :Kunde4 1, Spieluhr 1, Karre:Schubkarre 1, Wunsch_elefant:Wunschbrett 1, Eck:Hohl 1, Spaet:Boden 1, :Kunde2 1, Spaet:Rueckgrat 1
-MESSRUF camp_mitte Anzeige 79 @CanvasLayer@9815/@Control@9816 Control 54, TouchEbene/@Control@10124 touch.gd 25, @Control@9816/@Label@9843 Label 2
-MESSHUD camp_mitte hinweis 1486, m_update_price_board 328, m_update_hud 235, _ziel_tick 218, m_server_tick 96, _blick_namen 57, m_band_anim 48, m_mine_tick 41, mmoney_mult 36, m_update_daylight 31, m_stream_chunks 30, affen 21, lampen 20, m_altar_tick 11, m_local_auto 11, m_heat_tick 7, schriftbreite 6, mbag_cap 5, _geld_tick 4, _ruhig_tick 3, m_geheim_tick 3, m_koenig_anim 3, m_clock 2, m_animate_sloth 2, m_update_bodies 2, m_footprints_tick 1, m_camp2_tick 1, _pill_tick 1, m_build_tick 0, m_build_bar_tick 0, mis_night 0, _ring_tick 0, mmill_mult 0, m_feuer_flackern 0, _erklaeren 0, _code_zeile 0, m_update_goal 0, m_workers_visual 0, m_parrot_visuals 0, m_fish_tick 0
-MESSSKRIPT camp_mitte us=3241 main.gd 962, netze.gd 244, hud2.gd 180, kreise.gd 94, spaetzonen.gd 90, schrift.gd 78, dorf.gd 74, taverne.gd 62, wettbewerb.gd 58, ecken.gd 48, leben.gd 45, helfermarkt.gd 40, koehlerei.gd 40, camptiere.gd 39, waldzonen.gd 37, posten.gd 36, zonenleute.gd 31, kunden.gd 30, bauwerk.gd 30, tutorial.gd 26, talentbaum.gd 26, meldungen.gd 25, feierabend.gd 24, halle.gd 23, affen.gd 22, schleichen.gd 21, zonen.gd 21, campmusik.gd 21, welt2.gd 21, holz2.gd 20
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_rand q2 aufrufe=1045 dreiecke=1074539 objekte=1261 knoten=16384 skript_ms=308.5 speicher=622 bildspeicher=330 texturen=168
-MESSANTEIL camp_rand q2 welt=964/753657 schatten=0/312156 durchsichtig=34 bedeckt=0.33 (in Tausendstel) @Node3D@10459/@MeshInstance3D QuadMesh (7.2, 28.3, 9.900001)  129, @Node3D@10459/@MeshInstance3D QuadMesh (5.2, 28.6, 11.9)  128, @Node3D@2624/station_huette/@Label3D 34, Kreis_muehle/@MeshInstance3D 11, Klausi/RekordTafel/@Label3D 5, @Node3D@2624/station_muehle/@Node3D 3, @Node3D@2624/station_schmiede/@CPUPartic 3, @Node3D@2624/station_huette/StDeko/Wand/ 3, CampPlatz/@Node3D@10614/@Label3D 2, CampPlatz/@Node3D@10603/@Label3D 2
-MESSDREIECK camp_rand q2 Netz bis 154 m 255917, Netz bis 84 m 50098, Netz bis 64 m 25545, Netz bis 0 m 18162, Netz bis 266 m 15516, Netz bis 136 m 13764, Netz bis 32 m 13423, stationen2:Schmiede 40 m 12092, CampDeko_spass_ 10162, CampDeko_handel_ 9872, CampDeko_wohnen_ 8492, CampDeko_handwerk_ 8408, welt149:ZaunFabrik 100 m 7448, saegewerk:Saegewerk 40 m 6100, welt149:ZaunHain 100 m 5768, welt149:ZaunHain 80 m 5768, teich:Teich 100 m 5736, Wegrand_gras_handel_-1_ 5577, Wegrand_gras_handwerk_0_ 5343, WunderGarten/@MeshInstance3D 4655, Lichterketten 4572, Tor3_4/@MeshInstance3D 3764, Wegrand_gelb_wohnen 3504, Laternen_handwerk 3360, Laternen_handel 3240, Spaet3/@Node3D@17614/@MeshIn 3187, blickfang:Holzlaster 140 m 3060, Eck1/@MeshInstance3D 2986, Karussell/@MeshInstance3D 2985, MegaFern 2926
-MESSRUF camp_rand Netze 352 Flächen: bis 154  cull_disabled, diffuse_lambert_wrap, specular_disabled 182, bis 84  cull_disabled, diffuse_lambert_wrap, specular_disabled 34, bis 64  cull_disabled, diffuse_lambert_wrap, specular_disabled 24, bis 154  cull_back, diffuse_lambert_wrap, specular_disabled 14, bis 84  cull_back, diffuse_burley, specular_disabled 13, bis 266  cull_disabled, diffuse_lambert_wrap, specular_disabled 12, bis 0  cull_disabled, diffuse_lambert_wrap, specular_disabled 9, bis 154  cull_back, diffuse_burley, specular_disabled 8, bis 154  cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx 8, bis 136  cull_disabled, diffuse_lambert_wrap, specular_disabled 7, bis 64  cull_back, diffuse_lambert_wrap, specular_disabled 6, bis 84  cull_back, diffuse_burley, specular_schlick_ggx 6, bis 32  cull_back, diffuse_burley, specular_schlick_ggx 5, bis 84  cull_back, diffuse_lambert_wrap, specular_disabled 5, bis 64  cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx 4, bis 32  cull_back, diffuse_lambert_wrap, specular_disabled 3, bis 32  cull_disabled, diffuse_lambert_wrap, specular_disabled 3, bis 364  cull_disabled, diffuse_lambert_wrap, specular_disabled 3, bis 32  cull_back, diffuse_burley, specular_disabled 1, bis 32  cull_disabled, diffuse_burley, specular_schlick_ggx 1, bis 0  cull_back, diffuse_lambert_wrap, specular_disabled 1, bis 64  cull_back, diffuse_burley, specular_schlick_ggx 1, bis 136  cull_back, diffuse_burley, specular_disabled 1, bis 126  cull_disabled, diffuse_lambert_wrap, specular_disabled 1
-MESSRUF camp_rand Arten MeshInstance3D 199, MultiMeshInstance3D 57, Label3D 25, CPUParticles3D 9, GPUParticles3D 1 | :Schiff 7, Flohmarkt:AffeArmR 6, Flohmarkt:AffeArmL 6, @Node3D 6, CampPlatz 6, station_muehle 6, :Holzlaster 5, RekordTafel 5, Wegweiser_p:WegPfosten 4, CampDeko_spass_ 4, KaraWarten:KaraPfahl 4, KreisLaub 4, CampDeko_wohnen_ 4, CampDeko_handel_ 4, CampDeko_handwerk_ 4, @Label3D 4, Laternen_handel 3, Flohmarkt:AffeKopf 3, Laternen_spass 3, KaraWarten:KaraWimpel 3, Laternen_wohnen 3, Laternen_handwerk 3, Posten:PostenBauplatz 3, Gaertnerei:BhSchaukel 2, Glas:VitrineGlas 2, Lesepult 2, BewerberBank:Helfer5 2, DuellPlatz:AffeArmL 2, DuellPlatz:AffeArmR 2, gesicht:Gesicht4_froh 2, DuellPlatz:ArmL 2, DuellPlatz:ArmR 2, Flohmarkt:Hut_saeger 2, Tiere:Ameise<tiere.gd 2, Leben:Ente<leben.gd 2, Flohmarkt:Hut_pflanzer 2, VorherHeute 2, Kasimir:AffeArmR 2, Lichterketten 2, @CPUParticles3D 2, :ZaunHain 2, Kasimir:AffeArmL 2, :Gras 2, Spaet:Bein 2, Eck:EchoKiefer 2, Wegrand_gras_handwerk_0_ 2, station_schmiede 2, Kasimir:AffeSchwanz 2, Kasimir:AffeBeinR 2, Kreis_muehle 2, Wegrand_gras_handel_-1_ 2, BuehnenAnker 2, Grundstueck 2, Kasimir:AffeBeinL 2, @MultiMeshInstance3D 2, HolzKurs 2, Schilder 2, :Trieb 2, :StammBambusWeit 1, :KroneBambusWeit 1, BewerberBank:Helfer4 1, Kreis_truhe 1, Kreis_hof 1, MegaFern:MegaFern 1, :SAxt2<player.gd 1, <player.gd 1, :ZaunFabrik 1, CampFahnen 1, Wegrand_weiss_wohnen 1, Wegrand_steinA_handwerk 1, Wegrand_rosa_handwerk 1, Wegrand_steinB_wohnen 1, SeifenWanne:SeifenRing 1, Spieluhr:UhrKasten 1, Spieluhr:UhrScheibe 1, Spieluhr:UhrDeckel 1, Eck:TuerBaum 1, Kreis_auktion 1, Wunsch_tanzboden:Wunschbrett 1, BlattLaube:Laube 1, BlattLaube:Riesenblatt0 1, BlattLaube:Riesenblatt1 1, Spaet:Boden 1, Spaet:Rueckgrat 1, Spaet:Rippe3 1, Spaet:Rippe4 1, Spaet:Schaedel 1, Spaet:Tafel 1, :Schild 1, Tor3_:TorBruecke 1
-MESSRUF camp_rand Anzeige 81 @CanvasLayer@9815/@Control@9816 Control 56, TouchEbene/@Control@10124 touch.gd 25, @Control@9816/@Label@9843 Label -3, @Control@9816/@Label@9831 Label -5, @Control@9816/@Label@9836 Label -5, @Control@9816/@Control@9837 Control -5, @Control@9816/@Control@9842 Control -5, @Control@9816/@GridContainer@10665 GridContainer -5, @Control@9816/@Control@11870 Control -5, @Control@9816/Meldung PanelContainer -5
-MESSHUD camp_rand hinweis 1382, m_update_price_board 319, m_update_hud 218, _ziel_tick 209, m_server_tick 107, _blick_namen 49, m_band_anim 45, m_mine_tick 38, mmoney_mult 34, m_update_daylight 30, m_stream_chunks 29, affen 20, lampen 15, m_local_auto 15, m_heat_tick 7, mbag_cap 5, m_animate_ship 4, m_koenig_anim 3, m_squirrels_tick 3, m_geheim_tick 3, _geld_tick 3, _ruhig_tick 3, m_clock 2, m_update_bodies 2, schriftbreite 1, m_animate_sloth 1, _pill_tick 1, m_footprints_tick 1, m_camp2_tick 1, _code_zeile 0, _erklaeren 0, _ring_tick 0, m_feuer_flackern 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, m_altar_tick 0, m_workers_visual 0, mmill_mult 0, m_parrot_visuals 0
-MESSSKRIPT camp_rand us=3387 main.gd 999, netze.gd 231, hud2.gd 186, meinbaum.gd 108, kreise.gd 86, spaetzonen.gd 84, welt3.gd 68, schrift.gd 65, dorf.gd 60, wettbewerb.gd 51, ecken.gd 46, minicamp.gd 45, leben.gd 44, koehlerei.gd 38, camptiere.gd 38, helfermarkt.gd 36, waldzonen.gd 35, posten.gd 35, feste.gd 35, zonenleute.gd 30, bauwerk.gd 30, tutorial.gd 28, kunden.gd 27, feierabend.gd 24, holz2.gd 24, talentbaum.gd 24, halle.gd 23, meldungen.gd 23, schleichen.gd 22, zonen.gd 21
-MESS ende hoechstens=696 MB
-SNAP mess
+FINGER fertig band_pause spiel
+SNAP band_pause
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 5 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 28 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 36 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 17 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 19 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 105: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
@@ -1009,13 +886,17 @@ ERROR: Texture with GL ID of 209: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 189: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 608: leaked 63 bytes.
+ERROR: Texture with GL ID of 378: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 609: leaked 63 bytes.
+ERROR: Texture with GL ID of 379: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 610: leaked 63 bytes.
+ERROR: Texture with GL ID of 528: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 611: leaked 63 bytes.
+ERROR: Texture with GL ID of 529: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 530: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 531: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -1027,4 +908,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=304
+FERTIG code=0 sekunden=273
