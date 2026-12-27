@@ -4,7 +4,7 @@ extends Node
 ## Druckt SCHALTER-Zeilen und legt je Bild-Schalter snap_schalter_NAME.png ab: links vorher, rechts nachher.
 
 ## [Name, Wert davor, Wert danach, nur "pc" oder "handy" ("" = beide), Ausschnitt des Bildes, auf den es ankommt (sonst das ganze)]
-const BILDER := [["view", 60.0, 300.0, "pc"], ["fov", 60.0, 100.0, ""], ["pixel", 0, 3, ""], ["schaerfe", 100.0, 50.0, "pc"], ["quality", 2, 0, ""],
+const BILDER := [["view", 60.0, 300.0, "pc"], ["fov", 60.0, 100.0, ""], ["pixel", 0, 3, ""], ["quality", 2, 0, ""],
 	["hud", 0.7, 1.4, ""], ["kompass", 0.8, 2.0, "", Rect2(0.2, 0, 0.6, 0.08)], ["farb", 0, 2, ""], ["minikarte", true, false, "pc", Rect2(0.86, 0.76, 0.13, 0.22)], ["show_fps", false, true, "pc", Rect2(0.85, 0.01, 0.12, 0.05)], ["knopf", 80.0, 130.0, "handy"], ["zoom", 2.5, 8.0, ""]]
 const WARTE := 2.5
 const MAL := 1.5
@@ -27,7 +27,7 @@ func _ready() -> void:
 	p.position = main._polar(1, 1.0, 0.5) + Vector3.UP  # im Wald laufen keine Tiere durchs Bild
 	var weg_v: Vector3 = p.position - main.CENTER
 	p.yaw = atan2(-weg_v.x, -weg_v.z)
-	await _s(3.0)
+	await _s(8.0)
 	for b in BILDER:
 		if b[3] != "" and (b[3] == "handy") != main.mobile:
 			continue
@@ -49,6 +49,15 @@ func _ready() -> void:
 		beide.blit_rect(z, Rect2i(Vector2i.ZERO, a.get_size()), Vector2i(a.get_width(), 0))
 		beide.save_png("user://snap_schalter_%s.png" % b[0])
 		main._set_cfg(b[0], main.cfg_anfang[b[0]])
+	if not main.mobile:  # weniger Auflösung sieht man an den feinen Kanten, nicht an den Farben
+		if not p.first_person:
+			p.toggle_view()
+		var fein := []
+		for w in [100.0, 50.0, 100.0]:
+			main._set_cfg("schaerfe", w)
+			await _s(WARTE)
+			fein.append(_kanten(await _foto()))
+		_sag("schaerfe", fein[1] < minf(fein[0], fein[2]) * 0.9, "feine Kanten %.4f, bei 50 %%: %.4f, wieder 100 %%: %.4f" % fein)
 	for k in ["vol", "sfx"]:
 		main.cfg.musik = 0.0
 		var laut := []
@@ -116,9 +125,18 @@ func _anders(a: Image, b: Image, wo: Rect2) -> float:
 	return float(a.get_region(r).compute_image_metrics(b.get_region(r), false).mean) / 255.0
 
 
+## Was beim halb so großen Bild verloren geht
+func _kanten(im: Image) -> float:
+	var mitte := im.get_region(Rect2i(Vector2(im.get_size()) * Vector2(0.15, 0.3), Vector2(im.get_size()) * Vector2(0.6, 0.45)))
+	var grob := mitte.duplicate() as Image
+	grob.resize(mitte.get_width() / 2, mitte.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+	grob.resize(mitte.get_width(), mitte.get_height(), Image.INTERPOLATE_BILINEAR)
+	return float(mitte.compute_image_metrics(grob, false).mean) / 255.0
+
+
 func _pegel() -> float:
 	var hoch := -200.0
-	var lang: Array = main.sfx.keys().filter(func(k): return not k in main.UMGEBUNG and not k.begins_with("bett_") and not k.begins_with("l_"))
+	var lang: Array = main.sfx.keys().filter(func(k): return not k in main.UMGEBUNG and not k.begins_with("bett_") and not k.begins_with("l_") and main.sfx[k].get_length() < 1.5)
 	lang.sort_custom(func(a, b): return main.sfx[a].get_length() > main.sfx[b].get_length())  # kurze Töne sind vorbei, bevor ein langsames Bild hinhört
 	for i in 5:
 		main.play_sfx(lang[i], null, 10.0)
