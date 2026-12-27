@@ -194,6 +194,7 @@ func posen() -> void:
 		_vor(ma._my_id(), 1500.0)
 		anzeige.wort("Perfekt!", 0)])
 	ma.shot_posen.append(["bh_harz", func():
+		ma.prog["bandbuch"] = {"s": {fk.ich(): [0, 1, 2, 4, 6]}}  # Runde 209: Schmuck auf dem Punkte-Brett
 		bild_t = 15200.0
 		_vor(ma._my_id(), bild_t)
 		var l: RefCounted = bahnen[ma._my_id()].l

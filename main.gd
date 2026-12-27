@@ -18986,7 +18986,11 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	var me: Vector3 = local_player.global_position
-	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
+	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)]]
+	if unlocked_zone >= 20:  # Runde 209: vorher kommt da niemand hin
+		marks.append([mega_pos(), "Mega", Color(1, 0.4, 0.3)])
+	if unlocked_zone >= VULKAN_ZONE:
+		marks.append([VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)])
 	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
 		marks.clear()
 	var mb = meinbaum.mein_pos() if meinbaum else null
