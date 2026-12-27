@@ -70,6 +70,7 @@ func fuellen(o: VBoxContainer) -> void:
 	var grid := GridContainer.new()
 	var feld := FELD_HANDY if main.mobile else FELD
 	grid.columns = int((g.BREITE - 104.0 + ABSTAND) / (feld + ABSTAND))
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("h_separation", ABSTAND)
 	grid.add_theme_constant_override("v_separation", ABSTAND)
 	main._card(o).add_child(grid)
@@ -145,7 +146,7 @@ func zeigen(key: String) -> void:
 	bild.self_modulate = Color.WHITE
 	if not rand.has(key):
 		bild.texture = main.icon_tex("f_buch")
-		name_.text = "Tippe auf ein Bild" if main.mobile else "Zeig mit der Maus auf ein Bild"
+		name_.text = "Such dir unten ein Bild aus"
 		satz.text = "Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (main.book_bonus() * 2)
 		return
 	_rand(key, true)
