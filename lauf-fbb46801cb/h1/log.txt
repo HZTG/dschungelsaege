@@ -1,0 +1,109 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 207
+Bäume: 221893  ms: 7149
+Welt gebaut in 15308 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8625' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8626' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8676' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8677' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8678' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8679' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8680' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8675' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.01 Std Zone 1: Bau schmiede (nach 1 min)
+SIMBOT NEU 0.01 Std Zone 1: Bau lager (nach 0 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 3 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT NEU 0.13 Std Zone 1: Bau rucksack (nach 4 min)
+SIMBOT NEU 0.13 Std Zone 1: Bau muehle (nach 0 min)
+SIMBOT GELD 0.17 Std Zone 1: 195 da, 14 Wünsche, der billigste 70, Level fehlt 1
+SIMBOT NEU 0.19 Std Zone 1: Holzlager 1 (nach 3 min)
+SIMBOT NEU 0.19 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT NEU 0.22 Std Zone 1: Bau erfinder (nach 2 min)
+SIMBOT NEU 0.25 Std Zone 1: Upgrade Schneller Schwung (nach 2 min)
+SIMBOT NEU 0.28 Std Zone 1: Bau werkstatt (nach 2 min)
+SIMBOT GELD 0.33 Std Zone 1: 293 da, 12 Wünsche, der billigste 600, Level fehlt 1
+SIMBOT NEU 0.38 Std Zone 1: Hecke (nach 6 min)
+SIMBOT NEU 0.40 Std Zone 1: Hecke (nach 1 min)
+SIMBOT NEU 0.49 Std Zone 2: Hecke (nach 5 min)
+SIMBOT NEU 0.49 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.49 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.49 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT GELD 0.50 Std Zone 2: 629 da, 19 Wünsche, der billigste 460, Level fehlt 2
+SIMBOT NEU 0.53 Std Zone 2: karre 1 (nach 2 min)
+SIMBOT NEU 0.57 Std Zone 2: Bau holzhof (nach 3 min)
+SIMBOT NEU 0.57 Std Zone 2: Stahlaxt (nach 0 min)
+SIMBOT NEU 0.59 Std Zone 2: Upgrade Lernfähig (nach 1 min)
+SIMBOT NEU 0.61 Std Zone 2: Upgrade Sprungfedern (nach 1 min)
+SIMBOT GELD 0.67 Std Zone 2: 1.43 K da, 20 Wünsche, der billigste 900, Level fehlt 1
+SIMBOT NEU 0.67 Std Zone 2: Ausbau werkbank 1 (nach 3 min)
+SIMBOT NEU 0.67 Std Zone 2: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT NEU 0.73 Std Zone 2: Bau platz (nach 4 min)
+SIMBOT NEU 0.75 Std Zone 2: Reihe ringe (nach 1 min)
+SIMBOT NEU 0.80 Std Zone 2: Ausbau muehle 1 (nach 3 min)
+SIMBOT NEU 0.80 Std Zone 2: Upgrade Lange Wirkung (nach 0 min)
+SIMBOT GELD 0.83 Std Zone 2: 642 da, 20 Wünsche, der billigste 1.38 K, Level fehlt 1
+SIMBOT NEU 0.88 Std Zone 2: Bau huette (nach 5 min)
+SIMBOT NEU 0.94 Std Zone 2: Ausbau huette 1 (nach 3 min)
+SIMBOT NEU 0.96 Std Zone 2: Ausbau rucksack 1 (nach 2 min)
+SIMBOT NEU 1.00 Std Zone 2: Upgrade Wucht-Treffer (nach 2 min)
+SIMBOT NEU 1.00 Std Zone 2: Upgrade Rückenwind (nach 0 min)
+SIMBOT GELD 1.00 Std Zone 2: 1.05 K da, 26 Wünsche, der billigste 1.53 K, Level fehlt 1
+SIMBOT axt=Selten z2 +2
+SIMBOT h=1 zone=2 lvl=2 geld=1.05 K werkzeug=5 Stahlaxt rucksack=29 muehle=6 helfer=3 baeume=402 schlaege/baum=4.7 verkauf/min=415 sonst/min=334
+SIMBOT VERDIENT h=1 gesamt=22755 preis1=37.28
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=0.6 verkauf/min=415 sonst/min=334 anteil=0.1% ["faeller L1", "faeller L3", "fahrer L1"]
+SIMBOT HACKZEIT h=1 zone=2 1.95 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=10 wetz=0 fest=1.73 kraft=3 faeller=10 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.08, Bäume mal 1.60
+MESS alt 1.272 neu 1.286 max alt 2.23 neu 2.13
+SIMBOT SONST h=1 6x 2.00 K, 4x 700, 1x 1.50 K, 2x 350, 1x 600, 1x 450
+SIMBOT TECHNIK h=1 knoten=10381 verwaist=1 objekte=26213 dateien=5620 speicher=437.4 MB stand=12 KB in 1.4 ms
+SIMBOT NEU 1.00 Std Zone 2: Ende der Messung (nach 0 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 3.37129890441751, 2: 5.24833326783884 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 5.21225950097064, 2: 4.34044645545742 }
+SIMBOT LEER Zone 1: 6 min zwischen Bau werkstatt und Hecke
+SIMBOT LEER Zone 2: 5 min zwischen Hecke und Hecke
+SIMBOT RUNDE 1 WEG z2 0.5 Mega-Baum steht nach 1.0 Std
+SIMBOT RUNDE 1 INHALT Kapitel 0, Wächter <null>, Szenen 0, Leute fertig 0, Ereignisse <null>, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT STAND 1 12380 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
+SIMBOT KAUFPAUSE Zone 1: 4 min bis Bau rucksack
+SIMBOT KAUFPAUSE Zone 2: 18 min bis Bau holzhof
+SIMBOT WUNDER 0 von 12 wach, Bäume {  }
+SIMBOT MELDUNGEN je 10 min: [10, 11, 8, 16, 7, 12, 0]
+SIMBOT WEG z2 0.5 
+SIMBOT ERFOLGE 3 von 19, offen: baum1k, baum10k, boss1, zone3, zone6, zone10, mio, mrd, blatt, licht5, seiten, helfer20, basis3, team, kapi, mega
+SIMBOT ende nach 1.0 Std (8709 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 26 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=145
