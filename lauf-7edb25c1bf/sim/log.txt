@@ -1,0 +1,124 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 207
+Bäume: 221893  ms: 6989
+Welt gebaut in 16000 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8625' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8626' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8676' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8677' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8678' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8679' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8680' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8675' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+BANDZWEI Host ok   alle neuen Orte sind verteilt
+PROBE Stufe 0: 4 Sterne auf Instrument A, danach 5 Sterne auf B: 222 von 2851 Paaren gehen verloren, je B: { 117: 28, 1: 7, 10: 7, 14: 44, 109: 12, 111: 13, 2: 15, 11: 12, 15: 16, 3: 8, 104: 8, 4: 5, 13: 13, 101: 21, 0: 5, 122: 8 }
+PROBE   Instrument 0 fehlerarm im Mittel 14669 Punkte
+PROBE   Instrument 1 fehlerarm im Mittel 14558 Punkte
+PROBE   Instrument 2 fehlerarm im Mittel 12501 Punkte
+PROBE   Instrument 3 fehlerarm im Mittel 14920 Punkte
+PROBE   Instrument 4 fehlerarm im Mittel 16304 Punkte
+PROBE   Instrument 10 fehlerarm im Mittel 15983 Punkte
+PROBE   Instrument 11 fehlerarm im Mittel 12430 Punkte
+PROBE   Instrument 12 fehlerarm im Mittel 21207 Punkte
+PROBE   Instrument 13 fehlerarm im Mittel 15375 Punkte
+PROBE   Instrument 14 fehlerarm im Mittel 11135 Punkte
+PROBE   Instrument 15 fehlerarm im Mittel 13192 Punkte
+PROBE   Instrument 101 fehlerarm im Mittel 12121 Punkte
+PROBE   Instrument 104 fehlerarm im Mittel 14540 Punkte
+PROBE   Instrument 109 fehlerarm im Mittel 13635 Punkte
+PROBE   Instrument 111 fehlerarm im Mittel 13917 Punkte
+PROBE   Instrument 117 fehlerarm im Mittel 11246 Punkte
+PROBE   Instrument 122 fehlerarm im Mittel 13517 Punkte
+PROBE Stufe 1: 4 Sterne auf Instrument A, danach 5 Sterne auf B: 304 von 3297 Paaren gehen verloren, je B: { 3: 12, 14: 27, 122: 27, 2: 26, 12: 24, 15: 47, 13: 13, 111: 36, 104: 20, 11: 26, 109: 12, 117: 8, 10: 1, 101: 4, 0: 20, 1: 1 }
+PROBE   Instrument 0 fehlerarm im Mittel 26007 Punkte
+PROBE   Instrument 1 fehlerarm im Mittel 28892 Punkte
+PROBE   Instrument 2 fehlerarm im Mittel 17808 Punkte
+PROBE   Instrument 3 fehlerarm im Mittel 21602 Punkte
+PROBE   Instrument 4 fehlerarm im Mittel 32226 Punkte
+PROBE   Instrument 10 fehlerarm im Mittel 29323 Punkte
+PROBE   Instrument 11 fehlerarm im Mittel 19166 Punkte
+PROBE   Instrument 12 fehlerarm im Mittel 21460 Punkte
+PROBE   Instrument 13 fehlerarm im Mittel 23942 Punkte
+PROBE   Instrument 14 fehlerarm im Mittel 17301 Punkte
+PROBE   Instrument 15 fehlerarm im Mittel 16423 Punkte
+PROBE   Instrument 101 fehlerarm im Mittel 24167 Punkte
+PROBE   Instrument 104 fehlerarm im Mittel 19624 Punkte
+PROBE   Instrument 109 fehlerarm im Mittel 24455 Punkte
+PROBE   Instrument 111 fehlerarm im Mittel 20407 Punkte
+PROBE   Instrument 117 fehlerarm im Mittel 26248 Punkte
+PROBE   Instrument 122 fehlerarm im Mittel 20331 Punkte
+PROBE Stufe 2: 4 Sterne auf Instrument A, danach 5 Sterne auf B: 348 von 3223 Paaren gehen verloren, je B: { 1: 3, 12: 8, 15: 47, 104: 27, 122: 34, 2: 35, 11: 33, 13: 29, 14: 18, 111: 55, 117: 14, 3: 17, 101: 5, 109: 8, 0: 15 }
+PROBE   Instrument 0 fehlerarm im Mittel 37451 Punkte
+PROBE   Instrument 1 fehlerarm im Mittel 32828 Punkte
+PROBE   Instrument 2 fehlerarm im Mittel 20446 Punkte
+PROBE   Instrument 3 fehlerarm im Mittel 21898 Punkte
+PROBE   Instrument 4 fehlerarm im Mittel 41248 Punkte
+PROBE   Instrument 10 fehlerarm im Mittel 40550 Punkte
+PROBE   Instrument 11 fehlerarm im Mittel 20619 Punkte
+PROBE   Instrument 12 fehlerarm im Mittel 23029 Punkte
+PROBE   Instrument 13 fehlerarm im Mittel 21344 Punkte
+PROBE   Instrument 14 fehlerarm im Mittel 22951 Punkte
+PROBE   Instrument 15 fehlerarm im Mittel 21344 Punkte
+PROBE   Instrument 101 fehlerarm im Mittel 26335 Punkte
+PROBE   Instrument 104 fehlerarm im Mittel 22003 Punkte
+PROBE   Instrument 109 fehlerarm im Mittel 28171 Punkte
+PROBE   Instrument 111 fehlerarm im Mittel 20660 Punkte
+PROBE   Instrument 117 fehlerarm im Mittel 25008 Punkte
+PROBE   Instrument 122 fehlerarm im Mittel 20798 Punkte
+PROBE Zauber Stufe 0, jeder trifft 70%, zu 2: im Mittel 2.7 Stellen, Harz bei allen in 30% der Lieder, wenn einer patzen darf 30%
+PROBE Zauber Stufe 0, jeder trifft 70%, zu 3: im Mittel 1.4 Stellen, Harz bei allen in 5% der Lieder, wenn einer patzen darf 76%
+PROBE Zauber Stufe 0, jeder trifft 70%, zu 4: im Mittel 1.1 Stellen, Harz bei allen in 4% der Lieder, wenn einer patzen darf 52%
+PROBE Zauber Stufe 0, jeder trifft 70%, zu 5: im Mittel 0.6 Stellen, Harz bei allen in 0% der Lieder, wenn einer patzen darf 25%
+PROBE Zauber Stufe 0, jeder trifft 80%, zu 2: im Mittel 4.4 Stellen, Harz bei allen in 62% der Lieder, wenn einer patzen darf 62%
+PROBE Zauber Stufe 0, jeder trifft 80%, zu 3: im Mittel 3.2 Stellen, Harz bei allen in 42% der Lieder, wenn einer patzen darf 95%
+PROBE Zauber Stufe 0, jeder trifft 80%, zu 4: im Mittel 2.4 Stellen, Harz bei allen in 26% der Lieder, wenn einer patzen darf 86%
+PROBE Zauber Stufe 0, jeder trifft 80%, zu 5: im Mittel 1.7 Stellen, Harz bei allen in 12% der Lieder, wenn einer patzen darf 73%
+PROBE Zauber Stufe 0, jeder trifft 90%, zu 2: im Mittel 6.8 Stellen, Harz bei allen in 93% der Lieder, wenn einer patzen darf 93%
+PROBE Zauber Stufe 0, jeder trifft 90%, zu 3: im Mittel 5.7 Stellen, Harz bei allen in 81% der Lieder, wenn einer patzen darf 98%
+PROBE Zauber Stufe 0, jeder trifft 90%, zu 4: im Mittel 5.1 Stellen, Harz bei allen in 77% der Lieder, wenn einer patzen darf 98%
+PROBE Zauber Stufe 0, jeder trifft 90%, zu 5: im Mittel 4.4 Stellen, Harz bei allen in 67% der Lieder, wenn einer patzen darf 96%
+PROBE Zauber Stufe 1, jeder trifft 70%, zu 2: im Mittel 4.1 Stellen, Harz bei allen in 53% der Lieder, wenn einer patzen darf 53%
+PROBE Zauber Stufe 1, jeder trifft 70%, zu 3: im Mittel 2.5 Stellen, Harz bei allen in 27% der Lieder, wenn einer patzen darf 91%
+PROBE Zauber Stufe 1, jeder trifft 70%, zu 4: im Mittel 1.7 Stellen, Harz bei allen in 10% der Lieder, wenn einer patzen darf 82%
+PROBE Zauber Stufe 1, jeder trifft 70%, zu 5: im Mittel 1.1 Stellen, Harz bei allen in 2% der Lieder, wenn einer patzen darf 65%
+PROBE Zauber Stufe 1, jeder trifft 80%, zu 2: im Mittel 6.2 Stellen, Harz bei allen in 84% der Lieder, wenn einer patzen darf 84%
+PROBE Zauber Stufe 1, jeder trifft 80%, zu 3: im Mittel 4.6 Stellen, Harz bei allen in 65% der Lieder, wenn einer patzen darf 98%
+PROBE Zauber Stufe 1, jeder trifft 80%, zu 4: im Mittel 3.9 Stellen, Harz bei allen in 55% der Lieder, wenn einer patzen darf 95%
+PROBE Zauber Stufe 1, jeder trifft 80%, zu 5: im Mittel 3.1 Stellen, Harz bei allen in 39% der Lieder, wenn einer patzen darf 93%
+PROBE Zauber Stufe 1, jeder trifft 90%, zu 2: im Mittel 8.2 Stellen, Harz bei allen in 97% der Lieder, wenn einer patzen darf 97%
+PROBE Zauber Stufe 1, jeder trifft 90%, zu 3: im Mittel 7.2 Stellen, Harz bei allen in 92% der Lieder, wenn einer patzen darf 100%
+PROBE Zauber Stufe 1, jeder trifft 90%, zu 4: im Mittel 6.7 Stellen, Harz bei allen in 90% der Lieder, wenn einer patzen darf 99%
+PROBE Zauber Stufe 1, jeder trifft 90%, zu 5: im Mittel 6.4 Stellen, Harz bei allen in 85% der Lieder, wenn einer patzen darf 99%
+PROBE Stellen je Lied: [13, 9, 9, 10, 11, 7, 13, 9, 13, 12, 8, 8, 8, 5]
+BANDZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 26 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=53
