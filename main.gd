@@ -3271,7 +3271,9 @@ func tree_teile(i: int) -> Array:
 	var h := tree_h(i)
 	var p := tree_pos(i)
 	var rot := Basis(Vector3.UP, t_rot[i])
-	var cols: Array = _tree_colors(i).map(func(c): return c.srgb_to_linear())  # Farben je Instanz rechnet Godot nicht selbst um, sonst wirken sie blass
+	var cols: Array = _tree_colors(i)
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":  # dort wäre die Nacht sonst zu dunkel
+		cols = cols.map(func(c): return c.srgb_to_linear())  # Farben je Instanz rechnet Godot nicht selbst um, sonst wirken sie blass
 	if t_state[i] > 1:
 		return []
 	if t_state[i] == 1:
@@ -5344,6 +5346,7 @@ func _build_ui() -> void:
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
+	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
 	xb.theme_type_variation = "GhostButton"
 	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
 	xb.set_meta("finger", FINGER_ENG)

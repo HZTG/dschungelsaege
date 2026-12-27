@@ -483,6 +483,10 @@
 "Wetter-Tipp: ",
 "Weather guess: "
 ],
+"Wetter-Wette: Du hattest richtig getippt! Du bekommst %d × %s.": [
+"Wetter-Tipp: Du hattest richtig getippt! Du bekommst %d × %s.",
+"Weather guess: your guess was right! You get %d × %s."
+],
 "Wetter-Wette: Du hast %s getippt, es gibt %s. Platsch!": [
 "Wetter-Tipp: Du hast %s getippt, es gibt %s. Platsch!",
 "Weather guess: you guessed %s, it's %s. Splash!"

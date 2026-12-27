@@ -1,6 +1,6 @@
 extends RefCounted
 ## Kontrollbilder aller Fenster (--shot --fensterbild): Spielstand Mitte (Zone 8), Bildschirm 1920x1080, jedes Fenster einmal.
-## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --englisch englisch.
+## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --englisch englisch, --fbecht mit echter Taste am echten Ding.
 ## Dazu je Fenster eine Zeile FBILD: Größe, Wörter, kleinste Schrift, was abgeschnitten ist oder übersteht.
 
 static func posen(m: Node, args: PackedStringArray) -> void:
@@ -29,7 +29,9 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			var t := a.get_slice("=", 1).split("-")
 			_plaetze(m, gr, m.LP.PLAN.keys().slice(int(t[0]), int(t[1])))
 			return
-	for f in liste(m):
+	if "--fbecht" in args:
+		m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	for f in echte(m) if "--fbecht" in args else liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
 			continue
@@ -249,18 +251,21 @@ static func liste(m: Node) -> Array:
 	for w in ["zettel", "kiste", "barbier", "griff", "foto", "freund", "ende"]:
 		l.append(["zusammen_" + w, func():
 			if w == "ende":
-				fk.team.rueck.stand = fk.team.rueck.probe() if fk.team.rueck.has_method("probe") else {}
+				fk.team.rueck.stand = fk.team.rueck.rechnen()
+			fk.team.freund = m._my_id()
 			fk.team.zeig(w)])
 	for w in ["ins_schiff", "ins_fiete", "kreativ", "eckbrief"]:
-		l.append([w, auf.call(w)])
+		l.append([w, auf.call(w, func(): m.draussen.ecken.brief = load("res://ecken_spur.gd").Lager.BRIEFE[0])])
 	for k in ["wunder"]:
 		l.append(["ort_" + k, func(): fk.get(k).auf()])
-	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"] and fk.get(x) != null and fk.get(x).has_method("fill")):  # die haben kein eigenes Fenster
+	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"] and fk.get(x) != null and _eigenes(fk.get(x))):  # die haben kein eigenes Fenster
 		l.append(["fk_" + k, func():
 			if k == "musikanten":
 				fk.musikanten.fenster_z = 3
 			if k == "flohmarkt" and fk.flohmarkt.daten().get("waren", []).is_empty():
 				fk.flohmarkt.neue_waren(1)
+			if k == "fotowett":  # vorher sagt der Rahmen am Tor nichts
+				m.prog["fotowett"] = {"w": fk.fotowett.woche(), "ein": [], "herz": {}, "sieg": []}
 			fk.oeffnen(fk.get(k), m.local_player.global_position + Vector3(0, 0, -4))])
 	# Bücher, Infokarten in der Welt, Hilfe-Tafel
 	l.append(["buch_blaetter", func():
@@ -308,6 +313,126 @@ static func liste(m: Node) -> Array:
 	return l
 
 
+## Orte ohne Fenster erben von spassort.gd ein leeres fill(): das gab Bilder mit nichts als dem Titel vom Fenster davor
+static func _eigenes(o: Object) -> bool:
+	var s: Script = o.get_script()
+	while s and not s.source_code.contains("\nfunc fill("):
+		s = s.get_base_script()
+	return s != null and s.resource_path != "res://spassort.gd"
+
+
+## --fbecht: wie ein Spieler. Hinstellen, hinschauen, echte Taste [E] (am Handy echter Finger auf "Benutzen"). "ECHT" sagt, was aufging
+static func echte(m: Node) -> Array:
+	var fk = m.funktionen
+	var o := Vector3.UP * 1.1
+	var wo := {
+		"wetterwette": func(): return fk.wetterwette.node.global_transform * Vector3(0, 1.5, -0.1),
+		"brunnen": func(): return fk.brunnen.node.global_transform * Vector3(0, 0.8, 0),
+		"duell": func(): return fk.duell.node.global_transform * Vector3(0, 1.0, 0.6),
+		"flohmarkt": func(): return fk.flohmarkt.node.global_transform * (fk.flohmarkt.STAND + o),
+		"messen": func(): return fk.messen.node.global_transform * Vector3(0.1, 1.5, 0),
+		"zeitkapsel": func(): return fk.zeitkapsel.node.to_global(Vector3(0, 0.8, 0.4)),
+		"pakete": func(): return fk.pakete.node.to_global(Vector3(0, 0.75, 0)),
+		"karaoke": func(): return fk.karaoke.node.global_position + o,
+		"auftrag": func(): return fk.auftrag.wo(o),
+		"fotowett": func(): return fk.fotowett.wo(Vector3(0, 2.0, -0.1)),
+		"konzert": func(): return fk.konzert.node.global_position,
+		"bandsuche": func(): return fk.bandsuche.node.global_position,
+		"klangholz": func(): return fk.klangholz.node.global_position + o,
+		"bandtour": func(): return fk.bandtour.wagen.global_position + o,
+		"bandbuch": func(): return fk.bandbuch.pult.global_position + o,
+		"flasche": func(): return fk.flasche.wo(fk.flasche.PULT + Vector3.UP),
+		"drachen": func(): return fk.drachen.wo(Vector3(0, 0.9, 0)),
+		"ruhebank": func(): return fk.ruhebank.wo(Vector3(0, 0.8, 0)),
+		"kapitel": func(): return fk.kapitel.node.to_global(fk.kapitel._punkte()[0][1]),
+		"teamtag": func(): return fk.teamtag.wo(Vector3(0, 1.5, 0.8)),
+		"entdeckerwand": func(): return fk.entdeckerwand.node.to_global(Vector3(0, 1.7, 0)),
+		"gitarre": func(): return fk.gitarre.stand.global_position + Vector3.UP,
+		"flagge": func(): return m.FLAG_POS + Vector3(0, 1.5, 0),
+	}
+	return wo.keys().map(func(k): return ["echt_" + k, func(): await _echt(m, k, wo[k]), true])
+
+
+static func _echt(m: Node, k: String, wo: Callable) -> void:
+	var lp = m.local_player
+	var warte := func(s: float): await m.get_tree().create_timer(s).timeout
+	m.funktionen.orte_alle = true
+	m.day_time = 0.5
+	m._pose(wo.call() + Vector3(0, 0.5, 3), wo.call(), 0.0)
+	m.funktionen.karaoke.alle = true  # sonst kommen die Orte erst nach und nach (spassort.gd REIHE)
+	if k == "drachen":  # er hängt oben auf dem fertigen Turm
+		m.prog["bauwerk"] = {"stufe": 9, "holz": 0, "brett": 0, "kohle": 0, "saege": 0, "bau": 0.0, "wer": {}}
+	for i in 160:
+		await warte.call(0.25)
+		if wo.call().length() > 5.0 and (not "node" in m.funktionen.get(k) or m.funktionen.get(k).node == null or m.funktionen.get(k).node.visible):
+			break
+	var z: Vector3 = wo.call()
+	var genau := false
+	var boden: Vector3 = z - Vector3(0, 0.9, 0) if k == "drachen" else m._flat(z)
+	var weit := 1.6 if k == "drachen" else 2.6
+	for a in 16:  # ringsum, bis der Hinweis zu diesem Ding kommt
+		m._pose(boden + Vector3(sin(a * TAU / 16.0) * weit, 0.5, cos(a * TAU / 16.0) * weit), z, 0.0)
+		for i in 2:
+			await warte.call(0.15)
+			var v: Vector3 = z - lp.cam.global_position
+			lp.yaw = atan2(-v.x, -v.z)
+			lp.pitch = atan2(v.y, Vector2(v.x, v.z).length())
+		await warte.call(0.3)
+		var t: Array = m.interact.ziel
+		genau = t.size() > 1 and str(t[1]) == str(m.funktionen.get(k).name) or k == "flagge" and "wappen" in t
+		if genau:
+			break
+	var satz: String = m.interact.text
+	for an in [true, false]:
+		if m.mobile:
+			for b in m.touch.knoepfe:
+				if b.get("act", "") == "interact":
+					_finger(m, m.touch.position + b.p, an)
+		else:
+			var e := InputEventKey.new()
+			e.keycode = KEY_E
+			e.physical_keycode = KEY_E
+			e.pressed = an
+			Input.parse_input_event(e)
+		await warte.call(0.25)
+	if k == "flagge":
+		await warte.call(0.5)
+		for i in 3:
+			for b: Button in m.overlay_body.find_children("*", "Button", true, false):
+				if m.overlay_kind == "wappen" and b.text.contains("Flagge malen"):
+					var mitte := b.get_global_rect().get_center()  # vorher merken: das neue Fenster löscht den Knopf
+					for an in [true, false]:
+						_finger(m, mitte, an)
+						await warte.call(0.2)
+					await warte.call(0.6)
+					break
+	if k == "gitarre":  # gekauft liegt sie in der Leiste, dort in die Hand nehmen und spielen
+		await warte.call(0.8)
+		m._pose(m._flat(z) + Vector3(0, 0.5, 8), z + Vector3(0, 0, 20), 0.0)
+		m.hotbar.waehlen(m.hotbar.platz_von("gitarre"))
+		await warte.call(0.8)
+		for an in [true, false]:
+			if m.mobile:
+				for b in m.touch.knoepfe:
+					if b.get("act", "") == "chop":
+						_finger(m, m.touch.position + b.p, an)
+			else:
+				_finger(m, m.ui_root.size * 0.5, an)
+			await warte.call(0.25)
+		await warte.call(0.4)
+	print("ECHT %s hinweis=%s '%s' offen=%s Dinge=%d" % [k, genau, satz, m.overlay_kind, m.overlay_body.get_child_count()])
+
+
+## Finger am Handy, Mausklick am PC
+static func _finger(m: Node, wo: Vector2, an: bool) -> void:
+	var e: InputEvent = InputEventScreenTouch.new() if m.mobile else InputEventMouseButton.new()
+	if not m.mobile:
+		e.button_index = MOUSE_BUTTON_LEFT
+	e.position = wo * m.get_window().content_scale_factor
+	e.pressed = an
+	Input.parse_input_event(e)
+
+
 ## Infokarte in der Welt, wie beim Anschauen. Sie hält nur ein Bild, also in jedem neu, bis das nächste Kontrollbild drankommt
 static var halten_nr := 0
 static func _halten(m: Node, wer: Node) -> void:
@@ -332,6 +457,8 @@ static func pruefen(m: Node, name: String) -> void:
 		print("FBILD ", name, " Meldung liegt über dem Fenster oder ragt hinaus ", karte.get_global_rect(), r)
 	var schirm: Vector2 = m.ui_root.size
 	var f := []
+	if wurzel == m.overlay and m.overlay_layer.visible and m.overlay_body.get_child_count() == 0:
+		f.append("LEER")
 	if r.position.x < -1 or r.position.y < -1 or r.end.x > schirm.x + 1 or r.end.y > schirm.y + 1:
 		f.append("Fenster ragt aus dem Bild %s" % r)
 	var klein := 99
