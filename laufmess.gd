@@ -19,8 +19,34 @@ func messen() -> void:
 	Input.action_press("move_forward")
 	await _strassen()
 	await _raster()
-	Input.action_release("move_forward")
 	p.set_physics_process(true)
+	await _kamera()
+	Input.action_release("move_forward")
+
+
+## 40 s durch den Wald: wie oft springt die Kamera an Stämme heran und wieder weg?
+func _kamera() -> void:
+	main.unlocked_zone = 5
+	p.global_position = main.CENTER + Vector3(20, 1, -95)
+	p.pitch = -0.15
+	var alt := 5.0
+	var raus := 0
+	var gross := 0
+	var summe := 0.0
+	var steht := 0
+	for i in 40 * 120:
+		p.yaw = 0.5 * sin(i / 300.0) + (PI if p.global_position.z < main.CENTER.z - 160.0 else 0.0)
+		var o := p.global_position
+		await get_tree().physics_frame
+		steht += int(p.global_position.distance_to(o) < 0.01)
+		var l: float = p.spring.get_hit_length()
+		summe += absf(l - alt)
+		if l - alt > 0.5:
+			raus += 1
+		if absf(l - alt) > 0.5:
+			gross += 1
+		alt = l
+	print("KAMERA 40 s Wald: %d Sprünge über 0,5 m, davon %d nach hinten, Weg des Arms %.0f m, Takte im Stehen %d" % [gross, raus, summe, steht])
 
 
 ## Bis zu weit Meter nach dir laufen. Gibt die geschafften Meter in diese Richtung zurück
@@ -122,3 +148,155 @@ func _raster() -> void:
 		summe += kanten[w][0]
 		print("KANTE ", kanten[w][0], "x ", w, " bei ", kanten[w][1])
 	print("KANTE fertig: %d Läufe, %d frei, %d an echten Wänden, %d an niedrigen Kanten" % [n, frei, stopp, summe])
+
+
+# ---------------------------------------------------------------- --tastmess: jede Taste in jeder Lage
+## "TASTE lage taste: was sich geändert hat". Braucht ein Fenster (xvfb), ohne Fenster ist die Maus nie gefangen.
+
+const TASTEN := {"Esc": KEY_ESCAPE, "E": KEY_E, "Leer": KEY_SPACE, "Tab": KEY_TAB, "B": KEY_B, "P": KEY_P, "Q": KEY_Q, "R": KEY_R, "F": KEY_F, "G": KEY_G, "H": KEY_H,
+	"V": KEY_V, "X": KEY_X, "J": KEY_J, "M": KEY_M, "T": KEY_T, "U": KEY_U, "K": KEY_K, "Y": KEY_Y, "Z": KEY_Z, "O": KEY_O, "L": KEY_L, "N": KEY_N, "I": KEY_I, "1": KEY_1, "2": KEY_2, "3": KEY_3, "0": KEY_0,
+	"^": KEY_QUOTELEFT, "ß": KEY_MINUS, "F1": KEY_F1, "F3": KEY_F3, "Enter": KEY_ENTER, "RadHoch": -4, "RadRunter": -5, "Rechts": -2, "Links": -1, "Mitte": -3, "A": KEY_A, "W": KEY_W}
+
+
+func _stand() -> Dictionary:
+	var fk: Node = main.funktionen
+	return {"fenster": main.overlay_kind, "bauen": main.build_mode, "teil": main.build_sel, "dreh": main.build_rot, "reitet": p.riding, "ich": p.first_person, "leiste": main.hotbar.wahl,
+		"maus": Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "angel": main.fish_state, "saege": main.wz2.saegt, "foto": fk.fotos.oben, "fotomodus": fk.fotos.modus, "look": fk.fotos.look, "pose": fk.fotos.pose_nr,
+		"musik": fk.campmusik.ich, "moebel": fk.einrichten.hand, "affensache": main.affen.hand, "hud": main.ui_root.visible, "zoom": main.cfg.zoom, "band": fk.bandheld.spiele, "laster": main.laster.platz_von(1),
+		"hilfe": main.cfg.hilfe, "reiter": main.inv_tab, "hoch": p.velocity.y > 1.0, "haken": p.hook_t > 0.0,
+		"meldung": main.messages.back() if not main.messages.is_empty() else []}
+
+
+func _druecken(code: int, echo := false) -> void:
+	for an in [true, false]:
+		var e: InputEvent
+		if code < 0:
+			e = InputEventMouseButton.new()
+			e.button_index = -code
+			e.position = main.get_viewport().get_visible_rect().size * 0.5
+			e.global_position = e.position
+		else:
+			e = InputEventKey.new()
+			e.physical_keycode = code
+			e.keycode = code
+			if code >= KEY_A and code <= KEY_Z:
+				e.unicode = code + 32
+		e.pressed = an
+		Input.parse_input_event(e)
+		for i in 3:
+			await get_tree().physics_frame
+		if an and echo:
+			for i in 5:
+				var w: InputEventKey = e.duplicate()
+				w.echo = true
+				Input.parse_input_event(w)
+				await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _ruhe() -> void:
+	var fk: Node = main.funktionen
+	if fk.fotos.oben:
+		fk.fotos._hoch(false)
+	if main.build_mode:
+		main.toggle_build()
+	if p.riding:
+		p.toggle_ride()
+	if p.first_person:
+		p.toggle_view()
+	fk.campmusik.weglegen()
+	if fk.einrichten.hand != "":
+		fk.einrichten.loslassen()
+	if main.fish_state != "":
+		main.fish_stop("")
+	if fk.bandheld.spiele:
+		fk.bandheld.req_weg.rpc_id(1)
+	if main.laster.platz_von(1) >= 0:
+		main.laster.req_aussteigen.rpc_id(1)
+	main.wz2.stop()
+	main.ui_root.visible = true
+	main.hotbar.wahl = 0
+	main.open_overlay("")
+	main.messages.clear()
+	await get_tree().create_timer(0.1).timeout
+
+
+func tasten() -> void:
+	p = main.local_player
+	main.unlocked_zone = 25
+	main.money = 1e12
+	await get_tree().create_timer(25.0).timeout
+	var fk: Node = main.funktionen
+	main.prog.zms = 1
+	var frei: Vector3 = main.CENTER + Vector3(0, 0.3, 58)
+	var lagen := {
+		"laufen": func(): pass,
+		"ich-sicht": func(): p.toggle_view(),
+		"reiten": func():
+			p.riding = true,
+		"bauen": func(): main.toggle_build(),
+		"foto": func(): fk.fotos._hoch(true),
+		"selfie": func():
+			fk.fotos._hoch(true)
+			fk.fotos._modus_setzen(2),
+		"freie-kamera": func():
+			fk.fotos._hoch(true)
+			fk.fotos._modus_setzen(1),
+		"saegen": func():
+			for i in main.t_size.size():
+				if main.wz2._dick(i):
+					p.global_position = main.tree_pos(i) + Vector3(0, 0.2, main.tree_r(i) + 1.0)
+					main.wz2.starte(i)
+					break,
+		"angeln": func():
+			p.global_position = main.station_pos.teich + Vector3(0, 0.3, 4)
+			main.fish_start(),
+		"instrument": func(): fk.campmusik.nehmen(0),
+		"band": func():
+			fk.bandheld.platz_geben(1, 0, 0, 0, false)
+			await get_tree().create_timer(1.5).timeout,
+		"laster": func():
+			main.laster.besetzt(1, 0)
+			await get_tree().create_timer(0.3).timeout,
+	}
+	for f in ["inventar", "schmiede", "einstellungen", "weltkarte", "team", "holztafel", "tagebuch"]:
+		lagen["fenster-" + f] = func(): main.open_overlay(f)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lagen="):
+			var nur := a.get_slice("=", 1).split(",")
+			for l in lagen.keys():
+				if not l in nur:
+					lagen.erase(l)
+	for l in lagen:
+		for t in TASTEN:
+			await _ruhe()
+			p.global_position = frei
+			p.velocity = Vector3.ZERO
+			await lagen[l].call()
+			await get_tree().create_timer(0.15).timeout
+			var vor := _stand()
+			await _druecken(TASTEN[t])
+			var nach := _stand()
+			var neu := []
+			for k in vor:
+				if str(vor[k]) != str(nach[k]):
+					neu.append("%s %s -> %s" % [k, vor[k], nach[k]])
+			print("TASTE %s %s: %s" % [l, t, " | ".join(neu) if not neu.is_empty() else "-"])
+		if l in ["laufen", "fenster-schmiede"]:
+			await _ruhe()
+			await lagen[l].call()
+			await _druecken(KEY_ESCAPE, true)
+			print("TASTE %s Esc-gehalten: Fenster '%s'" % [l, main.overlay_kind])
+	await _ruhe()
+	main.open_overlay("team")
+	await get_tree().create_timer(0.3).timeout
+	var feld: LineEdit = null
+	for n in main.overlay_body.find_children("*", "LineEdit", true, false):
+		feld = n
+	if feld:
+		feld.grab_focus()
+		await _druecken(KEY_E)
+		await _druecken(KEY_M)
+		print("TASTE textfeld: '%s' Fenster '%s' schreibt %s" % [feld.text, main.overlay_kind, feld.is_editing()])
+	print("TASTE fertig")
