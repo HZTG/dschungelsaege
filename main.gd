@@ -5821,6 +5821,7 @@ func _fill_overlay_inner() -> void:
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
 				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Was jetzt 100 Stämme kostet, kostet dann nur noch %d." % [ZONES[nz].wood, staemme_danach(unlocked_zone)], zone_kosten(nz), "zone")
+				funktionen.aufgaben.vorschau(guistil.blatt(overlay_body), nz)
 		"hain":
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
