@@ -108,6 +108,8 @@ func _stellen() -> void:
 func lauf(delta: float) -> void:
 	if halt:
 		return
+	if t < 0.0 and multiplayer.is_server():
+		_host_pruefen(Time.get_ticks_msec())   # fällt ein falscher Arm von selbst herunter, kann die Haltung dadurch erst stimmen
 	if t >= 0.0:
 		t += delta
 		if t > 6.5 and not belohnt:
@@ -240,6 +242,16 @@ func selbsttest() -> Array:
 			if not naechste(st, [], w) in POSEN or naechste(st, [POSEN[st * 3]], w) == POSEN[st * 3]:
 				f.append("hannes Haltung %d %d" % [st, w])
 	t = -1.0
+	letzte = []
+	fx("pose", [0, 1])
+	fx("zug", [3, true])
+	fx("zug", [0, true])
+	lauf(0.01)
+	var zu_frueh := stufe
+	oben[3] = 0                  # das falsche Bein fällt von selbst herunter: jetzt stimmt es
+	lauf(0.01)
+	if zu_frueh != 0 or stufe != 1:
+		f.append("hannes übersieht die richtige Haltung (%d, %d)" % [zu_frueh, stufe])
 	letzte = []
 	fx("pose", [0, 1])
 	for runde in JE:
