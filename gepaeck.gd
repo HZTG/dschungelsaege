@@ -177,12 +177,12 @@ func gemerkt() -> Dictionary:
 		"holz":
 			var z := int(id)
 			if z >= 1 and z <= main.unlocked_zone:
-				return {"id": "merk_z" + id, "icon": "tool0", "titel": tr("Gemerkt: %s") % tr(main.ZONES[z].wood), "text": tr("Wächst in Zone %d." % z), "pos": main._at_q(-PI / 2, (float(main.ZR[z - 1]) + float(main.ZR[z])) * 0.5), "ort": "Zone %d" % z, "wichtig": true}
+				return {"id": "merk_z" + id, "icon": "ha_%d" % z, "titel": tr("Gemerkt: %s") % tr(main.ZONES[z].wood), "text": tr("Wächst in Zone %d." % z), "pos": main._at_q(-PI / 2, (float(main.ZR[z - 1]) + float(main.ZR[z])) * 0.5), "ort": "Zone %d" % z, "wichtig": true}
 		"kauf":
 			for e in main.raten.liste:
 				if e.id == id:
-					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else tr("Es fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
-						"pos": e.pos if e.geht else Vector3.INF, "ort": e.ort, "wichtig": e.geht}
+					return {"id": "merk_" + id, "icon": e.icon, "titel": tr("Gemerkt: %s") % tr(e.name), "text": tr("Dein Geld reicht dafür.") if e.geht else main.raten.holz_satz(e) if main.raten.nur_holz(e, main.money) else tr("Es fehlen noch %s Geld.") % main.fmt(maxf(0.0, e.preis - main.money)),
+						"pos": e.pos if e.geht else main.kreise.lager() if main.raten.nur_holz(e, main.money) else Vector3.INF, "ort": e.ort if e.geht or not main.raten.nur_holz(e, main.money) else "Holzlager", "wichtig": e.geht or main.raten.nur_holz(e, main.money)}
 	return {}
 
 
@@ -191,7 +191,7 @@ func sparziel() -> Dictionary:
 	var d: Dictionary = main.cfg.get("merk", {})
 	if str(d.get("art", "")) == "kauf":
 		for e in main.raten.liste:
-			if e.id == d.id and e.preis > main.money:
+			if e.id == d.id and (e.preis > main.money or main.raten.nur_holz(e, main.money)):
 				return e
 	return {}
 
@@ -549,7 +549,7 @@ func finden(t: String) -> Array:
 	for z in range(1, main.ZONES.size()):
 		if z <= main.MAX_ZONE and (passt.call(main.ZONES[z].wood) or passt.call(main.ZONES[z].name)):
 			var auf: bool = z <= main.unlocked_zone
-			out.append(["holz", str(z), "tool0", main.ZONES[z].wood if auf else "???", (tr("Wächst in Zone %d.") if auf else tr("Gibt es ab Zone %d.")) % z, auf])
+			out.append(["holz", str(z), "ha_%d" % z if auf else "tool0", main.ZONES[z].wood if auf else "???", (tr("Wächst in Zone %d.") if auf else tr("Gibt es ab Zone %d.")) % z, auf])
 	for e in main.raten.liste:
 		if passt.call(e.name):
 			out.append(["kauf", e.id, e.icon, e.name, tr("Kostet %s Geld.") % main.fmt(e.preis), true])

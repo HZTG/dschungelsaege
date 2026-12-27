@@ -264,12 +264,22 @@ func verkauf(p: Vector3) -> Vector3:
 	return best
 
 
-## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis
+## Kreis zum Einlagern vor dem Holzlager
+func lager() -> Vector3:
+	for k in liste:
+		if k.id == "truhe":
+			return k.pos
+	return main._flat(main.station_pos.get("truhe", main.FIRE_POS))
+
+
+## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis, oder zum Holzlager, wenn dort nur noch Holz für das Sparziel fehlt
 func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	var ziel := Vector3.INF
 	var wahl: bool = main.funktionen and main.funktionen.campmitte and not main.funktionen.campmitte.wunsch.is_empty()  # selbst gewählt geht vor
 	if draussen and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
-		ziel = verkauf(p)
+		ziel = main.raten.holz_weg()
+		if ziel == Vector3.INF:
+			ziel = verkauf(p)
 	var gold: bool = ziel == Vector3.INF and draussen and main.overlay_kind == ""
 	if gold:  # Update 155: im Camp zur empfohlenen Verbesserung, sobald das Geld reicht
 		ziel = main.raten.weg_ziel(p)

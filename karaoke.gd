@@ -815,6 +815,15 @@ func selbsttest() -> Array:
 	_reihum(1.0)
 	if zu_frueh != 0 or main.prog.spass169.da != ["schwein"]:
 		f.append("spass169 Reihenfolge %d %d" % [zu_frueh, main.prog.spass169.da.size()])
+	# Update 206: auch wenn drüben schon alles steht, muss es hier weitergehen
+	main.prog["spass169"] = {"da": [], "t": 99999.0}
+	main.prog["r170"] = {"n": fk.tierhof.REIHE.size(), "t": 0.0}
+	fk.tierhof._reihum(PAUSE_ANDERE + 1.0)
+	_reihum(1.0)
+	if main.tutor == null or main.tutor.fertig():
+		if main.prog.spass169.da.is_empty():
+			f.append("spass169 bleibt nach dem Rathaus stehen")
+	main.prog.erase("r170")
 	# Update 178: die Uhr läuft einfach schnell, nicht dreimal (konzert, bandtour, klangholz haben auch nr 0)
 	main.prog["spass169"] = {"da": [], "t": 0.0}
 	for x in [self, fk.konzert, fk.bandsuche, fk.klangholz, fk.bandtour, fk.bowling]:
