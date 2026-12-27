@@ -13267,10 +13267,6 @@ func _shot() -> void:
 		draussen.posen()
 	if "--schildinsel" in args and local_player and draussen:  # Update 172
 		draussen.schildinsel.posen()
-	if "--beinbild" in args:
-		var bb := preload("res://beinbild.gd").new()
-		add_child(bb)
-		bb.posen(self)
 	if "--bahn" in args and local_player and draussen:  # Update 172
 		draussen.bahn.posen()
 	if "--bahncheck" in args and draussen:

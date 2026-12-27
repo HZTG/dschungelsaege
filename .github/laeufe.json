@@ -1,1 +1,1 @@
-[{"name":"f1","bild":true,"minuten":7,"args":"--host --port=7000 --shot --beinbild --deutsch --lowq --nohud --posen=b_laster_vorn,b_laster,b_br_bank,b_br_schaukel,b_wal,b_kaefer,b_schlitten,b_rutsche"}]
+[{"name":"self","bild":false,"minuten":10,"args":"--host --port=7000 --selftest"}]
