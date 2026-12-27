@@ -816,12 +816,45 @@ var _leiste := {}
 func leiste_sb(hell: bool) -> StyleBoxFlat:
 	if not _leiste.has(hell):
 		var s := StyleBoxFlat.new()
-		s.bg_color = Color(0.3, 0.19, 0.1, 0.88)
-		s.border_color = GOLD if hell else Color(0.14, 0.08, 0.04, 0.95)
+		s.bg_color = Color(0.42, 0.28, 0.16, 0.94)  # hell genug, dass dunkle Äxte sich abheben
+		s.border_color = GOLD if hell else Color(0.16, 0.09, 0.04)
 		s.set_border_width_all(3)
 		s.set_corner_radius_all(12)
 		_leiste[hell] = s
 	return _leiste[hell]
+
+
+## Freier Platz: nur angedeutet
+func leer_sb() -> StyleBoxFlat:
+	if not _leiste.has("leer"):
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(0.1, 0.07, 0.045, 0.4)
+		s.set_corner_radius_all(12)
+		_leiste["leer"] = s
+	return _leiste["leer"]
+
+
+## Bild ohne seinen durchsichtigen Rand, so groß es in das Feld passt (die Symbole haben verschieden viel Luft ringsum)
+var _eng := {}
+
+func bild_eng(c: CanvasItem, t: Texture2D, r: Rect2, farbe := Color.WHITE) -> void:
+	if not _eng.has(t):
+		var im := t.get_image()
+		if im.is_compressed():
+			im.decompress()
+		var u := im.get_used_rect()
+		_eng[t] = Rect2(u) if u.has_area() else Rect2(Vector2.ZERO, t.get_size())
+	var q: Rect2 = _eng[t]
+	var gr := q.size * minf(r.size.x / q.size.x, r.size.y / q.size.y)
+	c.draw_texture_rect_region(t, Rect2(r.get_center() - gr * 0.5, gr), q, farbe)
+
+
+## Taste als helle Kappe an der Ecke eines Felds, wie auf der Tastatur.
+func kappe(c: CanvasItem, ecke: Vector2, taste: String, gr := 15) -> void:
+	var f: Font = main.font_bold
+	var b := maxf(f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 10.0, 20.0)
+	c.draw_style_box(taste_sb(), Rect2(ecke, Vector2(b, 20)))
+	c.draw_string(f, ecke + Vector2(0, 14), taste, HORIZONTAL_ALIGNMENT_CENTER, b, gr, Color(0.18, 0.11, 0.05))
 
 
 func taste_sb() -> StyleBoxFlat:

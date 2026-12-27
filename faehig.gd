@@ -799,7 +799,7 @@ func atem_fx() -> void:
 
 # ================================================================ Leiste
 
-const SLOT := 46.0
+const SLOT := 54.0  # so groß wie die Felder der Leiste daneben
 const LUECKE := 4.0
 const FINGER := 60.0  # Feld am Handy
 
@@ -821,11 +821,10 @@ func _leiste_bauen() -> void:
 		main.ui_root.move_child(bar, main.overlay_layer.get_index())  # Fenster liegen darüber
 	for k in LISTE:
 		var pc := PanelContainer.new()
-		var sb: StyleBoxFlat = main.hud_sb(2)
-		sb.bg_color = Color(0.2, 0.15, 0.09, 0.72)
-		sb.content_margin_left = 2
-		sb.content_margin_right = 2
+		var sb: StyleBoxFlat = main.guistil.leiste_sb(false).duplicate()
+		sb.set_content_margin_all(5)
 		pc.add_theme_stylebox_override("panel", sb)
+		pc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		pc.custom_minimum_size = Vector2.ONE * (FINGER if main.mobile else SLOT)
 		pc.pivot_offset = Vector2(SLOT, SLOT) * 0.5
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP if main.mobile else Control.MOUSE_FILTER_IGNORE
@@ -842,22 +841,25 @@ func _leiste_bauen() -> void:
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pc.add_child(ic)
-		var key: Label = main._lbl(pc, 14, Color(0.6, 1.0, 1.0))
-		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var ecke := Control.new()
+		ecke.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ecke.draw.connect(func():
+			if not main.mobile:
+				main.guistil.kappe(ecke, Vector2(-9, -10), main._bind_text(k).get_slice(" / ", 0)))
+		pc.add_child(ecke)
 		var cd: Label = main._lbl(pc, 21)
 		cd.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		cd.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cd.add_theme_constant_override("outline_size", 8)
 		cd.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-		slots[k] = {"panel": pc, "icon": ic, "cd": cd, "key": key, "laedt": false}
+		slots[k] = {"panel": pc, "icon": ic, "cd": cd, "key": ecke, "laedt": false}
 	tasten()
 
 
 ## Tasten-Namen auf den Feldern (auch nach dem Umbelegen, main._apply_bindings)
 func tasten() -> void:
 	for k in slots:
-		slots[k].key.text = "" if main.mobile else main._bind_text(k)
+		slots[k].key.queue_redraw()
 
 
 ## so viele Felder passen zwischen Hotbar und Minikarte nebeneinander, der Rest kommt darüber

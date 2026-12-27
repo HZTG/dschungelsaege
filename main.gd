@@ -8,6 +8,7 @@ const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
+const SCHILD := preload("res://namensschild.gd")
 const SACHEN := preload("res://sachen.gd")  # Update 194: alte Kennungen umrechnen, Museums-Funde
 const SPEICHER := preload("res://speicher.gd")  # Update 158
 const UPDATEPRUEF := preload("res://updatepruef.gd")
@@ -1615,10 +1616,13 @@ func _label(text: String, pos: Vector3, parent: Node, size := 96) -> Label3D:
 
 
 ## Update 84: schlichter dunkler HUD-Hintergrund statt Holzrahmen
+## Runde 211: jedes Kästchen der Anzeige sieht gleich aus (Geld, Kompass, Uhr, Ziel, Meldungen, Hinweise, Baum-Leiste): dunkles Holz mit schmalem Rahmen
 func hud_sb(pad := 10) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.05, 0.72)
-	sb.set_corner_radius_all(8)
+	sb.bg_color = Color(0.1, 0.07, 0.045, 0.86)
+	sb.border_color = Color(0.38, 0.24, 0.13)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
 	sb.content_margin_left = pad + 2
 	sb.content_margin_right = pad + 2
 	sb.content_margin_top = pad
@@ -6170,7 +6174,7 @@ func _update_hud(delta: float) -> void:
 	hud.text = t
 	hud.visible = false  # Update 84: Boni zeigt hud2.gd als Symbole
 	_update_goal()
-	var info := "Zone %d · %s · %s" % [unlocked_zone, ZONES[unlocked_zone].name, _clock()]
+	var info := ("%s · %s" % [_wo_text(), _clock()]).trim_prefix(" · ")
 	if players_node.get_child_count() > 1:
 		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
@@ -6180,7 +6184,7 @@ func _update_hud(delta: float) -> void:
 	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
 		if not mobile:
 			_kompass_groesse()
-		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 24.0  # ein W ganz am Rand ragt hinaus
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - (24.0 if mobile else 78.0)  # am PC ist links und rechts der Rahmen und die kleine Sonne dabei
 		if info_label.get_theme_font("font").get_string_size(tr(info), HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
@@ -6218,6 +6222,13 @@ func _update_goal() -> void:
 		var m: Dictionary = specials.get(0, {})
 		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
+
+
+## Wo man gerade steht (die offene Zone sagen Ziel-Karte und Karte). Mine, Grotte, Inseln: leer
+func _wo_text() -> String:
+	if local_player == null or (minikarte and minikarte.wo(local_player.global_position) != ""):
+		return ""
+	return tr("Camp") if _dist_c(local_player.global_position) < ZR[0] else tr("Zone %d" % zone_at(local_player.global_position))
 
 
 func _clock() -> String:
@@ -10712,7 +10723,11 @@ const BREIT_HOECHSTENS := 2.4      # 21 zu 9 (3440x1440) füllt die Anzeige noch
 
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	var regler := clampf(float(cfg.hud), 0.7, 1.6 if in_game else MENUE_HOECHSTENS)
+	var f := regler * (ui_faktor_handy(w) if mobile else ui_faktor(w))
+	if in_game and not mobile:  # Runde 211: im kleinen Fenster (1280x720) war die Schrift nur 10 Pixel hoch und beim Vergrößern ausgefranst
+		f = maxf(f, minf(KLEIN_GUT, ui_faktor(w) * 1.3) * minf(1.0, regler))
+	get_window().content_scale_factor = f
 	if not mobile and ui_root:  # doppelt breite Bildschirme (32 zu 9): Anzeigen und Fenster bleiben im mittleren Teil, sonst muss man den Kopf drehen
 		var rand := Vector2(maxf(0.0, (w.x - w.y * BREIT_HOECHSTENS) * 0.5), 0.0)
 		rand_setzen(rand, rand)
@@ -10726,6 +10741,8 @@ func maus_weg(e: InputEventMouseMotion) -> Vector2:
 		return e.relative
 	return e.screen_relative * Vector2(1.0, -1.0 if cfg.maus_um else 1.0)
 
+
+const KLEIN_GUT := 0.85    # kleiner wird die Anzeige im Spiel nur, wenn man sie selbst so einstellt
 
 static func ui_faktor(w: Vector2) -> float:
 	return clampf(minf(w.x / 1920.0, w.y / 1080.0), 0.6, 3.0)
@@ -13189,6 +13206,8 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if "--pcbild" in args and local_player:
 		load("res://pc_bild.gd").posen(self, args)
+	if "--pchud" in args and local_player:
+		load("res://pc_hud.gd").posen(self, args)
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
 	if "--naschbild" in args and local_player:
@@ -17432,6 +17451,9 @@ func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	while hit and hit.collider is CharacterBody3D:  # wer gerade dort steht, ist kein Boden (der Verkaufskreis schwebte sonst über dem Kopf)
+		q.exclude = q.exclude + [hit.rid]
+		hit = get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
 
 
@@ -19105,7 +19127,7 @@ func _draw_compass() -> void:
 			compass.draw_line(Vector2(x, h - 6 * k), Vector2(x, h - 1), Color(0.8, 0.7, 0.5), maxf(1.0, k))
 	for d in [["N", 0.0], ["NO", -PI / 4], ["O", -PI / 2], ["SO", -PI * 0.75], ["S", PI], ["SW", PI * 0.75], ["W", PI / 2], ["NW", PI / 4]]:
 		var x := _compass_x(d[1], yaw, w)
-		if x >= 0.0:
+		if x >= 13.0 * k and x <= w - 13.0 * k:  # am Rand hing der Buchstabe halb aus dem Kasten
 			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)]]
@@ -19141,9 +19163,10 @@ func _draw_compass() -> void:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
+	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
-			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
+			marks.append([p.global_position, p.player_name, SCHILD.farbe(peers, p.peer_id).lightened(0.25)])  # wie das Schild über dem Kopf
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + hud2.ziel_name, Color(0.5, 1.0, 0.4), true])
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
