@@ -10,7 +10,7 @@ const FAST_SO_GUT := 1.0      # Karten im Baum: Schaden und Holzpreis
 const REST := 0.5
 
 var main: Node
-var liste: Array = []         # [{id, icon, name, text, preis, ort, pos, geht, wert}], das Beste zuerst
+var liste: Array = []         # [{id, icon, name, text, preis, ort, pos, geht, wert, holz, fehlt}], das Beste zuerst; fehlt = so viel Holz muss noch ins Lager
 var top := {}                 # liste[0] oder leer
 var acc := 0.0
 
@@ -51,12 +51,35 @@ func rechnen() -> void:
 	top = liste[0] if not liste.is_empty() else {}
 
 
-func _dazu(id: String, icon: String, name: String, text: String, preis: float, ort: String, pos: Vector3, wert := REST, holz_da := true) -> void:
-	liste.append({"id": id, "icon": icon, "name": name, "text": text, "preis": preis, "ort": ort, "pos": pos, "geht": main.money >= preis and holz_da, "wert": wert})
+func _dazu(id: String, icon: String, name: String, text: String, preis: float, ort: String, pos: Vector3, wert := REST, holz := 0) -> void:
+	var fehlt := maxi(0, holz - main.wood_store)
+	liste.append({"id": id, "icon": icon, "name": name, "text": text, "preis": preis, "ort": ort, "pos": pos, "geht": main.money >= preis and fehlt == 0, "wert": wert,
+		"holz": holz, "fehlt": fehlt if holz <= main.wood_cap() and _station("truhe") != Vector3.INF else 0})
 
 
 func _station(st: String) -> Vector3:
 	return Vector3.INF if main.baustellen.zu(st) else main.station_pos.get(st, Vector3.INF)
+
+
+## Update 207: das Geld reicht, nur Holz im Lager fehlt noch
+static func nur_holz(e: Dictionary, geld: float) -> bool:
+	return int(e.get("fehlt", 0)) > 0 and float(e.preis) <= geld
+
+
+func holz_satz(e: Dictionary) -> String:
+	var was := str(e.name).trim_suffix(" ausbauen")
+	var satz := "Bring noch %d Holz ins Lager, dann kannst du die %s ausbauen."
+	if was in ["Rucksack-Laden", "Helfer-Markt", "Holzlaster"]:
+		satz = "Bring noch %d Holz ins Lager, dann kannst du den %s ausbauen."
+	elif was in ["Trophäen-Regal", "Badehaus"]:
+		satz = "Bring noch %d Holz ins Lager, dann kannst du das %s ausbauen."
+	return tr(satz) % [e.fehlt, tr(was)]
+
+
+## Kreis vor dem Holzlager, wenn das Sparziel nur noch Holz braucht und man welches trägt, sonst INF
+func holz_weg() -> Vector3:
+	var spar: Dictionary = main.hud2.quests.spar if main.hud2 and main.hud2.quests else {}
+	return main.kreise.lager() if nur_holz(spar, main.money) and int(main.carry.get(main._my_id(), 0)) > 0 else Vector3.INF
 
 
 func _werkzeug() -> void:
@@ -89,13 +112,13 @@ func _stationen() -> void:
 		_dazu("lager%d" % lh.stufe(), "st_holzlager", "Holzlager ausbauen", "Platz für mehr Stämme", lh.preis(), "Holzlager", pos)
 	var fp = main.funktionen.fuhrpark
 	if pos != Vector3.INF and fp.empfehlen("karre"):
-		_dazu("karre%d" % fp.stufe("karre"), "st_karre", "Schubkarre ausbauen", "Platz für mehr Stämme", fp.preis("karre"), "Holzlager", pos)
+		_dazu("karre%d" % fp.stufe("karre"), "st_karre", "Schubkarre ausbauen", "Platz für mehr Stämme", fp.preis("karre"), "Holzlager", pos, REST, fp.holz("karre"))
 	if fp.empfehlen("laster"):
-		_dazu("laster%d" % fp.stufe("laster"), "st_laster", "Holzlaster ausbauen", "Platz für mehr Stämme", fp.preis("laster"), "Hinten am Holzlaster", main._flat(main.laster.node.global_transform * main.laster.HINTEN))
+		_dazu("laster%d" % fp.stufe("laster"), "st_laster", "Holzlaster ausbauen", "Platz für mehr Stämme", fp.preis("laster"), "Hinten am Holzlaster", main._flat(main.laster.node.global_transform * main.laster.HINTEN), REST, fp.holz("laster"))
 	for m in [main.funktionen.badehaus, main.funktionen.taverne]:  # Update 204
 		var h: Node = m.stufen
-		if m.node and h.sperre() == "" and main.wood_store >= h.HOLZ[h.stufe() + 1]:
-			_dazu("haus_%s%d" % [h.key, h.stufe()], h.icon, "%s ausbauen" % h.titel, h.NEU[h.stufe() + 1], h.preis(), h.titel, m.node.global_position, FAST_SO_GUT)
+		if m.node and h.sperre() == "":
+			_dazu("haus_%s%d" % [h.key, h.stufe()], h.icon, "%s ausbauen" % h.titel, h.NEU[h.stufe() + 1], h.preis(), h.titel, m.node.global_position, FAST_SO_GUT, h.HOLZ[h.stufe() + 1])
 	pos = _station("erfinder")
 	if pos == Vector3.INF:
 		return
@@ -104,7 +127,7 @@ func _stationen() -> void:
 			continue
 		var n: int = main.stationen.stufe(st) + 1
 		var holz: int = main.stationen.ST_HOLZ[n]
-		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, main.wood_store >= holz)
+		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, holz)
 
 
 func _plaetze() -> void:
@@ -159,7 +182,8 @@ func weg_ziel(p: Vector3) -> Vector3:
 			return such
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
 	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or (lernt_noch() and (main.tutor.hinweis < 0 or main.tutor.ziel != Vector3.INF)):
-		return Vector3.INF
+		var lager := holz_weg() if not lernt_noch() else Vector3.INF
+		return lager if lager.distance_to(p) < CAMP_WEG else Vector3.INF
 	var z: Vector3 = main._flat(g.pos)
 	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF
 
@@ -182,6 +206,16 @@ func selbsttest() -> Array:
 	rechnen()
 	if moeglich() < 1 or not top.geht:
 		f.append("raten: mit viel Geld geht nichts")
+	var lager: int = main.wood_store
+	main.wood_store = 0
+	rechnen()
+	for m in [main.funktionen.badehaus, main.funktionen.taverne]:  # Update 207: ohne Holz im Lager waren sie weg
+		if m.node and m.stufen.sperre() == "" and not liste.any(func(e): return e.id.begins_with("haus_" + m.stufen.key)):
+			f.append("raten: %s fehlt ohne Holz" % m.stufen.titel)
+	for e in liste:
+		if e.holz > 0 and (e.geht or e.holz <= main.wood_cap() and (e.fehlt != e.holz or "%" in holz_satz(e))):
+			f.append("raten: Holz für %s" % e.id)
+	main.wood_store = lager
 	main.money = geld
 	rechnen()
 	return f

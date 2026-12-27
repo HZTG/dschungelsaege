@@ -5625,6 +5625,8 @@ func _fill_ende() -> void:
 
 
 func _fill_overlay_inner() -> void:
+	if funktionen:
+		funktionen.sammelbuch.weg()
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
@@ -14898,7 +14900,7 @@ func _today() -> String:
 func book_entries() -> Array:
 	var out := []
 	for z in range(1, ZONES.size()):
-		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z > MAX_ZONE else "tool0"])
+		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z == MAX_ZONE + 1 else "ha_%d" % z])
 	out.append(["inseln", "Mit dem Floß zu den Inseln", "floss"])
 	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
 	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
@@ -15170,7 +15172,7 @@ func _fill_prog(parent: Node, part := "") -> void:
 	if part != "buch":
 		_fill_quests(parent)
 	if part != "aufgaben":
-		_fill_book(parent)
+		funktionen.sammelbuch.fuellen(parent)
 
 
 func _fill_quests(parent: Node) -> void:
@@ -15186,46 +15188,6 @@ func _fill_quests(parent: Node) -> void:
 		var k: PanelContainer = guistil.kachel(parent, BILD.get(q.type, "auftrag"), guistil.GOLD, quest_text(q), "Belohnung: [b]%s Geld[/b]" % fmt(float(q.reward)),
 			[["Schon abgeholt" if q.claimed else "Abholen", fertig and not q.claimed, func(): req_claim_quest.rpc_id(1, i)]], "card_max" if fertig and not q.claimed else ("card_off" if q.claimed else "card"), -1, true)
 		guistil.balken(guistil.spalte(k), float(q.have), float(q.goal), stand)
-
-
-func _fill_book(parent: Node) -> void:
-	var entries := book_entries()
-	var n: int = prog.get("book", {}).size()
-	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (book_bonus() * 2), [])
-	guistil.balken(guistil.spalte(kopf), n, entries.size())
-	var papier_ := _card(parent)
-	var grid := GridContainer.new()
-	grid.columns = 11
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	papier_.add_child(grid)
-	for e in entries:
-		var found: bool = prog.get("book", {}).has(e[0])
-		var cell := PanelContainer.new()
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(1, 0.8, 0.3) if found else Color(0.5, 0.4, 0.28, 0.3)
-		st.border_color = Color(0.36, 0.22, 0.1, 1.0 if found else 0.35)
-		st.set_border_width_all(2)
-		st.set_corner_radius_all(8)
-		st.corner_detail = 1
-		st.set_content_margin_all(4)
-		cell.add_theme_stylebox_override("panel", st)
-		cell.custom_minimum_size = Vector2(53, 53)
-		cell.tooltip_text = e[1] if found else "Noch nicht gefunden"
-		grid.add_child(cell)
-		var tex := icon_tex(e[2]) if e[2] != "" else null
-		if found and tex:
-			var tr := TextureRect.new()
-			tr.texture = tex
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.set_meta("med", true)
-			cell.add_child(tr)
-		else:
-			var l := _lbl(cell, 20, INK if found else Color(0.36, 0.25, 0.14, 0.5))
-			l.text = e[1].left(2) if found else "?"
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guistil.hinweis(parent, "Maus auf ein Bild: so heißt der Fund.")
 
 
 # ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
