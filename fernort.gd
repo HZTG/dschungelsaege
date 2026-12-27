@@ -19,7 +19,7 @@ var art := ""
 var name_da := ""             # so heißt er, sobald ihn jemand gefunden hat
 var ruf := ""
 var drin: Node3D              # alles Sichtbare, nur in der Nähe
-var uhr := 0.0
+var uhr := 1000.0          # nicht 0: wer dazukommt, rechnet Startzeiten zurück, und unter 0 hieße "läuft nicht"
 var such_t := 0.0
 var ruf_t := 0.0
 var gerufen := false

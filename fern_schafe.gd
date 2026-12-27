@@ -8,6 +8,8 @@ const ZAHL := 4
 const GEHEGE := Vector3(0, 0, 4.6)
 const GEH_R := 2.6
 const WIESE := 7.3
+const VORN := 1.7             # weiter hinten steht der Zaun. Dahinter war es so eng, dass ein Schaf nie wieder herauskam
+const TOR_B := 1.6            # halbe Breite, durch die sie ans Tor kommen
 const SCHEU := 3.6
 const SPRUNG := 13.0
 const GR := 1.05
@@ -116,6 +118,12 @@ func _schaf(i: int, da: Array, delta: float) -> void:
 	o += lauf[i] * delta
 	if o.length() > WIESE:
 		o = o.normalized() * WIESE
+	if o.z > VORN and absf(o.x) > TOR_B:
+		if ort[i].z > VORN + 0.05:   # schon vor dem Tor: bleibt in der Gasse
+			o.x = signf(o.x) * TOR_B
+		else:                        # am Zaun entlang zum Tor, wenn es weggetrieben wird
+			o.z = VORN
+			o.x = move_toward(o.x, 0.0, delta * 1.6 if weg_ != Vector3.ZERO else 0.0)
 	var g := o - GEHEGE
 	if g.length() < GEH_R + 0.35:
 		if o.z < GEHEGE.z - 0.9 and absf(o.x) < 2.0:  # durch das Tor
@@ -228,7 +236,19 @@ func use(t: Array) -> void:
 	will(int(t[1]))
 
 
-## Ein Treiber läuft immer hinter das nächste freie Schaf: nach höchstens drei Minuten müssen alle drin sein
+## Prüfung: so läuft jemand, der die Schafe treibt, immer hinter das nächste freie Schaf
+func treiber(ich: Vector3, delta: float) -> Vector3:
+	var i := 0
+	while drinnen(i):
+		i += 1
+	var tor := GEHEGE + Vector3(0, 0, -1.4)
+	var hinter: Vector3 = ort[i] + (ort[i] - tor).normalized() * 2.4
+	if ich.distance_to(ort[i]) < 2.0 and (ich - ort[i]).dot(ort[i] - tor) < 0.0:   # erst außen herum
+		hinter = ich + Vector3(-(ort[i] - ich).z, 0, (ort[i] - ich).x).normalized() * 2.0
+	return ich.move_toward(hinter, 5.5 * delta)
+
+
+## Nach höchstens drei Minuten müssen alle drin sein
 func probe() -> Array:
 	_neu()
 	merke("b", 0)
@@ -236,14 +256,7 @@ func probe() -> Array:
 	var t := 0.0
 	while t < 180.0 and not alle_drin():
 		t += 0.05
-		var i := 0
-		while drinnen(i):
-			i += 1
-		var tor := GEHEGE + Vector3(0, 0, -1.4)
-		var hinter: Vector3 = ort[i] + (ort[i] - tor).normalized() * 2.4
-		if ich.distance_to(ort[i]) < 2.0 and (ich - ort[i]).dot(ort[i] - tor) < 0.0:   # erst außen herum
-			hinter = ich + Vector3(-(ort[i] - ich).z, 0, (ort[i] - ich).x).normalized() * 2.0
-		ich = ich.move_toward(hinter, 5.5 * 0.05)
+		ich = treiber(ich, 0.05)
 		for k in ZAHL:
 			_schaf(k, [ich], 0.05)
 	print("WOLKENSCHAFE drin nach %.0f s: %d" % [t, x("b")])

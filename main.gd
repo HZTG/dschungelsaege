@@ -865,6 +865,10 @@ func _ready() -> void:
 			var wz: Node = load("res://wunsch_zweit.gd").new()
 			wz.main = self
 			add_child(wz)
+		elif arg == "--fernzwei":  # Runde 210: die neuen Orte im Wald zu zweit
+			var fz: Node = load("res://fern_zweit.gd").new()
+			fz.main = self
+			add_child(fz)
 		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
 			_baumliste_schreiben()
 			get_tree().quit()
