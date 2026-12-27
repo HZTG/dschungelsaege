@@ -233,5 +233,6 @@ func posen() -> void:
 		main.prog["rek"] = {"combo": [37, "Timo"], "domino": [9, "Lena"], "verkauf": [12800.0, "Timo"]}
 		main.stats = {"Timo": {"holz": 4210, "baeume": 812, "gross": 21.4}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0}}
 		main.prog["ruhm"] = {"domino": {"v": 9, "von": "Lena", "vor": [[7, "Timo"], [4, "Tom"]]}})
+	pose("ruhm_statue", Vector3(0.7, 0.9, -4.3), Vector3(0, 2.1, -0.55), 0.0, func(): main.day_time = 0.45)
 	pose("ruhm_innen", Vector3(1.4, 0.8, -2.3), Vector3(0.9, 1.8, 1.6), 0.0, func(): main.day_time = 0.95)
 	main.shot_posen.append(["ruhm_fenster", func(): auf()])
