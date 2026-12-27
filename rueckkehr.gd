@@ -1,14 +1,22 @@
 extends "res://zielmodul.gd"
 ## Update 162 Ziel für heute, "Was war zuletzt?" und die Übersicht in Prozent.
-## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Eine große (Zone oder Bäume) und zwei bunte, möglichst andere als gestern. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
+## - Ziel für heute: die einzige Liste für den Tag. Drei kleine Ziele, dann eine große (Zone oder Bäume) und zwei bunte, möglichst andere als gestern, zusammen etwa zwei Stunden.
+##   Jedes Ziel zahlt seinen Lohn von selbst (_auszahlen). Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd) und groß im Fenster Aufgaben (aufgaben.gd).
 ## - Was war zuletzt?: wer nach mehr als einer halben Stunde wiederkommt, sieht seine letzten Taten, die letzten Bilder und das nächste Ziel.
 ##   Nach zwei Wochen erklärt Lumi das Wichtigste noch einmal.
 ## - 100 Prozent: alles, was man sammeln und schaffen kann, mit Balken. Fenster: Buch [J].
-## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool, besuch: [geheime Orte von heute]}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
+## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], n: {kleine Art: Zähler von heute}, da: [bezahlte Arten], frucht: bool, fertig: bool, besuch: [geheime Orte von heute]}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
 
 const PAUSE_S := 1800
 const LANG_S := 14 * 86400
 const TAKT := 5.0
+## Kleine Ziele: Menge in Zone 0, wächst mit der Zone. Gezählt wird ab dem Morgen (zaehlen, aus main.prog_event)
+const KLEIN := {"baeume": 60.0, "holz": 120.0, "affen": 4.0, "geld": 0.0, "special": 1.0}
+const BILD := {"baeume": "tool0", "holz": "st_holzlager", "affen": "affe", "geld": "item_gold", "special": "st_gbaum", "zone": "t_zone", "baum": "tool0", "eck": "x_lichtung", "besuch": "x_lichtung",
+	"zettel": "f_brief", "taverne": "pc_taverne", "lied": "item_gitarre", "tour": "mu_trommel", "konzert": "band", "museum": "item_fossil", "neu": "f_pokal"}
+const LOHN := 10.0          # Stämme der besten Zone je Ziel
+const LOHN_ALLE := 20.0     # noch einmal dazu, wenn alles geschafft ist
+const FRUCHT_AB := 3        # so viele Ziele bringen jedem eine Goldene Frucht
 const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine Stelle, ziel genau dorthin."],
 	["st_muehle", "Holz", "Ist der Rucksack voll, bring das Holz zu einem grünen Kreis im Camp."],
 	["st_schmiede", "Axt", "In der Schmiede wird deine Axt besser. Das hilft am meisten."],
@@ -16,6 +24,7 @@ const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine St
 	["f_buch", "Verirrt?", "Die Karte oben rechts zeigt dir immer genau ein Ziel. Die Pfeile am Boden führen hin."]]
 
 var acc := 0.0
+var zahl_t := 0.0
 var da := {}              # Host: peer -> true (schon begrüßt)
 var gruss := {}           # was der Host über mich erzählt
 var probe := false
@@ -36,7 +45,9 @@ func _baeume() -> int:
 	return n
 
 
-func wert(art: String) -> int:
+func wert(art: String) -> float:
+	if KLEIN.has(art):
+		return float(main.prog.get("heute", {}).get("n", {}).get(art, 0.0))
 	match art:
 		"zone":
 			return int(main.unlocked_zone)
@@ -93,7 +104,20 @@ func bunte() -> Dictionary:
 	return out
 
 
-## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
+## Drei kleine Ziele. "baeume" nicht neben dem großen Bäume-Ziel
+func kleine_ziele(ohne: String) -> Array:
+	var arten: Array = KLEIN.keys().filter(func(a): return a != ohne)
+	arten.shuffle()
+	return arten.slice(0, 3).map(func(a):
+		var soll: float = float(KLEIN[a]) * (1.0 + 0.15 * main.unlocked_zone)
+		if a == "geld":
+			soll = main.zone_value(main.unlocked_zone) * 400.0 * main.lohn_mult()
+		elif a == "special":
+			soll = 1.0
+		return [a, ceilf(soll), 0.0])
+
+
+## Drei kleine, dazu drei für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
 	var gestern: Array = ziele().map(func(x): return x[0])
 	var z: int = main.unlocked_zone
@@ -110,9 +134,9 @@ func neue_ziele() -> Array:
 	arten.shuffle()
 	arten.sort_custom(func(x, y): return int(x in gestern) < int(y in gestern))  # was gestern dran war, nur im Notfall
 	for a in arten.slice(0, 2):
-		var von := 0 if a == "besuch" else wert(a)
+		var von := 0.0 if a == "besuch" else wert(a)
 		out.append([a, von + int(da_[a]), von])
-	return out
+	return kleine_ziele("baeume" if out[0][0] == "baum" else "") + out
 
 
 ## Host: wer an einem schon bekannten geheimen Ort steht, hat ihn heute besucht
@@ -133,12 +157,43 @@ func ziele() -> Array:
 	return main.prog.get("heute", {}).get("ziele", [])
 
 
+## Was bezahlt ist, bleibt geschafft, auch wenn der Zähler in der neuen Runde wieder von vorn anfängt
 func geschafft(z: Array) -> bool:
-	return wert(z[0]) >= int(z[1])
+	return z[0] in main.prog.get("heute", {}).get("da", []) or wert(z[0]) >= float(z[1])
+
+
+## [so weit, so viel]
+func fortschritt(z: Array) -> Array:
+	var soll := float(z[1]) - float(z[2])
+	return [soll if geschafft(z) else clampf(wert(z[0]) - float(z[2]), 0.0, soll), soll]
+
+
+func stand_text(z: Array) -> String:
+	var s := fortschritt(z)
+	return "%s / %s" % [main.fmt(s[0]), main.fmt(s[1])] if z[0] == "geld" else "%d / %d" % [int(s[0]), int(s[1])]
+
+
+func fertige() -> int:
+	return ziele().filter(func(z): return geschafft(z)).size()
 
 
 func ziel_text(z: Array) -> String:
+	return tr(_satz(z))
+
+
+## Deutsch, wie es an alle geht: jeder übersetzt es bei sich
+func _satz(z: Array) -> String:
 	match z[0]:
+		"baeume":
+			return "Fällt %d Bäume" % int(z[1])
+		"holz":
+			return "Liefert %d Holz ab" % int(z[1])
+		"affen":
+			return "Haut %d Affen K.O." % int(z[1])
+		"geld":
+			return "Verdient %s Geld" % main.fmt(float(z[1]))
+		"special":
+			return "Fällt einen Goldbaum oder Bossbaum"
 		"zone":
 			return tr("Öffnet Zone %d" % int(z[1]))
 		"baum":
@@ -163,40 +218,114 @@ func ziel_text(z: Array) -> String:
 
 
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
-func kurz() -> String:
+func kurz(knapp := false) -> String:
 	var l := ziele()
 	if l.is_empty() or main.unlocked_zone < 2:  # in den ersten Minuten hilft "Öffnet Zone 4" niemandem
 		return ""
-	var n := l.filter(func(z): return geschafft(z)).size()
+	var n := fertige()
 	if n == l.size():
 		return tr("Heute: alles geschafft!")
+	if knapp:
+		return tr("Heute (%d von %d)" % [n, l.size()])
 	for z in l:
 		if not geschafft(z):
-			var stand := "" if z[0] == "zone" or int(z[1]) - int(z[2]) == 1 else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
+			var stand := "" if z[0] == "zone" or fortschritt(z)[1] <= 1.0 else "  " + stand_text(z)
 			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
 	return ""
 
 
+## Host, aus main.prog_event: etwas ist passiert. true = ein kleines Ziel ist weiter. Bezahlt wird im nächsten Takt
+func zaehlen(art: String, menge: float) -> bool:
+	if not KLEIN.has(art):
+		return false
+	for z in ziele():
+		if z[0] == art and not geschafft(z):
+			var h := daten("heute")
+			h["n"] = h.get("n", {}).merged({art: minf(float(z[1]), wert(art) + menge)}, true)
+			return true
+	return false
+
+
+func lohn(staemme := LOHN) -> float:
+	return main.zone_value(main.unlocked_zone) * staemme * main.lohn_mult()
+
+
+## Host: jedes geschaffte Ziel genau einmal. Was bezahlt ist, steht in heute.da und kommt mit dem Geld zusammen in den Spielstand
+func _auszahlen() -> void:
+	var h := daten("heute")
+	var bezahlt: Array = h.get("da", [])
+	var neu: Array = ziele().filter(func(z): return not z[0] in bezahlt and geschafft(z))
+	if neu.is_empty():
+		return
+	for z in neu:
+		bezahlt.append(z[0])
+		main.money += lohn()
+		main.notify.rpc("Ziel geschafft: %s (+%s Geld)" % [_satz(z), main.fmt(lohn())])
+	h["da"] = bezahlt
+	var satz := ""
+	if bezahlt.size() >= FRUCHT_AB and not bool(h.get("frucht", false)):
+		h["frucht"] = true
+		for peer in main._all_peers():
+			main._give(peer, "gold", 1)
+		satz = "%d Ziele für heute geschafft! Jeder bekommt eine Goldene Frucht." % FRUCHT_AB
+	if bezahlt.size() >= ziele().size() and not bool(h.get("fertig", false)):
+		h["fertig"] = true
+		main.money += lohn(LOHN_ALLE)
+		satz = "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(lohn(LOHN_ALLE))
+		heute_fertig.rpc()
+		fk.momente.merken("Ziel für heute geschafft", 1.0)
+	else:
+		main.play_fanfare.rpc()
+	main._send_team(0, satz)
+
+
+## Host: Spielstände vor Runde 209 hatten daneben eine zweite Liste (prog.quests). Fertiges wird bezahlt, der Rest zieht hierher um
+func _alte_liste() -> void:
+	var h := daten("heute")
+	if h.has("ziele") and not h.has("da"):
+		h["da"] = ziele().map(func(z): return z[0]) if bool(h.get("fertig", false)) else []
+	if not main.prog.has("quests"):
+		return
+	var heutig: bool = str(main.prog.get("qday", "")) == main._today() and int(h.get("d", 0)) == tag_nr()
+	var klein := []
+	var alle := true
+	for q in main.prog.quests:
+		var gut: bool = float(q.have) >= float(q.goal)
+		alle = alle and gut
+		if gut and not bool(q.claimed):
+			main.money += float(q.reward)
+		if heutig and KLEIN.has(q.type):
+			klein.append([q.type, float(q.goal), 0.0])
+			h["n"] = h.get("n", {}).merged({q.type: float(q.have)}, true)
+			if gut:
+				h.da.append(q.type)
+	if alle and main.prog.quests.any(func(q): return not bool(q.claimed)):  # die Goldene Frucht fürs letzte Abholen
+		h["frucht"] = true
+		for peer in main._all_peers():
+			main._give(peer, "gold", 1)
+	elif alle and not main.prog.quests.is_empty():
+		h["frucht"] = true
+	if heutig:
+		h["ziele"] = klein + ziele()
+	main.prog.erase("quests")
+	main.prog.erase("qday")
+	main._send_team(0, "")
+
+
 func _host() -> void:
+	_alte_liste()
 	var h := daten("heute")
 	for z in h.get("ziele", []):  # neue Runde: manches zählt wieder von vorn
-		if wert(z[0]) < int(z[2]):
-			z[1] = int(z[1]) - int(z[2]) + wert(z[0])
+		if not geschafft(z) and wert(z[0]) < float(z[2]):
+			z[1] = float(z[1]) - float(z[2]) + wert(z[0])
 			z[2] = wert(z[0])
 	_besuche(h)
+	_auszahlen()  # vor dem Tageswechsel, sonst ginge Lohn verloren
 	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
 		h["d"] = tag_nr()
 		h["ziele"] = neue_ziele()
-		h["besuch"] = []
-		h["fertig"] = false
+		h.merge({"besuch": [], "n": {}, "da": [], "frucht": false, "fertig": false}, true)
 		main.sync_prog.rpc(main.prog)
-	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
-		h["fertig"] = true
-		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.lohn_mult()
-		main.money += g
-		main._send_team(0, "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(g))
-		heute_fertig.rpc()
-		fk.momente.merken("Ziel für heute geschafft", 1.0)
 	for p in main.players_node.get_children():
 		var nm: String = p.player_name
 		if nm == "" or nm == "Jemand" or not p.bekannt():
@@ -297,13 +426,13 @@ func heute_kachel(ob: Control) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
 		return
-	var k: PanelContainer = g.kachel(ob, "f_pokal", g.GOLD, "Ziel für heute", "Etwa zwei Stunden, wenn ihr gemütlich spielt.", [])
-	var v: VBoxContainer = g.spalte(k)
+	g.leiste(ob, tr("Ziel für heute") + "  ·  " + tr("%d von %d geschafft" % [fertige(), ziele().size()]))
+	var r: GridContainer = g.raster(ob)
 	for z in ziele():
-		var von := int(z[2])
-		var soll := int(z[1]) - von
-		var ist := clampi(wert(z[0]) - von, 0, soll)
-		g.balken(v, ist, soll, ("✓ " if ist >= soll else "") + ziel_text(z) + "   %d / %d" % [ist, soll])
+		var gut := geschafft(z)
+		var k: PanelContainer = g.kachel(r, BILD.get(z[0], "f_pokal"), g.GOLD, ("✓ " if gut else "") + ziel_text(z), "", [], "card_max" if gut else "card")
+		g.balken(g.spalte(k), fortschritt(z)[0], fortschritt(z)[1], stand_text(z))
+	g.hinweis(ob, tr("Jedes Ziel bringt sofort %s Geld." % main.fmt(lohn())) + " " + tr("Nach drei Zielen bekommt jeder eine Goldene Frucht, nach allen gibt es noch %s Geld dazu." % main.fmt(lohn(LOHN_ALLE))))
 
 
 # ---------------------------------------------------------------- 100 Prozent
@@ -410,6 +539,10 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty() or not host():
 		return
 	acc += delta
+	zahl_t += delta
+	if zahl_t >= 1.0:
+		zahl_t = 0.0
+		_auszahlen()
 	if acc < TAKT:
 		return
 	acc = 0.0
@@ -438,13 +571,13 @@ func selbsttest() -> Array:
 	var arten := {}
 	for i in 12:  # zwölf Tage: immer drei verschiedene, nie nur dieselben
 		var war_ := ziele().map(func(z): return z[0])
-		main.prog.heute["ziele"] = neue_ziele()
+		main.prog["heute"] = {"ziele": neue_ziele()}
 		var jetzt := ziele().map(func(z): return z[0])
-		if jetzt.size() != mini(3, bunte().size() + 1) or jetzt.size() != jetzt.reduce(func(s, a): return s if a in s else s + [a], []).size() or ziele().any(func(z): return geschafft(z) and z[0] != "besuch") or ziele().any(func(z): return z[0] != "neu" and ziel_text(z) == tr("Holt zwei Erfolge oder Medaillen")):
+		if jetzt.size() != 3 + mini(3, bunte().size() + 1) or jetzt.size() != jetzt.reduce(func(s, a): return s if a in s else s + [a], []).size() or ziele().any(func(z): return geschafft(z) and z[0] != "besuch") or ziele().any(func(z): return z[0] != "neu" and ziel_text(z) == tr("Holt zwei Erfolge oder Medaillen")):
 			f.append("heute %s nach %s" % [ziele(), war_])
 		for a in jetzt:
 			arten[a] = true
-	if arten.size() < mini(5, bunte().size() + 1):
+	if arten.size() < 5 + mini(5, bunte().size() + 1):
 		f.append("heute immer dasselbe %s" % [arten.keys()])
 	main.prog["heute"] = {"d": tag_nr(), "ziele": [["eck", 9999, 9998]], "fertig": false}
 	_host()
@@ -466,6 +599,7 @@ func selbsttest() -> Array:
 	if not bool(main.prog.heute.get("fertig", false)):
 		f.append("heute ohne Feier")
 	main.prog.erf = main.prog.erf.filter(func(x): return not x in ["x1", "x2"])
+	f.append_array(_lohn_test())
 	main.prog["da"] = {"Testhilde": {"t": int(Time.get_unix_time_from_system()) - 3 * 86400, "a": {"b": 1}, "e": {"b": 40}}}
 	gruss = {}
 	_willkommen(1, "Testhilde")
@@ -493,6 +627,53 @@ func selbsttest() -> Array:
 	main.stats = alt[3]
 	main.money = alt[4]
 	main.prog["momente"] = alt[5]
+	return f
+
+
+## Runde 209: jedes Ziel zahlt sofort und nur einmal, auch nach Speichern und Laden, am nächsten Tag und mit der zweiten Liste von früher
+func _lohn_test() -> Array:
+	var f := []
+	for a in BILD:
+		if main.icon_tex(BILD[a]) == null:
+			f.append("heute Bild %s" % a)
+	var laden := func() -> void: main.prog["heute"] = JSON.parse_string(JSON.stringify(main.prog.heute))
+	var obst := func() -> int: return int(main.inv.get(1, {}).get("gold", 0))
+	var frucht: int = obst.call()
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["holz", 100, 0], ["affen", 5, 0], ["special", 1, 0], ["zone", main.unlocked_zone + 2, main.unlocked_zone]]}
+	main.prog_event("holz", 60.0)
+	main.money = 0.0  # für das Holz zahlt auch die Zunft
+	_auszahlen()
+	if main.money != 0.0 or stand_text(ziele()[0]) != "60 / 100":
+		f.append("heute zu früh bezahlt %s" % stand_text(ziele()[0]))
+	main.prog.heute.n["holz"] = 100.0
+	_auszahlen()
+	laden.call()
+	_auszahlen()
+	_host()
+	if not is_equal_approx(main.money, lohn()):
+		f.append("heute Lohn %.2f statt %.2f" % [main.money, lohn()])
+	main.prog.heute.n.merge({"affen": 5.0, "special": 1.0})
+	_auszahlen()
+	laden.call()
+	_auszahlen()
+	if not is_equal_approx(main.money, lohn() * 3.0) or obst.call() != frucht + 1 or bool(main.prog.heute.get("fertig", false)):
+		f.append("heute nach drei Zielen %.2f, Früchte %d" % [main.money / lohn(), obst.call() - frucht])
+	main.unlocked_zone += 2
+	main.prog.heute["d"] = 1  # gestern: erst der Lohn, dann die neue Liste
+	main.money = 0.0
+	_host()
+	if not is_equal_approx(main.money, lohn(LOHN + LOHN_ALLE)) or (main.tutor.fertig() and int(main.prog.heute.d) != tag_nr()):
+		f.append("heute Tageswechsel %.2f %s" % [main.money / lohn(), main.prog.heute])
+	main.unlocked_zone -= 2
+	# Spielstand von früher: zwei Listen, eins fertig und nicht abgeholt
+	main.money = 0.0
+	main.prog["heute"] = {"d": tag_nr(), "ziele": [["zone", 24, 6]], "fertig": false}
+	main.prog["qday"] = main._today()
+	main.prog["quests"] = [{"type": "holz", "goal": 9.0, "have": 9.0, "claimed": false, "reward": 70.0}, {"type": "affen", "goal": 9.0, "have": 4.0, "claimed": false, "reward": 70.0}, {"type": "special", "goal": 1.0, "have": 1.0, "claimed": true, "reward": 70.0}]
+	_host()
+	_host()
+	if main.money != 70.0 or ziele().size() != 4 or fertige() != 2 or wert("affen") != 4.0 or main.prog.has("quests"):
+		f.append("heute alter Stand %.1f %s" % [main.money, main.prog.heute])
 	return f
 
 

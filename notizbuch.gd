@@ -108,27 +108,23 @@ func _ziel(s: Control) -> void:
 	var z: Dictionary = main.hud2.quests.naechstes()
 	_buch().text(s, z.titel, Rect2(40, 90, 520, 84), 34, Color(0.25, 0.15, 0.06), true)
 	_buch().text(s, z.text, Rect2(46, 176, 508, 112), 28, BRAUN)
-	_buch().text(s, "Aufgaben von heute", Rect2(40, 300, 520, 40), 30, ROT, true)
-	var y := 352.0
-	for q in (main.prog.get("quests", []) as Array).slice(0, 3):
-		_buch().text(s, ("✓ " if q.claimed else "") + main.tr(main.quest_text(q)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
-		_balken(s, y + 80, float(q.have) / maxf(1.0, float(q.goal)))
+	_buch().text(s, "Ziel für heute", Rect2(40, 300, 520, 40), 30, ROT, true)
+	_ziele(s, 352.0, fk.rueckkehr.ziele().slice(0, 3))
+
+
+func _ziele(s: Control, y: float, l: Array) -> void:
+	for z in l:
+		var w: Array = fk.rueckkehr.fortschritt(z)
+		_buch().text(s, ("✓ " if w[0] >= w[1] else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
+		_balken(s, y + 80, float(w[0]) / maxf(1.0, w[1]))
 		y += 112.0
-	if y < 353.0:
-		_buch().text(s, "Heute ist alles geschafft. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
 
 
 func _heute(s: Control) -> void:
-	_buch().text(s, "Ziel für heute", Rect2(40, 30, 520, 44), 34, ROT, true)
-	var y := 96.0
-	for z in fk.rueckkehr.ziele():
-		var soll := int(z[1]) - int(z[2])
-		var ist := clampi(fk.rueckkehr.wert(z[0]) - int(z[2]), 0, soll)
-		_buch().text(s, ("✓ " if ist >= soll else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
-		_balken(s, y + 80, float(ist) / maxf(1.0, soll))
-		y += 112.0
+	_buch().text(s, "Auch heute", Rect2(40, 30, 520, 44), 34, ROT, true)
+	_ziele(s, 96.0, fk.rueckkehr.ziele().slice(3))
 	_buch().text(s, "Kapitel", Rect2(40, 440, 520, 40), 32, ROT, true)
-	y = 494.0
+	var y := 494.0
 	for k in 5:
 		_buch().text(s, ("✓ " if k < fk.kapitel.fertig() else "") + "%d. %s" % [k + 1, main.tr(fk.kapitel.NAMEN[k])], Rect2(46, y, 508, 36), 30,
 			ROT if k == fk.kapitel.fertig() else BRAUN, k == fk.kapitel.fertig(), false)

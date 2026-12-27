@@ -171,6 +171,12 @@ func _host() -> void:
 	fk.kasduell._nein(1)
 	weiter.rpc("ja", main.local_player.global_position)
 	await _bis("Ein Ja zählt mehr als ein Nein", func(): return fk.kasduell.phase == "lauf" and fk.kasduell.nein.is_empty())
+	# Runde 209: Lohn vom Ziel für heute kommt sofort und bei beiden an, das Geld nur einmal
+	main.prog["heute"] = {"d": fk.rueckkehr.tag_nr(), "ziele": [["holz", 5, 0], ["affen", 5, 0], ["special", 1, 0], ["lied", 9, 0]], "n": {"holz": 5.0, "affen": 5.0, "special": 1.0}, "da": []}
+	var geld: float = main.money
+	fk.rueckkehr._auszahlen()
+	fk.rueckkehr._auszahlen()
+	_pruef(is_equal_approx(main.money - geld, fk.rueckkehr.lohn() * 3.0), "Tageslohn genau einmal")
 	weiter.rpc("ende", main.local_player.global_position)
 	await _bis("Gast hat alles gesehen", func(): return has_meta("fertig"), 30.0)
 
@@ -236,4 +242,6 @@ func _gast() -> void:
 	fk.kasduell.req_antwort.rpc_id(1, false)
 	await _auf("ja")
 	fk.kasduell.req_antwort.rpc_id(1, true)
+	var gold := int(main.my_inv.get("gold", 0))
 	await _auf("ende")
+	_pruef(fk.rueckkehr.fertige() == 3 and int(main.my_inv.get("gold", 0)) == gold + 1, "33 Ziel für heute bezahlt, eine Goldene Frucht %d -> %d" % [gold, int(main.my_inv.get("gold", 0))])
