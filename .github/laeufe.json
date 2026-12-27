@@ -1,5 +1,4 @@
 [
-{"name":"neu","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
-{"name":"alt","bild":true,"minuten":25,"args":"--ladetest --wieder=2 --ladealt"},
-{"name":"neub","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
-{"name":"altb","bild":true,"minuten":25,"args":"--ladetest --wieder=2 --ladealt"}]
+{"name":"wiederm","bild":true,"minuten":25,"args":"--mobile --ladetest --wieder=1"},
+{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
+{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]

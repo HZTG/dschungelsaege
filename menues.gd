@@ -292,9 +292,6 @@ func ladebild() -> void:
 				return
 		ab = Time.get_ticks_msec()
 		main.netze.speicher_lesen()
-		print("LB ", Time.get_ticks_msec(), " Bild ", Engine.get_process_frames(), " start")
-		if ("--ladealt" in OS.get_cmdline_user_args()):
-			await _lade_ruhig(ab, 45.0)
 		for i in 3:  # Runde 203: ruhig muss es erst am Ende sein, bis dahin zählt jede Sekunde
 			await _lade_bild(45.0)
 		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
@@ -305,7 +302,6 @@ func ladebild() -> void:
 		main.perf_us = 1500
 		main.netze.eilig = false
 		get_viewport().disable_3d = false
-		print("LB ", Time.get_ticks_msec(), " Bild ", Engine.get_process_frames(), " netze ganz fertig")
 		if main.mobile:
 			await main.HANDYFORMEN.waermen(main)
 		await _lade_ruhig(ab, 100.0)
@@ -384,15 +380,9 @@ func _welt_aufraeumen() -> void:
 				main.funktionen.zonenleute.ort(z)
 			await get_tree().process_frame
 	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else main.netze.SCHRITT_EILIG  # vor dem Warten: ein Durchgang aus dem Menü läuft sonst mit 1,5 ms je Bild zu Ende
-	if ("--ladealt" in OS.get_cmdline_user_args()):
-		main.perf_us = 1500
 	while main.perf_laeuft:
 		await get_tree().process_frame
-	if ("--ladealt" in OS.get_cmdline_user_args()):
-		main.perf_us = 14000
-	print("LB ", Time.get_ticks_msec(), " Bild ", Engine.get_process_frames(), " vor perf_tune")
 	await main.perf_tune()
-	print("LB ", Time.get_ticks_msec(), " Bild ", Engine.get_process_frames(), " nach perf_tune")
 	main.perf_us = 1500
 	await main.netze.laden(_modelle if main.mobile else Callable())
 

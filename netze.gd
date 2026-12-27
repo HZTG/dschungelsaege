@@ -319,7 +319,7 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 func _schritt() -> int:
 	if eilig:
-		return SCHRITT_EILIG_HANDY if main.mobile else (14000 if ("--ladealt" in OS.get_cmdline_user_args()) else SCHRITT_EILIG)
+		return SCHRITT_EILIG_HANDY if main.mobile else SCHRITT_EILIG
 	if main.mobile and not fertig:  # Runde 201: ohne die Netze zeichnet das Camp siebenmal so viel, also schnell fertig werden
 		return maxi(6000, int(get_process_delta_time() * 250000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
@@ -365,7 +365,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		if t.zeilen.size() == t.mesh.get_surface_count():
 			neue.append(t)
 	for a in flaechen:
-		if verteilt and (not eilig or ("--ladealt" in OS.get_cmdline_user_args()) or Time.get_ticks_usec() > ende):
+		if verteilt and (not eilig or Time.get_ticks_usec() > ende):
 			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		_netz_flaeche(netz, a, flaechen[a])
