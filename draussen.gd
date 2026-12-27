@@ -27,6 +27,7 @@ var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
 var megawelt: Node             # megawelt186
+var blick: Node                 # Runde 209: wegblick.gd (Blickfang am Wegrand, Zone 21 bis 25)
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
@@ -107,6 +108,7 @@ func _ready() -> void:
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 	neu = _teil("res://waldneu.gd", "Waldneu")
+	blick = _teil("res://wegblick.gd", "Wegblick")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -210,6 +212,7 @@ func selbsttest() -> Array:
 	f.append_array(himmel.selbsttest())
 	f.append_array(verborgen.selbsttest())
 	f.append_array(megawelt.selbsttest())
+	f.append_array(blick.selbsttest())
 	main.prog = sicher
 	return f
 

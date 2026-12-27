@@ -1,0 +1,179 @@
+extends RefCounted
+## Runde 209 (Adrian: "weg teleportiert ... nicht mitten in der Stadt, dadurch laggt es"): wer mitspielt, steht in einem Konzertsaal im Dschungel.
+## Es bleibt derselbe Platz in der Welt, darum passt mit Freunden alles zusammen. Aber die Kamera zeichnet nur noch die Band, die Mitspieler,
+## die Notenbahnen und den Saal (art/konzertsaal209.py). Die Stadt, der Wald, der Himmel und die eigene Figur sind auf dieser Ebene nicht dabei.
+
+const GLB := "konzertsaal209"
+const EBENE := 16
+const BIT := 1 << (EBENE - 1)
+const MITTE := Vector3(-1.5, 0.0, 0)  # vom Lagerfeuer aus, +X = zur Band
+const NAH := 8.8                      # so weit um die Mitte kommt mit, was da ist (Band, Feuer, Zuhörer)
+const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazukommen
+const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
+const NACHT := Color(0.05, 0.075, 0.19)
+const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
+const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
+const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
+
+var main: Node
+var an := false
+var saal: Node3D
+var licht: DirectionalLight3D
+var liste: Array = []
+var stelle := 0
+var innen: Transform3D
+var bogen: Node3D
+var masken := {}                      # Kamera -> wie sie vorher war
+
+
+func start(cam: Camera3D, umwelt: Environment) -> void:
+	an = true
+	var a: Transform3D = main.dorf.anker_xf()
+	innen = a.affine_inverse()
+	bogen = main.funktionen.konzert.bogen_knoten()
+	if saal == null:
+		_bauen()
+	saal.global_transform = a * Transform3D(Basis(), MITTE)
+	saal.visible = true
+	licht.shadow_enabled = main.sun.shadow_enabled
+	main.sun.visible = false
+	masken = {cam: cam.cull_mask}
+	cam.cull_mask = BIT
+	umwelt.background_mode = Environment.BG_COLOR
+	umwelt.background_color = NACHT if main.mobile else NACHT_PC
+	umwelt.background_energy_multiplier = 1.0
+	umwelt.fog_enabled = false
+	umwelt.volumetric_fog_enabled = false
+	umwelt.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	umwelt.ambient_light_color = Color(0.86, 0.82, 1.0)
+	umwelt.ambient_light_energy = 1.15
+	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	liste = []
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
+			_pruefen(g)
+			liste.append(g)
+	main.get_tree().node_added.connect(_dazu)
+
+
+func _bauen() -> void:
+	saal = Node3D.new()
+	saal.name = "Konzertsaal"
+	main.add_child(saal)
+	for t in ["Boden", "Wald", "Lampen", "Sterne"]:
+		var mi: MeshInstance3D = main.funktionen.teil(saal, GLB, t, Vector3.ZERO)
+		mi.layers = BIT
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	licht = DirectionalLight3D.new()
+	licht.rotation = Vector3(-1.05, -PI / 2.0 - 0.5, 0)   # von vorn oben, wie Scheinwerfer
+	licht.light_color = Color(1.0, 0.9, 0.76)
+	licht.light_energy = 1.9
+	licht.shadow_caster_mask = BIT
+	licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	licht.directional_shadow_max_distance = 22.0
+	saal.add_child(licht)
+
+
+func ende() -> void:
+	if not an:
+		return
+	an = false
+	main.get_tree().node_added.disconnect(_dazu)
+	for g in liste:
+		if is_instance_valid(g):
+			g.layers &= ~BIT
+	liste = []
+	for c in masken:
+		c.cull_mask = masken[c]
+	saal.visible = false
+	main.sun.visible = true
+
+
+## Jedes Bild ein Stück der Liste
+func tick(delta: float) -> void:
+	if not an or liste.is_empty():
+		return
+	for i in mini(liste.size(), ceili(liste.size() * delta / RUNDE_S)):
+		stelle = (stelle + 1) % liste.size()
+		if is_instance_valid(liste[stelle]):
+			_pruefen(liste[stelle])
+	if stelle == 0:
+		liste = liste.filter(func(g): return is_instance_valid(g))
+
+
+## Im Lied Neues (Baumscheiben, Funken, Konfetti): erst am Ende des Bildes, dann steht es an seinem Platz
+func _dazu(n: Node) -> void:
+	if n is GeometryInstance3D and not saal.is_ancestor_of(n):
+		_neu.call_deferred(n)
+
+
+func _neu(g: Variant) -> void:
+	if an and is_instance_valid(g):
+		liste.append(g)
+		_pruefen(g)
+
+
+func _pruefen(g: GeometryInstance3D) -> void:
+	if gehoert(g):
+		g.layers |= BIT
+	else:
+		g.layers &= ~BIT
+
+
+func gehoert(g: GeometryInstance3D) -> bool:
+	if not g.is_inside_tree() or g.layers & ~BIT & ~(1 << (main.funktionen.SPRECH_EBENE - 1)) == 0:
+		return false   # Sprechblasen bleiben draußen
+	if bogen != null and bogen.is_ancestor_of(g) or _bahn(g):
+		return true
+	if main.local_player and main.local_player.is_ancestor_of(g):
+		return false   # die eigene Figur stand immer vor der Bahn
+	var b: AABB = g.global_transform * g.get_aabb()
+	var fuss := _fuss(g, b.get_center())
+	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH:
+		return false
+	return (innen * fuss).x > VORN or main.players_node.is_ancestor_of(g)
+
+
+## Wo die ganze Figur steht, zu der dieses Teil gehört: sie ist ganz da oder gar nicht
+func _fuss(g: Node3D, mitte: Vector3) -> Vector3:
+	var wo := mitte
+	var n: Node = g
+	while n is Node3D and n != main and (n as Node3D).global_position.distance_to(mitte) < 3.0:
+		wo = (n as Node3D).global_position
+		n = n.get_parent()
+	return wo
+
+
+func _weg(p: Vector3) -> float:
+	var o := innen * p - MITTE
+	return Vector2(o.x, o.z).length()
+
+
+func _bahn(g: Node) -> bool:
+	for b in main.funktionen.bandheld.bahnen.values():
+		if is_instance_valid(b.n) and b.n.is_ancestor_of(g):
+			return true
+	return false
+
+
+func selbsttest() -> Array:
+	var f := []
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	var maske := cam.cull_mask
+	start(cam, Environment.new())
+	var da := func(n: Node) -> int:
+		return n.find_children("*", "GeometryInstance3D", true, false).filter(func(g): return g.layers & BIT).size()
+	if da.call(main.sloth) == 0:
+		f.append("bandsaal: Fritz fehlt")
+	if main.local_player and da.call(main.local_player) > 0:
+		f.append("bandsaal: die eigene Figur steht im Bild")
+	var alle: int = da.call(main)
+	if alle > 1500:
+		f.append("bandsaal: zu viel im Saal (%d)" % alle)
+	ende()
+	saal.visible = false
+	if cam.cull_mask != maske or not main.sun.visible or da.call(main) != saal.find_children("*", "MeshInstance3D", true, false).size():
+		f.append("bandsaal: nach dem Lied ist nicht alles wie vorher (%d)" % da.call(main))
+	cam.queue_free()
+	return f

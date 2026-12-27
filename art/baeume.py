@@ -47,11 +47,18 @@ stamm("StammPalme", p[:-1] + [(0.5, 0.78, 0)], 8, unrund=0.05)
 
 
 def stelzen(z):
-    for k in range(8):
-        a = k / 8 * TAU + random.uniform(-0.15, 0.15); g = random.uniform(1.18, 1.38); h = random.uniform(-0.36, -0.29)
-        def P(t): return Vector((math.cos(a) * (0.6 + (g - 0.6) * t ** 0.8), math.sin(a) * (0.6 + (g - 0.6) * t ** 0.8), h - (h + 0.5) * t ** 1.9))
-        z.rohr([P(0), P(0.55), P(1)], [0.17, 0.15, 0.1], 3, lambda p: hell(0.62 + 0.9 * (p.z + 0.5)), False)
-stamm("StammStelz", [(-0.42, 0.5, 0), (-0.36, 0.8, 0), (-0.26, 0.86, 0), (0.1, 0.84, 0), (0.5, 0.78, 0)], 8, unrund=0.06, extra=stelzen)
+    """Stelzwurzeln: wachsen aus dem Stamm, biegen sich nach außen und stecken unter dem Boden (z < -0.5). Der Baum ist rund 17-mal so
+    hoch wie sein Radius: in echten Maßen bauen und dann stauchen, sonst werden aus Wurzeln breite Platten."""
+    F = 17.0; zufall = random.Random(4)
+    for k in range(6):
+        a = (k + zufall.uniform(-0.22, 0.22)) / 6 * TAU; g = zufall.uniform(1.16, 1.34); h = zufall.uniform(1.75, 2.3); d = zufall.uniform(0.9, 1.15)
+        def P(r, y): return Vector((math.cos(a) * r, math.sin(a) * r, y))
+        ringe = []
+        for (p, r, achse) in ((P(0.58, h + 0.75), 0.24, P(0.5, -1.0)), (P(g * 0.78, h), 0.2, P(0.6, -1.0)), (P(g * 0.97, h * 0.5), 0.17, P(0.25, -1.0)), (P(g * 1.03, -0.75), 0.17, P(0.0, -1.0))):
+            ringe.append([Vector((q.x, q.y, q.z / F - 0.5)) for q in z.ring(p, r * d, 3, a, achse)])
+        z.loft(ringe[::-1], lambda p: hell(0.74 + 0.26 * min(1.0, max(0.0, (p.z + 0.5) * 8))), False)
+stamm("StammStelz", [(-0.545, 0.6, 0), (-0.4, 0.62, 0), (-0.27, 0.8, 0), (0.5, 0.78, 0)], 8, unrund=0.06, extra=stelzen)
+for _ in range(24): random.random()  # die Wurzeln würfeln jetzt selbst: der Zufall aller Formen danach bleibt, wie er war
 
 
 def liane(z):
@@ -132,20 +139,35 @@ krone("KroneLiane", BREIT, 2, 0.3, 0.17, 0.42, 0.7, straehnen(18, 0.6, 1.5, 0.03
 krone("KroneWolke", [(0, 0, 0.3, 0.66), (0.6, 0.1, 0.05, 0.5), (-0.58, 0.16, 0.1, 0.5), (0.05, 0.6, 0.06, 0.46), (-0.02, -0.6, 0.06, 0.5), (0.36, -0.3, 0.52, 0.38), (-0.3, 0.26, 0.56, 0.36), (0.5, 0.55, -0.1, 0.3), (-0.55, -0.5, -0.08, 0.32), (0.55, -0.55, -0.06, 0.3)], 0, platt=0.72)
 krone("KroneSaeule", [(0, 0, -0.42, 0.62), (0.22, 0.2, -0.1, 0.56), (-0.22, 0.02, 0.18, 0.54), (0.12, -0.16, 0.5, 0.48), (-0.05, 0.12, 0.82, 0.38), (0.02, 0, 1.12, 0.26)], 7, 0.26, 0.11, 1.15, -0.5)
 
-# Bambus: überhängende Rispen aus schmalen Blättern
-z = Netz()
-for i in range(15):
-    a = i * 2.399; st = random.uniform(0.35, 1.25); l = random.uniform(0.7, 1.1)
-    d = Vector((math.cos(a) * math.cos(st), math.sin(a) * math.cos(st), math.sin(st)))
-    p0 = Vector((0, 0, -0.25 + 0.4 * (i / 15))); p1 = p0 + d * l * 0.55; p2 = p1 + (d + Vector((0, 0, -0.75))).normalized() * l * 0.5
-    for q, r in ((p0, p1), (p1, p2)):
-        o = Vector((-d.y, d.x, 0)).normalized() * 0.012
-        z.tri(q - o, q + o, r, (0.5, 0.6, 0.35, 1))
-    for q, k in ((p1, 3), (p1.lerp(p2, 0.55), 3), (p2, 2)):
-        for j in range(k):
-            b = a + random.uniform(-1.2, 1.2)
-            z.blatt(q, (math.cos(b), math.sin(b), random.uniform(-0.5, 0.25)), random.uniform(0.34, 0.5), 0.085, hell(random.uniform(0.62, 0.98), 0.06), 0.25, 0.7, 0)
+# Bambus: die Spitze läuft dünn aus und hängt über, rundum Zweige bis weit am Rohr hinunter, daran Büschel aus langen, schmalen Blättern
+z = Netz(); zufall = random.Random(9)
+
+
+def halm(p, d, lang, breit, v):
+    """ein langes, schmales Blatt, längs gefaltet: 2 Dreiecke"""
+    d = d.normalized(); q = d.cross(Vector((0, 0, 1))).normalized() * breit * 0.5; m = p + d * lang * 0.36; s = p + d * lang
+    z.tri(p, s, m + q, hell(v, 0.05)); z.tri(p, m - q, s, hell(v * 0.8))
+
+
+def bueschel(p, a, n, lang, v):
+    """Fächer: die mittleren Blätter hängen steil, die äußeren stehen zur Seite"""
+    for j in range(n):
+        t = (j / (n - 1) - 0.5) * 2; b = a + t * 1.75 + zufall.uniform(-0.12, 0.12)
+        halm(p, Vector((math.cos(b), math.sin(b), -1.15 + 0.55 * abs(t) + zufall.uniform(-0.12, 0.12))), lang * zufall.uniform(0.85, 1.12), 0.125, v * zufall.uniform(0.88, 1.06))
+
+
+GRUEN = (0.55, 0.68, 0.36, 1)
+spitze = [Vector((0, 0, 0.0)), Vector((0.05, 0.02, 0.4)), Vector((0.22, 0.06, 0.74)), Vector((0.5, 0.12, 0.86))]
+z.rohr(spitze, [0.15, 0.065, 0.035, 0.008], 3, GRUEN, False)
+bueschel(spitze[3], 0.24, 7, 0.62, 0.98); bueschel(spitze[2], 2.6, 6, 0.6, 0.94)
+for i in range(9):  # Zweige: oben steil und kurz, unten flacher
+    a = 0.9 + i * 2.399; t = i / 8; l = 0.62 + 0.3 * math.sin(t * math.pi) + zufall.uniform(-0.05, 0.05)
+    p0 = Vector((0, 0, 0.26 - 1.35 * t)); d = Vector((math.cos(a), math.sin(a), 0.85 - 0.3 * t)); p1 = p0 + d.normalized() * l; p2 = p1 + Vector((math.cos(a), math.sin(a), -0.25)) * 0.24
+    q = Vector((-math.sin(a), math.cos(a), 0)) * 0.022
+    z.tri(p0 - q, p0 + q, p1, GRUEN); z.tri(p1 - q * 0.7, p1 + q * 0.7, p2, GRUEN)
+    bueschel(p2, a, 6, 0.62, 0.97 - 0.16 * t); bueschel(p0.lerp(p1, 0.66), a + (0.8 if i % 2 else -0.8), 5, 0.52, 0.88 - 0.16 * t)
 out.append(z.obj("KroneBambus", W))
+for _ in range(510): random.random()  # wie oben: die Formen danach bleiben gleich
 
 
 def wedel(z, a, steig, lang, breit, teile, haengt, col, zacken, z0=0.0):
