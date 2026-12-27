@@ -20,7 +20,7 @@ const ORBIT_FLUG := 2.6       # s, bis er nur noch ein Punkt ist, dann blitzt de
 const ORBIT_STERN := 1.0
 const ORBIT_FALL := 5.2       # ab hier schwebt er am Schirm zurück
 const ORBIT_DA := 11.0
-const ORBIT_M := 75.0         # so weit weg blitzt es (er wird unterwegs klein, das sieht aus wie Kilometer)
+const ORBIT_M := 48.0         # so weit weg blitzt es (er wird unterwegs klein, das sieht aus wie Kilometer)
 const WEIT := Vector2(4.5, 14.0)
 const WEIT_MAX := 100.0
 const HEIM_S := 30.0         # so lange darf er nach einem weiten Wurf nach Hause laufen
@@ -543,6 +543,8 @@ func ende_fx(i: int) -> void:
 	if griffe.has(i):
 		if griffe[i].has("stern"):
 			griffe[i].stern.visible = false
+		if griffe[i].get("schritt", 0) == 1:
+			blitz.visible = false
 		griffe.erase(i)
 		_aufraeumen(main.monkeys[i])
 
@@ -637,7 +639,7 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 				g.yaw = atan2(-w.x, -w.z)
 		"orbit":
 			if g.t < ORBIT_FALL:
-				m.pos = g.von.lerp(g.himmel, 1.0 - pow(1.0 - clampf(g.t / ORBIT_FLUG, 0.0, 1.0), 2.0))
+				m.pos = g.von.lerp(g.himmel, clampf(g.t / ORBIT_FLUG, 0.0, 1.0))
 				var hin: Vector3 = g.himmel - g.von
 				g.yaw = atan2(-hin.x, -hin.z)
 			else:  # pendelt am Schirm herunter
@@ -708,7 +710,7 @@ func _schirm_weg(m: Dictionary) -> void:
 func _blitzen(ort: Vector3, u: float) -> void:
 	if blitz == null:
 		blitz = Node3D.new()
-		for teil in [[1.0, 0.13, Color(1.0, 0.98, 0.86)], [0.5, 0.2, Color(1.0, 0.86, 0.42)]]:  # langer Vierzack, dazwischen ein kurzer
+		for teil in [[1.0, 0.17, Color(1.0, 0.99, 0.9)], [0.62, 0.3, Color(1.0, 0.82, 0.35)]]:  # langer Vierzack, dazwischen ein kurzer
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			for k in 8:
@@ -725,17 +727,37 @@ func _blitzen(ort: Vector3, u: float) -> void:
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			mat.no_depth_test = true  # auch durch ein Blätterdach zu sehen
 			mat.disable_fog = true
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # sonst malt der Schein darüber
 			mat.render_priority = 10 if teil[0] == 1.0 else 9
 			mi.material_override = mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			blitz.add_child(mi)
+		var glut := MeshInstance3D.new()  # weicher Schein dahinter
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE * 2.2
+		var bild := GradientTexture2D.new()
+		bild.fill = GradientTexture2D.FILL_RADIAL
+		bild.fill_from = Vector2(0.5, 0.5)
+		bild.fill_to = Vector2(1.0, 0.5)
+		bild.gradient = Gradient.new()
+		bild.gradient.colors = PackedColorArray([Color(1, 0.95, 0.7, 0.75), Color(1, 0.9, 0.5, 0.0)])
+		var mg: StandardMaterial3D = (blitz.get_child(0) as MeshInstance3D).material_override.duplicate()
+		mg.albedo_color = Color.WHITE
+		mg.albedo_texture = bild
+		mg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mg.render_priority = 8
+		quad.material = mg
+		glut.mesh = quad
+		glut.position.z = -0.02
+		glut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		blitz.add_child(glut)
 		main.add_child(blitz)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
 	var gross := sin(minf(u / 0.7, 1.0) * PI) + 0.35 * sin(clampf((u - 0.7) / 0.3, 0.0, 1.0) * PI)
 	blitz.visible = gross > 0.01
-	blitz.global_transform = Transform3D(cam.global_basis.orthonormalized() * Basis(Vector3.BACK, u * 1.6) * Basis.from_scale(Vector3.ONE * maxf(gross, 0.01) * cam.global_position.distance_to(ort) * 0.12), ort)
+	blitz.global_transform = Transform3D(cam.global_basis.orthonormalized() * Basis(Vector3.BACK, u * 1.6) * Basis.from_scale(Vector3.ONE * maxf(gross, 0.01) * cam.global_position.distance_to(ort) * 0.15), ort)
 
 
 func _process(delta: float) -> void:
@@ -844,7 +866,7 @@ func anim(m: Dictionary, delta: float) -> bool:
 		"orbit":
 			if t < ORBIT_FALL:
 				_legen(m.vis, -PI / 2 - t * 9.0, 0.0, sin(t * 9.0) * 0.4, 0.5)
-				m.vis.scale = Vector3.ONE * lerpf(1.0, 0.12, pow(clampf(t / ORBIT_FLUG, 0.0, 1.0), 0.7))
+				m.vis.scale = Vector3.ONE * lerpf(1.0, 0.08, smoothstep(0.15, 1.0, t / ORBIT_FLUG))
 				_glieder(pa, Vector3(z * 1.4, 0, -1.3), Vector3(-z * 1.4, 0, 1.3), z, -z, Vector3(0.2, z * 0.3, 0))
 			else:  # hält sich an den Leinen fest und baumelt
 				_legen(m.vis, 0.0, 0.0, sin(t * 1.7) * 0.22, 0.8)
@@ -1146,7 +1168,7 @@ func _kraft_malen() -> void:
 	if o > 0.0:  # zweite Runde: über 100 Meter hinaus wird es Nacht im Balken, bis die Sterne da sind
 		var voll := o >= 1.0
 		var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.018)
-		kraft.draw_rect(Rect2(feld.position, Vector2(feld.size.x * o, feld.size.y)), Color(0.18, 0.16, 0.42).lerp(Color(0.95, 0.7, 0.12), puls if voll else 0.0))
+		kraft.draw_rect(Rect2(feld.position, Vector2(feld.size.x * o, feld.size.y)), Color(0.98, 0.66, 0.1).lerp(Color(1.0, 0.86, 0.4), puls) if voll else Color(0.2, 0.18, 0.5))
 		for k in 7:
 			var st := feld.position + Vector2(20 + k * 43.0, 13 + (6 if k % 2 else -6))
 			if st.x < feld.position.x + feld.size.x * o:
@@ -1288,10 +1310,10 @@ func posen() -> void:
 	ma.shot_posen.append(["a_schwung_orbit", func():
 		var x: Array = await los.call(true, 4.2)
 		ph.call(0, "schwung", 1, x[0].position + Vector3(0, 0, 1), SCHWUNG_ORBIT + 0.2).winkel = 1.5])
-	for o in [["a_orbit_los", 0.25], ["a_orbit_hoch", 1.1], ["a_orbit_stern", ORBIT_FLUG + 0.35], ["a_orbit_schirm", ORBIT_DA - 2.2]]:
+	for o in [["a_orbit_los", 0.25], ["a_orbit_hoch", 0.9], ["a_orbit_stern", ORBIT_FLUG + 0.35], ["a_orbit_schirm", ORBIT_DA - 1.7]]:
 		ma.shot_posen.append([o[0], func():
 			await los.call(true, 0.0)
-			lp.pitch = 0.3 if o[1] > 8.0 else 0.42
+			lp.pitch = 0.36 if o[1] > 8.0 else 0.42
 			orbit_fx(0, 1, lp.yaw, lp.position + Vector3(0, -0.3, 9.0))
 			griffe[0].von = lp.position + Vector3(0, 1, 1)
 			griffe[0].himmel = griffe[0].von + Vector3(0, 0.6, 0.8) * ORBIT_M
@@ -1451,7 +1473,7 @@ func selbsttest() -> Array:
 		f.append("affe orbit %s" % griffe[i].ph)
 	else:
 		_bewegen(i, griffe[i], ORBIT_FLUG)
-		if m.pos.y < 40.0:
+		if m.pos.y < 25.0:
 			f.append("affe orbit zu niedrig %.1f" % m.pos.y)
 		_bewegen(i, griffe[i], ORBIT_DA - ORBIT_FLUG)
 		_host(0.0)
