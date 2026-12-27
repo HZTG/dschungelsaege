@@ -52,7 +52,9 @@ func _process(_delta: float) -> void:
 		setzen(not an)
 	if not an:
 		return
+	var echt := (Time.get_ticks_msec() - uhr_ms) / 1000.0
 	_fristen()
+	main.meld._process(minf(echt, 0.1))  # Runde 211: Antworten auf Knöpfe ("Code kopiert") stehen sonst still wie die Welt
 	if Engine.time_scale != 0.0:  # eine Zeitlupe ging in der Pause zu Ende
 		tempo = Engine.time_scale
 		Engine.time_scale = 0.0
@@ -149,6 +151,7 @@ func fenster(body: Node) -> void:
 		await main.absturz.melden()
 		if is_instance_valid(hin):
 			hin.visible = true)
+	main._update_suchen_knopf(oben)
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()

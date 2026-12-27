@@ -1,8 +1,8 @@
 [
-{"name":"mpc","bild":true,"minuten":25,"args":"--shot --deutsch --menuebild"},
-{"name":"mpcen","bild":true,"minuten":25,"args":"--shot --englisch --menuebild"},
-{"name":"mhd","bild":true,"minuten":25,"args":"--mobile --shot --deutsch --menuebild --fenster=1428x640"},
-{"name":"mhden","bild":true,"minuten":25,"args":"--mobile --shot --englisch --menuebild --fenster=1428x640"},
-{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --deutsch --fensterbild=einst --pausebild"},
-{"name":"epcen","bild":true,"minuten":35,"args":"--host --port=7000 --shot --englisch --fensterbild=einst"},
-{"name":"ehd","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst --fbgr=1428x640"}]
+{"name":"mpc","bild":true,"minuten":25,"args":"--shot --deutsch --menuebild --posen=menue_start,menue_freunde_netz,menue_tasten,menue_welten,menue_welt"},
+{"name":"mhd","bild":true,"minuten":25,"args":"--mobile --shot --deutsch --menuebild --fenster=1428x640 --posen=handy_menue,handy_menue_freunde_netz,handy_menue_welten,handy_menue_welt,handy_menue_tasten"},
+{"name":"epc","bild":true,"minuten":35,"args":"--host --port=7000 --shot --deutsch --fensterbild=einst"},
+{"name":"ehd","bild":true,"minuten":35,"args":"--host --port=7000 --mobile --shot --deutsch --fensterbild=einst --fbgr=1428x640"},
+{"name":"wieder","bild":true,"minuten":25,"args":"--ladetest --wieder=2"},
+{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
+{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]
