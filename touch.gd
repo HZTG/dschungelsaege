@@ -624,6 +624,41 @@ func _pille_bei(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Voll belegte Leiste: die Axt ganz links muss reagieren, auch knapp daneben, und darf keine Figur loslaufen lassen
+func _leiste_pruefen() -> Array:
+	var f := []
+	var hb: Node = main.hotbar
+	var alt := [hb.wahl, hb.plaetze, hb.bar.visible, hb.bar.modulate.a, letzte_lage]
+	letzte_lage = "spiel"
+	hb.plaetze = range(hb.FELDER)
+	hb.finger = 99  # so bleibt sie voll
+	hb.anpassen()
+	hb.bar.visible = true
+	hb.bar.modulate.a = 1.0
+	var r: Rect2 = hb.bar.get_global_rect()
+	for wo in [r.position + Vector2(20, 20), r.position + Vector2(-8, 20), Vector2(r.position.x + 20, r.end.y + 8)]:
+		hb.wahl = 2
+		_tipp(0, wo, true)
+		if hb.wahl != 0 or joy != Vector2.ZERO or finger.get(0, {}).get("art", "") != "leiste":
+			f.append("touch: Axt in der Leiste reagiert nicht %s in %s (%d, %s)" % [wo, r, hb.wahl, finger.get(0, {}).get("art", "")])
+		_tipp(0, wo, false)
+	if not _joy_feld(r.position + Vector2(20, 20) - position):
+		print("LEISTE: die Axt lag hier gar nicht im Joystick-Feld ", size)
+	loslassen()
+	hb.wahl = alt[0]
+	hb.plaetze = alt[1]
+	hb.bar.visible = alt[2]
+	hb.bar.modulate.a = alt[3]
+	letzte_lage = alt[4]
+	hb.anpassen()
+	return f
+
+
+## Voll belegt ragt die Leiste links ins Feld des Joysticks, genau dort liegt die Axt (Adrian: "nicht ordentlich auf die Axt drücken")
+func _leiste_bei(p: Vector2) -> bool:
+	return letzte_lage == "spiel" and not mehr and main.hotbar.trifft(p + position)
+
+
 func _joy_feld(p: Vector2) -> bool:
 	return _darf_laufen() and p.x < size.x * 0.4 and p.y > size.y * 0.25
 
@@ -641,7 +676,7 @@ func eingabe(e: InputEvent) -> bool:
 			return true  # beim Umschauen darf die nachgemachte Maus nicht auch noch drehen oder knipsen
 		if e is InputEventMouseButton:
 			if e.pressed:
-				maus_weg = not _knopf_bei(e.position - position).is_empty() or _joy_feld(e.position - position)
+				maus_weg = not _knopf_bei(e.position - position).is_empty() or _leiste_bei(e.position - position) or _joy_feld(e.position - position)
 				return maus_weg
 			var war := maus_weg
 			maus_weg = false
@@ -689,6 +724,10 @@ func _an(i: int, p: Vector2) -> bool:
 		if b.has("zu"):
 			mehr = false
 		acc = 0.0
+		return true
+	if _leiste_bei(p):
+		finger[i] = {"art": "leiste"}
+		main.hotbar.tippen(p + position)
 		return true
 	if mehr:
 		mehr = false
@@ -1469,6 +1508,7 @@ func selbsttest() -> Array:
 	position = platz
 	if joy != Vector2.ZERO:
 		f.append("touch: Joystick bleibt hängen")
+	f.append_array(_leiste_pruefen())
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
 	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
