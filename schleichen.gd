@@ -1313,6 +1313,7 @@ func posen() -> void:
 	for o in [["a_orbit_los", 0.25], ["a_orbit_hoch", 0.9], ["a_orbit_stern", ORBIT_FLUG + 0.35], ["a_orbit_schirm", ORBIT_DA - 1.7]]:
 		ma.shot_posen.append([o[0], func():
 			await los.call(true, 0.0)
+			lp.position += Vector3(0, 0, 13)  # hinter dem Tor, freier Himmel
 			lp.pitch = 0.36 if o[1] > 8.0 else 0.42
 			orbit_fx(0, 1, lp.yaw, lp.position + Vector3(0, -0.3, 9.0))
 			griffe[0].von = lp.position + Vector3(0, 1, 1)

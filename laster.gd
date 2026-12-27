@@ -602,3 +602,11 @@ func an_neuen(id: int) -> void:
 ## Prüf-Hilfe (--u112check)
 func pruef() -> Array:
 	return main.stationen._treffer(node, main.find_children("*", "MeshInstance3D", true, false), PLATZ)
+
+
+## Host, neue Runde: das alte Holz ist weg (sonst zahlt es die ganze neue Runde), auch auf dem Holzwagen der Waldbahn
+func neue_runde() -> void:
+	main.prog["laster"] = []
+	if main.prog.has("bahn"):
+		main.prog.bahn["ladung"] = []
+	ladung_fx.rpc(0, 0)

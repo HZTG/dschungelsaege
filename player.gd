@@ -959,7 +959,7 @@ func _update_visuals(delta: float) -> void:
 ## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
 ## Rein fürs Auge, der Schlag selbst rechnet woanders
 func _werkzeug_tief(delta: float, tut_was: bool) -> float:
-	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	var vor_was: bool = bool(main.aim_info.get("near", false)) or (main.aim_info.is_empty() and main.aim_text != "")
 	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
 	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
 	return smoothstep(0.0, 1.0, _vm_tief)
@@ -1106,7 +1106,7 @@ func cheer() -> void:
 func _local_move(delta: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
-		var ps: float = 2.6 * float(main.cfg.sens) * delta
+		var ps: float = 2.6 * float(main.cfg.sens_pad) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
