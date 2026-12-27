@@ -1,0 +1,1 @@
+[{"name":"lauf","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --laufmess --posen=laufmess"}]

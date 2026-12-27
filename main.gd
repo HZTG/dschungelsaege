@@ -14204,6 +14204,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if "--laufmess" in args and local_player:
+		var lm: Node = load("res://laufmess.gd").new()
+		lm.main = self
+		add_child(lm)
+		shot_posen.push_front(["laufmess", lm.messen])
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
