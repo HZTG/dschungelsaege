@@ -133,6 +133,9 @@ func bauen() -> void:
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.albedo_color = Color(0.85, 0.72, 0.5, 0.55)
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # ein Körnchen direkt vor dem Auge war ein großer gelber Kasten
+	sm.distance_fade_min_distance = 1.2
+	sm.distance_fade_max_distance = 3.5
 	staub.material_override = sm
 	staub.emitting = false
 	main.add_child(staub)
@@ -172,7 +175,7 @@ func _process(delta: float) -> void:
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp):
 		return
-	staub.emitting = z == "trocken" and lp.global_position.y < 20.0
+	staub.emitting = z == "trocken" and not regnet() and lp.global_position.y < 20.0
 	if staub.emitting:
 		staub.global_position = lp.global_position + Vector3(0, 1.5, 0)
 	pf_tick -= 0.25
