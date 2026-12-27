@@ -197,26 +197,26 @@ func _satz(z: Array) -> String:
 		"special":
 			return "Fällt einen Goldbaum oder Bossbaum"
 		"zone":
-			return tr("Öffnet Zone %d" % int(z[1]))
+			return "Öffnet Zone %d" % int(z[1])
 		"baum":
-			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
+			return "Fällt %d Bäume" % (int(z[1]) - int(z[2]))
 		"eck":
-			return tr("Findet einen geheimen Ort")
+			return "Findet einen geheimen Ort"
 		"besuch":
-			return tr("Besucht drei geheime Orte wieder")
+			return "Besucht drei geheime Orte wieder"
 		"zettel":
-			return tr("Erfüllt zwei Wünsche vom Zettelbaum")
+			return "Erfüllt zwei Wünsche vom Zettelbaum"
 		"taverne":
-			return tr("Bringt zwei Bestellungen in die Taverne")
+			return "Bringt zwei Bestellungen in die Taverne"
 		"lied":
-			return tr("Spielt drei Lieder mit der Band")
+			return "Spielt drei Lieder mit der Band"
 		"tour":
-			return tr("Fahrt mit dem Band-Wagen in den Wald")
+			return "Fahrt mit dem Band-Wagen in den Wald"
 		"konzert":
-			return tr("Gebt ein großes Konzert")
+			return "Gebt ein großes Konzert"
 		"museum":
-			return tr("Bringt zwei neue Stücke ins Museum")
-	return tr("Holt zwei Erfolge oder Medaillen")
+			return "Bringt zwei neue Stücke ins Museum"
+	return "Holt zwei Erfolge oder Medaillen"
 
 
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
@@ -443,6 +443,8 @@ func _nochnie(ob: Control) -> void:
 func heute_kachel(ob: Control) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
+		g.leiste(ob, "Ziel für heute")
+		g.kachel(ob, "fee", g.GOLD, "Erst zeigt euch Lumi alles", "Danach steht hier jeden Tag ein neues Ziel.", [])
 		return
 	g.leiste(ob, tr("Ziel für heute") + "  ·  " + tr("%d von %d geschafft" % [fertige(), ziele().size()]))
 	var r: GridContainer = g.raster(ob)

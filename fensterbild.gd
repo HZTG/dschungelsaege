@@ -80,6 +80,11 @@ static func _stand_frueh(m: Node) -> void:
 	m.stats = {m._pname(1): {"holz": 260 * frueh, "baeume": 45 * frueh, "gross": 6.0, "boss": 0, "geld": m.money * 4.0}}
 	m.inv[1] = {"banane": 2, "harz": 3, "kokos": 1}
 	m.prog.merge({"lvl": 2 * frueh - 2, "xp": 5.0, "waechter": frueh, "streak": 1}, true)
+	m.baustellen.alle = false
+	m.prog["gebaut"] = {}
+	for k in m.baustellen.BAU:
+		if int(m.baustellen.BAU[k][1]) <= frueh:
+			m.prog.gebaut[k] = true
 	m._send_inv(1)
 
 
