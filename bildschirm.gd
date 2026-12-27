@@ -11,7 +11,8 @@ static func vollbild_gewollt(cf: ConfigFile) -> bool:
 	return cf.has_section_key("einstellungen", "vb174") and bool(cf.get_value("einstellungen", "vollbild", false))
 
 
-static func setzen(voll: bool) -> void:
+## fenster: eigene Größe und Lage vom letzten Mal (lage()), [] = Vorgabe
+static func setzen(voll: bool, fenster := []) -> void:
 	var war := DisplayServer.window_get_mode()
 	if voll:
 		if war != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:  # das einfache Vollbild lässt unter Windows am Rand einen grauen Strich
@@ -19,21 +20,55 @@ static func setzen(voll: bool) -> void:
 			_pruefen()
 	elif war in VOLL:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		einpassen()
+		einpassen(fenster)
 	elif war == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_size() == start_groesse():
-		einpassen()  # frisch geöffnet; wer selbst zieht, behält seine Größe
+		einpassen(fenster)  # frisch geöffnet; wer selbst zieht, behält seine Größe
 
 
 static func start_groesse() -> Vector2i:
 	return Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 
 
-## Vier Fünftel des Bildschirms, in der Mitte
-static func einpassen() -> void:
+static func _vorgabe() -> Rect2i:
 	var platz := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
 	var groesse := Vector2i(Vector2(platz.size) * 0.8)
-	DisplayServer.window_set_size(groesse)
-	DisplayServer.window_set_position(platz.position + (platz.size - groesse) / 2)
+	return Rect2i(platz.position + (platz.size - groesse) / 2, groesse)
+
+
+## Das eigene Fenster, wenn es noch auf einen Schirm passt, sonst vier Fünftel des Bildschirms in der Mitte
+static func einpassen(fenster := []) -> void:
+	var schirme := range(DisplayServer.get_screen_count()).map(func(i): return DisplayServer.screen_get_usable_rect(i))
+	var r := Rect2i(fenster[0], fenster[1], fenster[2], fenster[3]) if passt(fenster, schirme) else _vorgabe()
+	DisplayServer.window_set_size(r.size)
+	DisplayServer.window_set_position(r.position)
+	if fenster == GROESSTES:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+
+
+const GROESSTES := [0, 0, 0, 0]  # das Fenster füllte den Schirm
+
+
+## Was man sich fürs nächste Mal merkt: [x, y, breit, hoch], [] = wie von allein, null = gerade Vollbild oder in der Taskleiste
+static func lage() -> Variant:
+	var modus := DisplayServer.window_get_mode()
+	if modus == DisplayServer.WINDOW_MODE_MAXIMIZED:
+		return GROESSTES.duplicate()
+	if modus != DisplayServer.WINDOW_MODE_WINDOWED:
+		return null
+	var p := DisplayServer.window_get_position()
+	var g := DisplayServer.window_get_size()
+	var v := _vorgabe()
+	if g == v.size and (p - v.position).length() < 50.0:  # manche Systeme rücken es um den Rahmen
+		return []
+	return [p.x, p.y, g.x, g.y]
+
+
+## Liegt das Fenster fast ganz auf einem Schirm? Sonst ist der zweite Bildschirm weg oder die Auflösung kleiner
+static func passt(fenster: Array, schirme: Array) -> bool:
+	if fenster.size() != 4 or not fenster.all(func(x): return x is int) or fenster[2] < KLEINSTES.x or fenster[3] < KLEINSTES.y:
+		return false
+	var r := Rect2i(fenster[0], fenster[1], fenster[2], fenster[3])
+	return schirme.any(func(s: Rect2i): return s.grow(16).intersection(r).get_area() >= r.get_area() * 0.9)
 
 
 ## Füllt das Vollbild den Bildschirm nicht aus, lieber ein ordentliches Fenster als ein halbes Bild

@@ -243,6 +243,7 @@ class Wanderer extends "res://ecke.gd":
 		sp.add_child(fig)
 		var r := gelenk(Vector3.ZERO, fig)
 		teil("Wanderer", Vector3.ZERO, 0.0, r)
+		fig.set_meta("darf_rein", true)  # sitzt auf dem Baumstamm (--u109check)
 		beine = [teil("WandererBein", Vector3(-0.13, 0.64, 0), 0.0, r), teil("WandererBein", Vector3(0.13, 0.64, 0), 0.0, r)]
 		arme = [teil("WandererArm", Vector3(-0.33, 1.24, 0), 0.0, r), teil("WandererArm", Vector3(0.33, 1.24, 0), 0.0, r)]
 		arme[0].rotation.z = -0.2

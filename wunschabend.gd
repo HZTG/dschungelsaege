@@ -25,7 +25,7 @@ const GAESTE := [
 const RUFE := ["Spielt ihr mein Lied?", "Bitte, bitte, mein Lieblingslied!", "Kennt ihr das? Das ist so schön!", "Ein Wunsch! Ich habe einen Wunsch!"]
 const NOCHMAL := "Das war schön! Spielt ihr es noch einmal?"
 ## Wo die Geschenke am Bogen stehen (Koordinaten des Bogens, -Z zeigt zum Feuer) und welcher Ton zum Anstupsen gehört
-const ORTE := [Vector3(0, 3.12, -0.45), Vector3(-5.1, 0, -0.4), Vector3(4.9, 0, -0.9), Vector3(-6.2, 0, 0.1), Vector3(5.8, 0, 0.0), Vector3(-6.7, 0, -0.9), Vector3(6.6, 0, -1.0), Vector3(5.3, 0, 1.0)]
+const ORTE := [Vector3(0, 3.12, -0.45), Vector3(-5.1, 0, -0.4), Vector3(5.05, 0, -0.6), Vector3(-6.2, 0, 0.1), Vector3(5.8, 0, 0.0), Vector3(-6.7, 0, -0.9), Vector3(6.6, 0, -1.0), Vector3(5.3, 0, 1.0)]
 ## Update 205: auf Baumstümpfen, sonst verdecken die Musiker von vorne das meiste
 const STUMPF := [0.0, 2.1, 2.1, 1.6, 2.1, 0.35, 0.5, 2.7]
 const TOENE := ["funkeln", "schelle", "pfiff", "klopf", "ticktack", "blubber", "ratter", "quak"]
