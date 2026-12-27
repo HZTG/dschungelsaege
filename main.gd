@@ -6176,7 +6176,7 @@ func _update_hud(delta: float) -> void:
 	_update_goal()
 	var info := ("%s · %s" % [_wo_text(), _clock()]).trim_prefix(" · ")
 	if players_node.get_child_count() > 1:
-		info += "   ·   %d Spieler" % players_node.get_child_count()
+		info += tr("   ·   %d Spieler" % players_node.get_child_count())
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	if mobile:  # Runde 201: auf dem kleinen Bild nur das Nötigste, dafür größer. Name der Zone und Wetter stehen auf der Karte
