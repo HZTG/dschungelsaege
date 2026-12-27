@@ -1414,8 +1414,8 @@ func _local_chop(delta: float) -> void:
 		return
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
 	if not info.locked:
-		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
-	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
+		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near, "name": info.name}  # Update 84: Lebensring ums Fadenkreuz
+	main.aim_text = str(info.name) if info.locked else ("" if near else "Näher ran!")  # Name und Leben zeigt die Leiste oben (hud2._ring_draw)
 	if main.funktionen and main.funktionen.fotos.oben:
 		main.aim_text = ""  # Update 132: freie Sicht im Sucher
 	if info.get("hard", "") != "":

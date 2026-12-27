@@ -73,6 +73,7 @@ func bauen(bg: Control) -> void:
 	spalte.add_theme_constant_override("separation", 6 if m.mobile else 14)
 	bg.add_child(spalte)
 	weiter = _knopf(spalte, "Weiterspielen", 34, 84 if m.mobile else 92, func(): m._host(true))
+	weiter.theme_type_variation = "LosKnopf"
 	weiter_text = m._lbl(spalte, 18, LEISE)
 	weiter_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var kn: int = 80 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
@@ -85,6 +86,16 @@ func bauen(bg: Control) -> void:
 	knoepfe.update.visible = false
 	knoepfe.ende = _knopf(spalte, "Beenden", 25, kn, func(): m.get_tree().quit())
 	knoepfe.ende.theme_type_variation = "GhostButton"
+	# Sprache: oben rechts, wo sie jeder sucht
+	var spr: Button = m.sprache_knopf(bg)
+	spr.theme = stil
+	spr.theme_type_variation = "GhostButton"
+	spr.set_meta("finger", m.FINGER_ENG)
+	spr.add_theme_font_size_override("font_size", 21)
+	spr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	spr.offset_left = -188
+	spr.offset_right = -48
+	spr.offset_top = 14 if m.mobile else 44
 	# Meldung und Version
 	m.menu_status = m._lbl(bg, 21, Color(1, 0.72, 0.45))
 	m.menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -116,7 +127,13 @@ func bauen(bg: Control) -> void:
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
-	tafel_titel = m._lbl(tv, 32, GOLD)
+	var tk := HBoxContainer.new()
+	tv.add_child(tk)
+	tafel_titel = m._lbl(tk, 32, GOLD)
+	tafel_titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tafel_titel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var zu := _knopf(tk, "✕", 40 if m.mobile else 26, 46, func(): zeig(""))
+	zu.theme_type_variation = "GhostButton"
 	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
 	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
@@ -164,6 +181,8 @@ func zeig(s: String) -> void:
 		c.visible = not (main.mobile and tafel.visible)
 	for k in seiten:
 		seiten[k].visible = k == s
+	for k in ["welten", "freunde", "tasten", "update"]:  # welcher Knopf gehört zu der Tafel, die offen ist?
+		knoepfe[k].theme_type_variation = "OffenKnopf" if k == ("welten" if s in ["welt", "name", "umzug"] else s) else ""
 	if tafel_rolle:
 		tafel_rolle.scroll_vertical = 0
 	if s == "":
@@ -197,7 +216,8 @@ func zeig(s: String) -> void:
 func _passen() -> void:
 	await get_tree().process_frame
 	if tafel_rolle:
-		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - 128.0)
+		var rest := tafel.get_combined_minimum_size().y - tafel_rolle.get_combined_minimum_size().y  # Rahmen und Kopf
+		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - tafel.position.y * 2.0 - rest)
 	tafel.reset_size()
 
 
@@ -771,8 +791,16 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if f.an:
 			main.guistil._label(n, "● spielt gerade (%d Spieler)" % int(f.spieler), 17, main.guistil.GRUEN, true)
+		elif main.einladen.netz:  # nur dann weiß es das Spiel sicher
+			main.guistil._label(n, "gerade nicht da", 17, main.guistil.INK)
 		_knopf(r, "Beitreten", 22, 54, func(): _beitreten(f.code)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var weg := _knopf(r, "x", 18, 54, func(): main.einladen.vergessen(f.code))
+		var weg := _knopf(r, "✕", 24, 54, func(): pass)
+		weg.pressed.connect(func():  # liegt neben Beitreten: erst fragen, der Code ist sonst weg
+			if weg.text == "✕":
+				weg.text = "Löschen?"
+				get_tree().create_timer(3.0).timeout.connect(func(): if is_instance_valid(weg): weg.text = "✕")
+			else:
+				main.einladen.vergessen(f.code))
 		weg.theme_type_variation = "GhostButton"
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
@@ -834,6 +862,11 @@ func _tasten(v: VBoxContainer) -> void:
 		if main.mobile:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 440
+	if not main.mobile:
+		_knopf(v, "Belegung ändern", 20, 54, func():
+			zeig("")
+			main.einst_tab = 5
+			main.open_overlay("einstellungen"))
 
 
 # ---------------------------------------------------------------- Dein Holzfäller

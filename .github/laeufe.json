@@ -1,1 +1,1 @@
-[{"name":"burgzwei","bild":false,"minuten":18,"args":"--host --port=7000 --burgzwei"},{"name":"burgzwei2","bild":false,"minuten":18,"args":"--host --port=7000 --burgzwei"},{"name":"netzzwei","bild":false,"minuten":16,"args":"--host --port=7000 --netzzwei"}]
+[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":12,"args":"--host --port=7000 --mobile --selftest"}]
