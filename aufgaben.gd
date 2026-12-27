@@ -158,6 +158,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.8).timeout
 		main.overlay_scroll.scroll_vertical = y
 	main.shot_posen.append(["auf_oben", func(): await auf.call("inventar", 0)])
+	main.shot_posen.append(["auf_mitte", func(): await auf.call("inventar", 420)])
 	main.shot_posen.append(["auf_unten", func(): await auf.call("inventar", 9999)])
 	main.shot_posen.append(["auf_karte", func():
 		main.open_overlay("")

@@ -639,9 +639,9 @@ func _lohn_test() -> Array:
 	var laden := func() -> void: main.prog["heute"] = JSON.parse_string(JSON.stringify(main.prog.heute))
 	var obst := func() -> int: return int(main.inv.get(1, {}).get("gold", 0))
 	var frucht: int = obst.call()
-	main.money = 0.0
 	main.prog["heute"] = {"d": tag_nr(), "ziele": [["holz", 100, 0], ["affen", 5, 0], ["special", 1, 0], ["zone", main.unlocked_zone + 2, main.unlocked_zone]]}
 	main.prog_event("holz", 60.0)
+	main.money = 0.0  # für das Holz zahlt auch die Zunft
 	_auszahlen()
 	if main.money != 0.0 or stand_text(ziele()[0]) != "60 / 100":
 		f.append("heute zu früh bezahlt %s" % stand_text(ziele()[0]))
