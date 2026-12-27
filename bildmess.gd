@@ -1,7 +1,7 @@
 extends Node
 ## Runde 202 (--host --shot --mobile --bildmess, mit --rendering-method mobile): was kosten die Bildpunkte? An festen Orten eines nach dem anderen
 ## abschalten und die Rechenzeit vergleichen. Auf dem Prüf-Rechner rechnet der Prozessor das Bild: die Zahlen taugen nur zum Vergleichen, nie als Handy-Zeit.
-## --messnur=Boden,Lampen = nur diese Schritte. --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild bildmess_ORT.png
+## --messnur=Boden,Lampen = nur diese Schritte. --messort=camp,zone1 nur diese Orte, --messkurz nur das ganze Bild, --stufe=2, je Ort ein Bild snap_bildmess_ORT.png
 
 var main: Node
 var nur: PackedStringArray = []
@@ -81,7 +81,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, tag := 0.45, kerbe := false) -> 
 	print("BILDMESS %s Netze %d, davon zu sehen %d, Arten %s, fertig %s" % [wo, main.netze.netze.size(), main.netze.netze.filter(func(n): return n.an > 0).size(), main.netze.shader_zu.keys(), main.netze.fertig])
 	print("BILDMESS %s alles: Bildpunkte %.1f ms, Rest %.1f ms, Aufrufe %d, Dreiecke %d" % [wo, ganz[0], ganz[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
-	get_viewport().get_texture().get_image().save_png("user://bildmess_%s.png" % wo)
+	get_viewport().get_texture().get_image().save_png("user://snap_bildmess_%s.png" % wo)
 	if kurz:
 		return
 	for s in _schritte():
