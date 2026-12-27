@@ -262,6 +262,7 @@ func _weitbild(wo: String) -> void:
 	main.ui_root.visible = true
 
 
+## Achtung: Godot 4.4 zählt bei Vielfach-Modellen mit vereinfachten Stufen (fast alle Bäume) nur EIN Stück. Ehrlich ist _dreiecke
 ## Welt und Schatten getrennt, dazu wie viele durchsichtige Flächen im Bild stehen und wie viel vom Bild sie höchstens bedecken
 func _anteile(wo: String, q: int) -> void:
 	var vp := get_viewport().get_viewport_rid()
