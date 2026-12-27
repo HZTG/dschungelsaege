@@ -1,0 +1,10 @@
+[{"name":"fpc","bild":true,"minuten":25,"args":"--shot --fensterbild=inventar,einstellungen,weltkarte,altar,schmiede,rucksack,muehle,opa,tafel_,erfinder,truhe,werkbank,tagebuch,buch_notiz,fk_rueckkehr,weg,upgbaum,auftraege,huette,schreinerei0,team,buch_tipps --fbfrueh=2 --wait=1"},
+{"name":"fmob","bild":true,"minuten":25,"args":"--shot --mobile --fensterbild=inventar,einstellungen,weltkarte,altar,schmiede,rucksack,muehle,opa,tafel_,erfinder,truhe,werkbank,tagebuch,buch_notiz,fk_rueckkehr,weg,upgbaum,auftraege,huette,schreinerei0,team,buch_tipps --fbgr=1428x640 --fbfrueh=2 --wait=1"},
+{"name":"hudpc","bild":true,"minuten":25,"args":"--shot --u158hud --fenster=1920x1080 --wait=1"},
+{"name":"hudmob","bild":true,"minuten":25,"args":"--shot --mobile --u158hud --fenster=1428x640 --wait=1"},
+{"name":"aufpc","bild":true,"minuten":20,"args":"--shot --spass=aufgaben,rueckkehr --fenster=1920x1080 --wait=1"},
+{"name":"aufmob","bild":true,"minuten":20,"args":"--shot --mobile --spass=aufgaben,rueckkehr --fenster=1428x640 --wait=1"},
+{"name":"menu","bild":true,"minuten":15,"args":"--shot --menuebild --deutsch --wait=1"},
+{"name":"tut","bild":true,"minuten":25,"args":"--host --port=7000 --mobile --tutlauf --tutbild --deutsch"},
+{"name":"start","bild":true,"minuten":25,"args":"--shot --startbild --deutsch --wait=1"},
+{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
