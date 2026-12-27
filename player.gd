@@ -542,8 +542,6 @@ func kamera_normal() -> void:
 var arm_eng := false
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
-	if "--altkam" in OS.get_cmdline_user_args():
-		return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * 10.0)), arm_max())
 	var frei := spring.get_hit_length()
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true

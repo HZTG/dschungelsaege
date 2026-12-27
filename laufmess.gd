@@ -306,6 +306,25 @@ func tasten() -> void:
 	print("TASTE fertig")
 
 
+## --gehtest: nur der Selbsttest von hier
+func gehtest() -> void:
+	await get_tree().create_timer(8.0).timeout
+	print("GEHTEST ", await selbsttest())
+
+
+## --fahrbild: Kamera im Holzlaster, "alt" ist der Abstand von vorher
+func fahrbild() -> void:
+	p = main.local_player
+	main.unlocked_zone = 25
+	await get_tree().create_timer(25.0).timeout
+	main.laster.besetzt(1, 0)
+	for b in [["alt", main.cfg.zoom / 2.2], ["neu", main.cfg.zoom]]:
+		main.cfg.zoom = b[1]
+		await get_tree().create_timer(4.0).timeout
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_laster_%s.png" % b[0])
+
+
 # ---------------------------------------------------------------- Selbsttest
 
 func selbsttest() -> Array:
@@ -344,14 +363,17 @@ func selbsttest() -> Array:
 	for i in 100:
 		p._local_move(DT)
 		p._update_visuals(DT)
-		ruck = maxf(ruck, absf(p.global_position.y + p.model.position.y - alt))
+		var sprung := absf(p.global_position.y + p.model.position.y - alt)
+		if sprung > 0.1 and "--gehtest" in OS.get_cmdline_user_args():
+			print("RUCK %d: %.3f, y %.3f, Bild %.3f, stufe %.3f, z %.3f" % [i, sprung, p.global_position.y - wo.y, p.model.position.y, p.stufe_y, p.global_position.z - wo.z])
+		ruck = maxf(ruck, sprung)
 		alt = p.global_position.y + p.model.position.y
 	if ruck > 0.1:
 		f.append("gehen: Figur ruckt beim Hochsteigen um %.2f m" % ruck)
 	var zaun := CollisionShape3D.new()  # so hoch wie der Zaun am Hain und an der Fabrik, davor eine Stufe: Stufen-Steigen hilft beim Springen nicht mit
 	zaun.shape = BoxShape3D.new()
 	var vj: float = p.JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
-	var zh := maxf(1.4, 0.35 + vj * vj / p.GRAVITY * 0.5 + 0.1)  # ein gelernter Sprung kam schon immer drüber
+	var zh := maxf(1.4, 0.35 + vj * vj / p.GRAVITY * 0.5 + 0.2)  # ein gelernter Sprung kam schon immer drüber, und die runde Kapsel rollt über die letzten 12 cm
 	zaun.shape.size = Vector3(8, zh, 0.4)
 	zaun.position = Vector3(0, zh * 0.5, -3.8)
 	bau.add_child(zaun)
@@ -365,8 +387,11 @@ func selbsttest() -> Array:
 	Input.action_release("sprint")
 	if p.global_position.z < wo.z - 3.8:
 		f.append("gehen: kommt mit Springen über den Zaun")
-	p.lauf = Vector2.ZERO
 	p.global_position = wo + Vector3(0, 0.02, 0)
+	for i in 30:  # erst auf den Boden, dann aus dem Stand los
+		p._local_move(DT)
+	p.lauf = Vector2.ZERO
+	p.global_position = Vector3(wo.x, p.global_position.y, wo.z)
 	for i in 13:
 		p._local_move(DT)
 	var schnell := Vector2(p.velocity.x, p.velocity.z).length()
