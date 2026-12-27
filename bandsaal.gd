@@ -178,7 +178,8 @@ func _neu(g: Variant) -> void:
 
 
 ## Hinter dem Ladebild (netze.laden): alles, was im Saal steht, bekommt sein Modell mit einer Fläche. Im Lied hielte das jedes Mal das Bild an
-func vorab() -> void:
+func vorab(m: Node) -> void:
+	main = m
 	if main.dorf == null or main.dorf.anker == null:
 		return
 	preload("res://bandbahn.gd").vorab(main)

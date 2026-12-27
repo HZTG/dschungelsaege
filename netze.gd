@@ -134,7 +134,7 @@ func laden(nebenbei := Callable()) -> void:
 	if not baut:
 		await _runde()
 	if main.funktionen:
-		main.funktionen.bandheld.ruhe.saal.vorab()  # Runde 210: sonst stünde das Bild beim ersten Lied
+		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
 	eilig = false
 	_speicher_schreiben()
 	_vergessen()

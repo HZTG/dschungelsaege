@@ -37,6 +37,12 @@ func messen() -> void:
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		await _warte(15.0)
+		if "--vorabprobe" in OS.get_cmdline_user_args():
+			await main.netze.laden()
+			var t0 := Time.get_ticks_usec()
+			var vor_n: int = main.netze.flach_zu.size()
+			main.funktionen.bandheld.ruhe.saal.vorab(main)
+			print("MESSVORAB noch einmal %.1f ms, neu %d, fertig %s, Gestell %s" % [(Time.get_ticks_usec() - t0) / 1000.0, main.netze.flach_zu.size() - vor_n, main.netze.fertig, main.netze.flach_zu.get("notenbahn")])
 		await _lauf()
 		return
 	await _warte(40.0)
@@ -436,6 +442,8 @@ func _lauf() -> void:
 				ruf += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("MESSBAND %s aufrufe=%d dreiecke=%d" % [l[0], ruf / TAKTE, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
+			await _gruppen_mess(held)
+			await _alles_mess(held)
 		get_viewport().disable_3d = true
 		if main.mobile:
 			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
@@ -672,3 +680,73 @@ func _oben(je: Dictionary, n: int) -> String:
 	var ks := je.keys()
 	ks.sort_custom(func(a, b): return je[a] > je[b])
 	return ", ".join(ks.slice(0, n).map(func(k): return "%s %d" % [k, je[k]]))
+
+
+func _gruppen_mess(held: Node) -> void:
+	var gr := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if g.layers & (1 << 15) == 0 or not g.is_visible_in_tree():
+			continue
+		var x: Node = g
+		while x.get_parent() != main:
+			x = x.get_parent()
+		var k := str(x.name) + ("/" + str(main.get_path_to(g)).get_slice("/", 1) if x != g else "")
+		if x == main.sloth: k = "Fritz"
+		for b in held.bahnen.values():
+			if b.n.is_ancestor_of(g): k = "Bahn"
+		gr.get_or_add(k.rstrip("0123456789@"), []).append(g)
+	var alle := []
+	for k in gr:
+		alle.append_array(gr[k])
+	var voll := await _ruf_mess()
+	for g in alle:
+		if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), 0)
+	print("MESSGRUPPE alles %d, ohne Knoten %d, Knoten %d" % [voll, await _ruf_mess(), alle.size()])
+	var z := []
+	for k in gr:
+		var leer: int = await _ruf_mess()
+		for g in gr[k]:
+			if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
+		var mit: int = await _ruf_mess()
+		for g in gr[k]:
+			if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), 0)
+		z.append([mit - leer, k, gr[k].size()])
+	z.sort_custom(func(a, b): return a[0] > b[0])
+	for e in z:
+		if e[0] > 0: print("MESSGRUPPE %d %s (%d Knoten)" % e)
+		for g in gr[e[1]]:
+			if e[0] >= 5 and is_instance_valid(g) and g is MeshInstance3D and g.mesh and g.mesh.get_surface_count() > 1:
+				print("MESSNICHTFLACH? ", e[1], " ", g.name, " ", g.mesh.resource_path, " ", g.mesh.get_surface_count(), " stand ", main.netze.flach_von.get(g.get_instance_id(), 0), " geht ", main.netze._flach_geht(g), " fertig ", main.netze.fertig, " ", range(g.mesh.get_surface_count()).map(func(s): return main.netze.art(g.get_active_material(s))))
+	for g in alle:
+		if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
+
+
+func _alles_mess(held: Node) -> void:
+	var bd = main.funktionen.get("banddschungel")
+	if bd: bd.da = range(bd.TIERE.size())
+	main.funktionen.campmusik.tanz(14)
+	var la = held.bahnen[main._my_id()].l
+	la.gold = 99
+	la.zuenden(held.meine_zeit())
+	await _warte(3.5)
+	la.gold = 99
+	la.zuenden(held.meine_zeit())
+	await _warte(1.0)
+	var hoch := 0
+	var sum := 0
+	for i in 60:
+		await get_tree().process_frame
+		var r := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		hoch = maxi(hoch, r)
+		sum += r
+	print("MESSALLES mittel %d hoechstens %d, Harz %s, Noten %d" % [sum / 60, hoch, la.harz(held.meine_zeit()), held.bahnen[main._my_id()].n.noten.size()])
+	get_viewport().get_texture().get_image().save_png("user://snap_alles.png")
+
+
+func _ruf_mess() -> int:
+	for i in 3: await get_tree().process_frame
+	var r := 0
+	for i in 4:
+		await get_tree().process_frame
+		r += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	return r / 4
