@@ -49,7 +49,10 @@ func bahn(i: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = saat * 100 + i
 	var w := (i * 137.5 + rng.randf() * 40.0) * PI / 180.0
-	return [Vector3(sin(w), 0, -cos(w)) * rng.randf_range(3.9, 6.0), i * TAKT]
+	var p := Vector3(sin(w), 0, -cos(w)) * rng.randf_range(3.9, 6.0)
+	if p.distance_to(KORB) < 1.4:   # nicht in den Maiskorb
+		p.x = -p.x
+	return [p, i * TAKT]
 
 
 func bild(delta: float) -> void:
@@ -195,10 +198,16 @@ func probe() -> Array:
 		tat(1, 0)
 	if los < 0.0:
 		return ["popcorn grummelt nicht"]
+	var alt := saat
+	for k in 200:
+		saat = k
+		for i in ZAHL:
+			var p: Vector3 = bahn(i)[0]
+			if p.length() > radius + 0.2 or p.length() < 3.5 or p.distance_to(KORB) < 1.4:
+				return ["popcorn %d landet falsch, Saat %d" % [i, k]]
+	saat = alt
 	for i in ZAHL:
 		var b := bahn(i)
-		if b[0].length() > radius + 0.2 or b[0].length() < 3.5 or b[0].distance_to(KORB) < 0.6:
-			f.append("popcorn %d landet falsch" % i)
 		los = uhr - GRUMMEL_S - float(b[1]) - FLUG_S
 		main.local_player.global_position = wo(b[0])
 		host(0.1)
