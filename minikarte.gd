@@ -1,7 +1,7 @@
 extends Node
 ## Update 107 Minikarte (Adrian: klein, ordentlich, eine Ecke, im Stil des Spiels; HUD bleibt minimal).
 ## Achteck mit Holzrahmen unten rechts. Blickrichtung ist oben (passt zum Kompass), "N" wandert am Rand mit.
-## Zeigt: dich als Pfeil, Mitspieler als blaue Punkte (am Rand, wenn weit weg), Camp-Stationen als kleine Symbole,
+## Zeigt: dich als Pfeil, Mitspieler als Punkte in ihrer Farbe (am Rand, wenn weit weg), Camp-Stationen als kleine Symbole,
 ## Camp-Wege und Trampelpfade, Bäume in der Nähe. [M] öffnet die große Weltkarte (karte.gd).
 ## Abschaltbar + Größe in den Einstellungen (Steuerung). Neu gezeichnet nur 10x pro Sekunde.
 
@@ -10,13 +10,14 @@ var karte: Control
 var acc := 0.0
 var gr_jetzt := -1.0
 var icons := {}               # Station -> Texture2D (oder null)
+var sicht := 0.0
 var gemalt := 0               # für den Selbsttest
 var ort := ""                 # "mine", "grotte", "inseln" oder "" (Wald und Camp)
 
 const DEF := {"minikarte": true, "minikarte_gr": 1.0}
 const BASIS := 190.0          # Kantenlänge in Pixeln bei Größe 1
 const SICHT := 70.0           # Meter von der Mitte bis zum Rand
-const SICHT_ORT := {"mine": 34.0, "grotte": 16.0, "inseln": 70.0}  # Höhlen sind klein, da geht die Karte näher ran
+const SICHT_ORT := {"mine": 34.0, "grotte": 16.0, "inseln": 70.0, "camp": 46.0}  # Höhlen sind klein, da geht die Karte näher ran
 const RAND := 18.0            # Abstand zur Bildschirm-Ecke
 const TAKT := 0.1             # Sekunden zwischen zwei Zeichnungen
 const HOLZ := Color(0.42, 0.26, 0.13)
@@ -252,7 +253,10 @@ func _malen() -> void:
 	var rin := ri * cos(PI / 8.0) - 3.0            # Innenkreis: hier wird gezeichnet
 	var pos: Vector3 = lp.global_position
 	ort = wo(pos)
-	var sc: float = rin / float(SICHT_ORT.get(ort, SICHT))
+	# Im Camp lagen die Bildchen übereinander: dort geht die Karte näher heran, weich beim Hinein- und Hinausgehen
+	var ziel: float = SICHT_ORT.get("camp" if ort == "" and m._dist_c(pos) < m.ZR[0] - 8.0 else ort, SICHT)
+	sicht = ziel if sicht <= 0.0 or absf(ziel - sicht) < 0.5 or ort != "" else lerpf(sicht, ziel, 0.25)
+	var sc: float = rin / sicht
 	var f := Vector2(-sin(lp.yaw), -cos(lp.yaw))
 	var dreh := -PI * 0.5 - f.angle()             # Blickrichtung nach oben
 	var auf := func(p: Vector3) -> Vector2:
@@ -357,16 +361,16 @@ func _malen() -> void:
 		if q.distance_to(c) < rin - 5.0:
 			karte.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), Color(0.95, 0.7, 0.4))
 			karte.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), DUNKEL, false, 1.5)
-	# Mitspieler: blaue Punkte, weit weg am Rand
+	# Mitspieler: Punkte in der Farbe ihres Schilds, weit weg am Rand
+	var peers: Array = m.players_node.get_children().map(func(p): return p.peer_id)
 	for p in m.players_node.get_children():
 		if p == lp:
 			continue
 		var q: Vector2 = auf.call(p.global_position)
-		var weit := q.distance_to(c) > rin - 6.0
-		if weit:
+		if q.distance_to(c) > rin - 6.0:
 			q = c + (q - c).normalized() * (rin - 6.0)
-		karte.draw_circle(q, 6.0, DUNKEL)
-		karte.draw_circle(q, 4.5, Color(0.45, 0.75, 1.0) if not weit else Color(0.45, 0.75, 1.0, 0.75))
+		karte.draw_circle(q, 7.5, DUNKEL)
+		karte.draw_circle(q, 6.0, m.SCHILD.farbe(peers, p.peer_id).lightened(0.25))
 	# du: Pfeil in der Mitte, zeigt immer nach oben
 	var pf := PackedVector2Array([c + Vector2(0, -11), c + Vector2(8, 7), c + Vector2(0, 3), c + Vector2(-8, 7)])
 	karte.draw_colored_polygon(pf, Color.WHITE)
@@ -379,6 +383,8 @@ func _malen() -> void:
 	var f2: Font = m.font_bold
 	var nw := f2.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	karte.draw_string(f2, nq + Vector2(-nw * 0.5, 4.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85))
+	if m.hud2 and m.hud2.leiste_a > 0.0:
+		return  # unten links steht die Karte samt Taste schon
 	# Hinweis darunter
 	var t := tr("[M] Karte")
 	var tw := f2.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
