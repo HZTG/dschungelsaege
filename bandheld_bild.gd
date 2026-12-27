@@ -5,6 +5,7 @@ extends Control
 const CREME := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.82, 0.3)
 const RUF := [Color(1.0, 0.85, 0.3), Color(0.75, 1.0, 0.6), Color(1.0, 0.6, 0.45)]
+const ART_S := 7.0
 const KARTE_S := 11.0        # so lange wie die drei Knöpfe von bandwahl.gd
 
 var b: Node                 # bandheld.gd
@@ -16,6 +17,8 @@ var gross_t := 0.0
 var karte := {}
 var karte_t := 0.0
 var seit := 0.0
+var art := ""               # Runde 207: was an diesem Instrument besonders ist (bandart.gd)
+var art_t := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +70,8 @@ func _process(delta: float) -> void:
 	ruf_t = maxf(0.0, ruf_t - delta)
 	gross_t = maxf(0.0, gross_t - delta)
 	karte_t = maxf(0.0, karte_t - delta)
+	if b and b.ueb == null:
+		art_t = maxf(0.0, art_t - delta)
 	queue_redraw()
 
 
@@ -76,6 +81,13 @@ func _text(t: String, p: Vector2, gr: int, c: Color, mitte := false) -> void:
 		p.x -= f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x * 0.5
 	draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, maxi(4, gr / 5), Color(0.12, 0.06, 0.02, c.a))
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, c)
+
+
+func _absatz(t: String, mitte: Vector2, breit: float, gr: int, c: Color) -> void:
+	var f: Font = b.main.font_bold
+	var p := mitte - Vector2(breit * 0.5, 0)
+	draw_multiline_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, breit, gr, -1, 5, Color(0.12, 0.06, 0.02, c.a))
+	draw_multiline_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, breit, gr, -1, c)
 
 
 func _stern(m: Vector2, r: float, c: Color) -> void:
@@ -116,6 +128,8 @@ func _draw() -> void:
 		wahl.zeichnen(self, Vector2(g.x * 0.5, unten))
 	elif wahl.text_t > 0.0 and wahl.text != "":
 		_text(wahl.text, Vector2(g.x * 0.5, g.y * 0.24), 28, Color(GOLD, minf(1.0, wahl.text_t * 3.0)), true)
+	if art_t > 0.0 and not wahl.da() and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
+		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
 		_text(hilfe, Vector2(g.x * 0.5, g.y - 14.0), 17, Color(CREME, 0.85), true)
@@ -159,6 +173,7 @@ func _band(g: Vector2) -> void:
 		_text(nm, Vector2(x + 24, y + 28), mini(18, int(18.0 * 142.0 / maxf(1.0, breit))), CREME)  # lange Namen kleiner statt abgeschnitten
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
+	b.zauber.malen(self, x, 88.0 + b.wer.size() * 27, 278.0)
 	_text(tr("Eure Band: %s") % b.punkte_text(summe), Vector2(x + 24, 46), 20, GOLD)
 
 
@@ -183,7 +198,7 @@ func _ueben(g: Vector2) -> void:
 ## Gibt zurück, wo die Karte unten aufhört
 func _karte(g: Vector2) -> float:
 	var auf := minf(1.0, (KARTE_S - karte_t) * 4.0) * minf(1.0, karte_t * 4.0)
-	var r := Rect2(g.x * 0.5 - 230, g.y * 0.2 - 40 * (1.0 - auf), 460, (254 if karte.rek else 222) + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0))
+	var r := Rect2(g.x * 0.5 - 230, g.y * 0.2 - 40 * (1.0 - auf), 460, (254 if karte.rek else 222) + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0) + (26 if karte.has("stufe") else 0))
 	draw_style_box(b.main.guistil.brett(), r)
 	var mx := g.x * 0.5
 	var y := r.position.y
@@ -199,6 +214,9 @@ func _karte(g: Vector2) -> float:
 	if karte.get("warum", "") != "":
 		_text(karte.warum, Vector2(mx, y + 230), 16, CREME, true)
 		y += 24
+	if karte.has("stufe"):
+		_text(tr(karte.stufe), Vector2(mx, y + 230), 16, Color(0.75, 1.0, 0.6), true)
+		y += 26
 	if karte.rek:
 		_text(tr("Das ist dein bestes Mal!"), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6), true)
 	if karte.has("schmuck"):

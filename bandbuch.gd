@@ -14,8 +14,8 @@ const BLATT_S := 7.0
 ## [Gruppe, Schmuckstück], Bild icons/bb_N.png
 const GRUPPEN := [["Fritz' erste Lieder", "Goldene Note"], ["Fritz' große Lieder", "Rotes Herz"], ["Lieder vom Lagerfeuer", "Kleine Flamme"], ["Lieder aus Zone 1 bis 5", "Grünes Blatt"],
 	["Lieder aus Zone 6 bis 10", "Lila Orchidee"], ["Lieder aus Zone 11 bis 15", "Blauer Tropfen"], ["Lieder aus Zone 16 bis 20", "Funkel-Kristall"], ["Lieder aus Zone 21 bis 25", "Großer Stern"]]
-## Wo das Band mit dem Schmuck hängt: Musiker -> [Mitte, Drehung, Breite]. Was hier fehlt, trägt es vorn quer (Trommeln, Marimba, eigenes Holz)
-const BAND_ORT := {0: [Vector3(-0.28, 1.0, -0.56), Vector3(0, 0, -0.39), 0.8], 2: [Vector3(0.18, 1.0, -0.95), Vector3.ZERO, 0.56], 3: [Vector3(0, 1.2, -0.62), Vector3(0, 0, 0), 0.6],
+## Wo das Band mit dem Schmuck hängt: Musiker -> [Mitte, Drehung, Breite]. Was hier fehlt, trägt es vorn quer (Trommeln, Marimba), Pauke und eigenes Holz je nach Größe (_am_holz)
+const BAND_ORT := {0: [Vector3(-0.28, 1.0, -0.56), Vector3(0, 0, -0.39), 0.8], 2: [Vector3(0.06, 0.98, -0.84), Vector3.ZERO, 0.56], 3: [Vector3(0, 1.2, -0.62), Vector3(0, 0, 0), 0.6],
 	11: [Vector3(0, 1.2, -0.62), Vector3.ZERO, 0.6], 12: [Vector3(0.1, 1.12, -0.62), Vector3.ZERO, 0.6], 15: [Vector3(0, 0.95, -0.9), Vector3.ZERO, 0.8]}
 const VORN := [Vector3(0, 0.86, -0.98), Vector3.ZERO, 0.9]
 
@@ -188,7 +188,7 @@ func schmuck(n: Node3D, w: int, wer: String) -> void:
 	var da := stuecke(wer)
 	if da.is_empty():
 		return
-	var o: Array = BAND_ORT.get(w, VORN)
+	var o: Array = _am_holz(n, 0.36 if w == 10 else 0.05) if w == 10 or w >= fk.bandheld.BN.HOLZ else BAND_ORT.get(w, VORN)
 	var h := Node3D.new()
 	h.name = "Schmuckband"
 	h.position = o[0]
@@ -200,6 +200,24 @@ func schmuck(n: Node3D, w: int, wer: String) -> void:
 		var q: float = (g + 0.5) / GRUPPEN.size()
 		var s: Node3D = fk.teil(h, G207, "Schmuck%d" % g, Vector3((q - 0.5) * breit, -0.32 * q * (1.0 - q) * breit / 3.0 - 0.055 * (g % 2), -0.02), 0.0, 1.05)
 		s.rotation.z = -(o[1] as Vector3).z  # hängt immer nach unten
+
+
+## Die Pauke ist dick und hat Beine (hoch), selbst gebaute Instrumente sind alle verschieden: vorn an die Mitte, so breit wie das Instrument
+func _am_holz(n: Node3D, hoch: float) -> Array:
+	var box := AABB()
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var xf := Transform3D.IDENTITY
+		var k: Node = m
+		while k != n:
+			if k is Node3D:
+				xf = k.transform * xf
+			k = k.get_parent()
+		var a: AABB = xf * m.get_aabb()
+		box = a if box.size == Vector3.ZERO else box.merge(a)
+	if box.size == Vector3.ZERO:
+		return VORN
+	var mitte := box.get_center()
+	return [Vector3(mitte.x, mitte.y + hoch, box.position.z - 0.04), Vector3.ZERO, clampf(box.size.x, 0.5, 0.9)]
 
 
 # ---------------------------------------------------------------- Ziel, Fenster
@@ -351,10 +369,10 @@ func posen() -> void:
 			await get_tree().create_timer(1.2).timeout])
 	var c := Camera3D.new()
 	c.fov = 42.0
-	var satz_: Array = [[0, 3, 1, 4], [2, 10, 11, 12], [13, 15, 104, 109]]
+	var satz_: Array = [[0, 3, 1, 4], [11, 10, 2, 12], [107, 104, 109, 101]]
 	for r in satz_.size():
 		main.shot_posen.append(["bb_schmuck%d" % r, func():
-			main.prog["klangholz"] = [4, 9]
+			main.prog["klangholz"] = [1, 4, 7, 9]
 			main.prog["bandsuche"] = {"da": [0, 1, 2, 3, 4, 5]}
 			main.prog["bandbuch"] = {"s": {}}
 			_leeren()
@@ -364,8 +382,9 @@ func posen() -> void:
 				var id := 220 + r * 10 + k
 				var p: Node3D = main._spawn_player(id)
 				p.player_name = ["Mia", "Ben", "Lena", "Tom"][k]
-				main.prog.bandbuch.s[p.player_name] = range(GRUPPEN.size()) if k != 1 else [1, 3, 6]
+				main.prog.bandbuch.s[p.player_name] = range(GRUPPEN.size()) if k != 3 else [1, 3, 6]
 				b.wer[id] = [satz_[r][k], k, 1, 0]
+				p.set_meta("front", true)
 				alle.append(p)
 			var auf: Vector3 = main.FIRE_POS + Vector3(-14, 0, 60)
 			if c.get_parent() == null:
@@ -375,10 +394,9 @@ func posen() -> void:
 			c.make_current()
 			for i in 90:
 				for k in 4:
-					alle[k].global_position = main._flat(auf + Vector3(k * 1.5 - 2.25, 0, 0)) + Vector3(0, 0.05, 0)
+					alle[k].global_position = main._flat(auf + Vector3(k * 1.9 - 2.85, 0, 0)) + Vector3(0, 0.05, 0)
 					alle[k].target_pos = alle[k].global_position
-					alle[k].model.global_rotation = Vector3(0, PI, 0)
-				c.global_position = main._flat(auf) + Vector3(0, 1.7, 5.0)
+				c.global_position = main._flat(auf) + Vector3(0, 1.7, 5.6)
 				c.look_at(main._flat(auf) + Vector3(0, 0.95, 0))
 				await get_tree().process_frame])
 	main.shot_posen.append(["bb_gitarre", func():
