@@ -139,7 +139,7 @@ func fenster(body: Node) -> void:
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 12)
 	g.add_child(oben)
-	var l: Label = main.guistil._label(oben, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
+	var l: Label = main.guistil._label(oben if main.mobile else g, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main._btn(oben, "Ich stecke fest", true, feststecken)
@@ -152,6 +152,11 @@ func fenster(body: Node) -> void:
 		if is_instance_valid(hin):
 			hin.visible = true)
 	main._update_suchen_knopf(oben)
+	main.sprache_knopf(oben)
+	if not main.mobile:  # das Fenster ist am PC schmaler: Satz oben, darunter die Knöpfe über die ganze Breite
+		g.move_child(l, 0)
+		for b in oben.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not host or main.welten == null:
 		return
 	var r := HBoxContainer.new()
@@ -292,6 +297,16 @@ func _regler_pruef() -> Array:
 				f.append("regler %s: %s" % [name_, neu])
 		if i < 2:
 			f.append("regler Seite %d ist leer" % t)
+	# Alles wie am Anfang: die Einstellungen ja, Name, Aussehen, Sprache und Gemerktes nein
+	var bleibt := {"name": "Prüfer", "skin": 2, "look": 1, "sprache": 1, "merk": {"x": 1}, "tut": 3, "toene": {"pop": "gut"}}
+	main.cfg.merge(bleibt.merged({"vol": 5.0, "keys": {"springen": [KEY_P]}, "farb": 2}), true)
+	var karte := [main.save_path, main.einladen.gemerkt.duplicate(true)]
+	main.einst_anfang()
+	for k in main.EINST_WERTE:
+		if not main.cfg.has(k) or main.cfg[k] != main.cfg_anfang.get(k):
+			f.append("anfang: %s ist %s" % [k, main.cfg.get(k)])
+	if not main.cfg.keys.is_empty() or bleibt.keys().any(func(k): return main.cfg[k] != bleibt[k]) or karte != [main.save_path, main.einladen.gemerkt]:
+		f.append("anfang: zu viel oder zu wenig zurückgestellt")
 	main.cfg.merge(alt, true)
 	main._load_settings()
 	main._save_settings()

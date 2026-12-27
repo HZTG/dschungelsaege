@@ -86,6 +86,16 @@ func bauen(bg: Control) -> void:
 	knoepfe.update.visible = false
 	knoepfe.ende = _knopf(spalte, "Beenden", 25, kn, func(): m.get_tree().quit())
 	knoepfe.ende.theme_type_variation = "GhostButton"
+	# Sprache: oben rechts, wo sie jeder sucht
+	var spr: Button = m.sprache_knopf(bg)
+	spr.theme = stil
+	spr.theme_type_variation = "GhostButton"
+	spr.set_meta("finger", m.FINGER_ENG)
+	spr.add_theme_font_size_override("font_size", 21)
+	spr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	spr.offset_left = -188
+	spr.offset_right = -48
+	spr.offset_top = 14 if m.mobile else 44
 	# Meldung und Version
 	m.menu_status = m._lbl(bg, 21, Color(1, 0.72, 0.45))
 	m.menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
