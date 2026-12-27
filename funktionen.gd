@@ -100,6 +100,11 @@ var rodeln: Node            # auf der Winterinsel
 var schneeball: Node
 var witzbaum: Node          # Update 168 Einfälle (Grundlage einfallort.gd)
 var spiegelteich: Node
+var fern_mammut: Node          # Runde 210: neue Orte im Wald (fernort.gd)
+var fern_popcorn: Node
+var fern_pilz: Node
+var fern_schafe: Node
+var fern_kranich: Node
 var flasche: Node
 var drachen: Node
 var schwein: Node
@@ -169,8 +174,8 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch", "banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich"]
 const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -188,6 +193,7 @@ func _ready() -> void:
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["fotowett", "res://fotowett.gd", "Fotowett"], ["flagge", "res://flagge.gd", "Flagge"], ["kuerbisball", "res://kuerbisball.gd", "Kuerbisball"],
 			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
+			["fern_mammut", "res://fern_mammut.gd", "FernMomoLogik"], ["fern_popcorn", "res://fern_popcorn.gd", "FernPopcornLogik"], ["fern_pilz", "res://fern_pilz.gd", "FernHatschiLogik"], ["fern_schafe", "res://fern_schafe.gd", "FernSchafeLogik"], ["fern_kranich", "res://fern_kranich.gd", "FernKranichLogik"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
 			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["bandhut", "res://bandhut.gd", "BandHut"], ["tanzboden", "res://tanzboden.gd", "Tanzboden"], ["wunschabend", "res://wunschabend.gd", "WunschAbend"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"], ["bandwahl", "res://bandwahl.gd", "BandWahl"], ["bandbuch", "res://bandbuch.gd", "BandBuch"], ["banddschungel", "res://banddschungel.gd", "BandDschungel"],
