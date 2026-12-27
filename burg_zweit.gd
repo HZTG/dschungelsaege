@@ -104,12 +104,15 @@ func _gast() -> void:
 	_pruef(L.node.position.distance_to(F.stand.position) > 3.0, "der Laster steht nicht mehr am Parkplatz: %s" % L.node.position)
 	var a: Vector3 = L.node.position
 	var weiteste := 0.0
+	var dt := 0.0
 	for i in 60:
 		var v: Vector3 = L.node.position
+		var davor := dt
 		await get_tree().process_frame
+		dt = get_process_delta_time()
 		var weg: float = v.distance_to(L.node.position)
-		if weg > 0.3:   # darunter sieht es keiner, und zwei kurze Bilder hintereinander täuschen ein hohes Tempo vor
-			weiteste = maxf(weiteste, weg / maxf(0.001, get_process_delta_time()))
+		if weg > 0.3:   # darunter sieht es keiner, und ein kurzes Bild nach einem langen täuscht ein hohes Tempo vor
+			weiteste = maxf(weiteste, weg / maxf(0.001, maxf(dt, davor)))
 	_pruef(weiteste < 16.0, "er fährt ohne Sprünge, höchstens %.1f m/s, %.1f m" % [weiteste, a.distance_to(L.node.position)])
 	for i in 60:
 		main.local_player.global_position = L.node.global_transform * (L.HINTEN + Vector3(0, 0.3, 0))

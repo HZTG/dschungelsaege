@@ -5,8 +5,8 @@ extends Control
 const CREME := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.82, 0.3)
 const RUF := [Color(1.0, 0.85, 0.3), Color(0.75, 1.0, 0.6), Color(1.0, 0.6, 0.45)]
-const KARTE_S := 6.5
 const ART_S := 7.0
+const KARTE_S := 11.0        # so lange wie die drei Knöpfe von bandwahl.gd
 
 var b: Node                 # bandheld.gd
 var ruf := ""
@@ -118,11 +118,17 @@ func _draw() -> void:
 		_text(tr(ruf), Vector2(g.x * 0.5, g.y * 0.6 - (0.6 - minf(ruf_t, 0.6)) * 40.0), 40 if ruf.length() < 12 else 27, c, true)
 	if gross_t > 0.0 and karte.has("mal"):
 		_text(tr(gross) % karte.mal, Vector2(g.x * 0.5, g.y * 0.2), 36, Color(GOLD, minf(1.0, gross_t * 3.0)), true)
+	var wahl: Node = b.fk.bandwahl
+	var unten := g.y * 0.24
 	if karte_t > 0.0 and karte.has("titel"):
-		_karte(g)
-	elif l == null and b.ueb == null:
+		unten = _karte(g)
+	elif l == null and b.ueb == null and not wahl.da():
 		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
-	if art_t > 0.0 and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
+	if wahl.da():
+		wahl.zeichnen(self, Vector2(g.x * 0.5, unten))
+	elif wahl.text_t > 0.0 and wahl.text != "":
+		_text(wahl.text, Vector2(g.x * 0.5, g.y * 0.24), 28, Color(GOLD, minf(1.0, wahl.text_t * 3.0)), true)
+	if art_t > 0.0 and not wahl.da() and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
 		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
@@ -156,7 +162,7 @@ func _band(g: Vector2) -> void:
 	if b.wer.size() < 2:
 		return
 	var x := g.x - 292.0
-	draw_style_box(b.main.guistil.brett(), Rect2(x, 14, 278, 62 + b.wer.size() * 27))
+	draw_style_box(b.main.guistil.brett(), Rect2(x, 14, 278, 90 + b.wer.size() * 27))
 	var y := 48.0
 	var summe := 0
 	for s in b.wer:
@@ -167,7 +173,7 @@ func _band(g: Vector2) -> void:
 		_text(nm, Vector2(x + 24, y + 28), mini(18, int(18.0 * 142.0 / maxf(1.0, breit))), CREME)  # lange Namen kleiner statt abgeschnitten
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
-	b.zauber.malen(self, x, 88.0 + b.wer.size() * 27, 278.0)
+	b.zauber.malen(self, x, 116.0 + b.wer.size() * 27, 278.0)
 	_text(tr("Eure Band: %s") % b.punkte_text(summe), Vector2(x + 24, 46), 20, GOLD)
 
 
@@ -189,9 +195,10 @@ func _ueben(g: Vector2) -> void:
 	_text(b.BAHN.TASTEN[s], m + Vector2(0, 20), int(56 * gr), c, true)
 
 
-func _karte(g: Vector2) -> void:
+## Gibt zurück, wo die Karte unten aufhört
+func _karte(g: Vector2) -> float:
 	var auf := minf(1.0, (KARTE_S - karte_t) * 4.0) * minf(1.0, karte_t * 4.0)
-	var r := Rect2(g.x * 0.5 - 230, g.y * 0.24 - 40 * (1.0 - auf), 460, 262 + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0) + (26 if karte.has("stufe") else 0))
+	var r := Rect2(g.x * 0.5 - 230, g.y * 0.2 - 40 * (1.0 - auf), 460, (254 if karte.rek else 222) + (34 if karte.has("geld") else 0) + (24 if karte.get("warum", "") != "" else 0) + (26 if karte.has("stufe") else 0))
 	draw_style_box(b.main.guistil.brett(), r)
 	var mx := g.x * 0.5
 	var y := r.position.y
@@ -210,4 +217,8 @@ func _karte(g: Vector2) -> void:
 	if karte.has("stufe"):
 		_text(tr(karte.stufe), Vector2(mx, y + 230), 16, Color(0.75, 1.0, 0.6), true)
 		y += 26
-	_text(tr("Das ist dein bestes Mal!") if karte.rek else tr("Gleich kommt das nächste Lied."), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6) if karte.rek else CREME, true)
+	if karte.rek:
+		_text(tr("Das ist dein bestes Mal!"), Vector2(mx, y + 232), 20, Color(0.75, 1.0, 0.6), true)
+	if karte.has("schmuck"):
+		b.fk.bandbuch.auf_karte(self, r)
+	return r.end.y
