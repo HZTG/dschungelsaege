@@ -750,6 +750,8 @@ var join_token := 0
 func _ready() -> void:
 	fen_takt.main = self
 	tempo.main = self
+	tempo.saum.main = self
+	tempo.saum.tempo = tempo
 	print("Dschungelsäge Version ", VERSION)
 	get_window().title = "Tree's a Crowd"  # config/name bleibt: daran hängen die Spielstände
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
@@ -1524,6 +1526,24 @@ func is_night() -> bool:
 
 
 # ---------------------------------------------------------------- Welt-Bausteine
+
+## Teilchen rund um den Spieler: direkt vor dem Auge wäre jedes ein großes Viereck
+static func nah_ausblenden(m: StandardMaterial3D) -> void:
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 1.5
+	m.distance_fade_max_distance = 4.0
+
+
+## Laub im Wind und Konfetti. Ohne Umrechnung der Farben und mit Glanz war es am echten Bildschirm fast weiß, die Rückseite hellblau vom Himmel
+static func blatt_stoff() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	nah_ausblenden(m)
+	return m
+
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -3321,6 +3341,8 @@ func _set_tree_visual(i: int) -> void:
 	var key := _chunk_of(i)
 	if chunk_vis.has(key):
 		_tree_xf(i, chunk_vis[key])
+	if mobile:
+		tempo.saum.weg(key)
 
 ## Baum federt, wenn man draufhaut (hackgefuehl.gd)
 func wobble_tree(i: int) -> void:
@@ -3432,6 +3454,8 @@ func build_all_near(p: Vector3) -> void:
 			var k := c + Vector2i(dx, dz)
 			if chunk_trees.has(k) and not chunk_vis.has(k):
 				_build_chunk(k)
+	if mobile:
+		tempo.saum.tick(p, true)
 
 
 ## Nur Baeume in der Naehe des eigenen Spielers bekommen eine Kollision
@@ -15183,8 +15207,7 @@ func confetti_at(pos: Vector3) -> void:
 	var m := BoxMesh.new()
 	m.size = Vector3(0.12, 0.12, 0.02)
 	c.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
+	var mat := blatt_stoff()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	c.material_override = mat
 	var g := Gradient.new()
@@ -15574,6 +15597,8 @@ func _goldregen_visuals(on: bool) -> void:
 		lm.emission_energy_multiplier = 0.55
 		lm.metallic = 0.6
 		lm.roughness = 0.25
+		nah_ausblenden(lm)
+		lm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER  # die Blätter sind schon ausgestanzt
 		leaves.material_override = lm
 		leaves.amount = 320
 		leaves.lifetime = 7.0
@@ -15611,6 +15636,7 @@ func _goldregen_visuals(on: bool) -> void:
 		sm.vertex_color_use_as_albedo = true
 		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		nah_ausblenden(sm)
 		spark.material_override = sm
 		spark.amount = 160
 		spark.lifetime = 1.6
