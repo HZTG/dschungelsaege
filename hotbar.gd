@@ -172,6 +172,8 @@ func item_dran() -> String:
 
 ## Taste 1 bis 9. true = war für die Leiste
 func taste(event: InputEvent) -> bool:
+	if main.overlay_kind != "" or main.build_mode:  # hinter dem Fenster oder mit dem Hammer in der Hand wechselt man nichts heimlich
+		return false
 	if main.funktionen and main.funktionen.gitarre.taste(event):
 		return true
 	for i in FELDER:

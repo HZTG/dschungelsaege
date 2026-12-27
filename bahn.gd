@@ -763,8 +763,7 @@ func _sitz_wechsel(k: int) -> void:
 			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "[Linksklick] schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
 		return
 	if cam_alt.size() > 1:
-		lp.spring.spring_length = cam_alt[0]
-		lp.spring.position.x = cam_alt[1]
+		lp.kamera_normal()
 	for b in zug.koerper:
 		lp.spring.remove_excluded_object(b.get_rid())
 	var w: Transform3D = zug.wagen_xf(PLAETZE[alt][0])

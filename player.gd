@@ -521,9 +521,27 @@ func laub_fade() -> int:
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
+## In Laster, Waldbahn und Bandwagen steht die Kamera weiter weg, sonst sieht man nur Blech
+func _fahrt_weit() -> float:
+	if main.laster and main.laster.platz_von(peer_id) >= 0:
+		return 2.2
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return 1.5
+	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
+		return 1.4
+	return 1.0
+
+
+## Nach einer Fahrt: Kamera dahin, wo sie bei dieser Ansicht hingehört. Man kann unterwegs auf die Ich-Sicht gewechselt haben
+func kamera_normal() -> void:
+	spring.spring_length = 0.0 if first_person else (MOB_DIST if mob else 5.0) * zoom_k()
+	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
+
+
 ## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
 var arm_eng := false
 func arm_laenge(ziel: float, delta: float) -> float:
+	ziel *= _fahrt_weit()
 	var frei := spring.get_hit_length()
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true

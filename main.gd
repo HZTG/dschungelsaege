@@ -9312,7 +9312,24 @@ func _update_base_visuals() -> void:
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
 
+## Vor dem Bauen: Kamera, Angel, Säge und Instrument weglegen. false: man sitzt gerade in einem Fahrzeug
+func _haende_frei() -> bool:
+	if local_player == null or funktionen == null:
+		return true
+	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0:
+		notify_local("Steig zuerst aus, dann kannst du bauen.")
+		return false
+	if fish_state != "":
+		fish_stop("")
+	funktionen.fotos._hoch(false)
+	funktionen.campmusik.weglegen()
+	wz2.stop()
+	return true
+
+
 func toggle_build(ding := "") -> void:
+	if not build_mode and not _haende_frei():
+		return
 	build_mode = not build_mode
 	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:

@@ -5939,6 +5939,7 @@
 "Der Affen-Kurier hat kein Holz gefunden.": "The monkey courier found no wood.",
 "%s: Der Affen-Kurier hat %d Holz geholt: +%s Geld": "%s: The monkey courier picked up %d wood: +%s money",
 "Steig erst ab.": "Get off first.",
+"Steig zuerst aus, dann kannst du bauen.": "Get out first, then you can build.",
 "Leg erst den Riesenstamm ab.": "Put down the giant log first.",
 "Stell erst die Karre ab.": "Park the cart first.",
 "Zurück ans Lagerfeuer": "Back to the campfire",

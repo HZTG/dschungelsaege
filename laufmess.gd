@@ -252,8 +252,11 @@ func tasten() -> void:
 		"angeln": func():
 			p.global_position = main.station_pos.teich + Vector3(0, 0.3, 4)
 			main.fish_start(),
-		"instrument": func(): fk.campmusik.nehmen(0),
+		"instrument": func():
+			p.global_position = fk.campmusik.node.position + Vector3(0, 0.3, 3)
+			fk.campmusik.nehmen(0),
 		"band": func():
+			p.global_position = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
 			fk.bandheld.platz_geben(1, 0, 0, 0, false)
 			await get_tree().create_timer(1.5).timeout,
 		"laster": func():
@@ -276,6 +279,8 @@ func tasten() -> void:
 			await lagen[l].call()
 			await get_tree().create_timer(0.15).timeout
 			var vor := _stand()
+			if t == "Esc":
+				print("TASTE %s Anfang %s" % [l, vor])
 			await _druecken(TASTEN[t])
 			var nach := _stand()
 			var neu := []

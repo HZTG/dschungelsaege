@@ -374,7 +374,7 @@ func _absteigen() -> void:
 		return
 	lp.global_position = wagen.global_transform * Vector3(0, 0.3, 3.2)
 	if cam_alt > 0.0 and lp.spring:
-		lp.spring.spring_length = cam_alt
+		lp.kamera_normal()
 	cam_alt = -1.0
 
 
@@ -542,7 +542,8 @@ func faehrt_mich(p, _delta: float) -> bool:
 		return false
 	if cam_alt < 0.0 and p.spring:
 		cam_alt = p.spring.spring_length
-		p.spring.spring_length = maxf(cam_alt, 7.0)
+		if not p.first_person:
+			p.spring.spring_length = maxf(cam_alt, 7.0)
 	p.velocity = Vector3.ZERO
 	p.riding = false
 	var i := mit.find(ich_id())
