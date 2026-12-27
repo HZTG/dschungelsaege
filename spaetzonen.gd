@@ -572,8 +572,8 @@ func fahrt_ende() -> void:
 
 ## Beine nach vorn: sitzt im Boot oder auf dem Wal
 func sitzen(p: Node3D) -> void:
-	p.leg_l.rotation.x = -1.25
-	p.leg_r.rotation.x = -1.25
+	p.leg_l.rotation.x = 1.25
+	p.leg_r.rotation.x = 1.25
 
 
 # ---------------------------------------------------------------- [E]

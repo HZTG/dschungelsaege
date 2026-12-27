@@ -580,18 +580,9 @@ func _schwarm() -> void:
 	gt.gradient = g
 	pm.color_ramp = gt
 	schwarm.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.08, 0.08)
-	var qm := StandardMaterial3D.new()
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.vertex_color_use_as_albedo = true
-	qm.albedo_color = Color(0.8, 1.0, 0.4)
-	qm.emission_enabled = true
-	qm.emission = Color(0.7, 1.0, 0.3)
-	qm.emission_energy_multiplier = 3.0
-	q.material = qm
+	var q: QuadMesh = main.fireflies.mesh.duplicate()  # dieselben weichen Lichtpunkte wie im Wald, vorher waren es eckige Klötze
+	q.material = q.material.duplicate()
+	q.material.vertex_color_use_as_albedo = true  # fürs Ein- und Ausblenden
 	schwarm.draw_pass_1 = q
 	schwarm.emitting = false
 	main.add_child(schwarm)
