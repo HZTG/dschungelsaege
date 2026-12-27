@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 	if not main.mobile and p and is_instance_valid(p):
 		p.weich()
 	if p and is_instance_valid(p) and p.spring and not p.mob and not p.first_person:
-		p.spring.spring_length = minf(lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)) * p.zoom_k(), minf(1.0, delta * 10.0)), p.arm_max())
+		p.spring.spring_length = p.arm_laenge(float(cfg("zoom", 5.0)) * p.zoom_k(), delta)
 	_lupe(p, delta)
 
 

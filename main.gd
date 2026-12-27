@@ -1021,6 +1021,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE or event.is_action_pressed("interact") and overlay_kind != "") and _menue_zu():
 			get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and (event.meta_pressed or event.alt_pressed and event.keycode in [KEY_TAB, KEY_F4]):
+		return  # Alt+Tab, Alt+F4 und die Windows-Taste gehören dem Rechner, nicht dem Rucksack
 	if _build_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1072,13 +1074,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		else:
 			_interact()
-	elif (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+	elif (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
 		if overlay_kind != "":
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
 			if not mobile:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif fish_state != "":  # Esc legt zuerst weg, was man gerade in der Hand hat, erst dann kommt die Pause
+			fish_stop("")
+		elif funktionen and funktionen.campmusik.ich >= 0:
+			funktionen.campmusik.weglegen()
 		else:
 			einst_tab = -1  # Update 158: Esc zeigt zuerst die Pause
 			open_overlay("einstellungen")
@@ -11691,6 +11697,11 @@ func _selftest() -> void:
 			fails.append("lieder: die Bibliothek fehlt im Spiel")
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
+		var geh: Node = load("res://laufmess.gd").new()  # Runde 211: Stufen, Anlaufen, Sprung, Tasten hinter Fenstern
+		geh.main = self
+		add_child(geh)
+		fails.append_array(await geh.selbsttest())
+		geh.queue_free()
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
@@ -14204,6 +14215,11 @@ func _shot() -> void:
 		hm.main = self
 		add_child(hm)
 		shot_posen.append(["mess", hm.messen])
+	if ("--laufmess" in args or "--tastmess" in args) and local_player:
+		var lm: Node = load("res://laufmess.gd").new()
+		lm.main = self
+		add_child(lm)
+		shot_posen.push_front(["laufmess", lm.tasten if "--tastmess" in args else lm.messen])
 	if "--bildmess" in args:
 		var bm: Node = load("res://bildmess.gd").new()
 		bm.main = self
