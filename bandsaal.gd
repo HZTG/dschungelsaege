@@ -11,6 +11,7 @@ const NAH := 8.8                      # so weit um die Mitte kommt mit, was da i
 const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazukommen
 const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
 const NACHT := Color(0.05, 0.075, 0.19)
+const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
 
 var main: Node
@@ -43,12 +44,12 @@ func start(cam: Camera3D, umwelt: Environment) -> void:
 	umwelt.fog_enabled = false
 	umwelt.volumetric_fog_enabled = false
 	umwelt.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	umwelt.ambient_light_color = Color(0.74, 0.7, 0.95)
-	umwelt.ambient_light_energy = 0.62
+	umwelt.ambient_light_color = Color(0.86, 0.82, 1.0)
+	umwelt.ambient_light_energy = 1.15
 	umwelt.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	liste = []
 	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
-		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS:
+		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and not saal.is_ancestor_of(g):
 			_pruefen(g)
 			liste.append(g)
 	main.get_tree().node_added.connect(_dazu)
@@ -65,7 +66,7 @@ func _bauen() -> void:
 	licht = DirectionalLight3D.new()
 	licht.rotation = Vector3(-1.05, -PI / 2.0 - 0.5, 0)   # von vorn oben, wie Scheinwerfer
 	licht.light_color = Color(1.0, 0.9, 0.76)
-	licht.light_energy = 0.95
+	licht.light_energy = 1.9
 	licht.shadow_caster_mask = BIT
 	licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	licht.directional_shadow_max_distance = 22.0
@@ -126,7 +127,20 @@ func gehoert(g: GeometryInstance3D) -> bool:
 	if main.local_player and main.local_player.is_ancestor_of(g):
 		return false   # die eigene Figur stand immer vor der Bahn
 	var b: AABB = g.global_transform * g.get_aabb()
-	return maxf(b.size.x, b.size.z) <= GROSS and _weg(b.get_center()) <= NAH
+	var fuss := _fuss(g, b.get_center())
+	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH:
+		return false
+	return (innen * fuss).x > VORN or main.players_node.is_ancestor_of(g)
+
+
+## Wo die ganze Figur steht, zu der dieses Teil gehört: sie ist ganz da oder gar nicht
+func _fuss(g: Node3D, mitte: Vector3) -> Vector3:
+	var wo := mitte
+	var n: Node = g
+	while n is Node3D and n != main and (n as Node3D).global_position.distance_to(mitte) < 3.0:
+		wo = (n as Node3D).global_position
+		n = n.get_parent()
+	return wo
 
 
 func _weg(p: Vector3) -> float:

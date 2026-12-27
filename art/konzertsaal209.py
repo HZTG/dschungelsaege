@@ -10,8 +10,8 @@ pi, tau, cos, sin = math.pi, math.tau, math.cos, math.sin
 random.seed(209)
 H1, H2, HR = mat("WoodSaal", (0.62, 0.42, 0.26)), mat("WoodSaalZwei", (0.54, 0.35, 0.21)), mat("WoodSaalRand", (0.34, 0.2, 0.13))
 GOLD = mat("GoldSaal", (0.9, 0.66, 0.24), 0.4, 0.45)
-FERN = [mat("SaalFern%d" % k, c) for k, c in enumerate(((0.07, 0.17, 0.25), (0.06, 0.24, 0.24), (0.08, 0.32, 0.24)))]
-STAMM = [mat("SaalStamm%d" % k, c) for k, c in enumerate(((0.09, 0.12, 0.22), (0.13, 0.13, 0.2), (0.2, 0.15, 0.17)))]
+FERN = [mat("SaalFern%d" % k, c) for k, c in enumerate(((0.12, 0.27, 0.42), (0.1, 0.4, 0.4), (0.14, 0.52, 0.34)))]
+STAMM = [mat("SaalStamm%d" % k, c) for k, c in enumerate(((0.17, 0.2, 0.38), (0.24, 0.22, 0.36), (0.34, 0.24, 0.26)))]
 WARM = mat("GlowSaalWarm", (1.0, 0.78, 0.4), emit=(1.0, 0.62, 0.22))
 BUNT = [mat("GlowSaal%d" % k, c, emit=tuple(v * 0.9 for v in c)) for k, c in enumerate(((1.0, 0.36, 0.3), (0.3, 0.85, 0.8), (1.0, 0.82, 0.3)))]
 STERN, MOND = mat("GlowSaalStern", (1.0, 0.95, 0.8), emit=(1.0, 0.95, 0.8)), mat("GlowSaalMond", (1.0, 0.93, 0.72), emit=(0.95, 0.82, 0.55))
@@ -31,7 +31,7 @@ while k < R:
 s.append(cyl(R + 0.02, 0.04, (0, 0, -0.02), HR, 40))
 s.append(schale([kreis(0, 0, z, r, r, 40) for r, z in ((R + 0.32, -0.6), (R + 0.32, 0.1), (R + 0.02, 0.14), (R - 0.02, 0.06))], lambda r, i: HR))
 s.append(schale([kreis(0, 0, z, R + 0.35, R + 0.35, 40) for z in (-0.02, 0.05)], lambda r, i: GOLD))
-s.append(cyl(30, 0.05, (0, 0, -0.62), mat("SaalGras", (0.05, 0.15, 0.15)), 32))
+s.append(cyl(30, 0.05, (0, 0, -0.62), mat("SaalGras", (0.09, 0.27, 0.25)), 32))
 N(s, "Boden")
 
 # Wald: drei Reihen, hinten dunkler, vorn grüner
