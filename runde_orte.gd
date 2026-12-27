@@ -29,7 +29,7 @@ const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKo
 const TIPPS := [
 	"Tipp: Ab Runde 2 könnt ihr die großen Spaß-Sachen neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
-	"Tipp: Auch ganz hinten im Wald ist in jeder neuen Runde etwas Neues. Schau in Zone 18 und in Zone 22 nach.",
+	"Tipp: Auch ganz hinten im Wald steht in jeder neuen Runde etwas anderes. Schau in Zone 18 und in Zone 22 nach.",
 	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
 	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
 	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",
@@ -60,6 +60,11 @@ static func jetzt(main: Node) -> Array:
 	if r is Dictionary and r.has("orte") and int(r.get("nr", 0)) == main.season:
 		return r.orte.map(func(e): return [str(e[0]), int(e[1])])
 	return plan(main.season, true)
+
+
+## Gab es das schon in einer Runde davor?
+static func schon_da(art: String, runde: int) -> bool:
+	return range(2, runde).any(func(r): return plan(r).any(func(p): return p[0] == art))
 
 
 ## In welcher Zone steht das? 0 = gar nicht

@@ -204,7 +204,7 @@ func fenster(body: Node) -> void:
 		elif p[0] in O.ERINNERN:
 			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas, das euch kennt", "Es steht irgendwo in Zone %d. Es erinnert sich an eure letzte Runde." % p[1], [])
 		else:
-			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas Großes", "Es steht irgendwo in Zone %d. Vorher war es noch nie da." % p[1], [])
+			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas Großes", ("Es steht irgendwo in Zone %d. Ihr kennt es aus einer früheren Runde." if O.schon_da(p[0], main.season) else "Es steht irgendwo in Zone %d. Vorher war es noch nie da.") % p[1], [])
 	var k := O.kette(main.season)
 	var teile := 0
 	for i in 4:
@@ -238,6 +238,8 @@ func selbsttest() -> Array:
 			f.append("chor runde %d" % s)
 	if node and not main.LP.PLAN.has("RundenChor"):
 		f.append("chor platz")
+	if range(2, 4).any(func(s): return O.plan(s).any(func(p): return p[0] in O.GROSS + O.SPAET and O.schon_da(p[0], s))) or not O.SPAET.any(func(a): return O.schon_da(a, 4)) or O.plan(5).any(func(p): return p[0] in O.GROSS and not O.schon_da(p[0], 5)):
+		f.append("chor schon da")
 	main.season = saison
 	r.andenken = merk
 	_stand = []

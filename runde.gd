@@ -169,7 +169,7 @@ func _wald_neu() -> void:
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
-		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
+		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr." if saison < 5 else "Der Wald hat sich verändert! Irgendwo steht wieder etwas Großes. Der Runden-Chor am Platz weiß mehr.")
 	await get_tree().create_timer(14.0).timeout
 	if main.in_game and main.season == saison:
 		wuchs.ansagen()
