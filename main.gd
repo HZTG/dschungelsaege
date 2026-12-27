@@ -13189,6 +13189,8 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if "--pcbild" in args and local_player:
 		load("res://pc_bild.gd").posen(self, args)
+	if "--pchud" in args and local_player:
+		load("res://pc_hud.gd").posen(self, args)
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
 	if "--naschbild" in args and local_player:
