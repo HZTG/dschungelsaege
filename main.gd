@@ -7918,6 +7918,7 @@ func req_buy(kind: String) -> void:
 			geschichten.auftrag("zone", 1)  # Update 178: Opas letzter Auftrag in Zone 1
 			unlocked_zone += 1
 			prog.erase("hecke")
+			_ensure_auftraege()  # Runde 209: zu alte Lieferungen gegen passende tauschen
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
@@ -11980,6 +11981,7 @@ func _selftest() -> void:
 			inv_after += int(inv.get(1, {}).get(f[0], 0))
 		if inv_after != inv_before + 1 and int(inv.get(1, {}).get("ente", 0)) == 0:  # Gummi-Ente steht nicht in FISH_TABLE
 			fails.append("angeln %d %d" % [inv_before, inv_after])
+		fails.append_array(_auftraege_selbsttest())
 		_ensure_auftraege()  # Update 42: Lieferung abgeben gibt Stempel und verbraucht die Sachen
 		prog.auf[0] = {"k": "item", "i": "harz", "n": 2, "have": 0}
 		prog.stempel = 0
@@ -12314,7 +12316,7 @@ func _selftest() -> void:
 			fails.append("freunde %s" % str(fr2))
 		# Update 64: Geschichten & Geheimnisse
 		var gf := []
-		prog["quest"] = {"z": unlocked_zone, "n": geschichten.quest_need({"z": unlocked_zone, "k": 0}) - 1, "k": 0}
+		prog["quest"] = {"z": unlocked_zone, "n": 14 + 2 * unlocked_zone, "k": 0}  # alter Spielstand: 15 + 2 je Zone
 		var qd0 := int(prog.get("quests_done", 0))
 		geschichten.on_fell(unlocked_zone)
 		if int(prog.get("quests_done", 0)) != qd0 + 1:
@@ -21555,7 +21557,8 @@ const JZ_SECS := 6 * 3600
 const JZ_NAMES := ["Frühling", "Sommer", "Herbst", "Winter"]
 const JZ_BONUS := ["Pfad-Punkte x1,5", "Gummi-Enten beim Angeln dreimal so oft", "Holz bringt 10 % mehr Geld", "Mehr Sternschnuppen am Himmel"]
 const JZ_TINT := [Color(0.95, 1.15, 0.8), Color(1, 1, 1), Color(2.2, 0.85, 0.3), Color(2.0, 1.55, 2.3)]
-const PFAD_STEP := 20.0
+const PFAD_STEP := 20.0    # Pfade aus Spielständen vor Runde 209, neue: siehe _ensure_auftraege
+const AUF_ALT := 2         # so viele Zonen darf das Holz einer Lieferung hinter der besten offenen Zone liegen
 const PFAD := [["kokos", 2], ["harz", 3], ["geld", 20], ["melone", 2], ["kiste", 1], ["juwel", 1], ["geld", 60], ["obsidian", 1], ["gold", 1], ["kiste", 3]]
 var jz_shown := -1
 var star_acc := 20.0
@@ -21601,21 +21604,65 @@ func _build_auftraege() -> void:
 	auf_zettel = zettel
 
 
-## Host: immer 3 offene Auftraege, Grossauftrag pro Tag, Pfad pro Jahreszeit
+## Host: immer 3 offene Auftraege. Runde 209: Grossauftrag und Pfad wachsen mit der besten offenen Zone und tragen viele Stunden. Sie bleiben,
+## bis sie geschafft sind, erst danach bringt der naechste Tag oder die naechste Jahreszeit einen neuen. Laufende behalten ihre Groesse.
 func _ensure_auftraege() -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
 	var auf: Array = prog.get("auf", []).filter(func(a): return int(a.get("z", 0)) <= unlocked_zone)  # neue Runde: Holz aus Zone 25 bekäme niemand mehr
+	for i in auf.size():
+		if auf[i].k == "holz" and int(auf[i].z) < unlocked_zone - AUF_ALT and int(auf[i].have) == 0:  # so weit geht niemand mehr zurück
+			auf[i] = _new_auftrag()
 	while auf.size() < 3:
 		auf.append(_new_auftrag())
 	prog.auf = auf
 	var today := _today()
-	if str(prog.get("gross", {}).get("day", "")) != today:
-		prog.gross = {"day": today, "n": 40 + 10 * mini(unlocked_zone, 8), "have": 0, "done": false}
+	var g: Dictionary = prog.get("gross", {})
+	if g.is_empty() or bool(g.done) and str(g.day) != today:
+		prog.gross = {"day": today, "n": gross_menge(unlocked_zone), "have": 0, "done": false}
 	var jid := int(Time.get_unix_time_from_system() / JZ_SECS)
-	if int(prog.get("pfad", {}).get("jid", -1)) != jid or not prog.pfad.has("got"):
-		prog.pfad = {"jid": jid, "p": 0.0, "got": 0}
+	var pf: Dictionary = prog.get("pfad", {})
+	if not pf.has("got") or int(pf.got) >= PFAD.size() and int(pf.get("jid", -1)) != jid:
+		prog.pfad = {"jid": jid, "p": 0.0, "got": 0, "s": pfad_stufe(unlocked_zone)}
 	sync_prog.rpc(prog)
+
+
+## So viele Staemme will der Grossauftrag
+static func gross_menge(z: int) -> int:
+	return 300 + 320 * z
+
+
+## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad
+static func pfad_stufe(z: int) -> int:
+	return 100 + 40 * z
+
+
+## --selftest (Runde 209): zu altes Holz fliegt vom Brett, Angefangenes bleibt, laufende Aufträge alter Spielstände behalten ihre Größe
+func _auftraege_selbsttest() -> Array:
+	var f := []
+	var alt := [prog, unlocked_zone]
+	prog = prog.duplicate(true)
+	unlocked_zone = 10
+	prog.auf = [{"k": "holz", "z": 7, "n": 4, "have": 0}, {"k": "holz", "z": 3, "n": 9, "have": 1}, {"k": "holz", "z": 8, "n": 9, "have": 0}]
+	prog.gross = {"day": "2020-01-01", "n": 120, "have": 60, "done": false}
+	prog.pfad = {"jid": 5, "p": 30.0, "got": 1}
+	_ensure_auftraege()
+	if prog.auf.size() != 3 or int(prog.auf[0].get("z", 10)) < 8 or int(prog.auf[1].z) != 3 or int(prog.auf[2].n) != 9:
+		f.append("lieferungen %s" % [prog.auf])
+	if int(prog.gross.n) != 120 or int(prog.gross.have) != 60 or prog.pfad.has("s") or int(prog.pfad.got) != 1:
+		f.append("laufender Grossauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
+	_pfad_add(10.0)
+	if int(prog.pfad.got) != 2:
+		f.append("alter Pfad braucht jetzt mehr Punkte %s" % prog.pfad)
+	prog.gross.done = true
+	prog.pfad.got = PFAD.size()
+	_ensure_auftraege()
+	if int(prog.gross.n) != gross_menge(10) or int(prog.pfad.get("s", 0)) != pfad_stufe(10):
+		f.append("neuer Grossauftrag oder Pfad %s %s" % [prog.gross, prog.pfad])
+	prog = alt[0]
+	unlocked_zone = alt[1]
+	sync_prog.rpc(prog)
+	return f
 
 
 func _new_auftrag() -> Dictionary:
@@ -21695,7 +21742,7 @@ func _auf_event(kind: String, amount: float) -> void:
 		prog.gross.have = int(prog.gross.have) + int(amount)
 		if int(prog.gross.have) >= int(prog.gross.n):
 			prog.gross.done = true
-			var b := zone_value(unlocked_zone) * 250.0 * lohn_mult()
+			var b := zone_value(unlocked_zone) * maxf(250.0, int(prog.gross.n) * 0.1) * lohn_mult()
 			money += b
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "kiste", 1)
@@ -21718,13 +21765,14 @@ func _pfad_add(pts: float) -> void:
 	var pf: Dictionary = prog.pfad
 	pf.p = float(pf.p) + pts * (1.5 if jahreszeit() == 0 else 1.0)
 	var changed := false
-	while int(pf.got) < PFAD.size() and float(pf.p) >= PFAD_STEP * (int(pf.got) + 1):
+	var stufe := float(pf.get("s", PFAD_STEP))
+	while int(pf.got) < PFAD.size() and float(pf.p) >= stufe * (int(pf.got) + 1):
 		var r: Array = PFAD[int(pf.got)]
 		pf.got = int(pf.got) + 1
 		changed = true
 		var what := ""
 		if r[0] == "geld":
-			var g := zone_value(unlocked_zone) * float(r[1]) * lohn_mult()
+			var g := zone_value(unlocked_zone) * float(r[1]) * maxf(1.0, stufe / PFAD_STEP * 0.25) * lohn_mult()
 			money += g
 			what = "%s Geld" % fmt(g)
 		else:
@@ -21751,7 +21799,7 @@ func _fill_auftraege() -> void:
 	var st := int(prog.get("stempel", 0))
 	guistil.kachel(ra, "auftrag", guistil.GOLD, "Stempelkarte", "[b]%s%s[/b]\nVoll gibt es Geld, Kiste und Juwel." % ["●".repeat(st), "○".repeat(STEMPEL_MAX - st)], [])
 	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
-	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme:", [], "card_max" if bool(g.done) else "card")
+	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme. Lasst euch Zeit, er bleibt hängen, bis ihr fertig seid.", [], "card_max" if bool(g.done) else "card")
 	if not bool(g.done):
 		guistil.balken(guistil.spalte(gk), float(g.have), float(g.n), "%d / %d" % [mini(int(g.have), int(g.n)), int(g.n)])
 	# Jahreszeiten-Pfad
@@ -21769,7 +21817,11 @@ func _fill_auftraege() -> void:
 		tr.modulate = Color.WHITE if k < got else Color(0.75, 0.72, 0.68, 0.6)
 		pr.add_child(tr)
 	if got < PFAD.size():
-		guistil.balken(v, float(pf.p) - got * PFAD_STEP, PFAD_STEP, "%d / %d Punkte" % [int(pf.p) - got * int(PFAD_STEP), int(PFAD_STEP)], Color(0.95, 0.68, 0.22))
+		var stufe := float(pf.get("s", PFAD_STEP))
+		guistil.balken(v, float(pf.p) - got * stufe, stufe, "%d / %d Punkte" % [int(pf.p) - got * int(stufe), int(stufe)], Color(0.95, 0.68, 0.22))
+		guistil.absatz(v, "Der Pfad bleibt, bis ihr alle zehn Stufen geschafft habt.", 16)
+	else:
+		guistil.absatz(v, "Alles geschafft! Mit der nächsten Jahreszeit beginnt ein neuer Pfad.", 16)
 	guistil.absatz(v, "Baum 1  ·  Fisch 2  ·  Affe 3  ·  Auftrag 10  ·  Spezialbaum 15 Punkte", 16)
 
 
