@@ -7122,6 +7122,7 @@ func req_hello(v: int, pname: String) -> void:
 	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
 	_tagesgabe(id)
+	funktionen.wetterwette.abholen(id)
 	if waechter.exp_ende <= 0.0:   # Runde 205: er kommt dorthin zurück, wo er war. Ist der Lauf im Nebeltal vorbei, stünde er dort allein
 		waechter.exp_stand.rpc_id(id, 0.0, false)
 
