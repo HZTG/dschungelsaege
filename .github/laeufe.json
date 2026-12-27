@@ -1,7 +1,5 @@
 [{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},
 {"name":"mobself","bild":false,"minuten":15,"args":"--host --port=7000 --mobile --selftest"},
-{"name":"sitz","bild":true,"minuten":15,"args":"--host --port=7000 --shot --u125 --deutsch --posen=kapi_reiten,ein_tuer,ein_sitzt"},
-{"name":"fenster","bild":true,"minuten":15,"args":"--host --port=7000 --shot --fensterbild=look0,look1,zusammen_barbier,tagebuch3,welt_holzhof --fbfrueh=3 --idle=sitzen"},
 {"name":"anfang","bild":true,"minuten":15,"args":"--host --port=7000 --shot --camp0 --anfangbild --deutsch --lowq"},
-{"name":"tuthandy","bild":true,"minuten":15,"args":"--host --port=7000 --mobile --tutlauf --tutbild --lowq"},
-{"name":"menupc","bild":true,"minuten":15,"args":"--shot --menuebild --deutsch"}]
+{"name":"notiz","bild":true,"minuten":15,"args":"--host --port=7000 --shot --fensterbild=buch_notiz0,tagebuch3,truhe,welt_holzhof,welt_affen --fbfrueh=1 --englisch --fbklein"},
+{"name":"tuthandy","bild":true,"minuten":15,"args":"--host --port=7000 --mobile --tutlauf --tutbild --lowq"}]
