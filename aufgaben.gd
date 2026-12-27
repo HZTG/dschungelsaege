@@ -7,11 +7,7 @@ extends "res://zielmodul.gd"
 func fuellen(ob: Control) -> void:
 	var g: Node = main.guistil
 	_gross(ob)
-	if fk.rueckkehr.ziele().is_empty():
-		g.leiste(ob, "Ziel für heute")
-		g.kachel(ob, "fee", g.GOLD, "Erst zeigt euch Lumi alles", "Danach steht hier jeden Tag ein neues Ziel.", [])
-	else:
-		fk.rueckkehr.heute_kachel(ob)
+	fk.rueckkehr.heute_kachel(ob)
 	var tage := int(main.prog.get("streak", 0))
 	if tage > 1:
 		g.hinweis(ob, "Ihr spielt schon %d Tage am Stück." % tage)
@@ -26,11 +22,45 @@ func _gross(ob: Control) -> void:
 	var k: PanelContainer = g.kachel(ob, z.icon, g.GOLD, z.titel, z.text, [], "card_max")
 	if z.has("balken"):
 		g.balken(g.spalte(k), z.balken[0], z.balken[1], z.balken[2])
+	vorschau(g.spalte(k), main.unlocked_zone + 1)
 	var spar: Dictionary = main.hud2.quests.sparen()
 	if spar.is_empty() or spar.ort == "Hecke" or main.raten.nur_holz(spar, main.money):
 		return
 	g.absatz(g.spalte(k), tr("Du sparst für: %s" % spar.name))
 	g.balken(g.spalte(k), main.money, spar.preis, tr("%s von %s Geld" % [main.fmt(main.money), main.fmt(spar.preis)]))
+
+
+## Runde 210: wofür sich die nächste Zone lohnt, als Bilderreihe. Auch im Fenster an der Hecke
+const VORSCHAU := 5  # so viele passen in eine Reihe
+
+func neues(nz: int) -> Array:
+	if nz > main.MAX_ZONE or nz > main.probe.grenze():
+		return []
+	var bau: Dictionary = main.baustellen.BAU
+	return [["ha_%d" % nz, main.ZONES[nz].wood]] + bau.keys().filter(func(k): return int(bau[k][1]) == nz and not main.baustellen.steht(k)).map(func(k): return [fk.gepaeck.bild_bau(k), bau[k][0]])
+
+
+func vorschau(ob: Control, nz: int) -> void:
+	var l := neues(nz)
+	if l.is_empty():
+		return
+	var g: Node = main.guistil
+	g.absatz(ob, tr("Das ist neu in Zone %d:" % nz))
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 6)
+	ob.add_child(r)
+	for i in mini(l.size(), VORSCHAU):
+		var v := VBoxContainer.new()
+		v.custom_minimum_size.x = 108
+		r.add_child(v)
+		var m: Control = g.medaillon(l[i][0], g.GOLD, 64)
+		m.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(m)
+		var t: Label = g._label(v, l[i][1], 16, g.INK, true)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if l.size() > VORSCHAU:
+		g._label(ob, "und %d weitere" % (l.size() - VORSCHAU), 16, g.INK)
 
 
 ## Immer das Hauptziel der Runde, egal was sonst gerade dringend ist (das zeigt die Ziel-Karte): die nächste Zone, am Ende der Mega-Baum
@@ -87,7 +117,7 @@ func _auftraege(ob: Control) -> void:
 	g.leiste(ob, "Aufträge")
 	var r: GridContainer = g.raster(ob)
 	var q: Dictionary = ge.quest()
-	var k: PanelContainer = g.kachel(r, "opa", g.GOLD, "Opas Auftrag", ge.quest_satz(q), [])
+	var k: PanelContainer = g.kachel(r, "opa", g.GOLD, "Opas Auftrag", ge.quest_satz(q) + "\n" + tr(ge.quest_hilfe(q)), [])
 	g.balken(g.spalte(k), int(q.n), ge.quest_need(q), "%d / %d" % [int(q.n), ge.quest_need(q)])
 	var gr: Dictionary = main.prog.get("gross", {})
 	if gr.is_empty():
@@ -181,6 +211,13 @@ func selbsttest() -> Array:
 	if _steht("GeschenkeBaum") and (not "Dein Geschenk von heute" in vorher or "Dein Geschenk von heute" in nachher) or "Holzkohle ist fertig" in nachher:
 		f.append("aufgaben Camp %s -> %s" % [vorher, nachher])
 	f.append_array(_gross_test())
+	var steht_alles: bool = main.baustellen.alle
+	main.baustellen.alle = false  # sonst fehlen in der Vorschau alle Gebäude
+	for z in range(2, main.MAX_ZONE + 1):
+		for e in neues(z):
+			if main.icon_tex(e[0]) == null or str(e[1]) == "" or (e[0] == "st_huette" and e[1] != "Helfer-Markt"):
+				f.append("aufgaben Vorschau Zone %d: %s" % [z, e])
+	main.baustellen.alle = steht_alles
 	main.inv_tab = 2
 	main.open_overlay("inventar")
 	if main.overlay_body.get_child_count() < 9:

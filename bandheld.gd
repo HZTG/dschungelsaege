@@ -790,7 +790,9 @@ func _process(delta: float) -> void:
 		if aus_t <= 0.0:
 			main.dorf.modus = ""
 	for s in wer:
+		var t02 := Time.get_ticks_usec()
 		_bahn_tick(s, delta)
+		ruhe._uhr('bahn', t02)
 	if not wer.is_empty() and main.juke.playing:
 		_vorzaehlen()
 	ruhe.tick(delta)

@@ -47,8 +47,9 @@ func messen() -> void:
 	await _warte(45.0)
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("camp_mitte", c, c + Vector3(20, 0, 0))
+	await _ort("camp_rand", c + Vector3(0, 0, 44), c)
 	await _ort("fabrik", main.FAB_POS + Vector3(-13, 1, 15), main.FAB_POS + Vector3(0, 3, 0))
-	for z in [1, 5, 11, 13, 22, 25]:
+	for z in [1, 5, 6, 11, 12, 13, 21, 22, 25]:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
@@ -209,7 +210,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
 	main.zonen.sofort(p)
-	for q in ([1, 0] if main.mobile else [2]):
+	for q in ([2, 1, 0] if main.mobile and not "--weitbild" in OS.get_cmdline_user_args() else [2]):
 		main.cfg.quality = q
 		main._apply_settings()
 		await _warte(20.0 if q > 0 else 2.0)
@@ -227,9 +228,139 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		_anteile(wo, q)
+		if q == 2:
+			_dreiecke(wo, q)
+	if "--weitbild" in OS.get_cmdline_user_args():
+		await _weitbild(wo)
+		return
 	await _physik(wo)
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Runde 210: dasselbe stehende Bild einmal mit den genauen und einmal mit den einfachen Formen der fernen Bäume (handytempo.WEIT_AB).
+## Beide Bilder übereinander zeigen, ob man den Wechsel sieht.
+func _weitbild(wo: String) -> void:
+	main.get_viewport().scaling_3d_scale = 1.0
+	main.ui_root.visible = false
+	Engine.time_scale = 0.0
+	for art in ["genau", "weit"]:
+		for key in main.chunk_vis:
+			var ck: Dictionary = main.chunk_vis[key]
+			if ck.get("fern", [0, 0, 0, false])[3]:
+				for form in ck.mm:
+					ck.mm[form].mesh = main.baum_mesh[form + ("Weit" if art == "weit" else "")]
+		for key in main.plant_vis:
+			for mmi in main.plant_vis[key]:
+				if mmi.has_meta("weit"):
+					mmi.multimesh.mesh = main.glb_mesh(main.unterholz.GLB, mmi.get_meta("form") + ("Weit" if art == "weit" else ""))
+		for i in 4:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("user://snap_%s_%s.png" % [wo, art])
+	Engine.time_scale = 1.0
+	main.ui_root.visible = true
+
+
+## Achtung: Godot 4.4 zählt bei Vielfach-Modellen mit vereinfachten Stufen (fast alle Bäume) nur EIN Stück. Ehrlich ist _dreiecke
+## Welt und Schatten getrennt, dazu wie viele durchsichtige Flächen im Bild stehen und wie viel vom Bild sie höchstens bedecken
+func _anteile(wo: String, q: int) -> void:
+	var vp := get_viewport().get_viewport_rid()
+	var z := []
+	for art in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		for was in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
+			z.append(RenderingServer.viewport_get_render_info(vp, art, was))
+	var cam := get_viewport().get_camera_3d()
+	var bild := get_viewport().get_visible_rect().size
+	var klar := {}
+	var flaeche := 0.0
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree() or not _durchsichtig(g):
+			continue
+		var kasten := g.global_transform * g.get_aabb()
+		var weit := cam.global_position.distance_to(g.global_position)
+		if (g.visibility_range_end > 0.0 and weit > g.visibility_range_end) or not cam.is_position_in_frustum(kasten.get_center()):
+			continue
+		var r := Rect2(cam.unproject_position(kasten.get_center()), Vector2.ZERO)
+		for i in 8:
+			if not cam.is_position_behind(kasten.get_endpoint(i)):
+				r = r.expand(cam.unproject_position(kasten.get_endpoint(i)))
+		var teil := r.intersection(Rect2(Vector2.ZERO, bild)).get_area() / bild.x / bild.y
+		flaeche += teil
+		var k := str(main.get_path_to(g)).left(40).rstrip("0123456789@")
+		if teil > 0.05:  # groß: genauer sagen, was es ist
+			var m: Material = g.material_override if g.material_override else (g.get_active_material(0) if g is MeshInstance3D else null)
+			k += " %s %s %s" % [g.mesh.get_class() if g is MeshInstance3D else g.get_class(), kasten.size.snappedf(0.1), m.shader.resource_path.get_file() if m is ShaderMaterial else (m.albedo_color if m else "")]
+		klar[k] = int(klar.get(k, 0)) + maxi(1, int(teil * 1000.0))
+	print("MESSANTEIL %s q%d welt=%d/%d schatten=%d/%d durchsichtig=%d bedeckt=%.2f (in Tausendstel) %s" % [wo, q, z[0], z[1], z[2], z[3], klar.size(), flaeche, _oben(klar, 10)])
+
+
+## Wer bringt die Dreiecke ins Bild? Nur die Welt, ohne Schatten
+func _dreiecke(wo: String, q: int) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var ebenen := cam.get_frustum()
+	var im_bild := func(k: AABB) -> bool: return ebenen.all(func(e): return e.distance_to(k.get_support(-e.normal)) <= 0.0)
+	var je := {}
+	var zahl := {}
+	var von := func(m: Mesh) -> int:
+		if not zahl.has(m):
+			zahl[m] = 0
+			for s in m.get_surface_count():
+				zahl[m] += (RenderingServer.mesh_get_surface(m.get_rid(), s).get("index_count", 0) if m is ArrayMesh and m.surface_get_array_index_len(s) > 0 else m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX].size()) / 3
+		return zahl[m]
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var viele: bool = g is MultiMeshInstance3D and g.multimesh != null and g.multimesh.mesh != null
+		var m: Mesh = g.multimesh.mesh if viele else (g.mesh if g is MeshInstance3D else null)
+		var kasten := g.global_transform * g.get_aabb()
+		var weit := cam.global_position.distance_to(kasten.get_center())
+		if m == null or not g.is_visible_in_tree() or (g.visibility_range_end > 0.0 and weit > g.visibility_range_end) or not im_bild.call(kasten):
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if t and not t.lose:
+			continue
+		var mal: int = (g.multimesh.visible_instance_count if g.multimesh.visible_instance_count >= 0 else g.multimesh.instance_count) if viele else 1
+		var k := str(main.get_path_to(g)).left(28).rstrip("0123456789@")
+		if k.begins_with("@"):  # ohne Namen: aus welcher Datei stammt das Modell?
+			for d in main._glb_cache:
+				for x in main._glb_cache[d]:
+					if main._glb_cache[d][x] is Mesh and main._glb_cache[d][x] == m:
+						k = "%s:%s" % [str(d).get_file().get_basename(), x]
+			k += " %.0f m" % (snappedf(weit, 20.0))
+		if g.material_override in [main.leaf_shader, main.bark_shader] + main.tempo.fern:
+			k = "Wald %s %d m" % [["Rinde", "Laub"][int(g.material_override in [main.leaf_shader, main.tempo.fern[0]])], [30, 50, 70, 999].filter(func(x): return weit < x)[0]]
+		elif main.plants_root and main.plants_root.is_ancestor_of(g):
+			k = "Pflanzen"
+		je[k] = int(je.get(k, 0)) + mal * von.call(m)
+	for n in main.netze.netze:
+		var kasten: AABB = n.mesh.get_aabb()
+		if n.an == 0:
+			continue
+		var drin := 0
+		for t in main.netze.teile:
+			if t.netz == n and not t.lose and t.an:
+				drin += von.call(t.mesh)
+		var w := 0.0
+		for t in main.netze.teile:
+			if t.netz == n and is_instance_valid(t.mi):
+				var mitte: Vector3 = main._flat(t.mi.global_position)
+				w = cam.global_position.distance_to(mitte)
+				if not im_bild.call(AABB(kasten.position + mitte - Vector3(12, 0, 12), kasten.size + Vector3(24, 0, 24))):
+					w = INF
+				break
+		if w < INF and (n.sicht <= 0.0 or w < n.sicht):
+			je["Netz bis %.0f m" % n.sicht] = int(je.get("Netz bis %.0f m" % n.sicht, 0)) + drin
+	print("MESSDREIECK %s q%d %s" % [wo, q, _oben(je, 30)])
+
+
+func _durchsichtig(g: GeometryInstance3D) -> bool:
+	if g is Label3D or g is Sprite3D:
+		return true
+	var m: Material = g.material_override
+	if m == null and g is MeshInstance3D and g.mesh and g.mesh.get_surface_count() > 0:
+		m = g.get_active_material(0)
+	if m is StandardMaterial3D:
+		return m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
 
 
 ## Wie lange dauert ein Physik-Schritt? Gleich lang zählen, wie viele Bilder kommen, mit 60 und mit 5 Schritten je Sekunde
@@ -305,6 +436,7 @@ func _lauf() -> void:
 				ruf += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("MESSBAND %s aufrufe=%d dreiecke=%d" % [l[0], ruf / TAKTE, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
+			await _gruppen_mess(held)
 		get_viewport().disable_3d = true
 		if main.mobile:
 			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
@@ -368,7 +500,12 @@ func _lauf() -> void:
 			if is_instance_valid(k[0]):
 				k[0].set_process(true)
 		if band:
+			for k in held.ruhe.uhr: held.ruhe.uhr[k] = int(held.ruhe.uhr[k]) / zeiten.size()
+			print("MESSRUHE ", _oben(held.ruhe.uhr, 25), " flach ", main.netze.flach_zu.size(), " langsam ", held.ruhe.langsam.size(), " liste ", held.ruhe.saal.liste.size())
+			get_viewport().disable_3d = false
 			held.weg(main._my_id())
+			await _warte(3.0)
+			print("MESSDANACH aufrufe ", await _ruf_mess())
 		RenderingServer.frame_pre_draw.disconnect(ab_malen)
 		RenderingServer.frame_post_draw.disconnect(fertig)
 		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])
@@ -541,3 +678,48 @@ func _oben(je: Dictionary, n: int) -> String:
 	var ks := je.keys()
 	ks.sort_custom(func(a, b): return je[a] > je[b])
 	return ", ".join(ks.slice(0, n).map(func(k): return "%s %d" % [k, je[k]]))
+
+
+func _gruppen_mess(held: Node) -> void:
+	var gr := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if g.layers & (1 << 15) == 0 or not g.is_visible_in_tree():
+			continue
+		var x: Node = g
+		while x.get_parent() != main:
+			x = x.get_parent()
+		var k := str(x.name) + ("/" + str(main.get_path_to(g)).get_slice("/", 1) if x != g else "")
+		if x == main.sloth: k = "Fritz"
+		for b in held.bahnen.values():
+			if b.n.is_ancestor_of(g): k = "Bahn"
+		gr.get_or_add(k.rstrip("0123456789@"), []).append(g)
+	var alle := []
+	for k in gr:
+		alle.append_array(gr[k])
+	var voll := await _ruf_mess()
+	for g in alle:
+		if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), 0)
+	print("MESSGRUPPE alles %d, ohne Knoten %d, Knoten %d" % [voll, await _ruf_mess(), alle.size()])
+	var z := []
+	for k in gr:
+		var leer: int = await _ruf_mess()
+		for g in gr[k]:
+			if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
+		var mit: int = await _ruf_mess()
+		for g in gr[k]:
+			if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), 0)
+		z.append([mit - leer, k, gr[k].size()])
+	z.sort_custom(func(a, b): return a[0] > b[0])
+	for e in z:
+		if e[0] > 0: print("MESSGRUPPE %d %s (%d Knoten)" % e)
+	for g in alle:
+		if is_instance_valid(g): RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
+
+
+func _ruf_mess() -> int:
+	for i in 3: await get_tree().process_frame
+	var r := 0
+	for i in 4:
+		await get_tree().process_frame
+		r += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	return r / 4

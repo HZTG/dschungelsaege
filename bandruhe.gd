@@ -17,6 +17,9 @@ var himmel: Environment
 var saal := preload("res://bandsaal.gd").new()
 var langsam: Array = []   # [Knoten, Zeit seit dem letzten Mal]
 var nr := 0
+var uhr := {}
+func _uhr(k, t0):
+	uhr[k] = int(uhr.get(k, 0)) + Time.get_ticks_usec() - t0
 var rest := 0.0
 
 
@@ -56,7 +59,9 @@ func ende() -> void:
 func tick(delta: float) -> void:
 	if not an:
 		return
+	var t00 := Time.get_ticks_usec()
 	saal.tick(delta)
+	_uhr('saal', t00)
 	var takt: int = TAKT[int(main.mobile)]
 	nr += 1
 	for i in langsam.size():
@@ -64,7 +69,9 @@ func tick(delta: float) -> void:
 		g[1] += delta
 		if (i + nr) % takt == 0:
 			if is_instance_valid(g[0]) and g[0].is_inside_tree() and g[0].can_process():
+				var t01 := Time.get_ticks_usec()
 				g[0]._process(g[1])
+				_uhr((g[0].get_script() as Script).resource_path.get_file(), t01)
 			g[1] = 0.0
 
 

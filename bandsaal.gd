@@ -4,6 +4,7 @@ extends RefCounted
 ## die Notenbahnen und den Saal (art/konzertsaal209.py). Die Stadt, der Wald, der Himmel und die eigene Figur sind auf dieser Ebene nicht dabei.
 
 const GLB := "konzertsaal209"
+const TEILE := ["Boden", "Wald", "Lampen", "Sterne"]
 const EBENE := 16
 const BIT := 1 << (EBENE - 1)
 const MITTE := Vector3(-1.5, 0.0, 0)  # vom Lagerfeuer aus, +X = zur Band
@@ -26,6 +27,8 @@ var licht: DirectionalLight3D
 var liste: Array = []
 var stelle := 0
 var leute_t := 0.0
+var flach_warten: Array = []          # Runde 210: gezeichnet wird jede Figur mit einer Fläche statt einer je Farbe (netze.gd)
+var flach_baut := false
 var innen: Transform3D
 var bogen: Node3D
 var draussen := {}                    # Runde 210, auf Tour: was dort schon im Wald stand und nicht zur Band gehört
@@ -90,8 +93,9 @@ func _bauen() -> void:
 	saal = Node3D.new()
 	saal.name = "Konzertsaal"
 	main.add_child(saal)
-	for t in ["Boden", "Wald", "Lampen", "Sterne"]:
+	for t in TEILE:
 		var mi: MeshInstance3D = main.funktionen.teil(saal, GLB, t, Vector3.ZERO)
+		mi.mesh = main.netze.flach(mi.mesh)
 		mi.layers = BIT
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	licht = DirectionalLight3D.new()
@@ -112,7 +116,11 @@ func ende() -> void:
 	for g in liste:
 		if is_instance_valid(g):
 			g.layers &= ~BIT
+			var t = main.netze.teil_zu.get(g.get_instance_id())
+			if t and not t.lose:
+				main.netze._selbst(t, false)  # Runde 210: sonst zeichnete es sich nach dem Lied doppelt, selbst und im großen Netz
 	liste = []
+	flach_warten = []
 	for c in masken:
 		c.cull_mask = masken[c]
 	saal.visible = false
@@ -123,6 +131,8 @@ func ende() -> void:
 func tick(delta: float) -> void:
 	if not an or liste.is_empty():
 		return
+	if not flach_baut and not flach_warten.is_empty():
+		_flach_naechstes()
 	leute_t += delta
 	if leute_t > LEUTE_S:
 		leute_t = 0.0
@@ -149,9 +159,33 @@ func _neu(g: Variant) -> void:
 		_pruefen(g)
 
 
+## Hinter dem Ladebild (netze.laden): alles, was im Saal steht, bekommt sein Modell mit einer Fläche. Im Lied hielte das jedes Mal das Bild an
+func vorab() -> void:
+	if main.dorf == null or main.dorf.anker == null:
+		return
+	preload("res://bandbahn.gd").vorab(main)
+	for t in TEILE:
+		main.netze.flach(main.glb_mesh("res://models/%s.glb" % GLB, t))
+	innen = main.dorf.anker_xf().affine_inverse()
+	for g: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
+		if g.is_inside_tree() and _weg(g.global_position) < UMKREIS and gehoert(g):
+			main.netze._flach_machen(g)
+
+
+## Was erst im Lied kommt (Tänzer, Mitspieler): eins nach dem anderen
+func _flach_naechstes() -> void:
+	flach_baut = true
+	var g = flach_warten.pop_back()
+	if is_instance_valid(g):
+		await main.netze._flach_ruhig(g)
+	flach_baut = false
+
+
 func _pruefen(g: GeometryInstance3D) -> void:
 	if gehoert(g):
 		g.layers |= BIT
+		if g is MeshInstance3D and not main.netze.aus and main.netze._flach_geht(g) and not g in flach_warten:
+			flach_warten.append(g)
 	else:
 		g.layers &= ~BIT
 
