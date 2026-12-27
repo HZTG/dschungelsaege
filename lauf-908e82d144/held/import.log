@@ -2189,50 +2189,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 238: looks.gd
 	update_script_paths_documentation: step 239: luecken.gd
 	update_script_paths_documentation: step 240: lustig.gd
-SCRIPT ERROR: Parse Error: Key "fk_WetterWette" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Wunschbrunnen" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Duell" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Flohmarkt" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Musikanten" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Messen" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Gitarre" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_Team" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16283)
-SCRIPT ERROR: Parse Error: Key "fk_BandSuche" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Bandwagen" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_DrachenBock" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Flagge" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_FlaschenBach" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Fotowett" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Karaoke" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Klangwerkstatt" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_Konzert" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_BandHeld" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_RuheBank" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_TeamTag" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-SCRIPT ERROR: Parse Error: Key "fk_GeheimKasten" was already used in this dictionary (at line 16279).
-          at: GDScript::reload (res://main.gd:16284)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 241: main.gd
 	update_script_paths_documentation: step 242: megafern.gd
 	update_script_paths_documentation: step 243: megagesicht.gd
