@@ -105,12 +105,12 @@ func _umbauen() -> void:
 
 
 ## Handy quer (ab 16:9): die Fenster nutzen die Breite. PC und Tablet bleiben, wie sie sind
-func breit() -> bool:
+func breitbild() -> bool:
 	return main.mobile and main.ui_root.size.x >= main.ui_root.size.y * 1.6
 
 
 func breite() -> float:
-	return BREITE_HANDY if breit() else BREITE
+	return BREITE_HANDY if breitbild() else BREITE
 
 
 func _breite_setzen() -> void:
@@ -135,6 +135,15 @@ func groesse() -> float:
 	var m = main
 	var g: float = m.menu_s() * maxf(1.0, m.ui_root.size.y / 720.0)
 	return clampf(minf(g, (m.ui_root.size.x - 36.0) / maxf(m.overlay.get_combined_minimum_size().x, breite())), 0.35, 6.0)
+
+
+## Kacheln mit zwei Knöpfen oder langen (englischen) Wörtern: drei passen nicht nebeneinander, dann zwei
+func spalten_einpassen() -> void:
+	if not breitbild():
+		return
+	for r: GridContainer in main.overlay_body.find_children("*", "GridContainer", true, false):
+		if r.get_meta("frei", false) and r.columns > 2 and r.get_combined_minimum_size().x > BREITE_HANDY:
+			r.columns = 2
 
 
 ## Größe und Schrift-Schärfe ans Bild anpassen (main._fit_overlay)
@@ -481,7 +490,7 @@ func _label(parent: Node, text: String, gr: int, col: Color, fett := false) -> L
 func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: String, knoepfe: Array, style := "card", stufe := -1, breit := false) -> PanelContainer:
 	var k := PanelContainer.new()
 	k.add_theme_stylebox_override("panel", kachel_sb(style))
-	k.custom_minimum_size = Vector2(KACHEL_BREIT if breit() else 340.0, 0)
+	k.custom_minimum_size = Vector2(KACHEL_BREIT if breitbild() else 340.0, 0)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.set_meta("parch", true)
 	parent.add_child(k)
@@ -673,7 +682,8 @@ func balken(parent: Node, wert: float, voll: float, text := "", farbe := Color(0
 ## Raster für Kacheln: zwei Spalten, am Handy quer drei
 func raster(parent: Node, spalten := 0) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = spalten if spalten > 0 else (3 if breit() else 2)
+	g.columns = spalten if spalten > 0 else (3 if breitbild() else 2)
+	g.set_meta("frei", spalten == 0)
 	g.add_theme_constant_override("h_separation", 12)
 	g.add_theme_constant_override("v_separation", 12)
 	parent.add_child(g)

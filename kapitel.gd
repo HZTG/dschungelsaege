@@ -661,7 +661,7 @@ func use(t: Array) -> void:
 
 func fill() -> void:
 	kopf("KAPITEL", "Fünf Kapitel bis zum Mega-Baum. Nach jedem entscheidet ihr etwas fürs ganze Camp.")
-	var zuletzt: bool = main.guistil.breit()  # Update 207: am Handy sieht man sonst nur den Knopf und muss zur Entscheidung rollen
+	var zuletzt: bool = main.guistil.breitbild()  # Update 207: am Handy sieht man sonst nur den Knopf und muss zur Entscheidung rollen
 	if not zuletzt:
 		fk.rueckspulen.knopf(main.overlay_body)  # Update 168
 	inhalt(main.overlay_body)
@@ -674,7 +674,7 @@ func inhalt(ob: Control) -> void:
 	var einig := func() -> void:
 		if main.players_node.get_child_count() > 1 and fertig() > 0:
 			g.hinweis(ob, "Seid ihr euch einig, wird sofort gebaut. Sonst zählt 2 Minuten nach der ersten Stimme, was die meisten wollen.")
-	if not g.breit():
+	if not g.breitbild():
 		einig.call()
 	var off := offen()
 	var reihe := range(WAHL.size()).filter(func(w): return w < fertig())
@@ -683,13 +683,13 @@ func inhalt(ob: Control) -> void:
 		reihe.push_front(off)
 	for w in reihe:
 		g.leiste(ob, WAHL[w][0] if gewaehlt(w) < 0 else tr("Entschieden: %s") % tr(WAHL[w][gewaehlt(w) + 1][0]))
-		var r: GridContainer = g.raster(ob)
+		var r: GridContainer = g.raster(ob, 2)
 		for i in 2:
 			_wahl_kachel(r, w, i)
-		if g.breit() and w == reihe[0]:
+		if g.breitbild() and w == reihe[0]:
 			einig.call()
 	g.leiste(ob, "Eure fünf Kapitel")
-	var stapel: Node = g.raster(ob) if g.breit() else ob
+	var stapel: Node = g.raster(ob) if g.breitbild() else ob
 	for k in 5:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
@@ -727,7 +727,7 @@ func _wahl_kachel(r: Node, w: int, i: int) -> void:
 	var k: PanelContainer = g.kachel(r, "", g.GOLD, ("✓ " if war == i else "") + tr(e[0]), txt, kn, "card_max" if war == i else ("card" if war < 0 or w != IMMER else "card_off"))
 	var b := TextureRect.new()
 	b.texture = main.icon_tex("wahl_%d_%d" % [w, i])
-	b.custom_minimum_size = Vector2(300, 130 if g.breit() else 170)
+	b.custom_minimum_size = Vector2(300, 130 if g.breitbild() else 170)
 	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	b.set_meta("med", true)
