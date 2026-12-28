@@ -208,11 +208,16 @@ s = [ico(0.03, (0, 0.0, 0.0), SCHW, 1)]
 for q in (-1, 1):
     for x, z, r in ((0.035, -0.004, 0.03), (0.075, -0.014, 0.027), (0.115, -0.012, 0.022), (0.148, 0.008, 0.018), (0.165, 0.036, 0.014), (0.155, 0.062, 0.011), (0.132, 0.066, 0.009)): s.append(ico(r, (q * x, 0, z), SCHW, 1, (1.15, 0.45, 1)))
 N(s, "SchnurrBart")
+# ================================================================ Foto-Rätsel: kleine Tafel mit großer Lupe
+s = pfosten(-0.9, 0, 2.3, 0.07) + pfosten(0.9, 0, 2.3, 0.07) + [box((1.84, 0.07, 1.72), (0, 0, 1.44), WM, 0.02), box((1.7, 0.09, 1.0), (0, 0.005, 1.42), WL, 0.01), box((1.1, 0.09, 0.24), (0, 0.005, 2.16), PAP, 0.02), box((1.5, 0.09, 0.2), (0, 0.005, 0.76), PAP, 0.02)]
+for q in (-1, 1): s.append(box((2.1, 0.32, 0.05), (0, q * 0.13, 2.42), LILA, 0.015, rot=(-q * 0.5, 0, 0)))
+s += [*[ico(0.042, (0.66 + 0.17 * cos(k * pi / 8), 0.07, 2.62 + 0.17 * sin(k * pi / 8)), GOLD, 1) for k in range(16)], cyl(0.15, 0.02, (0.66, 0.07, 2.62), mat("LupenGlas", (0.7, 0.9, 0.98)), 14, (pi / 2, 0, 0)), cyl(0.035, 0.3, (0.44, 0.07, 2.4), ROT, 7, (0, pi / 4, 0))]
+N(s, "RaetselTafel")
 export(os.path.join(M, "tiere216.glb"), out)
 print("TEILE", len(out), sum(len(o.data.polygons) for o in out))
 if VOR:
     os.makedirs(VOR, exist_ok=True)
     G = {"otter": ["OtterK", "OtterKopf", "OtterArmL", "OtterArmR", "OtterSchwanz"], "tukan": ["TukanK", "TukanKopf", "TukanUnter", "TukanFluegelL", "TukanFluegelR", "TukanMuetze", "TukanTasche"], "guertel": ["GuertelK", "GuertelKopf", "GuertelSchwanz"], "kugel": ["GuertelKugel"],
-         "schnecke": ["SchneckeK", "SchneckeAugen", "SchneckenHaus0"], "bahn": ["SchneckenBahn"], "tor": ["SchneckenTor"], "tribuene": ["SchneckenTribuene"], "rutsche": ["OtterRutsche", "OtterBach"], "stamm": ["OtterStamm"], "post": ["TukanPost"], "tafel": ["WurfTafel"], "scheibe": ["WurfScheibe"], "helm": ["WurfHelm"], "stumpf": ["WackelStumpf"], "hut": ["BloedelHut"], "saege": ["ZweiSaege"], "karren": ["KapiKarren"], "bart": ["SchnurrBart"], "salat": ["SalatBlatt"]}
+         "schnecke": ["SchneckeK", "SchneckeAugen", "SchneckenHaus0"], "bahn": ["SchneckenBahn"], "tor": ["SchneckenTor"], "tribuene": ["SchneckenTribuene"], "rutsche": ["OtterRutsche", "OtterBach"], "stamm": ["OtterStamm"], "post": ["TukanPost"], "tafel": ["WurfTafel"], "scheibe": ["WurfScheibe"], "helm": ["WurfHelm"], "stumpf": ["WackelStumpf"], "hut": ["BloedelHut"], "saege": ["ZweiSaege"], "karren": ["KapiKarren"], "bart": ["SchnurrBart"], "salat": ["SalatBlatt"], "raetsel": ["RaetselTafel"]}
     for k, v in G.items():
         render_icon(os.path.join(VOR, k + ".png"), [o for o in out if o.name in v], 300, (0.9, 1.6, 0.7))
