@@ -657,7 +657,7 @@ func selbsttest_auftrag() -> Array:
 	if quest() != {"z": 2, "n": 0, "k": 0, "soll": 57, "mal": 3} or quest_zu_zone({"z": 2, "k": 99}):
 		f.append("auftrag neue Zone %s" % [quest()])
 	for k in AUFTRAEGE.size():  # Runde 210: jeder Auftrag sagt, wie er geht, und der schwerste bleibt klein
-		if quest_hilfe({"z": 2, "k": k}) == "" or (AUFTRAEGE[k][0] == "domino" and _auftrag_neu(2, k).soll != 2):
+		if quest_hilfe({"z": 2, "k": k}) == "" or (AUFTRAEGE[k][0] == "domino" and _auftrag_neu(2, k * 2).soll != 2):
 			f.append("auftrag Hilfe oder Menge %s" % [_auftrag_neu(2, k)])
 	# Update 214: die bunten wechseln sich ab, jede Zone fängt mit einem anderen an, keiner braucht mehr Platz oder sagt nicht, wie er geht
 	var gesehen := {}
@@ -674,8 +674,9 @@ func selbsttest_auftrag() -> Array:
 	if gesehen.size() != BUNT.size():
 		f.append("auftrag: nur %s von %d bunten" % [gesehen.keys(), BUNT.size()])
 	var lp: Node3D = main.local_player
-	main.prog["quest"] = _auftrag_neu(2, 3)
+	main.prog["quest"] = _auftrag_neu(25, 3)
 	main.prog.quest["b"] = 2
+	main.prog.quest["n"] = 1
 	var wo_alt: Vector3 = lp.global_position
 	_rueck_alt.clear()
 	_rueck_takt(0.15)

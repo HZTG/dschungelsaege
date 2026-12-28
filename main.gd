@@ -878,6 +878,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg.begins_with("--waldtest"):  # Update 214: nur die neuen Sachen im Wald
+			var wp4: Node = load("res://wald_pruef.gd").new()
+			wp4.main = self
+			add_child(wp4)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self
