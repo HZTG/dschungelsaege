@@ -43,9 +43,6 @@ static func posen(main: Node, teil: String) -> void:
 	if teil == "wild":  # Update 149: Sternwarte bei Nacht und im Fenster, Tempel, alle Bau-Stufen vom Aussichtsturm
 		preload("res://wildschau.gd").posen(main, luft)
 		return
-	if teil == "lebt":  # Update 212: Figuren und Tiere mitten im Schritt
-		_lebt(main, flug)
-		return
 	if teil == "camp2":  # Update 159: Museum-Funde, Bilder-Wand, Hütten, Turm-Ausblick, Haus
 		_camp2(main, luft, flug)
 		return
@@ -451,83 +448,3 @@ static func _laut(main: Node) -> void:
 	for k in zahl:
 		if zahl[k] > 2:
 			print("LAUT OFT %dx %s" % [zahl[k], k])
-
-
-static func h_arm(n: Node3D, x: float) -> void:
-	for a in n.find_children("arm", "", true, false):
-		(a as Node3D).rotation.x = x
-
-
-## Helfer, Begleiter, Spaziergänger und die Pausen der Waldaffen, mitten in der Bewegung von schräg vorn
-static func _lebt(main: Node, flug: Camera3D) -> void:
-	var F := preload("res://figuren.gd")
-	var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 9)
-	var reihe := func(nm: String, wer: Array, weite: float, breit: float):
-		main.shot_posen.append([nm, func():
-			main.day_time = 0.5
-			main.ui_root.visible = false
-			main.local_player.position = o + Vector3(0, 0.3, -9)
-			for alt in main.get_tree().get_nodes_in_group("lebt"):
-				alt.queue_free()
-			for i in wer.size():
-				var n := Node3D.new()
-				main.add_child(n)
-				n.add_to_group("lebt")
-				n.position = o + Vector3((i - (wer.size() - 1) * 0.5) * breit, 0.05, 0)
-				n.rotation.y = PI - 0.9
-				var beine: Array = []
-				if wer[i] is int:
-					var h: Node3D = main._make_helper(wer[i])
-					n.add_child(h)
-					beine = h.get_meta("beine")
-				else:
-					var mi := MeshInstance3D.new()
-					mi.mesh = main.glb_mesh("res://models/%s.glb" % wer[i][0], wer[i][1])
-					n.add_child(mi)
-					beine = F.mit_beinen(mi, wer[i][1])
-				if wer[i] is int and nm == "lebt_helfer_karre":
-					h_arm(n, 0.7)
-					var k := MeshInstance3D.new()
-					k.mesh = main.glb_mesh("res://models/foerder.glb", "HelferKarre")
-					k.position = Vector3(0, 0, -1.15)
-					n.add_child(k)
-				if weite > 1.0:  # Feierabend
-					h_arm(n, 1.3)
-					n.position.y -= F.sitz_tief(beine)
-					for b in beine:
-						b.rotation.x = 1.4
-				else:
-					F.schritt(beine, 1.3, weite)
-					n.rotation.z = 0.07 * signf(weite)
-			flug.look_at_from_position(o + Vector3(0.4, 1.5, 4.6), o + Vector3(0, 0.7, 0))
-			flug.current = true
-			await main.get_tree().create_timer(1.0).timeout])
-	reihe.call("lebt_helfer_steht", [0, 1, 2, 3], 0.0, 1.5)
-	reihe.call("lebt_helfer_geht", [0, 1, 2, 3], 0.8, 1.5)
-	reihe.call("lebt_helfer_geht2", [4, 5, 6, 7], 0.8, 1.5)
-	reihe.call("lebt_kunden", [["kunden", "Kunde0"], ["kunden", "Kunde1"], ["kunden", "Kunde2"], ["kunden", "Kunde3"], ["kunden", "Kunde4"], ["kunden", "Kunde5"]], 0.65, 1.4)
-	reihe.call("lebt_stamm", [["campleben", "SkMara"], ["campleben", "SkBruno"], ["campleben", "SkLotte"], ["camp2", "Katze"]], 0.65, 1.4)
-	reihe.call("lebt_helfer_karre", [0, 1, 3], 0.8, 2.2)
-	reihe.call("lebt_helfer_sitzt", [0, 1, 2, 3, 4, 5, 6], 1.4, 1.1)
-	reihe.call("lebt_andere", [["camp2", "Katze"], ["tiere", "Pfau"], ["dorf", "Lampenopa"], ["campleben159", "Herr"]], 0.6, 1.4)
-	main.shot_posen.append(["lebt_affen", func():  # drei Pausen und einer am Bananenkorb
-		main.day_time = 0.5
-		main.local_player.position = o + Vector3(0, 0.3, -9)
-		for alt in main.get_tree().get_nodes_in_group("lebt"):
-			alt.queue_free()
-		main.shot_freeze = true  # sonst springen sie zurück in ihre Zone
-		var i := 0
-		for k in [0, 1, 2, 7]:
-			var m: Dictionary = main.monkeys[k]
-			m.state = "wander"
-			m.hop = float(i)
-			m.pos = o + Vector3(i * 1.6 - 2.4, 0, 0)
-			m.node.position = m.pos
-			m.node.rotation.y = PI - 0.5
-			if i == 3:
-				main.affen.halten = true
-				main.affen.reakt_fx(k, "mampf")
-			i += 1
-		flug.look_at_from_position(o + Vector3(0.4, 1.5, 4.6), o + Vector3(0, 0.7, 0))
-		flug.current = true
-		await main.get_tree().create_timer(2.2).timeout])

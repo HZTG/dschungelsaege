@@ -1,5 +1,4 @@
 extends "res://neuort.gd"
-const FIGUREN := preload("res://figuren.gd")
 ## Update 170 Kleiner Laden: Selbstgebautes kommt ins Schaufenster (drei Plätze). Bald bleibt jemand davor stehen und macht ein Angebot.
 ## Im Fenster handelt man: mehr verlangen (bis die Geduld weg ist), einen Witz erzählen oder zuschlagen. Wer zu gierig ist, verliert den Kunden.
 ## Das Geld geht an alle. Nur ein Kunde auf einmal, und nur solange jemand im Camp ist.
@@ -30,7 +29,6 @@ var pause := 25.0             # Host: bis zum nächsten Kunden
 var waren: Array = []
 var kn: Node3D                # der Kunde
 var km: MeshInstance3D
-var km_beine: Array = []
 var kb: Label3D
 var geht := -1.0
 var weg_i := 0
@@ -265,7 +263,6 @@ func _kunde(delta: float) -> void:
 		kn = Node3D.new()
 		node.add_child(kn)
 		km = fk.teil(kn, "kunden", "Kunde%d" % int(k.t), Vector3.ZERO)
-		km_beine = FIGUREN.mit_beinen(km, "Kunde%d" % int(k.t))
 		kb = fk.blase(kn, 2.75)
 		traegt = MeshInstance3D.new()
 		traegt.position = Vector3(0, 0.85, -0.55)
@@ -281,9 +278,7 @@ func _kunde(delta: float) -> void:
 		kn.rotation.y = lerp_angle(kn.rotation.y, atan2(-v.x, -v.z), minf(1.0, delta * 8.0))
 		km.position.y = absf(sin(t() * 8.0)) * 0.05
 		km.rotation.z = sin(t() * 8.0) * 0.04
-		FIGUREN.schritt(km_beine, t() * 8.0, 0.65)
 		return
-	FIGUREN.schritt(km_beine, 0.0, 0.0)
 	if geht < 0.0:
 		if weg_i < 2:
 			weg_i += 1

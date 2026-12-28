@@ -223,14 +223,12 @@ func affe_tick(c: Dictionary, moved: float) -> void:
 	f.arm_r.rotation.x = 1.4 + sin(t * 14.0) * 1.0 if arbeitet else (sin(t * 11.0) * 0.6 if moved > 0.005 else 0.15)
 	f.arm_l.rotation.x = -sin(t * 11.0) * 0.6 if moved > 0.005 else 0.1
 	f.kopf.rotation.y = sin(t * 0.9) * 0.4
-	f.bein_l.rotation.x = sin(t * 11.0) * 0.7 if moved > 0.005 else 0.0
-	f.bein_r.rotation.x = -f.bein_l.rotation.x
 
 
 # ---------------------------------------------------------------- Prüfen
 
 func selbsttest() -> Array:
-	var e: Array = FIG2.pruefen(main)
+	var e := []
 	var alt = main.prog.get("begl")
 	var paco = main.prog.get("paco")
 	var war := [main.prog.get("papagei"), main.wood_store, main.prog.get("tag_limit")]

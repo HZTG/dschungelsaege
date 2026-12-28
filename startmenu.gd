@@ -1,5 +1,5 @@
 extends Node
-## Hauptmenü (Update 139, neu gestaltet Runde 212): links hängen Namensschild und Holzbretter am Seil, rechts davon kommt genau eine Tafel herunter,
+## Hauptmenü (Update 139): links große Holz-Knöpfe, rechts davon genau eine Tafel (Welten, Freunde, Tasten),
 ## unten rechts dein Holzfäller mit Name und Aussehen. Die Felder heißen in main.gd wie früher (name_edit, ip_edit ...).
 
 const GOLD := Color(1, 0.85, 0.4)
@@ -11,13 +11,6 @@ const SPEICHER := preload("res://speicher.gd")
 const WELTEN := preload("res://welten.gd")
 const TOUCH := preload("res://touch.gd")
 const WAHL := preload("res://weltwahl.gd")
-const SCHILD := preload("res://ui/menue_schild.png")   # art/menue212.py
-const SPRUCH := preload("res://ui/menue_spruch.png")
-const BRETT_A := preload("res://ui/menue_brett_a.png")
-const BRETT_B := preload("res://ui/menue_brett_b.png")
-const BRETT_LOS := preload("res://ui/menue_brett_los.png")
-const ZEICHEN := {"los": preload("res://ui/menue_z_los.png"), "welten": preload("res://ui/menue_z_welten.png"), "freunde": preload("res://ui/menue_z_freunde.png"), "tasten": preload("res://ui/menue_z_tasten.png"),
-	"einst": preload("res://ui/menue_z_einst.png"), "update": preload("res://ui/menue_z_update.png"), "ende": preload("res://ui/menue_z_ende.png")}
 
 var main: Node
 var seite := ""
@@ -25,14 +18,7 @@ var tafel: PanelContainer
 var figur: PanelContainer
 var tafel_titel: Label
 var tafel_rolle: ScrollContainer   # nur am Handy
-var tafel_zeichen: TextureRect
-var tafel_tw: Tween
-var flaeche: Control
-var haengt: Control       # alles, was links am Seil hängt
-var seile: Control
-var spalte: VBoxContainer
-var schild: TextureRect
-var spruch: TextureRect
+var schild: PanelContainer
 var ver: Label
 var seiten := {}        # Name -> Control
 var knoepfe := {}       # Name -> Button
@@ -59,81 +45,67 @@ var bericht_text := ""
 
 func bauen(bg: Control) -> void:
 	var m = main
-	flaeche = bg
 	var stil: Theme = m.guistil.stil_theme()
-	bg.theme = stil
-	var breit: float = 460.0 if m.mobile else 480.0
-	var links: float = 40.0 if m.mobile else 72.0
-	# Alles links hängt an einem Seil: oben das Namensschild, darunter der Spruch und die Bretter
-	haengt = Control.new()
-	haengt.position = Vector2(links, 0)
-	haengt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.add_child(haengt)
-	seile = Control.new()
-	seile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	seile.draw.connect(_seile_malen)
-	haengt.add_child(seile)
-	schild = _bild(haengt, SCHILD, 366.0 if m.mobile else 560.0)
-	schild.position = Vector2(breit * 0.5 - schild.size.x * 0.5, -10)
-	schild.pivot_offset = Vector2(schild.size.x * 0.5, -60)
-	spruch = _bild(haengt, SPRUCH, 500.0)
-	spruch.position = Vector2(breit * 0.5 - 250.0, 318)
-	spruch.pivot_offset = Vector2(250, -300)
-	spruch.visible = not m.mobile
-	spalte = VBoxContainer.new()
-	spalte.position = Vector2(0, 216 if m.mobile else 412)
-	spalte.custom_minimum_size = Vector2(breit, 0)
-	spalte.add_theme_constant_override("separation", 10 if m.mobile else 12)
-	spalte.sort_children.connect(seile.queue_redraw)
-	haengt.add_child(spalte)
-	# Der eine große Knopf: hier geht es weiter, darunter steht, wo
-	weiter = _brett(spalte, "Weiterspielen", 34 if m.mobile else 38, 112 if m.mobile else 122, "los", func(): m._host(true))
-	weiter_text = m._lbl(weiter, 18 if m.mobile else 19, Color(0.3, 0.15, 0.03))
-	weiter_text.add_theme_constant_override("outline_size", 0)
-	weiter_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	weiter_text.offset_left = weiter.get_meta("links")
-	weiter_text.offset_top = 62 if m.mobile else 68
-	weiter_text.offset_right = -30
-	weiter_text.clip_text = true
-	weiter_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	weiter_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Der Rest ist ruhiger. Am Handy zwei nebeneinander, sonst passen Schild und Knöpfe nicht aufs Bild
-	var rest: Container = spalte
-	if m.mobile:
-		rest = GridContainer.new()
-		rest.columns = 2
-		rest.add_theme_constant_override("h_separation", 10)
-		rest.add_theme_constant_override("v_separation", 10)
-		spalte.add_child(rest)
-	var kn: int = 80 if m.mobile else 66
-	var gr: int = 21 if m.mobile else 25
-	for k in [["welten", "Welten"], ["freunde", "Freunde" if m.mobile else "Mit Freunden spielen"], ["tasten", "Steuerung"]]:
-		knoepfe[k[0]] = _brett(rest, k[1], gr, kn, k[0], func(): zeig("" if seite == k[0] else k[0]))
-	_brett(rest, "Einstellungen", gr, kn, "einst", func():
+	var hoch: int = 110 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
+	# Holzschild mit dem Namen
+	schild = PanelContainer.new()
+	schild.add_theme_stylebox_override("panel", m.guistil.brett())
+	schild.position = Vector2(56, 12 if m.mobile else 44)
+	bg.add_child(schild)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", -6)
+	schild.add_child(sv)
+	var titel: Label = m._lbl(sv, 42 if m.mobile else 76, Color(1, 0.82, 0.26))
+	titel.text = "TREE'S A CROWD"
+	titel.add_theme_constant_override("outline_size", 16)
+	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
+	titel.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	titel.add_theme_constant_override("shadow_offset_y", 6)
+	var unter: Label = m._lbl(sv, 21, Color(0.9, 1, 0.8))
+	unter.text = "Two's company, tree's a crowd, four's a forest."
+	unter.visible = not m.mobile
+	unter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Knopf-Spalte
+	var spalte := VBoxContainer.new()
+	spalte.theme = stil
+	spalte.position = Vector2(56, hoch)
+	spalte.custom_minimum_size = Vector2(400, 0)
+	spalte.add_theme_constant_override("separation", 6 if m.mobile else 14)
+	bg.add_child(spalte)
+	weiter = _knopf(spalte, "Weiterspielen", 34, 84 if m.mobile else 92, func(): m._host(true))
+	weiter.theme_type_variation = "LosKnopf"
+	weiter_text = m._lbl(spalte, 18, LEISE)
+	weiter_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var kn: int = 80 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
+	for k in [["welten", "Welten"], ["freunde", "Mit Freunden spielen"], ["tasten", "Steuerung"]]:
+		knoepfe[k[0]] = _knopf(spalte, k[1], 25, kn, func(): zeig("" if seite == k[0] else k[0]))
+	_knopf(spalte, "Einstellungen", 25, kn, func():
 		zeig("")
 		m.open_overlay("einstellungen"))
-	knoepfe.update = _brett(spalte, "Update laden", gr, kn, "update", func(): zeig("update"))
+	knoepfe.update = _knopf(spalte, "Update laden", 25, kn, func(): zeig("update"))
 	knoepfe.update.visible = false
-	knoepfe.ende = _brett(rest, "Beenden", gr, kn, "ende", func(): m.get_tree().quit())
+	knoepfe.ende = _knopf(spalte, "Beenden", 25, kn, func(): m.get_tree().quit())
+	knoepfe.ende.theme_type_variation = "GhostButton"
 	# Sprache: oben rechts, wo sie jeder sucht
 	var spr: Button = m.sprache_knopf(bg)
+	spr.theme = stil
 	spr.theme_type_variation = "GhostButton"
 	spr.set_meta("finger", m.FINGER_ENG)
 	spr.add_theme_font_size_override("font_size", 21)
 	spr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	spr.offset_left = -188
 	spr.offset_right = -48
-	spr.offset_top = 14 if m.mobile else 36
+	spr.offset_top = 14 if m.mobile else 44
 	# Meldung und Version
-	m.menu_status = m._lbl(bg, 21, Color(1, 0.78, 0.5))
+	m.menu_status = m._lbl(bg, 21, Color(1, 0.72, 0.45))
 	m.menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m.menu_status.add_theme_constant_override("outline_size", 10)
+	m.menu_status.add_theme_constant_override("outline_size", 8)
 	m.menu_status.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
 	m.menu_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	m.menu_status.offset_left = links + breit + 40.0
+	m.menu_status.offset_left = 58
 	m.menu_status.offset_top = -170
-	m.menu_status.offset_right = links + breit + 480.0
-	m.menu_status.offset_bottom = -30
+	m.menu_status.offset_right = 1000
+	m.menu_status.offset_bottom = -64
 	m.menu_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	m.menu_status.text = Engine.get_meta("menu_msg", "")
 	ver = m._lbl(bg, 16, LEISE)
@@ -141,37 +113,26 @@ func bauen(bg: Control) -> void:
 	if m.probe.hier:
 		ver.text = "Probe bis Zone %d  ·  Version %d" % [m.probe.ENDE, m.VERSION]
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	ver.offset_left = links + 6.0
-	ver.offset_top = -38
-	ver.offset_bottom = -12
-	# Tafel: hängt an zwei eigenen Seilen und kommt von oben herunter
+	ver.offset_left = 470 if m.mobile else 58
+	ver.offset_top = -46
+	ver.offset_bottom = -20
+	# Tafel
 	tafel = PanelContainer.new()
+	tafel.theme = stil
 	tafel.add_theme_stylebox_override("panel", m.guistil.brett())
-	tafel.position = Vector2(links + breit + (22.0 if m.mobile else 34.0), 12 if m.mobile else 96)
-	tafel.custom_minimum_size = Vector2(654 if m.mobile else 700, 0)
+	tafel.position = Vector2(496, 12 if m.mobile else hoch)
+	tafel.custom_minimum_size = Vector2(660, 0)
 	tafel.visible = false
 	bg.add_child(tafel)
-	var ts := Control.new()
-	ts.show_behind_parent = true
-	ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ts.draw.connect(func():
-		for x in [70.0, tafel.size.x - 70.0]:
-			seil_malen(ts, Vector2(x, -tafel.position.y - 700.0) - ts.position, Vector2(x, 8) - ts.position))
-	tafel.add_child(ts)
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	var tk := HBoxContainer.new()
-	tk.add_theme_constant_override("separation", 14)
 	tv.add_child(tk)
-	tafel_zeichen = _bild(tk, ZEICHEN.welten, 58.0)
-	tafel_titel = m._lbl(tk, 34, Color(1.0, 0.93, 0.75))
-	tafel_titel.add_theme_constant_override("outline_size", 8)
-	tafel_titel.add_theme_color_override("font_outline_color", m.guistil.DUNKEL)
+	tafel_titel = m._lbl(tk, 32, GOLD)
 	tafel_titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tafel_titel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var zu := _knopf(tk, "✕", 40 if m.mobile else 26, 50, func(): zeig(""))
-	zu.custom_minimum_size.x = 50
+	var zu := _knopf(tk, "✕", 40 if m.mobile else 26, 46, func(): zeig(""))
 	zu.theme_type_variation = "GhostButton"
 	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
@@ -194,182 +155,11 @@ func bauen(bg: Control) -> void:
 	_figur(bg, stil)
 	m._pick_slot(_beste_welt())
 	_weiter_neu()
-	_auftritt()
 	if Engine.get_meta("menu_freunde", false):  # Beitreten hat nicht geklappt oder der Freund ist weg
 		Engine.remove_meta("menu_freunde")
 		_stand(m.menu_status.text, false)
 		m.menu_status.text = ""
 		zeig("freunde")
-
-
-# ---------------------------------------------------------------- Bretter, Seile, Auftritt (Runde 212)
-
-func _bild(parent: Node, tex: Texture2D, breit: float) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = tex
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	t.custom_minimum_size = Vector2(breit, breit * tex.get_height() / tex.get_width())
-	t.size = t.custom_minimum_size
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(t)
-	return t
-
-
-## Knopf aus einem Holzbrett (art/menue212.py): die Enden bleiben, die Mitte streckt sich. Zeichen links, Schrift daneben
-func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb: Callable) -> Button:
-	var los := zeichen == "los"
-	var b := Button.new()
-	b.text = text
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = false
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, hoch)
-	b.set_meta("finger", main.FINGER_ENG)
-	b.set_meta("juice", true)  # die Bretter bewegen sich selbst (_beruehrt)
-	b.add_theme_font_size_override("font_size", gr)
-	var eng: bool = main.mobile and not los
-	var bild := hoch * (0.8 if los else (0.62 if eng else 0.74))
-	var rand := 26.0 if los else (17.0 if eng else 22.0)
-	var links: float = rand + bild + (14.0 if los else (7.0 if eng else 10.0))
-	b.set_meta("links", links)
-	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var sb := StyleBoxEmpty.new()
-		sb.content_margin_left = links
-		sb.content_margin_right = 12
-		sb.content_margin_bottom = hoch * 0.3 if los else 2.0
-		b.add_theme_stylebox_override(s, sb)
-	var hell := Color(1.0, 0.94, 0.78)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(c, main.guistil.DUNKEL if los else hell)
-	if not los:
-		b.add_theme_constant_override("outline_size", 7)
-		b.add_theme_color_override("font_outline_color", Color(0.14, 0.07, 0.03))
-	var holz := Control.new()  # hinter der Schrift
-	holz.name = "Holz"
-	holz.show_behind_parent = true
-	holz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	holz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var tex: Texture2D = BRETT_LOS if los else [BRETT_A, BRETT_B][parent.get_child_count() % 2]
-	holz.draw.connect(_brett_malen.bind(b, holz, tex))
-	b.add_child(holz)
-	var z := _bild(b, ZEICHEN[zeichen], bild)
-	z.position = Vector2(rand, (hoch - bild) * 0.5)
-	z.pivot_offset = z.size * 0.5
-	b.set_meta("zeichen", z)
-	b.mouse_entered.connect(_beruehrt.bind(b, true))
-	b.focus_entered.connect(_beruehrt.bind(b, true))
-	b.mouse_exited.connect(_beruehrt.bind(b, false))
-	b.focus_exited.connect(_beruehrt.bind(b, false))
-	b.button_down.connect(func():
-		main.play_sfx("klopf", null, -9.0, 0.85 if los else 1.1)
-		_federn(b, Vector2(0.97, 0.94), 0.05)
-		holz.queue_redraw())
-	b.button_up.connect(func():
-		_federn(b, Vector2.ONE * (1.04 if b.is_hovered() else 1.0), 0.3)
-		holz.queue_redraw())
-	b.pressed.connect(cb)
-	parent.add_child(b)
-	return b
-
-
-func _an(b: Button) -> bool:
-	return b.is_hovered() and not main.mobile or b.has_focus() and main.guistil.tastatur
-
-
-func _brett_malen(b: Button, c: Control, tex: Texture2D) -> void:
-	var g := c.size
-	var th := float(tex.get_height())
-	var tw := float(tex.get_width())
-	var ende := minf(g.y, g.x * 0.4)       # so breit ist ein Brett-Ende im Bild
-	var offen: bool = b.get_meta("offen", false)
-	var ton := Color(1.32, 1.24, 1.1) if offen else (Color(1.2, 1.15, 1.06) if _an(b) else Color.WHITE)
-	var runter := 4.0 if b.button_pressed or b.is_pressed() else 0.0
-	for lage in [[Vector2(3, 9), Color(0, 0, 0, 0.42)], [Vector2(0, runter), ton]]:   # Schatten auf dem Wald dahinter, dann das Holz
-		var o: Vector2 = lage[0]
-		# links beginnt das Brett, rechts blendet sein anderes Ende ein: so staucht sich keine Maserung und es gibt keine Naht
-		c.draw_texture_rect_region(tex, Rect2(o, Vector2(g.x - ende * 0.4, g.y)), Rect2(0, 0, minf((g.x - ende * 0.4) * th / g.y, tw - th * 0.4), th), lage[1])
-		var u := 1.0 - ende * th / g.y / tw
-		var um := 1.0 - ende * 0.4 * th / g.y / tw
-		var x0: float = o.x + g.x - ende
-		var xm: float = o.x + g.x - ende * 0.4
-		var x1: float = o.x + g.x
-		var f: Color = lage[1]
-		if f.r > 0.0:  # der Schatten braucht keine Blende
-			c.draw_polygon([Vector2(x0, o.y), Vector2(xm, o.y), Vector2(xm, o.y + g.y), Vector2(x0, o.y + g.y)], [Color(f, 0), f, f, Color(f, 0)], [Vector2(u, 0), Vector2(um, 0), Vector2(um, 1), Vector2(u, 1)], tex)
-		c.draw_texture_rect_region(tex, Rect2(xm, o.y, x1 - xm, g.y), Rect2(um * tw, 0, (1.0 - um) * tw, th), f)
-	if b.has_focus() and main.guistil.tastatur:
-		c.draw_style_box(main.guistil.fokus, Rect2(Vector2.ZERO, g))
-
-
-func _federn(b: Button, ziel: Vector2, dauer: float) -> void:
-	b.pivot_offset = Vector2(0, b.size.y * 0.5)
-	b.create_tween().tween_property(b, "scale", ziel, dauer).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-## Maus oder Tastatur auf dem Brett: es schwingt ein Stück heraus und das Zeichen wippt
-func _beruehrt(b: Button, an: bool) -> void:
-	b.get_node("Holz").queue_redraw()
-	if main.mobile or an and not _an(b):
-		return
-	_federn(b, Vector2.ONE * (1.04 if an else 1.0), 0.16)
-	if an:
-		main.play_sfx("holzblock", null, -21.0, randf_range(0.9, 1.05))
-		var z: Control = b.get_meta("zeichen")
-		var tw := z.create_tween()
-		tw.tween_property(z, "rotation", 0.16, 0.08)
-		tw.tween_property(z, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-
-
-## Gedrehtes Seil von a nach b
-static func seil_malen(c: CanvasItem, a: Vector2, b: Vector2) -> void:
-	c.draw_line(a, b, Color(0.2, 0.11, 0.04), 11.0)
-	c.draw_line(a, b, Color(0.72, 0.53, 0.29), 7.0)
-	var striche := PackedVector2Array()
-	var y := a.y
-	while y < b.y - 5.0:
-		striche.append_array([Vector2(a.x - 3.5, y + 5.0), Vector2(a.x + 3.5, y)])
-		y += 8.0
-	c.draw_multiline(striche, Color(0.42, 0.27, 0.12), 2.0)
-
-
-func _seile_malen() -> void:
-	var unten := 0.0
-	for b: Control in spalte.get_children():
-		if b.visible:
-			unten = b.position.y + b.size.y
-	var rand := 78.0 if main.mobile else 46.0
-	for x in [rand, spalte.size.x - rand]:
-		seil_malen(seile, Vector2(x, spalte.position.y - (40.0 if main.mobile else 150.0)), Vector2(x, spalte.position.y + unten - 20.0))
-
-
-## Beim Start fällt das Schild an seinen Seilen ins Bild, die Bretter kommen hinterher
-func _auftritt() -> void:
-	if not OS.get_cmdline_user_args().is_empty() or DisplayServer.get_name() == "headless":
-		return
-	haengt.position.y = -760.0
-	var tw := haengt.create_tween()
-	tw.tween_interval(0.35)
-	tw.tween_property(haengt, "position:y", 0.0, 0.75).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	figur.modulate.a = 0.0
-	figur.create_tween().tween_property(figur, "modulate:a", 1.0, 0.5).set_delay(1.0)
-
-
-## Das Schild pendelt ein wenig. Nur drehen, nichts neu zeichnen. Aus main._animate_menu
-func pendeln(t: float) -> void:
-	schild.rotation = sin(t * 0.9) * 0.008
-	spruch.rotation = sin(t * 0.9 - 0.5) * 0.012
-
-
-func _input(event: InputEvent) -> void:
-	main.guistil.taste(event)
-	if main.in_game or main.overlay_kind != "" or not main.guistil.tastatur or not event.is_pressed():
-		return
-	if get_viewport().gui_get_focus_owner() == null and (event.is_action("ui_down") or event.is_action("ui_up") or event.is_action("ui_focus_next")):
-		get_viewport().set_input_as_handled()
-		weiter.grab_focus()
 
 
 func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> Button:
@@ -384,23 +174,21 @@ func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> But
 
 
 func zeig(s: String) -> void:
-	var war := seite
 	seite = s
 	sicher = -1
 	tafel.visible = s != ""
-	figur.visible = s == ""
+	for c in [figur, schild, ver]:
+		c.visible = not (main.mobile and tafel.visible)
 	for k in seiten:
 		seiten[k].visible = k == s
 	for k in ["welten", "freunde", "tasten", "update"]:  # welcher Knopf gehört zu der Tafel, die offen ist?
-		knoepfe[k].set_meta("offen", k == ("welten" if s in ["welt", "name", "umzug"] else s))
-		knoepfe[k].get_node("Holz").queue_redraw()
+		knoepfe[k].theme_type_variation = "OffenKnopf" if k == ("welten" if s in ["welt", "name", "umzug"] else s) else ""
 	if tafel_rolle:
 		tafel_rolle.scroll_vertical = 0
 	if s == "":
 		return
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
 		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da", "neu": "Was ist neu?", "gemuet": "Mach es dir gemütlich"}[s]
-	tafel_zeichen.texture = ZEICHEN[{"freunde": "freunde", "tasten": "tasten", "bericht": "ende", "update": "update", "neu": "los", "gemuet": "einst"}.get(s, "welten")]
 	if s == "welten":
 		_welten()
 	if s == "welt":
@@ -419,20 +207,9 @@ func zeig(s: String) -> void:
 		if main.ip_edit.text == "" and not main.mobile:  # am Handy würde das Lesen eine Warnung zeigen
 			main.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), false)
 	_passen.call_deferred()
-	if tafel_tw:
-		tafel_tw.kill()
-	tafel_tw = tafel.create_tween()
-	var oben := 12.0 if main.mobile else 96.0
-	if war == "":  # kommt am Seil herunter
-		tafel.position.y = oben - (500.0 if main.mobile else 760.0)
-		tafel.rotation = 0.0
-		tafel_tw.tween_property(tafel, "position:y", oben, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		main.play_sfx("wusch", null, -18.0, 0.8)
-	else:  # nur ein anderes Blatt: ein kleiner Stups
-		tafel.position.y = oben
-		tafel.pivot_offset = Vector2(tafel.size.x * 0.5, -oben - 200.0)
-		tafel.rotation = 0.012
-		tafel_tw.tween_property(tafel, "rotation", 0.0, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tafel.pivot_offset = Vector2(0, 60)
+	tafel.scale = Vector2(0.94, 0.94)
+	tafel.create_tween().tween_property(tafel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Umbrechende Texte kennen ihre Höhe erst einen Moment später
@@ -440,7 +217,7 @@ func _passen() -> void:
 	await get_tree().process_frame
 	if tafel_rolle:
 		var rest := tafel.get_combined_minimum_size().y - tafel_rolle.get_combined_minimum_size().y  # Rahmen und Kopf
-		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - 24.0 - rest)
+		tafel_rolle.custom_minimum_size.y = minf(tafel_rolle.get_child(0).get_combined_minimum_size().y, main.ui_root.size.y - tafel.position.y * 2.0 - rest)
 	tafel.reset_size()
 
 
@@ -1118,7 +895,7 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
 	m.name_edit.secret = m.cfg.streamer
-	m.name_edit.custom_minimum_size = Vector2(310 if m.mobile else 380, 52)
+	m.name_edit.custom_minimum_size = Vector2(380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
 	v.add_child(m.name_edit)
 	m.skin_pick = OptionButton.new()  # hält nur die Auswahl, gezeigt werden die Pfeile
@@ -1181,42 +958,12 @@ func posen() -> void:
 		main.shot_posen.append(["handy_menue", func(): zeig("")])
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
-		main.shot_posen.append(["handy_menue_loch", func():
-			main.get_window().size = Vector2i(2856, 1280)
-			main._ui_groesse()
-			main.rand_setzen(Vector2(130, 0), Vector2(60, 40))
-			zeig("")])
-		main.shot_posen.append(["handy_menue_loch_welten", func(): zeig("welten")])
-		main.shot_posen.append(["handy_menue_loch_einst", func():
-			zeig("")
-			main.open_overlay("einstellungen")])
-		main.shot_posen.append(["handy_menue_zurueck", func():
-			main.open_overlay("")
-			main.rand_setzen(Vector2.ZERO, Vector2.ZERO)
-			main.get_window().size = Vector2i(1200, 540)])
 		_freunde_posen("handy_menue_freunde")
 		WAHL.posen(main, "handy_menue_welten")
 		return
 	if not eigen:
 		main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
-	for z in [["morgen", 7], ["mittag", 12], ["abend", 18], ["nacht", 23]]:
-		main.shot_posen.append(["menue_start_" + z[0], func(): main.day_time = main.menu_buehne.tageszeit(z[1])])
-	main.shot_posen.append(["menue_einst", func(): main.open_overlay("einstellungen")])
-	main.shot_posen.append(["menue_taste", func():
-		main.open_overlay("")
-		main.day_time = main.menu_buehne.tageszeit(18)
-		var e := InputEventAction.new()
-		e.action = "ui_down"
-		e.pressed = true
-		main.guistil.taste(e)
-		knoepfe.freunde.grab_focus()])
-	for g in [Vector2i(1280, 720), Vector2i(2560, 1080), Vector2i(3840, 2160), Vector2i(1024, 768)]:
-		main.shot_posen.append(["menue_start_%d" % g.x, func():
-			main.get_window().size = g
-			knoepfe.freunde.release_focus()
-			zeig("")])
-	main.shot_posen.append(["menue_wieder", func(): main.get_window().size = Vector2i(1920, 1080)])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
 	main.shot_posen.append(["menue_welt_sicher", func():

@@ -8,9 +8,6 @@ extends Node
 ## Wege hängen an der Tageszeit, darum läuft jedes Tier auf jedem Rechner gleich. Nichts davon ist gefährlich.
 ## Daten: main.prog.tapir {frei, n}, main.prog.moosi {n: so oft gegossen}, main.prog.gansfund {tag, nm: wem es gehört, was: Item, da: liegt noch da}
 
-const WEG_DA := ["HONK! HONK! Weg da!", "HONK! Hier kommt kein Affe rein!", "HONK! Ich habe dich genau gesehen!", "HONK! Geh nach Hause und zähl Bananen!"]
-const WER_DA := ["HONK! Halt, wer da? Ach, du bist es.", "HONK! Wie heißt das Passwort? Ach, egal. Geh durch.", "HONK! Füße abputzen! War nur Spaß."]
-const KLEMMT := ["Quiek! Ich klemme fest!", "Quiek! Hebt bitte den Stamm hoch!", "Quiek! Mein Popo schläft ein!"]
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
 const DATEI := "res://models/campleben159.glb"
@@ -154,8 +151,8 @@ func _gans(delta: float, lp: Vector3) -> void:
 		var d: Vector3 = a - tor[0]
 		ziel = tor[0] + tor[1] * clampf(d.dot(tor[1]), -6.8, 5.0) + tor[2] * clampf(d.dot(tor[2]) - 1.2, 0.9, 5.0)
 		tempo = 4.5
-		if gans_honk < -4.0:
-			honk(WEG_DA[randi() % WEG_DA.size()])
+		if gans_honk < -1.6:
+			honk("HONK! HONK! Weg da!")
 	if gans_p == Vector3.INF or gans_p.distance_to(ziel) > 20.0:
 		gans_p = ziel
 	var v: Vector3 = ziel - gans_p
@@ -190,7 +187,7 @@ func _gans(delta: float, lp: Vector3) -> void:
 	if gans_honk < 0.0:
 		gans.blase.visible = false
 	if not geht and lp.distance_to(gans_p) < 5.0 and gans_honk < -22.0:
-		honk(WER_DA[randi() % WER_DA.size()])
+		honk("HONK! Halt, wer da? Ach, du bist es.")
 
 
 ## neben = Spruch neben ihr statt darüber (über ihr hängen vor der Hütte die Schilder)
@@ -310,22 +307,12 @@ func stufe(n: int) -> int:
 ## Nordstraße: rechts hoch, links zurück, mit Pausen an den Enden
 func moosi_lage(dz: float) -> Array:
 	var u := fposmod(dz * TAG_S / 180.0, 1.0)
-	var r := 1.7
-	var lang := 27.6
-	var bogen := PI * r
-	var o := Vector3(LP.MITTE.x, 0, LP.MITTE.z - 19.0 - r)
-	var s := u * 2.0 * (lang + bogen)
-	var hin := s < lang + bogen
-	if not hin:
-		s -= lang + bogen
-	var vz := 1.0 if hin else -1.0  # zurück ist derselbe Weg, um die Mitte gedreht
-	var p := Vector3(r, 0, -s)
-	var d := Vector3(0, 0, -1)
-	if s > lang:
-		var w := (s - lang) / r
-		p = Vector3(cos(w) * r, 0, -lang - sin(w) * r)
-		d = Vector3(-sin(w), 0, -cos(w))
-	return [o + (p if hin else Vector3(-p.x, 0, -lang - p.z)), d * vz]
+	var a := Vector3(LP.MITTE.x + 1.7, 0, LP.MITTE.z - 19.0)
+	var b := Vector3(LP.MITTE.x + 1.7, 0, LP.MITTE.z - 50.0)
+	if u < 0.5:
+		return [a.lerp(b, u * 2.0), Vector3(0, 0, -1)]
+	var w := Vector3(-3.4, 0, 0)
+	return [(b + w).lerp(a + w, (u - 0.5) * 2.0), Vector3(0, 0, 1)]
 
 
 func _moosi(delta: float, lp: Vector3) -> void:
@@ -402,7 +389,6 @@ func giess_fx() -> void:
 	if headless or moosi.is_empty():
 		return
 	main.chips(moosi.n.position + Vector3(0, 1.9, 0), Color(0.45, 0.75, 1.0), 26)
-	main.play_sfx("spritz", moosi.n.position + Vector3(0, 1.4, 0), -4.0, 0.9)
 	moosi.blase.text = "Mmmmmh. Das kitzelt."
 	moosi.blase.visible = true
 	get_tree().create_timer(4.0).timeout.connect(func(): moosi.blase.visible = false)
@@ -511,11 +497,11 @@ func _tapir(delta: float, lp: Vector3) -> void:
 		tapir.k.rotation.z = sin(t * 9.0) * 0.05
 		tapir.kopf.rotation = Vector3(sin(t * 3.0) * 0.2, sin(t * 1.3) * 0.4, 0)
 		_beine(9.0, 0.35)
-		if fposmod(t, 16.0) < delta and lp.distance_to(heim) < 45.0:
+		if fposmod(t, 7.0) < delta and lp.distance_to(heim) < 45.0:
 			main.play_sfx("tapir", heim, -7.0, 1.1)
-			tapir.blase.text = KLEMMT[int(t / 16.0) % KLEMMT.size()]
+			tapir.blase.text = "Quiek! Ich klemme fest!"
 			tapir.blase.visible = true
-		elif fposmod(t, 16.0) > 4.0:
+		elif fposmod(t, 7.0) > 3.0:
 			tapir.blase.visible = false
 		return
 	var nacht: bool = main.is_night()

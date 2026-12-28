@@ -697,7 +697,7 @@ func party(secs: float, who: String, txt := "") -> void:
 		return
 	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
 	main.play_fanfare()
-	main.play_sfx("rakete", null, 0.0, 1.0)
+	main.play_sfx("rakete", null, 4.0, 1.0)
 	if not party_lights.is_empty():
 		return
 	for i in 4:

@@ -636,10 +636,10 @@ func _anim(delta: float) -> void:
 		var k: Node3D = a.k
 		if feier_t > 0.0:
 			k.position.y = absf(sin(a.t * 7.0)) * 0.4
-			arm.rotation.x = 2.8
+			arm.rotation.x = -2.8
 		elif im_bau:
 			var s := absf(sin(a.t * 6.0))
-			arm.rotation.x = 0.4 + s * 1.6  # plus ist nach vorn, sonst hämmern sie hinter dem Rücken
+			arm.rotation.x = -0.4 - s * 1.6
 			k.position.y = 0.0
 			if s < 0.06 and fmod(a.t, 1.0) < delta * 2.0:
 				main.chips(an.global_position + an.global_basis * Vector3(0, 1.2, -0.6), Color(0.85, 0.7, 0.45), 3)

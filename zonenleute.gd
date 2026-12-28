@@ -524,7 +524,7 @@ func _bewegen(z: int, delta: float) -> void:
 	var nah := d.length() < 11.0
 	k.rotation.y = lerp_angle(k.rotation.y, atan2(-d.x, -d.z) if nah else float(ort(z).ry), minf(1.0, delta * 4.0))
 	k.scale.y = 1.0 + sin(t * 2.0 + z) * 0.012
-	var winkt: bool = nah and (float(g.ruf) > 3.0 or not zu_ende(z)) and d.length() > 3.0 and fmod(t + z, 8.0) < 3.0  # winkt ab und zu, nicht ohne Pause
+	var winkt: bool = nah and (float(g.ruf) > 3.0 or not zu_ende(z)) and d.length() > 3.0
 	(g.arm as Node3D).rotation.z = lerpf((g.arm as Node3D).rotation.z, 2.5 + sin(t * 8.0) * 0.35 if winkt else 0.06 + sin(t * 1.5) * 0.05, minf(1.0, delta * 8.0))
 	if nah and not g.gegruesst:
 		g.gegruesst = true

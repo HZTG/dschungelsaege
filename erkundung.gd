@@ -313,7 +313,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float, st: int) -> void:
 			n.position.y = absf(sin(v.t)) * 0.12
 			pack.position = ruhe
 			if arm:
-				arm.rotation.x = (2.6 + sin(v.t * 2.2) * 0.4) if float(v.get("bt", 0.0)) < 3.0 else sin(v.t) * 0.4
+				arm.rotation.x = (-2.6 + sin(v.t * 2.2) * 0.5) if float(v.get("bt", 0.0)) < 3.0 else sin(v.t) * 0.4
 		45:  # Bündel vom Rücken nach vorn auf den Boden
 			var a := clampf(float(v.get("bt", 0.0)) / 1.2, 0.0, 1.0)
 			pack.position = ruhe.lerp(Vector3(0, 0.15, -0.9), a) + Vector3(0, sin(a * PI) * 0.5, 0)

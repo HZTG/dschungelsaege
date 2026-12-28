@@ -17,7 +17,6 @@ const WZ := {
 	"spritze": {"name": "Bambus-Spritze", "preis": 8000.0, "cd": 0.9, "info": "Wasserstrahl auf einen Affen (20 m). Er schüttelt sich nass und lässt das Holz fallen."},
 	"koeder": {"name": "Bananen-Köder", "preis": 3000.0, "cd": 30.0, "info": "Korb mit Bananen auslegen. 40 s lang rennen die Affen in 25 m dorthin statt zum Holz."},
 }
-const SITZ_Y := -0.46  # so tief sitzt ein Affe auf dem Boden
 const REIHE := ["topf", "spritze", "koeder"]
 const TOPF_R := 14.0
 const SPRITZE_R := 20.0
@@ -399,18 +398,13 @@ func anim(m: Dictionary, delta: float) -> bool:
 			if not headless and fmod(a, 0.2) < delta:
 				main.chips(m.node.global_position + Vector3(0, 1.0, 0), Color(0.45, 0.7, 1.0), 4)
 		"mampf":  # sitzt bei den Bananen und futtert
-			if a < 1.0:
-				for kv in koeder_vis:  # Gesicht zum Korb
-					var zu: Vector3 = (kv[0] as Node3D).global_position - m.node.global_position
-					if Vector2(zu.x, zu.z).length() < 2.0:
-						m.node.rotation.y = lerp_angle(m.node.rotation.y, atan2(-zu.x, -zu.z), k)
-			vis.position.y = lerpf(vis.position.y, SITZ_Y, k)
-			pa.AffeBeinL.rotation.x = 1.4
-			pa.AffeBeinR.rotation.x = 1.4
+			vis.position.y = lerpf(vis.position.y, -0.12, k)
+			pa.AffeBeinL.rotation.x = -1.35
+			pa.AffeBeinR.rotation.x = -1.35
 			var e := sin(a * 7.0)
-			pa.AffeArmL.rotation = Vector3(1.4 + e * 0.4, 0, 0.45)  # abwechselnd vom Boden zum Mund
-			pa.AffeArmR.rotation = Vector3(1.4 - e * 0.4, 0, -0.45)
-			pa.AffeKopf.rotation = Vector3(-0.1 + sin(a * 14.0) * 0.08, sin(a * 0.8) * 0.3, 0)
+			pa.AffeArmL.rotation = Vector3(-1.9 + e * 0.35, 0, 0.45)
+			pa.AffeArmR.rotation = Vector3(-1.9 - e * 0.35, 0, -0.45)
+			pa.AffeKopf.rotation = Vector3(0.12 + sin(a * 14.0) * 0.08, sin(a * 0.8) * 0.3, 0)
 			pa.AffeSchwanz.rotation.y = sin(a * 5.0) * 0.9
 		"beule":  # Axt/Schwert: Kopf eiert
 			pa.AffeKopf.rotation = Vector3(sin(a * 12.0) * 0.35, 0, cos(a * 12.0) * 0.35)
@@ -429,8 +423,8 @@ func anim(m: Dictionary, delta: float) -> bool:
 			pa.AffeArmR.rotation = Vector3(-2.6 - sin(a * 26.0) * 0.4, 0, 0.3)
 		"hops":  # Keil-Armbrust: Hopser, Hände an den Po
 			vis.position.y = sin(a / DAUER.hops * PI) * 1.3
-			pa.AffeArmL.rotation = Vector3(-0.9, 0, 0.35)
-			pa.AffeArmR.rotation = Vector3(-0.9, 0, -0.35)
+			pa.AffeArmL.rotation = Vector3(0.9, 0, -0.35)
+			pa.AffeArmR.rotation = Vector3(0.9, 0, 0.35)
 			pa.AffeBeinL.rotation.x = 0.6
 			pa.AffeBeinR.rotation.x = 0.6
 		"kleb":  # Harz: klebt fest und zieht sich lang
@@ -457,26 +451,6 @@ func anim(m: Dictionary, delta: float) -> bool:
 			pa.AffeArmL.rotation = Vector3(-2.8, 0, 0.5)
 			pa.AffeArmR.rotation = Vector3(-2.8, 0, -0.5)
 	return true
-
-
-## Pause unterwegs: schaut sich um, kratzt sich am Kopf oder sitzt da und wippt mit den Füßen. Aufruf aus main._animate_monkey
-func rast(m: Dictionary, delta: float) -> void:
-	m["sitzt"] = float(m.get("sitzt", 0.0)) + delta
-	var a: float = m.sitzt
-	var k := minf(1.0, delta * 7.0)
-	var pa: Dictionary = m.parts
-	var art := int(m.hop) % 3 if a > 0.4 else 0  # hop zählt nur beim Laufen, also bleibt es eine Pause lang gleich
-	var sitzt := art != 0
-	var kratzt: bool = art == 1 and fmod(a, 2.6) > 1.1
-	m.vis.rotation = (m.vis.rotation as Vector3).lerp(Vector3.ZERO, k)
-	m.vis.position.y = lerpf(m.vis.position.y, SITZ_Y if sitzt else 0.0, k)
-	var fuss := sin(a * 5.0) * 0.18 if art == 2 else 0.0
-	pa.AffeBeinL.rotation.x = lerpf(pa.AffeBeinL.rotation.x, 1.4 + fuss if sitzt else 0.0, k)
-	pa.AffeBeinR.rotation.x = lerpf(pa.AffeBeinR.rotation.x, 1.4 - fuss if sitzt else 0.0, k)
-	pa.AffeArmL.rotation = (pa.AffeArmL.rotation as Vector3).lerp(Vector3(0.95 if sitzt else 0.05, 0, -0.15), k)
-	pa.AffeArmR.rotation = (pa.AffeArmR.rotation as Vector3).lerp(Vector3(2.7 + sin(a * 22.0) * 0.15, 0, -0.3) if kratzt else Vector3(0.95 if sitzt else 0.05, 0, 0.15), k)
-	pa.AffeKopf.rotation = (pa.AffeKopf.rotation as Vector3).lerp(Vector3(0, sin(a * 1.1) * 0.7 if art == 0 else 0.0, sin(a * 2.5) * 0.18 if art == 2 else (0.2 if kratzt else 0.0)), k)
-	pa.AffeSchwanz.rotation.y = sin(a * 2.2) * 0.5
 
 
 # ---------------------------------------------------------------- Bauen, Ort

@@ -494,7 +494,7 @@ func _satz() -> String:
 	if stand.da:
 		return ["Wer baut den höchsten Balken-Turm? Komm an den Tisch!", "Ruhige Hand, Holzfäller? Dann bau mit mir!", "Lass den Balken los, wenn er genau darüber hängt!"].pick_random()
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
-		return ["Heute ist deine erste Runde gratis! Komm an den Tisch!", "Hallo! Heute würfelst du einmal gratis gegen mich!", "Die erste Runde geht heute auf mich, Holzfäller!"].pick_random()
+		return "Heute ist deine erste Runde gratis! Komm an den Tisch!"
 	return ["Drei Würfel, höchste Summe gewinnt. Ein Pasch schlägt alles!", "Würfeln, Holzfäller? Ich hab Zeit.", "Wer gegen Willi würfelt, braucht starke Nerven!"].pick_random()
 
 

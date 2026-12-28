@@ -681,7 +681,6 @@ var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der We
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
-var menu_buehne: Node3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -4105,11 +4104,10 @@ func _stimme(v: Array, art) -> Node:
 	return v[stimmen_i]
 
 
-const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0, "buy": -5.0, "ping": -4.0, "warnung": -5.0, "kasse": -4.0, "saege_heult": -5.0}  # Update 158 (Adrian: Meldungen nerven)
+const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0}  # Update 158 (Adrian: Meldungen nerven)
 
 
 const KLANGLISTE := preload("res://klangliste.gd")
-const FIGUREN := preload("res://figuren.gd")
 
 
 ## Klänge aus Wald, Wetter und Wasser haben einen eigenen Regler (dazu alle Dauer-Klänge "l_..." und "bett_...", nur der Laster nicht)
@@ -4132,9 +4130,8 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 	if urteil <= KLANGLISTE.STUMM:
 		return
 	vol += (0.0 if musik else linear_to_db(regler)) + urteil
-	var leise: float = MELDE_LEISE.get(name, 0.0)
-	vol += leise
 	if pos == null:
+		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
 		p2.stream = sfx[name]
 		p2.volume_db = vol - 4.0
@@ -4148,7 +4145,7 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 		p3.max_distance = 120.0
 		p3.pitch_scale = pitch if musik else pitch * randf_range(0.94, 1.06)
 		p3.bus = juke.band_bus() if musik else bus
-		p3.max_db = 0.0 if musik or bus != "Master" else 3.0 + leise  # sonst hebt Nähe die leisen Meldungen wieder an
+		p3.max_db = 0.0 if musik or bus != "Master" else 3.0
 		p3.global_position = pos
 		p3.play()
 
@@ -5050,23 +5047,37 @@ func _make_theme() -> Theme:
 	return th
 
 
-## Menü: die Lichtung mit Lagerfeuer, Holzfäller und Affe (menuebuehne.gd)
+## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
 func _build_menu_scene() -> void:
-	menu_buehne = preload("res://menuebuehne.gd").new()
-	menu_buehne.main = self
-	menu_buehne.bauen()
-	menu_cam = menu_buehne.kam
-	menu_dummy = menu_buehne.ich
+	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
+	menu_cam = Camera3D.new()
+	add_child(menu_cam)
+	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
+	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
+	menu_cam.fov = 55.0
+	menu_cam.current = true
+	menu_dummy = Player.new()
+	menu_dummy.main = self
+	menu_dummy.peer_id = -7
+	menu_dummy.position = d
+	add_child(menu_dummy)
 	menu_dummy._apply_skin(skin_pick.selected)
 	menu_dummy.player_name = name_edit.text
+	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
+	day_time = 0.68  # warmes Abendlicht im Menue
 
 
 func _animate_menu(delta: float) -> void:
-	if in_game or not is_instance_valid(menu_buehne):
+	if in_game or not is_instance_valid(menu_dummy):
 		return
+	var t := Time.get_ticks_msec() / 1000.0
 	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
-	menu_buehne.bild(delta)
-	startmenu.pendeln(menu_buehne.t)
+	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
+	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
+	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
+	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
+	menu_cam.h_offset = sin(t * 0.25) * 0.15
+	menu_cam.v_offset = sin(t * 0.33) * 0.06
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -5368,7 +5379,7 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
-	# Hauptmenue: links das Menue, dahinter die Lichtung (menuebuehne.gd)
+	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
 	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
@@ -5376,10 +5387,9 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.02, 0.05, 0.06, 0.72))
-	gg.set_color(1, Color(0.02, 0.05, 0.06, 0.0))
-	gg.add_point(0.26, Color(0.02, 0.05, 0.06, 0.5))
-	gg.add_point(0.5, Color(0.02, 0.05, 0.06, 0.0))
+	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
+	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
+	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -6969,8 +6979,10 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
-	if is_instance_valid(menu_buehne):
-		menu_buehne.queue_free()
+	if is_instance_valid(menu_dummy):
+		menu_dummy.queue_free()
+	if is_instance_valid(menu_cam):
+		menu_cam.queue_free()
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
@@ -8388,12 +8400,7 @@ func _monkey_step(i: int, dt: float) -> void:
 			if is_night() and not m.hold and float(m.get("heim", 0.0)) <= 0.0:  # weit geworfen: erst nach Hause, sonst schlief er in der fremden Zone ein
 				m.state = "sleep"
 				return
-			if (m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0) and not m.get("rast", false) and not m.hold and randf() < 0.45:
-				m["rast"] = true  # sitzt oder schaut sich um (affen.rast)
-				m.target = m.pos
-				m.timer = randf_range(3.0, 7.0)
-			elif m.timer <= 0.0 or (m.pos.distance_to(m.target) < 1.0 and not m.get("rast", false)):
-				m["rast"] = false
+			if m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0:
 				var a := randf() * TAU
 				m.target = m.pos + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 20.0)
 				m.timer = randf_range(4.0, 10.0)
@@ -12023,7 +12030,6 @@ func _selftest() -> void:
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
-		fails.append_array(load("res://menuebuehne.gd").selbsttest(self))
 		fails.append_array(load("res://startmenu.gd").gemuet_test(cfg))
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
@@ -15262,7 +15268,6 @@ func _make_helper(kind: int) -> Node3D:
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/helfer.glb", "Helfer%d" % kind)  # art/helfer.py
 	n.add_child(body)
-	n.set_meta("beine", FIGUREN.mit_beinen(body, "Helfer%d" % kind))
 	var arm := MeshInstance3D.new()
 	arm.name = "arm"
 	arm.mesh = glb_mesh("res://models/helfer.glb", "Arm%d" % kind)
@@ -16741,10 +16746,10 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 	if m.state == "sleep":  # Update 40: zusammengerollt schlafen, Zzz steigt auf
 		vis.position.y = 0.2
 		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 3.0))
-		pa.AffeArmL.rotation = Vector3(1.4, 0, 0.3)
-		pa.AffeArmR.rotation = Vector3(1.4, 0, -0.3)
-		pa.AffeBeinL.rotation.x = 0.9
-		pa.AffeBeinR.rotation.x = 0.9
+		pa.AffeArmL.rotation = Vector3(-1.4, 0, -0.3)
+		pa.AffeArmR.rotation = Vector3(-1.4, 0, 0.3)
+		pa.AffeBeinL.rotation.x = -0.9
+		pa.AffeBeinR.rotation.x = -0.9
 		var tt := Time.get_ticks_msec() * 0.001 + float(m.hop)
 		pa.AffeKoerper.scale = Vector3.ONE * (1.0 + sin(tt * 1.8) * 0.03)  # atmen
 		m.zzz.position.y = 1.2 + fmod(tt * 0.4, 0.8)
@@ -16759,26 +16764,12 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeKopf.rotation.y = sin(Time.get_ticks_msec() * 0.006) * 0.5  # benommen
 		return
 	var fast: bool = m.state != "wander"
-	if m.has("giggle") and local_player and m.node.global_position.distance_to(local_player.global_position) < 18.0:
-		m.giggle -= delta  # Update 40: Affen kichern in der Naehe
-		if m.giggle <= 0.0:
-			m.giggle = randf_range(7.0, 16.0)
-			play_sfx("kicher", m.node.global_position + Vector3(0, 1, 0), -8.0, randf_range(0.9, 1.25))
-	var ort: Vector3 = m.node.position
-	var tempo: float = _flat(ort).distance_to(_flat(m.get("ort", ort))) / maxf(delta, 0.001)
-	m["ort"] = ort
-	m["tempo"] = lerpf(float(m.get("tempo", 0.0)), minf(tempo, 9.0), minf(1.0, delta * 8.0))  # auch beim Mitspieler, der den Zustand nicht kennt
-	if m.tempo < 0.4 and not m.hold and affen:
-		affen.rast(m, delta)
-		return
-	m["sitzt"] = 0.0
-	m.hop += delta * clampf(m.tempo * 4.5, 5.0, 19.0)  # Beine so schnell wie der Weg, sonst rutschen die Füße
+	m.hop += delta * (13.0 if fast else 7.0)
 	var t: float = m.hop
-	var geht := minf(m.tempo, 1.0)
-	var sw := sin(t) * (0.95 if fast else 0.75) * geht
+	var sw := sin(t) * (0.9 if fast else 0.55)
 	vis.rotation.z = lerpf(vis.rotation.z, 0.0, minf(1.0, delta * 8.0))
-	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08) * geht
-	vis.rotation.x = -0.25 * geht if fast else 0.0  # beim Rennen nach vorne gebeugt
+	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08)
+	vis.rotation.x = -0.25 if fast else 0.0  # beim Rennen nach vorne gebeugt
 	pa.AffeBeinL.rotation.x = sw
 	pa.AffeBeinR.rotation.x = -sw
 	if m.hold:  # Beute mit beiden Armen ueber dem Kopf
@@ -16789,6 +16780,12 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
 	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
 	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
+	if m.has("giggle") and local_player and m.node.global_position.distance_to(local_player.global_position) < 18.0:
+		m.giggle -= delta  # Update 40: Affen kichern in der Naehe
+		if m.giggle <= 0.0:
+			m.giggle = randf_range(7.0, 16.0)
+			play_sfx("kicher", m.node.global_position + Vector3(0, 1, 0), -8.0, randf_range(0.9, 1.25))
+			pa.AffeKopf.rotation.x = 0.3
 
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
@@ -17495,22 +17492,20 @@ func _workers_visual(delta: float) -> void:
 		if n.rotation.x != 0.0:
 			n.rotation.x = 0.0
 		var k := clampf(delta * 8.0, 0.0, 1.0)
-		var alt := _flat(n.global_position)
 		n.global_position = n.global_position.lerp(v.pos, k if n.global_position.distance_to(v.pos) < 15.0 else 1.0)
-		v["tempo"] = lerpf(float(v.get("tempo", 0.0)), minf(_flat(n.global_position).distance_to(alt) / maxf(delta, 0.001), 9.0), k)
 		var blick_yaw: float = v.yaw
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
 			blick_yaw = atan2(-zu_sp.x, -zu_sp.z)
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
-		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
+		v.t += delta * (9.0 if int(v.state) in [2, 9] else 7.0)
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
-		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (FIGUREN.sitz_tief(n.get_meta("beine")) if int(v.state) == 4 else 0.0)
+		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
-				v.arm.rotation.x = 1.3 + sin(v.t * 0.25) * 0.35
+				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
 			else:
-				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (0.7 if int(v.state) in [3, 7] else sin(v.t) * 0.4)  # plus ist nach vorn: Hände an der Schubkarre
+				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
 		v.log.visible = false
 		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) in [2, 9] and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
@@ -17521,15 +17516,6 @@ func _workers_visual(delta: float) -> void:
 			berufe.visual(vi, v, n, delta)  # Update 120: Hut + Werkzeug, Arbeitsorte, Erkundung
 		if funktionen:
 			funktionen.team.helfer.visual(vi, v, n)  # Update 161: geschenkter Hut, eigenes Bett
-		var lauf := clampf(v.tempo * 0.6, 0.0, 1.0)
-		if lauf > 0.05 or int(v.state) != 4:
-			FIGUREN.schritt(n.get_meta("beine"), v.t, 0.8 * lauf)
-		else:  # Feierabend: sitzt, Beine nach vorn
-			for b in n.get_meta("beine"):
-				b.rotation.x = 1.4
-		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
-		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
-			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -20300,7 +20286,6 @@ func _spawn_cat(korb: Node3D) -> void:
 		return
 	var c := MeshInstance3D.new()
 	c.mesh = glb_mesh("res://models/camp2.glb", "Katze")
-	c.set_meta("beine", FIGUREN.mit_beinen(c, "Katze"))
 	add_child.call_deferred(c)
 	var home := korb
 	cats.append({"node": c, "home": home, "state": "schlafen", "t": randf_range(5, 20), "target": Vector3.ZERO, "name": CAT_NAMES[cats.size() % CAT_NAMES.size()], "pet": 0.0})
@@ -20356,7 +20341,6 @@ func _cats_tick(delta: float) -> void:
 				if c.t <= 0.0:
 					c.state = "laufen" if not is_night() else "heim"
 					c.t = 12.0
-		FIGUREN.schritt(n.get_meta("beine"), Time.get_ticks_msec() * 0.012, 0.6 if c.state in ["laufen", "heim"] else 0.0)
 		if c.pet > 0.0:
 			n.scale = n.scale * (1.0 + sin(c.pet * 20.0) * 0.03)
 
@@ -23400,7 +23384,7 @@ func skel_boo(dir: Vector3) -> void:
 		return
 	local_player.velocity = dir * 7.0 + Vector3(0, 4.0, 0)
 	local_player.shake(0.5)
-	play_sfx("huiii", null, 0.0, 0.6)
+	play_sfx("huiii", null, 4.0, 0.6)
 	notify_local("BUUUH!  Der untote Zwerg hat dich geschubst.")
 
 

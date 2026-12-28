@@ -482,7 +482,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, st: int) -> void:
 		var steht: bool = st == 50 and n.global_position.distance_to(v.pos) < 0.05
 		n.position.y = absf(sin(v.t)) * (0.02 if steht else 0.12)
 		if arm:
-			arm.rotation.x = 1.2 if st == 52 else sin(v.t) * 0.4
+			arm.rotation.x = -1.2 if st == 52 else sin(v.t) * 0.4
 		return
 	var L = main.laster
 	n.global_position = L.node.global_transform * (L.helfer_sitz() + Vector3(0, 0.5, 0))
@@ -490,7 +490,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, st: int) -> void:
 	if arm:  # Hände am Lenkrad, wer in der Nähe steht, dem winkt er
 		var lp = main.local_player
 		var nah: bool = lp != null and L.platz_von(lp.peer_id) < 0 and lp.global_position.distance_to(n.global_position) < 14.0
-		arm.rotation.x = (2.7 + sin(v.t * 1.4) * 0.35) if nah else 1.2
+		arm.rotation.x = (-2.7 + sin(v.t * 1.4) * 0.35) if nah else -1.2
 
 
 # ---------------------------------------------------------------- Prüfen

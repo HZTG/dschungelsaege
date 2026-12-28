@@ -7,7 +7,6 @@ extends Node
 
 var main: Node
 var headless := false
-const FIGUREN := preload("res://figuren.gd")
 const GLB := "res://models/kunden.glb"  # art/kunden.py
 const SPEED := 2.2
 const REICH := 2.4
@@ -105,7 +104,6 @@ func _neu(key: String, o: Dictionary, ziel: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, "Kunde%d" % k)
 	n.add_child(mi)
-	var beine: Array = FIGUREN.mit_beinen(mi, "Kunde%d" % k)
 	var weg: Array = _eingang()
 	n.position = weg[0]
 	var lb: Label3D = main._label("", Vector3(0, 2.2, 0), n, 44)
@@ -114,7 +112,7 @@ func _neu(key: String, o: Dictionary, ziel: Vector3) -> void:
 	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.75)
 	var f := {"n": n, "mesh": mi, "k": k, "i": str(o.i), "big": bool(o.get("big", false)), "ziel": ziel, "weg": weg.slice(1),
 		"zustand": "kommt", "got": int(o.got), "n_soll": int(o.n), "lb": lb, "bub": bub, "bub_t": 0.0, "hopp": 0.0,
-		"karren": null, "ladung": [], "traegt": null, "oi": -1, "phase": randf() * TAU, "beine": beine}
+		"karren": null, "ladung": [], "traegt": null, "oi": -1, "phase": randf() * TAU}
 	if f.big:
 		var kr := MeshInstance3D.new()
 		kr.mesh = main.glb_mesh(GLB, "Karren")
@@ -248,7 +246,6 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 	if f.hopp > 0.0:
 		f.hopp -= delta
 		y += sin(f.hopp / 0.6 * PI) * 0.3
-	FIGUREN.schritt(f.beine, t0 * 9.0 + f.phase, 0.65 if lauf else 0.0)
 	f.mesh.position.y = y
 	f.mesh.rotation.z = rz
 	f.mesh.scale = Vector3(1.0, 1.0 + sin(ph) * 0.01, 1.0)

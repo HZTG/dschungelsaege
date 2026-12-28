@@ -672,9 +672,6 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
 			var g := Time.get_ticks_msec() * 0.012 + k
 			f.k.position.y = absf(sin(g)) * 0.12
-			if f.has("bein_l"):
-				f.bein_l.rotation.x = -sin(g) * 0.7
-				f.bein_r.rotation.x = sin(g) * 0.7
 			f.arm_l.rotation = Vector3(sin(g) * 0.7, 0, 0)
 			f.arm_r.rotation = Vector3(-sin(g) * 0.7, 0, 0)
 			f.k.rotation = Vector3.ZERO
@@ -695,9 +692,6 @@ func _schritt(f: Dictionary, k: int, p: float, delta: float) -> void:
 	var l := 0.4
 	var r := 0.4
 	f.k.rotation = Vector3.ZERO
-	if f.has("bein_l"):
-		f.bein_l.rotation.x = 0.0
-		f.bein_r.rotation.x = 0.0
 	match (k + int(p / 16.0)) % 4:
 		0:
 			f.k.position.y = hop * 0.28
