@@ -80,6 +80,17 @@ func selbsttest() -> Array:
 	main.juke.play(lieder()[2], main.juke.daten)
 	if wer[77][3] != 0:
 		f.append("bandheld: neues Lied ab %d" % wer[77][3])
+	pkt.clear()
+	var stoert: Array = [mitten_drin() != ""]   # Runde 212: niemand hält das Lied an, solange einer spielt; wer nur dasteht, zählt nicht
+	main.juke.start_ms -= 20000
+	stoert.append(mitten_drin() != "")
+	pkt[77] = [100, 1]
+	stoert.append(mitten_drin() != "")
+	main.req_band_pause()
+	if stoert != [true, false, true] or main.band_pause():
+		f.append("bandheld: fremde Pause mitten im Lied %s %s" % [stoert, main.band_pause()])
+	pkt.clear()
+	main.juke.start_ms += 20000
 	f.append_array(zauber.selbsttest(ich, 77))
 	bahnen[77] = {"l": BN.Lauf.new(BN.bahn(main.juke.lied, SATZ.TIKI, 1))}
 	if stimme(SATZ.TIKI) != 1 or stimme(SATZ.RONNY) != 0:

@@ -5,7 +5,12 @@ extends RefCounted
 
 const SATZ := preload("res://bandsatz.gd")
 const ART := preload("res://bandart.gd")
-const ABSTAND := [640, 430, 290, 200]   # so weit liegen zwei Noten je Stufe mindestens auseinander (ms)
+const ABSTAND := [480, 400, 235, 200]   # so weit liegen zwei Noten je Stufe mindestens auseinander (ms)
+const GERUEST := 640        # Runde 212: mit diesem Abstand bleibt nur das Gerüst des Liedes übrig, das spielt man auf jeder Stufe
+static var LEICHT := [0.85, 1.1] # so viele Scheiben in der Sekunde hat die leichteste Stufe, wenn das Lied genug Töne hat
+const SCHWER_AB := 1.3      # und so viele die schwerste mindestens, auch in einem ganz langsamen Lied
+const LUFT := 290           # so viel Platz (ms) hat ein dazugespielter Ton zu beiden Seiten
+static var TAKT_ZUERST := [2, 0, 3, 1]  # von vier Takten wird erst der zweite voller, dann der vierte, der erste, der dritte
 const STUFEN := 4
 const ZUGLEICH := 60        # so nah beieinander ist ein Anschlag
 const HALTEN_AB := 620      # so lange Töne hält man
@@ -50,9 +55,13 @@ static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 		return []
 	var art: Dictionary = ART.fuer(wer)
 	var gap: int = ABSTAND[clampi(stufe, 0, STUFEN - 1)]
-	var roh := _pausen_fuellen(_anschlaege(lied, wer), lied)
-	var norm := _ausduennen(roh, lied.schlag, gap).size()
-	var wahl: Array = ART.waehlen(art, ART.laeufe(lied) if art.get("akk", false) else roh, lied.schlag, gap, norm, _ausduennen)
+	var roh := auswahl(lied, wer, stufe)
+	var norm := roh.size()
+	if art.get("akk", false) or art.has("anteil"):
+		var l := _staffeln(ART.laeufe(lied) if art.get("akk", false) else roh, lied, clampi(stufe, 0, STUFEN - 1), maxi(8, int(norm * art.get("anteil", 1.0))))
+		if not art.has("anteil") or ART._platz(l, ART.LANG) >= l.size() * 0.3:  # schnelles Lied: waehlen schafft den Platz für die langen Töne selbst
+			roh = l
+	var wahl: Array = ART.waehlen(art, roh, lied.schlag, gap, norm, _ausduennen)
 	var saiten: PackedInt32Array = ART.saiten(art, wahl, _saiten(wahl, wer), lied)
 	if art.get("akk", false):
 		ART.toene(wahl, saiten, lied)
@@ -154,6 +163,60 @@ static func _pausen_fuellen(l: Array, lied: Dictionary) -> Array:
 			alt = maxi(alt, t + l[i].d)
 			while k < mel.size() and mel[k] <= t:
 				k += 2
+	return out
+
+
+## Was dieser Musiker auf dieser Stufe zu tun hat, noch ohne die Eigenart vom Instrument (bandart.gd)
+static func auswahl(lied: Dictionary, wer: int, stufe: int) -> Array:
+	return _staffeln(_pausen_fuellen(_anschlaege(lied, wer), lied), lied, clampi(stufe, 0, STUFEN - 1))
+
+
+## Runde 212: vorher entschied nur der Abstand. Zwischen zwei Stufen kam je nach Tempo gar nichts dazu oder gleich das Dreifache.
+## Jetzt wächst die Zahl der Scheiben in gleichen Schritten vom Gerüst bis zu allem, was der Musiker spielt. genau: so viele sollen es sein, 0 = nach Stufe
+static func _staffeln(l: Array, lied: Dictionary, stufe: int, genau := 0) -> Array:
+	var sek: float = lied.ende / 1000.0
+	var alles := _ausduennen(l, lied.schlag, ABSTAND[-1])
+	if genau == 0 and alles.size() < SCHWER_AB * sek:
+		l = _dazwischen(l, lied, int(SCHWER_AB * sek) - alles.size())
+		alles = _ausduennen(l, lied.schlag, ABSTAND[-1])
+	var geruest := {}
+	for a in _ausduennen(l, lied.schlag, GERUEST):
+		geruest[a.t] = true
+	var leicht := minf(alles.size(), clampf(geruest.size(), LEICHT[0] * sek, LEICHT[1] * sek))
+	var soll := genau if genau > 0 else roundi(leicht * pow(alles.size() / maxf(1.0, leicht), float(stufe) / (STUFEN - 1)))
+	var out := _ausduennen(l, lied.schlag, ABSTAND[stufe])
+	var weg := {}
+	var reihe := range(out.size())
+	var rang := {}
+	var takt := []
+	for i in lied.schlag.size() / 4:
+		takt.append((takt[-1] if i > 0 else 0) + int(i > 0 and lied.schlag[i * 4 + 2] == 1))
+	for i in out.size():
+		rang[i] = (100.0 if geruest.has(out[i].t) else 0.0) + out[i].gewicht * 10.0 - (TAKT_ZUERST.find(takt[SATZ.schlag_nr(lied.schlag, out[i].t + 40)] % 4) if not takt.is_empty() else 0)
+	reihe.sort_custom(func(x, y): return rang[x] < rang[y] if rang[x] != rang[y] else x < y)
+	for i in reihe.slice(0, maxi(0, out.size() - soll)):
+		weg[i] = true
+	return range(out.size()).filter(func(i): return not weg.has(i)).map(func(i): return out[i])
+
+
+## Sehr langsames Lied: auf freien halben Schlägen spielt man Töne aus dem Akkord dazu, sie kommen vom Finger
+static func _dazwischen(l: Array, lied: Dictionary, n: int) -> Array:
+	var frei := []
+	var k := 0
+	for a in ART.laeufe(lied):
+		while k < l.size() and l[k].t < a.t - LUFT:
+			k += 1
+		if k >= l.size() or l[k].t > a.t + LUFT:
+			frei.append(a)
+	if lied.akk.is_empty() or frei.is_empty():
+		return l
+	var out := l.duplicate()
+	var je := maxf(1.0, float(frei.size()) / maxi(1, n))
+	for i in mini(n, frei.size()):
+		var a: Dictionary = frei[int(i * je)]
+		var b: int = SATZ.schlag_nr(lied.schlag, a.t + 5) * 3
+		out.append({"t": a.t, "n": 57 + posmod(lied.akk[b] - 57, 12) + [0, lied.akk[b + 1], lied.akk[b + 2]][i % 3], "d": 400, "auf": false, "frei": true})
+	out.sort_custom(func(x, y): return x.t < y.t)
 	return out
 
 

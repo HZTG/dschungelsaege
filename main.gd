@@ -17782,6 +17782,9 @@ func play_song(t: String, data: PackedInt32Array, by: String, ab := 0) -> void:
 func req_skip_song() -> void:
 	if not multiplayer.is_server():
 		return
+	if funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
+		return
 	stop_song.rpc()
 	_start_next_song()
 
@@ -17802,6 +17805,9 @@ func band_pause() -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func req_band_pause() -> void:
 	if not multiplayer.is_server():
+		return
+	if not band_pause() and funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
 		return
 	var p := _player(_sender())
 	var by: String = p.player_name if p else "?"

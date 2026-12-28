@@ -168,7 +168,7 @@ func hindernis() -> String:
 		return "Erst feiern wir das Fest zu Ende. Danach kann es losgehen."
 	if fk.get("bandtour") and fk.bandtour.unterwegs():
 		return "Die Band ist gerade auf Tour. Sie kommt bald zurück."
-	return ""
+	return fk.bandheld.mitten_drin()
 
 
 ## Die zwei Lieder als Nummern in bandheld.lieder(). Was nicht ausgesucht ist, steht so auf dem Plakat
