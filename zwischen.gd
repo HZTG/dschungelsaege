@@ -966,6 +966,13 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
+	var bl := Vector2i(floori(main.local_player.global_position.x / main.zonen.CELL), floori(main.local_player.global_position.z / main.zonen.CELL))
+	for i in 81:  # Runde 212: der Affe mit den Nüssen saß in Zone 10 mitten im Kahn
+		var s: Array = main.zonen.site(bl + Vector2i(i % 9 - 4, i / 9 - 4))
+		if not s.is_empty():
+			if not fk._besetzt(s[0], 1.0):
+				f.append("zwischen: eine Szene darf im Blickfang stehen")
+			break
 	fach()["f"] = ["prisma", "spross", "wicht"]
 	for z in FRUEH:  # genau zwei je Zone, und jede passt in jeden Wald
 		for i in 2:
