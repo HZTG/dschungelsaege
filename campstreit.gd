@@ -9,7 +9,8 @@ const DATEI := "res://models/camp213.glb"
 const TAG_S := 720.0
 const AB := 0.35                       # Tageszeit, zu der sie losgehen
 const TEMPO := 2.3
-const WEG := [Vector3(-1.4, 0, 208.5), Vector3(-1.4, 0, 257.6), Vector3(8.0, 0, 257.6)]  # quer zum Platz hinter der Straße
+const ORT := Vector3(8.0, 0, 256.5)
+const WEG := [Vector3(-1.4, 0, 208.5), Vector3(-1.4, 0, 254.8), Vector3(6.4, 0, 254.8), ORT]  # zwischen Duell und Geheim-Kasten hindurch zum Platz hinter der Straße
 const ZIEHEN := 30.0
 const SCHMOLLEN := 90.0
 const VERTRAGEN := 122.0
@@ -59,7 +60,7 @@ static func wer(t: int) -> Array:
 
 
 func weg_s() -> float:
-	return ((WEG[0] as Vector3).distance_to(WEG[1]) + (WEG[1] as Vector3).distance_to(WEG[2])) / TEMPO
+	return range(WEG.size() - 1).reduce(func(a, i): return a + WEG[i].distance_to(WEG[i + 1]), 0.0) / TEMPO
 
 
 ## Sekunden seit dem Losgehen, -1 = heute nicht (mehr) da. Hat jemand gekitzelt, springt die Zeit zum Vertragen
@@ -93,7 +94,7 @@ func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or main.prog.is_empty() or main.local_player == null:
 		return
 	var s := sek()
-	var da: bool = s >= 0.0 and main.tutor.fertig() and main._flat(main.local_player.global_position).distance_to(WEG[2]) < SICHT
+	var da: bool = s >= 0.0 and main.tutor.fertig() and main._flat(main.local_player.global_position).distance_to(ORT) < SICHT
 	if not da:
 		if not paar.is_empty():
 			_weg()
@@ -138,17 +139,17 @@ func _spiel(s: float, delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	if ph != phase:
 		if ph == "schmollen" and phase == "ziehen":
-			main.play_sfx("plumps", WEG[2], -6.0)
-			main.chips(WEG[2] + Vector3(0, 0.3, 0), Color(0.8, 0.75, 0.6), 14)
+			main.play_sfx("plumps", ORT, -6.0)
+			main.chips(ORT + Vector3(0, 0.3, 0), Color(0.8, 0.75, 0.6), 14)
 		elif ph == "vertragen" and phase != "":
-			main.play_sfx("kicher", WEG[2], -5.0, 0.7)
+			main.play_sfx("kicher", ORT, -5.0, 0.7)
 		phase = ph
 		satz_i = -1
 	var ziel := [Vector3.ZERO, Vector3.ZERO]
 	for i in 2:
 		var f: Dictionary = paar[i]
 		var sg := -1.0 if i == 0 else 1.0
-		var steh: Vector3 = WEG[2] + Vector3(sg * 0.95, 0, 0)
+		var steh: Vector3 = ORT + Vector3(sg * 0.95, 0, 0)
 		var dir := Vector3(-sg, 0, 0)       # schauen sich an
 		var p := steh
 		var lauf := 0.0
@@ -195,7 +196,7 @@ func _spiel(s: float, delta: float) -> void:
 					kipp = sin(u * 3.0) * 0.05
 				else:                                              # Tanz im Kreis
 					var w := (u - 9.0) * 1.5 + (PI if i == 0 else 0.0)
-					p = WEG[2] + Vector3(cos(w), 0, sin(w)) * 0.95
+					p = ORT + Vector3(cos(w), 0, sin(w)) * 0.95
 					dir = Vector3(-sin(w), 0, cos(w))
 					hoch = absf(sin(u * 6.0)) * 0.16
 					arm = 2.5 + sin(u * 6.0) * 0.4
@@ -225,7 +226,7 @@ func _spiel(s: float, delta: float) -> void:
 
 func _ding(s: float, ph: String, t: float, delta: float) -> void:
 	var a: Node3D = paar[0].n
-	var p := WEG[2] + Vector3(0, 0.27, 0)
+	var p := ORT + Vector3(0, 0.27, 0)
 	var dreh := 0.0
 	match ph:
 		"kommen", "gehen":
@@ -280,7 +281,7 @@ func _reden(s: float, ph: String) -> void:
 	if text != "":
 		paar[wer_redet].blase.text = text
 		if ph == "vertragen" and i == 1:
-			_herzen(WEG[2] + Vector3(0, 1.9, 0))
+			_herzen(ORT + Vector3(0, 1.9, 0))
 
 
 func _herzen(p: Vector3) -> void:
@@ -300,7 +301,7 @@ func kitzelbar() -> bool:
 
 
 func target(_pos: Vector3) -> Array:
-	return ["zank"] if not paar.is_empty() and kitzelbar() and fk.schaut(WEG[2] + Vector3(0, 1.2, 0), 4.5, 0.8) else []
+	return ["zank"] if not paar.is_empty() and kitzelbar() and fk.schaut(ORT + Vector3(0, 1.2, 0), 4.5, 0.8) else []
 
 
 func prompt(_t: Array) -> String:
@@ -317,7 +318,7 @@ func req_kitzeln() -> void:
 		return
 	var id: int = main._sender()
 	var p: Node3D = main._player(id)
-	if p == null or main._flat(p.global_position).distance_to(WEG[2]) > 6.5:
+	if p == null or main._flat(p.global_position).distance_to(ORT) > 6.5:
 		return
 	main.prog["zank"] = {"tag": tag(), "s": (main.day_time - AB) * TAG_S, "wer": main._pname(id)}
 	main._give(id, "banane", 1)
@@ -388,7 +389,7 @@ func selbsttest() -> Array:
 	req_kitzeln()
 	if main.prog.has("zank"):
 		f.append("campstreit kitzelt aus der Ferne")
-	main.local_player.global_position = WEG[2] + Vector3(0, 0, 3)
+	main.local_player.global_position = ORT + Vector3(0, 0, 3)
 	req_kitzeln()
 	req_kitzeln()
 	if welche(sek()) != "vertragen" or int(main.inv.get(1, {}).get("banane", 0)) != ban + 1:
@@ -407,7 +408,7 @@ func posen() -> void:
 		main.shot_posen.append(["campstreit_" + e[0], func():
 			main.unlocked_zone = maxi(main.unlocked_zone, 5)
 			main.prog.erase("zank")
-			var ort: Vector3 = auf(e[1] * TEMPO, 0.0)[0] if e[0] == "kommen" else WEG[2]
+			var ort: Vector3 = auf(e[1] * TEMPO, 0.0)[0] if e[0] == "kommen" else ORT
 			main._pose(ort + (Vector3(1.4, 0.1, 4.2) if e[0] != "kommen" else Vector3(2.0, 0.1, 5.0)), ort + Vector3(0, 1.1, 0), -0.02)
 			for i in 5:
 				main.day_time = AB + e[1] / TAG_S
