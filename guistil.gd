@@ -204,13 +204,13 @@ func glaetten(n: Node, papier := false, glatt := -1) -> void:
 		glaetten(c, p, glatt)
 
 
-## Ein Hauptknopf je Fenster: gibt es genau eine Sache zu tun und nichts zu kaufen, ist ihr Knopf aus Honig. Sonst setzt ihn das Fenster selbst (LosKnopf)
+## Ein Hauptknopf je Fenster: gibt es genau eine Sache zu tun und nichts zu kaufen, ist ihr Knopf aus Honig (Pfeile zählen nicht). Sonst setzt ihn das Fenster selbst (LosKnopf)
 func hauptknopf(n: Node) -> void:
 	var frei: Array = []
 	for b: Button in n.find_children("*", "Button", true, false):
 		if b.theme_type_variation in ["LosKnopf", "KaufKnopf"] or b.has_meta("zeichen"):
 			return
-		if b.get_class() == "Button" and b.theme_type_variation == "" and not b.toggle_mode and b.text != "" and not b.has_theme_stylebox_override("normal"):
+		if b.get_class() == "Button" and b.theme_type_variation == "" and not b.toggle_mode and b.text.length() > 2 and not b.has_theme_stylebox_override("normal"):
 			frei.append(b)
 	if frei.size() == 1:
 		frei[0].theme_type_variation = "LosKnopf"
@@ -437,9 +437,8 @@ func _knopf_sb(art: String, zustand: String) -> StyleBox:
 	var sb: StyleBox = HOLZ.new()
 	var tief: bool = zustand.contains("pressed") or zustand == "disabled"
 	sb.teil = "tief" if tief else "knopf"
-	var seite := 20.0 if zustand == "disabled" else 18.0  # der breiteste Zustand bestimmt die Breite: so hat die Schrift etwas Luft, bei krummer Größe fehlte sonst der letzte Buchstabe
-	sb.content_margin_left = seite
-	sb.content_margin_right = seite
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
 	var mm := 15.0 if main.mobile else 9.0  # Finger brauchen mehr Fläche als ein Mauszeiger
 	sb.content_margin_top = mm + 3.0 if tief else mm - 2.0  # die Schrift sinkt mit dem Brett
 	sb.content_margin_bottom = mm - 1.0 if tief else mm + 4.0
@@ -449,12 +448,11 @@ func _knopf_sb(art: String, zustand: String) -> StyleBox:
 
 ## Brett in eigener Farbe für alle Zustände eines Knopfs (Reiter am Upgrade-Baum, bemalte Knöpfe)
 func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
-	for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+	for z in ["normal", "hover", "pressed", "hover_pressed"]:
 		var sb: StyleBox = theme.get_stylebox(z, "Button").duplicate()
-		if z != "disabled":
-			sb.farbe = _hell(farbe, z)
-		sb.content_margin_left = rand + 2.0 * float(z == "disabled")
-		sb.content_margin_right = sb.content_margin_left
+		sb.farbe = _hell(farbe, z)
+		sb.content_margin_left = rand
+		sb.content_margin_right = rand
 		b.add_theme_stylebox_override(z, sb)
 	if farbe.get_luminance() > 0.62:  # auf hellem Holz wäre die helle Schrift kaum zu lesen
 		_dunkle_schrift(b)
@@ -533,11 +531,12 @@ func selbsttest() -> String:
 			return "Bild fehlt: item_%s" % k
 	# Update 213: ein Hauptknopf je Fenster, helle Bretter mit dunkler Schrift
 	var kasten := VBoxContainer.new()
-	var b1: Button = main._btn(kasten, "A", true, func(): pass)
+	main._btn(kasten, "<", true, func(): pass)
+	var b1: Button = main._btn(kasten, "Los", true, func(): pass)
 	hauptknopf(kasten)
 	var eins: bool = b1.theme_type_variation == "LosKnopf"
 	b1.theme_type_variation = ""
-	var b2: Button = main._btn(kasten, "B", true, func(): pass)
+	var b2: Button = main._btn(kasten, "Halt", true, func(): pass)
 	hauptknopf(kasten)
 	var zwei: bool = b1.theme_type_variation == "" and b2.theme_type_variation == ""
 	anmalen(b1, Color(0.9, 0.9, 0.84))
