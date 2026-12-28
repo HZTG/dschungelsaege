@@ -570,7 +570,7 @@ func _comp_tick(delta: float) -> void:
 		if froh:
 			my = sin(tsec * (9.0 if art == "katze" else 5.0)) * 0.14
 		elif traurig:
-			mx = 0.22 if art != "eule" else 0.15
+			mx = -0.22 if art != "eule" else -0.15  # minus senkt die Nase
 			sy = 0.88
 		c.mesh.rotation.x = lerpf(c.mesh.rotation.x, mx, minf(1.0, delta * 3.0))
 		c.mesh.rotation.y = lerpf(c.mesh.rotation.y, my, minf(1.0, delta * 6.0))
