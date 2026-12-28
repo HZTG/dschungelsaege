@@ -794,9 +794,11 @@ func _stufe(kind: String, icon: String, name: String, lv: int, cap: int, was: St
 
 func _werkzeug() -> Dictionary:
 	var neu: bool = main.tool_schritt(main.tool_level) == "Neue Axt"  # Schleifen -> Veredeln -> neue Axt
-	var e := _stufe("tool", main._shop_icon("tool"), "Werkzeug: " + main.tool_name(), main.tool_level, main.up_cap(),
+	var e := _stufe("tool", main._shop_icon("tool"), "Werkzeug: " + main.tool_name(), main.tool_level, main.axt_cap(),
 		"%s%s. Schaden pro Schlag" % [main.tool_kauf_name(), ", dazu schneller hacken" if neu else ""], main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst()), main.tool_price())
-	if e.lock == "" and main.tool_ziel(main.tool_level) > main.up_cap():  # der ganze Sprung muss in die Zone passen
+	if main.unlocked_zone in main.AXT_MITTE:
+		e.lock = main.axt_zu()
+	elif e.lock == "" and main.axt_zu() != "":  # der ganze Sprung muss in die Zone passen
 		e.lock = "%s gibt es in der nächsten Zone" % main.tool_kauf_name()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk!"

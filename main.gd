@@ -688,6 +688,7 @@ var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der We
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
+var menu_buehne: Node3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -1213,7 +1214,7 @@ func tool_dmg_fuer(peer: int) -> float:
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
-## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
+## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Die allererste und die Kristallaxt haben drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
 const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
@@ -1224,14 +1225,14 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 func tool_ziel(l: int) -> int:
 	var r := l % 5
 	if r == 0:
-		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+		return l + (1 if l < 5 or l == 15 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner. Runde 212: Kristallaxt wieder zwei (AXT_MITTE)
 	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 or l == 15 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -1457,6 +1458,22 @@ const UP_PER_ZONE := 3  # Update 49: 25 Zonen x 3 = gleich viele Stufen wie frue
 
 func up_cap() -> int:
 	return UP_PER_ZONE * unlocked_zone
+
+
+## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht dort ein Schritt mehr:
+## Bartaxt veredeln (13), darauf spart man die ganze Zone 4, und ab der Mitte von Zone 5 Kristallaxt schleifen (16). Zone: ab welchem Teil der Zone
+const AXT_MITTE := {4: 0.0, 5: 0.5}
+
+
+func axt_cap() -> int:
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= AXT_MITTE[unlocked_zone] else 0)
+
+
+## "" = der nächste Schritt der Axt passt in diese Zone
+func axt_zu() -> String:
+	if tool_ziel(tool_level) <= axt_cap():
+		return ""
+	return "Das kommt bald. Fällt erst noch ein paar Bäume." if unlocked_zone in AXT_MITTE and tool_ziel(tool_level) == up_cap() + 1 else "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 
 
 func mill_price() -> float:
@@ -2731,7 +2748,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
 	for v in 3:
-		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v)
+		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
 		if hm == null:
 			break
 		hm = hm.duplicate()
@@ -3413,7 +3430,7 @@ var pflanz_todo := []
 
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
-	var ende := Time.get_ticks_usec() + 3000
+	var ende := Time.get_ticks_usec() + (1500 if mobile else 3000)
 	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not wald_rest.is_empty():
 			if chunk_vis.get(wald_rest[0]) != wald_rest[1] or wald_rest[3] >= wald_rest[2].size():  # inzwischen weggeräumt, oder fertig
@@ -4133,6 +4150,8 @@ func klang_regler(name: String) -> float:
 
 
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
+	if name == "schnatter" and pos != null and funktionen and funktionen.sprechblasen:
+		funktionen.sprechblasen.brabbeln.geschnattert(pos)
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	var regler := klang_regler(name)
@@ -5060,37 +5079,23 @@ func _make_theme() -> Theme:
 	return th
 
 
-## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
+## Menü: die Lichtung mit Lagerfeuer, Holzfäller und Affe (menuebuehne.gd)
 func _build_menu_scene() -> void:
-	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
-	menu_cam = Camera3D.new()
-	add_child(menu_cam)
-	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
-	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
-	menu_cam.fov = 55.0
-	menu_cam.current = true
-	menu_dummy = Player.new()
-	menu_dummy.main = self
-	menu_dummy.peer_id = -7
-	menu_dummy.position = d
-	add_child(menu_dummy)
+	menu_buehne = preload("res://menuebuehne.gd").new()
+	menu_buehne.main = self
+	menu_buehne.bauen()
+	menu_cam = menu_buehne.kam
+	menu_dummy = menu_buehne.ich
 	menu_dummy._apply_skin(skin_pick.selected)
 	menu_dummy.player_name = name_edit.text
-	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
-	day_time = 0.68  # warmes Abendlicht im Menue
 
 
 func _animate_menu(delta: float) -> void:
-	if in_game or not is_instance_valid(menu_dummy):
+	if in_game or not is_instance_valid(menu_buehne):
 		return
-	var t := Time.get_ticks_msec() / 1000.0
 	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
-	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
-	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
-	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
-	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
-	menu_cam.h_offset = sin(t * 0.25) * 0.15
-	menu_cam.v_offset = sin(t * 0.33) * 0.06
+	menu_buehne.bild(delta)
+	startmenu.pendeln(menu_buehne.t)
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -5392,7 +5397,7 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
-	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
+	# Hauptmenue: links das Menue, dahinter die Lichtung (menuebuehne.gd)
 	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
@@ -5400,9 +5405,10 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
-	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
-	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
+	gg.set_color(0, Color(0.02, 0.05, 0.06, 0.72))
+	gg.set_color(1, Color(0.02, 0.05, 0.06, 0.0))
+	gg.add_point(0.26, Color(0.02, 0.05, 0.06, 0.5))
+	gg.add_point(0.5, Color(0.02, 0.05, 0.06, 0.0))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -6012,7 +6018,7 @@ func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
-	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+	elif axt_zu() == "" or not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
@@ -6272,7 +6278,7 @@ func _update_hud(delta: float) -> void:
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
-		var neu: String = "" if ruhe else interact.hinweis()
+		var neu: String = "" if ruhe else interact.hinweis(mobile)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
 
@@ -6999,10 +7005,8 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
-	if is_instance_valid(menu_dummy):
-		menu_dummy.queue_free()
-	if is_instance_valid(menu_cam):
-		menu_cam.queue_free()
+	if is_instance_valid(menu_buehne):
+		menu_buehne.queue_free()
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
@@ -7965,8 +7969,8 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
-			if tool_ziel(tool_level) > up_cap():  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
-				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
+			if axt_zu() != "":  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
+				_tell(sender, axt_zu())
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
 				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
@@ -11580,6 +11584,25 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
+		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season]  # Runde 212: AXT_MITTE
+		season = 1
+		prog["xp"] = 0.0
+		for fall in [[4, 10, 13], [5, 15, 16]]:
+			unlocked_zone = fall[0]
+			tool_level = fall[1]
+			prog["lvl"] = lvl_fuer_zone(fall[0]) - 1
+			var zu212 := axt_zu()
+			prog["lvl"] = lvl_fuer_zone(fall[0] + 1) - 1
+			if zu212.begins_with("Das kommt bald") != (fall[0] == 5) or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
+				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
+			tool_level = fall[2]
+			if axt_zu() == "":
+				fails.append("axt mitte %s: noch ein Schritt" % [fall])
+		unlocked_zone = axt212[0]
+		tool_level = axt212[1]
+		prog["lvl"] = axt212[2]
+		prog["xp"] = axt212[3]
+		season = axt212[4]
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1
@@ -12055,6 +12078,7 @@ func _selftest() -> void:
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
+		fails.append_array(load("res://menuebuehne.gd").selbsttest(self))
 		fails.append_array(load("res://startmenu.gd").gemuet_test(cfg))
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
@@ -21240,7 +21264,7 @@ func _cap_levels() -> void:
 	var cap := up_cap()
 	var refund := 0.0
 	var cut := []
-	if tool_level > cap:
+	if tool_level > cap + (1 if unlocked_zone in AXT_MITTE else 0):
 		for l in range(cap, tool_level):
 			refund += 90.0 * pow(1.62, l)
 		cut.append("Werkzeug %d → %d" % [tool_level + 1, cap + 1])
@@ -23856,7 +23880,7 @@ const PERF_MITTEL := 3.0    # Update 129: darunter kein Schatten (vorher 1,2 m: 
 const PERF_WINZIG := 1.2
 const PERF_GROSS := 20.0    # Handy: auch Dächer und Wände hören irgendwann auf, nur Wahrzeichen nicht
 const PERF_SICHT_GROSS := 110.0
-const PERF_STUFE := [0.65, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
+const PERF_STUFE := [0.55, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
 const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
 const PERF_SICHT_MITTEL := 70.0
 const PERF_SICHT_WINZIG := 35.0
@@ -23983,11 +24007,16 @@ var perf_q := -1
 ## Er liegt darum auf einer eigenen Ebene, die Lampen auslassen. Den Schein am Boden malt ohnehin das Licht-Bild (campschmuck.licht_neu)
 const BODEN_EBENE := 1 << 18
 
+## Runde 212: auf "Flüssig" hört Großes früher auf (Häuser 60 statt 72 m). Kleines bleibt, sonst verschwinden Leute vor der Nase
+static func perf_weit(weit: float, q: int) -> float:
+	return weit * (0.65 if q == 0 and weit < 60.0 else PERF_STUFE[q])
+
+
 ## Handy: Sichtweite passend zur Grafik-Stufe
 func _perf_sicht(mi: GeometryInstance3D) -> void:
 	if mi.visibility_range_end > 0.0:
 		perf_sichten[mi.get_instance_id()] = mi.visibility_range_end
-		mi.visibility_range_end *= PERF_STUFE[clampi(int(cfg.quality), 0, 3)]
+		mi.visibility_range_end = perf_weit(mi.visibility_range_end, clampi(int(cfg.quality), 0, 3))
 
 
 func _perf_stufe(q: int) -> void:
@@ -24000,7 +24029,7 @@ func _perf_stufe(q: int) -> void:
 		if mi == null:
 			perf_sichten.erase(id)
 		elif mi.visibility_range_end > 0.0:  # manche Module schalten sie zwischendurch ab
-			mi.visibility_range_end = perf_sichten[id] * PERF_STUFE[q]
+			mi.visibility_range_end = perf_weit(perf_sichten[id], q)
 	if netze and mal != 1.0:
 		netze.sicht_mal(mal)
 

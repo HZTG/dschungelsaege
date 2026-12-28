@@ -1,6 +1,6 @@
 extends Node
 ## Was kann oder soll ich als Nächstes verbessern? (Adrian: "immer irgendwie erinnern oder zeigen was man upgraden kann oder soll")
-## Rechnet zweimal je Sekunde aus, was alles zu kaufen ist, und merkt sich eine Empfehlung (top).
+## Rechnet nach und nach (alle 0,6 s) aus, was alles zu kaufen ist, und merkt sich eine Empfehlung (top).
 ## Angezeigt wird sie auf der Ziel-Karte (zielkarte.gd), mit Pfeilen am Boden im Camp (kreise._pfeile)
 ## und als Liste auf der Holztafel (holztafel._besser).
 
@@ -8,21 +8,30 @@ const CAMP_WEG := 75.0        # Pfeile am Boden nur so nah am Ziel
 const WICHTIG := {"tool": 3.0, "bau": 2.5, "mill": 2.0, "weapon": 1.5, "bag": 1.5, "ausbau": 1.5, "wand": 1.5, "helfer": 1.5}
 const FAST_SO_GUT := 1.0      # Karten im Baum: Schaden und Holzpreis
 const REST := 0.5
+const TEILE := 6
+const TAKT := 0.1             # Sekunden zwischen zwei Teilen: alles auf einmal war am Handy zweimal je Sekunde ein kleiner Ruck
 
 var main: Node
 var liste: Array = []         # [{id, icon, name, text, preis, ort, pos, geht, wert, holz, fehlt}], das Beste zuerst; fehlt = so viel Holz muss noch ins Lager
 var top := {}                 # liste[0] oder leer
 var acc := 0.0
+var neu: Array = []           # die nächste Liste, wächst Teil für Teil
+var teil := 0
 
 
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.local_player == null:
 		return
 	acc += delta
-	if acc < 0.5:
+	if acc < TAKT:
 		return
 	acc = 0.0
-	rechnen()
+	if teil == 0:
+		neu = []
+	_teil(teil)
+	teil = (teil + 1) % TEILE
+	if teil == 0:
+		_fertig()
 
 
 func moeglich() -> int:
@@ -34,13 +43,26 @@ func lernt_noch() -> bool:
 
 
 func rechnen() -> void:
-	liste.clear()
-	_werkzeug()
-	_stationen()
-	_plaetze()
-	_camp()
-	_baum()
-	_spass()
+	neu = []
+	for i in TEILE:
+		_teil(i)
+	_fertig()
+
+
+func _teil(i: int) -> void:
+	match i:
+		0: _werkzeug()
+		1: _stationen()
+		2: _plaetze()
+		3: _camp()
+		4: _baum()
+		5: _spass()
+
+
+func _fertig() -> void:
+	teil = 0
+	liste = neu
+	neu = []
 	# Was geht, zuerst das Wichtigste. Sonst das, was am schnellsten etwas bringt.
 	liste.sort_custom(func(a, b):
 		if a.geht != b.geht:
@@ -53,7 +75,7 @@ func rechnen() -> void:
 
 func _dazu(id: String, icon: String, name: String, text: String, preis: float, ort: String, pos: Vector3, wert := REST, holz := 0) -> void:
 	var fehlt := maxi(0, holz - main.wood_store)
-	liste.append({"id": id, "icon": icon, "name": name, "text": text, "preis": preis, "ort": ort, "pos": pos, "geht": main.money >= preis and fehlt == 0, "wert": wert,
+	neu.append({"id": id, "icon": icon, "name": name, "text": text, "preis": preis, "ort": ort, "pos": pos, "geht": main.money >= preis and fehlt == 0, "wert": wert,
 		"holz": holz, "fehlt": fehlt if holz <= main.wood_cap() and _station("truhe") != Vector3.INF else 0})
 
 

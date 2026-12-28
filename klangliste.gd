@@ -30,7 +30,7 @@ const NAMEN := {
 	"blubber": "Topf blubbert", "schluck": "Trinken", "angel": "Angel auswerfen", "schwung": "Großer Schwung", "papier": "Papier raschelt", "stoff": "Stoff und Leder", "schere": "Schere schneidet", "geldregen": "Beutel voller Münzen",
 	"kamera": "Kamera macht ein Foto", "prost": "Krüge stoßen an", "ticktack": "Uhr tickt", "spieluhr": "Spieluhr", "trillerpfeife": "Trillerpfeife", "applaus": "Applaus", "rakete": "Rakete steigt", "feuerwerk": "Feuerwerk platzt",
 	"hupe": "Hupe vom Laster", "bahn_puff": "Zug schnauft", "bahn_zisch": "Zug lässt Dampf ab", "bahn_pfiff": "Zug pfeift", "l_motor": "Laster brummt", "l_feuer": "Lagerfeuer knistert", "l_bach": "Bach plätschert", "l_fall": "Wasserfall rauscht",
-	"l_rad": "Wasserrad dreht sich", "l_werk": "Sägewerk läuft", "l_regen": "Regen", "l_bienen": "Bienenstock", "thema": "Lied der Dschungelsäge", "thema_gross": "Großer Moment", "thema_kurz": "Neue Zone",
+	"l_rad": "Wasserrad dreht sich", "l_werk": "Sägewerk läuft", "l_regen": "Regen", "l_bienen": "Bienenstock", "thema": "Lied der Dschungelsäge", "thema_gross": "Großer Moment", "thema_kurz": "Neue Zone", "waldmusik": "Waldmusik",
 }
 static var auf := false
 static var nr := 0
@@ -54,7 +54,7 @@ static func db(main: Node, k: String) -> float:
 
 static func liste(main: Node) -> Array:
 	var out := []
-	for k in main.sfx.keys() + (main.hg.ton.betten.keys() if main.hg.ton else []).filter(func(b): return not b.begins_with("pad_")).map(func(b): return "bett_" + b):
+	for k in main.sfx.keys() + (main.hg.ton.betten.keys() if main.hg.ton else []).filter(func(b): return not b.begins_with("pad_")).map(func(b): return "bett_" + b) + ["waldmusik"]:
 		var s := stamm(k)
 		if not s in out:
 			out.append(s)
@@ -70,6 +70,8 @@ static func reihe(k: String) -> int:
 static func anhoeren(main: Node, k: String) -> void:
 	var wahl: Array = main.sfx.keys().filter(func(x): return stamm(x) == k)
 	var st: AudioStream = main.sfx[wahl.pick_random()] if not wahl.is_empty() else main.hg.ton.betten.get(k.trim_prefix("bett_"))
+	if k == "waldmusik":
+		st = preload("res://waldmusik.gd").buendel("sonnig")
 	if st == null:
 		return
 	if spieler == null or not is_instance_valid(spieler):
@@ -79,7 +81,7 @@ static func anhoeren(main: Node, k: String) -> void:
 	spieler.stream = st
 	spieler.volume_db = -4.0 + linear_to_db(maxf(0.001, main.klang_regler(k))) + float(main.MELDE_LEISE.get(k, 0.0)) + maxf(LEISER, db(main, k))
 	spieler.play()
-	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop:  # Dauer-Klang: vier Sekunden reichen
+	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop or st is AudioStreamSynchronized:  # Dauer-Klang: vier Sekunden reichen
 		var p := spieler
 		main.get_tree().create_timer(4.0, true, false, true).timeout.connect(func():
 			if is_instance_valid(p) and p.stream == st:
