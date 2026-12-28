@@ -47,6 +47,7 @@ const SACHEN := {
 	"bild": ["Waldbild", 6, "w", "Vier Bäume. Einer fehlt schon."],
 	"garderobe": ["Garderobe", 5, "w", "Der Hut hängt hier, seit es ihn gibt."],
 	"wanduhr": ["Wanduhr", 8, "w", "Der Kuckuck ist im Museum gesucht."],
+	"goldwand": ["Plattenwand", 0, "w", "Deine Goldenen Schallplatten. Leg eine auf!"],  # nicht zu bauen, goldplatten.gd schenkt sie
 }
 
 var hand := ""                # dieses Möbel hängt gerade vor mir
@@ -76,7 +77,7 @@ func satz(k: String) -> String:
 
 ## Funde gibt es erst, wenn sie im Museum stehen
 func gibt_es(k: String) -> bool:
-	return not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
+	return k != "goldwand" and not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
 
 
 func icon(k: String) -> String:

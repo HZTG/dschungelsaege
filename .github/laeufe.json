@@ -1,0 +1,1 @@
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"b1","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=goldplatten,bandheld"},{"name":"b2","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=banddschungel,bandbuch"}]

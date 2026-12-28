@@ -19,7 +19,7 @@ func _arten() -> void:
 	for d in DirAccess.get_files_at("res://lieder"):
 		if d.ends_with(".mid"):
 			l.append([d, SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/" + d))])
-	var f: Array = ART_PRUEF.pruefen(l, true)
+	var f: Array = ART_PRUEF.pruefen(l, true) + frei.pruefen(l)
 	print("BANDARTEN %d Lieder %s" % [l.size(), "OK" if f.is_empty() else "FAIL %d" % f.size()])
 	for x in f.slice(0, 40):
 		print("BANDARTEN ", x)
@@ -35,6 +35,7 @@ func selbsttest() -> Array:
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
+	f.append_array(frei.pruefen(dazu))
 	f.append_array(ART_PRUEF.pruefen([dazu[0], dazu[-1]]))  # Runde 207: alle Instrumente, --bandarten nimmt alle Lieder
 	for w in instrumente().keys() + range(BN.HOLZ + 1, BN.HOLZ + fk.klangholz.N + 1):
 		if ART_PRUEF.ART.satz(w) == "":

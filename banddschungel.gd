@@ -335,7 +335,7 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 	var juke = main.juke
 	var jetzt := Time.get_ticks_msec() * 0.001
 	var takt := fposmod(juke.jetzt() / float(maxi(150, juke.beat_ms)), 2.0) if juke.playing else 0.0
-	var harz: bool = l != null and l.harz(t)
+	var harz: bool = l != null and (l.harz(t) or fk.bandheld.frei.feiert())
 	var vorn: Vector3 = wurzel.to_local(fk.bandheld.cam.global_position) if fk.bandheld.cam else Vector3(-8.8, 0, 0)
 	var soll := 1.0 if Time.get_ticks_msec() < ohren_bis else 0.0
 	var zu := ohren > 0.0 or soll > 0.0   # sonst kostet es nichts
