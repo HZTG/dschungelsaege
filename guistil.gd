@@ -25,6 +25,8 @@ var look := 0
 var _plakette: StyleBoxFlat
 var _knoepfe := {}  # normal/hover/pressed -> StyleBoxFlat, die Farben kommen aus dem Look
 var umgebaut := false
+var fokus := StyleBoxFlat.new()   # Runde 212: Rahmen um den Knopf, auf dem man mit Pfeiltasten oder Controller steht
+var tastatur := false
 var kopf_med: Control          # Medaillon um overlay_icon
 var schrift: Font              # eigene Kopien der Schrift: gestochen scharf, auch wenn das Fenster groß gezogen ist
 var schrift_fett: Font
@@ -297,6 +299,12 @@ func stil_theme() -> Theme:
 	if theme:
 		return theme
 	var th := Theme.new()
+	fokus.draw_center = false
+	fokus.border_color = Color(1, 0.97, 0.82, 0.0)
+	fokus.set_border_width_all(4)
+	fokus.set_corner_radius_all(12)
+	fokus.corner_detail = 1
+	fokus.set_expand_margin_all(4)
 	var knopf := func(bg: Color, rand: Color, unten: int) -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = bg
@@ -322,7 +330,7 @@ func stil_theme() -> Theme:
 		th.set_stylebox("pressed", typ, p)
 		th.set_stylebox("hover_pressed", typ, p)
 		th.set_stylebox("disabled", typ, d)
-		th.set_stylebox("focus", typ, StyleBoxEmpty.new())
+		th.set_stylebox("focus", typ, fokus)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			th.set_color(c, typ, Color(0.22, 0.1, 0.0))
 		th.set_color("font_disabled_color", typ, Color(0.82, 0.78, 0.72))
@@ -336,7 +344,7 @@ func stil_theme() -> Theme:
 	var gh: StyleBoxFlat = knopf.call(Color(0.62, 0.2, 0.1), Color(1.0, 0.8, 0.35), 6)
 	var gp: StyleBoxFlat = knopf.call(Color(0.5, 0.15, 0.08), Color(1.0, 0.8, 0.35), 3)
 	gp.expand_margin_top = -3.0
-	for s in [["normal", gn], ["hover", gh], ["pressed", gp], ["hover_pressed", gp], ["disabled", gn], ["focus", StyleBoxEmpty.new()]]:
+	for s in [["normal", gn], ["hover", gh], ["pressed", gp], ["hover_pressed", gp], ["disabled", gn], ["focus", fokus]]:
 		th.set_stylebox(s[0], "GhostButton", s[1])
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		th.set_color(c, "GhostButton", Color(1, 0.9, 0.6))
@@ -344,7 +352,7 @@ func stil_theme() -> Theme:
 	th.set_type_variation("TabButton", "Button")
 	var tn: StyleBoxFlat = knopf.call(Color(0.3, 0.17, 0.08), Color(0.16, 0.08, 0.03), 5)
 	var ta: StyleBoxFlat = knopf.call(Color(0.98, 0.78, 0.32), Color(0.32, 0.16, 0.04), 5)
-	for s in [["normal", tn], ["hover", ta], ["pressed", ta], ["hover_pressed", ta], ["disabled", tn], ["focus", StyleBoxEmpty.new()]]:
+	for s in [["normal", tn], ["hover", ta], ["pressed", ta], ["hover_pressed", ta], ["disabled", tn], ["focus", fokus]]:
 		th.set_stylebox(s[0], "TabButton", s[1])
 	for c in ["font_color", "font_focus_color"]:
 		th.set_color(c, "TabButton", Color(1, 0.92, 0.75))
@@ -418,6 +426,18 @@ func stil_theme() -> Theme:
 	_knoepfe = {"normal": n, "hover": h, "pressed": p}
 	_faerben()
 	return th
+
+
+## Den Rahmen sieht nur, wer mit Pfeiltasten, Tab oder Controller durch die Fenster geht. Maus und Finger brauchen ihn nicht
+func taste(e: InputEvent) -> void:
+	var neu := tastatur
+	if e is InputEventMouse or e is InputEventScreenTouch:
+		neu = false
+	elif e.is_pressed() and ["ui_up", "ui_down", "ui_left", "ui_right", "ui_focus_next", "ui_focus_prev"].any(func(a): return e.is_action(a)):
+		neu = true
+	if neu != tastatur:
+		tastatur = neu
+		fokus.border_color.a = float(neu)
 
 
 ## Look wechseln: tauscht nur Bild und Farben, offene Fenster ändern sich sofort mit

@@ -688,6 +688,7 @@ var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der We
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
+var menu_buehne: Node3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -5060,37 +5061,23 @@ func _make_theme() -> Theme:
 	return th
 
 
-## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
+## Menü: die Lichtung mit Lagerfeuer, Holzfäller und Affe (menuebuehne.gd)
 func _build_menu_scene() -> void:
-	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
-	menu_cam = Camera3D.new()
-	add_child(menu_cam)
-	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
-	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
-	menu_cam.fov = 55.0
-	menu_cam.current = true
-	menu_dummy = Player.new()
-	menu_dummy.main = self
-	menu_dummy.peer_id = -7
-	menu_dummy.position = d
-	add_child(menu_dummy)
+	menu_buehne = preload("res://menuebuehne.gd").new()
+	menu_buehne.main = self
+	menu_buehne.bauen()
+	menu_cam = menu_buehne.kam
+	menu_dummy = menu_buehne.ich
 	menu_dummy._apply_skin(skin_pick.selected)
 	menu_dummy.player_name = name_edit.text
-	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
-	day_time = 0.68  # warmes Abendlicht im Menue
 
 
 func _animate_menu(delta: float) -> void:
-	if in_game or not is_instance_valid(menu_dummy):
+	if in_game or not is_instance_valid(menu_buehne):
 		return
-	var t := Time.get_ticks_msec() / 1000.0
 	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
-	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
-	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
-	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
-	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
-	menu_cam.h_offset = sin(t * 0.25) * 0.15
-	menu_cam.v_offset = sin(t * 0.33) * 0.06
+	menu_buehne.bild(delta)
+	startmenu.pendeln(menu_buehne.t)
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -5392,7 +5379,7 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
-	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
+	# Hauptmenue: links das Menue, dahinter die Lichtung (menuebuehne.gd)
 	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
@@ -5400,9 +5387,10 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
-	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
-	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
+	gg.set_color(0, Color(0.02, 0.05, 0.06, 0.72))
+	gg.set_color(1, Color(0.02, 0.05, 0.06, 0.0))
+	gg.add_point(0.26, Color(0.02, 0.05, 0.06, 0.5))
+	gg.add_point(0.5, Color(0.02, 0.05, 0.06, 0.0))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -6999,10 +6987,8 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
-	if is_instance_valid(menu_dummy):
-		menu_dummy.queue_free()
-	if is_instance_valid(menu_cam):
-		menu_cam.queue_free()
+	if is_instance_valid(menu_buehne):
+		menu_buehne.queue_free()
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
@@ -12053,6 +12039,7 @@ func _selftest() -> void:
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
+		fails.append_array(load("res://menuebuehne.gd").selbsttest(self))
 		fails.append_array(load("res://startmenu.gd").gemuet_test(cfg))
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
