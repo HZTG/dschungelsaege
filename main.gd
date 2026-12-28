@@ -23965,9 +23965,9 @@ var perf_q := -1
 ## Er liegt darum auf einer eigenen Ebene, die Lampen auslassen. Den Schein am Boden malt ohnehin das Licht-Bild (campschmuck.licht_neu)
 const BODEN_EBENE := 1 << 18
 
-## Runde 212: auf "Flüssig" hört es früher auf: Häuser bei 60 statt 72 m, Buden, Bänke und Karren bei 41 statt 63 m. Kleines bleibt, sonst verschwinden Leute vor der Nase
+## Runde 212: auf "Flüssig" hört Großes früher auf (Häuser 60 statt 72 m). Kleines bleibt, sonst verschwinden Leute vor der Nase
 static func perf_weit(weit: float, q: int) -> float:
-	return weit * (PERF_STUFE[q] if q > 0 or weit >= 100.0 else (0.42 if weit >= 60.0 else 0.65))
+	return weit * (0.65 if q == 0 and weit < 60.0 else PERF_STUFE[q])
 
 
 ## Handy: Sichtweite passend zur Grafik-Stufe
