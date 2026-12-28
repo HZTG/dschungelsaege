@@ -5393,15 +5393,12 @@ func _build_ui() -> void:
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
-	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
-	xb.theme_type_variation = "GhostButton"
-	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.theme_type_variation = "ZuKnopf"
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 30)
 	xb.set_meta("finger", FINGER_ENG)
-	xb.custom_minimum_size = Vector2(46, 46)
+	xb.custom_minimum_size = Vector2(60, 60)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
-	xb.mouse_entered.connect(func(): xb.modulate = Color(1.3, 1.2, 1.2))
-	xb.mouse_exited.connect(func(): xb.modulate = Color.WHITE)
 	head.add_child(xb)
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -5631,7 +5628,7 @@ func _vielfach_leeren(n) -> void:
 
 
 const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
-const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (steht als Meta "finger" am Knopf)
+const FINGER_ENG := 96.0     # Reiter und Leisten: seit Update 213 auch 9 mm (steht als Meta "finger" am Knopf)
 
 ## Handy: jeder Knopf in einem Fenster ist groß genug für einen Finger. Kommt nach dem Aufbau, sonst überschreibt der ihn
 func _fingergross(n) -> void:
@@ -5715,6 +5712,8 @@ func _fill_overlay() -> void:
 		overlay_icon.visible = overlay_icon.texture != null
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
+		if overlay_kind == "tagebuch" and tb_tab == 0 and not funktionen.rueckkehr.ziele().is_empty():
+			overlay_help.text = funktionen.rueckkehr.lohn_satz()
 	overlay_help.visible = overlay_help.text != ""
 	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
 	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
@@ -5724,6 +5723,7 @@ func _fill_overlay() -> void:
 	if guistil:
 		guistil.glaetten(overlay_kopf)
 		guistil.glaetten(overlay_body)
+		guistil.hauptknopf(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
 
@@ -5941,7 +5941,7 @@ func _fill_overlay_inner() -> void:
 		overlay_title.text = str(TB_TABS[tb_tab]).to_upper()
 		match tb_tab:  # Update 162: das Buch zeigt jetzt alles, was ihr geschafft habt
 			0:
-				funktionen.rueckkehr.heute_kachel(overlay_body)
+				funktionen.rueckkehr.heute_kachel(overlay_body, false)
 			1:
 				funktionen.kapitel.inhalt(overlay_body)
 			2:
@@ -11446,18 +11446,29 @@ func _anfang_knopf() -> void:
 func _menue_knoepfe() -> void:
 	if in_game and update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 		_btn(overlay_body, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+	if not in_game:
+		var u := HBoxContainer.new()
+		u.add_theme_constant_override("separation", 10)
+		overlay_body.add_child(u)
+		_btn(u, "Fertig", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
+		_btn(u, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
+		for b in u.get_children():
+			(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return
+	# Update 213: dieselben Bretter wie im Hauptmenü
+	var los: Button = startmenu._brett(overlay_body, "Weiterspielen", 30, 96 if mobile else 84, "los", func(): open_overlay(""))
+	var wo: Label = startmenu.unterzeile(los)
+	wo.text = ("%s  ·  " % SPRACHE.verdecken(welten.gezeigter_name()) if welten and multiplayer.is_server() else "") + tr("Zone %d, %s" % [unlocked_zone, ZONES[unlocked_zone].name])
+	wo.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
-	if in_game:
-		_btn(r, "Weiterspielen", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
-		if multiplayer.is_server():
-			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
-			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
-		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true))).theme_type_variation = "GhostButton"
-	else:
-		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
+	var hoch := 96 if mobile else 58
+	if multiplayer.is_server() and not kreativ.an:
+		var sb: Button = startmenu._brett(r, "Speichern", 22 if mobile else 18, hoch, "sichern", func(): pass)
+		sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
+	startmenu._brett(r, "Zum Hauptmenü", 22 if mobile else 18, hoch, "haus", func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
+	startmenu._brett(r, "Spiel beenden", 22 if mobile else 18, hoch, "ende", func(): _spiel_aus())
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -16667,7 +16678,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",

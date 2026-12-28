@@ -306,13 +306,22 @@ func _process(delta: float) -> void:
 
 
 func _schaut() -> bool:
+	return _blick(REGAL, 5.0)
+
+
+## Steht jemand davor und liest die Rangliste? Am Handy geht dann die Aufgaben-Anzeige weg, sie läge auf dem Rand der Tafel (touch.gd)
+func liest() -> bool:
+	return node != null and (_blick(TAFEL, 8.0) or _blick(REGAL, 8.0))
+
+
+func _blick(wohin: Vector3, weit: float) -> bool:
 	var lp = main.local_player
 	if lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
 		return false
-	if main._flat(lp.global_position).distance_to(main._flat(node.global_transform * REGAL)) > 5.0:
+	if main._flat(lp.global_position).distance_to(main._flat(node.global_transform * wohin)) > weit:
 		return false
 	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((node.global_transform * (REGAL + Vector3(0, 1.2, 0)) - lp.cam.global_position).normalized()) > 0.8
+	return fw.dot((node.global_transform * (wohin + Vector3(0, 1.2, 0)) - lp.cam.global_position).normalized()) > 0.8
 
 
 func _karte() -> void:

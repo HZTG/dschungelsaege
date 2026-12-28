@@ -1,1 +1,1 @@
-[{"name":"ueber","bild":false,"minuten":25,"args":"--shot --u109check --wait=1"},{"name":"ueberalle","bild":false,"minuten":25,"args":"--shot --u109check --u122check --wait=1 --ausbauvoll"},{"name":"selfa","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]
+[{"name":"burg-a","bild":false,"minuten":25,"args":"--host --port=7000 --burgzwei"},{"name":"burg-b","bild":false,"minuten":25,"args":"--host --port=7000 --burgzwei"},{"name":"burg-c","bild":false,"minuten":25,"args":"--host --port=7000 --burgzwei"}]
