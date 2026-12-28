@@ -15,7 +15,7 @@ const REIHE216 := [
 	["fotoraetsel", 2, "Neben der Foto-Wand gibt es jetzt Foto-Rätsel. Wer findet den Ort auf dem Bild?"],
 	["kapimehr", 2, "Euer Kapi hat geübt: Es schwimmt mit euch, zieht einen Karren und hört abends der Band zu."],
 ]
-const SCHWUNG := preload("res://schwung.gd")
+const FEDERN := preload("res://schwung.gd")
 const ERSTE_S := 90.0
 const ABSTAND_S := 260.0
 
@@ -146,8 +146,8 @@ func bewegen(f: Dictionary, delta: float, tempo := 0.0, was := "") -> void:
 	var g := sin(float(f.weg) * 9.0)
 	var geht := clampf(tempo, 0.0, 1.0)
 	if not f.has("schwung"):
-		f["schwung"] = SCHWUNG.new()
-	var s: SCHWUNG = f.schwung
+		f["schwung"] = FEDERN.new()
+	var s: FEDERN = f.schwung
 	s.tick(delta, tempo, f.n.rotation.y)
 	# schaut hierhin und dorthin und hält dazwischen still, statt zu pendeln
 	var kopf := Vector3(sin(t * 1.3) * 0.06, (absi(int(t / 1.9) * 7919) % 9 - 4) * 0.13, sin(t * 0.9) * 0.08)

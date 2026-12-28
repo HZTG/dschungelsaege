@@ -62,6 +62,7 @@ var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
 var _vm_pitch := 0.0
 var _vm_sway := Vector2.ZERO
+var _vm_schwung := Vector2.ZERO
 var _vm_t := 0.0
 var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
@@ -1101,7 +1102,8 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var d := Vector2(wrapf(yaw - _vm_yaw, -PI, PI), pitch - _vm_pitch)
 	_vm_yaw = yaw
 	_vm_pitch = pitch
-	_vm_sway = _vm_sway.lerp((d * 2.5).limit_length(0.12), minf(1.0, delta * 8.0))
+	_vm_schwung += (((d * 2.5).limit_length(0.12) - _vm_sway) * 120.0 - _vm_schwung * 12.0) * minf(delta, 0.04)   # Update 214: schwingt kurz über und kommt zurück
+	_vm_sway += _vm_schwung * minf(delta, 0.04)
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = 0.15 + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
@@ -1128,6 +1130,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
 		bob = -absf(sin(walk_t)) * 0.022
 		side = sin(walk_t) * 0.012
+	bob -= maxf(bew.duck, 0.0) * 0.07 + clampf(bew.vy * 0.006, -0.03, 0.03) * bew.luft   # die Hand hängt beim Abheben nach und federt bei der Landung
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
