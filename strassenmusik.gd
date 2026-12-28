@@ -503,12 +503,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var ma = main
 	var spiel := func(i: int, n: int):
-		var o := Vector3.INF
 		ma.unlocked_zone = maxi(ma.unlocked_zone, 2)
-		for k in range(2, 9):
-			var q: float = lerpf(ma.ZR[1], ma.ZR[2], k * 0.1)
-			if o == Vector3.INF:
-				o = fk.vogelband.stelle(ma._at_q(ma.trail_angle(2, q), q), 4.0, 24.0, 3.0)
+		var q: float = lerpf(ma.ZR[1], ma.ZR[2], 0.4)
+		var o: Vector3 = ma._flat(ma._at_q(ma.trail_angle(2, q), q))   # auf dem Waldweg stehen nie Bäume
 		ma.day_time = 0.45
 		ma.prog["gitarre"] = {fk.ich(): {"hat": true, "n": 3}}
 		if not spieler.has(1):

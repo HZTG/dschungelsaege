@@ -39,7 +39,7 @@ func _lied() -> void:
 
 ## In welcher freien Stelle liegt diese Zeit? -1 = keine
 func welche(t: float, davor := 0.0, danach := 0.0) -> int:
-	if not main.juke.playing or main.juke.auto or b.ueb:
+	if not main.juke.playing or main.juke.auto or b.ueb or main.juke.lied.is_empty():   # der Satz kommt erst aus dem Hintergrund, sonst merkt sich _lied "keine Stelle"
 		return -1
 	_lied()
 	for i in orte.size():
