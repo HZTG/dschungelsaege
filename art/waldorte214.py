@@ -110,6 +110,11 @@ for s in (-1, 1):
 n.rohr([P(w, .43, z) + Vector((0, .15, 0)) for w, z in ((-30, .16), (-14, .08), (0, .055), (14, .08), (30, .16))], [.018] * 5, 4, DUNKEL)
 lofti(n, ((.56, .4), (.6, .38)), 14, lin('f2d27a')); lofti(n, ((.6, .24), (.82, .2)), 12, lin('f2d27a')); lofti(n, ((.6, .25), (.67, .245)), 12, ROT); n.klump((.2, .18, .68), .08, ROSA)
 fertig(n, "TildaKopf")
+n = neu(49); WU = bunt(lin('f29a8c'), lin('e88a7e'))                     # Egon der Regenwurm, schaut aus einem Stiefel (Drehpunkt unten)
+n.loft([n.ring((.03 * math.sin(z * 9), .02 + z * .1, z), r, 10) for z, r in ((0, .1), (.12, .105), (.15, .09), (.27, .105), (.3, .09), (.42, .11), (.52, .1), (.58, .04))], WU, True, True)
+for s in (-1, 1): auge(n, (s * .055, .13, .45), .05); n.klump((s * .09, .11, .37), .025, ROSA, .6)
+n.rohr([(-.04, .165, .35), (0, .175, .33), (.04, .165, .35)], [.01] * 3, 4, DUNKEL)
+lofti(n, ((.56, .17), (.58, .16)), 11, DUNKEL, m=(0, .06)); lofti(n, ((.58, .11), (.76, .12)), 11, DUNKEL, m=(0, .06)); lofti(n, ((.58, .115), (.62, .115)), 11, ROT, m=(0, .06)); fertig(n, "EgonKopf")
 
 # ---------------------------------------------------------------- Zone 3: zwei Bäume streiten sich
 for k, (c1, c2) in enumerate(((lin('8a5f3e'), lin('764e32')), (lin('a08a72'), lin('8a745e')))):
@@ -215,6 +220,7 @@ fertig(n, "SpSchwanz")
 if __name__ == "__main__":
     print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()))
     BILD = {
+        1: [("TildaKopf", T((-.1, .3, .72)))] + [e for i in range(5) for xf in [T((.62 * i * math.sin(.25 * i), -.62 * i * math.cos(.12 * i), 0)) @ R(.22 * i, 4, 'Z')] for e in [("TildaGlied", xf), ("TStiefel%d" % (2 * i % 5), xf @ T((-.38, 0, 0))), ("TStiefel%d" % ((2 * i + 1) % 5), xf @ T((.38, 0, 0)))]],
         3: [("StrStamm0", T((-2.6, 0, 0))), ("StrKrone0", T((-2.6, 0, 5.2))), ("StrStamm1", T((2.6, 0, 0))), ("StrKrone1", T((2.6, 0, 5.2))), ("StrBank", T((0, 1.5, 0))), ("StrBart", T((2.6, .95, 2.35))), ("StrSchleife", T((-2.6, .5, 6.3)) @ Matrix.Scale(1.6, 4))]
             + [(t, T((sx * 2.6 + s * .34, .78, 3.4 + d))) for sx in (-1, 1) for s in (-1, 1) for t, d in (("StrAuge", 0), ("StrPupille", 0), ("StrBraue", .38))] + [("StrMund", T((sx * 2.6, .88, 2.0))) for sx in (-1, 1)]
             + [("StrArm0", T((-1.8, .3, 3.0))), ("StrArm1", T((1.8, .3, 3.0)) @ R(math.pi, 4, 'Z') @ Matrix.Scale(-1, 4, Y))],
