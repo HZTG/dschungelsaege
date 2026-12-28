@@ -1458,7 +1458,7 @@ const AXT_MITTE := [4, 5]
 
 
 func axt_cap() -> int:
-	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone) >= 0.5 else 0)
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= 0.5 else 0)
 
 
 ## "" = der nächste Schritt der Axt passt in diese Zone
@@ -11585,16 +11585,15 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
-		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season, baustellen.alle]  # Runde 212: AXT_MITTE
+		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season]  # Runde 212: AXT_MITTE
 		season = 1
-		baustellen.alle = false
 		prog["xp"] = 0.0
 		for fall in [[4, 10, 13], [5, 15, 16]]:
 			unlocked_zone = fall[0]
 			tool_level = fall[1]
-			prog["lvl"] = lvl_fuer_zone(fall[0])
+			prog["lvl"] = lvl_fuer_zone(fall[0]) - 1
 			var zu212 := axt_zu()
-			prog["lvl"] = lvl_fuer_zone(fall[0] + 1)
+			prog["lvl"] = lvl_fuer_zone(fall[0] + 1) - 1
 			if not zu212.begins_with("Das kommt bald") or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
 				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
 			tool_level = fall[2]
@@ -11605,7 +11604,6 @@ func _selftest() -> void:
 		prog["lvl"] = axt212[2]
 		prog["xp"] = axt212[3]
 		season = axt212[4]
-		baustellen.alle = axt212[5]
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1

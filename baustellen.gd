@@ -437,8 +437,8 @@ func dran() -> Array:
 
 
 ## So weit ist man in Zone z auf dem Weg zur nächsten: 0 = gerade geöffnet, 1 = das Level reicht (ab Runde 2 stehen die Gebäude schon)
-func zonen_teil(z: int) -> float:
-	if alle or main.season >= 2 or main.unlocked_zone > z:
+func zonen_teil(z: int, echt := false) -> float:  # echt = auch wenn für eine Prüfung alles steht
+	if alle and not echt or main.season >= 2 or main.unlocked_zone > z:
 		return 1.0
 	if main.unlocked_zone < z:
 		return 0.0
