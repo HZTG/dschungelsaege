@@ -9,6 +9,7 @@ uniform sampler2DArray rinden : source_color, filter_nearest_mipmap, repeat_enab
 uniform int mob_fade = 0;      // Handy: 2 = Ansicht von oben: Stämme enden über der Figur (wie laub.gdshader)
 const float MOB_WEIT = 15.0;
 uniform float tag = 1.0;       // 0 Nacht .. 1 Tag
+uniform float ringlicht = 0.0; // Update 214: großer Vollmond, die Jahresringe leuchten (ringnacht.gd)
 
 const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
 
@@ -163,6 +164,10 @@ void fragment() {
 		}
 		col = mix(h, COLOR.rgb * 0.7, step(0.7, d));
 		emit = vec3(0.0);
+		if (ringlicht > 0.0 && d < 0.7) {  // jeder zweite Ring leuchtet, dazu läuft eine Welle von innen nach außen
+			float welle = fract(d * 1.4 - TIME * 0.3 + tseed);
+			emit = mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.92, 0.6), welle) * (step(0.4, fract(r * 0.34)) * (0.5 + 1.6 * welle * welle * welle) + 0.12) * ringlicht;
+		}
 	}
 	// Kerbe: echter Keil im Stamm, zeigt zum Hackenden und wird mit jedem Schlag tiefer. Der Blickstrahl läuft
 	// bis zur oberen oder unteren Schnittfläche, dadurch hat sie Tiefe ohne zusätzliche Dreiecke.
