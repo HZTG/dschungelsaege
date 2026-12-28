@@ -62,7 +62,7 @@ func _process(_d: float) -> void:
 		var z: Array = sg.zug_bei(sg.uhr, sg.paar.find(main._my_id()))
 		if float(z[1]) < 0.08 and int(z[0]) != sg.letzter:
 			sg.druck(true)
-	if fk.wackelturm.taste() != "" and fk.wackelturm.schwing(fk.wackelturm.uhr) > 0.35:
+	if fk.wackelturm.taste() != "" and fk.wackelturm.schwing(fk.wackelturm.uhr) * (1.0 if fk.wackelturm.lagen.size() % 4 < 2 else -1.0) > 0.45:  # immer auf die andere Seite, sonst steht er gerade
 		fk.wackelturm.druck(true)
 	if fk.schnecken.taste() != "" and randf() < 0.05:
 		fk.schnecken.druck(true)

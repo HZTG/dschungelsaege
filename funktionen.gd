@@ -797,6 +797,7 @@ func pflanzen_neu(p: Vector3) -> void:
 			for mmi in main.plant_vis.get(k, []):
 				mmi.queue_free()
 			main.plant_vis.erase(k)
+			natur.wiesen.neu(k)
 
 
 func steht_bei(peer: int, n: Node3D, r: float) -> bool:
