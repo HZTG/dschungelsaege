@@ -234,13 +234,13 @@ func ladebild() -> void:
 		bg.add_child(papier)
 		var tr := TextureRect.new()
 		tr.texture = foto
-		tr.custom_minimum_size = Vector2(16, 9) * roundf(minf(hoch * 0.34, get_viewport().get_visible_rect().size.x * 0.18) / 9.0)
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(minf(hoch * 0.27, get_viewport().get_visible_rect().size.x * 0.15) / 9.0)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		papier.add_child(tr)
 		papier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)  # links neben dem Holzfäller
-		papier.anchor_left = 0.19
-		papier.anchor_right = 0.19
+		papier.anchor_left = 0.16
+		papier.anchor_right = 0.16
 		papier.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		papier.grow_vertical = Control.GROW_DIRECTION_BOTH
 		papier.rotation = -0.04

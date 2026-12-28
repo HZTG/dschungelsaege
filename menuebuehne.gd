@@ -37,6 +37,7 @@ static func tageszeit(stunde: int) -> float:
 
 func bauen() -> void:
 	position = ORT
+	set_meta("perf", true)  # sonst blendet perf_tune am Handy nach ein paar Sekunden Arme, Beine und den Affen aus
 	main.add_child(self)
 	main._campfire(FEUER, self)
 	main.eigenklang.dauer("l_feuer", self, FEUER, -7.0)
