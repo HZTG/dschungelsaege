@@ -1,0 +1,160 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 211
+Bäume: 223350  ms: 14674
+Welt gebaut in 25343 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8665' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8666' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8667' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8668' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8669' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8664' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8719' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8720' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8721' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8722' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8723' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8718' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.00 Std Zone 1: Reihe zwischen (nach 0 min)
+SIMBOT NEU 0.01 Std Zone 1: Bau schmiede (nach 1 min)
+SIMBOT KAUF 0.01 Std Zone 1:  für 60 (nach 1 min)
+SIMBOT KAUF 0.03 Std Zone 1: Axt 1 für 104 (nach 1 min)
+SIMBOT NEU 0.03 Std Zone 1: Bau lager (nach 1 min)
+SIMBOT KAUF 0.03 Std Zone 1:  für 120 (nach 0 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 3 min)
+SIMBOT KAUF 0.07 Std Zone 1: taschen 1 für 120 (nach 3 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+SIMBOT KAUF 0.07 Std Zone 1: schaerfe 1 für 150 (nach 0 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT KAUF 0.07 Std Zone 1: preis 1 für 150 (nach 0 min)
+SIMBOT KAUF 0.11 Std Zone 1: taschen 2 für 192 (nach 2 min)
+SIMBOT NEU 0.12 Std Zone 1: Bau rucksack (nach 3 min)
+SIMBOT KAUF 0.12 Std Zone 1:  für 200 (nach 1 min)
+SIMBOT KAUF 0.12 Std Zone 1: preis 2 für 225 (nach 0 min)
+SIMBOT KAUF 0.15 Std Zone 1: Rucksack 1 für 70 (nach 2 min)
+SIMBOT KAUF 0.15 Std Zone 1: Rucksack 2 für 109 (nach 0 min)
+SIMBOT KAUF 0.15 Std Zone 1: Rucksack 3 für 168 (nach 0 min)
+SIMBOT NEU 0.16 Std Zone 1: Zwischenhalt loch (nach 2 min)
+SIMBOT GELD 0.17 Std Zone 1: 130 da, 13 Wünsche, der billigste 280, Level fehlt 1
+SIMBOT NEU 0.22 Std Zone 1: Holzlager 1 (nach 4 min)
+SIMBOT KAUF 0.22 Std Zone 1:  für 460 (nach 4 min)
+SIMBOT NEU 0.25 Std Zone 1: Bau muehle (nach 2 min)
+SIMBOT KAUF 0.25 Std Zone 1:  für 280 (nach 2 min)
+SIMBOT NEU 0.25 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT KAUF 0.25 Std Zone 1: laufen 1 für 300 (nach 0 min)
+SIMBOT KAUF 0.28 Std Zone 1: Mühle 1 für 140 (nach 2 min)
+SIMBOT KAUF 0.30 Std Zone 1: Mühle 2 für 224 (nach 2 min)
+SIMBOT KAUF 0.30 Std Zone 1: taschen 3 für 307 (nach 0 min)
+SIMBOT KAUF 0.30 Std Zone 1: preis 3 für 338 (nach 0 min)
+SIMBOT NEU 0.33 Std Zone 1: Zwischenhalt grill (nach 5 min)
+SIMBOT GELD 0.33 Std Zone 1: 214 da, 14 Wünsche, der billigste 358, Level fehlt 1
+SIMBOT KAUF 0.34 Std Zone 1: Mühle 3 für 358 (nach 2 min)
+SIMBOT NEU 0.34 Std Zone 1: Bau erfinder (nach 1 min)
+SIMBOT KAUF 0.34 Std Zone 1:  für 360 (nach 0 min)
+SIMBOT KAUF 0.37 Std Zone 1: schaerfe 2 für 368 (nach 1 min)
+SIMBOT NEU 0.48 Std Zone 1: Hecke (nach 8 min)
+SIMBOT KAUF 0.48 Std Zone 1:  für 1.53 K (nach 6 min)
+SIMBOT GELD 0.50 Std Zone 1: 330 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+SIMBOT NEU 0.55 Std Zone 1: Hecke (nach 4 min)
+SIMBOT KAUF 0.55 Std Zone 1:  für 1.53 K (nach 4 min)
+SIMBOT NEU 0.62 Std Zone 2: Hecke (nach 5 min)
+SIMBOT KAUF 0.62 Std Zone 2:  für 853 (nach 5 min)
+SIMBOT KAUF 0.62 Std Zone 2: Rucksack 4 für 261 (nach 0 min)
+SIMBOT NEU 0.62 Std Zone 2: Upgrade Schneller Schwung (nach 0 min)
+SIMBOT KAUF 0.62 Std Zone 2: tempo 1 für 400 (nach 0 min)
+SIMBOT NEU 0.62 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.62 Std (lvl 1, werkzeug 1 Holzaxt, rucksack 17)
+SIMBOT NEU 0.62 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT GELD 0.67 Std Zone 2: 30 da, 19 Wünsche, der billigste 404, Level fehlt 2
+SIMBOT KAUF 0.69 Std Zone 2: Rucksack 5 für 404 (nach 4 min)
+SIMBOT KAUF 0.69 Std Zone 2: Axt 3 für 439 (nach 0 min)
+SIMBOT NEU 0.71 Std Zone 2: Reihe ringe (nach 5 min)
+SIMBOT NEU 0.74 Std Zone 2: karre 1 (nach 2 min)
+SIMBOT KAUF 0.74 Std Zone 2:  für 387 (nach 3 min)
+SIMBOT NEU 0.74 Std Zone 2: Bau werkstatt (nach 0 min)
+SIMBOT KAUF 0.74 Std Zone 2:  für 440 (nach 0 min)
+SIMBOT NEU 0.74 Std Zone 2: Bau holzhof (nach 0 min)
+SIMBOT KAUF 0.74 Std Zone 2:  für 460 (nach 0 min)
+SIMBOT KAUF 0.74 Std Zone 2: taschen 4 für 492 (nach 0 min)
+SIMBOT KAUF 0.76 Std Zone 2: preis 4 für 506 (nach 2 min)
+SIMBOT KAUF 0.76 Std Zone 2: laufen 2 für 570 (nach 0 min)
+SIMBOT KAUF 0.76 Std Zone 2: Mühle 4 für 573 (nach 0 min)
+SIMBOT NEU 0.76 Std Zone 2: Stahlaxt (nach 2 min)
+SIMBOT KAUF 0.76 Std Zone 2: Axt 5 für 1.15 K (nach 0 min)
+SIMBOT NEU 0.78 Std Zone 2: Upgrade Lernfähig (nach 1 min)
+SIMBOT KAUF 0.78 Std Zone 2: xp 1 für 600 (nach 1 min)
+SIMBOT KAUF 0.78 Std Zone 2: Rucksack 6 für 626 (nach 0 min)
+SIMBOT KAUF 0.78 Std Zone 2: preis 5 für 759 (nach 0 min)
+SIMBOT GELD 0.83 Std Zone 2: 355 da, 21 Wünsche, der billigste 800, Level fehlt 1
+SIMBOT NEU 0.85 Std Zone 2: Ausbau schmiede 1 (nach 4 min)
+SIMBOT KAUF 0.85 Std Zone 2:  für 1.53 K (nach 4 min)
+SIMBOT NEU 0.88 Std Zone 2: Ausbau werkbank 1 (nach 2 min)
+SIMBOT KAUF 0.88 Std Zone 2:  für 1.53 K (nach 2 min)
+SIMBOT NEU 0.88 Std Zone 2: Upgrade Sprungfedern (nach 0 min)
+SIMBOT KAUF 0.88 Std Zone 2: sprung 1 für 800 (nach 0 min)
+SIMBOT KAUF 0.88 Std Zone 2: tempo 2 für 880 (nach 0 min)
+SIMBOT NEU 0.88 Std Zone 2: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT KAUF 0.88 Std Zone 2: doppelt 1 für 900 (nach 0 min)
+SIMBOT KAUF 0.88 Std Zone 2: schaerfe 3 für 900 (nach 0 min)
+SIMBOT KAUF 0.91 Std Zone 2: Mühle 5 für 918 (nach 2 min)
+SIMBOT NEU 0.91 Std Zone 2: Bau platz (nach 2 min)
+SIMBOT KAUF 0.91 Std Zone 2:  für 920 (nach 0 min)
+SIMBOT KAUF 0.91 Std Zone 2: xp 2 für 1.08 K (nach 0 min)
+SIMBOT KAUF 0.97 Std Zone 2: laufen 3 für 1.08 K (nach 3 min)
+SIMBOT KAUF 0.97 Std Zone 2: preis 6 für 1.14 K (nach 0 min)
+SIMBOT NEU 0.97 Std Zone 2: Upgrade Lange Wirkung (nach 3 min)
+SIMBOT KAUF 0.97 Std Zone 2: fruchtzeit 1 für 1.20 K (nach 0 min)
+SIMBOT GELD 1.00 Std Zone 2: 515 da, 20 Wünsche, der billigste 1.38 K, Level fehlt 1
+SIMBOT axt=Selten z2 +2
+SIMBOT h=1 zone=2 lvl=2 geld=515 werkzeug=5 Stahlaxt rucksack=25 muehle=5 helfer=0 baeume=376 schlaege/baum=5.2 verkauf/min=290 sonst/min=244
+SIMBOT MENGE h=1 zone=2 baeume=387 holz=430 gross=430/960 pfad=387 von 1400
+SIMBOT VERDIENT h=1 gesamt=17347 preis1=33.89
+SIMBOT HELFER h=1 zone=2 crew=0 helfer/min=0 verkauf/min=290 sonst/min=244 anteil=0.0% []
+SIMBOT HACKZEIT h=1 zone=2 2.26 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=10 wetz=0 fest=1.73 kraft=3 faeller=9 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.06, Bäume mal 1.60
+MESS alt 1.461 neu 1.448 max alt 2.40 neu 2.18
+SIMBOT SONST h=1 1x 5.00 K, 1x 4.50 K, 2x 450, 2x 350, 1x 700, 1x 600
+SIMBOT TECHNIK h=1 knoten=10532 verwaist=1 objekte=26535 dateien=5690 speicher=497.1 MB stand=11 KB in 2.0 ms
+SIMBOT NEU 1.00 Std Zone 2: Ende der Messung (nach 2 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 6.48145055305686, 2: 4.64604228049111 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 6.04027756461163, 2: 3.77978593742761 }
+SIMBOT LEER Zone 1: 8 min zwischen Bau erfinder und Hecke
+SIMBOT LEER Zone 2: 5 min zwischen Reihe schwein und Reihe ringe
+SIMBOT RUNDE 1 WEG z2 0.6 Mega-Baum steht nach 1.0 Std
+SIMBOT RUNDE 1 INHALT Kapitel 0, Wächter <null>, Szenen 2, Leute fertig 0, Ereignisse <null>, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT KAUFPAUSE Zone 1: 8 min bis Bau muehle
+SIMBOT KAUFPAUSE Zone 2: 17 min bis Upgrade Schneller Schwung
+SIMBOT WUNDER 0 von 12 wach, Bäume {  }
+SIMBOT MELDUNGEN je 10 min: [9, 8, 5, 10, 13, 6, 0]
+SIMBOT WEG z2 0.6 
+SIMBOT ERFOLGE 2 von 19, offen: baum1k, baum10k, boss1, zone3, zone6, zone10, mio, mrd, blatt, buch10, licht5, seiten, helfer20, basis3, team, kapi, mega
+SIMBOT ende nach 1.0 Std (8804 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 12 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 21 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 61 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 91 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=190
