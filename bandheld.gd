@@ -472,6 +472,8 @@ func stand(neu: Dictionary) -> void:
 	var ich: int = main._my_id()
 	for s in bahnen.keys():
 		if not wer.has(s) or wer[s][1] != bahnen[s].spur:
+			if s == ich and bahnen[s].l and not bahnen[s].fertig and bahnen[s].l.treffer >= 8:
+				main.notify_local("Du hast mitten im Lied aufgehört. Sterne und Trinkgeld gibt es, wenn du bis zum Ende spielst.")
 			bahnen[s].n.queue_free()
 			bahnen.erase(s)
 			pkt.erase(s)
