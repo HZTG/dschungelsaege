@@ -15248,7 +15248,7 @@ func _shot() -> void:
 		var im := get_viewport().get_texture().get_image()
 		if im:
 			im.save_png("user://snap_%s.png" % po[0])
-			print("SNAP ", po[0])
+			print("SNAP ", po[0], " MESS ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " ms ", Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 	var img := get_viewport().get_texture().get_image()
 	if img:  # ohne Bildschirm (Pruef-Durchlauf headless) gibt es kein Bild
 		img.save_png("user://shot.png")
