@@ -24,6 +24,7 @@ var fl: Array = []
 var schwanz: Node3D
 var bahn: Array = []          # [von, über, hin]
 var schlag := 0
+var stoff: ShaderMaterial
 var spruch := 0
 var gefallen := {}            # Host: diese Spieler haben ihre Früchte
 
@@ -144,11 +145,22 @@ func los_fx(z: int) -> void:
 func _teil(mesh: String, eltern: Node3D, pos := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB_ORT, mesh)
-	mi.material_override = main.zonen.blick_stoff
+	mi.material_override = _stoff_klar()
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	eltern.add_child(mi)
 	return mi
+
+
+## Wie alle Figuren im Wald, nur ohne Nebel: so hoch oben verschwände er sonst im Dunst
+func _stoff_klar() -> ShaderMaterial:
+	if stoff == null:
+		stoff = main.zonen.blick_stoff.duplicate()
+		var s := Shader.new()
+		s.code = stoff.shader.code.replace("specular_disabled;", "specular_disabled, fog_disabled;")
+		stoff.shader = s
+		main.zonen.blick_stoffe.append(stoff)
+	return stoff
 
 
 func _bauen() -> void:
@@ -250,6 +262,8 @@ func _kurve(u: float) -> Vector3:
 
 func selbsttest() -> Array:
 	var f := []
+	if not "fog_disabled" in _stoff_klar().shader.code:
+		f.append("riesenspecht verschwindet im Nebel")
 	for m in ["SpLeib", "SpKopf", "SpFluegel", "SpSchwanz"]:
 		if main.glb_mesh(GLB_ORT, m) == null:
 			f.append("riesenspecht ohne %s" % m)

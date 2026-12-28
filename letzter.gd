@@ -405,12 +405,13 @@ func posen() -> void:
 				return
 			var zu: Vector3 = (main.tree_pos(best) - o).normalized()
 			var quer := zu.cross(Vector3.UP)
-			for i in main._trees_near(main.tree_pos(best) + quer * 4.0, 5.0) + main._trees_near((o + main.tree_pos(best)) / 2.0, 3.0):
+			var mitte: Vector3 = main.tree_pos(best) + quer * main.tree_h(best) * 0.75  # dort liegt gleich die Krone
+			for i in main._trees_near(mitte - zu * 4.0, 9.0):
 				if i != best:
 					main.fell_tree(i, zu)
 			await get_tree().create_timer(2.5).timeout
 			main.fell_tree(best, quer)
 			await get_tree().create_timer(main.fall_time(best) + 1.0).timeout
-			var mitte: Vector3 = main.tree_pos(best) + quer * main.tree_h(best) * 0.55
-			main._pose(mitte - zu * 8.0, mitte, -0.02)
+			var an: Vector3 = main.tree_pos(best) if ABSCHIED[z] in ["jubel", "affe", "wirbel"] else mitte  # die spielen am Stumpf
+			main._pose(an - zu * 8.5, an, 0.08)
 			_in(0.35, zeigen.bind(ABSCHIED[z], best, quer, true, 0))])  # nach der Pose wartet main noch 1,2 s bis zum Bild

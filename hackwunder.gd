@@ -396,6 +396,10 @@ func posen() -> void:
 					best = i
 			var tp: Vector3 = main.tree_pos(best)
 			var aus: Vector3 = (o - tp).normalized()
+			for i in main._trees_near(tp + aus * 3.0, 7.0):  # freie Sicht fürs Bild
+				if i != best:
+					main.fell_tree(i, -aus)
+			await get_tree().create_timer(2.6 if n == 0 else 0.6).timeout
 			main._pose(tp + aus * (main.tree_r(best) + 3.4), tp, 0.08)
 			await get_tree().create_timer(0.8).timeout
 			var soll: float = [1.6, 1.6, 0.9, 0.9, 2.2, 1.2, 1.6, 1.3, 0.3, 1.3, 1.0, 1.4, 0.8][n]  # nach der Pose wartet main noch 1,2 s bis zum Bild
