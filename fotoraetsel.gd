@@ -385,7 +385,7 @@ func posen() -> void:
 		await get_tree().create_timer(2.5).timeout])
 	main.shot_posen.append(["fotoraetsel_fenster", func(): await fk.zeig_fenster(self)])
 	main.shot_posen.append(["fotoraetsel_suche", func():
-		main.close_overlay()
+		main.open_overlay("")
 		if not daten().is_empty():
 			main._pose(ziel() + Vector3(1.5, 0.3, 1.0), Vector3(daten().b[0], 0.3, daten().b[2]), 0.0)
 		fk.fotos._hoch(true)

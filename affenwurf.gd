@@ -251,7 +251,7 @@ func _process(delta: float) -> void:
 			main.chips(nach + Vector3(0, 0.4, 0), Color(0.45, 0.65, 0.3), 24)
 			ton("plumps", nach, 0.0, 1.2)
 			if hier(30.0):
-				main.float_text(wo(SCHEIBE + Vector3(0, 2.4, 0)), tr("%s: %d Meter!") % [name_, roundi(weite)], Color(1, 0.88, 0.3), 80)
+				main.float_text(wo(SCHEIBE + Vector3(0, 2.4, 0)), tr("%s: %d Meter!") % [tr(name_) if wer < 0 else name_, roundi(weite)], Color(1, 0.88, 0.3), 80)
 				schreiben()
 	if headless:
 		return
@@ -342,8 +342,8 @@ func target(_p: Vector3) -> Array:
 	return ["wurf"] if node and node.visible and phase == "" and fk.schaut(wo(SCHEIBE + Vector3(0, 0.8, 0)), 4.5, 0.75) else []
 
 
-func prompt(_t: Array) -> String:
-	return "[E] Fips werfen: Wer kommt am weitesten?"
+func prompt(t: Array) -> String:
+	return "" if t[0] == "takt" else "[E] Fips werfen: Wer kommt am weitesten?"
 
 
 func use(_t: Array) -> void:

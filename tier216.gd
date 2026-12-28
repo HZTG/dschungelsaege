@@ -80,6 +80,27 @@ func pose_an(peer: int, dauer: float, f: Callable) -> void:
 		fk.team.quatsch.tun[peer] = {"art": "fn", "t": 0.0, "dauer": dauer, "f": f}
 
 
+## Nur für Kontrollbilder: die eigene Figur von außen, ohne Anzeigen. aus = wieder wie vorher
+func bildkamera(von: Vector3, nach: Vector3, aus := false) -> void:
+	var lp = main.local_player
+	var c := get_node_or_null("BildKamera") as Camera3D
+	if lp.first_person != aus:
+		lp.toggle_view()
+	main.ui_root.visible = aus
+	if aus:
+		if c:
+			c.queue_free()
+		lp.cam.make_current()
+		return
+	if c == null:
+		c = Camera3D.new()
+		c.name = "BildKamera"
+		c.fov = 60.0
+		add_child(c)
+	c.look_at_from_position(von, nach)
+	c.make_current()
+
+
 # ---------------------------------------------------------------- Figuren
 
 ## Teile: [Name, Drehpunkt in Godot]

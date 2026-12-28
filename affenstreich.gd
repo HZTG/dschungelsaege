@@ -221,7 +221,7 @@ func raus_fx(id: int, gehuepft: bool) -> void:
 	var p = main._player(id)
 	var ri: Vector3 = p.model.global_basis.z if p else Vector3.BACK
 	ton("boing", o, 0.0, 1.2)
-	ton("affe", o, -4.0, 1.3)
+	ton("schnatter", o, -4.0, 1.3)
 	if gehuepft:
 		sagt(f, 1.6, "Frechheit! Das war erste Klasse!", 2.4)
 	var land := main._flat(o + ri * 1.6) as Vector3
@@ -312,18 +312,19 @@ func posen() -> void:
 	main.shot_posen.append(["streich_bart", func():
 		main.day_time = 0.4
 		main._pose(Vector3(0, 0.3, 296), Vector3(0, 0.3, 290), 0.0)
-		main.local_player.set_meta("front", true)
 		bart_fx(ich_id(), true)
+		bildkamera(Vector3(0.5, 1.9, 293.9), Vector3(0, 1.55, 296))
 		await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["streich_sack", func():
 		bart_fx(ich_id(), false)
-		main.local_player.remove_meta("front")
 		main._pose(Vector3(0, 0.3, 296), Vector3(0, 0.3, 290), 0.0)
 		sack_fx(ich_id())
 		sagt_t = 0.2
+		bildkamera(Vector3(1.6, 2.2, 298.4), Vector3(0, 1.4, 296))
 		await get_tree().create_timer(1.9).timeout])
 	main.shot_posen.append(["streich_schilder", func():
+		bildkamera(Vector3.ZERO, Vector3.ZERO, true)
 		raus_fx(ich_id(), false)
-		main._pose(Vector3(-20, 0.3, 292), Vector3(-26, 0.3, 292), 0.0)
+		main._pose(Vector3(0, 0.3, 300), Vector3(0, 0.3, 290), 0.0)
 		schild_fx()
 		await get_tree().create_timer(0.8).timeout])

@@ -336,12 +336,18 @@ func posen() -> void:
 		main._pose(Vector3(0, 0.3, 300), Vector3(1.2, 0.3, 298), 0.0)
 		main.carry[ich_id()] = 14
 		main.local_player.aufsitzen("kapi")
+		bildkamera(Vector3(-4.2, 2.4, 299.0), Vector3(-0.3, 0.8, 300.6))
 		await get_tree().create_timer(1.5).timeout])
 	main.shot_posen.append(["kapi_schwimmt", func():
 		main.carry[ich_id()] = 0
 		main._pose(Vector3(4, -0.9, -1262), Vector3(8, -0.9, -1280), 0.0)
-		await get_tree().create_timer(1.6).timeout])
+		await get_tree().create_timer(1.2).timeout
+		var p: Vector3 = main.local_player.global_position
+		bildkamera(p + Vector3(-3.6, 2.4, -3.2), p + Vector3(0, 0.6, 0))
+		await get_tree().create_timer(0.6).timeout
+		print("KAPI schwimmt ", p, " Bild ", main.local_player.global_position)])
 	main.shot_posen.append(["kapi_band", func():
+		bildkamera(Vector3.ZERO, Vector3.ZERO, true)
 		main.local_player.riding = false
 		main.day_time = 0.75
 		main._pose(main.FIRE_POS + Vector3(-3.5, 0.3, 4.0), main._flat(main.drum_p), 0.0)
