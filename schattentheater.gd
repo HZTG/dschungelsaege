@@ -53,7 +53,7 @@ const GAST := [["holz", 2, "Hut_pflanzer"], ["affe", 0, "Hut_spaeher"], ["holz",
 const GEH := 1.9
 const BANK_H := 0.53
 const LACHEN := ["Hihihi!", "Hahaha! Noch einmal!", "Ich kann nicht mehr!", "Hast du das gesehen?"]
-const KAMERA := Vector3(0, 2.85, -5.9)
+const KAMERA := Vector3(0, 3.5, -5.9)   # so hoch, dass die Köpfe der ersten Reihe unter der Leinwand bleiben
 const BLICK := Vector3(0, 2.3, 1.4)
 const STEHT := [Vector3(-0.85, 0.05, 3.1), Vector3(0.85, 0.05, 3.1)]
 const VOR := Vector3(0, 1.4, 1.2)
@@ -1115,6 +1115,9 @@ func selbsttest() -> Array:
 			for p in t[0] + t[1]:
 				if Geometry2D.triangulate_polygon(p).is_empty():
 					f.append("schatten: Fläche von %s lässt sich nicht füllen" % nm)
+		var gr: PackedVector2Array = FIG.TEILE[nm][0][0][0]
+		if gr[0].distance_to(gr[gr.size() / 2]) < 5.0:
+			f.append("schatten: %s ist nur ein Punkt" % nm)
 		var a := lage(nm, 0.0, 0.0)
 		var b := lage(nm, 1.0, 0.0)
 		if range(a.size()).filter(func(k): return not a[k].is_equal_approx(b[k])).size() < 2:
@@ -1183,7 +1186,7 @@ func posen() -> void:
 		await warte.call(2.5)])
 	main.shot_posen.append(["schatten_tag", func():
 		main.day_time = 0.45
-		main._pose(node.global_transform * Vector3(-4.0, 0.1, -9.5), node.global_transform * Vector3(0, 2.4, 0), 0.06)
+		main._pose(node.global_transform * Vector3(0.6, 0.1, -9.5), node.global_transform * Vector3(0, 2.4, 0), 0.06)
 		await warte.call(1.5)])
 	for k in REIHE.size():
 		main.shot_posen.append(["schatten_f%d_%s" % [k, REIHE[k]], func():
