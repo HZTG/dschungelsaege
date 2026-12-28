@@ -7321,6 +7321,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	dmg = draussen.himmel.schlag(sender, idx, dmg)  # Update 171: Sternenschliff
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
+	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -19542,6 +19543,8 @@ func req_emote(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= EMOTES.size():
 		return
 	emote_fx.rpc(_sender(), i)
+	if EMOTES[i][1] in DANCES:
+		geschichten.tanzt(_sender())
 
 
 @rpc("authority", "call_local", "reliable")

@@ -327,6 +327,7 @@ func _werfen(i: int, yaw: float) -> void:
 		var da: Vector3 = main.wurf._ziel(p, vor * 9.0, true)  # hier kommt er wieder herunter
 		orbit_fx.rpc(i, g.peer, yaw, (da if da != Vector3.INF else von + vor * 1.2) + Vector3(0, main.monkeys[i].get("boden", 0.0), 0))
 		main._send_team(0, "%s hat einen Affen bis zu den Sternen geschleudert!" % main._pname(g.peer))
+		main.geschichten.auftrag("affe", 1)
 		return
 	var ziel: Vector3 = von + vor * weit
 	var dieb := -1
@@ -419,6 +420,8 @@ func _host(dt: float) -> void:
 					return
 				if g.t >= g.dauer:
 					var meter: float = main._flat(g.nach - g.von).length()
+					if g.peer != 0 and meter >= 30.0:
+						main.geschichten.auftrag("affe", 1)
 					if g.peer != 0 and meter > 20.0:
 						main._tell(g.peer, "Weitwurf! Der Affe ist %d Meter weit geflogen." % int(round(meter)))
 					start_fx.rpc(i, "busch" if g.busch else "sitz", g.peer, g.nach)
