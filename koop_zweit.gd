@@ -215,13 +215,21 @@ func _band() -> void:
 	# Lied vorbei: jeder meldet doppelt, gezählt wird einmal
 	var geld: float = main.money
 	var melde := [30, 30, 30, 5000, true]
+	var kampf: Node = fk.bandkampf
+	await _tu([erste], _weg(kampf), "req_modus", [kampf.GEGEN])
+	_pruef(kampf.modus == kampf.ZUSAMMEN, "mitten im Lied schaltet keiner auf Gegeneinander um")
+	kampf.stand.rpc(kampf.GEGEN, "")
 	await _tu([erste, zweite], weg_, "req_ergebnis", melde)
+	s = await _sieht(cleo, "[fk.bandkampf.urteil, fk.bandkampf.satz]")
+	_pruef(kampf.urteil.size() == kampf.N and kampf.urteil.count(b.wer[erste][1]) + kampf.urteil.count(b.wer[zweite][1]) == kampf.N and s == [kampf.urteil, kampf.satz], "das Publikum hat entschieden, Cleo sieht dasselbe: %s" % [s])
 	var einmal: float = main.money - geld
 	await _tu([erste, zweite], weg_, "req_ergebnis", melde)
 	_pruef(einmal > 0.0 and absf(main.money - geld - einmal) < 0.01 and b.bestenliste(lied).size() == 2, "das Trinkgeld kommt je Spieler einmal (%.1f), auf der Tafel stehen zwei" % einmal)
 	# Aussuchen: der Host spielt nicht mit und wartet trotzdem, bis Ada oder Ben fertig ist
 	main.stop_song.rpc()
 	await _warte(0.5)
+	await _tu([zweite], _weg(kampf), "req_modus", [kampf.ZUSAMMEN])
+	_pruef(kampf.modus == kampf.ZUSAMMEN, "nach dem Lied schaltet einer um")
 	await _tu([erste, zweite], wahl, "req", [fk.bandwahl.AUSSUCHEN, ""])
 	_pruef(fk.bandwahl.sucht in [erste, zweite], "zwei wollen aussuchen, einer sucht")
 	var sucht: int = fk.bandwahl.sucht

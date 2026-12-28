@@ -215,6 +215,7 @@ func _host(delta: float) -> void:
 		"aus":
 			if seit > AUS_S:
 				stand.rpc("", 0.0, kap, 0.0, schluss)
+				fk.autogramm.beginnt()
 				main._start_next_song()
 
 

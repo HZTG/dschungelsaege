@@ -374,6 +374,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if n < 8 or treffer < 0 or treffer > n or titel == "":
 		return
 	main.dorf.lohn(s, treffer, n, beste)
+	fk.bandkampf.dazu(s, treffer, n, beste)
 	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size(), int(wer[s][2]) if wer.has(s) else 0)
 	fk.wunschabend.gespielt(s, titel, treffer, n, ganz)
 	if not ganz or treffer * 2 < n:
@@ -927,7 +928,8 @@ static func punkte_text(n: int) -> String:
 
 func arme(p: Node) -> bool:
 	var alt := p.model.get_node_or_null("BandInstrument") as Node3D
-	if not wer.has(p.peer_id):
+	var str_: Dictionary = fk.strassenmusik.spieler.get(p.peer_id, {})   # Runde 215: dieselben Instrumente im Wald
+	if not wer.has(p.peer_id) and str_.is_empty():
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
@@ -938,7 +940,7 @@ func arme(p: Node) -> bool:
 			if eig:
 				eig.visible = true
 		return false
-	var w: int = wer[p.peer_id][0]
+	var w: int = wer[p.peer_id][0] if str_.is_empty() else str_.w
 	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
 	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
@@ -958,6 +960,8 @@ func arme(p: Node) -> bool:
 	var stoss := [0.0, 0.0, 0.0, 0.0]
 	if bahnen.has(p.peer_id):
 		stoss = bahnen[p.peer_id].n.blitz
+	elif not str_.is_empty():
+		stoss = str_.stoss
 	var li: float = maxf(stoss[0], stoss[1])
 	var re: float = maxf(stoss[2], stoss[3])
 	var l := Vector3(-0.3, 1.0, -0.4)
@@ -1061,6 +1065,7 @@ func _fill_platz() -> void:
 	elif laeuft:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
+	fk.bandkampf.kachel(o)
 	var ra: GridContainer = g.raster(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())
