@@ -163,9 +163,9 @@ func malen(a: Control, g: Vector2) -> bool:
 		return false
 	var m := Vector2(g.x * 0.5, g.y * 0.2)
 	if t < orte[i][0]:
-		a._text(tr("Gleich spielst du, was du willst!"), m, 32, a.CREME, true)
+		a._text(tr("Gleich spielst du, was du willst!"), m, 28 if main.mobile else 32, a.CREME, true)
 		return true
-	a._text(tr("Jetzt du! Alles klingt gut."), m, 38, a.GOLD, true)
+	a._text(tr("Jetzt du! Alles klingt gut."), m, 30 if main.mobile else 38, a.GOLD, true)
 	var voll := clampf((n if stelle == i else 0) / float(VOLL), 0.0, 1.0)
 	var r := Rect2(m.x - 150, m.y + 20, 300, 16)
 	a.draw_rect(r.grow(3), Color(0.2, 0.1, 0.04))
