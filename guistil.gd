@@ -117,6 +117,8 @@ func breitbild() -> bool:
 func breite() -> float:
 	if breitbild() and main.overlay_kind == "einstellungen":  # so breit, dass zwei Spalten passen; links bleibt Platz für Zurück
 		return clampf(main.ui_root.size.x - 240.0, BREITE_HANDY, 1320.0)
+	if main.overlay_kind == "look":  # links die große Figur, rechts zwei Spalten Auswahl
+		return clampf(main.ui_root.size.x - (170.0 if breitbild() else 60.0), BREITE, 1320.0 if breitbild() else 1120.0)
 	return BREITE_HANDY if breitbild() else BREITE
 
 
@@ -188,6 +190,8 @@ func glaetten(n: Node, papier := false, glatt := -1) -> void:
 		var p := papier or c.has_meta("parch")
 		if c is Label or c is RichTextLabel:
 			c.texture_filter = glatt
+		if c is Button and c.toggle_mode and c.button_pressed and c.theme_type_variation == "TabButton":
+			c.theme_type_variation = "OffenKnopf"  # offener Reiter: dunkle Schrift auf Papier ohne Rand
 		if c is Label or c is Button or c is LineEdit:
 			if c.get_theme_font_size("font_size") < 16:
 				c.add_theme_font_size_override("font_size", 16)
@@ -743,7 +747,7 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		var b: Button = main._btn(r, str(namen[i]), true, func():
 			main.overlay_scroll.scroll_vertical = 0  # neue Seite: oben anfangen
 			cb.call(i))
-		b.theme_type_variation = "OffenKnopf" if i == offen else "TabButton"  # dunkle Schrift auf Papier braucht keinen Rand
+		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
 		b.custom_minimum_size = Vector2(0, 46)

@@ -25,7 +25,7 @@ const BAU := {
 	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
 	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
-	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
+	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Gesicht, Körper und Kleidung"],
 	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
 	"freunde": ["Freunde-Hütten", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
 	"teich": ["Angelteich", 3, 0.2, ["teich"], "Fische angeln"],
@@ -437,8 +437,8 @@ func dran() -> Array:
 
 
 ## So weit ist man in Zone z auf dem Weg zur nächsten: 0 = gerade geöffnet, 1 = das Level reicht (ab Runde 2 stehen die Gebäude schon)
-func zonen_teil(z: int) -> float:
-	if alle or main.season >= 2 or main.unlocked_zone > z:
+func zonen_teil(z: int, echt := false) -> float:  # echt = auch wenn für eine Prüfung alles steht
+	if alle and not echt or main.season >= 2 or main.unlocked_zone > z:
 		return 1.0
 	if main.unlocked_zone < z:
 		return 0.0

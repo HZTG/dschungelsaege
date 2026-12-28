@@ -189,7 +189,7 @@ func fackel_fx(peer: int, sek: float) -> void:
 		return
 	var n := Node3D.new()
 	n.name = "HarzFackel"
-	n.position = Vector3(-0.3, 1.05, 0.34)
+	pl.am_rumpf(n, Vector3(-0.3, 1.05, 0.34))  # Runde 218: sitzt auf jedem Rücken
 	n.rotation = Vector3(0.25, 0, 0.2)
 	pl.model.add_child(n)
 	var mi := MeshInstance3D.new()
