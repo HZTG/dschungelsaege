@@ -814,6 +814,9 @@ func _raus(id: int) -> void:
 	if p == [0, 0]:
 		pause_t = 0.0
 		neu.merge({"m": "frei", "w": -1, "n": [0, 0], "e": 0})
+	elif st.m == "stueck":   # wer übrig bleibt, fängt das Bild neu an, sonst käme es nie zu Ende
+		pause_t = 0.0
+		neu["n"] = [0, 0]
 	_setzen(neu)
 
 

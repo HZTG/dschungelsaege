@@ -41,7 +41,7 @@ const BILD := {
 	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
 	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
 	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "Kugelbahn": "sb_kugel", "WolkenMaschine": "sb_wolke", "Nussknacker": "sb_nuss", "SeifenWanne": "sb_seife", "SpiegelHaus": "sb_spiegel", "MiniCamp": "sb_mini", "Spieluhr": "sb_uhr", "RiesenElefant": "wd_elefant",
-	"Vogelscheuche": "item_scheuche", "Fundbuero": "fund_helm",
+	"Vogelscheuche": "item_scheuche", "SchattenTheater": "sh_hase", "Schattentheater": "sh_hase", "Fundbuero": "fund_helm",
 	"BilderWand": "helfer0", "ZettelBrett": "f_brief", "TeamBrett": "ht_tafel", "Kreidetafel": "u_zeit", "Aufgaben": "auftrag", "TippsPult": "f_buch", "Kartentisch": "ht_karte", "RitzTafel": "f_schnitzen", "VorherHeute": "ht_foto",
 	"Schaukasten": "fund_laterne", "Lesepult": "item_seite", "Erinnerungstruhe": "ein_truhe", "Post": "f_brief", "SuchPfahl": "fund_kompass", "Farbtoepfe": "f_wappen", "Radio": "radio", "Ente": "item_ente", "RundenChor": "mu_floete",
 	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum", "ErinnerungsEcke": "fund_kompass", "EntdeckerWand": "kn_lupe",

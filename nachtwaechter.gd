@@ -267,5 +267,5 @@ func posen() -> void:
 			var l := lage(main.day_time)
 			gruss_tag = -1
 			var d: Vector3 = l.d
-			main._pose(l.p + (d * 3.6 + d.cross(Vector3.UP) * 1.4 if l.art == "runde" else i[2]), l.p + Vector3(0, 1.3, 0), 0.0)
+			main._pose(l.p + (d * 6.5 + d.cross(Vector3.UP) * 1.8 if l.art == "runde" else i[2]), l.p + Vector3(0, 1.3, 0), 0.0)
 			await get_tree().create_timer(1.3).timeout])
