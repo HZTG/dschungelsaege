@@ -1,1 +1,1 @@
-[{"name":"blasen","bild":true,"minuten":14,"args":"--host --port=7000 --shot --lowq --sprechblasen --posen=blase_zwei,blase_voll,blase_nah"},{"name":"hacken","bild":true,"minuten":14,"args":"--host --port=7000 --shot --lowq --hackton --posen=ton"}]
+[{"name":"blasen","bild":true,"minuten":12,"args":"--host --port=7000 --shot --lowq --sprechblasen --posen=blase_zwei,blase_voll,blase_nah"},{"name":"hacken","bild":true,"minuten":12,"args":"--host --port=7000 --shot --lowq --hacken=9 --hackton --posen=ton"}]
