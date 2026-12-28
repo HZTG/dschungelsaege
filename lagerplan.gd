@@ -81,6 +81,9 @@ const PLAN := {
 	"Baumschule": [-6.5, 317.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
 	"BerufsTafel": [-5.8, 306.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
 	"ZunftTafel": [-5.8, 312.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
+	"Vogelscheuche": [-8.8, 304.6, -90.0, 1.8, 1.8, "Vogelscheuche", "helfer"],  # Update 213
+	"Schattentheater": [43.0, 196.5, 180.0, 8.6, 12.6, "Schattentheater", "spass"],
+	"Fundbuero": [-8.2, 331.2, -90.0, 7.0, 6.4, "Fundbüro", "helfer"],
 	# Handel
 	"Holzhof": [-18.4, 278.7, 0.0, 8.8, 7.0, "Holzhof", "handel"],
 	"rucksack": [-29.0, 278.1, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
@@ -167,6 +170,13 @@ const PLAN := {
 	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
 	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
 	# vv-mitte: große Wünsche nur zum Spaß
+	# Update 216
+	"AffenWurf": [-47.0, 316.0, 0.0, 7.0, 4.2, "Affen-Weitwurf", "spass"],
+	"WackelTurm": [50.0, 224.5, 0.0, 4.6, 4.6, "Wackelturm", "spass"],
+	"SchneckenRennen": [48.0, 312.0, 180.0, 8.4, 5.0, "Schneckenrennen", "spass"],
+	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukan-Post", "spass"],
+	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
+	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
 	"ErinnerungsEcke": [5.6, 211.0, 90.0, 5.6, 1.9, "Globus und Opas Fotos", "abenteuer"],  # Update 196: am Weg zur Expedition
@@ -223,7 +233,6 @@ const BAU := {
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[-8.2, 331.2, -90.0, 7.0, 6.4],
 	[-36.0, 216.0, -90.0, 6.0, 5.0],
 	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]

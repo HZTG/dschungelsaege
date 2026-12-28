@@ -70,7 +70,7 @@ static func verhalten(m: Node) -> void:
 			await warte.call(0.1)
 	m.tb_tab = 3
 	m.inv_tab = 3
-	m.look.tab = 0
+	m.look.fenster.tab = 0
 	for ueber_zu in [false, true]:
 		for k in ["tagebuch", "inventar", "look", "tierhaus", "team", "tagebuch"]:
 			if ueber_zu:
@@ -268,7 +268,11 @@ static func liste(m: Node) -> Array:
 		l.append(["team%d" % i, auf.call("team", func(): m.freunde.tab = i)])
 		l.append(["opa%d" % i, auf.call("opa", func(): m.geschichten.opa_tab = i)])
 	for i in 5:
-		l.append(["look%d" % i, auf.call("look", func(): m.look.tab = i)])
+		l.append(["look%d" % i, auf.call("look", func(): m.look.fenster.tab = i)])
+	for sl in ["ho", "ja", "um"]:
+		l.append(["look_" + sl, auf.call("look", func():
+			m.look.fenster.tab = 2
+			m.look.fenster.slot = sl)])
 	l.append(["karten", auf.call("karten", func():
 		m.gh.karten = ["?", "?", "?"]
 		m.gh.gezogen = -1)])
@@ -550,6 +554,4 @@ static func pruefen(m: Node, name: String) -> void:
 			f.append("breiter als Fenster '%s'" % kurz)
 	var sc: ScrollContainer = m.overlay_scroll
 	var rollt: float = 0.0 if wurzel != m.overlay else m.overlay_body.size.y - sc.size.y
-	var vp: RID = m.get_viewport().get_viewport_rid()
-	print("MESS ", name, " ", RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), " ", RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
 	print("FBILD %s  %dx%d  Wörter %d  kleinste Schrift %d  rollt %d  %s" % [name, r.size.x, r.size.y, woerter, klein, int(rollt), " | ".join(f)])

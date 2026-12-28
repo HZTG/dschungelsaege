@@ -573,7 +573,7 @@ func schnipp_fx(s: int) -> void:
 		get_tree().create_timer(0.13 * i).timeout.connect(func():
 			if is_instance_valid(p):
 				main.play_sfx("schere", p.global_position + Vector3(0, 1.4, 0), -4.0, 1.0)
-				main.chips(p.global_position + Vector3(0, 1.35, 0) + Basis(Vector3.UP, p.model.rotation.y) * Vector3(randf_range(-0.2, 0.2), 0, -0.4), p.beard_mat.albedo_color, 6))
+				main.chips(p.global_position + Vector3(0, 1.35, 0) + Basis(Vector3.UP, p.model.rotation.y) * Vector3(randf_range(-0.2, 0.2), 0, -0.4), p.BAU.haarfarbe(p.aussehen), 6))
 
 
 func _fill_barbier() -> void:
