@@ -20,7 +20,7 @@ const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter wer
 const WEIT_AB := 18.0                          # Runde 210: Blöcke dahinter zeichnen die Formen "...Weit" (art/baeume.py): gleicher Umriss, ein Drittel bis die Hälfte der Dreiecke
 const WEIT_AB_UNTEN := 18.0                    # dasselbe fürs Unterholz (art/unterholz.py)
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
-const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
+const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"], ["rinden", "tag", "ringlicht", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"]]
 
 var main: Node
 var t := -8.0             # nach dem Einsteigen erst fertig laden lassen
@@ -28,6 +28,9 @@ var zeit := 0.0
 var bilder := 0
 var ruhig := 0.0
 var gesagt := false
+var gang := 0             # Update 213: gleichmäßiger Takt, 0 = keiner. 44 Bilder zeigt eine 120er-Anzeige mal kurz, mal lang: das ruckelt. 40 stehen alle gleich lang
+var schirm_hz := 0.0      # nur für die Prüfung, sonst fragt er die Anzeige
+var band := false
 var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
@@ -51,6 +54,8 @@ func waehlen(i: int) -> void:
 	main.cfg.spar = 0
 	warte = RUHE
 	ruhig = 0.0
+	seit_hoch = INF
+	gang = 0
 	if i > 0:  # bei "Automatisch" bleibt die Stufe und passt sich von dort an
 		main.cfg.quality = i - 1
 	main._apply_settings()
@@ -63,6 +68,11 @@ func tick(delta: float, aktiv: bool) -> void:
 	if not aktiv:
 		_neu(-2.0)
 		return
+	var jetzt_band: bool = main.funktionen != null and main.funktionen.bandheld.ruhe.an
+	if jetzt_band != band:  # die Bühne ist viel leichter als der Wald: dort neu messen, danach auch
+		band = jetzt_band
+		_takt(0)
+		_neu(-1.0)
 	t += delta
 	if t < 0.0:
 		return
@@ -75,11 +85,51 @@ func tick(delta: float, aktiv: bool) -> void:
 	_neu(0.0)
 	seit_hoch += dauer
 	var grenze := float(mini(int(main.cfg.fps), 60) if int(main.cfg.fps) > 0 else 60)
+	if gang > 0:
+		grenze = minf(grenze, gang)
 	if fps < grenze * 0.85:
-		_runter(fps < grenze * 0.5)
+		_runter(fps < grenze * 0.5, fps)
 	elif fps >= grenze * 0.95:
 		ruhig += dauer
+		if gang > 0 and gang < 60:
+			_takt_hoch()
+			return
+		if gang == 0 and int(main.cfg.fps) > 60 and fps < int(main.cfg.fps) * 0.9:
+			_takt(_takt_fuer(fps))
 		_hoch()
+
+
+## Der schnellste Takt, den die Anzeige gleichmäßig zeigen kann und der hier zu halten ist (0 = keiner)
+func _takte() -> Array:
+	var hz := schirm_hz if schirm_hz > 0.0 else DisplayServer.screen_get_refresh_rate()
+	if hz < 85.0:  # auf 60 Hz wäre der nächste Takt 30, das ist zu wenig
+		return []
+	return [2, 3, 4].map(func(k): return roundi(hz / k)).filter(func(n): return n >= 30 and n <= 60)
+
+
+func _takt_fuer(fps: float) -> int:
+	for n in _takte():
+		if n <= fps * 1.1:
+			return n
+	return 0
+
+
+func _takt(n: int) -> void:
+	if n == gang:
+		return
+	gang = n
+	Engine.max_fps = main._fps_grenze(DisplayServer.screen_get_refresh_rate())
+
+
+func _takt_hoch() -> void:
+	if ruhig < warte:
+		return
+	ruhig = 0.0
+	seit_hoch = 0.0
+	var alle := _takte()
+	var i := alle.find(gang)
+	_takt(alle[i - 1] if i > 0 else 0)
+	_neu(-1.0)
 
 
 func _neu(ab: float) -> void:
@@ -88,7 +138,7 @@ func _neu(ab: float) -> void:
 	bilder = 0
 
 
-func _runter(viel: bool) -> void:
+func _runter(viel: bool, fps: float) -> void:
 	ruhig = 0.0
 	if seit_hoch < warte:  # der letzte Versuch nach oben war zu viel
 		warte = minf(warte * 4.0, RUHE_MAX)
@@ -97,9 +147,13 @@ func _runter(viel: bool) -> void:
 		if int(main.cfg.auto_q_hoch) == 1:
 			main.cfg.auto_q_hoch = 2
 		_setze(0 if viel else maxi(0, int(main.cfg.quality) - 1), 0)
+		return
 	elif int(main.cfg.spar) < AUFL.size() - 1:
 		_setze(int(main.cfg.quality), mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
-	elif viel and not main.cfg.auto_q and not gesagt:
+		return
+	else:
+		_takt(_takt_fuer(fps))
+	if viel and not main.cfg.auto_q and not gesagt:
 		gesagt = true
 		main.notify_local("Es ruckelt? Stell die Grafik in den Einstellungen auf Automatisch.")
 
@@ -163,9 +217,10 @@ func sicht() -> void:
 ## Was im Camp nebenher lebt, rechnet auf der einfachsten Stufe nur jedes zweite Bild (ganz unten jedes dritte), immer reihum. Nichts davon hat
 ## mit Laufen, Hacken oder Zielen zu tun.
 const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
-	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck",
+	"zonenleute", "museum", "faehig", "welt2", "welt3", "welt6", "waldneu", "waldzonen", "zonen", "spiel", "werkstatt", "flohmarkt", "tierfutter", "stammkunden"]  # Runde 212
 ## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
-const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck"]
+const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck", "museum", "flohmarkt", "stammkunden"]
 const CAMP_WEIT := 130.0
 
 
@@ -340,6 +395,21 @@ func selbsttest() -> Array:
 	waehlen(3)
 	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")
+	gang = 0
+	schirm_hz = 120.0
+	waehlen(3)
+	lauf.call(1.0 / 44.0, 20.0)
+	var takt := [gang, main._fps_grenze(120.0)]
+	lauf.call(1.0 / 40.0, 59.0)  # nach einer ruhigen Minute versucht er es schneller ...
+	takt.append(gang)
+	lauf.call(1.0 / 44.0, 9.0)   # ... und geht zurück, wenn es nicht reicht
+	takt.append(gang)
+	lauf.call(1.0 / 28.0, 9.0)
+	takt.append(gang)
+	if takt != [40, 40, 60, 40, 30]:
+		f.append("handytempo: Takt %s" % [takt])
+	schirm_hz = 0.0
+	gang = 0
 	main.cfg.merge(alt, true)
 	warte = RUHE
 	_neu(-8.0)

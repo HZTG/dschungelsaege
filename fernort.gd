@@ -5,16 +5,17 @@ extends "res://einfallort.gd"
 ##   Zone 19 fern_pilz.gd     ein Riesenpilz mit Schnupfen: kitzeln, dann niest er alle weg, und Lampen gehen an
 ##   Zone 20 fern_schafe.gd   vier Wolkenschafe ins Gehege treiben
 ##   Zone 21 fern_kranich.gd  zusammen einen Kranich falten: er fliegt los und zeigt einen geheimen Ort
+## Update 214 dazu: Zone 1 fern_tilda.gd (Tilda Tausendfuß und ihre Stiefel), Zone 3 fern_streit.gd (zwei Bäume streiten), Zone 5 fern_netz.gd (Trampolin-Netz), Zone 6 fern_domino.gd (das große Domino)
 ## Der Platz kommt wie bei einfallort.gd einmal vom Host (prog.fk_platz). Der Ort ist da, sobald die Zone offen ist, gebaut wird nur in der Nähe.
 ## Der Host entscheidet alles (req_tat -> tat). Bleibendes steht in prog.fern {art: {r: Runde, e: entdeckt, ...}}, jede Runde fängt es neu an.
 
-const FERNGLB := "res://models/fernort.glb"
 const SICHT := 130.0
 const FUND := 10.0            # x Holzwert, einmal je Runde
 const LOHN := 5.0             # x Holzwert, je Spieler einmal am Camp-Tag
 const RUF_NACH := 90.0        # so lange ist in der Zone sonst nichts mehr zu finden, dann meldet sich Lumi
 const RUF_SPAET := 600.0
 
+var glb := "res://models/fernort.glb"  # die Orte aus Update 214 haben ihre eigene Datei
 var art := ""
 var name_da := ""             # so heißt er, sobald ihn jemand gefunden hat
 var ruf := ""
@@ -152,6 +153,8 @@ func _process(delta: float) -> void:
 
 
 func _abbau() -> void:
+	if drin == null:
+		return
 	drin.queue_free()
 	drin = null
 	_blase = null
@@ -229,7 +232,7 @@ func fx_rpc(was: String, d: Array) -> void:
 
 func fern(mesh: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(FERNGLB, mesh)
+	mi.mesh = main.glb_mesh(glb, mesh)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.scale = Vector3.ONE * gr

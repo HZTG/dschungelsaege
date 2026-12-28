@@ -30,6 +30,7 @@ var schild: Label3D
 var noten := {}              # Nummer -> {n, streif}
 var buende: Array = []        # MultiMesh: alle Schläge, die Einsen
 var stern_t := 0.0
+var offen := false           # Runde 215: freie Stelle, alle vier Saiten leuchten und warten auf dich
 
 
 ## Runde 210: was sich nie einzeln bewegt, ist ein Modell. Vorher kostete die Bahn am Handy 80 Zeichen-Aufrufe
@@ -155,9 +156,9 @@ func bild(t: float, l: RefCounted, sch: PackedInt32Array, delta: float) -> void:
 		var haelt: bool = l != null and l.haelt.has(k)
 		blitz[k] = 0.55 if haelt else move_toward(blitz[k], 0.0, delta * 4.0)
 		knopf[k].position.y = lerpf(knopf[k].position.y, -0.055 if gedrueckt[k] or haelt else 0.0, minf(1.0, delta * 30.0))
-		strang[k].visible = blitz[k] > 0.02
+		strang[k].visible = blitz[k] > 0.02 or offen
 		var c: Color = FARBEN[k]
-		c.a = 0.55 * blitz[k]
+		c.a = maxf(0.55 * blitz[k], 0.2 + 0.1 * sin(t * 0.008 + k * 1.2) if offen else 0.0)
 		(strang[k].material_override as StandardMaterial3D).albedo_color = c
 	if l == null:
 		return
@@ -227,6 +228,19 @@ func _note(e: Array) -> Node3D:
 		st.position = Vector3(SAITE[e[1]], 0.02, 0)
 		n.add_child(st)
 	return n
+
+
+## Runde 215: beim freien Spielen fliegt der Ton als Scheibe zur Band
+func werfen(s: int) -> void:
+	var n := Node3D.new()
+	n.position = Vector3(SAITE[s], 0.05, -LINIE)
+	hals.add_child(n)
+	_teil(n, "Scheibe%d" % s, Vector3.ZERO)
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "position:z", -HINTEN - 1.2, 0.5)
+	tw.tween_property(n, "position:y", 1.1, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(n, "scale", Vector3.ONE * 0.3, 0.5)
+	tw.chain().tween_callback(n.queue_free)
 
 
 func _buende(t: float, sch: PackedInt32Array) -> void:

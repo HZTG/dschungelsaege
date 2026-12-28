@@ -1,4 +1,5 @@
 extends Node
+const FIGUREN := preload("res://figuren.gd")
 ## Update 125 Museum: ein offenes Steinhaus im Camp. Drei Sammlungen, alles sichtbar in der Welt:
 ## - Fossilien & Steine (Vitrine links) und Fundstücke (Vitrine rechts): beim Kurator oder an der Vitrine [E] spenden.
 ##   Jedes Stück liegt dann unter Glas, Lücken sind dunkle Schatten mit "???"-Schild.
@@ -307,6 +308,7 @@ func bauen() -> void:
 	(kurator.blase as Label3D).no_depth_test = true  # sonst steckt der Zylinder mitten im Satz
 	for i in 4:
 		var b := _figur("kunden", "Kunde%d" % [0, 1, 3, 4][i], GANG[i * 2], 0.0)
+		b["beine"] = FIGUREN.mit_beinen(b.k, "Kunde%d" % [0, 1, 3, 4][i])
 		b["ort"] = i * 2
 		b["ziel"] = GANG[i * 2]
 		b["warte"] = randf_range(1.0, 5.0)
@@ -536,8 +538,10 @@ func _besucher(delta: float) -> void:
 			n.position += schritt
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 6.0))
 			(b.k as Node3D).position.y = absf(sin(Time.get_ticks_msec() * 0.008)) * 0.05
+			FIGUREN.schritt(b.beine, Time.get_ticks_msec() * 0.008, 0.4)
 			continue
 		(b.k as Node3D).position.y = 0.0
+		FIGUREN.schritt(b.beine, 0.0, 0.0)
 		n.rotation.y = lerp_angle(n.rotation.y, float(b.blick), minf(1.0, delta * 3.0))
 		b.warte = float(b.warte) - delta
 		if b.warte <= 0.0:  # nächstes Stück anschauen

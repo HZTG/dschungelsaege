@@ -11,6 +11,8 @@ const Figuren := preload("res://figuren.gd")
 const ORT := Vector3(157, 0, 371)
 const RADIUS := 12.5
 const DREH := 0.5                         # Vorderseite (-Z) zum Thron und zum Waldweg
+const MAMA_RUFT := ["Krümel! KRÜMEL! Er hat immer Bananenschalen fallen lassen ...", "Krümel! Das Essen wird kalt! Es gibt Banane!", "Hast du ihn gesehen? So klein und so laut."]
+const WEINT := ["Buhuuu! Mamaaa!", "Schnief. Wo seid ihr denn alle?", "Meine Banane ist auch leer!"]
 const GLB := "res://models/affendorf.glb"
 const AB_ZONE := 4
 const HOLZ_N := 8
@@ -412,10 +414,14 @@ func _anim(delta: float, d: float) -> void:
 				if q() == 1 and e.freude <= 0.0:  # läuft auf und ab und ruft
 					n.position = MAMA + Vector3(sin(t * 0.8) * 1.3, 0, -1.6)
 					n.rotation.y = -PI / 2 * signf(cos(t * 0.8))
+					f.bein_l.rotation.x = sin(t * 8.0) * 0.6 * absf(cos(t * 0.8))
+					f.bein_r.rotation.x = -f.bein_l.rotation.x
 					f.arm_l.rotation = Vector3(2.4, 0, -0.35)
 					f.arm_r.rotation = Vector3(2.4, 0, 0.35)
 				else:  # schaukelt die Wiege
 					n.position = MAMA
+					f.bein_l.rotation.x = 0.0
+					f.bein_r.rotation.x = 0.0
 					n.rotation.y = lerp_angle(n.rotation.y, PI - 0.1, delta * 3.0)
 					f.arm_r.rotation = Vector3(0.9 + sin(t * 1.6) * 0.25, 0, 0)
 			"trudi":
@@ -431,8 +437,8 @@ func _anim(delta: float, d: float) -> void:
 			"kruemel":
 				f.k.position.y = absf(sin(ph * 6.0)) * 0.2
 				n.rotation.y = sin(ph * 0.6) * 1.2
-	if lp and main._flat(lp.global_position).distance_to(w(MAMA)) < 14.0 and q() == 1 and fmod(t, 9.0) < delta:
-		sagen("mama", "Krümel! KRÜMEL! Er hat immer Bananenschalen fallen lassen ...", 6.0)
+	if lp and main._flat(lp.global_position).distance_to(w(MAMA)) < 14.0 and q() == 1 and fmod(t, 13.0) < delta:
+		sagen("mama", MAMA_RUFT[int(t / 13.0) % MAMA_RUFT.size()], 6.0)
 
 
 ## Krümel sitzt weinend auf dem Stumpf, bis ihn jemand auf die Schultern nimmt
@@ -461,16 +467,16 @@ func _verlaufen_anim(delta: float, lp: Node3D) -> void:
 		return
 	n.global_position = verlaufen() + Vector3(0, 0.3, 0)
 	n.rotation.y = lerp_angle(n.rotation.y, main._yaw_to(n.global_position, lp.global_position), delta * 2.0)
-	f.arm_l.rotation = Vector3(2.35 + sin(t * 7.0) * 0.12, 0, -0.45)  # reibt sich die Augen
-	f.arm_r.rotation = Vector3(2.35 - sin(t * 7.0) * 0.12, 0, 0.45)
+	f.arm_l.rotation = Vector3(2.2 + sin(t * 7.0) * 0.12, 0, 0.42)  # reibt sich die Augen
+	f.arm_r.rotation = Vector3(2.2 - sin(t * 7.0) * 0.12, 0, -0.42)
 	f.kopf.rotation = Vector3(-0.3, sin(t * 7.0) * 0.08, 0)
 	f.k.position.y = absf(sin(t * 7.0)) * 0.03
 	wein_t -= delta
 	if wein_t <= 0.0 and main._flat(lp.global_position).distance_to(verlaufen()) < 50.0:
-		wein_t = randf_range(2.6, 4.2)
-		main.play_sfx("huhu", n.global_position + Vector3(0, 1, 0), 2.0, 1.9)
+		wein_t = randf_range(5.0, 8.0)
+		main.play_sfx("huhu", n.global_position + Vector3(0, 1, 0), -4.0, 1.9)
 		main.chips(n.global_position + Vector3(0, 0.75, 0), Color(0.5, 0.75, 1.0), 5)
-		sagen("kruemel", "Buhuuu! Mamaaa!", 2.0)
+		sagen("kruemel", WEINT[randi() % WEINT.size()], 2.6)
 
 
 # ---------------------------------------------------------------- Quatsch-Hüte auf den Köpfen

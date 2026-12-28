@@ -27,8 +27,12 @@ def stumpf(n):
 def augen(n, x, y, z, r, weiss=WEISS):
     for s in (-1, 1): kl(n, (s * x, y, z), r, weiss); kl(n, (s * x * .93, y + r * .72, z), r * .56, DUNKEL); kl(n, (s * x * .93 + r * .2, y + r * 1.16, z + r * .22), r * .16, WEISS)
 def mund(n, y, z, b=.1): R_(n, [(-b, y - .02, z + .03), (0, y, z - .02), (b, y - .02, z + .03)], [.014, .02, .014], DUNKEL, 5)
+def arm_ab(n, k):   # Runde 215: Alpha .75 = Arm. Hält sich das Tier die Ohren zu, versteckt der Shader ihn, und die Arme aus art/bandohren215.py kommen
+    for i in range(k, len(n.c)): n.c[i] = (*n.c[i][:3], .75)
 def arme(n, col, x=.3, z=.62, hand=None, hoch=.25, r=.09):
+    k = len(n.c)
     for s in (-1, 1): R_(n, [(s * x, .05, z), (s * (x + .2), .16, z + .03), (s * (x + .26), .24, z + hoch)], [r, r * .9, r * .8], col, 7); kl(n, (s * (x + .27), .25, z + hoch + .05), r * 1.15, hand or DUNKEL)
+    arm_ab(n, k)
 def fuesse(n, col, x=.17, y=.26, r=.12):
     for s in (-1, 1): R_(n, [(s * x, 0, .09), (s * x, y, .07)], [r, r * .8], col, 8)
 
@@ -51,10 +55,11 @@ def faultier(n):
     K(n, (0, .06, 1.02), .33, lambda p: hell(G if p.y > .16 else F, random.uniform(.94, 1.06)), .88)
     for s in (-1, 1): R_(n, [(s * .06, .34, 1.06), (s * .15, .34, 1.04), (s * .27, .24, .97)], [.05, .09, .04], M_, 7)
     augen(n, .13, .38, 1.05, .055); kl(n, (0, .4, .98), .07, DUNKEL, .7); mund(n, .37, .87, .13)
+    ab = len(n.c)
     for s in (-1, 1):   # lange Arme hängen am Ast über dem Kopf
         R_(n, [(s * .26, .02, .72), (s * .5, .06, .95), (s * .42, .1, 1.36), (s * .34, .1, 1.62)], [.12, .1, .09, .08], bunt(F, F2), 8)
         for k in (-1, 0, 1): R_(n, [(s * .34 + k * .05, .14, 1.62), (s * .34 + k * .05, .2, 1.76), (s * .34 + k * .05, .06, 1.84)], [.025, .022, .008], CREME, 4)
-    R_(n, [(-.72, .08, 1.74), (.75, .08, 1.68)], [.06, .05], HOLZ2, 7); bl(n, (.72, .08, 1.7), (.6, .2, .7), .34, .2, MOOS); bl(n, (-.7, .08, 1.74), (-.7, .1, .5), .3, .18, MOOS); fuesse(n, bunt(F2), .2)
+    R_(n, [(-.72, .08, 1.74), (.75, .08, 1.68)], [.06, .05], HOLZ2, 7); bl(n, (.72, .08, 1.7), (.6, .2, .7), .34, .2, MOOS); bl(n, (-.7, .08, 1.74), (-.7, .1, .5), .3, .18, MOOS); arm_ab(n, ab); fuesse(n, bunt(F2), .2)
 
 
 def fuchs(n):
@@ -85,8 +90,9 @@ def gorilla(n):
     K(n, (0, .1, 1.08), .3, lambda p: hell(H_ if p.y > .24 and p.z < H + 1.2 else S, random.uniform(.94, 1.06)), 1.05); K(n, (0, .3, .98), .17, bunt(H_, a=.96, b=1.04), .8, 9, 6)
     R_(n, [(-.2, .34, 1.19), (0, .39, 1.21), (.2, .34, 1.19)], [.05, .07, .05], S2, 7); augen(n, .1, .36, 1.11, .052); mund(n, .47, .95, .1)
     for s in (-1, 1): kl(n, (s * .05, .47, 1.02), .025, DUNKEL); kl(n, (s * .3, .06, 1.1), .08, H_)
+    ab = len(n.c)
     for s in (-1, 1): R_(n, [(s * .42, .02, .74), (s * .68, .14, .55), (s * .42, .44, .5 + .12 * s)], [.16, .15, .11], bunt(S, S2), 9); K(n, (s * .33, .5, .54 + .12 * s), .13, bunt(H_), 1.0, 8, 5)
-    fuesse(n, bunt(S2), .22, .28, .15)
+    arm_ab(n, ab); fuesse(n, bunt(S2), .22, .28, .15)
 
 
 def schlange(n):

@@ -219,7 +219,7 @@ func hindernis(z: int) -> String:
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.campfest.laeuft():
 		return "Im Camp wird gerade gefeiert. Danach kann der Wagen losfahren."
-	return ""
+	return fk.bandheld.mitten_drin()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -536,9 +536,13 @@ func uhr_() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+func faehrt_mit() -> bool:
+	return phase != "" and ich_id() in mit and wagen != null
+
+
 ## Aus player.gd: wer hinten sitzt, den bewegt der Wagen. Die Kamera bleibt frei
 func faehrt_mich(p, _delta: float) -> bool:
-	if phase == "" or not ich_id() in mit or wagen == null:
+	if not faehrt_mit():
 		return false
 	if cam_alt < 0.0 and p.spring:
 		cam_alt = p.spring.spring_length

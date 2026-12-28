@@ -32,19 +32,19 @@ func vorgruppe(k: int) -> int:
 
 
 func vor_name() -> String:
-	return str(fk.musikanten.LEUTE[vor_z][4]) if vor_z > 0 else ""
+	return fk.inselkonzert.vor_name() if vor_z < 0 else str(fk.musikanten.LEUTE[vor_z][4]) if vor_z > 0 else ""
 
 
 ## So lange dauert die Vorgruppe
 func vor_s() -> float:
-	return fk.konzert.VOR_S if vor_z == 0 else KOMMT_S + (load("res://musikanten/z%02d.ogg" % vor_z) as AudioStream).get_length() + 3.0
+	return fk.inselkonzert.VOR_S if vor_z < 0 else fk.konzert.VOR_S if vor_z == 0 else KOMMT_S + (load("res://musikanten/z%02d.ogg" % vor_z) as AudioStream).get_length() + 3.0
 
 
 ## konzert.stand(): eine neue Phase fängt an
 func stand(ph: String, k: int) -> void:
 	kap = k
 	if ph == "einlass" or alt == "" and ph != "":
-		vor_z = vorgruppe(k)
+		vor_z = -1 if fk.inselkonzert.an else vorgruppe(k)   # -1 = die Goldschnäbel
 	alt = ph
 	if headless:
 		return

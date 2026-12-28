@@ -14,6 +14,7 @@ const LP := preload("res://lagerplan.gd")
 const RONNY := Vector3(9.0, 0, 274.4)
 const FINE := Vector3(9.8, 0, 267.4)
 const FINE_ZONE := 4
+const Figuren := preload("res://figuren.gd")
 const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
 const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
 var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
@@ -36,6 +37,7 @@ var berta: MeshInstance3D
 var brote: Array = []
 var post_tukan: Label3D
 var opa: Node3D
+var opa_beine: Array = []
 var lampen: Array = []
 var markt: Array = []
 var pl_bass: Array = []
@@ -151,7 +153,7 @@ func _dorf() -> void:
 	post_tukan.modulate = Color(1, 0.9, 0.4)
 	opa = Node3D.new()
 	main.add_child(opa)
-	_part(opa, "Lampenopa", Vector3.ZERO)
+	opa_beine = Figuren.mit_beinen(_part(opa, "Lampenopa", Vector3.ZERO), "Lampenopa")
 	var ol := OmniLight3D.new()
 	ol.position = Vector3(0.3, 2.3, 0.1)
 	ol.light_color = Color(1, 0.75, 0.4)
@@ -241,11 +243,18 @@ func _opa_tick(t: float) -> void:
 		var k := mini(int(f), LAMPEN.size() - 1)
 		var von: Vector3 = ziel if k == 0 else LAMPEN[k - 1] + Vector3(0.8, 0, 0.8)
 		ziel = von.lerp(LAMPEN[k] + Vector3(0.8, 0, 0.8), clampf((f - k) * 1.4, 0.0, 1.0))
+	elif d >= 0.86 and d < 0.89:  # Feierabend: geht zu Berta zurück
+		ziel = (LAMPEN[-1] + Vector3(0.8, 0, 0.8)).lerp(ziel, (d - 0.86) / 0.03)
 	var alt := opa.position
 	opa.position = ziel
 	if alt.distance_to(ziel) > 0.001:
 		_schau(opa, ziel + (ziel - alt) * 10.0)
 		opa.get_child(0).position.y = absf(sin(t * 8.0)) * 0.05
+		opa.rotation.z = sin(t * 8.0) * 0.04
+		Figuren.schritt(opa_beine, t * 8.0, 0.55)
+	else:
+		opa.rotation.z = 0.0
+		Figuren.schritt(opa_beine, 0.0, 0.0)
 	(opa.get_meta("licht") as OmniLight3D).visible = main.day_time > 0.68 or main.day_time < 0.26
 
 

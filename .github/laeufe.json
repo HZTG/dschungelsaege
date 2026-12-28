@@ -1,1 +1,1 @@
-[{"name": "self", "bild": false, "minuten": 25, "args": "--host --port=7000 --selftest"}, {"name": "selfm", "bild": false, "minuten": 25, "args": "--host --port=7000 --selftest --mobile"}]
+[{"name":"mess","bild":true,"minuten":40,"args":"--host --port=7000 --shot --lowq --mobile --handymess --messort=camp_anfang,camp_spaet,camp_mitte"}]

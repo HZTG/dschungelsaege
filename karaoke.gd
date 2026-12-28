@@ -224,6 +224,9 @@ func req_start(i: int) -> void:
 	if main.band_pause():
 		main._tell(s, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
 		return
+	if fk.bandheld.mitten_drin() != "":
+		main._tell(s, fk.bandheld.mitten_drin())
+		return
 	punkte = []
 	uhr = 0.0
 	main.play_song_z.rpc(LIEDER[i].t, main.juke.SATZ.packen(als_lied(i)), main._pname(s), 0)
@@ -502,7 +505,7 @@ func _mikros() -> void:
 		if p == null:
 			continue
 		if not mikros.has(s):
-			mikros[s] = fk.teil(p.model, "band2", "Mikro", Vector3(0.1, 1.02, -0.42), 0.0, 0.32)
+			mikros[s] = fk.teil(p.model, "band2", "Mikro", Vector3(0.1, 1.02, -0.42) + p.vorn * 0.5, 0.0, 0.32)
 			mikros[s].rotation.x = 0.5
 		p.arm_r.rotation = Vector3(1.75, 0, -0.35)
 		var seit := (Time.get_ticks_msec() - int(stimm_ms.get(s, -9999))) / 1000.0

@@ -549,7 +549,7 @@ func _animieren(delta: float) -> void:
 					(p.beine[i] as Node3D).rotation.x = bein * (1.0 if i % 2 == 0 else -1.0)
 				p.sw.rotation.y = sin(t * 20.0) * 0.6
 				b.position.y = absf(sin(t * 18.0 * schnell)) * 0.06 if laeuft else 0.0
-				p.kopf.rotation.x = (0.35 + sin(t * 9.0) * 0.1) if v.st == AKTION or v.st == MAMPF else sin(t * 5.0) * 0.12
+				p.kopf.rotation.x = (-0.35 + sin(t * 9.0) * 0.1) if v.st == AKTION or v.st == MAMPF else sin(t * 5.0) * 0.12
 				v.log.rotation.x = -t * 5.0 if v.st == AKTION else 0.0
 			"bande":
 				var hops := absf(sin(t * 9.0 * schnell)) * 0.18
@@ -557,8 +557,8 @@ func _animieren(delta: float) -> void:
 				p.AffeBeinL.rotation.x = sin(t * 9.0) * 0.6
 				p.AffeBeinR.rotation.x = -sin(t * 9.0) * 0.6
 				if v.st == HIN:  # Polonaise: Hände nach vorn auf die Schultern des Vordermanns
-					p.AffeArmL.rotation = Vector3(-1.4, 0, 0)
-					p.AffeArmR.rotation = Vector3(-1.4, 0, 0)
+					p.AffeArmL.rotation = Vector3(1.4, 0, 0)
+					p.AffeArmR.rotation = Vector3(1.4, 0, 0)
 					b.rotation.z = sin(t * 4.5) * 0.15
 				elif v.log.visible:  # jonglieren: Arme hoch, Stamm dreht sich über dem Kopf
 					p.AffeArmL.rotation = Vector3(-2.9, 0, 0.3)

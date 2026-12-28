@@ -337,6 +337,8 @@ func _kind(delta: float) -> void:
 	kind.k.position.y = absf(sin(t * (11.0 if lauf else 7.0))) * (0.16 if lauf else (0.4 if stolz else 0.02))
 	kind.arm_l.rotation = Vector3(2.9, 0, -0.2) if traegt or stolz else Vector3(sin(t * 11.0) * 0.8 if lauf else 0.0, 0, -0.1)
 	kind.arm_r.rotation = Vector3(2.9, 0, 0.2) if traegt or stolz else Vector3(-sin(t * 11.0) * 0.8 if lauf else 0.0, 0, 0.1)
+	kind.bein_l.rotation.x = -sin(t * 11.0) * 0.8 if lauf else 0.0
+	kind.bein_r.rotation.x = -kind.bein_l.rotation.x
 	kind.sagt.visible = stolz
 
 
