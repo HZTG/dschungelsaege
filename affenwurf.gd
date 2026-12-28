@@ -319,8 +319,9 @@ func druck(an: bool) -> void:
 		uhr = 0.0
 	elif phase == "winkel" and uhr > 0.25:
 		req_treffer.rpc_id(1, kraft, pendel(uhr))
-		phase = "flug"  # wartet auf den Host
-		uhr = -5.0
+		if not multiplayer.is_server():
+			phase = "flug"  # wartet auf den Host
+			uhr = -5.0
 
 
 func malen(c: Control, g: Vector2) -> void:
@@ -360,6 +361,13 @@ func selbsttest() -> Array:
 	var geld: float = main.money
 	wer = ich_id()
 	name_ = main._pname(wer)
+	phase = "kraft"
+	for k in 2:
+		uhr = 0.9
+		druck(true)
+	if phase != "flug" or uhr < 0.0:  # der Host wartet nicht auf sich selbst
+		f.append("affenwurf: Fips fliegt beim Host nicht los")
+	phase = ""
 	for m in [30.0, 50.0, 40.0]:
 		weite = m
 		_gelandet()
