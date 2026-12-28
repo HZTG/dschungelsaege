@@ -9,7 +9,9 @@ const LEISER := -8.0
 const STUMM := -100.0
 const URTEIL := [["gut", "Gut"], ["laut", "Zu laut"], ["weg", "Weg damit"]]
 const NAMEN := {
-	"chop": "Axt trifft Holz", "crit": "Volltreffer", "fall": "Baum fällt", "creak": "Baum knarzt", "hk_holz": "Hieb: das Holz", "hk_axt": "Hieb: die Axt", "hk_kern": "Volltreffer im Kern",
+	"chop": "Axt trifft Holz", "crit": "Volltreffer", "fall": "Baum fällt", "creak": "Baum knarzt", "hk_holz": "Hieb: das Holz", "hk_axt": "Hieb: die Axt", "hk_kern": "Volltreffer im Kern", "pf": "Perfekter Treffer (jeder Baum anders)",
+	"br_mann": "Stimme: Mann", "br_frau": "Stimme: Frau", "br_hell": "Stimme: hell und fröhlich", "br_kind": "Stimme: Kind", "br_opa": "Stimme: Opa", "br_oma": "Stimme: Oma", "br_tief": "Stimme: tief", "br_brummig": "Stimme: brummig",
+	"br_hektisch": "Stimme: hektisch", "br_verschlafen": "Stimme: verschlafen", "br_affe": "Stimme: Affe", "br_tier": "Stimme: kleines Tier",
 	"hk_krach": "Holz kracht", "hk_aechz": "Baum ächzt", "hk_sturz": "Baum stürzt", "hk_rumms": "Baum schlägt auf", "hk_auf": "Stamm aufheben", "hk_punkt": "Schwachstelle getroffen", "hk_saege": "Kettensäge läuft",
 	"st_hng": "Sturer Baum strengt sich an", "st_hmpf": "Sturer Baum ist beleidigt", "st_ohh": "Sturer Baum fällt um", "st_gaehn": "Sturer Baum gähnt", "st_kicher": "Sturer Baum kichert", "st_wusch": "Sturer Baum weicht aus", "st_patsch": "Sturer Baum fängt die Axt",
 	"coin": "Münze", "buy": "Gekauft", "kasse": "Verkauft", "ping": "Hinweis", "pling": "Heller Hinweis", "perfekt": "Perfekt", "klingel": "Gewonnen", "funkeln": "Etwas Besonderes ist da", "fanfare": "Fanfare", "warnung": "Säge ist heiß", "ausruf": "Ausrufer", "bell": "Glocke", "glocke": "Große Glocke",

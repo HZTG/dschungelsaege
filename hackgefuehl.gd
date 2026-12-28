@@ -72,13 +72,11 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 	splitter(pos, aus, _rinde(baum, c), _innen(baum, c), crit)
 	if baum >= 0:
 		_spaene_legen(baum, aus, _innen(baum, c), 3 if crit else 2)
-	ton.hieb(pos, crit, lp, baum, 0.0)
 	if randf() < 0.08:
 		main._resin_drip(pos)
 	takt_n = perfekt
 	halt = 0.0 if ton.saege_in_hand() else (0.1 if crit else (0.08 if perfekt > 0 else 0.045)) * tempo
 	if perfekt > 0:
-		main.play_sfx("perfekt", pos, -7.0, main.COIN_SCALE[(perfekt - 1) % main.COIN_SCALE.size()])
 		_puste("mehl", pos, _innen(baum, c).lightened(0.25), aus + Vector3(0, 0.6, 0))
 		if baum >= 0 and perfekt % 3 == 0:  # Update 158: im Takt schwingt der ganze Baum mit, Laub rieselt
 			laub(main.tree_pos(baum) + Vector3(0, main.tree_h(baum), 0), main._tree_colors(baum)[1], main.tree_r(baum) * 2.0)
@@ -89,12 +87,12 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		krit_ms = jetzt
 		var stufe := mini(krit_n - 1, 7)
 		ring(pos + aus * 0.06, aus, KOMBO_FARBE[stufe / 2], 0.8 + 0.08 * stufe)
-		main.play_sfx("hk_punkt", pos, -5.0, main.COIN_SCALE[stufe])
 		if stau > 0.0:
 			zahl(pos + Vector3(0, 0.45, 0), ("KRITISCH! " if krit_n == 1 else "") + main.fmt(stau) + "!", KOMBO_FARBE[stufe / 2], 74 + 3 * stufe)
 	elif main.gh:  # Runde 212: gewöhnliche Treffer zeigen keine Zahl mehr, die Zahl ist etwas Besonderes
 		main.gh.probeschlag(pos)
 	stau = 0.0
+	ton.hieb(pos, crit, lp, baum, 0.0, perfekt, krit_n if crit else 0)
 	if lp:
 		lp.halt = halt
 		lp.stoss((1.25 if crit else (0.85 if perfekt > 0 else 0.7)) * tempo)
@@ -890,6 +888,12 @@ func selbsttest() -> Array:
 		f.append("hacken: Zonen-Tabellen %d %d %d" % [KL.HOLZ_VON.size(), TON.BETT.size(), main.ZONES.size()])
 	if TON.KLASSE.size() != main.TOOL_TIERS.size():
 		f.append("hacken: Axt-Klassen")
+	var gebacken: Dictionary = preload("res://klaenge/liste.gd").LISTE
+	for a in KL.HOLZ.size():  # Update 217
+		if int(gebacken.get("pf_%d" % a, 0)) < 5:
+			f.append("hacken: kein perfekter Treffer für Holzart %d" % a)
+	if ton.leiter(3, 8) > 1.4 or ton.leiter(4, 8) < 1.9 or ton.leiter(4, 0) != 1.0:
+		f.append("hacken: Leiter")
 	var klang := {}
 	for z in range(1, main.ZONES.size()):  # Update 158: jedes Holz klingt anders
 		var k := "%d %.2f" % [KL.HOLZ_VON[z], KL.TON_VON[z]]
