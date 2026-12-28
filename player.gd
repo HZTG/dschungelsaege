@@ -422,9 +422,10 @@ func kleiden(a: Dictionary) -> void:
 		umhang = null
 		netz_mi.Torso.material_override = null
 	var k := BAU.koerper(a)
-	if str(k) == bau_key:
+	var schluessel := "%s%s%s" % [k, BAU.L.wert(a, "um") > 0, BAU.L.wert(a, "ja") == 6]
+	if schluessel == bau_key:
 		return
-	bau_key = str(k)
+	bau_key = schluessel
 	bau = k
 	var ge := BAU.gelenke(k)
 	leg_l.position = ge.LegL
@@ -439,7 +440,7 @@ func kleiden(a: Dictionary) -> void:
 	name_label.get_parent().position.y = maxf(2.85, 2.85 * float(k.g))
 	for n in model.find_children("*", "Node3D", true, false):
 		if n.has_meta("rumpf_ort"):
-			n.position = BAU.rumpf(n.get_meta("rumpf_ort"), k)
+			n.position = _rumpf_ort(n.get_meta("rumpf_ort"))
 	if pivot and is_local():
 		pivot.position.y = auge_y() + ritt_y()
 
@@ -447,7 +448,17 @@ func kleiden(a: Dictionary) -> void:
 ## Etwas an den Rumpf hängen (Abzeichen, Tragetuch, Beutel): ort = Platz am normalen Körper, bei jedem Körperbau sitzt es richtig
 func am_rumpf(n: Node3D, ort: Vector3) -> void:
 	n.set_meta("rumpf_ort", ort)
-	n.position = BAU.rumpf(ort, bau)
+	n.position = _rumpf_ort(ort)
+
+
+## Unter dem Umhang schaut nichts heraus: was am Rücken hängt, hängt dann obendrauf, beim Poncho rundherum
+func _rumpf_ort(ort: Vector3) -> Vector3:
+	var o := BAU.rumpf(ort, bau)
+	if BAU.L.wert(aussehen, "ja") == 6:
+		o += Vector3(ort.x, 0, ort.z).normalized() * 0.13
+	if BAU.L.wert(aussehen, "um") > 0 and ort.z > 0.1:
+		o.z += 0.15
+	return o
 
 
 ## Arm auf einen Punkt vor dem normalen Bauch richten. Bei dickem Bauch rückt der Punkt mit nach vorn, der Arm wird etwas länger
