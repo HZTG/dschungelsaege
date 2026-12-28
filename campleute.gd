@@ -776,7 +776,7 @@ func posen() -> void:
 		fk.zeig_fenster(self, node.global_position)
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["l_brief", func():
-		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für Adrian.)"], "Im Umschlag: 120 Geld")
+		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für dich.)"], "Im Umschlag: 120 Geld")
 		ma.overlay_layer.visible = true
 		await get_tree().create_timer(1.2).timeout])
 	for i in 2:
