@@ -92,8 +92,8 @@ func _rolle(fort: Vector3) -> void:
 func _zug(art: String, von: float, bis: float, was: String, ri: Vector3, rast: Array) -> void:
 	var w: Dictionary = h[art]
 	var z: Vector3 = w.pos
-	for v in 5:  # möglichst ohne Baum im Weg
-		var q := stelle(w.pos, von, bis, 0.8, ri if v < 4 else Vector3.ZERO)
+	for v in 8:  # möglichst ohne Baum im Weg, zur Not ein kürzeres Stück
+		var q := stelle(w.pos, von * (1.0 - v * 0.1), bis * (1.0 - v * 0.1), 0.8, ri if v < 6 else Vector3.ZERO)
 		if q == Vector3.INF:
 			continue
 		z = q
@@ -266,7 +266,7 @@ func selbsttest() -> Array:
 			f.append("wildtiere: kein Platz für %s" % art)
 			continue
 		var weg_ := 0.0
-		for k in 25:  # an einer engen Stelle bleibt es auch einmal stehen
+		for k in 60:  # an einer engen Stelle bleibt es auch einmal stehen
 			if weg_ >= 2.0:
 				break
 			var a: Vector3 = h[art].pos
