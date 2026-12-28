@@ -8400,12 +8400,17 @@ func _server_tick(delta: float) -> void:
 	monkey_send_acc += delta
 	if monkey_send_acc >= 0.1:
 		monkey_send_acc = 0.0
+		var nr := PackedByteArray()
 		var pos := PackedVector3Array()
 		var st := PackedByteArray()
-		for m in monkeys:
+		for i in monkeys.size():
+			var m: Dictionary = monkeys[i]
+			if m.get("fern", false) and (uhr_takt + i) % 10 != 0:   # weit weg von allen: einmal pro Sekunde reicht (Handy als Gastgeber, vier Leute)
+				continue
+			nr.append(i)
 			pos.append(m.pos)
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
-		sync_monkeys.rpc(pos, st)
+		sync_monkeys.rpc(nr, pos, st)
 		uhr_takt += 1
 		if uhr_takt % 10 == 0:   # nicht nach Bildern zählen: zusammen mit dem Affen-Takt konnte das je nach Bildrate ausfallen
 			sync_time.rpc(day_time, zeit())
@@ -8545,9 +8550,11 @@ func _monkey_step(i: int, dt: float) -> void:
 
 
 @rpc("authority", "unreliable_ordered")
-func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
-	for i in mini(monkeys.size(), mini(pos.size(), st.size())):
-		var m: Dictionary = monkeys[i]
+func sync_monkeys(nr: PackedByteArray, pos: PackedVector3Array, st: PackedByteArray) -> void:
+	for i in mini(nr.size(), mini(pos.size(), st.size())):
+		if nr[i] >= monkeys.size():
+			continue
+		var m: Dictionary = monkeys[nr[i]]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
 			m.node.rotation.y = atan2(-to.x, -to.z) + wende

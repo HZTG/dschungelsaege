@@ -51,6 +51,7 @@ func _host() -> void:
 	main.day_time = 0.4
 	for k in main.baustellen.BAU:
 		main.prog.get_or_add("gebaut", {})[k] = 1
+	main.prog["spass169"] = {"da": ["tauziehen"], "t": 0.0}
 	main.beute.geben(1, {"id": 0, "m": 14, "s": 3, "z": STAMM_ZONE, "st": 2, "w": 1.0, "t": {"scharf": 0.1}}, Vector3.ZERO, "start", true)
 	main._send_team(0, "")
 	var ada: int = await _dazu("ada", "Ada", 1)
@@ -82,6 +83,14 @@ func _handy() -> int:
 	return 0
 
 
+## Der dritte: weder Ada noch das Handy (wer von den beiden "Ben" heißt, entscheidet, wer schneller war)
+func _ben() -> int:
+	for g in pid:
+		if g != _handy() and g != _nr("Ada") and main._player(g):
+			return g
+	return 0
+
+
 var _mobil := {}
 
 
@@ -107,7 +116,7 @@ func _alle_haben(item: String) -> int:
 func _schenken() -> void:
 	var s: Node = fk.team.schenken
 	var ada := _nr("Ada")
-	var ben := _nr("Ben")
+	var ben := _ben()
 	var cleo := _handy()
 	var ort: Vector3 = main._flat(main.CENTER) + Vector3(6, 0.3, 8)
 	await _tu([1, ada, ben, cleo], _weg(s), "req_schenken", [0, "", 0], ort)   # stellt nur alle zusammen
@@ -146,16 +155,16 @@ func _streiche() -> void:
 	var q: Node = fk.team.quatsch
 	var s: Node = q.streiche
 	var ada := _nr("Ada")
-	var ben := _nr("Ben")
+	var ben := _ben()
 	var cleo := _handy()
 	var ort: Vector3 = main._flat(main.CENTER) + Vector3(6, 0.3, 8)
 	await _tu([1, ada, ben, cleo], _weg(q), "req_quatsch", ["", 0], ort)
 	los.rpc_id(ada, _weg(q), "req_quatsch", ["enten", cleo], Vector3.INF)
 	los.rpc_id(ben, _weg(q), "req_quatsch", ["wolke", cleo], Vector3.INF)
 	await _tu([cleo], _weg(q), "req_quatsch", ["ballon", 1])
-	_pruef(s.an.size() == 2 and s.an.has(cleo) and s.an.get(1, {}).get("art", "") == "ballon", "zwei ärgern Cleo zugleich, einer kommt durch, Cleo ärgert den Gastgeber: %s" % [s.an.keys()])
-	for g in [ada, ben, cleo]:
-		var z = await _sieht(g, "[fk.team.quatsch.streiche.an.size(), fk.team.quatsch.streiche.an[%d].art, fk.team.quatsch.streiche.an[1].art]" % cleo)
+	_pruef(s.an.size() == 2 and s.an.has(cleo) and s.an.get(1, {}).get("art", "") == "ballon", "zwei ärgern Cleo zugleich, einer kommt durch, Cleo ärgert den Gastgeber: %s, Abstand %.1f und %.1f" % [s.an.keys(), main._player(ada).global_position.distance_to(main._player(cleo).global_position), main._player(ben).global_position.distance_to(main._player(cleo).global_position)])
+	for g in [ada, ben, cleo] if s.an.has(cleo) else []:
+		var z = await _sieht(g, "[fk.team.quatsch.streiche.an.size(), fk.team.quatsch.streiche.an[%d].art, fk.team.quatsch.streiche.an.get(1).art]" % cleo)
 		_pruef(z == [2, s.an[cleo].art, "ballon"], "%s sieht beide Streiche: %s" % [main._pname(g), z])
 	await _tu([cleo], _weg(q), "req_schuetteln")
 	_pruef(not s.an.has(cleo), "Cleo schüttelt ihn ab")
@@ -194,8 +203,8 @@ func _riese() -> void:
 	for g in alle.slice(1):
 		await _sieht(g, "set(\"hackt\", -1)")
 		_pruef(int(main.stats.get(main._pname(g), {}).get("boss", 0)) > 0, "%s hat mitgehackt" % main._pname(g))
-		var z = await _sieht(g, "not main.specials.has(%d) or main.specials[%d].hp <= 0.0" % [id, id])
-		_pruef(z == true, "auch bei %s ist er gefallen" % main._pname(g))
+		var z = await _sieht(g, "main.specials.get(%d, {\"hp\": 0.0}).hp <= 0.0" % id)
+		_pruef(z is bool and z, "auch bei %s ist er gefallen" % main._pname(g))
 
 
 ## Vier geben zugleich am Brett ab, der Lohn kommt einmal
@@ -237,7 +246,7 @@ func _tauziehen() -> void:
 func _bahn_und_kampf() -> void:
 	var b: Node = main.draussen.bahn
 	var ada := _nr("Ada")
-	var ben := _nr("Ben")
+	var ben := _ben()
 	var cleo := _handy()
 	var name_: String = main._pname(cleo)
 	main.unlocked_zone = 10
@@ -279,7 +288,7 @@ func _bahn_und_kampf() -> void:
 	await _bis("Cleo ist bereit", func(): return pid.has(cleo) and not main._player(cleo).laedt, 60.0)
 	await _warte(12.0)
 	_pruef(main._pname(cleo) == name_ and int(main.inv[cleo].get("stuhl", 0)) == stuehle, "sie heißt wie vorher und hat alles: %s, %d Stühle" % [main._pname(cleo), int(main.inv[cleo].get("stuhl", 0))])
-	var z = await _sieht(cleo, "[main.specials.has(%d), main.specials[%d].hp, main.unlocked_zone, fk.team.quatsch.aus(\"Ben\")]" % [id, id])
+	var z = await _sieht(cleo, "[main.specials.has(%d), main.specials[%d].hp, main.unlocked_zone, fk.team.quatsch.aus(\"%s\")]" % [id, id, main._pname(ben)])
 	_pruef(z is Array and z[0] and absf(z[1] - main.specials[id].hp) < 1.0 and z[2] == 11 and z[3], "sie sieht den angehackten Riesen und die offene Zone: %s" % [z])
 	if b.n > 0:
 		z = await _sieht(cleo, "[main.draussen.bahn.plaetze, main.draussen.bahn.s, main.draussen.bahn.v]")
@@ -317,6 +326,7 @@ func _schluss_zu_viert() -> void:
 	_pruef(d is Dictionary and absf(float(d.get("money", -1.0)) - geld) < maxf(1.0, geld * 0.01), "das Geld steht im Spielstand: %.1f" % geld)
 	var text := FileAccess.get_file_as_string(main.save_path)
 	_pruef(stand.keys().all(func(n): return ("\"%s\"" % n) in text), "alle drei stehen im Spielstand: %s" % [stand])
+	main.netzwelt.geht_gerade = false   # die Prüfung oben hat schon einmal Tschüss gesagt
 	_nach_oben()
 	main._show_menu("", true)
 	await _neues_menue()

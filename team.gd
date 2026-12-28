@@ -1343,6 +1343,40 @@ func posen() -> void:
 		main.holztafel.gehe("helfer")
 		main.holztafel.wer = "Fiete"
 		main.holztafel.fuellen(), 1.2)
+	bild.call("streiche", func():   # Update 214
+		var st: Node = quatsch.streiche
+		for i in 3:
+			hin.call(leute[i], welt(Vector3(-2.2 + 2.2 * i, 0, -7)), welt(Vector3(-2.2 + 2.2 * i, 0, -12)))
+		st.streich_fx(71, "ballon", 25.0, 0)
+		st.streich_fx(72, "wolke", 35.0, 0)
+		st.streich_fx(73, "enten", 50.0, 0)
+		main._pose(welt(Vector3(0.4, 0.4, -11.4)), welt(Vector3(0, 0, -7)), -0.05), 2.5)
+	bild.call("streich_zettel", func():
+		hin.call(leute[1], welt(Vector3(0, 0, -7)), welt(Vector3(0, 0, -12)))
+		quatsch.streiche.streich_fx(72, "zettel", 60.0, 2)
+		main._pose(welt(Vector3(0.6, 0.3, -4.0)), welt(Vector3(0, 0, -7)), 0.0))
+	bild.call("streich_blumen", func():
+		quatsch.streiche.streich_fx(71, "blumen", 40.0, 0)
+		main._pose(welt(Vector3(1.0, 0.4, -11.0)), welt(Vector3(0, 0, -8)), -0.15)
+		for i in 24:
+			hin.call(leute[0], welt(Vector3(-2.4 + 0.2 * i, 0, -8)), welt(Vector3(9, 0, -8)))
+			await get_tree().create_timer(0.08).timeout)
+	bild.call("fenster_streich", func():
+		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
+		main.my_inv = {"banane": 3}
+		auf_freund(71)
+		zeig("streich", main.local_player.position)
+		main.overlay_layer.visible = true)
+	bild.call("fenster_schenken", func():
+		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
+		main.my_inv = {"banane": 3, "stuhl": 2, "harz": 14, "kokos": 5, "leiter": 1}
+		main.carry[main._my_id()] = 3
+		schenken.auf(71)
+		main.overlay_layer.visible = true)
+	bild.call("fenster_rueckkehr", func():
+		fk.rueckkehr.gruss = {"weg": 26 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11, "w": 4}, "jetzt": {"b": 312, "z": 7, "l": 12, "w": 5}, "ohne": [["Mara", 214], ["Jonas", 61]], "anteil": 6, "punkte": 1}
+		main.open_overlay("fk_Rueckkehr")
+		main.overlay_layer.visible = true)
 	for a in OS.get_cmdline_user_args():  # --nur=griff,huckepack
 		if a.begins_with("--nur="):
 			var nur := a.substr(6).split(",")

@@ -723,6 +723,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			main.funktionen.zeigen.an("ping")  # Update 216: tippen = zeigen, halten = Sprüche
 
 
+var gesendet := []
+var steht := 0
+
+
 func _physics_process(delta: float) -> void:
 	var mp := multiplayer.multiplayer_peer
 	if mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -743,7 +747,12 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf))
+			var st := [position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf)]
+			steht += 1
+			if st != gesendet or steht >= 5:   # wer still steht, meldet sich nur viermal pro Sekunde
+				steht = 0
+				gesendet = st
+				callv("rpc", ["sync_state"] + st)
 	else:
 		if kipp_t < 1.0:
 			_kipp_schritt(delta)
