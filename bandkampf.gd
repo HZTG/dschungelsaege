@@ -64,8 +64,9 @@ static func stimmen(l: Dictionary) -> Array:
 	for i in N:
 		var best := -1
 		var hoch := -INF
-		for s in l:
-			var g: float = l[s][1] + (posmod(i * 7 + int(l[s][0]) * 5, 11) - 5) * 1.2
+		for k in l.size():   # der Geschmack ist gerecht verteilt: sind alle gleich gut, bekommt jeder gleich viele
+			var s: int = l.keys()[k]
+			var g: float = l[s][1] + 4.4 * cos(TAU * (float(k) / l.size() - (posmod(i * 5, N) + 0.5) / N))
 			if g > hoch:
 				hoch = g
 				best = l[s][0]
@@ -268,6 +269,7 @@ func selbsttest() -> Array:
 	main.prog.erase("bandkampf")
 	b.wer = {1: [0, 0, 1, 0], 78: [2, 1, 1, 0]}
 	modus = GEGEN
+	liste = {}   # Reste vom Test der Notenbahn
 	dazu(1, 95, 100, 60)
 	_process(0.1)
 	if liste.size() != 1:
