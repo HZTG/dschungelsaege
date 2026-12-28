@@ -395,12 +395,8 @@ func _kachel(r: Node, k: String) -> void:
 	b.toggle_mode = true
 	b.button_pressed = k == gewaehlt
 	b.tooltip_text = tr(main.ITEMS[k].name)
-	for z in ["normal", "hover", "pressed", "hover_pressed"]:
-		var sb: StyleBoxFlat = g.kachel_sb("card_max" if z.contains("pressed") else "card")
-		if z.contains("pressed"):
-			sb.border_color = g.GOLD
-			sb.set_border_width_all(5)
-		b.add_theme_stylebox_override(z, sb)
+	var an := k == gewaehlt
+	g.papier_knopf(b, "card_max" if an else "card", Color(0.45, 0.72, 0.25, float(an)), 5.0)
 	var t := TextureRect.new()
 	t.texture = main.icon_tex("item_" + k)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

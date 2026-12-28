@@ -577,12 +577,7 @@ func fill() -> void:
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.text = "In der Hand" if inhand else SELTEN[int(a.s)].n
 		b.add_theme_font_size_override("font_size", 16)
-		var sb: StyleBoxFlat = main.guistil.kachel_sb("card_max" if an else "card")
-		sb.border_color = SELTEN[int(a.s)].c.darkened(0.25)
-		sb.set_border_width_all(6 if an else 4)
-		sb.set_content_margin_all(8)
-		for st in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(st, sb)
+		main.guistil.papier_knopf(b, "card_max" if an else "card", SELTEN[int(a.s)].c.darkened(0.25), 6.0 if an else 4.0)
 		var aid := int(a.id)
 		b.pressed.connect(func():
 			tab_wahl = aid
@@ -601,8 +596,7 @@ func fill() -> void:
 			u.disabled = true
 			u.add_theme_color_override("icon_disabled_color", Color(0.12, 0.08, 0.05, 0.8))
 			u.add_theme_font_size_override("font_size", 16)
-			u.add_theme_color_override("font_disabled_color", Color(0.25, 0.17, 0.1))
-			u.add_theme_stylebox_override("disabled", main.guistil.kachel_sb("card_off"))
+			main.guistil.papier_knopf(u, "card_off")
 			grid.add_child(u)
 	var w := finde(me, tab_wahl)
 	if not w.is_empty():

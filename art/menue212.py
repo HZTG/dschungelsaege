@@ -1,5 +1,5 @@
 """Startmenü (Runde 212): geschnitztes Namensschild, Holzbretter für die Knöpfe und kleine Zeichen, alles aus Blender mit der Pixel-Maserung des Spiels.
-Aufruf: python art/menue212.py [schild brett zeichen] [--schnell]     (Blender-Python, Cycles)  ->  ui/menue_*.png"""
+Aufruf: python art/menue212.py [schild brett zeichen] [--schnell] [--nur=haus,sichern]     (Blender-Python, Cycles)  ->  ui/menue_*.png"""
 import bpy, math, os, random, sys
 import numpy as np
 from mathutils import Vector
@@ -299,7 +299,22 @@ def zeichen():
         platte([(-0.46, -0.93), (0.46, -0.93), (0.46, 0.8), (-0.46, 0.8)], 0.2, (0.1, 0), farbe((1, 0.8, 0.4), glut=0.6), 0, 0, -0.1)
         platte([(-0.46, -0.95), (0.16, -1.05), (0.16, 0.68), (-0.46, 0.8)], 0.2, (0.1, 0), farbe((0.72, 0.45, 0.2)), 0.05, 0, -0.35)
         nagel(0.1, -0.1, -0.5, farbe(EISEN), 0.09)
-    for n, f in (("los", los), ("welten", welten), ("freunde", freunde), ("tasten", tasten), ("einst", einst), ("update", update), ("ende", ende)):
+    def haus():
+        platte([(-0.62, -0.9), (0.62, -0.9), (0.62, 0.1), (-0.62, 0.1)], 0.5, (0, 0), maserung("w", (0.62, 0.38, 0.19), 1.6, 1.2, 4, 0, 14.0, 12), 0.05)
+        platte([(-0.98, 0.0), (0.98, 0.0), (0.9, 0.2), (0.0, 0.98), (-0.9, 0.2)], 0.7, (0, 0), farbe(MOOS), 0.08, 0, -0.15)
+        platte([(-0.2, -0.9), (0.2, -0.9), (0.2, -0.28), (-0.2, -0.28)], 0.2, (-0.22, 0), farbe((0.3, 0.17, 0.08)), 0.03, 0, -0.3)
+        platte([(-0.15, -0.16), (0.15, -0.16), (0.15, 0.16), (-0.15, 0.16)], 0.2, (0.3, -0.42), farbe((1, 0.8, 0.4), glut=0.6), 0.02, 0, -0.3)
+    def sichern():  # eine Truhe mit Schloss
+        platte([(-0.92, -0.8), (0.92, -0.8), (0.92, 0.12), (-0.92, 0.12)], 0.6, (0, 0), maserung("t", (0.62, 0.38, 0.19), 2.2, 1.2, 6, 1, 12.0, 12), 0.06)
+        platte([(-0.96, 0.12), (0.96, 0.12), (0.9, 0.5), (0.62, 0.76), (-0.62, 0.76), (-0.9, 0.5)], 0.7, (0, 0), maserung("d", (0.72, 0.45, 0.22), 2.2, 1.2, 8, 1, 12.0, 12), 0.06)
+        for x in (-0.6, 0.6):
+            platte([(-0.1, -0.82), (0.1, -0.82), (0.1, 0.78), (-0.1, 0.78)], 0.3, (x, 0), farbe(EISEN), 0.03, 0, -0.3)
+        platte([(-0.22, -0.26), (0.22, -0.26), (0.22, 0.2), (-0.22, 0.2)], 0.3, (0, 0.04), farbe(HONIG), 0.05, 0, -0.45)
+        nagel(0, 0.04, -0.65, farbe((0.2, 0.12, 0.05)), 0.08)
+    nur = [a for a in sys.argv[1:] if a.startswith("--nur=")]
+    for n, f in (("los", los), ("welten", welten), ("freunde", freunde), ("tasten", tasten), ("einst", einst), ("update", update), ("ende", ende), ("haus", haus), ("sichern", sichern)):
+        if nur and n not in nur[0][6:].split(","):
+            continue
         neu()
         f()
         bild("menue_z_" + n, -1.12, 1.12, -1.12, 1.12, 192, 0.12)

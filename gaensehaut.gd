@@ -224,12 +224,7 @@ func fill() -> void:
 		r.add_child(b)
 		var k: String = str(karten[i])
 		var mein := i == gezogen
-		var sb: StyleBoxFlat = g.kachel_sb("card_max" if mein else ("card_off" if gezogen >= 0 else "card"))
-		if mein:
-			sb.border_color = Color(1.0, 0.75, 0.15)
-			sb.set_border_width_all(7)
-		for st in ["normal", "hover", "pressed", "disabled"]:
-			b.add_theme_stylebox_override(st, sb)
+		g.papier_knopf(b, "card_max" if mein else ("card_off" if gezogen >= 0 else "card"), Color(1.0, 0.75, 0.15, float(mein)), 7.0)
 		var v := VBoxContainer.new()
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER

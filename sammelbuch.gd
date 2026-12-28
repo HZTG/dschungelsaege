@@ -4,7 +4,7 @@ extends "res://zielmodul.gd"
 ## Was drinsteht, sagt main.book_entries(). Die Bilder der Holzarten macht art/holzarten207.py (icons/ha_N.png).
 
 const FELD := 53.0
-const FELD_HANDY := 80.0      # main.FINGER_ENG
+const FELD_HANDY := 96.0      # main.FINGER
 const ABSTAND := 6
 const WO := {
 	"inseln": "Fahrt mit dem Floß hinter dem Mega-Baum übers Wasser. Das geht, wenn er gefallen ist.", "aussicht": "Steig im Dschungel-Dorf auf den Inseln ganz nach oben auf den Turm.",

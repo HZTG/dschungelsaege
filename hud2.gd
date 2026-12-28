@@ -547,7 +547,8 @@ func _ziel_tick() -> void:
 			code_lbl.offset_bottom = code_lbl.offset_top + 26
 	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
 	var bunt: bool = main.mobile and main.funktionen != null and main.funktionen.campmusik.ich >= 0  # Instrument: die bunten Felder brauchen den Platz
-	quests.modulate.a = 0.0 if tisch or bunt else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
+	var liste: bool = main.mobile and main.rangtafel != null and main.rangtafel.node != null and main.rangtafel._schaut()  # Rangliste: am Handy läge die Anzeige auf ihrem Rand
+	quests.modulate.a = 0.0 if tisch or bunt or liste else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
 	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos

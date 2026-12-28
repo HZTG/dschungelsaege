@@ -3,6 +3,7 @@ extends RefCounted
 ## Meldet je Bild, welche Schrift auf anderer Schrift liegt, halb verdeckt ist, abgeschnitten wird oder aus dem Bild läuft:
 ## FORM bild | was | auf welchen Formen. --formen=1280x720,3440x1440 nur diese. --formfoto: ein Bild je Form.
 
+const HOLZ := preload("res://holzsb.gd")
 const FORMEN := {  # Name -> [Größe, Einstellung Anzeigen, Einstellung Fenster]
 	"1280x720": [Vector2i(1280, 720), 1.0, 1.0], "1280x800": [Vector2i(1280, 800), 1.0, 1.0], "1366x768": [Vector2i(1366, 768), 1.0, 1.0],
 	"1920x1080": [Vector2i(1920, 1080), 1.0, 1.0], "1920x1200": [Vector2i(1920, 1200), 1.0, 1.0], "2560x1080": [Vector2i(2560, 1080), 1.0, 1.0],
@@ -185,7 +186,7 @@ func _control(c: Control, t: Transform2D, r: Rect2, o: Array, a: float, clip: Re
 		sb = c.get_theme_stylebox("panel")
 	elif c is Button and not c.flat:
 		sb = c.get_theme_stylebox("normal")
-	if sb is StyleBoxFlat and sb.bg_color.a * a > 0.75 and sb.draw_center or sb is StyleBoxTexture and a > 0.75 or c is ColorRect and c.color.a * a > 0.75 and c.material == null:
+	if sb is StyleBoxFlat and sb.bg_color.a * a > 0.75 and sb.draw_center or (sb is StyleBoxTexture or sb is HOLZ) and a > 0.75 or c is ColorRect and c.color.a * a > 0.75 and c.material == null:
 		var q2 := r.intersection(clip)
 		if q2.has_area():
 			decken.append({"r": q2, "o": o, "n": name.right(60)})
