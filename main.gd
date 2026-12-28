@@ -21866,7 +21866,7 @@ func _fill_wappen() -> void:
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(130, 104)
+		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(120, 88)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)

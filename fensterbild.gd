@@ -540,6 +540,9 @@ static func pruefen(m: Node, name: String) -> void:
 			f.append("klein %d '%s'" % [g, kurz])
 		if t.to_lower().contains("ue") or t.contains("ae") or t.contains("oe"):
 			f.append("umlaut? '%s'" % t.replace("\n", " ").left(60))
+		if (c is Label and c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING or c is Button and (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING)) \
+				and c.get_theme_font("font").get_string_size(c.tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > c.size.x + 1.0:
+			f.append("gekürzt '%s'" % kurz)
 		if c is RichTextLabel and c.get_content_height() > c.size.y + 2:
 			f.append("abgeschnitten '%s'" % kurz)
 		var cr: Rect2 = c.get_global_rect()
