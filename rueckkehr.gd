@@ -377,7 +377,7 @@ func _tag_gruss(weg: int) -> Dictionary:
 	var g: Dictionary = main.prog.get("tagesgabe", {})
 	if weg < TAG_AB_S or str(g.get("tag", "")) != main._today() or not main.ITEMS.has(str(g.get("ding", ""))):
 		return {}
-	var l: Array = main.prog.get("hw", []).map(func(h): return str(h.n))
+	var l: Array = main.prog.get("hw", []).map(func(h): return [str(h.n), int(h.get("k", 0))])
 	l.shuffle()
 	return {"helfer": l.slice(0, 3), "geld": float(g.get("geld", 0.0)), "ding": g.ding, "n": int(g.n), "serie": int(main.prog.get("streak", 1))}
 
@@ -471,8 +471,8 @@ func _empfang_kachel(ob: Control, titel: String, text: String) -> void:
 	var buehne: Array = [] if headless else _bild(v, hf)
 	var l: Label = g._label(v, titel + " " + text, 19, g.INK, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for nm in hf:
-		g.absatz(v, tr(fk.marotten.ALLEIN.get(nm, "%s hat das Feuer gehütet.")) % g.roh(nm))
+	if not hf.is_empty():
+		g.absatz(v, "\n".join(hf.map(func(h): return tr(fk.marotten.ALLEIN.get(h[0], "%s hat das Feuer gehütet.")) % g.roh(h[0]))))
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(r)
@@ -501,7 +501,7 @@ func _auf_text(v: Control, s: String) -> void:
 func _bild(v: VBoxContainer, hf: Array) -> Array:
 	var c := SubViewportContainer.new()
 	c.stretch = true
-	c.custom_minimum_size = Vector2(0, 190)
+	c.custom_minimum_size = Vector2(0, 160)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(c)
 	var vp := SubViewport.new()
@@ -510,9 +510,9 @@ func _bild(v: VBoxContainer, hf: Array) -> Array:
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	c.add_child(vp)
 	var cam := Camera3D.new()
-	cam.fov = 26.0
+	cam.fov = 19.0
 	cam.position = Vector3(0, 1.35, -7.2)
-	cam.rotation = Vector3(-0.06, PI, 0)
+	cam.rotation = Vector3(-0.035, PI, 0)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0, 0, 0, 0)
@@ -526,14 +526,10 @@ func _bild(v: VBoxContainer, hf: Array) -> Array:
 	vp.add_child(li)
 	var figs := []
 	for i in hf.size():
-		var art := 0
-		for h in main.prog.get("hw", []):
-			if str(h.n) == hf[i]:
-				art = int(h.k)
-		var n: Node3D = main._make_helper(clampi(art, 0, main.HELPERS.size() - 1))
+		var n: Node3D = main._make_helper(clampi(int(hf[i][1]), 0, main.HELPERS.size() - 1))
 		vp.add_child(n)
-		n.position = Vector3([-1.5, 1.5, -3.0][i], 0, 0.6)
-		var m: Node3D = fk.marotten.dran(n, hf[i])
+		n.position = Vector3([-1.6, 1.6, -3.2][i], 0, 0.6)
+		var m: Node3D = fk.marotten.dran(n, hf[i][0])
 		if m and m.top_level:  # die Ente sitzt hier daneben
 			m.top_level = false
 			m.position = Vector3(0.8, 0, -0.2)
@@ -897,8 +893,7 @@ func posen() -> void:
 		main.open_overlay("fk_Rueckkehr")])
 	for auf_ in 2:
 		main.shot_posen.append(["ziel_tag_%d" % auf_, func():
-			main.prog["hw"] = [{"n": "Gustav", "k": 0}, {"n": "Ede", "k": 2}, {"n": "Frieda", "k": 1}].map(func(h): return main.prog.hw[0].merged(h, true) if not main.prog.get("hw", []).is_empty() else h)
-			gruss = {"weg": 26 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}, "helfer": ["Gustav", "Ede", "Frieda"], "geld": 1250.0, "ding": "melone", "n": 1, "serie": 3}
+			gruss = {"weg": 26 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}, "helfer": [["Gustav", 0], ["Ede", 2], ["Frieda", 1]], "geld": 1250.0, "ding": "melone", "n": 1, "serie": 3}
 			mehr = false
 			ausgepackt = auf_ == 1
 			main.open_overlay("fk_Rueckkehr")])

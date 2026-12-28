@@ -879,6 +879,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schattenzwei":  # Update 213: Schattentheater zu dritt
+			var tz: Node = load("res://schatten_zweit.gd").new()
+			tz.main = self
+			add_child(tz)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self

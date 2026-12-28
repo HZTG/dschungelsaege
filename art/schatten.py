@@ -201,7 +201,7 @@ if __name__ == "__main__":
                 W.paste(bild(n, a, t, 1.25), (j*400, i*225))
             ImageDraw.Draw(W).text((5, i*225+5), n, fill=120)
         W.save(sys.argv[1] + "/schatten.png"); sys.exit()
-    r = lambda p: "PackedVector2Array([%s])" % ", ".join("%g, %g" % (round(x, 1), round(y, 1)) for x, y in p)
+    r = lambda p: "PackedVector2Array([%s])" % ", ".join("Vector2(%g, %g)" % (round(x, 1), round(y, 1)) for x, y in p)
     def aus(g):
         return "[%s]" % ", ".join(r(list(p.simplify(.35).exterior.coords)[:-1]) for p in polys(g))
     z = ["extends RefCounted", "## Handschatten fürs Schattentheater (schattentheater.gd). Geschrieben von art/schatten.py, nicht von Hand ändern.",
@@ -214,7 +214,7 @@ if __name__ == "__main__":
             z.append("\t\t[%s, %s, Vector2(%g, %g), %d, %g, Vector3(%g, %g, %g), Vector2(%g, %g)]," % (aus(q["f"]), aus(MultiPolygon(l)) if l else "[]", *q["d"], q["e"], q["w"], *q["i"], *q["s"]))
         z.append("\t],")
     z += ["}", ""]
-    open(hier + "schattenfiguren.gd", "w").write("\n".join(z).replace("Vector2Array([", "Vector2Array(["))
+    open(hier + "schattenfiguren.gd", "w").write("\n".join(z))
     for n in FIG:  # Bild für Knöpfe und Wünsche: dunkler Schatten auf warmem Rund
         s = bild(n, .35, .3, 1.0, 230, 230, (0, 8), 255, 0, .6).resize((112, 112), Image.LANCZOS)
         m = Image.new("L", (512, 512), 0); ImageDraw.Draw(m).ellipse((8, 8, 504, 504), fill=255); m = m.resize((128, 128), Image.LANCZOS)
