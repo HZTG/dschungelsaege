@@ -427,6 +427,7 @@ func zeig(s: String) -> void:
 		_leer(seiten.umzug)
 		preload("res://umzug.gd").seite(main, seiten.umzug)
 	if s == "freunde":
+		main.einladen.von_selbst()
 		_freunde_neu()
 		main.einladen.nachsehen()
 		if main.ip_edit.text == "" and not main.mobile:  # am Handy würde das Lesen eine Warnung zeigen
@@ -959,6 +960,7 @@ func _freunde(v: VBoxContainer) -> void:
 	netz_hilfe.custom_minimum_size = Vector2(340, 0)
 	netz_hilfe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	netz_knopf = _knopf(netz_zeile, "", 20, 58, func():
+		m.einladen.gewaehlt = true
 		m.einladen.internet(m.einladen.netz == null)
 		_freunde_neu()
 		m.einladen.nachsehen())
@@ -1059,7 +1061,7 @@ func _eigener_code() -> void:
 	var an: bool = main.einladen.netz != null
 	netz_zeile.visible = platz
 	netz_knopf.text = "Über das Internet: an" if an else "Über das Internet: aus"
-	netz_hilfe.text = "Zum Ausprobieren: Ihr müsst es beide anhaben. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse." if an else "Klappt es nicht? Macht beide diesen Schalter an."
+	netz_hilfe.text = "So findet ihr euch von überall. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse." if an else "Jetzt findet ihr euch nur zu Hause im selben WLAN. Für überall schaltet das an."
 	eigen_hilfe.text = ("Starte deine Welt und schick deinem Freund den Code." if main.einladen.netz else "Schick ihn deinen Freunden.") if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
 
 
