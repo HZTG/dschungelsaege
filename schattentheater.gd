@@ -49,11 +49,11 @@ const STUECKE := [
 		["haus", "Ihm war nur kalt am Kopf. Da mussten alle lachen. Lass den Affen klatschen und kratzen!", "affe", "opa", 5]]],
 ]
 const SITZ := [Vector3(-2.7, 0, -2.0), Vector3(-1.2, 0, -2.0), Vector3(1.25, 0, -2.0), Vector3(2.65, 0, -2.0), Vector3(-1.9, 0, -4.0), Vector3(2.0, 0, -4.0)]
-const GAST := [["holz", 2, "Hut_pflanzer"], ["affe", 0, "Hut_spaeher"], ["holz", 4, "Hut_saeger"], ["holz", 7, "Hut_koehler"], ["holz", 1, "Hut_fahrer"], ["affe", 0, ""]]
+const GAST := [["affe", 0, "Hut_spaeher"], ["holz", 2, "Hut_pflanzer"], ["holz", 4, "Hut_saeger"], ["holz", 7, "Hut_koehler"], ["holz", 1, "Hut_fahrer"], ["affe", 0, ""]]
 const GEH := 1.9
 const BANK_H := 0.53
 const LACHEN := ["Hihihi!", "Hahaha! Noch einmal!", "Ich kann nicht mehr!", "Hast du das gesehen?"]
-const KAMERA := Vector3(0, 3.5, -5.9)   # so hoch, dass die Köpfe der ersten Reihe unter der Leinwand bleiben
+const KAMERA := Vector3(0, 3.8, -5.9)   # so hoch, dass die Köpfe der ersten Reihe unter der Leinwand bleiben
 const BLICK := Vector3(0, 2.3, 1.4)
 const STEHT := [Vector3(-0.85, 0.05, 3.1), Vector3(0.85, 0.05, 3.1)]
 const VOR := Vector3(0, 1.4, 1.2)
@@ -373,16 +373,16 @@ func _licht(delta: float) -> void:
 	stoff.set_shader_parameter("weich", Vector3(_weich(hand[0].g), _weich(hand[1].g), 0.004))
 	licht.visible = hell > 0.02
 	licht.light_energy = 1.1 * hell * fl * (0.35 if main.day_time > 0.25 and main.day_time < 0.7 else 1.0)
-	var zu := 0.0 if an and Time.get_ticks_msec() > zu_bis else 1.0
-	vorhang_ist = move_toward(vorhang_ist, zu, delta * 1.7)
-	var b := lerpf(0.09, 0.985, smoothstep(0.0, 1.0, vorhang_ist))
-	for s in 2:
-		vorhang[s].scale.x = b * (1.0 if s == 0 else -1.0)
 	var art := "wald" if not jemand() else ""
 	if st.m != "frei":
 		art = STUECKE[int(st.s)][2][int(st.z)][0]
 	if art != kulisse_art and (vorhang_ist > 0.9 or st.m == "frei"):
 		kulisse_art = art
+	var zu := 0.0 if an and Time.get_ticks_msec() > zu_bis and art == kulisse_art else 1.0   # erst auf, wenn das neue Bild hängt
+	vorhang_ist = move_toward(vorhang_ist, zu, delta * 1.7)
+	var b := lerpf(0.09, 0.985, smoothstep(0.0, 1.0, vorhang_ist))
+	for s in 2:
+		vorhang[s].scale.x = b * (1.0 if s == 0 else -1.0)
 	kulisse.queue_redraw()
 
 
@@ -936,7 +936,8 @@ func stand(neu: Dictionary) -> void:
 		elif st.m == "ende":
 			pino_sagt(tr(STUECKE[int(st.s)][1]), 6.5)
 		elif st.m == "stueck":
-			pino_sagt(tr(STUECKE[int(st.s)][2][int(st.z)][1]), 7.0)
+			if not spiele:   # wer spielt, liest es oben auf der Tafel
+				pino_sagt(tr(STUECKE[int(st.s)][2][int(st.z)][1]), 7.0)
 	if int(st.w) >= 0 and int(alt.w) != int(st.w):
 		_sagt(int(st.wv), tr("Ich möchte so gern %s sehen!") % tr(FIGUR[REIHE[int(st.w)]][0]), 6.0)
 		main.play_sfx("ausruf", node.global_position, -8.0, 1.2)
@@ -1053,6 +1054,8 @@ func _sagt(i: int, text: String, sek: float) -> void:
 		return
 	for l in leute:
 		l.blase.visible = false
+	if spiele:
+		i = 1 + i % 2   # nur die zwei in der Mitte sieht man von hier
 	redner = i
 	rede_t = sek
 	leute[i].blase.text = text
@@ -1217,7 +1220,7 @@ func posen() -> void:
 			figur_waehlen(REIHE.find(z[2]))
 			ziel = Vector2(-48, 14)
 			hand[0].zg = 1.0
-			await warte.call(2.6)
+			await warte.call(3.2)
 			drueckt = true
 			await warte.call(0.3)
 			drueckt = false])
