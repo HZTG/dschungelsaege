@@ -898,6 +898,8 @@ func selbsttest() -> Array:
 	probe.main = main
 	if probe.leiter(3, 8) > 1.4 or probe.leiter(4, 8) < 1.9 or probe.leiter(4, 0) != 1.0:
 		f.append("hacken: Leiter")
+	if TON.saege_laut(true, true, true, 0.0) != [-60.0, -60.0, -11.0] or TON.saege_laut(false, false, false, 0.0).max() > -60.0 or not (TON.saege_dreh(0.0) < 0.85 and TON.saege_dreh(1.0) > 1.05):
+		f.append("hacken: Kettensäge")
 	probe.free()
 	var wald := preload("res://waldmusik.gd").new()
 	wald.main = main
