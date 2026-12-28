@@ -47,6 +47,7 @@ var main: Node
 var finger := {}            # Finger -> {"art": "joy"|"knopf"|"blick", "b": Knopf}
 var knoepfe: Array = []     # was gerade zu sehen ist
 var gehalten := {}          # Knöpfe, die an bleiben (Schleichen, Lupe, Namen)
+var rufen := false          # Update 216: dort stehen gerade die Sprüche (zeigen.gd)
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
@@ -211,7 +212,9 @@ func _oben(platz: int) -> Vector2:
 func _spiel() -> Array:
 	var m = main
 	var w: int = m.hotbar.wahl
-	var kn_mehr := _k("mehr", "ro", _oben(1), 36, "Mehr", "kn_mehr", {"tu": func(): mehr = not mehr, "hell": mehr})
+	var kn_mehr := _k("mehr", "ro", _oben(1), 36, "Mehr", "kn_mehr", {"tu": func():
+		mehr = not mehr
+		rufen = false, "hell": mehr})
 	if mehr:
 		return _mehr() + [kn_mehr]
 	var z: Array = m.interact.ziel
@@ -229,6 +232,8 @@ func _spiel() -> Array:
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]
 	if _eigene_kamera():  # am Steuer rutschte die Kamera damit in die eigene Figur
 		l.pop_back()
+	if m.players_node.get_child_count() > 1:  # Update 216: zeigen und kurze Sprüche, sobald Freunde da sind
+		l.append(_k("rufen", "ro", _oben(5), 36, "Rufen", "f_sprechen", {"tu": rufen_auf}))
 	l[0]["hell"] = m.local_player.weiter
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
 		l.append(_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
@@ -425,12 +430,18 @@ func lp_reittiere() -> Array:
 
 
 ## Alles, was man seltener braucht, als große Kacheln auf einem Brett in der Mitte
+func rufen_auf() -> void:
+	set_deferred("mehr", true)  # die Kachel im Feld "Mehr" macht es gleich zu
+	set_deferred("rufen", true)
+
+
 func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
 		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
 		["Notizbuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
+	k.append(["Rufen", "f_sprechen", {"tu": rufen_auf}])
 	k.append(["Was ist das?", "eck_unbekannt", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
@@ -443,6 +454,8 @@ func _mehr() -> Array:
 		k.append(["Code", "f_brief", {"act": "copy_ip"}])
 	if m.tutor and not m.tutor.fertig():
 		k.append(["Überspringen", "fee", {"act": "tut_skip"}])
+	if rufen:
+		k = m.funktionen.zeigen.kacheln()
 	var l := []
 	var spalten := 6
 	var brett := _mehr_brett(k.size())

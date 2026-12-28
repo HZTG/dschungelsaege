@@ -680,6 +680,8 @@ func pose(p: Node3D) -> void:
 	match str(d.art):
 		"hand":
 			_hand_pose(p, d, t)
+		"fn":  # Update 216: eigene Haltung (tier216.pose_an)
+			d.f.call(p, t)
 		"freude":
 			if t > 0.0:
 				_freude_pose(p, int(d.v), t)

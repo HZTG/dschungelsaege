@@ -1077,7 +1077,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("weltkarte"):
 		open_overlay("" if overlay_kind == "weltkarte" else "weltkarte")
 	elif event.is_action_pressed("team"):
-		open_overlay("" if overlay_kind == "team" else "team")
+		if overlay_kind == "" and not mobile and funktionen and local_player and local_player._playing():
+			funktionen.zeigen.an("team")  # Update 216: tippen = Team-Fenster, halten = Sprüche
+		else:
+			open_overlay("" if overlay_kind == "team" else "team")
 	elif event.is_action_pressed("juwelen") and juwelen:
 		juwelen.umschalten()
 	elif event.is_action_pressed("holztafel") and holztafel:
@@ -1423,7 +1426,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (funktionen.waschbaer.extra_platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (draussen.klima.extra_platz() if draussen else 0)
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (funktionen.kapimehr.platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (funktionen.waschbaer.extra_platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (draussen.klima.extra_platz() if draussen else 0)
 
 
 func bag_price() -> float:
@@ -4317,6 +4320,8 @@ func ping_fx(peer: int, pos: Vector3, text: String) -> void:
 	if funktionen and peer != 0:
 		funktionen.team.quatsch.zeige(peer, pos)
 	marke(pos, text, _pname(peer) if peer != 0 else "")
+	if funktionen and peer != 0:
+		funktionen.zeigen.leuchte(pos)
 	if funktionen and peer == 0 and text.begins_with("SCHATZ"):
 		funktionen.wegvogel.zeig(pos)
 
@@ -11043,8 +11048,8 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Zeigen (halten: Sprüche)"], ["photo", "Foto"],
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
@@ -19225,7 +19230,8 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 # ---------------------------------------------------------------- v27 Zusammen spielen
 
 const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"],
-	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"]]  # Update 69  # Update 41: Tanz-Emotes
+	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"],
+	["Hilfe!", "wink"], ["Ja!", "jump"], ["Nein!", "nein"], ["Super gemacht!", "jubel"], ["Achtung!", "zeig"], ["Wartet auf mich!", "wink"], ["Ab ins Camp!", "zeig"]]  # Update 216: für das Rad (zeigen.gd)  # Update 69  # Update 41: Tanz-Emotes
 const DANCES := ["tanz", "gitarre", "polka"]
 const ERFOLGE := [
 	["baum1", "Erster Baum", "Fällt euren ersten Baum."],
@@ -19565,6 +19571,8 @@ func emote_fx(peer: int, i: int) -> void:
 	p.emote_t = 6.0 if p.emote_kind in DANCES else 2.2
 	if DisplayServer.get_name() == "headless":
 		return
+	if funktionen:
+		funktionen.zeigen.ruf(p, i)
 	var old := p.get_node_or_null("Emote")
 	if old:
 		old.queue_free()
@@ -22739,6 +22747,8 @@ func ride_done() -> void:
 		draussen.spaet.fahrt_ende()  # Update 149
 	elif ride_kind == "pilz":
 		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
+	elif ride_kind == "otter":
+		funktionen.otterbach.fahrt_ende()  # Update 216
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):

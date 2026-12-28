@@ -43,6 +43,7 @@ const BILD := {
 	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "Kugelbahn": "sb_kugel", "WolkenMaschine": "sb_wolke", "Nussknacker": "sb_nuss", "SeifenWanne": "sb_seife", "SpiegelHaus": "sb_spiegel", "MiniCamp": "sb_mini", "Spieluhr": "sb_uhr", "RiesenElefant": "wd_elefant",
 	"BilderWand": "helfer0", "ZettelBrett": "f_brief", "TeamBrett": "ht_tafel", "Kreidetafel": "u_zeit", "Aufgaben": "auftrag", "TippsPult": "f_buch", "Kartentisch": "ht_karte", "RitzTafel": "f_schnitzen", "VorherHeute": "ht_foto",
 	"Schaukasten": "fund_laterne", "Lesepult": "item_seite", "Erinnerungstruhe": "ein_truhe", "Post": "f_brief", "SuchPfahl": "fund_kompass", "Farbtoepfe": "f_wappen", "Radio": "radio", "Ente": "item_ente", "RundenChor": "mu_floete",
+	"KapiKarren": "au_muehle2", "AffenWurf": "affe", "WackelTurm": "au_muehle3", "SchneckenRennen": "u_ziel", "TukanPost": "f_brief", "FotoRaetsel": "kn_lupe",
 	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum", "ErinnerungsEcke": "fund_kompass", "EntdeckerWand": "kn_lupe",
 }
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
@@ -54,6 +55,7 @@ const WOZU := {"BilderWand": "Bilder von allen, die hier mitgemacht haben", "Zet
 	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
+	"KapiKarren": "Dein Kapi zieht damit mehr Holz", "AffenWurf": "Wer wirft Affe Fips am weitesten?", "WackelTurm": "Stämme stapeln, bis er umfällt", "SchneckenRennen": "Sehr langsam und sehr spannend", "TukanPost": "Paule bringt Nachrichten, fast richtig", "FotoRaetsel": "Wer findet den Ort auf dem Bild?",
 	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
 
 var baum: Node3D

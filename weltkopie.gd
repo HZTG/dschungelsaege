@@ -37,6 +37,7 @@ static var FORM := {
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
+	"neu216": [""], "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
