@@ -73,7 +73,7 @@ func _ich() -> void:
 ## Nur wer einfach dasteht: nicht im Sattel, nicht in der Luft, nicht mitten in einem Spiel
 func steht_frei(p: Node3D) -> bool:
 	return not p.riding and not p.gliding and (main.laster == null or main.laster.platz_von(p.peer_id) < 0) and p.is_on_floor() and p.get_platform_velocity().length() < 0.05 and p.gr >= 1.0 and not main.film.an \
-		and not fk.bandheld.spiele and fk.spiel() == null and not fk.hausbesuch.sitzt.has(p.peer_id) and p.position.y < 6.0
+		and not fk.bandheld.spiele and fk.schattentheater.platz(p.peer_id) < 0 and fk.spiel() == null and not fk.hausbesuch.sitzt.has(p.peer_id) and p.position.y < 6.0
 
 
 @rpc("any_peer", "call_local", "reliable")

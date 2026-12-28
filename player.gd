@@ -988,6 +988,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
+		main.funktionen.schattentheater.arme(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
@@ -1317,7 +1318,7 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
-	if main.funktionen and main.funktionen.bandheld.spiele:
+	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele):
 		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
