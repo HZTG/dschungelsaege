@@ -19,6 +19,7 @@ const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
+const SEITE := Vector2(600, 800)  # eine Buchseite (buch.gd)
 const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 124.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
@@ -1355,7 +1356,6 @@ func _buch_bauen() -> void:
 	halter = Node3D.new()
 	p.cam.add_child(halter)
 	halter.position = Vector3(0, -0.5, -0.52)
-	halter.rotation.x = 0.12
 	vp_l = _vp()
 	vp_r = _vp()
 	for sx in [-1.0, 1.0]:  # Einband
@@ -1382,16 +1382,11 @@ func _buch_bauen() -> void:
 	if layer == null:
 		_leiste_bauen()
 	layer.visible = true
-	halter.create_tween().tween_property(halter, "position:y", -0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	halter.create_tween().tween_property(halter, "position:y", main.funktionen.natur.buch.einpassen(halter), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _vp() -> SubViewport:
-	var v := SubViewport.new()
-	v.size = Vector2i(600, 800)
-	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
-	add_child(v)
-	return v
+	return main.funktionen.natur.buch._vp()
 
 
 func _quad(tex: Texture2D, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
@@ -1419,11 +1414,23 @@ func _fuellen() -> void:
 	_seite_bauen(vp_r, spread * 2 + 1)
 
 
+func _fett() -> Font:
+	return main.guistil.fett() if main.mobile else main.funktionen.natur.buch.schrift_fett
+
+
+## Runde Schrift wie in den Fenstern, scharf in der Größe des Buchs
+func _buch_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font = main.funktionen.natur.buch.schrift
+	return th
+
+
 func _seite_bauen(vp: SubViewport, i: int) -> void:
 	for c in vp.get_children():
 		c.queue_free()
 	var bg := Panel.new()
-	bg.size = Vector2(vp.size)
+	bg.size = SEITE
+	bg.theme = _buch_theme()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.96, 0.91, 0.76)
 	sb.border_color = Color(0.72, 0.58, 0.36)
@@ -1432,21 +1439,21 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 	vp.add_child(bg)
 	var falz := ColorRect.new()  # Schatten am Buchrücken
 	falz.color = Color(0.35, 0.22, 0.1, 0.16)
-	falz.size = Vector2(22, vp.size.y)
-	falz.position.x = vp.size.x - 22 if i % 2 == 0 else 0
+	falz.size = Vector2(22, SEITE.y)
+	falz.position.x = SEITE.x - 22 if i % 2 == 0 else 0
 	bg.add_child(falz)
 	var vb := VBoxContainer.new()
 	vb.position = Vector2(48, 40)
-	vb.size = Vector2(vp.size.x - 96, vp.size.y - 100)
+	vb.size = Vector2(SEITE.x - 96, SEITE.y - 100)
 	vb.add_theme_constant_override("separation", 12)
 	bg.add_child(vb)
 	var nr := Label.new()
 	nr.text = "- %d -" % (i + 1) if i < seiten.size() else ""
-	nr.add_theme_color_override("font_color", Color(0.5, 0.38, 0.22))
+	nr.add_theme_color_override("font_color", Color(0.38, 0.26, 0.13))
 	nr.add_theme_font_size_override("font_size", 20)
 	nr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nr.position = Vector2(0, vp.size.y - 52)
-	nr.size = Vector2(vp.size.x, 30)
+	nr.position = Vector2(0, SEITE.y - 52)
+	nr.size = Vector2(SEITE.x, 30)
 	bg.add_child(nr)
 	_inhalt(vb, i)
 
@@ -1456,19 +1463,19 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		var luft := _lbl(vb, "", 20, Color.BLACK)
 		luft.custom_minimum_size.y = 260
 		_lbl(vb, "~ Ende ~", 34, Color(0.55, 0.4, 0.2), true, true)
-		_lbl(vb, "Lumi schreibt weiter,\nwenn es Neues gibt.", 22, Color(0.5, 0.38, 0.22), false, true)
+		_lbl(vb, "Lumi schreibt weiter,\nwenn es Neues gibt.", 22, Color(0.38, 0.26, 0.13), false, true)
 		return
 	var s: Dictionary = seiten[i]
 	if s.has("inhalt"):
 		_lbl(vb, "Tipps-Buch", 52, Color(0.45, 0.16, 0.1), true, true)
-		_lbl(vb, "aufgeschrieben von Lumi", 22, Color(0.5, 0.38, 0.22), false, true)
+		_lbl(vb, "aufgeschrieben von Lumi", 22, Color(0.38, 0.26, 0.13), false, true)
 		_linie(vb)
 		for k in kap_seite:
 			var h := HBoxContainer.new()
 			vb.add_child(h)
 			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.INK, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
+			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.38, 0.26, 0.13)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
 		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
 		return
@@ -1495,7 +1502,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
-			r.add_theme_font_override("bold_font", main.guistil.fett())
+			r.add_theme_font_override("bold_font", _fett())
 		r.text = main._tut_bbcode(str(tp[1]))
 		if WO.has(tp[0]):
 			r.text += " [color=#8a5a1e]%s[/color]" % main.LP.wo(WO[tp[0]])
@@ -1571,7 +1578,7 @@ func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if fett and main.font_bold:
-		l.add_theme_font_override("font", main.guistil.fett())
+		l.add_theme_font_override("font", _fett())
 	parent.add_child(l)
 	return l
 

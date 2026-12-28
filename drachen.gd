@@ -353,16 +353,15 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	if malt == "":
 		malt = STANDARD
+	var teile: Array = g.zwei_spalten(body, 420.0)
 	brett_c = Control.new()
-	brett_c.custom_minimum_size = Vector2(0, 312)
+	brett_c.custom_minimum_size = Vector2(0, 312 if teile[0] == body else 400)
 	brett_c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brett_c.draw.connect(_brett_malen)
 	brett_c.gui_input.connect(_brett_druck)
-	body.add_child(brett_c)
-	var r := HBoxContainer.new()
-	r.alignment = BoxContainer.ALIGNMENT_CENTER
-	r.add_theme_constant_override("separation", 8)
-	body.add_child(r)
+	teile[0].add_child(brett_c)
+	var r: GridContainer = g.raster(teile[1], FARBEN.size() if teile[0] == body else 4)
+	r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for i in FARBEN.size():
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(58, 58)
@@ -377,10 +376,10 @@ func fill() -> void:
 			farbe = i
 			main._fill_overlay())
 		r.add_child(b)
-	var k := HBoxContainer.new()
+	var k: BoxContainer = HBoxContainer.new() if teile[0] == body else VBoxContainer.new()
 	k.alignment = BoxContainer.ALIGNMENT_CENTER
 	k.add_theme_constant_override("separation", 10)
-	body.add_child(k)
+	teile[1].add_child(k)
 	g.knopf(k, "Alles in dieser Farbe", true, func():
 		malt = str(farbe).repeat(N * N)
 		brett_c.queue_redraw())

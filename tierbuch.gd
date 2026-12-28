@@ -225,9 +225,9 @@ func _seite(s: Control, i: int) -> void:
 	var hab := buch()
 	if i == 0:
 		b.text(s, "Tierbuch", Rect2(40, 170, 520, 80), 64, Color(0.16, 0.36, 0.44), true)
-		b.text(s, "%d von %d Tieren fotografiert" % [hab.size(), ARTEN.size()], Rect2(40, 280, 520, 40), 28, Color(0.5, 0.38, 0.22))
+		b.text(s, "%d von %d Tieren fotografiert" % [hab.size(), ARTEN.size()], Rect2(40, 280, 520, 40), 28, Color(0.38, 0.26, 0.13))
 		b.text(s, "Nimm mit [P] die Kamera hoch und such ein Tier. Steht sein Name im Sucher, drück ab. Dann klebt dein Bild hier im Buch.", Rect2(60, 400, 480, 180), 27)
-		b.text(s, "Ein schöneres Bild ersetzt das alte.", Rect2(60, 620, 480, 60), 24, Color(0.5, 0.38, 0.22))
+		b.text(s, "Ein schöneres Bild ersetzt das alte.", Rect2(60, 620, 480, 60), 24, Color(0.38, 0.26, 0.13))
 		return
 	var art: String = ARTEN.keys()[i - 1]
 	var a: Array = ARTEN[art]
@@ -241,7 +241,7 @@ func _seite(s: Control, i: int) -> void:
 	s.add_child(pap)
 	if not da:
 		b.text(pap, "?", Rect2(15, 60, 470, 200), 150, Color(0.62, 0.52, 0.34), true)
-		b.text(s, a[3], Rect2(60, 530, 480, 100), 28, Color(0.5, 0.38, 0.22))
+		b.text(s, a[3], Rect2(60, 530, 480, 100), 28, Color(0.38, 0.26, 0.13))
 		return
 	if bilder.has(art):
 		b.bild(pap, bilder[art], Rect2(15, 15, 470, 264), Color.WHITE, 0.0, true)

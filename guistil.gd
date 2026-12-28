@@ -140,12 +140,19 @@ func groesse() -> float:
 
 
 ## Kacheln mit zwei Knöpfen oder langen (englischen) Wörtern: drei passen nicht nebeneinander, dann zwei
+## Vier stehen zwei und zwei. Steht in der letzten Reihe nur eine Kachel, wird sie so breit wie das Fenster
 func spalten_einpassen() -> void:
-	if not breitbild():
-		return
 	for r: GridContainer in main.overlay_body.find_children("*", "GridContainer", true, false):
-		if r.get_meta("frei", false) and r.columns > 2 and r.get_combined_minimum_size().x > BREITE_HANDY:
+		if not r.get_meta("frei", false):
+			continue
+		if r.columns > 2 and (r.get_combined_minimum_size().x > BREITE_HANDY or r.get_child_count() == 4):
 			r.columns = 2
+		elif r.get_child_count() == 2 and r.columns > 2 and r.get_child(0) is PanelContainer:  # zwei Kacheln: halb und halb statt rechts leer
+			r.columns = 2
+		var letzte := r.get_child(-1) if r.get_child_count() > 1 else null
+		if letzte is PanelContainer and r.get_child_count() % r.columns == 1 and r.get_parent() is VBoxContainer:
+			letzte.reparent(r.get_parent(), false)
+			r.get_parent().move_child(letzte, r.get_index() + 1)
 
 
 ## Größe und Schrift-Schärfe ans Bild anpassen (main._fit_overlay)
@@ -648,7 +655,9 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 	r.add_theme_constant_override("separation", 6)
 	parent.add_child(r)
 	for i in namen.size():
-		var b: Button = main._btn(r, str(namen[i]), true, cb.bind(i))
+		var b: Button = main._btn(r, str(namen[i]), true, func():
+			main.overlay_scroll.scroll_vertical = 0  # neue Seite: oben anfangen
+			cb.call(i))
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
@@ -731,6 +740,24 @@ func raster(parent: Node, spalten := 0) -> GridContainer:
 	return g
 
 
+## Handy quer: links das Bild, rechts die Auswahl daneben, sonst schiebt das Bild alles unter den Rand. PC und Hochformat: alles untereinander
+func zwei_spalten(parent: Node, links: float) -> Array:
+	if not breitbild():
+		return [parent, parent]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	parent.add_child(h)
+	var teile := []
+	for i in 2:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 8)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL if i == 1 else Control.SIZE_FILL
+		h.add_child(v)
+		teile.append(v)
+	teile[0].custom_minimum_size.x = links
+	return teile
+
+
 ## Abschnitts-Überschrift: kleine Holzleiste mit Text
 func leiste(parent: Node, text: String) -> void:
 	var p := PanelContainer.new()
@@ -789,7 +816,7 @@ func fabrik() -> void:
 		[["Ausbauen", true, func(): m.req_buy.rpc_id(1, "lager"), m.lager_price()]], "card", m.fab_lager + 1)
 	if m.fab_power + 1 < m.POWER.size():
 		var np: Dictionary = m.POWER[m.fab_power + 1]
-		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(np.name), "Alle Maschinen [b][color=#2f7a1f]x%s[/color][/b] schneller\nJetzt: %s" % [str(np.mult).replace(".", ","), m.POWER[m.fab_power].name],
+		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(np.name), "Alle Maschinen [b][color=#2f7a1f]x%s[/color][/b] schneller\nJetzt: %s" % [m.SPRACHE.komma(str(np.mult)), m.POWER[m.fab_power].name],
 			[["Kaufen", true, func(): m.req_buy.rpc_id(1, "strom"), m.preis_heute(np.price)]], "card")
 	else:
 		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(m.POWER[m.fab_power].name), "Voll ausgebaut!", [], "card_max")
@@ -805,7 +832,7 @@ func _maschine(g: Node, i: int) -> void:
 		kachel(g, "fab_m%d" % i, FAB_FARBE[i], str(mc.name), kurz + "\n[color=#9a3b1e]noch nicht gebaut[/color]",
 			[["Bauen", true, func(): m.req_buy.rpc_id(1, "masch%d" % i), preis]], "card_off", 0)
 		return
-	var t := "%s\nTempo [b]%s/s[/b]" % [kurz, ("%.1f" % m.machine_speed(i)).replace(".", ",")]
+	var t := "%s\nTempo [b]%s/s[/b]" % [kurz, m.SPRACHE.komma("%.1f" % m.machine_speed(i))]
 	if m.fab_helper[i]:
 		t += "  ·  [color=#2f7a1f]Helfer da[/color]"
 	var kn := [["Verbessern", true, func(): m.req_buy.rpc_id(1, "masch%d" % i), preis]]

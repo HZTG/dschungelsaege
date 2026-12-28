@@ -5489,6 +5489,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 func open_overlay(kind: String) -> void:
 	var was := overlay_kind
 	overlay_kind = kind
+	if kind != was:
+		overlay_scroll.scroll_vertical = 0  # sonst ist das nächste Fenster schon halb nach unten gerollt
 	overlay.visible = kind != ""
 	overlay_layer.visible = kind != ""
 	if guistil:  # Update 107: Holz-Stil fürs alte Fenster-Blatt
@@ -5643,7 +5645,12 @@ func _fill_overlay() -> void:
 	overlay_help.text = ""
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
-		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
+		var offen := overlay_kind
+		(func():  # beim Auffrischen nicht nach oben springen. Zweimal: Handy-Knöpfe bekommen ihre Größe erst danach, bis dahin ist die Liste zu kurz
+			overlay_scroll.scroll_vertical = scroll_y
+			await get_tree().process_frame
+			if overlay_kind == offen:
+				overlay_scroll.scroll_vertical = scroll_y).call_deferred()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
@@ -11225,7 +11232,6 @@ func _fill_settings() -> void:
 		namen.push_front("Menü")
 	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
-		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
@@ -21852,14 +21858,16 @@ func _fill_wappen() -> void:
 		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
 		cr.add_child(b)
 	guistil.leiste(overlay_body, "Zeichen")
-	var zr: GridContainer = guistil.raster(overlay_body, 8)
+	var schmal: bool = guistil.breitbild()
+	var zr: GridContainer = guistil.raster(overlay_body, 8 if schmal else 4)
 	for i in WAPPEN_ZEICHEN.size():
 		var c := _card(zr, "card_max" if int(w[1]) == i else "card")
 		var tb := TextureButton.new()
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(52, 58)
+		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(130, 104)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)
 

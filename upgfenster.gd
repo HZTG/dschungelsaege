@@ -37,6 +37,7 @@ var schrift_fett: Font
 var schrift_fein := 0.0
 const KNOPF := 96.0      # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben gut 7,5 mm
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
+const BREIT_HANDY := 880.0  # Handy quer: Platz ist da, so passt größere Schrift in die sieben Reiter
 
 
 func hat(kind: String) -> bool:
@@ -378,6 +379,10 @@ func geld_text() -> String:
 
 
 ## Reiter = Äste des Baums, jeder in seiner Juwel-Farbe
+func _breit() -> float:
+	return BREIT_HANDY if main.guistil.breitbild() else BREIT
+
+
 func _reiter() -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
@@ -392,7 +397,8 @@ func _reiter() -> void:
 		b.set_meta("finger", KNOPF)
 		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
 		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", 21 if main.guistil.breitbild() else 16)
+		_fett(b, (_breit() - 36.0) / 7.0 - 12.0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
 		b.add_theme_color_override("font_hover_color", INK)
@@ -438,7 +444,7 @@ func _bild(tex: Texture2D, gr: int) -> TextureRect:
 
 
 ## Fette Schrift; mit breite > 0 wird sie so klein, dass der Text in eine Zeile passt
-func _fett(l: Label, breite := 0.0) -> void:
+func _fett(l: Control, breite := 0.0) -> void:
 	l.add_theme_font_override("font", schrift_fett)
 	var gr: int = l.get_theme_font_size("font_size")
 	while breite > 0.0 and gr > 13 and schrift_fett.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > breite:
@@ -485,7 +491,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		var lock: String = e.get("lock", "")
 		var b := Button.new()
 		b.set_meta("finger", KNOPF)
-		b.custom_minimum_size = Vector2(minf(92.0, (BREIT - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
+		b.custom_minimum_size = Vector2(minf(92.0, (_breit() - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
 		b.tooltip_text = str(e.name)
 		var farbe := Color(1.0, 0.82, 0.4) if an else (Color(0.93, 0.87, 0.74) if lock == "" else (Color(0.98, 0.86, 0.5) if lock == "MAX" else Color(0.62, 0.55, 0.46)))
 		for s in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
@@ -532,7 +538,7 @@ func _karte(e: Dictionary, alle: Array) -> void:
 	hover = str(e.get("id", ""))
 	var k := PanelContainer.new()
 	k.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if fertig else "card"))
-	k.custom_minimum_size = Vector2(BREIT, 0)
+	k.custom_minimum_size = Vector2(_breit(), 0)
 	inhalt.add_child(k)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6 if main.mobile else 12)

@@ -341,7 +341,7 @@ func fuellen() -> void:
 	var ra: GridContainer = g.raster(main.overlay_body)
 	g.kachel(ra, "tool0", g.GOLD, "%s Bäume gefällt" % main.fmt(float(a.baeume)), "seit der letzten Ausgabe", [])
 	g.kachel(ra, "st_holzlager", g.GOLD, "%s Stämme geliefert" % main.fmt(float(a.holz)), "seit der letzten Ausgabe", [])
-	g.kachel(ra, "wetter_sonne", Color(0.5, 0.75, 1.0), "Wetter", str(a.wetter) + (" Danach erwartet: %s." % str(a.ereignis) if str(a.get("ereignis", "")) != "" else ""), [])
+	g.kachel(ra, "wetter_sonne", Color(0.5, 0.75, 1.0), "Wetter", str(a.wetter) + (" Danach erwartet: %s." % tr(str(a.ereignis)) if str(a.get("ereignis", "")) != "" else ""), [])
 	if not a.get("tipps", []).is_empty():
 		g.kachel(ra, "item_karte", g.GOLD, "Kunos Tipp", "Auf der Weltkarte markiert: %s." % ", ".join(a.tipps), [])
 

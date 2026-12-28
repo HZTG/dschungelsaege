@@ -320,6 +320,11 @@ static var knopf_merken := {}
 static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)")
 
 
+## Kommazahl: auf Deutsch 6,12, auf Englisch 6.12
+static func komma(s: String) -> String:
+	return s if englisch_an else s.replace(".", ",")
+
+
 static func fuer_finger(s: String, englisch: bool) -> String:
 	if knopf_da.search(s) == null:
 		return s

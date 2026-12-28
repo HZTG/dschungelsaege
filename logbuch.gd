@@ -58,4 +58,4 @@ static func malen(s: Control, i: int, main: Node) -> void:
 		b.text(s, e[2], Rect2(50, 320, 500, 400), 31)
 	else:
 		b.text(s, "?", Rect2(40, 220, 520, 200), 130, Color(0.72, 0.58, 0.36), true)
-		b.text(s, "Diese Seite fehlt noch.", Rect2(40, 430, 520, 50), 30, Color(0.5, 0.38, 0.22))
+		b.text(s, "Diese Seite fehlt noch.", Rect2(40, 430, 520, 50), 30, Color(0.38, 0.26, 0.13))
