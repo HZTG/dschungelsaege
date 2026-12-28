@@ -450,6 +450,8 @@ func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
 		sb.content_margin_left = rand
 		sb.content_margin_right = rand
 		b.add_theme_stylebox_override(z, sb)
+	if farbe.get_luminance() > 0.45:  # auf hellem Holz wäre die helle Schrift kaum zu lesen
+		_dunkle_schrift(b)
 
 
 ## Knopf aus Papier (Karten zum Anklicken): rand = farbige Linie, wenn er gewählt oder besonders ist
@@ -460,13 +462,17 @@ func papier_knopf(b: Button, style := "card", rand := Color(0, 0, 0, 0), dick :=
 	sb.set_content_margin_all(10)
 	for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		b.add_theme_stylebox_override(z, sb)
+	_dunkle_schrift(b)
+
+
+func _dunkle_schrift(b: Button) -> void:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(c, INK_KNOPF)
 	b.add_theme_constant_override("outline_size", 0)
 
 
 func _hell(c: Color, zustand: String) -> Color:
-	return c * (1.18 if zustand == "hover" else (0.86 if zustand.contains("pressed") else 1.0))
+	return Color(c * (1.18 if zustand == "hover" else (0.86 if zustand.contains("pressed") else 1.0)), c.a)
 
 
 ## Den Rahmen sieht nur, wer mit Pfeiltasten, Tab oder Controller durch die Fenster geht. Maus und Finger brauchen ihn nicht
@@ -495,7 +501,7 @@ func _faerben() -> void:
 		_plakette.bg_color = l.plakette
 		_plakette.border_color = l.rand
 	for k in _knoepfe:
-		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": l.ruhig * 0.58, "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": Color(1.14, 1.04, 0.84)}[k[1]]
+		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": Color(l.ruhig * 0.6, 1.0), "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": Color(1.14, 1.04, 0.84)}[k[1]]
 		k[0].farbe = Color(0.5, 0.45, 0.4) if k[2] == "disabled" else _hell(c, k[2] if k[1] != "papier" else "normal")
 
 
@@ -720,7 +726,7 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		var b: Button = main._btn(r, str(namen[i]), true, func():
 			main.overlay_scroll.scroll_vertical = 0  # neue Seite: oben anfangen
 			cb.call(i))
-		b.theme_type_variation = "TabButton"
+		b.theme_type_variation = "OffenKnopf" if i == offen else "TabButton"  # dunkle Schrift auf Papier braucht keinen Rand
 		b.toggle_mode = true
 		b.button_pressed = i == offen
 		b.custom_minimum_size = Vector2(0, 46)

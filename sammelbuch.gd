@@ -117,6 +117,7 @@ func _feld(grid: Node, e: Array, gr: float) -> void:
 	if tex == null:
 		b.text = main.tr(e[1]).left(2) if da else "?"
 		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_constant_override("outline_size", 0)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(c, main.guistil.INK if da else Color(0.36, 0.25, 0.14, 0.6))
 		return

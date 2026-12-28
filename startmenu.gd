@@ -236,8 +236,8 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	var hell := Color(1.0, 0.94, 0.78)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, main.guistil.DUNKEL if los else hell)
+	b.add_theme_constant_override("outline_size", 0 if los else 7)
 	if not los:
-		b.add_theme_constant_override("outline_size", 7)
 		b.add_theme_color_override("font_outline_color", Color(0.14, 0.07, 0.03))
 	var holz := Control.new()  # hinter der Schrift
 	holz.name = "Holz"
@@ -655,7 +655,7 @@ func _welt_seite() -> void:
 	var platz := Control.new()
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unten.add_child(platz)
-	_knopf(unten, "Spielen", 24, 58, func(): _los(welt, true))
+	_knopf(unten, "Spielen", 24, 58, func(): _los(welt, true)).theme_type_variation = "LosKnopf"
 	if main.mobile:  # unter den früheren Ständen wäre die Reihe halb abgeschnitten
 		v.move_child(unten, 2)
 		if frage:
@@ -701,7 +701,7 @@ func _name_seite() -> void:
 		main.welten.neuer_name = e.text
 		_los(i, false)
 	e.text_submitted.connect(los)
-	_knopf(r, "Los geht's", 24, 58, los)
+	_knopf(r, "Los geht's", 24, 58, los).theme_type_variation = "LosKnopf"
 	if not main.mobile:
 		e.grab_focus.call_deferred()
 		e.select_all.call_deferred()
@@ -732,6 +732,7 @@ func bericht() -> void:
 	r.add_theme_constant_override("separation", 10)
 	v.add_child(r)
 	var kop := _knopf(r, "Bericht kopieren", 24, 60, func(): pass)
+	kop.theme_type_variation = "LosKnopf"
 	kop.pressed.connect(func():
 		DisplayServer.clipboard_set(bericht_text)
 		kop.text = "Kopiert!")
@@ -774,7 +775,7 @@ func _neu_seite(d: Dictionary) -> void:
 	for z in d["en" if int(main.cfg.sprache) == 1 else "de"]:
 		var l := _satz(v, "•  " + str(z), 22)
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_knopf(v, "Alles klar", 24, 60, func(): zeig(""))
+	_knopf(v, "Alles klar", 24, 60, func(): zeig("")).theme_type_variation = "LosKnopf"
 
 
 ## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
@@ -815,7 +816,7 @@ func _gemuet_seite() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
 	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
-	_knopf(v, "Passt so", 26, 60, func(): zeig(""))
+	_knopf(v, "Passt so", 26, 60, func(): zeig("")).theme_type_variation = "LosKnopf"
 
 
 func _gemuet_wahl(werte: Dictionary) -> void:
@@ -845,7 +846,7 @@ func update_frage() -> void:
 	_leer(v)
 	var schon := int(main.cfg.upd_handy) == 2
 	_satz(v, "Update %d ist etwa %d MB groß. Ohne WLAN verbraucht das dein Datenvolumen." % [main.update_neu, gr], 22)
-	_knopf(v, "Jetzt laden", 24, 62, func(): _update_antwort(2, true))
+	_knopf(v, "Jetzt laden", 24, 62, func(): _update_antwort(2, true)).theme_type_variation = "LosKnopf"
 	if not schon:
 		_knopf(v, "Updates immer gleich laden", 20, 58, func(): _update_antwort(1, true))
 	_knopf(v, "Jetzt nicht", 20, 58, func(): _update_antwort(2, false)).theme_type_variation = "GhostButton"
@@ -925,7 +926,7 @@ func _freunde(v: VBoxContainer) -> void:
 	m.ip_edit.text_submitted.connect(func(_t): _beitreten(m.ip_edit.text))
 	r.add_child(m.ip_edit)
 	_knopf(r, "Einfügen", 18, 64, func(): m.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), true)).theme_type_variation = "GhostButton"
-	_knopf(r, "Beitreten", 26, 64, func(): _beitreten(m.ip_edit.text))
+	_knopf(r, "Beitreten", 26, 64, func(): _beitreten(m.ip_edit.text)).theme_type_variation = "LosKnopf"
 	# Freunde
 	freunde_titel = m._lbl(eingabe, 24, GOLD)
 	freunde_titel.text = "Deine Freunde"

@@ -471,7 +471,7 @@ func _fill_handel() -> void:
 		var b: Button = main._btn(r1, p.player_name, true, func():
 			trade_to = pid
 			main._fill_overlay())
-		b.theme_type_variation = "TabButton"
+		b.theme_type_variation = "OffenKnopf" if pid == trade_to else "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = pid == trade_to
 	var mine := []
