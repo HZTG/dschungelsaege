@@ -377,14 +377,14 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.shot_posen.append(["statue_freund", func():
 		main.day_time = 0.45
-		var p := LP.MITTE + Vector3(4.6, 0, 13.6)
+		var p := LP.MITTE + Vector3(0.5, 0, -24)
 		setzen("Tina", {"p": p, "ry": 0.0, "sk": 4, "deko": ["A", "A", "A", "A", "A", "A", "A", "A"], "weg": true})
 		main._pose(p + Vector3(1.0, 0.1, -3.4), p + Vector3(0, 1.5, 0), 0.0)
 		await get_tree().create_timer(1.2).timeout])
 	main.shot_posen.append(["statue_ich", func():
 		loesen("Tina")
 		var lp = main.local_player
-		main._pose(LP.MITTE + Vector3(4.6, 0.1, 13.6), LP.MITTE + Vector3(4.6, 0, 9), 0.0)
+		main._pose(LP.MITTE + Vector3(0.5, 0.1, -24), LP.MITTE + Vector3(0.5, 0, -15), 0.0)
 		setzen(fk.ich(), {"p": main._flat(lp.position), "ry": lp.yaw + PI, "sk": lp.skin, "deko": ["*", "*", "*", "*", "*"], "weg": false})
 		lp.toggle_view()
 		await get_tree().create_timer(1.2).timeout])

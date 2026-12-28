@@ -4,7 +4,7 @@ extends "res://campwesen.gd"
 ## Alles folgt aus konzert.gd, darum ist hier nichts zu speichern.
 
 ## Neben den Straßen, auf freier Wiese: [x, z, Drehung°]
-const WAENDE := [[8.5, 304.0, 0.0], [8.0, 244.2, 0.0], [-12.0, 260.6, 180.0], [-12.0, 279.6, 0.0], [50.5, 304.2, 0.0], [-64.5, 265.4, 180.0]]
+const WAENDE := [[8.5, 304.0, 0.0], [8.0, 244.2, 0.0], [-12.0, 260.6, 180.0], [69.0, 274.6, 0.0], [50.5, 304.2, 0.0], [-64.5, 265.4, 180.0]]
 const SPRUCH := ["Laut und fast richtig!", "Heute ohne Ohrenstöpsel!", "Mit echter Axt!", "Der Wald tanzt mit!", "Eintritt frei, Ausgang auch!", "Zugabe ist Pflicht!"]
 const SICHT := 55.0
 
@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 		var a: float = w_.auf
 		w_.n.scale = Vector3.ONE * (1.0 if a >= 1.0 else maxf(0.02, 1.0 + 0.35 * sin(a * 9.0) * (1.0 - a) - pow(1.0 - a, 3.0)))
 		if w_.has("papier"):  # der Wind zupft unten am Papier
-			w_.papier.rotation.x = -maxf(0.0, sin(t * 1.7 + i * 2.0) * sin(t * 0.6 + i)) * 0.16
+			w_.papier.rotation.x = maxf(0.0, sin(t * 1.7 + i * 2.0) * sin(t * 0.6 + i)) * 0.16
 
 
 func _abgleich() -> void:
@@ -123,7 +123,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for i in [0, 3]:
+	for i in [0, 2]:
 		main.shot_posen.append(["konzertplakat_%d" % i, func():
 			main.day_time = 0.45
 			fk.konzert.phase = "einlass"

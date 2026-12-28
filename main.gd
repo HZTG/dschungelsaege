@@ -15367,6 +15367,8 @@ func book_add(key: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func play_fanfare() -> void:
 	eigenklang.gross()  # Update 187: die eigene Melodie
+	if funktionen:
+		funktionen.campstreit.feiern()  # Update 213: die Leute im Camp freuen sich mit
 	if local_player and is_instance_valid(local_player):
 		confetti_at(local_player.global_position + Vector3(0, 2.5, 0))
 
@@ -15434,10 +15436,11 @@ func _prog_day_check() -> void:
 		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
-		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": []}
+		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": [], "geld": gift}
 		for peer in _all_peers():
 			_tagesgabe(peer)
-		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+		if not funktionen.rueckkehr.empfang():  # Update 213: sonst steht es im Fenster zur Begrüßung
+			_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -17547,6 +17550,8 @@ func _workers_visual(delta: float) -> void:
 		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
 		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
+		if funktionen:
+			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)

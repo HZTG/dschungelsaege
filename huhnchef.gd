@@ -194,6 +194,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	for i in [[5, "schmiede"], [11, "muehle"]]:
 		main.shot_posen.append(["huhnchef_" + i[1], func():
+			main.unlocked_zone = maxi(int(main.unlocked_zone), AB_ZONE)
 			var t := 0.0
 			while auf_weg(weg, TEMPO, t).halt != i[0]:
 				t += 0.5
