@@ -493,7 +493,7 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 					n.add_child(k)
 				if weite > 1.0:  # Feierabend
 					h_arm(n, 1.3)
-					n.position.y -= 0.32
+					n.position.y -= F.sitz_tief(beine)
 					for b in beine:
 						b.rotation.x = 1.4
 				else:

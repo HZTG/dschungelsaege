@@ -16,6 +16,7 @@ var netz: Node             # Vermittlung übers Internet; leer = nur direkte Weg
 var code := ""             # der eigene, bleibt immer gleich
 var online := {}           # Code -> was der Host gerade meldet
 var suche := 0
+var gewaehlt := false      # hat den Schalter selbst angefasst: dann bleibt es dabei
 
 
 func _ready() -> void:
@@ -28,11 +29,19 @@ func _ready() -> void:
 	for f in a:
 		if typeof(f) == TYPE_DICTIONARY and _gueltig(str(f.get("code", ""))):
 			gemerkt.append({"name": str(f.get("name", "?")).left(20), "code": sauber(str(f.code))})
+	gewaehlt = bool(cf.get_value("freunde", "internet_wahl", false))
 	if bool(cf.get_value("freunde", "internet", false)):
 		internet(true)
 
 
-## Schalter im Freunde-Fenster. Aus (so ist es am Anfang): das Spiel fragt keinen fremden Server.
+## Update 213 (Adrian: "nur die App die das schon können soll"): wer das Freunde-Fenster öffnet, kann sofort übers Internet spielen.
+## Wer allein spielt und es nie öffnet, fragt weiter keinen fremden Server. Testläufe auch nicht.
+func von_selbst() -> void:
+	if netz == null and not gewaehlt and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		internet(true)
+
+
+## Schalter im Freunde-Fenster. Aus: das Spiel fragt keinen fremden Server.
 func internet(an: bool) -> void:
 	if an == (netz != null):
 		return
@@ -130,6 +139,7 @@ func _sichern() -> void:
 	cf.set_value("freunde", "mein", code)
 	cf.set_value("freunde", "liste", gemerkt)
 	cf.set_value("freunde", "internet", netz != null)
+	cf.set_value("freunde", "internet_wahl", gewaehlt)
 	preload("res://speicher.gd").cfg_schreiben(cf, DATEI)
 
 

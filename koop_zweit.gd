@@ -27,6 +27,7 @@ func _host() -> void:
 	await _kranich()
 	await _popcorn()
 	await _schafe()
+	await _goldschnaebel()
 	await _band()
 	await _schluss()
 
@@ -35,19 +36,27 @@ func _weg(m: Node) -> String:
 	return str(main.get_path_to(m))
 
 
-## Beide drücken n mal im selben Moment
+## Beide drücken n mal im selben Moment. Der nächste Griff kommt erst, wenn der Host jeden gezählt hat und die Griffsperre (fernort.req_tat) vorbei ist:
+## nach fester Zeit schluckte sie bei stockendem Netz manchmal einen. Nach 2 s geht es trotzdem weiter, dann ist der Ort schon fertig
 func _zugleich(wer: Array, m: Node, n: int) -> void:
 	for i in n:
+		var ab := Time.get_ticks_msec()
 		for g in wer:
 			los.rpc_id(g, _weg(m), "req_tat", [0], Vector3.INF)
-		await _warte(0.4)
+		while Time.get_ticks_msec() - ab < 2000 and not wer.all(func(g): return int(m.ms.get(g, -1)) >= ab):
+			await _warte(0.05)
+		await _warte(0.3)
 
 
 func _hin(wer: Array, m: Node, l: Vector3) -> void:
 	await _bis("%s steht" % m.name_da, func(): return m.node.visible, 30.0)
-	for g in wer:
-		await _sieht(g, "main.local_player.set(\"global_position\", %s)" % var_to_str(m.wo(l + Vector3(0, 0.3, 0))))
+	for i in wer.size():
+		# ohne Schwung (wen Hatschi gerade weggepustet hat, der flöge sonst gleich weiter) und nebeneinander: am selben Fleck schieben sich zwei gegenseitig weg
+		var hier: Vector3 = l + Vector3((i - (wer.size() - 1) * 0.5) * 1.8, 0.3, 0)
+		await _sieht(wer[i], "[main.local_player.set(\"velocity\", Vector3(0, 0, 0)), main.local_player.set(\"push\", Vector3(0, 0, 0)), main.local_player.set(\"global_position\", %s)]" % var_to_str(m.wo(hier)))
+	await _bis("alle stehen bei %s" % m.name_da, func(): return wer.all(func(g): return m.spieler_nah(g, m.radius + 3.0)), 20.0)
 	await _warte(1.5)
+	print("KOOPZWEI bei %s: %s" % [m.name_da, wer.map(func(g): return m.node.global_transform.affine_inverse() * main._player(g).global_position)])
 
 
 func _heute(g: int, m: Node) -> int:
@@ -157,6 +166,35 @@ func _schafe() -> void:
 	_pruef(s == [true, main.prog.fern.schafe], "Ada sieht alle vier im Gehege: %s" % [s])
 
 
+## Runde 215: Ada fordert die Vogelband heraus, Cleo steigt mit ein. Der Host spielt nicht mit, der Beste zählt, und wer geht, hält keinen auf
+func _goldschnaebel() -> void:
+	var m: Node = fk.vogelband
+	var ada := _nr("Ada")
+	var cleo := _nr("Cleo")
+	main.prog.erase("vogelband")
+	await _hin([ada, cleo], m, Vector3(0, 0, -5))
+	los.rpc_id(ada, _weg(m), "req_tat", [1], Vector3.INF)
+	await _warte(0.6)
+	los.rpc_id(cleo, _weg(m), "req_tat", [2], Vector3.INF)
+	await _bis("die erste Runde läuft", func(): return m.phase == "runde", 12.0)
+	_pruef(m.spieler.size() == 2, "Ada und Cleo spielen gegen die Vögel: %s" % [m.spieler.keys()])
+	for g in [ada, cleo]:
+		var s = await _sieht(g, "[fk.vogelband.phase, fk.vogelband.saat, fk.vogelband.spieler.size(), fk.viersaiten.wer == fk.vogelband]")
+		_pruef(s == ["runde", m.saat, 2, true], "%s sieht dieselbe Runde: %s, Host %d" % [main._pname(g), s, m.saat])
+	await _tu([ada], _weg(m), "req_ergebnis", [0, m.noten(m.saat, 0)])
+	await _tu([cleo], _weg(m), "req_ergebnis", [0, 1])
+	m.t0 = Time.get_ticks_msec() - int(m.runde_ms(0)) - 10
+	await _bis("Urteil", func(): return m.phase == "urteil", 5.0)
+	var s = await _sieht(cleo, "[fk.vogelband.phase, fk.vogelband.gut, main.prog.get(\"vogelband\", {}).get(\"r\", 0)]")
+	_pruef(m.gut and s == ["urteil", true, 1], "der Beste zählt, die Runde ist gewonnen: %s" % [s])
+	await _tu([ada], _weg(m), "req_tat", [9])
+	s = await _sieht(ada, "[fk.vogelband.spieler.size(), fk.viersaiten.wer == null]")
+	_pruef(m.spieler.keys() == [cleo] and s == [1, true], "Ada hört auf, Cleo spielt weiter: %s" % [s])
+	await _tu([cleo], _weg(m), "req_tat", [9])
+	_pruef(m.phase == "" and m.spieler.is_empty(), "keiner mehr da, die Vögel haben Pause")
+	main.prog.erase("vogelband")
+
+
 # ---------------------------------------------------------------- Band. Der Host spielt nicht mit
 
 func _band() -> void:
@@ -207,13 +245,21 @@ func _band() -> void:
 	# Lied vorbei: jeder meldet doppelt, gezählt wird einmal
 	var geld: float = main.money
 	var melde := [30, 30, 30, 5000, true]
+	var kampf: Node = fk.bandkampf
+	await _tu([erste], _weg(kampf), "req_modus", [kampf.GEGEN])
+	_pruef(kampf.modus == kampf.ZUSAMMEN, "mitten im Lied schaltet keiner auf Gegeneinander um")
+	kampf.stand.rpc(kampf.GEGEN, "")
 	await _tu([erste, zweite], weg_, "req_ergebnis", melde)
+	s = await _sieht(cleo, "[fk.bandkampf.urteil, fk.bandkampf.satz]")
+	_pruef(kampf.urteil.size() == kampf.N and kampf.urteil.count(b.wer[erste][1]) + kampf.urteil.count(b.wer[zweite][1]) == kampf.N and s == [kampf.urteil, kampf.satz], "das Publikum hat entschieden, Cleo sieht dasselbe: %s" % [s])
 	var einmal: float = main.money - geld
 	await _tu([erste, zweite], weg_, "req_ergebnis", melde)
 	_pruef(einmal > 0.0 and absf(main.money - geld - einmal) < 0.01 and b.bestenliste(lied).size() == 2, "das Trinkgeld kommt je Spieler einmal (%.1f), auf der Tafel stehen zwei" % einmal)
 	# Aussuchen: der Host spielt nicht mit und wartet trotzdem, bis Ada oder Ben fertig ist
 	main.stop_song.rpc()
 	await _warte(0.5)
+	await _tu([zweite], _weg(kampf), "req_modus", [kampf.ZUSAMMEN])
+	_pruef(kampf.modus == kampf.ZUSAMMEN, "nach dem Lied schaltet einer um")
 	await _tu([erste, zweite], wahl, "req", [fk.bandwahl.AUSSUCHEN, ""])
 	_pruef(fk.bandwahl.sucht in [erste, zweite], "zwei wollen aussuchen, einer sucht")
 	var sucht: int = fk.bandwahl.sucht

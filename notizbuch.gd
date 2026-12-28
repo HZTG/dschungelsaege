@@ -8,7 +8,7 @@ const SPRACHE := preload("res://sprache.gd")
 const TEILE := [["Aufgaben", "inventar", 2], ["Karte", "weltkarte", -1], ["Rucksack", "inventar", 0], ["Sammeln", "tagebuch", 3], ["Freunde", "team", -1], ["Mega-Baum", "weltkarte", -1]]
 const EINBAND := Color(0.42, 0.22, 0.12)
 const ROT := Color(0.55, 0.2, 0.08)
-const BRAUN := Color(0.4, 0.28, 0.14)
+const BRAUN := Color(0.34, 0.22, 0.1)
 
 var letzte := 0
 var weg_da := false              # Ziel-Karte gerade versteckt
@@ -40,9 +40,6 @@ func auf(teil: int) -> void:
 	var marken: Array = range(TEILE.size()).map(func(i): return [TEILE[i][0], i * 2])
 	marken.append(["Groß", _gross])
 	_buch().zeigen(EINBAND, TEILE.size() * 2, _seite, marken, teil * 2)
-	if _buch().aktiv:
-		if not main.mobile:
-			_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
 
 
 ## Die Ziel-Karte oben rechts läge sonst über der rechten Seite, auch bei Fotos, Blättern und Lumis Tipps-Buch
@@ -88,9 +85,9 @@ func _kopf(s: Control, t: String) -> void:
 	_buch().text(s, t, Rect2(40, 26, 520, 50), 40, ROT, true)
 
 
-func _zeile(s: Control, y: float, links: String, rechts: String, gr := 30) -> void:
-	_buch().text(s, links, Rect2(46, y, 370, 32), gr, Color(0.25, 0.15, 0.06), false, false)
-	var r: Label = _buch().text(s, rechts, Rect2(390, y, 164, 32), gr, ROT, true)
+func _zeile(s: Control, y: float, links: String, rechts: String, gr := 30, hoch := 44.0) -> void:
+	_buch().text(s, links, Rect2(46, y, 370, hoch), gr, Color(0.25, 0.15, 0.06), false, false)
+	var r: Label = _buch().text(s, rechts, Rect2(416, y, 138, hoch), gr, ROT, true)
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -115,7 +112,7 @@ func _ziel(s: Control) -> void:
 func _ziele(s: Control, y: float, l: Array) -> void:
 	for z in l:
 		var w: Array = fk.rueckkehr.fortschritt(z)
-		_buch().text(s, ("✓ " if w[0] >= w[1] else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
+		_buch().text(s, ("✓ " if w[0] >= w[1] else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false).vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM  # dicht über seinem Balken
 		_balken(s, y + 80, float(w[0]) / maxf(1.0, w[1]))
 		y += 112.0
 
@@ -126,7 +123,7 @@ func _heute(s: Control) -> void:
 	_buch().text(s, "Kapitel", Rect2(40, 440, 520, 40), 32, ROT, true)
 	var y := 494.0
 	for k in 5:
-		_buch().text(s, ("✓ " if k < fk.kapitel.fertig() else "") + "%d. %s" % [k + 1, main.tr(fk.kapitel.NAMEN[k])], Rect2(46, y, 508, 36), 30,
+		_buch().text(s, ("✓ " if k < fk.kapitel.fertig() else "") + "%d. %s" % [k + 1, main.tr(fk.kapitel.NAMEN[k])], Rect2(46, y, 508, 44), 30,
 			ROT if k == fk.kapitel.fertig() else BRAUN, k == fk.kapitel.fertig(), false)
 		y += 48.0
 
@@ -180,8 +177,8 @@ func _rucksack(s: Control) -> void:
 	for k in da.slice(0, 13):
 		if main.icon_tex("item_" + k):
 			_buch().bild(s, main.icon_tex("item_" + k), Rect2(46, y - 4, 40, 40), Color.WHITE, 0.0, true)
-		_buch().text(s, main.ITEMS[k].name, Rect2(98, y, 330, 36), 30, Color(0.25, 0.15, 0.06), false, false)
-		_buch().text(s, str(int(main.my_inv[k])), Rect2(440, y, 114, 36), 30, ROT, true)
+		_buch().text(s, main.ITEMS[k].name, Rect2(98, y, 330, 44), 30, Color(0.25, 0.15, 0.06), false, false)
+		_buch().text(s, str(int(main.my_inv[k])), Rect2(440, y, 114, 44), 30, ROT, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 48.0
 	if da.size() > 13:
 		_buch().text(s, main.tr("und %d andere Sachen") % (da.size() - 13), Rect2(46, y, 508, 34), 27, BRAUN)
@@ -208,7 +205,7 @@ func _sammeln(s: Control, blatt: int) -> void:
 	var hoch := 660.0 / halb  # Update 198: die Liste ist länger geworden
 	for e in l.slice(blatt * halb, (blatt + 1) * halb):
 		var ist := mini(int(e[2]), int(e[3]))
-		_zeile(s, y, ("✓ " if ist >= int(e[3]) else "") + main.tr(e[1]), "%d / %d" % [ist, int(e[3])], 25)
+		_zeile(s, y, ("✓ " if ist >= int(e[3]) else "") + main.tr(e[1]), "%d / %d" % [ist, int(e[3])], 27, 35.0)
 		_balken(s, y + 35, float(ist) / maxf(1.0, float(e[3])))
 		y += hoch
 
@@ -222,8 +219,8 @@ func _freunde(s: Control) -> void:
 		var st: Dictionary = main.stats[n]
 		var l: Label = _buch().text(s, SPRACHE.verdecken(str(n)), Rect2(46, y, 508, 40), 34, ROT, true, false)
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		_zeile(s, y + 42, "Bäume", str(int(st.get("baeume", 0))), 29)
-		_zeile(s, y + 78, "Holz", str(int(st.get("holz", 0))), 29)
+		_zeile(s, y + 42, "Bäume", str(int(st.get("baeume", 0))), 29, 38.0)
+		_zeile(s, y + 78, "Holz", str(int(st.get("holz", 0))), 29, 38.0)
 		y += 124.0
 
 
@@ -257,7 +254,7 @@ func _wurzeln(s: Control) -> void:
 		var z: Array = m.wurzel_zeile(k)
 		_buch().bild(s, main.icon_tex("mw_herz"), Rect2(42, y + 6, 76, 76), Color.WHITE if z[1] else Color(0.25, 0.18, 0.12, 0.28), 0.0, true)
 		_buch().text(s, z[0], Rect2(132, y, 424, 36), 30, ROT if z[1] else Color(0.25, 0.15, 0.06), true, false)
-		_buch().text(s, z[2], Rect2(132, y + 38, 424, 88), 23, BRAUN, false, false)
+		_buch().text(s, z[2], Rect2(132, y + 38, 424, 86), 25, BRAUN, false, false)
 		y += 128.0
 
 

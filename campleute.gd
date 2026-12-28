@@ -308,7 +308,7 @@ func _herr(lp: Vector3) -> void:
 	var n: Node3D = herr.n
 	n.visible = true
 	n.position = p
-	n.rotation.y = lerp_angle(n.rotation.y, atan2(-la[1].x, -la[1].z), 0.15)
+	n.rotation.y = lerp_angle(n.rotation.y, atan2(-la[1].x, -la[1].z) + main.wende, 0.15)
 	var u: float = la[2]
 	var liegt := 0.0                                                 # 0 steht, 1 liegt auf dem Bauch
 	if u > HERR_GEH:
@@ -776,7 +776,7 @@ func posen() -> void:
 		fk.zeig_fenster(self, node.global_position)
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["l_brief", func():
-		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für Adrian.)"], "Im Umschlag: 120 Geld")
+		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für dich.)"], "Im Umschlag: 120 Geld")
 		ma.overlay_layer.visible = true
 		await get_tree().create_timer(1.2).timeout])
 	for i in 2:

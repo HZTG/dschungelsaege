@@ -48,13 +48,40 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	mi.mesh = main.glb_mesh(HANDS, "HandGriff" if griff else "HandOffen")
 	mi.visible = false
 	parent.add_child(mi)
+	_faerbbar(mi)
 	if main.mobile:  # die Hand ist dort weiter weg vom Auge: der Ärmel muss bis aus dem Bild reichen
 		var arm := MeshInstance3D.new()
 		arm.mesh = _aermel(mi.mesh)
 		mi.mesh = _ohne_aermel(mi.mesh)
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.add_child(arm)
+		_faerbbar(mi)
+		_faerbbar(arm)
 	return mi
+
+
+# ---------------------------------------------------------------- Runde 218: Haut, Ärmel und Handschuh wie bei der eigenen Figur
+
+const BAU := preload("res://figurbau.gd")
+var stoffe := {}   # Name -> eigener Stoff, alle Hände teilen ihn
+
+
+func _faerbbar(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var sm := mi.mesh.surface_get_material(i) as BaseMaterial3D
+		if sm == null:
+			continue
+		if not stoffe.has(sm.resource_name):
+			stoffe[sm.resource_name] = sm.duplicate()
+		mi.set_surface_override_material(i, stoffe[sm.resource_name])
+
+
+## look._apply ruft das, wenn sich mein Aussehen ändert
+func faerben(p: Node) -> void:
+	var f := BAU.armfarben(p.aussehen)
+	for z in [["Plaid", f[0]], ["PlaidDark", f[1]], ["Skin", f[2]], ["Nail", f[2].lightened(0.2)], ["ArmHair", f[3]]]:
+		if stoffe.has(z[0]):
+			stoffe[z[0]].albedo_color = z[1]
 
 
 var aermel: ArrayMesh

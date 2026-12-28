@@ -135,7 +135,7 @@ func _bauen() -> void:
 	schrift_fett = main.guistil._scharf(main.font_bold)
 	var th: Theme = main.guistil.stil_theme().duplicate()
 	th.default_font = schrift
-	for typ in ["Button", "SmallButton", "GhostButton", "TabButton"]:
+	for typ in main.guistil.KNOPF_ARTEN:
 		th.set_font("font", typ, schrift_fett)
 	wurzel.theme = th
 	main.ui_root.add_child(wurzel)
@@ -398,36 +398,10 @@ func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt := false) 
 	var b: Button = main._btn(parent, text, an, cb)
 	b.add_theme_font_size_override("font_size", 32 if haupt else 25)
 	b.custom_minimum_size = Vector2(0, 86 if haupt else 66)
+	b.theme_type_variation = "LosKnopf" if haupt else ""
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return b
-
-
-## Bemaltes Holz: Farbe, dunkler Sockel, Maserung drüber
-func _holz(b: Button, farbe: Color) -> void:
-	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var sb := StyleBoxFlat.new()
-		var tief: bool = "pressed" in s
-		sb.bg_color = farbe.lightened(0.3) if s == "hover" else (farbe.darkened(0.12) if tief else farbe)
-		sb.border_color = Color(0.27, 0.14, 0.05) if s != "focus" else Color(1, 0.95, 0.7)
-		sb.set_border_width_all(4)
-		sb.border_width_bottom = 4 if tief or s == "focus" else 10
-		sb.set_corner_radius_all(14)
-		sb.corner_detail = 1
-		sb.draw_center = s != "focus"
-		sb.shadow_color = Color(0, 0, 0, 0.35)
-		sb.shadow_size = 0 if s == "focus" else 4
-		sb.shadow_offset = Vector2(2, 4)
-		b.add_theme_stylebox_override(s, sb)
-	var korn := TextureRect.new()
-	korn.texture = preload("res://textures/mix_holz_glatt.png")
-	korn.stretch_mode = TextureRect.STRETCH_SCALE
-	korn.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	korn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	korn.modulate = Color(farbe.darkened(0.45), 0.2)
-	korn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	korn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
-	b.add_child(korn)
 
 
 # ---------------------------------------------------------------- Startseite
@@ -445,12 +419,22 @@ func _start(v: VBoxContainer) -> void:
 	var gl := _text(geld, main.fmt(main.money), 28, INK, true, false)
 	gl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var geht: int = main.raten.moeglich()
-	_knopf(v, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
 	var frei: int = main.pstat_free(main._my_id())  # Update 196
+	var oben: Node = v
+	if main.mobile and frei > 0:  # beide nebeneinander: mit Knöpfen in Fingergröße passt sonst die letzte Reihe nicht auf die Tafel
+		oben = HBoxContainer.new()
+		oben.add_theme_constant_override("separation", 12)
+		v.add_child(oben)
+	_knopf(oben, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
 	if frei > 0:
-		_knopf(v, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
+		_knopf(oben, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
 			main.inv_tab = 1
 			main.open_overlay("inventar"))
+	if oben != v:
+		for b: Button in oben.get_children():
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.add_theme_font_size_override("font_size", 25)
+			b.custom_minimum_size.x = 100
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)
@@ -462,7 +446,7 @@ func _start(v: VBoxContainer) -> void:
 		b.custom_minimum_size = Vector2(275, 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_holz(b, a[3])
+		main.guistil.anmalen(b, a[3])
 		var i := _bild(b, a[2], 0)
 		i.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		i.offset_top = 8
@@ -507,7 +491,7 @@ func _kopf(v: VBoxContainer) -> void:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(92, 62)
 	b.tooltip_text = "Zurück"
-	_holz(b, Color(0.98, 0.76, 0.3))
+	main.guistil.anmalen(b, Color(0.98, 0.76, 0.3))
 	b.draw.connect(func():
 		var c := b.size * 0.5 - Vector2(0, 3)
 		b.draw_line(c + Vector2(-20, 0), c + Vector2(24, 0), INK, 9.0)
@@ -538,7 +522,7 @@ func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
 		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
 		return
-	_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
+	_text(b, "Goldene gehen jetzt:" if main.mobile else "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
 	var cm: Node = main.funktionen.campmitte
 	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
 		var p := PanelContainer.new()
@@ -565,6 +549,8 @@ func _besser(b: VBoxContainer) -> void:
 	var mehr: int = main.raten.liste.size() - BESSER_ZEILEN
 	if mehr > 0:
 		_text(b, "und %d weitere" % mehr if mehr > 1 else "und eine weitere", 24)
+	if main.mobile:  # die Liste zuerst, der Satz dazu danach
+		_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg.", 24)
 
 
 ## Update 176: die ganze Zeile ist ein Knopf und führt hin
@@ -677,12 +663,12 @@ func _helfer(b: VBoxContainer) -> void:
 		_text(b, "Du hast noch keine Helfer.", 32, INK, true)
 		_text(b, "An der Bank am Lagerfeuer warten Bewerber. Drück dort [E].", 25)
 		return
-	main.funktionen.team.helfer.tafel_rufe(b)  # Update 161: Komm mit, Warte, Geh heim und wie viele
+	var zahl: Node = main.funktionen.team.helfer.tafel_rufe(b)  # Update 161: Komm mit, Warte, Geh heim und wie viele
 	for i in hw.size():
 		var h: Dictionary = hw[i]
 		var k := Button.new()
 		k.custom_minimum_size = Vector2(0, 104 if hw.size() < 6 else 78)
-		_holz(k, Color(1.0, 0.86, 0.6))
+		main.guistil.anmalen(k, Color(1.0, 0.86, 0.6))
 		b.add_child(k)
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 12)
@@ -713,6 +699,8 @@ func _helfer(b: VBoxContainer) -> void:
 			main.play_sfx("pop", null, -8.0, 1.2)
 			wer = str(h.n)
 			fuellen())
+	if main.mobile:  # zuerst die Helfer, sonst sieht man nur zwei
+		b.move_child(zahl, -1)
 	_text(b, "Antippen und Befehl geben.  Crew: %d von %d" % [hw.size(), main.hmarkt.plaetze()], 22)
 
 

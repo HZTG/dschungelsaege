@@ -4,6 +4,8 @@ extends Node
 ## Blättern: A / D, Mausrad, Klick links/rechts oder die Knöpfe. [E] klappt zu.
 
 const LEISTE := 112.0    # so hoch ist die Knopf-Leiste am Handy samt Abstand zum Rand
+const LEISTE_PC := 92.0
+const SEITE := Vector2(600, 800)  # so rechnen alle Bücher
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
@@ -17,6 +19,8 @@ var vps: Array = []      # linke, rechte Seite
 var qs: Array = []       # linke, rechte, Blatt vorn, Blatt hinten
 var flip := false
 var layer: CanvasLayer
+var schrift: FontFile    # eigene Kopien: so scharf, wie die Seite gerade groß ist
+var schrift_fett: FontFile
 
 
 func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> void:
@@ -33,7 +37,6 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 	halter = Node3D.new()
 	p.cam.add_child(halter)
 	halter.position = Vector3(0, -0.5, -0.52)
-	halter.rotation.x = 0.12
 	vps = [_vp(), _vp()]
 	for sx in [-1.0, 1.0]:
 		var cv := MeshInstance3D.new()
@@ -53,36 +56,43 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 	if not headless:
 		_tex(0, vps[0].get_texture())
 		_tex(1, vps[1].get_texture())
-	var hoch := 0.0
-	if main.mobile:
-		halter.rotation.x = 0.0
-		hoch = _einpassen()
-		if not main.ui_root.resized.is_connected(_rand_neu):
-			main.ui_root.resized.connect(_rand_neu)
+	var hoch := einpassen(halter)
+	if not main.ui_root.resized.is_connected(_rand_neu):
+		main.ui_root.resized.connect(_rand_neu)
 	_leiste(marken)
 	halter.create_tween().tween_property(halter, "position:y", hoch, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	main.play_sfx("papier", null, -8.0, 0.8)
 
 
-## Handy: das Buch füllt die Höhe zwischen Bildrand und Knopf-Leiste, auch wenn die wegen runder Ecken höher sitzt. Gibt die Höhe zurück
-func _einpassen() -> float:
-	var ganz: float = main.get_viewport().get_visible_rect().size.y
+## Das Buch füllt die Höhe zwischen Bildrand und Knopf-Leiste, auch wenn die wegen runder Ecken höher sitzt. Gibt die Höhe zurück
+func einpassen(h: Node3D) -> float:
+	var bild: Vector2 = main.get_viewport().get_visible_rect().size
+	var ganz := bild.y
 	var frei: Rect2 = main.ui_root.get_global_rect()
 	var oben := (frei.position.y + 6.0) / ganz
-	var unten := (frei.end.y - LEISTE) / ganz
-	var sicht: float = 2.0 * -halter.position.z * tan(deg_to_rad(main.local_player.cam.fov * 0.5))
-	halter.scale = Vector3.ONE * minf(1.35, (unten - oben) * sicht / 0.49)
+	var unten := (frei.end.y - (LEISTE if main.mobile else LEISTE_PC)) / ganz
+	var sicht: float = 2.0 * -h.position.z * tan(deg_to_rad(main.local_player.cam.fov * 0.5))
+	h.scale = Vector3.ONE * minf((unten - oben) * sicht / 0.49, sicht * bild.x / ganz * 0.96 / 0.74)  # schmales Bild: beide Seiten müssen nebeneinander passen
 	return (0.5 - (oben + unten) * 0.5) * sicht
 
 
 func _rand_neu() -> void:
 	if aktiv and is_instance_valid(halter):
-		halter.position.y = _einpassen()
+		halter.position.y = einpassen(halter)
 
 
+## Eine Buchseite als Bild, so fein wie der Bildschirm: gerechnet wird immer mit 600 x 800
 func _vp() -> SubViewport:
+	var fein := clampf(ceilf(main.get_window().size.y * 0.85 / SEITE.y * 2.0) * 0.5, 1.0, 3.0)
+	if schrift == null:
+		schrift = main.font_med.duplicate()
+		schrift_fett = main.font_bold.duplicate()
+	schrift.oversampling = fein
+	schrift_fett.oversampling = fein
 	var v := SubViewport.new()
-	v.size = Vector2i(600, 800)
+	v.size = Vector2i(SEITE * fein)
+	v.size_2d_override = Vector2i(SEITE)
+	v.size_2d_override_stretch = true
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
 	add_child(v)
@@ -118,7 +128,7 @@ func neu() -> void:
 			c.queue_free()
 		var i := spread * 2 + k
 		var bg := Panel.new()
-		bg.size = Vector2(vp.size)
+		bg.size = SEITE
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.96, 0.91, 0.76)
 		sb.border_color = Color(0.72, 0.58, 0.36)
@@ -127,24 +137,36 @@ func neu() -> void:
 		vp.add_child(bg)
 		var falz := ColorRect.new()  # Schatten am Buchrücken
 		falz.color = Color(0.35, 0.22, 0.1, 0.16)
-		falz.size = Vector2(22, vp.size.y)
-		falz.position.x = vp.size.x - 22 if k == 0 else 0
+		falz.size = Vector2(22, SEITE.y)
+		falz.position.x = SEITE.x - 22 if k == 0 else 0
 		bg.add_child(falz)
 		if i < anzahl:
-			text(bg, "- %d -" % (i + 1), Rect2(0, 748, 600, 30), 20, Color(0.5, 0.38, 0.22))
+			text(bg, "- %d -" % (i + 1), Rect2(0, 748, 600, 30), 20, Color(0.38, 0.26, 0.13))
 			fuellen.call(bg, i)
+
+
+## So groß wie möglich im Feld: bis zu einem Viertel größer als gewünscht, und kleiner, wenn der Text (Englisch) sonst übersteht
+func _passend(s: String, r: Rect2, gr: int, f: Font) -> int:
+	if r.size.y <= 0.0:
+		return gr
+	var t := tr(s)
+	for g in range(int(gr * 1.25), int(gr * 0.6), -1):
+		var m := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, g, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		if m.x <= r.size.x and m.y <= r.size.y * (1.0 if g > gr else 1.3):  # enge einzeilige Felder: die Schrift darf oben und unten etwas überstehen
+			return g
+	return int(gr * 0.6)
 
 
 ## Schrift auf einer Seite (Rechteck in Seiten-Pixeln, 600 x 800)
 func text(seite: Control, s: String, r: Rect2, groesse: int, col := Color(0.25, 0.15, 0.06), fett := false, mitte := true) -> Label:
 	var l := Label.new()
-	l.add_theme_font_size_override("font_size", groesse)
+	var f := schrift_fett if fett else schrift
+	l.add_theme_font_override("font", f)
+	l.add_theme_font_size_override("font_size", _passend(s, r, groesse, f))
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if mitte:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if fett:
-		l.add_theme_font_override("font", main.guistil.fett())
 	l.custom_minimum_size.x = r.size.x  # erst Umbruch, dann Text, sonst wird die Zeile endlos
 	l.text = s
 	l.position = r.position

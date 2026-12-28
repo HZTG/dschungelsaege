@@ -9,7 +9,9 @@ const BAND := "res://models/band2.glb"
 static var _mats := {}
 
 
-static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, ry := 0.0, skin := 0, hut := "") -> Dictionary:
+static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, ry := 0.0, skin := 0, hut := "", look := {}) -> Dictionary:
+	if art == "holz" and not look.is_empty():   # Runde 218: ein Spieler, so wie er gerade aussieht (main.look.aussehen)
+		return preload("res://figurbau.gd").bauen(main, parent, look, pos, ry)
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = ry
@@ -136,6 +138,11 @@ static func mit_beinen(mi: MeshInstance3D, name: String) -> Array:
 static func schritt(beine: Array, phase: float, weite: float) -> void:
 	for i in beine.size():
 		(beine[i] as Node3D).rotation.x = sin(phase) * weite * (1.0 if i == 0 or i == 3 else -1.0)
+
+
+## So weit sinkt eine Figur beim Sitzen am Boden: kurze Beine wenig, lange viel
+static func sitz_tief(beine: Array) -> float:
+	return maxf((beine[0] as Node3D).position.y - 0.1, 0.0) if not beine.is_empty() else 0.0
 
 
 ## Lose Teile (nicht verbundene Flächen), die unten auf einer Seite sitzen, sind Beine. So bleibt nirgends ein Loch

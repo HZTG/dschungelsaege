@@ -24,25 +24,34 @@ static var FORM := {
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1, "orte": [["", 25]]},
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
 	"zf": {"*": [0, 0, 0]}, "eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
-	"quest": {"z": 25, "n": 0, "k": 0, "soll": 0, "mal": 3}, "pfad": {"jid": 0, "p": 0, "got": 10, "s": 0}, "gross": {"day": "", "n": 0, "have": 0}, "auf": [{"k": "", "z": 25, "i": "", "n": 0, "have": 0}],
+	"quest": {"z": 25, "n": 0, "k": 0, "a": 5, "b": 10, "soll": 0, "mal": 3}, "pfad": {"jid": 0, "p": 0, "got": 10, "s": 0}, "gross": {"day": "", "n": 0, "have": 0}, "auf": [{"k": "", "z": 25, "i": "", "n": 0, "have": 0}],
 	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},
-	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "fern": {"*": {"*": 0}}, "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "kasi": {"w": 0, "l": 0, "hut": "", "tag": 0, "zul": [""], "st": {"*": 0}}, "tauziehen": {"w": 0, "l": 0},
+	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "fern": {"*": {"*": 0}}, "sternaffe": {"n": 0, "a": 63, "wer": ""}, "versteck": {"*": 0}, "domino214": [0.0], "stiefel214": [0], "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "kasi": {"w": 0, "l": 0, "hut": "", "tag": 0, "zul": [""], "st": {"*": 0}}, "tauziehen": {"w": 0, "l": 0},
 	"heute": {"d": 0, "ziele": [["", 0, 0]], "n": {"*": 0}, "da": [""], "besuch": [0]}, "quests": [{"type": "", "goal": 0, "have": 0, "reward": 0}],
-	"bandheld": {"*": [["", 5, 0, 125]]}, "klangholz": [25], "bandtour": {"n": {"*": 0}, "l": {"*": ""}}, "bandbuch": {"s": {"*": [7]}}, "banddschungel": {"*": [11]}, "waldlied": {"g": [25], "b": 6}, "wunschabend": {"n": 0, "g": [[7, "", 1]], "da": [7], "froh": 0}, "bandhut": [0, 0], "tageslohn": {"tag": "", "da": [""]}, "konzert": {"s": {"*": [5, ""]}, "hin": 5, "r": 0, "zug": "", "zn": 0, "zh": 0, "alt": {"*": 25}}, "konzert_lauf": {"ph": "", "seit": 0, "stim": 1, "kap": 4, "n": 2, "lieder": [0, 0], "pause": 0, "ms": 0, "schluss": 5},
+	"bandheld": {"*": [["", 5, 0, 125]]}, "klangholz": [25], "goldplatten": {"*": [""]}, "strasse": {"z": [25], "n": 0}, "bandkampf": {"*": 0}, "vogelband": {"r": 0, "f": 0, "n": 0}, "inselkonzert": {"l": [0], "n": 0, "b": 5, "ein": [0], "zug": ""}, "bandtour": {"n": {"*": 0}, "l": {"*": ""}}, "bandbuch": {"s": {"*": [7]}}, "banddschungel": {"*": [11]}, "waldlied": {"g": [25], "b": 6}, "wunschabend": {"n": 0, "g": [[7, "", 1]], "da": [7], "froh": 0}, "bandhut": [0, 0], "tageslohn": {"tag": "", "da": [""]}, "konzert": {"s": {"*": [5, ""]}, "hin": 5, "r": 0, "zug": "", "zn": 0, "zh": 0, "alt": {"*": 25}}, "konzert_lauf": {"ph": "", "seit": 0, "stim": 1, "kap": 4, "n": 3, "insel": 1, "lieder": [0], "pause": 0, "ms": 0, "schluss": 5},
 	"nebel_lauf": {"rest": 0, "st": 5, "wahl": [""], "k": [""], "auf": 1, "geld": 1, "da": [""], "b": [[0, 0, 1]]},
 	"waechter_kampf": {"z": 25, "hp": 1, "acc": 0, "n": 0, "art": "", "t": 0, "fehlt": 0, "weg": 0, "orte": [[0, 0, 0]], "x": [0], "knoten": [[0, 0, 0, 1, 1]]}, "bandsuche": {"da": [5], "aus": [5], "o": {"*": [0, 0, 0]}},
 	"teamtag": {"team": {"*": 1}, "z": [[0], [0]], "n": [0, 0], "schief": [0, 0], "deko": [0, 0], "siege": [0, 0]},
 	"auftrag": {"ph": "", "l": [["", 0, [0]]], "rat": {"*": {"*": 0}}, "ende": [["", 0, 0, 0]]},
-	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""]},
+	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""], "geld": 0},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
+	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
+	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
+	"sondertag": {"tag": 0, "art": "", "vor": 0},
+	"hoehle": {"f": 1, "wer": {"*": 1}},
+	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0, "mal": 0},
+	"zank": {"tag": 0, "s": 0, "wer": ""},
+	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
+	"neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
 	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "n": {"*": 0}},
 	"exp_wer": {"*": 0}, "runde_zeit": {"*": 0}, "geraete": {"*": [["", ""]]},
 	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}}},
+	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
 	"beute": {"*": {"a": [{"id": 0, "m": 24, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
 
@@ -156,6 +165,18 @@ static func _passt(v, m) -> bool:
 	if m is String:
 		return v is String
 	return (v is float or v is int) and is_finite(float(v)) and (m == 0 or _zahl(v) and v <= m)
+
+
+## Für Tests: an welchen Stellen passt der Spielstand nicht zur Form? (Update 213: "geld" stand auf höchstens 1, da nahm kein Freund mehr eine Kopie an)
+static func falsch(v, m, wo := "prog") -> Array:
+	if _passt(v, m):
+		return []
+	var f := []
+	if v is Dictionary and m is Dictionary:
+		for k in v:
+			if m.has("*") or m.has(k):
+				f.append_array(falsch(v[k], m["*"] if m.has("*") else m[k], wo + "/" + str(k)))
+	return f if not f.is_empty() else ["%s = %s" % [wo, str(v).left(80)]]
 
 
 ## Datei samt früheren Ständen und Bild weg
@@ -390,7 +411,7 @@ static func selbsttest() -> Array:
 			[packen(_probe({}, 1.0)), id, _sha(packen(_probe({}, 1.0)))], [bombe, id, _sha(bombe)]]:
 		if ablegen(x[0], x[1], x[2], []) != "schlecht":
 			f.append("Weltkopie: Müll angenommen")
-	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}, "bandsuche": {"da": range(load("res://bandsuche.gd").LEUTE.size())}, "tagesgabe": {"tag": "2026-12-24", "ding": "kokos", "n": 2, "wer": ["Tom"]}}, FORM):
+	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}, "bandsuche": {"da": range(load("res://bandsuche.gd").LEUTE.size())}, "tagesgabe": {"tag": "2026-12-24", "ding": "kokos", "n": 2, "wer": ["Tom"], "geld": 24.0}, "zank": {"tag": 3, "s": 41.5, "wer": "Tom"}}, FORM):
 		f.append("Weltkopie: gute Welt abgelehnt")
 	for x in [{"insel": {"feuer": 5}}, {"insel": {"teil": 99}}, {"insel": {"licht": [1]}}, {"runde": []}, {"stuehle": {"Tom": [1]}}, {"eigene_lieder": [{"n": [60, 2e9, 1]}]}, {"begl": {"Tom": 5}}, {"moosi": {"n": NAN}}, {"tiefe": {"k": []}}, {"beute": {"Tom": {"a": [{"m": 99}]}}}]:
 		if _passt(x, FORM):

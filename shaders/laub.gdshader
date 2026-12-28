@@ -11,6 +11,7 @@ uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
+#include "res://shaders/sturm.gdshaderinc"
 uniform int mob_fade = 3;       // 1 = Laub direkt vor der Kamera durchsichtig, 3 = Kamera hinter der Figur: bis zur Figur durchsichtig, Handy: 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
@@ -54,6 +55,9 @@ void vertex() {
 	vec3 off = vec3(sway + flutter, flutter * 0.6, sway * 0.6 - flutter) * wind * weit;
 	if (tanz > 0.001 && !faellt) {
 		off += tanz_weg(w, origin.xz);
+	}
+	if (sturm.z > 0.001) {
+		off += sturm_weg(w, TIME) + vec3(sturm.x, -0.1, sturm.y) * (0.16 + 0.1 * sin(TIME * 7.0 + seed * TAU + w.y)) * sturm.z * weit;
 	}
 	mat3 lage = mat3(MODEL_MATRIX);
 	if (abs(determinant(lage)) > 1e-6) { // auf fast nichts geschrumpft: Teilen durch 0 zieht auf dem Handy riesige Flächen

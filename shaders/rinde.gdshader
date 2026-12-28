@@ -9,6 +9,7 @@ uniform sampler2DArray rinden : source_color, filter_nearest_mipmap, repeat_enab
 uniform int mob_fade = 0;      // Handy: 2 = Ansicht von oben: Stämme enden über der Figur (wie laub.gdshader)
 const float MOB_WEIT = 15.0;
 uniform float tag = 1.0;       // 0 Nacht .. 1 Tag
+uniform float ringlicht = 0.0; // Update 214: großer Vollmond, die Jahresringe leuchten (ringnacht.gd)
 
 const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
 
@@ -18,6 +19,7 @@ uniform mat4 ruhe;
 uniform float schnitt = 0.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
+#include "res://shaders/sturm.gdshaderinc"
 varying vec3 kp;   // Kerbe: Punkt in Metern, +x zeigt zum Hackenden, y = Höhe über dem Boden
 varying vec3 kv;   // Kerbe: Blickrichtung im selben Raum
 #ifdef HANDY  // Runde 202: wie laub.gdshader
@@ -89,8 +91,11 @@ void vertex() {
 	vec3 bl = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
 	vec3 bm = vec3(dot(bl, MODEL_MATRIX[0].xyz) / gr.x, dot(bl, MODEL_MATRIX[1].xyz) / gr.y, dot(bl, MODEL_MATRIX[2].xyz) / gr.z);
 	kv = vec3(dot(bm.xz, kr), bm.y, dot(bm.xz, vec2(-kr.y, kr.x)));
-	if (tanz > 0.001 && !faellt) {
-		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * tanz_weg((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xz);
+	if ((tanz > 0.001 && !faellt) || sturm.z > 0.001) {
+		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 weg = sturm_weg(wp, TIME);
+		if (tanz > 0.001 && !faellt) { weg += tanz_weg(wp, MODEL_MATRIX[3].xz); }
+		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * weg;
 	}
 }
 
@@ -163,6 +168,11 @@ void fragment() {
 		}
 		col = mix(h, COLOR.rgb * 0.7, step(0.7, d));
 		emit = vec3(0.0);
+		if (ringlicht > 0.0 && d < 0.7) {  // jeder zweite Ring leuchtet, dazu läuft eine Welle von innen nach außen
+			col *= 1.0 - 0.6 * ringlicht;  // das Holz tritt zurück, dann leuchten die Ringe auch neben einer Fackel
+			float welle = fract(d * 1.4 - TIME * 0.3 + tseed);
+			emit = mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.92, 0.6), welle) * (step(0.4, fract(r * 0.34)) * (0.5 + 1.6 * welle * welle * welle) + 0.12) * ringlicht;
+		}
 	}
 	// Kerbe: echter Keil im Stamm, zeigt zum Hackenden und wird mit jedem Schlag tiefer. Der Blickstrahl läuft
 	// bis zur oberen oder unteren Schnittfläche, dadurch hat sie Tiefe ohne zusätzliche Dreiecke.

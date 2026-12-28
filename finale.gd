@@ -608,7 +608,7 @@ func fill() -> void:
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
 		g.kachel(body, "f_pokal", main.guistil.GOLD, "Runde %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
-			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
+			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), main.SPRACHE.komma("%.1f" % float(e.get("h", 0.0)))], [], "card_max" if i == d.size() - 1 else "card")
 	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. Diese Runde in unter %d Stunden geschafft" % stern_stunden(main.season), [])
 
 

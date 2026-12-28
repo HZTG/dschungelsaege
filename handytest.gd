@@ -4,6 +4,7 @@ extends Node
 
 const RUHE_S := 0.8     # nach dem Umschalten: erst fertig umbauen lassen
 const MESS_S := 2.2
+const WARM_S := 5.0     # Update 213: am 28.12. war das erste „Normal“ 12 ms langsamer als das letzte, da lief das Handy erst warm
 
 var main: Node
 var laeuft := false
@@ -76,6 +77,14 @@ func _schritte() -> Array:
 		["Ohne 3D-Welt", func():
 			vp.disable_3d = true
 			return null, func(_x): vp.disable_3d = false],
+		["Halb so oft Physik", func():
+			var alt := Engine.physics_ticks_per_second
+			Engine.physics_ticks_per_second = alt / 2
+			return alt, func(x): Engine.physics_ticks_per_second = x],
+		["Ohne alles, was im Camp und Wald nebenher lebt", func():
+			var alt: int = main.funktionen.process_mode
+			main.funktionen.process_mode = Node.PROCESS_MODE_DISABLED
+			return alt, func(x): main.funktionen.process_mode = x],
 		["Noch einmal normal", func(): return null, func(_x): pass],
 	]
 
@@ -101,8 +110,9 @@ func starten() -> void:
 	main.open_overlay("")
 	main.komfort.ruckel.schalten(false)
 	var hoechst := Engine.max_fps
-	var auto: bool = main.cfg.auto_q
 	Engine.max_fps = 0  # sonst sehen alle Schritte gleich aus, sobald es flüssig ist
+	var takt := DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # im Takt der Anzeige gäbe es nur 8, 17 oder 25 ms
 	schild = Label.new()
 	schild.add_theme_font_size_override("font_size", 40)
 	schild.add_theme_constant_override("outline_size", 12)
@@ -117,6 +127,8 @@ func starten() -> void:
 	add_child(ebene)
 	_zaehlen(true)
 	var alle := _schritte()
+	schild.text = tr("Handy-Test %d von %d. Bitte kurz stehen bleiben.") % [1, alle.size()]
+	await get_tree().create_timer(WARM_S).timeout
 	for i in alle.size():
 		var s: Array = alle[i]
 		schild.text = tr("Handy-Test %d von %d. Bitte kurz stehen bleiben.") % [i + 1, alle.size()]
@@ -129,7 +141,7 @@ func starten() -> void:
 	_zaehlen(false)
 	ebene.queue_free()
 	Engine.max_fps = hoechst
-	main.cfg.auto_q = auto
+	DisplayServer.window_set_vsync_mode(takt)
 	laeuft = false
 	if main.in_game:
 		DisplayServer.clipboard_set(text())
@@ -163,8 +175,10 @@ func text() -> String:
 
 
 func zeile(e: Array) -> String:
-	var weniger: float = ergebnis[0][1] - e[1]
-	return "%s: %.1f ms" % [tr(e[0]), e[1]] + (tr(", spart %.1f") % weniger if e != ergebnis[0] else "") + tr(", Skripte %.1f") % e[2]
+	var i := ergebnis.find(e)
+	var normal: float = lerpf(ergebnis[0][1], ergebnis[-1][1], i / maxf(1.0, ergebnis.size() - 1.0)) if ergebnis[-1][0] == "Noch einmal normal" else ergebnis[0][1]  # wird es unterwegs schneller oder langsamer, zählt das nicht als gespart
+	var weniger: float = normal - e[1]
+	return "%s: %.1f ms" % [tr(e[0]), e[1]] + (tr(", spart %.1f") % weniger if i > 0 and e[0] != "Noch einmal normal" else "") + tr(", Skripte %.1f") % e[2]
 
 
 func karte(k: Node) -> void:
@@ -193,5 +207,8 @@ func selbsttest() -> Array:
 	ergebnis = [["Normal", 40.0, 5.0], ["Ohne Himmel", 30.0, 5.0]]
 	if not "10.0" in zeile(ergebnis[1]):
 		f.append("handytest rechnet falsch: " + zeile(ergebnis[1]))
+	ergebnis = [["Normal", 40.0, 5.0], ["Ohne Himmel", 30.0, 5.0], ["Noch einmal normal", 20.0, 5.0]]
+	if not "0.0" in zeile(ergebnis[1]):
+		f.append("handytest: Warmlaufen zählt als gespart: " + zeile(ergebnis[1]))
 	ergebnis = []
 	return f
