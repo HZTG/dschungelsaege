@@ -1,0 +1,1 @@
+[{"name":"pc","bild":true,"minuten":25,"args":"--shot --menuebild --wait=8"},{"name":"handy","bild":true,"minuten":25,"args":"--mobile --shot --menuebild --wait=8"},{"name":"pause","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pausebild"},{"name":"fenster","bild":true,"minuten":25,"args":"--host --port=7000 --shot --pcbild --pcgr=1920x1080"}]
