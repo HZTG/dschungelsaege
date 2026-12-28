@@ -50,6 +50,7 @@ var main: Node
 var finger := {}            # Finger -> {"art": "joy"|"knopf"|"blick", "b": Knopf}
 var knoepfe: Array = []     # was gerade zu sehen ist
 var gehalten := {}          # Knöpfe, die an bleiben (Schleichen, Lupe, Namen)
+var rufen := false          # Update 216: dort stehen gerade die Sprüche (zeigen.gd)
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
@@ -88,6 +89,10 @@ func lage() -> String:
 		return "foto"
 	if m.funktionen and m.funktionen.bandheld.spiele:
 		return "band"
+	if m.funktionen and m.funktionen.schattentheater.spiele:
+		return "schatten"
+	if m.funktionen and m.funktionen.viersaiten.wer:
+		return "vier"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -99,6 +104,10 @@ func _k(id: String, ecke: String, ort: Vector2, r: float, text: String, bild: St
 	if ecke in ["ru", "lu"]:
 		b["daumen"] = true
 	return b
+
+
+func _saiten() -> Array:
+	return range(4).map(func(i): return _k("band%d" % i, "lu" if i < 2 else "ru", Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
 
 
 func _liste(wo: String) -> Array:
@@ -116,13 +125,30 @@ func _liste(wo: String) -> Array:
 					for i in 3:
 						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
 						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
+					if main.funktionen.bandwahl.zu_zweit():
+						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
 				return l
-			for i in 4:
-				var ecke := "lu" if i < 2 else "ru"
-				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
+			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
 			return l
+		"schatten":  # Update 213: zehn Figuren unten, rechts die große Taste für Maul, Flügel und Ohren. Wischen bewegt die Hände
+			var th: Node = main.funktionen.schattentheater
+			var i: int = maxi(th.platz(main._my_id()), 0)
+			var mein: int = int(th.hand[i].f)
+			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE}),
+				_k("bewegen", "ru", Vector2(-104, -236), 84, th.FIGUR[th.REIHE[mein]][3], "sh_" + th.REIHE[mein], {"taste": KEY_SPACE, "hell": true}),
+				_k("umdrehen", "ru", Vector2(-254, -196), 48, "Umdrehen", "kn_drehen", {"tu": th.umdrehen}),
+				_k("groesser", "lu", Vector2(76, -290), 48, "Größer", "", {"tu": th.naeher.bind(1.0)}),
+				_k("kleiner", "lu", Vector2(76, -178), 48, "Kleiner", "", {"tu": th.naeher.bind(-1.0)})]
+			if th.st.m == "frei":
+				l.append(_k("stueck", "ro", Vector2(-70, 62), 50, "Stück", "f_buch", {"tu": th.stueck_los, "hell": true}))
+			var weit := minf(104.0, (size.x - 40.0) / th.REIHE.size())
+			for k in th.REIHE.size():
+				l.append(_k("figur%d" % k, "mu", Vector2((k - 4.5) * weit, -62), weit * 0.45, "", "sh_" + th.REIHE[k], {"tu": th.figur_waehlen.bind(k), "hell": k == mein}))
+			return l
+		"vier":  # Runde 215: dieselben vier Felder bei Straßenmusik und Vogelband
+			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + _saiten()
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-74, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
@@ -211,7 +237,9 @@ func _oben(platz: int) -> Vector2:
 func _spiel() -> Array:
 	var m = main
 	var w: int = m.hotbar.wahl
-	var kn_mehr := _k("mehr", "ro", _oben(1), 36, "Mehr", "kn_mehr", {"tu": func(): mehr = not mehr, "hell": mehr})
+	var kn_mehr := _k("mehr", "ro", _oben(1), 36, "Mehr", "kn_mehr", {"tu": func():
+		mehr = not mehr
+		rufen = false, "hell": mehr})
 	if mehr:
 		return _mehr() + [kn_mehr]
 	var z: Array = m.interact.ziel
@@ -229,6 +257,8 @@ func _spiel() -> Array:
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]
 	if _eigene_kamera():  # am Steuer rutschte die Kamera damit in die eigene Figur
 		l.pop_back()
+	if m.players_node.get_child_count() > 1 or m.funktionen.zeigen.alle:  # Update 216 (alle: Prüfbilder): zeigen und kurze Sprüche, sobald Freunde da sind
+		l.append(_k("rufen", "ro", _oben(5), 36, "Rufen", "f_sprechen", {"tu": rufen_auf}))
 	l[0]["hell"] = m.local_player.weiter
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
 		l.append(_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
@@ -431,12 +461,18 @@ func lp_reittiere() -> Array:
 
 
 ## Alles, was man seltener braucht, als große Kacheln auf einem Brett in der Mitte
+func rufen_auf() -> void:
+	set_deferred("mehr", true)  # die Kachel im Feld "Mehr" macht es gleich zu
+	set_deferred("rufen", true)
+
+
 func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
 		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
 		["Notizbuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
+	k.append(["Rufen", "f_sprechen", {"tu": rufen_auf}])
 	k.append(["Was ist das?", "eck_unbekannt", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
@@ -449,6 +485,8 @@ func _mehr() -> Array:
 		k.append(["Code", "f_brief", {"act": "copy_ip"}])
 	if m.tutor and not m.tutor.fertig():
 		k.append(["Überspringen", "fee", {"act": "tut_skip"}])
+	if rufen:
+		k = m.funktionen.zeigen.kacheln()
 	var l := []
 	var spalten := 6
 	var brett := _mehr_brett(k.size())

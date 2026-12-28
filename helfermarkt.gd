@@ -320,6 +320,8 @@ func _figuren() -> void:
 		if not kp.is_empty():  # große Tiere passen auch auf die Bank
 			f.scale = Vector3.ONE * minf(1.0, 0.75 / maxf(0.1, (kp[0] as AABB).size.x))
 		fh.add_child(f)
+		if not main.funktionen.headless:
+			main.funktionen.marotten.dran(f, str(c.n))
 		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
 		var lb: Label3D = main._label("%s%s\n%s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 2.25, 0), fh, 26)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
@@ -374,7 +376,7 @@ func prompt(tg: Array) -> String:
 	if crew().size() >= plaetze():
 		return "%s möchte mitmachen, aber die Crew ist voll (%d / %d)" % [c.n, crew().size(), plaetze()]
 	var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
-	return "[E] %s einstellen (%s): %s, %s" % [c.n, main.fmt(preis(c)), tr.name, tr.desc]
+	return "[E] %s einstellen (%s): %s, %s\n%s %s" % [c.n, main.fmt(preis(c)), tr.name, tr.desc, c.n, main.funktionen.marotten.ueber(str(c.n))]
 
 
 func use(tg: Array) -> void:
@@ -423,6 +425,8 @@ func trage_target(pos: Vector3) -> Array:
 	for i in main.worker_vis.size():
 		if traeger.has(i) or (i < hw.size() and hw[i].has("exp")):  # Fehler 7: wer auf Erkundung ist, ist nicht greifbar
 			continue
+		if not main.worker_vis[i].node.visible:
+			continue  # Update 213: marotten.gd zeigt nur die nächsten
 		var wp: Vector3 = main.worker_vis[i].node.global_position
 		var zu: Vector3 = main._flat(wp) - main._flat(pos)
 		var d := zu.length()

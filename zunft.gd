@@ -7,6 +7,7 @@ extends Node
 ## Jede Rolle hat jeden Tag eine eigene kleine Aufgabe (zählt von selbst mit). Fertig: Geld + Extra-Rollen-XP.
 ## Daten: main.prog.zunft {Name: {tag, p {rolle: Fortschritt}, ok {rolle: true}, st {rolle: Stufe}}}. Modell: art/handwerk.py.
 
+const BAU := preload("res://figurbau.gd")
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/handwerk.glb"
@@ -269,7 +270,8 @@ func _abzeichen() -> void:
 		return
 	for p in main.players_node.get_children():
 		var hr := hauptrolle(int(p.peer_id))
-		var s := str(hr)
+		var jacke: bool = BAU.L.wert(p.aussehen, "ja") > 0
+		var s := str(hr) + str(jacke)
 		var alt: Array = abz.get(p, ["", null])
 		if alt[0] == s and (alt[1] == null or is_instance_valid(alt[1])):
 			continue
@@ -278,17 +280,10 @@ func _abzeichen() -> void:
 		abz[p] = [s, null]
 		if hr.is_empty() or p.model == null:
 			continue
-		var torso: MeshInstance3D = null
-		for c in p.model.get_children():
-			if c is MeshInstance3D:
-				torso = c
-				break
-		if torso == null:
-			continue
-		var bb: AABB = torso.get_aabb()
+		var bb: AABB = main.glb_mesh("res://models/holzfaeller.glb", "Torso").get_aabb()
 		var a := Node3D.new()
 		a.name = "Abzeichen"
-		a.position = Vector3(bb.position.x + bb.size.x * 0.3, bb.position.y + bb.size.y * 0.7, bb.position.z - 0.012)
+		p.am_rumpf(a, Vector3(bb.position.x + bb.size.x * 0.3, bb.position.y + bb.size.y * 0.7, bb.position.z - (0.05 if jacke else 0.012)))
 		a.scale = Vector3.ONE * 1.15
 		p.model.add_child(a)
 		var sch := MeshInstance3D.new()
