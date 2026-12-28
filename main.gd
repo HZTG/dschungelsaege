@@ -905,6 +905,10 @@ func _ready() -> void:
 			var wp4: Node = load("res://wald_pruef.gd").new()
 			wp4.main = self
 			add_child(wp4)
+		elif arg == "--hoehlezwei":  # Update 218: Kopfüber-Höhle zu dritt
+			var hz: Node = load("res://hoehle_zweit.gd").new()
+			hz.main = self
+			add_child(hz)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self
@@ -6329,7 +6333,7 @@ func _update_goal() -> void:
 
 ## Wo man gerade steht (die offene Zone sagen Ziel-Karte und Karte). Mine, Grotte, Inseln: leer
 func _wo_text() -> String:
-	if local_player == null or (minikarte and minikarte.wo(local_player.global_position) != ""):
+	if local_player == null or (minikarte and minikarte.wo(local_player.global_position) != "") or cave_of(local_player.global_position) >= 0:
 		return ""
 	return tr("Camp") if _dist_c(local_player.global_position) < ZR[0] else tr("Zone %d" % zone_at(local_player.global_position))
 
