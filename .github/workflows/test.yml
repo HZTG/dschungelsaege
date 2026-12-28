@@ -1,0 +1,85 @@
+name: Test
+# Läuft nur, wenn ein Zweig test/... hochgeladen wird. Was laufen soll, steht dort in .github/laeufe.json.
+on:
+  push:
+    branches: ["test/**"]
+permissions:
+  contents: write  # Ergebnis kommt über den Zweig ergebnis/... zurück (von Adrian am 21.12.2026 freigegeben)
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      laeufe: ${{ steps.l.outputs.laeufe }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "laeufe=$(jq -c . .github/laeufe.json)" >> "$GITHUB_OUTPUT"
+  lauf:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: ${{ fromJSON(needs.plan.outputs.laeufe) }}
+    env:
+      DS_NETZ: 127.0.0.1
+      NAME: ${{ matrix.lauf.name }}
+      ARGS: ${{ matrix.lauf.args }}
+      BILD: ${{ matrix.lauf.bild }}
+      MINUTEN: ${{ matrix.lauf.minuten }}
+      ZWEIG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.4.1
+      - uses: actions/cache@v4
+        with:
+          path: .godot
+          key: import-${{ hashFiles('models/**', 'textures/**', 'project.godot') }}
+          restore-keys: import-
+      - name: Vorbereiten
+        run: |
+          if [ ! -x ~/godot/g ]; then
+            mkdir -p ~/godot
+            curl -sSfL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+            unzip -q /tmp/g.zip -d /tmp/g && mv /tmp/g/Godot_v4.4.1-stable_linux.x86_64 ~/godot/g
+          fi
+          if [ "$BILD" = "true" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 > /dev/null; fi
+          timeout 900 ~/godot/g --headless --path . --import > /tmp/import.log 2>&1 || true
+      - name: Lauf
+        run: |
+          export XDG_DATA_HOME=$PWD/../daten; mkdir -p "$XDG_DATA_HOME" /tmp/aus
+          read -ra A <<< "$ARGS"
+          s=$(date +%s); code=0
+          if [ "$BILD" = "true" ]; then
+            timeout $((MINUTEN*60)) xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/g --rendering-driver opengl3 --resolution 960x540 --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
+          else
+            sudo apt-get install -y -qq gdb > /dev/null 2>&1 || true
+            timeout $((MINUTEN*60)) python3 .github/waechter.py 300 /tmp/aus/log.txt 6107 -- ~/godot/g --headless --path . -- "${A[@]}" > /tmp/haengt.txt 2>&1 || code=$?
+            cat /tmp/haengt.txt >> /tmp/aus/log.txt
+          fi
+          echo "FERTIG code=$code sekunden=$(( $(date +%s) - s ))" >> /tmp/aus/log.txt
+          cp "$XDG_DATA_HOME"/godot/app_userdata/*/snap_*.png /tmp/aus/ 2>/dev/null || true
+      - name: Ergebnis zurückgeben (hängt an ergebnis/... an, überschreibt und löscht keine Zweige)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/aus; [ -f /tmp/aus/log.txt ] || echo "FERTIG code=abbruch vor dem Lauf" > /tmp/aus/log.txt
+          cp /tmp/import.log /tmp/aus/ 2>/dev/null || true
+          gh auth setup-git
+          URL="https://github.com/$GITHUB_REPOSITORY"; R="refs/heads/ergebnis/${ZWEIG#test/}"; ORD="lauf-${GITHUB_SHA:0:10}"
+          git init -q -b e /tmp/erg && cd /tmp/erg
+          git config user.name test && git config user.email test@localhost
+          for i in $(seq 1 15); do
+            if git fetch -q --depth 1 "$URL" "$R" 2>/dev/null; then git checkout -q -B e FETCH_HEAD; fi
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name "$ORD" -exec rm -r {} +   # nur alte Ergebnisse in dieser Kopie
+            mkdir -p "$ORD/$NAME" && cp -r /tmp/aus/. "$ORD/$NAME/"
+            git add -A && git commit -qm "Ergebnis $NAME"
+            git push -q "$URL" "e:$R" && exit 0
+            sleep $((RANDOM % 8 + 2))
+          done
+          exit 1
