@@ -279,7 +279,7 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 		else:
 			laeuft = true
 			n.position += d.normalized() * minf(d.length(), SPEED * delta)
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 8.0))
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	elif f.zustand == "kommt":
 		f.zustand = "wartet"
 	elif f.zustand == "geht":

@@ -1238,11 +1238,13 @@ func _bild(b: Array) -> void:
 		if x.begins_with("--jz="):
 			main.jz_force = int(x.substr(5))
 	main.draussen.klima.force = "regen" if "--regenbild" in args else "trocken"
-	main.world_event = "regen" if "--regenbild" in args else ""
+	main.world_event = "gewitter" if "--gewitterbild" in args else ("regen" if "--regenbild" in args else "")
 	main.event_left = 999.0
 	main._pose(b[0] + Vector3(0, 0.1, 0), b[1], 0.07)
 	main.ui_root.visible = false
 	sofort(b[0])
+	main.unwetter.sofort(main.unwetter.ziel() if main.world_event != "" else [0.0, 0.0, 0.0])  # Runde 212: gleich mitten drin
+	main.draussen.klima.nass_k = main.unwetter.regen
 	for i in 12:
 		zone_jetzt = main.zone_at(b[0])
 		w = 0.0

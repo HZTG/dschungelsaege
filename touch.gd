@@ -40,7 +40,10 @@ const RUHIG := ["axtwurf", "haken", "helfer", "stamm", "waffe"]
 const WORTE := ["Kaufen", "Verkaufen", "Reden", "Aufheben", "Einsteigen", "Aussteigen", "Öffnen", "Lesen", "Ansehen", "Streicheln", "Hinsetzen", "Nehmen", "Einlagern", "Abladen", "Hochklettern", "Klettern", "Runterklettern", "Läuten", "Drehen",
 	"Bauen", "Ausbauen", "Weiterbauen", "Mithämmern", "Hämmern", "Pflanzen", "Ernten", "Gießen", "Füttern", "Spielen", "Mitspielen", "Schieben", "Absetzen", "Abstellen", "Anpacken", "Ziehen", "Packen", "Laden", "Wecken", "Schnitzen", "Schmieden",
 	"Pflegen", "Verbessern", "Anzünden", "Handeln", "Plaudern", "Zuhören", "Anklopfen", "Klingeln", "Winken", "Zurückwinken", "Tanzen", "Klatschen", "Schauen", "Rutschen", "Werfen", "Fangen", "Pumpen", "Kurbeln", "Mitkurbeln", "Reisen",
-	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren", "Schießen"]
+	"Verwandeln", "Aufsetzen", "Aufstehen", "Weglegen", "Loslassen", "Sägen", "Ansetzen", "Sprengen", "Ritzen", "Aussuchen", "Wechseln", "Versteigern", "Hinstellen", "Legen", "Trommeln", "Umrühren", "Auspacken", "Ausruhen", "Knacken", "Springen", "Weiter", "Mitfahren", "Schießen",
+	"Absteigen", "Mitsingen", "Mitziehen", "Mittanzen", "Mitschnitzen", "Weiterschnitzen", "Bowlen", "Mitbowlen", "Setzen", "Steigen", "Aufsteigen", "Reiten", "Raten", "Graben", "Duschen", "Annehmen", "Abholen", "Mitnehmen", "Pflücken", "Schütteln", "Drücken",
+	"Klopfen", "Kitzeln", "Kraulen", "Anstupsen", "Antippen", "Anschieben", "Anfeuern", "Anschauen", "Hochheben", "Aufschlagen", "Aufdecken", "Ablesen", "Angeln", "Schlagen", "Zuschlagen", "Stampfen", "Schleifen", "Veredeln", "Einbauen", "Einstellen",
+	"Einpacken", "Aufstellen", "Umstellen", "Auswerfen", "Trinken", "Essen", "Probieren", "Lernen", "Starten", "Spenden", "Tauschen", "Rufen", "Suchen", "Liefern", "Freischlagen"]
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
 var main: Node
@@ -51,6 +54,7 @@ var rufen := false          # Update 216: dort stehen gerade die Sprüche (zeige
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
+const FINGER_R := 48.0         # 9 mm: auch kleine Knöpfe hören auf so eine große Fläche (main.FINGER)
 const LANG_MS := 500           # w_15: so lange still halten, dann wird das Ding unter dem Finger erklärt
 const LANG_BLEIBT_MS := 2500   # so lange bleibt das Kärtchen nach dem Loslassen stehen
 const LANG_WACKELN := 14.0     # weiter gewischt = umschauen
@@ -85,6 +89,8 @@ func lage() -> String:
 		return "foto"
 	if m.funktionen and m.funktionen.bandheld.spiele:
 		return "band"
+	if m.funktionen and m.funktionen.schattentheater.spiele:
+		return "schatten"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -119,6 +125,21 @@ func _liste(wo: String) -> Array:
 				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+			return l
+		"schatten":  # Update 213: zehn Figuren unten, rechts die große Taste für Maul, Flügel und Ohren. Wischen bewegt die Hände
+			var th: Node = main.funktionen.schattentheater
+			var i: int = maxi(th.platz(main._my_id()), 0)
+			var mein: int = int(th.hand[i].f)
+			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE}),
+				_k("bewegen", "ru", Vector2(-104, -236), 84, th.FIGUR[th.REIHE[mein]][3], "sh_" + th.REIHE[mein], {"taste": KEY_SPACE, "hell": true}),
+				_k("umdrehen", "ru", Vector2(-254, -196), 48, "Umdrehen", "kn_drehen", {"tu": th.umdrehen}),
+				_k("groesser", "lu", Vector2(76, -290), 48, "Größer", "", {"tu": th.naeher.bind(1.0)}),
+				_k("kleiner", "lu", Vector2(76, -178), 48, "Kleiner", "", {"tu": th.naeher.bind(-1.0)})]
+			if th.st.m == "frei":
+				l.append(_k("stueck", "ro", Vector2(-70, 62), 50, "Stück", "f_buch", {"tu": th.stueck_los, "hell": true}))
+			var weit := minf(104.0, (size.x - 40.0) / th.REIHE.size())
+			for k in th.REIHE.size():
+				l.append(_k("figur%d" % k, "mu", Vector2((k - 4.5) * weit, -62), weit * 0.45, "", "sh_" + th.REIHE[k], {"tu": th.figur_waehlen.bind(k), "hell": k == mein}))
 			return l
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
@@ -191,16 +212,12 @@ func ansicht_setzen(n: int) -> void:
 	acc = 0.0
 
 
-## Kurz vibrieren
-const SPUERE := {"treffer": [12, 0.3], "punkt": [22, 0.6], "baum": [70, 0.8], "kauf": [35, 0.5]}  # Millisekunden, Stärke
-const SPUERE_PAUSE := 110
+## Kurz vibrieren. Runde 212: nur noch beim Kaufen und nur, wenn man es einschaltet, beim Hacken und Fällen nie
+const SPUERE := {"kauf": [35, 0.5]}  # Millisekunden, Stärke
 var gespuert := ""         # für die Prüfung
-var spuere_ms := -9999
 func spueren(was: String) -> void:
-	var jetzt := Time.get_ticks_msec()
-	if not main.cfg.vibr or (was == "treffer" and jetzt - spuere_ms < SPUERE_PAUSE):  # die Kettensäge soll nicht dauernd brummen
+	if not main.cfg.vibr_kauf:
 		return
-	spuere_ms = jetzt
 	gespuert = was
 	Input.vibrate_handheld(SPUERE[was][0], SPUERE[was][1])
 
@@ -219,7 +236,7 @@ func _spiel() -> Array:
 		return _mehr() + [kn_mehr]
 	var z: Array = m.interact.ziel
 	var da: bool = not z.is_empty()
-	var gross: bool = da and not "ritzen" in z  # Namen ritzen geht an jedem Baum: da soll die Axt vorne sein
+	var gross: bool = da and m.interact.geht and not "ritzen" in z  # hell nur, wenn Drücken auch etwas tut.  Namen ritzen geht an jedem Baum: da soll die Axt vorne sein
 	var affe := _affe_nah()
 	var naechste: Array = SICHTEN[_naechste()]
 	var l := [_axt("Axt" if w == 0 else ("Waffe" if w == 1 else "Benutzen"), ("tool%d" % m.tool_m(m.tool_tier())) if w == 0 else ("wurfbeil" if w == 1 else "item_" + m.hotbar.item_dran()), {"act": "chop", "maus": MOUSE_BUTTON_LEFT}),
@@ -338,6 +355,8 @@ func _sonder() -> Array:
 			was.append(["namen_aus", "Namen aus", aus.call("m_Namen")])
 		return _reihe(was)
 	var funk: Node = m.funktionen
+	if funk and funk.bandtour.faehrt_mit():
+		return [{"statt": "benutzen", "text": "Absteigen", "hell": true}, {"weg": ["axt", "springen", "schleichen"]}, ruhe]
 	if funk and m.draussen and m.draussen.spaet.fahrt_z == funk.burg.z and funk.burg.gaeste.get(ich, 9) < 4:  # Riesen-Schleuder: auf dem großen Knopf schießen und dabei zielen
 		return [{"statt": "axt", "text": "Schießen", "bild": "schleuder", "act": "interact"}, {"statt": "springen", "text": "Absteigen"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if funk and funk.campmusik.ich >= 0:  # Instrument in der Hand: die bunten Felder brauchen den Platz
@@ -350,6 +369,10 @@ func _sonder() -> Array:
 			return [{"statt": "springen", "text": "Abstoßen"}, {"statt": "benutzen", "text": "Absteigen"}, {"weg": ["axt", "schleichen"]}, ruhe]
 		if m.ride_kind == "floss" and lp.ride_t >= 0.0:
 			return [{"statt": "springen", "text": "Paddeln", "hell": true}, {"weg": ["axt", "schleichen"]}, ruhe]
+		if lp.ride_t >= 0.0 and m.draussen:  # Karussell, Wippe, Rakete ... und der Korb am Mega-Baum: Springen steigt aus. Seilbahn, Lore, Blatt halten von selbst
+			var fahrt: Node = m.draussen.spaet
+			var raus: bool = fahrt.gaeste_dinge.has(fahrt.fahrt_z) or (fahrt.fahrt_z == fahrt.dinge[25].z and fahrt.dinge[25].fahrt_art == "korb")
+			return [{"statt": "springen", "text": "Absteigen", "hell": true} if raus else {"weg": ["springen"]}, {"weg": ["axt", "schleichen"]}, ruhe]
 		if qu.ist_traeger(ich):
 			l.append({"statt": "schleichen", "text": "Absetzen", "act": "schleichen"})
 	if m.draussen and m.draussen.insel and m.draussen.insel.wrack and m.draussen.insel.wrack.taucht:
@@ -578,7 +601,15 @@ func _process(delta: float) -> void:
 		if neu in ["spiel", "bauen"]:
 			_sicht_folgen()
 		knoepfe = _liste(neu)
+		_schleichen_pruefen(neu)
 		queue_redraw()
+
+
+## Schleichen bleibt an, bis man noch einmal tippt. Ist sein Knopf weg (Laster, Boot, Huckepack), käme man nicht mehr heraus
+func _schleichen_pruefen(wo: String) -> void:
+	if wo == "spiel" and not mehr and gehalten.has("schleichen") and not knoepfe.any(func(b): return b.id == "schleichen" and b.has("bleibt")):
+		_druck(gehalten.schleichen, false)
+		gehalten.erase("schleichen")
 
 
 ## Anruf, Zurück-Geste, andere App: das Loslassen kommt dann nie an
@@ -617,13 +648,18 @@ func _darf_laufen() -> bool:
 
 
 func _knopf_bei(p: Vector2) -> Dictionary:
+	var best := {}
+	var nah := INF
 	for b in knoepfe:
 		if b.has("kachel"):
 			if Rect2(b.p - b.kachel * 0.5, b.kachel).has_point(p):
 				return b
-		elif b.p.distance_to(p) <= b.r + 8.0:
-			return b
-	return _pille_bei(p)
+			continue
+		var rand: float = b.p.distance_to(p) - b.r
+		if rand <= maxf(8.0, FINGER_R - b.r) and rand < nah:  # zwischen zwei Knöpfen gilt der nähere
+			best = b
+			nah = rand
+	return best if not best.is_empty() else _pille_bei(p)
 
 
 ## Der Hinweis "Benutzen ..." über dem Ding sieht aus wie ein Knopf (Adrian: "Kann ich nicht drücken"), also ist er auch einer
@@ -1521,14 +1557,14 @@ func _steuer_test() -> Array:
 	for paar in [["[E] Mit Opa Ewald reden", "Reden"], ["[E] Rucksack verkaufen", "Verkaufen"], ["[E] Kaufen: 3 x Banane", "Kaufen"], ["[E] Aussteigen", "Aussteigen"], ["[E] Upgrades", "Benutzen"], ["", "Benutzen"]]:
 		if wort(paar[0]) != paar[1]:
 			f.append("touch: '%s' wird zu %s" % [paar[0], wort(paar[0])])
-	var war: bool = m.cfg.vibr
+	var war: bool = m.cfg.vibr_kauf
 	for an in [false, true]:
 		gespuert = ""
-		m.cfg.vibr = an
+		m.cfg.vibr_kauf = an
 		spueren("kauf")
 		if (gespuert == "kauf") != an:
 			f.append("touch: Vibrieren an/aus stimmt nicht")
-	m.cfg.vibr = war
+	m.cfg.vibr_kauf = war
 	ansicht_setzen(0)
 	lp.global_position = ort
 	lp.velocity = Vector3.ZERO
@@ -1663,6 +1699,33 @@ func selbsttest() -> Array:
 		await warte.call(0.15)
 		if Input.is_action_pressed("schleichen") != soll:
 			f.append("touch: Schleichen ist %s" % str(not soll))
+	# Knopf weg (Winken auf dem Sofa, Laster ...): Schleichen geht mit aus
+	gehalten["schleichen"] = _liste("spiel").filter(func(b): return b.id == "schleichen")[0]
+	_druck(gehalten.schleichen, true)
+	knoepfe = _liste("spiel")
+	_schleichen_pruefen("spiel")
+	var blieb := gehalten.has("schleichen")
+	knoepfe = []
+	_schleichen_pruefen("spiel")
+	await warte.call(0.1)
+	if not blieb or gehalten.has("schleichen") or Input.is_action_pressed("schleichen"):
+		f.append("touch: Schleichen hängt ohne Knopf (%s)" % blieb)
+	# auch der kleinste Knopf hört auf 9 mm, und zwischen zweien gilt der nähere
+	knoepfe = [_k("a", "lo", Vector2(200, 200), 34, "", "", {}), _k("b", "lo", Vector2(290, 200), 40, "", "", {})]
+	if _knopf_bei(Vector2(200, 247)).get("id", "") != "a" or _knopf_bei(Vector2(240, 200)).get("id", "") != "a" or _knopf_bei(Vector2(246, 200)).get("id", "") != "b":
+		f.append("touch: kleine Knöpfe treffen falsch")
+	# Karussell und Bandwagen: ein heller Knopf zum Absteigen
+	var fahrt: Node = main.draussen.spaet
+	var war := [lp.ride_t, fahrt.fahrt_z]
+	if not fahrt.gaeste_dinge.is_empty():
+		lp.ride_t = 0.5
+		for z in [fahrt.gaeste_dinge.keys()[0], 0]:
+			fahrt.fahrt_z = z
+			var l := _liste("spiel")
+			if l.any(func(b): return b.id == "springen" and b.text == "Absteigen") != (z != 0) or l.any(func(b): return b.id == "axt") or (z == 0 and l.any(func(b): return b.id == "springen")):
+				f.append("touch: Knöpfe beim Mitfahren (%d) falsch" % z)
+		lp.ride_t = war[0]
+		fahrt.fahrt_z = war[1]
 	# Bauen hin und zurück, Kamera hoch und weg
 	for paar in [["m_Bauen", "bauen", "fertig"], ["m_Kamera", "foto", "zurueck"]]:
 		mehr = true
@@ -1750,7 +1813,9 @@ func selbsttest() -> Array:
 	main.carry[main._my_id()] = 3
 	main.aim_info = {"hp": 1.0, "max": 1.0, "key": "t0", "near": true}
 	var ziel0: Array = main.interact.ziel
+	var geht0: bool = main.interact.geht
 	main.interact.ziel = ["fritz"]
+	main.interact.geht = true
 	for g: Vector2 in [Vector2(1227, 690), Vector2(1533, 690), Vector2(1150, 862)]:
 		size = g
 		for gr in [80.0, 100.0, 130.0]:
@@ -1773,6 +1838,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = zone0
 	main.carry[main._my_id()] = 0
 	main.interact.ziel = ziel0
+	main.interact.geht = geht0
 	mehr = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size = gr0

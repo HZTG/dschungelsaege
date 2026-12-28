@@ -46,7 +46,7 @@ func licht(day: float) -> void:
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.82, 0.86, 0.88), 0.7 * day + 0.2)
 		main.sun.light_energy *= 0.7
 	else:
-		e.fog_density = move_toward(e.fog_density, (0.0042 + 0.002 * deep) * (main.draussen.spaet.dinge[25].dunst() if main.draussen else 1.0) + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0), main.licht_dt * 0.01)  # Update 127
+		e.fog_density = move_toward(e.fog_density, (0.0042 + 0.002 * deep) * (main.draussen.spaet.dinge[25].dunst() if main.draussen else 1.0) + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0) + main.unwetter.dunst(), main.licht_dt * 0.01)  # Update 127
 	if main.world_event == "finsternis":
 		var k := finster_k()
 		main.sun.light_energy *= 1.0 - 0.9 * k
@@ -144,6 +144,8 @@ func _strahlen(pp: Vector3, draussen: bool, delta: float) -> void:
 		want = clampf((sun_h - 0.15) * 3.0, 0.0, 1.0) * (0.05 + 0.025 * deep)
 	if main.world_event == "nebel":
 		want *= 1.3
+	if main.mobile and int(main.cfg.quality) == 0:  # Runde 212: Flüssig ohne Sonnenstrahlen. Sechs durchsichtige Flächen, 30 m hoch, nah vor der Kamera
+		want = 0.0
 	beam_a = move_toward(beam_a, want, delta * 0.05)
 	beam_mat.set_shader_parameter("a", beam_a)
 	var on := beam_a > 0.003

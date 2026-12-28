@@ -814,6 +814,8 @@ func target(_pos: Vector3) -> Array:
 	var hat: bool = ziel[0] == "moebel" and (daten(name).get("m", {}) as Dictionary).has(ziel[2])
 	if ziel[0] == "moebel" and not hat and not MOEBEL.has(ziel[2]):
 		return []  # gerade abgebaut, das Bild ist einen Moment alt
+	if ziel[0] == "moebel" and ziel[2] == "bett" and main.funktionen.bettbaum.steht(name):
+		return []  # Update 213: erst den Baum im Bett fällen
 	if hat and main.funktionen.hausbesuch.kann(ziel[2]):
 		return main.funktionen.hausbesuch.ziel(ziel[1], ziel[2])  # hinsetzen und Musik darf auch der Besuch
 	if name != str(main.local_player.player_name):

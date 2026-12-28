@@ -507,7 +507,11 @@ func _kaufen() -> void:
 		if main.money < float(o[0]):
 			return
 		var vor: float = main.money
+		var stand := _kaufstand()
 		(o[1] as Callable).call()
+		if main.money < vor:
+			var nun := _kaufstand()
+			print("SIMBOT KAUF %.2f Std Zone %d: %s für %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, ", ".join(nun.keys().filter(func(k): return nun[k] != stand.get(k, 0)).map(func(k): return "%s %s" % [k, nun[k]])), main.fmt(vor - main.money), (uhr - spar_t) / 60.0])
 		if main.money >= vor:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
 		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
@@ -516,10 +520,17 @@ func _kaufen() -> void:
 		geld_alt = main.money
 
 
+## Runde 212: für die Zeile "SIMBOT KAUF", auch Schleifen und höhere Stufen
+func _kaufstand() -> Dictionary:
+	var d: Dictionary = main.prog.get("upg", {}).duplicate()
+	d.merge({"Axt": main.tool_level, "Rucksack": main.bag_level, "Mühle": main.mill_level})
+	return d
+
+
 func _optionen() -> Array:
 	var o: Array = []
 	var cap: int = main.up_cap()
-	if main.tool_ziel(main.tool_level) <= cap and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
+	if main.axt_zu() == "" and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
 		if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 			var s: Dictionary = main.prog.get("saege", {})
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)

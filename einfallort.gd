@@ -121,6 +121,13 @@ func _am_tor(p: Vector3) -> bool:
 
 ## Steht dort ein Musiker, ein Haus der Band oder ein Fund von Radio Wald? (zonenleute._frei kennt sie nicht)
 func _besetzt(q: Vector3, r: float) -> bool:
+	var w: Node = main.zonen
+	for dx in range(-1, 2):  # Runde 212: auch in keinem Blickfang (Kahn im Sumpf, Pilzgruppe ...), daran denkt zonen.frei nicht
+		for dz in range(-1, 2):
+			var b := Vector2i(floori(q.x / w.CELL) + dx, floori(q.z / w.CELL) + dz)
+			var s: Array = w.site(b) if w.kennt(b) else []  # nur was schon gebaut ist, das Suchen dauert bis 80 ms
+			if not s.is_empty() and s[3].any(func(c): return main._flat(q).distance_to(main._flat(c[0])) < float(c[1]) + r):
+				return true
 	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)].any(func(o): return fk.frei_halten(q + o))
 
 
