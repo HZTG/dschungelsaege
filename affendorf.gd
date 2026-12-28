@@ -467,8 +467,8 @@ func _verlaufen_anim(delta: float, lp: Node3D) -> void:
 		return
 	n.global_position = verlaufen() + Vector3(0, 0.3, 0)
 	n.rotation.y = lerp_angle(n.rotation.y, main._yaw_to(n.global_position, lp.global_position), delta * 2.0)
-	f.arm_l.rotation = Vector3(2.35 + sin(t * 7.0) * 0.12, 0, -0.45)  # reibt sich die Augen
-	f.arm_r.rotation = Vector3(2.35 - sin(t * 7.0) * 0.12, 0, 0.45)
+	f.arm_l.rotation = Vector3(2.2 + sin(t * 7.0) * 0.12, 0, 0.42)  # reibt sich die Augen
+	f.arm_r.rotation = Vector3(2.2 - sin(t * 7.0) * 0.12, 0, -0.42)
 	f.kopf.rotation = Vector3(-0.3, sin(t * 7.0) * 0.08, 0)
 	f.k.position.y = absf(sin(t * 7.0)) * 0.03
 	wein_t -= delta

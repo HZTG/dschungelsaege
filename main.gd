@@ -4104,7 +4104,7 @@ func _stimme(v: Array, art) -> Node:
 	return v[stimmen_i]
 
 
-const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0, "buy": -5.0, "ping": -4.0, "warnung": -5.0, "kasse": -4.0}  # Update 158 (Adrian: Meldungen nerven)
+const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0, "buy": -5.0, "ping": -4.0, "warnung": -5.0, "kasse": -4.0, "saege_heult": -5.0}  # Update 158 (Adrian: Meldungen nerven)
 
 
 const KLANGLISTE := preload("res://klangliste.gd")
@@ -23409,7 +23409,7 @@ func skel_boo(dir: Vector3) -> void:
 		return
 	local_player.velocity = dir * 7.0 + Vector3(0, 4.0, 0)
 	local_player.shake(0.5)
-	play_sfx("huiii", null, 4.0, 0.6)
+	play_sfx("huiii", null, 0.0, 0.6)
 	notify_local("BUUUH!  Der untote Zwerg hat dich geschubst.")
 
 
