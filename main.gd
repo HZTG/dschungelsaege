@@ -895,6 +895,14 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
+			var wz4: Node = load("res://wald_zweit.gd").new()
+			wz4.main = self
+			add_child(wz4)
+		elif arg.begins_with("--waldtest"):  # Update 214: nur die neuen Sachen im Wald
+			var wp4: Node = load("res://wald_pruef.gd").new()
+			wp4.main = self
+			add_child(wp4)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self
@@ -7358,6 +7366,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	dmg = draussen.himmel.schlag(sender, idx, dmg)  # Update 171: Sternenschliff
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
+	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
+	funktionen.hackwunder.schlag(sender, idx)
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -19577,6 +19587,8 @@ func req_emote(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= EMOTES.size():
 		return
 	emote_fx.rpc(_sender(), i)
+	if EMOTES[i][1] in DANCES:
+		geschichten.tanzt(_sender())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -19585,6 +19597,8 @@ func emote_fx(peer: int, i: int) -> void:
 	if p == null or i < 0 or i >= EMOTES.size():
 		return
 	p.emote_kind = EMOTES[i][1]
+	if p.emote_kind == "wink":
+		funktionen.sternaffe.gewinkt(peer)
 	p.emote_t = 6.0 if p.emote_kind in DANCES else 2.2
 	if DisplayServer.get_name() == "headless":
 		return

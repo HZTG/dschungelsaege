@@ -4,6 +4,7 @@ extends "res://spassort.gd"
 ## einem Waldweg. Der Host sucht den Platz einmal (prog.fk_platz) und rodet ihn, danach steht er auf der Weltkarte (karte.gd).
 
 const EG := "einfall168"
+const LAGER := preload("res://lagerplan.gd")
 
 var wild := 0
 var radius := 3.0
@@ -64,6 +65,9 @@ func _meide(z: int) -> Array:
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
 	for q in zl.ort(z).d + [zl.ort(z).z]:
 		meiden.append([q, 1.5])
+	if z == 1:  # Update 214: ein paar Orte vom Camp (Aussichtsturm) ragen bis in Zone 1
+		for k in LAGER.PLAN:
+			meiden.append([LAGER.ort(k), Vector2(LAGER.PLAN[k][3], LAGER.PLAN[k][4]).length() * 0.5])
 	for m in fk.module:
 		if m != self and m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
@@ -102,6 +106,8 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * (r + 0.5)
 		if main.zone_at(rp) != z or main._on_trail(rp, 2.0) or main.draussen.frei_halten(rp):
 			return false
+	if fk.fern_domino and fk.fern_domino != self and fk.fern_domino.frei(p, r + 1.0):  # Update 214: da steht die Domino-Reihe
+		return false
 	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
 		return false
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
