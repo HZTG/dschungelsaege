@@ -32,7 +32,7 @@ func messen() -> void:
 			t2 = Time.get_ticks_usec()
 			main.notify("Probe %s" % typ)
 			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
-		if not OS.get_cmdline_user_args().any(func(a): return a.begins_with("--messort=")):
+		if _dran("ohne messort"):
 			return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
