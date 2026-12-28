@@ -61,7 +61,7 @@ func _abgleich() -> void:
 		namen = [fk.ich()]
 	var key := ""
 	if dran():
-		key = "%d" % fk.konzert.thema() + ",".join(namen.map(func(n): return "%s%d" % [n, int(leute.get(n, {}).get("sk", main.my_skin))]))
+		key = "%d" % fk.konzert.thema() + ",".join(namen.map(func(n): return "%s%d_%d" % [n, int(leute.get(n, {}).get("sk", main.my_skin)), hash(main.look.data(n))]))
 	if key == stand:
 		return
 	stand = key
@@ -84,7 +84,7 @@ func _abgleich() -> void:
 		w_.n.add_child(p)
 		w_["papier"] = p
 		fk.teil(p, GLB, "PlakatPapier", Vector3.ZERO).visibility_range_end = SICHT
-		var b: Node3D = fk.mitspieler._bueste(p, int(leute.get(nm, {}).get("sk", main.my_skin)))
+		var b: Node3D = fk.mitspieler._bueste(p, main.look.aussehen(nm, int(leute.get(nm, {}).get("sk", main.my_skin))))
 		b.position += Vector3(0, -0.76, -0.005)
 		fk.schild(p, "GROSSES KONZERT", Vector3(0, -0.19, -0.022), 26, Color(0.75, 0.16, 0.12))
 		var l: Label3D = fk.schild(p, nm, Vector3(0, -1.13, -0.022), 30, Color(0.2, 0.2, 0.42))
