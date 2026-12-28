@@ -20,6 +20,11 @@ func messen() -> void:
 		if _dran("ohne messort"):
 			await _besonders()
 			return
+	if "--puls" in OS.get_cmdline_user_args():
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _puls()
+		return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
@@ -517,6 +522,7 @@ func _lauf() -> void:
 		get_viewport().disable_3d = true
 		if main.mobile:
 			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+		await _roh(l[0], ab, mitte)
 		var stand := {}
 		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
 		for n: Node in [main] + main.find_children("*", "", true, false):
@@ -580,6 +586,7 @@ func _lauf() -> void:
 			held.weg(main._my_id())
 		RenderingServer.frame_pre_draw.disconnect(ab_malen)
 		RenderingServer.frame_post_draw.disconnect(fertig)
+		_wer_rechnet(l[0])
 		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])
 		zeiten = zeiten.slice(5)
 		spitzen = spitzen.slice(5)
@@ -599,6 +606,123 @@ func _lauf() -> void:
 	main.save_game()
 	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
 	get_viewport().disable_3d = false
+
+
+## Runde 214 (--handymess --puls): ein volles Camp mit Helfern, erst ganze Bilder (MESSROH), dann jeder Knoten einzeln (µs je Aufruf, 40 Aufrufe
+## zu 25 ms) und jede Frage nach dem Ziel. Was am meisten kostet, steht vorn
+func _puls() -> void:
+	main.funktionen.orte_alle = true
+	main.unlocked_zone = 9
+	main.ausbau.voll()
+	main.helpers = main.HELPERS.map(func(_h): return 1)
+	main.prog["crew_v"] = 0
+	main.cfg.quality = 0
+	main._apply_settings()
+	get_viewport().disable_3d = true
+	var ab: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+	main.day_time = 0.45
+	main._pose(ab, mitte, 0.0)
+	await get_tree().create_timer(30.0).timeout
+	main.day_time = 0.45
+	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+	main.tempo.takten(0.0)
+	await _roh("camp", ab, mitte)
+	main._pose(ab, mitte, 0.0)
+	await get_tree().create_timer(1.0).timeout
+	var je := {}
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		var dran: bool = n.get_script() != null and (n.is_processing() or main.tempo.gebremst.any(func(g): return g[0] == n))
+		if n == self or not dran or not n.has_method("_process") or not n.can_process():
+			continue
+		var t := Time.get_ticks_usec()
+		for i in 40:
+			n._process(0.025)
+		var k: String = (n.get_script() as Script).resource_path.get_file()
+		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 40
+	print("MESSPULS us=%d %s" % [je.values().reduce(func(x, y): return x + y, 0), _oben(je, 100)])
+	var teile := {}
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
+			var t := Time.get_ticks_usec()
+			for i in 40:
+				n._physics_process(0.025)
+			teile["P:" + (n.get_script() as Script).resource_path.get_file()] = (Time.get_ticks_usec() - t) / 40
+	for fn in _main_teile():
+		var t := Time.get_ticks_usec()
+		for i in 40:
+			main.callv(fn, [0.025] if main.get_method_argument_count(fn) > 0 else [])
+		teile[fn] = (Time.get_ticks_usec() - t) / 40
+	print("MESSPULS main ", _oben(teile, 60))
+	var ziele := {}
+	var pos: Vector3 = main.local_player.global_position
+	for m in main._blick_module() + main.funktionen.module:
+		if m and m != main.funktionen and m.has_method("target"):
+			var t := Time.get_ticks_usec()
+			for i in 10:
+				m.target(pos)
+			ziele[m.get_script().resource_path.get_file()] = (Time.get_ticks_usec() - t) / 10
+	for i in 2:
+		ziele["hinweis allein"] = roundi(_dauer(main.interact.hinweis) * 1000.0)
+	print("MESSPULS Ziele us=%d %s" % [ziele.values().reduce(func(x, y): return x + y, 0), _oben(ziele, 45)])
+	_wer_rechnet("puls")
+
+
+## was main in jedem Bild der Reihe nach aufruft
+func _main_teile() -> Array:
+	var code: String = (main.get_script() as Script).source_code
+	var teil := code.get_slice("\nfunc _process(delta: float) -> void:\n", 1).get_slice("\nfunc ", 0)
+	var r := RegEx.create_from_string("(?m)^\\t+(_\\w+)\\(\\w*\\)")
+	var out := []
+	for m in r.search_all(teil) + r.search_all(code.get_slice("\nfunc _server_tick(delta: float) -> void:\n", 1).get_slice("\nfunc ", 0)):
+		if not m.get_string(1) in out and not m.get_string(1) in ["_fill_overlay"]:
+			out.append(m.get_string(1))
+	return out
+
+
+## Runde 214: dieselbe Runde ohne Uhren daneben (die kosten selbst fast 1 ms): was ein Bild und ein Physik-Schritt wirklich rechnen.
+## Godots eigene Anzeige taugt dafür nicht, sie nennt nur das längste Bild der letzten Sekunde
+func _roh(wo: String, ab: Vector3, mitte: Vector3) -> void:
+	var weg := 0.0
+	var z := {"phys_ab": 0, "ab": 0, "phys": 0, "schritte": 0, "alles": 0, "malen_ab": 0, "malen": 0}
+	var bei_physik := func():
+		z.schritte += 1
+		if z.phys_ab == 0:
+			z.phys_ab = Time.get_ticks_usec()
+	var bei_malen := func(): z.malen_ab = Time.get_ticks_usec()
+	var fertig := func():
+		if z.ab > 0:
+			z.alles += Time.get_ticks_usec() - z.ab
+			z.malen += Time.get_ticks_usec() - z.malen_ab
+	get_tree().physics_frame.connect(bei_physik)
+	RenderingServer.frame_pre_draw.connect(bei_malen)
+	RenderingServer.frame_post_draw.connect(fertig)
+	get_viewport().disable_3d = true
+	Engine.max_fps = 60
+	var start := Time.get_ticks_usec()
+	var vor := start
+	var n := 0
+	while vor - start < 15000000:
+		await get_tree().process_frame
+		var jetzt := Time.get_ticks_usec()
+		if z.phys_ab > 0:
+			z.phys += jetzt - z.phys_ab
+			z.phys_ab = 0
+		z.ab = jetzt
+		weg += minf((jetzt - vor) / 1000000.0, 0.05) * 8.0
+		vor = jetzt
+		n += 1
+		if not wo.begins_with("band"):
+			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+			main.local_player.position = mitte + r
+			main.local_player.yaw = atan2(-r.z, r.x) + PI
+		if main.mobile:
+			main.tempo.takten(get_process_delta_time())
+	get_tree().physics_frame.disconnect(bei_physik)
+	RenderingServer.frame_pre_draw.disconnect(bei_malen)
+	RenderingServer.frame_post_draw.disconnect(fertig)
+	Engine.max_fps = 0
+	print("MESSROH %s je Bild %.2f ms (davon Anzeige malen %.2f), Physik-Schritt %.2f ms, %d Bilder, %d Schritte" % [wo, z.alles / 1000.0 / n, z.malen / 1000.0 / n, z.phys / 1000.0 / maxi(1, z.schritte), n, z.schritte])
 
 
 func _dauer(c: Callable) -> float:
@@ -757,7 +881,14 @@ func _wer_rechnet(wo: String) -> void:
 		for i in 20:
 			kleine[k].call()
 		teile[k] = (Time.get_ticks_usec() - t) / 20
-	print("MESSHUD ", wo, " ", _oben(teile, 40))
+	var p: Node = main.local_player
+	for fn in ["_local_move", "_local_chop", "_weiter_pruefen", "_local_shoot", "_update_visuals", "_viewmodel", "_idle_anim", "_kamera_stoss", "_physics_process", "weich", "_transport_visuals"]:
+		var arg: Array = [[0.0167], [0.0167, 0.0, false, false], [0.0167, 0.0]][["_viewmodel", "_idle_anim"].find(fn) + 1] if p.get_method_argument_count(fn) > 0 else []
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			p.callv(fn, arg)
+		teile["p" + fn] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 60))
 	var ziele := {}  # wer macht die Suche nach dem Ziel teuer?
 	var pos: Vector3 = main.local_player.global_position
 	for fn in ["_werkzeug", "_stationen", "_plaetze", "_camp", "_baum", "_spass", "rechnen"]:
@@ -771,7 +902,7 @@ func _wer_rechnet(wo: String) -> void:
 	var summe := 0
 	for k in je:
 		summe += je[k]
-	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 30))
+	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 90))
 
 
 func _oben(je: Dictionary, n: int) -> String:
