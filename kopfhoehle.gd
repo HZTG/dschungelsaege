@@ -553,10 +553,12 @@ func posen() -> void:
 		stell.call(o + Vector3(0.4, 0.1, 19.0), o + Vector3(1.6, 0, 0), 0.22, false)
 		await warte.call(1.5)])
 	sp.append(["hoehle_faellt", func():
-		stell.call(o + Vector3(-4.5, 0.1, 16.2), o + DRIN.BAEUME[4], 0.5, false)
+		stell.call(o + Vector3(-3.6, 0.1, 17.0), o + DRIN.BAEUME[4], 0.42, false)
 		await warte.call(0.5)
+		weg_bis[4] = Time.get_ticks_msec() + 60000
 		baum_faellt(4)
-		await warte.call(1.0)])
+		drin.stamm.clear()  # fürs Bild mitten im Fall anhalten
+		drin.baum[4].get_child(0).rotation.x = -0.8])
 	sp.append(["hoehle_rad", func():
 		stell.call(o + Vector3(1.0, 0.1, 15.5), o + Vector3(6.5, 0, 9), 0.3, false)
 		await warte.call(4.6)])

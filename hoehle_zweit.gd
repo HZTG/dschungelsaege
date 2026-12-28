@@ -54,13 +54,13 @@ func _host() -> void:
 	var vor: int = main.drops.size()
 	var p: Vector3 = o + h.DRIN.BAEUME[1] + Vector3(0, 0.1, 1.6)
 	await _tu([ben], weg, "req_hack", [1], p)
-	_pruef(int(h.hiebe[1]) == 1 and await _sieht(ada, "fk.kopfhoehle.hiebe[1]") == 1, "ein Hieb zählt einmal, Ada sieht ihn")
+	_pruef(int(h.hiebe[1]) == 1 and await _sieht(ada, "fk.kopfhoehle.hiebe.max()") == 1, "ein Hieb zählt einmal, Ada sieht ihn")
 	for i in 40:
 		if not h.steht[1]:
 			break
 		los.rpc_id(ben, weg, "req_hack", [1], Vector3.INF)
 		await _warte(0.6)
-	_pruef(not h.steht[1] and await _sieht(ada, "fk.kopfhoehle.steht[1]") == false, "der Baum ist bei allen gefallen")
+	_pruef(not h.steht[1] and await _sieht(ada, "fk.kopfhoehle.steht.has(false)") == true, "der Baum ist bei allen gefallen")
 	await _tu([ben], weg, "req_hack", [1], p)
 	await _warte(h.WEG_S)
 	var da: Array = main.drops.values().filter(func(d): return is_instance_valid(d.node) and h.innen(d.node.global_position)) if main.drops is Dictionary else []
