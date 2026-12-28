@@ -144,6 +144,8 @@ func _strahlen(pp: Vector3, draussen: bool, delta: float) -> void:
 		want = clampf((sun_h - 0.15) * 3.0, 0.0, 1.0) * (0.05 + 0.025 * deep)
 	if main.world_event == "nebel":
 		want *= 1.3
+	if main.mobile and int(main.cfg.quality) == 0:  # Runde 212: Flüssig ohne Sonnenstrahlen. Sechs durchsichtige Flächen, 30 m hoch, nah vor der Kamera
+		want = 0.0
 	beam_a = move_toward(beam_a, want, delta * 0.05)
 	beam_mat.set_shader_parameter("a", beam_a)
 	var on := beam_a > 0.003
