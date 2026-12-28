@@ -724,6 +724,7 @@ var messages: Array = []
 var my_name := "Holzfaeller"
 const WIRT := preload("res://wirt.gd")
 var my_skin := 0
+var wende := 0.0  # Update 213: PI am Rückwärtstag, wer läuft, dreht sich um (sondertag.gd)
 var local_player: Node3D
 var in_game := false
 var next_drop_id := 1
@@ -7055,7 +7056,7 @@ func _on_peer_connected(id: int) -> void:
 	var qs := PackedByteArray()
 	for did in drops:
 		ids.append(did)
-		pos.append(drops[did].node.position)
+		pos.append(drops[did].node.get_meta("mond_g", drops[did].node.position))  # Mondtag: der Platz am Boden
 		types.append(drops[did].type)
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
 		qs.append(int(guete.drop_q.get(did, 1)))
@@ -7607,6 +7608,7 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	next_drop_id += 1
 	if drops.size() >= MAX_DROPS:  # aeltestes verschwindet, damit es fluessig bleibt
 		var old: int = drops.keys().min()
+		funktionen.fundbuero.einlagern(old, true)  # Update 213: nichts geht verloren
 		drop_val.erase(old)
 		drop_zone.erase(old)
 		guete.drop_q.erase(old)
@@ -8484,7 +8486,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
-		m.node.rotation.y = atan2(-to.x, -to.z)
+		m.node.rotation.y = atan2(-to.x, -to.z) + wende
 
 
 @rpc("authority", "unreliable_ordered")
@@ -8493,7 +8495,7 @@ func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
 		var m: Dictionary = monkeys[i]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
-			m.node.rotation.y = atan2(-to.x, -to.z)
+			m.node.rotation.y = atan2(-to.x, -to.z) + wende
 		m.pos = pos[i]
 		m.hold = (st[i] & 1) == 1
 		m.hat = (st[i] & 8) == 8
@@ -8631,7 +8633,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"fundbuero": funktionen.fundbuero.zum_speichern() if funktionen else {}, "mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
 			"waechter_kampf": waechter.sichern() if waechter else {}, "nebel_lauf": waechter.lauf_sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
@@ -15908,7 +15910,7 @@ func move_special(id: int, pos: Vector3) -> void:
 	if s.type == "ent":  # Update 40: Ent stapft, huepft nicht
 		var dir: Vector3 = _flat(pos) - _flat(n.position)
 		if dir.length() > 0.05:
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), 0.5)
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z) + wende, 0.5)
 		s.walk = 0.7
 		create_tween().tween_property(n, "position", pos, ENT_STEP_T)
 		return
@@ -17515,6 +17517,8 @@ func _workers_visual(delta: float) -> void:
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
 			blick_yaw = atan2(-zu_sp.x, -zu_sp.z)
+		if wende != 0.0 and v.tempo > 0.4:
+			blick_yaw += wende  # Update 213: Rückwärtstag
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
 		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
@@ -20353,7 +20357,7 @@ func _cats_tick(delta: float) -> void:
 				else:
 					n.global_position += to.normalized() * delta * 1.6
 					n.global_position.y = absf(sin(Time.get_ticks_msec() * 0.012)) * 0.04
-					n.rotation.y = atan2(-to.x, -to.z)  # Katze schaut nach +Y in Blender = -Z in Godot
+					n.rotation.y = atan2(-to.x, -to.z) + wende  # Katze schaut nach +Y in Blender = -Z in Godot
 			"heim":
 				var to2: Vector3 = home - n.global_position
 				to2.y = 0

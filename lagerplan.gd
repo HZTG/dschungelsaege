@@ -81,6 +81,8 @@ const PLAN := {
 	"Baumschule": [-6.5, 317.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
 	"BerufsTafel": [-5.8, 306.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
 	"ZunftTafel": [-5.8, 312.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
+	"Vogelscheuche": [-8.8, 304.6, -90.0, 1.8, 1.8, "Vogelscheuche", "helfer"],  # Update 213
+	"Fundbuero": [-8.2, 331.2, -90.0, 7.0, 6.4, "Fundbüro", "helfer"],
 	# Handel
 	"Holzhof": [-18.4, 278.7, 0.0, 8.8, 7.0, "Holzhof", "handel"],
 	"rucksack": [-29.0, 278.1, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
@@ -223,7 +225,6 @@ const BAU := {
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[-8.2, 331.2, -90.0, 7.0, 6.4],
 	[-36.0, 216.0, -90.0, 6.0, 5.0],
 	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]
