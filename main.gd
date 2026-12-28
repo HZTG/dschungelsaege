@@ -3,7 +3,8 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 211  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 213  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -688,6 +689,7 @@ var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der We
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
+var menu_buehne: Node3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -731,6 +733,7 @@ var messages: Array = []
 var my_name := "Holzfaeller"
 const WIRT := preload("res://wirt.gd")
 var my_skin := 0
+var wende := 0.0  # Update 213: PI am Rückwärtstag, wer läuft, dreht sich um (sondertag.gd)
 var local_player: Node3D
 var in_game := false
 var next_drop_id := 1
@@ -865,6 +868,8 @@ func _ready() -> void:
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
 			add_child(bz)
+		elif arg == "--lookzwei":  # Runde 218: beide sehen dasselbe Aussehen
+			load("res://lookbilder.gd").zweit(self)
 		elif arg == "--sonderzwei":  # Runde 201: Abstürze, Wiederkommen, alle drücken zugleich, Gastgeber hört auf
 			var sz: Node = load("res://sonder_zweit.gd").new()
 			sz.main = self
@@ -881,10 +886,30 @@ func _ready() -> void:
 			var fz: Node = load("res://fern_zweit.gd").new()
 			fz.main = self
 			add_child(fz)
+		elif arg == "--tierzwei":  # Update 216: Tiere und Freunde zu zweit
+			var tz: Node = load("res://tier_zweit.gd").new()
+			tz.main = self
+			add_child(tz)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schattenzwei":  # Update 213: Schattentheater zu dritt
+			var tz: Node = load("res://schatten_zweit.gd").new()
+			tz.main = self
+			add_child(tz)
+		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
+			var wz4: Node = load("res://wald_zweit.gd").new()
+			wz4.main = self
+			add_child(wz4)
+		elif arg.begins_with("--waldtest"):  # Update 214: nur die neuen Sachen im Wald
+			var wp4: Node = load("res://wald_pruef.gd").new()
+			wp4.main = self
+			add_child(wp4)
+		elif arg == "--hoehlezwei":  # Update 218: Kopfüber-Höhle zu dritt
+			var hz: Node = load("res://hoehle_zweit.gd").new()
+			hz.main = self
+			add_child(hz)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self
@@ -1084,7 +1109,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("weltkarte"):
 		open_overlay("" if overlay_kind == "weltkarte" else "weltkarte")
 	elif event.is_action_pressed("team"):
-		open_overlay("" if overlay_kind == "team" else "team")
+		if overlay_kind == "" and not mobile and funktionen and local_player and local_player._playing():
+			funktionen.zeigen.an("team")  # Update 216: tippen = Team-Fenster, halten = Sprüche
+		else:
+			open_overlay("" if overlay_kind == "team" else "team")
 	elif event.is_action_pressed("juwelen") and juwelen:
 		juwelen.umschalten()
 	elif event.is_action_pressed("holztafel") and holztafel:
@@ -1213,7 +1241,7 @@ func tool_dmg_fuer(peer: int) -> float:
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
-## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
+## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Die allererste und die Kristallaxt haben drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
 const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
@@ -1224,14 +1252,14 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 func tool_ziel(l: int) -> int:
 	var r := l % 5
 	if r == 0:
-		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+		return l + (1 if l < 5 or l == 15 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner. Runde 212: Kristallaxt wieder zwei (AXT_MITTE)
 	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 or l == 15 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -1430,7 +1458,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (funktionen.waschbaer.extra_platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (draussen.klima.extra_platz() if draussen else 0)
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (funktionen.kapimehr.platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (funktionen.waschbaer.extra_platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (draussen.klima.extra_platz() if draussen else 0)
 
 
 func bag_price() -> float:
@@ -1457,6 +1485,22 @@ const UP_PER_ZONE := 3  # Update 49: 25 Zonen x 3 = gleich viele Stufen wie frue
 
 func up_cap() -> int:
 	return UP_PER_ZONE * unlocked_zone
+
+
+## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht dort ein Schritt mehr:
+## Bartaxt veredeln (13), darauf spart man die ganze Zone 4, und ab der Mitte von Zone 5 Kristallaxt schleifen (16). Zone: ab welchem Teil der Zone
+const AXT_MITTE := {4: 0.0, 5: 0.5}
+
+
+func axt_cap() -> int:
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= AXT_MITTE[unlocked_zone] else 0)
+
+
+## "" = der nächste Schritt der Axt passt in diese Zone
+func axt_zu() -> String:
+	if tool_ziel(tool_level) <= axt_cap():
+		return ""
+	return "Das kommt bald. Fällt erst noch ein paar Bäume." if unlocked_zone in AXT_MITTE and tool_ziel(tool_level) == up_cap() + 1 else "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 
 
 func mill_price() -> float:
@@ -2643,7 +2687,8 @@ func in_hain(p: Vector3) -> bool:
 	return absf(p.x - HAIN_POS.x) < HAIN_HALF and absf(p.z - HAIN_POS.z) < HAIN_HALF
 
 
-func _blocked(p: Vector3, z: int) -> bool:
+## pflanzen: spät dazugekommene Bauplätze zählen noch nicht, sonst verschiebt sich der Zufall und jeder Baum der Welt steht woanders (wegfrei.gd räumt sie danach)
+func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
 		return true
@@ -2657,7 +2702,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
 		return true
-	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
+	if z == 1 and (not lplan.flaeche(p, "", 1.5) in (["", "Schattentheater"] if pflanzen else [""]) or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -2731,7 +2776,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
 	for v in 3:
-		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v)
+		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
 		if hm == null:
 			break
 		hm = hm.duplicate()
@@ -3099,7 +3144,7 @@ func _baeume_rechnen() -> void:
 				var p := _at_q(a, rr)  # Update 50: krumme Zonen
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
-				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z, true):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
 				var rot := rng.randf() * TAU
@@ -3413,7 +3458,7 @@ var pflanz_todo := []
 
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
-	var ende := Time.get_ticks_usec() + 3000
+	var ende := Time.get_ticks_usec() + (1500 if mobile else 3000)
 	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not wald_rest.is_empty():
 			if chunk_vis.get(wald_rest[0]) != wald_rest[1] or wald_rest[3] >= wald_rest[2].size():  # inzwischen weggeräumt, oder fertig
@@ -4017,7 +4062,7 @@ func _vorrat_tick(delta: float) -> void:
 		return
 	vorrat_t = 0.0
 	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
-	if _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):
+	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
 		vorrat = pos
 
 
@@ -4133,6 +4178,8 @@ func klang_regler(name: String) -> float:
 
 
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
+	if name == "schnatter" and pos != null and funktionen and funktionen.sprechblasen:
+		funktionen.sprechblasen.brabbeln.geschnattert(pos)
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	var regler := klang_regler(name)
@@ -4328,6 +4375,8 @@ func ping_fx(peer: int, pos: Vector3, text: String) -> void:
 	if funktionen and peer != 0:
 		funktionen.team.quatsch.zeige(peer, pos)
 	marke(pos, text, _pname(peer) if peer != 0 else "")
+	if funktionen and peer != 0:
+		funktionen.zeigen.leuchte(pos)
 	if funktionen and peer == 0 and text.begins_with("SCHATZ"):
 		funktionen.wegvogel.zeig(pos)
 
@@ -5060,37 +5109,23 @@ func _make_theme() -> Theme:
 	return th
 
 
-## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
+## Menü: die Lichtung mit Lagerfeuer, Holzfäller und Affe (menuebuehne.gd)
 func _build_menu_scene() -> void:
-	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
-	menu_cam = Camera3D.new()
-	add_child(menu_cam)
-	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
-	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
-	menu_cam.fov = 55.0
-	menu_cam.current = true
-	menu_dummy = Player.new()
-	menu_dummy.main = self
-	menu_dummy.peer_id = -7
-	menu_dummy.position = d
-	add_child(menu_dummy)
+	menu_buehne = preload("res://menuebuehne.gd").new()
+	menu_buehne.main = self
+	menu_buehne.bauen()
+	menu_cam = menu_buehne.kam
+	menu_dummy = menu_buehne.ich
 	menu_dummy._apply_skin(skin_pick.selected)
 	menu_dummy.player_name = name_edit.text
-	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
-	day_time = 0.68  # warmes Abendlicht im Menue
 
 
 func _animate_menu(delta: float) -> void:
-	if in_game or not is_instance_valid(menu_dummy):
+	if in_game or not is_instance_valid(menu_buehne):
 		return
-	var t := Time.get_ticks_msec() / 1000.0
 	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
-	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
-	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
-	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
-	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
-	menu_cam.h_offset = sin(t * 0.25) * 0.15
-	menu_cam.v_offset = sin(t * 0.33) * 0.06
+	menu_buehne.bild(delta)
+	startmenu.pendeln(menu_buehne.t)
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -5359,15 +5394,12 @@ func _build_ui() -> void:
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
-	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
-	xb.theme_type_variation = "GhostButton"
-	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.theme_type_variation = "ZuKnopf"
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 30)
 	xb.set_meta("finger", FINGER_ENG)
-	xb.custom_minimum_size = Vector2(46, 46)
+	xb.custom_minimum_size = Vector2(60, 60)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
-	xb.mouse_entered.connect(func(): xb.modulate = Color(1.3, 1.2, 1.2))
-	xb.mouse_exited.connect(func(): xb.modulate = Color.WHITE)
 	head.add_child(xb)
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -5392,7 +5424,7 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
-	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
+	# Hauptmenue: links das Menue, dahinter die Lichtung (menuebuehne.gd)
 	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
@@ -5400,9 +5432,10 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
-	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
-	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
+	gg.set_color(0, Color(0.02, 0.05, 0.06, 0.72))
+	gg.set_color(1, Color(0.02, 0.05, 0.06, 0.0))
+	gg.add_point(0.26, Color(0.02, 0.05, 0.06, 0.5))
+	gg.add_point(0.5, Color(0.02, 0.05, 0.06, 0.0))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -5502,6 +5535,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 func open_overlay(kind: String) -> void:
 	var was := overlay_kind
 	overlay_kind = kind
+	if kind != was:
+		overlay_scroll.scroll_vertical = 0  # sonst ist das nächste Fenster schon halb nach unten gerollt
 	overlay.visible = kind != ""
 	overlay_layer.visible = kind != ""
 	if guistil:  # Update 107: Holz-Stil fürs alte Fenster-Blatt
@@ -5594,7 +5629,7 @@ func _vielfach_leeren(n) -> void:
 
 
 const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
-const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (steht als Meta "finger" am Knopf)
+const FINGER_ENG := 96.0     # Reiter und Leisten: seit Update 213 auch 9 mm (steht als Meta "finger" am Knopf)
 
 ## Handy: jeder Knopf in einem Fenster ist groß genug für einen Finger. Kommt nach dem Aufbau, sonst überschreibt der ihn
 func _fingergross(n) -> void:
@@ -5656,7 +5691,12 @@ func _fill_overlay() -> void:
 	overlay_help.text = ""
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
-		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
+		var offen := overlay_kind
+		(func():  # beim Auffrischen nicht nach oben springen. Zweimal: Handy-Knöpfe bekommen ihre Größe erst danach, bis dahin ist die Liste zu kurz
+			overlay_scroll.scroll_vertical = scroll_y
+			await get_tree().process_frame
+			if overlay_kind == offen:
+				overlay_scroll.scroll_vertical = scroll_y).call_deferred()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
@@ -5673,6 +5713,8 @@ func _fill_overlay() -> void:
 		overlay_icon.visible = overlay_icon.texture != null
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
+		if overlay_kind == "tagebuch" and tb_tab == 0 and not funktionen.rueckkehr.ziele().is_empty():
+			overlay_help.text = funktionen.rueckkehr.lohn_satz()
 	overlay_help.visible = overlay_help.text != ""
 	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
 	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
@@ -5682,6 +5724,7 @@ func _fill_overlay() -> void:
 	if guistil:
 		guistil.glaetten(overlay_kopf)
 		guistil.glaetten(overlay_body)
+		guistil.hauptknopf(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
 
@@ -5899,7 +5942,7 @@ func _fill_overlay_inner() -> void:
 		overlay_title.text = str(TB_TABS[tb_tab]).to_upper()
 		match tb_tab:  # Update 162: das Buch zeigt jetzt alles, was ihr geschafft habt
 			0:
-				funktionen.rueckkehr.heute_kachel(overlay_body)
+				funktionen.rueckkehr.heute_kachel(overlay_body, false)
 			1:
 				funktionen.kapitel.inhalt(overlay_body)
 			2:
@@ -6005,7 +6048,7 @@ func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
-	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+	elif axt_zu() == "" or not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
@@ -6087,7 +6130,7 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 func _process(delta: float) -> void:
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
 		if mobile:
-			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_maus_in_ruhe()
@@ -6265,7 +6308,7 @@ func _update_hud(delta: float) -> void:
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
-		var neu: String = "" if ruhe else interact.hinweis()
+		var neu: String = "" if ruhe else interact.hinweis(mobile)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
 
@@ -6291,7 +6334,7 @@ func _update_goal() -> void:
 
 ## Wo man gerade steht (die offene Zone sagen Ziel-Karte und Karte). Mine, Grotte, Inseln: leer
 func _wo_text() -> String:
-	if local_player == null or (minikarte and minikarte.wo(local_player.global_position) != ""):
+	if local_player == null or (minikarte and minikarte.wo(local_player.global_position) != "") or cave_of(local_player.global_position) >= 0:
 		return ""
 	return tr("Camp") if _dist_c(local_player.global_position) < ZR[0] else tr("Zone %d" % zone_at(local_player.global_position))
 
@@ -6992,10 +7035,8 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
-	if is_instance_valid(menu_dummy):
-		menu_dummy.queue_free()
-	if is_instance_valid(menu_cam):
-		menu_cam.queue_free()
+	if is_instance_valid(menu_buehne):
+		menu_buehne.queue_free()
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
@@ -7066,7 +7107,7 @@ func _on_peer_connected(id: int) -> void:
 	var qs := PackedByteArray()
 	for did in drops:
 		ids.append(did)
-		pos.append(drops[did].node.position)
+		pos.append(drops[did].node.get_meta("mond_g", drops[did].node.position))  # Mondtag: der Platz am Boden
 		types.append(drops[did].type)
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
 		qs.append(int(guete.drop_q.get(did, 1)))
@@ -7332,6 +7373,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	dmg = draussen.himmel.schlag(sender, idx, dmg)  # Update 171: Sternenschliff
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
+	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
+	funktionen.hackwunder.schlag(sender, idx)
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -7616,6 +7659,7 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	next_drop_id += 1
 	if drops.size() >= MAX_DROPS:  # aeltestes verschwindet, damit es fluessig bleibt
 		var old: int = drops.keys().min()
+		funktionen.fundbuero.einlagern(old, true)  # Update 213: nichts geht verloren
 		drop_val.erase(old)
 		drop_zone.erase(old)
 		guete.drop_q.erase(old)
@@ -7958,8 +8002,8 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
-			if tool_ziel(tool_level) > up_cap():  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
-				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
+			if axt_zu() != "":  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
+				_tell(sender, axt_zu())
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
 				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
@@ -8493,7 +8537,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
-		m.node.rotation.y = atan2(-to.x, -to.z)
+		m.node.rotation.y = atan2(-to.x, -to.z) + wende
 
 
 @rpc("authority", "unreliable_ordered")
@@ -8502,7 +8546,7 @@ func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
 		var m: Dictionary = monkeys[i]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
-			m.node.rotation.y = atan2(-to.x, -to.z)
+			m.node.rotation.y = atan2(-to.x, -to.z) + wende
 		m.pos = pos[i]
 		m.hold = (st[i] & 1) == 1
 		m.hat = (st[i] & 8) == 8
@@ -8640,7 +8684,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"fundbuero": funktionen.fundbuero.zum_speichern() if funktionen else {}, "mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
 			"waechter_kampf": waechter.sichern() if waechter else {}, "nebel_lauf": waechter.lauf_sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
@@ -10597,7 +10641,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10819,6 +10863,8 @@ func _wieder_da() -> void:
 ## VSync zeichnet im Takt des Bildschirms. Eine Grenze knapp darunter (120 auf 144 Hz) würde jedes sechste Bild doppelt zeigen
 func _fps_grenze(hz: float) -> int:
 	var n := int(cfg.fps)
+	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
+		return mini(n, tempo.gang) if n > 0 else tempo.gang
 	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
 
 
@@ -11040,13 +11086,16 @@ func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
 	var code: String = einladen.mein_code()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
+	var satz: String = "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ..."
+	if einladen.netz == null and code != "" and internet_ip == "":  # der Weg nach draußen geht nur auf, bevor die Welt startet
+		satz = "Dein Code: %s\nEr geht nur im selben WLAN. Für überall: Öffne im Hauptmenü einmal „Freunde“ und starte deine Welt dann neu." % code
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", satz, [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Zeigen (halten: Sprüche)"], ["photo", "Foto"],
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
 	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
@@ -11241,7 +11290,6 @@ func _fill_settings() -> void:
 		namen.push_front("Menü")
 	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
-		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
@@ -11266,7 +11314,7 @@ func _fill_settings() -> void:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
-					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
+					_btn(g, "Handy-Test: 50 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
 				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
@@ -11301,6 +11349,8 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
 			_settings_slider(g, "Umgebung (Wald, Wetter, Wasser)", "umgebung", 0, 100, 1, " %")
 			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
+			_settings_check(g, "Waldmusik, die beim Hacken wilder wird", "waldmusik")
+			_settings_check(g, "Leute brabbeln, wenn sie reden", "brabbeln")
 			if not mobile:
 				_settings_check(g, "Stumm, wenn ein anderes Fenster vorne ist", "stumm_hg")
 			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
@@ -11367,7 +11417,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
+const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -11402,18 +11452,29 @@ func _anfang_knopf() -> void:
 func _menue_knoepfe() -> void:
 	if in_game and update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 		_btn(overlay_body, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+	if not in_game:
+		var u := HBoxContainer.new()
+		u.add_theme_constant_override("separation", 10)
+		overlay_body.add_child(u)
+		_btn(u, "Fertig", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
+		_btn(u, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
+		for b in u.get_children():
+			(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return
+	# Update 213: dieselben Bretter wie im Hauptmenü
+	var los: Button = startmenu._brett(overlay_body, "Weiterspielen", 30, 96 if mobile else 84, "los", func(): open_overlay(""))
+	var wo: Label = startmenu.unterzeile(los)
+	wo.text = ("%s  ·  " % SPRACHE.verdecken(welten.gezeigter_name()) if welten and multiplayer.is_server() else "") + tr("Zone %d, %s" % [unlocked_zone, ZONES[unlocked_zone].name])
+	wo.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
-	if in_game:
-		_btn(r, "Weiterspielen", true, func(): open_overlay("")).theme_type_variation = "LosKnopf"
-		if multiplayer.is_server():
-			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
-			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
-		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true))).theme_type_variation = "GhostButton"
-	else:
-		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _spiel_aus()).theme_type_variation = "GhostButton"
+	var hoch := 96 if mobile else 58
+	if multiplayer.is_server() and not kreativ.an:
+		var sb: Button = startmenu._brett(r, "Speichern", 22 if mobile else 18, hoch, "sichern", func(): pass)
+		sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
+	startmenu._brett(r, "Zum Hauptmenü", 22 if mobile else 18, hoch, "haus", func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
+	startmenu._brett(r, "Spiel beenden", 22 if mobile else 18, hoch, "ende", func(): _spiel_aus())
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -11572,6 +11633,25 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
+		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season]  # Runde 212: AXT_MITTE
+		season = 1
+		prog["xp"] = 0.0
+		for fall in [[4, 10, 13], [5, 15, 16]]:
+			unlocked_zone = fall[0]
+			tool_level = fall[1]
+			prog["lvl"] = lvl_fuer_zone(fall[0]) - 1
+			var zu212 := axt_zu()
+			prog["lvl"] = lvl_fuer_zone(fall[0] + 1) - 1
+			if zu212.begins_with("Das kommt bald") != (fall[0] == 5) or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
+				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
+			tool_level = fall[2]
+			if axt_zu() == "":
+				fails.append("axt mitte %s: noch ein Schritt" % [fall])
+		unlocked_zone = axt212[0]
+		tool_level = axt212[1]
+		prog["lvl"] = axt212[2]
+		prog["xp"] = axt212[3]
+		season = axt212[4]
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1
@@ -12047,6 +12127,7 @@ func _selftest() -> void:
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
+		fails.append_array(load("res://menuebuehne.gd").selbsttest(self))
 		fails.append_array(load("res://startmenu.gd").gemuet_test(cfg))
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
@@ -12755,6 +12836,7 @@ func _selftest() -> void:
 		look.req_look("hut", 999)
 		if int(look.data(_pname(1)).get("gang", 0)) != 2 or look.data(_pname(1)).has("hut"):
 			w6f.append("look")
+		w6f.append_array(preload("res://lookbilder.gd").selbsttest(self))  # Runde 218
 		# Update 68: Axtwurf-Belohnung, Figur, Haendler-Kauf
 		var m68 := money
 		feste.req_wurf(100)
@@ -12928,6 +13010,9 @@ func _selftest_robust() -> Array:
 	req_hw_post(0, krumm)
 	show_shot(krumm, krumm, 0)
 	funktionen.festwiese.wett.zug_fx(99, true)
+	var krumm_form: Array = KOPIE_FORM.falsch(JSON.parse_string(JSON.stringify(prog)), KOPIE_FORM.FORM)
+	if not krumm_form.is_empty():
+		f.append("robust: Kopie für Freunde passt nicht %s" % [krumm_form])
 	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
 		f.append("robust: krumme Zahl im Spielstand")
 	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
@@ -13912,6 +13997,9 @@ func _shot() -> void:
 		for z in schmiede2.pruef():
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
+	if "--figurbild" in args and local_player:  # Runde 218: zwölf verschiedene Figuren (lookbilder.gd)
+		look.set_meta("bilder", preload("res://lookbilder.gd").new())
+		look.get_meta("bilder").posen(self)
 	if "--hochbild" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
 		preload("res://interact.gd").posen(self)
 	if "--zielbild" in args and local_player:
@@ -15375,6 +15463,8 @@ func book_add(key: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func play_fanfare() -> void:
 	eigenklang.gross()  # Update 187: die eigene Melodie
+	if funktionen:
+		funktionen.campstreit.feiern()  # Update 213: die Leute im Camp freuen sich mit
 	if local_player and is_instance_valid(local_player):
 		confetti_at(local_player.global_position + Vector3(0, 2.5, 0))
 
@@ -15442,10 +15532,11 @@ func _prog_day_check() -> void:
 		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
-		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": []}
+		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": [], "geld": gift}
 		for peer in _all_peers():
 			_tagesgabe(peer)
-		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+		if not funktionen.rueckkehr.empfang():  # Update 213: sonst steht es im Fenster zur Begrüßung
+			_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -15881,7 +15972,7 @@ func move_special(id: int, pos: Vector3) -> void:
 	if s.type == "ent":  # Update 40: Ent stapft, huepft nicht
 		var dir: Vector3 = _flat(pos) - _flat(n.position)
 		if dir.length() > 0.05:
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), 0.5)
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z) + wende, 0.5)
 		s.walk = 0.7
 		create_tween().tween_property(n, "position", pos, ENT_STEP_T)
 		return
@@ -16571,7 +16662,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
 	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
-	"look": "Zieh dich an, wie du magst.",
+	"look": "Zieh an der Figur, dann dreht sie sich.",
 	"haendler": "Nur kurz da! Danach zieht er weiter.",
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
@@ -16596,7 +16687,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17488,6 +17579,8 @@ func _workers_visual(delta: float) -> void:
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
 			blick_yaw = atan2(-zu_sp.x, -zu_sp.z)
+		if wende != 0.0 and v.tempo > 0.4:
+			blick_yaw += wende  # Update 213: Rückwärtstag
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
 		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
@@ -17516,6 +17609,8 @@ func _workers_visual(delta: float) -> void:
 		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
 		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
+		if funktionen:
+			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -17755,6 +17850,9 @@ func play_song(t: String, data: PackedInt32Array, by: String, ab := 0) -> void:
 func req_skip_song() -> void:
 	if not multiplayer.is_server():
 		return
+	if funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
+		return
 	stop_song.rpc()
 	_start_next_song()
 
@@ -17775,6 +17873,9 @@ func band_pause() -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func req_band_pause() -> void:
 	if not multiplayer.is_server():
+		return
+	if not band_pause() and funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
 		return
 	var p := _player(_sender())
 	var by: String = p.player_name if p else "?"
@@ -19186,7 +19287,8 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 # ---------------------------------------------------------------- v27 Zusammen spielen
 
 const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"],
-	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"]]  # Update 69  # Update 41: Tanz-Emotes
+	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"],
+	["Hilfe!", "wink"], ["Ja!", "jump"], ["Nein!", "nein"], ["Super gemacht!", "jubel"], ["Achtung!", "zeig"], ["Wartet auf mich!", "wink"], ["Ab ins Camp!", "zeig"]]  # Update 216: für das Rad (zeigen.gd)  # Update 69  # Update 41: Tanz-Emotes
 const DANCES := ["tanz", "gitarre", "polka"]
 const ERFOLGE := [
 	["baum1", "Erster Baum", "Fällt euren ersten Baum."],
@@ -19515,6 +19617,8 @@ func req_emote(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= EMOTES.size():
 		return
 	emote_fx.rpc(_sender(), i)
+	if EMOTES[i][1] in DANCES:
+		geschichten.tanzt(_sender())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -19523,9 +19627,13 @@ func emote_fx(peer: int, i: int) -> void:
 	if p == null or i < 0 or i >= EMOTES.size():
 		return
 	p.emote_kind = EMOTES[i][1]
+	if p.emote_kind == "wink":
+		funktionen.sternaffe.gewinkt(peer)
 	p.emote_t = 6.0 if p.emote_kind in DANCES else 2.2
 	if DisplayServer.get_name() == "headless":
 		return
+	if funktionen:
+		funktionen.zeigen.ruf(p, i)
 	var old := p.get_node_or_null("Emote")
 	if old:
 		old.queue_free()
@@ -20326,7 +20434,7 @@ func _cats_tick(delta: float) -> void:
 				else:
 					n.global_position += to.normalized() * delta * 1.6
 					n.global_position.y = absf(sin(Time.get_ticks_msec() * 0.012)) * 0.04
-					n.rotation.y = atan2(-to.x, -to.z)  # Katze schaut nach +Y in Blender = -Z in Godot
+					n.rotation.y = atan2(-to.x, -to.z) + wende  # Katze schaut nach +Y in Blender = -Z in Godot
 			"heim":
 				var to2: Vector3 = home - n.global_position
 				to2.y = 0
@@ -21226,7 +21334,7 @@ func _cap_levels() -> void:
 	var cap := up_cap()
 	var refund := 0.0
 	var cut := []
-	if tool_level > cap:
+	if tool_level > cap + (1 if unlocked_zone in AXT_MITTE else 0):
 		for l in range(cap, tool_level):
 			refund += 90.0 * pow(1.62, l)
 		cut.append("Werkzeug %d → %d" % [tool_level + 1, cap + 1])
@@ -21854,14 +21962,16 @@ func _fill_wappen() -> void:
 		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
 		cr.add_child(b)
 	guistil.leiste(overlay_body, "Zeichen")
-	var zr: GridContainer = guistil.raster(overlay_body, 8)
+	var schmal: bool = guistil.breitbild()
+	var zr: GridContainer = guistil.raster(overlay_body, 8 if schmal else 4)
 	for i in WAPPEN_ZEICHEN.size():
 		var c := _card(zr, "card_max" if int(w[1]) == i else "card")
 		var tb := TextureButton.new()
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(52, 58)
+		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(120, 88)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)
 
@@ -22698,6 +22808,8 @@ func ride_done() -> void:
 		draussen.spaet.fahrt_ende()  # Update 149
 	elif ride_kind == "pilz":
 		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
+	elif ride_kind == "otter":
+		funktionen.otterbach.fahrt_ende()  # Update 216
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):
@@ -23840,7 +23952,7 @@ const PERF_MITTEL := 3.0    # Update 129: darunter kein Schatten (vorher 1,2 m: 
 const PERF_WINZIG := 1.2
 const PERF_GROSS := 20.0    # Handy: auch Dächer und Wände hören irgendwann auf, nur Wahrzeichen nicht
 const PERF_SICHT_GROSS := 110.0
-const PERF_STUFE := [0.65, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
+const PERF_STUFE := [0.55, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
 const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
 const PERF_SICHT_MITTEL := 70.0
 const PERF_SICHT_WINZIG := 35.0
@@ -23967,11 +24079,16 @@ var perf_q := -1
 ## Er liegt darum auf einer eigenen Ebene, die Lampen auslassen. Den Schein am Boden malt ohnehin das Licht-Bild (campschmuck.licht_neu)
 const BODEN_EBENE := 1 << 18
 
+## Runde 212: auf "Flüssig" hört Großes früher auf (Häuser 60 statt 72 m). Kleines bleibt, sonst verschwinden Leute vor der Nase
+static func perf_weit(weit: float, q: int) -> float:
+	return weit * (0.65 if q == 0 and weit < 60.0 else PERF_STUFE[q])
+
+
 ## Handy: Sichtweite passend zur Grafik-Stufe
 func _perf_sicht(mi: GeometryInstance3D) -> void:
 	if mi.visibility_range_end > 0.0:
 		perf_sichten[mi.get_instance_id()] = mi.visibility_range_end
-		mi.visibility_range_end *= PERF_STUFE[clampi(int(cfg.quality), 0, 3)]
+		mi.visibility_range_end = perf_weit(mi.visibility_range_end, clampi(int(cfg.quality), 0, 3))
 
 
 func _perf_stufe(q: int) -> void:
@@ -23984,7 +24101,7 @@ func _perf_stufe(q: int) -> void:
 		if mi == null:
 			perf_sichten.erase(id)
 		elif mi.visibility_range_end > 0.0:  # manche Module schalten sie zwischendurch ab
-			mi.visibility_range_end = perf_sichten[id] * PERF_STUFE[q]
+			mi.visibility_range_end = perf_weit(perf_sichten[id], q)
 	if netze and mal != 1.0:
 		netze.sicht_mal(mal)
 

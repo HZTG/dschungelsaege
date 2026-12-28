@@ -13,26 +13,13 @@ func messen() -> void:
 	if "--formen" in OS.get_cmdline_user_args():
 		await _formen()
 		return
-	if "--ladetest" in OS.get_cmdline_user_args():
+	if "--ladetest" in OS.get_cmdline_user_args():  # mit --messort=laden,camp_anfang danach noch messen, mit den Netzen vom Ladebild wie im echten Spiel
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
-		main.unlocked_zone = 11
-		for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
-			await _warte(1.0)
-			var t := Time.get_ticks_usec()
-			var platz: Vector3 = main._besonderer_platz(9, 6.0)
-			var t2 := Time.get_ticks_usec()
-			var id: int = main._spawn_random_special(typ, platz)
-			var t3 := Time.get_ticks_usec()
-			main._besonderer_frei(platz, 6.0, 9)
-			print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
-			t = Time.get_ticks_usec()
-			main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
-			t2 = Time.get_ticks_usec()
-			main.notify("Probe %s" % typ)
-			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
-		return
+		if _dran("ohne messort"):
+			await _besonders()
+			return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
@@ -187,6 +174,25 @@ func _formen_zahl() -> Array:
 	return range(5).map(func(i): return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS + i))
 
 
+## Wie lange hält ein besonderer Baum das Bild an, wenn er mitten im Spiel entsteht?
+func _besonders() -> void:
+	main.unlocked_zone = 11
+	for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
+		await _warte(1.0)
+		var t := Time.get_ticks_usec()
+		var platz: Vector3 = main._besonderer_platz(9, 6.0)
+		var t2 := Time.get_ticks_usec()
+		var id: int = main._spawn_random_special(typ, platz)
+		var t3 := Time.get_ticks_usec()
+		main._besonderer_frei(platz, 6.0, 9)
+		print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+		t = Time.get_ticks_usec()
+		main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
+		t2 = Time.get_ticks_usec()
+		main.notify("Probe %s" % typ)
+		print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
+
+
 ## ohne 3D-Bild: sonst braucht der Prüf-Rechner Minuten, bis perf_tune und netze.gd fertig sind
 func _warte(s: float) -> void:
 	get_viewport().disable_3d = s > 4.0
@@ -229,7 +235,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 		_anteile(wo, q)
-		if q == 2:
+		if q == (0 if main.mobile else 2):  # Handy: auf "Flüssig" fängt es an, und da ruckelt es
 			_dreiecke(wo, q)
 			await _aufrufe(wo)
 	if "--weitbild" in OS.get_cmdline_user_args():
@@ -398,6 +404,12 @@ func _aufrufe(wo: String) -> void:
 			for i in n.mesh.get_surface_count():
 				var k := "bis %.0f %s" % [n.sicht, n.mesh.surface_get_material(i).shader.code.get_slice("depth_draw_opaque,", 1).get_slice(";", 0)]
 				netz[k] = int(netz.get(k, 0)) + 1
+	for n in main.netze.netze:  # in wie viele Stücke ist ein Netz zerfallen, und kam es erst nach dem Laden?
+		if n.an > 0:
+			var e := 0
+			for i in n.mesh.get_surface_count():
+				e += n.mesh.surface_get_array_len(i)
+			print("MESSSTUECK %s %s bis %.0f Flächen %d Ecken %d Teile %d" % [wo, "laden" if n.laden else "später", n.sicht, n.mesh.get_surface_count(), e, n.an])
 	print("MESSRUF %s Netze %d Flächen: %s" % [wo, netz.values().reduce(func(x, y): return x + y, 0), _oben(netz, 30)])
 	print("MESSRUF %s Arten %s | %s" % [wo, _oben(arten, 9), _oben(je, 90)])
 	var zahl := func() -> int:
@@ -551,7 +563,7 @@ func _lauf() -> void:
 			mal[2] += skript * 1000.0
 			zeiten.append(dt * 1000.0)
 			var neu := {"event": main.world_event, "besondere": main.specials.size(), "chunks": main.chunk_vis.size(), "gespeichert": main.netzwelt.speicher_ms, "meldung": str(main.meld.jetzt.get("text", "")), "fenster": main.fen_takt.neubauten,
-				"modelle": main._glb_cache.keys()}
+				"modelle": main._glb_cache.keys(), "netze": main.netze.netze.size(), "flach": main.netze.flach_zu.size(), "aus dem Grafikchip": main.netze.geholt_n}
 			var was := []
 			for k in neu:
 				if stand.has(k) and str(stand[k]) != str(neu[k]):
@@ -560,7 +572,7 @@ func _lauf() -> void:
 			je["neu: " + str(was)] = 1
 			if skript > 8.0:
 				print("MESSGRUND %s %.1fs %.1f ms %s %s" % [l[0], (jetzt - start) / 1000000.0, skript, _oben(je, 2), was])
-			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
+			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0, spitzen[-1][7] if spitzen else [], was])
 		for k in knoten:
 			if is_instance_valid(k[0]):
 				k[0].set_process(true)
@@ -582,7 +594,7 @@ func _lauf() -> void:
 		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
 		for s in spitzen.slice(0, 10):
-			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4)])
+			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4), s[6]])
 	main.world_event = ""
 	main.save_game()
 	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
@@ -621,6 +633,11 @@ func _wer_zeichnet(wo: String) -> void:
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
 	_wer_schreibt(wo)
+	var merk := 0
+	for f in main.netze.gespeichert.values():
+		for x in f:
+			merk += var_to_bytes(x).size() if x != null else 0
+	print("MESSMERK %s %d Flächen %.1f MB" % [wo, main.netze.gespeichert.size(), merk / 1048576.0])
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
@@ -741,6 +758,16 @@ func _wer_rechnet(wo: String) -> void:
 			kleine[k].call()
 		teile[k] = (Time.get_ticks_usec() - t) / 20
 	print("MESSHUD ", wo, " ", _oben(teile, 40))
+	var ziele := {}  # wer macht die Suche nach dem Ziel teuer?
+	var pos: Vector3 = main.local_player.global_position
+	for fn in ["_werkzeug", "_stationen", "_plaetze", "_camp", "_baum", "_spass", "rechnen"]:
+		ziele["raten" + fn] = roundi(_dauer(main.raten.call.bind(fn)) * 1000.0)
+	for fn in ["_zustand", "_sammeln", "_kandidaten", "suche"]:
+		ziele[fn] = roundi(_dauer(main.interact.callv.bind(fn, [pos] if fn != "suche" else [])) * 1000.0)
+	for m in main._blick_module():
+		if m and m.has_method("target"):
+			ziele[m.get_script().resource_path.get_file()] = roundi(_dauer(m.target.bind(pos)) * 1000.0)
+	print("MESSZIEL ", wo, " ", _oben(ziele, 30))
 	var summe := 0
 	for k in je:
 		summe += je[k]

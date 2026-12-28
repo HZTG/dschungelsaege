@@ -76,6 +76,8 @@ func setzen(ein: bool) -> void:
 		if is_instance_valid(n):
 			n.process_mode = modus
 	if ein:
+		if main.touch:  # sonst blieben Stick und Knöpfe am Handy über dem Pausenfenster stehen, die Welt hält ja noch im selben Bild an
+			main.touch._process(0.0)
 		tempo = Engine.time_scale
 		Engine.time_scale = 0.0
 	else:

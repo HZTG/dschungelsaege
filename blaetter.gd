@@ -171,7 +171,7 @@ func _seite(s: Control, i: int) -> void:
 	var who: String = main.local_player.player_name
 	if i == 0:
 		b.text(s, "Blätter-Album", Rect2(40, 90, 520, 70), 54, Color(0.2, 0.4, 0.18), true)
-		b.text(s, "gesammelt von %s" % who, Rect2(40, 165, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "gesammelt von %s" % who, Rect2(40, 165, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		for k in 5:
 			b.bild(s, bild([14, 8, 3, 22, 1][k], 2), Rect2(70 + k * 92, 250 + absi(k - 2) * 26, 120, 120), Color.WHITE, (k - 2) * 0.3)
 		b.text(s, "%d von %d Blättern" % [zahl(who), alle()], Rect2(40, 450, 520, 50), 36, Color(0.25, 0.15, 0.06), true)
@@ -187,7 +187,7 @@ func _seite(s: Control, i: int) -> void:
 	var hab := bits(who, z)
 	var da: bool = z <= main.unlocked_zone or hab & 15 != 0 or z > main.MAX_ZONE
 	b.text(s, str(main.ZONES[z].wood) if da else "? ? ?", Rect2(40, 34, 520, 50), 42, Color(0.2, 0.4, 0.18), true)
-	b.text(s, ("Zone %d  ·  %s" % [z, main.ZONES[z].name]) if z <= main.MAX_ZONE else "Insel  ·  %s" % main.ZONES[z].name, Rect2(40, 88, 520, 30), 22, Color(0.5, 0.38, 0.22))
+	b.text(s, ("Zone %d  ·  %s" % [z, main.ZONES[z].name]) if z <= main.MAX_ZONE else "Insel  ·  %s" % main.ZONES[z].name, Rect2(40, 88, 520, 30), 22, Color(0.38, 0.26, 0.13))
 	for k in (4 if z >= 2 and z <= main.MAX_ZONE else 3):
 		var o := Vector2(60 + (k % 2) * 260, 140 + (k / 2) * 300)
 		var pap := ColorRect.new()  # aufgeklebtes Papier
@@ -205,7 +205,7 @@ func _seite(s: Control, i: int) -> void:
 				kr.size = Vector2(50, 16)
 				kr.rotation = -0.5
 				s.add_child(kr)
-		b.text(s, GROESSE[k] if hat_es else "fehlt: " + GROESSE[k], Rect2(o + Vector2(0, 220), Vector2(220, 40)), 21, Color(0.25, 0.15, 0.06) if hat_es else Color(0.55, 0.45, 0.3))
+		b.text(s, GROESSE[k] if hat_es else "fehlt: " + GROESSE[k], Rect2(o + Vector2(4, 212), Vector2(212, 54)), 24, Color(0.25, 0.15, 0.06) if hat_es else Color(0.42, 0.32, 0.18))
 
 
 # ---------------------------------------------------------------- Prüfen

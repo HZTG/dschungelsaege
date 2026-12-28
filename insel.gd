@@ -746,18 +746,10 @@ func fenster(kind: String, body: Node) -> void:
 	g.leiste(body, "Farbe")
 	var r: GridContainer = g.raster(body, 3)
 	for i in FARBEN.size():
-		var b: Button = g.knopf(r, FARBEN[i][0], true, func(): _waehle("farbe", i))
+		var b: Button = g.knopf(r, ("✓ " if i == int(st("farbe")) else "") + tr(FARBEN[i][0]), true, func(): _waehle("farbe", i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 46
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = FARBEN[i][1]
-		sb.set_corner_radius_all(12)
-		sb.set_content_margin_all(12)
-		sb.border_color = Color(1, 0.95, 0.7) if i == int(st("farbe")) else Color(0.2, 0.1, 0.05)
-		sb.set_border_width_all(5 if i == int(st("farbe")) else 2)
-		for z in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(z, sb)
-		b.add_theme_color_override("font_color", Color.BLACK if FARBEN[i][1].get_luminance() > 0.45 else Color.WHITE)
+		g.anmalen(b, FARBEN[i][1])
 	g.leiste(body, "Figur vorne am Bug")
 	var r2: GridContainer = g.raster(body)
 	for i in FIGUREN.size():
