@@ -1,1 +1,1 @@
-[{"name":"vor","bild":false,"minuten":25,"args":"--host --port=7000 --simbot=4"}]
+[{"name":"bild","bild":true,"minuten":25,"args":"--host --port=7000 --shot --waldneu=zwischen --posen=wn_zwischen_frueh1_loch,wn_zwischen_frueh1_grill,wn_zwischen_frueh7_hut,wn_zwischen_frueh7_stein,wn_zwischen_frueh8_affen,wn_zwischen_frueh8_raetsel,wn_zwischen_frueh9_trommeln,wn_zwischen_frueh9_eule,wn_zwischen_frueh10_nuss,wn_zwischen_frueh10_torte,wn_zwischen_frueh24_ei,wn_zwischen_frueh24_rennen"},{"name":"t1","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]
