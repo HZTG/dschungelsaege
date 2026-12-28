@@ -630,6 +630,9 @@ func selbsttest() -> Array:
 		f.append("zurueck %s" % [gruss])
 	f.append_array(_nochnie_test())
 	var pz := prozent()
+	for e in alles():
+		if main.icon_tex(e[0]) == null:
+			f.append("rueckkehr Bild fehlt %s" % e[0])
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
 		f.append("prozent %.1f" % pz)
 	var war := [main.prog.get("erf", []), main.prog.get("lustig", [])]

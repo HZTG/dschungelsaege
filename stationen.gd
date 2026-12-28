@@ -595,6 +595,7 @@ func _plakette_wackeln(k: String) -> void:
 
 const KARTE_WARTEN := 350  # ms hinschauen, bis die Karte kommt
 const KARTE_GR := 0.78
+const KARTE_GR_HANDY := 0.95  # dafür schmaler, sonst ist die Schrift auf dem kleinen Bild zu fein
 var karte_seit := 0
 var karte_zuletzt := 0
 const KARTE_HALT := 300  # ms: so lange bleibt eine Karte ohne neue Meldung stehen
@@ -624,7 +625,7 @@ func _karte_bauen() -> void:
 	karte_icon = med.get_child(0)
 	h.add_child(med)
 	karte_txt = g.absatz(h, "", 17)
-	karte_txt.custom_minimum_size = Vector2(290, 0)
+	karte_txt.custom_minimum_size = Vector2(220 if main.mobile else 290, 0)
 	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
 	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	karte_txt.add_theme_font_override("normal_font", g.schrift)
@@ -733,7 +734,7 @@ func _karte_zeigen() -> void:
 	karte.modulate.a = clampf((jetzt - karte_seit - KARTE_WARTEN) / 180.0, 0.0, 1.0)
 	karte.reset_size()
 	var bild: Vector2 = main.ui_root.size
-	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
+	karte.scale = Vector2.ONE * (KARTE_GR_HANDY if main.mobile else KARTE_GR) * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
 	var frei_ab := 60.0
 	if main.hud2 and main.hud2.quests and main.hud2.quests.kasten.is_visible_in_tree():  # Update 178: nie auf der Ziel-Karte

@@ -196,7 +196,7 @@ var spaene_i := 0
 func _stoff() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true  # Späne und Laub in den gleichen Farben wie der Baum
+	m.vertex_color_is_srgb = RenderingServer.get_current_rendering_method() != "gl_compatibility"  # Späne und Laub in den gleichen Farben wie der Baum
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
