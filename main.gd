@@ -17521,9 +17521,9 @@ func _workers_visual(delta: float) -> void:
 		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
-				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
+				v.arm.rotation.x = 1.3 + sin(v.t * 0.25) * 0.35
 			else:
-				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
+				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (0.7 if int(v.state) in [3, 7] else sin(v.t) * 0.4)  # plus ist nach vorn: Hände an der Schubkarre
 		v.log.visible = false
 		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) in [2, 9] and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
@@ -17541,6 +17541,8 @@ func _workers_visual(delta: float) -> void:
 			for b in n.get_meta("beine"):
 				b.rotation.x = 1.4
 		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
+		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
+			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)

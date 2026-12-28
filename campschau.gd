@@ -453,6 +453,11 @@ static func _laut(main: Node) -> void:
 			print("LAUT OFT %dx %s" % [zahl[k], k])
 
 
+static func h_arm(n: Node3D, x: float) -> void:
+	for a in n.find_children("arm", "", true, false):
+		(a as Node3D).rotation.x = x
+
+
 ## Helfer, Begleiter, Spaziergänger und die Pausen der Waldaffen, mitten in der Bewegung von schräg vorn
 static func _lebt(main: Node, flug: Camera3D) -> void:
 	var F := preload("res://figuren.gd")
@@ -477,7 +482,14 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 					mi.mesh = main.glb_mesh("res://models/%s.glb" % wer[i][0], wer[i][1])
 					n.add_child(mi)
 					beine = F.mit_beinen(mi, wer[i][1])
+				if wer[i] is int and nm == "lebt_helfer_karre":
+					h_arm(n, 0.7)
+					var k := MeshInstance3D.new()
+					k.mesh = main.glb_mesh("res://models/foerder.glb", "HelferKarre")
+					k.position = Vector3(0, 0, -1.15)
+					n.add_child(k)
 				if weite > 1.0:  # Feierabend
+					h_arm(n, 1.3)
 					n.position.y -= 0.32
 					for b in beine:
 						b.rotation.x = 1.4
@@ -490,6 +502,7 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 	reihe.call("lebt_helfer_steht", [0, 1, 2, 3], 0.0, 1.5)
 	reihe.call("lebt_helfer_geht", [0, 1, 2, 3], 0.8, 1.5)
 	reihe.call("lebt_helfer_geht2", [4, 5, 6, 7], 0.8, 1.5)
+	reihe.call("lebt_helfer_karre", [0, 1, 3], 0.8, 2.2)
 	reihe.call("lebt_helfer_sitzt", [0, 1, 2, 3, 4, 5, 6], 1.4, 1.1)
 	reihe.call("lebt_andere", [["camp2", "Katze"], ["tiere", "Pfau"], ["dorf", "Lampenopa"], ["campleben159", "Herr"]], 0.6, 1.4)
 	main.shot_posen.append(["lebt_affen", func():  # drei Pausen und einer am Bananenkorb

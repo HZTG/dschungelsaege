@@ -331,12 +331,12 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 		10, 12:
 			n.position.y = absf(sin(v.t)) * 0.12
 			if v.arm:
-				v.arm.rotation.x = -1.1 if st == 12 else sin(v.t) * 0.4
+				v.arm.rotation.x = 1.1 if st == 12 else sin(v.t) * 0.4
 		11:
 			saegt = 0.3
 			n.position.y = 0.0
 			if v.arm:
-				v.arm.rotation.x = -0.9 + sin(v.t * 1.3) * 0.45
+				v.arm.rotation.x = 0.8 + sin(v.t * 1.3) * 0.45
 			v["saege_t"] = float(v.get("saege_t", 0.0)) - delta
 			if v.saege_t <= 0.0 and not headless and main.local_player and main.local_player.global_position.distance_to(n.global_position) < 18.0:
 				v.saege_t = randf_range(1.5, 2.4)

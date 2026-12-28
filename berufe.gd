@@ -545,7 +545,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 			var geht: bool = st != 24 and st != 32
 			n.position.y = absf(sin(v.t)) * (0.12 if geht else 0.02)
 			if arm:
-				arm.rotation.x = (-1.2 if st == 36 or st == 22 else sin(v.t) * 0.4)
+				arm.rotation.x = (1.2 if st == 36 or st == 22 else sin(v.t) * 0.4)
 			if st == 36:
 				v.log.visible = true
 				v.log.position = Vector3(0, 1.05, -0.4)
@@ -574,14 +574,14 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 		37:  # Schaufel schwingt
 			n.position.y = 0.0
 			if arm:
-				arm.rotation.x = -0.6 + sin(v.t * 0.9) * 0.9
+				arm.rotation.x = 0.5 + sin(v.t * 0.9) * 0.7
 			if not headless and randf() < delta * 1.5 and _nah(n, 20.0):
 				main.chips(n.global_position + n.global_transform.basis * Vector3(0, 0.5, -0.9), Color(0.2, 0.18, 0.16), 3)
 			_spaten(v, n, delta)
 		39:  # klettert die Leiter hoch, dann oben mit Fernrohr
 			n.position.y = AUSGUCK_H * clampf(float(v.bt) / 1.6, 0.0, 1.0)
 			if arm:
-				arm.rotation.x = -1.5 + sin(v.t * 0.2) * 0.1
+				arm.rotation.x = 1.5 + sin(v.t * 0.2) * 0.1
 
 
 ## Leises Graben, nur aus der Nähe und nicht bei jedem Stich
