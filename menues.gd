@@ -23,6 +23,8 @@ const LADE_TIPPS := [
 	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
 	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Bleib im Schwung: Je länger du hackst, desto wilder wird die Waldmusik.",
+	"Triff genau im Takt, dann klingt der ganze Baum. Jedes Holz klingt anders.",
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
