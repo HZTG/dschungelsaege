@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 			_flach_weg(flach_nr)
 			if flache.is_empty():
 				break
-	if aus or baut or main == null or not main.in_game or main.perf_laeuft or (fertig and main.funktionen and main.funktionen.bandheld.ruhe.an):  # Runde 210: im Lied nicht, die Suche hielt das Bild 20 ms an
+	if aus or baut or eilig or main == null or not main.in_game or main.perf_laeuft or (fertig and main.funktionen and main.funktionen.bandheld.ruhe.an):  # Runde 210: im Lied nicht, die Suche hielt das Bild 20 ms an. Runde 212: hinter dem Ladebild sucht nur laden(), sonst ließ es den zweiten Durchgang aus
 		return
 	pause -= delta
 	if pause <= 0.0:
