@@ -10,7 +10,8 @@ const FIG := preload("res://figuren.gd")
 const NEU := 4.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 7 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler", "liane", "rueck", "stapel"]
-## Runde 212: in den Zonen 7 bis 10 gibt es am wenigsten zu entdecken. Je zwei Szenen von weiter hinten kommen dort schon vorher dran
+## Runde 212: in den Zonen 7 bis 10 gibt es am wenigsten zu entdecken. Je zwei Szenen von weiter hinten kommen dort schon einmal dran
+## und später in ihrer eigenen Zone noch einmal (Stunden danach), sonst fehlten sie dort
 const FRUEH := {7: ["hut", "stein"], 8: ["affen", "raetsel"], 9: ["trommeln", "eule"], 10: ["nuss", "torte"]}
 const LOHN := 6.0
 const WEIT := 130.0           # ist so weit weg niemand mehr da, wird die Szene abgebaut und kommt später noch einmal
@@ -112,7 +113,7 @@ func takt(an: bool) -> void:
 ## Die nächste Szene für Zone z, "" = alles gespielt
 func szene(z: int) -> String:
 	for k in FRUEH.get(z, []):
-		if not k in fertige():
+		if not _merk(z, k) in fertige():
 			return k
 	for k in SZ:
 		if int(SZ[k][0]) == z and not k in fertige():
@@ -121,6 +122,11 @@ func szene(z: int) -> String:
 		if int(SZ[k][0]) < z and not k in fertige():
 			return k
 	return ""
+
+
+## So steht die Szene in der Liste der gespielten
+func _merk(z: int, k: String) -> String:
+	return "frueh_" + k if k in FRUEH.get(z, []) else k
 
 
 ## Freie Stelle in derselben Zone. Erst in Richtung ri, sonst irgendwo
@@ -302,7 +308,7 @@ func _fertig(_wer: String) -> void:
 	var f := fach()
 	if not f.has("f"):
 		f["f"] = []
-	f.f.append(akt.id)
+	f.f.append(_merk(main.zone_at(akt.o[0]), akt.id))
 	if akt.id == "frosch":
 		f["zog"] = 1  # ab jetzt wohnt er in Zone 15, froschbad.gd
 	f["t"] = 0.0
@@ -965,9 +971,11 @@ func selbsttest() -> Array:
 		for i in 2:
 			if szene(z) != FRUEH[z][i] or not FRUEH[z][i] in UEBERALL:
 				f.append("zwischen früh Zone %d: %s" % [z, szene(z)])
-			fach().f.append(szene(z))
+			fach().f.append(_merk(z, szene(z)))
 		if szene(z) != "":
 			f.append("zwischen früh Zone %d hört nicht auf" % z)
+	if szene(16) != "grill" or szene(14) != "laub" or fach().f.any(func(k): return k in SZ):
+		f.append("zwischen früh: fehlt später %s" % [fach().f])
 	if je.size() != 13 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
 	fach()["f"] = []
