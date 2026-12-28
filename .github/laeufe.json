@@ -1,0 +1,6 @@
+[{"name":"pc3","bild":true,"minuten":35,"args":"--host --port=7000 --shot --pcbild --fensterbild=fk_flasche,ort_zeitung,teich,wappen,inventar0,tagebuch0,sterne,welt_rangtafel,buch_"},
+{"name":"ha3","bild":true,"minuten":35,"args":"--host --port=7000 --shot --mobile --handybild --fensterbild=fk_drachen,fk_flagge,zusammen_barbier,look,sterne,welt_rangtafel,tafel_besser,tafel_helfer,tierhaus,upgbaum,buch_"},
+{"name":"enpc","bild":true,"minuten":45,"args":"--host --port=7000 --shot --pcbild --englisch --fensterbild"},
+{"name":"enha","bild":true,"minuten":45,"args":"--host --port=7000 --shot --mobile --handybild --englisch --fensterbild"},
+{"name":"klein","bild":true,"minuten":45,"args":"--host --port=7000 --shot --pcbild --fbklein --fensterbild"},
+{"name":"breit","bild":true,"minuten":45,"args":"--host --port=7000 --shot --pcbild --fbgr=2560x1080 --fensterbild"}]
