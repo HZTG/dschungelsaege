@@ -265,7 +265,8 @@ func _ready() -> void:
 			["fern_domino", "res://fern_domino.gd", "FernDominoLogik"],
 			["fern_tilda", "res://fern_tilda.gd", "FernTildaLogik"],
 			["stiefel", "res://stiefel.gd", "TildasStiefel"],
-			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"]]:  # Update 162
+			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"],
+			["kopfhoehle", "res://kopfhoehle.gd", "KopfHoehle"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
