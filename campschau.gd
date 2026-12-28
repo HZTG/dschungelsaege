@@ -467,9 +467,12 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 			main.day_time = 0.5
 			main.ui_root.visible = false
 			main.local_player.position = o + Vector3(0, 0.3, -9)
+			for alt in main.get_tree().get_nodes_in_group("lebt"):
+				alt.queue_free()
 			for i in wer.size():
 				var n := Node3D.new()
 				main.add_child(n)
+				n.add_to_group("lebt")
 				n.position = o + Vector3((i - (wer.size() - 1) * 0.5) * breit, 0.05, 0)
 				n.rotation.y = PI - 0.9
 				var beine: Array = []
@@ -502,12 +505,16 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 	reihe.call("lebt_helfer_steht", [0, 1, 2, 3], 0.0, 1.5)
 	reihe.call("lebt_helfer_geht", [0, 1, 2, 3], 0.8, 1.5)
 	reihe.call("lebt_helfer_geht2", [4, 5, 6, 7], 0.8, 1.5)
+	reihe.call("lebt_kunden", [["kunden", "Kunde0"], ["kunden", "Kunde1"], ["kunden", "Kunde2"], ["kunden", "Kunde3"], ["kunden", "Kunde4"], ["kunden", "Kunde5"]], 0.65, 1.4)
+	reihe.call("lebt_stamm", [["campleben", "SkMara"], ["campleben", "SkBruno"], ["campleben", "SkLotte"], ["camp2", "Katze"]], 0.65, 1.4)
 	reihe.call("lebt_helfer_karre", [0, 1, 3], 0.8, 2.2)
 	reihe.call("lebt_helfer_sitzt", [0, 1, 2, 3, 4, 5, 6], 1.4, 1.1)
 	reihe.call("lebt_andere", [["camp2", "Katze"], ["tiere", "Pfau"], ["dorf", "Lampenopa"], ["campleben159", "Herr"]], 0.6, 1.4)
 	main.shot_posen.append(["lebt_affen", func():  # drei Pausen und einer am Bananenkorb
 		main.day_time = 0.5
 		main.local_player.position = o + Vector3(0, 0.3, -9)
+		for alt in main.get_tree().get_nodes_in_group("lebt"):
+			alt.queue_free()
 		var i := 0
 		for k in [0, 1, 2, 7]:
 			var m: Dictionary = main.monkeys[k]

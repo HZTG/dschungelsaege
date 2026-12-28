@@ -1,5 +1,1 @@
-[{"name":"laut","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --campschau=laut --wait=20"},
-{"name":"lebt","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --campschau=lebt --wait=20"},
-{"name":"affen","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --u163 --wait=20"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
-{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"lebt","bild":true,"minuten":20,"args":"--host --port=7000 --shot --campschau=lebt"},{"name":"camp","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=campleute,camptiere"}]

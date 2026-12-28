@@ -108,7 +108,8 @@ static func in_hand(f: Dictionary, arm: String, teil: Node3D, off := Vector3.ZER
 ## Netz-Name -> [bis zu dieser Höhe reichen die losen Bein-Teile, Drehpunkt, Anzahl Beine]
 const BEINE := {"Helfer0": [0.44, 0.4, 2], "Helfer1": [0.13, 0.32, 2], "Helfer2": [0.35, 0.32, 2], "Helfer3": [0.77, 0.68, 2], "Helfer4": [0.22, 0.2, 2],
 	"Helfer5": [0.44, 0.38, 2], "Helfer6": [0.83, 0.74, 2], "Katze": [0.19, 0.17, 4], "Pfau": [0.44, 0.42, 2],
-	"Lampenopa": [0.54, 0.5, 2], "Herr": [0.63, 0.56, 2]}
+	"Lampenopa": [0.54, 0.5, 2], "Herr": [0.63, 0.56, 2], "SkMara": [0.54, 0.48, 2], "SkBruno": [0.6, 0.53, 2], "SkLotte": [0.52, 0.46, 2],
+	"Kunde0": [0.51, 0.45, 2], "Kunde1": [0.6, 0.53, 2], "Kunde2": [0.23, 0.45, 2], "Kunde3": [0.43, 0.42, 2], "Kunde4": [0.62, 0.55, 2], "Kunde5": [0.66, 0.58, 2]}
 static var _bein_netze := {}  # Name -> [Rumpf-Netz, [Bein-Netze], [Drehpunkte]], einmal je Figur
 
 
@@ -220,7 +221,7 @@ static func _nur(arr: Array, idx: PackedInt32Array, ab: Vector3) -> Array:
 static func pruefen(main: Node) -> Array:
 	var e := []
 	for name in BEINE:
-		var datei: String = {"Katze": "camp2", "Pfau": "tiere", "Lampenopa": "dorf", "Herr": "campleben159"}.get(name, "helfer")
+		var datei: String = {"Katze": "camp2", "Pfau": "tiere", "Lampenopa": "dorf", "Herr": "campleben159"}.get(name, "kunden" if name.begins_with("Kunde") else ("campleben" if name.begins_with("Sk") else "helfer"))
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh("res://models/%s.glb" % datei, name)
 		var vorher := mi.mesh.get_faces().size()
