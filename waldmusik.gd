@@ -84,7 +84,6 @@ func schritt(delta: float, sperre: bool) -> void:
 			runde += 1
 		takt_i = i
 		offen = schichten(schwung, offen, runde)
-		print("X217 wald ", ist, " ", schwung, " ", offen)
 	var laut := 0.0
 	for k in SCHICHT.size():
 		var ziel: float = 0.0 if offen[k] and not weg else STUMM
