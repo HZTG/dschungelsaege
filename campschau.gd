@@ -505,6 +505,8 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 	reihe.call("lebt_helfer_steht", [0, 1, 2, 3], 0.0, 1.5)
 	reihe.call("lebt_helfer_geht", [0, 1, 2, 3], 0.8, 1.5)
 	reihe.call("lebt_helfer_geht2", [4, 5, 6, 7], 0.8, 1.5)
+	reihe.call("lebt_kunden", [["kunden", "Kunde0"], ["kunden", "Kunde1"], ["kunden", "Kunde2"], ["kunden", "Kunde3"], ["kunden", "Kunde4"], ["kunden", "Kunde5"]], 0.65, 1.4)
+	reihe.call("lebt_stamm", [["campleben", "SkMara"], ["campleben", "SkBruno"], ["campleben", "SkLotte"], ["camp2", "Katze"]], 0.65, 1.4)
 	reihe.call("lebt_helfer_karre", [0, 1, 3], 0.8, 2.2)
 	reihe.call("lebt_helfer_sitzt", [0, 1, 2, 3, 4, 5, 6], 1.4, 1.1)
 	reihe.call("lebt_andere", [["camp2", "Katze"], ["tiere", "Pfau"], ["dorf", "Lampenopa"], ["campleben159", "Herr"]], 0.6, 1.4)

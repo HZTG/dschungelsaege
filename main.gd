@@ -20313,6 +20313,7 @@ func _spawn_cat(korb: Node3D) -> void:
 		return
 	var c := MeshInstance3D.new()
 	c.mesh = glb_mesh("res://models/camp2.glb", "Katze")
+	c.set_meta("beine", FIGUREN.mit_beinen(c, "Katze"))
 	add_child.call_deferred(c)
 	var home := korb
 	cats.append({"node": c, "home": home, "state": "schlafen", "t": randf_range(5, 20), "target": Vector3.ZERO, "name": CAT_NAMES[cats.size() % CAT_NAMES.size()], "pet": 0.0})
@@ -20368,6 +20369,7 @@ func _cats_tick(delta: float) -> void:
 				if c.t <= 0.0:
 					c.state = "laufen" if not is_night() else "heim"
 					c.t = 12.0
+		FIGUREN.schritt(n.get_meta("beine"), Time.get_ticks_msec() * 0.012, 0.6 if c.state in ["laufen", "heim"] else 0.0)
 		if c.pet > 0.0:
 			n.scale = n.scale * (1.0 + sin(c.pet * 20.0) * 0.03)
 
