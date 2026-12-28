@@ -39,6 +39,7 @@ const BAND := [
 	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
 	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
 	["wunschabend", 5, "An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!"],  # Runde 204
+	["inselkonzert", 5, "Im Camp steht jetzt eine große Tafel mit eurer Insel. Sie zeigt den Weg zum größten Konzert, das es je gab!"],  # Runde 215
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
@@ -180,7 +181,7 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		var w := minf(breit, main.ui_root.size.x - (620.0 if main.mobile else 40.0))
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
-		var tief := -14.0 if main.mobile and main.funktionen.spiel() != null else -118.0  # Update 200: spielt man selbst, ist die Leiste am Handy weg (touch.gd) und die Figur bleibt frei
+		var tief := -14.0 if main.mobile and main.funktionen.spiel() != null or main.funktionen.viersaiten.wer == self else -118.0  # Update 200: spielt man selbst, ist die Leiste am Handy weg (touch.gd) und die Figur bleibt frei
 		schau.offset_top = -hoch + tief
 		schau.offset_bottom = tief
 		schau.queue_redraw()

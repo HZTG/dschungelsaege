@@ -112,7 +112,8 @@ func los(x: Transform3D, s: int) -> void:
 	tisch.transform = x
 	main.add_child(tisch)
 	fk.teil(tisch, G, "Tisch", Vector3.ZERO)
-	fk.schild(tisch, "Autogramme", Vector3(0, 1.72, 0.27), 44, Color(0.5, 0.14, 0.1))
+	for ry in [PI, 0.0]:
+		fk.schild(tisch, "Autogramme", Vector3(1.25, 1.3, -0.07 if ry > 0.0 else 0.03), 32, Color(0.5, 0.14, 0.1), ry)
 	if main.local_player and main.local_player.global_position.distance_to(x.origin) > 1.6:
 		fk.kollision(tisch, [[Vector3(1.4, 0.85, 0.75), Vector3(0, 0.42, 0)]])
 	tisch.scale = Vector3.ONE * 0.05

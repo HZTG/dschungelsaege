@@ -64,8 +64,9 @@ static func stimmen(l: Dictionary) -> Array:
 	for i in N:
 		var best := -1
 		var hoch := -INF
-		for s in l:
-			var g: float = l[s][1] + (posmod(i * 7 + int(l[s][0]) * 5, 11) - 5) * 1.2
+		for k in l.size():   # der Geschmack ist gerecht verteilt: sind alle gleich gut, bekommt jeder gleich viele
+			var s: int = l.keys()[k]
+			var g: float = l[s][1] + 4.4 * cos(TAU * (float(k) / l.size() - (posmod(i * 5, N) + 0.5) / N))
 			if g > hoch:
 				hoch = g
 				best = l[s][0]
@@ -268,6 +269,7 @@ func selbsttest() -> Array:
 	main.prog.erase("bandkampf")
 	b.wer = {1: [0, 0, 1, 0], 78: [2, 1, 1, 0]}
 	modus = GEGEN
+	liste = {}   # Reste vom Test der Notenbahn
 	dazu(1, 95, 100, 60)
 	_process(0.1)
 	if liste.size() != 1:
@@ -321,8 +323,8 @@ func posen() -> void:
 			if l:
 				b.anzeige.ergebnis(l, str(b.lied_da[0]), false)
 			modus = m
-			var st := stimmen({1: [0, 88.0, 0.88], 2: [1, 86.0, 0.86]})
-			urteilen(m, st if m == GEGEN else range(N).map(func(i): return 0 if i % 5 else -1), {0: fk.ich(), 1: "Mia"}, fk.ich(), 9)
+			var st := stimmen({1: [0, 88.0, 0.88], 2: [1, 84.0, 0.84]})
+			urteilen(m, st if m == GEGEN else range(N).map(func(i): return 0 if i % 5 else -1), {0: fk.ich(), 1: "Mia"}, fk.ich() if m == GEGEN else "", 9)
 			await get_tree().create_timer(4.2).timeout])
 	ma.shot_posen.append(["bk_fenster", func():
 		b.weg(ma._my_id())

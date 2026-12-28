@@ -24,7 +24,7 @@ def fluegel(name, seed, c1, c2, c3, lang=.62):
     """Flügel-Arm, Drehpunkt an der Schulter, hängt nach unten; drei Finger-Federn"""
     n = neu(seed)
     n.kugel((0, 0, 0), .1, 9, 6, c1)
-    n.loft([n.ring((0, y, z), (r, r * .55), 9) if False else n.ring((0, y, z), r, 9, 0) for z, y, r in ((.02, 0, .09), (-.2, .02, .105), (-.38, .06, .085), (-.46, .09, .05))], bunt(c1, c2), True, True)
+    n.loft([n.ring((0, y, z), r, 9) for z, y, r in ((.02, 0, .09), (-.2, .02, .105), (-.38, .06, .085), (-.46, .09, .05))], bunt(c1, c2), True, True)
     for i, a in enumerate((-.5, 0, .5)): n.blatt((0, .07, -.36), (a * .4, .38 + a * .35, -1), lang * .52, .1, hell((c3, c2, c3)[i], 1), .1, .25, 2)
     for i in range(4): n.blatt((.05, -.05, -.08 - .08 * i), (.35, -.5, -1), .26, .11, hell((c2, c3)[i % 2], 1), .1, .2, 1)
     fertig(n, name)
@@ -127,6 +127,8 @@ fertig(n, "TokTrommel")
 # ---------------------------------------------------------------- Bühne: runder Boden .4 hoch, Rückwand als Muschel aus Samt, goldene Kante. Dach frei
 n = neu(2180)
 n.loft([n.ring((0, 0, z), lambda i, r=r: r * (1 + .012 * (i % 2)), 26) for z, r in ((0, 2.75), (.3, 2.72), (.34, 2.82), (.42, 2.82))], lambda p: hell(GOLD if p.z > .3 else HO, random.uniform(.86, 1.08)), False)
+scheibe(n, .415, 2.8, 26, HD)
+for s in (-1, 1): n.rohr([(s * 1.15, -2.72, 0), (s * 1.15, -2.68, 3.3), (s * 1.15, -2.02, 3.6), (s * 1.15, -2.0, 3.95)], [.07] * 4, 6, HD)
 for i in range(13):                                    # Dielen
     x0 = -2.76 + i * .4246; x1 = x0 + .41; l0 = lambda x: math.sqrt(max(0, 2.78 ** 2 - x * x)); c = hell((HL, HO, HL)[i % 3], random.uniform(.92, 1.08))
     n.viereck(Vector((x0, -l0(x0), .425)), Vector((x1, -l0(x1), .425)), Vector((x1, l0(x1), .425)), Vector((x0, l0(x0), .425)), c)
@@ -157,8 +159,8 @@ n = neu(2184); n.kugel((0, 0, .42), .19, 12, 8, (1, 1, 1)); fertig(n, "LampeGlas
 n = neu(2185)                                          # Standspiegel: daneben übt man das Gucken
 for s in (-1, 1): stange(n, (s * .42, 0, 0), (s * .42, 0, 1.75), .05, GOLD2, 7); n.kugel((s * .42, 0, 1.8), .08, 8, 6, GOLD); stange(n, (s * .42, -.3, .03), (s * .42, .3, .03), .045, HD, 6)
 kr = lambda f, y: [Vector((math.cos(a) * .38 * f, y, 1.0 + math.sin(a) * .72 * f)) for a in (i * TAU / 18 for i in range(18))]
-n.loft([kr(1.0, -.04), kr(1.08, 0), kr(1.0, .04), kr(.86, .03)], lambda p: hell(GOLD, random.uniform(.9, 1.1)), True, False); n.loft([kr(.88, .025)], lambda p: hell(lin('bfe6f2'), 1), True, False)
-for d in (-.16, .02): n.viereck(Vector((-.2 + d, .032, .8)), Vector((-.13 + d, .032, .8)), Vector((.12 + d, .032, 1.35)), Vector((.05 + d, .032, 1.35)), WEISS)
+n.loft([kr(1.0, -.04), kr(1.08, 0), kr(1.0, .04), kr(.86, .03)], lambda p: hell(GOLD, random.uniform(.9, 1.1)), True, False); n.loft([kr(.9, .045)[::-1]], lambda p: hell(lin('bfe6f2'), 1), True, False)
+for d in (-.16, .02): n.viereck(Vector((-.2 + d, .055, .8)), Vector((-.13 + d, .055, .8)), Vector((.12 + d, .055, 1.35)), Vector((.05 + d, .055, 1.35)), WEISS)
 fertig(n, "Spiegel")
 n = neu(2186)                                          # Fanpost-Kiste: nur Briefe an sich selbst
 brett(n, (0, 0, .2), (1, 0, 0), (0, 1, 0), (.7, .46, .4), HO); brett(n, (0, 0, .4), (1, 0, 0), (0, 1, 0), (.62, .38, .02), HD)
@@ -183,5 +185,9 @@ if len(sys.argv) > 1:
     for o in a: bpy.data.objects.remove(o)
     a = zeigen(band(0, 0, 0)); render_icon(os.path.join(sys.argv[1], "vb1.png"), a, 900, cam_dir=(-.5, 1.6, .25))
 else:
+    for name, k, cam, xs in (("vogel_pavo", 6, (.25, 1.7, .2), 0), ("vogel_flora", 11, (-.35, 1.7, .2), 6), ("vogel_tok", 16, (.4, 1.7, .4), 11)):
+        a = zeigen(band(0, 0, 0)[xs:k]); q = os.path.join(D, "..", "icons", name + ".png"); render_icon(q, a, 400, cam_dir=cam)
+        for o in a: bpy.data.objects.remove(o)
+        subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); c.resize((128, 128), Image.LANCZOS).save(sys.argv[1])", q])
     p = os.path.join(D, "..", "icons", "sz_fern7.png"); render_icon(p, zeigen(band(0, 0, 0)), 480, cam_dir=(.2, 1.7, .3))
     subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); c.resize((128, 128), Image.LANCZOS).save(sys.argv[1])", p])

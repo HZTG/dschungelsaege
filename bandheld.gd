@@ -928,7 +928,7 @@ static func punkte_text(n: int) -> String:
 
 func arme(p: Node) -> bool:
 	var alt := p.model.get_node_or_null("BandInstrument") as Node3D
-	var str_: Dictionary = fk.strassenmusik.spieler.get(p.peer_id, {})   # Runde 215: dieselben Instrumente im Wald
+	var str_: Dictionary = fk.strassenmusik.spieler.get(p.peer_id, fk.vogelband.spieler.get(p.peer_id, {}))   # Runde 215: dieselben Instrumente im Wald
 	if not wer.has(p.peer_id) and str_.is_empty():
 		if alt:
 			alt.queue_free()
