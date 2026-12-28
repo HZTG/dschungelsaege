@@ -405,6 +405,8 @@ func _zustand(pos: Vector3) -> Array:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		return ["c3", main.draussen.bahn, "aus"]
+	if main.funktionen and main.funktionen.bandtour.faehrt_mit():  # sonst galt [Absteigen] dem Haus, an dem man vorbeifährt
+		return ["fk", main.funktionen.bandtour.name, "ab"]
 	if main.draussen and main.draussen.spaet.fahrt_z <= -10:  # vv-mitte: Karussell, Wippe, Elefant
 		return main.draussen.spaet.target(pos)
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
@@ -520,6 +522,45 @@ func _setze(k: Dictionary) -> void:
 	im_kreuz = k.get("kreuz", false)
 
 
+# Runde 212 (Handy): alle Module auf einmal zu fragen war im Camp sechsmal je Sekunde ein kleiner Ruck. Jetzt kommt jedes Bild ein Teil dran,
+# hinweis() nimmt die Antworten und fragt nur noch den Rest.
+const VORAB_S := 0.12       # in dieser Zeit sind alle gefragt, hinweis() kommt alle 0,16 s
+const VORAB_MS := 700       # älter gilt nicht (hinweis() ruht zum Beispiel in Fenstern)
+var vorab := {}            # Modul -> [Ziel, blick()-Punkte, wann]
+var vorab_offen: Array = []
+var vorab_je := 0
+
+
+func vorab_schritt(d: float) -> void:
+	var lp = main.local_player
+	if lp == null or not is_instance_valid(lp) or lp.cam == null or main.overlay_kind != "" or main.build_mode:
+		return
+	if vorab_offen.is_empty():
+		if not vorab.is_empty():  # fertig, wartet auf hinweis()
+			return
+		var weg := _nur_abstand()
+		vorab_offen = main._blick_module().filter(func(m): return m != null and m != main.funktionen and not m in weg and m.has_method("target")) + (main.funktionen.module if main.funktionen else [])
+		vorab_je = ceili(vorab_offen.size() * clampf(d / VORAB_S, 0.1, 0.5))
+	for i in mini(vorab_je, vorab_offen.size()):
+		var m: Object = vorab_offen.pop_back()
+		vorab[m] = [fragen(m, lp.global_position), gemerkt.duplicate(), Time.get_ticks_msec()]
+
+
+## Ziel eines Moduls, danach stehen seine blick()-Punkte in gemerkt
+func fragen(m: Object, pos: Vector3) -> Array:
+	var v: Array = vorab.get(m, [])
+	if not v.is_empty() and Time.get_ticks_msec() - int(v[2]) < VORAB_MS and not v[0].any(func(x): return typeof(x) == TYPE_OBJECT and not is_instance_valid(x)):
+		gemerkt = v[1].duplicate()
+		return v[0]
+	gemerkt.clear()
+	return m.target(pos)
+
+
+func vorab_weg() -> void:
+	vorab.clear()
+	vorab_offen.clear()
+
+
 func _kandidaten(pos: Vector3) -> Array:
 	var out: Array = []
 	_sammeln(pos)
@@ -536,8 +577,7 @@ func _kandidaten(pos: Vector3) -> Array:
 		i += 1
 		if m == null or m in weg:
 			continue
-		gemerkt.clear()
-		var t: Array = m.target(pos) if m.has_method("target") else []
+		var t: Array = fragen(m, pos) if m.has_method("target") else []
 		if not t.is_empty():
 			var k := _werten_punkt(m)
 			k.key = t
@@ -664,8 +704,11 @@ func mit_taste(s: String) -> String:
 
 
 ## Text zum Ziel. Ein Ziel ohne Text gibt es nicht: geht es gerade nicht, steht der Grund da (ohne "[E]").
-func hinweis() -> String:
+func hinweis(aus_vorab := false) -> String:
+	if not aus_vorab:
+		vorab_weg()
 	text = mit_taste(main._interact_prompt())
+	vorab_weg()
 	an_ms = Time.get_ticks_msec()
 	an_ort = main.local_player.global_position if main.local_player else Vector3.INF
 	if ziel.is_empty():
@@ -840,7 +883,9 @@ func _netz(v: MeshInstance3D) -> Mesh:
 	return netze[key]
 
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	if main.mobile and main.in_game and not headless:
+		vorab_schritt(d)
 	if huellen.is_empty():
 		return
 	var an: bool = not um_key.is_empty() and main.overlay_kind == "" and not main.build_mode and not (main.schmiede2 and main.schmiede2.aktiv())
@@ -915,6 +960,28 @@ func selftest(fails: Array) -> void:
 		if _grund() == "":
 			fails.append("interact_grund %s" % str(g))
 	_setze({"key": []})
+	var fenster: String = main.overlay_kind  # Runde 212: auf mehrere Bilder verteilt gefragt kommt dasselbe Ziel heraus
+	main.overlay_kind = ""
+	var gefunden := 0
+	for k in main.station_nodes:
+		lp.global_position = main.station_nodes[k].global_position - fw * 2.5
+		lp.force_update_transform()
+		vorab_weg()
+		nah_ms = -9999
+		_setze({"key": []})
+		var direkt := str(suche())
+		gefunden += int(direkt != "[]")
+		for i in 12:
+			vorab_schritt(0.016)
+		nah_ms = -9999
+		_setze({"key": []})
+		if vorab.is_empty() or str(suche()) != direkt:
+			fails.append("interact_vorab %s %d %s %s" % [k, vorab.size(), direkt, ziel])
+	if gefunden == 0:
+		fails.append("interact_vorab ohne Ziel")
+	vorab_weg()
+	_setze({"key": []})
+	main.overlay_kind = fenster
 	for k in main.station_nodes:  # Kiste muss das ganze Modell fassen, nicht nur ein Kleinteil unterm Dach
 		var b := _knoten_box(main.station_nodes[k])
 		if b.position.y > 1.0 or maxf(b.size.x, b.size.z) < 1.0:

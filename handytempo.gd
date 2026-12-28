@@ -163,9 +163,10 @@ func sicht() -> void:
 ## Was im Camp nebenher lebt, rechnet auf der einfachsten Stufe nur jedes zweite Bild (ganz unten jedes dritte), immer reihum. Nichts davon hat
 ## mit Laufen, Hacken oder Zielen zu tun.
 const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
-	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck",
+	"zonenleute", "museum", "faehig", "welt2", "welt3", "welt6", "waldneu", "waldzonen", "zonen", "spiel", "werkstatt", "flohmarkt", "tierfutter", "stammkunden"]  # Runde 212
 ## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
-const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck"]
+const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck", "museum", "flohmarkt", "stammkunden"]
 const CAMP_WEIT := 130.0
 
 
