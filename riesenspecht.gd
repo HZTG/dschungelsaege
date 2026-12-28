@@ -29,7 +29,7 @@ var gefallen := {}            # Host: diese Spieler haben ihre Früchte
 
 
 func offen() -> bool:
-	return int(main.unlocked_zone) >= 2
+	return int(main.unlocked_zone) >= 2 and main.specials.values().any(func(s): return s.type == "mega")  # liegt der Mega-Baum schon, hat er nichts zum Klopfen
 
 
 func bauen() -> void:

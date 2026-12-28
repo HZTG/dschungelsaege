@@ -4,6 +4,7 @@ extends "res://spassort.gd"
 ## einem Waldweg. Der Host sucht den Platz einmal (prog.fk_platz) und rodet ihn, danach steht er auf der Weltkarte (karte.gd).
 
 const EG := "einfall168"
+const LAGER := preload("res://lagerplan.gd")
 
 var wild := 0
 var radius := 3.0
@@ -65,6 +66,9 @@ func suche(z: int, r: float) -> Dictionary:
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
 	for q in zl.ort(z).d + [zl.ort(z).z]:
 		meiden.append([q, 1.5])
+	if z == 1:  # Update 214: ein paar Orte vom Camp (Aussichtsturm) ragen bis in Zone 1
+		for k in LAGER.PLAN:
+			meiden.append([LAGER.ort(k), Vector2(LAGER.PLAN[k][3], LAGER.PLAN[k][4]).length() * 0.5])
 	for m in fk.module:
 		if m != self and m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]

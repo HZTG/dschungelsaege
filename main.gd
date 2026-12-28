@@ -878,6 +878,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
+			var wz4: Node = load("res://wald_zweit.gd").new()
+			wz4.main = self
+			add_child(wz4)
 		elif arg.begins_with("--waldtest"):  # Update 214: nur die neuen Sachen im Wald
 			var wp4: Node = load("res://wald_pruef.gd").new()
 			wp4.main = self

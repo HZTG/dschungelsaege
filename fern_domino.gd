@@ -160,7 +160,8 @@ func host(_delta: float) -> void:
 		punkte = []
 		main.prog.erase("domino214")
 	if punkte.is_empty() and main.prog.get("domino214", []).is_empty():
-		if not fk.waldplatz.fertig(wild):
+		if not fk.waldplatz.fertig(wild):  # der Host ist vielleicht im Camp und nur ein Gast hier draußen
+			fk.waldplatz.weiter(wild)
 			return
 		if such.is_empty():
 			_anfang()
