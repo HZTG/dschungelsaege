@@ -239,3 +239,4 @@ func posen() -> void:
 		main.shot_posen.append(["zeigen_handy", func():
 			main.touch.rufen_auf()
 			await get_tree().create_timer(0.8).timeout])
+		main.shot_posen.append(["zeigen_handy_zu", func(): main.touch.mehr = false])
