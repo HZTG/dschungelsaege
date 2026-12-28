@@ -12,6 +12,7 @@ uniform vec4 dach = vec4(0.0);  // xyz = Figur, w = Umkreis, in dem es unter ein
 varying float deck;
 varying flat float schicht;
 varying flat vec3 farbe;
+varying flat float phase;
 
 vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 
@@ -22,6 +23,7 @@ void vertex() {
 	schicht = UV2.x;
 	vec3 p;
 	deck = 0.0;
+	phase = 0.0;
 	if (UV2.y > (s == 4 ? wind : regen)) {
 		VERTEX = vec3(0.0, -90.0, 0.0);
 	} else if (s < 3) {
@@ -48,10 +50,11 @@ void vertex() {
 		p.xz = cam.xz + (fract(ort - cam.xz / 18.0) - 0.5) * 18.0;
 		p.y = boden + 0.02;
 		vec3 quer = normalize(cross(vec3(0.0, 1.0, 0.0), p - cam) + vec3(1e-5));
-		deck = 0.6 * (1.0 - f) * smoothstep(1.0, 2.0, distance(p, cam));
+		deck = 0.75 * (1.0 - f * f) * smoothstep(1.0, 2.0, distance(p, cam));
 		if (dach.w > 0.0 && distance(p.xz, dach.xz) < dach.w) { deck = 0.0; }
 		farbe = mix(vec3(0.24, 0.3, 0.42), vec3(0.86, 0.93, 1.0), hell);
-		VERTEX = p + quer * UV.x * (0.07 + 0.2 * f) + vec3(0.0, UV.y * 0.26 * sin(PI * min(1.0, f * 1.15 + 0.08)), 0.0);
+		phase = f;
+		VERTEX = p + quer * UV.x * 0.36 + vec3(0.0, UV.y * 0.24, 0.0);
 	} else {
 		float tempo = 5.0 + 5.0 * z.x;
 		vec2 lauf = richtung * TIME * tempo * 0.0417;  // 1 / 24: im Kasten von 24 m
@@ -71,8 +74,9 @@ void fragment() {
 	float a = deck;
 	if (schicht < 2.5) {
 		a *= 1.0 - x * x;
-	} else if (schicht < 3.5) {  // kleine Krone: zwei Strahlen nach außen
-		a *= step(abs(x - mix(0.3, 0.85, UV.y)), 0.17);
+	} else if (schicht < 3.5) {  // drei Tröpfchen springen hoch und zur Seite, unten ein flacher Ring
+		float hoch = 4.0 * phase * (1.0 - phase);
+		a *= max(max(step(max(abs(x - 0.12 - 0.75 * phase) * 0.18, abs(UV.y - 0.07 - hoch * 0.6) * 0.24), 0.014), step(max(x * 0.18, abs(UV.y - 0.07 - hoch * 0.85) * 0.24), 0.016)), step(UV.y, 0.05) * step(x, 0.2 + phase * 0.8));
 	} else {
 		a *= step(x + abs(UV.y - 0.5) * 1.6, 1.0);
 	}

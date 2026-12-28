@@ -7,18 +7,21 @@ uniform float regen = 0.0;
 varying float deck;
 varying flat float spritz;
 varying vec3 wo;
+varying flat float phase;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void vertex() {
 	deck = COLOR.a;
 	spritz = UV2.x;
+	phase = 0.0;
 	if (UV2.x > 0.5) {
 		float t = TIME * 1.9 + hash(VERTEX.xz * 3.0) * 9.0;
 		float f = fract(t);
 		vec3 quer = normalize(cross(vec3(0.0, 1.0, 0.0), VERTEX - CAMERA_POSITION_WORLD) + vec3(1e-5));
 		deck = step(UV2.y, regen) * (1.0 - f * f) * 0.85;
-		VERTEX += deck <= 0.0 ? vec3(0.0) : quer * UV.x * (0.12 + 0.42 * f) + vec3(0.0, UV.y * 0.5 * sin(PI * min(1.0, f + 0.06)), 0.0);
+		VERTEX += deck <= 0.0 ? vec3(0.0) : quer * UV.x * 0.8 + vec3(0.0, UV.y * 0.55, 0.0);
+		phase = f;
 		NORMAL = vec3(0.0, 1.0, 0.0);
 	}
 	wo = VERTEX;
@@ -28,7 +31,11 @@ void fragment() {
 	if (spritz > 0.5) {
 		float x = abs(UV.x) * 2.0;
 		ALBEDO = vec3(0.8, 0.88, 0.95);
-		ALPHA = deck * max(step(abs(x - mix(0.25, 0.9, UV.y)), 0.13), step(x, 0.1) * step(UV.y, 0.7));
+		float hoch = 4.0 * phase * (1.0 - phase);  // fünf Tropfen in einem Bogen, wie in regen.gdshader
+		float t1 = max(abs(x - 0.1 - 0.85 * phase) * 0.4, abs(UV.y - 0.04 - hoch * 0.5) * 0.55);
+		float t2 = max(abs(x - 0.06 - 0.45 * phase) * 0.4, abs(UV.y - 0.04 - hoch * 0.78) * 0.55);
+		float t3 = max(x * 0.4, abs(UV.y - 0.04 - hoch * 0.92) * 0.55);
+		ALPHA = deck * step(min(t1, min(t2, t3)), 0.026);
 		ROUGHNESS = 0.5;
 	} else {
 		float ring = 0.0;

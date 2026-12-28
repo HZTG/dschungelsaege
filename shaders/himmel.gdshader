@@ -79,7 +79,7 @@ void sky() {
 		hell = clamp((floor(stufe) + smoothstep(0.35, 0.65, fract(stufe))) / 4.0, 0.0, 1.0);  // weiche Stufen
 		vec3 lit = mix(sky_horizon_color.rgb * 0.55 + vec3(0.04, 0.04, 0.08), vec3(1.0, 0.99, 0.97), day);
 		if (LIGHT0_ENABLED) lit = mix(lit, LIGHT0_COLOR, 0.15 * day);
-		lit = mix(lit, sky_horizon_color.rgb * 1.25, sturm * 0.85);
+		lit = mix(lit, sky_horizon_color.rgb * 1.05, sturm * 0.85);
 		vec3 shade = mix(lit * 0.72, mix(sky_top_color.rgb, vec3(0.86, 0.91, 1.0), 0.72 * (1.0 - sturm)), day * 0.8);  // Schatten bläulich statt grau
 		vec3 cc = mix(shade, lit, hell);
 		float fade = smoothstep(0.02, 0.12, h);

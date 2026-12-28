@@ -646,9 +646,10 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 		return
 	var mitte := main._flat(von) + dir * h * 0.6 as Vector3
 	var ab: float = main.local_player.global_position.distance_to(mitte)
+	var g := clampf((r - 0.25) / 1.6, 0.0, 1.0)
+	_beben(mitte, dick, g)  # trägt weiter als Staub und Laub
 	if ab > 60.0:
 		return
-	var g := clampf((r - 0.25) / 1.6, 0.0, 1.0)
 	var erde := Color(0.78, 0.68, 0.53)
 	for k in (1 if dick == 0 else 2):
 		var p := _puste("staub", von + dir * h * (0.75 if k == 0 else 0.3) + Vector3(0, 0.15 - von.y, 0), erde, Vector3(0, 0.25, 0))
@@ -661,7 +662,6 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 	rumms_ms = ms
 	var stufe := 0 if r < 0.5 else (1 if r < 1.15 else 2)
 	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser, randf_range(0.94, 1.06))
-	_beben(mitte, dick, g)
 	if dick == 2:  # Update 158: der Boden bebt nach, Erde spritzt, die Nachbarn zittern
 		_puste("rinde_gross", von + dir * h * 0.8 + Vector3(0, 0.2 - von.y, 0), Color(0.36, 0.26, 0.17), Vector3.UP)
 		if ab < 16.0:
