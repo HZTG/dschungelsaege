@@ -153,6 +153,8 @@ func _process(delta: float) -> void:
 
 
 func _abbau() -> void:
+	if drin == null:
+		return
 	drin.queue_free()
 	drin = null
 	_blase = null
