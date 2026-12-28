@@ -102,7 +102,7 @@ static func weg_pos(t: float) -> Vector3:
 		return OBEN.lerp(bahn(0.06), u / 0.1) if u < 0.1 else bahn(0.06 + 0.94 * pow((u - 0.1) / 0.9, 1.35))
 	var k := (t - T_UNTEN) / (1.0 - T_UNTEN)
 	var e := bahn(1.0)
-	return Vector3(lerpf(e.x, TEICH.x + 1.0, 1.0 - (1.0 - k) * (1.0 - k)), lerpf(e.y, NASS - 0.1, minf(1.0, k * 3.0)) + sin(minf(1.0, k * 2.0) * PI) * 0.35, 0)
+	return Vector3(lerpf(e.x, TEICH.x - 0.1, 1.0 - (1.0 - k) * (1.0 - k)), lerpf(e.y, NASS - 0.1, minf(1.0, k * 3.0)) + sin(minf(1.0, k * 2.0) * PI) * 0.35, 0)
 
 
 func fahrt_pos(t: float) -> Vector3:
@@ -151,7 +151,7 @@ func rutsch_fx(s: int) -> void:
 ## main.ride_done: nass, aber glücklich
 func fahrt_ende() -> void:
 	ich_t = -1.0
-	main.local_player.global_position = wo(TEICH + Vector3(1.0, 0.1, 0))
+	main.local_player.global_position = wo(TEICH + Vector3(-0.1, 0.1, 0))
 	main.local_player.velocity = Vector3(0, 3.0, 0)
 	if not eigener.is_empty():
 		eigener.n.visible = false
@@ -182,7 +182,7 @@ func _process(delta: float) -> void:
 	for i in staemme.size():  # Stämme treiben durch, der Otter hält das Gleichgewicht
 		var n: Node3D = staemme[i][0]
 		var z := fposmod(t * LAUF + i * (ENDE * 2.0 + 1.0) / staemme.size(), ENDE * 2.0 + 1.0) - ENDE - 0.5
-		n.position = Vector3(TEICH.x + 0.55 + sin(z * 0.8 + i) * 0.25, NASS + 0.06 + sin(t * 2.1 + i) * 0.03, z)
+		n.position = Vector3(TEICH.x + 0.55 + 1.0 * maxf(0.0, 1.0 - pow(z / 3.6, 2.0)) + sin(z * 0.8 + i) * 0.25, NASS + 0.06 + sin(t * 2.1 + i) * 0.03, z)
 		n.rotation = Vector3(0, sin(t * 0.7 + i * 2.0) * 0.25, sin(t * 1.9 + i) * 0.05)
 		n.visible = absf(z) < ENDE
 		if not staemme[i][1].is_empty():
