@@ -573,7 +573,7 @@ func schnipp_fx(s: int) -> void:
 		get_tree().create_timer(0.13 * i).timeout.connect(func():
 			if is_instance_valid(p):
 				main.play_sfx("schere", p.global_position + Vector3(0, 1.4, 0), -4.0, 1.0)
-				main.chips(p.global_position + Vector3(0, 1.35, 0) + Basis(Vector3.UP, p.model.rotation.y) * Vector3(randf_range(-0.2, 0.2), 0, -0.4), p.beard_mat.albedo_color, 6))
+				main.chips(p.global_position + Vector3(0, 1.35, 0) + Basis(Vector3.UP, p.model.rotation.y) * Vector3(randf_range(-0.2, 0.2), 0, -0.4), p.BAU.haarfarbe(p.aussehen), 6))
 
 
 func _fill_barbier() -> void:
@@ -584,7 +584,9 @@ func _fill_barbier() -> void:
 	var da: int = main.look.bart_stufe(ich)
 	var b: Array = main.prog.get("bart_stil", {}).get(ich, [3, 0])
 	if main.menues:
-		main.menues.figur(g.blatt(body), 2.0, 1.5)  # nah am Bart
+		var teile: Array = g.zwei_spalten(body, 290.0)
+		main.menues.figur(g.blatt(teile[0]), 2.0, 1.5, Vector2(260, 180) if teile[0] == body else Vector2(260, 330))  # nah am Bart
+		body = teile[1]
 	g.kachel(body, "opa", g.GOLD, "Dein Bart: %s" % tr(["Noch kurz", "Stufe 1 von 3", "Stufe 2 von 3", "Voll ausgewachsen"][da]), "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst." if da > 0 else "Er wächst beim Spielen von allein. Nach einer Stunde ist er ein gutes Stück länger.", [])
 	g.leiste(body, "Wie lang?")
 	var r: GridContainer = g.raster(body, 4)

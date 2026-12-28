@@ -390,7 +390,7 @@ func visual(k: int, v: Dictionary, n: Node3D) -> void:
 
 # ================================================================ Holztafel: Rufe und Wünsche
 
-func tafel_rufe(b: Node) -> void:
+func tafel_rufe(b: Node) -> Node:
 	var t: Node = main.holztafel
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 6)
@@ -402,6 +402,7 @@ func tafel_rufe(b: Node) -> void:
 		z.add_theme_constant_override("separation", 6)
 		z.alignment = BoxContainer.ALIGNMENT_CENTER
 		b.add_child(z)
+		t._text(z, "So viele kommen mit:", 27, t.INK, false)
 	var n := ruf_zahl(fk.ich())
 	for d in [["−", -1], ["%d" % n, 0], ["+", 1]]:
 		if d[1] == 0:
@@ -415,6 +416,7 @@ func tafel_rufe(b: Node) -> void:
 		k.custom_minimum_size.x = 54
 		if main.mobile:
 			k.add_theme_font_size_override("font_size", 44)
+	return z
 
 
 func tafel_wunsch(b: Node, i: int) -> void:

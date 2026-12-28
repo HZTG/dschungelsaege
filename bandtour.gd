@@ -536,9 +536,13 @@ func uhr_() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+func faehrt_mit() -> bool:
+	return phase != "" and ich_id() in mit and wagen != null
+
+
 ## Aus player.gd: wer hinten sitzt, den bewegt der Wagen. Die Kamera bleibt frei
 func faehrt_mich(p, _delta: float) -> bool:
-	if phase == "" or not ich_id() in mit or wagen == null:
+	if not faehrt_mit():
 		return false
 	if cam_alt < 0.0 and p.spring:
 		cam_alt = p.spring.spring_length

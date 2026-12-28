@@ -4,6 +4,7 @@ extends "res://spassort.gd"
 ## einem Waldweg. Der Host sucht den Platz einmal (prog.fk_platz) und rodet ihn, danach steht er auf der Weltkarte (karte.gd).
 
 const EG := "einfall168"
+const LAGER := preload("res://lagerplan.gd")
 
 var wild := 0
 var radius := 3.0
@@ -58,17 +59,25 @@ func _finden() -> bool:
 	return true
 
 
-## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
-func suche(z: int, r: float) -> Dictionary:
+func _meide(z: int) -> Array:
 	var zl: Node = fk.zonenleute
 	var sp: Node = main.draussen.spaet
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
 	for q in zl.ort(z).d + [zl.ort(z).z]:
 		meiden.append([q, 1.5])
+	if z == 1:  # Update 214: ein paar Orte vom Camp (Aussichtsturm) ragen bis in Zone 1
+		for k in LAGER.PLAN:
+			meiden.append([LAGER.ort(k), Vector2(LAGER.PLAN[k][3], LAGER.PLAN[k][4]).length() * 0.5])
 	for m in fk.module:
 		if m != self and m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
 			meiden.append([Vector3(f[0], 0, f[1]), 14.0])
+	return meiden
+
+
+## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
+func suche(z: int, r: float) -> Dictionary:
+	var meiden := _meide(z)
 	var best := {}
 	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 		if not best.is_empty():
@@ -97,6 +106,8 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * (r + 0.5)
 		if main.zone_at(rp) != z or main._on_trail(rp, 2.0) or main.draussen.frei_halten(rp):
 			return false
+	if fk.fern_domino and fk.fern_domino != self and fk.fern_domino.frei(p, r + 1.0):  # Update 214: da steht die Domino-Reihe
+		return false
 	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
 		return false
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
@@ -116,6 +127,13 @@ func _am_tor(p: Vector3) -> bool:
 
 ## Steht dort ein Musiker, ein Haus der Band oder ein Fund von Radio Wald? (zonenleute._frei kennt sie nicht)
 func _besetzt(q: Vector3, r: float) -> bool:
+	var w: Node = main.zonen
+	for dx in range(-1, 2):  # Runde 212: auch in keinem Blickfang (Kahn im Sumpf, Pilzgruppe ...), daran denkt zonen.frei nicht
+		for dz in range(-1, 2):
+			var b := Vector2i(floori(q.x / w.CELL) + dx, floori(q.z / w.CELL) + dz)
+			var s: Array = w.site(b) if w.kennt(b) else []  # nur was schon gebaut ist, das Suchen dauert bis 80 ms
+			if not s.is_empty() and s[3].any(func(c): return main._flat(q).distance_to(main._flat(c[0])) < float(c[1]) + r):
+				return true
 	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)].any(func(o): return fk.frei_halten(q + o))
 
 

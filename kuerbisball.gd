@@ -560,6 +560,8 @@ func _affe_bild(f: Dictionary, o: Vector2, delta: float, t: float) -> void:
 	f.n.rotation.y = lerp_angle(f.n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 9.0))
 	var lauf := clampf(v.length() / 2.5, 0.0, 1.0)
 	f.k.position.y = absf(sin(t * 11.0)) * 0.13 * lauf - (0.18 if f.isst else 0.0)
+	if f.has("bein_l"):
+		FIG.schritt([f.bein_l, f.bein_r], t * 11.0, -0.8 * lauf)
 	if f.isst:  # Bananen-Pause
 		f.arm_r.rotation.x = 2.1 + sin(t * 9.0) * 0.25
 		f.arm_l.rotation.x = 0.5
@@ -584,6 +586,7 @@ func _schiri_bild(delta: float, t: float) -> void:
 	var v: float = alt.distance_to(f.n.position) / maxf(delta, 0.001)
 	var zu: Vector3 = ball - alt if v < 0.3 else ziel - alt
 	f.n.rotation.y = lerp_angle(f.n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 6.0))
+	FIG.schritt([f.bein_l, f.bein_r], t * 10.0, 0.7 * minf(1.0, v))
 	f.k.rotation.x = lerpf(f.k.rotation.x, -1.45 if schlaf else 0.0, minf(1.0, delta * 5.0))
 	f.k.position.y = 0.25 + sin(t * 2.0) * 0.02 if schlaf else absf(sin(t * 10.0)) * 0.11 * minf(1.0, v)
 	f.arm_r.rotation.x = lerpf(f.arm_r.rotation.x, 2.9 if karte_n.visible else (1.9 if schiri_was in ["pfiff", "tor"] and schiri_uhr < 1.2 else sin(t * 10.0) * 0.5 * minf(1.0, v)), minf(1.0, delta * 10.0))

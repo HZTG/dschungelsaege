@@ -512,7 +512,7 @@ func _marken_leiste() -> void:
 
 ## Fragezeichen für Orte, die jemand gesehen hat, kleine Zeichnungen für gefundene, dazu die eigenen Zeichen
 func _geheimnisse() -> void:
-	for k in main.draussen.ecken.karte() + main.draussen.verborgen.karte():
+	for k in main.draussen.ecken.karte() + main.draussen.verborgen.karte() + main.funktionen.kopfhoehle.karte():
 		var q := _s(k[0])
 		if not Rect2(Vector2.ZERO, blatt.size).has_point(q):
 			continue

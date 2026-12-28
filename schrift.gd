@@ -97,7 +97,7 @@ func pruefen(von: Vector3, alle := false) -> void:
 			if l and l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
 				l.add_to_group("schrift_fest")  # Sprechblasen weichen auch ihr aus
 			continue
-		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > 3000):
+		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > (800 if main.mobile else 3000)):
 			rest.append(w)
 			continue
 		_aufnehmen(l)

@@ -230,6 +230,7 @@ func _staebe() -> void:
 		if alt == null and st > 0:
 			var s: MeshInstance3D = fk.teil(p.model, GLBS, "Wanderstab%d" % st, Vector3(-0.56, 0.42, 0.44), 0.0, 0.95)
 			s.name = "Wanderstab"
+			p.am_rumpf(s, s.position)
 			s.rotation = Vector3(0.12, 0, 0.1)
 			s.set_meta("st", st)
 			s.visibility_range_end = 60.0

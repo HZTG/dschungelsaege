@@ -143,7 +143,7 @@ func _hud_weg() -> void:
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.view_pivot:
 		if main.hud2 and main.hud2.kreuz:
-			main.hud2.kreuz.visible = not lp.mob
+			main.hud2.kreuz.visible = not lp.mob and main.overlay_kind == ""  # sonst steht es mitten im Buch
 		if weg or hud_versteckt:  # auch die Hände
 			lp.view_pivot.visible = lp.first_person and not weg
 			if main.haende.rig and weg:

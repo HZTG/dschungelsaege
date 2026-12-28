@@ -745,6 +745,10 @@ func _karte_zeigen() -> void:
 	if main.mobile and main.bauwerk and main.bauwerk.park.schnitzt:  # Figur, Säge und Messer brauchen Mitte und rechts
 		platz_ = Vector2(16.0, main.stats_panel.get_rect().end.y + 8.0)
 		frei_ab = 60.0
+	elif t.is_empty() and fremd.size() > 3:  # rechts steht etwas zum Lesen: links unter die Anzeigen
+		var mk: Control = main.meld.karte  # hier liegen auch die kleinen Meldungen
+		platz_ = Vector2(16.0, maxf(main.stats_panel.get_rect().end.y, mk.position.y + mk.size.y * mk.scale.y if mk and mk.visible else 0.0) + 8.0)
+		frei_ab = 60.0
 	elif platz_.y < frei_ab and frei_ab + gr.y > unten:  # am Handy ist rechts kein Platz mehr: links daneben
 		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - main.ui_root.global_position.x - gr.x - 12.0, maxf(main.info_label.get_rect().end.y, main.meld.unten()) + 8.0)  # unter Uhrzeit und Meldung
 		var lumi: Control = main.tutor.tafel if main.tutor else null

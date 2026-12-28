@@ -208,7 +208,7 @@ func buch_auf() -> void:
 func _seite(s: Control, i: int) -> void:
 	var b: Node = fk.natur.buch
 	var l: Array = main.prog.get("erinnerung", [])
-	var braun := Color(0.4, 0.28, 0.14)
+	var braun := Color(0.34, 0.22, 0.1)
 	if i == 0:
 		b.text(s, "Unser Erinnerungsbuch", Rect2(40, 180, 520, 150), 58, Color(0.2, 0.36, 0.45), true)
 		b.text(s, ("1 Tag im Dschungel" if l.size() == 1 else "%d Tage im Dschungel" % l.size()), Rect2(40, 350, 520, 40), 28, braun)
@@ -303,7 +303,7 @@ func fuellen() -> void:
 	if not bilder.is_empty():
 		film = TextureRect.new()
 		film.texture = bilder[-1][0]
-		film.custom_minimum_size = Vector2(384, 216)
+		film.custom_minimum_size = Vector2(384, 216) if not main.mobile else Vector2(277, 156)  # am Handy lagen die Knöpfe sonst halb unter dem Rand
 		film.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		film.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		film.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -331,7 +331,7 @@ func fuellen() -> void:
 	var r: GridContainer = g.raster(body, 3)
 	g.knopf(r, "Weiterspielen", true, func():
 		danach = Callable()
-		main.open_overlay(""))
+		main.open_overlay("")).theme_type_variation = "LosKnopf"
 	g.knopf(r, "Erinnerungsbuch", true, func():
 		main.open_overlay("")
 		buch_auf())

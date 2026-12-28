@@ -1,6 +1,7 @@
 extends RefCounted
 ## Kontrollbilder aller Fenster (--shot --fensterbild): Spielstand Mitte (Zone 8), Bildschirm 1920x1080, jedes Fenster einmal.
-## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --englisch englisch, --fbecht mit echter Taste am echten Ding.
+## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --fbgr=2560x1080, --englisch englisch, --fbecht mit echter Taste am echten Ding.
+## Handy: --mobile --fbgr=2340x1080. --fensterbild=verhalten prüft Rollen, Esc und Fenster nacheinander.
 ## Dazu je Fenster eine Zeile FBILD: Größe, Wörter, kleinste Schrift, was abgeschnitten ist oder übersteht.
 
 static func posen(m: Node, args: PackedStringArray) -> void:
@@ -31,6 +32,10 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			return
 	if "--fbecht" in args:
 		m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	if nur.is_empty() or "verhalten" in nur:
+		m.shot_posen.append(["f_verhalten", func():
+			m.get_window().size = gr
+			await verhalten(m)])
 	for f in echte(m) if "--fbecht" in args else liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
@@ -49,6 +54,56 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
+
+
+## Fenster nacheinander: jedes fängt oben an, Auffrischen lässt es stehen, Esc macht zu, noch einmal Esc zeigt die Pause. "VERHALTEN ok" oder was nicht stimmt
+static func verhalten(m: Node) -> void:
+	var f := []
+	var warte := func(s: float): await m.get_tree().create_timer(s).timeout
+	var esc := func():
+		for an in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_ESCAPE
+			e.physical_keycode = KEY_ESCAPE
+			e.pressed = an
+			Input.parse_input_event(e)
+			await warte.call(0.1)
+	m.tb_tab = 3
+	m.inv_tab = 3
+	m.look.fenster.tab = 0
+	for ueber_zu in [false, true]:
+		for k in ["tagebuch", "inventar", "look", "tierhaus", "team", "tagebuch"]:
+			if ueber_zu:
+				m.open_overlay("")
+				await warte.call(0.2)
+			m.open_overlay(k)
+			await warte.call(0.5)
+			if m.overlay_scroll.scroll_vertical != 0:
+				f.append("%s fängt bei %d an" % [k, m.overlay_scroll.scroll_vertical])
+			m.overlay_scroll.scroll_vertical = 9999
+			var y: int = m.overlay_scroll.scroll_vertical
+			m._fill_overlay()
+			await warte.call(0.3)
+			if absi(m.overlay_scroll.scroll_vertical - y) > 2:
+				f.append("%s springt beim Auffrischen von %d nach %d" % [k, y, m.overlay_scroll.scroll_vertical])
+	await esc.call()
+	if m.overlay_kind != "":
+		f.append("Esc schließt %s nicht" % m.overlay_kind)
+	await esc.call()
+	if m.overlay_kind != "einstellungen":
+		f.append("Esc ohne Fenster: '%s' statt Pause" % m.overlay_kind)
+	await esc.call()
+	m.open_overlay("wappen")
+	m.funktionen.oeffnen(m.funktionen.flagge, m.FLAG_POS)
+	await warte.call(0.4)
+	await esc.call()
+	m.funktionen.notizbuch.auf(1)
+	await warte.call(0.6)
+	await esc.call()
+	await warte.call(0.2)
+	if m.overlay_kind != "" or m.funktionen.natur.buch.aktiv:
+		f.append("Esc schließt das Buch nicht")
+	print("VERHALTEN ", "ok" if f.is_empty() else str(f))
 
 
 static func _plaetze(m: Node, gr: Vector2i, namen: Array) -> void:
@@ -213,7 +268,11 @@ static func liste(m: Node) -> Array:
 		l.append(["team%d" % i, auf.call("team", func(): m.freunde.tab = i)])
 		l.append(["opa%d" % i, auf.call("opa", func(): m.geschichten.opa_tab = i)])
 	for i in 5:
-		l.append(["look%d" % i, auf.call("look", func(): m.look.tab = i)])
+		l.append(["look%d" % i, auf.call("look", func(): m.look.fenster.tab = i)])
+	for sl in ["ho", "ja", "um"]:
+		l.append(["look_" + sl, auf.call("look", func():
+			m.look.fenster.tab = 2
+			m.look.fenster.slot = sl)])
 	l.append(["karten", auf.call("karten", func():
 		m.gh.karten = ["?", "?", "?"]
 		m.gh.gezogen = -1)])
@@ -485,11 +544,38 @@ static func pruefen(m: Node, name: String) -> void:
 			f.append("klein %d '%s'" % [g, kurz])
 		if t.to_lower().contains("ue") or t.contains("ae") or t.contains("oe"):
 			f.append("umlaut? '%s'" % t.replace("\n", " ").left(60))
+		if (c is Label and c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING or c is Button and (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING)) \
+				and c.get_theme_font("font").get_string_size(c.tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > c.size.x + 1.0:
+			f.append("gekürzt '%s'" % kurz)
 		if c is RichTextLabel and c.get_content_height() > c.size.y + 2:
 			f.append("abgeschnitten '%s'" % kurz)
 		var cr: Rect2 = c.get_global_rect()
 		if cr.position.x < r.position.x + 8 or cr.end.x > r.end.x - 8:
 			f.append("breiter als Fenster '%s'" % kurz)
+	if m.mobile:
+		f.append_array(finger(m, wurzel))
 	var sc: ScrollContainer = m.overlay_scroll
 	var rollt: float = 0.0 if wurzel != m.overlay else m.overlay_body.size.y - sc.size.y
 	print("FBILD %s  %dx%d  Wörter %d  kleinste Schrift %d  rollt %d  %s" % [name, r.size.x, r.size.y, woerter, klein, int(rollt), " | ".join(f)])
+
+
+## Handy: alles zum Antippen ist mindestens 9 mm groß (auch schmale Farbpunkte) und liegt nicht unter [Zurück]
+static func finger(m: Node, wurzel: Control) -> Array:
+	var klein := {}
+	var f := []
+	for c: Control in wurzel.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is BaseButton or c is Range and not c is ProgressBar and not c is ScrollBar or c is LineEdit or c.gui_input.has_connections()):
+			continue
+		if c is Range and not c.editable:
+			continue
+		var r := c.get_global_rect()
+		var eng := minf(r.size.x, r.size.y) if not c is Range else r.size.y
+		if eng < m.FINGER * 0.97:
+			var was := "%dx%d" % [r.size.x, r.size.y]
+			klein[was] = str(klein.get(was, "")) + " '" + (str(c.text) if c is Button and c.text != "" else c.get_class()).replace("\n", " ").left(18) + "'"
+		for b in m.touch.knoepfe:
+			if m.touch._flaeche(b).grow(4.0).intersects(Rect2(r.position - m.touch.position, r.size)):
+				f.append("unter %s: %s" % [b.id, c.get("text")])
+	for k in klein:
+		f.append("unter 9 mm %s:%s" % [k, str(klein[k]).left(160)])
+	return f

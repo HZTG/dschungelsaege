@@ -213,13 +213,13 @@ func fill() -> void:
 			g.knopf(r, "Neue Flasche", true, _blatt.bind(-1))
 		return
 	g.hinweis(body, "Schreib etwas auf den Zettel. Wer die Flasche findet, weiß keiner. Die Antwort dauert zwei Tage.")
-	var ra: GridContainer = g.raster(body, 3 if g.breitbild() else 1)
+	var ra: GridContainer = g.raster(body, 3 if g.breitbild() else 2)
 	for i in FRAGEN.size():
 		g.knopf(ra, FRAGEN[i], ph() == "", func():
 			req_werfen.rpc_id(1, i)
-			main.open_overlay(""))
+			main.open_overlay("")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if n > 0:
-		g.knopf(body, "Alte Briefe", true, _blatt.bind(n - 1))
+		g.knopf(ra, "Alte Briefe", true, _blatt.bind(n - 1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _blatt(i: int) -> void:
