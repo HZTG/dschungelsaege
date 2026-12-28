@@ -20,7 +20,7 @@ const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter wer
 const WEIT_AB := 18.0                          # Runde 210: Blöcke dahinter zeichnen die Formen "...Weit" (art/baeume.py): gleicher Umriss, ein Drittel bis die Hälfte der Dreiecke
 const WEIT_AB_UNTEN := 18.0                    # dasselbe fürs Unterholz (art/unterholz.py)
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
-const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "holzwelt"]]
+const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"]]
 
 var main: Node
 var t := -8.0             # nach dem Einsteigen erst fertig laden lassen
@@ -163,9 +163,10 @@ func sicht() -> void:
 ## Was im Camp nebenher lebt, rechnet auf der einfachsten Stufe nur jedes zweite Bild (ganz unten jedes dritte), immer reihum. Nichts davon hat
 ## mit Laufen, Hacken oder Zielen zu tun.
 const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptiere", "helfermarkt", "posten", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend",
-	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck"]
+	"campleute", "garten", "wunder", "feste", "tiere", "minen2", "affen", "karawane", "campschmuck",
+	"zonenleute", "museum", "faehig", "welt2", "welt3", "welt6", "waldneu", "waldzonen", "zonen", "spiel", "werkstatt", "flohmarkt", "tierfutter", "stammkunden"]  # Runde 212
 ## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
-const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck"]
+const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck", "museum", "flohmarkt", "stammkunden"]
 const CAMP_WEIT := 130.0
 
 

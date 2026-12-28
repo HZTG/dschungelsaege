@@ -23,7 +23,7 @@ var pegel := 0.0
 var tick := 0.0
 var pf_tick := 0.0
 var pfuetzen: Array = []
-var pf_mat: StandardMaterial3D
+var pf_mat: ShaderMaterial
 var staub: CPUParticles3D
 var nass_k := 0.0        # wie voll die Pfützen sind (0..1)
 var dampf_t := 0.0
@@ -95,13 +95,8 @@ func rest_tage() -> int:
 func bauen() -> void:
 	if d.headless():
 		return
-	pf_mat = StandardMaterial3D.new()
-	pf_mat.albedo_color = Color(0.32, 0.42, 0.5, 0.85)
-	pf_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	pf_mat.roughness = 0.05
-	pf_mat.metallic = 0.3
-	pf_mat.vertex_color_use_as_albedo = true
+	pf_mat = ShaderMaterial.new()
+	pf_mat.shader = preload("res://shaders/pfuetze.gdshader")
 	var cm := _pfuetzen_netz()
 	for i in 36:
 		var mi := MeshInstance3D.new()
@@ -164,7 +159,8 @@ func _process(delta: float) -> void:
 				main.show_banner("TROCKENZEIT", "Holz ist leicht: +2 Stämme im Rucksack · +10 % Geld")
 	if d.headless():
 		return
-	nass_k = move_toward(nass_k, 1.0 if regnet() else (0.6 if regenzeit() else 0.0), 0.25 / 40.0)
+	var guss: float = main.unwetter.regen  # Runde 212: auch Dschungelregen und Gewitter machen Pfützen, bei viel Regen schneller
+	nass_k = move_toward(nass_k, 1.0 if guss > 0.3 else (0.6 if regenzeit() else 0.0), 0.25 / 40.0 * (1.0 + 2.0 * guss))
 	pegel = move_toward(pegel, PEGEL[z], 0.25 / 60.0)
 	for w in main._water_mats:
 		if not w.begins_with("0.00"):  # Becken, Brunnen und Höhlen bleiben immer gleich voll
@@ -200,6 +196,8 @@ func _pfuetzen_netz() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
+	st.set_uv(Vector2.ZERO)
+	st.set_uv2(Vector2.ZERO)
 	var punkt := func(i: int, f: float, deck: float):
 		var a := TAU * i / RAND.size()
 		st.set_color(Color(1, 1, 1, deck))
@@ -207,6 +205,12 @@ func _pfuetzen_netz() -> ArrayMesh:
 	for i in RAND.size():
 		for e in [[i, 0.0, 1.0], [i, 0.8, 0.9], [i + 1, 0.8, 0.9], [i, 0.8, 0.9], [i, 1.0, 0.0], [i + 1, 1.0, 0.0], [i, 0.8, 0.9], [i + 1, 1.0, 0.0], [i + 1, 0.8, 0.9]]:
 			punkt.call(e[0], e[1], e[2])
+	for i in 6:  # Runde 212: Spritzer (shaders/pfuetze.gdshader stellt sie auf)
+		st.set_color(Color.WHITE)
+		st.set_uv2(Vector2(1.0, (i + 0.5) / 6.0))
+		for e in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(-0.5, 0), Vector2(0.5, 1), Vector2(-0.5, 1)]:
+			st.set_uv(e)
+			st.add_vertex(Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * (0.15 + 0.09 * i))
 	return st.commit()
 
 

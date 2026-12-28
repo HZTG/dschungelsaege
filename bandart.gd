@@ -6,7 +6,7 @@ extends RefCounted
 ##   mitte = starke Schläge außen, der Rest in der Mitte    grund = wechselt mit dem Akkord    umta = Bass links, Rest rechts    triller = hin und her
 ##   takt = jeder Takt bleibt auf einer Saite
 ##   motiv = feste Läufe (m), nach jedem Lauf der nächste
-## akk: spielt gleichmäßige Läufe aus den Tönen des Akkords statt der Melodie    gap: so viel weiter auseinander als sonst
+## akk: spielt gleichmäßige Läufe aus den Tönen des Akkords statt der Melodie    anteil: spielt nur so viel vom Lied, die leichten Töne lässt es weg
 ## nur: am liebsten nur Anschläge mit diesem Gewicht (2 = auf dem Schlag)    halt: 0 nie, 1 lange Töne, 2 jeder Ton, 3 jeder zweite
 ## raum: so viele ms ist nach dem Anfang vom Takt Platz für einen langen Ton
 ## doppel: 0 nie, 1 am Taktanfang, 2 viele (auch auf der leichtesten Stufe ab und zu eine)    aussen: Doppelscheiben 0+3 und 1+2 statt 0+2 und 1+3
@@ -56,11 +56,11 @@ static var ART := {
 	118: {"spur": "motiv", "m": [[3, 3, 1, 1], [2, 2, 0, 0]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen und tropfen immer zu zweit."},
 	123: {"spur": "motiv", "m": [[1, 0], [2, 3]], "nur": 2.0, "doppel": 1, "aussen": true, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen, immer von innen nach außen."},
 	# Hörner: wenige lange Töne
-	104: {"spur": "grund", "gap": 4.0, "wenig": 0.5, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Es springt, wenn sich der Akkord ändert."},
-	110: {"spur": "motiv", "m": [[3, 2, 1, 0]], "gap": 4.0, "wenig": 0.5, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Sie wandern von rechts nach links."},
-	115: {"spur": "motiv", "m": [[0, 3]], "gap": 4.0, "wenig": 0.5, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne, immer ganz außen, links und rechts."},
-	116: {"spur": "motiv", "m": [[2, 1]], "gap": 4.0, "wenig": 0.5, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne, immer in der Mitte, rechts und links."},
-	122: {"spur": "kontur", "gap": 4.0, "wenig": 0.5, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne und folgt damit der Melodie."},
+	104: {"spur": "grund", "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Es springt, wenn sich der Akkord ändert."},
+	110: {"spur": "motiv", "m": [[3, 2, 1, 0]], "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Sie wandern von rechts nach links."},
+	115: {"spur": "motiv", "m": [[0, 3]], "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne, immer ganz außen, links und rechts."},
+	116: {"spur": "motiv", "m": [[2, 1]], "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne, immer in der Mitte, rechts und links."},
+	122: {"spur": "kontur", "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne und folgt damit der Melodie."},
 }
 
 
@@ -87,7 +87,7 @@ static func laeufe(lied: Dictionary) -> Array:
 ## Aus allen Anschlägen die aussuchen, die zu diesem Instrument passen. norm: so viele hätte es ohne Eigenart.
 ## duenn: bandnoten._ausduennen (Liste, Schläge, Abstand). Reicht es nicht, wird es enger, sind es zu viele, wird es weiter
 static func waehlen(a: Dictionary, roh: Array, sch: PackedInt32Array, gap: int, norm: int, duenn: Callable) -> Array:
-	var f: float = a.get("gap", 1.0)
+	var f := 1.0
 	var min_: float = maxf(8.0, norm * float(a.get("wenig", WENIG)))
 	var alles: Array = duenn.call(roh, sch, int(gap * f))
 	var wahl := alles
@@ -99,7 +99,7 @@ static func waehlen(a: Dictionary, roh: Array, sch: PackedInt32Array, gap: int, 
 	if a.has("raum"):
 		for raum in [a.raum, a.raum * 0.8, LANG]:
 			wahl = _raum(alles, maxi(LANG, int(raum)))
-			if wahl.size() >= norm * 0.68:
+			if wahl.size() >= norm * 0.75:
 				break
 		return wahl
 	while f > 1.0 and wahl.size() < min_:

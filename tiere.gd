@@ -783,11 +783,14 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var e := entry(me)
+	var teile: Array = gs.zwei_spalten(body, 470.0) if not e.is_empty() else [body, body]
+	var rechts: Node = teile[1]
+	var eng: bool = rechts != body  # Handy: das eigene Tier links, die anderen gleich daneben
 	if not e.is_empty():
 		var art: String = str(e.a)
 		var st := stufe(e)
 		var g := float(e.get("g", 0.0))
-		var c: PanelContainer = gs.kachel(body, "tierhaus" if main.icon_tex("tierhaus") else "st_tierhaus", Color(0.95, 0.75, 0.5), "%s  (%s)" % [str(e.n), ARTEN[art].name], "Hilft dir: [b]%s[/b]" % _effect_text(art, me), [], "card_max")
+		var c: PanelContainer = gs.kachel(teile[0], "tierhaus" if main.icon_tex("tierhaus") else "st_tierhaus", Color(0.95, 0.75, 0.5), "%s  (%s)" % [str(e.n), ARTEN[art].name], "Hilft dir: [b]%s[/b]" % _effect_text(art, me), [], "card_max")
 		var v: VBoxContainer = gs.spalte(c)
 		gs.balken(v, g, 100.0, "Laune: %s" % laune_wort(g), Color(0.9, 0.4, 0.3) if g < 25.0 else Color(0.45, 0.72, 0.25))
 		if st < 5:
@@ -798,25 +801,29 @@ func fill() -> void:
 		var r: HBoxContainer = main._row(v)
 		for it in ["banane", "kokos", "melone"]:
 			var have := int(main.my_inv.get(it, 0))
-			var b: Button = gs.knopf(r, "%s (%d)" % [main.ITEMS[it].name, have], have > 0, func(): req_futter.rpc_id(1, it))
+			var b: Button = gs.knopf(r, str(have) if eng else "%s (%d)" % [main.ITEMS[it].name, have], have > 0, func(): req_futter.rpc_id(1, it))
 			b.icon = main.icon_tex("item_" + it)
-			b.add_theme_constant_override("icon_max_width", 30)
+			b.add_theme_constant_override("icon_max_width", 44 if eng else 30)
+			b.tooltip_text = main.ITEMS[it].name
+			b.custom_minimum_size.x = 100 if eng else 130
 			b.theme_type_variation = "AnKnopf" if ARTEN[art].futter == it else ""
 		gs.absatz(v, "Am liebsten: %s. Das zählt doppelt." % main.ITEMS[ARTEN[art].futter].name, 16)
-	gs.leiste(body, "Such dir einen Begleiter aus" if e.is_empty() else "Anderer Begleiter: die Freundschaft fängt neu an")
+	gs.leiste(rechts, "Such dir einen Begleiter aus" if e.is_empty() else ("Anderer Begleiter" if eng else "Anderer Begleiter: die Freundschaft fängt neu an"))
+	if eng:
+		gs.hinweis(rechts, "Die Freundschaft fängt dann neu an.")
 	var nm_edit := LineEdit.new()
 	nm_edit.placeholder_text = "Wie soll er heißen?"
 	nm_edit.max_length = 14
 	nm_edit.text = str(e.get("n", ""))
 	nm_edit.custom_minimum_size = Vector2(300, 46)
-	body.add_child(nm_edit)
-	var row: GridContainer = gs.raster(body, 3)
+	rechts.add_child(nm_edit)
+	var row: GridContainer = gs.raster(rechts, 2 if eng else 3)
 	for a in ARTEN:
 		var art: String = a
 		var mine: bool = str(e.get("a", "")) == art
 		var c2: PanelContainer = gs.kachel(row, "", main.guistil.GOLD, ARTEN[art].name, "%s\nMag am liebsten: [b]%s[/b]" % [ARTEN[art].info, main.ITEMS[ARTEN[art].futter].name if main.ITEMS.has(ARTEN[art].futter) else ARTEN[art].futter.capitalize()], [["Umbenennen" if mine else "Nehmen", true, func():
 			req_begl.rpc_id(1, art, nm_edit.text)]], "card_max" if mine else "card")
-		c2.custom_minimum_size.x = 250
+		c2.custom_minimum_size.x = 240 if eng else 250
 	var tf: Array = main.prog.get("tierf", {}).get(me, [])
 	gs.leiste(body, "Tierfreund  %d / %d  ·  alles geschafft: +3 %% Geld für immer" % [tf.size(), TIERFREUND.size()])
 	var liste := GridContainer.new()
