@@ -2111,12 +2111,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 171: handwerk.gd
 	update_script_paths_documentation: step 172: handy.gd
 	update_script_paths_documentation: step 173: handyformen.gd
-SCRIPT ERROR: Parse Error: Cannot find member "any" in base "PackedStringArray".
-          at: GDScript::reload (res://handymess.gd:35)
-SCRIPT ERROR: Parse Error: Function "any()" not found in base PackedStringArray.
-          at: GDScript::reload (res://handymess.gd:35)
-ERROR: Failed to load script "res://handymess.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 174: handymess.gd
 	update_script_paths_documentation: step 175: handytempo.gd
 	update_script_paths_documentation: step 176: handytest.gd
