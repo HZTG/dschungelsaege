@@ -17,6 +17,10 @@ void vertex() {
 	stoff = texelFetch(daten, ivec2(4, z), 0);
 	farbe = texelFetch(daten, ivec2(3, z), 0);
 	licht = texelFetch(daten, ivec2(5, z), 0);
+#ifdef HANDY  // Runde 212: Stelle und Richtung im Raum des Teils stehen schon an jeder Ecke (netze._flaeche). Vorher las jede Ecke im Camp vier Bildpunkte mehr
+	stelle = CUSTOM1.xyz;
+	gewicht = abs(CUSTOM2.xyz);
+#else
 	vec4 r0 = texelFetch(daten, ivec2(0, z), 0);
 	vec4 r1 = texelFetch(daten, ivec2(1, z), 0);
 	vec4 r2 = texelFetch(daten, ivec2(2, z), 0);
@@ -24,6 +28,7 @@ void vertex() {
 	stelle = vec3(dot(r0, p), dot(r1, p), dot(r2, p)) * texelFetch(daten, ivec2(6, z), 0).xyz * vec3(1.0, -1.0, 1.0);
 	gewicht = abs(vec3(dot(cross(r1.xyz, r2.xyz), NORMAL), dot(cross(r2.xyz, r0.xyz), NORMAL), dot(cross(r0.xyz, r1.xyz), NORMAL))); // Umkehr-Transponierte bis auf den Faktor, der gleich wegfällt
 	gewicht /= dot(gewicht, vec3(1.0));
+#endif
 	if (stoff.a < 0.5) {
 		VERTEX = vec3(0.0); // versteckt: alle Ecken auf einem Punkt
 	}

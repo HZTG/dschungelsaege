@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 		main.env_res.fog_density = 0.0012   # klare Luft fürs Bild
 	_ohne_schrift()
 	if not kontrolle:   # dicht vor der Kamera sind sie nur helle Flecken
-		for n in [main.rain, main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
+		for n in [main.unwetter.netz, main.leben.bf_mm, main.leben.leaves, main.draussen.wald.wetter, main.draussen.klima.staub]:
 			if n:
 				n.visible = false
 		for n in main.find_children("*", "CPUParticles3D", true, false):

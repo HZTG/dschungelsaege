@@ -168,7 +168,7 @@ func hindernis() -> String:
 		return "Erst feiern wir das Fest zu Ende. Danach kann es losgehen."
 	if fk.get("bandtour") and fk.bandtour.unterwegs():
 		return "Die Band ist gerade auf Tour. Sie kommt bald zurück."
-	return ""
+	return fk.bandheld.mitten_drin()
 
 
 ## Die zwei Lieder als Nummern in bandheld.lieder(). Was nicht ausgesucht ist, steht so auf dem Plakat
@@ -470,12 +470,18 @@ func leute_tick(delta: float, laune_: float, ruhig: bool) -> void:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 8.0))
 			var g := seit * 10.0 + i
 			f.k.position.y = absf(sin(g)) * 0.1
+			if f.has("bein_l"):
+				f.bein_l.rotation.x = -sin(g) * 0.7
+				f.bein_r.rotation.x = sin(g) * 0.7
 			f.k.rotation = Vector3.ZERO
 			f.arm_l.rotation = Vector3(sin(g) * 0.6, 0, 0)
 			f.arm_r.rotation = Vector3(-sin(g) * 0.6, 0, 0)
 			continue
 		if weit:
 			continue
+		if f.has("bein_l"):
+			f.bein_l.rotation.x = 0.0
+			f.bein_r.rotation.x = 0.0
 		var hin: Vector3 = leute_hin - n.position
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-hin.x, -hin.z), minf(1.0, delta * 5.0))
 		_wippen(f, i, puls, delta, laune_, ruhig)

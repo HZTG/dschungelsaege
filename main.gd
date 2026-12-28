@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 210  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 211  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -48,8 +48,8 @@ uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
-uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
-uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
+uniform vec3 grass_a : source_color = vec3(0.175, 0.52, 0.1);
+uniform vec3 grass_b : source_color = vec3(0.34, 0.68, 0.145);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
 uniform vec3 weg_a : source_color = vec3(0.53, 0.41, 0.26);  // Camp-Wege: heller Sand statt roter Erde
@@ -258,6 +258,13 @@ const ZONE_GROUND := [
 func _ground_mild(c: Color) -> Color:
 	var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
 	return c.lerp(Color(l, l, l), 0.35)
+
+
+## Runde 212: kräftigeres Gras, für Boden und Halme dieselbe Rechnung. Grünes wird gut ein Viertel satter und etwas grüner,
+## Asche, Kristall und Sternenwiese behalten ihre Farbe
+static func gras_satt(c: Color) -> Color:
+	var gruen := smoothstep(0.11, 0.17, c.h) * (1.0 - smoothstep(0.43, 0.52, c.h))
+	return Color.from_hsv(lerpf(c.h, maxf(c.h, 0.29), 0.45 * gruen), minf(c.s * (1.0 + 0.3 * gruen), 0.92), c.v)
 
 
 const HAIN_POS := Vector3(-92, 0, 270)   # Ewiger Hain: waechst immer wieder nach
@@ -681,6 +688,7 @@ var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der We
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
+var menu_buehne: Node3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -1206,7 +1214,7 @@ func tool_dmg_fuer(peer: int) -> float:
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
-## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
+## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Die allererste und die Kristallaxt haben drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
 const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
@@ -1217,14 +1225,14 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 func tool_ziel(l: int) -> int:
 	var r := l % 5
 	if r == 0:
-		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+		return l + (1 if l < 5 or l == 15 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner. Runde 212: Kristallaxt wieder zwei (AXT_MITTE)
 	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 or l == 15 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -1450,6 +1458,22 @@ const UP_PER_ZONE := 3  # Update 49: 25 Zonen x 3 = gleich viele Stufen wie frue
 
 func up_cap() -> int:
 	return UP_PER_ZONE * unlocked_zone
+
+
+## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht dort ein Schritt mehr:
+## Bartaxt veredeln (13), darauf spart man die ganze Zone 4, und ab der Mitte von Zone 5 Kristallaxt schleifen (16). Zone: ab welchem Teil der Zone
+const AXT_MITTE := {4: 0.0, 5: 0.5}
+
+
+func axt_cap() -> int:
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= AXT_MITTE[unlocked_zone] else 0)
+
+
+## "" = der nächste Schritt der Axt passt in diese Zone
+func axt_zu() -> String:
+	if tool_ziel(tool_level) <= axt_cap():
+		return ""
+	return "Das kommt bald. Fällt erst noch ein paar Bäume." if unlocked_zone in AXT_MITTE and tool_ziel(tool_level) == up_cap() + 1 else "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 
 
 func mill_price() -> float:
@@ -1781,6 +1805,10 @@ func _build_world() -> void:
 	interact.name = "Interact"
 	interact.main = self
 	add_child(interact)
+	unwetter = preload("res://unwetter.gd").new()
+	unwetter.name = "Unwetter"
+	unwetter.main = self
+	add_child(unwetter)
 	leben = preload("res://leben.gd").new()
 	leben.name = "Leben"
 	leben.main = self
@@ -2200,7 +2228,7 @@ func _build_world() -> void:
 	for z in MAX_ZONE + 2:  # Grafik: vorher Blattfarbe halb gemischt und nur zu 45 % -> ueberall fast gleiches Gruen
 		var gb: Array = ZONE_GROUND[clampi(z, 1, MAX_ZONE)]
 		var g: Color = gb[0]
-		var lg := _ground_mild(g).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
+		var lg := gras_satt(_ground_mild(g)).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
 		tints.append(Vector3(lg.r, lg.g, lg.b))
 		var lp: Color = _ground_mild(gb[1]).srgb_to_linear()
 		patches.append(Color(lp.r, lp.g, lp.b, gb[2]))
@@ -2720,7 +2748,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
 	for v in 3:
-		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v)
+		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
 		if hm == null:
 			break
 		hm = hm.duplicate()
@@ -3402,7 +3430,7 @@ var pflanz_todo := []
 
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
-	var ende := Time.get_ticks_usec() + 3000
+	var ende := Time.get_ticks_usec() + (1500 if mobile else 3000)
 	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not wald_rest.is_empty():
 			if chunk_vis.get(wald_rest[0]) != wald_rest[1] or wald_rest[3] >= wald_rest[2].size():  # inzwischen weggeräumt, oder fertig
@@ -4104,10 +4132,11 @@ func _stimme(v: Array, art) -> Node:
 	return v[stimmen_i]
 
 
-const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0}  # Update 158 (Adrian: Meldungen nerven)
+const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0, "buy": -5.0, "ping": -4.0, "warnung": -5.0, "kasse": -4.0, "saege_heult": -5.0}  # Update 158 (Adrian: Meldungen nerven)
 
 
 const KLANGLISTE := preload("res://klangliste.gd")
+const FIGUREN := preload("res://figuren.gd")
 
 
 ## Klänge aus Wald, Wetter und Wasser haben einen eigenen Regler (dazu alle Dauer-Klänge "l_..." und "bett_...", nur der Laster nicht)
@@ -4130,8 +4159,9 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 	if urteil <= KLANGLISTE.STUMM:
 		return
 	vol += (0.0 if musik else linear_to_db(regler)) + urteil
+	var leise: float = MELDE_LEISE.get(name, 0.0)
+	vol += leise
 	if pos == null:
-		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
 		p2.stream = sfx[name]
 		p2.volume_db = vol - 4.0
@@ -4145,7 +4175,7 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 		p3.max_distance = 120.0
 		p3.pitch_scale = pitch if musik else pitch * randf_range(0.94, 1.06)
 		p3.bus = juke.band_bus() if musik else bus
-		p3.max_db = 0.0 if musik or bus != "Master" else 3.0
+		p3.max_db = 0.0 if musik or bus != "Master" else 3.0 + leise  # sonst hebt Nähe die leisen Meldungen wieder an
 		p3.global_position = pos
 		p3.play()
 
@@ -5047,37 +5077,23 @@ func _make_theme() -> Theme:
 	return th
 
 
-## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
+## Menü: die Lichtung mit Lagerfeuer, Holzfäller und Affe (menuebuehne.gd)
 func _build_menu_scene() -> void:
-	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
-	menu_cam = Camera3D.new()
-	add_child(menu_cam)
-	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
-	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
-	menu_cam.fov = 55.0
-	menu_cam.current = true
-	menu_dummy = Player.new()
-	menu_dummy.main = self
-	menu_dummy.peer_id = -7
-	menu_dummy.position = d
-	add_child(menu_dummy)
+	menu_buehne = preload("res://menuebuehne.gd").new()
+	menu_buehne.main = self
+	menu_buehne.bauen()
+	menu_cam = menu_buehne.kam
+	menu_dummy = menu_buehne.ich
 	menu_dummy._apply_skin(skin_pick.selected)
 	menu_dummy.player_name = name_edit.text
-	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
-	day_time = 0.68  # warmes Abendlicht im Menue
 
 
 func _animate_menu(delta: float) -> void:
-	if in_game or not is_instance_valid(menu_dummy):
+	if in_game or not is_instance_valid(menu_buehne):
 		return
-	var t := Time.get_ticks_msec() / 1000.0
 	menu_dummy.name_label.text = ("Player 1" if SPRACHE.englisch_an else "Spieler 1") if cfg.streamer else menu_dummy.player_name  # beim Tippen kennt SPRACHE den Namen noch nicht
-	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
-	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
-	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
-	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
-	menu_cam.h_offset = sin(t * 0.25) * 0.15
-	menu_cam.v_offset = sin(t * 0.33) * 0.06
+	menu_buehne.bild(delta)
+	startmenu.pendeln(menu_buehne.t)
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -5379,7 +5395,7 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
-	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
+	# Hauptmenue: links das Menue, dahinter die Lichtung (menuebuehne.gd)
 	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
@@ -5387,9 +5403,10 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
-	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
-	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
+	gg.set_color(0, Color(0.02, 0.05, 0.06, 0.72))
+	gg.set_color(1, Color(0.02, 0.05, 0.06, 0.0))
+	gg.add_point(0.26, Color(0.02, 0.05, 0.06, 0.5))
+	gg.add_point(0.5, Color(0.02, 0.05, 0.06, 0.0))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -5489,6 +5506,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 func open_overlay(kind: String) -> void:
 	var was := overlay_kind
 	overlay_kind = kind
+	if kind != was:
+		overlay_scroll.scroll_vertical = 0  # sonst ist das nächste Fenster schon halb nach unten gerollt
 	overlay.visible = kind != ""
 	overlay_layer.visible = kind != ""
 	if guistil:  # Update 107: Holz-Stil fürs alte Fenster-Blatt
@@ -5643,7 +5662,12 @@ func _fill_overlay() -> void:
 	overlay_help.text = ""
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
-		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
+		var offen := overlay_kind
+		(func():  # beim Auffrischen nicht nach oben springen. Zweimal: Handy-Knöpfe bekommen ihre Größe erst danach, bis dahin ist die Liste zu kurz
+			overlay_scroll.scroll_vertical = scroll_y
+			await get_tree().process_frame
+			if overlay_kind == offen:
+				overlay_scroll.scroll_vertical = scroll_y).call_deferred()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
@@ -5992,7 +6016,7 @@ func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
-	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+	elif axt_zu() == "" or not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
@@ -6099,7 +6123,7 @@ func _process(delta: float) -> void:
 	if in_game:
 		_workers_visual(get_process_delta_time())
 	licht_dt += delta
-	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else 1.0) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else (0.4 if unwetter.wandelt() else 1.0)) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
@@ -6252,7 +6276,7 @@ func _update_hud(delta: float) -> void:
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
-		var neu: String = "" if ruhe else interact.hinweis()
+		var neu: String = "" if ruhe else interact.hinweis(mobile)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
 
@@ -6979,10 +7003,8 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
-	if is_instance_valid(menu_dummy):
-		menu_dummy.queue_free()
-	if is_instance_valid(menu_cam):
-		menu_cam.queue_free()
+	if is_instance_valid(menu_buehne):
+		menu_buehne.queue_free()
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
@@ -7533,8 +7555,6 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
-		if touch:
-			touch.spueren("baum")
 		if t_size[idx] == 2:
 			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
@@ -7947,8 +7967,8 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
-			if tool_ziel(tool_level) > up_cap():  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
-				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
+			if axt_zu() != "":  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
+				_tell(sender, axt_zu())
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
 				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
@@ -8400,7 +8420,12 @@ func _monkey_step(i: int, dt: float) -> void:
 			if is_night() and not m.hold and float(m.get("heim", 0.0)) <= 0.0:  # weit geworfen: erst nach Hause, sonst schlief er in der fremden Zone ein
 				m.state = "sleep"
 				return
-			if m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0:
+			if (m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0) and not m.get("rast", false) and not m.hold and randf() < 0.45:
+				m["rast"] = true  # sitzt oder schaut sich um (affen.rast)
+				m.target = m.pos
+				m.timer = randf_range(3.0, 7.0)
+			elif m.timer <= 0.0 or (m.pos.distance_to(m.target) < 1.0 and not m.get("rast", false)):
+				m["rast"] = false
 				var a := randf() * TAU
 				m.target = m.pos + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 20.0)
 				m.timer = randf_range(4.0, 10.0)
@@ -10581,7 +10606,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -11225,7 +11250,6 @@ func _fill_settings() -> void:
 		namen.push_front("Menü")
 	guistil.reiter(overlay_kopf, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
-		overlay_scroll.scroll_vertical = 0
 		rebinding = ""
 		_fill_overlay())
 	if einst_tab < 0:
@@ -11297,7 +11321,7 @@ func _fill_settings() -> void:
 				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
-				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
+				_settings_check(g, "Kurz vibrieren beim Kaufen", "vibr_kauf")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
@@ -11351,7 +11375,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr",
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -11556,6 +11580,25 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
+		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season]  # Runde 212: AXT_MITTE
+		season = 1
+		prog["xp"] = 0.0
+		for fall in [[4, 10, 13], [5, 15, 16]]:
+			unlocked_zone = fall[0]
+			tool_level = fall[1]
+			prog["lvl"] = lvl_fuer_zone(fall[0]) - 1
+			var zu212 := axt_zu()
+			prog["lvl"] = lvl_fuer_zone(fall[0] + 1) - 1
+			if zu212.begins_with("Das kommt bald") != (fall[0] == 5) or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
+				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
+			tool_level = fall[2]
+			if axt_zu() == "":
+				fails.append("axt mitte %s: noch ein Schritt" % [fall])
+		unlocked_zone = axt212[0]
+		tool_level = axt212[1]
+		prog["lvl"] = axt212[2]
+		prog["xp"] = axt212[3]
+		season = axt212[4]
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1
@@ -11852,6 +11895,7 @@ func _selftest() -> void:
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
+		fails.append_array(unwetter.selbsttest())
 		fails.append_array(hs.selbsttest())
 		fails.append_array(await stur.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
@@ -12030,6 +12074,7 @@ func _selftest() -> void:
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
 		fails.append_array(load("res://startmenu.gd").neu_test())
+		fails.append_array(load("res://menuebuehne.gd").selbsttest(self))
 		fails.append_array(load("res://startmenu.gd").gemuet_test(cfg))
 		fails.append_array(PLATTFORM.selbsttest(self))
 		fails.append_array(_tasten_test())
@@ -15268,6 +15313,7 @@ func _make_helper(kind: int) -> Node3D:
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/helfer.glb", "Helfer%d" % kind)  # art/helfer.py
 	n.add_child(body)
+	n.set_meta("beine", FIGUREN.mit_beinen(body, "Helfer%d" % kind))
 	var arm := MeshInstance3D.new()
 	arm.name = "arm"
 	arm.mesh = glb_mesh("res://models/helfer.glb", "Arm%d" % kind)
@@ -15548,7 +15594,7 @@ var world_event := ""
 var event_left := 0.0
 var event_acc := 420.0
 var event_fx_acc := 0.0
-var rain: CPUParticles3D
+var unwetter: Node         # Runde 212: Regen, Wind, dunkler Himmel (unwetter.gd)
 var event_flash := 0.0
 
 
@@ -15635,6 +15681,7 @@ func lightning(pos: Vector3) -> void:
 	event_flash = 1.0
 	play_sfx("donner", pos, -2.0, 1.0)
 	play_sfx("knack", pos, -5.0, 0.6)
+	_shake_near(pos, 0.35, 45.0)
 	var bolt := MeshInstance3D.new()
 	bolt.mesh = _cyl(0.15, 0.4, 40.0, 5)
 	var m := StandardMaterial3D.new()
@@ -15649,55 +15696,17 @@ func lightning(pos: Vector3) -> void:
 	get_tree().create_timer(0.18).timeout.connect(bolt.queue_free)
 
 
-## Regen/Goldblaetter um den Spieler, dunkler Himmel und Blitz-Licht
+## Goldblaetter um den Spieler, Wind in den Kronen, dunkler Himmel (unwetter.gd) und Blitz-Licht
 func _event_visuals() -> void:
-	if rain == null:
-		rain = CPUParticles3D.new()
-		rain.amount = 300 if mobile else 700  # jeder Tropfen wird auf dem Prozessor gerechnet
-		rain.lifetime = 0.95
-		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		rain.emission_box_extents = Vector3(16, 3, 16)
-		rain.direction = Vector3(0.06, -1, 0.03)
-		rain.spread = 1.0
-		rain.initial_velocity_min = 17.0
-		rain.initial_velocity_max = 21.0
-		rain.gravity = Vector3(0, -4, 0)
-		var qm := QuadMesh.new()  # dünne Fäden, zur Kamera gedreht, nah an der Kamera ausgeblendet
-		qm.size = Vector2(0.014, 0.75)
-		rain.mesh = qm
-		rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var rm := StandardMaterial3D.new()
-		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-		rm.albedo_color = Color(0.72, 0.82, 0.94, 0.34)
-		rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		rm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-		rm.distance_fade_min_distance = 0.8
-		rm.distance_fade_max_distance = 3.0
-		rain.material_override = rm
-		rain.emitting = false
-		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0 and not (draussen and draussen.spaet.dinge[25].drinnen())  # unter Tage und im Mega-Baum regnet es nicht
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
-	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
-	if on and local_player and is_instance_valid(local_player):
-		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
-		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
+		var wt: float = 1.0 + 1.8 * unwetter.wind + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
-		sun.light_energy *= 0.6
 	if grossmomente:
 		grossmomente.licht()  # Update 165: grauer Himmel beim großen Regen
-	if world_event == "gewitter":
-		sun.light_energy *= 0.3
-		env_res.ambient_light_energy *= 0.55
-		sky_res.sky_top_color = sky_res.sky_top_color.lerp(Color(0.12, 0.13, 0.17), 0.85)
-		sky_res.sky_horizon_color = sky_res.sky_horizon_color.lerp(Color(0.28, 0.3, 0.34), 0.85)
-		sky_res.ground_horizon_color = sky_res.sky_horizon_color
-		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(0.25, 0.27, 0.32), 0.85)
+	unwetter.licht()  # Runde 212
 	if event_flash > 0.0:
 		event_flash = maxf(0.0, event_flash - licht_dt * 4.0)
 		env_res.ambient_light_energy += event_flash * (0.4 if cfg.sanft else 3.0)
@@ -16746,10 +16755,10 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 	if m.state == "sleep":  # Update 40: zusammengerollt schlafen, Zzz steigt auf
 		vis.position.y = 0.2
 		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 3.0))
-		pa.AffeArmL.rotation = Vector3(-1.4, 0, -0.3)
-		pa.AffeArmR.rotation = Vector3(-1.4, 0, 0.3)
-		pa.AffeBeinL.rotation.x = -0.9
-		pa.AffeBeinR.rotation.x = -0.9
+		pa.AffeArmL.rotation = Vector3(1.4, 0, 0.3)
+		pa.AffeArmR.rotation = Vector3(1.4, 0, -0.3)
+		pa.AffeBeinL.rotation.x = 0.9
+		pa.AffeBeinR.rotation.x = 0.9
 		var tt := Time.get_ticks_msec() * 0.001 + float(m.hop)
 		pa.AffeKoerper.scale = Vector3.ONE * (1.0 + sin(tt * 1.8) * 0.03)  # atmen
 		m.zzz.position.y = 1.2 + fmod(tt * 0.4, 0.8)
@@ -16764,12 +16773,26 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeKopf.rotation.y = sin(Time.get_ticks_msec() * 0.006) * 0.5  # benommen
 		return
 	var fast: bool = m.state != "wander"
-	m.hop += delta * (13.0 if fast else 7.0)
+	if m.has("giggle") and local_player and m.node.global_position.distance_to(local_player.global_position) < 18.0:
+		m.giggle -= delta  # Update 40: Affen kichern in der Naehe
+		if m.giggle <= 0.0:
+			m.giggle = randf_range(7.0, 16.0)
+			play_sfx("kicher", m.node.global_position + Vector3(0, 1, 0), -8.0, randf_range(0.9, 1.25))
+	var ort: Vector3 = m.node.position
+	var tempo: float = _flat(ort).distance_to(_flat(m.get("ort", ort))) / maxf(delta, 0.001)
+	m["ort"] = ort
+	m["tempo"] = lerpf(float(m.get("tempo", 0.0)), minf(tempo, 9.0), minf(1.0, delta * 8.0))  # auch beim Mitspieler, der den Zustand nicht kennt
+	if m.tempo < 0.4 and not m.hold and affen:
+		affen.rast(m, delta)
+		return
+	m["sitzt"] = 0.0
+	m.hop += delta * clampf(m.tempo * 4.5, 5.0, 19.0)  # Beine so schnell wie der Weg, sonst rutschen die Füße
 	var t: float = m.hop
-	var sw := sin(t) * (0.9 if fast else 0.55)
+	var geht := minf(m.tempo, 1.0)
+	var sw := sin(t) * (0.95 if fast else 0.75) * geht
 	vis.rotation.z = lerpf(vis.rotation.z, 0.0, minf(1.0, delta * 8.0))
-	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08)
-	vis.rotation.x = -0.25 if fast else 0.0  # beim Rennen nach vorne gebeugt
+	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08) * geht
+	vis.rotation.x = -0.25 * geht if fast else 0.0  # beim Rennen nach vorne gebeugt
 	pa.AffeBeinL.rotation.x = sw
 	pa.AffeBeinR.rotation.x = -sw
 	if m.hold:  # Beute mit beiden Armen ueber dem Kopf
@@ -16780,12 +16803,6 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
 	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
 	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
-	if m.has("giggle") and local_player and m.node.global_position.distance_to(local_player.global_position) < 18.0:
-		m.giggle -= delta  # Update 40: Affen kichern in der Naehe
-		if m.giggle <= 0.0:
-			m.giggle = randf_range(7.0, 16.0)
-			play_sfx("kicher", m.node.global_position + Vector3(0, 1, 0), -8.0, randf_range(0.9, 1.25))
-			pa.AffeKopf.rotation.x = 0.3
 
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
@@ -17492,20 +17509,22 @@ func _workers_visual(delta: float) -> void:
 		if n.rotation.x != 0.0:
 			n.rotation.x = 0.0
 		var k := clampf(delta * 8.0, 0.0, 1.0)
+		var alt := _flat(n.global_position)
 		n.global_position = n.global_position.lerp(v.pos, k if n.global_position.distance_to(v.pos) < 15.0 else 1.0)
+		v["tempo"] = lerpf(float(v.get("tempo", 0.0)), minf(_flat(n.global_position).distance_to(alt) / maxf(delta, 0.001), 9.0), k)
 		var blick_yaw: float = v.yaw
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
 			blick_yaw = atan2(-zu_sp.x, -zu_sp.z)
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
-		v.t += delta * (9.0 if int(v.state) in [2, 9] else 7.0)
+		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
-		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
+		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (FIGUREN.sitz_tief(n.get_meta("beine")) if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
-				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
+				v.arm.rotation.x = 1.3 + sin(v.t * 0.25) * 0.35
 			else:
-				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
+				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (0.7 if int(v.state) in [3, 7] else sin(v.t) * 0.4)  # plus ist nach vorn: Hände an der Schubkarre
 		v.log.visible = false
 		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) in [2, 9] and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
@@ -17516,6 +17535,15 @@ func _workers_visual(delta: float) -> void:
 			berufe.visual(vi, v, n, delta)  # Update 120: Hut + Werkzeug, Arbeitsorte, Erkundung
 		if funktionen:
 			funktionen.team.helfer.visual(vi, v, n)  # Update 161: geschenkter Hut, eigenes Bett
+		var lauf := clampf(v.tempo * 0.6, 0.0, 1.0)
+		if lauf > 0.05 or int(v.state) != 4:
+			FIGUREN.schritt(n.get_meta("beine"), v.t, 0.8 * lauf)
+		else:  # Feierabend: sitzt, Beine nach vorn
+			for b in n.get_meta("beine"):
+				b.rotation.x = 1.4
+		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
+		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
+			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -17755,6 +17783,9 @@ func play_song(t: String, data: PackedInt32Array, by: String, ab := 0) -> void:
 func req_skip_song() -> void:
 	if not multiplayer.is_server():
 		return
+	if funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
+		return
 	stop_song.rpc()
 	_start_next_song()
 
@@ -17775,6 +17806,9 @@ func band_pause() -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func req_band_pause() -> void:
 	if not multiplayer.is_server():
+		return
+	if not band_pause() and funktionen.bandheld.mitten_drin() != "":
+		_tell(_sender(), funktionen.bandheld.mitten_drin())
 		return
 	var p := _player(_sender())
 	var by: String = p.player_name if p else "?"
@@ -20286,6 +20320,7 @@ func _spawn_cat(korb: Node3D) -> void:
 		return
 	var c := MeshInstance3D.new()
 	c.mesh = glb_mesh("res://models/camp2.glb", "Katze")
+	c.set_meta("beine", FIGUREN.mit_beinen(c, "Katze"))
 	add_child.call_deferred(c)
 	var home := korb
 	cats.append({"node": c, "home": home, "state": "schlafen", "t": randf_range(5, 20), "target": Vector3.ZERO, "name": CAT_NAMES[cats.size() % CAT_NAMES.size()], "pet": 0.0})
@@ -20341,6 +20376,7 @@ func _cats_tick(delta: float) -> void:
 				if c.t <= 0.0:
 					c.state = "laufen" if not is_night() else "heim"
 					c.t = 12.0
+		FIGUREN.schritt(n.get_meta("beine"), Time.get_ticks_msec() * 0.012, 0.6 if c.state in ["laufen", "heim"] else 0.0)
 		if c.pet > 0.0:
 			n.scale = n.scale * (1.0 + sin(c.pet * 20.0) * 0.03)
 
@@ -21224,7 +21260,7 @@ func _cap_levels() -> void:
 	var cap := up_cap()
 	var refund := 0.0
 	var cut := []
-	if tool_level > cap:
+	if tool_level > cap + (1 if unlocked_zone in AXT_MITTE else 0):
 		for l in range(cap, tool_level):
 			refund += 90.0 * pow(1.62, l)
 		cut.append("Werkzeug %d → %d" % [tool_level + 1, cap + 1])
@@ -21852,14 +21888,16 @@ func _fill_wappen() -> void:
 		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
 		cr.add_child(b)
 	guistil.leiste(overlay_body, "Zeichen")
-	var zr: GridContainer = guistil.raster(overlay_body, 8)
+	var schmal: bool = guistil.breitbild()
+	var zr: GridContainer = guistil.raster(overlay_body, 8 if schmal else 4)
 	for i in WAPPEN_ZEICHEN.size():
 		var c := _card(zr, "card_max" if int(w[1]) == i else "card")
 		var tb := TextureButton.new()
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(52, 58)
+		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(120, 88)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)
 
@@ -22385,7 +22423,7 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 
 ## Gras und Flecken, linear wie im Shader
 static func insel_farben(isl: Dictionary) -> Array[Color]:
-	return [(isl.col as Color).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
+	return [gras_satt(isl.col).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
 
 
 func _insel_mat(isl: Dictionary) -> Material:
@@ -23384,7 +23422,7 @@ func skel_boo(dir: Vector3) -> void:
 		return
 	local_player.velocity = dir * 7.0 + Vector3(0, 4.0, 0)
 	local_player.shake(0.5)
-	play_sfx("huiii", null, 4.0, 0.6)
+	play_sfx("huiii", null, 0.0, 0.6)
 	notify_local("BUUUH!  Der untote Zwerg hat dich geschubst.")
 
 
@@ -23838,7 +23876,7 @@ const PERF_MITTEL := 3.0    # Update 129: darunter kein Schatten (vorher 1,2 m: 
 const PERF_WINZIG := 1.2
 const PERF_GROSS := 20.0    # Handy: auch Dächer und Wände hören irgendwann auf, nur Wahrzeichen nicht
 const PERF_SICHT_GROSS := 110.0
-const PERF_STUFE := [0.65, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
+const PERF_STUFE := [0.55, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
 const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
 const PERF_SICHT_MITTEL := 70.0
 const PERF_SICHT_WINZIG := 35.0
@@ -23965,11 +24003,16 @@ var perf_q := -1
 ## Er liegt darum auf einer eigenen Ebene, die Lampen auslassen. Den Schein am Boden malt ohnehin das Licht-Bild (campschmuck.licht_neu)
 const BODEN_EBENE := 1 << 18
 
+## Runde 212: auf "Flüssig" hört Großes früher auf (Häuser 60 statt 72 m). Kleines bleibt, sonst verschwinden Leute vor der Nase
+static func perf_weit(weit: float, q: int) -> float:
+	return weit * (0.65 if q == 0 and weit < 60.0 else PERF_STUFE[q])
+
+
 ## Handy: Sichtweite passend zur Grafik-Stufe
 func _perf_sicht(mi: GeometryInstance3D) -> void:
 	if mi.visibility_range_end > 0.0:
 		perf_sichten[mi.get_instance_id()] = mi.visibility_range_end
-		mi.visibility_range_end *= PERF_STUFE[clampi(int(cfg.quality), 0, 3)]
+		mi.visibility_range_end = perf_weit(mi.visibility_range_end, clampi(int(cfg.quality), 0, 3))
 
 
 func _perf_stufe(q: int) -> void:
@@ -23982,7 +24025,7 @@ func _perf_stufe(q: int) -> void:
 		if mi == null:
 			perf_sichten.erase(id)
 		elif mi.visibility_range_end > 0.0:  # manche Module schalten sie zwischendurch ab
-			mi.visibility_range_end = perf_sichten[id] * PERF_STUFE[q]
+			mi.visibility_range_end = perf_weit(perf_sichten[id], q)
 	if netze and mal != 1.0:
 		netze.sicht_mal(mal)
 

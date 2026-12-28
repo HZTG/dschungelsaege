@@ -167,7 +167,7 @@ func _orte() -> void:
 				s.pl.play(randf() * 3.0)
 			s.pl.global_position = q[0]
 			s.ziel = q[1] + linear_to_db(laut) + main.KLANGLISTE.db(main, k)
-	regnet = main.in_game and is_instance_valid(main.rain) and main.rain.emitting
+	regnet = main.in_game and main.unwetter.nass() > 0.0
 
 
 func _process(delta: float) -> void:
@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 		s.pl.volume_db = move_toward(s.pl.volume_db, s.ziel, delta * 40.0)
 		if s.pl.volume_db <= -55.0:
 			s.pl.stop()
-	var ziel: float = -13.0 + linear_to_db(maxf(0.001, main.klang_regler("l_regen"))) + main.KLANGLISTE.db(main, "l_regen") if regnet else -60.0
+	var ziel: float = lerpf(-24.0, -8.0, main.unwetter.nass()) + linear_to_db(maxf(0.001, main.klang_regler("l_regen"))) + main.KLANGLISTE.db(main, "l_regen") if regnet else -60.0
 	if regnet and not regen.playing:
 		regen.play()
 	regen.volume_db = move_toward(regen.volume_db, ziel, delta * 14.0)

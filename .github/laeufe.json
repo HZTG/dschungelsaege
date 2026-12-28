@@ -1,1 +1,1 @@
-[{"name": "finger", "bild": true, "minuten": 14, "args": "--host --port=7000 --shot --mobile --handybild --fingermess"}, {"name": "koopzwei", "bild": false, "minuten": 16, "args": "--host --port=7000 --koopzwei"}, {"name": "koopb", "bild": false, "minuten": 16, "args": "--host --port=7000 --koopzwei"}, {"name": "rundezwei", "bild": true, "minuten": 45, "args": "--host --port=7000 --rundezwei"}]
+[{"name":"runde2","bild":false,"minuten":75,"args":"--host --port=7000 --simbot=26 --simrunden=3 --simstand=res://r1test.json"}]

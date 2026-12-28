@@ -249,12 +249,12 @@ func gang(p: Node, moved: float, delta: float) -> void:
 	var lauf: bool = moved > 0.5 and not p.riding
 	match g if lauf else 0:
 		1:  # stolz: Brust raus, Arm schwingt weit
-			p.model.rotation.x = -0.1
+			p.model.rotation.x = 0.1
 			p.arm_l.rotation.x *= 1.5
 		2:  # huepfend
 			p.model.position.y = ry + absf(sin(wt)) * 0.3
 		3:  # schleichend
-			p.model.rotation.x = 0.22
+			p.model.rotation.x = -0.22  # vorgebeugt, minus ist nach vorn
 			p.model.position.y = ry - 0.1
 			p.leg_l.rotation.x *= 0.6
 			p.leg_r.rotation.x *= 0.6
@@ -280,7 +280,7 @@ func gang(p: Node, moved: float, delta: float) -> void:
 	if p.has_meta("karte"):  # Papier-Karte mit beiden Haenden vor der Brust
 		p.arm_l.rotation.x = 1.2
 		p.arm_r.rotation.x = 1.2
-		p.head.rotation.x = 0.35
+		p.head.rotation.x = -0.35  # schaut auf die Karte
 
 
 ## hotbar.nutzen: lokaler Spieler isst
@@ -354,39 +354,42 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main._pname(multiplayer.get_unique_id())
 	var d := data(me)
-	g.reiter(body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart", "Kapitel"], tab, func(i: int):
+	g.reiter(main.overlay_kopf if g.breitbild() else body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart", "Kapitel"], tab, func(i: int):
 		tab = i
 		main._fill_overlay())
 	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
-		main.menues.figur(g.blatt(body))
+		var teile: Array = g.zwei_spalten(body, 290.0)
+		main.menues.figur(g.blatt(teile[0]), 4.0, 1.0, Vector2(260, 180) if teile[0] == body else Vector2(260, 370))
+		body = teile[1]
+	var reihe := 3 if g.breitbild() else 4
 	match tab:
 		0:
 			var n := 0
 			for i in HUETE.size():
 				n += 1 if hut_frei(i) else 0
-			var ra: GridContainer = g.raster(body, 4)
+			var ra: GridContainer = g.raster(body, reihe)
 			_wahl(ra, "Wollmütze", true, int(d.get("hut", -1)) == -1, func(): req_look.rpc_id(1, "hut", -1))
 			for i in HUETE.size():
 				_wahl(ra, HUETE[i] if hut_frei(i) else "Ab Zone %d" % (1 + 2 * i), hut_frei(i), int(d.get("hut", -1)) == i, func(): req_look.rpc_id(1, "hut", i), "hut_%d" % i)
 			if n < HUETE.size():
 				g.hinweis(body, "%d von %d Hüten. Alle 2 Zonen gibt es einen neuen." % [n, HUETE.size()])
 		1:
-			var ra: GridContainer = g.raster(body, 4)
+			var ra: GridContainer = g.raster(body, reihe)
 			_wahl(ra, "Keine", true, int(d.get("hand", -1)) == -1, func(): req_look.rpc_id(1, "hand", -1))
 			for i in HAND.size():
 				_wahl(ra, HAND[i][0] if hand_frei(i) else "Ab Zone %d" % int(HAND[i][2]), hand_frei(i), int(d.get("hand", -1)) == i, func(): req_look.rpc_id(1, "hand", i))
 		2:
 			g.leiste(body, "Tattoo")
-			var ra: GridContainer = g.raster(body, 4)
+			var ra: GridContainer = g.raster(body, reihe)
 			_wahl(ra, "Kein Tattoo", true, str(d.get("tat", "")) == "", func(): req_look.rpc_id(1, "tat", ""))
 			for k in TATTOOS:
 				_wahl(ra, k, true, str(d.get("tat", "")) == k, func(): req_look.rpc_id(1, "tat", k))
 			g.leiste(body, "Gürtel und Hosenträger")
-			var rg: GridContainer = g.raster(body, 4)
+			var rg: GridContainer = g.raster(body, reihe)
 			for i in GURT.size():
 				_wahl(rg, GURT[i][0], true, int(d.get("gurt", 0)) == i, func(): req_look.rpc_id(1, "gurt", i))
 		3:
-			var ra: GridContainer = g.raster(body, 4)
+			var ra: GridContainer = g.raster(body, reihe)
 			for i in GANG.size():
 				_wahl(ra, GANG[i], true, int(d.get("gang", 0)) == i, func(): req_look.rpc_id(1, "gang", i))
 			g.hinweis(body, "So läuft deine Figur.")
