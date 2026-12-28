@@ -304,7 +304,7 @@ func fill() -> void:
 	g.knopf(v, "Einpacken", true, func():
 		req_packen.rpc_id(1, fuer, item, text, farbe_i)
 		text = ""
-		main.close_overlay())
+		main.open_overlay(""))
 
 
 # ---------------------------------------------------------------- Prüfen

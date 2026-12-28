@@ -117,15 +117,20 @@ func req_start(a := -1, b := -1) -> void:
 	if nein != "":
 		main._tell(s, nein)
 		return
-	kap = thema()
-	stim = 0.1
-	lied_n = 0
-	programm = _programm(kap, [a, b])
-	main.stop_song.rpc()
-	stand.rpc("einlass", 0.0, kap, stim, 0)
+	beginnen([a, b])
 	for p in main.players_node.get_children():   # wer im Wald ist, soll es nicht verpassen: so ein Konzert gibt es selten
 		if p.peer_id != s and p.global_position.distance_to(feuer()) >= RUF:
 			main.frage.stellen.rpc_id(p.peer_id, "konzert", main._pname(s), "")
+
+
+## Host: Einlass. Auch das Insel-Konzert fängt so an (inselkonzert.gd), mit drei Liedern
+func beginnen(lieder: Array) -> void:
+	kap = thema()
+	stim = 0.1
+	lied_n = 0
+	programm = _programm(kap, lieder)
+	main.stop_song.rpc()
+	stand.rpc("einlass", 0.0, kap, stim, 0)
 
 
 ## Runde 203, für den Spielstand (prog.konzert_lauf): wo das Konzert gerade ist
@@ -134,7 +139,7 @@ func sichern() -> Dictionary:
 		return main.prog.get("konzert_lauf", {})   # gerade geladen, es geht gleich weiter
 	var laeuft_: bool = main.juke.playing and main.juke.title == titel_soll
 	return {"ph": phase, "seit": seit, "stim": stim, "kap": kap, "n": lied_n, "lieder": programm, "pause": maxf(0.0, pause),
-		"ms": maxi(0, main.juke.jetzt()) if laeuft_ else LIED_AUS, "schluss": schluss}
+		"ms": maxi(0, main.juke.jetzt()) if laeuft_ else LIED_AUS, "schluss": schluss, "insel": int(fk.inselkonzert.an)}
 
 
 ## Host: nach dem Laden geht das Konzert an derselben Stelle weiter
@@ -147,18 +152,20 @@ func _weiterspielen() -> void:
 	lied_n = int(d.get("n", 0))
 	programm = _programm(clampi(int(d.kap), 0, LIEDER.size() - 1), d.lieder.map(func(i): return int(i)))
 	main.stop_song.rpc()
+	if int(d.get("insel", 0)) > 0:
+		fk.inselkonzert.gross.rpc(true)
 	stand.rpc(ph, float(d.seit), int(d.kap), float(d.stim), int(d.schluss))
 	pause = float(d.pause)
 	if ph == "haupt" and pause <= 0.0:
-		_spiele(programm[mini(lied_n, 1)], int(d.ms))
+		_spiele(programm[mini(lied_n, programm.size() - 1)], int(d.ms))
 	elif ph == "zugabe":
 		fk.campfest.los.rpc("Zugabe! Alle tanzen mit.", true)
 		_spiele(main.juke.SONGS.size() + ZUGABE, int(d.ms))
 
 
-## Warum geht es gerade nicht? "" = es geht
-func hindernis() -> String:
-	if zugabe_abend() and fk.naechte(str(daten().get("zug", ""))) > 0:
+## Warum geht es gerade nicht? "" = es geht. ruhe = false: das Insel-Konzert wartet nicht auf den nächsten Zugabe-Abend
+func hindernis(ruhe := true) -> String:
+	if ruhe and zugabe_abend() and fk.naechte(str(daten().get("zug", ""))) > 0:
 		return tr("Die Band ruht sich vom letzten Konzert aus.") + " " + tr(fk.naechte_text(str(daten().zug)))
 	if main.band_pause():
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
@@ -174,7 +181,7 @@ func hindernis() -> String:
 ## Die zwei Lieder als Nummern in bandheld.lieder(). Was nicht ausgesucht ist, steht so auf dem Plakat
 func _programm(k: int, wahl_: Array) -> Array:
 	var l: Array = fk.bandheld.lieder()
-	return [0, 1].map(func(i): return wahl_[i] if wahl_[i] >= 0 and wahl_[i] < l.size() else main.juke.SONGS.size() + LIEDER[k][i])
+	return range(clampi(wahl_.size(), 2, 3)).map(func(i): return wahl_[i] if i < wahl_.size() and wahl_[i] >= 0 and wahl_[i] < l.size() else main.juke.SONGS.size() + LIEDER[k][i % 2])
 
 
 ## i: Nummer in bandheld.lieder()
@@ -215,6 +222,7 @@ func _host(delta: float) -> void:
 		"aus":
 			if seit > AUS_S:
 				stand.rpc("", 0.0, kap, 0.0, schluss)
+				fk.autogramm.beginnt()
 				main._start_next_song()
 
 
@@ -223,7 +231,7 @@ func _haupt(delta: float) -> void:
 		pause -= delta
 		if pause > 0.0:
 			return
-		if lied_n < 2:
+		if lied_n < programm.size():
 			_spiele(programm[lied_n])
 		else:
 			_fertig()
@@ -317,6 +325,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 	vor_i = 0
 	pause = 0.0
 	fk.konzertschau.stand(ph, kap)
+	fk.inselkonzert.stand(ph, n)
 	if headless:
 		return
 	main.overlay_auffrischen()
@@ -370,6 +379,8 @@ func klatschen() -> void:
 
 func an_neuen(id: int) -> void:
 	if phase != "":
+		if fk.inselkonzert.an:
+			fk.inselkonzert.gross.rpc_id(id, true)
 		stand.rpc_id(id, phase, seit, kap, stim, schluss)
 
 
@@ -620,7 +631,7 @@ func _vorband() -> void:
 
 func malen(c: Control, g: Vector2) -> void:
 	brett(c, Rect2(Vector2.ZERO, g))
-	var titel_: String = tr(TEXT.get(phase, ""))
+	var titel_: String = tr((fk.inselkonzert.TEXT if fk.inselkonzert.an else TEXT).get(phase, ""))
 	if phase == "vorband":
 		titel_ = titel_ % (tr("Drei Affen und ein Banjo") if fk.konzertschau.vor_z == 0 else fk.konzertschau.vor_name())
 	schrift(c, titel_, Vector2(18, 34), 24, Color(1.0, 0.95, 0.84), g.x - 36, HORIZONTAL_ALIGNMENT_CENTER)

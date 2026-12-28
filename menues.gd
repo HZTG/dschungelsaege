@@ -23,6 +23,8 @@ const LADE_TIPPS := [
 	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
 	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Bleib im Schwung: Je länger du hackst, desto wilder wird die Waldmusik.",
+	"Triff genau im Takt, dann klingt der ganze Baum. Jedes Holz klingt anders.",
 ]
 
 
@@ -200,7 +202,7 @@ func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0, px := Vector2(260, 180
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
-	copy.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)  # zuerst das Gesicht, die Kamera steht hinter dem Rücken
+	copy.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * float(main.local_player.bau.g)), Vector3.ZERO)  # zuerst das Gesicht, die Kamera steht hinter dem Rücken
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)

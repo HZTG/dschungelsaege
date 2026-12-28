@@ -267,7 +267,7 @@ func _laufe(n: Node3D, ziel: Vector3, delta: float) -> bool:
 	var step: float = minf(d.length(), SPEED * delta)
 	n.position += d.normalized() * step
 	n.position.y = 0.0
-	n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 8.0))
+	n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	return true
 
 

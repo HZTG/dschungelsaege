@@ -190,12 +190,84 @@ def b13():  # Quak-Rock
     for x, q in ((-1.05, 1), (1.1, -1)): dazu(prism([(0, 0.55), (0.2 * q, 0.55), (0.08 * q, 0.2), (0.26 * q, 0.2), (-0.1 * q, -0.4), (0.0, 0.05), (-0.16 * q, 0.05)], 0.08, (x, 0, 1.35), r, plane='XZ'))
     return (0.25, 1.9, 0.45)
 
+# Runde 215: zehn neue Lieder -> icons/lied_n0.png ... lied_n9.png. Aufruf mit 100 bis 109
+def blitz(x, z, gr, c, y=0.0): dazu(prism([(-.1 * gr, .6 * gr), (.22 * gr, .6 * gr), (.06 * gr, .15 * gr), (.28 * gr, .15 * gr), (-.16 * gr, -.7 * gr), (.0, -.08 * gr), (-.24 * gr, -.08 * gr)], 0.14, (x, y, z), c, plane='XZ'))
+def b100():  # Der Donner tanzt: Wolke mit Schuhen
+    w = mat("Wolke", (0.36, 0.4, 0.55)); w2 = mat("Wolke2", (0.5, 0.55, 0.7))
+    for x, z, r, m in ((-.7, 1.7, .5, w), (0, 1.95, .68, w2), (.7, 1.72, .52, w), (-.25, 1.5, .5, w), (.35, 1.5, .5, w2)): dazu(ico(r, (x, 0, z), m))
+    s = mat("AugeS", (0.1, 0.08, 0.1)); g = mat("AugeW", (1, 1, .96))
+    for x in (-.24, .24): dazu(ico(.15, (x, .62, 1.85), g, 2), ico(.08, (x, .75, 1.85), s, 1))
+    dazu(box((.4, .06, .08), (0, .66, 1.55), s))
+    for x in (-.45, .45): blitz(x, .6, .95, mat("Blitz", (1, .82, .2), emit=(.3, .22, .02)))
+    return (.2, 1.9, .2)
+def b101():  # Die Ameisen haben es eilig
+    lade("tiere", ["Ameise"], 1.0, (.55, .1, 0), (0, 0, .9)); lade("tiere", ["Ameise"], .75, (-.6, -.1, 0), (0, 0, .9))
+    g = mat("Blatt", (.4, .74, .28)); dazu(prism([(0, .5), (.4, .15), (.42, -.2), (0, -.55), (-.42, -.2), (-.4, .15)], .06, (.55, .1, 1.25), g, plane='XZ'))
+    s = mat("Staub", (.9, .82, .66))
+    for x, z in ((-1.15, .12), (-1.25, .35), (-1.05, .5)): dazu(ico(.13, (x, 0, z), s))
+    return (.5, 1.8, .4)
+def b102():  # Wasserrutsche
+    r = mat("Rinne", (.95, .55, .2)); w = mat("Wasser", (.4, .76, .98)); h = mat("Holz", (.55, .36, .2))
+    for i in range(9):
+        a = i / 8; x = -1.0 + 2.0 * a; z = 2.0 - 1.75 * a ** .7
+        d = -.85 * (1 - a * .6)
+        dazu(box((.36, .8, .1), (x, 0, z), r, rot=(0, -d, 0)), box((.36, .5, .06), (x, 0, z + .08), w, rot=(0, -d, 0)))
+        for y in (-.42, .42): dazu(box((.36, .08, .26), (x, y, z + .1), r, rot=(0, -d, 0)))
+    for x, z in ((-.9, 1.9), (-.2, 1.1)): dazu(cyl(.07, z, (x, 0, z / 2), h, 6))
+    for x, z, q in ((1.1, .5, .24), (1.35, .8, .16), (.95, .95, .14), (1.45, .35, .2), (1.2, 1.2, .1)): dazu(ico(q, (x, .1, z), w))
+    return (-.3, 1.8, .7)
+def b103():  # Der Elefant ist heiser: Schal um den Hals
+    lade("banddschungel210", ["Tier3"], 2.5); r = mat("Schal", (.86, .18, .2)); w = mat("SchalW", (.98, .93, .82))
+    for i in range(9):
+        a = math.pi * (.02 + i / 8 * .96); dazu(box((.24, .16, .2), (math.cos(a) * .5, .1 + math.sin(a) * .42, 1.75), r if i % 2 else w, rot=(0, 0, a + math.pi / 2)))
+    dazu(box((.2, .1, .6), (.34, .52, 1.42), r, rot=(.1, .1, 0)))
+    return (.15, 1.9, .2)
+def b104():  # Käse mit Loch, daraus schauen Augen
+    k = mat("Kaese", (1, .8, .28)); k2 = mat("Kaese2", (.95, .66, .16)); l = mat("Loch", (.3, .18, .05)); g = mat("AugeW", (1, 1, .96), emit=(.3, .3, .25)); s = mat("AugeS", (.1, .08, .06))
+    dazu(prism([(-1.2, 0), (1.2, 0), (1.2, .75), (-1.2, 1.5)], 1.0, (0, 0, .1), k, plane='XZ'))
+    dazu(cyl(.34, .06, (.35, .52, .6), l, 12, rot=(math.pi / 2, 0, 0)), cyl(.16, .06, (-.75, .52, .9), k2, 10, rot=(math.pi / 2, 0, 0)), cyl(.2, .06, (-.35, .52, .35), k2, 10, rot=(math.pi / 2, 0, 0)), cyl(.12, .06, (.95, .52, .35), k2, 9, rot=(math.pi / 2, 0, 0)))
+    for x in (.22, .48): dazu(ico(.1, (x, .56, .64), g, 2), ico(.05, (x + .02, .65, .64), s, 1))
+    return (.3, 1.8, .45)
+def b105():  # Das Huhn läuft rückwärts
+    w = mat("Huhn", (.98, .95, .88)); r = mat("Kamm", (.9, .18, .16)); f = mat("Bein", (.98, .6, .15)); p = mat("Pfeil", (.95, .3, .2)); s = mat("AugeS", (.1, .08, .06))
+    dazu(ico(.62, (0, 0, .95), w, 2, (1.2, .8, .95)), ico(.34, (.62, .05, 1.65), w, 2), cyl(.3, .7, (.48, .03, 1.3), w, 9, r2=.24))
+    for k, z in ((-.55, .4), (-.3, .62), (0, .7)): dazu(box((.6, .16, .2), (-.72, 0, 1.1 + z * .5), w, .04, rot=(0, -k + .35, 0)))
+    for k in range(3): dazu(ico(.12, (.46 + k * .15, .05, 1.97 - .04 * abs(k - 1)), r))
+    dazu(cyl(.1, .3, (1.0, .08, 1.62), f, 6, rot=(0, math.pi / 2, 0), r2=.01), ico(.1, (.86, .1, 1.42), r), ico(.06, (.72, .34, 1.72), s, 1), box((.55, .1, .34), (-.05, .5, 1.0), mat("Fluegel", (.88, .84, .74)), .04))
+    for x, q in ((-.2, .35), (.25, -.35)): dazu(box((.08, .08, .5), (x, .1, .28), f, rot=(0, q, 0)), box((.3, .2, .06), (x - q * .4, .14, .04), f))
+    for i in range(2): dazu(prism([(-.24, 0), (.12, .26), (.12, -.26)], .1, (-1.15 - .35 * i, .1, .45), p, plane='XZ'))
+    return (.1, 1.9, .25)
+def b106():  # Das Faultier kommt gleich
+    lade("banddschungel210", ["Tier1"], 2.5); w = mat("Uhr", (.98, .95, .86)); r = mat("UhrRand", (.75, .3, .16)); s = mat("Zeiger", (.12, .08, .06))
+    dazu(cyl(.5, .14, (-.95, .5, .55), r, 14, rot=(math.pi / 2, 0, 0)), cyl(.41, .17, (-.95, .52, .55), w, 14, rot=(math.pi / 2, 0, 0)), box((.06, .05, .32), (-.95, .63, .68), s), box((.24, .05, .06), (-.85, .63, .55), s))
+    return (.1, 1.9, .2)
+def b107():  # Rosi zählt die Sterne
+    g = mat("Stern", (1, .84, .3), emit=(.35, .26, .04)); n = mat("Nacht", (.16, .2, .45))
+    dazu(cyl(1.35, .1, (0, -.3, 1.1), n, 20, rot=(math.pi / 2, 0, 0)))
+    def st(x, z, r): dazu(prism([((r if k % 2 == 0 else r * .46) * math.cos(math.pi / 2 + k * math.pi / 5), (r if k % 2 == 0 else r * .46) * math.sin(math.pi / 2 + k * math.pi / 5)) for k in range(10)], .14, (x, 0, z), g, plane='XZ'))
+    st(-.15, 1.15, .62); st(.75, 1.75, .3); st(-.85, 1.8, .26); st(.75, .55, .28); st(-.75, .4, .22)
+    return (.12, 1.9, .1)
+def b108():  # Nebel über dem See: Boot
+    h = mat("Boot", (.6, .36, .18)); w = mat("Wasser", (.3, .56, .72)); d = mat("Nebel", (.88, .93, .98)); r = mat("Ruder", (.86, .68, .42))
+    dazu(cyl(1.4, .1, (0, 0, 0), w, 18), prism([(-1.0, .55), (-.75, 0), (.75, 0), (1.0, .55)], .6, (0, 0, .08), h, plane='XZ'), box((1.6, .44, .06), (0, 0, .58), mat("Innen", (.35, .2, .1))))
+    dazu(cyl(.05, 1.5, (.35, .5, .6), r, 6, rot=(.9, .35, 0)), box((.2, .06, .4), (.62, 1.02, .16), r, rot=(.9, .35, 0)))
+    for x, z, q in ((-1.0, 1.0, .3), (-.6, 1.12, .36), (-.15, 1.02, .28), (.75, 1.45, .3), (1.1, 1.4, .22), (.4, 1.5, .24)): dazu(ico(q, (x, -.2, z), d, 1, (1.4, .7, .6)))
+    return (.25, 1.8, .55)
+def b109():  # Das letzte Licht im Lager: Laterne
+    e = mat("Eisen", (.24, .22, .26)); l = mat("Licht", (1, .78, .3), emit=(.6, .38, .08)); f = mat("Flamme", (1, .55, .12), emit=(.6, .25, .03))
+    dazu(cyl(.62, .16, (0, 0, .1), e, 8), cyl(.5, 1.1, (0, 0, .74), l, 8), cyl(.62, .12, (0, 0, 1.34), e, 8), cyl(.55, .45, (0, 0, 1.6), e, 8, r2=.12), ico(.24, (0, .42, .72), f, 1, (.7, .5, 1.3)))
+    for k in range(8): a = k * math.pi / 4 + .39; dazu(box((.07, .07, 1.2), (math.cos(a) * .52, math.sin(a) * .52, .72), e))
+    bpy.ops.mesh.primitive_torus_add(major_radius=.28, minor_radius=.05, major_segments=12, minor_segments=5, location=(0, 0, 2.05), rotation=(math.pi / 2, 0, 0)); o = bpy.context.active_object; o.data.materials.append(e); dazu(o)
+    m = mat("Motte", (.98, .93, .8))
+    for x, z in ((.95, 1.5), (-.95, 1.0)): dazu(ico(.06, (x, .2, z), m), box((.2, .03, .14), (x - .12, .2, z + .08), m, rot=(0, .6, 0)), box((.2, .03, .14), (x + .12, .2, z + .08), m, rot=(0, -.6, 0)))
+    return (.25, 1.9, .3)
+
 if __name__ == "__main__":
     for i in [int(a) for a in sys.argv[1:]] or range(14):
         reset(); ALLE.clear()
         blick = globals()["b%d" % i]()
         bpy.context.view_layer.update()
-        datei = os.path.join(W, "icons", "lied_%d.png" % i)
+        datei = os.path.join(W, "icons", ("lied_%d.png" % i) if i < 100 else "lied_n%d.png" % (i - 100))
         render_icon(datei, ALLE, 256, cam_dir=blick)
         from PIL import Image
         b = Image.open(datei).convert("RGBA"); b = b.crop(b.getbbox()); g = int(max(b.size) * 1.04)  # Ränder weg, damit man im kleinen Kreis etwas erkennt

@@ -11,6 +11,7 @@ const PAUSE_S := 1800
 const LANG_S := 14 * 86400
 const NEUES_S := 3 * 3600         # Runde 209: ab so viel Pause drei Dinge zum Ausprobieren (nochnie.gd)
 const NOCHNIE := preload("res://nochnie.gd")
+const TAG_AB_S := 6 * 3600        # Update 213: ab so viel Pause und an einem neuen Tag erzählt das Fenster auch von den Helfern
 const TAKT := 5.0
 ## Kleine Ziele: Menge in Zone 0, wächst mit der Zone. Gezählt wird ab dem Morgen (zaehlen, aus main.prog_event)
 const KLEIN := {"baeume": 60.0, "holz": 120.0, "affen": 4.0, "geld": 0.0, "special": 1.0}
@@ -30,6 +31,8 @@ var zahl_t := 0.0
 var da := {}              # Host: peer -> true (schon begrüßt)
 var gruss := {}           # was der Host über mich erzählt
 var probe := false
+var mehr := false         # das kurze Fenster ist aufgeklappt
+var ausgepackt := false
 
 
 # ---------------------------------------------------------------- Ziel für heute
@@ -365,13 +368,33 @@ func _willkommen(peer: int, nm: String) -> void:
 	if not alt.is_empty():
 		var weg := int(Time.get_unix_time_from_system()) - int(alt.get("t", 0))
 		if weg > PAUSE_S:
-			zuletzt.rpc_id(peer, {"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm), "neu": NOCHNIE.wahl(main) if weg >= NEUES_S else []})
+			zuletzt.rpc_id(peer, _tag_gruss(weg).merged({"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm), "neu": NOCHNIE.wahl(main) if weg >= NEUES_S else []}))
 	buch[nm] = {"t": int(Time.get_unix_time_from_system()), "a": zahlen(nm), "e": zahlen(nm)}
+
+
+## Host, Update 213: nach einem Tag Pause kommen die Helfer und der Tages-Bonus mit ins Fenster (das Geld ist genau der Bonus von heute, nichts dazu)
+func _tag_gruss(weg: int) -> Dictionary:
+	var g: Dictionary = main.prog.get("tagesgabe", {})
+	if weg < TAG_AB_S or str(g.get("tag", "")) != main._today() or not main.ITEMS.has(str(g.get("ding", ""))):
+		return {}
+	var l: Array = main.prog.get("hw", []).map(func(h): return [str(h.n), int(h.get("k", 0))])
+	l.shuffle()
+	return {"helfer": l.slice(0, 3), "geld": float(g.get("geld", 0.0)), "ding": g.ding, "n": int(g.n), "serie": int(main.prog.get("streak", 1))}
+
+
+## Host: kommt gleich so ein Fenster? Dann braucht der Tages-Bonus keine eigene Meldung
+func empfang() -> bool:
+	if not da.is_empty() or not main.tutor.fertig() or main.local_player == null:
+		return false
+	var alt: Dictionary = daten("da").get(main.local_player.player_name, {})
+	return not alt.is_empty() and int(Time.get_unix_time_from_system()) - int(alt.get("t", 0)) >= TAG_AB_S
 
 
 @rpc("authority", "call_local", "reliable")
 func zuletzt(d: Dictionary) -> void:
 	gruss = d
+	mehr = false
+	ausgepackt = false
 	if headless or not (OS.get_cmdline_user_args().is_empty() or main.mobile):
 		return
 	while main.menues and is_instance_valid(main.menues.lade_ebene):
@@ -390,7 +413,7 @@ func dauer_text(s: int) -> String:
 
 
 func fill() -> void:
-	kopf("WAS WAR ZULETZT?", "Das ist passiert, und so geht es weiter.")
+	kopf("DA BIST DU JA WIEDER!", "Kurz das Wichtigste, dann geht es los.")
 	var ob: Control = main.overlay_body
 	var g: Node = main.guistil
 	var weg := int(gruss.get("weg", 0))
@@ -409,7 +432,14 @@ func fill() -> void:
 		t.append(tr("Deine Freunde sind inzwischen in Zone %d." % int(j.z)))
 	if t.is_empty():
 		t.append(tr("Letztes Mal hast du dich nur ein bisschen umgeschaut."))
-	g.kachel(ob, "x_lichtung", g.GOLD, tr("Du warst %s weg.") % dauer_text(weg), "\n".join(t), [], "card_max")
+	_empfang_kachel(ob, tr("Du warst %s weg.") % dauer_text(weg), t[0] if not mehr else "\n".join(t))
+	var z: Dictionary = main.hud2.quests.naechstes()
+	g.kachel(ob, z.icon, g.GOLD, tr("Als Nächstes:") + " " + tr(z.titel), tr(z.text), [["Los geht's!", true, _los]], "card", -1, true)
+	if not mehr:
+		g.knopf(ob, "Mehr anschauen", true, func():
+			mehr = true
+			main._fill_overlay())
+		return
 	_nochnie(ob)
 	var mom: Array = fk.momente.liste().filter(func(m): return fk.momente.bild(int(m.id)) != null)
 	if not mom.is_empty():
@@ -422,10 +452,123 @@ func fill() -> void:
 		var r: GridContainer = g.raster(ob)
 		for l in LUMI:
 			g.kachel(r, l[0], g.GOLD, l[1], l[2], [])
-	g.leiste(ob, "So geht es weiter")
-	var z: Dictionary = main.hud2.quests.naechstes()
-	g.kachel(ob, z.icon, g.GOLD, tr(z.titel), tr(z.text), [["Los geht's!", true, func(): main.open_overlay("")]], "card", -1, true)
 	heute_kachel(ob)
+
+
+func _los() -> void:
+	main.open_overlay("")
+	fk.campstreit.feiern("Da bist du ja wieder, %s!")
+
+
+## Update 213: ein kleines Bild mit bis zu drei Helfern und ihrem Paket, darunter, was sie angestellt haben
+func _empfang_kachel(ob: Control, titel: String, text: String) -> void:
+	var g: Node = main.guistil
+	if not gruss.has("ding"):
+		g.kachel(ob, "x_lichtung", g.GOLD, titel, text, [], "card_max")
+		return
+	var v: VBoxContainer = g.blatt(ob, "card_max")
+	var hf: Array = gruss.helfer
+	var buehne: Array = [] if headless else _bild(v, hf)
+	var l: Label = g._label(v, titel + " " + text, 19, g.INK, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not hf.is_empty():
+		g.absatz(v, "\n".join(hf.map(func(h): return tr(fk.marotten.ALLEIN.get(h[0], "%s hat das Feuer gehütet.")) % g.roh(h[0]))))
+	var r := HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(r)
+	var inhalt_ := tr("%s Geld und %d x %s für dich. Das ist Tag %d am Stück!") % [main.fmt(float(gruss.geld)), int(gruss.n), tr(main.ITEMS[gruss.ding].name), int(gruss.serie)]
+	if ausgepackt:
+		_auf_text(v, inhalt_)
+		return
+	var b: Button
+	b = g.knopf(r, "Das Paket auspacken", true, func():
+		if ausgepackt:
+			return
+		ausgepackt = true
+		b.visible = false
+		_auf_text(v, inhalt_)
+		if not buehne.is_empty():
+			_auspacken(buehne))
+
+
+func _auf_text(v: Control, s: String) -> void:
+	var l: Label = main.guistil._label(v, s, 21, main.guistil.INK, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Kleine Bühne im Fenster: Helfer mit ihrer Marotte winken hinter dem Paket. Gibt [Paket-Deckel, Ding, Helfer] zurück
+func _bild(v: VBoxContainer, hf: Array) -> Array:
+	var c := SubViewportContainer.new()
+	c.stretch = true
+	c.custom_minimum_size = Vector2(0, 160)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(c)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	c.add_child(vp)
+	var cam := Camera3D.new()
+	cam.fov = 19.0
+	cam.position = Vector3(0, 1.35, -7.2)
+	cam.rotation = Vector3(-0.035, PI, 0)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0, 0, 0, 0)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 0.75
+	cam.environment = env
+	vp.add_child(cam)
+	var li := DirectionalLight3D.new()
+	li.rotation = Vector3(-0.7, PI + 0.5, 0)
+	vp.add_child(li)
+	var figs := []
+	for i in hf.size():
+		var n: Node3D = main._make_helper(clampi(int(hf[i][1]), 0, main.HELPERS.size() - 1))
+		vp.add_child(n)
+		n.position = Vector3([-1.6, 1.6, -3.2][i], 0, 0.6)
+		var m: Node3D = fk.marotten.dran(n, hf[i][0])
+		if m and m.top_level:  # die Ente sitzt hier daneben
+			m.top_level = false
+			m.position = Vector3(0.8, 0, -0.2)
+		var tw := n.create_tween().set_loops()
+		tw.tween_property(n, "position:y", 0.12, 0.22 + i * 0.03).set_ease(Tween.EASE_OUT)
+		tw.tween_property(n, "position:y", 0.0, 0.2).set_ease(Tween.EASE_IN)
+		tw.tween_interval(0.5 + i * 0.2)
+		figs.append(n)
+	var p := Node3D.new()
+	vp.add_child(p)
+	p.rotation.y = 0.3
+	p.scale = Vector3.ONE * 1.5
+	fk.teil(p, "freunde", "Paket", Vector3.ZERO)
+	var deckel: MeshInstance3D = fk.teil(p, "freunde", "PaketDeckel", Vector3(0, 0.42, 0))
+	var ding := MeshInstance3D.new()
+	p.add_child(ding)
+	main.item_modell(ding, gruss.ding, 0.5)
+	ding.position.y = 0.05
+	ding.visible = ausgepackt
+	if ausgepackt:
+		deckel.visible = false
+		ding.position.y = 0.55
+	return [deckel, ding, p]
+
+
+func _auspacken(b: Array) -> void:
+	var deckel: Node3D = b[0]
+	var ding: Node3D = b[1]
+	main.play_sfx("klingel", main.local_player.global_position, -6.0)
+	var tw := deckel.create_tween()
+	for i in 4:  # erst ruckelt es
+		tw.tween_property(b[2], "rotation:z", 0.09 * (1 if i % 2 == 0 else -1), 0.07)
+	tw.tween_property(b[2], "rotation:z", 0.0, 0.05)
+	tw.tween_callback(func(): ding.visible = true)
+	tw.set_parallel()
+	tw.tween_property(deckel, "position", Vector3(1.5, 1.3, 0.4), 0.7).set_ease(Tween.EASE_OUT)
+	tw.tween_property(deckel, "rotation:z", -5.0, 0.7)
+	tw.tween_property(ding, "position:y", 0.62, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ding, "rotation:y", TAU * 2.0, 2.2).set_ease(Tween.EASE_OUT)
 
 
 ## Drei Dinge, die es schon gibt und die diese Welt noch nie gemacht hat
@@ -629,6 +772,14 @@ func selbsttest() -> Array:
 	if int(gruss.get("weg", 0)) < 3 * 86400 or dauer_text(int(gruss.weg)) != tr("%d Tage" % 3) or int(main.prog.da.Testhilde.a.b) != main.stats.Testhilde.baeume:
 		f.append("zurueck %s" % [gruss])
 	f.append_array(_nochnie_test())
+	var tg: Dictionary = main.prog.get("tagesgabe", {})
+	main.prog["tagesgabe"] = {"tag": main._today(), "ding": "kokos", "n": 1, "wer": [], "geld": 55.0}
+	var tg1 := _tag_gruss(TAG_AB_S + 1)
+	if tg1.get("geld", 0.0) != 55.0 or tg1.get("ding", "") != "kokos" or not _tag_gruss(3600).is_empty():
+		f.append("rueckkehr tag %s" % tg1)
+	main.prog["tagesgabe"] = tg
+	if tg.is_empty():
+		main.prog.erase("tagesgabe")
 	var pz := prozent()
 	for e in alles():
 		if main.icon_tex(e[0]) == null:
@@ -737,9 +888,17 @@ func _nochnie_test() -> Array:
 
 func posen() -> void:
 	main.shot_posen.append(["ziel_nochnie", func():
+		mehr = true
 		gruss = {"weg": 9 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}, "neu": NOCHNIE.wahl(main)}
 		main.open_overlay("fk_Rueckkehr")])
+	for auf_ in 2:
+		main.shot_posen.append(["ziel_tag_%d" % auf_, func():
+			gruss = {"weg": 26 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}, "helfer": [["Gustav", 0], ["Ede", 2], ["Frieda", 1]], "geld": 1250.0, "ding": "melone", "n": 1, "serie": 3}
+			mehr = false
+			ausgepackt = auf_ == 1
+			main.open_overlay("fk_Rueckkehr")])
 	main.shot_posen.append(["ziel_zurueck", func():
+		mehr = true
 		gruss = {"weg": 20 * 86400, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}}
 		main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
 		main.open_overlay("fk_Rueckkehr")])

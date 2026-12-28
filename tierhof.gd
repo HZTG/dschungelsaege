@@ -241,7 +241,7 @@ func _tragen() -> void:
 		var st := int(tr[p.player_name][1])
 		if g.is_empty() or not is_instance_valid(g.n):
 			var n := Node3D.new()
-			n.position = Vector3(0, 0.86, -0.4)
+			p.am_rumpf(n, Vector3(0, 0.86, -0.4))
 			p.model.add_child(n)
 			fk.teil(n, MGLB, "Tragetuch", Vector3.ZERO)
 			g = {"n": n, "ei": fk.teil(n, MGLB, "Ei0", Vector3(0, -0.08, -0.02)), "st": 0}

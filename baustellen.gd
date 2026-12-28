@@ -25,7 +25,7 @@ const BAU := {
 	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
 	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
-	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
+	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Gesicht, Körper und Kleidung"],
 	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
 	"freunde": ["Freunde-Hütten", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
 	"teich": ["Angelteich", 3, 0.2, ["teich"], "Fische angeln"],

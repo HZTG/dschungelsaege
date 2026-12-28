@@ -231,7 +231,7 @@ func pose_anwenden(pl: Node3D) -> void:
 	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
 	pl.leg_l.rotation.x = w[5]
 	pl.leg_r.rotation.x = w[5]
-	pl.model.position.y = (pl.ritt_y() if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+	pl.model.position.y = pl.grund_y() + float(w[7]) + (pl.sitz_y if float(w[5]) > 1.0 and not pl.riding else 0.0) + absf(sin(t * 5.0)) * float(w[6])
 
 
 func _look_setzen(l: int) -> void:
@@ -473,7 +473,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	while al.size() > ALBUM_MAX:
 		raus.append(int(al.pop_at(1 if str(al[0].motiv) == "opa" else 0).id))  # Opas Bild bleibt für immer vorne
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r) and not fk.fotoraetsel.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
@@ -482,6 +482,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
 	fk.fotowett.neu(s, al.back())  # Update 168
+	fk.fotoraetsel.foto(s, al.back())  # Update 216
 	main.sync_prog.rpc(main.prog)
 	if m != "":
 		fk.ereignis(s, "foto_" + m)
@@ -512,7 +513,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id) and not fk.fotoraetsel.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:
