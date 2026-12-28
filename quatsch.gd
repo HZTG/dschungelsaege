@@ -342,7 +342,7 @@ func reit_fx(r: int, c: int, art: String) -> void:
 
 
 func sitz(cp: Node3D, art: String) -> Vector3:
-	return cp.global_position + Basis(Vector3.UP, cp.yaw) * (SITZ[art] as Vector3) + Vector3(0, cp.model.position.y * 0.8, 0)
+	return cp.global_position + Basis(Vector3.UP, cp.yaw) * ((SITZ[art] as Vector3) * Vector3(1.0, cp.bau.g, cp.bau.g)) + Vector3(0, cp.model.position.y * 0.8, 0)
 
 
 func _physics_process(_delta: float) -> void:
@@ -519,16 +519,9 @@ func beute(id: int) -> Array:
 	return out
 
 
-## Die Wollmütze steckt im Kopf-Modell: nur ihre Flächen, in der Farbe des Besitzers
+## Die Wollmütze allein, in der Farbe des Besitzers
 func _muetze(p) -> ArrayMesh:
-	var kopf: MeshInstance3D = p.head.get_child(0)
-	var m := ArrayMesh.new()
-	for si in kopf.mesh.get_surface_count():
-		var sm: Material = kopf.mesh.surface_get_material(si)
-		if sm and sm.resource_name in ["Hat", "Wool"]:
-			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, kopf.mesh.surface_get_arrays(si))
-			m.surface_set_material(m.get_surface_count() - 1, p.hat_mat if sm.resource_name == "Hat" else sm)
-	return m
+	return p.BAU.muetze(main, p.aussehen)
 
 
 # ---------------------------------------------------------------- Handschlag, Tanz, Zeigen, Pfiff
@@ -713,7 +706,7 @@ func pose(p: Node3D) -> void:
 			p.arm_r.rotation = Vector3(1.0 + h * 0.5, 0, 0.1)
 			p.model.rotation.x = -0.12 - 0.2 * h
 			if not dinge.has(id) and not headless:
-				dinge[id] = ["paddel", fk.teil(p.model, "team", "Paddel", Vector3(0.42, 0.95, -0.45))]
+				dinge[id] = ["paddel", fk.teil(p.model, "team", "Paddel", Vector3(0.42, 0.95, -0.45) + p.vorn)]
 			if dinge.has(id):
 				dinge[id][1].rotation = Vector3(0.6 - 1.1 * h, 0, 0.22)
 		"schau":
@@ -726,12 +719,12 @@ func pose(p: Node3D) -> void:
 func sitzen(p: Node3D, tief := 0.0) -> void:
 	p.leg_l.rotation.x = 1.4
 	p.leg_r.rotation.x = 1.4
-	p.model.position.y = -tief
+	p.model.position.y = p.sitz_y - tief
 
 
 func _reit_pose(p: Node3D, art: String) -> void:
 	var t := Time.get_ticks_msec() * 0.001
-	p.model.position.y = 0.0
+	p.model.position.y = p.sitz_y if art == "huckepack" else 0.0
 	if art == "huckepack":
 		p.leg_l.rotation.x = 1.05
 		p.leg_r.rotation.x = 1.05
@@ -857,7 +850,7 @@ func staub_fx(peer: int, n: int) -> void:
 		m.name = "Saegemehl"
 		p.model.add_child(m)
 		for x in [-0.32, 0.32]:  # auf jeder Schulter ein Häufchen
-			fk.teil(m, "team", "Saegemehl", Vector3(x, 1.2, 0), x * 4.0)
+			p.am_rumpf(fk.teil(m, "team", "Saegemehl", Vector3.ZERO, x * 4.0), Vector3(x, 1.2, 0))
 	m.visible = n > 0
 	for h in m.get_children():
 		(h as Node3D).scale = Vector3(0.8 + 0.25 * n, 0.5 + 0.5 * n, 0.8 + 0.25 * n)

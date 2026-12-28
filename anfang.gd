@@ -235,48 +235,61 @@ func _busch_weg(p: Vector3, r: float) -> void:
 # ================================================================ Eigener Holzfäller
 
 func _zeilen() -> Array:
-	return ["Hemd und Bart", "Hut", "Handschuhe", "Tattoo", "Gürtel"]
+	return ["Hemd und Bart", "Körper", "Hautfarbe", "Augen", "Hose", "Hut"]
 
 
-## [Auswahl als [Text, Wert]] je Zeile, nur was schon frei ist
+## [Auswahl als [Text, Werte für look.req_aussehen]] je Zeile, nur was schon frei ist. Zeile 0 ist das Start-Aussehen (main.SKINS)
 func _auswahl(z: int) -> Array:
 	var l: Node = main.look
 	match z:
 		0:
 			return range(main.SKINS.size()).map(func(i): return [main.SKINS[i].name, i])
 		1:
-			return [["Wollmütze", -1]] + range(l.HUETE.size()).filter(func(i): return l.hut_frei(i)).map(func(i): return [l.HUETE[i], i])
+			return l.L.KOERPER.map(func(k): return [k[0], {"kg": k[1], "kb": k[2], "ks": k[3], "kl": k[4]}])
 		2:
-			return [["Keine", -1]] + range(l.HAND.size()).filter(func(i): return l.hand_frei(i)).map(func(i): return [l.HAND[i][0], i])
+			return range(l.L.HAUT.size()).map(func(i): return [l.L.HAUT[i][0], {"hf": i}])
 		3:
-			return [["Kein Tattoo", ""]] + l.TATTOOS.keys().map(func(k): return [k, k])
-	return range(l.GURT.size()).map(func(i): return [l.GURT[i][0], i])
+			return range(l.L.GESICHT.au.size()).map(func(i): return [l.L.GESICHT.au[i], {"au": i}])
+		4:
+			return range(l.L.STUECKE.ho.size()).filter(func(i): return l.stueck_frei(main.my_name, "ho", i)).map(func(i): return [l.L.STUECKE.ho[i][0], {"ho": i}])
+	return [["Wollmütze", {"hut": -1}], ["Ohne Hut", {"hut": -2}]] + range(l.HUETE.size()).filter(func(i): return l.hut_frei(i)).map(func(i): return [l.HUETE[i], {"hut": i}])
 
 
+## Welche Auswahl gerade gilt, -1 = etwas Eigenes (nach dem Würfeln)
 func _jetzt(z: int) -> int:
-	var d: Dictionary = main.look.data(main.my_name)
-	var wert: Variant = [main.my_skin, int(d.get("hut", -1)), int(d.get("hand", -1)), str(d.get("tat", "")), int(d.get("gurt", 0))][z]
-	return maxi(0, _auswahl(z).find_custom(func(e): return e[1] == wert))
+	if z == 0:
+		return main.my_skin
+	return _auswahl(z).find_custom(func(e): return e[1].keys().all(func(k): return main.look.fenster.wert(k) == e[1][k]))
 
 
 func _waehle(z: int, i: int) -> void:
 	var a := _auswahl(z)
 	var e: Array = a[posmod(i, a.size())]
-	var lp = main.local_player
 	if z == 0:
 		main.my_skin = e[1]
 		main.skin_pick.selected = e[1]
 		main.cfg.skin = e[1]
-		lp._apply_skin(e[1])
+		main.local_player._apply_skin(e[1])
 	else:
-		main.look.req_look.rpc_id(1, ["", "hut", "hand", "tat", "gurt"][z], e[1])
+		main.look.req_aussehen.rpc_id(1, e[1])
 	(werte[z] as Label).text = e[0]
 
 
 func _wuerfeln() -> void:
-	for z in 5:
-		_waehle(z, randi() % _auswahl(z).size())
+	_waehle(0, randi() % main.SKINS.size())
+	main.look.req_aussehen.rpc_id(1, main.look.fenster.zufall())
 	main.play_sfx("wuerfel", null, -8.0, 1.0)
+
+
+## Das Aussehen ist da (look.look_fx): Namen an den Pfeilen auffrischen
+func look_da() -> void:
+	for z in werte:
+		_text(z)
+
+
+func _text(z: int) -> void:
+	var j := _jetzt(z)
+	(werte[z] as Label).text = _auswahl(z)[j][0] if j >= 0 else "Bunt gemischt"
 
 
 ## Zwei kommen in derselben Sekunde und suchen sich denselben Baum aus: der mit der größeren Nummer sucht neu.
@@ -322,7 +335,7 @@ func _figur_auf() -> void:
 	var kopf: Label = main._lbl(v, 34, Color(1, 0.85, 0.4))
 	kopf.text = "Das bist du!"
 	kopf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for z in 5:
+	for z in _zeilen().size():
 		var t: Label = main._lbl(v, 18, Color(0.93, 0.9, 0.8))
 		t.text = _zeilen()[z]
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -335,7 +348,7 @@ func _figur_auf() -> void:
 		w.custom_minimum_size.x = 270
 		werte[z] = w
 		_knopf(r, "▶", 26, Vector2(64, 50), func(): _waehle(z, _jetzt(z) + 1))
-		w.text = _auswahl(z)[_jetzt(z)][0]
+		_text(z)
 	var u2 := HBoxContainer.new()
 	u2.add_theme_constant_override("separation", 12)
 	v.add_child(u2)
@@ -384,7 +397,7 @@ func _input(event: InputEvent) -> void:
 func _figur_zu() -> void:
 	if phase != "figur":
 		return
-	main._save_settings()
+	main.look.zuletzt()   # speichert auch die Einstellungen
 	schicht.queue_free()
 	schicht = null
 	werte.clear()
@@ -809,7 +822,7 @@ func selbsttest() -> Array:
 		lp.global_position = p
 		baum = alt
 	f.append_array(_affe_test())
-	for z in 5:
+	for z in _zeilen().size():
 		if _auswahl(z).size() < 2 or _jetzt(z) >= _auswahl(z).size():
 			f.append("anfang: Auswahl %d" % z)
 	var pn: String = main._pname(main._my_id())

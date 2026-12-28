@@ -383,6 +383,7 @@ func _anstecken(s: int) -> void:
 	if schmuck.has(s) and is_instance_valid(schmuck[s][0]):
 		schmuck[s][0].queue_free()
 	var n := Node3D.new()
+	n.scale = Vector3(p.BAU.rumpf(Vector3(0.35, 1.1, 0), p.bau).x / 0.35, 1, p.BAU.rumpf(Vector3(0, 1.1, -0.25), p.bau).z / -0.25)  # Runde 218: passt um jeden Bauch
 	p.model.add_child(n)
 	if laeuft == 3:
 		main.funktionen.teil(n, "orte180", "Blumenkette", Vector3.ZERO)

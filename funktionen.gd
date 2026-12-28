@@ -365,6 +365,7 @@ func on_fell(s: int, idx: int) -> void:
 	main.draussen.neu.on_fell(s, idx)  # Update 168
 	team.quatsch.baum(s, int(main.t_size[idx]))
 	teamtag.baum(s, int(main.t_zone[idx]))  # Update 169
+	main.look.on_fell(s)  # Runde 218: Kleidung im Baum
 
 
 ## Fenster-Blatt füllen (main._fill_overlay_inner)
