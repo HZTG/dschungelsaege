@@ -499,7 +499,7 @@ func _anzeigen(wo: String) -> void:
 	var darauf: bool = (mehr or am_tisch()) and m.meld.karte != null and m.meld.karte.visible  # dort liegt die Meldung auf dem Kompass
 	m.compass.modulate.a = float((spiel or bauen) and not darauf)
 	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
-	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
+	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0) and not (m.rangtafel and m.rangtafel.node and m.rangtafel._schaut()))  # Schilder mit den Gewinnen, bunte Felder, Rand der Rangliste
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.spiel() == null))
 	if m.faehig.bar:

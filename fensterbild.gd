@@ -550,4 +550,6 @@ static func pruefen(m: Node, name: String) -> void:
 			f.append("breiter als Fenster '%s'" % kurz)
 	var sc: ScrollContainer = m.overlay_scroll
 	var rollt: float = 0.0 if wurzel != m.overlay else m.overlay_body.size.y - sc.size.y
+	var vp: RID = m.get_viewport().get_viewport_rid()
+	print("MESS ", name, " ", RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), " ", RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
 	print("FBILD %s  %dx%d  Wörter %d  kleinste Schrift %d  rollt %d  %s" % [name, r.size.x, r.size.y, woerter, klein, int(rollt), " | ".join(f)])

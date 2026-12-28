@@ -450,7 +450,7 @@ func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
 		sb.content_margin_left = rand
 		sb.content_margin_right = rand
 		b.add_theme_stylebox_override(z, sb)
-	if farbe.get_luminance() > 0.45:  # auf hellem Holz wäre die helle Schrift kaum zu lesen
+	if farbe.get_luminance() > 0.62:  # auf hellem Holz wäre die helle Schrift kaum zu lesen
 		_dunkle_schrift(b)
 
 
@@ -525,6 +525,21 @@ func selbsttest() -> String:
 	for k in main.ITEMS:
 		if main.icon_tex("item_" + k) == null:
 			return "Bild fehlt: item_%s" % k
+	# Update 213: ein Hauptknopf je Fenster, helle Bretter mit dunkler Schrift
+	var kasten := VBoxContainer.new()
+	var b1: Button = main._btn(kasten, "A", true, func(): pass)
+	hauptknopf(kasten)
+	var eins: bool = b1.theme_type_variation == "LosKnopf"
+	b1.theme_type_variation = ""
+	var b2: Button = main._btn(kasten, "B", true, func(): pass)
+	hauptknopf(kasten)
+	var zwei: bool = b1.theme_type_variation == "" and b2.theme_type_variation == ""
+	anmalen(b1, Color(0.9, 0.9, 0.84))
+	anmalen(b2, Color(0.2, 0.4, 0.7))
+	var schrift: bool = b1.has_theme_color_override("font_color") and not b2.has_theme_color_override("font_color")
+	kasten.free()
+	if not (eins and zwei and schrift):
+		return "Hauptknopf %s %s, Schrift %s" % [eins, zwei, schrift]
 	return "" if bilder.size() == LOOKS.LOOKS.size() and oben == LOOKS.LOOKS.size() - 1 and look_namen(1)[1].contains("3") and look_namen(3)[1] == "Bambus" else "Looks %d %d" % [bilder.size(), oben]
 
 

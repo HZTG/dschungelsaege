@@ -445,7 +445,7 @@ func _nochnie(ob: Control) -> void:
 
 ## Was die Ziele bringen. Im Fenster Ziele steht der Satz oben unter dem Titel (main.gd _fill_overlay), sonst unter den Kacheln
 func lohn_satz() -> String:
-	return tr("Jedes Ziel bringt %s Geld, drei bringen eine Goldene Frucht, alle noch %s Geld dazu." % [main.fmt(lohn()), main.fmt(lohn(LOHN_ALLE))])
+	return tr("Jedes Ziel bringt %s Geld, drei eine Goldene Frucht, alle noch %s Geld." % [main.fmt(lohn()), main.fmt(lohn(LOHN_ALLE))])
 
 
 func heute_kachel(ob: Control, satz := true) -> void:
