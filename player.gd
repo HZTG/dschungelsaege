@@ -702,7 +702,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
 	elif event.is_action_pressed("ping") and _playing():
-		_ping()
+		if mob:
+			_ping()
+		else:
+			main.funktionen.zeigen.an("ping")  # Update 216: tippen = zeigen, halten = Sprüche
 
 
 func _physics_process(delta: float) -> void:
@@ -889,6 +892,8 @@ func _update_visuals(delta: float) -> void:
 				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
 			"zeig":
 				arm_l.rotation.x = 1.6
+			"nein":
+				head.rotation.y = sin(emote_t * 11.0) * 0.55
 			"tanz":  # Update 41: Disco-Huefte, Arme abwechselnd hoch
 				var b := sin(emote_t * 9.0)
 				model.position.y = ride_y + absf(b) * 0.18
@@ -950,7 +955,7 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = 1.25
 		leg_r.rotation.x = 1.25
 		if kapi:
-			kapi.position.y = (model.position.y - ride_y) * 0.4
+			kapi.position.y = (model.position.y - ride_y) * 0.4 - main.funktionen.kapimehr.tief(self)
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
@@ -1168,7 +1173,7 @@ func _local_move(delta: float) -> void:
 		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else main.funktionen.otterbach.fahrt_pos(ride_t) if main.ride_kind == "otter" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -1257,6 +1262,8 @@ func _local_move(delta: float) -> void:
 		main.grossmomente.bewegen(self, dir)
 	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
 	pivot.position.y += stufe_y
+	if riding and main.funktionen.kapimehr.im_meer(self):  # Update 216: das Kapi schwimmt
+		main.funktionen.kapimehr.schwimm(self, delta)
 	var vorher := global_position
 	move_and_slide()
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
@@ -1761,7 +1768,7 @@ func _transport_visuals() -> void:
 
 
 func ritt_y() -> float:
-	return RITT_Y[reittier] if riding else 0.0
+	return RITT_Y[reittier] - main.funktionen.kapimehr.tief(self) if riding else 0.0  # Update 216: im Teich taucht es ein
 
 
 ## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)

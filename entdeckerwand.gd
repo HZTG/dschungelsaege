@@ -312,7 +312,7 @@ func fill() -> void:
 		for e in da:
 			var p := wo_ist(e[0])
 			g.kachel(r2, e[2], g.GOLD, e[1], tr("Zone %d") % e[3], [["Weg zeigen", p != Vector3.INF, func():
-				main.close_overlay()
+				main.open_overlay("")
 				fk.wegvogel.zeig(p)]])
 	if auf.size() < l.size():
 		g.hinweis(body, "Weiter draußen im Wald gibt es noch mehr zu finden.")

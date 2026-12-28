@@ -100,6 +100,15 @@ func _process(delta: float) -> void:
 			bloecke.erase(k)
 
 
+## Ein neuer Ort steht (funktionen.pflanzen_neu): dieser Block wächst neu
+func neu(k: Vector2i) -> void:
+	if bloecke.has(k):
+		_weg(k)
+		bloecke.erase(k)
+	if arbeit.get("key") == k:
+		arbeit = {}
+
+
 func _weg(k: Vector2i) -> void:
 	for m in bloecke[k]:
 		m.queue_free()
@@ -144,6 +153,9 @@ func _anfang(key: Vector2i) -> Dictionary:
 			orte.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	for k in fk.musikanten.orte():
 		orte.append([fk.musikanten.pos(int(k)), 3.6])
+	for m in fk.module:  # Update 216: keine Blumen im Otter-Bach und an den anderen Orten im Wald
+		if m.get("wild") and m.node and m.node.visible:
+			orte.append([main._flat(m.node.position), m.radius + 0.6])
 	for o in orte:
 		if mitte.distance_to(o[0]) < float(o[1]) + ch:
 			job.weg.append([Vector2(o[0].x, o[0].z), o[1]])

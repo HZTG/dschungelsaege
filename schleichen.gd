@@ -421,6 +421,7 @@ func _host(dt: float) -> void:
 					var meter: float = main._flat(g.nach - g.von).length()
 					if g.peer != 0 and meter > 20.0:
 						main._tell(g.peer, "Weitwurf! Der Affe ist %d Meter weit geflogen." % int(round(meter)))
+						main.funktionen.affenwurf.wald(g.peer, meter)
 					start_fx.rpc(i, "busch" if g.busch else "sitz", g.peer, g.nach)
 					return
 			"orbit":
