@@ -119,7 +119,7 @@ func _liste(wo: String) -> Array:
 						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
 						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
 					if main.funktionen.bandwahl.zu_zweit():
-						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
+						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
 				return l
 			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():

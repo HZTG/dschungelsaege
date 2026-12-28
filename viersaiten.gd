@@ -77,7 +77,7 @@ func malen(c: Control, m: Vector2) -> void:
 			c.draw_rect(r.grow(-3.0), Color(bahn.FARBEN[i], 0.7 * hell[i]))
 		var t: String = bahn.TASTEN[i]
 		var b: float = main.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		c.draw_string(main.font_bold, r.position + Vector2(32.0 - b * 0.5, 36.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.95, 0.84))
+		c.draw_string(main.font_bold, r.position + Vector2(32.0 - b * 0.5, 36.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(0.18, 0.11, 0.05))
 
 
 func selbsttest() -> Array:

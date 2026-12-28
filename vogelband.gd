@@ -635,7 +635,8 @@ func fill() -> void:
 	var o: Control = main.overlay_body
 	main.overlay_title.text = "DIE GOLDSCHNÄBEL"
 	g.hinweis(o, "Die Goldschnäbel sind eure Freunde. Spielt ein Lied zusammen, so oft ihr wollt." if freunde() else "Drei Vögel, eine Bühne und sehr viel Eitelkeit. Sie sagen, sie sind die beste Band der Welt. Zeigt ihnen, was ihr könnt!")
-	g.balken(o, geschafft(), RUNDEN, tr("%d von %d Runden gewonnen") % [geschafft(), RUNDEN])
+	var ka: PanelContainer = g.kachel(o, "sz_fern7", g.GOLD, "Der Wettstreit", "", [], "card", -1, true)
+	g.balken(g.spalte(ka), geschafft(), RUNDEN, tr("%d von %d Runden gewonnen") % [geschafft(), RUNDEN])
 	var ra: GridContainer = g.raster(o, 3)
 	for v in VOEGEL:
 		g.kachel(ra, v[1], g.GOLD, v[0], v[3 if freunde() else 2][0], [], "card_max" if freunde() else "card")

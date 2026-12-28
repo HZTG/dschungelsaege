@@ -420,10 +420,10 @@ func fill() -> void:
 		wahl = randi() % l.size()
 	g.hinweis(o, "Die Spieldose spielt das Lied, du spielst dazu, was du willst. Ab %d Leuten im Kreis ist die ganze Zone euer Fan." % GENUG)
 	var z := zonen()
-	g.balken(o, z.size(), main.MAX_ZONE, tr("%d von %d Zonen sind eure Fans") % [z.size(), main.MAX_ZONE])
-	g.kachel(o, fk.bandheld.lied_bild(l[wahl]), g.GOLD, l[wahl], "Dieses Lied steckt in der Spieldose.", [["Anderes Lied", true, func():
+	var ka: PanelContainer = g.kachel(o, fk.bandheld.lied_bild(l[wahl]), g.GOLD, l[wahl], "Dieses Lied steckt in der Spieldose.", [["Anderes Lied", true, func():
 		wahl = (wahl + 1) % l.size()
 		main._fill_overlay()]], "card", -1, true)
+	g.balken(g.spalte(ka), z.size(), main.MAX_ZONE, tr("%d von %d Zonen sind eure Fans") % [z.size(), main.MAX_ZONE])
 	var ra: GridContainer = g.raster(o, 2)
 	for i in INSTR.size():
 		g.kachel(ra, INSTR[i][2], g.GOLD, INSTR[i][1], "", [["Losspielen", true, func():
@@ -502,8 +502,9 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	var ma = main
-	var o: Vector3 = ma._flat(ma.FIRE_POS) + Vector3(-14, 0, 78)
 	var spiel := func(i: int, n: int):
+		var q: float = lerpf(ma.ZR[1], ma.ZR[2], 0.5)
+		var o: Vector3 = fk.vogelband.stelle(ma._at_q(ma.trail_angle(2, q), q), 4.0, 16.0, 3.4)
 		ma.day_time = 0.45
 		ma.prog["gitarre"] = {fk.ich(): {"hat": true, "n": 3}}
 		if not spieler.has(1):
@@ -513,6 +514,7 @@ func posen() -> void:
 			if nein != "":
 				print("STRASSE geht nicht: ", nein)
 		if spieler.has(1):
+			host_[1].bis = Time.get_ticks_msec() + 900000   # die Bilder dauern lange
 			host_[1].kommt = 999.0
 			host_[1].freude = 0.7
 			host_[1].zahl = n

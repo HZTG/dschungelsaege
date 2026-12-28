@@ -323,8 +323,8 @@ func posen() -> void:
 			if l:
 				b.anzeige.ergebnis(l, str(b.lied_da[0]), false)
 			modus = m
-			var st := stimmen({1: [0, 88.0, 0.88], 2: [1, 86.0, 0.86]})
-			urteilen(m, st if m == GEGEN else range(N).map(func(i): return 0 if i % 5 else -1), {0: fk.ich(), 1: "Mia"}, fk.ich(), 9)
+			var st := stimmen({1: [0, 88.0, 0.88], 2: [1, 84.0, 0.84]})
+			urteilen(m, st if m == GEGEN else range(N).map(func(i): return 0 if i % 5 else -1), {0: fk.ich(), 1: "Mia"}, fk.ich() if m == GEGEN else "", 9)
 			await get_tree().create_timer(4.2).timeout])
 	ma.shot_posen.append(["bk_fenster", func():
 		b.weg(ma._my_id())
