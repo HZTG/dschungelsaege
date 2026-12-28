@@ -426,14 +426,57 @@ func _pinos_hand(i: int, h: Dictionary, delta: float) -> void:
 		h.r = signf(cos(t * 0.35))
 		h.druck = fmod(t, 4.5) > 2.3
 	else:
-		var sz: Array = STUECKE[int(st.s)][2][int(st.z)]
-		h.f = REIHE.find(sz[3])
-		h.x = lerpf(h.x, 88.0 + sin(t * 0.5) * 16.0, minf(1.0, delta * 3.0))
+		var nm: String = STUECKE[int(st.s)][2][int(st.z)][3]
+		var ich: Dictionary = hand[1 - i]
+		var o := neben(REIHE[int(ich.f)], ich.x * ich.r, ich.g, nm)
+		var k := minf(1.0, delta * 6.0)
+		h.f = REIHE.find(nm)
+		h.x = lerpf(h.x, (o.x + sin(t * 0.5) * 3.0) * ich.r, k)
 		h.y = 26.0 + sin(t * 0.9) * 6.0
-		h.g = 0.72
-		h.r = -1.0
+		h.g = lerpf(h.g, o.y, k)
+		h.r = -ich.r
 		h.druck = fmod(t, 5.0) > 3.4
 	_schlagen(h, delta, i, false)
+
+
+## Wie weit reicht eine Figur nach hinten und nach vorn (Größe 1, Blick nach rechts)? Arme, die aus dem Bild ragen, sind lang
+static var _weite := {}
+
+static func weite(nm: String) -> Vector2:
+	if not _weite.has(nm):
+		var w := Vector2.ZERO
+		for a in [0.0, 0.5, 1.0]:
+			var l := lage(nm, a, 0.0)
+			for k in l.size():
+				for p in FIG.TEILE[nm][k][0]:
+					for q in p:
+						var x: float = (l[k] * q).x * 0.82
+						w = Vector2(minf(w.x, x), maxf(w.y, x))
+		_weite[nm] = w
+	return _weite[nm]
+
+
+const RAND := 144.0      # hier beginnt der Vorhang
+const LUFT := 9.0
+const KLEIN := 0.5       # kleiner spielt Pino nicht
+
+## Pinos Platz im Stück: vor der Nase des Spielers, so groß, wie dort Platz ist. Alles gerechnet, als schaue der Spieler nach rechts. Gibt (x, Größe)
+static func neben(ich: String, x: float, g: float, pinos: String) -> Vector2:
+	var von := x + weite(ich).y * g + LUFT
+	var w := weite(pinos)
+	var b := w.y - maxf(w.x, -95.0)      # ein langer Schwanz darf hinter den Vorhang
+	var gr := clampf((RAND - von) / b, KLEIN, 0.72)
+	return Vector2(von + w.y * gr + maxf(0.0, RAND - von - b * gr) * 0.5, gr)
+
+
+## So weit darf der Spieler nach vorn, damit Pino noch hinpasst
+static func grenze(ich: String, g: float, pinos: String) -> float:
+	var w := weite(pinos)
+	return RAND - LUFT - weite(ich).y * g - (w.y - maxf(w.x, -95.0)) * KLEIN
+
+
+func mit_pino() -> bool:
+	return st.m == "stueck" and (int(st.p[0]) == 0) != (int(st.p[1]) == 0)
 
 
 ## Gedrückt = Maul, Flügel oder Ohren schlagen im Takt. Losgelassen läuft der Schlag noch zu Ende
@@ -477,7 +520,10 @@ func _ich(delta: float) -> void:
 		var w := Input.get_vector("left", "right", "forward", "back") if InputMap.has_action("forward") else Vector2.ZERO
 		ziel += w * delta * 130.0
 	ziel = ziel.clamp(Vector2(-125, -52), Vector2(125, 62))
-	if absf(ziel.x - h.x) > 7.0 and absf(ziel.x - float(h.get("merk", h.x))) > 16.0:  # schaut dahin, wohin es geht
+	if mit_pino():   # jeder hat seine Seite, mit Umdrehen tauschen beide
+		h.zg = minf(h.zg, 1.1)
+		ziel.x = h.r * clampf(h.r * ziel.x, -125.0, grenze(REIHE[int(h.f)], h.zg, STUECKE[int(st.s)][2][int(st.z)][3]))
+	elif absf(ziel.x - h.x) > 7.0 and absf(ziel.x - float(h.get("merk", h.x))) > 16.0:  # schaut dahin, wohin es geht
 		h.r = signf(ziel.x - h.x)
 		h["merk"] = ziel.x
 	h.x = lerpf(h.x, ziel.x, minf(1.0, delta * 10.0))
@@ -537,6 +583,8 @@ func umdrehen() -> void:
 	var i := platz(main._my_id())
 	if i >= 0:
 		hand[i].r = -float(hand[i].r)
+		if mit_pino():
+			ziel.x = -ziel.x
 		hand[i]["merk"] = ziel.x
 
 
@@ -1129,6 +1177,13 @@ func selbsttest() -> Array:
 		for z in s[2]:
 			if s[2].size() != 4 or not z[0] in KULISSEN or not z[2] in REIHE or not z[3] in REIHE or z[2] == z[3]:
 				f.append("schatten: Szene %s" % [z])
+				continue
+			for g in [0.7, 1.1]:   # Pino steht nie im Bild des Spielers
+				var x1 := grenze(z[2], g, z[3])
+				for x in [-125.0, x1]:
+					var o := neben(z[2], x, g, z[3])
+					if x1 < -100.0 or o.x - weite(z[3]).y * o.y < x + weite(z[2]).y * g + 5.0 or o.x - maxf(weite(z[3]).x, -95.0) * o.y > RAND + 1.0:
+						f.append("schatten: %s und %s überdecken sich %s" % [z[2], z[3], o])
 	for i in SITZ.size():   # niemand läuft durch eine Bank
 		var w := _weg(i)
 		for k in 20:
@@ -1209,7 +1264,7 @@ func posen() -> void:
 			await warte.call(0.3)
 			set_process(true)
 			drueckt = false])
-	for s in [[0, 0], [0, 1], [1, 3], [2, 2]]:
+	for s in [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 3], [2, 2]]:
 		main.shot_posen.append(["schatten_stueck_%d_%d" % s, func():
 			main.day_time = 0.8
 			if not spiele:
@@ -1218,6 +1273,7 @@ func posen() -> void:
 			var z: Array = STUECKE[s[0]][2][s[1]]
 			_setzen({"m": "stueck", "s": s[0], "z": s[1], "n": [1, 0], "w": -1})
 			figur_waehlen(REIHE.find(z[2]))
+			hand[0].r = 1.0
 			ziel = Vector2(-48, 14)
 			hand[0].zg = 1.0
 			await warte.call(3.2)
