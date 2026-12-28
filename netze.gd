@@ -24,6 +24,7 @@ const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
 const ECKEN_LADEN := 48000 # Handy hinter dem Ladebild: da ruckelt nichts, und jedes Stück ist später ein Zeichen-Aufruf
 const ECKEN_HANDY := 8000   # Handy mitten im Spiel. Runde 212: 3000 ließ das Hochladen kaum ruckeln, machte aber für immer viele kleine Zeichen-Aufrufe
+const NAH_IMMER := 12.0      # so nah ist auf dem Handy alles da, egal wo im Netz es steht
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
@@ -396,10 +397,10 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	return netz
 
 
-## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+## Handy: statt neun Sichtweiten je Feld nur fünf Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
 func _klasse(weit: float) -> float:
 	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
-	for k in [30.0, 61.0, 120.0]:
+	for k in [30.0, 61.0, 80.0, 120.0]:
 		if w > 0.0 and w <= k:
 			return k
 	return 0.0 if w <= 0.0 else 999.0
@@ -407,7 +408,11 @@ func _klasse(weit: float) -> float:
 
 func _sicht(netz: Netz) -> void:
 	if netz.sicht > 0.0:
-		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, netz.sicht, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+		var weit := netz.sicht
+		if main.mobile:  # Runde 212: gemessen wird bis zur Mitte des Netzes. Am Rand verschwand Kleinkram auf "Flüssig" sonst direkt vor den Füßen
+			var g := netz.mesh.get_aabb().size
+			weit = maxf(weit, Vector2(g.x, g.z).length() * 0.5 + NAH_IMMER)
+		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, weit, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 
 
 ## Handy: andere Grafik-Stufe, andere Sichtweite (main._perf_stufe)
