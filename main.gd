@@ -4,6 +4,7 @@ extends Node3D
 
 const Rauch := preload("res://rauch.gd")
 const VERSION := 212  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -6129,7 +6130,7 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 func _process(delta: float) -> void:
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
 		if mobile:
-			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene))  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_maus_in_ruhe()
@@ -10862,6 +10863,8 @@ func _wieder_da() -> void:
 ## VSync zeichnet im Takt des Bildschirms. Eine Grenze knapp darunter (120 auf 144 Hz) würde jedes sechste Bild doppelt zeigen
 func _fps_grenze(hz: float) -> int:
 	var n := int(cfg.fps)
+	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
+		return mini(n, tempo.gang) if n > 0 else tempo.gang
 	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
 
 
@@ -11083,7 +11086,10 @@ func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
 	var code: String = einladen.mein_code()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
+	var satz: String = "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ..."
+	if einladen.netz == null and code != "" and internet_ip == "":  # der Weg nach draußen geht nur auf, bevor die Welt startet
+		satz = "Dein Code: %s\nEr geht nur im selben WLAN. Für überall: Öffne im Hauptmenü einmal „Freunde“ und starte deine Welt dann neu." % code
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", satz, [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
@@ -11308,7 +11314,7 @@ func _fill_settings() -> void:
 					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
-					_btn(g, "Handy-Test: 40 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
+					_btn(g, "Handy-Test: 50 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
 				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
@@ -13004,6 +13010,9 @@ func _selftest_robust() -> Array:
 	req_hw_post(0, krumm)
 	show_shot(krumm, krumm, 0)
 	funktionen.festwiese.wett.zug_fx(99, true)
+	var krumm_form: Array = KOPIE_FORM.falsch(JSON.parse_string(JSON.stringify(prog)), KOPIE_FORM.FORM)
+	if not krumm_form.is_empty():
+		f.append("robust: Kopie für Freunde passt nicht %s" % [krumm_form])
 	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
 		f.append("robust: krumme Zahl im Spielstand")
 	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
