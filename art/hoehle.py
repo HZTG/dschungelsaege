@@ -7,7 +7,8 @@ _kopf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecken.py"
 exec(_kopf)
 U = lambda *a: random.uniform(*a)
 H = 10.0
-FELS = lin('4a4f86'); FELS2 = lin('343a6b'); FELS3 = lin('5f5a9c'); BODEN = lin('2f3f6e'); BODEN2 = lin('28345f')
+FELS = lin('6a6fae'); FELS2 = lin('535c96'); FELS3 = lin('8a78c0'); BODEN = lin('6673ae'); BODEN2 = lin('58659c'); WANDT = lin('4f8fa0')
+HOLZ = lin('b07a4c'); HOLZ2 = lin('8a5c3a')
 WIESE = lin('4fae7a'); WIESE2 = lin('2f8a70'); SANDH = lin('7f78b8'); NADEL = lin('2fa58c'); NADEL2 = lin('1f7a78'); HOLZL = lin('9a6a8a'); HOLZL2 = lin('6d4a70')
 GT = glut(lin('4ff0c8')); GL = glut(lin('b48bff')); GW = glut(lin('ffc861')); GR = glut(lin('ff8ac0')); GB = glut(lin('7fc4ff')); WEISS = lin('f2ede0'); SCHWARZ = lin('1f1a24')
 PILZROT = lin('d8567a'); PILZBL = lin('5a78d8'); PILZGE = lin('e8a94a')
@@ -68,11 +69,12 @@ def farbe_h(i, m, y):
     ol = NB + 6; ku = lambda a, b: hell(a if random.random() < .6 else b, U(.88, 1.1))
     if i < NB:
         if -4.4 < y < 12.4 and see(m.x, m.y) < -.1: return ku(SANDH, FELS)
-        return ku(WIESE2, WIESE) if -4.4 < y < 12.4 else ku(BODEN, BODEN2)
+        return ku(WIESE2, WIESE) if -4.4 < y < 12.4 else ku(WIESE2, WANDT) if abs(m.x) > mass(y)[0] - 2.2 else ku(SANDH, FELS3) if abs(m.x - math.sin(y * .35)) < 1.4 and y < 23 else ku(BODEN, BODEN2)
     if ol <= i < ol + NB:                # Decke = Wiese der Kopfüberlinge, in der Mitte ihr Trampelpfad
         if y > 24.2 or y < -26: return ku(FELS, FELS2)
         return ku(SANDH, FELS3) if abs(m.x - math.sin(y * .35) * 1.2) < 1.3 and -21 < y < 20 else ku(WIESE, WIESE2)
-    return ku(FELS, FELS2) if (i * 7 + int(y)) % 5 else ku(FELS3, FELS)
+    h_ = m.z / H + random.uniform(-.12, .12)   # Wände: unten moosig türkis, oben violett
+    return ku(WANDT, WIESE2) if h_ < .2 else ku(FELS3, FELS) if h_ > .68 else ku(FELS, FELS2)
 for s in range(5):
     n = neu(10 + s); ys = [GRENZ[s] + 2 * i for i in range((GRENZ[s + 1] - GRENZ[s]) // 2 + 1)]
     for a, b in zip(ys, ys[1:]):
@@ -118,6 +120,10 @@ for s in range(5):
         if -5.5 < y < 13.5 or abs(y - 24) < 1.6: continue
         p = Vector((sg * (w - U(.3, 1.1)), y, 0)); pilz(n, p, U(.4, 1.3), U(.25, .6), (GT, GL, GR, GB)[i % 4], hell(SANDH, 1.3))
         for k in range(2): farn(n, p + Vector((U(-.6, .6), U(-.6, .6), 0)), U(.4, .7), WIESE2)
+    for i in range(int((y1 - y0) / 1.7)):  # Leuchtsteine säumen den Weg zum Ring und zum Tor
+        y = y0 + .8 + i * 1.7
+        if y < -30 or -8 < y < 18 or y > 34: continue
+        for sg in (-1, 1): n.klump((math.sin(y * .35) * (y < 23) + sg * 1.75 + U(-.12, .12), y + U(-.3, .3), .05), U(.1, .17), (GT, GL, GB)[i % 3], .6, .1)
     fertig(n, "HDeko%d" % s)
 def hoch_kopf(k, n):                     # aufrecht gebautes Netz an die Decke hängen
     i = len(n.v); n.v += [Vector((-v.x, v.y, H - v.z)) for v in map(Vector, k.v)]; n.f += [tuple(x + i for x in f) for f in k.f]; n.c += k.c
