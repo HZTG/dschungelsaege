@@ -1,7 +1,7 @@
 extends "res://zielmodul.gd"
 ## Update 162 Leute reden über dich: wer im Camp steht, sagt ab und zu etwas, wenn du vorbeigehst, und brabbelt dabei.
 ## Es geht um das, was ihr wirklich getan habt (Bäume, Kapitel, Entscheidungen, Quatsch-Medaillen, geklaute Mützen). Dazwischen murmeln sie nur vor sich hin.
-## Es gibt nur eine Sprechblase und eine Stimme für alle. Jeder Rechner macht das für sich, nichts geht übers Netz.
+## Es gibt nur eine Sprechblase für alle. Jeder Rechner macht das für sich, nichts geht übers Netz.
 
 const REICH := 8.5
 
@@ -9,7 +9,6 @@ const PAUSE := Vector2(15.0, 28.0)  # Update 213: sie reden öfter mit dir
 const MURMELN := ["Hmm hmm hmmm ...", "Grmbl. Wo ist denn mein Hammer?", "Links, rechts, links ... oder war es andersrum?", "Heute riecht es nach Harz.", "Pfff. Montag.", "La la laaa ...", "Eins, zwei, viele.", "Ich brauche eine Pause von der Pause."]
 
 var blase: Label3D
-var stimme: AudioStreamPlayer3D
 var rest := 0.0
 var warte := 12.0
 var zuletzt := ""
@@ -23,46 +22,9 @@ func bauen() -> void:
 	add_child(halter)
 	blase = fk.blase(halter, 0.0)
 	blase.font_size = 30
-	stimme = AudioStreamPlayer3D.new()
-	stimme.unit_size = 5.0
-	stimme.max_distance = 24.0
-	stimme.stream = main._wav(_brabbeln(), 22050)
-	add_child(stimme)
 
 
-## Kleine Stimme ohne Worte: zehn Silben, jede eine Säge-Welle mit wanderndem Mund (zwei Filter-Berge)
-func _brabbeln() -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 162
-	var ph := 0.0
-	var a := 0.0
-	var b := 0.0
-	var a2 := 0.0
-	var b2 := 0.0
-	for silbe in 10:
-		var lang := rng.randi_range(1900, 3300)
-		var ton := rng.randf_range(115.0, 175.0)
-		var m1 := rng.randf_range(320.0, 780.0)
-		var m2 := rng.randf_range(900.0, 1900.0)
-		var ende := rng.randf_range(0.7, 1.3)
-		for i in lang:
-			var t := float(i) / lang
-			ph = fposmod(ph + ton * lerpf(1.0, ende, t) / 22050.0, 1.0)
-			var q := (ph * 2.0 - 1.0) * sin(t * PI)
-			var f1 := TAU * m1 * lerpf(0.75, 1.15, t) / 22050.0
-			a += f1 * b
-			b += f1 * (q - a - 0.22 * b)
-			var f2 := TAU * m2 / 22050.0
-			a2 += f2 * b2
-			b2 += f2 * (q - a2 - 0.3 * b2)
-			out.append(clampf(b * 0.16 + b2 * 0.07, -0.9, 0.9))
-		for i in rng.randi_range(200, 1500):
-			out.append(0.0)
-	return out
-
-
-## Jemand sagt etwas: Blase über dem Kopf und Gebrabbel
+## Jemand sagt etwas: Blase über dem Kopf (das Gebrabbel dazu kommt aus brabbeln.gd)
 func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
@@ -70,12 +32,9 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	frage = -1
 	sprecher = wer
 	blase.text = text
+	blase.set_meta("wer", wer)  # brabbeln.gd: seine Stimme
 	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
 	blase.visible = true
-	stimme.global_position = blase.global_position
-	stimme.pitch_scale = [0.75, 0.9, 1.1, 1.35, 1.6][absi(hash(str(wer.name))) % 5] * randf_range(0.95, 1.05)
-	stimme.volume_db = -9.0 + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0))
-	stimme.play(randf_range(0.0, 0.5))
 
 
 func _process(delta: float) -> void:
@@ -88,7 +47,6 @@ func _process(delta: float) -> void:
 		blase.modulate.a = clampf(rest * 2.0, 0.0, 1.0)
 		if rest <= 0.0:
 			blase.visible = false
-			stimme.stop()
 		return
 	warte -= delta
 	if warte > 0.0:
@@ -271,8 +229,6 @@ func selbsttest() -> Array:
 	main.stats = alt
 	if GESPRAECH.any(func(g): return g[0].count("%s") != 1 or g[1] == ""):
 		f.append("gerede gespräch")
-	if _brabbeln().size() < 20000:
-		f.append("gerede stumm")
 	return f
 
 

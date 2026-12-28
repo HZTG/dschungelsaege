@@ -8,7 +8,7 @@ extends RefCounted
 const HOLZ_VON := [1, 1, 0, 6, 2, 6, 9, 11, 0, 3, 11, 2, 3, 1, 9, 11, 5, 5, 4, 7, 2, 9, 8, 10, 4, 3, 7, 8, 0]
 ## Tonhöhe je Zone: zwei Zonen mit gleicher Holzart klingen trotzdem verschieden
 const TON_VON := [1.12, 1.0, 1.0, 0.9, 0.92, 1.12, 0.88, 1.08, 1.14, 1.06, 0.94, 1.1, 0.86, 0.82, 1.0, 0.8, 0.9, 1.1, 1.0, 1.0, 1.24, 1.16, 1.12, 1.0, 1.16, 0.74, 0.8, 0.8, 1.2]
-const VARIANTEN := 3
+const VARIANTEN := 5
 # [Moden [Hz, Abklingzeit s, Stärke] ..., Rauschen [Stärke, Abklingzeit, Tiefpass 0..1], Bums [Hz an, Hz aus, Abklingzeit, Stärke]]
 # static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
 static var HOLZ := [
@@ -45,7 +45,7 @@ static func alle(rate: int) -> Dictionary:
 	var d := {}
 	for a in HOLZ.size():
 		for v in VARIANTEN:
-			d["hk_holz_%d_%d" % [a, v]] = [klopf(rng, rate, 0.3, HOLZ[a], 1.0 + (v - 1) * 0.035, 0.62), rate, false]
+			d["hk_holz_%d_%d" % [a, v]] = [klopf(rng, rate, 0.3, HOLZ[a], 1.0 + (v - 2) * 0.03, 0.62), rate, false]
 	for a in AXT.size():
 		d["hk_axt_%d" % a] = [klopf(rng, rate, 0.34, AXT[a], 1.0, 0.42), rate, false]
 	d["hk_kern"] = [_kern(rng, rate), rate, false]
