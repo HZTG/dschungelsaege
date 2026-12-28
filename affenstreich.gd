@@ -115,7 +115,7 @@ func bart_fx(id: int, dran: bool) -> void:
 	baerte[id] = null
 	if headless:
 		return
-	baerte[id] = neu("SchnurrBart", Vector3(0, 0.1, -0.26), p.head)
+	baerte[id] = neu("SchnurrBart", Vector3(0, -0.075, -0.375), p.head, 0.0, 1.2)
 	ton("kicher", p.global_position, -6.0, 1.3)
 	if id == ich_id():
 		main.notify_local("Guten Morgen! Affen haben dir im Schlaf einen Schnurrbart angemalt. Am Angelteich oder am Waschbach geht er ab.")

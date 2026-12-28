@@ -53,7 +53,7 @@ func bauen() -> void:
 	fk.verstecken(self)
 	neu("TukanPost")
 	fk.kollision(node, [[Vector3(0.75, 1.0, 0.9), Vector3(0, 0.5, 0.15)]])
-	fk.schild(node, "TUKAN-POST", Vector3(0, 0.92, -0.145), 30, Color(0.35, 0.18, 0.08))
+	fk.schild(node, "TUKAN-POST", Vector3(0, 0.92, -0.145), 30, Color(1, 0.83, 0.35))
 	if headless:
 		return
 	paule = figur("tukan", node, STANGE)

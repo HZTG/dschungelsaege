@@ -232,7 +232,7 @@ func _spiel() -> Array:
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]
 	if _eigene_kamera():  # am Steuer rutschte die Kamera damit in die eigene Figur
 		l.pop_back()
-	if m.players_node.get_child_count() > 1:  # Update 216: zeigen und kurze Sprüche, sobald Freunde da sind
+	if m.players_node.get_child_count() > 1 or m.funktionen.zeigen.alle:  # Update 216 (alle: Prüfbilder): zeigen und kurze Sprüche, sobald Freunde da sind
 		l.append(_k("rufen", "ro", _oben(5), 36, "Rufen", "f_sprechen", {"tu": rufen_auf}))
 	l[0]["hell"] = m.local_player.weiter
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
