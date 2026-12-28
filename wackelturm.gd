@@ -12,7 +12,7 @@ const HALB := 0.5                  # so weit darf der Schwerpunkt neben der Mitt
 const SCHWUNG := 0.62              # so weit schwingt der Kran
 const WARTE_S := 9.0
 const ZUG_S := 12.0
-const LEUTE := ["Opa Ewald", "Bäckerin Berta"]
+const LEUTE := ["Opa Ewald", "Fischer Fiete"]
 const SATZ_LEUTE := ["Ganz ruhig ...", "Das hält. Glaube ich.", "Nicht pusten!", "So macht man das!"]
 
 var phase := ""                    # "", "warte", "zug", "faellt", "kippt"
@@ -361,7 +361,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var creme := Color(1, 0.95, 0.84)
 	if phase == "warte":
 		schrift(c, tr("Gleich geht es los! Wer macht noch mit?"), Vector2(0, 46), 24, gold, g.x, m)
-		schrift(c, ", ".join(spieler.map(func(x): return main.SPRACHE.verdecken(str(x[1])))), Vector2(0, 82), 20, creme, g.x, m)
+		schrift(c, ", ".join(spieler.map(func(x): return tr(str(x[1])) if int(x[0]) < 0 else main.SPRACHE.verdecken(str(x[1])))), Vector2(0, 82), 20, creme, g.x, m)
 		schrift(c, tr("Noch einmal tippen startet sofort.") if main.mobile else tr("Noch einmal [E] startet sofort."), Vector2(0, 114), 17, creme, g.x, m)
 		return
 	var ich := taste() != ""
@@ -377,7 +377,9 @@ func target(_p: Vector3) -> Array:
 	return ["turm"] if node and node.visible and phase in ["", "warte"] and fk.schaut(wo(Vector3(0, 0.6, 0)), 4.6, 0.7) else []
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "takt":
+		return ""
 	if phase == "":
 		return "[E] Wackelturm spielen"
 	return "[E] Sofort anfangen" if spieler.any(func(x): return int(x[0]) == ich_id()) else "[E] Beim Wackelturm mitspielen"

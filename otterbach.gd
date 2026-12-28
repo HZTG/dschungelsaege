@@ -308,7 +308,8 @@ func posen() -> void:
 		await get_tree().create_timer(0.9).timeout])
 	main.shot_posen.append(["otterbach_fahrt", func():
 		main._pose(wo(LEITER), wo(Vector3(0, 0.3, 0)), 0.0)
-		main.local_player.first_person = false
+		bildkamera(wo(Vector3(-2.0, 4.6, -8.5)), wo(Vector3(-2.5, 1.6, 0)))
 		rutsch_fx(ich_id())
 		await get_tree().create_timer(3.3).timeout])
 	main.shot_posen.append(["otterbach_platsch", func(): await get_tree().create_timer(1.6).timeout])
+	main.shot_posen.append(["otterbach_ende", func(): bildkamera(Vector3.ZERO, Vector3.ZERO, true)])

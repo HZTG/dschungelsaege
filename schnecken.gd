@@ -254,7 +254,7 @@ func weg_fx(w: PackedFloat32Array, z: PackedByteArray) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func satz_fx(i: int, wer: int) -> void:
-	satz = tr(SPRUCH[clampi(i, 0, SPRUCH.size() - 1)]) % NAMEN[clampi(wer, 0, 3)]
+	satz = tr(SPRUCH[clampi(i, 0, SPRUCH.size() - 1)]) % tr(NAMEN[clampi(wer, 0, 3)])
 
 
 @rpc("authority", "call_local", "reliable")
@@ -272,7 +272,7 @@ func ziel_fx(i: int) -> void:
 	phase = "ziel"
 	uhr = 0.0
 	sieger = i
-	satz = tr("%s gewinnt! Mit einem Wimpernschlag Vorsprung!") % NAMEN[i]
+	satz = tr("%s gewinnt! Mit einem Wimpernschlag Vorsprung!") % tr(NAMEN[i])
 	if headless:
 		return
 	ton("applaus", node.global_position, 0.0)
@@ -336,7 +336,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var m := HORIZONTAL_ALIGNMENT_CENTER
 	var gold := Color(1, 0.84, 0.35)
 	var creme := Color(1, 0.95, 0.84)
-	var meine: String = NAMEN[int(wahl[ich_id()])]
+	var meine := tr(NAMEN[int(wahl[ich_id()])])
 	if phase == "wahl":
 		schrift(c, tr("Deine Schnecke: %s") % meine, Vector2(0, 44), 26, gold, g.x, m)
 		schrift(c, tr("Noch einmal tippen: andere Schnecke. Start in %d Sekunden.") % maxi(0, ceili(WAHL_S - uhr)) if main.mobile else tr("Noch einmal [E]: andere Schnecke. Start in %d Sekunden.") % maxi(0, ceili(WAHL_S - uhr)), Vector2(0, 88), 19, creme, g.x, m)
@@ -357,7 +357,9 @@ func target(_p: Vector3) -> Array:
 	return ["schnecke"] if node and node.visible and phase in ["", "wahl"] and (fk.schaut(wo(Vector3(-2.6, 0.4, BAHN_Z)), 4.5, 0.75) or fk.schaut(wo(Vector3(0, 0.4, BAHN_Z)), 4.5, 0.75)) else []
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "takt":
+		return ""
 	return "[E] Andere Schnecke nehmen" if wahl.has(ich_id()) else "[E] Schnecke aussuchen und mitrennen"
 
 

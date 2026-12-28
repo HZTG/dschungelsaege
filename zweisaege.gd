@@ -340,12 +340,15 @@ func target(_p: Vector3) -> Array:
 	return ["saege", b] if fk.schaut(m + ran + Vector3(0, 1.3, 0), 5.0, 0.6) else []
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "takt":
+		return ""
 	return "[E] Das andere Ende der Säge nehmen" if phase == "warte" else "[E] Säge für zwei ansetzen"
 
 
 func use(t: Array) -> void:
-	req_ran.rpc_id(1, t[1])
+	if t.size() > 1:
+		req_ran.rpc_id(1, t[1])
 
 
 func selbsttest() -> Array:
@@ -400,8 +403,6 @@ func posen() -> void:
 				idx = i
 				break
 		var o := _plaetze(main.tree_info(idx), main.tree_pos(idx) + Vector3(3, 0, 0), idx)
-		main.local_player.set_meta("front", false)
-		main.local_player.remove_meta("front")
 		var quer := ((o[0] + o[1]) * 0.5 - main.tree_pos(idx) as Vector3).normalized()
 		main._pose((o[0] + o[1]) * 0.5 + quer * 2.0, main.tree_pos(idx), 0.0)
 		warte_fx(idx, ich_id(), o[0], o[1], main.tree_pos(idx), main.tree_r(idx))
@@ -409,4 +410,10 @@ func posen() -> void:
 		uhr = VOR_S + TAKT * 4.0
 		gut = 4
 		await get_tree().create_timer(0.9).timeout])
-	main.shot_posen.append(["zweisaege_nah", func(): await get_tree().create_timer(1.1).timeout])
+	main.shot_posen.append(["zweisaege_nah", func():
+		main.local_player.global_position = orte[0]
+		var d := (orte[1] - orte[0] as Vector3).normalized()
+		var q := (((orte[0] + orte[1]) * 0.5 - mitte) as Vector3).normalized()
+		bildkamera((orte[0] + orte[1]) * 0.5 + q * 5.0 - d * 0.8 + Vector3(0, 2.0, 0), mitte + Vector3(0, 0.9, 0))
+		await get_tree().create_timer(1.1).timeout])
+	main.shot_posen.append(["zweisaege_ende", func(): bildkamera(Vector3.ZERO, Vector3.ZERO, true)])

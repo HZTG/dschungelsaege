@@ -230,5 +230,8 @@ func posen() -> void:
 		rad.visible = true])
 	main.shot_posen.append(["zeigen_ruf", func():
 		_zu()
+		var q: Vector3 = main.local_player.global_position
+		bildkamera(q + Vector3(2.2, 2.0, -2.6), q + Vector3(0, 1.4, 0))
 		main.emote_fx(ich_id(), nummer(main, "Hilfe!"))
 		await get_tree().create_timer(0.6).timeout])
+	main.shot_posen.append(["zeigen_ende", func(): bildkamera(Vector3.ZERO, Vector3.ZERO, true)])
