@@ -433,8 +433,9 @@ func _knopf_sb(art: String, zustand: String) -> StyleBox:
 	var sb: StyleBox = HOLZ.new()
 	var tief: bool = zustand.contains("pressed") or zustand == "disabled"
 	sb.teil = "tief" if tief else "knopf"
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
+	var seite := 20.0 if zustand == "disabled" else 18.0  # der breiteste Zustand bestimmt die Breite: so hat die Schrift etwas Luft, bei krummer Größe fehlte sonst der letzte Buchstabe
+	sb.content_margin_left = seite
+	sb.content_margin_right = seite
 	var mm := 15.0 if main.mobile else 9.0  # Finger brauchen mehr Fläche als ein Mauszeiger
 	sb.content_margin_top = mm + 3.0 if tief else mm - 2.0  # die Schrift sinkt mit dem Brett
 	sb.content_margin_bottom = mm - 1.0 if tief else mm + 4.0
@@ -444,11 +445,12 @@ func _knopf_sb(art: String, zustand: String) -> StyleBox:
 
 ## Brett in eigener Farbe für alle Zustände eines Knopfs (Reiter am Upgrade-Baum, bemalte Knöpfe)
 func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
-	for z in ["normal", "hover", "pressed", "hover_pressed"]:
+	for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sb: StyleBox = theme.get_stylebox(z, "Button").duplicate()
-		sb.farbe = _hell(farbe, z)
-		sb.content_margin_left = rand
-		sb.content_margin_right = rand
+		if z != "disabled":
+			sb.farbe = _hell(farbe, z)
+		sb.content_margin_left = rand + 2.0 * float(z == "disabled")
+		sb.content_margin_right = sb.content_margin_left
 		b.add_theme_stylebox_override(z, sb)
 	if farbe.get_luminance() > 0.62:  # auf hellem Holz wäre die helle Schrift kaum zu lesen
 		_dunkle_schrift(b)
