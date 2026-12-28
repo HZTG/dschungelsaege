@@ -515,6 +515,7 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 		main.local_player.position = o + Vector3(0, 0.3, -9)
 		for alt in main.get_tree().get_nodes_in_group("lebt"):
 			alt.queue_free()
+		main.shot_freeze = true  # sonst springen sie zurück in ihre Zone
 		var i := 0
 		for k in [0, 1, 2, 7]:
 			var m: Dictionary = main.monkeys[k]
