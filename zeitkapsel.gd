@@ -231,7 +231,7 @@ func fill() -> void:
 	g.knopf(v, "Vergraben", true, func():
 		req_vergraben.rpc_id(1, item, text)
 		text = ""
-		main.close_overlay())
+		main.close_overlay()).theme_type_variation = "LosKnopf"
 
 
 func _fill_fund(g: Node, body: VBoxContainer) -> void:

@@ -419,12 +419,22 @@ func _start(v: VBoxContainer) -> void:
 	var gl := _text(geld, main.fmt(main.money), 28, INK, true, false)
 	gl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var geht: int = main.raten.moeglich()
-	_knopf(v, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
 	var frei: int = main.pstat_free(main._my_id())  # Update 196
+	var oben: Node = v
+	if main.mobile and frei > 0:  # beide nebeneinander: mit Knöpfen in Fingergröße passt sonst die letzte Reihe nicht auf die Tafel
+		oben = HBoxContainer.new()
+		oben.add_theme_constant_override("separation", 12)
+		v.add_child(oben)
+	_knopf(oben, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
 	if frei > 0:
-		_knopf(v, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
+		_knopf(oben, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
 			main.inv_tab = 1
 			main.open_overlay("inventar"))
+	if oben != v:
+		for b: Button in oben.get_children():
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.add_theme_font_size_override("font_size", 25)
+			b.custom_minimum_size.x = 100
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)
