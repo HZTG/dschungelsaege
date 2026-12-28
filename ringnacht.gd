@@ -217,8 +217,12 @@ func posen() -> void:
 			main._pose(o + Vector3(0, float(b[1]) - 1.6, 0), o + Vector3(cos(a), 0.3, sin(a)) * 9.0, -0.1)
 			main.zonen.sofort(o)
 			await get_tree().create_timer(7.0).timeout
-			klang_fx(stumpf_nah(o), 0)
-			await get_tree().create_timer(0.7).timeout])
+			var st := stumpf_nah(o)
+			if b[0] == "ringnacht_oben":  # von oben auf die Jahresringe
+				var weg: Vector3 = (o - main.tree_pos(st)).normalized()
+				main._pose(main.tree_pos(st) + weg * 3.6 + Vector3(0, 2.0, 0), main.tree_pos(st), -0.75)
+			klang_fx(st, 0)
+			await get_tree().create_timer(0.35 if b[0] == "ringnacht_oben" else 0.7).timeout])
 
 
 func stumpf_nah(o: Vector3) -> int:
