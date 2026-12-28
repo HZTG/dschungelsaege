@@ -88,26 +88,50 @@ func _ding(i: int, mesh: String, pos: Vector3, aus: Vector3, gr := 1.0) -> MeshI
 	return m
 
 
-## Wie weit außen die Rinde in dieser Höhe wirklich ist: tree_r ist nur das Maß am Boden, Brettwurzeln und Knorren stehen weiter vor
-func rinde(i: int, seite: Vector3, y: float) -> float:
+## Wo die Rinde in dieser Höhe wirklich ist: [Abstand zur Mitte, wohin sie schaut]. tree_r ist nur das Maß am Boden, Knorren stehen weiter vor
+func _rinde(i: int, seite: Vector3, y: float) -> Array:
 	var teile: Array = main.tree_teile(i)
-	var r: float = main.tree_r(i)
+	var gut := [main.tree_r(i), seite]
 	if teile.is_empty():
-		return r
+		return gut
 	var form: String = teile[0][0]
 	if not _netze.has(form):
 		_netze[form] = main.baum_mesh[form].get_faces()
-	var inv: Transform3D = (teile[0][1] as Transform3D).affine_inverse()
+	var lage: Transform3D = teile[0][1]
+	var inv := lage.affine_inverse()
 	var mitte: Vector3 = main.tree_pos(i) + Vector3(0, y, 0)
-	var von: Vector3 = inv * (mitte + seite * r * 3.0)
+	var von: Vector3 = inv * (mitte + seite * float(gut[0]) * 3.0)
 	var ziel: Vector3 = inv * mitte
 	var ecken: PackedVector3Array = _netze[form]
 	var aussen := 0.0
 	for k in range(0, ecken.size() - 2, 3):  # shortcut: alle Dreiecke, das passiert nur einmal je Überraschung
 		var t: Variant = Geometry3D.segment_intersects_triangle(von, ziel, ecken[k], ecken[k + 1], ecken[k + 2])
-		if t != null:
-			aussen = maxf(aussen, (teile[0][1] * (t as Vector3) - mitte).length())
-	return aussen if aussen > 0.0 else r
+		if t == null:
+			continue
+		var weit: float = (lage * (t as Vector3) - mitte).length()
+		if weit > aussen:
+			aussen = weit
+			var quer: Vector3 = main._flat((lage.basis * (ecken[k + 1] - ecken[k])).cross(lage.basis * (ecken[k + 2] - ecken[k])))
+			quer = quer.normalized() if quer.length() > 0.0001 else seite
+			gut = [weit, quer if quer.dot(seite) > 0.0 else -quer]
+	return gut
+
+
+func rinde(i: int, seite: Vector3, y: float) -> float:
+	return _rinde(i, seite, y)[0]
+
+
+## Die Seite neben der Kerbe, die dem Spieler am meisten zugewandt ist: am kantigen Stamm säße ein Gesicht sonst um die Ecke
+func _seite(i: int, aus: Vector3, z: int) -> Vector3:
+	var best := aus
+	var wert := -9.0
+	for w in [0.6, -0.6, 0.4, -0.4]:
+		var s := aus.rotated(Vector3.UP, w if z % 2 == 0 else -w)
+		var v: float = (_rinde(i, s, 1.8)[1] as Vector3).dot(aus)
+		if v > wert + 0.05:
+			wert = v
+			best = s
+	return best
 
 
 func _sagen(m: Node3D, h: float, text: String, sek := 2.6) -> void:
@@ -121,7 +145,8 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 	var tp: Vector3 = main.tree_pos(i)
 	var r: float = main.tree_r(i)
 	var h: float = main.tree_h(i)
-	var seite := aus.rotated(Vector3.UP, 0.75 if z % 2 == 0 else -0.75)  # neben der Kerbe
+	var seite := _seite(i, aus, z)
+	var vor: Vector3 = _rinde(i, seite, 1.8)[1]
 	var rand := tp + seite * r * 0.97
 	var an := func(y: float) -> Vector3: return tp + seite * (rinde(i, seite, y) + 0.03) + Vector3(0, y, 0)
 	var L: Node = fk.letzter
@@ -142,8 +167,8 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_callback(m.queue_free)
 		"tuer":  # im Stamm geht eine Tür auf
 			var o: Vector3 = an.call(1.0)
-			var t := _ding(i, "HwTuer", o - seite * 0.02, seite, 0.05)
-			var maus := _ding(i, "HwMaus", o - seite * 0.35, seite, 0.9)
+			var t := _ding(i, "HwTuer", o - seite * 0.02, vor, 0.05)
+			var maus := _ding(i, "HwMaus", o - seite * 0.35, vor, 0.9)
 			maus.visible = false
 			var angel := Node3D.new()
 			t.add_child(angel)
@@ -170,7 +195,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(t, "scale", Vector3.ONE * 0.03, 0.25)
 			tw.tween_callback(t.queue_free)
 		"niesen":
-			var m := _ding(i, "HwMund", an.call(2.0), seite, 0.6)
+			var m := _ding(i, "HwMund", an.call(2.0), vor, 0.6)
 			_sagen(m, 0.7, "Haaa ... haaa ...", 1.0)
 			var tw := m.create_tween()
 			tw.tween_property(m, "scale", Vector3.ONE * 1.6, 1.1)
@@ -189,7 +214,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(m, "scale", Vector3.ONE * 0.03, 0.2)
 			tw.tween_callback(m.queue_free)
 		"kichern":
-			var m := _ding(i, "HwSchlaf", an.call(2.0), seite, 1.6)
+			var m := _ding(i, "HwSchlaf", an.call(2.0), vor, 1.6)
 			main.play_sfx("kicher", rand, 1.0, 0.75)
 			_sagen(m, 0.9, "Hihihi! Da bin ich kitzelig!", 2.4)
 			for k in 4:
@@ -255,8 +280,8 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			main.hg.federn(i)
 			main.float_text(o + Vector3(0, 0.9, 0), "DONG!", Color(1.0, 0.85, 0.4), 72)
 		"gaehnen":
-			var m := _ding(i, "HwSchlaf", an.call(2.0), seite, 1.6)
-			var mund := _ding(i, "HwMund", an.call(1.75), seite, 0.2)
+			var m := _ding(i, "HwSchlaf", an.call(2.0), vor, 1.6)
+			var mund := _ding(i, "HwMund", an.call(1.75), vor, 0.2)
 			main.play_sfx("creak", rand, 0.0, 0.5)
 			var tw := mund.create_tween()
 			tw.tween_property(mund, "scale", Vector3.ONE * 1.5, 0.8)
@@ -371,7 +396,8 @@ func posen() -> void:
 					best = i
 			var tp: Vector3 = main.tree_pos(best)
 			var aus: Vector3 = (o - tp).normalized()
-			main._pose(tp + aus * (main.tree_r(best) + 3.4), tp + aus.rotated(Vector3.UP, 0.75) * main.tree_r(best), 0.02)
+			main._pose(tp + aus * (main.tree_r(best) + 3.4), tp, 0.08)
 			await get_tree().create_timer(0.8).timeout
-			wunder_fx(best, n, 1, aus, 0)
-			await get_tree().create_timer([1.6, 1.6, 0.9, 0.9, 2.2, 1.2, 1.6, 1.3, 0.2, 1.3, 1.0, 1.4, 0.8][n]).timeout])
+			var soll: float = [1.6, 1.6, 0.9, 0.9, 2.2, 1.2, 1.6, 1.3, 0.3, 1.3, 1.0, 1.4, 0.8][n]  # nach der Pose wartet main noch 1,2 s bis zum Bild
+			fk.letzter._in(maxf(0.01, 1.2 - soll), wunder_fx.bind(best, n, 1, aus, 0))
+			await get_tree().create_timer(maxf(0.01, soll - 1.2)).timeout])

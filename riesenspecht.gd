@@ -296,6 +296,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	fk.kapitel.set_process(false)   # sonst feiert jedes Bild erst ein Kapitel
 	var hin := func(z: float):
 		main.unlocked_zone = maxi(main.unlocked_zone, 4)
 		main.day_time = 0.42
@@ -306,17 +307,23 @@ func posen() -> void:
 		main._pose(o, o + zu * 5.0, 0.55)
 		main.zonen.sofort(o)
 		await get_tree().create_timer(2.0).timeout
+	var hinsehen := func():  # nach der Pose wartet main noch 1,2 s bis zum Bild
+		for i in 4:
+			await get_tree().create_timer(0.2).timeout
+			var lp = main.local_player
+			var zu: Vector3 = n.global_position - lp.cam.global_position
+			lp.yaw = atan2(-zu.x, -zu.z)
+			lp.pitch = atan2(zu.y, main._flat(zu).length()) - 0.1
 	main.shot_posen.append(["specht_fruechte", func():
 		await hin.call(120.0)
 		main.local_player.pitch = 0.05
 		gefallen = {}
-		_fruechte()
-		await get_tree().create_timer(1.15).timeout])
+		_fruechte()])
 	main.shot_posen.append(["specht_flug", func():
 		await hin.call(120.0)
 		los_fx(0)
-		t = FLUG * 0.56
-		await get_tree().create_timer(0.25).timeout])
+		t = FLUG * 0.5
+		hinsehen.call()])
 	main.shot_posen.append(["specht_baum", func():
 		main.unlocked_zone = main.MAX_ZONE
 		var m: Vector3 = main._flat(main.mega_pos())
@@ -327,6 +334,6 @@ func posen() -> void:
 		main.zonen.sofort(m)
 		await get_tree().create_timer(2.0).timeout
 		los_fx(0)
-		t = KLOPF_AB + 2.8
+		t = KLOPF_AB + 2.2
 		schlag = 4
-		await get_tree().create_timer(0.55).timeout])
+		hinsehen.call()])

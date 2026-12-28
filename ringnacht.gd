@@ -71,13 +71,13 @@ func _process(delta: float) -> void:
 			req_klang.rpc_id(1, i)
 
 
-## Der Stumpf, an dem p steht (-1 = keiner)
+## Der Stumpf, an dem p steht (-1 = keiner). Zustand 2 ist ganz weg, da ist kein Stumpf
 func stumpf_bei(p: Vector3) -> int:
 	var c := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if main.t_state[i] != 0 and main._flat(p).distance_to(main.tree_pos(i)) < main.tree_r(i) + 1.3:
+				if main.t_state[i] == 1 and main._flat(p).distance_to(main.tree_pos(i)) < main.tree_r(i) + 1.3:
 					return i
 	return -1
 
@@ -86,7 +86,7 @@ func stumpf_bei(p: Vector3) -> int:
 func req_klang(i: int) -> void:
 	var s: int = main._sender()
 	var p = main._player(s)
-	if not multiplayer.is_server() or p == null or not an() or i < 0 or i >= main.t_state.size() or main.t_state[i] == 0 or main._flat(p.global_position).distance_to(main.tree_pos(i)) > main.tree_r(i) + 4.0:
+	if not multiplayer.is_server() or p == null or not an() or i < 0 or i >= main.t_state.size() or main.t_state[i] != 1 or main._flat(p.global_position).distance_to(main.tree_pos(i)) > main.tree_r(i) + 4.0:
 		return
 	var d: Dictionary = klang.get_or_add(s, {})
 	if d.has(i):
@@ -221,14 +221,13 @@ func posen() -> void:
 			if b[0] == "ringnacht_oben":  # von oben auf die Jahresringe
 				var weg: Vector3 = (o - main.tree_pos(st)).normalized()
 				main._pose(main.tree_pos(st) + weg * (main.tree_r(st) + 1.7), main.tree_pos(st), -0.6)
-			klang_fx(st, 0)
-			await get_tree().create_timer(0.35 if b[0] == "ringnacht_oben" else 0.7).timeout])
+			fk.letzter._in(0.7, klang_fx.bind(st, 0))])  # nach der Pose wartet main noch 1,2 s bis zum Bild
 
 
 func stumpf_nah(o: Vector3) -> int:
 	var best := 0
 	for c in main.chunk_trees.values():
 		for i in c:
-			if main.t_state[i] != 0 and main.tree_pos(i).distance_squared_to(o) < main.tree_pos(best).distance_squared_to(o):
+			if main.t_state[i] == 1 and main.tree_pos(i).distance_squared_to(o) < main.tree_pos(best).distance_squared_to(o):
 				best = i
 	return best

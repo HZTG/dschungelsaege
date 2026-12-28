@@ -413,6 +413,4 @@ func posen() -> void:
 			await get_tree().create_timer(main.fall_time(best) + 1.0).timeout
 			var mitte: Vector3 = main.tree_pos(best) + quer * main.tree_h(best) * 0.55
 			main._pose(mitte - zu * 8.0, mitte, -0.02)
-			await get_tree().create_timer(0.5).timeout
-			zeigen(ABSCHIED[z], best, quer, true, 0)
-			await get_tree().create_timer(0.9).timeout])
+			_in(0.35, zeigen.bind(ABSCHIED[z], best, quer, true, 0))])  # nach der Pose wartet main noch 1,2 s bis zum Bild
