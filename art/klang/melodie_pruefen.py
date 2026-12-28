@@ -65,7 +65,7 @@ def spiel_melodien():
         if f.endswith("waldzonen.gd"):
             continue
         s = open(f, encoding="utf-8").read()
-        for i, (name, werte) in enumerate(re.findall(r"const ([A-Z_]*(?:LIED|MELODIE|TOENE|LAUF|MOTIV)[A-Z_]*) *:?=\s*(\[[-\d., ]+\])", s)):
+        for i, (name, werte) in enumerate(re.findall(r"(?:const|static var) ([A-Z_]*(?:LIED|MELODIE|TOENE|LAUF|MOTIV)[A-Z_]*) *:?=\s*(\[[-\d., ]+\])", s)):
             w = eval(werte)
             if len(w) < 6:
                 continue

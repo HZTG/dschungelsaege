@@ -1325,7 +1325,7 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
-	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele):
+	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele or main.funktionen.viersaiten.wer):
 		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet

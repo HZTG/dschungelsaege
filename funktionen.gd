@@ -81,6 +81,13 @@ var trudeband: Node        # Update 198: Schildkröte Trude trägt der Band die 
 var konzertschau: Node     # Update 198: jedes Konzert ist anders, Vorgruppe aus dem Wald
 var waldlieder: Node       # Update 198: Lieder aus dem Wald für die Band
 var bandbuch: Node         # Runde 207: Band-Buch mit allen Liedern, Sternen und Schmuck
+var bandkampf: Node      # Runde 215: zusammen oder gegeneinander, das Publikum entscheidet
+var autogramm: Node      # Runde 215: nach dem Konzert Pfoten stempeln
+var viersaiten: Node     # Runde 215: vier Saiten zum Spielen, auch im Wald
+var inselkonzert: Node   # Runde 215: sieben Laternen, dann kommt die ganze Insel zum Konzert
+var vogelband: Node      # Runde 215: die Goldschnäbel, eine eingebildete Vogelband im Wald
+var strassenmusik: Node  # Runde 215: im Wald spielen, wer vorbeikommt, bleibt stehen
+var goldplatten: Node    # Runde 215: Goldene Schallplatten im eigenen Haus
 var banddschungel: Node    # Runde 210: zwölf scheue Tiere hören am Rand vom Konzertsaal zu
 var bandwahl: Node         # Runde 207: Noch einmal, Aussuchen oder Überraschung nach jedem Lied
 var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
@@ -213,7 +220,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
+const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
 const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
@@ -235,10 +242,10 @@ func _ready() -> void:
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["fotowett", "res://fotowett.gd", "Fotowett"], ["flagge", "res://flagge.gd", "Flagge"], ["kuerbisball", "res://kuerbisball.gd", "Kuerbisball"],
 			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
-			["fern_mammut", "res://fern_mammut.gd", "FernMomoLogik"], ["fern_popcorn", "res://fern_popcorn.gd", "FernPopcornLogik"], ["fern_pilz", "res://fern_pilz.gd", "FernHatschiLogik"], ["fern_schafe", "res://fern_schafe.gd", "FernSchafeLogik"], ["fern_kranich", "res://fern_kranich.gd", "FernKranichLogik"],
+			["fern_mammut", "res://fern_mammut.gd", "FernMomoLogik"], ["fern_popcorn", "res://fern_popcorn.gd", "FernPopcornLogik"], ["fern_pilz", "res://fern_pilz.gd", "FernHatschiLogik"], ["fern_schafe", "res://fern_schafe.gd", "FernSchafeLogik"], ["fern_kranich", "res://fern_kranich.gd", "FernKranichLogik"], ["vogelband", "res://vogelband.gd", "VogelBand"], ["inselkonzert", "res://inselkonzert.gd", "InselKonzert"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
-			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["bandhut", "res://bandhut.gd", "BandHut"], ["tanzboden", "res://tanzboden.gd", "Tanzboden"], ["wunschabend", "res://wunschabend.gd", "WunschAbend"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"], ["bandwahl", "res://bandwahl.gd", "BandWahl"], ["bandbuch", "res://bandbuch.gd", "BandBuch"], ["banddschungel", "res://banddschungel.gd", "BandDschungel"],
+			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["bandhut", "res://bandhut.gd", "BandHut"], ["tanzboden", "res://tanzboden.gd", "Tanzboden"], ["wunschabend", "res://wunschabend.gd", "WunschAbend"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"], ["bandwahl", "res://bandwahl.gd", "BandWahl"], ["bandbuch", "res://bandbuch.gd", "BandBuch"], ["goldplatten", "res://goldplatten.gd", "GoldPlatten"], ["bandkampf", "res://bandkampf.gd", "BandKampf"], ["autogramm", "res://autogramm.gd", "AutogrammStunde"], ["viersaiten", "res://viersaiten.gd", "VierSaiten"], ["strassenmusik", "res://strassenmusik.gd", "StrassenMusik"], ["banddschungel", "res://banddschungel.gd", "BandDschungel"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"], ["aufgaben", "res://aufgaben.gd", "AufgabenFenster"],
 			["wildtiere", "res://wildtiere.gd", "WildTiere"], ["affenwurf", "res://affenwurf.gd", "AffenWurf"], ["wackelturm", "res://wackelturm.gd", "WackelTurm"], ["tukanpost", "res://tukanpost.gd", "TukanPost"], ["schnecken", "res://schnecken.gd", "SchneckenRennen"], ["otterbach", "res://otterbach.gd", "OtterBach"], ["zweisaege", "res://zweisaege.gd", "ZweiSaege"], ["fotoraetsel", "res://fotoraetsel.gd", "FotoRaetsel"], ["kapimehr", "res://kapimehr.gd", "KapiKarren"], ["affenstreich", "res://affenstreich.gd", "AffenStreich"], ["zeigen", "res://zeigen.gd", "Zeigen"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["sammelbuch", "res://sammelbuch.gd", "Sammelbuch"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
@@ -447,6 +454,13 @@ const SPASS_TIPPS := [
 	["stiefel", "Tipp: In jeder Zone hüpft irgendwo ein einzelner Stiefel. Zusammen erzählen sie eine Geschichte."],
 	["stiefel", "Tipp: Hörst du es neben dem Weg klopfen? Vielleicht ist es einer von Tildas Stiefeln."],
 	["riesenspecht", "Tipp: Rumpelt es und die Bäume zittern? Dann klopft der Riesenspecht an den Mega-Baum, und neben dir fallen Früchte herunter."],
+	["bandheld", "Tipp: Mitten im Lied kommen ein paar Takte lang keine Scheiben. Dann spielst du, was du willst, und alles klingt gut."],
+	["konzert", "Tipp: Nach einem großen Konzert wollen die Leute Autogramme. Stell dich an den Tisch und stemple ihnen die Pfote."],
+	["inselkonzert", "Tipp: Die große Insel-Tafel im Camp zeigt sieben Laternen. Brennen alle, kommt die ganze Insel zu eurem Konzert."],
+	["vogelband", "Tipp: In Zone 7 steht die Bühne der Goldschnäbel. Sie halten sich für die beste Band der Welt. Spiel gegen sie, dann werdet ihr Freunde!"],
+	["strassenmusik", "Tipp: Nimm deine Gitarre im Wald in die Hand und klapp den Koffer auf. Spielst du im Takt, bleibt stehen, wer vorbeikommt."],
+	["bandkampf", "Tipp: Steht ihr zu zweit vor der Bühne, könnt ihr zusammen oder gegeneinander spielen. Am Ende hebt das Publikum die Kellen und entscheidet."],
+	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus, und du kannst sie anhören."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
@@ -894,6 +908,7 @@ func steht_bei(peer: int, n: Node3D, r: float) -> bool:
 func im_lied() -> bool:
 	var i: int = main._my_id()
 	return bandheld.spiele or schattentheater.spiele or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
+	return bandheld.spiele or viersaiten.wer != null or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
 
 
 func ich() -> String:

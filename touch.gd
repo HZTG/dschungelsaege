@@ -91,6 +91,8 @@ func lage() -> String:
 		return "band"
 	if m.funktionen and m.funktionen.schattentheater.spiele:
 		return "schatten"
+	if m.funktionen and m.funktionen.viersaiten.wer:
+		return "vier"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -102,6 +104,10 @@ func _k(id: String, ecke: String, ort: Vector2, r: float, text: String, bild: St
 	if ecke in ["ru", "lu"]:
 		b["daumen"] = true
 	return b
+
+
+func _saiten() -> Array:
+	return range(4).map(func(i): return _k("band%d" % i, "lu" if i < 2 else "ru", Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
 
 
 func _liste(wo: String) -> Array:
@@ -119,10 +125,10 @@ func _liste(wo: String) -> Array:
 					for i in 3:
 						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
 						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
+					if main.funktionen.bandwahl.zu_zweit():
+						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
 				return l
-			for i in 4:
-				var ecke := "lu" if i < 2 else "ru"
-				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
+			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
 			return l
@@ -141,6 +147,8 @@ func _liste(wo: String) -> Array:
 			for k in th.REIHE.size():
 				l.append(_k("figur%d" % k, "mu", Vector2((k - 4.5) * weit, -62), weit * 0.45, "", "sh_" + th.REIHE[k], {"tu": th.figur_waehlen.bind(k), "hell": k == mein}))
 			return l
+		"vier":  # Runde 215: dieselben vier Felder bei Straßenmusik und Vogelband
+			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + _saiten()
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-74, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),

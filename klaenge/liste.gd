@@ -159,4 +159,5 @@ const LISTE := {
 	"br_verschlafen": 8,
 	"br_affe": 8,
 	"br_tier": 8,
+	"schief": 5,
 }

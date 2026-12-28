@@ -7,7 +7,7 @@ extends RefCounted
 ##   takt = jeder Takt bleibt auf einer Saite
 ##   motiv = feste Läufe (m), nach jedem Lauf der nächste
 ## akk: spielt gleichmäßige Läufe aus den Tönen des Akkords statt der Melodie    anteil: spielt nur so viel vom Lied, die leichten Töne lässt es weg
-## nur: am liebsten nur Anschläge mit diesem Gewicht (2 = auf dem Schlag)    halt: 0 nie, 1 lange Töne, 2 jeder Ton, 3 jeder zweite
+## nur: am liebsten Anschläge mit diesem Gewicht (2 = auf dem Schlag)    halt: 0 nie, 1 lange Töne, 2 jeder Ton, 3 jeder zweite
 ## raum: so viele ms ist nach dem Anfang vom Takt Platz für einen langen Ton
 ## doppel: 0 nie, 1 am Taktanfang, 2 viele (auch auf der leichtesten Stufe ab und zu eine)    aussen: Doppelscheiben 0+3 und 1+2 statt 0+2 und 1+3
 ## static var statt const: feste Listen sind in Godot 4.4 nicht fadensicher
@@ -15,6 +15,7 @@ extends RefCounted
 const SATZ := preload("res://bandsatz.gd")
 const WENIG := 0.62         # Feld wenig: so viele Scheiben hat jedes Instrument mindestens und höchstens, gemessen an seiner Bahn ohne Eigenart
 const VIEL := 1.35
+const NUR_SCHWER := 0.85    # Runde 215: die Klangstäbe auf der dritten Stufe, auf der vierten spielen sie alles. Sonst waren es dort nicht mehr Scheiben als auf der leichtesten
 const LANG := 700           # so viel Platz (ms) braucht ein langer Ton
 const FREI := 280           # und so viel eine Doppelscheibe auf den schweren Stufen, davor und danach
 const ENG := 260            # schneller als so viele ms spielt ein Daumen höchstens zwei Scheiben nacheinander
@@ -49,12 +50,12 @@ static var ART := {
 	119: {"spur": "motiv", "akk": true, "m": [[0, 1, 3, 2]], "satz": "Diese Harfe macht am Ende von jedem Lauf einen kleinen Hüpfer."},
 	124: {"spur": "motiv", "akk": true, "m": [[0, 1, 2, 3], [0, 3, 1, 2], [3, 2, 1, 0], [3, 0, 2, 1]], "satz": "Diese Harfe hat vier Läufe. Jeder ist anders, und sie kommen immer der Reihe nach."},
 	# Klangstäbe: nur starke Schläge
-	101: {"spur": "motiv", "m": [[0, 2, 0, 2], [1, 3, 1, 3]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen, im Zickzack."},
-	105: {"spur": "takt", "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen. Jeder Takt hat seine eigene Saite."},
-	114: {"spur": "motiv", "m": [[0, 3, 1, 2]], "nur": 2.0, "doppel": 1, "aussen": true, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen, erst außen, dann innen."},
-	117: {"spur": "motiv", "m": [[0, 0], [3, 3], [1, 1], [2, 2]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen, immer zweimal auf derselben Saite."},
-	118: {"spur": "motiv", "m": [[3, 3, 1, 1], [2, 2, 0, 0]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen und tropfen immer zu zweit."},
-	123: {"spur": "motiv", "m": [[1, 0], [2, 3]], "nur": 2.0, "doppel": 1, "aussen": true, "satz": "Diese Klangstäbe klingen nur auf den starken Schlägen, immer von innen nach außen."},
+	101: {"spur": "motiv", "m": [[0, 2, 0, 2], [1, 3, 1, 3]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen, im Zickzack."},
+	105: {"spur": "takt", "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen. Jeder Takt hat seine eigene Saite."},
+	114: {"spur": "motiv", "m": [[0, 3, 1, 2]], "nur": 2.0, "doppel": 1, "aussen": true, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen, erst außen, dann innen."},
+	117: {"spur": "motiv", "m": [[0, 0], [3, 3], [1, 1], [2, 2]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen, immer zweimal auf derselben Saite."},
+	118: {"spur": "motiv", "m": [[3, 3, 1, 1], [2, 2, 0, 0]], "nur": 2.0, "doppel": 1, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen und tropfen immer zu zweit."},
+	123: {"spur": "motiv", "m": [[1, 0], [2, 3]], "nur": 2.0, "doppel": 1, "aussen": true, "satz": "Diese Klangstäbe klingen am liebsten auf den starken Schlägen, immer von innen nach außen."},
 	# Hörner: wenige lange Töne
 	104: {"spur": "grund", "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Es springt, wenn sich der Akkord ändert."},
 	110: {"spur": "motiv", "m": [[3, 2, 1, 0]], "anteil": 0.65, "halt": 2, "satz": "Dieses Horn spielt wenige lange Töne. Sie wandern von rechts nach links."},
@@ -91,11 +92,10 @@ static func waehlen(a: Dictionary, roh: Array, sch: PackedInt32Array, gap: int, 
 	var min_: float = maxf(8.0, norm * float(a.get("wenig", WENIG)))
 	var alles: Array = duenn.call(roh, sch, int(gap * f))
 	var wahl := alles
-	for nur in ([a.nur, 1.0] if a.has("nur") else []):
-		wahl = alles.filter(func(e): return e.gewicht >= nur)
-		if wahl.size() >= min_:
-			return wahl
-		wahl = alles
+	if a.has("nur"):
+		wahl = alles.filter(func(e): return e.gewicht >= a.nur)
+		var soll := int(min_ if gap >= 400 else maxf(min_, norm * (NUR_SCHWER if gap > 200 else 1.0)))
+		return wahl if wahl.size() >= soll else _dazu(wahl, alles, soll)
 	if a.has("raum"):
 		for raum in [a.raum, a.raum * 0.8, LANG]:
 			wahl = _raum(alles, maxi(LANG, int(raum)))
@@ -113,6 +113,19 @@ static func waehlen(a: Dictionary, roh: Array, sch: PackedInt32Array, gap: int, 
 	if a.get("doppel", 0) == 2 and gap < 400 and _platz(wahl, FREI) < wahl.size() * 0.4:
 		wahl = _raum(wahl, FREI, FREI)
 	return wahl
+
+
+## Runde 215: zu den starken Schlägen kommen leichtere Töne dazu, gleichmäßig verteilt, die auf den halben Schlägen zuerst
+static func _dazu(wahl: Array, alles: Array, soll: int) -> Array:
+	var drin := {}
+	for e in wahl:
+		drin[e.t] = true
+	for gew in [1.0, 0.0]:
+		var rest := alles.filter(func(e): return e.gewicht >= gew and not drin.has(e.t))
+		var n := mini(soll - drin.size(), rest.size())
+		for i in n:
+			drin[rest[i * rest.size() / n].t] = true
+	return alles.filter(func(e): return drin.has(e.t))
 
 
 ## Nach wie vielen Scheiben ist so viel Platz (ms)?
