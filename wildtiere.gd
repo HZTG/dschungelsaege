@@ -249,6 +249,21 @@ func use(t: Array) -> void:
 	req_tier.rpc_id(1, t[0])
 
 
+func _lauf_probe(art: String) -> String:
+	if not range(16).any(func(i):  # an einer dichten Stelle geht es nicht, im Spiel probiert er es später neu
+			var q: float = lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.04 * i)
+			return kommen(art, main._at_q(main.trail_angle(i % main.TRAILS, q), q))):
+		return "wildtiere: kein Platz für %s" % art
+	var weg_ := 0.0
+	for k in 60:  # an einer engen Stelle bleibt es auch einmal stehen
+		if weg_ >= 2.0:
+			break
+		var a: Vector3 = h[art].pos
+		_weiter(art, null, INF)
+		weg_ += a.distance_to(h[art].pos)
+	return "wildtiere: %s bewegt sich nicht" % art if weg_ < 2.0 else ""
+
+
 func selbsttest() -> Array:
 	var f := []
 	probe = true
@@ -260,20 +275,14 @@ func selbsttest() -> Array:
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = maxi(uz, 3)
 	for art in ARTEN:
-		if not range(16).any(func(i):  # an einer dichten Stelle geht es nicht, im Spiel probiert er es später neu
-				var q: float = lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.04 * i)
-				return kommen(art, main._at_q(main.trail_angle(i % main.TRAILS, q), q))):
-			f.append("wildtiere: kein Platz für %s" % art)
-			continue
-		var weg_ := 0.0
-		for k in 60:  # an einer engen Stelle bleibt es auch einmal stehen
-			if weg_ >= 2.0:
+		var fehlt := ""
+		for versuch in 3:  # die Stelle ist gewürfelt: eine enge ist kein Fehler, drei hintereinander schon
+			fehlt = _lauf_probe(art)
+			if fehlt == "":
 				break
-			var a: Vector3 = h[art].pos
-			_weiter(art, null, INF)
-			weg_ += a.distance_to(h[art].pos)
-		if weg_ < 2.0:
-			f.append("wildtiere: %s bewegt sich nicht" % art)
+			weg_fx.rpc(art)
+		if fehlt != "":
+			f.append(fehlt)
 		weg_fx.rpc(art)
 	main.unlocked_zone = uz
 	h = alt
