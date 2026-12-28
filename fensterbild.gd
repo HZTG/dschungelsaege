@@ -1,6 +1,7 @@
 extends RefCounted
 ## Kontrollbilder aller Fenster (--shot --fensterbild): Spielstand Mitte (Zone 8), Bildschirm 1920x1080, jedes Fenster einmal.
-## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --englisch englisch, --fbecht mit echter Taste am echten Ding.
+## --fensterbild=erfinder,muehle nur diese (Anfang des Namens), --fblook=0..4 Fenster-Look, --fbklein 1280x720, --fbgr=2560x1080, --englisch englisch, --fbecht mit echter Taste am echten Ding.
+## Handy: --mobile --fbgr=2340x1080. --fensterbild=verhalten prüft Rollen, Esc und Fenster nacheinander.
 ## Dazu je Fenster eine Zeile FBILD: Größe, Wörter, kleinste Schrift, was abgeschnitten ist oder übersteht.
 
 static func posen(m: Node, args: PackedStringArray) -> void:
@@ -31,6 +32,10 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			return
 	if "--fbecht" in args:
 		m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	if nur.is_empty() or "verhalten" in nur:
+		m.shot_posen.append(["f_verhalten", func():
+			m.get_window().size = gr
+			await verhalten(m)])
 	for f in echte(m) if "--fbecht" in args else liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
@@ -49,6 +54,56 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
+
+
+## Fenster nacheinander: jedes fängt oben an, Auffrischen lässt es stehen, Esc macht zu, noch einmal Esc zeigt die Pause. "VERHALTEN ok" oder was nicht stimmt
+static func verhalten(m: Node) -> void:
+	var f := []
+	var warte := func(s: float): await m.get_tree().create_timer(s).timeout
+	var esc := func():
+		for an in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_ESCAPE
+			e.physical_keycode = KEY_ESCAPE
+			e.pressed = an
+			Input.parse_input_event(e)
+			await warte.call(0.1)
+	m.tb_tab = 3
+	m.inv_tab = 3
+	m.look.tab = 0
+	for ueber_zu in [false, true]:
+		for k in ["tagebuch", "inventar", "look", "tierhaus", "team", "tagebuch"]:
+			if ueber_zu:
+				m.open_overlay("")
+				await warte.call(0.2)
+			m.open_overlay(k)
+			await warte.call(0.5)
+			if m.overlay_scroll.scroll_vertical != 0:
+				f.append("%s fängt bei %d an" % [k, m.overlay_scroll.scroll_vertical])
+			m.overlay_scroll.scroll_vertical = 9999
+			var y: int = m.overlay_scroll.scroll_vertical
+			m._fill_overlay()
+			await warte.call(0.3)
+			if absi(m.overlay_scroll.scroll_vertical - y) > 2:
+				f.append("%s springt beim Auffrischen von %d nach %d" % [k, y, m.overlay_scroll.scroll_vertical])
+	await esc.call()
+	if m.overlay_kind != "":
+		f.append("Esc schließt %s nicht" % m.overlay_kind)
+	await esc.call()
+	if m.overlay_kind != "einstellungen":
+		f.append("Esc ohne Fenster: '%s' statt Pause" % m.overlay_kind)
+	await esc.call()
+	m.open_overlay("wappen")
+	m.funktionen.oeffnen(m.funktionen.flagge, m.FLAG_POS)
+	await warte.call(0.4)
+	await esc.call()
+	m.funktionen.notizbuch.auf(1)
+	await warte.call(0.6)
+	await esc.call()
+	await warte.call(0.2)
+	if m.overlay_kind != "" or m.funktionen.natur.buch.aktiv:
+		f.append("Esc schließt das Buch nicht")
+	print("VERHALTEN ", "ok" if f.is_empty() else str(f))
 
 
 static func _plaetze(m: Node, gr: Vector2i, namen: Array) -> void:

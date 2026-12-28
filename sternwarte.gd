@@ -236,7 +236,7 @@ func _leiste(body: VBoxContainer, bilder: Array, found: Array, wahl: Array) -> v
 	for k in bilder.size():
 		var da: bool = k in found or k == geschafft
 		var b: Button = main._btn(r, "", true, func(): _aussuchen(k, da, wahl))
-		b.custom_minimum_size = Vector2(96, 62)
+		b.custom_minimum_size = Vector2(130 if main.mobile else 96, 62)
 		b.set_meta("finger", main.FINGER_ENG)
 		b.tooltip_text = bilder[k].name if da else "Noch nicht gefunden"
 		var h: Control = Himmel.new()
@@ -245,7 +245,8 @@ func _leiste(body: VBoxContainer, bilder: Array, found: Array, wahl: Array) -> v
 		h.punkte = bilder[k].p
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(h)
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+		h.offset_bottom = -12  # der Knopf hat unten einen Sockel, das Bild lag darauf
 
 
 func _aussuchen(k: int, da: bool, wahl: Array) -> void:

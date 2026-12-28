@@ -140,12 +140,17 @@ func groesse() -> float:
 
 
 ## Kacheln mit zwei Knöpfen oder langen (englischen) Wörtern: drei passen nicht nebeneinander, dann zwei
+## Steht in der letzten Reihe nur eine Kachel, wird sie so breit wie das Fenster
 func spalten_einpassen() -> void:
-	if not breitbild():
-		return
 	for r: GridContainer in main.overlay_body.find_children("*", "GridContainer", true, false):
-		if r.get_meta("frei", false) and r.columns > 2 and r.get_combined_minimum_size().x > BREITE_HANDY:
+		if not r.get_meta("frei", false):
+			continue
+		if r.columns > 2 and r.get_combined_minimum_size().x > BREITE_HANDY:
 			r.columns = 2
+		var letzte := r.get_child(-1) if r.get_child_count() > 1 else null
+		if letzte is PanelContainer and r.get_child_count() % r.columns == 1 and r.get_parent() is VBoxContainer:
+			letzte.reparent(r.get_parent(), false)
+			r.get_parent().move_child(letzte, r.get_index() + 1)
 
 
 ## Größe und Schrift-Schärfe ans Bild anpassen (main._fit_overlay)
@@ -648,7 +653,9 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 	r.add_theme_constant_override("separation", 6)
 	parent.add_child(r)
 	for i in namen.size():
-		var b: Button = main._btn(r, str(namen[i]), true, cb.bind(i))
+		var b: Button = main._btn(r, str(namen[i]), true, func():
+			main.overlay_scroll.scroll_vertical = 0  # neue Seite: oben anfangen
+			cb.call(i))
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
@@ -729,6 +736,24 @@ func raster(parent: Node, spalten := 0) -> GridContainer:
 	g.add_theme_constant_override("v_separation", 12)
 	parent.add_child(g)
 	return g
+
+
+## Handy quer: links das Bild, rechts die Auswahl daneben, sonst schiebt das Bild alles unter den Rand. PC und Hochformat: alles untereinander
+func zwei_spalten(parent: Node, links: float) -> Array:
+	if not breitbild():
+		return [parent, parent]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	parent.add_child(h)
+	var teile := []
+	for i in 2:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 8)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL if i == 1 else Control.SIZE_FILL
+		h.add_child(v)
+		teile.append(v)
+	teile[0].custom_minimum_size.x = links
+	return teile
 
 
 ## Abschnitts-Überschrift: kleine Holzleiste mit Text

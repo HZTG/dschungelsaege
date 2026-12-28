@@ -536,12 +536,12 @@ func _album_seite(s: Control, i: int) -> void:
 	var al := album()
 	if i == 0:
 		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
-		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 360, 500, 250), 26)
-		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.5, 0.38, 0.22))
+		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.38, 0.26, 0.13))
 		return
 	if al.is_empty():
-		b.text(s, "Noch ist alles leer. Mach dein erstes Foto!", Rect2(60, 330, 480, 100), 30, Color(0.5, 0.38, 0.22))
+		b.text(s, "Noch ist alles leer. Mach dein erstes Foto!", Rect2(60, 330, 480, 100), 30, Color(0.38, 0.26, 0.13))
 		return
 	for k in 2:
 		var nr := al.size() - 1 - ((i - 1) * 2 + k)
