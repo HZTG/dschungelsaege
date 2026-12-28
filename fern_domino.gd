@@ -204,6 +204,8 @@ func aufbau() -> void:
 	staemme = []
 	if not multiplayer.is_server():
 		_lies()
+		if drin == null:  # neue Reihe gelesen: _lies hat abgebaut, im nächsten Bild geht es frisch weiter
+			return
 	var s := fern("DomSchild", SCHILD)
 	s.rotation.y = -0.35
 	fk.schild(s, tr("Das große Domino") + "\n" + tr("Bitte nur EINMAL schubsen."), Vector3(0, 1.36, -0.14), 30, Color(0.26, 0.14, 0.06))
