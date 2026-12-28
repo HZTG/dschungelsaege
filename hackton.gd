@@ -111,6 +111,7 @@ func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float, perfekt :=
 	if crit:
 		spiel("hk_kern", pos, vol - 8.0, hoehe)
 	if crit or perfekt > 0:
+		print("X217 pf ", art, " ", main.sfx.has("pf_%d" % art), " ", perfekt, " ", kombo)
 		spiel("pf_%d" % art, pos, vol + (0.0 if crit else -5.0), hoehe * leiter(art, maxi(perfekt, kombo)))
 
 

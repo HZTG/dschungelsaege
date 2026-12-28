@@ -87,6 +87,7 @@ func _spiel(k: Dictionary) -> void:
 	k.pl.pitch_scale = k.ton * randf_range(0.97, 1.03)
 	k.pl.global_position = k.b.global_position
 	k.pl.play()
+	print("X217 brabbelt ", k.name, " ", k.ton, " ", k.b.text.left(30), " rest ", k.folge)
 
 
 func _weiter(k: Dictionary) -> void:

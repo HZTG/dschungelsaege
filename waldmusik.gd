@@ -84,6 +84,7 @@ func schritt(delta: float, sperre: bool) -> void:
 			runde += 1
 		takt_i = i
 		offen = schichten(schwung, offen, runde)
+		print("X217 wald ", ist, " ", schwung, " ", offen)
 	var laut := 0.0
 	for k in SCHICHT.size():
 		var ziel: float = 0.0 if offen[k] and not weg else STUMM
@@ -107,7 +108,7 @@ static func schichten(s: float, war: Array, r: int) -> Array:
 
 func _los() -> void:
 	db = [-30.0, STUMM, STUMM, STUMM, STUMM]
-	offen = schichten(schwung, [false, false, false, false, false], 0)
+	offen = [true, false, false, false, false]  # nach einer Pause kommt der Rest erst mit dem nächsten Takt
 	for k in SCHICHT.size():
 		(pl.stream as AudioStreamSynchronized).set_sync_stream_volume(k, db[k])
 	takt_i = 0
