@@ -138,6 +138,7 @@ static func _spaeter(main: Node, p: Vector3) -> Array:
 		probe.append(mmi)
 	main.chips(p, Color(0.6, 0.4, 0.2), 4)
 	main.hg.zahl(p, "1", Color.WHITE, 50)
+	probe.append(main.unwetter.probe(p))
 	main.local_player._place_weak({"pos": p, "r": 0.3, "h": 4.0})
 	return probe
 

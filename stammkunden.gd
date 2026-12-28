@@ -14,6 +14,7 @@ const PAUSE := [200.0, 360.0]  # bis der nächste kommt (s)
 const PRO_STUFE := 0.005
 const PREIS := 2.0
 const MENGE := [2, 3, 3, 4, 5]
+const FIGUREN := preload("res://figuren.gd")
 const KUNDEN := {
 	"mara": {"name": "Bootsbauerin Mara", "c": Color(0.3, 0.5, 0.85), "kap": [
 		["Ahoi! Ich bin Mara. Ich bau ein Boot. Hast du %s für den Kiel?", "Der Kiel liegt! Jetzt fehlt nur noch der Rest. Haha."],
@@ -226,6 +227,7 @@ func _neu(id: String) -> void:
 	main.add_child(n)
 	var nm := "Sk" + id.capitalize()
 	var m: MeshInstance3D = cl.mi(nm, n)
+	var beine: Array = FIGUREN.mit_beinen(m, nm)
 	var arm: MeshInstance3D = cl.mi(nm + "Arm", n, main.glb_pos(cl.GLB, nm + "Arm"))
 	var weg := _weg_rein()
 	n.position = weg[0]
@@ -233,7 +235,7 @@ func _neu(id: String) -> void:
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
 	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.5)
-	var f := {"n": n, "mesh": m, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
+	var f := {"n": n, "mesh": m, "beine": beine, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
 	if acc < 0.0 or Time.get_ticks_msec() < 15000:  # beim Spielstart wartet er schon
 		n.position = weg[-1]
 		f.weg = []
@@ -288,6 +290,7 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 		f.hopp = maxf(0.0, float(f.hopp) - delta)
 		n.position.y = (absf(sin(t * 9.0)) * 0.06 if laeuft else 0.0) + absf(sin(float(f.hopp) * 10.0)) * 0.2
 		n.rotation.z = sin(t * 9.0) * 0.04 if laeuft else 0.0
+		FIGUREN.schritt(f.beine, t * 9.0, -0.65 if laeuft else 0.0)
 		var lp = main.local_player
 		var nah: bool = lp != null and main._flat(lp.global_position).distance_to(main._flat(n.position)) < 6.0
 		if f.zustand == "wartet":
@@ -295,10 +298,13 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 				var zu: Vector3 = main._flat(lp.global_position - n.position)
 				n.rotation.y = lerp_angle(n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 4.0))
 			f.arm.rotation.x = lerpf(f.arm.rotation.x, (2.5 + sin(t * 9.0) * 0.35) if nah and f.bub_t > 0.0 else sin(t * 1.3) * 0.08, minf(1.0, delta * 6.0))
-			if nah and not f.gruss:
+			if nah and not f.gruss and t > float(f.get("gruss_ab", 0.0)):
 				f.gruss = true
+				f["gruss_ab"] = t + 120.0  # wer vorbeiläuft, hört den Satz nicht jedes Mal
 				var d: Dictionary = main.prog.get("sk", {})
-				_sag(f, KUNDEN[id].kap[int(d.get("satz", 0))][0] % _holz(int(d.get("zone", 1))))
+				var satz: String = KUNDEN[id].kap[int(d.get("satz", 0))][0]
+				var was := _holz(int(d.get("zone", 1)))
+				_sag(f, satz % (was.replace("Stämme", "Stämmen") if satz.contains("aus %s") else was))
 			elif not nah and lp != null and main._flat(lp.global_position).distance_to(main._flat(n.position)) > 14.0:
 				f.gruss = false
 		else:

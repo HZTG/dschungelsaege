@@ -129,7 +129,7 @@ func _draw() -> void:
 	if karte_t > 0.0 and karte.has("titel"):
 		unten = _karte(g)
 	elif l == null and b.ueb == null and not wahl.da():
-		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
+		_text(tr("Erst spielt die Vorband. Danach seid ihr dran!" if b.fk.konzert.band_wartet() else "Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
 	if wahl.da():
 		wahl.zeichnen(self, Vector2(g.x * 0.5, unten))
 	elif wahl.text_t > 0.0 and wahl.text != "":

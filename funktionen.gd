@@ -319,8 +319,7 @@ func target(pos: Vector3) -> Array:
 	var bw := INF
 	var punkte: Array = []
 	for m in module:  # was man am genauesten ansieht, nicht das erste in der Liste
-		main.interact.gemerkt.clear()
-		var t: Array = m.target(pos)
+		var t: Array = main.interact.fragen(m, pos)
 		if t.is_empty():
 			continue
 		var w := 0.0  # ohne Blick-Test: gilt immer (läuft gerade)

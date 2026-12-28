@@ -5,6 +5,7 @@
 import sys, os, random
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
+lib_box = box
 reset()
 D = os.path.dirname(__file__)
 M = os.path.join(D, "..", "models")
@@ -13,8 +14,11 @@ WDD = mat("WoodDark", (0.33, 0.2, 0.1)); WOOD = mat("Wood", (0.55, 0.35, 0.18))
 RED = mat("Bluete", (0.9, 0.2, 0.15)); YEL = mat("BlueteGelb", (1.0, 0.82, 0.2)); DORN = mat("Dorn", (0.25, 0.2, 0.12))
 LEN, H, T = 6.0, 5.2, 2.2
 
-def variante(seed, name):
+def variante(seed, name, weit=False):
+    # weit (Runde 212, Handy): dieselben Klötze ohne abgeschrägte Kanten und Dornen. In Zone 1 bis 5 war die Hecke ein Viertel aller Dreiecke im Camp
     random.seed(seed)
+    def box(g, wo, m, kante=0.0, rot=(0, 0, 0)):
+        return lib_box(g, wo, m, 0.0 if weit else kante, rot=rot)
     o = []
     # Staemmchen und Wurzeln
     for i in range(7):
@@ -50,8 +54,11 @@ def variante(seed, name):
     if seed % 3 == 1:  # alter Grenzpfahl
         o.append(box((0.28, 0.28, 3.2), (LEN / 4, -1.05, 1.5), WOOD, 0.03, rot=(0.06, 0, 0)))
         o.append(prism([(0, 0), (0.14, 0.3), (-0.14, 0.3)], 0.28, loc=(LEN / 4, -1.05, 3.1), m=WOOD, plane='XZ'))
+    if weit:
+        o = [x for x in o if x.data.materials[0] != DORN or bpy.data.objects.remove(x)]
     return join(o, name)
 
 alle = [variante(k * 7 + 1, "Hecke%d" % k) for k in range(3)]
 export(os.path.join(M, "hecke.glb"), alle)
+export(os.path.join(M, "hecke_weit.glb"), [variante(k * 7 + 1, "HeckeWeit%d" % k, True) for k in range(3)])
 print("ok")

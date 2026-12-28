@@ -224,6 +224,9 @@ func req_start(i: int) -> void:
 	if main.band_pause():
 		main._tell(s, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
 		return
+	if fk.bandheld.mitten_drin() != "":
+		main._tell(s, fk.bandheld.mitten_drin())
+		return
 	punkte = []
 	uhr = 0.0
 	main.play_song_z.rpc(LIEDER[i].t, main.juke.SATZ.packen(als_lied(i)), main._pname(s), 0)
