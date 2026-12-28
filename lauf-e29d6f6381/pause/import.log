@@ -1964,13 +1964,14 @@ reimport: begin: (Re)Importing Assets steps: 12
 	reimport: step 11: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: menue_brett_a.png
-	reimport: step 1: menue_brett_b.png
 	reimport: step 2: menue_brett_los.png
 	reimport: step 3: menue_schild.png
+	reimport: step 4: menue_spruch.png
 	reimport: step 5: menue_z_einst.png
 	reimport: step 6: menue_z_ende.png
 	reimport: step 7: menue_z_freunde.png
 	reimport: step 8: menue_z_los.png
+	reimport: step 9: menue_z_tasten.png
 	reimport: step 10: menue_z_update.png
 	reimport: step 11: menue_z_welten.png
 	reimport: step 12: Finalizing Asset Import...
