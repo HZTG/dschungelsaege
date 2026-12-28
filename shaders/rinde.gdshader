@@ -165,6 +165,7 @@ void fragment() {
 		col = mix(h, COLOR.rgb * 0.7, step(0.7, d));
 		emit = vec3(0.0);
 		if (ringlicht > 0.0 && d < 0.7) {  // jeder zweite Ring leuchtet, dazu läuft eine Welle von innen nach außen
+			col *= 1.0 - 0.6 * ringlicht;  // das Holz tritt zurück, dann leuchten die Ringe auch neben einer Fackel
 			float welle = fract(d * 1.4 - TIME * 0.3 + tseed);
 			emit = mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.92, 0.6), welle) * (step(0.4, fract(r * 0.34)) * (0.5 + 1.6 * welle * welle * welle) + 0.12) * ringlicht;
 		}

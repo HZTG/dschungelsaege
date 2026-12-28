@@ -447,7 +447,10 @@ func posen() -> void:
 			var a: Vector3 = punkte[b[1]]
 			var hin: Vector3 = (punkte[int(b[1]) + 6] - a).normalized()
 			main._pose(a + hin.cross(Vector3.UP) * 2.6, a + hin * 16.0, 0.14)
+			for i in main._trees_near(a + hin * 5.0, 9.0):  # freie Sicht fürs Bild
+				main.fell_tree(i, hin)
 			main.zonen.sofort(a)
+			await get_tree().create_timer(2.5).timeout
 			if b[2] > 0.0:
 				merke("t", main.draussen.klima.tage() + 1)
 				melde("schubs", [])
@@ -461,5 +464,7 @@ func posen() -> void:
 		merke("t", main.draussen.klima.tage() + 1)
 		melde("schubs", [])
 		main._pose(gong_p + (punkte.back() - gong_p).normalized().rotated(Vector3.UP, 0.45) * 6.0, gong_p, 0.2)
+		for i in main._trees_near(gong_p + (punkte.back() - gong_p).normalized().rotated(Vector3.UP, 0.45) * 3.0, 6.0):
+			main.fell_tree(i, Vector3(1, 0, 0))  # freie Sicht fürs Bild
 		main.zonen.sofort(gong_p)
-		await get_tree().create_timer(dauer() + 0.25).timeout])
+		await get_tree().create_timer(dauer() - 0.6).timeout])  # nach der Pose wartet main noch 1,2 s bis zum Bild
