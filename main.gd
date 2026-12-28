@@ -48,8 +48,8 @@ uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
-uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
-uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
+uniform vec3 grass_a : source_color = vec3(0.175, 0.52, 0.1);
+uniform vec3 grass_b : source_color = vec3(0.34, 0.68, 0.145);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
 uniform vec3 weg_a : source_color = vec3(0.53, 0.41, 0.26);  // Camp-Wege: heller Sand statt roter Erde
@@ -258,6 +258,13 @@ const ZONE_GROUND := [
 func _ground_mild(c: Color) -> Color:
 	var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
 	return c.lerp(Color(l, l, l), 0.35)
+
+
+## Runde 212: kräftigeres Gras, für Boden und Halme dieselbe Rechnung. Grünes wird gut ein Viertel satter und etwas grüner,
+## Asche, Kristall und Sternenwiese behalten ihre Farbe
+static func gras_satt(c: Color) -> Color:
+	var gruen := smoothstep(0.11, 0.17, c.h) * (1.0 - smoothstep(0.43, 0.52, c.h))
+	return Color.from_hsv(lerpf(c.h, maxf(c.h, 0.29), 0.3 * gruen), minf(c.s * (1.0 + 0.3 * gruen), 0.92), c.v)
 
 
 const HAIN_POS := Vector3(-92, 0, 270)   # Ewiger Hain: waechst immer wieder nach
@@ -1781,6 +1788,10 @@ func _build_world() -> void:
 	interact.name = "Interact"
 	interact.main = self
 	add_child(interact)
+	unwetter = preload("res://unwetter.gd").new()
+	unwetter.name = "Unwetter"
+	unwetter.main = self
+	add_child(unwetter)
 	leben = preload("res://leben.gd").new()
 	leben.name = "Leben"
 	leben.main = self
@@ -2200,7 +2211,7 @@ func _build_world() -> void:
 	for z in MAX_ZONE + 2:  # Grafik: vorher Blattfarbe halb gemischt und nur zu 45 % -> ueberall fast gleiches Gruen
 		var gb: Array = ZONE_GROUND[clampi(z, 1, MAX_ZONE)]
 		var g: Color = gb[0]
-		var lg := _ground_mild(g).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
+		var lg := gras_satt(_ground_mild(g)).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
 		tints.append(Vector3(lg.r, lg.g, lg.b))
 		var lp: Color = _ground_mild(gb[1]).srgb_to_linear()
 		patches.append(Color(lp.r, lp.g, lp.b, gb[2]))
@@ -6101,7 +6112,7 @@ func _process(delta: float) -> void:
 	if in_game:
 		_workers_visual(get_process_delta_time())
 	licht_dt += delta
-	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else 1.0) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else (0.4 if unwetter.wandelt() else 1.0)) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
@@ -7535,8 +7546,6 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
-		if touch:
-			touch.spueren("baum")
 		if t_size[idx] == 2:
 			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
@@ -10588,7 +10597,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr": true, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -11304,7 +11313,7 @@ func _fill_settings() -> void:
 				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
 				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
-				_settings_check(g, "Vibrieren bei Treffern, Bäumen und Käufen", "vibr")
+				_settings_check(g, "Kurz vibrieren beim Kaufen", "vibr_kauf")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
@@ -11358,7 +11367,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr",
+const EINST_WERTE := ["vol", "stumm_hg", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -11859,6 +11868,7 @@ func _selftest() -> void:
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
+		fails.append_array(unwetter.selbsttest())
 		fails.append_array(hs.selbsttest())
 		fails.append_array(await stur.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
@@ -15556,7 +15566,7 @@ var world_event := ""
 var event_left := 0.0
 var event_acc := 420.0
 var event_fx_acc := 0.0
-var rain: CPUParticles3D
+var unwetter: Node         # Runde 212: Regen, Wind, dunkler Himmel (unwetter.gd)
 var event_flash := 0.0
 
 
@@ -15643,6 +15653,7 @@ func lightning(pos: Vector3) -> void:
 	event_flash = 1.0
 	play_sfx("donner", pos, -2.0, 1.0)
 	play_sfx("knack", pos, -5.0, 0.6)
+	_shake_near(pos, 0.35, 45.0)
 	var bolt := MeshInstance3D.new()
 	bolt.mesh = _cyl(0.15, 0.4, 40.0, 5)
 	var m := StandardMaterial3D.new()
@@ -15657,55 +15668,17 @@ func lightning(pos: Vector3) -> void:
 	get_tree().create_timer(0.18).timeout.connect(bolt.queue_free)
 
 
-## Regen/Goldblaetter um den Spieler, dunkler Himmel und Blitz-Licht
+## Goldblaetter um den Spieler, Wind in den Kronen, dunkler Himmel (unwetter.gd) und Blitz-Licht
 func _event_visuals() -> void:
-	if rain == null:
-		rain = CPUParticles3D.new()
-		rain.amount = 300 if mobile else 700  # jeder Tropfen wird auf dem Prozessor gerechnet
-		rain.lifetime = 0.95
-		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		rain.emission_box_extents = Vector3(16, 3, 16)
-		rain.direction = Vector3(0.06, -1, 0.03)
-		rain.spread = 1.0
-		rain.initial_velocity_min = 17.0
-		rain.initial_velocity_max = 21.0
-		rain.gravity = Vector3(0, -4, 0)
-		var qm := QuadMesh.new()  # dünne Fäden, zur Kamera gedreht, nah an der Kamera ausgeblendet
-		qm.size = Vector2(0.014, 0.75)
-		rain.mesh = qm
-		rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var rm := StandardMaterial3D.new()
-		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-		rm.albedo_color = Color(0.72, 0.82, 0.94, 0.34)
-		rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		rm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-		rm.distance_fade_min_distance = 0.8
-		rm.distance_fade_max_distance = 3.0
-		rain.material_override = rm
-		rain.emitting = false
-		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0 and not (draussen and draussen.spaet.dinge[25].drinnen())  # unter Tage und im Mega-Baum regnet es nicht
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
-	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
-	if on and local_player and is_instance_valid(local_player):
-		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
-		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
+		var wt: float = 1.0 + 1.8 * unwetter.wind + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
-		sun.light_energy *= 0.6
 	if grossmomente:
 		grossmomente.licht()  # Update 165: grauer Himmel beim großen Regen
-	if world_event == "gewitter":
-		sun.light_energy *= 0.3
-		env_res.ambient_light_energy *= 0.55
-		sky_res.sky_top_color = sky_res.sky_top_color.lerp(Color(0.12, 0.13, 0.17), 0.85)
-		sky_res.sky_horizon_color = sky_res.sky_horizon_color.lerp(Color(0.28, 0.3, 0.34), 0.85)
-		sky_res.ground_horizon_color = sky_res.sky_horizon_color
-		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(0.25, 0.27, 0.32), 0.85)
+	unwetter.licht()  # Runde 212
 	if event_flash > 0.0:
 		event_flash = maxf(0.0, event_flash - licht_dt * 4.0)
 		env_res.ambient_light_energy += event_flash * (0.4 if cfg.sanft else 3.0)
@@ -22414,7 +22387,7 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 
 ## Gras und Flecken, linear wie im Shader
 static func insel_farben(isl: Dictionary) -> Array[Color]:
-	return [(isl.col as Color).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
+	return [gras_satt(isl.col).srgb_to_linear(), (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()]
 
 
 func _insel_mat(isl: Dictionary) -> Material:

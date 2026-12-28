@@ -190,16 +190,12 @@ func ansicht_setzen(n: int) -> void:
 	acc = 0.0
 
 
-## Kurz vibrieren
-const SPUERE := {"treffer": [12, 0.3], "punkt": [22, 0.6], "baum": [70, 0.8], "kauf": [35, 0.5]}  # Millisekunden, Stärke
-const SPUERE_PAUSE := 110
+## Kurz vibrieren. Runde 212: nur noch beim Kaufen und nur, wenn man es einschaltet, beim Hacken und Fällen nie
+const SPUERE := {"kauf": [35, 0.5]}  # Millisekunden, Stärke
 var gespuert := ""         # für die Prüfung
-var spuere_ms := -9999
 func spueren(was: String) -> void:
-	var jetzt := Time.get_ticks_msec()
-	if not main.cfg.vibr or (was == "treffer" and jetzt - spuere_ms < SPUERE_PAUSE):  # die Kettensäge soll nicht dauernd brummen
+	if not main.cfg.vibr_kauf:
 		return
-	spuere_ms = jetzt
 	gespuert = was
 	Input.vibrate_handheld(SPUERE[was][0], SPUERE[was][1])
 
@@ -1508,14 +1504,14 @@ func _steuer_test() -> Array:
 	for paar in [["[E] Mit Opa Ewald reden", "Reden"], ["[E] Rucksack verkaufen", "Verkaufen"], ["[E] Kaufen: 3 x Banane", "Kaufen"], ["[E] Aussteigen", "Aussteigen"], ["[E] Upgrades", "Benutzen"], ["", "Benutzen"]]:
 		if wort(paar[0]) != paar[1]:
 			f.append("touch: '%s' wird zu %s" % [paar[0], wort(paar[0])])
-	var war: bool = m.cfg.vibr
+	var war: bool = m.cfg.vibr_kauf
 	for an in [false, true]:
 		gespuert = ""
-		m.cfg.vibr = an
+		m.cfg.vibr_kauf = an
 		spueren("kauf")
 		if (gespuert == "kauf") != an:
 			f.append("touch: Vibrieren an/aus stimmt nicht")
-	m.cfg.vibr = war
+	m.cfg.vibr_kauf = war
 	ansicht_setzen(0)
 	lp.global_position = ort
 	lp.velocity = Vector3.ZERO

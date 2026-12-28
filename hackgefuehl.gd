@@ -67,8 +67,6 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 	if jetzt - letzt_ms < FX_MS and not (crit and jetzt - krit_ms > 350):
 		return
 	letzt_ms = jetzt
-	if main.touch:
-		main.touch.spueren("punkt" if crit else "treffer")
 	var tempo := _tempo(main.tool_cd())
 	aus = aus.normalized() if aus.length() > 0.05 else Vector3.BACK
 	splitter(pos, aus, _rinde(baum, c), _innen(baum, c), crit)
@@ -94,12 +92,12 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		main.play_sfx("hk_punkt", pos, -5.0, main.COIN_SCALE[stufe])
 		if stau > 0.0:
 			zahl(pos + Vector3(0, 0.45, 0), ("KRITISCH! " if krit_n == 1 else "") + main.fmt(stau) + "!", KOMBO_FARBE[stufe / 2], 74 + 3 * stufe)
-	elif stau > 0.0 and not (main.gh and main.gh.probeschlag(pos)):
-		zahl(pos + Vector3(0, 0.35, 0), main.fmt(stau), Color(1, 1, 1), 50)
+	elif main.gh:  # Runde 212: gewöhnliche Treffer zeigen keine Zahl mehr, die Zahl ist etwas Besonderes
+		main.gh.probeschlag(pos)
 	stau = 0.0
 	if lp:
 		lp.halt = halt
-		lp.stoss((1.25 if crit else (0.8 if perfekt > 0 else 0.55)) * tempo)
+		lp.stoss((1.25 if crit else (0.85 if perfekt > 0 else 0.7)) * tempo)
 
 
 ## main.set_tree_hp: jemand hat getroffen (auch Mitspieler und Helfer)
@@ -663,7 +661,7 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 	rumms_ms = ms
 	var stufe := 0 if r < 0.5 else (1 if r < 1.15 else 2)
 	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser, randf_range(0.94, 1.06))
-	main._shake_near(mitte, 0.12 + 0.2 * dick + 0.42 * g, 24.0 + 24.0 * g)
+	_beben(mitte, dick, g)
 	if dick == 2:  # Update 158: der Boden bebt nach, Erde spritzt, die Nachbarn zittern
 		_puste("rinde_gross", von + dir * h * 0.8 + Vector3(0, 0.2 - von.y, 0), Color(0.36, 0.26, 0.17), Vector3.UP)
 		if ab < 16.0:
@@ -673,6 +671,22 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 			if n < 5 and j != eigen_baum:
 				n += 1
 				federn(j)
+
+
+## Runde 212: [Stärke, Reichweite in m]. Kleine Bäume nur leicht, je dicker der Baum, desto kräftiger und weiter (g = Dicke 0..1)
+static func bebt(dick: int, g: float) -> Array:
+	return [[0.1 + 0.1 * g, 22.0], [0.22 + 0.3 * g, 30.0 + 14.0 * g], [0.8 + 1.1 * g, 45.0 + 45.0 * g]][dick]
+
+
+## Der Boden bebt nach Größe und Entfernung, richtig dicke Bäume rollen zweimal nach. Der Schalter "Kamera wackelt" sitzt in _shake_near
+func _beben(wo: Vector3, dick: int, g: float) -> void:
+	var b := bebt(dick, g)
+	main._shake_near(wo, b[0], b[1])
+	if dick == 2:
+		var tw := create_tween()
+		for e in [[0.38, 0.55], [0.42, 0.3]]:
+			tw.tween_interval(e[0])
+			tw.tween_callback(func(): main._shake_near(wo, b[0] * e[1], b[1]))
 
 
 # ================================================================ Zahlen (Vorrat statt neuer Knoten)
@@ -882,6 +896,8 @@ func selbsttest() -> Array:
 		if klang.has(k) or KL.HOLZ_VON[z] >= KL.HOLZ.size():
 			f.append("hacken: Zone %d klingt wie %s" % [z, str(klang.get(k))])
 		klang[k] = z
+	if not (bebt(0, 1.0)[0] < bebt(1, 0.0)[0] and bebt(1, 1.0)[0] < bebt(2, 0.0)[0] and bebt(2, 1.0)[1] > bebt(2, 0.0)[1]):
+		f.append("hacken: Beben passt nicht zur Größe")
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0

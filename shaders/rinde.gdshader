@@ -18,6 +18,7 @@ uniform mat4 ruhe;
 uniform float schnitt = 0.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
+#include "res://shaders/sturm.gdshaderinc"
 varying vec3 kp;   // Kerbe: Punkt in Metern, +x zeigt zum Hackenden, y = Höhe über dem Boden
 varying vec3 kv;   // Kerbe: Blickrichtung im selben Raum
 #ifdef HANDY  // Runde 202: wie laub.gdshader
@@ -89,8 +90,11 @@ void vertex() {
 	vec3 bl = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
 	vec3 bm = vec3(dot(bl, MODEL_MATRIX[0].xyz) / gr.x, dot(bl, MODEL_MATRIX[1].xyz) / gr.y, dot(bl, MODEL_MATRIX[2].xyz) / gr.z);
 	kv = vec3(dot(bm.xz, kr), bm.y, dot(bm.xz, vec2(-kr.y, kr.x)));
-	if (tanz > 0.001 && !faellt) {
-		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * tanz_weg((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xz);
+	if ((tanz > 0.001 && !faellt) || sturm.z > 0.001) {
+		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 weg = sturm_weg(wp, TIME);
+		if (tanz > 0.001 && !faellt) { weg += tanz_weg(wp, MODEL_MATRIX[3].xz); }
+		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * weg;
 	}
 }
 
