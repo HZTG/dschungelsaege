@@ -264,7 +264,7 @@ func _ground_mild(c: Color) -> Color:
 ## Asche, Kristall und Sternenwiese behalten ihre Farbe
 static func gras_satt(c: Color) -> Color:
 	var gruen := smoothstep(0.11, 0.17, c.h) * (1.0 - smoothstep(0.43, 0.52, c.h))
-	return Color.from_hsv(lerpf(c.h, maxf(c.h, 0.29), 0.3 * gruen), minf(c.s * (1.0 + 0.3 * gruen), 0.92), c.v)
+	return Color.from_hsv(lerpf(c.h, maxf(c.h, 0.29), 0.45 * gruen), minf(c.s * (1.0 + 0.3 * gruen), 0.92), c.v)
 
 
 const HAIN_POS := Vector3(-92, 0, 270)   # Ewiger Hain: waechst immer wieder nach

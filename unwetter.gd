@@ -6,7 +6,7 @@ extends Node
 
 ## Stücke je Schicht: nah, mittel, weit, Spritzer, Blätter
 const MENGE := [500, 1100, 900, 260, 90]
-const MENGE_HANDY := [130, 260, 170, 60, 26]
+const MENGE_HANDY := [200, 420, 320, 80, 30]
 const ANSTIEG := {"wind": 0.2, "dunkel": 0.15, "regen": 0.17}   # je Sekunde
 const ABKLINGEN := {"wind": 0.09, "dunkel": 0.12, "regen": 0.14}
 
@@ -145,7 +145,7 @@ func _zeigen() -> void:
 		main.draussen.klima.pf_mat.set_shader_parameter("regen", nass())
 	if not soll:
 		return
-	stoff.set_shader_parameter("regen", regen * (0.65 if main.mobile and int(main.cfg.quality) == 0 else 1.0))  # schwächstes Bild: weniger Tropfen
+	stoff.set_shader_parameter("regen", regen)
 	stoff.set_shader_parameter("wind", wind)
 	stoff.set_shader_parameter("richtung", richtung)
 	stoff.set_shader_parameter("hell", main.licht_hell * (1.0 - 0.45 * dunkel))
@@ -174,6 +174,7 @@ func licht() -> void:
 	var sk = main.sky_res
 	sk.sky_top_color = sk.sky_top_color.lerp(Color(0.15, 0.17, 0.22) * hell, 0.9 * dunkel)
 	sk.sky_horizon_color = sk.sky_horizon_color.lerp(Color(0.34, 0.37, 0.42) * hell, 0.9 * dunkel)
+	sk.sky_cover_modulate = Color(1, 1, 1, sk.sky_cover_modulate.a * (1.0 - dunkel))  # keine Sterne hinter den Wolken
 	sk.ground_horizon_color = sk.sky_horizon_color
 	main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.33, 0.37, 0.42) * hell, 0.85 * dunkel)
 
