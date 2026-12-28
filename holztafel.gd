@@ -538,7 +538,7 @@ func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
 		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
 		return
-	_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
+	_text(b, "Goldene gehen jetzt:" if main.mobile else "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
 	var cm: Node = main.funktionen.campmitte
 	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
 		var p := PanelContainer.new()
@@ -565,6 +565,8 @@ func _besser(b: VBoxContainer) -> void:
 	var mehr: int = main.raten.liste.size() - BESSER_ZEILEN
 	if mehr > 0:
 		_text(b, "und %d weitere" % mehr if mehr > 1 else "und eine weitere", 24)
+	if main.mobile:  # die Liste zuerst, der Satz dazu danach
+		_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg.", 24)
 
 
 ## Update 176: die ganze Zeile ist ein Knopf und führt hin
@@ -677,7 +679,7 @@ func _helfer(b: VBoxContainer) -> void:
 		_text(b, "Du hast noch keine Helfer.", 32, INK, true)
 		_text(b, "An der Bank am Lagerfeuer warten Bewerber. Drück dort [E].", 25)
 		return
-	main.funktionen.team.helfer.tafel_rufe(b)  # Update 161: Komm mit, Warte, Geh heim und wie viele
+	var zahl: Node = main.funktionen.team.helfer.tafel_rufe(b)  # Update 161: Komm mit, Warte, Geh heim und wie viele
 	for i in hw.size():
 		var h: Dictionary = hw[i]
 		var k := Button.new()
@@ -713,6 +715,8 @@ func _helfer(b: VBoxContainer) -> void:
 			main.play_sfx("pop", null, -8.0, 1.2)
 			wer = str(h.n)
 			fuellen())
+	if main.mobile:  # zuerst die Helfer, sonst sieht man nur zwei
+		b.move_child(zahl, -1)
 	_text(b, "Antippen und Befehl geben.  Crew: %d von %d" % [hw.size(), main.hmarkt.plaetze()], 22)
 
 

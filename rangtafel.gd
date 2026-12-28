@@ -326,7 +326,7 @@ func _karte() -> void:
 		if not e[0] in done and n < 2:
 			s += "\n[color=#6b4a1e]Fehlt: [b]%s[/b]: %s[/color]" % [e[1], e[2]]
 			n += 1
-	st.fremd = [node.global_transform * (REGAL + Vector3(1.8, 1.4, 0)), main.icon_tex("st_truhe"), s]
+	st.fremd = [node.global_transform * (REGAL + Vector3(1.8, 1.4, 0)), main.icon_tex("st_truhe"), s, true]  # rechts hängt die Rangliste
 
 
 ## Prüf-Hilfe (--u112check)

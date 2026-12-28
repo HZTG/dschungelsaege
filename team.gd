@@ -584,7 +584,9 @@ func _fill_barbier() -> void:
 	var da: int = main.look.bart_stufe(ich)
 	var b: Array = main.prog.get("bart_stil", {}).get(ich, [3, 0])
 	if main.menues:
-		main.menues.figur(g.blatt(body), 2.0, 1.5)  # nah am Bart
+		var teile: Array = g.zwei_spalten(body, 290.0)
+		main.menues.figur(g.blatt(teile[0]), 2.0, 1.5, Vector2(260, 180) if teile[0] == body else Vector2(260, 330))  # nah am Bart
+		body = teile[1]
 	g.kachel(body, "opa", g.GOLD, "Dein Bart: %s" % tr(["Noch kurz", "Stufe 1 von 3", "Stufe 2 von 3", "Voll ausgewachsen"][da]), "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst." if da > 0 else "Er wächst beim Spielen von allein. Nach einer Stunde ist er ein gutes Stück länger.", [])
 	g.leiste(body, "Wie lang?")
 	var r: GridContainer = g.raster(body, 4)

@@ -337,7 +337,7 @@ func _karte() -> void:
 		var je := 3 if k == "angler" else 1  # ein Fisch zählt 3 Punkte (siehe aufgabe)
 		var nxt := ""
 		var sti := stufe(lv)
-		if sti < STUFEN.size() - 1:
+		if sti < STUFEN.size() - 1 and not main.mobile:  # am Handy deckte die lange Karte die Knöpfe zu
 			nxt = "  (%s ab %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
 		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p) / je, int(a[0]) / je]]
 	s += "[color=#6b4a1e]Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"

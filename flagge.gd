@@ -311,9 +311,10 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "EIGENE FLAGGE"
-	var gr := clampi(int((main.ui_root.size.y / g.groesse() - 480.0) / H), 13, 30)
+	var gr := clampi(int((main.ui_root.size.y / g.groesse() - (365.0 if g.breitbild() else 480.0)) / H), 13, 30)
 	var fr: GridContainer = g.raster(body, FARBEN.size())  # die Farben stehen über dem Bild, damit sie auch auf kleinen Bildschirmen zu sehen sind
-	var rahmen: PanelContainer = main._card(body)
+	var teile: Array = g.zwei_spalten(body, 0.0)
+	var rahmen: PanelContainer = main._card(teile[0])
 	rahmen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leinwand = Control.new()
 	leinwand.custom_minimum_size = Vector2(B, H) * gr
@@ -342,8 +343,12 @@ func fill() -> void:
 			farbe = i
 			main._fill_overlay())
 		fr.add_child(b)
-	var kr: HBoxContainer = main._row(body)
-	kr.alignment = BoxContainer.ALIGNMENT_CENTER
+	var kr: Container
+	if g.breitbild():  # Handy: die Knöpfe neben dem Bild, "Hissen!" lag sonst unter dem Rand
+		kr = g.raster(teile[1], 2)
+	else:
+		kr = main._row(body)
+		kr.alignment = BoxContainer.ALIGNMENT_CENTER
 	var neu: Callable = main._fill_overlay
 	g.knopf(kr, "Füllen: an" if fuellen else "Füllen: aus", true, func():
 		fuellen = not fuellen
@@ -353,14 +358,19 @@ func fill() -> void:
 		neu.call())
 	g.knopf(kr, "Zurück", true, _zurueck)
 	g.knopf(kr, "Alles in dieser Farbe", true, _leeren)
-	kr = main._row(body)
-	kr.alignment = BoxContainer.ALIGNMENT_CENTER
+	if not g.breitbild():
+		kr = main._row(body)
+		kr.alignment = BoxContainer.ALIGNMENT_CENTER
 	g.knopf(kr, "Hissen!", true, func():
 		req_hissen.rpc_id(1, true)
 		main.open_overlay(""))
 	g.knopf(kr, "Altes Wappen zeigen", hat(), func():
 		req_hissen.rpc_id(1, false)
 		main.open_overlay("wappen"))
+	if g.breitbild():
+		kr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for b in kr.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 # ---------------------------------------------------------------- Prüfen

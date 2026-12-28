@@ -208,7 +208,7 @@ func buch_auf() -> void:
 func _seite(s: Control, i: int) -> void:
 	var b: Node = fk.natur.buch
 	var l: Array = main.prog.get("erinnerung", [])
-	var braun := Color(0.4, 0.28, 0.14)
+	var braun := Color(0.34, 0.22, 0.1)
 	if i == 0:
 		b.text(s, "Unser Erinnerungsbuch", Rect2(40, 180, 520, 150), 58, Color(0.2, 0.36, 0.45), true)
 		b.text(s, ("1 Tag im Dschungel" if l.size() == 1 else "%d Tage im Dschungel" % l.size()), Rect2(40, 350, 520, 40), 28, braun)
