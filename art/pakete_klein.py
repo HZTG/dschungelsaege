@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Update 173: packt die importierten Modelle (.godot/imported/*.scn) dichter, ohne etwas am Inhalt zu ändern.
+"""Update 173: packt die importierten Dateien (.godot/imported) dichter.
 Godot packt sie in 4-KB-Häppchen, hier ist es ein einziger Block je Datei. Spart rund 20 MB je Download.
+Update 214: rechnet vorher die Ecken um (netz_klein.py) und packt auch Bilder (bild_klein.py), Klänge und die Baumliste.
 Aufruf im Projektordner NACH "--import" und VOR jedem Export: python3 art/pakete_klein.py
-Mehrfach aufrufen schadet nicht. Fasst Godot ein Modell neu an, muss es noch einmal laufen."""
+Mehrfach aufrufen schadet nicht. Fasst Godot eine Datei neu an oder wird die Baumliste neu geschrieben, muss es noch einmal laufen.
+Braucht numpy und Pillow."""
 import ctypes, glob, hashlib, os, struct, sys
+from concurrent.futures import ThreadPoolExecutor
+import bild_klein, netz_klein
 
 Z = ctypes.CDLL("libzstd.so.1")
 for name in ("ZSTD_compressBound", "ZSTD_compress", "ZSTD_decompress"):
@@ -43,36 +47,71 @@ def lesen(b):
     return b"".join(teile), zahl
 
 
-def main():
-    vorher = nachher = 0
-    for f in sorted(glob.glob(".godot/imported/*.scn")):
-        with open(f, "rb") as d:
-            alt = d.read()
-        inhalt, zahl = lesen(alt)
-        neu = alt
-        if zahl > 1:
-            k = ein(inhalt)
-            neu = b"RSCC" + struct.pack("<IIII", ZSTD, len(inhalt) + 1, len(inhalt), len(k)) + k + b"RSCC"
-            assert lesen(neu)[0] == inhalt, f
-            # Godot vergleicht die Prüfsumme und würde sonst neu importieren
-            m = f[:-4] + ".md5"
+def packen(inhalt):
+    k = ein(inhalt)
+    return b"RSCC" + struct.pack("<IIII", ZSTD, len(inhalt) + 1, len(inhalt), len(k)) + k + b"RSCC"
+
+
+def modell(alt):
+    inhalt, zahl = lesen(alt)
+    if not zahl:
+        return alt
+    neu = netz_klein.umrechnen(inhalt)
+    return packen(neu) if zahl > 1 or neu != inhalt else alt
+
+
+def klang(alt):
+    """Update 214: Godot legt Klänge ungepackt ab"""
+    if alt[:4] != b"RSRC":
+        return alt
+    neu = packen(netz_klein.ohne_magie(alt))
+    return neu if len(neu) < len(alt) else alt
+
+
+def baumliste(alt):
+    """baeume.bin ist wie ein Modell gepackt, nur mit anderem Anfang"""
+    inhalt, zahl = lesen(b"RSCC" + alt[4:])
+    return alt[:4] + packen(inhalt)[4:-4] + alt[-4:] if zahl > 1 else alt
+
+
+def schreiben(f, neu):
+    with open(f + ".neu", "wb") as d:
+        d.write(neu)
+    os.replace(f + ".neu", f)
+
+
+def klein(f, wie):
+    """packt eine Datei neu und sagt, wie groß sie vorher und nachher ist"""
+    with open(f, "rb") as d:
+        alt = d.read()
+    neu = wie(alt)
+    if neu != alt:
+        if f.startswith(".godot/"):   # Godot vergleicht die Prüfsumme und würde sonst neu importieren
+            m = os.path.splitext(f)[0] + ".md5"
             with open(m) as d:
                 zettel = d.read()
             a, b = hashlib.md5(alt).hexdigest(), hashlib.md5(neu).hexdigest()
             assert a in zettel, m
-            for ziel, was in ((f, neu), (m, zettel.replace(a, b).encode())):
-                with open(ziel + ".neu", "wb") as d:
-                    d.write(was)
-                os.replace(ziel + ".neu", ziel)
-        vorher += len(alt)
-        nachher += len(neu)
-    if vorher == 0:
-        sys.exit("keine importierten Modelle gefunden, bin ich im Projektordner?")
+            schreiben(m, zettel.replace(a, b).encode())
+        schreiben(f, neu)
+    return len(alt), len(neu)
+
+
+def main():
+    for name, dateien, wie in (
+            ("Modelle", sorted(glob.glob(".godot/imported/*.scn")), modell),
+            ("Bilder", list(bild_klein.dateien()), bild_klein.umpacken),
+            ("Klänge", sorted(glob.glob(".godot/imported/*.oggvorbisstr")), klang),
+            ("Baumliste", ["baeume.bin"], baumliste)):
+        if not dateien:
+            sys.exit("%s: nichts gefunden, bin ich im Projektordner und ist importiert?" % name)
+        with ThreadPoolExecutor() as p:
+            r = list(p.map(lambda f: klein(f, wie), dateien))
+        print("%s %.1f MB, vorher %.1f MB" % (name, sum(x[1] for x in r) / 1e6, sum(x[0] for x in r) / 1e6))
     for f in sorted(glob.glob("models/*.glb.import")):
         with open(f) as d:
             if "modell_import.gd" not in d.read() and "baeume" not in f:
                 print("Hinweis: %s noch ohne modell_import.gd, wird größer und lädt langsamer" % f)
-    print("Modelle %.1f MB, vorher %.1f MB" % (nachher / 1e6, vorher / 1e6))
 
 
 main()
