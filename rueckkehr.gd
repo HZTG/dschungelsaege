@@ -443,12 +443,7 @@ func _nochnie(ob: Control) -> void:
 			fk.wegvogel.zeig(ort)]] if ort != Vector3.INF else [])
 
 
-## Was die Ziele bringen. Im Fenster Ziele steht der Satz oben unter dem Titel (main.gd _fill_overlay), sonst unter den Kacheln
-func lohn_satz() -> String:
-	return tr("Jedes Ziel bringt %s Geld, drei eine Goldene Frucht, alle noch %s Geld." % [main.fmt(lohn()), main.fmt(lohn(LOHN_ALLE))])
-
-
-func heute_kachel(ob: Control, satz := true) -> void:
+func heute_kachel(ob: Control) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
 		g.leiste(ob, "Ziel für heute")
@@ -460,8 +455,7 @@ func heute_kachel(ob: Control, satz := true) -> void:
 		var gut := geschafft(z)
 		var k: PanelContainer = g.kachel(r, BILD.get(z[0], "f_pokal"), g.GOLD, ("✓ " if gut else "") + ziel_text(z), "", [], "card_max" if gut else "card")
 		g.balken(g.spalte(k), fortschritt(z)[0], fortschritt(z)[1], stand_text(z))
-	if satz:
-		g.hinweis(ob, lohn_satz())
+	g.hinweis(ob, tr("Jedes Ziel bringt sofort %s Geld." % main.fmt(lohn())) + " " + tr("Nach drei Zielen bekommt jeder eine Goldene Frucht, nach allen gibt es noch %s Geld dazu." % main.fmt(lohn(LOHN_ALLE))))
 
 
 # ---------------------------------------------------------------- 100 Prozent

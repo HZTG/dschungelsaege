@@ -385,7 +385,7 @@ func fill() -> void:
 		brett_c.queue_redraw())
 	g.knopf(k, "Steigen lassen", true, func():
 		main.open_overlay("")
-		req_los.rpc_id(1, malt)).theme_type_variation = "LosKnopf"
+		req_los.rpc_id(1, malt))
 
 
 func _feld() -> Rect2:

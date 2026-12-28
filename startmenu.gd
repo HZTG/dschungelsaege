@@ -17,7 +17,7 @@ const BRETT_A := preload("res://ui/menue_brett_a.png")
 const BRETT_B := preload("res://ui/menue_brett_b.png")
 const BRETT_LOS := preload("res://ui/menue_brett_los.png")
 const ZEICHEN := {"los": preload("res://ui/menue_z_los.png"), "welten": preload("res://ui/menue_z_welten.png"), "freunde": preload("res://ui/menue_z_freunde.png"), "tasten": preload("res://ui/menue_z_tasten.png"),
-	"einst": preload("res://ui/menue_z_einst.png"), "update": preload("res://ui/menue_z_update.png"), "ende": preload("res://ui/menue_z_ende.png"), "haus": preload("res://ui/menue_z_haus.png"), "sichern": preload("res://ui/menue_z_sichern.png")}
+	"einst": preload("res://ui/menue_z_einst.png"), "update": preload("res://ui/menue_z_update.png"), "ende": preload("res://ui/menue_z_ende.png")}
 
 var main: Node
 var seite := ""
@@ -89,7 +89,15 @@ func bauen(bg: Control) -> void:
 	haengt.add_child(spalte)
 	# Der eine große Knopf: hier geht es weiter, darunter steht, wo
 	weiter = _brett(spalte, "Weiterspielen", 34 if m.mobile else 38, 112 if m.mobile else 122, "los", func(): m._host(true))
-	weiter_text = unterzeile(weiter)
+	weiter_text = m._lbl(weiter, 18 if m.mobile else 19, Color(0.3, 0.15, 0.03))
+	weiter_text.add_theme_constant_override("outline_size", 0)
+	weiter_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	weiter_text.offset_left = weiter.get_meta("links")
+	weiter_text.offset_top = 62 if m.mobile else 68
+	weiter_text.offset_right = -30
+	weiter_text.clip_text = true
+	weiter_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	weiter_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Der Rest ist ruhiger. Am Handy zwei nebeneinander, sonst passen Schild und Knöpfe nicht aufs Bild
 	var rest: Container = spalte
 	if m.mobile:
@@ -165,7 +173,7 @@ func bauen(bg: Control) -> void:
 	tafel_titel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var zu := _knopf(tk, "✕", 40 if m.mobile else 26, 50, func(): zeig(""))
 	zu.custom_minimum_size.x = 50
-	zu.theme_type_variation = "ZuKnopf"
+	zu.theme_type_variation = "GhostButton"
 	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
 	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
@@ -236,8 +244,8 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	var hell := Color(1.0, 0.94, 0.78)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, main.guistil.DUNKEL if los else hell)
-	b.add_theme_constant_override("outline_size", 0 if los else 7)
 	if not los:
+		b.add_theme_constant_override("outline_size", 7)
 		b.add_theme_color_override("font_outline_color", Color(0.14, 0.07, 0.03))
 	var holz := Control.new()  # hinter der Schrift
 	holz.name = "Holz"
@@ -266,20 +274,6 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
-
-
-## Kleine Zeile unter der Schrift des großen Honigbretts
-func unterzeile(b: Button) -> Label:
-	var l: Label = main._lbl(b, 18 if main.mobile else 19, Color(0.3, 0.15, 0.03))
-	l.add_theme_constant_override("outline_size", 0)
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.offset_left = b.get_meta("links")
-	l.offset_top = b.custom_minimum_size.y * 0.555
-	l.offset_right = -30
-	l.clip_text = true
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
 
 
 func _an(b: Button) -> bool:
@@ -313,7 +307,7 @@ func _brett_malen(b: Button, c: Control, tex: Texture2D) -> void:
 
 func _federn(b: Button, ziel: Vector2, dauer: float) -> void:
 	b.pivot_offset = Vector2(0, b.size.y * 0.5)
-	b.create_tween().set_ignore_time_scale().tween_property(b, "scale", ziel, dauer).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	b.create_tween().tween_property(b, "scale", ziel, dauer).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Maus oder Tastatur auf dem Brett: es schwingt ein Stück heraus und das Zeichen wippt
@@ -325,7 +319,7 @@ func _beruehrt(b: Button, an: bool) -> void:
 	if an:
 		main.play_sfx("holzblock", null, -21.0, randf_range(0.9, 1.05))
 		var z: Control = b.get_meta("zeichen")
-		var tw := z.create_tween().set_ignore_time_scale()  # auch in der Pause
+		var tw := z.create_tween()
 		tw.tween_property(z, "rotation", 0.16, 0.08)
 		tw.tween_property(z, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
@@ -655,7 +649,7 @@ func _welt_seite() -> void:
 	var platz := Control.new()
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unten.add_child(platz)
-	_knopf(unten, "Spielen", 24, 58, func(): _los(welt, true)).theme_type_variation = "LosKnopf"
+	_knopf(unten, "Spielen", 24, 58, func(): _los(welt, true))
 	if main.mobile:  # unter den früheren Ständen wäre die Reihe halb abgeschnitten
 		v.move_child(unten, 2)
 		if frage:
@@ -701,7 +695,7 @@ func _name_seite() -> void:
 		main.welten.neuer_name = e.text
 		_los(i, false)
 	e.text_submitted.connect(los)
-	_knopf(r, "Los geht's", 24, 58, los).theme_type_variation = "LosKnopf"
+	_knopf(r, "Los geht's", 24, 58, los)
 	if not main.mobile:
 		e.grab_focus.call_deferred()
 		e.select_all.call_deferred()
@@ -732,7 +726,6 @@ func bericht() -> void:
 	r.add_theme_constant_override("separation", 10)
 	v.add_child(r)
 	var kop := _knopf(r, "Bericht kopieren", 24, 60, func(): pass)
-	kop.theme_type_variation = "LosKnopf"
 	kop.pressed.connect(func():
 		DisplayServer.clipboard_set(bericht_text)
 		kop.text = "Kopiert!")
@@ -775,7 +768,7 @@ func _neu_seite(d: Dictionary) -> void:
 	for z in d["en" if int(main.cfg.sprache) == 1 else "de"]:
 		var l := _satz(v, "•  " + str(z), 22)
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_knopf(v, "Alles klar", 24, 60, func(): zeig("")).theme_type_variation = "LosKnopf"
+	_knopf(v, "Alles klar", 24, 60, func(): zeig(""))
 
 
 ## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
@@ -816,7 +809,7 @@ func _gemuet_seite() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_satz(v, "So groß ist die Schrift im Spiel.", int(18 * float(main.cfg.menu)))
 	_satz(v, "Du kannst das später in den Einstellungen ändern.", 18)
-	_knopf(v, "Passt so", 26, 60, func(): zeig("")).theme_type_variation = "LosKnopf"
+	_knopf(v, "Passt so", 26, 60, func(): zeig(""))
 
 
 func _gemuet_wahl(werte: Dictionary) -> void:
@@ -846,7 +839,7 @@ func update_frage() -> void:
 	_leer(v)
 	var schon := int(main.cfg.upd_handy) == 2
 	_satz(v, "Update %d ist etwa %d MB groß. Ohne WLAN verbraucht das dein Datenvolumen." % [main.update_neu, gr], 22)
-	_knopf(v, "Jetzt laden", 24, 62, func(): _update_antwort(2, true)).theme_type_variation = "LosKnopf"
+	_knopf(v, "Jetzt laden", 24, 62, func(): _update_antwort(2, true))
 	if not schon:
 		_knopf(v, "Updates immer gleich laden", 20, 58, func(): _update_antwort(1, true))
 	_knopf(v, "Jetzt nicht", 20, 58, func(): _update_antwort(2, false)).theme_type_variation = "GhostButton"
@@ -926,7 +919,7 @@ func _freunde(v: VBoxContainer) -> void:
 	m.ip_edit.text_submitted.connect(func(_t): _beitreten(m.ip_edit.text))
 	r.add_child(m.ip_edit)
 	_knopf(r, "Einfügen", 18, 64, func(): m.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), true)).theme_type_variation = "GhostButton"
-	_knopf(r, "Beitreten", 26, 64, func(): _beitreten(m.ip_edit.text)).theme_type_variation = "LosKnopf"
+	_knopf(r, "Beitreten", 26, 64, func(): _beitreten(m.ip_edit.text))
 	# Freunde
 	freunde_titel = m._lbl(eingabe, 24, GOLD)
 	freunde_titel.text = "Deine Freunde"

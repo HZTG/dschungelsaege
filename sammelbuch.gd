@@ -4,7 +4,7 @@ extends "res://zielmodul.gd"
 ## Was drinsteht, sagt main.book_entries(). Die Bilder der Holzarten macht art/holzarten207.py (icons/ha_N.png).
 
 const FELD := 53.0
-const FELD_HANDY := 96.0      # main.FINGER
+const FELD_HANDY := 80.0      # main.FINGER_ENG
 const ABSTAND := 6
 const WO := {
 	"inseln": "Fahrt mit dem Floß hinter dem Mega-Baum übers Wasser. Das geht, wenn er gefallen ist.", "aussicht": "Steig im Dschungel-Dorf auf den Inseln ganz nach oben auf den Turm.",
@@ -117,7 +117,6 @@ func _feld(grid: Node, e: Array, gr: float) -> void:
 	if tex == null:
 		b.text = main.tr(e[1]).left(2) if da else "?"
 		b.add_theme_font_size_override("font_size", 20)
-		b.add_theme_constant_override("outline_size", 0)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(c, main.guistil.INK if da else Color(0.36, 0.25, 0.14, 0.6))
 		return
