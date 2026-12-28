@@ -1452,13 +1452,13 @@ func up_cap() -> int:
 	return UP_PER_ZONE * unlocked_zone
 
 
-## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht in der Mitte der Zone ein Schritt mehr:
-## Bartaxt veredeln (13) und Kristallaxt schleifen (16)
-const AXT_MITTE := [4, 5]
+## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht dort ein Schritt mehr:
+## Bartaxt veredeln (13), darauf spart man die ganze Zone 4, und ab der Mitte von Zone 5 Kristallaxt schleifen (16). Zone: ab welchem Teil der Zone
+const AXT_MITTE := {4: 0.0, 5: 0.5}
 
 
 func axt_cap() -> int:
-	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= 0.5 else 0)
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone, true) >= AXT_MITTE[unlocked_zone] else 0)
 
 
 ## "" = der nächste Schritt der Axt passt in diese Zone
@@ -11594,7 +11594,7 @@ func _selftest() -> void:
 			prog["lvl"] = lvl_fuer_zone(fall[0]) - 1
 			var zu212 := axt_zu()
 			prog["lvl"] = lvl_fuer_zone(fall[0] + 1) - 1
-			if not zu212.begins_with("Das kommt bald") or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
+			if zu212.begins_with("Das kommt bald") != (fall[0] == 5) or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
 				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
 			tool_level = fall[2]
 			if axt_zu() == "":
