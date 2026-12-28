@@ -137,7 +137,7 @@ K = 15                                                 # Muschel: Rippen im Fäc
 for i in range(K):
     a0, a1 = [math.radians((j / K - .5) * 190) for j in (i, i + 1)]; am = (a0 + a1) / 2
     def q(a, r, y): return Vector((math.sin(a) * r, y, .42 + max(0, math.cos(a)) * r * 1.12))
-    c = hell((SAMT, ROT)[i % 2], random.uniform(.95, 1.08))
+    c = hell((CREME, GOLD)[i % 2], random.uniform(.95, 1.08))
     for (r0, y0), (r1, y1) in (((.05, -2.35), (1.2, -2.42)), ((1.2, -2.42), (2.1, -2.3)), ((2.1, -2.3), (2.62, -2.05))):
         m0, m1 = q(am, r0 * 1.0, y0 + .12), q(am, r1 * 1.03, y1 + .14)
         n.viereck(q(a0, r0, y0), q(a0, r1, y1), m1, m0, hell(c, .92)); n.viereck(m0, m1, q(a1, r1, y1), q(a1, r0, y0), c)

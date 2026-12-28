@@ -27,6 +27,7 @@ func _host() -> void:
 	await _kranich()
 	await _popcorn()
 	await _schafe()
+	await _goldschnaebel()
 	await _band()
 	await _schluss()
 
@@ -163,6 +164,35 @@ func _schafe() -> void:
 	await _warte(0.5)
 	s = await _sieht(ada, "[fk.fern_schafe.alle_drin(), main.prog.fern.schafe]")
 	_pruef(s == [true, main.prog.fern.schafe], "Ada sieht alle vier im Gehege: %s" % [s])
+
+
+## Runde 215: Ada fordert die Vogelband heraus, Cleo steigt mit ein. Der Host spielt nicht mit, der Beste zählt, und wer geht, hält keinen auf
+func _goldschnaebel() -> void:
+	var m: Node = fk.vogelband
+	var ada := _nr("Ada")
+	var cleo := _nr("Cleo")
+	main.prog.erase("vogelband")
+	await _hin([ada, cleo], m, Vector3(0, 0, -5))
+	los.rpc_id(ada, _weg(m), "req_tat", [1], Vector3.INF)
+	await _warte(0.6)
+	los.rpc_id(cleo, _weg(m), "req_tat", [2], Vector3.INF)
+	await _bis("die erste Runde läuft", func(): return m.phase == "runde", 12.0)
+	_pruef(m.spieler.size() == 2, "Ada und Cleo spielen gegen die Vögel: %s" % [m.spieler.keys()])
+	for g in [ada, cleo]:
+		var s = await _sieht(g, "[fk.vogelband.phase, fk.vogelband.saat, fk.vogelband.spieler.size(), fk.viersaiten.wer == fk.vogelband]")
+		_pruef(s == ["runde", m.saat, 2, true], "%s sieht dieselbe Runde: %s, Host %d" % [main._pname(g), s, m.saat])
+	await _tu([ada], _weg(m), "req_ergebnis", [0, m.noten(m.saat, 0)])
+	await _tu([cleo], _weg(m), "req_ergebnis", [0, 1])
+	m.t0 = Time.get_ticks_msec() - int(m.runde_ms(0)) - 10
+	await _bis("Urteil", func(): return m.phase == "urteil", 5.0)
+	var s = await _sieht(cleo, "[fk.vogelband.phase, fk.vogelband.gut, main.prog.get(\"vogelband\", {}).get(\"r\", 0)]")
+	_pruef(m.gut and s == ["urteil", true, 1], "der Beste zählt, die Runde ist gewonnen: %s" % [s])
+	await _tu([ada], _weg(m), "req_tat", [9])
+	s = await _sieht(ada, "[fk.vogelband.spieler.size(), fk.viersaiten.wer == null]")
+	_pruef(m.spieler.keys() == [cleo] and s == [1, true], "Ada hört auf, Cleo spielt weiter: %s" % [s])
+	await _tu([cleo], _weg(m), "req_tat", [9])
+	_pruef(m.phase == "" and m.spieler.is_empty(), "keiner mehr da, die Vögel haben Pause")
+	main.prog.erase("vogelband")
 
 
 # ---------------------------------------------------------------- Band. Der Host spielt nicht mit

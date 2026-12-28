@@ -310,7 +310,7 @@ var spieler_da := {}             # wie spieler, aber nur aus dem letzten Stand (
 
 ## Alle stehen nebeneinander vor der Bühne und schauen hin
 static func steht(k: int) -> Vector3:
-	return Vector3([0.0, 1.5, -1.5, 3.0, -3.0, 0.8, -0.8, 2.3][k % 8], 0.05, -3.5 - 1.2 * int(k > 4))
+	return Vector3([0.0, 1.5, -1.5, 3.0, -3.0, 0.8, -0.8, 2.3][k % 8], 0.05, -3.2 - 1.2 * int(k > 4))
 
 
 func _ich_an() -> void:
