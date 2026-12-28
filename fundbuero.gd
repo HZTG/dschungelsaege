@@ -335,7 +335,7 @@ func fill() -> void:
 		g.kachel(ra, "st_truhe", g.GOLD, tr("%d Stämme") % holz().size(), "Sie sind genauso viel wert wie vorher.", [["Mitnehmen", true, func(): req_holen.rpc_id(1, "holz")]])
 	for k in sachen():
 		if main.ITEMS.has(k):
-			g.kachel(ra, "item_" + k, g.GOLD, tr(main.ITEMS[k].name), tr("%d Stück warten auf dich.") % int(sachen()[k]), [["Mitnehmen", true, func(): req_holen.rpc_id(1, k)]])
+			g.kachel(ra, "item_" + k, g.GOLD, tr(main.ITEMS[k].name), tr("Hier für dich: %d Stück") % int(sachen()[k]), [["Mitnehmen", true, func(): req_holen.rpc_id(1, k)]])
 	if holz().is_empty() and sachen().is_empty():
 		g.hinweis(body, "Gerade fehlt nichts. Zacharias ist ein bisschen traurig darüber.")
 	if antwort != "":
