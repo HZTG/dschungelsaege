@@ -70,7 +70,9 @@ func schritt(delta: float, sperre: bool) -> void:
 		schwung = maxf(0.0, schwung - delta / LEER)
 	if headless or schwung <= 0.0 and not pl.playing:
 		return
-	var weg: bool = sperre or not main.cfg.waldmusik or float(main.cfg.musik) <= 0.0 or will != ist
+	var urteil: float = main.KLANGLISTE.db(main, "waldmusik")
+	var weg: bool = sperre or not main.cfg.waldmusik or float(main.cfg.musik) <= 0.0 or urteil <= main.KLANGLISTE.STUMM or will != ist
+	pl.volume_db = LAUT + maxf(urteil, main.KLANGLISTE.LEISER)
 	if not pl.playing:
 		if not weg or will != ist:
 			_laden()
@@ -112,7 +114,6 @@ func _los() -> void:
 		(pl.stream as AudioStreamSynchronized).set_sync_stream_volume(k, db[k])
 	takt_i = 0
 	runde = 0
-	pl.volume_db = LAUT
 	pl.play()
 
 
@@ -127,15 +128,21 @@ func _laden() -> void:
 	for k in SCHICHT:
 		if ResourceLoader.load_threaded_get_status(pfad(laedt, k)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return
+	var _halten := SCHICHT.map(func(k): return ResourceLoader.load_threaded_get(pfad(laedt, k)))  # sonst lädt buendel() noch einmal
+	pl.stream = buendel(laedt)
+	ist = laedt
+	laedt = ""
+
+
+## Alle fünf Schichten einer Stimmung in einer Stimme, alle offen (so klingt auch die Probe in der Klangliste)
+static func buendel(s: String) -> AudioStreamSynchronized:
 	var st := AudioStreamSynchronized.new()
 	st.stream_count = SCHICHT.size()
 	for k in SCHICHT.size():
-		var o: AudioStreamOggVorbis = ResourceLoader.load_threaded_get(pfad(laedt, SCHICHT[k]))
+		var o: AudioStreamOggVorbis = load(pfad(s, SCHICHT[k]))
 		o.loop = true
 		st.set_sync_stream(k, o)
-	pl.stream = st
-	ist = laedt
-	laedt = ""
+	return st
 
 
 static func pfad(s: String, k: String) -> String:

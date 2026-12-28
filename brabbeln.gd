@@ -18,10 +18,11 @@ const MODELL := {"Affe": "affe", "Kalle": "affe", "Momo": "affe", "GastOma": "om
 	"Opa": "opa", "Lampenopa": "opa", "Herr": "opa", "SkMara": "frau", "SkBruno": "tief", "Kasi": "mann", "Fritz": "verschlafen", "Fine": "verschlafen", "Beni": "brummig", "Mika": "frau", "Palma": "oma", "Pepe": "kind",
 	"Kuller": "tief", "Hannes": "brummig", "Trude": "oma", "Fiete": "brummig", "Dachs": "tief", "Igel": "kind", "Has": "hell", "Baer": "tief", "Fleder": "tier", "Otter": "mann", "Mila": "tier", "Biber": "hektisch",
 	"Kroete": "verschlafen", "Tapir": "brummig", "Gans": "tier", "Huhn": "tier", "Kueken": "kind", "Pingu": "tier", "Ferkel": "tier", "Frosch": "tier", "Krabbe": "tier", "Tukan": "tier", "Papagei": "tier", "Eule": "opa",
-	"Riese": "tief", "Drache": "tief", "Elefant": "tief", "Nk": "tief", "Mond": "verschlafen", "Witz": "opa", "Lehr": "mann",
+	"Riese": "tief", "Drache": "tief", "Elefant": "tief", "Nk": "tief", "Mond": "verschlafen", "Witz": "opa", "Lehr": "mann", "Oma": "oma", "Dino": "kind", "Wasch": "tier", "Wb": "tier",
 	"Kunde0": "mann", "Kunde1": "frau", "Kunde2": "opa", "Kunde3": "hell", "Kunde4": "tief", "Kunde5": "brummig", "Helfer5": "mann", "Helfer6": "hektisch", "Helfer7": "frau"}
 
 var main: Node
+var schnatter := [Vector3.INF, -9999]   # wo und wann (ms) zuletzt ein Affe geschnattert hat
 var kanal := []              # zwei Stimmen: {pl, b: Label3D, folge: [Nummern], ton, name}
 
 
@@ -35,6 +36,11 @@ func _ready() -> void:
 		var k := {"pl": pl, "b": null, "folge": [], "ton": 1.0, "name": ""}
 		pl.finished.connect(_weiter.bind(k))
 		kanal.append(k)
+
+
+## main.play_sfx: ein Affe schnattert schon selbst, dann brabbelt er nicht auch noch
+func geschnattert(p: Vector3) -> void:
+	schnatter = [p, Time.get_ticks_msec()]
 
 
 ## sprechblasen.gd: diese Blase ist gerade zu sehen
@@ -54,6 +60,8 @@ func neu(b: Label3D, weit: float) -> void:
 		return  # zwei reden schon
 	var k: Dictionary = frei[0]
 	var st := stimme(b)
+	if st[0] == "affe" and jetzt - int(schnatter[1]) < 1500 and b.global_position.distance_to(schnatter[0]) < 12.0:
+		return
 	k.name = "br_" + st[0]
 	k.ton = st[1]
 	k.b = b
@@ -140,13 +148,28 @@ func stimme(b: Label3D) -> Array:
 	if wer.has_meta("stimme"):
 		return wer.get_meta("stimme")
 	var teile: Array = wer.find_children("*", "MeshInstance3D", true, false)
-	if teile.is_empty() or teile.size() > 30:  # ein ganzer Ort mit mehreren Leuten: der Platz der Blase sagt, wer spricht
-		return waehlen("%s %s" % [wer.name if not "@" in wer.name else "", Vector2i(roundi(b.position.x), roundi(b.position.z))], [])
-	var namen: Array = teile.filter(func(m): return m.mesh != null).map(func(m): return m.mesh.resource_name.get_slice("_", m.mesh.resource_name.get_slice_count("_") - 1))
+	if teile.is_empty() or teile.size() > 30 or not b.has_meta("wer") and Vector2(b.position.x, b.position.z).length() > 0.5:  # ein Ort mit mehreren Leuten: es spricht, wer unter der Blase steht
+		return waehlen("%s %s" % [wer.name if not "@" in wer.name else "", Vector2i(roundi(b.position.x), roundi(b.position.z))], _namen(_darunter(teile, b.global_position)))
+	var namen := _namen(teile)
 	var p: Vector3 = wer.position
 	var st := waehlen("%s %d %d" % [namen[0] if not namen.is_empty() else "", roundi(p.x), roundi(p.z)], namen)
 	wer.set_meta("stimme", st)
 	return st
+
+
+static func _namen(teile: Array) -> Array:
+	return teile.filter(func(m): return m.mesh != null).map(func(m): return m.mesh.resource_name.get_slice("_", m.mesh.resource_name.get_slice_count("_") - 1))
+
+
+## Die Modelle bis 3 m um die Blase, das nächste zuerst
+static func _darunter(teile: Array, p: Vector3) -> Array:
+	var l := []
+	for m: MeshInstance3D in teile:
+		var weit := (m.global_transform * m.get_aabb().get_center()).distance_to(p)
+		if weit < 3.0 and m.is_visible_in_tree():
+			l.append([weit, m])
+	l.sort_custom(func(x, y): return x[0] < y[0])
+	return l.map(func(x): return x[1])
 
 
 static func waehlen(wer: String, namen: Array) -> Array:
@@ -156,8 +179,8 @@ static func waehlen(wer: String, namen: Array) -> Array:
 		for v in ["Zone", "Besuch"]:
 			if n.begins_with(v) and int(n) > 0 and int(n) < ZONE.size():
 				return [ZONE[int(n)], 1.0]
-	for m in MODELL:
-		for n: String in namen:
+	for n: String in namen:
+		for m in MODELL:
 			if n.trim_prefix("Sk").begins_with(m.trim_prefix("Sk")):
 				return [MODELL[m], lage]
 	var wahl: Array = MENSCH if "Torso" in namen or "Head" in namen else ALLE.slice(0, 11)
@@ -176,4 +199,19 @@ func selbsttest() -> Array:
 		f.append("brabbeln: Worte")
 	if waehlen("x", ["Zone25Rumpf", "Torso"])[0] != "opa" or waehlen("x", ["AffeKoerper"])[0] != "affe" or waehlen("x", ["SkBruno"])[0] != "tief" or waehlen("Torso 3 4", ["Torso"]) != waehlen("Torso 3 4", ["Torso"]):
 		f.append("brabbeln: falsche Stimme")
+	var ort := Node3D.new()  # zwei an einem Ort mit einer Blase: es spricht, wer darunter steht
+	add_child(ort)
+	for e in [["x_AffeKopf", 0.0], ["x_Oma", 6.0]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		mi.mesh.resource_name = e[0]
+		ort.add_child(mi)
+		mi.position = Vector3(e[1], 1.0, 2.0)
+	var bl := Label3D.new()
+	ort.add_child(bl)
+	for e in [["affe", 0.0], ["oma", 6.0]]:
+		bl.position = Vector3(e[1], 2.4, 2.0)
+		if stimme(bl)[0] != e[0]:
+			f.append("brabbeln: am Ort spricht %s statt %s" % [stimme(bl)[0], e[0]])
+	ort.free()
 	return f

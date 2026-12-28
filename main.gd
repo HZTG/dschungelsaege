@@ -4133,6 +4133,8 @@ func klang_regler(name: String) -> float:
 
 
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
+	if name == "schnatter" and pos != null and funktionen and funktionen.sprechblasen:
+		funktionen.sprechblasen.brabbeln.geschnattert(pos)
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	var regler := klang_regler(name)
