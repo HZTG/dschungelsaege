@@ -397,7 +397,7 @@ func _reiter() -> void:
 		b.set_meta("finger", KNOPF)
 		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
 		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
-		b.add_theme_font_size_override("font_size", 21 if main.guistil.breitbild() else 16)
+		b.add_theme_font_size_override("font_size", 18 if main.guistil.breitbild() else 16)
 		_fett(b, (_breit() - 36.0) / 7.0 - 12.0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))

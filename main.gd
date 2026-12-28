@@ -21858,14 +21858,16 @@ func _fill_wappen() -> void:
 		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
 		cr.add_child(b)
 	guistil.leiste(overlay_body, "Zeichen")
-	var zr: GridContainer = guistil.raster(overlay_body, 8)
+	var schmal: bool = guistil.breitbild()
+	var zr: GridContainer = guistil.raster(overlay_body, 8 if schmal else 4)
 	for i in WAPPEN_ZEICHEN.size():
 		var c := _card(zr, "card_max" if int(w[1]) == i else "card")
 		var tb := TextureButton.new()
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(52, 58)
+		tb.custom_minimum_size = Vector2(52, 58) if schmal else Vector2(120, 88)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)
 

@@ -367,6 +367,10 @@ func fill() -> void:
 	g.knopf(kr, "Altes Wappen zeigen", hat(), func():
 		req_hissen.rpc_id(1, false)
 		main.open_overlay("wappen"))
+	if g.breitbild():
+		kr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for b in kr.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 # ---------------------------------------------------------------- Prüfen
