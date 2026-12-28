@@ -116,13 +116,6 @@ o += [loft([[Vector((-0.38 + cos(a) * r, 0.13 + sin(a) * r * 0.6, z)) for a in [
 neu(o, "Ein_garderobe")
 o = [form(kreis(0.24, n=18), 0.07, (0, 0.035, 1.62), WD, 'XZ', GOLD), form(kreis(0.19, n=18), 0.02, (0, 0.075, 1.62), PAP, 'XZ'), form([(-0.22, 0), (0.22, 0), (0, 0.2)], 0.09, (0, 0.045, 1.83), ROT, 'XZ')] + [fleck(0.014, (sin(a) * 0.155, 0.087, 1.62 + cos(a) * 0.155), (0, 1, 0), SCHW) for a in [k * tau / 12 for k in range(12)]] + [rohr([(s * 0.07, 0.05, 1.4), (s * 0.07, 0.05, z)], 0.006, EIS, 4) for s, z in ((-1, 1.18), (1, 1.05))] + [dreh([(0.005, 0), (0.035, 0.04), (0.02, 0.15), (0.0, 0.16)], RI, 7, (s * 0.07, 0.05, z - 0.1)) for s, z in ((-1, 1.14), (1, 1.01))]
 neu(o, "Ein_wanduhr")
-# Runde 215: Plattenwand (goldplatten.gd). Die Platten hängen einzeln davor (y 0.07), unten auf der Konsole steht der Spieler: Teller auf (0.2, 0.2, 0.995)
-SAMT = mat("StoffNacht", (0.17, 0.2, 0.36))
-o = [form(kreis(0.56, 0.53, 20, 9.0, pi / 20), 0.05, (0, 0.025, 1.62), WD, 'XZ', GOLD), form(kreis(0.52, 0.49, 20, 9.0, pi / 20), 0.02, (0, 0.05, 1.62), SAMT, 'XZ')]
-o += [box((1.04, 0.36, 0.05), (0, 0.18, 0.9), WM, 0.02)] + [form([(0, 0), (0.28, 0), (0, -0.26)], 0.05, (s * 0.38, 0.03, 0.88), WD, 'YZ') for s in (-1, 1)]
-o += [box((0.36, 0.3, 0.06), (0.2, 0.19, 0.955), WD, 0.015), dreh([(0.125, 0), (0.125, 0.012)], EIS, 16, (0.2, 0.2, 0.985)), rohr([(0.35, 0.1, 0.985), (0.35, 0.1, 1.02), (0.27, 0.19, 1.015)], 0.009, EIS, 5)]
-o += [dreh([(0.06, 0), (0.05, 0.03), (0.025, 0.06)], GOLD, 9, (-0.27, 0.15, 0.925)), rohr([(-0.27, 0.15, 0.97), (-0.3, 0.13, 1.06), (-0.27, 0.16, 1.13)], 0.02, GOLD, 7)] + schieb([dreh([(0.02, 0), (0.035, 0.08), (0.08, 0.16), (0.15, 0.21), (0.14, 0.21), (0.07, 0.15), (0.02, 0.07)], [GOLD, KUP], 12, deckel=False)], (-0.27, 0.15, 1.12), (-1.0, -0.25, 0))
-neu(o, "Ein_goldwand")
 # Brett für einen Fund aus dem Museum: der Fund steht auf y 0.17, z 1.32
 o = [form(schildform(0.5, 0.62), 0.04, (0, 0.02, 1.55), WM, 'XZ', WD), box((0.62, 0.3, 0.05), (0, 0.17, 1.295), WL, 0.02), form(schildform(0.24, 0.09), 0.03, (0, 0.32, 1.27), GOLD)] + [form([(0, 0), (0.22, 0), (0, -0.2)], 0.04, (s * 0.2, 0.03, 1.28), WD, 'YZ') for s in (-1, 1)]
 neu(o, "FundBrett")
@@ -137,11 +130,6 @@ neu(o, "HausTuer")
 o = [form(schildform(0.13, 0.3), 0.04, (0, 0.02, 0), WD), rohr([(0, 0.03, 0.1), (0, 0.15, 0.12)], 0.014, EIS, 5), dreh([(0.09, -0.1), (0.075, -0.05), (0.05, 0.03), (0.02, 0.06)], GOLD, 9, (0, 0.15, 0.05)), dreh([(0.0, -0.14), (0.025, -0.11), (0.0, -0.08)], EIS, 6, (0, 0.15, 0.05)), rohr([(0, 0.15, -0.08), (0, 0.15, -0.26)], 0.01, SEIL, 5), dreh([(0.0, 0), (0.03, 0.03), (0.0, 0.07)], ROT, 6, (0, 0.15, -0.32))]
 neu(o, "Klingel")
 
-# Eine Goldene Schallplatte, Mitte im Ursprung, Etikett weiß (goldplatten.gd färbt es je Lied)
-RILLE = mat("GoldRille", (0.86, 0.6, 0.14), 0.5, 0.35)
-neu([form(kreis(0.1, n=18), 0.008, (0, 0, 0), GOLD, 'XZ')] + [form(kreis(r, n=18), 0.0082 + k * 0.0006, (0, 0, 0), (RILLE, GOLD)[k % 2], 'XZ') for k, r in enumerate((0.09, 0.076, 0.066, 0.052))], "GoldPlatte")
-neu([form(kreis(0.036, n=12), 0.014, (0, 0, 0), mat("EtikettWeiss", (1, 1, 1)), 'XZ')], "GoldEtikett")
-
 print("Dreiecke", {n: dreiecke(o) for n, o in teile.items()})
 export(os.path.join(D, "..", "models", "einrichtung.glb"), list(teile.values()))
 if "icons" in sys.argv:
@@ -153,8 +141,6 @@ if "icons" in sys.argv:
         for n in l:
             o = bpy.data.objects[n]; bpy.context.view_layer.update()
             render_icon(os.path.join(D, "..", "icons", ("ein_" + n[6:] if n[0] == "M" else "f" + n[1:]).lower() + ".png"), [o], 128, cam_dir=(0.8, 1.7, 0.6))
-elif sys.argv[-1] in teile:  # nur ein Bild neu
-    render_icon(os.path.join(D, "..", "icons", sys.argv[-1].lower() + ".png"), [teile[sys.argv[-1]]], 128, cam_dir=(0.8, 1.7, 0.6))
 elif sys.argv[-1].startswith("/"):
     for i, o in enumerate(teile.values()): o.location = ((i % 9) * -1.7 + 7, (i // 9) * 3.0, 0)
     bpy.context.view_layer.update()

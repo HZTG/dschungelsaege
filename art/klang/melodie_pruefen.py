@@ -48,7 +48,7 @@ def spiel_melodien():
     for z, (inst, bpm, gr, le, takt, akk, a1, a2, b) in n["LIEDER"].items():
         out["Musikant Zone %d" % z] = [m for m in (_deg(q, gr, le) for q in " ".join([a1, a2, b, a2]).split() if q != "|") if m is not None]
     wz = open(os.path.join(G, "waldzonen.gd"), encoding="utf-8").read()
-    skala = {k: eval(v) for k, v in re.findall(r"(?:const|static var) (DUR|MOLL|MYST|HELL) := (\[.*?\])", wz)}
+    skala = {k: eval(v) for k, v in re.findall(r"const (DUR|MOLL|MYST|HELL) := (\[.*?\])", wz)}
     for z, s, m in re.findall(r'(\d+): \[[\d.]+, (DUR|MOLL|MYST|HELL), \d+, "\w+", "([\d-]+)"\]', wz):
         out["Waldlied Zone %s" % z] = [skala[s][int(c) % 5] + 12 * (int(c) // 5) for c in m if c != "-"]
     namen = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -62,7 +62,7 @@ def spiel_melodien():
         if f.endswith("waldzonen.gd"):
             continue
         s = open(f, encoding="utf-8").read()
-        for i, (name, werte) in enumerate(re.findall(r"(?:const|static var) ([A-Z_]*(?:LIED|MELODIE|TOENE|LAUF|MOTIV)[A-Z_]*) *:?=\s*(\[[-\d., ]+\])", s)):
+        for i, (name, werte) in enumerate(re.findall(r"const ([A-Z_]*(?:LIED|MELODIE|TOENE|LAUF|MOTIV)[A-Z_]*) *:?=\s*(\[[-\d., ]+\])", s)):
             w = eval(werte)
             if len(w) < 6:
                 continue

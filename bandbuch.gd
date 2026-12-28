@@ -1,6 +1,6 @@
 extends "res://spassort.gd"
 ## Runde 207 Band-Buch: ein aufgeschlagenes Buch auf einem Pult neben der Holztafel vor der Bühne, eine Seite blättert von selbst um.
-## [E] zeigt alle 50 Lieder in zehn Gruppen zu fünf, mit den eigenen Sternen, auch die ungespielten und die, die die Band erst noch lernt.
+## [E] zeigt alle 40 Lieder in acht Gruppen zu fünf, mit den eigenen Sternen, auch die ungespielten und die, die die Band erst noch lernt.
 ## Fünf Sterne auf allen Liedern einer Gruppe = ein Schmuckstück, das von da an an jedem Instrument dieses Spielers hängt (kein Geld).
 ## Sterne stehen in der Bestenliste (bandheld.gd), gemerkt wird nur der Schmuck: main.prog.bandbuch {s: {Name: [Gruppen]}}. Der Host vergibt ihn.
 
@@ -13,8 +13,7 @@ const GUT := 3                             # ab so vielen Sternen zählt ein Lie
 const BLATT_S := 7.0
 ## [Gruppe, Schmuckstück], Bild icons/bb_N.png
 const GRUPPEN := [["Fritz' erste Lieder", "Goldene Note"], ["Fritz' große Lieder", "Rotes Herz"], ["Lieder vom Lagerfeuer", "Kleine Flamme"], ["Lieder aus Zone 1 bis 5", "Grünes Blatt"],
-	["Lieder aus Zone 6 bis 10", "Lila Orchidee"], ["Lieder aus Zone 11 bis 15", "Blauer Tropfen"], ["Lieder aus Zone 16 bis 20", "Funkel-Kristall"], ["Lieder aus Zone 21 bis 25", "Großer Stern"],
-	["Laut und wild", "Gelber Blitz"], ["Leise und verträumt", "Kleiner Mond"]]
+	["Lieder aus Zone 6 bis 10", "Lila Orchidee"], ["Lieder aus Zone 11 bis 15", "Blauer Tropfen"], ["Lieder aus Zone 16 bis 20", "Funkel-Kristall"], ["Lieder aus Zone 21 bis 25", "Großer Stern"]]
 ## Wo das Band mit dem Schmuck hängt: Musiker -> [Mitte, Drehung, Breite]. Was hier fehlt, trägt es vorn quer (Trommeln, Marimba), Pauke und eigenes Holz je nach Größe (_am_holz)
 const BAND_ORT := {0: [Vector3(-0.28, 1.0, -0.56), Vector3(0, 0, -0.39), 0.8], 2: [Vector3(0.06, 0.98, -0.84), Vector3.ZERO, 0.56], 3: [Vector3(0, 1.2, -0.62), Vector3(0, 0, 0), 0.6],
 	11: [Vector3(0, 1.2, -0.62), Vector3.ZERO, 0.6], 12: [Vector3(0.1, 1.12, -0.62), Vector3.ZERO, 0.6], 15: [Vector3(0, 0.95, -0.9), Vector3.ZERO, 0.8]}
@@ -38,8 +37,6 @@ func titel(g: int) -> Array:
 			return s.slice(g * JE, (g + 1) * JE).map(func(e): return str(e.t))
 		2:
 			return fk.karaoke.LIEDER.map(func(e): return str(e.t)) + [fk.waldlieder.titel(0)]
-		8, 9:   # Runde 215: zehn neue Lieder, sie kommen in der Liste nach den zehn alten
-			return s.slice((g - 6) * JE, (g - 5) * JE).map(func(e): return str(e.t))
 	return range(JE).map(func(i): return fk.waldlieder.titel((g - 3) * JE + i + 1))
 
 
@@ -306,8 +303,8 @@ func _fill_gruppe(ich: String) -> void:
 func selbsttest() -> Array:
 	var f := []
 	var l := alle_titel()
-	if l.size() != 50 or l.any(func(t): return l.count(t) != 1) or fk.bandheld.lieder().any(func(t): return not t in l):
-		f.append("bandbuch: 50 verschiedene Lieder, und die Band kann keins, das hier fehlt (%d)" % l.size())
+	if l.size() != 40 or l.any(func(t): return l.count(t) != 1) or fk.bandheld.lieder().any(func(t): return not t in l):
+		f.append("bandbuch: 40 verschiedene Lieder, und die Band kann keins, das hier fehlt (%d)" % l.size())
 	for g in GRUPPEN.size():
 		if titel(g).size() != JE or main.icon_tex("bb_%d" % g) == null:
 			f.append("bandbuch Gruppe %d" % g)
@@ -318,7 +315,7 @@ func selbsttest() -> Array:
 		main.prog.bandheld[t] = [["Mia", 5, 900, 0], ["Ben", 4, 800, 1]]
 	_host()
 	_host()
-	if stuecke("Mia") != [1] or stuecke("Ben") != [] or geschafft() != [5, 50] or summe("Ben") != 20:
+	if stuecke("Mia") != [1] or stuecke("Ben") != [] or geschafft() != [5, 40] or summe("Ben") != 20:
 		f.append("bandbuch: Schmuck falsch %s %s" % [main.prog.get("bandbuch"), geschafft()])
 	main.prog["bandheld"] = {}   # von der Tafel gefallen: der Schmuck bleibt
 	if stuecke("Mia") != [1]:

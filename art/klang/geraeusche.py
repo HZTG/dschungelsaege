@@ -1357,31 +1357,6 @@ def _(i):       # zwei Klingen gleiten übereinander und schnappen zu
     return s
 
 
-@klang("schief", 5, -20)
-def _(i):       # Runde 215: daneben gespielt, es soll zum Lachen klingen
-    sek = [0.55, 0.42, 0.5, 0.6, 0.48][i]
-    t = zeit(sek); n = len(t)
-    if i == 0:      # eine Saite rutscht vom Finger: tief hinunter und wieder ein Stück hoch
-        f = bogen(n, [(0, 196), (0.25, 170), (0.7, 92), (1, 118)]) * (1 + 0.03 * np.sin(2 * np.pi * 9 * t))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        s = sum(np.sin(k * ph) * np.exp(-t * (3 + 1.6 * k)) / k for k in range(1, 9))
-    elif i == 1:    # Kiekser: überschlägt sich nach oben
-        f = bogen(n, [(0, 330), (0.35, 345), (0.42, 1020), (0.8, 930), (1, 700)]) * (1 + 0.025 * np.sin(2 * np.pi * 22 * t))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)) * bogen(n, [(0, 0), (0.05, 1), (0.6, 0.8), (1, 0)])
-    elif i == 2:    # wie eine beleidigte Ente im Horn
-        s = stimme(sek, [(0, 250), (0.3, 215), (1, 120)], [(0, 700, 1500, 2600), (0.5, 900, 1250, 2500), (1, 420, 900, 2300)], [(0, 0), (0.06, 1), (0.7, 0.8), (1, 0)], rauh=0.5, ober=30, neigung=0.6)
-    elif i == 3:    # Feder: schwingt aus und eiert
-        f = 150 * (1 + 0.5 * np.exp(-t / 0.1) * np.sin(2 * np.pi * 14 * t))
-        ph = np.cumsum(f) / SR
-        s = filter_(np.exp(-(ph % 1.0) * 5) - 0.18, lambda q: 1 / (1 + ((q - 520) / 300) ** 2) + 0.6 / (1 + ((q - 1700) / 400) ** 2)) * np.exp(-t / 0.2)
-    else:           # zwei Töne, die sich nicht mögen, sacken zusammen ab
-        f = bogen(n, [(0, 262), (0.3, 258), (1, 196)])
-        a, b = 2 * np.pi * np.cumsum(f) / SR, 2 * np.pi * np.cumsum(f * 1.068) / SR
-        s = sum((np.sin(k * a) + np.sin(k * b)) / k ** 1.2 for k in range(1, 7)) * bogen(n, [(0, 0), (0.03, 1), (0.5, 0.7), (1, 0)])
-    return raum(s, 0.2, 0.08)
-
-
 # ================================================================ backen
 
 def main():

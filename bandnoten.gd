@@ -82,12 +82,7 @@ static func bahn(lied: Dictionary, wer: int, stufe: int, ab := 0) -> Array:
 		if halt < HALTEN_MIN:
 			halt = 0
 		out.append([a.t, saiten[i], halt, false, zwei, a.n, maxi(a.d, halt), a.get("frei", false)])
-	var frei_ := freie(lied.schlag)
-	out = out.filter(func(e): return e[0] >= ab and not frei_.any(func(o): return e[0] >= o[0] and e[0] < o[1]))
-	for o in frei_:
-		for e in out:
-			if e[0] < o[0] and e[0] + e[2] > o[0] - 60:  # langer Ton: hört auf, bevor man frei spielt
-				e[2] = o[0] - 60 - e[0] if o[0] - 60 - e[0] >= HALTEN_MIN else 0
+	out = out.filter(func(e): return e[0] >= ab)
 	for o in stellen(lied.schlag):
 		for e in out:
 			e[3] = e[3] or e[0] >= o[0] and e[0] < o[1]
@@ -111,19 +106,6 @@ static func stellen(sch: PackedInt32Array) -> Array:
 			von = -1
 		if von < 0 and t >= frei:
 			von = t
-	return out
-
-
-## Runde 215: Hier kommt keine Scheibe, man spielt, was man will (bandfrei.gd): die Pause zwischen zwei goldenen Stellen kurz nach der Mitte.
-## Lange Lieder haben zwei davon. [[von, bis], ...], immer ganze Takte, bei allen Instrumenten zur selben Zeit
-static func freie(sch: PackedInt32Array) -> Array:
-	var o := stellen(sch)
-	if o.size() < 3:
-		return []
-	var out := []
-	for x in ([0.3, 0.7] if sch[-4] > 100000 else [0.55]):
-		var i := clampi(int(x * o.size()), 0, o.size() - 2)
-		out.append([o[i][1], o[i + 1][0]])
 	return out
 
 
@@ -372,10 +354,6 @@ class Lauf:
 		if noten[best][2] > 0:
 			haelt[s] = best
 		return ["perfekt" if bd <= PERFEKT else "gut", best]
-
-	## Läuft das Lied für mich gerade? Davor und danach klackt eine Taste nur
-	func im_lied(t: float) -> bool:
-		return not noten.is_empty() and t > noten[0][0] - 1200.0 and t < noten[-1][0] + noten[-1][2] + 300.0
 
 	func los(s: int) -> void:
 		haelt.erase(s)

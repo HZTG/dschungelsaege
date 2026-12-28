@@ -31,11 +31,6 @@ const TOUR_ENG := 0.72          # auf Tour steht die Kamera näher an der Band
 const WARM := 12                # so viele Treffer braucht es, wenn das Mitspielen allein zählt
 const RISS := 10                # ab dieser Serie tut es weh, wenn sie reißt
 const KARTE_S := 3.6
-const OHREN_MS := 1500          # Runde 215: so lange halten sie sich nach einem schiefen Ton die Ohren zu
-## Wo die Ohren sitzen (rechts, Höhe über dem Stumpf, nach vorn) und die Farbe der Arme. Die Schlange hat keine, sie duckt sich nur
-static var OHR := [[0.28, 0.92, 0.1, Color("e8c193")], [0.32, 1.06, 0.08, Color("9c8468")], [0.27, 0.98, 0.08, Color("e8762c")], [0.4, 1.06, 0.12, Color("8fa6bd")], [0.32, 1.1, 0.1, Color("5a566a")],
-	[0.0, 0.0, 0.0, Color.WHITE], [0.17, 1.22, 0.16, Color("2f6fd0")], [0.28, 1.02, 0.06, Color("7a5aa8")], [0.28, 1.12, 0.1, Color("4f9a48")], [0.34, 1.12, 0.08, Color("f0952e")],
-	[0.14, 1.7, 0.38, Color("f77f9f")], [0.25, 1.22, 0.2, Color("86b65a")]]
 const FARBEN := [[Color(0.25, 1.0, 0.55), Color(0.55, 0.25, 1.0)], [Color(1.0, 0.45, 0.65), Color(0.5, 0.2, 0.9)], [Color(1.0, 0.7, 0.25), Color(0.95, 0.2, 0.45)],
 	[Color(0.3, 1.0, 0.9), Color(0.2, 0.5, 1.0)], [Color(0.85, 1.0, 0.35), Color(0.1, 0.8, 0.6)], [Color(0.9, 0.5, 1.0), Color(0.2, 0.7, 1.0)]]   # Nordlicht unten und oben, jedes Lied hat eines
 const BUCH := 99                # diese Seite im Band-Buch gehört dem Publikum (bandbuch.seite)
@@ -58,9 +53,6 @@ var tiere: Array = []
 var stoffe: Array = []
 var augen: MultiMeshInstance3D
 var licht: ShaderMaterial
-var ohren_bis := 0
-var ohren := 0.0                # 0 bis 1, wie weit die Arme oben sind
-var ohr_arme: MultiMesh
 var kraft := 0.0
 var karten: Array = []          # [Tier, neu, Sekunden]
 
@@ -222,11 +214,6 @@ func kommt(l: Array, neu: Array) -> void:
 			main.confetti_at(n.global_position + Vector3(0, 2.6, 0))
 
 
-## Runde 215: jemand hat schief gespielt
-func ohren_zu() -> void:
-	ohren_bis = Time.get_ticks_msec() + OHREN_MS
-
-
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.juke == null or fk.bandheld == null:
 		return
@@ -275,19 +262,6 @@ func _bauen() -> void:
 	augen.material_override = _stoff(Vector3.ZERO)
 	augen.custom_aabb = AABB(Vector3(-R, -1, -R), Vector3(R, 5, R) * 2.0)
 	wurzel.add_child(augen)
-	var arme := MultiMeshInstance3D.new()
-	ohr_arme = MultiMesh.new()
-	ohr_arme.transform_format = MultiMesh.TRANSFORM_3D
-	ohr_arme.use_colors = true
-	ohr_arme.mesh = main.glb_mesh("res://models/bandohren215.glb", "Arm")
-	ohr_arme.instance_count = TIERE.size() * 2
-	ohr_arme.visible_instance_count = 0
-	for i in TIERE.size() * 2:
-		ohr_arme.set_instance_color(i, OHR[i / 2][3])
-	arme.multimesh = ohr_arme
-	arme.material_override = _stoff(Vector3.ZERO)
-	arme.custom_aabb = augen.custom_aabb
-	wurzel.add_child(arme)
 	var hl := MeshInstance3D.new()
 	hl.mesh = _himmel()
 	licht = ShaderMaterial.new()
@@ -335,12 +309,8 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 	var juke = main.juke
 	var jetzt := Time.get_ticks_msec() * 0.001
 	var takt := fposmod(juke.jetzt() / float(maxi(150, juke.beat_ms)), 2.0) if juke.playing else 0.0
-	var harz: bool = l != null and (l.harz(t) or fk.bandheld.frei.feiert())
+	var harz: bool = l != null and l.harz(t)
 	var vorn: Vector3 = wurzel.to_local(fk.bandheld.cam.global_position) if fk.bandheld.cam else Vector3(-8.8, 0, 0)
-	var soll := 1.0 if Time.get_ticks_msec() < ohren_bis else 0.0
-	var zu := ohren > 0.0 or soll > 0.0   # sonst kostet es nichts
-	ohren = move_toward(ohren, soll, delta * 7.0)
-	ohr_arme.visible_instance_count = TIERE.size() * 2 if ohren > 0.0 else 0
 	for i in TIERE.size():
 		var n: MeshInstance3D = tiere[i]
 		var p := platz(i)
@@ -357,30 +327,14 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 			n.position = n.position.lerp(p, 1.0 - exp(-7.0 * delta))
 			stoffe[i].set_shader_parameter("takt", takt)
 			stoffe[i].set_shader_parameter("wild", 1.5 if harz else 1.0)
-			if zu:
-				stoffe[i].set_shader_parameter("ohren", ohren)
-		var auf := 0.1 if ohren > 0.3 or fposmod(jetzt * 0.29 + i * 0.37, 1.0) < 0.045 else 1.0   # blinzeln oder zukneifen
+		var auf := 0.1 if fposmod(jetzt * 0.29 + i * 0.37, 1.0) < 0.045 else 1.0   # blinzeln
 		augen.multimesh.set_instance_transform(i, Transform3D(dreh * Basis.from_scale(Vector3(1.5, 1.5 * auf, 1.5)) if not an else Basis.from_scale(Vector3.ONE * 0.001), p + dreh * Vector3(0.12 * sin(jetzt * 0.6 + i * 2.0), 1.75 + 0.35 * (i % 3), 0.5)))
-		if ohren > 0.0:
-			_arme(i, dreh, p, an, jetzt)
 	var ziel: float = 0.14 if l == null else (1.0 if harz else 0.2 + 0.09 * (l.mal() - 1))
 	kraft = lerpf(kraft, ziel, 1.0 - exp(-1.6 * delta))
 	var f: Array = FARBEN[posmod(str(juke.title).hash(), FARBEN.size())]
 	licht.set_shader_parameter("kraft", kraft * (1.0 if main.mobile else 0.8))
 	licht.set_shader_parameter("unten", f[0])
 	licht.set_shader_parameter("oben", f[1])
-
-
-## Zwei Arme fahren an die Ohren hoch. Wer noch im Dunkeln sitzt, hält sie neben seine zugekniffenen Augen
-func _arme(i: int, dreh: Basis, p: Vector3, an: bool, jetzt: float) -> void:
-	for s in 2:
-		var seite := 1.0 if s == 0 else -1.0
-		var ohr := Vector3(OHR[i][0] * seite, 1.0 + OHR[i][1] * 0.88, -OHR[i][2]) * GROSS
-		if not an:
-			ohr = Vector3(0.36 * seite, 1.75 + 0.35 * (i % 3), 0.45)
-		ohr.y -= (1.0 - ohren) * 0.5 - 0.02 * sin(jetzt * 40.0 + i)
-		var gr := GROSS * ohren if OHR[i][0] > 0.0 else 0.001
-		ohr_arme.set_instance_transform(i * 2 + s, Transform3D(dreh * Basis.from_scale(Vector3(gr * seite, gr, gr)), p + dreh * ohr))
 
 
 ## Aus bandheld_bild.gd, unter dem Punkte-Brett: wer gerade gekommen ist
@@ -450,8 +404,6 @@ func selbsttest() -> Array:
 	for i in TIERE.size():
 		if main.icon_tex("bd_%d" % i) == null or main.glb_mesh("res://models/%s.glb" % G210, "Tier%d" % i) == null:
 			f.append("banddschungel: Bild oder Modell %d fehlt" % i)
-	if OHR.size() != TIERE.size() or main.glb_mesh("res://models/bandohren215.glb", "Arm") == null:
-		f.append("banddschungel: Arme für die Ohren fehlen")
 	var merk := [main.prog.get("banddschungel"), da, main.day_time, host_key]
 	main.prog.erase("banddschungel")
 	var J := preload("res://jukebox.gd")
@@ -550,10 +502,6 @@ func posen() -> void:
 		karten = [[IGEL, true, 6.0]]
 		await zeig.call([IGEL, FUCHS, FAULTIER], 15200.0, false)])
 	main.shot_posen.append(["bd_alle", func(): await zeig.call(range(TIERE.size()), 15200.0, true)])
-	main.shot_posen.append(["bd_ohren", func():
-		ohren_bis = Time.get_ticks_msec() + 9000
-		await zeig.call([IGEL, FUCHS, ELEFANT, TIGER, KROKODIL, GORILLA], 15200.0, false)
-		ohren_bis = 0])
 	main.shot_posen.append(["bd_tour", func():
 		await b.shot_tour()
 		await zeig.call(range(TIERE.size()), 15200.0, true)])

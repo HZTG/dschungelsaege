@@ -31,8 +31,7 @@ const BESTE := 5            # so viele stehen auf der Tafel
 const MERKEN := 40         # so viele Namen je Lied werden gemerkt: jeder behält seine Sterne im Band-Buch
 const MAX_LIEDER := 80
 const TAFEL := Vector3(-10.9, 0, -2.3)     # Holztafel mit den Besten, neben den Bahnen
-enum {PERFEKT, GUT, DANEBEN, HARZ, LOS, SCHIEF, FREI}
-const SCHIEF_MS := 330        # Runde 215: öfter quietscht es nicht, auch wenn jemand auf die Tasten haut
+enum {PERFEKT, GUT, DANEBEN, HARZ, LOS}
 
 var main: Node
 var fk: Node
@@ -44,7 +43,6 @@ var bahnen := {}             # Spieler-Nummer -> {n: Bahn, l: Lauf, key: Lied, f
 var spiele := false          # ich stehe an einer Bahn
 var aus_t := 0.0
 var ruhe := preload("res://bandruhe.gd").new()  # Runde 208: beim Spielen gehört der Rechner der Band
-var frei: Node               # Runde 215: ein paar Takte spielen, was man will (bandfrei.gd)
 var zauber: Node             # Runde 207: goldene Stellen zusammen treffen (bandzauber.gd)
 var cam: Camera3D
 var ebene: CanvasLayer
@@ -56,7 +54,6 @@ var ueb: RefCounted = null   # Üben vor dem ersten Lied
 var ueb_t := 0.0
 var ueb_freund := ""         # der Erste übt noch, ich übe nur mit
 var fest_bis := 0
-var schief_ms := 0
 var wahl := -1               # Lied im Fenster, -1 = was gerade läuft
 var fenster := "platz"
 var tafel: Node3D
@@ -86,12 +83,6 @@ func bauen() -> void:
 	zauber.fk = fk
 	zauber.b = self
 	add_child(zauber)
-	frei = preload("res://bandfrei.gd").new()
-	frei.name = "Frei"
-	frei.main = main
-	frei.fk = fk
-	frei.b = self
-	add_child(frei)
 
 
 func ort(spur: int) -> Transform3D:
@@ -128,7 +119,7 @@ func stimme(w: int) -> int:
 	for s in wer:
 		if wer[s][0] == w:
 			var l: RefCounted = bahnen[s].l if bahnen.has(s) else null
-			return 0 if l == null or l.noten.is_empty() else (1 if l.voll and frei.welche(zeit()) < 0 else 2)
+			return 0 if l == null or l.noten.is_empty() else (1 if l.voll else 2)
 	return 0
 
 
@@ -155,9 +146,7 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
-const FEST := 24                # so viele Lieder kann die Band von Anfang an
-
-const ALT := 10                 # so viele eigene Lieder hatte sie vor Update 215
+const FEST := 14                # so viele Lieder kann die Band von Anfang an
 
 
 func lieder() -> Array:
@@ -177,9 +166,6 @@ func lied_bild(t: String) -> String:
 	if z >= 0:
 		return "lied_w%d" % z
 	var i := lieder().find(t)
-	var neu: int = main.juke.SONGS.size() - ALT    # Runde 215: die neuen stehen in der Liste zwischen den alten und dem Karaoke
-	if i >= ALT:
-		return "lied_n%d" % (i - ALT) if i < ALT + neu else "lied_%d" % (i - neu)
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
@@ -374,13 +360,11 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if n < 8 or treffer < 0 or treffer > n or titel == "":
 		return
 	main.dorf.lohn(s, treffer, n, beste)
-	fk.bandkampf.dazu(s, treffer, n, beste)
 	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size(), int(wer[s][2]) if wer.has(s) else 0)
 	fk.wunschabend.gespielt(s, titel, treffer, n, ganz)
 	if not ganz or treffer * 2 < n:
 		return
 	fk.campleute.ohrwurm_neu(titel)
-	fk.goldplatten.gespielt(s, titel, treffer, n)
 	fk.erfahrung.geben(s, "lied")
 	main.prog["bandlieder"] = int(main.prog.get("bandlieder", 0)) + 1  # zählt für das Ziel für heute (rueckkehr.gd)
 	var alle: Dictionary = main.prog.get("bandheld", {}).duplicate(true)
@@ -518,13 +502,6 @@ func tat(was: int, i: int, punkte: int, reihe: int) -> void:
 	var l: RefCounted = bahnen[s].l if bahnen.has(s) else null
 	if l == null:
 		return
-	if was == FREI:
-		if i < 0:
-			frei.gefeiert(s, i == -2)
-		elif i < 512:
-			frei.klingt(s, i % 4, i / 4)
-	if was == SCHIEF or was == DANEBEN and l.voll:
-		schief(s)
 	l.punkte = punkte
 	l.serie = reihe
 	match was:
@@ -574,27 +551,6 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 		var w: int = wer[s][0]
 		var ton: int = [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH][e[1]] if w == SATZ.BONGO and e[7] else e[5]
 		main.bandspiel.klang_von(w, ton, e[6], 100 | SATZ.LEAD, 3.0)
-
-
-## Runde 215: daneben. Das Instrument spielt einen Halbton zu hoch, dazu ein lustiger schiefer Klang, und das Publikum hält sich die Ohren zu
-func schief(s: int) -> bool:
-	var jetzt := Time.get_ticks_msec()
-	if jetzt < schief_ms or not wer.has(s) or not bahnen.has(s):
-		return false
-	schief_ms = jetzt + SCHIEF_MS
-	fk.banddschungel.ohren_zu()
-	var w: int = wer[s][0]
-	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
-	var l: RefCounted = bahnen[s].l
-	var ich: bool = s == main._my_id()
-	if l and not l.noten.is_empty() and not w in [SATZ.BONGO, BN.DAZU]:
-		var n: int = l.noten[clampi(l.i0, 0, l.noten.size() - 1)][5] + 1
-		if w >= BN.DAZU:
-			_eigener_ton(w, [0, 0, 0, false, -1, n, 260], wo)
-		elif main.bandspiel:
-			main.bandspiel.klang_von(w, n, 260, 90 | SATZ.LEAD, 1.0)
-	main.play_sfx("schief", null if ich else wo, -9.0 if ich else -14.0, randf_range(0.85, 1.2))
-	return true
 
 
 func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
@@ -772,20 +728,13 @@ func druck(s: int, an: bool) -> void:
 			l.los(s)
 			tat.rpc(LOS, -1, int(l.punkte), l.serie)
 		return
-	if ueb == null and frei.druck(s, l):
-		return
 	var stumm: bool = not l.voll
 	var r: Array = l.druck(s, meine_zeit())
 	match r[0]:
 		"leer":
+			main.play_sfx("klack", null, -14.0, 0.8)
 			if ueb:
-				main.play_sfx("klack", null, -14.0, 0.8)
 				anzeige.wort("Warte, bis die Scheibe auf dem Knopf liegt!", 1)
-			elif not l.im_lied(meine_zeit()) or frei.welche(meine_zeit(), 0.0, frei.RAND) >= 0:
-				main.play_sfx("klack", null, -14.0, 0.8)
-			elif schief(main._my_id()):
-				tat.rpc(SCHIEF, -1, int(l.punkte), 0)
-				anzeige.wort("Schief!", 2)
 		"halb":
 			pass
 		_:
@@ -808,8 +757,8 @@ func harz() -> void:
 
 func _verpasst(l: RefCounted, weg_: Array, voll: bool) -> void:
 	tat.rpc(DANEBEN, weg_[-1], int(l.punkte), 0)
-	if voll:  # nur beim ersten Mal, sonst quietscht es ohne Ende
-		schief(main._my_id())
+	if voll:  # lustiges Schnarren, aber nur beim ersten Mal
+		fk.campmusik.klinge(fk.campmusik.FROSCH, 43 + randi() % 4, bahnen[main._my_id()].n.global_position + Vector3(0, 1, 0), -7.0, 220)
 		anzeige.wort("Daneben", 2)
 
 
@@ -901,9 +850,6 @@ func _bahn_tick(s: int, delta: float) -> void:
 			pkt[s] = [int(b.l.punkte), b.l.serie]
 		else:
 			b.l.fern(t)
-	b.n.offen = frei.welche(t, 300.0) >= 0
-	if ich:
-		frei.tick()
 	b.n.bild(t, b.l, juke.lied.get("schlag", PackedInt32Array()), delta)
 	b.n.schild.text = "" if ich else "%s  %s" % [main._pname(s), punkte_text(int(pkt.get(s, [0, 0])[0]))]
 
@@ -928,8 +874,7 @@ static func punkte_text(n: int) -> String:
 
 func arme(p: Node) -> bool:
 	var alt := p.model.get_node_or_null("BandInstrument") as Node3D
-	var str_: Dictionary = fk.strassenmusik.spieler.get(p.peer_id, fk.vogelband.spieler.get(p.peer_id, {}))   # Runde 215: dieselben Instrumente im Wald
-	if not wer.has(p.peer_id) and str_.is_empty():
+	if not wer.has(p.peer_id):
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
@@ -940,7 +885,7 @@ func arme(p: Node) -> bool:
 			if eig:
 				eig.visible = true
 		return false
-	var w: int = wer[p.peer_id][0] if str_.is_empty() else str_.w
+	var w: int = wer[p.peer_id][0]
 	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
 	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
@@ -960,8 +905,6 @@ func arme(p: Node) -> bool:
 	var stoss := [0.0, 0.0, 0.0, 0.0]
 	if bahnen.has(p.peer_id):
 		stoss = bahnen[p.peer_id].n.blitz
-	elif not str_.is_empty():
-		stoss = str_.stoss
 	var li: float = maxf(stoss[0], stoss[1])
 	var re: float = maxf(stoss[2], stoss[3])
 	var l := Vector3(-0.3, 1.0, -0.4)
@@ -1065,7 +1008,6 @@ func _fill_platz() -> void:
 	elif laeuft:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
-	fk.bandkampf.kachel(o)
 	var ra: GridContainer = g.raster(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())
@@ -1091,7 +1033,7 @@ func _lied_text(t: String) -> String:
 		return "Hier steht noch niemand auf der Tafel."
 	for e in top:
 		if str(e[0]) == fk.ich():
-			return ("Goldene Schallplatte! Dein bestes Spiel: %d von 5 Sternen" if t in fk.goldplatten.von(fk.ich()) else "Dein bestes Spiel: %d von 5 Sternen") % int(e[1])
+			return "Dein bestes Spiel: %d von 5 Sternen" % int(e[1])
 	return "Vorn auf der Tafel: %s mit %d Sternen." % [main.guistil.roh(str(top[0][0])), int(top[0][1])]
 
 

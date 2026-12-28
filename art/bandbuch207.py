@@ -1,5 +1,5 @@
-# Runde 207 Band-Buch (bandbuch.gd): aufgeschlagenes Buch auf einem Pult aus einem Stumpf, eine Seite zum Umblättern und zehn Schmuckstücke
-# fürs Instrument (Ursprung oben an der Öse, icons/bb_0.png ... bb_9.png). Dazu das Bild vom Holzfäller-Shanty (icons/lied_w0.png).
+# Runde 207 Band-Buch (bandbuch.gd): aufgeschlagenes Buch auf einem Pult aus einem Stumpf, eine Seite zum Umblättern und acht Schmuckstücke
+# fürs Instrument (Ursprung oben an der Öse, icons/bb_0.png ... bb_7.png). Dazu das Bild vom Holzfäller-Shanty (icons/lied_w0.png).
 # Blender: z oben, Vorderseite +Y (= Godot -Z). Aufruf: python art/bandbuch207.py
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -79,14 +79,10 @@ def sch6():  # Kristall
     c = m("SchmuckTuerkis", 0.35, 0.95, 0.9, emit=(0.05, 0.3, 0.28)); return [cyl(0.045, 0.06, (0, 0, -0.08), c, 6, r2=0.012), cyl(0.012, 0.09, (0, 0, -0.155), c, 6, r2=0.045)]
 def sch7():  # großer Stern
     return [flach(st_(0.085), mat("Gold2", (1.0, 0.8, 0.22), 0.4, 0.35, emit=(0.3, 0.2, 0.02)), 0.035), flach(st_(0.045), m("SchmuckWeiss", 1.0, 0.97, 0.85), 0.05)]
-def sch8():  # Runde 215: Blitz
-    return [flach([(-0.012, 0.08), (0.04, 0.08), (0.014, 0.018), (0.048, 0.018), (-0.03, -0.09), (-0.006, -0.012), (-0.042, -0.012)], m("SchmuckBlitz", 1.0, 0.82, 0.15, emit=(0.4, 0.28, 0.02)), 0.035)]
-def sch9():  # Mond
-    return [flach([(math.cos(a) * 0.075, math.sin(a) * 0.075) for a in [math.radians(x) for x in range(60, 301, 24)]] + [(math.cos(a) * 0.062 + 0.032, math.sin(a) * 0.062) for a in [math.radians(x) for x in range(284, 75, -26)]], m("SchmuckMond", 0.86, 0.9, 1.0, emit=(0.16, 0.2, 0.34)), 0.035)]
-for k, f in enumerate((sch0, sch1, sch2, sch3, sch4, sch5, sch6, sch7, sch8, sch9)): N(oese() + f(), "Schmuck%d" % k)
+for k, f in enumerate((sch0, sch1, sch2, sch3, sch4, sch5, sch6, sch7)): N(oese() + f(), "Schmuck%d" % k)
 export(os.path.join(W, "models", "bandbuch207.glb"), out)
 d = {o.name: o for o in out}
-for k in range(10):
+for k in range(8):
     p = os.path.join(W, "icons", "bb_%d.png" % k); render_icon(p, [d["Schmuck%d" % k]], 256, cam_dir=(0.25, 1.9, 0.2)); quadrat(p)
 if len(sys.argv) > 1:
     render_icon(sys.argv[1], [d["BuchPult"], d["Buch"]], 500, cam_dir=(0.5, 1.7, 1.3))

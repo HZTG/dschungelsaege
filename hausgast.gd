@@ -47,7 +47,6 @@ const SPRUCH := {
 	"axtwand": "So viele Äxte an der Wand. Ich bin ganz brav, ja?", "trophaeen": "Hast du die Trophäen gewonnen oder nur geputzt?",
 	"andenken": "Auf dem Regal ist noch Platz. Für ein Bild von mir!", "zaehl": "So viele Bäume hast du gezählt? Ich komme immer nur bis sieben.",
 	"tisch": "Der Tisch ist klein. Da passt genau ein Keks drauf.", "teppich": "Unter dem Teppich ist eine Beule. Sie hat sich gerade bewegt.",
-	"goldwand": "Die goldenen Teller sind viel zu schade zum Essen. Ach, die machen Musik?",
 	"fund": "Das Ding da an der Wand hab ich seit Jahren gesucht!"}
 
 var b := {}                   # laufender Besuch, {} = keiner

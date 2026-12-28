@@ -10,7 +10,6 @@ const SPERRE := 0.9         # wer am Ende vom Lied noch hämmert, drückt nichts
 const TEXT_S := 4.5
 enum {NOCHMAL, AUSSUCHEN, ZUFALL, ZURUECK}
 const KNOPF := [["Noch einmal", "kn_drehen"], ["Aussuchen", "f_buch"], ["Überrasch uns", "f_stern"]]
-const UM := ["Gegeneinander spielen", "Zusammen spielen"]
 const TASTEN := {KEY_1: NOCHMAL, KEY_2: AUSSUCHEN, KEY_3: ZUFALL, KEY_KP_1: NOCHMAL, KEY_KP_2: AUSSUCHEN, KEY_KP_3: ZUFALL}
 const PAD := {JOY_BUTTON_X: NOCHMAL, JOY_BUTTON_A: AUSSUCHEN, JOY_BUTTON_B: ZUFALL}
 
@@ -139,22 +138,9 @@ func eingabe(e: InputEvent) -> bool:
 		i = TASTEN.get(e.physical_keycode if e.physical_keycode != 0 else e.keycode, -1)
 	elif e is InputEventJoypadButton:
 		i = PAD.get(e.button_index, -1)
-	if i < 0 and (e is InputEventKey and e.physical_keycode in [KEY_4, KEY_KP_4] or e is InputEventJoypadButton and e.button_index == JOY_BUTTON_Y):
-		return umschalten()
 	if i >= 0:
 		druecken(i)
 	return i >= 0
-
-
-## Runde 215: zu zweit gibt es einen vierten Knopf, zusammen oder gegeneinander (bandkampf.gd)
-func zu_zweit() -> bool:
-	return fk.bandheld.wer.size() > 1
-
-
-func umschalten() -> bool:
-	if zu_zweit() and bereit_zum_druecken():
-		fk.bandkampf.req_modus.rpc_id(1, 1 - fk.bandkampf.modus)
-	return zu_zweit()
 
 
 func _process(delta: float) -> void:
@@ -198,7 +184,7 @@ func danach() -> String:
 
 ## Unter der Ergebnis-Karte, gemalt von bandheld_bild.gd. m = Mitte oben. Am Handy sind die Knöpfe echte große Tasten (touch.gd)
 func zeichnen(c: Control, m: Vector2) -> void:
-	var r := Rect2(m.x - 285.0, m.y, 570.0, 70.0 if main.mobile or sucht != 0 else 176.0 if zu_zweit() else 124.0)
+	var r := Rect2(m.x - 285.0, m.y, 570.0, 70.0 if main.mobile or sucht != 0 else 124.0)
 	c.draw_style_box(main.guistil.brett(), r)
 	var y := r.position.y + 36.0
 	if sucht != 0:
@@ -209,14 +195,14 @@ func zeichnen(c: Control, m: Vector2) -> void:
 	c.draw_rect(Rect2(r.position.x + 28.0, y + 10.0, 514.0 * clampf(1.0 - seit / FRIST, 0.0, 1.0), 6.0), c.GOLD)
 	if main.mobile:
 		return
-	for i in KNOPF.size() + (1 if zu_zweit() else 0):
-		var k := Rect2(r.position.x + 24.0 + i * 176.0, y + 26.0, 170.0, 46.0) if i < 3 else Rect2(r.position.x + 24.0, y + 78.0, 522.0, 46.0)
+	for i in KNOPF.size():
+		var k := Rect2(r.position.x + 24.0 + i * 176.0, y + 26.0, 170.0, 46.0)
 		c.draw_style_box(main.guistil.leiste_sb(seit < SPERRE + 0.4 and seit > SPERRE), k)
 		c.draw_style_box(main.guistil.taste_sb(), Rect2(k.position + Vector2(6, 6), Vector2(34, 34)))
 		c._text(str(i + 1), k.position + Vector2(23, 31), 21, c.GOLD, true)
-		var t := tr(KNOPF[i][0] if i < 3 else UM[fk.bandkampf.modus])
+		var t := tr(KNOPF[i][0])
 		var breit: float = main.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		c._text(t, k.position + Vector2(46, 29), mini(17, int(17.0 * (116.0 if i < 3 else 460.0) / maxf(1.0, breit))), c.CREME)
+		c._text(t, k.position + Vector2(46, 29), mini(17, int(17.0 * 116.0 / maxf(1.0, breit))), c.CREME)
 
 
 # ---------------------------------------------------------------- Prüfen

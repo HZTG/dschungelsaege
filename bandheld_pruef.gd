@@ -19,7 +19,7 @@ func _arten() -> void:
 	for d in DirAccess.get_files_at("res://lieder"):
 		if d.ends_with(".mid"):
 			l.append([d, SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/" + d))])
-	var f: Array = ART_PRUEF.pruefen(l, true) + frei.pruefen(l)
+	var f: Array = ART_PRUEF.pruefen(l, true)
 	print("BANDARTEN %d Lieder %s" % [l.size(), "OK" if f.is_empty() else "FAIL %d" % f.size()])
 	for x in f.slice(0, 40):
 		print("BANDARTEN ", x)
@@ -35,7 +35,6 @@ func selbsttest() -> Array:
 		dazu.append([fk.waldlieder.titel(z), fk.waldlieder.noten(z)])
 	if main.juke.SONGS.size() + fk.karaoke.LIEDER.size() != FEST:
 		f.append("bandheld: FEST passt nicht zu den Liedern")
-	f.append_array(frei.pruefen(dazu))
 	f.append_array(ART_PRUEF.pruefen([dazu[0], dazu[-1]]))  # Runde 207: alle Instrumente, --bandarten nimmt alle Lieder
 	for w in instrumente().keys() + range(BN.HOLZ + 1, BN.HOLZ + fk.klangholz.N + 1):
 		if ART_PRUEF.ART.satz(w) == "":
@@ -66,14 +65,6 @@ func selbsttest() -> Array:
 		f.append("bandheld: Lied fängt nicht an (%s, %s)" % [str(wer), main.juke.title])
 	elif main.juke.lied.ende < 45000 or main.juke.jetzt() > -1000:
 		f.append("bandheld: Lied nur %d ms, Vorlauf %d" % [main.juke.lied.ende, main.juke.jetzt()])
-	var satz_da: Dictionary = main.juke.lied   # Runde 215: mit Bild ist der Satz noch leer, wenn die Bahn schon fragt
-	main.juke.lied = {}
-	frei.key = -1
-	frei.welche(0.0)
-	main.juke.lied = satz_da
-	var mitte_frei: Array = BN.freie(satz_da.schlag)
-	if mitte_frei.is_empty() or frei.welche(mitte_frei[0][0] + 500.0) != 0:
-		f.append("bandfrei: die freie Stelle kommt im echten Lied nicht")
 	var gast: Node3D = main._spawn_player(77)
 	gast.global_position = lp.global_position
 	if platz_geben(77, SATZ.FRITZ, 0, -1, false) or not platz_geben(77, SATZ.TIKI, 0, -1, false) or wer[77][1] == wer[ich][1]:
@@ -233,13 +224,6 @@ func posen() -> void:
 		l.zuenden(bild_t)
 		fest(ma._my_id())
 		await get_tree().create_timer(0.8).timeout])
-	ma.shot_posen.append(["bh_frei", func():  # Runde 215: frei spielen mitten im Lied
-		frei._lied()
-		bild_t = float(frei.orte[0][0]) + 3000.0
-		_vor(ma._my_id(), bild_t)
-		frei.stelle = 0
-		frei.n = 9
-		await get_tree().create_timer(0.6).timeout])
 	ma.shot_posen.append(["bh_karte", func():
 		anzeige.ergebnis(bahnen[ma._my_id()].l, ma.juke.title, true)
 		anzeige.karte.merge({"st": 5, "p": 14850, "q": 96, "s": 47}, true)
@@ -268,7 +252,7 @@ func posen() -> void:
 		var k := 0
 		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
 			var p: Node3D = ma._spawn_player(203 + k)
-			p.player_name = ["Tom", "Holzfäller-Lena"][k % 2]
+			p.player_name = ["Tom", "Holzfäller-Lena"][k]
 			p.global_position = ma.dorf.spot_pos()
 			platz_geben(203 + k, instr, 1, -1, false)
 			for i in 3:
