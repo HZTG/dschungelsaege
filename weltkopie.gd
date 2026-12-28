@@ -40,6 +40,7 @@ static var FORM := {
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
 	"sondertag": {"tag": 0, "art": "", "vor": 0},
+	"schatten": {"w": 0, "st": {"": [0]}, "tag": 0, "mal": 0},
 	"zank": {"tag": 0, "s": 1.0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},

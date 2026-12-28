@@ -9,7 +9,7 @@ const DATEI := "res://models/camp213.glb"
 const TAG_S := 720.0
 const AB := 0.35                       # Tageszeit, zu der sie losgehen
 const TEMPO := 2.3
-const WEG := [Vector3(-1.4, 0, 206), Vector3(-1.4, 0, 256.5), Vector3(8.0, 0, 256.5)]  # quer zum Platz hinter der Straße
+const WEG := [Vector3(-1.4, 0, 208.5), Vector3(-1.4, 0, 256.5), Vector3(8.0, 0, 256.5)]  # quer zum Platz hinter der Straße
 const ZIEHEN := 30.0
 const SCHMOLLEN := 90.0
 const VERTRAGEN := 122.0
@@ -67,7 +67,7 @@ func sek() -> float:
 	var s: float = (main.day_time - AB) * TAG_S
 	var z: Dictionary = main.prog.get("zank", {})
 	if int(z.get("tag", -1)) == tag() and s >= float(z.get("s", 9999.0)):
-		s = VERTRAGEN + s - float(z.s)
+		s = VERTRAGEN + (s - float(z.s))
 	return s if s >= 0.0 and s < GEHEN + weg_s() else -1.0
 
 

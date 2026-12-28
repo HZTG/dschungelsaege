@@ -268,5 +268,5 @@ func posen() -> void:
 				if nm == "Ede":
 					m.global_position = n.position + Vector3(0.7, 0, -0.5)
 				_spiel(nm, m, n, {"t": 1.0, "tempo": 0.0, "state": 0}, 0.1)
-			main._pose(p + Vector3(0, 0.1, -5.6), p + Vector3(0, 1.0, 0), -0.02)
+			main._pose(p + Vector3(0, 0.1, -1.4), p + Vector3(0, 1.0, 0), -0.02)
 			await get_tree().create_timer(0.8).timeout])
