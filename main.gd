@@ -5668,6 +5668,8 @@ func _fill_overlay() -> void:
 		overlay_icon.visible = overlay_icon.texture != null
 		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
 			overlay_help.text = OVERLAY_HELP[overlay_kind]
+		if overlay_kind == "tagebuch" and tb_tab == 0 and not funktionen.rueckkehr.ziele().is_empty():
+			overlay_help.text = funktionen.rueckkehr.lohn_satz()
 	overlay_help.visible = overlay_help.text != ""
 	overlay_kopf.visible = overlay_kopf.get_child_count() > 0
 	if mobile:  # die Reiter stehen anstelle von Bild und Titel neben dem ✕, das spart eine ganze Zeile
@@ -5895,7 +5897,7 @@ func _fill_overlay_inner() -> void:
 		overlay_title.text = str(TB_TABS[tb_tab]).to_upper()
 		match tb_tab:  # Update 162: das Buch zeigt jetzt alles, was ihr geschafft habt
 			0:
-				funktionen.rueckkehr.heute_kachel(overlay_body)
+				funktionen.rueckkehr.heute_kachel(overlay_body, false)
 			1:
 				funktionen.kapitel.inhalt(overlay_body)
 			2:

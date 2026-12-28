@@ -404,33 +404,6 @@ func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt := false) 
 	return b
 
 
-## Bemaltes Holz: Farbe, dunkler Sockel, Maserung drüber
-func _holz(b: Button, farbe: Color) -> void:
-	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var sb := StyleBoxFlat.new()
-		var tief: bool = "pressed" in s
-		sb.bg_color = farbe.lightened(0.3) if s == "hover" else (farbe.darkened(0.12) if tief else farbe)
-		sb.border_color = Color(0.27, 0.14, 0.05) if s != "focus" else Color(1, 0.95, 0.7)
-		sb.set_border_width_all(4)
-		sb.border_width_bottom = 4 if tief or s == "focus" else 10
-		sb.set_corner_radius_all(14)
-		sb.corner_detail = 1
-		sb.draw_center = s != "focus"
-		sb.shadow_color = Color(0, 0, 0, 0.35)
-		sb.shadow_size = 0 if s == "focus" else 4
-		sb.shadow_offset = Vector2(2, 4)
-		b.add_theme_stylebox_override(s, sb)
-	var korn := TextureRect.new()
-	korn.texture = preload("res://textures/mix_holz_glatt.png")
-	korn.stretch_mode = TextureRect.STRETCH_SCALE
-	korn.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	korn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	korn.modulate = Color(farbe.darkened(0.45), 0.2)
-	korn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	korn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
-	b.add_child(korn)
-
-
 # ---------------------------------------------------------------- Startseite
 
 func _start(v: VBoxContainer) -> void:
@@ -463,7 +436,7 @@ func _start(v: VBoxContainer) -> void:
 		b.custom_minimum_size = Vector2(275, 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_holz(b, a[3])
+		main.guistil.anmalen(b, a[3])
 		var i := _bild(b, a[2], 0)
 		i.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		i.offset_top = 8
@@ -508,7 +481,7 @@ func _kopf(v: VBoxContainer) -> void:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(92, 62)
 	b.tooltip_text = "Zurück"
-	_holz(b, Color(0.98, 0.76, 0.3))
+	main.guistil.anmalen(b, Color(0.98, 0.76, 0.3))
 	b.draw.connect(func():
 		var c := b.size * 0.5 - Vector2(0, 3)
 		b.draw_line(c + Vector2(-20, 0), c + Vector2(24, 0), INK, 9.0)
@@ -685,7 +658,7 @@ func _helfer(b: VBoxContainer) -> void:
 		var h: Dictionary = hw[i]
 		var k := Button.new()
 		k.custom_minimum_size = Vector2(0, 104 if hw.size() < 6 else 78)
-		_holz(k, Color(1.0, 0.86, 0.6))
+		main.guistil.anmalen(k, Color(1.0, 0.86, 0.6))
 		b.add_child(k)
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 12)
