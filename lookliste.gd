@@ -49,7 +49,7 @@ static var STUECKE := {
 	"hl": [["Nichts", 0, Color.WHITE, Color.WHITE, 0], ["Schal", 4, Color(0.85, 0.18, 0.16), Color(0.98, 0.94, 0.85), 0], ["Fliege", 5, Color(0.75, 0.12, 0.18), Color(0.98, 0.85, 0.3), 0], ["Halstuch", 0, Color(0.2, 0.42, 0.85), Color(0.95, 0.95, 0.95), 5],
 		["Blumenkette", ["f"], Color(0.55, 0.35, 0.95), Color.WHITE, 0], ["Holzfäller-Medaille", ["b", 1000], Color(0.2, 0.4, 0.85), Color(0.7, 0.42, 0.1), 0]],
 }
-static var ART := {"ob": "Oberteil", "ho": "Hose", "sc": "Schuhe", "ja": "Jacke", "um": "Umhang", "hl": "Um den Hals"}
+static var ART := {"ob": "Oberteil", "ho": "Hose", "sc": "Schuhe", "ja": "Jacke", "um": "Umhang", "hl": "Hals"}
 
 ## Ärmel: 0 lang, 1 der Unterarm ist frei (Haut), 2 der ganze Arm ist frei
 static var AERMEL := {"ob": [1, 1, 0, 0, 0, 2, 1, 0, 2], "ja": [-1, -1, 0, -1, 0, 0, -1, -1]}   # -1 = Jacke ohne Ärmel

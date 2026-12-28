@@ -21,6 +21,8 @@ var dreher: Node3D
 var kam: Camera3D
 var figur := {}
 var winkel := PI - 0.45
+var merkt := false              # "Merken" gedrückt: der nächste Platz wird überschrieben
+var knapp := 0.0                # so viel höher als das Fenster war mein Inhalt, dann gäbe es zwei Rollbalken
 var rollt := {}                 # Reiter -> so weit war die Liste gerollt
 var liste: ScrollContainer
 
@@ -31,6 +33,7 @@ func fill() -> void:
 	if not is_instance_valid(bild) and not look.headless:   # gerade aufgemacht
 		probe = {}
 		vorher = {}
+		merkt = false
 	if is_instance_valid(liste):
 		rollt[liste.get_meta("seite")] = liste.scroll_vertical
 	g.reiter(main.overlay_kopf if g.breitbild() else main.overlay_body, REITER, tab, func(i: int):
@@ -40,10 +43,10 @@ func fill() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	main.overlay_body.add_child(h)
-	var hoch := clampf(main.ui_root.size.y / g.groesse() - (215.0 if g.breitbild() else 330.0), 300.0, 760.0)
+	var hoch := clampf(main.ui_root.size.y / g.groesse() - (215.0 if g.breitbild() else 330.0), 300.0, 760.0) - knapp
 	var links := VBoxContainer.new()
 	links.add_theme_constant_override("separation", 8)
-	links.custom_minimum_size = Vector2(330, hoch)
+	links.custom_minimum_size = Vector2(280 if g.breitbild() else 330, hoch)
 	h.add_child(links)
 	_links(links)
 	liste = ScrollContainer.new()
@@ -62,7 +65,21 @@ func fill() -> void:
 		2: _kleidung(v)
 		3: _haare(v)
 		4: _extras(v)
+	_passt.call_deferred(links, liste)
 	_wieder_da.call_deferred(liste, int(rollt.get(_seite(), 0)))
+
+
+## Nur die rechte Liste rollt, nie das ganze Fenster
+func _passt(links: Control, sc: Control) -> void:
+	for i in 3:   # Handy-Knöpfe bekommen ihre Größe erst danach
+		await main.get_tree().process_frame
+		if not is_instance_valid(sc) or not is_instance_valid(links):
+			return
+		var zu: float = main.overlay_body.get_combined_minimum_size().y - main.overlay_scroll.size.y
+		if zu > 0.5 and sc.custom_minimum_size.y - zu > 200.0:
+			knapp += zu
+			sc.custom_minimum_size.y -= zu
+			links.custom_minimum_size.y -= zu
 
 
 func _seite() -> String:
@@ -139,21 +156,25 @@ func _links(v: VBoxContainer) -> void:
 		setze(w))
 	var plaetze := _plaetze()
 	var r2 := _zeile(v)
+	var mb := _klein(r2, "Wohin?" if merkt else "Merken", true, func():
+		merkt = not merkt
+		main._fill_overlay())
+	mb.tooltip_text = "Merkt sich, was du gerade anhast. Drück danach auf 1, 2 oder 3."
+	mb.theme_type_variation = "AnKnopf" if merkt else ""
+	mb.size_flags_stretch_ratio = 2.4
 	for i in PLAETZE:
 		var da: bool = not (plaetze[i] as Dictionary).is_empty()
-		_klein(r2, "Platz %d" % (i + 1), da, func():
-			vorher = _alles()
-			setze(plaetze[i])).tooltip_text = "Dieses Aussehen anziehen" if da else "Noch leer"
-	var r3 := _zeile(v)
-	for i in PLAETZE:
-		var b := _klein(r3, "Merken", true, func():
-			var p := _plaetze()
-			p[i] = _alles()
-			main._set_cfg("look_plaetze", p)
+		var b := _klein(r2, str(i + 1), da or merkt, func():
+			if not merkt:
+				vorher = _alles()
+				setze(plaetze[i])
+				return
+			merkt = false
+			plaetze[i] = _alles()
+			main._set_cfg("look_plaetze", plaetze)
 			main.notify_local("Gemerkt! Auf Platz %d wartet dieses Aussehen, auch in anderen Welten." % (i + 1))
 			main._fill_overlay())
-		b.tooltip_text = "Merkt sich, was du gerade anhast"
-		b.theme_type_variation = "TabButton"
+		b.tooltip_text = "Hier hinein merken" if merkt else "Dieses Aussehen anziehen" if da else "Noch nichts gemerkt"
 
 
 func _plaetze() -> Array:
@@ -200,7 +221,7 @@ func _bild_bauen() -> void:
 	figur = {}
 	bild = SubViewportContainer.new()
 	bild.stretch = true
-	bild.custom_minimum_size = Vector2(300, 150)
+	bild.custom_minimum_size = Vector2(240, 150)
 	bild.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bild.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	bild.gui_input.connect(_ziehen)
@@ -300,14 +321,14 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 	var pfeil := func(t: String, dazu: int):
 		var b: Button = main._btn(r, t, n > 1, func(): cb.call(posmod(jetzt + dazu, n)))
 		b.custom_minimum_size = Vector2(50, 46)
-		b.set_meta("finger", main.FINGER_ENG)
+		b.set_meta("finger", 62.0)
 	pfeil.call("◀", -1)
 	var m := VBoxContainer.new()
 	m.add_theme_constant_override("separation", -2)
 	m.alignment = BoxContainer.ALIGNMENT_CENTER
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(m)
-	for z in [[titel, 14, Color(0.45, 0.3, 0.16)], [namen[clampi(jetzt, 0, n - 1)], 18, main.INK]]:
+	for z in [[titel, 14, Color(0.45, 0.3, 0.16)], [namen[clampi(jetzt, 0, n - 1)], 18 if tr(namen[clampi(jetzt, 0, n - 1)]).length() < 15 else 15, main.INK]]:
 		var l: Label = main._lbl(m, z[1], z[2])
 		l.text = z[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
