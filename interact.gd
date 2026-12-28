@@ -442,7 +442,7 @@ func richtung() -> Vector3:
 ## Für die Blick-Tests der Module: Kosinus des Winkels zum Punkt, aber der Punkt zählt als Kugel (KUGEL).
 ## Liegt das Fadenkreuz in der Kugel, kommt fast 1 heraus; der genauere Treffer bleibt immer etwas größer.
 func blick(p: Vector3, wer: Object = null) -> float:
-	var fl := Vector3(-sin(main.local_player.yaw), 0, -cos(main.local_player.yaw))
+	var fl: Vector3 = main.local_player.basis * Vector3(-sin(main.local_player.yaw), 0, -cos(main.local_player.yaw))  # basis: Update 218, kopfüber
 	if fl.dot(p - main.local_player.global_position) < -0.3:
 		return -1.0  # steht hinter dem Spieler, nur die Kamera sieht es noch vor sich
 	var v := p - auge()

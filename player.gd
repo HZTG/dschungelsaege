@@ -725,8 +725,10 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf))
 	else:
+		if kipp_t < 1.0:
+			_kipp_schritt(delta)
 		if stille >= 0.0:
 			stille += minf(delta, 0.1)  # steht nur das eigene Spiel kurz, schläft keiner ein
 			if schlaeft():
@@ -746,13 +748,56 @@ var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
 var pivot_fest := Vector3.ZERO
 var weich_an := false
 func weich() -> void:
-	var weg := tick_vor - global_position
+	var weg := basis.inverse() * (tick_vor - global_position)  # kopfüber zeigt der eigene Körper andersherum
 	weich_an = weg.length_squared() < 1.0 and is_physics_processing()  # weiter = versetzt worden
 	var o := weg * (1.0 - Engine.get_physics_interpolation_fraction()) if weich_an else Vector3.ZERO
 	if weich_an:
 		pivot.position = pivot_fest + (o if first_person else Vector3(o.x, 0, o.z))
 	model.position.x = o.x
 	model.position.z = o.z
+
+
+## Update 218: In der Kopfüber-Höhle (kopfhoehle.gd) läuft man auch an der Decke. Dafür dreht sich die ganze Figur mit Kamera um ihre
+## Blickachse, der Schwung rechnet immer im eigenen Oben und Unten. Alle anderen Orte kennen nur Basis.IDENTITY.
+const KOPF := Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
+const KIPP_S := 1.9
+const KIPP_MITTE := 1.1          # um diesen Punkt über den Füßen dreht sich die Figur
+var kopf := false
+var kipp_t := 1.0                # 0 bis 1, solange sie sich dreht
+var kipp_alt := Basis()          # Lage vorher, schon mit dem neuen Blickwinkel
+var kipp_achse := Vector3.FORWARD
+var kipp_von := Vector3.ZERO
+var kipp_ziel := Vector3.INF     # hier landen die Füße, INF = nur drehen (Figuren der anderen)
+
+
+func kippen(an: bool, ziel := Vector3.INF, sofort := false) -> void:
+	if kopf == an:
+		return
+	kopf = an
+	kipp_achse = basis * Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	kipp_alt = basis * Basis(Vector3.UP, 2.0 * yaw)
+	kipp_von = global_position + basis.y * KIPP_MITTE
+	kipp_ziel = ziel
+	yaw = -yaw  # so schaut man nach dem Umdrehen in dieselbe Richtung wie vorher
+	target_yaw = yaw
+	velocity = Vector3.ZERO
+	lauf = Vector2.ZERO
+	push = Vector3.ZERO
+	hook_t = 0.0
+	kipp_t = 0.0
+	_kipp_schritt(KIPP_S if sofort else 0.0)
+
+
+func _kipp_schritt(delta: float) -> void:
+	kipp_t = minf(1.0, kipp_t + delta / KIPP_S)
+	var ende := KOPF if kopf else Basis.IDENTITY
+	var weg := smoothstep(0.0, 1.0, kipp_t)
+	basis = ende if kipp_t >= 1.0 else (Basis(kipp_achse, PI * weg) * kipp_alt).orthonormalized()
+	up_direction = ende.y
+	if kipp_ziel.is_finite():
+		global_position = kipp_von.lerp(kipp_ziel + ende.y * KIPP_MITTE, weg) - basis.y * KIPP_MITTE
+		pitch = lerpf(pitch, 0.0, minf(1.0, delta * 3.0))
+		pivot.rotation = Vector3(pitch, yaw, 0)
 
 
 ## Handy: Kurz auf die Axt getippt, dann hackt sie von allein weiter, bis der Baum fällt oder man weggeht oder wegschaut
@@ -1147,6 +1192,9 @@ func cheer() -> void:
 
 
 func _local_move(delta: float) -> void:
+	if kipp_t < 1.0:  # Update 218: dreht sich gerade um
+		_kipp_schritt(delta)
+		return
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
 		var ps: float = 2.6 * float(main.cfg.sens_pad) * delta
@@ -1258,11 +1306,13 @@ func _local_move(delta: float) -> void:
 	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
 	pivot.position.y += stufe_y
 	var vorher := global_position
+	velocity = basis * velocity
 	move_and_slide()
+	velocity = basis.inverse() * velocity
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
-	if boden and hook_t <= 0.0:
+	if boden and hook_t <= 0.0 and not kopf:
 		_stufe_hoch(dir)
 	_nicht_hochheben(delta)
 	_rope_tick()
@@ -1379,7 +1429,7 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
-const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id"]
+const HACKBAR := ["hoehle_id", "tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id"]
 const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
 
 
@@ -1461,6 +1511,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
 		key = "i%d" % c.get_meta("insel_id")
 		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
+	elif c.has_meta("hoehle_id"):  # Update 218: Bäume an der Decke der Kopfüber-Höhle
+		key = "k%d" % c.get_meta("hoehle_id")
+		info = main.funktionen.kopfhoehle.info(c.get_meta("hoehle_id"))
 	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
 		key = "h%d" % c.get_meta("herz_id")
 		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
@@ -1558,6 +1611,8 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("i"):
 			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("k"):
+			main.funktionen.kopfhoehle.req_hack.rpc_id(1, int(key.substr(1)))
 		elif key.begins_with("h"):
 			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
@@ -1727,6 +1782,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	schleicht = fx & 4 != 0
 	reittier = REITTIERE[mini(fx >> 3 & 3, REITTIERE.size() - 1)]
 	rutsch_t = 1.0 if fx & 32 != 0 else 0.0
+	kippen(fx & 64 != 0)
 	target_pos = p
 	target_yaw = y
 	chopping = chop
@@ -1815,7 +1871,7 @@ func _rutschen() -> void:
 
 
 func fire_hook() -> void:
-	if auge_k < 1.0:
+	if auge_k < 1.0 or kopf:
 		return
 	if not main.has_gear("haken"):
 		main.notify_local("Den Enterhaken gibt es in der Garage (ab Zone 4).")

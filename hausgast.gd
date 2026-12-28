@@ -31,6 +31,7 @@ const GAESTE := {
 const SPRUCH := {
 	"hocker": "Ein Hocker! Der Stuhl hat wohl seine Lehne verloren.", "stuhl": "Der Stuhl wackelt gar nicht. Bist du sicher, dass du ihn gebaut hast?",
 	"bank": "Die Bank war mal ein Baum. Jetzt sitzen alle auf ihm herum.", "sessel": "Der Sessel sieht so weich aus. Ist er aber nicht, oder?",
+	"kopfbaum": "Der Baum hängt ja falsch herum. Oder hänge ich falsch herum?",
 	"schaukelstuhl": "Im Schaukelstuhl werde ich seekrank. Ich liebe ihn!", "sofa": "Das Sofa hat gerade gegrummelt. Oder war das mein Bauch?",
 	"pferd": "Das Schaukelpferd hat mir zugezwinkert. Ich schwöre!", "nachttisch": "Ein Nachttisch! Und wo steht der Tagtisch?",
 	"esstisch": "Der Esstisch ist ja leer! Ich hab extra nichts gegessen.", "schreibtisch": "Am Schreibtisch kann man bestimmt prima schlafen.",

@@ -40,6 +40,7 @@ const SACHEN := {
 	"grammophon": ["Grammophon", 14, "b", "Kennt genau ein Lied. Dafür auswendig."],
 	"zuber": ["Waschzuber", 9, "b", "Die Ente war zuerst da."],
 	"fass": ["Apfelfass", 6, "b", "Der unterste Apfel ist immer der beste."],
+	"kopfbaum": ["Kopfüber-Baum", 0, "b", "Aus der Kopfüber-Höhle. Er findet, dein Haus steht falsch herum."],
 	"laeufer": ["Läufer", 5, "t", "Er läuft nicht weg."],
 	"blumen": ["Blumenteppich", 6, "t", "Muss man nie gießen."],
 	"spiegel": ["Spiegel", 7, "w", "Zeigt den besten Holzfäller im Haus."],
@@ -74,8 +75,10 @@ func satz(k: String) -> String:
 	return str(SACHEN[k][3]) if SACHEN.has(k) else str(fk.museum.FUNDE[k.trim_prefix("f_")][1]) if k.begins_with("f_") else ""
 
 
-## Funde gibt es erst, wenn sie im Museum stehen
-func gibt_es(k: String) -> bool:
+## Funde gibt es erst, wenn sie im Museum stehen, den Kopfüber-Baum nur, wenn wer ihn aus der Höhle geholt hat ("" = ich)
+func gibt_es(k: String, wer := "") -> bool:
+	if k == "kopfbaum":
+		return fk.kopfhoehle.hat_baum(wer if wer != "" else fk.ich())
 	return not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
 
 
@@ -84,7 +87,7 @@ func icon(k: String) -> String:
 
 
 func _mesh(k: String) -> Mesh:
-	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % GLB, info(k)[3])
+	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % ("hoehle" if k == "kopfbaum" else GLB), info(k)[3])
 
 
 func kasten(k: String) -> AABB:
