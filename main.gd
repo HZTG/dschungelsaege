@@ -19557,6 +19557,8 @@ func emote_fx(peer: int, i: int) -> void:
 	if p == null or i < 0 or i >= EMOTES.size():
 		return
 	p.emote_kind = EMOTES[i][1]
+	if p.emote_kind == "wink":
+		funktionen.sternaffe.gewinkt(peer)
 	p.emote_t = 6.0 if p.emote_kind in DANCES else 2.2
 	if DisplayServer.get_name() == "headless":
 		return

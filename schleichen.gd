@@ -428,6 +428,7 @@ func _host(dt: float) -> void:
 					return
 			"orbit":
 				if g.t >= ORBIT_DA:
+					main.funktionen.sternaffe.gelandet(g.peer, g.nach)
 					start_fx.rpc(i, "sitz", g.peer, g.nach)
 					return
 			_:
@@ -689,6 +690,7 @@ func _orbit_bild(i: int, g: Dictionary, m: Dictionary, delta: float) -> void:
 		sch.position.y = 1.0
 		m.node.add_child(sch)
 		m.schirm = sch
+		main.funktionen.sternaffe.in_die_hand(m, g.nach)  # Update 214
 		main.play_sfx("wusch", m.pos, -4.0, 0.7)
 	elif g.schritt == 3 and g.t > ORBIT_DA - 3.2:
 		g.schritt = 4
@@ -704,6 +706,9 @@ func _orbit_bild(i: int, g: Dictionary, m: Dictionary, delta: float) -> void:
 
 
 func _schirm_weg(m: Dictionary) -> void:
+	if m.has("mitbringsel"):
+		m.mitbringsel.queue_free()
+		m.erase("mitbringsel")
 	if m.has("schirm"):
 		m.schirm.queue_free()
 		m.erase("schirm")
