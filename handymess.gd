@@ -398,6 +398,12 @@ func _aufrufe(wo: String) -> void:
 			for i in n.mesh.get_surface_count():
 				var k := "bis %.0f %s" % [n.sicht, n.mesh.surface_get_material(i).shader.code.get_slice("depth_draw_opaque,", 1).get_slice(";", 0)]
 				netz[k] = int(netz.get(k, 0)) + 1
+	for n in main.netze.netze:  # in wie viele Stücke ist ein Netz zerfallen, und kam es erst nach dem Laden?
+		if n.an > 0:
+			var e := 0
+			for i in n.mesh.get_surface_count():
+				e += n.mesh.surface_get_array_len(i)
+			print("MESSSTUECK %s %s bis %.0f Flächen %d Ecken %d Teile %d" % [wo, "laden" if n.laden else "später", n.sicht, n.mesh.get_surface_count(), e, n.an])
 	print("MESSRUF %s Netze %d Flächen: %s" % [wo, netz.values().reduce(func(x, y): return x + y, 0), _oben(netz, 30)])
 	print("MESSRUF %s Arten %s | %s" % [wo, _oben(arten, 9), _oben(je, 90)])
 	var zahl := func() -> int:
