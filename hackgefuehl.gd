@@ -894,8 +894,16 @@ func selbsttest() -> Array:
 	for a in KL.HOLZ.size():  # Update 217
 		if int(gebacken.get("pf_%d" % a, 0)) < 5:
 			f.append("hacken: kein perfekter Treffer für Holzart %d" % a)
-	if ton.leiter(3, 8) > 1.4 or ton.leiter(4, 8) < 1.9 or ton.leiter(4, 0) != 1.0:
+	var probe := TON.new()  # ohne Bild gibt es ton nicht
+	probe.main = main
+	if probe.leiter(3, 8) > 1.4 or probe.leiter(4, 8) < 1.9 or probe.leiter(4, 0) != 1.0:
 		f.append("hacken: Leiter")
+	probe.free()
+	var wald := preload("res://waldmusik.gd").new()
+	wald.main = main
+	add_child(wald)
+	f.append_array(wald.selbsttest())
+	wald.queue_free()
 	var klang := {}
 	for z in range(1, main.ZONES.size()):  # Update 158: jedes Holz klingt anders
 		var k := "%d %.2f" % [KL.HOLZ_VON[z], KL.TON_VON[z]]
@@ -904,7 +912,6 @@ func selbsttest() -> Array:
 		klang[k] = z
 	if not (bebt(0, 1.0)[0] < bebt(1, 0.0)[0] and bebt(1, 1.0)[0] < bebt(2, 0.0)[0] and bebt(2, 1.0)[1] > bebt(2, 0.0)[1]):
 		f.append("hacken: Beben passt nicht zur Größe")
-	f.append_array(ton.wald.selbsttest())
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0
