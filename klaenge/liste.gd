@@ -135,4 +135,5 @@ const LISTE := {
 	"kueken": 3,
 	"biber": 3,
 	"schere": 3,
+	"schief": 5,
 }

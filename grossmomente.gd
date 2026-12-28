@@ -867,6 +867,8 @@ func selbsttest() -> Array:
 	main.funktionen.kapitel.set_process(false)  # Zone 8 nur zum Test: kein Kapitel feiert das
 	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible).slice(0, 6)]
 	var normal: Array = vorher.call() if main.local_player else []
+	await get_tree().process_frame
+	await get_tree().process_frame  # Runde 215: Orte, die mit Zone 8 aufgehen, roden erst ihren Platz
 	for k in ARTEN:
 		m.n = {}
 		m["letzt"] = ""
