@@ -1981,7 +1981,7 @@ preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 	preload_reimporting_scene: step 0: Analyzing scene [empty]
 	preload_reimporting_scene: step 1: Preparation done.
 preload_reimporting_scene: end
-	reimport: step 0: vogelband215.glb
+	reimport: step 0: bandfans215.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -2525,3 +2525,4 @@ reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
+cannot connect to daemon at tcp:5037: Connection refused
