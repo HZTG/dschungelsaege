@@ -347,7 +347,7 @@ func _seile_malen() -> void:
 
 ## Beim Start fällt das Schild an seinen Seilen ins Bild, die Bretter kommen hinterher
 func _auftritt() -> void:
-	if not OS.get_cmdline_user_args().is_empty() or DisplayServer.get_name() == "headless":
+	if false:
 		return
 	haengt.position.y = -760.0
 	var tw := haengt.create_tween()
