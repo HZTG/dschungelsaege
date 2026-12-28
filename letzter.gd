@@ -385,7 +385,7 @@ func selbsttest() -> Array:
 ## --spass=letzter: jeder Abschied einmal, mitten im Geschehen
 func posen() -> void:
 	fk.kapitel.set_process(false)
-	for z in [2, 3, 5, 8, 9, 10, 14, 16, 18, 20, 23, 24]:
+	for z in [2, 3, 5, 7, 8, 9, 10, 14, 16, 17, 18, 20, 23, 24]:
 		main.shot_posen.append(["ende_%02d_%s" % [z, ABSCHIED[z]], func():
 			main.unlocked_zone = maxi(main.unlocked_zone, z)
 			main.day_time = 0.45
@@ -406,12 +406,13 @@ func posen() -> void:
 			var zu: Vector3 = (main.tree_pos(best) - o).normalized()
 			var quer := zu.cross(Vector3.UP)
 			var mitte: Vector3 = main.tree_pos(best) + quer * main.tree_h(best) * 0.75  # dort liegt gleich die Krone
-			for i in main._trees_near(mitte - zu * 4.0, 9.0):
+			for i in main._trees_near(mitte - zu * 4.0, 9.0) + main._trees_near(mitte - quer * 4.0, 7.0):
 				if i != best:
 					main.fell_tree(i, zu)
 			await get_tree().create_timer(2.5).timeout
 			main.fell_tree(best, quer)
 			await get_tree().create_timer(main.fall_time(best) + 1.0).timeout
 			var an: Vector3 = main.tree_pos(best) if ABSCHIED[z] in ["jubel", "affe", "wirbel"] else mitte  # die spielen am Stumpf
-			main._pose(an - zu * 8.5, an, 0.08)
+			var her := quer if ABSCHIED[z] in ["stern", "regenbogen"] else zu  # so steht man beim Fällen: der Baum fällt von einem weg
+			main._pose(an - her * 8.5, an, 0.35 if her == quer else 0.08)
 			_in(0.35, zeigen.bind(ABSCHIED[z], best, quer, true, 0))])  # nach der Pose wartet main noch 1,2 s bis zum Bild

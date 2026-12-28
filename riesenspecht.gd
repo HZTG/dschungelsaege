@@ -157,7 +157,8 @@ func _stoff_klar() -> ShaderMaterial:
 	if stoff == null:
 		stoff = main.zonen.blick_stoff.duplicate()
 		var s := Shader.new()
-		s.code = stoff.shader.code.replace("specular_disabled;", "specular_disabled, fog_disabled;")
+		s.code = stoff.shader.code.replace("specular_disabled;", "specular_disabled, fog_disabled;") \
+				.replace("clamp(dot(NORMAL, VIEW), 0.0, 1.0)", "abs(dot(NORMAL, VIEW))")  # ein Flügel ist gespiegelt, seine Normalen schauen nach innen
 		stoff.shader = s
 		main.zonen.blick_stoffe.append(stoff)
 	return stoff
@@ -262,7 +263,8 @@ func _kurve(u: float) -> Vector3:
 
 func selbsttest() -> Array:
 	var f := []
-	if not "fog_disabled" in _stoff_klar().shader.code:
+	var sc: String = _stoff_klar().shader.code
+	if not "fog_disabled" in sc or not "abs(dot(NORMAL" in sc:
 		f.append("riesenspecht verschwindet im Nebel")
 	for m in ["SpLeib", "SpKopf", "SpFluegel", "SpSchwanz"]:
 		if main.glb_mesh(GLB_ORT, m) == null:
