@@ -122,7 +122,9 @@ func _draw() -> void:
 		var c: Color = RUF[ruf_i]
 		c.a = minf(1.0, ruf_t * 4.0)
 		_text(tr(ruf), Vector2(g.x * 0.5, g.y * 0.6 - (0.6 - minf(ruf_t, 0.6)) * 40.0), 40 if ruf.length() < 12 else 27, c, true)
-	if gross_t > 0.0 and karte.has("mal"):
+	if l and b.ueb == null and b.frei.malen(self, g):
+		pass
+	elif gross_t > 0.0 and karte.has("mal"):
 		_text(tr(gross) % karte.mal, Vector2(g.x * 0.5, g.y * 0.2), 36, Color(GOLD, minf(1.0, gross_t * 3.0)), true)
 	var wahl: Node = b.fk.bandwahl
 	var unten := g.y * 0.24

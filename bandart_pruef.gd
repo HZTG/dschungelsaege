@@ -6,7 +6,7 @@ const BN := preload("res://bandnoten.gd")
 const ART := preload("res://bandart.gd")
 const SATZ := preload("res://bandsatz.gd")
 const ANDERS := 0.15        # so viele Scheiben unterscheiden zwei Instrumente mindestens (Anteil, Zeit oder Saite oder lang oder doppelt)
-const WENIG := 0.49         # Zahl der Scheiben gemessen an der Bahn ohne Eigenart
+const WENIG := 0.43         # Zahl der Scheiben gemessen an der Bahn ohne Eigenart, die freie Stelle (Runde 215) zählt dabei mit
 const VIEL := 1.4
 
 

@@ -31,7 +31,7 @@ const BESTE := 5            # so viele stehen auf der Tafel
 const MERKEN := 40         # so viele Namen je Lied werden gemerkt: jeder behält seine Sterne im Band-Buch
 const MAX_LIEDER := 80
 const TAFEL := Vector3(-10.9, 0, -2.3)     # Holztafel mit den Besten, neben den Bahnen
-enum {PERFEKT, GUT, DANEBEN, HARZ, LOS, SCHIEF}
+enum {PERFEKT, GUT, DANEBEN, HARZ, LOS, SCHIEF, FREI}
 const SCHIEF_MS := 330        # Runde 215: öfter quietscht es nicht, auch wenn jemand auf die Tasten haut
 
 var main: Node
@@ -44,6 +44,7 @@ var bahnen := {}             # Spieler-Nummer -> {n: Bahn, l: Lauf, key: Lied, f
 var spiele := false          # ich stehe an einer Bahn
 var aus_t := 0.0
 var ruhe := preload("res://bandruhe.gd").new()  # Runde 208: beim Spielen gehört der Rechner der Band
+var frei: Node               # Runde 215: ein paar Takte spielen, was man will (bandfrei.gd)
 var zauber: Node             # Runde 207: goldene Stellen zusammen treffen (bandzauber.gd)
 var cam: Camera3D
 var ebene: CanvasLayer
@@ -85,6 +86,12 @@ func bauen() -> void:
 	zauber.fk = fk
 	zauber.b = self
 	add_child(zauber)
+	frei = preload("res://bandfrei.gd").new()
+	frei.name = "Frei"
+	frei.main = main
+	frei.fk = fk
+	frei.b = self
+	add_child(frei)
 
 
 func ort(spur: int) -> Transform3D:
@@ -121,7 +128,7 @@ func stimme(w: int) -> int:
 	for s in wer:
 		if wer[s][0] == w:
 			var l: RefCounted = bahnen[s].l if bahnen.has(s) else null
-			return 0 if l == null or l.noten.is_empty() else (1 if l.voll else 2)
+			return 0 if l == null or l.noten.is_empty() else (1 if l.voll and frei.welche(zeit()) < 0 else 2)
 	return 0
 
 
@@ -148,7 +155,9 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
-const FEST := 14                # so viele Lieder kann die Band von Anfang an
+const FEST := 24                # so viele Lieder kann die Band von Anfang an
+
+const ALT := 10                 # so viele eigene Lieder hatte sie vor Update 215
 
 
 func lieder() -> Array:
@@ -168,6 +177,9 @@ func lied_bild(t: String) -> String:
 	if z >= 0:
 		return "lied_w%d" % z
 	var i := lieder().find(t)
+	var neu: int = main.juke.SONGS.size() - ALT    # Runde 215: die neuen stehen in der Liste zwischen den alten und dem Karaoke
+	if i >= ALT:
+		return "lied_n%d" % (i - ALT) if i < ALT + neu else "lied_%d" % (i - neu)
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
@@ -367,6 +379,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	if not ganz or treffer * 2 < n:
 		return
 	fk.campleute.ohrwurm_neu(titel)
+	fk.goldplatten.gespielt(s, titel, treffer, n)
 	fk.erfahrung.geben(s, "lied")
 	main.prog["bandlieder"] = int(main.prog.get("bandlieder", 0)) + 1  # zählt für das Ziel für heute (rueckkehr.gd)
 	var alle: Dictionary = main.prog.get("bandheld", {}).duplicate(true)
@@ -504,6 +517,11 @@ func tat(was: int, i: int, punkte: int, reihe: int) -> void:
 	var l: RefCounted = bahnen[s].l if bahnen.has(s) else null
 	if l == null:
 		return
+	if was == FREI:
+		if i < 0:
+			frei.gefeiert(s, i == -2)
+		elif i < 512:
+			frei.klingt(s, i % 4, i / 4)
 	if was == SCHIEF or was == DANEBEN and l.voll:
 		schief(s)
 	l.punkte = punkte
@@ -753,6 +771,8 @@ func druck(s: int, an: bool) -> void:
 			l.los(s)
 			tat.rpc(LOS, -1, int(l.punkte), l.serie)
 		return
+	if ueb == null and frei.druck(s, l):
+		return
 	var stumm: bool = not l.voll
 	var r: Array = l.druck(s, meine_zeit())
 	match r[0]:
@@ -760,7 +780,7 @@ func druck(s: int, an: bool) -> void:
 			if ueb:
 				main.play_sfx("klack", null, -14.0, 0.8)
 				anzeige.wort("Warte, bis die Scheibe auf dem Knopf liegt!", 1)
-			elif not l.im_lied(meine_zeit()):
+			elif not l.im_lied(meine_zeit()) or frei.welche(meine_zeit(), 0.0, frei.RAND) >= 0:
 				main.play_sfx("klack", null, -14.0, 0.8)
 			elif schief(main._my_id()):
 				tat.rpc(SCHIEF, -1, int(l.punkte), 0)
@@ -880,6 +900,9 @@ func _bahn_tick(s: int, delta: float) -> void:
 			pkt[s] = [int(b.l.punkte), b.l.serie]
 		else:
 			b.l.fern(t)
+	b.n.offen = frei.welche(t, 300.0) >= 0
+	if ich:
+		frei.tick()
 	b.n.bild(t, b.l, juke.lied.get("schlag", PackedInt32Array()), delta)
 	b.n.schild.text = "" if ich else "%s  %s" % [main._pname(s), punkte_text(int(pkt.get(s, [0, 0])[0]))]
 
@@ -1063,7 +1086,7 @@ func _lied_text(t: String) -> String:
 		return "Hier steht noch niemand auf der Tafel."
 	for e in top:
 		if str(e[0]) == fk.ich():
-			return "Dein bestes Spiel: %d von 5 Sternen" % int(e[1])
+			return ("Goldene Schallplatte! Dein bestes Spiel: %d von 5 Sternen" if t in fk.goldplatten.von(fk.ich()) else "Dein bestes Spiel: %d von 5 Sternen") % int(e[1])
 	return "Vorn auf der Tafel: %s mit %d Sternen." % [main.guistil.roh(str(top[0][0])), int(top[0][1])]
 
 
