@@ -260,8 +260,8 @@ func posen() -> void:
 	main.shot_posen.append(["sondertag_rueck", func():
 		main.prog["sondertag"] = {"tag": tag(), "art": "rueck", "vor": tag()}
 		acc = 0.0
-		var hc: Node = fk.huhnchef
-		main.day_time = hc.VON + 24.0 / 720.0
-		var l: Dictionary = hc.lage()
-		main._pose(l.p + Vector3(2.4, 0.1, 2.0), l.p + Vector3(0, 0.7, 0), -0.05)
-		await get_tree().create_timer(1.5).timeout])
+		main.prog.erase("zank")
+		main.day_time = fk.campstreit.AB + 10.0 / 720.0
+		var p: Vector3 = fk.campstreit.auf(26.0, 0.0)[0]
+		main._pose(p + Vector3(2.0, 0.1, 5.5), p + Vector3(0, 1.1, 0), -0.05)
+		await get_tree().create_timer(1.2).timeout])

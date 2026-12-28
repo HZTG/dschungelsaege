@@ -262,6 +262,7 @@ func posen() -> void:
 	for i in [["nachtwaechter_runde", 0.86, Vector3(1.6, 0.1, 0)], ["nachtwaechter_morgen", 0.29, Vector3(0.9, 0.1, 2.8)]]:
 		main.shot_posen.append([i[0], func():
 			main.prog["klima"] = {"tage": 6}
+			main.unlocked_zone = maxi(int(main.unlocked_zone), 2)
 			main.day_time = i[1]
 			var l := lage(main.day_time)
 			gruss_tag = -1

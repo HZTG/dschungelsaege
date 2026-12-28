@@ -268,9 +268,10 @@ func posen() -> void:
 		main.prog["hausplatz"] = [nm]
 		main.haus.auffrischen()
 		main.prog["bettbaum"] = {nm: {"tag": tag(), "n": HIEBE, "w": tag()}}
+		await get_tree().create_timer(1.5).timeout
 		_abgleich()
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().process_frame
 		var b: Vector3 = baeume[nm].n.global_position
 		var h: Node3D = main.haus.grund[0].node
-		main._pose(h.global_transform * (main.haus.HAUS_POS + Vector3(1.3, 0.2, -1.6)), b + Vector3(0, 0.9, 0), 0.02)
+		main._pose(h.global_transform * (main.haus.HAUS_POS + Vector3(0.3, 0.2, -1.6)), b + Vector3(0, 0.9, 0), 0.02)
 		await get_tree().create_timer(2.0).timeout])

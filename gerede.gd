@@ -5,7 +5,7 @@ extends "res://zielmodul.gd"
 
 const REICH := 8.5
 
-const PAUSE := Vector2(24.0, 42.0)
+const PAUSE := Vector2(15.0, 28.0)  # Update 213: sie reden öfter mit dir
 const MURMELN := ["Hmm hmm hmmm ...", "Grmbl. Wo ist denn mein Hammer?", "Links, rechts, links ... oder war es andersrum?", "Heute riecht es nach Harz.", "Pfff. Montag.", "La la laaa ...", "Eins, zwei, viele.", "Ich brauche eine Pause von der Pause."]
 
 var blase: Label3D
@@ -67,6 +67,7 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
 	rest = sek
+	frage = -1
 	sprecher = wer
 	blase.text = text
 	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
@@ -100,8 +101,60 @@ func _process(delta: float) -> void:
 	if wer == null:
 		return
 	warte = randf_range(PAUSE.x, PAUSE.y)
+	if randf() < 0.45:  # Update 213: ein kleines Gespräch, du darfst antworten
+		_ansprechen(wer)
+		return
 	var s := satz()
 	sagt(wer, s, 3.0 + s.length() * 0.045)
+
+
+# ---------------------------------------------------------------- Update 213: Gespräch mit [E]
+
+## [Er spricht dich an, seine Antwort, wenn du mit [E] antwortest]
+const GESPRAECH := [
+	["Hallo %s! Sag schnell: Banane oder Kokosnuss?", "Beides? Das habe ich mich nie getraut."],
+	["%s, sitzt meine Mütze gerade?", "Dann ist wohl der Kopf schief. Danke!"],
+	["Na, %s? Schwer, so ein Rucksack?", "Ich trage nur Sorgen. Die sind leichter."],
+	["%s! Kannst du mir das Jodeln beibringen?", "Jodeliiii! Oh. Das war ein Elch."],
+	["Hast du heute schon gelacht, %s?", "Hahaha! Jetzt habe ich angefangen."],
+	["Psst, %s. Glaubst du, die Bäume hören uns?", "Dann sagen wir lieber etwas Nettes. Schöne Rinde!"],
+	["%s, was würdest du mit hundert Hüten machen?", "Alle übereinander? Genau mein Plan!"],
+	["Riechst du das auch, %s?", "Gut, dass du ehrlich bist. Ich gehe baden."],
+	["%s, wie nennt man einen Baum, der schläft?", "Schlafholz! Hihi. Den erzähle ich weiter."],
+	["Ich habe heute Nacht von dir geträumt, %s.", "Du warst eine Ente. Aber eine sehr fleißige."],
+	["%s! Links oder rechts herum ums Feuer?", "Mutig! Ich gehe seit Jahren nur geradeaus."],
+	["Darf ich dich etwas fragen, %s?", "Danke, das war schon die Frage."],
+]
+var frage := -1
+var frage_zuletzt := -1
+
+
+func _ansprechen(wer: Node3D) -> void:
+	frage = randi() % GESPRAECH.size()
+	if frage == frage_zuletzt:
+		frage = (frage + 1) % GESPRAECH.size()
+	frage_zuletzt = frage
+	var i := frage
+	sagt(wer, tr(GESPRAECH[i][0]) % fk.ich(), 8.0)
+	frage = i  # sagt() räumt eine alte Frage weg
+
+
+func target(_pos: Vector3) -> Array:
+	if frage < 0 or rest <= 0.0 or not is_instance_valid(sprecher) or not fk.schaut(sprecher.global_position + Vector3(0, 1.4, 0), 5.0, 0.86):
+		return []
+	return ["antwort"]
+
+
+func prompt(_t: Array) -> String:
+	return "[E] Antworten"
+
+
+func use(_t: Array) -> void:
+	if frage < 0:
+		return
+	var i := frage
+	sagt(sprecher, tr(GESPRAECH[i][1]), 5.0)
+	fk.campstreit.huepfen(sprecher)
 
 
 ## Sagt er gerade selbst etwas (Begrüßung im Museum, am Stand)? Dann macht unsere Blase Platz.
@@ -123,29 +176,39 @@ func _redet(f: Dictionary) -> bool:
 func naechster(p: Vector3) -> Node3D:
 	var best: Node3D = null
 	var bd := REICH
-	var leute: Array = []
-	for m in fk.module:
-		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
-			var f = m.get(feld)
-			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
-					if _redet(f):
-						if (f.n as Node3D).global_position.distance_to(p) > 14.0:
-							continue
-						return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
-					leute.append(f.n)
-	if main.kunden:
-		for e in main.kunden.figs.values():
-			if is_instance_valid(e.n):
-				leute.append(e.n)
-	for n in get_tree().get_nodes_in_group("camp_leute"):  # andere Module melden ihre Figuren einfach in dieser Gruppe an
-		leute.append(n)
-	for n in leute:
+	for f in _figuren():
+		if _redet(f) and (f.n as Node3D).global_position.distance_to(p) <= 14.0:
+			return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
+	for n in leute():
 		if n is Node3D and n.is_visible_in_tree():
 			var d: float = n.global_position.distance_to(p)
 			if d < bd:
 				bd = d
 				best = n
 	return best
+
+
+## Figuren der Module, die an ihrem Ort stehen
+func _figuren() -> Array:
+	var out := []
+	for m in fk.module:
+		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
+			var f = m.get(feld)
+			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
+				out.append(f)
+	return out
+
+
+## Alle Leute, die gerade einen Körper im Camp haben und nicht reden (auch campstreit.feiern)
+func leute() -> Array:
+	var leute: Array = _figuren().filter(func(f): return not _redet(f)).map(func(f): return f.n)
+	if main.kunden:
+		for e in main.kunden.figs.values():
+			if is_instance_valid(e.n):
+				leute.append(e.n)
+	for n in get_tree().get_nodes_in_group("camp_leute"):  # andere Module melden ihre Figuren einfach in dieser Gruppe an
+		leute.append(n)
+	return leute
 
 
 ## Ein Satz über euch (nur was stimmt), jeder dritte ist Gemurmel
@@ -206,6 +269,8 @@ func selbsttest() -> Array:
 	if l.size() < 3 or not l.any(func(t): return "812" in t) or l.any(func(t): return "%" in t):
 		f.append("gerede %s" % [l])
 	main.stats = alt
+	if GESPRAECH.any(func(g): return g[0].count("%s") != 1 or g[1] == ""):
+		f.append("gerede gespräch")
 	if _brabbeln().size() < 20000:
 		f.append("gerede stumm")
 	return f
