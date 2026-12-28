@@ -66,6 +66,10 @@ static func raeumen(main: Node) -> void:
 				neu = [gut, s]
 				break
 		_setzen(main, i, neu[0], neu[1])
+	var th: Array = main.LP.PLAN["Schattentheater"]  # Update 213: auch hier ziehen sie um, Nummern bleiben
+	for i in main.trees_base:
+		if main.t_zone[i] == 1 and main.LP._drin(th, main.tree_pos(i), 1.5):
+			_umziehen(main, i)
 	for o in main.draussen.blick.orte():  # Platz für den Blickfang: diese Bäume ziehen in die nächste Lücke um
 		for i in main.draussen.blick.im_platz(o):
 			_umziehen(main, i)

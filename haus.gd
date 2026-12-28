@@ -142,6 +142,8 @@ func bauen_logik(name: String, was: String) -> String:
 		d["m"] = m
 		ein().neu_gebaut(d, was)
 	_setzen(name, d)
+	if was == "haus":
+		ein().fk.goldplatten.wand(name)
 	return ""
 
 
@@ -391,7 +393,7 @@ func auffrischen() -> void:
 			var art := ""
 			var pl: Array = ein().ort(d, k, st) if hat else moebel_platz(k, st) if MOEBEL.has(k) and ein().alter_platz_frei(d, k, st) else []
 			if st >= int(ein().info(k)[2]) and not pl.is_empty():
-				art = "m%s" % [pl] if hat else "u"
+				art = "m%s" % [pl] + (str(ein().fk.goldplatten.von(name).size()) if k == "goldwand" else "") if hat else "u"
 			if alt != null and is_instance_valid(alt) and str(alt.get_meta("art", "")) == art and not (hat and MOEBEL.has(k)):  # Axt-Wand und Trophäen wachsen mit
 				continue
 			if alt != null and is_instance_valid(alt):
@@ -442,6 +444,8 @@ func auffrischen() -> void:
 				_andenken(n)
 			elif k == "zaehl":
 				_zaehl(n, g)
+			elif k == "goldwand":
+				ein().fk.goldplatten.haengen(n, name, i)
 			if g.get("plopp", "") == k:
 				mm.scale = SKALA.get(k, Vector3.ONE) * 0.2
 				mm.create_tween().tween_property(mm, "scale", SKALA.get(k, Vector3.ONE), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -639,7 +643,7 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		if multiplayer.is_server():
 			_neue_besitzer()
-		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
+		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.prog.get("goldplatten", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
 		for g in grund:
 			_zaehlen(g)
 		if s != sig:
@@ -814,6 +818,8 @@ func target(_pos: Vector3) -> Array:
 	var hat: bool = ziel[0] == "moebel" and (daten(name).get("m", {}) as Dictionary).has(ziel[2])
 	if ziel[0] == "moebel" and not hat and not MOEBEL.has(ziel[2]):
 		return []  # gerade abgebaut, das Bild ist einen Moment alt
+	if ziel[0] == "moebel" and ziel[2] == "bett" and main.funktionen.bettbaum.steht(name):
+		return []  # Update 213: erst den Baum im Bett fällen
 	if hat and main.funktionen.hausbesuch.kann(ziel[2]):
 		return main.funktionen.hausbesuch.ziel(ziel[1], ziel[2])  # hinsetzen und Musik darf auch der Besuch
 	if name != str(main.local_player.player_name):

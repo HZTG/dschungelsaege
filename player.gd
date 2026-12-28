@@ -96,6 +96,8 @@ var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
+var mondflug := false      # Update 213: im Mondsprung (sondertag.gd)
+var wende_k := 0.0         # Rückwärtstag: wie weit umgedreht
 var first_person := false
 var lamp: OmniLight3D
 var crown: Node3D
@@ -700,7 +702,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
 	elif event.is_action_pressed("ping") and _playing():
-		_ping()
+		if mob:
+			_ping()
+		else:
+			main.funktionen.zeigen.an("ping")  # Update 216: tippen = zeigen, halten = Sprüche
 
 
 func _physics_process(delta: float) -> void:
@@ -887,6 +892,8 @@ func _update_visuals(delta: float) -> void:
 				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
 			"zeig":
 				arm_l.rotation.x = 1.6
+			"nein":
+				head.rotation.y = sin(emote_t * 11.0) * 0.55
 			"tanz":  # Update 41: Disco-Huefte, Arme abwechselnd hoch
 				var b := sin(emote_t * 9.0)
 				model.position.y = ride_y + absf(b) * 0.18
@@ -948,7 +955,7 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = 1.25
 		leg_r.rotation.x = 1.25
 		if kapi:
-			kapi.position.y = (model.position.y - ride_y) * 0.4
+			kapi.position.y = (model.position.y - ride_y) * 0.4 - main.funktionen.kapimehr.tief(self)
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
@@ -985,10 +992,14 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
+		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
+		main.funktionen.schattentheater.arme(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
+	if main.funktionen:
+		main.funktionen.statue.haltung(self)  # Update 213
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
@@ -1162,7 +1173,7 @@ func _local_move(delta: float) -> void:
 		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else main.funktionen.otterbach.fahrt_pos(ride_t) if main.ride_kind == "otter" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -1220,19 +1231,20 @@ func _local_move(delta: float) -> void:
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
 	elif boden or boden_t > 0.0 and sprung_t > 0.0 and velocity.y <= 0.0:
 		air_jump = true
+		mondflug = false
 		if sprung_t > 0.0 and squash_t <= 0.0 and _playing():
 			sprung_t = 0.0
 			boden_t = 0.0
 			if riding and reittier == "troedel":
 				_rutschen()
 			else:
-				velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25))
+				velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25)))
 	else:
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * delta * (0.5 if mondflug else 1.0)  # Update 213: Mondsprung
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
 			sprung_t = 0.0
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
+			velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder())
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
@@ -1250,6 +1262,8 @@ func _local_move(delta: float) -> void:
 		main.grossmomente.bewegen(self, dir)
 	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
 	pivot.position.y += stufe_y
+	if riding and main.funktionen.kapimehr.im_meer(self):  # Update 216: das Kapi schwimmt
+		main.funktionen.kapimehr.schwimm(self, delta)
 	var vorher := global_position
 	move_and_slide()
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
@@ -1311,7 +1325,7 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
-	if main.funktionen and main.funktionen.bandheld.spiele:
+	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele or main.funktionen.viersaiten.wer):
 		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
@@ -1372,7 +1386,7 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
-const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id"]
+const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id", "zerhau_id"]
 const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
 
 
@@ -1423,7 +1437,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id") or c0.has_meta("zerhau_id") and _in_reichweite(hit))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1457,6 +1471,14 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
 		key = "h%d" % c.get_meta("herz_id")
 		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
+	elif c.has_meta("zerhau_id"):  # Update 214: Kisten, Fässer, Kürbisse
+		_hide_weak()
+		if _in_reichweite(hit):
+			main.aim_text = main.funktionen.zerhau.schild(c.get_meta("zerhau_id"))
+			if chopping and chop_timer <= 0.0:
+				chop_timer = main.tool_cd()
+				main.funktionen.zerhau.hau(c.get_meta("zerhau_id"), hit.position)
+		return
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1754,7 +1776,7 @@ func _transport_visuals() -> void:
 
 
 func ritt_y() -> float:
-	return RITT_Y[reittier] if riding else 0.0
+	return RITT_Y[reittier] - main.funktionen.kapimehr.tief(self) if riding else 0.0  # Update 216: im Teich taucht es ein
 
 
 ## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)

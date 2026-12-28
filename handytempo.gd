@@ -20,7 +20,7 @@ const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter wer
 const WEIT_AB := 18.0                          # Runde 210: Blöcke dahinter zeichnen die Formen "...Weit" (art/baeume.py): gleicher Umriss, ein Drittel bis die Hälfte der Dreiecke
 const WEIT_AB_UNTEN := 18.0                    # dasselbe fürs Unterholz (art/unterholz.py)
 const NAH_HINTEN := 13.0                       # Kamera hinter der Figur: durchsichtig wird nur, was näher als 5,6 m ist (dazu die halbe Krone)
-const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"], ["rinden", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"]]
+const WERTE := [["laube", "tint", "wind", "tag", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"], ["rinden", "tag", "ringlicht", "tanz", "takt", "tanz_mitte", "sturm", "holzwelt"]]
 
 var main: Node
 var t := -8.0             # nach dem Einsteigen erst fertig laden lassen

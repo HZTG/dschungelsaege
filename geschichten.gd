@@ -60,6 +60,20 @@ const AUFTRAEGE := [
 	["combo", 40, 0, "Trefft %d Mal, während die Combo läuft.", "Hack ohne Pause weiter. Nach fünf Treffern steht die Combo auf dem Bildschirm."],
 	["domino", 2, 0, "Werft %d Bäume mit einem anderen Baum um.", "Fällt dicke Bäume. Manchmal reißt einer junge Bäume mit um."],
 ]
+## Update 214 (Adrian: "gemischt"): ab Zone 2 ist jeder zweite Auftrag einer von diesen, kurz, lang oder verrückt. Letzte Zahl = Lohn wie MAL,
+## die Menge steht hier schon fertig. Welcher zuerst kommt, wechselt mit der Zone. Neue nur hinten anhängen.
+const BUNT := [
+	["zerhau", 8, 0, "Zerhackt %d Kisten, Fässer oder Kürbisse.", "Sie stehen an den Waldwegen. Einfach mit der Axt drauf!", 1],
+	["rueck", 3, 0, "Fällt %d Bäume rückwärts.", "Lauft beim letzten Schlag rückwärts. Ja, wirklich.", 1],
+	["nacht", 45, 0, "Fällt %d Bäume, während es dunkel ist.", "Nachts sieht man die weiche Stelle sogar besser.", 3],
+	["huepf", 15, 0, "Trefft %d Mal einen Baum, während ihr in der Luft seid.", "Springt hoch und hackt dabei.", 1],
+	["wegding", 5, 0, "Fasst %d Sachen am Wegrand an.", "An jedem Waldweg steht etwas Komisches herum.", 1],
+	["affe", 2, 0, "Werft %d Affen mindestens 30 Meter weit.", "Schleicht euch an, packt ihn am Schwanz und schleudert ihn lange.", 1],
+	["dick", 14, 0, "Fällt %d dicke Bäume.", "Das sind die mit dem breitesten Stamm.", 3],
+	["leise", 12, 0, "Trefft %d Mal einen Baum, während ihr schleicht.", "Der Baum soll nichts merken.", 1],
+	["holz", 180, 0, "Liefert %d Stämme ab.", "Verkauft das Holz in einem grünen Kreis.", 3],
+	["tanz", 4, 0, "Tanzt %d Mal neben einem frischen Stumpf.", "Erst fällt der Baum, dann tanzt ihr gleich daneben.", 1],
+]
 const MAL := 3               # Runde 209: ab Zone 2 dreifache Menge und dreifacher Lohn, sonst kam alle fünf Minuten ein neuer Auftrag. In Zone 1 soll der erste Lohn schnell kommen
 const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
 	["bilder", "Höhlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjäger", "Alle 8 Schätze ausgegraben"],
@@ -209,7 +223,12 @@ func quest() -> Dictionary:
 
 func _auftrag_neu(z: int, k: int) -> Dictionary:
 	var q := {"z": z, "n": 0, "k": k}
-	var mal := 1 if z == 1 or quest_art({"k": k})[0] == "domino" else MAL  # Runde 210: nur jeder vierte dicke Baum reißt einen mit, sechs dauerten ewig
+	if z > 1 and k % 2 == 1:
+		q["b"] = (k / 2 + (z - 2) * 2) % BUNT.size() + 1
+		return q.merged({"soll": _menge(q), "mal": int(quest_art(q)[5])})
+	if z > 1 and k > 0:
+		q["a"] = k / 2 % AUFTRAEGE.size()
+	var mal := 1 if z == 1 or quest_art(q)[0] == "domino" else MAL  # Runde 210: nur jeder vierte dicke Baum reißt einen mit, sechs dauerten ewig
 	return q.merged({"soll": _menge(q) * mal, "mal": mal})
 
 
@@ -222,8 +241,10 @@ func quest_zu_zone(q: Dictionary) -> bool:
 	return int(q.z) == 1 and int(q.get("k", 0)) >= AUFTRAEGE.size()
 
 
+## "b" = Nummer in BUNT + 1, "a" = Nummer in AUFTRAEGE (fehlt sie, zählt k wie in Zone 1 und in alten Spielständen)
 func quest_art(q: Dictionary) -> Array:
-	return AUFTRAEGE[int(q.get("k", 0)) % AUFTRAEGE.size()]
+	var b := int(q.get("b", 0))
+	return BUNT[(b - 1) % BUNT.size()] if b > 0 else AUFTRAEGE[int(q.get("a", q.get("k", 0))) % AUFTRAEGE.size()]
 
 
 func quest_need(q: Dictionary) -> int:
@@ -284,6 +305,53 @@ func on_fell(zone: int, dick := false, umgeworfen := false) -> void:
 		auftrag("dick", 1)
 	if umgeworfen:
 		auftrag("domino", 1)
+
+
+## Host: ein Hieb hat Baum idx getroffen (main.req_chop). Für die verrückten Aufträge zählt, wie der Spieler dabei steht
+func hieb(p: Node3D, idx: int) -> void:
+	match str(quest_art(quest())[0]):
+		"huepf":
+			if p.global_position.y > 0.4 and not p.riding:
+				auftrag("huepf", 1)
+		"leise":
+			if p.schleicht:
+				auftrag("leise", 1)
+		"rueck":
+			if main.t_state[idx] != 0 and rueckwaerts(p):
+				auftrag("rueck", 1)
+		"nacht":
+			if main.t_state[idx] != 0 and main.is_night():
+				auftrag("nacht", 1)
+		"tanz":
+			if main.t_state[idx] != 0:
+				stumpf[p.peer_id] = [main.tree_pos(idx), Time.get_ticks_msec()]
+
+
+var stumpf := {}      # Host: Spieler -> [letzter eigener Stumpf, ms], nur für den Auftrag "tanz"
+var _rueck_alt := {}  # Host: Spieler -> [letzter Ort, läuft rückwärts]
+
+
+func rueckwaerts(p: Node3D) -> bool:
+	return bool(_rueck_alt.get(p.peer_id, [Vector3.ZERO, false])[1])
+
+
+## Host: läuft jemand rückwärts? Nur solange Opa das sehen will
+func _rueck_takt(delta: float) -> void:
+	if delta <= 0.0 or str(quest_art(quest())[0]) != "rueck":
+		return
+	for p in main.players_node.get_children():
+		var o: Vector3 = main._flat(p.global_position)
+		var v: Vector3 = (o - _rueck_alt.get(p.peer_id, [o])[0]) / delta
+		_rueck_alt[p.peer_id] = [o, v.dot(Basis(Vector3.UP, p.yaw) * Vector3.BACK) > 1.0]
+
+
+## Host: jemand tanzt (main.req_emote)
+func tanzt(s: int) -> void:
+	var p = main._player(s)
+	var st: Array = stumpf.get(s, [])
+	if p and not st.is_empty() and Time.get_ticks_msec() - int(st[1]) < 30000 and main._flat(p.global_position).distance_to(st[0]) < 7.0:
+		stumpf.erase(s)
+		auftrag("tanz", 1)
 
 
 ## Host: etwas ist passiert. Zählt nur, wenn Opa gerade genau das will ("combo": jeder Treffer, solange die Combo angezeigt wird)
@@ -416,7 +484,14 @@ func req_stern(i: int) -> void:
 
 # ---------------------------------------------------------------- Ablauf
 
-func _process(_delta: float) -> void:
+var _takt := 0.0
+
+func _process(delta: float) -> void:
+	_takt += delta
+	if _takt >= 0.15 and main.in_game:
+		if multiplayer.is_server() and not main.prog.is_empty():
+			_rueck_takt(_takt)
+		_takt = 0.0
 	if headless or not main.in_game:
 		return
 	var t := Time.get_ticks_msec() * 0.001
@@ -582,8 +657,36 @@ func selbsttest_auftrag() -> Array:
 	if quest() != {"z": 2, "n": 0, "k": 0, "soll": 57, "mal": 3} or quest_zu_zone({"z": 2, "k": 99}):
 		f.append("auftrag neue Zone %s" % [quest()])
 	for k in AUFTRAEGE.size():  # Runde 210: jeder Auftrag sagt, wie er geht, und der schwerste bleibt klein
-		if quest_hilfe({"z": 2, "k": k}) == "" or (AUFTRAEGE[k][0] == "domino" and _auftrag_neu(2, k).soll != 2):
+		if quest_hilfe({"z": 2, "k": k}) == "" or (AUFTRAEGE[k][0] == "domino" and _auftrag_neu(2, k * 2).soll != 2):
 			f.append("auftrag Hilfe oder Menge %s" % [_auftrag_neu(2, k)])
+	# Update 214: die bunten wechseln sich ab, jede Zone fängt mit einem anderen an, keiner braucht mehr Platz oder sagt nicht, wie er geht
+	var gesehen := {}
+	for z in range(2, 26):
+		main.unlocked_zone = z
+		main.prog["quest"] = _auftrag_neu(z, 1)
+		for i in 2:
+			var b := quest()
+			gesehen[b.b] = true
+			if quest_satz(b).contains("%") or quest_hilfe(b) == "" or int(b.soll) != int(BUNT[int(b.b) - 1][1]):
+				f.append("auftrag bunt %s" % [b])
+			auftrag(quest_art(b)[0], quest_need(b))
+			auftrag(quest_art(quest())[0], quest_need(quest()))
+	if gesehen.size() != BUNT.size():
+		f.append("auftrag: nur %s von %d bunten" % [gesehen.keys(), BUNT.size()])
+	var lp: Node3D = main.local_player
+	main.prog["quest"] = _auftrag_neu(25, 3)
+	main.prog.quest["b"] = 2
+	main.prog.quest["n"] = 1
+	var wo_alt: Vector3 = lp.global_position
+	_rueck_alt.clear()
+	_rueck_takt(0.15)
+	lp.global_position += Basis(Vector3.UP, lp.yaw) * Vector3(0, 0, 0.6)
+	_rueck_takt(0.15)
+	var hinten := rueckwaerts(lp)
+	lp.global_position = wo_alt
+	_rueck_takt(0.15)
+	if not hinten or rueckwaerts(lp):
+		f.append("auftrag rückwärts %s %s" % [hinten, rueckwaerts(lp)])
 	# Runde 209: Angefangenes bleibt beim Öffnen einer Zone, alte Spielstände behalten Menge und Lohn, eine neue Runde fängt neu an
 	for x in [[{"z": 2, "n": 5, "k": 0, "soll": 57, "mal": 3}, 3, {"z": 3, "n": 5, "k": 0, "soll": 57, "mal": 3}], [{"z": 2, "n": 7, "k": 2}, 2, {"z": 2, "n": 7, "k": 2, "soll": 60, "mal": 1}],
 			[{"z": 2, "n": 30, "k": 4}, 2, {"z": 2, "n": 30, "k": 4, "soll": 40, "mal": 1}], [{"z": 9, "n": 5, "k": 1, "soll": 75, "mal": 3}, 1, {"z": 1, "n": 0, "k": 0, "soll": 17, "mal": 1}]]:

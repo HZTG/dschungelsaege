@@ -7,10 +7,14 @@ const KL := preload("res://hackklang.gd")
 const BUS := "Hacken"
 
 var main: Node
+var wald: Node               # Update 217: Waldmusik (waldmusik.gd)
 
 
 func _ready() -> void:
 	_bus()
+	wald = preload("res://waldmusik.gd").new()
+	wald.main = main
+	add_child(wald)
 	aufgabe = WorkerThreadPool.add_task(_klaenge_rechnen)
 	for i in 2:
 		bett_pl.append(_leise())
@@ -93,18 +97,29 @@ func saege_in_hand() -> bool:
 	return main.saege_hand(main._pname(main._my_id()))
 
 
-func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float) -> void:
+## perfekt: wievielter Schlag im Takt hintereinander, kombo: wievielter kritische. Ab eins klingt der ganze Baum (pf_<Holzart>, Update 217)
+func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float, perfekt := 0, kombo := 0) -> void:
 	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum) * KL.TON_VON[clampi(main.t_zone[baum], 0, KL.TON_VON.size() - 1)]
+	var art: int = main.hg._holzart(baum)
 	if not saege_in_hand():
 		var a: Dictionary = main.beute.axt(wer.player_name) if wer and main.beute else {}
 		var leicht: float = float(main.beute.art(a).cd) if not a.is_empty() else 1.0  # 0.85 Beil, 1.25 Spalter
-		var art: int = main.hg._holzart(baum)
 		var v := (int(lagen.get(art, 0)) + randi_range(1, KL.VARIANTEN - 1)) % KL.VARIANTEN
 		lagen[art] = v
 		spiel("hk_holz_%d_%d" % [art, v], pos, vol - 3.0 + randf_range(-1.2, 0.6), hoehe / lerpf(1.0, leicht, 0.6))
 		spiel("hk_axt_%d" % KLASSE[main.tool_tier()], pos, vol - 6.0 + randf_range(-1.5, 0.5), 1.0 / leicht)
 	if crit:
-		spiel("hk_kern", pos, vol - 1.0, hoehe)
+		spiel("hk_kern", pos, vol - 8.0, hoehe)
+	if crit or perfekt > 0:
+		spiel("pf_%d" % art, pos, vol + (0.0 if crit else -5.0), hoehe * leiter(art, maxi(perfekt, kombo)))
+
+
+## Mit jedem Treffer in Folge geht es eine Stufe hoch. Tiefes und dumpfes Holz steigt nur ein wenig, sonst wäre es nicht mehr tief
+const DUMPF := [2, 3, 5, 6, 7, 11]
+
+
+func leiter(art: int, n: int) -> float:
+	return pow(main.COIN_SCALE[clampi(n - 1, 0, main.COIN_SCALE.size() - 1)], 0.4 if art in DUMPF else 1.0)
 
 
 ## Kettensäge: ein laufender Motor je Spieler statt 16 Einzelschlägen pro Sekunde
@@ -204,7 +219,9 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		WorkerThreadPool.wait_for_task_completion(bett_aufgabe)
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
-	var leiser := 0.35 if _musik_nah() else 1.0
+	var nah := _musik_nah()
+	wald.schritt(delta, nah or z == 0 or stille_t > 0.0 or main.film.an or main.draussen.wald.lied_pl.playing or main.eigenklang.pl.playing or main.funktionen.bandheld.spiele)
+	var leiser := 0.0 if wald.an() else (0.35 if nah else 1.0)
 	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
 		stille_t -= delta
 		for pl in bett_pl + pad_pl:

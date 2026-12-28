@@ -1,0 +1,267 @@
+extends "res://campwesen.gd"
+## Update 213: seltene Tage, an denen im Dschungel alles anders ist. Der Host würfelt an jedem neuen Camp-Tag, alle sehen dasselbe.
+## - Mondtag: alles ist leicht. Man springt dreimal so hoch und schwebt herunter, Stämme heben ab und treiben langsam davon, ein Riesenmond
+##   steht am Taghimmel. Verloren geht nichts: jeder Stamm treibt höchstens ABTRIEB Meter weit, lässt sich dort aufheben und sinkt abends zurück.
+## - Rückwärtstag (ganz selten): alle laufen rückwärts und verabschieden sich zur Begrüßung.
+## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck", vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
+
+const AB_ZONE := 3
+const AB_TAG := 4
+const PAUSE := 5                 # so viele Tage bleibt es danach mindestens normal
+const MOND := 0.14
+const RUECK := 0.025             # Wunsch: "Ganz selten"
+const HOCH := 3.0
+const LEICHT := 0.5              # Schwerkraft im Mondsprung
+const DECKE := 6.0               # Zäune und Tore sind 7 m hoch, darüber springt niemand
+const ABTRIEB := 2.4
+const TREIB_N := 60              # so viele Stämme schweben zugleich
+const TREIB_WEIT := 45.0
+const DEKO_N := 9
+const HALLO := ["Tschüss! Schön, dass du da bist!", "Auf Wiedersehen! Komm rein!", "Bis morgen! Wie geht es dir?", "Mach's gut! Hast du mich vermisst?", "Gute Nacht! Heute ist so ein schöner Morgen."]
+const LEICHTES := ["Huch! Mein Hammer ist gerade weggeflogen.", "Ich wiege heute nur einen halben Keks.", "Hüpf mal! Ganz oben ist die Luft lustig.", "Mein Frühstück schwebt. Ich jage es schon seit Stunden."]
+
+var an := ""                     # was heute gilt (alle Rechner)
+var acc := 0.0
+var gesehen := {}                # Stamm-Nummer -> Sekunden, seit er schwebt
+var such := 0.0
+var deko: Array = []
+var mond: Node3D
+var decke := {}
+
+
+func st() -> Dictionary:
+	var d = main.prog.get("sondertag", {})
+	return d if d is Dictionary else {}
+
+
+func offen() -> bool:
+	return int(main.unlocked_zone) >= AB_ZONE and tag() >= AB_TAG
+
+
+func _host() -> void:
+	if not offen() or int(st().get("tag", -1)) == tag():
+		return
+	var vor := int(st().get("vor", 0))
+	var art := wuerfeln(randf(), tag() - vor)
+	main.prog["sondertag"] = {"tag": tag(), "art": art, "vor": tag() if art != "" else vor}
+	match art:
+		"mond":
+			main._send_team(0, "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!")
+		"rueck":
+			main._send_team(0, "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.")
+
+
+static func wuerfeln(zufall: float, her: int) -> String:
+	if her < PAUSE:
+		return ""
+	if zufall < RUECK:
+		return "rueck"
+	return "mond" if zufall < RUECK + MOND else ""
+
+
+# ---------------------------------------------------------------- Alle Rechner
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.prog.is_empty():
+		return
+	acc -= delta
+	if acc < 0.0:
+		acc = 1.0
+		if host():
+			_host()
+		var soll: String = st().get("art", "") if int(st().get("tag", -1)) == tag() else ""
+		if soll != an:
+			an = soll
+			main.wende = PI if an == "rueck" else 0.0
+	if an == "mond" or not gesehen.is_empty():
+		_stamm_treiben(delta)
+	if headless:
+		return
+	if an == "mond" or not deko.is_empty() or mond != null:
+		_mondschmuck(delta)
+
+
+## Sprung-Tempo am Mondtag: dreimal so hoch, aber nie über Zäune und Tore
+func sprung(p: Node3D, v: float) -> float:
+	if an != "mond":
+		return v
+	p.mondflug = true
+	return mondsprung(p.position.y, v, p.GRAVITY)
+
+
+static func mondsprung(y: float, v: float, g: float) -> float:
+	var normal := v * v / (2.0 * g)
+	return sqrt(2.0 * g * LEICHT * minf(normal * HOCH, maxf(normal, DECKE - y)))
+
+
+## Wie weit draußen und wie hoch ein Stamm nach t Sekunden schwebt. Startet und endet am Boden
+static func abtrieb(nr: int, t: float) -> Vector3:
+	var auf := 1.0 - exp(-t * 0.25)
+	var w := nr * 2.4 + sin(t * 0.05 + nr) * 0.8
+	return Vector3(cos(w), 0, sin(w)) * ABTRIEB * (1.0 - exp(-t * 0.03)) + Vector3(0, auf * (1.1 + 0.5 * sin(nr * 1.7) + 0.18 * sin(t * 0.9 + nr)), 0)
+
+
+func _stamm_treiben(delta: float) -> void:
+	such -= delta
+	if such < 0.0:
+		such = 0.7
+		var lp: Vector3 = main.local_player.global_position if main.local_player else Vector3.ZERO
+		if an == "mond":
+			for id in main.drops:
+				if gesehen.size() >= TREIB_N:
+					break
+				if not gesehen.has(id) and main.drops[id].type == "holz" and main.drops[id].node.position.distance_to(lp) < TREIB_WEIT:
+					gesehen[id] = -1.6   # erst landen lassen
+	for id in gesehen.keys():
+		if not main.drops.has(id):
+			gesehen.erase(id)
+			continue
+		var n: Node3D = main.drops[id].node
+		if an == "mond":
+			gesehen[id] += delta
+			if gesehen[id] < 0.0:
+				continue
+			if not n.has_meta("mond_g"):
+				n.set_meta("mond_g", n.position)
+			n.position = (n.get_meta("mond_g") as Vector3) + abtrieb(int(id), gesehen[id])
+			n.rotation.y += delta * 0.25 * (1.0 if int(id) % 2 else -1.0)
+		else:       # der Tag ist vorbei: sanft zurück an den alten Platz
+			var g: Vector3 = n.get_meta("mond_g", n.position)
+			n.position = n.position.move_toward(g, delta * 1.6)
+			if n.position.distance_to(g) < 0.02:
+				n.remove_meta("mond_g")
+				gesehen.erase(id)
+
+
+## Der Riesenmond und ein paar Schau-Stämme, die über dem Holzlager kreisen
+func _mondschmuck(delta: float) -> void:
+	if an == "mond" and deko.is_empty():
+		mond = fk.teil(main, GLB, "Riesenmond", Vector3.ZERO)
+		mond.name = "Riesenmond"
+		mond.set_meta("darf_rein", true)
+		for si in mond.mesh.get_surface_count():
+			var m: StandardMaterial3D = (mond.mesh.surface_get_material(si) as StandardMaterial3D).duplicate()
+			m.disable_fog = true
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			mond.set_surface_override_material(si, m)
+		mond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mond.scale = Vector3.ONE * 0.01
+		for i in DEKO_N:
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.log_mesh
+			mi.material_override = main.guete.mat(1 + i % int(main.unlocked_zone), 1)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 90.0
+			mi.set_meta("darf_rein", true)
+			main.add_child(mi)
+			deko.append([mi, 0.0])
+	var t := Time.get_ticks_msec() * 0.001
+	var gross: float = move_toward(mond.scale.x, 30.0 if an == "mond" else 0.01, delta * 9.0)
+	mond.scale = Vector3.ONE * gross
+	mond.global_position = main.local_player.global_position + Vector3(-0.55, 0.42, 0.72).normalized() * 230.0
+	mond.rotation.y = t * 0.02
+	var mitte := LP.ort("truhe") + Vector3(0, 7.5, 0)
+	for i in deko.size():
+		var d: Array = deko[i]
+		d[1] = move_toward(d[1], 1.0 if an == "mond" else 0.0, delta * 0.12)
+		var w := t * 0.08 + i * TAU / DEKO_N
+		var hin_: Vector3 = mitte + Vector3(cos(w) * (4.5 + i % 3), sin(t * 0.5 + i) * 0.8 + (i % 4) * 0.7, sin(w) * (3.0 + i % 2))
+		d[0].position = (LP.ort("truhe") + Vector3(0, 1.0, 0)).lerp(hin_, smoothstep(0.0, 1.0, d[1]))
+		d[0].rotation = Vector3(PI / 2 + sin(t * 0.3 + i), t * 0.2 + i, 0)
+	if an != "mond" and gross <= 0.02 and deko[0][1] <= 0.0:
+		mond.queue_free()
+		mond = null
+		for d in deko:
+			d[0].queue_free()
+		deko.clear()
+
+
+## Haltung der Spieler (player.gd ruft das jedes Bild auf): rückwärts laufen, im Mondsprung rudern die Arme
+func haltung(p: Node3D, moved: float, delta: float) -> void:
+	if an == "" and p.wende_k <= 0.0:
+		return
+	p.wende_k = move_toward(p.wende_k, 1.0 if an == "rueck" and moved > 0.5 and not p.riding else 0.0, delta * 5.0)
+	p.model.rotation.y += PI * smoothstep(0.0, 1.0, p.wende_k)
+	if an == "mond" and not p.riding and p.position.y > 1.2 and not p.gliding:
+		var t := Time.get_ticks_msec() * 0.001
+		p.arm_l.rotation.x = 1.9 + sin(t * 3.0) * 0.5
+		p.leg_l.rotation.x = sin(t * 2.2) * 0.5
+		p.leg_r.rotation.x = -sin(t * 2.2) * 0.5
+
+
+## Was die Leute heute statt ihrer üblichen Sätze sagen ([] = alles normal)
+func saetze() -> Array:
+	return HALLO if an == "rueck" else (LEICHTES if an == "mond" else [])
+
+
+func selbsttest() -> Array:
+	var f := []
+	var z := {"": 0, "mond": 0, "rueck": 0}
+	for i in 1000:
+		z[wuerfeln(i / 1000.0, 9)] += 1
+	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or wuerfeln(0.0, 2) != "":
+		f.append("sondertag würfelt %s" % z)
+	var v := 5.5
+	var normal := v * v / 32.0
+	var h := pow(mondsprung(0.0, v, 16.0), 2.0) / (32.0 * LEICHT)
+	if absf(h - normal * 3.0) > 0.01 or pow(mondsprung(0.0, 9.0, 16.0), 2.0) / (32.0 * LEICHT) > DECKE + 0.01:
+		f.append("sondertag sprung %.2f statt %.2f" % [h, normal * 3.0])
+	for nr in 40:
+		for t in [0.0, 5.0, 60.0, 700.0]:
+			var a := abtrieb(nr, t)
+			if Vector2(a.x, a.z).length() > ABTRIEB + 0.01 or a.y < -0.01 or a.y > 2.0:
+				f.append("sondertag stamm %d treibt weg %s" % [nr, a])
+	# ein echter Stamm: hebt ab, liegt danach wieder genau dort und ist die ganze Zeit in der Liste
+	var war := an
+	var id: int = main.next_drop_id
+	main.drops_quiet = true
+	main._server_spawn_drop(main.local_player.global_position + Vector3(6, 0, 0), "holz", 1.0)
+	main.drops_quiet = false
+	if main.drops.has(id):
+		var n: Node3D = main.drops[id].node
+		var ort := n.position
+		an = "mond"
+		such = 0.0
+		for i in 60:
+			_stamm_treiben(0.2)
+		if n.position.distance_to(ort) < 0.5 or not main.drops.has(id):
+			f.append("sondertag stamm schwebt nicht")
+		an = ""
+		for i in 60:
+			_stamm_treiben(0.2)
+		if n.position.distance_to(ort) > 0.03 or n.has_meta("mond_g"):
+			f.append("sondertag stamm kommt nicht zurück %s" % n.position.distance_to(ort))
+		main.remove_drop(id)
+	an = war
+	gesehen.clear()
+	return f
+
+
+func posen() -> void:
+	main.shot_posen.append(["sondertag_mond", func():
+		main.day_time = 0.45
+		main.prog["sondertag"] = {"tag": tag(), "art": "mond", "vor": tag()}
+		acc = 0.0
+		var p := LP.ort("truhe") + Vector3(-13, 0.1, -9)
+		main._pose(p, LP.ort("truhe") + Vector3(0, 6.0, 0), 0.28)
+		for i in 7:
+			main._server_spawn_drop(p + Vector3(3.0 + (i % 3) * 1.4, 0, 1.5 + i * 0.9), "holz", 1.0, 1 + i % 3)
+		await get_tree().create_timer(0.3).timeout
+		for d in deko:
+			d[1] = 0.8 - deko.find(d) * 0.07
+		if mond:
+			mond.scale = Vector3.ONE * 29.0
+		await get_tree().create_timer(5.0).timeout])
+	main.shot_posen.append(["sondertag_himmel", func():
+		var p := LP.MITTE + Vector3(12, 3.6, 1)
+		main._pose(p, p + Vector3(-0.55, 0.0, 0.72) * 10.0, 0.3)
+		main.local_player.velocity = Vector3(0, 0.5, 0)
+		await get_tree().create_timer(0.3).timeout])
+	main.shot_posen.append(["sondertag_rueck", func():
+		main.prog["sondertag"] = {"tag": tag(), "art": "rueck", "vor": tag()}
+		acc = 0.0
+		main.prog.erase("zank")
+		main.day_time = fk.campstreit.AB + 10.0 / 720.0
+		var p: Vector3 = fk.campstreit.auf(26.0, 0.0)[0]
+		main._pose(p + Vector3(2.0, 0.1, 5.5), p + Vector3(0, 1.1, 0), -0.05)
+		await get_tree().create_timer(1.2).timeout])

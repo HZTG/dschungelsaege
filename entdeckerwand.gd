@@ -11,7 +11,7 @@ const MODELL := "dorf199"
 const VERBORGEN := [4, 5, 6, 8, 9, 10, 11]       # Nummern in verborgen.gd ORTE, jeder Ort nur einmal
 const NICHT := 25                                # Zone 25 und die Wurzeln bleiben eine Überraschung
 const FELDER := ["Orte", "Leute", "Wunder"]
-const SPALTEN := [6, 5, 3]
+const SPALTEN := [7, 5, 3]
 const ZEILEN := [6, 5, 4]
 const FELD := Vector2(1.66, 1.88)
 const FELD_X := [1.83, 0.0, -1.83]               # Vorderseite ist -Z: links für den Betrachter ist +X
@@ -52,7 +52,7 @@ func liste(feld: int) -> Array:
 				h if h != "" else tr("Vier Stücke einer alten Karte liegen im Wald. Zusammen zeigen sie den Weg.")])
 		var af: Node = fk.affendorf
 		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
-		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich]:  # Runde 210
+		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		if main.inseln_open():
 			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
@@ -312,7 +312,7 @@ func fill() -> void:
 		for e in da:
 			var p := wo_ist(e[0])
 			g.kachel(r2, e[2], g.GOLD, e[1], tr("Zone %d") % e[3], [["Weg zeigen", p != Vector3.INF, func():
-				main.close_overlay()
+				main.open_overlay("")
 				fk.wegvogel.zeig(p)]])
 	if auf.size() < l.size():
 		g.hinweis(body, "Weiter draußen im Wald gibt es noch mehr zu finden.")

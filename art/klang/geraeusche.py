@@ -1357,6 +1357,253 @@ def _(i):       # zwei Klingen gleiten übereinander und schnappen zu
     return s
 
 
+# ================================================================ Update 217: der perfekte Treffer, je Holzart ein eigener Klang
+# Nummern wie HOLZ_VON in hackklang.gd. Tief und trocken oder hell und lang: am Klang erkennt man den Baum.
+
+def pf_holz(i):         # Kiefer, Tanne: warmes Brett, zwei Lagen
+    f = 294 * (1, 1.04, 0.97, 1.02, 0.95)[i]
+    s = holz(f, 0.09, 0.6, 0.7)
+    dazu(s, holz(f * 1.5, 0.07, 0.4, 0.5), u(0.018, 0.03), 0.6)
+    dazu(s, bums(0.3, 150, 88, 0.05), 0, 0.7)
+    return raum(s, 0.35, 0.16)
+
+
+def pf_bambus(i):       # hohles Rohr: nur die ungeraden Teiltöne, dazu Luft im Rohr und ein zweites Rohr daneben
+    f = 233 * (1, 1.03, 0.96, 1.0, 1.05)[i]
+    def rohr(f, v):
+        x = moden(0.8, [(f, 0.13, 1.0), (f * 3.02, 0.045, 0.42), (f * 5.05, 0.02, 0.2)])
+        luft = filter_(rauschen(0.8, 150, 3000), lambda h: 1 / (1 + ((h - f) / 28) ** 2) + 0.4 / (1 + ((h - 3 * f) / 50) ** 2))
+        return (x + luft * np.exp(-zeit(0.8) / 0.07) * 2.2 + 0.4 * knall(0.8, 0.003, 900, 5000)) * v
+    s = rohr(f, 1.0)
+    return raum(dazu(s, rohr(f * (1.5, 1.335, 1.5, 1.26, 1.335)[i], 0.55), u(0.05, 0.075)), 0.4, 0.18)
+
+
+def pf_weich(i):        # Gummi, Lianen, Wolken: federt zurück
+    t = zeit(0.75)
+    f = 172 * (1, 1.05, 0.95, 1.08, 0.98)[i] * (1 + 0.5 * np.exp(-t / 0.03) + 0.05 * np.sin(2 * np.pi * (11 + i) * t) * np.exp(-t / 0.16))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = (np.sin(ph) + 0.35 * np.sin(2 * ph) * np.exp(-t / 0.06) + 0.12 * np.sin(3 * ph) * np.exp(-t / 0.03)) * np.exp(-t / 0.13) * np.minimum(1, t / 0.002)
+    return raum(dazu(s, knall(0.05, 0.01, 200, 1600), 0, 0.7), 0.25, 0.1)
+
+
+def pf_hart(i):         # Mahagoni, Ebenholz, Uraltholz: tief und wuchtig wie eine Schlitztrommel
+    f = 98 * (1, 1.04, 0.96, 1.07, 0.98)[i]
+    s = moden(1.1, [(f, 0.24, 1.0), (f * 2.0, 0.15, 0.8), (f * 3.35, 0.1, 0.85), (f * 6.1, 0.04, 0.6)])  # die oberen Teiltöne trägt auch der kleine Lautsprecher am Handy
+    dazu(s, bums(0.5, 118, 48, 0.12), 0, 0.9)
+    dazu(s, knall(0.06, 0.007, 500, 4500), 0, 1.5)
+    return raum(dazu(s, holz(f * 4.1, 0.03, 0.8, 0.2), u(0.02, 0.03), 0.35), 0.55, 0.2)
+
+
+def pf_kristall(i):     # Kristall, Prisma: Glocke aus Glas
+    f = 784 * (1, 1.122, 0.944, 1.06, 1.0)[i]
+    s = moden(1.7, [(f, 0.5, 0.8), (f * 1.003, 0.6, 0.35), (f * 2.76, 0.26, 0.42), (f * 5.4, 0.11, 0.2), (f * 0.5, 0.2, 0.3)], streu=0.001)
+    dazu(s, moden(1.0, [(f * 1.5, 0.3, 0.4), (f * 4.1, 0.1, 0.12)], streu=0.001), (0.07, 0.09, 0.06, 0.11, 0.08)[i])
+    return raum(dazu(s, bums(0.15, 190, 120, 0.03), 0, 0.5), 0.8, 0.22)
+
+
+def pf_sproede(i):      # Glutholz, Asche: reißt auf, Glut knistert nach
+    s = leer(0.8)
+    for a, v in ((0, 1.0), (u(0.025, 0.04), 0.7), (u(0.07, 0.1), 0.5)):
+        dazu(s, knall(0.06, 0.008, 700, 7000) + moden(0.06, [(u(430, 520), 0.018, 0.9), (u(1050, 1300), 0.008, 0.5)]), a, v)
+    dazu(s, bums(0.4, 125, 62, 0.08), 0, 1.0)
+    for _ in range(12 + 2 * i):
+        dazu(s, knall(0.015, 0.002, 1800, 9000), 0.12 + 0.55 * u(0, 1) ** 1.6, u(0.08, 0.35))
+    return raum(s, 0.35, 0.14)
+
+
+def pf_saftig(i):       # Banane, Farn: es schmatzt und ploppt
+    s = leer(0.6)
+    dazu(s, bums(0.3, 175, 78, 0.07), 0, 1.0)
+    dazu(s, filter_(rauschen(0.14, 250, 1800), band(250, 1500)) * bogen(int(0.14 * SR), [(0, 0), (0.1, 1), (0.4, 0.35), (0.6, 0.6), (1, 0)]), 0, 1.0)
+    for k in range(3):
+        dazu(s, blase(u(330, 420) * 1.26 ** k, 0.09, 4.0), 0.05 + 0.055 * k + u(0, 0.012), 0.55)
+    return raum(s, 0.2, 0.1)
+
+
+def pf_pilz(i):         # Pilz: dumpf und rund, wie ein dickes Kissen
+    f = 87 * (1, 1.06, 0.95, 1.1, 1.0)[i]
+    s = moden(0.7, [(f, 0.15, 1.2), (f * 2.3, 0.09, 0.8), (f * 4.1, 0.055, 0.75)], an=0.004)
+    dazu(s, bums(0.4, 170, f, 0.09), 0, 0.6)
+    dazu(s, filter_(rauschen(0.3, 60, 700), band(60, 560)) * np.exp(-zeit(0.3) / 0.06) * np.minimum(1, zeit(0.3) / 0.008), 0.004, 1.1)
+    return filter_(raum(s, 0.3, 0.12, 900), band(0, 700, 2))
+
+
+def pf_metall(i):       # Goldholz, Steinholz: kleiner Gong
+    f = 311 * (1, 1.05, 0.95, 1.02, 1.08)[i]
+    s = moden(1.5, [(f, 0.42, 0.8), (f * 1.51, 0.3, 0.45), (f * 2.02, 0.34, 0.5), (f * 2.74, 0.2, 0.3), (f * 3.76, 0.13, 0.25), (f * 5.2, 0.07, 0.16)], streu=0.006)
+    s *= 1 + 0.12 * np.sin(2 * np.pi * 5.5 * zeit(1.5))
+    return raum(dazu(dazu(s, bums(0.3, 130, 70, 0.06), 0, 0.8), knall(0.03, 0.003, 1500, 8000), 0, 0.8), 0.6, 0.18)
+
+
+def pf_klang(i):        # Teak, Ahorn, Kirsche: Klangstab mit Quinte
+    f = 294 * (1, 1.0, 1.122, 0.944, 1.06)[i]
+    def platte(f):
+        return moden(1.1, [(f, 0.24, 1.0), (f * 3.93, 0.06, 0.3), (f * 9.2, 0.014, 0.12), (f * 1.003, 0.3, 0.3)], an=0.0015, streu=0.001)
+    s = platte(f)
+    dazu(s, platte(f * (1.5, 2.0, 1.5, 1.5, 1.26)[i]), (0.055, 0.07, 0.05, 0.06, 0.065)[i], 0.6)
+    return raum(dazu(dazu(s, bums(0.25, 140, 85, 0.045), 0, 0.6), holz(520, 0.014, 0.7, 0.1), 0, 0.4), 0.5, 0.16)
+
+
+def pf_stern(i):        # Sternholz: ein Ton, von dem Funken fallen
+    f = 587 * (1, 1.06, 0.944, 1.0, 1.122)[i]
+    s = moden(1.8, [(f, 0.42, 0.7), (f * 1.006, 0.5, 0.5), (f * 2, 0.24, 0.3)], an=0.004, streu=0.001)
+    for k, q in enumerate((3.0, 2.52, 2.24, 2.0, 1.5)):
+        dazu(s, moden(0.6, [(f * q, 0.13, 0.3), (f * q * 2.76, 0.03, 0.08)], streu=0.002), 0.06 + 0.055 * k + u(0, 0.012), 0.9 - 0.12 * k)
+    return raum(dazu(s, bums(0.3, 110, 62, 0.06), 0, 0.8), 0.9, 0.24)
+
+
+def pf_nass(i):         # Mangrove, Nebelholz: tiefer Schlag, dann gluckst es
+    s = holz(150 * (1, 1.05, 0.95, 1.08, 1.0)[i], 0.07, 0.35, 0.8)
+    dazu(s, bums(0.4, 115, 58, 0.09), 0, 1.0)
+    dazu(s, rauschen(0.18, 500, 3200) * np.exp(-zeit(0.18) / 0.035), 0, 0.7)
+    for k in range(3 + i % 2):
+        dazu(s, blase(u(420, 760), u(0.07, 0.12), u(2.5, 5)), 0.09 + 0.07 * k + u(0, 0.03), u(0.35, 0.6))
+    return raum(s, 0.35, 0.16)
+
+
+for _nr, _bau in enumerate((pf_holz, pf_bambus, pf_weich, pf_hart, pf_kristall, pf_sproede, pf_saftig, pf_pilz, pf_metall, pf_klang, pf_stern, pf_nass)):
+    K["pf_%d" % _nr] = (_bau, 5, -17.0, False, 2)
+
+
+# ================================================================ Update 217: Brabbeln. Jeder Charakter hat eine Stimme, Worte gibt es keine
+# Eine Kehle mit fünf Mundräumen spricht erfundene Silben am Stück: der Mund wandert, nichts wird aneinandergeklebt.
+
+VOKAL = {"a": (740, 1240, 2500), "e": (470, 1880, 2550), "i": (310, 2150, 2850), "o": (460, 860, 2450), "u": (330, 800, 2300), "ö": (440, 1480, 2250), "ä": (580, 1650, 2480), "ə": (490, 1400, 2450)}
+# Anlaut: Mundstellung (0 = wie der Vokal), wie laut die Kehle dabei bleibt, Hauch, Dauer
+ANLAUT = {"m": (260, 1050, 2200, 0.34, 0.0, 0.075), "n": (270, 1500, 2450, 0.34, 0.0, 0.065), "b": (280, 850, 2250, 0.10, 0.0, 0.055), "d": (300, 1700, 2600, 0.10, 0.1, 0.05), "g": (300, 1950, 2250, 0.10, 0.1, 0.055),
+          "w": (310, 900, 2250, 0.42, 0.06, 0.06), "l": (350, 1200, 2700, 0.55, 0.0, 0.06), "j": (300, 2150, 2850, 0.6, 0.02, 0.065), "h": (0, 0, 0, 0.12, 0.7, 0.06), "": (0, 0, 0, 0.6, 0.0, 0.025)}
+# Name: Tonhöhe Hz, Mundgröße (klein = hoch), Silben je Sekunde, Spanne in Halbtönen, rau, Hauch, zittrig, dunkel (Abfall der Obertöne), Anlaute, Vokale
+STIMMEN = {
+    "tief": (92, 0.86, 4.1, 5.0, 0.06, 0.05, 0.0, 1.05, "mbwdgl", "ouaöə"),
+    "brummig": (112, 0.92, 4.4, 4.0, 0.16, 0.06, 0.0, 1.0, "mmbgwn", "uoəaö"),
+    "mann": (126, 1.0, 5.0, 6.5, 0.03, 0.05, 0.0, 0.95, "bdnlmwhg", "aeoəiu"),
+    "frau": (203, 1.13, 5.2, 7.5, 0.02, 0.07, 0.0, 1.05, "ldnmwjh", "aeiəoä"),
+    "hell": (246, 1.18, 5.6, 9.0, 0.02, 0.06, 0.0, 1.0, "ljdnwbh", "iaeəäo"),
+    "kind": (305, 1.34, 5.0, 8.5, 0.02, 0.06, 0.0, 1.1, "bdmnwlj", "aeiuoə"),
+    "opa": (134, 0.97, 3.6, 7.0, 0.28, 0.12, 0.030, 0.95, "hnmbwdj", "aəoäeö"),
+    "oma": (212, 1.10, 3.9, 7.5, 0.14, 0.12, 0.032, 1.0, "njlhmdw", "eaiəöo"),
+    "hektisch": (178, 1.05, 7.4, 8.0, 0.03, 0.08, 0.0, 0.9, "dbdgnljb", "aeiəäu"),
+    "verschlafen": (108, 0.95, 2.9, 5.0, 0.08, 0.2, 0.0, 1.25, "mnhwlm", "oaəuöo"),
+    "affe": (262, 1.26, 6.2, 11.0, 0.05, 0.08, 0.0, 0.9, "gjnbhwg", "uiaeou"),
+    "tier": (345, 1.48, 5.8, 8.0, 0.1, 0.1, 0.0, 1.05, "mnwbjl", "öäəieu"),
+}
+
+
+def brabbel(name, silben, frage):
+    ton, gross, tempo, spanne, rau, hauch, zitter, dunkel, anlaute, vokale = STIMMEN[name]
+    takt = 1 / 400.0
+    R = S.RNG
+    t = 0.03
+    ph, betont = [], R.integers(0, 2)
+    zeiten, mund, laut, luft, hoch = [0.0], [None], [0.0], [0.0], [(0.0, u(0, 2))]
+    alt = ("", "")
+    for k in range(silben):
+        ende = k == silben - 1
+        while True:         # nie zweimal dieselbe Silbe hintereinander
+            neu = (R.choice(list(anlaute)) if u(0, 1) > 0.12 or k == 0 else "", R.choice(list(vokale)))
+            if neu != alt:
+                break
+        alt = neu
+        stark = (k + betont) % 2 == 0 and u(0, 1) < 0.85 or ende
+        d = 1 / tempo * float(np.exp(R.normal(0, 0.16))) * (1.18 if stark else 0.82) * (1.55 if ende else 1.0)
+        f1, f2, f3, kl, hl, cd = ANLAUT[neu[0]]
+        v = np.array(VOKAL[neu[1]], float)
+        w = np.array(VOKAL[R.choice(["i", "u"])], float) if stark and neu[1] in "aoä" and u(0, 1) < 0.35 else v    # ei, au: der Mund wandert mit
+        c = np.array([f1, f2, f3], float) if f1 else v
+        cd = min(cd * u(0.85, 1.25), d * 0.4)
+        a = (1.0 if stark else 0.68) * u(0.88, 1.08) * (1 - 0.22 * k / silben)
+        for zt, m, l, h in ((t, c * 0.6 + v * 0.4, kl * a, hl), (t + cd * 0.6, c, kl * a, hl), (t + cd + 0.03, v, a, 0.0), (t + d * 0.72, v * 0.3 + w * 0.7, a * 0.92, 0.0), (t + d, w * 0.85 + np.array(VOKAL["ə"]) * 0.15, a * (0.62 if not ende else 0.35), 0.0)):
+            if zt > zeiten[-1]:
+                zeiten.append(zt); mund.append(m); laut.append(l); luft.append(h)
+        # Melodie in Halbtönen: sinkt über den Satz, betonte Silben springen, eine Frage hebt sich am Ende
+        x = k / max(1, silben - 1)
+        st = spanne * (0.28 - 0.55 * x) + (spanne * u(0.18, 0.5) if stark else -spanne * u(0.0, 0.18))
+        if frage and k >= silben - 2:
+            st = spanne * (-0.25 if not ende else 0.15)
+        hoch.append((t + cd + 0.02, st))
+        if ende:
+            hoch.append((t + d * 0.5, st + (max(3.5, spanne * 0.5) if frage else -spanne * 0.2)))
+            hoch.append((t + d, st + (max(6.5, spanne) if frage else -spanne * 0.55)))
+        else:
+            hoch.append((t + d * 0.6, st + u(-0.8, 0.8)))
+        t += d
+        if not ende and k and u(0, 1) < 0.13:       # kurz Luft holen
+            zeiten.append(t + 0.05); mund.append(w); laut.append(0.05); luft.append(0.12)
+            t += u(0.07, 0.13)
+    zeiten.append(t + 0.09); mund.append(mund[-1]); laut.append(0.0); luft.append(0.05)
+    zeiten.append(t + 0.16); mund.append(mund[-1]); laut.append(0.0); luft.append(0.0)
+    mund[0] = mund[1]
+    n = int((t + 0.16) / takt)
+    g = np.arange(n) * takt
+
+    def spur(z, w, ms):     # weiche Kurve durch die Punkte
+        k = np.hanning(max(3, int(ms / 1000 / takt) | 1))
+        y = np.interp(g, z, w)
+        return np.convolve(np.pad(y, len(k) // 2, mode="edge"), k / k.sum(), "valid")[:n]
+    A, L = spur(zeiten, laut, 32), spur(zeiten, luft, 30)
+    F = [spur(zeiten, [m[j] for m in mund], 45) * gross for j in range(3)] + [np.full(n, 3450.0 * gross), np.full(n, 4400.0 * gross)]
+    hz = [h for h in hoch]
+    kurve = spur([h[0] for h in hz], [h[1] for h in hz], 90)
+    wand = np.interp(g, np.linspace(0, g[-1], max(4, int(g[-1] * 7))), R.normal(0, 0.28, max(4, int(g[-1] * 7))))       # kleine Unruhe
+    f0 = ton * 2 ** ((kurve + wand) / 12) * (1 + zitter * np.sin(2 * np.pi * 5.3 * g + 2 * np.sin(2 * np.pi * 0.7 * g)))
+    f0 *= 1 + R.normal(0, 0.004 + rau * 0.035, n)
+    ns = int(n * takt * SR)
+    ts = np.arange(ns) / SR
+    auf = lambda y: np.interp(ts, g, y)
+    phase = 2 * np.pi * np.cumsum(auf(f0)) / SR
+    breit = [70, 95, 140, 220, 320]
+    s = np.zeros(ns)
+
+    def mundraum(h):        # fünf Hohlräume hintereinander, mit ihrer Verzögerung: das macht es warm statt schnarrend
+        r = np.ones(len(h), complex)
+        for f, b in zip(F, breit):
+            r = r * f ** 2 / (f ** 2 - h ** 2 + 1j * h * b * (0.7 + 0.3 * gross) * (1 + 0.5 * hauch * 4))
+        return r
+    for k in range(1, int(6200 / (ton * 0.7)) + 1):
+        h = f0 * k
+        if h.min() > 6200:
+            break
+        r = mundraum(h) / k ** (0.92 + 0.16 * dunkel) * (h < 7000)
+        fl = 1 + (0.05 + rau * 0.5) * np.interp(g, np.linspace(0, g[-1], max(4, int(g[-1] * 38))), R.normal(0, 1, max(4, int(g[-1] * 38))))
+        s += auf(np.abs(r) * A ** (1 + 0.045 * k) * fl) * np.sin(k * phase + auf(np.unwrap(np.angle(r))))     # leise Silben sind auch dunkler
+    s /= np.percentile(np.abs(s), 99.7) + 1e-9
+    lw = filter_(rauschen(ns / SR, 400, 5200)[:ns], lambda f: 1 / (1 + ((f - 1500 * gross) / 700) ** 2) + 0.45 / (1 + ((f - 2700 * gross) / 900) ** 2))
+    lw /= np.std(lw) * 3
+    s += lw * (auf(A) * hauch * (0.7 + 0.6 * np.cos(phase)) + auf(L) * 0.16)
+    if rau:                 # raue Kehle: jede zweite Schwingung etwas schwächer, mal mehr, mal weniger
+        s *= 1 - rau * 0.9 * (0.5 + 0.5 * np.cos(phase / 2)) * (0.6 + 0.4 * weich(ns / SR, 5)[:ns])
+    return raum(filter_(s, band(70, 6500, 2)), 0.2, 0.07, 3500)
+
+
+# je Stimme: zwei kurze Ausrufe, vier Sätze, zwei Fragen (Reihenfolge wie in sprechblasen.gd)
+SATZ = ((2, 0), (3, 0), (6, 0), (8, 0), (7, 0), (10, 0), (5, 1), (7, 1))
+for _name in STIMMEN:
+    K["br_" + _name] = ((lambda n: lambda i: brabbel(n, *SATZ[i]))(_name), len(SATZ), -21.0, False, 2)
+@klang("schief", 5, -20)
+def _(i):       # Runde 215: daneben gespielt, es soll zum Lachen klingen
+    sek = [0.55, 0.42, 0.5, 0.6, 0.48][i]
+    t = zeit(sek); n = len(t)
+    if i == 0:      # eine Saite rutscht vom Finger: tief hinunter und wieder ein Stück hoch
+        f = bogen(n, [(0, 196), (0.25, 170), (0.7, 92), (1, 118)]) * (1 + 0.03 * np.sin(2 * np.pi * 9 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = sum(np.sin(k * ph) * np.exp(-t * (3 + 1.6 * k)) / k for k in range(1, 9))
+    elif i == 1:    # Kiekser: überschlägt sich nach oben
+        f = bogen(n, [(0, 330), (0.35, 345), (0.42, 1020), (0.8, 930), (1, 700)]) * (1 + 0.025 * np.sin(2 * np.pi * 22 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)) * bogen(n, [(0, 0), (0.05, 1), (0.6, 0.8), (1, 0)])
+    elif i == 2:    # wie eine beleidigte Ente im Horn
+        s = stimme(sek, [(0, 250), (0.3, 215), (1, 120)], [(0, 700, 1500, 2600), (0.5, 900, 1250, 2500), (1, 420, 900, 2300)], [(0, 0), (0.06, 1), (0.7, 0.8), (1, 0)], rauh=0.5, ober=30, neigung=0.6)
+    elif i == 3:    # Feder: schwingt aus und eiert
+        f = 150 * (1 + 0.5 * np.exp(-t / 0.1) * np.sin(2 * np.pi * 14 * t))
+        ph = np.cumsum(f) / SR
+        s = filter_(np.exp(-(ph % 1.0) * 5) - 0.18, lambda q: 1 / (1 + ((q - 520) / 300) ** 2) + 0.6 / (1 + ((q - 1700) / 400) ** 2)) * np.exp(-t / 0.2)
+    else:           # zwei Töne, die sich nicht mögen, sacken zusammen ab
+        f = bogen(n, [(0, 262), (0.3, 258), (1, 196)])
+        a, b = 2 * np.pi * np.cumsum(f) / SR, 2 * np.pi * np.cumsum(f * 1.068) / SR
+        s = sum((np.sin(k * a) + np.sin(k * b)) / k ** 1.2 for k in range(1, 7)) * bogen(n, [(0, 0), (0.03, 1), (0.5, 0.7), (1, 0)])
+    return raum(s, 0.2, 0.08)
+
+
 # ================================================================ backen
 
 def main():
@@ -1380,7 +1627,7 @@ def main():
     da = {"%s_%d.ogg" % (k, i) for k, e in K.items() for i in range(e[1])}
     for x in os.listdir(OUT):
         if x.endswith(".ogg"):
-            if x not in da and not x.startswith("thema"):
+            if x not in da and not x.startswith(("thema", "wm_")):
                 os.remove(os.path.join(OUT, x))
             else:
                 summe += os.path.getsize(os.path.join(OUT, x))
