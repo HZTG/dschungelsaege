@@ -523,7 +523,7 @@ func selbsttest() -> Array:
 	main.prog.erase("tag_limit")
 	if not eintragen(1, 2, 612, 110)[2] or eintragen(1, 2, 500, 90)[2] or not eintragen(1, 3, 400, 150)[2]:
 		f.append("messen rekord")
-	if bester(0)[0] != 612 or bester(2)[0] != 150 or bester(2)[2] != 3 or meter(612) != "6,12 m":
+	if bester(0)[0] != 612 or bester(2)[0] != 150 or bester(2)[2] != 3 or meter(612) != preload("res://sprache.gd").komma("6.12 m"):
 		f.append("messen bester %s %s" % [bester(0), bester(2)])
 	for i in 5:
 		eintragen(1, 2, 10, 10)
