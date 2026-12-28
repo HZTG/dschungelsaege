@@ -164,6 +164,7 @@ var holzriese: Node
 var burg: Node              # Runde 204: das große Sparziel ab Runde 2
 var wuensche: Node          # vv-mitte: Sachen nur zum Spaß für viel Geld
 var pakete: Node            # Geschenk einpacken und einem Freund vor die Hütte stellen
+var ringnacht: Node            # Update 214
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -176,7 +177,7 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich"]
-const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "ringnacht", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -200,7 +201,8 @@ func _ready() -> void:
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"], ["aufgaben", "res://aufgaben.gd", "AufgabenFenster"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["sammelbuch", "res://sammelbuch.gd", "Sammelbuch"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"], ["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["burg", "res://burg.gd", "HolzBurg"], ["wuensche", "res://wuensche.gd", "Wuensche"], ["spassrekorde", "res://spassrekorde.gd", "SpassRekorde"], ["erfahrung", "res://erfahrung.gd", "Erfahrung"], ["kugelbahn", "res://kugelbahn.gd", "Kugelbahn"], ["wolkenmaschine", "res://wolkenmaschine.gd", "WolkenMaschine"], ["nussknacker", "res://nussknacker.gd", "Nussknacker"], ["seifenblasen", "res://seifenblasen.gd", "SeifenWanne"], ["spiegelhaus", "res://spiegelhaus.gd", "SpiegelHaus"], ["minicamp", "res://minicamp.gd", "MiniCamp"], ["spieluhr", "res://spieluhr.gd", "Spieluhr"], ["entdeckerwand", "res://entdeckerwand.gd", "EntdeckerWand"], ["radiospur", "res://radiospur.gd", "RadioSpur"], ["campbesuch", "res://campbesuch.gd", "CampBesuch"], ["inseldorf", "res://inseldorf.gd", "InselDorfLogik"],
-			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
+			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"],
+			["ringnacht", "res://ringnacht.gd", "RingNacht"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -372,6 +374,7 @@ const SPASS_TIPPS := [
 	["bandheld", "Tipp: Spielt ihr zusammen in der Band, trefft dieselbe goldene Stelle. Nach vier Mal brennt das Harz bei allen, und das Trinkgeld wird mehr."],
 	["wunschabend", "Tipp: Hält abends jemand vor der Bühne ein Schild hoch? Geh hin und spiel sein Lied. Ab drei Sternen schenkt er euch etwas für die Bühne."],
 	["bandheld", "Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt."],
+	["ringnacht", "Tipp: Einmal im Monat ist der Mond riesig. Dann leuchten nachts die Ringe in jedem Stumpf, und jeder klingt anders."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
