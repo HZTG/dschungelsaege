@@ -1,5 +1,5 @@
 extends "res://waldding.gd"
-## vv-spaet "Zwischenhalt": In den Zonen 7 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
+## vv-spaet "Zwischenhalt": In den Zonen 11 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
 ## Fähigkeit, Ausbau, Ort, Schritt einer Geschichte ...), steht ein Stück weiter im Wald eine kleine Szene zum Mitmachen. Jede kommt einmal je Runde.
 ## Acht Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
 ## finden (alle Teile), merken (Töne nachspielen), still (ganz ruhig stehen). Es gibt nur vorhandene Modelle und Klänge.
@@ -10,9 +10,9 @@ const FIG := preload("res://figuren.gd")
 const NEU := 4.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 7 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler", "liane", "rueck", "stapel"]
-## Runde 212: in den Zonen 7 bis 10 gibt es am wenigsten zu entdecken. Je zwei Szenen von weiter hinten kommen dort schon einmal dran
-## und später in ihrer eigenen Zone noch einmal (Stunden danach), sonst fehlten sie dort
-const FRUEH := {7: ["hut", "stein"], 8: ["affen", "raetsel"], 9: ["trommeln", "eule"], 10: ["nuss", "torte"]}
+## Runde 212: Szenen aus anderen Zonen, wo es sonst dünn ist: Zone 1, während man lange für die Hecke spart, Zone 7 bis 10 mit den wenigsten
+## Orten, und das Ende von Zone 24. In ihrer eigenen Zone kommen sie trotzdem (Stunden davor oder danach), sonst fehlten sie dort
+const FRUEH := {1: ["loch", "grill"], 7: ["hut", "stein"], 8: ["affen", "raetsel"], 9: ["trommeln", "eule"], 10: ["nuss", "torte"], 24: ["ei", "rennen"]}
 const LOHN := 6.0
 const WEIT := 130.0           # ist so weit weg niemand mehr da, wird die Szene abgebaut und kommt später noch einmal
 const TAKT := 3.2             # zeit: ein Durchgang, von GUT0 bis GUT1 ist der richtige Moment
@@ -88,7 +88,7 @@ func takt(an: bool) -> void:
 	var da := []
 	for p in fk.im_wald():
 		var z: int = main.zone_at(p.global_position)
-		if z >= 7 and z <= 24 and z <= int(main.unlocked_zone):
+		if (z >= 11 and z <= 24 or z in FRUEH) and z <= int(main.unlocked_zone):
 			da.append([p, z])
 	if da.is_empty():
 		return
@@ -112,11 +112,11 @@ func takt(an: bool) -> void:
 
 ## Die nächste Szene für Zone z, "" = alles gespielt
 func szene(z: int) -> String:
-	for k in FRUEH.get(z, []):
-		if not _merk(z, k) in fertige():
-			return k
 	for k in SZ:
 		if int(SZ[k][0]) == z and not k in fertige():
+			return k
+	for k in FRUEH.get(z, []):
+		if not _merk(z, k) in fertige():
 			return k
 	for k in UEBERALL:
 		if int(SZ[k][0]) < z and not k in fertige():
@@ -966,15 +966,22 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
-	fach()["f"] = []
+	var bl := Vector2i(floori(main.local_player.global_position.x / main.zonen.CELL), floori(main.local_player.global_position.z / main.zonen.CELL))
+	for i in 81:  # Runde 212: der Affe mit den Nüssen saß in Zone 10 mitten im Kahn
+		var s: Array = main.zonen.site(bl + Vector2i(i % 9 - 4, i / 9 - 4))
+		if not s.is_empty():
+			if not fk._besetzt(s[0], 1.0):
+				f.append("zwischen: eine Szene darf im Blickfang stehen")
+			break
+	fach()["f"] = ["prisma", "spross", "wicht"]
 	for z in FRUEH:  # genau zwei je Zone, und jede passt in jeden Wald
 		for i in 2:
 			if szene(z) != FRUEH[z][i] or not FRUEH[z][i] in UEBERALL:
 				f.append("zwischen früh Zone %d: %s" % [z, szene(z)])
 			fach().f.append(_merk(z, szene(z)))
-		if szene(z) != "":
+		if z < 11 and szene(z) != "":
 			f.append("zwischen früh Zone %d hört nicht auf" % z)
-	if szene(16) != "grill" or szene(14) != "laub" or fach().f.any(func(k): return k in SZ):
+	if szene(16) != "grill" or szene(14) != "laub" or fach().f.size() != 15 or fach().f.slice(3).any(func(k): return k in SZ):
 		f.append("zwischen früh: fehlt später %s" % [fach().f])
 	if je.size() != 13 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
@@ -988,14 +995,16 @@ func bilder() -> Array:
 	for k in SZ:
 		b.append([k, _bild.bind(k, false)])
 		b.append([k + "_ende", _bild.bind(k, true)])
+	for z in FRUEH:
+		for k in FRUEH[z]:
+			b.append(["frueh%d_%s" % [z, k], _bild.bind(k, false, z)])
 	return b
 
 
-func _bild(k: String, ende: bool) -> void:
+func _bild(k: String, ende: bool, z := int(SZ[k][0])) -> void:
 	fk = main.funktionen.waldzufall
 	foto = false
-	var z: int = SZ[k][0]
-	if akt.is_empty() or akt.id != k:
+	if akt.is_empty() or akt.id != k or main.zone_at(akt.o[0]) != z:
 		_weg_host()
 		for v in 20:
 			var q := lerpf(main.ZR[z - 1], main.ZR[z], 0.3 + 0.02 * v)
