@@ -320,6 +320,7 @@ func _herr(lp: Vector3) -> void:
 	var lauf := 1.0 if u < HERR_GEH else 0.0
 	k.position.y += absf(sin(g)) * 0.04 * lauf
 	k.rotation.z = sin(g) * 0.05 * lauf
+	preload("res://figuren.gd").schritt(herr.beine, g if lauf > 0.0 else u * 12.0, 0.6 * lauf + 0.35 * liegt)  # liegt er, strampelt er
 	herr.arm_l.rotation.x = sin(g) * 0.5 * lauf + 2.7 * liegt + sin(u * 14.0) * 0.25 * liegt
 	herr.arm_r.rotation.x = (0.55 + absf(sin(g)) * 0.15) * lauf + 2.5 * liegt - sin(u * 14.0) * 0.25 * liegt
 	herr.kopf.rotation.x = 0.7 * liegt
@@ -357,7 +358,7 @@ func _herr_bauen() -> void:
 	var k := Node3D.new()
 	n.add_child(k)
 	herr = {"n": n, "k": k}
-	fk.teil(k, GLB, "Herr", Vector3.ZERO)
+	herr["beine"] = preload("res://figuren.gd").mit_beinen(fk.teil(k, GLB, "Herr", Vector3.ZERO), "Herr")
 	for t in [["kopf", "Kopf"], ["arm_l", "ArmL"], ["arm_r", "ArmR"]]:
 		herr[t[0]] = fk.teil(k, GLB, "Herr" + t[1], main.glb_pos("res://models/%s.glb" % GLB, "Herr" + t[1]))
 	var st: Node3D = fk.teil(herr.arm_r, GLB, "HerrStock", Vector3(0, -0.5, 0))

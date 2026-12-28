@@ -557,8 +557,8 @@ func _animieren(delta: float) -> void:
 				p.AffeBeinL.rotation.x = sin(t * 9.0) * 0.6
 				p.AffeBeinR.rotation.x = -sin(t * 9.0) * 0.6
 				if v.st == HIN:  # Polonaise: Hände nach vorn auf die Schultern des Vordermanns
-					p.AffeArmL.rotation = Vector3(-1.4, 0, 0)
-					p.AffeArmR.rotation = Vector3(-1.4, 0, 0)
+					p.AffeArmL.rotation = Vector3(1.4, 0, 0)
+					p.AffeArmR.rotation = Vector3(1.4, 0, 0)
 					b.rotation.z = sin(t * 4.5) * 0.15
 				elif v.log.visible:  # jonglieren: Arme hoch, Stamm dreht sich über dem Kopf
 					p.AffeArmL.rotation = Vector3(-2.9, 0, 0.3)
