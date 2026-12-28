@@ -1604,7 +1604,7 @@ def main():
     da = {"%s_%d.ogg" % (k, i) for k, e in K.items() for i in range(e[1])}
     for x in os.listdir(OUT):
         if x.endswith(".ogg"):
-            if x not in da and not x.startswith("thema"):
+            if x not in da and not x.startswith(("thema", "wm_")):
                 os.remove(os.path.join(OUT, x))
             else:
                 summe += os.path.getsize(os.path.join(OUT, x))

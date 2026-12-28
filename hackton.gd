@@ -7,10 +7,14 @@ const KL := preload("res://hackklang.gd")
 const BUS := "Hacken"
 
 var main: Node
+var wald: Node               # Update 217: Waldmusik (waldmusik.gd)
 
 
 func _ready() -> void:
 	_bus()
+	wald = preload("res://waldmusik.gd").new()
+	wald.main = main
+	add_child(wald)
 	aufgabe = WorkerThreadPool.add_task(_klaenge_rechnen)
 	for i in 2:
 		bett_pl.append(_leise())
@@ -215,7 +219,9 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		WorkerThreadPool.wait_for_task_completion(bett_aufgabe)
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
-	var leiser := 0.35 if _musik_nah() else 1.0
+	var nah := _musik_nah()
+	wald.schritt(delta, nah or z == 0 or stille_t > 0.0 or main.film.an or main.draussen.wald.lied_pl.playing or main.eigenklang.pl.playing or main.funktionen.bandheld.spiele)
+	var leiser := 0.0 if wald.an() else (0.35 if nah else 1.0)
 	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
 		stille_t -= delta
 		for pl in bett_pl + pad_pl:

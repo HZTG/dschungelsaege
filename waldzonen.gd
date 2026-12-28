@@ -516,7 +516,7 @@ func _lied_takt(z: int) -> void:
 		if lied_pl.volume_db < -50.0:
 			lied_pl.stop()
 		return
-	if LIED.has(z) and zone_t > 5.0 and not main.film.an and Time.get_ticks_msec() / 1000.0 - float(lied_t.get(z, -9999.0)) > LIED_WIEDER and not main.hg.ton._musik_nah() and main.world_event == "":
+	if LIED.has(z) and zone_t > 5.0 and not main.hg.ton.wald.an() and not main.film.an and Time.get_ticks_msec() / 1000.0 - float(lied_t.get(z, -9999.0)) > LIED_WIEDER and not main.hg.ton._musik_nah() and main.world_event == "":
 		lied_spielen(z)
 
 

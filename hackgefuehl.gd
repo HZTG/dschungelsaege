@@ -63,6 +63,8 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		aus = main._flat(lp.global_position) - main._flat(pos)
 	eigen_baum = baum
 	eigen_ms = jetzt
+	if baum >= 0:
+		ton.wald.schlag(main.t_zone[baum], crit or perfekt > 0)
 	stau += dmg
 	if jetzt - letzt_ms < FX_MS and not (crit and jetzt - krit_ms > 350):
 		return
@@ -902,6 +904,7 @@ func selbsttest() -> Array:
 		klang[k] = z
 	if not (bebt(0, 1.0)[0] < bebt(1, 0.0)[0] and bebt(1, 1.0)[0] < bebt(2, 0.0)[0] and bebt(2, 1.0)[1] > bebt(2, 0.0)[1]):
 		f.append("hacken: Beben passt nicht zur Größe")
+	f.append_array(ton.wald.selbsttest())
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0
