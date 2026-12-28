@@ -5346,15 +5346,12 @@ func _build_ui() -> void:
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
 	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
 	xb.text = "✕"
-	xb.add_theme_font_size_override("font_size", 44 if mobile else 28)
 	xb.theme_type_variation = "ZuKnopf"
-	xb.add_theme_font_size_override("font_size", 40 if mobile else 26)
+	xb.add_theme_font_size_override("font_size", 40 if mobile else 30)
 	xb.set_meta("finger", FINGER_ENG)
-	xb.custom_minimum_size = Vector2(46, 46)
+	xb.custom_minimum_size = Vector2(60, 60)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
-	xb.mouse_entered.connect(func(): xb.modulate = Color(1.3, 1.2, 1.2))
-	xb.mouse_exited.connect(func(): xb.modulate = Color.WHITE)
 	head.add_child(xb)
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -11407,14 +11404,14 @@ func _menue_knoepfe() -> void:
 			(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
 	# Update 213: dieselben Bretter wie im Hauptmenü
-	var los: Button = startmenu._brett(overlay_body, "Weiterspielen", 30, 96, "los", func(): open_overlay(""))
+	var los: Button = startmenu._brett(overlay_body, "Weiterspielen", 30, 96 if mobile else 84, "los", func(): open_overlay(""))
 	var wo: Label = startmenu.unterzeile(los)
 	wo.text = ("%s  ·  " % SPRACHE.verdecken(welten.gezeigter_name()) if welten and multiplayer.is_server() else "") + tr("Zone %d, %s" % [unlocked_zone, ZONES[unlocked_zone].name])
 	wo.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
 	overlay_body.add_child(r)
-	var hoch := 96 if mobile else 66
+	var hoch := 96 if mobile else 58
 	if multiplayer.is_server() and not kreativ.an:
 		var sb: Button = startmenu._brett(r, "Speichern", 22 if mobile else 18, hoch, "sichern", func(): pass)
 		sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")
