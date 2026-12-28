@@ -1386,7 +1386,7 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
-const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id"]
+const HACKBAR := ["tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id", "zerhau_id"]
 const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
 
 
@@ -1437,7 +1437,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id") or c0.has_meta("zerhau_id") and _in_reichweite(hit))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1471,6 +1471,14 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
 		key = "h%d" % c.get_meta("herz_id")
 		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
+	elif c.has_meta("zerhau_id"):  # Update 214: Kisten, Fässer, Kürbisse
+		_hide_weak()
+		if _in_reichweite(hit):
+			main.aim_text = main.funktionen.zerhau.schild(c.get_meta("zerhau_id"))
+			if chopping and chop_timer <= 0.0:
+				chop_timer = main.tool_cd()
+				main.funktionen.zerhau.hau(c.get_meta("zerhau_id"), hit.position)
+		return
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"

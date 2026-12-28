@@ -836,6 +836,9 @@ func still() -> bool:
 func selbsttest() -> Array:
 	var f := []
 	var alt := {"uz": main.unlocked_zone, "geld": main.money, "tag": main.day_time, "ev": main.world_event, "ort": main.local_player.global_position if main.local_player else Vector3.ZERO}
+	var orte_wild: Array = main.funktionen.module.filter(func(m): return m.get("wild") and m.is_processing())
+	for ow in orte_wild:
+		ow.set_process(false)  # sonst rodet ein Ort mitten im Zählen seinen Platz
 	main.unlocked_zone = 8
 	main.world_event = ""
 	main.prog.erase("grossmom")
@@ -923,6 +926,8 @@ func selbsttest() -> Array:
 	if main.local_player:
 		main.local_player.global_position = alt.ort
 	main.prog.erase("grossmom")
+	for ow in orte_wild:
+		ow.set_process(true)
 	return f
 
 
