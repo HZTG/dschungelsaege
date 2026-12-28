@@ -310,6 +310,7 @@ func _camp_leute(delta: float) -> void:
 			f.n.set_meta("darf_rein", true)
 			f["name"] = fk.blase(f.n, 2.35)
 			f.name.text = str(l[k][0])
+			f.name.set_meta("gebrabbelt", [f.name.text, 1 << 60])  # nur ein Namensschild
 			f.name.visible = true
 			f.name.visibility_range_end = 16.0
 			figuren.append(f)

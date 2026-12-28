@@ -17,7 +17,7 @@ var ort := ""                 # "mine", "grotte", "inseln" oder "" (Wald und Cam
 const DEF := {"minikarte": true, "minikarte_gr": 1.0}
 const BASIS := 190.0          # Kantenlänge in Pixeln bei Größe 1
 const SICHT := 70.0           # Meter von der Mitte bis zum Rand
-const SICHT_ORT := {"mine": 34.0, "grotte": 16.0, "inseln": 70.0, "camp": 46.0}  # Höhlen sind klein, da geht die Karte näher ran
+const SICHT_ORT := {"mine": 34.0, "grotte": 16.0, "hoehle": 20.0, "inseln": 70.0, "camp": 46.0}  # Höhlen sind klein, da geht die Karte näher ran
 const RAND := 18.0            # Abstand zur Bildschirm-Ecke
 const TAKT := 0.1             # Sekunden zwischen zwei Zeichnungen
 const HOLZ := Color(0.42, 0.26, 0.13)
@@ -129,6 +129,8 @@ func _winterinsel(o: Node, auf: Callable, c: Vector2, rin: float, sc: float) -> 
 
 ## Wo bin ich? Mine, Grotte und Inseln liegen weit weg vom Wald und haben ihre eigene kleine Karte
 func wo(p: Vector3) -> String:
+	if main.funktionen and main.funktionen.kopfhoehle.innen(p):
+		return "hoehle"
 	if main.cave_of(p) >= 0:
 		return "grotte" if p.z > main.minen2.GROTTE_Z - 50.0 else "mine"
 	return "inseln" if p.z < main.DOCK_END.z + 25.0 and p.z > main.INSELN[2].pos.z - 60.0 and absf(p.x) < 200.0 else ""
@@ -257,7 +259,7 @@ func _malen() -> void:
 	var ziel: float = SICHT_ORT.get("camp" if ort == "" and m._dist_c(pos) < m.ZR[0] - 8.0 else ort, SICHT)
 	sicht = ziel if sicht <= 0.0 or absf(ziel - sicht) < 0.5 or ort != "" else lerpf(sicht, ziel, 0.25)
 	var sc: float = rin / sicht
-	var f := Vector2(-sin(lp.yaw), -cos(lp.yaw))
+	var f := Vector2(-sin(lp.yaw) * lp.basis.x.x, -cos(lp.yaw))  # kopfüber (Update 218) ist links und rechts vertauscht
 	var dreh := -PI * 0.5 - f.angle()             # Blickrichtung nach oben
 	var auf := func(p: Vector3) -> Vector2:
 		return c + Vector2(p.x - pos.x, p.z - pos.z).rotated(dreh) * sc
@@ -270,7 +272,7 @@ func _malen() -> void:
 	karte.draw_colored_polygon(_achteck(c, ri + 2.0), DUNKEL)
 	var wi: Node = m.draussen.insel.ort if m.draussen else null
 	var auf_see: bool = wi != null and (wi.hier(pos) or not m.draussen.insel.fahrt.is_empty())
-	if ort == "mine" or ort == "grotte":
+	if ort in ["mine", "grotte", "hoehle"]:
 		boden = Color(0.2, 0.16, 0.14)
 	karte.draw_colored_polygon(_achteck(c, ri), Color(0.42, 0.68, 0.8) if auf_see or ort == "inseln" else boden)
 	match ort:
@@ -278,6 +280,11 @@ func _malen() -> void:
 			_mine(auf, c, rin, sc, m.cave_of(pos))
 		"grotte":
 			_grotte(auf, c, rin, m.cave_of(pos))
+		"hoehle":
+			for k in m.funktionen.kopfhoehle.karte_innen():
+				var q: Vector2 = auf.call(k[0])
+				if q.distance_to(c) + k[1] * sc < rin:
+					karte.draw_circle(q, k[1] * sc, k[2])
 		"inseln":
 			_inseln(auf, c, rin, sc)
 	if auf_see and wi.hier(pos):

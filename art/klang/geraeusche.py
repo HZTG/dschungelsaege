@@ -2,10 +2,11 @@
 Aufruf: python art/klang/geraeusche.py [NAME ...]    (braucht numpy und ffmpeg)
 
 K = {Name: (Bauplan, Varianten, Lautheit in dB, Schleife)}. Der Bauplan bekommt die Nummer der Variante."""
-import os, sys
+import json, os, re, sys
 import numpy as np
 import synth as S
-from synth import zeit, leer, dazu, u, moden, filter_, band, rauschen, weich, bogen, knall, bums, koerner, blase, stimme, raum, schleife, SR
+import reden
+from synth import zeit, leer, dazu, u, moden, filter_, band, rauschen, weich, bogen, knall, bums, koerner, blase, stimme, note, horn, raum, schleife, SR
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HIER, "..", "..", "klaenge")
@@ -35,23 +36,6 @@ def _(i):
     return raum(s, 0.12, 0.10)
 
 
-@klang("pop", 4, -20)
-def _(i):       # Korken aus dem Astloch: hohl, weich, rund
-    t = zeit(0.16)
-    f = (360 + 40 * i) * (1 + 0.9 * np.exp(-t / 0.012))
-    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.028) * np.minimum(1, t / 0.002)
-    s += 0.35 * moden(0.16, [(900 + 60 * i, 0.012, 1), (1750, 0.006, 0.5)])
-    dazu(s, knall(0.02, 0.004, 400, 3500), 0, 0.35)
-    return raum(s, 0.12, 0.08)
-
-
-@klang("klopf", 4, -20)
-def _(i):       # Fingerknöchel oder Hammer auf einem dicken Brett
-    s = holz(235 * 1.07 ** i, 0.04, 0.55, 0.3)
-    dazu(s, bums(0.25, 150, 95, 0.04), 0, 0.6)
-    return raum(s, 0.18, 0.10)
-
-
 @klang("hammer", 4, -17)
 def _(i):       # Nagel in Holz: Eisen oben, Brett unten, je Schlag sitzt er tiefer
     s = holz(300 * 1.05 ** i, 0.035, 0.7, 0.4)
@@ -60,33 +44,10 @@ def _(i):       # Nagel in Holz: Eisen oben, Brett unten, je Schlag sitzt er tie
     return raum(s, 0.2, 0.1)
 
 
-@klang("knack", 4, -18)
-def _(i):       # Ast bricht: ein harter Riss, danach ein paar Fasern
-    s = leer(0.45)
-    dazu(s, knall(0.05, 0.006, 900, 9000), 0, 1.6)
-    dazu(s, moden(0.2, [(u(480, 720), 0.012, 0.9), (u(1300, 1900), 0.007, 0.8), (u(230, 300), 0.02, 0.6)]))
-    for _ in range(4 + i):
-        dazu(s, knall(0.02, 0.0025, 1500, 9000) + moden(0.02, [(u(900, 2600), 0.004, 0.5)]), u(0.02, 0.22) ** 1.2, u(0.15, 0.5))
-    return raum(s, 0.2, 0.1)
-
-
 @klang("holzblock", 1, -21.5)
 def _(i):       # Schlagzeug, gestimmt auf 880 Hz
     s = moden(0.22, [(880, 0.045, 1.0), (880 * 2.62, 0.016, 0.3), (440, 0.02, 0.25)], streu=0)
     return dazu(s, knall(0.01, 0.0018, 1500, 9000), 0, 0.5)
-
-
-@klang("creak", 4, -20)
-def _(i):       # altes Holz ächzt: Ruckgleiten, das den Stamm zum Klingen bringt
-    sek = u(0.75, 1.1)
-    s = leer(sek)
-    t, f0, f1 = 0.0, 26 + 6 * i, 58 + 12 * (3 - i)
-    while t < sek - 0.05:
-        x = t / sek
-        st = np.sin(np.pi * x ** 0.7) * u(0.55, 1.0)
-        dazu(s, moden(0.05, [(180 + 45 * x + 14 * i, 0.016, 0.8), (355 + 90 * x, 0.012, 0.7), (760 + 180 * x, 0.006, 0.4), (1650, 0.003, 0.2)]), t, st)
-        t += u(0.75, 1.25) / (f0 + (f1 - f0) * x)
-    return raum(s, 0.3, 0.12)
 
 
 @klang("tuer", 3, -18)
@@ -98,16 +59,6 @@ def _(i):       # Holztür: Angel quietscht leise, Brett schlägt an, Riegel fä
     dazu(s, bums(0.3, 110, 62, 0.07), a, 0.9)
     dazu(s, moden(0.2, [(1420, 0.02, 0.4), (2650, 0.012, 0.25)]) + holz(520, 0.015, 0.8, 0.2), a + 0.09, 0.45)
     return raum(s, 0.3, 0.14)
-
-
-@klang("kiste", 3, -18)
-def _(i):       # Deckel auf: Scharnier, dann schlägt er hinten an
-    s = leer(0.7)
-    dazu(s, moden(0.15, [(1900, 0.02, 0.4), (3300, 0.012, 0.3)]) + holz(600, 0.015, 0.8, 0.15), 0, 0.7)
-    dazu(s, K["creak"][0](3)[: int(0.28 * SR)], 0.04, 0.3)
-    dazu(s, holz(170 + 14 * i, 0.06, 0.4, 0.35), 0.3, 1.0)
-    dazu(s, bums(0.25, 130, 80, 0.05), 0.3, 0.6)
-    return raum(s, 0.25, 0.12)
 
 
 @klang("ratter", 4, -23)
@@ -192,28 +143,6 @@ def _(i):       # Schnee gibt nach: viele kleine Kristalle brechen
     return dazu(s, bums(0.12, 110, 70, 0.03), 0, 0.35)
 
 
-@klang("step_gras", 5, -27)
-def _(i):
-    sek = 0.2
-    s = rauschen(sek, 900, 6500) * bogen(int(sek * SR), [(0, 0), (0.12, 1), (0.35, 0.3), (0.55, 0.5), (1, 0)])
-    dazu(s, koerner(0.16, 16, lambda k: knall(0.01, 0.0015, 2500, 0)), 0, 0.8)
-    return dazu(s, bums(0.12, u(95, 120), 65, 0.025), 0.005, 0.55)
-
-
-@klang("step_erde", 5, -26)
-def _(i):
-    s = bums(0.2, u(125, 150), 75, 0.028) * 0.9
-    dazu(s, rauschen(0.2, 350, 2600) * bogen(int(0.2 * SR), [(0, 0), (0.06, 1), (0.3, 0.2), (1, 0)]), 0, 0.8)
-    return dazu(s, koerner(0.14, 9, lambda k: knall(0.012, 0.002, 1000, 6000)), 0.03, 0.7)
-
-
-@klang("step_holz", 5, -25)
-def _(i):
-    s = holz(u(150, 185), 0.035, 0.35, 0.25)
-    dazu(s, bums(0.15, 120, 78, 0.03), 0, 0.7)
-    return dazu(s, holz(u(300, 380), 0.02, 0.4, 0.15), u(0.05, 0.075), 0.3)
-
-
 @klang("step_schnee", 5, -26)
 def _(i):
     return K["schnee"][0](i)[: int(0.26 * SR)]
@@ -225,13 +154,6 @@ def _(i):
     return dazu(s, bums(0.1, 90, 60, 0.02), 0.01, 0.5)
 
 
-@klang("step_stein", 4, -26)
-def _(i):
-    s = moden(0.14, [(u(420, 520), 0.014, 0.8), (u(1200, 1500), 0.007, 0.5), (2600, 0.004, 0.3)])
-    dazu(s, bums(0.1, 140, 90, 0.02), 0, 0.6)
-    return dazu(s, koerner(0.08, 5, lambda k: knall(0.008, 0.0015, 2500, 0)), 0.02, 0.5)
-
-
 # ================================================================ Wasser
 
 @klang("platsch", 4, -18)
@@ -241,14 +163,6 @@ def _(i):       # etwas Schweres fällt ins Wasser: Schlag, Krone, dann blubbert
     dazu(s, rauschen(0.8, 500, 6000) * bogen(int(0.8 * SR), [(0, 0), (0.02, 1), (0.15, 0.55), (0.3, 0.35), (1, 0)]), 0, 0.9)
     for k in range(16):
         dazu(s, blase(u(280, 900), u(0.05, 0.12), u(2, 5)), 0.05 + u(0, 0.6), u(0.12, 0.5))
-    return s
-
-
-@klang("plumps", 3, -20)
-def _(i):       # weicher Fall auf den Waldboden
-    s = bums(0.45, 125 - 8 * i, 52, 0.07)
-    dazu(s, rauschen(0.4, 150, 1600) * bogen(int(0.4 * SR), [(0, 0), (0.03, 1), (0.2, 0.25), (1, 0)]), 0, 0.8)
-    dazu(s, koerner(0.35, 18, lambda k: knall(0.012, 0.002, 1200, 7000)), 0.05, 0.5)
     return s
 
 
@@ -404,31 +318,12 @@ def muenze(f, v=1.0):
     return moden(0.5, [(f, 0.11, 0.6), (f * 1.52, 0.085, 0.6), (f * 2.17, 0.05, 0.45), (f * 2.9, 0.03, 0.3), (f * 0.52, 0.02, 0.3)], streu=0.02) * v
 
 
-@klang("coin", 5, -21)
-def _(i):       # zwei Münzen fallen aufeinander: Metall, keine Melodie
-    s = leer(0.6)
-    dazu(s, muenze(u(2350, 2900)), 0, 0.9)
-    dazu(s, muenze(u(2700, 3400)), u(0.045, 0.075), 0.7)
-    dazu(s, muenze(u(3000, 3600)), u(0.12, 0.17), 0.25)
-    return dazu(s, holz(420, 0.012, 0.6, 0.1), 0.0, 0.35)
-
-
 @klang("geldregen", 2, -22)
 def _(i):       # Beutel wird ausgeschüttet
     s = leer(1.0)
     for k in range(17):
         dazu(s, muenze(u(2200, 3800)), u(0, 1) ** 1.3 * 0.6, u(0.2, 0.8))
     return raum(s, 0.2, 0.08)
-
-
-@klang("kasse", 1, -21)
-def _(i):       # Schublade springt auf, Glöckchen, Münzen
-    s = leer(1.25)
-    dazu(s, holz(190, 0.04, 0.5, 0.3), 0, 0.9)
-    dazu(s, K["ratter"][0](1), 0.03, 0.5)
-    dazu(s, moden(1.0, [(2093, 0.28, 0.5), (2093 * 2.76, 0.12, 0.3), (2093 * 5.4, 0.05, 0.12)], streu=0), 0.07, 0.8)
-    dazu(s, K["geldregen"][0](0)[: int(0.7 * SR)], 0.16, 0.6)
-    return raum(s, 0.25, 0.1)
 
 
 @klang("amboss", 3, -17)
@@ -476,17 +371,6 @@ def _(i):       # große Bronzeglocke: Schlagton, tiefer Summer, kleine Terz
     return s
 
 
-@klang("boing", 3, -20)
-def _(i):       # Holzlineal am Tisch: schwingt, wird schneller und leiser
-    sek = 0.75
-    t = zeit(sek)
-    f = (88 + 14 * i) * (1 + 1.5 * (t / sek) ** 0.8)
-    ph = np.cumsum(f) / SR
-    puls = np.exp(-(ph % 1.0) * 6) - 0.16
-    s = filter_(puls, lambda q: 1 / (1 + ((q - 420) / 260) ** 2) + 0.5 / (1 + ((q - 1500) / 500) ** 2)) * np.exp(-t / 0.2)
-    return dazu(s, holz(260, 0.03, 0.6, 0.2), 0, 0.3)
-
-
 @klang("kamera", 1, -22)
 def _(i):       # Verschluss auf, zu, Rädchen
     s = leer(0.5)
@@ -518,21 +402,9 @@ def _(i):       # Uhrwerk
 C5 = 523.25
 
 
-def note(n):
-    return 440.0 * 2 ** ((n - 69) / 12)
-
-
 @klang("spieluhr", 1, -20)
 def _(i):       # ein einzelner Ton (C5), damit Spieluhren, Glockenpilze und Rätsel saubere Melodien spielen
     return raum(stab(C5, 1.3, 0.4) + 0.25 * glas(C5 * 2, 0.25, 1.3), 0.5, 0.12)
-
-
-@klang("ping", 1, -21)
-def _(i):       # Hinweis: zwei Holzzungen, Quarte hoch
-    s = leer(0.9)
-    dazu(s, stab(note(74), 0.8, 0.2), 0, 0.8)
-    dazu(s, stab(note(79), 0.8, 0.26), 0.085, 1.0)
-    return raum(s, 0.35, 0.12)
 
 
 @klang("pling", 3, -23)
@@ -555,71 +427,6 @@ def _(i):       # gestreichelt: weich, zwei Töne wie ein Kuscheln
     dazu(s, stab(note(67), 0.9, 0.22), 0, 0.8)
     dazu(s, stab(note([76, 74][i]), 0.9, 0.3), 0.13, 0.8)
     return raum(filter_(s, band(0, 2600, 1)), 0.4, 0.15)
-
-
-@klang("buy", 2, -21)
-def _(i):       # gekauft: Münze auf den Tisch, dann drei Holzzungen (der Anfang vom Lied des Spiels)
-    s = leer(1.4)
-    dazu(s, K["coin"][0](i), 0, 0.5)
-    for k, n in enumerate([67, 72, 79]):
-        dazu(s, stab(note(n), 1.0, 0.3), 0.09 + 0.1 * k, 0.75)
-        dazu(s, holz(note(n) / 2, 0.02, 0.5, 0.12), 0.09 + 0.1 * k, 0.25)
-    return raum(s, 0.4, 0.12)
-
-
-@klang("funkeln", 2, -24)
-def _(i):       # Windspiel aus Glas und Bambus, kein Lauf nach oben
-    s = leer(2.0)
-    for k in range(15):
-        n = [84, 86, 88, 91, 93, 96, 98][int(u(0, 7))]
-        dazu(s, glas(note(n), u(0.12, 0.3), 0.9), u(0, 1) ** 1.3 * 1.0, u(0.15, 0.6))
-    for k in range(6):
-        dazu(s, holz(u(900, 1500), 0.02, 0.4, 0.15), u(0, 0.8), u(0.08, 0.2))
-    return raum(s, 0.8, 0.25)
-
-
-@klang("warnung", 1, -20)
-def _(i):       # zwei tiefe Klopfer auf den hohlen Stamm
-    s = leer(0.9)
-    for a, f in [(0.0, 165.0), (0.2, 139.0)]:
-        dazu(s, moden(0.6, [(f, 0.09, 1.0), (f * 2.7, 0.04, 0.5), (f * 5.1, 0.015, 0.3)], streu=0) + 0.6 * knall(0.6, 0.004, 500, 4000), a)
-    return raum(s, 0.35, 0.15)
-
-
-def horn(n, sek, v=1.0, weichheit=1.0):
-    """Holzhorn wie bei den Waldarbeitern: wird beim Anblasen heller"""
-    t = zeit(sek)
-    f = note(n) * (1 - 0.02 * np.exp(-t / 0.03)) * (1 + 0.004 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - 0.25) * 4, 0, 1))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    kraft = np.minimum(1, t / 0.05) * np.minimum(1, (sek - t) / 0.09)
-    s = np.zeros(len(t))
-    for k in range(1, 12):
-        if note(n) * k < SR * 0.45:
-            s += np.sin(k * ph) * kraft ** (0.6 + 0.35 * k) * np.exp(-0.36 * weichheit * (k - 1))
-    return (s + 0.02 * rauschen(sek, 800, 4000) * kraft) * v
-
-
-@klang("fanfare", 2, -20)
-def _(i):       # Waldhorn-Ruf, der Anfang von "Hin und her": sol do sol re, und ein Akkord
-    s = leer(2.6)
-    for a, n, d in [(0.0, 62, 0.16), (0.16, 67, 0.16), (0.32, 62, 0.16), (0.48, 69, 0.16)]:
-        dazu(s, horn(n, d + 0.05), a, 0.55)
-    for n, v in [(71, 0.5), (67, 0.4), (62, 0.4), (55, 0.35)] if i == 0 else [(74, 0.5), (71, 0.35), (67, 0.4), (55, 0.35)]:
-        dazu(s, horn(n, 1.15), 0.66, v)
-    dazu(s, bums(0.5, 120, 65, 0.1) + 0.3 * knall(0.5, 0.02, 200, 2000), 0.66, 0.5)
-    return raum(s, 0.7, 0.2)
-
-
-@klang("klingel", 2, -20)
-def _(i):       # gewonnen: Holzklatschen, Daumenklavier rollt auf einen Akkord
-    s = leer(1.9)
-    for k in range(3):
-        dazu(s, holz(700 + 90 * k, 0.02, 0.9, 0.15), k * 0.075, 0.6)
-    akk = [67, 74, 79, 83, 86] if i == 0 else [64, 71, 76, 79, 86]
-    for k, n in enumerate(akk):
-        dazu(s, stab(note(n), 1.5, 0.45), 0.24 + 0.028 * k, 0.6)
-    dazu(s, K["rassel"][0](0), 0.24, 0.5)
-    return raum(s, 0.5, 0.16)
 
 
 # ================================================================ Band
@@ -767,53 +574,6 @@ def _(i):       # näselt, fällt ab
         x = stimme(0.17 - 0.015 * k, [(0, 330 - 20 * k), (0.2, 380 - 25 * k), (1, 250)], [(0, 900, 1500, 2700), (0.4, 1150, 1900, 2900), (1, 850, 1400, 2600)], [(0, 0), (0.1, 1), (0.7, 0.7), (1, 0)], rauh=0.5, hauch=0.05, ober=30, neigung=0.35)
         dazu(s, x, k * 0.2, 1 - 0.2 * k)
     return s
-
-
-@klang("huhu", 2, -20)
-def _(i):       # Eule
-    s = leer(1.6)
-    f = 370 - 30 * i
-    for a, l, h in [(0.0, 0.24, 1.0), (0.42, 0.16, 0.97), (0.62, 0.8, 1.02)]:
-        t = zeit(l)
-        ff = f * h * bogen(len(t), [(0, 0.93), (0.25, 1.0), (0.8, 1.0), (1, 0.9)])
-        ph = 2 * np.pi * np.cumsum(ff) / SR
-        x = (np.sin(ph) + 0.1 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph)) * bogen(len(t), [(0, 0), (0.25, 1), (0.7, 0.9), (1, 0)])
-        dazu(s, x + rauschen(l, 250, 900) * 0.12 * bogen(len(t), [(0, 0), (0.3, 1), (1, 0)]), a)
-    return raum(s, 1.0, 0.35)
-
-
-def affe(sek, toene, laut, rauh=0.25):
-    return stimme(sek, toene, [(0, 600, 1500, 3000), (0.5, 850, 1750, 3200), (1, 500, 1200, 2900)], laut, rauh=rauh, hauch=0.08, ober=22, neigung=0.7)
-
-
-@klang("kicher", 5, -21)
-def _(i):       # Affe lacht: kurze Ausatmer, jeder etwas tiefer
-    n = [5, 4, 6, 3, 5][i]
-    s = leer(0.15 * n + 0.15)
-    f = u(620, 820)
-    for k in range(n):
-        l = u(0.07, 0.095)
-        dazu(s, affe(l, [(0, f * 0.8), (0.3, f * 1.15), (1, f * 0.85)], [(0, 0), (0.25, 1), (1, 0)]), k * 0.13 + u(0, 0.015), 1 - 0.1 * k)
-        dazu(s, rauschen(0.04, 1200, 5000) * bogen(int(0.04 * SR), [(0, 0), (0.4, 1), (1, 0)]), k * 0.13 + 0.085, 0.12)
-        f *= 0.95
-    return s
-
-
-@klang("schnatter", 4, -20)
-def _(i):       # Affe schimpft
-    s = leer(0.75)
-    t = 0.0
-    while t < 0.6:
-        l = u(0.045, 0.085)
-        f = u(430, 760)
-        dazu(s, affe(l, [(0, f), (1, f * u(0.7, 1.3))], [(0, 0), (0.2, 1), (1, 0)], 0.6), t, u(0.5, 1.0))
-        t += l + u(0.01, 0.04)
-    return s
-
-
-@klang("huiii", 3, -20)
-def _(i):       # Affe fliegt durch die Luft
-    return raum(affe(1.15, [(0, 480), (0.18, 700 + 60 * i), (0.6, 980 + 70 * i), (1, 560)], [(0, 0), (0.1, 0.9), (0.7, 1), (1, 0)], 0.1), 0.4, 0.15)
 
 
 @klang("quiek", 4, -21)
@@ -1213,21 +973,6 @@ def _(i):       # Anreißseil: Ratsche und Feder zurück
     return dazu(s, rauschen(0.22, 900, 5000) * bogen(int(0.22 * SR), [(0, 0), (0.3, 1), (1, 0)]), 0.33, 0.5)
 
 
-@klang("saege_stotter", 2, -19)
-def _(i):       # springt fast an
-    s, _ph = motor(1.1, [(0, 30), (0.35, 44), (1, 9)], 0.6)
-    return s * bogen(len(s), [(0, 0), (0.05, 1), (0.6, 0.8), (1, 0)])
-
-
-@klang("saege_heult", 1, -16)
-def _(i):       # springt an, dreht hoch, Kette singt
-    sek = 3.3
-    pk = [(0, 34), (0.12, 60), (0.2, 150), (0.45, 172), (0.55, 150), (0.75, 178), (1, 70)]
-    s, ph = motor(sek, pk, 0.25)
-    kette = filter_(rauschen(sek, 2000, 8000) * (0.6 + 0.4 * np.sin(2 * np.pi * ph * 3)), band(1800, 8000)) * bogen(len(s), [(0, 0), (0.18, 0.1), (0.4, 0.8), (0.8, 0.9), (1, 0)])
-    return (s + 0.5 * kette) * bogen(len(s), [(0, 0), (0.02, 1), (0.9, 1), (1, 0)])
-
-
 @klang("bw_saege", 3, -20)
 def _(i):       # Baustelle: zwei Züge mit der Bügelsäge
     s = leer(0.9)
@@ -1357,19 +1102,187 @@ def _(i):       # zwei Klingen gleiten übereinander und schnappen zu
     return s
 
 
+# ================================================================ Update 217: der perfekte Treffer, je Holzart ein eigener Klang
+# Nummern wie HOLZ_VON in hackklang.gd. Tief und trocken oder hell und lang: am Klang erkennt man den Baum.
+
+def pf_holz(i):         # Kiefer, Tanne: warmes Brett, zwei Lagen
+    f = 294 * (1, 1.04, 0.97, 1.02, 0.95)[i]
+    s = holz(f, 0.09, 0.6, 0.7)
+    dazu(s, holz(f * 1.5, 0.07, 0.4, 0.5), u(0.018, 0.03), 0.6)
+    dazu(s, bums(0.3, 150, 88, 0.05), 0, 0.7)
+    return raum(s, 0.35, 0.16)
+
+
+def pf_bambus(i):       # hohles Rohr: nur die ungeraden Teiltöne, dazu Luft im Rohr und ein zweites Rohr daneben
+    f = 233 * (1, 1.03, 0.96, 1.0, 1.05)[i]
+    def rohr(f, v):
+        x = moden(0.8, [(f, 0.13, 1.0), (f * 3.02, 0.045, 0.42), (f * 5.05, 0.02, 0.2)])
+        luft = filter_(rauschen(0.8, 150, 3000), lambda h: 1 / (1 + ((h - f) / 28) ** 2) + 0.4 / (1 + ((h - 3 * f) / 50) ** 2))
+        return (x + luft * np.exp(-zeit(0.8) / 0.07) * 2.2 + 0.4 * knall(0.8, 0.003, 900, 5000)) * v
+    s = rohr(f, 1.0)
+    return raum(dazu(s, rohr(f * (1.5, 1.335, 1.5, 1.26, 1.335)[i], 0.55), u(0.05, 0.075)), 0.4, 0.18)
+
+
+def pf_weich(i):        # Gummi, Lianen, Wolken: federt zurück
+    t = zeit(0.75)
+    f = 172 * (1, 1.05, 0.95, 1.08, 0.98)[i] * (1 + 0.5 * np.exp(-t / 0.03) + 0.05 * np.sin(2 * np.pi * (11 + i) * t) * np.exp(-t / 0.16))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = (np.sin(ph) + 0.35 * np.sin(2 * ph) * np.exp(-t / 0.06) + 0.12 * np.sin(3 * ph) * np.exp(-t / 0.03)) * np.exp(-t / 0.13) * np.minimum(1, t / 0.002)
+    return raum(dazu(s, knall(0.05, 0.01, 200, 1600), 0, 0.7), 0.25, 0.1)
+
+
+def pf_hart(i):         # Mahagoni, Ebenholz, Uraltholz: tief und wuchtig wie eine Schlitztrommel
+    f = 98 * (1, 1.04, 0.96, 1.07, 0.98)[i]
+    s = moden(1.1, [(f, 0.24, 1.0), (f * 2.0, 0.15, 0.8), (f * 3.35, 0.1, 0.85), (f * 6.1, 0.04, 0.6)])  # die oberen Teiltöne trägt auch der kleine Lautsprecher am Handy
+    dazu(s, bums(0.5, 118, 48, 0.12), 0, 0.9)
+    dazu(s, knall(0.06, 0.007, 500, 4500), 0, 1.5)
+    return raum(dazu(s, holz(f * 4.1, 0.03, 0.8, 0.2), u(0.02, 0.03), 0.35), 0.55, 0.2)
+
+
+def pf_kristall(i):     # Kristall, Prisma: Glocke aus Glas
+    f = 784 * (1, 1.122, 0.944, 1.06, 1.0)[i]
+    s = moden(1.7, [(f, 0.5, 0.8), (f * 1.003, 0.6, 0.35), (f * 2.76, 0.26, 0.42), (f * 5.4, 0.11, 0.2), (f * 0.5, 0.2, 0.3)], streu=0.001)
+    dazu(s, moden(1.0, [(f * 1.5, 0.3, 0.4), (f * 4.1, 0.1, 0.12)], streu=0.001), (0.07, 0.09, 0.06, 0.11, 0.08)[i])
+    return raum(dazu(s, bums(0.15, 190, 120, 0.03), 0, 0.5), 0.8, 0.22)
+
+
+def pf_sproede(i):      # Glutholz, Asche: reißt auf, Glut knistert nach
+    s = leer(0.8)
+    for a, v in ((0, 1.0), (u(0.025, 0.04), 0.7), (u(0.07, 0.1), 0.5)):
+        dazu(s, knall(0.06, 0.008, 700, 7000) + moden(0.06, [(u(430, 520), 0.018, 0.9), (u(1050, 1300), 0.008, 0.5)]), a, v)
+    dazu(s, bums(0.4, 125, 62, 0.08), 0, 1.0)
+    for _ in range(12 + 2 * i):
+        dazu(s, knall(0.015, 0.002, 1800, 9000), 0.12 + 0.55 * u(0, 1) ** 1.6, u(0.08, 0.35))
+    return raum(s, 0.35, 0.14)
+
+
+def pf_saftig(i):       # Banane, Farn: es schmatzt und ploppt
+    s = leer(0.6)
+    dazu(s, bums(0.3, 175, 78, 0.07), 0, 1.0)
+    dazu(s, filter_(rauschen(0.14, 250, 1800), band(250, 1500)) * bogen(int(0.14 * SR), [(0, 0), (0.1, 1), (0.4, 0.35), (0.6, 0.6), (1, 0)]), 0, 1.0)
+    for k in range(3):
+        dazu(s, blase(u(330, 420) * 1.26 ** k, 0.09, 4.0), 0.05 + 0.055 * k + u(0, 0.012), 0.55)
+    return raum(s, 0.2, 0.1)
+
+
+def pf_pilz(i):         # Pilz: dumpf und rund, wie ein dickes Kissen
+    f = 87 * (1, 1.06, 0.95, 1.1, 1.0)[i]
+    s = moden(0.7, [(f, 0.15, 1.2), (f * 2.3, 0.09, 0.8), (f * 4.1, 0.055, 0.75)], an=0.004)
+    dazu(s, bums(0.4, 170, f, 0.09), 0, 0.6)
+    dazu(s, filter_(rauschen(0.3, 60, 700), band(60, 560)) * np.exp(-zeit(0.3) / 0.06) * np.minimum(1, zeit(0.3) / 0.008), 0.004, 1.1)
+    return filter_(raum(s, 0.3, 0.12, 900), band(0, 700, 2))
+
+
+def pf_metall(i):       # Goldholz, Steinholz: kleiner Gong
+    f = 311 * (1, 1.05, 0.95, 1.02, 1.08)[i]
+    s = moden(1.5, [(f, 0.42, 0.8), (f * 1.51, 0.3, 0.45), (f * 2.02, 0.34, 0.5), (f * 2.74, 0.2, 0.3), (f * 3.76, 0.13, 0.25), (f * 5.2, 0.07, 0.16)], streu=0.006)
+    s *= 1 + 0.12 * np.sin(2 * np.pi * 5.5 * zeit(1.5))
+    return raum(dazu(dazu(s, bums(0.3, 130, 70, 0.06), 0, 0.8), knall(0.03, 0.003, 1500, 8000), 0, 0.8), 0.6, 0.18)
+
+
+def pf_klang(i):        # Teak, Ahorn, Kirsche: Klangstab mit Quinte
+    f = 294 * (1, 1.0, 1.122, 0.944, 1.06)[i]
+    def platte(f):
+        return moden(1.1, [(f, 0.24, 1.0), (f * 3.93, 0.06, 0.3), (f * 9.2, 0.014, 0.12), (f * 1.003, 0.3, 0.3)], an=0.0015, streu=0.001)
+    s = platte(f)
+    dazu(s, platte(f * (1.5, 2.0, 1.5, 1.5, 1.26)[i]), (0.055, 0.07, 0.05, 0.06, 0.065)[i], 0.6)
+    return raum(dazu(dazu(s, bums(0.25, 140, 85, 0.045), 0, 0.6), holz(520, 0.014, 0.7, 0.1), 0, 0.4), 0.5, 0.16)
+
+
+def pf_stern(i):        # Sternholz: ein Ton, von dem Funken fallen
+    f = 587 * (1, 1.06, 0.944, 1.0, 1.122)[i]
+    s = moden(1.8, [(f, 0.42, 0.7), (f * 1.006, 0.5, 0.5), (f * 2, 0.24, 0.3)], an=0.004, streu=0.001)
+    for k, q in enumerate((3.0, 2.52, 2.24, 2.0, 1.5)):
+        dazu(s, moden(0.6, [(f * q, 0.13, 0.3), (f * q * 2.76, 0.03, 0.08)], streu=0.002), 0.06 + 0.055 * k + u(0, 0.012), 0.9 - 0.12 * k)
+    return raum(dazu(s, bums(0.3, 110, 62, 0.06), 0, 0.8), 0.9, 0.24)
+
+
+def pf_nass(i):         # Mangrove, Nebelholz: tiefer Schlag, dann gluckst es
+    s = holz(150 * (1, 1.05, 0.95, 1.08, 1.0)[i], 0.07, 0.35, 0.8)
+    dazu(s, bums(0.4, 115, 58, 0.09), 0, 1.0)
+    dazu(s, rauschen(0.18, 500, 3200) * np.exp(-zeit(0.18) / 0.035), 0, 0.7)
+    for k in range(3 + i % 2):
+        dazu(s, blase(u(420, 760), u(0.07, 0.12), u(2.5, 5)), 0.09 + 0.07 * k + u(0, 0.03), u(0.35, 0.6))
+    return raum(s, 0.35, 0.16)
+
+
+for _nr, _bau in enumerate((pf_holz, pf_bambus, pf_weich, pf_hart, pf_kristall, pf_sproede, pf_saftig, pf_pilz, pf_metall, pf_klang, pf_stern, pf_nass)):
+    K["pf_%d" % _nr] = (_bau, 5, -17.0, False, 2)
+
+
+# ================================================================ Runde 214: Brabbeln. Der Mund steht in mund.py, was er sagt in reden.py
+# Alle elf Aufnahmen einer Figur liegen hintereinander in einer Datei (STELLEN in liste.gd): jede Datei hat 4 KB Vorspann, so spart es ein Drittel.
+
+STILLE = 0.35
+STELLEN = {}
+
+
+def stimme_band(name):
+    s, wo = [np.zeros(int(0.1 * SR))], []
+    for i in range(reden.ANZAHL):
+        S.saat("br_%s%d" % (name, i))
+        x = S.fertig(raum(reden.brabbel(name, i), 0.22, 0.09, 3500), -21.0)
+        wo.append((round(sum(map(len, s)) / SR, 3), round(len(x) / SR, 3)))
+        s += [x, np.zeros(int(STILLE * SR))]
+        if os.environ.get("WAV"):
+            S.schreiben(os.path.join(os.environ["WAV"], "br_%s_%d.wav" % (name, i)), x)
+    STELLEN["br_" + name] = wo
+    return np.concatenate(s)
+
+
+for _name in reden.STIMMEN:
+    K["br_" + _name] = ((lambda n: lambda i: stimme_band(n))(_name), 1, None, False, 2)
+
+
+@klang("schief", 5, -20)
+def _(i):       # Runde 215: daneben gespielt, es soll zum Lachen klingen
+    sek = [0.55, 0.42, 0.5, 0.6, 0.48][i]
+    t = zeit(sek); n = len(t)
+    if i == 0:      # eine Saite rutscht vom Finger: tief hinunter und wieder ein Stück hoch
+        f = bogen(n, [(0, 196), (0.25, 170), (0.7, 92), (1, 118)]) * (1 + 0.03 * np.sin(2 * np.pi * 9 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = sum(np.sin(k * ph) * np.exp(-t * (3 + 1.6 * k)) / k for k in range(1, 9))
+    elif i == 1:    # Kiekser: überschlägt sich nach oben
+        f = bogen(n, [(0, 330), (0.35, 345), (0.42, 1020), (0.8, 930), (1, 700)]) * (1 + 0.025 * np.sin(2 * np.pi * 22 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)) * bogen(n, [(0, 0), (0.05, 1), (0.6, 0.8), (1, 0)])
+    elif i == 2:    # wie eine beleidigte Ente im Horn
+        s = stimme(sek, [(0, 250), (0.3, 215), (1, 120)], [(0, 700, 1500, 2600), (0.5, 900, 1250, 2500), (1, 420, 900, 2300)], [(0, 0), (0.06, 1), (0.7, 0.8), (1, 0)], rauh=0.5, ober=30, neigung=0.6)
+    elif i == 3:    # Feder: schwingt aus und eiert
+        f = 150 * (1 + 0.5 * np.exp(-t / 0.1) * np.sin(2 * np.pi * 14 * t))
+        ph = np.cumsum(f) / SR
+        s = filter_(np.exp(-(ph % 1.0) * 5) - 0.18, lambda q: 1 / (1 + ((q - 520) / 300) ** 2) + 0.6 / (1 + ((q - 1700) / 400) ** 2)) * np.exp(-t / 0.2)
+    else:           # zwei Töne, die sich nicht mögen, sacken zusammen ab
+        f = bogen(n, [(0, 262), (0.3, 258), (1, 196)])
+        a, b = 2 * np.pi * np.cumsum(f) / SR, 2 * np.pi * np.cumsum(f * 1.068) / SR
+        s = sum((np.sin(k * a) + np.sin(k * b)) / k ** 1.2 for k in range(1, 7)) * bogen(n, [(0, 0), (0.03, 1), (0.5, 0.7), (1, 0)])
+    return raum(s, 0.2, 0.08)
+
+
+import runde214
+runde214.eintragen(K)
+
+
 # ================================================================ backen
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     nur = sys.argv[1:]
     summe = 0
+    if nur and any(n.startswith("br_") for n in nur):      # Stimmen nur alle zusammen, sonst stimmen die STELLEN nicht
+        nur += ["br_" + n for n in reden.STIMMEN]
+    alt = {}
+    if os.path.exists(os.path.join(OUT, "liste.gd")):
+        alt = {m[0]: json.loads(m[1]) for m in re.findall(r'"(br_\w+)": (\[.*\]),', open(os.path.join(OUT, "liste.gd"), encoding="utf-8").read())}
     for name, (bau, n, laut, loop, guete) in K.items():
         for i in range(n):
             if nur and name not in nur:
                 continue
             S.saat("%s%d" % (name, i))
-            s = S.fertig(bau(i), laut, 0.0 if loop else 0.02)
-            S.schreiben(os.path.join(OUT, "%s_%d.ogg" % (name, i)), s, guete)
+            s = bau(i)
+            if laut is not None:
+                s = S.fertig(s, laut, 0.0 if loop else 0.02)
+            S.schreiben(os.path.join(OUT, "%s_%d.ogg" % (name, i)), s, guete, 22050 if name.startswith("br_") else 0)       # Gemurmel hat über 10 kHz nichts zu sagen
             if os.environ.get("WAV"):
                 S.schreiben(os.path.join(os.environ["WAV"], "%s_%d.wav" % (name, i)), s)
     with open(os.path.join(OUT, "liste.gd"), "w", encoding="utf-8") as f:
@@ -1377,10 +1290,14 @@ def main():
         for name, e in K.items():
             f.write('\t"%s": %d,\n' % (name, e[1]))
         f.write("}\n")
+        f.write("## Stimmen: wo in der Datei welche Aufnahme liegt [ab s, Dauer s]\nconst STELLEN := {\n")
+        for name in STELLEN or alt:
+            f.write('\t"%s": %s,\n' % (name, [list(w) for w in (STELLEN or alt)[name]]))
+        f.write("}\n")
     da = {"%s_%d.ogg" % (k, i) for k, e in K.items() for i in range(e[1])}
     for x in os.listdir(OUT):
         if x.endswith(".ogg"):
-            if x not in da and not x.startswith("thema"):
+            if x not in da and not x.startswith(("thema", "wm_")):
                 os.remove(os.path.join(OUT, x))
             else:
                 summe += os.path.getsize(os.path.join(OUT, x))

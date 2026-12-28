@@ -9,6 +9,7 @@ uniform sampler2D sky_cover : source_color, filter_nearest;
 uniform vec4 sky_cover_modulate = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float cloud_cover = 0.58;
 uniform float cloud_speed = 1.0;
+uniform float sturm = 0.0;  // Runde 212: 1 = alles zugezogen (unwetter.gd)
 #ifdef HANDY  // mit TIME rechnet Godot die Umgebung aus dem Himmel in jedem Bild neu, so nur bei jedem Licht-Schritt (main._update_daylight)
 uniform float zeit = 0.0;
 #else
@@ -27,7 +28,8 @@ vec4 wolke(float az, float el, float reihe, float zahl, float hoch, float gr, fl
 	float x = az / TAU * zahl + t * zahl;
 	float id = mod(floor(x), zahl) + reihe * 37.0;
 	float z1 = hash(vec2(id, 1.7)); float z2 = hash(vec2(id, 5.3)); float z3 = hash(vec2(id, 9.1));
-	if (z1 > cloud_cover * 1.15) return vec4(0.0);
+	float zu = cloud_cover * 1.15 + sturm * 0.6;
+	if (z1 > zu) return vec4(0.0);
 	float s = gr * (0.72 + 0.28 * z2);
 	vec2 q = vec2((fract(x) - 0.5 - (z3 - 0.5) * 0.24) * TAU / zahl * cos(hoch), el - hoch - (z2 - 0.5) * 0.4 * gr) / s;
 	if (abs(q.x) > 0.42 || q.y < -0.03 || q.y > 0.34) return vec4(0.0);
@@ -43,7 +45,7 @@ vec4 wolke(float az, float el, float reihe, float zahl, float hoch, float gr, fl
 		if (d > 0.0 && z > vorn) { vorn = z; o.xyz = vec3(ab, z) / r; }
 	}
 	if (z3 > 0.5) o.x = -o.x;
-	o.w *= smoothstep(-0.012, 0.012, q.y);
+	o.w *= smoothstep(-0.012, 0.012, q.y) * (sturm > 0.0 ? smoothstep(0.0, 0.08, zu - z1) : 1.0);
 	o.y = mix(o.y, -0.7, smoothstep(0.075, 0.0, q.y));  // Unterseite im Schatten
 	return o;
 }
@@ -77,7 +79,8 @@ void sky() {
 		hell = clamp((floor(stufe) + smoothstep(0.35, 0.65, fract(stufe))) / 4.0, 0.0, 1.0);  // weiche Stufen
 		vec3 lit = mix(sky_horizon_color.rgb * 0.55 + vec3(0.04, 0.04, 0.08), vec3(1.0, 0.99, 0.97), day);
 		if (LIGHT0_ENABLED) lit = mix(lit, LIGHT0_COLOR, 0.15 * day);
-		vec3 shade = mix(lit * 0.72, mix(sky_top_color.rgb, vec3(0.86, 0.91, 1.0), 0.72), day * 0.8);  // Schatten bläulich statt grau
+		lit = mix(lit, sky_horizon_color.rgb * 1.05, sturm * 0.85);
+		vec3 shade = mix(lit * 0.72, mix(sky_top_color.rgb, vec3(0.86, 0.91, 1.0), 0.72 * (1.0 - sturm)), day * 0.8);  // Schatten bläulich statt grau
 		vec3 cc = mix(shade, lit, hell);
 		float fade = smoothstep(0.02, 0.12, h);
 		col = mix(col, cc, w.w * fade * 0.97);

@@ -7,10 +7,14 @@ const KL := preload("res://hackklang.gd")
 const BUS := "Hacken"
 
 var main: Node
+var wald: Node               # Update 217: Waldmusik (waldmusik.gd)
 
 
 func _ready() -> void:
 	_bus()
+	wald = preload("res://waldmusik.gd").new()
+	wald.main = main
+	add_child(wald)
 	aufgabe = WorkerThreadPool.add_task(_klaenge_rechnen)
 	for i in 2:
 		bett_pl.append(_leise())
@@ -77,6 +81,14 @@ func _klaenge_holen() -> void:
 		return
 	WorkerThreadPool.wait_for_task_completion(aufgabe)
 	aufgabe = -1
+	for k: String in fertig.keys():  # Runde 214: "chop~0", "chop~1" ... -> ein Zufalls-Klang "chop", nie zweimal dieselbe Aufnahme
+		if "~" in k:
+			var name_ := k.get_slice("~", 0)
+			if not fertig.has(name_):
+				fertig[name_] = AudioStreamRandomizer.new()
+				fertig[name_].playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+			fertig[name_].add_stream(-1, fertig[k])
+			fertig.erase(k)
 	main.sfx.merge(fertig, true)
 	fertig = {}
 
@@ -93,62 +105,112 @@ func saege_in_hand() -> bool:
 	return main.saege_hand(main._pname(main._my_id()))
 
 
-func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float) -> void:
+## perfekt: wievielter Schlag im Takt hintereinander, kombo: wievielter kritische. Ab eins klingt der ganze Baum (pf_<Holzart>, Update 217)
+func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float, perfekt := 0, kombo := 0) -> void:
 	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum) * KL.TON_VON[clampi(main.t_zone[baum], 0, KL.TON_VON.size() - 1)]
+	var art: int = main.hg._holzart(baum)
 	if not saege_in_hand():
 		var a: Dictionary = main.beute.axt(wer.player_name) if wer and main.beute else {}
 		var leicht: float = float(main.beute.art(a).cd) if not a.is_empty() else 1.0  # 0.85 Beil, 1.25 Spalter
-		var art: int = main.hg._holzart(baum)
 		var v := (int(lagen.get(art, 0)) + randi_range(1, KL.VARIANTEN - 1)) % KL.VARIANTEN
 		lagen[art] = v
 		spiel("hk_holz_%d_%d" % [art, v], pos, vol - 3.0 + randf_range(-1.2, 0.6), hoehe / lerpf(1.0, leicht, 0.6))
 		spiel("hk_axt_%d" % KLASSE[main.tool_tier()], pos, vol - 6.0 + randf_range(-1.5, 0.5), 1.0 / leicht)
 	if crit:
-		spiel("hk_kern", pos, vol - 1.0, hoehe)
+		spiel("hk_kern", pos, vol - 8.0, hoehe)
+	if crit or perfekt > 0:
+		spiel("pf_%d" % art, pos, vol + (0.0 if crit else -5.0), hoehe * leiter(art, maxi(perfekt, kombo)))
 
 
-## Kettensäge: ein laufender Motor je Spieler statt 16 Einzelschlägen pro Sekunde
-var saege_pl := {}          # Spieler-Knoten-Id -> AudioStreamPlayer3D
+## Mit jedem Treffer in Folge geht es eine Stufe hoch. Tiefes und dumpfes Holz steigt nur ein wenig, sonst wäre es nicht mehr tief
+const DUMPF := [2, 3, 5, 6, 7, 11]
+
+
+func leiter(art: int, n: int) -> float:
+	return pow(main.COIN_SCALE[clampi(n - 1, 0, main.COIN_SCALE.size() - 1)], 0.4 if art in DUMPF else 1.0)
+
+
+## Kettensäge (Runde 214, "Wild und laut"): Seil ziehen, anspringen, dann drei Dauerklänge, die ineinander übergehen:
+## Leerlauf blubbert leise weiter, in der Luft gibt sie Gas, im Holz geht die Drehzahl erst runter, dann heult sie dagegen an.
+## Bleibt sie eine Weile unbenutzt, stottert sie aus. Das Rütteln in Bild und Händen (player.gd ratter) kommt aus derselben Drehzahl.
+const SAEGE := ["l_saege_leer", "l_saege_voll", "l_saege_holz"]
+const SAEGE_AUS := 12.0      # s ohne Sägen, dann geht der Motor aus
+const SAEGE_AN := 0.62       # s: so lange dauert das Anlassen (steckt in saege_an_*.ogg)
+var saegen := {}             # Spieler-Knoten-Id -> {pl: [3 Spieler], an, ruhe: s ohne Sägen, hoch: s seit dem Anlassen, holz: s im Holz}
+
+
+## Lautstärke der drei Dauerklänge in dB
+static func saege_laut(an: bool, saegt: bool, holz: bool, ruhe: float) -> Array:
+	return [-24.0 - ruhe * 0.6 if an and not saegt else -60.0, -15.0 if an and saegt and not holz else -60.0, -11.0 if an and saegt and holz else -60.0]
+
+
+## Drehzahl im Holz: sackt beim Reinbeißen ab und zieht dann hoch
+static func saege_dreh(holz_s: float) -> float:
+	return 0.80 + 0.30 * smoothstep(0.05, 0.9, holz_s)
 
 
 func _saegen(delta: float) -> void:
-	if not main.in_game or not main.sfx.has("hk_saege"):
-		return
-	var an := saege_in_hand()
-	if not an and saege_pl.is_empty():
+	if not main.in_game or not main.sfx.has(SAEGE[0]) or main.tool_tier() < 7 and saegen.is_empty():
 		return
 	for p in main.players_node.get_children():
 		var id: int = p.get_instance_id()
-		var pl: AudioStreamPlayer3D = saege_pl.get(id)
-		if pl == null:
-			if not (an and p.chopping):
+		var hat: bool = main.saege_hand(p.player_name)
+		if not saegen.has(id):
+			if not (hat and p.chopping):
 				continue
-			for alt in saege_pl.keys():
-				if not is_instance_valid(saege_pl[alt]):
-					saege_pl.erase(alt)
-			pl = AudioStreamPlayer3D.new()
-			pl.stream = main.sfx["hk_saege"]
-			pl.bus = BUS
-			pl.unit_size = 7.0
-			pl.max_db = 0.0
-			pl.max_distance = 70.0
-			pl.attenuation_filter_cutoff_hz = 3500.0
-			pl.volume_db = -50.0
-			pl.position.y = 1.1
-			p.add_child(pl)
-			saege_pl[id] = pl
-		var laeuft: bool = an and p.chopping and float(main.cfg.sfx) > 0.0 and main.KLANGLISTE.db(main, "hk_saege") > main.KLANGLISTE.STUMM
-		if laeuft and not pl.playing:
-			pl.play(randf())
-		if not pl.playing:
+			for alt in saegen.keys():
+				if not is_instance_valid(saegen[alt].pl[0]):
+					saegen.erase(alt)
+			saegen[id] = {"pl": SAEGE.map(_saege_neu.bind(p)), "an": false, "ruhe": 0.0, "hoch": 0.0, "holz": 0.0}
+		_saege_schritt(p, saegen[id], hat, delta)
+
+
+func _saege_neu(k: String, p: Node3D) -> AudioStreamPlayer3D:
+	var pl := AudioStreamPlayer3D.new()
+	pl.stream = main.sfx[k]
+	pl.bus = BUS
+	pl.unit_size = 7.0
+	pl.max_db = 0.0
+	pl.max_distance = 70.0
+	pl.attenuation_filter_cutoff_hz = 5000.0
+	pl.volume_db = -60.0
+	pl.position.y = 1.1
+	p.add_child(pl)
+	return pl
+
+
+func _saege_schritt(p: Node3D, z: Dictionary, hat: bool, delta: float) -> void:
+	var saegt: bool = hat and p.chopping
+	var holz: bool = saegt and p.im_holz()
+	z.ruhe = 0.0 if saegt else z.ruhe + delta
+	z.hoch += delta
+	if saegt and not z.an:
+		z.an = true
+		z.hoch = 0.0
+		spiel("saege_an", p.global_position + Vector3(0, 1.1, 0), -5.0, 1.0)
+	elif z.an and (not hat or z.ruhe > SAEGE_AUS):
+		z.an = false
+		if hat:
+			spiel("saege_stotter", p.global_position + Vector3(0, 1.1, 0), -14.0, 0.9)
+	z.holz = z.holz + delta if holz else maxf(0.0, z.holz - delta * 3.0)
+	var laeuft: bool = z.an and z.hoch > SAEGE_AN
+	var ziel := saege_laut(laeuft, saegt, holz, z.ruhe)
+	var regler := linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0))
+	var zittern := sin(Time.get_ticks_msec() * 0.011 + p.get_instance_id() % 7) * 0.02
+	var stufe: float = 0.04 * (main.tool_tier() - 7)
+	var dreh := [1.0 + zittern, 1.0 + stufe + 0.16 * clampf(z.holz, 0.0, 1.0) + zittern, saege_dreh(z.holz) + stufe + zittern]  # aus dem Holz heraus jault sie kurz hoch
+	for i in 3:
+		var pl: AudioStreamPlayer3D = z.pl[i]
+		var laut: float = ziel[i] + regler + main.KLANGLISTE.db(main, SAEGE[i]) if ziel[i] > -60.0 else -60.0
+		if laut <= -59.0 and not pl.playing:
 			continue
-		var last: bool = p.im_holz()
-		var laut: float = (-11.0 if last else -15.0) + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + main.KLANGLISTE.db(main, "hk_saege")
-		pl.volume_db = move_toward(pl.volume_db, laut if laeuft else -50.0, delta * (260.0 if laeuft else 130.0))
-		var dreh: float = (0.9 if last else 1.2) + 0.05 * (main.tool_tier() - 7) + sin(Time.get_ticks_msec() * 0.011 + id % 7) * 0.02
-		pl.pitch_scale = lerpf(pl.pitch_scale, dreh if laeuft else 0.6, minf(1.0, delta * 7.0))
-		if not laeuft and pl.volume_db <= -49.0:
+		if not pl.playing:
+			pl.play(randf())
+		pl.volume_db = move_toward(pl.volume_db, laut, delta * (300.0 if laut > pl.volume_db else 160.0))
+		pl.pitch_scale = lerpf(pl.pitch_scale, dreh[i], minf(1.0, delta * 9.0))
+		if laut <= -59.0 and pl.volume_db <= -55.0:
 			pl.stop()
+	p.ratter = move_toward(p.ratter, 0.0 if not z.an else (1.0 if holz else (0.45 if saegt else 0.16)), delta * 6.0)
 
 
 # ================================================================ Umgebung je Zone, weiche Übergänge
@@ -204,7 +266,9 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		WorkerThreadPool.wait_for_task_completion(bett_aufgabe)
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
-	var leiser := 0.35 if _musik_nah() else 1.0
+	var nah := _musik_nah()
+	wald.schritt(delta, nah or z == 0 or stille_t > 0.0 or main.film.an or main.draussen.wald.lied_pl.playing or main.eigenklang.pl.playing or main.funktionen.bandheld.spiele)
+	var leiser := 0.0 if wald.an() else (0.35 if nah else 1.0)
 	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
 		stille_t -= delta
 		for pl in bett_pl + pad_pl:

@@ -63,24 +63,22 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		aus = main._flat(lp.global_position) - main._flat(pos)
 	eigen_baum = baum
 	eigen_ms = jetzt
+	if baum >= 0:
+		ton.wald.schlag(main.t_zone[baum], crit or perfekt > 0)
 	stau += dmg
 	if jetzt - letzt_ms < FX_MS and not (crit and jetzt - krit_ms > 350):
 		return
 	letzt_ms = jetzt
-	if main.touch:
-		main.touch.spueren("punkt" if crit else "treffer")
 	var tempo := _tempo(main.tool_cd())
 	aus = aus.normalized() if aus.length() > 0.05 else Vector3.BACK
 	splitter(pos, aus, _rinde(baum, c), _innen(baum, c), crit)
 	if baum >= 0:
 		_spaene_legen(baum, aus, _innen(baum, c), 3 if crit else 2)
-	ton.hieb(pos, crit, lp, baum, 0.0)
 	if randf() < 0.08:
 		main._resin_drip(pos)
 	takt_n = perfekt
 	halt = 0.0 if ton.saege_in_hand() else (0.1 if crit else (0.08 if perfekt > 0 else 0.045)) * tempo
 	if perfekt > 0:
-		main.play_sfx("perfekt", pos, -7.0, main.COIN_SCALE[(perfekt - 1) % main.COIN_SCALE.size()])
 		_puste("mehl", pos, _innen(baum, c).lightened(0.25), aus + Vector3(0, 0.6, 0))
 		if baum >= 0 and perfekt % 3 == 0:  # Update 158: im Takt schwingt der ganze Baum mit, Laub rieselt
 			laub(main.tree_pos(baum) + Vector3(0, main.tree_h(baum), 0), main._tree_colors(baum)[1], main.tree_r(baum) * 2.0)
@@ -91,15 +89,15 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		krit_ms = jetzt
 		var stufe := mini(krit_n - 1, 7)
 		ring(pos + aus * 0.06, aus, KOMBO_FARBE[stufe / 2], 0.8 + 0.08 * stufe)
-		main.play_sfx("hk_punkt", pos, -5.0, main.COIN_SCALE[stufe])
 		if stau > 0.0:
 			zahl(pos + Vector3(0, 0.45, 0), ("KRITISCH! " if krit_n == 1 else "") + main.fmt(stau) + "!", KOMBO_FARBE[stufe / 2], 74 + 3 * stufe)
-	elif stau > 0.0 and not (main.gh and main.gh.probeschlag(pos)):
-		zahl(pos + Vector3(0, 0.35, 0), main.fmt(stau), Color(1, 1, 1), 50)
+	elif main.gh:  # Runde 212: gewöhnliche Treffer zeigen keine Zahl mehr, die Zahl ist etwas Besonderes
+		main.gh.probeschlag(pos)
 	stau = 0.0
+	ton.hieb(pos, crit, lp, baum, 0.0, perfekt, krit_n if crit else 0)
 	if lp:
 		lp.halt = halt
-		lp.stoss((1.25 if crit else (0.8 if perfekt > 0 else 0.55)) * tempo)
+		lp.stoss((1.25 if crit else (0.85 if perfekt > 0 else 0.7)) * tempo)
 
 
 ## main.set_tree_hp: jemand hat getroffen (auch Mitspieler und Helfer)
@@ -648,9 +646,10 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 		return
 	var mitte := main._flat(von) + dir * h * 0.6 as Vector3
 	var ab: float = main.local_player.global_position.distance_to(mitte)
+	var g := clampf((r - 0.25) / 1.6, 0.0, 1.0)
+	_beben(mitte, dick, g)  # trägt weiter als Staub und Laub
 	if ab > 60.0:
 		return
-	var g := clampf((r - 0.25) / 1.6, 0.0, 1.0)
 	var erde := Color(0.78, 0.68, 0.53)
 	for k in (1 if dick == 0 else 2):
 		var p := _puste("staub", von + dir * h * (0.75 if k == 0 else 0.3) + Vector3(0, 0.15 - von.y, 0), erde, Vector3(0, 0.25, 0))
@@ -663,7 +662,6 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 	rumms_ms = ms
 	var stufe := 0 if r < 0.5 else (1 if r < 1.15 else 2)
 	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser, randf_range(0.94, 1.06))
-	main._shake_near(mitte, 0.12 + 0.2 * dick + 0.42 * g, 24.0 + 24.0 * g)
 	if dick == 2:  # Update 158: der Boden bebt nach, Erde spritzt, die Nachbarn zittern
 		_puste("rinde_gross", von + dir * h * 0.8 + Vector3(0, 0.2 - von.y, 0), Color(0.36, 0.26, 0.17), Vector3.UP)
 		if ab < 16.0:
@@ -673,6 +671,22 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 			if n < 5 and j != eigen_baum:
 				n += 1
 				federn(j)
+
+
+## Runde 212: [Stärke, Reichweite in m]. Kleine Bäume nur leicht, je dicker der Baum, desto kräftiger und weiter (g = Dicke 0..1)
+static func bebt(dick: int, g: float) -> Array:
+	return [[0.1 + 0.1 * g, 22.0], [0.22 + 0.3 * g, 30.0 + 14.0 * g], [0.8 + 1.1 * g, 45.0 + 45.0 * g]][dick]
+
+
+## Der Boden bebt nach Größe und Entfernung, richtig dicke Bäume rollen zweimal nach. Der Schalter "Kamera wackelt" sitzt in _shake_near
+func _beben(wo: Vector3, dick: int, g: float) -> void:
+	var b := bebt(dick, g)
+	main._shake_near(wo, b[0], b[1])
+	if dick == 2:
+		var tw := create_tween()
+		for e in [[0.38, 0.55], [0.42, 0.3]]:
+			tw.tween_interval(e[0])
+			tw.tween_callback(func(): main._shake_near(wo, b[0] * e[1], b[1]))
 
 
 # ================================================================ Zahlen (Vorrat statt neuer Knoten)
@@ -876,12 +890,30 @@ func selbsttest() -> Array:
 		f.append("hacken: Zonen-Tabellen %d %d %d" % [KL.HOLZ_VON.size(), TON.BETT.size(), main.ZONES.size()])
 	if TON.KLASSE.size() != main.TOOL_TIERS.size():
 		f.append("hacken: Axt-Klassen")
+	var gebacken: Dictionary = preload("res://klaenge/liste.gd").LISTE
+	for a in KL.HOLZ.size():  # Update 217
+		if int(gebacken.get("pf_%d" % a, 0)) < 5:
+			f.append("hacken: kein perfekter Treffer für Holzart %d" % a)
+	var probe := TON.new()  # ohne Bild gibt es ton nicht
+	probe.main = main
+	if probe.leiter(3, 8) > 1.4 or probe.leiter(4, 8) < 1.9 or probe.leiter(4, 0) != 1.0:
+		f.append("hacken: Leiter")
+	if TON.saege_laut(true, true, true, 0.0) != [-60.0, -60.0, -11.0] or TON.saege_laut(false, false, false, 0.0).max() > -60.0 or not (TON.saege_dreh(0.0) < 0.85 and TON.saege_dreh(1.0) > 1.05):
+		f.append("hacken: Kettensäge")
+	probe.free()
+	var wald := preload("res://waldmusik.gd").new()
+	wald.main = main
+	add_child(wald)
+	f.append_array(wald.selbsttest())
+	wald.queue_free()
 	var klang := {}
 	for z in range(1, main.ZONES.size()):  # Update 158: jedes Holz klingt anders
 		var k := "%d %.2f" % [KL.HOLZ_VON[z], KL.TON_VON[z]]
 		if klang.has(k) or KL.HOLZ_VON[z] >= KL.HOLZ.size():
 			f.append("hacken: Zone %d klingt wie %s" % [z, str(klang.get(k))])
 		klang[k] = z
+	if not (bebt(0, 1.0)[0] < bebt(1, 0.0)[0] and bebt(1, 1.0)[0] < bebt(2, 0.0)[0] and bebt(2, 1.0)[1] > bebt(2, 0.0)[1]):
+		f.append("hacken: Beben passt nicht zur Größe")
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0

@@ -70,7 +70,7 @@ static func verhalten(m: Node) -> void:
 			await warte.call(0.1)
 	m.tb_tab = 3
 	m.inv_tab = 3
-	m.look.tab = 0
+	m.look.fenster.tab = 0
 	for ueber_zu in [false, true]:
 		for k in ["tagebuch", "inventar", "look", "tierhaus", "team", "tagebuch"]:
 			if ueber_zu:
@@ -268,7 +268,11 @@ static func liste(m: Node) -> Array:
 		l.append(["team%d" % i, auf.call("team", func(): m.freunde.tab = i)])
 		l.append(["opa%d" % i, auf.call("opa", func(): m.geschichten.opa_tab = i)])
 	for i in 5:
-		l.append(["look%d" % i, auf.call("look", func(): m.look.tab = i)])
+		l.append(["look%d" % i, auf.call("look", func(): m.look.fenster.tab = i)])
+	for sl in ["ho", "ja", "um"]:
+		l.append(["look_" + sl, auf.call("look", func():
+			m.look.fenster.tab = 2
+			m.look.fenster.slot = sl)])
 	l.append(["karten", auf.call("karten", func():
 		m.gh.karten = ["?", "?", "?"]
 		m.gh.gezogen = -1)])

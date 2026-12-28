@@ -2,8 +2,17 @@ extends Node
 ## Update 69: Haende & Look. Huete-Sammlung, Handschuhe, Tattoos, Guertel-Farbe, Gangarten, Jubel-Pose,
 ## Bart waechst mit der Spielzeit, Essen mit den Haenden, Karte als Papier in der Hand, Muenzen zaehlen.
 
+const BAU := preload("res://figurbau.gd")
+const L := preload("res://lookliste.gd")
+const FENSTER := preload("res://lookfenster.gd")
+const FUND_CHANCE := 60          # im Schnitt hängt in jedem 60. Baum ein Kleidungsstück ...
+const FUND_SICHER := 120         # ... und spätestens in diesem
+
 var main: Node
 var headless := false
+var fenster := FENSTER.new()      # "Mein Look"
+var fund_n := {}                  # Host: Name -> Bäume seit dem letzten Fund
+var mitbring_t := 4.0             # danach biete ich dem Host mein letztes Aussehen an
 
 const GLB := "res://models/look.glb"  # art/look.py
 const EINFALL := "res://models/einfall168.glb"
@@ -24,10 +33,8 @@ const TATTOOS := {
 }
 const TAT_FARBE := {"Herz": Color(0.8, 0.15, 0.2), "Anker": Color(0.15, 0.25, 0.55), "Stern": Color(0.2, 0.2, 0.45), "Axt": Color(0.15, 0.15, 0.2), "Blatt": Color(0.15, 0.45, 0.2)}
 
-var tat_tex := {}
 var acc := 0.0
 var srv_acc := 0.0
-var tab := 0
 var tick_t := 0.0
 var last_shown := 0.0
 var bite: MeshInstance3D  # Essen vor der Kamera (Ego-Ansicht)
@@ -36,6 +43,8 @@ var karte: MeshInstance3D
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
+	fenster.main = self.main
+	fenster.look = self
 
 
 func data(who: String) -> Dictionary:
@@ -69,6 +78,7 @@ func hand_frei(i: int) -> bool:
 
 func _process(delta: float) -> void:
 	if main == null or not main.in_game:
+		mitbring_t = 4.0
 		return
 	if multiplayer.is_server():
 		srv_acc += delta
@@ -86,6 +96,7 @@ func _process(delta: float) -> void:
 					main._send_team(0, "%s hat jetzt einen längeren Bart! (Stufe %d)" % [who, bart_stufe(who)])
 			if grew:
 				main.sync_prog.rpc(main.prog)
+	_mitbringen(delta)
 	if headless:
 		return
 	acc -= delta
@@ -97,146 +108,69 @@ func _process(delta: float) -> void:
 	_muenzen(delta)
 
 
+## Was jemand anhat, fertig für figurbau.gd: Spieler, Vorschau, Statue, Vogelscheuche, Plakat, Spiegelteich. skin = Nummer in main.SKINS.
+## Auch für Leute, die gerade nicht da sind (dann ohne p)
+func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
+	var menue: bool = p != null and p.peer_id == -7   # die Figur im Startmenü trägt, was man zuletzt anhatte
+	var d: Dictionary = main.cfg.get("look_zuletzt", {}) if menue else data(who)
+	if not dazu.is_empty():   # Anprobieren im Fenster
+		d = d.merged(dazu, true)
+	var a := BAU.mit_skin(main, d, skin)
+	a["hut"] = int(d.get("hut", -1))
+	a["gurt_f"] = GURT[clampi(int(d.get("gurt", 0)), 0, GURT.size() - 1)][1]
+	var hd := int(d.get("hand", -1))
+	if hd >= 0 and hd < HAND.size():
+		a["hand_f"] = HAND[hd][1]
+	else:
+		a["hand"] = -1
+	var tat := str(d.get("tat", ""))
+	a["tat"] = TATTOOS.get(tat, "")
+	a["tat_f"] = TAT_FARBE.get(tat, Color.BLACK)
+	var ex := []
+	var kopf := Transform3D(Basis.from_scale(Vector3.ONE * KOPF), Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0))
+	if not menue and main.funktionen:
+		var tm: Node = main.funktionen.team
+		if p and tm.quatsch.geklaut.has(p.peer_id):   # Update 161: den trägt gerade ein Freund
+			a.hut = -2
+		elif main.funktionen.kasduell.wir_tragen():  # Update 179: gegen Kasimir verloren
+			a["narr"] = true
+			ex.append({"teil": "Head", "key": "narr", "datei": "res://models/kasduell.glb", "netz": "NarrenHut", "ort": kopf})
+		var bl: Array = tm.bart(who, bart_stufe(who))  # Update 161: der Barbier hält ihn kürzer, in Form
+		if int(bl[0]) > 0 and L.wert(d, "bs") == 0:   # ab der Bartspitze, reicht höchstens bis zum Knie
+			ex.append({"teil": "Head", "key": "bart%s" % [bl], "datei": GLB, "netz": "Bart%d" % bl[0], "ort": Transform3D(Basis.from_scale(Vector3(1.1, 0.62, 1.1) * (bl[1] as Vector3)), Vector3(0, -0.1, -0.03))})
+		var rumpf := Transform3D(Basis.IDENTITY, main.glb_pos("res://models/holzfaeller.glb", "Torso"))
+		for i in kapitel_teile(who):  # Update 168: das eigene Stück aus jedem Kapitel
+			if i == 0 and L.wert(d, "hl") > 0 or i == 4 and L.wert(d, "um") > 0:
+				continue   # Halstuch und Umhang gibt es nur einmal
+			ex.append({"teil": "Torso", "key": "kap%d" % i, "datei": EINFALL, "netz": "Kapitel%d" % i, "ort": rumpf, "wie": "flach" if L.wert(d, "ja") > 0 else ""})
+		if main.prog.get("mond168", {}).has(who):  # der Mond war da (mond.gd): ein kleiner Krümel am Gürtel
+			ex.append({"teil": "Torso", "key": "mond", "datei": EINFALL, "netz": "Mond", "ort": Transform3D(Basis.from_scale(Vector3.ONE * 0.075), Vector3(0.24, 0.86, -0.24))})
+	if a.hut >= 0 and a.hut < HUETE.size() and not a.has("narr"):
+		ex.append({"teil": "Head", "key": "hut%d" % a.hut, "datei": GLB, "netz": "Hut%d" % a.hut, "ort": kopf})
+	a["extra"] = ex
+	return a
+
+
 func _apply(p: Node) -> void:
 	if p.model == null or p.head == null:
 		return
 	var who: String = p.player_name
-	var d := data(who)
-	var tm: Node = main.funktionen.team
-	var bl: Array = tm.bart(who, bart_stufe(who))  # Update 161: der Barbier hält ihn kürzer, in Form
-	var kap := kapitel_teile(who)
-	var mond: bool = main.prog.get("mond168", {}).has(who)
-	var huhn: bool = main.funktionen.kasduell.wir_tragen()  # Update 179: gegen Kasimir verloren
-	var key: String = str(huhn) + str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id) + str(kap) + str(mond) + str(p.skin)
+	var a := aussehen(who, p.skin, p)
+	var q: Node = main.funktionen.team.quatsch
+	var key: String = str(a) + q.hut_key(p.peer_id)
 	if p.has_meta("look_key") and str(p.get_meta("look_key")) == key:
 		return
 	p.set_meta("look_key", key)
+	p.kleiden(a)
+	if p.is_local() and main.haende:
+		main.haende.faerben(p)
 	for n in p.get_meta("look_nodes", []):
 		if is_instance_valid(n):
 			n.queue_free()
-	var nodes: Array = []
-	var hut := int(d.get("hut", -1))
-	var hut_weg: bool = tm.quatsch.geklaut.has(p.peer_id)  # Update 161: den trägt gerade ein Freund
-	for h in tm.quatsch.beute(p.peer_id):
+	var nodes: Array = q.beute(p.peer_id)   # geklaute Hüte
+	for h in nodes:
 		p.head.add_child(h)
-		nodes.append(h)
-	_beanie(p, hut < 0 and not hut_weg and not huhn)
-	if not hut_weg and (huhn or hut >= 0 and hut < HUETE.size()):
-		var h := MeshInstance3D.new()
-		h.mesh = main.glb_mesh("res://models/kasduell.glb", "NarrenHut") if huhn else main.glb_mesh(GLB, "Hut%d" % hut)
-		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
-		h.scale = Vector3.ONE * KOPF
-		p.head.add_child(h)
-		nodes.append(h)
-	var bs: int = bl[0]
-	if bs > 0:
-		var bm := MeshInstance3D.new()
-		bm.mesh = main.glb_mesh(GLB, "Bart%d" % bs)
-		for si in bm.mesh.get_surface_count():
-			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
-				bm.set_surface_override_material(si, p.beard_mat)
-		bm.position = Vector3(0, -0.1, -0.03)  # ab der Bartspitze, reicht höchstens bis zum Knie
-		bm.scale = Vector3(1.1, 0.62, 1.1) * (bl[1] as Vector3)
-		p.head.add_child(bm)
-		nodes.append(bm)
-	var hd := int(d.get("hand", -1))
-	if hd >= 0 and hd < HAND.size():
-		var gm := StandardMaterial3D.new()
-		gm.albedo_color = HAND[hd][1]
-		gm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-		if hd == 3:
-			gm.metallic = 0.7
-			gm.roughness = 0.35
-		for arm in [p.arm_l, p.arm_r]:
-			var g := MeshInstance3D.new()
-			g.mesh = main.glb_mesh(GLB, "Handschuh")
-			g.material_override = gm
-			g.position = Vector3(0, -0.52, -0.01)
-			g.scale = Vector3.ONE * 1.17  # Hände sind seit Update 146 kräftiger
-			arm.add_child(g)
-			nodes.append(g)
-	var tat := str(d.get("tat", ""))
-	if TATTOOS.has(tat):
-		for side in [-1, 1]:
-			var arm: Node3D = p.arm_l if side < 0 else p.arm_r
-			var q := MeshInstance3D.new()
-			var qm := QuadMesh.new()
-			qm.size = Vector2(0.13, 0.13)
-			q.mesh = qm
-			var m := StandardMaterial3D.new()
-			m.albedo_texture = _tat_tex(tat)
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-			q.material_override = m
-			q.position = Vector3(side * 0.095, -0.4, 0)
-			q.rotation.y = side * PI / 2
-			arm.add_child(q)
-			nodes.append(q)
-	var rumpf: Vector3 = main.glb_pos("res://models/holzfaeller.glb", "Torso")
-	for i in kap:  # Update 168: das eigene Stück aus jedem Kapitel
-		var km := MeshInstance3D.new()
-		km.mesh = main.glb_mesh(EINFALL, "Kapitel%d" % i)
-		km.position = rumpf
-		p.model.add_child(km)
-		nodes.append(km)
-	if mond:  # der Mond war da (mond.gd): ein kleiner Krümel am Gürtel
-		var mk := MeshInstance3D.new()
-		mk.mesh = main.glb_mesh(EINFALL, "Mond")
-		mk.position = Vector3(0.24, 0.86, -0.24)
-		mk.scale = Vector3.ONE * 0.075
-		p.model.add_child(mk)
-		nodes.append(mk)
-	var gu := int(d.get("gurt", 0))
-	_gurt(p, GURT[clampi(gu, 0, GURT.size() - 1)][1])
 	p.set_meta("look_nodes", nodes)
-
-
-## Die Wollmuetze (Material Hat + Wool) verschwindet unter einem Hut
-func _beanie(p: Node, zeigen: bool) -> void:
-	var mi: MeshInstance3D = p.head.get_child(0) if p.head.get_child_count() > 0 else null
-	if mi == null or not mi.mesh:
-		return
-	if not p.has_meta("leer_mat"):
-		var lm := StandardMaterial3D.new()
-		lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		lm.albedo_color = Color(1, 1, 1, 0)
-		p.set_meta("leer_mat", lm)
-	for si in mi.mesh.get_surface_count():
-		var sm := mi.mesh.surface_get_material(si)
-		if sm == null:
-			continue
-		if sm.resource_name == "Hat":
-			mi.set_surface_override_material(si, p.hat_mat if zeigen else p.get_meta("leer_mat"))
-		elif sm.resource_name == "Wool":
-			mi.set_surface_override_material(si, null if zeigen else p.get_meta("leer_mat"))
-
-
-func _gurt(p: Node, c: Color) -> void:
-	for mi in p.model.get_children():
-		if not mi is MeshInstance3D or (mi as MeshInstance3D).mesh == null or mi.name != "Torso":
-			continue
-		for si in mi.mesh.get_surface_count():
-			var sm: Material = mi.mesh.surface_get_material(si)
-			if sm and sm.resource_name == "Leather":
-				var m := StandardMaterial3D.new()
-				m.albedo_color = c
-				m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-				mi.set_surface_override_material(si, m)
-
-
-func _tat_tex(k: String) -> ImageTexture:
-	if tat_tex.has(k):
-		return tat_tex[k]
-	var rows: Array = TATTOOS[k]
-	var img := Image.create(10, 10, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in 10:
-		for x in 10:
-			if str(rows[y])[x] == "X":
-				img.set_pixel(x, y, TAT_FARBE[k])
-	tat_tex[k] = ImageTexture.create_from_image(img)
-	return tat_tex[k]
 
 
 # ---------------------------------------------------------------- Gangarten, Jubel, Essen, Karte (player.gd ruft das nach der Laufanimation)
@@ -244,7 +178,7 @@ func _tat_tex(k: String) -> ImageTexture:
 func gang(p: Node, moved: float, delta: float) -> void:
 	var d := data(p.player_name)
 	var g := int(d.get("gang", 0))
-	var ry: float = p.ritt_y() if p.riding else 0.0
+	var ry: float = p.grund_y()
 	var wt: float = p.walk_t
 	var lauf: bool = moved > 0.5 and not p.riding
 	match g if lauf else 0:
@@ -346,81 +280,10 @@ func _muenzen(delta: float) -> void:
 	last_shown = sm
 
 
-# ---------------------------------------------------------------- Fenster "Mein Look"
+# ---------------------------------------------------------------- Fenster "Mein Look" (lookfenster.gd)
 
 func fill() -> void:
-	var g: Node = main.guistil
-	main.overlay_title.text = "MEIN LOOK"
-	var body: VBoxContainer = main.overlay_body
-	var me: String = main._pname(multiplayer.get_unique_id())
-	var d := data(me)
-	g.reiter(main.overlay_kopf if g.breitbild() else body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart", "Kapitel"], tab, func(i: int):
-		tab = i
-		main._fill_overlay())
-	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
-		var teile: Array = g.zwei_spalten(body, 290.0)
-		main.menues.figur(g.blatt(teile[0]), 4.0, 1.0, Vector2(260, 180) if teile[0] == body else Vector2(260, 370))
-		body = teile[1]
-	var reihe := 3 if g.breitbild() else 4
-	match tab:
-		0:
-			var n := 0
-			for i in HUETE.size():
-				n += 1 if hut_frei(i) else 0
-			var ra: GridContainer = g.raster(body, reihe)
-			_wahl(ra, "Wollmütze", true, int(d.get("hut", -1)) == -1, func(): req_look.rpc_id(1, "hut", -1))
-			for i in HUETE.size():
-				_wahl(ra, HUETE[i] if hut_frei(i) else "Ab Zone %d" % (1 + 2 * i), hut_frei(i), int(d.get("hut", -1)) == i, func(): req_look.rpc_id(1, "hut", i), "hut_%d" % i)
-			if n < HUETE.size():
-				g.hinweis(body, "%d von %d Hüten. Alle 2 Zonen gibt es einen neuen." % [n, HUETE.size()])
-		1:
-			var ra: GridContainer = g.raster(body, reihe)
-			_wahl(ra, "Keine", true, int(d.get("hand", -1)) == -1, func(): req_look.rpc_id(1, "hand", -1))
-			for i in HAND.size():
-				_wahl(ra, HAND[i][0] if hand_frei(i) else "Ab Zone %d" % int(HAND[i][2]), hand_frei(i), int(d.get("hand", -1)) == i, func(): req_look.rpc_id(1, "hand", i))
-		2:
-			g.leiste(body, "Tattoo")
-			var ra: GridContainer = g.raster(body, reihe)
-			_wahl(ra, "Kein Tattoo", true, str(d.get("tat", "")) == "", func(): req_look.rpc_id(1, "tat", ""))
-			for k in TATTOOS:
-				_wahl(ra, k, true, str(d.get("tat", "")) == k, func(): req_look.rpc_id(1, "tat", k))
-			g.leiste(body, "Gürtel und Hosenträger")
-			var rg: GridContainer = g.raster(body, reihe)
-			for i in GURT.size():
-				_wahl(rg, GURT[i][0], true, int(d.get("gurt", 0)) == i, func(): req_look.rpc_id(1, "gurt", i))
-		3:
-			var ra: GridContainer = g.raster(body, reihe)
-			for i in GANG.size():
-				_wahl(ra, GANG[i], true, int(d.get("gang", 0)) == i, func(): req_look.rpc_id(1, "gang", i))
-			g.hinweis(body, "So läuft deine Figur.")
-		4:
-			var m := int(main.prog.get("bart", {}).get(me, 0))
-			var s := bart_stufe(me)
-			g.kachel(body, "opa", main.guistil.GOLD, "Bart: Stufe %d von 3" % s, "Voll ausgewachsen!" if s >= BART_MIN.size() else "Er wächst beim Spielen. Nächste Stufe in %d Minuten." % (BART_MIN[s] - m), [["Rasieren", m > 0, func(): req_look.rpc_id(1, "rasur", 0)]], "card", -1, true)
-		5:
-			var n: int = main.funktionen.kapitel.fertig()
-			var aus := int(d.get("kap", 0))
-			var ra: GridContainer = g.raster(body, 3)
-			for i in KAPITEL.size():
-				_wahl(ra, KAPITEL[i] if i < n else "Nach Kapitel %d" % (i + 1), i < n, i < n and not aus & (1 << i), func(): req_look.rpc_id(1, "kap", aus ^ (1 << i)))
-			g.hinweis(body, "Nach jedem Kapitel bekommst du ein eigenes Stück für deine Kleidung. Drück darauf, dann ziehst du es an oder aus.")
-
-
-## Ein Kleidungsstück zum Anklicken; was du anhast, leuchtet golden
-
-
-func _wahl(parent: Node, text: String, frei: bool, an: bool, cb: Callable, bild := "") -> void:
-	var b: Button = main._btn(parent, ("✓ " if an else "") + tr(text), frei, cb)
-	b.theme_type_variation = "AnKnopf" if an else ""
-	b.custom_minimum_size = Vector2(168, 104 if bild != "" else 52)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 17)
-	if bild != "" and frei:
-		b.icon = main.icon_tex(bild)
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	fenster.fill()
 
 
 ## --spass=mond: Kontrollbild aller fünf Kapitel-Stücke von vorn und hinten
@@ -432,54 +295,203 @@ func posen() -> void:
 			var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 14)
 			for alt in main.find_children("KapitelProbe", "Node3D", false, false):
 				alt.free()
-			var f: Dictionary = preload("res://figuren.gd").bauen(main, main, "holz", o + Vector3(0, 0, -2.4), PI + float(d[1]))
+			var f := BAU.bauen(main, main, aussehen("KapitelProbe"), o + Vector3(0, 0, -2.4), PI + float(d[1]))
 			f.n.name = "KapitelProbe"
-			for i in KAPITEL.size():
-				var km := MeshInstance3D.new()
-				km.mesh = main.glb_mesh(EINFALL, "Kapitel%d" % i)
-				km.position = main.glb_pos("res://models/holzfaeller.glb", "Torso")
-				f.k.add_child(km)
 			main._pose(o, o + Vector3(0, 0, -5), -0.12)
 			await main.get_tree().create_timer(0.8).timeout])
 
 
+# ---------------------------------------------------------------- Woher man die Stücke hat
+
+func gibt_es(k: String, i: int) -> bool:
+	return L.STUECKE.has(k) and i >= 0 and i < L.STUECKE[k].size()
+
+
+## Gehört das Stück diesem Spieler schon?
+func stueck_frei(who: String, k: String, i: int) -> bool:
+	if not gibt_es(k, i):
+		return false
+	var w = L.STUECKE[k][i][1]
+	if w is Array:
+		match w[0]:
+			"b":
+				return int(main.stats.get(who, {}).get("baeume", 0)) >= w[1]
+			"r":
+				return int(main.stats.get(who, {}).get("boss", 0)) >= w[1]
+			"z":
+				return main.unlocked_zone >= w[1] or main.season >= 2
+			"k":
+				return main.funktionen.kapitel.fertig() >= w[1] or main.season >= 2
+	elif int(w) == 0:
+		return true
+	return L.stueck_id(k, i) in main.prog.get("look_da", {}).get(who, [])
+
+
+## Preis in Geld, -1 = kann man nicht kaufen. Kleines Geld: ein paar Stämme aus der besten offenen Zone
+func stueck_preis(k: String, i: int) -> float:
+	var w = L.STUECKE[k][i][1]
+	return float(int(w)) * main.zone_value(main.unlocked_zone) if not w is Array and int(w) > 0 else -1.0
+
+
+func _geben(who: String, id: String) -> void:
+	var da: Dictionary = main.prog.get("look_da", {})
+	da[who] = da.get(who, []) + [id]
+	main.prog["look_da"] = da
+
+
 @rpc("any_peer", "call_local", "reliable")
-func req_look(k: String, v: Variant) -> void:
+func req_kauf(k: String, i: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
 	var who: String = main._pname(s)
-	var all: Dictionary = main.prog.get("look", {})
-	var d: Dictionary = all.get(who, {})
+	if main._player(s) == null or not gibt_es(k, i) or stueck_frei(who, k, i):
+		return
+	var preis := stueck_preis(k, i)
+	if preis < 0.0:
+		return
+	if main.money < preis:
+		main._tell(s, "Dafür fehlt noch etwas Geld.")
+		return
+	main.money -= preis
+	_geben(who, L.stueck_id(k, i))
+	_merken(who, {k: i})
+	main.sync_prog.rpc(main.prog)
+	main._tell(s, "Gekauft und angezogen: %s!" % tr(L.STUECKE[k][i][0]))
+
+
+## Host, funktionen.on_fell: manchmal hängt ein Kleidungsstück im Baum
+func on_fell(s: int) -> void:
+	var who: String = main._pname(s)
+	if main._player(s) == null:
+		return
+	fund_n[who] = int(fund_n.get(who, 0)) + 1
+	if randi() % FUND_CHANCE != 0 and int(fund_n[who]) < FUND_SICHER:
+		return
+	var da: Array = main.prog.get("look_da", {}).get(who, [])
+	var offen: Array = L.funde().filter(func(id): return not id in da)
+	if offen.is_empty():
+		return
+	fund_n[who] = 0
+	var id: String = offen.pick_random()
+	_geben(who, id)
+	main.sync_prog.rpc(main.prog)
+	var st: Array = L.STUECKE[id.left(2)][int(id.substr(2))]
+	main._tell(s, "Da hing etwas im Baum: %s! Du findest es bei „Mein Look“." % tr(st[0]))
+
+
+# ---------------------------------------------------------------- Netz: der Host prüft alles, was vom Client kommt
+
+## Nur erlaubte Schlüssel, Zahlen in ihren Grenzen, Kleidung nur, wenn sie einem gehört
+func sauber(who: String, neu: Dictionary) -> Dictionary:
+	var out := {}
+	for k in neu:
+		if not k is String or not _darf(who, k, neu[k]):
+			continue
+		out[k] = neu[k] if k == "tat" else int(neu[k])
+	return out
+
+
+func _darf(who: String, k: String, v: Variant) -> bool:
+	if k == "tat":
+		return v is String and (v == "" or TATTOOS.has(v))
+	if not (v is int or v is float and is_finite(v) and v == floorf(v)):   # aus einer gespeicherten Datei kommen Kommazahlen
+		return false
+	var i := int(v)
 	match k:
 		"hut":
-			if typeof(v) != TYPE_INT or v < -1 or v >= HUETE.size() or (v >= 0 and not hut_frei(v)):
-				return
+			return i >= -2 and i < HUETE.size() and (i < 0 or hut_frei(i))
 		"hand":
-			if typeof(v) != TYPE_INT or v < -1 or v >= HAND.size() or (v >= 0 and not hand_frei(v)):
-				return
-		"tat":
-			if typeof(v) != TYPE_STRING or (v != "" and not TATTOOS.has(v)):
-				return
+			return i >= -1 and i < HAND.size() and (i < 0 or hand_frei(i))
 		"gurt":
-			if typeof(v) != TYPE_INT or v < 0 or v >= GURT.size():
-				return
+			return i >= 0 and i < GURT.size()
 		"kap":
-			if typeof(v) != TYPE_INT or v < 0 or v >= 1 << KAPITEL.size():
-				return
+			return i >= 0 and i < 1 << KAPITEL.size()
 		"gang":
-			if typeof(v) != TYPE_INT or v < 0 or v >= GANG.size():
-				return
-		"rasur":
-			var b: Dictionary = main.prog.get("bart", {})
-			b[who] = 0
-			main.prog["bart"] = b
-			main._tell(s, "Frisch rasiert! Der Bart wächst wieder nach.")
-			main.sync_prog.rpc(main.prog)
-			return
-		_:
-			return
-	d[k] = v
+			return i >= 0 and i < GANG.size()
+	if not L.WERTE.has(k) or i < 0 or i > int(L.WERTE[k][0]):
+		return false
+	return not L.STUECKE.has(k) or stueck_frei(who, k, i)
+
+
+## Eintragen. Was wie am Anfang ist, wird nicht gespeichert
+func _merken(who: String, neu: Dictionary) -> void:
+	var all: Dictionary = main.prog.get("look", {})
+	var d: Dictionary = all.get(who, {}).duplicate()
+	d.merge(neu, true)
+	for k in d.keys():
+		if L.WERTE.has(k) and int(d[k]) == int(L.WERTE[k][1]):
+			d.erase(k)
 	all[who] = d
 	main.prog["look"] = all
-	main.sync_prog.rpc(main.prog)
+
+
+## Ein einzelner Wert (Hut, Gangart, Rasur ...)
+@rpc("any_peer", "call_local", "reliable")
+func req_look(k: String, v: Variant) -> void:
+	if not multiplayer.is_server():
+		return
+	if k == "rasur":
+		var b: Dictionary = main.prog.get("bart", {})
+		b[main._pname(main._sender())] = 0
+		main.prog["bart"] = b
+		main._tell(main._sender(), "Frisch rasiert! Der Bart wächst wieder nach.")
+		main.sync_prog.rpc(main.prog)
+		return
+	req_aussehen({k: v})
+
+
+## Mehrere Werte auf einmal (Regler, Farben, Zufall, gespeichertes Aussehen)
+@rpc("any_peer", "call_local", "reliable")
+func req_aussehen(neu: Dictionary) -> void:
+	if not multiplayer.is_server() or neu.size() > 80:
+		return
+	var s: int = main._sender()
+	if main._player(s) == null:
+		return
+	var who: String = main._pname(s)
+	var d := sauber(who, neu)
+	if d.is_empty():
+		return
+	_merken(who, d)
+	look_fx.rpc(who, main.prog.look[who])
+
+
+## Alle: nur das Aussehen dieses einen Spielers, nicht der ganze Spielstand
+@rpc("authority", "call_local", "reliable")
+func look_fx(who: String, d: Dictionary) -> void:
+	var all: Dictionary = main.prog.get("look", {})
+	all[who] = d
+	main.prog["look"] = all
+	acc = 0.0
+	if main.overlay_kind == "look" and who == ich():
+		fenster.neu()
+	if who == ich() and main.anfang and main.anfang.phase == "figur":
+		main.anfang.look_da()
+
+
+func ich() -> String:
+	return main._pname(multiplayer.get_unique_id())
+
+
+## Mein Aussehen auf diesem Rechner merken: fürs Startmenü und für die nächste Welt
+func zuletzt() -> void:
+	main.cfg["look_zuletzt"] = data(ich()).duplicate()
+	main._save_settings()
+
+
+## In einer Welt, in der ich noch nichts gewählt habe, komme ich so, wie ich zuletzt aussah
+func _mitbringen(delta: float) -> void:
+	if mitbring_t < 0.0 or main.local_player == null:
+		return
+	mitbring_t -= delta   # ein paar Sekunden warten: bis dahin kennt der Host meinen Namen
+	if mitbring_t < 0.0:
+		var d: Dictionary = main.cfg.get("look_zuletzt", {})
+		if not d.is_empty():
+			req_mitbringen.rpc_id(1, d)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_mitbringen(d: Dictionary) -> void:
+	if multiplayer.is_server() and main._player(main._sender()) != null and not main.prog.get("look", {}).has(main._pname(main._sender())):
+		req_aussehen(d)

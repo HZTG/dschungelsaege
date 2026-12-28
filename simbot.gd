@@ -113,6 +113,9 @@ func _process(delta: float) -> void:
 		print("SIMBOT ZONE %d nach %.2f Std (lvl %d, werkzeug %d %s, rucksack %d)" % [zone_alt, uhr / 3600.0, int(main.prog.get("lvl", 0)), main.tool_level, main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1)])
 	_reihen()
 	if uhr >= spar_naechste:  # reicht das Geld zu lang oder zu kurz?
+		var krumm: Array = main.KOPIE_FORM.falsch(JSON.parse_string(JSON.stringify(main.prog)), main.KOPIE_FORM.FORM)
+		if not krumm.is_empty():
+			push_error("SIMBOT KOPIE falsche Form: %s" % [krumm])
 		spar_naechste += 600.0
 		var preise: Array = _optionen().map(func(o): return float(o[0]))
 		preise.sort()
