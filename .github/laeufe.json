@@ -1,1 +1,1 @@
-[{"name":"p1","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=ringnacht,wegdinge"}]
+[{"name":"p2","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=sternaffe,hackwunder"},{"name":"p3","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=letzter"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]

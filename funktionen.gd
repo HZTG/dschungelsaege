@@ -167,6 +167,9 @@ var pakete: Node            # Geschenk einpacken und einem Freund vor die Hütte
 var ringnacht: Node            # Update 214
 var waldplatz := preload("res://waldplatz.gd").new()  # Update 214: Plätze für kleine Sachen im Wald
 var wegdinge: Node            # Update 214
+var sternaffe: Node            # Update 214
+var letzter: Node            # Update 214
+var hackwunder: Node            # Update 214
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -179,8 +182,8 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich"]
-const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "ringnacht", "wegdinge", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
-const WALD214 := ["ringnacht", "wegdinge"]  # Update 214 (wald_pruef.gd)
+const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
+const WALD214 := ["ringnacht", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -208,7 +211,10 @@ func _ready() -> void:
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"], ["andenken", "res://andenken.gd", "Andenken"], ["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"], ["wippe", "res://wippe.gd", "KapiWippe"], ["karussell", "res://karussell.gd", "Karussell"], ["klausi", "res://klausi.gd", "Klausi"], ["elefant", "res://elefant.gd", "RiesenElefant"], ["krabbe", "res://krabbe.gd", "Krabbe"], ["blechdrache", "res://blechdrache.gd", "BlechDrache"], ["schaukelstuhl", "res://schaukelstuhl.gd", "SchaukelStuhl"], ["kettenflieger", "res://kettenflieger.gd", "KettenFlieger"], ["sumo", "res://sumo.gd", "KapiSumo"], ["riesenrad", "res://riesenrad.gd", "RiesenRad"], ["sternrakete", "res://sternrakete.gd", "SternRakete"], ["holzriese", "res://holzriese.gd", "HolzRiese"], ["burg", "res://burg.gd", "HolzBurg"], ["wuensche", "res://wuensche.gd", "Wuensche"], ["spassrekorde", "res://spassrekorde.gd", "SpassRekorde"], ["erfahrung", "res://erfahrung.gd", "Erfahrung"], ["kugelbahn", "res://kugelbahn.gd", "Kugelbahn"], ["wolkenmaschine", "res://wolkenmaschine.gd", "WolkenMaschine"], ["nussknacker", "res://nussknacker.gd", "Nussknacker"], ["seifenblasen", "res://seifenblasen.gd", "SeifenWanne"], ["spiegelhaus", "res://spiegelhaus.gd", "SpiegelHaus"], ["minicamp", "res://minicamp.gd", "MiniCamp"], ["spieluhr", "res://spieluhr.gd", "Spieluhr"], ["entdeckerwand", "res://entdeckerwand.gd", "EntdeckerWand"], ["radiospur", "res://radiospur.gd", "RadioSpur"], ["campbesuch", "res://campbesuch.gd", "CampBesuch"], ["inseldorf", "res://inseldorf.gd", "InselDorfLogik"],
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"],
 			["ringnacht", "res://ringnacht.gd", "RingNacht"],
-			["wegdinge", "res://wegdinge.gd", "WegDinge"]]:  # Update 162
+			["wegdinge", "res://wegdinge.gd", "WegDinge"],
+			["sternaffe", "res://sternaffe.gd", "SternAffe"],
+			["letzter", "res://letzter.gd", "LetzterSchlag"],
+			["hackwunder", "res://hackwunder.gd", "HackWunder"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -293,6 +299,7 @@ func ereignis(s: int, art: String) -> void:
 
 ## Host: ein Baum ist gefällt (main._damage_tree)
 func on_fell(s: int, idx: int) -> void:
+	letzter.gefaellt(s, idx)  # Update 214
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
@@ -382,6 +389,9 @@ const SPASS_TIPPS := [
 	["bandheld", "Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt."],
 	["ringnacht", "Tipp: Einmal im Monat ist der Mond riesig. Dann leuchten nachts die Ringe in jedem Stumpf, und jeder klingt anders."],
 	["wegdinge", "Tipp: An den Waldwegen stehen komische Sachen. Fass sie ruhig mehrmals an, beim dritten Mal passiert oft etwas Besonderes."],
+	["sternaffe", "Tipp: Schleuderst du einen Affen lange genug, fliegt er bis zu den Sternen. Er bringt dir etwas mit und winkt später nachts vom Himmel."],
+	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
+	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
