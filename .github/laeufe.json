@@ -1,1 +1,9 @@
-[{"name":"sim6","bild":false,"minuten":60,"args":"--host --port=7000 --simbot=6"},{"name":"sim30","bild":false,"minuten":120,"args":"--host --port=7000 --simbot=30"}]
+[{"name":"za","bild":true,"minuten":40,"args":"--host --port=7000 --shot --nohud --lowq --zonenbilder=1,2,3,4,5"},
+{"name":"zb","bild":true,"minuten":40,"args":"--host --port=7000 --shot --nohud --lowq --zonenbilder=6,7,8,9,10"},
+{"name":"zc","bild":true,"minuten":40,"args":"--host --port=7000 --shot --nohud --lowq --zonenbilder=11,12,13,14,15"},
+{"name":"zd","bild":true,"minuten":40,"args":"--host --port=7000 --shot --nohud --lowq --zonenbilder=16,17,18,19,20"},
+{"name":"ze","bild":true,"minuten":40,"args":"--host --port=7000 --shot --nohud --lowq --zonenbilder=21,22,23,24,25"},
+{"name":"c1","bild":true,"minuten":50,"args":"--host --port=7000 --shot --nohud --lowq --campschau=handwerk --campschau=helfer --campschau=mitte"},
+{"name":"c2","bild":true,"minuten":50,"args":"--host --port=7000 --shot --nohud --lowq --campschau=handel --campschau=wohnen --campschau=tafeln"},
+{"name":"c3","bild":true,"minuten":50,"args":"--host --port=7000 --shot --nohud --lowq --campschau=spass --campschau=abenteuer"},
+{"name":"ov","bild":false,"minuten":30,"args":"--host --port=7000 --shot --u109check --wait=1"}]
