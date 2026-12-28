@@ -138,6 +138,11 @@ static func schritt(beine: Array, phase: float, weite: float) -> void:
 		(beine[i] as Node3D).rotation.x = sin(phase) * weite * (1.0 if i == 0 or i == 3 else -1.0)
 
 
+## So weit sinkt eine Figur beim Sitzen am Boden: kurze Beine wenig, lange viel
+static func sitz_tief(beine: Array) -> float:
+	return maxf((beine[0] as Node3D).position.y - 0.1, 0.0) if not beine.is_empty() else 0.0
+
+
 ## Lose Teile (nicht verbundene Flächen), die unten auf einer Seite sitzen, sind Beine. So bleibt nirgends ein Loch
 static func _trennen(me: Mesh, wie: Array) -> Array:
 	var rumpf := ArrayMesh.new()

@@ -17518,7 +17518,7 @@ func _workers_visual(delta: float) -> void:
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
 		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
-		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
+		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (FIGUREN.sitz_tief(n.get_meta("beine")) if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
 				v.arm.rotation.x = 1.3 + sin(v.t * 0.25) * 0.35
