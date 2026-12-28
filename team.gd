@@ -8,6 +8,8 @@ extends Node
 const TIPPS := [
 	"Tipp: Stell dich neben einen Freund und drück [E]. Dann könnt ihr euch tragen, euch die Hand geben oder ihm den Hut klauen.",
 	"Tipp: Du magst keine Streiche? Im Team-Fenster schaltest du sie für dich aus.",
+	"Tipp: Stell dich neben einen Freund und drück [E]. So kannst du ihm alles aus deinem Rucksack schenken.",
+	"Tipp: Hat dir jemand einen Streich gespielt? Spring zweimal schnell hintereinander, dann ist er weg.",
 	"Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.",
 	"Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.",
 	"Tipp: Auf der Holztafel rufst du deine Helfer. Sie kommen mit, warten oder gehen heim. Nachts haben sie frei.",
@@ -44,6 +46,7 @@ var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var node: Node3D
 var quatsch: Node
+var schenken: Node
 var rueck: Node
 var helfer: Node
 var ansicht := "zettel"
@@ -75,7 +78,7 @@ var auf_t := 0.0               # Kiste geht gerade auf
 
 
 func _ready() -> void:
-	for d in [["quatsch", "res://quatsch.gd", "Quatsch"], ["rueck", "res://rueckblick.gd", "Rueckblick"], ["helfer", "res://helferherz.gd", "HelferHerz"]]:
+	for d in [["quatsch", "res://quatsch.gd", "Quatsch"], ["rueck", "res://rueckblick.gd", "Rueckblick"], ["helfer", "res://helferherz.gd", "HelferHerz"], ["schenken", "res://schenken.gd", "Schenken"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.main = main
@@ -222,6 +225,10 @@ func fill() -> void:
 	match ansicht:
 		"freund":
 			quatsch.fuellen_freund(freund)
+		"streich":
+			quatsch.fuellen_streich(freund)
+		"schenken":
+			schenken.fuellen()
 		"ende":
 			rueck.fuellen()
 		"zettel":
