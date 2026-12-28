@@ -13,6 +13,7 @@ var _z := {}                  # Zone -> {was: {Vector2i: [Ort, Drehung, Radius]}
 var _arbeit := {}             # Zone -> [[was, wie viele, Radius, von, bis, Nummer]], leer = fertig
 var _meiden := {}
 var _nah := {}                # Zone -> [[Ort, Radius]], schon vergeben
+var _wilde: Array = []        # Orte, die in einer Zone stehen
 var _felder := {}             # Vector2i -> [[Ort, Radius]] für Gras und Büsche
 
 
@@ -42,9 +43,11 @@ func platz(k: Vector2i, was: String) -> Array:
 func belegt(p: Vector3, r: float) -> bool:
 	if main.draussen.bahn.frei_halten(p, r):
 		return true
-	for m in fk.module:
-		var n = m.get("node")
-		if n and n.visible and m.get("wild") and n.position.distance_to(p) < float(m.radius) + r + 1.5:
+	if _wilde.is_empty():
+		_wilde = fk.module.filter(func(m): return m.get("wild") and "node" in m and "radius" in m)
+	for m in _wilde:
+		var n = m.node
+		if n and n.visible and n.position.distance_to(p) < float(m.radius) + r + 1.5:
 			return true
 	return false
 

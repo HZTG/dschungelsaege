@@ -440,11 +440,26 @@ func bilder() -> Array:
 
 func posen() -> void:
 	super()
+	for b in [["domino_reihe", 3, 0.0], ["domino_rumpelt", 6, 9.0]]:  # neben der Reihe entlang geschaut
+		main.shot_posen.append([b[0], func():
+			main.zonen.sofort(node.position)
+			await get_tree().create_timer(1.0).timeout
+			var a: Vector3 = punkte[b[1]]
+			var hin: Vector3 = (punkte[int(b[1]) + 6] - a).normalized()
+			main._pose(a + hin.cross(Vector3.UP) * 2.6, a + hin * 16.0, 0.14)
+			main.zonen.sofort(a)
+			if b[2] > 0.0:
+				merke("t", main.draussen.klima.tage() + 1)
+				melde("schubs", [])
+			else:
+				merke("t", 0)
+				los = -1.0
+			await get_tree().create_timer(TREFF * float(b[2]) + 0.4).timeout])
 	main.shot_posen.append(["domino_gong", func():
 		main.zonen.sofort(node.position)
 		await get_tree().create_timer(1.0).timeout
 		merke("t", main.draussen.klima.tage() + 1)
 		melde("schubs", [])
-		main._pose(gong_p + (punkte.back() - gong_p).normalized().rotated(Vector3.UP, 0.9) * 8.5, gong_p, 0.12)
+		main._pose(gong_p + (punkte.back() - gong_p).normalized().rotated(Vector3.UP, 0.45) * 6.0, gong_p, 0.2)
 		main.zonen.sofort(gong_p)
 		await get_tree().create_timer(dauer() + 0.25).timeout])

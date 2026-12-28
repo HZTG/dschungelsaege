@@ -70,7 +70,7 @@ func _umschauen() -> void:
 	var lp: Vector3 = main._flat(main.local_player.global_position)
 	var z: int = main.zone_at(lp)
 	for k in da.keys():
-		if lp.distance_to(da[k].o[0]) > SICHT + 10.0 or weg_da(k) or da[k].z > int(main.unlocked_zone):
+		if lp.distance_to(da[k].o[0]) > SICHT + 10.0 or weg_da(k) or da[k].z > int(main.unlocked_zone) or fk.waldplatz.belegt(da[k].o[0], da[k].o[2]):
 			abbau(k)
 	for y in range(maxi(1, z - 1), mini(int(main.unlocked_zone), z + 1) + 1):
 		if not fk.waldplatz.fertig(y):

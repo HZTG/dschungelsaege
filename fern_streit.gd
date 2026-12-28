@@ -271,6 +271,8 @@ func target(p: Vector3) -> Array:
 		return []
 	if fk.schaut(wo(PULT + Vector3(0, 0.8, 0)), 3.0, 0.93):
 		return ["streit", 2]
+	if bm[0].jubel + bm[1].jubel > 0.0:  # gerade entschieden: erst jubeln lassen
+		return []
 	for s in 2:
 		if fk.schaut(wo(Vector3(AB * (-1.0 if s == 0 else 1.0), 3.0, -0.8)), 8.0, 0.88):
 			return ["streit", s]
@@ -278,7 +280,7 @@ func target(p: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	return "[E] Mit dem Hammer um Ruhe bitten" if t[1] == 2 else "" if bm[0].jubel + bm[1].jubel > 0.0 else "[E] Berta hat recht" if t[1] == 0 else "[E] Bruno hat recht"
+	return "[E] Mit dem Hammer um Ruhe bitten" if t[1] == 2 else "[E] Berta hat recht" if t[1] == 0 else "[E] Bruno hat recht"
 
 
 func use(t: Array) -> void:
