@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 213
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 13344
-Welt gebaut in 24919 ms
+Bäume: 223350  ms: 10235
+Welt gebaut in 18957 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -559,7 +559,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=32586 lade_ms=18505 speicher=563 MB hoechstens=564 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -570,6 +569,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=24858 lade_ms=14725 speicher=561 MB hoechstens=562 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -622,40 +622,296 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESSPULS Helfer 8, Knoten 16561
-MESSROH camp je Bild 18.83 ms (davon Anzeige malen 8.28), Physik-Schritt 1.02 ms, 740 Bilder, 900 Schritte
-MESSPULS us=4074 main.gd 1370, hud2.gd 329, kreise.gd 115, schrift.gd 78, taverne.gd 75, jukebox.gd 61, rueckkehr.gd 61, raten.gd 54, campmusik.gd 54, spaetzonen.gd 54, dorf.gd 50, wettbewerb.gd 48, netze.gd 47, interact.gd 46, zucht.gd 46, helfermarkt.gd 44, leben.gd 44, zonenleute.gd 35, kunden.gd 35, camptiere.gd 35, ecken.gd 34, zonen.gd 33, waldzonen.gd 32, gerede.gd 32, koehlerei.gd 32, fern_tilda.gd 31, welt3.gd 29, badehaus.gd 26, klausi.gd 25, bauwerk.gd 25, campstreit.gd 24, tutorial.gd 23, feierabend.gd 21, sprechblasen.gd 21, holz2.gd 20, wunder.gd 20, halle.gd 19, schleichen.gd 19, garten.gd 19, tiere.gd 19, affen.gd 19, talentbaum.gd 17, faehig.gd 17, bienen.gd 17, welt2.gd 16, welt6.gd 16, werkstatt.gd 15, huhnchef.gd 15, posten.gd 14, duell.gd 14, meldungen.gd 14, wuensche.gd 13, papier.gd 13, campleute.gd 13, wachhund.gd 12, biber.gd 12, meinbaum.gd 12, feste.gd 12, minen2.gd 12, skulpturen.gd 11, waechter.gd 11, gasthuette.gd 11, laden.gd 10, spiel.gd 9, riesenkunst.gd 9, flohmarkt.gd 9, campkatze.gd 9, fahrer.gd 9, tierfutter.gd 9, kasduell.gd 9, vogelscheuche.gd 8, waldneu.gd 8, kapitel.gd 8, fern_domino.gd 8, tierhof.gd 8, waldradio.gd 7, campfest.gd 7, rucksack3d.gd 7, stammkunden.gd 7, bandbuch.gd 7, look.gd 7, forst.gd 7, totems.gd 7, kapistall.gd 7, festwiese.gd 7, seefische.gd 7, vogelband.gd 6, zeitung.gd 6, hotbar.gd 6, affenwurf.gd 6, tukanpost.gd 6, haus.gd 6, kurs.gd 6, beute.gd 6, berufe.gd 6, helfersitze.gd 5, leuchtturm.gd 5, waldtanz.gd 5, lustig.gd 5, haende.gd 5
-MESSPULS main _update_price_board 366, _update_hud 289, _server_tick 280, P:player.gd 249, _affen_schritt 179, _workers_tick 112, _band_anim 73, _mine_tick 47, _stream_chunks 32, _update_daylight 26, _altar_tick 11, _local_auto 9, _heat_tick 7, _lan_tick 7, _parrot_visuals 5, _geheim_tick 5, P:spaetzonen.gd 4, _rollen_tick 3, _koenig_anim 3, P:ecken.gd 3, _specials_tick 3, _update_bodies 2, _camp2_tick 2, P:leben.gd 2, P:verborgen.gd 1, _erf_tick 1, _feuer_flackern 1, _jz_tick 1, _footprints_tick 1, P:fundwerk.gd 1, _ents_anim 1, _parrot_tick 1, _event_tick 1, P:grossmomente.gd 0, _build_tick 0, _koenig_tick 0, _interest_tick 0, _track_money 0, _fab_tick 0, _market_tick 0, _ship_tick 0, P:main.gd 0, P:zonen.gd 0, P:team.gd 0, _insel_tick 0, _radio_out_tick 0, P:quatsch.gd 0, _animate_ship 0, _animate_fab 0, _combo_tick 0, _animate_sloth 0, _animate_menu 0, _update_pings 0, _maus_in_ruhe 0, _fish_tick 0, _squirrels_tick 0, _posten_tick 0
-MESSPULS Ziele us=1746 hinweis allein 1203, draussen.gd 87, museum.gd 37, zonenleute.gd 32, schleichen.gd 27, taverne.gd 23, wippe.gd 15, dorf.gd 15, karussell.gd 14, camptiere.gd 14, spieluhr.gd 13, geschichten.gd 13, klausi.gd 11, welt6.gd 10, spiegelhaus.gd 10, badehaus.gd 9, bauwerk.gd 9, holz2.gd 9, koehlerei.gd 8, garten.gd 7, pakete.gd 7, stationen.gd 6, nussknacker.gd 6, wuensche.gd 6, wolkenmaschine.gd 5, gitarre.gd 5, kugelbahn.gd 5, team.gd 5, elefant.gd 5, campstreit.gd 5, campmitte.gd 5, kapistall.gd 4, kunden.gd 4, feste.gd 4, minen2.gd 4, werkstatt.gd 4, einrichten.gd 4, seifenblasen.gd 4, duell.gd 3, wetterwette.gd 3, goldplatten.gd 3, campleben.gd 3, seefische.gd 3, welt3.gd 3, wetterhaus.gd 2
-MESSHUD puls hinweis 1199, m_update_price_board 380, p_physics_process 239, m_workers_visual 232, m_server_tick 223, _pill_tick 200, m_update_hud 192, _ziel_tick 172, p_update_visuals 80, m_band_anim 77, p_local_move 72, p_local_chop 54, m_mine_tick 50, mmoney_mult 39, _blick_namen 34, m_update_daylight 33, m_stream_chunks 30, affen 25, lampen 20, m_lan_tick 14, m_altar_tick 11, m_local_auto 9, m_heat_tick 8, mbag_cap 8, schriftbreite 6, m_parrot_visuals 6, p_idle_anim 5, _geld_tick 5, m_rollen_tick 4, p_viewmodel 4, _ruhig_tick 4, m_geheim_tick 4, m_update_goal 3, m_koenig_anim 3, pweich 2, m_camp2_tick 2, m_update_bodies 2, m_clock 2, p_kamera_stoss 1, m_squirrels_tick 1, m_footprints_tick 1, m_feuer_flackern 1, m_jz_tick 1, m_ents_anim 1, p_transport_visuals 0, m_radio_out_tick 0, _code_zeile 0, _erklaeren 0, _ring_tick 0, m_fish_tick 0, p_local_shoot 0, p_weiter_pruefen 0, m_insel_tick 0, m_posten_tick 0, m_erf_tick 0, m_animate_ship 0, m_animate_fab 0, m_combo_tick 0, m_build_tick 0, m_build_bar_tick 0
-MESSZIEL puls _kandidaten 1242, suche 1169, ratenrechnen 1008, funktionen.gd 669, raten_baum 514, raten_werkzeug 285, raten_spass 197, draussen.gd 127, raten_stationen 81, raten_camp 57, _zustand 54, raten_plaetze 44, dorf.gd 38, schleichen.gd 35, holz2.gd 26, geschichten.gd 22, welt6.gd 19, feste.gd 19, bauwerk.gd 16, minen2.gd 15, kunden.gd 13, koehlerei.gd 12, werkstatt.gd 11, welt3.gd 10, helfermarkt.gd 10, stationen.gd 10, tiere.gd 9, campleben.gd 9, laster.gd 7, werkzeuge2.gd 6
-MESSSKRIPT puls us=3306 main.gd 1218, hud2.gd 312, interact.gd 151, kreise.gd 115, campfest.gd 99, schrift.gd 66, campmusik.gd 65, spaetzonen.gd 52, zucht.gd 50, netze.gd 47, fern_tilda.gd 39, bauwerk.gd 32, campstreit.gd 29, tutorial.gd 29, badehaus.gd 29, holz2.gd 24, halle.gd 23, schleichen.gd 23, jukebox.gd 20, duell.gd 19, bienen.gd 19, meldungen.gd 19, huhnchef.gd 17, gasthuette.gd 17, waechter.gd 15, papier.gd 14, biber.gd 13, skulpturen.gd 13, kapitel.gd 13, lustig.gd 13, raten.gd 12, fundbuero.gd 12, campkatze.gd 11, laden.gd 11, klausi.gd 11, riesenkunst.gd 10, kasduell.gd 10, tierhof.gd 10, sprechblasen.gd 9, totems.gd 9, kapistall.gd 8, vogelscheuche.gd 8, seefische.gd 8, waldradio.gd 8, hotbar.gd 8, fern_domino.gd 8, bodenbild.gd 8, fahrer.gd 8, tukanpost.gd 8, zeitung.gd 8, affenwurf.gd 8, holzhof.gd 7, werkzeuge2.gd 7, kurs.gd 7, fern_streit.gd 7, vogelband.gd 7, foerder.gd 7, nachtleben.gd 7, beute.gd 7, laster.gd 7, haende.gd 7, festwiese.gd 7, amboss.gd 7, rueckspulen.gd 7, berufe.gd 7, rucksack3d.gd 7, karaoke.gd 6, spassrekorde.gd 6, quatsch.gd 6, leuchtturm.gd 6, ausbau.gd 6, waldtanz.gd 6, orte6.gd 6, spiel6.gd 6, gitarre.gd 6, campjahr.gd 6, baustellen.gd 6, fern_netz.gd 5, wackelturm.gd 5, fotoraetsel.gd 5, komfort.gd 5, rathaus.gd 5, P:spaetzonen.gd 5, P:ecken.gd 5, werkbank2.gd 5, seifenblasen.gd 5, handwerk.gd 5, wetterwette.gd 4, funktionen.gd 4, wachhund.gd 4
+MESSPULS Helfer 8, Knoten 16599
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+MESSROH camp je Bild 13.88 ms (davon Anzeige malen 6.83), Physik-Schritt 0.83 ms, 898 Bilder, 903 Schritte
+MESSPULS us=2883 main.gd 874, hud2.gd 319, kreise.gd 84, schrift.gd 67, taverne.gd 56, leben.gd 46, campmusik.gd 43, spaetzonen.gd 40, netze.gd 39, interact.gd 39, dorf.gd 35, zucht.gd 34, wettbewerb.gd 32, raten.gd 31, helfermarkt.gd 31, camptiere.gd 29, ecken.gd 28, zonenleute.gd 27, kunden.gd 27, waldzonen.gd 26, gerede.gd 25, fern_tilda.gd 24, koehlerei.gd 23, welt3.gd 22, campfest.gd 20, meldungen.gd 20, badehaus.gd 19, campstreit.gd 18, bauwerk.gd 17, tutorial.gd 17, sprechblasen.gd 16, holz2.gd 16, wunder.gd 16, affen.gd 15, feierabend.gd 15, garten.gd 14, schleichen.gd 14, halle.gd 13, talentbaum.gd 13, bienen.gd 12, welt2.gd 12, faehig.gd 12, zonen.gd 12, welt6.gd 12, tiere.gd 12, werkstatt.gd 11, campleute.gd 11, wildtiere.gd 11, wuensche.gd 10, duell.gd 10, gasthuette.gd 10, posten.gd 10, huhnchef.gd 10, papier.gd 9, meinbaum.gd 9, minen2.gd 9, biber.gd 9, skulpturen.gd 8, feste.gd 8, waechter.gd 8, wachhund.gd 8, klausi.gd 7, waldneu.gd 7, vogelscheuche.gd 7, spiel.gd 7, laden.gd 7, tierfutter.gd 7, riesenkunst.gd 6, kasduell.gd 6, fern_domino.gd 6, tierhof.gd 6, flohmarkt.gd 6, jukebox.gd 6, campkatze.gd 6, kapistall.gd 6, fahrer.gd 6, kapitel.gd 6, bandbuch.gd 6, festwiese.gd 5, totems.gd 5, vogelband.gd 5, zeitung.gd 5, seefische.gd 5, haus.gd 5, hotbar.gd 5, bodenbild.gd 5, fundbuero.gd 5, affenwurf.gd 5, tukanpost.gd 5, berufe.gd 4, forst.gd 4, rucksack3d.gd 4, waldradio.gd 4, haende.gd 4, gitarre.gd 4, laster.gd 4, fern_netz.gd 4, fern_streit.gd 4, leuchtturm.gd 4, lustig.gd 4
+MESSPULS Nebensachen 107 Knoten, je Bild 1015 us, ungebremst 756 us
+MESSPULS main _update_price_board 261, _server_tick 201, P:player.gd 194, _affen_schritt 128, _workers_tick 82, _update_hud 70, _band_anim 55, _stream_chunks 24, _update_daylight 20, _altar_tick 8, _lan_tick 5, _local_auto 5, _parrot_visuals 4, P:ecken.gd 3, _geheim_tick 3, _update_bodies 2, _koenig_anim 2, _specials_tick 2, _rollen_tick 2, _camp2_tick 2, P:spaetzonen.gd 2, _mine_tick 1, P:leben.gd 1, _erf_tick 1, _ents_anim 1, P:verborgen.gd 1, _footprints_tick 1, _insel_tick 0, P:grossmomente.gd 0, P:fundwerk.gd 0, _build_tick 0, _koenig_tick 0, _event_tick 0, _parrot_tick 0, _interest_tick 0, _track_money 0, _fab_tick 0, _market_tick 0, _ship_tick 0, P:main.gd 0, _fish_tick 0, _feuer_flackern 0, _posten_tick 0, _squirrels_tick 0, _heat_tick 0, _maus_in_ruhe 0, P:quatsch.gd 0, P:team.gd 0, _update_pings 0, _animate_menu 0, _animate_sloth 0, _combo_tick 0, _animate_fab 0, _animate_ship 0, P:zonen.gd 0, _radio_out_tick 0, _jz_tick 0
+MESSPULS Ziele us=1480 hinweis allein 1075, draussen.gd 63, museum.gd 28, zonenleute.gd 24, schleichen.gd 20, taverne.gd 17, wippe.gd 12, dorf.gd 12, karussell.gd 11, spieluhr.gd 11, camptiere.gd 11, geschichten.gd 10, klausi.gd 9, welt6.gd 8, spiegelhaus.gd 8, holz2.gd 7, badehaus.gd 7, bauwerk.gd 7, garten.gd 6, koehlerei.gd 6, pakete.gd 5, campmitte.gd 5, kugelbahn.gd 4, wuensche.gd 4, stationen.gd 4, nussknacker.gd 4, elefant.gd 4, campstreit.gd 4, team.gd 4, wolkenmaschine.gd 3, kapistall.gd 3, schnecken.gd 3, werkstatt.gd 3, minen2.gd 3, feste.gd 3, einrichten.gd 3, seifenblasen.gd 3, duell.gd 3, kunden.gd 3, gitarre.gd 3, wetterwette.gd 2, seefische.gd 2, flohmarkt.gd 2, zeitung.gd 2, berufe.gd 2
+MESSHUD puls hinweis 1042, m_update_price_board 265, p_physics_process 194, m_workers_visual 184, m_server_tick 164, _pill_tick 159, _ziel_tick 125, p_local_move 70, p_local_chop 68, p_update_visuals 68, m_band_anim 57, m_update_hud 43, mmoney_mult 27, _blick_namen 24, m_update_daylight 23, m_stream_chunks 20, affen 18, lampen 14, m_altar_tick 8, m_lan_tick 8, mbag_cap 6, m_local_auto 6, m_parrot_visuals 4, p_idle_anim 4, p_viewmodel 4, m_rollen_tick 3, schriftbreite 3, m_geheim_tick 3, _ruhig_tick 3, _geld_tick 3, m_update_goal 2, pweich 2, m_camp2_tick 2, m_koenig_anim 2, m_footprints_tick 1, m_update_bodies 1, m_squirrels_tick 1, m_clock 1, _ring_tick 1, p_kamera_stoss 1, m_mine_tick 1, m_ents_anim 1, m_fish_tick 0, p_local_shoot 0, p_weiter_pruefen 0, m_posten_tick 0, _erklaeren 0, _code_zeile 0, m_erf_tick 0, m_heat_tick 0, p_transport_visuals 0, m_feuer_flackern 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, m_update_pings 0, mmill_mult 0, m_animate_menu 0, m_animate_sloth 0, m_combo_tick 0
+MESSZIEL puls _kandidaten 1057, suche 1047, ratenrechnen 734, funktionen.gd 597, raten_baum 342, raten_werkzeug 224, raten_spass 150, draussen.gd 105, raten_stationen 65, schleichen.gd 48, _zustand 47, raten_camp 40, raten_plaetze 37, dorf.gd 27, holz2.gd 17, welt6.gd 17, bauwerk.gd 15, geschichten.gd 15, feste.gd 12, minen2.gd 11, koehlerei.gd 10, werkstatt.gd 9, stationen.gd 9, campleben.gd 7, welt3.gd 7, kunden.gd 7, tiere.gd 7, werkzeuge2.gd 6, laster.gd 6, berufe.gd 5
+MESSSKRIPT puls us=2414 main.gd 866, hud2.gd 293, jukebox.gd 169, interact.gd 124, kreise.gd 84, klausi.gd 51, campmusik.gd 46, sprechblasen.gd 43, spaetzonen.gd 40, netze.gd 37, raten.gd 36, zucht.gd 36, fern_tilda.gd 28, schrift.gd 26, tutorial.gd 23, badehaus.gd 21, schleichen.gd 17, halle.gd 15, meldungen.gd 14, bienen.gd 13, huhnchef.gd 12, gasthuette.gd 12, duell.gd 12, biber.gd 10, papier.gd 10, waechter.gd 10, skulpturen.gd 9, campkatze.gd 9, laden.gd 7, kasduell.gd 7, campfest.gd 7, tierhof.gd 7, hotbar.gd 7, affenwurf.gd 6, beute.gd 6, vogelscheuche.gd 6, fern_domino.gd 6, tukanpost.gd 6, kapitel.gd 6, seefische.gd 6, riesenkunst.gd 6, seifenblasen.gd 5, waldradio.gd 5, vogelband.gd 5, laster.gd 5, haende.gd 5, nachtleben.gd 5, berufe.gd 5, festwiese.gd 5, leuchtturm.gd 5, zeitung.gd 5, fern_streit.gd 5, rucksack3d.gd 5, waldtanz.gd 4, P:spaetzonen.gd 4, fundbuero.gd 4, quatsch.gd 4, wackelturm.gd 4, fern_netz.gd 4, amboss.gd 4, baustellen.gd 4, gitarre.gd 4, spiel6.gd 4, wippe.gd 3, megawelt.gd 3, karussell.gd 3, kugelbahn.gd 3, karaoke.gd 3, wolkenmaschine.gd 3, hausbesuch.gd 3, komfort.gd 3, spieluhr.gd 3, unwetter.gd 3, handwerk.gd 3, riesenspecht.gd 3, P:ecken.gd 3, werkbank2.gd 3, rathaus.gd 3, freunde.gd 3, funktionen.gd 3, kapimehr.gd 3, schnecken.gd 2, elefant.gd 2, otterbach.gd 2, geschichten.gd 2, affenstreich.gd 2, nussknacker.gd 2, wildtiere.gd 2, spiegelhaus.gd 2, minicamp.gd 2
 SNAP mess
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 2 shaders of type SceneShaderGLES3 were never freed
+ERROR: 1 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 6 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 2 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 3 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 21 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 159: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 206: leaked 174752 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 207: leaked 283972 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 409: leaked 92820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 715: leaked 39200 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Buffer with GL ID of 53474: leaked 161240 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53475: leaked 257984 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53476: leaked 22296 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53477: leaked 172920 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53478: leaked 276672 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53479: leaked 28272 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53500: leaked 162920 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53501: leaked 260672 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53502: leaked 25944 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53513: leaked 173360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53514: leaked 277376 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53515: leaked 28032 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52883: leaked 178200 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52886: leaked 285120 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52888: leaked 27684 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53524: leaked 166840 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53525: leaked 266944 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53526: leaked 24804 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52782: leaked 168520 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52783: leaked 269632 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52784: leaked 22728 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52787: leaked 19920 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52800: leaked 31872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53527: leaked 3192 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53528: leaked 480 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53529: leaked 768 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53530: leaked 72 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53531: leaked 7680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53532: leaked 12288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53533: leaked 1152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53534: leaked 162760 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53535: leaked 260416 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53536: leaked 20424 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53537: leaked 168720 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53538: leaked 269952 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53539: leaked 25488 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53540: leaked 164920 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53541: leaked 263872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53542: leaked 25176 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53543: leaked 197360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53544: leaked 315776 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53545: leaked 28512 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43893: leaked 191400 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43941: leaked 306240 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52441: leaked 28512 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52526: leaked 164160 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52531: leaked 262656 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 52551: leaked 24120 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53552: leaked 176280 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53553: leaked 282048 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53554: leaked 27384 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53555: leaked 183840 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53556: leaked 294144 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53557: leaked 26280 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53558: leaked 133920 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53559: leaked 214272 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 53560: leaked 18816 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 5 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=159
+FERTIG code=0 sekunden=136
