@@ -75,6 +75,7 @@ var takt_bar: Control
 var staender: Node3D
 var staender_sig := ""
 var starter_t := 0.0
+var geprueft := {}             # Host: Gast -> schon nachgesehen, ob seine Axt mithalten kann
 const PLATZ := AABB(Vector3(-1.3, 0, -0.6), Vector3(2.6, 2.2, 1.2))
 
 
@@ -411,6 +412,44 @@ func opas_axt(peer: int) -> void:
 		main._send_team(0, "")
 
 
+## Update 214: die beste Axt, die ein Gast geschenkt bekommt. Sie hängt nur am Stand der Welt: höchstens aus der offenen Zone, höchstens "Selten"
+## mit drei Schmiede-Stufen, und nie stärker als die Axt, die der Gastgeber gerade in der Hand hat. {} = selbst die einfachste wäre zu stark
+func gast_axt() -> Dictionary:
+	var grenze := tempo_dmg(axt(main._pname(1)))
+	var beste := {}
+	for z in range(main.unlocked_zone, 0, -1):
+		for s in 3:
+			for st in 4:
+				var a := {"id": 0, "m": 2, "s": s, "z": z, "st": st, "w": 1.0, "t": {"harz": 1.0}, "gast": 1}
+				if tempo_dmg(a) <= grenze and (beste.is_empty() or tempo_dmg(a) > tempo_dmg(beste)):
+					beste = a
+		if not beste.is_empty():
+			return beste
+	return beste
+
+
+## Host: ein Gast ist da. Reicht keine seiner Äxte, bekommt er die Gast-Axt. Es gibt sie je Spieler genau einmal: wer später wiederkommt und
+## wieder zurückliegt, dessen Gast-Axt wird besser. Zweimal beitreten bringt also nichts, und zerlegen kann man sie nicht.
+func mithalten(peer: int) -> void:
+	var a := gast_axt()
+	var pn: String = main._pname(peer)
+	if a.is_empty() or main.unlocked_zone < 2 or aexte_von(pn).any(func(x): return tempo_dmg(x) >= tempo_dmg(a) * 0.98):
+		return
+	var alt: Array = aexte_von(pn).filter(func(x): return x.has("gast"))
+	if alt.is_empty():
+		geben(peer, a, Vector3.ZERO, "gast", true)
+	else:
+		a["id"] = int(alt[0].id)
+		var l: Array = daten(pn).a
+		l[l.find(alt[0])] = a
+	daten(pn)["eq"] = int(a.id)
+	main._send_team(0, "")
+	var satz: String = "Von %s für dich: eine gute Axt für Zone %d!" % [main._pname(1), int(a.z)] if alt.is_empty() else "Deine Gast-Axt wurde frisch geschliffen. Sie passt jetzt zu Zone %d." % int(a.z)
+	await get_tree().create_timer(8.0).timeout   # erst ist das Ladebild weg
+	if main.in_game and main._player(peer):
+		main._tell(peer, satz)
+
+
 ## Alle 5 Level: jeder Spieler bekommt eine Axt (ab Gut)
 func level_kiste(lv: int) -> void:
 	for pl in main.players_node.get_children():
@@ -433,6 +472,9 @@ func _process(delta: float) -> void:
 		if starter_t <= 0.0:
 			starter_t = 2.0
 			for pl in main.players_node.get_children():
+				if pl.peer_id != 1 and pl.bekannt() and pl.player_name != "" and not geprueft.has(pl.peer_id):
+					geprueft[pl.peer_id] = true
+					mithalten(pl.peer_id)
 				if pl.bekannt() and aexte_von(pl.player_name).is_empty() and pl.player_name != "":
 					var a := wurf(main.unlocked_zone, 0)
 					a.erase("e")
@@ -495,6 +537,9 @@ func req_zerlegen(id: int) -> void:
 	var d := daten(pn)
 	var a := finde(pn, id)
 	if a.is_empty() or int(d.eq) == id:
+		return
+	if a.has("gast"):
+		main._tell(s, "Diese Axt war ein Geschenk. Die zerlegt man nicht.")
 		return
 	if int(a.m) >= OPA_M:
 		main._tell(s, "Opas Axt zerlegt man nicht. Er würde weinen.")
