@@ -41,7 +41,7 @@ void vertex() {
 		float breit = s == 0 ? 0.011 : (s == 1 ? 0.022 : 0.06);
 		deck = (s == 0 ? 0.42 : (s == 1 ? 0.36 : 0.2)) * smoothstep(0.7, 2.2, length(blick));
 		if (dach.w > 0.0 && distance(p.xz, dach.xz) < dach.w) { deck = 0.0; }
-		farbe = mix(vec3(0.17, 0.21, 0.3), vec3(0.74, 0.82, 0.9), hell);
+		farbe = mix(vec3(0.36, 0.42, 0.55), vec3(0.74, 0.82, 0.9), hell);
 		VERTEX = p + quer * UV.x * breit - ab * UV.y * lang;
 	} else if (s == 3) {
 		float t = TIME * (2.4 + z.y) + z.x * 7.0;
@@ -52,7 +52,7 @@ void vertex() {
 		vec3 quer = normalize(cross(vec3(0.0, 1.0, 0.0), p - cam) + vec3(1e-5));
 		deck = 0.75 * (1.0 - f * f) * smoothstep(1.0, 2.0, distance(p, cam));
 		if (dach.w > 0.0 && distance(p.xz, dach.xz) < dach.w) { deck = 0.0; }
-		farbe = mix(vec3(0.24, 0.3, 0.42), vec3(0.86, 0.93, 1.0), hell);
+		farbe = mix(vec3(0.45, 0.52, 0.64), vec3(0.86, 0.93, 1.0), hell);
 		phase = f;
 		VERTEX = p + quer * UV.x * 0.36 + vec3(0.0, UV.y * 0.24, 0.0);
 	} else {
