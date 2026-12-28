@@ -235,7 +235,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 		_anteile(wo, q)
-		if q == 2:
+		if q == (0 if main.mobile else 2):  # Handy: auf "Flüssig" fängt es an, und da ruckelt es
 			_dreiecke(wo, q)
 			await _aufrufe(wo)
 	if "--weitbild" in OS.get_cmdline_user_args():
@@ -633,6 +633,11 @@ func _wer_zeichnet(wo: String) -> void:
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
 	_wer_schreibt(wo)
+	var merk := 0
+	for f in main.netze.gespeichert.values():
+		for x in f:
+			merk += var_to_bytes(x).size() if x != null else 0
+	print("MESSMERK %s %d Flächen %.1f MB" % [wo, main.netze.gespeichert.size(), merk / 1048576.0])
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))

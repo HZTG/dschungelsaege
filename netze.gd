@@ -544,8 +544,10 @@ func _holen(mesh: Mesh) -> void:
 		return
 	for s in mesh.get_surface_count():
 		if not geholt.has([mesh, s]):
+			var alt := geholt_n
 			_geholt(mesh, s)
-			await get_tree().create_timer(0.2).timeout
+			if geholt_n > alt:  # Runde 212: nur warten, wenn der Grafikchip gestört wurde. Aus dem Gemerkten kostet es nichts, und das Camp ist nach Sekunden fertig statt nach Minuten
+				await get_tree().create_timer(0.2).timeout
 
 
 ## Runde 202: hinter dem Ladebild bleibt alles bis zum Schluss gemerkt, die zweite Runde fragt fast dieselben Flächen
@@ -627,7 +629,7 @@ func _speicher_schreiben() -> void:
 			neue += 1
 	if neue >= SPEICHER_NEU_AB:
 		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert), false, "Flächen merken")
-	gespeichert = {}
+	# Runde 212: gespeichert bleibt. Was erst nach dem Laden dazukommt (Tore, Baustellen), müsste sonst doch wieder einzeln aus dem Grafikchip
 
 
 ## Erst in eine zweite Datei: bricht das Spiel dabei ab, bleibt keine halbe liegen
