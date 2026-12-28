@@ -1,1 +1,1 @@
-[{"name":"n5","bild":false,"minuten":25,"args":"--host --port=7000 --simbot=4"},{"name":"e1","bild":false,"minuten":15,"args":"--host --port=7000 --simbot=1 --echt"}]
+[{"name":"t3","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"t3m","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"ov3","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u109check --wait=1"}]
