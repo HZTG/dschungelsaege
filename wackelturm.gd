@@ -350,7 +350,7 @@ func taste() -> String:
 
 func druck(an: bool) -> void:
 	if an and uhr > 0.3 and not losgelassen:
-		losgelassen = true
+		losgelassen = not multiplayer.is_server()  # der Host setzt es in _leg, sonst zählt sein eigener Stamm nicht
 		req_los.rpc_id(1, schwing(uhr))
 
 
@@ -403,7 +403,13 @@ func selbsttest() -> Array:
 	for k in 400:  # die Leute aus dem Camp spielen, der Mensch legt immer ganz daneben
 		uhr += 1.0
 		if phase == "zug" and int(spieler[dran][0]) > 0 and not losgelassen:
-			_leg(0.55 if lagen.size() % 4 < 2 else 0.6)
+			if lagen.size() == 0:  # einmal über die echte Taste
+				druck(true)
+				if phase != "faellt":
+					f.append("wackelturm: Loslassen zählt beim Host nicht")
+					break
+			else:
+				_leg(0.55 if lagen.size() % 4 < 2 else 0.6)
 		_host(0.1)
 		if phase == "kippt":
 			break
