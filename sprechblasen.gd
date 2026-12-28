@@ -20,6 +20,7 @@ var main: Node
 var flaeche: Control
 var kiste := StyleBoxFlat.new()
 var takt := 0.0
+var brabbeln: Node            # Update 217: die Stimmen dazu
 var an := {}                  # Label3D -> {a: Deckung, zu: soll weg, i: Platz, v: Versatz, r: Kasten, s: Spitze, tp, key, g, gr}
 var schilder: Array = []      # Label3D in der Nähe, die frei bleiben sollen
 var schild_t := 0.0
@@ -52,6 +53,9 @@ func _ready() -> void:
 	kiste.set_corner_radius_all(14)
 	kiste.shadow_color = Color(0, 0, 0, 0.3)
 	kiste.shadow_size = 5
+	brabbeln = preload("res://brabbeln.gd").new()
+	brabbeln.main = main
+	add_child(brabbeln)
 	set_process(DisplayServer.get_name() != "headless")
 
 
@@ -66,6 +70,7 @@ func _process(delta: float) -> void:
 	if takt <= 0.0:
 		takt = TAKT
 		_suchen(cam)
+		brabbeln.takt()
 	schild_t -= TAKT if takt == TAKT else 0.0
 	if an.is_empty() and not (main.hud2 and main.hud2.pill and main.hud2.pill.visible):
 		return
@@ -101,6 +106,8 @@ func _suchen(cam: Camera3D) -> void:
 			an[b] = {"a": 0.0, "i": 0, "v": Vector2.INF, "key": "", "r": Rect2()}
 	for b in an:
 		an[b].zu = not soll.has(b)
+		if not an[b].zu:
+			brabbeln.neu(b, b.global_position.distance_to(cam.global_position))
 
 
 ## Steht eine Wand oder ein Stamm dazwischen? Was dicht vor der Figur ist, zählt nicht: das ist meist sie selbst
@@ -340,7 +347,7 @@ func selbsttest() -> Array:
 	legen(eine, [[bild, HART]], bild)
 	if eine[0].r.has_area():
 		f.append("sprechblase unter der Anzeige")
-	return f
+	return f + brabbeln.selbsttest()
 
 
 # ================================================================ Kontrollbilder (--sprechblasen)

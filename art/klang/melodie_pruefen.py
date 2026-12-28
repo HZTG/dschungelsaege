@@ -43,12 +43,15 @@ def spiel_melodien():
         for k in "SRB":
             if k in l:
                 out["Band: %s, Teil %s" % (l["t"], k)] = [m for _, m, _ in lieder.melodie(l[k][1], l)[0]]
+    import waldmusik
+    for name, l in waldmusik.STUECKE.items():
+        out["Waldmusik %s" % name] = [m for _, m, _ in lieder.melodie(l["mel"], l)[0]]
     n = {}
     exec(open(os.path.join(G, "art", "musikanten.py"), encoding="utf-8").read().split("def huelle")[0].replace("import numpy as np", ""), {"__file__": os.path.join(G, "art", "musikanten.py")}, n)
     for z, (inst, bpm, gr, le, takt, akk, a1, a2, b) in n["LIEDER"].items():
         out["Musikant Zone %d" % z] = [m for m in (_deg(q, gr, le) for q in " ".join([a1, a2, b, a2]).split() if q != "|") if m is not None]
     wz = open(os.path.join(G, "waldzonen.gd"), encoding="utf-8").read()
-    skala = {k: eval(v) for k, v in re.findall(r"const (DUR|MOLL|MYST|HELL) := (\[.*?\])", wz)}
+    skala = {k: eval(v) for k, v in re.findall(r"(?:const|static var) (DUR|MOLL|MYST|HELL) := (\[.*?\])", wz)}
     for z, s, m in re.findall(r'(\d+): \[[\d.]+, (DUR|MOLL|MYST|HELL), \d+, "\w+", "([\d-]+)"\]', wz):
         out["Waldlied Zone %s" % z] = [skala[s][int(c) % 5] + 12 * (int(c) // 5) for c in m if c != "-"]
     namen = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}

@@ -431,7 +431,7 @@ class Turm extends "res://ecken_neu.gd":
 class Karussell extends "res://ecken_neu.gd":
 	const WO := Vector3(0, 0, 0.8)
 	const VMAX := 1.1
-	const LIED := [0, 4, 7, 12, 11, 7, 4, 2, 5, 9, 12, 14, 12, 9, 7, 5]
+	const LIED := [7, 0, 9, 4, 12, 7, 11, 2, 9, 5, 14, 9, 7, 11, 4, 2]
 	var pilz: Node3D
 	var v := 0.0
 	var w := 0.0
