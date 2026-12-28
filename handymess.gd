@@ -741,6 +741,16 @@ func _wer_rechnet(wo: String) -> void:
 			kleine[k].call()
 		teile[k] = (Time.get_ticks_usec() - t) / 20
 	print("MESSHUD ", wo, " ", _oben(teile, 40))
+	var ziele := {}  # wer macht die Suche nach dem Ziel teuer?
+	var pos: Vector3 = main.local_player.global_position
+	for fn in ["_werkzeug", "_stationen", "_plaetze", "_camp", "_baum", "_spass", "rechnen"]:
+		ziele["raten" + fn] = roundi(_dauer(main.raten.call.bind(fn)) * 1000.0)
+	for fn in ["_zustand", "_sammeln", "_kandidaten", "suche"]:
+		ziele[fn] = roundi(_dauer(main.interact.callv.bind(fn, [pos] if fn != "suche" else [])) * 1000.0)
+	for m in main._blick_module():
+		if m and m.has_method("target"):
+			ziele[m.get_script().resource_path.get_file()] = roundi(_dauer(m.target.bind(pos)) * 1000.0)
+	print("MESSZIEL ", wo, " ", _oben(ziele, 30))
 	var summe := 0
 	for k in je:
 		summe += je[k]
