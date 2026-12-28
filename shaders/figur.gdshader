@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 // Runde 218: ein Stoff für die ganze Figur (figurbau.gd). Jedes Gelenk ist ein Netz mit einer Fläche, egal was man anhat.
-// COLOR = Farbe (sRGB), COLOR.a = Höhe für "oben hell, unten dunkler". CUSTOM0 = zweite Farbe, .a = Muster-Feld / 255.
+// COLOR = Farbe (sRGB), COLOR.a = Höhe für "oben hell, unten dunkler". CUSTOM0 = zweite Farbe, .a = Muster-Feld.
 // UV.x = Körnung-Feld, UV.y = wie locker der Umhang hier hängt (0 = fest).
 uniform sampler2DArray kacheln : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float wehen = 0.0;   // 0 steht .. 1 rennt
@@ -37,7 +37,7 @@ void fragment() {
 	vec3 a = abs(nor);
 	vec2 p = a.y > a.x && a.y > a.z ? ort.xz : (a.x > a.z ? ort.zy : ort.xy);
 	vec3 farbe = COLOR.rgb;
-	float m = floor(zwei.a * 255.0 + 0.5);
+	float m = floor(zwei.a + 0.5);
 	if (m > 0.0) {
 		vec3 t = texture(kacheln, vec3(p.x, -p.y, m)).rgb;
 		farbe = mix(farbe, zwei.rgb, t.r);

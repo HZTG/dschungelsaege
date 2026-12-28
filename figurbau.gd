@@ -214,7 +214,7 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			var lang: bool = L.AERMEL.ja[ja] == 0 or L.AERMEL.ob[ob] == 0
 			if not lang:
 				dazu.call("Haut")
-				if a.get("tat", "") != "":
+				if not str(a.get("tat", "")).is_empty():
 					l.append(["#tat", Color.WHITE, Color.WHITE, 0, ""])
 			dazu.call("Hand", hf if not hf.is_empty() else [Color.WHITE, Color.WHITE, 0], "handschuh" if not hf.is_empty() else "")
 			if not hf.is_empty() and not lang:
@@ -304,7 +304,7 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	var ps := PackedVector3Array()
 	var ns := PackedVector3Array()
 	var cs := PackedColorArray()
-	var c2 := PackedByteArray()
+	var c2 := PackedFloat32Array()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var lo: float = HOEHE[teil][0]
@@ -355,7 +355,7 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 			var ab := ps.size()
 			var pv: PackedVector3Array = fl[0]
 			var nv: PackedVector3Array = fl[1]
-			var z8 := [int(zwei.r8), int(zwei.g8), int(zwei.b8), mu]
+			var z8 := [zwei.r, zwei.g, zwei.b, float(mu)]
 			for i in pv.size():
 				var p := pv[i] if ohne else tr * pv[i]
 				if saum > 0.0:
@@ -406,7 +406,8 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	arr[Mesh.ARRAY_CUSTOM0] = c2
 	arr[Mesh.ARRAY_INDEX] = ix
 	var me := ArrayMesh.new()
-	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	# Kommazahlen, nicht RGBA8: von dem liest der Compatibility-Renderer nur die erste Zahl
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	me.surface_set_material(0, stoff())
 	me.set_meta("mix", true)  # main.mix_mesh lässt es in Ruhe
 	if teil == "Torso" and L.wert(a, "um") > 0:
@@ -437,7 +438,7 @@ static func muetze(main: Node, a: Dictionary) -> ArrayMesh:
 
 
 ## Tattoo als kleine Flächen auf dem Unterarm (vorher ein eigenes Bild mit eigenem Stoff je Arm)
-static func _tattoo(zeilen: Array, farbe: Color, se: float, ps: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray, c2: PackedByteArray, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
+static func _tattoo(zeilen: Array, farbe: Color, se: float, ps: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray, c2: PackedFloat32Array, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
 	const P := 0.0125
 	for y in zeilen.size():
 		var z: String = zeilen[y]
@@ -456,7 +457,7 @@ static func _tattoo(zeilen: Array, farbe: Color, se: float, ps: PackedVector3Arr
 				ps.append(Vector3(se * (0.012 + r * 0.924 + 0.005), py, -0.02 - se * (e[0] - 5) * P))
 				ns.append(Vector3(se, 0, 0))
 				cs.append(Color(farbe.r, farbe.g, farbe.b, 0.6))
-				c2.append_array([255, 255, 255, 0])
+				c2.append_array([1.0, 1.0, 1.0, 0.0])
 				uv.append(Vector2.ZERO)
 			ix.append_array([ab, ab + 1, ab + 2, ab, ab + 2, ab + 3])
 			x = ende

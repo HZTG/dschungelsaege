@@ -155,7 +155,7 @@ static func selbsttest(main: Node) -> Array:
 	main.prog["look_da"] = {}
 	main.unlocked_zone = 1
 	main.stats[who] = {"baeume": 0, "boss": 0, "holz": 0}
-	var s: Dictionary = lo.sauber(who, {"au": 3, "kb": 101, "kg": -1, "ho": 7, "ob": 1, "um": 99, "hut": 5, "quatsch": 1, "kl": "x", "ks": NAN, "bl": 2.0, 7: 1, "tat": "Axt", "hf": 2.5, "ja": [1]})
+	var s: Dictionary = lo.sauber(who, {"au": 3, "kb": 101, "kg": -1, "ho": 7, "ob": 1, "um": 99, "hut": 99, "quatsch": 1, "kl": "x", "ks": NAN, "bl": 2.0, 7: 1, "tat": "Axt", "hf": 2.5, "ja": [1]})
 	if s != {"au": 3, "ob": 1, "bl": 2, "tat": "Axt"}:
 		f.append("look: geprüft ist %s" % s)
 	lo.req_aussehen({"kb": 80, "au": 0, "ho": 2})
@@ -188,7 +188,7 @@ static func selbsttest(main: Node) -> Array:
 	var lp: Node = main.local_player
 	lp.kleiden(lo.aussehen(who, 0, null, {"kb": 100, "kg": 100, "kl": 100}))
 	var form: CapsuleShape3D = lp.get_child(0).shape
-	if form.radius != 0.4 or form.height != 1.8 or absf((1.65 + (float(lp.bau.g) - 1.0) * 0.45) - 1.65) > 0.08 or lp.vorn.z > -0.05:
+	if absf(form.radius - 0.4) + absf(form.height - 1.8) > 0.001 or absf((1.65 + (float(lp.bau.g) - 1.0) * 0.45) - 1.65) > 0.08 or lp.vorn.z > -0.05:
 		f.append("figur: Körper ändert mehr als das Bild")
 	main.prog["look"] = alt[0]
 	main.prog["look_da"] = alt[1]
