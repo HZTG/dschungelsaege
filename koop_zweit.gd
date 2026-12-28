@@ -35,18 +35,23 @@ func _weg(m: Node) -> String:
 	return str(main.get_path_to(m))
 
 
-## Beide drücken n mal im selben Moment
+## Beide drücken n mal im selben Moment. Der nächste Griff kommt erst, wenn der Host jeden gezählt hat und die Griffsperre (fernort.req_tat) vorbei ist:
+## nach fester Zeit schluckte sie bei stockendem Netz manchmal einen. Nach 2 s geht es trotzdem weiter, dann ist der Ort schon fertig
 func _zugleich(wer: Array, m: Node, n: int) -> void:
 	for i in n:
+		var ab := Time.get_ticks_msec()
 		for g in wer:
 			los.rpc_id(g, _weg(m), "req_tat", [0], Vector3.INF)
-		await _warte(0.4)
+		while Time.get_ticks_msec() - ab < 2000 and not wer.all(func(g): return int(m.ms.get(g, -1)) >= ab):
+			await _warte(0.05)
+		await _warte(0.3)
 
 
 func _hin(wer: Array, m: Node, l: Vector3) -> void:
 	await _bis("%s steht" % m.name_da, func(): return m.node.visible, 30.0)
 	for g in wer:
 		await _sieht(g, "main.local_player.set(\"global_position\", %s)" % var_to_str(m.wo(l + Vector3(0, 0.3, 0))))
+	await _bis("alle stehen bei %s" % m.name_da, func(): return wer.all(func(g): return m.spieler_nah(g, m.radius)), 20.0)
 	await _warte(1.5)
 
 
