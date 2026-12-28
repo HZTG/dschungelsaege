@@ -13,7 +13,7 @@ func messen() -> void:
 	if "--formen" in OS.get_cmdline_user_args():
 		await _formen()
 		return
-	if "--ladetest" in OS.get_cmdline_user_args():
+	if "--ladetest" in OS.get_cmdline_user_args():  # mit --messort=laden,camp_anfang danach noch messen, mit den Netzen vom Ladebild wie im echten Spiel
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
@@ -32,7 +32,8 @@ func messen() -> void:
 			t2 = Time.get_ticks_usec()
 			main.notify("Probe %s" % typ)
 			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
-		return
+		if not OS.get_cmdline_user_args().any(func(a): return a.begins_with("--messort=")):
+			return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
