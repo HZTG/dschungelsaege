@@ -1206,7 +1206,7 @@ func tool_dmg_fuer(peer: int) -> float:
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
-## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
+## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Die allererste und die Kristallaxt haben drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
 const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
@@ -1217,14 +1217,14 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 func tool_ziel(l: int) -> int:
 	var r := l % 5
 	if r == 0:
-		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+		return l + (1 if l < 5 or l == 15 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner. Runde 212: Kristallaxt wieder zwei (AXT_MITTE)
 	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 or l == 15 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -1450,6 +1450,22 @@ const UP_PER_ZONE := 3  # Update 49: 25 Zonen x 3 = gleich viele Stufen wie frue
 
 func up_cap() -> int:
 	return UP_PER_ZONE * unlocked_zone
+
+
+## Runde 212: In Zone 4 und 5 kam alles für die Axt in der ersten Minute, danach 40 Minuten nichts. Darum geht in der Mitte der Zone ein Schritt mehr:
+## Bartaxt veredeln (13) und Kristallaxt schleifen (16)
+const AXT_MITTE := [4, 5]
+
+
+func axt_cap() -> int:
+	return up_cap() + (1 if unlocked_zone in AXT_MITTE and baustellen.zonen_teil(unlocked_zone) >= 0.5 else 0)
+
+
+## "" = der nächste Schritt der Axt passt in diese Zone
+func axt_zu() -> String:
+	if tool_ziel(tool_level) <= axt_cap():
+		return ""
+	return "Das kommt bald. Fällt erst noch ein paar Bäume." if unlocked_zone in AXT_MITTE and tool_ziel(tool_level) == up_cap() + 1 else "Für diese Zone fertig. In der nächsten Zone geht es weiter."
 
 
 func mill_price() -> float:
@@ -6001,7 +6017,7 @@ func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
-	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+	elif axt_zu() == "" or not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
@@ -7956,8 +7972,8 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
-			if tool_ziel(tool_level) > up_cap():  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
-				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
+			if axt_zu() != "":  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
+				_tell(sender, axt_zu())
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
 				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
@@ -11569,6 +11585,27 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
+		var axt212 := [unlocked_zone, tool_level, prog.get("lvl", 0), prog.get("xp", 0.0), season, baustellen.alle]  # Runde 212: AXT_MITTE
+		season = 1
+		baustellen.alle = false
+		prog["xp"] = 0.0
+		for fall in [[4, 10, 13], [5, 15, 16]]:
+			unlocked_zone = fall[0]
+			tool_level = fall[1]
+			prog["lvl"] = lvl_fuer_zone(fall[0])
+			var zu212 := axt_zu()
+			prog["lvl"] = lvl_fuer_zone(fall[0] + 1)
+			if not zu212.begins_with("Das kommt bald") or axt_zu() != "" or tool_ziel(tool_level) != fall[2]:
+				fails.append("axt mitte %s '%s' '%s'" % [fall, zu212, axt_zu()])
+			tool_level = fall[2]
+			if axt_zu() == "":
+				fails.append("axt mitte %s: noch ein Schritt" % [fall])
+		unlocked_zone = axt212[0]
+		tool_level = axt212[1]
+		prog["lvl"] = axt212[2]
+		prog["xp"] = axt212[3]
+		season = axt212[4]
+		baustellen.alle = axt212[5]
 		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
 		var sp88: Vector3 = _player(1).position
 		tool_level = sbau.STUFE - 1
@@ -21265,7 +21302,7 @@ func _cap_levels() -> void:
 	var cap := up_cap()
 	var refund := 0.0
 	var cut := []
-	if tool_level > cap:
+	if tool_level > cap + (1 if unlocked_zone in AXT_MITTE else 0):
 		for l in range(cap, tool_level):
 			refund += 90.0 * pow(1.62, l)
 		cut.append("Werkzeug %d → %d" % [tool_level + 1, cap + 1])

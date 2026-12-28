@@ -530,7 +530,7 @@ func _kaufstand() -> Dictionary:
 func _optionen() -> Array:
 	var o: Array = []
 	var cap: int = main.up_cap()
-	if main.tool_ziel(main.tool_level) <= cap and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
+	if main.axt_zu() == "" and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
 		if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 			var s: Dictionary = main.prog.get("saege", {})
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)
