@@ -84,7 +84,8 @@ func bauen(bg: Control) -> void:
 	spalte.position = Vector2(0, 216 if m.mobile else 412)
 	spalte.custom_minimum_size = Vector2(breit, 0)
 	spalte.add_theme_constant_override("separation", 10 if m.mobile else 12)
-	spalte.sort_children.connect(seile.queue_redraw)
+	spalte.sort_children.connect(_einpassen)
+	bg.resized.connect(_einpassen)
 	haengt.add_child(spalte)
 	# Der eine große Knopf: hier geht es weiter, darunter steht, wo
 	weiter = _brett(spalte, "Weiterspielen", 34 if m.mobile else 38, 112 if m.mobile else 122, "los", func(): m._host(true))
@@ -333,6 +334,12 @@ static func seil_malen(c: CanvasItem, a: Vector2, b: Vector2) -> void:
 		striche.append_array([Vector2(a.x - 3.5, y + 5.0), Vector2(a.x + 3.5, y)])
 		y += 8.0
 	c.draw_multiline(striche, Color(0.42, 0.27, 0.12), 2.0)
+
+
+## Große Schrift oder flaches Fenster: Schild und Bretter schrumpfen zusammen, damit das unterste Brett immer im Bild hängt
+func _einpassen() -> void:
+	seile.queue_redraw()
+	haengt.scale = Vector2.ONE * minf(1.0, (main.ui_root.size.y - 44.0) / (spalte.position.y + spalte.get_combined_minimum_size().y))
 
 
 func _seile_malen() -> void:
