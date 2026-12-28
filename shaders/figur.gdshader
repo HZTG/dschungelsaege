@@ -5,6 +5,7 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 // UV.x = Körnung-Feld, UV.y = wie locker der Umhang hier hängt (0 = fest).
 uniform sampler2DArray kacheln : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float wehen = 0.0;   // 0 steht .. 1 rennt
+uniform vec4 beize : source_color = vec4(0.0);   // Holztafel (mitspieler.gd): so viel Holzfarbe liegt darüber, dazu überall Maserung
 uniform float lupf = 0.0;    // 1 = sitzt oder reitet: der Umhang liegt hinten auf
 
 const vec3 OBEN = vec3(1.0, 0.97, 0.9);
@@ -42,6 +43,7 @@ void fragment() {
 		farbe = mix(farbe, zwei.rgb, t.r);
 		farbe = mix(farbe, vec3(1.0), t.g * 0.35) * (1.0 - t.b * 0.4);
 	}
-	ALBEDO = farbe * texture(kacheln, vec3(p.x * 0.5, -p.y * 0.5, floor(feld + 0.5))).rgb * mix(UNTEN, OBEN, smoothstep(0.0, 1.0, COLOR.a));
+	farbe = mix(farbe, beize.rgb, beize.a);
+	ALBEDO = farbe * texture(kacheln, vec3(p.x * 0.5, -p.y * 0.5, beize.a > 0.0 ? 7.0 : floor(feld + 0.5))).rgb * mix(UNTEN, OBEN, smoothstep(0.0, 1.0, COLOR.a));
 	ROUGHNESS = 1.0;
 }

@@ -933,8 +933,9 @@ func arme(p: Node) -> bool:
 		var h: Array = fk.klangholz.haende(fk.klangholz.AB + w - BN.HOLZ, stoss.find(stoss.max()) * 2, maxf(li, re))
 		l = h[0]
 		r = h[1]
-	p.arm_l.quaternion = Quaternion(Vector3.DOWN, (l - p.arm_l.position).normalized())
-	p.arm_r.quaternion = Quaternion(Vector3.DOWN, (r - p.arm_r.position).normalized())
+	alt.position = p.vorn
+	p.arm_zu(p.arm_l, l)
+	p.arm_zu(p.arm_r, r)
 	return true
 
 

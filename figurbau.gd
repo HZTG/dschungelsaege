@@ -45,8 +45,8 @@ static func rumpf(p: Vector3, k: Dictionary) -> Vector3:
 
 
 ## So weit kommt der Bauch gegenüber dem normalen Körper nach vorn (Instrumente, Tragetuch): Versatz im Figur-Raum
-static func vorn(k: Dictionary, y := 0.86) -> Vector3:
-	return Vector3(0, 0, minf(0.0, rumpf(Vector3(0, y, -0.27), k).z + 0.27))
+static func vorn(k: Dictionary) -> Vector3:
+	return Vector3(0, 0.1 * maxf(0.0, k.b), minf(0.0, rumpf(Vector3(0, 0.95, -0.27), k).z + 0.27))
 
 
 ## Was unter einer Jacke steckt (Taschen, Latz, Knöpfe), wird platt gedrückt; die Reihenfolge der Schichten bleibt. saum = Unterkante der Jacke
@@ -182,6 +182,12 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			if hl > 0:
 				dazu.call("Ha%d" % hl, _paar(a, "hl"), "weiter" if ja > 0 else ("kragen" if um > 0 else ""))
 		"Head":
+			var muetze := func():
+				var mf: int = L.wert(a, "mf")
+				dazu.call("Muetze", [L.FARBEN[mf][1] if mf > 0 else a.get("sk_hut", Color(0.25, 0.25, 0.3)), Color(0.92, 0.9, 0.85), 0], "hoch")
+			if a.has("nur_muetze"):
+				muetze.call()
+				return l
 			dazu.call("Haut")
 			dazu.call("Wange0")
 			dazu.call("Auge%d" % L.wert(a, "au"))
@@ -201,8 +207,7 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			if bs < 6:
 				dazu.call("Bart%d" % bs)
 			if hut == -1 and not a.get("narr", false):
-				var mf: int = L.wert(a, "mf")
-				dazu.call("Muetze", [L.FARBEN[mf][1] if mf > 0 else a.get("sk_hut", Color(0.25, 0.25, 0.3)), Color(0.92, 0.9, 0.85), 0], "hoch")
+				muetze.call()
 		"ArmL", "ArmR":
 			var handschuh: int = int(a.get("hand", -1))
 			var hf := [a.hand_f, a.hand_f, 0] if handschuh >= 0 and a.has("hand_f") else []
@@ -290,7 +295,6 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	var iris: Color = L.IRIS[L.wert(a, "af")][1]
 	var gurt: Color = a.get("gurt_f", Color(0.38, 0.2, 0.08))
 	var extra: Array = a.get("extra", []).filter(func(e): return e.teil == teil)   # Hut, langer Bart, Kapitel-Stücke
-	var weiss: bool = a.get("alt", false)
 	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [teil, liste, haut, haar if teil == "Head" else "", iris if teil == "Head" else "", gurt if teil == "Torso" else "", a.get("tat", "") if teil.begins_with("Arm") else "", extra.map(func(e): return e.key), [k.b, k.s, k.l]]
 	if _netze.has(key):
 		var da: ArrayMesh = _netze[key]
@@ -382,8 +386,8 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 				c2.append_array(z8)
 			for i in fl[2]:
 				ix.append(ab + i)
-	if k.b != 0.0 or k.s != 0.0 or k.l != 0.0:
-		var jacke: bool = L.wert(a, "ja") > 0
+	var jacke: bool = L.wert(a, "ja") > 0
+	if k.b != 0.0 or k.s != 0.0 or k.l != 0.0 or jacke and teil == "Head":
 		ps = _formen(teil, ps, k, 0.045 if jacke else 0.0)
 		for i in range(0, ix.size(), 3):  # Kanten bleiben Kanten: jede Fläche bekommt ihre neue Richtung
 			var a0 := ps[ix[i]]
@@ -411,6 +415,25 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	while _netze.size() > MERKEN:
 		_netze.erase(_netze.keys()[0])
 	return me
+
+
+## Für die Hände in der Ich-Sicht: [Ärmel, Ärmel zweite Farbe, Hand, Härchen am Arm]
+static func armfarben(a: Dictionary) -> Array:
+	var haut: Color = L.HAUT[L.wert(a, "hf")][1]
+	var hand: Color = a.hand_f if int(a.get("hand", -1)) >= 0 and a.has("hand_f") else haut
+	var st: Array = _paar(a, "ja") if L.AERMEL.ja[L.wert(a, "ja")] == 0 else _paar(a, "ob")
+	if L.AERMEL.ja[L.wert(a, "ja")] != 0 and L.AERMEL.ob[L.wert(a, "ob")] == 2:
+		st = [haut, haut]
+	return [st[0], st[1] if st.size() > 2 and int(st[2]) > 0 else (st[0] as Color).darkened(0.25) if st.size() > 2 else haut, hand, hand if hand != haut else haarfarbe(a)]
+
+
+## Die Wollmütze allein (quatsch.gd: geklauter Hut)
+static func muetze(main: Node, a: Dictionary) -> ArrayMesh:
+	var b := a.duplicate()
+	b["nur_muetze"] = true
+	b["hut"] = -1
+	b.erase("extra")
+	return _netz(main, b, "Head", {"b": 0.0, "s": 0.0, "l": 0.0})
 
 
 ## Tattoo als kleine Flächen auf dem Unterarm (vorher ein eigenes Bild mit eigenem Stoff je Arm)

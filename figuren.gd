@@ -9,7 +9,9 @@ const BAND := "res://models/band2.glb"
 static var _mats := {}
 
 
-static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, ry := 0.0, skin := 0, hut := "") -> Dictionary:
+static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, ry := 0.0, skin := 0, hut := "", look := {}) -> Dictionary:
+	if art == "holz" and not look.is_empty():   # Runde 218: ein Spieler, so wie er gerade aussieht (main.look.aussehen)
+		return preload("res://figurbau.gd").bauen(main, parent, look, pos, ry)
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = ry

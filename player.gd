@@ -99,10 +99,15 @@ var skin := -1
 var first_person := false
 var lamp: OmniLight3D
 var crown: Node3D
-var shirt_mat: StandardMaterial3D
-var hat_mat: StandardMaterial3D
-var beard_mat: StandardMaterial3D   # v31: Bartfarbe je Look
-var beard2_mat: StandardMaterial3D
+const BAU := preload("res://figurbau.gd")   # Runde 218: Gesicht, Körper, Kleidung
+var aussehen := {}            # look.aussehen: was diese Figur gerade anhat
+var bau := {"b": 0.0, "s": 0.0, "l": 0.0, "g": 1.0}   # Körperbau (figurbau.koerper). Nur fürs Bild, Trefferbox und Tempo sind für alle gleich
+var bau_key := ""
+var netz_mi := {}             # Gelenk -> MeshInstance3D
+var sitz_y := 0.0             # so viel tiefer oder höher sitzt dieser Körper
+var vorn := Vector3.ZERO      # so weit schiebt der Bauch ein Instrument nach vorn
+var umhang: ShaderMaterial    # nur mit Umhang: eigener Stoff, der weht
+var weht := 0.0
 var head: Node3D
 var idle_t := 0.0             # v31: so lange steht die Figur schon still
 var idle_kind := ""
@@ -179,58 +184,17 @@ func _ready() -> void:
 
 	model = Node3D.new()
 	add_child(model)
-	shirt_mat = StandardMaterial3D.new()
-	shirt_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shirt_mat.uv1_scale = Vector3(4, 4, 4)  # Update 130: Karo 25 cm, 16 Pixel pro Meter
-	shirt_mat.uv1_triplanar = true
-	shirt_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	var skin_c := Color(0.98, 0.78, 0.62)
-
-	# Blender-Modell (art/holzfaeller.py): jedes Teil hat seinen Ursprung am Gelenk
-	hat_mat = StandardMaterial3D.new()
-	hat_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	# Gelenke. Die sechs Netze kommen aus figurbau.gd (kleiden), jedes hat seinen Ursprung am Gelenk
 	leg_l = _limb(Vector3(-0.17, 0.55, 0))
 	leg_r = _limb(Vector3(0.17, 0.55, 0))
 	arm_l = _limb(Vector3(-0.4, 1.12, 0))
 	arm_r = _limb(Vector3(0.4, 1.12, 0))
 	head = _limb(Vector3(0, 1.5, 0))
-	beard_mat = StandardMaterial3D.new()
-	beard_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	beard2_mat = StandardMaterial3D.new()
-	beard2_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	var src: Node3D = (load("res://models/holzfaeller.glb") as PackedScene).instantiate()
-	for pair in [["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head], ["Torso", model]]:
-		var mi: MeshInstance3D = src.get_node(pair[0])
-		src.remove_child(mi)
-		pair[1].add_child(mi)
-		mi.transform = Transform3D.IDENTITY
-		main.mix_mesh(mi.mesh)  # Update 130: Grafik-Mix, oben hell, unten dunkler
-		for si in mi.mesh.get_surface_count():
-			var sm := mi.mesh.surface_get_material(si) as StandardMaterial3D
-			if sm.resource_name == "Shirt":
-				mi.set_surface_override_material(si, shirt_mat)
-			elif sm.resource_name == "Hat":
-				mi.set_surface_override_material(si, hat_mat)
-			elif sm.resource_name == "Beard":
-				mi.set_surface_override_material(si, beard_mat)
-			elif sm.resource_name == "BeardLight":
-				mi.set_surface_override_material(si, beard2_mat)
-			elif not sm.has_meta("mix"):  # Haut, Jeans, Stiefel bekommen jetzt auch ihre Kachel (vorher gar keine)
-				sm.set_meta("mix", true)
-				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-				sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-				main.pixelize_mat(sm, 0.5)
-				main._detail_tex(sm)
-	src.free()
-	for m in [shirt_mat, hat_mat, beard_mat, beard2_mat]:
-		m.vertex_color_use_as_albedo = true
-		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	for pr in [[hat_mat, "stoff"], [beard_mat, "haar"], [beard2_mat, "haar"]]:
-		pr[0].albedo_texture = load("res://textures/mix_%s.png" % pr[1])
-		pr[0].texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		pr[0].uv1_triplanar = true
-		pr[0].uv1_scale = Vector3.ONE * 0.5
+	for t in [["Torso", model], ["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head]]:
+		var mi := MeshInstance3D.new()
+		mi.name = t[0]
+		t[1].add_child(mi)
+		netz_mi[t[0]] = mi
 	arm_l.rotation.z = -0.15
 	arm_r.rotation.z = 0.15
 
@@ -441,21 +405,61 @@ func _apply_skin(i: int) -> void:
 	if i == skin:
 		return
 	skin = i
-	var sk: Dictionary = main.SKINS[i]
-	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)  # Karomuster
-	for x in 4:
-		for y in 4:
-			var c: Color = sk.a
-			if x == 0 or y == 0:
-				c = sk.b
-			if x == 0 and y == 0:
-				c = sk.a.lerp(Color.WHITE, 0.3)
-			img.set_pixel(x, y, c)
-	shirt_mat.albedo_texture = ImageTexture.create_from_image(img)
-	hat_mat.albedo_color = sk.hat
-	var bc: Color = sk.get("beard", Color(0.42, 0.18, 0.06))
-	beard_mat.albedo_color = bc
-	beard2_mat.albedo_color = bc.lightened(0.18)
+	kleiden(main.look.aussehen(player_name, i, self) if main.look else BAU.mit_skin(main, {}, i))
+
+
+## Aussehen anziehen (look.gd): neue Netze, Gelenke und alles, was am Körper hängt, an die richtige Stelle
+func kleiden(a: Dictionary) -> void:
+	aussehen = a
+	var me := BAU.netze(main, a)
+	for t in netz_mi:
+		netz_mi[t].mesh = me[t]
+	if BAU.L.wert(a, "um") > 0:
+		if umhang == null:
+			umhang = BAU.stoff().duplicate()
+		netz_mi.Torso.material_override = umhang
+	elif umhang:
+		umhang = null
+		netz_mi.Torso.material_override = null
+	var k := BAU.koerper(a)
+	if str(k) == bau_key:
+		return
+	bau_key = str(k)
+	bau = k
+	var ge := BAU.gelenke(k)
+	leg_l.position = ge.LegL
+	leg_r.position = ge.LegR
+	arm_l.position = ge.ArmL
+	arm_r.position = ge.ArmR
+	tool_pivot.position = BAU.hand(k, 1.0)
+	weapon_pivot.position = BAU.hand(k, -1.0)
+	sitz_y = BAU.sitz(k)
+	vorn = BAU.vorn(k)
+	crown.position.y = 2.3 * float(k.g)
+	name_label.get_parent().position.y = maxf(2.85, 2.85 * float(k.g))
+	for n in model.find_children("*", "Node3D", true, false):
+		if n.has_meta("rumpf_ort"):
+			n.position = BAU.rumpf(n.get_meta("rumpf_ort"), k)
+	if pivot and is_local():
+		pivot.position.y = auge_y() + ritt_y()
+
+
+## Etwas an den Rumpf hängen (Abzeichen, Tragetuch, Beutel): ort = Platz am normalen Körper, bei jedem Körperbau sitzt es richtig
+func am_rumpf(n: Node3D, ort: Vector3) -> void:
+	n.set_meta("rumpf_ort", ort)
+	n.position = BAU.rumpf(ort, bau)
+
+
+## Arm auf einen Punkt vor dem normalen Bauch richten. Bei dickem Bauch rückt der Punkt mit nach vorn, der Arm wird etwas länger
+func arm_zu(arm: Node3D, ziel: Vector3) -> void:
+	var w := ziel + vorn - arm.position
+	arm.quaternion = Quaternion(Vector3.DOWN, w.normalized())
+	arm.scale.y = clampf(w.length() / maxf(0.2, (ziel - Vector3(signf(arm.position.x) * 0.4, 1.12, 0)).length()), 1.0, 1.4)
+
+
+## Augenhöhe ohne Reittier: große Leute schauen in der Ich-Sicht nur ein paar Zentimeter höher
+func auge_y() -> float:
+	return 1.65 + (float(bau.g) - 1.0) * 0.45 if first_person else 2.0
 
 
 ## Handy: Kamera schräg von oben (an) oder ganz normal wie am PC
@@ -506,7 +510,7 @@ func toggle_view() -> void:
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
-	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	pivot.position.y = auge_y() + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
 	cam.fov = sichtfeld()
@@ -852,7 +856,6 @@ func _update_visuals(delta: float) -> void:
 		shown_weapon = wl
 		for i in weapons.size():
 			weapons[i].visible = i == wl
-	var ride_y := ritt_y()
 	_transport_visuals()
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
@@ -860,6 +863,10 @@ func _update_visuals(delta: float) -> void:
 	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
 	if _faehrt_mit():
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	var ride_y := grund_y() + (sitz_y if bank else 0.0)
+	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
+	arm_r.scale = Vector3.ONE
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -952,13 +959,13 @@ func _update_visuals(delta: float) -> void:
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0:  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	if bank:
 		leg_l.rotation.x = 1.25
 		leg_r.rotation.x = 1.25
 	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
 		arm_l.rotation.x = 1.2
 	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
-		model.position.y = -0.42
+		model.position.y = -0.42 + sitz_y
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -986,9 +993,14 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
-	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * float(bau.g) * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
+	if umhang:  # weht beim Rennen, liegt beim Sitzen auf. Mit Holz oder Gitarre auf dem Rücken bleibt er dicht am Körper
+		var frei: bool = n == 0 and not model.has_node("EigeneGitarre")
+		weht = lerpf(weht, clampf(moved / 9.0, 0.0, 1.0) if frei else 0.0, minf(1.0, delta * 5.0))
+		umhang.set_shader_parameter("wehen", weht)
+		umhang.set_shader_parameter("lupf", smoothstep(0.5, 1.2, minf(leg_l.rotation.x, leg_r.rotation.x)))
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
@@ -1052,7 +1064,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
 		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
-		model.position.y = ritt_y() + absf(sin(cheer_t * 10.0)) * 0.3
+		model.position.y = grund_y() + absf(sin(cheer_t * 10.0)) * 0.3
 		return
 	if schlaeft():
 		busy = false
@@ -1106,13 +1118,13 @@ func _idle_anim(delta: float, moved: float) -> void:
 			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
-			model.position.y = lerpf(model.position.y, -0.46, w)
+			model.position.y = lerpf(model.position.y, -0.46 + sitz_y, w)
 			arm_l.rotation.x = lerpf(arm_l.rotation.x, -0.55, w)
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55, w)
 			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.4, w)
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
 			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
-			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
+			model.scale.y = lerpf(model.scale.y, float(bau.g) * (1.0 + sin(idle_t * 1.8) * 0.012), w)
 			if schlaeft():  # der Kopf sinkt auf die Brust
 				hx = -0.6
 	if idle_kind != "sitzen":
@@ -1132,7 +1144,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25) * gr * form
+				model.scale = Vector3(1.25, 0.75, 1.25) * gr * float(bau.g) * form
 			air_t = 0.0
 
 
@@ -1245,7 +1257,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
-	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
+	pivot.position.y = (auge_y() + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
 	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
@@ -1757,6 +1769,11 @@ func ritt_y() -> float:
 	return RITT_Y[reittier] if riding else 0.0
 
 
+## Höhe der Figur: auf dem Reittier sitzt der Po bei jedem Körperbau auf dem Sattel
+func grund_y() -> float:
+	return ritt_y() + sitz_y if riding else 0.0
+
+
 ## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)
 func reit_tempo() -> float:
 	match reittier:
@@ -1777,7 +1794,7 @@ func toggle_ride() -> void:
 		return  # Update 165: als Affe oder winzig reitet man nicht
 	if riding:
 		riding = false
-		pivot.position.y = 1.65 if first_person else 2.0
+		pivot.position.y = auge_y()
 		main.play_sfx("pop", null, -4.0, 0.9)
 		return
 	var da := meine_reittiere()
@@ -1792,7 +1809,7 @@ func aufsitzen(was: String) -> void:
 		return
 	reittier = was
 	riding = true
-	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	pivot.position.y = auge_y() + ritt_y()
 	main.play_sfx("pop", null, -4.0, 0.6)
 	main.float_text(global_position + Vector3(0, 2.8, 0), {"kapi": "Hue, Kapi!", "strauss": "Festhalten!", "troedel": "Nur keine Eile."}[was], Color(1, 0.85, 0.4), 70)
 
@@ -1820,7 +1837,7 @@ func fire_hook() -> void:
 		main.notify_local("Zu weit weg für den Haken.")
 		return
 	riding = false
-	pivot.position.y = 1.65 if first_person else 2.0
+	pivot.position.y = auge_y()
 	hook_pos = hit.position
 	hook_t = HOOK_RANGE / HOOK_SPEED + 0.4
 	hook_cd = 1.2
