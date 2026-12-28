@@ -78,7 +78,7 @@ func schritt(delta: float, sperre: bool) -> void:
 			_los()
 		return
 	var takt: float = STIMMUNG[ist][0]
-	var i := int((pl.get_playback_position() + 0.03) / takt)
+	var i := int((pl.get_playback_position() + 0.03) / takt) % 16
 	if i != takt_i:  # Schichten kommen und gehen nur am Anfang eines Takts
 		if i < takt_i:
 			runde += 1
