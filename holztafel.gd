@@ -135,7 +135,7 @@ func _bauen() -> void:
 	schrift_fett = main.guistil._scharf(main.font_bold)
 	var th: Theme = main.guistil.stil_theme().duplicate()
 	th.default_font = schrift
-	for typ in ["Button", "SmallButton", "GhostButton", "TabButton"]:
+	for typ in main.guistil.KNOPF_ARTEN:
 		th.set_font("font", typ, schrift_fett)
 	wurzel.theme = th
 	main.ui_root.add_child(wurzel)
@@ -398,6 +398,7 @@ func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt := false) 
 	var b: Button = main._btn(parent, text, an, cb)
 	b.add_theme_font_size_override("font_size", 32 if haupt else 25)
 	b.custom_minimum_size = Vector2(0, 86 if haupt else 66)
+	b.theme_type_variation = "LosKnopf" if haupt else ""
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return b

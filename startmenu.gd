@@ -17,7 +17,7 @@ const BRETT_A := preload("res://ui/menue_brett_a.png")
 const BRETT_B := preload("res://ui/menue_brett_b.png")
 const BRETT_LOS := preload("res://ui/menue_brett_los.png")
 const ZEICHEN := {"los": preload("res://ui/menue_z_los.png"), "welten": preload("res://ui/menue_z_welten.png"), "freunde": preload("res://ui/menue_z_freunde.png"), "tasten": preload("res://ui/menue_z_tasten.png"),
-	"einst": preload("res://ui/menue_z_einst.png"), "update": preload("res://ui/menue_z_update.png"), "ende": preload("res://ui/menue_z_ende.png")}
+	"einst": preload("res://ui/menue_z_einst.png"), "update": preload("res://ui/menue_z_update.png"), "ende": preload("res://ui/menue_z_ende.png"), "haus": preload("res://ui/menue_z_haus.png"), "sichern": preload("res://ui/menue_z_sichern.png")}
 
 var main: Node
 var seite := ""
@@ -89,15 +89,7 @@ func bauen(bg: Control) -> void:
 	haengt.add_child(spalte)
 	# Der eine große Knopf: hier geht es weiter, darunter steht, wo
 	weiter = _brett(spalte, "Weiterspielen", 34 if m.mobile else 38, 112 if m.mobile else 122, "los", func(): m._host(true))
-	weiter_text = m._lbl(weiter, 18 if m.mobile else 19, Color(0.3, 0.15, 0.03))
-	weiter_text.add_theme_constant_override("outline_size", 0)
-	weiter_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	weiter_text.offset_left = weiter.get_meta("links")
-	weiter_text.offset_top = 62 if m.mobile else 68
-	weiter_text.offset_right = -30
-	weiter_text.clip_text = true
-	weiter_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	weiter_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weiter_text = unterzeile(weiter)
 	# Der Rest ist ruhiger. Am Handy zwei nebeneinander, sonst passen Schild und Knöpfe nicht aufs Bild
 	var rest: Container = spalte
 	if m.mobile:
@@ -173,7 +165,7 @@ func bauen(bg: Control) -> void:
 	tafel_titel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var zu := _knopf(tk, "✕", 40 if m.mobile else 26, 50, func(): zeig(""))
 	zu.custom_minimum_size.x = 50
-	zu.theme_type_variation = "GhostButton"
+	zu.theme_type_variation = "ZuKnopf"
 	tafel_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # lange Titel machten die Tafel am Handy bis an den Rand breit
 	var platz: Control = tv
 	if m.mobile:  # volle Höhe, und was nicht aufs Bild passt, rollt
@@ -276,6 +268,20 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	return b
 
 
+## Kleine Zeile unter der Schrift des großen Honigbretts
+func unterzeile(b: Button) -> Label:
+	var l: Label = main._lbl(b, 18 if main.mobile else 19, Color(0.3, 0.15, 0.03))
+	l.add_theme_constant_override("outline_size", 0)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_left = b.get_meta("links")
+	l.offset_top = b.custom_minimum_size.y * 0.555
+	l.offset_right = -30
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
 func _an(b: Button) -> bool:
 	return b.is_hovered() and not main.mobile or b.has_focus() and main.guistil.tastatur
 
@@ -307,7 +313,7 @@ func _brett_malen(b: Button, c: Control, tex: Texture2D) -> void:
 
 func _federn(b: Button, ziel: Vector2, dauer: float) -> void:
 	b.pivot_offset = Vector2(0, b.size.y * 0.5)
-	b.create_tween().tween_property(b, "scale", ziel, dauer).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	b.create_tween().set_ignore_time_scale().tween_property(b, "scale", ziel, dauer).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Maus oder Tastatur auf dem Brett: es schwingt ein Stück heraus und das Zeichen wippt
@@ -319,7 +325,7 @@ func _beruehrt(b: Button, an: bool) -> void:
 	if an:
 		main.play_sfx("holzblock", null, -21.0, randf_range(0.9, 1.05))
 		var z: Control = b.get_meta("zeichen")
-		var tw := z.create_tween()
+		var tw := z.create_tween().set_ignore_time_scale()  # auch in der Pause
 		tw.tween_property(z, "rotation", 0.16, 0.08)
 		tw.tween_property(z, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 

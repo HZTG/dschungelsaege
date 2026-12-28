@@ -21,9 +21,12 @@ const KACHEL_BREIT := 320.0    # drei davon passen dann nebeneinander
 var theme: Theme
 var _brett: StyleBoxTexture
 const LOOKS := preload("res://looks.gd")
+const HOLZ := preload("res://holzsb.gd")
+const KNOPF_ARTEN := ["Button", "SmallButton", "GhostButton", "TabButton", "AnKnopf", "AusKnopf", "LosKnopf", "KaufKnopf", "OffenKnopf"]
+const INK_KNOPF := Color(0.18, 0.08, 0.0)
 var look := 0
 var _plakette: StyleBoxFlat
-var _knoepfe := {}  # normal/hover/pressed -> StyleBoxFlat, die Farben kommen aus dem Look
+var _knoepfe := []  # [Brett, Rang, Zustand], die Farben kommen aus dem Look
 var umgebaut := false
 var fokus := StyleBoxFlat.new()   # Runde 212: Rahmen um den Knopf, auf dem man mit Pfeiltasten oder Controller steht
 var tastatur := false
@@ -52,7 +55,7 @@ func _umbauen() -> void:
 	schrift_fett = _scharf(m.font_bold)
 	var th := stil_theme().duplicate() as Theme
 	th.default_font = schrift
-	for typ in ["Button", "SmallButton", "GhostButton", "TabButton", "AnKnopf", "AusKnopf"]:
+	for typ in KNOPF_ARTEN:
 		th.set_font("font", typ, schrift_fett)
 	ov.theme = th
 	ov.set_meta("guistil", true)
@@ -197,6 +200,18 @@ func glaetten(n: Node, papier := false, glatt := -1) -> void:
 		glaetten(c, p, glatt)
 
 
+## Ein Hauptknopf je Fenster: gibt es genau eine Sache zu tun und nichts zu kaufen, ist ihr Knopf aus Honig. Sonst setzt ihn das Fenster selbst (LosKnopf)
+func hauptknopf(n: Node) -> void:
+	var frei: Array = []
+	for b: Button in n.find_children("*", "Button", true, false):
+		if b.theme_type_variation in ["LosKnopf", "KaufKnopf"] or b.has_meta("zeichen"):
+			return
+		if b.get_class() == "Button" and b.theme_type_variation == "" and not b.toggle_mode and b.text != "" and not b.has_theme_stylebox_override("normal"):
+			frei.append(b)
+	if frei.size() == 1:
+		frei[0].theme_type_variation = "LosKnopf"
+
+
 ## Ein schon eingesetztes Bild in ein Medaillon stecken (der Knoten bleibt derselbe)
 func _rahmen(t: TextureRect) -> void:
 	var gr := int(maxf(56.0, t.custom_minimum_size.x * 1.25))
@@ -266,21 +281,14 @@ func schild(bg: Color, rand: Color, radius: int, breite: int) -> StyleBoxFlat:
 
 
 ## Papier-Kachel (ersetzt die flache Karte): Kanten, Tinten-Rand, dicker Rand unten wie ein Stapel
-func kachel_sb(style := "card") -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = {"card": Color(0.96, 0.91, 0.78), "card_off": Color(0.78, 0.74, 0.67), "card_max": Color(1.0, 0.88, 0.52)}.get(style, Color(0.96, 0.91, 0.78))
-	sb.border_color = {"card_max": Color(0.6, 0.4, 0.08)}.get(style, Color(0.36, 0.22, 0.1))
-	sb.set_border_width_all(3)
-	sb.border_width_bottom = 6
-	sb.set_corner_radius_all(12)
-	sb.corner_detail = 1
+func kachel_sb(style := "card") -> StyleBox:
+	var sb: StyleBox = HOLZ.new()
+	sb.teil = "papier"
+	sb.farbe = {"card_off": Color(0.8, 0.76, 0.69), "card_max": Color(1.04, 0.91, 0.55)}.get(style, Color(0.995, 0.945, 0.815))
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
 	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
-	sb.shadow_color = Color(0, 0, 0, 0.3)
-	sb.shadow_size = 3
-	sb.shadow_offset = Vector2(2, 3)
+	sb.content_margin_bottom = 14
 	return sb
 
 
@@ -318,58 +326,46 @@ func stil_theme() -> Theme:
 		sb.content_margin_top = 15 if main.mobile else 9  # Finger brauchen mehr Fläche als ein Mauszeiger
 		sb.content_margin_bottom = 15 if main.mobile else 9
 		return sb
-	var n: StyleBoxFlat = knopf.call(Color(0.98, 0.72, 0.24), Color(0.32, 0.16, 0.04), 8)
-	var h: StyleBoxFlat = knopf.call(Color(1.0, 0.84, 0.4), Color(0.32, 0.16, 0.04), 8)
-	var p: StyleBoxFlat = knopf.call(Color(0.86, 0.56, 0.14), Color(0.32, 0.16, 0.04), 4)
-	p.expand_margin_top = -4.0  # eingedrückt: oben 4 px tiefer, Sockel kleiner
-	p.content_margin_top = 19 if main.mobile else 13
-	var d: StyleBoxFlat = knopf.call(Color(0.46, 0.4, 0.33), Color(0.26, 0.2, 0.14), 6)
-	for typ in ["Button", "SmallButton"]:
-		th.set_stylebox("normal", typ, n)
-		th.set_stylebox("hover", typ, h)
-		th.set_stylebox("pressed", typ, p)
-		th.set_stylebox("hover_pressed", typ, p)
-		th.set_stylebox("disabled", typ, d)
+	# Update 213: Rangordnung in allen Fenstern. Honig = der eine Knopf, um den es geht. Grün = bezahlbar oder gewählt.
+	# Nussbraun = alles andere. Dunkel = Nebensache. Grau und ohne Sockel = geht gerade nicht. Papier = die offene Seite
+	const HELL := Color(1, 0.95, 0.8)
+	for x in [["Button", "ruhig", HELL], ["SmallButton", "ruhig", HELL], ["LosKnopf", "haupt", INK_KNOPF], ["KaufKnopf", "gruen", INK_KNOPF], ["AnKnopf", "gruen", INK_KNOPF],
+			["AusKnopf", "aus", HELL], ["GhostButton", "neben", HELL], ["TabButton", "neben", HELL], ["OffenKnopf", "papier", INK_KNOPF]]:
+		var typ: String = x[0]
+		if typ != "Button":
+			th.set_type_variation(typ, "Button")
+		for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			th.set_stylebox(z, typ, _knopf_sb(x[1], z))
 		th.set_stylebox("focus", typ, fokus)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			th.set_color(c, typ, Color(0.22, 0.1, 0.0))
-		th.set_color("font_disabled_color", typ, Color(0.82, 0.78, 0.72))
+			th.set_color(c, typ, x[2])
+		th.set_color("font_disabled_color", typ, Color(0.86, 0.82, 0.75))
+		th.set_color("font_outline_color", typ, Color(0.13, 0.07, 0.03))
+		th.set_constant("outline_size", typ, 5 if x[2] == HELL else 0)
 		th.set_font("font", typ, main.font_bold)
-	th.set_type_variation("SmallButton", "Button")
 	th.set_font_size("font_size", "Button", 20)
 	th.set_font_size("font_size", "SmallButton", 17)
-	# Zweitrangige Knöpfe (Schließen-X): dunkles Holz mit Goldrand, rot beim Drüberfahren
-	th.set_type_variation("GhostButton", "Button")
-	var gn: StyleBoxFlat = knopf.call(Color(0.22, 0.12, 0.05), Color(0.85, 0.65, 0.25), 6)
-	var gh: StyleBoxFlat = knopf.call(Color(0.62, 0.2, 0.1), Color(1.0, 0.8, 0.35), 6)
-	var gp: StyleBoxFlat = knopf.call(Color(0.5, 0.15, 0.08), Color(1.0, 0.8, 0.35), 3)
-	gp.expand_margin_top = -3.0
-	for s in [["normal", gn], ["hover", gh], ["pressed", gp], ["hover_pressed", gp], ["disabled", gn], ["focus", fokus]]:
-		th.set_stylebox(s[0], "GhostButton", s[1])
+	for z in ["pressed", "hover_pressed"]:  # der offene Reiter ist aus dem Papier der Seite darunter
+		th.set_stylebox(z, "TabButton", _knopf_sb("papier", z))
+		th.set_color("font_%s_color" % z, "TabButton", INK_KNOPF)
+	# Schließen: eine Baumscheibe
+	th.set_type_variation("ZuKnopf", "Button")
+	for z in [["normal", Color.WHITE], ["hover", Color(1.25, 0.8, 0.66)], ["pressed", Color(0.85, 0.6, 0.5)], ["hover_pressed", Color(0.85, 0.6, 0.5)]]:
+		var sb: StyleBox = HOLZ.new()
+		sb.teil = "scheibe"
+		sb.farbe = z[1]
+		th.set_stylebox(z[0], "ZuKnopf", sb)
+	th.set_stylebox("focus", "ZuKnopf", fokus)
+	th.set_constant("outline_size", "ZuKnopf", 10)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		th.set_color(c, "GhostButton", Color(1, 0.9, 0.6))
-	# Reiter: dunkles Holz, der aktive leuchtet golden
-	th.set_type_variation("TabButton", "Button")
-	var tn: StyleBoxFlat = knopf.call(Color(0.3, 0.17, 0.08), Color(0.16, 0.08, 0.03), 5)
-	var ta: StyleBoxFlat = knopf.call(Color(0.98, 0.78, 0.32), Color(0.32, 0.16, 0.04), 5)
-	for s in [["normal", tn], ["hover", ta], ["pressed", ta], ["hover_pressed", ta], ["disabled", tn], ["focus", fokus]]:
-		th.set_stylebox(s[0], "TabButton", s[1])
-	for c in ["font_color", "font_focus_color"]:
-		th.set_color(c, "TabButton", Color(1, 0.92, 0.75))
-	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		th.set_color(c, "TabButton", Color(0.22, 0.1, 0.0))
+		th.set_color(c, "ZuKnopf", Color(1, 0.97, 0.88))
+	th.set_color("font_outline_color", "ZuKnopf", Color(0.3, 0.13, 0.05))
 	# Schalter und Häkchen behalten ihr eigenes Aussehen (sonst erben sie den Knopf-Sockel)
 	for typ in ["CheckButton", "CheckBox"]:
-		for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-			th.set_stylebox(s, typ, StyleBoxEmpty.new())
+		for z in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			th.set_stylebox(z, typ, StyleBoxEmpty.new())
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			th.set_color(c, typ, Color(1, 0.95, 0.85))
-	for an in [["AnKnopf", Color(0.55, 0.8, 0.32), Color(0.1, 0.22, 0.04)], ["AusKnopf", Color(0.72, 0.66, 0.57), Color(0.3, 0.22, 0.14)]]:  # Schalter: grün = an, grau = aus
-		th.set_type_variation(an[0], "Button")
-		for s in ["normal", "hover", "pressed", "hover_pressed"]:
-			th.set_stylebox(s, an[0], knopf.call(an[1] if s != "hover" else an[1].lightened(0.2), Color(0.3, 0.18, 0.08), 6))
-		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			th.set_color(c, an[0], an[2])
 	# Regler: dicke Holzrinne, goldener Griff-Streifen links; Auswahl-Listen: helles Papier statt Knopf-Gold
 	var rinne := func(bg: Color) -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
@@ -385,11 +381,15 @@ func stil_theme() -> Theme:
 	th.set_stylebox("grabber_area", "HSlider", rinne.call(Color(0.95, 0.68, 0.22)))
 	th.set_stylebox("grabber_area_highlight", "HSlider", rinne.call(Color(1.0, 0.78, 0.35)))
 	# Rollbalken: breit und golden, damit man sieht, dass es unten weitergeht
-	for s in ["grabber", "grabber_highlight", "grabber_pressed", "scroll"]:
-		var rb: StyleBoxFlat = rinne.call(Color(0.95, 0.68, 0.22) if s == "grabber" else (Color(0.16, 0.08, 0.03) if s == "scroll" else Color(1.0, 0.84, 0.4)))
-		rb.content_margin_left = 7
-		rb.content_margin_right = 7
-		th.set_stylebox(s, "VScrollBar", rb)
+	var rb: StyleBoxFlat = rinne.call(Color(0.16, 0.08, 0.03))
+	rb.content_margin_left = 8
+	rb.content_margin_right = 8
+	th.set_stylebox("scroll", "VScrollBar", rb)
+	for z in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var gb: StyleBox = HOLZ.new()
+		gb.teil = "tief"
+		_knoepfe.append([gb, "haupt", "normal" if z == "grabber" else "hover"])
+		th.set_stylebox(z, "VScrollBar", gb)
 	for s in ["normal", "hover", "pressed", "hover_pressed"]:
 		var ob: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88) if s == "normal" else Color(1.0, 0.9, 0.62), Color(0.36, 0.22, 0.1), 5)
 		ob.content_margin_right = 40
@@ -397,9 +397,17 @@ func stil_theme() -> Theme:
 	# Runde 211: Pfeil, Griff und aufgeklappte Liste waren fast unsichtbar oder blieben im grauen Godot-Aussehen
 	th.set_icon("arrow", "OptionButton", _malen(Vector2i(24, 16), func(q: Vector2) -> float: return (1.0 - absf(q.x * 2.0 - 1.0) - q.y) * 9.0, INK, INK))
 	th.set_constant("arrow_margin", "OptionButton", 14)
-	var griff := _malen(Vector2i(30, 30), func(q: Vector2) -> float: return (0.5 - q.distance_to(Vector2(0.5, 0.5))) * 30.0, Color(1, 0.97, 0.86), Color(0.25, 0.14, 0.06))
+	var scheibe: Image = HOLZ.BILD.get_image()  # der Griff ist eine kleine Baumscheibe
+	if scheibe.is_compressed():
+		scheibe.decompress()
+	scheibe = scheibe.get_region(Rect2i(HOLZ.TEILE.scheibe[0].grow(-20.0)))
+	scheibe.resize(38, 38, Image.INTERPOLATE_LANCZOS)
+	var griff := ImageTexture.create_from_image(scheibe)
 	for s in ["grabber", "grabber_highlight"]:
 		th.set_icon(s, "HSlider", griff)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		th.set_color(c, "OptionButton", INK_KNOPF)
+	th.set_constant("outline_size", "OptionButton", 0)
 	var liste: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88), Color(0.36, 0.22, 0.1), 3)
 	liste.set_content_margin_all(8)
 	th.set_stylebox("panel", "PopupMenu", liste)
@@ -415,17 +423,50 @@ func stil_theme() -> Theme:
 	# Was man selbst getippt hat, ist hell; nur die Vorgabe ("z. B. ...") bleibt blass
 	th.set_color("font_color", "LineEdit", Color(1, 0.96, 0.86))
 	th.set_color("font_placeholder_color", "LineEdit", Color(1, 0.96, 0.86, 0.45))
-	# Los = der eine Knopf, um den es geht. Offen = seine Tafel ist gerade auf
-	for x in [["LosKnopf", Color(0.55, 0.8, 0.32), Color(0.14, 0.26, 0.05), Color(0.08, 0.2, 0.03)], ["OffenKnopf", Color(1.0, 0.95, 0.8), Color(0.32, 0.16, 0.04), INK]]:
-		th.set_type_variation(x[0], "Button")
-		for s in [["normal", x[1], 8], ["hover", x[1].lightened(0.25), 8], ["pressed", x[1].darkened(0.12), 4], ["hover_pressed", x[1].darkened(0.12), 4]]:
-			th.set_stylebox(s[0], x[0], knopf.call(s[1], x[2], s[2]))
-		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			th.set_color(c, x[0], x[3])
 	theme = th
-	_knoepfe = {"normal": n, "hover": h, "pressed": p}
 	_faerben()
 	return th
+
+
+## Ein Zustand eines Knopfs. Die Farbe kommt aus dem gewählten Look (_faerben)
+func _knopf_sb(art: String, zustand: String) -> StyleBox:
+	var sb: StyleBox = HOLZ.new()
+	var tief: bool = zustand.contains("pressed") or zustand == "disabled"
+	sb.teil = "tief" if tief else "knopf"
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	var mm := 15.0 if main.mobile else 9.0  # Finger brauchen mehr Fläche als ein Mauszeiger
+	sb.content_margin_top = mm + 3.0 if tief else mm - 2.0  # die Schrift sinkt mit dem Brett
+	sb.content_margin_bottom = mm - 1.0 if tief else mm + 4.0
+	_knoepfe.append([sb, art, zustand])
+	return sb
+
+
+## Brett in eigener Farbe für alle Zustände eines Knopfs (Reiter am Upgrade-Baum, bemalte Knöpfe)
+func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
+	for z in ["normal", "hover", "pressed", "hover_pressed"]:
+		var sb: StyleBox = theme.get_stylebox(z, "Button").duplicate()
+		sb.farbe = _hell(farbe, z)
+		sb.content_margin_left = rand
+		sb.content_margin_right = rand
+		b.add_theme_stylebox_override(z, sb)
+
+
+## Knopf aus Papier (Karten zum Anklicken): rand = farbige Linie, wenn er gewählt oder besonders ist
+func papier_knopf(b: Button, style := "card", rand := Color(0, 0, 0, 0), dick := 4.0) -> void:
+	var sb := kachel_sb(style)
+	sb.rahmen = rand
+	sb.rahmen_breit = dick
+	sb.set_content_margin_all(10)
+	for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(z, sb)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(c, INK_KNOPF)
+	b.add_theme_constant_override("outline_size", 0)
+
+
+func _hell(c: Color, zustand: String) -> Color:
+	return c * (1.18 if zustand == "hover" else (0.86 if zustand.contains("pressed") else 1.0))
 
 
 ## Den Rahmen sieht nur, wer mit Pfeiltasten, Tab oder Controller durch die Fenster geht. Maus und Finger brauchen ihn nicht
@@ -454,8 +495,8 @@ func _faerben() -> void:
 		_plakette.bg_color = l.plakette
 		_plakette.border_color = l.rand
 	for k in _knoepfe:
-		_knoepfe[k].bg_color = {"normal": l.knopf, "hover": l.knopf.lightened(0.25), "pressed": l.knopf.darkened(0.15)}[k]
-		_knoepfe[k].border_color = l.sockel
+		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": l.ruhig * 0.58, "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": Color(1.14, 1.04, 0.84)}[k[1]]
+		k[0].farbe = Color(0.5, 0.45, 0.4) if k[2] == "disabled" else _hell(c, k[2] if k[1] != "papier" else "normal")
 
 
 ## Namen für die Einstellungen; gesperrte sagen, ab wann es sie gibt
@@ -659,12 +700,13 @@ func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0)
 	b.custom_minimum_size = Vector2(130, 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if preis >= 0.0:
+		b.theme_type_variation = "KaufKnopf"
 		b.icon = MUENZE
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 26)
 		b.add_theme_constant_override("h_separation", 6)
 		if not reicht:
-			b.add_theme_color_override("font_disabled_color", Color(1.0, 0.72, 0.6))
+			b.add_theme_color_override("font_disabled_color", Color(1.0, 0.74, 0.62))
 			b.tooltip_text = "Es fehlen noch %s Geld" % main.fmt(preis - main.money)
 	return b
 

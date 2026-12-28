@@ -112,7 +112,8 @@ func _bauen() -> void:
 	schrift_fett = _scharf(main.font_bold)
 	var th: Theme = main.guistil.stil_theme().duplicate()  # Knöpfe wie in den anderen Holz-Fenstern
 	th.default_font = schrift
-	th.set_font("font", "Button", schrift_fett)
+	for typ in main.guistil.KNOPF_ARTEN:
+		th.set_font("font", typ, schrift_fett)
 	panel.theme = th
 	panel.add_theme_stylebox_override("panel", main.guistil.brett())
 	main.ui_root.add_child(panel)
@@ -274,7 +275,6 @@ func fuellen() -> void:
 			mehr = true  # gleiche Station, aber das alte Blatt (bis das Fenster zugeht)
 			main.open_overlay(k))
 		b.set_meta("finger", KNOPF)
-		b.theme_type_variation = "TabButton"
 		b.add_theme_font_size_override("font_size", 18)
 	if not main.mobile:  # am Handy steht der Zurück-Knopf daneben
 		var zu := _label(fuss, 16, Color(0.85, 0.85, 0.78))
@@ -367,7 +367,7 @@ func _kopf() -> HBoxContainer:
 	_fett(gl)
 	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
 	zu.add_theme_font_size_override("font_size", 44 if main.mobile else 28)
-	zu.theme_type_variation = "GhostButton"
+	zu.theme_type_variation = "ZuKnopf"
 	zu.custom_minimum_size = Vector2(46, 46)
 	zu.set_meta("finger", KNOPF)
 	zu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -400,18 +400,12 @@ func _reiter() -> void:
 		b.add_theme_font_size_override("font_size", 18 if main.guistil.breitbild() else 16)
 		_fett(b, (_breit() - 36.0) / 7.0 - 12.0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
-		b.add_theme_color_override("font_hover_color", INK)
-		for s in ["normal", "hover", "pressed", "focus"]:
-			var sb := _rund(farbe.lerp(Color(1, 0.97, 0.88), 0.55) if (g == tab or s == "hover") else farbe.darkened(0.45), farbe.darkened(0.6) if g != tab else Color(0.22, 0.12, 0.05), 12, 3 if g == tab else 2)
-			sb.content_margin_left = 5
-			sb.content_margin_right = 5
-			sb.content_margin_top = 6
-			sb.content_margin_bottom = 6
-			if s == "focus":
-				sb.draw_center = false
-				sb.border_color = Color(0, 0, 0, 0)
-			b.add_theme_stylebox_override(s, sb)
+		if g == tab:
+			b.theme_type_variation = "OffenKnopf"
+			main.guistil.anmalen(b, farbe.lerp(Color(1.25, 1.15, 0.95), 0.6), 5.0)
+		else:
+			b.theme_type_variation = "TabButton"
+			main.guistil.anmalen(b, farbe * 0.72, 5.0)
 		b.pressed.connect(func():
 			tab = g
 			main.play_sfx("klack", null, -10.0, 1.3)
@@ -680,11 +674,7 @@ func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt: bool) -> 
 	b.custom_minimum_size = Vector2(290 if haupt else 180, 74)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if haupt and an:
-		for s in [["normal", Color(0.42, 0.78, 0.26)], ["hover", Color(0.54, 0.9, 0.34)], ["pressed", Color(0.32, 0.62, 0.18)], ["hover_pressed", Color(0.32, 0.62, 0.18)]]:
-			var sb: StyleBoxFlat = b.get_theme_stylebox(s[0]).duplicate()
-			sb.bg_color = s[1]
-			sb.border_color = Color(0.12, 0.28, 0.06)
-			b.add_theme_stylebox_override(s[0], sb)
+		b.theme_type_variation = "KaufKnopf"
 
 
 ## Stufen-Perlen: voll = gekauft, Ring = jetzt möglich, blass = braucht mehr Sterne an der Station
