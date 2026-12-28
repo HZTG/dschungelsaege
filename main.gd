@@ -6128,9 +6128,11 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if mobile and menues and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		tempo.sparen(delta)
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
 		if mobile:
-			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft and not tempo.leise)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_maus_in_ruhe()
@@ -10692,6 +10694,8 @@ func _einstellungen_lesen() -> void:
 			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
+		if mobile:
+			tempo.gemerkt()
 	else:
 		cfg.quality = cfg_anfang.quality
 		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
@@ -10790,6 +10794,8 @@ func _apply_settings() -> void:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(b), mu <= 0.001)
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(mu, 0.001)))
 	Engine.max_fps = _fps_grenze(DisplayServer.screen_get_refresh_rate())
+	if mobile:
+		Engine.physics_ticks_per_second = tempo.physik()
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		var takt := DisplayServer.VSYNC_ENABLED if cfg.vsync or OS.has_feature("mobile") else DisplayServer.VSYNC_DISABLED  # Handy: Bilder im Takt der Anzeige, sonst zittert es
@@ -10863,6 +10869,8 @@ func _wieder_da() -> void:
 ## VSync zeichnet im Takt des Bildschirms. Eine Grenze knapp darunter (120 auf 144 Hz) würde jedes sechste Bild doppelt zeigen
 func _fps_grenze(hz: float) -> int:
 	var n := int(cfg.fps)
+	if mobile and tempo.leise:  # Runde 214: niemand berührt das Handy
+		return mini(n, tempo.LEISE) if n > 0 else tempo.LEISE
 	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
 		return mini(n, tempo.gang) if n > 0 else tempo.gang
 	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
@@ -11417,7 +11425,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
+const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "takt", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -11426,6 +11434,8 @@ func einst_anfang() -> void:
 	for k in EINST_WERTE:
 		if cfg_anfang.has(k):
 			cfg[k] = cfg_anfang[k]
+	if mobile:
+		tempo.gemerkt()
 	_tasten_zurueck()
 	_apply_settings()
 	if komfort:

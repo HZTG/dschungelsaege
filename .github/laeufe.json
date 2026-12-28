@@ -1,1 +1,1 @@
-[{"name":"mess","bild":true,"minuten":40,"args":"--host --port=7000 --shot --lowq --mobile --handymess --messort=camp_anfang,camp_spaet,camp_mitte"}]
+[{"name":"puls","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --mobile --handymess --puls"},{"name":"lauf","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --mobile --handymess --messort=lauf,camp,zone1"}]
