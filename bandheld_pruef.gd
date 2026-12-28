@@ -266,9 +266,9 @@ func posen() -> void:
 	zauber.posen()
 	ma.shot_posen.append(["bh_fuenf", func():  # alle Plätze besetzt
 		var k := 0
-		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
+		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))).slice(0, 2):
 			var p: Node3D = ma._spawn_player(203 + k)
-			p.player_name = ["Tom", "Holzfäller-Lena"][k % 2]
+			p.player_name = ["Tom", "Holzfäller-Lena"][k]
 			p.global_position = ma.dorf.spot_pos()
 			platz_geben(203 + k, instr, 1, -1, false)
 			for i in 3:

@@ -136,7 +136,7 @@ func _draw() -> void:
 		wahl.zeichnen(self, Vector2(g.x * 0.5, unten))
 	elif wahl.text_t > 0.0 and wahl.text != "":
 		_text(wahl.text, Vector2(g.x * 0.5, g.y * 0.24), 28, Color(GOLD, minf(1.0, wahl.text_t * 3.0)), true)
-	if art_t > 0.0 and not wahl.da() and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
+	if art_t > 0.0 and b.frei.welche(b.meine_zeit(), b.frei.VORHER) < 0 and not wahl.da() and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
 		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
 		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
@@ -161,6 +161,8 @@ func _punkte(l: RefCounted, g: Vector2, x: float) -> void:
 	for i in da.size():
 		draw_texture_rect(b.main.icon_tex("bb_%d" % da[i]), Rect2(x + 22 + i * minf(38.0, 218.0 / da.size()), 166, 34, 34), false)
 	var t: float = b.meine_zeit()
+	if b.frei.welche(t, b.frei.VORHER) >= 0:   # Runde 215: hier steht gerade alles vom freien Spiel
+		return
 	if l.harz_voll(t):
 		var puls := 0.75 + 0.25 * sin(seit * 9.0)
 		_text(tr("Das Harz-Glas ist voll! Tipp aufs Glas.") if b.main.mobile else tr("Das Harz-Glas ist voll! Drück die Leertaste."), Vector2(g.x * 0.5, g.y * 0.28), 26, Color(1.0, 0.72, 0.2, puls), true)
