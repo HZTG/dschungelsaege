@@ -960,17 +960,28 @@ func selftest(fails: Array) -> void:
 		if _grund() == "":
 			fails.append("interact_grund %s" % str(g))
 	_setze({"key": []})
-	lp.global_position = alt[0]  # Runde 212: auf mehrere Bilder verteilt gefragt kommt dasselbe Ziel heraus
-	lp.force_update_transform()
+	var fenster: String = main.overlay_kind  # Runde 212: auf mehrere Bilder verteilt gefragt kommt dasselbe Ziel heraus
+	main.overlay_kind = ""
+	var gefunden := 0
+	for k in main.station_nodes:
+		lp.global_position = main.station_nodes[k].global_position - fw * 2.5
+		lp.force_update_transform()
+		vorab_weg()
+		nah_ms = -9999
+		_setze({"key": []})
+		var direkt := str(suche())
+		gefunden += int(direkt != "[]")
+		for i in 12:
+			vorab_schritt(0.016)
+		nah_ms = -9999
+		_setze({"key": []})
+		if vorab.is_empty() or str(suche()) != direkt:
+			fails.append("interact_vorab %s %d %s %s" % [k, vorab.size(), direkt, ziel])
+	if gefunden == 0:
+		fails.append("interact_vorab ohne Ziel")
 	vorab_weg()
-	nah_ms = -9999
-	var direkt := str(suche())
-	for i in 12:
-		vorab_schritt(0.016)
-	nah_ms = -9999
-	if vorab.is_empty() or str(suche()) != direkt:
-		fails.append("interact_vorab %d %s %s" % [vorab.size(), direkt, ziel])
-	vorab_weg()
+	_setze({"key": []})
+	main.overlay_kind = fenster
 	for k in main.station_nodes:  # Kiste muss das ganze Modell fassen, nicht nur ein Kleinteil unterm Dach
 		var b := _knoten_box(main.station_nodes[k])
 		if b.position.y > 1.0 or maxf(b.size.x, b.size.z) < 1.0:
