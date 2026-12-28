@@ -20,7 +20,7 @@ n.rohr([(.4, .02, .81), (.4, .02, .86)], [.17, .17], 14, HD, True, True)
 n.rohr([(.4, .02, .85), (.4, .02, .875)], [.14, .14], 14, NACHT, True, True)
 n.rohr([(0.02, -.2, .81), (0.02, -.2, .97)], [.07, .06], 9, BLAU, True, False)
 for k, c in enumerate((GOLD, GRUEN, ROT)): n.rohr([(.02, -.2, .85), (.02 + .05 * (k - 1), -.2, 1.16)], [.013, .01], 5, c, True, True)
-stange(n, (1.25, 0, 0), (1.25, 0, 1.6), .05, HD, 7); n.kugel((1.25, 0, 1.64), .075, 8, 6, GOLD)   # Schild neben dem Tisch: darüber verdeckte es die Gesichter
+stange(n, (1.25, 0, 0), (1.25, .02, 1.14), .05, HD, 7); n.kugel((1.25, .02, 1.52), .06, 8, 6, GOLD)   # Schild neben dem Tisch: darüber verdeckte es die Gesichter
 brett(n, (1.25, .02, 1.3), (1, 0, 0), (0, 0, 1), (.98, .36, .06), HL)
 for y in (-.015, .055): brett(n, (1.25, y, 1.3), (1, 0, 0), (0, 0, 1), (.88, .27, .02), CREME)
 fertig(n, "Tisch")
