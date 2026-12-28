@@ -836,6 +836,7 @@ func still() -> bool:
 func selbsttest() -> Array:
 	var f := []
 	var alt := {"uz": main.unlocked_zone, "geld": main.money, "tag": main.day_time, "ev": main.world_event, "ort": main.local_player.global_position if main.local_player else Vector3.ZERO}
+	main.funktionen.fern_domino.set_process(false)  # sonst rodet es mitten im Zählen seine Reihe
 	main.unlocked_zone = 8
 	main.world_event = ""
 	main.prog.erase("grossmom")
@@ -923,6 +924,7 @@ func selbsttest() -> Array:
 	if main.local_player:
 		main.local_player.global_position = alt.ort
 	main.prog.erase("grossmom")
+	main.funktionen.fern_domino.set_process(true)
 	return f
 
 

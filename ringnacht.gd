@@ -220,7 +220,7 @@ func posen() -> void:
 			var st := stumpf_nah(o)
 			if b[0] == "ringnacht_oben":  # von oben auf die Jahresringe
 				var weg: Vector3 = (o - main.tree_pos(st)).normalized()
-				main._pose(main.tree_pos(st) + weg * 3.6 + Vector3(0, 2.0, 0), main.tree_pos(st), -0.75)
+				main._pose(main.tree_pos(st) + weg * (main.tree_r(st) + 1.7), main.tree_pos(st), -0.6)
 			klang_fx(st, 0)
 			await get_tree().create_timer(0.35 if b[0] == "ringnacht_oben" else 0.7).timeout])
 

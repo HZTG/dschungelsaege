@@ -29,7 +29,7 @@ var gefallen := {}            # Host: diese Spieler haben ihre Früchte
 
 
 func offen() -> bool:
-	return int(main.unlocked_zone) >= 2
+	return int(main.unlocked_zone) >= 2 and main.specials.values().any(func(s): return s.type == "mega")  # liegt der Mega-Baum schon, hat er nichts zum Klopfen
 
 
 func bauen() -> void:
@@ -306,21 +306,24 @@ func posen() -> void:
 		main._pose(o, o + zu * 5.0, 0.55)
 		main.zonen.sofort(o)
 		await get_tree().create_timer(2.0).timeout
-	main.shot_posen.append(["specht_flug", func():
-		await hin.call(120.0)
-		los_fx(0)
-		t = FLUG * 0.56
-		await get_tree().create_timer(0.25).timeout])
 	main.shot_posen.append(["specht_fruechte", func():
 		await hin.call(120.0)
 		main.local_player.pitch = 0.05
 		gefallen = {}
 		_fruechte()
 		await get_tree().create_timer(1.15).timeout])
+	main.shot_posen.append(["specht_flug", func():
+		await hin.call(120.0)
+		los_fx(0)
+		t = FLUG * 0.56
+		await get_tree().create_timer(0.25).timeout])
 	main.shot_posen.append(["specht_baum", func():
 		main.unlocked_zone = main.MAX_ZONE
 		var m: Vector3 = main._flat(main.mega_pos())
-		main._pose(m + Vector3(16, 0, 52), m, 0.42)
+		for k in 6:  # freie Sicht fürs Bild
+			for i in main._trees_near(m + Vector3(2, 0, 9) * k, 13.0):
+				main.fell_tree(i, Vector3(1, 0, 0))
+		main._pose(m + Vector3(9, 0, 44), m, 0.5)
 		main.zonen.sofort(m)
 		await get_tree().create_timer(2.0).timeout
 		los_fx(0)

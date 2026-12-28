@@ -384,7 +384,8 @@ func selbsttest() -> Array:
 
 ## --spass=letzter: jeder Abschied einmal, mitten im Geschehen
 func posen() -> void:
-	for z in range(1, ABSCHIED.size()):
+	fk.kapitel.set_process(false)
+	for z in [2, 3, 5, 8, 9, 10, 14, 16, 18, 20, 23, 24]:
 		main.shot_posen.append(["ende_%02d_%s" % [z, ABSCHIED[z]], func():
 			main.unlocked_zone = maxi(main.unlocked_zone, z)
 			main.day_time = 0.45
@@ -408,8 +409,10 @@ func posen() -> void:
 				if i != best:
 					main.fell_tree(i, zu)
 			await get_tree().create_timer(2.5).timeout
-			main._pose(o, main.tree_pos(best) + quer * 3.0, 0.0)
 			main.fell_tree(best, quer)
-			await get_tree().create_timer(main.fall_time(best)).timeout
+			await get_tree().create_timer(main.fall_time(best) + 1.0).timeout
+			var mitte: Vector3 = main.tree_pos(best) + quer * main.tree_h(best) * 0.55
+			main._pose(mitte - zu * 8.0, mitte, -0.02)
+			await get_tree().create_timer(0.5).timeout
 			zeigen(ABSCHIED[z], best, quer, true, 0)
 			await get_tree().create_timer(0.9).timeout])

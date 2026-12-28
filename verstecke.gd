@@ -35,7 +35,8 @@ static func art_von(k: Vector2i) -> int:
 
 func leer(k: Vector2i) -> bool:
 	var t: int = int(main.prog.get("versteck", {}).get("%d,%d" % [k.x, k.y], -99))
-	return main.draussen.klima.tage() - t < FRIST and t >= 0
+	var her: int = main.draussen.klima.tage() - t
+	return t >= 0 and her >= 0 and her < FRIST  # nach einer neuen Runde zählen die Tage vielleicht wieder von vorn
 
 
 func aufbau(k: Vector2i, d: Dictionary) -> void:

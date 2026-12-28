@@ -22,7 +22,7 @@ const HOSE := ["Oh! Meine Wäsche!", "Die hing da zum Trocknen!", "Nicht hinscha
 var naechst := {}             # Host: Spieler -> Sekunden Hackzeit bis zur nächsten
 var letzt := {}               # Host: Spieler -> ms des letzten Hiebs
 var zuletzt := {}             # Host: Spieler -> die letzten Nummern
-var _netze := {}              # Baumform -> TriangleMesh
+var _netze := {}              # Baumform -> Dreiecke (immer drei Ecken)
 var laeuft := {}              # Baum -> [Knoten]
 
 
@@ -96,11 +96,18 @@ func rinde(i: int, seite: Vector3, y: float) -> float:
 		return r
 	var form: String = teile[0][0]
 	if not _netze.has(form):
-		_netze[form] = main.baum_mesh[form].generate_triangle_mesh()
+		_netze[form] = main.baum_mesh[form].get_faces()
 	var inv: Transform3D = (teile[0][1] as Transform3D).affine_inverse()
 	var mitte: Vector3 = main.tree_pos(i) + Vector3(0, y, 0)
-	var t: Dictionary = _netze[form].intersect_segment(inv * (mitte + seite * r * 3.0), inv * mitte)
-	return (teile[0][1] * t.position - mitte).length() if t.has("position") else r
+	var von: Vector3 = inv * (mitte + seite * r * 3.0)
+	var ziel: Vector3 = inv * mitte
+	var ecken: PackedVector3Array = _netze[form]
+	var aussen := 0.0
+	for k in range(0, ecken.size() - 2, 3):  # shortcut: alle Dreiecke, das passiert nur einmal je Überraschung
+		var t: Variant = Geometry3D.segment_intersects_triangle(von, ziel, ecken[k], ecken[k + 1], ecken[k + 2])
+		if t != null:
+			aussen = maxf(aussen, (teile[0][1] * (t as Vector3) - mitte).length())
+	return aussen if aussen > 0.0 else r
 
 
 func _sagen(m: Node3D, h: float, text: String, sek := 2.6) -> void:
@@ -334,6 +341,9 @@ func selbsttest() -> Array:
 	for x in ["HwEich", "HwTuer", "HwTuerBlatt", "HwMaus", "HwHose", "HwSpecht", "HwNuss", "HwBrief", "HwSchlaf", "HwMund"]:
 		if main.glb_mesh(fk.letzter.GLB214, x) == null:
 			f.append("hackwunder ohne %s" % x)
+	var weit := rinde(i, Vector3(1, 0, 0), 1.4)  # Gesichter und Tür sitzen auf der Rinde, nicht im Stamm
+	if weit < main.tree_r(i) * 0.4 or weit > main.tree_r(i) * 3.0 or is_equal_approx(weit, main.tree_r(i)):
+		f.append("hackwunder findet die Rinde nicht: %.2f statt etwa %.2f" % [weit, main.tree_r(i)])
 	naechst = {}
 	letzt = {}
 	zuletzt = {}
