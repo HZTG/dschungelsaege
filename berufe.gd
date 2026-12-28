@@ -570,16 +570,26 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 				arm.rotation.x = 0.3 + absf(sin(v.t * 0.8)) * 0.9
 			if not headless and randf() < delta * 2.0 and _nah(n, 20.0):
 				main.chips(n.global_position + n.global_transform.basis * Vector3(0, 0.3, -0.7), Color(0.35, 0.22, 0.12), 3)
+			_spaten(v, n, delta)
 		37:  # Schaufel schwingt
 			n.position.y = 0.0
 			if arm:
 				arm.rotation.x = -0.6 + sin(v.t * 0.9) * 0.9
 			if not headless and randf() < delta * 1.5 and _nah(n, 20.0):
 				main.chips(n.global_position + n.global_transform.basis * Vector3(0, 0.5, -0.9), Color(0.2, 0.18, 0.16), 3)
+			_spaten(v, n, delta)
 		39:  # klettert die Leiter hoch, dann oben mit Fernrohr
 			n.position.y = AUSGUCK_H * clampf(float(v.bt) / 1.6, 0.0, 1.0)
 			if arm:
 				arm.rotation.x = -1.5 + sin(v.t * 0.2) * 0.1
+
+
+## Leises Graben, nur aus der Nähe und nicht bei jedem Stich
+func _spaten(v: Dictionary, n: Node3D, delta: float) -> void:
+	v["spaten_t"] = float(v.get("spaten_t", 0.0)) - delta
+	if v.spaten_t <= 0.0 and not headless and _nah(n, 18.0):
+		v.spaten_t = randf_range(1.6, 2.6)
+		main.play_sfx("erde", n.global_position, -14.0, randf_range(0.9, 1.1))
 
 
 func _nah(n: Node3D, r: float) -> bool:
