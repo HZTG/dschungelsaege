@@ -235,3 +235,7 @@ func posen() -> void:
 		main.emote_fx(ich_id(), nummer(main, "Hilfe!"))
 		await get_tree().create_timer(0.6).timeout])
 	main.shot_posen.append(["zeigen_ende", func(): bildkamera(Vector3.ZERO, Vector3.ZERO, true)])
+	if main.mobile:
+		main.shot_posen.append(["zeigen_handy", func():
+			main.touch.rufen_auf()
+			await get_tree().create_timer(0.8).timeout])

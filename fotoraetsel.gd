@@ -230,6 +230,8 @@ func _ecke() -> void:
 	var an: bool = fk.fotos.oben and laeuft() and str(daten().von) != fk.ich()
 	if ecke:
 		ecke.visible = an
+		var opas: Node = main.draussen.neu.teile.fotos  # Opas alte Fotos kleben auch links, dann daneben
+		ecke.offset_left = 400.0 if opas.ecke and opas.ecke.visible else 40.0
 	if not an or fk.fotos.sucher == null:
 		return
 	if ecke == null:
@@ -244,9 +246,8 @@ func _ecke_bauen(sucher: Control) -> void:
 	ecke = PanelContainer.new()
 	ecke.add_theme_stylebox_override("panel", main.guistil.schild(Color(0.15, 0.09, 0.05, 0.88), Color(0.95, 0.9, 0.78), 12, 5))
 	ecke.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ecke.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	ecke.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	ecke.offset_top = 90.0
+	ecke.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	ecke.offset_top = -110.0
 	sucher.add_child(ecke)
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
