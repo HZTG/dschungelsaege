@@ -15,6 +15,7 @@ const REIHE216 := [
 	["fotoraetsel", 2, "Neben der Foto-Wand gibt es jetzt Foto-Rätsel. Wer findet den Ort auf dem Bild?"],
 	["kapimehr", 2, "Euer Kapi hat geübt: Es schwimmt mit euch, zieht einen Karren und hört abends der Band zu."],
 ]
+const SCHWUNG := preload("res://schwung.gd")
 const ERSTE_S := 90.0
 const ABSTAND_S := 260.0
 
@@ -144,7 +145,12 @@ func bewegen(f: Dictionary, delta: float, tempo := 0.0, was := "") -> void:
 	f["weg"] = float(f.get("weg", 0.0)) + tempo * delta
 	var g := sin(float(f.weg) * 9.0)
 	var geht := clampf(tempo, 0.0, 1.0)
-	var kopf := Vector3(sin(t * 1.3) * 0.08, sin(t * 0.7) * 0.4, sin(t * 0.9) * 0.08)
+	if not f.has("schwung"):
+		f["schwung"] = SCHWUNG.new()
+	var s: SCHWUNG = f.schwung
+	s.tick(delta, tempo, f.n.rotation.y)
+	# schaut hierhin und dorthin und hält dazwischen still, statt zu pendeln
+	var kopf := Vector3(sin(t * 1.3) * 0.06, (absi(int(t / 1.9) * 7919) % 9 - 4) * 0.13, sin(t * 0.9) * 0.08)
 	var lage := Vector3.ZERO
 	var hoch := absf(g) * 0.05 * geht
 	match str(f.art):
@@ -174,7 +180,7 @@ func bewegen(f: Dictionary, delta: float, tempo := 0.0, was := "") -> void:
 					kopf.x = sin(t * 9.0) * 0.1
 			f.arm_l.rotation = al
 			f.arm_r.rotation = ar
-			f.schwanz.rotation = Vector3(0.1 + (0.9 if was == "liegt" else 0.0), sin(t * 2.4) * 0.4, 0)
+			f.schwanz.rotation = Vector3(0.1 + (0.9 if was == "liegt" else 0.0) - s.nick, lerpf(sin(t * 2.4) * 0.4, sin(float(f.weg) * 9.0 - 0.9) * 0.5, geht) - s.gier * 0.9, 0)
 		"tukan":
 			var fl := 0.08 + maxf(0.0, sin(t * 0.8) - 0.93) * 8.0 * absf(sin(t * 18.0))
 			var auf := maxf(0.0, sin(t * 0.63) - 0.86) * 2.2 * absf(sin(t * 12.0))
@@ -206,6 +212,9 @@ func bewegen(f: Dictionary, delta: float, tempo := 0.0, was := "") -> void:
 			kopf = Vector3(-0.25 + sin(t * 5.0) * 0.12, sin(t * 1.1) * 0.35, 0) if tempo < 0.1 else Vector3(sin(t * 9.0) * 0.06, 0, 0)
 			f.schwanz.rotation = Vector3(0.1, sin(t * 3.0) * 0.4, 0)
 	var weich := minf(1.0, delta * 9.0)
+	if was in ["", "redet"]:   # Anlaufen, Bremsen und Kurven gehen durch den ganzen Körper, der Kopf hält dagegen
+		lage += Vector3(s.nick * 0.6 - 0.08 * geht, 0, s.gier * 0.2)
+		kopf += Vector3(-s.nick * 0.9, s.gier * 0.7, -lage.z * 0.7)
 	k.rotation = k.rotation.lerp(lage, weich)
 	k.position.y = lerpf(k.position.y, hoch, minf(1.0, delta * 20.0))
 	f.kopf.rotation = f.kopf.rotation.lerp(kopf, weich)

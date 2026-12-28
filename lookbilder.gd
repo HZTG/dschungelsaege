@@ -196,11 +196,33 @@ func _takt() -> void:
 
 # ================================================================ Selbsttest
 
+## Update 214: Füße bleiben am Boden und rutschen nicht, Federn kommen zur Ruhe
+static func _bewegung_pruefen(main: Node) -> Array:
+	var f := []
+	var p = main.local_player
+	if p == null:
+		return f
+	var b = p.bew.get_script().new(p)
+	if absf(b._reicht(0.55, 0.0, 0.0) - 0.55) > 0.001 or b._reicht(0.55, 0.5, 0.9) >= 0.55 or b._reicht(0.55, 0.0, 1.2) >= 0.55:
+		f.append("bewegung: Sohle am Boden")
+	var s = preload("res://schwung.gd").new()
+	var groesstes := 0.0
+	for i in 240:
+		s.tick(1.0 / 60.0, 6.0 if i > 0 and i < 60 else 0.0, 0.5 if i > 30 else 0.0)
+		groesstes = maxf(groesstes, absf(s.nick))
+	if groesstes < 0.05 or absf(s.nick) > 0.01 or absf(s.gier) > 0.01:
+		f.append("schwung: Feder %.3f %.3f %.3f" % [groesstes, s.nick, s.gier])
+	if absf(s.takt(2.0, 0.5, 0.5, 1.0) - TAU / (sin(0.5))) > 0.01 or s.takt(50.0, 0.3, 0.3) > 24.0:
+		f.append("schwung: Takt")
+	return f
+
+
 static func selbsttest(main: Node) -> Array:
 	var f := []
 	var lo: Node = main.look
 	var who: String = lo.ich()
 	var alt := [main.prog.get("look", {}).duplicate(true), main.prog.get("look_da", {}).duplicate(true), main.money, main.unlocked_zone, main.stats.get(who, {}).duplicate()]
+	f.append_array(_bewegung_pruefen(main))
 	# Schichten bleiben Schichten: weiter außen bleibt bei jedem Körper weiter außen
 	for b in [-1.0, 0.0, 1.0]:
 		for s in [-1.0, 1.0]:
