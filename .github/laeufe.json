@@ -1,0 +1,1 @@
+[{"name":"pc","bild":true,"minuten":20,"args":"--host --port=7000 --shot --fensterbild=look"},{"name":"handy","bild":true,"minuten":20,"args":"--host --port=7000 --shot --mobile --fensterbild=look --fbgr=2340x1080"},{"name":"schrank","bild":true,"minuten":20,"args":"--host --port=7000 --shot --u86schrank --wait=12"}]
