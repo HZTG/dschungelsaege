@@ -170,6 +170,14 @@ var wegdinge: Node            # Update 214
 var sternaffe: Node            # Update 214
 var letzter: Node            # Update 214
 var hackwunder: Node            # Update 214
+var zerhau: Node            # Update 214
+var verstecke: Node            # Update 214
+var fern_streit: Node            # Update 214
+var fern_netz: Node            # Update 214
+var fern_domino: Node            # Update 214
+var fern_tilda: Node            # Update 214
+var stiefel: Node            # Update 214
+var riesenspecht: Node            # Update 214
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -181,9 +189,9 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich"]
-const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
-const WALD214 := ["ringnacht", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
+const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "radiospur"]  # Update 168 ohne festen Ort, nur für --spass=
+const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -214,7 +222,15 @@ func _ready() -> void:
 			["wegdinge", "res://wegdinge.gd", "WegDinge"],
 			["sternaffe", "res://sternaffe.gd", "SternAffe"],
 			["letzter", "res://letzter.gd", "LetzterSchlag"],
-			["hackwunder", "res://hackwunder.gd", "HackWunder"]]:  # Update 162
+			["hackwunder", "res://hackwunder.gd", "HackWunder"],
+			["zerhau", "res://zerhau.gd", "Zerhau"],
+			["verstecke", "res://verstecke.gd", "Verstecke"],
+			["fern_streit", "res://fern_streit.gd", "FernStreitLogik"],
+			["fern_netz", "res://fern_netz.gd", "FernNetzLogik"],
+			["fern_domino", "res://fern_domino.gd", "FernDominoLogik"],
+			["fern_tilda", "res://fern_tilda.gd", "FernTildaLogik"],
+			["stiefel", "res://stiefel.gd", "TildasStiefel"],
+			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -392,6 +408,19 @@ const SPASS_TIPPS := [
 	["sternaffe", "Tipp: Schleuderst du einen Affen lange genug, fliegt er bis zu den Sternen. Er bringt dir etwas mit und winkt später nachts vom Himmel."],
 	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
 	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
+	["zerhau", "Tipp: Deine Axt kann mehr als Bäume. Kisten, Fässer, alte Zäune, Felsen, Melonen und Kürbisse am Weg zerspringen nach ein paar Hieben."],
+	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camp-Tag wieder da."],
+	["verstecke", "Tipp: Ruckelt da ein Fass? Im Wald gibt es viele Verstecke. Die schweren liegen weit weg vom Weg, dort klopft es leise."],
+	["verstecke", "Tipp: Ein leeres Versteck bleibt nicht leer. Nach fünf Camp-Tagen steckt wieder etwas darin."],
+	["fern_streit", "Tipp: In Zone 3 streiten sich zwei Bäume, Berta und Bruno. Geh zum Richterpult und sag ihnen, wer recht hat."],
+	["fern_netz", "Tipp: In Zone 5 hängt ein riesiges Spinnennetz zwischen zwei Stämmen. Hüpf über den Pilz hinauf, Selma zählt deine Sprünge."],
+	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
+	["fern_domino", "Tipp: In Zone 6 steht das große Domino: eine lange Reihe toter Stämme. Schubs den ersten, dann rumpelt es durch die halbe Zone."],
+	["fern_domino", "Tipp: Das große Domino fällt nur einmal am Camp-Tag. Über Nacht stellen die Affen alles wieder auf."],
+	["fern_tilda", "Tipp: In Zone 1 wartet Tilda Tausendfuß. Jeder Stiefel, den ihr findet, sitzt sofort wieder an ihrem Fuß."],
+	["stiefel", "Tipp: In jeder Zone hüpft irgendwo ein einzelner Stiefel. Zusammen erzählen sie eine Geschichte."],
+	["stiefel", "Tipp: Hörst du es neben dem Weg klopfen? Vielleicht ist es einer von Tildas Stiefeln."],
+	["riesenspecht", "Tipp: Rumpelt es und die Bäume zittern? Dann klopft der Riesenspecht an den Mega-Baum, und neben dir fallen Früchte herunter."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
@@ -790,7 +819,7 @@ func frei_halten(p: Vector3) -> bool:
 			return true
 	if radiospur and radiospur.frei(p):
 		return true
-	if waldplatz.frei(p):
+	if waldplatz.frei(p) or fern_domino and fern_domino.frei(p):
 		return true
 	if tagesding and tagesding.frei(p):
 		return true

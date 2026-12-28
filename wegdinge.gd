@@ -13,11 +13,11 @@ const ARTEN := [
 	["Auf den Stamm trommeln", 0.8, 0.0, "kokos", 1, "Vom Trommeln ist eine Kokosnuss heruntergefallen."],
 	["Die Schnecke streicheln", 0.7, 0.0, "harz", 2, "Die Schnecke hatte 2 Harz am Haus kleben. Die schenkt sie dir."],
 	["Das Windrad anstoßen", 1.8, 0.2, "banane", 2, "Das Windrad hat 2 Bananen angeweht."],
-	["Am Vogelhaus klopfen", 1.6, 0.2, "gold", 1, "Das Vögelchen rückt eine Goldene Frucht heraus. Es war satt."],
+	["Am Vogelhaus klopfen", 1.6, 0.2, "kokos", 1, "Das Vögelchen rückt eine Kokosnuss heraus. Es war satt."],
 	["Pumpen", 1.0, 0.45, "fisch", 1, "Aus der Pumpe kommt Wasser. Und ein Fisch. Der wundert sich selbst."],
 	["Den Pilz kitzeln", 0.7, 0.0, "honig", 1, "Vor lauter Lachen lässt der Pilz ein Glas Honig fallen."],
-	["Die Spieldose aufziehen", 0.7, 0.55, "juwel", 1, "Unter dem Tänzer klemmte ein Tempel-Juwel."],
-	["Den Wegweiser drehen", 1.8, 0.35, "karte", 1, "Hinter einem Schild steckte eine Schatzkarte."],
+	["Die Spieldose aufziehen", 0.7, 0.55, "splitter", 3, "Unter dem Tänzer klemmten 3 Axt-Splitter."],
+	["Den Wegweiser drehen", 1.8, 0.35, "glueck", 1, "Hinter einem Schild steckte eine Glückskarte."],
 	["An der Schnur ziehen", 1.3, 0.25, "melone", 1, "Der Hampelmann hat dir eine Melone zugeworfen."],
 ]
 const FARBE := [Color(1, 1, 1), Color(0.6, 0.5, 1.0), Color(0.6, 0.6, 0.58), Color(0.6, 0.42, 0.26), Color(0.95, 0.65, 0.35), Color(1, 0.8, 0.3), Color(1, 0.82, 0.25), Color(0.5, 0.85, 1.0), Color(0.95, 0.4, 0.6), Color(0.7, 0.4, 0.8), Color(0.75, 0.6, 0.4), Color(0.85, 0.3, 0.25)]

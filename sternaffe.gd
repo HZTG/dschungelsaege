@@ -127,8 +127,8 @@ func schenkt_fx(i: int, peer: int, von: Vector3) -> void:
 	var a := von + Vector3(0, 1.0, 0)
 	var tw := mi.create_tween()
 	tw.tween_method(func(t: float):
-		var ziel: Vector3 = p.global_position + Vector3(0, 1.0, 0) if is_instance_valid(p) else a
-		mi.global_position = a.lerp(ziel, t) + Vector3(0, sin(t * PI) * 1.6, 0)
+		var ziel: Vector3 = p.global_position + (main._flat(von - p.global_position)).normalized() * 0.9 + Vector3(0, 0.9, 0) if is_instance_valid(p) else a
+		mi.global_position = a.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.7, 0)
 		mi.rotation.y = t * 9.0, 0.0, 1.0, 1.1)
 	tw.tween_callback(func():
 		main.play_sfx("funkeln", mi.global_position, 0.0)
@@ -180,6 +180,7 @@ func _bauen() -> void:
 	stoff.render_priority = -9
 	bild = Node3D.new()
 	main.add_child(bild)
+	bild.scale = Vector3.ONE * 2.0
 	var punkte: Array = STERNE.duplicate()
 	var linien: Array = LINIEN.duplicate()
 	if int(stand().get("a", 0)) == (1 << DABEI.size()) - 1:  # der Helm: ein Bogen um den Kopf mit einer Antenne
@@ -282,7 +283,11 @@ func posen() -> void:
 			main.prog["naechte"] = 1
 			stand_fx({"n": 3, "a": b[1], "wer": "Bobo"})
 			main._pose(o, o + Vector3(0, 0, -5), 0.0)
-			await get_tree().create_timer(6.0).timeout
+			for q in 400:  # beim ersten Bild wird es erst Nacht
+				if bild:
+					break
+				await get_tree().process_frame
+			await get_tree().create_timer(5.0).timeout
 			var zu: Vector3 = bild.global_position - o
 			main._pose(o, main._flat(bild.global_position), 0.62)
 			main.local_player.yaw = atan2(-zu.x, -zu.z)
