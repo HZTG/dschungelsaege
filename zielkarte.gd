@@ -23,6 +23,7 @@ var bild: TextureRect
 var kopf: Label
 var text: Label
 var ort: Label
+var pfeil: Control         # Runde 214: zeigt auf der Karte, in welche Richtung es geht (von dort aus, wo man gerade hinschaut)
 var kauf: Label            # leisten(): kleine Zeile unter dem Ziel
 var spar_box: VBoxContainer
 var spar_lbl: Label
@@ -34,6 +35,9 @@ var hopp: Tween
 const KLAPP_S := 12.0      # Runde 201: am Handy klappt die Karte zu, wenn das Ziel so lange dasselbe ist. Antippen klappt auf und zu
 var gleich_s := 0.0
 var zuletzt_ms := 0
+const STEHT_S := 15.0      # Runde 214: wer so lange nur herumsteht, sieht das Ziel noch einmal ausführlich
+var steht_s := 0.0
+var steht_ort := Vector3.ZERO
 
 
 # ---------------------------------------------------------------- Rechnen
@@ -223,6 +227,9 @@ func bauen() -> void:
 	kasten = PanelContainer.new()
 	var sb: StyleBoxFlat = main.hud_sb(12)
 	sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
+	sb.border_color = GOLD  # goldener Strich: diese Karte ist die wichtige
+	sb.set_border_width_all(0)
+	sb.border_width_left = 5
 	kasten.add_theme_stylebox_override("panel", sb)
 	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
@@ -242,9 +249,22 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
+	if not main.mobile:
+		var klein := _lbl(vt, 15, Color(1, 0.92, 0.75, 0.75))
+		klein.text = tr("Dein nächstes Ziel")
 	kopf = _lbl(vt, 21 if main.mobile else 23, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
-	ort = _lbl(vt, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
+	var zeile := HBoxContainer.new()
+	zeile.add_theme_constant_override("separation", 8)
+	vt.add_child(zeile)
+	pfeil = Control.new()
+	pfeil.custom_minimum_size = Vector2(26, 26)
+	pfeil.pivot_offset = Vector2(13, 13)
+	pfeil.size_flags_vertical = SIZE_SHRINK_CENTER
+	pfeil.draw.connect(func(): pfeil.draw_colored_polygon(PackedVector2Array([Vector2(13, 1), Vector2(24, 24), Vector2(13, 18), Vector2(2, 24)]), ort.get_theme_color("font_color")))
+	zeile.add_child(pfeil)
+	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
+	ort.size_flags_horizontal = SIZE_EXPAND_FILL
 	strich = ColorRect.new()
 	strich.color = Color(1, 0.9, 0.6, 0.25)
 	strich.custom_minimum_size.y = 2
@@ -297,7 +317,7 @@ func zu() -> bool:
 func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
 	var l: Label = main._lbl(v, gr, farbe)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 200.0
+	l.custom_minimum_size.x = 200.0 if v is VBoxContainer else 150.0
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _zeigen() übersetzt schon
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
@@ -312,9 +332,46 @@ func tick() -> void:
 	var jetzt := Time.get_ticks_msec()
 	if main.overlay_kind == "":
 		gleich_s += minf((jetzt - zuletzt_ms) / 1000.0, 1.0)
+	var dt := minf((jetzt - zuletzt_ms) / 1000.0, 1.0)
 	zuletzt_ms = jetzt
 	if kasten:
+		_steht(dt)
 		_zeigen()
+
+
+## Wer herumsteht, weiß vielleicht nicht weiter: die Karte klappt noch einmal auf und hüpft kurz
+func _steht(dt: float) -> void:
+	var lp = main.local_player
+	if lp == null or lp.chopping or main.overlay_kind != "" or lp.global_position.distance_to(steht_ort) > 1.5:
+		steht_ort = lp.global_position if lp else Vector3.ZERO
+		steht_s = 0.0
+		return
+	var vor := steht_s
+	steht_s += dt
+	if vor < STEHT_S and steht_s >= STEHT_S:
+		gleich_s = 0.0
+		_huepfen()
+
+
+## Dreht nur den Pfeil, gemalt wird nichts neu
+func _process(_delta: float) -> void:
+	if pfeil == null or not pfeil.is_visible_in_tree() or main.local_player == null or main.local_player.cam == null or ziel.is_empty():
+		return
+	pfeil.rotation = richtung(main.local_player.cam.global_basis.x, ziel.pos - main.local_player.global_position)
+
+
+## Winkel für den Pfeil (0 = geradeaus, rechts herum). rechts = rechte Seite der Kamera
+static func richtung(rechts: Vector3, hin: Vector3) -> float:
+	return atan2(hin.dot(rechts), hin.dot(Vector3.UP.cross(rechts)))
+
+
+func _huepfen() -> void:
+	if hopp:
+		hopp.kill()
+	kasten.pivot_offset = Vector2(breite(), 0)
+	hopp = kasten.create_tween()
+	hopp.tween_property(kasten, "scale", Vector2.ONE * 1.06, 0.12)
+	hopp.tween_property(kasten, "scale", Vector2.ONE, 0.2)
 
 
 func _zeigen() -> void:
@@ -329,6 +386,7 @@ func _zeigen() -> void:
 		wo = wo.replace("  ·  ", " · ")
 	ort.text = wo
 	ort.visible = wo != ""
+	pfeil.visible = wo != "" and m.local_player != null and m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos)) > DA
 	var ruhig: bool = m.hud2.ruhe()
 	if ziel.id != kennung:
 		gleich_s = 0.0
@@ -354,11 +412,7 @@ func _zeigen() -> void:
 		kauf.visible = false
 		spar_box.visible = false
 	if m.mobile:
-		kopf.autowrap_mode = TextServer.AUTOWRAP_OFF if klein else TextServer.AUTOWRAP_WORD_SMART  # aus = eine Zeile mit drei Punkten
-		bild.custom_minimum_size = Vector2.ONE * (34 if klein else 44)
-		kopf.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if klein else TextServer.OVERRUN_NO_TRIMMING
-		ort.autowrap_mode = kopf.autowrap_mode
-		kasten.custom_minimum_size.x = 270.0 if klein else breite()
+		kasten.custom_minimum_size.x = 290.0 if klein else breite()  # Runde 214: der Name vom Ziel steht auch zugeklappt ganz da
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
 		var holz: bool = m.raten.nur_holz(spar, m.money)
@@ -370,12 +424,7 @@ func _zeigen() -> void:
 		kennung = ziel.id
 		bild.texture = m.icon_tex(ziel.icon)
 		bild.visible = bild.texture != null
-		if hopp:
-			hopp.kill()
-		kasten.pivot_offset = Vector2(breite(), 0)
-		hopp = kasten.create_tween()
-		hopp.tween_property(kasten, "scale", Vector2.ONE * 1.06, 0.12)
-		hopp.tween_property(kasten, "scale", Vector2.ONE, 0.2)
+		_huepfen()
 	kasten.reset_size()
 	if heute.visible and m.mobile and not klein and not _passt():  # der Satz ist lang und die Knöpfe darunter sind groß: dann nur, wie viele
 		heute.text = m.funktionen.rueckkehr.kurz(true)
@@ -402,6 +451,9 @@ func selbsttest() -> Array:
 	var f := []
 	var m = main
 	var me: int = m._my_id()
+	for r in [[Vector3(0, 0, -5), 0.0], [Vector3(5, 0, 0), PI / 2], [Vector3(-5, 0, 0), -PI / 2]]:  # Kamera schaut nach -Z
+		if not is_equal_approx(richtung(Vector3.RIGHT, r[0]), r[1]):
+			f.append("zielkarte: Pfeil zeigt falsch bei %s" % r[0])
 	var merk_alt: Dictionary = m.cfg.get("merk", {})
 	var wunder_alt: Dictionary = m.prog.get("wunder", {})
 	m.cfg.merk = {}

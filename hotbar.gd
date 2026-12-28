@@ -275,13 +275,14 @@ func zeige(k: String) -> void:
 func _process(_delta: float) -> void:
 	if main == null or bar == null:
 		return
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and main.funktionen.viersaiten.wer == null and not (main.mobile and main.interact and main.interact.ziel.size() > 2 and str(main.interact.ziel[0]) == "halle")  # am Handy liegen dort die Knöpfe vom Tisch (wie faehig.gd)
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and main.funktionen.viersaiten.wer == null and not (main.mobile and main.local_player and main.local_player.haende_voll()) and not (main.mobile and main.interact and main.interact.ziel.size() > 2 and str(main.interact.ziel[0]) == "halle")  # am Handy liegen dort die Knöpfe vom Tisch (wie faehig.gd)
 	if not main.in_game or main.players_node == null:
 		return
 	if wahl >= ERSTE and not da(item(wahl)) and Time.get_ticks_msec() > frei_ab:
 		wahl = 0  # alles verbraucht: Axt wieder in die Hand
 	if wahl == 1 and not hat_waffe():
 		wahl = 0
+	_axt_zurueck()
 	var k := "#waffe" if wahl == 1 else item_dran()
 	if k != gemeldet:
 		gemeldet = k
@@ -295,10 +296,23 @@ func _process(_delta: float) -> void:
 			_in_hand(p, str(hand.get(p.peer_id, "")))
 
 
+## Handy: der große Knopf heißt nach ein paar ruhigen Sekunden wieder Axt. Sonst drückt man am nächsten Baum und isst eine Banane
+const ZURUECK_MS := 8000
+var genutzt := 0
+func _axt_zurueck() -> void:
+	if not main.mobile or wahl == 0 or main.touch == null:
+		return
+	var jetzt := Time.get_ticks_msec()
+	if (wahl == 1 and main.touch._affe_nah()) or item_dran() == "gitarre" or main.rauchen.brennt(main._my_id()) != "":
+		genutzt = jetzt
+	elif jetzt - maxi(genutzt, maxi(name_bis, frei_ab)) > ZURUECK_MS:
+		wahl = 0
+
+
 func _in_hand(p: Node, k: String) -> void:
 	var arbeitet: bool = p.hammer_t > 0.0 or (p.is_local() and main.build_mode)
 	var affe: bool = main.schleichen.haelt(p.peer_id)  # hat einen Affenschwanz in der Hand
-	p.tool_pivot.visible = (k == "" or arbeitet) and not affe
+	p.tool_pivot.visible = (k == "" or arbeitet) and not affe and not p.haende_voll()
 	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:
