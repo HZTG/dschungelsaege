@@ -5,7 +5,7 @@ extends "res://ecke.gd"
 const HGLB := "res://models/hoehle.glb"
 const H := 10.0
 const KOPF := Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
-const START := Vector3(0, 0, 28.6)
+const START := Vector3(0, 0, 27.6)
 const RINGE := [Vector3(0, 0, 6.6), Vector3(0, 0.23, -4), Vector3(0, 0, -15.5)]
 const BLUMEN := [[Vector3(0.9, H, 19.4), true], [Vector3(-1.7, 0.22, -5.4), false], [Vector3(6.4, H, -13.0), true]]  # [Ort, wächst von der Decke]
 const BAEUME := [Vector3(-6.6, 0, 18.6), Vector3(-2.9, 0, 16.6), Vector3(-9.0, 0, 13.0), Vector3(4.2, 0, 17.6), Vector3(-5.2, 0, 11.2), Vector3(3.0, 0, 13.4)]
@@ -14,7 +14,7 @@ const RAD := Vector3(8.2, 5, 9)
 const RAD_TEMPO := 0.62       # Bogenmaß je Sekunde
 const AUSGABE := Vector3(0.4, 0, 9)
 const SOCKEL := Vector3(0, 0, -31)
-const LEITERN := [Vector3(0, 0, 30.6), Vector3(3.4, 0, -33.4)]
+const LEITERN := [Vector3(-3.0, 0, 29.6), Vector3(3.4, 0, -33.4)]
 const TOR := Vector3(0, 1.75, -24)
 ## [Ort der Füße, schaut nach (z-Richtung im Raum), Modell, Name, Sätze wenn du falsch herum stehst, Sätze wenn du richtig herum stehst]
 const LEUTE := [
@@ -207,17 +207,19 @@ func _rad() -> void:
 
 func _blumen_tor() -> void:
 	blume = []
-	for b in BLUMEN:
-		var g := kopf_gelenk(b[0], Vector3(-0.3, 0, -0.95)) if b[1] else gelenk(b[0])
+	for i in 3:
+		var b: Array = BLUMEN[i]
+		var zu_mir: Vector3 = main._flat(RINGE[mini(i, 1)] - b[0]).normalized()  # schaut zu dem Ring, von dem man kommt
+		var g := kopf_gelenk(b[0], zu_mir) if b[1] else gelenk(b[0])
 		if not b[1]:
-			g.rotation.y = -0.6 + PI
+			g.rotation.y = atan2(-zu_mir.x, -zu_mir.z)
 		g.scale = Vector3.ONE * 1.25
 		var zu := teil("HBlumeZu", Vector3.ZERO, 0.0, g)
 		var auf := teil("HBlumeAuf", Vector3.ZERO, 0.0, g)
 		var l := licht(Vector3(0, 1.4, -0.7), Color(1.0, 0.6, 0.8), 5.0, 2.4, true, g)
 		blume.append([g, zu, auf, l])
 	tuer = gelenk(TOR)
-	teil("HTuer", Vector3.ZERO, PI, tuer)  # das Gesicht liegt im Modell hinten
+	teil("HTuer", Vector3.ZERO, 0.0, tuer)
 	var c := CylinderShape3D.new()
 	c.radius = 1.8
 	c.height = 0.5
@@ -225,7 +227,7 @@ func _blumen_tor() -> void:
 	lampen = []
 	for i in 3:
 		var p := TOR + Vector3((i - 1) * 1.3, 2.75 + (0.3 if i == 1 else 0.0), 0.62)
-		lampen.append([teil("HLampeAn", p, PI), teil("HLampeAus", p, PI)])
+		lampen.append([teil("HLampeAn", p), teil("HLampeAus", p)])
 
 
 func _leute() -> void:
@@ -274,8 +276,8 @@ func _an(b: StaticBody3D, ja: bool) -> void:
 
 func nah(delta: float) -> void:
 	var lp = main.local_player
-	main.env_res.ambient_light_color = Color(0.62, 0.66, 0.95)
-	main.env_res.ambient_light_energy = 0.85
+	main.env_res.ambient_light_color = Color(0.8, 0.77, 0.92)
+	main.env_res.ambient_light_energy = 1.25
 	main.env_res.fog_light_color = Color(0.1, 0.1, 0.2)
 	drehung = fmod(drehung + delta * RAD_TEMPO, TAU)
 	rad.rotation.z = drehung

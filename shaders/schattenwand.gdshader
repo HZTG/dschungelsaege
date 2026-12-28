@@ -20,7 +20,7 @@ void fragment() {
 	vec3 licht = mix(vec3(1.0, 0.80, 0.46), vec3(0.93, 0.58, 0.27), smoothstep(0.08, 0.95, r)) * flacker;
 	licht *= 1.0 - 0.05 * smoothstep(0.996, 1.0, abs(sin(UV.y * 9.5)));   // Nähte im Stoff
 	vec3 farbe = mix(licht * vec3(0.62, 0.42, 0.30), licht, s.b);
-	farbe = mix(vec3(0.29, 0.14, 0.105), farbe, min(s.r, s.g));
+	farbe = mix(vec3(0.43, 0.25, 0.20), farbe, min(s.r, s.g));
 	ALBEDO = mix(vec3(0.86, 0.80, 0.66), vec3(0.0), an);
 	ROUGHNESS = 1.0;
 	EMISSION = farbe * farbe * an * 1.15;

@@ -10,8 +10,8 @@ extends "res://zielmodul.gd"
 
 const DRIN := preload("res://hoehle_drin.gd")
 const ZONE := 4
-const EINGANG := Vector3(-73.0, 0, 428.0)   # fester Platz am Waldweg, dort steht sonst nichts
-const EINGANG_RY := -1.77
+const EINGANG := Vector3(77.7, 0, 451.3)   # fester Platz am Waldweg, dort steht sonst nichts
+const EINGANG_RY := 2.132
 const R := 5.4
 const TIEF := -2300.0           # hinter den verborgenen Orten (verborgen.gd)
 const NEU_S := 150.0            # so lange wächst ein Baum nach
@@ -35,12 +35,12 @@ var oben_alt := false           # Handy: draußen Sicht von oben
 
 # ---------------------------------------------------------------- Eingang: Platz im Wald
 
-## Abstand zum Platz: der Baum selbst und schräg davor zum Weg hin, damit man ihn sieht
+## Abstand zum Platz: der Baum selbst und die Gasse davor bis zum Weg, damit man ihn sieht
 static func im_platz(p: Vector3, r: float) -> bool:
 	if absf(p.x - EINGANG.x) > 20.0 or absf(p.z - EINGANG.z) > 20.0:
 		return false
 	var l := Basis(Vector3.UP, EINGANG_RY).inverse() * Vector3(p.x - EINGANG.x, 0, p.z - EINGANG.z)
-	return l.length() < R + r or l.distance_to(Vector3(3.2, 0, -5.4)) < 2.0 + r or l.distance_to(Vector3(-3.2, 0, -5.4)) < 2.0 + r
+	return l.length() < R + r or (l.z < 0.0 and l.z > -10.5 and absf(l.x) < 3.4 + r)
 
 
 ## spaetzonen.frei_halten fragt mit. Erst wenn alle Bäume gewürfelt sind, sonst verschiebt sich der Zufall (wegfrei.gd räumt danach)
@@ -528,17 +528,15 @@ func posen() -> void:
 		main.day_time = 0.45
 		main.open_overlay("")
 		var lp = main.local_player
-		main._pose(p, z, neig)
-		if not ich and lp.first_person:
-			lp.toggle_view()
-		lp.kopf = not kopf_
-		lp.basis = Basis.IDENTITY if kopf_ else lp.KOPF
-		lp.yaw = -lp.yaw if kopf_ else lp.yaw
 		lp.kippen(kopf_, Vector3.INF, true)
-		lp.pitch = neig
+		main._pose(p, z, neig)
+		if kopf_:
+			lp.yaw = -lp.yaw
+		if ich != lp.first_person:
+			lp.toggle_view()
 	sp.append(["hoehle_eingang", func():
 		var b := Basis(Vector3.UP, EINGANG_RY)
-		main._pose(EINGANG + b * Vector3(-3.2, 0.2, -10.5), EINGANG, 0.18)
+		main._pose(EINGANG + b * Vector3(0.6, 0.2, -9.2), EINGANG, 0.16)
 		main.unlocked_zone = 12
 		main.day_time = 0.45
 		main.zonen.sofort(EINGANG)
@@ -547,7 +545,7 @@ func posen() -> void:
 		stell.call(o + Vector3(-0.6, 0.1, 29.0), o + Vector3(0.6, 0, 0), 0.12, false)
 		await warte.call(2.5)])
 	sp.append(["hoehle_bommel", func():
-		stell.call(o + Vector3(-0.2, 0.1, 25.4), o + Vector3(1.2, 0, 22), 0.2, false)
+		stell.call(o + Vector3(0.6, 0.1, 26.2), o + Vector3(1.6, 0, 22), 0.2, false)
 		await warte.call(1.5)
 		redet(0, 0, false)
 		await warte.call(1.0)])
@@ -576,7 +574,7 @@ func posen() -> void:
 		stell.call(o + Vector3(1.0, DRIN.H - 0.1, 1.4), o + Vector3(5.0, 0, -4), 0.05, true, false)
 		await warte.call(2.0)])
 	sp.append(["hoehle_tee", func():
-		stell.call(o + Vector3(1.2, DRIN.H - 0.1, 0.6), o + DRIN.LEUTE[2][0], -0.08, true)
+		stell.call(o + Vector3(1.6, DRIN.H - 0.1, 1.6), o + DRIN.LEUTE[2][0], -0.08, true)
 		await warte.call(1.0)
 		redet(2, 0, true)
 		await warte.call(1.0)])
@@ -605,5 +603,5 @@ func posen() -> void:
 		main.haus.auffrischen()
 		await warte.call(1.0)
 		var h: Node3D = main.haus.grund[main.haus.index_von(fk.ich())].haus
-		main._pose(h.to_global(Vector3(-0.6, 0.3, -1.2)), h.to_global(Vector3(0.7, 0, 1.0)), -0.12)
+		main._pose(h.to_global(Vector3(-1.2, 0.3, 1.4)), h.to_global(Vector3(0.9, 0, 0.6)), -0.1)
 		await warte.call(2.0)])
