@@ -7,11 +7,11 @@ const ORT := Vector3(114.34, 0, 319.35)   # hier steht die Kamera, sie schaut na
 const FEUER := Vector3(0.5, 0, -8.2)
 const KLOTZ := Vector3(1.75, 0, -6.1)
 const ICH := Vector3(2.7, 0, -6.55)
-const AFFE := Vector3(4.0, 0, -8.7)
+const AFFE := Vector3(4.75, 0, -8.5)
 const SCHLAEGE := 3                        # so viele Hiebe braucht ein Scheit
 const KNACK_S := 1.05                      # Sekunden je Hieb
 const PAUSE_S := 2.6                       # danach liegt es da und ein neuer kommt
-const TAGESZEIT := [[5, 0.285], [10, 0.4], [16, 0.72], [21, 0.86]]   # ab Stunde -> day_time
+const TAGESZEIT := [[5, 0.268], [10, 0.4], [16, 0.732], [21, 0.86]]   # ab Stunde -> day_time
 
 var main: Node
 var ich: Node3D
@@ -44,7 +44,7 @@ func bauen() -> void:
 		_ding(main.log_mesh, s[0], Vector3(0, s[1], PI / 2), Vector3(1.2, 1.5, 1.2), main.log_mat)
 	for i in 6:  # der Stapel hinter ihm
 		var reihe := 0 if i < 3 else (1 if i < 5 else 2)
-		_ding(main.log_mesh, Vector3(5.7 + (i - [0, 3, 5][reihe]) * 0.52 + reihe * 0.26, 0.25 + reihe * 0.44, -7.2), Vector3(PI / 2, 0, 0), Vector3.ONE, main.log_mat)
+		_ding(main.log_mesh, Vector3(6.7 + (i - [0, 3, 5][reihe]) * 0.52 + reihe * 0.26, 0.25 + reihe * 0.44, -7.2), Vector3(PI / 2, 0, 0), Vector3.ONE, main.log_mat)
 	var stumpf: Mesh = main.glb_mesh("res://models/platz.glb", "Stumpf")
 	_ding(stumpf, KLOTZ, Vector3(0, 0.5, 0), Vector3(0.62, 0.7, 0.62))
 	_ding(stumpf, AFFE, Vector3(0, 2.0, 0), Vector3(0.8, 0.85, 0.8))
@@ -63,6 +63,14 @@ func bauen() -> void:
 	ich.collision_layer = 0
 	ich.emote_kind = "wink"
 	ich.emote_t = 3.0
+	ich.name_label.get_parent().visible = false  # sein Name steht schon auf der Tafel daneben
+	if not main.mobile:  # Feuerschein im Gesicht, auch am Tag
+		var schein := OmniLight3D.new()
+		schein.light_color = Color(1, 0.72, 0.4)
+		schein.light_energy = 1.6
+		schein.omni_range = 7.0
+		schein.position = Vector3(0.9, 1.6, -4.6)
+		add_child(schein)
 	kam = Camera3D.new()
 	add_child(kam)
 	kam.fov = 46.0
@@ -114,7 +122,7 @@ func bild(delta: float) -> void:
 		kraut_t += delta
 		if kraut_t > 0.8:
 			kraut_t = 0.01 if t < 14.0 else -1.0
-			for p in [[FEUER, 1.7], [KLOTZ, 1.3], [ICH, 0.9], [AFFE, 1.1], [Vector3(6.2, 0, -7.2), 1.2], [Vector3(0, 0, -1.0), 2.6]]:
+			for p in [[FEUER, 1.7], [KLOTZ, 1.3], [ICH, 0.9], [AFFE, 1.1], [Vector3(7.2, 0, -7.2), 1.2], [Vector3(0, 0, -1.0), 2.6]]:
 				main.anfang._busch_weg(ORT + p[0], p[1])
 
 
@@ -124,7 +132,7 @@ func _kamera(delta: float) -> void:
 	var an := 1.0 - pow(1.0 - clampf(t / 3.2, 0.0, 1.0), 3.0)  # am Anfang einmal heran
 	var breit: float = clampf(main.ui_root.size.x / maxf(main.ui_root.size.y, 1.0), 1.3, 2.4)
 	kam.position = Vector3(sin(t * 0.11) * 0.55, 1.75 + sin(t * 0.17) * 0.12 + (1.0 - an) * 1.3, 0.5 + (1.0 - an) * 2.4)
-	kam.look_at(ORT + Vector3(0.75 - s * 0.5 - (breit - 1.78) * 0.8, 1.75, -7.0), Vector3.UP)
+	kam.look_at(ORT + Vector3(0.75 - s * 0.5 + (2.2 if main.mobile else (1.78 - breit) * 0.8), 1.75, -7.0), Vector3.UP)
 
 
 func _hacken(delta: float) -> void:
