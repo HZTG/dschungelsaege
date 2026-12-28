@@ -398,6 +398,12 @@ func _aufrufe(wo: String) -> void:
 			for i in n.mesh.get_surface_count():
 				var k := "bis %.0f %s" % [n.sicht, n.mesh.surface_get_material(i).shader.code.get_slice("depth_draw_opaque,", 1).get_slice(";", 0)]
 				netz[k] = int(netz.get(k, 0)) + 1
+	for n in main.netze.netze:  # in wie viele Stücke ist ein Netz zerfallen, und kam es erst nach dem Laden?
+		if n.an > 0:
+			var e := 0
+			for i in n.mesh.get_surface_count():
+				e += n.mesh.surface_get_array_len(i)
+			print("MESSSTUECK %s %s bis %.0f Flächen %d Ecken %d Teile %d" % [wo, "laden" if n.laden else "später", n.sicht, n.mesh.get_surface_count(), e, n.an])
 	print("MESSRUF %s Netze %d Flächen: %s" % [wo, netz.values().reduce(func(x, y): return x + y, 0), _oben(netz, 30)])
 	print("MESSRUF %s Arten %s | %s" % [wo, _oben(arten, 9), _oben(je, 90)])
 	var zahl := func() -> int:
@@ -741,6 +747,16 @@ func _wer_rechnet(wo: String) -> void:
 			kleine[k].call()
 		teile[k] = (Time.get_ticks_usec() - t) / 20
 	print("MESSHUD ", wo, " ", _oben(teile, 40))
+	var ziele := {}  # wer macht die Suche nach dem Ziel teuer?
+	var pos: Vector3 = main.local_player.global_position
+	for fn in ["_werkzeug", "_stationen", "_plaetze", "_camp", "_baum", "_spass", "rechnen"]:
+		ziele["raten" + fn] = roundi(_dauer(main.raten.call.bind(fn)) * 1000.0)
+	for fn in ["_zustand", "_sammeln", "_kandidaten", "suche"]:
+		ziele[fn] = roundi(_dauer(main.interact.callv.bind(fn, [pos] if fn != "suche" else [])) * 1000.0)
+	for m in main._blick_module():
+		if m and m.has_method("target"):
+			ziele[m.get_script().resource_path.get_file()] = roundi(_dauer(m.target.bind(pos)) * 1000.0)
+	print("MESSZIEL ", wo, " ", _oben(ziele, 30))
 	var summe := 0
 	for k in je:
 		summe += je[k]

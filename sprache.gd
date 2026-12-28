@@ -286,6 +286,7 @@ const KNOPF := [
 	["Rechtsklick", "Waffen-Knopf", "(?i)right[- ]click", "[Weapon]"],
 	["\\[Leertaste\\]", "[Springen]", "\\[Space\\]", "[Jump]"],
 	["Leertaste", "Springen-Knopf", "\\bSpace\\b(?! (?:-?\\d|%d|per))", "[Jump]"],
+	["\\.? Springen: absteigen", "", "\\.? Jump: get off", ""],  # am Handy heißt der Knopf dann selbst so
 	["\\[E\\]", "[Benutzen]", "\\[E\\]", "[Use]"],
 	["\\[Q\\]", "[Stamm]", "\\[Q\\]", "[Trunk]"],
 	["\\[X\\]", "[Axtwurf]", "\\[X\\]", "[Axe throw]"],
@@ -317,7 +318,7 @@ const KNOPF := [
 ]
 static var knopf_re := {}      # Sprache -> [[RegEx, neuer Text]]
 static var knopf_merken := {}
-static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)")
+static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)|Springen: ab|Jump: get")
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:

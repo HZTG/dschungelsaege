@@ -22,6 +22,7 @@ const PRO_BILD_NAH := 12
 const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
 const ECKEN_LADEN := 48000 # Handy hinter dem Ladebild: da ruckelt nichts, und jedes Stück ist später ein Zeichen-Aufruf
+const ECKEN_HANDY := 8000   # Handy mitten im Spiel. Runde 212: 3000 ließ das Hochladen kaum ruckeln, machte aber für immer viele kleine Zeichen-Aufrufe
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
@@ -57,6 +58,7 @@ class Netz:
 	var sicht := 0.0
 	var rand := 0.0
 	var an := 0                 # Teile, die gerade zu sehen sind
+	var laden := false          # hinter dem Ladebild gebaut (nur für die Messung)
 
 var main: Node
 var netze: Array[Netz] = []
@@ -372,6 +374,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	neue.assign(neue.filter(func(t): return is_instance_valid(t.mi) and t.mi.is_inside_tree()))
 	if neue.is_empty():
 		return null
+	netz.laden = eilig
 	netz.inst = RenderingServer.instance_create2(netz.mesh.get_rid(), main.get_world_3d().scenario)
 	RenderingServer.instance_set_transform(netz.inst, Transform3D(Basis(), mitte))
 	var vor: MeshInstance3D = neue[0].mi
@@ -415,7 +418,7 @@ func sicht_mal(f: float) -> void:
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	geholt_mal += 1
 	var arr := _geholt(mesh, s)
-	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else 3000)):
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else ECKEN_HANDY)):
 		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()

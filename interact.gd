@@ -405,6 +405,8 @@ func _zustand(pos: Vector3) -> Array:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		return ["c3", main.draussen.bahn, "aus"]
+	if main.funktionen and main.funktionen.bandtour.faehrt_mit():  # sonst galt [Absteigen] dem Haus, an dem man vorbeifährt
+		return ["fk", main.funktionen.bandtour.name, "ab"]
 	if main.draussen and main.draussen.spaet.fahrt_z <= -10:  # vv-mitte: Karussell, Wippe, Elefant
 		return main.draussen.spaet.target(pos)
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
