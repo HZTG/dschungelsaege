@@ -1,3 +1,5 @@
-[{"name":"affen","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --u110 --u163 --wait=20"},
-{"name":"figuren","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --figuren --helfer --wait=20"},
-{"name":"tiere","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --spass=camptiere,campleute,tierhof,tierfutter,tierlehre,inseldorf --wait=20"}]
+[{"name":"laut","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --campschau=laut --wait=20"},
+{"name":"lebt","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --campschau=lebt --wait=20"},
+{"name":"affen","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --u163 --wait=20"},
+{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
+{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]

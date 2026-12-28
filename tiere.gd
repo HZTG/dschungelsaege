@@ -9,6 +9,9 @@ var headless := false
 
 const GLB := "res://models/tiere.glb"  # art/tiere.py
 const LP := preload("res://lagerplan.gd")
+const Figuren := preload("res://figuren.gd")
+const TIERFIGUR := preload("res://tierfigur.gd")
+const EULE_BLICKE := [[0.0, 0.0], [0.7, 0.0], [0.7, 0.25], [-0.4, 0.0], [0.2, -0.2], [-0.8, 0.0]]  # [Drehung, Kopf schief]
 const HAUS_POS := Vector3(LP.PLAN.Tierhaus[0], 0, LP.PLAN.Tierhaus[1])
 const EULE_POS := Vector3(-43.75, 0, 262.6)   # Pfahl zwischen Tierhaus und Gärtnerei
 const ANT_A := Vector3(-13.6, 0, 214.6)
@@ -33,6 +36,7 @@ const LAUNE_BONUS := 0.02
 
 var comps := {}       # Spielername -> {art, node, light, t}
 var pfau: Node3D
+var pfau_beine: Array = []
 var pfau_rad: MeshInstance3D
 var pfau_t := 0.0     # > 0: Rad offen
 var pfau_goal := Vector3.ZERO
@@ -359,6 +363,7 @@ func _build_pfau() -> void:
 	add_child(pfau)
 	var b := MeshInstance3D.new()
 	b.mesh = main.glb_mesh(GLB, "Pfau")
+	pfau_beine = Figuren.mit_beinen(b, "Pfau")
 	pfau.add_child(b)
 	pfau_rad = MeshInstance3D.new()
 	pfau_rad.mesh = main.glb_mesh(GLB, "PfauRad")
@@ -472,11 +477,15 @@ func _comp_node(art: String) -> Dictionary:
 		"waschbaer", "affe":
 			mi.free()
 		"kapi":
-			mi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")
-			mi.scale = Vector3.ONE * 0.45
+			mi.free()
 		_:
 			mi.mesh = main.glb_mesh(GLB, "Eule")
-	var vis: Node3D = main.funktionen.waschbaer.bauen_figur(root) if art == "waschbaer" else main.funktionen.tierlehre.bauen_figur(root) if art == "affe" else mi  # Update 163: mit Beinen, die laufen
+	var vis: Node3D = main.funktionen.waschbaer.bauen_figur(root) if art == "waschbaer" else main.funktionen.tierlehre.bauen_figur(root) if art == "affe" else TIERFIGUR.neu(main, "kapi", root) if art == "kapi" else mi  # Update 163: mit Beinen, die laufen
+	var beine := []
+	if art == "kapi":
+		vis.scale = Vector3.ONE * 0.45
+	elif art == "katze":
+		beine = Figuren.mit_beinen(mi, "Katze")
 	if vis == mi:
 		root.add_child(mi)
 	var glow := MeshInstance3D.new()  # kleines Leucht-Halsband / Laternchen
@@ -511,7 +520,7 @@ func _comp_node(art: String) -> Dictionary:
 	lbl.add_to_group("wname")  # Update 87: Tiernamen nur beim Hinschauen
 	root.add_child(lbl)
 	add_child(root)
-	return {"art": art, "node": root, "mesh": vis, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
+	return {"art": art, "node": root, "mesh": vis, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO, "beine": beine, "phase": 0.0}
 
 
 func _comp_tick(delta: float) -> void:
@@ -561,7 +570,7 @@ func _comp_tick(delta: float) -> void:
 		if froh:
 			my = sin(tsec * (9.0 if art == "katze" else 5.0)) * 0.14
 		elif traurig:
-			mx = 0.22 if art != "eule" else 0.15
+			mx = -0.22 if art != "eule" else -0.15  # minus senkt die Nase
 			sy = 0.88
 		c.mesh.rotation.x = lerpf(c.mesh.rotation.x, mx, minf(1.0, delta * 3.0))
 		c.mesh.rotation.y = lerpf(c.mesh.rotation.y, my, minf(1.0, delta * 6.0))
@@ -576,6 +585,11 @@ func _comp_tick(delta: float) -> void:
 			var dir: Vector3 = np - n.global_position
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 8.0))
 		n.global_position = np
+		var tempo := moved / maxf(delta, 0.001)
+		if art == "kapi":
+			c.mesh.bewegen(delta, tempo)
+		c.phase += delta * clampf(tempo * 12.0, 0.0, 22.0)
+		Figuren.schritt(c.beine, c.phase, clampf(tempo * 0.6, 0.0, 0.75))
 		if art == "affe":
 			main.funktionen.tierlehre.affe_tick(c, moved)
 		c.light.visible = night
@@ -623,7 +637,9 @@ func _process(delta: float) -> void:
 		var t := Transform3D(Basis(Vector3.UP, yaw + (PI if back else 0.0)).scaled(Vector3.ONE * 3.0), pos + perp + Vector3(0, 0.02, 0))
 		mm.set_instance_transform(i, t)
 	if eule_cam:
-		eule_cam.rotation.y = _face_camp(EULE_POS) + sin(tsec * 0.5) * 0.6  # dreht den Kopf
+		var blick: Array = EULE_BLICKE[int(tsec / 2.3) % EULE_BLICKE.size()]  # Eulen drehen ruckartig und schauen dann lange
+		eule_cam.rotation.y = lerp_angle(eule_cam.rotation.y, _face_camp(EULE_POS) + blick[0], minf(1.0, delta * 12.0))
+		eule_cam.rotation.z = lerpf(eule_cam.rotation.z, blick[1], minf(1.0, delta * 8.0))
 
 
 func _pfau_tick(delta: float) -> void:
@@ -633,6 +649,8 @@ func _pfau_tick(delta: float) -> void:
 	var open := pfau_t > 0.0
 	pfau_rad.scale = pfau_rad.scale.lerp(Vector3.ONE * (1.0 if open else 0.05), minf(1.0, delta * 6.0))
 	pfau_rad.rotation.x = lerpf(pfau_rad.rotation.x, 0.25 if open else 1.2, minf(1.0, delta * 6.0))
+	Figuren.schritt(pfau_beine, 0.0, 0.0)
+	pfau.rotation.z = 0.0
 	pfau_wait -= delta
 	if pfau_wait > 0.0:
 		return
@@ -641,11 +659,27 @@ func _pfau_tick(delta: float) -> void:
 	if d.length() < 0.3:
 		pfau_wait = randf_range(2.0, 6.0)
 		var a := randf() * TAU
-		pfau_goal = HAUS_POS + Vector3(cos(a), 0, sin(a)) * randf_range(3.5, 7.5)
+		var neu := HAUS_POS + Vector3(cos(a), 0, sin(a)) * randf_range(3.5, 7.5)
+		if pfau_frei(pfau.position, neu):
+			pfau_goal = neu
+		else:
+			pfau_wait = 0.2  # da steht etwas, gleich woanders hin
 		return
 	pfau.position += d.normalized() * delta * 0.9
 	pfau.rotation.y = lerp_angle(pfau.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 5.0))
-	pfau.position.y = absf(sin(Time.get_ticks_msec() * 0.008)) * 0.04
+	var g := Time.get_ticks_msec() * 0.0075
+	Figuren.schritt(pfau_beine, g, 0.55)
+	pfau.rotation.z = sin(g) * 0.06
+	pfau.position.y = absf(sin(g)) * 0.04
+
+
+## Der Pfau geht nur, wo auf dem ganzen Weg kein Haus steht
+func pfau_frei(von: Vector3, nach: Vector3) -> bool:
+	var hier: String = main.lplan.flaeche(von, "", 0.5)  # steht er schon in einer Fläche, darf er sie verlassen
+	for i in range(1, 11):
+		if not main.lplan.flaeche(von.lerp(nach, i / 10.0), "", 0.5) in ["", hier if i < 5 else ""]:
+			return false
+	return true
 
 
 func _frog_hop(f: Dictionary, big: bool) -> void:
@@ -656,7 +690,7 @@ func _frog_hop(f: Dictionary, big: bool) -> void:
 	tw.tween_property(n, "position:y", f.home.y, 0.22).set_ease(Tween.EASE_IN)
 	if big:
 		main.play_sfx("quak", n.global_position, 0.0, randf_range(0.9, 1.15))
-	elif randf() < 0.3:
+	elif randf() < 0.12:
 		main.play_sfx("quak", n.global_position, -10.0, randf_range(0.95, 1.2))
 
 
