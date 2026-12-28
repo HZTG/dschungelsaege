@@ -49,11 +49,13 @@ func _zugleich(wer: Array, m: Node, n: int) -> void:
 
 func _hin(wer: Array, m: Node, l: Vector3) -> void:
 	await _bis("%s steht" % m.name_da, func(): return m.node.visible, 30.0)
-	for g in wer:
-		# ohne Schwung: wen Hatschi gerade weggepustet hat, der flöge sonst am nächsten Ort gleich weiter
-		await _sieht(g, "[main.local_player.set(\"velocity\", Vector3(0, 0, 0)), main.local_player.set(\"global_position\", %s)]" % var_to_str(m.wo(l + Vector3(0, 0.3, 0))))
-	await _bis("alle stehen bei %s" % m.name_da, func(): return wer.all(func(g): return m.spieler_nah(g, m.radius)), 20.0)
+	for i in wer.size():
+		# ohne Schwung (wen Hatschi gerade weggepustet hat, der flöge sonst gleich weiter) und nebeneinander: am selben Fleck schieben sich zwei gegenseitig weg
+		var hier: Vector3 = l + Vector3((i - (wer.size() - 1) * 0.5) * 1.8, 0.3, 0)
+		await _sieht(wer[i], "[main.local_player.set(\"velocity\", Vector3(0, 0, 0)), main.local_player.set(\"push\", Vector3(0, 0, 0)), main.local_player.set(\"global_position\", %s)]" % var_to_str(m.wo(hier)))
+	await _bis("alle stehen bei %s" % m.name_da, func(): return wer.all(func(g): return m.spieler_nah(g, m.radius + 3.0)), 20.0)
 	await _warte(1.5)
+	print("KOOPZWEI bei %s: %s" % [m.name_da, wer.map(func(g): return m.node.global_transform.affine_inverse() * main._player(g).global_position)])
 
 
 func _heute(g: int, m: Node) -> int:
