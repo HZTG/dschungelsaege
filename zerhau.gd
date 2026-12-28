@@ -18,7 +18,7 @@ const FUND := {
 	"Kiste": [["splitter", 2, "In der Kiste lagen 2 Axt-Splitter."], ["banane", 2, "In der Kiste lagen 2 Bananen. Jemand hat gut gepackt."], ["glueck", 1, "Ganz unten in der Kiste steckte eine Glückskarte."]],
 	"Fass": [["honig", 1, "Im Fass war ein Glas Honig versteckt. Vom Bären, vermutlich."], ["harz", 2, "Am Fassboden klebten 2 Harz."], ["fisch", 1, "Im Fass schwamm ein Fisch. Er ist dir dankbar."]],
 	"Zaun": [["splitter", 1, "Im Zaunpfahl steckte 1 Axt-Splitter."]],
-	"Fels": [["splitter", 2, "Im Fels steckten 2 Axt-Splitter."], ["juwel", 1, "Im Fels saß ein Tempel-Juwel."]],
+	"Fels": [["splitter", 2, "Im Fels steckten 2 Axt-Splitter."], ["harz", 2, "Im Fels klebten 2 Harz. Wie kommt das da rein?"]],
 	"Melone": [["melone", 1, "Ein Stück Melone ist heil geblieben. Das nimmst du mit."]],
 	"Kuerbis": [["kokos", 1, "Im Kürbis steckte eine Kokosnuss. Frag nicht, wie."], ["harz", 1, "Aus dem Kürbis fällt 1 Harz."]]}
 ## Zusammengestellt: [Name, Ort, Drehung, Größe]. Erst für große Plätze, dann einzeln für enge
