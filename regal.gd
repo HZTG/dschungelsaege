@@ -256,12 +256,10 @@ func _karte() -> void:
 	if st == null:
 		return
 	var s := "[b]Regal Rohstoffe[/b]  ·  für das ganze Team\nAlle Werkstätten nehmen von hier, was dir fehlt."
-	var any := false
-	for k in SORTEN + FUND:
-		if menge(k) > 0 and main.ITEMS.has(k):
-			any = true
-			s += ("\nMuseums-Fund " if k in main.SACHEN.MUSEUM else "\n") + "%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
-	if not any:
+	var da := (SORTEN + FUND).filter(func(k): return menge(k) > 0 and main.ITEMS.has(k)).map(func(k): return "%s [b]%d[/b]" % [tr(main.ITEMS[k].name), menge(k)])
+	if not da.is_empty():  # hintereinander: untereinander war die Karte so hoch wie das halbe Bild
+		s += "\n" + ", ".join(PackedStringArray(da))
+	else:
 		s += "\n[color=#6b4a1e]Noch leer. Harz, Erze und Juwelen hier reinlegen![/color]"
 	st.fremd = [node.global_position + Vector3(1.9, 1.6, 0), main.icon_tex("st_truhe"), s]
 

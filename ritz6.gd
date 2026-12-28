@@ -55,7 +55,7 @@ func prompt_text(idx: int) -> String:
 	if e == null:
 		return "[E] Deinen Namen in die Rinde ritzen (Holzgeld x2)"
 	var n := namen(e).size()
-	return "[E] Deinen Namen zu %s dazuritzen: Herz-Ritzung, Holzgeld x%s" % [" & ".join(namen(e)), str(MULT[mini(n + 1, MAX_NAMEN)]).replace(".", ",")]
+	return "[E] Deinen Namen zu %s dazuritzen: Herz-Ritzung, Holzgeld x%s" % [" & ".join(namen(e)), main.SPRACHE.komma(str(MULT[mini(n + 1, MAX_NAMEN)]))]
 
 
 ## Ritzung an Baum oder Stumpf: Name(n), ab zwei Namen in einem Herz
@@ -94,7 +94,7 @@ func dazu(s: int, idx: int) -> Array:
 		return []
 	e.append(wer)
 	rz[str(idx)] = e
-	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herz-Baum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), str(MULT[namen(e).size()]).replace(".", ",")])
+	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herz-Baum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), main.SPRACHE.komma(str(MULT[namen(e).size()]))])
 	return e
 
 

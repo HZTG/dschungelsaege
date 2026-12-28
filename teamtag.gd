@@ -300,7 +300,11 @@ func _stapel(t: int, d: Dictionary, delta: float) -> void:
 		var hier := Vector3(X[t] + 0.2, 0, -1.35)
 		var fern := Vector3(X[t] + signf(X[t]) * 1.9, 0, -1.7)
 		(f.n as Node3D).position = fern.lerp(hier, clampf(u, 0.0, 1.0)) if u < 1.6 else hier.lerp(fern, clampf(u - 1.6, 0.0, 1.0))
-		f.n.rotation.y = PI if u < 1.6 else (-PI / 2 if t == 1 else PI / 2)
+		var raus := -PI / 2 if t == 1 else PI / 2  # schaut dahin, wo er läuft
+		f.n.rotation.y = -raus if u < 0.9 else (PI if u < 1.6 else raus)
+		if f.has("bein_l"):
+			f.bein_l.rotation.x = sin(u * 14.0) * 0.7 if u < 1.0 or u > 1.6 else 0.0
+			f.bein_r.rotation.x = -f.bein_l.rotation.x
 		f.k.position.y = absf(sin(u * 14.0)) * 0.09
 		f.arm_l.rotation.x = 2.7 if u < 1.0 else 0.5
 		f.arm_r.rotation.x = f.arm_l.rotation.x

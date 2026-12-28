@@ -346,6 +346,15 @@ func req_ergebnis(treffer: int, n: int, beste: int, punkte: int, ganz: bool) -> 
 		ergebnis(s, str(lied_da[0]), wer[s][0], treffer, n, beste, punkte, ganz)
 
 
+## Wer spielt gerade wirklich mit? Dem nimmt niemand mit Pause, Konzert, Tour oder Karaoke das Lied weg. "" = keiner
+## Wer nur dasteht und seit 8 Sekunden noch nichts getroffen hat, hält keinen auf
+func mitten_drin() -> String:
+	for s in wer:
+		if main._player(s) and main.juke.playing and not main.juke.auto and not fremd() and (main.juke.jetzt() < 8000 or int(pkt.get(s, [0])[0]) > 0):
+			return "Gerade spielt %s ein Lied mit der Band. Warte noch kurz, bis es zu Ende ist." % main._pname(s)
+	return ""
+
+
 ## Host: ein Lied ist gespielt. Lohn wie immer (dorf.gd), dazu die Bestenliste, wenn es das ganze Lied war
 func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: int, punkte: int, ganz: bool) -> void:
 	if n < 8 or treffer < 0 or treffer > n or titel == "":
@@ -463,6 +472,8 @@ func stand(neu: Dictionary) -> void:
 	var ich: int = main._my_id()
 	for s in bahnen.keys():
 		if not wer.has(s) or wer[s][1] != bahnen[s].spur:
+			if s == ich and bahnen[s].l and not bahnen[s].fertig and bahnen[s].l.treffer >= 8:
+				main.notify_local("Du hast mitten im Lied aufgehört. Sterne und Trinkgeld gibt es, wenn du bis zum Ende spielst.")
 			bahnen[s].n.queue_free()
 			bahnen.erase(s)
 			pkt.erase(s)
