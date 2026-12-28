@@ -13,6 +13,7 @@ const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feld
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
+const SCHRITT_HANDY := 700
 const SCHRITT_EILIG := 45000  # hinter dem Ladebild. Runde 211: 14 ms warteten mehr auf das nächste Bild, als sie rechneten; so bewegt sich der Balken noch 15-mal je Sekunde
 const SCHRITT_EILIG_HANDY := 90000  # Runde 203: jedes Bild dazwischen kostet am Handy selbst 20 ms und mehr, für den Balken genügen 8 je Sekunde
 const RUHE := 4.0          # so lange muss ein Teil still stehen
@@ -324,6 +325,8 @@ func _schritt() -> int:
 		return SCHRITT_EILIG_HANDY if main.mobile else SCHRITT_EILIG
 	if main.mobile and not fertig:  # Runde 201: ohne die Netze zeichnet das Camp siebenmal so viel, also schnell fertig werden
 		return maxi(6000, int(get_process_delta_time() * 250000.0))
+	if main.mobile:  # Runde 212: alle 20 s gingen dafür ein paar Sekunden lang 2 ms je Bild weg, dann lieber länger und kaum spürbar
+		return maxi(SCHRITT_HANDY, int(get_process_delta_time() * 40000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
@@ -361,7 +364,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 			var ma: StandardMaterial3D = mi.get_active_material(s) if is_instance_valid(mi) and mi.mesh == t.mesh else null
 			if ma == null:
 				break
-			_flaeche(netz, flaechen, t.mesh, s, art(ma), xf, zeile)
+			_flaeche(netz, flaechen, t.mesh, s, art(ma), xf, zeile, ma.uv1_scale)
 			t.zeilen.append([zeile, ma])
 			zeile += 1
 		if t.zeilen.size() == t.mesh.get_surface_count():
@@ -415,12 +418,12 @@ func sicht_mal(f: float) -> void:
 
 
 ## Fläche s eines Modells anhängen
-func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
+func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int, kachel: Vector3) -> void:
 	geholt_mal += 1
 	var arr := _geholt(mesh, s)
 	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else ECKEN_HANDY)):
 		a += "|"
-	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
+	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array()])
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	f[0].append_array(xf * ecken)
@@ -432,6 +435,9 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 		farben.resize(ecken.size())
 		farben.fill(Color.WHITE)
 	f[2].append_array(farben)
+	if main.mobile:  # für den Handy-Shader, siehe netz.gdshader
+		f[5].append_array(Transform3D(Basis.from_scale(kachel * Vector3(1, -1, 1)), Vector3.ZERO) * ecken)
+		f[6].append_array(arr[Mesh.ARRAY_NORMAL])
 	var nr := PackedFloat32Array()
 	nr.resize(ecken.size())
 	nr.fill(zeile)
@@ -463,7 +469,12 @@ func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
 	arr[Mesh.ARRAY_COLOR] = f[2]
 	arr[Mesh.ARRAY_CUSTOM0] = f[3]
 	arr[Mesh.ARRAY_INDEX] = f[4]
-	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var form: int = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if main.mobile:
+		arr[Mesh.ARRAY_CUSTOM1] = (f[5] as PackedVector3Array).to_byte_array().to_float32_array()
+		arr[Mesh.ARRAY_CUSTOM2] = (f[6] as PackedVector3Array).to_byte_array().to_float32_array()
+		form |= (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, form)
 	var sm := ShaderMaterial.new()
 	sm.shader = _shader(a.rstrip("|"))
 	sm.set_shader_parameter("daten", netz.tex)
@@ -521,7 +532,7 @@ func _buendeln(key: Variant, fl: Array) -> Netz:
 		if art(fl[i][2]) == "":
 			extra.append(fl[i])
 			continue
-		_flaeche(netz, flaechen, mesh, fl[i][1], art(fl[i][2]), fl[i][3], i)
+		_flaeche(netz, flaechen, mesh, fl[i][1], art(fl[i][2]), fl[i][3], i, fl[i][2].uv1_scale)
 		t.zeilen.append([i, fl[i][2]])
 	if flaechen.size() + extra.size() > fl.size() - 2 or extra.any(func(e): return e[3] != Transform3D()):
 		return null
