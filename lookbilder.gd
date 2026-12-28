@@ -47,7 +47,7 @@ func posen(m: Node) -> void:
 		for l in p.find_children("*", "Label3D", true, false):
 			l.get_parent().visible = false
 	for g in 2:
-		for z in ["vorn", "seite", "hinten", "rennen", "hacken", "sitzen", "reiten", "gitarre", "camp", "holz", "jubel", "gesicht"]:
+		for z in ["vorn", "seite", "hinten", "last", "rennen", "hacken", "sitzen", "reiten", "gitarre", "camp", "holz", "jubel", "gesicht"]:
 			main.shot_posen.append(["figur_%s_%d" % [z, g], _bild.bind(z, g)])
 	main.shot_posen.append(["figur_alle", _bild.bind("alle", 0)])
 
@@ -71,7 +71,7 @@ func _bild(was: String, g: int) -> void:
 		var ort := o + Vector3(-x, 0, 0) if hier else o + Vector3(0, -40, 0)
 		p.position = ort
 		p.target_pos = ort
-		p.yaw = {"seite": -PI / 2, "hinten": PI, "rennen": -0.9, "hacken": 0.6, "sitzen": 0.7, "reiten": 0.8, "gitarre": 0.35, "camp": -0.5, "holz": 0.8 + PI}.get(was, 0.25)
+		p.yaw = {"seite": -PI / 2, "hinten": PI, "rennen": -0.9, "hacken": 0.6, "sitzen": 0.7, "reiten": 0.8, "gitarre": 0.35, "camp": -0.5, "holz": 0.8 + PI, "last": PI - 0.5}.get(was, 0.25)
 		p.target_yaw = p.yaw
 		p.chopping = was == "hacken"
 		p.hub = 0.0
@@ -84,13 +84,26 @@ func _bild(was: String, g: int) -> void:
 		main.carry[p.peer_id] = 5 if was == "holz" else 0
 		main.rucksack3d.am_guertel[p.peer_id] = ["kokos", "melone", "banane", "gold", "juwel", "grillfisch"] if was in ["holz", "hinten", "vorn"] else []
 		main.hotbar.hand[p.peer_id] = ""
+		var last: Node3D = p.model.get_node_or_null("Last")
+		if last:
+			last.free()
+		if was in ["last"]:   # Köcher und Wanderstab, wie waldlieder.gd und wanderstempel.gd sie anhängen
+			last = Node3D.new()
+			last.name = "Last"
+			p.model.add_child(last)
+			var ko: Node3D = main.funktionen.teil(last, "waldlieder", "Notenkoecher", Vector3.ZERO)
+			ko.rotation = Vector3(0.1, PI, -0.28)
+			p.am_rumpf(ko, Vector3(0.4, 0.62, 0.4))
+			var st: Node3D = main.funktionen.teil(last, "stempel", "Wanderstab3", Vector3.ZERO, 0.0, 0.95)
+			st.rotation = Vector3(0.12, 0, 0.1)
+			p.am_rumpf(st, Vector3(-0.56, 0.42, 0.44))
 		if was == "gitarre":
 			camp.haelt[p.peer_id] = [0, Time.get_ticks_msec() + 99999]
 		elif was == "camp":
 			camp.haelt[p.peer_id] = [[1, 2, 3, camp.TROMMEL, camp.ORGEL, 2][i % 6], Time.get_ticks_msec() + 99999]
 	kam.current = true
 	var hoch := 1.15 if was != "reiten" else 1.6
-	var weit := 7.6 if was != "reiten" else 9.4
+	var weit := 7.6 if not was in ["reiten", "gitarre", "camp"] else 9.4
 	if was == "alle":
 		weit = 13.5
 	if was == "gesicht":
@@ -104,7 +117,7 @@ func _bild(was: String, g: int) -> void:
 		if was == "rennen":
 			for i in LEUTE.size():
 				var p: Node3D = main._player(201 + i)
-				p.last_pos = p.position - Vector3(0.15, 0, 0)
+				p.last_pos = p.position - Vector3(7.0 * main.get_process_delta_time(), 0, 0)
 				p.weht = 1.0
 
 

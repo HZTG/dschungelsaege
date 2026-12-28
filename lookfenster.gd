@@ -46,7 +46,7 @@ func fill() -> void:
 	var hoch := clampf(main.ui_root.size.y / g.groesse() - (215.0 if g.breitbild() else 330.0), 300.0, 760.0) - knapp
 	var links := VBoxContainer.new()
 	links.add_theme_constant_override("separation", 8)
-	links.custom_minimum_size = Vector2(280 if g.breitbild() else 330, hoch)
+	links.custom_minimum_size = Vector2(306 if g.breitbild() else 330, hoch)
 	h.add_child(links)
 	_links(links)
 	liste = ScrollContainer.new()
@@ -161,7 +161,7 @@ func _links(v: VBoxContainer) -> void:
 		main._fill_overlay())
 	mb.tooltip_text = "Merkt sich, was du gerade anhast. Drück danach auf 1, 2 oder 3."
 	mb.theme_type_variation = "AnKnopf" if merkt else ""
-	mb.size_flags_stretch_ratio = 2.4
+	mb.custom_minimum_size.x = 104
 	for i in PLAETZE:
 		var da: bool = not (plaetze[i] as Dictionary).is_empty()
 		var b := _klein(r2, str(i + 1), da or merkt, func():
@@ -238,14 +238,14 @@ func _bild_bauen() -> void:
 	sv.add_child(kam)
 	var sonne := DirectionalLight3D.new()
 	sonne.rotation = Vector3(-0.7, 0.5, 0)
-	sonne.light_energy = 1.15
+	sonne.light_energy = 1.3
 	sv.add_child(sonne)
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.8, 0.78, 0.74)
-	e.ambient_light_energy = 0.85
+	e.ambient_light_energy = 1.0
 	we.environment = e
 	sv.add_child(we)
 
