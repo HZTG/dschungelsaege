@@ -24,7 +24,6 @@ const LADE_TIPPS := [
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
 	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
 ]
-const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
 
 
@@ -224,65 +223,46 @@ func ladebild() -> void:
 	lade_ebene = cl
 	cl.layer = 90
 	add_child(cl)
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.07, 0.04)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(bg)
 	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)  # auf großen Bildschirmen größere Schrift
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	v.grow_vertical = Control.GROW_DIRECTION_BOTH
-	bg.add_child(v)
-	var k := randi() % LADE_TIPPS.size()
-	var tr := TextureRect.new()
-	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
-	tr.custom_minimum_size = Vector2(220, 220)
+	var bg := _titelbild(cl)
 	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
-	if foto:
+	if foto:  # wie ein Abzug auf Papier, das Titelbild dahinter etwas dunkler
+		bg.get_child(0).modulate = Color(0.72, 0.72, 0.74)
+		var hoch := get_viewport().get_visible_rect().size.y
+		var papier := PanelContainer.new()
+		papier.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
+		bg.add_child(papier)
+		var tr := TextureRect.new()
 		tr.texture = foto
-		tr.custom_minimum_size = Vector2(16, 9) * roundf(get_viewport().get_visible_rect().size.y * 0.55 / 9.0)
-	else:  # Update 167: Titelbild im ganzen Bild, die Schrift unten auf dunklem Streifen
-		tr.visible = false
-		var titel := TextureRect.new()
-		titel.texture = load("res://ui/titel.jpg")
-		titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		titel.set_anchors_preset(Control.PRESET_FULL_RECT)
-		bg.add_child(titel)
-		var streifen := ColorRect.new()
-		streifen.color = Color(0.07, 0.05, 0.03, 0.72)
-		streifen.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		streifen.offset_top = -170.0 * gr
-		bg.add_child(streifen)
-		v.move_to_front()
-		v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		v.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		v.offset_bottom = -22.0 * gr
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	v.add_child(tr)
-	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
-	t.text = "TREE'S A CROWD"
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(minf(hoch * 0.27, get_viewport().get_visible_rect().size.x * 0.15) / 9.0)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		papier.add_child(tr)
+		papier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)  # links neben dem Holzfäller
+		papier.anchor_left = 0.16
+		papier.anchor_right = 0.16
+		papier.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		papier.grow_vertical = Control.GROW_DIRECTION_BOTH
+		papier.rotation = -0.04
+	var k := randi() % LADE_TIPPS.size()
+	var v := _ladebrett(bg, gr)
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
 	if main.HANDYFORMEN.erster_start(main):
 		l.text = "Einmalige Vorbereitung: Dein Handy richtet die Grafik ein. Beim nächsten Mal geht es schneller."
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 900.0 * gr
+	l.custom_minimum_size.x = 760.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
 	if tag != "":  # Update 162: Tag 14, 326 Bäume
-		var tl: Label = main._lbl(v, 24, Color(1, 0.85, 0.3))
+		var tl: Label = main._lbl(v, roundi(22 * gr), Color(1, 0.85, 0.3))
 		tl.text = tag
 		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Update 196: der Balken läuft mit, das Bild bleibt, bis die Welt aufgeräumt ist und mehrere Bilder hintereinander flüssig kamen
 	main.guistil.balken(v, 0.0, 100.0, "", Color(1, 0.8, 0.25))
 	lade_balken = v.get_child(-1).get_child(0)
-	lade_balken.custom_minimum_size = Vector2(420, 22) * gr
+	lade_balken.custom_minimum_size = Vector2(760, 22) * gr
 	var ab := Time.get_ticks_msec()
 	if OS.get_cmdline_user_args().is_empty() or "--ladetest" in OS.get_cmdline_user_args():
 		get_viewport().disable_3d = true  # sieht ja noch keiner, so läuft der Balken flüssig
@@ -313,6 +293,41 @@ func ladebild() -> void:
 	tw.tween_callback(cl.queue_free)
 
 
+## Titelbild im ganzen Bild, oben hängt das Namensschild. Gleich gebaut wie boot.gd _startbild
+func _titelbild(cl: CanvasLayer) -> Control:
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.07, 0.04)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	for b in [[preload("res://ui/titel.jpg"), TextureRect.STRETCH_KEEP_ASPECT_COVERED], [main.startmenu.SCHILD, TextureRect.STRETCH_KEEP_ASPECT_CENTERED]]:
+		var t := TextureRect.new()
+		t.texture = b[0]
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = b[1]
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		t.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.add_child(t)
+	bg.get_child(1).anchor_top = -0.01
+	bg.get_child(1).anchor_bottom = 0.3
+	return bg
+
+
+## Holztafel unten in der Mitte
+func _ladebrett(bg: Control, gr: float) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", main.guistil.brett())
+	bg.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_top = -24.0 * gr
+	p.offset_bottom = -24.0 * gr
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", roundi(10 * gr))
+	p.add_child(v)
+	return v
+
+
 ## Zurück ins Hauptmenü: die Welt wird neu gebaut, das Bild steht so lange still. Dann lieber das Titelbild als ein eingefrorenes Spiel
 func zurueckbild() -> void:
 	if headless:
@@ -321,19 +336,10 @@ func zurueckbild() -> void:
 	cl.layer = 130
 	cl.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(cl)
-	var titel := TextureRect.new()
-	titel.texture = load("res://ui/titel.jpg")
-	titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	titel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(titel)
-	var l: Label = main._lbl(titel, roundi(get_viewport().get_visible_rect().size.y * 0.045), Color(1, 0.95, 0.85))
+	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)
+	var l: Label = main._lbl(_ladebrett(_titelbild(cl), gr), roundi(28 * gr), Color(1, 0.95, 0.85))
 	l.text = "Das Hauptmenü kommt gleich ..."
-	l.add_theme_constant_override("outline_size", 14)
-	l.add_theme_color_override("font_outline_color", Color(0.16, 0.08, 0.03))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	l.offset_top = -get_viewport().get_visible_rect().size.y * 0.12
 	for i in 3:  # erst wenn das Bild wirklich zu sehen ist
 		await get_tree().process_frame
 

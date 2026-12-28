@@ -249,12 +249,12 @@ func gang(p: Node, moved: float, delta: float) -> void:
 	var lauf: bool = moved > 0.5 and not p.riding
 	match g if lauf else 0:
 		1:  # stolz: Brust raus, Arm schwingt weit
-			p.model.rotation.x = -0.1
+			p.model.rotation.x = 0.1
 			p.arm_l.rotation.x *= 1.5
 		2:  # huepfend
 			p.model.position.y = ry + absf(sin(wt)) * 0.3
 		3:  # schleichend
-			p.model.rotation.x = 0.22
+			p.model.rotation.x = -0.22  # vorgebeugt, minus ist nach vorn
 			p.model.position.y = ry - 0.1
 			p.leg_l.rotation.x *= 0.6
 			p.leg_r.rotation.x *= 0.6
@@ -280,7 +280,7 @@ func gang(p: Node, moved: float, delta: float) -> void:
 	if p.has_meta("karte"):  # Papier-Karte mit beiden Haenden vor der Brust
 		p.arm_l.rotation.x = 1.2
 		p.arm_r.rotation.x = 1.2
-		p.head.rotation.x = 0.35
+		p.head.rotation.x = -0.35  # schaut auf die Karte
 
 
 ## hotbar.nutzen: lokaler Spieler isst
