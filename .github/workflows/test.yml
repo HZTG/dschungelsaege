@@ -37,6 +37,11 @@ jobs:
         if: always()
         run: |
           gh auth setup-git; URL="https://github.com/$GITHUB_REPOSITORY"; R=refs/heads/ergebnis/iphone
+          N=$(grep -oE "^const VERSION := [0-9]+" main.gd | grep -oE "[0-9]+$"); I=/tmp/aus/Dschungelsaege-iPhone.ipa
+          if [ -f "$I" ]; then  # über 100 MB nimmt GitHub keine Datei in einen Zweig, an ein Release schon
+            gh release view "iphone-$N" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "iphone-$N" -R "$GITHUB_REPOSITORY" --prerelease --title "iPhone $N" --notes "iPhone-Datei zu Update $N, ohne Apple-Unterschrift."
+            gh release upload "iphone-$N" "$I" -R "$GITHUB_REPOSITORY" --clobber && rm "$I"; echo "RELEASE iphone-$N" >> /tmp/aus/log.txt
+          fi
           git init -q -b e /tmp/erg; cd /tmp/erg; git config user.name test; git config user.email test@localhost
           if git fetch -q --depth 1 "$URL" "$R" 2>/dev/null; then git checkout -q -B e FETCH_HEAD; fi
           mkdir -p "lauf-${GITHUB_SHA:0:10}"; cp -r /tmp/aus/. "lauf-${GITHUB_SHA:0:10}/"
