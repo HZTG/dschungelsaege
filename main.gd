@@ -6171,7 +6171,7 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if compass and in_game and not band_ruhe and (not mobile or Engine.get_process_frames() % 2 == 0):
+	if compass and in_game and not band_ruhe and (not mobile or _kompass_neu(delta)):
 		compass.queue_redraw()
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -6307,7 +6307,7 @@ func _update_hud(delta: float) -> void:
 	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
-	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
+	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt()):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis(mobile)
@@ -17052,6 +17052,11 @@ func title_of(pname: String) -> String:
 func _heat_tick(delta: float) -> void:
 	saw_over = maxf(0.0, saw_over - delta)
 	saw_heat = maxf(0.0, saw_heat - delta * (30.0 if saw_over > 0.0 else 12.0))
+	var heiss := in_game and saw_heat > 4.0
+	if not heiss:  # Runde 214: baute vorher in jedem Bild ein neues Aussehen für einen unsichtbaren Balken
+		if heat_bar:
+			heat_bar.visible = false
+		return
 	if heat_bar == null:
 		heat_bar = ProgressBar.new()
 		heat_bar.show_percentage = false
@@ -17066,7 +17071,7 @@ func _heat_tick(delta: float) -> void:
 		bg.set_corner_radius_all(4)
 		heat_bar.add_theme_stylebox_override("background", bg)
 		ui_root.add_child(heat_bar)
-	heat_bar.visible = in_game and saw_heat > 4.0
+	heat_bar.visible = true
 	heat_bar.value = saw_heat
 	var fill := StyleBoxFlat.new()
 	fill.set_corner_radius_all(4)
@@ -17568,10 +17573,19 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 		worker_vis[i].state = st[i]
 
 
-func _workers_visual(delta: float) -> void:
+func _workers_visual(bild_dt: float) -> void:
+	var delta := bild_dt
+	var scam := get_viewport().get_camera_3d()
+	var sparsam: bool = mobile and scam != null and int(cfg.quality) == 0
 	for vi in worker_vis.size():
 		var v: Dictionary = worker_vis[vi]
 		var n: Node3D = v.node
+		if sparsam:  # Runde 214: am Handy bewegen sich ferne Helfer nur jedes dritte Bild, dafür dreimal so weit
+			v["vdt"] = float(v.get("vdt", 0.0)) + bild_dt
+			if (affen_bild + vi) % 3 != 0 and scam.global_position.distance_to(n.global_position) > 25.0:
+				continue
+			delta = v.vdt
+			v.vdt = 0.0
 		if hmarkt and hmarkt.trage_visual(vi, n):  # Update 96: liegt auf der Schulter
 			v.log.visible = false
 			v.karre.visible = false
@@ -19411,6 +19425,20 @@ static func namen_frei(liste: Array) -> Array:
 		if da.all(func(j): return absf(liste[i][0] - liste[j][0]) > (liste[i][1] + liste[j][1]) * 0.5 + 10.0):
 			da.append(i)
 	return da
+
+
+var komp_t := 0.0
+var komp_yaw := INF
+
+
+## Runde 214: am Handy beim Drehen jedes zweite Bild, sonst fünfmal pro Sekunde
+func _kompass_neu(delta: float) -> bool:
+	komp_t += delta
+	if komp_t < 0.2 and (local_player == null or absf(local_player.yaw - komp_yaw) < 0.002 or Engine.get_process_frames() % 2 != 0):
+		return false
+	komp_t = 0.0
+	komp_yaw = local_player.yaw if local_player else INF
+	return true
 
 
 func _draw_compass() -> void:
@@ -23554,6 +23582,8 @@ func _mine_tick(delta: float) -> void:
 		if k < 0:
 			env_res.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		cave_was = k
+	if k < 0:  # Runde 214: die Fledermäuse sind nur unter Tage, oben flogen sie ungesehen in jedem Bild mit
+		return
 	var t := Time.get_ticks_msec() * 0.001
 	for b in bats:
 		if not is_instance_valid(b.node):
@@ -24051,6 +24081,8 @@ func _perf_knoten(x: Node, weit: float) -> void:
 		if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
 			x.set_meta("perf", true)
 			x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
+		if mobile and not x.one_shot and x.visibility_range_end > 0.0:
+			tempo.funken.append(x)
 
 
 ## Runde 201: Am Handy nicht alle 10 Sekunden durch 16 000 Knoten gehen, sondern nur durch die, die seitdem dazukamen
