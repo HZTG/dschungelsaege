@@ -159,7 +159,7 @@ func _links(v: VBoxContainer) -> void:
 	var mb := _klein(r2, "Wohin?" if merkt else "Merken", true, func():
 		merkt = not merkt
 		main._fill_overlay())
-	mb.tooltip_text = "Merkt sich, was du gerade anhast. Drück danach auf 1, 2 oder 3."
+	mb.tooltip_text = "Merkt sich, was du gerade anhast. Wähle danach 1, 2 oder 3."
 	mb.theme_type_variation = "AnKnopf" if merkt else ""
 	mb.custom_minimum_size.x = 104
 	for i in PLAETZE:

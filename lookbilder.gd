@@ -51,6 +51,22 @@ func posen(m: Node) -> void:
 		for z in ["vorn", "seite", "hinten", "last", "rennen", "hacken", "sitzen", "reiten", "gitarre", "camp", "holz", "jubel", "gesicht"]:
 			main.shot_posen.append(["figur_%s_%d" % [z, g], _bild.bind(z, g)])
 	main.shot_posen.append(["figur_alle", _bild.bind("alle", 0)])
+	for s in 2:
+		main.shot_posen.append(["figur_wand%d" % s, _wand.bind(-1.0 if s == 0 else 1.0)])
+
+
+## Holzbilder im Camp (mitspieler.gd)
+func _wand(seite: float) -> void:
+	var mi: Node = main.funktionen.mitspieler
+	var leute := {}
+	for i in LEUTE.size():
+		leute[LEUTE[i][0]] = {"sk": 0, "bis": "2026-12-2%d" % (i % 9), "nr": i}
+	main.prog["leute"] = leute
+	mi.sig = ""
+	mi._auffrischen()
+	kam.current = true
+	kam.look_at_from_position(mi.wand.global_transform * Vector3(0, 1.8, 4.2 * seite), mi.wand.global_transform * Vector3(0, 1.4, 0), Vector3.UP)
+	await main.get_tree().create_timer(3.0).timeout
 
 
 func _bild(was: String, g: int) -> void:
@@ -122,6 +138,7 @@ func _takt() -> void:
 		for i in LEUTE.size():
 			var p: Node3D = main._player(201 + i)
 			p.last_pos = p.position + p.global_basis.z * 7.0 * main.get_process_delta_time()
+			p.walk_t = [1.4, 4.5, 0.6][i % 3]   # im vollen Schritt festgehalten, sonst trifft das Bild oft die Mitte
 
 
 # ================================================================ Selbsttest
