@@ -214,7 +214,7 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			var lang: bool = L.AERMEL.ja[ja] == 0 or L.AERMEL.ob[ob] == 0
 			if not lang:
 				dazu.call("Haut")
-				if a.get("tat", "") != "":
+				if not str(a.get("tat", "")).is_empty():
 					l.append(["#tat", Color.WHITE, Color.WHITE, 0, ""])
 			dazu.call("Hand", hf if not hf.is_empty() else [Color.WHITE, Color.WHITE, 0], "handschuh" if not hf.is_empty() else "")
 			if not hf.is_empty() and not lang:
