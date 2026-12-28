@@ -1,5 +1,5 @@
 extends "res://waldding.gd"
-## vv-spaet "Zwischenhalt": In den Zonen 11 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
+## vv-spaet "Zwischenhalt": In den Zonen 7 bis 24 kam oft eine halbe Stunde lang nichts Neues. Passiert dort NEU Sekunden nichts (neue Axt,
 ## Fähigkeit, Ausbau, Ort, Schritt einer Geschichte ...), steht ein Stück weiter im Wald eine kleine Szene zum Mitmachen. Jede kommt einmal je Runde.
 ## Acht Spielarten: zeit (im richtigen Moment), folgen (es läuft weg), nuss (Hütchenspiel), rennen (tippen), klopf (freimachen),
 ## finden (alle Teile), merken (Töne nachspielen), still (ganz ruhig stehen). Es gibt nur vorhandene Modelle und Klänge.
@@ -10,6 +10,8 @@ const FIG := preload("res://figuren.gd")
 const NEU := 4.0 * 60.0    # nur Zeit im Wald, mit Verkaufen und Camp sind das etwa 7 Minuten. Update 197: vorher 8, da wartete man bis zu 12 Minuten
 ## passen in jeden Wald: Ist in der Zone alles gespielt, kommt eine davon, die man weiter vorn verpasst hat
 const UEBERALL := ["loch", "raetsel", "turm", "ei", "hut", "grill", "frosch", "nuss", "stein", "affen", "rennen", "kitz", "eule", "hase", "torte", "trommeln", "fisch", "taler", "liane", "rueck", "stapel"]
+## Runde 212: in den Zonen 7 bis 10 gibt es am wenigsten zu entdecken. Je zwei Szenen von weiter hinten kommen dort schon vorher dran
+const FRUEH := {7: ["hut", "stein"], 8: ["affen", "raetsel"], 9: ["trommeln", "eule"], 10: ["nuss", "torte"]}
 const LOHN := 6.0
 const WEIT := 130.0           # ist so weit weg niemand mehr da, wird die Szene abgebaut und kommt später noch einmal
 const TAKT := 3.2             # zeit: ein Durchgang, von GUT0 bis GUT1 ist der richtige Moment
@@ -85,7 +87,7 @@ func takt(an: bool) -> void:
 	var da := []
 	for p in fk.im_wald():
 		var z: int = main.zone_at(p.global_position)
-		if z >= 11 and z <= 24 and z <= int(main.unlocked_zone):
+		if z >= 7 and z <= 24 and z <= int(main.unlocked_zone):
 			da.append([p, z])
 	if da.is_empty():
 		return
@@ -109,6 +111,9 @@ func takt(an: bool) -> void:
 
 ## Die nächste Szene für Zone z, "" = alles gespielt
 func szene(z: int) -> String:
+	for k in FRUEH.get(z, []):
+		if not k in fertige():
+			return k
 	for k in SZ:
 		if int(SZ[k][0]) == z and not k in fertige():
 			return k
@@ -955,6 +960,14 @@ func selbsttest() -> Array:
 		_weg_host()
 		if node != null:
 			f.append("zwischen %s bleibt stehen" % k)
+	fach()["f"] = []
+	for z in FRUEH:  # genau zwei je Zone, und jede passt in jeden Wald
+		for i in 2:
+			if szene(z) != FRUEH[z][i] or not FRUEH[z][i] in UEBERALL:
+				f.append("zwischen früh Zone %d: %s" % [z, szene(z)])
+			fach().f.append(szene(z))
+		if szene(z) != "":
+			f.append("zwischen früh Zone %d hört nicht auf" % z)
 	if je.size() != 13 or je.values().any(func(x): return x != 3):
 		f.append("zwischen je Zone %s" % je)
 	fach()["f"] = []
