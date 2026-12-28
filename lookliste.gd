@@ -74,7 +74,7 @@ static var GESICHT := {
 static var TRAEGER := ["Gürtel und Hosenträger", "Nur Gürtel", "Nichts davon"]
 
 ## Fertige Körper zum Antippen: [Name, Größe, Bauch, Schultern, Beine]
-static var KOERPER := [["Ganz normal", 50, 50, 50, 50], ["Klein und dick", 10, 100, 60, 15], ["Lang und dünn", 100, 5, 20, 100], ["Schrank", 85, 45, 100, 40], ["Kugel", 35, 100, 25, 0],
+static var KOERPER := [["Ganz normal", 50, 50, 50, 50], ["Klein und dick", 10, 100, 60, 15], ["Lang und dünn", 100, 5, 20, 100], ["Bär", 85, 45, 100, 40], ["Kugel", 35, 100, 25, 0],
 	["Zwerg", 0, 65, 90, 0], ["Storch", 75, 25, 10, 100], ["Gemütlich", 60, 85, 45, 45]]
 
 
