@@ -865,6 +865,8 @@ func _ready() -> void:
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
 			add_child(bz)
+		elif arg == "--lookzwei":  # Runde 218: beide sehen dasselbe Aussehen
+			load("res://lookbilder.gd").zweit(self)
 		elif arg == "--sonderzwei":  # Runde 201: Abstürze, Wiederkommen, alle drücken zugleich, Gastgeber hört auf
 			var sz: Node = load("res://sonder_zweit.gd").new()
 			sz.main = self

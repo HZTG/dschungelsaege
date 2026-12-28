@@ -348,7 +348,7 @@ func _farben(v: Node, titel: String, farben: Array, k: String, erste := Color.TR
 	for i in farben.size():
 		var b: Button = main._btn(f, "", true, func(): setze({k: i}))
 		b.custom_minimum_size = Vector2(42, 38)
-		b.set_meta("finger", 62.0)
+		b.set_meta("finger", 59.0)
 		b.tooltip_text = farben[i][0]
 		var c: Color = erste if i == 0 and erste.a > 0.0 else farben[i][1]
 		if i == jetzt:
@@ -413,7 +413,7 @@ func _koerper(v: Node) -> void:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box := VBoxContainer.new()
 	card.add_child(box)
-	for z in [["Größe", "kg", "klein", "groß"], ["Bauch", "kb", "dünn", "dick"], ["Schultern", "ks", "schmal", "breit"], ["Beine", "kl", "kurz", "lang"]]:
+	for z in [["Größe", "kg", "klein", "groß"], ["Bauch", "kb", "flach", "rund"], ["Schultern", "ks", "schmal", "breit"], ["Beine", "kl", "kurz", "ganz lang"]]:
 		_regler(box, z)
 	g.hinweis(v, "Das ändert nur dein Aussehen. Tempo, Kraft und Reichweite sind für alle gleich.")
 
@@ -436,7 +436,7 @@ func _regler(v: Node, z: Array) -> void:
 	r.add_child(s)
 	var l2: Label = main._lbl(r, 15, main.INK)
 	l2.text = z[3]
-	l2.custom_minimum_size.x = 50
+	l2.custom_minimum_size.x = 72
 	# Beim Ziehen ändert sich nur mein Bild, erst beim Loslassen sagt es der Host allen
 	var zieht := [false]
 	s.drag_started.connect(func(): zieht[0] = true)

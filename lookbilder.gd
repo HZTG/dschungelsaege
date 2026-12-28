@@ -24,7 +24,7 @@ const HOEHE := 90.0     # über dem Wald, vor einer glatten Wand
 var main: Node
 var kam: Camera3D
 var o := Vector3.ZERO
-var ab := 0
+var rennt := false
 
 
 func posen(m: Node) -> void:
@@ -46,6 +46,7 @@ func posen(m: Node) -> void:
 		p._apply_skin(i % main.SKINS.size())
 		for l in p.find_children("*", "Label3D", true, false):
 			l.get_parent().visible = false
+	main.get_tree().process_frame.connect(_takt)
 	for g in 2:
 		for z in ["vorn", "seite", "hinten", "last", "rennen", "hacken", "sitzen", "reiten", "gitarre", "camp", "holz", "jubel", "gesicht"]:
 			main.shot_posen.append(["figur_%s_%d" % [z, g], _bild.bind(z, g)])
@@ -111,14 +112,16 @@ func _bild(was: String, g: int) -> void:
 		weit = 5.2
 		kam.fov = 34.0
 	kam.look_at_from_position(o + Vector3(0, hoch + 0.5, -weit), o + Vector3(0, hoch, 0), Vector3.UP)
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 2200:   # Laufen: auf der Stelle hin und her, damit die Beine schwingen
-		await main.get_tree().process_frame
-		if was == "rennen":
-			for i in LEUTE.size():
-				var p: Node3D = main._player(201 + i)
-				p.last_pos = p.position - Vector3(7.0 * main.get_process_delta_time(), 0, 0)
-				p.weht = 1.0
+	rennt = was == "rennen"
+	await main.get_tree().create_timer(1.5).timeout
+
+
+## Laufen auf der Stelle: die Figur glaubt, sie käme gerade von hinten
+func _takt() -> void:
+	if rennt:
+		for i in LEUTE.size():
+			var p: Node3D = main._player(201 + i)
+			p.last_pos = p.position + p.global_basis.z * 7.0 * main.get_process_delta_time()
 
 
 # ================================================================ Selbsttest
@@ -212,3 +215,23 @@ static func selbsttest(main: Node) -> Array:
 	lo.fund_n.clear()
 	print("Figur: höchstens %d Dreiecke, %d Netze gemerkt" % [viele, BAU._netze.size()])
 	return f
+
+
+# ================================================================ Zu zweit: --host --port=N --lookzwei und dazu --join=127.0.0.1:N --lookzwei
+
+static func zweit(main: Node) -> void:
+	var warte := func(s: float): await main.get_tree().create_timer(s).timeout
+	while main.local_player == null or main.players_node.get_child_count() < 2:
+		await warte.call(0.5)
+	await warte.call(6.0)
+	var gast: bool = not main.multiplayer.is_server()
+	if gast:
+		main.look.req_aussehen.rpc_id(1, {"kb": 100, "kg": 0, "ob": 1, "um": 3, "hut": 999, "au": 77, "ho": 2, "unfug": [1, 2]})
+	else:
+		main.look.req_aussehen({"kg": 100, "ja": 1, "hf": 4})
+	await warte.call(3.0)
+	for p in main.players_node.get_children():
+		p.kleiden(main.look.aussehen(p.player_name, p.skin, p))   # ohne Bild macht das sonst keiner
+		print("LOOKZWEI %s sieht %s: %s Bau %s" % ["Gast" if gast else "Host", p.player_name, main.look.data(p.player_name), p.bau])
+	await warte.call(1.0 if gast else 6.0)
+	main.get_tree().quit()
