@@ -67,7 +67,7 @@ func bauen() -> void:
 	if not main.mobile:  # Feuerschein im Gesicht, auch am Tag
 		var schein := OmniLight3D.new()
 		schein.light_color = Color(1, 0.72, 0.4)
-		schein.light_energy = 1.6
+		schein.light_energy = 2.4
 		schein.omni_range = 7.0
 		schein.position = Vector3(0.9, 1.6, -4.6)
 		add_child(schein)
@@ -132,7 +132,7 @@ func _kamera(delta: float) -> void:
 	var an := 1.0 - pow(1.0 - clampf(t / 3.2, 0.0, 1.0), 3.0)  # am Anfang einmal heran
 	var breit: float = clampf(main.ui_root.size.x / maxf(main.ui_root.size.y, 1.0), 1.3, 2.4)
 	kam.position = Vector3(sin(t * 0.11) * 0.55, 1.75 + sin(t * 0.17) * 0.12 + (1.0 - an) * 1.3, 0.5 + (1.0 - an) * 2.4)
-	kam.look_at(ORT + Vector3(0.75 - s * 0.5 + (2.2 if main.mobile else (1.78 - breit) * 0.8), 1.75, -7.0), Vector3.UP)
+	kam.look_at(ORT + Vector3(0.75 - s * (4.4 if main.mobile else 1.6) + (1.8 if main.mobile else (1.78 - breit) * 0.8), 1.75, -7.0), Vector3.UP)
 
 
 func _hacken(delta: float) -> void:
