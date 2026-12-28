@@ -17,22 +17,8 @@ func messen() -> void:
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
-		main.unlocked_zone = 11
-		for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
-			await _warte(1.0)
-			var t := Time.get_ticks_usec()
-			var platz: Vector3 = main._besonderer_platz(9, 6.0)
-			var t2 := Time.get_ticks_usec()
-			var id: int = main._spawn_random_special(typ, platz)
-			var t3 := Time.get_ticks_usec()
-			main._besonderer_frei(platz, 6.0, 9)
-			print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
-			t = Time.get_ticks_usec()
-			main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
-			t2 = Time.get_ticks_usec()
-			main.notify("Probe %s" % typ)
-			print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 		if _dran("ohne messort"):
+			await _besonders()
 			return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
@@ -186,6 +172,25 @@ func _formen_stoffe(gesehen: Dictionary) -> Array:
 
 func _formen_zahl() -> Array:
 	return range(5).map(func(i): return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS + i))
+
+
+## Wie lange hält ein besonderer Baum das Bild an, wenn er mitten im Spiel entsteht?
+func _besonders() -> void:
+	main.unlocked_zone = 11
+	for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
+		await _warte(1.0)
+		var t := Time.get_ticks_usec()
+		var platz: Vector3 = main._besonderer_platz(9, 6.0)
+		var t2 := Time.get_ticks_usec()
+		var id: int = main._spawn_random_special(typ, platz)
+		var t3 := Time.get_ticks_usec()
+		main._besonderer_frei(platz, 6.0, 9)
+		print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+		t = Time.get_ticks_usec()
+		main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
+		t2 = Time.get_ticks_usec()
+		main.notify("Probe %s" % typ)
+		print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 
 
 ## ohne 3D-Bild: sonst braucht der Prüf-Rechner Minuten, bis perf_tune und netze.gd fertig sind
