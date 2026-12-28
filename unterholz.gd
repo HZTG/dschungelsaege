@@ -58,12 +58,14 @@ const ZONE := {
 		["Breitblatt", 0.012, [Color(0.5, 0.24, 0.24), Color(0.3, 0.5, 0.26)], Vector2(0.9, 1.6)],
 		["Pilz", 0.004, [Color(0.95, 0.56, 0.24)], Vector2(0.9, 1.6)],
 		["Fels", 0.005, [Color(0.5, 0.52, 0.28)], Vector2(0.7, 2.0)]]},
-	10: {"g": [Color(0.42, 0.56, 0.34), Color(0.52, 0.6, 0.34)], "l": [Color(0.34, 0.56, 0.32), Color(0.44, 0.62, 0.34)], "w": [0.8, 0.7, 0.4], "x": [
-		["Schilf", 0.024, [Color(0.5, 0.62, 0.32), Color(0.62, 0.66, 0.36)], Vector2(0.8, 1.3)],
+	10: {"g": [Color(0.66, 0.62, 0.36), Color(0.58, 0.6, 0.34)], "l": [Color(0.5, 0.58, 0.3), Color(0.58, 0.6, 0.34)], "w": [0.8, 0.7, 0.4], "x": [
+		["Tuempelchen", 0.008, [Color(1.0, 0.62, 0.8), Color(1.0, 0.94, 0.9), Color(1.0, 0.8, 0.9)], Vector2(1.2, 2.4)],  # nur hier: Seerosen
+		["Schilf", 0.024, [Color(0.66, 0.66, 0.36), Color(0.76, 0.7, 0.42)], Vector2(0.8, 1.3)],
 		["Breitblatt", 0.012, [Color(0.32, 0.58, 0.36)], Vector2(0.9, 1.7)],
 		["Ast", 0.006, [Color(0.42, 0.58, 0.3)], Vector2(0.9, 1.6)],
 		["Lupine", 0.006, [Color(0.9, 0.86, 0.5)], Vector2(0.9, 1.2)]]},
-	11: {"g": [Color(0.3, 0.58, 0.28), Color(0.38, 0.64, 0.3)], "l": [Color(0.24, 0.58, 0.26), Color(0.34, 0.66, 0.28)], "w": [0.7, 1.6, 1.0], "x": [
+	11: {"g": [Color(0.2, 0.56, 0.36), Color(0.28, 0.64, 0.4)], "l": [Color(0.16, 0.54, 0.34), Color(0.26, 0.64, 0.36)], "w": [0.7, 1.6, 1.0], "x": [
+		["Kringel", 0.014, [Color(0.66, 0.95, 0.4), Color(0.5, 0.86, 0.5)], Vector2(1.3, 2.3)],  # nur hier: Ringel-Ranken
 		["Breitblatt", 0.036, [Color(0.22, 0.56, 0.28), Color(0.32, 0.66, 0.3), Color(0.46, 0.7, 0.3)], Vector2(1.1, 2.1)],
 		["Orchidee", 0.008, [Color(1.0, 0.36, 0.3), Color(1.0, 0.7, 0.26)], Vector2(0.9, 1.5)],
 		["Ast", 0.005, [Color(0.36, 0.58, 0.26)], Vector2(0.9, 1.7)]]},
@@ -134,7 +136,7 @@ var _tab := {}
 func _init(m: Node) -> void:
 	main = m
 	stoff = ShaderMaterial.new()
-	stoff.shader = preload("res://shaders/unterholz.gdshader")
+	stoff.shader = main.handy_shader(preload("res://shaders/unterholz.gdshader")) if main.mobile else preload("res://shaders/unterholz.gdshader")
 
 
 ## alle Pflanzen einer Zone: [Modell, Dichte, Farben, Größe, Sichtweite, Wiesen-Faktor]
@@ -142,7 +144,7 @@ func tabelle(z: int) -> Array:
 	if not _tab.has(z):
 		var d: Dictionary = ZONE[z]
 		var t := []
-		for e in [["Gras", GRAS * d.w[0], d.g, Vector2(0.8, 1.4)], ["Farn", FARN * d.w[1], d.l, Vector2(0.9, 1.7)], ["Busch", BUSCH * d.w[2], d.l, Vector2(0.8, 1.7)]] + d.x:
+		for e in [["Gras", GRAS * d.w[0], d.g.map(main.gras_satt), Vector2(0.8, 1.4)], ["Farn", FARN * d.w[1], d.l, Vector2(0.9, 1.7)], ["Busch", BUSCH * d.w[2], d.l, Vector2(0.8, 1.7)]] + d.x:
 			if e[1] > 0.0:
 				t.append([e[0], e[1] * (1.0 if e[0] == "Gras" else MEHR), e[2], e[3], SICHT_GRAS if e[0] == "Gras" else SICHT, WIESE.get(e[0], 1.0)])
 		if z == 1:  # dichter Buschsaum am Camp-Rand (siehe block)
@@ -227,6 +229,7 @@ func block(key: Vector2i, schritt := 0) -> Array:  # schritt: so viele Mikroseku
 			ende = Time.get_ticks_usec() + schritt
 		var t: Array = teile[modell]
 		var mi := feld(main.glb_mesh(GLB, modell), t[0], t[1], t[2])
+		mi.set_meta("form", modell)  # handytempo.gd tauscht sie weiter hinten gegen modell + "Weit"
 		main.plants_root.add_child(mi)
 		out.append(mi)
 	return out
@@ -249,6 +252,11 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 	for z in zonen:
 		if z >= 2:
 			alle.append([main.lichtung_pos(z), 6.0])
+		if main.funktionen and z < main.funktionen.zonenleute.LEUTE.size():  # vv-mitte: kein Busch vor der Figur am Weg
+			var o: Dictionary = main.funktionen.zonenleute.ort(z)
+			alle.append_array([[o.p, 1.6], [o.p + Basis(Vector3.UP, o.ry) * Vector3(0, 0, -2.4), 1.8]])
+			if main.funktionen.zonenleute.FREUNDE.has(z):  # Runde 207: kein Fels auf den Suchplätzen der alten Freunde
+				alle.append_array(main.funktionen.zonenleute.freund_orte(z).map(func(p): return [p, 2.2]))
 		if main.draussen and z >= main.draussen.posten.AB_ZONE:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	if main.draussen:  # Update 149
@@ -283,7 +291,8 @@ func _auf_pfad(p: Vector3, pfade: Array, w: float) -> bool:
 	var r: float = main._eucl_c(p)
 	var a := atan2(p.z - main.CENTER.z, p.x - main.CENTER.x)
 	for k in pfade:
-		if absf(wrapf(a - main.trail_angle(k, r), -PI, PI)) * r < w:
+		var steig: float = r * (main.trail_angle(k, r + 0.5) - main.trail_angle(k, r - 0.5))  # weit draußen laufen die Pfade schräg: quer messen (wegfrei.gd)
+		if absf(wrapf(a - main.trail_angle(k, r), -PI, PI)) * r < w * sqrt(1.0 + steig * steig):
 			return true
 	return false
 

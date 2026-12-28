@@ -9,14 +9,22 @@ extends Node
 ## einer je Farbe (Flach). Auch das nur im RenderingServer, mi.mesh bleibt.
 
 const FELD := 24.0
+const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feldern, das spart Zeichen-Aufrufe
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
+const SCHRITT_HANDY := 700
+const SCHRITT_EILIG := 45000  # hinter dem Ladebild. Runde 211: 14 ms warteten mehr auf das nächste Bild, als sie rechneten; so bewegt sich der Balken noch 15-mal je Sekunde
+const SCHRITT_EILIG_HANDY := 90000  # Runde 203: jedes Bild dazwischen kostet am Handy selbst 20 ms und mehr, für den Balken genügen 8 je Sekunde
 const RUHE := 4.0          # so lange muss ein Teil still stehen
+const RUHE_EILIG := 1.0
 const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu PRO_BILD_NAH von denen, die man gut sieht
 const PRO_BILD_NAH := 12
 const NAH := 25.0
 const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
+const ECKEN_LADEN := 48000 # Handy hinter dem Ladebild: da ruckelt nichts, und jedes Stück ist später ein Zeichen-Aufruf
+const ECKEN_HANDY := 8000   # Handy mitten im Spiel. Runde 212: 3000 ließ das Hochladen kaum ruckeln, machte aber für immer viele kleine Zeichen-Aufrufe
+const NAH_IMMER := 8.0      # so nah ist auf dem Handy alles da, egal wo im Netz es steht
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusammenfassen lohnt
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
@@ -52,6 +60,7 @@ class Netz:
 	var sicht := 0.0
 	var rand := 0.0
 	var an := 0                 # Teile, die gerade zu sehen sind
+	var laden := false          # hinter dem Ladebild gebaut (nur für die Messung)
 
 var main: Node
 var netze: Array[Netz] = []
@@ -76,13 +85,21 @@ var nahe: Array[Teil] = []
 var nah_nr := 0
 var stoff_nr := 0
 var pause := 3.0
+var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
+var geholt_n := 0
+var geholt_us := 0
+var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
+var eilig := false         # das Ladebild steht davor
+var fertig := DisplayServer.get_name() == "headless"  # einmal ganz durch: erst dann ist die Welt so schnell, wie sie wird
 var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
 
 
 func _process(delta: float) -> void:
-	if not teile.is_empty():
+	if fertig and speicher_auftrag >= 0 and WorkerThreadPool.is_task_completed(speicher_auftrag):
+		_speicher_da()
+	if not teile.is_empty() and (not main.mobile or Engine.get_process_frames() % 2 == 0):  # Handy: jedes zweite Bild genügt, es war das Zweitteuerste im Camp
 		_pruefen()
 	for i in mini(PRO_BILD_FLACH, flache.size()):
 		flach_nr = (flach_nr + 1) % flache.size()
@@ -90,18 +107,44 @@ func _process(delta: float) -> void:
 			_flach_weg(flach_nr)
 			if flache.is_empty():
 				break
-	if aus or baut or main == null or not main.in_game or main.perf_laeuft:
+	if aus or baut or eilig or main == null or not main.in_game or main.perf_laeuft or (fertig and main.funktionen and main.funktionen.bandheld.ruhe.an):  # Runde 210: im Lied nicht, die Suche hielt das Bild 20 ms an. Runde 212: hinter dem Ladebild sucht nur laden(), sonst ließ es den zweiten Durchgang aus
 		return
 	pause -= delta
 	if pause <= 0.0:
-		pause = 5.0
+		pause = 20.0 if main.mobile else 5.0  # die Suche geht durch alle 16 000 Knoten
 		_runde()
 
 
 func _exit_tree() -> void:
+	_speicher_da()
 	for n in netze:
 		RenderingServer.free_rid(n.inst)
 	netze.clear()
+
+
+## Hinter dem Ladebild alles auf einmal (menues.ladebild). Was sich danach doch bewegt, zeichnet wieder selbst
+## nebenbei: was in der Sekunde läuft, in der alles still stehen muss
+func laden(nebenbei := Callable()) -> void:
+	if aus or fertig:
+		return
+	eilig = true
+	while baut:
+		await get_tree().process_frame
+	_speicher_da()
+	await _runde()
+	var ruhe := get_tree().create_timer(RUHE_EILIG)
+	if nebenbei.is_valid():
+		await nebenbei.call()
+	if ruhe.time_left > 0.0:
+		await ruhe.timeout
+	if not baut:
+		await _runde()
+	if main.funktionen:
+		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
+	eilig = false
+	_speicher_schreiben()
+	_vergessen()
+	fertig = true
 
 
 # ---------------------------------------------------------------- Suchen und Verschmelzen
@@ -109,7 +152,7 @@ func _exit_tree() -> void:
 ## Neue feste Teile suchen, was seit RUHE Sekunden still steht, kommt ins Netz seines Felds
 func _runde() -> void:
 	baut = true
-	_abraeumen()
+	await _abraeumen()
 	var ende := Time.get_ticks_usec() + _schritt()
 	var gruppen := {}
 	var jetzt := Time.get_ticks_msec() / 1000.0
@@ -121,7 +164,10 @@ func _runde() -> void:
 			ende = Time.get_ticks_usec() + _schritt()
 		var x = st.pop_back()
 		if is_instance_valid(x) and x is MultiMeshInstance3D and x.is_inside_tree():
-			_vielfach(x)
+			if x.multimesh and x.multimesh.mesh and x.material_override == null and x.multimesh.mesh.get_surface_count() >= FLACH_AB and not vielfach_zu.has(x.get_instance_id()):
+				await _holen(x.multimesh.mesh)
+			if is_instance_valid(x):
+				_vielfach(x)
 			continue
 		if not is_instance_valid(x) or x is CanvasLayer or x is Control or x is Skeleton3D or x.has_meta("baustelle"):
 			continue
@@ -134,48 +180,68 @@ func _runde() -> void:
 			continue
 		if teil_zu.has(id):
 			if teil_zu[id].lose:
-				_flach_machen(x)
+				await _flach_ruhig(x)
 			continue
 		if not _fest(x):
 			kandidaten.erase(id)
-			_flach_machen(x)
+			await _flach_ruhig(x)
 			continue
 		var k = kandidaten.get(id)
 		if k == null or k[0] != x.global_transform or k[1] != x.mesh:
 			if k:  # bewegt sich
-				_flach_machen(x)
+				await _flach_ruhig(x)
+				if not is_instance_valid(x):
+					continue
 			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
-		elif jetzt - k[2] >= RUHE:
+		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+			var weit: float = _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end
+			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
+			gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
+	_vergessen()
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
 			for x in gruppen[g]:  # steht allein
 				if is_instance_valid(x):
-					_flach_machen(x)
+					await _flach_ruhig(x)
+	if main.mobile:  # Runde 201: am Handy sieht man sich von hinten, jeder Spieler kostete über 50 Zeichen-Aufrufe
+		for x in main.players_node.find_children("*", "MeshInstance3D", true, false):
+			if is_instance_valid(x):
+				await _flach_ruhig(x)
+			if Time.get_ticks_usec() > ende:
+				await get_tree().process_frame
+				ende = Time.get_ticks_usec() + _schritt()
+	_vergessen()
 	baut = false
 
 
 ## Netze, deren Teile es alle nicht mehr gibt (Tore werden nur in der Nähe gebaut)
-func _abraeumen() -> void:
+func _abraeumen(alle := false) -> void:
 	var leer := {}
 	for n in netze:
 		if n.an == 0:
 			leer[n] = true
-	if leer.is_empty():
+	if leer.size() < (12 if main.mobile and not alle else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
 		return
 	for t in teile:
 		if is_instance_valid(t.mi):
 			leer.erase(t.netz)
 	if leer.is_empty():
 		return
+	var ende := Time.get_ticks_usec() + _schritt()  # Runde 201: verteilt, auf einmal hielt es das Bild am Handy an
 	var bleibt := func(t: Teil) -> bool: return not leer.has(t.netz)
 	teile.assign(teile.filter(bleibt))
 	nahe.assign(nahe.filter(bleibt))
-	for m in stoffe:
+	for m in stoffe.keys():
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
 		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
 	for id in teil_zu.keys():
-		if leer.has(teil_zu[id].netz):
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
+		if teil_zu.has(id) and leer.has(teil_zu[id].netz):
 			teil_zu.erase(id)
 	for n in leer:
 		netze.erase(n)
@@ -241,7 +307,8 @@ func _kacheln() -> void:
 func _shader(a: String) -> Shader:
 	if not shader_zu.has(a):
 		var s := Shader.new()
-		s.code = (load("res://shaders/netz.gdshader") as Shader).code.replace("cull_disabled, diffuse_lambert_wrap, specular_disabled", a)
+		var quelle: Shader = load("res://shaders/netz.gdshader")
+		s.code = (main.handy_shader(quelle) if main.mobile else quelle).code.replace("cull_disabled, diffuse_lambert_wrap, specular_disabled", a)
 		shader_zu[a] = s
 	return shader_zu[a]
 
@@ -255,6 +322,12 @@ func _stand(m: StandardMaterial3D) -> Array:
 
 
 func _schritt() -> int:
+	if eilig:
+		return SCHRITT_EILIG_HANDY if main.mobile else SCHRITT_EILIG
+	if main.mobile and not fertig:  # Runde 201: ohne die Netze zeichnet das Camp siebenmal so viel, also schnell fertig werden
+		return maxi(6000, int(get_process_delta_time() * 250000.0))
+	if main.mobile:  # Runde 212: alle 20 s gingen dafür ein paar Sekunden lang 2 ms je Bild weg, dann lieber länger und kaum spürbar
+		return maxi(SCHRITT_HANDY, int(get_process_delta_time() * 40000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
@@ -283,6 +356,8 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 		t.mesh = mi.mesh
 		t.mat = mi.material_override
 		var xf := Transform3D(t.xf.basis, t.xf.origin - mitte)
+		if verteilt:
+			await _holen(t.mesh)
 		for s in t.mesh.get_surface_count():
 			if verteilt and Time.get_ticks_usec() > ende:
 				await get_tree().process_frame
@@ -290,24 +365,29 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 			var ma: StandardMaterial3D = mi.get_active_material(s) if is_instance_valid(mi) and mi.mesh == t.mesh else null
 			if ma == null:
 				break
-			_flaeche(netz, flaechen, t.mesh, s, art(ma), xf, zeile)
+			_flaeche(netz, flaechen, t.mesh, s, art(ma), xf, zeile, ma.uv1_scale)
 			t.zeilen.append([zeile, ma])
 			zeile += 1
 		if t.zeilen.size() == t.mesh.get_surface_count():
 			neue.append(t)
 	for a in flaechen:
-		if verteilt:
+		if verteilt and (not eilig or Time.get_ticks_usec() > ende):
 			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
 		_netz_flaeche(netz, a, flaechen[a])
 	neue.assign(neue.filter(func(t): return is_instance_valid(t.mi) and t.mi.is_inside_tree()))
 	if neue.is_empty():
 		return null
+	netz.laden = eilig
 	netz.inst = RenderingServer.instance_create2(netz.mesh.get_rid(), main.get_world_3d().scenario)
 	RenderingServer.instance_set_transform(netz.inst, Transform3D(Basis(), mitte))
 	var vor: MeshInstance3D = neue[0].mi
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
 	netz.sicht = vor.visibility_range_end
 	netz.rand = vor.visibility_range_end_margin
+	for t in neue:  # am Handy liegen ähnliche Sichtweiten in einem Netz (_klasse): die weiteste gilt
+		netz.sicht = maxf(netz.sicht, t.mi.visibility_range_end)
+		netz.rand = maxf(netz.rand, t.mi.visibility_range_end_margin)
 	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
@@ -317,9 +397,22 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	return netz
 
 
+## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+func _klasse(weit: float) -> float:
+	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
+	for k in [30.0, 61.0, 120.0]:
+		if w > 0.0 and w <= k:
+			return k
+	return 0.0 if w <= 0.0 else 999.0
+
+
 func _sicht(netz: Netz) -> void:
 	if netz.sicht > 0.0:
-		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, netz.sicht, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+		var weit := netz.sicht
+		if main.mobile:  # Runde 212: gemessen wird bis zur Mitte des Netzes. Am Rand verschwand Kleinkram auf "Flüssig" sonst direkt vor den Füßen
+			var g := netz.mesh.get_aabb().size
+			weit = maxf(weit, Vector2(g.x, g.z).length() * 0.5 + NAH_IMMER)
+		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, weit, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 
 
 ## Handy: andere Grafik-Stufe, andere Sichtweite (main._perf_stufe)
@@ -330,11 +423,12 @@ func sicht_mal(f: float) -> void:
 
 
 ## Fläche s eines Modells anhängen
-func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
-	var arr := mesh.surface_get_arrays(s)
-	while flaechen.has(a) and flaechen[a][0].size() > ECKEN_MAX:
+func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int, kachel: Vector3) -> void:
+	geholt_mal += 1
+	var arr := _geholt(mesh, s)
+	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else ECKEN_HANDY)):
 		a += "|"
-	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
+	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array()])
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	f[0].append_array(xf * ecken)
@@ -346,13 +440,16 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 		farben.resize(ecken.size())
 		farben.fill(Color.WHITE)
 	f[2].append_array(farben)
+	if main.mobile:  # für den Handy-Shader, siehe netz.gdshader
+		f[5].append_array(Transform3D(Basis.from_scale(kachel * Vector3(1, -1, 1)), Vector3.ZERO) * ecken)
+		f[6].append_array(arr[Mesh.ARRAY_NORMAL])
 	var nr := PackedFloat32Array()
 	nr.resize(ecken.size())
 	nr.fill(zeile)
 	f[3].append_array(nr)
 	var idx := PackedInt32Array()
 	if arr[Mesh.ARRAY_INDEX] != null:
-		idx = arr[Mesh.ARRAY_INDEX]
+		idx = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()  # sonst ändert das Umrechnen unten die gemerkte Fläche
 	if idx.is_empty():
 		idx = PackedInt32Array(range(ecken.size()))
 	if xf.basis.determinant() < 0.0:
@@ -377,7 +474,12 @@ func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
 	arr[Mesh.ARRAY_COLOR] = f[2]
 	arr[Mesh.ARRAY_CUSTOM0] = f[3]
 	arr[Mesh.ARRAY_INDEX] = f[4]
-	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var form: int = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if main.mobile:
+		arr[Mesh.ARRAY_CUSTOM1] = (f[5] as PackedVector3Array).to_byte_array().to_float32_array()
+		arr[Mesh.ARRAY_CUSTOM2] = (f[6] as PackedVector3Array).to_byte_array().to_float32_array()
+		form |= (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, form)
 	var sm := ShaderMaterial.new()
 	sm.shader = _shader(a.rstrip("|"))
 	sm.set_shader_parameter("daten", netz.tex)
@@ -398,50 +500,201 @@ func _vielfach(mmi: MultiMeshInstance3D) -> void:
 
 ## Das Modell mit möglichst einer Fläche. Was nicht hineinpasst (Wasser, Glas), hängt mit seinem eigenen Material hinten dran.
 func _flach(mesh: Mesh, mats: Array) -> Netz:
-	var key := [mesh, mats]
+	return _buendeln([mesh, mats], range(mats.size()).map(func(s): return [mesh, s, mats[s], Transform3D()]))
+
+
+## Runde 210: ein Modell für Teile, die ihre Farben behalten (Notenbahn). Ohne Bild oder wenn es nicht lohnt, bleibt es das alte
+func flach(mesh: Mesh) -> Mesh:
+	var n: Netz = null if aus or mesh == null else _flach(mesh, range(mesh.get_surface_count()).map(func(s): return mesh.surface_get_material(s)))
+	return n.mesh if n else mesh
+
+
+## Runde 210: mehrere Modelle, die immer zusammen bleiben, in einem. stuecke: [[Modell, Lage], ...], null = lohnt nicht
+func buendel(name: String, stuecke: Array) -> Mesh:
+	var fl := []
+	for t in stuecke:
+		for s in t[0].get_surface_count():
+			fl.append([t[0], s, t[0].surface_get_material(s), t[1]])
+	var n: Netz = null if aus else _buendeln(name, fl)
+	return n.mesh if n else null
+
+
+## fl: [[Modell, Fläche, Material, Lage], ...]
+func _buendeln(key: Variant, fl: Array) -> Netz:
 	if flach_zu.has(key) or flach_zu.size() >= FLACH_MAX:
 		return flach_zu.get(key)
 	flach_zu[key] = null
 	var netz := Netz.new()
-	netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
+	netz.bild = Image.create(SPALTEN, maxi(1, fl.size()), false, Image.FORMAT_RGBAF)
 	var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
 	t.netz = netz
 	var flaechen := {}
 	var extra := []
-	for s in mats.size():
-		if mesh is ArrayMesh and mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+	for i in fl.size():
+		var mesh: Mesh = fl[i][0]
+		if mesh is ArrayMesh and mesh.surface_get_primitive_type(fl[i][1]) != Mesh.PRIMITIVE_TRIANGLES:
 			return null
-		if art(mats[s]) == "":
-			extra.append(s)
+		if art(fl[i][2]) == "":
+			extra.append(fl[i])
 			continue
-		_flaeche(netz, flaechen, mesh, s, art(mats[s]), Transform3D(), s)
-		t.zeilen.append([s, mats[s]])
-	if flaechen.size() + extra.size() > mats.size() - 2:
+		_flaeche(netz, flaechen, mesh, fl[i][1], art(fl[i][2]), fl[i][3], i, fl[i][2].uv1_scale)
+		t.zeilen.append([i, fl[i][2]])
+	if flaechen.size() + extra.size() > fl.size() - 2 or extra.any(func(e): return e[3] != Transform3D()):
 		return null
 	for z in t.zeilen:
 		_nutzen(t, z)
 		_zeile(t, z)
 	for a in flaechen:
 		_netz_flaeche(netz, a, flaechen[a])
-	for s in extra:
-		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(s))
-		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, mats[s])
+	for e in extra:
+		netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _geholt(e[0], e[1]))
+		netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, e[2])
 	flach_zu[key] = netz
 	return netz
+
+
+## Runde 202: Jede Fläche aus dem Grafikchip zu holen hält das Bild an, bis er mit allem fertig ist, was noch wartet. Ein Modell aus zehn Farben
+## stand am Handy so lange still wie zehn Bilder. Mitten im Spiel darum nur eine alle 0,2 Sekunden.
+func _holen(mesh: Mesh) -> void:
+	if not main.mobile or not fertig:
+		return
+	for s in mesh.get_surface_count():
+		if not geholt.has([mesh, s]):
+			var alt := geholt_n
+			_geholt(mesh, s)
+			if geholt_n > alt:  # Runde 212: nur warten, wenn der Grafikchip gestört wurde. Aus dem Gemerkten kostet es nichts, und das Camp ist nach Sekunden fertig statt nach Minuten
+				await get_tree().create_timer(0.2).timeout
+
+
+## Runde 202: hinter dem Ladebild bleibt alles bis zum Schluss gemerkt, die zweite Runde fragt fast dieselben Flächen
+func _vergessen() -> void:
+	if not eilig:
+		geholt.clear()
+
+
+func _geholt(mesh: Mesh, s: int) -> Array:
+	var schluessel := [mesh, s]
+	if not geholt.has(schluessel):
+		var alt: Array = gespeichert.get(_name(mesh, s), [])
+		if not alt.is_empty() and _passt(alt, mesh, s):
+			geholt[schluessel] = alt
+			return alt
+		var t0 := Time.get_ticks_usec()
+		geholt[schluessel] = mesh.surface_get_arrays(s)
+		geholt_us += Time.get_ticks_usec() - t0
+		geholt_n += 1
+	return geholt[schluessel]
+
+
+# ---------------------------------------------------------------- Runde 203: die Flächen der Modelle merken (nur Handy)
+
+## Beim Laden holt sich das Spiel über 3000 Flächen aus dem Grafikchip zurück, und jede hält ihn dreimal an (Ecken, Farben, Dreiecke). Dieselben
+## Flächen stehen beim nächsten Mal in einer Datei. Sie gilt für eine Version, der erste Start nach einem Update schreibt sie neu.
+const SPEICHER := "user://flaechen_%d.bin"
+const SPEICHER_NEU_AB := 100  # so viele neue Flächen, dann lohnt Schreiben
+var gespeichert := {}         # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
+var speicher_auftrag := -1    # WorkerThreadPool
+var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
+
+
+static func _name(mesh: Mesh, s: int) -> String:
+	return "%s|%d" % [mesh.resource_path, s] if mesh.resource_path.begins_with("res://") else ""
+
+
+static func _passt(alt: Array, mesh: Mesh, s: int) -> bool:
+	return mesh is ArrayMesh and alt.size() == Mesh.ARRAY_MAX and alt[Mesh.ARRAY_VERTEX].size() == mesh.surface_get_array_len(s) \
+		and (alt[Mesh.ARRAY_INDEX].size() if alt[Mesh.ARRAY_INDEX] != null else 0) == mesh.surface_get_array_index_len(s)
+
+
+## Gleich wenn das Ladebild kommt (menues.ladebild): bis die Netze dran sind, ist alles da
+func speicher_lesen() -> void:
+	if speicher_an and not aus and not fertig and speicher_auftrag < 0:
+		var ziel := gespeichert
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_lesen.bind(SPEICHER % main.VERSION, ziel), false, "Flächen lesen")
+
+
+static func _datei_lesen(pfad: String, ziel: Dictionary) -> void:
+	var f := FileAccess.open_compressed(pfad, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(pfad) else null
+	while f and f.get_position() < f.get_length():
+		var d: Variant = f.get_var()
+		if not d is Array or d.size() != 5:  # abgeschnitten oder kaputt: der Rest kommt wieder aus dem Grafikchip
+			break
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = d[1]
+		arr[Mesh.ARRAY_NORMAL] = d[2]
+		arr[Mesh.ARRAY_COLOR] = d[3]
+		arr[Mesh.ARRAY_INDEX] = d[4]
+		ziel[d[0]] = arr
+
+
+func _speicher_da() -> void:
+	if speicher_auftrag >= 0:
+		WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
+		speicher_auftrag = -1
+
+
+func _speicher_schreiben() -> void:
+	if not speicher_an:
+		return
+	var neue := 0
+	for k in geholt:
+		var n := _name(k[0], k[1])
+		if n != "" and k[0] is ArrayMesh and geholt[k][Mesh.ARRAY_NORMAL] != null and not is_same(gespeichert.get(n), geholt[k]):
+			gespeichert[n] = geholt[k]
+			neue += 1
+	if neue >= SPEICHER_NEU_AB:
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert), false, "Flächen merken")
+	# Runde 212: gespeichert bleibt. Was erst nach dem Laden dazukommt (Tore, Baustellen), müsste sonst doch wieder einzeln aus dem Grafikchip
+
+
+## Erst in eine zweite Datei: bricht das Spiel dabei ab, bleibt keine halbe liegen
+static func _datei_schreiben(pfad: String, was: Dictionary) -> void:
+	var f := FileAccess.open_compressed(pfad + ".neu", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	for n in was:
+		var a: Array = was[n]
+		f.store_var([n, a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_COLOR], a[Mesh.ARRAY_INDEX]])
+	var gut := f.get_error() == OK
+	f.close()
+	var dir := DirAccess.open(pfad.get_base_dir())
+	for alt in dir.get_files() if dir else PackedStringArray():
+		if alt.begins_with("flaechen_") and not alt.ends_with(".neu"):  # die von der alten Version
+			dir.remove(alt)
+	if gut and dir:
+		dir.rename(pfad.get_file() + ".neu", pfad.get_file())
+
+
+func _flach_ruhig(mi: MeshInstance3D) -> void:
+	if main.mobile and fertig and _flach_geht(mi) and not flach_zu.has([mi.mesh, _stoffe_von(mi)]):
+		await _holen(mi.mesh)
+	if is_instance_valid(mi) and mi.is_inside_tree():
+		_flach_machen(mi)
+
+
+func _stoffe_von(mi: MeshInstance3D) -> Array:
+	return range(mi.mesh.get_surface_count()).map(func(s): return mi.get_active_material(s))
+
+
+func _flach_geht(mi: MeshInstance3D) -> bool:
+	var id := mi.get_instance_id()
+	var mesh := mi.mesh as ArrayMesh
+	if mesh == null or mesh.get_surface_count() < FLACH_AB or int(flach_von.get(id, 0)) < 0 or int(flach_von.get(id, 0)) > ZAPPEL or mi.has_meta("eigen"):
+		return false
+	return mi.skin == null and mesh.get_blend_shape_count() == 0 and mi.material_override == null and _unberuehrt(mi) and mi.is_visible_in_tree() \
+			and mi.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 
 func _flach_machen(mi: MeshInstance3D) -> void:
 	var id := mi.get_instance_id()
 	var mesh := mi.mesh as ArrayMesh
-	if mesh == null or mesh.get_surface_count() < FLACH_AB or int(flach_von.get(id, 0)) < 0 or int(flach_von.get(id, 0)) > ZAPPEL or mi.has_meta("eigen"):
-		return
-	if mi.skin != null or mesh.get_blend_shape_count() > 0 or mi.material_override != null or not _unberuehrt(mi) or not mi.is_visible_in_tree() \
-			or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+	if not _flach_geht(mi):
 		return
 	var f := Flach.new()
 	f.mi = mi
 	f.mesh = mesh
-	f.stoffe = range(mesh.get_surface_count()).map(func(s): return mi.get_active_material(s))
+	f.stoffe = _stoffe_von(mi)
 	var netz := _flach(mesh, f.stoffe)
 	if netz == null:
 		flach_von[id] = ZAPPEL + 1
@@ -636,9 +889,10 @@ func selbsttest() -> Array:
 	main.add_child(wurzel)
 	var mis := []
 	var rot: StandardMaterial3D = main._mat(Color(1, 0, 0))
+	var kiste := BoxMesh.new()
 	for i in 8:
 		var mi := MeshInstance3D.new()
-		mi.mesh = BoxMesh.new()
+		mi.mesh = kiste
 		mi.material_override = rot if i < 4 else main._mat(Color(0, 0, 1))
 		mi.position = Vector3(i * 1.5, 0, 0)
 		mi.rotation.y = i
@@ -647,6 +901,12 @@ func selbsttest() -> Array:
 	var n: Netz = await verschmelzen(mis)
 	if n == null or n.an != 8 or n.mesh.get_surface_count() != 1 or n.mesh.surface_get_array_len(0) != 8 * 24:
 		return ["netz"]
+	geholt.clear()
+	var ii: PackedInt32Array = n.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	for i in ii.size():
+		if ii[i] != ii[i % 36] + 24 * (i / 36):  # achtmal dieselbe gemerkte Fläche, jede mit ihren eigenen Ecken
+			f.append("gemerkte Fläche")
+			break
 	var an := func(i: int) -> bool: return n.bild.get_pixel(4, i).a > 0.5
 	wurzel.visible = false
 	_auffrischen()
@@ -679,11 +939,12 @@ func selbsttest() -> Array:
 	_pruefen(true)
 	if n.an != 0:
 		f.append("weg")
-	_abraeumen()
+	await _abraeumen(true)
 	if n in netze or teile.any(func(x): return x.netz == n):
 		f.append("abraeumen")
 	_pruefen(true)
 	f.append_array(_flach_test())
+	f.append_array(_speicher_test())
 	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
 	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":
@@ -719,4 +980,38 @@ func _flach_test() -> Array:
 		if flache.size() != vor or int(flach_von[mi.get_instance_id()]) != 1:
 			f.append("flach zurück")
 	mi.free()
+	var zwei: Netz = _buendeln("Probe", [Transform3D(), Transform3D(Basis(), Vector3(5, 0, 0))].map(func(x): return range(3).map(func(s): return [me, s, me.surface_get_material(s), x])).reduce(func(a, b): return a + b))
+	if zwei == null or zwei.mesh.get_surface_count() != 1 or not is_equal_approx(zwei.mesh.get_aabb().size.x, 6.0) or _buendeln("Probe", []) != zwei:
+		f.append("Bündel aus zwei Modellen")
+	flach_zu.erase("Probe")
+	return f
+
+
+## Schreiben und wieder lesen gibt dieselben Flächen, eine kaputte Datei wirft nichts um
+func _speicher_test() -> Array:
+	var f := []
+	var pfad := "user://probe203/flaechen_1.bin"
+	DirAccess.make_dir_recursive_absolute(pfad.get_base_dir())
+	var a := BoxMesh.new().get_mesh_arrays()
+	var b := a.duplicate(true)
+	b[Mesh.ARRAY_COLOR] = PackedColorArray([Color.RED])
+	_datei_schreiben(pfad, {"a|0": a, "b|1": b})
+	var da := {}
+	_datei_lesen(pfad, da)
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	if da.size() != 2 or da["a|0"][Mesh.ARRAY_VERTEX] != a[Mesh.ARRAY_VERTEX] or da["b|1"][Mesh.ARRAY_COLOR] != b[Mesh.ARRAY_COLOR] or da["a|0"][Mesh.ARRAY_INDEX] != a[Mesh.ARRAY_INDEX]:
+		f.append("flächen: gelesen ist nicht geschrieben")
+	b[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO])
+	if _passt(b, me, 0) or _name(me, 0) != "":
+		f.append("flächen: fremde Fläche genommen")
+	var h := FileAccess.open(pfad, FileAccess.WRITE)
+	h.store_string("kaputt")
+	h.close()
+	da = {}
+	_datei_lesen(pfad, da)
+	if not da.is_empty():
+		f.append("flächen: kaputte Datei gelesen")
+	DirAccess.remove_absolute(pfad)
+	DirAccess.remove_absolute(pfad.get_base_dir())
 	return f

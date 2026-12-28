@@ -111,12 +111,12 @@ for a, q, k in ((1.2, 0.72, 0.13), (2.2, 0.62, 0.11), (0.3, 0.74, 0.1), (3.3, 0.
 r += [rohr([(0.05, -0.48, 1.62), (0.35, -0.44, 1.78), (0.58, -0.42, 1.74)], 0.025, EISEN, 5), cyl(0.1, 0.18, (0.58, -0.42, 1.55), LICHT, 6), cyl(0.13, 0.08, (0.58, -0.42, 1.68), EISEN, 6, r2=0.03), cyl(0.12, 0.03, (0.58, -0.42, 1.45), EISEN, 6)]
 fertig(r, "TbPult")
 
-# ================================================================ Auftragsbrett: entrolltes Riesen-Pergament zwischen zwei Rollstäben, Zettel mit Siegel
+# ================================================================ Auftragsbrett: entrolltes Riesen-Pergament zwischen zwei Rollstäben, leere Zettel
 r = [cyl(0.12, 3.0, (s * 1.22, -0.12, 1.5), WM, 7) for s in (-1, 1)] + [rohr([(-1.45, 0, z), (1.45, 0, z)], 0.17, PAPIERD, 9) for z in (0.95, 2.72)] + [kugel(s * 1.5, 0, z, 0.15, HROT, 8, 4) for s in (-1, 1) for z in (0.95, 2.72)] + [cyl(0.2, 0.06, (s * 1.4, 0, z), GOLD, 9, rot=(0, pi / 2, 0)) for s in (-1, 1) for z in (0.95, 2.72)]
 v = [(x, y, z) for z, y in ((0.95, 0.16), (1.2, 0.07), (1.8, 0.05), (2.45, 0.07), (2.72, 0.16)) for x in (1.28, -1.28)]
 r += [netz(v, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(4)], [PAPIER] * 4), box((2.5, 0.06, 1.7), (0, -0.02, 1.83), PAPIERD)]
 for i, (x, z, q, m) in enumerate(((-0.8, 2.1, 0.08, CREME), (0.0, 2.14, -0.05, GELB), (0.8, 2.08, 0.06, CREME), (-0.42, 1.45, -0.04, GELB), (0.45, 1.44, 0.07, CREME))):
-    r += [box((0.54, 0.03, 0.58), (x, 0.1, z), m, 0, rot=(0, q, 0)), box((0.36, 0.035, 0.05), (x, 0.11, z + 0.14), TINTE), box((0.4, 0.035, 0.035), (x, 0.11, z + 0.03), TINTE), box((0.26, 0.035, 0.035), (x + 0.05, 0.11, z - 0.07), TINTE), cyl(0.08, 0.05, (x - 0.14, 0.12, z - 0.17), ROT, 9, rot=FLACH), ico(0.04, (x, 0.13, z + 0.26), GOLD)]
+    r += [box((0.62, 0.03, 0.62), (x, 0.1, z), m, 0, rot=(0, q, 0)), ico(0.04, (x, 0.13, z + 0.28), GOLD)]  # leer: die echten Aufgaben schreibt aufgabenzettel.gd
 r += [prism([(-0.13, 3.42), (-0.08, 3.12), (0.08, 3.12), (0.13, 3.42)], 0.14, (0, 0, 0), HROT, plane='XZ'), kugel(0, 0, 3.0, 0.09, HROT, 7, 4), cyl(0.3, 0.1, (0, -0.06, 3.22), GOLD, 14, rot=FLACH), rohr([(1.22, -0.05, 2.95), (1.5, 0.1, 2.98)], 0.03, EISEN, 5), drehkoerper(1.5, 0.12, [(0.13, 2.68), (0.1, 2.76), (0.07, 2.9), (0.02, 2.94)], GOLD, 8)]
 fertig(r, "Brett")
 

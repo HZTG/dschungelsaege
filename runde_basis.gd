@@ -25,22 +25,25 @@ func darf(s: int, weit := 8.0, pause := 300) -> bool:
 
 ## Host: einmal je Camp-Tag eine Kleinigkeit
 func geschenk(s: int, item: String, n: int, text: String) -> void:
+	geschenk_alle([s], item, n, text)
+
+
+## Haben mehrere geholfen, bekommt jeder von ihnen das Geschenk. Wer schon weg ist, wird übersprungen.
+func geschenk_alle(leute: Array, item: String, n: int, text: String) -> void:
 	var heute: int = main.draussen.klima.tage() + 1
-	if x() == heute or main._player(s) == null:
+	var da := leute.filter(func(s): return main._player(s) != null)
+	if x() == heute or da.is_empty():
 		return
 	merke(heute)
-	main._give(s, item, n)
-	main._tell(s, text)
+	for s in da:
+		main._give(s, item, n)
+		main._tell(s, text)
 
 
 ## Sprechblase, aus größerer Entfernung lesbar als an den kleinen Orten
 func sagen(text: String, wo: Vector3, sek := 3.5) -> void:
 	super(text, wo, sek)
 	if is_instance_valid(_b):
-		_b.font_size = 56
-		_b.outline_size = 26
-		_b.width = 1000
-		_b.pixel_size = 0.0055 if O.ist_kette(art) else 0.0085
 		_b.visibility_range_end = 45.0
 
 

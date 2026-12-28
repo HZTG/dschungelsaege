@@ -65,7 +65,7 @@ func _geben(s: int, z: int, b: int, von: Vector3) -> void:
 	var voll: bool = neu & 7 == 7 and not neu & 16
 	if voll:
 		neu |= 16
-		main.money += main.zone_value(mini(z, main.MAX_ZONE)) * 10.0 * main.mill_mult()
+		main.money += main.zone_value(int(main.unlocked_zone)) * 10.0 * main.lohn_mult()
 	d[str(z)] = neu
 	a[who] = d
 	main.prog["blatt"] = a
@@ -171,7 +171,7 @@ func _seite(s: Control, i: int) -> void:
 	var who: String = main.local_player.player_name
 	if i == 0:
 		b.text(s, "Blätter-Album", Rect2(40, 90, 520, 70), 54, Color(0.2, 0.4, 0.18), true)
-		b.text(s, "gesammelt von %s" % who, Rect2(40, 165, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "gesammelt von %s" % who, Rect2(40, 165, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		for k in 5:
 			b.bild(s, bild([14, 8, 3, 22, 1][k], 2), Rect2(70 + k * 92, 250 + absi(k - 2) * 26, 120, 120), Color.WHITE, (k - 2) * 0.3)
 		b.text(s, "%d von %d Blättern" % [zahl(who), alle()], Rect2(40, 450, 520, 50), 36, Color(0.25, 0.15, 0.06), true)
@@ -180,14 +180,14 @@ func _seite(s: Control, i: int) -> void:
 	if i == 1:
 		b.text(s, "Das besondere Blatt", Rect2(40, 60, 520, 50), 40, Color(0.75, 0.3, 0.2), true)
 		b.bild(s, bild(21, 3), Rect2(190, 140, 220, 220), Color.WHITE, 0.15)
-		b.text(s, "Ganz selten glüht ein Baum im Morgenrot. Fäll ihn, solange die Sonne aufgeht: er schenkt dir ein rotes Blatt und Morgenrot-Holz. Ab Zone 2.", Rect2(60, 390, 480, 170), 25)
+		b.text(s, "Ganz selten glüht ein Baum im Morgenrot. Fäll ihn, solange die Sonne aufgeht: er schenkt dir ein rotes Blatt und Edelholz. Ab Zone 2.", Rect2(60, 390, 480, 170), 25)
 		b.text(s, "Volle Seiten bringen ein kleines Taschengeld. Blätter aus Zone 19, 22 und 24 geben neue Bonsai-Sorten.", Rect2(60, 590, 480, 130), 25)
 		return
 	var z := i - 1
 	var hab := bits(who, z)
 	var da: bool = z <= main.unlocked_zone or hab & 15 != 0 or z > main.MAX_ZONE
 	b.text(s, str(main.ZONES[z].wood) if da else "? ? ?", Rect2(40, 34, 520, 50), 42, Color(0.2, 0.4, 0.18), true)
-	b.text(s, ("Zone %d  ·  %s" % [z, main.ZONES[z].name]) if z <= main.MAX_ZONE else "Insel  ·  %s" % main.ZONES[z].name, Rect2(40, 88, 520, 30), 22, Color(0.5, 0.38, 0.22))
+	b.text(s, ("Zone %d  ·  %s" % [z, main.ZONES[z].name]) if z <= main.MAX_ZONE else "Insel  ·  %s" % main.ZONES[z].name, Rect2(40, 88, 520, 30), 22, Color(0.38, 0.26, 0.13))
 	for k in (4 if z >= 2 and z <= main.MAX_ZONE else 3):
 		var o := Vector2(60 + (k % 2) * 260, 140 + (k / 2) * 300)
 		var pap := ColorRect.new()  # aufgeklebtes Papier
@@ -205,7 +205,7 @@ func _seite(s: Control, i: int) -> void:
 				kr.size = Vector2(50, 16)
 				kr.rotation = -0.5
 				s.add_child(kr)
-		b.text(s, GROESSE[k] if hat_es else "fehlt: " + GROESSE[k], Rect2(o + Vector2(0, 220), Vector2(220, 40)), 21, Color(0.25, 0.15, 0.06) if hat_es else Color(0.55, 0.45, 0.3))
+		b.text(s, GROESSE[k] if hat_es else "fehlt: " + GROESSE[k], Rect2(o + Vector2(4, 212), Vector2(212, 54)), 24, Color(0.25, 0.15, 0.06) if hat_es else Color(0.42, 0.32, 0.18))
 
 
 # ---------------------------------------------------------------- Prüfen

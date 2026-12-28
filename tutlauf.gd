@@ -110,8 +110,8 @@ func _tu(bed: String, zk: String) -> void:
 			main.touch._tipp(1, _mitte(), false)
 			await _warte(0.3)
 		"sicht":
-			await _tipp("sicht")
-			if not "--vonoben" in OS.get_cmdline_user_args():
+			var args := OS.get_cmdline_user_args()
+			for i in 1 if "--ichsicht" in args else (2 if "--vonoben" in args else 3):  # von hinten, Ich-Sicht, von oben und wieder von hinten
 				await _tipp("sicht")
 		"opa":  # stehen bleiben, die Szene mit Opa läuft
 			await _warte(1.0)
@@ -145,6 +145,8 @@ func _tu(bed: String, zk: String) -> void:
 				await _kaufen()
 		"inv":
 			await _mehr("m_Rucksack")
+		"werte":
+			await _mehr("m_Werte")
 		"bauen":
 			await _mehr("m_Bauen")
 			await _tipp("fertig")

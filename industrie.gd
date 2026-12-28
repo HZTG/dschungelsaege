@@ -44,6 +44,7 @@ var baender: Array = []                   # [{a, b, len, items: [MeshInstance3D]
 var ampeln: Array = []                    # je Maschine [rot, gelb, grün]
 var hocker: Array = []
 var gestell_bretter: Array = []
+var gestelle: Array = []
 var moebel_nodes: Array = []
 var pellet_nodes: Array = []
 var wagen: Node3D
@@ -132,6 +133,7 @@ func _fab_bauen() -> void:
 		hocker.append(h)
 	for gp in GESTELLE:
 		var g := _mi("IndGestell", fab, gp)
+		gestelle.append(g)
 		for k in BOEDEN:
 			for j in PRO_BODEN:
 				var br := _mi("IndTrocken", g, Vector3(-0.84 + j * 0.42, 0.35 + k * 0.55 + 0.055, 0))
@@ -209,6 +211,8 @@ func fab_anim(delta: float) -> void:
 		_lampe(l[1], lampen.gelb if zustaende[i] == 2 else lampen.aus)
 		_lampe(l[2], lampen.gruen if zustaende[i] == 1 else lampen.aus)
 		hocker[i].visible = main.fab_lvl[i] > 0 and not main.fab_helper[i]
+	for g in gestelle:  # ohne Trocken-Ofen stünden sie nur leer vor den Bauplätzen
+		g.visible = main.fab_lvl[2] > 0
 	for bi in baender.size():
 		_band(bi, delta, int(buf.get(QUELLE[bi], 0)), on)
 	_fuellen(gestell_bretter, int(buf.get("trocken", 0)), cap)
@@ -337,7 +341,7 @@ func _kauf(k: String) -> Array:
 
 func grund(t: Array) -> String:
 	var k: String = t[1]
-	return "%s: zu wenig Geld (%s / %s)" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(main.money), main.fmt(float(_kauf(k)[1]))]
+	return "%s: es fehlen noch %s Geld" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(float(_kauf(k)[1]) - main.money)]
 
 
 func prompt(t: Array) -> String:
@@ -576,7 +580,7 @@ func _bretter(lg: MeshInstance3D) -> void:
 		stapel_t = 0.0
 		_stapel_zeigen()
 		if not headless:
-			main.play_sfx("klack", paket.global_position, -6.0, 0.8)
+			main.play_sfx("kiste", paket.global_position, -10.0, 0.8)
 		paket.queue_free())
 
 

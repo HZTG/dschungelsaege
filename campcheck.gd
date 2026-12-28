@@ -13,7 +13,8 @@ const ZFIGHT := 0.012      # flache Platten mit weniger Höhenunterschied flimme
 const ZELLE := 6.0
 const PRUEF_LAYER := 1 << 19
 ## Bewegliche Figuren und absichtlich Verschachteltes (Teil von Pfad oder Mesh-Name)
-const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre"]
+const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre",
+	"Arbeiter", "KranArm", "KranLast", "halle:Hebel", "halle:TischTafel", "SternAn", "SternAus"]  # Gelenke und angeschraubte Teile
 
 
 static func pruef(main: Node) -> Array:
@@ -116,6 +117,12 @@ static func pruef(main: Node) -> Array:
 			if t.mi.has_meta("weg_ziel"):  # Weg: auch entlang der Mitte
 				for f in range(1, 8):
 					pts.append(xf * Vector3(bx.get_center().x, 0, lerpf(bx.position.z, bx.end.z, f / 8.0)))
+			if pts.any(func(q): return main._tree_near(Vector3(q.x, 0, q.z), 0.3)) and not t.mi.has_meta("weg_ziel"):
+				pts = [xf * bx.get_center()]  # an der leeren Ecke der Box steht vielleicht gar nichts: die Punkte des Modells zählen
+				for v in (t.mesh as Mesh).get_faces():
+					var q: Vector3 = xf * v
+					if q.y < 2.0:
+						pts.append(q)
 			for q in pts:
 				if main._tree_near(Vector3(q.x, 0, q.z), 0.3):
 					baum_dinge[t.g] = true
@@ -164,6 +171,10 @@ static func _paar(main: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 			return {}  # gleiches Welt-Material: deckungsgleiche Pixel, flimmert nicht
 		if _tiefe(a.xf, a.box.grow(0.001), b.xf, b.box.grow(0.001)) <= 0.0:
 			return {}
+		if _schraeg(a) or _schraeg(b):
+			return {}  # schräge Tafeln haben nur zufällig dieselbe Oberkante
+		if Geometry2D.intersect_polygons(_grundriss(a), _grundriss(b)).is_empty():
+			return {}  # runde Podeste: nur ihre Boxen berühren sich
 		return {"art": "ZFIGHT", "a": a, "b": b, "tiefe": 1.0}
 	if a.flach or b.flach:  # Weg gegen Ding: nur Wege (meta weg_ziel) zählen, auf anderen Böden steht man ja
 		var weg: Dictionary = a if a.flach else b
@@ -193,6 +204,20 @@ static func _paar(main: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 	return {"art": "IN", "a": a, "b": b, "tiefe": t}
 
 
+static func _schraeg(t: Dictionary) -> bool:
+	var s: Vector3 = (t.box as AABB).size * (t.xf as Transform3D).basis.get_scale()
+	return (t.welt as AABB).size.y > minf(s.x, minf(s.y, s.z)) + 0.02
+
+
+## Umriss von oben
+static func _grundriss(t: Dictionary) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for v in (t.mesh as Mesh).get_faces():
+		var q: Vector3 = t.xf * v
+		pts.append(Vector2(q.x, q.z))
+	return Geometry2D.convex_hull(pts)
+
+
 ## Eindringtiefe zweier gedrehter Boxen: im Raum von A und im Raum von B schneiden, die kleinere Kante zählt
 static func _tiefe(xa: Transform3D, ba: AABB, xb: Transform3D, bb: AABB) -> float:
 	var b_in_a: AABB = (xa.affine_inverse() * xb) * bb
@@ -214,7 +239,7 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 		sb.collision_layer = PRUEF_LAYER
 		sb.collision_mask = 0
 		var cs := CollisionShape3D.new()
-		cs.shape = _huelle(z.b)
+		cs.shape = _huelle(z.b, null, z.a.welt)
 		sb.add_child(cs)
 		main.add_child(sb)
 		sb.global_position = (z.b.xf as Transform3D).origin
@@ -229,7 +254,7 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 		if not z.has("koerper"):
 			continue
 		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = _huelle(z.a, z.get("hoch", null))
+		q.shape = _huelle(z.a, z.get("hoch", null), z.b.welt)
 		q.transform = Transform3D(Basis(), (z.a.xf as Transform3D).origin)
 		q.collision_mask = PRUEF_LAYER
 		q.margin = 0.0
@@ -249,16 +274,25 @@ static func _verfeinern(main: Node, kand: Array) -> void:
 			z.koerper.queue_free()
 
 
-## Konvexe Hülle in Welt-Ausrichtung (Drehung + Skalierung eingebacken, Ursprung = Mesh-Ursprung)
-static func _huelle(t: Dictionary, box = null) -> ConvexPolygonShape3D:
+## Konvexe Hülle in Welt-Ausrichtung (Drehung + Skalierung eingebacken, Ursprung = Mesh-Ursprung).
+## Nur Flächen auf der Höhe des anderen Dings zählen, sonst reicht die Hülle einer Baumkrone schräg bis zum Boden.
+static func _huelle(t: Dictionary, box, andere: AABB) -> ConvexPolygonShape3D:
 	var b: Basis = (t.xf as Transform3D).basis
 	var pts := PackedVector3Array()
 	if box != null:
 		for i in 8:
 			pts.append(b * (box as AABB).get_endpoint(i))
 	else:
-		for v in (t.mesh as Mesh).get_faces():
-			pts.append(b * v)
+		var alle: PackedVector3Array = t.mesh.get_faces()
+		var y0: float = t.xf.origin.y
+		for i in range(0, alle.size(), 3):
+			var d := [b * alle[i], b * alle[i + 1], b * alle[i + 2]]
+			var ys := d.map(func(v): return v.y + y0)
+			if ys.max() >= andere.position.y and ys.min() <= andere.end.y:
+				pts.append_array(PackedVector3Array(d))
+		if pts.is_empty():
+			for v in alle:
+				pts.append(b * v)
 	var s := ConvexPolygonShape3D.new()
 	s.points = pts
 	return s
@@ -275,9 +309,12 @@ static func _xz(a: AABB, b: AABB, rand: float) -> bool:
 
 
 static func _erlaubt(mi: Node, mn: String) -> bool:
-	if mi.has_meta("darf_rein"):
-		return true
-	var pfad := str(mi.get_path()) + " " + mn
+	var n: Node = mi
+	while n != null:  # die Meta sitzt oft an der ganzen Figur, zum Beispiel an Gans Gerda
+		if n.has_meta("darf_rein"):
+			return true
+		n = n.get_parent()
+	var pfad := (str(mi.get_path()) + " " + mn).replace("Laube", "")  # die Blatt-Laube ist kein Laub
 	for e in ERLAUBT:
 		if pfad.contains(e):
 			return true

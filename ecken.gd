@@ -1,7 +1,8 @@
 extends Node
 ## Update 160 "Entdecken" (Adrian: "will am liebsten MEHR ZUM ENTDECKEN"): in jeder der 25 Zonen liegen zwei geheime Orte am Waldweg.
 ## Die 50 Plätze sind in jeder Welt gleich (dort wachsen keine Bäume), aber was dort steht, wird je Welt neu gemischt (prog.eck.s).
-## 18 Arten: ecken_baum.gd (Tür, Gesicht, hohler Riese, Gold, Papagei), ecken_fels.gd (Wasserfall, Echo, Brücke, Hügel, Kegelhang),
+## Update 198: ab Zone 11 steht in jeder Zone zusätzlich eine von 15 neuen Arten (NEU, ecken_neu1 bis 3), in jeder Welt anders verteilt.
+## 18 alte Arten: ecken_baum.gd (Tür, Gesicht, hohler Riese, Gold, Papagei), ecken_fels.gd (Wasserfall, Echo, Brücke, Hügel, Kegelhang),
 ## ecken_wesen.gd (Ameisen, Tiere, Wanderer, Seerosen), ecken_spur.gd (Schatz, Lager, Unbekannter, Regenbogen).
 ## Entdecker-Karte (karte.gd): Fragezeichen, sobald jemand in der Nähe war oder ihn durchs Fernrohr gesehen hat, gefunden = kleine Zeichnung.
 ## Dazu Harz aus frischen Stümpfen und eigene Zeichen auf der Karte.
@@ -23,7 +24,12 @@ const ARTEN := {
 	"tuer": "Baum mit Tür", "gesicht": "Baum mit Gesicht", "schatz": "Vergrabener Schatz", "wasserfall": "Raum im Wasserfall", "hohl": "Hohler Riese",
 	"huegel": "Schlafender Hügel", "lager": "Karls altes Lager", "echo": "Echo-Schlucht", "seerosen": "Riesen-Seerosen", "ameisen": "Ameisenstraße",
 	"wanderer": "Verirrter Wanderer", "bruecke": "Stamm über der Schlucht", "papagei": "Papagei Plapper", "tiere": "Tapir-Kinder", "kegel": "Kegelhang",
-	"gold": "Goldener Baum", "regenbogen": "Ende vom Regenbogen", "unbekannt": "Lager vom Unbekannten"}
+	"gold": "Goldener Baum", "regenbogen": "Ende vom Regenbogen", "unbekannt": "Lager vom Unbekannten",
+	"huhnhaus": "Haus auf Hühnerbeinen", "falter": "Schmetterlings-Baum", "glas": "Glas voller Glühwürmchen", "maulwurf": "Maulwurf Moritz", "katapult": "Melonen-Katapult",
+	"ballonigel": "Ballon-Igel", "froschchor": "Froschchor", "nachmacher": "Affe im Spiegel", "windrad": "Wiese der Windräder", "schnecken": "Schnecken-Rennbahn",
+	"schaukel": "Faultier-Schaukel", "elefant": "Elfriede badet", "riesenei": "Riesen-Ei", "turm": "Waschbär-Turm", "karussell": "Pilz-Karussell"}
+const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel", "froschchor", "nachmacher", "windrad", "schnecken", "schaukel", "elefant", "riesenei", "turm", "karussell"]
+const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
 const TIPPS := [
 	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Auf der Weltkarte [M] steht dort ein Fragezeichen, sobald du in der Nähe warst.",
@@ -31,6 +37,7 @@ const TIPPS := [
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
 	"Tipp: Wer rennt, erschreckt die Tapir-Kinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
@@ -38,8 +45,13 @@ const Baum := preload("res://ecken_baum.gd")
 const Fels := preload("res://ecken_fels.gd")
 const Wesen := preload("res://ecken_wesen.gd")
 const Spur := preload("res://ecken_spur.gd")
+const Neu1 := preload("res://ecken_neu1.gd")
+const Neu2 := preload("res://ecken_neu2.gd")
+const Neu3 := preload("res://ecken_neu3.gd")
+const Neu4 := preload("res://ecken_neu4.gd")
 const Orte := preload("res://runde_orte.gd")     # Update 181: ab Runde 2 stehen hier auch andere Dinge
 const Gross := preload("res://runde_gross.gd")
+const Erinnern := preload("res://runde_erinnern.gd")
 const Story := preload("res://runde_story.gd")
 
 var main: Node
@@ -51,6 +63,7 @@ var _plaetze: Array = []      # [{p, ry, weg, k, seite, z}]
 var _felder := {}
 var _saat := -1
 var _runde := 1
+var _neu: Array = []
 var takt := 0.0
 var stand_t := 0.0
 var harz := {}                # Baum -> Node3D (oder null ohne Bild)
@@ -143,10 +156,11 @@ func kreise() -> Array:
 # ---------------------------------------------------------------- Mischen
 
 ## Welche Art steht auf welchem Platz? Hängt nur von der Mischung ab, alle rechnen dasselbe aus.
-func mischen(saat: int, runde := 1) -> PackedStringArray:
+## neu: Plätze mit einer Art aus NEU (prog.eck.n)
+func mischen(saat: int, runde := 1, neu := []) -> PackedStringArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = saat
-	var normal: Array = ARTEN.keys().filter(func(a): return not a in SELTEN)
+	var normal: Array = ARTEN.keys().filter(func(a): return not a in SELTEN and not a in NEU)
 	var stapel: Array = []
 	var n: int = main.MAX_ZONE * JE_ZONE
 	var aus := PackedStringArray()
@@ -167,7 +181,60 @@ func mischen(saat: int, runde := 1) -> PackedStringArray:
 	aus[rng.randi_range(4, 11) * JE_ZONE + 1] = "unbekannt"           # Zone 5 bis 12: die Spuren laufen vier Zonen
 	aus[rng.randi_range(1, 3) * JE_ZONE] = "regenbogen"               # Zone 2 bis 4
 	aus[rng.randi_range(20, 24) * JE_ZONE] = "regenbogen"             # Zone 21 bis 25
-	return Orte.legen(aus, runde, JE_ZONE, SELTEN)
+	aus = Orte.legen(aus, Orte.jetzt(main) if runde == main.season else Orte.plan(runde), JE_ZONE, SELTEN)
+	var arten := NEU.duplicate()   # Zone 11 bis 25: jede neue Art genau einmal
+	for j in range(arten.size() - 1, 0, -1):
+		var t := rng.randi_range(0, j)
+		var h: String = arten[j]
+		arten[j] = arten[t]
+		arten[t] = h
+	var zweite := []
+	var fehlt := arten.duplicate()
+	for platz in neu:
+		var i := int(platz)
+		if i >= (NEU_AB - 1) * JE_ZONE and i < n and _frei_fuer_neu(aus[i]):
+			var art: String = arten[(i / JE_ZONE - NEU_AB + 1) % arten.size()]
+			if art in fehlt:
+				aus[i] = art
+				fehlt.erase(art)
+			else:
+				zweite.append(i)
+	for i in zweite.slice(0, fehlt.size()):   # Update 200: ihre eigene Zone ist von großen Orten voll, sie zieht in eine andere
+		aus[i] = fehlt.pop_front()
+	return aus
+
+
+func _frei_fuer_neu(art: String) -> bool:
+	return not art in SELTEN and not Orte.NAMEN.has(art)
+
+
+## Host: in jeder Zone ab 11 bekommt ein Platz eine neue Art. In alten Spielständen nur Plätze, die noch keiner gesehen hat.
+## Sind in einer Zone beide Plätze belegt, bekommt eine andere Zone zwei, damit jede Art da ist. schon: was der Spielstand schon hat
+func neue_plaetze(saat: int, runde: int, schon := []) -> Array:
+	var a := mischen(saat, runde)
+	var aus := schon.map(func(i): return int(i))
+	for i in aus:
+		a[i] = ""
+	for zo in range(NEU_AB - 1, main.MAX_ZONE):
+		if aus.any(func(i): return i / JE_ZONE == zo):
+			continue
+		var wahl := -1   # von beiden Plätzen der, dessen alte Art es im Wald öfter gibt: keine soll ganz verschwinden
+		for i in range(zo * JE_ZONE, (zo + 1) * JE_ZONE):
+			if _frei_fuer_neu(a[i]) and stand_von(i) == 0 and a.count(a[i]) > (1 if wahl < 0 else a.count(a[wahl])):
+				wahl = i
+		if wahl >= 0:
+			aus.append(wahl)
+			a[wahl] = ""
+	while aus.size() < NEU.size():
+		var wahl := -1
+		for i in range((NEU_AB - 1) * JE_ZONE, a.size()):
+			if a[i] != "" and _frei_fuer_neu(a[i]) and stand_von(i) == 0 and a.count(a[i]) > (1 if wahl < 0 else a.count(a[wahl])):
+				wahl = i
+		if wahl < 0:
+			break
+		aus.append(wahl)
+		a[wahl] = ""
+	return aus
 
 
 ## Alte Art oder ein Ding der Runde
@@ -182,15 +249,21 @@ func _klasse(art: String) -> Object:
 		"wasserfall": Fels.Wasserfall, "echo": Fels.Echo, "bruecke": Fels.Bruecke, "huegel": Fels.Huegel, "kegel": Fels.Kegelhang,
 		"ameisen": Wesen.Ameisen, "tiere": Wesen.Tiere, "wanderer": Wesen.Wanderer, "seerosen": Wesen.Seerosen,
 		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen,
-		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss}[art]
+		"huhnhaus": Neu1.HuhnHaus, "falter": Neu1.FalterBaum, "glas": Neu1.Glas, "maulwurf": Neu1.Maulwurf, "katapult": Neu1.Katapult,
+		"ballonigel": Neu2.BallonIgel, "froschchor": Neu2.Froschchor, "nachmacher": Neu2.Nachmacher, "windrad": Neu2.Windraeder, "schnecken": Neu2.Schnecken,
+		"schaukel": Neu3.Schaukel, "elefant": Neu3.Elefant, "riesenei": Neu3.RiesenEi, "turm": Neu3.Turm, "karussell": Neu3.Karussell,
+		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss,
+		"leuchtturm": Neu4.Leuchtturm, "uboot": Neu4.UBoot, "drache": Neu4.Drache, "klavier": Neu4.Klavier,
+		"altlager": Erinnern.Altlager, "museum": Erinnern.Museum, "kenner": Erinnern.Kenner}[art]
 
 
 func aufstellen(saat: int) -> void:
 	_abraeumen()
 	_saat = saat
 	_runde = main.season
+	_neu = daten().get("n", []).duplicate()
 	var zahl := {}
-	var arten := mischen(saat, _runde)
+	var arten := mischen(saat, _runde, _neu)
 	for i in arten.size():
 		var n: Node = _klasse(arten[i]).new()
 		n.name = "Ecke%d" % i
@@ -260,13 +333,15 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 	if stand_von(i) == 2:
 		return
 	daten().f[str(i)] = 2
+	daten().get_or_add("w", {})[str(i)] = d.klima.tage()  # Update 198: ab morgen wohnt hier Mila (wanderstempel.gd)
 	var art: String = dinge[i].art
-	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
+	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
 	main.money += m
 	var mu: Node = main.funktionen.museum if main.funktionen else null
 	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
 		mu.fund("eck_" + art, s, ort(i).p)
 	d.insel.runde.gefunden(art)
+	main.funktionen.erfahrung.geben(s, "fund")
 	main.sync_prog.rpc(main.prog)
 	entdeckt_fx.rpc(art, main._pname(s), main.fmt(m), zahl_gefunden(), nach)
 
@@ -295,7 +370,12 @@ func _process(delta: float) -> void:
 			daten()["s"] = randi() % 1000000000
 			main.sync_prog.rpc(main.prog)
 		var saat := int(main.prog.get("eck", {}).get("s", -1))
-		if saat >= 0 and (saat != _saat or main.season != _runde):
+		if host and (saat != _saat or main.season != _runde or not daten().has("n")):
+			var n := neue_plaetze(saat, main.season, daten().get("n", []))
+			if not daten().has("n") or n.size() > daten().n.size():   # Update 200: auch alte Stände bekommen, was fehlt
+				daten()["n"] = n
+				main.sync_prog.rpc(main.prog)
+		if saat >= 0 and (saat != _saat or main.season != _runde or daten().get("n", []) != _neu):
 			aufstellen(saat)
 		if host:
 			_nah_sehen()
@@ -343,7 +423,7 @@ func _nah_sehen() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func neu_fx() -> void:
-	if headless or hinweis:
+	if headless or hinweis or main.meld._lernt():  # beim ersten Lernen spricht nur Lumi, der Satz kommt beim nächsten Fund
 		return
 	hinweis = true  # einmal je Spielrunde reicht, danach sieht man es auf der Karte
 	main.notify_local("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
@@ -583,6 +663,7 @@ func selbsttest() -> Array:
 	var inv: Dictionary = main.inv.duplicate(true)
 	main.unlocked_zone = main.MAX_ZONE
 	main.prog["eck"] = {"s": 160}
+	daten()["n"] = neue_plaetze(160, 1)
 	var eng := 99.0
 	for i in plaetze().size():
 		var o := ort(i)
@@ -605,6 +686,38 @@ func selbsttest() -> Array:
 		for i in range(1, a.size()):
 			if a[i] == a[i - 1]:
 				f.append("ecken doppelt %d %d" % [saat, i])
+		var neu := neue_plaetze(saat, 1)
+		var b := mischen(saat, 1, neu)
+		for art in NEU:
+			if b.count(art) != 1 or b.find(art) < (NEU_AB - 1) * JE_ZONE:
+				f.append("ecken neu %d %s" % [saat, art])
+		if ARTEN.keys().any(func(q): return not q in b):
+			f.append("ecken Art fehlt %d" % saat)
+		for i in a.size():
+			if not i in neu and a[i] != b[i]:
+				f.append("ecken alt bleibt %d" % i)
+	for r in range(1, 6):   # Update 200: jede Art in jeder Welt, und kein anderer Ort verschwindet
+		for saat in range(1, 41):
+			var a := mischen(saat, r)
+			var neu := neue_plaetze(saat, r)
+			var b := mischen(saat, r, neu)
+			for art in NEU:
+				if b.count(art) != 1:
+					f.append("ecken Runde %d Welt %d: %s steht %d mal da" % [r, saat, art, b.count(art)])
+			for i in a.size():
+				if not i in neu and a[i] != b[i] or i in neu and not a[i] in b:
+					f.append("ecken Runde %d Welt %d: %s ist weg" % [r, saat, a[i]])
+			if neue_plaetze(saat, r, neu) != neu:
+				f.append("ecken Runde %d Welt %d: Plätze wechseln" % [r, saat])
+			var halb := neu.slice(0, 9)   # ein Stand von früher behält, was dasteht
+			var c := mischen(saat, r, halb)
+			var voll := mischen(saat, r, neue_plaetze(saat, r, halb))
+			if halb.any(func(i): return c[i] != voll[i]) or NEU.any(func(q): return not q in voll):
+				f.append("ecken Runde %d Welt %d: alter Stand" % [r, saat])
+	daten().f = {"20": 2, "21": 2}   # alter Spielstand: was schon gefunden ist, bleibt stehen
+	if neue_plaetze(160, 1).any(func(q): return q < 22):
+		f.append("ecken gefunden ersetzt")
+	daten().f = {}
 	if mischen(1) == mischen(2):
 		f.append("ecken immer gleich")
 	aufstellen(160)
@@ -621,7 +734,17 @@ func selbsttest() -> Array:
 		n.lauf(0.1)
 		if n.node.get_child_count() < 2:
 			f.append("ecken bau " + n.art)
+		if n.art in NEU:
+			f.append_array(_probe(n))
+			daten().f.erase(str(n.z))
 		abreissen(n.z)
+		if n.art in ["maulwurf", "ballonigel", "turm"]:   # wer später dazukommt, bekommt den Stand
+			n.setze([3])
+			errichten(n.z)
+			if n.stand() != [3] or n.art != "maulwurf" and n.n != 3:
+				f.append("ecken stand " + n.art)
+			n.setze([0])
+			abreissen(n.z)
 	if gebaut.size() != ARTEN.size():
 		f.append("ecken arten %d" % gebaut.size())
 	var g0: float = main.money
@@ -655,12 +778,44 @@ func _drin(p: Vector2) -> bool:
 	return false
 
 
+## So spielt man jede neue Art zu Ende: [Wunsch, wie oft, was dann bei allen ankommt]
+const PROBE := {"huhnhaus": ["still", 1, [1]], "falter": ["r", 1, [2]], "glas": ["d", 1, [0]], "maulwurf": ["tipp", 5, [1, 5, 0]], "katapult": ["los", 1, [0.0, 1]], "ballonigel": ["p", 6, [6]], "froschchor": ["d", 1, []],
+	"nachmacher": ["salto", 1, []], "windrad": ["alle", 1, []], "schnecken": ["los", 1, [160]], "schaukel": ["s", 6, [6]], "elefant": ["s", 4, [4, 1]], "riesenei": ["warm", 3, [3]], "turm": ["s", 60, [8]], "karussell": ["s", 3, [0.9, 0.4]]}
+
+
+## Selbsttest: anfangen, zu Ende spielen, muss gefunden sein
+func _probe(n: Node) -> Array:
+	var lp: Node3D = main._player(1)
+	if lp == null:
+		return []
+	var ort_: Vector3 = lp.global_position
+	lp.global_position = n.welt(Vector3(0, 0.2, -3.0))
+	for k in int(PROBE[n.art][1]):
+		n.ms = {}
+		n.bitte(1, PROBE[n.art][0], n.loch if n.art == "maulwurf" else (3142 * 2 - 1605 if n.art == "katapult" else 0))
+		n.bild(0.1)
+		n.lauf(0.1)
+		n.physik(0.1)
+	if n.art == "schnecken":   # Zieleinlauf
+		n.ms = {"ab": Time.get_ticks_msec() - 20000}
+		n.bitte(1, "ziel", 0)
+	for k in 200:
+		n.bild(0.1)
+	n.target()
+	lp.global_position = ort_
+	return [] if stand_von(n.z) == 2 else ["ecken probe " + n.art]
+
+
 ## --ecken oder --ecken=tuer,echo: Kontrollbilder
 const BLICK := {"schatz": [Vector3(2.6, 0, -4.4), Vector3(0, 1, 0)], "wasserfall": [Vector3(2.0, 0, -11.0), Vector3(0, 2, -4)], "tuer": [Vector3(2.6, 0, -9.5), Vector3(0, 3, 0)], "gesicht": [Vector3(1.6, 0, -6.0), Vector3(0, 3, 0)], "lager": [Vector3(1.4, 0, -6.4), Vector3(0.6, 0.6, 0)], "papagei": [Vector3(-1.0, 0, -5.5), Vector3(-0.6, 3, 0)], "tiere": [Vector3(0.4, 0, -3.6), Vector3(0, 0.6, 2)], "wanderer": [Vector3(0.6, 0, -4.6), Vector3(0.3, 1, 0)], "huegel": [Vector3(1.4, 0, -8.6), Vector3(0, 1.6, 0)],
-	"echo": [Vector3(0, 0, -7.5), Vector3(0, 2, 0)], "bruecke": [Vector3(0.6, 0, -11.0), Vector3(0, 3, 0)], "ameisen": [Vector3(0.4, 0, -7.2), Vector3(0, 0, -2)], "regenbogen": [Vector3(3.5, 0, -8.0), Vector3(0, 1, 3)]}
+	"echo": [Vector3(0, 0, -7.5), Vector3(0, 2, 0)], "bruecke": [Vector3(0.6, 0, -11.0), Vector3(0, 3, 0)], "ameisen": [Vector3(0.4, 0, -7.2), Vector3(0, 0, -2)], "regenbogen": [Vector3(3.5, 0, -8.0), Vector3(0, 1, 3)],
+	"huhnhaus": [Vector3(3.0, 0, -8.5), Vector3(0, 3.2, 0.6)], "falter": [Vector3(3.0, 0, -10.0), Vector3(0, 4, 0)], "glas": [Vector3(2.0, 0, -9.0), Vector3(0, 4.2, 0)], "maulwurf": [Vector3(1.4, 0, -6.0), Vector3(-0.3, 0.8, 0)], "katapult": [Vector3(4.6, 0, -8.5), Vector3(0, 2.4, 1)],
+	"ballonigel": [Vector3(1.6, 0, -8.0), Vector3(0, 3.0, 0.8)], "froschchor": [Vector3(1.6, 0, -8.0), Vector3(0, 1.0, 0)], "nachmacher": [Vector3(1.0, 0, -6.0), Vector3(0, 2.2, 1)], "windrad": [Vector3(1.0, 0, -8.5), Vector3(0, 2.4, 0)], "schnecken": [Vector3(3.0, 0, -7.0), Vector3(-0.4, 0.8, 0.6)],
+	"schaukel": [Vector3(3.4, 0, -10.5), Vector3(0, 4.0, 1)], "elefant": [Vector3(3.0, 0, -8.5), Vector3(0, 2.4, 1)], "riesenei": [Vector3(1.8, 0, -7.5), Vector3(0, 1.4, 0)], "turm": [Vector3(1.0, 0, -7.5), Vector3(0.3, 2.0, 0.4)], "karussell": [Vector3(3.0, 0, -10.5), Vector3(0, 2.4, 0.8)],
+	"leuchtturm": [Vector3(3.5, 0, -14.0), Vector3(0, 5.5, 1.6)], "uboot": [Vector3(1.5, 0, -8.5), Vector3(0, 1.5, 0.9)], "drache": [Vector3(3.0, 0, -8.5), Vector3(0, 2.4, 1)], "klavier": [Vector3(3.0, 0, -8.5), Vector3(0, 1.2, 1)]}
 
 func posen(nur: PackedStringArray) -> void:
-	for a in ARTEN:
+	for a in ARTEN.keys() + Orte.SPAET:
 		if not nur.is_empty() and not a in nur:
 			continue
 		for teil in ["", "_b"]:
@@ -685,14 +840,21 @@ func _vorbereiten() -> void:
 	main.unlocked_zone = 25
 	if _saat != 160:
 		main.prog["eck"] = {"s": 160}
-		daten()
+		daten()["n"] = neue_plaetze(160, 1)
 		aufstellen(160)
 
 
 func _bild(art: String, teil: String) -> void:
-	_vorbereiten()
+	if art in Orte.SPAET:   # erst ab Runde 2
+		main.unlocked_zone = 25
+		main.season = 2 if Orte.zone_von(art, Orte.plan(2)) > 0 else 3
+		main.prog["eck"] = {"s": 160}
+		daten()["n"] = neue_plaetze(160, main.season)
+		aufstellen(160)
+	else:
+		_vorbereiten()
 	main.open_overlay("")
-	main.day_time = 0.45
+	main.day_time = 0.92 if teil != "" and art in ["glas", "leuchtturm"] else 0.45   # was leuchtet, sieht man nachts
 	main.world_event = ""
 	d.klima.force = "trocken"
 	var n: Node = dinge.filter(func(e): return e.art == art)[0]
@@ -703,6 +865,10 @@ func _bild(art: String, teil: String) -> void:
 		b = [Vector3(0, 0.1, -2.2), Vector3(0, 1, 1)]
 	elif art == "hohl" and teil != "":
 		b = [Vector3(0, 0.1, -4.8), Vector3(0, 1.5, 3)]
+	elif art == "huhnhaus" and teil != "":   # nah genug, um durch die offene Tür zu schauen
+		b = [Vector3(1.6, 0, -4.8), Vector3(0, 3.2, 0.6)]
+	elif art == "leuchtturm" and teil != "":
+		b = [Vector3(-1.0, 0, -11.0), Vector3(0, 5.5, 1.6)]
 	elif art == "echo" and teil != "":
 		b = [Vector3(1.6, 0, -3.4), Vector3(-3.4, 2, 0)]
 	elif art == "unbekannt" and teil != "":
@@ -711,7 +877,7 @@ func _bild(art: String, teil: String) -> void:
 		b = [Vector3(4.6, 0, -9.0), Vector3(-0.4, 1, -2)]
 	elif art == "seerosen" and teil != "":
 		b = [Vector3(1.0, 0, -9.0), Vector3(0, 0.6, 0)]
-	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
+	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm", "huhnhaus"] else -0.12)
 	main.zonen.sofort(n.mitte())
 	if n.node == null:
 		errichten(n.z)
@@ -736,8 +902,15 @@ func _bild(art: String, teil: String) -> void:
 			"wasserfall": n.fx("sag", [1])
 			"hohl": n.fx("lied", [])
 	n.zeigen()
-	await get_tree().create_timer(3.2).timeout
-	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
+	if teil != "" and art in Orte.SPAET:
+		daten().x[str(n.z)] = 1
+		n.fx("vor" if art == "klavier" else "tipp", [1])
+	if teil != "" and art in NEU:
+		n.fx(PROBE[art][0], PROBE[art][2])
+		if art == "riesenei":
+			daten().x[str(n.z)] = 3
+	await get_tree().create_timer(1.5 if art == "katapult" else (4.6 if art in ["uboot", "drache", "glas"] else 3.2)).timeout
+	main._pose(n.welt(b[0]), n.welt(b[1]), 0.42 if teil != "" and art in ["glas", "leuchtturm", "huhnhaus"] else -0.12)
 	if teil == "":
 		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-5.2, 0.4, -5.2), Vector3(10.4, 4.0, 10.4))):
 			print("ECKCHECK %s %s %s" % [art, t.get_path(), n.hier(t.global_position)])

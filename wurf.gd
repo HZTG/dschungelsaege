@@ -193,6 +193,14 @@ func _tasten_test() -> Array:
 				n += InputMap.action_get_events(a).filter(func(e): return e is InputEventKey and e.physical_keycode == KEY_Q).size()
 		if n != 1:
 			f.append("wurf: %d Dinge auf [Q] bei %s" % [n, str(k)])
+	main.cfg.keys = {}
+	_neu_belegen()
+	main._taste_setzen("mount", "k:%d" % KEY_Q)  # belegte Taste: die beiden tauschen
+	if main._tasten_code("mount") != ["k:%d" % KEY_Q] or main._tasten_code("stamm") != ["k:%d" % KEY_H]:
+		f.append("wurf: Tausch %s %s" % [main._tasten_code("mount"), main._tasten_code("stamm")])
+	main._tasten_zurueck()
+	if main._tasten_code("stamm") != ["k:%d" % KEY_Q] or not main.cfg.keys.is_empty():
+		f.append("wurf: Belegung zurück")
 	main.cfg.keys = alt
 	_neu_belegen()
 	return f

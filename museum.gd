@@ -1,4 +1,5 @@
 extends Node
+const FIGUREN := preload("res://figuren.gd")
 ## Update 125 Museum: ein offenes Steinhaus im Camp. Drei Sammlungen, alles sichtbar in der Welt:
 ## - Fossilien & Steine (Vitrine links) und Fundstücke (Vitrine rechts): beim Kurator oder an der Vitrine [E] spenden.
 ##   Jedes Stück liegt dann unter Glas, Lücken sind dunkle Schatten mit "???"-Schild.
@@ -15,7 +16,7 @@ var headless := DisplayServer.get_name() == "headless"
 
 const PLATZ := AABB(Vector3(-6.3, 0.1, -7.0), Vector3(12.6, 4.6, 12.2))  # Haus + Platz vor dem Eingang (-Z)
 const SAMMLUNGEN := {
-	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "bernstein", "obsidian", "kristall", "eiskristall", "relikt"]},
+	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "relikt", "obsidian", "bernstein", "kristall", "eiskristall"]},
 	"fund": {"name": "Fundstücke", "stuecke": ["ente", "sporen", "goldpilz", "juwel", "seite"]},
 	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Glutholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Prismenholz", "Uraltholz"]},
 }
@@ -49,7 +50,9 @@ const FUNDE := {
 const ECKEN := {"eck_tuer": "kuckuck", "eck_gesicht": "gebiss", "eck_schatz": "kompass", "eck_wasserfall": "flasche", "eck_hohl": "muecke",
 	"eck_huegel": "fuss", "eck_unbekannt": "fuss", "eck_lager": "loeffel", "eck_ameisen": "loeffel", "eck_wanderer": "laterne", "eck_echo": "laterne",
 	"eck_papagei": "feder", "eck_bruecke": "saege", "eck_kegel": "helm", "eck_gold": "schuh", "eck_regenbogen": "schuh",
-	"eck_seerosen": "flasche", "eck_tiere": "fuss"}
+	"eck_seerosen": "flasche", "eck_tiere": "fuss",
+	"eck_huhnhaus": "feder", "eck_falter": "muecke", "eck_glas": "laterne", "eck_maulwurf": "helm", "eck_katapult": "loeffel", "eck_ballonigel": "gebiss", "eck_froschchor": "flasche", "eck_nachmacher": "gebiss",
+	"eck_windrad": "feder", "eck_schnecken": "fuss", "eck_schaukel": "schuh", "eck_elefant": "fuss", "eck_riesenei": "kompass", "eck_turm": "helm", "eck_karussell": "kuckuck"}
 const RUND := Vector3(0, 0, -0.7)      # Mitte der Sockel
 const RUND_R := 2.05
 const SCHILD_DREH := 0.62            # w_9: so weit drehen sich die Baumstümpfe zu dem, der davor steht (Bogenmaß)
@@ -141,7 +144,7 @@ func fund(id: String, peer := 0, wo := Vector3.INF) -> bool:
 	var m: Dictionary = main.prog.get("museum", {})
 	m["funde"] = funde() + [id]
 	main.prog["museum"] = m
-	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone)
+	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	if wo == Vector3.INF:
 		var p = main._player(peer)
 		wo = p.global_position if p else Vector3.INF
@@ -274,6 +277,11 @@ func bauen() -> void:
 	fk.teil(node, "museum", "MuseumRegal", Vector3(0, 0, 4.48))  # Holz-Regale an der Rückwand
 	fk.teil(innen, "museum", "MuseumPult", Vector3(0, 0, 3.2))  # Pult des Kurators
 	fk.schild(node, "FOSSILIEN & STEINE", Vector3(-5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), PI / 2)
+	var haenge := _brett(node, Vector3(2.3, 0.46, 0.08), RUND + Vector3(0, 3.0, 0), Color(0.36, 0.22, 0.12))  # hängt über den Baumstümpfen in der Mitte
+	for x in [-0.95, 0.95]:
+		_brett(haenge, Vector3(0.04, 1.2, 0.04), Vector3(x, 0.8, 0), Color(0.62, 0.5, 0.32))
+	for s in [-1, 1]:  # von beiden Seiten zu lesen
+		fk.schild(haenge, "MUSEUMS-FUNDE", Vector3(0, 0, 0.055 * s), 40, Color(0.3, 0.2, 0.1), PI if s < 0 else 0.0)
 	fk.schild(node, "FUNDSTÜCKE", Vector3(5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
 	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.63), 34, Color(0.3, 0.2, 0.1), PI)
 	var rund: StaticBody3D = fk.kollision(node, [])  # die Sockel als eine runde Säule: außen herum gehen
@@ -300,6 +308,7 @@ func bauen() -> void:
 	(kurator.blase as Label3D).no_depth_test = true  # sonst steckt der Zylinder mitten im Satz
 	for i in 4:
 		var b := _figur("kunden", "Kunde%d" % [0, 1, 3, 4][i], GANG[i * 2], 0.0)
+		b["beine"] = FIGUREN.mit_beinen(b.k, "Kunde%d" % [0, 1, 3, 4][i])
 		b["ort"] = i * 2
 		b["ziel"] = GANG[i * 2]
 		b["warte"] = randf_range(1.0, 5.0)
@@ -307,6 +316,16 @@ func bauen() -> void:
 		besucher.append(b)
 	_platz()
 	_auffrischen()
+
+
+func _brett(parent: Node3D, gr: Vector3, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = BoxMesh.new()
+	mi.mesh.size = gr
+	mi.position = pos
+	mi.material_override = fk.mat(c)
+	parent.add_child(mi)
+	return mi
 
 
 func _slots() -> void:
@@ -455,6 +474,8 @@ func _process(delta: float) -> void:
 			(sl.n as Node3D).rotation.y = sin(t * 0.5 + sl.pos.x) * 0.45 if hat_fund(k) else 0.0
 			if not sl.gross:
 				_zum_gang(sl, delta)
+			elif fk.andenken.schuh_tanzt():
+				_steppen(sl.n, t)
 			continue
 		if not sl.get("holz", false) and hat_stueck(k):
 			(sl.n as Node3D).rotation.y = t * 0.4 + float(sl.pos.z)
@@ -469,6 +490,27 @@ func _process(delta: float) -> void:
 	elif fk.nah(node, 6.0) and karte_t <= 0.0 and kurator.ruf <= 0.0 and randf() < 0.01:
 		karte_t = 30.0
 		_sagen(kurator, "Willkommen im Museum! Bring mir Fundstücke, ich stelle sie aus.")
+
+
+## Update 196: sind alle zwölf Funde da, steppt der Riesen-Holzschuh alle paar Sekunden, und die Besucher klatschen mit den Füßen
+var schritt_i := -1
+
+func _steppen(n: Node3D, t: float) -> void:
+	var u := fposmod(t, 9.0)
+	var an := 1.0 if u < 4.0 else 0.0
+	var takt := u * 3.0
+	n.position.y = 0.54 + absf(sin(takt * PI)) * 0.28 * an
+	n.rotation.z = sin(takt * PI * 0.5) * 0.22 * an
+	n.rotation.x = -0.25 * absf(cos(takt * PI)) * an
+	n.rotation.y = u * TAU / 4.0 if an > 0.0 else n.rotation.y
+	if an > 0.0 and int(takt) != schritt_i:
+		schritt_i = int(takt)
+		if fk.nah(node, 16.0):
+			main.play_sfx("holzblock", n.global_position, -8.0, 0.8 if schritt_i % 2 == 0 else 1.05, true)
+			main.chips(n.global_position, Color(1.0, 0.82, 0.3), 5)
+	if an > 0.0:
+		for i in besucher.size():
+			(besucher[i].k as Node3D).position.y = maxf((besucher[i].k as Node3D).position.y, absf(sin(takt * PI + i)) * 0.12)
 
 
 ## w_9: Das Schild am Stumpf schaut zu dir. Weiter weg steht es gerade zum Gang
@@ -496,8 +538,10 @@ func _besucher(delta: float) -> void:
 			n.position += schritt
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 6.0))
 			(b.k as Node3D).position.y = absf(sin(Time.get_ticks_msec() * 0.008)) * 0.05
+			FIGUREN.schritt(b.beine, Time.get_ticks_msec() * 0.008, 0.4)
 			continue
 		(b.k as Node3D).position.y = 0.0
+		FIGUREN.schritt(b.beine, 0.0, 0.0)
 		n.rotation.y = lerp_angle(n.rotation.y, float(b.blick), minf(1.0, delta * 3.0))
 		b.warte = float(b.warte) - delta
 		if b.warte <= 0.0:  # nächstes Stück anschauen
@@ -634,9 +678,19 @@ func posen() -> void:
 	var ma = main
 	var n: Node3D = node
 	ma.shot_posen.append(["museum", func():
-		ma.prog["museum"] = {"stuecke": ["fossil", "bernstein", "obsidian", "ente", "juwel"]}
+		ma.prog["museum"] = {"stuecke": ["fossil", "relikt", "obsidian", "bernstein", "ente", "juwel"]}
 		ma._pose(n.global_transform * Vector3(1.5, 0.5, -12.0), n.global_transform * Vector3(0, 2.0, 0), 0.0)])
 	ma.shot_posen.append(["museum_innen", func():
 		_sagen(besucher[0], "Schau mal, die Ente!")
 		ma._pose(n.global_transform * Vector3(0, 0.5, -3.8), n.global_transform * Vector3(-4.6, 1.0, 0.5), -0.25)])
+	ma.shot_posen.append(["museum_schuh", func():  # Update 196: alle zwölf Funde, der Schuh steppt
+		ma.prog["museum"] = {"stuecke": [], "funde": FUNDE.keys()}
+		ma.prog["andenken"] = {"o": 0, "f": 0, "m": 1}
+		await get_tree().create_timer(1.5).timeout
+		var sl: Vector3 = slots["schuh"].n.global_position
+		ma._pose(n.global_transform * Vector3(0, 0.5, -2.6), sl + Vector3(0, 0.4, 0), 0.0)
+		for i in 200:
+			if fposmod(Time.get_ticks_msec() * 0.001, 9.0) > 0.4 and fposmod(Time.get_ticks_msec() * 0.001, 9.0) < 0.6:
+				break
+			await get_tree().process_frame])
 	ma.shot_posen.append(["museum_hoelzer", func(): ma._pose(n.global_transform * Vector3(0.5, 0.5, 0.8), n.global_transform * Vector3(0, 2.0, 4.4), 0.05)])

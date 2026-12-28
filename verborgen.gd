@@ -90,7 +90,7 @@ func plaetze() -> Array:
 					m.append([d.spaet.ort(s).p, float(d.spaet.DINGE[s][2]) + 4.0])
 				m.append_array(d.ecken.kreise())
 				m.append_array(d.wald.kreise())
-				m.append_array(d.spaet.opa.kreise())
+				m.append_array(d.spaet.opa.kreise() + d.spaet.nest.kreise())
 				if d.neu.FEST.has(zo):  # Zettelbaum und Riesenbäume (waldneu.gd)
 					m.append([d.neu.FEST[zo], 9.0])
 				meiden_[zo] = m
@@ -191,7 +191,7 @@ func geheimnisse() -> Array:
 
 ## Host: Geld für alle, so viel wie n Stämme von heute
 func geld(n: float) -> float:
-	var m: float = n * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var m: float = n * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += m
 	return m
 
@@ -204,6 +204,7 @@ func fertig(i: int, s: int, nach := 1.2) -> void:
 		if ORTE[j][4] == ORTE[i][4]:
 			daten().f[str(j)] = 2
 	var m := geld(15.0)
+	main.funktionen.erfahrung.geben(s, "fund")
 	main._send_team(0, "")
 	entdeckt_fx.rpc(i, main._pname(s), main.fmt(m), nach)
 

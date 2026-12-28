@@ -142,7 +142,7 @@ class Tausch extends "res://grossmoment.gd":
 				b.ry = lerp_angle(b.ry, blick_ry(v), minf(1.0, delta * 4.0))
 			if opfer and v.length() < 2.2:
 				b.hieb = 0.0
-				ton("creak", n.global_position + Vector3(0, 1.5, 0), -4.0, 1.5)
+				ton("tuer", n.global_position + Vector3(0, 1.5, 0), -10.0, 1.2)
 		b.w += delta * (7.0 if geht else 0.0)
 		var s := sin(b.w) if geht else 0.0
 		b.b[0].rotation.x = s * 0.7

@@ -14,6 +14,7 @@ const PAUSE := [200.0, 360.0]  # bis der nächste kommt (s)
 const PRO_STUFE := 0.005
 const PREIS := 2.0
 const MENGE := [2, 3, 3, 4, 5]
+const FIGUREN := preload("res://figuren.gd")
 const KUNDEN := {
 	"mara": {"name": "Bootsbauerin Mara", "c": Color(0.3, 0.5, 0.85), "kap": [
 		["Ahoi! Ich bin Mara. Ich bau ein Boot. Hast du %s für den Kiel?", "Der Kiel liegt! Jetzt fehlt nur noch der Rest. Haha."],
@@ -21,8 +22,8 @@ const KUNDEN := {
 		["Mast! Ein Boot ohne Mast ist eine Badewanne. %s, bitte!", "Der Mast steht. Ich hab ihn schon dreimal umarmt."],
 		["Ruder und Bänke fehlen noch. Wieder %s?", "Das Boot heißt jetzt Holzwurm. Nach dir. Ehrlich!"],
 		["Letzter Besuch! Für die Kiste mit Geschenken: %s.", "Ich segle los! Ich schick dir eine Postkarte. Freunde für immer!"]]},
-	"bruno": {"name": "Imker Bruno", "c": Color(0.95, 0.8, 0.3), "kap": [
-		["Summ, summ. Ich bin Bruno. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
+	"bruno": {"name": "Imker Moritz", "c": Color(0.95, 0.8, 0.3), "kap": [
+		["Summ, summ. Ich bin Moritz. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
 		["Die Königin will einen Balkon. Aus %s. Sie ist anspruchsvoll.", "Balkon fertig. Die Königin hat gewinkt. Mit allen sechs Beinen."],
 		["Zweites Haus! Die Bienen haben Freunde mitgebracht. %s?", "Jetzt summt es doppelt so laut. Das ist Musik!"],
 		["Ich bau einen Honig-Stand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],
@@ -47,7 +48,7 @@ func bauen() -> void:
 
 func sk() -> Dictionary:
 	if not main.prog.has("sk") or typeof(main.prog.sk) != TYPE_DICTIONARY:
-		main.prog["sk"] = {"kunden": {}, "da": "", "next": Time.get_unix_time_from_system() + 60.0}
+		main.prog["sk"] = {"kunden": {}, "da": "", "next": main.zeit() + 60.0}
 	return main.prog.sk
 
 
@@ -99,7 +100,7 @@ func _host_tick() -> void:
 	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
 		return
 	var d := sk()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if str(d.get("da", "")) == "":
 		if jetzt < float(d.get("next", 0.0)):
 			return
@@ -115,6 +116,8 @@ func _host_tick() -> void:
 		d.merge({"da": wahl, "zone": z, "n": MENGE[mini(st, 4)], "got": 0, "bis": jetzt + BLEIBT, "satz": mini(st, 4)}, true)
 		main.sync_prog.rpc(main.prog)
 		main._send_team(0, "%s wartet am Holzhof-Tor und will %s." % [KUNDEN[wahl].name, _holz(z)])
+	elif int(d.get("zone", 1)) > main.unlocked_zone:  # neue Runde: dieses Holz bekäme jetzt niemand
+		_weg(d)
 	elif jetzt > float(d.get("bis", 0.0)):
 		main._send_team(0, "%s musste los und kommt später wieder." % KUNDEN[str(d.da)].name)
 		_weg(d)
@@ -122,7 +125,7 @@ func _host_tick() -> void:
 
 func _weg(d: Dictionary) -> void:
 	d.da = ""
-	d.next = Time.get_unix_time_from_system() + randf_range(PAUSE[0], PAUSE[1])
+	d.next = main.zeit() + randf_range(PAUSE[0], PAUSE[1])
 	main.sync_prog.rpc(main.prog)
 
 
@@ -164,6 +167,7 @@ func req_geben() -> void:
 	if fertig:
 		var st: int = mini(5, stufe(id) + 1)
 		d.kunden[id] = st
+		main.funktionen.erfahrung.geben(s, "hilfe")
 		main._send_team(0, "%s: Kapitel %d geschafft! Freundschaft Stufe %d/5 (+%s Geld, Team +0,5 %% Geld für immer)." % [KUNDEN[id].name, st, st, main.fmt(geld)])
 		dank_fx.rpc(id, int(d.get("satz", 0)))
 		_weg(d)
@@ -223,25 +227,15 @@ func _neu(id: String) -> void:
 	main.add_child(n)
 	var nm := "Sk" + id.capitalize()
 	var m: MeshInstance3D = cl.mi(nm, n)
+	var beine: Array = FIGUREN.mit_beinen(m, nm)
 	var arm: MeshInstance3D = cl.mi(nm + "Arm", n, main.glb_pos(cl.GLB, nm + "Arm"))
 	var weg := _weg_rein()
 	n.position = weg[0]
 	var lb: Label3D = main._label("", Vector3(0, 2.0, 0), n, 40)
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
-	var bub := Label3D.new()
-	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bub.font = main.font_bold
-	bub.font_size = 42
-	bub.outline_size = 10
-	bub.modulate = Color(1, 0.97, 0.88)
-	bub.outline_modulate = Color(0.2, 0.1, 0.04)
-	bub.position = Vector3(0, 2.5, 0)
-	bub.width = 520
-	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bub.visible = false
-	n.add_child(bub)
-	var f := {"n": n, "mesh": m, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
+	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.5)
+	var f := {"n": n, "mesh": m, "beine": beine, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
 	if acc < 0.0 or Time.get_ticks_msec() < 15000:  # beim Spielstart wartet er schon
 		n.position = weg[-1]
 		f.weg = []
@@ -285,7 +279,7 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 		else:
 			laeuft = true
 			n.position += d.normalized() * minf(d.length(), SPEED * delta)
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 8.0))
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	elif f.zustand == "kommt":
 		f.zustand = "wartet"
 	elif f.zustand == "geht":
@@ -296,6 +290,7 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 		f.hopp = maxf(0.0, float(f.hopp) - delta)
 		n.position.y = (absf(sin(t * 9.0)) * 0.06 if laeuft else 0.0) + absf(sin(float(f.hopp) * 10.0)) * 0.2
 		n.rotation.z = sin(t * 9.0) * 0.04 if laeuft else 0.0
+		FIGUREN.schritt(f.beine, t * 9.0, -0.65 if laeuft else 0.0)
 		var lp = main.local_player
 		var nah: bool = lp != null and main._flat(lp.global_position).distance_to(main._flat(n.position)) < 6.0
 		if f.zustand == "wartet":
@@ -303,10 +298,13 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 				var zu: Vector3 = main._flat(lp.global_position - n.position)
 				n.rotation.y = lerp_angle(n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 4.0))
 			f.arm.rotation.x = lerpf(f.arm.rotation.x, (2.5 + sin(t * 9.0) * 0.35) if nah and f.bub_t > 0.0 else sin(t * 1.3) * 0.08, minf(1.0, delta * 6.0))
-			if nah and not f.gruss:
+			if nah and not f.gruss and t > float(f.get("gruss_ab", 0.0)):
 				f.gruss = true
+				f["gruss_ab"] = t + 120.0  # wer vorbeiläuft, hört den Satz nicht jedes Mal
 				var d: Dictionary = main.prog.get("sk", {})
-				_sag(f, KUNDEN[id].kap[int(d.get("satz", 0))][0] % _holz(int(d.get("zone", 1))))
+				var satz: String = KUNDEN[id].kap[int(d.get("satz", 0))][0]
+				var was := _holz(int(d.get("zone", 1)))
+				_sag(f, satz % (was.replace("Stämme", "Stämmen") if satz.contains("aus %s") else was))
 			elif not nah and lp != null and main._flat(lp.global_position).distance_to(main._flat(n.position)) > 14.0:
 				f.gruss = false
 		else:
@@ -370,6 +368,12 @@ func selbsttest(fails: Array) -> void:
 	if str(d.da) == "" or int(d.n) != MENGE[0]:
 		fails.append("sk ankunft")
 		return
+	d.zone = main.unlocked_zone + 1
+	_host_tick()
+	if str(d.da) != "":
+		fails.append("sk will Holz aus einer Zone, die noch zu ist")
+	d.next = 0.0
+	_host_tick()
 	var z := int(d.zone)
 	var p: Node3D = main._player(1)
 	var carry_alt: Array = main.carry_list.get(1, []).duplicate()

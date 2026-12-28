@@ -34,7 +34,7 @@ func punkte(peer: int, key: String, alter: float) -> float:
 	var s := 0.25 + 0.6 * clampf(alter, 0.0, 1.0)
 	if main._srv_buff(peer, "scharf"):
 		s += 0.25
-	s += minf(0.25, 0.025 * main.u("schaerfe"))
+	s += minf(0.25, 0.05 * main.u("schaerfe"))
 	var t: Array = treffer.get(key, [0, 0])
 	if int(t[0]) > 0:
 		s += 0.5 * float(t[1]) / float(t[0])

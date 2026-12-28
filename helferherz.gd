@@ -258,7 +258,7 @@ func erfuellen(s: int, h: Dictionary, was: String) -> bool:
 			if (was == "bett" and bool(h.get("bett", false))) or (was == "hut" and int(h.get("hut", -1)) >= 0):
 				return false
 			if main.money < preis(was):
-				main._tell(s, "Dafür fehlen noch %s Geld." % main.fmt(preis(was) - main.money))
+				main._tell(s, main.geld_fehlt(preis(was)))
 				return false
 			main.money -= preis(was)
 			if was == "bett":
@@ -390,13 +390,19 @@ func visual(k: int, v: Dictionary, n: Node3D) -> void:
 
 # ================================================================ Holztafel: Rufe und Wünsche
 
-func tafel_rufe(b: Node) -> void:
+func tafel_rufe(b: Node) -> Node:
 	var t: Node = main.holztafel
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 6)
 	b.add_child(z)
 	for was in RUFE:
-		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 23)
+		t._knopf(z, RUF_TEXT[was].trim_suffix("!"), true, func(): req_ruf.rpc_id(1, was)).add_theme_font_size_override("font_size", 28 if main.mobile else 23)
+	if main.mobile:  # fingergroß passen nicht alle nebeneinander
+		z = HBoxContainer.new()
+		z.add_theme_constant_override("separation", 6)
+		z.alignment = BoxContainer.ALIGNMENT_CENTER
+		b.add_child(z)
+		t._text(z, "So viele kommen mit:", 27, t.INK, false)
 	var n := ruf_zahl(fk.ich())
 	for d in [["−", -1], ["%d" % n, 0], ["+", 1]]:
 		if d[1] == 0:
@@ -408,6 +414,9 @@ func tafel_rufe(b: Node) -> void:
 		var k: Button = t._knopf(z, d[0], n + d[1] >= 1 and n + d[1] <= main.WORKER_MAX, func(): req_zahl.rpc_id(1, n + int(d[1])))
 		k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		k.custom_minimum_size.x = 54
+		if main.mobile:
+			k.add_theme_font_size_override("font_size", 44)
+	return z
 
 
 func tafel_wunsch(b: Node, i: int) -> void:

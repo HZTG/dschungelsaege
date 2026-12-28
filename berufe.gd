@@ -3,25 +3,27 @@ extends Node
 ## Die Berufs-Tafel ist weg. Jeder Arbeitsort hat sichtbare Sitze (helfersitze.gd), man sieht den Beruf an Hut und
 ## Werkzeug auf dem Rücken:
 ##   Fäller -> im Wald abgesetzt, Träger -> am Rohstoff-Regal (Stämme sammeln + Edelholz zum Holzhof), Säger -> Sägebock
-##   (helfer2.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
+##   (helfer2.gd), Fahrer -> Holzlaster (fahrer.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
 ##   wächst sofort nach), Köhler-Gehilfe -> Kohlenmeiler (Holzkohle ins Regal), Späher -> Ausguck (Erkundungen schneller).
-## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Expeditions-Tor, Logbuch): erkundung.gd (berufe.erk).
+## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Erkundungs-Tor, Logbuch): erkundung.gd (berufe.erk).
 ## Daten: prog.hw[i].beruf, prog.bschule [6 x {t, e}], prog.meiler {p}, prog.bf_platz {ort: [x, z, ry]}.
 ## Zustände (workers[k].state): 20-24 Träger, 30-32 Pflanzer, 35-37 Köhler, 38-39 Späher, 40-45 Erkundung.
 
 var main: Node
 var erk: Node
+var fahrer: Node
 var headless := DisplayServer.get_name() == "headless"
 const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
 const NEU := {"Baumschule": "res://models/helferhof.glb", "Meiler": "res://models/werkviertel.glb"}  # Update 149: neue Häuser
 const INFO := {
 	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
-	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
+	"traeger": {"name": "Träger", "ort": "am Regal Rohstoffe", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
 	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Er füllt den Bretterstapel am Sägebock. Daraus baut ihr auf den Bauplätzen Bänke, Laternen und mehr."},
 	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
-	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
+	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Regal Rohstoffe."},
 	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},
+	"fahrer": {"name": "Fahrer", "ort": "am Holzlaster", "text": "Holt mit dem Laster Holz vom Ladeplatz im Wald und bringt es zum Holzhof. Hinten könnt ihr mitfahren."},
 	"": {"name": "Ohne Arbeit", "ort": "am Feuer", "text": "Wartet am Feuer, bis du ihn an einen Arbeitsort trägst."},
 }
 const JOBS := ["traeger", "pflanzer", "koehler", "spaeher"]  # Berufe mit eigener Zustandsmaschine
@@ -79,6 +81,11 @@ func bauen() -> void:
 	erk.bf = self
 	add_child(erk)
 	erk.bauen()
+	fahrer = preload("res://fahrer.gd").new()
+	fahrer.name = "Fahrer"
+	fahrer.main = main
+	add_child(fahrer)
+	fahrer.bauen()
 	_platz_alle()
 
 
@@ -248,6 +255,8 @@ func beruf_fx(k: int) -> void:
 func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 	if erk.tick(k, w, hw, delta):
 		return true
+	if fahrer.tick(k, w, hw, delta):
+		return true
 	var b := beruf(hw)
 	var st := int(w.state)
 	if b == "saeger" or b == "faeller":  # Sägebock (helfer2.gd) und Wald-Posten (main) machen das selbst
@@ -351,7 +360,7 @@ func reif(e: Dictionary, jetzt: float) -> bool:
 
 func _slot_wahl(k: int) -> int:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var besetzt := {}
 	for j in main.workers.size():
 		if j != k and int(main.workers[j].state) in [30, 31]:
@@ -409,14 +418,14 @@ func _pflanzer(k: int, w: Dictionary, hw: Dictionary, delta: float, st: int) -> 
 func pflanz_arbeit(s: int, wer: String) -> String:
 	var b := beet()
 	var e: Dictionary = b[s]
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var was := ""
 	if reif(e, jetzt):
 		if bool(e.get("e", false)):
 			var r: Dictionary = main.prog.get("regal", {})
 			r.edelholz = int(r.get("edelholz", 0)) + 1
 			main.prog.regal = r
-			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Rohstoff-Regal." % wer)
+			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Regal Rohstoffe." % wer)
 			was = "edel"
 		else:  # ab in den Wald: der nächste gefällte Baum wächst sofort nach
 			was = "verpflanzt" if main.baum_nachpflanzen(bschule.global_position) else "kein-platz"
@@ -466,7 +475,7 @@ func meiler_runde(wer: String) -> bool:
 		var r: Dictionary = main.prog.get("regal", {})
 		r.kohle = int(r.get("kohle", 0)) + MEILER_KOHLE
 		main.prog.regal = r
-		main._send_team(0, "Der Meiler ist durch: %s hat %d Holzkohle ins Rohstoff-Regal gebracht." % [wer, MEILER_KOHLE])
+		main._send_team(0, "Der Meiler ist durch: %s hat %d Holzkohle ins Regal Rohstoffe gebracht." % [wer, MEILER_KOHLE])
 		meiler_fx.rpc()
 	main.prog.meiler = m
 	if fertig:
@@ -527,6 +536,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 	if edel:
 		edel.visible = st == 22
 	erk.visual(vi, v, n, delta, st)
+	fahrer.visual(vi, v, n, st)
 	if st < 20 or st > 39:
 		return
 	var arm: Node3D = v.arm
@@ -535,7 +545,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 			var geht: bool = st != 24 and st != 32
 			n.position.y = absf(sin(v.t)) * (0.12 if geht else 0.02)
 			if arm:
-				arm.rotation.x = (-1.2 if st == 36 or st == 22 else sin(v.t) * 0.4)
+				arm.rotation.x = (1.2 if st == 36 or st == 22 else sin(v.t) * 0.4)
 			if st == 36:
 				v.log.visible = true
 				v.log.position = Vector3(0, 1.05, -0.4)
@@ -560,16 +570,26 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 				arm.rotation.x = 0.3 + absf(sin(v.t * 0.8)) * 0.9
 			if not headless and randf() < delta * 2.0 and _nah(n, 20.0):
 				main.chips(n.global_position + n.global_transform.basis * Vector3(0, 0.3, -0.7), Color(0.35, 0.22, 0.12), 3)
+			_spaten(v, n, delta)
 		37:  # Schaufel schwingt
 			n.position.y = 0.0
 			if arm:
-				arm.rotation.x = -0.6 + sin(v.t * 0.9) * 0.9
+				arm.rotation.x = 0.5 + sin(v.t * 0.9) * 0.7
 			if not headless and randf() < delta * 1.5 and _nah(n, 20.0):
 				main.chips(n.global_position + n.global_transform.basis * Vector3(0, 0.5, -0.9), Color(0.2, 0.18, 0.16), 3)
+			_spaten(v, n, delta)
 		39:  # klettert die Leiter hoch, dann oben mit Fernrohr
 			n.position.y = AUSGUCK_H * clampf(float(v.bt) / 1.6, 0.0, 1.0)
 			if arm:
-				arm.rotation.x = -1.5 + sin(v.t * 0.2) * 0.1
+				arm.rotation.x = 1.5 + sin(v.t * 0.2) * 0.1
+
+
+## Leises Graben, nur aus der Nähe und nicht bei jedem Stich
+func _spaten(v: Dictionary, n: Node3D, delta: float) -> void:
+	v["spaten_t"] = float(v.get("spaten_t", 0.0)) - delta
+	if v.spaten_t <= 0.0 and not headless and _nah(n, 18.0):
+		v.spaten_t = randf_range(1.6, 2.6)
+		main.play_sfx("erde", n.global_position, -14.0, randf_range(0.9, 1.1))
 
 
 func _nah(n: Node3D, r: float) -> bool:
@@ -643,7 +663,7 @@ func _process(delta: float) -> void:
 
 func _beet_zeigen() -> void:
 	var b := beet()
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for i in setzlinge.size():
 		var mi: MeshInstance3D = setzlinge[i]
 		var e: Dictionary = b[i]
@@ -682,7 +702,7 @@ func _wer(b: String) -> String:
 
 func _karte() -> void:
 	var st = main.stationen
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	if _schaut(bschule.global_position + Vector3(0, 0.5, 0), 6.0, 0.9):
 		var nw := 0
 		var ne := 0
@@ -692,10 +712,10 @@ func _karte() -> void:
 				nw += 1
 				ne += 1 if bool(e.get("e", false)) else 0
 				nr += 1 if reif(e, jetzt) else 0
-		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Rohstoff-Regal: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
+		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Regal Rohstoffe: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
 		return
 	if _schaut(meiler.global_position + Vector3(0, 0.8, 0), 6.5, 0.9):
-		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Rohstoff-Regal." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
+		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Regal Rohstoffe." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
 		return
 	erk.karte()
 
@@ -706,7 +726,7 @@ func selbsttest() -> Array:
 	var f := []
 	if bschule == null or meiler == null or erk.node == null:
 		return ["orte"]
-	for nm in ["Hut_faeller", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
+	for nm in ["Hut_faeller", "Hut_fahrer", "Ruecken_fahrer", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
 		if not main._glb_cache.get(GLB, {}).has(nm):
 			f.append("modell %s" % nm)
 	var hw_alt: Array = main.prog.hw.duplicate(true)
@@ -730,7 +750,7 @@ func selbsttest() -> Array:
 	var b := pflanz_arbeit(1, "T")
 	if a != "edel-gepflanzt" or b != "gepflanzt" or main.regal.menge("samen") != 0:
 		f.append("pflanzen %s %s" % [a, b])
-	main.prog.bschule[0].t = Time.get_unix_time_from_system() - WACHS_EDEL - 1.0
+	main.prog.bschule[0].t = main.zeit() - WACHS_EDEL - 1.0
 	if pflanz_arbeit(0, "T") != "edel" or main.regal.menge("edelholz") != 1 or not beet()[0].is_empty():
 		f.append("ernten")
 	if pflanz_arbeit(1, "T") != "gegossen":
@@ -782,6 +802,7 @@ func selbsttest() -> Array:
 		f.append("nachtruhe %d" % int(ws.state))
 	main.day_time = dt_alt
 	f.append_array(erk.selbsttest())
+	f.append_array(fahrer.selbsttest())
 	main.prog.hw = hw_alt
 	main.prog.regal = regal_alt
 	main.prog.erase("bschule")
@@ -814,7 +835,7 @@ func posen(shot_posen: Array) -> void:
 		main._pose(main.helfer2.node.global_transform * Vector3(1.2, 0.5, -6.0), main.helfer2.node.global_transform * Vector3(1.2, 0.6, 0), -0.1)])
 	shot_posen.append(["baumschule", func():
 		var b := []
-		var jetzt := Time.get_unix_time_from_system()
+		var jetzt: float = main.zeit()
 		for i in 6:
 			b.append({"t": jetzt - [500.0, 200.0, 90.0, 400.0, 30.0, 300.0][i], "e": i % 2 == 0})
 		main.prog.bschule = b

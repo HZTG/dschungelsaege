@@ -137,7 +137,7 @@ func bitte(p: int, was: String, i: int) -> void:
 	if was == "fund" and i >= 0 and i < 3 and int(a[i]) == 0 and bei(p, funde()[i], 5.0):
 		a[i] = 1
 		_merken(a)
-		main._send_team(0, "%s hat etwas im Laub gefunden: %s! Das gehört zum alten Sägewerk." % [main._pname(p), tr(TEILE[i][1])])
+		main._send_team(0, "%s hat etwas im Laub gefunden: %s! Das gehört zum alten Sägewerk." % [main._pname(p), TEILE[i][1]])
 		sp.fx.rpc(z, "fund", [i])
 	elif was == "rein" and bei(p, welt(EINSATZ), 7.0):
 		for t in 3:
@@ -148,11 +148,11 @@ func bitte(p: int, was: String, i: int) -> void:
 				return
 	elif was == "hebel" and int(a[3]) == 0 and a.slice(0, 3).all(func(x): return int(x) == 2) and bei(p, welt(HEBEL), 6.0):
 		a[3] = 1
-		var m: float = 60.0 * main.zone_value(z) * main.mill_mult()
+		var m: float = 60.0 * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 		main.money += m
 		_merken(a)
-		main._give(p, "harz", 2)
-		main._send_team(0, "Das Ahorn-Sägewerk läuft wieder! +%s Geld fürs Team" % main.fmt(m))
+		main._give_alle({"harz": 2})
+		main._send_team(0, "%s hat den Hebel umgelegt. Das Ahorn-Sägewerk läuft wieder! +%s Geld und 2 Harz für jeden." % [main._pname(p), main.fmt(m)])
 		sp.fx.rpc(z, "laeuft", [])
 	elif was == "saegen" and int(a[3]) == 1 and bei(p, welt(EINSATZ), 7.0):
 		_saegen(p)
@@ -193,7 +193,7 @@ func fx(was: String, d: Array) -> void:
 			if not headless:
 				main.chips(funde()[d[0]] + Vector3(0, 0.6, 0), Color(0.9, 0.5, 0.2), 24)
 		"rein":
-			ton("klack", welt(SITZ[d[0]]), 4.0, 0.7)
+			ton("kette", welt(SITZ[d[0]]), 4.0, 1.0)
 			ton("bumm", welt(SITZ[d[0]]), -6.0, 1.4)
 		"laeuft":
 			ton("creak", welt(Vector3(0, 6, 0)), 5.0, 0.6)

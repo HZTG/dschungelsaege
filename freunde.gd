@@ -101,6 +101,8 @@ func req_open() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, BAUM_POS, 3.4):
+		return
 	var who: String = main._pname(s)
 	var l: Array = main.prog.get("geschenke", [])
 	for i in l.size():
@@ -132,7 +134,7 @@ func req_open() -> void:
 		main._give(s, fr, 3)
 		txt = "3 x %s" % main.sache(fr, 3)
 	else:
-		var m: float = main.zone_value(main.unlocked_zone) * 40.0 * main.mill_mult()
+		var m: float = main.zone_value(main.unlocked_zone) * 40.0 * main.lohn_mult()
 		main.money += m
 		txt = "%s Geld" % main.fmt(m)
 	main.sync_prog.rpc(main.prog)
@@ -243,6 +245,9 @@ func req_pull(to: int) -> void:
 	var a: Node3D = main._player(s)
 	var b: Node3D = main._player(to)
 	if a == null or b == null or s == to:
+		return
+	if main.funktionen.bandheld.wer.has(to):  # steht an der Notenbahn: das sieht wie Feststecken aus
+		main._tell(s, "%s spielt gerade mit der Band und steckt nicht fest." % main._pname(to))
 		return
 	var stuck: bool = Time.get_ticks_msec() - int(moved.get(to, [Vector3.ZERO, Time.get_ticks_msec()])[1]) > STUCK_MS
 	if not (b.squash_t > 0.0 or stuck):
@@ -439,6 +444,9 @@ func _friends() -> Array:
 func _fill_handel() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
+	var da := _friends().map(func(p): return p.player_name)
+	for id in offers.keys().filter(func(i): return not offers[i].from in da):  # wer weg ist, kann nicht mehr tauschen
+		offers.erase(id)
 	for id in offers.keys():
 		var o: Dictionary = offers[id]
 		var oid: int = id
@@ -458,7 +466,7 @@ func _fill_handel() -> void:
 	var r1: GridContainer = g.raster(body, 4)
 	for p in fr:
 		var pid := int(str(p.name))
-		if trade_to == 0:
+		if not fr.any(func(q): return str(q.name) == str(trade_to)):  # noch keiner gewählt oder er ist gegangen
 			trade_to = pid
 		var b: Button = main._btn(r1, p.player_name, true, func():
 			trade_to = pid

@@ -133,11 +133,20 @@ func req_gong() -> void:
 	los.rpc(a)
 
 
+## Host: wer dazukommt, sieht das laufende Stück an derselben Stelle
+func fuer_neue(id: int) -> void:
+	if gong_cd > 1.0:
+		los.rpc_id(id, stueck, VOR + AKT * stueck.size() + ENDE + 1.0 - gong_cd)
+
+
+## ab: so viele Sekunden läuft das Stück schon
 @rpc("authority", "call_local", "reliable")
-func los(a: Array) -> void:
+func los(a: Array, ab := 0.0) -> void:
 	stueck = a
-	t0 = Time.get_ticks_msec() / 1000.0
+	t0 = Time.get_ticks_msec() / 1000.0 - ab
 	akt_da = -1
+	if ab > 0.0:
+		return
 	glocke_t = 1.5
 	if not headless:
 		main.play_sfx("bell", dorf.w(GLOCKE + Vector3(0, 1.5, 0)), 2.0, 1.2)
@@ -192,7 +201,10 @@ func _process(delta: float) -> void:
 		var k := sin(t * 13.0 + i) * 0.5 if a >= stueck.size() or fmod(t, AKT) > 6.0 else 0.1
 		p.arm_l.rotation = Vector3(1.4, 0, 0.35 + k * 0.4)
 		p.arm_r.rotation = Vector3(1.4, 0, -0.35 - k * 0.4)
-		p.k.position.y = absf(sin(t * 6.0 + i)) * 0.14 if a >= stueck.size() else 0.0
+		var steht := a >= stueck.size()  # erst zum Schluss springen sie vom Hocker auf
+		p.k.position.y = absf(sin(t * 6.0 + i)) * 0.14 if steht else -0.52
+		p.bein_l.rotation.x = 0.0 if steht else 1.2 + sin(t * 3.0 + i) * 0.12
+		p.bein_r.rotation.x = 0.0 if steht else 1.2 - sin(t * 3.0 + i) * 0.12
 	if a < stueck.size():
 		_akt(str(stueck[a][0]), t - VOR - a * AKT)
 	else:
@@ -231,6 +243,8 @@ func _stell(i: int, p: Vector3, ry: float) -> Dictionary:
 	f.n.visible = true
 	f.n.position = p + Vector3(0, 0.47, 0)
 	f.n.rotation.y = ry
+	f.bein_l.rotation.x = 0.0
+	f.bein_r.rotation.x = 0.0
 	return f
 
 
@@ -238,6 +252,8 @@ func _geht(f: Dictionary, t: float, tempo := 9.0) -> void:
 	f.k.position.y = absf(sin(t * tempo)) * 0.09
 	f.arm_l.rotation.x = sin(t * tempo) * 0.8
 	f.arm_r.rotation.x = -sin(t * tempo) * 0.8
+	f.bein_l.rotation.x = -sin(t * tempo) * 0.7
+	f.bein_r.rotation.x = sin(t * tempo) * 0.7
 
 
 func _requisit(k: String, p: Vector3) -> Node3D:

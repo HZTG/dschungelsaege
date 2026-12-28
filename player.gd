@@ -8,6 +8,15 @@ const JUMP := 5.5
 const GRAVITY := 16.0
 const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
 var hub_t := 0.0
+const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
+const ANLAUF_LUFT := 0.22    # in der Luft lenkt man etwas weicher
+const SPRUNG_S := 0.12       # Leertaste kurz vor der Landung zählt noch
+const KANTE_S := 0.1         # und auch kurz nach dem Schritt über eine Kante
+const STUFE := 0.4           # so hohe Stufen geht man einfach hoch
+var lauf := Vector2.ZERO     # eigenes Tempo am Boden, ohne Schubser
+var sprung_t := 0.0
+var boden_t := 0.0
+var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
@@ -56,6 +65,8 @@ var _vm_t := 0.0
 var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
 const VM_WARTEN := 2.0
+var hand: MeshInstance3D
+var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -85,17 +96,30 @@ var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
+var mondflug := false      # Update 213: im Mondsprung (sondertag.gd)
+var wende_k := 0.0         # Rückwärtstag: wie weit umgedreht
 var first_person := false
 var lamp: OmniLight3D
 var crown: Node3D
-var shirt_mat: StandardMaterial3D
-var hat_mat: StandardMaterial3D
-var beard_mat: StandardMaterial3D   # v31: Bartfarbe je Look
-var beard2_mat: StandardMaterial3D
+const BAU := preload("res://figurbau.gd")   # Runde 218: Gesicht, Körper, Kleidung
+var aussehen := {}            # look.aussehen: was diese Figur gerade anhat
+var bau := {"b": 0.0, "s": 0.0, "l": 0.0, "g": 1.0}   # Körperbau (figurbau.koerper). Nur fürs Bild, Trefferbox und Tempo sind für alle gleich
+var bau_key := ""
+var netz_mi := {}             # Gelenk -> MeshInstance3D
+var sitz_y := 0.0             # so viel tiefer oder höher sitzt dieser Körper
+var vorn := Vector3.ZERO      # so weit schiebt der Bauch ein Instrument nach vorn
+var umhang: ShaderMaterial    # nur mit Umhang: eigener Stoff, der weht
+var weht := 0.0
 var head: Node3D
 var idle_t := 0.0             # v31: so lange steht die Figur schon still
 var idle_kind := ""
 var idle_next := 6.0
+const NICKT := 4.0             # so lange kommt nichts von einem Mitspieler, dann nickt seine Figur ein
+var stille := -1.0             # Mitspieler: Sekunden seit seiner letzten Nachricht, -1 = es kam noch keine
+var handy_weg := false        # sein Handy hält das Spiel gerade an (netzwelt.ich_lade)
+var laedt := true              # Mitspieler: lädt noch oder liegt am Handy im Hintergrund, dann darf er lange still sein (netzwelt.ich_lade)
+var geduld := 45.0             # und zwar so viele Sekunden, das sagt sein Rechner selbst (netzwelt.lade_geduld)
+var gesagt = null              # Mitspieler: das weiß er zuletzt von mir (lade ich?), null = noch nichts
 var air_t := 0.0
 var air_jump := true          # Update 51: Doppelsprung
 var cheer_t := 0.0
@@ -133,6 +157,7 @@ var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
 var rutsch_t := 0.0
 var rutsch_cd := 0.0
 var glider: Node3D
+var form := Vector3.ONE       # Update 199: lang, dick oder platt aus dem Spiegel-Haus
 var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
 var hook_pos := Vector3.ZERO
@@ -161,58 +186,17 @@ func _ready() -> void:
 
 	model = Node3D.new()
 	add_child(model)
-	shirt_mat = StandardMaterial3D.new()
-	shirt_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shirt_mat.uv1_scale = Vector3(4, 4, 4)  # Update 130: Karo 25 cm, 16 Pixel pro Meter
-	shirt_mat.uv1_triplanar = true
-	shirt_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	var skin_c := Color(0.98, 0.78, 0.62)
-
-	# Blender-Modell (art/holzfaeller.py): jedes Teil hat seinen Ursprung am Gelenk
-	hat_mat = StandardMaterial3D.new()
-	hat_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	# Gelenke. Die sechs Netze kommen aus figurbau.gd (kleiden), jedes hat seinen Ursprung am Gelenk
 	leg_l = _limb(Vector3(-0.17, 0.55, 0))
 	leg_r = _limb(Vector3(0.17, 0.55, 0))
 	arm_l = _limb(Vector3(-0.4, 1.12, 0))
 	arm_r = _limb(Vector3(0.4, 1.12, 0))
 	head = _limb(Vector3(0, 1.5, 0))
-	beard_mat = StandardMaterial3D.new()
-	beard_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	beard2_mat = StandardMaterial3D.new()
-	beard2_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	var src: Node3D = (load("res://models/holzfaeller.glb") as PackedScene).instantiate()
-	for pair in [["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head], ["Torso", model]]:
-		var mi: MeshInstance3D = src.get_node(pair[0])
-		src.remove_child(mi)
-		pair[1].add_child(mi)
-		mi.transform = Transform3D.IDENTITY
-		main.mix_mesh(mi.mesh)  # Update 130: Grafik-Mix, oben hell, unten dunkler
-		for si in mi.mesh.get_surface_count():
-			var sm := mi.mesh.surface_get_material(si) as StandardMaterial3D
-			if sm.resource_name == "Shirt":
-				mi.set_surface_override_material(si, shirt_mat)
-			elif sm.resource_name == "Hat":
-				mi.set_surface_override_material(si, hat_mat)
-			elif sm.resource_name == "Beard":
-				mi.set_surface_override_material(si, beard_mat)
-			elif sm.resource_name == "BeardLight":
-				mi.set_surface_override_material(si, beard2_mat)
-			elif not sm.has_meta("mix"):  # Haut, Jeans, Stiefel bekommen jetzt auch ihre Kachel (vorher gar keine)
-				sm.set_meta("mix", true)
-				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-				sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-				main.pixelize_mat(sm, 0.5)
-				main._detail_tex(sm)
-	src.free()
-	for m in [shirt_mat, hat_mat, beard_mat, beard2_mat]:
-		m.vertex_color_use_as_albedo = true
-		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	for pr in [[hat_mat, "stoff"], [beard_mat, "haar"], [beard2_mat, "haar"]]:
-		pr[0].albedo_texture = load("res://textures/mix_%s.png" % pr[1])
-		pr[0].texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		pr[0].uv1_triplanar = true
-		pr[0].uv1_scale = Vector3.ONE * 0.5
+	for t in [["Torso", model], ["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head]]:
+		var mi := MeshInstance3D.new()
+		mi.name = t[0]
+		t[1].add_child(mi)
+		netz_mi[t[0]] = mi
 	arm_l.rotation.z = -0.15
 	arm_r.rotation.z = 0.15
 
@@ -297,7 +281,7 @@ func _ready() -> void:
 	name_label = schild.text
 
 	if is_local():
-		player_name = main.my_name
+		player_name = main.SPRACHE.person(main.my_name)
 		_apply_skin(main.my_skin)
 		pivot = Node3D.new()
 		pivot.position.y = 2.0
@@ -311,17 +295,19 @@ func _ready() -> void:
 		cam = Camera3D.new()
 		cam.current = true
 		cam.far = 400.0
-		cam.fov = float(main.cfg.fov)
+		cam.fov = sichtfeld()
 		spring.add_child(cam)
 		if main.mobile:
 			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
 		schild.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
-		view_pivot.position = Vector3(0.38, -0.42, -0.65)
+		if main.mobile:
+			vm_ort = Vector3(0.31, -0.42, -0.85)
+		view_pivot.position = vm_ort
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
-		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
+		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
 		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
 		hand.position = Vector3(0.035, -0.02, 0.085)
@@ -397,26 +383,96 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+const OPA_OBEN := [0.95, 0.95, 1.0, 1.0, 0.86]  # Stielende von Opas Axt 1..5, die gefundenen enden bei 0.76 (ab 17 mit Dorn 0.9)
+## Runde 210: Opas Axt oder eine gefundene bleibt in der Hand, auch wenn das Team ein besseres Werkzeug schmiedet.
+## Damit man die neue Stufe sieht, sitzt oben auf dem Stiel eine eigene Zier (Stufe1..14, art/werkzeuge.py).
+func stufen_zier(tier: int) -> void:
+	for a in [sammel, vsammel]:
+		if a == null:
+			continue
+		var z: MeshInstance3D = a.get_node_or_null("Zier")
+		if z == null:
+			z = MeshInstance3D.new()
+			z.name = "Zier"
+			a.add_child(z)
+		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
+		if z.visible:
+			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
+			var opa := shown_sammel - 20
+			z.position.y = OPA_OBEN[opa] if opa >= 0 else (0.9 if shown_sammel >= 17 else 0.76)
+
+
 func _apply_skin(i: int) -> void:
 	i = clampi(i, 0, main.SKINS.size() - 1)
 	if i == skin:
 		return
 	skin = i
-	var sk: Dictionary = main.SKINS[i]
-	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)  # Karomuster
-	for x in 4:
-		for y in 4:
-			var c: Color = sk.a
-			if x == 0 or y == 0:
-				c = sk.b
-			if x == 0 and y == 0:
-				c = sk.a.lerp(Color.WHITE, 0.3)
-			img.set_pixel(x, y, c)
-	shirt_mat.albedo_texture = ImageTexture.create_from_image(img)
-	hat_mat.albedo_color = sk.hat
-	var bc: Color = sk.get("beard", Color(0.42, 0.18, 0.06))
-	beard_mat.albedo_color = bc
-	beard2_mat.albedo_color = bc.lightened(0.18)
+	kleiden(main.look.aussehen(player_name, i, self) if main.look else BAU.mit_skin(main, {}, i))
+
+
+## Aussehen anziehen (look.gd): neue Netze, Gelenke und alles, was am Körper hängt, an die richtige Stelle
+func kleiden(a: Dictionary) -> void:
+	aussehen = a
+	var me := BAU.netze(main, a)
+	for t in netz_mi:
+		netz_mi[t].mesh = me[t]
+	if BAU.L.wert(a, "um") > 0:
+		if umhang == null:
+			umhang = BAU.stoff().duplicate()
+		netz_mi.Torso.material_override = umhang
+	elif umhang:
+		umhang = null
+		netz_mi.Torso.material_override = null
+	var k := BAU.koerper(a)
+	var schluessel := "%s%s%s" % [k, BAU.L.wert(a, "um") > 0, BAU.L.wert(a, "ja") == 6]
+	if schluessel == bau_key:
+		return
+	bau_key = schluessel
+	bau = k
+	var ge := BAU.gelenke(k)
+	leg_l.position = ge.LegL
+	leg_r.position = ge.LegR
+	arm_l.position = ge.ArmL
+	arm_r.position = ge.ArmR
+	tool_pivot.position = BAU.hand(k, 1.0)
+	weapon_pivot.position = BAU.hand(k, -1.0)
+	sitz_y = BAU.sitz(k)
+	vorn = BAU.vorn(k)
+	crown.position.y = 2.3 * float(k.g)
+	name_label.get_parent().position.y = maxf(2.85, 2.85 * float(k.g))
+	for n in model.find_children("*", "Node3D", true, false):
+		if n.has_meta("rumpf_ort"):
+			n.position = _rumpf_ort(n.get_meta("rumpf_ort"))
+	if pivot and is_local():
+		pivot.position.y = auge_y() + ritt_y()
+
+
+## Etwas an den Rumpf hängen (Abzeichen, Tragetuch, Beutel): ort = Platz am normalen Körper, bei jedem Körperbau sitzt es richtig
+func am_rumpf(n: Node3D, ort: Vector3) -> void:
+	n.set_meta("rumpf_ort", ort)
+	n.position = _rumpf_ort(ort)
+
+
+## Unter dem Umhang schaut nichts heraus: was am Rücken hängt, hängt dann obendrauf, beim Poncho rundherum
+func _rumpf_ort(ort: Vector3) -> Vector3:
+	var o := BAU.rumpf(ort, bau)
+	if BAU.L.wert(aussehen, "ja") == 6:
+		o += Vector3(ort.x, 0, ort.z).normalized() * 0.13
+	if BAU.L.wert(aussehen, "um") > 0 and ort.z > 0.1:
+		o.z += 0.15
+	return o
+
+
+## Arm auf einen Punkt vor dem normalen Bauch richten. Bei dickem Bauch rückt der Punkt mit nach vorn, der Arm wird etwas länger
+func arm_zu(arm: Node3D, ziel: Vector3) -> void:
+	var w := ziel + vorn - arm.position
+	arm.quaternion = Quaternion(Vector3.DOWN, w.normalized())
+	arm.scale.y = clampf(w.length() / maxf(0.2, (ziel - Vector3(signf(arm.position.x) * 0.4, 1.12, 0)).length()), 1.0, 1.4)
+
+
+## Augenhöhe ohne Reittier: große Leute schauen in der Ich-Sicht nur ein paar Zentimeter höher
+func auge_y() -> float:
+	return 1.65 + (float(bau.g) - 1.0) * 0.45 if first_person else 2.0
 
 
 ## Handy: Kamera schräg von oben (an) oder ganz normal wie am PC
@@ -430,11 +486,29 @@ func sicht_oben(an: bool) -> void:
 	spring.position.x = 0.0 if an else 0.9 * zoom_k()
 	spring.spring_length = (MOB_DIST if an else 5.0) * zoom_k()
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
-	cam.fov = MOB_FOV if an else float(main.cfg.fov)
+	cam.fov = sichtfeld()
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
-		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
+		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
 	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
+
+
+## Sichtfeld der Kamera. Lange Handys: in der Ich-Sicht so breit wie auf einem 16-zu-9-Bild, sonst zieht es die Ränder in die Länge
+func sichtfeld() -> float:
+	if mob:
+		return MOB_FOV
+	var g: Vector2 = main.get_window().size
+	if not main.mobile:
+		return breit(float(main.cfg.fov), g.x / maxf(1.0, g.y))
+	if not first_person or g.x * 9.0 <= g.y * 16.0:
+		return float(main.cfg.fov)
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(float(main.cfg.fov)) * 0.5) * g.y * 16.0 / (g.x * 9.0)))
+
+
+## Doppelt breite Bildschirme (32 zu 9): seitlich höchstens SEITE Grad, sonst zieht es alles am Rand in die Länge
+const SEITE := 126.0
+static func breit(fov: float, form: float) -> float:
+	return minf(fov, rad_to_deg(2.0 * atan(tan(deg_to_rad(SEITE * 0.5)) / form))) if form > 2.4 else fov
 
 
 ## Auge und Blick der Figur
@@ -449,14 +523,51 @@ func toggle_view() -> void:
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
-	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	pivot.position.y = auge_y() + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
+	cam.fov = sichtfeld()
+	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
+
+
+## Wie weit das Laub vor der Kamera durchsichtig ist (laub.gdshader)
+func laub_fade() -> int:
+	return 1 if first_person else 3
 
 
 ## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
+## In Laster, Waldbahn und Bandwagen steht die Kamera weiter weg, sonst sieht man nur Blech
+func _fahrt_weit() -> float:
+	if main.laster and main.laster.platz_von(peer_id) >= 0:
+		return 2.2
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return 1.5
+	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
+		return 1.4
+	return 1.0
+
+
+## Nach einer Fahrt: Kamera dahin, wo sie bei dieser Ansicht hingehört. Man kann unterwegs auf die Ich-Sicht gewechselt haben
+func kamera_normal() -> void:
+	spring.spring_length = 0.0 if first_person else (MOB_DIST if mob else 5.0) * zoom_k()
+	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
+
+
+## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
+var arm_eng := false
+func arm_laenge(ziel: float, delta: float) -> float:
+	ziel *= _fahrt_weit()
+	var frei := spring.get_hit_length()
+	if frei < spring.spring_length - 0.05:
+		arm_eng = true
+		spring.spring_length = frei + 0.25
+	elif arm_eng and spring.spring_length > ziel - 0.1:
+		arm_eng = false
+	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+
+
 func arm_max() -> float:
 	return (pivot.position.y - KAM_BODEN * gr) / sin(pitch) if pitch > 0.05 else 99.0
 
@@ -589,21 +700,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			klick[a] = Time.get_ticks_msec()
 			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and main.steuert() and not mob:
-		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
-		yaw -= event.relative.x * sens
-		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
+		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
+		var weg: Vector2 = main.maus_weg(event)
+		yaw -= weg.x * sens
+		pitch = clamp(pitch - weg.y * sens, -1.3, 0.9)
+		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event.is_action_pressed("view"):
-		toggle_view()
-	elif event.is_action_pressed("mount"):
+	elif event.is_action_pressed("view") and _playing():
+		if main.touch:
+			main.touch.ansicht_weiter()
+		else:
+			toggle_view()
+	elif event.is_action_pressed("mount") and _playing():
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
 	elif event.is_action_pressed("ping") and _playing():
-		_ping()
+		if mob:
+			_ping()
+		else:
+			main.funktionen.zeigen.an("ping")  # Update 216: tippen = zeigen, halten = Sprüche
 
 
 func _physics_process(delta: float) -> void:
@@ -613,16 +730,27 @@ func _physics_process(delta: float) -> void:
 	squash_t = max(0.0, squash_t - delta)
 	if is_local():
 		schleicht = main.schleichen.will(self)
+		tick_vor = global_position
+		if weich_an:
+			pivot.position = pivot_fest
 		_local_move(delta)
+		pivot_fest = pivot.position
 		_local_chop(delta)
+		_weiter_pruefen(delta)
 		if weak and main.film and main.film.an:
 			weak.visible = false  # keine Zeichen am Baum, solange eine Szene läuft
 		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf))
 	else:
+		if kipp_t < 1.0:
+			_kipp_schritt(delta)
+		if stille >= 0.0:
+			stille += minf(delta, 0.1)  # steht nur das eigene Spiel kurz, schläft keiner ein
+			if schlaeft():
+				chopping = false
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
@@ -630,6 +758,97 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 	if cam:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
+
+
+## Das Bild kommt nicht im gleichen Takt wie das Rechnen (Handy 60, PC 120 mal pro Sekunde). Ohne das hier ruckt die Welt beim Laufen,
+## am Handy bei 25 bis 50 Bildern, am PC bei 75, 144 oder 165. Verschiebt nur das Bild, läuft kurz vor dem Zeichnen (touch.gd, komfort.gd).
+var tick_vor := Vector3.ZERO     # Ort und Kamera beim letzten Rechen-Takt
+var pivot_fest := Vector3.ZERO
+var weich_an := false
+func weich() -> void:
+	var weg := basis.inverse() * (tick_vor - global_position)  # kopfüber zeigt der eigene Körper andersherum
+	weich_an = weg.length_squared() < 1.0 and is_physics_processing()  # weiter = versetzt worden
+	var o := weg * (1.0 - Engine.get_physics_interpolation_fraction()) if weich_an else Vector3.ZERO
+	if weich_an:
+		pivot.position = pivot_fest + (o if first_person else Vector3(o.x, 0, o.z))
+	model.position.x = o.x
+	model.position.z = o.z
+
+
+## Update 218: In der Kopfüber-Höhle (kopfhoehle.gd) läuft man auch an der Decke. Dafür dreht sich die ganze Figur mit Kamera um ihre
+## Blickachse, der Schwung rechnet immer im eigenen Oben und Unten. Alle anderen Orte kennen nur Basis.IDENTITY.
+const KOPF := Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
+const KIPP_S := 1.9
+const KIPP_MITTE := 1.1          # um diesen Punkt über den Füßen dreht sich die Figur
+var kopf := false
+var kipp_t := 1.0                # 0 bis 1, solange sie sich dreht
+var kipp_alt := Basis()          # Lage vorher, schon mit dem neuen Blickwinkel
+var kipp_achse := Vector3.FORWARD
+var kipp_von := Vector3.ZERO
+var kipp_ziel := Vector3.INF     # hier landen die Füße, INF = nur drehen (Figuren der anderen)
+
+
+func kippen(an: bool, ziel := Vector3.INF, sofort := false) -> void:
+	if kopf == an:
+		return
+	kopf = an
+	kipp_achse = basis * Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	kipp_alt = basis * Basis(Vector3.UP, 2.0 * yaw)
+	kipp_von = global_position + basis.y * KIPP_MITTE
+	kipp_ziel = ziel
+	yaw = -yaw  # so schaut man nach dem Umdrehen in dieselbe Richtung wie vorher
+	target_yaw = yaw
+	velocity = Vector3.ZERO
+	lauf = Vector2.ZERO
+	push = Vector3.ZERO
+	hook_t = 0.0
+	kipp_t = 0.0
+	_kipp_schritt(KIPP_S if sofort else 0.0)
+
+
+func _kipp_schritt(delta: float) -> void:
+	kipp_t = minf(1.0, kipp_t + delta / KIPP_S)
+	var ende := KOPF if kopf else Basis.IDENTITY
+	var weg := smoothstep(0.0, 1.0, kipp_t)
+	basis = ende if kipp_t >= 1.0 else (Basis(kipp_achse, PI * weg) * kipp_alt).orthonormalized()
+	up_direction = ende.y
+	if kipp_ziel.is_finite():
+		global_position = kipp_von.lerp(kipp_ziel + ende.y * KIPP_MITTE, weg) - basis.y * KIPP_MITTE
+		pitch = lerpf(pitch, 0.0, minf(1.0, delta * 3.0))
+		pivot.rotation = Vector3(pitch, yaw, 0)
+
+
+## Handy: Kurz auf die Axt getippt, dann hackt sie von allein weiter, bis der Baum fällt oder man weggeht oder wegschaut
+const WEITER_SEK := 0.35
+var weiter := false
+var weiter_key := ""
+var weiter_t := 0.0
+func weiter_hacken() -> void:
+	weiter = main.aim_info.get("near", false) and _axt_frei()
+	weiter_key = str(main.aim_info.get("key", ""))
+	weiter_t = 0.0
+
+
+func _weiter_pruefen(delta: float) -> void:
+	if not weiter:
+		return
+	weiter_t = 0.0 if main.aim_info.get("near", false) else weiter_t + delta
+	var key: String = str(main.aim_info.get("key", weiter_key))
+	if key != weiter_key:  # daneben steht ein anderer Baum: nur hinüber, solange der erste noch steht
+		weiter = key_is_tree(weiter_key) and main.tree_info(int(weiter_key.substr(1))).get("alive", false)
+		weiter_key = key
+	if weiter_t > WEITER_SEK or not _playing() or not _axt_frei():
+		weiter = false
+
+
+## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
+func schlaeft() -> bool:
+	return stille > NICKT
+
+
+## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
+func _faehrt_mit() -> bool:
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
 
 
 func _update_visuals(delta: float) -> void:
@@ -650,6 +869,7 @@ func _update_visuals(delta: float) -> void:
 	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
+		stufen_zier(tier)
 		for i in tools.size():
 			tools[i].visible = i == tier and not hammer.visible and shown_sammel < 0
 			if view_tools.size() > i:
@@ -667,6 +887,7 @@ func _update_visuals(delta: float) -> void:
 			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
+			stufen_zier(tier)
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible
@@ -687,7 +908,7 @@ func _update_visuals(delta: float) -> void:
 	if rk != shown_rune:
 		shown_rune = rk
 		for t in tools + view_tools:
-			main.rune_sockel(t, rk, rune_mats)  # Update 98: Runen als Steine in Fassungen am Axtkopf
+			main.rune_sockel(t, rk, rune_mats, peer_id)  # Update 98: Runen als Steine in Fassungen am Axtkopf
 	if not rune_mats.is_empty():  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
 		rune_lad = move_toward(rune_lad, 1.0 if chopping else 0.0, delta * (2.5 if chopping else 0.6))
 		main.rune_leuchten(rune_mats, rune_lad)
@@ -696,13 +917,17 @@ func _update_visuals(delta: float) -> void:
 		shown_weapon = wl
 		for i in weapons.size():
 			weapons[i].visible = i == wl
-	var ride_y := ritt_y()
 	_transport_visuals()
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
-	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
-		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
+	if _faehrt_mit():
+		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
+	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	var ride_y := grund_y() + (sitz_y if bank else 0.0)
+	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
+	arm_r.scale = Vector3.ONE
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
@@ -710,7 +935,7 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = s * 0.8
 		leg_r.rotation.x = -s * 0.8
 		arm_l.rotation.x = -s * 0.7
-		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
+		model.position.y = ride_y + stufe_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
 			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
@@ -730,6 +955,8 @@ func _update_visuals(delta: float) -> void:
 				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
 			"zeig":
 				arm_l.rotation.x = 1.6
+			"nein":
+				head.rotation.y = sin(emote_t * 11.0) * 0.55
 			"tanz":  # Update 41: Disco-Huefte, Arme abwechselnd hoch
 				var b := sin(emote_t * 9.0)
 				model.position.y = ride_y + absf(b) * 0.18
@@ -788,16 +1015,20 @@ func _update_visuals(delta: float) -> void:
 		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
 		if kapi:
-			kapi.position.y = (model.position.y - ride_y) * 0.4
+			kapi.position.y = (model.position.y - ride_y) * 0.4 - main.funktionen.kapimehr.tief(self)
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
-		leg_l.rotation.x = -1.25
-		leg_r.rotation.x = -1.25
+	if bank:
+		leg_l.rotation.x = 1.25
+		leg_r.rotation.x = 1.25
+	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
+		arm_l.rotation.x = 1.2
+	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
+		model.position.y = -0.42 + sitz_y
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -824,10 +1055,19 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
+		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
+		main.funktionen.schattentheater.arme(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
-	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * float(bau.g) * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
+	if main.funktionen:
+		main.funktionen.statue.haltung(self)  # Update 213
+	if umhang:  # weht beim Rennen, liegt beim Sitzen auf. Mit Holz oder Gitarre auf dem Rücken bleibt er dicht am Körper
+		var frei: bool = n == 0 and not model.has_node("EigeneGitarre")
+		weht = lerpf(weht, clampf(moved / 9.0, 0.0, 1.0) if frei else 0.0, minf(1.0, delta * 5.0))
+		umhang.set_shader_parameter("wehen", weht)
+		umhang.set_shader_parameter("lupf", smoothstep(0.5, 1.2, minf(leg_l.rotation.x, leg_r.rotation.x)))
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
@@ -835,7 +1075,7 @@ func _update_visuals(delta: float) -> void:
 ## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
 ## Rein fürs Auge, der Schlag selbst rechnet woanders
 func _werkzeug_tief(delta: float, tut_was: bool) -> float:
-	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	var vor_was: bool = bool(main.aim_info.get("near", false)) or (main.aim_info.is_empty() and main.aim_text != "")
 	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
 	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
 	return smoothstep(0.0, 1.0, _vm_tief)
@@ -859,7 +1099,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		var weit := clampf(schlag_cd / 0.36, 0.55, 1.0)  # flinke Äxte schlagen kürzer
 		aus = maxf(hub, 0.0) * weit
 		rein = maxf(-hub, 0.0) * weit
-		view_pivot.rotation.x = rx + aus * 0.55 - rein * 0.95
+		view_pivot.rotation.x = rx + aus * 0.55 - rein * (0.62 if main.mobile else 0.95)  # Handy: sonst liegt der Arm quer im Bild
 		view_pivot.rotation.z = -aus * 0.3 + rein * 0.42
 	elif chopping:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))
@@ -879,20 +1119,24 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		side = sin(walk_t) * 0.012
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
-	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
-	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
+	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
+	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7))
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
 		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
-		model.position.y = ritt_y() + absf(sin(cheer_t * 10.0)) * 0.3
+		model.position.y = grund_y() + absf(sin(cheer_t * 10.0)) * 0.3
 		return
-	if busy:
+	if schlaeft():
+		busy = false
+		idle_kind = "sitzen"
+	elif busy:
 		idle_t = 0.0
 		idle_kind = ""
 		idle_next = randf_range(5.0, 8.0)
@@ -906,9 +1150,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 				pool = ["sitzen"]
 			idle_kind = pool[randi() % pool.size()]
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
-				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gaehn*", Color(0.9, 0.9, 1.0), 48)
+				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
 	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
 	var best := 9.0
 	for o in get_parent().get_children():
@@ -937,17 +1181,19 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
 			hx = -0.2
 		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
-			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.45, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.35, w)
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, 1.45, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
-			model.position.y = lerpf(model.position.y, -0.46, w)
+			model.position.y = lerpf(model.position.y, -0.46 + sitz_y, w)
 			arm_l.rotation.x = lerpf(arm_l.rotation.x, -0.55, w)
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55, w)
 			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.4, w)
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
 			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
-			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
+			model.scale.y = lerpf(model.scale.y, float(bau.g) * (1.0 + sin(idle_t * 1.8) * 0.012), w)
+			if schlaeft():  # der Kopf sinkt auf die Brust
+				hx = -0.6
 	if idle_kind != "sitzen":
 		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
 		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
@@ -965,7 +1211,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25) * gr
+				model.scale = Vector3(1.25, 0.75, 1.25) * gr * float(bau.g) * form
 			air_t = 0.0
 
 
@@ -974,9 +1220,12 @@ func cheer() -> void:
 
 
 func _local_move(delta: float) -> void:
+	if kipp_t < 1.0:  # Update 218: dreht sich gerade um
+		_kipp_schritt(delta)
+		return
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
-		var ps: float = 2.6 * float(main.cfg.sens) * delta
+		var ps: float = 2.6 * float(main.cfg.sens_pad) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
@@ -995,7 +1244,7 @@ func _local_move(delta: float) -> void:
 		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else main.funktionen.otterbach.fahrt_pos(ride_t) if main.ride_kind == "otter" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -1033,8 +1282,15 @@ func _local_move(delta: float) -> void:
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
 	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
-	velocity.x = dir.x * speed + push.x
-	velocity.z = dir.z * speed + push.z
+	if main.draussen and is_local():
+		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
+	var boden := is_on_floor()
+	var soll := Vector2(dir.x, dir.z) * speed
+	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	velocity.x = lauf.x + push.x
+	velocity.z = lauf.y + push.z
+	boden_t = KANTE_S if boden else boden_t - delta
+	sprung_t = SPRUNG_S if Input.is_action_just_pressed("jump") and _playing() else sprung_t - delta
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
 	gliding = false
 	if hook_t > 0.0:  # Enterhaken zieht dich hin
@@ -1044,18 +1300,22 @@ func _local_move(delta: float) -> void:
 		if to.length() < 1.6 or hook_t <= 0.0:
 			hook_t = 0.0
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
-	elif is_on_floor():
+	elif boden or boden_t > 0.0 and sprung_t > 0.0 and velocity.y <= 0.0:
 		air_jump = true
-		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
+		mondflug = false
+		if sprung_t > 0.0 and squash_t <= 0.0 and _playing():
+			sprung_t = 0.0
+			boden_t = 0.0
 			if riding and reittier == "troedel":
 				_rutschen()
 			else:
-				velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25))
+				velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25)))
 	else:
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * delta * (0.5 if mondflug else 1.0)  # Update 213: Mondsprung
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
+			sprung_t = 0.0
+			velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder())
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
@@ -1068,20 +1328,45 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
-	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
+	pivot.position.y = (auge_y() + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
+	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
+	pivot.position.y += stufe_y
+	if riding and main.funktionen.kapimehr.im_meer(self):  # Update 216: das Kapi schwimmt
+		main.funktionen.kapimehr.schwimm(self, delta)
 	var vorher := global_position
+	velocity = basis * velocity
 	move_and_slide()
+	velocity = basis.inverse() * velocity
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
+	if boden and hook_t <= 0.0 and not kopf:
+		_stufe_hoch(dir)
 	_nicht_hochheben(delta)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
+
+
+## Bordstein, Podest, Türschwelle: über alles, was niedriger als das Knie ist, geht man einfach drüber, statt davor stehen zu bleiben.
+func _stufe_hoch(dir: Vector3) -> void:
+	if auge_k < 1.0 or velocity.y > 0.1 or dir.length_squared() < 0.04 or not is_on_wall() or get_wall_normal().dot(dir) > -0.3 * dir.length():
+		return
+	var hoch := Vector3(0, STUFE, 0)
+	var vor := dir.normalized() * 0.18  # so weit, dass die runde Kapsel oben wirklich steht und nicht zurückrutscht
+	var k := KinematicCollision3D.new()
+	if test_move(global_transform, hoch) or test_move(global_transform.translated(hoch), vor) or not test_move(global_transform.translated(hoch + vor), -hoch, k):
+		return
+	var h := STUFE + k.get_travel().y
+	if h < 0.03 or k.get_normal().y < 0.7 or k.get_collider() is CharacterBody3D:
+		return
+	global_position += vor + Vector3(0, h, 0)
+	stufe_y -= h
+	tick_vor.y += h  # sonst nickt das Bild in der Ich-Sicht (weich)
 
 
 ## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.
@@ -1113,14 +1398,17 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele or main.funktionen.viersaiten.wer):
+		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
 
 
-func _aim(length: float) -> Dictionary:
-	var from := blick().origin
-	var to := from - blick().basis.z * (spring.spring_length + length)
+func _aim(length: float, neben := Vector2.ZERO) -> Dictionary:
+	var auge := blick()
+	var from := auge.origin
+	var to := from + auge.basis * Vector3(neben.x, neben.y, -1.0).normalized() * (spring.spring_length + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
 		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -length)
@@ -1171,6 +1459,26 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
+const HACKBAR := ["hoehle_id", "tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id", "zerhau_id"]
+const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
+
+
+func _in_reichweite(hit: Dictionary) -> bool:
+	var c: Object = hit.get("collider")
+	return c != null and is_instance_valid(c) and main._flat(hit.position).distance_to(main._flat(global_position)) < REACH and HACKBAR.any(func(m): return c.has_meta(m))
+
+
+## Mit dem Finger zielt man ungenau, am PC in der Ich-Sicht geht der Hieb an dünnen Stämmen vorbei. Liegt knapp neben dem Fadenkreuz etwas zum Hacken in Reichweite, zählt das.
+func _magnet(hit: Dictionary) -> Dictionary:
+	if mob or not main.mobile and not first_person or _in_reichweite(hit):
+		return hit
+	for m: Vector2 in MAGNET:
+		var h := _aim(8.0, m * (0.6 if not main.mobile else 1.6 if first_person else 1.0))  # aus den eigenen Augen ist man näher dran
+		if _in_reichweite(h):
+			return h
+	return hit
+
+
 ## Von oben kann man nicht genau zielen: der nächste Affe vor der Figur, -1 = keiner
 func affe_vorn(weit: float) -> int:
 	var wahl := -1
@@ -1192,17 +1500,17 @@ func _local_chop(delta: float) -> void:
 	if main.anfang and main.anfang.saegt:  # Update 158: Szene der ersten Kettensäge
 		chopping = true
 		return
-	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and _axt_frei()
+	chopping = (weiter or _gedrueckt("chop")) and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
 	if chopping and chop_timer <= 0.0:
 		klick.erase("chop")
-	var hit := _aim(MOB_REACH if mob else 8.0)
+	var hit := _magnet(_aim(MOB_REACH if mob else 8.0))
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("hoehle_id") or c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id") or c0.has_meta("zerhau_id") and _in_reichweite(hit))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1233,6 +1541,20 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
 		key = "i%d" % c.get_meta("insel_id")
 		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
+	elif c.has_meta("hoehle_id"):  # Update 218: Bäume an der Decke der Kopfüber-Höhle
+		key = "k%d" % c.get_meta("hoehle_id")
+		info = main.funktionen.kopfhoehle.info(c.get_meta("hoehle_id"))
+	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
+		key = "h%d" % c.get_meta("herz_id")
+		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
+	elif c.has_meta("zerhau_id"):  # Update 214: Kisten, Fässer, Kürbisse
+		_hide_weak()
+		if _in_reichweite(hit):
+			main.aim_text = main.funktionen.zerhau.schild(c.get_meta("zerhau_id"))
+			if chopping and chop_timer <= 0.0:
+				chop_timer = main.tool_cd()
+				main.funktionen.zerhau.hau(c.get_meta("zerhau_id"), hit.position)
+		return
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1243,7 +1565,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schießen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)
@@ -1258,8 +1580,8 @@ func _local_chop(delta: float) -> void:
 		return
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
 	if not info.locked:
-		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
-	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
+		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near, "name": info.name}  # Update 84: Lebensring ums Fadenkreuz
+	main.aim_text = str(info.name) if info.locked else ("" if near else "Näher ran!")  # Name und Leben zeigt die Leiste oben (hud2._ring_draw)
 	if main.funktionen and main.funktionen.fotos.oben:
 		main.aim_text = ""  # Update 132: freie Sicht im Sucher
 	if info.get("hard", "") != "":
@@ -1300,7 +1622,7 @@ func _local_chop(delta: float) -> void:
 		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
 			main.wz2.klonk(hit.position)
 			return
-		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (1.4 if main.mobile and not mob else 1.0) * (2.2 if main.has_buff("joint") else 1.0)
 		if not crit and key_is_tree(key) and main.funktionen.opaaxt.spuert(player_name):  # Update 163: Opas Axt Stufe 5 findet sie von selbst
 			crit = true
 			hit.position = weak_pos
@@ -1312,7 +1634,7 @@ func _local_chop(delta: float) -> void:
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 			return
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
-		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
+		if key.begins_with("t") and not crit and not perfect and not mob and not weiter and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
 			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
@@ -1327,6 +1649,10 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("i"):
 			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("k"):
+			main.funktionen.kopfhoehle.req_hack.rpc_id(1, int(key.substr(1)))
+		elif key.begins_with("h"):
+			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
@@ -1486,17 +1812,21 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 		return  # niemand darf fremde Figuren bewegen
 	if not p.is_finite() or not is_finite(y):
 		return
+	if schlaeft():
+		idle_kind = ""
+	stille = 0.0
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
 	schleicht = fx & 4 != 0
 	reittier = REITTIERE[mini(fx >> 3 & 3, REITTIERE.size() - 1)]
 	rutsch_t = 1.0 if fx & 32 != 0 else 0.0
+	kippen(fx & 64 != 0)
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+	if pname != roh_name and not has_meta("getauft"):  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
 		roh_name = pname
-		player_name = main.SPEICHER.spieler_name(pname)
+		player_name = main.SPRACHE.person(main.SPEICHER.spieler_name(pname))
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
 		main.einladen.merken(player_name, main.einladen.ziel)
 		main.einladen.ziel = ""
@@ -1525,7 +1855,12 @@ func _transport_visuals() -> void:
 
 
 func ritt_y() -> float:
-	return RITT_Y[reittier] if riding else 0.0
+	return RITT_Y[reittier] - main.funktionen.kapimehr.tief(self) if riding else 0.0  # Update 216: im Teich taucht es ein
+
+
+## Höhe der Figur: auf dem Reittier sitzt der Po bei jedem Körperbau auf dem Sattel
+func grund_y() -> float:
+	return ritt_y() + sitz_y if riding else 0.0
 
 
 ## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)
@@ -1548,7 +1883,7 @@ func toggle_ride() -> void:
 		return  # Update 165: als Affe oder winzig reitet man nicht
 	if riding:
 		riding = false
-		pivot.position.y = 1.65 if first_person else 2.0
+		pivot.position.y = auge_y()
 		main.play_sfx("pop", null, -4.0, 0.9)
 		return
 	var da := meine_reittiere()
@@ -1563,7 +1898,7 @@ func aufsitzen(was: String) -> void:
 		return
 	reittier = was
 	riding = true
-	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	pivot.position.y = auge_y() + ritt_y()
 	main.play_sfx("pop", null, -4.0, 0.6)
 	main.float_text(global_position + Vector3(0, 2.8, 0), {"kapi": "Hue, Kapi!", "strauss": "Festhalten!", "troedel": "Nur keine Eile."}[was], Color(1, 0.85, 0.4), 70)
 
@@ -1579,7 +1914,7 @@ func _rutschen() -> void:
 
 
 func fire_hook() -> void:
-	if auge_k < 1.0:
+	if auge_k < 1.0 or kopf:
 		return
 	if not main.has_gear("haken"):
 		main.notify_local("Den Enterhaken gibt es in der Garage (ab Zone 4).")
@@ -1591,7 +1926,7 @@ func fire_hook() -> void:
 		main.notify_local("Zu weit weg für den Haken.")
 		return
 	riding = false
-	pivot.position.y = 1.65 if first_person else 2.0
+	pivot.position.y = auge_y()
 	hook_pos = hit.position
 	hook_t = HOOK_RANGE / HOOK_SPEED + 0.4
 	hook_cd = 1.2

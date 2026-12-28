@@ -40,6 +40,7 @@ const SACHEN := {
 	"grammophon": ["Grammophon", 14, "b", "Kennt genau ein Lied. Dafür auswendig."],
 	"zuber": ["Waschzuber", 9, "b", "Die Ente war zuerst da."],
 	"fass": ["Apfelfass", 6, "b", "Der unterste Apfel ist immer der beste."],
+	"kopfbaum": ["Kopfüber-Baum", 0, "b", "Aus der Kopfüber-Höhle. Er findet, dein Haus steht falsch herum."],
 	"laeufer": ["Läufer", 5, "t", "Er läuft nicht weg."],
 	"blumen": ["Blumenteppich", 6, "t", "Muss man nie gießen."],
 	"spiegel": ["Spiegel", 7, "w", "Zeigt den besten Holzfäller im Haus."],
@@ -47,6 +48,7 @@ const SACHEN := {
 	"bild": ["Waldbild", 6, "w", "Vier Bäume. Einer fehlt schon."],
 	"garderobe": ["Garderobe", 5, "w", "Der Hut hängt hier, seit es ihn gibt."],
 	"wanduhr": ["Wanduhr", 8, "w", "Der Kuckuck ist im Museum gesucht."],
+	"goldwand": ["Plattenwand", 0, "w", "Deine Goldenen Schallplatten. Leg eine auf!"],  # nicht zu bauen, goldplatten.gd schenkt sie
 }
 
 var hand := ""                # dieses Möbel hängt gerade vor mir
@@ -74,9 +76,11 @@ func satz(k: String) -> String:
 	return str(SACHEN[k][3]) if SACHEN.has(k) else str(fk.museum.FUNDE[k.trim_prefix("f_")][1]) if k.begins_with("f_") else ""
 
 
-## Funde gibt es erst, wenn sie im Museum stehen
-func gibt_es(k: String) -> bool:
-	return not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
+## Funde gibt es erst, wenn sie im Museum stehen, den Kopfüber-Baum nur, wenn wer ihn aus der Höhle geholt hat ("" = ich)
+func gibt_es(k: String, wer := "") -> bool:
+	if k == "kopfbaum":
+		return fk.kopfhoehle.hat_baum(wer if wer != "" else fk.ich())
+	return k != "goldwand" and not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
 
 
 func icon(k: String) -> String:
@@ -84,7 +88,7 @@ func icon(k: String) -> String:
 
 
 func _mesh(k: String) -> Mesh:
-	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % GLB, info(k)[3])
+	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % ("hoehle" if k == "kopfbaum" else GLB), info(k)[3])
 
 
 func kasten(k: String) -> AABB:
@@ -144,7 +148,10 @@ func baue(k: String, n: Node3D, einfach := false) -> MeshInstance3D:
 func ort(d: Dictionary, k: String, st: int) -> Array:
 	var p: Dictionary = d.get("p", {})
 	if st >= 2 and p.has(k):
-		return ort_von(p[k], st)
+		var l: Array = p[k]
+		if k == "andenken" and l.size() == 2 and int(l[1]) == 2 and is_equal_approx(l[0], -0.4) and passt(d, k, _alt(k, st), st) == "":
+			l = _alt(k, st)  # Update 196: der feste Platz von früher war quer vor dem Fenster
+		return ort_von(l, st)
 	return main.haus.moebel_platz(k, st) if main.haus.MOEBEL.has(k) else []
 
 
@@ -167,7 +174,7 @@ func _alt(k: String, st: int) -> Array:
 	var o: Array = main.haus.moebel_platz(k, st)
 	if info(k)[4] != "w":
 		return [snappedf(o[0].x, 0.01), snappedf(o[0].z, 0.01), 0]
-	var wand: int = {"axtwand": 0, "trophaeen": 1, "andenken": 2, "zaehl": 3}[k]
+	var wand: int = {"axtwand": 0, "trophaeen": 1, "andenken": 1, "zaehl": 3}[k]
 	return [snappedf(o[0].x if wand < 2 else o[0].z, 0.01), wand]
 
 
@@ -331,14 +338,14 @@ func _verstecken() -> void:
 func drehen() -> void:
 	if hand != "" and info(hand)[4] != "w":
 		dreh = (dreh + 1) % 4
-		main.play_sfx("klack", null, -12.0, 1.3)
+		main.play_sfx("holzblock", null, -12.0, 0.8)
 
 
 func hinstellen() -> void:
 	if hand == "":
 		return
 	if grund_ != "":
-		main.play_sfx("pop", null, -4.0, 0.5)
+		main.play_sfx("holzblock", null, 0.0, 0.6)
 		main.notify_local(grund_)
 		return
 	var k := hand
@@ -349,7 +356,7 @@ func hinstellen() -> void:
 func _input(e: InputEvent) -> void:
 	if hand == "" or main.overlay_kind != "" or not main.steuert() or not main.local_player._playing() or (main.mobile and e is InputEventMouse and e.device != main.touch.GERAET):
 		return
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_R:
+	if e.is_action_pressed("drehen"):
 		drehen()
 	elif e.is_action_pressed("chop"):
 		hinstellen()
@@ -528,6 +535,19 @@ func selbsttest() -> Array:
 		var ohne: Dictionary = d.call().duplicate(true)
 		if h.stufe(nm) != 3 or not o.is_empty() and k != "ofen" and k != "bett" and passt(ohne, k, ohne.p[k], 3) != "":
 			f.append("einrichten Blockhaus %s: %s" % [k, passt(ohne, k, ohne.p[k], 3)])
+	# Update 196: das Andenken-Regal hing früher vor dem Fenster und zieht neben die Tür um, wenn dort Platz ist
+	for st in [2, 3]:
+		var voll := {}
+		for k in main.haus.MOEBEL:
+			if st >= int(main.haus.MOEBEL[k][2]):
+				voll[k] = 1
+		if passt({"m": voll}, "andenken", _alt("andenken", st), st) != "":
+			f.append("einrichten Regal %d: %s" % [st, passt({"m": voll}, "andenken", _alt("andenken", st), st)])
+		var umzug: Dictionary = {"m": {"andenken": 1, "stuhl": 1}, "p": {"andenken": [-0.4, 2.0]}}
+		var neu: bool = ort(umzug, "andenken", st) == ort_von(_alt("andenken", st), st)
+		umzug.p["stuhl"] = [-1.3, 0.3 - main.haus.INNEN[st], 0]
+		if not neu or ort(umzug, "andenken", st) != ort_von([-0.4, 2], st):
+			f.append("einrichten Regal zieht nicht richtig um (Stufe %d)" % st)
 	# jedes Möbel passt irgendwo ins leere Haus, und der Blick findet immer einen Platz im Raum
 	for k in SACHEN:
 		var frei := false

@@ -17,6 +17,7 @@ const WZ := {
 	"spritze": {"name": "Bambus-Spritze", "preis": 8000.0, "cd": 0.9, "info": "Wasserstrahl auf einen Affen (20 m). Er schüttelt sich nass und lässt das Holz fallen."},
 	"koeder": {"name": "Bananen-Köder", "preis": 3000.0, "cd": 30.0, "info": "Korb mit Bananen auslegen. 40 s lang rennen die Affen in 25 m dorthin statt zum Holz."},
 }
+const SITZ_Y := -0.46  # so tief sitzt ein Affe auf dem Boden
 const REIHE := ["topf", "spritze", "koeder"]
 const TOPF_R := 14.0
 const SPRITZE_R := 20.0
@@ -66,11 +67,12 @@ func kauf(s: int, tool: String, abstand := true) -> bool:
 	var p = main._player(s)
 	if abstand and (p == null or node == null or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 9.0):
 		return false
-	var preis: float = WZ[tool].preis * main.geld_s()
+	var preis: float = main.preis_heute(WZ[tool].preis)
 	if main.money < preis:
 		main._tell(s, "%s kostet %s. Ihr habt nur %s." % [WZ[tool].name, main.fmt(preis), main.fmt(main.money)])
 		return false
 	main.money -= preis
+	main.rueckgabe.kurz_vorher("affen", preis)
 	var a: Dictionary = main.prog.get("affen", {})
 	a[tool] = true
 	main.prog["affen"] = a
@@ -88,7 +90,7 @@ func req_kauf(tool: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
-	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool):
+	if not multiplayer.is_server() or not WZ.has(tool) or not hat(tool) or not ziel.is_finite():
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
@@ -307,7 +309,7 @@ func _wurf_korb(von: Vector3, ziel: Vector3) -> void:
 		k.global_position = von.lerp(mitte, t).lerp(mitte.lerp(ziel, t), t)
 		k.rotation.y = t * TAU, 0.0, 1.0, 0.55)
 	tw.tween_callback(func():
-		main.play_sfx("klack", ziel, -4.0, 0.7)
+		main.play_sfx("plumps", ziel, -6.0, 1.2)
 		main.chips(ziel, Color(1, 0.85, 0.2), 6)
 		k.queue_free())
 
@@ -397,13 +399,18 @@ func anim(m: Dictionary, delta: float) -> bool:
 			if not headless and fmod(a, 0.2) < delta:
 				main.chips(m.node.global_position + Vector3(0, 1.0, 0), Color(0.45, 0.7, 1.0), 4)
 		"mampf":  # sitzt bei den Bananen und futtert
-			vis.position.y = lerpf(vis.position.y, -0.12, k)
-			pa.AffeBeinL.rotation.x = -1.35
-			pa.AffeBeinR.rotation.x = -1.35
+			if a < 1.0:
+				for kv in koeder_vis:  # Gesicht zum Korb
+					var zu: Vector3 = (kv[0] as Node3D).global_position - m.node.global_position
+					if Vector2(zu.x, zu.z).length() < 2.0:
+						m.node.rotation.y = lerp_angle(m.node.rotation.y, atan2(-zu.x, -zu.z), k)
+			vis.position.y = lerpf(vis.position.y, SITZ_Y, k)
+			pa.AffeBeinL.rotation.x = 1.4
+			pa.AffeBeinR.rotation.x = 1.4
 			var e := sin(a * 7.0)
-			pa.AffeArmL.rotation = Vector3(-1.9 + e * 0.35, 0, 0.45)
-			pa.AffeArmR.rotation = Vector3(-1.9 - e * 0.35, 0, -0.45)
-			pa.AffeKopf.rotation = Vector3(0.12 + sin(a * 14.0) * 0.08, sin(a * 0.8) * 0.3, 0)
+			pa.AffeArmL.rotation = Vector3(1.4 + e * 0.4, 0, 0.45)  # abwechselnd vom Boden zum Mund
+			pa.AffeArmR.rotation = Vector3(1.4 - e * 0.4, 0, -0.45)
+			pa.AffeKopf.rotation = Vector3(-0.1 + sin(a * 14.0) * 0.08, sin(a * 0.8) * 0.3, 0)
 			pa.AffeSchwanz.rotation.y = sin(a * 5.0) * 0.9
 		"beule":  # Axt/Schwert: Kopf eiert
 			pa.AffeKopf.rotation = Vector3(sin(a * 12.0) * 0.35, 0, cos(a * 12.0) * 0.35)
@@ -422,8 +429,8 @@ func anim(m: Dictionary, delta: float) -> bool:
 			pa.AffeArmR.rotation = Vector3(-2.6 - sin(a * 26.0) * 0.4, 0, 0.3)
 		"hops":  # Keil-Armbrust: Hopser, Hände an den Po
 			vis.position.y = sin(a / DAUER.hops * PI) * 1.3
-			pa.AffeArmL.rotation = Vector3(0.9, 0, -0.35)
-			pa.AffeArmR.rotation = Vector3(0.9, 0, 0.35)
+			pa.AffeArmL.rotation = Vector3(-0.9, 0, 0.35)
+			pa.AffeArmR.rotation = Vector3(-0.9, 0, -0.35)
 			pa.AffeBeinL.rotation.x = 0.6
 			pa.AffeBeinR.rotation.x = 0.6
 		"kleb":  # Harz: klebt fest und zieht sich lang
@@ -452,6 +459,26 @@ func anim(m: Dictionary, delta: float) -> bool:
 	return true
 
 
+## Pause unterwegs: schaut sich um, kratzt sich am Kopf oder sitzt da und wippt mit den Füßen. Aufruf aus main._animate_monkey
+func rast(m: Dictionary, delta: float) -> void:
+	m["sitzt"] = float(m.get("sitzt", 0.0)) + delta
+	var a: float = m.sitzt
+	var k := minf(1.0, delta * 7.0)
+	var pa: Dictionary = m.parts
+	var art := int(m.hop) % 3 if a > 0.4 else 0  # hop zählt nur beim Laufen, also bleibt es eine Pause lang gleich
+	var sitzt := art != 0
+	var kratzt: bool = art == 1 and fmod(a, 2.6) > 1.1
+	m.vis.rotation = (m.vis.rotation as Vector3).lerp(Vector3.ZERO, k)
+	m.vis.position.y = lerpf(m.vis.position.y, SITZ_Y if sitzt else 0.0, k)
+	var fuss := sin(a * 5.0) * 0.18 if art == 2 else 0.0
+	pa.AffeBeinL.rotation.x = lerpf(pa.AffeBeinL.rotation.x, 1.4 + fuss if sitzt else 0.0, k)
+	pa.AffeBeinR.rotation.x = lerpf(pa.AffeBeinR.rotation.x, 1.4 - fuss if sitzt else 0.0, k)
+	pa.AffeArmL.rotation = (pa.AffeArmL.rotation as Vector3).lerp(Vector3(0.95 if sitzt else 0.05, 0, -0.15), k)
+	pa.AffeArmR.rotation = (pa.AffeArmR.rotation as Vector3).lerp(Vector3(2.7 + sin(a * 22.0) * 0.15, 0, -0.3) if kratzt else Vector3(0.95 if sitzt else 0.05, 0, 0.15), k)
+	pa.AffeKopf.rotation = (pa.AffeKopf.rotation as Vector3).lerp(Vector3(0, sin(a * 1.1) * 0.7 if art == 0 else 0.0, sin(a * 2.5) * 0.18 if art == 2 else (0.2 if kratzt else 0.0)), k)
+	pa.AffeSchwanz.rotation.y = sin(a * 2.2) * 0.5
+
+
 # ---------------------------------------------------------------- Bauen, Ort
 
 func bauen() -> void:
@@ -471,16 +498,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var schild := Label3D.new()
-	schild.font = main.font_bold
-	schild.text = "AFFEN-ABWEHR"
-	schild.font_size = 36
-	schild.pixel_size = 0.0045
-	schild.modulate = Color(0.35, 0.16, 0.06)
-	schild.outline_size = 0
-	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
-	schild.rotation.y = PI
-	node.add_child(schild)
 	for t in REIHE:
 		var a := Node3D.new()
 		a.position = AUSLAGE[t]
@@ -496,10 +513,6 @@ func bauen() -> void:
 		auslage[t] = a
 	if main.kurs:
 		verkaeufer = main.kurs.ausrufer_bauen(node, Vector3(0.2, 0, 0.95), 0.0)
-	if not headless:
-		var rate := 22050
-		main.sfx["scheppern"] = main._wav(main._synth_knock(rate, [620.0, 1330.0, 2210.0, 3170.0], 0.4, 0.7), rate)
-		main.sfx["spritz"] = main._wav(main._synth_step(rate, 0.45, 0.2, 0.55), rate)
 	_platz()
 
 
@@ -543,10 +556,12 @@ func _process(delta: float) -> void:
 	schaut_auf = _schaut()
 	if schaut_auf != "" or _schaut_stand():
 		_karte()
+		if not verkaeufer.is_empty():  # Update 195: die Info-Tafel lag über der Sprechblase
+			(verkaeufer.blase as Label3D).visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N and main.in_game and main.overlay_kind == "" and main.local_player:
+	if event.is_action_pressed("affensache") and main.in_game and main.overlay_kind == "" and main.local_player:
 		wechseln()
 
 
@@ -783,7 +798,7 @@ func prompt(t: Array) -> String:
 	var tool: String = t[1]
 	if hat(tool):
 		return "[E] %s in die Hand nehmen" % WZ[tool].name
-	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(WZ[tool].preis * main.geld_s())]
+	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(main.preis_heute(WZ[tool].preis))]
 
 
 func use(t: Array) -> void:
@@ -802,10 +817,10 @@ func _karte() -> void:
 	var s := "[b]Affen-Schreck[/b]  ·  tut keinem Affen weh"
 	if schaut_auf != "":
 		var w: Dictionary = WZ[schaut_auf]
-		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(w.preis * main.geld_s()), w.info]
+		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(main.preis_heute(w.preis)), w.info]
 	else:
 		for t in REIHE:
-			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis * main.geld_s())]
+			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(main.preis_heute(WZ[t].preis))]
 	s += "\n[color=#6b4a1e][N] wechselt, Rechtsklick benutzt.[/color]"
 	main.stationen.fremd = [node.global_transform * Vector3(-1.9, 2.0, 0), main.icon_tex("affe"), s]
 
@@ -819,9 +834,9 @@ func _satz() -> String:
 		return ["Na? Zittern die Affen schon?", "Nachschub Bananen? Die wachsen hier überall!", "Klong macht der Topf, weg sind die Affen!"].pick_random()
 	match str(fehlt.pick_random()):
 		"topf":
-			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(WZ.topf.preis * main.geld_s())
+			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(main.preis_heute(WZ.topf.preis))
 		"spritze":
-			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(WZ.spritze.preis * main.geld_s())
+			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(main.preis_heute(WZ.spritze.preis))
 	return "Bananen-Köder! Affen lieben Bananen mehr als Holz!"
 
 

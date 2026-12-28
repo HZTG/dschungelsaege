@@ -9,6 +9,7 @@ extends Node
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
 ## - bahn.gd       Update 172: Waldbahn, Schienen legen, Zug, Kohle, Bahnhöfe
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
+## - megawelt.gd   megawelt186: der Mega-Baum durchs ganze Spiel (Horizont, fünf Wurzeln, Blätter im Camp)
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
 var main: Node
@@ -25,9 +26,19 @@ var bahn: Node                 # Update 172: Waldbahn
 var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
+var megawelt: Node             # megawelt186
+var blick: Node                 # Runde 209: wegblick.gd (Blickfang am Wegrand, Zone 21 bis 25)
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In Zone 3 steht Klapper-Klaus zwischen den Farnen. Spielt ihr sein Lied auf den Rippen, dann tanzt er.",
+	"Tipp: Im Bananenschiff in Zone 5 geben alle zusammen Schwung. Drückt genau dann, wenn ihr ganz unten seid.",
+	"Tipp: In Zone 6 hängt ein Schiff in den Bäumen. Vorne steht eine Kanone, und du passt genau hinein.",
+	"Tipp: Der Riese am Horizont ist der Mega-Baum. Mit jedem Kapitel seht ihr ihn besser, und nachts glimmt sein Harz.",
+	"Tipp: In den Zonen 2, 7, 12, 17 und 22 kommt eine Riesenwurzel aus der Erde. In jeder steckt ein Herzsplitter.",
+	"Tipp: Findest du einen alten Pfosten mit Schnitzereien, dann zeigt er dir auch den Weg zur Riesenwurzel.",
+	"Tipp: Am Ableger auf dem Lagerfeuer-Platz siehst du, wie viele Herzsplitter ihr schon habt.",
+	"Tipp: Der Wurzelturm in Zone 22 ist dunkel. Zu zweit geht es schneller: Jeder trägt ein eigenes Licht.",
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
 	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
 	"Tipp: Zieht die große Kuckucksuhr in Zone 12 zusammen auf. Dann stellt euch auf die Scheibe und fahrt mit den Holzfällern im Kreis.",
@@ -35,6 +46,9 @@ const TIPPS := [
 	"Tipp: Schlagt im Mondtheater in Zone 19 den Gong. Auf der Bühne spielt euer eigener Schatten mit, und die Axt zählt auch.",
 	"Tipp: In der Funkel-Grotte in Zone 18 drehst du drei Prismen, bis das Licht das Herz trifft. Jeden Tag stehen sie neu.",
 	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
+	"Tipp: In Zone 15 sitzt Kalle, das größte Chamäleon der Welt. Stellt euch auf die bunten Steine, dann nimmt er eure Farben an.",
+	"Tipp: Rennt in Zone 18 im Laufrad, dann schlägt der Holzvogel mit den Flügeln. Der Wind aus dem Kessel hebt euch hoch.",
+	"Tipp: In Zone 24 hängt Hampelmann Hannes. Zieht an den Seilen, bis er so aussieht wie der kleine Hannes auf der Tafel.",
 	"Tipp: Alle vier Tage legt eine Schildkröte mit einem Dorf auf dem Panzer am Dschungel-Dorf an. Abends schwimmt sie weiter.",
 	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
 	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
@@ -78,6 +92,7 @@ const TIPPS := [
 
 
 func _ready() -> void:
+	megawelt = _teil("res://megawelt.gd", "Megawelt")
 	posten = _teil("res://posten.gd", "Posten")
 	ww = _teil("res://wegweiser.gd", "Wegweiser")
 	klima = _teil("res://klima.gd", "Klima")
@@ -93,6 +108,7 @@ func _ready() -> void:
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 	neu = _teil("res://waldneu.gd", "Waldneu")
+	blick = _teil("res://wegblick.gd", "Wegblick")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -109,7 +125,6 @@ func bauen() -> void:
 	ww.bauen()
 	klima.bauen()
 	karawane.bauen()
-	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
 	bahn.bauen()
@@ -196,6 +211,8 @@ func selbsttest() -> Array:
 	f.append_array(neu.selbsttest())
 	f.append_array(himmel.selbsttest())
 	f.append_array(verborgen.selbsttest())
+	f.append_array(megawelt.selbsttest())
+	f.append_array(blick.selbsttest())
 	main.prog = sicher
 	return f
 
@@ -214,7 +231,6 @@ func check() -> void:
 	posten.zonen_bauen()
 	ww.zeigen()
 	await get_tree().create_timer(1.0).timeout
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var n := 0
 	for k in posten.knoten:
 		var nd: Node3D = posten.knoten[k].node
@@ -237,9 +253,11 @@ func check() -> void:
 	var kn: Node3D = karawane.node
 	karawane.zeit_force = 0.5
 	await get_tree().create_timer(0.5).timeout
-	for z in main.stationen._treffer(kn, alle, karawane.PLATZ):
-		print("U122CHECK karawane ", z.get_path(), " ", z.global_position)
-		n += 1
+	karawane._warten(karawane.phase())
+	for z in await load("res://campcheck.gd").pruef(main):  # Modell gegen Modell. Die große Kiste vorher fand vor allem ihr eigenes Schild
+		if "Kara" in z:
+			print("U122CHECK karawane ", z)
+			n += 1
 	for t in main.t_pos.size():
 		if main.t_state[t] == 0 and main.t_pos[t].distance_to(Vector2(kn.global_position.x, kn.global_position.z)) - main.tree_r(t) < 8.5:
 			print("U122CHECK karawane baum ", main.t_pos[t])

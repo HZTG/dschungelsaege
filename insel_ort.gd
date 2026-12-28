@@ -31,7 +31,7 @@ const ZIELE := [
 	["feuer", 1, "Bau eine Feuerstelle", "Du brauchst 8 Scheite von den Bäumen hier."],
 	["tanz", 1, "Tanz vor den Pinguinen", "Sie machen alles nach, was du tust."],
 	["licht", 3, "Bring drei Riesentannen zum Leuchten", "Hack dagegen, dann gehen die Lichter an."],
-	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß im Osten ins Wasser."],
+	["funde", 3, "Hol 3 Fundstücke aus dem Wrack", "Spring beim Floß ins Wasser."],
 	["feuer", 3, "Lass alle drei Feuer brennen", "Jedes Feuer macht euch stärker."],
 	["funde", 8, "Hol alle 8 Fundstücke", "Eine bessere Luftpumpe hilft dir beim Tauchen."],
 ]
@@ -41,7 +41,7 @@ const FIETE_SAGT := [
 	"Holz hast du. Jetzt mach mal ein Feuer an. An warmen Händen klebt die Axt nicht fest.",
 	"Siehst du die Pinguine? Die machen alles nach. Tanz ihnen doch mal was vor!",
 	"In den Riesentannen hängen alte Lichter. Opa und ich haben sie aufgehängt. Hau mal kräftig dagegen!",
-	"Im Osten liegt mein altes Schiff. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
+	"Beim Floß liegt mein altes Schiff unter Wasser. Ja, ich war der Kapitän. Nein, ich will nicht darüber reden.",
 	"Drei Feuer, dann ist es hier so gemütlich wie bei Opa am Lagerfeuer.",
 	"Da unten liegt noch mehr. Auch Opas Taschenuhr. Die sucht er seit vierzig Jahren!",
 	"Alles gefunden! Pip kommt mit euch nach Hause. Er passt jetzt auf euer Schiff auf. Grüß mir den alten Brummbär!",
@@ -338,6 +338,7 @@ func _feuer_bauen(i: int) -> void:
 		insel.kiste(Vector3(1.8, 0.5, 0.5), Vector3(cos(a), 0, sin(a)) * 2.5 + Vector3(0, 0.25, 0), n, -a + PI / 2.0)
 	feuer.append({"n": n, "holz": t.call("FeuerHolz", n), "flamme": t.call("Feuer", n, Vector3.ZERO, 0.0, 1.0, false), "licht": _licht(Vector3(0, 1.4, 0), Color(1.0, 0.6, 0.25), 11.0, 3.0, n),
 		"rauch": insel.d.spaet.dinge.values()[0].staub(Vector3(0, 1.4, 0), Color(1.0, 0.7, 0.3), 10, 1.4, Vector3(0, 2.2, 0), 0.25, 0.07, 0.0, n)})
+	main.eigenklang.dauer("l_feuer", feuer.back().flamme, Vector3(0, 0.6, 0), -5.0)
 
 
 ## Für die Überfahrt: so sieht die Insel von weitem aus
@@ -815,7 +816,7 @@ func req(was: String, i: int) -> void:
 			if i < 0 or i >= FEUER.size() or int(da.feuer[i]) == 1 or p.global_position.distance_to(M + FEUER[i]) > 7.0:
 				return
 			if int(da.scheit) < FEUER_KOST:
-				main._tell(s, tr("Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [FEUER_KOST, int(da.scheit)]))
+				main._tell(s, "Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [FEUER_KOST, int(da.scheit)])
 				return
 			da.scheit = int(da.scheit) - FEUER_KOST
 			da.feuer[i] = 1
@@ -831,7 +832,7 @@ func req(was: String, i: int) -> void:
 func feuer_fx(i: int) -> void:
 	if headless or node == null:
 		return
-	main.play_sfx("zisch", M + FEUER[i], 2.0, 0.8)
+	main.play_sfx("feuerzeug", M + FEUER[i], 6.0, 0.9)
 	main.chips(M + FEUER[i] + Vector3(0, 0.8, 0), Color(1, 0.6, 0.2), 20)
 	zeigen()
 

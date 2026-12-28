@@ -22,9 +22,10 @@ const LADE_TIPPS := [
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
 	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
-	"Ganz im Norden wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Ganz am Ende vom Waldweg wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+	"Bleib im Schwung: Je länger du hackst, desto wilder wird die Waldmusik.",
+	"Triff genau im Takt, dann klingt der ganze Baum. Jedes Holz klingt anders.",
 ]
-const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
 
 
@@ -197,22 +198,24 @@ func schmiede_vorschau() -> void:
 
 
 ## Pausenmenue: deine Figur dreht sich
-func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
+func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0, px := Vector2(260, 180)) -> void:
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
-	copy.transform = Transform3D.IDENTITY
+	copy.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * float(main.local_player.bau.g)), Vector3.ZERO)  # zuerst das Gesicht, die Kamera steht hinter dem Rücken
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(260, 180), ausschnitt, 1.5, hoehe)
+	var c := preview(parent, root, px, ausschnitt, 1.5, hoehe)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 # ---------------------------------------------------------------- Ladebild
 
-const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
-const LADE_MAX_MS := 2500
+const LADE_RUHIG := 8        # so viele flüssige Bilder hintereinander, dann ist die Welt da
+const LADE_MAX_MS := 20000    # dann geht es auf jeden Fall los
+const LADE_MAX_HANDY := 60000 # Runde 201: ein Handy rechnet fünfmal so lange. Wird die Welt nicht fertig, ruckelt es danach minutenlang
+const LADE_TEST_MS := 2500   # Testläufe und Kontrollbilder zählen ihre Sekunden ab dem Start
 
 var lade_ebene: CanvasLayer
 func ladebild() -> void:
@@ -222,67 +225,178 @@ func ladebild() -> void:
 	lade_ebene = cl
 	cl.layer = 90
 	add_child(cl)
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.07, 0.04)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(bg)
 	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)  # auf großen Bildschirmen größere Schrift
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	v.grow_vertical = Control.GROW_DIRECTION_BOTH
-	bg.add_child(v)
-	var k := randi() % LADE_TIPPS.size()
-	var tr := TextureRect.new()
-	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
-	tr.custom_minimum_size = Vector2(220, 220)
+	var bg := _titelbild(cl)
 	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
-	if foto:
+	if foto:  # wie ein Abzug auf Papier, das Titelbild dahinter etwas dunkler
+		bg.get_child(0).modulate = Color(0.72, 0.72, 0.74)
+		var hoch := get_viewport().get_visible_rect().size.y
+		var papier := PanelContainer.new()
+		papier.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
+		bg.add_child(papier)
+		var tr := TextureRect.new()
 		tr.texture = foto
-		tr.custom_minimum_size = Vector2(16, 9) * roundf(get_viewport().get_visible_rect().size.y * 0.55 / 9.0)
-	else:  # Update 167: Titelbild im ganzen Bild, die Schrift unten auf dunklem Streifen
-		tr.visible = false
-		var titel := TextureRect.new()
-		titel.texture = load("res://ui/titel.jpg")
-		titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		titel.set_anchors_preset(Control.PRESET_FULL_RECT)
-		bg.add_child(titel)
-		var streifen := ColorRect.new()
-		streifen.color = Color(0.07, 0.05, 0.03, 0.72)
-		streifen.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		streifen.offset_top = -170.0 * gr
-		bg.add_child(streifen)
-		v.move_to_front()
-		v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		v.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		v.offset_bottom = -22.0 * gr
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	v.add_child(tr)
-	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
-	t.text = "TREE'S A CROWD"
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(minf(hoch * 0.27, get_viewport().get_visible_rect().size.x * 0.15) / 9.0)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		papier.add_child(tr)
+		papier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)  # links neben dem Holzfäller
+		papier.anchor_left = 0.16
+		papier.anchor_right = 0.16
+		papier.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		papier.grow_vertical = Control.GROW_DIRECTION_BOTH
+		papier.rotation = -0.04
+	var k := randi() % LADE_TIPPS.size()
+	var v := _ladebrett(bg, gr)
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
+	if main.HANDYFORMEN.erster_start(main):
+		l.text = "Einmalige Vorbereitung: Dein Handy richtet die Grafik ein. Beim nächsten Mal geht es schneller."
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 900.0 * gr
+	l.custom_minimum_size.x = 760.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
 	if tag != "":  # Update 162: Tag 14, 326 Bäume
-		var tl: Label = main._lbl(v, 24, Color(1, 0.85, 0.3))
+		var tl: Label = main._lbl(v, roundi(22 * gr), Color(1, 0.85, 0.3))
 		tl.text = tag
 		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
+	# Update 196: der Balken läuft mit, das Bild bleibt, bis die Welt aufgeräumt ist und mehrere Bilder hintereinander flüssig kamen
+	main.guistil.balken(v, 0.0, 100.0, "", Color(1, 0.8, 0.25))
+	lade_balken = v.get_child(-1).get_child(0)
+	lade_balken.custom_minimum_size = Vector2(760, 22) * gr
 	var ab := Time.get_ticks_msec()
-	var ruhig := 0
-	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < LADE_MAX_MS:
-		var t0 := Time.get_ticks_msec()
-		await get_tree().process_frame
-		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
+	if OS.get_cmdline_user_args().is_empty() or "--ladetest" in OS.get_cmdline_user_args():
+		get_viewport().disable_3d = true  # sieht ja noch keiner, so läuft der Balken flüssig
+		while not main.in_game:  # _host fragt erst noch die Vermittlung. Klappt es nicht, nimmt lade_weg() das Bild weg
+			await _lade_bild(30.0)
+			if not is_instance_valid(cl):
+				return
+		ab = Time.get_ticks_msec()
+		main.netze.speicher_lesen()
+		for i in 3:  # Runde 203: ruhig muss es erst am Ende sein, bis dahin zählt jede Sekunde
+			await _lade_bild(45.0)
+		if not multiplayer.is_server():  # beim Gast kommt die Welt erst über die Leitung
+			await get_tree().create_timer(1.0).timeout
+		_welt_aufraeumen()
+		while not (main.netze.fertig or main.netze.aus) and Time.get_ticks_msec() - ab < (LADE_MAX_HANDY if main.mobile else LADE_MAX_MS) - 6000:
+			await _lade_bild(85.0)
+		main.perf_us = 1500
+		main.netze.eilig = false
+		get_viewport().disable_3d = false
+		if main.mobile:
+			await main.HANDYFORMEN.waermen(main)
+		await _lade_ruhig(ab, 100.0)
+	else:
+		await _lade_ruhig(ab, 100.0, LADE_TEST_MS)
 	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
 	var tw := bg.create_tween()
 	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)
+
+
+## Titelbild im ganzen Bild, oben hängt das Namensschild. Gleich gebaut wie boot.gd _startbild
+func _titelbild(cl: CanvasLayer) -> Control:
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.07, 0.04)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	for b in [[preload("res://ui/titel.jpg"), TextureRect.STRETCH_KEEP_ASPECT_COVERED], [main.startmenu.SCHILD, TextureRect.STRETCH_KEEP_ASPECT_CENTERED]]:
+		var t := TextureRect.new()
+		t.texture = b[0]
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = b[1]
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		t.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.add_child(t)
+	bg.get_child(1).anchor_top = -0.01
+	bg.get_child(1).anchor_bottom = 0.3
+	return bg
+
+
+## Holztafel unten in der Mitte
+func _ladebrett(bg: Control, gr: float) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", main.guistil.brett())
+	bg.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_top = -24.0 * gr
+	p.offset_bottom = -24.0 * gr
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", roundi(10 * gr))
+	p.add_child(v)
+	return v
+
+
+## Zurück ins Hauptmenü: die Welt wird neu gebaut, das Bild steht so lange still. Dann lieber das Titelbild als ein eingefrorenes Spiel
+func zurueckbild() -> void:
+	if headless:
+		return
+	var cl := CanvasLayer.new()
+	cl.layer = 130
+	cl.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(cl)
+	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)
+	var l: Label = main._lbl(_ladebrett(_titelbild(cl), gr), roundi(28 * gr), Color(1, 0.95, 0.85))
+	l.text = "Das Hauptmenü kommt gleich ..."
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in 3:  # erst wenn das Bild wirklich zu sehen ist
+		await get_tree().process_frame
+
+
+var lade_balken: ProgressBar
+
+
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false  # beim Laden rausgeflogen: das Menü zeichnet wieder alles
+
+
+func lade_weg() -> void:
+	if is_instance_valid(lade_ebene):
+		lade_ebene.free()
+		get_viewport().disable_3d = false
+
+
+## Ein Bild warten, der Balken rückt ein Stück auf ziel zu
+func _lade_bild(ziel: float) -> int:
+	var t0 := Time.get_ticks_msec()
+	await get_tree().process_frame
+	if is_instance_valid(lade_balken):
+		lade_balken.value = lerpf(lade_balken.value, ziel, 0.06)
+	return Time.get_ticks_msec() - t0
+
+
+## Wartet, bis LADE_RUHIG Bilder hintereinander ohne Ruckler kamen (auch ein langsames Handy wird so fertig)
+func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
+	if main.mobile and hoechstens == LADE_MAX_MS:
+		hoechstens = LADE_MAX_HANDY
+	var ruhig := 0
+	var vor := 0
+	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < hoechstens:
+		var ms := await _lade_bild(ziel)
+		ruhig = ruhig + 1 if ms < maxi(50, vor * 3 / 2) else 0
+		vor = ms
+
+
+## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
+func _welt_aufraeumen() -> void:
+	if main.mobile:  # was sonst mitten im Laufen lädt und das Bild anhält
+		for z in range(maxi(1, main.unlocked_zone - 2), mini(main.MAX_ZONE, main.unlocked_zone + 1) + 1):
+			if main.funktionen:
+				main.funktionen.zonenleute.ort(z)
+			await get_tree().process_frame
+	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else main.netze.SCHRITT_EILIG  # vor dem Warten: ein Durchgang aus dem Menü läuft sonst mit 1,5 ms je Bild zu Ende
+	while main.perf_laeuft:
+		await get_tree().process_frame
+	await main.perf_tune()
+	main.perf_us = 1500
+	await main.netze.laden(_modelle if main.mobile else Callable())
+
+
+## Handy: Modelle, die sonst mitten im Laufen laden und das Bild anhalten
+func _modelle() -> void:
+	for pfad in ["ecken198", "runden", "winter", "spezial"]:
+		main.glb_mesh("res://models/%s.glb" % pfad, "")
+		await get_tree().process_frame

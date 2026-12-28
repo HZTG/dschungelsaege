@@ -56,7 +56,7 @@ func wiese(p: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
-	if headless or natur.node == null or not main.in_game or main.plants_root == null:
+	if headless or natur.node == null or not main.in_game or main.plants_root == null or not main.plants_root.visible:
 		return
 	if not arbeit.is_empty():  # ein Block entsteht über mehrere Bilder verteilt
 		var bis := Time.get_ticks_usec() + clampi(int(delta * 80000.0), BUDGET_US, 60000)  # langsame Bilder dürfen mehr schaffen
@@ -90,11 +90,23 @@ func _process(delta: float) -> void:
 				best = d
 				wahl = k
 	if best * ch < SICHT + ch:
-		arbeit = _anfang(wahl)
+		if main.unterholz.bereit(wahl):  # Update 196: die Orte ringsum erst stückweise ausrechnen, das hielt das Bild sonst sekundenlang an
+			arbeit = _anfang(wahl)
+		else:
+			tick = 0.0
 	for k in bloecke.keys():
 		if (Vector2(k) + Vector2(0.5, 0.5)).distance_to(c) > BLOECKE + 2.5:
 			_weg(k)
 			bloecke.erase(k)
+
+
+## Ein neuer Ort steht (funktionen.pflanzen_neu): dieser Block wächst neu
+func neu(k: Vector2i) -> void:
+	if bloecke.has(k):
+		_weg(k)
+		bloecke.erase(k)
+	if arbeit.get("key") == k:
+		arbeit = {}
 
 
 func _weg(k: Vector2i) -> void:
@@ -141,6 +153,9 @@ func _anfang(key: Vector2i) -> Dictionary:
 			orte.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	for k in fk.musikanten.orte():
 		orte.append([fk.musikanten.pos(int(k)), 3.6])
+	for m in fk.module:  # Update 216: keine Blumen im Otter-Bach und an den anderen Orten im Wald
+		if m.get("wild") and m.node and m.node.visible:
+			orte.append([main._flat(m.node.position), m.radius + 0.6])
 	for o in orte:
 		if mitte.distance_to(o[0]) < float(o[1]) + ch:
 			job.weg.append([Vector2(o[0].x, o[0].z), o[1]])
@@ -199,7 +214,7 @@ func selbsttest() -> Array:
 	var k := 0
 	var vor := 0
 	for w in 24:  # rund um die Grenze von Zone 2 zu 3
-		var p: Vector3 = main._at_q(w * TAU / 24.0, main.ZR[2])
+		var p: Vector3 = main.grenze(w * TAU / 24.0, main.ZR[2])
 		var a0 := Time.get_ticks_usec()
 		var job := _anfang(Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK)))
 		vor = maxi(vor, Time.get_ticks_usec() - a0)
@@ -216,7 +231,7 @@ func selbsttest() -> Array:
 	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, us / 1000.0 / k, vor / 1000.0])
 	if n < 300:
 		f.append("wiesen zu leer %d" % n)
-	if wiese(main._at_q(0.3, main.ZR[4])):
+	if wiese(main.grenze(0.3, main.ZR[4])):
 		f.append("wiese in der hecke")
 	main.unlocked_zone = alt
 	return f

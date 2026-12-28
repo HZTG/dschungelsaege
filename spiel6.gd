@@ -166,10 +166,7 @@ func blaetter(pos: Vector3, vel: Vector3, n: int, dauer: float, farbe := Color(0
 	p.explosiveness = 0.85
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.18, 0.11)
-	var lm := StandardMaterial3D.new()
-	lm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	lm.vertex_color_use_as_albedo = true
-	qm.material = lm
+	qm.material = main.blatt_stoff()
 	p.mesh = qm
 	if farbe.a > 0.0:
 		p.color = farbe
@@ -267,7 +264,7 @@ func _matsch_spritzer(p: Vector3, n: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func set_dreck(peer: int, wert: float) -> void:
-	if multiplayer.get_remote_sender_id() != 0 and multiplayer.get_remote_sender_id() != peer:
+	if multiplayer.get_remote_sender_id() != 0 and multiplayer.get_remote_sender_id() != peer or not is_finite(wert):
 		return
 	dreck_von[peer] = clampf(wert, 0.0, 1.0)
 	if headless:

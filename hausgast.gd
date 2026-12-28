@@ -31,6 +31,7 @@ const GAESTE := {
 const SPRUCH := {
 	"hocker": "Ein Hocker! Der Stuhl hat wohl seine Lehne verloren.", "stuhl": "Der Stuhl wackelt gar nicht. Bist du sicher, dass du ihn gebaut hast?",
 	"bank": "Die Bank war mal ein Baum. Jetzt sitzen alle auf ihm herum.", "sessel": "Der Sessel sieht so weich aus. Ist er aber nicht, oder?",
+	"kopfbaum": "Der Baum hängt ja falsch herum. Oder hänge ich falsch herum?",
 	"schaukelstuhl": "Im Schaukelstuhl werde ich seekrank. Ich liebe ihn!", "sofa": "Das Sofa hat gerade gegrummelt. Oder war das mein Bauch?",
 	"pferd": "Das Schaukelpferd hat mir zugezwinkert. Ich schwöre!", "nachttisch": "Ein Nachttisch! Und wo steht der Tagtisch?",
 	"esstisch": "Der Esstisch ist ja leer! Ich hab extra nichts gegessen.", "schreibtisch": "Am Schreibtisch kann man bestimmt prima schlafen.",
@@ -47,6 +48,7 @@ const SPRUCH := {
 	"axtwand": "So viele Äxte an der Wand. Ich bin ganz brav, ja?", "trophaeen": "Hast du die Trophäen gewonnen oder nur geputzt?",
 	"andenken": "Auf dem Regal ist noch Platz. Für ein Bild von mir!", "zaehl": "So viele Bäume hast du gezählt? Ich komme immer nur bis sieben.",
 	"tisch": "Der Tisch ist klein. Da passt genau ein Keks drauf.", "teppich": "Unter dem Teppich ist eine Beule. Sie hat sich gerade bewegt.",
+	"goldwand": "Die goldenen Teller sind viel zu schade zum Essen. Ach, die machen Musik?",
 	"fund": "Das Ding da an der Wand hab ich seit Jahren gesucht!"}
 
 var b := {}                   # laufender Besuch, {} = keiner
@@ -185,7 +187,7 @@ func _wer(d: Dictionary) -> String:
 	var l: Array = GAESTE.keys().filter(func(w): return w != d.wer)
 	if main.prog.get("sk", {}).get("da", "") == "lotte":
 		l.erase("Lotte")
-	if fk.campleute.abend():
+	if fk.campleute.abend() or fk.gasthuette.unterwegs():
 		l.erase({"GastKuno": "Kuno", "GastOma": "Frieda"}.get(fk.campleute.GAESTE[fk.campleute.gast_nr()][0], ""))
 	return l.pick_random()
 

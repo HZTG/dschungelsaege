@@ -115,7 +115,7 @@ func sync() -> void:
 
 ## Kleine Belohnung fürs Team, in Stämmen der besten Zone
 func geld(n: float) -> float:
-	var m: float = n * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var m: float = n * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	main.money += m
 	main._send_team(0, "")
 	return m
@@ -406,7 +406,7 @@ func req_schlag() -> void:
 		da.schlag = 0
 		da.holz = 0
 		da.teil = int(da.teil) + 1
-		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % tr(TEILE[int(da.teil) - 1][0]))
+		main._send_team(0, "Das Schiff wächst! Fertig ist jetzt: %s." % TEILE[int(da.teil) - 1][0])
 	sync()
 	bau_fx.rpc("fertig" if int(da.schlag) == 0 else "schlag", int(da.teil))
 
@@ -436,7 +436,7 @@ func bau_fx(was: String, n: int) -> void:
 		main.chips(WERFT + Vector3(-4, 1, 5), Color(0.6, 0.4, 0.22), mini(20, 6 + n))
 		return
 	klopf_t = 0.0
-	main.play_sfx("klopf", p, 2.0, randf_range(0.85, 1.1))
+	main.play_sfx("hammer", p, -5.0, randf_range(0.85, 1.1))
 	main.chips(p, Color(0.7, 0.5, 0.3), 8)
 	if was == "fertig":
 		main.play_fanfare()
@@ -461,7 +461,9 @@ func req_los(hin: bool) -> void:
 			da = da or p.peer_id == s
 	if da:
 		if hin:
-			auf_reise = wer
+			for x in wer:  # wer schon unterwegs ist, entdeckt sie trotzdem
+				if not x in auf_reise:
+					auf_reise.append(x)
 		los.rpc(wer, hin, DAUER_KURZ if int(st("da")) == 1 else DAUER)
 
 
@@ -744,18 +746,10 @@ func fenster(kind: String, body: Node) -> void:
 	g.leiste(body, "Farbe")
 	var r: GridContainer = g.raster(body, 3)
 	for i in FARBEN.size():
-		var b: Button = g.knopf(r, FARBEN[i][0], true, func(): _waehle("farbe", i))
+		var b: Button = g.knopf(r, ("✓ " if i == int(st("farbe")) else "") + tr(FARBEN[i][0]), true, func(): _waehle("farbe", i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 46
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = FARBEN[i][1]
-		sb.set_corner_radius_all(12)
-		sb.set_content_margin_all(12)
-		sb.border_color = Color(1, 0.95, 0.7) if i == int(st("farbe")) else Color(0.2, 0.1, 0.05)
-		sb.set_border_width_all(5 if i == int(st("farbe")) else 2)
-		for z in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(z, sb)
-		b.add_theme_color_override("font_color", Color.BLACK if FARBEN[i][1].get_luminance() > 0.45 else Color.WHITE)
+		g.anmalen(b, FARBEN[i][1])
 	g.leiste(body, "Figur vorne am Bug")
 	var r2: GridContainer = g.raster(body)
 	for i in FIGUREN.size():

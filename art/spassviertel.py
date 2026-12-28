@@ -11,7 +11,7 @@ WD = mat("WoodDark", (0.44, 0.26, 0.15)); WM = mat("WoodMid", (0.72, 0.47, 0.27)
 CREME = mat("PutzCreme", (1.0, 0.92, 0.74)); STEIN = mat("StoneHell", (0.86, 0.82, 0.76)); STEIND = mat("StoneDark", (0.62, 0.6, 0.62)); EISEN = mat("MetalEisen", (0.36, 0.36, 0.42), 0.3, 0.5)
 GOLD = mat("PutzGold", (1.0, 0.76, 0.2)); SILBER = mat("PutzSilber", (0.86, 0.89, 0.95)); BRONZE = mat("PutzBronze", (0.86, 0.5, 0.26)); ROT = mat("LackRot", (0.93, 0.22, 0.2)); BLAU = mat("LackBlau", (0.22, 0.46, 0.92)); GRUEN = mat("LackGruen", (0.26, 0.7, 0.3))
 WEISS = mat("LackWeiss", (1.0, 0.97, 0.9)); SCHWARZ = mat("LackSchwarz", (0.1, 0.08, 0.1)); LAUB = mat("Leaf", (0.36, 0.74, 0.28)); PAP = mat("PaperCream", (0.98, 0.92, 0.76))
-LICHT = mat("Lichterkette", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3)); FEN = mat("WindowGlow", (1.0, 0.85, 0.5), emit=(0.7, 0.45, 0.12)); SEIL = mat("Strick", (0.86, 0.72, 0.48))
+LICHT = mat("Lichterkette", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3)); FEN = mat("WindowGlow", (1.0, 0.85, 0.5), emit=(0.7, 0.45, 0.12)); GLUT = mat("Glut", (1.0, 0.38, 0.06), emit=(0.42, 0.11, 0.01)); SEIL = mat("Strick", (0.86, 0.72, 0.48))
 teile = []
 
 
@@ -24,6 +24,8 @@ def fertig(objs, name, dirs=None):
 
 # ================================================================ Taverne "Zum Dicken Stamm": krummes Fachwerkhaus mit Riesen-Bierkrug als Eckturm
 BIER = mat("BierLicht", (1.0, 0.62, 0.08), emit=(0.45, 0.2, 0.0)); BIERH = mat("BierLichtHell", (1.0, 0.76, 0.22), emit=(0.5, 0.28, 0.02)); SCHAUM = mat("PutzSchaum", (1.0, 0.98, 0.92)); KRUG = mat("PutzKrug", (1.0, 0.86, 0.5))
+HARMLOS = bool(os.environ.get("HARMLOS"))  # HARMLOS=1 ICONS=1 python art/spassviertel.py: nur das Taverne-Bild für Steam mit Himbeer-Limo (im Spiel färbt plattform.stoff())
+if HARMLOS: BIER = mat("LimoLicht", (0.95, 0.16, 0.3), emit=(0.3, 0.04, 0.08)); BIERH = mat("LimoLichtHell", (1.0, 0.36, 0.46), emit=(0.3, 0.08, 0.12)); SCHAUM = mat("PutzLimo", (1.0, 0.5, 0.58))
 MOOSD = mat("RoofMoos", (0.4, 0.72, 0.3)); MOOSH = mat("RoofMoosHell", (0.62, 0.86, 0.36))
 t = [kasten([(0, 0), (0, 0.3), (0.1, 0.42)], 7.7, 5.9, STEIND, n=20, eck=12), kasten([(0, 0.4), (0.12, 2.85)], 7.0, 5.0, STEIN, n=20, eck=14)]
 import random
@@ -199,7 +201,7 @@ t += [dreh([(0.3, 0), (0.12, 0.2), (0.24, 0.45), (0.04, 0.95)], GOLD, 8, (0, y, 
 for x in (-2.83, 2.83):  # Banner zwischen den Säulen
     t += [rohr([(x - 0.55, 2.12, 3.5), (x + 0.55, 2.12, 3.5)], 0.045, GOLD, 5), form([(-0.42, 0), (0.42, 0), (0.42, -1.2), (0, -1.5), (-0.42, -1.2)], 0.05, (x, 2.12, 3.47), LAEUFER), form(stern(0.24), 0.08, (x, 2.14, 2.9), GOLD)]
 for s in (-1, 1):  # Leuchtschalen neben der Treppe
-    t += [dreh([(0.24, 0), (0.12, 0.2), (0.1, 0.6), (0.34, 0.85), (0.36, 0.92)], GOLD, 8, (s * 1.8, 2.72, 0)), ico(0.2, (s * 1.8, 2.72, 1.0), LICHT, 1, (1, 1, 1.3))]
+    t += [dreh([(0.24, 0), (0.12, 0.2), (0.1, 0.6), (0.34, 0.85), (0.36, 0.92)], GOLD, 8, (s * 1.8, 2.72, 0)), ico(0.3, (s * 1.8, 2.72, 0.86), GLUT, 1, (1, 1, 0.45))]  # die Flammen sind Teilchen (ruhm.gd)
 for i in range(6):  # Sockel der Rekorde
     x = 3.0 - i * 1.2
     t += [dreh([(0.44, 0.32), (0.44, 0.42), (0.32, 0.5), (0.3, 1.1), (0.44, 1.24), (0.44, 1.34)], lambda q, k: GOLD if q in (0, 3, 4) else MARMD, 10, (x, -1.45, 0)), box((0.62, 0.12, 0.4), (x, -1.165, 0.86), GOLD, 0.02), box((1.06, 0.05, 0.74), (x, -1.99, 2.62), NACHT, 0.02), box((0.98, 0.04, 0.66), (x, -1.95, 2.62), PAP)]
@@ -351,11 +353,12 @@ for x, z in ((-2.5, 4.35), (1.9, 4.45)):  # Noten
     t += [ico(0.17, (x, 0, z), TUERK, 1, (1.2, 0.6, 0.9)), rohr([(x + 0.16, 0, z), (x + 0.16, 0, z + 0.7), (x + 0.42, 0, z + 0.5)], 0.045, TUERK, 5)]
 fertig(t, "BandBogen")
 
-export(os.path.join(D, "..", "models", "spassviertel.glb"), teile)
+if not HARMLOS: export(os.path.join(D, "..", "models", "spassviertel.glb"), teile)
 print("Summe", sum(dreiecke(o) for o in teile))
 if os.environ.get("ICONS"):  # Karten-Bilder der Gebäude
     n = {o.name: o for o in teile}; I = os.path.join(D, "..", "icons")
     for o in teile: o.hide_render = False
     n["Taverne"].location = (0, -4, 0); n["TavRiesenkrug"].location = (3.0, 1.05, 0)
-    render_icon(os.path.join(I, "pc_taverne.png"), [n["Taverne"], n["TavRiesenkrug"]], 128, cam_dir=(0.8, 1.7, 0.5))
+    render_icon(os.path.join(I, "harmlos" if HARMLOS else "", "pc_taverne.png"), [n["Taverne"], n["TavRiesenkrug"]], 128, cam_dir=(0.8, 1.7, 0.5))
+    if HARMLOS: sys.exit()
     render_icon(os.path.join(I, "st_trophaeen.png"), [n["Trophaeen"]], 128, cam_dir=(0.6, 1.7, 0.5))

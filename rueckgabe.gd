@@ -39,6 +39,56 @@ func merken(sender: int, k: String, preis: float, karten := false) -> void:
 	anbieten.rpc_id(sender, EINFACH.get(k, "") if EINFACH.has(k) else str(main.UPGRADES[k.trim_prefix(KARTE)][1]), DAUER)
 
 
+# ---------------------------------------------------------------- Neue Zone: billiger geworden
+
+## Update 197 (Adrian: "Kaufst du etwas kurz vor einer neuen Zone, kostet es danach nur noch ein Drittel"): was in den letzten Minuten
+## gekauft wurde und mit der neuen Zone billiger wird, davon kommt der Unterschied zurück. Genau so viel hätte Warten gespart, nie mehr.
+const KURZ_VOR := 900.0
+const FEST := ["zone", "kapi", "gleiter", "haken"]   # deren Preis bleibt in jeder Zone gleich, Fähigkeiten auch
+var frisch: Array = []     # Host: [Sache, um so viel wird es billiger, Zeitpunkt]
+var uhr := 0.0
+
+
+## Host: preis ist bezahlt, danach ist der Preis für dasselbe in der nächsten Zone (-1 = sinkt wie das Geld)
+func kurz_vorher(k: String, preis: float, danach := -1.0) -> void:
+	if k in FEST or k.begins_with("ab_") or main.unlocked_zone >= main.MAX_ZONE:
+		return
+	var gespart: float = preis - (danach if danach >= 0.0 else preis * main.geld_s(main.unlocked_zone + 1) / main.geld_s())
+	if gespart > 0.0:
+		frisch.append([k, gespart, uhr])
+
+
+## Host: für den Spielstand, statt des Zeitpunkts steht dort, wie lange es her ist
+func stand() -> Array:
+	return frisch.map(func(e): return [e[0], e[1], uhr - float(e[2])])
+
+
+func laden(st) -> void:
+	frisch = (st as Array).map(func(e): return [str(e[0]), float(e[1]), uhr - float(e[2])]) if st is Array else []
+
+
+## Was eine Karte im eigenen Baum eine Zone weiter kostet (manche haben einen Mindestpreis)
+func karte_danach(k: String) -> float:
+	main.unlocked_zone += 1
+	var p: float = main.upg_price(k)
+	main.unlocked_zone -= 1
+	return p
+
+
+## Host: die Hecke ist gerade aufgegangen
+func neue_zone() -> void:
+	var g := 0.0
+	for e in frisch:
+		if uhr - float(e[2]) <= KURZ_VOR:
+			g += float(e[1])
+	frisch = []
+	if g < 1.0:
+		return
+	main.money += g
+	main.tracked_money += g  # zurückgegeben, nicht verdient
+	main._send_team(0, "In Zone %d ist vieles billiger. Für eure letzten Einkäufe bekommt ihr %s Geld zurück." % [main.unlocked_zone, main.fmt(g)])
+
+
 func erlaubt() -> bool:
 	if kauf.is_empty() or Time.get_ticks_msec() > int(kauf.bis):
 		return false
@@ -79,6 +129,10 @@ func req_zurueck() -> void:
 			if int(von.get(k, 0)) > 0:
 				von[k] = int(von[k]) - 1
 	gesperrt[kauf.k] = Time.get_ticks_msec() + PAUSE_MS
+	for i in range(frisch.size() - 1, -1, -1):
+		if frisch[i][0] == kauf.k:
+			frisch.remove_at(i)
+			break
 	kauf = {}
 	main.sync_prog.rpc(main.prog)
 	main._tell(s, "Zurückgegeben. Dein Geld ist wieder da.")
@@ -102,6 +156,7 @@ func weg() -> void:
 
 
 func _process(delta: float) -> void:
+	uhr += delta
 	if not kauf.is_empty() and multiplayer.has_multiplayer_peer() and multiplayer.is_server() and not erlaubt():
 		var von: int = kauf.von
 		kauf = {}
@@ -129,8 +184,8 @@ func _bauen() -> void:
 	if main.mobile:  # links läuft der Daumen
 		knopf.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		knopf.offset_left = -90
-		knopf.offset_top = 215
-		knopf.offset_bottom = 265
+		knopf.offset_top = 262  # unter der Sprechblase der Fee
+		knopf.offset_bottom = 312
 	knopf.pressed.connect(func(): req_zurueck.rpc_id(1))
 	main.ui_root.add_child(knopf)
 
@@ -147,6 +202,7 @@ func selbsttest() -> Array:
 	var f := []
 	var m = main
 	var alt := [m.money, m.bag_level, m.prog.get("upg", {}).duplicate(true), m.prog.get("xp", 0.0), m.carry.duplicate(), m.prog.get("upg_von", {}).duplicate(true)]
+	var muehle_alt: int = m.mill_level
 	m.carry = {}
 	gesperrt = {}
 	m.bag_level = 0
@@ -200,6 +256,35 @@ func selbsttest() -> Array:
 	if m.papagei_lvl() != 2 or m.u("papagei") != int(alt[2].get("papagei", 0)):
 		f.append("rueckgabe: Karte und Papagei verwechselt")
 	m.prog["papagei"] = paco
+	# Kurz vor der neuen Zone kaufen kostet genau so viel wie warten
+	var zone_alt: int = m.unlocked_zone
+	var frisch_alt := frisch
+	for z in [1, 3, 8, 14]:
+		m.unlocked_zone = z
+		for was in ["bag", "mill", "schaerfe", "taschen"]:
+			frisch = []
+			m.bag_level = 0
+			m.mill_level = 0
+			m.prog.upg = {}
+			m.money = 1.0e12
+			var kosten := func(): return m.bag_price() if was == "bag" else (m.mill_price() if was == "mill" else m.upg_price(was))
+			var teuer: float = kosten.call()
+			m.unlocked_zone = z + 1
+			var warten: float = kosten.call()
+			m.unlocked_zone = z
+			if was in ["bag", "mill"]:
+				m.req_buy(was)
+			else:
+				m.req_upg(was)
+			laden(JSON.parse_string(JSON.stringify(stand())))  # dazwischen beendet und neu gestartet
+			m.unlocked_zone = z + 1
+			neue_zone()
+			neue_zone()  # zweimal gibt nichts extra
+			if teuer > 1.0 and (1.0e12 - m.money > warten + 1.0 or 1.0e12 - m.money < warten - 1.0):
+				f.append("rueckgabe: %s kurz vor Zone %d kostet %.0f, warten %.0f" % [was, z + 1, 1.0e12 - m.money, warten])
+	m.unlocked_zone = zone_alt
+	frisch = frisch_alt
+	m.mill_level = muehle_alt
 	m.money = alt[0]
 	m.bag_level = alt[1]
 	m.prog.upg = alt[2]

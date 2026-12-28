@@ -1,25 +1,49 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 181  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 213  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))  # komfort.gd legt es wieder an: startet das Spiel damit nicht, gilt beim nächsten Mal wieder das normale Zeichnen
 	var pck := "user://update.pck"
 	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
 	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.
 	var probe := OS.has_feature("probe") or OS.get_cmdline_user_args().has("--probe")
+	probe = probe or OS.has_feature("steam") or OS.get_cmdline_user_args().has("--steam")  # Steam lädt Updates selbst (wie plattform.steam)
 	if not probe:
 		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
+	# Zweimal hintereinander kam das Spiel mit diesem Update nicht bis ins Menü (main._ready löscht den Zähler):
+	# dann ohne. Das Menü holt sich danach das nächste, sonst ginge das Spiel nie wieder auf.
+	var zaehler := "user://update_start.txt"
+	var mal := int(FileAccess.get_file_as_string(zaehler)) if FileAccess.file_exists(zaehler) else 0
+	if not probe and mal >= 2 and FileAccess.file_exists(pck):
+		_update_weg(pck, ver)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(zaehler))
 	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
+		var f := FileAccess.open(zaehler, FileAccess.WRITE)
+		if f:
+			f.store_string(str(mal + 1))
+			f.close()
 		if not ProjectSettings.load_resource_pack(pck, true):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
+			_update_weg(pck, ver)  # kaputtes Update: ohne starten
 	await _vollbild()
 	_startbild()
 	await get_tree().process_frame
 	await get_tree().process_frame  # erst wenn das Bild wirklich da ist: das Laden danach hält das Spiel an
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+
+
+## Update 196: ist die Datei heil und startet trotzdem nicht, merkt sich main._check_update die Nummer. Sonst lädt das Menü sofort
+## dieselbe wieder und startet neu, ohne Ende. Ist nur die Datei beschädigt, hilft neues Laden: dann merkt es sich nichts.
+func _update_weg(pck: String, ver: int) -> void:
+	if load("res://updatepruef.gd").pck_ok(pck):
+		var f := FileAccess.open("user://update_kaputt.txt", FileAccess.WRITE)
+		if f:
+			f.store_string(str(ver))
+			f.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))
 
 
 ## Am PC im Fenster starten; Vollbild nur, wer es in den Einstellungen gewählt hat
@@ -29,7 +53,8 @@ func _vollbild() -> void:
 	var cf := ConfigFile.new()
 	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
 	var bs = load("res://bildschirm.gd")
-	bs.setzen(bs.vollbild_gewollt(cf))
+	var fenster = cf.get_value("einstellungen", "fenster", [])
+	bs.setzen(bs.vollbild_gewollt(cf), fenster if fenster is Array else [])
 	for i in 5:  # das Laden danach hält das Spiel an: vorher muss die neue Größe überall angekommen sein
 		await get_tree().process_frame
 
@@ -42,7 +67,15 @@ func _startbild() -> void:
 	add_child(bg)
 	titelbild(bg)
 	var hoch := get_viewport().get_visible_rect().size.y
-	for z in [["TREE'S A CROWD", 0.1, Color(1, 0.85, 0.3), -0.41], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.44]]:
+	var schild := TextureRect.new()  # Runde 212: das geschnitzte Namensschild hängt oben in der Mitte (wie menues.gd _titelbild)
+	schild.texture = load("res://ui/menue_schild.png")
+	schild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	schild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	schild.set_anchors_preset(Control.PRESET_FULL_RECT)
+	schild.anchor_top = -0.01
+	schild.anchor_bottom = 0.3
+	bg.add_child(schild)
+	for z in [["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.44]]:
 		var l := Label.new()
 		l.text = z[0]
 		l.add_theme_font_override("font", load("res://fonts/Fredoka-Bold.ttf"))

@@ -136,7 +136,7 @@ func _klaenge() -> void:
 ## Ein Ton je Instrument (G4), die anderen sieben liegen höchstens eine Quinte daneben
 static func _welle(i: int) -> AudioStreamWAV:
 	var rate := 22050
-	var f := roundf(440.0 * pow(2.0, (NOTEN[4] - 69) / 12.0))
+	var f := roundf(440.0 * pow(2.0, (67 - 69) / 12.0))
 	var halten := i in [1, 2, ORGEL]
 	var n := int(rate * (1.4 if halten else (1.0 if i == 0 else 0.38)))
 	var b := PackedByteArray()
@@ -317,7 +317,6 @@ func _leiste_bauen() -> void:
 	leiste.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	leiste.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	leiste.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	leiste.offset_bottom = -120.0
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.ui_root.add_child(leiste)
 	var v := VBoxContainer.new()
@@ -624,6 +623,8 @@ func _ich_tick() -> void:
 		weglegen()
 		return
 	leiste.visible = main.overlay_kind == ""
+	# schmales Handy, Tablet: über Joystick und [Weglegen]
+	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
 	if auf:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		if s != auf_schlag:
@@ -671,6 +672,9 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
 			var g := Time.get_ticks_msec() * 0.012 + k
 			f.k.position.y = absf(sin(g)) * 0.12
+			if f.has("bein_l"):
+				f.bein_l.rotation.x = -sin(g) * 0.7
+				f.bein_r.rotation.x = sin(g) * 0.7
 			f.arm_l.rotation = Vector3(sin(g) * 0.7, 0, 0)
 			f.arm_r.rotation = Vector3(-sin(g) * 0.7, 0, 0)
 			f.k.rotation = Vector3.ZERO
@@ -691,6 +695,9 @@ func _schritt(f: Dictionary, k: int, p: float, delta: float) -> void:
 	var l := 0.4
 	var r := 0.4
 	f.k.rotation = Vector3.ZERO
+	if f.has("bein_l"):
+		f.bein_l.rotation.x = 0.0
+		f.bein_r.rotation.x = 0.0
 	match (k + int(p / 16.0)) % 4:
 		0:
 			f.k.position.y = hop * 0.28
@@ -823,8 +830,9 @@ func arme(p: Node) -> bool:
 			r = c + Vector3(0.3, -0.1, 0)
 			for q in alt.get_child_count():
 				(alt.get_child(q) as Node3D).position.y = 0.06 + (0.16 * stoss if q == k / 2 else 0.0)
-	p.arm_l.quaternion = Quaternion(Vector3.DOWN, (l - p.arm_l.position).normalized())
-	p.arm_r.quaternion = Quaternion(Vector3.DOWN, (r - p.arm_r.position).normalized())
+	alt.position = Vector3(0, 1.0, -0.42) + p.vorn
+	p.arm_zu(p.arm_l, l)
+	p.arm_zu(p.arm_r, r)
 	return true
 
 
@@ -1001,7 +1009,7 @@ func posen() -> void:
 	ma.shot_posen.append(["m_tanz", func():
 		tanz_n = 8
 		set_process(true)
-		ma.wish_song("Drunken Sailor", ma.juke.text_notes(ma.juke.SONGS[4].n, 150.0))
+		ma.wish_song(ma.juke.SONGS[4].t, ma.juke.text_notes(ma.juke.SONGS[4].n, ma.juke.SONGS[4].bpm))
 		kombo[1] = [30, Time.get_ticks_msec() + 60000]
 		ma._pose(feuer + Vector3(-3.4, 0.2, -7.5), feuer + TANZ + Vector3(0, 0.8, 0), -0.12)
 		await get_tree().create_timer(9.0).timeout])

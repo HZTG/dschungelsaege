@@ -30,11 +30,14 @@ var mass := Vector2.ZERO # Größe des Fensters, wenn alles fertig umgebrochen i
 var misst := 0           # so viele Bilder nach dem Neuaufbau gilt noch die alte Größe
 var pop := 1.0           # Aufklapp-Animation
 var wahl := {}           # Fenster (und Ast) -> id der großen Karte
+var geld_lbl: Label      # Team-Geld im Kopf, läuft zwischen zwei Neubauten mit (fenstertakt.gd)
 var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
 var schrift_fein := 0.0
+const KNOPF := 96.0      # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben gut 7,5 mm
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
+const BREIT_HANDY := 880.0  # Handy quer: Platz ist da, so passt größere Schrift in die sieben Reiter
 
 
 func hat(kind: String) -> bool:
@@ -55,7 +58,7 @@ func oeffnen(kind: String, wo: Vector3) -> void:
 	var tw := panel.create_tween().set_parallel()
 	tw.tween_property(self, "pop", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(panel, "modulate:a", 1.0, 0.14)
-	main.play_sfx("pop", null, -6.0, 0.75)
+	main.play_sfx("papier", null, -2.0, 0.8)
 
 
 ## Wo das Fenster hängt: am eigenen Baum, sonst an der Station; von weit weg geöffnet: vor dem Spieler
@@ -109,12 +112,13 @@ func _bauen() -> void:
 	schrift_fett = _scharf(main.font_bold)
 	var th: Theme = main.guistil.stil_theme().duplicate()  # Knöpfe wie in den anderen Holz-Fenstern
 	th.default_font = schrift
-	th.set_font("font", "Button", schrift_fett)
+	for typ in main.guistil.KNOPF_ARTEN:
+		th.set_font("font", typ, schrift_fett)
 	panel.theme = th
 	panel.add_theme_stylebox_override("panel", main.guistil.brett())
 	main.ui_root.add_child(panel)
 	inhalt = VBoxContainer.new()
-	inhalt.add_theme_constant_override("separation", 10)
+	inhalt.add_theme_constant_override("separation", 6 if main.mobile else 10)
 	panel.add_child(inhalt)
 
 
@@ -138,7 +142,7 @@ func _faden() -> void:
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	if cam == null or cam.is_position_behind(anker):
 		return
-	var sp: Vector2 = cam.unproject_position(anker) / main.get_window().content_scale_factor
+	var sp: Vector2 = cam.unproject_position(anker) - main.ui_root.global_position
 	var r := Rect2(panel.position, panel.size * panel.scale)
 	var von := Vector2(r.position.x if sp.x < r.get_center().x else r.end.x, clampf(sp.y, r.position.y + 30.0, r.end.y - 30.0))
 	linie.draw_line(von, sp, Color(0.22, 0.12, 0.05), 6.0, true)
@@ -174,7 +178,7 @@ func _folgen(delta: float) -> void:
 		misst -= 1
 	else:
 		mass = panel.size
-	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
+	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 86 if main.mobile else 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
 	var gr: float = main.menu_s() * main.ui_root.size.y / 720.0  # auf jedem Bildschirm gleich groß im Bild
 	var sk: float = clampf(minf(gr, minf(platz.x / maxf(mass.x, 1.0), platz.y / maxf(mass.y, 1.0))), 0.35, 6.0)
 	panel.scale = Vector2.ONE * sk * pop
@@ -194,7 +198,7 @@ func _folgen(delta: float) -> void:
 		return
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
 	if not cam.is_position_behind(anker):
-		var sp: Vector2 = cam.unproject_position(anker) / main.get_window().content_scale_factor
+		var sp: Vector2 = cam.unproject_position(anker) - main.ui_root.global_position
 		ziel = Vector2(sp.x + 90.0, sp.y - groesse.y * 0.5)
 		if ziel.x + groesse.x > main.ui_root.size.x - 16.0:
 			ziel.x = sp.x - 90.0 - groesse.x
@@ -234,7 +238,7 @@ func fuellen() -> void:
 			eintraege.append_array(_kraefte(main.unlocked_zone + 3))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
-			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
+			eintraege.append(_stufe("bag", "f_rucksack", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
 			eintraege.append(_ausbau("rucksack"))
 		"muehle":
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
@@ -244,7 +248,7 @@ func fuellen() -> void:
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
-			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Holt Holz alle", ("%.1f s" % main.parrot_interval(pl)) if pl > 0 else "–", "%.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
+			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Paco bringt dir Holz. So oft fliegt er los:", ("alle %.1f s" % main.parrot_interval(pl)) if pl > 0 else "noch gar nicht", "alle %.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
 			eintraege.append(_ausbau("garage"))
 			mehr_text = "Laster & Transport"
 		"weg":
@@ -260,6 +264,8 @@ func fuellen() -> void:
 	if eintraege.size() > 1:
 		_auswahl(eintraege, e)
 	_karte(e, eintraege)
+	if art == "weg" and main.unlocked_zone < main.MAX_ZONE:
+		main.funktionen.aufgaben.vorschau(main.guistil.blatt(inhalt), main.unlocked_zone + 1)
 	var fuss := HBoxContainer.new()  # unten wie in allen Fenstern: rechts, wie man es schließt
 	inhalt.add_child(fuss)
 	if mehr_text != "":
@@ -268,11 +274,11 @@ func fuellen() -> void:
 			schliessen()
 			mehr = true  # gleiche Station, aber das alte Blatt (bis das Fenster zugeht)
 			main.open_overlay(k))
-		b.theme_type_variation = "TabButton"
+		b.set_meta("finger", KNOPF)
 		b.add_theme_font_size_override("font_size", 18)
 	if not main.mobile:  # am Handy steht der Zurück-Knopf daneben
 		var zu := _label(fuss, 16, Color(0.85, 0.85, 0.78))
-		zu.text = "Schließen:  Esc  oder  E"
+		zu.text = "Schließen:  Esc  oder  [E]"
 		zu.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		zu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	misst = 2
@@ -356,16 +362,27 @@ func _kopf() -> HBoxContainer:
 	geld.add_child(gz)
 	gz.add_child(_bild(main.icon_tex("ur_blatt") if art == "altar" else MUENZE, 28))
 	var gl := _label(gz, 24, Color(1.0, 0.85, 0.3))
-	gl.text = str(main.talent_points()) if art == "altar" else main.fmt(main.money)
+	geld_lbl = gl
+	gl.text = geld_text()
 	_fett(gl)
 	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
-	zu.theme_type_variation = "GhostButton"
+	zu.add_theme_font_size_override("font_size", 44 if main.mobile else 28)
+	zu.theme_type_variation = "ZuKnopf"
 	zu.custom_minimum_size = Vector2(46, 46)
+	zu.set_meta("finger", KNOPF)
 	zu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return h
 
 
+func geld_text() -> String:
+	return str(main.talent_points()) if art == "altar" else main.fmt(main.money)
+
+
 ## Reiter = Äste des Baums, jeder in seiner Juwel-Farbe
+func _breit() -> float:
+	return BREIT_HANDY if main.guistil.breitbild() else BREIT
+
+
 func _reiter() -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
@@ -377,22 +394,18 @@ func _reiter() -> void:
 				kann += 1
 		var farbe: Color = main.meinbaum.FARBE[g] if g < main.UPG_CATS.size() else Color(1.0, 0.6, 0.3)
 		var b := Button.new()
+		b.set_meta("finger", KNOPF)
 		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
 		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", 18 if main.guistil.breitbild() else 16)
+		_fett(b, (_breit() - 36.0) / 7.0 - 12.0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
-		b.add_theme_color_override("font_hover_color", INK)
-		for s in ["normal", "hover", "pressed", "focus"]:
-			var sb := _rund(farbe.lerp(Color(1, 0.97, 0.88), 0.55) if (g == tab or s == "hover") else farbe.darkened(0.45), farbe.darkened(0.6) if g != tab else Color(0.22, 0.12, 0.05), 12, 3 if g == tab else 2)
-			sb.content_margin_left = 5
-			sb.content_margin_right = 5
-			sb.content_margin_top = 6
-			sb.content_margin_bottom = 6
-			if s == "focus":
-				sb.draw_center = false
-				sb.border_color = Color(0, 0, 0, 0)
-			b.add_theme_stylebox_override(s, sb)
+		if g == tab:
+			b.theme_type_variation = "OffenKnopf"
+			main.guistil.anmalen(b, farbe.lerp(Color(1.25, 1.15, 0.95), 0.6), 5.0)
+		else:
+			b.theme_type_variation = "TabButton"
+			main.guistil.anmalen(b, farbe * 0.72, 5.0)
 		b.pressed.connect(func():
 			tab = g
 			main.play_sfx("klack", null, -10.0, 1.3)
@@ -425,7 +438,7 @@ func _bild(tex: Texture2D, gr: int) -> TextureRect:
 
 
 ## Fette Schrift; mit breite > 0 wird sie so klein, dass der Text in eine Zeile passt
-func _fett(l: Label, breite := 0.0) -> void:
+func _fett(l: Control, breite := 0.0) -> void:
 	l.add_theme_font_override("font", schrift_fett)
 	var gr: int = l.get_theme_font_size("font_size")
 	while breite > 0.0 and gr > 13 and schrift_fett.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > breite:
@@ -456,7 +469,7 @@ func _gewaehlt(eintraege: Array) -> Dictionary:
 
 func _waehlen(id: String) -> void:
 	wahl[_platz_key()] = id
-	main.play_sfx("klack", null, -10.0, 1.3)
+	main.play_sfx("holzblock", null, -10.0, 1.0)
 	fuellen()
 
 
@@ -471,7 +484,8 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		var an: bool = e == jetzt
 		var lock: String = e.get("lock", "")
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(minf(92.0, (BREIT - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
+		b.set_meta("finger", KNOPF)
+		b.custom_minimum_size = Vector2(minf(92.0, (_breit() - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
 		b.tooltip_text = str(e.name)
 		var farbe := Color(1.0, 0.82, 0.4) if an else (Color(0.93, 0.87, 0.74) if lock == "" else (Color(0.98, 0.86, 0.5) if lock == "MAX" else Color(0.62, 0.55, 0.46)))
 		for s in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
@@ -518,16 +532,16 @@ func _karte(e: Dictionary, alle: Array) -> void:
 	hover = str(e.get("id", ""))
 	var k := PanelContainer.new()
 	k.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if fertig else "card"))
-	k.custom_minimum_size = Vector2(BREIT, 0)
+	k.custom_minimum_size = Vector2(_breit(), 0)
 	inhalt.add_child(k)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 6 if main.mobile else 12)
 	k.add_child(v)
 	# 1. Was ist es? Großes Symbol, Name, ein Satz, Stufe
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 18)
 	v.add_child(h)
-	h.add_child(main.guistil.medaillon(e.icon, e.get("farbe", Color(1.0, 0.75, 0.3)), 128))
+	h.add_child(main.guistil.medaillon(e.icon, e.get("farbe", Color(1.0, 0.75, 0.3)), 96 if main.mobile else 128))
 	var t := VBoxContainer.new()
 	t.add_theme_constant_override("separation", 6)
 	t.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -618,7 +632,7 @@ func _wert(parent: Node, titel: String, wert: String, neu: bool) -> Control:
 	sb.content_margin_right = 14
 	p.add_theme_stylebox_override("panel", sb)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.custom_minimum_size = Vector2(290, 84)
+	p.custom_minimum_size = Vector2(290, 66 if main.mobile else 84)
 	parent.add_child(p)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -655,15 +669,12 @@ func _preis(parent: Node, c: Array) -> void:
 
 func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt: bool) -> void:
 	var b: Button = main._btn(parent, text, an, cb)  # löst beim Drücken aus (main._on_node_added)
+	b.set_meta("finger", KNOPF)
 	b.add_theme_font_size_override("font_size", 27 if haupt and an else 21)
 	b.custom_minimum_size = Vector2(290 if haupt else 180, 74)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if haupt and an:
-		for s in [["normal", Color(0.42, 0.78, 0.26)], ["hover", Color(0.54, 0.9, 0.34)], ["pressed", Color(0.32, 0.62, 0.18)], ["hover_pressed", Color(0.32, 0.62, 0.18)]]:
-			var sb: StyleBoxFlat = b.get_theme_stylebox(s[0]).duplicate()
-			sb.bg_color = s[1]
-			sb.border_color = Color(0.12, 0.28, 0.06)
-			b.add_theme_stylebox_override(s[0], sb)
+		b.theme_type_variation = "KaufKnopf"
 
 
 ## Stufen-Perlen: voll = gekauft, Ring = jetzt möglich, blass = braucht mehr Sterne an der Station
@@ -701,7 +712,7 @@ func _fehlt(preis: float) -> String:
 
 
 func _geld(p: float) -> Array:
-	return [MUENZE, main.fmt(p), main.money >= p]
+	return [MUENZE, main.fmt(p), main.fen_takt.reicht(p)]
 
 
 ## "+8 % Schaden" und Stufe 3 -> ["+24 %", "+32 %"]; ohne Zahl im Text zählt die Stufe selbst
@@ -709,7 +720,7 @@ func _jetzt_danach(txt: String, stufe: int) -> Array:
 	var z: Array = main.gh.zahl(txt)
 	if z.is_empty():
 		return ["Stufe %d" % stufe, "Stufe %d" % (stufe + 1)]
-	return [main.gh.gesamt(z, stufe), main.gh.gesamt(z, stufe + 1)]
+	return [main.gh.gesamt(z, stufe, txt), main.gh.gesamt(z, stufe + 1, txt)]
 
 
 func _upgrade(k: String) -> Dictionary:
@@ -753,9 +764,9 @@ func _talent(k: String) -> Dictionary:
 		lock = "Erst %s lernen" % main.TALENTS[main.TALENT_REQ[k]].name
 	var kosten: int = main.talent_cost(k)
 	var jd := _jetzt_danach(t.desc, main.tal(k))
-	return {"id": "t_" + k, "vorher": jd[0], "nachher": jd[1], "kosten": [[main.icon_tex("ur_blatt"), "%d Punkte" % kosten, main.talent_points() >= kosten]], "knopf": "LERNEN",
+	return {"id": "t_" + k, "vorher": jd[0], "nachher": jd[1], "kosten": [[main.icon_tex("ur_blatt"), ("1 Punkt" if kosten == 1 else "%d Punkte" % kosten), main.talent_points() >= kosten]], "knopf": "LERNEN",
 		"statt": "t_" + str(main.TALENT_REQ.get(k, "")), "icon": main.TALENT_ICON[k], "name": t.name, "stufe": main.tal(k), "max": int(t.max), "effekt": "%s pro Stufe" % t.desc,
-		"farbe": Color(1.0, 0.78, 0.2), "lock": lock, "kann": main.talent_points() >= kosten, "preis": "%d Punkte" % kosten,
+		"farbe": Color(1.0, 0.78, 0.2), "lock": lock, "kann": main.talent_points() >= kosten, "preis": ("1 Punkt" if kosten == 1 else "%d Punkte" % kosten),
 		"fehlt": "" if main.talent_points() >= kosten else "Zu wenig Punkte", "kaufen": func(): main.req_talent.rpc_id(1, k)}
 
 
@@ -765,7 +776,7 @@ func _stufe(kind: String, icon: String, name: String, lv: int, cap: int, was: St
 	if mx > 0 and lv >= mx:
 		lock = "MAX"
 	elif lv >= cap:
-		lock = "Nächste Zone bringt 5 neue Stufen" if main.unlocked_zone < main.MAX_ZONE else "MAX"
+		lock = "Nächste Zone bringt %d neue Stufen" % main.UP_PER_ZONE if main.unlocked_zone < main.MAX_ZONE else "MAX"
 	return {"id": kind, "icon": icon, "name": name, "stufe": lv, "max": mx if mx > 0 else cap, "cap": cap, "effekt": was, "vorher": vorher, "nachher": nachher,
 		"lock": lock, "kann": main.money >= preis, "preis": main.fmt(preis), "kosten": [_geld(preis)], "fehlt": _fehlt(preis),
 		"kaufen": func(): main.req_buy.rpc_id(1, kind)}
@@ -773,12 +784,14 @@ func _stufe(kind: String, icon: String, name: String, lv: int, cap: int, was: St
 
 func _werkzeug() -> Dictionary:
 	var neu: bool = main.tool_schritt(main.tool_level) == "Neue Axt"  # Schleifen -> Veredeln -> neue Axt
-	var e := _stufe("tool", main._shop_icon("tool"), "Werkzeug: " + main.tool_name(), main.tool_level, main.up_cap(),
+	var e := _stufe("tool", main._shop_icon("tool"), "Werkzeug: " + main.tool_name(), main.tool_level, main.axt_cap(),
 		"%s%s. Schaden pro Schlag" % [main.tool_kauf_name(), ", dazu schneller hacken" if neu else ""], main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst()), main.tool_price())
-	if e.lock == "" and main.tool_ziel(main.tool_level) > main.up_cap():  # der ganze Sprung muss in die Zone passen
+	if main.unlocked_zone in main.AXT_MITTE:
+		e.lock = main.axt_zu()
+	elif e.lock == "" and main.axt_zu() != "":  # der ganze Sprung muss in die Zone passen
 		e.lock = "%s gibt es in der nächsten Zone" % main.tool_kauf_name()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse!"
+		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk!"
 	if main.schmiede2:  # Update 106: an der Schmiede schmiedet man selbst (Esse, Amboss, Wasser, Schleifstein)
 		e.kaufen = func(): main.schmiede2.starten("tool")
 	return e
@@ -790,11 +803,12 @@ func _zone() -> Dictionary:
 		return {"id": "zone", "icon": "tool0", "name": "Alle Zonen offen", "stufe": z, "max": main.MAX_ZONE, "effekt": "", "lock": "MAX"}
 	var nz := z + 1
 	var p: float = main.zone_kosten(nz)
-	var lk := ("Ab Holzfäller-Level %d" % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
+	var lk: String = (("Ab Holzfäller-Level %d" if main.season < 2 else "Ab Runden-Level %d") % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
-	return {"id": "zone", "icon": "tool0", "name": "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)) + " Geld", "nachher": main.fmt(main.zone_value(nz)) + " Geld",
+	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
+		"effekt": "Neue Holzart %s, dickere Bäume. Danach ist vieles billiger. Ein Beispiel, in Stämmen gerechnet:" % main.ZONES[nz].wood,
+		"vorher": main.staemme_text(100), "nachher": main.staemme_text(main.staemme_danach(z)),
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 
@@ -805,7 +819,7 @@ func _hain() -> Dictionary:
 		lock = "MAX"
 	elif main.unlocked_zone < 4:
 		lock = "Ab Zone 4"
-	var p: float = main.HAIN_PRICE * main.geld_s()
+	var p: float = main.preis_heute(main.HAIN_PRICE)
 	return {"id": "hain", "icon": "st_huette", "name": "Ewiger Hain", "stufe": 1 if main.hain_open else 0, "max": 1,
 		"effekt": "Bambus, der in 40 Sekunden nachwächst. Er bringt 60 % vom Holzwert eurer besten Zone.", "lock": lock, "kann": main.money >= p,
 		"vorher": "offen" if main.hain_open else "zu", "nachher": "offen", "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHALTEN", "fehlt": _fehlt(p), "kaufen": func(): main.req_buy.rpc_id(1, "hain")}

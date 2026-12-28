@@ -19,6 +19,7 @@ var turbo := 0.0
 var ry := 0.0
 var schritt := 0.0
 var steht := false
+var fort := false          # mit der Band auf Tour
 var klopf := 0
 var k: Node3D              # die laufende Trude
 var kopf: Node3D
@@ -116,6 +117,8 @@ func _jemand_davor() -> bool:
 
 ## Host: am Ende buddelt sie für alle, die mitgeritten sind, eine Kleinigkeit aus
 func _graben() -> void:
+	if auf_tour():
+		return
 	var x := hier_x()
 	sp.fx.rpc(z, "buddel", [])
 	for p in main.players_node.get_children():
@@ -162,13 +165,27 @@ func bauen() -> void:
 func zeigen() -> void:
 	tarnung.visible = not wach()
 	sockel.disabled = wach()
-	k.visible = wach()
+	k.visible = wach() and not auf_tour()
+
+
+## Update 198: sie trägt gerade der Band die Sachen (trudeband.gd)
+func auf_tour() -> bool:
+	return main.funktionen.trudeband.dabei()
 
 
 func physik(_delta: float) -> void:
 	if not wach():
 		return
+	if auf_tour() != fort:
+		fort = not fort
+		zeigen()
+	if fort:
+		k.global_position.y = -60.0  # dort oben fährt so lange niemand mit
+		return
 	var alt := k.global_transform
+	if alt.origin.y < -30.0:
+		k.global_transform = hier_x()
+		return
 	var neu := hier_x()
 	neu.origin.y += absf(sin(schritt)) * 0.05
 	k.global_transform = neu
@@ -225,7 +242,7 @@ func fx(was: String, d: Array) -> void:
 			ton("klopf", p, 3.0, 0.7)
 			if d[0] >= 3:
 				ton("rumpel", p, 4.0, 0.8)
-				ton("quak", p, 3.0, 0.45)
+				ton("tapir", p, -4.0, 0.6)
 				if not headless:
 					for i in 6:
 						main.chips(p + Vector3(randf_range(-2, 2), randf_range(-1, 1), randf_range(-2, 2)), Color(0.35, 0.6, 0.2), 30)
@@ -254,6 +271,8 @@ func oben() -> bool:
 func target() -> Array:
 	if not wach():
 		return ["klopf"] if schaut(mitte() + Vector3(0, 1.4, 0), 5.2, 0.7) else []
+	if fort:
+		return []
 	var x := hier_x()
 	if schaut(x * Vector3(0, 1.6, -3.4), 4.4, 0.8):
 		return ["banane"]

@@ -16,13 +16,16 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
 const FERTIG := 999
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
+const SEITE := Vector2(600, 800)  # eine Buchseite (buch.gd)
 const HANDY_LINKS := 124.0
-const HANDY_LEISTE := 104.0
+const HANDY_LEISTE := 124.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
-const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
-const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
+const ARM_SATZ := "Für die Axt fehlt noch Geld. Fäll Bäume und verkauf das Holz!"
+const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Gut zu wissen"]
+const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
@@ -33,13 +36,14 @@ const SCHRITTE := [
 	[0, "Schleif die Axt am Amboss mit [E]. Nicht den Finger!", "schmiede", "tool", "zeigen"],
 	[0, "Den Rest schaffst du allein. Hoffe ich. Ich passe auf!", "", "zeit", "hacken"],
 	[1, "Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.", "truhe", "store", "zeigen", "lager"],
-	[1, "Rückenweh? Am Karren-Stand steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
+	[1, "Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
 	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
 	[1, "Liefer auf vielen Wegen, dann gibt es den Vielfalt-Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
+	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
 	[2, "In der Baumeister-Hütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
 	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
@@ -47,7 +51,7 @@ const SCHRITTE := [
 	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
 	[4, "Der Talent-Baum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
-	[4, "Ganz im Norden steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
+	[4, "Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
 ## Lumi, wenn etwas schiefgeht. Auslöser siehe _frech_tick
@@ -59,16 +63,16 @@ const FRECH := {
 	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
 }
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
-const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "nah": 60.0}
+const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
-const PFEIL_H := {"baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
+const PFEIL_H := {"schmiede": 1.2, "baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
 	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
 	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
 	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb."],
-	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. Seine Knubbelnase macht dich stark oder bringt Geld."],
+	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Kraft-Trank."],
 	 ["Funde im Stamm", "Schau dir die Stämme an. Manchmal steckt eine alte Axt, ein Stiefel oder Bernstein drin. Fäll den Baum, dann fällt es heraus."],
 	 ["Dicke reißen junge mit", "Ein dicker Baum reißt manchmal einen jungen mit um."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
@@ -80,29 +84,30 @@ const BUCH := [
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
 	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
-	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!"],
+	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter! Und wer danach noch weiter dreht, schießt ihn bis zu den Sternen."],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
-	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
+	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf."],
 	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
-	 ["Die erste Kettensäge", "Bau sie an der Säge-Werkbank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
+	 ["Die erste Kettensäge", "Bau sie an der Kettensägen-Bank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
 	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
 	 ["Axt-Ständer", "[E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
-	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe."],
-	 ["Wächter und Schild", "Der Wächter öffnet die Zone, kein Geld nötig. Bei Wurzel-Schild erst die leuchtenden Knoten zerschlagen."],
+	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe. Wer nicht mitwill, bleibt im Camp."],
+	 ["Wächter und ihre Tricks", "Der Wächter öffnet die Zone, kein Geld nötig. Es gibt zehn Arten, und jede macht mitten im Kampf ihren Stamm mit einem anderen Trick zu. Schau hin, was sich bewegt oder leuchtet. Dann weißt du, was hilft."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
-	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
-	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
+	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Die Tafel könnt ihr ab Zone 12 bauen. Jedes Ziel gibt allen eine Axt-Truhe."],
+	 ["Essen", "Früchte liegen unten in der Leiste auf [3] bis [9]. Zahl drücken nimmt eine in die Hand, [Linksklick] isst sie. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
 	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
-	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
-	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
+	 ["Holzlager", "[E] hebt Stämme auf. Ohne Holz auf dem Rücken baust du es mit [E] aus und sagst den Helfern, wie viel sie herbringen. Daneben räumt [E] Harz, Erze und Juwelen fürs Team ein."],
+	 ["Schubkarre", "Sie steht bei den Schubkarren. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Größer baust du sie im Fenster vom Holzlager."],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
+	 ["Holzlaster", "Er parkt am Holzhof. Hinten lädst du mit [E] Holz auf. Ohne Holz auf dem Rücken baust du ihn dort aus. Trägst du einen Helfer hin, fährt er für euch."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
 	 ["Wackel-Turm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
@@ -111,44 +116,49 @@ const BUCH := [
 	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
-	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
+	 ["Domino-Kraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
 	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
 	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
 	 ["Sitze", "Jeder Arbeitsort hat Holzpflöcke. Ein Fähnchen heißt: besetzt. Ist kein Pflock frei, geht dort keiner mehr hin."],
 	 ["Helfer-Level", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
 	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
-	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst. Nachts schlafen sie am Feuer."]],
+	 ["Pfeifen [U]", "Kurz drücken: Du pfeifst, und deine Freunde sehen, wo du bist. Lange halten: Du rufst deine Helfer. Jedes Mal wechselt der Ruf zwischen mitkommen, warten und heimgehen."],
+	 ["Nur ein Bonus", "Helfer bringen etwas extra: Holz vom Boden, und Harz oder Erze, die du liegen lässt, räumen sie ins Regal. Das meiste machst du selbst."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
-	 ["Neuer Look", "Gemalte Pixel auf allem, warme Sonne und leichter Dunst. Ruckelt es: Grafik in den Einstellungen eine Stufe runter."],
+	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handy-Test darunter findet in 50 Sekunden, was bremst."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
-	 ["Mega-Baum", "Ganz im Norden hinter Zone 25 (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
+	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vor der Bühne ein Platz. Dort suchst du dir ein Instrument aus und spielst mit."],
-	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
 	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
+	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Team-Wand, Aufgaben-Wand, Erinnerungs-Ecke und Post-Ecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
-	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
-	 ["Papier und Zeitung", "Ab Zone 5 und 6. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
+	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
+	 ["Taverne", "Ab Zone 3. Bruno verkauft Getränke, die lange helfen. Schau ihn an und drück [E], dann baust du die Taverne aus: mehr Gäste, mehr Getränke, eine Glocke und eine Kuckucks-Uhr."],
+	 ["Papier und Zeitung", "Ab Zone 5 und 15. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
 	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
 	 ["Ruhmeshalle", "Ab Zone 11. Eure Rekorde als Figuren. Wer einen bricht, wird berühmt."],
 	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."],
 	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Mess-Tafel."],
 	 ["Musikanten", "In jeder Zone einer, neben einem Trampelpfad. Kurz zuhören füllt das Liederbuch."],
 	 ["Wetter-Wette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
-	 ["Holzfäller-Duell", "Ab Zone 4. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
+	 ["Holzfäller-Duell", "Ab Zone 3. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
 	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
-	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."]],
-	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Einmal am Tag gießen, dann wächst er. Biegen und Schneiden geht immer."],
+	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."],
+	 ["Kugelbahn und Seifenblasen", "Ab Zone 12 kommen noch sieben Bauplätze nur zum Spielen: Kugelbahn, Wolken-Maschine, Nussknacker, Seifen-Wanne, Spiegel-Haus, ein kleines Camp und eine Spieluhr."]],
+	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Hat der Baum Durst, dann gieß ihn, so wächst er. Biegen und Schneiden geht immer."],
 	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
-	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
+	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Edelholz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
 	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
@@ -163,36 +173,35 @@ const BUCH := [
 	 ["Neue Freunde", "Wer neu dazukommt, bekommt von Opa ein kleines Geschenk."],
 	 ["Fehlerbericht", "Geht das Spiel einmal einfach aus, kannst du beim nächsten Start einen Bericht kopieren. Verschickt wird nichts."],
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
-	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
+	 ["Fenster-Looks", "Einstellungen, Reiter Anzeige: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
 	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
-	 ["Schönere Häuser", "Papiermühle, Ruhmeshalle, Badehaus und Harz-Küche sind frisch gebaut. In der Ruhmeshalle stehen eure Rekorde."],
-	 ["Satteres Hacken", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
-	 ["Neue Wälder", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
-	 ["Neue Fenster", "Preise, Knöpfe und Reiter sehen jetzt überall gleich aus. Bücher haben vorne ein Verzeichnis zum Anklicken."],
-	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
+	 ["Wann fällt der Baum?", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
+	 ["Jede Zone ist anders", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
+	 ["Verzeichnis", "Bücher haben vorne ein Verzeichnis. Von dort springst du zu jedem Kapitel."],
+	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Anzeige."]],
 ]
 ## Update 151, nur am Handy: vier Schritte vorweg, ein eigener erster Baum-Satz und ein eigenes Kapitel vorne im Buch
 const HANDY_SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.", "", "laufen", "folgen"],
 	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
 	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
-	[0, "Tipp oben auf [Von oben]. Mit [Normal] schaust du wieder wie vorher.", "", "sicht", "folgen"],
-	[0, "Jetzt hau den Baum um: Halt rechts den Axt-Knopf gedrückt.", "baum", "felled", "hacken"],
+	[0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen"],
+	[0, "Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
 ]
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
-	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm."],
-	["Axt-Knopf", "Der große Knopf rechts. Halt ihn gedrückt, dann hackst du. Wisch dabei mit demselben Finger, dann zielst du."],
-	["Benutzen-Knopf", "Er leuchtet, wenn vor dir etwas ist: reden, kaufen, bauen, aufheben."],
-	["Normal und von oben", "Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst."],
+	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
+	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn kurz an, dann hackst du weiter, bis der Baum fällt oder du weggehst. Du kannst ihn auch halten und dabei wischen."],
+	["Benutzen-Knopf", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
+	["Drei Ansichten", "Der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst. Deine Wahl bleibt gemerkt."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
 	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
 	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
-	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
+const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
+	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
 var schritte: Array = SCHRITTE
@@ -213,10 +222,12 @@ var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
 var ab_yaw := 0.0          # Handy: Blick, Ort und Ansicht, als der Schritt anfing
-var ab_oben := false
+var ab_sicht := 0
 var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
+var war_arm := false
+var leer_t := 0.0
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
 var step_t := 0.0
@@ -257,6 +268,8 @@ var l_gewunken := false
 var aktiv := false
 var halter: Node3D
 var handy_blatt: Panel     # nur am Handy: die eine große Seite
+var handy_vb: VBoxContainer
+var handy_fuss: Control
 var vp_l: SubViewport
 var vp_r: SubViewport
 var q_l: MeshInstance3D
@@ -303,7 +316,7 @@ func _migrieren() -> void:
 	migriert = true
 	var cf := ConfigFile.new()
 	var v := 0
-	if cf.load(main.SETTINGS_PATH) == OK:
+	if main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH):
 		v = int(cf.get_value("einstellungen", "tutv", 0))
 	var i := int(main.cfg.get("tut", 0))
 	if v < 4 and i > 0 and i != AUS:
@@ -535,9 +548,16 @@ func _tafel_tick(delta: float) -> void:
 			tafel_text.visible_characters += maxi(1, int(delta * 40.0))
 			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
 				tafel_text.visible_ratio = 1.0
-	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	var oben: float = main.compass.offset_bottom + (9.0 if main.mobile else 6.0 + 0.75 * main.compass.size.y) if main.compass else 58.0
 	if main.mobile:
 		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
+	if not main.mobile and main.hud2.quests:  # große Anzeige oder 4:3: schmaler, sonst liegt sie auf der Ziel-Karte
+		var breit := clampf(main.ui_root.size.x - 2.0 * (main.hud2.quests.breite() * main.hud2.lesbar() + 34.0), 360.0, 620.0)
+		if tafel.custom_minimum_size.x != breit:
+			tafel.custom_minimum_size.x = breit
+			tafel_text.custom_minimum_size.x = breit - 112.0
+			tafel.offset_left = -breit * 0.5
+			tafel.offset_right = breit * 0.5
 	tafel.offset_top = oben
 	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
 	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
@@ -647,6 +667,20 @@ func _alles_weg() -> void:
 			c.visible = false
 
 
+## An Esse und Amboss läge Lumis Tafel genau auf der Glut
+func _schmiedet() -> bool:
+	return main.schmiede2 != null and main.schmiede2.aktiv()
+
+
+## Die Axt ist noch zu teuer: erst fällen und verkaufen. So lange zeigt die Ziel-Karte das große Ziel und den Preis.
+func arm() -> bool:
+	return not fertig() and bau_k == "" and str(schritte[schritt()][3]) == "tool" and main.tool_level < 1 and main.money < main.tool_price()
+
+
+func _satz() -> String:
+	return ARM_SATZ if arm() else str(schritte[schritt()][1])
+
+
 func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = schritte[i]
@@ -655,28 +689,44 @@ func _schritt_tick(delta: float) -> void:
 	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
 		_bau_tick(delta)
 		return
-	if shown != i:
+	if shown != i or war_arm != arm():
 		shown = i
+		war_arm = arm()
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
 		ziel_t = 0.0
 		ab_yaw = main.local_player.yaw
 		ab_ort = main.local_player.global_position
-		ab_oben = bool(main.cfg.oben)
-		_sagen(d[1], _fuss())
+		ab_sicht = main.touch.ansicht() if main.touch else 0
+		_sagen(_satz(), _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
 	main.tut_fee.visible = true
-	tafel.visible = main.overlay_kind == ""
+	tafel.visible = main.overlay_kind == "" and not _schmiedet()
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
-		ziel = ziel_pos(str(d[2]))
+		ziel = ziel_pos(str(d[2])) if not war_arm else Vector3.INF
 	_lumi_fliegen(delta)
 	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
 		_geschafft(i)
+		return
+	leer_t = leer_t + delta if _ohne_holz(bed) >= 0 else 0.0
+	if leer_t > LEER_S:
+		leer_t = 0.0
+		main.tut_flags.erase("felled")
+		setze(_ohne_holz(bed))
+
+
+## Spiel mitten in der Einführung beendet oder Holz weg: welcher Schritt holt neues? Sonst zeigt Lumi auf nichts. -1 = alles gut
+func _ohne_holz(bed: String) -> int:
+	if bed == "carry" and ziel_pos("stamm") == Vector3.INF:
+		return 0
+	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
+		return 1
+	return -1
 
 
 func _fuss() -> String:
@@ -719,6 +769,8 @@ func _dran(k: String) -> bool:
 	match k:
 		"fund":
 			return main.my_inv.values().any(func(x): return int(x) > 0)
+		"werte":  # Update 196: der erste ist zum Start da, gezeigt wird er nach dem ersten Level
+			return int(main.prog.get("lvl", 0)) >= 1 and main.pstat_free(main._my_id()) > 0
 		"juwel":
 			return int(main.my_inv.get("juwel", 0)) > 0 and int(main.unlocked_zone) >= main.RUNE_ZONE
 		"helfer":
@@ -741,7 +793,7 @@ func _frech_tick(delta: float) -> void:
 	if frech_t > 0.0:
 		frech_t -= delta
 		if frech_t <= 0.0 and not fertig():  # wieder der Satz zum Schritt
-			_sagen(bau_satz if bau_k != "" else str(schritte[schritt()][1]), _fuss())
+			_sagen(bau_satz if bau_k != "" else _satz(), _fuss())
 	frech_ab -= delta
 	if int(main.cfg.tut) == AUS or main.film.an or main.overlay_kind != "":
 		return
@@ -804,7 +856,7 @@ func _bau_tick(delta: float) -> void:
 	step_t += delta
 	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
 	main.tut_fee.visible = true
-	tafel.visible = main.overlay_kind == ""
+	tafel.visible = main.overlay_kind == "" and not _schmiedet()
 	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
 	_lumi_fliegen(delta)
 	_spur(delta)
@@ -823,7 +875,7 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"schauen":  # von oben schaut man ohne Wischen
 			return lp.mob or absf(angle_difference(lp.yaw, ab_yaw)) > 0.5
 		"sicht":
-			return bool(main.cfg.oben) != ab_oben
+			return main.touch != null and main.touch.ansicht() != ab_sicht
 		"felled":
 			return main.tut_flags.get("felled", false)
 		"dick":
@@ -840,6 +892,8 @@ func _erfuellt(bed: String, zk: String) -> bool:
 			return main.wood_store > 0
 		"inv":
 			return main.overlay_kind == "inventar" or main.overlay_kind == "rucksack3d"
+		"werte":
+			return main.overlay_kind == "inventar" and main.inv_tab == 1
 		"karre":
 			return main.holz2 != null and main.holz2.schiebe_ich()
 		"hebel":
@@ -883,6 +937,9 @@ func ziel_pos(k: String) -> Vector3:
 			return best
 		"karre":
 			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
+			if main.schmiede2 and main.schmiede2.st:
+				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
 		"holzhof":
 			return main.holzhof.node.global_position if main.holzhof and main.holzhof.node else Vector3.INF
 		"hebel":
@@ -928,7 +985,7 @@ func _schwebe_h(k: String) -> float:
 	match k:
 		"baum", "dick":
 			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
-		"hebel", "stamm", "buch":
+		"hebel", "stamm", "buch", "schmiede":
 			return 1.8
 		"meinbaum", "talent":
 			return 6.0
@@ -1019,10 +1076,11 @@ func _fertig_tick(delta: float) -> void:
 	main.tut_fee.visible = true
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
-	talk_t -= delta
-	if main.mobile and talk_t < 4.0 and not main.interact.ziel.is_empty():
+	var tisch: bool = _schmiedet() or (main.mobile and main.touch.am_tisch())  # sie wartet, bis man fertig gespielt hat
+	talk_t -= 0.0 if tisch else delta
+	if main.mobile and not tisch and talk_t < 4.0 and not main.interact.ziel.is_empty():
 		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
-	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
+	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
 
 
 # ================================================================ Lehrling
@@ -1218,7 +1276,7 @@ func _lehr_wurf(m: Vector3) -> void:
 		l.rotation.x += 0.12, 0.0, 1.0, 0.7)
 	tw.tween_callback(func():
 		l.queue_free()
-		main.play_sfx("klack", z, -10.0, 0.9))
+		main.play_sfx("kiste", z, -14.0, 0.9))
 
 
 # ================================================================ Tipps-Pult und Buch
@@ -1260,7 +1318,7 @@ func oeffnen() -> void:
 	main.open_overlay("tippbuch")
 	aktiv = true
 	_buch_bauen()
-	main.play_sfx("creak", null, -8.0, 1.6)
+	main.play_sfx("papier", null, -8.0, 0.8)
 
 
 func _seiten() -> void:
@@ -1298,7 +1356,6 @@ func _buch_bauen() -> void:
 	halter = Node3D.new()
 	p.cam.add_child(halter)
 	halter.position = Vector3(0, -0.5, -0.52)
-	halter.rotation.x = 0.12
 	vp_l = _vp()
 	vp_r = _vp()
 	for sx in [-1.0, 1.0]:  # Einband
@@ -1325,16 +1382,11 @@ func _buch_bauen() -> void:
 	if layer == null:
 		_leiste_bauen()
 	layer.visible = true
-	halter.create_tween().tween_property(halter, "position:y", -0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	halter.create_tween().tween_property(halter, "position:y", main.funktionen.natur.buch.einpassen(halter), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _vp() -> SubViewport:
-	var v := SubViewport.new()
-	v.size = Vector2i(600, 800)
-	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
-	add_child(v)
-	return v
+	return main.funktionen.natur.buch._vp()
 
 
 func _quad(tex: Texture2D, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
@@ -1362,11 +1414,23 @@ func _fuellen() -> void:
 	_seite_bauen(vp_r, spread * 2 + 1)
 
 
+func _fett() -> Font:
+	return main.guistil.fett() if main.mobile else main.funktionen.natur.buch.schrift_fett
+
+
+## Runde Schrift wie in den Fenstern, scharf in der Größe des Buchs
+func _buch_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font = main.funktionen.natur.buch.schrift
+	return th
+
+
 func _seite_bauen(vp: SubViewport, i: int) -> void:
 	for c in vp.get_children():
 		c.queue_free()
 	var bg := Panel.new()
-	bg.size = Vector2(vp.size)
+	bg.size = SEITE
+	bg.theme = _buch_theme()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.96, 0.91, 0.76)
 	sb.border_color = Color(0.72, 0.58, 0.36)
@@ -1375,21 +1439,21 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 	vp.add_child(bg)
 	var falz := ColorRect.new()  # Schatten am Buchrücken
 	falz.color = Color(0.35, 0.22, 0.1, 0.16)
-	falz.size = Vector2(22, vp.size.y)
-	falz.position.x = vp.size.x - 22 if i % 2 == 0 else 0
+	falz.size = Vector2(22, SEITE.y)
+	falz.position.x = SEITE.x - 22 if i % 2 == 0 else 0
 	bg.add_child(falz)
 	var vb := VBoxContainer.new()
 	vb.position = Vector2(48, 40)
-	vb.size = Vector2(vp.size.x - 96, vp.size.y - 100)
+	vb.size = Vector2(SEITE.x - 96, SEITE.y - 100)
 	vb.add_theme_constant_override("separation", 12)
 	bg.add_child(vb)
 	var nr := Label.new()
 	nr.text = "- %d -" % (i + 1) if i < seiten.size() else ""
-	nr.add_theme_color_override("font_color", Color(0.5, 0.38, 0.22))
+	nr.add_theme_color_override("font_color", Color(0.38, 0.26, 0.13))
 	nr.add_theme_font_size_override("font_size", 20)
 	nr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nr.position = Vector2(0, vp.size.y - 52)
-	nr.size = Vector2(vp.size.x, 30)
+	nr.position = Vector2(0, SEITE.y - 52)
+	nr.size = Vector2(SEITE.x, 30)
 	bg.add_child(nr)
 	_inhalt(vb, i)
 
@@ -1399,19 +1463,19 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		var luft := _lbl(vb, "", 20, Color.BLACK)
 		luft.custom_minimum_size.y = 260
 		_lbl(vb, "~ Ende ~", 34, Color(0.55, 0.4, 0.2), true, true)
-		_lbl(vb, "Lumi schreibt weiter,\nwenn es Neues gibt.", 22, Color(0.5, 0.38, 0.22), false, true)
+		_lbl(vb, "Lumi schreibt weiter,\nwenn es Neues gibt.", 22, Color(0.38, 0.26, 0.13), false, true)
 		return
 	var s: Dictionary = seiten[i]
 	if s.has("inhalt"):
 		_lbl(vb, "Tipps-Buch", 52, Color(0.45, 0.16, 0.1), true, true)
-		_lbl(vb, "aufgeschrieben von Lumi", 22, Color(0.5, 0.38, 0.22), false, true)
+		_lbl(vb, "aufgeschrieben von Lumi", 22, Color(0.38, 0.26, 0.13), false, true)
 		_linie(vb)
 		for k in kap_seite:
 			var h := HBoxContainer.new()
 			vb.add_child(h)
 			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.INK, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
+			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.38, 0.26, 0.13)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
 		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
 		return
@@ -1438,7 +1502,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
-			r.add_theme_font_override("bold_font", main.guistil.fett())
+			r.add_theme_font_override("bold_font", _fett())
 		r.text = main._tut_bbcode(str(tp[1]))
 		if WO.has(tp[0]):
 			r.text += " [color=#8a5a1e]%s[/color]" % main.LP.wo(WO[tp[0]])
@@ -1462,8 +1526,9 @@ func _handy_bauen() -> void:
 	sb.set_corner_radius_all(10)
 	handy_blatt.add_theme_stylebox_override("panel", sb)
 	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
-	layer.add_child(handy_blatt)
+	main.im_rand(layer).add_child(handy_blatt)
 	var box: HBoxContainer = main.guistil.fuss(layer)
+	handy_fuss = box.get_parent()
 	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
 		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(180, 56)
 	spread = clampi(spread, 0, max_spread())
@@ -1479,6 +1544,7 @@ func _handy_seite() -> void:
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_theme_constant_override("separation", 10)
 	handy_blatt.add_child(vb)
+	handy_vb = vb
 	if not seiten[spread].has("inhalt"):
 		_inhalt(vb, spread)
 		var nr := _lbl(vb, "- %d -" % (spread + 1), 24, Color(0.4, 0.28, 0.14), false, true)
@@ -1512,7 +1578,7 @@ func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if fett and main.font_bold:
-		l.add_theme_font_override("font", main.guistil.fett())
+		l.add_theme_font_override("font", _fett())
 	parent.add_child(l)
 	return l
 
@@ -1551,7 +1617,7 @@ func blaettern(d: int) -> void:
 	var neu := clampi(spread + d, 0, max_spread())
 	if neu == spread or flip or (vp_l == null and handy_blatt == null):
 		return
-	main.play_sfx("pop", null, -10.0, 1.6 if d > 0 else 1.4)
+	main.play_sfx("papier", null, -6.0, 1.0)
 	if handy_blatt:
 		spread = neu
 		_handy_seite()
@@ -1587,10 +1653,21 @@ func blaettern(d: int) -> void:
 		_tex(q_r, vp_r.get_texture()))
 
 
+## Die Seite endet immer über der Knopfleiste, auch bei großer Anzeige. Reicht der Platz nicht, wird der Inhalt kleiner
+func _handy_passen() -> void:
+	handy_blatt.size.y = handy_fuss.position.y + handy_fuss.size.y * (1.0 - handy_fuss.scale.y) - 10.0 - handy_blatt.position.y
+	var platz := handy_blatt.size - Vector2(68, 36)
+	var k := minf(1.0, platz.y / handy_vb.get_combined_minimum_size().y)
+	handy_vb.scale = Vector2.ONE * k
+	handy_vb.size = platz / k
+
+
 func _buch_tick() -> void:
 	if main.overlay_kind != "tippbuch":
 		_buch_zu()
 		return
+	if handy_blatt:
+		_handy_passen()
 	if layer and handy_blatt == null:  # aktuelles Kapitel im Knopf markieren
 		var k := -1
 		var s := spread * 2 + 1
@@ -1661,7 +1738,7 @@ func selbsttest() -> Array:
 	var f := []
 	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
 		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
-	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
 		var d: Array = schritte[i]
 		var woerter := str(d[1]).split(" ", false).size()
@@ -1671,7 +1748,7 @@ func selbsttest() -> Array:
 			f.append("bed%d" % i)
 		if not str(d[2]) in ["", "baum", "dick", "stamm", "meinbaum"] and ziel_pos(str(d[2])) == Vector3.INF:
 			f.append("ziel%d %s" % [i, d[2]])
-		if d.size() > 5 and not str(d[5]) in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter"] and not main.baustellen.BAU.has(d[5]):
+		if d.size() > 5 and not str(d[5]) in ["fund", "werte", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter"] and not main.baustellen.BAU.has(d[5]):
 			f.append("auslöser%d" % i)
 	var saetze := []
 	for k in FRECH:
@@ -1696,6 +1773,36 @@ func selbsttest() -> Array:
 	main.tut_flags["felled"] = true
 	if not _erfuellt("felled", "baum") or will_e():
 		f.append("schritt0")
+	var phase: String = main.anfang.phase
+	main.anfang.phase = "film"
+	if not main.meld.verdeckt():
+		f.append("meldungen laufen in der Anfangs-Szene ungesehen durch")
+	main.anfang.phase = phase
+	var alt_c: int = main.carry.get(main._my_id(), 0)
+	var alt_d: Dictionary = main.drops
+	main.drops = {}
+	main.carry[main._my_id()] = 0
+	if _ohne_holz("carry") != 0 or _ohne_holz("sold") != 1:
+		f.append("Einführung ohne Holz hängt")
+	main.carry[main._my_id()] = 1
+	if _ohne_holz("sold") != -1:
+		f.append("Einführung geht trotz Holz zurück")
+	main.carry[main._my_id()] = alt_c
+	main.drops = alt_d
+	var ti := schritte.find_custom(func(x): return x[3] == "tool")
+	var alt_w := [main.money, main.tool_level, bau_k]
+	setze(ti)
+	bau_k = ""
+	main.tool_level = 0
+	main.money = main.tool_price() - 1.0
+	if not arm() or not main.hud2.quests._lumi(self).is_empty() or main.hud2.quests.sparen().get("ort", "") != "Schmiede":
+		f.append("Lumi schickt ohne Geld an den Amboss")
+	main.money += 1.0
+	if arm() or main.hud2.quests._lumi(self).is_empty():
+		f.append("Lumi schickt mit Geld nicht an den Amboss")
+	main.money = alt_w[0]
+	main.tool_level = alt_w[1]
+	bau_k = alt_w[2]
 	setze(basis - 1)
 	step_t = 0.0
 	weiter = true
@@ -1719,7 +1826,7 @@ func selbsttest() -> Array:
 	if not fertig() or main.cfg.tutg.size() != 2:
 		f.append("hinweis überspringen")
 	alles = false
-	for k in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter", "lager"]:
+	for k in ["fund", "werte", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter", "lager"]:
 		_dran(k)
 	main.cfg.tut = alt
 	main.cfg.tutg = alt_g
@@ -1739,8 +1846,10 @@ func selbsttest() -> Array:
 		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
 		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
-			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			handy_blatt.size.x = 1062.0  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			var leiste := func(oben: float) -> void: handy_fuss.position.y = oben - handy_fuss.size.y * (1.0 - handy_fuss.scale.y)
 			for i in seiten.size():
+				leiste.call(handy_blatt.position.y + 569.0)
 				spread = i
 				_handy_seite()
 				for t in 3:
@@ -1748,6 +1857,10 @@ func selbsttest() -> Array:
 				var vb: Control = handy_blatt.get_child(handy_blatt.get_child_count() - 1)
 				if vb.get_combined_minimum_size().y > handy_blatt.size.y - 36.0:
 					f.append("tipps-buch: Seite %d ist %d zu hoch" % [i + 1, vb.get_combined_minimum_size().y - handy_blatt.size.y + 36.0])
+				leiste.call(handy_blatt.position.y + 400.0)  # größte Anzeige: kleiner statt unter der Leiste
+				_handy_passen()
+				if handy_blatt.size.y != 390.0 or vb.get_combined_minimum_size().y * vb.scale.y > 355.0:
+					f.append("tipps-buch: Seite %d liegt unter der Leiste" % [i + 1])
 		for tp in WO:
 			if not main.LP.PLAN.has(WO[tp]) or not buch.any(func(kp): return kp.any(func(t): return t[0] == tp)):
 				f.append("tipps-buch: Ort von %s fehlt" % tp)

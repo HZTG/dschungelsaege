@@ -107,7 +107,7 @@ func kaufen(s: int) -> bool:
 	if hat(main._pname(s)):
 		return false
 	if main.money < p:
-		main._tell(s, "Dafür fehlen noch %s Geld. Oder spiel %d Lieder gut mit der Band mit!" % [main.fmt(p - main.money), ZIEL])
+		main._tell(s, "Es fehlen noch %s Geld. Oder spiel %d Lieder gut mit der Band mit!" % [main.fmt(p - main.money), ZIEL])
 		return false
 	main.money -= p
 	geben(s)
@@ -139,7 +139,7 @@ func geschenk(peer: int) -> void:
 		g.queue_free()
 		if is_instance_valid(p):
 			main.confetti_at(p.global_position + Vector3(0, 2.0, 0))
-			main.play_sfx("klatsch", p.global_position, -4.0)
+			main.play_sfx("applaus", p.global_position, -4.0)
 			_akkord_klang(p, 0))
 
 
@@ -221,6 +221,7 @@ func fill() -> void:
 		main.notify_local("Frei spielen: Tipp auf die Akkorde." if main.mobile else "Frei spielen: Tasten 1 bis 6 sind Akkorde.")]], "card", -1, true)
 	if main.dorf and main.local_player.global_position.distance_to(main.dorf.spot_pos()) < 14.0:  # Update 184
 		main.guistil.kachel(main.overlay_body, "band", main.guistil.GOLD, "Mit der Band spielen", "Stell dich an die Notenbahn. Bunte Scheiben zeigen dir jeden Ton.", [["Hin da!", true, fk.bandheld.oeffnen]], "card", -1, true)
+	fk.strassenmusik.kachel(main.overlay_body)
 	main.lieder_liste("Spielen", spiele)
 
 
@@ -505,6 +506,15 @@ func arme(p: Node) -> void:
 	g.visible = da
 	if not da:
 		return
+	var st: int = fk.bandbuch.stuecke(p.player_name).size()  # Runde 207: Schmuck aus dem Band-Buch, am selben Platz wie an Fritz' Gitarre
+	if int(g.get_meta("schmuck", 0)) != st:
+		g.set_meta("schmuck", st)
+		for c in g.get_children():
+			c.queue_free()
+		var h := Node3D.new()
+		h.transform = Transform3D(Basis(Vector3.BACK, NEIGUNG), SITZ).affine_inverse()
+		g.add_child(h)
+		fk.bandbuch.schmuck(h, 0, p.player_name)
 	var vorn: bool = in_der_hand(p.peer_id) and not main.schleichen.haelt(p.peer_id) and not p.gliding and not p.chopping and p.hammer_t <= 0.0 and not (p.is_local() and main.build_mode)
 	if vorn != bool(p.get_meta("gitarre_vorn", false)):
 		p.set_meta("gitarre_vorn", vorn)
@@ -517,12 +527,12 @@ func arme(p: Node) -> void:
 		g.position = Vector3(0.1, 0.98, 0.4 if n < 2 else 0.86)
 		return
 	g.basis = Basis(Vector3.BACK, NEIGUNG)
-	g.position = SITZ
+	g.position = SITZ + p.vorn
 	var h := _haltung(p.peer_id)
 	var hals := Vector3(-sin(NEIGUNG), cos(NEIGUNG), 0)
 	var quer := Vector3(cos(NEIGUNG), sin(NEIGUNG), 0)
-	_arm(p.arm_r, SITZ + hals * 0.02 + quer * (0.16 * (float(h[0]) - 0.5)) + Vector3(0, 0, -0.12))
-	_arm(p.arm_l, SITZ + hals * (0.58 - 0.26 * float(h[1])) + Vector3(0, 0, -0.03))
+	p.arm_zu(p.arm_r, SITZ + hals * 0.02 + quer * (0.16 * (float(h[0]) - 0.5)) + Vector3(0, 0, -0.12))
+	p.arm_zu(p.arm_l, SITZ + hals * (0.58 - 0.26 * float(h[1])) + Vector3(0, 0, -0.03))
 
 
 ## [Schlaghand 0 unten .. 1 oben, Greifhand 0 tief .. 1 hoch, spielt]
@@ -535,10 +545,6 @@ func _haltung(id: int) -> Array:
 	if frei_hand.has(id):
 		return [frei_hand[id].strich(), float(greif.get(id, 0.4)), frei_hand[id].seit < 1500]
 	return [0.75, float(greif.get(id, 0.4)), false]
-
-
-func _arm(a: Node3D, ziel: Vector3) -> void:
-	a.quaternion = Quaternion(Vector3.DOWN, (ziel - a.position).normalized())
 
 
 # ---------------------------------------------------------------- Ich-Sicht
@@ -617,7 +623,7 @@ func selbsttest() -> Array:
 	if preis() < 100.0:  # Preis bleibt stehen, auch wenn spätere Zonen offen sind (Zone 8: vorher 1,2 Geld)
 		f.append("gitarre fast geschenkt: %s" % preis())
 	main.unlocked_zone = uz
-	var lied := SATZ.packen(main.juke.text_notes(main.juke.SONGS[0].n, 150.0))
+	var lied := SATZ.packen(main.juke.text_notes(main.juke.SONGS[0].n, main.juke.SONGS[0].bpm))
 	main.hotbar.hand[1] = ITEM
 	if loslegen(1, "Test", lied) == "" or not spieler.is_empty():
 		f.append("gitarre ohne Besitz gespielt")
@@ -676,7 +682,7 @@ func innen_check() -> Array:
 ## --spass=gitarre
 func posen() -> void:
 	var ma = main
-	var lied := func(t: String): return ma.juke.SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/%s.mid" % t))
+	var lied := func(so: Dictionary): return ma.juke.text_notes(so.n, so.bpm)
 	var geben_still := func():
 		_merken(fk.ich(), true, 3)
 		ma.hotbar.inventar(ma.my_inv, {})
@@ -694,7 +700,7 @@ func posen() -> void:
 			ma.hotbar.wahl = ma.hotbar.platz_von(ITEM)
 			await get_tree().create_timer(0.6).timeout
 			if not spieler.has(1):
-				loslegen(1, "Jingle Bells", SATZ.packen(lied.call("Jingle_Bells")))
+				loslegen(1, ma.juke.SONGS[0].t, SATZ.packen(lied.call(ma.juke.SONGS[0])))
 			await get_tree().create_timer(1.4 + k * 0.37).timeout])
 	var aussen := Camera3D.new()
 	for k in [["vorn", Vector3(0.6, 1.5, -2.6)], ["links", Vector3(-2.2, 1.5, -1.6)], ["rechts", Vector3(2.4, 1.6, -0.8)], ["laufen", Vector3(0.9, 1.4, -2.8)], ["ruecken", Vector3(0.8, 1.7, 2.6)], ["holz", Vector3(1.8, 1.7, 2.2)]]:
@@ -712,7 +718,7 @@ func posen() -> void:
 			aussen.make_current()
 			await get_tree().create_timer(0.6).timeout
 			if not k[0] in ["ruecken", "holz"] and not spieler.has(1):
-				loslegen(1, "Jingle Bells", SATZ.packen(lied.call("Jingle_Bells")))
+				loslegen(1, ma.juke.SONGS[0].t, SATZ.packen(lied.call(ma.juke.SONGS[0])))
 			var t := 0.0
 			while t < 1.6:
 				if k[0] == "laufen":
@@ -741,7 +747,7 @@ func posen() -> void:
 			if ma.local_player.cam:
 				ma.local_player.cam.make_current()
 			if not ma.juke.playing or ma.juke.auto:
-				ma.play_song("Jingle Bells", lied.call("Jingle_Bells"), "Test")
+				ma.play_song(ma.juke.SONGS[0].t, lied.call(ma.juke.SONGS[0]), "Test")
 			await get_tree().create_timer(0.7).timeout
 			var o: Vector3 = ma.dorf.plaetze()["tiki" if k == "pause" else k]
 			ma._pose(o.lerp(feuer, 0.42), o, -0.12)

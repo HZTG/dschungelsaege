@@ -261,7 +261,7 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 	var box := _aabb(sn)
 	var c := box.get_center()
 	var kandidaten := []
-	for abst in [1.4, 2.6, 4.0]:
+	for abst in [1.4, 2.6, 4.0, 5.2]:
 		var seiten := [[Vector3(box.end.x + abst, 0, c.z), -PI / 2], [Vector3(box.position.x - abst, 0, c.z), PI / 2],
 			[Vector3(c.x, 0, box.end.z + abst), PI], [Vector3(c.x, 0, box.position.z - abst), 0.0]]
 		for sd in seiten:
@@ -279,6 +279,8 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 				treffer += 10
 		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
 			treffer += 3
+		if platz == DEKO_PLATZ and _in_halle(n.global_position):  # Runde 209: der Turm-Anbau der Werkbank ragte durchs Hallendach und verdeckte ihr Schild
+			treffer += 50
 		if treffer < best:
 			best = treffer
 			wahl = k
@@ -286,6 +288,11 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 			break
 	n.position = wahl[0]
 	n.rotation.y = wahl[1]
+
+
+## In einer Halle, oder da, wo später die Wolken-Maschine gleich daneben steht
+func _in_halle(p: Vector3) -> bool:
+	return main.LP.HALLEN.values().any(func(h): return main.LP._drin(h, p, 1.5)) or main.LP._drin(main.LP.PLAN["WolkenMaschine"], p, 1.5)
 
 
 func neu_platzieren() -> void:
@@ -588,6 +595,7 @@ func _plakette_wackeln(k: String) -> void:
 
 const KARTE_WARTEN := 350  # ms hinschauen, bis die Karte kommt
 const KARTE_GR := 0.78
+const KARTE_GR_HANDY := 0.95  # dafür schmaler, sonst ist die Schrift auf dem kleinen Bild zu fein
 var karte_seit := 0
 var karte_zuletzt := 0
 const KARTE_HALT := 300  # ms: so lange bleibt eine Karte ohne neue Meldung stehen
@@ -617,7 +625,7 @@ func _karte_bauen() -> void:
 	karte_icon = med.get_child(0)
 	h.add_child(med)
 	karte_txt = g.absatz(h, "", 17)
-	karte_txt.custom_minimum_size = Vector2(290, 0)
+	karte_txt.custom_minimum_size = Vector2(220 if main.mobile else 290, 0)
 	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
 	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	karte_txt.add_theme_font_override("normal_font", g.schrift)
@@ -720,23 +728,43 @@ func _karte_zeigen() -> void:
 	if jetzt - karte_zuletzt > 250:
 		karte_seit = jetzt
 	karte_zuletzt = jetzt
-	karte.visible = jetzt - karte_seit > KARTE_WARTEN
+	karte.visible = jetzt - karte_seit > KARTE_WARTEN and (main.funktionen == null or main.funktionen.campmusik.ich < 0)  # wer spielt, braucht den Platz für die bunten Felder
 	if not karte.visible:
 		return
 	karte.modulate.a = clampf((jetzt - karte_seit - KARTE_WARTEN) / 180.0, 0.0, 1.0)
 	karte.reset_size()
 	var bild: Vector2 = main.ui_root.size
-	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
+	karte.scale = Vector2.ONE * (KARTE_GR_HANDY if main.mobile else KARTE_GR) * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
 	var frei_ab := 60.0
 	if main.hud2 and main.hud2.quests and main.hud2.quests.kasten.is_visible_in_tree():  # Update 178: nie auf der Ziel-Karte
 		var zk: Rect2 = main.hud2.quests.kasten.get_global_rect()
-		frei_ab = zk.end.y + 8.0
-	var platz_ := Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5)
-	if platz_.y < frei_ab and frei_ab + gr.y > bild.y * 0.62:  # am Handy ist rechts kein Platz mehr: links daneben
-		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - gr.x - 12.0, 90.0)
+		frei_ab = zk.end.y - main.ui_root.global_position.y + 8.0
+	var unten: float = bild.y - 330.0 if main.mobile else bild.y * 0.62  # darunter liegen am Handy die Knöpfe
+	var platz_ := Vector2(bild.x - gr.x - 16.0, minf(bild.y * 0.48 - gr.y * 0.5, unten - gr.y))
+	if main.mobile and main.bauwerk and main.bauwerk.park.schnitzt:  # Figur, Säge und Messer brauchen Mitte und rechts
+		platz_ = Vector2(16.0, main.stats_panel.get_rect().end.y + 8.0)
 		frei_ab = 60.0
+	elif t.is_empty() and fremd.size() > 3:  # rechts steht etwas zum Lesen: links unter die Anzeigen
+		var mk: Control = main.meld.karte  # hier liegen auch die kleinen Meldungen
+		platz_ = Vector2(16.0, maxf(main.stats_panel.get_rect().end.y, mk.position.y + mk.size.y * mk.scale.y if mk and mk.visible else 0.0) + 8.0)
+		frei_ab = 60.0
+	elif platz_.y < frei_ab and frei_ab + gr.y > unten:  # am Handy ist rechts kein Platz mehr: links daneben
+		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - main.ui_root.global_position.x - gr.x - 12.0, maxf(main.info_label.get_rect().end.y, main.meld.unten()) + 8.0)  # unter Uhrzeit und Meldung
+		var lumi: Control = main.tutor.tafel if main.tutor else null
+		frei_ab = lumi.get_rect().end.y + 8.0 if lumi and lumi.visible else 60.0  # Runde 210: Lumis Tafel lag halb auf dem Preis
 	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
+	if Rect2(karte.position, gr).intersects(_hinweis_rect()):  # Update 195: der [E]-Hinweis ist wichtiger, die Tafel kommt, sobald die Meldung oben weg ist
+		karte.visible = false
+
+
+## Wo der Hinweis in der Bildmitte wirklich Schrift hat (das Feld selbst ist viel breiter)
+func _hinweis_rect() -> Rect2:
+	var l: Label = main.prompt_label
+	if l.text == "" or not l.visible:
+		return Rect2()
+	var b := minf(l.size.x, l.get_theme_font("font").get_multiline_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+	return Rect2(l.position + Vector2((l.size.x - b) * 0.5, 0), Vector2(b, l.size.y))
 
 
 # ================================================================ Host: Station ausbauen
@@ -757,7 +785,7 @@ func req_ausbau(st: String) -> void:
 		main._tell(s, "Zu wenig Holz im Lager: %d gebraucht, %d da." % [h, main.wood_store])
 		return
 	if main.money < p:
-		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(p))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.wood_store -= h
 	main.money -= p

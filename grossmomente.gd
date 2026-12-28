@@ -21,7 +21,7 @@ const ARTEN := {
 	"winzig": {"name": "Winzig klein", "text": "Ein Wunderpilz ist gewachsen. Beiß hinein!", "dauer": 240.0, "r": 5.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(0.75, 0.55, 1.0)},
 	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
 	"axt": {"name": "Die Riesen-Axt", "text": "Etwas Riesiges fällt vom Himmel!", "dauer": 200.0, "r": 7.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.8, 0.4)},
-	"stille": {"name": "Stille Nacht", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)},
+	"stille": {"name": "Die stille Stunde", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)},
 	"tausch": {"name": "Vertauschter Tag", "text": "Heute ist alles andersrum! Die Affen verkaufen Holz, und die Bäume haben Äxte.", "dauer": 230.0, "r": 6.6, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.6, 0.75)}}
 const GROSS := {"winzig": 0.2, "affe": 1.0}
 const AUGE := {"winzig": 0.2, "affe": 0.68}
@@ -483,7 +483,7 @@ func geschafft() -> void:
 	if not multiplayer.is_server() or not laeuft() or fertig_t >= 0.0:
 		return
 	fertig_t = 0.0
-	var geld: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+	var geld: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 	main.money += geld
 	geschafft_fx.rpc(akt.k, main.fmt(geld))
 
@@ -836,6 +836,9 @@ func still() -> bool:
 func selbsttest() -> Array:
 	var f := []
 	var alt := {"uz": main.unlocked_zone, "geld": main.money, "tag": main.day_time, "ev": main.world_event, "ort": main.local_player.global_position if main.local_player else Vector3.ZERO}
+	var orte_wild: Array = main.funktionen.module.filter(func(m): return m.get("wild") and m.is_processing())
+	for ow in orte_wild:
+		ow.set_process(false)  # sonst rodet ein Ort mitten im Zählen seinen Platz
 	main.unlocked_zone = 8
 	main.world_event = ""
 	main.prog.erase("grossmom")
@@ -867,6 +870,8 @@ func selbsttest() -> Array:
 	main.funktionen.kapitel.set_process(false)  # Zone 8 nur zum Test: kein Kapitel feiert das
 	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible).slice(0, 6)]
 	var normal: Array = vorher.call() if main.local_player else []
+	await get_tree().process_frame
+	await get_tree().process_frame  # Runde 215: Orte, die mit Zone 8 aufgehen, roden erst ihren Platz
 	for k in ARTEN:
 		m.n = {}
 		m["letzt"] = ""
@@ -904,7 +909,7 @@ func selbsttest() -> Array:
 		var g: float = main.money
 		geschafft()
 		geschafft()
-		if absf(main.money - g - LOHN * main.zone_value(8) * main.mill_mult()) > 0.01 * main.money + 0.1:
+		if absf(main.money - g - LOHN * main.zone_value(8) * main.lohn_mult()) > 0.01 * main.money + 0.1:
 			f.append("grossmomente %s Lohn" % k)
 		beenden()
 		_baeume_her()
@@ -923,6 +928,8 @@ func selbsttest() -> Array:
 	if main.local_player:
 		main.local_player.global_position = alt.ort
 	main.prog.erase("grossmom")
+	for ow in orte_wild:
+		ow.set_process(true)
 	return f
 
 

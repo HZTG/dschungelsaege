@@ -34,8 +34,11 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
+## Kleine Foto-Ideen auf den leeren Plätzen der Wand
+const IDEEN := ["Ein Foto von\ndir selbst", "Ein Foto von\neinem Affen", "Ein Foto vom\ngrößten Baum", "Ein Foto von\neinem Freund", "Ein Foto vom\nLagerfeuer", "Ein Foto bei\nRegen",
+	"Ein Foto von\neinem Tier", "Ein Foto in\nder Nacht", "Ein Foto von\nallen zusammen", "Ein Foto vom\nWasserfall", "Ein Foto von\nKapi", "Ein Foto vom\nCamp von oben"]
 
 var node: Node3D
 var rahmen: Array = []       # je Platz {quad: MeshInstance3D, mat, schild: Label3D, pos}
@@ -101,6 +104,10 @@ func _hoch(an: bool) -> void:
 	var lp = main.local_player
 	if lp == null or an == oben:
 		return
+	if an and main.build_mode:
+		main.toggle_build()  # Kamera hoch heißt Hammer weg
+	if an:
+		main.funktionen.campmusik.weglegen()  # [R] und [1] gehören jetzt der Kamera
 	oben = an
 	oben_t = 0.0
 	if an:
@@ -116,7 +123,7 @@ func _hoch(an: bool) -> void:
 		_look_setzen(look)
 		sucher.visible = true
 		_pose_melden(KAMERA_POSE)
-		main.play_sfx("klack", null, -8.0, 1.8)
+		main.play_sfx("ticktack", null, -4.0, 1.0)
 	else:
 		_modus_setzen(0)
 		_pose_melden(0)
@@ -224,7 +231,7 @@ func pose_anwenden(pl: Node3D) -> void:
 	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
 	pl.leg_l.rotation.x = w[5]
 	pl.leg_r.rotation.x = w[5]
-	pl.model.position.y = (pl.ritt_y() if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+	pl.model.position.y = pl.grund_y() + float(w[7]) + (pl.sitz_y if float(w[5]) > 1.0 and not pl.riding else 0.0) + absf(sin(t * 5.0)) * float(w[6])
 
 
 func _look_setzen(l: int) -> void:
@@ -263,11 +270,12 @@ func _input(event: InputEvent) -> void:
 					pose_nr = posmod(pose_nr + (1 if event.physical_keycode == KEY_E else -1), POSEN.size())
 					_pose_melden(pose_nr)
 			_:
-				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
+				weg = event.physical_keycode >= KEY_2 and event.physical_keycode <= KEY_9 or modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB]
 	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
-		f_yaw -= event.relative.x * e
-		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
+		var weg_maus: Vector2 = main.maus_weg(event)
+		f_yaw -= weg_maus.x * e
+		f_pitch = clampf(f_pitch - weg_maus.y * e, -1.2, 0.5 if modus == 1 else 0.3)
 	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -277,7 +285,7 @@ func _input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_ausloesen()
 	else:
-		weg = false
+		weg = event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]  # sonst wechselt das Rad hinter dem Sucher die Sache in der Hand
 	if weg:
 		oben_t = 0.0
 		get_viewport().set_input_as_handled()
@@ -376,7 +384,7 @@ func blitz(pos: Vector3) -> void:
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(pos) > 60.0:
 		return
 	var l := OmniLight3D.new()
-	l.light_energy = 6.0
+	l.light_energy = 1.0 if main.cfg.sanft else 6.0
 	l.omni_range = 9.0
 	l.light_color = Color(1, 1, 0.95)
 	main.add_child(l)
@@ -384,7 +392,7 @@ func blitz(pos: Vector3) -> void:
 	var tw := l.create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.25)
 	tw.tween_callback(l.queue_free)
-	main.play_sfx("klack", pos, -3.0, 2.2)
+	main.play_sfx("kamera", pos, -3.0, 1.0)
 
 
 ## Was ist gerade im Sucher? Freund > Kapi > Begleiter > Affe > Baum
@@ -463,9 +471,9 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	while l.size() > PLAETZE:
 		raus.append(int(l.pop_front().id))
 	while al.size() > ALBUM_MAX:
-		raus.append(int(al.pop_front().id))
+		raus.append(int(al.pop_at(1 if str(al[0].motiv) == "opa" else 0).id))  # Opas Bild bleibt für immer vorne
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r) and not fk.fotoraetsel.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
@@ -474,6 +482,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
 	fk.fotowett.neu(s, al.back())  # Update 168
+	fk.fotoraetsel.foto(s, al.back())  # Update 216
 	main.sync_prog.rpc(main.prog)
 	if m != "":
 		fk.ereignis(s, "foto_" + m)
@@ -504,7 +513,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id) and not fk.fotoraetsel.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:
@@ -528,12 +537,12 @@ func _album_seite(s: Control, i: int) -> void:
 	var al := album()
 	if i == 0:
 		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
-		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 360, 500, 250), 26)
-		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.5, 0.38, 0.22))
+		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.38, 0.26, 0.13))
 		return
 	if al.is_empty():
-		b.text(s, "Noch ist alles leer. Mach dein erstes Foto!", Rect2(60, 330, 480, 100), 30, Color(0.5, 0.38, 0.22))
+		b.text(s, "Noch ist alles leer. Mach dein erstes Foto!", Rect2(60, 330, 480, 100), 30, Color(0.38, 0.26, 0.13))
 		return
 	for k in 2:
 		var nr := al.size() - 1 - ((i - 1) * 2 + k)
@@ -556,7 +565,9 @@ func _album_seite(s: Control, i: int) -> void:
 				angefragt[id] = true
 				req_bild.rpc_id(1, id)
 		var z := int(e.get("z", 0))
-		b.text(pap, "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""], Rect2(10, 278, 466, 34), 22)
+		var unter := "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""]
+		var breit: float = pap.get_theme_font("font", "Label").get_string_size(tr(unter), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		b.text(pap, unter, Rect2(10, 278, 466, 34), clampi(int(22.0 * 455.0 / maxf(breit, 1.0)), 13, 22))  # immer eine Zeile, sonst rutscht der Rest unter das Papier
 
 
 # ---------------------------------------------------------------- Foto-Wand
@@ -582,7 +593,12 @@ func bauen() -> void:
 		q.material_override = mat
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
-		rahmen.append({"quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
+		var idee = fk.schild(node, IDEEN[i], p + Vector3(0, 0.035, -0.016), 48, Color(0.3, 0.2, 0.12))
+		idee.pixel_size = 0.0014
+		idee.width = 330.0
+		idee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		idee.set_meta("schrift_frei", true)
+		rahmen.append({"idee": idee, "quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
 	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])
 	gross = TextureRect.new()
 	gross.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -661,6 +677,7 @@ func _wand() -> void:
 	for i in PLAETZE:
 		var r: Dictionary = rahmen[i]
 		var mat: StandardMaterial3D = r.mat
+		r.idee.visible = i >= l.size()
 		if i >= l.size():
 			mat.albedo_texture = null
 			mat.albedo_color = Color(0.85, 0.83, 0.78)
@@ -752,6 +769,12 @@ func selbsttest() -> Array:
 		req_foto(b, "selfie")
 	if album().size() != ALBUM_MAX or FileAccess.file_exists("%s/%d.jpg" % [ORDNER, erste]):
 		f.append("fotos album voll %d" % album().size())
+	album()[0]["motiv"] = "opa"  # Opas Bild bleibt, das zweite macht Platz
+	letzte.clear()
+	OS.delay_msec(2)
+	req_foto(b, "selfie")
+	if album().size() != ALBUM_MAX or str(album()[0].motiv) != "opa":
+		f.append("fotos opas bild ist weg")
 	for e in album():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, int(e.id)]))
 	letzte.clear()

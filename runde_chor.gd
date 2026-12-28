@@ -11,11 +11,12 @@ const DACH := 2.43
 const KOPF := 0.8             # Größe eines Kopfes (Modell 1,5 m)
 const SITZ := [Vector3(1.47, 0, 0), Vector3(0, 0, 0), Vector3(-1.47, 0, 0), Vector3(0.78, 1.2, 0), Vector3(-0.78, 1.2, 0), Vector3(0, 2.86, 0)]
 const MINI := 0.6             # so groß ist ein Andenken
-const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob"
-const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2, 1, 1, 2]
+## Update 187: eigener Kanon. Vier Zeilen zu acht Schlägen, alle über denselben Akkorden (C C F F C G G C), darum passen sie übereinander
+const LIED := [4, 7, 9, 5, 4, 2, -1, 0, 12, 12, 9, 7, 11, 14, 12, 7, 9, 7, 4, 5, 7, 9, 5, 4, 2, 4, 5, 2, 4, 0, 0, 5, 5, 0, -5, 0]
+const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 2, 1]
 const TAKT := 0.42
 const EINSATZ := 8.0          # Schläge, bis die nächste Stimme dazukommt
-const LAGE := [0, -12, 12, 0, 12, 7]
+const LAGE := [0, -12, 12, 0, 12, -12]
 
 var main: Node
 var runde: Node               # runde.gd
@@ -192,22 +193,40 @@ func fenster(body: Node) -> void:
 	g.leiste(body, "Runde %d" % main.season)
 	var e: Node = main.draussen.ecken
 	var r: GridContainer = g.raster(body)
-	for p in O.plan(main.season):
+	var j: String = runde.wuchs.jahr()
+	if j != "":
+		g.kachel(r, "eck_jahr_" + j, g.GOLD, runde.wuchs.ARTEN[j][0], runde.wuchs.ARTEN[j][1], [])
+	for p in O.jetzt(main):
 		if O.ist_kette(p[0]):
 			continue
 		if runde.hier_gefunden(p[0]):
 			g.kachel(r, "eck_" + p[0], g.GOLD, "✓ " + tr(O.NAMEN[p[0]]), "Gefunden! Es bleibt bis zum Ende dieser Runde stehen.", [], "card_max")
+		elif p[0] in O.ERINNERN:
+			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas, das euch kennt", "Es steht irgendwo in Zone %d. Es erinnert sich an eure letzte Runde." % p[1], [])
 		else:
-			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas Großes", "Es steht irgendwo in Zone %d. Vorher war es noch nie da." % p[1], [])
+			g.kachel(r, "item_karte", Color(0.6, 0.55, 0.45), "Etwas Großes", ("Es steht irgendwo in Zone %d. Ihr kennt es aus einer früheren Runde." if O.schon_da(p[0], main.season) else "Es steht irgendwo in Zone %d. Vorher war es noch nie da.") % p[1], [])
 	var k := O.kette(main.season)
 	var teile := 0
 	for i in 4:
 		teile += int(runde.hier_gefunden(k + str(i + 1)))
 	g.kachel(r, "eck_%s%d" % [k, 4 if teile == 4 else 1] if teile > 0 else "f_buch", g.GOLD if teile == 4 else Color(0.6, 0.55, 0.45), tr(O.KETTEN_NAMEN[k]) if teile > 0 else "Eine kleine Geschichte",
 		"%d von 4 Teilen gefunden." % teile if teile > 0 else "Sie fängt in Zone 2 an und zieht durch vier Zonen.", [], "card_max" if teile == 4 else "card")
+	var sp: Node = main.draussen.spaet
+	for z in sp.EREIGNISSE:  # Runde 207: sie gehen in jeder neuen Runde noch einmal auf
+		if main.season >= 2 and main.prog.get("spaet", {}).get("wd", {}).has(str(z)):
+			var offen: bool = int(sp.dinge[z].wd()[0]) >= 0
+			g.kachel(r, "sz_%d" % z, Color(0.6, 0.55, 0.45) if offen else g.GOLD, ("" if offen else "✓ ") + tr(sp.DINGE[z][1]), "In Zone %d hat sich etwas Neues getan. Fällt dort Bäume, dann geht es los." % sp.zn(z) if offen else "Geschafft! In der nächsten Runde passiert hier wieder etwas.", [], "card" if offen else "card_max")
 	g.hinweis(body, "%d von %d geheimen Orten in dieser Runde gefunden." % [e.zahl_gefunden(), e.plaetze().size()])
 	if main.season < 2:
 		return
+	var zl: Node = main.funktionen.zonenleute
+	var freunde: Array = main.prog.get("zf", {}).keys().map(func(k): return int(k)).filter(zl.freund)
+	if not freunde.is_empty():  # Runde 207
+		g.leiste(body, "Alte Freunde melden sich")
+		r = g.raster(body)
+		for z in freunde:
+			var da: bool = zl.zu_ende(z)
+			g.kachel(r, "zl_%d" % z, g.GOLD if da else Color(0.6, 0.55, 0.45), ("✓ " if da else "") + tr(zl.LEUTE[z].n), "Ihr habt geholfen. Jetzt ist die Welt wieder in Ordnung." if da else "Braucht euch in Zone %d noch einmal." % z, [], "card_max" if da else "card")
 	g.leiste(body, "Geschaffte Runden")
 	r = g.raster(body)
 	for i in range(main.season - 1, 0, -1):
@@ -232,6 +251,8 @@ func selbsttest() -> Array:
 			f.append("chor runde %d" % s)
 	if node and not main.LP.PLAN.has("RundenChor"):
 		f.append("chor platz")
+	if range(2, 4).any(func(s): return O.plan(s).any(func(p): return p[0] in O.GROSS + O.SPAET and O.schon_da(p[0], s))) or not O.SPAET.any(func(a): return O.schon_da(a, 4)) or O.plan(5).any(func(p): return p[0] in O.GROSS and not O.schon_da(p[0], 5)):
+		f.append("chor schon da")
 	main.season = saison
 	r.andenken = merk
 	_stand = []
@@ -242,16 +263,19 @@ func selbsttest() -> Array:
 # ================================================================ Kontrollbilder: --runden oder --runden=kaugummi,rad,camp
 
 const O_BLICK := {"kaugummi": [Vector3(1.0, 0, -11.5), Vector3(0, 5, 0), 0.2], "rad": [Vector3(4.0, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rakete": [Vector3(3.4, 0, -13.0), Vector3(0, 4, 0), 0.12], "theater": [Vector3(1.0, 0, -9.5), Vector3(0, 3, 0), 0.1],
-	"klang": [Vector3(-1.5, 0, -10.5), Vector3(0, 5.5, 0), 0.2], "nuss": [Vector3(3.0, 0, -12.5), Vector3(0, 5, 0), 0.16]}
+	"klang": [Vector3(-1.5, 0, -10.5), Vector3(0, 5.5, 0), 0.2], "nuss": [Vector3(3.0, 0, -12.5), Vector3(0, 5, 0), 0.16],
+	"altlager": [Vector3(0.6, 0, -8.6), Vector3(0, 1.2, 0), -0.02], "museum": [Vector3(1.4, 0, -8.2), Vector3(0, 2.0, 0), 0.05], "kenner": [Vector3(1.6, 0, -9.6), Vector3(0, 3.4, 0), 0.14]}
 
 
 func posen(nur: PackedStringArray) -> void:
 	main.cfg.filme = false
 	for r in [2, 3, 4]:
 		for p in O.plan(r):
-			if nur.is_empty() or p[0] in nur or "gross" in nur and p[0] in O.GROSS or "story" in nur and O.ist_kette(p[0]):
+			if nur.is_empty() or p[0] in nur or "gross" in nur and p[0] in O.GROSS or "story" in nur and O.ist_kette(p[0]) or "erinnern" in nur and p[0] in O.ERINNERN and r == 2:
 				for teil in ["", "_b"]:
 					main.shot_posen.append(["runde_%s%s" % [p[0], teil], _bild.bind(p[0], r, teil != "")])
+	if nur.is_empty() or "jahr" in nur:
+		runde.wuchs.posen()
 	if nur.is_empty() or "camp" in nur:
 		for r in [2, 7]:
 			main.shot_posen.append(["runde_camp%d" % r, _bild_camp.bind(r)])
@@ -287,6 +311,7 @@ func _bild(art: String, r: int, los: bool) -> void:
 		main.prog["eck"] = {"s": 160}
 		e.daten()
 		runde.d().nr = r
+		runde.d().erinn = {"nr": 1, "w": "Ada", "h": 14.0, "b": 812, "tag": 0, "l": [["Ada", 402, 0, 0, 0, 0, 0], ["Bo", 251, 0, 0, 0, 0, 0], ["Kim", 159, 0, 0, 0, 0, 0]]}
 		e.aufstellen(160)
 	var n: Node = e.dinge.filter(func(q): return q.art == art)[0]
 	var b: Array = O_BLICK.get(art, [Vector3(1.6, 0, -6.4), Vector3(0, 1.3, 0), -0.02])
@@ -327,6 +352,17 @@ func _bild(art: String, r: int, los: bool) -> void:
 		"nuss":
 			n.fx("hebel", [3, 0])
 			warte = 1.6
+		"altlager":
+			n.fx("ab", [0])
+			n.fx("ab", [2])
+			n.fx("ab", [1])
+			warte = 1.5
+		"museum":
+			n.fx("zeig", [1])
+			warte = 2.0
+		"kenner":
+			n.fx("falsch", [1, 0, 0])
+			warte = 0.8
 		_:
 			if n.nummer() == 4:
 				n.fx("tipp", [3])

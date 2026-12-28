@@ -7,6 +7,7 @@ extends Node
 
 var main: Node
 var headless := false
+const FIGUREN := preload("res://figuren.gd")
 const GLB := "res://models/kunden.glb"  # art/kunden.py
 const SPEED := 2.2
 const REICH := 2.4
@@ -93,7 +94,7 @@ func _abgleich() -> void:
 			_geliefert(f, int(o.got) - int(f.got))
 		f.got = int(o.got)
 	for key in figs.keys():
-		if not da.has(key) and figs[key].zustand != "geht":
+		if not da.has(key) and not figs[key].zustand in ["jubel", "geht"]:
 			_fertig(figs[key])
 
 
@@ -104,26 +105,16 @@ func _neu(key: String, o: Dictionary, ziel: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, "Kunde%d" % k)
 	n.add_child(mi)
+	var beine: Array = FIGUREN.mit_beinen(mi, "Kunde%d" % k)
 	var weg: Array = _eingang()
 	n.position = weg[0]
 	var lb: Label3D = main._label("", Vector3(0, 2.2, 0), n, 44)
 	lb.visibility_range_end = 14.0
 	lb.add_to_group("wname")
-	var bub := Label3D.new()
-	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bub.font = main.font_bold
-	bub.font_size = 46
-	bub.outline_size = 10
-	bub.modulate = Color(1, 0.97, 0.88)
-	bub.outline_modulate = Color(0.2, 0.1, 0.04)
-	bub.position = Vector3(0, 2.75, 0)
-	bub.width = 520
-	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bub.visible = false
-	n.add_child(bub)
+	var bub: Label3D = preload("res://sprechblasen.gd").neu(n, 2.75)
 	var f := {"n": n, "mesh": mi, "k": k, "i": str(o.i), "big": bool(o.get("big", false)), "ziel": ziel, "weg": weg.slice(1),
 		"zustand": "kommt", "got": int(o.got), "n_soll": int(o.n), "lb": lb, "bub": bub, "bub_t": 0.0, "hopp": 0.0,
-		"karren": null, "ladung": [], "traegt": null, "oi": -1, "phase": randf() * TAU}
+		"karren": null, "ladung": [], "traegt": null, "oi": -1, "phase": randf() * TAU, "beine": beine}
 	if f.big:
 		var kr := MeshInstance3D.new()
 		kr.mesh = main.glb_mesh(GLB, "Karren")
@@ -257,6 +248,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 	if f.hopp > 0.0:
 		f.hopp -= delta
 		y += sin(f.hopp / 0.6 * PI) * 0.3
+	FIGUREN.schritt(f.beine, t0 * 9.0 + f.phase, 0.65 if lauf else 0.0)
 	f.mesh.position.y = y
 	f.mesh.rotation.z = rz
 	f.mesh.scale = Vector3(1.0, 1.0 + sin(ph) * 0.01, 1.0)
@@ -275,7 +267,7 @@ func _laufe(n: Node3D, ziel: Vector3, delta: float) -> bool:
 	var step: float = minf(d.length(), SPEED * delta)
 	n.position += d.normalized() * step
 	n.position.y = 0.0
-	n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 8.0))
+	n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	return true
 
 
@@ -314,7 +306,7 @@ func use(t: Array) -> void:
 	if _habe(f.i) <= 0:
 		_sag(f, "Hast du schon was für mich? Die Werkbank steht in der Schreinerei!")
 		return
-	main.req_deliver.rpc_id(1, int(f.oi))
+	main.req_deliver.rpc_id(1, int(f.oi), str(f.i))
 
 
 func _habe(item: String) -> int:

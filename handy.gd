@@ -87,7 +87,7 @@ func on_fell(s: int) -> void:
 
 
 func belohnung(r: Dictionary) -> float:
-	var g: float = main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var g: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	return 40.0 * g * (1.0 + 0.15 * mini(int(r.s), 6))
 
 

@@ -4,10 +4,13 @@ extends "res://spassort.gd"
 ## einem Waldweg. Der Host sucht den Platz einmal (prog.fk_platz) und rodet ihn, danach steht er auf der Weltkarte (karte.gd).
 
 const EG := "einfall168"
+const LAGER := preload("res://lagerplan.gd")
 
 var wild := 0
 var radius := 3.0
 var titel := ""
+var such_ab := 0              # ms: vorher sucht der Host nicht noch einmal nach einem Platz
+var gerodet := 0             # in dieser Runde sind die Bäume auf dem Platz weg
 
 
 func _init_name(nm: String) -> void:
@@ -16,19 +19,15 @@ func _init_name(nm: String) -> void:
 			_init_ort(i)
 
 
-func richtung() -> String:
-	if wild == 0 or not _finden():
-		return ""
-	var f: Array = main.prog.fk_platz[str(node.name)]
-	return main.tr(fk.campleute._richtung(Vector3(f[0], 0, f[1])))
-
-
 func ort_da() -> bool:
 	if wild == 0:
 		return super()
 	if node == null or not main.in_game or main.prog.is_empty():
 		return false
 	if node.visible:
+		if gerodet != int(main.season) and multiplayer.is_server():  # Runde 210: zur neuen Runde wächst der ganze Wald nach, auch mitten auf dem Platz
+			gerodet = int(main.season)
+			fk._roden(node, get("PLATZ"))
 		return true
 	if not offen() or not _finden():
 		return false
@@ -36,6 +35,7 @@ func ort_da() -> bool:
 	node.position = Vector3(float(f[0]), 0, float(f[1]))
 	node.rotation.y = float(f[2])
 	if multiplayer.is_server():
+		gerodet = int(main.season)
 		fk._roden(node, get("PLATZ"))
 	node.visible = true
 	fk.pflanzen_neu(node.position)
@@ -46,46 +46,58 @@ func ort_da() -> bool:
 func _finden() -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	var f: Array = fp.get(str(node.name), [])
-	if f.size() == 4 and not (multiplayer.is_server() and main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke
+	if f.size() == 4 and not (multiplayer.is_server() and (main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius) or Vector3(f[0], 0, f[1]).distance_to(main._flat(fk.zonenleute.ort(wild).p)) < radius + 2.0)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke, seit vv-kauf auch neben der Figur der Zone
 		return true
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or Time.get_ticks_msec() < such_ab:
 		return false
 	var o := suche(wild, radius)
 	if o.is_empty():
+		such_ab = Time.get_ticks_msec() + 60000
 		return false
 	fp[str(node.name)] = [snappedf(o.p.x, 0.01), snappedf(o.p.z, 0.01), snappedf(o.ry, 0.0001), 113]
 	main.sync_prog.rpc(main.prog)
 	return true
 
 
-## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
-func suche(z: int, r: float) -> Dictionary:
+func _meide(z: int) -> Array:
 	var zl: Node = fk.zonenleute
 	var sp: Node = main.draussen.spaet
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
 	for q in zl.ort(z).d + [zl.ort(z).z]:
 		meiden.append([q, 1.5])
+	if z == 1:  # Update 214: ein paar Orte vom Camp (Aussichtsturm) ragen bis in Zone 1
+		for k in LAGER.PLAN:
+			meiden.append([LAGER.ort(k), Vector2(LAGER.PLAN[k][3], LAGER.PLAN[k][4]).length() * 0.5])
 	for m in fk.module:
 		if m != self and m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
 			meiden.append([Vector3(f[0], 0, f[1]), 14.0])
+	return meiden
+
+
+## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
+func suche(z: int, r: float) -> Dictionary:
+	var meiden := _meide(z)
 	var best := {}
-	for dk in main.TRAILS:
-		var k: int = (z * 2 + nr + dk) % main.TRAILS
-		for f in [0.42, 0.55, 0.32, 0.66]:
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-			var weg: Vector3 = main._at_q(a, q)
-			var quer := Vector3(-sin(a), 0, cos(a))
-			for seite in [1.0, -1.0]:
-				var p: Vector3 = weg + quer * seite * (r + 3.4)
-				if not _platz_frei(p, r, z, meiden):
-					continue
-				var n := 0
-				for i in main._trees_near(p, r + 2.0):
-					n += 1
-				if best.is_empty() or n < int(best.baeume):
-					best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
+	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+		if not best.is_empty():
+			break
+		for dk in main.TRAILS:
+			var k: int = (z * 2 + nr + dk) % main.TRAILS
+			for f in reihe.slice(1):
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
+				var weg: Vector3 = main._at_q(a, q)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for seite in [1.0, -1.0]:
+					var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe[0])
+					if not _platz_frei(p, r, z, meiden):
+						continue
+					var n := 0
+					for i in main._trees_near(p, r + 2.0):
+						n += 1
+					if best.is_empty() or n < int(best.baeume):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
 	return best
 
 
@@ -94,6 +106,8 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * (r + 0.5)
 		if main.zone_at(rp) != z or main._on_trail(rp, 2.0) or main.draussen.frei_halten(rp):
 			return false
+	if fk.fern_domino and fk.fern_domino != self and fk.fern_domino.frei(p, r + 1.0):  # Update 214: da steht die Domino-Reihe
+		return false
 	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
 		return false
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
@@ -111,6 +125,18 @@ func _am_tor(p: Vector3) -> bool:
 	return false
 
 
+## Steht dort ein Musiker, ein Haus der Band oder ein Fund von Radio Wald? (zonenleute._frei kennt sie nicht)
+func _besetzt(q: Vector3, r: float) -> bool:
+	var w: Node = main.zonen
+	for dx in range(-1, 2):  # Runde 212: auch in keinem Blickfang (Kahn im Sumpf, Pilzgruppe ...), daran denkt zonen.frei nicht
+		for dz in range(-1, 2):
+			var b := Vector2i(floori(q.x / w.CELL) + dx, floori(q.z / w.CELL) + dz)
+			var s: Array = w.site(b) if w.kennt(b) else []  # nur was schon gebaut ist, das Suchen dauert bis 80 ms
+			if not s.is_empty() and s[3].any(func(c): return main._flat(q).distance_to(main._flat(c[0])) < float(c[1]) + r):
+				return true
+	return [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)].any(func(o): return fk.frei_halten(q + o))
+
+
 ## Freie Stelle am Boden rund um p (für wandernde Sachen), Vector3.INF = keine
 func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) -> Vector3:
 	var z: int = main.zone_at(p)
@@ -121,7 +147,7 @@ func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) ->
 		if ri != Vector3.ZERO:
 			w = atan2(ri.z, ri.x) + randf_range(-0.8, 0.8)
 		var q: Vector3 = main._flat(p) + Vector3(cos(w), 0, sin(w)) * randf_range(von, bis)
-		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and not _am_tor(q) and fk.zonenleute._frei(q, r, main.zone_at(q)):
+		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and not _am_tor(q) and fk.zonenleute._frei(q, r, main.zone_at(q)) and not _besetzt(q, r):
 			return q
 	return Vector3.INF
 

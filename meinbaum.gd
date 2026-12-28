@@ -301,6 +301,8 @@ func _process(delta: float) -> void:
 				_wachs_fx()
 	if headless or platziert == 0 or main.local_player == null or main._dist_c(main.local_player.global_position) > main.ZR[0] + 40.0:  # im Wald sieht sie keiner
 		return
+	if main.mobile and Engine.get_process_frames() % 3 != 0:  # Handy: sachtes Pendeln und Pulsieren, jeder geänderte Stoff geht einzeln an den Grafikchip
+		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in mats.size():
 		mats[i].emission_energy_multiplier = 0.45 + 0.35 * (0.5 + 0.5 * sin(t * 1.8 + i))

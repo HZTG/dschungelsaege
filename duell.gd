@@ -1,5 +1,5 @@
 extends Node
-## Holzfäller-Duell (ab Zone 4): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
+## Holzfäller-Duell (ab Zone 3): zwei Sägeböcke nebeneinander, dazwischen ein Affe als Schiedsrichter mit Trommel und Pendel.
 ## - Zwei Disziplinen: SÄGEN (flotter Takt) und HACKEN (langsamer, kräftiger). Drück [E] oder Linksklick genau auf den Trommelschlag.
 ##   Je besser im Takt, desto tiefer der Schnitt. Wer zuerst durch ist, gewinnt. Die Kerben-Leisten am Tor zeigen, wer führt.
 ## - Gegen einen Freund oder gegen Hannes (drei Stärken). Kommt 40 s kein Freund, springt Hannes ein.
@@ -12,7 +12,7 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
-const AB_ZONE := 4
+const AB_ZONE := 3
 const PLATZ := AABB(Vector3(-3.6, 0.1, -3.0), Vector3(7.2, 3.9, 5.2))
 const RINGE := [26.0, 30.0, 34.0, 39.0, 44.0, 50.0, 56.0, 62.0]
 const GLB := "spass"
@@ -94,10 +94,14 @@ func schnitt(q: float) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_start(a: String, gegner: int) -> void:
-	if not multiplayer.is_server() or not ARTEN.has(a) or phase != "" or not offen():
+	if not multiplayer.is_server() or not ARTEN.has(a) or not offen():
 		return
 	var s: int = main._sender()
 	if not fk.steht_bei(s, node, 8.0):
+		return
+	if phase != "":
+		if not s in peers:
+			main._tell(s, ("%s wartet schon auf einen Gegner. Geh an den zweiten Sägebock und mach mit!" if phase == "warte" else "Hier läuft gerade ein Duell mit %s. Danach bist du dran.") % namen[0])
 		return
 	stufe = clampi(gegner, 0, 2)
 	warte = WARTE_S
@@ -138,7 +142,7 @@ func _los(a: String, p1: int, p2: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_zug(q: float) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and is_finite(q):
 		var seite := peers.find(main._sender())
 		if seite >= 0:
 			zug(seite, q)
@@ -175,7 +179,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		if id == 0 or main._player(id) == null or (aufgegeben and i != sieger):
 			continue
 		if not fk.heute_frei(id, "duell", PREIS_MAX):
-			main._tell(id, "Heute gibt es am Duell-Platz nur noch Ruhm und Ehre.")
+			main._tell(id, "Heute gibt es beim Holzfäller-Duell nur noch Ruhm und Ehre.")
 			continue
 		if aufgegeben:  # gegen jemanden, der wegläuft, gibt es keinen Preis
 			continue
@@ -249,6 +253,19 @@ func stand_fx(ph: String, a: String, p1: int, p2: int, n1: String, n2: String) -
 	main.overlay_auffrischen()
 
 
+## Host: wer dazukommt, sieht das laufende Duell oder wer auf einen Gegner wartet
+func fuer_neue(id: int) -> void:
+	if phase in ["warte", "lauf"]:
+		stand_fx.rpc_id(id, phase, art, peers[0], peers[1], namen[0], namen[1])
+		weiter_fx.rpc_id(id, uhr, fort)
+
+
+@rpc("authority", "reliable")
+func weiter_fx(u: float, f: Array) -> void:
+	uhr = u
+	fort = f
+
+
 ## Kämpfer an ihren Bock stellen, Blick auf den Schnitt
 func _hinstellen() -> void:
 	var s := peers.find(main._my_id())
@@ -303,7 +320,7 @@ func ende_fx(sieger: int) -> void:
 	tw.tween_property(sch, "position:y", STAMM_R, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(sch, "position:z", -0.95, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(sch, "rotation:x", -3.6, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	main.play_sfx("fall", sch.global_position, -6.0, 1.5)
+	main.play_sfx("plumps", sch.global_position, -9.0, 0.8)
 	var kopf := kopf_pos(sieger)
 	main.confetti_at(kopf + Vector3(0, 0.8, 0))
 	main.play_sfx("fanfare", kopf, -2.0)

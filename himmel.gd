@@ -252,7 +252,7 @@ func fx(was: String, dat: Array) -> void:
 			if headless:
 				return
 			var k: int = beete[i].k
-			main.play_sfx("ping", beete[i].p, 0.0, KLANG[k])
+			main.play_sfx("spieluhr", beete[i].p, 0.0, KLANG[k])
 			main.chips(beete[i].p + Vector3(0, 0.8, 0), FARBE[k], 20)
 			if dat[3]:
 				main.meld.gross(tr(BLUMEN[k][0]).to_upper(), "%s hat sie gepflückt. +%s Geld" % [dat[1], dat[2]], "Das ist Blume %d von 5. Sie wächst jetzt im Garten der Nacht in Zone 2." % int(dat[4]), FARBE[k], "hi_blume%d" % k, "")
@@ -290,7 +290,7 @@ func stern_fx(s: int, idx: int) -> void:
 	tw.tween_property(n, "scale", Vector3.ONE * 0.05, 0.35).set_delay(0.6)
 	tw.chain().tween_callback(n.queue_free)
 	main.chips(o, Color(1.0, 0.92, 0.55), 22)
-	main.play_sfx("ping", o, 0.0, 1.5)
+	main.play_sfx("z_kling", o, 3.0, 1.2)
 	main.play_sfx("funkeln", o, -4.0, 1.3)
 
 
@@ -379,7 +379,7 @@ func _blumen_bild(delta: float) -> void:
 		n.get_child(2).light_energy = 1.7 * b.auf
 		n.rotation.z = 0.05 * sin(uhr * 1.2 + i)
 		if war_ < 0.35 and b.auf >= 0.35:
-			main.play_sfx("ping", b.p, -4.0, KLANG[b.k])
+			main.play_sfx("spieluhr", b.p, -4.0, KLANG[b.k])
 			main.chips(b.p + Vector3(0, 1.2, 0), FARBE[b.k], 10)
 
 
@@ -462,7 +462,6 @@ func _bruno(delta: float) -> void:
 	ar.rotation = Vector3((lerpf(1.0, 2.7, smoothstep(0.0, 0.7, u)) if u < 0.7 else lerpf(2.7, 1.0, (u - 0.7) / 0.3)) if show_t < SHOW - 1.4 else 0.4, 0, 0)
 	if int(vor / 0.8) != int(show_t / 0.8) and show_t < SHOW - 1.2:
 		main.play_sfx("amboss", _amboss(), 0.0, 1.0 + 0.06 * show_t)
-		main.play_sfx("ping", _amboss(), -6.0, 0.8 + 0.12 * show_t)
 		main.chips(_amboss(0.15), Color(1.0, 0.85, 0.45), 18)
 		amboss.scale = Vector3(0.6, 0.6 - 0.07 * show_t, 0.6)
 	if vor < SHOW - 1.2 and show_t >= SHOW - 1.2:

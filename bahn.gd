@@ -223,6 +223,9 @@ func _abgleich() -> void:
 		zug.setze_aktiv(n > 0)
 		if n == 0 and mein_platz >= 0:
 			_sitz_wechsel(-1)
+		if n == 0 and multiplayer.is_server() and not plaetze.is_empty():  # neue Runde: sonst sitzt er für die anderen weiter im Zug
+			plaetze.clear()
+			besetzt.rpc(plaetze)
 		_gleise_zeigen()
 	while gleise.size() < teil and gleise.size() < T.stuecke.size():
 		_gleis(gleise.size())
@@ -368,13 +371,13 @@ func bau_fx(k: int, fertig: bool, wo: Vector3) -> void:
 	_abgleich()
 	if headless:
 		return
-	main.play_sfx("klack", wo + Vector3(0, 1, 0), 0.0, 0.8)
+	main.play_sfx("hammer", wo + Vector3(0, 1, 0), -5.0, 0.8)
 	main.float_text(wo + Vector3(0, 2.0, 0), "+%d" % k, Color(0.95, 0.75, 0.4), 70)
 	main.chips(wo + Vector3(0, 0.6, 0), Color(0.6, 0.4, 0.22), 14)
 	if fertig:
 		for i in 5:
 			await get_tree().create_timer(0.24).timeout
-			main.play_sfx("klack", wo + Vector3(0, 0.5, 0), -1.0, 1.5 + 0.1 * (i % 2))
+			main.play_sfx("hammer", wo + Vector3(0, 0.5, 0), -6.0, 1.2)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -682,7 +685,7 @@ func lade_fx(k: int) -> void:
 	if headless:
 		return
 	var p: Vector3 = zug.wagen_xf(3) * Vector3(0, 2.2, 0)
-	main.play_sfx("klack", p, -3.0, 0.9)
+	main.play_sfx("kiste", p, -7.0, 0.9)
 	main.chips(p, Color(0.6, 0.4, 0.22), 8)
 	main.float_text(p + Vector3(0, 1, 0), "+%d (%d / %d)" % [k, ladung(), KAP], Color(0.95, 0.75, 0.4), 60)
 
@@ -759,12 +762,11 @@ func _sitz_wechsel(k: int) -> void:
 		lp.yaw = cam_alt[2]
 		lp.pitch = -0.22
 		main.play_sfx("klack", x.origin, -4.0, 0.8)
-		main.notify_local(["Schieb den Joystick nach vorn zum Losfahren, zurück zum Bremsen." if main.mobile else "W fährt los, S bremst. Mit Linksklick schaufelst du Kohle, mit der Leertaste pfeifst du.",
-			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "Linksklick schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
+		main.notify_local(["Schieb den Joystick nach vorn zum Losfahren, zurück zum Bremsen." if main.mobile else "[W] fährt los, [S] bremst. Mit [Linksklick] schaufelst du Kohle, mit [Leertaste] pfeifst du.",
+			"Schaufel Kohle: Je mehr Dampf, desto schneller fährt der Zug." if main.mobile else "[Linksklick] schaufelt Kohle. Je mehr Dampf, desto schneller fährt der Zug."][0 if k == 0 else 1] if k <= 2 else "Lehn dich zurück und schau dir den Wald an.")
 		return
 	if cam_alt.size() > 1:
-		lp.spring.spring_length = cam_alt[0]
-		lp.spring.position.x = cam_alt[1]
+		lp.kamera_normal()
 	for b in zug.koerper:
 		lp.spring.remove_excluded_object(b.get_rid())
 	var w: Transform3D = zug.wagen_xf(PLAETZE[alt][0])
@@ -804,9 +806,9 @@ func prompt(t: Array) -> String:
 		"aus":
 			var teile := ["[E] Aussteigen"]
 			if not main.mobile:
-				teile += ["W fahren, S bremsen"] if mein_platz == 0 else []
-				teile += ["Linksklick Kohle schaufeln"] if mein_platz <= 2 else []
-				teile += ["Leertaste pfeifen"]
+				teile += ["[W] fahren, [S] bremsen"] if mein_platz == 0 else []
+				teile += ["[Linksklick] Kohle schaufeln"] if mein_platz <= 2 else []
+				teile += ["[Leertaste] pfeifen"]
 			teile += ["Dampf: %d %%" % roundi(dampf * 100.0)] if mein_platz <= 2 else []
 			return "   ·   ".join(teile.map(func(x): return tr(x)))
 		"holz":

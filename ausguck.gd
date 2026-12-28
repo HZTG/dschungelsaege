@@ -42,8 +42,9 @@ func ort(z: int) -> Dictionary:
 	if not _orte.has(z):
 		var sp: Node = main.draussen.spaet
 		var m: Array = sp._meiden(z)
-		if sp.DINGE.has(z):
-			m.append([sp.ort(z).p, float(sp.DINGE[z][2]) + 2.0])
+		for k in sp.DINGE:
+			if sp.zn(k) == z:
+				m.append([sp.ort(k).p, float(sp.DINGE[k][2]) + 2.0])
 		for zz in [z, z + 1]:
 			if w.tor.ART.has(zz):
 				for k in main.TRAILS:
@@ -72,14 +73,14 @@ func kreise() -> Array:
 func bauen() -> void:
 	var sp: Node = main.draussen.spaet
 	for z in sp.DINGE:
-		ziel("spaet%d" % z, "Da hinten ist etwas Großes. Geh mal hin!", func(): return sp.ort(z).p if z <= int(main.unlocked_zone) and not sp.entdeckt(z) else Vector3.INF)
+		ziel("spaet%d" % z, "Da hinten ist etwas Großes. Geh mal hin!", func(): return sp.ort(z).p if sp.zn(z) <= int(main.unlocked_zone) and not sp.entdeckt(z) else Vector3.INF)
 	for z in range(2, main.MAX_ZONE + 1):
 		ziel("lichtung%d" % z, "Da hinten liegt eine versteckte Lichtung!", func(): return main.lichtung_pos(z) if z <= int(main.unlocked_zone) and not main.lichtung_found(z) else Vector3.INF)
 	for z in w.riesen.LEUTE:
 		ziel("riese%d" % z, "Da hinten schläft ein berühmter Riese!", func(): return w.riesen.ort(z) if z <= int(main.unlocked_zone) and not w.riesen.besiegt(z) else Vector3.INF)
 	for z in main.funktionen.zonenleute.LEUTE.size():
 		if z >= 1:
-			ziel("leute%d" % z, "Da hinten wartet jemand auf dich!", func(): return main.funktionen.zonenleute.ort(z).p if z <= int(main.unlocked_zone) and int(main.funktionen.zonenleute.daten(z)[0]) == 0 else Vector3.INF)
+			ziel("leute%d" % z, "Da hinten wartet jemand auf dich!", func(): return main.funktionen.zonenleute.ort(z).p if z <= int(main.unlocked_zone) and (int(main.funktionen.zonenleute.daten(z)[0]) == 0 or main.funktionen.zonenleute.ruft(z)) else Vector3.INF)
 
 
 ## [[id, Weltpunkt]...] rund um den Ausguck, das Nächste zuerst
@@ -227,7 +228,7 @@ func schauen() -> void:
 		if node:
 			node.visible = true
 			_ausfahren(0.0)
-		main.play_sfx("creak", null, -8.0, 1.2)
+		main.play_sfx("holzblock", null, -10.0, 1.2)
 		req_gesehen.rpc_id(1, z))
 	main.play_sfx("creak", null, 0.0, 0.8)
 
@@ -300,7 +301,7 @@ func merken(s: int, z: int) -> void:
 	if not a.has(str(z)):
 		a[str(z)] = 1
 		neu = true
-		var m: float = LOHN * main.zone_value(z) * main.mill_mult()
+		var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 		main.money += m
 		main._send_team(0, "%s hat vom Ausguck in Zone %d geschaut. +%s Geld" % [main._pname(s), z, main.fmt(m)])
 	if neu:

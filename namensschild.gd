@@ -57,6 +57,10 @@ func _process(_delta: float) -> void:
 		return
 	var gr := clampf(cam.global_position.distance_to(global_position) / 14.0, 1.0, 3.0)
 	global_basis = cam.global_basis.orthonormalized().scaled(Vector3.ONE * gr)
+	var spaet = main.draussen.spaet if main.draussen else null
+	var frei: bool = spaet == null or not spaet.dinge.has(25) or not spaet.dinge[25].vor_tafel(cam.global_position, global_position, brett.scale * gr * 0.5)
+	for n in [text, brett, rahmen]:
+		n.visible = frei
 	if text.text == alt:
 		return
 	alt = text.text

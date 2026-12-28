@@ -11,7 +11,7 @@ WL = mat("WoodLight", (0.76, 0.54, 0.32)); WM = mat("WoodMid", (0.58, 0.38, 0.21
 PUTZ = mat("Putz", (0.9, 0.83, 0.68)); STONE = mat("Stone", (0.6, 0.6, 0.62)); STONED = mat("StoneDark", (0.42, 0.42, 0.46))
 BRICK = mat("Ziegel", (0.62, 0.3, 0.2)); SLATE = mat("Slate", (0.34, 0.37, 0.48)); SLATE2 = mat("SlateDark", (0.26, 0.28, 0.38))
 IRON = mat("Iron", (0.28, 0.28, 0.31), 0.8, 0.4); METAL = mat("Metal", (0.55, 0.57, 0.6), 0.8, 0.3)
-GLUT = mat("Glut", (1.0, 0.45, 0.08), 0.0, 0.5, emit=(1.0, 0.35, 0.05)); SOOT = mat("Soot", (0.1, 0.09, 0.09))
+GLUT = mat("Glut", (1.0, 0.38, 0.06), 0.0, 0.5, emit=(0.42, 0.11, 0.01)); SOOT = mat("Soot", (0.1, 0.09, 0.09))
 LEDER = mat("Leder", (0.45, 0.25, 0.13)); WATER = mat("Water", (0.2, 0.45, 0.6)); WIN = mat("Window", (0.95, 0.75, 0.35), 0.0, 0.5, emit=(0.5, 0.32, 0.1))
 LOGEND = mat("LogEnd", (0.85, 0.68, 0.42))
 out = {}
@@ -105,10 +105,10 @@ for i in range(11):  # Keilsteine rund um das Tor, der oberste aus Kupfer
 for v in (-1, 1):
     for k in range(4):
         s.append(box((0.44, 0.55, 0.4), (TX + v * (TR + 0.2), 2.5, 0.5 + k * 0.43), BASALT2 if k % 2 else STONED, 0.05))
-# Im Tor: großer Ofen mit Glut und Flammen, davor ein Eisengitter halb hoch
+# Im Tor: großer Ofen mit Glut (die Flammen sind Teilchen, amboss.gd), davor ein Eisengitter halb hoch
 s += [box((2.6, 0.3, 3.0), (TX, 0.95, 1.7), SOOT), box((2.3, 1.2, 0.5), (TX, 1.6, 0.55), BRICK, 0.05), box((2.0, 0.9, 0.16), (TX, 1.65, 0.86), GLUT, 0.05)]
-for i, (x, h) in enumerate(((-0.75, 0.7), (-0.35, 1.25), (0.05, 0.95), (0.4, 1.45), (0.78, 0.8))):
-    s.append(cyl(0.24, h, (TX + x, 1.45 + 0.12 * (i % 2), 0.9 + h / 2), GLUT, 6, r2=0.02))
+for i, x in enumerate((-0.8, -0.4, 0.0, 0.42, 0.8)):  # glühende Kohlen
+    s.append(ico(0.26, (TX + x, 2.0 + 0.1 * (i % 2), 0.92), SOOT if i % 2 else GLUT, 1, (1.1, 0.8, 0.7)))
 for i in range(7):
     s.append(cyl(0.035, 0.85, (TX - 1.05 + i * 0.35, 2.42, 0.72), IRON, 6))
 s.append(box((2.4, 0.08, 0.1), (TX, 2.42, 1.15), IRON, 0.02))

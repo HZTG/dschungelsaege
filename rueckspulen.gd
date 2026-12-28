@@ -145,7 +145,7 @@ func _film(r: Array, alt: Array) -> void:
 			var k: String = r[r.size() - m.weg][0]
 			_zeigen(k, false)
 			main.chips(_ort(k) + Vector3(0, 1.5, 0), Color(0.8, 0.7, 0.5), 8)
-			main.play_sfx("wusch", null, -6.0, 1.7 - 0.9 * m.weg / r.size())
+			main.play_sfx("schwung", null, -9.0, 1.7 - 0.9 * m.weg / r.size())
 			main.film.sagen(satz(r[r.size() - m.weg]))
 		if m.weg == r.size() and m.da == 0:
 			main.film.sagen("So hat alles angefangen.")
@@ -193,7 +193,7 @@ func _film(r: Array, alt: Array) -> void:
 		u.fog_enabled = false
 		u.volumetric_fog_enabled = false
 		main.film.kam.environment = u
-	main.play_sfx("klack", null, 0.0, 0.7)
+	main.play_sfx("ticktack", null, 4.0, 0.8)
 
 
 ## Ein Gebäude fällt an seinen Platz

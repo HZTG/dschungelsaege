@@ -178,7 +178,7 @@ func req_oeffnen(id: int) -> void:
 
 func beute_fuer(r: int) -> Array:
 	var out := []
-	out.append(["geld", main.zone_value(main.unlocked_zone) * GELD[r] * main.mill_mult() * randf_range(0.8, 1.25)])
+	out.append(["geld", main.zone_value(main.unlocked_zone) * GELD[r] * main.lohn_mult() * randf_range(0.8, 1.25)])
 	match r:
 		0:
 			out.append([["kokos", "melone", "banane"][randi() % 3], 1 + randi() % 2])
@@ -394,7 +394,7 @@ func use(t: Array) -> void:
 		return
 	if bool(e.schloss) and schluessel() <= 0:
 		main.notify_local("Verschlossen! Schlüssel stecken in Holzkisten, Laubhaufen und Erzfelsen.")
-		main.play_sfx("klack")
+		main.play_sfx("kiste", null, -4.0)
 		return
 	req_oeffnen.rpc_id(1, int(t[2]))
 

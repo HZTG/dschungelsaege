@@ -314,8 +314,8 @@ class Labyrinth extends "res://verb_ding.gd":
 				if i == 1 and not bits() & 1:
 					merke(x() | 1)
 					var m: float = sp.geld(25.0)
-					main._give(s, "goldpilz", 1)
-					main._send_team(0, "%s hat gegen Baldrian gewonnen. +%s Geld für alle!" % [main._pname(s), main.fmt(m)])
+					main._give_alle({"goldpilz": 1})
+					main._send_team(0, "%s hat gegen Baldrian gewonnen. +%s Geld, und jeder bekommt einen Goldpilz!" % [main._pname(s), main.fmt(m)])
 			"wolle":
 				if i < 0 or i > 2 or bits() & (2 << i):
 					return

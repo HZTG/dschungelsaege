@@ -29,12 +29,16 @@ for s in (-1, 1):
     zeige(f.t["ArmL" if s < 0 else "ArmR"], f.schulter(s), (0.25 * s, 0.42, 0.66))
 kopf(f, SKIN, haar=BEARD, haarstil="glatze", bart=BEARD, bart2=pm("HairGrau"), bartstil="voll", blick="freundlich", mund="keiner", alt=True, nase=1.15)
 f.add("Head", *hut(0.36, 0.22, 0.2, HAT, band=BOOT, z0=H + 0.17, oben=0.85))
-f.add("Head", glied([(0.07, 0.24, H - 0.12), (0.09, 0.4, H - 0.15)], 0.02, PIPE, 6), cyl(0.045, 0.09, (0.09, 0.43, H - 0.1), PIPE, 8),
+HARMLOS = bool(os.environ.get("HARMLOS"))  # HARMLOS=1 python art/geschichten.py: nur das Bild ohne Pfeife für Steam (im Modell blendet plattform.stoff() sie aus)
+if not HARMLOS: f.add("Head", glied([(0.07, 0.24, H - 0.12), (0.09, 0.4, H - 0.15)], 0.02, PIPE, 6), cyl(0.045, 0.09, (0.09, 0.43, H - 0.1), PIPE, 8),
       cyl(0.035, 0.01, (0.09, 0.43, H - 0.055), EMB, 8))
 o = f.fertig(einzeln="Opa_")
 o = [o, cyl(0.27, 1.6, (0, -0.06, 0.27), LOG, 10, rot=(0, math.pi / 2, 0)), cyl(0.25, 0.02, (0.81, -0.06, 0.27), RING, 10, rot=(0, math.pi / 2, 0)),
      cyl(0.25, 0.02, (-0.81, -0.06, 0.27), RING, 10, rot=(0, math.pi / 2, 0))]
 opa = join(o, "Opa")
+if HARMLOS:
+    render_icon(os.path.join(I, "harmlos", "opa.png"), [opa], 128, cam_dir=(0.6, 1.8, 0.5))
+    sys.exit()
 
 # ---- Malfels: Felsbrocken mit glatter, heller Bildflaeche vorne (das Bild legt Godot als Sprite3D drauf)
 f = [ico(1.0, (0, -0.2, 0.9), ROCK, 1, (1.3, 0.9, 1.0)), ico(0.6, (0.9, -0.3, 0.5), ROCK2, 1), ico(0.5, (-1.0, -0.1, 0.4), ROCK2, 1),

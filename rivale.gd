@@ -80,7 +80,8 @@ func weiter(_s: int, n: int) -> void:
 	d.n = mini(soll, vor + n)
 	main.prog["rival"] = d
 	if int(d.n) >= soll:
-		main._send_team(0, "Geschafft! Zeigt es Kasimir von Span an der Nordstraße.")
+		main._send_team(0, "Geschafft! Zeigt es Kasimir von Span. Folge dem bunten Vogel!")
+		fk.wegvogel.zu_ort.rpc("rivale")
 		main.sync_prog.rpc(main.prog)
 	elif soll <= 5 or int(d.n) % 5 == 0:
 		main.sync_prog.rpc(main.prog)
@@ -109,6 +110,7 @@ func tun(s: int, was: String) -> void:
 				main._send_inv(s)
 			if n > 0:
 				weiter(s, n)
+				main.sync_prog.rpc(main.prog)  # sein Holz ist weg, also sieht er auch die neue Zahl
 		"zeigen":
 			if i >= SCHRITTE.size() or int(d.n) < int(SCHRITTE[i][1]):
 				return

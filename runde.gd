@@ -16,6 +16,7 @@ const BONUS := 5
 const TAUSCH := ["kokos", "melone", "banane", "kohle", "karte", "stuhl"]
 const TAUSCH_JE := 8
 const Orte := preload("res://runde_orte.gd")
+const Gedaechtnis := preload("res://runde_gedaechtnis.gd")
 const Orte_Story := preload("res://runde_story.gd")
 const CHEFS := {"muehle": "Der Chef-Affe zählt das Geld", "schmiede": "Dieser Affe schärft Äxte. Glaubt er.", "holzlager": "Der Lager-Affe. Er isst das Holz.", "altar": "Der Affen-Weise", "werkstatt": "Er repariert alles. Kaputt."}
 
@@ -31,6 +32,7 @@ var chefs: Array = []
 var rest := {}                 # Host: peer -> Stämme, die noch zum Tauschen fehlen
 var uhr := 0.0
 var k_ist := false
+var wuchs: Node               # runde_jahr.gd: jede Runde wächst etwas anderes
 var chor: Node                # runde_chor.gd: ein Kopf je Runde und die Andenken
 
 
@@ -40,6 +42,11 @@ func _ready() -> void:
 	chor.main = main
 	chor.runde = self
 	add_child(chor)
+	wuchs = preload("res://runde_jahr.gd").new()
+	wuchs.name = "Jahr"
+	wuchs.main = main
+	wuchs.runde = self
+	add_child(wuchs)
 
 
 func bauen() -> void:
@@ -49,7 +56,7 @@ func bauen() -> void:
 func d() -> Dictionary:
 	if not main.prog.get("runde") is Dictionary:
 		main.prog["runde"] = {}
-	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0, "nr": 0, "alt": {}, "andenken": []})
+	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0, "nr": 0, "alt": {}, "andenken": [], "v": 0})
 	return main.prog.runde
 
 
@@ -121,10 +128,13 @@ func neu() -> void:
 	d().an = d().plan.duplicate()
 	d().plan = []
 	rest = {}
+	if main.season >= 2:
+		Gedaechtnis.merken(main, d())
+		wuchs.wuerfeln()
 	_wald_neu()
 	insel.sync()
 	if not d().an.is_empty():
-		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
+		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return REGELN[k][0])))
 
 
 # ---------------------------------------------------------------- Update 181: jede Runde ein anderer Wald
@@ -152,12 +162,23 @@ func _wald_neu() -> void:
 		return
 	var e: Node = main.draussen.ecken
 	d().alt[str(main.season - 1)] = {"n": e.zahl_gefunden(), "was": Orte.plan(main.season - 1).map(func(p): return p[0]).filter(func(a): return Orte.ANDENKEN.has(a) and hier_gefunden(a))}
-	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m}
+	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m, "best": maxi(e.zahl_gefunden(), int(e.daten().get("best", 0)))}
 	d().nr = main.season
+	d().v = 2
+	d().orte = Orte.plan(main.season)
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
-		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
+		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr." if saison < 5 else "Der Wald hat sich verändert! Irgendwo steht wieder etwas Großes. Der Runden-Chor am Platz weiß mehr.")
+	await get_tree().create_timer(14.0).timeout
+	if main.in_game and main.season == saison:
+		wuchs.ansagen()
+	await get_tree().create_timer(16.0).timeout
+	var freunde: int = range(1, main.MAX_ZONE + 1).filter(main.funktionen.zonenleute.ruft).size() if main.in_game and main.season == saison else 0
+	if freunde == 1:
+		main._send_team(0, "Post für euch! Ein alter Freund braucht euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz.")
+	elif freunde > 1:
+		main._send_team(0, "Post für euch! %d alte Freunde brauchen euch noch einmal. Wer es ist, steht beim Runden-Chor am Platz." % freunde)
 
 
 ## Host: in Update 179 stand hier noch eine Kuckucksuhr. Wer sie gefunden hat, behält sein Andenken als Kaugummi-Gustav
@@ -171,12 +192,15 @@ func _uhr_tauschen() -> void:
 ## Host: ein alter Spielstand mitten in Runde 2 oder später. Nur die neuen Dinge kommen dazu
 func _nachholen() -> void:
 	var e: Node = main.draussen.ecken
-	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season)
+	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season, e.daten().get("n", []))
+	var dazu: Array = Orte.SPAET + (Orte.ERINNERN if int(d().v) < 1 else [])
 	for i in arten.size():
-		if Orte.NAMEN.has(arten[i]):
+		if Orte.NAMEN.has(arten[i]) if int(d().nr) != main.season else arten[i] in dazu:
 			e.daten().f.erase(str(i))
 			e.daten().x.erase(str(i))
 	d().nr = main.season
+	d().v = 2
+	d().erase("orte")
 	insel.sync()
 
 
@@ -208,8 +232,11 @@ func _process(delta: float) -> void:
 		if multiplayer.is_server() and "uhr" in andenken():
 			_uhr_tauschen()
 			insel.sync()
-		if multiplayer.is_server() and main.season >= 2 and int(d().nr) != main.season and e_bereit():
+		if multiplayer.is_server() and main.season >= 2 and (int(d().nr) != main.season or int(d().v) < 2) and e_bereit():
 			_nachholen()
+		if multiplayer.is_server() and main.season >= 2 and not d().has("erinn"):  # Spielstand aus der Zeit davor
+			Gedaechtnis.merken(main, d())
+			insel.sync()
 		if multiplayer.is_server() and an("affen"):
 			_affen_hacken()
 		if not headless:
@@ -450,6 +477,8 @@ func selbsttest() -> Array:
 	if main.blades != bl + BONUS or d().ge != ["tausch"]:
 		f.append("runde bonus")
 	f.append_array(_selbsttest_wald())
+	f.append_array(_selbsttest_gedaechtnis())
+	f.append_array(wuchs.selbsttest())
 	main.season = 1
 	var t1 := tempo()
 	main.season = 2
@@ -486,6 +515,32 @@ func selbsttest() -> Array:
 	return f
 
 
+func _selbsttest_gedaechtnis() -> Array:
+	var stats: Dictionary = main.stats
+	var dk = main.prog.get("denkmal")
+	main.prog["denkmal"] = [{"s": 1, "w": "Ada", "n": "Ada, Bo", "h": 14.2}]
+	main.stats = {"Ada": {"baeume": 40, "laufen": 9000, "schubser": 4, "hutklau": 2}, "Bo": {"baeume": 90}, "_t": {"baeume": 5}}
+	main.season = 2
+	var a := {}
+	Gedaechtnis.merken(main, a)
+	main.stats.Ada.baeume = 100
+	main.season = 3
+	d().merge(a, true)
+	Gedaechtnis.merken(main, d())   # nur, was seit der letzten Runde dazukam
+	var b: Dictionary = d().erinn
+	var s := Gedaechtnis.saetze(main)
+	var o := Gedaechtnis.opa(main, int(b.tag))
+	main.season = 1
+	var f := []
+	if a.erinn.l[0][0] != "Bo" or int(a.erinn.b) != 130 or b.l.size() != 1 or b.l[0][1] != 60 or s.size() < 3 or o == "" or (s + [o]).any(func(t): return "%" in t) or not Gedaechtnis.von(main).is_empty():
+		f.append("runde gedächtnis %s %s %s" % [a, b, s])
+	d().erase("erinn")
+	d().erase("stat0")
+	main.stats = stats
+	main.prog["denkmal"] = dk if dk is Array else []
+	return f
+
+
 func _selbsttest_wald() -> Array:
 	var f := []
 	var e: Node = main.draussen.ecken
@@ -498,12 +553,13 @@ func _selbsttest_wald() -> Array:
 		if (r == 1) != p.is_empty() or r > 1 and (p == bisher or p.size() < 6 or Orte.gross(r).any(func(a): return Orte.gross(r).count(a) > 1)):
 			f.append("runde plan %d" % r)
 		bisher = p
-		for saat in [1, 160, 999]:
+		for saat in range(1, 60) + [160, 999]:
 			var a: PackedStringArray = e.mischen(saat, r)
-			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1):
+			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1 or a.find(q[0]) / e.JE_ZONE != q[1] - 1):
 				f.append("runde mischen %d %d" % [r, saat])
 	if Orte.gross(2) + Orte.gross(3) + Orte.gross(4) != Orte.GROSS:
 		f.append("runde: in drei Runden kommt nicht alles dran")
+	f.append_array(_tempo_test())
 	main.season = 1
 	main.prog["eck"] = {"s": 160}
 	e.daten().m.append([1.0, 2.0, "herz", "Test"])
@@ -511,6 +567,14 @@ func _selbsttest_wald() -> Array:
 	e.daten().f["3"] = 2
 	main.season = 2
 	neu()
+	if Orte.jetzt(main) != Orte.plan(2) or Orte.zone_von("zapf4", Orte.jetzt(main)) != 20:
+		f.append("runde orte aufgeschrieben")
+	d().erase("orte")  # so sieht eine Runde aus, die vor dem Update angefangen hat: alles bleibt, wo es war
+	if Orte.zone_von("zapf4", Orte.jetzt(main)) != 12 or Orte.plan(2, true).map(func(p): return p[0]) != Orte.plan(2).map(func(p): return p[0]):
+		f.append("runde alte orte")
+	d().orte = JSON.parse_string(JSON.stringify(Orte.plan(2)))
+	if Orte.jetzt(main) != Orte.plan(2):
+		f.append("runde orte geladen")
 	if int(d().alt["1"].n) != 1 or e.zahl_gefunden() != 0 or e.marken().size() != 1 or int(d().nr) != 2:
 		f.append("runde wald neu %s" % [d()])
 	for r in [2, 3, 4]:
@@ -527,9 +591,9 @@ func _selbsttest_wald() -> Array:
 	e._abraeumen()
 	main.prog["eck"] = {"s": 5, "f": {}, "x": {}, "m": []}
 	d().nr = 0
+	main.season = 2
 	var i: int = Array(e.mischen(5, 2)).find("kaugummi")
 	e.daten().f = {str(i): 2, "49": 2}
-	main.season = 2
 	_nachholen()
 	d().andenken = ["rad", "uhr"]
 	d().alt = {"1": {"n": 3}, "2": {"was": ["uhr"]}}
@@ -538,6 +602,12 @@ func _selbsttest_wald() -> Array:
 		f.append("runde uhr tauschen")
 	if e.stand_von(i) != 0 or e.stand_von(49) != 2 or int(d().nr) != 2:
 		f.append("runde alter spielstand")
+	var neu_i: int = Array(e.mischen(5, 2)).find("museum")
+	e.daten().f = {str(i): 2, str(neu_i): 2}   # mitten in Runde 2 kamen die drei Orte dazu
+	d().v = 0
+	_nachholen()
+	if e.stand_von(i) != 2 or e.stand_von(neu_i) != 0 or int(d().v) != 2:
+		f.append("runde neue orte im alten stand")
 	f.append_array(chor.selbsttest())
 	main.unlocked_zone = zone
 	main.prog["eck"] = eck if eck != null else {}
@@ -572,7 +642,7 @@ func _probe(e: Node, n: Node) -> Array:
 		for q in e.dinge:
 			if q.art.left(-1) == n.art.left(-1) and q != n:
 				e.daten().f[str(q.z)] = 2
-	var was: Array = {"kaugummi": ["", 0], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3]}.get(n.art, ["tipp", 3])
+	var was: Array = {"kaugummi": ["", 0], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3], "museum": ["tipp", 4], "kenner": ["", 0]}.get(n.art, ["tipp", 3])
 	if n.art == "klang":
 		lp.global_position = n.welt(Vector3(0, 9.3, -1.9))
 	if n.art == "kaugummi":
@@ -583,6 +653,18 @@ func _probe(e: Node, n: Node) -> Array:
 				n.lauf(0.5)
 			if n.satt != k:
 				f.append("runde gustav satt %d nach %d" % [n.satt, k + 1])
+		if n.gut_von != [1]:
+			f.append("runde gustav beschenkt %s" % [n.gut_von])
+	if n.art == "kenner":
+		for k in 4:  # einmal falsch, dann dreimal richtig
+			n.ms = {}
+			n.warte = 0.0
+			var fr: Array = n.frage()
+			if fr[1].size() != 3 or fr[1][0] == fr[1][1] or fr[1][1] == fr[1][2] or fr[1][0] == fr[1][2]:
+				f.append("runde kenner %s" % [fr])
+			n.bitte(1, "tipp", (int(fr[2]) + int(k == 0)) % 3)
+			if n.nr_frage != k:
+				f.append("runde kenner frage %d nach %d" % [n.nr_frage, k])
 	for i in was[1]:
 		n.ms = {}
 		n.bitte(1, was[0], i)
@@ -619,6 +701,29 @@ func posen(sp: Array) -> void:
 		main.upgf.mehr = true            # die Regeln stehen auf dem großen Blatt
 		main.open_overlay("altar")
 		await get_tree().create_timer(0.8).timeout])
+	sp.append(["runde2_banner", func():
+		main.open_overlay("")
+		main.won = false
+		main.season = 2
+		main.unlocked_zone = 6
+		main.day_time = 0.45
+		main.prog["waechter"] = 7
+		main.prog["rxp"] = main.runden_xp(8)
+		main._pose(main.SPAWN, main._flat(main.CENTER), 0.0)
+		main.prog["kap"] = {"n": 5, "r": 1, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0}}
+		main.meld.schlange.clear()
+		main.funktionen.kapitel.nochmal_fx(0)
+		for i in 60:  # was gerade steht, darf erst ausreden
+			await get_tree().create_timer(0.5).timeout
+			if str(main.meld.jetzt.get("titel", "")).begins_with("KAPITEL"):
+				break
+		await get_tree().create_timer(0.7).timeout])
+	sp.append(["runde2_hecke", func():
+		main._rebuild_zone_stuff(6)
+		var m: Vector3 = main._at_q(-PI / 2, main.ZR[6])
+		main._pose(main._at_q(-PI / 2, main.ZR[6] - 5.0) + Vector3(0, 0.5, 0), m, 0.1)
+		main.zonen.sofort(m)
+		await get_tree().create_timer(9.0).timeout])
 	sp.append(["winter_wild", func():
 		main.open_overlay("")
 		main.day_time = 0.5
@@ -632,3 +737,49 @@ func posen(sp: Array) -> void:
 		d().an = ["gross"]
 		main.local_player.global_position = main._at_q(1.2, 120.0) + Vector3(0, 0.5, 0)
 		await get_tree().create_timer(2.5).timeout])
+
+
+## runde_tempo.gd: Runde 1 bleibt, wie sie war, und jede spätere Runde verlangt mehr als die davor
+func _tempo_test() -> Array:
+	var f := []
+	var vor := [main.season, main.tool_level, main.bag_level, main.mill_level, main.prog.get("lvl", 0), main.prog.get("rxp"), main.unlocked_zone]
+	main.tool_level = 0
+	main.bag_level = 3
+	main.mill_level = 3
+	main.unlocked_zone = 1
+	main.prog["lvl"] = 6
+	main.prog["rxp"] = 0.0
+	var preise := func(): return [main.tool_price(), main.bag_price(), main.mill_price()]
+	main.season = 1
+	var eins: Array = preise.call()
+	var soll := 0.0
+	for l in main.tool_ziel(0):
+		soll += 90.0 * pow(1.62, l)
+	if absf(eins[0] - soll * main.TOOL_AUFSCHLAG) > 0.1 or absf(eins[1] - 70.0 * pow(1.55, 3)) > 0.1 or absf(eins[2] - 140.0 * pow(1.6, 3)) > 0.1:
+		f.append("runde 1 preise %s" % [eins])
+	if range(2, 26).any(func(z): return main.lvl_fehlt(z) != maxi(0, 2 * (z - 1) - 7)):
+		f.append("runde 1 hecken")
+	var xp := 0.0
+	for r in range(2, 9):
+		main.season = r
+		main.prog["rxp"] = 0.0
+		var p: Array = preise.call()
+		if main.weg_level() != 1 or main.lvl_fehlt(2) != 1 or main.runden_xp(48) <= xp or range(3).any(func(i): return absf(p[i] / eins[i] - 20.0 * (r - 1)) > 0.01):
+			f.append("runde %d tempo %s" % [r, p])
+		xp = main.runden_xp(48)
+		main.prog["rxp"] = xp - 1.0
+		if main.lvl_fehlt(25) != 1 or main.runden_fehlt(25) != 1:
+			f.append("runde %d fehlt" % r)
+		main.prog["rxp"] = xp
+		if main.lvl_fehlt(25) != 0:
+			f.append("runde %d hecke 25" % r)
+	main.season = vor[0]
+	main.tool_level = vor[1]
+	main.bag_level = vor[2]
+	main.mill_level = vor[3]
+	main.prog["lvl"] = vor[4]
+	main.prog["rxp"] = vor[5]
+	if vor[5] == null:
+		main.prog.erase("rxp")
+	main.unlocked_zone = vor[6]
+	return f

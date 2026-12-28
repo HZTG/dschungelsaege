@@ -1,6 +1,6 @@
 extends Node
 ## Update 132 Morgenrot-Bäume: jeden Spieltag sind ein paar andere Bäume im Wald besonders. Man sieht es nur bei Sonnenaufgang:
-## dann glühen Krone und Stamm, Funken steigen auf, der Boden schimmert. Wer ihn jetzt fällt, bekommt zwei Morgenrot-Hölzer
+## dann glühen Krone und Stamm, Funken steigen auf, der Boden schimmert. Wer ihn jetzt fällt, bekommt Edelholz
 ## und ein rotes Blatt fürs Album. Nach dem Sonnenaufgang ist es wieder ein normaler Baum.
 ## Welche Bäume das sind, rechnet jeder aus Baum-Nummer und Spieltag (kein Netz-Verkehr, keine Daten im Spielstand).
 
@@ -43,8 +43,8 @@ func glueht(idx: int) -> bool:
 func on_fell(s: int, idx: int) -> bool:
 	if not glueht(idx):
 		return false
-	main._give(s, "morgenholz", HOLZ)
-	main._send_team(0, "%s hat einen Morgenrot-Baum gefällt: %d Morgenrot-Holz!" % [main._pname(s), HOLZ])
+	main._give(s, "edelholz", HOLZ)
+	main._send_team(0, "%s hat einen Morgenrot-Baum gefällt: %d Edelholz!" % [main._pname(s), HOLZ])
 	fk.ereignis(s, "morgenrot")
 	fx.rpc(main.tree_pos(idx), main.tree_h(idx))
 	return true
@@ -182,13 +182,16 @@ func selbsttest() -> Array:
 			break
 	if idx >= 0:
 		var inv_alt: Dictionary = main.inv.get(1, {}).duplicate()
+		var regal_alt: Dictionary = main.prog.get("regal", {})  # Edelholz im Regal zählt bei hat() mit
+		main.prog["regal"] = {}
 		main.inv[1] = {}
 		main.day_time = 0.5
 		var mittag := on_fell(1, idx)
 		main.day_time = 0.25
 		var frueh := on_fell(1, idx)
-		if mittag or not frueh or main.hat(1, "morgenholz") != HOLZ:
+		if mittag or not frueh or main.hat(1, "edelholz") != HOLZ:
 			f.append("morgenrot fällen")
+		main.prog["regal"] = regal_alt
 		main.inv[1] = inv_alt
 	main.day_time = t0
 	return f

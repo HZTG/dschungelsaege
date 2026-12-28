@@ -1,6 +1,7 @@
 extends Node
 ## Update 147 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
 ## ein helles Papier-Feld hinter dunkler Schrift und wird so groß, wie sein Brett es zulässt. Helle Schrift bekommt einen dunklen Rand.
+## Ist das Brett selbst hell genug, bleibt der Zettel weg: heller Zettel auf hellem Brett sieht nach Flicken aus (Fund 195).
 ## Läuft von allein für jedes Label3D, das nicht zur Kamera dreht. Ausnahme: l.set_meta("schrift_frei", true)
 
 var main: Node
@@ -9,13 +10,22 @@ const NAH := 45.0          # erst einpassen, wenn man in die Nähe kommt
 const GROESSER := 2.6      # so viel größer darf eine Schrift höchstens werden
 const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
-const SCHARF := 96         # Schriftgröße in Pixeln, damit nichts verwaschen ist
+const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
+const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
+const RAND := 8            # Randbreiten in diesen Stufen
+# Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
+# fast ganz, helle Schrift hat einen dickeren dunklen Rand (dunkle nicht: fetter liefen die Buchstaben zusammen). Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
+const FUELLT := Vector2(0.84, 0.8)         # so viel vom Brett nimmt die Schrift höchstens ein (breit, hoch)
+const FUELLT_HANDY := Vector2(0.9, 0.88)
+const GROESSER_HANDY := 4.0
+const GROESSER_HELL := 1.5                 # helle Schrift auf dunklem Brett (nur Handy): sie sitzt schon, wo sie soll
 var neu_da: Array = []
 var gruppen: Array = []    # {eltern, brett, z, basis, alle: [{l, pos, fs, ps, os, w, ls, txt}], papier}
 var acc := 0.0
 var _wuerfel: BoxMesh
 static var _papier_mat: StandardMaterial3D
 static var _rand_mat: StandardMaterial3D
+static var _tex_mittel := {}
 
 
 static func papier() -> StandardMaterial3D:
@@ -57,7 +67,7 @@ func _notification(was: int) -> void:
 
 func _process(delta: float) -> void:
 	acc += delta
-	if headless or acc < 0.4 or main.font_bold == null:
+	if headless or acc < (0.1 if main and main.mobile else 0.4) or main.font_bold == null:
 		return
 	acc = 0.0
 	var cam := get_viewport().get_camera_3d()
@@ -65,21 +75,34 @@ func _process(delta: float) -> void:
 		pruefen(cam.global_position)
 
 
+var achtel := 0
+
+
 func pruefen(von: Vector3, alle := false) -> void:
 	var rest: Array = []
 	var zeit := Time.get_ticks_usec()
-	for w in neu_da:
+	var dran := neu_da
+	var pflege := gruppen.duplicate()
+	if main.mobile and not alle:  # Runde 201: alle auf einmal hielten ein Handy 2,5-mal in der Sekunde 20 ms an. Jetzt je Schritt ein Achtel
+		var n := ceili(neu_da.size() / 8.0)
+		dran = neu_da.slice(0, n)
+		rest = neu_da.slice(n)
+		achtel = (achtel + 1) % 8
+		pflege = range(achtel, gruppen.size(), 8).map(func(i): return gruppen[i])
+	for w in dran:
 		var l: Label3D = w.get_ref()
 		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
 			l.font = main.font_bold
 		if l == null or not l.is_inside_tree() or not _meins(l):
+			if l and l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+				l.add_to_group("schrift_fest")  # Sprechblasen weichen auch ihr aus
 			continue
-		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > 3000):
+		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > (800 if main.mobile else 3000)):
 			rest.append(w)
 			continue
 		_aufnehmen(l)
 	neu_da = rest
-	for g in gruppen.duplicate():
+	for g in pflege:
 		if not is_instance_valid(g.eltern) or not g.alle.any(func(e): return is_instance_valid(e.l) and not e.l.is_queued_for_deletion()):
 			if is_instance_valid(g.papier):
 				g.papier.queue_free()
@@ -96,18 +119,23 @@ func _meins(l: Label3D) -> bool:
 func _aufnehmen(l: Label3D) -> void:
 	l.set_meta("schrift_frei", true)
 	var hell := l.modulate.get_luminance() > 0.5
-	var b := {} if hell else _brett(l)
+	var b := {} if hell and not main.mobile else _brett(l)
 	var e := {"l": l, "pos": l.position, "fs": l.font_size, "ps": l.pixel_size, "os": l.outline_size, "w": l.width, "ls": l.line_spacing, "txt": "\n"}
 	if hell:
 		if l.outline_size < l.font_size / 6:
 			l.outline_modulate = Color(0.13, 0.07, 0.03)
 			e.os = maxi(5, l.font_size / 5)
+		if main.mobile:
+			e.os = maxi(e.os, l.font_size * 5 / 16)
 	else:
 		var c := l.modulate
 		l.modulate = Color.from_hsv(c.h, maxf(c.s, 0.6), minf(c.v, 0.42 if c.g > c.r or c.b > c.r else TINTE_MAX), c.a)
 		e.os = 0
+		if not b.is_empty() and _kontrast(b.licht, l.modulate) >= KONTRAST:  # ohne Zettel hält ein heller Saum die Schrift nachts und im Schatten lesbar
+			e.os = l.font_size / 4
+			l.outline_modulate = Color(0.9, 0.8, 0.6, 0.8)
 	for g in gruppen:  # mehrere Schriften auf einem Brett wachsen zusammen
-		if not hell and not g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
+		if hell == g.hell and g.eltern == l.get_parent() and not b.is_empty() and not g.brett.is_empty() and g.basis.is_equal_approx(l.basis):
 			var v: Vector3 = l.basis.inverse() * (l.position - g.null_pos)
 			var r := Rect2(b.rect.position + Vector2(v.x, v.y), b.rect.size)
 			if absf(b.z + v.z - g.brett.z) < 0.03 and r.get_center().distance_to(g.brett.rect.get_center()) < 0.12:
@@ -124,10 +152,10 @@ func _aufnehmen(l: Label3D) -> void:
 ## Feine Buchstaben: große Schrift, kleine Pixel
 func _schaerfen(e: Dictionary, k: float) -> void:
 	var l: Label3D = e.l
-	var m := clampi(ceili(float(SCHARF) / e.fs), 1, 9)
-	l.font_size = e.fs * m
+	var m := maxf(float(SCHARF) / e.fs, 1.0)
+	l.font_size = roundi(e.fs * m)
 	l.pixel_size = e.ps * k / m
-	l.outline_size = mini(e.os * m, 40)
+	l.outline_size = 0 if e.os <= 0 else clampi(snappedi(roundi(e.os * m), RAND), RAND, 40)
 	l.width = e.w * m
 	l.line_spacing = e.ls * m
 	e.fs_an = l.font_size
@@ -210,8 +238,24 @@ func _teilen(g: Dictionary, b: Rect2, kasten: Rect2) -> Rect2:
 	return b
 
 
+static func _groesse(brett: Vector2, text: Vector2, handy: bool) -> float:
+	var f := brett * (FUELLT_HANDY if handy else FUELLT) / text
+	return minf(minf(f.x, f.y), GROESSER_HANDY if handy else GROESSER)
+
+
+static func selbsttest() -> Array:
+	var f := []
+	for t: Vector2 in [Vector2(1.0, 0.1), Vector2(0.3, 0.6), Vector2(3.0, 0.4), Vector2(0.05, 0.02)]:
+		var brett := Vector2(1.2, 0.5)
+		var pc := t * _groesse(brett, t, false)
+		var am := t * _groesse(brett, t, true)
+		if am.x > brett.x or am.y > brett.y or am.x <= pc.x or pc.x > brett.x * 0.841 or pc.y > brett.y * 0.801:
+			f.append("schrift: %s passt nicht aufs Brett (PC %s, Handy %s)" % [t, pc, am])
+	return f
+
+
 func _einpassen(g: Dictionary) -> void:
-	if g.hell:
+	if g.hell and g.brett.is_empty():
 		return
 	var inhalt := _inhalt(g, g.null_pos)
 	var voll: Array = inhalt[0]
@@ -226,7 +270,14 @@ func _einpassen(g: Dictionary) -> void:
 	var b := Rect2()
 	if not g.brett.is_empty():
 		b = _teilen(g, g.brett.rect, kasten)
-		k = minf(minf(b.size.x * 0.84 / kasten.size.x, b.size.y * 0.8 / kasten.size.y), GROESSER)
+		k = _groesse(b.size, kasten.size, main.mobile)
+	if g.hell:
+		k = 1.0 if voll[0][0].l.has_meta("schrift_eng") else minf(k, GROESSER_HELL)  # Glücksrad: die Felder sind Keile, nicht rechteckig
+		if k <= 1.0:  # neuer, längerer Text: zurück, wie es gebaut wurde
+			for p in voll:
+				_schaerfen(p[0], 1.0)
+				p[0].l.position = p[0].pos
+			return
 	if k < KLEINER:  # Brett viel zu klein (Balken, Kante): eigenes Schildchen davor
 		k = 1.0
 	elif b.has_area():
@@ -248,8 +299,52 @@ func _einpassen(g: Dictionary) -> void:
 		_schaerfen(e, k)
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
-		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
+		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, p[1].z if g.hell else z + 0.022)
+	if g.hell:
+		return
+	if b.has_area() and voll.all(func(p): return _kontrast(g.brett.licht, p[0].l.modulate) >= KONTRAST):
+		if is_instance_valid(g.papier):
+			g.papier.queue_free()
+			g.papier = null
+		return
 	_papier(g, feld, z)
+
+
+static func _kontrast(brett: float, tinte: Color) -> float:
+	return (brett + 0.05) / (tinte.srgb_to_linear().get_luminance() + 0.05)
+
+
+## Helligkeit (linear) vom Stoff unter Dreieck nr, -1 = unbekannt (eigener Shader)
+static func _licht(mi: MeshInstance3D, nr: int) -> float:
+	var me := mi.mesh
+	var si := 0
+	while me is ArrayMesh and si < me.get_surface_count() - 1:
+		var n: int = me.surface_get_array_index_len(si)
+		n = (n if n > 0 else me.surface_get_array_len(si)) / 3
+		if nr < n:
+			break
+		nr -= n
+		si += 1
+	var m := mi.get_active_material(si) as StandardMaterial3D
+	if m == null:
+		return -1.0
+	var c := m.albedo_color.srgb_to_linear()
+	if m.albedo_texture:
+		if not _tex_mittel.has(m.albedo_texture):
+			var im := m.albedo_texture.get_image()
+			if im == null:
+				return -1.0
+			if im.is_compressed():
+				im.decompress()
+			im.clear_mipmaps()
+			im.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+			_tex_mittel[m.albedo_texture] = im.get_pixel(0, 0).srgb_to_linear()
+		c *= _tex_mittel[m.albedo_texture]
+	if m.vertex_color_use_as_albedo:
+		var a := me.surface_get_arrays(si)
+		if a[Mesh.ARRAY_COLOR] != null:
+			c *= a[Mesh.ARRAY_COLOR][a[Mesh.ARRAY_INDEX][nr * 3] if a[Mesh.ARRAY_INDEX] != null else nr * 3]
+	return c.get_luminance()
 
 
 func _papier(g: Dictionary, feld: Rect2, z: float) -> void:
@@ -298,6 +393,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	var flach := []   # [Rect2, z, enthält die Mitte]
 	var davor := []
 	var bestes := -INF
+	var stoff := []   # [Netz, Dreieck] unter der Mitte
 	for mi in netze:
 		if mi.mesh == null or not mi.is_visible_in_tree():
 			continue
@@ -318,6 +414,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 					flach.append([r, zu])
 					if zu > bestes and Geometry2D.point_is_inside_triangle(m, Vector2(p.x, p.y), Vector2(q.x, q.y), Vector2(s.x, s.y)):
 						bestes = zu
+						stoff = [mi, i / 3]
 			davor.append([r, zu])
 	if bestes == -INF:
 		return {}
@@ -349,7 +446,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 		schnitte.sort_custom(func(x, y): return x.intersection(text).get_area() * 100.0 + x.get_area() > y.intersection(text).get_area() * 100.0 + y.get_area())  # die Schrift selbst zuletzt anschneiden
 		if not schnitte.is_empty():
 			rect = schnitte[0]
-	return {"rect": rect, "z": bestes} if rect.size.x > 0.03 and rect.size.y > 0.02 else {}
+	return {"rect": rect, "z": bestes, "licht": _licht(stoff[0], stoff[1])} if rect.size.x > 0.03 and rect.size.y > 0.02 else {}
 
 
 # ---------------------------------------------------------------- Prüfen (--schriftcheck, mit Bild)
@@ -394,7 +491,7 @@ func bogen() -> void:
 		var zeile := "\"%s\" bei=%s pos=%.0f,%.1f,%.0f zeile=%.0fcm k=%.2f brett=%s art=%s" % [l.text.replace("\n", "/").left(60), str(main.get_path_to(l)).left(50), m.x, m.y, m.z,
 			l.font_size * l.pixel_size * l.global_basis.get_scale().y * 100.0, g.get("k", 1.0),
 			"%.2fx%.2f" % [g.brett.rect.size.x, g.brett.rect.size.y] if not g.is_empty() and not g.brett.is_empty() else "-",
-			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier"))]
+			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier" if is_instance_valid(g.papier) else "brett %.2f" % g.brett.licht))]
 		if not l.is_visible_in_tree() or l.modulate.a < 0.05:  # auch die Namen, die erst beim Hinschauen kommen
 			if teil[0] == 1:
 				print("SCHRIFT versteckt ", zeile)

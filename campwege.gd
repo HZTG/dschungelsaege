@@ -21,7 +21,7 @@ const TORE := [
 	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],
 	["Spaß", "Lagerfeuer", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.GASSE_Z],
 	["Wohnen", "Lagerfeuer", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.GASSE_Z],
-]                       # im Norden steht das Expeditions-Tor
+]                       # im Norden steht das Erkundungs-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)
 var strecken: Array = []  # [von, bis, Breite] für die Karten
@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	for l in lichter:
 		(l as OmniLight3D).visible = nacht
 	for m in gluehen:
-		(m as StandardMaterial3D).emission_energy_multiplier = 2.2 if nacht else 0.3
+		(m as StandardMaterial3D).emission_energy_multiplier = 1.1 if nacht else 0.3
 
 
 func _mat(c: Color) -> StandardMaterial3D:
@@ -85,9 +85,9 @@ func _bauen() -> void:
 	for t in TORE:
 		_tor(root, mitte, t)
 	var glas := StandardMaterial3D.new()
-	glas.albedo_color = Color(1, 0.8, 0.4)
+	glas.albedo_color = Color(1, 0.7, 0.3)
 	glas.emission_enabled = true
-	glas.emission = Color(1, 0.7, 0.3)
+	glas.emission = Color(1.0, 0.42, 0.09)
 	gluehen.append(glas)
 	var lmesh: Mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
 	for p in platz_laternen():  # Laternen am Platzrand zwischen den Toren
@@ -121,19 +121,33 @@ func streichen(fahne: Color, tor: Color) -> void:
 		w[0].albedo_color = fahne if fahne.a > 0.0 else w[1]
 
 
-## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand weiter.
+## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand oder nach außen weiter.
 static func platz_laternen() -> Array:
 	var out := []
 	for i in 8:
-		for w in [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]:
-			var a: float = PI / 8 + i * PI / 4 + w
-			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
+		for w in range(14):
+			var a: float = PI / 8 + i * PI / 4 + [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24][w % 7]
+			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + (0.9 if w < 7 else 1.7))
 			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:
-				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
+				frei = frei and not LP._drin(LP.PLAN[k], p, 0.75)
+			for q in LP.gruppen_pfosten():
+				frei = frei and p.distance_to(q) > 0.8
 			if frei:
 				out.append(p)
 				break
+	return out
+
+
+## Füße aller Torpfosten: dort steht weder Laterne noch Deko
+static func torfuesse() -> Array:
+	var out := []
+	for v in TORE:
+		var a := deg_to_rad(float(v[2]))
+		var dir := Vector3(cos(a), 0, sin(a))
+		var quer := Vector3(-dir.z, 0, dir.x) * (3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5)
+		var m: Vector3 = LP.MITTE + dir * float(v[3]) + Vector3(0, 0, v[5] if v.size() > 5 else 0.0)
+		out.append_array([m + quer, m - quer])
 	return out
 
 

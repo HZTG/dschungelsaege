@@ -7,6 +7,7 @@ extends Node
 ## Jede Rolle hat jeden Tag eine eigene kleine Aufgabe (zählt von selbst mit). Fertig: Geld + Extra-Rollen-XP.
 ## Daten: main.prog.zunft {Name: {tag, p {rolle: Fortschritt}, ok {rolle: true}, st {rolle: Stufe}}}. Modell: art/handwerk.py.
 
+const BAU := preload("res://figurbau.gd")
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/handwerk.glb"
@@ -95,7 +96,7 @@ func rolle_tat(peer: int, k: String, amount: float) -> void:
 	var a := aufgabe(k, lv)
 	if float(d.p[k]) >= float(a[0]):
 		d.ok[k] = true
-		var geld: float = main.zone_value(maxi(1, main.unlocked_zone)) * 25.0 * (st + 1)
+		var geld: float = main.zone_value(maxi(1, main.unlocked_zone)) * 25.0 * (st + 1) * main.lohn_mult()
 		main.money += geld
 		var rol: Dictionary = main.prog.get("rol", {})  # Extra-XP direkt (nicht über _role_xp, sonst zählt es doppelt)
 		var mine: Dictionary = rol.get(nm, {})
@@ -148,13 +149,19 @@ func bauen() -> void:
 		var x := -0.95 + i * 0.633
 		var em := MeshInstance3D.new()
 		em.mesh = main.glb_mesh(GLB, "Emblem_" + ROLLEN[i])
-		em.position = Vector3(x, 1.95, -0.155)
+		em.position = Vector3(x, 1.95, -0.185)  # vor dem Wappen, sonst steckt das Zeichen darin
 		em.rotation.y = PI
 		em.scale = Vector3.ONE * 3.5
 		node.add_child(em)
-		var l := _lbl("", Vector3(x, 1.4, -0.1), 18, Color(0.25, 0.14, 0.05))
-		l.width = 125
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		var zettel := MeshInstance3D.new()  # jeder Beruf hat einen gleich großen Zettel
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.6, 0.52, 0.02)
+		zettel.mesh = bm
+		zettel.material_override = main.schrift.papier()
+		zettel.position = Vector3(x, 1.36, -0.105)
+		node.add_child(zettel)
+		var l := _lbl("", Vector3(x, 1.36, -0.12), 72, Color(0.25, 0.14, 0.05))
+		l.set_meta("schrift_frei", true)
 		schilder.append(l)
 	_platz()
 
@@ -235,7 +242,14 @@ func _tafel() -> void:
 				bx = x
 				bn = str(nm)
 		var lv := mini(main.ROLE_MAX, int(sqrt(bx / 4.0)))
-		(schilder[i] as Label3D).text = "%s\n%s" % [rolle_name(k).to_upper(), ("%s\n%s %d" % [bn, stufe_name(lv), lv]) if bn != "" and lv > 0 else "noch frei"]
+		(schilder[i] as Label3D).text = "%s\n%s" % [rolle_name(k).to_upper(), ("%s\n%s %d" % [bn, stufe_name(lv), lv]) if bn != "" and lv > 0 else "noch\nfrei"]
+		_passend(schilder[i])
+
+
+## So groß, wie es auf den Zettel passt
+func _passend(l: Label3D) -> void:
+	var gr: Vector2 = l.font.get_multiline_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size) if l.font else Vector2(400, 300)
+	l.pixel_size = minf(0.54 / maxf(1.0, gr.x), 0.46 / maxf(1.0, gr.y))
 
 
 ## Hauptrolle eines Spielers: [rolle, stufe] oder [] (noch keine Stufe)
@@ -256,7 +270,8 @@ func _abzeichen() -> void:
 		return
 	for p in main.players_node.get_children():
 		var hr := hauptrolle(int(p.peer_id))
-		var s := str(hr)
+		var jacke: bool = BAU.L.wert(p.aussehen, "ja") > 0
+		var s := str(hr) + str(jacke)
 		var alt: Array = abz.get(p, ["", null])
 		if alt[0] == s and (alt[1] == null or is_instance_valid(alt[1])):
 			continue
@@ -265,17 +280,10 @@ func _abzeichen() -> void:
 		abz[p] = [s, null]
 		if hr.is_empty() or p.model == null:
 			continue
-		var torso: MeshInstance3D = null
-		for c in p.model.get_children():
-			if c is MeshInstance3D:
-				torso = c
-				break
-		if torso == null:
-			continue
-		var bb: AABB = torso.get_aabb()
+		var bb: AABB = main.glb_mesh("res://models/holzfaeller.glb", "Torso").get_aabb()
 		var a := Node3D.new()
 		a.name = "Abzeichen"
-		a.position = Vector3(bb.position.x + bb.size.x * 0.3, bb.position.y + bb.size.y * 0.7, bb.position.z - 0.012)
+		p.am_rumpf(a, Vector3(bb.position.x + bb.size.x * 0.3, bb.position.y + bb.size.y * 0.7, bb.position.z - (0.05 if jacke else 0.012)))
 		a.scale = Vector3.ONE * 1.15
 		p.model.add_child(a)
 		var sch := MeshInstance3D.new()
@@ -315,7 +323,7 @@ func _karte() -> void:
 	var me: int = main._my_id()
 	var d: Dictionary = main.prog.get("zunft", {}).get(main._pname(me), {})
 	var heute: bool = str(d.get("tag", "")) == _tag()
-	var s := "[b]Zunft-Tafel[/b]  ·  deine Karriere\n"
+	var s := "[b]Zünfte[/b]  ·  deine Karriere\n"
 	for k in ROLLEN:
 		var lv: int = main.role_lvl(me, k)
 		var a := aufgabe(k, lv)
@@ -324,7 +332,7 @@ func _karte() -> void:
 		var je := 3 if k == "angler" else 1  # ein Fisch zählt 3 Punkte (siehe aufgabe)
 		var nxt := ""
 		var sti := stufe(lv)
-		if sti < STUFEN.size() - 1:
+		if sti < STUFEN.size() - 1 and not main.mobile:  # am Handy deckte die lange Karte die Knöpfe zu
 			nxt = "  (%s ab %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
 		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p) / je, int(a[0]) / je]]
 	s += "[color=#6b4a1e]Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"

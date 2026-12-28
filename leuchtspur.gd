@@ -268,7 +268,7 @@ func bild(delta: float) -> void:
 			weit_vorn = i + 1
 			gesehen = true
 			if i % 3 == 0:
-				ton("ping", punkte[i], -10.0, 0.7 + 0.9 * i / punkte.size())
+				ton("spieluhr", punkte[i], -10.0, 0.7 + 0.9 * i / punkte.size())
 			break
 	if not gesehen and p.distance_to(punkte[0]) < 16.0 and kommt > 40.0:
 		gesehen = true

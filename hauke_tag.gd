@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 			kueken[i].rotation.y = sin(uhr * 0.8 + i * 2.0) * 1.2
 			kueken[i].position.y = _wo(VERSTECK[verstecke()[i]]).y + 0.12 * absf(sin(uhr * 5.0 + i))
 			if fmod(uhr + i * 1.9, 5.5) < delta:
-				main.play_sfx("quiek", kueken[i].global_position, 0.0, 1.6)
+				main.play_sfx("kueken", kueken[i].global_position, 4.0, 1.0)
 	if pip.visible:
 		ort.pip_bild(pip, uhr)
 
@@ -290,7 +290,7 @@ func fx(a: int, k: int, i: int, ganz: bool) -> void:
 	if ort.headless or node == null:
 		return
 	var wo: Vector3 = ort.M + [_wo(VERSTECK[verstecke()[maxi(i, 0)]]), SCHNEEMANN, LOCH, _wo(VERSTECK[verstecke()[0]]) if k < 2 else ort.FIETE, LATERNEN[clampi(i, 0, LATERNEN.size() - 1)], ort.TEICH][a]
-	main.play_sfx(["quiek", "raschel", "plumps", "pop", "zisch", "pop"][a], wo, 2.0, 1.0 + 0.05 * k)
+	main.play_sfx(["quiek", "raschel", "plumps", "pop", "spritz", "pop"][a], wo, 2.0, 1.0 + 0.05 * k)
 	main.chips(wo + Vector3(0, 0.8, 0), Color(1.0, 0.75, 0.4) if a == 4 else Color(0.95, 0.98, 1.0), 18)
 	zeigen()
 	if ganz:

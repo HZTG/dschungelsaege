@@ -39,7 +39,7 @@ func feiern(titel: String, g: bool) -> void:
 		return
 	los.rpc(titel, g)
 	if g and not main.band_pause() and (not main.juke.playing or main.juke.auto):
-		var lied: Dictionary = main.juke.SONGS[3]  # When the Saints
+		var lied: Dictionary = main.juke.SONGS[7]  # Alle hüpfen, Baum fällt
 		main.play_song_z.rpc(lied.t, main.juke.SATZ.packen(main.juke.text_notes(lied.n, lied.bpm)), "Fritz", 0)
 
 
@@ -64,7 +64,7 @@ func los(titel: String, g: bool) -> void:
 	if headless:
 		return
 	main.notify_local((tr("Großes Fest am Lagerfeuer!") if g else tr("Applaus im Camp!")) + " " + tr(titel))
-	main.play_sfx("klatsch", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
+	main.play_sfx("applaus", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
 
 
 func _process(delta: float) -> void:
@@ -218,3 +218,13 @@ func posen() -> void:
 		feiern("Der Mega-Baum ist gefallen!", true)
 		ma._pose(feuer + Vector3(-1.6, 0.4, 6.8), feuer + Vector3(-6.5, 1.6, -3.0), 0.02)
 		await get_tree().create_timer(10.0).timeout])
+	for nm in ["tag", "nacht"]:   # Update 200: Raketen über der Band, die Farben müssen zu sehen sein
+		ma.shot_posen.append(["fest_rakete_" + nm, func():
+			_aufraeumen()
+			rest = 0.0
+			ma.day_time = 0.45 if nm == "tag" else 0.95
+			fk.konzert._kamera(feuer + Vector3(-15.0, 2.2, 0), feuer + Vector3(12.0, 17.0, 0))
+			seed(5)
+			for i in 3:
+				ma._firework_launch(feuer + Vector3(22.0, 0, (i - 1) * 12.0))
+			await get_tree().create_timer(1.6).timeout])

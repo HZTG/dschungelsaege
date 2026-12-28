@@ -69,7 +69,7 @@ func beet(name: String, b: int) -> Array:
 
 
 func nass(name: String, b: int) -> bool:
-	return float(beet(name, b)[2]) > Time.get_unix_time_from_system()
+	return float(beet(name, b)[2]) > main.zeit()
 
 
 func max_hp(st: int) -> float:
@@ -80,7 +80,7 @@ func max_hp(st: int) -> float:
 
 ## Host: Bäume wachsen, solange die Erde nass ist
 func wachsen(dt: float) -> void:
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	var alle: Dictionary = main.prog.get("forst", {})
 	for name in alle:
 		var d: Dictionary = alle[name]
@@ -119,7 +119,7 @@ func giessen(peer: int, name: String, b: int) -> String:
 	if int(kannen.get(peer, 0)) <= 0:
 		return "Deine Gießkanne ist leer. Füll sie am Wasserfass!"
 	kannen[peer] = int(kannen[peer]) - 1
-	d.b[b][2] = Time.get_unix_time_from_system() + NASS
+	d.b[b][2] = main.zeit() + NASS
 	_setzen(name, d)
 	return ""
 
@@ -216,7 +216,7 @@ func req_hack(id: int, crit: bool, perfekt: bool) -> void:
 		return
 	main.last_hit[s] = now
 	main.guete.schlag("f%d" % id, perfekt)
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (1.25 if main._srv_buff(s, "scharf") else 1.0) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfekt else 1.0)
 	hp[id] = maxf(0.0, float(hp.get(id, max_hp(st))) - dmg)
 	if hp[id] > 0.0:
 		forst_fx.rpc(id, hp[id], false)
@@ -265,11 +265,11 @@ func aktion_fx(i: int, b: int, art: String) -> void:
 		return
 	match art:
 		"fass":
-			main.play_sfx("pop", _welt(i, FASS), -4.0, 0.7)
+			main.play_sfx("fass", _welt(i, FASS), -2.0, 1.2)
 		"pflanzen":
 			var wo := _welt(i, FORST + BEETE[b])
 			main.chips(wo + Vector3(0, 0.3, 0), Color(0.36, 0.24, 0.14), 12)
-			main.play_sfx("klack", wo, -6.0, 0.7)
+			main.play_sfx("erde", wo, -8.0, 1.1)
 		"giessen":
 			_giess_anim(i, b)
 		"zaun":
@@ -305,7 +305,7 @@ func _giess_anim(i: int, b: int) -> void:
 	tw.tween_property(k, "rotation:z", -0.7, 0.35)
 	tw.tween_callback(func():
 		tr.emitting = true
-		main.play_sfx("pop", wo, -8.0, 1.4))
+		main.play_sfx("spritz", wo, -4.0, 1.2))
 	tw.tween_interval(1.4)
 	tw.tween_callback(func(): tr.emitting = false)
 	tw.tween_property(k, "rotation:z", 0.0, 0.3)
@@ -399,7 +399,7 @@ func auffrischen() -> void:
 			var e: Dictionary = f.beete[b]
 			var bd: Array = d.b[b] if name != "" else [-1, 0.0, 0.0]
 			var st := int(bd[0])
-			var ist_nass: bool = float(bd[2]) > Time.get_unix_time_from_system()
+			var ist_nass: bool = float(bd[2]) > main.zeit()
 			if e.erde == null or bool(e.nass) != ist_nass:
 				if e.erde != null:
 					(e.erde as Node3D).queue_free()
@@ -434,7 +434,7 @@ func auffrischen() -> void:
 
 func _sig() -> String:
 	var s := ""
-	var jetzt := Time.get_unix_time_from_system()
+	var jetzt: float = main.zeit()
 	for i in beete.size():
 		var name: String = main.haus.grund[i].name
 		var d := daten(name)
@@ -648,7 +648,7 @@ func posen() -> void:
 	var ma = main
 	var nm := str(ma.local_player.player_name)
 	ma.shot_posen.append(["forst", func():
-		var jetzt := Time.get_unix_time_from_system()
+		var jetzt: float = main.zeit()
 		ma.prog["forst"] = {nm: {"z": true, "b": [[0, 10.0, jetzt + 200.0], [1, 0.0, 0.0], [2, 0.0, jetzt + 200.0], [3, 0.0, 0.0], [4, 0.0, 0.0], [5, 0.0, 0.0]]}}
 		meine_kanne = 3
 		await get_tree().create_timer(1.0).timeout
@@ -681,7 +681,7 @@ func check_innen() -> void:
 	for k in range(1, 4):
 		hb = hb.merge(main.haus.haus_mesh("HausBlock", k).get_aabb())
 	teile.append(["haus", AABB(main.haus.HAUS_POS + hb.position, hb.size)])
-	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS)])
+	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS, 1.0, PI / 2)])
 	teile.append(["schild", AABB(main.haus.SCHILD_POS + main.haus.haus_mesh("HausSchild", 0).get_aabb().position, main.haus.haus_mesh("HausSchild", 0).get_aabb().size)])
 	teile.append(["fass", mb.call("ForstFass", FASS)])
 	teile.append(["kanne", mb.call("ForstKanne", KANNE)])

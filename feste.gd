@@ -11,8 +11,9 @@ const WURF_N := 5
 const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
+const FIG_BILD := ["item_ente", "affe", "fig_baer", "item_pilz"]  # der Bär: art/schnitzbaer.py
 const FIG_MAX := 12
-const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 1, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
+const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 3, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
 	["bernstein", 2, 14.0], ["gold", 1, 30.0], ["kristall", 2, 16.0], ["show", 1, 20.0]]
 const H_DAUER := 240.0
 
@@ -188,7 +189,7 @@ func _process(delta: float) -> void:
 
 func _host_tick(delta: float) -> void:
 	var hd: Dictionary = main.prog.get("haendler", {})
-	var now := Time.get_unix_time_from_system()
+	var now: float = main.zeit()
 	if not hd.is_empty() and now > float(hd.get("t", 0.0)):
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
@@ -220,7 +221,7 @@ func _haendler_kommt() -> void:
 	var p: Vector3 = spots[randi() % spots.size()]
 	var pool := range(ANGEBOTE.size())
 	pool.shuffle()
-	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": Time.get_unix_time_from_system() + H_DAUER, "k": {}}
+	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": main.zeit() + H_DAUER, "k": {}}
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!")
 
@@ -303,6 +304,7 @@ func _fest_vis(t: float, delta: float) -> void:
 				var sm := StandardMaterial3D.new()
 				sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+				main.nah_ausblenden(sm)
 				sn.material_override = sm
 				sn.position = FEST + Vector3(0, 12, 2)
 				main.add_child(sn)
@@ -461,6 +463,8 @@ func req_feier(k: String) -> void:
 	if not multiplayer.is_server() or k != feiertag() or k == "":
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, feier_pos(), 4.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("feier_tag", {})
 	var day: int = main.echter_tag()
@@ -469,7 +473,7 @@ func req_feier(k: String) -> void:
 		return
 	tage[who] = day
 	main.prog["feier_tag"] = tage
-	var g: float = main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var g: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	match k:
 		"advent":
 			var it: String = ["kokos", "banane", "melone", "harz", "feuerwerk", "juwel"][randi() % 6]
@@ -492,7 +496,7 @@ func req_feier(k: String) -> void:
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
+			main._tell(s, "Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)
@@ -512,7 +516,7 @@ func fill_haendler() -> void:
 	if hd.is_empty():
 		g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Mo ist weitergezogen", "Er kommt bald wieder vorbei.", [], "card_off")
 		return
-	var left := maxi(0, int(float(hd.t) - Time.get_unix_time_from_system()))
+	var left := maxi(0, int(float(hd.t) - main.zeit()))
 	g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Noch %d:%02d Minuten" % [left / 60, left % 60], "\"Nur heute, nur hier, nur für dich, mein Freund!\"", [], "card_max")
 	var me: String = main._pname(multiplayer.get_unique_id())
 	for i in hd.o:
@@ -611,7 +615,7 @@ func _wurf() -> void:
 	tw.tween_property(ax, "global_position", hit, 0.35)
 	tw.parallel().tween_property(ax, "rotation:x", -TAU * 2.0 - 1.2, 0.35)
 	tw.tween_callback(func():
-		main.play_sfx("klack", hit, 0.0, 0.8 if pts > 0 else 1.4)
+		main.play_sfx("plumps", hit, -2.0, 0.8 if pts > 0 else 1.4)
 		main.notify_local(("TREFFER! +%d" % pts) if pts > 0 else "Daneben!")
 		if pts >= 50:
 			main.chips(hit, Color(1, 0.85, 0.3), 30))
@@ -638,6 +642,8 @@ func req_wurf(score: int) -> void:
 	if not multiplayer.is_server() or score < 0 or score > WURF_N * 50:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, wurf_pos(), 2.0):
+		return
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
 	main.funktionen.kasduell.axt(s, score)  # Update 179
@@ -662,7 +668,7 @@ func req_wurf(score: int) -> void:
 # ---------------------------------------------------------------- Schnitzen
 
 func sch_preis() -> float:
-	return 25.0 * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return 25.0 * main.zone_value(main.unlocked_zone) * main.lohn_mult()
 
 
 func fill_schnitzen() -> void:
@@ -674,7 +680,7 @@ func fill_schnitzen() -> void:
 		g.leiste(body, "Such dir eine Figur aus")
 		var ra: GridContainer = g.raster(body)
 		for i in FIGUREN.size():
-			g.kachel(ra, ["item_ente", "affe", "ent", "item_pilz"][i], main.guistil.GOLD, FIGUREN[i], "3 Schnitte. Jeder Treffer = 1 Stern.", [["Schnitzen", true, func():
+			g.kachel(ra, FIG_BILD[i], main.guistil.GOLD, FIGUREN[i], "3 Schnitte. Jeder Treffer = 1 Stern.", [["Schnitzen", true, func():
 				sch_fig = i
 				sch_cut = 0
 				sch_hits = 0
@@ -695,7 +701,7 @@ func fill_schnitzen() -> void:
 				ht.append("%s [b]%d[/b]" % [g.roh(str(k)), int(hs[k])])
 			g.kachel(body, "wurfbeil", main.guistil.GOLD, "Beste Axtwerfer", "   ".join(ht), [])
 		return
-	g.kachel(body, ["item_ente", "affe", "ent", "item_pilz"][sch_fig], main.guistil.GOLD, "%s: Schnitt %d von 3" % [FIGUREN[sch_fig], sch_cut + 1], "Klick, wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.  Treffer: [b]%d[/b]" % sch_hits, [])
+	g.kachel(body, FIG_BILD[sch_fig], main.guistil.GOLD, "%s: Schnitt %d von 3" % [FIGUREN[sch_fig], sch_cut + 1], "Klick, wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.  Treffer: [b]%d[/b]" % sch_hits, [])
 	var v: VBoxContainer = g.blatt(body)
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(620, 46)

@@ -265,12 +265,12 @@ func _hecke_kippt(z: int) -> void:
 	var zu: Vector3 = main._flat(lp.global_position - main.CENTER)
 	var a := atan2(zu.z, zu.x)
 	var r: float = main.ZR[z - 1]
-	var mitte: Vector3 = main._at_q(a, r)
+	var mitte: Vector3 = main.grenze(a, r)
 	if mitte.distance_to(main._flat(lp.global_position)) > SICHT:
 		return
 	var aus := Vector3(cos(a), 0, sin(a))
 	for i in 3:
-		var mi := _mi(main.glb_mesh("res://models/hecke.glb", "Hecke%d" % i), main, main._at_q(a + (i - 1) * 6.0 / r, r) + Vector3(0, -0.25, 0), atan2(-aus.x, -aus.z))
+		var mi := _mi(main.glb_mesh("res://models/hecke.glb", "Hecke%d" % i), main, main.grenze(a + (i - 1) * 6.0 / r, r) + Vector3(0, -0.25, 0), atan2(-aus.x, -aus.z))
 		var tw := mi.create_tween()
 		tw.tween_interval(0.12 * i)
 		tw.tween_property(mi, "rotation:x", -PI * 0.5, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -339,7 +339,7 @@ func _fallen(n: Node3D, warte: float, text: String, box: AABB) -> void:
 	tw.tween_interval(warte)
 	tw.tween_callback(func():
 		n.visible = true
-		main.play_sfx("wusch", b.get_center(), -4.0, 1.1))
+		main.play_sfx("schwung", b.get_center(), -7.0, 1.1))
 	tw.tween_property(n, "transform", ziel, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		n.remove_meta("show_ziel")
@@ -566,6 +566,8 @@ func voll() -> void:
 	for k in main.TALENTS:
 		main.talents[k] = int(main.TALENTS[k].max)
 	main.welt6.hacke.daten()["upg"] = {"spitze": 3, "nase": 1, "funke": 2, "spuerer": 4}
+	main.prog["lager"] = {"st": 5}
+	main.prog["hausst"] = {"taverne": 5, "badehaus": 4}  # Update 204
 	main.stationen.auffrischen()
 	abgleich(false)
 

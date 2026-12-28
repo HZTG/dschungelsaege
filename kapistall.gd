@@ -120,8 +120,7 @@ func bauen() -> void:
 	s1.append(fk.teil(node, GLB, "KsTrog", TROG))
 	fk.schild(node, "KAPI-STALL", Vector3(0, 2.42, -3.21), 66, Color(0.3, 0.18, 0.08))
 	fk.teil(node, GLB, "KsSchild", SCHILD)
-	fk.schild(node, "KAPI-STALL", SCHILD + Vector3(0, 1.44, -0.095), 46, Color(0.3, 0.18, 0.08))
-	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.08, -0.095), 60, Color(0.2, 0.4, 0.15))
+	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.24, -0.095), 60, Color(0.2, 0.4, 0.15))
 	fk.kollision(node, [[Vector3(8.0, 0.95, 0.2), Vector3(0, 0.47, 2.95)], [Vector3(0.2, 0.95, 5.7), Vector3(-3.92, 0.47, 0)], [Vector3(0.2, 0.95, 5.7), Vector3(3.92, 0.47, 0)],
 		[Vector3(3.0, 0.95, 0.2), Vector3(-2.5, 0.47, -2.95)], [Vector3(3.0, 0.95, 0.2), Vector3(2.5, 0.47, -2.95)]])
 	stufen_teile[1].append(fk.teil(node, GLB, "KsDach", Vector3.ZERO))

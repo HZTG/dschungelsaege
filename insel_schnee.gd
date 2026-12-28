@@ -10,11 +10,20 @@ const SCHRITT := 0.62
 const SCHNEE := """shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 varying vec3 ort;
+#ifdef HANDY  // Runde 203: dieselben Mulden mit 4 Bildpunkten statt 10 Zufallswerten je Bildpunkt
+uniform sampler2D rausch : filter_linear, repeat_enable;
+float zufall(vec2 p) { return textureLod(rausch, (p + 0.5) / 256.0, 0.0).r; }
+float weich(vec2 p) {
+	vec2 f = fract(p);
+	return textureLod(rausch, (floor(p) + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
+}
+#else
 float zufall(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float weich(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(zufall(i), zufall(i + vec2(1, 0)), f.x), mix(zufall(i + vec2(0, 1)), zufall(i + vec2(1, 1)), f.x), f.y);
 }
+#endif
 void vertex() { ort = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = floor(ort.xz * 8.0) / 8.0;  // Pixel wie überall im Spiel
@@ -65,6 +74,9 @@ func errichten() -> void:
 	var stoff := ShaderMaterial.new()
 	stoff.shader = Shader.new()
 	stoff.shader.code = SCHNEE
+	if main.mobile:
+		stoff.shader = main.handy_shader(stoff.shader)
+		stoff.set_shader_parameter("rausch", ImageTexture.create_from_image(_rauschen()))
 	for h in HUEGEL:
 		var mi := MeshInstance3D.new()
 		mi.mesh = _kuppe(h)
@@ -82,6 +94,19 @@ func errichten() -> void:
 
 
 var stoff_fuer_boden: ShaderMaterial
+
+
+## 256 x 256 Zufallswerte, fein genug für die seltenen Glitzerpunkte (0,9985)
+static func _rauschen() -> Image:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var werte := PackedFloat32Array()
+	werte.resize(256 * 256)
+	for i in werte.size():
+		werte[i] = rng.randf()
+	var im := Image.create_from_data(256, 256, false, Image.FORMAT_RF, werte.to_byte_array())
+	im.convert(Image.FORMAT_RH)  # RF kann nicht jeder Handy-Grafikchip weich lesen
+	return im
 
 
 func _kuppe(h: Array) -> ArrayMesh:

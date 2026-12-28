@@ -10,27 +10,36 @@ const GLB := "spass169"
 const REIHE := [
 	["karaoke", 3, "Am Lagerfeuer steht jetzt ein Mikrofon. Sing mit der Band, die Frösche geben Noten!"],
 	["bowling", 4, "Im Viertel Spaß & Feierabend gibt es jetzt eine Bowlingbahn mit Fässern."],
-	["teamtag", 5, "An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
+	["teamtag", 5, "Im Camp stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
-	["fotowett", 8, "Am großen Tor im Norden vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
+	["fotowett", 8, "An einem Tor vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
 	["flagge", 9, "Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen."],
-	["kuerbisball", 10, "Im Norden vom Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
-	# Update 168 Einfälle (einfallort.gd). %s = Himmelsrichtung vom Lagerfeuer aus
+	["kuerbisball", 10, "Beim Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
+	# Update 168 Einfälle (einfallort.gd)
 	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
-	["witzbaum", 3, "Im Wald %s steht ein Baum mit roter Fliege. Er sagt, er kennt Witze."],
+	["witzbaum", 3, "Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze. Folge dem bunten Vogel!"],
 	["notizbuch", 3, "Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin."],
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
-	["flasche", 5, "Im Wald %s fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier."],
-	["spiegelteich", 6, "Im Wald %s liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut."],
+	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge dem bunten Vogel!"],
+	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
+	["entdeckerwand", 3, "Im Westen vom Camp steht jetzt die Entdecker-Wand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!"],  # Runde 196
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
+## Neue Zeilen immer hinten anfügen, band_offen() zählt die Zeilen.
 ## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
 const BAND := [
 	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
 	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
-	["klangholz", 5, "An der Nordstraße steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
-	["bandtour", 6, "An der Südstraße steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
+	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
+	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
+	# Update 198
+	["wanderstempel", 5, "An euren geheimen Orten wohnt jetzt die Maus Mila. Geht noch einmal hin, sie hat einen Stempel für euch!"],
+	["trudeband", 11, "Schildkröte Trude mag eure Musik. Auf der nächsten Tour trägt sie der Band die schweren Sachen!"],
+	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
+	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
+	["wunschabend", 5, "An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!"],  # Runde 204
+	["inselkonzert", 5, "Im Camp steht jetzt eine große Tafel mit eurer Insel. Sie zeigt den Weg zum größten Konzert, das es je gab!"],  # Runde 215
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
@@ -60,11 +69,6 @@ func bereit() -> bool:
 	return true
 
 
-## Himmelsrichtung für den ersten Satz
-func richtung() -> String:
-	return ""
-
-
 ## Jeden Frame: true, wenn der Ort steht. Er bleibt unter dem Boden, bis er dran ist
 func ort_da() -> bool:
 	if node == null or not main.in_game or main.prog.is_empty():
@@ -75,8 +79,6 @@ func ort_da() -> bool:
 		return true
 	if offen():
 		fk.setzen(self, 3.0)
-		if node.visible and main.baustellen:
-			main.baustellen._wiese()  # jetzt liegt hier auch Kies
 	return node.visible
 
 
@@ -96,7 +98,8 @@ func _reihum(delta: float) -> void:
 		return
 	da.append(wahl[0])
 	d.t = 0.0
-	main._send_team(0, wahl[2] % fk.get(wahl[0]).richtung() if "%s" in wahl[2] else wahl[2])
+	main._send_team(0, wahl[2])
+	fk.wegvogel.zu_ort.rpc(wahl[0])
 	main.sync_prog.rpc(main.prog)
 
 
@@ -170,6 +173,7 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		schau = Control.new()
 		schau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		schau.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		schau.add_to_group("schau")
 		schau.draw.connect(func(): malen(schau, schau.size))
 		main.ui_root.add_child(schau)
 	schau.visible = an and main.overlay_kind == ""
@@ -177,8 +181,14 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		var w := minf(breit, main.ui_root.size.x - (620.0 if main.mobile else 40.0))
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
-		schau.offset_top = -hoch - 118.0
-		schau.offset_bottom = -118.0
+		var tief := -14.0 if main.mobile and main.funktionen.spiel() != null or main.funktionen.viersaiten.wer == self else -118.0  # Update 200: spielt man selbst, ist die Leiste am Handy weg (touch.gd) und die Figur bleibt frei
+		if main.mobile and main.funktionen.viersaiten.wer == self:   # Runde 215: unten liegen die vier Felder für die Daumen, oben ist dann alles frei
+			w = minf(breit, main.ui_root.size.x - 250.0)
+			schau.offset_left = -w * 0.5
+			schau.offset_right = w * 0.5
+			tief = hoch + 14.0 - main.ui_root.size.y
+		schau.offset_top = -hoch + tief
+		schau.offset_bottom = tief
 		schau.queue_redraw()
 
 

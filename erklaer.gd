@@ -59,7 +59,7 @@ func bei(p: Vector3, wer = null) -> Array:
 		return [main.LP.PLAN[best][5], satz if satz != "" else "Geh hin und drück [E]."]
 	for i in main._trees_near(p, 0.8):
 		var z := int(main.t_zone[i])
-		return [main.ZONES[clampi(z, 1, main.MAX_ZONE)].wood, tr("Ein Baum aus Zone %d. Ein Stamm ist %s Geld wert." % [z, main.fmt(main.zone_value(z) * main.mill_mult())])]
+		return [main.ZONES[clampi(z, 1, main.MAX_ZONE)].wood, tr("Ein Baum aus Zone %d. Ein Stamm ist %s Geld wert." % [z, main.fmt(main.stamm_geld(z, main.unlocked_zone))])]
 	return []
 
 

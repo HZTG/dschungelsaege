@@ -46,7 +46,7 @@ func licht(day: float) -> void:
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.82, 0.86, 0.88), 0.7 * day + 0.2)
 		main.sun.light_energy *= 0.7
 	else:
-		e.fog_density = move_toward(e.fog_density, 0.0042 + 0.002 * deep + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0), main.licht_dt * 0.01)  # Update 127
+		e.fog_density = move_toward(e.fog_density, (0.0042 + 0.002 * deep) * (main.draussen.spaet.dinge[25].dunst() if main.draussen else 1.0) + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0) + main.unwetter.dunst(), main.licht_dt * 0.01)  # Update 127
 	if main.world_event == "finsternis":
 		var k := finster_k()
 		main.sun.light_energy *= 1.0 - 0.9 * k
@@ -144,6 +144,8 @@ func _strahlen(pp: Vector3, draussen: bool, delta: float) -> void:
 		want = clampf((sun_h - 0.15) * 3.0, 0.0, 1.0) * (0.05 + 0.025 * deep)
 	if main.world_event == "nebel":
 		want *= 1.3
+	if main.mobile and int(main.cfg.quality) == 0:  # Runde 212: Flüssig ohne Sonnenstrahlen. Sechs durchsichtige Flächen, 30 m hoch, nah vor der Kamera
+		want = 0.0
 	beam_a = move_toward(beam_a, want, delta * 0.05)
 	beam_mat.set_shader_parameter("a", beam_a)
 	var on := beam_a > 0.003
@@ -181,13 +183,26 @@ func _tau(pp: Vector3, draussen: bool, dt: float) -> void:
 		tau.gravity = Vector3.ZERO
 		tau.initial_velocity_max = 0.0
 		var qm := QuadMesh.new()
-		qm.size = Vector2(0.07, 0.07)
+		qm.size = Vector2(0.1, 0.1)
 		tau.mesh = qm
+		var rund := GradientTexture2D.new()  # runde Tropfen: als Vierecke sahen sie am ersten Morgen aus wie Bildfehler
+		rund.width = 32
+		rund.height = 32
+		rund.fill = GradientTexture2D.FILL_RADIAL
+		rund.fill_from = Vector2(0.5, 0.5)
+		rund.fill_to = Vector2(1.0, 0.5)
+		rund.gradient = Gradient.new()
+		rund.gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		rund.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0)])
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		m.vertex_color_use_as_albedo = true
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_texture = rund
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # nichts klebt vor der Kamera
+		m.distance_fade_min_distance = 1.0
+		m.distance_fade_max_distance = 3.0
 		tau.material_override = m
 		var g := Gradient.new()
 		g.set_color(0, Color(0.8, 0.95, 1.0, 0.0))
@@ -269,7 +284,9 @@ func _mond(dt: float) -> void:
 		dir = (dir + Vector3(0, 0.4, 0)).normalized()
 	mond.global_position = cam.global_position + dir * 330.0
 	mond.look_at(cam.global_position, Vector3.UP)
-	mond.scale = Vector3.ONE * (1.25 if vollmond() and not fin else 1.0)
+	mond.scale = Vector3.ONE * (main.funktionen.ringnacht.mond_gross() if vollmond() and not fin else 1.0)  # Update 214: in der Ringnacht riesig
+	if main.funktionen.ringnacht.zwinker > 0.0:
+		mond.scale.y *= 1.0 - 0.85 * absf(sin(main.funktionen.ringnacht.zwinker / 1.6 * TAU))
 
 
 # ---------------------------------------------------------------- Pilzringe
@@ -367,11 +384,23 @@ func _ring_fx(p: Vector3) -> void:
 	get_tree().create_timer(2.5).timeout.connect(f.queue_free)
 
 
+func _nah_am_ring(p: Vector3) -> bool:
+	var m := Vector2i(floori(p.x / RING_CELL), floori(p.z / RING_CELL))
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			var r := ring_at(m + Vector2i(x, z))
+			if r != Vector3.INF and _flat(p).distance_to(_flat(r)) < RING_R + main.netzwelt.SPIEL:
+				return true
+	return false
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_ring() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_wo(s, _nah_am_ring):
+		return
 	if main._srv_buff(s, "pilzring"):
 		return
 	if not main.buffs.has(s):

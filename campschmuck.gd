@@ -24,11 +24,15 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[13.8, 45.0], [13.8, 135.0], [13.8, -135.0], [13.8, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
-const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb"]
+const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb",
+	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow",
+	"Lamp", "Lampe", "LampenLicht", "LampFenster", "WarmLampe", "WarmGlow", "KerzeLicht", "KerzeGlow", "LagerLicht", "LichtGelb", "LichtBirne", "FlammeGelb", "GlasWarm", "LampeRot"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
 const TAG_E := 0.5
-const NACHT_E := 2.6
+const NACHT_E := 1.3
+## Runde 210: ein tiefes Orange, das hell gerechnet warmgelb wird. Vorher Gelb mal 2.6, das brannte zu weißen Quadraten aus
+const GLUT := Color(1.0, 0.42, 0.09)
 const FAHNE_SHADER := "shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 varying vec3 farbe;
@@ -61,15 +65,22 @@ var matt: StandardMaterial3D   # eine Farbe je Ecke
 var bretter: StandardMaterial3D
 var fahnen: MultiMeshInstance3D
 var platz_lat: Array = preload("res://campwege.gd").platz_laternen()
+var torfuesse: Array = preload("res://campwege.gd").torfuesse()
 var masse := {}                # Name -> AABB
 
 
 func bauen() -> void:
 	if main.viertel:
 		main.viertel.laternen_neu()
-	for k in DINGE:
-		for d in DINGE[k]:
-			_stellen(k, d)
+	if not stellen.is_empty():  # im fertigen Spiel sind die Plätze schon gesucht (main._orte_listen)
+		var da := stellen
+		stellen = []
+		for s in da:
+			_merken(s[0], s[1], s[2], _mass(s[0]))
+	else:
+		for k in DINGE:
+			for d in DINGE[k]:
+				_stellen(k, d)
 	for f in FAHNEN:
 		_fahne(f)
 	_kollision()
@@ -120,7 +131,7 @@ func frei(p: Vector3) -> bool:
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		if absf(l.x) < 1.35 and l.y < -float(e[4]) * 0.5 and l.y > -float(e[4]) * 0.5 - maxf(3.0, LP.tuerweg(e)):
 			return false
-	for l in platz_lat:
+	for l in platz_lat + torfuesse:
 		if (l as Vector3).distance_to(p) < 0.9:
 			return false
 	if main.viertel:
@@ -171,10 +182,12 @@ func _merken(d: String, k: String, xf: Transform3D, ab: AABB) -> void:
 
 func _fahne(f: Array) -> void:
 	var ab := _mass("Mast")
-	for i in 14:  # rückt am Kreis entlang, bis der Platz frei ist
+	for n in 80:  # rückt am Kreis entlang (dann etwas weiter innen oder außen), bis der Platz frei ist
+		var i := n % 20
 		var a := deg_to_rad(float(f[1]) + (1.0 if i % 2 else -1.0) * ceilf(i * 0.5) * 2.2)
-		var xf := Transform3D(Basis(), LP.MITTE + Vector3(cos(a), 0, sin(a)) * float(f[0]))
-		if _passt(xf, ab):
+		var xf := Transform3D(Basis(), LP.MITTE + Vector3(cos(a), 0, sin(a)) * (float(f[0]) + [0.0, -1.2, 1.2, 2.4][n / 20]))
+		var tuch: Vector3 = xf.origin + Vector3(0.9, 0, 0).rotated(Vector3.UP, 0.5)  # das Tuch weht nicht durch ein Tafel-Schild
+		if _passt(xf, ab) and LP.gruppen_pfosten().all(func(p): return p.distance_to(tuch) > 2.3):
 			_merken("Mast", LP.viertel_bei(xf.origin), xf, ab)
 			return
 
@@ -249,6 +262,8 @@ func _dinge_bauen() -> void:
 		main.add_child(mi)
 
 
+const GRAS_FELD := 28.0
+
 ## Grasbüschel, Blumen und Steine an Wegrändern und Hauswänden: nimmt der Kante die Härte
 func _wegrand() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -270,6 +285,8 @@ func _wegrand() -> void:
 			art = "steinA" if w > 0.93 else ("steinB" if w > 0.86 else ["gelb", "rosa", "weiss"][int(absf(p.x * 0.11 + p.z * 0.07)) % 3])  # Blumen wachsen in Farb-Gruppen
 		var gr := rng.randf_range(0.85, 1.5) if art == "gras" else rng.randf_range(0.8, 1.2)
 		var key: String = art + "|" + LP.viertel_bei(p)
+		if main.mobile and art == "gras":  # Runde 210: 1800 Büschel lagen in vier Stücken und wurden am Handy immer alle gezeichnet, auch von Zone 1 aus
+			key += "|%d|%d" % [floori((p.x - LP.MITTE.x) / GRAS_FELD), floori((p.z - LP.MITTE.z) / GRAS_FELD)]
 		if not je.has(key):
 			je[key] = []
 		je[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * gr), p))
@@ -306,6 +323,8 @@ func _wegrand() -> void:
 				mm.set_instance_color(i, [Color(0.36, 0.6, 0.22), Color(0.46, 0.68, 0.26), Color(0.3, 0.52, 0.2)][i % 3])
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if key.count("|") > 1:
+			mmi.visibility_range_end = 60.0
 		main.add_child(mmi)
 
 
@@ -365,13 +384,21 @@ func _fahnen_bauen() -> void:
 	main.add_child(mmi)
 
 
+const KETTE_H := 4.0
+
 ## Lichterketten: Platz (von Laterne zu Laterne, die Tore bleiben frei) und Biergarten der Taverne
 func _ketten() -> void:
 	var paare := []
 	var r: float = main.campwege.PLATZ_R + 0.9
 	for i in 4:
 		var a := PI / 8 + i * PI / 2
-		paare.append([LP.MITTE + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 3.0, 0), LP.MITTE + Vector3(cos(a + PI / 4), 0, sin(a + PI / 4)) * r + Vector3(0, 3.0, 0), 0.5])
+		var enden := []
+		for w in [a, a + PI / 4]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
+			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
+			for q in platz_lat:
+				p = q if q.distance_to(p) < 3.6 else p
+			enden.append(p + Vector3(0, KETTE_H, 0))
+		paare.append(enden + [0.2])
 	if main.funktionen and main.funktionen.taverne and main.funktionen.taverne.node:
 		var t: Transform3D = main.funktionen.taverne.node.global_transform
 		var ecken := [Vector3(-4.0, 3.2, 1.1), Vector3(-4.6, 2.95, -8.6), Vector3(4.6, 2.95, -8.6), Vector3(4.6, 2.95, -1.0), Vector3(4.0, 3.2, 1.1)]
@@ -379,6 +406,9 @@ func _ketten() -> void:
 			paare.append([t * ecken[i], t * ecken[i + 1], 0.38 if i % 2 == 0 else 0.45])
 	var kabel := SurfaceTool.new()
 	kabel.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
+		for p in [paare[i][0], paare[i][1]]:
+			kabel.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.09, KETTE_H, 0.09)), p - Vector3(0, KETTE_H * 0.5, 0)))
 	var birnen := SurfaceTool.new()
 	birnen.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bm := BoxMesh.new()
@@ -403,7 +433,7 @@ func _ketten() -> void:
 	hell.resource_name = "Lichterkette"
 	hell.albedo_color = Color(1.0, 0.82, 0.5)
 	hell.emission_enabled = true
-	hell.emission = Color(1.0, 0.66, 0.28)
+	hell.emission = GLUT
 	lampen.append(hell)
 	kabel.set_material(dunkel)
 	birnen.set_material(hell)
@@ -534,6 +564,9 @@ func _lampen_suchen() -> void:
 				var m: StandardMaterial3D = me.surface_get_material(i) as StandardMaterial3D
 				if m and m.emission_enabled and m.resource_name in LAMPEN and not m in lampen:
 					lampen.append(m)
+					if m.albedo_color.r > m.albedo_color.b * 1.3:  # bunte Birnen behalten ihre Farbe
+						m.emission = GLUT * maxf(m.emission.r, 0.5)
+						m.albedo_color = m.albedo_color.lerp(Color(1.0, 0.62, 0.22), 0.6)
 	nacht = -1.0
 
 

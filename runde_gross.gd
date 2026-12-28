@@ -23,6 +23,7 @@ class Kaugummi extends "res://runde_basis.gd":
 	var farbe := 0
 	var blase := -1.0             # Blase seit
 	var wer := 0
+	var gut_von: Array = []       # Host: wer eine richtige Kugel geschickt hat
 	var kiefer: Node3D
 	var hebel: Array = []
 	var kugeln: Array = []
@@ -70,7 +71,7 @@ class Kaugummi extends "res://runde_basis.gd":
 			blase += delta
 			if host and alt < KNALL and blase >= KNALL:
 				sp.fertig(z, wer, 1.4)
-				geschenk(wer, "banane", 2, "Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur.")
+				geschenk_alle(gut_von, "banane", 2, "Kaugummi-Gustav hat dir 2 Bananen geschenkt. Kaugummi verleiht er nur.")
 			if blase >= ENDE:
 				blase = -1.0
 				satt = 0
@@ -79,6 +80,10 @@ class Kaugummi extends "res://runde_basis.gd":
 	func _fressen() -> void:
 		var gut := farbe == wunsch
 		var neu_satt := satt + int(gut)
+		if gut and satt == 0:
+			gut_von = []
+		if gut and not wer in gut_von:
+			gut_von.append(wer)
 		var neu_wunsch := (wunsch + 1 + randi() % 2) % 3 if gut else wunsch
 		alle("mampf", [gut, neu_wunsch, neu_satt])
 		wunsch = neu_wunsch
@@ -459,7 +464,7 @@ class Rakete extends "res://runde_basis.gd":
 		if holz >= 3:
 			t = 0.0
 		if hoert():
-			ton("zisch", welt(OFEN))
+			ton("dampf", welt(OFEN), 4.0)
 			funken(OFEN, Color(1.0, 0.6, 0.2), 16)
 			if holz < 3:
 				sagen(["Mehr Holz! Der Mond ist weit weg.", "Noch ein Scheit! Es brodelt schon."][holz - 1], Vector3(2.6, 3.4, -2.2), 2.6)
@@ -576,7 +581,7 @@ class Theater extends "res://runde_basis.gd":
 			ton("glocke", welt(Vector3(0, 4, 0)), -2.0)
 			ton("wusch", welt(Vector3(0, 3, 0)), 0.0, 0.7)
 		else:
-			ton("klatsch", welt(Vector3(0, 1, -3)))
+			ton("applaus", welt(Vector3(0, 1, -3)))
 			for k in 3:
 				funken(Vector3(-2.5 + k * 2.5, 4.4, -0.4), [Color(1, 0.4, 0.4), Color(1, 0.85, 0.3), Color(0.5, 0.8, 1)][k], 8)
 
@@ -608,7 +613,7 @@ class Theater extends "res://runde_basis.gd":
 class Klang extends "res://runde_basis.gd":
 	const STUFEN := 32
 	const AB := 22.5              # Winkel der ersten Stufe
-	const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob": genau 32 Töne
+	const LIED := [-5, 0, -5, 2, -5, 4, 7, 5, 4, 2, 0, -3, -5, 2, -5, 4, -5, 5, 7, 5, 4, 2, 0, 4, 9, 12, 11, 7, 9, 5, 2, 0]     # "Hin und her", das Lied des Spiels: genau 32 Töne
 	const GLOCKE := Vector3(0, 11.9, 0.6)
 	var stufen: Array = []
 	var druck := PackedFloat32Array()

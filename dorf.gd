@@ -14,6 +14,7 @@ const LP := preload("res://lagerplan.gd")
 const RONNY := Vector3(9.0, 0, 274.4)
 const FINE := Vector3(9.8, 0, 267.4)
 const FINE_ZONE := 4
+const Figuren := preload("res://figuren.gd")
 const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
 const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
 var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
@@ -36,6 +37,7 @@ var berta: MeshInstance3D
 var brote: Array = []
 var post_tukan: Label3D
 var opa: Node3D
+var opa_beine: Array = []
 var lampen: Array = []
 var markt: Array = []
 var pl_bass: Array = []
@@ -51,7 +53,6 @@ func _ready() -> void:
 			_band()  # Pruef-Lauf: die Buehne mit allen Musikern mitpruefen (nichts darf ineinander stecken)
 			_spot_bauen()
 		return
-	_klaenge()
 	_band()
 	_dorf()
 	_markt()
@@ -73,43 +74,6 @@ func _schau(n: Node3D, ziel: Vector3) -> void:
 
 
 # ---------------------------------------------------------------- Klaenge
-
-func _klaenge() -> void:
-	var rate := 22050
-	# Kontrabass: zwei Samples (A1 und A2), damit kein Ton mehr als eine halbe Oktave hochgezogen wird
-	# (vorher ein A1 bis Faktor 2,8: Korpus und Finger wanderten mit, der Ton quaekte)
-	main.sfx["kontrabass"] = main._wav(_bass_wav(55.0, rate), rate)
-	main.sfx["kontrabass2"] = main._wav(_bass_wav(110.0, rate), rate)
-	# Marimba C5: Grundton + Obertoene bei 3.9x und 9.2x (Holzplatte), kurzer Schlegel-Knack
-	var n := int(rate * 1.1)
-	var m := PackedFloat32Array()
-	m.resize(n)
-	for i in n:
-		var t := float(i) / rate
-		var f := 523.25
-		m[i] = (sin(TAU * f * t) * exp(-t * 4.5) + sin(TAU * f * 3.93 * t) * exp(-t * 18.0) * 0.3
-			+ sin(TAU * f * 9.2 * t) * exp(-t * 60.0) * 0.12 + randf_range(-1, 1) * exp(-t * 400.0) * 0.1) * (1.0 - exp(-t * 900.0)) * 0.4
-	main.sfx["marimba"] = main._wav(m, rate)
-
-
-## Gezupfte Saite mit Grundton f0: Obertoene klingen schneller ab, weicher Finger-Anschlag, Holz-Bauch (fest bei 98 Hz)
-static func _bass_wav(f0: float, rate: int) -> PackedFloat32Array:
-	var n := int(rate * 1.6)
-	var s := PackedFloat32Array()
-	s.resize(n)
-	var ph := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-	for i in n:
-		var t := float(i) / rate
-		var f := f0 * (1.0 + 0.006 * exp(-t * 25.0))  # Saite zieht beim Anschlag kurz hoch (nur 10 Cent, 40 ms)
-		var v := 0.0
-		for k in range(1, 8):
-			ph[k - 1] += TAU * f * k * (1.0 + 0.0002 * k * k) / rate  # leichte Saiten-Steifigkeit (7. Oberton +17 Cent statt +67)
-			v += sin(ph[k - 1]) * pow(k, -1.2) * exp(-t * (1.4 + 1.1 * k))
-		var bauch := sin(TAU * 98.0 * t) * exp(-t * 9.0) * 0.12
-		var finger := sin(TAU * 38.0 * t) * exp(-t * 35.0) * 0.5 + randf_range(-1, 1) * exp(-t * 180.0) * 0.12
-		s[i] = (v * (1.0 - exp(-t * 300.0)) + bauch + finger) * 0.42
-	return s
-
 
 func _pool(parent: Node3D, out: Array) -> void:
 	for i in 4:
@@ -178,7 +142,7 @@ func _dorf() -> void:
 	berta.rotation.y = 0.0
 	for k in 5:
 		brote.append(_part(st, "Brot", Vector3(-0.7 + k * 0.35, 0.96, -0.05), randf_range(-0.3, 0.3)))
-	main._label("Berthas Brot", Vector3(0, 2.9, 0), st, 34).visibility_range_end = 30.0
+	main._label("Bertas Brot", Vector3(0, 2.9, 0), st, 34).visibility_range_end = 30.0
 	var bf := Node3D.new()
 	bf.name = "Post"
 	bf.position = POST_POS
@@ -189,7 +153,7 @@ func _dorf() -> void:
 	post_tukan.modulate = Color(1, 0.9, 0.4)
 	opa = Node3D.new()
 	main.add_child(opa)
-	_part(opa, "Lampenopa", Vector3.ZERO)
+	opa_beine = Figuren.mit_beinen(_part(opa, "Lampenopa", Vector3.ZERO), "Lampenopa")
 	var ol := OmniLight3D.new()
 	ol.position = Vector3(0.3, 2.3, 0.1)
 	ol.light_color = Color(1, 0.75, 0.4)
@@ -279,11 +243,18 @@ func _opa_tick(t: float) -> void:
 		var k := mini(int(f), LAMPEN.size() - 1)
 		var von: Vector3 = ziel if k == 0 else LAMPEN[k - 1] + Vector3(0.8, 0, 0.8)
 		ziel = von.lerp(LAMPEN[k] + Vector3(0.8, 0, 0.8), clampf((f - k) * 1.4, 0.0, 1.0))
+	elif d >= 0.86 and d < 0.89:  # Feierabend: geht zu Berta zurück
+		ziel = (LAMPEN[-1] + Vector3(0.8, 0, 0.8)).lerp(ziel, (d - 0.86) / 0.03)
 	var alt := opa.position
 	opa.position = ziel
 	if alt.distance_to(ziel) > 0.001:
 		_schau(opa, ziel + (ziel - alt) * 10.0)
 		opa.get_child(0).position.y = absf(sin(t * 8.0)) * 0.05
+		opa.rotation.z = sin(t * 8.0) * 0.04
+		Figuren.schritt(opa_beine, t * 8.0, 0.55)
+	else:
+		opa.rotation.z = 0.0
+		Figuren.schritt(opa_beine, 0.0, 0.0)
 	(opa.get_meta("licht") as OmniLight3D).visible = main.day_time > 0.68 or main.day_time < 0.26
 
 
@@ -312,7 +283,13 @@ func target(pos: Vector3) -> Array:
 
 
 func preis(f: float) -> float:
-	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	return f * main.zone_value(main.unlocked_zone) * main.lohn_mult()
+
+
+## Ohne Einsätze (Steam) steht vorher am Stand, was in der Kiste ist: jede Marktnacht etwas anderes. Sonst "": Überraschung
+const KISTE := ["feuerwerk", "goldfisch", "trank_kraft", "trank_glueck"]
+func kiste_heute() -> String:
+	return KISTE[int(main.prog.get("naechte", 0)) / 2 % KISTE.size()] if main.halle.gastgeber_ohne() else ""
 
 
 func waren_preis(k: int) -> float:
@@ -329,6 +306,8 @@ func prompt(t: Array) -> String:
 			return "[E] Brief abholen! Der Tukan hat Post." if brief_da() else "Briefkasten: heute schon geleert. Um Mitternacht (echte Uhr) kommt neue Post."
 		"markt":
 			var w: Array = WAREN[int(t[2])]
+			if int(t[2]) == 2 and main.halle.gratis():
+				return "[E] Markt-Kiste: 1 x %s (%s)" % [main.ITEMS[kiste_heute()].name, main.fmt(waren_preis(2))] if kiste_heute() != "" else "Heute ausverkauft"
 			return "[E] %s (%s)" % [w[2], main.fmt(waren_preis(int(t[2])))]
 		"spielen":
 			return "[E] Mit der Band mitspielen"
@@ -348,7 +327,8 @@ func use(t: Array) -> void:
 			if brief_da():
 				req_brief.rpc_id(1)
 		"markt":
-			req_markt.rpc_id(1, int(t[2]))
+			if prompt(t).begins_with("[E]"):
+				req_markt.rpc_id(1, int(t[2]))
 		"spielen":
 			main.funktionen.bandheld.oeffnen()
 		"musiker":
@@ -401,6 +381,8 @@ func req_brief() -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, POST_POS, 2.2):
+		return
 	var who: String = main._pname(s)
 	var br: Dictionary = main.prog.get("brief", {})
 	if int(br.get(who, -1)) == _tag():
@@ -439,8 +421,10 @@ func req_markt(k: int) -> void:
 			main._give(s, "juwel", 1)
 			main._tell(s, "Sternstaub funkelt... und wird zu einem Tempel-Juwel!")
 		2:
-			var r := randf()
-			if r < 0.5:
+			if kiste_heute() != "":
+				main._give(s, kiste_heute(), 1)
+				main._tell(s, "Markt-Kiste: 1 x %s!" % main.ITEMS[kiste_heute()].name)
+			elif randf() < 0.5:
 				var g := preis(randf_range(12.0, 30.0))
 				main.money += g
 				main._tell(s, "Wunder-Kiste: %s Geld!" % main.fmt(g))
@@ -504,6 +488,10 @@ func _spot_bauen() -> void:
 	ms.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ms.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ms.albedo_color = Color(1, 0.85, 0.4, 0.12)
+	# aus der Nähe unsichtbar: wer dort steht und mitspielt, hatte sonst einen gelben Schleier vor den Augen
+	ms.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	ms.distance_fade_min_distance = 2.0
+	ms.distance_fade_max_distance = 5.0
 	strahl.material_override = ms
 	strahl.position.y = 1.6
 	strahl.set_meta("darf_rein", true)  # Lichtkegel, kein Ding (--u109check)

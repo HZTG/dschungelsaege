@@ -12,6 +12,7 @@ var logs: Control
 var buffs: Control
 var quests: Control         # zielkarte.gd: das eine nächste Ziel und wofür man spart
 var ring: Control
+var ring_sb: StyleBoxFlat
 var kreuz: Control
 var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
 var pill: HBoxContainer
@@ -48,9 +49,10 @@ const BUFF_TEXT := {"speed": "Du läufst 60 % schneller.", "power": "Deine Schl�
 ## [Taste (Aktion), Bild, Name]: Adrian "man soll so icons haben, dass man weiß, dass das Handy existiert"
 const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
 const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg nach Hause und mehr.", "Alles, was du dabei hast.", "Der ganze Dschungel von oben.", "Was gerade zu tun ist.", "Mit der alten Kamera Fotos machen."]
-const LEISTE_B := 66.0
+const LEISTE_B := 74.0
 const CODE_S := 180.0       # so lange nach dem Start steht der Freunde-Code im Bild
 const LEISTE_S := 300.0     # so lange bleibt die Leiste unten links auch im Wald da
+const LOGS_B := 180.0       # so breit sind Rucksack- und Level-Balken
 const NACH_S := 8.0         # so lange bleiben Rucksack, Level und Leiste nach einer Änderung noch stehen
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
@@ -96,6 +98,28 @@ func _process(delta: float) -> void:
 		_ring_tick()
 	if pill:
 		_pill_tick()
+	if not main.mobile:  # dort touch._anzeigen
+		_fenster_frei()
+
+
+## Was ein offenes Fenster (oder die Meldung darüber) anschneidet, verschwindet so lange ganz. Der Rest der Anzeige bleibt da.
+func _fenster_frei() -> void:
+	var m = main
+	var w: Array[Rect2] = []
+	if m.overlay_kind == "tippbuch":  # Bücher liegen in der Hand, mitten im Bild
+		w.append(Rect2(Vector2.ZERO, m.ui_root.size))
+	if m.overlay.is_visible_in_tree():
+		w.append(m.overlay.get_global_rect())
+	if m.upgf and m.upgf.art != "" and m.upgf.panel:
+		w.append(m.upgf.panel.get_global_rect())
+	if not w.is_empty() and m.meld.karte and m.meld.karte.visible:
+		w.append(m.meld.karte.get_global_rect())
+	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
+		var r := c.get_global_rect()
+		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
+	for c: Control in [leiste, m.komfort.save_lbl]:  # modulate gehört hier schon dem Ausblenden
+		if c:
+			c.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(c.get_global_rect())) else 1.0
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -111,6 +135,11 @@ func _bau() -> void:
 		m.ui_root.move_child(root, m.overlay_layer.get_index())  # Fenster liegen darueber
 	# Geld pro Minute neben dem Geld
 	rate_lbl = m._lbl(m.money_label.get_parent(), 20, GRUEN)
+	if not m.mobile:
+		m.stats_panel.custom_minimum_size.x = 370.0  # immer gleich breit, sonst zuckt es bei jeder Zahl
+		m.bag_bar.custom_minimum_size.x = LOGS_B
+		m.xp_bar.custom_minimum_size.x = LOGS_B
+	m.stats_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	m.money_label.add_theme_font_size_override("font_size", 38)
 	m.hud_coin.custom_minimum_size = Vector2(40, 40)
 	m.bag_lbl.add_theme_font_size_override("font_size", 20)
@@ -142,26 +171,32 @@ func _bau() -> void:
 	quests.bauen()
 	quests.offset_left = -14
 	quests.offset_right = -14
-	quests.offset_top = 66
-	# Uhr oben rechts
+	quests.offset_top = 60
+	quests.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Uhr oben rechts, im selben Kästchen wie Ort und Zeit (info_label)
 	uhr = Control.new()
 	uhr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	uhr.offset_left = -58
-	uhr.offset_right = -14
-	uhr.offset_top = 12
-	uhr.offset_bottom = 56
+	uhr.offset_left = -54
+	uhr.offset_right = -20
+	uhr.offset_top = 13
+	uhr.offset_bottom = 47
 	uhr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	uhr.draw.connect(_uhr_draw)
 	root.add_child(uhr)
-	m.info_label.offset_right = -66
-	m.info_label.offset_top = 19
+	m.info_label.offset_right = -14
+	m.info_label.offset_top = 10
+	if not m.mobile:
+		var ks: StyleBoxFlat = m.hud_sb(6)
+		ks.content_margin_left = 14
+		ks.content_margin_right = 46
+		m.info_label.add_theme_stylebox_override("normal", ks)
 	m.info_label.modulate.a = 1.0
 	m.info_label.add_theme_font_size_override("font_size", 21)
 	if m.mobile:  # oben rechts ist die Knopf-Reihe (touch.gd): Uhrzeit und Aufgaben rutschen darunter
 		uhr.modulate.a = 0.0
 		m.info_label.offset_right = -18
 		m.info_label.offset_top = 96
-		m.info_label.add_theme_font_size_override("font_size", 16)
+		m.info_label.add_theme_font_size_override("font_size", 20)
 		quests.offset_top = 124
 	leiste = Control.new()
 	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -170,6 +205,7 @@ func _bau() -> void:
 	leiste.offset_top = -92
 	leiste.offset_bottom = -10
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leiste.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	leiste.draw.connect(_leiste_draw)
 	leiste.modulate.a = 0.0 if m.mobile else 1.0  # am Handy gibt es dafür Knöpfe (touch.gd)
 	root.add_child(leiste)
@@ -183,11 +219,13 @@ func _bau() -> void:
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	ring.offset_left = -130
-	ring.offset_right = 130
+	ring.offset_left = -160
+	ring.offset_right = 160
 	ring.offset_top = 144 if m.mobile else 58  # Handy: unter den Meldungen
-	ring.offset_bottom = ring.offset_top + 32
+	ring.offset_bottom = ring.offset_top + 50
+	ring.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_sb = m.hud_sb()
 	ring.draw.connect(_ring_draw)
 	root.add_child(ring)
 	# kleines gezeichnetes Fadenkreuz statt "+" (haengt am alten Label, damit Ein-/Ausblenden gleich bleibt)
@@ -203,9 +241,7 @@ func _bau() -> void:
 	pill = HBoxContainer.new()
 	pill.add_theme_constant_override("separation", 8)
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var grund_sb := StyleBoxFlat.new()  # dunkler Grund: über Laub und Brettern gut lesbar
-	grund_sb.bg_color = Color(0.09, 0.06, 0.04, 0.72)
-	grund_sb.set_corner_radius_all(9)
+	var grund_sb: StyleBoxFlat = m.hud_sb()  # dunkler Grund: über Laub und Brettern gut lesbar
 	pill.draw.connect(func(): pill.draw_style_box(grund_sb, Rect2(Vector2.ZERO, pill.size).grow_individual(9, 5, 9, 5)))
 	root.add_child(pill)
 	var kp := PanelContainer.new()
@@ -237,7 +273,7 @@ func _bau() -> void:
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = t0 < CODE_S and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = not main.mobile and t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
@@ -265,7 +301,7 @@ func _ruhig_tick(dt: float) -> void:
 	m.bag_bar.get_parent().visible = _neulich("holz", n, dt) or n > 0 or auf
 	m.xp_bar.get_parent().visible = _neulich("level", [m.prog.get("lvl", 0), m.prog.get("xp", 0.0)], dt) or auf
 	if not m.mobile and m.local_player:
-		var im_camp: bool = m.zone_at(m.local_player.global_position) == 0
+		var im_camp: bool = m._dist_c(m.local_player.global_position) < m.ZR[0]  # zone_at() kennt kein Camp, dort verschwand die Leiste nach fünf Minuten auch
 		var da: bool = _neulich("fenster", auf, dt) or auf or im_camp or t0 < LEISTE_S or not m.cfg.tafel_auf
 		leiste_a = 1.0 if da else 0.0
 
@@ -277,6 +313,10 @@ var leiste_a := 1.0
 
 func _geld_tick() -> void:
 	var m = main
+	if m.unlocked_zone < 2 and not m.tut_flags.get("sold", false):  # Runde 201: das Tagesgeschenk am Anfang ist kein Verdienst
+		last_money = m.money
+		rate_lbl.text = ""
+		return
 	if last_money < 0.0:
 		last_money = m.money
 	if m.money > last_money:
@@ -301,8 +341,8 @@ func _logs_draw() -> void:
 	if cap > 14:
 		logs.custom_minimum_size.x = 0
 		return
-	var w := 15.0
 	var gap := 3.0
+	var w := 15.0 if m.mobile else LOGS_B / cap - gap
 	logs.custom_minimum_size.x = cap * (w + gap)
 	var voll := n >= cap
 	var puls := 0.5 + 0.5 * sin(t0 * 8.0) if voll else 0.0
@@ -339,13 +379,17 @@ func _aktive_buffs() -> Array:
 	return a
 
 
+var alt_ms := 0
+var alt_bekannt := false   # hat in diesem Spiel schon einmal [Alt] gehalten
+
+
 func _buffs_draw() -> void:
 	var m = main
 	var a := _aktive_buffs()
 	var extra := []
 	if m.is_night():
 		extra.append("Nachtschicht +50 %")
-	buffs.custom_minimum_size.y = (38.0 if not a.is_empty() else 0.0) + (18.0 if not extra.is_empty() else 0.0)
+	buffs.custom_minimum_size.y = (38.0 if not a.is_empty() else 0.0) + (20.0 if not extra.is_empty() else 0.0)
 	var x := 17.0
 	var now := Time.get_ticks_msec()
 	var neu := ""
@@ -355,19 +399,27 @@ func _buffs_draw() -> void:
 		buffs.draw_arc(c, 15.0, -PI / 2, -PI / 2 + TAU * float(e[1]), 32, GOLD, 3.0, true)
 		var tex: Texture2D = m.icon_tex(str(BUFF_ICON.get(e[0], m.funktionen.buff_icon(e[0]) if m.funktionen else "")))
 		if tex:
-			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
+			m.guistil.bild_eng(buffs, tex, Rect2(c - Vector2(10, 10), Vector2(20, 20)))
 		else:
 			var nm: String = buff_name(e[0])
 			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
-	if neu == "" and not a.is_empty() and not m.mobile:
-		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+	if m.mobile and m.tutor and m.tutor.tafel.visible:
+		neu = ""  # sonst läuft das Feld am Handy unter Lumis Tafel
+	var satz: String = tr(neu) + "!" if neu != "" else ""
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		alt_ms = now + 8000
+	elif not a.is_empty() and not m.mobile and not alt_bekannt and now < alt_ms:  # nur kurz nach einer neuen Wirkung und nur, bis man es einmal getan hat
+		satz = tr("[Alt]: Was ist das?")
+		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.88, 0.85))
+	# so breit ist das Feld, sonst läuft der Satz hinaus
+	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 6.0 if satz != "" else x - 17.0  # auch ohne Text: die Tafel ist nie schmaler als ihre Symbole
+	if neu != "":
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 15), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.75, 0.85, 1.0))
 
 
 func buff_name(b: String) -> String:
@@ -415,7 +467,7 @@ func _unter_maus() -> Array:
 	if leiste and leiste.is_visible_in_tree() and not main.mobile:
 		var q := _zeiger(leiste)
 		for i in LEISTE.size():
-			if Rect2(i * LEISTE_B, 6, LEISTE_B - 8, 56).has_point(q):
+			if Rect2(i * LEISTE_B, 6, 58, 56).has_point(q):
 				return [LEISTE[i][2], LEISTE_TEXT[i]]
 	for k in main.faehig.slots:
 		var pc: Control = main.faehig.slots[k].panel
@@ -441,6 +493,7 @@ func _erklaeren() -> void:
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
 	if alt and not maus_frei and main.steuert():
 		maus_frei = true
+		alt_bekannt = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif maus_frei and not alt:
 		maus_frei = false
@@ -477,14 +530,24 @@ func _karte_zeigen(was: Array, wo: Vector2) -> void:
 
 # ---------------------------------------------------------------- Ziel
 
-## Im kleinen Fenster (1280x720) wäre die Schrift sonst nur noch 12 Pixel hoch: das Wichtigste bleibt lesbar groß
+## Kleines Fenster und Anzeige ganz klein gestellt: das Wichtigste bleibt lesbar (im normalen kleinen Fenster hilft schon main._ui_groesse)
 func lesbar() -> float:
-	return 1.0 if main.mobile else clampf(0.85 / main.get_window().content_scale_factor, 1.0, 1.3)
+	return 1.0 if main.mobile else clampf(0.7 / main.get_window().content_scale_factor, 1.0, 1.3)
 
 
 func _ziel_tick() -> void:
 	var gr := Vector2.ONE * lesbar()
 	quests.scale = gr
+	if leiste.scale != gr:  # wächst von unten links; die Zeile mit dem Code rückt mit
+		leiste.pivot_offset = Vector2(0, leiste.size.y)
+		leiste.scale = gr
+		leiste.queue_redraw()
+		if not main.mobile:
+			code_lbl.offset_top = -44 - 82 * gr.y
+			code_lbl.offset_bottom = code_lbl.offset_top + 26
+	var tisch: bool = main.overlay_kind == "" and not main.halle.target(main.local_player.global_position).is_empty() if main.halle and main.local_player else false
+	var bunt: bool = main.mobile and main.funktionen != null and main.funktionen.campmusik.ich >= 0  # Instrument: die bunten Felder brauchen den Platz
+	quests.modulate.a = 0.0 if tisch or bunt else 1.0  # Glücks-Halle: das Ergebnis und der Jackpot stehen genau dahinter
 	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos
@@ -493,11 +556,14 @@ func _ziel_tick() -> void:
 
 func abgabe(pp: Vector3) -> Vector3:
 	var m = main
-	var best: Vector3 = m.station_pos.get("muehle", m.SPAWN)
+	var best: Vector3 = m.kreise.verkauf(m._flat(pp)) if m.kreise else Vector3.INF  # in den Kreis, nicht hinter den Stand: dort stand "Du bist da!" und nichts passierte
+	if best == Vector3.INF:
+		best = m.station_pos.get("muehle", m.SPAWN)
 	var bd: float = m._flat(pp).distance_to(m._flat(best))
 	for z in range(2, m.unlocked_zone + 1):
-		for p in m._truck_spots(z):
-			var d: float = m._flat(pp).distance_to(m._flat(p))
+		for q in m._truck_spots(z):
+			var p: Vector3 = m._flat(q) + m.kreise.LKW_VOR
+			var d: float = m._flat(pp).distance_to(p)
 			if d < bd:
 				bd = d
 				best = p
@@ -507,7 +573,7 @@ func abgabe(pp: Vector3) -> Vector3:
 func mauer(pp: Vector3) -> Vector3:
 	var m = main
 	var d: Vector3 = pp - m.CENTER
-	return m._at_q(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
+	return m.grenze(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
 
 
 # ---------------------------------------------------------------- Fadenkreuz
@@ -546,27 +612,32 @@ func _ring_draw() -> void:
 	if inf.is_empty():
 		return
 	var w := ring.size.x
-	var h := ring.size.y
 	var frac := clampf(float(inf.hp) / maxf(1.0, float(inf.max)), 0.0, 1.0)
 	var col := Color(0.45, 0.95, 0.4).lerp(Color(1, 0.35, 0.25), 1.0 - frac)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.05, 0.04, 0.6)
-	sb.set_corner_radius_all(8)
-	ring.draw_style_box(sb, Rect2(Vector2.ZERO, Vector2(w, h)))
+	ring.draw_style_box(ring_sb, Rect2(Vector2.ZERO, ring.size))
 	var k: String = str(inf.get("key", "t"))
 	var icon := "tool%d" % m.tool_m(m.tool_tier())
 	if (k.begins_with("o") or k.begins_with("z")) and m.wz2 and m.wz2.hat("spitz"):
 		icon = "wz_spitzhacke"
 	var tex: Texture2D = m.icon_tex(icon)
 	if tex:
-		ring.draw_texture_rect(tex, Rect2(Vector2(6, 4), Vector2(24, 24)), false)
-	var bar := Rect2(36, 11, w - 84, 10)
-	ring.draw_rect(bar.grow(2), Color(0, 0, 0, 0.55))
+		m.guistil.bild_eng(ring, tex, Rect2(10, 9, 32, 32))
+	# Name und Leben stehen zusammen hier, unter dem Fadenkreuz nur noch, was man tun soll
+	var stand: String = "%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)]
+	var sb: float = m.font_bold.get_string_size(stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	ring.draw_string(m.font_bold, Vector2(w - 12.0 - sb, 22), stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.85))
+	var name: String = m.tr(str(inf.get("name", "")).get_slice("  (", 0))  # "(Wächter der Zone 4)" passt nicht hinein und steht über seinem Kopf
+	var platz := w - 72.0 - sb
+	var gr := 17
+	while gr > 12 and m.font_bold.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > platz:
+		gr -= 1
+	ring.draw_string(m.font_bold, Vector2(50, 22), name, HORIZONTAL_ALIGNMENT_LEFT, platz, gr, GOLD)
+	var bar := Rect2(50, 31, w - 62, 9)
+	ring.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
 	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
 	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, 3)), Color(1, 1, 1, 0.25))
-	ring.draw_string(m.font_bold, Vector2(w - 44, 21), "%d%%" % int(round(frac * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, 40, 14, Color.WHITE)
 	if not bool(inf.get("near", true)):
-		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
+		ring.draw_rect(bar.grow(2), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
 ## Mitte der Pille, notfalls unter Lumis Tafel geschoben
@@ -576,18 +647,69 @@ static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
 	return ort
 
 
+## Kontrollbilder (--hinweisbild): liegt der Hinweis auf dem Titel vom Schild?
+func hinweis_posen() -> void:
+	var m = main
+	m.cfg.sprache = 0
+	m.SPRACHE.setzen(0)
+	m.unlocked_zone = 6
+	m.money = 1e6
+	m.baustellen.alles_bauen()
+	var h = m.halle
+	var w: Node3D = m.funktionen.wetterwette.node
+	for e in [["karten", h.hall, h.HL_POS], ["huetchen", h.hall, h.HUT_POS], ["wetter", w, Vector3(0, 0, -0.6)]]:
+		if e[1] == null:
+			continue
+		for hoch in [1.3, 2.1]:
+			m.shot_posen.append(["hinweis_%s_%d" % [e[0], int(hoch * 10)], func():
+				m.day_time = 0.5
+				var n: Node3D = e[1]
+				for i in 60:  # neue Orte tauchen erst nach ein paar Sekunden auf
+					if n.is_visible_in_tree():
+						break
+					await get_tree().create_timer(0.5).timeout
+				m._pose(n.global_transform * (e[2] + Vector3(0.3, 0.3, -2.0)), n.global_transform * (e[2] + Vector3(0, hoch, 0)), 0.05)
+				m.local_player.pitch = atan2(hoch - 1.6, 2.0)])
+
+
+## Titel auf Schildern bleiben lesbar: der Hinweis rutscht darunter, ohne Platz darüber. Ist nirgends frei, bleibt er, wo er war
+static func _unter_schrift(ort: Vector2, gr: Vector2, felder: Array, tief: float, hoch := 130.0) -> float:
+	for runter in [true, false]:
+		var y := ort.y
+		for n in felder.size() + 1:
+			var im_weg := felder.filter(func(r): return r.intersects(Rect2(Vector2(ort.x, y) - gr * 0.5, gr)))
+			if im_weg.is_empty():
+				if y <= tief and (y >= hoch or y == ort.y):
+					return y
+				break
+			y = im_weg[0].end.y + gr.y * 0.5 + 6.0 if runter else im_weg[0].position.y - gr.y * 0.5 - 6.0
+	return ort.y
+
+
+## Links neben die Info-Karte, und wenn dort kein Platz ist, darunter
+static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
+	if not karte.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return ort
+	var x := karte.position.x - gr.x * 0.5 - 10.0
+	return Vector2(x, ort.y) if x - gr.x * 0.5 >= 16.0 else Vector2(ort.x, karte.end.y + gr.y * 0.5 + 8.0)
+
+
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
 	var it: Node = m.interact
-	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
+	var frage: bool = m.touch != null and m.touch.erklaert  # [Was ist das?]: dort steht schon die Erklärung
+	if frage or m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
-		m.prompt_label.visible = true
+		m.prompt_label.visible = not frage
 		return
 	pill.visible = true
 	m.prompt_label.visible = false
-	pill_taste.visible = p.begins_with("[E]")
+	var schuss: bool = it.ziel[-1] is String and it.ziel[-1] == "schuss"
+	pill_taste.visible = p.begins_with("[E]") and not (schuss and m.mobile)  # dort heißt der große Knopf selbst "Schießen"
+	if not m.mobile:
+		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
@@ -600,20 +722,42 @@ func _pill_tick() -> void:
 	var cam: Camera3D = m.local_player.cam if m.local_player else null
 	var ort := mitte + Vector2(44.0 + pill.size.x * 0.5, 0)  # Ziel ohne Ort: neben dem Fadenkreuz
 	if wo != Vector3.INF and cam and not cam.is_position_behind(wo):
-		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
+		ort = cam.unproject_position(wo) - root.global_position - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
-	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
-		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
+		if blasen:
+			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
+			for l in blasen.schilder:
+				var r: Rect2 = blasen.schrift_rect(cam, l)
+				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
+					felder.append(Rect2(r.position - root.global_position, r.size))
+			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
+	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
+		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
+	if schuss:
+		ort = Vector2(mitte.x, 0)  # an der Schleuder der Holzburg liegt das Feld rund ums Fadenkreuz: Treffer und Zeit stehen oben
+	var rand := pill.size * 0.5 + Vector2(16, 16)
+	ort = ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90))  # erst ins Bild, dann den Karten ausweichen
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
-		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
-	var rand := pill.size * 0.5 + Vector2(16, 16)
+		var hoch := karte.position.y - pill.size.y - 10.0  # nicht hinter die Info-Karte
+		if m.meld and hoch < m.meld.unten() + 8.0 and m.meld.unten() > 0.0:  # darüber liegt eine Meldung: links neben die Karte
+			ort.x = karte.position.x - pill.size.x * 0.5 - 10.0
+		else:
+			ort.y = hoch + pill.size.y * 0.5
+	var ziele := Rect2(quests.kasten.global_position - root.global_position, quests.kasten.size * quests.scale)
+	if quests.visible and ziele.intersects(Rect2(ort - pill.size * 0.5, pill.size)):
+		ort.x = ziele.position.x - pill.size.x * 0.5 - 10.0
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
 	var meld: Control = m.meld.karte if m.meld else null
 	if meld and meld.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
+	if karte and karte.is_visible_in_tree():  # Meldung oder Lumi haben ihn vielleicht erst dahinter geschoben
+		ort = _neben_karte(ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)), pill.size, Rect2(karte.position, karte.size * karte.scale))
+	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
+		ort = Vector2(mitte.x, bild.y + m.touch.TISCH_Y - 50.0 - pill.size.y * 0.5)  # zwischen Tisch und Knöpfen
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
@@ -621,31 +765,31 @@ func _pill_tick() -> void:
 
 func _leiste_draw() -> void:
 	var f: Font = main.font_bold
+	var g := leiste.scale.x  # in kleinen Fenstern ist die Leiste größer: Schrift gleich in der echten Größe malen, gestreckt wird sie matschig
+	var schrift := func(pos: Vector2, text: String, breit: float, gross: int, farbe: Color, rand := 0) -> void:
+		leiste.draw_set_transform(pos, 0.0, Vector2.ONE / g)
+		if rand > 0:
+			leiste.draw_string_outline(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_CENTER, breit * g, roundi(gross * g), rand, Color(0, 0, 0, 0.9))
+		leiste.draw_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_CENTER, breit * g, roundi(gross * g), farbe)
+		leiste.draw_set_transform(Vector2.ZERO)
 	for i in LEISTE.size():
 		var e: Array = LEISTE[i]
 		var neu: bool = i == 0 and not main.cfg.tafel_auf  # die Holztafel hüpft und leuchtet, bis man sie einmal offen hatte
 		var x := i * LEISTE_B
 		var hopp := absf(sin(t0 * 3.2)) * 6.0 if neu else 0.0
-		var feld := Rect2(x, 6 - hopp, LEISTE_B - 8, 56)
+		var feld := Rect2(x, 6 - hopp, 58, 56)
 		leiste.draw_style_box(main.guistil.leiste_sb(neu), feld)
 		var bild: Texture2D = main.icon_tex(e[1])
 		if bild:
-			leiste.draw_texture_rect(bild, Rect2(feld.position + Vector2(8, 7), Vector2(43, 43)), false)
-		var taste: String = main._bind_text(e[0]).get_slice(" / ", 0)
-		var gr := 15 if taste.length() < 4 else 12
-		var tb := f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 11.0
-		var kappe := Rect2(feld.position + Vector2(-4, -5), Vector2(maxf(tb, 21.0), 20))
-		leiste.draw_style_box(main.guistil.taste_sb(), kappe)
-		leiste.draw_string(f, Vector2(kappe.position.x, kappe.position.y + 14), taste, HORIZONTAL_ALIGNMENT_CENTER, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
-		var unten := Vector2(x - 4, 78)
-		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
-		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
+			main.guistil.bild_eng(leiste, bild, Rect2(feld.position + Vector2(8, 7), Vector2(42, 42)))
+		main.guistil.kappe(leiste, feld.position + Vector2(-4, -5), main._bind_text(e[0]).get_slice(" / ", 0))
+		schrift.call(Vector2(x - 8, 78), tr(e[2]), LEISTE_B, 15, GOLD if neu else Color(1, 0.96, 0.85), 5)
 		var geht: int = main.raten.moeglich() if i == 0 else 0
 		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
 			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
 			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))
 			leiste.draw_circle(mitte, 11.0, Color(0.24, 0.6, 0.2))
-			leiste.draw_string(f, mitte + Vector2(-13, 5), str(mini(geht, 99)), HORIZONTAL_ALIGNMENT_CENTER, 26, 14, Color.WHITE)
+			schrift.call(mitte + Vector2(-13, 5), str(mini(geht, 99)), 26, 14, Color.WHITE)
 
 
 # ---------------------------------------------------------------- Uhr
@@ -653,19 +797,18 @@ func _leiste_draw() -> void:
 func _uhr_draw() -> void:
 	var m = main
 	var c := uhr.size * 0.5
-	var r := 20.0
-	uhr.draw_circle(c, r + 2, Color(0, 0, 0, 0.5))
+	var r := c.x - 2.0
 	# obere Haelfte Himmel: Sonne laeuft am Tag ueber den Bogen, nachts der Mond
 	var a := PI + TAU * fmod(m.day_time + 0.75, 1.0)
 	var tag: bool = not m.is_night()
 	uhr.draw_circle(c, r, Color(0.45, 0.72, 0.95) if tag else Color(0.1, 0.14, 0.32))
 	uhr.draw_rect(Rect2(c.x - r, c.y + 2, r * 2, r - 2), Color(0.3, 0.55, 0.22) if tag else Color(0.08, 0.18, 0.1))
-	var sp := c + Vector2(cos(a), sin(a)) * (r - 7)
+	var sp := c + Vector2(cos(a), sin(a)) * r * 0.62
 	if tag:
-		uhr.draw_circle(sp, 6.0, Color(1, 0.86, 0.3))
+		uhr.draw_circle(sp, r * 0.32, Color(1, 0.86, 0.3), true, -1.0, true)
 	else:
-		uhr.draw_circle(sp, 5.5, Color(0.95, 0.95, 0.85))
-		uhr.draw_circle(sp + Vector2(2.5, -1.5), 4.5, Color(0.1, 0.14, 0.32))
+		uhr.draw_circle(sp, r * 0.32, Color(0.95, 0.95, 0.85), true, -1.0, true)
+		uhr.draw_circle(sp + Vector2(r * 0.14, -r * 0.08), r * 0.26, Color(0.1, 0.14, 0.32), true, -1.0, true)
 	uhr.draw_arc(c, r + 1, 0, TAU, 40, Color(1, 0.9, 0.6, 0.6), 2.0, true)
 
 
@@ -705,7 +848,7 @@ func _blick_namen(delta: float) -> void:
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()
 			var gross: bool = lb.font_size >= 44
-			if d > (24.0 if gross else 10.0):
+			if d > (24.0 if gross else 10.0) or d < (4.0 if gross else 1.5):  # direkt davor wäre der Name riesig, dort sagt der Hinweis schon alles
 				continue
 			var dot := fw.dot(v / maxf(d, 0.01))
 			if (d > 2.5 or dot < 0.2) and dot < (0.93 if gross else 0.965):

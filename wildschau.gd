@@ -11,7 +11,7 @@ static func posen(main: Node, luft: Callable) -> void:
 			var b := Basis(Vector3.UP, LP.dreh(ort))
 			luft.call(LP.ort(ort) + b * von, LP.ort(ort) + b * zu)])
 	main.set_tree_states(main._clear_ids(main.TEMPLES[0], 24.0), 2)  # freie Sicht für die Kamera
-	main.prog["waechter"] = 8  # Nebel im Wächter-Tor
+	main.prog["waechter"] = 8  # Nebel im Nebel-Tor
 	for z in [["tag", 0.5], ["nacht", 0.93]]:
 		pose.call("w_warte_" + z[0], "Sternwarte", Vector3(-4.4, 3.4, -6.2), Vector3(0, 3.4, 0), z[1])
 		pose.call("w_waechter_" + z[0], "Waechter", Vector3(-4.0, 3.0, -10.5), Vector3(-1, 3.6, 0), z[1])

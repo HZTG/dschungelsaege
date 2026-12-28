@@ -24,7 +24,8 @@ var schaut := false              # Kamera steht draußen, Fernrohr folgt den Ste
 var zeit := 0.0
 var ziel_dreh := 0.0
 var ziel_kipp := RUHE_KIPP
-var geschafft := -1              # gerade fertig gezeichnetes Sternbild (Anzeige), -1 = keins
+var geschafft := -1              # fertig gezeichnetes oder unten angetipptes Sternbild (Anzeige), -1 = keins
+var dran := -1                   # Update 207: unten ausgesucht, das wird jetzt gezeichnet
 
 
 func _ready() -> void:
@@ -123,7 +124,7 @@ func _process(delta: float) -> void:
 	if zeit > 0.0:
 		zeit -= delta
 		if zeit <= 0.0:
-			main.play_sfx("klack", global_position + Vector3(0, 5, 0), -4.0, 0.7)
+			main.play_sfx("ticktack", global_position + Vector3(0, 5, 0), 0.0, 0.8)
 			if main.overlay_kind == "":
 				main.open_overlay("sterne")
 	if schaut:
@@ -149,6 +150,7 @@ func durchschauen() -> void:
 	if schaut or headless:
 		return
 	geschafft = -1
+	dran = -1
 	schaut = true
 	zeit = 1.7
 	if kamera == null:
@@ -162,7 +164,7 @@ func durchschauen() -> void:
 	var tw := create_tween()
 	tw.tween_property(kamera, "transform", ziel, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	richte(Vector2(0.5, 0.35))
-	main.play_sfx("creak", global_position + Vector3(0, 5, 0), -2.0, 1.3)
+	main.play_sfx("kette", global_position + Vector3(0, 5, 0), -2.0, 0.7)
 
 
 func _zurueck() -> void:
@@ -179,19 +181,19 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 	var body: VBoxContainer = main.overlay_body
 	var found: Array = main.prog.get("sternbilder", [])
 	main.overlay_title.text = "STERNWARTE  %d / %d" % [maxi(found.size(), 0), bilder.size()]
-	var i := geschafft
+	var i := dran if geschafft < 0 and not dran in found else geschafft
 	if i < 0:
 		for k in bilder.size():
 			if not k in found:
 				i = k
 				break
 	if i < 0:
-		g.kachel(body, "f_stern", g.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel.", [], "card_max")
-		_leiste(body, bilder, found)
+		g.kachel(body, "f_stern", g.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel. Klick unten auf ein Bild, dann siehst du es groß.", [], "card_max")
+		_leiste(body, bilder, found, wahl)
 		return
 	g.leiste(body, "Sternbild: %s" % main.tr(bilder[i].name))
 	var h: Control = Himmel.new()
-	h.custom_minimum_size = Vector2(620, 318)
+	h.custom_minimum_size = Vector2(620, 236)  # höher, und die Reihe unten passt nicht mehr ins Fenster
 	h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	h.punkte = bilder[i].p
 	h.gewaehlt = wahl
@@ -205,14 +207,14 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 			main._fill_overlay())
 	else:
 		g.hinweis(body, "Falscher Stern? Dann fängst du wieder bei 1 an.")
-	_leiste(body, bilder, found)
+	_leiste(body, bilder, found, wahl)
 
 
 func _stern(k: int, i: int, punkte: Array, wahl: Array) -> void:
 	if k == wahl.size():
 		wahl.append(k)
 		richte(Vector2(punkte[k][0], punkte[k][1]))
-		main.play_sfx("ping", null, -6.0, 0.8 + 0.1 * k)
+		main.play_sfx("spieluhr", null, -6.0, 1.0)
 		if wahl.size() >= punkte.size():
 			geschafft = i
 			main.geschichten.req_stern.rpc_id(1, i)
@@ -224,20 +226,34 @@ func _stern(k: int, i: int, punkte: Array, wahl: Array) -> void:
 	main._fill_overlay()
 
 
-## Reihe mit allen Sternbildern: gefundene golden, der Rest noch blass
-func _leiste(body: VBoxContainer, bilder: Array, found: Array) -> void:
+## Reihe mit allen Sternbildern: gefundene golden, der Rest noch blass. Update 207: Antippen zeigt es oben groß mit Namen,
+## ein blasses kann man dann gleich zeichnen
+func _leiste(body: VBoxContainer, bilder: Array, found: Array, wahl: Array) -> void:
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 8)
 	body.add_child(r)
 	for k in bilder.size():
+		var da: bool = k in found or k == geschafft
+		var b: Button = main._btn(r, "", true, func(): _aussuchen(k, da, wahl))
+		b.custom_minimum_size = Vector2(130 if main.mobile else 96, 62)
+		b.set_meta("finger", main.FINGER_ENG)
+		b.tooltip_text = bilder[k].name if da else "Noch nicht gefunden"
 		var h: Control = Himmel.new()
 		h.klein = true
-		h.bekannt = k in found or k == geschafft
+		h.bekannt = da
 		h.punkte = bilder[k].p
-		h.custom_minimum_size = Vector2(96, 62)
-		h.tooltip_text = bilder[k].name if h.bekannt else "Noch nicht gefunden"
-		r.add_child(h)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+		h.offset_bottom = -12  # der Knopf hat unten einen Sockel, das Bild lag darauf
+
+
+func _aussuchen(k: int, da: bool, wahl: Array) -> void:
+	geschafft = k if da else -1
+	dran = k
+	wahl.clear()
+	main._fill_overlay()
 
 
 # ---------------------------------------------------------------- Prüfen

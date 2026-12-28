@@ -99,7 +99,6 @@ func bauen() -> void:
 	blase = fk.blase(node, 0.0)
 	blase.position = Vector3(0, 4.35, -2.0)
 	blase.font_size = 42
-	blase.width = 760
 	blase.visibility_range_end = 32.0
 	fk.kollision(node, [[Vector3(2.5, 5.0, 2.3), Vector3(0, 2.5, 0)]])
 	fk.verstecken(self)

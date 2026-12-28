@@ -373,7 +373,7 @@ class Regen extends "res://grossmoment.gd":
 		st()[0] = int(st()[0]) | 1 << i
 		st()[1] = int(st()[1]) + 1
 		sende()
-		main.money += main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
+		main.money += main.zone_value(int(main.unlocked_zone)) * main.lohn_mult()
 		alle("kiste", [i, int(st()[1])])
 		if int(st()[1]) >= KISTEN:
 			geschafft()
@@ -530,7 +530,7 @@ class Baum extends "res://grossmoment.gd":
 				if z[3] != 0 and pl == null:
 					z[3] = 0
 					sende()
-				if z[5] > GEDULD:  # niemand hilft: dann bückt er sich eben selbst
+				if z[3] == 0 and z[5] > GEDULD:  # niemand hilft: dann bückt er sich eben selbst
 					alle("zurueck", [z[2], 0])
 					z[2] = -1
 					z[3] = 0
@@ -566,7 +566,7 @@ class Baum extends "res://grossmoment.gd":
 				ton("pop", _liegt(dat[0]), 0.0, 1.0)
 			"zurueck":
 				sagen("Danke, Kleiner!" if dat[1] else "Dann eben selbst. Autsch, mein Stamm!", node.to_local(o + Vector3(0, 6.6, 0)), 3.5)
-				ton("klingel" if dat[1] else "creak", o + Vector3(0, 2, 0), 0.0, 0.9)
+				ton("klingel" if dat[1] else "tuer", o + Vector3(0, 2, 0), 0.0, 0.9)
 				main.chips(o + Vector3(0, 4.5, 0), Color(0.45, 0.8, 0.3), 24)
 			"da":
 				sagen("Hier ist es schön. Hier bleibe ich.", node.to_local(o + Vector3(0, 6.6, 0)), 6.0)

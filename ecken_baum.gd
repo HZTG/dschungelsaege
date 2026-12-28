@@ -50,7 +50,7 @@ class Tuer extends "res://ecke.gd":
 				sagen(DRAUSSEN[clampi(int(d[0]) - 1, 0, 2)], Vector3(0, 3.0, -3.8))
 				ton("kicher", welt(Vector3(0, 1.4, -3.0)), -6.0, 1.7)
 				if int(d[0]) >= 3:
-					ton("creak", welt(Vector3(0, 1.4, -3.0)), 0.0, 1.3))
+					ton("tuer", welt(Vector3(0, 1.4, -3.0)), -6.0, 1.3))
 		elif was == "igel":
 			sagen(DRINNEN[(int(d[0]) - 1) % DRINNEN.size()], IGEL + Vector3(0, 1.6, 0))
 			ton("kicher", welt(IGEL), -8.0, 1.9)
@@ -180,7 +180,7 @@ class Hohl extends "res://ecke.gd":
 			var e: Array = pilze[i]
 			if drin and absf(l.z - e[0].position.z) < 1.0:
 				if e[2] <= 0.0:
-					ton("ping", welt(e[0].position), -4.0, 0.7 * TOENE[i])
+					ton("spieluhr", welt(e[0].position), -4.0, 0.7 * TOENE[i])
 				e[2] = 14.0
 			e[2] = maxf(0.0, e[2] - delta)
 			e[1].visible = e[2] > 0.0
@@ -207,7 +207,7 @@ class Hohl extends "res://ecke.gd":
 
 ## Sehr selten, einmal je Welt: Er klingelt, wenn jemand kommt. Schütteln spielt das ganze Lied.
 class Gold extends "res://ecke.gd":
-	const LIED := [1.0, 1.25, 1.5, 2.0, 1.5, 1.25, 1.333, 1.667, 2.0, 1.667, 1.5, 2.0]
+	const LIED := [1.0000, 1.3348, 1.0000, 1.4983, 1.0000, 1.6818, 2.0000, 1.7818, 1.6818, 1.4983, 1.3348, 1.1225]     # Anfang von "Hin und her", eine Quinte höher
 	const WO := [[40.0, 2.5, 4.9], [28.0, 1.5, 4.3], [160.0, 2.3, 5.3], [270.0, 2.6, 4.7], [285.0, 1.7, 4.0]]
 	var glocken: Array = []
 	var klingt := 0.0
@@ -228,13 +228,14 @@ class Gold extends "res://ecke.gd":
 			glocken[i].rotation.z = sin(uhr * (5.0 + i * 0.4) + i) * klingt * 0.8
 			glocken[i].rotation.x = cos(uhr * (4.3 + i * 0.5) + i) * klingt * 0.5
 		if klingt > 0.05 and fmod(uhr, 2.6) < delta:
-			ton("ping", welt(Vector3(0, 5, 0)), -10.0, LIED[int(uhr / 2.6) % LIED.size()])
+			ton("spieluhr", welt(Vector3(0, 5, 0)), -10.0, LIED[int(uhr / 2.6) % LIED.size()])
 
 	func bitte(s: int, was: String, _i: int) -> void:
 		if was == "schuettel" and klingt < 0.6 and bei(s, mitte(), 6.0):
 			alle("schuettel")
 			if not gefunden():
-				main._give(s, "juwel", 1)
+				main._give_alle({"juwel": 1})
+				main._send_team(0, "%s hat den goldenen Baum geschüttelt. Jeder bekommt ein Juwel!" % main._pname(s))
 			sp.fertig(z, s)
 
 	func fx(_was: String, _d: Array) -> void:
@@ -242,7 +243,7 @@ class Gold extends "res://ecke.gd":
 		for i in LIED.size():
 			spaeter(0.2 + i * 0.24, func():
 				klingt = 1.0
-				ton("ping", welt(Vector3(0, 5, 0)), 0.0, LIED[i])
+				ton("spieluhr", welt(Vector3(0, 5, 0)), 0.0, LIED[i])
 				funken(P(i * 97.0, 2.2, 5.5), Color(1.0, 0.82, 0.25), 12))
 
 	func target() -> Array:

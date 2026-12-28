@@ -148,9 +148,8 @@ h += [box((1.0, 0.1, 0.12), (0, -2.02, z), WOODD, 0.02) for z in (3.05, 3.75)]
 for k in range(5):  # Bündel und Muschelkette unter dem Dach
     h.append(ico(0.09, (-1.0 + k * 0.5, 2.35, 4.15 - 0.12 * math.sin(k * math.pi / 4)), (STRIPE, CLOTH, TUCH)[k % 3], 1))
 for k in range(6):
-    h.append(box((0.9, 0.08, 0.08), (0, 2.6 + k * 0.05, 0.3 + k * 0.36), WOODD))
-h += [box((0.08, 0.1, 2.3), (-0.45, 2.75, 1.1), WOOD, 0.0, rot=(-0.25, 0, 0)), box((0.08, 0.1, 2.3), (0.45, 2.75, 1.1), WOOD, 0.0, rot=(-0.25, 0, 0)),
-      ] + lampe(1.2, 2.25, 3.6)
+    h.append(box((0.9, 0.08, 0.08), (0, 2.725 - k * 0.092, 0.27 + k * 0.36), WOODD))
+h += [box((0.08, 0.1, 2.4), (s * 0.45, 2.5, 1.15), WOOD, 0.0, rot=(0.25, 0, 0)) for s in (-1, 1)] + lampe(1.2, 2.25, 3.6)
 keep(join(h, "Pfahlhaus"))
 
 # Aussichtsturm: vier Pfosten, Kreuzstreben, Plattform mit Gelaender, Dach, Leiter, Fahne

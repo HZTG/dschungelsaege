@@ -259,7 +259,7 @@ func schwimmt(p: CharacterBody3D, delta: float) -> bool:
 				_aufs_floss(p, FLOSS)
 			elif land.length() < insel.ort.R + 0.9:
 				_aufs_floss(p, land.normalized() * (insel.ort.R - 1.2))
-	p.pivot.position.y = 1.65 if p.first_person else 2.0
+	p.pivot.position.y = p.auge_y()
 	p.pivot.rotation = Vector3(p.MOB_PITCH, 0, 0) if p.mob else Vector3(p.pitch, p.yaw, 0)
 	return true
 
@@ -293,7 +293,7 @@ func req_fund(i: int) -> void:
 		return
 	da.funde.append(i)
 	var m: float = insel.geld(15.0)
-	main._send_team(0, "%s hat etwas gefunden: %s! +%s Geld" % [p.player_name, tr(FUNDE[i]), main.fmt(m)])
+	main._send_team(0, "%s hat etwas gefunden: %s! +%s Geld" % [p.player_name, FUNDE[i], main.fmt(m)])
 	fund_fx.rpc(i)
 	insel.ort._ziel_pruefen()
 	insel.sync()
@@ -318,7 +318,7 @@ func req_pumpe() -> void:
 	if p == null or p.global_position.distance_to(floss()) > 8.0 or n >= LUFT_KOST.size():
 		return
 	if int(da.scheit) < LUFT_KOST[n]:
-		main._tell(s, tr("Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [LUFT_KOST[n], int(da.scheit)]))
+		main._tell(s, "Dafür braucht ihr %d Scheite. Ihr habt %d. Fäll Bäume hier auf der Insel." % [LUFT_KOST[n], int(da.scheit)])
 		return
 	da.scheit = int(da.scheit) - LUFT_KOST[n]
 	da.luft = n + 1

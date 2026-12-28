@@ -43,6 +43,12 @@ func _ort() -> void:
 		tafeln[KEYS[i]] = l
 		schild(NAMEN[KEYS[i]].replace(" ", "\n"), Vector3(x, 0.86, 1.10), 14)
 	laterne(Vector3(0, 3.5, 0.3), 8.0)
+	if not headless:
+		for s in [-1, 1]:  # Runde 210: in den Schalen brennt ein echtes Feuer statt eines weißen Klumpens
+			var f: CPUParticles3D = main.Rauch.flammen(5, 0.62, 0.1)
+			f.position = Vector3(s * 1.8, 0.92, -2.72)
+			f.visibility_range_end = 60.0
+			node.add_child(f)
 	statue = teil("RuhmStatue", Vector3(0, 1.05, -0.55))
 	st_name = schild("", Vector3(0, 0.72, -1.365), 22, Color(1, 0.9, 0.62))
 	fk.kollision(node, [[Vector3(8.4, 0.32, 5.2), Vector3(0, 0.16, 0)], [Vector3(3.0, 0.16, 0.5), Vector3(0, 0.08, -2.72)], [Vector3(7.8, 3.6, 0.36), Vector3(0, 2.0, 2.2)], [Vector3(0.36, 3.6, 1.8), Vector3(-3.8, 2.0, 1.3)], [Vector3(0.36, 3.6, 1.8), Vector3(3.8, 2.0, 1.3)],
@@ -66,7 +72,7 @@ func wert(k: String, v: float) -> String:
 		"verkauf":
 			return main.fmt(v) + " Geld"
 		"gross":
-			return ("%.1f m" % v).replace(".", ",")
+			return main.SPRACHE.komma("%.1f m" % v)
 		"combo":
 			return "%d Schläge" % int(v)
 		"holz":
@@ -233,5 +239,6 @@ func posen() -> void:
 		main.prog["rek"] = {"combo": [37, "Timo"], "domino": [9, "Lena"], "verkauf": [12800.0, "Timo"]}
 		main.stats = {"Timo": {"holz": 4210, "baeume": 812, "gross": 21.4}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0}}
 		main.prog["ruhm"] = {"domino": {"v": 9, "von": "Lena", "vor": [[7, "Timo"], [4, "Tom"]]}})
+	pose("ruhm_statue", Vector3(0.7, 0.9, -4.3), Vector3(0, 2.1, -0.55), 0.0, func(): main.day_time = 0.45)
 	pose("ruhm_innen", Vector3(1.4, 0.8, -2.3), Vector3(0.9, 1.8, 1.6), 0.0, func(): main.day_time = 0.95)
 	main.shot_posen.append(["ruhm_fenster", func(): auf()])

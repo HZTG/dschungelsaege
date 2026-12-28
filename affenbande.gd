@@ -13,7 +13,7 @@ var node: Node3D              # bleibt null
 var dorf: Node
 const ALLEIN_S := 60.0        # dann läuft Krümel zurück zu Mama Mimi
 const Figuren := preload("res://figuren.gd")
-const NAMEN := ["Kalle", "Bibi", "Rudi", "Mausi", "Fips", "Olga", "Schorsch", "Lotte", "Pepe", "Ingeborg", "Knut", "Trine", "Emil", "Wanda", "Horst", "Minna", "Otto", "Rosi", "Bruno", "Elfi", "Juppi", "Hilde", "Socke", "Berta", "Anton"]
+const NAMEN := ["Kalle", "Bibi", "Rudi", "Mausi", "Fips", "Olga", "Schorsch", "Selma", "Pepe", "Ingeborg", "Knut", "Trine", "Emil", "Wanda", "Horst", "Minna", "Otto", "Rosi", "Zacke", "Elfi", "Juppi", "Hilde", "Socke", "Trudel", "Anton"]
 const MACKEN := [["klaut alles, was glänzt", "macht alles nach", "lacht über seine eigenen Witze"], ["klaut nur montags. Heute ist Montag", "will Holzfäller werden", "hat Angst vor Blättern"],
 	["sagt, er war es nicht", "übt heimlich mit dem Stock", "isst Bananen mit Schale"]]
 const BRINGT := [["Quatsch2", "Holz!"], ["PappFisch", "Hab Holz gefangen!"], ["Quatsch6", "Bestes Holz!"], ["Quatsch3", "Holz. Bisschen kalt."], ["GeldSack", "Schweres Holz!"], ["Quatsch7", "Holz! Riecht komisch."]]
@@ -337,12 +337,14 @@ func _kind(delta: float) -> void:
 	kind.k.position.y = absf(sin(t * (11.0 if lauf else 7.0))) * (0.16 if lauf else (0.4 if stolz else 0.02))
 	kind.arm_l.rotation = Vector3(2.9, 0, -0.2) if traegt or stolz else Vector3(sin(t * 11.0) * 0.8 if lauf else 0.0, 0, -0.1)
 	kind.arm_r.rotation = Vector3(2.9, 0, 0.2) if traegt or stolz else Vector3(-sin(t * 11.0) * 0.8 if lauf else 0.0, 0, 0.1)
+	kind.bein_l.rotation.x = -sin(t * 11.0) * 0.8 if lauf else 0.0
+	kind.bein_r.rotation.x = -kind.bein_l.rotation.x
 	kind.sagt.visible = stolz
 
 
 func _ablegen() -> void:
 	kind.sagt.text = tr(BRINGT[kind_was][1])
-	main.play_sfx("kicher", kind.n.global_position, 0.0, 1.7)
+	main.play_sfx("schnatter", kind.n.global_position, 4.0, 1.7)
 	var h := MeshInstance3D.new()
 	h.mesh = kind_ding.mesh
 	h.scale = Vector3.ONE * 0.8

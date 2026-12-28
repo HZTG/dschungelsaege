@@ -49,8 +49,6 @@ func _ding(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) 
 
 
 func bauen() -> void:
-	if not headless and not main.sfx.has("kuckuck"):
-		main.sfx["kuckuck"] = main._wav(main.zonen._ton(22050, 0.95, func(s): return (sin(TAU * (622.0 if s < 0.34 else 494.0) * s) + 0.25 * sin(TAU * (1244.0 if s < 0.34 else 988.0) * s)) * minf(1.0, s * 40.0) * (clampf((0.3 - s) * 14.0, 0.0, 1.0) if s < 0.34 else minf(1.0, (s - 0.34) * 40.0) * clampf((0.9 - s) * 5.0, 0.0, 1.0)) * 0.34), 22050)
 	_ding("Uhr").visibility_range_end = 420.0
 	scheibe = _ding("Scheibe")
 	scheibe.rotation.y = dreh
@@ -185,7 +183,7 @@ func nah(delta: float) -> void:
 	var h := int(uhr * 2.2 / PI)
 	if h != tack:
 		tack = h
-		ton("klack", welt(Vector3(0, 14, -0.6)), -8.0 if t < 0.0 else -4.0, 0.55 if h % 2 else 0.62)
+		ton("ticktack", welt(Vector3(0, 14, -0.6)), -8.0 if t < 0.0 else -4.0 + 4.0, 0.9)
 	var s := ruf if t < 0.0 else t
 	var liste := rufe(t < 0.0)
 	for i in liste.size():
@@ -208,7 +206,7 @@ func fx(was: String, d: Array) -> void:
 		"zug":
 			zug = int(d[0])
 			gezogen = 1.0
-			ton("klack", welt(GRIFF), 3.0, 0.7 + 0.04 * zug)
+			ton("kette", welt(GRIFF), 3.0, 0.7 + 0.04 * zug)
 		"los":
 			t = 0.0
 			ruf = -1.0

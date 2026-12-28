@@ -8,7 +8,24 @@ var main: Node
 
 func messen() -> void:
 	main.cfg.auto_q = false
+	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
+	if "--formen" in OS.get_cmdline_user_args():
+		await _formen()
+		return
+	if "--ladetest" in OS.get_cmdline_user_args():  # mit --messort=laden,camp_anfang danach noch messen, mit den Netzen vom Ladebild wie im echten Spiel
+		while not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
+		if _dran("ohne messort"):
+			await _besonders()
+			return
+	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _warte(15.0)
+		await _lauf()
+		return
 	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
@@ -17,18 +34,163 @@ func messen() -> void:
 	await _warte(45.0)
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("camp_mitte", c, c + Vector3(20, 0, 0))
+	await _ort("camp_rand", c + Vector3(0, 0, 44), c)
 	await _ort("fabrik", main.FAB_POS + Vector3(-13, 1, 15), main.FAB_POS + Vector3(0, 3, 0))
-	for z in [1, 5, 13, 25]:
+	for z in [1, 5, 6, 11, 12, 13, 21, 22, 25]:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
+	await _ort("konzert", main.FIRE_POS * Vector3(1, 0, 1) + Vector3(-9, 1, 6), main.FIRE_POS, func():
+		main.day_time = 0.7
+		main.funktionen.konzert.stand("einlass", 0.0, 1, 0.75, 0)
+		main.funktionen.konzert.stand("haupt", 0.0, 1, 0.75, 0))
+	main.unlocked_zone = 11  # Wächter vor Zone 12, mitten im Kampf
+	for sid in main.specials.keys():
+		if main.specials[sid].type == "waechter":
+			main.specials[sid].node.queue_free()
+			main.specials.erase(sid)
+	if _dran("waechter"):
+		var wid: int = main._spawn_random_special("waechter", main.waechter.waechter_pos(12))
+		var wp: Vector3 = main._flat(main.specials[wid].pos)
+		await _ort("waechter", wp + (main._flat(main.CENTER) - wp).normalized().rotated(Vector3.UP, 0.35) * 16.0 + Vector3(0, 1, 0), wp, func():
+			if main.waechter.get("trick"):
+				main.waechter.trick.start(wid)
+			else:
+				main.waechter.schild_hoch(wid))
+	main.unlocked_zone = 25
 	var dr = main.get("draussen")
 	if dr and dr.get("insel"):
 		main.prog["inseln"] = true
 		dr.insel.daten().teil = 5
 		var m: Vector3 = preload("res://insel_ort.gd").M
 		await _ort("winterinsel", m + Vector3(5, 0.3, 30), m + Vector3(-2, 0, -20))
+	main.unlocked_zone = 25
+	if _dran("lauf"):
+		await _lauf()
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
+
+
+## Runde 202 (--handymess --formen --ladetest, mit --rendering-method mobile): wie viele Zeichen-Formen übersetzt Godot noch mitten im Spiel?
+## Reihenfolge: Anzeige, Modell, Fläche (nebenbei), Zeichnen (hält das Bild an), Feinschliff (nebenbei)
+func _formen() -> void:
+	if int(ProjectSettings.get_setting_with_override("rendering/anti_aliasing/quality/msaa_3d")) != 0:  # am PC fehlt user://grafik.cfg beim ersten Lauf in einem neuen Ordner
+		print("MESSFORMEN UNGÜLTIG: Godot übersetzt für Kantenglättung vor, das Handy zeichnet ohne. Mit demselben Datenordner noch einmal starten.")
+	var stand := _formen_zahl()
+	print("MESSFORMEN Laden ", stand, " lade_ms=", Engine.get_meta("lade_ms", 0), " start_ms=", Engine.get_meta("start_ms", 0))
+	while not Engine.has_meta("lade_ms"):
+		await get_tree().process_frame
+	main.cfg.quality = 2
+	main._apply_settings()
+	var sp: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var z1: Array = main.zonen.bild_pose(1, "weg")
+	var wald: Vector3 = z1[0]
+	var baum: int = main._trees_near(wald, 40.0)[0]
+	var vor_baum: Vector3 = main.tree_pos(baum) + Vector3(0, 0.5, 2.5 + main.tree_r(baum))
+	var teile := {"camp": func(): main._pose(sp, main.CENTER, 0.0),
+		"camp_drehen": func(): main._pose(sp, sp * 2.0 - main.CENTER, 0.0),
+		"camp_mitte": func(): main._pose(main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(20, 0, 0), 0.0),
+		"camp_mitte2": func(): main._pose(main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(-20, 0, 0), 0.0),
+		"kochen": func(): main._pose(main.FIRE_POS * Vector3(1, 0, 1) + Vector3(-6, 1, 6), main.FIRE_POS, 0.0),
+		"zone1": func(): main._pose(wald + Vector3(0, 0.1, 0), z1[1], 0.0),
+		"hacken": func():
+			main._pose(vor_baum, main.tree_pos(baum), 0.0)
+			main.req_chop(baum, true, true),
+		"baumfall": func(): main.fell_tree(baum, Vector3(1, 0, 0)),
+		"blase": func(): main.funktionen.blase(main.local_player, 2.2).text = "Hallo!",
+		"werkstatt": func(): main.open_overlay("schreinerei"),
+		"rucksack": func(): main.open_overlay("tasche"),
+		"zu": func(): main.open_overlay(""),
+		"regen": func(): main.set_event("regen", 60.0),
+		"nacht": func():
+			main.set_event("", 0.0)
+			main.day_time = 0.98,
+		"nacht_camp": func(): main._pose(sp, main.CENTER, 0.0),
+		"waechter": func():
+			main.day_time = 0.45
+			main.unlocked_zone = 11
+			var wp: Vector3 = main.waechter.waechter_pos(12)
+			main._spawn_random_special("waechter", wp)
+			main._pose(wp + (main._flat(main.CENTER) - wp).normalized() * 16.0 + Vector3(0, 1, 0), wp, 0.0)}
+	var dazu := {}
+	get_tree().node_added.connect(func(n: Node):
+		if n is GeometryInstance3D or n is SubViewport:
+			var k := "%s/%s" % [n.get_parent().name.rstrip("0123456789@"), n.name.rstrip("0123456789@")]
+			dazu[k] = int(dazu.get(k, 0)) + 1)
+	var gesehen := {}
+	_formen_stoffe(gesehen)
+	for wo in teile:
+		if not _dran(wo):
+			continue
+		stand = _formen_zahl()
+		dazu.clear()
+		var lang := 0
+		teile[wo].call()
+		var ab := Time.get_ticks_msec()
+		var n := 0
+		var vor := Time.get_ticks_usec()
+		while n < 10 or Time.get_ticks_msec() - ab < 4000:
+			await get_tree().process_frame
+			n += 1
+			lang = maxi(lang, Time.get_ticks_usec() - vor)
+			vor = Time.get_ticks_usec()
+		var neu := _formen_zahl()
+		for i in 5:
+			neu[i] -= stand[i]
+		print("MESSFORMEN %s %s längstes %d ms bilder %d, Physik %.2f ms, Flächen geholt %d, dazu: %s" % [wo, neu, lang / 1000, n, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, main.netze.geholt_n, _oben(dazu, 12) if neu[2] + neu[3] > 0 else ""])
+		var li := [0, 0, 0, 0]
+		for l in main.find_children("*", "OmniLight3D", true, false):
+			li[0] += 1
+			if l.is_visible_in_tree():
+				li[1] += 1
+				li[2] += 1 if l.light_energy < 0.01 else 0
+				li[3] += 1 if not l.distance_fade_enabled or l.global_position.distance_to(get_viewport().get_camera_3d().global_position) < l.distance_fade_begin + l.distance_fade_length else 0
+		print("MESSLICHT %s Lampen %d, an %d, davon ohne Kraft %d, nah genug %d" % [wo, li[0], li[1], li[2], li[3]])
+		for k in _formen_stoffe(gesehen):
+			print("MESSSTOFF ", wo, " ", k)
+	print("MESSFORMEN Ende ", _formen_zahl(), " geholt %d in %d ms" % [main.netze.geholt_n, main.netze.geholt_us / 1000])
+
+
+## Welche Paare aus Stoff-Art und Ecken-Format stehen jetzt in der Welt und vorher noch nicht?
+func _formen_stoffe(gesehen: Dictionary) -> Array:
+	var neu := []
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var me: Mesh = g.mesh if g is MeshInstance3D or g is CPUParticles3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
+		for s in me.get_surface_count() if me else 0:
+			var m: Material = g.material_override if g.material_override else (g.get_active_material(s) if g is MeshInstance3D else me.surface_get_material(s))
+			var k := "leer"
+			if m is ShaderMaterial:
+				k = m.shader.resource_path + "#%d" % (m.shader.code.hash() if m.shader.resource_path == "" else 0)
+			elif m is BaseMaterial3D:
+				k = str([m.transparency, m.shading_mode, m.cull_mode, m.diffuse_mode, m.specular_mode, m.blend_mode, m.depth_draw_mode, m.no_depth_test, m.emission_enabled, m.uv1_triplanar, m.uv1_world_triplanar, m.texture_filter, m.billboard_mode,
+					m.distance_fade_mode, m.vertex_color_use_as_albedo, m.vertex_color_is_srgb, m.rim_enabled, m.grow, m.proximity_fade_enabled, m.normal_enabled, m.shadow_to_opacity, m.next_pass != null, m.billboard_keep_scale])
+			k += " f%d" % (me.surface_get_format(s) & 0xfff if me is ArrayMesh else -1) + (" Haut" if g is MeshInstance3D and g.skin else "")
+			if not gesehen.has(k):
+				gesehen[k] = true
+				neu.append("%s: %s/%s" % [k, g.get_parent().name, g.name])
+	return neu
+
+
+func _formen_zahl() -> Array:
+	return range(5).map(func(i): return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS + i))
+
+
+## Wie lange hält ein besonderer Baum das Bild an, wenn er mitten im Spiel entsteht?
+func _besonders() -> void:
+	main.unlocked_zone = 11
+	for typ in ["gold", "gold", "juwel", "juwel", "boss", "boss", "ent", "ent"]:
+		await _warte(1.0)
+		var t := Time.get_ticks_usec()
+		var platz: Vector3 = main._besonderer_platz(9, 6.0)
+		var t2 := Time.get_ticks_usec()
+		var id: int = main._spawn_random_special(typ, platz)
+		var t3 := Time.get_ticks_usec()
+		main._besonderer_frei(platz, 6.0, 9)
+		print("MESSBESONDER %s Platz %.1f ms, bauen %.1f ms, frei %.1f ms" % [typ, (t2 - t) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+		t = Time.get_ticks_usec()
+		main._make_special(id + 500, typ, 0, platz, 10.0, 10.0)
+		t2 = Time.get_ticks_usec()
+		main.notify("Probe %s" % typ)
+		print("MESSBESONDER   nur Knoten %.1f ms, nur Meldung %.1f ms" % [(t2 - t) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 
 
 ## ohne 3D-Bild: sonst braucht der Prüf-Rechner Minuten, bis perf_tune und netze.gd fertig sind
@@ -40,19 +202,28 @@ func _warte(s: float) -> void:
 		await get_tree().create_timer(1.0).timeout
 
 
-func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
+func _dran(wo: String) -> bool:
 	for a in OS.get_cmdline_user_args():  # --messort=camp_mitte,zone25: nur diese Orte
 		if a.begins_with("--messort=") and not wo in a.substr(10).split(","):
-			return
+			return false
+	return true
+
+
+func _ort(wo: String, p: Vector3, hin: Vector3, los := Callable()) -> void:
+	if not _dran(wo):
+		return
 	main.day_time = 0.45
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
 	main.zonen.sofort(p)
-	for q in ([1, 0] if main.mobile else [2]):
+	for q in ([2, 1, 0] if main.mobile and not "--weitbild" in OS.get_cmdline_user_args() else [2]):
 		main.cfg.quality = q
 		main._apply_settings()
 		await _warte(20.0 if q > 0 else 2.0)
 		main._pose(p, hin, 0.0)
+		if los.is_valid():
+			los.call()
+			await _warte(3.0)
 		var ms := 0.0
 		var zeichnen := 0
 		for i in TAKTE:
@@ -63,8 +234,377 @@ func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), ms / TAKTE, OS.get_static_memory_usage() / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		_anteile(wo, q)
+		if q == (0 if main.mobile else 2):  # Handy: auf "Flüssig" fängt es an, und da ruckelt es
+			_dreiecke(wo, q)
+			await _aufrufe(wo)
+	if "--weitbild" in OS.get_cmdline_user_args():
+		await _weitbild(wo)
+		_wer_rechnet(wo)
+		return
+	await _physik(wo)
 	_wer_zeichnet(wo)
 	_wer_rechnet(wo)
+
+
+## Runde 210: dasselbe stehende Bild einmal mit den genauen und einmal mit den einfachen Formen der fernen Bäume (handytempo.WEIT_AB).
+## Beide Bilder übereinander zeigen, ob man den Wechsel sieht.
+func _weitbild(wo: String) -> void:
+	main.get_viewport().scaling_3d_scale = 1.0
+	main.ui_root.visible = false
+	Engine.time_scale = 0.0
+	for art in ["genau", "weit"]:
+		for key in main.chunk_vis:
+			var ck: Dictionary = main.chunk_vis[key]
+			if ck.get("fern", [0, 0, 0, false])[3]:
+				for form in ck.mm:
+					ck.mm[form].mesh = main.baum_mesh[form + ("Weit" if art == "weit" else "")]
+		for key in main.plant_vis:
+			for mmi in main.plant_vis[key]:
+				if mmi.has_meta("weit"):
+					mmi.multimesh.mesh = main.glb_mesh(main.unterholz.GLB, mmi.get_meta("form") + ("Weit" if art == "weit" else ""))
+		for i in 4:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("user://snap_%s_%s.png" % [wo, art])
+	Engine.time_scale = 1.0
+	main.ui_root.visible = true
+
+
+## Achtung: Godot 4.4 zählt bei Vielfach-Modellen mit vereinfachten Stufen (fast alle Bäume) nur EIN Stück. Ehrlich ist _dreiecke
+## Welt und Schatten getrennt, dazu wie viele durchsichtige Flächen im Bild stehen und wie viel vom Bild sie höchstens bedecken
+func _anteile(wo: String, q: int) -> void:
+	var vp := get_viewport().get_viewport_rid()
+	var z := []
+	for art in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		for was in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
+			z.append(RenderingServer.viewport_get_render_info(vp, art, was))
+	var cam := get_viewport().get_camera_3d()
+	var bild := get_viewport().get_visible_rect().size
+	var klar := {}
+	var flaeche := 0.0
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree() or not _durchsichtig(g):
+			continue
+		var kasten := g.global_transform * g.get_aabb()
+		var weit := cam.global_position.distance_to(g.global_position)
+		if (g.visibility_range_end > 0.0 and weit > g.visibility_range_end) or not cam.is_position_in_frustum(kasten.get_center()):
+			continue
+		var r := Rect2(cam.unproject_position(kasten.get_center()), Vector2.ZERO)
+		for i in 8:
+			if not cam.is_position_behind(kasten.get_endpoint(i)):
+				r = r.expand(cam.unproject_position(kasten.get_endpoint(i)))
+		var teil := r.intersection(Rect2(Vector2.ZERO, bild)).get_area() / bild.x / bild.y
+		flaeche += teil
+		var k := str(main.get_path_to(g)).left(40).rstrip("0123456789@")
+		if teil > 0.05:  # groß: genauer sagen, was es ist
+			var m: Material = g.material_override if g.material_override else (g.get_active_material(0) if g is MeshInstance3D else null)
+			k += " %s %s %s" % [g.mesh.get_class() if g is MeshInstance3D else g.get_class(), kasten.size.snappedf(0.1), m.shader.resource_path.get_file() if m is ShaderMaterial else (m.albedo_color if m else "")]
+		klar[k] = int(klar.get(k, 0)) + maxi(1, int(teil * 1000.0))
+	print("MESSANTEIL %s q%d welt=%d/%d schatten=%d/%d durchsichtig=%d bedeckt=%.2f (in Tausendstel) %s" % [wo, q, z[0], z[1], z[2], z[3], klar.size(), flaeche, _oben(klar, 10)])
+
+
+## Wer bringt die Dreiecke ins Bild? Nur die Welt, ohne Schatten
+func _dreiecke(wo: String, q: int) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var ebenen := cam.get_frustum()
+	var im_bild := func(k: AABB) -> bool: return ebenen.all(func(e): return e.distance_to(k.get_support(-e.normal)) <= 0.0)
+	var je := {}
+	var zahl := {}
+	var von := func(m: Mesh) -> int:
+		if not zahl.has(m):
+			zahl[m] = 0
+			for s in m.get_surface_count():
+				zahl[m] += (RenderingServer.mesh_get_surface(m.get_rid(), s).get("index_count", 0) if m is ArrayMesh and m.surface_get_array_index_len(s) > 0 else m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX].size()) / 3
+		return zahl[m]
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var viele: bool = g is MultiMeshInstance3D and g.multimesh != null and g.multimesh.mesh != null
+		var m: Mesh = g.multimesh.mesh if viele else (g.mesh if g is MeshInstance3D else null)
+		var kasten := g.global_transform * g.get_aabb()
+		var weit := cam.global_position.distance_to(kasten.get_center())
+		if m == null or not g.is_visible_in_tree() or (g.visibility_range_end > 0.0 and weit > g.visibility_range_end) or not im_bild.call(kasten):
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if t and not t.lose:
+			continue
+		var mal: int = (g.multimesh.visible_instance_count if g.multimesh.visible_instance_count >= 0 else g.multimesh.instance_count) if viele else 1
+		var k := str(main.get_path_to(g)).left(28).rstrip("0123456789@")
+		if k.begins_with("@"):  # ohne Namen: aus welcher Datei stammt das Modell?
+			for d in main._glb_cache:
+				for x in main._glb_cache[d]:
+					if main._glb_cache[d][x] is Mesh and main._glb_cache[d][x] == m:
+						k = "%s:%s" % [str(d).get_file().get_basename(), x]
+			k += " %.0f m" % (snappedf(weit, 20.0))
+		if g.material_override in [main.leaf_shader, main.bark_shader] + main.tempo.fern:
+			k = "Wald %s %d m" % [["Rinde", "Laub"][int(g.material_override in [main.leaf_shader, main.tempo.fern[0]])], [30, 50, 70, 999].filter(func(x): return weit < x)[0]]
+		elif main.plants_root and main.plants_root.is_ancestor_of(g):
+			k = "Pflanzen"
+		je[k] = int(je.get(k, 0)) + mal * von.call(m)
+	for n in main.netze.netze:
+		var kasten: AABB = n.mesh.get_aabb()
+		if n.an == 0:
+			continue
+		var drin := 0
+		for t in main.netze.teile:
+			if t.netz == n and not t.lose and t.an:
+				drin += von.call(t.mesh)
+		var w := 0.0
+		for t in main.netze.teile:
+			if t.netz == n and is_instance_valid(t.mi):
+				var mitte: Vector3 = main._flat(t.mi.global_position)
+				w = cam.global_position.distance_to(mitte)
+				if not im_bild.call(AABB(kasten.position + mitte - Vector3(12, 0, 12), kasten.size + Vector3(24, 0, 24))):
+					w = INF
+				break
+		if w < INF and (n.sicht <= 0.0 or w < n.sicht):
+			je["Netz bis %.0f m" % n.sicht] = int(je.get("Netz bis %.0f m" % n.sicht, 0)) + drin
+	print("MESSDREIECK %s q%d %s" % [wo, q, _oben(je, 30)])
+
+
+## Wer braucht die Zeichen-Aufrufe? Welt nach Herkunft, dann die Anzeige: jedes Teil einmal aus und zählen, was fehlt
+func _aufrufe(wo: String) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var ebenen := cam.get_frustum()
+	var je := {}
+	var arten := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		var kasten := g.global_transform * g.get_aabb()
+		if not g.is_visible_in_tree() or (g is CPUParticles3D and not g.emitting) or (g.visibility_range_end > 0.0 and cam.global_position.distance_to(kasten.get_center()) > g.visibility_range_end) or ebenen.any(func(e): return e.distance_to(kasten.get_support(-e.normal)) > 0.0):
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if t and not t.lose:
+			continue
+		var m: Mesh = g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else (g.mesh if g is MeshInstance3D or g is CPUParticles3D else null)
+		var flach: bool = main.netze.flach_von.get(g.get_instance_id(), 0) == -1 or main.netze.vielfach_zu.has(g.get_instance_id())
+		var n := 1 if m == null or flach else m.get_surface_count()
+		var name := ""
+		for d in main._glb_cache if m else {}:
+			for x in main._glb_cache[d]:
+				if main._glb_cache[d][x] is Mesh and main._glb_cache[d][x] == m:
+					name = ":" + x
+		var von: Node = g
+		while von.get_parent() != main and str(von.name).begins_with("@"):
+			von = von.get_parent()
+			if von.get_script():
+				name += "<" + (von.get_script() as Script).resource_path.get_file()
+		for k in [[je, "%s%s" % [str(von.name).rstrip("0123456789@") if g is Label3D or name == "" or not str(von.name).begins_with("@") else "", name]], [arten, g.get_class()]]:
+			k[0][k[1]] = int(k[0].get(k[1], 0)) + n
+	var netz := {}
+	for n in main.netze.netze:
+		if n.an == 0:
+			continue
+		var mitte := INF
+		for t in main.netze.teile:
+			if t.netz == n and is_instance_valid(t.mi):
+				var o: Vector3 = main._flat(t.mi.global_position)  # Näherung: das erste Teil, nicht genau die Mitte
+				var k := AABB(n.mesh.get_aabb().position + o, n.mesh.get_aabb().size)
+				if not ebenen.any(func(e): return e.distance_to(k.get_support(-e.normal)) > 0.0):
+					mitte = cam.global_position.distance_to(k.get_center())
+				break
+		if mitte < INF and (n.sicht <= 0.0 or mitte < n.sicht):
+			for i in n.mesh.get_surface_count():
+				var k := "bis %.0f %s" % [n.sicht, n.mesh.surface_get_material(i).shader.code.get_slice("depth_draw_opaque,", 1).get_slice(";", 0)]
+				netz[k] = int(netz.get(k, 0)) + 1
+	for n in main.netze.netze:  # in wie viele Stücke ist ein Netz zerfallen, und kam es erst nach dem Laden?
+		if n.an > 0:
+			var e := 0
+			for i in n.mesh.get_surface_count():
+				e += n.mesh.surface_get_array_len(i)
+			print("MESSSTUECK %s %s bis %.0f Flächen %d Ecken %d Teile %d" % [wo, "laden" if n.laden else "später", n.sicht, n.mesh.get_surface_count(), e, n.an])
+	print("MESSRUF %s Netze %d Flächen: %s" % [wo, netz.values().reduce(func(x, y): return x + y, 0), _oben(netz, 30)])
+	print("MESSRUF %s Arten %s | %s" % [wo, _oben(arten, 9), _oben(je, 90)])
+	var zahl := func() -> int:
+		for i in 3:
+			await get_tree().process_frame
+		return RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	var alle: int = await zahl.call()
+	var ui := {}
+	for l: Node in get_tree().root.find_children("*", "CanvasLayer", true, false) + [main.ui_root]:
+		for c in l.get_children():
+			if c is CanvasItem and c.is_visible_in_tree() and c.modulate.a > 0.0:
+				var a: float = c.modulate.a
+				c.modulate.a = 0.0
+				var weniger: int = alle - await zahl.call()
+				c.modulate.a = a
+				if weniger != 0:
+					ui["%s/%s %s" % [l.name, c.name, c.get_script().resource_path.get_file() if c.get_script() else c.get_class()]] = weniger
+	print("MESSRUF %s Anzeige %d %s" % [wo, alle, _oben(ui, 60)])
+
+
+func _durchsichtig(g: GeometryInstance3D) -> bool:
+	if g is Label3D or g is Sprite3D:
+		return true
+	var m: Material = g.material_override
+	if m == null and g is MeshInstance3D and g.mesh and g.mesh.get_surface_count() > 0:
+		m = g.get_active_material(0)
+	if m is StandardMaterial3D:
+		return m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
+
+
+## Wie lange dauert ein Physik-Schritt? Gleich lang zählen, wie viele Bilder kommen, mit 60 und mit 5 Schritten je Sekunde
+func _physik(wo: String) -> void:
+	var fps := Engine.max_fps
+	var takt := Engine.physics_ticks_per_second
+	Engine.max_fps = 0
+	get_viewport().disable_3d = true
+	var n := []
+	for hz in [60, 5]:
+		Engine.physics_ticks_per_second = hz
+		var ab := Time.get_ticks_usec()
+		var k := 0
+		while Time.get_ticks_usec() - ab < 4000000:
+			await get_tree().process_frame
+			k += 1
+		n.append(k)
+	var laufen := main.find_children("*", "", true, false).filter(func(x): return x.can_process() and (x.is_processing() or x.is_processing_internal()))
+	var arten := {}
+	for x in laufen:
+		var k: String = (x.get_script() as Script).resource_path.get_file() if x.get_script() else x.get_class()
+		arten[k] = int(arten.get(k, 0)) + 1
+	main.process_mode = Node.PROCESS_MODE_DISABLED  # was dann noch bleibt: Bewegungen (Tween), Zeitgeber, Godot selbst
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var ab2 := Time.get_ticks_usec()
+	var still := 0
+	while Time.get_ticks_usec() - ab2 < 3000000:
+		await get_tree().process_frame
+		still += 1
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+	print("MESSKNOTEN %s rechnen: %d, Bild ohne alle Knoten %.2f ms, Bewegungen %d, %s" % [wo, laufen.size(), 3000.0 / still, get_tree().get_processed_tweens().size(), _oben(arten, 25)])
+	Engine.physics_ticks_per_second = takt
+	Engine.max_fps = fps
+	get_viewport().disable_3d = false
+	var bild := 44000.0 / (12.0 * float(n[1]) - float(n[0]))  # Zeit eines Bildes ohne Physik (zwei Gleichungen: n0 * bild + 240 Schritte = n1 * bild + 20 Schritte = 4000 ms)
+	print("MESSPHYSIK %s Schritt %.2f ms, Bild ohne Physik %.2f ms, bewegte Körper %d, Paare %d" % [wo, (4000.0 - float(n[0]) * bild) / 240.0, bild, Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)])
+
+
+## Runde 201: durch den Wald laufen, ohne 3D-Bild. So dauert ein Bild nur so lange, wie der Prozessor rechnet: Schnitt, langsamstes von
+## hundert, die längsten einzelnen und wer dabei gerechnet hat. Am Handy etwa mal vier bis sechs.
+func _lauf() -> void:
+	main.cfg.quality = 0 if main.mobile else 2
+	main._apply_settings()
+	Engine.max_fps = 0
+	for l in [["band_frueher", 0, 0.74, ""], ["band", 0, 0.74, ""], ["camp", 0, 0.45, ""], ["zone1", 1, 0.45, ""], ["zone11", 11, 0.45, ""], ["zone22", 22, 0.45, ""], ["nacht11", 11, 0.98, ""], ["regen11", 11, 0.45, "regen"]]:
+		if not _dran(l[0]):
+			continue
+		var b: Array = main.zonen.bild_pose(maxi(1, l[1]), "weg")
+		var ab: Vector3 = (main.SPAWN if l[1] == 0 else b[0]) + Vector3(0, 0.5, 0)
+		var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+		main.day_time = l[2]
+		main.world_event = l[3]
+		main.event_left = 999.0 if l[3] != "" else 0.0
+		main._pose(ab, mitte + Vector3(0, 1, 0), 0.0)
+		main.zonen.sofort(ab)
+		await _warte(12.0)
+		main.open_overlay("")
+		var held: Node = main.funktionen.bandheld
+		var band: bool = l[0].begins_with("band")
+		if band:  # Runde 208: mit und ohne bandruhe.gd
+			print("MESSBAND beginnt, Pause %s, Fremd %s" % [main.band_pause(), held.fremd()])
+			await held._szene(0, 1000.0)
+			print("MESSBAND spielt ", main.juke.title)
+			held.bild_t = -1.0
+			if l[0] == "band_frueher":
+				held.ruhe.ende()
+				held.cam.environment = null
+				held.cam.far = main.local_player.cam.far
+			await _warte(2.0)
+			var ruf := 0
+			for i in TAKTE:
+				await get_tree().process_frame
+				ruf += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("MESSBAND %s aufrufe=%d dreiecke=%d" % [l[0], ruf / TAKTE, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
+		get_viewport().disable_3d = true
+		if main.mobile:
+			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+		var stand := {}
+		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
+		for n: Node in [main] + main.find_children("*", "", true, false):
+			if n != self and n.get_script() and n.is_processing() and n.has_method("_process"):
+				n.set_process(false)
+				knoten.append([n, (n.get_script() as Script).resource_path.get_file()])
+		var zeiten: Array = []
+		var summe := {}
+		var spitzen: Array = []
+		var weg := 0.0
+		var vor := Time.get_ticks_usec()
+		var start := vor
+		var speicher := OS.get_static_memory_usage()
+		var mal := [0, 0, 0]  # ab wann gemalt wird, Summe Malen, Summe Skripte
+		var ab_malen := func(): mal[0] = Time.get_ticks_usec()
+		var fertig := func(): mal[1] += Time.get_ticks_usec() - mal[0]
+		RenderingServer.frame_pre_draw.connect(ab_malen)
+		RenderingServer.frame_post_draw.connect(fertig)
+		while vor - start < 20000000:
+			await get_tree().process_frame
+			var jetzt := Time.get_ticks_usec()
+			var dt := (jetzt - vor) / 1000000.0
+			vor = jetzt
+			weg += minf(dt, 0.05) * 8.0
+			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+			if not band:
+				main.local_player.position = mitte + r
+				main.local_player.yaw = atan2(-r.z, r.x) + PI
+			var je := {}
+			for k in knoten:
+				if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
+					var t := Time.get_ticks_usec()
+					k[0]._process(dt)
+					t = Time.get_ticks_usec() - t
+					if k[0] == main and main.mobile and main.get("tempo"):  # in Prüfläufen ruft main das nicht selbst
+						var tt := Time.get_ticks_usec()
+						main.tempo.takten(dt)
+						tt = Time.get_ticks_usec() - tt
+						je["handytempo.gd"] = tt
+						summe["handytempo.gd"] = int(summe.get("handytempo.gd", 0)) + tt
+					je[k[1]] = int(je.get(k[1], 0)) + t
+					summe[k[1]] = int(summe.get(k[1], 0)) + t
+			var skript := (Time.get_ticks_usec() - jetzt) / 1000.0
+			mal[2] += skript * 1000.0
+			zeiten.append(dt * 1000.0)
+			var neu := {"event": main.world_event, "besondere": main.specials.size(), "chunks": main.chunk_vis.size(), "gespeichert": main.netzwelt.speicher_ms, "meldung": str(main.meld.jetzt.get("text", "")), "fenster": main.fen_takt.neubauten,
+				"modelle": main._glb_cache.keys(), "netze": main.netze.netze.size(), "flach": main.netze.flach_zu.size(), "aus dem Grafikchip": main.netze.geholt_n}
+			var was := []
+			for k in neu:
+				if stand.has(k) and str(stand[k]) != str(neu[k]):
+					was.append(k if k != "modelle" else "modelle " + str(neu[k].filter(func(x): return not x in stand[k])))
+			stand = neu
+			je["neu: " + str(was)] = 1
+			if skript > 8.0:
+				print("MESSGRUND %s %.1fs %.1f ms %s %s" % [l[0], (jetzt - start) / 1000000.0, skript, _oben(je, 2), was])
+			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0, spitzen[-1][7] if spitzen else [], was])
+		for k in knoten:
+			if is_instance_valid(k[0]):
+				k[0].set_process(true)
+		if band:
+			held.weg(main._my_id())
+		RenderingServer.frame_pre_draw.disconnect(ab_malen)
+		RenderingServer.frame_post_draw.disconnect(fertig)
+		print("MESSTEILE %s je Bild: Skripte %.2f ms, Malen der Anzeige %.2f ms" % [l[0], mal[2] / 1000.0 / zeiten.size(), mal[1] / 1000.0 / zeiten.size()])
+		zeiten = zeiten.slice(5)
+		spitzen = spitzen.slice(5)
+		var n := zeiten.size()
+		var ges := 0.0
+		for z in zeiten:
+			ges += z
+		zeiten.sort()
+		for k in summe:
+			summe[k] /= n
+		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
+		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
+		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
+		for s in spitzen.slice(0, 10):
+			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4), s[6]])
+	main.world_event = ""
+	main.save_game()
+	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
+	get_viewport().disable_3d = false
+
+
+func _dauer(c: Callable) -> float:
+	var t := Time.get_ticks_usec()
+	c.call()
+	return (Time.get_ticks_usec() - t) / 1000.0
 
 
 func _wer_zeichnet(wo: String) -> void:
@@ -92,9 +632,37 @@ func _wer_zeichnet(wo: String) -> void:
 		k = k.rstrip("0123456789@")
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
+	_wer_schreibt(wo)
+	var merk := 0
+	for f in main.netze.gespeichert.values():
+		for x in f:
+			merk += var_to_bytes(x).size() if x != null else 0
+	print("MESSMERK %s %d Flächen %.1f MB" % [wo, main.netze.gespeichert.size(), merk / 1048576.0])
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
+
+
+## Jede Schriftgröße und jede Randbreite hält eigene Bilder ihrer Buchstaben: das sind schnell viele MB
+func _wer_schreibt(wo: String) -> void:
+	var je := {}
+	var summe := 0.0
+	var alle := {}
+	for l in main.find_children("*", "Label3D", true, false):
+		alle[l.font if l.font else ThemeDB.fallback_font] = 1
+	for f in [main.font_med, main.font_bold, ThemeDB.fallback_font] + alle.keys():
+		for r in f.get_rids():
+			for g in TextServerManager.get_primary_interface().font_get_size_cache_list(r):
+				var k := "%d:%s" % [r.get_id(), g]
+				if je.has(k):
+					continue
+				var mb := 0.0
+				for i in TextServerManager.get_primary_interface().font_get_texture_count(r, g):
+					var im: Image = TextServerManager.get_primary_interface().font_get_texture_image(r, g, i)
+					mb += im.get_data_size() / 1048576.0 if im else 0.0
+				je[k] = int(mb * 1000.0)
+				summe += mb
+	print("MESSSCHRIFT ", wo, " MB=%.1f sorten=%d (in KB) " % [summe, je.size()], _oben(je, 30))
 
 
 ## Was zeichnet einzeln, und warum steckt es in keinem Netz?
@@ -168,7 +736,38 @@ func _wer_rechnet(wo: String) -> void:
 			for i in 20:
 				main.hud2.callv(fn, [0.016] if fn in ["_blick_namen", "_ruhig_tick"] else [])
 			teile[fn] = (Time.get_ticks_usec() - t) / 20
-	print("MESSHUD ", wo, " ", _oben(teile, 20))
+	for fn in ["_update_price_board", "_altar_tick", "_workers_visual", "_update_daylight", "_parrot_visuals", "_fish_tick", "_geheim_tick", "_camp2_tick", "_rollen_tick", "_posten_tick", "_squirrels_tick", "_erf_tick",
+		"_heat_tick", "_lan_tick", "_stream_chunks", "_update_bodies", "_footprints_tick", "_update_pings", "_animate_menu", "_animate_sloth", "_combo_tick", "_animate_fab", "_animate_ship", "_ents_anim", "_koenig_anim", "_band_anim",
+		"_radio_out_tick", "_jz_tick", "_insel_tick", "_mine_tick", "_server_tick", "_local_auto", "_update_hud", "_update_goal", "bag_cap", "mill_mult", "money_mult", "_clock", "is_night", "_build_bar_tick", "_build_tick", "_feuer_flackern"]:
+		var arg: Array = [0.016] if main.get_method_argument_count(fn) > 0 else []
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			main.callv(fn, arg)
+		teile["m" + fn] = (Time.get_ticks_usec() - t) / 20
+	var cam := get_viewport().get_camera_3d().global_position
+	var kleine := {"lampen": func(): main.formen_handy.lampen_takt(cam),
+		"affen": func():
+			for m in main.monkeys:
+				if is_instance_valid(m.vis) and m.vis.global_position.distance_to(cam) < 25.0:
+					main._animate_monkey(m, 0.016),
+		"hinweis": main.interact.hinweis,
+		"schriftbreite": func(): main.info_label.get_theme_font("font").get_string_size("Zone 5 · 12:33", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)}
+	for k in kleine:
+		var t := Time.get_ticks_usec()
+		for i in 20:
+			kleine[k].call()
+		teile[k] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 40))
+	var ziele := {}  # wer macht die Suche nach dem Ziel teuer?
+	var pos: Vector3 = main.local_player.global_position
+	for fn in ["_werkzeug", "_stationen", "_plaetze", "_camp", "_baum", "_spass", "rechnen"]:
+		ziele["raten" + fn] = roundi(_dauer(main.raten.call.bind(fn)) * 1000.0)
+	for fn in ["_zustand", "_sammeln", "_kandidaten", "suche"]:
+		ziele[fn] = roundi(_dauer(main.interact.callv.bind(fn, [pos] if fn != "suche" else [])) * 1000.0)
+	for m in main._blick_module():
+		if m and m.has_method("target"):
+			ziele[m.get_script().resource_path.get_file()] = roundi(_dauer(m.target.bind(pos)) * 1000.0)
+	print("MESSZIEL ", wo, " ", _oben(ziele, 30))
 	var summe := 0
 	for k in je:
 		summe += je[k]

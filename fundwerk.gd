@@ -197,7 +197,7 @@ func _specht(l: Dictionary) -> bool:
 		load("res://spaet_blume.gd").flattern(v, t + i if t < 1.4 or t > 4.0 else 0.07)
 	if t > 1.6 + 0.8 * int(l.k) and int(l.k) < 3:
 		l.k = int(l.k) + 1
-		ton("klopf", l.b, 2.0, 1.4)
+		ton("specht", l.b, -4.0, 1.0)
 		main.chips(l.b + Vector3(0, 1.8, 0), Color(0.9, 0.7, 0.4), 10)
 	if t < 5.6:
 		return false

@@ -299,7 +299,7 @@ func _treffen(s: int, z: String, x: float, von: Vector3) -> void:
 		main._damage_tree(s, i, dmg * main.hard_mult(main.tree_zone(i)), von)
 		return
 	var typ: String = main.specials[i].type
-	dmg *= main.waechter.lauf_mult(s, false) * main.waechter.schild_mult(typ)
+	dmg *= main.waechter.lauf_mult(s, false) * main.waechter.schild_mult(typ, s)
 	if main.handwerk:
 		dmg *= main.handwerk.riese_mult(i, typ, s, Time.get_ticks_msec())
 	main._damage_special(s, i, dmg)
@@ -347,7 +347,7 @@ func fx(peer: int, k: String, lv: int, pts: PackedVector3Array) -> void:
 	var pp: Vector3 = p.global_position
 	match k:
 		"ab_wirbel":
-			main.play_sfx("crit", pp, 2.0, 0.7)
+			main.play_sfx("bumm", pp, -5.0, 1.2)
 			kreis(pp + Vector3(0, 1.0, 0), Color(0.75, 0.95, 1.0), reich(k, lv) + 0.5)
 			main.chips(pp + Vector3(0, 1, 0), Color(0.8, 1, 1), 24)
 			main._shake_near(pp, 0.3, 6.0)
@@ -524,7 +524,7 @@ func _wut(p: Node3D, dauer: float) -> void:
 	if p.is_local():
 		main.my_buffs["wut"] = Time.get_ticks_msec() + int(dauer * 1000.0)  # Kreis oben links wie bei den anderen Effekten
 	main.play_sfx("warnung", p.global_position, -4.0, 1.4)
-	main.play_sfx("zisch", p.global_position, 0.0, 1.2)
+	main.play_sfx("dampf", p.global_position, 4.0, 1.0)
 	main.float_text(p.global_position + Vector3(0, 2.8, 0), "WUUUT!", ORANGE, 100)
 	kreis(main._flat(p.global_position) + Vector3(0, 0.15, 0), ORANGE, 2.5)
 	if glut == null:
@@ -561,7 +561,7 @@ func _wut(p: Node3D, dauer: float) -> void:
 	for n in weg:
 		if is_instance_valid(n):
 			n.queue_free()
-	main.play_sfx("zisch", p.global_position, -4.0, 0.7)
+	main.play_sfx("dampf", p.global_position, 0.0, 0.8)
 
 
 func _dampf(an: Node3D, ort: Vector3, hin: Vector3, gr: float, dauer: float) -> CPUParticles3D:
@@ -595,7 +595,7 @@ func _riese(von: Vector3, ort: Vector3, dick: float) -> void:
 		ax.transform = Transform3D(ruhe.rotated(achse, (1.0 - k) * -4.2), platz + Vector3(0, (1.0 - k) * 26.0, 0) + her * (1.0 - k) * 5.0)
 	bild.call(0.0)
 	kreis(ort + Vector3(0, 0.12, 0), GOLD, dick + 2.5, FALLZEIT)  # Schatten-Ring: hier kommt sie runter
-	main.play_sfx("wusch", ort, 4.0, 0.5)
+	main.play_sfx("schwung", ort, 1.0, 0.8)
 	var tw := ax.create_tween()
 	tw.tween_method(bild, 0.0, 1.0, FALLZEIT)
 	tw.tween_callback(func():
@@ -763,7 +763,7 @@ func _wind_bild(p: Node3D) -> void:
 	if an != wind.emitting:
 		wind.emitting = an
 		if an:
-			main.play_sfx("wusch", null, -14.0, 1.5)
+			main.play_sfx("schwung", null, -17.0, 1.5)
 
 
 ## Boost "Zielauge": vier goldene Pfeile drehen sich um den Kombo-Punkt (player._place_weak)
@@ -793,13 +793,13 @@ func atem_fx() -> void:
 	if headless or p == null:
 		return
 	main.float_text(p.global_position + _vorne(p) * 1.6 + Vector3(0, 2.0, 0), "Puh, Combo gerettet!", Color(0.65, 0.9, 1.0), 60)
-	main.play_sfx("zisch", null, -12.0, 1.6)
+	main.play_sfx("pusten", null, -8.0, 0.9)
 	wolke("DampfWolke", p.global_position + _vorne(p) * 1.2 + Vector3(0, 1.3, 0), 5, 0.2, 1.5, Color.WHITE, 0.6)
 
 
 # ================================================================ Leiste
 
-const SLOT := 46.0
+const SLOT := 54.0  # so groß wie die Felder der Leiste daneben
 const LUECKE := 4.0
 const FINGER := 60.0  # Feld am Handy
 
@@ -821,16 +821,15 @@ func _leiste_bauen() -> void:
 		main.ui_root.move_child(bar, main.overlay_layer.get_index())  # Fenster liegen darüber
 	for k in LISTE:
 		var pc := PanelContainer.new()
-		var sb: StyleBoxFlat = main.hud_sb(2)
-		sb.bg_color = Color(0.2, 0.15, 0.09, 0.72)
-		sb.content_margin_left = 2
-		sb.content_margin_right = 2
+		var sb: StyleBoxFlat = main.guistil.leiste_sb(false).duplicate()
+		sb.set_content_margin_all(5)
 		pc.add_theme_stylebox_override("panel", sb)
+		pc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		pc.custom_minimum_size = Vector2.ONE * (FINGER if main.mobile else SLOT)
 		pc.pivot_offset = Vector2(SLOT, SLOT) * 0.5
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP if main.mobile else Control.MOUSE_FILTER_IGNORE
 		pc.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and bar.modulate.a > 0.0:  # am Handy manchmal nur durchsichtig (touch.gd)
 				druecken(k))
 		bar.add_child(pc)
 		var ic := TextureRect.new()
@@ -842,22 +841,25 @@ func _leiste_bauen() -> void:
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pc.add_child(ic)
-		var key: Label = main._lbl(pc, 14, Color(0.6, 1.0, 1.0))
-		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var ecke := Control.new()
+		ecke.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ecke.draw.connect(func():
+			if not main.mobile:
+				main.guistil.kappe(ecke, Vector2(-9, -10), main._bind_text(k).get_slice(" / ", 0)))
+		pc.add_child(ecke)
 		var cd: Label = main._lbl(pc, 21)
 		cd.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		cd.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cd.add_theme_constant_override("outline_size", 8)
 		cd.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-		slots[k] = {"panel": pc, "icon": ic, "cd": cd, "key": key, "laedt": false}
+		slots[k] = {"panel": pc, "icon": ic, "cd": cd, "key": ecke, "laedt": false}
 	tasten()
 
 
 ## Tasten-Namen auf den Feldern (auch nach dem Umbelegen, main._apply_bindings)
 func tasten() -> void:
 	for k in slots:
-		slots[k].key.text = "" if main.mobile else main._bind_text(k)
+		slots[k].key.queue_redraw()
 
 
 ## so viele Felder passen zwischen Hotbar und Minikarte nebeneinander, der Rest kommt darüber
@@ -870,7 +872,8 @@ func spalten() -> int:
 
 
 func _leiste() -> void:
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode
+	var z: Array = main.interact.ziel if main.interact else []
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and not (main.mobile and z.size() > 2 and str(z[0]) == "halle")  # dort liegen die Knöpfe vom Tisch
 	if not bar.visible:
 		return
 	bar.columns = spalten()

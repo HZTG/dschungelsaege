@@ -66,7 +66,7 @@ func add(wo, key, opts := {}) -> Dictionary:
 
 
 func _spot(key, wo, opts := {}) -> Dictionary:
-	var s := {"key": key, "wo": wo, "node": wo if wo is Node3D else opts.get("node"), "prio": opts.get("prio", 0), "strahl": opts.get("strahl", false), "yaw": opts.get("yaw", 0.0)}
+	var s := {"key": key, "wo": wo, "node": wo if wo is Node3D else opts.get("node"), "prio": opts.get("prio", 0), "strahl": opts.get("strahl", false), "drin": opts.get("drin", false), "yaw": opts.get("yaw", 0.0)}
 	if opts.has("gr") or not wo is Node3D:
 		var g: Vector3 = opts.get("gr", Vector3(1.6, 2.0, 1.6))
 		s.box = AABB(Vector3(-g.x * 0.5, 0, -g.z * 0.5), g)
@@ -188,9 +188,11 @@ func _punkte_camp(pos: Vector3) -> void:
 		for sp in main._truck_spots(z):
 			_p(["portal"], main._flat(sp), 7.0, Vector3(3.2, 3.4, 8.2))
 		_p(["lichtung", z], main._flat(main.lichtung_pos(z)), 5.5, Vector3(3, 2.4, 3))
-	if main.unlocked_zone < main.MAX_ZONE and absf(main._dist_c(main._flat(pos)) - main.ZR[main.unlocked_zone]) < 8.0:
+	if main.unlocked_zone < main.MAX_ZONE:
 		var d: Vector3 = main._flat(pos) - main.CENTER
-		_p(["weg"], main._flat(main._at_q(atan2(d.z, d.x), main.ZR[main.unlocked_zone])), 7.0, Vector3(9, 5, 3), 0, {"yaw": atan2(d.x, d.z)})
+		var hecke: Vector3 = main._flat(main.grenze(atan2(d.z, d.x), main.ZR[main.unlocked_zone]))
+		if hecke.distance_to(main._flat(pos)) < 12.0:
+			_p(["weg"], hecke, 7.0, Vector3(9, 5, 3), 0, {"yaw": atan2(d.x, d.z)})
 
 
 func _punkte_module() -> void:
@@ -297,7 +299,7 @@ func _punkte_wesen() -> void:
 				_p(["freund", "raus" if raus else "schubs", int(str(p.name))], p, 2.4, mensch, 2 if raus else -1, {"strahl": not raus})
 	for c in main.cats:
 		_p(["katze", c], c.node, 2.6, Vector3(0.7, 0.6, 0.7), -1, {"strahl": true})
-	if main.tutor and main.lumi_near():
+	if main.tutor and main.lumi_near() and (main.tutor.fertig() or main.tutor.will_e()):  # sonst stand da "[E] Weiter", obwohl erst der Baum fallen muss
 		_p(["lumi"], main.tut_fee, 4.5, Vector3(0.8, 0.8, 0.8), -2)
 	var ti: Node = main.tiere
 	if ti:
@@ -321,6 +323,8 @@ func _punkte_welt(pos: Vector3) -> void:
 	if pos.y < 4.0:
 		_p(["turm"], main.TURM_POS, 4.4, Vector3(3, 6, 3))
 	_p(["seilbahn"], main.seil_top(), 5.0, Vector3(3, 3.4, 3))
+	_m(main.schneeberg, main.schneeberg.eis_pos(), 4.0, Vector3(4, 3, 2), 1)
+	_m(main.schneeberg, main.schneeberg.glocke_pos(), 2.8, Vector3(1.6, 2.4, 1.6), 1)
 	_p(["mine"], main._flat(main.mine_door()), 5.0, Vector3(4, 4.5, 4))
 	var m2: Node = main.minen2
 	var c: int = main.cave_of(pos)
@@ -337,8 +341,12 @@ func _punkte_welt(pos: Vector3) -> void:
 	if c < 2:
 		_m(m2, m2.fall_pos(c), 3.8, Vector3(4, 5, 3))
 	var g: Vector3 = m2.grotte(c)
-	_m(m2, g + Vector3(0, 0, -6.5), 3.2, Vector3(1.8, 1.6, 1.6), 1)
-	_m(m2, g + Vector3(0, 0, 7.0), 3.8, Vector3(4, 4, 2.4))
+	_m(m2, g + m2.TRUHE, 3.2, Vector3(1.8, 1.6, 1.6), 1)
+	_m(m2, g + m2.RAUS, 3.8, Vector3(4, 4, 2.4))
+	if m2.grotten and c < m2.grotten.N:
+		_m(m2.grotten, m2.grotten.hoer_pos(c), 2.8, Vector3(1.3, 1.6, 1.3), 1)
+		for i in m2.grotten.TON_W.size():
+			_m(m2.grotten, m2.grotten.ton_pos(c, i), 2.8, Vector3(1.0, 1.9, 1.0), 1)
 
 
 func _punkte_bauteile() -> void:
@@ -393,10 +401,14 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
-	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
+	if main.laster and main.laster.platz_von(me) >= 0:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		return ["c3", main.draussen.bahn, "aus"]
+	if main.funktionen and main.funktionen.bandtour.faehrt_mit():  # sonst galt [Absteigen] dem Haus, an dem man vorbeifährt
+		return ["fk", main.funktionen.bandtour.name, "ab"]
+	if main.draussen and main.draussen.spaet.fahrt_z <= -10:  # vv-mitte: Karussell, Wippe, Elefant
+		return main.draussen.spaet.target(pos)
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
 		var b: Array = main.berufe.target(pos) if main.berufe else []
 		return b if not b.is_empty() else main.hmarkt.trage_target(pos)
@@ -432,7 +444,7 @@ func richtung() -> Vector3:
 ## Für die Blick-Tests der Module: Kosinus des Winkels zum Punkt, aber der Punkt zählt als Kugel (KUGEL).
 ## Liegt das Fadenkreuz in der Kugel, kommt fast 1 heraus; der genauere Treffer bleibt immer etwas größer.
 func blick(p: Vector3, wer: Object = null) -> float:
-	var fl := Vector3(-sin(main.local_player.yaw), 0, -cos(main.local_player.yaw))
+	var fl: Vector3 = main.local_player.basis * Vector3(-sin(main.local_player.yaw), 0, -cos(main.local_player.yaw))  # basis: Update 218, kopfüber
 	if fl.dot(p - main.local_player.global_position) < -0.3:
 		return -1.0  # steht hinter dem Spieler, nur die Kamera sieht es noch vor sich
 	var v := p - auge()
@@ -445,7 +457,7 @@ func blick(p: Vector3, wer: Object = null) -> float:
 		var alt: Array = merk_wer.get(wer, [-1, p, 9.0])
 		if alt[0] != Engine.get_process_frames() or w < alt[2]:
 			merk_wer[wer] = [Engine.get_process_frames(), p, w]
-	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else 1.0) / d)))) - w * 0.001
+	return cos(maxf(0.0, w - asin(minf(1.0, KUGEL * (2.0 if main.local_player.mob else (1.5 if main.mobile else 1.0)) / d)))) - w * 0.001
 
 
 ## Von mehreren Punkten [Ort, Reichweite, Kosinus] der, den man am genauesten ansieht, -1 = keiner
@@ -510,6 +522,45 @@ func _setze(k: Dictionary) -> void:
 	im_kreuz = k.get("kreuz", false)
 
 
+# Runde 212 (Handy): alle Module auf einmal zu fragen war im Camp sechsmal je Sekunde ein kleiner Ruck. Jetzt kommt jedes Bild ein Teil dran,
+# hinweis() nimmt die Antworten und fragt nur noch den Rest.
+const VORAB_S := 0.12       # in dieser Zeit sind alle gefragt, hinweis() kommt alle 0,16 s
+const VORAB_MS := 700       # älter gilt nicht (hinweis() ruht zum Beispiel in Fenstern)
+var vorab := {}            # Modul -> [Ziel, blick()-Punkte, wann]
+var vorab_offen: Array = []
+var vorab_je := 0
+
+
+func vorab_schritt(d: float) -> void:
+	var lp = main.local_player
+	if lp == null or not is_instance_valid(lp) or lp.cam == null or main.overlay_kind != "" or main.build_mode:
+		return
+	if vorab_offen.is_empty():
+		if not vorab.is_empty():  # fertig, wartet auf hinweis()
+			return
+		var weg := _nur_abstand()
+		vorab_offen = main._blick_module().filter(func(m): return m != null and m != main.funktionen and not m in weg and m.has_method("target")) + (main.funktionen.module if main.funktionen else [])
+		vorab_je = ceili(vorab_offen.size() * clampf(d / VORAB_S, 0.1, 0.5))
+	for i in mini(vorab_je, vorab_offen.size()):
+		var m: Object = vorab_offen.pop_back()
+		vorab[m] = [fragen(m, lp.global_position), gemerkt.duplicate(), Time.get_ticks_msec()]
+
+
+## Ziel eines Moduls, danach stehen seine blick()-Punkte in gemerkt
+func fragen(m: Object, pos: Vector3) -> Array:
+	var v: Array = vorab.get(m, [])
+	if not v.is_empty() and Time.get_ticks_msec() - int(v[2]) < VORAB_MS and not v[0].any(func(x): return typeof(x) == TYPE_OBJECT and not is_instance_valid(x)):
+		gemerkt = v[1].duplicate()
+		return v[0]
+	gemerkt.clear()
+	return m.target(pos)
+
+
+func vorab_weg() -> void:
+	vorab.clear()
+	vorab_offen.clear()
+
+
 func _kandidaten(pos: Vector3) -> Array:
 	var out: Array = []
 	_sammeln(pos)
@@ -526,8 +577,7 @@ func _kandidaten(pos: Vector3) -> Array:
 		i += 1
 		if m == null or m in weg:
 			continue
-		gemerkt.clear()
-		var t: Array = m.target(pos) if m.has_method("target") else []
+		var t: Array = fragen(m, pos) if m.has_method("target") else []
 		if not t.is_empty():
 			var k := _werten_punkt(m)
 			k.key = t
@@ -535,7 +585,15 @@ func _kandidaten(pos: Vector3) -> Array:
 			out.append(k)
 	if main.baustellen and not main.baustellen.zu_flaechen.is_empty():  # Update 149: leerer Bauplatz, dort gibt es nur die Bautafel
 		out = out.filter(func(k): return str(k.key[0]) == "bst" or k.p == Vector3.INF or not main.baustellen.zu_bei(k.p))
+	var bau := fest.filter(func(s): return s.drin and im_bau(s.key, pos))
+	if not bau.is_empty():  # Update 201: in der Baustelle zählt nur die Baustelle, nicht was hinter der Wand liegt
+		out = out.filter(func(k): return k.key == bau[0].key or k.p == Vector3.INF)
 	return out
+
+
+## Steht pos in der Baustelle key, die gerade gebaut wird?
+func im_bau(key, pos: Vector3) -> bool:
+	return key is Array and str(key[0]) == "bst" and fest.any(func(s): return s.drin and s.key is Array and s.key == key and _da(s.wo) and s.box.has_point(s.wo.global_transform.affine_inverse() * (pos + Vector3.UP)))
 
 
 ## Hotspot bewerten: {} = zu weit weg oder nicht im Blick
@@ -625,7 +683,7 @@ func _wald(lp: Node, pos: Vector3) -> Dictionary:
 	var hit: Dictionary = lp._aim(4.0)
 	if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
 		var i: int = hit.collider.get_meta("tree_index")
-		if main.holz2 and main.holz2.darf_ritzen(i, pos):
+		if main.holz2 and not main.meld._lernt() and main.holz2.darf_ritzen(i, pos):  # Runde 201: in der Einführung lenkt es ab
 			return {"key": ["h2", "ritzen", i], "p": hit.position, "kreuz": true}
 	var fw := richtung() if not lp.mob else (richtung() + Vector3(0, -0.6, 0)).normalized()
 	if main.welt3 and fw.y < -0.05:
@@ -640,9 +698,17 @@ func _wald(lp: Node, pos: Vector3) -> Dictionary:
 
 # ---------------------------------------------------------------- Hinweis
 
+## tr("[E] ...") nennt am Handy schon "[Benutzen]", am PC die umgelegte Taste. Ohne "[E]" gälte das Ziel als gesperrt, und Drücken täte nichts
+func mit_taste(s: String) -> String:
+	return s.replace(tr("[E]"), "[E]")
+
+
 ## Text zum Ziel. Ein Ziel ohne Text gibt es nicht: geht es gerade nicht, steht der Grund da (ohne "[E]").
-func hinweis() -> String:
-	text = main._interact_prompt()
+func hinweis(aus_vorab := false) -> String:
+	if not aus_vorab:
+		vorab_weg()
+	text = mit_taste(main._interact_prompt())
+	vorab_weg()
 	an_ms = Time.get_ticks_msec()
 	an_ort = main.local_player.global_position if main.local_player else Vector3.INF
 	if ziel.is_empty():
@@ -685,7 +751,7 @@ func gesperrt() -> bool:
 	if geht or text == "":
 		return false
 	main.notify_local(text)
-	main.play_sfx("klack", null, -10.0, 0.7)
+	main.play_sfx("kette", null, -10.0, 1.2)
 	return true
 
 
@@ -817,7 +883,9 @@ func _netz(v: MeshInstance3D) -> Mesh:
 	return netze[key]
 
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	if main.mobile and main.in_game and not headless:
+		vorab_schritt(d)
 	if huellen.is_empty():
 		return
 	var an: bool = not um_key.is_empty() and main.overlay_kind == "" and not main.build_mode and not (main.schmiede2 and main.schmiede2.aktiv())
@@ -868,6 +936,17 @@ func selftest(fails: Array) -> void:
 		fails.append("interact_kegel %s" % str(ziel))
 	fest.erase(hinten)
 	fest.erase(seite)
+	var frei: int = main.unlocked_zone
+	main.unlocked_zone = 22
+	for i in 90:  # Runde 210: rundherum an jeder Stelle der Hecke gibt es das [E]
+		nah_ort = main.grenze(i * TAU / 90.0, main.ZR[22]) + (main.CENTER - main.grenze(i * TAU / 90.0, main.ZR[22])).normalized() * 2.5
+		nah = []
+		_punkte_camp(nah_ort)
+		if not nah.any(func(s): return s.key is Array and s.key == ["weg"]):
+			fails.append("interact_hecke %d" % (i * 4))
+			break
+	main.unlocked_zone = frei
+	nah_ms = -9999
 	for i in 60:  # Kombo-Punkt: immer auf dem Teil des Stamms, den man vom Spieler aus sieht
 		var info := {"pos": Vector3(900, 0, 900), "r": 0.4 + (i % 6) * 0.5, "h": 12.0}
 		lp.global_position = info.pos + Vector3(info.r + 0.45 + (i % 4) * 1.2, 0, 0).rotated(Vector3.UP, i * 0.7)
@@ -881,6 +960,28 @@ func selftest(fails: Array) -> void:
 		if _grund() == "":
 			fails.append("interact_grund %s" % str(g))
 	_setze({"key": []})
+	var fenster: String = main.overlay_kind  # Runde 212: auf mehrere Bilder verteilt gefragt kommt dasselbe Ziel heraus
+	main.overlay_kind = ""
+	var gefunden := 0
+	for k in main.station_nodes:
+		lp.global_position = main.station_nodes[k].global_position - fw * 2.5
+		lp.force_update_transform()
+		vorab_weg()
+		nah_ms = -9999
+		_setze({"key": []})
+		var direkt := str(suche())
+		gefunden += int(direkt != "[]")
+		for i in 12:
+			vorab_schritt(0.016)
+		nah_ms = -9999
+		_setze({"key": []})
+		if vorab.is_empty() or str(suche()) != direkt:
+			fails.append("interact_vorab %s %d %s %s" % [k, vorab.size(), direkt, ziel])
+	if gefunden == 0:
+		fails.append("interact_vorab ohne Ziel")
+	vorab_weg()
+	_setze({"key": []})
+	main.overlay_kind = fenster
 	for k in main.station_nodes:  # Kiste muss das ganze Modell fassen, nicht nur ein Kleinteil unterm Dach
 		var b := _knoten_box(main.station_nodes[k])
 		if b.position.y > 1.0 or maxf(b.size.x, b.size.z) < 1.0:

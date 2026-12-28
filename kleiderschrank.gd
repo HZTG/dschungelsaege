@@ -79,7 +79,7 @@ func prompt(_t: Array) -> String:
 
 func use(_t: Array) -> void:
 	aktiv = true
-	main.play_sfx("pop", null, -4.0, 0.7)
+	main.play_sfx("stoff", null, 0.0, 0.9)
 	raus = main._flat(main.local_player.global_position - POS).normalized()
 	if raus == Vector3.ZERO:
 		raus = -root.global_basis.z
@@ -95,4 +95,4 @@ func zu_machen() -> void:
 	if main.local_player:
 		main.local_player.cam.current = true
 		main.local_player.model.visible = not main.local_player.first_person
-	main.play_sfx("pop", null, -6.0, 0.6)
+	main.play_sfx("stoff", null, -2.0, 0.8)

@@ -17,16 +17,16 @@ const ANTWORT := [
 	["Affen? Nein. Aber eine Möwe, die mir jeden Morgen den Löffel klaut. Ich esse jetzt mit der Muschel.", "Immer noch keine Affen. Schick mir bitte einen. Aber einen ruhigen."],
 ]
 const GESCHICHTE := [
-	"Deine Flasche hat meinem Huhn Gerda fast den Kopf gestoßen. Seitdem trägt sie einen Topf als Helm. Schreib bald wieder!",
-	"Gerda hat heute ein Ei gelegt. Mitten in den Topf. Sie ist sehr stolz, und ich habe jetzt keinen Topf mehr.",
-	"Ich habe am Strand eine alte Holzkiste gefunden. Sie ist zu. Gerda sitzt drauf und lässt mich nicht ran.",
-	"Die Kiste ist offen! Es war ein Schlafanzug drin. Er passt mir nicht. Er passt Gerda.",
-	"Ich glaube, Gerda schläft nachts gar nicht. Heute früh lagen drei gebaute Stufen im Sand. Von mir sind die nicht.",
-	"Es ist ein Boot! Gerda baut ein Boot! Ich habe ihr einen Nagel gegeben, und sie hat genickt.",
-	"Das Boot schwimmt. Auf der Seite steht mit Kreide: Zum Dschungel. Ich habe Gerda nie Schreiben beigebracht.",
-	"Heute ist Gerda losgefahren. Mit Schlafanzug und Topf. Wenn ein Huhn bei dir anklopft: Es mag Bananen, aber keine lauten Sägen. Dein Jemand",
+	"Deine Flasche hat meinem Huhn Gisela fast den Kopf gestoßen. Seitdem trägt sie einen Topf als Helm. Schreib bald wieder!",
+	"Gisela hat heute ein Ei gelegt. Mitten in den Topf. Sie ist sehr stolz, und ich habe jetzt keinen Topf mehr.",
+	"Ich habe am Strand eine alte Holzkiste gefunden. Sie ist zu. Gisela sitzt drauf und lässt mich nicht ran.",
+	"Die Kiste ist offen! Es war ein Schlafanzug drin. Er passt mir nicht. Er passt Gisela.",
+	"Ich glaube, Gisela schläft nachts gar nicht. Heute früh lagen drei gebaute Stufen im Sand. Von mir sind die nicht.",
+	"Es ist ein Boot! Gisela baut ein Boot! Ich habe ihr einen Nagel gegeben, und sie hat genickt.",
+	"Das Boot schwimmt. Auf der Seite steht mit Kreide: Zum Dschungel. Ich habe Gisela nie Schreiben beigebracht.",
+	"Heute ist Gisela losgefahren. Mit Schlafanzug und Topf. Wenn ein Huhn bei dir anklopft: Es mag Bananen, aber keine lauten Sägen. Dein Jemand",
 	"Noch kein Huhn da? Ihr Boot fährt sehr langsam. Sie hält an jeder Boje an und redet.",
-	"Gerda hat mir auch eine Flasche geschickt. Es war nur ein Fußabdruck drin. Ich glaube, es geht ihr gut.",
+	"Gisela hat mir auch eine Flasche geschickt. Es war nur ein Fußabdruck drin. Ich glaube, es geht ihr gut.",
 ]
 
 var blase_da: MeshInstance3D     # die Flasche mit der Antwort im Bach
@@ -47,6 +47,7 @@ func bauen() -> void:
 	node.name = "FlaschenBach"
 	main.add_child(node)
 	modell("BachBett")
+	main.eigenklang.dauer("l_bach", node, Vector3.ZERO, -3.0)
 	wasser = fk.kiste(node, Vector3(6.3, 0.04, 1.9), Vector3(0.1, 0.14, 0), Color(0.3, 0.66, 0.78))
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
@@ -138,7 +139,7 @@ func req_lesen() -> void:
 func brief_fx(i: int) -> void:
 	if headless:
 		return
-	main.play_sfx("pop", null, -4.0, 0.8)
+	main.play_sfx("papier", null, 0.0, 0.9)
 	brief = i
 	fk.oeffnen(self, wo(PULT + Vector3(0, 1.0, 0)))
 
@@ -212,13 +213,13 @@ func fill() -> void:
 			g.knopf(r, "Neue Flasche", true, _blatt.bind(-1))
 		return
 	g.hinweis(body, "Schreib etwas auf den Zettel. Wer die Flasche findet, weiß keiner. Die Antwort dauert zwei Tage.")
-	var ra: GridContainer = g.raster(body, 1)
+	var ra: GridContainer = g.raster(body, 3 if g.breitbild() else 2)
 	for i in FRAGEN.size():
 		g.knopf(ra, FRAGEN[i], ph() == "", func():
 			req_werfen.rpc_id(1, i)
-			main.open_overlay(""))
+			main.open_overlay("")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if n > 0:
-		g.knopf(body, "Alte Briefe", true, _blatt.bind(n - 1))
+		g.knopf(ra, "Alte Briefe", true, _blatt.bind(n - 1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _blatt(i: int) -> void:

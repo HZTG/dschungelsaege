@@ -14,7 +14,7 @@ PAPER = mat("Papier", (0.93, 0.86, 0.68)); INK = mat("Tinte", (0.3, 0.18, 0.08))
 STONE = mat("Stein", (0.55, 0.55, 0.58)); STONED = mat("SteinDunkel", (0.4, 0.4, 0.43)); MUD = mat("Matsch", (0.36, 0.25, 0.14))
 WATER = mat("Water", (0.3, 0.6, 0.85), 0.0, 0.1); GRASS = mat("Gras", (0.35, 0.6, 0.25)); SAND = mat("Sand", (0.85, 0.75, 0.52))
 KUPF = mat("Kupfer", (0.92, 0.5, 0.22), 0.5, 0.4); EIS = mat("Eisenerz", (0.62, 0.38, 0.3), 0.4, 0.5)
-GLUT = mat("Glut", (1.0, 0.45, 0.1), 0.0, 0.5, emit=(1.0, 0.35, 0.05)); KRIS = mat("Kristall", (0.45, 0.9, 1.0), 0.1, 0.1, emit=(0.3, 0.8, 1.0))
+GLUT = mat("Glut", (1.0, 0.36, 0.06), 0.0, 0.5, emit=(0.32, 0.06, 0.0)); KRIS = mat("Kristall", (0.2, 0.68, 0.95), 0.1, 0.3, emit=(0.0, 0.1, 0.2))  # schwach: sonst nur weiße Klumpen
 BLUE = mat("Blau", (0.25, 0.45, 0.8)); GREEN = mat("Gruen", (0.3, 0.65, 0.3)); YEL = mat("Gelb", (0.95, 0.8, 0.2))
 out = []
 

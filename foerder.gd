@@ -121,7 +121,7 @@ func band_pruefen(a: Vector3, b: Vector3) -> String:
 	a = main._flat(a)
 	b = main._flat(b)
 	var len := a.distance_to(b)
-	if len < 1.5:
+	if not is_finite(len) or len < 1.5:
 		return "Zieh das Band länger"
 	if len > MAX_LEN:
 		return "Höchstens %d m am Stück (klick zwischendurch)" % int(MAX_LEN)
@@ -233,7 +233,7 @@ func band_neu(id: int, a: Vector3, b: Vector3) -> void:
 	sb.add_child(cs)
 	root.add_child(sb)
 	bd.node = root
-	main.play_sfx("klack", (a + b) * 0.5, -2.0, 0.8)
+	main.play_sfx("hammer", (a + b) * 0.5, -7.0, 0.9)
 	main.chips((a + b) * 0.5 + Vector3(0, 0.8, 0), Color(0.75, 0.55, 0.3), 14)
 
 
@@ -264,7 +264,7 @@ func band_weg(id: int) -> void:
 	baender.erase(id)
 	if bd.node:
 		main.chips((bd.a + bd.b) * 0.5 + Vector3(0, 0.8, 0), Color(0.75, 0.55, 0.3), 14)
-		main.play_sfx("pop", (bd.a + bd.b) * 0.5, 0.0, 0.7)
+		main.play_sfx("knack", (bd.a + bd.b) * 0.5, 2.0, 0.8)
 		bd.node.queue_free()
 	for v in bd.vis:
 		v.queue_free()
@@ -295,11 +295,11 @@ func bau_klick(p: Vector3) -> void:
 	if start == Vector3.INF:
 		start = e
 		main.notify_local("Fließband: jetzt das Ende anklicken. Rechtsklick bricht ab.")
-		main.play_sfx("klack", e, -6.0, 1.3)
+		main.play_sfx("hammer", e, -11.0, 1.2)
 		return
 	req_band.rpc_id(1, start, e)
 	main.local_player.hammer_t = 0.35
-	main.play_sfx("klack", e, -2.0, randf_range(0.9, 1.1))
+	main.play_sfx("hammer", e, -7.0, randf_range(0.9, 1.1))
 	start = e  # gleich weiterziehen
 
 

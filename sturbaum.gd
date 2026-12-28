@@ -14,7 +14,7 @@ const FALL := 5.2            # so lange fällt er
 const SAUER := 200.0         # ohne Treffer schläft er wieder ein
 const STREICHE := {"flext": 3.0, "weicht": 1.5, "faengt": 2.9, "gaehnt": 2.6}
 const LUFT := ["flext", "weicht", "faengt"]  # dabei prallt alles ab
-const NASE := "knubbel"
+const NASE := "trank_kraft"  # steckt in seiner Nase
 const HUEFTE := [-0.62, 0.25, -1.9]  # Arm-Haltung: Schulter hoch, Schulter vor, Ellbogen
 const STIRN := [0.9, 0.5, 1.85]
 
@@ -216,7 +216,7 @@ func faellt(idx: int, dir: Vector3) -> void:
 		get_tree().create_timer(FALL).timeout.connect(func():
 			if main.in_game:
 				main._server_spawn_drop(ort, NASE, 0)
-				main._send_team(0, "Der sture Baum ist gefallen. Beleidigt! Seine Knubbelnase liegt noch da."))
+				main._send_team(0, "Der sture Baum ist gefallen. Beleidigt! In seiner Nase steckte ein Kraft-Trank."))
 	if headless:
 		return
 	_stimme("st_hmpf", 0.15)

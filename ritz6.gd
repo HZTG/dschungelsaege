@@ -55,7 +55,7 @@ func prompt_text(idx: int) -> String:
 	if e == null:
 		return "[E] Deinen Namen in die Rinde ritzen (Holzgeld x2)"
 	var n := namen(e).size()
-	return "[E] Deinen Namen zu %s dazuritzen: Herz-Ritzung, Holzgeld x%s" % [" & ".join(namen(e)), str(MULT[mini(n + 1, MAX_NAMEN)]).replace(".", ",")]
+	return "[E] Deinen Namen zu %s dazuritzen: Herz-Ritzung, Holzgeld x%s" % [" & ".join(namen(e)), main.SPRACHE.komma(str(MULT[mini(n + 1, MAX_NAMEN)]))]
 
 
 ## Ritzung an Baum oder Stumpf: Name(n), ab zwei Namen in einem Herz
@@ -94,7 +94,7 @@ func dazu(s: int, idx: int) -> Array:
 		return []
 	e.append(wer)
 	rz[str(idx)] = e
-	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herz-Baum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), str(MULT[namen(e).size()]).replace(".", ",")])
+	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herz-Baum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), main.SPRACHE.komma(str(MULT[namen(e).size()]))])
 	return e
 
 
@@ -179,7 +179,6 @@ func bauen() -> void:
 		hz.scale = Vector3.ONE * 0.35
 		hz.visible = false
 		pl.add_child(hz)
-		pl.visible = false
 		plaketten.append([pl, l, hz])
 	_platz()
 
@@ -213,8 +212,16 @@ func _process(delta: float) -> void:
 		for i in PLAKETTEN:
 			var p: Array = plaketten[i]
 			var k := sa.size() - 1 - i
-			(p[0] as Node3D).visible = k >= 0
-			if k >= 0:
+			(p[0] as MeshInstance3D).material_override = null if k >= 0 else main.funktionen.umriss()
+			(p[1] as Label3D).modulate = Color(0.22, 0.12, 0.05) if k >= 0 else Color(0.85, 0.75, 0.6)
+			if k < 0:
+				(p[1] as Label3D).text = ["Ritze deinen Namen\nin einen Baum.", "Ritze mit einem Freund\nin denselben Baum.", "Hier ist Platz für\neine Erinnerung."][mini(2, i - sa.size())]
+				(p[1] as Label3D).font_size = 44
+				(p[1] as Label3D).pixel_size = 0.0021 * minf(0.9, 330.0 / main.font_bold.get_multiline_string_size(tr(p[1].text), HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x)
+				(p[2] as Node3D).visible = false
+			else:
+				(p[1] as Label3D).font_size = 22
+				(p[1] as Label3D).pixel_size = 0.0021
 				var e: Array = sa[k]
 				(p[1] as Label3D).text = "%s\nZone %d · %s" % [" + ".join(e[0]), int(e[1]), str(e[2]).substr(5)]
 				(p[2] as Node3D).visible = (e[0] as Array).size() >= 2

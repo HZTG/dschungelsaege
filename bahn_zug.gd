@@ -121,7 +121,6 @@ func bauen() -> void:
 	lampe.light_energy = 5.0
 	lampe.position = Vector3(0, 2.74, -2.4)
 	wagen[0].add_child(lampe)
-	_klaenge()
 
 
 ## Dicke, eckige Wolken
@@ -166,35 +165,6 @@ func _wolken(pos: Vector3, menge: int, zeit: float, gross: float, c: Color) -> C
 	p.set_meta("perf", true)
 	wagen[0].add_child(p)
 	return p
-
-
-func _klaenge() -> void:
-	var rate := 22050
-	var a := PackedFloat32Array()
-	a.resize(int(rate * 0.16))
-	var tief := 0.0
-	for i in a.size():
-		var t := float(i) / rate
-		tief = lerpf(tief, randf_range(-1.0, 1.0), 0.22)
-		a[i] = tief * minf(1.0, t * 90.0) * exp(-t * 19.0) * 1.3
-	main.sfx["bahn_puff"] = main._wav(a, rate)
-	var z := PackedFloat32Array()
-	z.resize(int(rate * 1.1))
-	for i in z.size():
-		var t := float(i) / rate
-		z[i] = randf_range(-1.0, 1.0) * minf(1.0, t * 12.0) * exp(-t * 3.2) * 0.35
-	main.sfx["bahn_zisch"] = main._wav(z, rate)
-	var w := PackedFloat32Array()
-	w.resize(int(rate * 1.15))
-	for i in w.size():  # drei Pfeifen zusammen, rutschen beim Anblasen hoch
-		var t := float(i) / rate
-		var env := minf(1.0, t * 14.0) * minf(1.0, (1.15 - t) * 6.0) * (0.72 if t > 0.32 and t < 0.4 else 1.0)
-		var f := 1.0 - 0.06 * exp(-t * 16.0)
-		var y := 0.0
-		for g in [466.2, 587.3, 698.5]:
-			y += sin(TAU * g * f * t + 0.25 * sin(TAU * 5.0 * t)) * 0.2 + sin(TAU * g * 2.0 * f * t) * 0.05
-		w[i] = (y + randf_range(-0.05, 0.05)) * env * 0.8
-	main.sfx["bahn_pfiff"] = main._wav(w, rate)
 
 
 ## Ohne Strecke kein Zug: auch keine unsichtbaren Kisten im Wald
@@ -300,7 +270,7 @@ func kohle(platz := -1) -> void:
 	schaufel_t = 0.0
 	schaufel_x = [-0.15, -0.2, 0.2][platz] if platz >= 0 else 0.1
 	schaufler = platz
-	main.play_sfx("klack", wagen[1].global_position + Vector3(0, 1.5, 0), -10.0, 0.6)
+	main.play_sfx("stein", wagen[1].global_position + Vector3(0, 1.5, 0), -15.0, 0.9)
 	await get_tree().create_timer(0.55).timeout
 	main.chips(wagen[0].to_global(OFEN), Color(0.12, 0.12, 0.14), 6)
 	main.play_sfx("bahn_puff", wagen[0].to_global(OFEN), 0.0, 0.55)

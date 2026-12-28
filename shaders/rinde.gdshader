@@ -9,6 +9,7 @@ uniform sampler2DArray rinden : source_color, filter_nearest_mipmap, repeat_enab
 uniform int mob_fade = 0;      // Handy: 2 = Ansicht von oben: Stämme enden über der Figur (wie laub.gdshader)
 const float MOB_WEIT = 15.0;
 uniform float tag = 1.0;       // 0 Nacht .. 1 Tag
+uniform float ringlicht = 0.0; // Update 214: großer Vollmond, die Jahresringe leuchten (ringnacht.gd)
 
 const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
 
@@ -18,16 +19,24 @@ uniform mat4 ruhe;
 uniform float schnitt = 0.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
+#include "res://shaders/sturm.gdshaderinc"
 varying vec3 kp;   // Kerbe: Punkt in Metern, +x zeigt zum Hackenden, y = Höhe über dem Boden
 varying vec3 kv;   // Kerbe: Blickrichtung im selben Raum
-varying float kh;  // Höhe der Kerbe = spätere Stumpfhöhe
+#ifdef HANDY  // Runde 202: wie laub.gdshader
+varying float stufe_h;
+varying flat vec3 ton;
+#define JE_BAUM flat
+#else
+#define JE_BAUM
+#endif
+varying JE_BAUM float kh;  // Höhe der Kerbe = spätere Stumpfhöhe
 
 varying vec3 lpos;
 varying vec3 lnrm;
-varying vec4 cust;
-varying float tseed; // jeder Stamm leicht anders getönt
+varying JE_BAUM vec4 cust;
+varying JE_BAUM float tseed; // jeder Stamm leicht anders getönt
 varying float gh;    // Höhe über dem Stammfuß in Metern
-varying float rad;   // Stammradius in Metern
+varying JE_BAUM float rad;   // Stammradius in Metern
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -72,18 +81,26 @@ void vertex() {
 	gh = (VERTEX.y + 0.5) * length(lage[1].xyz);
 	rad = length(lage[0].xyz);
 	cust = INSTANCE_CUSTOM;
+#ifdef HANDY
+	stufe_h = max(0.0, log2(length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * 32.0 / (VIEWPORT_SIZE.y * PROJECTION_MATRIX[1][1])));
+	ton = vec3(0.9 + 0.2 * tseed, 0.92 + 0.14 * fract(tseed * 5.7), 0.9 + 0.16 * fract(tseed * 9.1));
+#endif
 	float ka = (cust.g - 0.02) / 0.46 * TAU - PI;
 	vec2 kr = vec2(cos(ka), sin(ka));
 	kp = vec3(dot(VERTEX.xz * gr.xz, kr), (VERTEX.y + 0.5) * gr.y, dot(VERTEX.xz * gr.xz, vec2(-kr.y, kr.x)));
 	vec3 bl = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
 	vec3 bm = vec3(dot(bl, MODEL_MATRIX[0].xyz) / gr.x, dot(bl, MODEL_MATRIX[1].xyz) / gr.y, dot(bl, MODEL_MATRIX[2].xyz) / gr.z);
 	kv = vec3(dot(bm.xz, kr), bm.y, dot(bm.xz, vec2(-kr.y, kr.x)));
-	if (tanz > 0.001 && !faellt) {
-		VERTEX += inverse(mat3(MODEL_MATRIX)) * tanz_weg((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xz);
+	if ((tanz > 0.001 && !faellt) || sturm.z > 0.001) {
+		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 weg = sturm_weg(wp, TIME);
+		if (tanz > 0.001 && !faellt) { weg += tanz_weg(wp, MODEL_MATRIX[3].xz); }
+		VERTEX += (abs(determinant(mat3(MODEL_MATRIX))) > 1e-6 ? inverse(mat3(MODEL_MATRIX)) : mat3(0.0)) * weg;
 	}
 }
 
 void fragment() {
+#ifndef FERN  // wie laub.gdshader
 	if (mob_fade == 2) {
 		vec3 wo = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 fig = INV_VIEW_MATRIX[3].xyz - INV_VIEW_MATRIX[2].xyz * MOB_WEIT;
@@ -92,6 +109,7 @@ void fragment() {
 			discard;
 		}
 	}
+#endif
 	int art = int(round(cust.r * 16.0));
 	float q = length(lpos.xz);
 	float ang = atan(lpos.z, lpos.x);
@@ -101,7 +119,11 @@ void fragment() {
 		u = q * rad / KACHEL;                        // Seitenflächen der Wurzeln
 	}
 	vec2 uv = vec2(u + tseed * 3.0, -gh / KACHEL + tseed * 7.0);
+#ifdef HANDY
+	float stufe = stufe_h;
+#else
 	float stufe = max(0.0, log2(length(VERTEX) * 32.0 / (VIEWPORT_SIZE.y * PROJECTION_MATRIX[1][1])));
+#endif
 	vec4 t = textureLod(rinden, vec3(uv, float(art)), stufe);
 	vec3 col = COLOR.rgb * t.rgb;
 	vec3 emit = vec3(0.0);
@@ -116,12 +138,20 @@ void fragment() {
 	}
 	vec2 px = floor(uv * 64.0);
 	if (cust.a > 0.0 && cust.g < 0.5) {      // Moos: weiche Flecken mit Pixelkante, unten dicht, auf der Schattenseite höher
-		float fl = noise(px / 9.0) * 0.62 + noise(px / 3.5) * 0.38;
 		float hoch = 1.0 - gh / (1.6 + 2.2 * tseed + 1.2 * cos(ang - 2.2));
-		float m = step(0.72 - 0.62 * clamp(hoch, 0.0, 1.0) * cust.a, fl) * step(0.0, hoch);
-		vec3 moos = mix(vec3(0.13, 0.24, 0.07), vec3(0.34, 0.5, 0.14), floor(noise(px / 2.2) * 4.0) / 3.0);
-		col = mix(col, moos, m);
-		emit *= 1.0 - m;
+		if (hoch >= 0.0) {  // weiter oben wächst nie Moos: das teure Rauschen sparen
+#ifdef HANDY
+			float fl = noise(px / 7.0) * 0.7 + hash(floor(px / 3.0)) * 0.3;
+			float hell = hash(floor(px / 2.0) + 5.0) * 0.7 + 0.15;
+#else
+			float fl = noise(px / 9.0) * 0.62 + noise(px / 3.5) * 0.38;
+			float hell = noise(px / 2.2);
+#endif
+			float m = step(0.72 - 0.62 * clamp(hoch, 0.0, 1.0) * cust.a, fl);
+			vec3 moos = mix(vec3(0.13, 0.24, 0.07), vec3(0.34, 0.5, 0.14), floor(hell * 4.0) / 3.0);
+			col = mix(col, moos, m);
+			emit *= 1.0 - m;
+		}
 	}
 	if (cust.g > 0.5 && lnrm.y > 0.6) {   // Schnittfläche: Jahresringe
 		float d = q * (1.0 + 0.05 * sin(ang * 3.0 + tseed * 6.0));
@@ -138,6 +168,11 @@ void fragment() {
 		}
 		col = mix(h, COLOR.rgb * 0.7, step(0.7, d));
 		emit = vec3(0.0);
+		if (ringlicht > 0.0 && d < 0.7) {  // jeder zweite Ring leuchtet, dazu läuft eine Welle von innen nach außen
+			col *= 1.0 - 0.6 * ringlicht;  // das Holz tritt zurück, dann leuchten die Ringe auch neben einer Fackel
+			float welle = fract(d * 1.4 - TIME * 0.3 + tseed);
+			emit = mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.92, 0.6), welle) * (step(0.4, fract(r * 0.34)) * (0.5 + 1.6 * welle * welle * welle) + 0.12) * ringlicht;
+		}
 	}
 	// Kerbe: echter Keil im Stamm, zeigt zum Hackenden und wird mit jedem Schlag tiefer. Der Blickstrahl läuft
 	// bis zur oberen oder unteren Schnittfläche, dadurch hat sie Tiefe ohne zusätzliche Dreiecke.
@@ -173,10 +208,14 @@ void fragment() {
 		col = vec3(0.86, 0.68, 0.45);
 	}
 	if (cust.g < 0.5 && !kerbe) {
+#ifdef HANDY
+		col *= ton;
+#else
 		col *= vec3(0.9 + 0.2 * tseed, 0.92 + 0.14 * fract(tseed * 5.7), 0.9 + 0.16 * fract(tseed * 9.1));
+#endif
 		col *= mix(0.7, 1.0, clamp(gh / 1.4, 0.0, 1.0));  // Bodenschatten am Stammfuß
 	}
-	col = aus_holz(col, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, vec3(0.0));
+	if (holzwelt.w > 0.0) { col = aus_holz(col, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, vec3(0.0)); }
 	ALBEDO = col;
 	EMISSION = emit + col * mix(0.07, 0.2, tag);  // etwas Eigenlicht: Rinde bleibt im Schatten lesbar
 }

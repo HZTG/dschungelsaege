@@ -48,24 +48,74 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	mi.mesh = main.glb_mesh(HANDS, "HandGriff" if griff else "HandOffen")
 	mi.visible = false
 	parent.add_child(mi)
+	_faerbbar(mi)
+	if main.mobile:  # die Hand ist dort weiter weg vom Auge: der Ärmel muss bis aus dem Bild reichen
+		var arm := MeshInstance3D.new()
+		arm.mesh = _aermel(mi.mesh)
+		mi.mesh = _ohne_aermel(mi.mesh)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(arm)
+		_faerbbar(mi)
+		_faerbbar(arm)
 	return mi
 
 
-func _ready() -> void:
-	if main and not main.sfx.has("biss"):  # look.gd spielt "biss" schon lange, den Klang gab es aber nie
-		main.sfx["biss"] = main._wav(_crunch(22050), 22050)
+# ---------------------------------------------------------------- Runde 218: Haut, Ärmel und Handschuh wie bei der eigenen Figur
+
+const BAU := preload("res://figurbau.gd")
+var stoffe := {}   # Name -> eigener Stoff, alle Hände teilen ihn
 
 
-func _crunch(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.16))
-	var lp := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var n := randf_range(-1.0, 1.0) * (1.0 if randf() < 0.3 else 0.25)
-		lp = lerpf(lp, n, 0.45)
-		s[i] = lp * exp(-t * 26.0) * 0.9
-	return s
+func _faerbbar(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var sm := mi.mesh.surface_get_material(i) as BaseMaterial3D
+		if sm == null:
+			continue
+		if not stoffe.has(sm.resource_name):
+			stoffe[sm.resource_name] = sm.duplicate()
+		mi.set_surface_override_material(i, stoffe[sm.resource_name])
+
+
+## look._apply ruft das, wenn sich mein Aussehen ändert
+func faerben(p: Node) -> void:
+	var f := BAU.armfarben(p.aussehen)
+	for z in [["Plaid", f[0]], ["PlaidDark", f[1]], ["Skin", f[2]], ["Nail", f[2].lightened(0.2)], ["ArmHair", f[3]]]:
+		if stoffe.has(z[0]):
+			stoffe[z[0]].albedo_color = z[1]
+
+
+var aermel: ArrayMesh
+func _aermel(hand: Mesh) -> ArrayMesh:
+	if aermel == null:
+		aermel = ArrayMesh.new()
+		for i in 2:  # Plaid und PlaidDark, die ersten beiden Farben der Hand
+			var st := SurfaceTool.new()
+			for k in [0.0, 1.0, 2.0]:
+				st.append_from(hand, i, Transform3D(Basis.from_scale(Vector3(1.0 - 0.14 * k, 1.0 - 0.14 * k, 1.0)), Vector3(0, 0, k)))
+			st.set_material(hand.surface_get_material(i))
+			st.commit(aermel)
+	return aermel
+
+
+var nackt := {}  # Hand -> dieselbe ohne Ärmel
+func _ohne_aermel(hand: Mesh) -> ArrayMesh:
+	if not nackt.has(hand):
+		var am := ArrayMesh.new()
+		for i in range(2, hand.get_surface_count()):
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, hand.surface_get_arrays(i))
+			am.surface_set_material(i - 2, hand.surface_get_material(i))
+		nackt[hand] = am
+	return nackt[hand]
+
+
+## Handy: Der Ellbogen bleibt unten aus dem Bild (Ort vor der Kamera). Sonst liegt der Arm quer unter den Knöpfen
+func ellbogen(hand: Node3D, ort: Vector3) -> void:
+	if not main.mobile:
+		return
+	var knick := Vector3(0, 0.05, 0.5)  # Ende vom nackten Unterarm
+	var hin: Vector3 = (hand.global_transform.affine_inverse() * (main.local_player.cam.global_transform * ort) - knick).normalized()
+	var b := Basis(Quaternion(Vector3.BACK, hin))
+	(hand.get_child(0) as Node3D).transform = Transform3D(b, knick - b * knick)
 
 
 func _bauen(cam: Camera3D) -> void:
@@ -80,6 +130,7 @@ func _bauen(cam: Camera3D) -> void:
 	rig.add_child(frucht)
 	var gold: StandardMaterial3D = main._mat(Color(1.0, 0.8, 0.25))
 	gold.metallic = 0.8
+	main.metall_handy(gold)
 	for i in 4:
 		var m := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -180,6 +231,8 @@ func essen(item: String) -> void:
 ## Host -> Käufer: Münzen aus der Hand geben, Ware nehmen
 @rpc("authority", "call_local", "reliable")
 func kauf(_kind: String) -> void:
+	if main.touch:
+		main.touch.spueren("kauf")
 	if headless or (main.schmiede2 and main.schmiede2.aktiv()):
 		return
 	var cam := _ego()
@@ -332,6 +385,8 @@ func _zeige(mi: MeshInstance3D, pos: Vector3, b: Basis) -> void:
 	mi.visible = true
 	mi.position = pos
 	mi.basis = b
+	for arm in mi.get_children():  # wieder gerade, falls der Ellbogen vorher geknickt war
+		arm.transform = Transform3D.IDENTITY
 
 
 ## Faust mit Daumen nach oben (Griff um einen senkrechten Stiel); roll < 0 kippt nach innen
@@ -416,7 +471,8 @@ func _tragen(bob: float) -> void:
 			var tief := clampf(int(main.carry.get(me, 0)) / 10.0, 0.0, 1.0) * 0.04
 			var zs: PackedByteArray = main.carry_z.get(me, PackedByteArray())
 			var dreh := Basis.from_euler(Vector3(0.16, -0.14, 0.0))
-			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42)
+			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42) + (Vector3(0.13, 0, -0.2) if main.mobile else Vector3.ZERO)  # am Handy nicht unter dem Joystick
 			_zeige(stamm, p, dreh * Basis.from_euler(Vector3(-PI / 2, 0.0, 0.0)) * Basis.from_scale(Vector3(0.34, 0.62, 0.34)))
 			stamm.material_override = main.guete.mat(zs[0] if zs.size() > 0 and zs[0] > 0 else main.unlocked_zone, main.guete.q_von(me, 0))
 			_zeige(l_offen, p + dreh * Vector3(-0.02, 0.1, -0.24), dreh * hand_basis(Basis.from_euler(Vector3(0.0, -0.5, -0.4)), true))
+			ellbogen(l_offen, Vector3(-0.5, -1.1, -0.75))

@@ -14,9 +14,11 @@ const DAUER := 20.0
 const BRUMM := 2.0          # so lange nach dem Fällen stapft Opa los (erst muss der Baum liegen)
 const GABE := 5.2           # Sekunden, bis die Axt den Besitzer wechselt
 const OPA_WEG := 11.0       # Opa ist wieder im Wald verschwunden
+const AFFE_AB := 60.0       # Sekunden nach Lumis ersten Schritten: der erste Affe schleicht sich an
+const AFFE_WEIT := 13.0
 const ZELT_ORT := Vector3(-7.4, 0, -6.0)      # vom Lagerfeuer aus, hinter Opas Baumstamm
 const MEISTER_ORT := Vector3(-4.9, 0, -7.0)
-const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [6.0, "Guck nicht so."]]
+const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [5.7, "Guck nicht so."], [6.6, "Hmpf. Verwackelt."]]
 const FILM_TEXT := [[0.6, "Opa: Die Axt und ich, wir haben alles gefällt."], [6.2, "Opa: Alles. Nur den da hinten nicht."],
 	[11.0, "Opa: Tja. Jetzt bist du dran."], [15.5, "Opa: Fang klein an. Und jammer nicht."]]
 
@@ -35,6 +37,7 @@ var werte := {}             # Zeile -> Label
 var opa := {}
 var opa_frei := 0           # Host: ab dann (ms) hat Opa Zeit für den nächsten Spieler
 var gang := {}              # Opa bringt die Axt: {t, peer, von, y, film}
+var affe_t := AFFE_AB
 var riese: Node3D
 var lager: Node3D
 var meister := {}
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 1.0
 		_lager()
+		_erster_affe()
 		if phase == "figur":  # die Büsche laden manchmal erst nach und nach
 			_busch_weg(main.local_player.global_position, 3.2)
 		if phase == "" and (neu or _gast_neu()):
@@ -94,6 +98,31 @@ func req_da() -> void:
 	if not pn in _da():
 		main.prog.anfang.da.append(pn)
 		main.sync_prog.rpc(main.prog)
+
+
+## Neue Welt: Sonst hängt es vom Zufall ab, ob man in der ersten Stunde überhaupt einen Affen trifft. Der erste kommt von hinten,
+## klaut ein Holz und kichert (alles Weitere macht main._monkey_step). Klappt es nicht, versucht er es nach einer Minute wieder.
+func _erster_affe() -> void:
+	var a: Dictionary = main.prog.get("anfang", {})
+	var nest: Node = main.draussen.spaet.nest
+	var zweiter: bool = a.get("affe", false) and nest.sucht()  # Zone 1, Minute 16: der Dieb, der zu seinem Nest läuft
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or main.anfangs_ruhe() or phase != "" or not main.tutor.fertig():
+		return
+	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
+		a["affe"] = true
+		return
+	affe_t -= 1.0
+	var lp = main.local_player
+	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 or zweiter and not nest.erreichbar(lp.global_position) \
+			or main.funktionen.affenbande.mag_ruhe(main._my_id()):
+		return
+	affe_t = AFFE_AB * (3.0 if zweiter else 1.0)
+	var frei: Array = main.monkeys.filter(func(m): return m.zone == 1 and m.state == "wander")
+	if frei.is_empty():
+		return
+	var m: Dictionary = frei[0]
+	m.pos = main._flat(lp.global_position + Basis(Vector3.UP, lp.yaw) * Vector3(0, 0, AFFE_WEIT))
+	m.merge({"state": "chase", "victim": main._my_id(), "fern": false}, true)
 
 
 func _beginnen() -> void:
@@ -206,48 +235,61 @@ func _busch_weg(p: Vector3, r: float) -> void:
 # ================================================================ Eigener Holzfäller
 
 func _zeilen() -> Array:
-	return ["Hemd und Bart", "Hut", "Handschuhe", "Tattoo", "Gürtel"]
+	return ["Hemd und Bart", "Körper", "Hautfarbe", "Augen", "Hose", "Hut"]
 
 
-## [Auswahl als [Text, Wert]] je Zeile, nur was schon frei ist
+## [Auswahl als [Text, Werte für look.req_aussehen]] je Zeile, nur was schon frei ist. Zeile 0 ist das Start-Aussehen (main.SKINS)
 func _auswahl(z: int) -> Array:
 	var l: Node = main.look
 	match z:
 		0:
 			return range(main.SKINS.size()).map(func(i): return [main.SKINS[i].name, i])
 		1:
-			return [["Wollmütze", -1]] + range(l.HUETE.size()).filter(func(i): return l.hut_frei(i)).map(func(i): return [l.HUETE[i], i])
+			return l.L.KOERPER.map(func(k): return [k[0], {"kg": k[1], "kb": k[2], "ks": k[3], "kl": k[4]}])
 		2:
-			return [["Keine", -1]] + range(l.HAND.size()).filter(func(i): return l.hand_frei(i)).map(func(i): return [l.HAND[i][0], i])
+			return range(l.L.HAUT.size()).map(func(i): return [l.L.HAUT[i][0], {"hf": i}])
 		3:
-			return [["Kein Tattoo", ""]] + l.TATTOOS.keys().map(func(k): return [k, k])
-	return range(l.GURT.size()).map(func(i): return [l.GURT[i][0], i])
+			return range(l.L.GESICHT.au.size()).map(func(i): return [l.L.GESICHT.au[i], {"au": i}])
+		4:
+			return range(l.L.STUECKE.ho.size()).filter(func(i): return l.stueck_frei(main.my_name, "ho", i)).map(func(i): return [l.L.STUECKE.ho[i][0], {"ho": i}])
+	return [["Wollmütze", {"hut": -1}], ["Ohne Hut", {"hut": -2}]] + range(l.HUETE.size()).filter(func(i): return l.hut_frei(i)).map(func(i): return [l.HUETE[i], {"hut": i}])
 
 
+## Welche Auswahl gerade gilt, -1 = etwas Eigenes (nach dem Würfeln)
 func _jetzt(z: int) -> int:
-	var d: Dictionary = main.look.data(main.my_name)
-	var wert: Variant = [main.my_skin, int(d.get("hut", -1)), int(d.get("hand", -1)), str(d.get("tat", "")), int(d.get("gurt", 0))][z]
-	return maxi(0, _auswahl(z).find_custom(func(e): return e[1] == wert))
+	if z == 0:
+		return main.my_skin
+	return _auswahl(z).find_custom(func(e): return e[1].keys().all(func(k): return main.look.fenster.wert(k) == e[1][k]))
 
 
 func _waehle(z: int, i: int) -> void:
 	var a := _auswahl(z)
 	var e: Array = a[posmod(i, a.size())]
-	var lp = main.local_player
 	if z == 0:
 		main.my_skin = e[1]
 		main.skin_pick.selected = e[1]
 		main.cfg.skin = e[1]
-		lp._apply_skin(e[1])
+		main.local_player._apply_skin(e[1])
 	else:
-		main.look.req_look.rpc_id(1, ["", "hut", "hand", "tat", "gurt"][z], e[1])
+		main.look.req_aussehen.rpc_id(1, e[1])
 	(werte[z] as Label).text = e[0]
 
 
 func _wuerfeln() -> void:
-	for z in 5:
-		_waehle(z, randi() % _auswahl(z).size())
-	main.play_sfx("klack", null, -6.0, 1.2)
+	_waehle(0, randi() % main.SKINS.size())
+	main.look.req_aussehen.rpc_id(1, main.look.fenster.zufall())
+	main.play_sfx("wuerfel", null, -8.0, 1.0)
+
+
+## Das Aussehen ist da (look.look_fx): Namen an den Pfeilen auffrischen
+func look_da() -> void:
+	for z in werte:
+		_text(z)
+
+
+func _text(z: int) -> void:
+	var j := _jetzt(z)
+	(werte[z] as Label).text = _auswahl(z)[j][0] if j >= 0 else "Bunt gemischt"
 
 
 ## Zwei kommen in derselben Sekunde und suchen sich denselben Baum aus: der mit der größeren Nummer sucht neu.
@@ -293,7 +335,7 @@ func _figur_auf() -> void:
 	var kopf: Label = main._lbl(v, 34, Color(1, 0.85, 0.4))
 	kopf.text = "Das bist du!"
 	kopf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for z in 5:
+	for z in _zeilen().size():
 		var t: Label = main._lbl(v, 18, Color(0.93, 0.9, 0.8))
 		t.text = _zeilen()[z]
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -306,7 +348,7 @@ func _figur_auf() -> void:
 		w.custom_minimum_size.x = 270
 		werte[z] = w
 		_knopf(r, "▶", 26, Vector2(64, 50), func(): _waehle(z, _jetzt(z) + 1))
-		w.text = _auswahl(z)[_jetzt(z)][0]
+		_text(z)
 	var u2 := HBoxContainer.new()
 	u2.add_theme_constant_override("separation", 12)
 	v.add_child(u2)
@@ -339,7 +381,7 @@ func _brett_groesse() -> void:
 	brett.size = m
 	var s := minf(g.y / 720.0, (g.y - 24.0) / m.y)
 	brett.scale = Vector2.ONE * s
-	brett.position = Vector2(g.x - m.x * s - g.x * 0.05, (g.y - m.y * s) * 0.5)
+	brett.position = Vector2(g.x - m.x * s - g.x * 0.05 + main.ui_root.offset_right, (g.y - m.y * s) * 0.5)
 
 
 ## Esc oder Eingabe: so nehmen, wie es ist
@@ -355,7 +397,7 @@ func _input(event: InputEvent) -> void:
 func _figur_zu() -> void:
 	if phase != "figur":
 		return
-	main._save_settings()
+	main.look.zuletzt()   # speichert auch die Einstellungen
 	schicht.queue_free()
 	schicht = null
 	werte.clear()
@@ -398,7 +440,7 @@ func _film() -> void:
 				main.film.sagen(z[1])
 		var zeigt := smoothstep(6.2, 7.2, t)
 		(opa.n as Node3D).rotation.y = lerp_angle(atan2(u.x, u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
-		_opa_arm(lerpf(1.15 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(-1.15, -1.55, zeigt))
+		_opa_arm(lerpf(1.05 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(0.05, -0.25, zeigt), 0.4)
 		(opa.kopf as Node3D).rotation.x = lerpf(-0.3, 0.1, smoothstep(2.5, 4.0, t))
 	main.film.szene(DAUER, hin, "", "", 99.0, tick, _film_aus)
 
@@ -406,28 +448,26 @@ func _film() -> void:
 func _film_aus() -> void:
 	phase = ""
 	riese.queue_free()
+	main.draussen.wald.ferne.film = false
 	_busch_weg(main.local_player.global_position, 3.2)
 	_opa_weg()
 	main.tutor.shown = -1
 
 
-## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, doppelt so groß und näher
+## Der Mega-Baum steht 1,4 Kilometer weg: hier steht für den Film derselbe Baum wie später am Horizont, nur näher
 func _mega_bild() -> Node3D:
-	var n := Node3D.new()
+	var n: MeshInstance3D = main.draussen.wald.ferne.bild()
 	main.add_child(n)
-	for t in main.specials[0].pivot.get_children():
-		if t is MeshInstance3D:
-			var k := MeshInstance3D.new()
-			k.mesh = t.mesh
-			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			n.add_child(k)
-			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
-			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y > 30.0 else Color(0.42, 0.36, 0.3)
-			fern.disable_fog = true
-			k.material_override = fern
-			k.transform = t.transform
-	n.scale = Vector3.ONE * 2.2
-	n.position.y = -6.0
+	var m: ShaderMaterial = n.material_override
+	m.set_shader_parameter("luft", main.env_res.fog_light_color)
+	m.set_shader_parameter("tag", main.licht_hell)
+	m.set_shader_parameter("dunst", 0.12)
+	m.set_shader_parameter("wolken", 0.0)
+	m.set_shader_parameter("fuss", 0.75)
+	n.scale = Vector3.ONE * 0.72
+	n.position.y = -4.0
+	n.rotation.y = main.specials[0].node.global_rotation.y
+	main.draussen.wald.ferne.film = true
 	return n
 
 
@@ -469,9 +509,15 @@ func _opa_hand(arm: String) -> void:
 	(opa.axt as Node3D).reparent(opa[arm], false)
 
 
-func _opa_arm(arm: float, axt: float) -> void:
+## griff = so viel weiter oben fasst er den Stiel an. Vorgestreckt zeigt die Axt nach vorn, sonst steht sie genau vor seinem Gesicht
+func _opa_arm(arm: float, axt: float, griff := 0.0) -> void:
 	(opa[opa.gib] as Node3D).rotation.x = arm
-	(opa.axt as Node3D).rotation.x = axt
+	var a: Node3D = opa.axt
+	a.rotation.x = axt
+	a.position = opa.hand + Vector3(0, 0, -0.03) - a.basis.y * griff
+
+
+var opa_zu := []  # Host: zu diesen Spielern ist Opa gerade unterwegs
 
 
 ## Host (beute.on_fell): dein erster dicker Baum liegt. Opa bringt seine Axt.
@@ -479,23 +525,23 @@ func dick(sender: int, idx: int) -> void:
 	if main.t_size[idx] != 2:
 		return
 	var d: Dictionary = main.beute.daten(main._pname(sender))
-	if d.get("opa", false):
+	if d.get("opa", false) or sender in opa_zu:
 		return
-	d["opa"] = true
+	opa_zu.append(sender)  # gemerkt wird erst die Übergabe: geht das Spiel vorher zu, kommt er beim nächsten dicken Baum
 	if main.prog.has("anfang"):
 		main.prog.anfang["offen"] = false
 	var warte := maxf(BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
 	opa_frei = Time.get_ticks_msec() + int((warte + OPA_WEG + 1.0) * 1000.0)
 	await get_tree().create_timer(warte).timeout
 	if not main.in_game:
+		opa_zu.erase(sender)
 		return
 	opa_kommt.rpc(sender, main.tree_pos(idx))
 	await get_tree().create_timer(GABE).timeout
-	if not main.in_game:
+	opa_zu.erase(sender)
+	if not main.in_game or main._player(sender) == null:  # inzwischen gegangen: beim nächsten dicken Baum
 		return
-	if main._player(sender) == null:  # inzwischen gegangen: beim nächsten dicken Baum
-		d.erase("opa")
-		return
+	d["opa"] = true
 	main.beute.opas_axt(sender)
 
 
@@ -511,7 +557,7 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	_opa_da(von, 0.0)
 	if not ich:
 		return
-	main.play_sfx("creak", von, -2.0, 0.7)
+	main.play_sfx("tuer", von, -8.0, 1.0)
 	var zu: Vector3 = main._flat(von - pl.global_position).normalized()
 	var mitte: Vector3 = pl.global_position + zu * 0.8 + Vector3(0, 1.15, 0)
 	var ort := _seite(mitte, zu)
@@ -609,7 +655,7 @@ func _opa_tick(delta: float) -> void:
 	var geben := smoothstep(3.7, 4.4, t)
 	(opa.kopf as Node3D).rotation.x = -0.12 + 0.1 * sin(t * 9.0) * float(t < 1.6)
 	if t < GABE:
-		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -1.75, geben))  # die Axt bleibt aufrecht, sonst steckt sie in seinem Bart
+		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -0.4, geben), 0.42 * geben)
 	else:
 		if (opa.axt as Node3D).visible:
 			opa.axt.visible = false
@@ -620,6 +666,12 @@ func _opa_tick(delta: float) -> void:
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
 		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+	if t > 6.5 and pl == main.local_player and not gang.get("bild", false):
+		gang["bild"] = true
+		var k := preload("res://opaknips.gd").new()
+		k.main = main
+		add_child(k)
+		k.los((opa.kopf as Node3D).global_position + zu.normalized() * -0.45 + Vector3(0, 0.1, 0), pl.global_position + Vector3(0, 1.2, 0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
@@ -769,7 +821,8 @@ func selbsttest() -> Array:
 		q.free()
 		lp.global_position = p
 		baum = alt
-	for z in 5:
+	f.append_array(_affe_test())
+	for z in _zeilen().size():
 		if _auswahl(z).size() < 2 or _jetzt(z) >= _auswahl(z).size():
 			f.append("anfang: Auswahl %d" % z)
 	var pn: String = main._pname(main._my_id())
@@ -780,6 +833,58 @@ func selbsttest() -> Array:
 	main.beute.req_zerlegen(int(o.id))
 	if main.beute.finde(pn, int(o.id)).is_empty():
 		f.append("anfang: Opas Axt zerlegt")
+	return f
+
+
+## Der erste Affe kommt genau einmal, und nur wenn man Holz trägt
+func _affe_test() -> Array:
+	var lp = main.local_player
+	var me: int = main._my_id()
+	var alt := [main.prog.get("anfang"), main.unlocked_zone, int(main.cfg.tut), lp.global_position, main.day_time, main.monkeys.map(func(m): return [m.state, m.pos, m.hold, m.victim]), main.carry.get(me, 0), main.prog.get("spielzeit", 0.0)]
+	main.prog["spielzeit"] = 60.0
+	main.prog["anfang"] = {"da": [], "offen": true}
+	main.unlocked_zone = 1
+	main.tutor.setze(999)
+	main.day_time = 0.4
+	lp.global_position = main._polar(1, 1.0, 0.5)
+	for m in main.monkeys:
+		m.merge({"state": "wander", "hold": false}, true)
+	var jagt := func() -> int: return main.monkeys.filter(func(m): return m.state == "chase").size()
+	affe_t = 0.0
+	main.carry[me] = 0
+	_erster_affe()
+	main.carry[me] = 3
+	_erster_affe()  # Runde 201: die ersten zehn Minuten bleibt er weg, der Goldbaum auch
+	var gold: float = main.gold_acc
+	main._specials_tick(0.01)
+	var gold_ruht: bool = main.gold_acc == gold
+	main.prog["spielzeit"] = main.ANFANGS_RUHE
+	main.carry[me] = 0
+	_erster_affe()
+	var ohne: int = jagt.call()
+	main.carry[me] = 3
+	_erster_affe()
+	var mit: int = jagt.call()
+	main.monkeys[0].hold = true
+	_erster_affe()
+	main.monkeys[0].merge({"hold": false, "state": "wander"}, true)
+	affe_t = 0.0
+	_erster_affe()
+	var f := [] if gold_ruht and [ohne, mit, jagt.call()] == [0, 1, 0] else ["anfang: erster Affe %s, Goldbaum ruht %s" % [[ohne, mit, jagt.call()], gold_ruht]]
+	if alt[0] == null:
+		main.prog.erase("anfang")
+	else:
+		main.prog["anfang"] = alt[0]
+	main.unlocked_zone = alt[1]
+	main.cfg.tut = alt[2]
+	lp.global_position = alt[3]
+	main.day_time = alt[4]
+	for i in main.monkeys.size():
+		var a: Array = alt[5][i]
+		main.monkeys[i].merge({"state": a[0], "pos": a[1], "hold": a[2], "victim": a[3]}, true)
+	main.carry[me] = alt[6]
+	main.prog["spielzeit"] = alt[7]
+	affe_t = AFFE_AB
 	return f
 
 
@@ -833,6 +938,13 @@ func posen(sp: Array) -> void:
 			set_process(false)
 			main.film.set_process(false)
 			await get_tree().process_frame])
+	sp.append(["anfang_foto", func():
+		main.film.set_process(true)
+		main.film.beenden()
+		await warte.call(1.0)
+		main.funktionen.fotos.album_oeffnen()
+		main.funktionen.natur.buch.blaettern(1)
+		await warte.call(2.0)])
 	sp.append(["anfang_axt", func():
 		set_process(true)
 		main.film.set_process(true)

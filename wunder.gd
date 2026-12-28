@@ -110,6 +110,7 @@ func req_wecken(z: int, pos: Vector3) -> void:
 		return
 	main.sync_prog.rpc(main.prog)
 	wecken_fx.rpc(z, pos)
+	fk.erfahrung.geben(p.peer_id, "fund")
 	await get_tree().create_timer(5.0).timeout  # erst das Wunder feiern, dann die Axt
 	for pl in main.players_node.get_children():
 		main.beute.geben(pl.peer_id, main.beute.wurf(z, 2), pos, "wunder")

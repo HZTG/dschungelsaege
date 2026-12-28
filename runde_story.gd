@@ -9,10 +9,10 @@ const ORTE := {
 	"zapf2": ["Zapf2", "[E] Koffer gerade rücken", Vector3(0, 1.4, -0.4), Vector3(2.7, 2.2, -0.2), ["Vorsicht! Da ist sein Porzellan drin.", "Das war auch Porzellan. Klang aber wie Socken.", "Hoppla! Waren doch nur Socken. Herr Zapf ist schon vorausgerannt."], "Ich mache Pause. Seit gestern früh. Ich bin eine Schnecke."],
 	"zapf3": ["Zapf3", "[E] An den Füßen ziehen", Vector3(0, 1.6, 0), Vector3(0, 3.0, -0.4), ["Hmpf! Hier drin riecht es nach Fuß. Nach meinem Fuß.", "Fester! Ich bin ein Zapfen und kein Korken!", "Plopp! Danke! Hier war es mir zu eng. Ich suche ein Haus mit Pool."], "Hier wohnt niemand mehr. Es riecht noch nach Fuß."],
 	"zapf4": ["Zapf4", "[E] Klingeln", Vector3(0, 1.4, -1.2), Vector3(-1.2, 3.1, -2.8), ["Moment! Ich suche noch meine Badehose.", "Gefunden! Sie war unter meinem Hut.", "Willkommen in meinem Stiefel! Heute feiern wir. Und morgen auch!"], "Komm ins Wasser! Es ist fast kein Schneckenschleim drin."],
-	"suppe1": ["Suppe1", "[E] Den Löffel herausziehen", Vector3(0, 1.8, 0), Vector3(0, 5.0, -0.3), ["Autsch! Das ist mein Löffel. Er steckt hier seit hundert Jahren.", "Na gut. Er gehört dem Bären Bodo. Aber ich mochte ihn.", "Weg ist er! Bodo braucht ihn für seine Suppe. Folge den Tatzen!"], "Ohne Löffel zieht es hier oben ganz schön rein."],
+	"suppe1": ["Suppe1", "[E] Den Löffel herausziehen", Vector3(0, 1.8, 0), Vector3(0, 3.0, -1.0), ["Autsch! Das ist mein Löffel. Er steckt hier seit hundert Jahren.", "Na gut. Er gehört dem Bären Bodo. Aber ich mochte ihn.", "Weg ist er! Bodo braucht ihn für seine Suppe. Folge den Tatzen!"], "Ohne Löffel zieht es hier oben ganz schön rein."],
 	"suppe2": ["SuppeBeet", "[E] An der Zwiebel ziehen", Vector3(0, 1.0, -0.4), Vector3(0, 3.2, -0.4), ["Nicht ziehen! Ich muss sonst weinen!", "Siehst du? Jetzt weinst du auch. Alle weinen!", "Buhuu! Na gut, ich komme in die Suppe. Da ist es wenigstens warm."], "Schnief. Ich habe hier nur noch mein Taschentuch vergessen."],
 	"suppe3": ["SuppeBeet", "[E] An der Rübe ziehen", Vector3(0, 0.9, -0.3), Vector3(1.0, 3.2, 0.5), ["Finger weg! Die Rübe gehört mir!", "Hau ruck! Ach so, wir ziehen ja in verschiedene Richtungen.", "Plopp! Gut, nimm sie. Aber ich bekomme den ersten Teller!"], "Ich ziehe jetzt an der Luft. Das ist viel leichter."],
-	"suppe4": ["SuppeTopf", "[E] Eine Zutat hineinwerfen", Vector3(0, 1.7, -0.9), Vector3(-2.2, 3.9, 0.6), ["Mein Löffel! Damit rühre ich seit hundert Jahren.", "Die Zwiebel! Jetzt weint sogar der Topf.", "Und die Rübe! Fertig! Schmeckt nach Wald und ein bisschen nach Hase."], "Noch einen Teller? Der dritte schmeckt nach nassem Bären."],
+	"suppe4": ["SuppeTopf", "[E] Eine Zutat hineinwerfen", Vector3(0, 1.7, -0.9), Vector3(-2.2, 3.5, -1.3), ["Mein Löffel! Damit rühre ich seit hundert Jahren.", "Die Zwiebel! Jetzt weint sogar der Topf.", "Und die Rübe! Fertig! Schmeckt nach Wald und ein bisschen nach Hase."], "Noch einen Teller? Der dritte schmeckt nach nassem Bären."],
 	"loch1": ["Loch1", "[E] Am schiefen Brett wackeln", Vector3(0.65, 1.0, 0), Vector3(0.65, 2.7, -0.3), ["Hihi! Hier ist kein Loch. Geh weiter.", "Wirklich nicht! Ich bin ein ganz normales Brett.", "Erwischt! Das Loch ist weggerannt! Seit wann haben Löcher Füße?"], "Hier war ein Loch. Jetzt ist es weg. Ist das jetzt ein neues Loch?"],
 	"loch2": ["Loch2", "[E] Das Loch kitzeln", Vector3(0, 1.75, -1.3), Vector3(0, 3.0, -1.9), ["Hihihi! Nicht am Rand! Da bin ich kitzlig!", "Hör auf! Sonst fällt dir noch was in mich rein!", "Du kriegst mich nicht! Ich bin das schnellste Loch im Wald!"], "Hier sitzt kein Loch mehr. Nur noch ein Baum ohne Loch."],
 	"loch3": ["Loch3", "[E] Den Tisch anheben", Vector3(0, 0.7, -0.4), Vector3(0, 2.4, -0.4), ["Besetzt! Ich esse gerade eine Tasse.", "Die Gabel war auch gut. Der Teller war trocken.", "Na gut, ich gehe! Löcher haben immer Hunger, weißt du?"], "Der Tisch steht wieder gerade. Unter ihm fehlt nichts. Nicht einmal das Nichts."],
@@ -253,7 +253,7 @@ func _weg(k: Node3D) -> void:
 func _tut_zapf(n: int, v: int) -> void:
 	match n:
 		1:
-			ton("klopf", welt(Vector3(0, 0.6, -0.9)), 2.0)
+			ton("hammer", welt(Vector3(0, 0.6, -0.9)), -5.0)
 			_hopp(b, 0.35 if v < 3 else 1.1, 0.5 if v < 3 else 0.9)
 			if v == 3:
 				_wackel(b, "z", 0.4)
@@ -272,7 +272,7 @@ func _tut_zapf(n: int, v: int) -> void:
 			if v < 3:
 				_hopp(b, 0.3)
 				return
-			ton("pop", welt(Vector3(0, 1.6, 0)), 4.0, 0.7)
+			ton("fass", welt(Vector3(0, 1.6, 0)), 6.0, 1.2)
 			var tw := b.create_tween().set_parallel()
 			tw.tween_property(b, "position:y", 4.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tw.tween_property(b, "rotation:x", PI * 4.0, 1.0)
@@ -297,7 +297,7 @@ func _tut_suppe(n: int, v: int) -> void:
 			if v < 3:
 				b.create_tween().tween_property(b, "position:y", 1.0 + 0.12 * v, 0.3)
 				return
-			ton("pop", welt(Vector3(0, 1.4, 0)), 2.0, 0.8)
+			ton("blubber", welt(Vector3(0, 1.4, 0)), 6.0, 1.0)
 			var tw := b.create_tween()
 			tw.tween_property(b, "position:y", 2.6, 0.4)
 			tw.parallel().tween_property(b, "rotation:y", TAU, 1.4)
@@ -321,7 +321,7 @@ func _tut_suppe(n: int, v: int) -> void:
 				b.create_tween().tween_property(b, "position:y", 3.2, 1.8).set_trans(Tween.TRANS_BACK)
 				_weg(b)
 		3:
-			ton("grunz" if v < 3 else "pop", welt(Vector3(0, 1, 0)))
+			ton("grunz" if v < 3 else "blubber", welt(Vector3(0, 1, 0)))
 			_wackel(b, "x", 0.16)
 			_hopp(b2, 0.3)
 			if v == 3:
@@ -340,7 +340,7 @@ func _tut_loch(n: int, v: int) -> void:
 	ton("kicher", welt(Vector3(0, 1, 0)), 0.0, 1.2)
 	match n:
 		1:
-			ton("klack", welt(Vector3(0.6, 1, 0)))
+			ton("kiste", welt(Vector3(0.6, 1, 0)), -4.0)
 			_wackel(b, "z", 0.1)
 			if v == 3:
 				var tw := b.create_tween().set_parallel()

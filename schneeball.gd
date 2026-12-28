@@ -391,7 +391,7 @@ func platz_fx(id: int, p: Vector3) -> void:
 	fliegt.erase(id)
 	var o: Vector3 = insel.ort.M + ORT + p
 	main.chips(o, Color(0.95, 0.98, 1.0), 12)
-	main.play_sfx("klatsch", o, -7.0, 1.3)
+	main.play_sfx("schnee", o, -5.0, 1.3)
 
 
 func _ablegen(n: Node3D) -> void:

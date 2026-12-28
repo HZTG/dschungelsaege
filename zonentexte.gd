@@ -133,3 +133,61 @@ const LEUTE := [
 		["reden", {"wann": "morgen"}, "Nun komm bei Sonnenaufgang wieder. Dann ist es vollbracht."]],
 		"dank": "Der Wald kennt jetzt deinen Namen. Er wird ihn nicht vergessen."},
 ]
+
+## Runde 207 "Alte Freunde melden sich": ab Runde 2 brauchen je Runde drei oder vier Leute aus Zone 13 bis 25 noch einmal Hilfe.
+## ruf = Post, wenn man in ihre Zone kommt, lohn = [Ding, wie viele] für jeden, sonst wie oben. Wer dran ist: WECHSEL, je Runde eine Reihe weiter
+const WECHSEL := [[13, 17, 20, 24], [14, 18, 22], [16, 19, 23], [15, 21, 25]]
+const FREUNDE := {
+	13: {"ruf": "Post von Suri: Jemand schnarcht unter meiner Brücke! Komm bitte schnell.", "g": "Psst! Hörst du das? Chrrr.", "s": [
+		["orte", {"m": "Muetze", "n": 3, "tun": "Schlafmütze aufheben"}, "Unter meiner Brücke schnarcht es! Der Schnarcher hat drei Schlafmützen verloren. Such sie, dann wissen wir, wie groß sein Kopf ist."],
+		["raetsel", {"f": "Drei Mützen, aber nur einer schnarcht. Wer schläft da?", "a": ["Ein Troll mit drei Köpfen", "Eine sehr müde Brücke", "Drei sehr leise Fische"], "r": 0}, "So viele Mützen für einen Schnarcher? Da muss ich nachdenken. Du auch!"]],
+		"dank": "Ein Troll mit drei Köpfen! Und nur der mittlere schnarcht. Ich habe ihm ein Kissen gebracht.", "lohn": ["melone", 2]},
+	14: {"ruf": "Post von Ronja: Mein Sirup ist weggelaufen. Wirklich! Auf vier Beinen!", "g": "Vorsicht, hier klebt alles!", "s": [
+		["orte", {"m": "Nest", "n": 4, "tun": "Klebriges Nest abwischen"}, "Ein Igel ist in den Sirup gefallen und dann durch den Wald gerannt. Jetzt kleben vier Nester. Wischst du sie ab?"],
+		["bring", {"item": "honig", "n": 1}, "Der Igel ist sauber, aber traurig. Er mag Süßes. Bringst du ihm 1 Glas Honig?"]],
+		"dank": "Er schläft im leeren Honigglas. Nur die Stacheln schauen heraus.", "lohn": ["harz", 4]},
+	15: {"ruf": "Post von Jono: Eine Krabbe hat meine Hose an. Hilf mir!", "g": "Nicht lachen. Ich trage heute ein Fass.", "s": [
+		["raetsel", {"f": "Wie fängt man eine Krabbe, die nur seitwärts läuft?", "a": ["Man ruft sie beim Namen", "Man rennt ihr hinterher", "Man stellt sich neben sie"], "r": 2}, "Die dicke Krabbe rennt mit meiner Hose herum! Ich laufe immer geradeaus und sie nie. Was mache ich falsch?"],
+		["bring", {"item": "fisch", "n": 3}, "Daneben stellen! Natürlich! Jetzt tausche ich: 3 Barsche gegen eine Hose."]],
+		"dank": "Ich habe meine Hose wieder! Sie hat jetzt acht Löcher für die Beine.", "lohn": ["kokos", 4]},
+	16: {"ruf": "Post von Ignaz: Der Vulkan hat Schluckauf. Das steht in keinem Buch!", "g": "Hicks! Nein, das war er da oben.", "s": [
+		["orte", {"m": "Erdhaufen", "n": 4, "tun": "Heiße Erde festklopfen"}, "Bei jedem Hicks springt irgendwo Erde hoch. Klopf die vier Haufen wieder fest."],
+		["raetsel", {"f": "Was hilft einem Vulkan gegen Schluckauf?", "a": ["Ein Glas Wasser", "Laut Buh rufen", "Eine Wärmflasche"], "r": 1}, "Danke! Aber er hickst weiter. Was hilft bei dir zu Hause?"]],
+		"dank": "BUH! Es ist still. Jetzt ist er beleidigt, aber das geht vorbei.", "lohn": ["bernstein", 1]},
+	17: {"ruf": "Post von Asko: Ich habe gebadet. Jetzt erkennt mich keiner mehr.", "g": "Ich bin es! Asko! Nur sauber.", "s": [
+		["bring", {"item": "kohle", "n": 4}, "Ich habe gebadet. Nun denkt mein eigener Meiler, ich bin ein Fremder. Bring mir 4 Holzkohle, damit ich wieder aussehe wie ich."],
+		["foto", {"motiv": ["selfie", "freund", "baum", "tier", "affe", "kapi"]}, "Schon besser! Mach hier ein Foto als Beweis. Dann glaubt mir auch der Meiler."]],
+		"dank": "Er hat mich erkannt und gleich angehustet. Hust. Alles wie immer.", "lohn": ["kohle", 6]},
+	18: {"ruf": "Post von Klirr: Mein Echo antwortet nicht mehr. Hast du es gesehen?", "g": "Hallo? ... Siehst du? Nichts!", "s": [
+		["orte", {"m": "Runenstein", "n": 4, "tun": "Hinter den Stein rufen"}, "Mein Echo ist weg! Ruf bitte hinter vier Steinen nach ihm. Es versteckt sich gern."],
+		["raetsel", {"f": "Hinter dem letzten Stein hat es geflüstert. Was wollte es?", "a": ["Einmal zuerst reden", "Einen Hut", "Mehr Geld"], "r": 0}, "Du hast es gefunden! Aber warum ist es weggelaufen?"]],
+		"dank": "Jetzt redet das Echo zuerst und ich spreche nach. Ich spreche nach.", "lohn": ["kristall", 1]},
+	19: {"ruf": "Post von Morcha: Mein Besen ist verliebt. Das ist nicht lustig. Hihihi!", "g": "Hihihi! Er fegt nur noch Herzen.", "s": [
+		["bring", {"item": "pilz", "n": 4}, "Mein Besen ist in eine Birke verliebt und fegt nicht mehr. Für den Trank brauche ich 4 Dschungel-Pilze."],
+		["raetsel", {"f": "Was rührt man in einen Liebes-Trank für Besen?", "a": ["Einen alten Schuh", "Eine Prise Staub", "Einen Frosch, der nicht will"], "r": 1}, "Gut umrühren! Und jetzt das Geheimnis. Was mag ein Besen am liebsten?"]],
+		"dank": "Er fegt wieder! Aber nur um die Birke herum. Ich lasse ihn.", "lohn": ["pilz", 6]},
+	20: {"ruf": "Post von Loris: Mein kleinstes Lama hat eine Wolke gegessen!", "g": "Schau nach oben. Da ist es.", "s": [
+		["orte", {"m": "Laemmchen", "n": 4, "tun": "Lama am Bauch kitzeln"}, "Meine Lamas haben Wolken gefressen und heben ab! Kitzel alle vier am Bauch, dann müssen sie rülpsen und bleiben unten."],
+		["foto", {"motiv": ["selfie", "freund", "tier", "baum", "affe", "kapi"]}, "Rülps! Alle wieder am Boden. Mach schnell ein Foto von hier, das glaubt mir sonst keiner."]],
+		"dank": "Das Bild ist wunderbar. Ein Rülpser ist auch drauf, wenn man genau hinschaut.", "lohn": ["honig", 2]},
+	21: {"ruf": "Post von Sakiko: Mein Teetopf pfeift ein Lied, das ich nicht kenne.", "g": "Fiep, fiep. Er hört nicht auf.", "s": [
+		["raetsel", {"f": "Der Topf pfeift: heiß, heiß, heiß! Was braucht er?", "a": ["Einen Schal", "Einen Deckel", "Ein Eis"], "r": 1}, "Mein Teetopf singt seit drei Tagen. Vielleicht will er mir etwas sagen."],
+		["orte", {"m": "Kistchen", "n": 3, "tun": "In die Teekiste schauen"}, "Der Deckel! Er muss in einer meiner drei Teekisten liegen. Schaust du nach?"]],
+		"dank": "Deckel drauf, Lied aus. Jetzt fehlt es mir ein bisschen.", "lohn": ["melone", 3]},
+	22: {"ruf": "Post von Aurel: Eine Goldkiste ist zu viel! ZU VIEL! Das ist schlimmer als zu wenig.", "g": "Fünf... sechs! Warum sind es sechs?", "s": [
+		["orte", {"m": "Kistchen", "n": 4, "tun": "An der Kiste horchen"}, "Ich habe eine Kiste zu viel! Horch an den vier Kisten im Hain. Eine davon atmet."],
+		["raetsel", {"f": "Was sagt die Kiste, die atmet?", "a": ["Ich bin eine Kiste", "Huch, ich bin ein Affe", "Zähl bitte noch mal"], "r": 0}, "Und? Hat sie etwas gesagt? Genau das sagt doch keine echte Kiste!"]],
+		"dank": "Ein Waschbär! In einer Kiste! Ich habe ihn als Nummer sechs aufgeschrieben.", "lohn": ["bernstein", 1]},
+	23: {"ruf": "Post von Astor: Ein Stern hat bei mir geklingelt. Er findet nicht nach Hause.", "g": "Leise. Er schläft in meinem Hut.", "s": [
+		["orte", {"m": "Laternchen", "n": 4, "tun": "Lande-Licht aufstellen", "setzen": true}, "In meinem Hut schläft ein kleiner Stern. Stell vier Lichter auf, damit seine Mama ihn von oben sieht."],
+		["raetsel", {"f": "Woran erkennt eine Sternen-Mama ihr Kind?", "a": ["An der Mütze", "Am Funkeln", "Am Geruch nach Käse"], "r": 1}, "Da oben blinkt etwas! Sie fragt, woran sie ihr Kind erkennt."]],
+		"dank": "Er ist wieder oben. Mein Hut leuchtet immer noch ein bisschen.", "lohn": ["glaterne", 1]},
+	24: {"ruf": "Post von Viola: Meine Gläser haben gestern Limo getrunken. Jetzt klingen sie nach Blubb.", "g": "Kling, klang, blubb. Hörst du das?", "s": [
+		["bring", {"item": "kokos", "n": 3}, "Meine Gläser machen nur noch Blubb. Sie brauchen etwas Ordentliches zu trinken. Bringst du 3 Kokosnüsse?"],
+		["orte", {"m": "Mundharmonika", "n": 3, "tun": "Den blubbernden Ton einfangen"}, "Schon besser! Aber drei Töne sind mit einem Blubb davongehüpft. Fang sie bitte ein."]],
+		"dank": "Kling, klang, kling! Und einmal Rülps. Den lasse ich drin.", "lohn": ["kristall", 1]},
+	25: {"ruf": "Post von Oru: Ich bin tausend Jahre alt und finde meine Brille nicht.", "g": "Wer ist da? Ein Busch? Ach, du bist es.", "s": [
+		["orte", {"m": "Runenstein", "n": 4, "tun": "Hinter der Rune nachsehen"}, "Ich habe meine Brille verlegt. Vor hundert Jahren hatte ich sie noch. Schau bitte hinter die vier Runen."],
+		["raetsel", {"f": "Nirgends eine Brille. Wo ist sie wohl?", "a": ["Im Magen von einem Tapir", "Auf seiner Nase", "In Runde 1"], "r": 1}, "Keine Brille? Dann denk nach. Wo suchen weise Männer immer zuletzt?"]],
+		"dank": "Auf meiner Nase! Seit hundert Jahren! Bitte erzähl das keinem Baum.", "lohn": ["juwel", 1]},
+}

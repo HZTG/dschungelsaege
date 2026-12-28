@@ -8,9 +8,10 @@ extends RefCounted
 const HOLZ_VON := [1, 1, 0, 6, 2, 6, 9, 11, 0, 3, 11, 2, 3, 1, 9, 11, 5, 5, 4, 7, 2, 9, 8, 10, 4, 3, 7, 8, 0]
 ## Tonhöhe je Zone: zwei Zonen mit gleicher Holzart klingen trotzdem verschieden
 const TON_VON := [1.12, 1.0, 1.0, 0.9, 0.92, 1.12, 0.88, 1.08, 1.14, 1.06, 0.94, 1.1, 0.86, 0.82, 1.0, 0.8, 0.9, 1.1, 1.0, 1.0, 1.24, 1.16, 1.12, 1.0, 1.16, 0.74, 0.8, 0.8, 1.2]
-const VARIANTEN := 3
+const VARIANTEN := 5
 # [Moden [Hz, Abklingzeit s, Stärke] ..., Rauschen [Stärke, Abklingzeit, Tiefpass 0..1], Bums [Hz an, Hz aus, Abklingzeit, Stärke]]
-const HOLZ := [
+# static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var HOLZ := [
 	[[[215.0, 0.038, 0.8], [432.0, 0.03, 0.85], [815.0, 0.018, 0.5]], [0.5, 0.006, 0.45], [120.0, 72.0, 0.045, 0.9]],
 	[[[505.0, 0.055, 0.8], [1035.0, 0.03, 0.35], [1660.0, 0.014, 0.12]], [0.3, 0.004, 0.5], [170.0, 120.0, 0.03, 0.35]],
 	[[[176.0, 0.04, 1.1], [330.0, 0.026, 0.7]], [0.6, 0.014, 0.22], [105.0, 62.0, 0.055, 0.9]],
@@ -25,7 +26,7 @@ const HOLZ := [
 	[[[160.0, 0.035, 1.0], [372.0, 0.02, 0.6]], [1.1, 0.024, 0.18], [96.0, 50.0, 0.07, 1.0]],
 ]
 ## Axt-Klassen: 0 Holzaxt, 1 Stahl, 2 wuchtig, 3 Kristall, 4 Lava, 5 Donner, 6 Mond, 7 Ur-Klinge
-const AXT := [
+static var AXT := [
 	[[[690.0, 0.022, 0.8]], [0.55, 0.005, 0.35], [140.0, 95.0, 0.02, 0.3]],
 	[[[2050.0, 0.03, 0.13], [3240.0, 0.018, 0.05], [940.0, 0.012, 0.35]], [0.6, 0.004, 0.6], [150.0, 90.0, 0.02, 0.3]],
 	[[[1230.0, 0.04, 0.35], [610.0, 0.045, 0.8]], [0.6, 0.007, 0.45], [92.0, 46.0, 0.07, 0.9]],
@@ -44,7 +45,7 @@ static func alle(rate: int) -> Dictionary:
 	var d := {}
 	for a in HOLZ.size():
 		for v in VARIANTEN:
-			d["hk_holz_%d_%d" % [a, v]] = [klopf(rng, rate, 0.3, HOLZ[a], 1.0 + (v - 1) * 0.035, 0.62), rate, false]
+			d["hk_holz_%d_%d" % [a, v]] = [klopf(rng, rate, 0.3, HOLZ[a], 1.0 + (v - 2) * 0.03, 0.62), rate, false]
 	for a in AXT.size():
 		d["hk_axt_%d" % a] = [klopf(rng, rate, 0.34, AXT[a], 1.0, 0.42), rate, false]
 	d["hk_kern"] = [_kern(rng, rate), rate, false]

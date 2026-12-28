@@ -512,23 +512,35 @@ for i in range(4): platt_((-.27 + i * .18, .5 + .05 * math.sin(i)), .085, .11, 7
 fertig(n, "Abdruck")
 
 # ================================================================ 19 Tierlichtung: kleines Tapir-Kitz (gestreift), Büsche
-def kitz(name, liegt):
+KFELL = lin('7a4f3a'); KBAUCH = lin('b98a62'); KSTREIF = lin('f6e4bd'); KNASE = lin('e08d7f')
+def kitz(name, liegt):  # Runde 210: Streifen liegen im Fell, großer Kopf, Rüssel, runde Ohren, Kulleraugen. Beine einzeln, sie laufen mit
     global n
-    n = neu(160); C = lin('6d4a3c'); S_ = lin('efd9b0'); z = .28 if liegt else .5
-    n.rohr([(0, -.42, z), (0, -.3, z + .06), (0, 0, z + .08), (0, .28, z + .06), (0, .4, z + .1)], [.1, .25, .28, .24, .17], 9, lambda p: S_ if (int((p.z - z + 1) * 11) % 3 == 0 and abs(p.x) > .1) else hell(C, random.uniform(.94, 1.06)))
-    n.kugel((0, .5, z + .26), .23, 10, 5, C); n.rohr([(0, .64, z + .22), (0, .76, z + .17), (0, .82, z + .1)], [.13, .1, .07], 8, hell(C, 1.2)); n.klump((0, .82, z + .1), .06, lin('d98a7a'), 1, .03)
+    n = neu(160); z = .22 if liegt else .42
+    pf = [(-.47, .05, .04), (-.44, .05, .13), (-.36, .05, .21), (-.25, .06, .26), (-.13, .07, .285), (0, .07, .285), (.12, .07, .275), (.23, .07, .245), (.33, .09, .19)]
+    def fell(p):
+        w = math.degrees(math.atan2(p.z - z - .06, abs(p.x))); r = round(p.y / .12)
+        if (0 < w < 22 and r % 4 != 0) or (45 < w < 67 and r % 4 != 2): return KSTREIF
+        return KBAUCH if w < -25 else hell(KFELL, random.uniform(.94, 1.06))
+    n.loft([n.ring((0, y, z + h), r, 16, 0, Y) for y, h, r in pf], fell)
+    kz = z + (.16 if liegt else .27)
+    n.kugel((0, .47, kz), .25, 12, 6, lambda p: KBAUCH if p.z < kz - .09 else hell(KFELL, random.uniform(1.0, 1.1)), platt=.94)
+    n.rohr([(0, .62, kz - .03), (0, .75, kz - .07), (0, .84, kz - .15)], [.15, .115, .085], 9, lambda p: hell(KFELL, 1.22) if p.z > kz - .1 else KBAUCH); n.klump((0, .855, kz - .16), .075, KNASE, .8, .03)
+    n.klump((0, -.48, z + .1), .06, KSTREIF)
     for sg in (-1, 1):
-        for k in range(3):
-            for i in range(5): n.klump((sg * (.255 - .05 * k - .02 * abs(i - 2)), -.3 + i * .15, z - .02 + k * .13), .045, S_, .7, .05)
-    for sg in (-1, 1):
-        n.kugel((sg * .13, .64, z + .3), .035, 6, 3, DUNKEL); n.klump((sg * .15, .44, z + .44), .08, S_, 1.2, .05)
-        for y in (-.25, .24): stange(n, (sg * .14, y, z), (sg * .15, y + (.12 if liegt else 0), .02), .075, hell(C, .85), 6, .065)
-    n.klump((0, -.44, z + .1), .06, S_); fertig(n, name)
+        n.rohr([(sg * .12, .41, kz + .17), (sg * .165, .4, kz + .24), (sg * .185, .39, kz + .3)], [.075, .095, .055], 8, lambda p: KSTREIF if p.z > kz + .28 else KFELL); n.klump((sg * .17, .465, kz + .235), .05, KNASE, 1.1, .05)
+        if liegt: n.rohr([(sg * .11, .675, kz + .05), (sg * .15, .66, kz + .02), (sg * .19, .615, kz + .05)], [.016] * 3, 4, DUNKEL)   # schläft
+        else: n.kugel((sg * .135, .625, kz + .05), .06, 8, 5, DUNKEL); n.klump((sg * .15, .675, kz + .08), .019, glut((1, 1, 1)), 1, .02)
+        if liegt:
+            for y in (-.24, .24): n.rohr([(sg * .17, y, .09), (sg * .19, y + .17, .07)], [.085, .07], 7, hell(KFELL, .8)); n.klump((sg * .19, y + .2, .07), .06, DUNKEL, .9, .04)
+    fertig(n, name)
 kitz("Kitz", False); kitz("KitzLiegt", True)
+n = neu(161); n.rohr([(0, 0, .04), (0, 0, -.2), (0, .01, -.31)], [.095, .075, .08], 7, hell(KFELL, .82)); n.rohr([(0, .015, -.31), (0, .02, -.385)], [.083, .09], 7, DUNKEL, True, True); fertig(n, "KitzBein")
 n = neu(162)
 for w in range(35, 330, 22):
-    r = 5.7 + .4 * math.sin(w); n.klump(P(w, r, .55), 1.0, lambda nn, p: hell(LAUB if nn.z > .1 else LAUB2, random.uniform(.88, 1.12)), .8)
-    for j in range(3): n.klump(P(w + 4 * j - 4, r - .7, .75 + .2 * j), .1, (ROSA, CREME, GOLD)[j], 1)
+    r = 5.7 + .4 * math.sin(w)
+    for q, rr, h in ((0, .78, .5), (-7, .52, .36), (7, .5, .34)): n.klump(P(w + q, r + (.2 if q else 0), h), rr, lambda nn, p: hell(LAUB if nn.z > .1 else LAUB2, random.uniform(.86, 1.14)), .85, .2)
+    for j in range(5): a = j * 72 + w; n.blatt(P(w, r, .95), (math.cos(math.radians(a)), math.sin(math.radians(a)), .9), random.uniform(.5, .75), .2, hell(LAUB, random.uniform(.95, 1.25)), .25, 1.0, 1)
+    for j in range(3): n.klump(P(w + 4 * j - 4, r - .62, .6 + .2 * j), .09, (ROSA, CREME, GOLD)[j], 1)
 n.rohr([(-1.6, 1.2, .2), (.4, 1.6, .22)], [.24, .22], 9, bunt(RINDE)); fels(n, (2.0, -1.0, .15), .7); 
 for i in range(20): n.klump(P(i * 137.5, 4.3 * (i / 20) ** .5, .02), .1, bunt((GOLD, CREME, ROSA)[i % 3]), .6)
 fertig(n, "TierPlatz")
@@ -582,7 +594,7 @@ GRUPPE = {
     "seerosen": lage("TeichRand", (0, 0, 0)) + lage("TeichWasser", (0, 0, .05)) + lage("Seerose", (0, 4, .4), (2, 2, .4), (-2, 1, .4), (0, -1, .4)) + lage("BlueteHerz", (0, -1, .5)),
     "ameisen": lage("AmeisenBau", (0, 0, 0)) + lage("AmeisenKoenigin", (0, 2.6, 0)), "wanderer": lage("Wanderer", (0, 0, 0)) + lage("WandererBein", (-.13, 0, .64), (.13, 0, .64)) + lage("WandererArm", (-.33, 0, 1.24, 14), (.33, 0, 1.24, -14)),
     "bruecke": lage("Schlucht", (0, 0, 0)) + lage("Kippstamm", (-3.4, 0, 3.3, 90)), "papagei": lage("PapageiBaum", (0, 0, 0)),
-    "unbekannt": lage("RiesenLager", (0, 0, 0)) + lage("RiesenAugen", (0, -4.4, 2.0)), "tiere": lage("Kitz", (0, 0, 0)), "kegel": lage("Hang", (0, 0, 0)) + lage("RollStamm", (0, -4.6, 3.45), (0, -5.5, 3.45)) + lage("Kegel", (0, 5, 0), (.7, 5.6, 0), (-.7, 5.6, 0)),
+    "unbekannt": lage("RiesenLager", (0, 0, 0)) + lage("RiesenAugen", (0, -4.4, 2.0)), "tiere": lage("Kitz", (0, 0, 0)) + lage("KitzBein", *[(x, y, .42) for x in (-.14, .14) for y in (-.25, .22)]), "kegel": lage("Hang", (0, 0, 0)) + lage("RollStamm", (0, -4.6, 3.45), (0, -5.5, 3.45)) + lage("Kegel", (0, 5, 0), (.7, 5.6, 0), (-.7, 5.6, 0)),
 }
 BLICKE = {"hohl": (.7, 1.5, .5), "echo": (.1, 1.6, .5), "seerosen": (.3, 1.4, 1.2), "bruecke": (-.3, 1.6, .6), "kegel": (.7, 1.5, .7)}
 for z, objs in GRUPPE.items():

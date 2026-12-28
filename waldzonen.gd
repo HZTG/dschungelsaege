@@ -53,14 +53,15 @@ const WETTER := {
 }
 
 ## Lied je Zone: [Grundton Hz, Tonleiter, Schläge je Minute, Klang, Melodie (Stufen der Tonleiter, "-" = Pause)]
-const DUR := [0, 2, 4, 7, 9]
-const MOLL := [0, 3, 5, 7, 10]
-const MYST := [0, 2, 3, 7, 8]
-const HELL := [0, 2, 4, 6, 9]
-const LIED := {
-	1: [392.0, DUR, 104, "marimba", "0-2-4-2-3-2-0---0-2-4-5-4-2-0---"], 2: [293.7, DUR, 84, "floete", "4---3-2-0---2---3---4-3-2---0---"],
+## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
+static var DUR := [0, 2, 4, 7, 9]
+static var MOLL := [0, 3, 5, 7, 10]
+static var MYST := [0, 2, 3, 7, 8]
+static var HELL := [0, 2, 4, 6, 9]
+static var LIED := {
+	1: [392.0, DUR, 104, "marimba", "0-2-4-2-3-2-0---0-2-4-5-4-2-0---"], 2: [293.7, DUR, 84, "floete", "4---3-4-5---3---2---4-3-1---0---"],
 	3: [349.2, MOLL, 92, "marimba", "0-1-2---2-1-0---3-2-1-2-0-------"], 4: [329.6, DUR, 100, "zupf", "0-0-2-4-3---2-0-5-4-2-3-0-------"],
-	5: [440.0, DUR, 116, "marimba", "4-4-2-4-5-4-2-0-3-3-2-3-0-0-0---"], 6: [261.6, DUR, 80, "zupf", "0---2-3-4---3---2-0-2---0-------"],
+	5: [440.0, DUR, 116, "marimba", "4-4-2-4-5-4-2-0-3-3-2-3-0-0-0---"], 6: [261.6, DUR, 80, "zupf", "0---2-1-3---4---2-0-1---0-------"],
 	7: [277.2, MYST, 66, "floete", "0-----2-----1---0-----3-----2---"], 8: [370.0, HELL, 88, "zupf", "4-3-4-5---4-2-0---2-3-2-0-------"],
 	9: [220.0, MOLL, 76, "zupf", "0---0-2-3---2---4-3-2-1-0-------"], 10: [246.9, MOLL, 70, "marimba", "0-----1-0---2-----1-3---2---0---"],
 	11: [311.1, MYST, 96, "marimba", "0-2-0-3-0-2-1---0-2-0-4-3-2-0---"], 12: [207.7, MOLL, 64, "floete", "0---3---4---3-2-1-----2---0-----"],
@@ -75,6 +76,7 @@ const LIED := {
 const LIED_WIEDER := 380.0           # Sekunden Ruhe dazwischen: der Wald soll klingen, nicht das Radio
 
 const STRAHLEN := 9
+const STRAHLEN_HANDY := 6  # Runde 210: dazu schmaler und etwas heller. Jeder Strahl geht über das ganze Bild, und das Handy zahlt jeden Bildpunkt
 const TRIEBE := 120
 const TRIEB_R := 20.0
 
@@ -106,8 +108,7 @@ var strahl_i := 0
 var triebe: MultiMeshInstance3D
 var trieb_ab := {}                   # Stumpf -> Sekunde, seit der er hier gesehen wird
 # Mega-Baum
-var fern: Node3D
-var fern_mat: Array = []
+var ferne: Node                      # megafern.gd: der Umriss am Horizont
 var sturm := 0.0                     # 0..1 nah am Mega-Baum
 var blitz := 0.0
 var blitz_t := 6.0
@@ -120,7 +121,7 @@ var stand := {}                      # peer -> {"n", "p", "t", "g", "gab"}
 
 
 func _ready() -> void:
-	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"], ["luecken", "luecken"]]:
+	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"], ["luecken", "luecken"], ["ferne", "megafern"]]:
 		var n: Node = load("res://%s.gd" % t[1]).new()
 		n.name = t[0].capitalize()
 		n.main = main
@@ -332,7 +333,7 @@ func wetter_kraft(z: int) -> float:
 func _strahlen_bauen() -> void:
 	strahl_mat = ShaderMaterial.new()
 	strahl_mat.shader = preload("res://shaders/lichtstrahl.gdshader")
-	strahlen = _multi(QuadMesh.new(), STRAHLEN, false)
+	strahlen = _multi(QuadMesh.new(), STRAHLEN_HANDY if main.mobile else STRAHLEN, false)
 	strahlen.material_override = strahl_mat
 
 
@@ -394,7 +395,7 @@ func _wetter_takt(z: int) -> void:
 func _strahl_legen(pp: Vector3, z: int) -> void:
 	var li: Array = main.zonen.LICHT.get(z, [])
 	var hell: float = clampf(main.licht_hell * 1.2 - 0.2, 0.0, 1.0) * (0.0 if li.is_empty() or main.draussen.klima.regnet() or main.world_event == "gewitter" else 1.0) * (1.0 - sturm)
-	strahl_mat.set_shader_parameter("hell", hell * (0.2 if z in [7, 20, 21, 22] else 0.13))
+	strahl_mat.set_shader_parameter("hell", hell * (0.2 if z in [7, 20, 21, 22] else 0.13) * (1.25 if main.mobile else 1.0))
 	strahlen.visible = hell > 0.01
 	if hell <= 0.01:
 		return
@@ -402,7 +403,7 @@ func _strahl_legen(pp: Vector3, z: int) -> void:
 	a.y = maxf(a.y, 0.65)
 	strahl_mat.set_shader_parameter("achse", a.normalized())
 	strahl_mat.set_shader_parameter("farbe", li[4])
-	strahl_i = (strahl_i + 1) % STRAHLEN
+	strahl_i = (strahl_i + 1) % strahlen.multimesh.instance_count
 	var alt: Transform3D = strahlen.multimesh.get_instance_transform(strahl_i)
 	if alt.origin.distance_to(main._flat(pp)) < 30.0:
 		return
@@ -410,7 +411,7 @@ func _strahl_legen(pp: Vector3, z: int) -> void:
 		var w := randf() * TAU
 		var p: Vector3 = main._flat(pp) + Vector3(cos(w), 0, sin(w)) * randf_range(10.0, 26.0)
 		if main.zone_at(p) == z and not main._tree_near(p, 1.0):
-			strahlen.multimesh.set_instance_transform(strahl_i, Transform3D(Basis.from_scale(Vector3(randf_range(0.9, 2.4), randf_range(13.0, 18.0), 1)), p))
+			strahlen.multimesh.set_instance_transform(strahl_i, Transform3D(Basis.from_scale(Vector3(randf_range(0.9, 2.4) * (0.65 if main.mobile else 1.0), randf_range(13.0, 18.0), 1)), p))
 			return
 
 
@@ -456,31 +457,9 @@ func _triebe_setzen(pp: Vector3, z: int) -> void:
 
 # ---------------------------------------------------------------- Der Mega-Baum in der Ferne, Sturm um ihn herum
 
-func _fern_bauen() -> void:
-	fern = Node3D.new()
-	main.add_child(fern)
-	fern_mat = []
-	for t in [["res://models/spezial.glb", "MegaStamm", Color(0.42, 0.25, 0.42)], ["res://models/spezial.glb", "MegaKrone", Color(0.52, 0.3, 0.74)], [GLB, "MegaWolken", Color(0.5, 0.5, 0.6)]]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(t[0], t[1])
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/megafern.gdshader")
-		m.set_shader_parameter("farbe", t[2])
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.extra_cull_margin = 100.0
-		fern.add_child(mi)
-		fern_mat.append(m)
-
-
-const FERN_AB := 150.0       # näher dran sieht man den echten
-const FERN_WEIT := 330.0
-const FERN_H := 68.0         # echte Höhe
-
-
-## So hoch steht er im Bild (Höhe durch Abstand): am Camp deutlich über den Bäumen, wächst mit jedem Schritt
+## So hoch steht er im Bild (megafern.gd), auch für die Gucklöcher und das Fernrohr
 func fern_hoehe(ab: float) -> float:
-	return 0.6 * pow(FERN_AB / maxf(ab, FERN_AB), 0.32)  # etwas größer als echt, sonst verschwindet er hinter den Kronen
+	return ferne.hoehe(ab)
 
 
 func _fern_bewegen(delta: float, pp: Vector3) -> void:
@@ -490,36 +469,10 @@ func _fern_bewegen(delta: float, pp: Vector3) -> void:
 	var da: bool = not s.is_empty() and float(s.hp) > 0.0 and is_instance_valid(s.node) and main.cave_of(pp) < 0
 	sturm = move_toward(sturm, (1.0 - smoothstep(170.0, 430.0, ab)) * main.draussen.spaet.dinge[25].sturm_k() if da else 0.0, delta * 0.3)  # Update 165
 	blitz = maxf(0.0, blitz - delta * 2.4)
-	if not da:
-		if fern:
-			fern.visible = false
-		return
-	if fern == null:
-		_fern_bauen()
-		for mi in s.pivot.find_children("*", "MeshInstance3D", true, false):  # der echte übernimmt erst nah dran
-			mi.visibility_range_end = FERN_AB + 8.0
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var weg: Vector3 = main._flat(mp - cam.global_position)
-	var d_: float = weg.length()
-	fern.visible = d_ > FERN_AB
-	if sturm > 0.05:
+	# megawelt186: nach dem Sieg fehlt der Umriss, wenn er gefällt ist, sonst blüht er
+	ferne.lauf(delta, main.cave_of(pp) < 0 and not s.is_empty() and is_instance_valid(s.node) and main.draussen.megawelt.baum_ist() != "faellen")
+	if da and sturm > 0.05:
 		_gewitter(delta, mp)
-	if not fern.visible:
-		return
-	var stell := minf(d_, FERN_WEIT)
-	fern.global_position = main._flat(cam.global_position) + weg.normalized() * stell
-	fern.scale = Vector3.ONE * (fern_hoehe(d_) * stell / FERN_H)
-	if takt_i % 3 == 0:
-		var luft: Color = main.env_res.fog_light_color
-		for m in fern_mat:
-			m.set_shader_parameter("luft", luft)
-			m.set_shader_parameter("tag", main.licht_hell)
-			m.set_shader_parameter("dunst", lerpf(0.12, 0.5, smoothstep(300.0, 1450.0, d_)))
-	fern_mat[1].set_shader_parameter("blitz", blitz * 0.5)
-	fern_mat[2].set_shader_parameter("blitz", blitz)
-	fern.get_child(2).rotation.y = zeit * 0.01
 
 
 ## Wetterleuchten oben in den Wolken. Nichts schlägt ein.
@@ -563,7 +516,7 @@ func _lied_takt(z: int) -> void:
 		if lied_pl.volume_db < -50.0:
 			lied_pl.stop()
 		return
-	if LIED.has(z) and zone_t > 5.0 and not main.film.an and Time.get_ticks_msec() / 1000.0 - float(lied_t.get(z, -9999.0)) > LIED_WIEDER and not main.hg.ton._musik_nah() and main.world_event == "":
+	if LIED.has(z) and zone_t > 5.0 and not main.hg.ton.wald.an() and not main.film.an and Time.get_ticks_msec() / 1000.0 - float(lied_t.get(z, -9999.0)) > LIED_WIEDER and not main.hg.ton._musik_nah() and main.world_event == "":
 		lied_spielen(z)
 
 
@@ -763,7 +716,7 @@ func selbsttest() -> Array:
 				f.append("wald tor %d,%d liegt falsch" % [z, k])
 			if x.origin.distance_to(main.finale.lantern_pos(z)) < 4.5:
 				f.append("wald laterne im tor %d,%d" % [z, k])
-	f.append_array(pruef_tore())
+	f.append_array(pruef_tore() + tor.pruef_hecke())
 	if not main.prog.get("wald", {}).has("b"):
 		main.prog["wald"] = {"b": riesen.suchen()}
 	riesen.setzen()

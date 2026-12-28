@@ -20,6 +20,13 @@ var lied_i := 0
 var lied_trommel := false
 var lied_t := 0.0
 var getippt_n := {}              # Host: Spieler -> Töne seit dem Anfang
+## Runde 207, neue Runde: die Orgel hat ein neues Lied gelernt. Sie spielt ein Stück vor, ihr spielt es Rohr für Rohr nach
+const STUECKE := 3
+const VOR_TON := 0.65        # so lange klingt ein Ton beim Vorspielen
+var vor_t := -99.0           # läuft ab 0, davor wartet sie noch, -99 = sie spielt nicht vor
+var vor_i := 0
+var gehoert := 999.0         # Sekunden, seit sie vorgespielt oder jemand richtig getippt hat
+var blick_i := -1
 const GENUG := 12                # so viele Töne, dann freut sich die Orgel
 
 
@@ -133,6 +140,143 @@ func kapitel_fx(k: int) -> void:
 		gross = 14.0
 
 
+# ---------------------------------------------------------------- Runde 207: nachspielen
+
+func wende() -> Array:
+	return ["Die Orgel hat ein neues Lied gelernt. Hört zu und spielt es Rohr für Rohr nach!", "Ihr könnt das neue Lied! Die Kristall-Orgel singt es im ganzen Wald.", "kristall", 2]
+
+
+## [Stück, Ton]
+func wd_start() -> Array:
+	return [0, 0]
+
+
+func wd_punkt() -> Vector3:
+	return _tasten_ort()
+
+
+func _stueck() -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = main.season * 31 + wd_zahl(0)
+	var l := []
+	for i in 3 + wd_zahl(0):
+		var n := rng.randi_range(0, 6)
+		l.append((n + 1) % 7 if not l.is_empty() and l[-1] == n else n)  # nie zweimal dasselbe Rohr
+	return l
+
+
+func _spielt_vor() -> bool:
+	return vor_t > -90.0
+
+
+func _rohr_ort(i: int) -> Vector3:
+	return welt(Vector3(-2.7 + i * 0.9, 2.6, 1.6))
+
+
+func _rohr_blick() -> int:
+	var best := -1
+	var gut := 0.75
+	for i in 7:
+		if schaut(_rohr_ort(i), 7.0, gut):
+			gut = main.interact.blick(_rohr_ort(i), sp.d)
+			best = i
+	return best
+
+
+func wd_target() -> Array:
+	if _spielt_vor() or gross > 0.0 or spielt_lied() or _cm() == null or _cm().ich >= 0:
+		return []
+	if gehoert > 14.0:
+		return ["n_hoer"] if schaut(welt(_tasten_ort()), REICH + 1.0, 0.6) else []
+	blick_i = _rohr_blick()
+	return [] if blick_i < 0 else ["n_rohr", blick_i]
+
+
+func wd_satz(t: Array) -> String:
+	return "[E] Der Orgel zuhören (Stück %d von %d)" % [wd_zahl(0) + 1, STUECKE] if t[0] == "n_hoer" else "[E] Das leuchtende Rohr anschlagen (Ton %d von %d)" % [wd_zahl(1) + 1, 3 + wd_zahl(0)]
+
+
+func wd_bitte(p: int, was: String, i: int) -> void:
+	if _spielt_vor() or gross > 0.0 or spielt_lied() or not bei(p, mitte(), 12.0) or wd_zu_schnell(p):
+		return
+	if was == "n_hoer":
+		wd_setze([wd_zahl(0), 0])
+		sp.fx.rpc(z, "n_vor", [0.0])
+	elif was == "n_rohr" and i >= 0 and i < 7:
+		var l := _stueck()
+		var gut: bool = l[mini(wd_zahl(1), l.size() - 1)] == i
+		sp.fx.rpc(z, "n_ton", [i, gut, p])
+		if not gut:
+			wd_setze([wd_zahl(0), 0])
+			sp.fx.rpc(z, "n_vor", [1.6])
+		elif wd_zahl(1) + 1 < l.size():
+			wd_setze([wd_zahl(0), wd_zahl(1) + 1])
+		elif wd_zahl(0) + 1 < STUECKE:
+			wd_setze([wd_zahl(0) + 1, 0])
+			sp.fx.rpc(z, "n_vor", [1.6])
+		else:
+			wd_fertig(p)
+
+
+func wd_fx(was: String, d: Array) -> void:
+	gehoert = 0.0
+	if was == "n_vor":
+		vor_t = -float(d[0])
+		vor_i = 0
+		return
+	if d[1]:
+		anschlag(int(d[0]), 700)
+		return
+	ton("creak", _rohr_ort(int(d[0])), 2.0, 1.8)
+	if int(d[2]) == main._my_id() and not headless:
+		main.notify_local("Quietsch! Das war ein anderes Rohr. Die Orgel spielt es dir noch einmal vor.")
+
+
+func _vorspielen(delta: float) -> void:
+	gehoert += delta
+	if not _spielt_vor():
+		return
+	vor_t += delta
+	gehoert = 0.0
+	var l := _stueck()
+	while vor_i < l.size() and vor_t >= vor_i * VOR_TON:
+		anschlag(l[vor_i], int(VOR_TON * 1000.0))
+		vor_i += 1
+	if vor_t >= l.size() * VOR_TON:
+		vor_t = -99.0
+
+
+func wd_bild(_delta: float) -> void:
+	if _spielt_vor() or gehoert <= 14.0:
+		if not _spielt_vor() and blick_i >= 0:  # das Rohr, das man gerade anschaut
+			schein.position = rohre[blick_i].position + Vector3(0, 2.0, -0.8)
+			schein.light_energy = 3.0
+			rohre[blick_i].scale *= Vector3(1.12, 1.03, 1.12)
+			strahlen[blick_i].visible = true
+	elif fmod(uhr, 4.0) < 1.4:  # sie summt leise vor sich hin und lockt
+		var i := int(fmod(uhr, 4.0) * 5.0) % 7
+		leucht[i] = maxf(leucht[i], 0.5)
+
+
+func wd_spielen() -> void:
+	main.local_player.global_position = welt(_tasten_ort())
+	gross = 0.0
+	bitte(1, "n_hoer", 0)
+	lauf(60.0)
+	srv.clear()
+	bitte(1, "n_rohr", (_stueck()[0] + 1) % 7)  # falsch: noch einmal von vorn
+	if wd_zahl(1) != 0 or not _spielt_vor():
+		return
+	for s in STUECKE:
+		var l := _stueck()
+		lauf(60.0)
+		if l.size() != 3 + s:
+			return
+		for i in l:
+			srv.clear()
+			bitte(1, "n_rohr", i)
+
+
 # ---------------------------------------------------------------- Update 180: selbst spielen
 
 func _cm() -> Node:
@@ -214,7 +358,9 @@ func wieder_bitte(p: int, was: String, i: int) -> void:
 
 
 func wieder_fx(was: String, d: Array) -> void:
-	if was == "w_show":
+	if was.begins_with("n_"):
+		wd_fx(was, d)
+	elif was == "w_show":
 		gross = 14.0
 		ton("sz_stern", mitte(), 4.0, 0.9)
 	elif was == "w_lied":
@@ -228,6 +374,7 @@ func wieder_fx(was: String, d: Array) -> void:
 func lauf(delta: float) -> void:
 	if node == null:
 		gross = maxf(0.0, gross - delta)
+	_vorspielen(delta)
 	if lied.is_empty():
 		return
 	lied_t += delta * 1000.0
@@ -284,7 +431,14 @@ func selbsttest() -> Array:
 
 
 func bilder() -> Array:
-	return [["_selbst", 0.86, P(14, 6.2, 0.7), Vector3(0, 3.4, 0), 0.1, _selbst], ["_fenster", 0.45, P(6, 9.0, 0.3), Vector3(0, 3.0, 0), 0.1, func():
+	return [["_nach", 0.86, P(6, 11.0, 0.3), Vector3(0, 3.0, 0), 0.08, func():
+		_stell(3)
+		gross = 0.0
+		daten()["wd"] = {"24": [WD_NOETIG, [1, 0]]}
+		gehoert = 0.0
+		vor_t = 0.0
+		vor_i = 0
+		await get_tree().create_timer(0.75).timeout], ["_selbst", 0.86, P(14, 6.2, 0.7), Vector3(0, 3.4, 0), 0.1, _selbst], ["_fenster", 0.45, P(6, 9.0, 0.3), Vector3(0, 3.0, 0), 0.1, func():
 		_stell(3)
 		gross = 0.0
 		main.prog["eigene_lieder"] = [{"t": "Mondschein-Säge", "by": "Lena", "i": 36, "n": [60, 0, 2]}]

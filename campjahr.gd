@@ -49,7 +49,7 @@ func bauen() -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		fk._roden(node, PLATZ)
 	fk.teil(node, GLB, "OpaGarten", Vector3.ZERO)
-	fk.schild(node, "FINGER WEG!\nE. Ewald", Vector3(2.2, 0.8, -1.7), 26, Color(0.25, 0.12, 0.04)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fk.schild(node, "FINGER WEG!\nE. Ewald", Vector3(-2.2, 0.8, -1.7), 26, Color(0.25, 0.12, 0.04)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fk.kollision(node, [[Vector3(5.0, 0.3, 2.9), Vector3(0, 0.1, 0)], [Vector3(3.6, 0.5, 1.75), Vector3(0, 0.15, 0.4)]])
 
 
@@ -153,6 +153,7 @@ func _schmuck() -> void:
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		main.nah_ausblenden(mt)
 		luft.material_override = mt
 		luft.position = main._flat(main.FIRE_POS) + Vector3(0, 7.5, 0)
 		main.add_child(luft)
@@ -274,6 +275,8 @@ func _stuehle_bauen() -> void:
 	stuehle.clear()
 	for nm in st:
 		var o: Array = st[nm]
+		if main.lplan.flaeche(Vector3(float(o[0]), 0, float(o[1])), "", 0.7) != "":  # vv-mitte: hier steht inzwischen etwas Neues
+			continue
 		var n := Node3D.new()
 		n.name = "Stuhl"
 		n.position = Vector3(float(o[0]), 0.06, float(o[1]))
@@ -368,8 +371,9 @@ func selbsttest() -> Array:
 	var c: Vector3 = main._flat(main.FIRE_POS)
 	if stuhl(1, c + Vector3(1.0, 0, 0), 0.0) or stuhl(1, LP.ort("Museum"), 0.0):
 		f.append("campjahr Stuhl am falschen Platz")
-	if not stuhl(1, c + Vector3(-4.2, 0, 4.0), 0.0) or main.prog.stuehle.size() != 1:
-		f.append("campjahr Stuhl kommt nicht: %s" % main.lplan.flaeche(c + Vector3(-4.2, 0, 4.0), "", 0.7))
+	var frei := range(24).map(func(i): return c + Vector3.LEFT.rotated(Vector3.UP, i * TAU / 24.0) * 5.8).filter(func(p): return stuhl_frei(p, ""))
+	if frei.is_empty() or not stuhl(1, frei[0], 0.0) or main.prog.stuehle.size() != 1:
+		f.append("campjahr Stuhl kommt nicht")
 	if alt == null:
 		main.prog.erase("stuehle")
 	else:

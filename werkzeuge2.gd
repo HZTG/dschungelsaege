@@ -57,7 +57,7 @@ func hat(k: String) -> bool:
 
 
 func preis(k: String) -> float:
-	return main.zone_price(3) * 0.4 if k == "spitz" else main.zone_price(5) * 0.4
+	return main.zone_preis_fest(3 if k == "spitz" else 5) * 0.4
 
 
 func ab_zone(k: String) -> int:
@@ -90,6 +90,14 @@ func stein_zone(i: int) -> int:
 
 func s_max(i: int) -> float:
 	return main.zone_hp(stein_zone(i)) * 3.0
+
+
+## main.boni_frisch: die Härte hat sich geändert (Laden, neue Runde)
+func frisch() -> void:
+	for i in s_hp.size():
+		if not s_tot[i]:
+			s_hp[i] = s_max(i)
+			steine[i]["hp"] = s_hp[i]
 
 
 func info(i: int) -> Dictionary:
@@ -305,7 +313,7 @@ func req_kauf(k: String) -> void:
 		return
 	var p := preis(k)
 	if main.money < p:
-		main._tell(s, "Dafür fehlen noch %s." % main.fmt(p - main.money))
+		main._tell(s, main.geld_fehlt(p))
 		return
 	main.money -= p
 	var wz: Dictionary = main.prog.get("wz", {})
@@ -337,7 +345,7 @@ func req_hack(i: int, crit: bool) -> void:
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
 		return
 	last_hit[s] = now
-	var dmg: float = main.tool_dmg_fuer(s) * (1.0 + 0.05 * main.ps(s, "kraft")) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
+	var dmg: float = main.tool_dmg_fuer(s) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
 	s_hp[i] = maxf(0.0, s_hp[i] - dmg)
 	if main.welt6:
 		main.welt6.hacke.xp_dazu(s, 1.0)  # Update 115: Steinbäume zählen für die Hacken-Stufe
@@ -370,15 +378,13 @@ func stein_fx(i: int, hp: float, broke: bool) -> void:
 	var n: MeshInstance3D = st.node
 	var body: StaticBody3D = st.body
 	if broke:
-		s_tot[i] = true
 		main.hit_fx(stein_pos(i) + Vector3(0, 1.5, 0), true, 0.0, Color(0.45, 0.95, 1.0))
 		main.float_text(stein_pos(i) + Vector3(0, 3.0, 0), "KRACH!", Color(0.6, 0.95, 1.0), 80)
-		main.play_sfx("crit")
+		main.play_sfx("stein", null, -6.0)
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3(n.scale.x * 1.2, 0.05, n.scale.z * 1.2), 0.25)
 		tw.tween_callback(func(): n.visible = false)
-		body.process_mode = Node.PROCESS_MODE_DISABLED
-		body.position.y = -50.0
+		_stein_aus(i)
 	elif s_tot[i] or not n.visible:
 		s_tot[i] = false
 		n.visible = true
@@ -387,11 +393,31 @@ func stein_fx(i: int, hp: float, broke: bool) -> void:
 		body.process_mode = Node.PROCESS_MODE_INHERIT
 
 
+func _stein_aus(i: int) -> void:
+	s_tot[i] = true
+	(steine[i].body as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED
+	(steine[i].body as StaticBody3D).position.y = -50.0
+
+
+## Host: wer dazukommt, sieht, welche Steinbäume schon zerbrochen oder angeschlagen sind
+func fuer_neue(id: int) -> void:
+	steine_stand.rpc_id(id, s_tot, s_hp)
+
+
+@rpc("authority", "reliable")
+func steine_stand(tot: Array, hp: Array) -> void:
+	for i in mini(mini(tot.size(), hp.size()), steine.size()):
+		steine[i].hp = float(hp[i])
+		if tot[i]:
+			steine[i].node.visible = false
+			_stein_aus(i)
+
+
 ## Klick ohne Spitzhacke: die Axt prallt ab
 func klonk(pos: Vector3) -> void:
 	main.hit_fx(pos, false, 0.0, Color(0.7, 0.7, 0.72))
 	main.float_text(pos + Vector3(0, 0.8, 0), "*KLONK*", Color(0.8, 0.8, 0.85), 60)
-	main.play_sfx("klack")
+	main.play_sfx("stein", null, -5.0)
 
 
 # ---------------------------------------------------------------- Zwei-Mann-Saege
@@ -450,7 +476,8 @@ func _saeg_tick(delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if saegt < 0:
 		return
-	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E and hakt <= 0.0 and phase > 1.0):
+	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("interact") and phase > 1.0:
+		get_viewport().set_input_as_handled()  # sonst setzt [E] die Säge gleich wieder an, und Esc macht noch die Pause auf
 		stop()
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -508,7 +535,7 @@ func _bar_draw() -> void:
 		var x := w * 0.5 - pos * (w * 0.5 - 30.0)
 		bar.draw_rect(Rect2(x - 26, y0 + 10, 52, h - 20), Color(0.85, 0.87, 0.9) if bar_flash <= 0.0 else Color(1, 1, 0.6))
 		bar.draw_string(f, Vector2(6, y0 + 23), tr("DU"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1))
-		bar.draw_string(f, Vector2(w * 0.8, y0 + 23), main._pname(pa), HORIZONTAL_ALIGNMENT_CENTER, w * 0.2, 14, Color(1, 1, 1))
+		bar.draw_string(f, Vector2(w * 0.8, y0 + 23), main.SPRACHE.verdecken(main._pname(pa)), HORIZONTAL_ALIGNMENT_CENTER, w * 0.2, 14, Color(1, 1, 1))
 		bar.draw_string(f, Vector2(0, 20), tr("ZWEI-MANN-SÄGE   " + ("Du bist dran: ZIEH!" if dran else bar_txt)), HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color(1, 0.9, 0.6))
 		bar.draw_string(f, Vector2(0, y0 + h + 22), tr("Abwechselnd [Sägen] drücken" if main.mobile else "Abwechselnd klicken  ·  [E] oder Esc: loslassen"), HORIZONTAL_ALIGNMENT_CENTER, w, 15, Color(0.9, 0.9, 0.9, 0.8))
 		return
@@ -546,7 +573,7 @@ func req_zug(idx: int, k: int) -> void:
 	srv_zug[s] = [idx, now]
 	srv_baum[idx] = [s, now]
 	var t: float = takt_srv(k)
-	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft")) * main.aexte.dmg_mult(s) * main.dorf.dmg_mult(s)
+	var dmg: float = main.tool_dmg_fuer(s) * (t / main.tool_cd()) * mult * main.hard_mult(main.tree_zone(idx))
 	zug_fx.rpc(s, idx, helfer, freund, dmg)
 	main._damage_tree(s, idx, dmg, p.global_position)
 
@@ -649,7 +676,7 @@ func _saegen_anim(delta: float) -> void:
 			for t in pl.tools:
 				(t as Node3D).visible = false
 			if pl.is_local() and pl.view_pivot:
-				pl.view_pivot.position.z = -0.65 - (1.0 - nah) * 0.22
+				pl.view_pivot.position.z = pl.vm_ort.z - (1.0 - nah) * 0.22
 				pl.view_pivot.rotation.x = 0.15 + nah * 0.25
 				for t in pl.view_tools:
 					(t as Node3D).visible = false
@@ -677,6 +704,9 @@ func _saege_weg(idx: int) -> void:
 
 ## Selbsttest (Host, aus handwerk.selftest): allein langsam, zu zweit abwechselnd schneller, doppelt ziehen geht nicht
 func selbsttest() -> String:
+	for t in range(1, main.TOOL_TIERS.size()):  # Runde 210: jede Stufe hat ihre Zier für die Axt in der Hand (player.gd stufen_zier)
+		if main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % t) == null:
+			return "Zier für Stufe %d fehlt" % t
 	var wz: Dictionary = main.prog.get("wz", {})
 	var hatte := hat("zms")
 	wz["zms"] = true
