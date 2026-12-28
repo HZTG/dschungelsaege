@@ -4,6 +4,7 @@ extends RefCounted
 ## Läuft einmal nach dem Pflanzen: wer den Pfad verengt, wird dünner und rückt zur Seite. Nummern, Anzahl und Reihenfolge der Bäume bleiben
 ## (Netz und Spielstand meinen Bäume nach Nummer), das Ergebnis steckt in baeume.bin.
 
+const KOPFHOEHLE := preload("res://kopfhoehle.gd")
 const AB_ZONE := 6          # vorher sind die Stämme dünn genug, dort bleibt alles, wie es war
 const FREI := 1.8           # m von der Wegmitte bis zum Fuß des Stamms
 const FUSS := 1.5           # die Wurzeln sind bis zu so viel breiter als der Stamm (models/baeume.glb)
@@ -70,6 +71,9 @@ static func raeumen(main: Node) -> void:
 	for i in main.trees_base:
 		if main.t_zone[i] == 1 and main.LP._drin(th, main.tree_pos(i), 1.5):
 			_umziehen(main, i)
+	for i in main.trees_base:  # Update 218: Eingang der Kopfüber-Höhle
+		if main.t_zone[i] == KOPFHOEHLE.ZONE and KOPFHOEHLE.im_platz(main.tree_pos(i), main._base_r(KOPFHOEHLE.ZONE) * main.SIZE_R[main.t_size[i]] * 1.25):
+			_umziehen(main, i)
 	for o in main.draussen.blick.orte():  # Platz für den Blickfang: diese Bäume ziehen in die nächste Lücke um
 		for i in main.draussen.blick.im_platz(o):
 			_umziehen(main, i)
@@ -135,7 +139,7 @@ static func _passt(main: Node, i: int, c: Vector3, z: int, s: int, soll: float) 
 			for j in main.chunk_trees.get(key + Vector2i(dx, dz), []):
 				if j != i and main.t_pos[j].distance_to(Vector2(c.x, c.z)) < r + main._base_r(main.t_zone[j]) * main.SIZE_R[main.t_size[j]] + 0.1:
 					return false
-	return not main._blocked(c, z) and not main.draussen.frei_halten(c) and not main.draussen.blick.frei_halten(c, r * 1.25)
+	return not main._blocked(c, z) and not main.draussen.frei_halten(c) and not main.draussen.blick.frei_halten(c, r * 1.25) and not KOPFHOEHLE.im_platz(c, r * 1.25)
 
 
 static func _setzen(main: Node, i: int, p: Vector3, s: int) -> void:

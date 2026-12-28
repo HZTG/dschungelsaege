@@ -20,6 +20,7 @@ extends Node
 ## Plätze hängen nur von der Karte ab (alle sehen dasselbe). Dort wachsen von Anfang an keine Bäume (draussen.frei_halten).
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
+const KOPFHOEHLE := preload("res://kopfhoehle.gd")
 const DINGE := {
 	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
 	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
@@ -266,7 +267,7 @@ func _feld_dazu(c: Array) -> void:
 
 ## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r) or (d.blick != null and d.blick.frei_halten(p, r))
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r) or (d.blick != null and d.blick.frei_halten(p, r)) or KOPFHOEHLE.frei_halten(main, p, r)
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen

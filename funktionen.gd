@@ -155,6 +155,7 @@ var nachtwaechter: Node
 var sondertag: Node
 var bettbaum: Node
 var statue: Node
+var kopfhoehle: Node        # Update 218: die Kopfüber-Höhle (kopfhoehle.gd, hoehle_drin.gd)
 var fundbuero: Node
 var marotten: Node
 var campstreit: Node
@@ -222,7 +223,7 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
-const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -264,7 +265,8 @@ func _ready() -> void:
 			["fern_domino", "res://fern_domino.gd", "FernDominoLogik"],
 			["fern_tilda", "res://fern_tilda.gd", "FernTildaLogik"],
 			["stiefel", "res://stiefel.gd", "TildasStiefel"],
-			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"]]:  # Update 162
+			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"],
+			["kopfhoehle", "res://kopfhoehle.gd", "KopfHoehle"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -510,6 +512,8 @@ const NEUORT_TIPPS := [
 	["fundbuero", "Tipp: Vergessenes Holz und verlorene Sachen landen im Fundbüro an der Südstraße. Dort holst du sie dir umsonst zurück."],
 	["schattentheater", "Tipp: Im Schattentheater am Nordring machst du mit deinen Händen Tiere aus Schatten. Abends sitzt Publikum davor und wünscht sich etwas."],
 	["schattentheater", "Tipp: Im Schattentheater wird dein Schatten größer, wenn du näher an die Lampe gehst. Zu zweit könnt ihr ganze Stücke spielen."],
+	["kopfhoehle", "Tipp: In Zone 4 steht am Waldweg ein Baum auf dem Kopf. Klettere hinein, darunter wachsen die Bäume von der Decke."],
+	["kopfhoehle", "Tipp: In der Kopfüber-Höhle fallen Bäume nach oben. Folge dem Stamm mit den Augen, dann weißt du, wo dein Holz ankommt."],
 	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
 	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],

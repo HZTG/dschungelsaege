@@ -123,7 +123,7 @@ func bauen_logik(name: String, was: String) -> String:
 		if st >= STUFEN.size() - 1:
 			return "Dein Blockhaus ist schon fertig."
 		kosten = KOSTEN[st + 1]
-	elif ein().gibt_es(was):
+	elif ein().gibt_es(was, name):
 		var i: Array = ein().info(was)
 		if m.has(was):
 			return "%s steht schon." % i[0]

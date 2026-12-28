@@ -234,12 +234,18 @@ static func selbsttest(main: Node) -> Array:
 	return f
 
 
-# ================================================================ Zu zweit: --host --port=N --lookzwei und dazu --join=127.0.0.1:N --lookzwei
+# ================================================================ Zu zweit: --host --port=N --lookzwei startet den Gast selbst
 
 static func zweit(main: Node) -> void:
 	var warte := func(s: float): await main.get_tree().create_timer(s).timeout
-	while main.local_player == null or main.players_node.get_child_count() < 2:
+	while main.local_player == null:
 		await warte.call(0.5)
+	if main.multiplayer.is_server():
+		OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--lookzwei"])
+	var zeit := 0.0
+	while main.players_node.get_child_count() < 2 and zeit < 240.0:
+		await warte.call(0.5)
+		zeit += 0.5
 	await warte.call(6.0)
 	var gast: bool = not main.multiplayer.is_server()
 	if gast:
@@ -250,5 +256,9 @@ static func zweit(main: Node) -> void:
 	for p in main.players_node.get_children():
 		p.kleiden(main.look.aussehen(p.player_name, p.skin, p))   # ohne Bild macht das sonst keiner
 		print("LOOKZWEI %s sieht %s: %s Bau %s" % ["Gast" if gast else "Host", p.player_name, main.look.data(p.player_name), p.bau])
+	var alle: Array = main.players_node.get_children().map(func(p): return main.look.data(p.player_name))
+	var ok: bool = alle.size() == 2 and alle.any(func(d): return int(d.get("kg", 0)) == 100 and int(d.get("hf", 0)) == 4) \
+			and alle.any(func(d): return int(d.get("kb", 0)) == 100 and int(d.get("ob", 0)) == 1 and int(d.get("hut", -1)) != 999 and int(d.get("um", 0)) == 0)  # Umhang ist noch gesperrt
+	print("LOOKZWEI ENDE %s%s" % ["OK" if ok else "FAIL", " (Gast)" if gast else ""])
 	await warte.call(1.0 if gast else 6.0)
 	main.get_tree().quit()
