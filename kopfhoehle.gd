@@ -10,8 +10,8 @@ extends "res://zielmodul.gd"
 
 const DRIN := preload("res://hoehle_drin.gd")
 const ZONE := 4
-const EINGANG := Vector3(-73.0, 0, 428.0)   # fester Platz am Waldweg, dort steht sonst nichts
-const EINGANG_RY := -1.77
+const EINGANG := Vector3(77.7, 0, 451.3)   # fester Platz am Waldweg, dort steht sonst nichts
+const EINGANG_RY := 2.132
 const R := 5.4
 const TIEF := -2300.0           # hinter den verborgenen Orten (verborgen.gd)
 const NEU_S := 150.0            # so lange wächst ein Baum nach
