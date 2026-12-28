@@ -732,6 +732,7 @@ var messages: Array = []
 var my_name := "Holzfaeller"
 const WIRT := preload("res://wirt.gd")
 var my_skin := 0
+var wende := 0.0  # Update 213: PI am Rückwärtstag, wer läuft, dreht sich um (sondertag.gd)
 var local_player: Node3D
 var in_game := false
 var next_drop_id := 1
@@ -886,6 +887,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--schattenzwei":  # Update 213: Schattentheater zu dritt
+			var tz: Node = load("res://schatten_zweit.gd").new()
+			tz.main = self
+			add_child(tz)
 		elif arg == "--schalter":  # Runde 211: ändern die Einstellungen wirklich etwas?
 			var sp: Node = load("res://schalter_pruef.gd").new()
 			sp.main = self
@@ -2660,7 +2665,8 @@ func in_hain(p: Vector3) -> bool:
 	return absf(p.x - HAIN_POS.x) < HAIN_HALF and absf(p.z - HAIN_POS.z) < HAIN_HALF
 
 
-func _blocked(p: Vector3, z: int) -> bool:
+## pflanzen: spät dazugekommene Bauplätze zählen noch nicht, sonst verschiebt sich der Zufall und jeder Baum der Welt steht woanders (wegfrei.gd räumt sie danach)
+func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
 		return true
@@ -2674,7 +2680,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
 		return true
-	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
+	if z == 1 and (not lplan.flaeche(p, "", 1.5) in (["", "Schattentheater"] if pflanzen else [""]) or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -3116,7 +3122,7 @@ func _baeume_rechnen() -> void:
 				var p := _at_q(a, rr)  # Update 50: krumme Zonen
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
-				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z, true):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
 				var rot := rng.randf() * TAU
@@ -7075,7 +7081,7 @@ func _on_peer_connected(id: int) -> void:
 	var qs := PackedByteArray()
 	for did in drops:
 		ids.append(did)
-		pos.append(drops[did].node.position)
+		pos.append(drops[did].node.get_meta("mond_g", drops[did].node.position))  # Mondtag: der Platz am Boden
 		types.append(drops[did].type)
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
 		qs.append(int(guete.drop_q.get(did, 1)))
@@ -7625,6 +7631,7 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	next_drop_id += 1
 	if drops.size() >= MAX_DROPS:  # aeltestes verschwindet, damit es fluessig bleibt
 		var old: int = drops.keys().min()
+		funktionen.fundbuero.einlagern(old, true)  # Update 213: nichts geht verloren
 		drop_val.erase(old)
 		drop_zone.erase(old)
 		guete.drop_q.erase(old)
@@ -8502,7 +8509,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.02:
-		m.node.rotation.y = atan2(-to.x, -to.z)
+		m.node.rotation.y = atan2(-to.x, -to.z) + wende
 
 
 @rpc("authority", "unreliable_ordered")
@@ -8511,7 +8518,7 @@ func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
 		var m: Dictionary = monkeys[i]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
-			m.node.rotation.y = atan2(-to.x, -to.z)
+			m.node.rotation.y = atan2(-to.x, -to.z) + wende
 		m.pos = pos[i]
 		m.hold = (st[i] & 1) == 1
 		m.hat = (st[i] & 8) == 8
@@ -8649,7 +8656,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "fab_ware": fab, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"fundbuero": funktionen.fundbuero.zum_speichern() if funktionen else {}, "mitnahme": netzwelt.mitnahme(), "auftrag_geheim": funktionen.auftrag.geheim if funktionen else {}, "geraete": netzwelt.geraete, "frisch": rueckgabe.stand(),
 			"waechter_kampf": waechter.sichern() if waechter else {}, "nebel_lauf": waechter.lauf_sichern() if waechter else {}, "konzert_lauf": funktionen.konzert.sichern() if funktionen else {}}, true)}
 
 
@@ -15403,6 +15410,8 @@ func book_add(key: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func play_fanfare() -> void:
 	eigenklang.gross()  # Update 187: die eigene Melodie
+	if funktionen:
+		funktionen.campstreit.feiern()  # Update 213: die Leute im Camp freuen sich mit
 	if local_player and is_instance_valid(local_player):
 		confetti_at(local_player.global_position + Vector3(0, 2.5, 0))
 
@@ -15470,10 +15479,11 @@ func _prog_day_check() -> void:
 		var gift := zone_value(unlocked_zone) * 4.0 * day * lohn_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
-		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": []}
+		prog["tagesgabe"] = {"tag": today, "ding": item, "n": 1 if day < 7 else 2, "wer": [], "geld": gift}
 		for peer in _all_peers():
 			_tagesgabe(peer)
-		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+		if not funktionen.rueckkehr.empfang():  # Update 213: sonst steht es im Fenster zur Begrüßung
+			_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -15909,7 +15919,7 @@ func move_special(id: int, pos: Vector3) -> void:
 	if s.type == "ent":  # Update 40: Ent stapft, huepft nicht
 		var dir: Vector3 = _flat(pos) - _flat(n.position)
 		if dir.length() > 0.05:
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), 0.5)
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z) + wende, 0.5)
 		s.walk = 0.7
 		create_tween().tween_property(n, "position", pos, ENT_STEP_T)
 		return
@@ -16624,7 +16634,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17516,6 +17526,8 @@ func _workers_visual(delta: float) -> void:
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
 			blick_yaw = atan2(-zu_sp.x, -zu_sp.z)
+		if wende != 0.0 and v.tempo > 0.4:
+			blick_yaw += wende  # Update 213: Rückwärtstag
 		n.rotation.y = lerp_angle(n.rotation.y, blick_yaw, k)
 		v.t += delta * (9.0 if int(v.state) in [2, 9] else clampf(v.tempo * 4.0, 7.0, 17.0))
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
@@ -17544,6 +17556,8 @@ func _workers_visual(delta: float) -> void:
 		n.rotation.z = sin(v.t) * 0.07 * lauf  # watschelt
 		if int(v.kind) == 5 and v.arm:  # der Arm vom Specht ist sein Schnabel, der nickt nur
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
+		if funktionen:
+			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -20360,7 +20374,7 @@ func _cats_tick(delta: float) -> void:
 				else:
 					n.global_position += to.normalized() * delta * 1.6
 					n.global_position.y = absf(sin(Time.get_ticks_msec() * 0.012)) * 0.04
-					n.rotation.y = atan2(-to.x, -to.z)  # Katze schaut nach +Y in Blender = -Z in Godot
+					n.rotation.y = atan2(-to.x, -to.z) + wende  # Katze schaut nach +Y in Blender = -Z in Godot
 			"heim":
 				var to2: Vector3 = home - n.global_position
 				to2.y = 0

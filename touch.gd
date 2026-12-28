@@ -88,6 +88,8 @@ func lage() -> String:
 		return "foto"
 	if m.funktionen and m.funktionen.bandheld.spiele:
 		return "band"
+	if m.funktionen and m.funktionen.schattentheater.spiele:
+		return "schatten"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -122,6 +124,21 @@ func _liste(wo: String) -> Array:
 				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+			return l
+		"schatten":  # Update 213: zehn Figuren unten, rechts die große Taste für Maul, Flügel und Ohren. Wischen bewegt die Hände
+			var th: Node = main.funktionen.schattentheater
+			var i: int = maxi(th.platz(main._my_id()), 0)
+			var mein: int = int(th.hand[i].f)
+			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE}),
+				_k("bewegen", "ru", Vector2(-104, -236), 84, th.FIGUR[th.REIHE[mein]][3], "sh_" + th.REIHE[mein], {"taste": KEY_SPACE, "hell": true}),
+				_k("umdrehen", "ru", Vector2(-254, -196), 48, "Umdrehen", "kn_drehen", {"tu": th.umdrehen}),
+				_k("groesser", "lu", Vector2(76, -290), 48, "Größer", "", {"tu": th.naeher.bind(1.0)}),
+				_k("kleiner", "lu", Vector2(76, -178), 48, "Kleiner", "", {"tu": th.naeher.bind(-1.0)})]
+			if th.st.m == "frei":
+				l.append(_k("stueck", "ro", Vector2(-70, 62), 50, "Stück", "f_buch", {"tu": th.stueck_los, "hell": true}))
+			var weit := minf(104.0, (size.x - 40.0) / th.REIHE.size())
+			for k in th.REIHE.size():
+				l.append(_k("figur%d" % k, "mu", Vector2((k - 4.5) * weit, -62), weit * 0.45, "", "sh_" + th.REIHE[k], {"tu": th.figur_waehlen.bind(k), "hell": k == mein}))
 			return l
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),

@@ -96,6 +96,8 @@ var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
+var mondflug := false      # Update 213: im Mondsprung (sondertag.gd)
+var wende_k := 0.0         # Rückwärtstag: wie weit umgedreht
 var first_person := false
 var lamp: OmniLight3D
 var crown: Node3D
@@ -985,10 +987,14 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
+		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
+		main.funktionen.schattentheater.arme(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
 		model.position.y *= gr
+	if main.funktionen:
+		main.funktionen.statue.haltung(self)  # Update 213
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
@@ -1220,19 +1226,20 @@ func _local_move(delta: float) -> void:
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
 	elif boden or boden_t > 0.0 and sprung_t > 0.0 and velocity.y <= 0.0:
 		air_jump = true
+		mondflug = false
 		if sprung_t > 0.0 and squash_t <= 0.0 and _playing():
 			sprung_t = 0.0
 			boden_t = 0.0
 			if riding and reittier == "troedel":
 				_rutschen()
 			else:
-				velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25))
+				velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25)))
 	else:
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * delta * (0.5 if mondflug else 1.0)  # Update 213: Mondsprung
 		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
 			sprung_t = 0.0
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
+			velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder())
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
@@ -1311,7 +1318,7 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
-	if main.funktionen and main.funktionen.bandheld.spiele:
+	if main.funktionen and (main.funktionen.bandheld.spiele or main.funktionen.schattentheater.spiele):
 		return false  # Runde 211: [D], [F] und Leertaste sind hier Noten, sonst läuft und hüpft die Figur nebenbei weg
 	if main.anfang and main.anfang.aktiv():
 		return false  # Update 158: der Holzfäller wird gerade gestaltet
