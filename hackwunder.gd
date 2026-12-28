@@ -22,6 +22,7 @@ const HOSE := ["Oh! Meine Wäsche!", "Die hing da zum Trocknen!", "Nicht hinscha
 var naechst := {}             # Host: Spieler -> Sekunden Hackzeit bis zur nächsten
 var letzt := {}               # Host: Spieler -> ms des letzten Hiebs
 var zuletzt := {}             # Host: Spieler -> die letzten Nummern
+var _netze := {}              # Baumform -> TriangleMesh
 var laeuft := {}              # Baum -> [Knoten]
 
 
@@ -87,6 +88,21 @@ func _ding(i: int, mesh: String, pos: Vector3, aus: Vector3, gr := 1.0) -> MeshI
 	return m
 
 
+## Wie weit außen die Rinde in dieser Höhe wirklich ist: tree_r ist nur das Maß am Boden, Brettwurzeln und Knorren stehen weiter vor
+func rinde(i: int, seite: Vector3, y: float) -> float:
+	var teile: Array = main.tree_teile(i)
+	var r: float = main.tree_r(i)
+	if teile.is_empty():
+		return r
+	var form: String = teile[0][0]
+	if not _netze.has(form):
+		_netze[form] = main.baum_mesh[form].generate_triangle_mesh()
+	var inv: Transform3D = (teile[0][1] as Transform3D).affine_inverse()
+	var mitte: Vector3 = main.tree_pos(i) + Vector3(0, y, 0)
+	var t: Dictionary = _netze[form].intersect_segment(inv * (mitte + seite * r * 3.0), inv * mitte)
+	return (teile[0][1] * t.position - mitte).length() if t.has("position") else r
+
+
 func _sagen(m: Node3D, h: float, text: String, sek := 2.6) -> void:
 	sagt({"n": m}, h, text, sek)
 
@@ -100,15 +116,17 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 	var h: float = main.tree_h(i)
 	var seite := aus.rotated(Vector3.UP, 0.75 if z % 2 == 0 else -0.75)  # neben der Kerbe
 	var rand := tp + seite * r * 0.97
+	var an := func(y: float) -> Vector3: return tp + seite * (rinde(i, seite, y) + 0.03) + Vector3(0, y, 0)
 	var L: Node = fk.letzter
 	match ARTEN[n]:
 		"eichhorn":  # flitzt um den Stamm, schimpft und klettert hoch
-			var m := _ding(i, "HwEich", rand, seite, 1.5)
+			var m := _ding(i, "HwEich", an.call(1.0), seite, 1.5)
 			main.play_sfx("schnatter", rand, -4.0, 1.8)
+			var bahn := maxf(r, rinde(i, seite, 1.2))
 			var tw := m.create_tween()
 			tw.tween_method(func(t: float):
 				var d := seite.rotated(Vector3.UP, (1.0 - t) * 4.0)
-				m.global_position = tp + d * (r + 0.35) + Vector3(0, 1.9 - 0.9 * t + 0.12 * absf(sin(t * 25.0)), 0)
+				m.global_position = tp + d * (bahn + 0.3) + Vector3(0, 1.9 - 0.9 * t + 0.12 * absf(sin(t * 25.0)), 0)
 				m.rotation.y = atan2(-d.x, -d.z) + 1.4 * (1.0 - t), 0.0, 1.0, 0.8)
 			tw.tween_callback(func(): _sagen(m, 1.1, EICH[z % EICH.size()], 2.2))
 			tw.tween_interval(2.2)
@@ -116,7 +134,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(m, "global_position:y", h, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(m.queue_free)
 		"tuer":  # im Stamm geht eine Tür auf
-			var o := rand + Vector3(0, 1.0, 0)
+			var o: Vector3 = an.call(1.0)
 			var t := _ding(i, "HwTuer", o - seite * 0.02, seite, 0.05)
 			var maus := _ding(i, "HwMaus", o - seite * 0.35, seite, 0.9)
 			maus.visible = false
@@ -145,7 +163,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(t, "scale", Vector3.ONE * 0.03, 0.25)
 			tw.tween_callback(t.queue_free)
 		"niesen":
-			var m := _ding(i, "HwMund", rand + Vector3(0, 2.0, 0), seite, 0.6)
+			var m := _ding(i, "HwMund", an.call(2.0), seite, 0.6)
 			_sagen(m, 0.7, "Haaa ... haaa ...", 1.0)
 			var tw := m.create_tween()
 			tw.tween_property(m, "scale", Vector3.ONE * 1.6, 1.1)
@@ -164,7 +182,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(m, "scale", Vector3.ONE * 0.03, 0.2)
 			tw.tween_callback(m.queue_free)
 		"kichern":
-			var m := _ding(i, "HwSchlaf", rand + Vector3(0, 2.0, 0), seite, 1.6)
+			var m := _ding(i, "HwSchlaf", an.call(2.0), seite, 1.6)
 			main.play_sfx("kicher", rand, 1.0, 0.75)
 			_sagen(m, 0.9, "Hihihi! Da bin ich kitzelig!", 2.4)
 			for k in 4:
@@ -190,20 +208,20 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			tw.tween_property(m, "scale", Vector3.ONE * 0.03, 0.3)
 			tw.tween_callback(m.queue_free)
 		"frosch":
-			var m: MeshInstance3D = L._frucht("Frosch", rand + Vector3(0, 1.6, 0), 2.0)
+			var m: MeshInstance3D = L._frucht("Frosch", an.call(1.6), 2.0)
 			laeuft[i] = laeuft.get(i, []) + [m]
 			m.rotation.y = atan2(-seite.x, -seite.z)
 			main.play_sfx("quak", rand, 2.0)
 			var ziel := tp + seite * (r + 1.7)
 			var tw := m.create_tween()
-			tw.tween_method(func(t: float): m.global_position = (rand + Vector3(0, 1.6, 0)).lerp(ziel, t) + Vector3(0, sin(t * PI) * 1.2, 0), 0.0, 1.0, 0.6)
+			tw.tween_method(func(t: float): m.global_position = (an.call(1.6)).lerp(ziel, t) + Vector3(0, sin(t * PI) * 1.2, 0), 0.0, 1.0, 0.6)
 			tw.tween_callback(func(): _sagen(m, 0.9, FROSCH[z % FROSCH.size()], 2.2))
 			tw.tween_interval(2.2)
 			tw.tween_method(func(t: float): m.global_position = ziel + seite * 5.0 * t + Vector3(0, absf(sin(t * PI * 3.0)) * 0.9, 0), 0.0, 1.0, 1.4)
 			tw.tween_property(m, "scale", Vector3.ONE * 0.03, 0.2)
 			tw.tween_callback(m.queue_free)
 		"specht":  # klopft den Takt zurück
-			var o := rand + Vector3(0, 2.2, 0)
+			var o: Vector3 = an.call(2.2)
 			var m := _ding(i, "HwSpecht", o + seite * 0.12, -seite, 1.4)
 			var tw := m.create_tween()
 			for k in 3:
@@ -230,8 +248,8 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			main.hg.federn(i)
 			main.float_text(o + Vector3(0, 0.9, 0), "DONG!", Color(1.0, 0.85, 0.4), 72)
 		"gaehnen":
-			var m := _ding(i, "HwSchlaf", rand + Vector3(0, 2.0, 0), seite, 1.6)
-			var mund := _ding(i, "HwMund", rand + Vector3(0, 1.75, 0), seite, 0.2)
+			var m := _ding(i, "HwSchlaf", an.call(2.0), seite, 1.6)
+			var mund := _ding(i, "HwMund", an.call(1.75), seite, 0.2)
 			main.play_sfx("creak", rand, 0.0, 0.5)
 			var tw := mund.create_tween()
 			tw.tween_property(mund, "scale", Vector3.ONE * 1.5, 0.8)
@@ -243,7 +261,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 				mund.queue_free()
 				m.queue_free())
 		"brief":  # flattert einmal um den Spieler herum
-			var m := _ding(i, "HwBrief", rand + Vector3(0, 1.8, 0), seite, 1.2)
+			var m := _ding(i, "HwBrief", an.call(1.8), seite, 1.2)
 			main.play_sfx("papier", rand, 0.0, 1.3)
 			var p = main._player(peer)
 			var von := m.global_position
@@ -261,14 +279,14 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			var p = main._player(peer)
 			if p == null:
 				return
-			var m := _ding(i, "FinWolke", p.global_position + Vector3(0, 3.3, 0), aus * -1.0, 0.1)
+			var m := _ding(i, "FinWolke", p.global_position - aus * 1.3 + Vector3(0, 2.75, 0), aus * -1.0, 0.1)
 			var tw := m.create_tween()
 			tw.tween_property(m, "scale", Vector3.ONE * 1.5, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_callback(func(): _sagen(m, 0.9, "Nur für dich. Du siehst durstig aus.", 2.6))
 			for k in 8:
 				tw.tween_callback(func():
 					if is_instance_valid(p):
-						m.global_position = p.global_position + Vector3(0, 3.3, 0)
+						m.global_position = p.global_position - aus * 1.3 + Vector3(0, 2.75, 0)  # etwas vor ihm, sonst sieht er sie nicht
 					main.chips(m.global_position - Vector3(0, 0.7, 0), Color(0.5, 0.78, 1.0), 5)
 					if k % 3 == 0:
 						main.play_sfx("blubber", m.global_position, -8.0, 1.6))
@@ -346,4 +364,4 @@ func posen() -> void:
 			main._pose(tp + aus * (main.tree_r(best) + 3.4), tp + aus.rotated(Vector3.UP, 0.75) * main.tree_r(best), 0.02)
 			await get_tree().create_timer(0.8).timeout
 			wunder_fx(best, n, 1, aus, 0)
-			await get_tree().create_timer([1.6, 1.6, 1.5, 0.9, 1.6, 1.2, 1.5, 0.75, 0.3, 1.3, 1.0, 1.4, 0.8][n]).timeout])
+			await get_tree().create_timer([1.6, 1.6, 0.9, 0.9, 2.2, 1.2, 1.6, 1.3, 0.2, 1.3, 1.0, 1.4, 0.8][n]).timeout])
