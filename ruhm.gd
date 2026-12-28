@@ -72,7 +72,7 @@ func wert(k: String, v: float) -> String:
 		"verkauf":
 			return main.fmt(v) + " Geld"
 		"gross":
-			return ("%.1f m" % v).replace(".", ",")
+			return main.SPRACHE.komma("%.1f m" % v)
 		"combo":
 			return "%d Schläge" % int(v)
 		"holz":

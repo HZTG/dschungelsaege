@@ -5645,7 +5645,12 @@ func _fill_overlay() -> void:
 	overlay_help.text = ""
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
-		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
+		var offen := overlay_kind
+		(func():  # beim Auffrischen nicht nach oben springen. Zweimal: Handy-Knöpfe bekommen ihre Größe erst danach, bis dahin ist die Liste zu kurz
+			overlay_scroll.scroll_vertical = scroll_y
+			await get_tree().process_frame
+			if overlay_kind == offen:
+				overlay_scroll.scroll_vertical = scroll_y).call_deferred()
 	if overlay_kind == "" or overlay_kind in OHNE_BLATT or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige

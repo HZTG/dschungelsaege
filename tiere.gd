@@ -771,6 +771,7 @@ func fill() -> void:
 			b.icon = main.icon_tex("item_" + it)
 			b.add_theme_constant_override("icon_max_width", 44 if eng else 30)
 			b.tooltip_text = main.ITEMS[it].name
+			b.custom_minimum_size.x = 100 if eng else 130
 			b.theme_type_variation = "AnKnopf" if ARTEN[art].futter == it else ""
 		gs.absatz(v, "Am liebsten: %s. Das zählt doppelt." % main.ITEMS[ARTEN[art].futter].name, 16)
 	gs.leiste(rechts, "Such dir einen Begleiter aus" if e.is_empty() else ("Anderer Begleiter" if eng else "Anderer Begleiter: die Freundschaft fängt neu an"))

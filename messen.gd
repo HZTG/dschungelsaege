@@ -36,7 +36,7 @@ func daten() -> Dictionary:
 
 
 static func meter(cm: int) -> String:
-	return ("%.2f m" % (cm / 100.0)).replace(".", ",")
+	return preload("res://sprache.gd").komma("%.2f m" % (cm / 100.0))
 
 
 ## Bester Eintrag über alle Holzarten: i = 0 Länge, 2 Umfang -> [cm, Name, Zone]
