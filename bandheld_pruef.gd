@@ -66,6 +66,14 @@ func selbsttest() -> Array:
 		f.append("bandheld: Lied fängt nicht an (%s, %s)" % [str(wer), main.juke.title])
 	elif main.juke.lied.ende < 45000 or main.juke.jetzt() > -1000:
 		f.append("bandheld: Lied nur %d ms, Vorlauf %d" % [main.juke.lied.ende, main.juke.jetzt()])
+	var satz_da: Dictionary = main.juke.lied   # Runde 215: mit Bild ist der Satz noch leer, wenn die Bahn schon fragt
+	main.juke.lied = {}
+	frei.key = -1
+	frei.welche(0.0)
+	main.juke.lied = satz_da
+	var mitte_frei: Array = BN.freie(satz_da.schlag)
+	if mitte_frei.is_empty() or frei.welche(mitte_frei[0][0] + 500.0) != 0:
+		f.append("bandfrei: die freie Stelle kommt im echten Lied nicht")
 	var gast: Node3D = main._spawn_player(77)
 	gast.global_position = lp.global_position
 	if platz_geben(77, SATZ.FRITZ, 0, -1, false) or not platz_geben(77, SATZ.TIKI, 0, -1, false) or wer[77][1] == wer[ich][1]:
@@ -260,7 +268,7 @@ func posen() -> void:
 		var k := 0
 		for instr in INSTR.keys().filter(func(i): return not wer.values().any(func(e): return int(e[0]) == int(i))):
 			var p: Node3D = ma._spawn_player(203 + k)
-			p.player_name = ["Tom", "Holzfäller-Lena"][k]
+			p.player_name = ["Tom", "Holzfäller-Lena"][k % 2]
 			p.global_position = ma.dorf.spot_pos()
 			platz_geben(203 + k, instr, 1, -1, false)
 			for i in 3:
