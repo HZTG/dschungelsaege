@@ -355,6 +355,10 @@ class Lauf:
 			haelt[s] = best
 		return ["perfekt" if bd <= PERFEKT else "gut", best]
 
+	## Läuft das Lied für mich gerade? Davor und danach klackt eine Taste nur
+	func im_lied(t: float) -> bool:
+		return not noten.is_empty() and t > noten[0][0] - 1200.0 and t < noten[-1][0] + noten[-1][2] + 300.0
+
 	func los(s: int) -> void:
 		haelt.erase(s)
 

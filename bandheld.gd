@@ -31,7 +31,8 @@ const BESTE := 5            # so viele stehen auf der Tafel
 const MERKEN := 40         # so viele Namen je Lied werden gemerkt: jeder behält seine Sterne im Band-Buch
 const MAX_LIEDER := 80
 const TAFEL := Vector3(-10.9, 0, -2.3)     # Holztafel mit den Besten, neben den Bahnen
-enum {PERFEKT, GUT, DANEBEN, HARZ, LOS}
+enum {PERFEKT, GUT, DANEBEN, HARZ, LOS, SCHIEF}
+const SCHIEF_MS := 330        # Runde 215: öfter quietscht es nicht, auch wenn jemand auf die Tasten haut
 
 var main: Node
 var fk: Node
@@ -54,6 +55,7 @@ var ueb: RefCounted = null   # Üben vor dem ersten Lied
 var ueb_t := 0.0
 var ueb_freund := ""         # der Erste übt noch, ich übe nur mit
 var fest_bis := 0
+var schief_ms := 0
 var wahl := -1               # Lied im Fenster, -1 = was gerade läuft
 var fenster := "platz"
 var tafel: Node3D
@@ -502,6 +504,8 @@ func tat(was: int, i: int, punkte: int, reihe: int) -> void:
 	var l: RefCounted = bahnen[s].l if bahnen.has(s) else null
 	if l == null:
 		return
+	if was == SCHIEF or was == DANEBEN and l.voll:
+		schief(s)
 	l.punkte = punkte
 	l.serie = reihe
 	match was:
@@ -551,6 +555,27 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 		var w: int = wer[s][0]
 		var ton: int = [SATZ.CONGA, SATZ.TIEF, SATZ.MITTE, SATZ.HOCH][e[1]] if w == SATZ.BONGO and e[7] else e[5]
 		main.bandspiel.klang_von(w, ton, e[6], 100 | SATZ.LEAD, 3.0)
+
+
+## Runde 215: daneben. Das Instrument spielt einen Halbton zu hoch, dazu ein lustiger schiefer Klang, und das Publikum hält sich die Ohren zu
+func schief(s: int) -> bool:
+	var jetzt := Time.get_ticks_msec()
+	if jetzt < schief_ms or not wer.has(s) or not bahnen.has(s):
+		return false
+	schief_ms = jetzt + SCHIEF_MS
+	fk.banddschungel.ohren_zu()
+	var w: int = wer[s][0]
+	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
+	var l: RefCounted = bahnen[s].l
+	var ich: bool = s == main._my_id()
+	if l and not l.noten.is_empty() and not w in [SATZ.BONGO, BN.DAZU]:
+		var n: int = l.noten[clampi(l.i0, 0, l.noten.size() - 1)][5] + 1
+		if w >= BN.DAZU:
+			_eigener_ton(w, [0, 0, 0, false, -1, n, 260], wo)
+		elif main.bandspiel:
+			main.bandspiel.klang_von(w, n, 260, 90 | SATZ.LEAD, 1.0)
+	main.play_sfx("schief", null if ich else wo, -9.0 if ich else -14.0, randf_range(0.85, 1.2))
+	return true
 
 
 func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
@@ -732,9 +757,14 @@ func druck(s: int, an: bool) -> void:
 	var r: Array = l.druck(s, meine_zeit())
 	match r[0]:
 		"leer":
-			main.play_sfx("klack", null, -14.0, 0.8)
 			if ueb:
+				main.play_sfx("klack", null, -14.0, 0.8)
 				anzeige.wort("Warte, bis die Scheibe auf dem Knopf liegt!", 1)
+			elif not l.im_lied(meine_zeit()):
+				main.play_sfx("klack", null, -14.0, 0.8)
+			elif schief(main._my_id()):
+				tat.rpc(SCHIEF, -1, int(l.punkte), 0)
+				anzeige.wort("Schief!", 2)
 		"halb":
 			pass
 		_:
@@ -757,8 +787,8 @@ func harz() -> void:
 
 func _verpasst(l: RefCounted, weg_: Array, voll: bool) -> void:
 	tat.rpc(DANEBEN, weg_[-1], int(l.punkte), 0)
-	if voll:  # lustiges Schnarren, aber nur beim ersten Mal
-		fk.campmusik.klinge(fk.campmusik.FROSCH, 43 + randi() % 4, bahnen[main._my_id()].n.global_position + Vector3(0, 1, 0), -7.0, 220)
+	if voll:  # nur beim ersten Mal, sonst quietscht es ohne Ende
+		schief(main._my_id())
 		anzeige.wort("Daneben", 2)
 
 

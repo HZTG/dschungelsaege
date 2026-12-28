@@ -62,6 +62,8 @@ static func _eine(nm: String, b: Array, lied: Dictionary, w: int, stufe: int, al
 	var leichter := _norm(lied, w, stufe - 1) if stufe > 0 else norm
 	if norm < leichter or norm > leichter * 2.1 or stufe == 3 and norm <= _norm(lied, w, 0):   # Runde 212: "Jetzt kommen mehr Scheiben" muss stimmen, aber nie auf einmal das Dreifache
 		f.append("bandart %s springt von %d auf %d Scheiben" % [nm, leichter, norm])
+	if stufe == 3 and ART.fuer(w).has("nur") and b.size() < BN.bahn(lied, w, 0).size() * 1.1:   # Runde 215
+		f.append("bandart %s hat kaum mehr Scheiben als auf der leichtesten Stufe (%d, %d)" % [nm, b.size(), BN.bahn(lied, w, 0).size()])
 	var gleich := 0
 	var doppelt := 0
 	for i in b.size():

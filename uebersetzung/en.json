@@ -14116,12 +14116,12 @@
 "Diese Harfe schaukelt wie ein Boot, hinüber und herüber.": "This harp rocks like a boat, over and back.",
 "Diese Harfe macht am Ende von jedem Lauf einen kleinen Hüpfer.": "This harp makes a little hop at the end of every run.",
 "Diese Harfe hat vier Läufe. Jeder ist anders, und sie kommen immer der Reihe nach.": "This harp has four runs. Each one is different, and they always come in the same order.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen, im Zickzack.": "These chime bars only sound on the strong beats, in a zigzag.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen. Jeder Takt hat seine eigene Saite.": "These chime bars only sound on the strong beats. Every bar has its own string.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen, erst außen, dann innen.": "These chime bars only sound on the strong beats, first outside, then inside.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen, immer zweimal auf derselben Saite.": "These chime bars only sound on the strong beats, always twice on the same string.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen und tropfen immer zu zweit.": "These chime bars only sound on the strong beats and always drip in pairs.",
-"Diese Klangstäbe klingen nur auf den starken Schlägen, immer von innen nach außen.": "These chime bars only sound on the strong beats, always from the inside out.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen, im Zickzack.": "These chime bars prefer the strong beats, in a zigzag.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen. Jeder Takt hat seine eigene Saite.": "These chime bars prefer the strong beats. Every bar has its own string.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen, erst außen, dann innen.": "These chime bars prefer the strong beats, first outside, then inside.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen, immer zweimal auf derselben Saite.": "These chime bars prefer the strong beats, always twice on the same string.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen und tropfen immer zu zweit.": "These chime bars prefer the strong beats and always drip in pairs.",
+"Diese Klangstäbe klingen am liebsten auf den starken Schlägen, immer von innen nach außen.": "These chime bars prefer the strong beats, always from the inside out.",
 "Dieses Horn spielt wenige lange Töne. Es springt, wenn sich der Akkord ändert.": "This horn plays a few long notes. It jumps when the chord changes.",
 "Dieses Horn spielt wenige lange Töne. Sie wandern von rechts nach links.": "This horn plays a few long notes. They wander from right to left.",
 "Dieses Horn spielt wenige lange Töne, immer ganz außen, links und rechts.": "This horn plays a few long notes, always on the far outside, left and right.",
@@ -14804,5 +14804,7 @@
 "HONK! Wie heißt das Passwort? Ach, egal. Geh durch.": "HONK! What is the password? Oh, never mind. Go on through.",
 "HONK! Füße abputzen! War nur Spaß.": "HONK! Wipe your feet! Just kidding.",
 "Quiek! Hebt bitte den Stamm hoch!": "Squeak! Please lift the log!",
-"Quiek! Mein Popo schläft ein!": "Squeak! My bottom is falling asleep!"
+"Quiek! Mein Popo schläft ein!": "Squeak! My bottom is falling asleep!",
+"Schief!": "Off-key!",
+"Schiefer Ton": "Wonky note"
 }
