@@ -4055,7 +4055,7 @@ func _vorrat_tick(delta: float) -> void:
 		return
 	vorrat_t = 0.0
 	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
-	if _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):
+	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
 		vorrat = pos
 
 

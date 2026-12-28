@@ -76,7 +76,7 @@ func _lauf() -> void:
 			fk.zerhau.req_hau(Vector3i(k0.x, k0.y, 0))
 		_pruef(fk.zerhau.kaputt.has(Vector3i(k0.x, k0.y, 0)), "Kiste ist kaputt, bevor der Gast kommt")
 		_hin(main.SPAWN)
-		OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=7214", "--waldzwei"])
+		OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--waldzwei"])
 		var t := 0.0
 		while not has_meta("fertig") and t < 240.0:
 			await _warte(0.5)
