@@ -145,7 +145,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 	var tp: Vector3 = main.tree_pos(i)
 	var r: float = main.tree_r(i)
 	var h: float = main.tree_h(i)
-	var seite := _seite(i, aus, z)
+	var seite := aus if ARTEN[n] in ["niesen", "kichern", "gaehnen"] else _seite(i, aus, z)  # Gesichter sitzen über der Kerbe, alles andere daneben
 	var vor: Vector3 = _rinde(i, seite, 1.8)[1]
 	var rand := tp + seite * r * 0.97
 	var an := func(y: float) -> Vector3: return tp + seite * (rinde(i, seite, y) + 0.03) + Vector3(0, y, 0)
@@ -244,7 +244,7 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			laeuft[i] = laeuft.get(i, []) + [m]
 			m.rotation.y = atan2(-seite.x, -seite.z)
 			main.play_sfx("quak", rand, 2.0)
-			var ziel := tp + seite * (r + 1.7)
+			var ziel := tp + seite * (r + 1.0)
 			var tw := m.create_tween()
 			tw.tween_method(func(t: float): m.global_position = (an.call(1.6)).lerp(ziel, t) + Vector3(0, sin(t * PI) * 1.2, 0), 0.0, 1.0, 0.6)
 			tw.tween_callback(func(): _sagen(m, 0.9, FROSCH[z % FROSCH.size()], 2.2))
