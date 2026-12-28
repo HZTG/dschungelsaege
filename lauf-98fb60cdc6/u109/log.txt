@@ -31,35 +31,35 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 211
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 14553
-Welt gebaut in 25114 ms
-WARNING: Adding 'LegL' as child to '@Node3D@10071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 223011  ms: 6920
+Welt gebaut in 12755 ms
+WARNING: Adding 'LegL' as child to '@Node3D@10108' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10109' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10110' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10074' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10111' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10075' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10112' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10070' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10107' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
      at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-WARNING: Adding 'LegL' as child to '@Node3D@10135' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@10172' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10136' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10173' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10137' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10174' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10138' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10175' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10139' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10176' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10134' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10171' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -613,531 +613,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP ziel_nochnie
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SNAP ziel_tag_0
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SNAP ziel_tag_1
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SNAP ziel_zurueck
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SNAP buch_0
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1148,97 +623,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SNAP buch_1
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1247,226 +631,32 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SNAP buch_2
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SNAP buch_3
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SCRIPT ERROR: Invalid access to property or key 'task' on a base object of type 'Dictionary'.
-          at: _hw_wants_rest (res://main.gd:20519)
-SCRIPT ERROR: Invalid access to property or key 'mood' on a base object of type 'Dictionary'.
-          at: _workers_tick (res://main.gd:17375)
-SNAP buch_4
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+U109CHECK STAT 2955 Teile, 0 Wegstücke, 20 Kandidaten
+U109CHECK ende 0 Treffer, ohne Weg: []
+U109CHECK laternen an Wegen 93 am Platz 6
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 36 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
-ERROR: 8 shaders of type SceneShaderGLES3 were never freed
+ERROR: 33 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 12 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 133 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 8 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 24 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 124 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 25 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 105: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 107: leaked 12280 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 99: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -1496,21 +686,21 @@ ERROR: Texture with GL ID of 146: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 179: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 207: leaked 1404 bytes.
+ERROR: Texture with GL ID of 206: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 185: leaked 63 bytes.
+ERROR: Texture with GL ID of 289: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 393: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 394: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 451: leaked 63 bytes.
+ERROR: Texture with GL ID of 426: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 452: leaked 63 bytes.
+ERROR: Texture with GL ID of 427: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 453: leaked 63 bytes.
+ERROR: Texture with GL ID of 428: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 454: leaked 63 bytes.
+ERROR: Texture with GL ID of 429: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Buffer with GL ID of 2956: leaked 14160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
@@ -2142,524 +1332,416 @@ ERROR: Buffer with GL ID of 18372: leaked 1296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Buffer with GL ID of 18373: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46415: leaked 25680 bytes.
+ERROR: Buffer with GL ID of 46175: leaked 8000 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46416: leaked 15408 bytes.
+ERROR: Buffer with GL ID of 46176: leaked 4800 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46417: leaked 4200 bytes.
+ERROR: Buffer with GL ID of 46177: leaked 1272 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46418: leaked 7080 bytes.
+ERROR: Buffer with GL ID of 46178: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46419: leaked 4248 bytes.
+ERROR: Buffer with GL ID of 46179: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46420: leaked 720 bytes.
+ERROR: Buffer with GL ID of 46180: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46421: leaked 12160 bytes.
+ERROR: Buffer with GL ID of 46181: leaked 4080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46422: leaked 7296 bytes.
+ERROR: Buffer with GL ID of 46182: leaked 2448 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46423: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 46183: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46424: leaked 16600 bytes.
+ERROR: Buffer with GL ID of 46184: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46425: leaked 9960 bytes.
+ERROR: Buffer with GL ID of 46185: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46426: leaked 2496 bytes.
+ERROR: Buffer with GL ID of 46186: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46427: leaked 720 bytes.
+ERROR: Buffer with GL ID of 46187: leaked 8040 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46428: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46188: leaked 4824 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46429: leaked 120 bytes.
+ERROR: Buffer with GL ID of 46189: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46430: leaked 720 bytes.
+ERROR: Buffer with GL ID of 46190: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46431: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46191: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46432: leaked 120 bytes.
+ERROR: Buffer with GL ID of 46192: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46433: leaked 960 bytes.
+ERROR: Buffer with GL ID of 46193: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46434: leaked 576 bytes.
+ERROR: Buffer with GL ID of 46194: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46435: leaked 168 bytes.
+ERROR: Buffer with GL ID of 46195: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46436: leaked 16220 bytes.
+ERROR: Buffer with GL ID of 46196: leaked 1160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46437: leaked 9732 bytes.
+ERROR: Buffer with GL ID of 46197: leaked 696 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46438: leaked 2592 bytes.
+ERROR: Buffer with GL ID of 46198: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46439: leaked 6960 bytes.
+ERROR: Buffer with GL ID of 46199: leaked 5580 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46440: leaked 4176 bytes.
+ERROR: Buffer with GL ID of 46200: leaked 3348 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46441: leaked 216 bytes.
+ERROR: Buffer with GL ID of 46201: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46442: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 46202: leaked 4680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46443: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 46203: leaked 2808 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46444: leaked 456 bytes.
+ERROR: Buffer with GL ID of 46204: leaked 660 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46445: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 46205: leaked 5120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46446: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 46206: leaked 3072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46447: leaked 456 bytes.
+ERROR: Buffer with GL ID of 46207: leaked 792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46448: leaked 680 bytes.
+ERROR: Buffer with GL ID of 46208: leaked 1640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46449: leaked 408 bytes.
+ERROR: Buffer with GL ID of 46209: leaked 984 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46450: leaked 96 bytes.
+ERROR: Buffer with GL ID of 46210: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46451: leaked 680 bytes.
+ERROR: Buffer with GL ID of 46211: leaked 1920 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46452: leaked 408 bytes.
+ERROR: Buffer with GL ID of 46212: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46453: leaked 96 bytes.
+ERROR: Buffer with GL ID of 46213: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46454: leaked 720 bytes.
+ERROR: Buffer with GL ID of 46214: leaked 1680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46455: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46215: leaked 1008 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46456: leaked 120 bytes.
+ERROR: Buffer with GL ID of 46216: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46457: leaked 720 bytes.
+ERROR: Buffer with GL ID of 46217: leaked 3600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46458: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46218: leaked 2160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46459: leaked 120 bytes.
+ERROR: Buffer with GL ID of 46219: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46460: leaked 3120 bytes.
+ERROR: Buffer with GL ID of 46220: leaked 3600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46461: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 46221: leaked 2160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46462: leaked 216 bytes.
+ERROR: Buffer with GL ID of 46222: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46463: leaked 960 bytes.
+ERROR: Buffer with GL ID of 46223: leaked 5920 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46464: leaked 576 bytes.
+ERROR: Buffer with GL ID of 46224: leaked 3552 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46465: leaked 144 bytes.
+ERROR: Buffer with GL ID of 46225: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46466: leaked 960 bytes.
+ERROR: Buffer with GL ID of 46226: leaked 2860 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46467: leaked 576 bytes.
+ERROR: Buffer with GL ID of 46227: leaked 1716 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46468: leaked 144 bytes.
+ERROR: Buffer with GL ID of 46228: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46469: leaked 11760 bytes.
+ERROR: Buffer with GL ID of 46229: leaked 25680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46470: leaked 7056 bytes.
+ERROR: Buffer with GL ID of 46230: leaked 15408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46471: leaked 1896 bytes.
+ERROR: Buffer with GL ID of 46231: leaked 4200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46472: leaked 8760 bytes.
+ERROR: Buffer with GL ID of 46232: leaked 7080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46473: leaked 5256 bytes.
+ERROR: Buffer with GL ID of 46233: leaked 4248 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46474: leaked 1404 bytes.
+ERROR: Buffer with GL ID of 46234: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46475: leaked 1560 bytes.
+ERROR: Buffer with GL ID of 46235: leaked 12160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46476: leaked 936 bytes.
+ERROR: Buffer with GL ID of 46236: leaked 7296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46477: leaked 288 bytes.
+ERROR: Buffer with GL ID of 46237: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46478: leaked 15200 bytes.
+ERROR: Buffer with GL ID of 46238: leaked 16600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46479: leaked 9120 bytes.
+ERROR: Buffer with GL ID of 46239: leaked 9960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46480: leaked 2184 bytes.
+ERROR: Buffer with GL ID of 46240: leaked 2496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46481: leaked 5280 bytes.
+ERROR: Buffer with GL ID of 46241: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46482: leaked 3168 bytes.
+ERROR: Buffer with GL ID of 46242: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46483: leaked 864 bytes.
+ERROR: Buffer with GL ID of 46243: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46484: leaked 2640 bytes.
+ERROR: Buffer with GL ID of 46244: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46485: leaked 1584 bytes.
+ERROR: Buffer with GL ID of 46245: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46486: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46246: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46487: leaked 8520 bytes.
+ERROR: Buffer with GL ID of 46247: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46488: leaked 5112 bytes.
+ERROR: Buffer with GL ID of 46248: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46489: leaked 1020 bytes.
+ERROR: Buffer with GL ID of 46249: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46490: leaked 2600 bytes.
+ERROR: Buffer with GL ID of 46250: leaked 16220 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46491: leaked 1560 bytes.
+ERROR: Buffer with GL ID of 46251: leaked 9732 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46492: leaked 432 bytes.
+ERROR: Buffer with GL ID of 46252: leaked 2592 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46493: leaked 2000 bytes.
+ERROR: Buffer with GL ID of 47223: leaked 6960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46494: leaked 1200 bytes.
+ERROR: Buffer with GL ID of 47224: leaked 4176 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46495: leaked 336 bytes.
+ERROR: Buffer with GL ID of 47225: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46496: leaked 1200 bytes.
+ERROR: Buffer with GL ID of 47226: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46497: leaked 720 bytes.
+ERROR: Buffer with GL ID of 47227: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46498: leaked 216 bytes.
+ERROR: Buffer with GL ID of 47228: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46499: leaked 8000 bytes.
+ERROR: Buffer with GL ID of 47229: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46500: leaked 4800 bytes.
+ERROR: Buffer with GL ID of 47230: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46501: leaked 1272 bytes.
+ERROR: Buffer with GL ID of 47231: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46502: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 47232: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46503: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 47233: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46504: leaked 288 bytes.
+ERROR: Buffer with GL ID of 47234: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46505: leaked 4080 bytes.
+ERROR: Buffer with GL ID of 47235: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46506: leaked 2448 bytes.
+ERROR: Buffer with GL ID of 47236: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46507: leaked 576 bytes.
+ERROR: Buffer with GL ID of 47237: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46508: leaked 480 bytes.
+ERROR: Buffer with GL ID of 47238: leaked 760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46509: leaked 288 bytes.
+ERROR: Buffer with GL ID of 47239: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46510: leaked 72 bytes.
+ERROR: Buffer with GL ID of 47240: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46511: leaked 8040 bytes.
+ERROR: Buffer with GL ID of 47241: leaked 760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46512: leaked 4824 bytes.
+ERROR: Buffer with GL ID of 47242: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46513: leaked 576 bytes.
+ERROR: Buffer with GL ID of 47243: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46514: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 47244: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46515: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47245: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46516: leaked 144 bytes.
+ERROR: Buffer with GL ID of 47246: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46517: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 47247: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46518: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47248: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46519: leaked 144 bytes.
+ERROR: Buffer with GL ID of 47249: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46520: leaked 1160 bytes.
+ERROR: Buffer with GL ID of 47250: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46521: leaked 696 bytes.
+ERROR: Buffer with GL ID of 47251: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46522: leaked 168 bytes.
+ERROR: Buffer with GL ID of 47252: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46523: leaked 5580 bytes.
+ERROR: Buffer with GL ID of 47253: leaked 17600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46524: leaked 3348 bytes.
+ERROR: Buffer with GL ID of 47254: leaked 10560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 46525: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47255: leaked 2856 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47263: leaked 6960 bytes.
+ERROR: Buffer with GL ID of 47256: leaked 19600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47264: leaked 4176 bytes.
+ERROR: Buffer with GL ID of 47257: leaked 11760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47265: leaked 216 bytes.
+ERROR: Buffer with GL ID of 47258: leaked 2808 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47266: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 47259: leaked 5180 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47267: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 47260: leaked 3108 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47268: leaked 456 bytes.
+ERROR: Buffer with GL ID of 47261: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47269: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 47262: leaked 2560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47270: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 47263: leaked 1536 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47271: leaked 456 bytes.
+ERROR: Buffer with GL ID of 47264: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47272: leaked 680 bytes.
+ERROR: Buffer with GL ID of 47265: leaked 9160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47273: leaked 408 bytes.
+ERROR: Buffer with GL ID of 47266: leaked 5496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47274: leaked 96 bytes.
+ERROR: Buffer with GL ID of 47267: leaked 1056 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47275: leaked 680 bytes.
+ERROR: Buffer with GL ID of 47268: leaked 2400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47276: leaked 408 bytes.
+ERROR: Buffer with GL ID of 47269: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47277: leaked 96 bytes.
+ERROR: Buffer with GL ID of 47270: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47278: leaked 760 bytes.
+ERROR: Buffer with GL ID of 47271: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47279: leaked 456 bytes.
+ERROR: Buffer with GL ID of 47272: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47280: leaked 120 bytes.
+ERROR: Buffer with GL ID of 47273: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47281: leaked 760 bytes.
+ERROR: Buffer with GL ID of 47274: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47282: leaked 456 bytes.
+ERROR: Buffer with GL ID of 47275: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47283: leaked 120 bytes.
+ERROR: Buffer with GL ID of 47276: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47284: leaked 3120 bytes.
+ERROR: Buffer with GL ID of 47277: leaked 4400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47285: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 47278: leaked 2640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47286: leaked 216 bytes.
+ERROR: Buffer with GL ID of 47279: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47287: leaked 960 bytes.
+ERROR: Buffer with GL ID of 47280: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47288: leaked 576 bytes.
+ERROR: Buffer with GL ID of 47281: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47289: leaked 144 bytes.
+ERROR: Buffer with GL ID of 47282: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47290: leaked 960 bytes.
+ERROR: Buffer with GL ID of 47283: leaked 1920 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47291: leaked 576 bytes.
+ERROR: Buffer with GL ID of 47284: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47292: leaked 144 bytes.
+ERROR: Buffer with GL ID of 47285: leaked 264 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47293: leaked 17600 bytes.
+ERROR: Buffer with GL ID of 47946: leaked 22000 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47294: leaked 10560 bytes.
+ERROR: Buffer with GL ID of 47947: leaked 13200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47295: leaked 2856 bytes.
+ERROR: Buffer with GL ID of 47948: leaked 2640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47296: leaked 19600 bytes.
+ERROR: Buffer with GL ID of 47949: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47297: leaked 11760 bytes.
+ERROR: Buffer with GL ID of 47950: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47298: leaked 2808 bytes.
+ERROR: Buffer with GL ID of 47951: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47299: leaked 5180 bytes.
+ERROR: Buffer with GL ID of 47952: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47300: leaked 3108 bytes.
+ERROR: Buffer with GL ID of 47953: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47301: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47954: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47302: leaked 2560 bytes.
+ERROR: Buffer with GL ID of 47955: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47303: leaked 1536 bytes.
+ERROR: Buffer with GL ID of 47956: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47304: leaked 432 bytes.
+ERROR: Buffer with GL ID of 47957: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47305: leaked 9160 bytes.
+ERROR: Buffer with GL ID of 47958: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47306: leaked 5496 bytes.
+ERROR: Buffer with GL ID of 47959: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47307: leaked 1056 bytes.
+ERROR: Buffer with GL ID of 47960: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47308: leaked 2400 bytes.
+ERROR: Buffer with GL ID of 47961: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47309: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 47962: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47310: leaked 432 bytes.
+ERROR: Buffer with GL ID of 47963: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47311: leaked 480 bytes.
+ERROR: Buffer with GL ID of 47964: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47312: leaked 288 bytes.
+ERROR: Buffer with GL ID of 47965: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47313: leaked 72 bytes.
+ERROR: Buffer with GL ID of 47966: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47314: leaked 480 bytes.
+ERROR: Buffer with GL ID of 47967: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47315: leaked 288 bytes.
+ERROR: Buffer with GL ID of 47968: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47316: leaked 72 bytes.
+ERROR: Buffer with GL ID of 47969: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47317: leaked 4400 bytes.
+ERROR: Buffer with GL ID of 47970: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47318: leaked 2640 bytes.
+ERROR: Buffer with GL ID of 47971: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47319: leaked 720 bytes.
+ERROR: Buffer with GL ID of 47972: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47320: leaked 720 bytes.
+ERROR: Buffer with GL ID of 47973: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47321: leaked 432 bytes.
+ERROR: Buffer with GL ID of 47974: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47322: leaked 120 bytes.
+ERROR: Buffer with GL ID of 47975: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47323: leaked 1920 bytes.
+ERROR: Buffer with GL ID of 47976: leaked 3080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47324: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 47977: leaked 1848 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47325: leaked 264 bytes.
+ERROR: Buffer with GL ID of 47978: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47001: leaked 11560 bytes.
+ERROR: Buffer with GL ID of 47979: leaked 12960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47002: leaked 2312 bytes.
+ERROR: Buffer with GL ID of 47980: leaked 7776 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47003: leaked 1836 bytes.
+ERROR: Buffer with GL ID of 47981: leaked 1824 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47004: leaked 8640 bytes.
+ERROR: Buffer with GL ID of 47982: leaked 5400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47005: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 47983: leaked 3240 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47012: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47984: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47013: leaked 2840 bytes.
+ERROR: Buffer with GL ID of 47985: leaked 3360 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47014: leaked 568 bytes.
+ERROR: Buffer with GL ID of 47986: leaked 2016 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47015: leaked 372 bytes.
+ERROR: Buffer with GL ID of 47987: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47016: leaked 2840 bytes.
+ERROR: Buffer with GL ID of 47988: leaked 6400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47017: leaked 568 bytes.
+ERROR: Buffer with GL ID of 47989: leaked 3840 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47018: leaked 372 bytes.
+ERROR: Buffer with GL ID of 47990: leaked 768 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47019: leaked 2480 bytes.
+ERROR: Buffer with GL ID of 47991: leaked 2520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47020: leaked 496 bytes.
+ERROR: Buffer with GL ID of 47992: leaked 1512 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47021: leaked 408 bytes.
+ERROR: Buffer with GL ID of 47993: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47022: leaked 5400 bytes.
+ERROR: Buffer with GL ID of 47994: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47023: leaked 1080 bytes.
+ERROR: Buffer with GL ID of 47995: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47024: leaked 864 bytes.
+ERROR: Buffer with GL ID of 47996: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47025: leaked 2720 bytes.
+ERROR: Buffer with GL ID of 47997: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47026: leaked 544 bytes.
+ERROR: Buffer with GL ID of 47998: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 47027: leaked 432 bytes.
+ERROR: Buffer with GL ID of 47999: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48744: leaked 17160 bytes.
+ERROR: Buffer with GL ID of 48000: leaked 14880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48745: leaked 10296 bytes.
+ERROR: Buffer with GL ID of 48001: leaked 8928 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48746: leaked 1764 bytes.
+ERROR: Buffer with GL ID of 48002: leaked 2376 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48747: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 48003: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48748: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 48004: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48749: leaked 456 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48750: leaked 2880 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48751: leaked 1728 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48752: leaked 456 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48753: leaked 680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48754: leaked 408 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48755: leaked 96 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48756: leaked 680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48757: leaked 408 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48758: leaked 96 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48759: leaked 720 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48760: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48761: leaked 120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48762: leaked 720 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48763: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48764: leaked 120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48765: leaked 3120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48766: leaked 1872 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48767: leaked 216 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48768: leaked 960 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48769: leaked 576 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48770: leaked 144 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48771: leaked 960 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48772: leaked 576 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48773: leaked 144 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48774: leaked 15040 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48775: leaked 9024 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48776: leaked 2424 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48777: leaked 720 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48778: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48779: leaked 120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48780: leaked 480 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48781: leaked 288 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48782: leaked 72 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48783: leaked 12960 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48784: leaked 7776 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48785: leaked 1824 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48786: leaked 5440 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48787: leaked 3264 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48788: leaked 864 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48789: leaked 3560 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48790: leaked 2136 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48791: leaked 576 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48792: leaked 6640 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48793: leaked 3984 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48794: leaked 888 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48795: leaked 2500 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48796: leaked 1500 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48797: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48798: leaked 1440 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48799: leaked 864 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48800: leaked 216 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48801: leaked 4320 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48802: leaked 2592 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 48803: leaked 624 bytes.
+ERROR: Buffer with GL ID of 48005: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 133 resources still in use at exit (run with --verbose for details).
+ERROR: 285 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=251
+FERTIG code=0 sekunden=164
