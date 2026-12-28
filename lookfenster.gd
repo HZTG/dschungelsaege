@@ -44,9 +44,9 @@ func fill() -> void:
 	h.add_theme_constant_override("separation", 14)
 	main.overlay_body.add_child(h)
 	var hoch := clampf(main.ui_root.size.y / g.groesse() - (215.0 if g.breitbild() else 330.0), 300.0, 760.0) - knapp
-	var links := VBoxContainer.new()
+	var links: BoxContainer = HBoxContainer.new() if g.breitbild() else VBoxContainer.new()  # Handy: die Knöpfe stehen neben der Figur, darunter wären sie zu klein für den Finger
 	links.add_theme_constant_override("separation", 8)
-	links.custom_minimum_size = Vector2(306 if g.breitbild() else 330, hoch)
+	links.custom_minimum_size = Vector2(470 if g.breitbild() else 330, hoch)
 	h.add_child(links)
 	_links(links)
 	liste = ScrollContainer.new()
@@ -119,7 +119,7 @@ func setze(neu_: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Links: Figur, Zufall, Plätze
 
-func _links(v: VBoxContainer) -> void:
+func _links(v: BoxContainer) -> void:
 	var g: Node = main.guistil
 	if not look.headless:
 		if not is_instance_valid(bild):
@@ -128,9 +128,13 @@ func _links(v: VBoxContainer) -> void:
 			bild.get_parent().remove_child(bild)
 		var rahmen: PanelContainer = main._card(v)
 		rahmen.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rahmen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rahmen.add_child(bild)
 		_figur_neu()
 		_blick()
+	var quer := v is HBoxContainer
+	if quer:
+		v = _spalte(v, 104.0 if not probe.has("stueck") else 190.0)
 	if probe.has("stueck"):
 		var k: String = probe.stueck[0]
 		var i: int = probe.stueck[1]
@@ -145,7 +149,7 @@ func _links(v: VBoxContainer) -> void:
 			main._fill_overlay())
 		weg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
-	var r := _zeile(v)
+	var r: Node = v if quer else _zeile(v)
 	_klein(r, "Zufall", true, func():
 		vorher = _alles()
 		main.play_sfx("wuerfel", null, -8.0, 1.0)
@@ -155,13 +159,15 @@ func _links(v: VBoxContainer) -> void:
 		vorher = {}
 		setze(w))
 	var plaetze := _plaetze()
-	var r2 := _zeile(v)
+	var r2: Node = v if quer else _zeile(v)
 	var mb := _klein(r2, "Wohin?" if merkt else "Merken", true, func():
 		merkt = not merkt
 		main._fill_overlay())
 	mb.tooltip_text = "Merkt sich, was du gerade anhast. Wähle danach 1, 2 oder 3."
 	mb.theme_type_variation = "AnKnopf" if merkt else ""
 	mb.custom_minimum_size.x = 104
+	if quer:
+		r2 = _spalte(v.get_parent(), 96.0)
 	for i in PLAETZE:
 		var da: bool = not (plaetze[i] as Dictionary).is_empty()
 		var b := _klein(r2, str(i + 1), da or merkt, func():
@@ -221,7 +227,7 @@ func _bild_bauen() -> void:
 	figur = {}
 	bild = SubViewportContainer.new()
 	bild.stretch = true
-	bild.custom_minimum_size = Vector2(240, 150)
+	bild.custom_minimum_size = Vector2(200, 150)
 	bild.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bild.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	bild.gui_input.connect(_ziehen)
@@ -286,6 +292,15 @@ func _blick() -> void:
 
 # ---------------------------------------------------------------- Bausteine
 
+func _spalte(v: Node, breit: float) -> VBoxContainer:
+	var s := VBoxContainer.new()
+	s.add_theme_constant_override("separation", 8)
+	s.alignment = BoxContainer.ALIGNMENT_CENTER
+	s.custom_minimum_size.x = breit
+	v.add_child(s)
+	return s
+
+
 func _zeile(v: Node) -> HBoxContainer:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 8)
@@ -297,7 +312,7 @@ func _klein(r: Node, text: String, an: bool, cb: Callable) -> Button:
 	var b: Button = main._btn(r, text, an, cb)
 	b.custom_minimum_size = Vector2(0, 40)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.set_meta("finger", 58.0)
+	b.set_meta("finger", main.FINGER_ENG)
 	b.add_theme_font_size_override("font_size", 17)
 	b.clip_text = true
 	return b
@@ -321,7 +336,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 	var pfeil := func(t: String, dazu: int):
 		var b: Button = main._btn(r, t, n > 1, func(): cb.call(posmod(jetzt + dazu, n)))
 		b.custom_minimum_size = Vector2(50, 46)
-		b.set_meta("finger", 62.0)
+		b.set_meta("finger", main.FINGER_ENG)
 	pfeil.call("◀", -1)
 	var m := VBoxContainer.new()
 	m.add_theme_constant_override("separation", -2)
@@ -348,7 +363,7 @@ func _farben(v: Node, titel: String, farben: Array, k: String, erste := Color.TR
 	for i in farben.size():
 		var b: Button = main._btn(f, "", true, func(): setze({k: i}))
 		b.custom_minimum_size = Vector2(42, 38)
-		b.set_meta("finger", 59.0)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.tooltip_text = farben[i][0]
 		var c: Color = erste if i == 0 and erste.a > 0.0 else farben[i][1]
 		if i == jetzt:
@@ -432,7 +447,7 @@ func _regler(v: Node, z: Array) -> void:
 	s.custom_minimum_size = Vector2(160, 30)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.set_meta("finger", 62.0)
+	s.set_meta("finger", main.FINGER_ENG)
 	r.add_child(s)
 	var l2: Label = main._lbl(r, 15, main.INK)
 	l2.text = z[3]
@@ -461,7 +476,7 @@ func _kleidung(v: Node) -> void:
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = k == slot
-		b.set_meta("finger", 66.0)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 16)
 	var st: Array = L.STUECKE[slot]
 	var ra := _raster(v, 3)

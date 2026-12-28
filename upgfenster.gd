@@ -35,7 +35,7 @@ var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
 var schrift_fein := 0.0
-const KNOPF := 96.0      # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben gut 7,5 mm
+const KNOPF := 104.0     # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben 9 mm
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
 const BREIT_HANDY := 880.0  # Handy quer: Platz ist da, so passt größere Schrift in die sieben Reiter
 
@@ -53,11 +53,11 @@ func oeffnen(kind: String, wo: Vector3) -> void:
 	_bauen()
 	fuellen()
 	panel.pivot_offset = Vector2.ZERO
-	pop = 0.6
+	pop = 0.94
 	panel.modulate.a = 0.0
 	var tw := panel.create_tween().set_parallel()
-	tw.tween_property(self, "pop", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(panel, "modulate:a", 1.0, 0.14)
+	tw.tween_property(self, "pop", 1.0, 0.28).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.18)
 	main.play_sfx("papier", null, -2.0, 0.8)
 
 
@@ -116,6 +116,7 @@ func _bauen() -> void:
 		th.set_font("font", typ, schrift_fett)
 	panel.theme = th
 	panel.add_theme_stylebox_override("panel", main.guistil.brett())
+	panel.draw.connect(func(): main.guistil.LOOKS.zier(panel, panel.size.x, art, main.guistil.look))
 	main.ui_root.add_child(panel)
 	inhalt = VBoxContainer.new()
 	inhalt.add_theme_constant_override("separation", 6 if main.mobile else 10)

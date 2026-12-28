@@ -564,7 +564,7 @@ static func finger(m: Node, wurzel: Control) -> Array:
 	var klein := {}
 	var f := []
 	for c: Control in wurzel.find_children("*", "Control", true, false):
-		if not c.is_visible_in_tree() or not (c is BaseButton or c is Range and not c is ProgressBar and not c is ScrollBar or c is LineEdit or c.gui_input.has_connections()):
+		if not c.is_visible_in_tree() or c is RichTextLabel or not (c is BaseButton or c is Range and not c is ProgressBar and not c is ScrollBar or c is LineEdit or c.gui_input.has_connections()):
 			continue
 		if c is Range and not c.editable:
 			continue
