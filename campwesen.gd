@@ -63,7 +63,7 @@ func stelle(p: Vector3, dir: Vector3, delta: float) -> void:
 	var vor := n.position
 	n.position = p if vor.distance_to(p) > 4.0 else vor.lerp(p, minf(1.0, delta * 8.0))
 	if dir.length() > 0.01:
-		n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 7.0))
+		n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z) + (main.wende if vor.distance_to(p) > 0.004 else 0.0), minf(1.0, delta * 7.0))
 	schritt_t += vor.distance_to(n.position) * (5.5 if vor.distance_to(p) < 4.0 else 0.0)
 
 

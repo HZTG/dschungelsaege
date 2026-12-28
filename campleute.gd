@@ -308,7 +308,7 @@ func _herr(lp: Vector3) -> void:
 	var n: Node3D = herr.n
 	n.visible = true
 	n.position = p
-	n.rotation.y = lerp_angle(n.rotation.y, atan2(-la[1].x, -la[1].z), 0.15)
+	n.rotation.y = lerp_angle(n.rotation.y, atan2(-la[1].x, -la[1].z) + main.wende, 0.15)
 	var u: float = la[2]
 	var liegt := 0.0                                                 # 0 steht, 1 liegt auf dem Bauch
 	if u > HERR_GEH:

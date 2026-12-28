@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 		if geht.get("fest", false):
 			ziel = pos
 		if v.length() > 0.001:
-			dreh = lerp_angle(dreh, atan2(-v.x, -v.z), minf(1.0, delta * 10.0))
+			dreh = lerp_angle(dreh, atan2(-v.x, -v.z) + main.wende, minf(1.0, delta * 10.0))
 		schritt_t += v.length() * 7.0
 		pos = neu
 	elif liegt < 0.4:   # sie legt sich quer vor den, der kommt

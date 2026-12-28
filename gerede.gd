@@ -150,8 +150,10 @@ func naechster(p: Vector3) -> Node3D:
 
 ## Ein Satz über euch (nur was stimmt), jeder dritte ist Gemurmel
 func satz() -> String:
-	var l := saetze()
-	if l.is_empty() or randf() < 0.3:
+	var l: Array = fk.sondertag.saetze().map(func(t): return tr(t))  # Update 213: Mondtag und Rückwärtstag
+	if l.is_empty():
+		l = saetze()
+	if l.is_empty() or fk.sondertag.an == "" and randf() < 0.3:
 		l = MURMELN.map(func(t): return tr(t))
 	l.erase(zuletzt)
 	zuletzt = l.pick_random()
