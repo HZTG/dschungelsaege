@@ -4,6 +4,7 @@ extends Node3D
 
 const Rauch := preload("res://rauch.gd")
 const VERSION := 212  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
@@ -11085,7 +11086,10 @@ func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
 	var code: String = einladen.mein_code()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
+	var satz: String = "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ..."
+	if einladen.netz == null and code != "" and internet_ip == "":  # der Weg nach draußen geht nur auf, bevor die Welt startet
+		satz = "Dein Code: %s\nEr geht nur im selben WLAN. Für überall: Öffne im Hauptmenü einmal „Freunde“ und starte deine Welt dann neu." % code
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", satz, [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
@@ -13006,6 +13010,9 @@ func _selftest_robust() -> Array:
 	req_hw_post(0, krumm)
 	show_shot(krumm, krumm, 0)
 	funktionen.festwiese.wett.zug_fx(99, true)
+	var krumm_form: Array = KOPIE_FORM.falsch(JSON.parse_string(JSON.stringify(prog)), KOPIE_FORM.FORM)
+	if not krumm_form.is_empty():
+		f.append("robust: Kopie für Freunde passt nicht %s" % [krumm_form])
 	if hw0 != str(prog.get("hw", [])) or JSON.parse_string(JSON.stringify(spielstand())) == null or JSON.parse_string(vorher) == null:
 		f.append("robust: krumme Zahl im Spielstand")
 	if not mobile and get_window().min_size != BILDSCHIRM.KLEINSTES:
