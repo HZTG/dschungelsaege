@@ -467,9 +467,12 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 			main.day_time = 0.5
 			main.ui_root.visible = false
 			main.local_player.position = o + Vector3(0, 0.3, -9)
+			for alt in main.get_tree().get_nodes_in_group("lebt"):
+				alt.queue_free()
 			for i in wer.size():
 				var n := Node3D.new()
 				main.add_child(n)
+				n.add_to_group("lebt")
 				n.position = o + Vector3((i - (wer.size() - 1) * 0.5) * breit, 0.05, 0)
 				n.rotation.y = PI - 0.9
 				var beine: Array = []
@@ -508,6 +511,8 @@ static func _lebt(main: Node, flug: Camera3D) -> void:
 	main.shot_posen.append(["lebt_affen", func():  # drei Pausen und einer am Bananenkorb
 		main.day_time = 0.5
 		main.local_player.position = o + Vector3(0, 0.3, -9)
+		for alt in main.get_tree().get_nodes_in_group("lebt"):
+			alt.queue_free()
 		var i := 0
 		for k in [0, 1, 2, 7]:
 			var m: Dictionary = main.monkeys[k]
