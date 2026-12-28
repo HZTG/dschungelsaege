@@ -34,7 +34,6 @@ const SAGT := [
 	"Ein Rat von mir: Vergiss nie, was ich dir gerade... was wollte ich sagen?",
 	"Ich gehe jetzt schlafen. Es ist schon halb sechs.",
 ]
-const WEISS := Color(0.95, 0.95, 0.92)
 
 var bild: SubViewport
 var drin: Node3D
@@ -125,34 +124,12 @@ func _alt_bauen(p: Node) -> void:
 	ich_key = key
 	if not ich.is_empty():
 		ich.n.queue_free()
-	ich = FIG.bauen(main, drin, "holz", Vector3.ZERO, 0.0, maxi(0, int(p.skin)))
-	var weiss := StandardMaterial3D.new()
-	weiss.albedo_color = WEISS
-	weiss.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-	for t in [ich.kopf]:
-		_weiss(t, weiss)
-	var b := MeshInstance3D.new()
-	b.mesh = main.glb_mesh("res://models/look.glb", "Bart3")
-	b.position = Vector3(0, -0.06, -0.05)
-	b.scale = Vector3(1.75, 1.5, 1.5)
-	(ich.kopf as Node3D).add_child(b)
-	_weiss(b, weiss)
-	var hut := int(d.get("hut", -1))
-	if hut >= 0 and hut < main.look.HUETE.size():
-		var h := MeshInstance3D.new()
-		h.mesh = main.glb_mesh("res://models/look.glb", "Hut%d" % hut)
-		h.position = Vector3(0, (0.2 + main.look.KOPF_TIEF) * main.look.KOPF - main.look.KOPF_TIEF, 0)
-		h.scale = Vector3.ONE * main.look.KOPF
-		(ich.kopf as Node3D).add_child(h)
+	var a: Dictionary = main.look.aussehen(p.player_name, p.skin, p, {"bf": 6, "bs": 0})   # weiße Haare, voller Bart
+	a.extra = a.extra.filter(func(e): return not str(e.key).begins_with("bart"))
+	a.extra.append({"teil": "Head", "key": "opa", "datei": "res://models/look.glb", "netz": "Bart3", "ort": Transform3D(Basis.from_scale(Vector3(1.75, 1.5, 1.5)), Vector3(0, -0.06, -0.05))})
+	ich = FIG.bauen(main, drin, "holz", Vector3.ZERO, 0.0, 0, "", a)
 	for m in ich.n.find_children("*", "MeshInstance3D", true, false):
 		m.visibility_range_end = 0.0
-
-
-func _weiss(mi: MeshInstance3D, m: Material) -> void:
-	for si in mi.mesh.get_surface_count():
-		var sm := mi.mesh.surface_get_material(si)
-		if sm and sm.resource_name in ["Beard", "BeardLight"]:
-			mi.set_surface_override_material(si, m)
 
 
 func _process(delta: float) -> void:

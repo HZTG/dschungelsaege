@@ -576,7 +576,7 @@ func sitzen(p: Node3D) -> void:
 	p.leg_r.rotation.x = 1.25
 	p.idle_t = 0.0  # sonst setzt er sich nach einer Weile noch einmal hin und steckt im Sitz
 	p.idle_kind = ""
-	p.model.position.y = 0.0
+	p.model.position.y = p.sitz_y
 
 
 # ---------------------------------------------------------------- [E]

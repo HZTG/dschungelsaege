@@ -830,8 +830,9 @@ func arme(p: Node) -> bool:
 			r = c + Vector3(0.3, -0.1, 0)
 			for q in alt.get_child_count():
 				(alt.get_child(q) as Node3D).position.y = 0.06 + (0.16 * stoss if q == k / 2 else 0.0)
-	p.arm_l.quaternion = Quaternion(Vector3.DOWN, (l - p.arm_l.position).normalized())
-	p.arm_r.quaternion = Quaternion(Vector3.DOWN, (r - p.arm_r.position).normalized())
+	alt.position = Vector3(0, 1.0, -0.42) + p.vorn
+	p.arm_zu(p.arm_l, l)
+	p.arm_zu(p.arm_r, r)
 	return true
 
 

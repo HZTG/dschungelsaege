@@ -527,12 +527,12 @@ func arme(p: Node) -> void:
 		g.position = Vector3(0.1, 0.98, 0.4 if n < 2 else 0.86)
 		return
 	g.basis = Basis(Vector3.BACK, NEIGUNG)
-	g.position = SITZ
+	g.position = SITZ + p.vorn
 	var h := _haltung(p.peer_id)
 	var hals := Vector3(-sin(NEIGUNG), cos(NEIGUNG), 0)
 	var quer := Vector3(cos(NEIGUNG), sin(NEIGUNG), 0)
-	_arm(p.arm_r, SITZ + hals * 0.02 + quer * (0.16 * (float(h[0]) - 0.5)) + Vector3(0, 0, -0.12))
-	_arm(p.arm_l, SITZ + hals * (0.58 - 0.26 * float(h[1])) + Vector3(0, 0, -0.03))
+	p.arm_zu(p.arm_r, SITZ + hals * 0.02 + quer * (0.16 * (float(h[0]) - 0.5)) + Vector3(0, 0, -0.12))
+	p.arm_zu(p.arm_l, SITZ + hals * (0.58 - 0.26 * float(h[1])) + Vector3(0, 0, -0.03))
 
 
 ## [Schlaghand 0 unten .. 1 oben, Greifhand 0 tief .. 1 hoch, spielt]
@@ -545,10 +545,6 @@ func _haltung(id: int) -> Array:
 	if frei_hand.has(id):
 		return [frei_hand[id].strich(), float(greif.get(id, 0.4)), frei_hand[id].seit < 1500]
 	return [0.75, float(greif.get(id, 0.4)), false]
-
-
-func _arm(a: Node3D, ziel: Vector3) -> void:
-	a.quaternion = Quaternion(Vector3.DOWN, (ziel - a.position).normalized())
 
 
 # ---------------------------------------------------------------- Ich-Sicht

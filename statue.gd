@@ -240,7 +240,7 @@ func _bauen(nm: String) -> void:
 		if str(q.player_name) == nm:
 			p = q
 	if s.weg or p == null:
-		var f: Dictionary = FIGUREN.bauen(main, n, "holz", Vector3(0, SOCKEL, 0), 0.0, int(s.sk))
+		var f: Dictionary = FIGUREN.bauen(main, n, "holz", Vector3(0, SOCKEL, 0), 0.0, int(s.sk), "", main.look.aussehen(nm, int(s.sk)))
 		for mi in f.n.find_children("*", "MeshInstance3D", true, false):
 			mi.material_override = _stein()
 		f.arm_r.rotation.x = 2.5

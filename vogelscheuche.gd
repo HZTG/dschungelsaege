@@ -7,6 +7,7 @@ const GLB := "camp213"
 const DATEI := "res://models/camp213.glb"
 const LP := preload("res://lagerplan.gd")
 const FIGUREN := preload("res://figuren.gd")
+const BAU := preload("res://figurbau.gd")
 const SICHT := 60.0
 ## Teile in dieser Reihenfolge: [Stroh, echt, was sie dazu sagt]
 const TEILE := [
@@ -86,8 +87,11 @@ func _host() -> void:
 
 func _abgleich() -> void:
 	var d := st()
-	var key := "%s%d%d%d" % [d.get("wer", ""), int(d.get("sk", 0)), int(d.get("hut", -1)), int(d.get("n", 0))]
-	if headless or key == stand:
+	if headless:
+		return
+	var look: Dictionary = main.look.aussehen(str(d.get("wer", "")), int(d.get("sk", 0)))
+	var key := "%s%d%d%d%d" % [d.get("wer", ""), int(d.get("sk", 0)), int(d.get("hut", -1)), int(d.get("n", 0)), hash(look)]
+	if key == stand:
 		return
 	if stand != "":
 		neu_t = 1.0
@@ -97,11 +101,11 @@ func _abgleich() -> void:
 	for i in TEILE.size():
 		var t: Array = TEILE[i]
 		if t[0] != "":
-			_tausch(t[0], t[1], n > i, sk)
+			_tausch(t[0], t[1], n > i, look)
 	if hut:
 		hut.queue_free()
 		hut = null
-	if n > 0 and (n < TEILE.size() or int(d.get("hut", -1)) >= 0):  # das ganze Gesicht bringt die Mütze schon mit
+	if n > 0 and n < TEILE.size():  # das ganze Gesicht bringt den Hut schon mit
 		hut = _hut(int(d.get("hut", -1)), sk)
 	if bart == null:
 		bart = _auszug(["Beard", "BeardLight"])
@@ -110,16 +114,18 @@ func _abgleich() -> void:
 
 
 ## Stroh oder das echte Teil vom Holzfäller, beide am selben Gelenk
-func _tausch(stroh: String, echt: String, ist_echt: bool, sk: int) -> void:
+func _tausch(stroh: String, echt: String, ist_echt: bool, look: Dictionary) -> void:
 	if not teile.has(stroh):
-		var p: Vector3 = main.glb_pos(FIGUREN.HOLZ, echt)
-		teile[stroh] = [fk.teil(node, GLB, stroh, p), fk.teil(node, "holzfaeller", echt, p)]
+		var m := MeshInstance3D.new()
+		node.add_child(m)
+		teile[stroh] = [fk.teil(node, GLB, stroh, main.glb_pos(FIGUREN.HOLZ, echt)), m]
 		for mi in teile[stroh]:
 			mi.visibility_range_end = SICHT + 10.0
 	teile[stroh][0].visible = not ist_echt
 	teile[stroh][1].visible = ist_echt
-	if ist_echt:
-		FIGUREN._faerben(main, teile[stroh][1], sk)
+	if ist_echt:   # genau die Kleidung und der Körper von dem, der ihr den Hut gegeben hat
+		teile[stroh][1].mesh = BAU.netze(main, look)[echt]
+		teile[stroh][1].position = BAU.gelenke(BAU.koerper(look))[echt]
 
 
 ## Nur einzelne Flächen aus dem Kopf (Mütze oder Bart)
