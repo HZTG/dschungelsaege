@@ -4,7 +4,7 @@ extends "res://campwesen.gd"
 ## Alles folgt aus konzert.gd, darum ist hier nichts zu speichern.
 
 ## Neben den Straßen, auf freier Wiese: [x, z, Drehung°]
-const WAENDE := [[8.5, 304.0, 0.0], [8.0, 244.2, 0.0], [-12.0, 260.6, 180.0], [69.0, 274.6, 0.0], [50.5, 304.2, 0.0], [-64.5, 265.4, 180.0]]
+const WAENDE := [[8.5, 304.0, 0.0], [17.0, 202.5, 0.0], [-12.0, 260.6, 180.0], [69.0, 274.6, 0.0], [50.5, 304.2, 0.0], [-64.5, 265.4, 180.0]]
 const SPRUCH := ["Laut und fast richtig!", "Heute ohne Ohrenstöpsel!", "Mit echter Axt!", "Der Wald tanzt mit!", "Eintritt frei, Ausgang auch!", "Zugabe ist Pflicht!"]
 const SICHT := 55.0
 

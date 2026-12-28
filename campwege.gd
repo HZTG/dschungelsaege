@@ -139,6 +139,18 @@ static func platz_laternen() -> Array:
 	return out
 
 
+## Füße aller Torpfosten: dort steht weder Laterne noch Deko
+static func torfuesse() -> Array:
+	var out := []
+	for v in TORE:
+		var a := deg_to_rad(float(v[2]))
+		var dir := Vector3(cos(a), 0, sin(a))
+		var quer := Vector3(-dir.z, 0, dir.x) * (3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5)
+		var m: Vector3 = LP.MITTE + dir * float(v[3]) + Vector3(0, 0, v[5] if v.size() > 5 else 0.0)
+		out.append_array([m + quer, m - quer])
+	return out
+
+
 ## Holztor über der ganzen Straße: zwei Pfosten, Querbalken, Schild mit gemaltem Namen und Wimpel in der Farbe des Viertels
 func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	var a := deg_to_rad(float(v[2]))

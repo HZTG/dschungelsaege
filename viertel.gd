@@ -543,6 +543,8 @@ func _lat_ok(p: Vector3, cw) -> bool:
 		return false
 	if p.distance_to(main.LP.ort("auktion") + Vector3(0, 0, -4.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
 		return false
+	if cw.torfuesse().any(func(q): return q.distance_to(p) < 0.9):
+		return false
 	for l in laternen_weg + laternen_fest:
 		if (l as Transform3D).origin.distance_to(p) < 6.0:
 			return false
