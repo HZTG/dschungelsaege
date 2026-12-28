@@ -251,6 +251,29 @@ func use(_t: Array) -> void:
 	req_rutsch.rpc_id(1)
 
 
+## Der Bach ist breit: Passt er nicht direkt an den Weg, geht die Suche einmal rund um die Zone, so nah am Weg wie möglich
+func suche(z: int, r: float) -> Dictionary:
+	var best := super(z, r)
+	if not best.is_empty():
+		return best
+	var meiden := _meide(z)
+	var note := INF
+	for ring in 9:
+		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.26 + ring * 0.06)
+		for k in main.TRAILS:
+			var weg: Vector3 = main._at_q(main.trail_angle(k, q), q)
+			for w in range(-16, 17):
+				var p: Vector3 = main._at_q(main.trail_angle(k, q) + w * 0.02, q)
+				var m := p.distance_to(weg)
+				if m < r + 3.0 or m > r + 22.0 or m > note or not _platz_frei(p, r, z, meiden):
+					continue
+				var n: int = main._trees_near(p, r + 2.0).size()
+				if m + n * 0.4 < note:
+					note = m + n * 0.4
+					best = {"p": p, "ry": atan2(p.x - weg.x, p.z - weg.z), "baeume": n}
+	return best
+
+
 func selbsttest() -> Array:
 	var f := []
 	var alt := weg_pos(0.0)

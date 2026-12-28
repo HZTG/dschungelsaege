@@ -58,8 +58,7 @@ func _finden() -> bool:
 	return true
 
 
-## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
-func suche(z: int, r: float) -> Dictionary:
+func _meide(z: int) -> Array:
 	var zl: Node = fk.zonenleute
 	var sp: Node = main.draussen.spaet
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
@@ -69,6 +68,12 @@ func suche(z: int, r: float) -> Dictionary:
 		if m != self and m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]
 			meiden.append([Vector3(f[0], 0, f[1]), 14.0])
+	return meiden
+
+
+## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
+func suche(z: int, r: float) -> Dictionary:
+	var meiden := _meide(z)
 	var best := {}
 	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 		if not best.is_empty():

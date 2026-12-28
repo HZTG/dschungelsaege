@@ -221,7 +221,7 @@ func raus_fx(id: int, gehuepft: bool) -> void:
 	var p = main._player(id)
 	var ri: Vector3 = p.model.global_basis.z if p else Vector3.BACK
 	ton("boing", o, 0.0, 1.2)
-	ton("affe", o, -4.0, 1.3)
+	ton("schnatter", o, -4.0, 1.3)
 	if gehuepft:
 		sagt(f, 1.6, "Frechheit! Das war erste Klasse!", 2.4)
 	var land := main._flat(o + ri * 1.6) as Vector3

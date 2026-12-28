@@ -239,7 +239,7 @@ func fill() -> void:
 	fk.pakete.wahl(v, "Nachricht:", text(satz_i, -1), func(d: int): satz_i += d)
 	g.knopf(v, "Abschicken", true, func():
 		req_post.rpc_id(1, int(l[an_i][0]), satz_i)
-		main.close_overlay())
+		main.open_overlay(""))
 
 
 func selbsttest() -> Array:
@@ -281,7 +281,7 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout])
 	main.shot_posen.append(["tukanpost_fenster", func(): await fk.zeig_fenster(self)])
 	main.shot_posen.append(["tukanpost_bote", func():
-		main.close_overlay()
+		main.open_overlay("")
 		main._pose(wo(Vector3(0.5, 0.3, -6.0)), wo(Vector3(0, 0.3, -12.0)), -0.05)
 		los_fx(ich_id(), ich_id(), 2, 1)
 		start = _ziel()

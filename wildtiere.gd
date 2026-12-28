@@ -266,7 +266,9 @@ func selbsttest() -> Array:
 			f.append("wildtiere: kein Platz für %s" % art)
 			continue
 		var weg_ := 0.0
-		for k in 5:
+		for k in 25:  # an einer engen Stelle bleibt es auch einmal stehen
+			if weg_ >= 2.0:
+				break
 			var a: Vector3 = h[art].pos
 			_weiter(art, null, INF)
 			weg_ += a.distance_to(h[art].pos)
