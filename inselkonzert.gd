@@ -517,7 +517,7 @@ func fill() -> void:
 	var l := geschafft()
 	var fertig: bool = l.size() >= STATION.size()
 	g.hinweis(o, "Ein Konzert, zu dem die ganze Insel kommt! Dafür müssen alle sieben Laternen auf dem Weg brennen." if not fertig else "Alle Laternen brennen. Sucht drei Lieder aus und ladet alle ein. Am Abend geht es los.")
-	var ka: PanelContainer = g.kachel(o, "f_pokal", g.GOLD, "Euer Weg", "" if int(daten_().get("n", 0)) == 0 else tr("%d Insel-Konzerte gespielt, das beste mit %d von 5 Sternen.") % [int(daten_().n), int(daten_().get("b", 0))], [], "card_max" if fertig else "card", -1, true)
+	var ka: PanelContainer = g.kachel(o, "f_pokal", g.GOLD, "Euer Weg", "" if int(daten_().get("n", 0)) == 0 else tr("Insel-Konzerte: %d. Das beste hatte %d von 5 Sternen.") % [int(daten_().n), int(daten_().get("b", 0))], [], "card_max" if fertig else "card", -1, true)
 	g.balken(g.spalte(ka), l.size(), STATION.size(), tr("%d von %d Laternen brennen") % [l.size(), STATION.size()])
 	if fertig:
 		_fill_einladen(g, o)
@@ -626,7 +626,7 @@ func selbsttest() -> Array:
 	gaeste = []
 	plaetze_da = fk.konzert.plaetze(26)
 	_suchen(5000)
-	if gaeste.size() < 40:
+	if gaeste.size() < _weg_n() * 2 / 3:
 		f.append("inselkonzert: nur %d Plätze für Gäste" % gaeste.size())
 	for g in gaeste:
 		g.t = 999.0
@@ -668,6 +668,7 @@ func posen() -> void:
 	ma.shot_posen.append(["ik_einladen", func():
 		await tafel.call(range(7), 1, [])
 		await fk.zeig_fenster(self, node.global_position)])
+	var kam: Camera3D = null
 	var abend := func(ph: String, seit_: float, von: Vector3, zu: Vector3):
 		var fe: Vector3 = fk.konzert.feuer()
 		ma.open_overlay("")
@@ -677,7 +678,14 @@ func posen() -> void:
 			fk.konzert.programm = [0, 1, 2]
 			fk.konzert.stand(ph, 0.0, 0, 0.9, 5)
 		fk.konzert.set_process(false)
-		ma._pose(fe + von, fe + zu, 0.1)
+		ma._pose(fe + Vector3(-24, 0.2, 9), fe, 0.1)
+		if kam == null:
+			kam = Camera3D.new()
+			ma.add_child(kam)
+			kam.fov = 62.0
+			kam.environment = ma.local_player.cam.environment
+		kam.look_at_from_position(fe + von, fe + zu)
+		kam.make_current()
 		await get_tree().create_timer(1.0).timeout
 		_suchen(3000)
 		for g in gaeste:
@@ -686,10 +694,30 @@ func posen() -> void:
 			l.n.position = l.ziel
 			l.n.visible = true
 			l.warte = 0.0
-	ma.shot_posen.append(["ik_zug", func(): await abend.call("einlass", 11.0, Vector3(-19, 0.2, 4.5), Vector3(-34, 0.5, 0))])
-	ma.shot_posen.append(["ik_voegel", func(): await abend.call("vorband", 99.0, Vector3(-9.5, 0.2, -1.5), Vector3(-4.4, 1.2, -5.1))])
-	ma.shot_posen.append(["ik_voll", func(): await abend.call("haupt", 99.0, Vector3(6.5, 2.0, 0.0), Vector3(-12, 1.0, 0))])
+	ma.shot_posen.append(["ik_zug", func(): await abend.call("einlass", 9.0, Vector3(-14, 3.4, 3.4), Vector3(-30, 0.5, 0))])
+	ma.shot_posen.append(["ik_voegel", func(): await abend.call("vorband", 99.0, Vector3(-6.4, 2.3, -0.6), Vector3(-4.4, 1.3, -5.1))])
+	ma.shot_posen.append(["ik_voll", func():
+		await abend.call("haupt", 99.0, Vector3(3.5, 5.6, 1.0), Vector3(-12, 0.0, 0))
+		var zahl := func() -> Array:   # was kostet der volle Platz?
+			var n := [0, 0]
+			for k in 6:
+				await get_tree().process_frame
+			for k in 6:
+				await get_tree().process_frame
+				n[0] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME) / 6
+				n[1] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 6
+			return n
+		var mit: Array = await zahl.call()
+		for m in mms + [vogel_n]:
+			m.visible = false
+		var ohne: Array = await zahl.call()
+		for m in mms + [vogel_n]:
+			m.visible = true
+		var t := Time.get_ticks_usec()
+		for k in 100:
+			_gaeste_bild(0.0)
+		print("INSELKONZERT Messung: %d Gäste und drei Vögel kosten %d Zeichen-Aufrufe und %d Dreiecke (ohne: %d, %d), Bewegen %.2f ms je Bild" % [gaeste.size(), mit[0] - ohne[0], mit[1] - ohne[1], ohne[0], ohne[1], (Time.get_ticks_usec() - t) / 100000.0])])
 	ma.shot_posen.append(["ik_zugabe", func():
-		await abend.call("zugabe", 99.0, Vector3(-17, 0.4, 3.0), Vector3(0, 6.5, 0))
+		await abend.call("zugabe", 99.0, Vector3(-22, 3.0, 2.0), Vector3(0, 7.5, 0))
 		himmel_t = 24.0
 		await get_tree().create_timer(3.0).timeout])

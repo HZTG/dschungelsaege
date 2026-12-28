@@ -225,6 +225,13 @@ func posen() -> void:
 		l.zuenden(bild_t)
 		fest(ma._my_id())
 		await get_tree().create_timer(0.8).timeout])
+	ma.shot_posen.append(["bh_frei", func():  # Runde 215: frei spielen mitten im Lied
+		frei._lied()
+		bild_t = float(frei.orte[0][0]) + 3000.0
+		_vor(ma._my_id(), bild_t)
+		frei.stelle = 0
+		frei.n = 9
+		await get_tree().create_timer(0.6).timeout])
 	ma.shot_posen.append(["bh_karte", func():
 		anzeige.ergebnis(bahnen[ma._my_id()].l, ma.juke.title, true)
 		anzeige.karte.merge({"st": 5, "p": 14850, "q": 96, "s": 47}, true)

@@ -182,6 +182,11 @@ func schau_zeigen(an: bool, breit := 900.0, hoch := 220.0) -> void:
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
 		var tief := -14.0 if main.mobile and main.funktionen.spiel() != null or main.funktionen.viersaiten.wer == self else -118.0  # Update 200: spielt man selbst, ist die Leiste am Handy weg (touch.gd) und die Figur bleibt frei
+		if main.mobile and main.funktionen.viersaiten.wer == self:   # Runde 215: unten liegen die vier Felder für die Daumen, oben ist dann alles frei
+			w = minf(breit, main.ui_root.size.x - 250.0)
+			schau.offset_left = -w * 0.5
+			schau.offset_right = w * 0.5
+			tief = hoch + 14.0 - main.ui_root.size.y
 		schau.offset_top = -hoch + tief
 		schau.offset_bottom = tief
 		schau.queue_redraw()
