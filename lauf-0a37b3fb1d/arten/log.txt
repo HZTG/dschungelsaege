@@ -1,0 +1,82 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 211
+Bäume: 223350  ms: 7398
+Welt gebaut in 13070 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8706' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8707' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8708' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8709' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8710' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8705' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8772' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8773' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8774' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8775' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8776' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8771' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ARTEN   0 kontur     100 % Scheiben  lang   0 % (   0 ms)  doppelt  34 %  starker Schlag  87 %  Handwechsel  42 %
+ARTEN   2 grund      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  84 %  Handwechsel  43 %
+ARTEN   1 kontur     100 % Scheiben  lang   0 % (   0 ms)  doppelt  17 %  starker Schlag  86 %  Handwechsel  61 %
+ARTEN   6 hand       100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  75 %  Handwechsel  99 %
+ARTEN   3 kontur     100 % Scheiben  lang  26 % ( 771 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  45 %
+ARTEN  10 motiv       97 % Scheiben  lang   0 % (   0 ms)  doppelt  32 %  starker Schlag  88 %  Handwechsel  75 %
+ARTEN  11 triller    100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  87 %
+ARTEN  12 takt        80 % Scheiben  lang  69 % ( 845 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  27 %
+ARTEN  13 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  83 %
+ARTEN  14 spiegel    100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  75 %
+ARTEN  15 umta       100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  84 %  Handwechsel  75 %
+ARTEN 103 motiv       79 % Scheiben  lang  69 % ( 853 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  33 %
+ARTEN 107 hand        79 % Scheiben  lang  69 % ( 850 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  99 %
+ARTEN 113 motiv       81 % Scheiben  lang  35 % ( 820 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  50 %
+ARTEN 120 motiv       79 % Scheiben  lang  69 % ( 853 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  49 %
+ARTEN 109 hand        98 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  99 %
+ARTEN 112 motiv       98 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  99 %
+ARTEN 121 motiv       98 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  49 %
+ARTEN 125 mitte       98 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  49 %
+ARTEN 102 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  49 %
+ARTEN 106 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  27 %
+ARTEN 108 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  49 %
+ARTEN 111 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  34 %
+ARTEN 119 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  49 %
+ARTEN 124 motiv      100 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  92 %  Handwechsel  62 %
+ARTEN 101 motiv       89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  99 %
+ARTEN 105 takt        89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  24 %
+ARTEN 114 motiv       89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  99 %
+ARTEN 117 motiv       89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  49 %
+ARTEN 118 motiv       89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  49 %
+ARTEN 123 motiv       89 % Scheiben  lang   0 % (   0 ms)  doppelt  30 %  starker Schlag  98 %  Handwechsel  49 %
+ARTEN 104 grund       65 % Scheiben  lang  77 % (1017 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  46 %
+ARTEN 110 motiv       65 % Scheiben  lang  77 % (1017 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  49 %
+ARTEN 115 motiv       65 % Scheiben  lang  77 % (1017 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  99 %
+ARTEN 116 motiv       65 % Scheiben  lang  77 % (1017 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  99 %
+ARTEN 122 kontur      65 % Scheiben  lang  77 % (1017 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  42 %
+ARTEN am ähnlichsten: 0.20 Blütenfall Instrument 122 Stufe 0 / 104
+BANDARTEN 65 Lieder OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 12 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 21 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 62 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 92 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=129
