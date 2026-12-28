@@ -62,7 +62,7 @@ func bauen(bg: Control) -> void:
 	flaeche = bg
 	var stil: Theme = m.guistil.stil_theme()
 	bg.theme = stil
-	var breit: float = 420.0 if m.mobile else 480.0
+	var breit: float = 460.0 if m.mobile else 480.0
 	var links: float = 40.0 if m.mobile else 72.0
 	# Alles links hängt an einem Seil: oben das Namensschild, darunter der Spruch und die Bretter
 	haengt = Control.new()
@@ -112,7 +112,7 @@ func bauen(bg: Control) -> void:
 	_brett(rest, "Einstellungen", gr, kn, "einst", func():
 		zeig("")
 		m.open_overlay("einstellungen"))
-	knoepfe.update = _brett(rest, "Update laden", gr, kn, "update", func(): zeig("update"))
+	knoepfe.update = _brett(spalte, "Update laden", gr, kn, "update", func(): zeig("update"))
 	knoepfe.update.visible = false
 	knoepfe.ende = _brett(rest, "Beenden", gr, kn, "ende", func(): m.get_tree().quit())
 	# Sprache: oben rechts, wo sie jeder sucht
@@ -147,7 +147,7 @@ func bauen(bg: Control) -> void:
 	# Tafel: hängt an zwei eigenen Seilen und kommt von oben herunter
 	tafel = PanelContainer.new()
 	tafel.add_theme_stylebox_override("panel", m.guistil.brett())
-	tafel.position = Vector2(links + breit + 34.0, 12 if m.mobile else 96)
+	tafel.position = Vector2(links + breit + (22.0 if m.mobile else 34.0), 12 if m.mobile else 96)
 	tafel.custom_minimum_size = Vector2(654 if m.mobile else 700, 0)
 	tafel.visible = false
 	bg.add_child(tafel)
@@ -229,13 +229,15 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	b.set_meta("finger", main.FINGER_ENG)
 	b.set_meta("juice", true)  # die Bretter bewegen sich selbst (_beruehrt)
 	b.add_theme_font_size_override("font_size", gr)
-	var bild := hoch * (0.8 if los else 0.74)
-	var links: float = (26.0 if los else 22.0) + bild + (14.0 if los else 10.0)
+	var eng: bool = main.mobile and not los
+	var bild := hoch * (0.8 if los else (0.62 if eng else 0.74))
+	var rand := 26.0 if los else (17.0 if eng else 22.0)
+	var links: float = rand + bild + (14.0 if los else (7.0 if eng else 10.0))
 	b.set_meta("links", links)
 	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var sb := StyleBoxEmpty.new()
 		sb.content_margin_left = links
-		sb.content_margin_right = 14
+		sb.content_margin_right = 12
 		sb.content_margin_bottom = hoch * 0.3 if los else 2.0
 		b.add_theme_stylebox_override(s, sb)
 	var hell := Color(1.0, 0.94, 0.78)
@@ -254,7 +256,7 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	holz.draw.connect(_brett_malen.bind(b, holz, tex))
 	b.add_child(holz)
 	var z := _bild(b, ZEICHEN[zeichen], bild)
-	z.position = Vector2(26.0 if los else 22.0, (hoch - bild) * 0.5)
+	z.position = Vector2(rand, (hoch - bild) * 0.5)
 	z.pivot_offset = z.size * 0.5
 	b.set_meta("zeichen", z)
 	b.mouse_entered.connect(_beruehrt.bind(b, true))
@@ -287,9 +289,17 @@ func _brett_malen(b: Button, c: Control, tex: Texture2D) -> void:
 	var runter := 4.0 if b.button_pressed or b.is_pressed() else 0.0
 	for lage in [[Vector2(3, 9), Color(0, 0, 0, 0.42)], [Vector2(0, runter), ton]]:   # Schatten auf dem Wald dahinter, dann das Holz
 		var o: Vector2 = lage[0]
-		c.draw_texture_rect_region(tex, Rect2(o, Vector2(ende, g.y)), Rect2(0, 0, th, th), lage[1])
-		c.draw_texture_rect_region(tex, Rect2(o + Vector2(ende, 0), Vector2(g.x - ende * 2.0, g.y)), Rect2(th, 0, tw - th * 2.0, th), lage[1])
-		c.draw_texture_rect_region(tex, Rect2(o + Vector2(g.x - ende, 0), Vector2(ende, g.y)), Rect2(tw - th, 0, th, th), lage[1])
+		# links beginnt das Brett, rechts blendet sein anderes Ende ein: so staucht sich keine Maserung und es gibt keine Naht
+		c.draw_texture_rect_region(tex, Rect2(o, Vector2(g.x - ende * 0.4, g.y)), Rect2(0, 0, minf((g.x - ende * 0.4) * th / g.y, tw - th * 0.4), th), lage[1])
+		var u := 1.0 - ende * th / g.y / tw
+		var um := 1.0 - ende * 0.4 * th / g.y / tw
+		var x0: float = o.x + g.x - ende
+		var xm: float = o.x + g.x - ende * 0.4
+		var x1: float = o.x + g.x
+		var f: Color = lage[1]
+		if f.r > 0.0:  # der Schatten braucht keine Blende
+			c.draw_polygon([Vector2(x0, o.y), Vector2(xm, o.y), Vector2(xm, o.y + g.y), Vector2(x0, o.y + g.y)], [Color(f, 0), f, f, Color(f, 0)], [Vector2(u, 0), Vector2(um, 0), Vector2(um, 1), Vector2(u, 1)], tex)
+		c.draw_texture_rect_region(tex, Rect2(xm, o.y, x1 - xm, g.y), Rect2(um * tw, 0, (1.0 - um) * tw, th), f)
 	if b.has_focus() and main.guistil.tastatur:
 		c.draw_style_box(main.guistil.fokus, Rect2(Vector2.ZERO, g))
 
@@ -330,7 +340,8 @@ func _seile_malen() -> void:
 	for b: Control in spalte.get_children():
 		if b.visible:
 			unten = b.position.y + b.size.y
-	for x in [46.0, spalte.size.x - 46.0]:
+	var rand := 78.0 if main.mobile else 46.0
+	for x in [rand, spalte.size.x - rand]:
 		seil_malen(seile, Vector2(x, spalte.position.y - (40.0 if main.mobile else 150.0)), Vector2(x, spalte.position.y + unten - 20.0))
 
 
@@ -1107,7 +1118,7 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
 	m.name_edit.secret = m.cfg.streamer
-	m.name_edit.custom_minimum_size = Vector2(380, 52)
+	m.name_edit.custom_minimum_size = Vector2(310 if m.mobile else 380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
 	v.add_child(m.name_edit)
 	m.skin_pick = OptionButton.new()  # hält nur die Auswahl, gezeigt werden die Pfeile

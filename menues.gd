@@ -227,21 +227,23 @@ func ladebild() -> void:
 	var bg := _titelbild(cl)
 	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
 	if foto:  # wie ein Abzug auf Papier, das Titelbild dahinter etwas dunkler
-		bg.get_child(0).modulate = Color(0.5, 0.5, 0.52)
+		bg.get_child(0).modulate = Color(0.72, 0.72, 0.74)
 		var hoch := get_viewport().get_visible_rect().size.y
 		var papier := PanelContainer.new()
 		papier.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
 		bg.add_child(papier)
 		var tr := TextureRect.new()
 		tr.texture = foto
-		tr.custom_minimum_size = Vector2(16, 9) * roundf(hoch * 0.4 / 9.0)
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(minf(hoch * 0.34, get_viewport().get_visible_rect().size.x * 0.18) / 9.0)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		papier.add_child(tr)
-		papier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		papier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)  # links neben dem Holzfäller
+		papier.anchor_left = 0.19
+		papier.anchor_right = 0.19
 		papier.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		papier.grow_vertical = Control.GROW_DIRECTION_BOTH
-		papier.rotation = -0.014
+		papier.rotation = -0.04
 	var k := randi() % LADE_TIPPS.size()
 	var v := _ladebrett(bg, gr)
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
