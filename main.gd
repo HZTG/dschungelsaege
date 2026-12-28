@@ -3402,7 +3402,7 @@ var pflanz_todo := []
 
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
-	var ende := Time.get_ticks_usec() + 3000
+	var ende := Time.get_ticks_usec() + (1500 if mobile else 3000)
 	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not wald_rest.is_empty():
 			if chunk_vis.get(wald_rest[0]) != wald_rest[1] or wald_rest[3] >= wald_rest[2].size():  # inzwischen weggeräumt, oder fertig

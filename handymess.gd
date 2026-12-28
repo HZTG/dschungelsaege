@@ -563,7 +563,7 @@ func _lauf() -> void:
 			mal[2] += skript * 1000.0
 			zeiten.append(dt * 1000.0)
 			var neu := {"event": main.world_event, "besondere": main.specials.size(), "chunks": main.chunk_vis.size(), "gespeichert": main.netzwelt.speicher_ms, "meldung": str(main.meld.jetzt.get("text", "")), "fenster": main.fen_takt.neubauten,
-				"modelle": main._glb_cache.keys()}
+				"modelle": main._glb_cache.keys(), "netze": main.netze.netze.size(), "flach": main.netze.flach_zu.size(), "aus dem Grafikchip": main.netze.geholt_n}
 			var was := []
 			for k in neu:
 				if stand.has(k) and str(stand[k]) != str(neu[k]):
@@ -572,7 +572,7 @@ func _lauf() -> void:
 			je["neu: " + str(was)] = 1
 			if skript > 8.0:
 				print("MESSGRUND %s %.1fs %.1f ms %s %s" % [l[0], (jetzt - start) / 1000000.0, skript, _oben(je, 2), was])
-			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0])
+			spitzen.append([dt * 1000.0, spitzen[-1][3] if spitzen else 0.0, spitzen[-1][4] if spitzen else {}, skript, je, (jetzt - start) / 1000000.0, spitzen[-1][7] if spitzen else [], was])
 		for k in knoten:
 			if is_instance_valid(k[0]):
 				k[0].set_process(true)
@@ -594,7 +594,7 @@ func _lauf() -> void:
 		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
 		for s in spitzen.slice(0, 10):
-			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4)])
+			print("MESSSPITZE %s %.1f ms bei %.1fs, Skripte davon %.1f: %s %s" % [l[0], s[0], s[5], s[1], _oben(s[2], 4), s[6]])
 	main.world_event = ""
 	main.save_game()
 	print("MESSSPEICHER %.1f ms, aufheben %.1f ms" % [main.netzwelt.speicher_ms, _dauer(main.spielstand)])
