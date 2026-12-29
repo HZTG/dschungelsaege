@@ -128,7 +128,11 @@ func _gast() -> void:
 	_pruef(await _bis(func(): 
 		fk.statue.letzt_ms = Time.get_ticks_msec()   # ohne Tasten stünde er hier längst als Statue
 		return int(fa.stufe.get(me, 0)) == 2, 70.0), "schläft ein und bekommt ein Nest")
-	await _frisch()
+	for i in 4:   # der Host steht auch herum und kann gerade eine Stufe weiter sein
+		await _frisch()
+		if host_stand.stufe == str(fa.stufe):
+			break
+		await _warte(0.7)
 	_pruef(host_stand.stufe == str(fa.stufe), "beim Host genauso %s" % host_stand.stufe)
 	main.local_player.global_position += Vector3(2.5, 0.2, 0)
 	_pruef(await _bis(func(): return not fa.stufe.has(me), 6.0), "beim Bewegen vorbei")
