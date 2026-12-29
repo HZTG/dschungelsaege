@@ -208,6 +208,9 @@ var zerhau: Node            # Update 214
 var verstecke: Node            # Update 214
 var fern_streit: Node            # Update 214
 var fern_netz: Node            # Update 214
+var fern_schlange: Node         # Runde 215 Tiere
+var fern_kroko: Node
+var fern_ameisenbaer: Node
 var fern_domino: Node            # Update 214
 var fern_tilda: Node            # Update 214
 var stiefel: Node            # Update 214
@@ -223,7 +226,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer"]
 const EINFALL := ["tierstimme", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
@@ -263,6 +266,9 @@ func _ready() -> void:
 			["verstecke", "res://verstecke.gd", "Verstecke"],
 			["fern_streit", "res://fern_streit.gd", "FernStreitLogik"],
 			["fern_netz", "res://fern_netz.gd", "FernNetzLogik"],
+			["fern_schlange", "res://fern_schlange.gd", "FernSchlangeLogik"],
+			["fern_kroko", "res://fern_kroko.gd", "FernKrokoLogik"],
+			["fern_ameisenbaer", "res://fern_ameisenbaer.gd", "FernAmeisenbaerLogik"],
 			["fern_domino", "res://fern_domino.gd", "FernDominoLogik"],
 			["fern_tilda", "res://fern_tilda.gd", "FernTildaLogik"],
 			["stiefel", "res://stiefel.gd", "TildasStiefel"],
@@ -452,6 +458,11 @@ const SPASS_TIPPS := [
 	["fern_streit", "Tipp: In Zone 3 streiten sich zwei Bäume, Berta und Bruno. Geh zum Richterpult und sag ihnen, wer recht hat."],
 	["fern_netz", "Tipp: In Zone 5 hängt ein riesiges Spinnennetz zwischen zwei Stämmen. Hüpf über den Pilz hinauf, Selma zählt deine Sprünge."],
 	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
+	["fern_schlange", "Tipp: In Zone 2 wohnt Kordula, eine riesige Schlange. Sie will nur kuscheln. Stellt euch zusammen vor sie, dann wickelt sie alle ein."],
+	["fern_schlange", "Tipp: An jedem Camp-Tag, an dem ihr mit Kordula kuschelt, wird ihr Schal einen Ring länger."],
+	["fern_ameisenbaer", "Tipp: Herr Schnorchel in Zone 4 saugt mit der Nase Laub. Ist sein Beutel voll, klopf ihn aus. Da ist immer etwas drin."],
+	["fern_kroko", "Tipp: Krokodil Knirsch in Zone 10 hat Zahnweh. Putz ihm die Zähne und zieh den Splitter, dann hast du einen Fan fürs Leben."],
+	["tierstimme", "Tipp: Geh nah an ein Tier. Du kannst ihm einen Namen geben und etwas vorsprechen. Es sagt es dir später mit seiner Stimme nach."],
 	["fern_domino", "Tipp: In Zone 6 steht das große Domino: eine lange Reihe toter Stämme. Schubs den ersten, dann rumpelt es durch die halbe Zone."],
 	["fern_domino", "Tipp: Das große Domino fällt nur einmal am Camp-Tag. Über Nacht stellen die Affen alles wieder auf."],
 	["fern_tilda", "Tipp: In Zone 1 wartet Tilda Tausendfuß. Jeder Stiefel, den ihr findet, sitzt sofort wieder an ihrem Fuß."],
