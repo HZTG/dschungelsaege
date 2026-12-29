@@ -5,10 +5,10 @@ extends RefCounted
 ## Passt ein Modell nicht mehr zur Datei, bleibt es einfach genau.
 
 const DATEI := "res://models/fern.bin"
-const KANTEN := [0.045, 0.08]  # so groß (in Metern) ist der Unterschied der beiden Stufen, höchstens ein Bildpunkt darf es sein. "Flüssig": ab 19 und 34 m
+const KANTE := 0.055  # so groß (in Metern) ist der Unterschied, höchstens ein Bildpunkt darf es sein. "Flüssig": ab 23 m
 const MIX := preload("res://mixfarben.gd")
 
-static var _formen := [{}, {}]  # je Stufe: Modellname -> je Fläche [Ecken der genauen Fläche, Farbe, Orte von, bis, Dreiecke von, bis]
+static var _formen := {}  # Modellname -> je Fläche [Ecken der genauen Fläche, Farbe, Orte von, bis, Dreiecke von, bis]
 static var _spuren: Array[PackedInt32Array] = []
 static var _gelesen := false
 
@@ -20,35 +20,34 @@ static func _lesen() -> void:
 		return
 	roh = roh.slice(4).decompress(roh.decode_u32(0), FileAccess.COMPRESSION_ZSTD)
 	var p := 4 + roh.decode_u32(0)
-	var kopf: Array = JSON.parse_string(roh.slice(4, p).get_string_from_utf8())
+	var kopf: Dictionary = JSON.parse_string(roh.slice(4, p).get_string_from_utf8())
 	for i in 4:  # x, y, z in cm, Dreiecke: jeder Wert als Unterschied zum vorigen
 		var n := roh.decode_u32(p)
 		_spuren.append(roh.slice(p + 4, p + 4 + n).to_int32_array())
 		p += 4 + n
 	var o := 0
 	var d := 0
-	for st in 2:
-		for name in kopf[st]:
-			_formen[st][name] = []
-			for k: Array in kopf[st][name]:  # [Ecken der genauen Fläche, r, g, b, Orte, Dreiecks-Ecken]
-				_formen[st][name].append([int(k[0]), Color(k[1], k[2], k[3]), o, o + int(k[4]), d, d + int(k[5])])
-				o += int(k[4])
-				d += int(k[5])
+	for name in kopf:
+		_formen[name] = []
+		for k: Array in kopf[name]:  # [Ecken der genauen Fläche, r, g, b, Orte, Dreiecks-Ecken]
+			_formen[name].append([int(k[0]), Color(k[1], k[2], k[3]), o, o + int(k[4]), d, d + int(k[5])])
+			o += int(k[4])
+			d += int(k[5])
 
 
 static func hat(mesh: Mesh) -> bool:
 	if not _gelesen:
 		_lesen()
-	return mesh.has_meta("fern") or _formen.any(func(f): return f.has(mesh.resource_name))
+	return mesh.has_meta("fern") or _formen.has(mesh.resource_name)
 
 
-## Fläche s der einfachen Form (Stufe 0 oder 1), aufgebaut wie surface_get_arrays, leer = es gibt keine
-static func flaeche(mesh: Mesh, s: int, stufe: int) -> Array:
+## Fläche s der einfachen Form, aufgebaut wie surface_get_arrays, leer = es gibt keine
+static func flaeche(mesh: Mesh, s: int) -> Array:
 	if not hat(mesh):
 		return []
 	if mesh.has_meta("fern"):
-		return mesh.get_meta("fern")[stufe][s]
-	var form: Array = _formen[stufe].get(mesh.resource_name, [])
+		return mesh.get_meta("fern")[s]
+	var form: Array = _formen.get(mesh.resource_name, [])
 	if form.size() != mesh.get_surface_count() or form[s][0] != mesh.surface_get_array_len(s):
 		return []
 	var orte := PackedVector3Array()
@@ -98,23 +97,16 @@ static func selbsttest(main: Node) -> Array:
 		return []
 	var genau: Mesh = main.glb_mesh("res://models/wohnen.glb", "BhHuette")
 	if not hat(genau):
-		return ["fern: keine Form für ein Haus (%d in der Datei)" % _formen[0].size()]
+		return ["fern: keine Form für ein Haus (%d in der Datei)" % _formen.size()]
 	var n := 0
+	var weit := 0
 	for s in genau.get_surface_count():
 		n += genau.surface_get_array_index_len(s)
-	var da := 0
-	for st in 2:
-		var weit := 0
-		for s in genau.get_surface_count():
-			var fl := flaeche(genau, s, st)
-			if fl.is_empty():
-				break
-			weit += fl[Mesh.ARRAY_INDEX].size()
-			for v: Vector3 in fl[Mesh.ARRAY_VERTEX]:
-				if not genau.get_aabb().grow(0.15).has_point(v):
-					return ["fern: Ecke außerhalb %s" % v]
-		if weit > 0:
-			da += 1
-			if weit > n * 0.6:
-				return ["fern: Stufe %d hat %d von %d Ecken" % [st, weit, n]]
-	return [] if da else ["fern: Form passt nicht zum Haus"]
+		var fl := flaeche(genau, s)
+		if fl.is_empty():
+			return ["fern: Fläche %d passt nicht" % s]
+		weit += fl[Mesh.ARRAY_INDEX].size()
+		for v: Vector3 in fl[Mesh.ARRAY_VERTEX]:
+			if not genau.get_aabb().grow(0.15).has_point(v):
+				return ["fern: Ecke außerhalb %s" % v]
+	return [] if weit > 0 and weit < n * 0.6 else ["fern: %d von %d Ecken" % [weit, n]]

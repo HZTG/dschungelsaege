@@ -256,7 +256,7 @@ func _kollision() -> void:
 ## Runde 216: gleiche Ecken nur einmal (vorher drei je Dreieck, das Handy rechnete jede), und am Handy dieselben Teile noch einmal als einfache Fern-Form (fern.gd)
 func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 	var genau := [[], []]
-	var fern := [[[], []], [[], []]]  # je Stufe
+	var fern := [[], []]
 	var hat_fern: bool = main.mobile and teile.any(func(t): return FERN.hat(t[0]))
 	for t in teile:
 		var me: Mesh = t[0]
@@ -268,20 +268,16 @@ func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 			var a := me.surface_get_arrays(si)
 			_dazu(genau[i], a, t[1], farbe)
 			if hat_fern:
-				var f := a
-				for st in 2:
-					var fl: Array = FERN.flaeche(me, si, st)
-					f = fl if fl.size() else f
-					_dazu(fern[st][i], f, t[1], farbe)
+				var fl: Array = FERN.flaeche(me, si)
+				_dazu(fern[i], fl if fl.size() else a, t[1], farbe)
 	var am := ArrayMesh.new()
-	var formen := [[], []]
+	var formen := []
 	for i in 2:
 		if genau[i].is_empty():
 			continue
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, genau[i])
 		am.surface_set_material(am.get_surface_count() - 1, [matt, bretter][i])
-		for st in 2:
-			formen[st].append(fern[st][i])
+		formen.append(fern[i])
 	if hat_fern:
 		am.set_meta("fern", formen)
 	return am
