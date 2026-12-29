@@ -34,6 +34,11 @@ func messen() -> void:
 			await get_tree().process_frame
 		await _puls()
 		return
+	if "--kern" in OS.get_cmdline_user_args():
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _kern()
+		return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
@@ -1074,6 +1079,89 @@ func _puls() -> void:
 		ziele["hinweis allein"] = roundi(_dauer(main.interact.hinweis) * 1000.0)
 	print("MESSPULS Ziele us=%d %s" % [ziele.values().reduce(func(x, y): return x + y, 0), _oben(ziele, 45)])
 	_wer_rechnet("puls")
+
+
+## Runde 217 (--handymess --kern --ladetest --messort=kern, volles Camp wie bei _puls): was rechnet der Haupt-Faden je Bild, wenn man eine Gruppe
+## anhält? Linux zählt die echte Rechenzeit des Fadens, andere Programme auf dem Rechner stören darum kaum. Dazu die längsten Bilder.
+func _kern() -> void:
+	main.funktionen.orte_alle = true
+	main.unlocked_zone = 9
+	main.ausbau.voll()
+	main.helpers = main.HELPERS.map(func(_h): return 1)
+	main.prog["crew_v"] = 0
+	main.cfg.quality = 0
+	main._apply_settings()
+	get_window().size = Vector2i(160, 90)
+	get_viewport().disable_3d = true
+	var ab: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+	main.day_time = 0.45
+	main._pose(ab, mitte, 0.0)
+	await get_tree().create_timer(30.0).timeout
+	main.tempo.probe = 2
+	Engine.max_fps = 40
+	Engine.physics_ticks_per_second = 40
+	var arten := {}
+	for x: Node in main.find_children("*", "", true, false):
+		if x.is_processing_internal() and x.can_process():
+			arten.get_or_add(x.get_class(), []).append(x)
+	var wer := {}
+	for x in arten.get("CPUParticles3D", []) + arten.get("AnimationPlayer", []):
+		var k := str(main.get_path_to(x)).left(50) + (" an" if x is CPUParticles3D and x.emitting else "")
+		wer[k] = int(wer.get(k, 0)) + 1
+	print("KERN innen: %s | %s" % [arten.keys().map(func(k): return "%s %d" % [k, arten[k].size()]), _oben(wer, 80)])
+	print("KERN Bewegungen %d" % get_tree().get_processed_tweens().size())
+	var gruppen := {"alles an": []}
+	for k in arten:
+		gruppen["ohne " + k] = arten[k].map(func(x): return [x, "set_process_internal"])
+	var skripte := main.find_children("*", "", true, false).filter(func(x): return x != self and x.get_script() and x.is_processing())
+	gruppen["ohne Skripte außer main"] = skripte.map(func(x): return [x, "set_process"])
+	gruppen["ohne main"] = [[main, "set_process"]]
+	gruppen["ohne Physik-Skripte"] = main.find_children("*", "", true, false).filter(func(x): return x != self and x.is_physics_processing()).map(func(x): return [x, "set_physics_process"])
+	gruppen["alles an 2"] = []
+	for k in gruppen:
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], false)
+		await _kern_zahl(k, ab, mitte)
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], true)
+	main.ui_root.visible = false
+	await _kern_zahl("ohne Anzeige", ab, mitte)
+	main.ui_root.visible = true
+	PhysicsServer3D.set_active(false)
+	await _kern_zahl("ohne Physik-Server", ab, mitte)
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await _kern_zahl("nichts", ab, mitte)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+	print("KERN ende")
+
+
+func _kern_zahl(wo: String, ab: Vector3, mitte: Vector3) -> void:
+	var cpu := func() -> float:
+		var f := FileAccess.open("/proc/self/task/%d/schedstat" % OS.get_process_id(), FileAccess.READ)
+		return f.get_line().get_slice(" ", 0).to_float() / 1000.0
+	for i in 5:
+		await get_tree().process_frame
+	var weg := 0.0
+	var je := PackedFloat32Array()
+	var start: float = cpu.call()
+	var vor := start
+	for n in 320:
+		await get_tree().process_frame
+		var jetzt: float = cpu.call()
+		je.append((jetzt - vor) / 1000.0)
+		vor = jetzt
+		weg += 0.2
+		var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+		main.local_player.position = mitte + r
+		main.local_player.yaw = atan2(-r.z, r.x) + PI
+	var schnitt := (vor - start) / 1000.0 / je.size()
+	je.sort()
+	print("KERN %s: je Bild %.2f ms, Mitte %.2f, 95%% %.2f, 99%% %.2f, längstes %.1f" % [wo, schnitt, je[je.size() / 2], je[int(je.size() * 0.95)], je[int(je.size() * 0.99)], je[-1]])
 
 
 ## was main in jedem Bild der Reihe nach aufruft
