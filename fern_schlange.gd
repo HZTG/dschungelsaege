@@ -172,7 +172,7 @@ func bild(delta: float) -> void:
 			hin = (ich + Vector3(0, 1.3, 0) - kopf.position).normalized()
 	var ziel := Basis.looking_at(hin, Vector3.UP)
 	kopf.basis = Basis(kopf.basis.get_rotation_quaternion().slerp(ziel.get_rotation_quaternion(), minf(1.0, delta * 5.0))).scaled(Vector3.ONE * 0.62)
-	kopf.position = _bei(km[0]) + Vector3(0, 0.12 * sin(uhr * 1.3) + (0.35 if km[1] == -1 else 0.0), 0)
+	kopf.position = _bei(km[0]) + Vector3(0, 0.12 * sin(uhr * 1.3) + (0.35 if km[1] == -1 else (0.5 if km[1] == 1 else 0.0)), 0)
 	lid.visible = km[1] == 1 or fmod(uhr, 4.7) < 0.15 or (km[1] == -1 and ich == Vector3.INF)
 	zunge.scale.z = maxf(0.05, sin(uhr * 9.0)) if fmod(uhr, 3.1) < 0.7 else 0.05
 	schal_ende.position = _bei(km[0] - 0.5) + kopf.basis.orthonormalized() * Vector3(0.4, 0.05, 0)

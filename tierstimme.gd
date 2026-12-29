@@ -78,6 +78,10 @@ func _dazu(id: String, n, h: float, art: String, std: String, kopf_ = null, unte
 		alle.append({"id": id, "n": n, "h": h, "art": art, "std": std, "kopf": kopf_, "unter": unter})
 
 
+func offen() -> bool:   # der Tipp gilt immer
+	return true
+
+
 ## Alle Tiere, denen man einen Namen geben kann. Module mit tier_liste() melden ihre eigenen: [[Kennung, Knoten, Höhe, Stimme, Name, Kopf, Unterkiefer], ...]
 func sammeln() -> Array:
 	alle = []
@@ -764,6 +768,8 @@ func _process(delta: float) -> void:
 	for s in schilder:
 		if s.l.visible and not s.e.is_empty() and is_instance_valid(s.e.n):
 			s.l.global_position = s.e.n.global_position + Vector3(0, s.e.h, 0)
+			if main.local_player.cam:   # ganz nah dran nicht riesig
+				s.l.scale = Vector3.ONE * clampf(s.l.global_position.distance_to(main.local_player.cam.global_position) / 5.0, 0.3, 1.0)
 	such_t -= delta
 	if such_t <= 0.0:
 		such_t = 5.0

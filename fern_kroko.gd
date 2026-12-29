@@ -283,7 +283,7 @@ func prompt(_t: Array) -> String:
 	var n := 0
 	for i in 8:
 		n += (maske() >> i) & 1
-	return "[E] Schrubben, wenn die Bürste auf einem gelben Zahn ist (%d von 8)" % n
+	return "[E] Schrubben, wenn die Bürste auf einem schmutzigen Zahn ist (%d von 8)" % n
 
 
 func use(_t: Array) -> void:

@@ -1,12 +1,13 @@
 extends RefCounted
-## Runde 215: ein ruhiger Weg für sehr große Tiere (hedwig.gd, moorgreta.gd). Folgt einem Waldweg und weicht seitlich aus, wo Bäume oder Gebautes eng stehen.
-## Der Host sucht (eine Strecke je Aufruf, damit nichts ruckelt) und schickt die Punkte an alle.
+## Runde 215: ein ruhiger Weg für sehr große Tiere (grosstier.gd). Folgt einem Waldweg und weicht seitlich aus, wo Bäume oder Gebautes eng stehen.
+## Der Host sucht (über viele Bilder verteilt, damit nichts ruckelt) und schickt die Punkte an alle.
 
 const SCHRITT := 2.5
 const QUER := 1.5
 
 var main: Node
 var fk: Node
+var sofort := false
 
 
 ## Kleinster Abstand zu allem, was dort steht (auch gefällte Bäume, sie wachsen nach), höchstens weit
@@ -55,6 +56,8 @@ func strecke(k: int, r0: float, r1: float, frei: float, quer: int, meiden_: Arra
 			w.append(lang)
 			v.append(her)
 			o.append(p)
+		if i % 5 == 4 and not sofort:  # der Host rechnet das nebenbei, nie viel in einem Bild
+			await main.get_tree().process_frame
 		alt = w
 		von.append(v)
 		orte.append(o)
