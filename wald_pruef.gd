@@ -36,6 +36,7 @@ func _plaetze(fk: Node) -> Array:
 	var l: Array = fk.module.filter(func(m): return m.get("wild") and m.has_method("_finden"))
 	for lauf in 6:                 # wer zuerst sucht, ist in jeder Welt anders
 		main.prog["fk_platz"] = {}
+		l = l.filter(func(m): return not m.has_method("_auftritt")) + l.filter(func(m): return m.has_method("_auftritt"))   # Runde 219: die warten auf die anderen
 		for m in l:
 			m.such_ab = 0
 			if not m._finden():
@@ -49,7 +50,6 @@ func _plaetze(fk: Node) -> Array:
 					if Vector2(pa[0] - pb[0], pa[1] - pb[1]).length() < a.radius + b.radius:
 						f.append("%s und %s stehen ineinander" % [a.node.name, b.node.name])
 		l.shuffle()
-		l = l.filter(func(m): return not m.has_method("_auftritt")) + l.filter(func(m): return m.has_method("_auftritt"))   # Runde 219: die warten auf die anderen
 	print("WALDTEST Plätze: %d Orte" % l.size())
 	main.prog["fk_platz"] = alt[0]
 	main.unlocked_zone = alt[1]

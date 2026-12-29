@@ -61,7 +61,7 @@ func suche(z: int, r: float) -> Dictionary:
 		if not best.is_empty():
 			break
 		for k in main.TRAILS:
-			for f in [0.5, 0.42, 0.58, 0.34, 0.66]:
+			for f in [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73]:
 				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 				var weg := _weg_punkt(k, q)
 				var a := atan2(weg.z - main.CENTER.z, weg.x - main.CENTER.x)
