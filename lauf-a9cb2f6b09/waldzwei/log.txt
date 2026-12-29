@@ -1,0 +1,60 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 11174
+Welt gebaut in 22158 ms
+WALDZWEI Host ok   Domino hat einen Weg
+WALDZWEI Host ok   Kiste ist kaputt, bevor der Gast kommt
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 11344
+Welt gebaut in 22157 ms
+WALDZWEI Gast ok   sieht, was vorher zerhauen wurde: [(-122, 288, 0)]
+WALDZWEI Gast ok   fern_tilda steht
+WALDZWEI Gast ok   fern_streit steht
+WALDZWEI Gast ok   fern_netz steht
+WALDZWEI Gast ok   fern_domino steht
+WALDZWEI Gast ok   Gast zerhaut etwas
+WALDZWEI Gast ok   Gast findet einen Stiefel: [2]
+WALDZWEI Gast ok   Gast öffnet zwei Verstecke
+WALDZWEI Gast ok   Bruno hat recht
+WALDZWEI Gast ok   Selma hat gezählt: 6
+WALDZWEI Gast ok   Gast schubst das Domino
+WALDZWEI Gast ok   gleicher Stand fern: { "streit": { "r": 1, "e": 1, "b": 1, "f": 1 }, "netz": { "r": 1, "e": 1, "k": 6 }, "domino": { "r": 1, "e": 1, "t": 1 } } / { "streit": { "r": 1, "e": 1, "b": 1, "f": 1 }, "netz": { "r": 1, "e": 1, "k": 6 }, "domino": { "r": 1, "e": 1, "t": 1 } }
+WALDZWEI Gast ok   gleicher Stand stiefel: [2] / [2]
+WALDZWEI Gast ok   gleicher Stand versteck: { "132,160": 0, "163,148": 0 } / { "132,160": 0, "163,148": 0 }
+WALDZWEI Gast ok   gleicher Stand domino: [223.59, 389.72, 225.67, 386.07, 227.75, 382.42, 229.46, 378.58, 231.89, 375.16, 234.32, 371.74, 236.4, 368.09, 237.71, 364.1, 237.7, 359.9, 237.27, 355.72, 236 / [223.59, 389.72, 225.67, 386.07, 227.75, 382.42, 229.46, 378.58, 231.89, 375.16, 234.32, 371.74, 236.4, 368.09, 237.71, 364.1, 237.7, 359.9, 237.27, 355.72, 236
+WALDZWEI Gast ok   gleicher Stand orte: [[-82.38, 299.27, 0.1922, 113], [57.15, 414.91, 1.8899, 113], [88.52, 499.56, -1.1662, 113], [223.59, 389.72, 2.6232, 113]] / [[-82.38, 299.27, 0.1922, 113], [57.15, 414.91, 1.8899, 113], [88.52, 499.56, -1.1662, 113], [223.59, 389.72, 2.6232, 113]]
+WALDZWEI Gast ok   gleicher Stand kaputt: [(-184, 299, 0), (-122, 288, 0)] / [(-184, 299, 0), (-122, 288, 0)]
+WALDZWEI Host ok   Gast ist fertig geworden
+WALDZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 69 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 82 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 179 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 68 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 82 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 179 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=92
