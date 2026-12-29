@@ -620,7 +620,7 @@ func passiert(was: String, d: Array) -> void:
 		"gut":
 			var p = main._player(int(d[0]))
 			if p:
-				main.chips(p.global_position + Vector3(0, 2.0, 0), Color(1.0, 0.85, 0.3), 12)
+				main.chips(p.global_position + Vector3(0, 0.2, 0), Color(1.0, 0.85, 0.3), 12)
 				ton("perfekt", p.global_position, -5.0)
 				if p == main.local_player:
 					bau["ich_gut"] = true
@@ -727,7 +727,7 @@ func reihe_name(i: int) -> String:
 func posen() -> void:
 	var vorn := func(d: float, h: float, x := 0.0):
 		var ri: Vector3 = (st.tuer - o_()).normalized()
-		main._pose(o_() + ri * d + ri.rotated(Vector3.UP, 1.57) * x, o_(), h)
+		main._pose(o_() + ri * d + ri.rotated(Vector3.UP, 1.57) * x, o_(), h) if d < 7.0 else blick(o_(), d, h, ri)
 	bild_vor("party_1", func():
 		vorn.call(9.5, 0.0)
 		await get_tree().create_timer(2.0).timeout, 3)

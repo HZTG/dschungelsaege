@@ -18,7 +18,7 @@ void fragment() {
 	float hoch = pow(v, 1.4);
 	float lauf = 0.75 + 0.25 * sin(v * 26.0 + TIME * 2.4);
 	ALBEDO = farbe * (0.6 + 0.4 * quer);
-	ALPHA = quer * quer * hoch * lauf * da * 0.62;
+	ALPHA = quer * quer * hoch * lauf * da * 0.85;
 }"
 
 var war_nacht := false
@@ -202,8 +202,8 @@ func _zeigen(delta: float) -> void:
 		if z.is_empty():
 			return
 		var c := CylinderMesh.new()
-		c.top_radius = 2.6
-		c.bottom_radius = 1.1
+		c.top_radius = 3.6
+		c.bottom_radius = 1.5
 		c.height = 70.0
 		c.radial_segments = 7
 		c.rings = 1

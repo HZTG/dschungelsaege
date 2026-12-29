@@ -198,6 +198,18 @@ func probe_los(z := 2) -> bool:
 	return fk.nachtregie.starte(str(get_meta("wo")), wegstelle(z, minf(radius_n, 2.5)))
 
 
+## Kamera d Meter vor o, dort wo nichts im Weg steht. ri = von wo man am liebsten schaut
+func blick(o: Vector3, d: float, neig: float, ri := Vector3.BACK) -> void:
+	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var best := o + ri * d
+	for i in 24:
+		var q: Vector3 = o + ri.rotated(Vector3.UP, (i + 1) / 2 * (1.0 if i % 2 == 0 else -1.0) * TAU / 24.0) * d
+		if main._trees_near(q, 1.0).is_empty() and main._trees_near(o.lerp(q, 0.6), 1.0).is_empty() and raum.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.6, 0), o + Vector3(0, 1.7, 0), 1)).is_empty() and raum.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 6.0, 0), q + Vector3(0, 0.4, 0), 1)).is_empty():
+			best = q
+			break
+	main._pose(best, o, neig)
+
+
 func bild_vor(nm: String, f: Callable, z := 2) -> void:
 	main.shot_posen.append([nm, func():
 		main.day_time = 0.95
@@ -206,6 +218,6 @@ func bild_vor(nm: String, f: Callable, z := 2) -> void:
 		if not laeuft():
 			fk.nachtregie.beenden()
 			probe_los(z)
-			main._pose(o_() + Vector3(0, 0, 9.0), o_(), -0.05)
+			blick(o_(), 7.0, -0.05)
 			await get_tree().create_timer(2.5).timeout
 		await f.call()])
