@@ -1,0 +1,47 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 11160
+Welt gebaut in 22424 ms
+HOEHLEZWEI Host ok   Gastgeber ist da
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Dschungelsäge Version 214
+Bäume: 223350  ms: 11690
+Welt gebaut in 22818 ms
+Bäume: 223350  ms: 16215
+Welt gebaut in 32647 ms
+HOEHLEZWEI Host ok   Ada und Ben sind da
+HOEHLEZWEI Host ok   vom Camp aus kommt niemand hinein
+HOEHLEZWEI Host ok   Ada und Ben sind unten, beim Host im Camp ist die Höhle nicht gebaut
+HOEHLEZWEI Host ok   der Host sieht Ada an der Decke: (3999.999, 9.999884, -2293.4)
+HOEHLEZWEI Host ok   Ben sieht Ada kopfüber: [true, -1.0, 9.9998836517334]
+HOEHLEZWEI Host ok   für Ben am Boden schläft die Deckenblume weiter
+HOEHLEZWEI Host ok   ohne die Blumen gibt es keinen Baum
+HOEHLEZWEI Host ok   alle drei sind wach, das Tor ist für beide offen: [1, 1, 1]
+HOEHLEZWEI Host ok   ein Hieb zählt einmal, Ada sieht ihn
+HOEHLEZWEI Host ok   der Baum ist bei allen gefallen
+HOEHLEZWEI Host ok   unten liegen 2 Stämme (vorher 7 Sachen in der Welt)
+HOEHLEZWEI liegt bei [(0.399902, 0.3, 8.300049), (0.399902, 0.3, 9.699951)]
+HOEHLEZWEI Host ok   Ada und Ben haben den Baum, der Host noch nicht, Geld +23
+HOEHLEZWEI Host ok   Ada steht wieder richtig herum im Wald: [false, 1.0, true]
+HOEHLEZWEI Host ok   nach 45 Sekunden ohne Leute schlafen die Blumen wieder
+HOEHLEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 63 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 74 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 159 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=190
