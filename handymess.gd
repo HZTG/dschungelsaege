@@ -627,7 +627,7 @@ func _puls() -> void:
 	await get_tree().create_timer(30.0).timeout
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
-	for stufe in [1, 0, 2, 1, 0, 2, 1, 0, 2]:
+	for stufe in [1, 2, 1, 2]:
 		for g in main.tempo.gebremst:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
@@ -716,6 +716,8 @@ func _roh(wo: String, ab: Vector3, mitte: Vector3) -> void:
 	get_tree().physics_frame.connect(bei_physik)
 	RenderingServer.frame_pre_draw.connect(bei_malen)
 	RenderingServer.frame_post_draw.connect(fertig)
+	if main.mobile and main.tempo.probe == 0:
+		main.tempo.probe = 2  # main drosselt die Nebensachen wie im Spiel
 	get_viewport().disable_3d = true
 	Engine.max_fps = 60
 	var start := Time.get_ticks_usec()
@@ -735,8 +737,6 @@ func _roh(wo: String, ab: Vector3, mitte: Vector3) -> void:
 			var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
 			main.local_player.position = mitte + r
 			main.local_player.yaw = atan2(-r.z, r.x) + PI
-		if main.mobile:
-			main.tempo.takten(get_process_delta_time())
 	get_tree().physics_frame.disconnect(bei_physik)
 	RenderingServer.frame_pre_draw.disconnect(bei_malen)
 	RenderingServer.frame_post_draw.disconnect(fertig)
