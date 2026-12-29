@@ -1,5 +1,0 @@
-Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
-
-Dschungelsäge Version 213
-Bäume: 223350  ms: 11090
-Welt gebaut in 18767 ms
