@@ -22,6 +22,7 @@ const PLAUDERN := [
 ]
 
 static var blatt: StandardMaterial3D
+static var fell: Material
 var paare := {}              # Spieler-Nummer -> {n, b: [Fledermäuse], da: 0..1, dach, t}
 var acc := 0.0
 var rede_s := 6.0
@@ -96,6 +97,16 @@ static func _blatt() -> StandardMaterial3D:
 	return blatt
 
 
+## Kopfüber unter dem Blatt sähe man von den beiden sonst nur einen schwarzen Umriss
+static func _fell(m: MeshInstance3D) -> Material:
+	if fell == null:
+		fell = m.get_active_material(0).duplicate()
+		if fell is BaseMaterial3D:
+			fell.emission_enabled = true
+			fell.emission = Color(0.13, 0.09, 0.15)
+	return fell
+
+
 func _kommen(p: Node3D, id: int) -> void:
 	var n := Node3D.new()
 	n.name = "Regenschirm%d" % id
@@ -114,6 +125,7 @@ func _kommen(p: Node3D, id: int) -> void:
 		var fl := [fk.teil(f, "minen", "FlugL", Vector3.ZERO), fk.teil(f, "minen", "FlugR", Vector3.ZERO)]
 		for m in fl + [fk.teil(f, "minen", "Fledermaus", Vector3.ZERO)]:
 			leiser(m)
+			m.material_override = _fell(m)
 		b.append([f, fl])
 	paare[id] = {"n": n, "b": b, "da": 0.0, "will": true, "seite": Vector3(7, 5, 0).rotated(Vector3.UP, randf() * TAU)}
 	if id == main._my_id():

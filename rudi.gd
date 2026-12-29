@@ -109,8 +109,10 @@ func mitte() -> Vector3:
 func _versatz(n: int) -> Array:
 	var q: Array = {1: [ORT1] + NUESSE, 2: [ORT2], 3: [ORT3], 6: [ORT6], 7: [FASS, SCHLANGE, SCHLANGE + Vector3(3.4, 0, 0), SCHLANGE + Vector3(6.8, 0, 0)], 10: [GERICHT, GERICHT + Vector3(-1.6, 0, -1.2), GERICHT + Vector3(2.2, 0, 0)],
 		11: [ORT6], 12: [FEST, FEST + Vector3(-2.6, 0, -1.3), FEST + Vector3(2.6, 0, -1.3)], ENDE: [BESUCH[posmod(int(st().get("v", 0)), BESUCH.size())]]}.get(n, [])
-	if q.is_empty():
-		return []
+	return [] if q.is_empty() else _ruecken(q)
+
+
+func _ruecken(q: Array) -> Array:
 	var quer: bool = absf(q[0].x) > absf(q[0].z)
 	for s in [0, 4, -4, 7, -7, 10, -10, 13, -13, 16, -16, 20, -20]:
 		var v := Vector3(s, 0, 0) if quer else Vector3(0, 0, s)
@@ -120,7 +122,7 @@ func _versatz(n: int) -> Array:
 
 
 func _ist_frei(p: Vector3) -> bool:
-	if not LP.auf_strasse(p) or main.lplan.flaeche(p) != "" or main._flat(fk.bandtour.wagen_ort()).distance_to(p) < 5.0:
+	if not LP.auf_strasse(p) or main.lplan.flaeche(p) != "" or main._flat(fk.bandtour.wagen_ort()).distance_to(p) < 5.0 or LP.kreis_nah(p, 5.0):
 		return false
 	return fk.kapitel.node == null or main._flat(fk.kapitel.node.global_position).distance_to(p) > 5.2
 
@@ -223,8 +225,8 @@ func _kapitel(n: int) -> void:
 	d.merge({"k": n, "ok": 0, "tag": tag(), "n": 0, "m": [], "l": [], "o": _versatz(n)}, true)
 	d.get_or_add("wer", {})
 	lauf_k = -1
-	if n in [9, 11]:
-		d.l = _suchen(1 if n == 9 else 10)
+	if n in [6, 9, 11]:
+		d.l = _stellen(n)
 	if n in [9, 11] and (d.l as Array).is_empty():   # überall steht jemand: gleich noch einmal
 		d["k"] = n - 1
 		d["ok"] = 1
@@ -232,6 +234,16 @@ func _kapitel(n: int) -> void:
 		return
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, T.KAPITEL[n].neu)
+
+
+## Wo die Zettel flattern, das Loch ist oder die Bäumchen stehen
+func _stellen(n: int) -> Array:
+	if n != 6:
+		return _suchen(1 if n == 9 else 10)
+	return SCHEINE.map(func(q):
+		var o := _ruecken([q])
+		var p: Vector3 = LP.MITTE + q + (Vector3(o[0], 0, o[1]) if o.size() == 2 else Vector3.ZERO)
+		return [p.x, p.z])
 
 
 ## Freie Wiesen-Flecken an den Straßen, mit Abstand voneinander
@@ -834,7 +846,7 @@ func _flucht(nach: float) -> void:
 ## Weiches Flattern der Scheine: auf jedem Rechner gleich (Camp-Uhr)
 func schein_ort(i: int) -> Vector3:
 	var t: float = main.day_time * TAG_S
-	return LP.MITTE + SCHEINE[i] + Vector3(sin(t * 0.7 + i * 1.7) * 1.1, 1.15 + sin(t * 1.3 + i) * 0.45, cos(t * 0.55 + i * 2.1) * 0.9)
+	return (plaetze()[i] if i < plaetze().size() else LP.MITTE + SCHEINE[i]) + Vector3(sin(t * 0.7 + i * 1.7) * 1.1, 1.15 + sin(t * 1.3 + i) * 0.45, cos(t * 0.55 + i * 2.1) * 0.9)
 
 
 ## Steht er heute irgendwo? Wo, und was hat er an
@@ -1209,10 +1221,8 @@ func posen() -> void:
 			main.unlocked_zone = maxi(int(main.unlocked_zone), AB_ZONE)
 			main.prog["rudi"] = {"k": mini(n, ENDE), "ok": 1 if n == 13 else 0, "tag": tag(), "n": {1: 1, 5: 2, 9: 2}.get(n, 0), "m": [], "l": [], "wer": {}, "b": tag() if n == 14 else 0, "v": 1}
 			main.prog.rudi["o"] = _versatz(mini(n, ENDE))
-			if n == 9:
-				main.prog.rudi.l = _suchen(1)
-			elif n == 11:
-				main.prog.rudi.l = _suchen(10)
+			if n in [6, 9, 11]:
+				main.prog.rudi.l = _stellen(n)
 			lauf_k = -1
 			sig = ""
 			await get_tree().create_timer(0.3).timeout
