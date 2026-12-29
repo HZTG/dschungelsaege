@@ -209,7 +209,7 @@ func aufbau() -> void:
 	b.rotation.y = st.br
 	teil("Bett", b)
 	bau["decke"] = teil("Decke", b, Vector3(0, 0.2, 0))
-	fk.teil(b, "camp213", "NwLaterne", Vector3(0.95, 0.55, 1.0)).material_override = main.zonen.blick_stoff
+	fk.teil(b, "camp213", "NwLaterne", Vector3(0.95, 0.25, 1.0)).material_override = main.zonen.blick_stoff
 	fk.kollision(b, [[Vector3(1.25, 0.6, 2.3), Vector3(0, 0.3, 0)]])
 	bau["bett"] = b
 	var f: Node3D = main._make_helper(int(st.art))
@@ -430,7 +430,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.7).timeout)
 	bild_vor("schlaf_3", func():
 		setze({"p": st.bett, "ph": "zu", "hand": 0})
-		blick(st.bett, 3.6, -0.22, Basis(Vector3.UP, st.br) * Vector3(0.5, 0, -0.86))
+		blick(st.bett, 3.0, -0.4, Basis(Vector3.UP, st.br) * Vector3(0.95, 0, 0.1))
 		await get_tree().create_timer(1.0).timeout
 		passiert("zu", [1])
 		await get_tree().create_timer(0.6).timeout)
