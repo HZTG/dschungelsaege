@@ -218,6 +218,9 @@ func _auftraege() -> void:
 	var geld: float = main.money
 	var lohn: float = main.auftrag_lohn(main.prog.auf[0])
 	await _tu(alle, "", "req_auftrag", [0], main._flat(main.AUF_POS) + Vector3(1.0, 0.3, 1.5))
+	if int(main.prog.stempel) == 2:   # der nächste Auftrag wollte zufällig auch Nüsse und war klein
+		_pruef(main.money > geld + lohn, "zwei Aufträge, zweimal Lohn")
+		return
 	_pruef(int(main.prog.stempel) == 1 and absf(main.money - geld - lohn) < lohn * 0.01 + 0.1, "Auftrag zu viert: ein Stempel, einmal Lohn (%.1f von %.1f)" % [main.money - geld, lohn])
 	var rest: int = alle.reduce(func(s, g): return s + int(main.inv[g].get("kokos", 0)), 0)
 	var neu: Dictionary = main.prog.auf[0]

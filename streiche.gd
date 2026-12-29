@@ -70,8 +70,8 @@ func streich_fx(peer: int, art: String, dauer: float, n: int) -> void:
 	match art:
 		"zettel":  # am Hinterkopf, dort sieht man ihn auch über dem Holz auf dem Rücken
 			var z := Node3D.new()
-			p.head.add_child(z)
-			z.position = Vector3(0, 0.2, 0.46)
+			p.head.get_parent().add_child(z)   # nicht am Kopf selbst: der dreht sich zu jedem, der ihn ansieht
+			z.position = p.head.position + Vector3(0, 0.25, 0.5)
 			z.rotation.x = 0.12
 			fk.kiste(z, Vector3(0.62, 0.36, 0.02), Vector3.ZERO, Color(1.0, 0.95, 0.55))
 			var l: Label3D = fk.schild(z, SPRUCH[d.n], Vector3(0, 0, 0.018), 20, Color(0.25, 0.14, 0.06), 0.0)

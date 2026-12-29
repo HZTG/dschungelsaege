@@ -1343,23 +1343,21 @@ func posen() -> void:
 		main.holztafel.gehe("helfer")
 		main.holztafel.wer = "Fiete"
 		main.holztafel.fuellen(), 1.2)
-	bild.call("streiche", func():   # Update 214
-		var st: Node = quatsch.streiche
+	var hier := func(x: float, z: float) -> Vector3: return main._flat(main.CENTER) + Vector3(6.0 + x, 0.2, 8.0 + z)   # Update 214: offener Platz im Camp
+	bild.call("streiche", func():
 		for i in 3:
-			hin.call(leute[i], welt(Vector3(-2.2 + 2.2 * i, 0, -7)), welt(Vector3(-2.2 + 2.2 * i, 0, -12)))
-		st.streich_fx(71, "ballon", 25.0, 0)
-		st.streich_fx(72, "wolke", 35.0, 0)
-		st.streich_fx(73, "enten", 50.0, 0)
-		main._pose(welt(Vector3(0.4, 0.4, -11.4)), welt(Vector3(0, 0, -7)), -0.05), 2.5)
+			hin.call(leute[i], hier.call(0.1 + 1.4 * i, 0.0), hier.call(0.6 + i, 5.0))
+			quatsch.streiche.streich_fx(71 + i, ["ballon", "wolke", "enten"][i], 50.0, 0)
+		main._pose(hier.call(1.0, 2.9), hier.call(1.4, 0.0), 0.0), 2.5)
 	bild.call("streich_zettel", func():
-		hin.call(leute[1], welt(Vector3(0, 0, -7)), welt(Vector3(0, 0, -12)))
+		hin.call(leute[1], hier.call(0.0, 0.0), hier.call(0.0, -5.0))
 		quatsch.streiche.streich_fx(72, "zettel", 60.0, 2)
-		main._pose(welt(Vector3(0.6, 0.3, -4.0)), welt(Vector3(0, 0, -7)), 0.0))
+		main._pose(hier.call(0.5, 2.6), hier.call(0.0, 0.0), 0.0))
 	bild.call("streich_blumen", func():
 		quatsch.streiche.streich_fx(71, "blumen", 40.0, 0)
-		main._pose(welt(Vector3(1.0, 0.4, -11.0)), welt(Vector3(0, 0, -8)), -0.15)
+		main._pose(hier.call(1.0, 2.9), hier.call(1.4, 0.0), -0.3)
 		for i in 24:
-			hin.call(leute[0], welt(Vector3(-2.4 + 0.2 * i, 0, -8)), welt(Vector3(9, 0, -8)))
+			hin.call(leute[0], hier.call(-0.4 + 0.15 * i, 0.0), hier.call(9.0, 0.0))
 			await get_tree().create_timer(0.08).timeout)
 	bild.call("fenster_streich", func():
 		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
