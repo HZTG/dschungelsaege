@@ -223,18 +223,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 16072
+Bäume: 223350  ms: 8720
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 37121 ms
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 22229 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -325,39 +319,56 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=44995 lade_ms=0 speicher=735 MB hoechstens=767 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 91226 ms (erster Start dieser Version)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
+Schriftnetz: 550 Schilder von 1020, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=27912 lade_ms=0 speicher=885 MB hoechstens=897 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 45635 ms (erster Start dieser Version)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 15 shaders of type SceneForwardMobileShaderRD were never freed
+ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 93 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 144 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
-ERROR: 15 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 110 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 144 RIDs of type "UniformBuffer" were leaked.
+ERROR: 89 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 123 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 105 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 123 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 274 RIDs of type "IndexArray" were leaked.
+WARNING: 247 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 274 RIDs of type "IndexBuffer" were leaked.
+WARNING: 247 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 99 RIDs of type "VertexArray" were leaked.
+WARNING: 237 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 548 RIDs of type "VertexBuffer" were leaked.
+WARNING: 494 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 134 RIDs of type "Texture" were leaked.
+WARNING: 128 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -365,7 +376,7 @@ ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvance
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 236 resources still in use at exit (run with --verbose for details).
+ERROR: 217 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -596,18 +607,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 16132
+Bäume: 223350  ms: 8871
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 37345 ms
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 21927 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -696,22 +701,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Schriftnetz: 568 Schilder von 1020, Buchstaben-Bild (2048, 2048)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=43845 lade_ms=0 speicher=883 MB hoechstens=896 MB
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 22486 ms
-MESSLADEN netze fertig=true nach 49761 ms, Flächen geholt 4094 statt 6478
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -722,18 +711,30 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 551 Schilder von 1021, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=26404 lade_ms=0 speicher=852 MB hoechstens=865 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 10721 ms
+MESSLADEN netze fertig=true nach 29811 ms, Flächen geholt 639 statt 6481
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -746,16 +747,26 @@ ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-KERN ferne Orte in jedem Bild: je Bild 22.26 ms, Mitte 21.93, 95% 26.82, 99% 32.73, längstes 35.4
-KERN ferne Orte jedes vierte Bild: je Bild 19.98 ms, Mitte 19.64, 95% 24.47, 99% 26.32, längstes 27.6
-KERN ferne Orte in jedem Bild: je Bild 19.85 ms, Mitte 19.54, 95% 23.69, 99% 26.45, längstes 49.6
-KERN ferne Orte jedes vierte Bild: je Bild 17.42 ms, Mitte 17.08, 95% 20.53, 99% 22.55, längstes 29.2
-KERN ferne Orte in jedem Bild: je Bild 17.86 ms, Mitte 17.64, 95% 21.25, 99% 24.56, längstes 35.3
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
-KERN ferne Orte jedes vierte Bild: je Bild 15.85 ms, Mitte 15.69, 95% 18.89, 99% 21.04, längstes 35.4
-KERN Orte langsam 93 von 253, nah: Regal Fundwerk Schleife Ort Wrack Chor Riesen Schildinsel HolzhofLogik KursLogik BauwerkLogik SkulpturenLogik Zunft Helfer2 RangtafelLogik Erkundung Mitspieler KapiStall Fotos Natur WetterWette Wunschbrunnen Duell Musikanten Messen Gitarre Tiefe Badehaus Wetterstation Papiermuehle Zeitung Harzkueche Leuchtturm Ruhmeshalle Polaroid CampFest CampJahr AffenTheater AffenBande Waschbaer Tierbuch Einrichten HausBesuch HausGast Rodeln Schneeball Schweinchen Pech WaldZufall Mond Notizbuch BandHeld WaldTanz WanderStempel TrudeBand KonzertSchau WaldLieder BuehnenAusbau BandHut Tanzboden WunschAbend BandWahl BandBuch GoldPlatten BandKampf AutogrammStunde VierSaiten StrassenMusik BandShow BandKleid BandMehr BandDschungel Lustig Kapitel WildTiere AffenWurf WackelTurm SchneckenRennen ZweiSaege FotoRaetsel KapiKarren AffenStreich TierStimme Zeigen Gerede WegVogel Rueckspulen Tagesding WaldRadioLogik ZeitkapselLogik Packen Karussell Klausi RiesenElefant Erfahrung WolkenMaschine SeifenWanne SpiegelHaus MiniCamp RadioSpur CampBesuch InselDorfLogik Bienenwiese Riesenkunst KleinerLaden Rivale KasiTafel Zirkus Biber RathausBaum Zuchtgarten CampKatze HuhnChef Vogelscheuche KonzertPlakate NachtWaechter SonderTag CampWurfLogik BettBaum StatueSpieler Fundbuero Campstreit RingNacht EichelHaus ErfinderBuehne PizzaOfen Eisdiele Chamaeleon RegenSchirm Flohzirkus WegDinge SternAffe LetzterSchlag HackWunder Zerhau Verstecke FernSchlangeLogik Riesenknochen RiesentraumLogik Sternbilder AffenTeam AffenUrlaubLogik FernTildaLogik TildasStiefel Riesenspecht Feld YetiLogik Stubenwerk SockenlandLogik Dackel GlutAxt Stumpf WaldRegie WanderLeute FernTelefon FernMaulwurf FernBrief Stempelheft SchatzKarte216 Gaertner216
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+KERN ferne Orte in jedem Bild: je Bild 16.35 ms, Mitte 15.93, 95% 22.24, 99% 25.54, längstes 35.0
+KERN ferne Orte jedes vierte Bild: je Bild 12.64 ms, Mitte 12.12, 95% 18.27, 99% 20.32, längstes 21.1
+KERN ferne Orte in jedem Bild: je Bild 13.57 ms, Mitte 13.44, 95% 18.10, 99% 19.64, längstes 22.6
+KERN ferne Orte jedes vierte Bild: je Bild 8.86 ms, Mitte 8.63, 95% 11.32, 99% 12.42, längstes 13.5
+KERN ferne Orte in jedem Bild: je Bild 10.58 ms, Mitte 10.06, 95% 14.63, 99% 20.36, längstes 25.5
+KERN ferne Orte jedes vierte Bild: je Bild 9.76 ms, Mitte 9.34, 95% 13.75, 99% 16.51, längstes 19.2
+KERN Orte langsam 108 von 256, nah: Regal Fundwerk Schleife Chor Riesen HolzhofLogik KursLogik BauwerkLogik SkulpturenLogik Zunft Helfer2 RangtafelLogik Erkundung Mitspieler KapiStall Fotos Natur WetterWette Wunschbrunnen Duell Musikanten Messen Gitarre Badehaus Wetterstation Papiermuehle Zeitung Harzkueche Leuchtturm Ruhmeshalle Polaroid CampFest CampJahr AffenTheater AffenBande Waschbaer Tierbuch Einrichten HausBesuch HausGast Schweinchen Pech WaldZufall Mond Notizbuch BandHeld WaldTanz WanderStempel TrudeBand KonzertSchau WaldLieder BuehnenAusbau Tanzboden WunschAbend BandWahl BandBuch GoldPlatten BandKampf AutogrammStunde VierSaiten StrassenMusik BandShow BandKleid Lustig Kapitel WildTiere AffenWurf WackelTurm SchneckenRennen ZweiSaege FotoRaetsel KapiKarren AffenStreich TierStimme Zeigen Gerede WegVogel Rueckspulen Tagesding WaldRadioLogik ZeitkapselLogik Packen Karussell Klausi RiesenElefant Erfahrung WolkenMaschine SeifenWanne SpiegelHaus MiniCamp RadioSpur CampBesuch Bienenwiese Riesenkunst KleinerLaden Rivale KasiTafel Zirkus Biber RathausBaum Zuchtgarten CampKatze HuhnChef Vogelscheuche KonzertPlakate NachtWaechter SonderTag CampWurfLogik BettBaum StatueSpieler Fundbuero Campstreit RingNacht EichelHaus ErfinderBuehne PizzaOfen Eisdiele Chamaeleon RegenSchirm Flohzirkus WegDinge SternAffe LetzterSchlag HackWunder Zerhau Verstecke FernSchlangeLogik Riesenknochen Sternbilder AffenTeam AffenUrlaubLogik FernTildaLogik TildasStiefel Riesenspecht Feld YetiLogik Stubenwerk Dackel GlutAxt Stumpf WaldRegie WanderLeute FernTelefon FernMaulwurf FernBrief Stempelheft SchatzKarte216 Gaertner216
 KERN ende
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
 SNAP mess
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
@@ -763,23 +774,23 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
+ERROR: 15 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 104 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 193 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
-ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 125 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 193 RIDs of type "UniformBuffer" were leaked.
+ERROR: 114 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 219 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 15 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 129 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 219 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 303 RIDs of type "IndexArray" were leaked.
+WARNING: 356 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 303 RIDs of type "IndexBuffer" were leaked.
+WARNING: 356 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 123 RIDs of type "VertexArray" were leaked.
+WARNING: 132 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 606 RIDs of type "VertexBuffer" were leaked.
+WARNING: 712 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 154 RIDs of type "Texture" were leaked.
+WARNING: 162 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -787,10 +798,10 @@ ERROR: 107 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvanc
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 262 resources still in use at exit (run with --verbose for details).
+ERROR: 293 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=411
+FERTIG code=0 sekunden=287
