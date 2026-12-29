@@ -610,11 +610,7 @@ func posen() -> void:
 		req_an()
 		for i in 30:
 			_fahren(main.local_player, Vector2(0, 0), 0.05)
-			await get_tree().create_timer(0.05).timeout
-		print("DBG ", sofa.global_transform, sofa.is_visible_in_tree(), " kam ", get_viewport().get_camera_3d().global_position, " sp ", main.local_player.global_position)
-		for c in sofa.get_children():
-			if c is MeshInstance3D:
-				print("DBG ", c.name, c.visible, c.global_transform, c.mesh, c.get_surface_override_material(0) if c.mesh else null, c.material_override, c.transparency, c.visibility_range_end, c.get_aabb())])
+			await get_tree().create_timer(0.05).timeout])
 	main.shot_posen.append(["sofa_vorn", func():
 		an = false       # steht fürs Bild still
 		var o: Vector3 = sofa.global_position
