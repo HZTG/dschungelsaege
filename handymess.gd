@@ -1010,6 +1010,11 @@ func _lauf() -> void:
 		for k in summe:
 			summe[k] /= n
 		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.geholt_wer.values().reduce(func(x, y): return x + y, 0), main.netze.geholt_wer.size(), _oben(main.netze.geholt_wer, 40)])
+		var namenlos := {}
+		for mi: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh and main.netze.geholt_wer.keys().any(func(k): return str(k).begins_with("ohne Namen %d|" % mi.mesh.get_instance_id())):
+				namenlos[str(main.get_path_to(mi)).left(70)] = mi.mesh.get_surface_count()
+		print("MESSHOLEN ohne Namen gehören zu: %s" % _oben(namenlos, 60))
 		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
 		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
@@ -1129,7 +1134,7 @@ func _kern() -> void:
 	main.tempo.probe = 2
 	Engine.max_fps = 40
 	Engine.physics_ticks_per_second = 40
-	for i in 3:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
+	for i in 8:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
 		for neu in [false, true]:
 			main.tempo.ort_probe = neu
 			await get_tree().create_timer(3.0).timeout

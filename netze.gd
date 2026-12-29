@@ -671,7 +671,8 @@ var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") 
 
 
 static func _name(mesh: Mesh, s: int) -> String:
-	return "%s|%d" % [mesh.resource_path, s] if mesh.resource_path.begins_with("res://") else ""
+	var von: String = mesh.resource_path if mesh.resource_path.begins_with("res://") else str(mesh.get_meta("quelle", ""))  # Runde 217: umgefärbte Kopien und zerlegte Figuren haben keinen eigenen Pfad
+	return "%s|%d" % [von, s] if von != "" else ""
 
 
 static func _passt(alt: Array, mesh: Mesh, s: int) -> bool:
