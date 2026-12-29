@@ -199,6 +199,10 @@ static func _trennen(me: Mesh, wie: Array) -> Array:
 			arr = _nur(f[2], f[3], drehpunkt[f[1]])
 		ziel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		ziel.surface_set_material(ziel.get_surface_count() - 1, me.surface_get_material(f[0]))
+	if me.resource_path != "":  # netze.gd erkennt die Teile wieder und holt ihre Ecken nicht mitten im Spiel aus dem Grafikchip
+		rumpf.set_meta("quelle", me.resource_path + "#rumpf")
+		for bein in teile.size():
+			teile[bein].set_meta("quelle", "%s#%s" % [me.resource_path, bein])
 	return [rumpf, teile, drehpunkt]
 
 

@@ -1714,6 +1714,7 @@ func _mix_kiste(size: Vector3) -> ArrayMesh:
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bm.get_mesh_arrays())
 		mix_mesh(am)
+		am.set_meta("quelle", "kiste|" + key)  # Runde 217: netze.gd merkt sich die Ecken über den Namen
 		_mix_kisten[key] = am
 	return _mix_kisten[key]
 
@@ -21910,7 +21911,7 @@ func _band_anim(delta: float) -> void:
 	band.note.visible = on
 	if on:
 		band.note.position.y = 1.9 + fmod(t * 0.6, 1.0)
-		band.note.modulate.a = 1.0 - fmod(t * 0.6, 1.0)
+		band.note.modulate.a = snappedf(1.0 - fmod(t * 0.6, 1.0), 0.1 if mobile else 0.001)  # Runde 217: jede neue Farbe baut die Schrift neu, am Handy in zehn Stufen statt in jedem Bild
 	if bandspiel:
 		bandspiel.bild(delta)
 
