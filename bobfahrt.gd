@@ -282,6 +282,13 @@ func raus() -> void:
 	super()
 
 
+## Gast: zwischen zwei Meldungen vom Host fährt der Bob weiter
+func vorher_sagen(delta: float) -> void:
+	s = minf(s + v * delta, BOB.lang())
+	w = clampf(w + vw * delta, -KIPP, KIPP)
+	kipp = maxf(0.0, kipp - delta)
+
+
 func bild(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var faehrt := phase in ["schieb", "fahrt"]
@@ -291,9 +298,7 @@ func bild(delta: float) -> void:
 	if faehrt:
 		if phase == "fahrt":
 			if not multiplayer.is_server():
-				s = minf(s + v * delta, BOB.lang())
-				w = clampf(w + vw * delta, -KIPP, KIPP)
-				kipp = maxf(0.0, kipp - delta)
+				vorher_sagen(delta)
 			_steuern()
 		_bob_bild(delta, t)
 	elif phase == "ende":

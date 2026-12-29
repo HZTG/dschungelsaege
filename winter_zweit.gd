@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 		elif bo.phase == "fahrt":
 			bo.req_lenk.rpc_id(1, bo.guter_lenker())
 			if not multiplayer.is_server():
+				bo.vorher_sagen(delta)   # ohne Bild läuft bild() nicht
 				echt.rpc_id(1, bo.s)
 	var ds: Node = fk.dackelschlitten
 	if ds.bin_dabei() and ds.phase == "fahrt" and absf(ds.pendel(ds.uhr)) < 0.1:
