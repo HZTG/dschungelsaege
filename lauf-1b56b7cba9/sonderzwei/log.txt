@@ -1,0 +1,116 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 15724
+Welt gebaut in 30800 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+
+
+Dschungelsäge Version 216
+Dschungelsäge Version 216
+Dschungelsäge Version 216
+Bäume: 223350  ms: 29437
+Welt gebaut in 56678 ms
+Bäume: 223350  ms: 32359
+Welt gebaut in 58491 ms
+Bäume: 223350  ms: 32255
+Welt gebaut in 59186 ms
+SONDERZWEI Host ok   alle drei Gäste sind da
+SONDERZWEI Host ok   vier kaufen zugleich taschen, das Geld reicht für einmal: Stufe 0 auf 1, Geld 16.0
+SONDERZWEI Host ok   vier kaufen zugleich bag, das Geld reicht für einmal: Stufe 0 auf 1, Geld 0.0
+SONDERZWEI Host ok   Cleo sieht Geld, Rucksack und Zone des Gastgebers: [0.0000825851753, 1, 15]
+SONDERZWEI Host ok   Ben sieht Geld, Rucksack und Zone des Gastgebers: [0.0000825851753, 1, 15]
+SONDERZWEI Host ok   Ada sieht Geld, Rucksack und Zone des Gastgebers: [0.0000825851753, 1, 15]
+SONDERZWEI Host ok   vier greifen nach einer Kokosnuss, es gibt sie einmal (1)
+SONDERZWEI Host ok   vier wollen denselben Platz am Feuer: { 1204190227: 0 }
+SONDERZWEI Host ok   vier steigen in den Laster, zwei passen hinein: 1647160373 1701251490
+SONDERZWEI Host ok   vier bauen den Laster aus, bezahlt wird einmal: Stufe 1, 1 Holz
+SONDERZWEI Host ok   Cleo sieht die Stufe vom Laster: [55, 12]
+SONDERZWEI Host ok   Ben sieht die Stufe vom Laster: [55, 12]
+SONDERZWEI Host ok   Ada sieht die Stufe vom Laster: [55, 12]
+SONDERZWEI Host ok   vier bauen Taverne zugleich aus, bezahlt wird eine Stufe: 1
+SONDERZWEI Host ok   Ada sieht Taverne auf Stufe 1: [1, 1]
+SONDERZWEI Host ok   vier bauen Badehaus zugleich aus, bezahlt wird eine Stufe: 1
+SONDERZWEI Host ok   Ada sieht Badehaus auf Stufe 1: [1, 1]
+SONDERZWEI Host ok   Ada duscht, Ben sitzt zugleich in der Wanne: [1647160373, 1204190227]
+SONDERZWEI Host ok   Ben ist nach der Wanne sauber
+SONDERZWEI Host ok   Ada gibt eine Runde aus, auch Ben bekommt ein Getränk
+SONDERZWEI Host ok   Ben zieht am Seil, auch bei Ada wird gefeiert
+SONDERZWEI Host ok   Ada trinkt Glüh-Limo
+SONDERZWEI Host ok   Host schickt 12.8 KB je Sekunde und Gast, bekommt 3.3. Rechenzeit je Bild: Mitte 22.1 ms, 99 von 100 unter 23.6 ms
+SONDERZWEI Host ok   Ada schiebt einen Riesenstamm, Ben und Cleo tragen einen: 1647160373 [1204190227, 1701251490]
+SONDERZWEI Host ok   auf der Schubkarre steht Ada: Ada
+SONDERZWEI Host ok   Host merkt beide Abstürze
+SONDERZWEI Absturz gemerkt nach 8 s
+SONDERZWEI Host ok   Adas Riesenstamm ist wieder frei (gehört 0)
+SONDERZWEI Host ok   Cleo sieht dasselbe und trägt allein weiter: [0, [1701251490], 2]
+SONDERZWEI Host ok   Adas Stämme sind aufgehoben: { "sack": [[3, 10.0, 1], [2, 5.0, 1]], "wirkung": { "zusammen": 13.263, "sauber": 326.784, "punsch": 1319.348, "leucht": 1323.488, "monkey": 999999818.412 } }
+SONDERZWEI Host ok   Cleo kann Adas Riesenstamm nehmen: [1701251490]
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 18838
+Welt gebaut in 37643 ms
+SONDERZWEI Host ok   wer neu dazukommt, sieht die Stufe vom Laster: 55
+SONDERZWEI Host ok   Ada hat ihren Namen und ihren Rucksack wieder
+SONDERZWEI Host ok   Ada sieht ihre Sachen und den Stand der Welt: ["Ada", 3, 2, 500.0, 15, 1, 1]
+SONDERZWEI Host ok   Ada sieht nach dem Wiederkommen alle Stufen von Taverne und Badehaus: [5, 4]
+SONDERZWEI Host ok   Ada sieht, wer den Riesenstamm trägt: [1701251490]
+SONDERZWEI Host ok   Ada sieht Cleo im Sitzen zuschauen: schau
+SONDERZWEI Host ok   auf der Schubkarre steht Ada: Ada
+SONDERZWEI Host ok   Ada sieht im Laden ihre drei Stühle: 3
+SONDERZWEI Host ok   Ada kennt ihre eigenen Wirkungen, sonst zeigt der Laden zu wenig Schaden: true
+SONDERZWEI Host ok   Ada kann der Karawane ihr Wunschholz im Kreis verkaufen: true
+Menü: 
+Menü: Lumberjack90 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+Menü: Lumberjack90 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+Dschungelsäge Version 216
+Dschungelsäge Version 216
+Dschungelsäge Version 216
+Bäume: 223350  ms: 16396
+Welt gebaut in 20040 ms
+SONDERZWEI Host ok   das Menü steht
+SONDERZWEI Host ok   der Gastgeber ist wieder in seiner Welt
+SONDERZWEI Host ok   sein Geld ist noch da: 500.0
+Bäume: 223350  ms: 31516
+Welt gebaut in 38251 ms
+Bäume: 223350  ms: 31543
+Welt gebaut in 38524 ms
+SONDERZWEI Host ok   das Menü steht
+SONDERZWEI Host ok   das Menü steht
+SONDERZWEI Host ok   Ada steht im Menü: Lumberjack90 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+SONDERZWEI Host ok   Cleo steht im Menü: Lumberjack90 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+SONDERZWEI Host ok   Ada und Cleo sind von selbst durchs Menü zurückgekommen
+SONDERZWEI Host ok   Ada hat nach dem Speichern und Laden noch alles
+SONDERZWEI Gast 3 ok   Cleo ist wieder in der Welt
+SONDERZWEI Gast 1 ok   Ada ist wieder in der Welt
+SONDERZWEI Gast 3 ok   heißt noch Cleo
+SONDERZWEI Gast 1 ok   heißt noch Ada
+SONDERZWEI Host ok   beide sind zufrieden
+SONDERZWEI ENDE OK
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=316
