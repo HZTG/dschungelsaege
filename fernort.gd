@@ -17,6 +17,8 @@ const LOHN := 5.0             # x Holzwert, je Spieler einmal am Camp-Tag
 const RUF_NACH := 90.0        # so lange ist in der Zone sonst nichts mehr zu finden, dann meldet sich Lumi
 const RUF_SPAET := 600.0
 
+var sicht := SICHT            # Runde 219: kleine Orte (spaetort.gd) sind nur aus der Nähe da
+var ruf_spaet := RUF_SPAET
 var glb := "res://models/fernort.glb"  # die Orte aus Update 214 haben ihre eigene Datei
 var art := ""
 var eigen_bild := ""        # Bild für Karte und Entdecker-Wand, "" = sz_fern<Zone>
@@ -145,11 +147,11 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	var weit: float = main._flat(main.local_player.global_position).distance_to(node.position)
-	if drin == null and weit < SICHT:
+	if drin == null and weit < sicht:
 		drin = Node3D.new()
 		node.add_child(drin)
 		aufbau()
-	elif drin and weit > SICHT + 30.0:
+	elif drin and weit > sicht + 30.0:
 		_abbau()
 	if drin:
 		if _blase_t > 0.0:
@@ -201,7 +203,7 @@ func _rufen(delta: float) -> void:
 	ruf_t += delta
 	var sp: Node = main.draussen.spaet
 	var fertig: bool = sp.DINGE.keys().all(func(z): return z >= 200 or sp.zn(z) != wild or sp.entdeckt(z))
-	if ruf_t < (RUF_NACH if fertig else RUF_SPAET) or fk.wegvogel.ziel != Vector3.INF:
+	if ruf_t < (RUF_NACH if fertig else ruf_spaet) or fk.wegvogel.ziel != Vector3.INF:
 		return
 	gerufen = int(main.season)
 	fk.wegvogel.zeig(node.position)

@@ -292,6 +292,19 @@ var fern_krimi: Node            # Update 216
 var fern_loch: Node            # Update 216
 var fern_loch10: Node            # Update 216
 var fern_loch13: Node            # Update 216
+var fern_panda: Node            # Runde 219, Zone 13 (spaetort.gd)
+var fern_igel: Node            # Runde 219, Zone 14 (spaetort.gd)
+var fern_krebse: Node            # Runde 219, Zone 15 (spaetort.gd)
+var fern_sauna: Node            # Runde 219, Zone 16 (spaetort.gd)
+var fern_kraehen: Node            # Runde 219, Zone 17 (spaetort.gd)
+var fern_optiker: Node            # Runde 219, Zone 18 (spaetort.gd)
+var fern_klo: Node            # Runde 219, Zone 19 (spaetort.gd)
+var fern_echo: Node            # Runde 219, Zone 20 (spaetort.gd)
+var fern_karate: Node            # Runde 219, Zone 21 (spaetort.gd)
+var fern_statue: Node            # Runde 219, Zone 22 (spaetort.gd)
+var fern_tv: Node            # Runde 219, Zone 23 (spaetort.gd)
+var fern_esel: Node            # Runde 219, Zone 24 (spaetort.gd)
+var fern_zoll: Node            # Runde 219, Zone 25 (spaetort.gd)
 var stempelheft: Node            # Update 216
 var schatzkarte: Node            # Update 216
 var gaertner: Node            # Update 216
@@ -321,7 +334,8 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05,
 "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
 const NEU216 := ["nachtglut", "nachtregie", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
-const SPASS := ["bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
+const SPASS := ["fern_panda", "fern_igel", "fern_krebse", "fern_sauna", "fern_kraehen", "fern_optiker", "fern_klo", "fern_echo", "fern_karate", "fern_statue", "fern_tv", "fern_esel", "fern_zoll",
+"bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
 "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
 const EINFALL := ["antwort", "mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "nachtglut", "nachtregie", "schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
@@ -435,6 +449,19 @@ func _ready() -> void:
 			["fern_loch", "res://fern_loch.gd", "FernLoch8"],
 			["fern_loch10", "res://fern_loch10.gd", "FernLoch10"],
 			["fern_loch13", "res://fern_loch13.gd", "FernLoch13"],
+			["fern_panda", "res://fern_panda.gd", "FernPanda"],
+			["fern_igel", "res://fern_igel.gd", "FernIgel"],
+			["fern_krebse", "res://fern_krebse.gd", "FernKrebse"],
+			["fern_sauna", "res://fern_sauna.gd", "FernSauna"],
+			["fern_kraehen", "res://fern_kraehen.gd", "FernKraehen"],
+			["fern_optiker", "res://fern_optiker.gd", "FernOptiker"],
+			["fern_klo", "res://fern_klo.gd", "FernKlo"],
+			["fern_echo", "res://fern_echo.gd", "FernEcho"],
+			["fern_karate", "res://fern_karate.gd", "FernKarate"],
+			["fern_statue", "res://fern_statue.gd", "FernStatue"],
+			["fern_tv", "res://fern_tv.gd", "FernTv"],
+			["fern_esel", "res://fern_esel.gd", "FernEsel"],
+			["fern_zoll", "res://fern_zoll.gd", "FernZoll"],
 			["stempelheft", "res://stempelheft.gd", "Stempelheft"],
 			["schatzkarte", "res://schatzkarte.gd", "SchatzKarte216"],
 			["gaertner", "res://gaertner.gd", "Gaertner216"],
@@ -658,6 +685,19 @@ const SPASS_TIPPS := [
 	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
 	["fern_axtbaum", "Tipp: In Zone 11 übt Knorbert, ein Baum mit einer Axt. Er möchte Menschen fällen. Stell dich ruhig hin, du landest im Laub."],
 	["fern_zeit", "Tipp: Die Zeitmaschine in Zone 14 bringt dich fünf Minuten zurück. Dort stehst du dir selbst im Weg. Gib dir einmal die Hand."],
+	["fern_panda", "Tipp: In Zone 13 gewinnt, wer nichts tut. Panda Paul sucht den Weltmeister. Nicht bewegen, auch wenn er flunkert!"],
+	["fern_igel", "Tipp: Hilf Igel Ingo in Zone 14 beim Fegen. Und dann spring NICHT in den Haufen. Auf keinen Fall. Hihi."],
+	["fern_krebse", "Tipp: In Zone 15 tauschen Krebse ihre Wohnungen. Schenk dem ersten ein Haus, dann ziehen alle um."],
+	["fern_sauna", "Tipp: In der Sauna in Zone 16 hält keiner den fünften Aufguss aus. Der Duft wechselt jedes Mal."],
+	["fern_kraehen", "Tipp: In Zone 17 nehmen vier Krähen Abschied von einem Butterbrot. Achte auf die Witwe."],
+	["fern_optiker", "Tipp: Der Optiker in Zone 18 sieht nichts. Reich ihm die richtige Brille, dann erschrickt er."],
+	["fern_klo", "Tipp: Klopf in Zone 19 so lange ans Pilz-Klo, bis jemand herauskommt. Es ist jedes Mal jemand anders."],
+	["fern_echo", "Tipp: Das Echo in Zone 20 gibt Widerworte. Ruf vier Mal, dann schau hinter den Fels."],
+	["fern_karate", "Tipp: Beim Karate in Zone 21 drückst du erst bei HA! Der Meister flunkert gern vorher."],
+	["fern_statue", "Tipp: Dreh der goldenen Statue in Zone 22 den Rücken zu und schau dann wieder hin."],
+	["fern_tv", "Tipp: Im Sternen-Fernsehen in Zone 23 spielt eine einzige Maus alle Sender. Schalt mal um!"],
+	["fern_esel", "Tipp: Zieh am Horn vom Einhorn in Zone 24. Es ist ganz bestimmt echt."],
+	["fern_zoll", "Tipp: An der Uralt-Grenze in Zone 25 sammelst du Stempel vom Zoll. Außen herum ginge es auch."],
 	["fern_karla", "Tipp: Karla in Zone 15 strickt mit Baumstämmen. Roll ihr die Wolle zurück. Nach acht Knäueln hat jemand in Zone 13 einen warmen Fuß."],
 	["fern_skelett", "Tipp: In zwölf Zonen stecken Riesenknochen neben den Wegen. Man hört sie klappern. Im Gestell in Zone 17 setzt man sie zusammen."],
 	["riesentraum", "Tipp: Ist der Bergsee in Zone 7 voll, schwimmt dort eine Boje. Läute dreimal die Glocke tief im Wasser. Aber leise!"],
