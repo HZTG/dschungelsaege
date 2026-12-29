@@ -370,16 +370,17 @@ func _bild(fest: String, tage: int) -> void:
 
 func posen() -> void:
 	for a in [["schnee", "", 10], ["wasser", "sommerfest", 4]]:
-		main.shot_posen.append(["campwurf_" + a[0], func():
-			await _bild(a[1], a[2])
-			if ziele.is_empty() or haufen.is_empty():
-				return
-			var o: Vector3 = ziele[-1].o
-			var zu: Vector3 = (LP.MITTE - o).normalized()
-			main._pose(o + zu * 3.4 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
-			vorrat[1] = 3
-			req_wurf(main.local_player.yaw, 0.0, true)
-			await get_tree().create_timer(0.22).timeout])
+		for i in 3:
+			main.shot_posen.append(["campwurf_%s%d" % [a[0], i], func():
+				await _bild(a[1], a[2])
+				if i >= ziele.size():
+					return
+				var o: Vector3 = ziele[i].o
+				var zu: Vector3 = (LP.MITTE - o).normalized()
+				main._pose(o + zu * 2.3 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
+				vorrat[1] = 3
+				req_wurf(main.local_player.yaw, 0.0, true)
+				await get_tree().create_timer(0.22).timeout])
 		main.shot_posen.append(["campwurf_haufen_" + a[0], func():
 			await _bild(a[1], a[2])
 			if not haufen.is_empty():

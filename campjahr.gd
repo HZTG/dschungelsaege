@@ -98,12 +98,12 @@ func plaetze() -> Array:
 	var out := []
 	var c: Vector3 = main._flat(main.FIRE_POS)
 	for r in [LP.PLATZ_R - 0.4, LP.PLATZ_R + 1.2, LP.PLATZ_R + 2.6, LP.PLATZ_R + 4.0, LP.PLATZ_R + 5.4]:
-		for k in 40:
-			var a := k * TAU / 40.0
+		for k in 120:
+			var a := k * TAU / 120.0
 			var p := c + Vector3(cos(a), 0, sin(a)) * float(r)
-			if absf(p.x - c.x) < 4.6 or absf(p.z - c.z) < 4.6 or main.lplan.flaeche(p, "", 0.75) != "" or main.lplan.deko_nah(p, 0.75):
+			if absf(p.x - c.x) < 4.6 or absf(p.z - c.z) < 4.6 or main.lplan.flaeche(p, "", 0.75) != "" or main.lplan.deko_nah(p, 0.6):
 				continue
-			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 3.6) or _laterne(p):
+			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 3.2) or _laterne(p):
 				continue
 			out.append(p)
 			if out.size() >= 10:

@@ -39,7 +39,7 @@ uniform float nacht = 0.0;
 void fragment() {
 	float glut = clamp((1.0 - COLOR.a) * 1.6, 0.0, 1.0);
 	ALBEDO = COLOR.rgb;
-	EMISSION = COLOR.rgb * glut * mix(0.25, 1.5, nacht);
+	EMISSION = COLOR.rgb * glut * mix(0.7, 1.5, nacht);
 	ROUGHNESS = 1.0;
 }"
 
