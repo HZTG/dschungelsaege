@@ -1,0 +1,36 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 213
+Bäume: 223350  ms: 16636
+Welt gebaut in 28303 ms
+OFFEN Tree\'s a Crowd
+OFFEN Tiki
+OFFEN Quaki
+OFFEN AFFENDROF
+OFFEN Hinz
+OFFEN Kunz
+OFFEN WASD
+OFFEN Shift
+OFFEN Tab
+OFFEN Lumberjack89
+OFFEN The caravan arrives
+OFFEN in 12 minutes.
+OFFEN ◀ Lumi
+OFFEN Edda
+OFFEN AFA-CAF4
+OFFEN in 11 minutes.
+OFFEN in 10 minutes.
+OFFEN in 9 minutes.
+OFFEN in 8 minutes.
+OFFEN in 7 minutes.
+OFFEN in 6 minutes.
+OFFEN in 5 minutes.
+OFFEN in 4 minutes.
+OFFEN ◀ Lumi
+OFFEN The caravan arrives
+OFFEN in 3 minutes.
+OFFEN in 2 minutes.
+OFFEN in 36 minutes.
+OFFEN in 35 minutes.
+OFFEN in 34 minutes.
+FERTIG code=124 sekunden=900
