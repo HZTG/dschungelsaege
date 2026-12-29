@@ -43,6 +43,7 @@ var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
 var bild_nr := 0
+var probe := 0            # nur Messung (handymess.gd): 1 = drosseln wie bis Update 213, 2 = wie jetzt
 var fern: Array = []      # [Laub, Rinde] ohne discard
 var saum := preload("res://waldsaum.gd").new()
 
@@ -331,12 +332,13 @@ func klein_takt(weit: float) -> int:
 
 
 func takten(delta: float) -> void:
-	_funken(delta)
+	if probe != 1:
+		_funken(delta)
 	if not gesucht:
 		gesucht = true
 		for n: Node in main.find_children("*", "", true, false):
 			var datei: String = (n.get_script() as Script).resource_path.get_file().get_basename() if n.get_script() and n.is_processing() else ""
-			if datei in NEBENBEI or datei in KLEIN:
+			if datei in NEBENBEI or probe != 1 and datei in KLEIN:
 				n.set_process(false)
 				gebremst.append([n, 0.0, datei in NUR_CAMP, 2 if datei in KLEIN else 0])  # hinten: jedes wievielte Bild (0 = wie jedes)
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
@@ -508,7 +510,9 @@ func selbsttest() -> Array:
 	var takt := [gang, main._fps_grenze(120.0)]
 	lauf.call(1.0 / 40.0, 200.0)
 	takt.append(gang)
-	lauf.call(1.0 / 40.0, 100.0)  # nach fünf ruhigen Minuten versucht er es schneller ...
+	for i in 40 * 130:  # nach fünf ruhigen Minuten versucht er es schneller ...
+		if gang == 40:
+			tick(1.0 / 40.0, true)
 	takt.append(gang)
 	lauf.call(1.0 / 44.0, 9.0)   # ... und geht zurück, wenn es nicht reicht
 	takt.append(gang)
