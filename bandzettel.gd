@@ -168,8 +168,9 @@ func _process(delta: float) -> void:
 			fk.bandpogo.rad_los()
 	var t := seit - i * JE_S
 	var q := smoothstep(0.0, 0.55, t)
-	var ziel := Vector3(0.8 if not main.mobile else 0.62, -0.31, -1.25)
+	var ziel := Vector3(0.58, 0.02, -1.25) if main.mobile else Vector3(0.8, -0.31, -1.25)   # am Handy über den großen Tasten
 	papier.position = Vector3(1.6, 0.5, -5.0).lerp(ziel, q) + Vector3(sin(t * 11.0) * 0.25, sin(q * PI) * 0.4, 0) * (1.0 - q)
+	papier.scale = Vector3.ONE * (0.85 if main.mobile else 1.0)
 	papier.rotation = Vector3(0.06 * sin(t * 2.3), -0.16 + 0.03 * sin(t * 1.7), lerpf(5.0, 0.05, q) + (0.12 * exp(-(t - 0.55) * 7.0) * sin(t * 40.0) if t > 0.55 else 0.0))
 	if t > 0.5 and t - delta <= 0.5:
 		main.play_sfx("st_patsch", null, -8.0, 1.3)
