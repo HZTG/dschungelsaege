@@ -1,1 +1,1 @@
-[{"name":"vm","bild":true,"minuten":10,"args":"--host --port=7000 --shot --spass=glutaxt"}]
+[{"name":"geh","bild":false,"minuten":8,"args":"--shot --gehtest --host --port=7000"}]

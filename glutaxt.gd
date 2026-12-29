@@ -293,19 +293,3 @@ func posen() -> void:
 		main.local_player.perfect_n = 12
 		await get_tree().create_timer(1.7).timeout
 		main.local_player.perfect_n = 12])
-	_tmp()
-
-
-#TMPA
-func _tmp() -> void:
-	var k := [[Vector3(0.45, -0.55, -0.68), Vector3(-0.3, 0.65, 0.25)], [Vector3(0.45, -0.53, -0.68), Vector3(-0.35, 0.45, 0.3)], [Vector3(0.44, -0.58, -0.66), Vector3(-0.2, 0.8, 0.15)], [Vector3(0.5, -0.55, -0.7), Vector3(-0.45, 0.6, 0.4)]]
-	for i in k.size():
-		main.shot_posen.append(["vn%d" % i, func():
-			main.local_player.perfect_n = 0
-			main.local_player.vm_ruhe = k[i]
-			await get_tree().create_timer(0.8).timeout])
-	for i in 7:
-		main.shot_posen.append(["vs%d" % i, func():
-			main.local_player.vm_ruhe = k[0]
-			main.local_player.set_meta("autochop", true)
-			await get_tree().create_timer(0.07 * i).timeout])

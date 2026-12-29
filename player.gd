@@ -70,7 +70,7 @@ var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunke
 const VM_WARTEN := 2.0
 var hand: MeshInstance3D
 var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
-var vm_ruhe := [Vector3(0.45, -0.55, -0.68), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
+var vm_ruhe := [Vector3(0.52, -0.6, -0.7), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
 var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
@@ -392,6 +392,11 @@ func _make_tools(parent: Node3D) -> Array:
 		parent.add_child(mi)
 		arr.append(mi)
 	return arr
+
+
+## Das Netz der Axt, die man gerade wirklich in der Hand hat
+func axt_netz() -> Mesh:
+	return sammel.mesh if shown_sammel >= 0 and sammel.mesh else main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
 
 
 const OPA_OBEN := [0.95, 0.95, 1.0, 1.0, 0.86]  # Stielende von Opas Axt 1..5, die gefundenen enden bei 0.76 (ab 17 mit Dorn 0.9)
@@ -994,7 +999,8 @@ func _update_visuals(delta: float) -> void:
 		sid = SCHWERT_ID
 	elif main.wz2 and main.wz2.modus(self) == "spitz":  # Update 86: Spitzhacke am Steinbaum / an der Erzader
 		sid = SPITZ_ID
-	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
+	var fort: bool = main.handwerk != null and main.handwerk.axt_weg(peer_id)  # geworfen oder vom sturen Baum gefangen
+	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm and not fort):
 		shown_sammel = sid
 		if sid >= 0:
 			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid, player_name))
@@ -1017,6 +1023,10 @@ func _update_visuals(delta: float) -> void:
 			tools[i].visible = not bm and i == tier and shown_sammel < 0
 			if view_tools.size() > i:
 				view_tools[i].visible = tools[i].visible
+	if fort:  # auch Opas und gefundene Äxte sind dann nicht mehr in der Hand
+		for a in [sammel, vsammel] + tools + view_tools:
+			if a:
+				a.visible = false
 	hammer_t = maxf(0.0, hammer_t - delta)
 	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
 	if rk != shown_rune:
