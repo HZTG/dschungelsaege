@@ -18,6 +18,9 @@ const RINGE := [[0.46, 0.26, 0.19, 0.213], [0.62, 0.273, 0.218, 0.202], [0.78, 0
 const MERKEN := 90             # so viele fertige Netze bleiben im Speicher
 const HOEHE := {"Torso": [0.45, 1.36], "Head": [-0.36, 0.62], "ArmL": [-0.62, 0.08], "ArmR": [-0.62, 0.08], "LegL": [-0.55, 0.08], "LegR": [-0.55, 0.08]}
 
+## Update 214: was sich im Stoff selbst bewegt (shaders/figur.gdshader): 1 Glied (beugt sich), 2 Auge, 3 Mund, 4 Bart und Haare, 5 Braue
+const ROLLE := {"Auge": 2, "Mund": 3, "Bart": 4, "Haar": 4, "Braue": 5}
+
 static var _teile := {}        # Netz -> [[Ecken, Normalen, Reihenfolge, Stoff-Name, Farbe], ...]
 static var _netze := {}        # Schlüssel -> ArrayMesh
 static var _stoff: ShaderMaterial
@@ -189,7 +192,7 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 				muetze.call()
 				return l
 			dazu.call("Haut")
-			dazu.call("Wange0")
+			dazu.call("Wange0", [Color.WHITE, Color.WHITE, 0], "wange" if L.wert(a, "bs") in [0, 5] else "")
 			dazu.call("Auge%d" % L.wert(a, "au"))
 			if L.wert(a, "br") < 7:
 				dazu.call("Braue%d" % L.wert(a, "br"))
@@ -279,6 +282,15 @@ static func _koernung(name: String) -> int:
 	return 0
 
 
+static func _rolle(teil: String, netz: String) -> int:
+	if teil != "Head":
+		return 0 if teil == "Torso" else 1
+	for k in ROLLE:
+		if netz.begins_with(k):
+			return ROLLE[k]
+	return 0
+
+
 ## a: fertige Beschreibung (look.aussehen). Gibt Gelenk -> Netz zurück. Gleiches Aussehen = gleiches Netz
 static func netze(main: Node, a: Dictionary) -> Dictionary:
 	var k := koerper(a)
@@ -314,9 +326,9 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 		if e[0] == "#tat":
 			_tattoo(a.tat, a.tat_f, -1.0 if teil == "ArmL" else 1.0, ps, ns, cs, c2, uv, ix)
 			continue
-		stuecke.append([_lesen(main.glb_mesh(GLB, e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY])
+		stuecke.append([_lesen(main.glb_mesh(GLB, e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY, _rolle(teil, e[0])])
 	for e in extra:
-		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY)])
+		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz)])
 	for st in stuecke:
 		var wie: String = st[4]
 		var tr: Transform3D = st[5]
@@ -345,13 +357,15 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 				farbe = iris
 			elif name.begins_with("Gurt"):
 				farbe = gurt
+			elif name == "Mouth" and wie == "imbart":
+				farbe = Color(0.72, 0.24, 0.2)  # sonst sieht man ihn im dunklen Bart nicht
 			elif name == "LipsWange":
 				farbe = haut.lerp(Color(0.97, 0.42, 0.42), 0.38)
 			elif name == "Sommersprosse":
 				farbe = Color(haut.r * 0.72, haut.g * 0.55, haut.b * 0.48)
 			elif name == "Narbe":
 				farbe = haut.lightened(0.35) if haut.get_luminance() > 0.4 else haut.lightened(0.25)
-			var korn := float(5 if wie == "handschuh" else _koernung(name))
+			var korn := float((5 if wie == "handschuh" else _koernung(name)) + 10 * int(st[6]))
 			var ab := ps.size()
 			var pv: PackedVector3Array = fl[0]
 			var nv: PackedVector3Array = fl[1]
@@ -367,8 +381,10 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 							p.z *= 0.91
 						if p.y > 0.26:
 							p.y = 0.26 + (p.y - 0.26) * 0.08
+					"wange":  # über dem Vollbart, sonst schauen nur zwei rote Ecken heraus
+						p = Vector3(p.x * 0.93, p.y + 0.05, p.z - 0.004)
 					"imbart":
-						p.z -= 0.016
+						p.z -= 0.042
 					"hoch":
 						p.y += 0.042
 					"weiter":
@@ -458,7 +474,7 @@ static func _tattoo(zeilen: Array, farbe: Color, se: float, ps: PackedVector3Arr
 				ns.append(Vector3(se, 0, 0))
 				cs.append(Color(farbe.r, farbe.g, farbe.b, 0.6))
 				c2.append_array([1.0, 1.0, 1.0, 0.0])
-				uv.append(Vector2.ZERO)
+				uv.append(Vector2(10, 0))
 			ix.append_array([ab, ab + 1, ab + 2, ab, ab + 2, ab + 3])
 			x = ende
 
@@ -485,5 +501,7 @@ static func bauen(main: Node, parent: Node3D, a: Dictionary, pos := Vector3.ZERO
 		mi.position = ge[t]
 		mi.visibility_range_end = 110.0
 		kn.add_child(mi)
+		if t == "Head":
+			mi.set_instance_shader_parameter("haltung", Vector4(randf() * 40.0, 0, 0, 0))  # nicht alle blinzeln zugleich
 		f[{"Torso": "rumpf", "Head": "kopf", "ArmL": "arm_l", "ArmR": "arm_r", "LegL": "bein_l", "LegR": "bein_r"}[t]] = mi
 	return f
