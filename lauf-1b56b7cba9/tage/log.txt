@@ -1,0 +1,59 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10367
+Welt gebaut in 21154 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10439
+Welt gebaut in 21296 ms
+TIERZWEI Gast ok   der Tag 'kopf' kommt beim Gast an
+TIERZWEI Gast ok   der Tag 'stumm' kommt beim Gast an
+TIERZWEI Gast ok   der Tag 'musical' kommt beim Gast an
+TIERZWEI Gast ok   Knorbert Versuch 1
+TIERZWEI Gast ok   Knorbert Versuch 2
+TIERZWEI Gast ok   Knorbert Versuch 3
+TIERZWEI Gast ok   Knorbert Versuch 4
+TIERZWEI Gast ok   Knorbert Versuch 5
+TIERZWEI Gast ok   Knorbert hat den Gast gefällt
+TIERZWEI Gast ok   Zeitreise mit Doppelgänger
+TIERZWEI Gast ok   sich selbst die Hand gegeben
+TIERZWEI Gast ok   Karla hat einen Streifen gestrickt
+TIERZWEI Gast ok   zwölf Knochen gefunden: [3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18]
+TIERZWEI Gast ok   Klapperich lebt und folgt dem Gast
+TIERZWEI Gast ok   der Traum ist zu Ende geträumt
+TIERZWEI Gast ok   Ottokar ist wach
+TIERZWEI Gast ok   Frieda ist geschlüpft: { "w": { "Lumberjack7": 50 }, "o": 5, "tag": 1, "s": 10, "da": 1 }
+TIERZWEI Gast ok   genau 50 Öfen bezahlt
+TIERZWEI Gast ok   beide sitzen auf Frieda: { 1: 0, 978073328: 1 }
+TIERZWEI Gast ok   Frieda fliegt mit dem Gast
+TIERZWEI Gast ok   und landet wieder
+TIERZWEI Gast ok   alle sind wieder am Boden, Höhe 0.2
+TIERZWEI Gast ok   die Sternbilder gehen auf
+TIERZWEI Gast ok   die Medaillen sind da: ["ab_musical", "ab_knorbert", "ab_zeit", "ab_knochen", "ab_traum", "ab_otto", "ab_frieda", "ab_himmel"]
+TIERZWEI Gast ok   gleicher Stand: otto
+TIERZWEI Gast ok   gleicher Stand: knochen
+TIERZWEI Gast ok   gleicher Stand: traum
+TIERZWEI Gast ok   gleicher Stand: riesenei
+TIERZWEI Gast ok   gleicher Stand: sterne
+TIERZWEI Gast ok   gleicher Stand: abenteuer
+TIERZWEI Gast ok   gleicher Stand: sondertag
+TIERZWEI Gast ok   gleicher Stand: axtbaum
+TIERZWEI Gast ok   gleicher Stand: zeit
+TIERZWEI Gast ok   gleicher Stand: karla
+TIERZWEI Host ok   Gast ist fertig geworden
+TAGEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=304
