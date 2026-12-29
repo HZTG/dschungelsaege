@@ -47,7 +47,7 @@ func regung(delta: float) -> void:
 
 
 func schritt(st: int, _n: int, s: int, _i: int) -> void:
-	ton("ziehen", egon.p, 0.0, 1.0 + 0.1 * st)
+	ton("stoff", egon.p, 0.0, 1.0 + 0.1 * st)
 	var tw := create_tween()
 	tw.tween_property(self, "zug", 0.35 * st, 0.4)
 	spaeter(0.5, func():
@@ -62,7 +62,7 @@ func schritt(st: int, _n: int, s: int, _i: int) -> void:
 
 
 func ende(n: int, s: int, _i: int) -> void:
-	ton("ziehen", egon.p, 3.0, 0.8)
+	ton("stoff", egon.p, 3.0, 0.8)
 	create_tween().tween_property(self, "zug", 1.7, 0.7)
 	spaeter(0.75, func():
 		zug = 0.0

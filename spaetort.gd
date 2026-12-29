@@ -218,15 +218,33 @@ func wurf(n: Node3D, nach: Vector3, hoch := 1.0, sek := 0.6, f := Callable()) ->
 func wolken(pos: Vector3, n := 5, breit := 0.8, gr := 0.5) -> void:
 	if headless:
 		return
-	for i in n:
-		var m := teil("d_wolke", pos + Vector3(randf_range(-breit, breit), randf_range(0.0, 0.3), randf_range(-breit, breit) * 0.6), null, gr * 0.3)
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var tw := m.create_tween()
-		tw.tween_interval(0.07 * i)
-		tw.tween_property(m, "scale", Vector3.ONE * gr * randf_range(0.8, 1.3), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(m, "position:y", pos.y + randf_range(0.9, 1.7), 1.5)
-		tw.tween_property(m, "scale", Vector3.ONE * 0.01, 0.5)
-		tw.tween_callback(m.queue_free)
+	var w := CPUParticles3D.new()   # alle zusammen ein Zeichen-Aufruf
+	w.mesh = MODELL.netz("d_wolke")
+	w.material_override = main.zonen.blick_stoff
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.amount = n
+	w.one_shot = true
+	w.explosiveness = 0.8
+	w.lifetime = 2.1
+	w.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	w.emission_box_extents = Vector3(breit, 0.15, breit * 0.6)
+	w.direction = Vector3.UP
+	w.spread = 12.0
+	w.gravity = Vector3.ZERO
+	w.initial_velocity_min = 0.45
+	w.initial_velocity_max = 0.8
+	w.angle_max = 360.0
+	w.particle_flag_rotate_y = true
+	w.scale_amount_min = gr * 0.8
+	w.scale_amount_max = gr * 1.3
+	var kurve := Curve.new()
+	for q in [Vector2(0, 0.25), Vector2(0.25, 1.0), Vector2(0.75, 0.9), Vector2(1, 0.0)]:
+		kurve.add_point(q)
+	w.scale_amount_curve = kurve
+	w.position = pos + Vector3(0, 0.15, 0)
+	drin.add_child(w)
+	w.emitting = true
+	w.finished.connect(w.queue_free)
 
 
 ## Was der eigene Spieler oder ein Freund ruft: Blase über ihm
@@ -490,14 +508,3 @@ func posen() -> void:
 				ruf[v].sort()
 				ruf[v] = ruf[v][2]
 			print("SPAETORT z%d %s zeichnen=%d davon eigen=%d (%.1f %%)" % [wild, main.shot_posen[i][0], ruf[0], ruf[0] - ruf[1], 100.0 * (ruf[0] - ruf[1]) / ruf[1]])
-	main.shot_posen.append(["ik_" + art, func():   # TEMP
-		var k: Array = {"panda": [Vector3(0.9, 0, -2.6), Vector3(0, 0.9, 0.3)], "igel": [Vector3(-1.2, 0, -3.4), Vector3(-1.1, 0.8, 0)], "krebse": [Vector3(-2.4, 0, -2.4), Vector3(-2.2, 0.6, 0.3)], "sauna": [Vector3(0.5, 0, -3.4), Vector3(0.6, 1.1, 0)], "kraehen": [Vector3(0, 0, -3.2), Vector3(0, 1.1, 0.3)], "optiker": [Vector3(0, 0, -2.7), Vector3(0, 1.3, 0.5)], "klo": [Vector3(0.3, 0, -3.2), Vector3(0.3, 1.1, 0.5)], "echo": [Vector3(0, 0, -4.2), Vector3(0, 1.4, 0)], "karate": [Vector3(1.0, 0, -2.7), Vector3(1.2, 1.1, 0.7)], "statue": [Vector3(0.4, 0, -3.4), Vector3(0, 1.8, 0)], "tv": [Vector3(0, 0, -0.3), Vector3(0, 1.5, 2.2)], "esel": [Vector3(0, 0, -3.2), Vector3(0, 1.5, 0)], "zoll": [Vector3(-1.6, 0, -2.3), Vector3(-1.7, 1.5, 0.6)]}[art]
-		main._pose(wo(k[0]), wo(k[1]), 0.0)
-		await get_tree().create_timer(16.0).timeout
-		if art == "statue":
-			call("_stehen", 1)
-		plauder = 99.0
-		_blase_t = 0.01
-		main.local_player.hand.visible = false
-		main._pose(wo(k[0]), wo(k[1]), 0.0)
-		await get_tree().create_timer(0.3).timeout])
