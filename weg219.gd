@@ -330,6 +330,18 @@ func foto(was: String, d: Array, sek: float) -> Callable:
 		await get_tree().create_timer(sek).timeout
 
 
+## Bild vom Weg aus: von und nach in Metern auf dem Weg (der steht erst fest, wenn der Ort steht)
+func vom_weg(nm: String, von: float, nach: float, hoch: float, vorher := Callable()) -> Array:
+	var b := [nm, Vector3(0, 0, -radius - 2.0), Vector3.ZERO, 0.45, Callable(), 0.0]
+	b[4] = func():
+		b[1] = pfad(von) + Vector3(0, 0, -0.9)
+		b[2] = pfad(nach) + Vector3(0, hoch, 0.5)
+		main._pose(wo(b[1]), wo(b[2]), 0.0)
+		if vorher.is_valid():
+			await vorher.call()
+	return b
+
+
 ## Dazu bei jedem Bild: Zeichen-Aufrufe mit und ohne den Auftritt (WEGZAHL)
 func posen() -> void:
 	var ab: int = main.shot_posen.size()

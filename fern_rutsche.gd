@@ -210,10 +210,5 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["rutsche", Vector3(-0.8, 0, -8.8), Vector3(0, 0.9, -1.0), 0.45, foto("noten", [1, [9, 2, 10], 5, true], 3.0), 0.0],
-		["rutsche_bahn", pfad_bild(-13.0), pfad_bild(0.0), 0.45, Callable(), -0.05]]
-
-
-## Die Bilder werden bestellt, bevor der Ort steht
-func pfad_bild(x_: float) -> Vector3:
-	return Vector3(x_, 0, -radius - 3.4)
+	return [["rutsche", Vector3(-0.4, 0, -6.4), Vector3(0, 0.9, -1.0), 0.45, foto("noten", [1, [9, 2, 10], 5, true], 3.0), 0.0],
+		vom_weg("rutsche_bahn", -12.5, 0.0, 0.0)]

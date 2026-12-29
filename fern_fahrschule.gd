@@ -220,5 +220,4 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["fahrschule", Vector3(-7.0, 0, -12.0), Vector3(-7.0, 0.8, -5.0), 0.45, foto("fahrt", [0, 1], 2.0), 0.0],
-		["fahrschule_huetchen", Vector3(6.0, 0, -12.5), Vector3(7.0, 0.6, -5.0), 0.45, foto("halt", [2, 3.0, 8.0, 2.9, 0], 2.45), 0.0]]
+	return [vom_weg("fahrschule", -1.5, -7.0, 0.5, foto("fahrt", [0, 1], 2.0)), vom_weg("fahrschule_huetchen", 3.2, 8.0, 0.5, foto("halt", [2, 3.0, 8.0, 2.9, 0], 2.55))]
