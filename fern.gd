@@ -99,15 +99,22 @@ static func selbsttest(main: Node) -> Array:
 	var genau: Mesh = main.glb_mesh("res://models/wohnen.glb", "BhHuette")
 	if not hat(genau):
 		return ["fern: keine Form für ein Haus (%d in der Datei)" % _formen[0].size()]
-	var n := [0, 0, 0]
+	var n := 0
 	for s in genau.get_surface_count():
-		n[0] += genau.surface_get_array_index_len(s)
-		for st in 2:
+		n += genau.surface_get_array_index_len(s)
+	var da := 0
+	for st in 2:
+		var weit := 0
+		for s in genau.get_surface_count():
 			var fl := flaeche(genau, s, st)
 			if fl.is_empty():
-				return ["fern: Fläche %d passt nicht" % s]
-			n[st + 1] += fl[Mesh.ARRAY_INDEX].size()
+				break
+			weit += fl[Mesh.ARRAY_INDEX].size()
 			for v: Vector3 in fl[Mesh.ARRAY_VERTEX]:
 				if not genau.get_aabb().grow(0.15).has_point(v):
 					return ["fern: Ecke außerhalb %s" % v]
-	return [] if n[2] > 0 and n[1] < n[0] * 0.6 and n[2] < n[1] * 0.6 else ["fern: Ecken je Stufe %s" % [n]]
+		if weit > 0:
+			da += 1
+			if weit > n * 0.6:
+				return ["fern: Stufe %d hat %d von %d Ecken" % [st, weit, n]]
+	return [] if da else ["fern: Form passt nicht zum Haus"]

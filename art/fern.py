@@ -8,7 +8,7 @@ import sys, json, struct, heapq, multiprocessing
 import numpy as np
 
 STUFEN = [(0.03, 0.08), (0.07, 0.14)]  # FEHLER, WINZIG in Metern. Ab wann sie gelten, steht in fern.gd KANTEN
-PLATZ = 460e3    # ungepackt (geschätzt), macht etwa 270 KB: die App-Datei hat kaum Luft, die meisten gesparten Dreiecke je Byte zuerst
+PLATZ = 450e3    # ungepackt (geschätzt), macht etwa 270 KB: die App-Datei hat kaum Luft, die meisten gesparten Dreiecke je Byte zuerst
 LOHNT = 0.75      # höchstens so viel darf übrig bleiben, sonst lohnt keine eigene Form
 
 def lesen(pfad):
@@ -22,7 +22,8 @@ def lesen(pfad):
             nn = np.frombuffer(d, "<f4", ecken * 3, p).reshape(-1, 3).astype(float); p += ecken * 12
             i = np.frombuffer(d, "<i4", idx, p).reshape(-1, 3); p += idx * 4
             fl.append((v, nn, i, netz, int(cull), farbe))
-        yield k["name"], k["mal"], fl
+        nutzen = min(k["mal"], 12) * max(0, min(1, (k["sicht"] - 20) / 60))  # was man nur aus der Nähe sieht, bekommt keine
+        yield k["name"], nutzen, fl
 
 def inseln(n, t):
     e = np.arange(n)
@@ -157,11 +158,20 @@ def stufe(fl, fehler, winzig):
     return len(F), aus
 
 def auswahl(erg):
-    def bytes_(x): return sum(len(f[2]) * 0.73 + len(f[3]) * 0.9 + 20 for f in x[1])
+    """Je Byte die meisten gesparten Dreiecke zuerst. Die feine Stufe allein gilt überall in der Ferne, neben der groben nur noch auf dem ersten Drittel"""
     platz, gut = PLATZ, [{} for _ in STUFEN]
-    for _, st, name in sorted(((x[0] / bytes_(x), st, n) for st, e in enumerate(erg) for n, x in e.items()), reverse=True):
-        if bytes_(erg[st][name]) <= platz:
-            platz -= bytes_(erg[st][name]); gut[st][name] = erg[st][name]
+    gross = [{n: sum(len(f[2]) * 0.73 + len(f[3]) * 0.9 + 20 for f in x[-1]) for n, x in e.items()} for e in erg]
+    def wert(st, n):
+        alt, neu, mal, _ = erg[st][n]
+        if st == 0: return (alt - neu) * mal * (0.35 if n in gut[1] else 1) / gross[0][n]
+        return ((gut[0][n][1] if n in gut[0] else alt) - neu) * mal * 0.65 / gross[1][n]
+    offen = {(st, n) for st, e in enumerate(erg) for n in e}
+    while offen:
+        w, st, n = max((wert(st, n), st, n) for st, n in offen)
+        if w <= 0: break
+        offen.discard((st, n))
+        if gross[st][n] <= platz:
+            platz -= gross[st][n]; gut[st][n] = erg[st][n]
     return gut
 
 def schreiben(pfad, erg):
@@ -172,7 +182,7 @@ def schreiben(pfad, erg):
         kopf.append({})
         for name in sorted(erg[st]):
             kopf[st][name] = []
-            for ecken, farbe, orte, idx in erg[st][name][1]:
+            for ecken, farbe, orte, idx in erg[st][name][-1]:
                 kopf[st][name].append([ecken, *farbe, len(orte) // 3, len(idx)])
                 for k in range(3): spuren[k].append(np.diff(np.array(orte[k::3], int), prepend=0))
                 i = np.array(idx, int)
@@ -193,7 +203,7 @@ if __name__ == "__main__":
             vor = alt; summe[0] += alt * mal
             for i, (neu, aus) in enumerate(st):
                 if aus is not None and neu <= vor * LOHNT:
-                    erg[i][name] = ((vor - neu) * min(mal, 12), aus); vor = neu
+                    erg[i][name] = (alt, neu, mal, aus); vor = neu
                 summe[i + 1] += vor * mal
             print("%-44s %6d -> %s" % (name, alt, [x[0] for x in st]), flush=True)
     print("Summe", summe)

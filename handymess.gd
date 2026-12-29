@@ -250,11 +250,13 @@ func _fernliste() -> void:
 	main.unlocked_zone = 9
 	await get_tree().create_timer(15.0).timeout
 	var wer := {}
+	var weit := {}  # wie weit man es höchstens sieht: Kleinkram, der vorher verschwindet, braucht keine Fern-Form
 	for g in main.find_children("*", "GeometryInstance3D", true, false):
 		var m: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
 		if m is ArrayMesh and m.resource_path.begins_with("res://models/") and m.get_blend_shape_count() == 0 and not m.resource_path.contains("baeume") and (g is MultiMeshInstance3D or g.skin == null) \
 				and main._flat(g.global_position).distance_to(main.CENTER) < main.netze.UMKREIS:
 			wer[m] = int(wer.get(m, 0)) + 1
+			weit[m] = maxf(weit.get(m, 0.0), g.visibility_range_end if g.visibility_range_end > 0.0 else 200.0)
 	for st in main.campschmuck.stellen:  # stecken in den gebackenen Stücken
 		wer[main.campschmuck._netz(st[0])] = int(wer.get(main.campschmuck._netz(st[0]), 0)) + 1
 	for v in 3:  # die Hecke zeichnet Kopien davon
@@ -273,7 +275,7 @@ func _fernliste() -> void:
 			continue
 		summe += n * wer[m]
 		print("FERN %s %s %d x%d" % [m.resource_path.get_slice("::", 0).get_file(), m.resource_name, n, wer[m]])
-		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4], x[5]])}).to_utf8_buffer()
+		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "sicht": weit.get(m, 60.0), "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4], x[5]])}).to_utf8_buffer()
 		f.store_32(kopf.size())
 		f.store_buffer(kopf)
 		for x in flaechen:
