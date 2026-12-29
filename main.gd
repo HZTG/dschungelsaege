@@ -864,6 +864,10 @@ func _ready() -> void:
 			var pz: Node = load("res://burg_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--leutezwei":  # Runde 215: Pizza, Eis, Erfinder, Karl und Pumpel zu zweit
+			var lz: Node = load("res://leute_zweit.gd").new()
+			lz.main = self
+			add_child(lz)
 		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self

@@ -272,9 +272,10 @@ func posen() -> void:
 	for i in ARTEN.size():
 		main.shot_posen.append(["chamaeleon_%s" % ARTEN.keys()[i], func():
 			main.day_time = 0.45
-			var p: Vector3 = main._flat(LP.MITTE) + Vector3(4.6, 0, 22.0)
-			main.prog["chamaeleon"] = {"tag": tag(), "x": p.x, "z": p.z, "r": PI / 2.0, "art": ARTEN.keys()[i], "wer": [], "n": {}}
-			main._pose(p + Vector3(-3.0, 0.1, 0.4), p + Vector3(0, 0.5, 0), -0.12)
+			var p: Vector3 = fk.tagesding.platz_suchen()
+			var zur: Vector3 = (main._flat(LP.MITTE) - p).normalized()
+			main.prog["chamaeleon"] = {"tag": tag(), "x": p.x, "z": p.z, "r": atan2(-zur.x, -zur.z), "art": ARTEN.keys()[i], "wer": [], "n": {}}
+			main._pose(p + zur * 3.0 + Vector3(0, 0.1, 0), p + Vector3(0, 0.5, 0), -0.12)
 			await get_tree().create_timer(1.6).timeout
 			auf = true
 			auf_t = 3.0
