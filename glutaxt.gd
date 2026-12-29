@@ -293,3 +293,15 @@ func posen() -> void:
 		main.local_player.perfect_n = 12
 		await get_tree().create_timer(1.7).timeout
 		main.local_player.perfect_n = 12])
+	_tmp()
+
+
+#TMPA
+func _tmp() -> void:
+	var k := [[Vector3(0.38, -0.42, -0.65), Vector3(0.15, 0.35, 0.0)], [Vector3(0.42, -0.46, -0.62), Vector3(-0.1, -0.35, 0.25)], [Vector3(0.44, -0.5, -0.7), Vector3(-0.25, 0.9, 0.2)], [Vector3(0.44, -0.5, -0.7), Vector3(-0.35, -0.9, 0.1)], [Vector3(0.46, -0.5, -0.7), Vector3(0.0, 1.5, 0.35)], [Vector3(0.46, -0.5, -0.7), Vector3(-0.45, 0.2, 0.35)], [Vector3(0.46, -0.52, -0.7), Vector3(-0.2, 2.2, 0.3)], [Vector3(0.46, -0.52, -0.7), Vector3(-0.45, -1.5, 0.0)]]
+	for i in k.size():
+		main.shot_posen.append(["vm%d" % i, func():
+			var lp = main.local_player
+			lp.vm_ort = k[i][0]
+			lp.vm_dreh = k[i][1]
+			await get_tree().create_timer(1.2).timeout])

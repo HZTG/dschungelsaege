@@ -11,7 +11,7 @@ const AFFE := Vector3(4.75, 0, -8.5)
 const SCHLAEGE := 3                        # so viele Hiebe braucht ein Scheit
 const KNACK_S := 1.05                      # Sekunden je Hieb
 const PAUSE_S := 2.6                       # danach liegt es da und ein neuer kommt
-const TAGESZEIT := [[5, 0.268], [10, 0.4], [16, 0.732], [21, 0.86]]   # ab Stunde -> day_time
+const TAGESZEIT := [[5, 0.228], [10, 0.765], [21, 0.86]]   # ab Stunde -> day_time. Runde 218 (Adrian: "das helle im Menü gefällt mir nicht"): nie heller als Dämmerung
 
 var main: Node
 var ich: Node3D
@@ -174,4 +174,4 @@ static func selbsttest(m: Node) -> Array:
 		var p: Vector3 = m.tree_pos(i) - ORT
 		if p.z < 1.5 and p.z > -10.0 and absf(p.x) < 0.5 * maxf(-p.z, 0.0) + 2.4 + m.tree_r(i):
 			return ["Menü-Bühne: ein Baum steht im Bild bei %s" % p]
-	return [] if tageszeit(3) == tageszeit(23) and tageszeit(8) < tageszeit(12) else ["Menü-Bühne: Tageszeit"]
+	return [] if tageszeit(3) == tageszeit(23) and range(24).all(func(h): return cos(tageszeit(h) * TAU) > 0.05) else ["Menü-Bühne: Tageszeit"]

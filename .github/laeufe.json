@@ -1,0 +1,1 @@
+[{"name":"menu","bild":true,"minuten":10,"args":"--shot --menuebild --posen=menue_start,menue_start_morgen,menue_start_mittag,menue_start_nacht,menue_welt,menue_welten,menue_einst"},{"name":"menuh","bild":true,"minuten":10,"args":"--shot --menuebild --mobile --posen=handy_menue,handy_menue_welten"}]
