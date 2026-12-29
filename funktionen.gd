@@ -194,6 +194,16 @@ var wippe: Node             # vv-mitte: große Wünsche im Camp (mitfahrt.gd)
 var karussell: Node
 var klausi: Node
 var elefant: Node
+var feld: Node              # Runde 215: ein Spiel nimmt sich die ganze Steuerung
+var kullertal: Node         # Runde 215: Festplatz am Kullerberg, die Spiele dort: talspiel.gd
+var limbo: Node
+var stillepost: Node
+var postschild: Node
+var saegemalen: Node
+var kostuem: Node
+var seifenkiste: Node
+var yeti: Node
+var ufo: Node
 var kugelbahn: Node          # Update 199: Gebäude für die späten Zonen (spaetbau.gd)
 var wolkenmaschine: Node
 var nussknacker: Node
@@ -243,11 +253,12 @@ const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial":
 const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "ehe": "ein_hochzeitsbild", "torte215": "item_banane", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
-const SPASS := ["affenurlaub", "hochzeit", "dackel", "goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05,
+"handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
+const SPASS := ["kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine"]
-const EINFALL := ["stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
-"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
+"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -305,6 +316,16 @@ func _ready() -> void:
 			["fern_tilda", "res://fern_tilda.gd", "FernTildaLogik"],
 			["stiefel", "res://stiefel.gd", "TildasStiefel"],
 			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"],
+			["feld", "res://feld.gd", "Feld"],
+			["kullertal", "res://kullertal.gd", "KullertalLogik"],
+			["limbo", "res://limbo.gd", "Limbo"],
+			["stillepost", "res://stillepost.gd", "StillePost"],
+			["postschild", "res://postschild.gd", "PostSchildLogik"],
+			["saegemalen", "res://saegemalen.gd", "SaegeMalen"],
+			["kostuem", "res://kostuem.gd", "RiesenKostuem"],
+			["seifenkiste", "res://seifenkiste.gd", "SeifenKiste"],
+			["yeti", "res://yeti.gd", "YetiLogik"],
+			["ufo", "res://ufo.gd", "Ufo"],
 			["kopfhoehle", "res://kopfhoehle.gd", "KopfHoehle"],
 			["stubenwerk", "res://stubenwerk.gd", "Stubenwerk"], ["sockenland", "res://sockenland.gd", "SockenlandLogik"],
 			["hochzeit", "res://hochzeit.gd", "Hochzeit"], ["dackel", "res://dackel.gd", "Dackel"]]:  # Update 162
@@ -446,6 +467,12 @@ func target(pos: Vector3) -> Array:
 
 
 const SPASS_TIPPS := [
+	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],
+	["seifenkiste", "Tipp: Beim Seifenkisten-Rennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
+	["limbo", "Tipp: Beim Limbo gewinnt, wer am längsten wartet. Aber nicht zu lange!"],
+	["kostuem", "Tipp: Im Kuh-Kostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
+	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
+	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
 	["karaoke", "Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte."],
 	["bowling", "Tipp: Beim Bowling rollt der Stamm am besten, wenn der Zeiger in der grünen Mitte steht. Zu fest geworfen läuft er krumm."],
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],

@@ -96,6 +96,8 @@ func lage() -> String:
 		return "schatten"
 	if m.funktionen and m.funktionen.viersaiten.wer:
 		return "vier"
+	if m.funktionen and m.funktionen.feld.wer:
+		return "feld"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -152,6 +154,8 @@ func _liste(wo: String) -> Array:
 			return l
 		"vier":  # Runde 215: dieselben vier Felder bei Straßenmusik und Vogelband
 			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + _saiten()
+		"feld":  # Runde 215: Seifenkiste, Malen, Stille Post, Riesen-Kostüm
+			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + main.funktionen.feld.wer.finger(self)
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-74, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
