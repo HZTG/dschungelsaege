@@ -8,6 +8,7 @@ const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkar
 
 var main: Node
 var t := 0.0
+var versuch := 0
 var fehler := []
 var alt_fenster := ""
 var alt_meldung := " | "
@@ -50,6 +51,7 @@ func _ready() -> void:
 		if hier != alt:
 			alt = hier
 			ab = t
+			versuch = 0
 			print("TUTLAUF %5.0f s  Schritt %d/%d  %s  %s" % [t, i + 1, tu.n(), tu.bau_k, tr(tu.bau_satz if tu.bau_k != "" else d[1])])
 			if i < 9 or tu.bau_k != "":
 				await _bild("%02d%s" % [i + 1, tu.bau_k])
@@ -140,7 +142,8 @@ func _tu(bed: String, zk: String) -> void:
 			if z == Vector3.INF:
 				await _hacken(main._worker_find_tree(lp.global_position))
 				return
-			_hin(z, 4.0)
+			_hin(z, 4.0, versuch * 1.1)  # steht ein Baum im Weg: beim nächsten Mal von einer anderen Seite
+			versuch += 1
 			await _vor(1.2)
 			await _warte(1.0)
 		"karre", "upgbaum":
