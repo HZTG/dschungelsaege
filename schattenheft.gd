@@ -78,21 +78,22 @@ func _baukasten(th: Node, body: Node) -> void:
 	var s: Array = SK.bauen(bau, th.REIHE)
 	bild = clampi(bild, 0, bau.b.size() - 1)
 	var dreh := func(d: Dictionary, k: String, n: int, um: int): d[k] = posmod(int(d[k]) + um, n)
-	th.wahl(body, "Titel", th.titel(s), func(um): dreh.call(bau, "n", SK.NAMEN.size(), um))
-	th.wahl(body, "Bild", th.tr("%d von %d") % [bild + 1, bau.b.size()], func(um): bild = posmod(bild + um, bau.b.size()))
+	var blatt: VBoxContainer = g.blatt(body)
+	th.wahl(blatt, "Titel", th.titel(s), func(um): dreh.call(bau, "n", SK.NAMEN.size(), um))
+	th.wahl(blatt, "Bild", th.tr("%d von %d") % [bild + 1, bau.b.size()], func(um): bild = posmod(bild + um, bau.b.size()))
 	var z: Array = bau.b[bild]
 	var zd := func(i: int, n: int, um: int): z[i] = posmod(int(z[i]) + um, n)
-	th.wahl(body, "Wo?", th.tr(SK.ORT.values()[int(z[0])]), func(um): zd.call(0, SK.ORT.size(), um))
-	th.wahl(body, "Wer?", th.wer(th.REIHE[int(z[2])]), func(um):
+	th.wahl(blatt, "Wo?", th.tr(SK.ORT.values()[int(z[0])]), func(um): zd.call(0, SK.ORT.size(), um))
+	th.wahl(blatt, "Wer?", th.wer(th.REIHE[int(z[2])]), func(um):
 		zd.call(2, th.REIHE.size(), um)
 		if not int(z[3]) in partner(th, int(z[2])):
 			z[3] = partner(th, int(z[2]))[0])
-	th.wahl(body, "Mit wem?", th.wer(th.REIHE[int(z[3])]), func(um):
+	th.wahl(blatt, "Mit wem?", th.wer(th.REIHE[int(z[3])]), func(um):
 		var p := partner(th, int(z[2]))
 		z[3] = p[posmod(p.find(int(z[3])) + um, p.size())])
-	th.wahl(body, "Was passiert?", th.satz(s[2][bild][1], s[2][bild][2], s[2][bild][3]), func(um): zd.call(1, SK.SAETZE.size(), um))
-	th.wahl(body, "Überraschung", th.tr(SK.EFFEKT[int(z[4])][1]), func(um): zd.call(4, SK.EFFEKT.size(), um))
-	th.wahl(body, "Schluss", th.tr(s[1]), func(um): dreh.call(bau, "e", SK.ENDEN.size(), um))
+	th.wahl(blatt, "Was passiert?", th.satz(s[2][bild][1], s[2][bild][2], s[2][bild][3]), func(um): zd.call(1, SK.SAETZE.size(), um))
+	th.wahl(blatt, "Überraschung", th.tr(SK.EFFEKT[int(z[4])][1]), func(um): zd.call(4, SK.EFFEKT.size(), um))
+	th.wahl(blatt, "Schluss", th.tr(s[1]), func(um): dreh.call(bau, "e", SK.ENDEN.size(), um))
 	var r: HBoxContainer = th.main._row(body)
 	g.knopf(r, "Neues Bild", bau.b.size() < SK.BILDER_MAX, func():
 		bild += 1
