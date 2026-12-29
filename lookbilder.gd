@@ -103,7 +103,12 @@ func _streifen(was: String) -> void:
 			n += 1
 		var y: float = p.position.y - o.y
 		p.position = o + Vector3((5.5 - i) * 1.15, y, 0)
-	print("STREIFEN %s: %.1f us je Figur und Bild" % [was, float(Time.get_ticks_usec() - t0) / maxi(1, n)])
+	var us := float(Time.get_ticks_usec() - t0) / maxi(1, n)
+	t0 = Time.get_ticks_usec()
+	var x := 0.0
+	for i in 200000:
+		x += sin(x + i)
+	print("STREIFEN %s: %.1f us je Figur und Bild, Vergleichsschleife %.1f ms" % [was, us, (Time.get_ticks_usec() - t0) * 0.001])  # Rechner sind verschieden schnell
 	kam.fov = 34.0
 	kam.look_at_from_position(o + Vector3(0, 1.9, -13.2), o + Vector3(0, 1.0, 0), Vector3.UP)
 	await main.get_tree().create_timer(0.4).timeout
@@ -243,7 +248,7 @@ static func _bewegung_pruefen(main: Node) -> Array:
 	if p == null:
 		return f
 	var b = p.bew.get_script().new(p)
-	if absf(b._reicht(0.55, 0.0, 0.0) - 0.55) > 0.001 or b._reicht(0.55, 0.5, 0.9) >= 0.55 or b._reicht(0.55, 0.0, 1.2) >= 0.55:
+	if absf(b._reicht(0.55, 0.0, 0.0) - 0.55) > 0.001 or b._reicht(0.55, 0.9, 0.9) >= 0.55 or b._reicht(0.55, 0.0, 1.2) >= 0.55:
 		f.append("bewegung: Sohle am Boden")
 	var s = preload("res://schwung.gd").new()
 	var groesstes := 0.0
