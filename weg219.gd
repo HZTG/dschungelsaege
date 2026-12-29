@@ -39,6 +39,20 @@ func _finden() -> bool:
 				return false
 	return super()
 
+## Auch zwischen Platz und Weg stehen keine Bäume, sonst sieht man vom Weg aus nichts
+func ort_da() -> bool:
+	var vor := gerodet
+	var da := super()
+	if gerodet != vor:
+		fk._roden(node, AABB(Vector3(-3.2, 0, -radius - 2.8), Vector3(6.4, 2.6, 2.8)))
+	return da
+
+
+## In der engen Zone 2 reichen 8 m zu den Nachbarn (plus eigener Umkreis)
+func _meide(z: int) -> Array:
+	return super(z).map(func(e): return [e[0], minf(float(e[1]), 8.0) if float(e[1]) == 14.0 else e[1]])
+
+
 ## Nicht der erste freie Platz, sondern der einsamste
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
@@ -61,11 +75,11 @@ func suche(z: int, r: float) -> Dictionary:
 		if not best.is_empty():
 			break
 		for k in main.TRAILS:
-			for f in [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73]:
+			for f in [0.5, 0.46, 0.54, 0.42, 0.58, 0.38, 0.62, 0.34, 0.66, 0.3, 0.7, 0.26, 0.74, 0.22, 0.78]:
 				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-				var weg := _weg_punkt(k, q)
-				var a := atan2(weg.z - main.CENTER.z, weg.x - main.CENTER.x)
-				var quer := Vector3(-sin(a), 0, cos(a))
+				var e: float = main._eucl_c(main._at_q(main.trail_angle(k, q), q))
+				var weg := _weg_punkt(k, e)
+				var quer := (_weg_punkt(k, e + 1.0) - weg).normalized().rotated(Vector3.UP, -PI / 2.0)
 				for seite in [1.0, -1.0]:
 					var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe)
 					var luft := 160.0
@@ -75,25 +89,28 @@ func suche(z: int, r: float) -> Dictionary:
 					if not best.is_empty() and luft <= float(best.wert) or not _platz_frei(p, r, z, meiden):
 						continue
 					var n: int = main._trees_near(p, r + 2.0).size()
-					if best.is_empty() or luft - n * 3.0 > float(best.wert):
-						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n, "wert": luft - n * 3.0}
+					if best.is_empty() or luft - n * 7.0 > float(best.wert):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n, "wert": luft - n * 7.0}
 	return best if not best.is_empty() else super(z, r)
 
 
-func _weg_punkt(k: int, q: float) -> Vector3:
-	return main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q))), q)
+## Mitte vom Weg k, e Meter Luftlinie vom Lagerfeuer
+func _weg_punkt(k: int, e: float) -> Vector3:
+	var a: float = main.trail_angle(k, e)
+	return main.CENTER * Vector3(1, 0, 1) + Vector3(cos(a), 0, sin(a)) * e
 
 
 func _pfad_bauen() -> void:
-	var q0: float = main._dist_c(node.position)
-	var k := 0
-	for j in main.TRAILS:
-		if _weg_punkt(j, q0).distance_to(main._flat(node.position)) < _weg_punkt(k, q0).distance_to(main._flat(node.position)):
-			k = j
+	var hier: Vector3 = main._flat(node.position)
+	var e0: float = main._eucl_c(hier)
+	var best := Vector2(0, e0)
+	for k in main.TRAILS:
+		for i in range(-10, 11):
+			if _weg_punkt(k, e0 + i).distance_to(hier) < _weg_punkt(int(best.x), best.y).distance_to(hier):
+				best = Vector2(k, e0 + i)
 	var l: Array = []
 	for i in range(-PFAD, PFAD + 1):
-		var q := clampf(q0 + i, main.ZR[wild - 1] + 3.0, main.ZR[wild] - 3.0)
-		l.append((node.global_transform.affine_inverse() * _weg_punkt(k, q)) * Vector3(1, 0, 1))
+		l.append((node.global_transform.affine_inverse() * _weg_punkt(int(best.x), best.y + i)) * Vector3(1, 0, 1))
 	if l[-1].x < l[0].x:
 		l.reverse()
 	weg_p = PackedVector3Array(l)
