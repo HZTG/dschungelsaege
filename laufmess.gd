@@ -396,8 +396,9 @@ func selbsttest() -> Array:
 	var schnell := Vector2(p.velocity.x, p.velocity.z).length()
 	for i in 30:
 		p._local_move(DT)
-	if schnell < Vector2(p.velocity.x, p.velocity.z).length() * 0.95:
-		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo")
+	var voll := Vector2(p.velocity.x, p.velocity.z).length()
+	if schnell < voll * 0.95:
+		f.append("gehen: nach 0,11 s noch nicht im vollen Tempo (%.2f von %.2f, Ort %s)" % [schnell, voll, p.global_position - wo])
 	Input.action_release("move_forward")
 	for i in ceili(0.105 / DT):
 		p._local_move(DT)

@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"stur","bild":true,"minuten":12,"args":"--shot --sturbaum=2"}]
+[{"name":"geh","bild":false,"minuten":8,"args":"--shot --gehtest --host --port=7000"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"stur","bild":true,"minuten":14,"args":"--shot --host --port=7000 --sturbaum=2 --nur=faengt"}]
