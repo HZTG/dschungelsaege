@@ -31,13 +31,19 @@ func _auftritt(a: String, zone: int, r: float, nm: String, satz: String) -> void
 
 # ---------------------------------------------------------------- Platz
 
-## Host: erst sind alle anderen Orte dieser Zone dran, die brauchen ihren Platz nötiger
+## Host: erst sind alle anderen Orte dieser Zone dran, die brauchen ihren Platz nötiger. Höchstens so lange:
+const WARTET := 8000
+var wart_ab := 0
+
 func _finden() -> bool:
 	if multiplayer.is_server() and not main.prog.get("fk_platz", {}).has(str(node.name)):
+		if wart_ab == 0:
+			wart_ab = Time.get_ticks_msec()
 		for m in fk.module:
-			if m.get("wild") == wild and not m.has_method("_auftritt") and m.has_method("_finden") and m.node and m.offen() and int(m.such_ab) == 0 and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
+			if Time.get_ticks_msec() - wart_ab < WARTET and m.get("wild") == wild and not m.has_method("_auftritt") and m.has_method("_finden") and m.node and m.offen() and int(m.such_ab) == 0 and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
 				return false
 	return super()
+
 
 ## Auch zwischen Platz und Weg stehen keine Bäume, sonst sieht man vom Weg aus nichts
 func ort_da() -> bool:
@@ -125,6 +131,11 @@ func pfad(x_: float) -> Vector3:
 ## Die Uhr, die bei allen gleich geht
 func takt(lang: float) -> float:
 	return fposmod(main.zeit(), lang)
+
+
+## Host: der Auftritt reicht den Weg entlang, nicht nur bis an den Rand vom Platz
+func spieler_nah(peer: int, r: float) -> bool:
+	return super(peer, r + PFAD)
 
 
 # ---------------------------------------------------------------- Figuren

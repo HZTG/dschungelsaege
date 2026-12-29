@@ -974,6 +974,10 @@ func _ready() -> void:
 			var lz: Node = load("res://leute219_zweit.gd").new()
 			lz.main = self
 			add_child(lz)
+		elif arg == "--wegzwei":  # Runde 219: die Auftritte am Weg in Zone 1 bis 12 zu zweit
+			var wz: Node = load("res://weg219_zweit.gd").new()
+			wz.main = self
+			add_child(wz)
 		elif arg == "--riesezwei":  # Runde 217: Wander-Riesen und Malplatz zu zweit
 			var rz: Node = load("res://riesen217_zweit.gd").new()
 			rz.main = self
