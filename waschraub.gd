@@ -466,8 +466,8 @@ func _aufbauen() -> void:
 	for k in platz:
 		cousins[k] = FIGUR.neu(main, n, FIGUR.RONNY.merged({"sc_a": 0, "ja_a": 0}, true).merged(leute[k][1], true), haus().welt(platz[k]), PI, leute[k][4])
 		cousins[k].schild.kopfueber = k == "dieter"
-	fk.teil(cousins.klau, "wasch217", "WbKoFass", Vector3.ZERO)
-	fk.teil(cousins.dieter, "wasch217", "WbKoKeks", Vector3.ZERO)
+	fk.teil(cousins.klau, "wasch217", "WbKoFass", Vector3.ZERO, 0.0, 0.72)
+	fk.teil(cousins.dieter, "wasch217", "WbKoKeks", Vector3.ZERO, 0.0, 0.72)
 	main.dorf.berta.visible = false
 
 

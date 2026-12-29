@@ -1,13 +1,13 @@
 {
- "version": 218,
+ "version": 219,
  "de": [
-  "Maus und Axt fühlen sich direkter an, dazu dunklere Fenster und seltenere Ereignisse.",
-  "Winter-Tal mit Bobbahn, Eishockey und Iglu. Nachts gibt es Partys und Gespenster.",
-  "Vier Wander-Riesen und drei verrückte Äxte. Die Kombo steckt jetzt in der Schadenszahl."
+  "Ronny ist jetzt klein, rund und hat riesige Augen. Seine ganze Familie auch.",
+  "Neue Sachen siehst du als kleine Karte am Rand: was, wie viele und wofür.",
+  "Die Kombo wirkt in Stufen: +10, +20 und +35 % Schaden, mit Klang und Glühen."
  ],
  "en": [
-  "Mouse and axe feel more direct. Windows are darker and random events are rarer.",
-  "A winter valley with bobsled, hockey and igloo. Night brings parties and ghosts.",
-  "Four wandering giants and three crazy axes. Damage numbers now include your combo."
+  "Ronny is now small and round with huge eyes. So is his whole family.",
+  "New items show up as a small card at the edge: what, how many and what for.",
+  "Combos now work in steps: +10, +20 and +35 % damage, with sound and glow."
  ]
 }

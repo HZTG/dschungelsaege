@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 	visible = main.overlay_kind == "" and main.stats_panel.visible
 	if not visible:
 		return      # hinter einem Fenster warten die Karten
-	if not schlange.is_empty() and karten.size() < MAX:
+	if not schlange.is_empty() and karten.size() < (2 if main.mobile else MAX):
 		var s: Array = schlange.pop_front()
 		_bauen(s[0], s[1], s[2])
 	var y := _oben()
@@ -82,6 +82,8 @@ func _process(delta: float) -> void:
 ## Unter der Geld-Tafel, aber nie über den Daumen am Handy
 func _oben() -> float:
 	var u: float = main.stats_panel.position.y + main.stats_panel.size.y * main.stats_panel.scale.y + 12.0
+	if main.meld.seite and main.meld.karte and main.meld.karte.visible:      # dort steht gerade eine Meldung
+		u = maxf(u, main.meld.karte.position.y + main.meld.karte.size.y * main.meld.karte.scale.y + 8.0)
 	return u if main.mobile else maxf(u, size.y * 0.34)
 
 
@@ -96,7 +98,7 @@ func _bauen(k: String, n: int, neu: bool) -> void:
 	sb.set_corner_radius_all(10)
 	sb.set_content_margin_all(8)
 	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(BREIT, HOCH * (1.15 if neu else 1.0))
+	p.custom_minimum_size = Vector2(BREIT, (HOCH * 1.15 if neu else HOCH) * (0.85 if main.mobile else 1.0))
 	p.position = Vector2(-BREIT - 40.0, _oben() + karten.size() * (HOCH + 6.0))
 	add_child(p)
 	var h := HBoxContainer.new()
@@ -118,7 +120,8 @@ func _bauen(k: String, n: int, neu: bool) -> void:
 		_zeile(v, "NEU! Steht jetzt im Sammelbuch", 15, g.GOLD)
 	var na := _zeile(v, _titel(k, n), 21, Color(1, 0.96, 0.86))
 	na.add_theme_font_override("font", main.font_bold)
-	_zeile(v, str(main.ITEMS[k].use) if str(main.ITEMS[k].use) != "" else "Zum Bauen, Tauschen oder Verkaufen", 15, Color(0.86, 0.8, 0.68))
+	if neu or not main.mobile:      # am Handy ist wenig Platz über dem Daumen
+		_zeile(v, str(main.ITEMS[k].use) if str(main.ITEMS[k].use) != "" else "Zum Bauen, Tauschen oder Verkaufen", 15, Color(0.86, 0.8, 0.68))
 	for q in h.get_children() + v.get_children():
 		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	karten.append({"k": k, "n": n, "neu": neu, "t": 0.0, "dauer": NEU_DAUER if neu else DAUER, "node": p, "bild": b, "name": na, "puls": 1.0, "flog": false})
