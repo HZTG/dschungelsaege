@@ -122,9 +122,7 @@ func _neck() -> void:
 
 func beginn() -> void:
 	if akt == "ruf":
-		var p = main._player(int(dat[0]))
-		if p:
-			sagen(RUF[int(dat[1]) % RUF.size()], node.global_transform.affine_inverse() * p.global_position + Vector3(0, 2.6, 0), 1.6)
+		sag(kapitaen, RUF[int(dat[1]) % RUF.size()], 1.6, "br_mann", 1.4)   # der Kapitän brüllt mit; über Spielern schwebt kein Text
 		ton("sz_horn" if int(dat[1]) % 6 == 5 else "huhu", boot.position, 2.0, 0.9)
 		pop(boot, 0.06, 0.3)
 		akt = ""
@@ -200,8 +198,7 @@ func probe() -> Array:
 func bilder() -> Array:
 	var b := ["kahn", Vector3(0, 0, -11.0), Vector3(0, 1, -5.0), 0.45, Callable(), 0.0]
 	b[4] = func():
-		while plan()[2] or absf(plan()[0]) < 5.0:   # am Ende vom Weg steht es kurz
-			await get_tree().process_frame
-		b[1] = pfad(plan()[0] - 6.0 * signf(plan()[0])) + Vector3(0, 0, -1.0)
+		foto_t = 7.0
+		b[1] = pfad(plan()[0] + 5.5) + Vector3(0, 0, -1.0)
 		b[2] = pfad(plan()[0]) + Vector3(0, 1.0, 0)
 	return [b, ["kahn_neck", Vector3(-1.0, 0, -8.6), Vector3(0.6, 2.2, 0), 0.45, foto("wach", [1], 2.6), 0.12]]
