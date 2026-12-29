@@ -52,8 +52,8 @@ func bauen() -> void:
 	schild.rotation.y = 0.25
 	node.add_child(schild)
 	neu219("KnopfSchild", schild)
-	text_l = fk.schild(schild, "", Vector3(0, 1.72, -0.14), 62, Color(0.8, 0.12, 0.08))
-	klein_l = fk.schild(schild, "", Vector3(0, 1.45, -0.14), 28, Color(0.3, 0.18, 0.08))
+	text_l = fk.schild(schild, "", Vector3(0, 1.74, -0.14), 46, Color(0.8, 0.12, 0.08))
+	klein_l = fk.schild(schild, "", Vector3(0, 1.47, -0.14), 26, Color(0.3, 0.18, 0.08))
 	for l in [text_l, klein_l]:
 		l.width = 370.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -330,7 +330,7 @@ func _f_klein(_z: int) -> void:
 		tw.tween_interval(0.5 * k)
 		tw.tween_callback(func(): ton("pling", knopf.global_position, 0.0, 0.8 + 0.2 * k))
 		tw.tween_property(b, "scale", Vector3.ONE * gr, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_interval(2.4)
+		tw.tween_interval(2.4 + 0.5 * (4 - k))
 		tw.tween_property(b, "scale", Vector3.ONE * 0.01, 0.2)
 		y += 0.4 * gr
 		gr *= 0.66
