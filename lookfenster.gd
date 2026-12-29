@@ -287,6 +287,7 @@ func _blick() -> void:
 	var gr: float = float(BAU.koerper(look.aussehen(look.ich(), 0, null, probe.get("werte", {}))).g)
 	if tab == 1:
 		gr = 1.0   # beim Körper bleibt die Kamera stehen, sonst sieht man die Größe nicht
+	kam.keep_aspect = Camera3D.KEEP_WIDTH if tab == 0 and main.guistil.breitbild() else Camera3D.KEEP_HEIGHT  # Handy: das Bild ist schmal, sonst fehlen die Ohren
 	kam.look_at_from_position(Vector3(0, b[1] * gr, b[0] * gr), Vector3(0, b[2] * gr, 0))
 
 
@@ -347,8 +348,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 		var l: Label = main._lbl(m, z[1], z[2])
 		l.text = z[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # langer Name: zwei Zeilen statt abgeschnitten
 	pfeil.call("▶", 1)
 
 

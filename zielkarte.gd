@@ -255,13 +255,14 @@ func bauen() -> void:
 	kopf = _lbl(vt, 21 if main.mobile else 23, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
 	var zeile := HBoxContainer.new()
-	zeile.add_theme_constant_override("separation", 8)
-	vt.add_child(zeile)
+	zeile.add_theme_constant_override("separation", 8 if main.mobile else 12)
+	v.add_child(zeile)
+	var pb := bild.custom_minimum_size.x  # der Pfeil sitzt genau unter dem Bild
 	pfeil = Control.new()
-	pfeil.custom_minimum_size = Vector2(26, 26)
-	pfeil.pivot_offset = Vector2(13, 13)
+	pfeil.custom_minimum_size = Vector2(pb, 26)
+	pfeil.pivot_offset = Vector2(pb * 0.5, 13)
 	pfeil.size_flags_vertical = SIZE_SHRINK_CENTER
-	pfeil.draw.connect(func(): pfeil.draw_colored_polygon(PackedVector2Array([Vector2(13, 1), Vector2(24, 24), Vector2(13, 18), Vector2(2, 24)]), ort.get_theme_color("font_color")))
+	pfeil.draw.connect(func(): pfeil.draw_colored_polygon(PackedVector2Array([Vector2(pb * 0.5, 0), Vector2(pb * 0.5 + 11, 24), Vector2(pb * 0.5, 18), Vector2(pb * 0.5 - 11, 24)]), ort.get_theme_color("font_color")))
 	zeile.add_child(pfeil)
 	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
 	ort.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -385,7 +386,7 @@ func _zeigen() -> void:
 	if zu():
 		wo = wo.replace("  ·  ", " · ")
 	ort.text = wo
-	ort.visible = wo != ""
+	ort.get_parent().visible = wo != ""
 	pfeil.visible = wo != "" and m.local_player != null and m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos)) > DA
 	var ruhig: bool = m.hud2.ruhe()
 	if ziel.id != kennung:
@@ -411,8 +412,6 @@ func _zeigen() -> void:
 	if klein:
 		kauf.visible = false
 		spar_box.visible = false
-	if m.mobile:
-		kasten.custom_minimum_size.x = 290.0 if klein else breite()  # Runde 214: der Name vom Ziel steht auch zugeklappt ganz da
 	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
 		var holz: bool = m.raten.nur_holz(spar, m.money)
@@ -431,6 +430,13 @@ func _zeigen() -> void:
 		kasten.reset_size()
 		if not _passt():
 			heute.visible = false
+			kasten.reset_size()
+	if m.mobile and kauf.visible and not lumi and not _passt():  # erst kurz, sonst gar nicht
+		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name).get_slice(": ", 0)
+		kasten.reset_size()
+		if not _passt():
+			kauf.visible = false
+			strich.visible = spar_box.visible
 			kasten.reset_size()
 	kasten.position = Vector2(-kasten.size.x, 0)
 

@@ -35,7 +35,7 @@ var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
 var schrift_fein := 0.0
-const KNOPF := 104.0     # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben 9 mm
+const KNOPF := 114.0     # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben 9 mm
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
 const BREIT_HANDY := 880.0  # Handy quer: Platz ist da, so passt größere Schrift in die sieben Reiter
 

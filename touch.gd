@@ -216,7 +216,8 @@ func ansicht_weiter() -> void:
 
 
 func ansicht_setzen(n: int) -> void:
-	main.local_player.weiter = false
+	if n == 2:  # von oben hackt sie sowieso von allein
+		main.local_player.weiter = false
 	main.cfg.ich = n == 1
 	main.sicht_oben(n == 2)  # speichert auch
 	_sicht_folgen()
