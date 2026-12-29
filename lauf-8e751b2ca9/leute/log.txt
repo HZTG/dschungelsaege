@@ -1,0 +1,49 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 13143
+Welt gebaut in 26667 ms
+LEUTEZWEI Host ok   Eisdiele, Bühne und Pizza-Tisch stehen
+LEUTEZWEI Host ok   Host bäckt eine Pizza
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 13637
+Welt gebaut in 28271 ms
+LEUTEZWEI Gast ok   alles steht auch beim Gast
+LEUTEZWEI Gast ok   Gast sieht die Pizza, die schon da war
+LEUTEZWEI Host ok   Gast ist da
+LEUTEZWEI Gast ok   Schritt pizza
+LEUTEZWEI Host ok   Pizza vom Gast ist im Ofen
+LEUTEZWEI Gast ok   Gast sieht seine Pizza im Ofen
+LEUTEZWEI Gast ok   Schritt eis
+LEUTEZWEI Host ok   Gast hat ein Eis und seine Wirkung
+LEUTEZWEI Gast ok   Gast hält sein Eis
+LEUTEZWEI Gast ok   Schritt bau
+LEUTEZWEI Host ok   Maschine vom Gast läuft
+LEUTEZWEI Gast ok   Gast sieht seine Maschine laufen
+LEUTEZWEI Gast ok   Schritt karl
+LEUTEZWEI Host ok   Gast hat Karl gefunden
+LEUTEZWEI Gast ok   Schritt pumpel
+LEUTEZWEI Host ok   Gast hat Kapitel 1 geschafft
+LEUTEZWEI Host ok   am nächsten Tag kommt Kapitel 2
+LEUTEZWEI Gast ok   Schritt gericht
+LEUTEZWEI Gast ok   Gast sieht das Gericht
+LEUTEZWEI Host ok   Gast hat Pumpel verteidigt
+LEUTEZWEI Gast ok   Schritt ende
+LEUTEZWEI Gast ok   Gast hat den gleichen Spielstand
+LEUTEZWEI Host ok   Gast ist fertig
+LEUTEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=129
