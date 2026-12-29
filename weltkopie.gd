@@ -50,6 +50,7 @@ static var FORM := {
 "mal": 0, "eigen": {"*": [{"n": 7, "e": 5, "b": [[7, 17, 9, 9, 5]]}]}},
 	"wasch": {"look": {"*": 0}, "funde": 0, "leine": 0, "feier": 0, "kerzen": 5, "ktag": 0, "feste": 0, "raub": 0, "raube": 0},   # Update 217: Ronnys Bude
 	"rudi": {"k": 13, "ok": 1, "tag": 0, "n": 0, "m": [0], "l": [[0, 0]], "wer": {"*": 0}, "b": 0, "v": 0, "pf": "", "von": "", "o": [0]}, "eis": {"*": [""]}, "erfinder": {"p": {"*": ""}, "n": 0, "tag": 0}, "pizza": {"tag": 0, "ok": 1, "b": [""], "n": 0}, "flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
+	"antwort": {"*": {"*": [2, 0, 1]}},   # Runde 219
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
 	"emma": {"*": 9}, "wummbo": {"n": 0}, "affenteam": {"l": 5, "p": 0}, "affenurlaub": {"s": 4, "k": 0},
