@@ -63,6 +63,7 @@ func wahl(body: Node, name_: String, wert: String, cb: Callable) -> void:
 		main._fill_overlay()).custom_minimum_size = Vector2(56, 48)
 	var w: Label = main.guistil._label(r, wert, 19, main.guistil.INK, true)
 	w.custom_minimum_size.x = 230
+	w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	main._btn(r, ">", true, func():

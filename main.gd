@@ -910,6 +910,10 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--ehezwei":  # Runde 215: Hochzeit und Detektiv Dackel zu dritt
+			var ez: Node = load("res://ehe_zweit.gd").new()
+			ez.main = self
+			add_child(ez)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -14053,7 +14057,7 @@ func _shot() -> void:
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
-		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
+		await get_tree().create_timer(22.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 18.1 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
 		viertel.laternen_neu()
@@ -16726,7 +16730,7 @@ const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", 
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
-	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
+	"fk_Hochzeit": "torte", "fk_Dackel": "kn_lupe", "fk_SchattenTheater": "sh_affe", "fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
