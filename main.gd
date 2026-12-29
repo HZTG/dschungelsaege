@@ -1693,6 +1693,7 @@ func _mix_kiste(size: Vector3) -> ArrayMesh:
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bm.get_mesh_arrays())
 		mix_mesh(am)
+		am.set_meta("quelle", "kiste|" + key)  # Runde 217: netze.gd merkt sich die Ecken über den Namen
 		_mix_kisten[key] = am
 	return _mix_kisten[key]
 

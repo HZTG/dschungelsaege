@@ -664,7 +664,7 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 ## Flächen stehen beim nächsten Mal in einer Datei. Sie gilt für eine Version, der erste Start nach einem Update schreibt sie neu.
 const SPEICHER := "user://flaechen_%d.bin"
 const SPEICHER_NEU_AB := 100  # so viele neue Flächen, dann lohnt Schreiben
-const SPAETE_AB := 40
+const SPAETE_AB := 20
 var gespeichert := {}         # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
 var speicher_auftrag := -1    # WorkerThreadPool
 var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
@@ -1079,6 +1079,9 @@ func _speicher_test() -> Array:
 	b[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO])
 	if _passt(b, me, 0) or _name(me, 0) != "":
 		f.append("flächen: fremde Fläche genommen")
+	me.set_meta("quelle", "kiste|1")
+	if _name(me, 2) != "kiste|1|2":
+		f.append("flächen: Kopie ohne Namen")
 	var h := FileAccess.open(pfad, FileAccess.WRITE)
 	h.store_string("kaputt")
 	h.close()
