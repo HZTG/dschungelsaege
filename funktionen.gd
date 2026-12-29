@@ -489,6 +489,7 @@ func on_fell(s: int, idx: int) -> void:
 	letzter.gefaellt(s, idx)  # Update 214
 	stumpf.gefaellt(s, idx)  # Update 216
 	mieter.gefaellt(s, idx)  # Runde 217
+	main.netzwelt.gefaellt(idx)
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)

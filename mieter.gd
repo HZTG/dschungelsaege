@@ -6,6 +6,7 @@ extends "res://tier216.gd"
 ## 4. Dort wohnt er. [E] klopft an, einmal am Camp-Tag zahlt er Miete in Bananen und richtet sich weiter ein.
 ## Jeder Spieler hat seinen eigenen Mieter, alle sehen alle. Der Host zählt: prog.mieter {Name: [Stufe, Tag der letzten Miete, wie viele Mieten]}
 
+const PLATZ := AABB()
 const NAMEN := ["Herr Banani", "Frau Krümel", "Onkel Knack", "Tante Zwick"]
 const WORTE := [
 	[[1.2, "HALLO?! Da hab ich GEWOHNT!"], [3.5, "Dritter Stock! Mit Balkon!"], [5.6, "Dann zieh ich eben in den Dicken. Den fällt KEINER!"]],
