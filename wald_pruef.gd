@@ -17,7 +17,7 @@ func _ready() -> void:
 			nur = Array(a.get_slice("=", 1).split(","))
 	f.append_array(main.geschichten.selbsttest_auftrag())
 	for m in fk.module:
-		if str(m.get_meta("wo")) in (nur if not nur.is_empty() else fk.WALD214):
+		if str(m.get_meta("wo")) in (nur if not nur.is_empty() else fk.WALD214 + fk.NEU216):
 			var g: Array = m.selbsttest()
 			print("WALDTEST %s %s" % [m.get_meta("wo"), g])
 			f.append_array(g)

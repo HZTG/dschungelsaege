@@ -1727,6 +1727,7 @@ func _local_chop(delta: float) -> void:
 			stuck = true
 			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
+			main.funktionen.sondertag.kerb_hieb(int(key.substr(1)), crit, hit.position)  # Update 216: Kerbentag
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("o"):
 			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
@@ -1744,7 +1745,7 @@ func _local_chop(delta: float) -> void:
 			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
-		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
+		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2 and main.funktionen.sondertag.an != "kerbe":  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
 			weich_n += 1 if crit else 0
 			if weich_n < main.hs.WEICH_N:
 				weak_base = 1.6 + 0.3 * weich_n
@@ -1811,7 +1812,7 @@ func _place_weak(info: Dictionary) -> void:
 				bd = d.dot(out)
 				best = d
 		nrm = vorn.rotated(Vector3.UP, clampf(vorn.signed_angle_to(best, Vector3.UP) + randf_range(-0.2, 0.2), -rand, rand))
-		var y := weak_pos.y - center.y
+		var y: float = main.funktionen.sondertag.kerb_hoehe(weak_pos.y - center.y, info.h)
 		weak_pos = center + nrm * (info.r * (1.0 - 0.22 * clampf(y / maxf(info.h, 1.0), 0.0, 1.0)) + 0.08) + Vector3(0, y, 0)
 	weak_nrm = nrm
 	weak.global_position = weak_pos
