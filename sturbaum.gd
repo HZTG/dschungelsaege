@@ -187,7 +187,7 @@ func stur_streich(art: String, peer: int) -> void:
 		"faengt":
 			axt_da = peer
 			var p = main._player(peer)
-			hand_axt.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
+			hand_axt.mesh = p.axt_netz() if p else main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
 			axt_von = p.global_position + Vector3(0, 1.3, 0) if p else _kopf()
 			main.hg.ton.spiel("st_patsch", _kopf(), 2.0, 1.0)
 			_stimme("st_kicher", 0.9)
@@ -581,6 +581,19 @@ func _axt(lp: Node3D) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	var lp = main.local_player  # Adrian 29.12.: "Ich habe sie immer noch in der Hand, wenn er mir die wegnimmt"
+	var in_hand := func() -> bool: return ([lp.sammel, lp.vsammel] + lp.tools + lp.view_tools).any(func(a): return a != null and a.visible)
+	lp._update_visuals(0.01)
+	var vorher: bool = in_hand.call()
+	axt_da = lp.peer_id
+	lp._update_visuals(0.01)
+	if in_hand.call():
+		f.append("Sturer Baum hat die Axt, sie ist aber noch in der Hand")
+	axt_da = 0
+	lp.shown_tier = -1
+	lp._update_visuals(0.01)
+	if in_hand.call() != vorher or not vorher:
+		f.append("Axt kommt nach dem sturen Baum nicht zurück in die Hand")
 	var i := -1
 	for j in main.t_pos.size():
 		if main.t_zone[j] == 2 and main.t_size[j] == 2 and main.t_state[j] == 0:
