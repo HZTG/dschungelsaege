@@ -52,6 +52,8 @@ func neu(b: Label3D, weit: float) -> void:
 	var text := _worte(b.text)
 	var war: Array = b.get_meta("gebrabbelt", ["", -WIEDER])
 	var jetzt := Time.get_ticks_msec()
+	if main.funktionen.sondertag.an == "stumm":
+		return
 	if text == "" or text == war[0] and jetzt - int(war[1]) < WIEDER:
 		return
 	b.set_meta("gebrabbelt", [text, jetzt])
@@ -65,7 +67,7 @@ func neu(b: Label3D, weit: float) -> void:
 	if st[0] == "affe" and jetzt - int(schnatter[1]) < 1500 and b.global_position.distance_to(schnatter[0]) < 12.0:
 		return
 	k.name = "br_" + st[0]
-	k.ton = st[1]
+	k.ton = st[1] * (0.8 if main.funktionen.sondertag.an == "kopf" else 1.0)  # Runde 216: aus Riesenköpfen klingt es dumpf
 	k.b = b
 	k.folge = folge(b.text)
 	if k.folge.size() in [1, 2] and k.folge[-1] < 6 and randf() < 0.12:
@@ -86,6 +88,8 @@ func takt() -> void:
 				k.b = null
 		else:
 			k.pl.global_position = k.b.global_position
+			if main.funktionen.sondertag.an == "musical" and main.funktionen.sondertag.schau:  # Runde 216: alle singen
+				k.pl.pitch_scale = k.ton * main.funktionen.sondertag.schau.ton()
 			if k.pl.playing and k.pl.get_playback_position() > k.bis:  # danach kommen 0,35 s Stille, dann schon die nächste Aufnahme
 				k.pl.stop()
 				_weiter(k)

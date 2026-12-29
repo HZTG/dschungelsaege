@@ -99,9 +99,15 @@ func _process(delta: float) -> void:
 	beine(0.7 if l.halt < 0 else 0.0)
 	var t := Time.get_ticks_msec() * 0.001
 	var kopf: Node3D = w.kopf
-	kopf.position.z = -0.17 - (maxf(0.0, sin(schritt_t * 2.0)) * 0.07 if l.halt < 0 else 0.0)   # Hühner nicken beim Gehen
+	# Hühner nicken beim Gehen: der Kopf schnellt vor und bleibt dann stehen, bis der Körper nachkommt
+	var u := fposmod(schritt_t / PI, 1.0)
+	kopf.position.z = -0.17 - ((smoothstep(0.0, 0.22, u) - u) * 0.11 if l.halt < 0 else 0.0)
 	kopf.rotation.x = 0.0 if l.halt < 0 else maxf(0.0, sin(t * 5.0)) * 0.25 * float(int(t * 0.5) % 2 == 0)   # hakt auf dem Brett ab
-	kopf.rotation.y = sin(t * 0.9) * 0.5 * float(l.halt >= 0)
+	# steht es, schaut es ruckartig umher, wie Hühner eben schauen
+	var blick := (absi(int(t / 0.9) * 7919) % 7 - 3) * 0.2 * float(l.halt >= 0)
+	kopf.rotation.y = lerpf(kopf.rotation.y, blick, minf(1.0, delta * 18.0))
+	kopf.rotation.z = lerpf(kopf.rotation.z, 0.25 * signf(blick) * float(absf(blick) > 0.5), minf(1.0, delta * 14.0))
+	w.k.rotation.z = sin(schritt_t) * 0.08 * float(l.halt < 0)
 	w.fr.rotation.z = 0.75 + sin(t * 9.0) * 0.12 * float(redet()) if l.halt >= 0 else 0.1
 	w.fl.rotation.z = -1.2 - sin(t * 11.0) * 0.4 if redet() else -0.05
 	rede_tick(delta)

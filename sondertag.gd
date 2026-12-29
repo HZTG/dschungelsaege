@@ -3,13 +3,17 @@ extends "res://campwesen.gd"
 ## - Mondtag: alles ist leicht. Man springt dreimal so hoch und schwebt herunter, Stämme heben ab und treiben langsam davon, ein Riesenmond
 ##   steht am Taghimmel. Verloren geht nichts: jeder Stamm treibt höchstens ABTRIEB Meter weit, lässt sich dort aufheben und sinkt abends zurück.
 ## - Rückwärtstag (ganz selten): alle laufen rückwärts und verabschieden sich zur Begrüßung.
-## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck", vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
+## - Runde 216: Riesenkopf-Tag, Stummfilm-Tag und Musical-Tag (sonderschau.gd zeigt sie). Abschalten: Einstellungen > Komfort. Schaltet der Gastgeber ab, würfelt niemand mehr.
+## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kopf" / "stumm" / "musical", vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
 
 const AB_ZONE := 3
 const AB_TAG := 4
 const PAUSE := 5                 # so viele Tage bleibt es danach mindestens normal
 const MOND := 0.14
 const RUECK := 0.025             # Wunsch: "Ganz selten"
+const KOPF := 0.08
+const STUMM := 0.06
+const MUSICAL := 0.07
 const HOCH := 3.0
 const LEICHT := 0.5              # Schwerkraft im Mondsprung
 const DECKE := 6.0               # Zäune und Tore sind 7 m hoch, darüber springt niemand
@@ -20,6 +24,13 @@ const DEKO_N := 9
 const HALLO := ["Tschüss! Schön, dass du da bist!", "Auf Wiedersehen! Komm rein!", "Bis morgen! Wie geht es dir?", "Mach's gut! Hast du mich vermisst?", "Gute Nacht! Heute ist so ein schöner Morgen."]
 const LEICHTES := ["Huch! Mein Hammer ist gerade weggeflogen.", "Ich wiege heute nur einen halben Keks.", "Hüpf mal! Ganz oben ist die Luft lustig.", "Mein Frühstück schwebt. Ich jage es schon seit Stunden."]
 
+const KOEPFE := ["Mein Kopf ist heute so schwer. Das müssen die vielen Gedanken sein.", "Ich passe nicht mehr durch die Tür!", "Du hast da was im Gesicht. Viel Gesicht.", "Mein Hut ist heute eher ein Knopf.", "Bitte nicht nicken. Sonst falle ich um."]
+const GESANG := ["Guten Morgen, guten Morgen, heute sing ich ohne Sorgen!", "Holz, Holz, Holz! Darauf bin ich stolz!", "La la la! Und wieder da!", "Ich wollte nur kurz reden, jetzt sing ich für jeden!", "Was kostet das Brett? Das Singen macht es wett!"]
+const STILL := ["(macht den Mund auf und zu)", "Ach! Wenn uns nur jemand hören könnte!", "(zeigt aufgeregt auf einen Baum)", "Fünf Bretter, bitte! Und eine Torte ins Gesicht!"]
+const ANSAGE := {"mond": "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!", "rueck": "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.",
+	"kopf": "Heute ist Riesenkopf-Tag! Alle haben viel zu große Köpfe. Morgen passt der Hut wieder.", "stumm": "Heute ist Stummfilm-Tag! Alles ist schwarz-weiß, und das Klavier spielt dazu.", "musical": "Heute ist Musical-Tag! Alle singen, statt zu reden. Dreimal am Tag singt das ganze Camp."}
+
+var schau: CanvasLayer
 var an := ""                     # was heute gilt (alle Rechner)
 var acc := 0.0
 var gesehen := {}                # Stamm-Nummer -> Sekunden, seit er schwebt
@@ -27,6 +38,19 @@ var such := 0.0
 var deko: Array = []
 var mond: Node3D
 var decke := {}
+
+
+func bauen() -> void:
+	if headless:
+		return
+	_schau()
+
+
+func _schau() -> void:
+	schau = preload("res://sonderschau.gd").new()
+	schau.main = main
+	schau.fk = fk
+	add_child(schau)
 
 
 func st() -> Dictionary:
@@ -39,16 +63,13 @@ func offen() -> bool:
 
 
 func _host() -> void:
-	if not offen() or int(st().get("tag", -1)) == tag():
+	if not offen() or not main.cfg.tage or int(st().get("tag", -1)) == tag():
 		return
 	var vor := int(st().get("vor", 0))
 	var art := wuerfeln(randf(), tag() - vor)
 	main.prog["sondertag"] = {"tag": tag(), "art": art, "vor": tag() if art != "" else vor}
-	match art:
-		"mond":
-			main._send_team(0, "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!")
-		"rueck":
-			main._send_team(0, "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.")
+	if art != "":
+		main._send_team(0, ANSAGE[art])
 
 
 static func wuerfeln(zufall: float, her: int) -> String:
@@ -56,7 +77,11 @@ static func wuerfeln(zufall: float, her: int) -> String:
 		return ""
 	if zufall < RUECK:
 		return "rueck"
-	return "mond" if zufall < RUECK + MOND else ""
+	for e in [["mond", MOND], ["kopf", KOPF], ["stumm", STUMM], ["musical", MUSICAL]]:
+		zufall -= e[1]
+		if zufall < RUECK:
+			return e[0]
+	return ""
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -69,10 +94,12 @@ func _process(delta: float) -> void:
 		acc = 1.0
 		if host():
 			_host()
-		var soll: String = st().get("art", "") if int(st().get("tag", -1)) == tag() else ""
+		var soll: String = st().get("art", "") if main.cfg.tage and int(st().get("tag", -1)) == tag() else ""
 		if soll != an:
 			an = soll
 			main.wende = PI if an == "rueck" else 0.0
+			if schau:
+				schau.zeige(an)
 	if an == "mond" or not gesehen.is_empty():
 		_stamm_treiben(delta)
 	if headless:
@@ -191,15 +218,15 @@ func haltung(p: Node3D, moved: float, delta: float) -> void:
 
 ## Was die Leute heute statt ihrer üblichen Sätze sagen ([] = alles normal)
 func saetze() -> Array:
-	return HALLO if an == "rueck" else (LEICHTES if an == "mond" else [])
+	return {"rueck": HALLO, "mond": LEICHTES, "kopf": KOEPFE, "musical": GESANG, "stumm": STILL}.get(an, [])
 
 
 func selbsttest() -> Array:
 	var f := []
-	var z := {"": 0, "mond": 0, "rueck": 0}
+	var z := {"": 0, "mond": 0, "rueck": 0, "kopf": 0, "stumm": 0, "musical": 0}
 	for i in 1000:
 		z[wuerfeln(i / 1000.0, 9)] += 1
-	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or wuerfeln(0.0, 2) != "":
+	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or [z.kopf, z.stumm, z.musical].min() < 40 or z[""] < 500 or wuerfeln(0.0, 2) != "":
 		f.append("sondertag würfelt %s" % z)
 	var v := 5.5
 	var normal := v * v / 32.0
@@ -234,6 +261,11 @@ func selbsttest() -> Array:
 		main.remove_drop(id)
 	an = war
 	gesehen.clear()
+	if schau == null:
+		_schau()
+		f.append_array(schau.selbsttest())
+		schau.queue_free()
+		schau = null
 	return f
 
 
@@ -265,3 +297,20 @@ func posen() -> void:
 		var p: Vector3 = fk.campstreit.auf(26.0, 0.0)[0]
 		main._pose(p + Vector3(2.0, 0.1, 5.5), p + Vector3(0, 1.1, 0), -0.05)
 		await get_tree().create_timer(1.2).timeout])
+	for a in ["kopf", "stumm", "musical"]:
+		main.shot_posen.append(["sondertag_" + a, func():
+			main.prog["sondertag"] = {"tag": tag(), "art": a, "vor": tag()}
+			acc = 0.0
+			main.day_time = 0.5
+			main.prog.erase("zank")
+			var p := LP.ort("truhe") + Vector3(-9, 0.1, -7)
+			main._pose(p, LP.ort("truhe") + Vector3(0, 1.4, 0), 0.05)
+			await get_tree().create_timer(3.0).timeout
+			if a == "musical":
+				schau.auftritt = 0.0
+				await get_tree().create_timer(3.4).timeout
+			elif a == "stumm":
+				schau.zeile = tr("Fünf Bretter, bitte! Und eine Torte ins Gesicht!")
+				schau.zeile_s = 9.0
+				schau.gross_s = 0.0
+				await get_tree().create_timer(0.4).timeout])

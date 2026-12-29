@@ -401,6 +401,9 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
+	var tn: Array = main.funktionen.tierstimme.dran() if main.funktionen else []  # Runde 215: eben gestreichelt, jetzt taufen
+	if not tn.is_empty():
+		return tn
 	if main.laster and main.laster.platz_von(me) >= 0:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
@@ -703,11 +706,26 @@ func mit_taste(s: String) -> String:
 	return s.replace(tr("[E]"), "[E]")
 
 
+## Runde 214 (Handy): wer still steht und nichts tut, hat noch dasselbe Ziel. Dann sucht main nur zweimal statt sechsmal je Sekunde
+var lage_alt: Array = []
+var wach_ms := -9999
+func bewegt() -> bool:
+	return Time.get_ticks_msec() - wach_ms < 1500 or _lage() != lage_alt
+
+
+func _lage() -> Array:
+	var lp = main.local_player
+	return [lp.global_position.snappedf(0.1), snappedf(lp.yaw, 0.02), snappedf(lp.pitch, 0.02), main.overlay_kind, main.build_mode] if is_instance_valid(lp) else []
+
+
 ## Text zum Ziel. Ein Ziel ohne Text gibt es nicht: geht es gerade nicht, steht der Grund da (ohne "[E]").
 func hinweis(aus_vorab := false) -> String:
+	lage_alt = _lage()
 	if not aus_vorab:
 		vorab_weg()
 	text = mit_taste(main._interact_prompt())
+	if main.funktionen and not ziel.is_empty():
+		text = main.funktionen.tierstimme.umnennen(ziel, text)
 	vorab_weg()
 	an_ms = Time.get_ticks_msec()
 	an_ort = main.local_player.global_position if main.local_player else Vector3.INF
@@ -742,6 +760,7 @@ func _gehoert(m: Object) -> bool:
 func gesperrt() -> bool:
 	if main.local_player == null:
 		return true
+	wach_ms = Time.get_ticks_msec()
 	e_ms = -9999
 	if ziel.is_empty() or Time.get_ticks_msec() - an_ms > 200 or an_ort.distance_to(main.local_player.global_position) > 1.5:
 		hinweis()  # Anzeige ist alt: sofort neu suchen, sonst gilt genau das angezeigte Ziel

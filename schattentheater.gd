@@ -1489,6 +1489,37 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	var warte := func(s: float): await get_tree().create_timer(s).timeout
+	main.shot_posen.append(["schatten_aussen", func():
+		main.day_time = 0.8
+		main._pose(node.global_transform * Vector3(4.5, 0.1, -9.5), node.global_transform * Vector3(0, 2.4, 0), 0.06)
+		await warte.call(2.5)])
+	main.shot_posen.append(["schatten_tag", func():
+		main.day_time = 0.45
+		main._pose(node.global_transform * Vector3(0.6, 0.1, -9.5), node.global_transform * Vector3(0, 2.4, 0), 0.06)
+		await warte.call(1.5)])
+	for s in [[1, 4], [7, 2]]:
+		main.shot_posen.append(["schatten_stueck_%d_%d" % s, func():
+			main.day_time = 0.8
+			if not spiele:
+				main.local_player.global_position = node.global_transform * Vector3(0, 0, -0.6)
+				req_platz()
+			var z: Array = STUECKE[s[0]][2][s[1]]
+			_setzen({"m": "stueck", "s": s[0], "z": s[1], "n": [1, 0], "w": -1})
+			figur_waehlen(REIHE.find(z[2]))
+			hand[0].r = 1.0
+			ziel = Vector2(-48, 14)
+			hand[0].zg = 1.0
+			await warte.call(3.2)
+			_ueberraschen(z[5], z[6])
+			await warte.call(1.0)
+			drueckt = true
+			await warte.call(0.3)
+			drueckt = false])
+	main.shot_posen.append(["schatten_applaus", func():
+		_setzen({"m": "ende", "s": 4, "z": 5, "n": [2, 0]})
+		pause_t = 60.0
+		_werfen(10)
+		await warte.call(2.4)])
 	main.shot_posen.append(["schatten_heft", func():
 		req_weg()
 		await warte.call(0.5)
@@ -1499,3 +1530,40 @@ func posen() -> void:
 		heft.neu(self)
 		fk.oeffnen(self)
 		await warte.call(0.5)])
+	for k in REIHE.size():
+		main.shot_posen.append(["schatten_f%d_%s" % [k, REIHE[k]], func():
+			main.day_time = 0.8
+			main.open_overlay("")
+			if not spiele:
+				main.local_player.global_position = node.global_transform * Vector3(0, 0, -0.6)
+				req_platz()
+			ziel = Vector2(-10, 6)
+			figur_waehlen(k)
+			hand[0].zg = 1.15
+			drueckt = false
+			await warte.call(1.4)
+			drueckt = true
+			await warte.call(0.45 / float(FIGUR[REIHE[k]][6]))
+			hand[0].ph = 0.5
+			set_process(false)
+			await warte.call(0.3)
+			set_process(true)
+			drueckt = false])
+	main.shot_posen.append(["schatten_wunsch", func():
+		main.open_overlay("")
+		req_platz()
+		pause_t = 0.0
+		_setzen({"m": "frei", "w": 6, "wv": 2, "n": [1, 0]})
+		await warte.call(1.8)])
+	main.shot_posen.append(["schatten_hinten", func():
+		_setzen({"m": "frei", "w": -1})
+		main.ui_root.visible = true
+		ebene.visible = false
+		main.local_player.cam.make_current()
+		cam.global_position = node.global_transform * Vector3(2.2, 2.4, 8.4)
+		cam.look_at(node.global_transform * Vector3(-0.4, 1.7, 1.4))
+		cam.make_current()
+		await warte.call(1.0)])
+	main.shot_posen.append(["schatten_weg", func():
+		req_weg()
+		await warte.call(0.4)])

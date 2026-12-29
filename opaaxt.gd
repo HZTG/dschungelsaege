@@ -46,7 +46,7 @@ var donner := {}               # Host: peer -> Schläge seit dem letzten Blitz
 
 func axt(pn: String) -> Dictionary:
 	for a in main.beute.aexte_von(pn):
-		if int(a.m) >= main.beute.OPA_M:
+		if int(a.m) >= main.beute.OPA_M and int(a.m) < main.beute.verrueckt.AB:
 			return a
 	return {}
 
@@ -99,7 +99,7 @@ func fort(peer: int, k: String, n := 1) -> void:
 ## Host (beute.on_fell): ein Baum fiel. Dicke zählen für Opa, und die Axt gewöhnt sich an härteres Holz.
 func gefaellt(peer: int, idx: int) -> void:
 	var pn: String = main._pname(peer)
-	if not main.beute.opa_hand(pn):
+	if not main.beute.opa_hand(pn) or stufe(pn) == 0:
 		return
 	if main.t_size[idx] == 2:
 		fort(peer, "dick")
@@ -122,7 +122,7 @@ func gefaellt(peer: int, idx: int) -> void:
 func riese(peer: int, _art: String) -> void:
 	var o: Node3D = main._player(peer)
 	for p in main.players_node.get_children():
-		if not main.beute.opa_hand(main._pname(p.peer_id)):
+		if not main.beute.opa_hand(main._pname(p.peer_id)) or stufe(main._pname(p.peer_id)) == 0:
 			continue
 		if p.peer_id == peer or o and Time.get_ticks_msec() - int(main.last_hit.get(p.peer_id, -99999)) < 15000 and p.global_position.distance_to(o.global_position) < 25.0:
 			fort(p.peer_id, "riese")

@@ -10,7 +10,7 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const MAX_AEXTE := 16
+const MAX_AEXTE := 16          # die verrückten Äxte zählen nicht mit
 const MAX_ST := 5
 const ZIEL := 24.0             # Schläge einer gewöhnlichen Axt der eigenen Zone ohne Boni, Krit und Combo (mit denen ~8-12)
 const CHANCE := 0.012          # je gefälltem Baum
@@ -28,8 +28,10 @@ const ART := {
 }
 # Modell-Index (aexte.SAMMEL) -> Art. 12..16 erst ab Episch, 17..19 nur Legendär
 const M_ART := ["beil", "beil", "axt", "axt", "spalter", "spalter", "axt", "beil", "beil", "axt", "axt", "beil",
-	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter", "axt", "axt", "spalter", "axt", "axt"]
-const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Modell 20 bis 24, kommt nur von Opa selbst, nie aus der Beute
+	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter", "axt", "axt", "spalter", "axt", "axt",
+	"axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt"]  # Runde 216: die verrückten Äxte (verrueckt.gd)
+const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Modell 20 bis 24, kommt nur von Opa selbst, nie aus der Beute. Ab 25 = verrückte Äxte (verrueckt.gd)
+var verrueckt := preload("res://verrueckt.gd").new()
 ## Update 163: nur noch acht andere Äxte, jede gibt es einmal und jede kann etwas Eigenes (Modell -> Eigenschaft).
 ## Findet man eine noch einmal, wird die eigene besser, oder es gibt Splitter. Äxte aus alten Welten bleiben, wie sie sind.
 const SONDER := {0: "flink", 4: "riese", 7: "harz", 8: "wucht", 10: "haendler", 13: "glueck", 14: "funken", 15: "domino"}
@@ -145,6 +147,8 @@ func neue_runde() -> void:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
+	if int(a.m) >= verrueckt.AB:   # Runde 216: genau so stark wie die beste andere
+		return float(a.get("k", 0.0)) if a.has("k") else axt_dmg({})
 	var z := zone_jetzt(a)
 	var roh: float = main.zone_hp_roh(z) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (z - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + STUFE * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
@@ -208,6 +212,8 @@ func schlag_mult(peer: int, dick: bool) -> float:
 
 
 func name_von(a: Dictionary) -> String:
+	if int(a.m) >= verrueckt.AB:
+		return str(verrueckt.LISTE[int(a.m) - verrueckt.AB][0])
 	if int(a.m) >= OPA_M:
 		return str(main.funktionen.opaaxt.ST[int(a.m) - OPA_M].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	if a.has("e"):  # Update 163: besondere Axt, der Name sagt schon alles
@@ -291,7 +297,7 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 				return
 	var liste: Array = d.a
 	liste.append(a)
-	if liste.size() > MAX_AEXTE:
+	if liste.filter(func(x): return int(x.m) < OPA_M).size() > MAX_AEXTE - 1:
 		var schwach := -1
 		for i in liste.size():
 			if int(liste[i].id) != int(d.eq) and int(liste[i].m) < OPA_M and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
@@ -304,6 +310,8 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 	main._send_team(0, "")
 	if not still:
 		beute_fx.rpc(pn, a, pos, quelle)
+	if quelle == "verrueckt":
+		main._tell(peer, "%s" % verrueckt.LISTE[int(a.m) - verrueckt.AB][1])
 
 
 ## Host: diese Axt hat man schon. Die bessere bleibt (am selben Platz, also auch in der Hand), die andere wird zu Splittern.
@@ -373,7 +381,7 @@ func on_fell(sender: int, idx: int) -> void:
 		main.anfang.dick(sender, idx)  # Update 158: nach dem ersten dicken Baum kommt Opa
 		main.funktionen.opaaxt.gefaellt(sender, idx)
 	var axt_da := axt(pn)
-	if axt_da.has("e") and SPASS.has(int(axt_da.m)):
+	if axt_da.has("e") and SPASS.has(int(axt_da.m)) or int(axt_da.get("m", 0)) >= verrueckt.AB:
 		spass_fx.rpc(int(axt_da.m), main.tree_pos(idx))
 	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")) * (1.5 if main.wunder_wach(25) else 1.0):
 		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
@@ -382,6 +390,9 @@ func on_fell(sender: int, idx: int) -> void:
 @rpc("authority", "call_local", "unreliable")
 func spass_fx(m: int, pos: Vector3) -> void:
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(pos) > 40.0:
+		return
+	if m >= verrueckt.AB:
+		verrueckt.gefallen(m, pos)
 		return
 	var sp: Array = SPASS[m]
 	main.play_sfx(sp[1], pos, -5.0, sp[2] * randf_range(0.92, 1.08))
@@ -483,6 +494,8 @@ func _process(delta: float) -> void:
 					a["w"] = 1.0
 					_eigenschaften(a)
 					geben(pl.peer_id, a, pl.global_position, "start", true)
+				if pl.bekannt() and pl.player_name != "" and verrueckt.tick(pl.player_name, pl.peer_id):
+					main._send_team(0, "")
 				if opa_lernt(pl.player_name):
 					main._send_team(0, "")
 	_staender_pruefen()
@@ -541,6 +554,9 @@ func req_zerlegen(id: int) -> void:
 	if a.has("gast"):
 		main._tell(s, "Diese Axt war ein Geschenk. Die zerlegt man nicht.")
 		return
+	if int(a.m) >= verrueckt.AB:
+		main._tell(s, "Diese Axt zerlegt man nicht. Sie ist viel zu lustig.")
+		return
 	if int(a.m) >= OPA_M:
 		main._tell(s, "Opas Axt zerlegt man nicht. Er würde weinen.")
 		return
@@ -571,7 +587,7 @@ func req_verbessern(id: int, score: float) -> void:
 		return
 	var s: int = main._sender()
 	var a := finde(main._pname(s), id)
-	if a.is_empty() or int(a.st) >= MAX_ST:
+	if a.is_empty() or int(a.st) >= MAX_ST or int(a.m) >= verrueckt.AB:
 		return
 	var p := verbessern_preis(a)
 	if clampf(score, 0.0, 1.0) >= 0.85:
@@ -593,7 +609,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "BEUTE-ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
+	main.overlay_title.text = "BEUTE-ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e") or int(x.m) >= verrueckt.AB).size(), SONDER.size() + verrueckt.N]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
@@ -643,6 +659,23 @@ func fill() -> void:
 			u.add_theme_font_size_override("font_size", 16)
 			main.guistil.papier_knopf(u, "card_off")
 			grid.add_child(u)
+	for i in verrueckt.N:  # Runde 216: die verrückten, mit einem Tipp, woher man sie bekommt
+		if not liste.any(func(x): return int(x.m) == verrueckt.AB + i):
+			var u := Button.new()
+			u.custom_minimum_size = Vector2(124, 112)
+			u.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			u.icon = main.icon_tex("sa_%d" % (verrueckt.AB + i))
+			u.expand_icon = true
+			u.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			u.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			u.text = "Verrückt"
+			u.add_theme_color_override("icon_normal_color", Color(0.12, 0.08, 0.05, 0.8))
+			u.add_theme_color_override("icon_hover_color", Color(0.3, 0.2, 0.1, 0.9))
+			u.add_theme_font_size_override("font_size", 16)
+			u.tooltip_text = verrueckt.LISTE[i][5]
+			u.pressed.connect(func(): main.notify_local(tr("So bekommst du diese Axt:") + " " + tr(verrueckt.LISTE[i][5])))
+			main.guistil.papier_knopf(u, "card_off")
+			grid.add_child(u)
 	var w := finde(me, tab_wahl)
 	if not w.is_empty():
 		_karte(hb, w, eq)
@@ -666,6 +699,8 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 		z += "\n• " + trait_text(k, float(a.t[k]))
 	if a.has("e") and SPASS.has(int(a.m)):
 		z += "\n• " + tr(SPASS[int(a.m)][0])
+	elif int(a.m) >= verrueckt.AB:
+		z = tr("Verrückte Axt") + "\n" + tr("Kraft:") + " [b]%s[/b]\n• " % main.fmt(tempo_dmg(a)) + tr(verrueckt.LISTE[int(a.m) - verrueckt.AB][1]) + "\n• " + tr("Sie ist immer genau so stark wie deine beste andere Axt.")
 	elif int(a.m) >= OPA_M:
 		z += "\n• " + tr("Sie ist immer mindestens so stark wie deine beste gefundene Axt.")
 		if main.funktionen.opaaxt.hilft(main._pname(main._my_id()), "erz"):
@@ -676,7 +711,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	g.knopf(v, "In der Hand" if ist_eq else "In die Hand", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
 	var da := int(main.my_inv.get("splitter", 0))
 	g.absatz(v, "Du hast [b]%d Axt-Splitter[/b]." % da)
-	if int(a.st) < MAX_ST:
+	if int(a.st) < MAX_ST and int(a.m) < verrueckt.AB:
 		var vp := verbessern_preis(a)
 		g.knopf(v, "Stärker machen: %d Splitter" % int(vp[1]) if int(vp[1]) > 0 else "Stärker machen", da >= int(vp[1]), func():
 			takt_id = aid
@@ -759,6 +794,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- Axt-Ständer an der Schmiede
 
 func bauen() -> void:
+	verrueckt.main = main
+	verrueckt.name = "VerrueckteAexte"
+	add_child(verrueckt)
 	staender = Node3D.new()
 	staender.name = "AxtStaender"
 	main.add_child(staender)
@@ -875,6 +913,9 @@ func selbsttest(peer: int) -> String:
 	opa.m = OPA_M + 2
 	var hilft2: bool = main.funktionen.opaaxt.hilft(pn, "erz")
 	daten(pn)["a"] = gepaeck
+	var irre: Array = verrueckt.selbsttest()
+	if not irre.is_empty():
+		return str(irre)
 	if schwach != "" or hilft0 or not hilft2 or SPASS.keys() != SONDER.keys():
 		return "Opas Axt: schwächer%s, hilft %s %s" % [schwach, hilft0, hilft2]
 	var n0 := aexte_von(pn).size()

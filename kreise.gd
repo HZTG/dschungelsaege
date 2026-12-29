@@ -160,9 +160,12 @@ func _process(delta: float) -> void:
 			var kn: Dictionary = knoten[k.id]
 			var soll := 1.0 if k.kann.call() else 0.0
 			kn.wach = move_toward(kn.wach, soll, delta * 3.0)
-			kn.m.set_shader_parameter("wach", kn.wach)
-			kn.s.set_shader_parameter("wach", kn.wach)
-			kn.m.set_shader_parameter("voll", clampf(drin_t / float(k.halt), 0.0, 1.0) if drin == k.id and soll > 0.0 else 0.0)
+			var voll := clampf(drin_t / float(k.halt), 0.0, 1.0) if drin == k.id and soll > 0.0 else 0.0
+			if kn.get("war") != [kn.wach, voll]:  # Runde 214: nur bei Änderung an die Grafik
+				kn.war = [kn.wach, voll]
+				kn.m.set_shader_parameter("wach", kn.wach)
+				kn.s.set_shader_parameter("wach", kn.wach)
+				kn.m.set_shader_parameter("voll", voll)
 	_pfeile(p, delta, jetzt.is_empty())
 
 
