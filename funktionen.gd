@@ -411,7 +411,8 @@ func _ready() -> void:
 			["nachtregie", "res://nachtregie.gd", "NachtRegie"],
 			["schlafwandler", "res://schlafwandler.gd", "Schlafwandler"],
 			["gespenst", "res://gespenst.gd", "Gespenst"],
-			["polarlicht", "res://polarlicht.gd", "Polarlicht"]]:  # Update 162
+			["polarlicht", "res://polarlicht.gd", "Polarlicht"],
+			["nachtparty", "res://nachtparty.gd", "NachtParty"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)

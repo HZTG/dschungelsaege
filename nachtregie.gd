@@ -4,7 +4,7 @@ extends "res://wald216.gd"
 ## Lichtstrahl über den Bäumen, Geräusche aus der Richtung, der bunte Vogel, ein Zeichen auf Kompass und kleiner Karte.
 ## Stand: prog.wald216.nacht {Abenteuer: wie oft geschafft, zuletzt: Nummer, mond...}. Schlafen und Zeit gehören anderen Dateien, hier wird nur gelesen.
 
-const REIHE_N := ["schlafwandler", "gespenst", "polarlicht"]
+const REIHE_N := ["schlafwandler", "gespenst", "polarlicht", "nachtparty"]
 const AB_ZONE := {"schlafwandler": 1, "gespenst": 1, "polarlicht": 1, "nachtparty": 1, "mondleiter": 2}
 const GEWICHT := {"schlafwandler": 3, "gespenst": 2, "polarlicht": 2, "nachtparty": 4, "mondleiter": 1}
 const RUF_S := 9.0
@@ -131,10 +131,12 @@ func starte(nm: String, o := Vector3.INF) -> bool:
 	var m := modul_(nm)
 	if o != Vector3.INF:
 		o = buehne(o, 0.0, 26.0, m.radius_n)
-	var r: float = m.radius_n
-	while o == Vector3.INF and r > 1.7:      # im dichten Wald lieber etwas enger als gar nicht
-		o = platz(r)
-		r -= 0.9
+	m.platz_r = m.radius_n
+	if o == Vector3.INF:
+		o = platz(m.radius_n)
+	while o == Vector3.INF and m.platz_r - 0.7 >= m.kleinster:      # im dichten Wald lieber etwas enger als gar nicht
+		m.platz_r -= 0.7
+		o = platz(m.platz_r)
 	if o == Vector3.INF:
 		return false
 	var d: Dictionary = m.anfang(o)

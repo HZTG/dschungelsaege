@@ -11,6 +11,8 @@ var satz_n := ""
 var farbe := Color.WHITE
 var ruf := ["pling", 1.0]    # Klang, der alle paar Sekunden aus der Richtung kommt
 var radius_n := 2.5          # so viel freier Platz wird gesucht
+var kleinster := 1.7         # enger geht es nicht
+var platz_r := 0.0           # Host: so viel Platz war da
 var strahl_an := true         # Kompass, Karte und Lichtstrahl zeigen dorthin
 var eigen_strahl := false    # hat selbst etwas am Himmel, der Strahl der Regie bleibt aus
 
