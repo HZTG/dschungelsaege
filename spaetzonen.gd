@@ -474,7 +474,7 @@ func _hinweis() -> void:
 		return
 	gesagt[z] = true
 	main.funktionen.wegvogel.zeig(ort(z).p)
-	main.notify_local(tr(DINGE[z][4]) + " " + tr("Folge dem bunten Vogel!"))
+	main.notify_local(tr(DINGE[z][4]) + " " + tr("Folge den Pfeilen am Boden!"))
 	main.play_sfx("funkeln", null, -4.0)
 
 

@@ -1,7 +1,7 @@
 extends Node
 ## Update 108 "Tutorial ohne Textwand" (Adrian: "Tutorial muss besser werden und darf keine Textwand sein").
 ## - Lumi fliegt zum Ziel und sagt EINEN kurzen Satz auf ihrer festen Sprechtafel oben in der Mitte.
-## - Nur das aktuelle Ziel bekommt einen leuchtenden Pfeil darüber, dazu eine Leuchtspur am Boden.
+## - Zum aktuellen Ziel laufen Pfeile am Boden, um das Ziel leuchtet ein Ring (kreise.gd, für alles im Spiel gleich).
 ## - Der Lehrling (junger Holzfäller, art/tutorial.py) macht die ersten Schritte in der Welt vor: hacken, tragen, verkaufen,
 ##   zeigt auf Stationen, werkelt an der Werkbank. Nach dem Tutorial steht er am Tipps-Pult.
 ## - Tipps-Buch auf einem Pult am Lagerfeuer: [E] hebt das Buch vor die Augen, blättern mit A/D, Mausrad oder Knöpfen.
@@ -63,9 +63,8 @@ const FRECH := {
 	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
 }
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
-const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
+const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "freund": 90.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
-const PFEIL_H := {"schmiede": 1.2, "baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
@@ -181,14 +180,26 @@ const BUCH := [
 	 ["Verzeichnis", "Bücher haben vorne ein Verzeichnis. Von dort springst du zu jedem Kapitel."],
 	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Anzeige."]],
 ]
-## Update 151, nur am Handy: vier Schritte vorweg, ein eigener erster Baum-Satz und ein eigenes Kapitel vorne im Buch
+## Update 151, nur am Handy: zwei Schritte vorweg und ein eigener erster Baum-Satz. Runde 217: nach 10 Sekunden steht man am Baum.
+## Rennen kommt erst, wenn es weit ist, die Ansicht als Hinweis nach den ersten Schritten
 const HANDY_SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.", "", "laufen", "folgen"],
-	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
 	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
-	[0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen"],
 	[0, "Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
 ]
+const HANDY_RENNEN := [0, "Zieh ganz weit über den Kreis hinaus, dann rennst du.", "muehle", "rennen", "folgen"]
+const HANDY_SICHT := [0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen", "geld"]
+## Runde 217: Wer neu in die Welt eines Freundes kommt, auch wenn dort schon viel steht. %s = der Gastgeber
+const GAST_SCHRITTE := [
+	[0, "Willkommen bei %s! Folge den Pfeilen und sag Hallo!", "freund", "freund", "folgen"],
+	[0, "Fällt zusammen einen Baum! Zu zweit geht es viel schneller.", "gastbaum", "felled", "hacken"],
+	[0, "Euer Baum! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
+	[0, "Ab in den grünen Kreis! Das Geld gehört euch allen.", "muehle", "sold", "verkaufen"],
+	[0, "Fällen, bauen, Quatsch machen: Du darfst hier alles! Viel Spaß!", "", "zeit", "folgen"],
+]
+const LUMI_H := 1.4          # Schulterhöhe
+const FREUND_NAH := 9.0
+const FREUND_WEIT := 160.0   # weiter schickt Lumi keinen zu Fuß
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
 	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
 	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn einmal an, dann hackst du von allein weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen."],
@@ -206,6 +217,10 @@ const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": 
 
 # ---- Zustand
 var schritte: Array = SCHRITTE
+var beim_freund := false
+var gast := ""             # Runde 217: Einführung in der Welt dieses Freundes
+var gast_id := 0
+var gast_tut := 0          # cfg.tut der eigenen Welt, so lange die Einführung beim Freund läuft (main._save_settings)
 var basis := 0             # so viele erste Schritte, danach kommen die Hinweise
 var hinweis := -1          # Hinweis, der gerade läuft
 var ruhe_t := 20.0
@@ -239,7 +254,6 @@ var ziel_t := 0.0
 var spur_t := 0.0
 var talk_t := 0.0          # nach dem Tutorial: Sprechtafel so lange
 # ---- Welt
-var pfeil: MeshInstance3D
 const RAND := Color(0.45, 0.28, 0.12)
 var tafel: PanelContainer
 var tafel_sb: StyleBoxFlat
@@ -308,8 +322,9 @@ func _gesehen() -> Array:
 
 func _alles_gesehen() -> void:
 	main.cfg.tut = FERTIG
-	main.cfg.tutg = schritte.slice(basis).map(_schluessel)
 	hinweis = -1
+	if not beim_freund:
+		main.cfg.tutg = schritte.slice(basis).map(_schluessel)
 
 
 ## Wer schon früher gespielt hat: fertig bleibt fertig, wer mittendrin war, bekommt nur noch die Hinweise
@@ -325,7 +340,9 @@ func _migrieren() -> void:
 			_alles_gesehen()
 		else:
 			main.cfg.tut = FERTIG
-	main.cfg["tutv"] = 4  # wird ab jetzt mit gespeichert
+	if v == 4 and i == FERTIG and main.mobile:  # Runde 217: die Ansicht kennt er schon, sie war früher ein erster Schritt
+		main.cfg.tutg.append(_schluessel(HANDY_SICHT))
+	main.cfg["tutv"] = 5  # wird ab jetzt mit gespeichert
 
 
 ## Neue Welt: Lumi fängt von vorn an ([F4] überspringt)
@@ -342,6 +359,43 @@ func setze(i: int) -> void:
 	main.cfg.tut = i if i < basis else FERTIG
 	hinweis = i if i >= basis and i < n() else -1
 	shown = -1
+
+
+## Beim Freund (netzwelt._drin): nur Hacken, Tragen und Verkaufen, keine Hinweise zu seinem Lager
+func beim_freund_kurz() -> void:
+	beim_freund = true
+	schritte = schritte.slice(0, _nr("sold") + 1).filter(func(d): return d[3] != "rennen")
+	basis = schritte.size()
+
+
+## Ganz neu in dieser Welt (netzwelt.willkommen): die kurze Führung zum Freund, zum ersten gemeinsamen Baum und zum Sägebock
+func gast_los(name_: String, peer: int) -> void:
+	if int(main.cfg.tut) == AUS:
+		return
+	beim_freund = true
+	gast_id = peer
+	gast_tut = int(main.cfg.tut)
+	gast = name_
+	var g := GAST_SCHRITTE.map(func(d): return d.duplicate())
+	g[0][1] = tr(g[0][1]) % name_.left(16)
+	if gast_tut < basis and main.mobile:   # noch nie gespielt: erst laufen und schauen
+		g = HANDY_SCHRITTE.slice(0, 2) + g
+		g[3][1] = "Fällt zusammen einen Baum! Geh nah hin, tipp auf die Axt."
+	elif gast_tut < basis:
+		g[1][1] = "Fällt zusammen einen Baum! Geh nah hin, dann [Linksklick]."
+	schritte = g
+	basis = g.size()
+	main.tut_flags.clear()
+	setze(0)
+
+
+func _nr(bed: String) -> int:
+	return schritte.find_custom(func(d): return d[3] == bed)
+
+
+## So steht der eigene Fortschritt in der Datei: die Führung beim Freund zählt dort erst, wenn sie zu Ende ist
+func tut_merken() -> int:
+	return gast_tut if gast != "" and int(main.cfg.tut) < basis else int(main.cfg.tut)
 
 
 func ueberspringen() -> void:
@@ -388,18 +442,12 @@ func sagen(txt: String) -> void:
 
 func bauen() -> void:
 	if main.mobile:
-		schritte = HANDY_SCHRITTE + SCHRITTE.slice(1)
+		schritte = HANDY_SCHRITTE + SCHRITTE.slice(1, 4) + [HANDY_RENNEN] + SCHRITTE.slice(4, 7) + [HANDY_SICHT] + SCHRITTE.slice(7)
 		kapitel = ["Am Handy"] + KAPITEL
 		kurz = ["Handy"] + KURZ
 		buch = [HANDY_BUCH] + BUCH
 	basis = schritte.filter(func(d): return d.size() < 6).size()
 	alles = "--tutlauf" in OS.get_cmdline_user_args()
-	pfeil = MeshInstance3D.new()
-	pfeil.mesh = main.glb_mesh(GLB, "TutPfeil")
-	pfeil.scale = Vector3.ONE * 1.5
-	pfeil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pfeil.visible = false
-	main.add_child(pfeil)
 	pult = Node3D.new()
 	pult.name = "TippsPult"
 	main.add_child(pult)
@@ -657,15 +705,10 @@ func _process(delta: float) -> void:
 
 
 func _alles_weg() -> void:
-	if pfeil:
-		pfeil.visible = false
 	if tafel:
 		tafel.visible = false
 	if lehr:
 		lehr.visible = false
-	if main.tut_crumbs:
-		for c in main.tut_crumbs:
-			c.visible = false
 
 
 ## An Esse und Amboss läge Lumis Tafel genau auf der Glut
@@ -710,7 +753,6 @@ func _schritt_tick(delta: float) -> void:
 		ziel_t = 0.25
 		ziel = ziel_pos(str(d[2])) if not war_arm else Vector3.INF
 	_lumi_fliegen(delta)
-	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
 		_geschafft(i)
 		return
@@ -724,9 +766,9 @@ func _schritt_tick(delta: float) -> void:
 ## Spiel mitten in der Einführung beendet oder Holz weg: welcher Schritt holt neues? Sonst zeigt Lumi auf nichts. -1 = alles gut
 func _ohne_holz(bed: String) -> int:
 	if bed == "carry" and ziel_pos("stamm") == Vector3.INF:
-		return 0
+		return _nr("felled")
 	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
-		return 1
+		return _nr("carry")
 	return -1
 
 
@@ -860,7 +902,6 @@ func _bau_tick(delta: float) -> void:
 	tafel.visible = main.overlay_kind == "" and not _schmiedet()
 	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
 	_lumi_fliegen(delta)
-	_spur(delta)
 
 
 func _erfuellt(bed: String, zk: String) -> bool:
@@ -877,6 +918,8 @@ func _erfuellt(bed: String, zk: String) -> bool:
 			return lp.mob or absf(angle_difference(lp.yaw, ab_yaw)) > 0.5
 		"sicht":
 			return main.touch != null and main.touch.ansicht() != ab_sicht
+		"freund":
+			return ziel == Vector3.INF and step_t > 8.0 or ziel != Vector3.INF and main._flat(lp.global_position).distance_to(main._flat(ziel)) < FREUND_NAH
 		"felled":
 			return main.tut_flags.get("felled", false)
 		"dick":
@@ -924,6 +967,14 @@ func ziel_pos(k: String) -> Vector3:
 		"dick":
 			if ziel_baum < 0 or main.t_state[ziel_baum] != 0:
 				ziel_baum = _dicker(lp.global_position)
+			return main.tree_pos(ziel_baum) if ziel_baum >= 0 else Vector3.INF
+		"freund":  # weg, oder tief im Wald: dann ohne ihn weiter
+			var fr = main._player(gast_id)
+			return fr.global_position if fr and fr.global_position.distance_to(lp.global_position) < FREUND_WEIT else Vector3.INF
+		"gastbaum":  # ein kleiner Baum beim Freund, wenn er in der Nähe ist
+			if ziel_baum < 0 or main.t_state[ziel_baum] != 0:
+				var fg = main._player(gast_id)
+				ziel_baum = main._worker_find_tree(fg.global_position if fg and fg.global_position.distance_to(lp.global_position) < 40.0 else lp.global_position)
 			return main.tree_pos(ziel_baum) if ziel_baum >= 0 else Vector3.INF
 		"stamm":
 			var best := Vector3.INF
@@ -982,41 +1033,26 @@ func _dicker(p: Vector3) -> int:
 	return best
 
 
-func _schwebe_h(k: String) -> float:
-	match k:
-		"baum", "dick":
-			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
-		"hebel", "stamm", "buch", "schmiede":
-			return 1.8
-		"meinbaum", "talent":
-			return 6.0
-	return 4.5
-
-
-## Lumi fliegt voraus, bleibt im Bild, kreist am Ziel (wie im alten Tutorial)
+## Lumi ist nie über oder dicht vor dir (Runde 217): nah am Ziel wartet sie dort daneben, sonst ist sie rechts von dir auf Schulterhöhe
 func _lumi_fliegen(delta: float) -> void:
-	var lp = main.local_player
-	var p: Vector3 = lp.global_position
-	var t := Time.get_ticks_msec() * 0.001
-	var want: Vector3
-	var zk: String = schritte[schritt()][2]
-	if ziel == Vector3.INF or zk == "mega":
-		want = p - lp.global_basis.z * 2.2 - lp.global_basis.x * 1.0 + Vector3(0, 2.0, 0)
-	else:
-		var flat := Vector3(ziel.x - p.x, 0, ziel.z - p.z)
-		if flat.length() > 8.0:
-			var dir := flat.normalized()
-			var cam := get_viewport().get_camera_3d()
-			var cf := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z).normalized() if cam else dir
-			var cr := Vector3(cf.z, 0, -cf.x) * -1.0
-			if dir.dot(cf) > 0.5:
-				want = p + dir * 6.0 + Vector3(0, 2.4, 0)
-			else:
-				want = p + cf * 4.5 + cr * signf(dir.dot(cr) + 0.001) * 3.0 + Vector3(0, 2.6, 0)
-		else:
-			want = ziel + Vector3(cos(t * 1.5) * 1.6, _schwebe_h(zk), sin(t * 1.5) * 1.6)
-	want.y += sin(t * 3.0) * 0.18
+	var p: Vector3 = main.local_player.global_position
+	var weg: Vector3 = main._flat(ziel - p) if ziel != Vector3.INF else Vector3.INF
+	var want := _neben_dir()
+	if weg != Vector3.INF and weg.length() < 14.0 and not weit_weg():
+		var am_baum: bool = ziel_baum >= 0 and main._flat(main.tree_pos(ziel_baum)).distance_to(main._flat(ziel)) < 0.5
+		var r: float = main.tree_r(ziel_baum) + 1.3 if am_baum else 1.9
+		var zu: Vector3 = weg.normalized() if weg.length() > 0.5 else -main.local_player.global_basis.z
+		want = Vector3(ziel.x, p.y + LUMI_H, ziel.z) + zu.cross(Vector3.UP) * r + zu * 0.4
+	want.y += sin(Time.get_ticks_msec() * 0.003) * 0.12
 	_fee_hin(want, delta, 3.0)
+
+
+func _neben_dir() -> Vector3:
+	var lp = main.local_player
+	var cam := get_viewport().get_camera_3d()
+	var vor := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z) if cam and not lp.mob else Vector3(0, 0, -1)
+	vor = vor.normalized() if vor.length() > 0.1 else Vector3(0, 0, -1)
+	return lp.global_position + vor.cross(Vector3.UP) * 2.3 + vor * (3.0 if lp.first_person else 0.5) + Vector3(0, LUMI_H, 0)
 
 
 func _ruheplatz(t: float) -> Vector3:
@@ -1037,43 +1073,12 @@ func _fee_hin(want: Vector3, delta: float, k: float) -> void:
 	main.tut_wings[1].rotation.y = 0.3 + flap
 
 
-## Pfeil über dem Ziel + Leuchtspur am Boden (Boden-Strahlen nur 10x pro Sekunde)
-func _spur(delta: float) -> void:
-	var lp = main.local_player
-	var zk: String = schritte[schritt()][2]
-	var an: bool = ziel != Vector3.INF and zk != "mega" and main.overlay_kind == ""
-	pfeil.visible = an
-	var t := Time.get_ticks_msec() * 0.001
-	if an:
-		var h: float = float(PFEIL_H.get(zk, 6.5))
-		if zk in ["baum", "dick"]:
-			h = main.tree_h(ziel_baum) + 1.0 if ziel_baum >= 0 else 5.0
-		pfeil.global_position = ziel + Vector3(0, h + 0.3 + absf(sin(t * 3.0)) * 0.5, 0)
-		pfeil.rotation.y = t * 1.8
-	spur_t -= delta
-	var p: Vector3 = lp.global_position
-	var flat: Vector3 = Vector3(ziel.x - p.x, 0, ziel.z - p.z) if an else Vector3.ZERO
-	var dist: float = flat.length()
-	for i in main.tut_crumbs.size():
-		var c: MeshInstance3D = main.tut_crumbs[i]
-		var k: float = 3.5 + i * 2.5
-		c.visible = an and dist > 4.0 and k < dist - 2.0
-		if c.visible:
-			if spur_t <= 0.0:
-				var cp: Vector3 = p + flat.normalized() * k
-				cp.y = main._ground_y(cp, p.y - 1.0) + 0.06
-				c.global_position = cp
-			var pulse := 0.75 + 0.35 * sin(t * 6.0 - i * 0.7)
-			c.scale = Vector3(pulse, 1, pulse * 1.4)
-			c.rotation.y = atan2(flat.x, flat.z)
-	if spur_t <= 0.0:
-		spur_t = 0.1
+## Der Mega-Baum steht über einen Kilometer weg: dahin führen keine Pfeile
+func weit_weg() -> bool:
+	return bau_k == "" and str(schritte[schritt()][2]) == "mega"
 
 
 func _fertig_tick(delta: float) -> void:
-	pfeil.visible = false
-	for c in main.tut_crumbs:
-		c.visible = false
 	main.tut_fee.visible = true
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
@@ -1110,7 +1115,7 @@ func _lehr_tick(delta: float) -> void:
 		"hacken":
 			l_baum_t -= delta
 			var zk: String = schritte[schritt()][2] if not fertig() else ""
-			if zk in ["baum", "dick"] and ziel_baum >= 0:
+			if zk in ["baum", "dick", "gastbaum"] and ziel_baum >= 0:
 				l_baum = ziel_baum
 			elif l_baum < 0 or main.t_state[l_baum] != 0 or (l_baum_t <= 0.0 and main._flat(main.tree_pos(l_baum)).distance_to(main._flat(p)) > 25.0):
 				l_baum_t = 2.0
@@ -1739,7 +1744,10 @@ func selbsttest() -> Array:
 	var f := []
 	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
 		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
-	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht", "freund"]
+	for d in GAST_SCHRITTE:
+		if d[1].split(" ", false).size() > 12 or not d[3] in bed_ok:
+			f.append("gast " + d[1])
 	for i in n():
 		var d: Array = schritte[i]
 		var woerter := str(d[1]).split(" ", false).size()
@@ -1783,7 +1791,7 @@ func selbsttest() -> Array:
 	var alt_d: Dictionary = main.drops
 	main.drops = {}
 	main.carry[main._my_id()] = 0
-	if _ohne_holz("carry") != 0 or _ohne_holz("sold") != 1:
+	if _ohne_holz("carry") != _nr("felled") or _ohne_holz("sold") != _nr("carry"):
 		f.append("Einführung ohne Holz hängt")
 	main.carry[main._my_id()] = 1
 	if _ohne_holz("sold") != -1:
@@ -1876,18 +1884,18 @@ func selbsttest() -> Array:
 func posen() -> Array:
 	var out := []
 	out.append(["tut_lumi_station", func():
-		setze(10 + n() - SCHRITTE.size())
+		setze(_nr("nah"))
 		var hn: Node3D = main.holzhof.node
 		main._pose(hn.global_transform * Vector3(0.5, 0.5, -8.5), hn.global_position + Vector3(0, 3.5, 0), 0.15)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_pfeil", func():
-		setze(4 + n() - SCHRITTE.size())
+		setze(_nr("sold"))
 		var m: Vector3 = main.station_pos.muehle
 		var p: Vector3 = main.st_ort("muehle", Vector3(4, 0.5, -22.0))
 		main._pose(p, m + Vector3(0, 2.0, 0), -0.12)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_lehrling", func():
-		setze(n() - SCHRITTE.size())
+		setze(_nr("felled"))
 		var bi := -1
 		var bd := 1e9
 		for i in main.t_pos.size():

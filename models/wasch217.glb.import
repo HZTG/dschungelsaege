@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b7vlymw7ggtr8"
-path="res://.godot/imported/wegvogel.glb-1846e1691c3981f54694acd39f7d76b4.scn"
+uid="uid://pi3l0h3f7sqq"
+path="res://.godot/imported/wasch217.glb-703e7151636f2c3420b7efa79f6c84ce.scn"
 
 [deps]
 
-source_file="res://models/wegvogel.glb"
-dest_files=["res://.godot/imported/wegvogel.glb-1846e1691c3981f54694acd39f7d76b4.scn"]
+source_file="res://models/wasch217.glb"
+dest_files=["res://.godot/imported/wasch217.glb-703e7151636f2c3420b7efa79f6c84ce.scn"]
 
 [params]
 

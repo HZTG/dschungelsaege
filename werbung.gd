@@ -94,8 +94,6 @@ func _process(delta: float) -> void:
 		for n in main.find_children("*", "CPUParticles3D", true, false):
 			if n.global_position.distance_to(kam.global_position) < 5.0:
 				n.visible = false
-		if main.funktionen.wegvogel.vogel:
-			main.funktionen.wegvogel.vogel.visible = false
 
 
 ## Kein Fenster, keine Meldung, keine schwebenden Namen und Zahlen

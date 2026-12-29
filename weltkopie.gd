@@ -39,6 +39,7 @@ static var FORM := {
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
+	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
 	"schmuck": {"*": ""}, "schmuck_da": [""],
@@ -46,6 +47,7 @@ static var FORM := {
 	"hoehle": {"f": 1, "wer": {"*": 1}},
 	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0,
 "mal": 0, "eigen": {"*": [{"n": 7, "e": 5, "b": [[7, 17, 9, 9, 5]]}]}},
+	"wasch": {"look": {"*": 0}, "funde": 0, "leine": 0, "feier": 0, "kerzen": 5, "ktag": 0, "feste": 0, "raub": 0, "raube": 0},   # Update 217: Ronnys Bude
 	"rudi": {"k": 13, "ok": 1, "tag": 0, "n": 0, "m": [0], "l": [[0, 0]], "wer": {"*": 0}, "b": 0, "v": 0, "pf": "", "von": "", "o": [0]}, "eis": {"*": [""]}, "erfinder": {"p": {"*": ""}, "n": 0, "tag": 0}, "pizza": {"tag": 0, "ok": 1, "b": [""], "n": 0}, "flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
