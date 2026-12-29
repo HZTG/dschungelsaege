@@ -331,7 +331,7 @@ func _aerger(f: Node3D, delta: float) -> void:
 	if o == null:
 		return
 	var y: float = o.yaw if k == "ich" else o.global_rotation.y
-	var ziel: Vector3 = main._flat(o.global_position) + Basis(Vector3.UP, y) * Vector3(0.55, 0, 1.0)
+	var ziel: Vector3 = main._flat(o.global_position) + Basis(Vector3.UP, y) * Vector3(1.1, 0, 1.0)
 	match int(ev.ph):
 		0:
 			ev.pose = "schleicht"
@@ -344,7 +344,7 @@ func _aerger(f: Node3D, delta: float) -> void:
 					main.play_sfx("kicher", f.global_position, -4.0, 1.3)
 		1:
 			f.geh(ziel, 8.0, delta)
-			f.rotation.y = lerp_angle(f.rotation.y, y, minf(1.0, delta * 8.0))
+			f.global_rotation.y = lerp_angle(f.global_rotation.y, y, minf(1.0, delta * 8.0))
 			if ev.pt > 7.0:
 				_phase(2)
 				if k != "ich":
@@ -599,7 +599,8 @@ func req_schrei() -> void:
 	if p == null or headless or main.laster.platz_von(id) < 1 or not am_steuer():
 		return
 	main.play_sfx("huiii", p.global_position, -1.0, randf_range(0.9, 1.4))
-	main.float_text(p.global_position + Vector3(0, 2.6, 0), tr(["AAAAAH!", "BREEEMSEN!", "MAMAAA!", "DAS IST EIN FUSSWEG!", "ICH WILL AUSSTEIGEN!"].pick_random()), Color(1, 0.6, 0.4), 60)
+	if fk.nah(p, 12.0):   # als Meldung: über dem Spieler soll nichts schweben
+		main.notify_local("%s: \"%s\"" % [main._pname(id), tr(["AAAAAH!", "BREEEMSEN!", "MAMAAA!", "DAS IST EIN FUSSWEG!", "ICH WILL AUSSTEIGEN!"].pick_random())])
 
 
 # ---------------------------------------------------------------- [E]
@@ -774,7 +775,7 @@ func posen() -> void:
 			los_fx(art, 1, ma._flat(hin), nr)
 			ev.ph = ph
 			await ma.get_tree().create_timer(warte).timeout
-	var lp: Vector3 = ma.FIRE_POS + Vector3(-22, 0.3, 4)
+	var lp := Vector3(-27, 0.3, 267)
 	ma.shot_posen.append(["waschtour_mantel", func():
 		await los_.call("mantel", 0, 0, 0.2, lp, lp + Vector3(-6, 0, 0)).call()
 		er().global_position = ma._flat(lp + Vector3(-3.2, 0, 0))
@@ -799,6 +800,29 @@ func posen() -> void:
 	ma.shot_posen.append(["waschtour_buehne", func():
 		aus_fx()
 		var r: Node3D = ma.dorf.ronny
-		ma._pose(r.global_transform * Vector3(-1.2, 0.2, -4.0), r.global_transform * Vector3(0, 1.3, 0), 0.0)
+		ma._pose(r.global_transform * Vector3(-1.6, 0.2, -2.6), r.global_transform * Vector3(0, 1.3, 0), 0.0)
 		haus().nimm("")
 		await ma.get_tree().create_timer(1.2).timeout])
+	ma.shot_posen.append(["waschtour_pappe", func():
+		haus().nimm("tour")
+		await ma.get_tree().create_timer(0.8).timeout
+		haus().nimm("")])
+	ma.shot_posen.append(["waschtour_opa", func():
+		var o: Node3D = ma.dorf.opa
+		ma._pose(o.global_transform * Vector3(1.4, 0.2, -4.2), o.global_position, 0.0)
+		los_fx("aerger", 1, o.global_position, 1)
+		er().global_position = ma._flat(o.global_transform * Vector3(1.1, 0, 1.4))
+		await ma.get_tree().create_timer(2.2).timeout])
+	ma.shot_posen.append(["waschtour_hilfe", func():
+		aus_fx()
+		var b := -1
+		for i in ma.t_size.size():
+			if ma.t_size[i] == 1 and ma.t_zone[i] == 1:
+				b = i
+				break
+		var q: Vector3 = ma.tree_pos(b)
+		ma._pose(q + Vector3(3.2, 0.3, 3.2), q, 0.0)
+		los_fx("hilfe", 1, q, b)
+		er().global_position = q + Vector3(2.0, 0, -1.0)
+		await ma.get_tree().create_timer(2.5).timeout
+		aus_fx()])

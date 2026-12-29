@@ -5,7 +5,7 @@ extends Label3D
 
 const BREIT := 660.0         # Bildpunkte bis zum Umbruch
 const PX := 0.0031
-const STIEL := 0.62
+const STIEL := 0.86
 const GROSS := 2.1           # höchstens so viel größer, wenn man weit weg steht
 static var _creme: StandardMaterial3D
 static var _holz: StandardMaterial3D

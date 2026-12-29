@@ -99,13 +99,14 @@ func geh(ziel: Vector3, v: float, delta: float, um_wand := false) -> bool:
 	var np: Vector3 = main.lplan.schritt(wand, hier, ziel, v * delta, delta) if um_wand else hier + weg.limit_length(v * delta)
 	np.y = 0.0
 	tempo = v
-	rotation.y = lerp_angle(rotation.y, atan2(-(np.x - hier.x), -(np.z - hier.z)) if np.distance_to(hier) > 0.001 else rotation.y, minf(1.0, delta * 9.0))
+	if np.distance_to(hier) > 0.001:
+		global_rotation.y = lerp_angle(global_rotation.y, atan2(-(np.x - hier.x), -(np.z - hier.z)), minf(1.0, delta * 9.0))
 	global_position = np
 	return false
 
 
 func schau(ziel: Vector3, delta: float) -> void:
-	rotation.y = lerp_angle(rotation.y, main._yaw_to(global_position, ziel), minf(1.0, delta * 6.0))
+	global_rotation.y = lerp_angle(global_rotation.y, main._yaw_to(global_position, ziel), minf(1.0, delta * 6.0))
 
 
 ## Jedes Bild, solange man ihn sieht. was: "" steht, schleicht, bass, tanzt, isst, lacht, sitzt, traegt, nagt, waescht, winkt, lenkt, malt
