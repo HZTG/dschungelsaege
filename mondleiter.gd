@@ -73,6 +73,10 @@ func anfang(o: Vector3) -> Dictionary:
 	return {"o": best, "ph": "da", "n": maxf(2.0, alt * STUECKE / 100.0), "wa": 0.0, "h": 0.0, "korb": [], "s": 0, "mal": int(stand("nacht").get("mondleiter", 0))}
 
 
+func kahl() -> Array:
+	return [[o_(), 3.2]]
+
+
 ## Abstand zur nächsten Krone
 func _luft(o: Vector3) -> float:
 	var d := 14.0
