@@ -6417,66 +6417,7 @@ func _update_daylight() -> void:
 func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
-	if interact and not interact.kette:
-		return interact.suche()  # Orte, Vorrang und Blickrichtung: interact.gd
-	# Rückfall für Module mit eigenem target(), die noch nicht in _blick_module() stehen
-	var h2: Array = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
-	if not h2.is_empty():
-		return h2
-	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
-	if not h2.is_empty():
-		return h2
-	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
-	if not h2.is_empty():
-		return h2
-	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
-	if not h2.is_empty():
-		return h2
-	h2 = koehlerei.target(local_player.global_position) if koehlerei else []  # Update 113: Köhlerei
-	if not h2.is_empty():
-		return h2
-	h2 = campleben.target(local_player.global_position) if campleben else []  # Update 114: Stammkunden, Lagerfeuer, Nacht
-	if not h2.is_empty():
-		return h2
-	h2 = schmiede2.target(local_player.global_position) if schmiede2 else []  # Update 106: Amboss / Esse
-	if not h2.is_empty():
-		return h2
-	h2 = welt6.target(local_player.global_position) if welt6 else []  # Update 115: Kisten, Erz-Bank, Baustellen, Pult/Karte/Brett
-	if not h2.is_empty():
-		return h2
-	h2 = industrie.target(local_player.global_position) if industrie else []  # C-Liste: Fabrik-Maschinen ausbauen
-	if not h2.is_empty():
-		return h2
-	h2 = totems.target(local_player.global_position) if totems else []  # C7: Totem schnitzen / opfern
-	if not h2.is_empty():
-		return h2
-	h2 = spiel.target(local_player.global_position) if spiel else []  # C7: Holzfäller-Würfel
-	if not h2.is_empty():
-		return h2
-	h2 = haus.target(local_player.global_position) if haus else []  # Update 121: eigenes Haus (Stapel, Bauschild, Möbel)
-	if h2.is_empty() and forst:
-		h2 = forst.target(local_player.global_position)  # Update 121: eigener Forst (pflanzen, gießen, Zaun)
-	if not h2.is_empty():
-		return h2
-	h2 = funktionen.target(local_player.global_position) if funktionen else []  # Update 125: Museum, Taverne, Garten, Kapi-Stall, Foto-Wand
-	if not h2.is_empty():
-		return h2
-	h2 = draussen.target(local_player.global_position) if draussen else []  # Update 122
-	if not h2.is_empty():
-		return h2
-	h2 = bauwerk.target(local_player.global_position) if bauwerk else []  # C-Liste: Turm, Wettbewerb, Skulpturen-Park
-	if not h2.is_empty():
-		return h2
-	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
-	if not h2.is_empty():
-		return h2
-	h2 = werkbank2.target(local_player.global_position) if werkbank2 else []  # Update 103: Werkbank
-	if not h2.is_empty():
-		return h2
-	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
-	if not h2.is_empty():
-		return h2
-	return []
+	return interact.suche() if interact else []  # Orte, Vorrang und Blickrichtung: interact.gd
 
 
 const ZIEL_TAKT := 0.08
@@ -12103,6 +12044,7 @@ func _selftest() -> void:
 			fails.append_array(tempo.selbsttest())
 			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
 			fails.append_array(schrift.selbsttest())
+			fails.append_array(netze.SCHRIFT.selbsttest())
 			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)

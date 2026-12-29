@@ -258,11 +258,13 @@ func _dinge_bauen() -> void:
 	for q in je:
 		var mi := MeshInstance3D.new()
 		mi.name = "CampDeko_" + q
+		mi.set_meta("fest", true)
 		mi.mesh = _backen(je[q])
 		main.add_child(mi)
 
 
 const GRAS_FELD := 28.0
+const BUNT_FELD := 56.0
 
 ## Grasbüschel, Blumen und Steine an Wegrändern und Hauswänden: nimmt der Kante die Härte
 func _wegrand() -> void:
@@ -308,8 +310,16 @@ func _wegrand() -> void:
 			var p := xf * l
 			if LP.strasse_abst(p) > 0.1 and main.lplan.flaeche(p, "", 0.05) == "" and not main.lplan.deko_nah(p, 0.2) and frei_weg(p):
 				setze.call(p, true)
+	var bunt := {}  # Feld -> SurfaceTool
 	for key in je:
 		var art: String = key.get_slice("|", 0)
+		if main.mobile and art != "gras":  # Runde 215: fünf Arten in vier Vierteln waren zwanzig Aufrufe, je Feld ein Netz ist im Bild etwa vier
+			for xf: Transform3D in je[key]:
+				var feld := Vector2i(floori((xf.origin.x - LP.MITTE.x) / BUNT_FELD), floori((xf.origin.z - LP.MITTE.z) / BUNT_FELD))
+				if not bunt.has(feld):
+					bunt[feld] = SurfaceTool.new()
+				bunt[feld].append_from(arten[art], 0, xf)
+			continue
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Wegrand_" + key.replace("|", "_")
 		var mm := MultiMesh.new()
@@ -326,6 +336,14 @@ func _wegrand() -> void:
 		if key.count("|") > 1:
 			mmi.visibility_range_end = 60.0
 		main.add_child(mmi)
+	for feld in bunt:
+		var mi := MeshInstance3D.new()
+		mi.name = "Wegrand_bunt_%d_%d" % [feld.x, feld.y]
+		mi.set_meta("fest", true)
+		mi.mesh = bunt[feld].commit()
+		mi.mesh.surface_set_material(0, matt)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(mi)
 
 
 func noise(p: Vector3) -> float:
@@ -439,6 +457,7 @@ func _ketten() -> void:
 	birnen.set_material(hell)
 	var mi := MeshInstance3D.new()
 	mi.name = "Lichterketten"
+	mi.set_meta("fest", true)  # Runde 215: liegt am Nullpunkt der Welt, netze.gd hielt das für weit weg vom Camp
 	mi.mesh = birnen.commit(kabel.commit())
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	main.add_child(mi)
