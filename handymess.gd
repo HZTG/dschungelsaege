@@ -626,7 +626,7 @@ func _puls() -> void:
 	await get_tree().create_timer(30.0).timeout
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
-	for stufe in [1, 2, 1, 2, 1, 2]:
+	for stufe in [1, 0, 1, 0, 2, 0, 1, 2]:
 		for g in main.tempo.gebremst:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
@@ -635,11 +635,11 @@ func _puls() -> void:
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
 		await get_tree().create_timer(2.0).timeout
-		await _roh("camp " + ["", "wie 213", "wie 214"][stufe], ab, mitte)
+		await _roh("camp " + ["ungedrosselt", "wie 213", "wie 214"][stufe], ab, mitte)
 		var je_g := {}
 		for g in main.tempo.gebremst:
 			je_g[(g[0].get_script() as Script).resource_path.get_file()] = g[4]
-		print("MESSPULS Nebensachen im Spiel us=%d (alle Bilder zusammen) %s" % [je_g.values().reduce(func(x, y): return x + y, 0), _oben(je_g, 40)])
+		print("MESSPULS Nebensachen im Spiel us=%d (alle Bilder zusammen) %s" % [je_g.values().reduce(func(x, y): return x + y, 0) if je_g else 0, _oben(je_g, 40)])
 	main._pose(ab, mitte, 0.0)
 	await get_tree().create_timer(1.0).timeout
 	var je := {}
