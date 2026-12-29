@@ -6,7 +6,6 @@ extends "res://zielmodul.gd"
 ## Host prüft. Daten: main.prog.schmuck {Platz: Ding}, main.prog.schmuck_da [Andenken von Festen]
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp215"
 const SICHT := 48.0
 const NAH := 7.0
 const SOCKEL := 0.15
@@ -182,6 +181,15 @@ func _trick(s: Dictionary, t: float) -> void:
 			m.rotation.z = sin(t * 1.3) * (0.1 + 0.14 * a)
 
 
+func _teil(n: Node3D, name_: String, wo: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = fk.dorffest.netz(name_)   # ein Zeichenaufruf je Teil
+	m.position = wo
+	m.visibility_range_end = SICHT
+	n.add_child(m)
+	return m
+
+
 func _abgleich() -> void:
 	var d := plaetze()
 	var key := str(d)
@@ -204,9 +212,8 @@ func _abgleich() -> void:
 		n.position = ort(k) + Vector3(0, SOCKEL, 0)
 		n.rotation.y = dreh(k)
 		if e[1] != "":
-			fk.teil(n, GLB, e[1], Vector3.ZERO).visibility_range_end = SICHT
-		var m: MeshInstance3D = fk.teil(n, GLB, e[2], e[3])
-		m.visibility_range_end = SICHT
+			_teil(n, e[1], Vector3.ZERO)
+		var m := _teil(n, e[2], e[3])
 		steht[k] = {"n": n, "teil": m, "ding": ding, "ruhe": e[3], "an": 0.0}
 		_trick(steht[k], 0.0)
 		if not erst:

@@ -115,6 +115,20 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Deko
 
+## Ein Modell aus camp215 als EIN Netz mit einem Stoff: alle Farben sitzen an den Ecken, was leuchtet, hat wenig Deckkraft (der Shader macht Glut daraus)
+func netz(name_: String) -> Mesh:
+	if stoff == null:
+		var sh := Shader.new()
+		sh.code = SHADER
+		stoff = ShaderMaterial.new()
+		stoff.shader = sh
+	if not netz_alt.has(name_):
+		var me: ArrayMesh = main.campschmuck._backen([[main.glb_mesh(GLB, name_), Transform3D()]], true, {"LichtWarm": Color(1.0, 0.72, 0.28, 0.3), "LichtMond": Color(1.0, 0.86, 0.42, 0.3), "Lampion": Color(1.0, 1.0, 1.0, 0.3)})
+		me.surface_set_material(0, stoff)
+		netz_alt[name_] = me
+	return netz_alt[name_]
+
+
 func _umbau() -> void:
 	an = soll()
 	fest = an if an != "winter" else ""
@@ -140,10 +154,6 @@ func _umbau() -> void:
 	if headless:
 		return
 	if deko == null:
-		var sh := Shader.new()
-		sh.code = SHADER
-		stoff = ShaderMaterial.new()
-		stoff.shader = sh
 		deko = MultiMeshInstance3D.new()
 		deko.name = "FestDeko"
 		deko.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -152,14 +162,10 @@ func _umbau() -> void:
 	if an == "":
 		return
 	var e: Array = FESTE[an]
-	if not netz_alt.has(an):   # alle Farben in ein Netz, was leuchtet, bekommt wenig Deckkraft (der Shader macht Glut daraus)
-		var me: ArrayMesh = main.campschmuck._backen([[main.glb_mesh(GLB, e[0]), Transform3D()]], true, {"LichtWarm": Color(1.0, 0.72, 0.28, 0.3), "Lampion": Color(1.0, 1.0, 1.0, 0.3)})
-		me.surface_set_material(0, stoff)
-		netz_alt[an] = me
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = netz_alt[an]
+	mm.mesh = netz(e[0])
 	mm.instance_count = lampen.size() + tueren.size()
 	for i in lampen.size():
 		mm.set_instance_transform(i, (lampen[i] as Transform3D) * Transform3D(Basis(Vector3.UP, i * 1.7 if an == "halloween" else 0.0), e[1]))
@@ -292,6 +298,7 @@ func klopf_fx(nr: int, wer: int, suess: bool, n: int) -> void:
 		main.play_sfx("funkeln", o, -6.0, 1.2)
 	elif p and p.head and p.head.get_node_or_null("KuerbisKopf") == null:
 		var k: MeshInstance3D = main.funktionen.teil(p.head, "camp215", "FestKuerbis", Vector3(0, -0.12, 0), 0.0, 1.35)
+		k.mesh = netz("FestKuerbis")
 		k.name = "KuerbisKopf"
 		koepfe.append([k, KOPF_S])
 		main.chips(p.global_position + Vector3(0, 2.0, 0), Color(1.0, 0.55, 0.1), 20)
@@ -402,7 +409,7 @@ func _stock(an_: Node3D, wo: Vector3) -> Node3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = netz_alt.get("laternenfest")
+	mm.mesh = netz("FestLampion")
 	mm.instance_count = 1
 	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.6), Vector3.ZERO))
 	mm.set_instance_color(0, LAMPION[randi() % LAMPION.size()].srgb_to_linear())

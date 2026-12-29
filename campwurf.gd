@@ -94,6 +94,8 @@ func _umbau() -> void:
 			var zu: Vector3 = LP.MITTE - z.o
 			z.n = fk.teil(main, "camp215", "MelonenMann", z.o, atan2(-zu.x, -zu.z))
 			z.hut = fk.teil(z.n, "camp215", "MelonenHut", Vector3(0, 1.2, 0))
+			z.n.mesh = fk.dorffest.netz("MelonenMann")
+			z.hut.mesh = fk.dorffest.netz("MelonenHut")
 		elif not headless and i < cj.schmuck.size():
 			z.n = cj.schmuck[i]
 		ziele.append(z)
