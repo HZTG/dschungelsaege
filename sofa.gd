@@ -67,6 +67,7 @@ func bauen() -> void:
 	sofa.visible = false
 	sofa.scale = Vector3.ONE * GR
 	sofa.set_meta("darf_rein", true)
+	sofa.set_meta("baustelle", true)    # netze.gd lässt es in Ruhe: sonst bleibt beim Losfahren kurz ein Bild davon auf dem Teppich stehen
 	main.add_child(sofa)
 	neu219("SoSofa", sofa)
 	for r in RAEDER:
