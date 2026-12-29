@@ -91,9 +91,9 @@ func bauen() -> void:
 	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.6, 0, 3.0), Vector3(6.6, 0, 3.0), Vector3(-HX + 1.0, 0, -6.0), Vector3(HX - 1.0, 0, -7.6)]:
 		laternen_fest.append(node.global_transform * Transform3D(Basis(), lp))
 	_laternen_mesh()
-	for v in ["handwerk", "handel", "spass", "wohnen"]:
+	for v in ["handwerk", "handel", "spass", "wohnen"] if not main.mobile else range(16):  # Runde 216: am Handy in Feldern von 48 m, die weiten nur mit der einfachen Form
 		var mi := MultiMeshInstance3D.new()
-		mi.name = "Laternen_" + v
+		mi.name = "Laternen_%s" % v
 		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if main.mobile:
@@ -483,17 +483,29 @@ func _laternen_mesh() -> void:
 	for c in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
 		t.append([_kiste(Vector3(0.04, 0.33, 0.04)), _xf(c * 0.155 + Vector3(0, 2.115, 0)), m])
 	t.append([_kiste(Vector3(0.25, 0.3, 0.25)), _xf(Vector3(0, 2.1, 0)), glas])
+	var fern := t.filter(func(x): return x[0].get_aabb().size.x > 0.05)  # Runde 216: ohne die dünnen Stäbe, für fern.gd
 	for i in 4:  # Runde 210: auf jeder Seite Fensterkreuz und Flamme, sonst ist das Glas nachts nur ein helles Quadrat
 		var dreh := Basis(Vector3.UP, i * PI / 2)
 		t.append([_kiste(Vector3(0.25, 0.022, 0.015)), Transform3D(dreh, dreh * Vector3(0, 2.2, 0.13)), m])
 		t.append([_zyl(0.05, 0.13, 4, 0.0), Transform3D(dreh * Basis.from_scale(Vector3(1, 1, 0.25)), dreh * Vector3(0, 2.09, 0.126)), kerze])
 		t.append([_kiste(Vector3(0.05, 0.05, 0.02)), Transform3D(dreh, dreh * Vector3(0, 2.0, 0.126)), m])
+		fern.append(t[-2])
 	lat_mesh = _verschmelzen(t)
+	var weit := _verschmelzen(fern)
+	var arr := range(weit.get_surface_count()).map(func(s): return weit.surface_get_arrays(s))
+	lat_mesh.set_meta("fern", [arr, arr])
+
+
+func _lat_feld(p: Vector3) -> Variant:
+	var lp := preload("res://lagerplan.gd")
+	if main.mobile:
+		return clampi(floori((p.x - lp.MITTE.x) / 48.0) + 2, 0, 3) * 4 + clampi(floori((p.z - lp.MITTE.z) / 48.0) + 2, 0, 3)
+	return lp.viertel_bei(p)
 
 
 func _laternen_setzen() -> void:
 	for v in lat_mms:
-		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return preload("res://lagerplan.gd").viertel_bei(xf.origin) == v)
+		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return _lat_feld(xf.origin) == v)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = lat_mesh

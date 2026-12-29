@@ -65,7 +65,7 @@ class Netz:
 
 const SCHRIFT := preload("res://schriftnetz.gd")
 const FERN := preload("res://fern.gd")
-const HAUS_AB := 1500      # Runde 216 (Handy): ab so vielen Dreiecken ein eigenes Netz. Die grobe Stufe gilt erst, wenn die Kamera vom ganzen Netz weit genug weg ist
+const HAUS_AB := 2500      # Runde 216 (Handy): ab so vielen Dreiecken ein eigenes Netz. Die grobe Stufe gilt erst, wenn die Kamera vom ganzen Netz weit genug weg ist
 
 var main: Node
 var schrift: Node            # die Schilder (schriftnetz.gd)
@@ -210,11 +210,11 @@ func _runde() -> void:
 		elif jetzt - k[2] >= (RUHE_EILIG if eilig else RUHE):
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			var weit: float = _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end
-			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
-			if main.mobile and FERN.hat(x.mesh) and range(x.mesh.get_surface_count()).reduce(func(n, i): return n + x.mesh.surface_get_array_index_len(i), 0) > HAUS_AB * 3:
+			var fern: bool = main.mobile and FERN.hat(x.mesh)
+			if fern and range(x.mesh.get_surface_count()).reduce(func(n, i): return n + x.mesh.surface_get_array_index_len(i), 0) > HAUS_AB * 3:
 				gruppen[x] = [x]
 			else:
-				gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
+				gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
 	if main.mobile:
 		gruppen = _reste(gruppen)

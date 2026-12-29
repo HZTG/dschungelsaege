@@ -5,7 +5,7 @@ extends RefCounted
 ## Passt ein Modell nicht mehr zur Datei, bleibt es einfach genau.
 
 const DATEI := "res://models/fern.bin"
-const KANTEN := [0.06, 0.1]  # so groß (in Metern) ist der Unterschied der beiden Stufen, höchstens ein Bildpunkt darf es sein. "Flüssig": ab 25 und 42 m
+const KANTEN := [0.045, 0.08]  # so groß (in Metern) ist der Unterschied der beiden Stufen, höchstens ein Bildpunkt darf es sein. "Flüssig": ab 19 und 34 m
 const MIX := preload("res://mixfarben.gd")
 
 static var _formen := [{}, {}]  # je Stufe: Modellname -> je Fläche [Ecken der genauen Fläche, Farbe, Orte von, bis, Dreiecke von, bis]
