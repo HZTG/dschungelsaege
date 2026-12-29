@@ -7,8 +7,8 @@ const GV := "verrueckt219"
 ## [Modul, ab Zone, Satz zum ersten Mal]
 const REIHE219 := [
 	["knopf", 1, "Im Wald steht ein großer roter Knopf. Auf dem Schild steht: Nicht drücken! Folgt den Pfeilen am Boden."],
-	["sofa", 2, "Im Wald steht ein Sofa mit Motor. Es hat vier Plätze und keine Bremse. Folgt den Pfeilen am Boden!"],
-	["kopierer", 2, "Im Wald steht ein Kopierer, der Leute kopiert. Die Kopie arbeitet für dich. Sagt sie. Folgt den Pfeilen am Boden!"],
+	["sofa", 3, "Im Wald steht ein Sofa mit Motor. Es hat vier Plätze und keine Bremse. Folgt den Pfeilen am Boden!"],
+	["kopierer", 3, "Im Wald steht ein Kopierer, der Leute kopiert. Die Kopie arbeitet für dich. Sagt sie. Folgt den Pfeilen am Boden!"],
 ]
 const ERST9_S := 150.0
 const ABST9_S := 330.0
