@@ -11,7 +11,7 @@ const TAFEL := ["E\nF P\nT O Z\nWER DAS LIEST,\nIST EIN MAULWURF", "O\nJ E\nM I 
 
 var doc: Dictionary
 var brille: MeshInstance3D
-var lager: Array = []
+var lager: MeshInstance3D      # die Brillen auf dem Tresen, ein Netz
 var tafel_: Label3D
 
 
@@ -26,13 +26,11 @@ func _init() -> void:
 
 
 func bauen_() -> void:
-	lager = []
 	doc = tier("maulwurf", Vector3(0, 0.12, 0.75), 0.0, 1.25, "br_opa", 1.25)
 	doc.was = "haende"
 	brille = teil("d_brille_%d" % _nr(x("s")), Vector3(0, 0.36, -0.33), doc.k)
 	fest("d_theke", Vector3(0, 0, -0.35))
-	for i in 5:
-		lager.append(teil("d_brille_%d" % i, Vector3(-0.95 + 0.47 * i, 1.13, -0.42), null, 0.72))
+	lager = teil("d_brille_0")
 	fest("d_kreide", Vector3(-2.2, 0, 0.7), 1.0, 0.35)
 	var t := gelenk(Vector3(-2.2, 0, 0.7))
 	t.rotation.y = 0.35
@@ -51,8 +49,7 @@ func _nr(st: int) -> int:
 
 func _zeigen() -> void:
 	tafel_.text = TAFEL[x("n") % TAFEL.size()]
-	for i in 5:
-		lager[i].visible = MODELL.netz("d_brille_%d" % i) != brille.mesh
+	lager.mesh = MODELL.fest(range(5).filter(func(i): return MODELL.netz("d_brille_%d" % i) != brille.mesh).map(func(i): return ["d_brille_%d" % i, Transform3D(Basis() * 0.72, Vector3(-0.95 + 0.47 * i, 1.13, -0.42))]))
 
 
 func wort(st: int) -> String:

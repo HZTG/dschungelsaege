@@ -34,7 +34,7 @@ func bauen_() -> void:
 		var w := tier("kraehe", p, atan2(p.x, p.z - 0.2) * 0.75, [1.05, 1.15, 0.95, 0.8][i], ["br_oma", "br_opa", "br_frau", "br_kind"][i], [1.0, 0.9, 1.1, 1.3][i])
 		w.was = "traurig"
 		if i < 2:
-			teil(["d_schleier", "d_zylinder"][i], Vector3(0, 0.52, 0), w.k)
+			w.k.get_child(0).mesh = MODELL.fest([["t_kraehe_kopf", Transform3D()], [["d_schleier", "d_zylinder"][i], Transform3D(Basis(), Vector3(0, 0.52, 0))]])
 			w.hut = 2.0
 		vogel.append(w)
 	tafel_ = tafel("", Vector3(-2.75, 0, -0.9), 0.5, false, 30)
