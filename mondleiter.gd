@@ -18,7 +18,7 @@ const HAUER := 52.0           # so viele Schläge braucht einer allein ohne ein 
 const DREH := 8               # Drehungen je Birne
 const FARBEN := [Color(1.0, 0.97, 0.86), Color(1.0, 0.62, 0.85), Color(0.55, 1.0, 0.9), Color(1.0, 0.8, 0.4)]
 const BIRNEN := ["Standard-Birne, vier Milliarden Jahre Garantie", "Birne in Rosa, war im Angebot", "Birne in Türkis, passt zu den Fröschen", "Birne in Gold, die gute für Besuch"]
-const HALLO := "HALLO! Frack mein Name, Hausmeister vom Mond. Die Birne da oben ist durch. Ich habe Ersatz. Ich habe nur keine Leiter. Und sehr kurze Beine."
+const HALLO := ["HALLO! Die Birne vom Mond ist durch!", "Ersatz habe ich. Aber keine Leiter. Und sehr kurze Beine."]
 ## ab so viel Prozent sagt der Hausmeister das einmal
 const HOEHE := [[12, "Schon höher als der Bär! Also, als der sitzende Bär."], [28, "Die Vögel haben sich beschwert. Sie wollen Fenster in der Leiter."], [45, "Wir haben gerade eine Wolke durchbohrt. Sie ist beleidigt."],
 	[60, "Eine Eule fragt, ob das Zimmer im 14. Stock noch frei ist."], [78, "Da oben ist es so kalt, dass meine Nase niest. Ohne mich."], [92, "Ich kann den Mond schon riechen! Kein Käse. Staub. Da hat 4000 Jahre keiner gewischt."]]
@@ -447,9 +447,10 @@ func bewegen(delta: float) -> void:
 	schau_zu(bau.hm, main.local_player.global_position if ich_ab(o_()) < 20.0 and h < 5.0 else o_() + Vector3(0, 0, 0.01), delta)
 	bau["ruf_t"] = float(bau.get("ruf_t", 0.5)) - delta
 	if st.ph == "da" and bau.ruf_t <= 0.0 and ich_ab(o_()) < 16.0:
-		bau.ruf_t = 11.0
+		bau["satz"] = 1 - int(bau.get("satz", 1))
+		bau.ruf_t = 4.5 if bau.satz == 0 else 9.0
 		ton("kueken", bau.hm.global_position, 0.0, 0.7)
-		spricht("hm", bau.hm, 1.75, HALLO, 8.0)
+		spricht("hm", bau.hm, 1.75, HALLO[bau.satz], 4.2)
 	var zieht: bool = st.ph in ["hoch", "runter"]
 	bau.baer.position.x = 2.9 + (0.25 * sin(uhr * 6.0) if zieht else 0.0)
 	bau.baer.rotation.z = 0.12 * sin(uhr * 6.0) if zieht else 0.03 * sin(uhr * 1.5)
@@ -699,7 +700,7 @@ func posen() -> void:
 		vorn.call(6.0, -0.6, 0.0)
 		await get_tree().create_timer(1.0).timeout
 		if not bau.is_empty():
-			spricht("hm", bau.hm, 1.75, HALLO, 6.0)
+			spricht("hm", bau.hm, 1.75, HALLO[0], 6.0)
 		await get_tree().create_timer(0.8).timeout, 3)
 	bild_vor("mond_2", func():
 		setze({"ph": "bau", "n": 20.0, "wa": 0.8})

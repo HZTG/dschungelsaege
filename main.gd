@@ -16357,7 +16357,7 @@ func _fish_tick(delta: float) -> void:
 				return
 	fish_bob.global_position = bob
 	fish_mark.visible = fish_state == "bite"
-	fish_mark.global_position = local_player.global_position + Vector3(0, 3.0, 0)
+	fish_mark.global_position = fish_spot + Vector3(0, 0.9, 0)   # an der Pose, nicht über dem Kopf
 	var mid := (tip + bob) / 2.0
 	fish_line.global_position = mid
 	if tip.distance_to(bob) > 0.05:

@@ -170,7 +170,8 @@ func _verboten(cam: Camera3D) -> Array:
 		if r.has_area():
 			aus.append([r, HART if r.size.y > 20.0 and r.get_area() < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
-		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar]
+		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null]
+		teile.append_array(get_tree().get_nodes_in_group("schau"))   # Spieltafeln (spassort.schau_zeigen)
 		if main.hud2:
 			teile.append_array([main.hud2.pill, main.hud2.quests.kasten])
 		for t in teile:
@@ -213,6 +214,13 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 		var m := _meter(cam, b.global_position)
 		verboten.append([Rect2(e.s + Vector2(-0.28, 0.05) * m, Vector2(0.56, 0.6) * m), 16.0])  # das Gesicht
 		verboten.append([Rect2(e.s + Vector2(-0.35, 0.6) * m, Vector2(0.7, 0.9) * m), 5.0])  # der Bauch
+		if b.has_meta("gesicht"):   # Riesen: [Figur, Ort im Kasten der Figur, Umkreis]
+			var g: Array = b.get_meta("gesicht")
+			if is_instance_valid(g[0]):
+				var gp: Vector3 = g[0].global_transform * (g[1] as Vector3)
+				if not cam.is_position_behind(gp):
+					var gr: float = g[2] * _meter(cam, gp)
+					verboten.append([Rect2(_punkt(cam, gp) - Vector2(gr, gr), Vector2(gr, gr) * 2.0), 60.0])
 		e.q = maxf(36.0, 0.4 * m)
 		liste.append(e)
 	if lege_t <= 0.0:

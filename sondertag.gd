@@ -17,7 +17,6 @@ const KERBE := 0.12
 const KEILE := 30
 const KEIL_K := 0.1              # so viel vom Baum nimmt ein Keil mit
 const KOPF := 0.08
-const STUMM := 0.06
 const MUSICAL := 0.07
 const HOCH := 3.0
 const LEICHT := 0.5              # Schwerkraft im Mondsprung
@@ -99,7 +98,7 @@ static func wuerfeln(zufall: float, her: int) -> String:
 		return ""
 	if zufall < RUECK:
 		return "rueck"
-	for e in [["mond", MOND], ["kerbe", KERBE], ["kopf", KOPF], ["stumm", STUMM], ["musical", MUSICAL]]:
+	for e in [["mond", MOND], ["kerbe", KERBE], ["kopf", KOPF], ["musical", MUSICAL]]:
 		zufall -= e[1]
 		if zufall < RUECK:
 			return e[0]
@@ -346,7 +345,7 @@ func selbsttest() -> Array:
 	var z := {"": 0, "mond": 0, "rueck": 0, "kerbe": 0, "kopf": 0, "stumm": 0, "musical": 0}
 	for i in 1000:
 		z[wuerfeln(i / 1000.0, 9)] += 1
-	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or z.kerbe < 100 or [z.kopf, z.stumm, z.musical].min() < 40 or z[""] < 500 or wuerfeln(0.0, 2) != "":
+	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or z.kerbe < 100 or [z.kopf, z.musical].min() < 40 or z.stumm > 0 or z[""] < 500 or wuerfeln(0.0, 2) != "":
 		f.append("sondertag würfelt %s" % z)
 	var merk := [an, oben, main.prog.get("sondertag"), main.money, main.inv.duplicate(true), main.local_player.global_position]
 	an = "kerbe"

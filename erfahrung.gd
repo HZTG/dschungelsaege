@@ -51,7 +51,7 @@ func plus_fx(n: int, art: String, s: int) -> void:
 	_sagen("+%d  %s" % [n, tr(ARTEN[art][1])])
 	summe = 0
 	var p = main._player(s)
-	if p:  # bei dem, der es getan hat, sehen es alle
+	if p and p != main.local_player:  # beim Freund sieht man es, bei einem selbst steht es schon oben links
 		var o: Vector3 = p.global_position + Vector3(0, 2.3, 0)
 		main.float_text(o, tr("+%d Erfahrung") % n, BLAU, 80)
 		main.chips(o, BLAU, 16)
