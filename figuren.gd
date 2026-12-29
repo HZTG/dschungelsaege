@@ -156,7 +156,7 @@ static func _trennen(me: Mesh, wie: Array) -> Array:
 	var funde := []  # [Fläche, Bein, Ecken]
 	var kasten := {}
 	for si in me.get_surface_count():
-		var arr: Array = me.surface_get_arrays(si)
+		var arr: Array = preload("res://flaechen.gd").lies(me, si)
 		var pt: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pt.size()))
 		var eltern := {}

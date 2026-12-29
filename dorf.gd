@@ -25,11 +25,14 @@ const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 
 const BRIEFE := ["Liebe Grüße von Oma Faultier! Iss genug Bananen.", "Händler Mo schreibt: \"Ich komme bald wieder, mein Freund!\"",
 	"Gnom Gustav: \"Fang mich doch!\" (Er hat Geld in den Umschlag gelegt.)", "Brief vom Mega-Baum: \"...\" (Er ist nicht sehr gesprächig.)",
 	"Zwerg Bruni: \"Glück auf! Hier ein bisschen Erz-Geld.\"", "Fiete vom Insel-Dorf: \"Die Fische beißen! Komm mal vorbei.\"",
-	"Lumi: \"Ich bin so stolz auf dich!\"", "Ronny: \"Danke fürs Zuhören! Bass ist Leben.\""]
+	"Lumi: \"Ich bin so stolz auf dich!\"", "Ronny hält ein Schild hoch: \"Bass ist Leben. Applaus ist Pflicht.\""]
 
 var ronny: Node3D
 var ronny_arm: MeshInstance3D
 var bass_n: Node3D
+const WASCH := preload("res://waschfigur.gd")
+var ronny_fig: Node3D
+var ronny_papp: Node3D       # steht da, wenn er gerade klauen ist
 var fine: Node3D
 var fine_fz: Node3D
 var schlegel: Array = []
@@ -99,8 +102,10 @@ func _band() -> void:
 	ronny.position = RONNY
 	_schau(ronny, main.FIRE_POS)
 	main.add_child(ronny)
-	_part(ronny, "Waschbaer", Vector3.ZERO)
-	ronny_arm = _part(ronny, "WArm", main.glb_pos(GLB, "WArm"))
+	var rk := Node3D.new()   # get_child(0): wippt (bandspiel.gd) und trägt das Bühnenkleid (bandkleid.gd)
+	ronny.add_child(rk)
+	ronny_fig = WASCH.neu(main, rk, WASCH.RONNY)   # Update 217: dieselbe Figur wie in seiner Bude, mit allem, was man ihm anzieht
+	ronny_arm = ronny_fig.am_bass()
 	bass_n = Node3D.new()
 	bass_n.position = Vector3(0.3, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
 	bass_n.rotation = Vector3(0.1, 0, 0.32)
@@ -127,6 +132,23 @@ func _band() -> void:
 			schlegel.append(mm)
 	main._label("Cousine Fine", Vector3(0, 2.4, 0), fine, 30).visibility_range_end = 25.0
 	_pool(fine, pl_mar)
+
+
+## Update 217 (waschhaus.gd): Ist Ronny unterwegs, spielt sein Bild aus Pappe weiter
+func ronny_da(hier: bool, l: Dictionary) -> void:
+	if hier:
+		ronny_fig.anziehen(l)
+	elif ronny_papp == null or ronny_papp.get_meta("look") != l:
+		if ronny_papp:
+			ronny_papp.queue_free()
+		ronny_papp = WASCH.papp(main, ronny.get_child(0), l)
+		ronny_papp.set_meta("look", l.duplicate())
+		var s := main._label("BIN GLEICH\nZURÜCK", Vector3(0, 0.95, -5.4), ronny_papp, 26) as Label3D
+		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		s.rotation.y = PI
+	ronny_fig.visible = hier
+	if ronny_papp:
+		ronny_papp.visible = not hier
 
 
 # ---------------------------------------------------------------- Dorf: Baeckerin, Post, Laternen-Opa

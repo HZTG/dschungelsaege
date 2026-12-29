@@ -80,7 +80,7 @@ func weiter(_s: int, n: int) -> void:
 	d.n = mini(soll, vor + n)
 	main.prog["rival"] = d
 	if int(d.n) >= soll:
-		main._send_team(0, "Geschafft! Zeigt es Kasimir von Span. Folge dem bunten Vogel!")
+		main._send_team(0, "Geschafft! Zeigt es Kasimir von Span. Folge den Pfeilen am Boden!")
 		fk.wegvogel.zu_ort.rpc("rivale")
 		main.sync_prog.rpc(main.prog)
 	elif soll <= 5 or int(d.n) % 5 == 0:

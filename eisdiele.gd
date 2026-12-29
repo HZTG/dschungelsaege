@@ -271,14 +271,14 @@ func _gag(id: int, g: Dictionary, delta: float) -> void:
 		return
 	if headless or not fk.nah(p, 40.0):
 		return
-	var kopf_: Vector3 = p.global_position + Vector3(0, 2.7, 0)
+	var kopf_: Vector3 = p.global_position + Vector3(0, 0.1 if g.art == "wolke" else 2.4, 0)  # die Wolke klebt unter den Füßen
 	if g.art == "wolke":
 		if g.n == null:
 			g.n = Node3D.new()
 			main.add_child(g.n)
 			fk.teil(g.n, "camp213", "MarWolke", Vector3.ZERO, 0.0, 1.4)
-			g.n.position = kopf_ + Vector3(0, 2.0, 0)
-		g.n.position = g.n.position.lerp(kopf_ + Vector3(0, 0.35 + sin(t() * 2.0) * 0.06, 0), minf(1.0, delta * 3.0))
+			g.n.position = kopf_
+		g.n.position = g.n.position.lerp(kopf_ + Vector3(0, sin(t() * 2.0) * 0.04, 0), minf(1.0, delta * 14.0))
 	if g.takt > 0.0:
 		return
 	g.takt = randf_range(4.0, 6.5)

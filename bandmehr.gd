@@ -5,8 +5,8 @@ extends "res://spassort.gd"
 ##   dirigiert, desto mehr Tiere stehen auf. Stehen alle zwölf, ist der Chor voll. Nach drei vollen Chören ist die Axt aus Gold.
 ## - Konzert im Regen: regnet es in der Welt, stehen Töpfe vor der Bühne. Jeder Tropfen macht einen Ton aus dem Akkord, jeder Treffer füllt einen Topf.
 ##   Volle Töpfe laufen über, danach steht ein Regenbogen über der Band. Nach drei Regenbögen sind die Töpfe aus Gold.
-## Dazu bandfrage.gd (Frage und Antwort) und bandfilm.gd (Musik zum Stummfilm), beide hängen hier.
-## Gemerkt: main.prog.bandmehr {chor: {Name: Zahl}, regen: Zahl, film: {Name: [Enden]}, frage: {Spielerzahl: [Runden, Namen]}}
+## Dazu bandfrage.gd (Frage und Antwort), hängt hier.
+## Gemerkt: main.prog.bandmehr {chor: {Name: Zahl}, regen: Zahl, frage: {Spielerzahl: [Runden, Namen]}}
 
 const SATZ := preload("res://bandsatz.gd")
 const BUEHNE := preload("res://bandbuehne.gd")
@@ -23,7 +23,6 @@ const STRICHE := 150
 static var GRUPPEN := [[11, 7, 3], [5, 0, 9], [2, 10, 1], [4, 6, 8]]
 
 var frage: Node
-var film: Node
 var singt: Array = []           # Stimmen der Säge
 var singt_i := 0
 var ton_alt := 1.0
@@ -48,12 +47,9 @@ var nass := 0.0
 func _ready() -> void:
 	frage = preload("res://bandfrage.gd").new()
 	frage.name = "Frage"
-	film = preload("res://bandfilm.gd").new()
-	film.name = "Film"
-	for n in [frage, film]:
-		n.main = main
-		n.fk = fk
-		add_child(n)
+	frage.main = main
+	frage.fk = fk
+	add_child(frage)
 
 
 func fuer_neue(id: int) -> void:
@@ -61,7 +57,7 @@ func fuer_neue(id: int) -> void:
 
 
 func daten() -> Dictionary:
-	return {"chor": {}, "regen": 0, "film": {}, "frage": {}}.merged(main.prog.get("bandmehr", {}), true).duplicate(true)
+	return {"chor": {}, "regen": 0, "frage": {}}.merged(main.prog.get("bandmehr", {}), true).duplicate(true)
 
 
 func merken(d: Dictionary) -> void:
@@ -71,13 +67,8 @@ func merken(d: Dictionary) -> void:
 
 ## Alle Rechner, aus bandheld._getroffen und bandfrei.klingt: dieser Spieler hat auf dieser Saite getroffen
 func getroffen(s: int, saite: int) -> void:
-	film.tipp(saite)
 	if regnet() and main.juke.playing:
 		_fuellen((saite + s) % 5)
-
-
-func daneben() -> void:
-	film.stolpern()
 
 
 # ---------------------------------------------------------------- Töne
@@ -407,7 +398,6 @@ func haende(n: Node3D, w: int, stoss: Array) -> Array:
 
 func kachel(o: Control) -> void:
 	frage.kachel(o)
-	film.kachel(o)
 	if regnet():
 		main.guistil.hinweis(o, "Draußen regnet es. Vor der Bühne stehen Töpfe, und jeder Tropfen macht einen Ton. Spielt so gut, dass sie überlaufen!")
 
@@ -422,7 +412,7 @@ func selbsttest() -> Array:
 	alle.sort()
 	if alle != range(12):
 		f.append("bandmehr: nicht jedes Tier singt genau einmal %s" % [alle])
-	for t in ["saege", "taktaxt", "film", "frage"]:
+	for t in ["saege", "taktaxt", "frage"]:
 		if main.icon_tex("bi_" + t) == null:
 			f.append("bandmehr: Bild bi_%s fehlt" % t)
 	var b: Node = fk.bandheld
@@ -462,7 +452,6 @@ func selbsttest() -> Array:
 	main.juke.playing = merk[4]
 	main.juke.start_ms = merk[5]
 	chor = 0
-	f.append_array(film.selbsttest())
 	f.append_array(frage.selbsttest())
 	if merk[0] == null:
 		main.prog.erase("bandmehr")
@@ -482,7 +471,6 @@ func posen() -> void:
 		await get_tree().create_timer(1.6).timeout
 		bogen_da = 20.0
 		spritz = [0.3, 9.0, 0.35, 9.0, 0.3]
-		film.szene("regen")
 		await get_tree().create_timer(0.12).timeout])
 	main.shot_posen.append(["bm_chor", func():
 		main.world_event = ""

@@ -102,7 +102,7 @@ func _ohne_aermel(hand: Mesh) -> ArrayMesh:
 	if not nackt.has(hand):
 		var am := ArrayMesh.new()
 		for i in range(2, hand.get_surface_count()):
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, hand.surface_get_arrays(i))
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, preload("res://flaechen.gd").lies(hand, i))
 			am.surface_set_material(i - 2, hand.surface_get_material(i))
 		nackt[hand] = am
 	return nackt[hand]

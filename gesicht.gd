@@ -35,7 +35,7 @@ static func anziehen(me: Mesh) -> void:
 
 
 static func _kasten(me: Mesh, si: int) -> AABB:
-	var ps: PackedVector3Array = me.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+	var ps: PackedVector3Array = preload("res://flaechen.gd").lies(me, si, true)[Mesh.ARRAY_VERTEX]
 	var b := AABB(ps[0], Vector3.ZERO)
 	for p in ps:
 		b = b.expand(p)

@@ -40,6 +40,7 @@ func messen() -> void:
 	if "--ladetest" in OS.get_cmdline_user_args():  # mit --messort=laden,camp_anfang danach noch messen, mit den Netzen vom Ladebild wie im echten Spiel
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
+		print("MESSVORHOLEN %d ms, gemerkt %d (%.1f MB), Wünsche %d" % [main.netze.vorhol_ms, main.netze.gespeichert.size(), main.netze.gespeichert.values().reduce(func(x, a): return x + a.reduce(func(y, l): return y + (l.to_byte_array().size() if typeof(l) > TYPE_PACKED_BYTE_ARRAY else 0) , 0), 0) / 1048576.0, main.netze.FL.wunsch.size()])
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
 		if _dran("ohne messort"):
 			await _besonders()
@@ -1009,15 +1010,15 @@ func _lauf() -> void:
 		zeiten.sort()
 		for k in summe:
 			summe[k] /= n
-		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.geholt_wer.values().reduce(func(x, y): return x + y, 0), main.netze.geholt_wer.size(), _oben(main.netze.geholt_wer, 40)])
+		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.FL.im_spiel.values().reduce(func(x, y): return x + y, 0), main.netze.FL.im_spiel.size(), _oben(main.netze.FL.im_spiel, 40)])
 		for i in 1800:  # erst am Ende seiner Runde schreibt netze.gd die Datei
 			if not main.netze.baut and main.netze.speicher_auftrag < 0:
 				break
 			await get_tree().process_frame
-		print("MESSHOLEN Runde fertig %s, im Spiel geholt %d" % [not main.netze.baut, main.netze.geholt_wer.size()])
+		print("MESSHOLEN Runde fertig %s, im Spiel geholt %d" % [not main.netze.baut, main.netze.FL.im_spiel.size()])
 		var namenlos := {}
 		for mi: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
-			if mi.mesh and main.netze.geholt_wer.keys().any(func(k): return str(k).begins_with("ohne Namen %d|" % mi.mesh.get_instance_id())):
+			if mi.mesh and main.netze.FL.im_spiel.keys().any(func(k): return str(k).begins_with("#%d|" % mi.mesh.get_instance_id())):
 				namenlos[str(main.get_path_to(mi)).left(70)] = mi.mesh.get_surface_count()
 		print("MESSHOLEN ohne Namen gehören zu: %s" % _oben(namenlos, 60))
 		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])

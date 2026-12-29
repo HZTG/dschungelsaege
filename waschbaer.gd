@@ -19,6 +19,7 @@ const TRAG := [0, 1, 1, 2, 2, 3]
 const KOENNEN := {"klau": ["", "findet meistens Müll", "findet auch mal was Gutes", "kennt jede Tonne", "flinke Pfoten", "Meisterdieb"],
 	"trag": ["", "trägt 1 Stamm, stöhnt laut", "trägt 1 Stamm", "trägt 2 Stämme", "trägt 2 Stämme und pfeift", "trägt 3 Stämme"],
 	"bass": ["", "klingt nach Magenknurren", "trifft jeden zweiten Ton", "man erkennt das Lied", "groovt richtig", "Ronny ist neidisch"]}
+const SCHILD := preload("res://waschschild.gd")   # Update 217: er redet nur mit Schildern
 const SCHWUNG := preload("res://schwung.gd")
 const MUELL := ["Quatsch2", "Quatsch3", "Quatsch6", "PappFisch"]
 const TAG_MAX := 30
@@ -241,7 +242,13 @@ func tick(c: Dictionary, p: Node3D, e: Dictionary, delta: float) -> void:
 			traegt = true
 			if not to.has("satz") and to.t > 5.6:
 				to["satz"] = true
-				main.float_text(n.global_position + Vector3(0, 1.3, 0), ("%s!" % main.ITEMS[to.item].name) if to.item != "" else ["Ein Stiefel ...", "Ein Eimer ...", "Ein Pömpel ...", "Ein Fisch aus Pappe ..."][to.muell], Color(1, 0.9, 0.6), 44)
+				var sc: Label3D = c.get("schild") if is_instance_valid(c.get("schild")) else SCHILD.neu(main, n, Vector3(0.18, 0.55, 0))
+				c["schild"] = sc
+				sc.text = tr("%s. Lag da so rum.") % tr(main.ITEMS[to.item].name) if to.item != "" else tr(["Ein Stiefel. Nur links.", "Ein Eimer. Mit Loch. Gern geschehen.", "Ein Pömpel. Frag nicht.", "Ein Fisch aus Pappe. Schmeckt auch so."][to.muell])
+				sc.visible = true
+				get_tree().create_timer(4.5).timeout.connect(func():
+					if is_instance_valid(sc):
+						sc.visible = false)
 		else:
 			tour.erase(wer)
 	elif kann(wer, "bass") > 0 and am_feuer(p) and p.velocity.length() < 0.5:

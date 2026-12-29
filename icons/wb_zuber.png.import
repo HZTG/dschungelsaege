@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddgj1guxqnwe3"
-path="res://.godot/imported/bi_film.png-95c18b11b130b655efc3f50176a4c1ea.ctex"
+uid="uid://b2klygnoo83gi"
+path="res://.godot/imported/wb_zuber.png-1fd7885bc4ba0377afab656c947ecc21.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://icons/bi_film.png"
-dest_files=["res://.godot/imported/bi_film.png-95c18b11b130b655efc3f50176a4c1ea.ctex"]
+source_file="res://icons/wb_zuber.png"
+dest_files=["res://.godot/imported/wb_zuber.png-1fd7885bc4ba0377afab656c947ecc21.ctex"]
 
 [params]
 
