@@ -32,6 +32,26 @@ static var D := {
 		["Ihr beide. Sehr schlecht sogar.", "Schlecht?! Zieh fester, wir werden beleidigt!", "Wir haben Ziehen geübt! Jetzt ist die Türklinke ab. Alle Türklinken."],
 		["Das Ding zieht. Ich habe es gesehen.", "Ich WUSSTE es! Es hat schon immer so geguckt!", "Seit du das gesagt hast, traue ich keinem Kissen mehr."],
 		["Schneidet es doch durch.", "Durchschneiden?! Du bist ja noch schlimmer als wir!", "Da kommt der mit dem Durchschneiden! Haltet eure Kuchen fest!"]]},
+	"_koenig": {"f": "Mein erster Befehl als König! Was befiehlt man da so?", "a": [
+		["Freilimo für alle!", "LIMO FÜR ALLE! Wer bezahlt das? Du? Danke, treuer Diener!", "Der König dankt für die Limo. Die Rechnung liegt unter deinem Kissen."],
+		["Dass alle dich in Ruhe lassen.", "Oh ja! He! Wieso gehen denn jetzt alle weg?", "König sein ist einsam. Ich habe mir aus Eimern ein Volk gebaut."],
+		["Du bist abgesetzt.", "Das war die kürzeste Regierung aller Zeiten!", "Früher war ich König. Neun Sekunden. Es waren gute Sekunden."]]},
+	"_onkel": {"f": "Moment. Dein Onkel zeigt auf deinen Rucksack. Was will er?", "a": [
+		["Sein Pausenbrot von 1812.", "Es ist noch gut! Es hat nur schon einen Bart!", "Dein Onkel fragt, wo die Gurke vom Pausenbrot ist. Er meint es ernst."],
+		["Er will getragen werden.", "Darum siehst du immer so müde aus! Da sitzt einer drauf!", "Trägst du deinen Onkel immer noch herum? Er winkt mir gerade."],
+		["Er hat sich verlaufen.", "Seit zweihundert Jahren? Und keiner fragt nach dem Weg! Typisch!", "Dein Onkel hat nach dem Weg gefragt. Ich habe ihn zur Speisekammer geschickt."]]},
+	"_montag": {"f": "Komm, noch einer. Aber diesmal mit lustig. Was ist grün und liegt im Gras?", "a": [
+		["Ein Grashalm mit Feierabend.", "Hihi. HIHI. Nein, warte. HAHAHA! Hilfe!", "Der Grashalm mit Feierabend! Ich habe ihn heute gegrüßt. Er lag wirklich da!"],
+		["Du. Nach Kunos Suppe.", "He! Das war ein EINZIGES Mal! Und ich war eher gelb!", "Heute gab es wieder Suppe. Sieh mich an. Bin ich schon grün?"],
+		["Dienstag.", "Du brauchst Urlaub. Dringend. Und einen neuen Kalender.", "Was ist grün und liegt im Gras? DIENSTAG! Hahaha! Ich hab es jetzt verstanden!"]]},
+	"_schnecke": {"f": "Sie sagt, sie hat Autogramme übrig. Willst du eins?", "a": [
+		["Ja, auf die Axt!", "Sie fängt gleich an! In drei Tagen ist sie beim ersten Buchstaben fertig!", "Halt die Axt still! Die Schnecke ist gerade beim S!"],
+		["Ich will ihren Trainer sprechen.", "Der Trainer ist das Faultier. Termin in elf Wochen.", "Der Trainer hat zurückgerufen. Er sagt: Laaaangsaaam."],
+		["Ich fordere sie heraus!", "Mutig! Sie wärmt sich auf! Sie blinzelt schon!", "Das Rennen läuft noch. Die Schnecke führt. Du stehst ja hier rum!"]]},
+	"_wange": {"f": "Jetzt will er wissen, wann ihr heiratet. Was sag ich ihm?", "a": [
+		["Wenn Bäume fliegen können.", "Er sagt, das hat er bei dir schon gesehen. Morgen passt ihm gut!", "Der Frosch hat einen Anzug an! Einen grünen! Ach nein. Das ist er selbst."],
+		["Er soll erst Prinz werden.", "Er übt schon! Er trägt eine Krone aus Käserinde!", "Der Frosch ist jetzt Prinz. Von der Pfütze hinten links."],
+		["Sag ihm, ich bin ein Baum.", "Er weint. Und er klettert an dir hoch.", "Der Frosch wartet auf einem Baum auf dich. Auf dem falschen. Ich sage ihm nichts."]]},
 	"_ente": {"f": "Willst du wissen, was du als Ente gemacht hast?", "a": [
 		["Unbedingt!", "Du hast ein Haus gebaut. Aus Brot. Dann hattest du Hunger.", "Wohnst du noch im Brothaus oder hast du es schon aufgegessen?"],
 		["Quak.", "Sie kann es noch! ALLE HERSCHAUEN, SIE KANN ES NOCH!", "Da kommt die Ente! Sag mal Quak! Bitte! Ich habe allen davon erzählt!"]]},
@@ -46,7 +66,7 @@ static var D := {
 	"witz": {"f": "%s, wie nennt man einen Baum, der schläft?", "a": [
 		["Schlafholz.", "He! Das ist MEIN Witz! Du hast ihn mir aus dem Mund genommen!", "Du hast mir einen Witz geklaut. Ich habe nur drei. ZWEI!"],
 		["Fällig.", "Oh! Der ist besser als meiner. Verschwinde.", "Fällig! Hahaha! Ich lache seit gestern. Mir tut alles weh."],
-		["Montag.", "Das ist kein Witz, das ist ein Hilferuf.", "Geht es dir besser? Seit deinem Montags-Witz mache ich mir Sorgen."]]},
+		["Montag.", "Das ist kein Witz, das ist ein Hilferuf.", "Geht es dir besser? Seit deinem Montags-Witz mache ich mir Sorgen.", "_montag"]]},
 	"jodeln": {"f": "%s! Kannst du mir das Jodeln beibringen?", "a": [
 		["Hol tief Luft und tritt dir auf den Zeh.", "JODELIIIAUA! Es geht! Es tut weh, aber es GEHT!", "Mein Zeh ist blau, aber ich singe jetzt im Chor. Zweite Kuh von links."],
 		["Lieber nicht.", "Feigling. Dann lerne ich es vom Hahn.", "Der Hahn sagt, du hast Angst vor meinem Talent."],
@@ -91,7 +111,7 @@ static var D := {
 		["Abgemacht. Reingelegt!", "Du schüttelst mir die Hand und gibst mir NICHTS? Ich will so werden wie du!", "Ich habe Hände schütteln geübt. Reingelegt! Hihi. Gut, oder?"]]},
 	"gespenst": {"f": "%s, hinter dir! Ein Gespenst!", "a": [
 		["Ich dreh mich nicht um.", "Kluger Mensch. Es streckt dir die Zunge heraus.", "Das Gespenst steht IMMER noch hinter dir. Es mag deinen Rücken."],
-		["Das ist mein Onkel.", "Guten Tag, Herr Onkel! Sie sind aber dünn geworden!", "Dein Onkel war heute hier. Durch die Wand. Sehr netter Mann."],
+		["Das ist mein Onkel.", "Guten Tag, Herr Onkel! Sie sind aber dünn geworden!", "Dein Onkel war heute hier. Durch die Wand. Sehr netter Mann.", "_onkel"],
 		["Buh!", "AAAAAH! Ich war doch der, der erschreckt!", "Ich gehe jetzt nur noch rückwärts. Falls du wieder Buh machst."]]},
 	"fuesse": {"f": "Deine Füße, %s. Sind die schon ausgewachsen?", "a": [
 		["Der linke noch nicht.", "Dann laufen wir bald im Kreis hinter dir her.", "Wie geht es dem linken? Grüß ihn schön."],
@@ -114,14 +134,14 @@ static var D := {
 		["Ich liebe kleine Stühle.", "Dann kaufst du ihn mir ab? Er liegt da drüben, da und da.", "Dein Stuhl ist fertig geliefert. In vierzig Teilen. Gern geschehen."]]},
 	"langsam": {"f": "Gestern hat dich eine Schnecke überholt, %s. Zweimal.", "a": [
 		["Ich habe sie gewinnen lassen.", "Sie erzählt es überall. Mit Pokal.", "Die Schnecke will eine Revanche. Sie gibt dir zwei Tage Vorsprung."],
-		["Das war eine Rennschnecke.", "Sie hatte einen Rückspiegel! Und hat gegähnt!", "Die Schnecke hat jetzt Streifen auf dem Haus. Wegen dir."],
+		["Das war eine Rennschnecke.", "Sie hatte einen Rückspiegel! Und hat gegähnt!", "Die Schnecke hat jetzt Streifen auf dem Haus. Wegen dir.", "_schnecke"],
 		["Und du standest nur herum.", "Zuschauen ist auch Sport! Ich habe Muskelkater in den Augen!", "Meine Augen sind wieder fit. Los, blamier dich noch einmal!"]]},
 	"kuss": {"f": "Der Frosch da drüben behauptet, er ist ein Prinz. Küsst du ihn, %s?", "a": [
 		["Bäh, nein!", "Er hat es gehört. Er quakt jetzt traurig. In Moll.", "Der Frosch hat jetzt einen Fanclub gegen dich. Zwölf Mitglieder."],
-		["Nur auf die Wange.", "Frösche haben keine ... oh. OH. Er ist rot geworden!", "Der Frosch schreibt dir Gedichte. Sie reimen sich alle auf Quak."],
+		["Nur auf die Wange.", "Frösche haben keine ... oh. OH. Er ist rot geworden!", "Der Frosch schreibt dir Gedichte. Sie reimen sich alle auf Quak.", "_wange"],
 		["Du zuerst.", "Hab ich schon! Jetzt habe ich Warzen und er hat Angst!", "Meine Warzen sind weg! Der Frosch leider auch."]]},
 	"chef": {"f": "Wer hat dich eigentlich zum Chef gemacht, %s?", "a": [
-		["Ich mich.", "So einfach geht das? Dann bin ich ab jetzt König!", "Verneige dich! Ich bin seit gestern König. Du hast es mir beigebracht!"],
+		["Ich mich.", "So einfach geht das? Dann bin ich ab jetzt König!", "Verneige dich! Ich bin seit gestern König. Du hast es mir beigebracht!", "_koenig"],
 		["Die Axt.", "Die Axt habe ich nicht gewählt! Ich war für den Eimer!", "Der Eimer tritt nächstes Jahr wieder an. Zieh dich warm an."],
 		["Niemand. Psst.", "ALLE HERHÖREN! DAS IST GAR KEIN ECHTER CHEF!", "Hallo, falscher Chef! Keine Angst, ich sag es keinem mehr. Alle wissen es schon."]]},
 	"suppe": {"f": "In meiner Suppe war ein Schuh, %s. Vermisst du einen?", "a": [
