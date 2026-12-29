@@ -4742,7 +4742,7 @@ func _build_camp() -> void:
 	_campfire(FIRE_POS, camp)
 	for a in 4:
 		var l := MeshInstance3D.new()
-		l.mesh = FEUERSTELLE.sitzstamm(zonen.blick_stoff)
+		l.mesh = FEUERSTELLE.sitzstamm()
 		l.position = FIRE_POS + Vector3(cos(a * PI / 2) * 2.3, 0, sin(a * PI / 2) * 2.3)
 		l.rotation.y = PI / 2 - a * PI / 2  # quer zum Feuer, davor sitzt man (_hw_seat)
 		camp.add_child(l)
@@ -4820,7 +4820,7 @@ func _campfire(pos: Vector3, parent: Node) -> void:
 	f.position = pos
 	parent.add_child(f)
 	var herd := MeshInstance3D.new()
-	herd.mesh = FEUERSTELLE.herd(zonen.blick_stoff)
+	herd.mesh = FEUERSTELLE.herd()
 	f.add_child(herd)
 	if DisplayServer.get_name() != "headless":  # v30: echte Flammen, Funken und Rauch
 		var zungen := Rauch.flammen(14, 1.15, 0.26)
