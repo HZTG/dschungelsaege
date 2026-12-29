@@ -85,6 +85,7 @@ func schuetteln() -> void:
 		key = juke.start_ms
 		gut = 0
 		reihe = 0
+	fk.bandduell.weg_damit()
 	schwung = 1.0
 	seite = -seite
 	var puls: float = juke.puls() - (juke.jetzt() - b.meine_zeit()) / maxf(1.0, juke.beat_ms)

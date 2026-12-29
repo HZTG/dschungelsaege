@@ -118,16 +118,21 @@ func _draw() -> void:
 		_punkte(l, g, 110.0 if b.main.mobile else 18.0)
 		b.fk.banddschungel.karte(self, 110.0 if b.main.mobile else 18.0, 232.0)
 	_band(g)
+	b.fk.bandduell.malen(self, g)   # Runde 219
 	if ruf_t > 0.0:
 		var c: Color = RUF[ruf_i]
 		c.a = minf(1.0, ruf_t * 4.0)
 		_text(tr(ruf), Vector2(g.x * 0.5, g.y * 0.6 - (0.6 - minf(ruf_t, 0.6)) * 40.0), 40 if ruf.length() < 12 else 27, c, true)
-	if l and b.ueb == null and (b.fk.bandshow.ansagen(self, g) or b.frei.malen(self, g)):
+	if l and b.ueb == null and (b.fk.bandzugabe.rufen(self, g) or b.fk.bandshow.ansagen(self, g) or b.frei.malen(self, g)):
 		pass
 	elif gross_t > 0.0 and karte.has("mal"):
 		_text(tr(gross) % karte.mal, Vector2(g.x * 0.5, g.y * 0.2), 36, Color(GOLD, minf(1.0, gross_t * 3.0)), true)
 	var wahl: Node = b.fk.bandwahl
 	var unten := g.y * 0.24
+	if b.fk.bandsprung.rufen(self, g):   # Runde 219: solange einer ins Publikum springt, sieht man nur ihn
+		return
+	b.fk.bandzettel.hinweis(self, g)
+	b.fk.bandsprung.hinweis(self, g)
 	if karte_t > 0.0 and karte.has("titel"):
 		unten = _karte(g)
 	elif b.fk.bandmehr.frage.malen(self, g):
@@ -185,12 +190,12 @@ func _band(g: Vector2) -> void:
 		summe += p
 		var nm: String = b.main.SPRACHE.verdecken(b.main._pname(s))
 		var breit: float = b.main.font_bold.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		_text(nm, Vector2(x + 24, y + 28), mini(18, int(18.0 * 142.0 / maxf(1.0, breit))), CREME if b.fk.bandkampf.modus == 0 else b.fk.bandkampf.farbe(int(b.wer[s][1])))  # lange Namen kleiner statt abgeschnitten
+		_text(nm, Vector2(x + 24, y + 28), mini(18, int(18.0 * 142.0 / maxf(1.0, breit))), CREME if b.fk.bandkampf.modus != b.fk.bandkampf.GEGEN else b.fk.bandkampf.farbe(int(b.wer[s][1])))  # lange Namen kleiner statt abgeschnitten
 		_text(b.punkte_text(p), Vector2(x + 172, y + 28), 18, GOLD)
 		y += 27.0
 	b.zauber.malen(self, x, 116.0 + b.wer.size() * 27, 278.0)
 	var kampf: Node = b.fk.bandkampf
-	_text(tr("Eure Band: %s") % b.punkte_text(summe) if kampf.modus == kampf.ZUSAMMEN else tr("Gegeneinander!"), Vector2(x + 24, 46), 20, GOLD)
+	_text(tr("Eure Band: %s") % b.punkte_text(summe) if kampf.modus != kampf.GEGEN else tr("Gegeneinander!"), Vector2(x + 24, 46), 20, GOLD)
 	kampf.malen(self, x, 224.0 + b.wer.size() * 27, 278.0)
 
 

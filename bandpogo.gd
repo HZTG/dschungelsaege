@@ -14,6 +14,7 @@ const PC := 72
 const HANDY := 38
 const WILD_SERIE := 50          # ab dieser Serie an einer harten Stelle rasten alle aus
 const SOCKEN := 16
+const BANNER := Vector3(1.4, 0, 6.6)   # das Tuch mit dem Namen der Band
 
 static var netz_da := {}
 
@@ -34,8 +35,12 @@ var schuettel := 0.0            # bandhaare.gd: so sehr wird gerade geschüttelt
 var ausgerastet := -1           # start_ms vom Lied, in dem das Publikum schon ausgerastet ist
 var fest_t := 0.0               # so lange rastet es von selbst aus (Zugabe, Rad)
 var pogo_war := false
+var tuch: MeshInstance3D        # das Banner (bandduell.gd steckt Federn dran)
+var duell := 0.0
 var neigung := 0.0              # Band-Duell: -1 links, 1 rechts
 var laut_t := 0.0
+var einzeln: Array = []         # [Menge, Nummer, Ort, Zufallsfarbe, gerade weg]
+var platz_t := 0.0
 
 
 # ---------------------------------------------------------------- Modelle
@@ -100,6 +105,9 @@ static func tier(art: String) -> ArrayMesh:
 			for x in [-1.0, 1.0]:
 				b.kugel(m + Vector3(x * g * 0.6, g * 0.85, g * 0.2), g * 0.24, _ab(BK.f("7d4d28"), 0.5), 5, 3)
 			b.loft([BK.ring(m + Vector3(0, g * 0.78, 0.02), g * 1.0, 8), BK.ring(m + Vector3(0, g * 0.86, 0.02), g * 0.98, 8), BK.ring(m + Vector3(0, g * 1.5, 0.05), g * 0.5, 8)], _ab(BK.f("f2b233"), 0.5))   # Hut
+	var kohl := Color(BK.f("7fc05a"), 0.45)   # liegt auf dem Kopf, bis der Vertrag vom Manager gilt (bandmanager.gd)
+	b.kugel(m + Vector3(0, g * 1.15, 0), g * 1.05, kohl, 7, 3, Vector3(1, 0.72, 1))
+	b.kugel(m + Vector3(0, g * 1.75, 0), g * 0.4, BK.hell(kohl, 1.25), 5, 3)
 	for x in [-1.0, 1.0]:   # Arme, in Ruhe nach unten
 		var o := Vector3(x * dick * 0.92, schulter, 0)
 		b.rohr([o, o + Vector3(x * 0.09, -0.17, 0), o + Vector3(x * 0.1, -0.34, 0)], [0.075, 0.065, 0.05] if art != "Pinguin" else [0.09, 0.1, 0.03], 5, _ab(fell, 0.75))
@@ -194,9 +202,12 @@ func _hinstellen() -> void:
 			var m := b.get_center()
 			if b.end.y > 0.25 and b.position.y < 1.8:
 				dinge.append(Vector3(m.x, minf(maxf(b.size.x, b.size.z) * 0.5, 2.5), m.z))
+	if fk.bandduell.an():
+		dinge.append(fk.bandduell.PLATZ_VOEGEL * Vector3(1, 0, 1) + Vector3(0, 2.4, 0))
+	dinge.append_array([BANNER + Vector3(0, 0.2, -1.6), BANNER + Vector3(0, 0.2, 1.6)])
 	for a in fk.bandshow.BUEHNE.AFFEN + fk.bandshow.BUEHNE.BOXEN:
 		dinge.append(Vector3(a.x, 1.1, a.z))
-	plaetze = platz_liste(bahnen, dinge, inv * fk.bandheld.cam.global_position, HANDY if main.mobile else PC)
+	plaetze = platz_liste(bahnen, dinge, inv * fk.bandheld.cam.global_position, (HANDY if main.mobile else PC) + fk.bandgross.stufe() * (2 if main.mobile else 4))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var je := []
@@ -204,20 +215,39 @@ func _hinstellen() -> void:
 		je.append([])
 	for i in plaetze.size():
 		je[i % ARTEN.size()].append([plaetze[i], float(i) / maxf(1.0, plaetze.size())])
+	einzeln = []
 	for a in ARTEN.size():
 		var mm: MultiMesh = mengen[a]
 		mm.instance_count = je[a].size()
+		var art: String = "Huhn" if fk.bandmanager.gilt() == fk.bandmanager.HUEHNER else ARTEN[a]
+		mm.mesh = tier(art)
+		stoffe[a].set_shader_parameter("schulter", MASSE[art][0])
+		stoffe[a].set_shader_parameter("hals", MASSE[art][1])
 		for i in je[a].size():
 			var p: Vector3 = je[a][i][0]
 			var hin := atan2(-(7.0 - p.x), p.z)   # zur Bühne, vorne ist -Z
 			var gr := rng.randf_range(0.95, 1.22)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, hin + rng.randf_range(-0.7, 0.7)).scaled(Vector3.ONE * gr), p))
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, hin + rng.randf_range(-0.7, 0.7) + (PI if fk.bandmanager.gilt() == fk.bandmanager.FALSCH else 0.0)).scaled(Vector3.ONE * gr * (0.5 if fk.bandmanager.gilt() == fk.bandmanager.KLEIN else 1.0)), p))
 			mm.set_instance_color(i, Color(rng.randf_range(0.85, 1.0), rng.randf_range(0.85, 1.0), rng.randf_range(0.85, 1.0)))
-			mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), signf(p.z) * absf(p.x) * 0.4, je[a][i][1]))
+			var z := Color(rng.randf(), rng.randf(), signf(p.z) * absf(p.x) * 0.4, je[a][i][1])
+			mm.set_instance_custom_data(i, z)
+			einzeln.append([mm, i, p, z, false])
 	var sm: MultiMesh = mengen[-1]
 	for i in SOCKEN:
 		var p: Vector3 = plaetze[(i * 5) % plaetze.size()] if not plaetze.is_empty() else Vector3(0, 0, 6)
 		sm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(0, 0.8, 0)))
+
+
+## Wer aus dem Camp dazukommt und tanzt, bekommt seinen Platz: das Tier dort geht so lange weg
+func _platz_machen() -> void:
+	var saal: RefCounted = fk.bandheld.ruhe.saal
+	var inv: Transform3D = saal.saal.global_transform.affine_inverse()
+	var leute: Array = (saal._leute() + main.funktionen.campmusik.taenzer.map(func(f): return f.n)).filter(func(n): return is_instance_valid(n) and n.is_inside_tree()).map(func(n): return inv * n.global_position)
+	for e in einzeln:
+		var weg_: bool = leute.any(func(o): return Vector2(o.x - e[2].x, o.z - e[2].z).length() < 0.85)
+		if weg_ != e[4]:
+			e[4] = weg_
+			e[0].set_instance_custom_data(e[1], Color(e[3].r, e[3].g, e[3].b, 9.0) if weg_ else e[3])
 
 
 func _bauen() -> void:
@@ -238,6 +268,7 @@ func _bauen() -> void:
 	for i in SOCKEN:
 		mengen[-1].set_instance_color(i, Color.from_hsv(i * 0.37, 0.35, 1.0))
 		mengen[-1].set_instance_custom_data(i, Color(fmod(i * 0.618, 1.0), fmod(i * 0.41, 1.0), float(i % 3 - 1), 0))
+	_banner(saal.BIT)
 	rad = MeshInstance3D.new()
 	rad.mesh = fahrrad()
 	rad.material_override = fk.bandshow.BUEHNE.stoff(0)
@@ -245,6 +276,26 @@ func _bauen() -> void:
 	rad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rad.visible = false
 	wurzel.add_child(rad)
+
+
+## Ein Tuch an zwei Stangen, darauf steht der Name der Band
+func _banner(ebene: int) -> void:
+	var b := BK.new(3)
+	for z in [-1.6, 1.6]:
+		b.rohr([Vector3(0, 0, z), Vector3(0, 3.35, z)], [0.05, 0.045], 5, BK.f("8a5a34"))
+	for i in 8:   # leicht gewellt
+		b.kiste(Vector3(0.05 * sin(i * 1.4), 2.75, -1.4 + i * 0.4), Vector3(0.05, 0.92, 0.42), BK.f("f3e3bd" if i % 2 == 0 else "ecd8a8"), Vector3(0, 0.06 * sin(i * 2.0), 0.02 * sin(i)))
+	var mi := MeshInstance3D.new()
+	mi.mesh = b.mesh("Banner", fk.bandshow.BUEHNE.stoff(0))
+	mi.layers = ebene
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = BANNER
+	mi.rotation.y = 0.35
+	wurzel.add_child(mi)
+	tuch = mi
+	var l: Label3D = fk.schild(mi, "", Vector3(-0.1, 2.75, 0), 84, Color(0.66, 0.16, 0.12), -PI / 2.0)
+	l.layers = ebene
+	fk.bandname.schild(l, 2.9)
 
 
 func _menge(netz: Mesh, n: int, stoff: Material, ebene: int) -> MultiMesh:
@@ -324,10 +375,15 @@ func _process(delta: float) -> void:
 	if wurzel == null:
 		_bauen()
 	var juke = main.juke
-	if key != hash([b.wer.values().map(func(w): return w[1]), juke.start_ms]):   # neues Lied oder neuer Mitspieler: Platz machen
-		key = hash([b.wer.values().map(func(w): return w[1]), juke.start_ms])
+	var lage := hash([b.wer.values().map(func(w): return w[1]), juke.start_ms, fk.bandduell.an(), fk.bandmanager.gilt()])
+	if key != lage:   # neues Lied, neuer Mitspieler, Duell oder Vertrag: neu hinstellen
+		key = lage
 		stellen = harte(juke.lied, main.bandspiel.hart.an) if not juke.lied.is_empty() else []
 		_hinstellen()
+	platz_t -= delta
+	if platz_t <= 0.0:
+		platz_t = 0.4
+		_platz_machen()
 	var serie: int = fk.bandshow._serie()
 	var laeuft: bool = juke.playing and fk.bandshow.dabei()
 	var t: float = b.zeit()
@@ -348,14 +404,21 @@ func _process(delta: float) -> void:
 	voll = move_toward(voll, 1.05 if serie >= 25 or tobt else 0.45 + serie * 0.024, delta * 0.3)
 	schuettel = move_toward(schuettel, 0.0, delta * 1.2)
 	takt = juke.puls() if juke.playing else takt + delta * 1.6
+	duell = move_toward(duell, neigung, delta * 0.8)
+	var v: int = fk.bandmanager.gilt()
+	if v == fk.bandmanager.RAD and rad_t <= 0.0:
+		rad_los()
 	for m in stoffe:
+		m.set_shader_parameter("kohl", 1.0 if v == fk.bandmanager.KOHL else 0.0)
+		m.set_shader_parameter("mond", 1.0 if v == fk.bandmanager.MOND else 0.0)
 		m.set_shader_parameter("takt", fmod(takt, 4096.0))
 		m.set_shader_parameter("wild", wild)
 		m.set_shader_parameter("pogo", pogo)
 		m.set_shader_parameter("voll", voll)
+		m.set_shader_parameter("duell", duell)
 		m.set_shader_parameter("mitte", schuettel)
 	socken.set_shader_parameter("zeit", fmod(Time.get_ticks_msec() * 0.001, 600.0))
-	socken.set_shader_parameter("an", 1.0 if tobt else 0.0)
+	socken.set_shader_parameter("an", 1.0 if tobt or v == fk.bandmanager.SOCKEN else 0.0)
 	if pogo > 0.3:
 		_krach(delta)
 	_rad(delta)
@@ -402,7 +465,7 @@ func selbsttest() -> Array:
 	for a in ARTEN:
 		var m := tier(a)
 		var g := m.get_aabb()
-		if m.get_faces().size() / 3 > 700 or g.size.y < 0.8 or g.size.y > 1.6 or g.position.y < -0.02:
+		if m.get_faces().size() / 3 > 780 or g.size.y < 0.8 or g.size.y > 1.75 or g.position.y < -0.02:
 			f.append("bandpogo: %s passt nicht (%d Dreiecke, %s)" % [a, m.get_faces().size() / 3, g])
 	var auge := Vector3(-8.85, 2.1, 0)
 	for n in [1, 3, 5]:
@@ -432,7 +495,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	if OS.has_environment("BANDTEST"):
-		for m in ["bandpogo", "bandhaare", "bandkleid", "bandname", "bandzugabe", "bandzettel", "bandaxt", "bandsprung", "bandkampf", "bandmanager", "bandgross"]:
+		for m in ["bandpogo", "bandhaare", "bandkleid", "bandnieten", "bandname", "bandzugabe", "bandzettel", "bandaxt", "bandsprung", "bandkampf", "bandmanager", "bandgross", "bandduell", "bandwahl"]:
 			if m in fk:
 				print("BANDTEST ", m, " ", fk.get(m).selbsttest())
 	var b: Node = fk.bandheld

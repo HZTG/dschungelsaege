@@ -10,6 +10,8 @@ uniform float mitte = 0.0;    // Haare schütteln: der Kopf geht mit
 uniform float voll = 1.0;     // so viele sind schon da
 uniform float schulter = 0.6; // Höhe der Schulter
 uniform float hals = 0.75;    // Höhe vom Hals
+uniform float kohl = 0.0;     // Vertrag vom Manager: Kohlköpfe
+uniform float mond = 0.0;     // Vertrag vom Manager: alle fallen langsam
 uniform float duell = 0.0;    // Band-Duell: lehnt sich zur besseren Seite
 varying vec3 lp;
 
@@ -27,6 +29,7 @@ void vertex() {
 		VERTEX.y = schulter + p.x * cos(w) + p.y * sin(w);
 		VERTEX.z = p.x * sin(w) + p.y * cos(w);
 	}
+	if (a > 0.42 && a < 0.48 && kohl < 0.5) VERTEX = vec3(0.0, hals, 0.0);
 	if (a > 0.4 && a < 0.6) {   // Kopf nickt
 		float w = (0.12 + 0.5 * wild + 0.5 * mitte) * (1.0 - schlag) * temp;
 		vec2 p = vec2(VERTEX.y - hals, VERTEX.z);
@@ -34,6 +37,7 @@ void vertex() {
 		VERTEX.z = -p.x * sin(w) + p.y * cos(w);
 	}
 	float hoch = schlag * (0.05 + 0.3 * wild * temp) + pogo * 0.3 * abs(sin(takt * 4.1 + z * 31.0));
+	hoch = mix(hoch, 1.3 * abs(sin((takt * 0.25 + z) * PI)), mond);
 	float kipp = 0.08 * wild * sin(takt * PI * 0.5 + INSTANCE_CUSTOM.z) + pogo * 0.38 * sin(takt * 3.3 + z * 23.0);
 	VERTEX.xy = mat2(vec2(cos(kipp), sin(kipp)), vec2(-sin(kipp), cos(kipp))) * VERTEX.xy;
 	float dreh = pogo * 1.9 * sin(takt * 1.3 + z * 17.0);

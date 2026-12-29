@@ -130,8 +130,11 @@ func _liste(wo: String) -> Array:
 					for i in 3:
 						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
 						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
-					if main.funktionen.bandwahl.zu_zweit():
-						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
+					l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.um_text(), "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
+				if main.funktionen.bandzettel.da():   # Runde 219
+					l.append(_k("zettel", "ru", Vector2(-112, -262), 60, "Spielen wir!", "f_brief", {"tu": main.funktionen.bandzettel.druecken, "kachel": Vector2(190, 104), "hell": true}))
+				if main.funktionen.bandsprung.da():
+					l.append(_k("sprung", "lu", Vector2(112, -262), 60, "Ins Publikum springen", "kn_springen", {"tu": main.funktionen.bandsprung.druecken, "kachel": Vector2(190, 104), "hell": true}))
 				return l
 			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():

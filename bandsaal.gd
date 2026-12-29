@@ -224,10 +224,10 @@ func _steht(g: GeometryInstance3D) -> bool:
 
 
 func gehoert(g: GeometryInstance3D) -> bool:
-	if not g.is_inside_tree() or g.layers & ~BIT & ~(1 << (main.funktionen.SPRECH_EBENE - 1)) == 0:
-		return false   # Sprechblasen bleiben draußen
 	if g.has_meta("im_saal"):   # Runde 219: eigene Haare, Sprung ins Publikum
 		return true
+	if not g.is_inside_tree() or g.layers & ~BIT & ~(1 << (main.funktionen.SPRECH_EBENE - 1)) == 0:
+		return false   # Sprechblasen bleiben draußen
 	if bogen != null and bogen.is_ancestor_of(g) or _bahn(g):
 		return true
 	if draussen.has(g) or main.local_player and main.local_player.is_ancestor_of(g):
