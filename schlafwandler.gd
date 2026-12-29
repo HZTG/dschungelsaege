@@ -327,7 +327,7 @@ func passiert(was: String, d: Array) -> void:
 			ton("raschel", d[0], -4.0)
 		"quak":
 			ton("quak", st.quak[int(d[0])], 1.0)
-			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["QUAK! Schöne Nacht heute!", "QUAAAK! Ist der tot?", "Quak! Wohin des Weges?"].pick_random(), 2.2)
+			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["QUAK! Schöne Nacht heute!", "QUAAAK! Läuft der immer so?", "Quak! Wohin des Weges?"].pick_random(), 2.2)
 		"still":
 			ton("pusten", st.quak[int(d[0])], 0.0)
 			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["Oh. Quak. Entschuldigung.", "(quak)", "Ist ja gut. Ich flüstere."].pick_random())

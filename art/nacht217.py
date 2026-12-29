@@ -202,6 +202,9 @@ n = neu(68); lofti(n, ((0, .22), (.1, .23), (.2, .15), (.24, .03)), 9, GOLD); lo
 print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()), len(out))
 if len(sys.argv) < 2:
     raus(os.path.join(D, "..", "models", "nacht217.glb"), list(out.values()))
+elif sys.argv[1] == "--bilder":                                                # Bildchen für die Entdecker-Wand
+    for nm, teile in {"nacht_schlaf": ["Zipfel"], "nacht_geist": ["Geist", "GeistAugen", "GeistMund"], "nacht_polar": ["PoMelone"], "nacht_party": ["DjBox"], "nacht_mond": ["MondBirne"]}.items():
+        render_icon(os.path.join(D, "..", "icons", nm + ".png"), [out[t] for t in teile], 96, cam_dir=(.5, 1.6, .6))
 else:
     namen = list(out)
     for s in range(0, len(namen), 12):
