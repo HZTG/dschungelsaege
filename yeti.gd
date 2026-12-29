@@ -31,7 +31,7 @@ var faden_fuer := Vector2i.ZERO
 func _init() -> void:
 	glb = "res://models/kuller216.glb"
 	_fern("yeti", 3, 4.4, "Der Yeti mit dem kalten Fuß", "Lumi: Brrr, hörst du das Zähneklappern? Da friert jemand, der ziemlich groß sein muss.")
-	bild_name = "sz_yeti"
+	eigen_bild = "sz_yeti"
 
 
 ## Ist in Zone 3 kein Platz, wohnt er in der nächsten

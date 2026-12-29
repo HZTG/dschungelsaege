@@ -133,6 +133,8 @@ func wo(p: Vector3) -> String:
 		return "hoehle"
 	if main.funktionen and main.funktionen.kullertal.innen(p):
 		return "tal"
+	if p.x > 3900.0 and p.z < -2600.0:  # Update 216: die drei kleinen Höhlen (fern_loch.gd)
+		return "raum"
 	if main.cave_of(p) >= 0:
 		return "grotte" if p.z > main.minen2.GROTTE_Z - 50.0 else "mine"
 	return "inseln" if p.z < main.DOCK_END.z + 25.0 and p.z > main.INSELN[2].pos.z - 60.0 and absf(p.x) < 200.0 else ""
@@ -287,6 +289,9 @@ func _malen() -> void:
 				var q: Vector2 = auf.call(k[0])
 				if q.distance_to(c) + k[1] * sc < rin:
 					karte.draw_circle(q, k[1] * sc, k[2])
+		"raum":
+			var q: Vector2 = auf.call(Vector3(4000.0, 0, -2700.0 - 60.0 * roundf((-2700.0 - pos.z) / 60.0)))
+			karte.draw_circle(q, minf(9.0 * sc, rin * 0.8), Color(0.5, 0.38, 0.27))
 		"inseln":
 			_inseln(auf, c, rin, sc)
 	if auf_see and wi.hier(pos):

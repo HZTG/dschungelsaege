@@ -949,6 +949,10 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
+			var wv: Node = load("res://wald216_zweit.gd").new()
+			wv.main = self
+			add_child(wv)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -3399,6 +3403,12 @@ func tree_teile(i: int) -> Array:
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
 	var dmg := clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
+	if funktionen and funktionen.stumpf and funktionen.stumpf.wachs.has(i):  # Update 216: er wächst gerade
+		var g: float = funktionen.stumpf.gross(i)
+		r *= g
+		h *= g
+		cr *= g
+		hoch *= g
 	return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0)), cols[0], Color(b[1] / 16.0, hg.kerbe(i), dmg, b[4])],
 		[b[2], Transform3D(rot * Basis.from_scale(Vector3(cr * k[0], hoch, cr * k[0])), p + Vector3(0, h * k[2], 0)), cols[1], Color(b[3] / 8.0, b[5], b[6], b[7])]]
 
@@ -7376,6 +7386,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	_damage_tree(sender, idx, dmg, p.global_position)
 	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
 	funktionen.hackwunder.schlag(sender, idx)
+	funktionen.tagesbaum.schlag(sender, idx)  # Update 216
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -7606,6 +7617,8 @@ func regrow(idx: int) -> void:
 	t_state[idx] = 0
 	t_hp[idx] = tree_max_hp(idx)
 	_set_tree_visual(idx)
+	if funktionen:
+		funktionen.stumpf.wachse(idx)  # Update 216: man sieht ihn wachsen
 
 
 ## Fuer Neue: welche Baeume schon weg oder angehauen sind
@@ -18293,7 +18306,7 @@ func req_schrein_up() -> void:
 ## Schatzkarte: zeigt dem Spieler den naechsten vollen Tempel oder Spezialbaum
 func _use_map(peer: int) -> void:
 	var p := _player(peer)
-	if p == null:
+	if p == null or funktionen.schatzkarte.neu(peer):  # Update 216: richtiger Schatz mit Kreuz, sonst wie früher
 		return
 	var pp: Vector3 = p.global_position
 	var best := Vector3.INF
