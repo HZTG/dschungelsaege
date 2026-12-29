@@ -1,0 +1,180 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 16673
+Welt gebaut in 32677 ms
+LEUTEZWEI Host ok   fern_reise hat einen Platz
+LEUTEZWEI Host ok   fern_zoll hat einen Platz
+LEUTEZWEI Host ok   fern_fahrschule hat einen Platz
+LEUTEZWEI Host ok   fern_mucki hat einen Platz
+LEUTEZWEI Host ok   fern_rutsche hat einen Platz
+LEUTEZWEI Host ok   fern_stuehle hat einen Platz
+LEUTEZWEI Host ok   fern_kahn hat einen Platz
+LEUTEZWEI Host ok   fern_duft hat einen Platz
+LEUTEZWEI Host ok   fern_klavier hat einen Platz
+LEUTEZWEI Host ok   fern_freibad hat einen Platz
+LEUTEZWEI Host ok   fern_schwinger hat einen Platz
+LEUTEZWEI Host ok   fern_gipfel hat einen Platz
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 17338
+Welt gebaut in 34214 ms
+LEUTEZWEI Gast ok   Gast kennt die Plätze
+LEUTEZWEI Host ok   Gast ist da
+LEUTEZWEI Gast ok   die Uhren gehen gleich
+LEUTEZWEI Gast ok   Schritt fern_reise
+LEUTEZWEI Gast ok   fern_reise steht beim Gast
+LEUTEZWEI Gast ok   fern_reise am selben Platz
+LEUTEZWEI Host ok   fern_reise: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_reise: ["foto"]
+LEUTEZWEI Gast ok   Schritt fern_zoll
+LEUTEZWEI Gast ok   fern_zoll steht beim Gast
+LEUTEZWEI Gast ok   fern_zoll am selben Platz
+LEUTEZWEI Host ok   fern_zoll: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_zoll: ["kontrolle"]
+LEUTEZWEI Gast ok   Schritt fern_fahrschule
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_fahrschule steht beim Gast
+LEUTEZWEI Gast ok   fern_fahrschule am selben Platz
+LEUTEZWEI Host ok   fern_fahrschule: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_fahrschule: ["fahrt"]
+LEUTEZWEI Gast ok   Schritt fern_mucki
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_mucki steht beim Gast
+LEUTEZWEI Gast ok   fern_mucki am selben Platz
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   Gast sieht fern_mucki: ["zug", "flitsch"]
+LEUTEZWEI Host ok   fern_mucki: Gast hat mitgemacht
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   Schritt fern_rutsche
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_rutsche steht beim Gast
+LEUTEZWEI Gast ok   fern_rutsche am selben Platz
+LEUTEZWEI Gast ok   Gast sieht fern_rutsche: ["rutsch", "noten"]
+LEUTEZWEI Host ok   fern_rutsche: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Schritt fern_stuehle
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_stuehle steht beim Gast
+LEUTEZWEI Gast ok   fern_stuehle am selben Platz
+LEUTEZWEI Host ok   fern_stuehle: Gast ist dabei
+LEUTEZWEI Gast ok   Gast sieht fern_stuehle: ["sammeln"]
+LEUTEZWEI Gast ok   Schritt fern_kahn
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_kahn steht beim Gast
+LEUTEZWEI Gast ok   fern_kahn am selben Platz
+LEUTEZWEI Host ok   fern_kahn: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_kahn: ["wach"]
+LEUTEZWEI Gast ok   Schritt fern_duft
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_duft steht beim Gast
+LEUTEZWEI Gast ok   fern_duft am selben Platz
+LEUTEZWEI Host ok   fern_duft: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_duft: ["sprueh"]
+LEUTEZWEI Gast ok   Schritt fern_klavier
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_klavier steht beim Gast
+LEUTEZWEI Gast ok   fern_klavier am selben Platz
+LEUTEZWEI Host ok   fern_klavier: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_klavier: ["ab"]
+LEUTEZWEI Gast ok   Schritt fern_freibad
+LEUTEZWEI Gast ok   fern_freibad steht beim Gast
+LEUTEZWEI Gast ok   fern_freibad am selben Platz
+LEUTEZWEI Host ok   fern_freibad: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_freibad: ["welle"]
+LEUTEZWEI Host ok   freibad wieder frei
+LEUTEZWEI Host ok   freibad: zu zweit eine Welle über 1,80 m
+LEUTEZWEI Gast ok   Schritt fern_schwinger
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+LEUTEZWEI Gast ok   fern_schwinger steht beim Gast
+LEUTEZWEI Gast ok   fern_schwinger am selben Platz
+LEUTEZWEI Host ok   fern_schwinger: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_schwinger: ["flug"]
+LEUTEZWEI Gast ok   Schritt fern_gipfel
+LEUTEZWEI Gast ok   fern_gipfel steht beim Gast
+LEUTEZWEI Gast ok   fern_gipfel am selben Platz
+LEUTEZWEI Host ok   fern_gipfel: Gast hat mitgemacht
+LEUTEZWEI Gast ok   Gast sieht fern_gipfel: ["oben"]
+LEUTEZWEI Gast ok   Schritt ende
+LEUTEZWEI Gast ok   Gast hat denselben Stand { "reise": { "r": 1, "e": 1, "n": 1 }, "zoll": { "r": 1, "e": 1, "n": 1 }, "fahrschule": { "r": 1, "e": 1, "v": 1 }, "mucki": { "r": 1, "e": 1, "n": 1, "k": 13 }, "rutsche": { "r": 1, "e": 1, "n": 1, "k": 11 }, "stuehle": { "r": 1, "e": 1, "n": 1 }, "kahn": { "r": 1, "e": 1, "n": 1 }, "duft": { "r": 1, "e": 1, "n": 1 }, "klavier": { "r": 1, "e": 1, "s": 0, "n": 1 }, "freibad": { "r": 1, "e": 1, "n": 2, "k": 200 }, "schwinger": { "r": 1, "e": 1, "n": 1, "s": 1, "k": 1 }, "gipfel": { "r": 1, "e": 1, "s": 0, "n": 1 } }
+LEUTEZWEI Host ok   Gast ist fertig
+LEUTEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=155
