@@ -1,1 +1,1 @@
-[{"name":"axt","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=sternbilder,riesenei"}]
+[{"name":"stern","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=sternbilder"}]
