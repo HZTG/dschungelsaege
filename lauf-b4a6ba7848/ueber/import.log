@@ -2237,11 +2237,10 @@ reimport: begin: (Re)Importing Assets steps: 14
 	reimport: step 13: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: sm_affe.png
-	reimport: step 1: sm_flamingo.png
-	reimport: step 2: sm_hai.png
 	reimport: step 3: sm_huhn.png
+	reimport: step 4: sm_igel.png
+	reimport: step 5: sm_kaktus.png
 	reimport: step 6: sm_klo.png
-	reimport: step 7: sm_kuerbis.png
 	reimport: step 8: sm_kugel.png
 	reimport: step 9: sm_mond.png
 	reimport: step 10: sm_opa.png

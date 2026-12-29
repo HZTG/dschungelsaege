@@ -1,9 +1,9 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 213
-Bäume: 223350  ms: 13588
-Welt gebaut in 24783 ms
-U109CHECK STAT 1181 Teile, 0 Wegstücke, 12 Kandidaten
+Bäume: 223350  ms: 11252
+Welt gebaut in 19262 ms
+U109CHECK STAT 1178 Teile, 0 Wegstücke, 12 Kandidaten
 U109CHECK ende 0 Treffer, ohne Weg: []
 U109CHECK laternen an Wegen 90 am Platz 6
 WARNING: 1 RID of type "CanvasItem" was leaked.
@@ -16,4 +16,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=52
+FERTIG code=0 sekunden=45
