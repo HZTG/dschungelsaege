@@ -6,6 +6,7 @@ extends RefCounted
 const WF := preload("res://wegfrei.gd")
 const ABSTAND := 7.0
 const FELD := 4.0
+const KNOCHEN := [3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18]   # wie fern_skelett.gd ZONEN
 
 var main: Node
 var fk: Node
@@ -62,11 +63,12 @@ func frei(p: Vector3) -> bool:
 
 func _schritt(z: int) -> void:
 	if not _z.has(z):
-		_z[z] = {"stiefel": {}, "versteck": {}, "schwer": {}, "ding": {}, "zerhau": {}}
+		_z[z] = {"stiefel": {}, "versteck": {}, "schwer": {}, "ding": {}, "zerhau": {}, "knochen": {}}
 		_meiden[z] = _meiden_in(z)
 		var a := []
 		# [was, wie viele, Radius, wie weit neben dem Weg von, bis]
-		for w in [["stiefel", 1, 0.6, 2.8, 9.0], ["zerhau", main.TRAILS, 1.2, 3.0, 5.0], ["versteck", 3, 0.9, 3.4, 7.0], ["schwer", 2, 0.9, 13.0, 24.0], ["ding", main.TRAILS * (2 if z > 6 else 1), 0.8, 2.6, 3.8]]:
+		for w in [["stiefel", 1, 0.6, 2.8, 9.0], ["zerhau", main.TRAILS, 1.2, 3.0, 5.0], ["versteck", 3, 0.9, 3.4, 7.0], ["schwer", 2, 0.9, 13.0, 24.0], ["ding", main.TRAILS * (2 if z > 6 else 1), 0.8, 2.6, 3.8],
+				["knochen", 1 if z in KNOCHEN else 0, 0.9, 3.0, 9.0]]:  # Runde 216, zuletzt: die alten Plätze bleiben
 			for n in int(w[1]):
 				a.append(w + [n])
 		_arbeit[z] = a

@@ -5,6 +5,7 @@ extends Node
 ## Alles nur lokal: jeder Spieler bekommt dasselbe Lied und rechnet denselben Satz.
 
 const SATZ := preload("res://bandsatz.gd")
+const HART := preload("res://bandhart.gd")   # Runde 216: verzerrte Gitarre und Freunde
 const HOER := 120.0        # weiter weg hört man die anderen nicht mehr (max_distance ihrer Stimmen)
 const BILD := 60.0
 const FLOETE_AB := Vector3(0, 0.08, -0.33)  # von Tikis Schulter-Achse zur Flöte
@@ -23,12 +24,18 @@ var radio_ms := 0
 var radio_hand := 0
 var hinweis_da := false
 var gehoert := 0.0
+var hart: Node
 var _pl := {}              # wer -> nächste Stimme im Vorrat
 
 
 func _ready() -> void:
 	for k in 14:
 		hand[k] = SATZ.Hand.new()
+	hart = HART.new()
+	hart.name = "Hart"
+	hart.main = main
+	hart.juke = juke
+	add_child(hart)
 	juke.ton_an.connect(_ton)
 	juke.los_gehts.connect(_haende_anlegen)
 
@@ -83,7 +90,11 @@ func nah(r: float) -> bool:
 
 func _ton(w: int, n: int, dauer: int, m: int) -> void:
 	zahl[w] += 1
+	if hart.meins(w, m):   # kommt aus bandhart.gd, auf die Millisekunde genau
+		return
 	if main.band_pause() or not nah(HOER if w != SATZ.FRITZ else 160.0):
+		return
+	if main.funktionen and main.funktionen.bandshow.leise(w):
 		return
 	var ich: int = main.funktionen.bandheld.stimme(w) if main.funktionen else 0  # Update 184: spielt ein Mensch diese Stimme?
 	if ich == 2:
@@ -99,6 +110,8 @@ func _ton(w: int, n: int, dauer: int, m: int) -> void:
 
 ## Einen Ton dieses Musikers erklingen lassen
 func klang_von(w: int, n: int, dauer: int, m: int, lauter := 0.0) -> void:
+	if hart.sofort(w, n, dauer, m, lauter):
+		return
 	var db := anschlag(m) + lauter
 	match w:
 		SATZ.FRITZ:
@@ -226,6 +239,8 @@ func bild(delta: float) -> void:
 	for w in 7:
 		var an: bool = juke.dran(w) if juke.playing else (w in [SATZ.BONGO, SATZ.QUAKI] or not radio)
 		bereit[w] = move_toward(bereit[w], 1.0 if an and not pause and spielt(w) and main.funktionen.bandheld.stimme(w) == 0 else 0.0, delta * 3.0)
+	if hart.an:   # Runde 216: bei den harten Liedern schütteln alle die Köpfe
+		nick *= 3.2
 	_fritz(delta, nick, wiege)
 	_bongo(nick)
 	_ronny(nick, wiege)
@@ -361,7 +376,7 @@ static func probe_lied() -> PackedByteArray:
 
 
 static func selbsttest() -> Array:
-	var f := []
+	var f: Array = HART.selbsttest()
 	var roh := probe_lied()
 	var data := SATZ.lesen(roh)
 	var l := SATZ.satz(data)
