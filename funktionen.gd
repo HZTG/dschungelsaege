@@ -138,6 +138,7 @@ var bretter: Node            # Update 179: Bauplätze für Bänke, Laternen und 
 var zucht: Node              # Update 170: Zuchtgarten
 var einrichten: Node         # Update 182: Möbel frei stellen (haus.gd)
 var hausgast: Node           # Update 182: Besuch aus dem Camp
+var dackel: Node             # Runde 215: Detektei Wurst
 var hochzeit: Node           # Runde 215: Traubogen
 var stubenwerk: Node         # Runde 215: was im Haus wächst, arbeitet und klopft
 var sockenland: Node         # Runde 215: die Welt hinter dem Schrank
@@ -224,7 +225,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "ehe": "ein_hochzeitsbild", "torte215": "item_banane", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
-const SPASS := ["hochzeit", "goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
+const SPASS := ["hochzeit", "dackel", "goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
 const EINFALL := ["stubenwerk", "sockenland", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
@@ -271,7 +272,7 @@ func _ready() -> void:
 			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"],
 			["kopfhoehle", "res://kopfhoehle.gd", "KopfHoehle"],
 			["stubenwerk", "res://stubenwerk.gd", "Stubenwerk"], ["sockenland", "res://sockenland.gd", "SockenlandLogik"],
-			["hochzeit", "res://hochzeit.gd", "Hochzeit"]]:  # Update 162
+			["hochzeit", "res://hochzeit.gd", "Hochzeit"], ["dackel", "res://dackel.gd", "Dackel"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -513,6 +514,8 @@ const NEUORT_TIPPS := [
 	["konzertplakat", "Tipp: Hängen im Camp Plakate mit euren Gesichtern? Dann wartet am Konzert-Bogen ein großer Auftritt auf euch."],
 	["nachtwaechter", "Tipp: Nachtwächter Alwin steht morgens am Lagerfeuer. Er weiß genau, was in der Nacht passiert ist."],
 	["sondertag", "Tipp: Ab und zu ist Mondtag. Dann springst du dreimal so hoch, und die Stämme schweben. Verloren geht keiner."],
+	["dackel", "Tipp: Inspektor Wurst hat jeden Tag einen neuen Fall. Lauf dem Dackel hinterher, er riecht die Spuren schon."],
+	["dackel", "Tipp: Huhn Erna sagt immer das Gegenteil. Das macht sie zu einer sehr guten Zeugin."],
 	["hochzeit", "Tipp: Am Traubogen im Camp kannst du mit einem Freund heiraten. Ein Nein ist auch in Ordnung, dann bleibt ihr Freunde."],
 	["hochzeit", "Tipp: Zwei Leute aus dem Camp möchten heiraten, aber es fehlt alles. Am Traubogen steht, wobei du helfen kannst."],
 	["stubenwerk", "Tipp: Im Kleiderschrank in deinem Haus klopft es. Hör genau hin und klopf genauso oft zurück."],

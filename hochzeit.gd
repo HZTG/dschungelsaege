@@ -232,7 +232,7 @@ func _verheiraten() -> void:
 
 func _ende(gut: bool) -> void:
 	if gut:
-		main.campfest.feiern(tr("%s und %s haben geheiratet!") % [feier.a, feier.b], true)
+		fk.campfest.feiern(tr("%s und %s haben geheiratet!") % [feier.a, feier.b], true)
 		if feier.art == "camp":
 			var geld: float = main.zone_value(main.unlocked_zone) * 12.0
 			main.money += geld
@@ -444,7 +444,7 @@ func req_jahrestag() -> void:
 	gegessen = {}
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, tr("%s und %s feiern Hochzeitstag! Am Traubogen steht frische Torte. Geschenke von allen: %s Geld.") % [p.a, p.b, main.fmt(geld)])
-	main.campfest.feiern(tr("Hochzeitstag von %s und %s") % [p.a, p.b], false)
+	fk.campfest.feiern(tr("Hochzeitstag von %s und %s") % [p.a, p.b], false)
 	torte_fx.rpc()
 
 
@@ -826,6 +826,8 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	kopf("TRAUBOGEN", "Hier wird geheiratet. Mit Ringen aus Holz und einer Torte aus Bananen.")
+	main.overlay_icon.texture = main.icon_tex("torte")
+	main.overlay_icon.visible = true
 	g.reiter(body, ["Brautpaar im Camp", "Wir beide"], reiter_, func(i):
 		reiter_ = i
 		main._fill_overlay())
@@ -844,11 +846,11 @@ func _fill_camp(g: Node, body: Node) -> void:
 	g.hinweis(body, tr("%s und %s möchten heiraten. Helft alle zusammen, dann gibt es ein großes Fest!") % [KOEPFE[p[0]][0], KOEPFE[p[1]][0]])
 	var r: GridContainer = g.raster(body)
 	var hab: int = int(main.my_inv.get("banane", 0))
-	g.kachel(r, main.icon_tex("item_banane"), g.GOLD, "Bananentorte", tr("%d von %d Bananen sind im Teig.") % [int(c.ba), BANANEN], [["Bananen geben", int(c.ba) < BANANEN and hab > 0, func(): req_hilfe.rpc_id(1, "ba", 0)]] if int(c.ba) < BANANEN else [], "card" if int(c.ba) < BANANEN else "card_max")
-	g.kachel(r, main.icon_tex("st_schreinerei"), g.GOLD, "Ringe aus Holz", tr("%d von %d Bäumen. Fällt einfach irgendwo Bäume, das beste Stück wird ein Ring.") % [int(c.ho), BAEUME], [], "card" if int(c.ho) < BAEUME else "card_max")
-	g.kachel(r, main.icon_tex("ein_blumen"), g.GOLD, "Brautstrauß", tr("%d von %d Blumen. Sie wachsen auf der Wiese rund um den Traubogen.") % [bitz(int(c.bl)), BLUMEN], [], "card" if bitz(int(c.bl)) < BLUMEN else "card_max")
+	g.kachel(r, "item_banane", g.GOLD, "Bananentorte", tr("%d von %d Bananen sind im Teig.") % [int(c.ba), BANANEN], [["Bananen geben", int(c.ba) < BANANEN and hab > 0, func(): req_hilfe.rpc_id(1, "ba", 0)]] if int(c.ba) < BANANEN else [], "card" if int(c.ba) < BANANEN else "card_max")
+	g.kachel(r, "st_schreinerei", g.GOLD, "Ringe aus Holz", tr("%d von %d Bäumen. Fällt einfach irgendwo Bäume, das beste Stück wird ein Ring.") % [int(c.ho), BAEUME], [], "card" if int(c.ho) < BAEUME else "card_max")
+	g.kachel(r, "ein_blumen", g.GOLD, "Brautstrauß", tr("%d von %d Blumen. Sie wachsen auf der Wiese rund um den Traubogen.") % [bitz(int(c.bl)), BLUMEN], [], "card" if bitz(int(c.bl)) < BLUMEN else "card_max")
 	var fehlt := range(EINLADUNG.size()).filter(func(i): return int(c.ga) >> i & 1 == 0).map(func(i): return tr(EINLADUNG[i][1]))
-	g.kachel(r, main.icon_tex("f_brief"), g.GOLD, "Einladungen", tr("Geht hin und ladet ein: %s.") % ", ".join(fehlt) if not fehlt.is_empty() else tr("Alle kommen! Einer kommt sogar mit Hut."), [], "card" if not fehlt.is_empty() else "card_max")
+	g.kachel(r, "f_brief", g.GOLD, "Einladungen", tr("Geht hin und ladet ein: %s.") % ", ".join(fehlt) if not fehlt.is_empty() else tr("Alle kommen! Einer kommt sogar mit Hut."), [], "card" if not fehlt.is_empty() else "card_max")
 	g.knopf(body, "Die Hochzeit beginnt!", alles_da(c), func():
 		main.open_overlay("")
 		req_feiern.rpc_id(1))
@@ -862,9 +864,9 @@ func _fill_wir(g: Node, body: Node) -> void:
 		var da := _peer(er) != 0
 		g.hinweis(body, tr("Du bist mit %s verheiratet, seit %d Camp-Tagen. Seid ihr nah beieinander, lauft ihr beide etwas schneller.") % [er, tag() - int(p.tag)])
 		var r: GridContainer = g.raster(body)
-		g.kachel(r, main.icon_tex("f_brief"), g.GOLD, "Ein Herz schicken", tr("Kommt an, egal wo %s gerade sägt.") % er, [["Abschicken", da, func(): req_herz.rpc_id(1)]], "card")
+		g.kachel(r, "f_brief", g.GOLD, "Ein Herz schicken", tr("Kommt an, egal wo %s gerade sägt.") % er, [["Abschicken", da, func(): req_herz.rpc_id(1)]], "card")
 		var j := jahrestag(p)
-		g.kachel(r, main.icon_tex("f_pokal"), g.GOLD, "Hochzeitstag", tr("Heute! Zeit für Torte.") if j > 0 else tr("In %d Camp-Tagen gibt es wieder Torte und Geschenke.") % (WOCHE - posmod(tag() - int(p.tag), WOCHE)), [["Feiern", j > 0, func():
+		g.kachel(r, "f_pokal", g.GOLD, "Hochzeitstag", tr("Heute! Zeit für Torte.") if j > 0 else tr("In %d Camp-Tagen gibt es wieder Torte und Geschenke.") % (WOCHE - posmod(tag() - int(p.tag), WOCHE)), [["Feiern", j > 0, func():
 			main.open_overlay("")
 			req_jahrestag.rpc_id(1)]], "card_max" if j > 0 else "card")
 		g.leiste(body, "Freundlich auseinandergehen")
@@ -886,7 +888,7 @@ func _fill_wir(g: Node, body: Node) -> void:
 	var r: GridContainer = g.raster(body)
 	for q in andere:
 		var frei := paar(str(q.player_name)).is_empty()
-		g.kachel(r, main.icon_tex("helfer0"), g.GOLD, str(q.player_name), tr("Noch zu haben.") if frei else tr("Schon verheiratet mit %s.") % partner(str(q.player_name)), [["Antrag machen", frei and not laeuft(), func():
+		g.kachel(r, "helfer0", g.GOLD, str(q.player_name), tr("Noch zu haben.") if frei else tr("Schon verheiratet mit %s.") % partner(str(q.player_name)), [["Antrag machen", frei and not laeuft(), func():
 			main.open_overlay("")
 			req_antrag.rpc_id(1, int(q.peer_id))]], "card")
 
@@ -993,6 +995,8 @@ func posen() -> void:
 	var hin := func(von: Vector3, zu: Vector3, nick := -0.08): ma._pose(node.global_transform * von, node.global_transform * zu, nick)
 	main.shot_posen.append(["hochzeit_warten", func():
 		ma.day_time = 0.45
+		while not node.visible:
+			await get_tree().create_timer(0.5).timeout
 		ma.prog["hochzeit"] = {}
 		hin.call(Vector3(1.2, 0.1, -4.8), Vector3(0, 1.3, 0.6))
 		await get_tree().create_timer(2.5).timeout])

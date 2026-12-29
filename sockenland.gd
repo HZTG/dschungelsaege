@@ -127,6 +127,10 @@ func _netz() -> ArrayMesh:
 				var c := Color(0.36, 0.25, 0.19) if oben else Color(0.62, 0.45, 0.31)
 				if tiefe > 0.0:
 					c = c.lerp(Color(0.5, 0.33, 0.42), 0.55)     # lila Lehm an den Wänden
+				elif not oben and tiefe < -1.6:                 # Flickenteppich aus verlorenen Decken
+					var fl := hash(Vector2i(i / 2, j / 2) + Vector2i(7, 3))
+					if fl % 5 != 0:
+						c = c.lerp(BUNT[fl % 9], 0.5 if (i + j) % 2 == 0 else 0.38)
 				c = Color(c.r * fleck, c.g * fleck, c.b * fleck)
 				var v := []
 				for q in 4:
@@ -179,7 +183,21 @@ func _bauen_innen() -> void:
 	for s in [[-6.6, 3.0, 0.42], [6.9, 4.4, 0.5], [2.6, -7.3, 0.36], [-2.9, -7.4, 0.42], [-1.9, 16.4, 0.3], [22.0, -6.8, 0.45], [14.6, -7.0, 0.3], [5.4, -21.4, 0.4], [-14.9, -19.0, 0.2]]:
 		_teil("Sockenberg", Vector3(s[0], 0, s[1]), s[0], s[2])
 	for s in [[-2.9, 12.8], [2.4, 16.6], [7.0, 2.6], [-7.2, 1.2], [-26.0, -1.6], [-18.0, -11.8], [22.6, -4.0], [13.4, -8.2], [-3.6, -18.0], [5.8, -18.4], [-15.2, -21.8], [9.0, -18.6], [-10.6, -2.8], [10.0, -2.0]]:
-		_teil("Leuchtpilz", Vector3(s[0], 0, s[1]), s[0], 1.0 + 0.3 * sin(s[1]))
+		var pilz := _teil("Leuchtpilz", Vector3(s[0], 0, s[1]), s[0], 1.3 + 0.4 * sin(s[1]))
+		for q in pilz.mesh.get_surface_count():
+			if str(pilz.mesh.surface_get_material(q).resource_name).begins_with("Lamp"):
+				var licht := StandardMaterial3D.new()
+				licht.albedo_color = BUNT[[7, 2, 5, 10][absi(int(s[0])) % 4]]
+				licht.emission_enabled = true
+				licht.emission = licht.albedo_color
+				licht.emission_energy_multiplier = 0.45
+				pilz.set_surface_override_material(q, licht)
+	# Wäscheleinen mit Fundsocken in den anderen Höhlen
+	for z in [[Vector3(-25.0, 2.9, -8.0), Vector3(-15.0, 2.9, -8.6)], [Vector3(14.2, 2.8, -1.8), Vector3(21.6, 2.8, -1.8)], [Vector3(-2.6, 2.6, -22.8), Vector3(5.2, 2.6, -22.8)]]:
+		_schnur(z[0], z[1])
+		for q in 6:
+			var u := (q + 0.7) / 6.4
+			_socke(z[0].lerp(z[1], u), hash(Vector2(q, z[0].x)) % PAARE, 1.5).rotation.y = u * 3.0
 	for s in [[15.4, -4.0], [18.8, -8.2], [21.2, -3.2]]:
 		var w := _teil("Kitzelwurzel", Vector3(s[0], hoehen(Vector2(s[0], s[1])).y + 0.15, s[1]), s[0])
 		w.scale = Vector3.ONE * 1.25
@@ -357,6 +375,18 @@ func _regen(i: int) -> void:
 	_sag(0, tr(REGEN[i][1]), 3.5)
 
 
+func _schnur(a: Vector3, b: Vector3) -> MeshInstance3D:
+	var seil := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(a.distance_to(b), 0.02, 0.02)
+	seil.mesh = bm
+	seil.material_override = fk.mat(Color(0.9, 0.85, 0.7))
+	seil.position = (a + b) * 0.5
+	seil.rotation.y = -atan2(b.z - a.z, b.x - a.x)
+	innen_.add_child(seil)
+	return seil
+
+
 ## Die Leine im Saal zeigt meine Paare, und meine Socke von heute liegt in ihrem Versteck
 func _leine(ich: String) -> void:
 	for n in leine:
@@ -367,14 +397,7 @@ func _leine(ich: String) -> void:
 	socke = null
 	var a := Vector3(-7.4, 2.6, 2.2)
 	var b := Vector3(7.4, 2.6, 2.2)
-	var seil := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(a.distance_to(b), 0.02, 0.02)
-	seil.mesh = bm
-	seil.material_override = fk.mat(Color(0.9, 0.85, 0.7))
-	seil.position = (a + b) * 0.5
-	innen_.add_child(seil)
-	leine.append(seil)
+	leine.append(_schnur(a, b))
 	for i in mini(anzahl(ich), PAARE):
 		for z in 2:
 			var s := _socke(a.lerp(b, (i + 0.5) / PAARE) + Vector3(-0.13 + z * 0.26, 0, 0), i)

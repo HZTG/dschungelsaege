@@ -53,6 +53,7 @@ static var FORM := {
 	"exp_wer": {"*": 0}, "runde_zeit": {"*": 0}, "geraete": {"*": [["", ""]]},
 	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}, "f": {"*": [0]}}},
 	"hochzeit": {"paare": [{"a": "", "b": "", "tag": 0, "fest": 0}], "camp": {"i": 2, "ba": 5, "bl": 63, "ga": 7, "ho": 8, "tag": 0, "n": 0}},
+	"dackel": {"tag": 0, "sp": 3, "hu": 7, "raus": 31, "gel": 1, "n": 0},
 	"stube": {"*": {"auf": 1, "tag": 0, "mt": 0, "mn": 0, "zt": 0, "zs": 5, "sk": 0, "st": 0}},
 	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
 	"beute": {"*": {"a": [{"id": 0, "m": 24, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
