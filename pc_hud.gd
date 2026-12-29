@@ -109,6 +109,18 @@ static func _lagen(m: Node) -> Dictionary:
 		"wald": func():
 			wald.call(5)
 			await warte.call(3.0),
+		"karten": func():
+			var i: int = baum.call(1)
+			m.itemkarte.leer()
+			m.itemkarte.dabei = 99.0
+			await warte.call(1.0)
+			m.itemkarte.inventar({}, {"kokos": 3, "harz": 1, "juwel": 1}, ["juwel"])
+			m.my_combo = 24
+			m.my_combo_t = 1.0
+			m.show_combo(25)
+			await warte.call(0.5)
+			m.my_combo_t = 2.0
+			m.hit_fx(m.tree_pos(i) + Vector3(0, 1.3, m.tree_r(i)), false, 48.0, Color(0.6, 0.4, 0.2), 3),
 		"hacken": func():
 			var i: int = baum.call(9)
 			m.carry[1] = 5

@@ -7,8 +7,11 @@ const BAU := preload("res://figurbau.gd")
 const L := preload("res://lookliste.gd")
 const SCHILD := preload("res://waschschild.gd")
 const GL := "res://models/wasch217.glb"
-const FELL := Color(0.55, 0.55, 0.58)
-const PFOTE := Color(0.22, 0.22, 0.25)
+const FELL := Color(0.68, 0.63, 0.61)
+const PFOTE := Color(0.3, 0.25, 0.25)
+const GR := 0.8               # Update 219 (Adrian: "Ronny muss süßer sein"): klein und rund, mit großem Kopf
+const KOPF_GR := 1.22
+const RUND := {"kb": 88, "ks": 22, "kl": 0, "kg": 50}   # Bauch, schmale Schultern, kurze Beine
 const TASCHEN := ["Keine Tasche", "Umhängetasche", "Rucksack", "Beutesack", "Rosa Handtasche"]
 const RONNY := {"ob": 5, "ja": 1, "ja_a": 1, "ho": 1, "sc": 9, "sc_a": 17, "tr": 2, "hut": -1, "ta": 0}   # so sah er schon immer aus
 const HUT_ORT := Vector3(0, (0.2 + 0.21) * 1.28 - 0.21, 0)
@@ -33,16 +36,16 @@ static func neu(m: Node, eltern: Node3D, aussehen: Dictionary, pos := Vector3.ZE
 	n.rotation.y = ry
 	eltern.add_child(n)
 	n.k = Node3D.new()
-	n.k.scale = Vector3.ONE * gr
+	n.k.scale = Vector3.ONE * gr * GR
 	n.add_child(n.k)
 	n.anziehen(aussehen)
-	n.schild = SCHILD.neu(m, n, Vector3(-0.45, 1.62, -0.05) * gr)
+	n.schild = SCHILD.neu(m, n, Vector3(-0.45, 1.62, -0.05) * gr * GR)
 	return n
 
 
 ## Beschreibung für figurbau.gd
 static func beschreibung(l: Dictionary) -> Dictionary:
-	var a := l.duplicate()
+	var a := l.merged(RUND, true)
 	a["wb"] = true
 	a["haut_f"] = FELL
 	a["hand"] = 0
@@ -67,6 +70,7 @@ func anziehen(l: Dictionary) -> void:
 	if teile.is_empty():
 		var f := BAU.bauen(main, k, a)
 		teile = {"Torso": f.rumpf, "Head": f.kopf, "ArmL": f.arm_l, "ArmR": f.arm_r, "LegL": f.bein_l, "LegR": f.bein_r}
+		f.kopf.scale = Vector3.ONE * KOPF_GR
 		schwanz = MeshInstance3D.new()
 		schwanz.mesh = main.glb_mesh(GL, "WbSchwanz")
 		schwanz.position = main.glb_pos(GL, "WbSchwanz")
@@ -127,7 +131,12 @@ func bewegen(delta: float, was := "") -> void:
 	var kopf := Vector3(0.03 * sin(t * 1.7), 0.35 * sin(t * 0.7) if not lauf else 0.0, 0.0)
 	var hoch := absf(s) * 0.05 * weit
 	var neig := -0.1 * weit
-	var kipp := s * 0.05 * weit
+	var kipp := s * 0.17 * weit      # er watschelt
+	if not lauf:      # legt den Kopf schief wie ein Hund, der etwas gehört hat
+		kopf.z = 0.26 * smoothstep(0.55, 0.8, sin(t * 0.43)) - 0.26 * smoothstep(0.55, 0.8, -sin(t * 0.43))
+	if was == "" and not lauf and fmod(t, 11.0) < 2.6:      # reibt sich die Pfoten
+		al = Vector2(0.95 + 0.12 * sin(t * 13.0), 1.25)
+		ar = Vector2(0.95 - 0.12 * sin(t * 13.0), 1.25)
 	match was:
 		"schleicht":
 			al = Vector2(1.1 + s * 0.3, 1.1)
@@ -187,7 +196,7 @@ func bewegen(delta: float, was := "") -> void:
 	k.position.y = lerpf(k.position.y, hoch * k.scale.y, w)
 	k.rotation.x = lerpf(k.rotation.x, neig, w)
 	k.rotation.z = lerpf(k.rotation.z, kipp, w)
-	schwanz.rotation = Vector3(0.12 * sin(t * 2.3) + 0.1 * weit * sin(ph * 2.0), 0.3 * sin(t * (6.0 if rede > 0.0 or was == "lacht" else 1.9)), 0)
+	schwanz.rotation = Vector3(0.12 * sin(t * 2.3) + 0.1 * weit * sin(ph * 2.0), 0.42 * sin(t * (7.0 if rede > 0.0 or was in ["lacht", "winkt", "tanzt"] else 2.4)), 0)
 	tempo = 0.0
 
 
@@ -204,9 +213,9 @@ func _glied(n: String, soll: Vector2, gelenk: float, w: float) -> void:
 ## Ein Bild aus Pappe von ihm, gleiche Netze, ganz flach
 static func papp(m: Node, eltern: Node3D, l: Dictionary) -> Node3D:
 	var n := Node3D.new()
-	n.scale = Vector3(1, 1, 0.045)
+	n.scale = Vector3(GR, GR, 0.045)
 	eltern.add_child(n)
-	BAU.bauen(m, n, beschreibung(l))
+	BAU.bauen(m, n, beschreibung(l)).kopf.scale = Vector3.ONE * KOPF_GR
 	return n
 
 
