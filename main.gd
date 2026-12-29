@@ -21885,7 +21885,7 @@ func _band_anim(delta: float) -> void:
 	band.note.visible = on
 	if on:
 		band.note.position.y = 1.9 + fmod(t * 0.6, 1.0)
-		band.note.modulate.a = 1.0 - fmod(t * 0.6, 1.0)
+		band.note.modulate.a = snappedf(1.0 - fmod(t * 0.6, 1.0), 0.1 if mobile else 0.001)  # Runde 217: jede neue Farbe baut die Schrift neu, am Handy in zehn Stufen statt in jedem Bild
 	if bandspiel:
 		bandspiel.bild(delta)
 
