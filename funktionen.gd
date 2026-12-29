@@ -957,6 +957,11 @@ func kollision(parent: Node3D, boxen: Array) -> StaticBody3D:
 	return body
 
 
+## Kullertal, Wintertal oder Bad Schnarch: weit weg vom Wald
+func im_tal(p: Vector3) -> bool:
+	return [kullertal, wintertal, kurbad].any(func(t): return t and t.innen(p))
+
+
 func schild(parent: Node3D, text: String, pos: Vector3, size: int, col: Color, ry := PI) -> Label3D:
 	var l := Label3D.new()
 	l.font = main.font_bold
