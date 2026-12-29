@@ -294,8 +294,25 @@ const HINTEN := 30.0      # so weit hört man die Taverne nicht mehr
 const FERN := 60.0
 
 
+## Runde 217: Über 250 weitere Teile schauten 40-mal je Sekunde nach, ob es etwas zu tun gibt, obwohl niemand in der Nähe war. Jedes kostet nur wenig, zusammen
+## waren sie der größte Teil der Rechenzeit im Camp (handymess.gd --einzeln).
+## Wessen Ort (node) weiter als ORT_WEIT von allen Spielern steht, versteckt ist oder (Bauten aus ort7.gd, talspiel.gd) noch gar nicht steht, der schaut nur noch jedes vierte Bild nach,
+## mit der gesammelten Zeit. Wer näher steht, rechnet wie bisher in jedem Bild.
+const ORT_WEIT := 90.0
+const ORT_VIERTEL := 4
+## Diese bleiben immer in jedem Bild: schalten sich selbst ab, fahren oder fliegen von ihrem Ort weg, oder haben anderswo einen Innenraum
+const ORT_NIE := ["hochzeit", "inselkonzert", "kullertal", "schattentheater", "opaaxt", "campmusik", "kugelbahn", "wippe", "spieluhr", "nussknacker", "gasthuette", "hauke_tag",
+	"karaoke", "drachen", "bandtour", "laster", "tukanpost", "emma", "wummbo", "kopfhoehle", "fern_loch", "fern_loch10", "fern_loch13", "affennest", "ufo", "team", "bretter", "seefische", "tierhof", "festwiese"]
+## Ohne Ort in der Welt: haben ohnehin eine eigene Uhr von 0,1 s und mehr und zeichnen nichts, was sich dazwischen bewegt
+const NUR_UHR := ["abendfeuer", "abenteuer", "aufgabenzettel", "ausguck", "bau6", "campleben", "campwege", "fuhrpark", "gepaeck", "hackspass", "haenger", "hausstufen", "helfersitze",
+	"klima", "luecken", "opaspur", "orte6", "raten", "ritz6", "rueckkehr", "sammler", "spassrekorde", "tierlehre", "tipps", "welten", "zonentor"]
+
 var gesucht := false
 var fern_t := 0.0
+var orte: Array = []       # [Knoten, Abstand, ab dem er langsam läuft (0 = immer), läuft langsam, auch ohne node]
+var uhren := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var ort_nr := 0
+var ort_probe := true      # nur Messung (handymess.gd --kern): false = alle wieder in jedem Bild
 
 
 func _fern_pruefen(delta: float) -> void:
@@ -324,6 +341,11 @@ func takten(delta: float) -> void:
 			if datei in NEBENBEI:
 				n.set_process(false)
 				gebremst.append([n, 0.0, datei in NUR_CAMP, false, 0])  # hinten: selten dran, Messung
+			elif datei in NUR_UHR:
+				orte.append([n, 0.0, false, true])
+			elif datei != "" and not datei in ORT_NIE and "node" in n:
+				orte.append([n, ort_weit(n.get_script()), false, baut_selbst(n.get_script())])
+	_orte(delta)
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
 	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
@@ -338,6 +360,65 @@ func takten(delta: float) -> void:
 				if probe > 0:
 					g[4] += Time.get_ticks_usec() - ab
 			g[1] = 0.0
+
+
+## Reihum: je Bild ein Viertel der Fernen ausführen und acht Orte neu einteilen
+func _orte(delta: float) -> void:
+	if orte.is_empty():
+		return
+	for i in ORT_VIERTEL:
+		uhren[i] += delta
+	var dran := bild_nr % ORT_VIERTEL
+	var zeit_: float = uhren[dran]
+	uhren[dran] = 0.0
+	var fk: Node = main.funktionen
+	fk.schritt = zeit_
+	for i in range(dran, orte.size(), ORT_VIERTEL):
+		var o: Array = orte[i]
+		if o[2] and is_instance_valid(o[0]) and o[0].can_process():
+			o[0]._process(zeit_)
+	fk.schritt = 0.0
+	var spieler: Array = main.players_node.get_children()
+	var alle: bool = not ort_probe or fk.feld.wer != null or spieler.any(func(p): return p.riding)  # wer mitfährt oder mitspielt, darf nichts stocken sehen
+	for i in mini(8, orte.size()):
+		ort_nr = (ort_nr + 1) % orte.size()
+		var o: Array = orte[ort_nr]
+		if not is_instance_valid(o[0]):
+			continue
+		var ruhig_: bool = ort_probe if o[1] == 0.0 else not alle and (o[3] if o[0].node == null else ort_fern(o[0].node, o[1], spieler))
+		if ruhig_ != o[2]:
+			o[2] = ruhig_
+			o[0].set_process(not ruhig_)
+
+
+## So weit weg zeigt der Ort nichts Bewegtes mehr: mindestens ORT_WEIT, sonst seine eigene Sichtweite
+static func ort_weit(s: Script) -> float:
+	var weit := ORT_WEIT
+	while s:
+		var fest := s.get_script_constant_map()
+		for k in ["SICHT", "NAH", "NAHE_BEI", "HOERT"]:
+			if fest.get(k) is float:
+				weit = maxf(weit, float(fest[k]) + 10.0)
+		s = s.get_base_script()
+	return weit
+
+
+## Steht erst, wenn jemand kommt oder es gekauft ist: ohne node gibt es dort nichts zu sehen
+static func baut_selbst(s: Script) -> bool:
+	while s:
+		if s.resource_path.get_file() in ["ort7.gd", "talspiel.gd"]:
+			return true
+		s = s.get_base_script()
+	return false
+
+
+static func ort_fern(n: Variant, weit: float, spieler: Array) -> bool:
+	if not is_instance_valid(n) or not n is Node3D or not n.is_inside_tree():
+		return false
+	if not n.visible:
+		return true
+	var p: Vector3 = n.global_position
+	return not spieler.any(func(s): return s.global_position.distance_squared_to(p) < weit * weit)
 
 
 # ---------------------------------------------------------------- Ferne Bäume
@@ -531,6 +612,26 @@ func selbsttest() -> Array:
 	var blick := Transform3D.IDENTITY  # schaut nach -Z
 	if [Vector3(0, 0, -50), Vector3(0, 0, 20), Vector3(0, 0, 40), Vector3(0, 0, -70)].map(func(p): return selten(blick, p)) != [false, false, true, true]:
 		f.append("handytempo: Fernes falsch eingeteilt")
+	var platz := Node3D.new()
+	main.add_child(platz)
+	platz.position = Vector3(500, 0, 0)
+	var ich := Node3D.new()
+	main.add_child(ich)
+	var ort := [ort_fern(null, 90.0, [ich]), ort_fern(platz, 90.0, [ich])]
+	ich.position = Vector3(440, 0, 0)
+	ort.append(ort_fern(platz, 90.0, [ich]))
+	platz.visible = false
+	ort.append_array([ort_fern(platz, 90.0, [ich]), ort_weit(preload("res://fernort.gd")) > preload("res://fernort.gd").SICHT])
+	platz.queue_free()
+	ich.queue_free()
+	if ort != [false, true, false, true, true] or not baut_selbst(preload("res://biber.gd")) or baut_selbst(preload("res://konzertschau.gd")):
+		f.append("handytempo: Orte falsch eingeteilt %s" % [ort])
+	for n: Node in main.find_children("*", "", true, false):  # wer sich selbst an- und abschaltet, darf nicht dabei sein
+		var s := n.get_script() as Script
+		if s and s.has_source_code() and n.has_method("_process") and "node" in n and not s.resource_path.get_file().get_basename() in ORT_NIE + NEBENBEI:
+			var ruf := RegEx.create_from_string("(?m)^\\t+set_process\\(").search(s.source_code)
+			if ruf:
+				f.append("handytempo: %s schaltet sich selbst ab, gehört in ORT_NIE" % s.resource_path)
 	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f
