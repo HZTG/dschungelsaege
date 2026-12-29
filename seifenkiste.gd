@@ -501,7 +501,7 @@ func _wagen_bilder() -> void:
 			continue
 		wagen[i].bauen(_t)
 		if d[1][i][0] < 0:
-			fahrer[i] = FIG.bauen(main, wagen[i].bau, "affe", SITZ + Vector3(0, 0.12, 0), PI)
+			fahrer[i] = FIG.bauen(main, wagen[i].bau, "affe", SITZ + Vector3(0, 0.12, 0), 0.0)
 			fahrer[i].bein_l.rotation.x = 1.4
 			fahrer[i].bein_r.rotation.x = 1.4
 
@@ -808,7 +808,7 @@ func _bild_rennen(delta: float, t: float) -> void:
 		if p == main.local_player:
 			p.velocity = Vector3.ZERO
 			p.yaw = w.global_rotation.y
-		p.model.rotation.y = 0.0 if p == main.local_player else p.model.rotation.y
+		p.model.rotation = w.bau.global_rotation   # Blick nach vorn, kippt mit dem Wagen
 		p.leg_l.rotation.x = 1.35
 		p.leg_r.rotation.x = 1.35
 		var arm := Vector3(2.7 + 0.2 * sin(t * 20.0), 0, 0) if w.y > 0.2 or w.zeit > 0.0 else Vector3(1.05, 0, 0)
