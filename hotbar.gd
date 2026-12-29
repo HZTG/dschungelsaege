@@ -272,6 +272,10 @@ func zeige(k: String) -> void:
 	hand[s if s != 0 else multiplayer.get_unique_id()] = k
 
 
+var mal_nr := 0
+var mal_wahl := -1
+
+
 func _process(_delta: float) -> void:
 	if main == null or bar == null:
 		return
@@ -289,7 +293,10 @@ func _process(_delta: float) -> void:
 		zeige.rpc(k)
 	if headless:
 		return
-	if not main.mobile or Engine.get_process_frames() % 4 == 0:
+	mal_nr += 1
+	var bewegt: bool = finger >= 0 or Time.get_ticks_msec() < maxi(name_bis, 0 if huepfer.is_empty() else int(huepfer.values().max()) + 400)
+	if not main.mobile or wahl != mal_wahl or mal_nr % (4 if bewegt else 12) == 0:  # Runde 214: ohne Bewegung reicht es dreimal pro Sekunde
+		mal_wahl = wahl
 		bar.queue_redraw()
 	for p in main.players_node.get_children():
 		if p.get("tool_pivot"):

@@ -6136,9 +6136,11 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if mobile and menues and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		tempo.sparen(delta)
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
 		if mobile:
-			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
+			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft and not tempo.leise)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_maus_in_ruhe()
@@ -6167,7 +6169,7 @@ func _process(delta: float) -> void:
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
-	if mobile and in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+	if mobile and in_game and (tempo.probe > 0 or DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty()):
 		tempo.takten(delta)
 	_parrot_visuals(delta)
 	_fish_tick(delta)
@@ -6177,7 +6179,7 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if compass and in_game and not band_ruhe and (not mobile or Engine.get_process_frames() % 2 == 0):
+	if compass and in_game and not band_ruhe and (not mobile or _kompass_neu(delta)):
 		compass.queue_redraw()
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -6313,7 +6315,7 @@ func _update_hud(delta: float) -> void:
 	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
-	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
+	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt()):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis(mobile)
@@ -10656,7 +10658,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10707,6 +10709,8 @@ func _einstellungen_lesen() -> void:
 			cfg.sens = snappedf(clampf(float(cfg.sens) / (ui_faktor(schirm) * clampf(float(cfg.hud), 0.7, 1.6)), 0.2, 3.0), 0.05)
 		if mobile and not cf.has_section_key("einstellungen", "spar"):  # Runde 201: einmal neu, die alten Werte waren am Handy zu schwer
 			cfg.merge(tempo.start_werte(), true)
+		if mobile:
+			tempo.gemerkt()
 	else:
 		cfg.quality = cfg_anfang.quality
 		if OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
@@ -10805,6 +10809,8 @@ func _apply_settings() -> void:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(b), mu <= 0.001)
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(mu, 0.001)))
 	Engine.max_fps = _fps_grenze(DisplayServer.screen_get_refresh_rate())
+	if mobile:
+		Engine.physics_ticks_per_second = tempo.physik()
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		var takt := DisplayServer.VSYNC_ENABLED if cfg.vsync or OS.has_feature("mobile") else DisplayServer.VSYNC_DISABLED  # Handy: Bilder im Takt der Anzeige, sonst zittert es
@@ -10878,6 +10884,8 @@ func _wieder_da() -> void:
 ## VSync zeichnet im Takt des Bildschirms. Eine Grenze knapp darunter (120 auf 144 Hz) würde jedes sechste Bild doppelt zeigen
 func _fps_grenze(hz: float) -> int:
 	var n := int(cfg.fps)
+	if mobile and tempo.leise:  # Runde 214: niemand berührt das Handy
+		return mini(n, tempo.LEISE) if n > 0 else tempo.LEISE
 	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
 		return mini(n, tempo.gang) if n > 0 else tempo.gang
 	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
@@ -11432,7 +11440,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
-const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
+const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "takt", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
 	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
@@ -11441,6 +11449,8 @@ func einst_anfang() -> void:
 	for k in EINST_WERTE:
 		if cfg_anfang.has(k):
 			cfg[k] = cfg_anfang[k]
+	if mobile:
+		tempo.gemerkt()
 	_tasten_zurueck()
 	_apply_settings()
 	if komfort:
@@ -17041,6 +17051,11 @@ func title_of(pname: String) -> String:
 func _heat_tick(delta: float) -> void:
 	saw_over = maxf(0.0, saw_over - delta)
 	saw_heat = maxf(0.0, saw_heat - delta * (30.0 if saw_over > 0.0 else 12.0))
+	var heiss := in_game and saw_heat > 4.0
+	if not heiss:  # Runde 214: baute vorher in jedem Bild ein neues Aussehen für einen unsichtbaren Balken
+		if heat_bar:
+			heat_bar.visible = false
+		return
 	if heat_bar == null:
 		heat_bar = ProgressBar.new()
 		heat_bar.show_percentage = false
@@ -17055,7 +17070,7 @@ func _heat_tick(delta: float) -> void:
 		bg.set_corner_radius_all(4)
 		heat_bar.add_theme_stylebox_override("background", bg)
 		ui_root.add_child(heat_bar)
-	heat_bar.visible = in_game and saw_heat > 4.0
+	heat_bar.visible = true
 	heat_bar.value = saw_heat
 	var fill := StyleBoxFlat.new()
 	fill.set_corner_radius_all(4)
@@ -17557,10 +17572,19 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 		worker_vis[i].state = st[i]
 
 
-func _workers_visual(delta: float) -> void:
+func _workers_visual(bild_dt: float) -> void:
+	var delta := bild_dt
+	var scam := get_viewport().get_camera_3d()
+	var sparsam: bool = mobile and scam != null and int(cfg.quality) == 0
 	for vi in worker_vis.size():
 		var v: Dictionary = worker_vis[vi]
 		var n: Node3D = v.node
+		if sparsam:  # Runde 214: am Handy bewegen sich ferne Helfer nur jedes dritte Bild, dafür dreimal so weit
+			v["vdt"] = float(v.get("vdt", 0.0)) + bild_dt
+			if (affen_bild + vi) % 3 != 0 and scam.global_position.distance_to(n.global_position) > 25.0:
+				continue
+			delta = v.vdt
+			v.vdt = 0.0
 		if hmarkt and hmarkt.trage_visual(vi, n):  # Update 96: liegt auf der Schulter
 			v.log.visible = false
 			v.karre.visible = false
@@ -19400,6 +19424,20 @@ static func namen_frei(liste: Array) -> Array:
 		if da.all(func(j): return absf(liste[i][0] - liste[j][0]) > (liste[i][1] + liste[j][1]) * 0.5 + 10.0):
 			da.append(i)
 	return da
+
+
+var komp_t := 0.0
+var komp_yaw := INF
+
+
+## Runde 214: am Handy beim Drehen jedes zweite Bild, sonst fünfmal pro Sekunde
+func _kompass_neu(delta: float) -> bool:
+	komp_t += delta
+	if komp_t < 0.2 and (local_player == null or absf(local_player.yaw - komp_yaw) < 0.002 or Engine.get_process_frames() % 2 != 0):
+		return false
+	komp_t = 0.0
+	komp_yaw = local_player.yaw if local_player else INF
+	return true
 
 
 func _draw_compass() -> void:
@@ -23523,6 +23561,8 @@ func _mine_tick(delta: float) -> void:
 		if k < 0:
 			env_res.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		cave_was = k
+	if k < 0:  # Runde 214: die Fledermäuse sind nur unter Tage, oben flogen sie ungesehen in jedem Bild mit
+		return
 	var t := Time.get_ticks_msec() * 0.001
 	for b in bats:
 		if not is_instance_valid(b.node):
