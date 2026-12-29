@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 216
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 13969
-Welt gebaut in 30057 ms
+Bäume: 223350  ms: 16814
+Welt gebaut in 30696 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -641,322 +641,54 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP zumfreund_loch
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP zumfreund_huegel
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP zumfreund_innen
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-SNAP zumfreund_karte
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP faulpelz
-SNAP faulpelz_wach
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-SNAP faulpelz_aus
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP macher_zu
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-SNAP macher_auf
+U109CHECK STAT 3086 Teile, 0 Wegstücke, 22 Kandidaten
+U109CHECK ende 0 Treffer, ohne Weg: []
+U109CHECK laternen an Wegen 90 am Platz 6
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 86 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
-ERROR: 12 shaders of type SceneShaderGLES3 were never freed
+ERROR: 64 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 17 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 152 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 12 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 24 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 162 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 17 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 44 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 99: leaked 5759568 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 100: leaked 6420220 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 104: leaked 4095 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 105: leaked 12280 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 106: leaked 2653932 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 107: leaked 841008 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 108: leaked 836216 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 109: leaked 1151448 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 110: leaked 1151448 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 111: leaked 1228664 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 112: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 113: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 114: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 115: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 116: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 117: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 118: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 119: leaked 196600 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 120: leaked 196600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 102: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -990,19 +722,23 @@ ERROR: Texture with GL ID of 163: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 196: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 213: leaked 103740 bytes.
+ERROR: Texture with GL ID of 212: leaked 103740 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 222: leaked 1404 bytes.
+ERROR: Texture with GL ID of 221: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 202: leaked 63 bytes.
+ERROR: Texture with GL ID of 305: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 412: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 413: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 414: leaked 63 bytes.
+ERROR: Texture with GL ID of 460: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 454: leaked 63 bytes.
+ERROR: Texture with GL ID of 461: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 455: leaked 63 bytes.
+ERROR: Texture with GL ID of 462: leaked 63 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 463: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Buffer with GL ID of 2962: leaked 14160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
@@ -1634,908 +1370,800 @@ ERROR: Buffer with GL ID of 18432: leaked 1296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Buffer with GL ID of 18433: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25572: leaked 2160 bytes.
+ERROR: Buffer with GL ID of 37915: leaked 3144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25573: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 37916: leaked 1048 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25574: leaked 672 bytes.
+ERROR: Buffer with GL ID of 37917: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25575: leaked 1008 bytes.
+ERROR: Buffer with GL ID of 37918: leaked 1536 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25576: leaked 672 bytes.
+ERROR: Buffer with GL ID of 37919: leaked 512 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 25577: leaked 312 bytes.
+ERROR: Buffer with GL ID of 37920: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38034: leaked 3144 bytes.
+ERROR: Buffer with GL ID of 37921: leaked 1536 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38035: leaked 1048 bytes.
+ERROR: Buffer with GL ID of 37922: leaked 512 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38036: leaked 864 bytes.
+ERROR: Buffer with GL ID of 37923: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38037: leaked 1536 bytes.
+ERROR: Buffer with GL ID of 38014: leaked 4224 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38038: leaked 512 bytes.
+ERROR: Buffer with GL ID of 38015: leaked 1408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38039: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38016: leaked 756 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38040: leaked 1536 bytes.
+ERROR: Buffer with GL ID of 38017: leaked 3648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38041: leaked 512 bytes.
+ERROR: Buffer with GL ID of 38018: leaked 1216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38042: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38019: leaked 768 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38133: leaked 4224 bytes.
+ERROR: Buffer with GL ID of 38038: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38134: leaked 1408 bytes.
+ERROR: Buffer with GL ID of 38039: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38135: leaked 756 bytes.
+ERROR: Buffer with GL ID of 38040: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38136: leaked 3648 bytes.
+ERROR: Buffer with GL ID of 38095: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38137: leaked 1216 bytes.
+ERROR: Buffer with GL ID of 38096: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38138: leaked 768 bytes.
+ERROR: Buffer with GL ID of 38097: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38142: leaked 1824 bytes.
+ERROR: Buffer with GL ID of 38098: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38143: leaked 608 bytes.
+ERROR: Buffer with GL ID of 38099: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38144: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38100: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38145: leaked 1776 bytes.
+ERROR: Buffer with GL ID of 38143: leaked 936 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38146: leaked 592 bytes.
+ERROR: Buffer with GL ID of 38144: leaked 312 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38147: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38145: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38157: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38176: leaked 1296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38158: leaked 384 bytes.
+ERROR: Buffer with GL ID of 38177: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38159: leaked 144 bytes.
+ERROR: Buffer with GL ID of 38178: leaked 264 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38160: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 38179: leaked 1296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38161: leaked 768 bytes.
+ERROR: Buffer with GL ID of 38180: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38162: leaked 288 bytes.
+ERROR: Buffer with GL ID of 38181: leaked 264 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38202: leaked 2376 bytes.
+ERROR: Buffer with GL ID of 38182: leaked 2496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38203: leaked 792 bytes.
+ERROR: Buffer with GL ID of 38183: leaked 832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38204: leaked 624 bytes.
+ERROR: Buffer with GL ID of 38184: leaked 648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38205: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 38185: leaked 2496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38206: leaked 384 bytes.
+ERROR: Buffer with GL ID of 38186: leaked 832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38207: leaked 336 bytes.
+ERROR: Buffer with GL ID of 38187: leaked 648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38208: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38188: leaked 5616 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38209: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38189: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38210: leaked 144 bytes.
+ERROR: Buffer with GL ID of 38190: leaked 1416 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38214: leaked 720 bytes.
+ERROR: Buffer with GL ID of 38200: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38215: leaked 480 bytes.
+ERROR: Buffer with GL ID of 38201: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38216: leaked 216 bytes.
+ERROR: Buffer with GL ID of 38202: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38217: leaked 288 bytes.
+ERROR: Buffer with GL ID of 38203: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38218: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38204: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38219: leaked 72 bytes.
+ERROR: Buffer with GL ID of 38205: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38226: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38206: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38227: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38207: leaked 240 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38228: leaked 144 bytes.
+ERROR: Buffer with GL ID of 38208: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38229: leaked 1584 bytes.
+ERROR: Buffer with GL ID of 38209: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38230: leaked 528 bytes.
+ERROR: Buffer with GL ID of 38210: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38231: leaked 360 bytes.
+ERROR: Buffer with GL ID of 38211: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38262: leaked 936 bytes.
+ERROR: Buffer with GL ID of 38212: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38263: leaked 312 bytes.
+ERROR: Buffer with GL ID of 38213: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38264: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38214: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38268: leaked 3552 bytes.
+ERROR: Buffer with GL ID of 38446: leaked 2592 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38269: leaked 1184 bytes.
+ERROR: Buffer with GL ID of 38447: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38270: leaked 768 bytes.
+ERROR: Buffer with GL ID of 38448: leaked 696 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38295: leaked 1296 bytes.
+ERROR: Buffer with GL ID of 38449: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38296: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38450: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38297: leaked 264 bytes.
+ERROR: Buffer with GL ID of 38451: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38298: leaked 1296 bytes.
+ERROR: Buffer with GL ID of 38452: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38299: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38453: leaked 768 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38300: leaked 264 bytes.
+ERROR: Buffer with GL ID of 38454: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38301: leaked 2496 bytes.
+ERROR: Buffer with GL ID of 38512: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38302: leaked 832 bytes.
+ERROR: Buffer with GL ID of 38513: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38303: leaked 648 bytes.
+ERROR: Buffer with GL ID of 38514: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38304: leaked 2496 bytes.
+ERROR: Buffer with GL ID of 38539: leaked 2688 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38305: leaked 832 bytes.
+ERROR: Buffer with GL ID of 38540: leaked 896 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38306: leaked 648 bytes.
+ERROR: Buffer with GL ID of 38541: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38307: leaked 5616 bytes.
+ERROR: Buffer with GL ID of 38542: leaked 2688 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38308: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 38543: leaked 896 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38309: leaked 1416 bytes.
+ERROR: Buffer with GL ID of 38544: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38319: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 38545: leaked 5952 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38320: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38546: leaked 3968 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38321: leaked 456 bytes.
+ERROR: Buffer with GL ID of 38547: leaked 1608 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38322: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 38548: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38323: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38549: leaked 192 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38324: leaked 456 bytes.
+ERROR: Buffer with GL ID of 38550: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38325: leaked 720 bytes.
+ERROR: Buffer with GL ID of 38551: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38326: leaked 240 bytes.
+ERROR: Buffer with GL ID of 38552: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38327: leaked 216 bytes.
+ERROR: Buffer with GL ID of 38553: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38328: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38677: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38329: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38678: leaked 272 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38330: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38679: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38331: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38680: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38332: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38681: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38333: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38682: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38373: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 38683: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38374: leaked 1920 bytes.
+ERROR: Buffer with GL ID of 38684: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38375: leaked 720 bytes.
+ERROR: Buffer with GL ID of 38685: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38376: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 38686: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38377: leaked 768 bytes.
+ERROR: Buffer with GL ID of 38687: leaked 272 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38378: leaked 264 bytes.
+ERROR: Buffer with GL ID of 38688: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38379: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 38689: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38380: leaked 1920 bytes.
+ERROR: Buffer with GL ID of 38690: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38381: leaked 720 bytes.
+ERROR: Buffer with GL ID of 38691: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38382: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 38692: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38383: leaked 768 bytes.
+ERROR: Buffer with GL ID of 38693: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38384: leaked 264 bytes.
+ERROR: Buffer with GL ID of 38694: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38385: leaked 720 bytes.
+ERROR: Buffer with GL ID of 38833: leaked 4608 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38386: leaked 240 bytes.
+ERROR: Buffer with GL ID of 38834: leaked 3072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38387: leaked 216 bytes.
+ERROR: Buffer with GL ID of 38835: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38520: leaked 2496 bytes.
+ERROR: Buffer with GL ID of 38836: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38521: leaked 832 bytes.
+ERROR: Buffer with GL ID of 38837: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38522: leaked 648 bytes.
+ERROR: Buffer with GL ID of 38838: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38523: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38905: leaked 1488 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38524: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38906: leaked 496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38525: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38907: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38526: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38953: leaked 23360 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38527: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38954: leaked 32704 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38528: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38955: leaked 3696 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38529: leaked 2496 bytes.
+ERROR: Buffer with GL ID of 38956: leaked 48400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38530: leaked 832 bytes.
+ERROR: Buffer with GL ID of 38957: leaked 67760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38531: leaked 648 bytes.
+ERROR: Buffer with GL ID of 38958: leaked 6972 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38532: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38959: leaked 10800 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38533: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38960: leaked 15120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38534: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38961: leaked 1632 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38535: leaked 576 bytes.
+ERROR: Buffer with GL ID of 38962: leaked 10800 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38536: leaked 192 bytes.
+ERROR: Buffer with GL ID of 38963: leaked 15120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38537: leaked 168 bytes.
+ERROR: Buffer with GL ID of 38964: leaked 1632 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38538: leaked 4416 bytes.
+ERROR: Buffer with GL ID of 38965: leaked 6200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38539: leaked 2944 bytes.
+ERROR: Buffer with GL ID of 38966: leaked 8680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38540: leaked 1176 bytes.
+ERROR: Buffer with GL ID of 38967: leaked 984 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38541: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 38968: leaked 6200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38542: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 38969: leaked 8680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38543: leaked 432 bytes.
+ERROR: Buffer with GL ID of 38970: leaked 984 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38544: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 50425: leaked 6960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38545: leaked 768 bytes.
+ERROR: Buffer with GL ID of 50426: leaked 4176 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38546: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50427: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38547: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50428: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38548: leaked 192 bytes.
+ERROR: Buffer with GL ID of 50429: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38549: leaked 72 bytes.
+ERROR: Buffer with GL ID of 50430: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38565: leaked 2592 bytes.
+ERROR: Buffer with GL ID of 50431: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38566: leaked 864 bytes.
+ERROR: Buffer with GL ID of 50432: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38567: leaked 696 bytes.
+ERROR: Buffer with GL ID of 50433: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38568: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 50434: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38569: leaked 576 bytes.
+ERROR: Buffer with GL ID of 50435: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38570: leaked 408 bytes.
+ERROR: Buffer with GL ID of 50436: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38571: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 50437: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38572: leaked 768 bytes.
+ERROR: Buffer with GL ID of 50438: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38573: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50439: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38631: leaked 864 bytes.
+ERROR: Buffer with GL ID of 50440: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38632: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50441: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38633: leaked 144 bytes.
+ERROR: Buffer with GL ID of 50442: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38658: leaked 2688 bytes.
+ERROR: Buffer with GL ID of 50443: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38659: leaked 896 bytes.
+ERROR: Buffer with GL ID of 50444: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38660: leaked 720 bytes.
+ERROR: Buffer with GL ID of 50445: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38661: leaked 2688 bytes.
+ERROR: Buffer with GL ID of 50446: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38662: leaked 896 bytes.
+ERROR: Buffer with GL ID of 50447: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38663: leaked 720 bytes.
+ERROR: Buffer with GL ID of 50448: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38664: leaked 5952 bytes.
+ERROR: Buffer with GL ID of 50449: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38665: leaked 3968 bytes.
+ERROR: Buffer with GL ID of 50450: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38666: leaked 1608 bytes.
+ERROR: Buffer with GL ID of 50451: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38667: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50452: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38668: leaked 192 bytes.
+ERROR: Buffer with GL ID of 50453: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38669: leaked 72 bytes.
+ERROR: Buffer with GL ID of 50454: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38670: leaked 864 bytes.
+ERROR: Buffer with GL ID of 50455: leaked 11760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38671: leaked 576 bytes.
+ERROR: Buffer with GL ID of 50456: leaked 7056 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38672: leaked 216 bytes.
+ERROR: Buffer with GL ID of 50457: leaked 1896 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38796: leaked 408 bytes.
+ERROR: Buffer with GL ID of 50458: leaked 8760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38797: leaked 272 bytes.
+ERROR: Buffer with GL ID of 50459: leaked 5256 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38798: leaked 96 bytes.
+ERROR: Buffer with GL ID of 50460: leaked 1404 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38799: leaked 432 bytes.
+ERROR: Buffer with GL ID of 50461: leaked 1560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38800: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50462: leaked 936 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38801: leaked 120 bytes.
+ERROR: Buffer with GL ID of 50463: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38802: leaked 576 bytes.
+ERROR: Buffer with GL ID of 50464: leaked 15200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38803: leaked 384 bytes.
+ERROR: Buffer with GL ID of 50465: leaked 9120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38804: leaked 144 bytes.
+ERROR: Buffer with GL ID of 50466: leaked 2184 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38805: leaked 408 bytes.
+ERROR: Buffer with GL ID of 50467: leaked 5280 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38806: leaked 272 bytes.
+ERROR: Buffer with GL ID of 50468: leaked 3168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38807: leaked 96 bytes.
+ERROR: Buffer with GL ID of 50469: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38808: leaked 432 bytes.
+ERROR: Buffer with GL ID of 50470: leaked 2640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38809: leaked 288 bytes.
+ERROR: Buffer with GL ID of 50471: leaked 1584 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38810: leaked 120 bytes.
+ERROR: Buffer with GL ID of 50472: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38811: leaked 576 bytes.
+ERROR: Buffer with GL ID of 50473: leaked 8520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38812: leaked 384 bytes.
+ERROR: Buffer with GL ID of 50474: leaked 5112 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38813: leaked 144 bytes.
+ERROR: Buffer with GL ID of 50475: leaked 1020 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38952: leaked 4608 bytes.
+ERROR: Buffer with GL ID of 50476: leaked 2600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38953: leaked 3072 bytes.
+ERROR: Buffer with GL ID of 50477: leaked 1560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38954: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 50478: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38955: leaked 576 bytes.
+ERROR: Buffer with GL ID of 50479: leaked 2000 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38956: leaked 384 bytes.
+ERROR: Buffer with GL ID of 50480: leaked 1200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 38957: leaked 144 bytes.
+ERROR: Buffer with GL ID of 50481: leaked 336 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39024: leaked 1488 bytes.
+ERROR: Buffer with GL ID of 50482: leaked 1200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39025: leaked 496 bytes.
+ERROR: Buffer with GL ID of 50483: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39026: leaked 432 bytes.
+ERROR: Buffer with GL ID of 50484: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39072: leaked 23360 bytes.
+ERROR: Buffer with GL ID of 50485: leaked 25680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39073: leaked 32704 bytes.
+ERROR: Buffer with GL ID of 50486: leaked 15408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39074: leaked 3696 bytes.
+ERROR: Buffer with GL ID of 50487: leaked 4200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39075: leaked 48400 bytes.
+ERROR: Buffer with GL ID of 50488: leaked 7080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39076: leaked 67760 bytes.
+ERROR: Buffer with GL ID of 50489: leaked 4248 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39077: leaked 6972 bytes.
+ERROR: Buffer with GL ID of 50490: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39078: leaked 10800 bytes.
+ERROR: Buffer with GL ID of 50491: leaked 12160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39079: leaked 15120 bytes.
+ERROR: Buffer with GL ID of 50492: leaked 7296 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39080: leaked 1632 bytes.
+ERROR: Buffer with GL ID of 50493: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39081: leaked 10800 bytes.
+ERROR: Buffer with GL ID of 50494: leaked 16600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39082: leaked 15120 bytes.
+ERROR: Buffer with GL ID of 50495: leaked 9960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39083: leaked 1632 bytes.
+ERROR: Buffer with GL ID of 50496: leaked 2496 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39084: leaked 6200 bytes.
+ERROR: Buffer with GL ID of 50497: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39085: leaked 8680 bytes.
+ERROR: Buffer with GL ID of 50498: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39086: leaked 984 bytes.
+ERROR: Buffer with GL ID of 50499: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39087: leaked 6200 bytes.
+ERROR: Buffer with GL ID of 50500: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39088: leaked 8680 bytes.
+ERROR: Buffer with GL ID of 50501: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 39089: leaked 984 bytes.
+ERROR: Buffer with GL ID of 50502: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51034: leaked 6960 bytes.
+ERROR: Buffer with GL ID of 50503: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51035: leaked 4176 bytes.
+ERROR: Buffer with GL ID of 50504: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51036: leaked 216 bytes.
+ERROR: Buffer with GL ID of 50505: leaked 168 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51037: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 50506: leaked 16220 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51038: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 50507: leaked 9732 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51039: leaked 456 bytes.
+ERROR: Buffer with GL ID of 50508: leaked 2592 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51040: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 51690: leaked 9840 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51041: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 51691: leaked 5904 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51042: leaked 456 bytes.
+ERROR: Buffer with GL ID of 51692: leaked 1656 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51043: leaked 680 bytes.
+ERROR: Buffer with GL ID of 51693: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51044: leaked 408 bytes.
+ERROR: Buffer with GL ID of 51694: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51045: leaked 96 bytes.
+ERROR: Buffer with GL ID of 51695: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51046: leaked 680 bytes.
+ERROR: Buffer with GL ID of 51696: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51047: leaked 408 bytes.
+ERROR: Buffer with GL ID of 51697: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51048: leaked 96 bytes.
+ERROR: Buffer with GL ID of 51698: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51049: leaked 720 bytes.
+ERROR: Buffer with GL ID of 51699: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51050: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51700: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51051: leaked 120 bytes.
+ERROR: Buffer with GL ID of 51701: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51052: leaked 720 bytes.
+ERROR: Buffer with GL ID of 51702: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51053: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51703: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51054: leaked 120 bytes.
+ERROR: Buffer with GL ID of 51704: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51055: leaked 3120 bytes.
+ERROR: Buffer with GL ID of 51705: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51056: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 51706: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51057: leaked 216 bytes.
+ERROR: Buffer with GL ID of 51707: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51058: leaked 960 bytes.
+ERROR: Buffer with GL ID of 51708: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51059: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51709: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51060: leaked 144 bytes.
+ERROR: Buffer with GL ID of 51710: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51061: leaked 960 bytes.
+ERROR: Buffer with GL ID of 51711: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51062: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51712: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51063: leaked 144 bytes.
+ERROR: Buffer with GL ID of 51713: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51064: leaked 11760 bytes.
+ERROR: Buffer with GL ID of 51714: leaked 21120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51065: leaked 7056 bytes.
+ERROR: Buffer with GL ID of 51715: leaked 12672 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51066: leaked 1896 bytes.
+ERROR: Buffer with GL ID of 51716: leaked 3408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51067: leaked 8760 bytes.
+ERROR: Buffer with GL ID of 51717: leaked 15120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51068: leaked 5256 bytes.
+ERROR: Buffer with GL ID of 51718: leaked 9072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51069: leaked 1404 bytes.
+ERROR: Buffer with GL ID of 51719: leaked 2088 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51070: leaked 1560 bytes.
+ERROR: Buffer with GL ID of 51720: leaked 5300 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51071: leaked 936 bytes.
+ERROR: Buffer with GL ID of 51721: leaked 3180 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51072: leaked 288 bytes.
+ERROR: Buffer with GL ID of 51722: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51073: leaked 15200 bytes.
+ERROR: Buffer with GL ID of 51723: leaked 2600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51074: leaked 9120 bytes.
+ERROR: Buffer with GL ID of 51724: leaked 1560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51075: leaked 2184 bytes.
+ERROR: Buffer with GL ID of 51725: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51076: leaked 5280 bytes.
+ERROR: Buffer with GL ID of 51726: leaked 8480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51077: leaked 3168 bytes.
+ERROR: Buffer with GL ID of 51727: leaked 5088 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51078: leaked 864 bytes.
+ERROR: Buffer with GL ID of 51728: leaked 1128 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51079: leaked 2640 bytes.
+ERROR: Buffer with GL ID of 51729: leaked 2520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51080: leaked 1584 bytes.
+ERROR: Buffer with GL ID of 51730: leaked 1512 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51081: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51731: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51082: leaked 8520 bytes.
+ERROR: Buffer with GL ID of 51732: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51083: leaked 5112 bytes.
+ERROR: Buffer with GL ID of 51733: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51084: leaked 1020 bytes.
+ERROR: Buffer with GL ID of 51734: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51085: leaked 2600 bytes.
+ERROR: Buffer with GL ID of 51735: leaked 1800 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51086: leaked 1560 bytes.
+ERROR: Buffer with GL ID of 51736: leaked 1080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51087: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51737: leaked 276 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51088: leaked 2000 bytes.
+ERROR: Buffer with GL ID of 51738: leaked 1920 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51089: leaked 1200 bytes.
+ERROR: Buffer with GL ID of 51739: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51090: leaked 336 bytes.
+ERROR: Buffer with GL ID of 51740: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51091: leaked 1200 bytes.
+ERROR: Buffer with GL ID of 51741: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51092: leaked 720 bytes.
+ERROR: Buffer with GL ID of 51742: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51093: leaked 216 bytes.
+ERROR: Buffer with GL ID of 51743: leaked 264 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51094: leaked 4680 bytes.
+ERROR: Buffer with GL ID of 51744: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51095: leaked 2808 bytes.
+ERROR: Buffer with GL ID of 51745: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51096: leaked 660 bytes.
+ERROR: Buffer with GL ID of 51746: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51097: leaked 5120 bytes.
+ERROR: Buffer with GL ID of 51747: leaked 6960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51098: leaked 3072 bytes.
+ERROR: Buffer with GL ID of 51748: leaked 4176 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51099: leaked 792 bytes.
+ERROR: Buffer with GL ID of 51749: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51100: leaked 1640 bytes.
+ERROR: Buffer with GL ID of 51750: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51101: leaked 984 bytes.
+ERROR: Buffer with GL ID of 51751: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51102: leaked 168 bytes.
+ERROR: Buffer with GL ID of 51752: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51103: leaked 1920 bytes.
+ERROR: Buffer with GL ID of 51753: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51104: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 51754: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51105: leaked 192 bytes.
+ERROR: Buffer with GL ID of 51755: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51106: leaked 1680 bytes.
+ERROR: Buffer with GL ID of 51756: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51107: leaked 1008 bytes.
+ERROR: Buffer with GL ID of 51757: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51108: leaked 168 bytes.
+ERROR: Buffer with GL ID of 51758: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51109: leaked 3600 bytes.
+ERROR: Buffer with GL ID of 51759: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51110: leaked 2160 bytes.
+ERROR: Buffer with GL ID of 51760: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51111: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51761: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51112: leaked 3600 bytes.
+ERROR: Buffer with GL ID of 51762: leaked 760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51113: leaked 2160 bytes.
+ERROR: Buffer with GL ID of 51763: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51114: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51764: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51115: leaked 5920 bytes.
+ERROR: Buffer with GL ID of 51765: leaked 760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51116: leaked 3552 bytes.
+ERROR: Buffer with GL ID of 51766: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51117: leaked 864 bytes.
+ERROR: Buffer with GL ID of 51767: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51118: leaked 2860 bytes.
+ERROR: Buffer with GL ID of 51768: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51119: leaked 1716 bytes.
+ERROR: Buffer with GL ID of 51769: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51120: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51770: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51698: leaked 9840 bytes.
+ERROR: Buffer with GL ID of 51771: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51699: leaked 5904 bytes.
+ERROR: Buffer with GL ID of 51772: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51700: leaked 1656 bytes.
+ERROR: Buffer with GL ID of 51773: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51701: leaked 680 bytes.
+ERROR: Buffer with GL ID of 51774: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51702: leaked 408 bytes.
+ERROR: Buffer with GL ID of 51775: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51703: leaked 96 bytes.
+ERROR: Buffer with GL ID of 51776: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51704: leaked 680 bytes.
+ERROR: Buffer with GL ID of 51777: leaked 17600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51705: leaked 408 bytes.
+ERROR: Buffer with GL ID of 51778: leaked 10560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51706: leaked 96 bytes.
+ERROR: Buffer with GL ID of 51779: leaked 2856 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51707: leaked 720 bytes.
+ERROR: Buffer with GL ID of 51780: leaked 19600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51708: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51781: leaked 11760 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51709: leaked 120 bytes.
+ERROR: Buffer with GL ID of 51782: leaked 2808 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51710: leaked 720 bytes.
+ERROR: Buffer with GL ID of 51783: leaked 5180 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51711: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51784: leaked 3108 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51712: leaked 120 bytes.
+ERROR: Buffer with GL ID of 51785: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51713: leaked 3120 bytes.
+ERROR: Buffer with GL ID of 51786: leaked 2560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51714: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 51787: leaked 1536 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51715: leaked 216 bytes.
+ERROR: Buffer with GL ID of 51788: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51716: leaked 960 bytes.
+ERROR: Buffer with GL ID of 51789: leaked 15640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51717: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51790: leaked 9384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51718: leaked 144 bytes.
+ERROR: Buffer with GL ID of 51791: leaked 1860 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51719: leaked 960 bytes.
+ERROR: Buffer with GL ID of 51792: leaked 2400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51720: leaked 576 bytes.
+ERROR: Buffer with GL ID of 51793: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51721: leaked 144 bytes.
+ERROR: Buffer with GL ID of 51794: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51722: leaked 21120 bytes.
+ERROR: Buffer with GL ID of 51795: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51723: leaked 12672 bytes.
+ERROR: Buffer with GL ID of 51796: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51724: leaked 3408 bytes.
+ERROR: Buffer with GL ID of 51797: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51725: leaked 15120 bytes.
+ERROR: Buffer with GL ID of 51798: leaked 480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51726: leaked 9072 bytes.
+ERROR: Buffer with GL ID of 51799: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51727: leaked 2088 bytes.
+ERROR: Buffer with GL ID of 51800: leaked 72 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51728: leaked 5300 bytes.
+ERROR: Buffer with GL ID of 51801: leaked 4400 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51729: leaked 3180 bytes.
+ERROR: Buffer with GL ID of 51802: leaked 2640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51730: leaked 864 bytes.
+ERROR: Buffer with GL ID of 51803: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51731: leaked 2600 bytes.
+ERROR: Buffer with GL ID of 51804: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51732: leaked 1560 bytes.
+ERROR: Buffer with GL ID of 51805: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51733: leaked 432 bytes.
+ERROR: Buffer with GL ID of 51806: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51734: leaked 8480 bytes.
+ERROR: Buffer with GL ID of 51807: leaked 1920 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51735: leaked 5088 bytes.
+ERROR: Buffer with GL ID of 51808: leaked 1152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51736: leaked 1128 bytes.
+ERROR: Buffer with GL ID of 51809: leaked 264 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51737: leaked 2520 bytes.
+ERROR: Buffer with GL ID of 52158: leaked 22000 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51738: leaked 1512 bytes.
+ERROR: Buffer with GL ID of 52159: leaked 13200 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51739: leaked 432 bytes.
+ERROR: Buffer with GL ID of 52160: leaked 2640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51740: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 52161: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51741: leaked 864 bytes.
+ERROR: Buffer with GL ID of 52162: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51742: leaked 216 bytes.
+ERROR: Buffer with GL ID of 52163: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51743: leaked 1800 bytes.
+ERROR: Buffer with GL ID of 52164: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51744: leaked 1080 bytes.
+ERROR: Buffer with GL ID of 52165: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51745: leaked 276 bytes.
+ERROR: Buffer with GL ID of 52166: leaked 456 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51746: leaked 1920 bytes.
+ERROR: Buffer with GL ID of 52167: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51747: leaked 1152 bytes.
+ERROR: Buffer with GL ID of 52168: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51748: leaked 288 bytes.
+ERROR: Buffer with GL ID of 52169: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51749: leaked 1440 bytes.
+ERROR: Buffer with GL ID of 52170: leaked 680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51750: leaked 864 bytes.
+ERROR: Buffer with GL ID of 52171: leaked 408 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51751: leaked 264 bytes.
+ERROR: Buffer with GL ID of 52172: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51752: leaked 480 bytes.
+ERROR: Buffer with GL ID of 52173: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51753: leaked 288 bytes.
+ERROR: Buffer with GL ID of 52174: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 51754: leaked 72 bytes.
+ERROR: Buffer with GL ID of 52175: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52966: leaked 22000 bytes.
+ERROR: Buffer with GL ID of 52176: leaked 720 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52967: leaked 13200 bytes.
+ERROR: Buffer with GL ID of 52177: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52968: leaked 2640 bytes.
+ERROR: Buffer with GL ID of 52178: leaked 120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52969: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 52179: leaked 3120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52970: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 52180: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52971: leaked 456 bytes.
+ERROR: Buffer with GL ID of 52181: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52972: leaked 2880 bytes.
+ERROR: Buffer with GL ID of 52182: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52973: leaked 1728 bytes.
+ERROR: Buffer with GL ID of 52183: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52974: leaked 456 bytes.
+ERROR: Buffer with GL ID of 52184: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52975: leaked 680 bytes.
+ERROR: Buffer with GL ID of 52185: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52976: leaked 408 bytes.
+ERROR: Buffer with GL ID of 52186: leaked 576 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52977: leaked 96 bytes.
+ERROR: Buffer with GL ID of 52187: leaked 144 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52978: leaked 680 bytes.
+ERROR: Buffer with GL ID of 52188: leaked 1680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52979: leaked 408 bytes.
+ERROR: Buffer with GL ID of 52189: leaked 1008 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52980: leaked 96 bytes.
+ERROR: Buffer with GL ID of 52190: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52981: leaked 720 bytes.
+ERROR: Buffer with GL ID of 52191: leaked 600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52982: leaked 432 bytes.
+ERROR: Buffer with GL ID of 52192: leaked 360 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52983: leaked 120 bytes.
+ERROR: Buffer with GL ID of 52193: leaked 96 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52984: leaked 720 bytes.
+ERROR: Buffer with GL ID of 52194: leaked 12960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52985: leaked 432 bytes.
+ERROR: Buffer with GL ID of 52195: leaked 7776 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52986: leaked 120 bytes.
+ERROR: Buffer with GL ID of 52196: leaked 1824 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52987: leaked 3120 bytes.
+ERROR: Buffer with GL ID of 52197: leaked 5360 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52988: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 52198: leaked 3216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52989: leaked 216 bytes.
+ERROR: Buffer with GL ID of 52199: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52990: leaked 960 bytes.
+ERROR: Buffer with GL ID of 52200: leaked 2600 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52991: leaked 576 bytes.
+ERROR: Buffer with GL ID of 52201: leaked 1560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52992: leaked 144 bytes.
+ERROR: Buffer with GL ID of 52202: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52993: leaked 960 bytes.
+ERROR: Buffer with GL ID of 52203: leaked 8520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52994: leaked 576 bytes.
+ERROR: Buffer with GL ID of 52204: leaked 5112 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52995: leaked 144 bytes.
+ERROR: Buffer with GL ID of 52205: leaked 1020 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52996: leaked 1680 bytes.
+ERROR: Buffer with GL ID of 52206: leaked 2460 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52997: leaked 1008 bytes.
+ERROR: Buffer with GL ID of 52207: leaked 1476 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52998: leaked 288 bytes.
+ERROR: Buffer with GL ID of 52208: leaked 432 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 52999: leaked 600 bytes.
+ERROR: Buffer with GL ID of 52209: leaked 1440 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53000: leaked 360 bytes.
+ERROR: Buffer with GL ID of 52210: leaked 864 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53001: leaked 96 bytes.
+ERROR: Buffer with GL ID of 52211: leaked 216 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53002: leaked 12960 bytes.
+ERROR: Buffer with GL ID of 52212: leaked 2880 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53003: leaked 7776 bytes.
+ERROR: Buffer with GL ID of 52213: leaked 1728 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53004: leaked 1824 bytes.
+ERROR: Buffer with GL ID of 52214: leaked 528 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53005: leaked 5360 bytes.
+ERROR: Buffer with GL ID of 52215: leaked 1560 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53006: leaked 3216 bytes.
+ERROR: Buffer with GL ID of 52216: leaked 936 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53007: leaked 864 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53008: leaked 2600 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53009: leaked 1560 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53010: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53011: leaked 8520 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53012: leaked 5112 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53013: leaked 1020 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53014: leaked 2460 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53015: leaked 1476 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53016: leaked 432 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53017: leaked 1440 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53018: leaked 864 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53019: leaked 216 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53020: leaked 2880 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53021: leaked 1728 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53022: leaked 528 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53023: leaked 1560 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53024: leaked 936 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 53025: leaked 288 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56554: leaked 26960 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56555: leaked 37744 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56556: leaked 4200 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56557: leaked 43280 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56558: leaked 60592 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56559: leaked 6600 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56560: leaked 10800 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56561: leaked 15120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56562: leaked 1632 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56563: leaked 10800 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56564: leaked 15120 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56565: leaked 1632 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56566: leaked 9080 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56567: leaked 12712 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56568: leaked 1344 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56569: leaked 9080 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56570: leaked 12712 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56571: leaked 1344 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56587: leaked 30960 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56588: leaked 43344 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56589: leaked 4872 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56590: leaked 40680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56591: leaked 56952 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56592: leaked 6336 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56593: leaked 8240 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56594: leaked 11536 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56595: leaked 1248 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56596: leaked 8240 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56597: leaked 11536 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56598: leaked 1248 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56599: leaked 6200 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56600: leaked 8680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56601: leaked 984 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56602: leaked 6200 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56603: leaked 8680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 56604: leaked 984 bytes.
+ERROR: Buffer with GL ID of 52217: leaked 288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 221 resources still in use at exit (run with --verbose for details).
+ERROR: 402 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=552
+FERTIG code=0 sekunden=336
