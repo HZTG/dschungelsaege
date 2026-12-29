@@ -955,6 +955,10 @@ func _ready() -> void:
 			var fz7: Node = load("res://freunde217_zweit.gd").new()
 			fz7.main = self
 			add_child(fz7)
+		elif arg == "--verrzwei":  # Runde 219: Knopf, Kopierer, Sofa und die drei verrückten Tage zu zweit
+			var vz9: Node = load("res://verr219_zweit.gd").new()
+			vz9.main = self
+			add_child(vz9)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -9497,7 +9501,7 @@ func _update_base_visuals() -> void:
 func _haende_frei() -> bool:
 	if local_player == null or funktionen == null:
 		return true
-	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0:
+	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0 or funktionen.sofa.platz_von(_my_id()) >= 0:
 		notify_local("Steig zuerst aus, dann kannst du bauen.")
 		return false
 	if fish_state != "":
