@@ -6382,7 +6382,7 @@ func _update_hud(delta: float) -> void:
 	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
-	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt()):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
+	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt() and (ziel_takt < -0.12 or interact.vorab_offen.is_empty())):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis(mobile)
@@ -12117,6 +12117,7 @@ func _selftest() -> void:
 			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
 			fails.append_array(schrift.selbsttest())
 			fails.append_array(netze.SCHRIFT.selbsttest())
+			fails.append_array(netze.FERN.selbsttest(self))
 			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
