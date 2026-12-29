@@ -18310,7 +18310,7 @@ func req_schrein_up() -> void:
 ## Schatzkarte: zeigt dem Spieler den naechsten vollen Tempel oder Spezialbaum
 func _use_map(peer: int) -> void:
 	var p := _player(peer)
-	if p == null:
+	if p == null or funktionen.schatzkarte.neu(peer):  # Update 216: richtiger Schatz mit Kreuz, sonst wie früher
 		return
 	var pp: Vector3 = p.global_position
 	var best := Vector3.INF

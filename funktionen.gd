@@ -215,6 +215,24 @@ var glutaxt: Node            # Update 216
 var stumpf: Node            # Update 216
 var waldregie: Node            # Update 216
 var tagesbaum: Node            # Update 216
+var wanderer: Node            # Update 216
+var fern_telefon: Node            # Update 216
+var fern_maulwurf: Node            # Update 216
+var fern_windrad: Node            # Update 216
+var fern_pilzlift: Node            # Update 216
+var fern_treibsand: Node            # Update 216
+var fern_hecken: Node            # Update 216
+var fern_brief: Node            # Update 216
+var fern_klettern: Node            # Update 216
+var fern_klettern9: Node            # Update 216
+var fern_klettern13: Node            # Update 216
+var fern_froesche: Node            # Update 216
+var fern_krimi: Node            # Update 216
+var fern_loch: Node            # Update 216
+var fern_loch10: Node            # Update 216
+var fern_loch13: Node            # Update 216
+var stempelheft: Node            # Update 216
+var schatzkarte: Node            # Update 216
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -225,11 +243,11 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const NEU216 := ["tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
+const NEU216 := ["schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
 const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit"]
 const EINFALL := ["kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
-const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
+const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -275,7 +293,25 @@ func _ready() -> void:
 			["glutaxt", "res://glutaxt.gd", "GlutAxt"],
 			["stumpf", "res://stumpf.gd", "Stumpf"],
 			["waldregie", "res://waldregie.gd", "WaldRegie"],
-			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"]]:  # Update 162
+			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"],
+			["wanderer", "res://wanderer.gd", "WanderLeute"],
+			["fern_telefon", "res://fern_telefon.gd", "FernTelefon"],
+			["fern_maulwurf", "res://fern_maulwurf.gd", "FernMaulwurf"],
+			["fern_windrad", "res://fern_windrad.gd", "FernWindrad"],
+			["fern_pilzlift", "res://fern_pilzlift.gd", "FernPilzlift"],
+			["fern_treibsand", "res://fern_treibsand.gd", "FernTreibsand"],
+			["fern_hecken", "res://fern_hecken.gd", "FernHecken"],
+			["fern_brief", "res://fern_brief.gd", "FernBrief"],
+			["fern_klettern", "res://fern_klettern.gd", "FernKlettern4"],
+			["fern_klettern9", "res://fern_klettern9.gd", "FernKlettern9"],
+			["fern_klettern13", "res://fern_klettern13.gd", "FernKlettern13"],
+			["fern_froesche", "res://fern_froesche.gd", "FernFroesche"],
+			["fern_krimi", "res://fern_krimi.gd", "FernKrimi"],
+			["fern_loch", "res://fern_loch.gd", "FernLoch8"],
+			["fern_loch10", "res://fern_loch10.gd", "FernLoch10"],
+			["fern_loch13", "res://fern_loch13.gd", "FernLoch13"],
+			["stempelheft", "res://stempelheft.gd", "Stempelheft"],
+			["schatzkarte", "res://schatzkarte.gd", "SchatzKarte216"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -476,6 +512,9 @@ const SPASS_TIPPS := [
 	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus, und du kannst sie anhören."],
 	["glutaxt", "Tipp: Schaffst du zehn Hiebe genau im Takt, glüht deine Axt. Dann klatscht der ganze Wald mit."],
 	["stumpf", "Tipp: Grab doch mal einen Stumpf aus. Drei Hiebe, und du siehst, wer darunter wohnt."],
+	["tagesbaum", "Tipp: Jeden Tag ist irgendwo im Wald ein Baum geschmückt. Auf der Weltkarte steht, wo."],
+	["wanderer", "Tipp: Kommt dir im Wald jemand Komisches entgegen? Sprich ihn an. Beim nächsten Mal erzählt er weiter."],
+	["wanderer", "Tipp: Jeden Tag kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
 	["waldregie", "Tipp: Weht der Wind einen Hut vorbei, dann lauf hinein. Zwei Hüte übereinander gehen auch."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
