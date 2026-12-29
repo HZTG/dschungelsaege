@@ -552,6 +552,30 @@ static func pruefen(m: Node, name: String) -> void:
 		var cr: Rect2 = c.get_global_rect()
 		if cr.position.x < r.position.x + 8 or cr.end.x > r.end.x - 8:
 			f.append("breiter als Fenster '%s'" % kurz)
+	if m.mobile:
+		f.append_array(finger(m, wurzel))
 	var sc: ScrollContainer = m.overlay_scroll
 	var rollt: float = 0.0 if wurzel != m.overlay else m.overlay_body.size.y - sc.size.y
 	print("FBILD %s  %dx%d  Wörter %d  kleinste Schrift %d  rollt %d  %s" % [name, r.size.x, r.size.y, woerter, klein, int(rollt), " | ".join(f)])
+
+
+## Handy: alles zum Antippen ist mindestens 9 mm groß (auch schmale Farbpunkte) und liegt nicht unter [Zurück]
+static func finger(m: Node, wurzel: Control) -> Array:
+	var klein := {}
+	var f := []
+	for c: Control in wurzel.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or c is RichTextLabel or not (c is BaseButton or c is Range and not c is ProgressBar and not c is ScrollBar or c is LineEdit or c.gui_input.has_connections()):
+			continue
+		if c is Range and not c.editable:
+			continue
+		var r := c.get_global_rect()
+		var eng := minf(r.size.x, r.size.y) if not c is Range else r.size.y
+		if eng < m.FINGER * 0.97:
+			var was := "%dx%d" % [r.size.x, r.size.y]
+			klein[was] = str(klein.get(was, "")) + " '" + (str(c.text) if c is Button and c.text != "" else c.get_class()).replace("\n", " ").left(18) + "'"
+		for b in m.touch.knoepfe:
+			if m.touch._flaeche(b).grow(4.0).intersects(Rect2(r.position - m.touch.position, r.size)):
+				f.append("unter %s: %s" % [b.id, c.get("text")])
+	for k in klein:
+		f.append("unter 9 mm %s:%s" % [k, str(klein[k]).left(160)])
+	return f

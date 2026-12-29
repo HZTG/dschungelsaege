@@ -60,6 +60,7 @@ var schild_gut := [false, false, false, false]
 var jack_lbl: Label3D
 var bulbs: Array = []
 var bulb_mats: Array = []
+var birne_an := -1
 var shells: Array = []
 var nut: MeshInstance3D
 var chips := {1: [], 2: []}
@@ -456,9 +457,12 @@ func _process(delta: float) -> void:
 		return
 	anim_t += delta
 	var on := int(anim_t * 3.0) % 2
-	bulb_mats[on].albedo_color = Color(1.0, 0.85, 0.35)
-	bulb_mats[1 - on].albedo_color = Color(0.35, 0.22, 0.12)
-	jack_lbl.modulate = Color(1, 0.85, 0.25).lerp(Color(1, 1, 0.7), 0.5 + 0.5 * sin(anim_t * 4.0))
+	if on != birne_an:  # Runde 214: nur beim Wechsel, vorher ging in jedem Bild zweimal dieselbe Farbe an den Grafikchip
+		birne_an = on
+		bulb_mats[on].albedo_color = Color(1.0, 0.85, 0.35)
+		bulb_mats[1 - on].albedo_color = Color(0.35, 0.22, 0.12)
+	if not main.mobile or text_acc - delta <= 0.0 and pl.global_position.distance_to(POS) < 40.0:  # jede neue Farbe baut die Schrift neu
+		jack_lbl.modulate = Color(1, 0.85, 0.25).lerp(Color(1, 1, 0.7), 0.5 + 0.5 * sin(anim_t * 4.0))
 	text_acc -= delta
 	if text_acc <= 0.0:
 		text_acc = 0.15
@@ -469,7 +473,9 @@ func _process(delta: float) -> void:
 		for b in 3:
 			var tief := 0.045 if b == lvl[k] else 0.0  # der gewählte Knopf bleibt gedrückt
 			knoepfe[k][b].position.y = move_toward(knoepfe[k][b].position.y, KNOPF_POS.y - tief, delta * 0.5)
-			knoepfe[k][b].material_overlay = glanz if b == lvl[k] else null
+			var ueber: Material = glanz if b == lvl[k] else null
+			if knoepfe[k][b].material_overlay != ueber:
+				knoepfe[k][b].material_overlay = ueber
 	if harm:
 		klopfer.tick(delta)
 	_hut_tick(delta)

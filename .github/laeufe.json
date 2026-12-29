@@ -1,1 +1,1 @@
-[{"name":"amb","bild":true,"minuten":8,"args":"--host --port=7000 --shot --spass=fern_ameisenbaer"},{"name":"kro","bild":true,"minuten":8,"args":"--host --port=7000 --shot --spass=fern_kroko"},{"name":"tst","bild":true,"minuten":8,"args":"--host --port=7000 --shot --spass=tierstimme"}]
+[{"name":"bilder","bild":true,"minuten":14,"args":"--host --port=7000 --shot --lowq --spass=kullertal,limbo,stillepost,postschild,saegemalen,kostuem"}]

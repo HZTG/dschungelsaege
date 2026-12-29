@@ -8,6 +8,8 @@ extends Node
 const TIPPS := [
 	"Tipp: Stell dich neben einen Freund und drück [E]. Dann könnt ihr euch tragen, euch die Hand geben oder ihm den Hut klauen.",
 	"Tipp: Du magst keine Streiche? Im Team-Fenster schaltest du sie für dich aus.",
+	"Tipp: Stell dich neben einen Freund und drück [E]. So kannst du ihm alles aus deinem Rucksack schenken.",
+	"Tipp: Hat dir jemand einen Streich gespielt? Spring zweimal schnell hintereinander, dann ist er weg.",
 	"Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.",
 	"Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.",
 	"Tipp: Auf der Holztafel rufst du deine Helfer. Sie kommen mit, warten oder gehen heim. Nachts haben sie frei.",
@@ -44,6 +46,7 @@ var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var node: Node3D
 var quatsch: Node
+var schenken: Node
 var rueck: Node
 var helfer: Node
 var ansicht := "zettel"
@@ -75,7 +78,7 @@ var auf_t := 0.0               # Kiste geht gerade auf
 
 
 func _ready() -> void:
-	for d in [["quatsch", "res://quatsch.gd", "Quatsch"], ["rueck", "res://rueckblick.gd", "Rueckblick"], ["helfer", "res://helferherz.gd", "HelferHerz"]]:
+	for d in [["quatsch", "res://quatsch.gd", "Quatsch"], ["rueck", "res://rueckblick.gd", "Rueckblick"], ["helfer", "res://helferherz.gd", "HelferHerz"], ["schenken", "res://schenken.gd", "Schenken"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.main = main
@@ -222,6 +225,10 @@ func fill() -> void:
 	match ansicht:
 		"freund":
 			quatsch.fuellen_freund(freund)
+		"streich":
+			quatsch.fuellen_streich(freund)
+		"schenken":
+			schenken.fuellen()
 		"ende":
 			rueck.fuellen()
 		"zettel":
@@ -1336,6 +1343,46 @@ func posen() -> void:
 		main.holztafel.gehe("helfer")
 		main.holztafel.wer = "Fiete"
 		main.holztafel.fuellen(), 1.2)
+	var hier := func(x: float, z: float) -> Vector3: return main._flat(main.CENTER) + Vector3(6.0 + x, 0.2, 8.0 + z)   # Update 214: offener Platz im Camp
+	bild.call("streiche", func():
+		for i in 3:
+			hin.call(leute[i], hier.call(0.1 + 1.4 * i, 0.0), hier.call(0.6 + i, 5.0))
+			quatsch.streiche.streich_fx(71 + i, ["ballon", "wolke", "enten"][i], 50.0, 0)
+		main._pose(hier.call(1.0, 2.9), hier.call(1.4, 0.0), 0.0), 2.5)
+	bild.call("streich_zettel", func():
+		hin.call(leute[1], hier.call(0.0, 0.0), hier.call(0.0, -5.0))
+		quatsch.streiche.streich_fx(72, "zettel", 60.0, 2)
+		main._pose(hier.call(0.5, 2.6), hier.call(0.0, 0.0), 0.0))
+	bild.call("streich_enten", func():
+		hin.call(leute[2], hier.call(1.2, -2.0), hier.call(1.2, -9.0))
+		quatsch.streiche.streich_fx(73, "enten", 50.0, 0)
+		hin.call(leute[1], hier.call(-0.4, -2.0), hier.call(1.2, 3.0))
+		quatsch.streiche.streich_fx(72, "wolke", 50.0, 0)
+		main._pose(hier.call(1.0, 2.9), hier.call(0.6, -2.0), -0.02), 2.5)
+	bild.call("streich_blumen", func():
+		quatsch.streiche.streich_fx(71, "blumen", 40.0, 0)
+		main._pose(hier.call(1.0, 2.9), hier.call(1.4, 0.0), -0.3)
+		for i in 10:
+			hin.call(leute[0], hier.call(-0.4 + 0.35 * i, 0.0), hier.call(9.0, 0.0))
+			await get_tree().create_timer(0.08).timeout
+		for b in quatsch.streiche.blumen:   # der Testrechner ist langsam, sonst sind sie vor dem Bild schon verblüht
+			b.t += 60000)
+	bild.call("fenster_streich", func():
+		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
+		main.my_inv = {"banane": 3}
+		auf_freund(71)
+		zeig("streich", main.local_player.position)
+		main.overlay_layer.visible = true)
+	bild.call("fenster_schenken", func():
+		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
+		main.my_inv = {"banane": 3, "stuhl": 2, "harz": 14, "kokos": 5, "leiter": 1}
+		main.carry[main._my_id()] = 3
+		schenken.auf(71)
+		main.overlay_layer.visible = true)
+	bild.call("fenster_rueckkehr", func():
+		fk.rueckkehr.gruss = {"weg": 26 * 3600, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11, "w": 4}, "jetzt": {"b": 312, "z": 7, "l": 12, "w": 5}, "ohne": [["Mara", 214], ["Jonas", 61]], "anteil": 6, "punkte": 1}
+		main.open_overlay("fk_Rueckkehr")
+		main.overlay_layer.visible = true)
 	for a in OS.get_cmdline_user_args():  # --nur=griff,huckepack
 		if a.begins_with("--nur="):
 			var nur := a.substr(6).split(",")
