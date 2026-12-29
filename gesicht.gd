@@ -2,8 +2,9 @@ extends RefCounted
 ## Update 214: gibt Augen und Mund einer Figur ihren eigenen Stoff (shaders/gesicht.gdshader). main.glb_mesh ruft das einmal je Netz.
 ## Erkannt wird ein Gesicht am Augenweiß: ein Augenpaar, alles darin auf einer Höhe. Buden mit gemaltem Gesicht bleiben, wie sie sind.
 
-const AUGEN := ["EyeWhite", "Pupil"]
-const MUND := ["Mouth", "Lips"]
+const Mix := preload("res://mixfarben.gd")
+const AUGEN := Mix.AUGEN
+const MUND := Mix.MUND
 const HOCH := Vector2(0.06, 0.24)   # so hoch darf ein Augenpaar sein
 
 static func anziehen(me: Mesh) -> void:
@@ -35,11 +36,8 @@ static func anziehen(me: Mesh) -> void:
 
 
 static func _kasten(me: Mesh, si: int) -> AABB:
-	var ps: PackedVector3Array = preload("res://flaechen.gd").lies(me, si, true)[Mesh.ARRAY_VERTEX]
-	var b := AABB(ps[0], Vector3.ZERO)
-	for p in ps:
-		b = b.expand(p)
-	return b
+	var fertig: Dictionary = me.get_meta("kasten", {})  # modell_import.gd
+	return fertig[si] if fertig.has(si) else Mix.kasten_um(preload("res://flaechen.gd").lies(me, si, true)[Mesh.ARRAY_VERTEX])
 
 
 ## Wer gerade eine Sprechblase hat, bewegt den Mund (sprechblasen.gd). offen 0..1

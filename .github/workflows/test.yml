@@ -39,8 +39,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .godot
-          key: import-${{ hashFiles('models/**', 'textures/**', 'project.godot') }}
-          restore-keys: import-
+          key: import217b-${{ hashFiles('models/**', 'textures/**', 'project.godot', 'modell_import.gd', 'mixfarben.gd') }}
       - name: Vorbereiten
         run: |
           if [ ! -x ~/godot/g ]; then

@@ -95,6 +95,7 @@ var pause := 3.0
 var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
 var geholt_n := 0
 var vorhol_ms := 0        # nur Messung
+var holt_doch := "--netze-holen" in OS.get_cmdline_user_args()  # nur Messung: wie vor Runde 217 auch mitten im Spiel holen
 var geholt_us := 0
 var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
@@ -183,6 +184,10 @@ func _vorholen() -> void:
 		var mesh: Mesh = x.mesh if x is MeshInstance3D and x.skin == null else (x.multimesh.mesh if x is MultiMeshInstance3D and x.multimesh else null)
 		if mesh is ArrayMesh and mesh.get_blend_shape_count() == 0:
 			weg[mesh] = true
+	for d: Dictionary in main._glb_cache.values():  # Leute mit losen Beinen und die Hand werden beim ersten Auftritt zerlegt
+		for n: String in preload("res://figuren.gd").BEINE.keys() + ["HandOffen"]:
+			if d.has(n):
+				weg[d[n]] = true
 	FL.wunsch_lesen()
 	var pfade := {}
 	for n: String in FL.wunsch:
@@ -209,7 +214,7 @@ func _vorholen() -> void:
 
 ## Handy, mitten im Spiel: liegt etwas nicht bereit, bleibt das Modell, wie es ist, und kommt beim nächsten Laden dazu
 func _fehlt(mesh: Mesh) -> bool:
-	if not main.mobile or not FL.spiel or FL.liegt(mesh):
+	if not main.mobile or holt_doch or not FL.spiel or FL.liegt(mesh):
 		return false
 	FL.wuenschen(mesh)
 	return true
