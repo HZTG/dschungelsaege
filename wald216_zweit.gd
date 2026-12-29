@@ -192,7 +192,9 @@ func _gast3() -> void:
 			await _warte(0.4)
 		await _warte(7.0)
 	_pruef(m.stufe_() == 3, "Frosch-Lied gelöst (%d)" % m.stufe_())
-	m = await _an("fern_klettern", Vector3(0, 10.3, 0))
+	m = await _an("fern_klettern", Vector3(0, 0, -3.5))   # erst davor stehen, sonst ist der Baum noch gar nicht gebaut
+	_hin(m.wo(Vector3(0, 10.3, 0)))
+	await _warte(1.0)
 	m.will(0)
 	await _warte(1.0)
 	_pruef(m.x("n") == 1, "oben auf dem Kletterbaum (%.1f)" % main.local_player.global_position.y)
