@@ -277,6 +277,18 @@ var stumpf: Node            # Update 216
 var waldregie: Node            # Update 216
 var tagesbaum: Node            # Update 216
 var wanderer: Node            # Update 216
+var fern_reise: Node             # Runde 219: neue Auftritte am Weg (weg219.gd)
+var fern_zoll: Node
+var fern_fahrschule: Node
+var fern_mucki: Node
+var fern_rutsche: Node
+var fern_stuehle: Node
+var fern_kahn: Node
+var fern_duft: Node
+var fern_klavier: Node
+var fern_freibad: Node
+var fern_schwinger: Node
+var fern_gipfel: Node
 var fern_telefon: Node            # Update 216
 var fern_maulwurf: Node            # Update 216
 var fern_windrad: Node            # Update 216
@@ -326,6 +338,7 @@ const SPASS := ["bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
 const EINFALL := ["antwort", "mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "nachtglut", "nachtregie", "schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
 "schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "chamaeleon", "eisdiele", "quatschplatz", "waschhaus", "waschbande", "waschtour", "waschraub", "axtmalplatz", "riesen217", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
+const WEG219 := ["fern_reise", "fern_zoll", "fern_fahrschule"]  # Runde 219: neue Auftritte am Weg (weg219.gd)
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -420,6 +433,7 @@ func _ready() -> void:
 			["waldregie", "res://waldregie.gd", "WaldRegie"],
 			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"],
 			["wanderer", "res://wanderer.gd", "WanderLeute"],
+			["fern_reise", "res://fern_reise.gd", "FernReise219"], ["fern_zoll", "res://fern_zoll.gd", "FernZoll219"], ["fern_fahrschule", "res://fern_fahrschule.gd", "FernFahrschule219"],  # Runde 219
 			["fern_telefon", "res://fern_telefon.gd", "FernTelefon"],
 			["fern_maulwurf", "res://fern_maulwurf.gd", "FernMaulwurf"],
 			["fern_windrad", "res://fern_windrad.gd", "FernWindrad"],
@@ -1266,7 +1280,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
+		if not s in SPASS and not s in WEG219 and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

@@ -1,0 +1,302 @@
+extends "res://fern216.gd"
+## Runde 219: neue Auftritte an den längsten leeren Stellen am Weg. Grundlage für
+##   Zone 1 fern_reise, Zone 2 fern_zoll, Zone 3 fern_fahrschule, Zone 4 fern_mucki, Zone 5 fern_rutsche, Zone 6 fern_stuehle,
+##   Zone 7 fern_kahn, Zone 8 fern_duft, Zone 9 fern_klavier, Zone 10 fern_freibad, Zone 11 fern_schwinger, Zone 12 fern_gipfel
+## Alles wie bei fern216.gd (Platz vom Host, Stand in prog.fern, gebaut wird nur in der Nähe). Neu: der Platz liegt möglichst weit weg von allem anderen,
+## die Tiere laufen auf dem Weg (pfad), und alle spielen denselben Auftritt mit eigener Uhr (los -> akt, at).
+## Modelle: modelle219.gd (im Code gebaut, keine Datei), Tiere aus tierhof.glb, tiere216.glb und affe.glb.
+
+const M := preload("res://modelle219.gd")
+const TIER := preload("res://tierfigur.gd")
+const FIGU := preload("res://figuren.gd")
+const PFAD := 14               # so viele Meter Weg nach jeder Seite
+const KLEIN := ["otter", "tukan", "guertel"]
+## Höhe der Sprechblase bei Größe 1, und wo der Hut auf dem Kopf sitzt
+const HOCH := {"otter": 1.25, "tukan": 1.35, "guertel": 0.95, "kapi": 1.75, "strauss": 2.6, "troedel": 1.3, "pingu": 1.4, "schnabi": 1.05, "kueken": 1.9, "affe": 2.1}
+const HUT := {"otter": Vector3(0, 0.24, 0), "tukan": Vector3(0, 0.27, 0), "guertel": Vector3(0, 0.13, -0.06), "kapi": Vector3(0, 0.3, -0.1), "strauss": Vector3(0, 0.62, -0.1), "troedel": Vector3(0, 0.24, -0.16),
+	"pingu": Vector3(0, 0.37, 0), "schnabi": Vector3(0, 0.24, -0.05), "kueken": Vector3(0, 0.44, 0), "affe": Vector3(0, 0.38, 0)}
+
+var tiere: Array = []         # alle Figuren hier: {art, n, kopf, gr, was, zu, ...}
+var akt := ""                 # der laufende Auftritt, "" = keiner
+var dat := []
+var at := 0.0                 # Sekunden seit Beginn
+var getan := {}
+var ruhe := 0.0               # Host: so lange ist gerade besetzt
+var weg_p: PackedVector3Array = []
+
+
+func _auftritt(a: String, zone: int, r: float, nm: String, satz: String) -> void:
+	_neu(a, zone, r, nm, satz, a)
+
+
+# ---------------------------------------------------------------- Platz
+
+## Host: erst sind alle anderen Orte dieser Zone dran, die brauchen ihren Platz nötiger
+func _finden() -> bool:
+	if multiplayer.is_server() and not main.prog.get("fk_platz", {}).has(str(node.name)):
+		for m in fk.module:
+			if m.get("wild") == wild and not m.has_method("_auftritt") and m.has_method("_finden") and m.node and m.offen() and int(m.such_ab) == 0 and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
+				return false
+	return super()
+
+## Nicht der erste freie Platz, sondern der einsamste
+func suche(z: int, r: float) -> Dictionary:
+	var meiden := _meide(z)
+	for m in fk.module:            # wer später kommt (Fest-Wiese am Wochenende ...), soll auch noch Platz finden
+		if m.get("wild") == z and not m.has_method("_auftritt") and m.has_method("suche") and m.node and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
+			var o: Dictionary = m.suche(z, m.radius)
+			if not o.is_empty():
+				meiden.append([o.p, float(m.radius)])
+	var d: Node = main.draussen
+	var andere := meiden.map(func(m): return m[0])
+	for i in d.ecken.plaetze().size():
+		if absi(int(d.ecken.ort(i).z) - z) <= 1:
+			andere.append(d.ecken.ort(i).p)
+	for k in d.spaet.DINGE:
+		if absi(d.spaet.zn(k) - z) <= 1:
+			andere.append(d.spaet.ort(k).p)
+	andere.append(d.wald.ausguck.xf(z).origin)
+	var best := {}
+	for reihe in [0.0, 3.0, 6.0]:
+		if not best.is_empty():
+			break
+		for k in main.TRAILS:
+			for f in [0.5, 0.42, 0.58, 0.34, 0.66]:
+				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+				var weg := _weg_punkt(k, q)
+				var a := atan2(weg.z - main.CENTER.z, weg.x - main.CENTER.x)
+				var quer := Vector3(-sin(a), 0, cos(a))
+				for seite in [1.0, -1.0]:
+					var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe)
+					var luft := 160.0
+					for o in andere:
+						if o != Vector3.INF:
+							luft = minf(luft, main._flat(p).distance_to(main._flat(o)))
+					if not best.is_empty() and luft <= float(best.wert) or not _platz_frei(p, r, z, meiden):
+						continue
+					var n: int = main._trees_near(p, r + 2.0).size()
+					if best.is_empty() or luft - n * 3.0 > float(best.wert):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n, "wert": luft - n * 3.0}
+	return best if not best.is_empty() else super(z, r)
+
+
+func _weg_punkt(k: int, q: float) -> Vector3:
+	return main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q))), q)
+
+
+func _pfad_bauen() -> void:
+	var q0: float = main._dist_c(node.position)
+	var k := 0
+	for j in main.TRAILS:
+		if _weg_punkt(j, q0).distance_to(main._flat(node.position)) < _weg_punkt(k, q0).distance_to(main._flat(node.position)):
+			k = j
+	var l: Array = []
+	for i in range(-PFAD, PFAD + 1):
+		var q := clampf(q0 + i, main.ZR[wild - 1] + 3.0, main.ZR[wild] - 3.0)
+		l.append((node.global_transform.affine_inverse() * _weg_punkt(k, q)) * Vector3(1, 0, 1))
+	if l[-1].x < l[0].x:
+		l.reverse()
+	weg_p = PackedVector3Array(l)
+
+
+## Punkt auf der Wegmitte, x Meter rechts (von vorn gesehen links) vom Ort. Eigene Lage, y = 0
+func pfad(x_: float) -> Vector3:
+	var i := clampf(x_ + PFAD, 0.0, weg_p.size() - 1.001)
+	return weg_p[int(i)].lerp(weg_p[int(i) + 1], fposmod(i, 1.0))
+
+
+## Die Uhr, die bei allen gleich geht
+func takt(lang: float) -> float:
+	return fposmod(main.zeit(), lang)
+
+
+# ---------------------------------------------------------------- Figuren
+
+func mod(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = M.netz(nm)
+	mi.material_override = main.zonen.blick_stoff
+	mi.position = pos
+	mi.rotation.y = ry
+	mi.scale = Vector3.ONE * gr
+	var gross := mi.mesh.get_aabb().size.length() * gr
+	mi.visibility_range_end = SICHT if gross > 1.6 else 60.0
+	if gross < 1.6:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(eltern if eltern else drin).add_child(mi)
+	return mi
+
+
+func tier(art_: String, pos := Vector3.ZERO, ry := 0.0, gr := 1.0, hut := "") -> Dictionary:
+	var f := {}
+	if art_ in KLEIN:
+		f = fk.wildtiere.figur(art_, drin, pos, ry, gr)
+	elif art_ == "affe":
+		f = FIGU.bauen(main, drin, "affe", pos, ry)
+		f.n.scale = Vector3.ONE * gr
+	else:
+		var n: Node3D = TIER.neu(main, art_, drin)
+		n.position = pos
+		n.rotation.y = ry
+		n.scale = Vector3.ONE * gr
+		f = {"art": art_, "n": n, "kopf": n.kopf, "k": n.koerper}
+	f.merge({"gr": gr, "tun": "", "zu": ry, "alt": pos, "v": 0.0, "ph": randf() * 6.0, "arm": Vector2.INF}, true)
+	if hut != "":
+		mod(hut, HUT[art_], f.kopf)
+	for mi in f.n.find_children("*", "MeshInstance3D", true, false):
+		mi.visibility_range_end = 75.0
+	tiere.append(f)
+	return f
+
+
+## Jedes Bild: läuft die Figur, gehen die Beine und sie schaut nach vorn, sonst dreht sie sich nach f.zu
+func _leben(f: Dictionary, delta: float) -> void:
+	var n: Node3D = f.n
+	if not n.visible:
+		return
+	var v: Vector3 = (n.position - f.alt) / maxf(delta, 0.001)
+	f.alt = n.position
+	v.y = 0.0
+	f.v = lerpf(f.v, v.length() if v.length() < 14.0 else 0.0, minf(1.0, delta * 10.0))
+	if not f.get("starr", false):
+		n.rotation.y = lerp_angle(n.rotation.y, atan2(-v.x, -v.z) if v.length() > 0.25 and v.length() < 14.0 and not f.get("quer", false) else float(f.zu), minf(1.0, delta * 9.0))
+	var tempo: float = f.v / f.gr
+	if f.art in KLEIN:
+		fk.wildtiere.bewegen(f, delta, tempo, f.tun)
+	elif f.art == "affe":
+		f.ph += delta * (3.0 + tempo * 5.0)
+		var t: float = f.ph
+		FIGU.schritt([f.bein_l, f.bein_r], t, minf(0.7, tempo * 0.4))
+		var auf := Vector2(0.15 + 0.4 * sin(t) * minf(1.0, tempo), 0.15 - 0.4 * sin(t) * minf(1.0, tempo))
+		if f.tun == "jubel":
+			auf = Vector2(2.7 + 0.3 * sin(uhr * 15.0), 2.7 - 0.3 * sin(uhr * 15.0))
+			f.k.position.y = absf(sin(uhr * 8.0)) * 0.25
+		else:
+			f.k.position.y = absf(sin(t)) * 0.05 * minf(1.0, tempo)
+		if f.tun == "redet":
+			auf.x = 0.8 + 0.4 * sin(uhr * 8.0)
+		if f.arm != Vector2.INF:
+			auf = f.arm
+		f.arm_l.rotation.x = lerpf(f.arm_l.rotation.x, auf.x, minf(1.0, delta * 12.0))
+		f.arm_r.rotation.x = lerpf(f.arm_r.rotation.x, auf.y, minf(1.0, delta * 12.0))
+		f.kopf.rotation = f.kopf.rotation.lerp(Vector3(0.1 * sin(uhr * 9.0) if f.tun == "redet" else 0.0, 0.3 * sin(uhr * 0.7 + f.n.get_index()), 0.05 * sin(uhr * 1.1)), minf(1.0, delta * 6.0))
+	else:
+		n.bewegen(delta, tempo, {"jubel": "freude", "redet": "", "kugel": "panzer"}.get(f.tun, f.tun))
+		if f.tun == "redet":
+			f.kopf.rotation.x += 0.1 * sin(uhr * 11.0)
+
+
+## Hinlaufen, true = da. y bleibt, wie es ist
+func geh(f: Dictionary, wohin: Vector3, tempo: float, delta: float) -> bool:
+	var p: Vector3 = f.n.position
+	f.n.position = Vector3(move_toward(p.x, wohin.x, delta * tempo * absf(p.x - wohin.x) / maxf(0.001, Vector2(p.x - wohin.x, p.z - wohin.z).length())), p.y,
+		move_toward(p.z, wohin.z, delta * tempo * absf(p.z - wohin.z) / maxf(0.001, Vector2(p.x - wohin.x, p.z - wohin.z).length())))
+	return Vector2(p.x - wohin.x, p.z - wohin.z).length() < 0.05
+
+
+func guck(f: Dictionary, p: Vector3) -> void:
+	var v: Vector3 = p - f.n.position
+	f.zu = atan2(-v.x, -v.z)
+
+
+func sag(f: Dictionary, text: String, sek := 3.2, stimme := "br_tier", hoch := 1.0) -> void:
+	sagen(text, f.n.position + Vector3(0, HOCH[f.art] * f.gr + 0.45, 0), sek)
+	ton(stimme, f.n.position, -2.0, hoch)
+	f.tun = "redet"
+	spaeter(minf(sek, 0.6 + text.length() * 0.05), func():
+		if f.tun == "redet":
+			f.tun = "")
+
+
+# ---------------------------------------------------------------- Auftritt
+
+## Host: alle spielen "was", sek lang ist besetzt
+func los(was: String, d := [], sek := 0.0) -> void:
+	ruhe = maxf(ruhe, sek)
+	melde(was, d)
+
+
+func fx(was: String, d: Array) -> void:
+	akt = was
+	dat = d
+	at = 0.0
+	getan = {}
+	beginn()
+
+
+## Kinder: ein Auftritt fängt an
+func beginn() -> void:
+	pass
+
+
+## Kinder: jedes Bild
+func lauf(_delta: float) -> void:
+	pass
+
+
+## Einmal je Auftritt, sobald die Zeit erreicht ist
+func beim(t: float) -> bool:
+	if at < t or getan.has(t):
+		return false
+	getan[t] = true
+	return true
+
+
+func host(delta: float) -> void:
+	ruhe = maxf(0.0, ruhe - delta)
+
+
+func bild(delta: float) -> void:
+	at += delta
+	lauf(delta)
+	var lp = main.local_player
+	if main._flat(lp.global_position).distance_to(node.position) < 60.0 or headless:
+		for f in tiere:
+			_leben(f, delta)
+
+
+func aufbau() -> void:
+	tiere = []
+	akt = ""
+	_pfad_bauen()
+	stellen()
+
+
+## Kinder: hinstellen
+func stellen() -> void:
+	pass
+
+
+## Name des Spielers mit der Nummer s
+func wie(s: int) -> String:
+	return main._pname(s)
+
+
+## Der eigene Spieler ist gemeint
+func ich(s: int) -> bool:
+	return s == main._my_id()
+
+
+## Lokale Lage des Spielers s, INF = nicht da
+func wo_ist(s: int) -> Vector3:
+	var p = main._player(s)
+	return node.global_transform.affine_inverse() * p.global_position if p else Vector3.INF
+
+
+## Spieler s macht sek Sekunden eine Haltung: f(p, t)
+func haltung(s: int, sek: float, f: Callable) -> void:
+	fk.wildtiere.pose_an(s, sek, f)
+
+
+## Prüfen: einen Auftritt ganz durchspielen
+func durch(was: String, d: Array, sek := 14.0) -> void:
+	fx(was, d)
+	for i in int(sek * 10.0):
+		bild(0.1)
+
+
+## Bild: Auftritt starten und sek warten
+func foto(was: String, d: Array, sek: float) -> Callable:
+	return func():
+		fx(was, d)
+		await get_tree().create_timer(sek).timeout
