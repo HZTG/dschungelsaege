@@ -305,7 +305,7 @@ func _sagt(i: int, text: String, sek: float) -> void:
 	var b: Label3D = figur.blase
 	var f: Dictionary = leute[i]
 	b.set_meta("wer", f.n)
-	b.position = Vector3(f.soll.x, 2.5, minf(f.soll.z, -0.35))
+	b.position = Vector3(f.soll.x, 2.5 if akt != "beschwerde" else 3.0, minf(f.soll.z, -0.35))
 	sagen(tr(text), sek)
 	f["redet"] = sek
 
