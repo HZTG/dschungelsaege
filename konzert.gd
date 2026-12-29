@@ -631,7 +631,7 @@ func _vorband() -> void:
 
 func malen(c: Control, g: Vector2) -> void:
 	brett(c, Rect2(Vector2.ZERO, g))
-	var titel_: String = tr((fk.inselkonzert.TEXT if fk.inselkonzert.an else TEXT).get(phase, ""))
+	var titel_: String = tr((fk.inselkonzert.TEXT if fk.inselkonzert.an else TEXT).get(phase, "")) if phase != "haupt" or fk.inselkonzert.an else fk.bandname.titel()
 	if phase == "vorband":
 		titel_ = titel_ % (tr("Drei Affen und ein Banjo") if fk.konzertschau.vor_z == 0 else fk.konzertschau.vor_name())
 	schrift(c, titel_, Vector2(18, 34), 24, Color(1.0, 0.95, 0.84), g.x - 36, HORIZONTAL_ALIGNMENT_CENTER)

@@ -86,6 +86,7 @@ func druck(s: int, l: RefCounted) -> bool:
 	letzte = s
 	n += 1
 	saiten[s] = true
+	fk.bandaxt.hacken()   # Runde 219
 	if n <= PUNKTE_BIS:
 		l.serie += 1
 		l.beste = maxi(l.beste, l.serie)
@@ -164,6 +165,8 @@ func malen(a: Control, g: Vector2) -> bool:
 	var i := welche(t, VORHER)
 	if i < 0:
 		return false
+	if fk.bandaxt.rufen(a, g):   # Runde 219
+		return true
 	var m := Vector2(g.x * 0.5, g.y * 0.2)
 	if t < orte[i][0]:
 		a._text(tr("Gleich spielst du, was du willst!"), m, 28 if main.mobile else 32, a.CREME, true)

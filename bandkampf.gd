@@ -4,8 +4,8 @@ extends "res://zielmodul.gd"
 ## zusammen in Gold, so viele, wie begeistert sind. Umgeschaltet wird im Fenster der Notenbahn oder zwischen zwei Liedern (Taste 4, bandwahl.gd).
 ## Der Host zählt. Gemerkt: main.prog.bandkampf {Name: Siege}. Kein Geld: das Trinkgeld gibt es wie immer für jeden.
 
-enum {ZUSAMMEN, GEGEN}
-const NAME := ["Zusammen", "Gegeneinander"]
+enum {ZUSAMMEN, GEGEN, DUELL}
+const NAME := ["Zusammen", "Gegeneinander", "Duell gegen die Goldschnäbel"]   # Runde 219: bandduell.gd
 const N := 12                    # so viele Tiere stimmen ab
 const WARTE_S := 2.5             # so lange wartet der Host auf die Ergebnisse der anderen
 const KELLE_S := 0.22            # Abstand zwischen zwei Kellen
@@ -28,6 +28,11 @@ func offen() -> bool:
 	return fk.bandheld.offen() and main.players_node.get_child_count() > 1
 
 
+## Der vierte Knopf zwischen zwei Liedern schaltet hierhin weiter. Allein gibt es nur zusammen und das Duell
+func naechster() -> int:
+	return (modus + 1) % 3 if fk.bandheld.wer.size() > 1 or fk.bandheld.wer.is_empty() and main.players_node.get_child_count() > 1 else (ZUSAMMEN if modus == DUELL else DUELL)
+
+
 # ---------------------------------------------------------------- Host
 
 @rpc("any_peer", "call_local", "reliable")
@@ -38,7 +43,7 @@ func req_modus(m: int) -> void:
 
 func umschalten(s: int, m: int) -> bool:
 	var p = main._player(s)
-	if p == null or not m in [ZUSAMMEN, GEGEN] or main.juke.playing and not main.juke.auto and not fk.bandheld.wer.is_empty() or not fk.bandheld.wer.has(s) and p.global_position.distance_to(main.dorf.spot_pos()) > 16.0:
+	if p == null or not m in [ZUSAMMEN, GEGEN, DUELL] or main.juke.playing and not main.juke.auto and not fk.bandheld.wer.is_empty() or not fk.bandheld.wer.has(s) and p.global_position.distance_to(main.dorf.spot_pos()) > 16.0:
 		return false
 	stand.rpc(m, main._pname(s))
 	return true
@@ -51,7 +56,7 @@ static func wert(treffer: int, n: int, beste: int, stufe: int) -> float:
 
 ## Aus bandheld.ergebnis: ein Mitspieler hat das Lied zu Ende gespielt
 func dazu(s: int, treffer: int, n: int, beste: int) -> void:
-	if fk.bandheld.wer.size() < 2 or not fk.bandheld.wer.has(s):
+	if fk.bandheld.wer.size() < 2 and modus != DUELL or not fk.bandheld.wer.has(s):
 		return
 	var w: Array = fk.bandheld.wer[s]
 	liste[s] = [int(w[1]), wert(treffer, n, beste, int(w[2])), float(treffer) / maxi(1, n)]
@@ -88,11 +93,19 @@ func entscheiden() -> void:
 	for s in l.keys():
 		if not fk.bandheld.wer.has(s):
 			l.erase(s)
-	if l.size() < 2:
+	if l.size() < (1 if modus == DUELL else 2):
 		return
 	var st: Array = []
 	var sieger := 0
 	var n := 0
+	if modus == DUELL:
+		var wir: float = l.values().reduce(func(a, e): return a + e[1], 0.0) / l.size()
+		var titel := str(fk.bandheld.lied_da[0])
+		st = stimmen({1: [0, wir], 2: [2, fk.bandduell.wert(int(fk.bandduell.daten().s), titel, fk.bandduell.nass)]})
+		n = st.count(0)
+		urteilen.rpc(DUELL, st, {0: fk.bandname.titel(), 2: "Die Goldschnäbel"}, "", n)
+		fk.bandduell.gezaehlt(n * 2 > N)
+		return
 	if modus == GEGEN:
 		st = stimmen(l)
 		var zahl: Array = l.keys().map(func(s): return [st.count(l[s][0]), s])
@@ -117,11 +130,11 @@ func entscheiden() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func stand(m: int, wer: String) -> void:
-	modus = clampi(m, 0, 1)
+	modus = clampi(m, 0, 2)
 	if headless or wer == "":
 		return
 	if fk.bandheld.spiele:
-		fk.bandwahl.text = (tr("%s will gegeneinander spielen. Das Publikum entscheidet!") if modus == GEGEN else tr("%s will zusammen spielen.")) % main.SPRACHE.verdecken(wer)
+		fk.bandwahl.text = [tr("%s will zusammen spielen."), tr("%s will gegeneinander spielen. Das Publikum entscheidet!"), tr("%s fordert die Goldschnäbel zum Duell!")][modus] % main.SPRACHE.verdecken(wer)
 		fk.bandwahl.text_t = fk.bandwahl.TEXT_S
 	main.play_sfx("ping", null, -8.0, 1.0)
 	if main.overlay_kind == "fk_BandHeld":
@@ -132,7 +145,7 @@ func stand(m: int, wer: String) -> void:
 func urteilen(m: int, st: Array, nm: Dictionary, sieger: String, n: int) -> void:
 	if st.size() != N:
 		return
-	modus = clampi(m, 0, 1)
+	modus = clampi(m, 0, 2)
 	urteil = st
 	namen = nm
 	zeig_t = ZEIG_S
@@ -140,6 +153,8 @@ func urteilen(m: int, st: Array, nm: Dictionary, sieger: String, n: int) -> void
 	var sn: String = main.SPRACHE.verdecken(sieger)
 	if modus == ZUSAMMEN:
 		satz = tr("Das ganze Publikum steht Kopf!") if n >= N else tr("%d von %d Tieren jubeln für euch!") % [n, N]
+	elif modus == DUELL:
+		satz = tr("Unentschieden! Gleich noch einmal?") if n * 2 == N else tr("Ihr gewinnt das Duell!") if n * 2 > N else tr("Die Goldschnäbel gewinnen. Heute!")
 	else:
 		satz = tr("Unentschieden! Gleich noch einmal?") if sieger == "" else tr("%s gewinnt!") % sn
 
@@ -215,7 +230,7 @@ func _kellen() -> void:
 
 
 func farbe(spur: int) -> Color:
-	return FARBEN[clampi(spur, 0, FARBEN.size() - 1)] if modus == GEGEN else FARBEN[0]
+	return FARBEN[clampi(spur, 0, FARBEN.size() - 1)] if modus != ZUSAMMEN else FARBEN[0]
 
 
 ## Rechts unter der Tafel der Mitspieler (bandheld_bild._band)
@@ -223,7 +238,7 @@ func malen(c: Control, x: float, y: float, breit: float) -> void:
 	if zeig_t <= 0.0:
 		return
 	var o := oben()
-	var spuren: Array = namen.keys() if modus == GEGEN else [0]
+	var spuren: Array = namen.keys() if modus != ZUSAMMEN else [0]
 	c.draw_style_box(main.guistil.brett(), Rect2(x, y, breit, 62.0 + spuren.size() * 48.0))
 	c._text(tr("Das Publikum entscheidet") if o < N else satz, Vector2(x + breit * 0.5, y + 36.0), mini(18, int(18.0 * (breit - 40.0) / maxf(1.0, main.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x))), c.GOLD, true)
 	for k in spuren.size():
@@ -232,22 +247,20 @@ func malen(c: Control, x: float, y: float, breit: float) -> void:
 			if urteil[i] == spuren[k]:
 				c.draw_circle(Vector2(x + 30.0 + n * 18.5, y + 76.0 + k * 48.0), 7.5, farbe(spuren[k]))
 				n += 1
-		c._text("%s  %d" % [main.SPRACHE.verdecken(str(namen[spuren[k]])) if modus == GEGEN else tr("Eure Band"), n], Vector2(x + 24.0, y + 62.0 + k * 48.0), 16, c.CREME)
+		c._text("%s  %d" % [main.SPRACHE.verdecken(tr(str(namen[spuren[k]]))) if modus != ZUSAMMEN else tr("Eure Band"), n], Vector2(x + 24.0, y + 62.0 + k * 48.0), 16, c.CREME)
 
 
 # ---------------------------------------------------------------- Fenster der Notenbahn
 
 func kachel(o: Control) -> void:
-	if main.players_node.get_child_count() < 2:
-		return
 	var g: Node = main.guistil
 	var siege: Dictionary = main.prog.get("bandkampf", {})
-	var t: String = tr("Ihr spielt dasselbe Lied, und am Ende hebt jedes Tier im Publikum die Kelle für einen von euch.") if modus == GEGEN else tr("Ihr spielt als eine Band. Am Ende zeigt das Publikum, wie viele Tiere begeistert sind.")
+	var t: String = tr("Ihr spielt dasselbe Lied, und am Ende hebt jedes Tier im Publikum die Kelle für einen von euch.") if modus == GEGEN else tr("Die drei Vögel spielen dasselbe Lied wie ihr. Wer besser ist, bekommt die Kellen. Siege: %d") % int(fk.bandduell.daten().s) if modus == DUELL else tr("Ihr spielt als eine Band. Am Ende zeigt das Publikum, wie viele Tiere begeistert sind.")
 	if modus == GEGEN and not siege.is_empty():
 		var l: Array = siege.keys()
 		l.sort_custom(func(a, b): return int(siege[a]) > int(siege[b]))
 		t += "\n" + tr("Gewonnen: %s") % ", ".join(l.slice(0, 4).map(func(n): return "%s %d" % [g.roh(str(n)), int(siege[n])]))
-	g.kachel(o, "f_pokal" if modus == GEGEN else "band", g.GOLD, NAME[modus], t, [[NAME[1 - modus], true, func(): req_modus.rpc_id(1, 1 - modus)]], "card", -1, true)
+	g.kachel(o, "f_pokal" if modus != ZUSAMMEN else "band", g.GOLD, NAME[modus], t, [[NAME[naechster()], true, func(): req_modus.rpc_id(1, naechster())]], "card", -1, true)
 
 
 # ---------------------------------------------------------------- Prüfen
