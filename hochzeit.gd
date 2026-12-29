@@ -826,8 +826,6 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	kopf("TRAUBOGEN", "Hier wird geheiratet. Mit Ringen aus Holz und einer Torte aus Bananen.")
-	main.overlay_icon.texture = main.icon_tex("torte")
-	main.overlay_icon.visible = true
 	g.reiter(body, ["Brautpaar im Camp", "Wir beide"], reiter_, func(i):
 		reiter_ = i
 		main._fill_overlay())

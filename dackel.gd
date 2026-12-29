@@ -517,8 +517,6 @@ func fill() -> void:
 	var f := heute()
 	var d: Array = DING[f.ding]
 	kopf("DETEKTEI WURST", tr("Dienstgrad: %s. Gelöste Fälle: %d.") % [tr(rang(int(s.n))), int(s.n)])
-	main.overlay_icon.texture = main.icon_tex("kn_lupe")
-	main.overlay_icon.visible = true
 	if int(s.gel) == 1:
 		var nm: String = tr(f.taeter[1])
 		g.hinweis(body, tr("Fall gelöst: %s war es. %s ist wieder da.") % [nm, _gross(tr(d[1]))])
