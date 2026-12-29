@@ -376,6 +376,17 @@ func _berg(g: int) -> void:
 		_pruef(int(main.inv[g].get(ding, 0)) == vor + 1, "Grotte %d: ein %s, auch beim zweiten Mal" % [k, ding])
 
 
+## Schreibt mit, was in den nächsten Sekunden dazwischenkommt
+func _horche(m: Node) -> void:
+	var war := "-"
+	for i in 80:
+		var nein: String = m.hindernis() if m == fk.konzert else m.hindernis(5)
+		if nein != war:
+			print("BANDZWEI Host horcht %.1f %s: '%s' juke %s wer %s" % [i * 0.05, m.phase, nein, [main.juke.playing, main.juke.auto, main.juke.jetzt()], fk.bandheld.wer])
+		war = nein
+		await _warte(0.05)
+
+
 func _warum(g: int, m: Node) -> String:
 	var p = main._player(g)
 	return "offen %s, nah %s, Gast %s, Ort %s, Bild %d" % [m.offen(), m.spieler_nah(g, 9.0), p.global_position if p else "fehlt", m.node.global_position if m.get("node") else "?", Engine.get_frames_per_second()]
@@ -403,6 +414,7 @@ func _konzert(g: int) -> void:
 	main.stop_song.rpc()
 	await _frei_fuer("Konzert", kz.hindernis)
 	var geld: float = main.money
+	_horche(kz)
 	await _soll(g, "plakat")
 	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s %s" % [kz.phase, kz.programm, _warum(g, kz)])
 	await _soll(g, "einlass")
@@ -451,6 +463,7 @@ func _konzert(g: int) -> void:
 func _tour(g: int) -> void:
 	var bt: Node = fk.bandtour
 	await _frei_fuer("Tour", bt.hindernis.bind(5))
+	_horche(bt)
 	await _soll(g, "wagen")
 	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s" % [bt.phase, _warum(g, bt)])
 	bt.seit = 0.0
