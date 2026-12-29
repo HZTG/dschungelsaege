@@ -11,8 +11,8 @@ const FRIST := 25.0          # keine Antwort ist auch eine Antwort
 const WEG := 7.5             # weggegangen
 const SPERRE := 0.35         # wer gerade noch hackt, tippt nichts aus Versehen
 const KLEIN := 300.0         # Breite am PC
-const GROSS := 430.0         # Breite am Handy
-const DAUMEN := 78.0
+const GROSS := 380.0         # Breite am Handy
+const DAUMEN := 66.0
 
 var kasten: VBoxContainer
 var cb := Callable()         # (Nummer) nach dem Drücken
@@ -63,6 +63,7 @@ func _knopf(i: int, text: String, breit: float) -> Button:
 		b.add_theme_color_override(c, Color(1.0, 0.94, 0.8))
 	for st in ["normal", "hover", "pressed"]:
 		var sb: StyleBoxFlat = main.guistil.leiste_sb(st != "normal").duplicate()
+		sb.bg_color.a = 1.0
 		sb.content_margin_left = 14
 		sb.content_margin_right = 10
 		b.add_theme_stylebox_override(st, sb)
@@ -162,6 +163,16 @@ func ansprechen(wer: Node3D, nm := "", hoch := 3.05, sofort := false) -> void:
 	zuletzt = (zuletzt + [id]).slice(-6)
 	_sagen(text, 14.0)
 	if sofort or main.mobile:
+		antworten_zeigen()
+
+
+## Eine bestimmte Frage stellen (Schlüssel aus den Texten), zum Beispiel der Streit im Camp
+func stellen(id: String, wer: Node3D, hoch := 3.05) -> void:
+	if offen():
+		return
+	g = {"wer": wer, "id": id, "hoch": hoch, "spaeter": false}
+	_sagen(T.D[id].f, 14.0)
+	if main.mobile:
 		antworten_zeigen()
 
 

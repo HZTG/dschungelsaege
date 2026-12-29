@@ -24,6 +24,14 @@ static var D := {
 		["War ich gut?", "Du warst eine Ente. Aber eine sehr fleißige.", "Heute warst du wieder die Ente. Du hast mich gebissen!", "_ente"],
 		["Das kostet extra.", "Dann träume ich ab jetzt von deinem billigeren Bruder.", "Ich habe wieder von dir geträumt. Schreib es an."],
 		["Bitte aufhören.", "Ich kann nichts dafür! Du kommst einfach herein! Ohne Klopfen!", "Letzte Nacht hast du geklopft. Sehr höflich. Dann warst du wieder laut."]]},
+	"_streit": {"f": "Du da! %s! Sag DU jetzt, wem das Ding gehört!", "a": [
+		["Dir natürlich.", "HA! Hast du das gehört? Ich habe es immer gewusst! Und jetzt?", "Du hast mir recht gegeben. Seitdem redet hier keiner mehr mit mir. Danke."],
+		["Dem anderen.", "Verrat! Wie viel Brot hat er dir gezahlt?", "Du hältst immer zu den anderen. Ich habe es aufgeschrieben. Auf einem Blatt. Der Wind hat es."],
+		["Mir. Her damit!", "Moment. Jetzt sind wir schon drei, die streiten!", "Achtung, versteckt eure Sachen! Hier kommt: Mir-her-damit!"]]},
+	"_streit2": {"f": "%s, du bist Schiedsrichter! Wer zieht hier unfair?", "a": [
+		["Ihr beide. Sehr schlecht sogar.", "Schlecht?! Zieh fester, wir werden beleidigt!", "Wir haben Ziehen geübt! Jetzt ist die Türklinke ab. Alle Türklinken."],
+		["Das Ding zieht. Ich habe es gesehen.", "Ich WUSSTE es! Es hat schon immer so geguckt!", "Seit du das gesagt hast, traue ich keinem Kissen mehr."],
+		["Schneidet es doch durch.", "Durchschneiden?! Du bist ja noch schlimmer als wir!", "Da kommt der mit dem Durchschneiden! Haltet eure Kuchen fest!"]]},
 	"_ente": {"f": "Willst du wissen, was du als Ente gemacht hast?", "a": [
 		["Unbedingt!", "Du hast ein Haus gebaut. Aus Brot. Dann hattest du Hunger.", "Wohnst du noch im Brothaus oder hast du es schon aufgegessen?"],
 		["Quak.", "Sie kann es noch! ALLE HERSCHAUEN, SIE KANN ES NOCH!", "Da kommt die Ente! Sag mal Quak! Bitte! Ich habe allen davon erzählt!"]]},

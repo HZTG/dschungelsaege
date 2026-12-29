@@ -12,8 +12,8 @@ const BAU := preload("res://figurbau.gd")
 const BASIS := preload("res://leute215.gd")
 const B := 0.24               # Höhe vom Bühnenboden
 const DACH := 2.99
-const LEITER := Vector3(-3.0, 0, 1.1)
-const TRAMPOLIN := Vector3(1.7, 0, -1.7)
+const LEITER := Vector3(3.0, 0, 1.1)    # links, wenn man davorsteht (vorn ist -Z)
+const TRAMPOLIN := Vector3(-1.2, 0, -1.8)
 const GLOCKE := Vector3(1.3, DACH, 1.6)
 const KUNST_S := 6.5
 const FRAGE_S := 45.0
@@ -109,18 +109,18 @@ func host() -> bool:
 
 
 func _ort() -> void:
-	teil("QuBuehne", Vector3.ZERO, 0.0, null, GL)
+	teil("QuBuehne", Vector3.ZERO, 0.0, null, GL).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # sonst steht man drinnen im Dunkeln
 	teil("QuSchild", Vector3(0, 3.22, 0.05), 0.0, null, GL)
 	name_l = schild("", Vector3(0, 3.22, -0.03), 40, Color(0.35, 0.14, 0.42))
 	teil("QuTafel", Vector3(-2.75, 0, -1.25), -0.35, null, GL)
-	brett = fk.schild(node, "", Vector3(-2.72, 1.22, -1.36), 15, Color(1.0, 0.95, 0.78), PI - 0.35)
-	brett.width = 255.0
+	brett = fk.schild(node, "", Vector3(-2.72, 1.22, -1.36), 19, Color(0.3, 0.15, 0.08), PI - 0.35)
+	brett.width = 215.0
 	brett.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brett.visibility_range_end = 16.0
 	pokal = teil("QuPokal", Vector3(-1.9, DACH, 0.6), 0.0, null, GL)
 	teil("QuGestell", GLOCKE, 0.0, null, GL)
 	glocke = teil("QuGlocke", GLOCKE + Vector3(0, 0.8, 0), 0.0, null, GL)
-	for e in [[LEITER + Vector3(-0.2, 0, -0.75), "Unsichtbare Leiter.\nBitte nicht dagegenlaufen!"], [TRAMPOLIN + Vector3(0.9, 0, 0.5), "Hier liegt ein Trampolin.\nEhrlich!"]]:
+	for e in [[LEITER + Vector3(0, 0, -0.85), "Unsichtbare Leiter.\nBitte nicht dagegenlaufen!"], [TRAMPOLIN + Vector3(0.9, 0, 0.5), "Hier liegt ein Trampolin.\nEhrlich!"]]:
 		var h := teil("QuHinweis", e[0], 0.0, null, GL)
 		var l: Label3D = fk.schild(h, e[1], Vector3(0, 0.86, -0.06), 13, Color(0.28, 0.16, 0.07))
 		l.visibility_range_end = 14.0
@@ -528,6 +528,8 @@ func _dinge(delta: float) -> void:
 			m.rotation.y = atan2(-e[1].x, -e[1].z)
 		elif e[1].length() > 0.6:
 			m.rotation += Vector3(3, 2, 1) * delta
+	if not weg.is_empty():
+		_verzaubert(delta)
 	if headless:
 		return
 	var x := t()
@@ -542,8 +544,6 @@ func _dinge(delta: float) -> void:
 			main.chips(lp.global_position, Color(0.8, 0.75, 0.6), 6)
 	if not hund.is_empty():
 		_hund_laeuft(delta, x)
-	if not weg.is_empty():
-		_verzaubert(delta)
 
 
 ## player.gd fragt beim Springen: Steht hier die unsichtbare Leiter?
@@ -847,6 +847,8 @@ func folge_fx(i: int, wer: String, sid: int, m: Dictionary) -> void:
 	if headless or leute.is_empty():
 		if lauf.z.a[i][3] == "leiter":
 			leiter_bis = t() + LEITER_S
+		elif lauf.z.a[i][3] == "zauberweg" and sid == main._my_id():
+			_hinzaubern()
 		return
 	_folge(i, wer)
 
@@ -1004,6 +1006,7 @@ func selbsttest() -> Array:
 	var p: Node3D = main.local_player
 	var wo: Vector3 = p.global_position
 	var geld: float = main.money
+	var war_weg := false
 	main.prog["quatsch"] = {}
 	main.prog["antwort"] = {}
 	req_los()
@@ -1016,6 +1019,7 @@ func selbsttest() -> Array:
 		if heute() != a or akt != a:
 			f.append("quatsch stellt nicht um auf %s" % a)
 		for nr in T.NUMMERN[a].size():
+			p.global_position = welt(Vector3(0, 0.2, -2.4))
 			req_los()
 			req_wahl(0)   # noch keine Frage: zählt nicht
 			for i in 400:
@@ -1028,6 +1032,7 @@ func selbsttest() -> Array:
 				continue
 			req_wahl(9)
 			req_wahl(nr % 3)
+			war_weg = war_weg or not weg.is_empty()
 			if lauf.is_empty() or lauf.ph != "folge":
 				f.append("quatsch %s Nummer %d: Antwort geht nicht" % [a, nr])
 			for i in 200:
@@ -1043,6 +1048,9 @@ func selbsttest() -> Array:
 	tramp_bis = -1.0
 	hund = {}
 	lauf = {}
+	if not war_weg:
+		f.append("quatsch: niemand weggezaubert")
+	weg = {}
 	p.global_position = wo
 	main.money = geld
 	main.prog = alt
@@ -1084,7 +1092,7 @@ func posen() -> void:
 		main.overlay_layer.visible = true
 		main.overlay.visible = true
 		await get_tree().create_timer(1.0).timeout])
-	pose("quatsch_dach", Vector3(-6.0, 0.2, -4.5), Vector3(0, 2.4, 1.0), 0.0, func():
+	pose("quatsch_dach", Vector3(3.6, 0.2, -5.4), Vector3(0.6, 2.4, 1.0), 0.0, func():
 		main.open_overlay("")
 		var q := daten("quatsch")
 		q["ges"] = alle_ids()
