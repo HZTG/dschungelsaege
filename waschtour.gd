@@ -182,7 +182,7 @@ func _weg() -> void:
 			er().k.position = Vector3.ZERO
 			for g in ["ArmL", "ArmR", "LegL", "LegR"]:
 				er().teile[g].visible = true
-			er().schild.hand.y = 1.62
+			er().schild.hand = Vector3(-0.45, 1.62, -0.05)
 			er().anziehen(haus().look())
 	if ev.get("art", "") == "laster" and am_steuer():
 		main.laster.helfer = -1
@@ -410,7 +410,7 @@ func _mantel_an(k: Array) -> void:
 	unten = FIGUR.neu(main, haus().node, FIGUR.RONNY.merged({"ob": 2, "bl": 7, "ho": 0, "sc": 1}, true))
 	bart = fk.teil(f.teile.Head, "wasch217", "WbFalscherBart", Vector3(0, -0.17, -0.44), 0.0, 1.0)
 	bart.visible = k[2]
-	f.schild.hand.y = 2.8
+	f.schild.hand = Vector3(-1.15, 1.3, -0.1)   # neben dem Zylinder, sonst verdeckt er die Schrift
 
 
 func _kunde(f: Node3D, p: Node3D, delta: float) -> void:
@@ -460,7 +460,7 @@ func _umfallen(verkauft: bool) -> void:
 		f.teile[g].visible = true
 	unten.teile.ArmL.visible = true
 	unten.teile.ArmR.visible = true
-	f.schild.hand.y = 1.62
+	f.schild.hand = Vector3(-0.45, 1.62, -0.05)
 	mantel.rotation = Vector3(-PI / 2, 0.4, 0)
 	mantel.reparent(haus().node)
 	mantel.position.y = 0.42
@@ -521,6 +521,9 @@ func _lenken(delta: float) -> void:
 			la.stellen(t, tempo * (-1.0 if WEG.rueck[mini(int(s) + 1, WEG.n() - 1)] else 1.0), delta)
 			if s >= WEG.n() - 1.05 or ev.t > DAUER.laster:
 				_ankommen()
+		3:
+			if ev.pt > 7.0:
+				aus_fx.rpc()
 
 
 func _ankommen() -> void:
@@ -571,8 +574,6 @@ func _am_laster(f: Node3D, delta: float) -> void:
 		3:
 			f.global_position = main._flat(la.node.global_transform * TUER)
 			f.bewegen(delta, "tanzt")
-			if ev.pt > 7.0 and multiplayer.is_server():
-				aus_fx.rpc()
 		_:
 			f.global_transform = la.node.global_transform * Transform3D(Basis.IDENTITY, la.SITZ[0] + Vector3(0, -0.28, 0))
 			f.bewegen(delta, "lenkt")
@@ -778,7 +779,7 @@ func posen() -> void:
 	var lp := Vector3(-27, 0.3, 267)
 	ma.shot_posen.append(["waschtour_mantel", func():
 		await los_.call("mantel", 0, 0, 0.2, lp, lp + Vector3(-6, 0, 0)).call()
-		er().global_position = ma._flat(lp + Vector3(-3.2, 0, 0))
+		er().global_position = ma._flat(lp + Vector3(-5.0, 0, 0))
 		_phase(1)
 		er().sagen(tr("GUTEN TAG. ICH BIN EIN MENSCH. EINEN FISCH BITTE."), 30.0)
 		await ma.get_tree().create_timer(1.5).timeout])
@@ -824,5 +825,4 @@ func posen() -> void:
 		ma._pose(q + Vector3(3.2, 0.3, 3.2), q, 0.0)
 		los_fx("hilfe", 1, q, b)
 		er().global_position = q + Vector3(2.0, 0, -1.0)
-		await ma.get_tree().create_timer(2.5).timeout
-		aus_fx()])
+		await ma.get_tree().create_timer(2.5).timeout])
