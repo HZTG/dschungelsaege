@@ -953,6 +953,10 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--riesezwei":  # Runde 217: Wander-Riesen und Malplatz zu zweit
+			var rz: Node = load("res://riesen217_zweit.gd").new()
+			rz.main = self
+			add_child(rz)
 		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
 			var wv: Node = load("res://wald216_zweit.gd").new()
 			wv.main = self
@@ -19501,6 +19505,10 @@ func _draw_compass() -> void:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
+	if funktionen and funktionen.riesen217 and me.x < CAVE_X - 200.0:  # Runde 217
+		var ri: Array = funktionen.riesen217.kompass()
+		if not ri.is_empty():
+			marks.append(ri)
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
