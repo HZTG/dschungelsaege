@@ -82,6 +82,7 @@ func _runden_mesh(modell: String, runde: int) -> Mesh:
 	if teile_mesh.has(key):
 		return teile_mesh[key]
 	var m: Mesh = main.glb_mesh(GLB, modell).duplicate()
+	m.set_meta("quelle", main.glb_mesh(GLB, modell).resource_path)  # dieselben Ecken: netze.gd holt sie nicht noch einmal
 	for si in m.get_surface_count():
 		var sm := m.surface_get_material(si) as StandardMaterial3D
 		if sm and sm.resource_name.begins_with("Stufe"):
