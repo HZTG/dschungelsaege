@@ -352,7 +352,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 	m.alignment = BoxContainer.ALIGNMENT_CENTER
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(m)
-	for z in [[titel, 14, Color(0.45, 0.3, 0.16)], [namen[clampi(jetzt, 0, n - 1)], 18 if tr(namen[clampi(jetzt, 0, n - 1)]).length() < 15 else 15, main.INK]]:
+	for z in [[titel, 16, Color(1.0, 0.84, 0.55)], [namen[clampi(jetzt, 0, n - 1)], 18 if tr(namen[clampi(jetzt, 0, n - 1)]).length() < 15 else 16, main.INK]]:
 		var l: Label = main._lbl(m, z[1], z[2])
 		l.text = z[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -443,7 +443,7 @@ func _koerper(v: Node) -> void:
 
 func _regler(v: Node, z: Array) -> void:
 	var r := _zeile(v)
-	for t in [[z[0], 110, 18], [z[2], 64, 15]]:
+	for t in [[z[0], 110, 18], [z[2], 64, 16]]:
 		var l: Label = main._lbl(r, t[2], main.INK)
 		l.text = t[0]
 		l.custom_minimum_size.x = t[1]
@@ -457,7 +457,7 @@ func _regler(v: Node, z: Array) -> void:
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.set_meta("finger", main.FINGER_ENG)
 	r.add_child(s)
-	var l2: Label = main._lbl(r, 15, main.INK)
+	var l2: Label = main._lbl(r, 16, main.INK)
 	l2.text = z[3]
 	l2.custom_minimum_size.x = 72
 	# Beim Ziehen ändert sich nur mein Bild, erst beim Loslassen sagt es der Host allen

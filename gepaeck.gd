@@ -456,7 +456,7 @@ func _genau(k: String) -> void:
 	na.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var w: Array = WOHER.get(k, [])
 	if k in main.SACHEN.MUSEUM:
-		g._label(v, "Museums-Fund", 17, Color(0.62, 0.36, 0.1), true)
+		g._label(v, "Museums-Fund", 17, main.guistil.GOLD, true)
 	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b]." % [n, main.fmt(main.item_value(k))])
 	if it.use != "":
 		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"

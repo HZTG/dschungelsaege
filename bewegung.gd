@@ -122,15 +122,15 @@ func _reicht(h: float, x: float, k: float) -> float:
 ## Beine, Arme und Höhe beim Gehen und Rennen. schwer: trägt Holz
 func laufen(delta: float, moved: float, ride_y: float, schwer: bool) -> void:
 	var v := maxf(tempo, 0.6)
-	var schritt := 0.5 + 0.16 * v          # Meter je Schritt: der Fuß bleibt stehen, wo er aufsetzt
+	var schritt := 0.5 + 0.16 * v + 0.05 * v * smoothstep(2.5, 7.0, v)   # Meter je Schritt. Rennen: weniger, dafür längere Schritte, kein Trippeln
 	if moved > 0.5 or g > 0.05:
 		p.walk_t += delta * v * PI / schritt * (-1.0 if richt.y < -0.35 else 1.0)
 	var w: float = p.walk_t
 	var s := sin(w)
 	var r := smoothstep(2.5, 7.0, v)       # 0 geht, 1 rennt
-	var a := asin(clampf(schritt * 0.83, 0.2, 0.8)) * (0.8 if schwer else 1.0)
+	var a := asin(clampf(schritt * 0.83, 0.2, 0.64)) * (0.8 if schwer else 1.0)
 	var vorn := absf(richt.y) * 0.85 + 0.15
-	var hebt := (0.6 + 0.95 * r) * (0.8 if schwer else 1.0)
+	var hebt := (0.6 + 0.5 * r) * (0.8 if schwer else 1.0)
 	var bl := a * s * vorn + 0.12 * r
 	var br := -a * s * vorn + 0.12 * r
 	var kl := 0.1 + hebt * maxf(0.0, cos(w + 0.45))
@@ -150,7 +150,7 @@ func laufen(delta: float, moved: float, ride_y: float, schwer: bool) -> void:
 	var boden := maxf(_reicht(h, bl, kl), _reicht(h, br, kr)) - h
 	var hoch := boden
 	if g > 0.0:
-		hoch = lerpf(boden, maxf(boden, 0.13 * absf(s) - 0.02), r * g)
+		hoch = lerpf(boden, maxf(boden, 0.055 * absf(s) - 0.02), r * g)
 	if luft > 0.0:  # hoch: ein Knie voran, runter: Beine suchen den Boden
 		var auf := clampf(vy / 4.0, -1.0, 1.0) * 0.5 + 0.5
 		bl = lerpf(bl, lerpf(0.5, 1.1, auf), luft)
@@ -165,9 +165,9 @@ func laufen(delta: float, moved: float, ride_y: float, schwer: bool) -> void:
 	p.model.position.y = ride_y + p.stufe_y + hoch * float(p.bau.g)
 	# Arme gegengleich, beim Rennen angewinkelt. Rechts liegt die Axt, der Arm schwingt weniger
 	var atmet := sin(t * 1.9 + phase)
-	p.arm_l.rotation.x = lerpf(0.05 + 0.03 * atmet, -s * (0.45 + 0.45 * r) + 0.15 * r, g)
-	arm_r_ziel = lerpf(0.08 - 0.03 * atmet, s * (0.25 + 0.3 * r) + 0.15 * r, g)
-	elle = Vector2(lerpf(0.22, 0.3 + 0.95 * r - 0.2 * s, g), lerpf(0.3, 0.4 + 0.6 * r + 0.15 * s, g))
+	p.arm_l.rotation.x = lerpf(0.05 + 0.03 * atmet, -s * (0.38 + 0.12 * r) + 0.1 * r, g)
+	arm_r_ziel = lerpf(0.08 - 0.03 * atmet, s * (0.22 + 0.1 * r) + 0.1 * r, g)
+	elle = Vector2(lerpf(0.22, 0.3 + 0.75 * r - 0.1 * s, g), lerpf(0.3, 0.4 + 0.5 * r + 0.08 * s, g))
 
 
 ## Nach look.gang, das die Arme zur Seite stellt: atmen, in der Luft balancieren
@@ -345,15 +345,15 @@ func nach(delta: float, haltung: String, lage: int, fremd: bool) -> void:
 func _nachschwingen(delta: float, fremd: bool) -> void:
 	var frei := 0.0 if fremd else 1.0
 	delta = minf(delta, FEDER)
-	neig_v += ((0.02 + 0.013 * tempo) * g * clampf(richt.y * 1.5, -0.7, 1.0) - neig) * 95.0 * delta - neig_v * 11.0 * delta
+	neig_v += ((0.02 + 0.013 * tempo) * g * clampf(richt.y * 1.5, -0.7, 1.0) - neig) * 95.0 * delta - neig_v * 18.0 * delta
 	neig += neig_v * delta
 	var s := sin(p.walk_t) * g
 	var r := smoothstep(2.5, 7.0, tempo)
 	_zu.x = -clampf(neig + 0.28 * maxf(duck, 0.0), -0.12, 0.34) * frei
-	_zu.z = (clampf(dreht * 0.018 * tempo * 0.15, -0.1, 0.1) + s * 0.035 - richt.x * 0.05 * g + 0.018 * sin(t * 0.45 + phase) * (1.0 - g)) * frei
-	p.model.rotation += Vector3(_zu.x, s * (0.07 + 0.05 * r) * frei, _zu.z)
+	_zu.z = (clampf(dreht * 0.018 * tempo * 0.15, -0.1, 0.1) + s * 0.012 - richt.x * 0.05 * g + 0.018 * sin(t * 0.45 + phase) * (1.0 - g)) * frei
+	p.model.rotation += Vector3(_zu.x, s * (0.045 + 0.015 * r) * frei, _zu.z)
 	# der Kopf bleibt ruhig und kommt etwas später
-	_zu_kopf = Vector2(-clampf(p.model.rotation.x, -0.35, 0.35) * 0.7 - 0.05 * cos(2.0 * p.walk_t) * g * r + 0.015 * sin(t * 1.9 + phase - 0.6), -s * 0.1 + clampf(dreht * 0.04, -0.2, 0.2)) * frei
+	_zu_kopf = Vector2(-clampf(p.model.rotation.x, -0.35, 0.35) * 0.7 - 0.015 * cos(2.0 * p.walk_t) * g * r + 0.015 * sin(t * 1.9 + phase - 0.6), -s * 0.05 + clampf(dreht * 0.04, -0.2, 0.2)) * frei
 	var kopf: Vector3 = p.head.rotation
 	p.head.rotation = Vector3(kopf.x + _zu_kopf.x, kopf.y + _zu_kopf.y, lerpf(kopf.z, 0.0, minf(1.0, delta * 5.0)))
 	if _takt % 4 == 0:

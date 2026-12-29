@@ -972,6 +972,26 @@ func req_karre_verkauf() -> void:
 	main._send_team(0, "%s hat die Schubkarre ausgekippt: +%s" % [main._pname(s), main.fmt(earned)])
 
 
+## Schubkarre am Holzlager auskippen. Was nicht mehr hineinpasst, bleibt in der Karre, ein Riesenstamm auch
+@rpc("any_peer", "call_local", "reliable")
+func req_karre_lager() -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var p = main._player(s)
+	var lst: Array = karre_liste.get(s, [])
+	if p == null or not karren.has(s) or lst.is_empty() or not main._near_rack(p.global_position, 9.0):
+		return
+	var put := mini(lst.size(), main.wood_cap() - main.wood_store)
+	if put <= 0:
+		main._tell(s, "Das Holzlager ist voll (%d / %d). Bau es mit [E] aus!" % [main.wood_store, main.wood_cap()])
+		return
+	main.wood_store += put
+	karre_liste[s] = lst.slice(put)
+	_karre_senden(s)
+	main._send_team(0, "%s hat %d Holz ins Holzlager gelegt (%d / %d)." % [main._pname(s), put, main.wood_store, main.wood_cap()])
+
+
 ## Schubkarre in einen Einwurf-Trichter kippen: die Stämme laufen dann übers Fließband
 @rpc("any_peer", "call_local", "reliable")
 func req_karre_trichter(pid: int) -> void:

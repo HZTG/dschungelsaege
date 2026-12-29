@@ -86,7 +86,7 @@ func orte(p: Vector3) -> Array:
 	if hof:
 		var lager := bool(main.prog.get("hof", {}).get("lager", false))
 		out.append(_vor("hof", hof.global_transform, 3.5, "lager" if lager else "geld", "EINLAGERN" if lager else "VERKAUFEN", 0.35, ladung, _verkaufen))
-	out.append(_station("truhe", "lager", "EINLAGERN", 0.35, hat_holz, func(): main.req_store.rpc_id(1)))
+	out.append(_station("truhe", "lager", "EINLAGERN", 0.35, func() -> bool: return hat_holz.call() or _karre_staemme(), _einlagern))
 	if main.unlocked_zone >= 2:
 		out.append(_station("auktion", "gold", "VERSTEIGERN", 1.6, hat_holz, func(): main.req_auction.rpc_id(1)))
 	if not main.ship.is_empty():
@@ -132,11 +132,20 @@ func _station(k: String, art: String, text: String, halt: float, kann: Callable,
 
 
 func _karre_voll() -> bool:
+	return _karre_staemme() or (main.holz2 != null and main.holz2.schiebe_ich() and int(main.holz2.karren.get(main._my_id(), {}).get("riese", -1)) >= 0)
+
+
+## Ein Riesenstamm zählt hier nicht: den kann man nur verkaufen
+func _karre_staemme() -> bool:
 	var h = main.holz2
-	if h == null or not h.schiebe_ich():
-		return false
-	var k: Dictionary = h.karren.get(main._my_id(), {})
-	return not k.get("zs", []).is_empty() or int(k.get("riese", -1)) >= 0
+	return h != null and h.schiebe_ich() and not h.karren.get(main._my_id(), {}).get("zs", []).is_empty()
+
+
+func _einlagern() -> void:
+	if _karre_staemme():
+		main.holz2.req_karre_lager.rpc_id(1)
+	if main.carry.get(main._my_id(), 0) > 0:
+		main.req_store.rpc_id(1)
 
 
 ## Karawane kauft nur ihre Wunsch-Sorte (doppelter Preis)
@@ -404,6 +413,29 @@ func _pfeile_bauen() -> void:
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
 
+## Adrian 29.12.: "Man kann mit der Schubkarre nichts ins Holzlager legen"
+func _karre_test(me: int) -> Array:
+	var h = main.holz2
+	var alt_k = h.karren[me].duplicate() if h.karren.has(me) else null
+	var alt_l: Array = h.karre_liste.get(me, []).duplicate()
+	var lager: int = main.wood_store
+	main.wood_store = main.wood_cap() - 2
+	main.local_player.global_position = lager() + Vector3(0, 0.5, 0)
+	h.karre_sync(me, lager(), 0.0, true, PackedByteArray([1, 1, 1]), -1)
+	h.karre_liste[me] = [[1, 5.0], [1, 5.0], [1, 5.0]]
+	h.req_karre_lager()
+	var f := []
+	if main.wood_store != main.wood_cap() or h.karre_liste[me].size() != 1:
+		f.append("Schubkarre am Holzlager: Lager %d von %d, noch %d in der Karre" % [main.wood_store, main.wood_cap(), h.karre_liste[me].size()])
+	main.wood_store = lager
+	h.karre_liste[me] = alt_l
+	if alt_k == null:
+		h.karre_weg(me)
+	else:
+		h.karre_sync(me, alt_k.pos, alt_k.yaw, alt_k.push, alt_k.zs, alt_k.riese)
+	return f
+
+
 func selbsttest() -> Array:
 	var f := []
 	var me: int = main._my_id()
@@ -440,6 +472,7 @@ func selbsttest() -> Array:
 		main.wood_store = lager
 		if main.prog.has("hof"):
 			main.prog.hof["lager"] = h_alt
+	f.append_array(_karre_test(me))
 	main.money = geld
 	main._set_carry_list(me, alt_liste)
 	main.local_player.global_position = alt

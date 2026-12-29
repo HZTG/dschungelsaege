@@ -276,7 +276,7 @@ func absatz(text: String, gr := 17) -> RichTextLabel:
 	r.add_theme_color_override("default_color", main.guistil.INK)
 	r.add_theme_font_size_override("normal_font_size", gr)
 	r.add_theme_font_size_override("bold_font_size", gr + 1)
-	r.text = text
+	r.text = main.guistil.bunt(text)
 	pc.add_child(r)
 	return r
 

@@ -6,7 +6,7 @@ extends "res://campwesen.gd"
 ## Wert, Zone und Güte der Stämme bleiben genau gleich, das Regal macht nichts teurer. Einmal am Camp-Tag hält er etwas Seltsames hoch und fragt, ob
 ## es dir gehört. Der Host führt Buch: main.prog.fundbuero {h: [[Zone, Wert, Güte], ...], i: {Item: Anzahl}, frag: {Name: Camp-Tag}}
 
-const VOLL := 60
+const VOLL := 300              # Adrian 29.12.: "Das Fundbüro soll mehr Stämme sammeln behalten können"
 const VERGESSEN_S := 300.0
 const FERN := 45.0
 const TAKT := 2.0
@@ -332,7 +332,7 @@ func fill() -> void:
 	kopf("FUNDBÜRO", "Hier liegt alles, was ihr oder die Affen verloren habt.")
 	var ra: GridContainer = g.raster(body)
 	if not holz().is_empty():
-		g.kachel(ra, "st_truhe", g.GOLD, tr("%d Stämme") % holz().size(), "Sie sind genauso viel wert wie vorher.", [["Mitnehmen", true, func(): req_holen.rpc_id(1, "holz")]])
+		g.kachel(ra, "st_truhe", g.GOLD, tr("%d von %d Stämmen") % [holz().size(), VOLL], "Sie sind genauso viel wert wie vorher.", [["Mitnehmen", true, func(): req_holen.rpc_id(1, "holz")]])
 	for k in sachen():
 		if main.ITEMS.has(k):
 			g.kachel(ra, "item_" + k, g.GOLD, tr(main.ITEMS[k].name), tr("Hier für dich: %d Stück") % int(sachen()[k]), [["Mitnehmen", true, func(): req_holen.rpc_id(1, k)]])

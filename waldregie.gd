@@ -1,10 +1,10 @@
 extends "res://wald216.gd"
-## Update 216: der Regisseur im Wald. Alle drei bis vier Minuten passiert bei jemandem, der im Wald ist, etwas Besonderes. Er nimmt aus einem
+## Update 216: der Regisseur im Wald. Alle acht bis vierzehn Minuten passiert bei jemandem, der im Wald ist, etwas Besonderes. Er nimmt aus einem
 ## großen Vorrat: die 19 kleinen Szenen aus waldzufall.gd, den Riesenspecht und neue eigene Auftritte (NEU). Nie zweimal hintereinander dasselbe,
 ## nie, während schon etwas läuft (Ereignis, großer Moment, Lied, Anfang), und nie steht man deswegen still.
 ## Bei Sturm fliegen Früchte und Hüte durch den Wald: Früchte liegen danach da, Hüte rollen weiter, bis man hineinläuft. Dann sitzen sie auf dem Kopf.
 
-const PAUSE := [150.0, 240.0]
+const PAUSE := [480.0, 840.0]
 const NEU := ["hutsturm", "schatten", "laubmonster", "pilzchor", "tratsch", "gluehschrift", "entenparade", "huepfkiste"]
 const DAUER := {"schatten": 13.0, "laubmonster": 15.0, "pilzchor": 17.0, "tratsch": 19.0, "gluehschrift": 16.0, "entenparade": 21.0, "huepfkiste": 14.0}
 const MERKT := 5
@@ -17,7 +17,7 @@ const TRATSCH := [["Psst! Da kommt %s.", "Der mit der Axt? Tu so, als wärst du 
 	["Ich finde, %s hat heute schöne Schuhe.", "Und so viele! Zwei Stück!", "Ich hatte noch nie welche.", "Du hast ja auch keine Füße, Gerlinde."]]
 const LIED := [1.0, 1.25, 1.5, 1.25, 1.33, 1.68, 1.5, 1.33, 1.25, 1.5, 1.0]
 
-var uhr_h := 95.0               # Host
+var uhr_h := 240.0               # Host
 var zuletzt: Array = []
 var letzt_specht := -999.0
 var sturm_t := 8.0
