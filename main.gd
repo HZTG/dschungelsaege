@@ -13373,6 +13373,8 @@ func _shot() -> void:
 			shot_posen.append(["vo_" + v, func(): _pose(c0 + dv * 62.0 + Vector3(0, 22, 0), c0 + dv * 25.0, -0.45)])
 		for z in [2, 4, 7, 10, 13, 16, 19, 22, 25]:
 			shot_posen.append(["zone%d" % z, func(): _pose(_polar(z, -PI / 2 + 0.3, 0.5) + Vector3(0, 1, 0), _polar(z, -PI / 2 + 0.5, 0.6), 0.05)])
+	if "--seele" in args and local_player:  # Runde 219
+		load("res://seelebild.gd").posen(self)
 	if "--waechterarten" in args and local_player:  # Update 199
 		waechter.trick.posen()
 	if "--neu118" in args and local_player:  # Bilder der neuen Sachen (115-118)
