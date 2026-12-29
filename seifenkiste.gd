@@ -846,7 +846,7 @@ func _kamera(w: Node3D, delta: float) -> void:
 func _affen_treppe() -> void:
 	for i in mini(3, d[1].size()):
 		if d[1][i][0] < 0:
-			treppe.append(FIG.bauen(main, node, "affe", PODEST + STUFEN[i], PI))
+			treppe.append(FIG.bauen(main, node, "affe", PODEST + STUFEN[i] - Vector3(0, 0.19, 0), 0.0))   # die Affenfüße sitzen 0,19 über dem Nullpunkt
 
 
 ## Die ersten drei stehen auf dem Podest
