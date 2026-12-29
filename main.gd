@@ -19541,7 +19541,7 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
 			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
-			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w,("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1].trim_prefix("▼ ")), m[2], int((15 if m[3] else 13) * k)])
+			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w,("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1].trim_prefix("▼ ")), m[2], int((15 if m[3] else 13) * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
