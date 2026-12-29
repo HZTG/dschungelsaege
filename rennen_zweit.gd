@@ -8,6 +8,7 @@ var melde_t := 0.0
 var abstand: Array = []        # Meter zwischen echtem und gezeigtem Wagen
 var ruck: Array = []           # Sprung je Bild gegenüber gleichmäßiger Fahrt
 var alt_weg := -1.0
+var alt_tempo := -1.0
 
 
 func _ready() -> void:
@@ -66,8 +67,10 @@ func _process(delta: float) -> void:
 			for i in sk.wagen.size():
 				if sk.d[1][i][0] > 1:
 					var w: float = sk.wagen[i].weg()
-					if alt_weg > 0.0 and w > 30.0 and w < 280.0:
-						ruck.append(absf(w - alt_weg - sk.wagen[i].v * delta))
+					var tempo := (w - alt_weg) / delta
+					if alt_tempo > 0.0 and w > 30.0 and w < 280.0:
+						ruck.append(absf(tempo - alt_tempo) * delta)
+					alt_tempo = tempo
 					alt_weg = w
 	melde_t -= delta
 	if not multiplayer.is_server() and melde_t <= 0.0:
@@ -106,6 +109,13 @@ func _lauf() -> void:
 @rpc("authority", "reliable")
 func ende() -> void:
 	set_meta("ende", true)
+
+
+@rpc("authority", "reliable")
+func fahr_allein() -> void:
+	main.local_player.global_position = fk.seifenkiste.welt(Vector3(0, 0.3, -3.0))
+	await _warte(0.6)
+	fk.seifenkiste.req_los.rpc_id(1, 0)
 
 
 ## Der Gast macht überall mit, wo gewartet wird
@@ -225,12 +235,19 @@ func _rennen() -> void:
 	await _gleich("Rennen")
 	sk.setze("", [], [])
 	await _warte(0.5)
+	await _hin_zu(sk)
 	sk.req_los(1)
 	_pruef(sk.phase == "rennen" and sk.geister.size() >= 2 and sk.d[1].size() == 1, "Zeitfahrt gegen %d Geister" % sk.geister.size())
 	await _warte(6.0)
 	_pruef(sk.meiner() != null and sk.meiner().s > 10.0 and sk.geister[-1].w.weg() >= 0.0, "Zeitfahrt läuft")
 	sk.raus()
 	_pruef(await _bis(func(): return sk.phase == "" and sk.wagen.is_empty(), 5.0), "Aussteigen mittendrin")
+	# der Host steht im Wald, der Gast fährt trotzdem gegen die Affen
+	main.local_player.global_position = fk.yeti.wo(Vector3(0, 0.3, -5))
+	await _warte(1.0)
+	fahr_allein.rpc()
+	_pruef(await _bis(func(): return sk.phase == "rennen", 10.0) and sk.node == null, "Gast startet, der Host ist im Wald")
+	_pruef(await _bis(func(): return sk.phase == "ende", 170.0) and sk.d[1].size() == 4 and sk.d[1].all(func(e): return e[2] > 25.0 or e[2] < 0.0) and sk.d[1].filter(func(e): return e[2] > 0.0).size() >= 2, "alle kommen an: %s" % [sk.d])
 
 
 func _wald() -> void:

@@ -4,6 +4,7 @@ extends "res://spassort.gd"
 ## Wer sich in den Strahl stellt, fliegt auch ("Falscher Affe!"). Wer alle fünf tröstet, bekommt vom Ufo ein Andenken, es steht beim Post-Schild im Camp.
 ## Der Host sagt nur, wann und wo (lage), der Rest läuft bei allen gleich nach uhr ab. prog.ufo = {t: Camp-Tag, n: Andenken}
 
+const PLATZ := AABB(Vector3.ZERO, Vector3.ZERO)   # fliegt, belegt keinen Platz
 const GL := "res://models/kuller216.glb"
 const HOLT_S := 21.0
 const WEG_S := 300.0

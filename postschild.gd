@@ -1,7 +1,7 @@
 extends "res://spassort.gd"
 ## Runde 215 (Idee 42): das Schild im Camp. Darauf steht, was bei der letzten Stillen Post im Kullertal herausgekommen ist (stillepost.gd).
 
-const PLATZ := AABB(Vector3(-1.5, 0, -0.35), Vector3(3.0, 2.6, 0.8))
+const PLATZ := AABB(Vector3(-1.5, 0, -3.4), Vector3(3.0, 2.6, 3.85))   # vorne frei zum Lesen
 const RINGE := [44.0, 50.0, 56.0, 62.0, 40.0]
 const SP := preload("res://stillepost.gd")
 
