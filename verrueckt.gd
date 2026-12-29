@@ -6,7 +6,7 @@ extends Node
 
 const BK := preload("res://baukasten.gd")
 const AB := 25                # Modell-Nummern, nach Opas fünf Stufen
-const N := 12
+const N := 15
 ## [Name, was sie macht, Klang beim Schlag, Tonhöhe, Klang wenn ein Baum fällt, wie man sie bekommt]
 const LISTE := [
 	["Gummi-Axt", "Wabbelt. Fällt ein Baum, hüpfen alle in der Nähe hoch.", "boing", 1.25, "boing", "Springt im Trampolin-Netz in Zone 5."],
@@ -21,6 +21,9 @@ const LISTE := [
 	["Kissen-Axt", "Federleicht. Nach jedem Baum hüpft ein Schaf über den Stumpf.", "stoff", 0.8, "ei_mond", "Findet einen Baum in eurem Bett."],
 	["Geister-Axt", "Man sieht fast durch sie hindurch. Der Geist vom Baum sagt noch Tschüss.", "huhu", 1.5, "huhu", "Erlebt zehn Nächte im Dschungel."],
 	["Kuckucks-Axt", "Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.", "ticktack", 1.0, "kuckuck", "Fällt zusammen 500 Bäume."],
+	["Wunderkerze", "Sprüht immer Funken. Fällt ein Baum, malt sie ein Herz in die Luft.", "z_kling", 1.5, "funkeln", "Bringt zusammen einen Wander-Riesen zu Fall."],   # Runde 217, siehe aexte217.gd
+	["Meckerliese", "Beschwert sich über alles. Auch über dich.", "slap", 1.5, "st_hmpf", "Fällt zusammen 100 Bäume."],
+	["Deine bunte Axt", "Selbst angemalt. Am Axt-Malplatz im Camp malst du sie jederzeit um.", "holzblock", 1.3, "funkeln", "Mal sie dir selbst am Axt-Malplatz im Camp."],
 ]
 const AUA := ["Aua!", "Autsch!", "Das piekst!", "Uff!", "Hihi, das kitzelt!", "Au! Au! Au!"]
 const GEIST := ["Buuuh! Ich war ein guter Baum!", "Tschüss! Ich spuke jetzt im Schrank.", "Endlich fliegen!", "Sag dem Specht, er schuldet mir noch was."]
@@ -30,13 +33,14 @@ var main: Node
 var acc := 0.0
 var netze := {}
 var troet := {}               # Spieler -> [Stufe, ms]
+var x217 := preload("res://aexte217.gd").new()
 var sprung := 0               # Aua nicht bei jedem Schlag
 
 
 # ---------------------------------------------------------------- Host
 
 ## Was das Team schon erlebt hat. Alles aus dem Spielstand, darum gilt es auch für alte Welten
-func geschafft(i: int) -> bool:
+func geschafft(i: int, pn := "") -> bool:
 	var p: Dictionary = main.prog
 	var fern: Dictionary = p.get("fern", {})
 	match i:
@@ -52,6 +56,9 @@ func geschafft(i: int) -> bool:
 		9: return not p.get("bettbaum", {}).is_empty()
 		10: return int(p.get("naechte", 0)) >= 10
 		11: return _baeume() >= 500
+		12: return int(p.get("riesen217", {}).get("n", 0)) > 0
+		13: return _baeume() >= 100
+		14: return p.get("malaxt", {}).has(pn)
 	return false
 
 
@@ -68,20 +75,30 @@ func tick(pn: String, peer: int) -> bool:
 	var alle: Array = b.aexte_von(pn)
 	if alle.is_empty() or main.unlocked_zone < 2:
 		return false
-	var stark := 0.0
-	for a in alle:
-		if int(a.m) < AB:
-			stark = maxf(stark, b.tempo_dmg(a))
+	var stark := _stark(pn)
 	var neu := false
 	for a in alle:
 		if int(a.m) >= AB and absf(float(a.get("k", 0.0)) - stark) > stark * 0.0001:
 			a["k"] = stark
 			neu = true
 	for i in N:
-		if geschafft(i) and not alle.any(func(a): return int(a.m) == AB + i):
-			b.geben(peer, {"id": 0, "m": AB + i, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}, "k": stark}, main._player(peer).global_position if main._player(peer) else Vector3.ZERO, "verrueckt")
+		if geschafft(i, pn) and not alle.any(func(a): return int(a.m) == AB + i):
+			gib(AB + i, pn, peer)
 			return true   # eine nach der anderen
 	return neu
+
+
+## Host: die Axt mit Modell m gehört ihm, so stark wie seine beste andere
+func gib(m: int, pn: String, peer: int) -> void:
+	main.beute.geben(peer, {"id": 0, "m": m, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}, "k": _stark(pn)}, main._player(peer).global_position if main._player(peer) else Vector3.ZERO, "verrueckt")
+
+
+func _stark(pn: String) -> float:
+	var stark := 0.0
+	for a in main.beute.aexte_von(pn):
+		if int(a.m) < AB:
+			stark = maxf(stark, main.beute.tempo_dmg(a))
+	return stark
 
 
 # ---------------------------------------------------------------- Klang und Wirkung
@@ -91,6 +108,7 @@ func hieb(m: int, pos: Vector3, wer: Node) -> void:
 	var i := m - AB
 	if i < 0 or i >= N:
 		return
+	x217.hieb(m, pos, wer)
 	var hoch: float = LISTE[i][3]
 	if i == 2:
 		var t: Array = troet.get(wer, [0, 0])
@@ -114,6 +132,7 @@ func gefallen(m: int, pos: Vector3) -> void:
 	var i := m - AB
 	main.play_sfx(LISTE[i][4], pos, -3.0, 1.0)
 	var lp: Node = main.local_player
+	x217.gefallen(m, pos)
 	match i:
 		0:
 			if lp.global_position.distance_to(pos) < 12.0 and lp.ride_t < 0.0 and lp.is_on_floor():
@@ -256,7 +275,9 @@ func _schaf(pos: Vector3, k: int) -> void:
 
 # ---------------------------------------------------------------- Aussehen
 
-func axt_netz(m: int) -> Mesh:
+func axt_netz(m: int, pn := "") -> Mesh:
+	if m == x217.MAL and pn != "":
+		return x217.netz(pn)
 	return _netz("axt%d" % (m - AB))
 
 
@@ -272,6 +293,8 @@ static func bild_von(nm: String) -> BK:
 	var stiel := func(c: String, c2: String) -> void:   # Griff unten, Kopf bei 0.8
 		n.rohr([Vector3(0, -0.14, 0), Vector3(0, 0.12, 0.012), Vector3(0, 0.45, -0.012), Vector3(0, 0.95, 0)], [0.042, 0.034, 0.034, 0.038], 7, [BK.f(c2), BK.f(c), BK.f(c)])
 	match nm:
+		"axt12", "axt13", "axt14":
+			preload("res://aexte217.gd").bild(n, nm)
 		"axt0":   # Gummi: krummer Stiel, dicker rosa Kopf, der wie Gelee aussieht
 			n.rohr([Vector3(0, -0.14, 0), Vector3(0, 0.15, 0.05), Vector3(0, 0.45, -0.05), Vector3(0, 0.72, 0.05), Vector3(0, 0.95, 0)], [0.05, 0.045, 0.045, 0.045, 0.05], 8, [F.call("5ad0c0"), F.call("4fc0b4")])
 			n.kugel(Vector3(0, 0.82, -0.2), 0.2, F.call("ff7ab8"), 9, 6, Vector3(0.55, 1.25, 1.0))
@@ -496,7 +519,7 @@ func selbsttest() -> Array:
 	main.prog.beute[pn] = alt
 	main.prog["sondertag"] = war
 	main.unlocked_zone = zone
-	return f
+	return f + x217.selbsttest()
 
 
 func bild_da(i: int) -> bool:
