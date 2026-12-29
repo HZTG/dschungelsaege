@@ -530,7 +530,7 @@ func dick(sender: int, idx: int) -> void:
 	opa_zu.append(sender)  # gemerkt wird erst die Übergabe: geht das Spiel vorher zu, kommt er beim nächsten dicken Baum
 	if main.prog.has("anfang"):
 		main.prog.anfang["offen"] = false
-	var warte := maxf(BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
+	var warte := maxf(main.funktionen.mieter.OPA_WARTET if main.funktionen.mieter.waldszene(sender) else BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
 	opa_frei = Time.get_ticks_msec() + int((warte + OPA_WEG + 1.0) * 1000.0)
 	await get_tree().create_timer(warte).timeout
 	if not main.in_game:

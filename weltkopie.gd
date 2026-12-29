@@ -39,6 +39,7 @@ static var FORM := {
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
+	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
 	"schmuck": {"*": ""}, "schmuck_da": [""],
