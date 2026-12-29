@@ -17,7 +17,7 @@ const ORT1 := Vector3(2.0, 0, -19.0)
 const NUESSE := [Vector3(-2.0, 0, -15.0), Vector3(-2.2, 0, -26.0), Vector3(2.2, 0, -33.0)]
 const ORT2 := Vector3(-24.0, 0, 1.7)
 const ORT3 := Vector3(2.3, 0, 20.5)
-const SCHEINE := [Vector3(-2.0, 0, -18.0), Vector3(2.0, 0, -28.0), Vector3(-18.0, 0, 1.0), Vector3(-34.0, 0, -1.5), Vector3(18.0, 0, -1.8), Vector3(32.0, 0, -1.5), Vector3(-1.5, 0, 36.0), Vector3(1.8, 0, 52.0)]
+const SCHEINE := [Vector3(-2.0, 0, -18.0), Vector3(2.0, 0, -28.0), Vector3(-18.0, 0, 1.0), Vector3(-34.0, 0, -1.5), Vector3(14.0, 0, -1.8), Vector3(32.0, 0, -1.5), Vector3(-1.5, 0, 36.0), Vector3(1.8, 0, 52.0)]
 const ORT6 := Vector3(9.5, 0, 1.5)
 const SCHLANGE := Vector3(22.0, 0, -1.7)
 const FASS := Vector3(20.0, 0, -2.2)
@@ -81,8 +81,48 @@ func auf_geh(s: float) -> Array:
 		if s <= geh_s[i]:
 			var a: Vector3 = geh[i - 1]
 			var b: Vector3 = geh[i]
-			return [a.lerp(b, (s - geh_s[i - 1]) / maxf(0.01, geh_s[i] - geh_s[i - 1])), (b - a).normalized()]
+			return [_bogen_um(a.lerp(b, (s - geh_s[i - 1]) / maxf(0.01, geh_s[i] - geh_s[i - 1]))), (b - a).normalized()]
 	return [geh[0], Vector3.FORWARD]
+
+
+## Um den Kapitel-Platz läuft er in einem weichen Bogen herum (der steht nicht in jeder Welt gleich)
+func _bogen_um(p: Vector3) -> Vector3:
+	if fk.kapitel.node == null:
+		return p
+	var c: Vector3 = fk.kapitel.node.global_position
+	var quer: bool = absf(c.x - LP.MITTE.x) > absf(c.z - LP.MITTE.z)     # Straße läuft von Ost nach West
+	var weit := absf(p.x - c.x if quer else p.z - c.z)
+	var ab: float = p.z - c.z if quer else p.x - c.x
+	if weit > 7.0 or absf(ab) > 4.6:
+		return p
+	var neu := (1.0 if ab >= 0.0 else -1.0) * maxf(absf(ab), 4.6 * smoothstep(7.0, 3.6, weit))
+	return Vector3(p.x, p.y, c.z + neu) if quer else Vector3(c.x + neu, p.y, p.z)
+
+
+## Mitte des Camps, um das verschoben, was der Host am Morgen wegen Kapitel-Platz und Bandwagen gefunden hat
+func mitte() -> Vector3:
+	var o: Array = st().get("o", [])
+	return LP.MITTE + (Vector3(float(o[0]), 0, float(o[1])) if o.size() == 2 else Vector3.ZERO)
+
+
+## Host: Wie weit muss die Szene an ihrer Straße entlang rücken, damit nichts im Weg steht?
+func _versatz(n: int) -> Array:
+	var q: Array = {1: [ORT1] + NUESSE, 2: [ORT2], 3: [ORT3], 6: [ORT6], 7: [FASS, SCHLANGE, SCHLANGE + Vector3(3.4, 0, 0), SCHLANGE + Vector3(6.8, 0, 0)], 10: [GERICHT, GERICHT + Vector3(-1.6, 0, -1.2), GERICHT + Vector3(2.2, 0, 0)],
+		11: [ORT6], 12: [FEST, FEST + Vector3(-2.6, 0, -1.3), FEST + Vector3(2.6, 0, -1.3)], ENDE: [BESUCH[posmod(int(st().get("v", 0)), BESUCH.size())]]}.get(n, [])
+	if q.is_empty():
+		return []
+	var quer: bool = absf(q[0].x) > absf(q[0].z)
+	for s in [0, 4, -4, 7, -7, 10, -10, 13, -13, 16, -16, 20, -20]:
+		var v := Vector3(s, 0, 0) if quer else Vector3(0, 0, s)
+		if (q[0] + v).length() > 9.0 and q.all(func(e): return _ist_frei(LP.MITTE + e + v)):
+			return [v.x, v.z]
+	return []
+
+
+func _ist_frei(p: Vector3) -> bool:
+	if not LP.auf_strasse(p) or main.lplan.flaeche(p) != "" or main._flat(fk.bandtour.wagen_ort()).distance_to(p) < 5.0:
+		return false
+	return fk.kapitel.node == null or main._flat(fk.kapitel.node.global_position).distance_to(p) > 5.2
 
 
 func st() -> Dictionary:
@@ -161,6 +201,7 @@ func _weiter() -> void:
 			d["b"] = tag()
 			d["ok"] = 0
 			d["v"] = int(d.get("v", 0)) + 1
+			d["o"] = _versatz(ENDE)
 			main.sync_prog.rpc(main.prog)
 		return
 	# Beim Nussfest oder bei der letzten Frage gespeichert und neu geladen: der Abschluss fehlt noch
@@ -179,7 +220,7 @@ func _weiter() -> void:
 
 func _kapitel(n: int) -> void:
 	var d := daten("rudi")
-	d.merge({"k": n, "ok": 0, "tag": tag(), "n": 0, "m": [], "l": []}, true)
+	d.merge({"k": n, "ok": 0, "tag": tag(), "n": 0, "m": [], "l": [], "o": _versatz(n)}, true)
 	d.get_or_add("wer", {})
 	lauf_k = -1
 	if n in [9, 11]:
@@ -189,6 +230,7 @@ func _kapitel(n: int) -> void:
 		d["ok"] = 1
 		d["tag"] = tag() - 1
 		return
+	main.sync_prog.rpc(main.prog)
 	main._send_team(0, T.KAPITEL[n].neu)
 
 
@@ -209,6 +251,7 @@ func _fertig(id: int) -> void:
 	d["ok"] = 1
 	d["tag"] = tag()
 	_dank(id)
+	main.sync_prog.rpc(main.prog)
 	main._send_team(0, tr(T.KAPITEL[k()].ende) + ("" if k() == ENDE - 1 else " " + tr("Fortsetzung folgt nach der nächsten Nacht.")))
 
 
@@ -382,7 +425,7 @@ func req_tat(was: String, i: int) -> void:
 func req_antwort(runde: int, a: int) -> void:
 	var id: int = main._sender()
 	var p: Node3D = main._player(id)
-	if not host() or p == null or not aktiv() or k() != 10 or runde != int(st().n) or not a in range(3) or main._flat(p.global_position).distance_to(LP.MITTE + GERICHT) > 9.0:
+	if not host() or p == null or not aktiv() or k() != 10 or runde != int(st().n) or not a in range(3) or main._flat(p.global_position).distance_to(mitte() + GERICHT) > 9.0:
 		return
 	var d: Dictionary = main.prog.rudi
 	d["n"] = runde + 1
@@ -411,7 +454,7 @@ func _fest_ende(id: int) -> void:
 # ---- Besuche nach dem Ende
 
 func besuch_ort() -> Vector3:
-	return LP.MITTE + BESUCH[posmod(int(st().get("v", 0)), BESUCH.size())]
+	return mitte() + BESUCH[posmod(int(st().get("v", 0)), BESUCH.size())]
 
 
 func will() -> String:
@@ -460,7 +503,7 @@ func req_zins() -> void:
 
 ## [Handgriff, Nummer, Weltort, Reichweite, Hinweis]
 func ziele(pruefen := false) -> Array:
-	var m := LP.MITTE
+	var m := mitte()
 	var o := []
 	var n := int(st().get("n", 0))
 	var kopf_ := Vector3(0, 0.75, 0)
@@ -552,7 +595,7 @@ func use(t: Array) -> void:
 			var v := int(st().get("v", 0))
 			sag([tr("Guten Tag! Ich bin %s und ganz sicher kein Eichhörnchen.") % tr(T.VERKLEIDET[posmod(v, T.VERKLEIDET.size())][0]), tr(T.AUSREDE[posmod(v * 3, T.AUSREDE.size())]), tr("Leihst du mir das hier: %s? Morgen hast du es zurück!") % tr(main.ITEMS[will()].name)])
 		"auf":
-			fk.oeffnen(self, LP.MITTE + GERICHT)
+			fk.oeffnen(self, mitte() + GERICHT)
 		_:
 			req_tat.rpc_id(1, t[0], t[1])
 
@@ -587,7 +630,7 @@ func reden(saetze: Array, was: String, n: int) -> void:
 	var kopf_ := hier + Vector3(0, 1.4, 0)
 	match was:
 		"nuss":
-			var p: Vector3 = LP.MITTE + NUESSE[n]
+			var p: Vector3 = mitte() + NUESSE[n]
 			main.play_sfx("pop", p, -6.0, 1.3)
 			main.chips(p + Vector3(0, 0.3, 0), Color(0.7, 0.45, 0.25), 8)
 		"schein":
@@ -682,7 +725,7 @@ func richter_fx(runde: int, a: int, wer: String) -> void:
 	if headless or figuren.size() < 2 or not runde in range(3) or not a in range(3):
 		return
 	var e: Array = T.K10[runde][1][a]
-	main.float_text(LP.MITTE + GERICHT + Vector3(0, 2.3, -0.4), "%s: %s" % [wer, tr(e[0])], Color(1, 0.93, 0.7), 36)
+	main.float_text(mitte() + GERICHT + Vector3(0, 2.3, -0.4), "%s: %s" % [wer, tr(e[0])], Color(1, 0.93, 0.7), 36)
 	var ig: Dictionary = figuren[1]
 	ig["hammer"] = 1.2
 	get_tree().create_timer(1.6).timeout.connect(func():
@@ -702,9 +745,9 @@ func urteil_fx() -> void:
 		return
 	figuren[1]["hammer"] = 1.8
 	for i in 3:
-		get_tree().create_timer(i * 0.3).timeout.connect(func(): main.play_sfx("hammer", LP.MITTE + GERICHT, 0.0, 0.8))
+		get_tree().create_timer(i * 0.3).timeout.connect(func(): main.play_sfx("hammer", mitte() + GERICHT, 0.0, 0.8))
 	fk.gerede.sagt(figuren[1].n, tr(T.K10_ENDE[0]) + " " + tr(T.K10_ENDE[1]), 7.0, 1.9)
-	main.confetti_at(LP.MITTE + GERICHT + Vector3(0, 2, 0))
+	main.confetti_at(mitte() + GERICHT + Vector3(0, 2, 0))
 	tanz_t = 5.0
 
 
@@ -796,7 +839,7 @@ func schein_ort(i: int) -> Vector3:
 
 ## Steht er heute irgendwo? Wo, und was hat er an
 func _lage() -> Array:
-	var m := LP.MITTE
+	var m := mitte()
 	var ok := int(st().get("ok", 0)) == 1
 	var n := int(st().get("n", 0))
 	if ok and k() < ENDE - 1 and k() in [2, 3, 4, 5]:
@@ -856,7 +899,7 @@ func _szene() -> void:
 	szene.name = "PumpelSzene"
 	szene.set_meta("darf_rein", true)
 	main.add_child(szene)
-	var m := LP.MITTE
+	var m := mitte()
 	match k():
 		1:
 			for i in 3:
@@ -1100,6 +1143,8 @@ func selbsttest() -> Array:
 	main.prog["rudi"] = {}
 	for n in range(1, ENDE):
 		_kapitel(n)
+		if n in [1, 2, 3, 6, 7, 10, 11, 12] and st().o.is_empty():
+			f.append("rudi: Kapitel %d findet keinen Platz" % n)
 		var d: Dictionary = main.prog.rudi
 		if n in [9, 11] and k() != n:   # im Test ist manchmal kein Platz frei
 			d.merge({"k": n, "ok": 0, "n": 0, "m": [], "l": [[wo.x, wo.z], [wo.x + 3.0, wo.z]], "tag": tag()}, true)
@@ -1110,7 +1155,7 @@ func selbsttest() -> Array:
 			if n == 8:
 				_gefangen(1)
 			elif n == 10:
-				p.global_position = LP.MITTE + GERICHT + Vector3(0, 0.1, 1.5)
+				p.global_position = mitte() + GERICHT + Vector3(0, 0.1, 1.5)
 				req_antwort(int(d.n), 1)
 				if int(d.n) >= 3:
 					_fertig(1)
@@ -1163,6 +1208,7 @@ func posen() -> void:
 			main.day_time = 0.45
 			main.unlocked_zone = maxi(int(main.unlocked_zone), AB_ZONE)
 			main.prog["rudi"] = {"k": mini(n, ENDE), "ok": 1 if n == 13 else 0, "tag": tag(), "n": {1: 1, 5: 2, 9: 2}.get(n, 0), "m": [], "l": [], "wer": {}, "b": tag() if n == 14 else 0, "v": 1}
+			main.prog.rudi["o"] = _versatz(mini(n, ENDE))
 			if n == 9:
 				main.prog.rudi.l = _suchen(1)
 			elif n == 11:
@@ -1170,9 +1216,11 @@ func posen() -> void:
 			lauf_k = -1
 			sig = ""
 			await get_tree().create_timer(0.3).timeout
-			var z: Vector3 = LP.MITTE + stellen[n][0]
+			var z: Vector3 = mitte() + stellen[n][0]
 			if n in [4, 5, 8]:
 				z = hier
+			elif n == 6:
+				z = main._flat(schein_ort(0))
 			elif n in [9, 11] and not plaetze().is_empty():
 				z = plaetze()[0]
 			elif n == 13 and haus_n:

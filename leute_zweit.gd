@@ -69,7 +69,6 @@ func _host() -> void:
 	var r: Node = fk.rudi
 	main.prog["rudi"] = {}
 	r._kapitel(1)
-	main.sync_prog.rpc(main.prog)
 	await _warte(0.5)
 	_schicken("pumpel", LP.MITTE + r.ORT1 + Vector3(0, 0.2, 1.5))
 	await _bis("Gast hat Kapitel 1 geschafft", func(): return r.k() == 1 and not r.aktiv(), 60.0)
@@ -77,7 +76,6 @@ func _host() -> void:
 	r._weiter()
 	_pruef(r.k() == 2 and r.aktiv(), "am nächsten Tag kommt Kapitel 2")
 	r._kapitel(10)
-	main.sync_prog.rpc(main.prog)
 	await _warte(0.5)
 	_schicken("gericht", LP.MITTE + r.GERICHT + Vector3(0, 0.2, 1.5))
 	await _bis("Gast hat Pumpel verteidigt", func(): return r.k() == 10 and not r.aktiv(), 60.0)
