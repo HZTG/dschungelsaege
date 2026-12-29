@@ -1,0 +1,51 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10240
+Welt gebaut in 21785 ms
+KURZWEI Host ok   der Koffer steht im Wald
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10607
+Welt gebaut in 22346 ms
+KURZWEI Host ok   Gast ist im Tal
+KURZWEI Host ok   Turnstunde zu zweit
+KURZWEI Host ok   Turnstunde ist zu Ende: [736, [["Lumberjack74", 20.0, 1], ["Rosalinde", 13.5, -1], ["Schorsch", 12.2, -3], ["Pinky", 10.6, -2], ["Lumberjack85", 1.5, 828423644]]]
+KURZWEI Host ok   Turnstunde: beide haben denselben Stand
+KURZWEI Host ok   Kissenschlacht zu zweit
+KURZWEI Host ok   Kissenschlacht ist zu Ende: [2, [["Bongo", 36, 35, -2], ["Lumberjack74", 99, 100, 1], ["Lumberjack85", 99, 109, 828423644], ["Schnuffel", 22, 56, -1]], 828423644]
+KURZWEI Host ok   beide treffen: { 1: 99, 828423644: 99, -1: 22, -2: 36 }
+KURZWEI Host ok   der Gast sieht dieselben Kämpfer
+KURZWEI Host ok   Kissenschlacht: beide haben denselben Stand
+KURZWEI Host ok   Handtuch-Krieg zu zweit
+KURZWEI Host ok   Handtuch-Krieg ist zu Ende: [2, [1, 4, 4, -1, 1, 4, 0, -1, 5, 5, 0, 0, 1, -1], [["Lumberjack85", 3, 828423644], ["Lumberjack74", 3, 1], ["Bongo", 3, -1], ["Kapitän Gähn", 2, -2]]]
+KURZWEI Host ok   beide sehen dieselben Handtücher
+KURZWEI Host ok   beide haben Liegen
+KURZWEI Host ok   Handtuch-Krieg: beide haben denselben Stand
+KURZWEI Host ok   Sprungturm zu zweit
+KURZWEI Host ok   Sprungturm ist zu Ende: [[828423644, -1, 1], 2, 1.616602, 1.52493899999999, 2117, [["Lumberjack85", 27, 828423644], ["Lumberjack74", 26, 1], ["Bongo", 18, -1]]]
+KURZWEI Host ok   beide springen gut, auch über die Leitung
+KURZWEI Host ok   Sprungturm: beide haben denselben Stand
+KURZWEI Host ok   Vortrag zu zweit
+KURZWEI Host ok   Vortrag ist zu Ende: [38659, 2, 2]
+KURZWEI Host ok   Vortrag: beide haben denselben Stand
+KURZWEI Gast ok   ohne Badesachen kommt keiner hinein
+KURZWEI Host ok   der Gast darf in den Whirlpool
+KURZWEI Host ok   der Gast wählt ein Faultier: { "t": 0.7353679787043, "s": 328, "x": [-4.0, 0, 0], "wer": { "Lumberjack85": 0 }, "tag": 0, "sieg": 0 }
+KURZWEI Host ok   Whirlpool und Rennen: beide haben denselben Stand
+KURZWEI Host ok   der Spielstand passt zur Form: { "turnen": [20.0, "Lumberjack74"], "huhn": { "Lumberjack85": 1 }, "tuch": [3, "Lumberjack85"], "platsch": [27, "Lumberjack85"], "eule": { "Lumberjack74": 1, "Lumberjack85": 1 }, "bad": { "Lumberjack85": 1 }, "enten": 1, "rennen": { "t": 0.7353679787043, "s": 328, "x": [-4.0, 0, 0], "wer": { "Lumberjack85": 0 }, "tag": 0, "sieg": 0 } }
+KURZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=345
