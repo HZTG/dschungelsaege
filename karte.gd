@@ -664,6 +664,10 @@ func _malen() -> void:
 				blatt.draw_line(q - v, q + v, f[0], f[1])
 		if zoom >= 1.5:
 			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
+	var nz: Array = m.funktionen.nachtregie.zeichen()  # Runde 217: Abenteuer der Nacht
+	if not nz.is_empty():
+		_zeichen("stern", _s(nz[0]), nz[2], 1.6)
+		_schild(nz[1], _s(nz[0]) + Vector2(0, -16), 14, TINTE)
 	for k in m.draussen.spaet.karte():  # Update 149: Entdeckungen, bis dahin nur ein Fragezeichen
 		var q := _s(k[0])
 		if k[3]:
