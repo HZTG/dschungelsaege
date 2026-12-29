@@ -23,6 +23,7 @@ var at := 0.0                 # Sekunden seit Beginn
 var getan := {}
 var ruhe := 0.0               # Host: so lange ist gerade besetzt
 var weg_p: PackedVector3Array = []
+var foto_t := -1.0            # nur für Kontrollbilder: die Uhr steht
 
 
 func _auftritt(a: String, zone: int, r: float, nm: String, satz: String) -> void:
@@ -132,7 +133,11 @@ func pfad(x_: float) -> Vector3:
 
 ## Die Uhr, die bei allen gleich geht
 func takt(lang: float) -> float:
-	return fposmod(main.zeit(), lang)
+	return fposmod(jetzt(), lang)
+
+
+func jetzt() -> float:
+	return foto_t if foto_t >= 0.0 else main.zeit()
 
 
 ## Host: der Auftritt reicht den Weg entlang, nicht nur bis an den Rand vom Platz

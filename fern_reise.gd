@@ -64,7 +64,7 @@ func _zeigen() -> void:
 
 ## [wo auf dem Weg, steht gerade, wie lange schon, Nummer des Halts]
 func plan(vor := 0.0) -> Array:
-	var t := fposmod(main.zeit() - vor, (GEHT + STEHT) * HALT.size())
+	var t := fposmod(jetzt() - vor, (GEHT + STEHT) * HALT.size())
 	var i := int(t / (GEHT + STEHT))
 	var u := fposmod(t, GEHT + STEHT)
 	var a: float = HALT[posmod(i - 1, HALT.size())]
@@ -217,8 +217,7 @@ func bilder() -> Array:
 	b[4] = func():
 		main.prog.get_or_add("fern", {})["reise"] = {"r": int(main.season), "e": 1, "n": 20}
 		_zeigen()
-		while not plan()[1] or plan()[2] > 4.0:
-			await get_tree().process_frame
+		foto_t = GEHT + STEHT + GEHT + 2.0
 		b[1] = pfad(plan()[0] - 4.8) + Vector3(0, 0, -0.9)
 		b[2] = pfad(plan()[0]) + Vector3(0, 0.5, 0.2)
 		main._pose(wo(b[1]), wo(b[2]), 0.0)
