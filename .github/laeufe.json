@@ -1,0 +1,1 @@
+[{"name":"zug","bild":true,"minuten":14,"args":"--host --port=7000 --shot --figurbild --nohud --posen=zug_gehen,zug_laufen,zug_rennen,zug_seite,zug_tragen"}]

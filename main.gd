@@ -10926,7 +10926,7 @@ func _fps_grenze(hz: float) -> int:
 		return mini(n, tempo.LEISE) if n > 0 else tempo.LEISE
 	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
 		return mini(n, tempo.gang) if n > 0 else tempo.gang
-	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
+	return maxi(n, ceili(hz)) if n >= 120 and not mobile else n   # Update 218: auch ohne VSync, 120 Bilder auf 144 oder 165 Hz ruckeln beim Umschauen
 
 
 const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
