@@ -1667,7 +1667,7 @@ func selbsttest() -> Array:
 	if fenster.size.x < 600:  # ohne Bildschirm ist das Fenster nur 64 Punkte groß, da liegt alles übereinander
 		fenster.size = Vector2i(1200, 540)
 		main._ui_groesse()
-	await warte.call(0.3)
+	await warte.call(0.6)  # die Kamera dreht sich nach dem Fenster eines Tests davor noch 0,45 s zur Station
 	if lage() != "spiel":
 		return ["touch: Lage %s statt spiel" % lage()]
 	var reden: String = main.interact.mit_taste(tr("[E] Mit %s reden") % "Opa")
