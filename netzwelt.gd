@@ -31,6 +31,7 @@ const SPUR_N := 32                 # Orte je Gast: alle 0,25 s einer, dazu die s
 const HIER_S := 0.4                # so oft schickt ein Gast unterwegs seinen Ort sicher
 const GEDULD := 12                 # so oft wird nachgesehen (alle 0,25 s), bevor es Nein heißt
 const WARTENDE_MAX := 8
+const GEMEINSAM_M := 14.0
 const GESCHENK := ["melone", 3]
 
 var main: Node
@@ -151,18 +152,8 @@ func _drin() -> void:
 	if wieder.get("pos") is Vector3 and main.local_player:
 		_hinstellen(wieder.pos)
 		main.local_player.yaw = float(wieder.get("yaw", 0.0))
-	_lumi_kurz()
+	main.tutor.beim_freund_kurz()
 	_sag("DRIN versuch=%d" % int(wieder.get("n", 0)))
-
-
-## Beim Freund erklärt Lumi nur Hacken, Tragen und Verkaufen. In der eigenen Welt geht es danach dort weiter.
-func _lumi_kurz() -> void:
-	var s: Array = main.tutor.schritte
-	for i in s.size():
-		if s[i][3] == "sold":
-			main.tutor.schritte = s.slice(0, i + 1)
-			main.tutor.basis = i + 1
-			return
 
 
 ## Trennt sofort, auch wenn die andere Seite nicht mehr antwortet. Nie peer_disconnect_now(): Godot 4.4 löscht so einen Peer im nächsten
@@ -650,32 +641,58 @@ func _gaeste() -> Array:
 	return main.prog.gaeste
 
 
+var neulinge := {}         # Host: Nummer -> true, bis der erste gemeinsame Baum liegt
+
+
 func _neuer_freund(id: int, name: String) -> void:
 	main.prog.gaeste = (main.prog.gaeste + [name]).slice(-100)
 	main._give(id, GESCHENK[0], GESCHENK[1])
+	neulinge[id] = true
 	_sag("NEU %s" % name)
-	await get_tree().create_timer(6.0).timeout   # erst soll er sich umsehen können
+	await get_tree().create_timer(1.5).timeout
 	if not main.in_game or not leute.has(id):
 		return
 	for p in multiplayer.get_peers() + PackedInt32Array([1]):
 		if p != id:
-			main.notify.rpc_id(p, "%s ist neu hier. Sagt mal Hallo!" % name)
+			main.notify.rpc_id(p, "%s ist neu hier. Sagt Hallo und fällt zusammen einen Baum!" % name)
 	willkommen.rpc_id(id, main.my_name)
 
 
+## Runde 217: Lumi führt den Neuen zum Gastgeber, zum ersten gemeinsamen Baum und zum Sägebock. Opas Geschenk packt er danach aus
 @rpc("authority", "call_remote", "reliable")
 func willkommen(name: String) -> void:
 	name = KOPIE.SPEICHER.spieler_name(name)
-	while main.anfang.aktiv() or main.film.an:   # neue Welt: erst der eigene Holzfäller und Opas Szene
+	while main.anfang.aktiv() or main.film.an:   # erst der eigene Holzfäller und Opas Szene
+		await get_tree().create_timer(0.5).timeout
+	main.tutor.gast_los(name, 1)
+	_sag("WILLKOMMEN bei %s" % name)
+	while not main.tutor.fertig() or main.overlay_kind != "":
 		await get_tree().create_timer(1.0).timeout
 	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa")
 	main.notify_local("Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“")
-	var satz := "Willkommen bei %s! Bäume umhauen, Holz in den grünen Kreis. Mehr musst du nicht wissen." % name.left(20)
-	if main.tutor.fertig():
-		main.tutor.sagen(satz)
-	else:   # Lumi zeigt gerade den ersten Schritt, den soll sie nicht übertönen
-		main.notify_local(satz)
-	_sag("WILLKOMMEN bei %s" % name)
+
+
+## Host, aus funktionen.on_fell: Steht bei diesem Baum ein Neuer mit einem Freund zusammen?
+func gefaellt(idx: int) -> void:
+	if neulinge.is_empty():
+		return
+	var ort: Vector3 = main.tree_pos(idx)
+	var da: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(ort) < GEMEINSAM_M)
+	for p in da:
+		if neulinge.has(p.peer_id) and da.size() > 1:
+			neulinge.erase(p.peer_id)
+			var freund = da.filter(func(q): return q != p)[0]
+			gemeinsam_fx.rpc(ort, main._pname(p.peer_id), main._pname(freund.peer_id))
+
+
+@rpc("authority", "call_local", "reliable")
+func gemeinsam_fx(ort: Vector3, a: String, b: String) -> void:
+	_sag("GEMEINSAM %s %s" % [a, b])
+	if DisplayServer.get_name() == "headless" or main.local_player == null or main.local_player.global_position.distance_to(ort) > 40.0:
+		return
+	main.play_sfx("fanfare", ort, -4.0)
+	main.chips(ort + Vector3(0, 2.0, 0), Color(1.0, 0.85, 0.3), 40)
+	main.notify_local("%s und %s: euer erster gemeinsamer Baum! Der Baum fand es nicht so toll." % [a, b])
 
 
 ## Spiel abgestürzt und neu gestartet: dann weiß nur der Host noch, wo er stand

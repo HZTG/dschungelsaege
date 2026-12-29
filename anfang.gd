@@ -11,6 +11,7 @@ extends Node
 const GLB := "res://models/anfang.glb"  # art/anfang.py
 const Figuren := preload("res://figuren.gd")
 const DAUER := 20.0
+const MORSCH := 0.45        # so viel Kraft hat der allererste Baum noch: rund 12 Hiebe statt 26
 const BRUMM := 2.0          # so lange nach dem Fällen stapft Opa los (erst muss der Baum liegen)
 const GABE := 5.2           # Sekunden, bis die Axt den Besitzer wechselt
 const OPA_WEG := 11.0       # Opa ist wieder im Wald verschwunden
@@ -28,6 +29,8 @@ var neu := false            # diese Welt fängt gerade an (startmenu.gd oder --a
 var phase := ""             # "", "warten", "figur", "film"
 var baum := -1              # der erste Baum
 var saegt := false          # Figur sägt in der Szene (player.gd)
+var nur_figur := false      # Gast in einer Welt, die schon läuft: keine Szene mit Opa, danach steht er wieder da, wo er war
+var heim := Vector3.ZERO
 var acc := 0.0
 var seit := 0.0
 var kam: Camera3D
@@ -82,17 +85,22 @@ func _da() -> Array:
 	return main.prog.get("anfang", {}).get("da", [])
 
 
-## Mitspieler, die in den ersten Minuten einer neuen Welt dazukommen
+## Mitspieler, die in den ersten Minuten einer neuen Welt dazukommen. Später bekommt nur noch seinen Holzfäller zu gestalten, wer ganz neu im Spiel ist
 func _gast_neu() -> bool:
-	return not headless and seit < 15.0 and not multiplayer.is_server() and bool(main.prog.get("anfang", {}).get("offen", false)) and not main.my_name in _da() \
-			and not main.stats.has(main.my_name)
+	if headless or seit >= 15.0 or multiplayer.is_server() or main.my_name in _da() or main.stats.has(main.my_name):
+		return false
+	nur_figur = not bool(main.prog.get("anfang", {}).get("offen", false))
+	return not nur_figur or int(main.cfg.tut) == 0
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_da() -> void:
+func req_da(baum_: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var pn: String = main._pname(main._sender())
+	var neu_hier := not pn in _da()
+	if neu_hier and baum_ >= 0 and baum_ < main.t_pos.size() and main.t_zone[baum_] == 1 and main.t_size[baum_] == 1 and main.t_state[baum_] == 0:
+		main.set_tree_hp.rpc(baum_, minf(main.t_hp[baum_], main.tree_max_hp(baum_) * MORSCH))  # Runde 217: der allererste Baum ist halb morsch
 	if not main.prog.has("anfang"):
 		main.prog["anfang"] = {"da": [], "offen": true}
 	if not pn in _da():
@@ -127,12 +135,13 @@ func _erster_affe() -> void:
 
 func _beginnen() -> void:
 	neu = false
-	req_da.rpc_id(1)
 	if int(main.cfg.tut) != 99:
 		main.tutor.von_vorn()
 	baum = erster_baum()
+	req_da.rpc_id(1, baum if not nur_figur else -1)
 	if baum < 0:
 		return
+	heim = main.local_player.global_position
 	_hinstellen()
 	if headless:
 		return
@@ -403,6 +412,12 @@ func _figur_zu() -> void:
 	werte.clear()
 	if main.local_player.mob == false and not main.mobile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if nur_figur:
+		main.local_player.global_position = heim
+		main.local_player.cam.current = true
+		main.ui_root.visible = true
+		phase = ""
+		return
 	_ausweichen(multiplayer.get_unique_id())
 	_hinstellen()
 	phase = "film"
@@ -530,7 +545,7 @@ func dick(sender: int, idx: int) -> void:
 	opa_zu.append(sender)  # gemerkt wird erst die Übergabe: geht das Spiel vorher zu, kommt er beim nächsten dicken Baum
 	if main.prog.has("anfang"):
 		main.prog.anfang["offen"] = false
-	var warte := maxf(BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
+	var warte := maxf(main.funktionen.mieter.OPA_WARTET if main.funktionen.mieter.waldszene(sender) else BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
 	opa_frei = Time.get_ticks_msec() + int((warte + OPA_WEG + 1.0) * 1000.0)
 	await get_tree().create_timer(warte).timeout
 	if not main.in_game:

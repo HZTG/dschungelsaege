@@ -4,7 +4,7 @@ extends Node
 ## Angezeigt wird sie auf der Ziel-Karte (zielkarte.gd), mit Pfeilen am Boden im Camp (kreise._pfeile)
 ## und als Liste auf der Holztafel (holztafel._besser).
 
-const CAMP_WEG := 75.0        # Pfeile am Boden nur so nah am Ziel
+const CAMP_WEG := 75.0        # zum Holzlager zeigen die Pfeile nur so nah
 const WICHTIG := {"tool": 3.0, "bau": 2.5, "mill": 2.0, "weapon": 1.5, "bag": 1.5, "ausbau": 1.5, "wand": 1.5, "helfer": 1.5}
 const FAST_SO_GUT := 1.0      # Karten im Baum: Schaden und Holzpreis
 const REST := 0.5
@@ -196,18 +196,19 @@ func _baum() -> void:
 			_dazu("upg_%s%d" % [k, main.u(k)], str(d[3]), str(d[1]), str(d[2]), main.upg_price(k), "Dein Baum im Camp", pos, FAST_SO_GUT if k in ["schaerfe", "preis"] else REST)
 
 
-## Pfeile am Boden im Camp: dorthin, wohin auch die Ziel-Karte zeigt (Lumi hat ihre eigene Spur, der volle Rucksack auch)
+## Pfeile am Boden (kreise.gd), überall dieselben: selbst Gesuchtes, Lumis Schritt oder das große Ziel. INF = gerade nichts
 func weg_ziel(p: Vector3) -> Vector3:
 	if main.funktionen and main.funktionen.campmitte:  # Update 159: selbst gesucht geht vor
 		var such: Vector3 = main.funktionen.campmitte.ziel(p)
 		if such != Vector3.INF:
 			return such
+	if lernt_noch() and main.tutor.ziel != Vector3.INF:  # Runde 217: Lumi hat keine eigene Spur mehr
+		return main._flat(main.tutor.ziel) if not main.tutor.weit_weg() else Vector3.INF
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
-	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or (lernt_noch() and (main.tutor.hinweis < 0 or main.tutor.ziel != Vector3.INF)):
+	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF:
 		var lager := holz_weg() if not lernt_noch() else Vector3.INF
 		return lager if lager.distance_to(p) < CAMP_WEG else Vector3.INF
-	var z: Vector3 = main._flat(g.pos)
-	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF
+	return main._flat(g.pos)
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
