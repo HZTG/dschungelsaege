@@ -251,7 +251,7 @@ func _band_zu_viert() -> void:
 	var b: Node = fk.bandheld
 	var alle := [1] + Array(multiplayer.get_peers())
 	var spot: Vector3 = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
-	var instr := [SATZ.FRITZ, SATZ.TIKI, SATZ.BONGO, SATZ.ROSI]
+	var instr := [SATZ.FRITZ, SATZ.TIKI, SATZ.BONGO, SATZ.RONNY]
 	await _tu([alle[0]], _weg(b), "req_platz", [instr[0], 0, 3, false], spot)
 	for i in range(1, 4):
 		await _tu([alle[i]], _weg(b), "req_platz", [instr[i], 0, -1, false], spot)
