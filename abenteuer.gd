@@ -42,7 +42,7 @@ const LISTE := [
 	["ab_zeit", "Ich war das nicht", "Benutze die falsche Zeitmaschine.", "fern/zeit/n", 1],
 	["ab_karla", "Warme Füße", "Bringt Karla so viel Wolle, bis beide Riesensocken fertig sind.", "fern/karla/n", 16],
 	["ab_knochen", "Klapperich", "Setzt das Riesenskelett ganz zusammen.", "knochen/n", 12],
-	["ab_traum", "Bitte nicht wecken", "Lauf durch den Traum des Riesen bis zum Ende.", "traum/n", 1],
+	["ab_traum", "Bitte nicht wecken", "Lauf durch den Traum des Riesen bis zum Ende.", "traum/m", 1],
 	["ab_otto", "Gesundheit, Ottokar!", "Kitzle Ottokar im Bergsee an der Nase.", "verb/otto", 1],
 	["ab_frieda", "Nestwärme", "Heizt das Bibber-Ei, bis jemand schlüpft.", "riesenei/da", 1],
 	["ab_himmel", "Für immer am Himmel", "Gewinnt das Spiel und schaut nachts nach oben.", "sterne", 1],

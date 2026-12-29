@@ -244,6 +244,8 @@ func _host(delta: float) -> void:
 var _nacht_t := 0.0
 func _process(delta: float) -> void:
 	super(delta)
+	if main and node and not headless and flug_t >= 0.0 and not fk.nah(node, NAHE_BEI):
+		_stellen()   # sie ist weit weg vom Nest unterwegs, der Rest vom Nest darf schlafen
 	if main == null or not main.in_game or main.draussen == null or not multiplayer.is_server():
 		return
 	_nacht_t -= delta
@@ -572,5 +574,7 @@ func posen() -> void:
 	bild("ei_flug", Vector3(0, 0.2, -12.0), Vector3(0, 2.0, 0), 0.0, func():
 		await mit.call({"s": 10, "o": 5, "da": 1})
 		flug_t = 20.0
+		alt_ry = (node.global_basis * lage().basis).get_euler().y
 		_setz_mich(3, -0.12)
 		await get_tree().create_timer(1.2).timeout)
+	bild("ei_ende", Vector3(6.0, 0.2, -14.5), Vector3(0, 2.6, 0), 0.06, mit.bind({"s": 10, "o": 5, "da": 1}))

@@ -898,6 +898,10 @@ func _ready() -> void:
 			var tz5: Node = load("res://tiere_zweit.gd").new()
 			tz5.main = self
 			add_child(tz5)
+		elif arg == "--tagezwei":  # Runde 216: verrückte Tage, Knorbert, Zeitmaschine, Knochen, Traum, Ottokar und Frieda zu zweit
+			var tag2: Node = load("res://tage_zweit.gd").new()
+			tag2.main = self
+			add_child(tag2)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self

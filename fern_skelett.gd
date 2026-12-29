@@ -10,9 +10,9 @@ const ZONEN := [3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18]
 const NAMEN := ["der Schädel", "der Unterkiefer", "der Hals", "der Brustkorb", "der Rücken", "das Becken", "das linke Vorderbein", "das rechte Vorderbein", "das linke Hinterbein", "das rechte Hinterbein", "der Schwanz", "die Schwanzspitze"]
 ## In dieser Reihenfolge baut man: von der Mitte nach außen, der Schädel zum Schluss
 const BAUPLAN := [5, 4, 3, 8, 9, 6, 7, 10, 11, 2, 1, 0]
-const SAGT := ["Klick. Das ist entweder die Hüfte oder ein sehr alter Stuhl.", "Klick. Der Rücken. Er knackt schon jetzt.", "Klack! Ein Brustkorb. Sehr luftig.", "Klick. Hinten links. Oder vorne rechts. Der Plan ist kein guter Plan.",
-	"Klack. Jetzt steht er schon hinten.", "Klick. Kitzelt es? Ach, er hat ja noch keinen Kopf.", "Klack! Vier Beine. Er wackelt vor Vorfreude.", "Klick. Ein Schwanz! Er wedelt. Knochen dürfen das eigentlich nicht.",
-	"Klack. Vorsicht, die Spitze ist frech.", "Klick. Der Hals. Er reckt sich schon.", "Klapp, klapp, klapp! Der Kiefer redet auch ohne Kopf.", "KLACK."]
+const SAGT := ["Knick. Das ist entweder die Hüfte oder ein sehr alter Stuhl.", "Knick. Der Rücken. Er knackt schon jetzt.", "Klack! Ein Brustkorb. Sehr luftig.", "Knick. Hinten links. Oder vorne rechts. Der Plan ist kein guter Plan.",
+	"Klack. Jetzt steht er schon hinten.", "Knick. Kitzelt es? Ach, er hat ja noch keinen Kopf.", "Klack! Vier Beine. Er wackelt vor Vorfreude.", "Knick. Ein Schwanz! Er wedelt. Knochen dürfen das eigentlich nicht.",
+	"Klack. Vorsicht, die Spitze ist frech.", "Knick. Der Hals. Er reckt sich schon.", "Klapp, klapp, klapp! Der Kiefer redet auch ohne Kopf.", "KLACK."]
 const HUEFTE := Vector3(0, 2.45, 0)
 ## Knochen -> [Ort im Leib, Größe]
 const ORT := [Vector3(0, 1.75, -3.05), Vector3(0, 1.7, -3.3), Vector3(0, 0.25, -1.5), Vector3(0, 0.05, -0.95), Vector3(0, 0.0, 0.55), Vector3(0, 0.0, 2.05), Vector3(-0.75, -0.05, -0.95), Vector3(0.75, -0.05, -0.95),
