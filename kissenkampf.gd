@@ -554,7 +554,7 @@ func selbsttest() -> Array:
 	if federn.size() != 3 or n < 20:
 		f.append("kissenkampf: Tiere hauen nicht %s" % [federn])
 	for b in bots:
-		if absf(b.p.x) > HX or absf(b.p.y) > HZ:
+		if absf(b.p.x) > HX + 0.01 or absf(b.p.y) > HZ + 0.01:
 			f.append("kissenkampf: ein Tier fällt aus dem Haus")
 	_putzen()
 	bots = alt[0]

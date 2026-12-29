@@ -65,8 +65,10 @@ func ort_von(i: int) -> float:
 
 ## Nummern der Reihe nach, der Erste vorn
 func reihe() -> Array:
+	var x := r()
 	var l := range(3)
-	l.sort_custom(func(a, b): return ort_von(a) > ort_von(b))
+	if x.has("t"):   # ohne die Ziellinie: auch wenn die Nacht übersprungen wurde und schon alle da sind, gewinnt der Schnellste
+		l.sort_custom(func(a, b): return strecke(a, jetzt() - float(x.t), int(x.s), float(x.x[a])) > strecke(b, jetzt() - float(x.t), int(x.s), float(x.x[b])))
 	return l
 
 
