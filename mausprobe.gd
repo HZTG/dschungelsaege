@@ -123,6 +123,7 @@ static func einstellungen(m: Node, g: Node, regler: Range) -> void:
 	m._btn(g, "Maus-Tempo anpassen" if m.in_game else "Maus-Tempo anpassen (geht erst im Spiel)", m.in_game, func(): m.funktionen.mausprobe.start())
 	var r: HBoxContainer = m._settings_zeile(g, "Aus anderem Spiel übernehmen")
 	var o := OptionButton.new()
+	o.set_meta("nur_wahl", true)   # speichert selbst nichts (pause.gd selbsttest)
 	for s in SPIELE:
 		o.add_item(s)
 	o.add_theme_font_size_override("font_size", 18)
@@ -544,6 +545,89 @@ func _schau(b: Vector2) -> void:
 	lp.yaw = b.x
 	lp.pitch = b.y
 	lp.pivot.rotation = Vector3(b.y, b.x, 0)
+
+
+## --mausprobetest (mit Bildschirm): echte Maus-Ereignisse vom gefangenen Zeiger bis zum gespeicherten Tempo, dazu Esc und ein Fenster mittendrin
+func bauen() -> void:
+	if "--mausprobetest" in OS.get_cmdline_user_args():
+		_test()
+
+
+func _warte(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _test() -> void:
+	await _warte(20.0)
+	get_viewport().disable_3d = true   # ohne Grafikkarte sonst nur ein paar Bilder pro Sekunde
+	main.cfg.tut = 99
+	var lp = main.local_player
+	lp.position = main.CENTER + Vector3(6, 0.3, 14)
+	main.open_overlay("einstellungen")
+	main.open_overlay("")
+	await _warte(2.0)
+	var gut := func(was: String, ok: bool): print("MAUSPROBE ", "OK " if ok else "FAIL ", was)
+	const PASST := 1.0
+	main.cfg.sens = 2.5
+	start()
+	gut.call("läuft, Zeiger gefangen", an and main.steuert())
+	var t0 := Time.get_ticks_msec()
+	while an and Time.get_ticks_msec() - t0 < 60000:
+		await get_tree().process_frame
+		if not an or ab == 0 or weiter_ms > 0:
+			continue
+		var weg := -_hin() / (JE_PUNKT * PASST) * NORMAL
+		if _hin().length() < 0.05:
+			_klick()
+			await _warte(0.1)
+			continue
+		var war := 0.0
+		var a := Time.get_ticks_msec()
+		while an and war < 1.0:
+			await get_tree().process_frame
+			var u := smoothstep(0.0, 1.0, minf(1.0, (Time.get_ticks_msec() - a) / 260.0))
+			var e := InputEventMouseMotion.new()
+			e.relative = weg * (u - war)
+			e.screen_relative = e.relative
+			Input.parse_input_event(e)
+			war = u
+		await _warte(0.12)
+	gut.call("Ergebnis %.2f, soll 1,00, nach %.1f s, Bilder/s %d" % [ergebnis, (Time.get_ticks_msec() - t0) / 1000.0, Engine.get_frames_per_second()], absf(ergebnis - PASST) < 0.1)
+	gut.call("Fenster offen, Zeiger frei, altes Tempo %.2f gilt noch" % main.cfg.sens, main.overlay_kind == "fk_MausProbe" and not main.steuert() and main.cfg.sens == 2.5)
+	main.open_overlay("")
+	start()
+	await _warte(1.0)
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _warte(0.5)
+	gut.call("Esc: Schluss, Zeiger gefangen, Tempo wie vorher", not an and main.steuert() and main.overlay_kind == "" and main.cfg.sens == 2.5 and fk.feld.wer == null)
+	start()
+	await _warte(1.0)
+	main.open_overlay("inventar")
+	await _warte(0.5)
+	gut.call("Fenster mittendrin: Schluss, Zeiger frei", not an and not main.steuert() and main.overlay_kind == "inventar" and main.cfg.sens == 2.5)
+	main.open_overlay("")
+	start()
+	await _warte(0.5)
+	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	gut.call("anderes Fenster vorne: Schluss", not an and main.cfg.sens == 2.5)
+	main.open_overlay("fk_" + str(name))
+	main._set_cfg("sens", ergebnis)
+	main.open_overlay("")
+	gut.call("danach steuert man wieder", main.steuert() and lp._playing())
+	print("MAUSPROBE ENDE")
+	get_tree().quit()
+
+
+func _klick() -> void:
+	for d in [true, false]:
+		var k := InputEventMouseButton.new()
+		k.button_index = MOUSE_BUTTON_LEFT
+		k.pressed = d
+		Input.parse_input_event(k)
 
 
 ## --spass=mausprobe

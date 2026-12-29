@@ -282,7 +282,7 @@ func _regler_pruef() -> Array:
 		while true:
 			main.einst_tab = t
 			main._fill_overlay()  # manche Auswahl baut die Seite neu
-			var da: Array = main.overlay_body.find_children("*", "Control", true, false).filter(func(n): return n is HSlider or n is OptionButton or n is Button and n.toggle_mode and n.theme_type_variation in ["AnKnopf", "AusKnopf"])
+			var da: Array = main.overlay_body.find_children("*", "Control", true, false).filter(func(n): return n is HSlider or n is OptionButton and not n.has_meta("nur_wahl") or n is Button and n.toggle_mode and n.theme_type_variation in ["AnKnopf", "AusKnopf"])
 			if i >= da.size():
 				break
 			var r: Control = da[i]
