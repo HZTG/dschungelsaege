@@ -742,7 +742,7 @@ func _input(e: InputEvent) -> void:
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is LineEdit or fo is TextEdit:
 		return
-	if fk.bandwahl.eingabe(e):
+	if fk.bandwahl.eingabe(e) or fk.bandhaare.eingabe(e):
 		pass
 	elif e is InputEventKey:
 		var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
@@ -839,6 +839,7 @@ func _abrechnen(b: Dictionary) -> void:
 		if e[0] == fk.ich():
 			vorher = int(e[2])
 	anzeige.ergebnis(l, str(b.titel), ganz and l.treffer * 2 >= l.noten.size() and l.punkte > vorher)
+	fk.bandhaare.melden()
 	req_ergebnis.rpc_id(1, l.treffer, l.noten.size(), l.beste, int(l.punkte), ganz)
 	var st: int = int(main.cfg.get("band_stufe", 0))
 	var neu := clampi(st + (1 if l.quote() >= 0.9 else (-1 if l.quote() < 0.6 else 0)), 0, BN.STUFEN - 1)

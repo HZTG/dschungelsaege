@@ -136,6 +136,8 @@ func _liste(wo: String) -> Array:
 			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+			if main.funktionen.bandhaare.da():   # Runde 219
+				l.append(_k("haare", "lu", Vector2(92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(262, -256), 52, "Haare", "", {"tu": main.funktionen.bandhaare.schuetteln, "hell": true}))
 			return l
 		"schatten":  # Update 213: zehn Figuren unten, rechts die große Taste für Maul, Flügel und Ohren. Wischen bewegt die Hände
 			var th: Node = main.funktionen.schattentheater
@@ -2020,7 +2022,7 @@ func _spiele_test() -> Array:
 	var lied_da: Array = bh.lied_da
 	bh.lied_da = ["", 0]
 	var band: Array = _liste(lage())
-	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
+	if lage() != "band" or band.size() != (7 if m.funktionen.bandhaare.da() else 6) or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
 		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
 	f.append_array(_frei_test("band"))
 	if not m.juke.playing and not bh.fremd():  # Runde 207: nach dem Lied drei große Tasten

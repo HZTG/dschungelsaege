@@ -141,7 +141,7 @@ func _draw() -> void:
 	if art_t > 0.0 and b.frei.welche(b.meine_zeit(), b.frei.VORHER) < 0 and not wahl.da() and b.ueb == null and karte_t <= 0.0 and (l == null or not (l.harz(b.meine_zeit()) or l.harz_voll(b.meine_zeit()))):  # dort steht sonst der Satz vom Harz
 		_absatz(tr(art), Vector2(g.x * 0.5, g.y * 0.3), 700.0, 22, Color(CREME, minf(1.0, art_t * 2.0)))
 	if not b.main.mobile:
-		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
+		var hilfe := tr("D F J K spielen     G schüttelt die Haare     Leertaste zündet das Harz     E hört auf")
 		_text(hilfe, Vector2(g.x * 0.5, g.y - 14.0), 17, Color(CREME, 0.85), true)
 
 

@@ -64,7 +64,7 @@ func trinkgeld(s: int, titel: String, treffer: int, n: int, ganz: bool, mit: int
 	var q := float(treffer) / n
 	var gleich: int = fk.heute_n(s, "hut" + titel)
 	var geld: float = fk.preis(wert(q, int(main.unlocked_zone), gleich, fk.heute_n(s, "bandhut"), mit, ganz, stufe)) * main.draussen.insel.runde.tempo()  # ab Runde 2 bringt auch jeder Stamm mehr
-	geld *= zauber_mal(mit, fk.bandheld.zauber.anteil())
+	geld *= zauber_mal(mit, fk.bandheld.zauber.anteil()) * (1.0 + fk.bandhaare.mehr(s))
 	main.money += geld
 	fk.heute_plus(s, "hut" + titel)
 	fk.heute_plus(s, "bandhut")
