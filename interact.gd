@@ -401,6 +401,9 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
+	var tn: Array = main.funktionen.tierstimme.dran() if main.funktionen else []  # Runde 215: eben gestreichelt, jetzt taufen
+	if not tn.is_empty():
+		return tn
 	if main.laster and main.laster.platz_von(me) >= 0:
 		return ["laster", "aus"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
@@ -721,6 +724,8 @@ func hinweis(aus_vorab := false) -> String:
 	if not aus_vorab:
 		vorab_weg()
 	text = mit_taste(main._interact_prompt())
+	if main.funktionen and not ziel.is_empty():
+		text = main.funktionen.tierstimme.umnennen(ziel, text)
 	vorab_weg()
 	an_ms = Time.get_ticks_msec()
 	an_ort = main.local_player.global_position if main.local_player else Vector3.INF
