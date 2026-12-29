@@ -41,7 +41,7 @@ func bauen_() -> void:
 	for px in [-0.25, 3.2]:
 		teil("d_pfosten", Vector3(px, 0, -0.6))
 	stand_ = tafel("", Vector3(2.6, 0, 0.9), -0.4, true, 32)
-	fundsache = teil("d_kram_0", Vector3.ZERO, null, 1.5)
+	fundsache = teil("d_kram_0", Vector3.ZERO, null, 1.15)
 	fundsache.visible = false
 	planke(Vector3(1.8, 1.2, 1.4), Vector3(-1.9, 0.6, 0.6))
 	_tafel()
@@ -81,7 +81,7 @@ func schritt(st: int, n: int, s: int, _i: int) -> void:
 			fundsache.position = node.global_transform.affine_inverse() * p.global_position + Vector3(0, 1.0, 0) if p else fokus
 			fundsache.visible = true
 			ton("pop", fokus, 2.0)
-			wurf(fundsache, Vector3(-1.45, 1.6, -0.45), 1.4, 0.8, func(): pop(fundsache))
+			wurf(fundsache, Vector3(-2.45, 1.45, -0.4), 1.4, 0.8, func(): pop(fundsache))
 			dachs.was = "zeigt"
 			spaeter(1.0, func(): rede(dachs, k[0], 2.8))
 		3:
@@ -120,4 +120,4 @@ func plaudern() -> void:
 
 
 func bilder() -> Array:
-	return [["zoll", Vector3(1.6, 0, -7.0), Vector3(-0.2, 1.3, 0), 0.45, gestellt(1, 1.6), 0.1], ["zoll_ende", Vector3(-0.6, 0, -6.6), Vector3(0.1, 1.4, 0), 0.45, gestellt(4, 1.8), 0.1]]
+	return [["zoll", Vector3(-1.2, 0, -5.4), Vector3(-0.2, 1.3, 0), 0.45, gestellt(1, 1.6), 0.1], ["zoll_ende", Vector3(-1.2, 0, -5.4), Vector3(0.1, 1.4, 0), 0.45, gestellt(4, 1.8), 0.1]]

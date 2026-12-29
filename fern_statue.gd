@@ -126,6 +126,6 @@ func plaudern() -> void:
 
 
 func bilder() -> Array:
-	return [["statue", Vector3(1.4, 0, -6.4), Vector3(0, 1.6, 0), 0.45, func():
-		_stehen(3)
-		await get_tree().create_timer(0.3).timeout, 0.1], ["statue_ende", Vector3(-1.5, 0, -6.0), Vector3(0, 1.6, 0), 0.45, gestellt(4, 1.6), 0.1]]
+	return [["statue", Vector3(1.0, 0, -4.4), Vector3(0, 1.6, 0), 0.45, func():
+		_stehen(1)
+		await get_tree().create_timer(0.3).timeout, 0.1], ["statue_ende", Vector3(0.9, 0, -4.4), Vector3(0, 1.6, 0), 0.45, gestellt(4, 1.6), 0.1]]

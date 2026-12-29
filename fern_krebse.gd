@@ -160,7 +160,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["krebse", Vector3(1.0, 0, -6.6), Vector3(0, 0.6, 0), 0.45, func(): await get_tree().create_timer(0.5).timeout, 0.2],
+	return [["krebse", Vector3(-0.6, 0, -4.8), Vector3(0, 0.6, 0), 0.45, func(): await get_tree().create_timer(0.5).timeout, 0.2],
 		["krebse_um", Vector3(0.6, 0, -5.2), Vector3(0.4, 0.6, 0), 0.45, func():
 			frei_ab = 0.0
 			tat(1, 1)

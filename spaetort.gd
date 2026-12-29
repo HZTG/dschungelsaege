@@ -453,4 +453,22 @@ func gestellt(st: int, warten := 0.9) -> Callable:
 
 
 func bilder() -> Array:
-	return [[art, Vector3(1.4, 0, -7.0), Vector3(0, 1.3, 0), 0.45, gestellt(1), 0.1], [art + "_ende", Vector3(-1.6, 0, -6.2), Vector3(0, 1.3, 0), 0.45, gestellt(schritte - 1, 1.6), 0.1]]
+	return [[art, Vector3(1.2, 0, -5.4), Vector3(0, 1.3, 0), 0.45, gestellt(1), 0.1], [art + "_ende", Vector3(-1.2, 0, -4.6), Vector3(0, 1.3, 0), 0.45, gestellt(schritte - 1, 1.6), 0.1]]
+
+
+## Zu jedem Bild: wie viele Zeichen-Aufrufe die Welt braucht und wie viele davon dieser Ort
+func posen() -> void:
+	var ab: int = main.shot_posen.size()
+	super()
+	for i in range(ab, main.shot_posen.size()):
+		var cb: Callable = main.shot_posen[i][1]
+		main.shot_posen[i][1] = func():
+			await cb.call()
+			var ruf := []
+			for an in [true, false]:
+				drin.visible = an
+				for k in 4:
+					await get_tree().process_frame
+				ruf.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			drin.visible = true
+			print("SPAETORT z%d %s zeichnen=%d davon eigen=%d (%.1f %%)" % [wild, main.shot_posen[i][0], ruf[0], ruf[0] - ruf[1], 100.0 * (ruf[0] - ruf[1]) / ruf[1]])

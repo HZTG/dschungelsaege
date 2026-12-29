@@ -108,4 +108,4 @@ func plaudern() -> void:
 
 
 func bilder() -> Array:
-	return [["tv", Vector3(2.6, 0, -6.4), Vector3(0, 1.4, 0.6), 0.45, gestellt(2, 1.6), 0.2], ["tv_nah", Vector3(1.9, 0, -3.0), Vector3(0, 1.6, 2.0), 0.95, gestellt(0, 1.6), 0.1]]
+	return [["tv", Vector3(2.6, 0, -6.4), Vector3(0, 1.4, 0.6), 0.45, gestellt(2, 1.6), 0.2], ["tv_nah", Vector3(1.5, 0, -2.2), Vector3(0, 1.5, 2.0), 0.95, gestellt(0, 1.6), 0.1]]
