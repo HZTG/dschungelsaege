@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 213  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 214  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -864,6 +864,10 @@ func _ready() -> void:
 			var pz: Node = load("res://burg_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--leutezwei":  # Runde 215: Pizza, Eis, Erfinder, Karl und Pumpel zu zweit
+			var lz: Node = load("res://leute_zweit.gd").new()
+			lz.main = self
+			add_child(lz)
 		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
@@ -20493,6 +20497,7 @@ const ROLES := [
 	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
 	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
 	["koehler", "Köhler", "für jede Holzkohle", "+1 Kohle je 5 Stufen", "item_kohle"],  # Update 113
+	["erfinder", "Erfinder", "für jede gebaute Maschine", "neue Maschinen und Antriebe", "f_zahnrad"],  # Runde 215: erfinder215.gd
 ]
 const ROLE_MAX := 25
 const HW_LVL_MAX := 10  # Helfer-Plan: eine Stufe, Level 1 bis 10, jedes Level 5 % schneller
