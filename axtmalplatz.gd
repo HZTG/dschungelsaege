@@ -14,6 +14,8 @@ var wahl_: Array = []          # was ich gerade male, leer = nichts offen
 var axt: MeshInstance3D
 var igel: Node3D
 var pinsel: Node3D
+var vorschau: SubViewportContainer   # nur im Fenster am Handy
+var axt2: MeshInstance3D
 var spruch := 6.0
 var malt := 0.0
 
@@ -52,6 +54,7 @@ func _ort() -> void:
 	n.kiste(Vector3(-0.35, 1.3, 0.05), Vector3(1.3, 1.4, 0.05), BK.f("f2e2c0"), Vector3(-0.08, 0, 0))
 	for y in [0.62, 1.98]:
 		n.kiste(Vector3(-0.35, y, 0.03 + (y - 1.3) * 0.08), Vector3(1.42, 0.09, 0.09), hell_, Vector3(-0.08, 0, 0))
+	n.kiste(Vector3(-0.35, 2.2, 0.07), Vector3(1.4, 0.27, 0.07), BK.f("e8c48a"))
 	for i in 9:   # Kleckse auf dem Brett
 		var p := Vector3(-0.35 + n.rng.randf_range(-0.58, 0.58), n.rng.randf_range(0.72, 1.9), 0)
 		p.z = 0.012 + (p.y - 1.3) * 0.08
@@ -78,7 +81,7 @@ func _ort() -> void:
 	pinsel.position = Vector3(-0.2, 0.36, -0.12)
 	igel.add_child(pinsel)
 	figur = {"n": igel, "k": igel, "blase": fk.blase(node, 2.5)}
-	schild("AXT-MALPLATZ", Vector3(-0.35, 2.2, 0.0), 26)
+	schild("AXT-MALPLATZ", Vector3(-0.35, 2.2, 0.025), 27)
 	_zeigen()
 
 
@@ -128,6 +131,8 @@ func _pinsel_netz() -> Mesh:
 func _zeigen() -> void:
 	if axt:
 		axt.mesh = main.beute.verrueckt.x217.netz_aus(meine() if wahl_.is_empty() else wahl_)
+		if vorschau and is_instance_valid(vorschau) and is_instance_valid(axt2):
+			axt2.mesh = axt.mesh
 
 
 func _nah(delta: float) -> void:
@@ -169,11 +174,30 @@ func fuellen() -> void:
 		wahl_ = meine()
 	kopf("AXT-MALPLATZ", icon, "Such dir aus, was du anmalst, und dann die Farbe. Die Axt daneben zeigt es sofort.")
 	var g: Node = main.guistil
-	g.reiter(main.overlay_body, TEILE, teil_nr, func(i: int):
-		teil_nr = i
-		main._fill_overlay())
+	var sp: Array = g.zwei_spalten(main.overlay_body, 250.0)   # Handy: das Fenster verdeckt die echte Axt, darum steht sie links noch einmal
+	var handy: bool = sp[0] != sp[1]
+	if handy:
+		if vorschau == null or not is_instance_valid(vorschau) or vorschau.get_parent() != null:
+			_vorschau_bauen()
+		sp[0].add_child(vorschau)
+	var body: Node = sp[1]
+	if handy:
+		var ra: GridContainer = g.raster(body, 5)
+		ra.add_theme_constant_override("h_separation", 4)
+		for i in TEILE.size():
+			var b: Button = _knopf(ra, TEILE[i], func():
+				teil_nr = i
+				_neu(), 52)
+			b.add_theme_font_size_override("font_size", 15)
+			b.set_meta("finger", main.FINGER_ENG)
+			if i != teil_nr:
+				b.theme_type_variation = "TabButton"
+	else:
+		g.reiter(body, TEILE, teil_nr, func(i: int):
+			teil_nr = i
+			_neu())
 	if teil_nr == 3:
-		var r: GridContainer = g.raster(main.overlay_body, 3)
+		var r: GridContainer = g.raster(body, 3)
 		for i in X.MUSTER.size():
 			var b: Button = main._btn(r, ("✓ " if int(wahl_[3]) == i else "") + tr(X.MUSTER[i]), true, _setze.bind(i))
 			b.custom_minimum_size = Vector2(150, 58)
@@ -182,19 +206,57 @@ func fuellen() -> void:
 				b.theme_type_variation = "TabButton"
 	else:
 		var gi := GridContainer.new()
-		gi.columns = FARBNAMEN
+		gi.columns = FARBNAMEN if not handy else FARBNAMEN / 2 + 3
 		gi.add_theme_constant_override("h_separation", 4)
 		gi.add_theme_constant_override("v_separation", 4)
-		main.overlay_body.add_child(gi)
+		gi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(gi)
 		for c in palette():
 			_farbknopf(gi, c)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	main.overlay_body.add_child(h)
-	for d in [["Überrasch mich", _zufall], ["Fertig, her damit!", _fertig]]:
-		var b: Button = main._btn(h, d[0], true, d[1])
-		b.custom_minimum_size = Vector2(0, 60)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var h: Node = sp[0]
+	if not handy:
+		h = HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		body.add_child(h)
+	_knopf(h, "Überrasch mich", _zufall, 56)
+	_knopf(h, "Fertig, her damit!", _fertig, 60)
+
+
+func _knopf(an: Node, text: String, cb: Callable, hoch: int) -> Button:
+	var b: Button = main._btn(an, text, true, cb)
+	b.custom_minimum_size = Vector2(0, hoch)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+
+## Fenster neu füllen, das Bild der Axt bleibt dabei dasselbe
+func _neu() -> void:
+	if vorschau and is_instance_valid(vorschau) and vorschau.get_parent():
+		vorschau.get_parent().remove_child(vorschau)
+	main._fill_overlay()
+
+
+func _vorschau_bauen() -> void:
+	vorschau = SubViewportContainer.new()
+	vorschau.stretch = true
+	vorschau.custom_minimum_size = Vector2(250, 190)
+	vorschau.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vorschau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sv := SubViewport.new()
+	sv.own_world_3d = true
+	sv.transparent_bg = true
+	vorschau.add_child(sv)
+	axt2 = MeshInstance3D.new()
+	axt2.rotation.y = PI / 2
+	sv.add_child(axt2)
+	var k := Camera3D.new()
+	k.fov = 30.0
+	sv.add_child(k)
+	k.look_at_from_position(Vector3(0.1, 0.52, 2.7), Vector3(0.1, 0.48, 0))
+	var sonne := DirectionalLight3D.new()
+	sonne.rotation = Vector3(-0.6, 0.4, 0)
+	sv.add_child(sonne)
+	_zeigen()
 
 
 func _farbknopf(g: Node, zahl: int) -> void:
@@ -222,7 +284,7 @@ func _setze(x: int) -> void:
 	_zeigen()
 	main.play_sfx("st_patsch", welt(Vector3(-0.3, 1.2, 0)), -10.0, randf_range(1.2, 1.5))
 	main.chips(welt(Vector3(-0.3, 1.5, -0.25)), Color.hex((x << 8) | 255) if teil_nr != 3 else Color(1, 0.8, 0.3), 6)
-	main._fill_overlay()
+	_neu()
 
 
 func _zufall() -> void:
@@ -231,7 +293,7 @@ func _zufall() -> void:
 	malt = 1.0
 	_zeigen()
 	main.play_sfx("boing", welt(Vector3(-0.3, 1.2, 0)), -10.0, 1.4)
-	main._fill_overlay()
+	_neu()
 
 
 func _fertig() -> void:

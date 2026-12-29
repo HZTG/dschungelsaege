@@ -171,6 +171,7 @@ func req_mecker(anlass: String, i: int) -> void:
 		b.name = "Mecker"
 		b.no_depth_test = true
 		an.set_meta("stimme", ["oma", 1.35])
+	b.position = Vector3(0, 1.1, -1.05) if an == p.vsammel else Vector3(0, 0.9, -0.7)   # an der Klinge, nicht über dem Kopf und nicht unter der kleinen Karte
 	b.text = SAGT[anlass][i]
 	b.visible = true
 	main.play_sfx("st_hmpf", an.global_position, -9.0, 1.7)

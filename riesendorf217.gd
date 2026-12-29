@@ -331,13 +331,14 @@ func _haus_netz(i: int, schief: bool) -> Mesh:
 
 func _lampion_netz() -> Mesh:
 	var n := BK.new(5)
-	var vor := Vector3.ZERO
-	for k in 13:
-		var e := lerpf(1.6, 10.3, k / 12.0)
-		var p := ort(e, 0.78 if k % 2 else -0.78) + Vector3(0, 1.25 - 0.12 * (k % 2), 0)
-		if k > 0:
-			n.rohr([vor, (vor + p) / 2 - Vector3(0, 0.12, 0), p], [0.012, 0.012], 3, BK.f("5a4030"))
-			n.kugel((vor + p) / 2 - Vector3(0, 0.22, 0), 0.1, BK.f(["ff7a5a", "ffe06a", "7ad8ff", "b8ff8a"][k % 4], true), 7, 4)
-		n.rohr([p - Vector3(0, 1.3, 0), p], [0.025, 0.02], 4, BK.f("8a5a30"))
-		vor = p
+	for quer in [-0.95, 0.95]:   # je eine Kette an beiden Rändern, der Weg bleibt frei
+		var vor := Vector3.ZERO
+		for k in 7:
+			var p := ort(lerpf(1.6, 10.3, k / 6.0), quer) + Vector3(0, 0.95, 0)
+			if k > 0:
+				n.rohr([vor, (vor + p) / 2 - Vector3(0, 0.14, 0), p], [0.012, 0.012], 3, BK.f("5a4030"))
+				for t in [0.25, 0.5, 0.75]:
+					n.kugel(vor.lerp(p, t) - Vector3(0, 0.2, 0), 0.075, BK.f(["ff7a5a", "ffe06a", "7ad8ff", "b8ff8a"][(k + int(t * 4)) % 4], true), 7, 4)
+			n.rohr([p - Vector3(0, 1.1, 0), p], [0.025, 0.02], 4, BK.f("8a5a30"))
+			vor = p
 	return n.mesh("dorflampions", r.main.zonen.blick_stoff)

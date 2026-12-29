@@ -105,7 +105,7 @@ func _lauf() -> void:
 	else:
 		OS.set_environment("XDG_DATA_HOME", war)
 	await _bis("ein Gast ist da", func(): return main.players_node.get_child_count() == 2, 180.0)
-	await _warte(12.0)
+	await _warte(30.0)   # so lange sieht der Gast den liegenden Riesen
 	r.aufraeumen()
 	await _warte(4.0)
 	_pruef(r.probe(2, 2), "das Haus steht")

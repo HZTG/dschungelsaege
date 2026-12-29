@@ -141,9 +141,9 @@ func _stamm() -> Mesh:
 				ho.append(ri)
 			n.loft(ho, BK.f("fdf6ee"), false, false)
 			_band(n, 3.85, 4.15, BK.f("e8435a"), 0.14)
-			for k in 26:
-				var w := k * 2.39996
-				var y := 0.75 + 2.9 * fposmod(k * 0.618, 1.0)
+			for k in 32:   # vier versetzte Reihen
+				var w := TAU * (k % 8 + 0.5 * (k / 8 % 2)) / 8.0
+				var y := 1.1 + 0.75 * (k / 8)
 				_herz(n, w, y, 0.3, r(y) + 0.13)
 	return _netz(n, "riese%d" % art)
 
