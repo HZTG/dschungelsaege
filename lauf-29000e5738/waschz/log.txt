@@ -1,0 +1,45 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 218
+Bäume: 223350  ms: 8854
+Welt gebaut in 20244 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 218
+Bäume: 223350  ms: 9538
+Welt gebaut in 19984 ms
+WASCHZWEIT Gast ok   Bude steht
+WASCHZWEIT Gast ok   Ronny trägt den Rock
+WASCHZWEIT Gast ok   Geburtstag beim Gast
+WASCHZWEIT Gast ok   alle Kerzen aus, ein Fund mehr
+WASCHZWEIT Gast ok   Flitzi reitet auf dem Gast
+WASCHZWEIT Gast ok   Ronny klaut
+WASCHZWEIT Gast ok   gefangen, zweiter Fund
+WASCHZWEIT Gast ok   Ronny steht am Laster
+WASCHZWEIT Gast ok   Gast sitzt neben ihm
+WASCHZWEIT Gast ok   der Laster fährt
+WASCHZWEIT Gast ok   wieder eingeparkt und ausgestiegen
+WASCHZWEIT Gast ok   er steigt aus
+WASCHZWEIT Gast ok   Raub fängt an
+WASCHZWEIT Gast ok   beide dabei
+WASCHZWEIT Gast ok   es geht los
+WASCHZWEIT Gast ok   Gast trägt den Keks
+WASCHZWEIT Gast ok   Punkt 1
+WASCHZWEIT Gast ok   Punkt 2
+WASCHZWEIT Gast ok   Punkt 3
+WASCHZWEIT Gast ok   Feier, vier Funde mehr oder gleich
+WASCHZWEIT Host ok   Gast ist fertig
+WASCHZWEIT ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=143
