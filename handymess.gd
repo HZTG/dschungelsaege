@@ -1007,6 +1007,7 @@ func _lauf() -> void:
 		zeiten.sort()
 		for k in summe:
 			summe[k] /= n
+		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.geholt_wer.values().reduce(func(x, y): return x + y, 0), main.netze.geholt_wer.size(), _oben(main.netze.geholt_wer, 40)])
 		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
 		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
