@@ -18,7 +18,7 @@ const RUNDE := [
 ## Nummer: [Ansage, was dabei passiert (drei Sätze), Ding, Klang]
 const AKTE := [
 	["Meine Damen und Herren: Floh Hugo am fliegenden Trapez!", ["Er schwingt! Er schwingt!", "Und jetzt ohne Hände!", "Er hat allerdings auch keine Hände."], "trapez", "wusch"],
-	["Jetzt wird es laut: Floh Frieda, die lebende Kanonenkugel!", ["Bitte die Ohren zuhalten. Und die Nase.", "Drei. Zwei. Eins.", "Seht ihr sie? Da oben! Nein, weiter links!"], "kanone", "bumm"],
+	["Jetzt wird es laut: Floh Fanny, die lebende Kanonenkugel!", ["Bitte die Ohren zuhalten. Und die Nase.", "Drei. Zwei. Eins.", "Seht ihr sie? Da oben! Nein, weiter links!"], "kanone", "bumm"],
 	["Die Brüder Zack und Zuck auf der Wippe des Schreckens!", ["Zack springt!", "Zuck springt!", "Und nun beide! Ach nein, das war der Wind."], "wippe", "boing"],
 	["Floh Berta balanciert auf einem Ball, der achtzigmal so groß ist wie sie!", ["Sie läuft vorwärts!", "Sie läuft rückwärts!", "Sie telefoniert dabei!"], "ball", "ratter"],
 	["Der stärkste Floh der Welt: Eisen-Egon hebt ein Staubkorn!", ["Er spuckt in die Hände.", "Ganz still jetzt ...", "Er hat es oben! Mit einer Hand!"], "trapez", "ausruf"],
