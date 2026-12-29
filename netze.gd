@@ -243,11 +243,12 @@ func _reste(gruppen: Dictionary) -> Dictionary:
 		if flaechen >= MIN_FLAECHEN or g is Node:
 			gut[g] = gruppen[g]
 			continue
-		var x: MeshInstance3D = gruppen[g][0]
-		if not is_instance_valid(x) or not x.is_inside_tree():
+		var teile_da: Array = gruppen[g].filter(func(y): return is_instance_valid(y) and y.is_inside_tree())  # Runde 217: inzwischen abgebaut
+		if teile_da.is_empty():
 			continue
+		var x: MeshInstance3D = teile_da[0]
 		var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-		gut.get_or_add(["rest", floori(m.x / FELD_WEIT), floori(m.z / FELD_WEIT), g[2]], []).append_array(gruppen[g])
+		gut.get_or_add(["rest", floori(m.x / FELD_WEIT), floori(m.z / FELD_WEIT), g[2]], []).append_array(teile_da)
 	return gut
 
 

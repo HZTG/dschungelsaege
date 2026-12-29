@@ -1098,6 +1098,11 @@ func _kern() -> void:
 	main.day_time = 0.45
 	main._pose(ab, mitte, 0.0)
 	await get_tree().create_timer(30.0).timeout
+	main.tempo.takten(0.0)
+	if "--einzeln" in OS.get_cmdline_user_args():
+		await _einzeln()
+		print("KERN ende")
+		return
 	main.tempo.probe = 2
 	Engine.max_fps = 40
 	Engine.physics_ticks_per_second = 40
@@ -1138,6 +1143,56 @@ func _kern() -> void:
 	await _kern_zahl("nichts", ab, mitte)
 	main.process_mode = Node.PROCESS_MODE_INHERIT
 	print("KERN ende")
+
+
+## Alles steht still, nur ein Modul rechnet: wie viel länger dauert das ganze Bild (mit dem, was es Godot danach an Arbeit macht)?
+func _einzeln() -> void:
+	var dran: Array = main.find_children("*", "", true, false).filter(func(n): return n != self and n.get_script() and n.has_method("_process") and (n.is_processing() or main.tempo.gebremst.any(func(g): return g[0] == n)))
+	var je := {}
+	for n in dran:
+		je.get_or_add((n.get_script() as Script).resource_path.get_file(), []).append(n)
+	var proben := {}
+	for k in je:
+		proben[k] = func(): je[k].map(func(n): n._process(0.025))
+	for fn in _main_teile():
+		proben["m" + fn] = main.callv.bind(fn, [0.025] if main.get_method_argument_count(fn) > 0 else [])
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
+			proben["P:" + (n.get_script() as Script).resource_path.get_file()] = n._physics_process.bind(0.025)
+	proben["Spieler dreht sich"] = func(): main.local_player.yaw += 0.01
+	proben["nichts 2"] = func(): pass
+	proben["nichts 3"] = func(): pass
+	Engine.max_fps = 0
+	PhysicsServer3D.set_active(false)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	var lauf := func(c: Callable) -> Array:
+		var a := []
+		var b := []
+		var vor := 0
+		for i in 26:
+			await get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			if i > 4:
+				a.append(t - vor)
+			vor = t
+			c.call()
+			b.append(Time.get_ticks_usec() - t)
+		a.sort()
+		b.sort()
+		return [a[a.size() / 2], b[b.size() / 2]]
+	var leer: Array = await lauf.call(func(): pass)
+	print("KERN leeres Bild %d us" % leer[0])
+	var ganz := {}
+	var danach := {}
+	for k in proben:
+		var x: Array = await lauf.call(proben[k])
+		ganz["%s (%d×)" % [k, je[k].size()] if je.has(k) else k] = x[0] - leer[0]
+		danach[k] = x[0] - leer[0] - x[1]
+	print("KERN einzeln us=%d %s" % [ganz.values().reduce(func(x, y): return x + y, 0), _oben(ganz, 90)])
+	print("KERN davon danach in Godot us=%d %s" % [danach.values().reduce(func(x, y): return x + y, 0), _oben(danach, 60)])
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _kern_zahl(wo: String, ab: Vector3, mitte: Vector3) -> void:
