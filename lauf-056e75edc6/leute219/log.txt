@@ -1,0 +1,72 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 13909
+Welt gebaut in 30303 ms
+LEUTEZWEI Host ok   Quatschplatz steht
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 14467
+Welt gebaut in 31261 ms
+LEUTEZWEI Gast ok   Quatschplatz steht auch beim Gast
+LEUTEZWEI Gast ok   Gast sieht, was der Host eingestellt hat
+LEUTEZWEI Host ok   Gast ist da
+LEUTEZWEI Gast ok   Schritt gericht
+LEUTEZWEI Gast ok   Gast hört die Frage
+LEUTEZWEI Host ok   Affe muss fegen, beim Host gespeichert
+LEUTEZWEI Host ok   Host merkt sich das Urteil vom Gast { "q_bananen": [0, 0, 0] }
+LEUTEZWEI Gast ok   Gast sieht, was passiert
+LEUTEZWEI Gast ok   Gast sieht die Strafe
+LEUTEZWEI Host ok   Nummer davor ist zu Ende
+LEUTEZWEI Gast ok   Schritt talentshow
+LEUTEZWEI Host ok   Gast hat umgestellt: talentshow
+LEUTEZWEI Gast ok   Gast sieht talentshow
+LEUTEZWEI Gast ok   Gast hört die Frage
+LEUTEZWEI Host ok   Antwort vom Gast ist da: talentshow
+LEUTEZWEI Gast ok   Gast sieht, was passiert
+LEUTEZWEI Host ok   Nummer davor ist zu Ende
+LEUTEZWEI Gast ok   Schritt zauberer
+LEUTEZWEI Host ok   Gast hat umgestellt: zauberer
+LEUTEZWEI Gast ok   Gast sieht zauberer
+LEUTEZWEI Gast ok   Gast hört die Frage
+LEUTEZWEI Host ok   Antwort vom Gast ist da: zauberer
+LEUTEZWEI Gast ok   Gast sieht, was passiert
+LEUTEZWEI Gast ok   Gast ist weggezaubert
+LEUTEZWEI Gast ok   und kommt zurück
+LEUTEZWEI Host ok   Nummer davor ist zu Ende
+LEUTEZWEI Gast ok   Schritt verkaeufer
+LEUTEZWEI Host ok   Gast hat umgestellt: verkaeufer
+LEUTEZWEI Gast ok   Gast sieht verkaeufer
+LEUTEZWEI Gast ok   Gast hört die Frage
+LEUTEZWEI Host ok   Antwort vom Gast ist da: verkaeufer
+LEUTEZWEI Gast ok   Gast sieht, was passiert
+LEUTEZWEI Gast ok   die unsichtbare Leiter steht beim Gast
+LEUTEZWEI Host ok   Nummer davor ist zu Ende
+LEUTEZWEI Gast ok   Schritt zusehen
+LEUTEZWEI Host ok   Beschwerde fragt
+LEUTEZWEI Host ok   Aushang am Brett ["mond"]
+LEUTEZWEI Gast ok   Gast sieht die Beschwerde vom Host
+LEUTEZWEI Gast ok   Gast sieht den Aushang
+LEUTEZWEI Gast ok   Schritt rueck
+LEUTEZWEI Gast ok   Gast weiß noch, was er gesagt hat
+LEUTEZWEI Host ok   Die Leute sind darauf zurückgekommen
+LEUTEZWEI Gast ok   nur einmal
+LEUTEZWEI Gast ok   Schritt glocke
+LEUTEZWEI Host ok   Gast läutet die Glocke, es gibt Geld
+LEUTEZWEI Gast ok   Schritt ende
+LEUTEZWEI Host ok   Gast ist fertig
+LEUTEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=174
