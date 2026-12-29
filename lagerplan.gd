@@ -230,17 +230,18 @@ const BAU := {
 	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
-	# Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd): zwei am Feuer, die anderen am Ende der Wege, wo man hinschaut
-	"SchmuckFeuerOst": [8.0, 257.5, 147.0, 2.7, 2.5],
-	"SchmuckFeuerWest": [-11.0, 280.0, -48.0, 2.7, 2.5],
-	"SchmuckSued": [8.5, 304.0, 53.0, 2.7, 2.5],
+}
+## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]
+const SCHMUCK := {
+	"SchmuckFeuerNord": [-8.0, 257.0, -90.0, 2.7, 2.5],
+	"SchmuckFeuerSued": [-8.8, 310.0, -90.0, 2.7, 2.5],
+	"SchmuckSued": [-14.0, 337.0, -101.0, 2.7, 2.5],
 	"SchmuckSpass": [60.0, 246.0, 30.0, 2.7, 2.5],
 	"SchmuckWohnen": [-61.0, 235.5, -150.0, 2.7, 2.5],
 	"SchmuckHandwerk": [57.2, 304.6, 24.0, 2.7, 2.5],
 	"SchmuckHandel": [-60.5, 304.5, -24.0, 2.7, 2.5],
 	"SchmuckOsttor": [66.5, 265.0, 150.0, 2.7, 2.5],
 }
-const SCHMUCK := ["SchmuckFeuerOst", "SchmuckFeuerWest", "SchmuckSued", "SchmuckSpass", "SchmuckWohnen", "SchmuckHandwerk", "SchmuckHandel", "SchmuckOsttor"]
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-36.0, 216.0, -90.0, 6.0, 5.0],
@@ -412,6 +413,9 @@ func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
 	for k in BAU:
 		if k != ausser and _drin(BAU[k], p, rand):
 			return k
+	for k in SCHMUCK:
+		if k != ausser and _drin(SCHMUCK[k], p, rand):
+			return k
 	return ""
 
 
@@ -463,7 +467,7 @@ static func kreis_mitten() -> PackedVector2Array:
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
 static func davor(p: Vector3) -> bool:
-	for e in PLAN.values() + BAU.values():
+	for e in PLAN.values() + BAU.values() + SCHMUCK.values():
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):

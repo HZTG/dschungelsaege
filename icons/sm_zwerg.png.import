@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sm_zwerg.png-162b92a673ba1d80d8783e7d4f5b82b7
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sm_kuerbis.png-496ae746a2ca8b1d36637f37b9e295
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

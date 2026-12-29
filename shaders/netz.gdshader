@@ -32,9 +32,9 @@ void vertex() {
 	gewicht /= dot(gewicht, vec3(1.0));
 #endif
 	weiss = 0.0;
-	if (camp_schnee > 0.0 && stoff.a > 1.5) {
+	if (camp_schnee > 0.0) {
 		vec3 welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		weiss = camp_schnee * smoothstep(0.25, 0.5, normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y) * step(1.6, welt.y) * step(distance(welt.xz, vec2(0.0, 270.0)), 104.0);
+		weiss = camp_schnee * smoothstep(0.25, 0.5, normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y) * step(stoff.a > 1.5 ? 1.6 : 3.1, welt.y) * step(distance(welt.xz, vec2(0.0, 270.0)), 104.0);
 	}
 	if (stoff.a < 0.5) {
 		VERTEX = vec3(0.0); // versteckt: alle Ecken auf einem Punkt

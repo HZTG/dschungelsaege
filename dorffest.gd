@@ -22,14 +22,14 @@ const LAMPION_SOLL := 20
 const KOPF_S := 45.0
 ## Tür: [Ort, Süßes, Saures]
 const TUEREN := [
-	["Taverne", "Trude: Ein Bonbon für dich. Schmeckt nach Bier. Nein, war ein Scherz!", "Trude: Buh! So. Und jetzt spült ihr alle Krüge."],
-	["Halle", "Aus der Tür rollt ein Bonbon. Jackpot!", "Es klingelt, es blinkt, es kommt: ein Kürbis."],
+	["Taverne", "Trude: Ein Bonbon für dich. Schmeckt nach Socke. Nein, war ein Scherz!", "Trude: Buh! So. Und jetzt spült ihr alle Krüge."],
+	["Halle", "Aus der Tür rollt ein Bonbon. Volltreffer!", "Es klingelt, es blinkt, es kommt: ein Kürbis."],
 	["Museum", "Ein Bonbon von 1802. Es ist noch gut, sagt das Schild.", "Die Mumie ist nur Holger. Holger hat eine Erkältung."],
 	["garage", "Ein Bonbon, und es riecht nur ein bisschen nach Öl.", "Tut mir leid, die Bonbons sind gerade in der Werkstatt."],
 	["rucksack", "Ein Bonbon mit drei Seitentaschen. Bitte sehr!", "Huch, mein Rucksack hat euch angebellt."],
 	["huette", "Die Helfer haben zusammengelegt: ein Bonbon.", "Die Helfer sagen, sie haben Feierabend. Buh."],
 	["Tierhaus", "Ein Bonbon! Es wurde nur einmal kurz angeleckt.", "Hier wohnt der Schreck der Nacht. Er heißt Flauschi."],
-	["erfinder", "Mein Bonbon-Automat funktioniert! Schnell, bevor er es merkt.", "Mein Grusel-Automat funktioniert leider auch."],
+	["erfinder", "Meine Bonbon-Maschine funktioniert! Schnell, bevor sie es merkt.", "Meine Grusel-Maschine funktioniert leider auch."],
 ]
 const LAMPION := [Color(1.0, 0.32, 0.22), Color(1.0, 0.72, 0.16), Color(0.3, 0.75, 0.4), Color(0.35, 0.6, 1.0), Color(0.95, 0.45, 0.75)]
 const MELODIE := [0, 4, 7, 7, 9, 7, 4, 0, 2, 4, 5, 5, 4, 2, 0, 4, 7, 12, 9, 7]
@@ -165,8 +165,7 @@ func _umbau() -> void:
 		mm.set_instance_transform(i, (lampen[i] as Transform3D) * Transform3D(Basis(Vector3.UP, i * 1.7 if an == "halloween" else 0.0), e[1]))
 		mm.set_instance_color(i, _farbe(i))
 	for i in tueren.size():
-		var zu: Vector3 = tueren[i][1] - tueren[i][2]
-		mm.set_instance_transform(lampen.size() + i, Transform3D(Basis(Vector3.UP, atan2(-zu.x, -zu.z)).scaled(Vector3.ONE * 1.7), tueren[i][1]))
+		mm.set_instance_transform(lampen.size() + i, Transform3D(Basis(Vector3.UP, LP.dreh(TUEREN[tueren[i][0]][0])).scaled(Vector3.ONE * 1.7), tueren[i][1]))
 		mm.set_instance_color(lampen.size() + i, Color.WHITE)
 	deko.multimesh = mm
 
@@ -485,7 +484,7 @@ func posen() -> void:
 			main.day_time = 0.78 if k != "sommerfest" else 0.45
 			main.set_meta("fest_test", k if k != "winter" else "")
 			main.prog["klima"] = {"tage": 10 if k == "winter" else 0}
-			main._pose(LP.MITTE + Vector3(1.5, 0.1, 27), LP.MITTE + Vector3(0, 0, 6), 0.02)
+			main._pose(LP.MITTE + Vector3(12, 0.1, -30), LP.MITTE + Vector3(45, 0, -30), 0.02)
 			await get_tree().create_timer(1.6).timeout
 			if k == "laternenfest":
 				for i in 14:
@@ -493,7 +492,7 @@ func posen() -> void:
 				licht_fx(licht, 1)
 				_neu_faerben()
 				for i in 40:
-					spur.append(LP.MITTE + Vector3(1.5, 0, 27 - i * 0.3))
+					spur.append(LP.MITTE + Vector3(14 + (40 - i) * 0.15, 0, -30))
 			await get_tree().create_timer(1.6).timeout])
 	main.shot_posen.append(["fest_tuer", func():
 		main.day_time = 0.78
@@ -501,7 +500,7 @@ func posen() -> void:
 		await get_tree().create_timer(1.4).timeout
 		if not tueren.is_empty():
 			var t: Array = tueren[0]
-			var weg: Vector3 = (t[1] - LP.ort(TUEREN[t[0]][0])).normalized()
+			var weg := Basis(Vector3.UP, LP.dreh(TUEREN[t[0]][0])) * Vector3(0, 0, -1)
 			main._pose(t[1] + weg * 3.4 + Vector3(0, 0.1, 0), t[1] + Vector3(0, 0.8, 0), 0.05)
 			klopf_fx(t[0], 1, true, 1)
 			await get_tree().create_timer(1.2).timeout])
