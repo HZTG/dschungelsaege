@@ -562,7 +562,7 @@ func _tafel_bauen() -> void:
 	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for gr in ["normal_font_size", "bold_font_size"]:
 		tafel_text.add_theme_font_size_override(gr, 22 if main.mobile else 25)
-	tafel_text.add_theme_color_override("default_color", main.INK)
+	tafel_text.add_theme_color_override("default_color", main.guistil.INK_KNOPF)
 	if main.font_bold:
 		tafel_text.add_theme_font_override("normal_font", main.font_bold)
 		tafel_text.add_theme_font_override("bold_font", main.font_bold)
@@ -1479,7 +1479,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		for k in kap_seite:
 			var h := HBoxContainer.new()
 			vb.add_child(h)
-			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.INK, true)
+			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.guistil.INK_KNOPF, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.38, 0.26, 0.13)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
@@ -1506,7 +1506,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for gr in ["normal_font_size", "bold_font_size"]:
 			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
-		r.add_theme_color_override("default_color", main.INK)
+		r.add_theme_color_override("default_color", main.guistil.INK_KNOPF)
 		if main.font_bold:
 			r.add_theme_font_override("bold_font", _fett())
 		r.text = main._tut_bbcode(str(tp[1]))

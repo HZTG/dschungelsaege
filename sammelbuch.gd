@@ -103,7 +103,7 @@ func _feld(grid: Node, e: Array, gr: float) -> void:
 	b.custom_minimum_size = Vector2(gr, gr)
 	b.set_meta("finger", gr)
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(1, 0.8, 0.3) if da else Color(0.5, 0.4, 0.28, 0.3)
+	st.bg_color = Color(1, 0.8, 0.3) if da else Color(0.07, 0.04, 0.02, 0.6)
 	st.set_corner_radius_all(8)
 	st.corner_detail = 1
 	for s in ["normal", "hover", "pressed", "hover_pressed"]:
@@ -119,7 +119,7 @@ func _feld(grid: Node, e: Array, gr: float) -> void:
 		b.add_theme_font_size_override("font_size", 20)
 		b.add_theme_constant_override("outline_size", 0)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			b.add_theme_color_override(c, main.guistil.INK if da else Color(0.36, 0.25, 0.14, 0.6))
+			b.add_theme_color_override(c, main.guistil.INK_KNOPF if da else Color(0.78, 0.68, 0.52))
 		return
 	var t := TextureRect.new()
 	t.texture = tex
@@ -133,7 +133,7 @@ func _feld(grid: Node, e: Array, gr: float) -> void:
 
 func _rand(key: String, an: bool) -> void:
 	var st: StyleBoxFlat = rand[key]
-	st.border_color = Color(0.75, 0.2, 0.08) if an else Color(0.36, 0.22, 0.1, 1.0 if hat(key) else 0.35)
+	st.border_color = Color(1.0, 0.97, 0.88) if an else Color(main.guistil.HOLZRAND, 1.0 if hat(key) else 0.5)
 	st.set_border_width_all(4 if an else 2)
 
 

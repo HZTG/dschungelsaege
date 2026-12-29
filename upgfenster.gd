@@ -11,9 +11,10 @@ extends Node
 
 var main: Node
 const ORTE := ["upgbaum", "altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke", "posten"]  # Update 115: Erz-Bank (Spitzhacke)
-const INK := Color(0.24, 0.14, 0.06)
-const GRUEN := Color(0.18, 0.48, 0.12)
-const ROT := Color(0.6, 0.22, 0.1)
+const INK := Color(1.0, 0.94, 0.8)      # wie guistil.gd: helle Schrift auf dunklem Holz
+const GRUEN := Color(0.64, 0.92, 0.42)
+const ROT := Color(1.0, 0.66, 0.52)
+const RILLE := Color(0.6, 0.41, 0.2)
 const REICH := 11.0
 const MUENZE := preload("res://ui/coin.png")
 
@@ -488,9 +489,9 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		b.set_meta("finger", KNOPF)
 		b.custom_minimum_size = Vector2(minf(92.0, (_breit() - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
 		b.tooltip_text = str(e.name)
-		var farbe := Color(1.0, 0.82, 0.4) if an else (Color(0.93, 0.87, 0.74) if lock == "" else (Color(0.98, 0.86, 0.5) if lock == "MAX" else Color(0.62, 0.55, 0.46)))
+		var farbe := Color(1.0, 0.82, 0.4) if an else (Color(0.36, 0.22, 0.12) if lock == "" else (Color(0.42, 0.31, 0.1) if lock == "MAX" else Color(0.2, 0.16, 0.13)))
 		for s in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-			var sb := _rund(farbe.lightened(0.25) if s == "hover" else farbe, Color(1.0, 0.95, 0.75) if an else Color(0.22, 0.12, 0.05), 12, 5 if an else 3)
+			var sb := _rund(farbe.lightened(0.15) if s == "hover" else farbe, Color(1.0, 0.95, 0.75) if an else RILLE, 12, 5 if an else 3)
 			b.add_theme_stylebox_override(s, sb if s != "focus" else StyleBoxEmpty.new())
 		var bild := _bild(main.icon_tex(e.icon), 46)
 		bild.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 7)
@@ -501,7 +502,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		if lock != "" and lock != "MAX":
 			bild.modulate = Color(0.55, 0.5, 0.45, 0.8)
 		b.add_child(bild)
-		var l := _label(b, 16, INK)
+		var l := _label(b, 16, main.guistil.INK_KNOPF if an else INK)
 		l.text = "fertig" if lock == "MAX" else "%d/%d" % [int(e.stufe), int(e.max)]
 		_fett(l)
 		l.add_theme_constant_override("outline_size", 0)
@@ -553,7 +554,7 @@ func _karte(e: Dictionary, alle: Array) -> void:
 	n.add_theme_constant_override("outline_size", 0)
 	_fett(n, 500.0)
 	if str(e.get("effekt", "")) != "":
-		var tx := _label(t, 19, INK.lightened(0.12))
+		var tx := _label(t, 19, INK)
 		tx.text = e.effekt
 		tx.add_theme_constant_override("outline_size", 0)
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -628,7 +629,7 @@ func _karte(e: Dictionary, alle: Array) -> void:
 
 func _wert(parent: Node, titel: String, wert: String, neu: bool) -> Control:
 	var p := PanelContainer.new()
-	var sb := _rund(Color(0.82, 0.93, 0.68) if neu else Color(0.88, 0.8, 0.64), Color(0.3, 0.55, 0.16) if neu else Color(0.55, 0.4, 0.22), 12, 4 if neu else 3)
+	var sb := _rund(Color(0.13, 0.24, 0.08) if neu else Color(0.1, 0.06, 0.03), Color(0.45, 0.72, 0.25) if neu else RILLE, 12, 4 if neu else 3)
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
 	p.add_theme_stylebox_override("panel", sb)
@@ -653,7 +654,7 @@ func _wert(parent: Node, titel: String, wert: String, neu: bool) -> Control:
 func _preis(parent: Node, c: Array) -> void:
 	var p := PanelContainer.new()
 	var ok: bool = c[2]
-	var sb := _rund(Color(0.82, 0.93, 0.68) if ok else Color(0.97, 0.78, 0.68), Color(0.3, 0.55, 0.16) if ok else ROT, 12, 3)
+	var sb := _rund(Color(0.13, 0.24, 0.08) if ok else Color(0.3, 0.09, 0.05), Color(0.45, 0.72, 0.25) if ok else ROT.darkened(0.25), 12, 3)
 	sb.content_margin_right = 12
 	p.add_theme_stylebox_override("panel", sb)
 	parent.add_child(p)
@@ -662,7 +663,7 @@ func _preis(parent: Node, c: Array) -> void:
 	p.add_child(h)
 	if c[0] != null:
 		h.add_child(_bild(c[0], 32))
-	var l := _label(h, 25, GRUEN.darkened(0.15) if ok else ROT)
+	var l := _label(h, 25, GRUEN if ok else ROT)
 	l.text = c[1]
 	l.add_theme_constant_override("outline_size", 0)
 	_fett(l, 150.0)
@@ -684,25 +685,25 @@ func _perlen(c: Control, stufe: int, mx: int, cap: int, farbe: Color) -> void:
 		return
 	if mx > 12:  # viele Stufen: Balken mit Kerben
 		var w := 380.0
-		c.draw_rect(Rect2(0, 5, w, 16), Color(0.3, 0.2, 0.1, 0.3))
-		c.draw_rect(Rect2(0, 5, w * minf(1.0, float(cap) / mx), 16), Color(0.3, 0.2, 0.1, 0.25))
+		c.draw_rect(Rect2(0, 5, w, 16), Color(0.07, 0.04, 0.02))
+		c.draw_rect(Rect2(0, 5, w * minf(1.0, float(cap) / mx), 16), Color(0.36, 0.22, 0.12))
 		c.draw_rect(Rect2(0, 5, w * minf(1.0, float(stufe) / mx), 16), farbe.darkened(0.1))
 		if mx <= 40:
 			for i in range(1, mx):
-				c.draw_line(Vector2(w * i / mx, 5), Vector2(w * i / mx, 21), Color(0.25, 0.14, 0.06, 0.35), 1.0)
-		c.draw_rect(Rect2(0, 5, w, 16), Color(0.25, 0.14, 0.06), false, 2.5)
+				c.draw_line(Vector2(w * i / mx, 5), Vector2(w * i / mx, 21), Color(0.07, 0.04, 0.02, 0.6), 1.0)
+		c.draw_rect(Rect2(0, 5, w, 16), RILLE, false, 2.5)
 		c.draw_string(schrift_fett, Vector2(w + 12, 21), "%d / %d" % [stufe, mx], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
 		return
 	for i in mx:
 		var p := Vector2(12 + i * 28, 13)
 		if i < stufe:
-			c.draw_circle(p, 11.0, Color(0.22, 0.12, 0.05))
+			c.draw_circle(p, 11.0, Color(0.07, 0.04, 0.02))
 			c.draw_circle(p, 8.0, farbe)
 			c.draw_circle(p + Vector2(-2.5, -2.5), 2.5, Color(1, 1, 1, 0.8))
 		elif i < cap:
-			c.draw_arc(p, 9.5, 0, TAU, 20, Color(0.22, 0.12, 0.05), 3.0)
+			c.draw_arc(p, 9.5, 0, TAU, 20, Color(0.85, 0.66, 0.38), 3.0)
 		else:
-			c.draw_arc(p, 8.0, 0, TAU, 16, Color(0.3, 0.2, 0.1, 0.3), 2.0)
+			c.draw_arc(p, 8.0, 0, TAU, 16, Color(RILLE, 0.45), 2.0)
 	c.draw_string(schrift_fett, Vector2(8 + mx * 28 + 8, 20), "%d / %d" % [stufe, mx], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
 
 

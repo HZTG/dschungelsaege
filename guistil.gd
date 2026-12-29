@@ -2,17 +2,18 @@ extends Node
 ## Update 107 GUI-Stil-Runde (Adrian: "GUIs im Holz-Stil, aber hübscher, größer, mehr Formen rein").
 ## Gemeinsame Stil-Helfer für alle alten Overlay-Fenster (Vorbild: upgfenster.gd):
 ## Holzbrett mit Messing-Nieten und abgeschrägten Ecken, Medaillon-Kopf, Holz-Plakette als Titel,
-## Papier-Kacheln mit Kanten, Knöpfe mit Sockel, die sich beim Drücken sichtbar eindrücken.
+## dunkle Holz-Kacheln mit Kanten (bis Runde 217 helles Papier), Knöpfe mit Sockel, die sich beim Drücken sichtbar eindrücken.
 ## Dazu das neue Fabrik-Fenster (Produktionskette oben, eine Kachel pro Maschine).
 ## Low-poly-Look: Ecken sind abgeschrägt (corner_detail 1), Medaillons sind Achtecke.
 
 var main: Node
-const INK := Color(0.24, 0.14, 0.06)
+const INK := Color(1.0, 0.94, 0.8)            # Schrift auf den dunklen Kacheln. Auf hellem Grund (Honig, Medaillon): INK_KNOPF
 const DUNKEL := Color(0.13, 0.07, 0.03)
 const GOLD := Color(1.0, 0.8, 0.35)
 const CREME := Color(1.0, 0.95, 0.82)
-const GRUEN := Color(0.2, 0.5, 0.13)
-const ROT := Color(0.62, 0.22, 0.1)
+const GRUEN := Color(0.64, 0.92, 0.42)
+const ROT := Color(1.0, 0.66, 0.52)
+const KONTRAST := 4.5                         # so viel muss jede Schrift gegen ihren Grund haben
 const MUENZE := preload("res://ui/coin.png")
 const BREITE := 780.0          # alte Fenster werden breiter (Adrian: "größer")
 const BREITE_HANDY := 1080.0   # Update 207: am Handy quer war die halbe Breite leer, dafür musste man viel rollen
@@ -20,6 +21,8 @@ const KACHEL_BREIT := 320.0    # drei davon passen dann nebeneinander
 
 var theme: Theme
 var _brett: StyleBox
+var _farbig: RegEx
+const HOLZRAND := Color(0.6, 0.41, 0.2)       # Kante um Felder, Regler und Balken auf dunklem Holz
 const BLATT := preload("res://fensterblatt.gd")
 const LOOKS := preload("res://looks.gd")
 const HOLZ := preload("res://holzsb.gd")
@@ -71,7 +74,7 @@ func _umbauen() -> void:
 			var t: String = tr(m.overlay_title.text).strip_edges().left(1)
 			var f: Font = m.font_bold
 			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
-			kopf_med.draw_string(f, Vector2(48 - w * 0.5, 63), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, INK))
+			kopf_med.draw_string(f, Vector2(48 - w * 0.5, 63), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, INK_KNOPF))
 	head.add_child(kopf_med)
 	head.move_child(kopf_med, idx)
 	m.overlay_icon.reparent(kopf_med, false)
@@ -187,6 +190,7 @@ func _titel_einpassen() -> void:
 ## Nach jedem Füllen: macht aus allen Fenstern eine Familie. Keine Schrift unter 16, scharfe Schrift, Bilder auf Papier im Medaillon.
 func glaetten(n: Node, papier := false, glatt := -1) -> void:
 	if glatt < 0:
+		lesbar(n, grund(n))
 		var g: float = groesse() * main.get_window().content_scale_factor * 2.0
 		glatt = CanvasItem.TEXTURE_FILTER_PARENT_NODE if is_equal_approx(g, roundf(g)) else CanvasItem.TEXTURE_FILTER_LINEAR  # krumme Größe: Schrift weichzeichnen, sonst fransen die Buchstaben aus
 	for c in n.get_children():
@@ -194,7 +198,7 @@ func glaetten(n: Node, papier := false, glatt := -1) -> void:
 		if c is Label or c is RichTextLabel:
 			c.texture_filter = glatt
 		if c is Button and c.toggle_mode and c.button_pressed and c.theme_type_variation == "TabButton":
-			c.theme_type_variation = "OffenKnopf"  # offener Reiter: dunkle Schrift auf Papier ohne Rand
+			c.theme_type_variation = "OffenKnopf"  # offener Reiter: dunkle Schrift auf hellem Holz ohne Rand
 		if c is Label or c is Button or c is LineEdit:
 			if c.get_theme_font_size("font_size") < 16:
 				c.add_theme_font_size_override("font_size", 16)
@@ -205,6 +209,110 @@ func glaetten(n: Node, papier := false, glatt := -1) -> void:
 		elif c is TextureRect and p and not c.has_meta("med") and c.texture and c.texture.resource_path.begins_with("res://icons/") and c.custom_minimum_size.x >= 40.0 and c.custom_minimum_size.x <= 110.0:
 			_rahmen(c)
 		glaetten(c, p, glatt)
+
+
+## Schrift passend zu dem, worauf sie steht: auf dunklem Holz hell, auf hellem dunkel
+func lesbar(n: Node, unten: Color) -> void:
+	for c in n.get_children():
+		var u := _grund_mit(c, unten)
+		if c is Label:
+			var war: Color = c.get_theme_color("font_color")
+			var neu := passend(war, u)
+			if neu != war:
+				c.add_theme_color_override("font_color", neu)
+		elif c is RichTextLabel:
+			var war: Color = c.get_theme_color("default_color")
+			var neu := passend(war, u)
+			if neu != war:
+				c.add_theme_color_override("default_color", neu)
+			var t := bunt(c.text, u)
+			if t != c.text:
+				c.text = t
+		lesbar(c, u)
+
+
+## Dieselbe Farbe, nur so hell oder dunkel, dass man sie auf diesem Grund lesen kann
+static func passend(f: Color, unten: Color) -> Color:
+	if kontrast(unten.lerp(f, f.a), unten) >= KONTRAST:
+		return f
+	if kontrast(INK, unten) < kontrast(INK_KNOPF, unten):
+		return INK_KNOPF
+	var h := Color.from_hsv(f.h, f.s * 0.55, 0.98)
+	return h if kontrast(h, unten) >= KONTRAST else INK
+
+
+## Farbige Stellen im Text ([color=#...]) genauso
+func bunt(t: String, unten := kachel_farbe()) -> String:
+	if _farbig == null:
+		_farbig = RegEx.create_from_string("\\[color=(#[0-9a-fA-F]{6,8})\\]")
+	for m in _farbig.search_all(t):
+		var war := Color.html(m.get_string(1))
+		var neu := passend(war, unten)
+		if neu != war:
+			t = t.replace(m.get_string(), "[color=#%s]" % neu.to_html(false))
+	return t
+
+
+static func kontrast(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()
+	var y := b.srgb_to_linear().get_luminance()
+	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
+
+
+## Farbe hinter der Schrift eines Knotens, soweit sie aus unseren Kästen kommt
+func grund(n: Node) -> Color:
+	return _grund_mit(n, grund(n.get_parent())) if n is Control else LOOKS.LOOKS[look].plakette
+
+
+func _grund_mit(c: Node, unten: Color) -> Color:
+	var sb: StyleBox
+	if c is PanelContainer or c is Panel:
+		sb = c.get_theme_stylebox("panel")
+	elif c is Button and not c is CheckButton:
+		sb = c.get_theme_stylebox("disabled" if c.disabled else ("pressed" if c.button_pressed else "normal"))
+	elif c is Label or c is LineEdit:
+		sb = c.get_theme_stylebox("normal")
+	elif c is TextEdit:
+		sb = c.get_theme_stylebox("read_only")
+	elif c is ColorRect:
+		return unten.lerp(c.color, c.color.a)
+	if sb is StyleBoxFlat and sb.draw_center:
+		return unten.lerp(Color(sb.bg_color, 1.0), sb.bg_color.a)
+	if sb is StyleBox and sb.get_script() == HOLZ:
+		return Color(sb.farbe * HOLZ.TON[sb.teil], 1.0).clamp()
+	if sb is StyleBox and sb.get_script() == BLATT:
+		return LOOKS.LOOKS[look].brett
+	return unten
+
+
+## Prüfung: jede sichtbare Schrift unter n, die auf ihrem Grund schlecht zu lesen ist
+func schlecht_lesbar(n: Node) -> PackedStringArray:
+	var f := PackedStringArray()
+	for c in n.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree():
+			continue
+		var farben := []
+		if c is Label and c.text.strip_edges() != "":
+			farben = [c.get_theme_color("font_color")]
+		elif c is Button and c.text.strip_edges() != "":
+			farben = [c.get_theme_color("font_disabled_color" if c.disabled else ("font_pressed_color" if c.button_pressed else "font_color"))]
+		elif c is LineEdit:
+			farben = [c.get_theme_color("font_color")]
+		elif c is TextEdit:
+			farben = [c.get_theme_color("font_readonly_color")]
+		elif c is RichTextLabel and c.text != "":
+			farben = [c.get_theme_color("default_color")]
+			bunt("")
+			for m in _farbig.search_all(c.text):
+				farben.append(Color.html(m.get_string(1)))
+		if farben.is_empty():
+			continue
+		var u := grund(c)
+		for x: Color in farben:
+			var k := kontrast(u.lerp(Color(x, 1.0), x.a), u)
+			if k < KONTRAST:
+				f.append("%.1f '%s'" % [k, str(c.text).replace("\n", " ").left(28)])
+	return f
 
 
 ## Ein Hauptknopf je Fenster: gibt es genau eine Sache zu tun und nichts zu kaufen, ist ihr Knopf aus Honig (Pfeile zählen nicht). Sonst setzt ihn das Fenster selbst (LosKnopf)
@@ -282,11 +390,19 @@ func schild(bg: Color, rand: Color, radius: int, breite: int) -> StyleBoxFlat:
 	return sb
 
 
-## Papier-Kachel (ersetzt die flache Karte): Kanten, Tinten-Rand, dicker Rand unten wie ein Stapel
+## Farbe der Kacheln: das dunkle Holz des Looks, noch tiefer als das Brett dahinter. Gold = gewählt oder fertig, grau = geht nicht
+func kachel_farbe(style := "card") -> Color:
+	var c := Color(LOOKS.LOOKS[look].plakette * 0.8, 1.0)
+	return {"card_off": c.lerp(Color(0.2, 0.19, 0.18), 0.6), "card_max": c.lerp(Color(0.56, 0.38, 0.1), 0.48)}.get(style, c)
+
+
+## Kachel aus dunklem Holz, in das Brett eingelassen, mit feiner heller Kante (Adrian: "das Helle im Menü gefällt mir nicht")
 func kachel_sb(style := "card") -> StyleBox:
 	var sb: StyleBox = HOLZ.new()
 	sb.teil = "papier"
-	sb.farbe = {"card_off": Color(0.8, 0.76, 0.69), "card_max": Color(1.04, 0.91, 0.55)}.get(style, Color(0.995, 0.945, 0.815))
+	sb.farbe = kachel_farbe(style)
+	sb.rahmen = Color(LOOKS.LOOKS[look].rand, 0.75 if style == "card_max" else 0.28)
+	sb.rahmen_breit = 2.0
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
 	sb.content_margin_top = 12
@@ -329,7 +445,7 @@ func stil_theme() -> Theme:
 		sb.content_margin_bottom = 15 if main.mobile else 9
 		return sb
 	# Update 213: Rangordnung in allen Fenstern. Honig = der eine Knopf, um den es geht. Grün = bezahlbar oder gewählt.
-	# Nussbraun = alles andere. Dunkel = Nebensache. Grau und ohne Sockel = geht gerade nicht. Papier = die offene Seite
+	# Nussbraun = alles andere. Dunkel = Nebensache. Grau und ohne Sockel = geht gerade nicht. Helles Holz = die offene Seite
 	const HELL := Color(1, 0.95, 0.8)
 	for x in [["Button", "ruhig", HELL], ["SmallButton", "ruhig", HELL], ["LosKnopf", "haupt", INK_KNOPF], ["KaufKnopf", "gruen", INK_KNOPF], ["AnKnopf", "gruen", INK_KNOPF],
 			["AusKnopf", "aus", HELL], ["GhostButton", "neben", HELL], ["TabButton", "neben", HELL], ["OffenKnopf", "papier", INK_KNOPF]]:
@@ -347,7 +463,7 @@ func stil_theme() -> Theme:
 		th.set_font("font", typ, main.font_bold)
 	th.set_font_size("font_size", "Button", 20)
 	th.set_font_size("font_size", "SmallButton", 17)
-	for z in ["pressed", "hover_pressed"]:  # der offene Reiter ist aus dem Papier der Seite darunter
+	for z in ["pressed", "hover_pressed"]:  # der offene Reiter leuchtet
 		th.set_stylebox(z, "TabButton", _knopf_sb("papier", z))
 		th.set_color("font_%s_color" % z, "TabButton", INK_KNOPF)
 	# Schließen: eine Baumscheibe
@@ -368,18 +484,18 @@ func stil_theme() -> Theme:
 			th.set_stylebox(z, typ, StyleBoxEmpty.new())
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			th.set_color(c, typ, Color(1, 0.95, 0.85))
-	# Regler: dicke Holzrinne, goldener Griff-Streifen links; Auswahl-Listen: helles Papier statt Knopf-Gold
-	var rinne := func(bg: Color) -> StyleBoxFlat:
+	# Regler: dicke Holzrinne, goldener Griff-Streifen links; Auswahl-Listen: dunkles Holz mit goldenem Pfeil
+	var rinne := func(bg: Color, rand := Color(0.25, 0.14, 0.06)) -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = bg
-		sb.border_color = Color(0.25, 0.14, 0.06)
+		sb.border_color = rand
 		sb.set_border_width_all(2)
 		sb.set_corner_radius_all(5)
 		sb.corner_detail = 1
 		sb.content_margin_top = 6
 		sb.content_margin_bottom = 6
 		return sb
-	th.set_stylebox("slider", "HSlider", rinne.call(Color(0.62, 0.5, 0.36)))
+	th.set_stylebox("slider", "HSlider", rinne.call(Color(0.07, 0.04, 0.02), HOLZRAND))
 	th.set_stylebox("grabber_area", "HSlider", rinne.call(Color(0.95, 0.68, 0.22)))
 	th.set_stylebox("grabber_area_highlight", "HSlider", rinne.call(Color(1.0, 0.78, 0.35)))
 	# Rollbalken: breit und golden, damit man sieht, dass es unten weitergeht
@@ -393,11 +509,11 @@ func stil_theme() -> Theme:
 		_knoepfe.append([gb, "haupt", "normal" if z == "grabber" else "hover"])
 		th.set_stylebox(z, "VScrollBar", gb)
 	for s in ["normal", "hover", "pressed", "hover_pressed"]:
-		var ob: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88) if s == "normal" else Color(1.0, 0.9, 0.62), Color(0.36, 0.22, 0.1), 5)
+		var ob: StyleBoxFlat = knopf.call(Color(0.33, 0.2, 0.1) if s == "normal" else Color(0.43, 0.27, 0.13), HOLZRAND, 5)
 		ob.content_margin_right = 40
 		th.set_stylebox(s, "OptionButton", ob)
 	# Runde 211: Pfeil, Griff und aufgeklappte Liste waren fast unsichtbar oder blieben im grauen Godot-Aussehen
-	th.set_icon("arrow", "OptionButton", _malen(Vector2i(24, 16), func(q: Vector2) -> float: return (1.0 - absf(q.x * 2.0 - 1.0) - q.y) * 9.0, INK, INK))
+	th.set_icon("arrow", "OptionButton", _malen(Vector2i(24, 16), func(q: Vector2) -> float: return (1.0 - absf(q.x * 2.0 - 1.0) - q.y) * 9.0, GOLD, GOLD))
 	th.set_constant("arrow_margin", "OptionButton", 14)
 	var scheibe: Image = HOLZ.BILD.get_image()  # der Griff ist eine kleine Baumscheibe
 	if scheibe.is_compressed():
@@ -408,13 +524,13 @@ func stil_theme() -> Theme:
 	for s in ["grabber", "grabber_highlight"]:
 		th.set_icon(s, "HSlider", griff)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		th.set_color(c, "OptionButton", INK_KNOPF)
+		th.set_color(c, "OptionButton", INK)
 	th.set_constant("outline_size", "OptionButton", 0)
-	var liste: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88), Color(0.36, 0.22, 0.1), 3)
+	var liste: StyleBoxFlat = knopf.call(Color(0.2, 0.115, 0.055), HOLZRAND, 3)
 	liste.set_content_margin_all(8)
 	th.set_stylebox("panel", "PopupMenu", liste)
 	var drauf := StyleBoxFlat.new()
-	drauf.bg_color = Color(1.0, 0.82, 0.42)
+	drauf.bg_color = Color(0.5, 0.31, 0.12)
 	drauf.set_corner_radius_all(6)
 	th.set_stylebox("hover", "PopupMenu", drauf)
 	for c in ["font_color", "font_hover_color"]:
@@ -456,20 +572,21 @@ func anmalen(b: Button, farbe: Color, rand := 18.0) -> void:
 		_dunkle_schrift(b)
 
 
-## Knopf aus Papier (Karten zum Anklicken): rand = farbige Linie, wenn er gewählt oder besonders ist
+## Kachel als Knopf (Karten zum Anklicken): rand = farbige Linie, wenn er gewählt oder besonders ist
 func papier_knopf(b: Button, style := "card", rand := Color(0, 0, 0, 0), dick := 4.0) -> void:
 	var sb := kachel_sb(style)
-	sb.rahmen = rand
-	sb.rahmen_breit = dick
+	if rand.a > 0.0:
+		sb.rahmen = rand
+		sb.rahmen_breit = dick
 	sb.set_content_margin_all(10)
 	for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		b.add_theme_stylebox_override(z, sb)
-	_dunkle_schrift(b)
+	_dunkle_schrift(b, INK)
 
 
-func _dunkle_schrift(b: Button) -> void:
+func _dunkle_schrift(b: Button, farbe := INK_KNOPF) -> void:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
-		b.add_theme_color_override(c, INK_KNOPF)
+		b.add_theme_color_override(c, farbe)
 	b.add_theme_constant_override("outline_size", 0)
 
 
@@ -503,7 +620,7 @@ func _faerben() -> void:
 		_plakette.bg_color = l.plakette
 		_plakette.border_color = l.rand
 	for k in _knoepfe:
-		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": Color(l.ruhig * 0.6, 1.0), "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": Color(1.14, 1.04, 0.84)}[k[1]]
+		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": Color(l.ruhig * 0.6, 1.0), "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": (l.ruhig as Color).lerp(l.knopf, 0.6) * 1.1}[k[1]]
 		k[0].farbe = Color(0.5, 0.45, 0.4) if k[2] == "disabled" else _hell(c, k[2] if k[1] != "papier" else "normal")
 
 
@@ -543,6 +660,17 @@ func selbsttest() -> String:
 	kasten.free()
 	if not (eins and zwei and schrift):
 		return "Hauptknopf %s %s, Schrift %s" % [eins, zwei, schrift]
+	for i in LOOKS.LOOKS.size():  # Runde 218: in jedem Look steht helle Schrift auf dunklen Kacheln
+		look = i
+		for s in ["card", "card_off", "card_max"]:
+			var u := kachel_farbe(s)
+			for f in [INK, GRUEN, ROT, passend(Color.html("6b4a1e"), u), passend(Color.html("2f7a1f"), u), passend(Color.html("9a3b1e"), u)]:
+				if u.get_luminance() > 0.35 or kontrast(f, u) < KONTRAST:
+					look = war
+					return "Look %d %s: Schrift %s auf %s nur %.1f" % [i, s, f, u, kontrast(f, u)]
+	look = war
+	if passend(INK, Color(0.98, 0.76, 0.3)) != INK_KNOPF or bunt("[color=#2f7a1f]a[/color]") == "[color=#2f7a1f]a[/color]":
+		return "Schrift passt sich dem Grund nicht an"
 	for lang in [70.0, 130.0, 333.0, 1080.0]:  # das Brett deckt jede Größe ohne Lücke
 		var bis := 0.0
 		for t in BLATT.teile(lang, minf(0.5, lang / 160.0)):
@@ -608,7 +736,7 @@ func medaillon(icon: String, farbe := GOLD, gr := 72, stufe := -1) -> Control:
 			var t := str(stufe)
 			var f: Font = schrift_fett if schrift_fett else main.font_bold
 			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			b.draw_string(f, Vector2(15 - w * 0.5, 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CREME if stufe == 0 else INK))
+			b.draw_string(f, Vector2(15 - w * 0.5, 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CREME if stufe == 0 else INK_KNOPF))
 		m.add_child(b)
 	return m
 
@@ -708,7 +836,7 @@ func reicht(c: Dictionary) -> bool:
 	return true
 
 
-## Fließtext auf Papier
+## Fließtext auf einer Kachel
 func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 	var tx := RichTextLabel.new()
 	tx.bbcode_enabled = true
@@ -720,7 +848,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 	tx.add_theme_color_override("default_color", INK)
 	tx.add_theme_font_size_override("normal_font_size", gr)
 	tx.add_theme_font_size_override("bold_font_size", gr + 1)
-	tx.text = text
+	tx.text = bunt(text)
 	parent.add_child(tx)
 	return tx
 
@@ -830,10 +958,10 @@ func balken(parent: Node, wert: float, voll: float, text := "", farbe := Color(0
 	b.custom_minimum_size = Vector2(120, 18)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for s in [["background", Color(0.3, 0.2, 0.1, 0.45)], ["fill", farbe]]:
+	for s in [["background", Color(0.07, 0.04, 0.02)], ["fill", farbe]]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = s[1]
-		sb.border_color = Color(0.25, 0.14, 0.06)
+		sb.border_color = HOLZRAND
 		sb.set_border_width_all(2)
 		sb.set_corner_radius_all(5)
 		sb.corner_detail = 1
@@ -976,7 +1104,7 @@ func _kette(body: Node, buf: Dictionary) -> void:
 			pf.custom_minimum_size = Vector2(30, 60)
 			pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			pf.draw.connect(func():
-				pf.draw_colored_polygon(PackedVector2Array([Vector2(4, 22), Vector2(16, 22), Vector2(16, 14), Vector2(28, 30), Vector2(16, 46), Vector2(16, 38), Vector2(4, 38)]), Color(0.36, 0.22, 0.1)))
+				pf.draw_colored_polygon(PackedVector2Array([Vector2(4, 22), Vector2(16, 22), Vector2(16, 14), Vector2(28, 30), Vector2(16, 46), Vector2(16, 38), Vector2(4, 38)]), GOLD))
 			h.add_child(pf)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 0)

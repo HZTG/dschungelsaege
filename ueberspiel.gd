@@ -33,10 +33,10 @@ static func fuellen(main: Node, body: Node) -> void:
 		t.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		t.custom_minimum_size = Vector2(0, 260 if main.mobile else 420)
 		t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		t.add_theme_font_size_override("font_size", 15)
+		t.add_theme_font_size_override("font_size", 16)
 		t.add_theme_color_override("font_readonly_color", g.INK)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 0.98, 0.9)
+		sb.bg_color = Color(0.07, 0.04, 0.02)
 		sb.set_content_margin_all(10)
 		for k in ["normal", "read_only", "focus"]:
 			t.add_theme_stylebox_override(k, sb)
