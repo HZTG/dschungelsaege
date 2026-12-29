@@ -572,11 +572,13 @@ func _test() -> void:
 	start()
 	gut.call("läuft, Zeiger gefangen", an and main.steuert())
 	var t0 := Time.get_ticks_msec()
+	var erst_ms := 0
 	while an and Time.get_ticks_msec() - t0 < 60000:
 		await get_tree().process_frame
 		if not an or ab == 0 or weiter_ms > 0:
 			continue
-		var weg := -_hin() / (JE_PUNKT * PASST) * NORMAL
+		var weg := -_hin() / (JE_PUNKT * (PASST if erst_ms != ziel_ms else tempo)) * NORMAL   # nur der erste Schwung ist blind
+		erst_ms = ziel_ms
 		if _hin().length() < 0.05:
 			_klick()
 			await _warte(0.1)
