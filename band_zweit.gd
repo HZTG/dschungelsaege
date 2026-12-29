@@ -189,6 +189,7 @@ func _host() -> void:
 	await _wunsch(g)
 	await _entdeckungen(g)
 	await _instrument(g)
+	await _frage(g)
 	await _orte(g)
 	await _stempel(g)
 	await _rekord(g)
@@ -266,12 +267,31 @@ func _leute(g: int) -> void:
 
 
 func _instrument(g: int) -> void:
-	for w in [15, 104]:
+	for w in [15, 104, 17]:
 		await _soll(g, "instrument", [w])
 		_pruef(fk.bandheld.wer.get(g, [0])[0] == w, "Mia spielt %s" % fk.bandheld.instrumente()[w][0])
 		await _soll(g, "spielen")
 		await _soll(g, "leg hin")
 		_pruef(not fk.bandheld.wer.has(g), "Mia legt es wieder hin")
+
+
+## Runde 216 Frage und Antwort: Mia spielt dem Affen drei Runden nach, dann steigt der Gastgeber ein und es geht reihum
+func _frage(g: int) -> void:
+	var fr: Node = fk.bandmehr.frage
+	main.stop_song.rpc()
+	await _soll(g, "frage", [3])
+	_pruef(fr.an and int(fr.d.runde) == 3 and int(fr.d.ban) == fr.BANANEN, "Mia hat drei Runden nachgespielt %s" % [fr.d])
+	main.local_player.global_position = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
+	_pruef(fk.bandheld.platz_geben(1, 0, 0, -1, false) and not (main.juke.playing and not main.juke.auto), "der Gastgeber steigt ein, und kein Lied fängt an")
+	var vor := func(): return fr.d.get("ph", "") == "vor" and int(fr.d.wer) == 1
+	await _bis("der Gastgeber darf vorspielen", vor, 60.0)
+	for i in int(fr.d.get("n", 0)):
+		fr.gespielt(1, [2, 0, 3, 1][i % 4])
+	await _soll(g, "nachspielen")
+	_pruef(int(fr.d.get("runde", 0)) >= 4, "Mia hat dem Gastgeber nachgespielt %s" % [fr.d])
+	fk.bandheld.weg(1)
+	await _soll(g, "leg hin")
+	await _bis("ohne Spieler hört es auf", func(): return not fr.an)
 
 
 ## Mia geht allein zu allen neuen Orten, der Gastgeber bleibt im Camp
@@ -632,6 +652,30 @@ func _g_instrument() -> void:
 	_pruef(fk.bandheld.instrumente().has(dat[0]), "Instrument %d steht zur Wahl" % dat[0])
 	fk.bandheld.req_platz.rpc_id(1, dat[0], 0, -1, false)
 	await _bis("hat das Instrument", func(): return fk.bandheld.wer.get(main._my_id(), [0])[0] == dat[0])
+
+
+## Hört dem Affen zu und spielt dasselbe
+func _g_frage() -> void:
+	var fr: Node = fk.bandmehr.frage
+	await _hin(main.dorf.spot_pos() + Vector3(0, 0.3, 0), fk.konzert.bogen() + Vector3(0, 1.5, 0))
+	fr.gehoert = []
+	fr.req_start.rpc_id(1)
+	await _bis("Frage und Antwort läuft", func(): return fr.an)
+	for r in int(dat[0]):
+		await _g_nachspielen()
+		await _bis("Runde %d zählt" % (r + 1), func(): return int(fr.d.get("runde", 0)) == r + 1)
+	await _foto("frage")
+
+
+func _g_nachspielen() -> void:
+	var fr: Node = fk.bandmehr.frage
+	await _bis("ist mit Nachspielen dran", func(): return fr.d.get("ph", "") == "nach" and int(fr.d.wer) == main._my_id(), 40.0)
+	var l: Array = fr.gehoert.duplicate()
+	_pruef(l.size() == int(fr.d.get("n", 0)), "hat alle Töne gehört: %d" % l.size())
+	for s in l:
+		fr.druck(s)
+		await _warte(0.15)
+	await _warte(0.4)
 
 
 func _g_spielen() -> void:

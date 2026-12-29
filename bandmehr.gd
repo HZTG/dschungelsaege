@@ -56,6 +56,10 @@ func _ready() -> void:
 		add_child(n)
 
 
+func fuer_neue(id: int) -> void:
+	frage.fuer_neue(id)
+
+
 func daten() -> Dictionary:
 	return {"chor": {}, "regen": 0, "film": {}, "frage": {}}.merged(main.prog.get("bandmehr", {}), true).duplicate(true)
 

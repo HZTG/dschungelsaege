@@ -22,6 +22,7 @@ var i := 0
 var t := 0.0
 var allein := true
 var ph_alt := ""
+var gehoert: Array = []         # die Töne dieser Runde, wie sie hier angekommen sind (Prüfung zu zweit)
 
 
 func _spieler() -> Array:
@@ -215,6 +216,8 @@ func stand(neu: Dictionary) -> void:
 			ba.fertig = true
 			ba.n.leeren()
 	an = not neu.is_empty()
+	if neu.get("ph", "") in ["affe", "vor"] and int(neu.k) == 0:
+		gehoert = []
 	ph_alt = neu.get("ph", "")
 	if headless() or not an or not fk.bandheld.spiele or alt == neu.ph:
 		return
@@ -241,6 +244,7 @@ func headless() -> bool:
 ## p spielt diese Saite, 0 = der Affe. Sein eigener Druck klingt schon vorher (druck)
 @rpc("authority", "call_local", "reliable")
 func klang(p: int, s: int) -> void:
+	gehoert.append(s)
 	if headless() or not fk.bandheld.spiele or p == main._my_id():
 		return
 	var b: Node = fk.bandheld
