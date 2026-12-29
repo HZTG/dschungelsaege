@@ -6,19 +6,21 @@ extends "res://campwesen.gd"
 ## - Kerbentag (Update 216): die weiche Stelle springt immer von unten nach oben. Triffst du beide nacheinander, fliegt ein Keil aus dem Baum.
 ##   Zusammen KEILE am Tag, dann gibt es ein kleines Fest, und wer die meisten hat, ist Kerben-König.
 ## - Runde 216: Riesenkopf-Tag, Stummfilm-Tag und Musical-Tag (sonderschau.gd zeigt sie). Abschalten: Einstellungen > Komfort. Schaltet der Gastgeber ab, würfelt niemand mehr.
-## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kerbe" / "kopf" / "stumm" / "musical", n: Keile heute, wer: {Name: Keile}, vor: letzter gewürfelter Tag, wahl: 1 = ausgesucht, morgen: bestellt (tagwahl.gd)}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
+## - Runde 219: Alles-redet-Tag (redetag.gd), Erzähler-Tag (erzaehler.gd) und Verkehrter Tag (verkehrt.gd).
+## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kerbe" / "kopf" / "stumm" / "musical" / "redet" / "luege" / "gross", n: Keile heute, wer: {Name: Keile}, vor: letzter gewürfelter Tag, wahl: 1 = ausgesucht, morgen: bestellt (tagwahl.gd)}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
 
 const AB_ZONE := 3
 const AB_TAG := 4
 const PAUSE := 5                 # so viele Tage bleibt es danach mindestens normal
-const MOND := 0.12
+const MOND := 0.085
 const RUECK := 0.025             # Wunsch: "Ganz selten"
-const KERBE := 0.12
+const KERBE := 0.085
 const KEILE := 30
 const KEIL_K := 0.1              # so viel vom Baum nimmt ein Keil mit
-const KOPF := 0.08
-const STUMM := 0.06
-const MUSICAL := 0.07
+const KOPF := 0.06
+const STUMM := 0.05
+const MUSICAL := 0.055
+const NEU219 := 0.045            # Runde 219: je "redet", "luege" und "gross". Zusammen kommen verrückte Tage so oft wie vorher
 const HOCH := 3.0
 const LEICHT := 0.5              # Schwerkraft im Mondsprung
 const DECKE := 6.0               # Zäune und Tore sind 7 m hoch, darüber springt niemand
@@ -32,7 +34,13 @@ const LEICHTES := ["Huch! Mein Hammer ist gerade weggeflogen.", "Ich wiege heute
 const KOEPFE := ["Mein Kopf ist heute so schwer. Das müssen die vielen Gedanken sein.", "Ich passe nicht mehr durch die Tür!", "Du hast da was im Gesicht. Viel Gesicht.", "Mein Hut ist heute eher ein Knopf.", "Bitte nicht nicken. Sonst falle ich um."]
 const GESANG := ["Guten Morgen, guten Morgen, heute sing ich ohne Sorgen!", "Holz, Holz, Holz! Darauf bin ich stolz!", "La la la! Und wieder da!", "Ich wollte nur kurz reden, jetzt sing ich für jeden!", "Was kostet das Brett? Das Singen macht es wett!"]
 const STILL := ["(macht den Mund auf und zu)", "Ach! Wenn uns nur jemand hören könnte!", "(zeigt aufgeregt auf einen Baum)", "Fünf Bretter, bitte! Und eine Torte ins Gesicht!"]
-const ANSAGE := {"kerbe": "Heute ist Kerbentag! Triff die weiche Stelle unten und dann oben, dann fliegt ein Keil heraus. Schafft ihr zusammen dreißig?", "mond": "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!", "rueck": "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.",
+const DINGREDE := ["Meine Tür hat mich heute beleidigt. Und sie hat recht.", "Sprich leise. Der Stuhl hört mit.", "Ich habe mich mit einem Eimer gestritten. Er hat gewonnen.", "Meine Kiste erzählt allen, was in ihr liegt. Peinlich."]
+const GEDRUCKT := ["Das habe ich nie gesagt! Das hat die Schrift erfunden!", "Laut der Schrift bin ich heute ein Pferd. Wieher.", "Glaub kein Wort. Auch nicht dieses.", "Da steht, ich hätte geheiratet. Weiß jemand, wen?"]
+const VERKEHRT := ["Hast du das Huhn gesehen? Es hat MICH gefüttert.", "Ich habe einen Riesenbaum in der Tasche. Er piekst.", "Früher war mehr Baum. Und weniger Huhn.", "Bitte nicht auf die Riesenbäume treten."]
+const ANSAGE := {"redet": "Heute ist Alles-redet-Tag! Kisten, Türen und Bäume haben etwas zu sagen. Eure Äxte auch, und die sind nicht zufrieden.",
+	"luege": "Heute ist Erzähler-Tag! Eine Schrift erzählt alles, was ihr tut. Und sie lügt. Der Erzähler sitzt im Camp an seinem Pult.",
+	"gross": "Heute ist Verkehrter Tag! Das Huhn ist riesig, und die Riesenbäume passen in eure Hand. Pflückt euch einen!",
+	"kerbe": "Heute ist Kerbentag! Triff die weiche Stelle unten und dann oben, dann fliegt ein Keil heraus. Schafft ihr zusammen dreißig?", "mond": "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!", "rueck": "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.",
 	"kopf": "Heute ist Riesenkopf-Tag! Alle haben viel zu große Köpfe. Morgen passt der Hut wieder.", "stumm": "Heute ist Stummfilm-Tag! Alles ist schwarz-weiß, und das Klavier spielt dazu.", "musical": "Heute ist Musical-Tag! Alle singen, statt zu reden. Dreimal am Tag singt das ganze Camp."}
 
 var schau: CanvasLayer
@@ -99,7 +107,7 @@ static func wuerfeln(zufall: float, her: int) -> String:
 		return ""
 	if zufall < RUECK:
 		return "rueck"
-	for e in [["mond", MOND], ["kerbe", KERBE], ["kopf", KOPF], ["stumm", STUMM], ["musical", MUSICAL]]:
+	for e in [["mond", MOND], ["kerbe", KERBE], ["kopf", KOPF], ["stumm", STUMM], ["musical", MUSICAL], ["redet", NEU219], ["luege", NEU219], ["gross", NEU219]]:
 		zufall -= e[1]
 		if zufall < RUECK:
 			return e[0]
@@ -123,6 +131,8 @@ func kerb_hoehe(normal: float, h: float) -> float:
 
 ## player.gd, nach jedem eigenen Hieb an einem Baum
 func kerb_hieb(idx: int, crit: bool, pos: Vector3) -> void:
+	if an == "redet":
+		fk.redetag.hieb(crit)
 	if an != "kerbe":
 		return
 	if idx != keil_baum:
@@ -338,15 +348,15 @@ func haltung(p: Node3D, moved: float, delta: float) -> void:
 
 ## Was die Leute heute statt ihrer üblichen Sätze sagen ([] = alles normal)
 func saetze() -> Array:
-	return {"rueck": HALLO, "mond": LEICHTES, "kopf": KOEPFE, "musical": GESANG, "stumm": STILL}.get(an, [])
+	return {"rueck": HALLO, "mond": LEICHTES, "kopf": KOEPFE, "musical": GESANG, "stumm": STILL, "redet": DINGREDE, "luege": GEDRUCKT, "gross": VERKEHRT}.get(an, [])
 
 
 func selbsttest() -> Array:
 	var f := []
-	var z := {"": 0, "mond": 0, "rueck": 0, "kerbe": 0, "kopf": 0, "stumm": 0, "musical": 0}
+	var z := {"": 0, "mond": 0, "rueck": 0, "kerbe": 0, "kopf": 0, "stumm": 0, "musical": 0, "redet": 0, "luege": 0, "gross": 0}
 	for i in 1000:
 		z[wuerfeln(i / 1000.0, 9)] += 1
-	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or z.kerbe < 100 or [z.kopf, z.stumm, z.musical].min() < 40 or z[""] < 500 or wuerfeln(0.0, 2) != "":
+	if z.rueck < 10 or z.rueck > 40 or z.mond < 70 or z.mond > 200 or z.kerbe < 70 or [z.kopf, z.stumm, z.musical, z.redet, z.luege, z.gross].min() < 40 or z[""] < 500 or wuerfeln(0.0, 2) != "":
 		f.append("sondertag würfelt %s" % z)
 	var merk := [an, oben, main.prog.get("sondertag"), main.money, main.inv.duplicate(true), main.local_player.global_position]
 	an = "kerbe"

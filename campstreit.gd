@@ -39,6 +39,7 @@ var ding: Node3D
 var satz_i := -1
 var phase := ""
 var feier_ms := -100000
+var gefragt := -1                # an diesem Tag hat man schon den Schiedsrichter gemacht
 
 
 func tag() -> int:
@@ -221,6 +222,13 @@ func _spiel(s: float, delta: float) -> void:
 		f.wolke.position.y = 2.35 + sin(t * 2.0 + i) * 0.05
 		ziel[i] = p
 	_ding(s, ph, t, delta)
+	if ph == "ziehen" and gefragt != tag() and s > ZIEHEN + 8.0 and fk.nah(paar[0].n, 6.0) and not fk.antwort.offen() and fk.gerede.rest <= 0.0:
+		gefragt = tag()   # Runde 219: sie wollen wissen, wer recht hat
+		fk.antwort.stellen("_streit" if posmod(tag(), 2) == 0 else "_streit2", paar[0].n, 2.6)
+	if gefragt == tag() and (fk.antwort.wartet() or fk.antwort.offen()) and fk.antwort.g.get("wer") == paar[0].n:
+		for f in paar:
+			f.blase.visible = false
+		return
 	_reden(s, ph)
 
 

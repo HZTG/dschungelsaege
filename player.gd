@@ -549,6 +549,8 @@ const KAM_BODEN := 0.55
 func _fahrt_weit() -> float:
 	if main.laster and main.laster.platz_von(peer_id) >= 0:
 		return 2.2
+	if main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0:   # Runde 219
+		return 1.8
 	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
 		return 1.5
 	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
@@ -936,7 +938,7 @@ func schlaeft() -> bool:
 
 ## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
 func _faehrt_mit() -> bool:
-	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
 
 
 ## Auf Floß, Lore, Laster und unter Wasser steckt die Axt weg
@@ -987,10 +989,11 @@ func _update_visuals(delta: float) -> void:
 	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
 		shown_sammel = sid
 		if sid >= 0:
-			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
+			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid, player_name))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
 			stufen_zier(tier)
+		main.beute.verrueckt.x217.halten(self)  # Runde 217: Funken an der Wunderkerze
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible
@@ -1028,7 +1031,7 @@ func _update_visuals(delta: float) -> void:
 	var faehrt := _faehrt_mit()
 	if faehrt:
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
-	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0 or main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 	bew.vor(delta, faehrt or bank)
 	var ride_y := grund_y() + (sitz_y if bank else 0.0) - sink
 	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
@@ -1318,6 +1321,8 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.funktionen and main.funktionen.sofa.faehrt_mich(self, delta):  # Runde 219: sitzt auf dem fahrenden Sofa
+		return
 	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
 		return
 	if main.funktionen and main.funktionen.bandtour.faehrt_mich(self, delta):  # Update 172: hinten auf dem Bandwagen
@@ -1374,7 +1379,10 @@ func _local_move(delta: float) -> void:
 		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
 	var boden := is_on_floor()
 	var soll := Vector2(dir.x, dir.z) * speed
-	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	if main.funktionen and main.funktionen.eis and not riding and main.funktionen.eis.auf_eis(global_position):   # Runde 217: glatt
+		lauf = main.funktionen.eis.gleiten(lauf, soll, delta)
+	else:
+		lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
 	velocity.x = lauf.x + push.x
 	velocity.z = lauf.y + push.z
 	boden_t = KANTE_S if boden else boden_t - delta
@@ -1412,7 +1420,7 @@ func _local_move(delta: float) -> void:
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
 			velocity.x = velocity.x * 0.5 + fwd.x * GLIDE_SPEED * 0.5
 			velocity.z = velocity.z * 0.5 + fwd.z * GLIDE_SPEED * 0.5
-	if is_local() and Input.is_action_pressed("jump") and _playing() and main.werkstatt and main.werkstatt.at_ladder(global_position):
+	if is_local() and Input.is_action_pressed("jump") and _playing() and main.werkstatt and (main.werkstatt.at_ladder(global_position) or main.funktionen.quatschplatz.leiter_da(global_position)):  # auch die unsichtbare Leiter (Runde 219)
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
@@ -1547,7 +1555,7 @@ func _axt_frei() -> bool:
 	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 
 
-const HACKBAR := ["hoehle_id", "tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id", "zerhau_id"]
+const HACKBAR := ["hoehle_id", "tree_index", "special_id", "monkey_index", "forst_id", "insel_id", "herz_id", "ore_id", "stein_id", "erz6_id", "skel_id", "zerhau_id", "riese_id"]
 const MAGNET := [Vector2(0, -0.1), Vector2(-0.06, 0), Vector2(0.06, 0), Vector2(0, 0.1), Vector2(-0.12, 0), Vector2(0.12, 0)]  # Bogenmaß
 
 
@@ -1598,7 +1606,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("hoehle_id") or c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id") or c0.has_meta("zerhau_id") and _in_reichweite(hit))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("hoehle_id") or c0.has_meta("riese_id") or c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id") or c0.has_meta("zerhau_id") and _in_reichweite(hit))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1632,6 +1640,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("hoehle_id"):  # Update 218: Bäume an der Decke der Kopfüber-Höhle
 		key = "k%d" % c.get_meta("hoehle_id")
 		info = main.funktionen.kopfhoehle.info(c.get_meta("hoehle_id"))
+	elif c.has_meta("riese_id"):  # Runde 217: Wander-Riese
+		key = "w0"
+		info = main.funktionen.riesen217.info(0)
 	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
 		key = "h%d" % c.get_meta("herz_id")
 		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
@@ -1743,6 +1754,8 @@ func _local_chop(delta: float) -> void:
 			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		elif key.begins_with("k"):
 			main.funktionen.kopfhoehle.req_hack.rpc_id(1, int(key.substr(1)))
+		elif key.begins_with("w"):
+			main.funktionen.riesen217.req_hack.rpc_id(1, crit)
 		elif key.begins_with("h"):
 			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:

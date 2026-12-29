@@ -14,7 +14,7 @@ const ZIER_TEIL := Vector2(224, 88)   # Punkte je Zierstück, zwei nebeneinander
 ## Welches geschnitzte Zeichen oben auf dem Fenster sitzt. Alles andere hat das Blatt
 const ZEICHEN := {
 	"axt": ["schmiede", "aexte", "beute", "schnitzen", "hacke", "upgbaum", "zwerge", "mine", "bruni"],
-	"note": ["fritz", "fk_Musikanten", "fk_Gitarre", "fk_BandHeld", "fk_CampMusik", "fk_Karaoke", "fk_Konzert", "fk_BandSuche", "fk_Bandwagen", "fk_BandWahl", "fk_StrassenMusik", "fk_VogelBand", "fk_InselKonzert", "fk_Klangwerkstatt", "fk_GoldPlatten", "fk_Duell"],
+	"note": ["fritz", "fk_Musikanten", "fk_Gitarre", "fk_BandHeld", "fk_CampMusik", "fk_Karaoke", "fk_Konzert", "fk_BandSuche", "fk_Bandwagen", "fk_BandWahl", "fk_StrassenMusik", "fk_VogelBand", "fk_InselKonzert", "fk_Klangwerkstatt", "fk_GoldPlatten", "fk_BandNieten", "fk_BandGross", "fk_BandManagerModul", "fk_Duell"],
 	"muenze": ["muehle", "hafen", "haendler", "truhe", "fk_Flohmarkt", "fk_Wunschbrunnen", "schreinerei", "auftraege", "fiete"],
 	"buch": ["tagebuch", "brief", "eckbrief", "vb_buch", "vb_karte", "wn_zettel", "zonenquest", "opa", "frage", "bild", "fk_TukanPost", "fk_ZeitkapselLogik"],
 	"pfote": ["tierhaus", "koenig"],

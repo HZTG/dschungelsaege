@@ -198,6 +198,8 @@ func _baum() -> void:
 
 ## Pfeile am Boden (kreise.gd), überall dieselben: selbst Gesuchtes, Lumis Schritt oder das große Ziel. INF = gerade nichts
 func weg_ziel(p: Vector3) -> Vector3:
+	if main.funktionen and main.funktionen.im_tal(p):   # Runde 219: aus den Tälern führt kein Weg zu Fuß
+		return Vector3.INF
 	if main.funktionen and main.funktionen.campmitte:  # Update 159: selbst gesucht geht vor
 		var such: Vector3 = main.funktionen.campmitte.ziel(p)
 		if such != Vector3.INF:

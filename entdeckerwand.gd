@@ -55,7 +55,7 @@ func liste(feld: int) -> Array:
 		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
 		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband, fk.fern_schlange, fk.fern_ameisenbaer, fk.fern_kroko, fk.fern_maschine, fk.fern_axtbaum, fk.fern_zeit, fk.fern_karla, fk.fern_skelett]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
-		for m in [fk.kullertal, fk.yeti]:  # Runde 215
+		for m in [fk.kullertal, fk.yeti, fk.wintertal, fk.kurbad]:  # Runde 215, 217
 			a.append(["q" + m.art, m.name_da, m.bild_name(), m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		for m in fk.module:  # Update 216: mehrere Orte teilen sich eine Zone, darum der eigene Name als Schlüssel
 			if m is Fern216:
@@ -65,7 +65,12 @@ func liste(feld: int) -> Array:
 			["x4", "Kopfüber-Höhle", "vb_hoehle", fk.kopfhoehle.ZONE, int(pr.get("hoehle", {}).get("f", 0)) > 0, "Irgendwo am Waldweg liegt ein Loch, in dem oben unten ist."],
 			["x7", "Ottokar im Bergsee", "otto216", 7, int(pr.get("verb", {}).get("otto", 0)) > 0, "Im versunkenen Dorf hängt eine Glocke an einer Boje. Läutet sie drei Mal."],
 			["x9", "Bibber-Ei", "ei216", 9, int(pr.get("riesenei", {}).get("s", 0)) + int(pr.get("riesenei", {}).get("o", 0)) > 0, "In Zone 9 klappert ein Ei mit den Zähnen. Ihm ist kalt."],
-			["x13", "Traum des Riesen", "traum216", 13, int(pr.get("traum", {}).get("n", 0)) > 0, "Lehnt euch an das Ohr des schlafenden Riesen in Zone 13."]]:
+			["x13", "Traum des Riesen", "traum216", 13, int(pr.get("traum", {}).get("n", 0)) > 0, "Lehnt euch an das Ohr des schlafenden Riesen in Zone 13."],
+			["n1", "Schlafwandler", "nacht_schlaf", 1, _nachts("schlafwandler"), "Nachts läuft manchmal einer eurer Helfer schlafend durch den Wald. Bringt ihn ins Bett, ohne ihn zu wecken."],
+			["n2", "Gespenst Bettina", "nacht_geist", 1, _nachts("gespenst"), "Nachts weint jemand im Wald. Es hat Angst vor euch. Schleicht euch an und redet mit ihm."],
+			["n3", "Polarlicht", "nacht_polar", 1, _nachts("polarlicht"), "In manchen Nächten berührt grünes Licht den Boden. Stellt euch hinein, dann wächst etwas."],
+			["n4", "Geheime Party der Tiere", "nacht_party", 1, _nachts("nachtparty"), "Hört ihr nachts Trommeln im Wald? Geht leise hin, dann dürft ihr mitfeiern."],
+			["n5", "Längste Leiter der Welt", "nacht_mond", 2, _nachts("mondleiter"), "Eines Nachts geht dem Mond das Licht aus. Jemand muss die Birne wechseln."]]:
 			a.append([e[0], e[1], e[2], e[3], e[4], tr(e[5])])
 		if main.inseln_open():
 			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
@@ -100,7 +105,7 @@ func wo_ist(k: String) -> Vector3:
 				if m.get("name_da") != null and m.wild == n:
 					return m.node.position if m.node.visible else Vector3.INF
 		"q":
-			for m in [fk.kullertal, fk.yeti]:
+			for m in [fk.kullertal, fk.yeti, fk.wintertal, fk.kurbad]:
 				if m.art == k.substr(1):
 					return m.node.position if m.node.visible else Vector3.INF
 		"g":
@@ -116,11 +121,19 @@ func wo_ist(k: String) -> Vector3:
 				9: return fk.riesenei.node.position if fk.riesenei.node else Vector3.INF
 			return main.draussen.spaet.ort(13).p
 		"l": return fk.zonenleute.ort(n).p
+		"n":   # Runde 217: nur solange es gerade läuft
+			var z: Array = fk.nachtregie.zeichen()
+			return z[0] if not z.is_empty() and fk.nachtregie.dran == fk.nachtregie.REIHE_N[n - 1] else Vector3.INF
 	var o: Node3D = fk.wunder._naechste(n)
 	return o.global_position if o else Vector3.INF
 
 
 # ---------------------------------------------------------------- Bauen
+
+## Runde 217: Abenteuer der Nacht (nachtregie.gd), schon einmal geschafft?
+func _nachts(was: String) -> bool:
+	return int(fk.nachtregie.stand("nacht").get(was, 0)) > 0
+
 
 func bauen() -> void:
 	node = Node3D.new()
