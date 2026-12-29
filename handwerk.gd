@@ -200,7 +200,7 @@ func wurf_fx(peer: int, hit: Vector3, out: Vector3) -> void:
 		axt[peer].stuck = true
 		return
 	var n := MeshInstance3D.new()
-	n.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
+	n.mesh = p.axt_netz()
 	var wm := {}
 	main.rune_sockel(n, main.rune_glow(), wm)
 	n.scale = Vector3.ONE * 1.6
