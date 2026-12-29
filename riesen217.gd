@@ -530,6 +530,7 @@ func _abgleich() -> void:
 	fig.bauen(main, art())
 	bl = fk.blase(node, 0.0)
 	bl.position = Vector3(2.9, 3.9, -2.0)   # neben ihm: oben in der Mitte steht seine Lebensleiste
+	bl.set_meta("gesicht", [fig, Vector3(0, BAU.GES, -1.4), 1.5])
 	bl.set_meta("stimme", [["opa", 0.8], ["hektisch", 0.75], ["brummig", 0.8], ["tief", 0.85]][art()])
 	bl2 = fk.blase(node, 1.6)
 	zu = false

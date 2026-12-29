@@ -1,10 +1,10 @@
 extends "res://wald216.gd"
-## Runde 217: jede Nacht passiert genau ein Abenteuer im Wald. Der Host sucht eins aus (erst alle nacheinander, das kleinste zuerst, danach
+## Runde 217: jede Nacht passiert genau ein Abenteuer im Wald. Der Host sucht eins aus (erst alle nacheinander, die Tierparty zuerst, danach
 ## gemischt) und stellt es 35 bis 80 Meter neben jemanden, der im Wald ist, sonst an den Waldrand beim Camp. Damit niemand sucht: Banner, ein
-## Lichtstrahl über den Bäumen, Geräusche aus der Richtung, der bunte Vogel, ein Zeichen auf Kompass und kleiner Karte.
+## Lichtstrahl über den Bäumen, Geräusche aus der Richtung, ein Zeichen auf Kompass und kleiner Karte.
 ## Stand: prog.wald216.nacht {Abenteuer: wie oft geschafft, zuletzt: Nummer, mond...}. Schlafen und Zeit gehören anderen Dateien, hier wird nur gelesen.
 
-const REIHE_N := ["schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter"]
+const REIHE_N := ["nachtparty", "gespenst", "schlafwandler", "polarlicht", "mondleiter"]
 const AB_ZONE := {"schlafwandler": 1, "gespenst": 1, "polarlicht": 1, "nachtparty": 1, "mondleiter": 2}
 const GEWICHT := {"schlafwandler": 3, "gespenst": 2, "polarlicht": 2, "nachtparty": 4, "mondleiter": 1}
 const RUF_S := 9.0
