@@ -223,18 +223,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 11424
+Bäume: 223350  ms: 11380
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 28343 ms
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 26584 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -323,23 +317,29 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Schriftnetz: 561 Schilder von 1014, Buchstaben-Bild (2048, 2048)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=34898 lade_ms=0 speicher=884 MB hoechstens=896 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 544 Schilder von 1020, Buchstaben-Bild (2048, 2048)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 59356 ms (erster Start dieser Version)
+MESS start_ms=32414 lade_ms=0 speicher=884 MB hoechstens=897 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 61509 ms (erster Start dieser Version)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -352,21 +352,21 @@ WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 86 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 131 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 89 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 132 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 110 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 131 RIDs of type "UniformBuffer" were leaked.
+ERROR: 107 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 132 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
 WARNING: 247 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
 WARNING: 247 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 277 RIDs of type "VertexArray" were leaked.
+WARNING: 224 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
 WARNING: 494 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 131 RIDs of type "Texture" were leaked.
+WARNING: 130 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -374,7 +374,7 @@ ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvance
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 221 resources still in use at exit (run with --verbose for details).
+ERROR: 224 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -605,18 +605,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 11420
+Bäume: 223350  ms: 11399
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 28141 ms
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 26414 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -705,22 +699,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Schriftnetz: 549 Schilder von 1020, Buchstaben-Bild (2048, 2048)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=33309 lade_ms=0 speicher=883 MB hoechstens=896 MB
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 14658 ms
-MESSLADEN netze fertig=true nach 35300 ms, Flächen geholt 4096 statt 6505
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -731,6 +709,38 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 534 Schilder von 1020, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=30963 lade_ms=0 speicher=884 MB hoechstens=897 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 13682 ms
+MESSLADEN netze fertig=true nach 38150 ms, Flächen geholt 4106 statt 6516
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -741,98 +751,383 @@ ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+KERN leeres Bild 3618 us
+KERN leeres Bild 3623 us
+KERN einzeln us=15428 sprechblasen.gd (1×) 547, m_server_tick 498, m_update_price_board 421, P:player.gd 380, hud2.gd (1×) 377, m_affen_schritt 336, schrift.gd (1×) 290, netze.gd (1×) 287, tutorial.gd (1×) 265, m_update_daylight 231, duell.gd (1×) 212, m_workers_tick 191, kreise.gd (1×) 149, huhnchef.gd (1×) 148, kunden.gd (1×) 146, m_band_anim 146, campmusik.gd (1×) 145, mitspieler.gd (1×) 142, holzriese.gd (1×) 138, sturbaum.gd (1×) 134, taverne.gd (1×) 132, m_update_hud 131, waldzonen.gd (1×) 129, leuchtturm.gd (1×) 126, leben.gd (1×) 124, ecken.gd (1×) 124, campstreit.gd (1×) 123, skulpturen.gd (1×) 122, hauke_tag.gd (1×) 118, dorf.gd (1×) 114, faehig.gd (1×) 111, meldungen.gd (1×) 110, fern_hecken.gd (1×) 106, spaetzonen.gd (1×) 101, hotbar.gd (1×) 96, tierstimme.gd (1×) 95, opaspur.gd (1×) 92, campmitte.gd (1×) 92, fern_schlange.gd (1×) 90, fern_tilda.gd (1×) 90, kapitel.gd (1×) 90, welt3.gd (1×) 89, affen.gd (1×) 86, badehaus.gd (1×) 85, m_altar_tick 83, meinbaum.gd (1×) 81, helfermarkt.gd (1×) 80, feierabend.gd (1×) 80, flohzirkus.gd (1×) 79, bauwerk.gd (1×) 79, wunder.gd (1×) 78, garten.gd (1×) 77, campleute.gd (1×) 77, flohmarkt.gd (1×) 77, rudi.gd (1×) 75, schriftnetz.gd (1×) 74, holz2.gd (1×) 74, zeitung.gd (1×) 73, haus.gd (1×) 73, bienen.gd (1×) 69, blechdrache.gd (1×) 68, emma.gd (1×) 67, waldradio.gd (1×) 67, rodeln.gd (1×) 66, werkstatt.gd (1×) 66, camptiere.gd (1×) 65, nussknacker.gd (1×) 65, schmuckplatz.gd (1×) 64, flasche.gd (1×) 64, koehlerei.gd (1×) 63, talentbaum.gd (1×) 63, fern_maulwurf.gd (1×) 63, fern_pilzlift.gd (1×) 62, fern_mammut.gd (1×) 62, fern_domino.gd (1×) 61, minicamp.gd (1×) 61, kugelbahn.gd (1×) 60, handwerk.gd (1×) 59, tukanpost.gd (1×) 58, affendorf.gd (1×) 56, fundbuero.gd (1×) 55, vogelscheuche.gd (1×) 55, lustig.gd (1×) 54, waechter.gd (1×) 54, zonenleute.gd (1×) 54, wiesen.gd (1×) 54, P:fern_froesche.gd 54, raten.gd (1×) 54, bowling.gd (1×) 53, papier.gd (1×) 52, fern_ameisenbaer.gd (1×) 52, fern_brief.gd (1×) 52, seefische.gd (1×) 52, zonen.gd (1×) 52, tierhof.gd (1×) 51, fern_pilz.gd (1×) 51, biber.gd (1×) 51, welt6.gd (1×) 51, zunft.gd (1×) 50, P:spaetzonen.gd 50, wachhund.gd (1×) 50, bandzauber.gd (1×) 49, spieluhr.gd (1×) 49, hausbesuch.gd (1×) 49, spiegelteich.gd (1×) 49, gasthuette.gd (1×) 49, affenstreich.gd (1×) 49, amboss.gd (1×) 49, wippe.gd (1×) 49, fern_streit.gd (1×) 48
+KERN davon danach in Godot us=589 sprechblasen.gd 456, schrift.gd 278, tutorial.gd 171, duell.gd 131, mitspieler.gd 129, holzriese.gd 126, sturbaum.gd 121, hauke_tag.gd 104, m_update_daylight 97, leuchtturm.gd 85, opaspur.gd 81, huhnchef.gd 76, campmitte.gd 73, skulpturen.gd 72, fern_hecken.gd 69, meinbaum.gd 59, welt3.gd 58, blechdrache.gd 57, tierstimme.gd 56, waldzonen.gd 56, kunden.gd 53, meldungen.gd 49, rodeln.gd 49, P:fern_froesche.gd 49, haus.gd 48, fern_mammut.gd 47, fern_schlange.gd 46, raten.gd 44, schmuckplatz.gd 43, flasche.gd 43, wiesen.gd 42, m_altar_tick 42, flohmarkt.gd 39, leben.gd 39, wurf.gd 39, affen.gd 37, bowling.gd 36, ecken.gd 36, nussknacker.gd 36, rudi.gd 35, faehig.gd 35, trupp.gd 35, fern_pilz.gd 35, campstreit.gd 33, emma.gd 33, spaetzonen.gd 33, affendorf.gd 33, zunft.gd 32, insel_ort.gd 32, wachhund.gd 32, gepaeck.gd 31, zeitung.gd 31, lustig.gd 31, kapitel.gd 31, m_affen_schritt 30, fern_schafe.gd 30, bandzauber.gd 29, spassrekorde.gd 29, orte6.gd 29, spiegelteich.gd 29, minicamp.gd 29, werkstatt.gd 29, zonentor.gd 29, hotbar.gd 28, waldradio.gd 28, affenstreich.gd 27, hausbesuch.gd 27, m_band_anim 27, flohzirkus.gd 27, jukebox.gd 27
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-KERN leeres Bild 10857 us
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-ERROR: Parameter "body->get_space()" is null.
-   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
-KERN einzeln us=-3080206 unwetter.gd (1×) 225, interact.gd (1×) 179, leben.gd (1×) -213, beute.gd (1×) -2515, aexte.gd (1×) -2778, wegweiser.gd (1×) -2880, hud2.gd (1×) -2950, riesen.gd (1×) -2991, sternwarte.gd (1×) -3152, halle.gd (1×) -3183, affennest.gd (1×) -3212, regal.gd (1×) -3216, freunde.gd (1×) -3343,  (1×) -3403, runde.gd (1×) -3426, geschichten.gd (1×) -3487, rucksack3d.gd (1×) -3490, megawelt.gd (1×) -3493, faehig.gd (1×) -3504, waechter.gd (1×) -3535, schleichen.gd (1×) -3550, wrack.gd (1×) -3597, komfort.gd (1×) -3624, schleife.gd (1×) -3702, trupp.gd (1×) -3805, tiere.gd (1×) -3866, feste.gd (1×) -3889, wachhund.gd (1×) -3889, haenger.gd (1×) -3924, minen2.gd (1×) -3946, sammler.gd (1×) -3953, ausbau.gd (1×) -3960, holztafel.gd (1×) -3963, talentbaum.gd (1×) -3993, frage.gd (1×) -4019, waechter_trick.gd (1×) -4035, welt2.gd (1×) -4042, opaspur.gd (1×) -4065, stationen.gd (1×) -4098, runde_jahr.gd (1×) -4100, wassergrotte.gd (1×) -4101, spaetzonen.gd (1×) -4148, ausguck.gd (1×) -4152, luecken.gd (1×) -4159, klima.gd (1×) -4177, zonentor.gd (1×) -4184, finale.gd (1×) -4205, bahn.gd (1×) -4210, look.gd (1×) -4235, fundwerk.gd (1×) -4239, dorf.gd (1×) -4261, ecken.gd (1×) -4278, upgfenster.gd (1×) -4288, schildinsel.gd (1×) -4289, insel.gd (1×) -4302, werkstatt.gd (1×) -4330, rauchen.gd (1×) -4345, hauke_tag.gd (1×) -4360, campwege.gd (1×) -4421, waldzonen.gd (1×) -4453, himmel.gd (1×) -4457, runde_chor.gd (1×) -4490, gaensehaut.gd (1×) -4563, insel_ort.gd (1×) -4568, posten.gd (1×) -4573, foerder.gd (1×) -4593, mega_fall.gd (1×) -4624, karawane.gd (1×) -4774, werkzeuge2.gd (1×) -4797, erfinder215.gd (1×) -4800, verborgen.gd (1×) -4807, begegnung.gd (1×) -4831, ufo.gd (1×) -4890, m_affen_schritt -5187, festwiese.gd (1×) -5227, m_update_price_board -5256, kopfhoehle.gd (1×) -5269, P:ecken.gd -5280, sprechblasen.gd (1×) -5293, dorffest.gd (1×) -5299, m_altar_tick -5369, schattentheater.gd (1×) -5410, m_market_tick -5488, tutorial.gd (1×) -5490, campstreit.gd (1×) -5509, krabbe.gd (1×) -5563, campwurf.gd (1×) -5587, koehlerei.gd (1×) -5594, rudi.gd (1×) -5616, spassrekorde.gd (1×) -5656
-KERN davon danach in Godot us=-3104784 unwetter.gd 166, interact.gd 117, leben.gd -386, beute.gd -2567, aexte.gd -2789, wegweiser.gd -2906, riesen.gd -3007, sternwarte.gd -3172, affennest.gd -3233, regal.gd -3255, halle.gd -3275, freunde.gd -3385,  -3415, runde.gd -3448, geschichten.gd -3508, megawelt.gd -3509, rucksack3d.gd -3556, wrack.gd -3609, waechter.gd -3621, schleichen.gd -3622, faehig.gd -3629, komfort.gd -3668, hud2.gd -3679, schleife.gd -3728, trupp.gd -3819, wachhund.gd -3918, haenger.gd -3935, feste.gd -3968, sammler.gd -3969, tiere.gd -3970, ausbau.gd -3971, holztafel.gd -3983, minen2.gd -4004, frage.gd -4031, waechter_trick.gd -4059, opaspur.gd -4076, talentbaum.gd -4090, runde_jahr.gd -4112, welt2.gd -4120, wassergrotte.gd -4127, stationen.gd -4131, ausguck.gd -4163, luecken.gd -4176, zonentor.gd -4197, klima.gd -4201, bahn.gd -4225, finale.gd -4242, fundwerk.gd -4248, look.gd -4255, spaetzonen.gd -4282, upgfenster.gd -4297, schildinsel.gd -4309, insel.gd -4314, hauke_tag.gd -4370, rauchen.gd -4377, werkstatt.gd -4393, campwege.gd -4431, ecken.gd -4439, dorf.gd -4449, himmel.gd -4472
+KERN Welt zeichnen, Teil des Prozessors 1.60 ms
+KERN Welt zeichnen, Teil des Prozessors 1.54 ms
 KERN ende
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
 SNAP mess
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 101 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 190 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 100 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 183 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 122 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 190 RIDs of type "UniformBuffer" were leaked.
+ERROR: 120 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 183 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 288 RIDs of type "IndexArray" were leaked.
+WARNING: 281 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 288 RIDs of type "IndexBuffer" were leaked.
+WARNING: 281 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 135 RIDs of type "VertexArray" were leaked.
+WARNING: 146 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 576 RIDs of type "VertexBuffer" were leaked.
+WARNING: 562 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 151 RIDs of type "Texture" were leaked.
+WARNING: 149 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -840,10 +1135,10 @@ ERROR: 107 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvanc
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 259 resources still in use at exit (run with --verbose for details).
+ERROR: 249 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=336
+FERTIG code=0 sekunden=421
