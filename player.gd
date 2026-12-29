@@ -70,7 +70,7 @@ var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunke
 const VM_WARTEN := 2.0
 var hand: MeshInstance3D
 var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
-var vm_ruhe := [Vector3(0.45, -0.55, -0.68), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
+var vm_ruhe := [Vector3(0.52, -0.6, -0.7), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
 var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
