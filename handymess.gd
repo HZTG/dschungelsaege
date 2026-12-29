@@ -626,8 +626,13 @@ func _puls() -> void:
 	await get_tree().create_timer(30.0).timeout
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
-	main.tempo.takten(0.0)
-	await _roh("camp", ab, mitte)
+	await _roh("camp ohne Drosseln", ab, mitte)
+	for stufe in [1, 2]:
+		main.tempo.probe = stufe
+		main.tempo.gesucht = false
+		main._pose(ab, mitte, 0.0)
+		await get_tree().create_timer(2.0).timeout
+		await _roh("camp " + ["", "wie 213", "wie 214"][stufe], ab, mitte)
 	main._pose(ab, mitte, 0.0)
 	await get_tree().create_timer(1.0).timeout
 	var je := {}
@@ -641,17 +646,17 @@ func _puls() -> void:
 		var k: String = (n.get_script() as Script).resource_path.get_file()
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 40
 	print("MESSPULS us=%d %s" % [je.values().reduce(func(x, y): return x + y, 0), _oben(je, 100)])
-	main.tempo.funken_t = 0.0
-	main.tempo.takten(0.025)
-	var tz := Time.get_ticks_usec()
-	for i in 120:
-		main.tempo.takten(0.025)
-	var gedrosselt := (Time.get_ticks_usec() - tz) / 120
-	var voll := {}
+	var einzeln := {}  # was die Nebensachen je Aufruf kosten, gemessen über drei Sekunden Spielzeit
 	for g in main.tempo.gebremst:
-		var datei: String = (g[0].get_script() as Script).resource_path.get_file()
-		voll[datei] = je.get(datei, 0)
-	print("MESSPULS Nebensachen %d Knoten, je Bild %d us, ungebremst %d us" % [main.tempo.gebremst.size(), gedrosselt, voll.values().reduce(func(x, y): return x + y, 0)])
+		var tz := Time.get_ticks_usec()
+		for i in 120:
+			g[0]._process(0.025)
+		einzeln[(g[0].get_script() as Script).resource_path.get_file() + str(g[3])] = (Time.get_ticks_usec() - tz) / 120
+	print("MESSPULS Nebensachen %d us=%d %s" % [einzeln.size(), einzeln.values().reduce(func(x, y): return x + y, 0), _oben(einzeln, 110)])
+	var tz := Time.get_ticks_usec()
+	for i in 240:
+		main.tempo.takten(0.025)
+	print("MESSPULS takten je Bild %d us" % ((Time.get_ticks_usec() - tz) / 240))
 	var teile := {}
 	for n: Node in [main] + main.find_children("*", "", true, false):
 		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
