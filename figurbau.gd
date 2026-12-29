@@ -192,6 +192,10 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			if a.has("nur_muetze"):
 				muetze.call()
 				return l
+			if a.get("wb", false):   # Update 217: Waschbär (waschfigur.gd), sein Kopf kommt als extra
+				if L.wert(a, "bl") > 0:
+					dazu.call("Brille%d" % L.wert(a, "bl"))
+				return l
 			dazu.call("Haut")
 			dazu.call("Wange0", [Color.WHITE, Color.WHITE, 0], "wange" if L.wert(a, "bs") in [0, 5] else "")
 			dazu.call("Auge%d" % L.wert(a, "au"))
@@ -309,7 +313,7 @@ static func netze(main: Node, a: Dictionary) -> Dictionary:
 
 static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> ArrayMesh:
 	var liste := _liste(a, teil)
-	var haut: Color = L.HAUT[L.wert(a, "hf")][1]
+	var haut: Color = a.get("haut_f", L.HAUT[L.wert(a, "hf")][1])
 	var haar := haarfarbe(a)
 	var iris: Color = L.IRIS[L.wert(a, "af")][1]
 	var gurt: Color = a.get("gurt_f", Color(0.38, 0.2, 0.08))

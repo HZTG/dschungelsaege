@@ -6,7 +6,7 @@ extends "res://campwesen.gd"
 ## - Kerbentag (Update 216): die weiche Stelle springt immer von unten nach oben. Triffst du beide nacheinander, fliegt ein Keil aus dem Baum.
 ##   Zusammen KEILE am Tag, dann gibt es ein kleines Fest, und wer die meisten hat, ist Kerben-König.
 ## - Runde 216: Riesenkopf-Tag, Stummfilm-Tag und Musical-Tag (sonderschau.gd zeigt sie). Abschalten: Einstellungen > Komfort. Schaltet der Gastgeber ab, würfelt niemand mehr.
-## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kerbe" / "kopf" / "stumm" / "musical", n: Keile heute, wer: {Name: Keile}, vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
+## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kerbe" / "kopf" / "stumm" / "musical", n: Keile heute, wer: {Name: Keile}, vor: letzter gewürfelter Tag, wahl: 1 = ausgesucht, morgen: bestellt (tagwahl.gd)}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
 
 const AB_ZONE := 3
 const AB_TAG := 4
@@ -71,10 +71,27 @@ func _host() -> void:
 	if not offen() or not main.cfg.tage or int(st().get("tag", -1)) == tag():
 		return
 	var vor := int(st().get("vor", 0))
+	var bestellt := str(st().get("morgen", ""))   # Runde 217: am Abreißkalender ausgesucht (tagwahl.gd), "vor" bleibt, wie es ist
+	if ANSAGE.has(bestellt):
+		main.prog["sondertag"] = {"tag": tag(), "art": bestellt, "vor": vor, "wahl": 1}
+		main._send_team(0, ANSAGE[bestellt])
+		return
 	var art := wuerfeln(randf(), tag() - vor)
 	main.prog["sondertag"] = {"tag": tag(), "art": art, "vor": tag() if art != "" else vor}
 	if art != "":
 		main._send_team(0, ANSAGE[art])
+
+
+## Host, Runde 217: jemand hat am Abreißkalender einen Tag ausgesucht ("" = normal)
+func setzen(wann: String, art: String) -> void:
+	var d := st().duplicate()
+	if wann == "heute":
+		d.merge({"tag": tag(), "art": art, "wahl": 1}, true)
+	elif art != "":
+		d["morgen"] = art
+	else:
+		d.erase("morgen")
+	main.prog["sondertag"] = d
 
 
 static func wuerfeln(zufall: float, her: int) -> String:
@@ -139,6 +156,11 @@ func req_keil(idx: int, pos: Vector3) -> void:
 		main._damage_tree(s, idx, main.tree_max_hp(idx) * KEIL_K, p.global_position)
 	if n == KEILE:
 		var beste: String = wer.keys().reduce(func(a, b): return a if int(wer[a]) >= int(wer[b]) else b)
+		if int(st().get("wahl", 0)) == 1:   # Runde 217: einen ausgesuchten Kerbentag gäbe es sonst jeden Tag mit Lohn
+			main._send_team(0, "%d Keile! %s ist heute der Kerben-König. Am ausgesuchten Tag gibt es dafür nur Ruhm." % [n, beste])
+			koenig_fx.rpc(beste)
+			main.sync_prog.rpc(main.prog)
+			return
 		main.money += fk.preis(20.0)
 		for q in main.players_node.get_children():
 			main._give(q.peer_id, "keil", 2)

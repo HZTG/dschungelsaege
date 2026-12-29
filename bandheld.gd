@@ -590,7 +590,6 @@ func schief(s: int) -> bool:
 	schief_ms = jetzt + SCHIEF_MS
 	fk.banddschungel.ohren_zu()
 	fk.bandshow.daneben()
-	fk.bandmehr.daneben()
 	var w: int = wer[s][0]
 	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
 	var l: RefCounted = bahnen[s].l

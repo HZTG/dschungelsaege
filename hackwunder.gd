@@ -311,14 +311,14 @@ func wunder_fx(i: int, n: int, peer: int, aus: Vector3, z: int) -> void:
 			var p = main._player(peer)
 			if p == null:
 				return
-			var m := _ding(i, "FinWolke", p.global_position - aus * 1.3 + Vector3(0, 2.75, 0), aus * -1.0, 0.1)
+			var m := _ding(i, "FinWolke", p.global_position - aus * 1.6 + Vector3(0, 0.9, 0), aus * -1.0, 0.1)
 			var tw := m.create_tween()
 			tw.tween_property(m, "scale", Vector3.ONE * 1.5, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_callback(func(): _sagen(m, 0.9, "Nur für dich. Du siehst durstig aus.", 2.6))
 			for k in 8:
 				tw.tween_callback(func():
 					if is_instance_valid(p):
-						m.global_position = p.global_position - aus * 1.3 + Vector3(0, 2.75, 0)  # etwas vor ihm, sonst sieht er sie nicht
+						m.global_position = p.global_position - aus * 1.6 + Vector3(0, 0.9, 0)  # etwas vor ihm, sonst sieht er sie nicht
 					main.chips(m.global_position - Vector3(0, 0.7, 0), Color(0.5, 0.78, 1.0), 5)
 					if k % 3 == 0:
 						main.play_sfx("blubber", m.global_position, -8.0, 1.6))

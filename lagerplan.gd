@@ -141,6 +141,8 @@ const PLAN := {
 	"Ruhmeshalle": [52.0, 261.9, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
 	"Papiermuehle": [7.3, 322.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
 	"Wetterstation": [-6.3, 211.6, -90.0, 6.9, 3.0, "Wetterstation", "abenteuer"],
+	"AbreissKalender": [-31.5, 284.2, -90.0, 2.6, 1.6, "Kalender", "handel"],  # Runde 217: ab dem ersten verrückten Tag (tagwahl.gd)
+	"SchlafBaum": [-38.6, 286.0, -90.0, 5.7, 5.7, "Schlafbaum", "handel"],  # Runde 217: Hängematten für vier (schlafplatz.gd)
 	"Zeitung": [-33.2, 293.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
 	"Badehaus": [-40.0, 293.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
 	"Harzkueche": [-6.9, 324.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
@@ -181,6 +183,7 @@ const PLAN := {
 	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"Traubogen": [-49.0, 225.0, 90.0, 6.0, 4.8, "Traubogen", "wohnen"],  # Runde 215
 	"Detektei": [-30.0, 210.0, 0.0, 6.0, 4.8, "Detektei", "wohnen"],  # Runde 215
+	"RonnysBude": [-62.0, 264.0, 180.0, 6.4, 4.2, "Ronnys Bude", "wohnen"],  # Runde 217
 	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],

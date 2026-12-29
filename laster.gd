@@ -22,6 +22,7 @@ const BODEN := 1.1             # Höhe der Ladefläche
 const RAEDER := [Vector3(-1.3, 0.55, -3.35), Vector3(1.3, 0.55, -3.35), Vector3(-1.3, 0.55, 1.8), Vector3(1.3, 0.55, 1.8), Vector3(-1.3, 0.55, 2.9), Vector3(1.3, 0.55, 2.9)]
 const AUSPUFF := Vector3(1.15, 3.9, -0.85)
 const HOF_R := 12.0
+const RONNY := 900             # helfer: der Waschbär fährt (waschtour.gd). Den Sitz gibt er nicht her
 
 var node: Node3D
 var body: AnimatableBody3D
@@ -405,6 +406,8 @@ func prompt(t: Array) -> String:
 			return "[E] Holzlaster ausbauen   (%d / %d)" % [menge, main.funktionen.fuhrpark.platz("laster")]
 		"hinten":
 			return "[E] Hinten auf dem Holz mitfahren" if hinten.size() < LADEFLAECHE.size() else "Hinten ist kein Platz mehr"
+	if helfer == RONNY:
+		return "[E] Neben Ronny einsteigen" if beifahrer == 0 else "Vorn sitzt schon jemand, der schreit. Hinten ist Platz"
 	if fahrer == 0:
 		return "[E] Einsteigen und fahren" if helfer < 0 else "[E] Einsteigen und fahren, %s rutscht zur Seite" % main.berufe.fahrer.wer()
 	return "[E] Als Beifahrer mitfahren" if beifahrer == 0 else "Der Laster ist voll besetzt"
@@ -433,7 +436,7 @@ func _karte() -> void:
 	if fahrer != 0:
 		s += "\n[color=#6b4a1e]Am Steuer: [b]%s[/b][/color]" % main._pname(fahrer)
 	else:
-		s += main.berufe.fahrer.karte()
+		s += main.berufe.fahrer.karte() if helfer != RONNY else "\n[color=#6b4a1e]Am Steuer: [b]Ronny[/b]. Wirklich.[/color]"
 	st.fremd = [node.global_transform * Vector3(-2.0, 3.6, 0), main.icon_tex("st_truhe"), s]
 
 
@@ -447,7 +450,7 @@ func req_einsteigen() -> void:
 	var p = main._player(s)
 	if p == null or platz_von(s) >= 0 or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 7.0:
 		return
-	if fahrer == 0:
+	if fahrer == 0 and helfer != RONNY:
 		fahrer = s
 	elif beifahrer == 0:
 		beifahrer = s
@@ -562,7 +565,7 @@ func besetzt(f: int, b: int, h: Array = []) -> void:
 		ziel_pos = node.position
 		ziel_ry = node.rotation.y
 		main.play_sfx("kiste", node.position + Vector3(0, 1.5, 0), -8.0, 0.8)
-		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "[WASD] fahren, [Leertaste] hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
+		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "[WASD] fahren, [Leertaste] hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else ("Ronny fährt! Mit [Springen] kannst du schreien. Mehr kannst du nicht tun." if main.mobile else "Ronny fährt! Mit [Leertaste] kannst du schreien. Mehr kannst du nicht tun.") if helfer == RONNY else "Du fährst mit. [E] aussteigen.")
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
 			lp.kamera_normal()

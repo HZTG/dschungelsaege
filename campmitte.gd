@@ -27,6 +27,7 @@ const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 
 	["Türkis", Color(0.2, 0.75, 0.7)], ["Blau", Color(0.24, 0.5, 0.92)], ["Lila", Color(0.62, 0.38, 0.88)], ["Weiß", Color(0.95, 0.93, 0.88)]]
 ## Jeder Ort hat sein eigenes Bild im Wegweiser (Häuser und eigene Bäume teilen sich eins, die Nummer am Namen fällt weg)
 const BILD := {
+	"AbreissKalender": "u_zeit", "SchlafBaum": "wk_haengematte",
 	"schmiede": "st_schmiede", "WerkzeugWand": "wk_hammer", "werkbank": "st_werkbank", "SaegeBank": "tool3", "truhe": "st_holzlager", "RohstoffRegal": "item_harz", "ErzBank": "wz_spitzhacke",
 	"AxtStaender": "tool0", "schreinerei": "st_schreinerei", "muehle": "st_muehle", "Windrad": "wahl_0_0", "garage": "au_garage2", "erfinder": "st_erfinder", "Koehlerplatz": "item_kohle",
 	"Kohlenmeiler": "w_feuer", "HolzTurm": "au_muehle3", "Uebungsstamm": "ab_riese", "KarrenStand": "au_muehle2", "MessTafel": "f_messen", "Papiermuehle": "item_seite", "Harzkueche": "au_huette4",
@@ -44,20 +45,20 @@ const BILD := {
 	"Vogelscheuche": "item_scheuche", "SchattenTheater": "sh_hase", "Schattentheater": "sh_hase", "Fundbuero": "fund_helm",
 	"BilderWand": "helfer0", "ZettelBrett": "f_brief", "TeamBrett": "ht_tafel", "Kreidetafel": "u_zeit", "Aufgaben": "auftrag", "TippsPult": "f_buch", "Kartentisch": "ht_karte", "RitzTafel": "f_schnitzen", "VorherHeute": "ht_foto",
 	"Schaukasten": "fund_laterne", "Lesepult": "item_seite", "Erinnerungstruhe": "ein_truhe", "Post": "f_brief", "SuchPfahl": "fund_kompass", "Farbtoepfe": "f_wappen", "Radio": "radio", "Ente": "item_ente", "RundenChor": "mu_floete",
-	"EichelHaus": "eck_nuss", "Eisdiele": "torte", "ErfinderBuehne": "f_zahnrad", "Traubogen": "ein_blumen", "Detektei": "kn_lupe",
+	"EichelHaus": "eck_nuss", "Eisdiele": "torte", "RonnysBude": "wb_haus", "ErfinderBuehne": "f_zahnrad", "Traubogen": "ein_blumen", "Detektei": "kn_lupe",
 	"KapiKarren": "au_muehle2", "AffenWurf": "affe", "WackelTurm": "au_muehle3", "SchneckenRennen": "u_ziel", "TukanPost": "f_brief", "FotoRaetsel": "kn_lupe",
 	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum", "ErinnerungsEcke": "fund_kompass", "EntdeckerWand": "kn_lupe",
 }
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
+const WOZU := {"SchlafBaum": "Schlafen, bis es hell wird", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
 	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
 	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummi-Enten habt ihr?",
 	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",
 	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
-	"EichelHaus": "Hier wohnt Pumpel, ganz ohne Schulden", "ErfinderBuehne": "Werde selbst Erfinder. Fast nichts klappt", "Eisdiele": "Eis mit Harz, Moos und Affe", "Traubogen": "Hier wird geheiratet, mit Ringen aus Holz", "Detektei": "Inspektor Wurst löst jeden Tag einen Fall",
+	"EichelHaus": "Hier wohnt Pumpel, ganz ohne Schulden", "ErfinderBuehne": "Werde selbst Erfinder. Fast nichts klappt", "Eisdiele": "Eis mit Harz, Moos und Affe", "RonnysBude": "Hier wohnt der Waschbär mit allem, was dir fehlt", "Traubogen": "Hier wird geheiratet, mit Ringen aus Holz", "Detektei": "Inspektor Wurst löst jeden Tag einen Fall",
 	"KapiKarren": "Dein Kapi zieht damit mehr Holz", "AffenWurf": "Wer wirft Affe Fips am weitesten?", "WackelTurm": "Stämme stapeln, bis er umfällt", "SchneckenRennen": "Sehr langsam und sehr spannend", "TukanPost": "Paule bringt Nachrichten, fast richtig", "FotoRaetsel": "Wer findet den Ort auf dem Bild?",
 	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
 

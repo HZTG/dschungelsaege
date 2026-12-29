@@ -4,7 +4,7 @@ extends Node
 ##   Beide geben Tipps, liegen aber manchmal daneben (Frosch 70 %, Barometer 60 %).
 ## - Das Wetter gilt wirklich: Sonne (kein Regen), Regen (Schauer), Nebel (Dunst), Wind (viele Böen).
 ## - Einsatz: nichts oder 1 Frucht. Richtig: Früchte und ein bisschen Geld, höchstens PREIS_MAX-mal pro Tag.
-##   Falsch: eine kleine Regenwolke gießt dich kurz nass. Sonst passiert nichts.
+##   Falsch: die Tafel spritzt dich kurz nass. Sonst passiert nichts.
 ## Daten (Host): main.prog.wetter {tag, heute, morgen, frosch, baro, wetten {name: [art, frucht]}, serie {name: n}, best [n, name], gestern [[name, tipp, richtig]]}
 
 var main: Node
@@ -32,7 +32,6 @@ var zeiger: Node3D
 var hahn: Node3D
 var stand := ""
 var boee_t := 20.0
-var wolken: Array = []     # [Node3D, peer, t]
 var acc := 0.0
 
 
@@ -193,26 +192,7 @@ func ergebnis_fx(peer: int, gut: bool) -> void:
 		main.play_sfx("fanfare", p.global_position, -6.0)
 		p.cheer()
 		return
-	var w := Node3D.new()  # kleine Regenwolke über dem Kopf
-	fk.teil(w, GLB, "Regenwolke", Vector3.ZERO)
-	var r := CPUParticles3D.new()
-	r.amount = 50
-	r.lifetime = 0.5
-	r.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	r.emission_box_extents = Vector3(0.5, 0.02, 0.35)
-	r.direction = Vector3.DOWN
-	r.spread = 3.0
-	r.initial_velocity_min = 4.0
-	r.initial_velocity_max = 5.0
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.012, 0.09, 0.012)
-	r.mesh = bm
-	r.material_override = fk.mat(Color(0.45, 0.7, 1.0))
-	w.add_child(r)
-	main.add_child(w)
-	w.scale = Vector3.ONE * 0.05
-	w.create_tween().tween_property(w, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	wolken.append([w, peer, 5.0])
+	main.chips(p.global_position + Vector3(0, 1.0, 0), Color(0.45, 0.7, 1.0), 30)  # der Spritzer kommt von der Tafel, über dem Kopf schwebt nichts mehr (Runde 217)
 	main.play_sfx("spritz", p.global_position + Vector3(0, 2.5, 0), -4.0)
 
 
@@ -252,7 +232,6 @@ func _process(delta: float) -> void:
 		_host_tick(delta)
 	if headless:
 		return
-	_wolken_tick(delta)
 	if not node.visible or not fk.nah(node, 45.0):
 		return
 	var d := daten()
@@ -311,16 +290,6 @@ func _vorhang_auf() -> void:
 	tw.tween_property(vorhang, "scale:y", 1.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): s.visible = false)
 
-
-func _wolken_tick(delta: float) -> void:
-	for e in wolken.duplicate():
-		e[2] -= delta
-		var p = main._player(e[1])
-		if e[2] <= 0.0 or p == null:
-			e[0].queue_free()
-			wolken.erase(e)
-			continue
-		e[0].global_position = p.global_position + Vector3(0, 2.9 + sin(e[2] * 3.0) * 0.06, 0)
 
 
 # ---------------------------------------------------------------- Ziel, Fenster

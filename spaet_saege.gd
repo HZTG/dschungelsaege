@@ -241,7 +241,7 @@ func prompt(t: Array) -> String:
 	for i in 3:
 		if int(st()[i]) == 0:
 			w.append(tr(TEILE[i][1]))
-	return tr("[E] Hier fehlt etwas: %s. Der Vogel weiß, wo.") % ", ".join(w)
+	return tr("[E] Hier fehlt etwas: %s. Die Pfeile zeigen, wo.") % ", ".join(w)
 
 
 func use(t: Array) -> void:
