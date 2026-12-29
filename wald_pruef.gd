@@ -22,6 +22,8 @@ func _ready() -> void:
 			print("WALDTEST %s %s" % [m.get_meta("wo"), g])
 			f.append_array(g)
 	f.append_array(_plaetze(fk))
+	if "verrueckt" in nur:
+		f.append_array(main.beute.verrueckt.selbsttest())
 	print("WALDTEST %s" % ["OK" if f.is_empty() else "FAIL %s" % str(f)])
 	get_tree().quit(0 if f.is_empty() else 1)
 
