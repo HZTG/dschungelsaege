@@ -18,7 +18,7 @@ const PIEP := ["Diese Wohnung bewegt sich!", "Umzug! Schon wieder!"]
 var stufe := {}
 var bild := {}                # Spieler -> {nest, voegel, affe, farbe: [Nodes], t}
 var acc := 0.0
-var meins := 0
+var frag_s := 0.0
 var steht_s := 0.0             # so lange stehe ich schon, ohne dass etwas läuft
 var pruefung := "--shot" in OS.get_cmdline_user_args() or "--selftest" in OS.get_cmdline_user_args()
 
@@ -56,16 +56,18 @@ func _ich() -> void:
 	steht_s = steht_s + 0.5 if darf_stehen(lp) and lp.idle_t > 1.0 else 0.0
 	while soll < 3 and steht_s > AB_S[soll + 1]:
 		soll += 1
-	if soll != meins:
-		meins = soll
-		req_stufe.rpc_id(1, soll)
+	var ist := int(stufe.get(lp.peer_id, 0))
+	frag_s -= 0.5
+	if soll == 0 and ist > 0 or soll > ist and frag_s <= 0.0:   # immer nur eine Stufe weiter. Sagt der Host nein, fragt er später noch einmal
+		frag_s = 2.0
+		req_stufe.rpc_id(1, ist + 1 if soll > 0 else 0)
 
 
 ## Host: wer doch läuft oder zur Statue wurde, ist wach
 func _host() -> void:
 	for i in stufe.keys():
 		var p = main._player(i)
-		if p == null or fk.statue.ist(str(p.player_name)) or Time.get_ticks_msec() - _steht_seit(i) < 1000 and not pruefung:
+		if p == null or fk.statue.ist(str(p.player_name)) or Time.get_ticks_msec() - _steht_seit(i) < 900 and not pruefung:
 			stufe_fx.rpc(i, 0)
 
 

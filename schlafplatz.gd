@@ -225,7 +225,7 @@ func _liegt(p: Node3D, t: float) -> void:
 	p.leg_r.rotation = Vector3(0.12, 0, 0.08)
 	p.arm_l.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, 0.42)
 	p.arm_r.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, -0.42)
-	p.head.rotation = Vector3(0.25, 0.25 * sin(t * 0.4), 0)
+	p.head.rotation = Vector3(-0.3, 0.25 * sin(t * 0.4), 0)
 
 
 ## player.gd: die Figur bleibt liegen, bis sie loslaufen oder springen will
