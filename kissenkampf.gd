@@ -27,6 +27,7 @@ var gack_t := 0.0
 var tafel_: Label3D
 var schnee: CPUParticles3D
 var satz_t := 5.0
+var war_ego := false           # wer aus den eigenen Augen schaut, sieht sonst weder Kissen noch Huhn
 
 
 func _init() -> void:
@@ -373,6 +374,9 @@ func neu(war: String) -> void:
 			while bots.size() > int(d[0]):
 				bots.pop_back()
 		if bin_dabei():
+			if not headless and main.local_player.first_person:
+				war_ego = true
+				main.local_player.toggle_view()
 			var i := spieler.find(ich_id())
 			hinstellen(Vector3([-3.6, 3.6, -1.2, 1.2][i % 4], HOCH, 0.8), Vector3(0, HOCH, -3))
 			if war == "warte":
@@ -386,6 +390,9 @@ func neu(war: String) -> void:
 		if not headless and node:
 			main.confetti_at(welt(Vector3(0, HOCH + 2.2, 0)))
 	elif phase == "":
+		if war_ego and not main.local_player.first_person:
+			main.local_player.toggle_view()
+		war_ego = false
 		_putzen()
 		_ruhe()
 
