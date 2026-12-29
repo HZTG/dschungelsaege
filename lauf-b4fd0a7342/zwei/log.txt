@@ -1,0 +1,78 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 10340
+Welt gebaut in 19207 ms
+RENNENZWEI Host ok   Fass und Yeti stehen im Wald
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 10762
+Welt gebaut in 20611 ms
+RENNENZWEI Host ok   Gast ist im Tal
+RENNENZWEI Host ok   Limbo zu zweit
+RENNENZWEI Host ok   Limbo ist zu Ende
+RENNENZWEI Host ok   beide kamen durch: [2, 0, [["Lumberjack25", 69], ["Bobo", 88], ["Lumberjack29", 89], ["Fips", 104], ["Mango", 109]]]
+RENNENZWEI Host ok   Limbo: beide haben denselben Stand
+RENNENZWEI Host ok   Stille Post zu zweit
+RENNENZWEI Host ok   der Satz ist durch das Rohr
+RENNENZWEI Host ok   er steht auf dem Schild: The hired monkey sells a bold bat while dancing.
+RENNENZWEI Host ok   Stille Post: beide haben denselben Stand
+RENNENZWEI Host ok   Malen zu zweit
+RENNENZWEI Host ok   drei Bilder, bei beiden Punkt für Punkt gleich (3 von 3)
+RENNENZWEI Host ok   Malen: beide haben denselben Stand
+RENNENZWEI Host ok   zu zweit in der Kuh
+RENNENZWEI Host ok   Knut ist am Ziel, längste Reihe 54 Schritte
+RENNENZWEI Host ok   Knut steht bei beiden gleich
+RENNENZWEI Host ok   Kuh: beide haben denselben Stand
+RENNENZWEI Host ok   Fahrrad-Räder aus Holz gebaut
+RENNENZWEI Host ok   Rennen: zwei Leute und zwei Affen
+RENNENZWEI Host ok   Gast sieht vier Wagen
+RENNENZWEI Host ok   alle im Ziel
+RENNENZWEI Ergebnis [[-2, "Fips", 42.585636333335], [1, "Lumberjack25", 43.310607333335], [-1, "Bobo", 44.6438873333351], [187364975, "Lumberjack29", 45.6896790000018]]
+RENNENZWEI Host ok   beide haben eine Zeit
+RENNENZWEI Messung: fremder Wagen im Mittel 0.09 m neben dem echten, 95 von 100 Mal unter 0.39 m, Ruckeln je Bild 95 von 100 Mal unter 0.001 m, höchstens 0.08 m (5249 und 1906 Werte)
+RENNENZWEI Host ok   der fremde Wagen fährt nah am echten
+RENNENZWEI Host ok   zwei Bestzeiten und zwei Geister gespeichert
+RENNENZWEI Host ok   Rennen: beide haben denselben Stand
+RENNENZWEI Host ok   Zeitfahrt gegen 2 Geister
+RENNENZWEI Host ok   Zeitfahrt läuft
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array')
+          at: _affen_treppe (res://seifenkiste.gd:846)
+RENNENZWEI Host ok   Aussteigen mittendrin
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array')
+          at: _affen_treppe (res://seifenkiste.gd:846)
+RENNENZWEI Host ok   Gast startet, der Host ist im Wald
+RENNENZWEI Host ok   alle kommen an: [0, [[-2, "Fips", 44.1857996666667], [187364975, "Lumberjack29", 45.3271933333351], [-3, "Mango", -1.0], [-1, "Bobo", -1.0]]]
+RENNENZWEI Host ok   Yeti gefunden, Socke liegt 39 m weiter
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.4.1.stable.official (49a5bc7b616bd04689a2c89e89bda41f50241464)
+Dumping the backtrace. Please include this when reporting the bug to the project developer.
+[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7fa660e47dd0] (??:0)
+-- END OF BACKTRACE --
+================================================================
+RENNENZWEI Host FEHLT Gast zieht, trägt und zieht dem Yeti die Socke an
+RENNENZWEI Host FEHLT beim Gast hat er auch warme Füße
+RENNENZWEI Host ok   Ufo findet einen Platz
+RENNENZWEI Host FEHLT beim Gast sind alle Affen weg
+RENNENZWEI Host ok   Ufo kommt zurück
+RENNENZWEI Host FEHLT Gast tröstet alle fünf, Andenken da
+RENNENZWEI Host ok   die Affen sind wieder im Wald
+RENNENZWEI ENDE FAIL ["Gast zieht, trägt und zieht dem Yeti die Socke an", "beim Gast hat er auch warme Füße", "beim Gast sind alle Affen weg", "Gast tröstet alle fünf, Andenken da"]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 90 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 170 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=539
