@@ -644,11 +644,14 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 		if not alt.is_empty() and _passt(alt, mesh, s):
 			geholt[schluessel] = alt
 			return alt
+		if mesh is PrimitiveMesh and not mesh.flip_faces:  # Runde 217: Kisten und Zylinder rechnet Godot selbst aus, dafür muss der Grafikchip nicht anhalten
+			geholt[schluessel] = mesh.get_mesh_arrays()
+			return geholt[schluessel]
 		var t0 := Time.get_ticks_usec()
 		geholt[schluessel] = mesh.surface_get_arrays(s)
 		geholt_us += Time.get_ticks_usec() - t0
 		geholt_n += 1
-		if fertig:  # Runde 217: mitten im Spiel. Wer hier fehlte, wurde in jeder Runde (alle 20 Sekunden) neu geholt, bis zu fünfmal je Sekunde ein Halt für den Grafikchip
+		if fertig:  # Runde 217: mitten im Spiel. Was hier ankommt, hält den Grafikchip bis zu fünfmal je Sekunde an, bisher nach jedem Spielstart wieder
 			var n := _name(mesh, s)
 			var wer := n if n != "" else "ohne Namen %d|%d mit %d Ecken" % [mesh.get_instance_id(), s, geholt[schluessel][Mesh.ARRAY_VERTEX].size()]
 			geholt_wer[wer] = int(geholt_wer.get(wer, 0)) + 1

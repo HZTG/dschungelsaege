@@ -1010,6 +1010,11 @@ func _lauf() -> void:
 		for k in summe:
 			summe[k] /= n
 		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.geholt_wer.values().reduce(func(x, y): return x + y, 0), main.netze.geholt_wer.size(), _oben(main.netze.geholt_wer, 40)])
+		for i in 1800:  # erst am Ende seiner Runde schreibt netze.gd die Datei
+			if not main.netze.baut and main.netze.speicher_auftrag < 0:
+				break
+			await get_tree().process_frame
+		print("MESSHOLEN Runde fertig %s, im Spiel geholt %d" % [not main.netze.baut, main.netze.geholt_wer.size()])
 		var namenlos := {}
 		for mi: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
 			if mi.mesh and main.netze.geholt_wer.keys().any(func(k): return str(k).begins_with("ohne Namen %d|" % mi.mesh.get_instance_id())):
