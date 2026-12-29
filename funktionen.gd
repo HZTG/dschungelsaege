@@ -89,6 +89,9 @@ var vogelband: Node      # Runde 215: die Goldschnäbel, eine eingebildete Vogel
 var strassenmusik: Node  # Runde 215: im Wald spielen, wer vorbeikommt, bleibt stehen
 var goldplatten: Node    # Runde 215: Goldene Schallplatten im eigenen Haus
 var banddschungel: Node    # Runde 210: zwölf scheue Tiere hören am Rand vom Konzertsaal zu
+var bandkleid: Node         # Runde 216: Bühnenkleidung für Spieler und Band
+var bandmehr: Node          # Runde 216: Singende Säge, Dirigent, Konzert im Regen, Stummfilm, Frage und Antwort
+var bandshow: Node          # Runde 216: Schlusswirbel, trommelnde Affen, Licht im Takt, Feuerwerk, der Waldriese
 var bandwahl: Node         # Runde 207: Noch einmal, Aussuchen oder Überraschung nach jedem Lied
 var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
 var bandhut: Node          # Runde 204: Trinkgeld fürs Mitspielen
@@ -235,6 +238,15 @@ var fern_netz: Node            # Update 214
 var fern_schlange: Node         # Runde 215 Tiere
 var fern_kroko: Node
 var fern_ameisenbaer: Node
+var fern_axtbaum: Node          # Runde 216
+var fern_zeit: Node
+var fern_karla: Node
+var fern_skelett: Node
+var knochen: Node
+var riesentraum: Node
+var riesenei: Node
+var sternbilder: Node
+var abenteuer: Node
 var fern_maschine: Node
 var affenteam: Node
 var affenurlaub: Node
@@ -244,6 +256,30 @@ var fern_domino: Node            # Update 214
 var fern_tilda: Node            # Update 214
 var stiefel: Node            # Update 214
 var riesenspecht: Node            # Update 214
+var glutaxt: Node            # Update 216
+var stumpf: Node            # Update 216
+var waldregie: Node            # Update 216
+var tagesbaum: Node            # Update 216
+var wanderer: Node            # Update 216
+var fern_telefon: Node            # Update 216
+var fern_maulwurf: Node            # Update 216
+var fern_windrad: Node            # Update 216
+var fern_pilzlift: Node            # Update 216
+var fern_treibsand: Node            # Update 216
+var fern_hecken: Node            # Update 216
+var fern_brief: Node            # Update 216
+var fern_klettern: Node            # Update 216
+var fern_klettern9: Node            # Update 216
+var fern_klettern13: Node            # Update 216
+var fern_froesche: Node            # Update 216
+var fern_krimi: Node            # Update 216
+var fern_loch: Node            # Update 216
+var fern_loch10: Node            # Update 216
+var fern_loch13: Node            # Update 216
+var stempelheft: Node            # Update 216
+var schatzkarte: Node            # Update 216
+var gaertner: Node            # Update 216
+var lichtung216: Node            # Update 216
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -255,11 +291,13 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05,
 "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
-const SPASS := ["kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine"]
-const EINFALL := ["limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
-"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi"]  # Update 168 ohne festen Ort, nur für --spass=
-const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
+const NEU216 := ["lichtung216", "gaertner", "schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
+const SPASS := ["bandshow", "bandmehr", "bandkleid", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
+"bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
+const EINFALL := ["limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
+"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
+const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -281,7 +319,7 @@ func _ready() -> void:
 			["fern_mammut", "res://fern_mammut.gd", "FernMomoLogik"], ["fern_popcorn", "res://fern_popcorn.gd", "FernPopcornLogik"], ["fern_pilz", "res://fern_pilz.gd", "FernHatschiLogik"], ["fern_schafe", "res://fern_schafe.gd", "FernSchafeLogik"], ["fern_kranich", "res://fern_kranich.gd", "FernKranichLogik"], ["vogelband", "res://vogelband.gd", "VogelBand"], ["inselkonzert", "res://inselkonzert.gd", "InselKonzert"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
-			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["bandhut", "res://bandhut.gd", "BandHut"], ["tanzboden", "res://tanzboden.gd", "Tanzboden"], ["wunschabend", "res://wunschabend.gd", "WunschAbend"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"], ["bandwahl", "res://bandwahl.gd", "BandWahl"], ["bandbuch", "res://bandbuch.gd", "BandBuch"], ["goldplatten", "res://goldplatten.gd", "GoldPlatten"], ["bandkampf", "res://bandkampf.gd", "BandKampf"], ["autogramm", "res://autogramm.gd", "AutogrammStunde"], ["viersaiten", "res://viersaiten.gd", "VierSaiten"], ["strassenmusik", "res://strassenmusik.gd", "StrassenMusik"], ["banddschungel", "res://banddschungel.gd", "BandDschungel"],
+			["bandheld", "res://bandheld_pruef.gd", "BandHeld"], ["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["wanderstempel", "res://wanderstempel.gd", "WanderStempel"], ["trudeband", "res://trudeband.gd", "TrudeBand"], ["konzertschau", "res://konzertschau.gd", "KonzertSchau"], ["waldlieder", "res://waldlieder.gd", "WaldLieder"], ["buehne", "res://buehne.gd", "BuehnenAusbau"], ["bandhut", "res://bandhut.gd", "BandHut"], ["tanzboden", "res://tanzboden.gd", "Tanzboden"], ["wunschabend", "res://wunschabend.gd", "WunschAbend"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"], ["bandwahl", "res://bandwahl.gd", "BandWahl"], ["bandbuch", "res://bandbuch.gd", "BandBuch"], ["goldplatten", "res://goldplatten.gd", "GoldPlatten"], ["bandkampf", "res://bandkampf.gd", "BandKampf"], ["autogramm", "res://autogramm.gd", "AutogrammStunde"], ["viersaiten", "res://viersaiten.gd", "VierSaiten"], ["strassenmusik", "res://strassenmusik.gd", "StrassenMusik"], ["bandshow", "res://bandshow.gd", "BandShow"], ["bandkleid", "res://bandkleid.gd", "BandKleid"], ["bandmehr", "res://bandmehr.gd", "BandMehr"], ["banddschungel", "res://banddschungel.gd", "BandDschungel"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"], ["aufgaben", "res://aufgaben.gd", "AufgabenFenster"],
 			["wildtiere", "res://wildtiere.gd", "WildTiere"], ["affenwurf", "res://affenwurf.gd", "AffenWurf"], ["wackelturm", "res://wackelturm.gd", "WackelTurm"], ["tukanpost", "res://tukanpost.gd", "TukanPost"], ["schnecken", "res://schnecken.gd", "SchneckenRennen"], ["otterbach", "res://otterbach.gd", "OtterBach"], ["zweisaege", "res://zweisaege.gd", "ZweiSaege"], ["fotoraetsel", "res://fotoraetsel.gd", "FotoRaetsel"], ["kapimehr", "res://kapimehr.gd", "KapiKarren"], ["affenstreich", "res://affenstreich.gd", "AffenStreich"], ["tierstimme", "res://tierstimme.gd", "TierStimme"], ["zeigen", "res://zeigen.gd", "Zeigen"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["sammelbuch", "res://sammelbuch.gd", "Sammelbuch"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
@@ -308,6 +346,15 @@ func _ready() -> void:
 			["fern_kroko", "res://fern_kroko.gd", "FernKrokoLogik"],
 			["fern_ameisenbaer", "res://fern_ameisenbaer.gd", "FernAmeisenbaerLogik"],
 			["fern_maschine", "res://fern_maschine.gd", "FernMaschineLogik"],
+			["fern_axtbaum", "res://fern_axtbaum.gd", "FernAxtbaumLogik"],
+			["fern_zeit", "res://fern_zeit.gd", "FernZeitLogik"],
+			["fern_karla", "res://fern_karla.gd", "FernKarlaLogik"],
+			["fern_skelett", "res://fern_skelett.gd", "FernSkelettLogik"],
+			["knochen", "res://knochen.gd", "Riesenknochen"],
+			["riesentraum", "res://riesentraum.gd", "RiesentraumLogik"],
+			["riesenei", "res://riesenei.gd", "Riesenei"],
+			["sternbilder", "res://sternbilder.gd", "Sternbilder"],
+			["abenteuer", "res://abenteuer.gd", "Abenteuer"],
 			["affenteam", "res://affenteam.gd", "AffenTeam"],
 			["affenurlaub", "res://affenurlaub.gd", "AffenUrlaubLogik"],
 			["emma", "res://emma.gd", "TanteEmma"],
@@ -328,7 +375,31 @@ func _ready() -> void:
 			["ufo", "res://ufo.gd", "Ufo"],
 			["kopfhoehle", "res://kopfhoehle.gd", "KopfHoehle"],
 			["stubenwerk", "res://stubenwerk.gd", "Stubenwerk"], ["sockenland", "res://sockenland.gd", "SockenlandLogik"],
-			["hochzeit", "res://hochzeit.gd", "Hochzeit"], ["dackel", "res://dackel.gd", "Dackel"]]:  # Update 162
+			["hochzeit", "res://hochzeit.gd", "Hochzeit"], ["dackel", "res://dackel.gd", "Dackel"],
+			["glutaxt", "res://glutaxt.gd", "GlutAxt"],
+			["stumpf", "res://stumpf.gd", "Stumpf"],
+			["waldregie", "res://waldregie.gd", "WaldRegie"],
+			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"],
+			["wanderer", "res://wanderer.gd", "WanderLeute"],
+			["fern_telefon", "res://fern_telefon.gd", "FernTelefon"],
+			["fern_maulwurf", "res://fern_maulwurf.gd", "FernMaulwurf"],
+			["fern_windrad", "res://fern_windrad.gd", "FernWindrad"],
+			["fern_pilzlift", "res://fern_pilzlift.gd", "FernPilzlift"],
+			["fern_treibsand", "res://fern_treibsand.gd", "FernTreibsand"],
+			["fern_hecken", "res://fern_hecken.gd", "FernHecken"],
+			["fern_brief", "res://fern_brief.gd", "FernBrief"],
+			["fern_klettern", "res://fern_klettern.gd", "FernKlettern4"],
+			["fern_klettern9", "res://fern_klettern9.gd", "FernKlettern9"],
+			["fern_klettern13", "res://fern_klettern13.gd", "FernKlettern13"],
+			["fern_froesche", "res://fern_froesche.gd", "FernFroesche"],
+			["fern_krimi", "res://fern_krimi.gd", "FernKrimi"],
+			["fern_loch", "res://fern_loch.gd", "FernLoch8"],
+			["fern_loch10", "res://fern_loch10.gd", "FernLoch10"],
+			["fern_loch13", "res://fern_loch13.gd", "FernLoch13"],
+			["stempelheft", "res://stempelheft.gd", "Stempelheft"],
+			["schatzkarte", "res://schatzkarte.gd", "SchatzKarte216"],
+			["gaertner", "res://gaertner.gd", "Gaertner216"],
+			["lichtung216", "res://lichtung216.gd", "Lichtung216"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -414,6 +485,7 @@ func ereignis(s: int, art: String) -> void:
 ## Host: ein Baum ist gefällt (main._damage_tree)
 func on_fell(s: int, idx: int) -> void:
 	letzter.gefaellt(s, idx)  # Update 214
+	stumpf.gefaellt(s, idx)  # Update 216
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
@@ -473,6 +545,7 @@ const SPASS_TIPPS := [
 	["kostuem", "Tipp: Im Kuh-Kostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
 	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
 	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
+	["witzbaum", "Tipp: Es gibt zwölf verrückte Äxte. Jede bekommst du für etwas anderes, zum Beispiel für einen Baum in deinem Bett. In der Schmiede steht, was noch fehlt."],
 	["karaoke", "Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte."],
 	["bowling", "Tipp: Beim Bowling rollt der Stamm am besten, wenn der Zeiger in der grünen Mitte steht. Zu fest geworfen läuft er krumm."],
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],
@@ -522,6 +595,13 @@ const SPASS_TIPPS := [
 	["fern_streit", "Tipp: In Zone 3 streiten sich zwei Bäume, Berta und Bruno. Geh zum Richterpult und sag ihnen, wer recht hat."],
 	["fern_netz", "Tipp: In Zone 5 hängt ein riesiges Spinnennetz zwischen zwei Stämmen. Hüpf über den Pilz hinauf, Selma zählt deine Sprünge."],
 	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
+	["fern_axtbaum", "Tipp: In Zone 11 übt Knorbert, ein Baum mit einer Axt. Er möchte Menschen fällen. Stell dich ruhig hin, du landest im Laub."],
+	["fern_zeit", "Tipp: Die Zeitmaschine in Zone 14 bringt dich fünf Minuten zurück. Dort stehst du dir selbst im Weg. Gib dir einmal die Hand."],
+	["fern_karla", "Tipp: Karla in Zone 15 strickt mit Baumstämmen. Roll ihr die Wolle zurück. Nach acht Knäueln hat jemand in Zone 13 einen warmen Fuß."],
+	["fern_skelett", "Tipp: In zwölf Zonen stecken Riesenknochen neben den Wegen. Man hört sie klappern. Im Gestell in Zone 17 setzt man sie zusammen."],
+	["riesentraum", "Tipp: Ist der Bergsee in Zone 7 voll, schwimmt dort eine Boje. Läute dreimal die Glocke tief im Wasser. Aber leise!"],
+	["riesenei", "Tipp: In Zone 9 liegt ein Ei im Nest, größer als jedes Huhn. Heizt gemeinsam die fünf Öfen an. Nach jeder Nacht im Camp ist es gewachsen."],
+	["riesentraum", "Tipp: Der Riese in Zone 13 schläft wieder. Lehn dich an sein Ohr, dann träumst du mit."],
 	["fern_schlange", "Tipp: In Zone 2 wohnt Kordula, eine riesige Schlange. Sie will nur kuscheln. Stellt euch zusammen vor sie, dann wickelt sie alle ein."],
 	["fern_schlange", "Tipp: An jedem Camp-Tag, an dem ihr mit Kordula kuschelt, wird ihr Schal einen Ring länger."],
 	["fern_ameisenbaer", "Tipp: Herr Schnorchel in Zone 4 saugt mit der Nase Laub. Ist sein Beutel voll, klopf ihn aus. Da ist immer etwas drin."],
@@ -546,7 +626,34 @@ const SPASS_TIPPS := [
 	["vogelband", "Tipp: In Zone 7 steht die Bühne der Goldschnäbel. Sie halten sich für die beste Band der Welt. Spiel gegen sie, dann werdet ihr Freunde!"],
 	["strassenmusik", "Tipp: Nimm deine Gitarre im Wald in die Hand und klapp den Koffer auf. Spielst du im Takt, bleibt stehen, wer vorbeikommt."],
 	["bandkampf", "Tipp: Steht ihr zu zweit vor der Bühne, könnt ihr zusammen oder gegeneinander spielen. Am Ende hebt das Publikum die Kellen und entscheidet."],
+	["bandshow", "Tipp: Nach dem letzten Ton vom Lied kommt der Schlusswirbel. Haut alle drauf, so schnell ihr könnt. Euer Rekord bleibt stehen!"],
+	["bandshow", "Tipp: Tiefe Töne vom Bass gehen bis in den Wald. Spiel viele davon, dann wacht hinter der Bühne jemand sehr Großes auf."],
+	["bandkleid", "Tipp: An der Bühne gibt es Bühnenkleidung. Schaffst du auf jedem Lied der Seite „Hart und dröhnend“ drei Sterne, bekommst du die Goldenen Nieten."],
+	["bandmehr", "Tipp: Nimm vor der Bühne den Taktstock. Dann singen die Tiere vom Waldrand, und du dirigierst sie."],
+	["bandmehr", "Tipp: Spielt mit der Band, wenn es draußen regnet. Bringt die Töpfe vor der Bühne zum Überlaufen, dann kommt ein Regenbogen."],
+	["bandmehr", "Tipp: Bei Frage und Antwort spielt der Affe an der Bühne etwas vor, und du spielst es nach. Wie viele Runden schaffst du?"],
 	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus, und du kannst sie anhören."],
+	["glutaxt", "Tipp: Schaffst du zehn Hiebe genau im Takt, glüht deine Axt. Dann klatscht der ganze Wald mit."],
+	["stumpf", "Tipp: Grab doch mal einen Stumpf aus. Drei Hiebe, und du siehst, wer darunter wohnt."],
+	["tagesbaum", "Tipp: Jeden Tag ist irgendwo im Wald ein Baum geschmückt. Auf der Weltkarte steht, wo."],
+	["wanderer", "Tipp: Kommt dir im Wald jemand Komisches entgegen? Sprich ihn an. Beim nächsten Mal erzählt er weiter."],
+	["wanderer", "Tipp: Jeden Tag kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
+	["waldregie", "Tipp: Weht der Wind einen Hut vorbei, dann lauf hinein. Zwei Hüte übereinander gehen auch."],
+	["fern_telefon", "Tipp: In Zone 2 klingelt eine Wurzel. Geh ruhig ran, der ganze Wald möchte dich sprechen."],
+	["fern_maulwurf", "Tipp: In Zone 1 bringt ein Maulwurf Pakete. Er kommt immer am falschen Hügel heraus. Lauf schnell hin und wink!"],
+	["fern_brief", "Tipp: In Zone 2 schreibt ein Baum Briefe. Jeden Tag kommen drei neue Beschwerden über seine Nachbarn."],
+	["fern_pilzlift", "Tipp: Stell dich in Zone 3 auf den kleinen Pilz am großen Pilz. Er bringt dich elf Meter nach oben."],
+	["fern_klettern", "Tipp: Auf drei besondere Bäume kannst du hinaufklettern. Sie stehen in Zone 4, 9 und 13. Oben wartet ein Nest."],
+	["fern_windrad", "Tipp: Das Windrad in Zone 5 schläft immer ein. Kitzle es wach und stell dich davor, dann pustet es dich hoch."],
+	["fern_hecken", "Tipp: Schneide in Zone 6 die drei Büsche. Nachts laufen sie herum, und du darfst auf ihnen reiten."],
+	["fern_treibsand", "Tipp: Der Sand in Zone 7 kitzelt. Lauf ruhig hinein, er spuckt dich wieder aus."],
+	["fern_froesche", "Tipp: In Zone 8 singen vier Frösche jeden Tag ein neues Lied. Tipp sie in derselben Reihenfolge an."],
+	["fern_loch", "Tipp: In Zone 8, 10 und 13 gibt es kleine Höhlen. Hinten führt ein Gang zur nächsten."],
+	["gaertner", "Tipp: Im Labyrinth in Zone 10 irrt Gustav herum. Er hat es selbst gepflanzt. Führ ihn hinaus!"],
+	["fern_krimi", "Tipp: In Zone 11 hat jemand einen Kuchen gegessen. Frag alle drei, dann zeig auf den Dieb."],
+	["stempelheft", "Tipp: In jeder Zone steht ein Pult mit einem Stempel für dein Heft. Eine volle Reihe bringt ein Geschenk."],
+	["schatzkarte", "Tipp: Mach eine Schatzkarte im Rucksack auf. Bleib kurz stehen, dann siehst du den Plan. Am roten Kreuz wird gegraben."],
+	["lichtung216", "Tipp: Die wandernde Lichtung steht jeden Tag woanders. In der Mitte liegt immer etwas Neues. Schau auf die Weltkarte."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 
@@ -594,6 +701,7 @@ const NEUORT_TIPPS := [
 	["schmuckplatz", "Tipp: Auf den acht runden Steinen mit Blumen stellt ihr eigene Sachen auf. Geht nah heran, dann machen sie ihren Trick."],
 	["campwurf", "Tipp: Gerade liegen am Platz Haufen zum Werfen. Fünfzehn Treffer bringen ein Schmuckstück. Pass auf, die Schneemänner und Melonenmänner werfen zurück."],
 	["dorffest", "Tipp: Im Camp gibt es Sommerfest, Laternenfest und Halloween. Wer mitmacht, bekommt ein Andenken für die runden Steine."],
+	["sondertag", "Tipp: Manche Tage sind verrückt: Riesenköpfe, Stummfilm oder Musical. Morgen ist alles wieder normal. Abschalten geht in den Einstellungen unter Komfort."],
 	["dackel", "Tipp: Inspektor Wurst hat jeden Tag einen neuen Fall. Lauf dem Dackel hinterher, er riecht die Spuren schon."],
 	["dackel", "Tipp: Huhn Erna sagt immer das Gegenteil. Das macht sie zu einer sehr guten Zeugin."],
 	["hochzeit", "Tipp: Am Traubogen im Camp kannst du mit einem Freund heiraten. Ein Nein ist auch in Ordnung, dann bleibt ihr Freunde."],

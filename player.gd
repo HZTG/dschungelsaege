@@ -17,6 +17,7 @@ var lauf := Vector2.ZERO     # eigenes Tempo am Boden, ohne Schubser
 var sprung_t := 0.0
 var boden_t := 0.0
 var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
+var sink := 0.0              # Update 216: so tief steckt die Figur im Kitzelsand (fern_treibsand.gd)
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
 const FERN := [12.0, 40.0]      # Meter: ab hier rechnen Mitspieler ihre Haltung jedes zweite, dann jedes vierte Mal (Update 214)
@@ -1029,7 +1030,7 @@ func _update_visuals(delta: float) -> void:
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 	bew.vor(delta, faehrt or bank)
-	var ride_y := grund_y() + (sitz_y if bank else 0.0)
+	var ride_y := grund_y() + (sitz_y if bank else 0.0) - sink
 	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
 	arm_r.scale = Vector3.ONE
 	var k := minf(1.0, delta * 12.0)
@@ -1405,7 +1406,7 @@ func _local_move(delta: float) -> void:
 			velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder())
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
-		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
+		if (main.has_gear("gleiter") or has_meta("blatt216")) and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide") or has_meta("blatt216")):  # Update 216: das Blatt vom Kletterbaum (fern216.gd)
 			gliding = true
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
@@ -1419,7 +1420,7 @@ func _local_move(delta: float) -> void:
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
 	stufe_y = lerpf(stufe_y, 0.0, minf(1.0, delta * 14.0))
-	pivot.position.y += stufe_y
+	pivot.position.y += stufe_y - sink * 0.8
 	if riding and main.funktionen.kapimehr.im_meer(self):  # Update 216: das Kapi schwimmt
 		main.funktionen.kapimehr.schwimm(self, delta)
 	var vorher := global_position
@@ -1728,6 +1729,7 @@ func _local_chop(delta: float) -> void:
 			stuck = true
 			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
+			main.funktionen.sondertag.kerb_hieb(int(key.substr(1)), crit, hit.position)  # Update 216: Kerbentag
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("o"):
 			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
@@ -1745,7 +1747,7 @@ func _local_chop(delta: float) -> void:
 			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
-		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
+		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2 and main.funktionen.sondertag.an != "kerbe":  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
 			weich_n += 1 if crit else 0
 			if weich_n < main.hs.WEICH_N:
 				weak_base = 1.6 + 0.3 * weich_n
@@ -1812,7 +1814,7 @@ func _place_weak(info: Dictionary) -> void:
 				bd = d.dot(out)
 				best = d
 		nrm = vorn.rotated(Vector3.UP, clampf(vorn.signed_angle_to(best, Vector3.UP) + randf_range(-0.2, 0.2), -rand, rand))
-		var y := weak_pos.y - center.y
+		var y: float = main.funktionen.sondertag.kerb_hoehe(weak_pos.y - center.y, info.h)
 		weak_pos = center + nrm * (info.r * (1.0 - 0.22 * clampf(y / maxf(info.h, 1.0), 0.0, 1.0)) + 0.08) + Vector3(0, y, 0)
 	weak_nrm = nrm
 	weak.global_position = weak_pos

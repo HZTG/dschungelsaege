@@ -304,6 +304,9 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 
 
 func _malen() -> void:
+	var tag: String = main.funktionen.sondertag.an if main.funktionen else ""  # Runde 216
+	if tag == "stumm":  # der Text steht auf der Tafel (sonderschau.gd)
+		return
 	for b in an:
 		var e: Dictionary = an[b]
 		var a: float = e.a * (b.modulate.a if is_instance_valid(b) else 0.0)
@@ -319,6 +322,9 @@ func _malen() -> void:
 			flaeche.draw_colored_polygon(zip, Color(PAPIER, a))
 			flaeche.draw_polyline(PackedVector2Array([zip[0], zip[1], zip[2]]), Color(RAND, a), 3.0, true)
 		e.tp.draw(flaeche.get_canvas_item(), r.position + LUFT, Color(TINTE, a))
+		if tag == "musical":
+			for i in 2:
+				preload("res://sonderschau.gd").note(flaeche, r.position + Vector2(r.size.x + 6.0, 14.0) if i else r.position + Vector2(-16.0, r.size.y * 0.6), a, Time.get_ticks_msec() * 0.001)
 
 
 ## Dreieck vom Rand der Blase zur Figur: [Fuß, Spitze, Fuß]. Leer, wenn die Spitze in der Blase liegt

@@ -87,6 +87,27 @@ func bauen() -> void:
 	blase.visible = false
 
 
+## Runde 216: Karla (fern_karla.gd) strickt ihm Socken, nach acht und nach sechzehn Knäueln
+func _socken() -> void:
+	if headless or main.funktionen == null or main.funktionen.fern_karla == null:
+		return
+	var n: int = main.funktionen.fern_karla.x("n")
+	for i in 2:
+		var k := "socke%d" % i
+		var da := n >= 8 * (i + 1)
+		if da and not g.has(k):
+			var mi := MeshInstance3D.new()
+			mi.mesh = preload("res://modelle216.gd").netz("ka_socke_8")
+			mi.material_override = main.zonen.blick_stoff
+			mi.position = Vector3(0, -0.6, 0.1)
+			mi.scale = Vector3(2.5, 1.32, 1.75)
+			mi.visibility_range_end = 400.0
+			g["knier" if i == 0 else "kniel"].add_child(mi)
+			g[k] = mi
+		elif g.has(k):
+			g[k].visible = da
+
+
 func zeigen() -> void:
 	front.disabled = frei()
 	bett.disabled = not frei()
@@ -129,6 +150,7 @@ func lauf(delta: float) -> void:
 
 
 func nah(delta: float) -> void:
+	_socken()
 	kitzel_t = maxf(0.0, kitzel_t - delta)
 	if blase_t > 0.0:
 		blase_t -= delta

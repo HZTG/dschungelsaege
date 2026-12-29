@@ -115,6 +115,9 @@ func _neu(i: int, l: RefCounted) -> void:
 func klingt(s: int, saite: int, p: int) -> void:
 	if not b.bahnen.has(s) or not b.wer.has(s):
 		return
+	fk.bandshow.schlag(s)
+	fk.bandshow.getroffen(s, p)
+	fk.bandmehr.getroffen(s, saite)
 	var w: int = b.wer[s][0]
 	var bn: Node3D = b.bahnen[s].n
 	bn.treffer(saite, true, false)
@@ -165,7 +168,7 @@ func malen(a: Control, g: Vector2) -> bool:
 	if t < orte[i][0]:
 		a._text(tr("Gleich spielst du, was du willst!"), m, 28 if main.mobile else 32, a.CREME, true)
 		return true
-	a._text(tr("Jetzt du! Alles klingt gut."), m, 30 if main.mobile else 38, a.GOLD, true)
+	a._text(tr("Dein Bass-Solo! Der Boden bebt.") if fk.bandshow.solo_wer == main._my_id() else tr("Jetzt du! Alles klingt gut."), m, 30 if main.mobile else 38, a.GOLD, true)
 	var voll := clampf((n if stelle == i else 0) / float(VOLL), 0.0, 1.0)
 	var r := Rect2(m.x - 150, m.y + 20, 300, 16)
 	a.draw_rect(r.grow(3), Color(0.2, 0.1, 0.04))

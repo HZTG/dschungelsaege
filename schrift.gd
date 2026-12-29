@@ -12,6 +12,7 @@ const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
 const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
+const WELT_AB := 40         # Runde 216 (Handy): ab dieser Größe schreiben Schilder mit einer eigenen, nicht vergrößerten Schrift (_welt)
 const RAND := 8            # Randbreiten in diesen Stufen
 # Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
 # fast ganz, helle Schrift hat einen dickeren dunklen Rand (dunkle nicht: fetter liefen die Buchstaben zusammen). Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
@@ -55,8 +56,22 @@ func _ready() -> void:
 
 ## aus main._on_node_added
 func neu(l: Label3D) -> void:
+	_welt(l)
 	if not headless:
 		neu_da.append(weakref(l))
+
+
+## Runde 216: Die Schrift der Fenster wird für ein feines Handy bis zu dreimal so groß gemalt (guistil.anpassen). Die Schilder nahmen dieselbe:
+## ihre Buchstaben-Bilder waren so über 100 MB groß und passten nicht mehr in das gemeinsame Bild von schriftnetz.gd. 128 Bildpunkte sind für ein Schild genug.
+static var _welt_zu := {}
+func _welt(l: Label3D) -> void:
+	if not main.mobile or l.font_size < WELT_AB or l.font == null or not l.font in [main.font_med, main.font_bold]:
+		return
+	if not _welt_zu.has(l.font):
+		var f: FontFile = l.font.duplicate()
+		f.oversampling = 1.0
+		_welt_zu[l.font] = f
+	l.font = _welt_zu[l.font]
 
 
 func _notification(was: int) -> void:
@@ -97,6 +112,7 @@ func pruefen(von: Vector3, alle := false, laden := false) -> void:
 		var l: Label3D = w.get_ref()
 		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
 			l.font = main.font_bold
+			_welt(l)
 		if l == null or not l.is_inside_tree() or not _meins(l):
 			if l and l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
 				l.add_to_group("schrift_fest")  # Sprechblasen weichen auch ihr aus
@@ -158,6 +174,7 @@ func _schaerfen(e: Dictionary, k: float) -> void:
 	var l: Label3D = e.l
 	var m := maxf(float(SCHARF) / e.fs, 1.0)
 	l.font_size = roundi(e.fs * m)
+	_welt(l)
 	l.pixel_size = e.ps * k / m
 	l.outline_size = 0 if e.os <= 0 else clampi(snappedi(roundi(e.os * m), RAND), RAND, 40)
 	l.width = e.w * m

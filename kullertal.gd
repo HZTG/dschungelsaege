@@ -24,7 +24,7 @@ var fern_alt := 0.0
 func _init() -> void:
 	glb = "res://models/kuller216.glb"
 	_fern("kullertal", 1, 4.6, "Das Kullertal", "Lumi: Hörst du das Poltern? Da vorne steckt ein riesiges Fass im Hügel, und unten lacht jemand!")
-	bild_name = "sz_kullertal"
+	eigen_bild = "sz_kullertal"
 
 
 ## Zone 1 ist eng: passt es dort nirgends, steht das Fass in Zone 2

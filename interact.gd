@@ -529,6 +529,7 @@ func _setze(k: Dictionary) -> void:
 # Runde 212 (Handy): alle Module auf einmal zu fragen war im Camp sechsmal je Sekunde ein kleiner Ruck. Jetzt kommt jedes Bild ein Teil dran,
 # hinweis() nimmt die Antworten und fragt nur noch den Rest.
 const VORAB_S := 0.12       # in dieser Zeit sind alle gefragt, hinweis() kommt alle 0,16 s
+const VORAB_US := 800       # Runde 216: länger darf ein Teilschritt nicht rechnen, sonst kommt der Rest im nächsten Bild (main wartet kurz darauf)
 const VORAB_MS := 700       # älter gilt nicht (hinweis() ruht zum Beispiel in Fenstern)
 var vorab := {}            # Modul -> [Ziel, blick()-Punkte, wann]
 var vorab_offen: Array = []
@@ -554,6 +555,7 @@ func _sammel_schritt() -> void:
 
 
 func vorab_schritt(d: float) -> void:
+	var ende := Time.get_ticks_usec() + VORAB_US
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp) or lp.cam == null or main.overlay_kind != "" or main.build_mode:
 		return
@@ -572,6 +574,8 @@ func vorab_schritt(d: float) -> void:
 	for i in mini(vorab_je, vorab_offen.size()):
 		var m: Object = vorab_offen.pop_back()
 		vorab[m] = [fragen(m, lp.global_position), gemerkt.duplicate(), Time.get_ticks_msec()]
+		if Time.get_ticks_usec() > ende:
+			return
 
 
 ## Schon gefragt und nichts da? Das ist bei fast allen Modulen so
