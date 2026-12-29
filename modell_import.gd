@@ -18,6 +18,7 @@ func _post_import(szene: Node) -> Object:
 		var ab := alt.get_aabb()
 		var neu := ArrayMesh.new()
 		neu.resource_name = alt.resource_name
+		var kasten := {}
 		for si in alt.get_surface_count():
 			var arr := alt.surface_get_arrays(si)
 			if arr[Mesh.ARRAY_NORMAL] == null:
@@ -30,6 +31,10 @@ func _post_import(szene: Node) -> Object:
 			if sm is StandardMaterial3D and not sm.emission_enabled and sm.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
 				sm.vertex_color_use_as_albedo = true
 			neu.surface_set_material(si, sm)
+			if sm and (sm.resource_name in Mix.AUGEN or sm.resource_name in Mix.MUND):
+				kasten[si] = Mix.kasten_um(arr[Mesh.ARRAY_VERTEX])
+		if not kasten.is_empty():  # Update 217: sonst holt gesicht.gd die Ecken mitten im Spiel aus dem Grafikchip zurück
+			neu.set_meta("kasten", kasten)
 		neu.set_meta("mix", true)
 		c.mesh = neu
 	return szene

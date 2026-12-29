@@ -101,7 +101,12 @@ func wandelt() -> bool:
 
 ## Hört und sieht man den Regen hier? 0..1
 func nass() -> float:
-	return regen if im_freien else 0.0
+	return regen if im_freien and not flocken() else 0.0
+
+
+## Runde 217: im Winter vom Camp schneit es, statt zu regnen
+func flocken() -> bool:
+	return main.funktionen.campjahr.jahreszeit() == 3 or main.local_player and main.funktionen.wintertal.innen(main.local_player.global_position)
 
 
 func _process(delta: float) -> void:
@@ -146,6 +151,7 @@ func _zeigen() -> void:
 	if not soll:
 		return
 	stoff.set_shader_parameter("regen", regen)
+	stoff.set_shader_parameter("flocken", float(flocken()))
 	stoff.set_shader_parameter("wind", wind)
 	stoff.set_shader_parameter("richtung", richtung)
 	stoff.set_shader_parameter("hell", main.licht_hell * (1.0 - 0.45 * dunkel))
@@ -163,6 +169,8 @@ func _zeigen() -> void:
 
 ## main._event_visuals: Himmel, Sonne und Dunst. Nachts wird es kaum dunkler, man muss die Wege noch sehen
 func licht() -> void:
+	if main.funktionen:
+		main.funktionen.wintertal.luft(lerpf(0.25, 1.0, main.licht_hell))
 	main.sky_res.sturm = dunkel
 	if dunkel <= 0.0 or not im_freien:
 		return

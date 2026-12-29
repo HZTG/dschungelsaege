@@ -1066,6 +1066,9 @@ func _malen() -> void:
 		var blass: bool = b.get("blass", false) and not an
 		if b.has("kachel"):
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
+			var pfeil: float = {"lenk_l": -1.0, "lenk_r": 1.0}.get(b.id, 0.0)   # Lenken: großer Pfeil statt leerer Kiste
+			if pfeil != 0.0:
+				draw_colored_polygon(PackedVector2Array([b.p + Vector2(38 * pfeil, -14), b.p + Vector2(-26 * pfeil, -56), b.p + Vector2(-26 * pfeil, 28)]), Color(1.0, 0.8, 0.25, 1.0 if an else 0.85))
 		else:
 			_scheibe(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)), Color.TRANSPARENT, 0.0)
 			if b.has("farbe"):
